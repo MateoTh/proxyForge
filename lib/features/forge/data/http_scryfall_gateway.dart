@@ -7,9 +7,7 @@ import 'package:http/http.dart' as http;
 import '../domain/models/card_identifier.dart';
 import '../domain/models/scryfall_error.dart';
 import '../domain/ports/scryfall_gateway.dart';
-
-typedef Clock = DateTime Function();
-typedef Delay = Future<void> Function(Duration duration);
+import 'scryfall_throttle.dart';
 
 /// `/cards/collection` sur `api.scryfall.com` : User-Agent explicite,
 /// ~100 ms entre requêtes, timeout 30 s, 3 tentatives sur réseau / 5xx /
@@ -17,27 +15,23 @@ typedef Delay = Future<void> Function(Duration duration);
 class HttpScryfallGateway implements ScryfallGateway {
   HttpScryfallGateway({
     required this.client,
-    this._clock = DateTime.now,
-    this._delay = _realDelay,
-  });
-
-  static Future<void> _realDelay(Duration d) => Future<void>.delayed(d);
+    Clock clock = DateTime.now,
+    Delay delay = realDelay,
+  }) : _throttle = ScryfallThrottle(clock: clock, delay: delay),
+       _delay = delay;
 
   static final Uri endpoint = Uri.parse(
     'https://api.scryfall.com/cards/collection',
   );
   static const String userAgent =
       'proxyforge/0.1 (usage perso, impression proxy)';
-  static const Duration minInterval = Duration(milliseconds: 120);
   static const Duration timeout = Duration(seconds: 30);
   static const Duration retryPause = Duration(milliseconds: 500);
   static const int maxAttempts = 3;
 
   final http.Client client;
-  final Clock _clock;
+  final ScryfallThrottle _throttle;
   final Delay _delay;
-
-  DateTime? _lastRequest;
 
   @override
   Future<CollectionResponse> collection(
@@ -48,7 +42,7 @@ class HttpScryfallGateway implements ScryfallGateway {
     });
 
     for (var attempt = 1; attempt <= maxAttempts; attempt++) {
-      await _throttle();
+      await _throttle.wait();
       http.Response response;
       try {
         response = await client
@@ -86,16 +80,6 @@ class HttpScryfallGateway implements ScryfallGateway {
       throw ScryfallRejected(status: status, details: _details(response.body));
     }
     throw _networkError();
-  }
-
-  Future<void> _throttle() async {
-    final last = _lastRequest;
-    final now = _clock();
-    if (last != null) {
-      final remaining = minInterval - now.difference(last);
-      if (remaining > Duration.zero) await _delay(remaining);
-    }
-    _lastRequest = _clock();
   }
 
   static ScryfallNetworkError _networkError() => ScryfallNetworkError(

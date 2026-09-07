@@ -214,6 +214,7 @@ class ForgeCubit extends Cubit<ForgeState> {
         emit(state.copyWith(steps: _step(ForgeStep.zip, StepStatus.active)));
       case ZipCompleted(:final path, :final fileCount, :final bytes):
         _run = null;
+        unawaited(_refreshCache());
         emit(
           state.copyWith(
             phase: ForgePhase.done,
@@ -227,6 +228,7 @@ class ForgeCubit extends Cubit<ForgeState> {
         );
       case Failed(:final failure):
         _run = null;
+        unawaited(_refreshCache());
         emit(
           state.copyWith(
             phase: ForgePhase.failed,
@@ -258,6 +260,14 @@ class ForgeCubit extends Cubit<ForgeState> {
         else
           s,
     ];
+  }
+
+  /// Le panneau Réglages affiche l'état du cache : on le relit après chaque
+  /// run, qui a pu y ajouter des images.
+  Future<void> _refreshCache() async {
+    final stats = await _cacheInspector.stats();
+    if (isClosed) return;
+    emit(state.copyWith(cache: stats));
   }
 
   // --- Terminé ------------------------------------------------------------
