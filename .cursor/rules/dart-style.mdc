@@ -1,0 +1,14 @@
+---
+description: Style Dart / Flutter pour proxyforge.
+globs: ["**/*.dart"]
+alwaysApply: false
+---
+
+# Style Dart — proxyforge
+
+- `dart format .` avant commit
+- `final` par défaut ; éviter `dynamic`
+- Préférer `const` widgets / constructeurs
+- Pas de `print()` en prod — logger `core/` quand disponible
+- Noms de fichiers : `snake_case.dart`
+- Blocs : `*_bloc.dart`, `*_event.dart`, `*_state.dart` (ou Cubit unique)

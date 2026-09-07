@@ -1,0 +1,29 @@
+---
+description: Stratégie de tests proxyforge (BDD, Bloc, high-value).
+globs: ["test/**/*.dart", "test/**/*.feature"]
+alwaysApply: false
+---
+
+# Tests proxyforge
+
+## High-value
+
+Tester parsing, extraction des faces, nommage ZIP, orchestration du pipeline et du Cubit, erreurs (introuvable, Upscayl absent, réseau), limites (lot de 75, numéros ★ †), gabarit maquette.
+Éviter passe-plats et tautologies.
+
+## Ordre
+
+Scénarios de cadrage (spec) → tests exécutables **rouges** → code vert.
+
+## Conventions
+
+- Gherkin dans la spec ; preuves = `flutter_test` / `bloc_test` 1:1
+- `bloc_test` pour les Cubits
+- `mocktail` + `verify` des interactions significatives (`http.Client`, `ProcessRunner`, système de fichiers)
+- Aucun test ne touche le réseau ni ne lance `upscayl-bin` : fixtures JSON sous `test/fixtures/`
+- Au moins un cas d'erreur par comportement non trivial
+- SUT réel pour toute preuve d'AC (pas de harness qui rejoue la règle)
+
+## Horloge
+
+Horloge injectable / `fakeAsync` — pas de `DateTime.now()` flaky.

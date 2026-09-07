@@ -1,0 +1,14 @@
+---
+description: Arbitrer toutes les variantes d'enum/union qui influencent le comportement.
+alwaysApply: true
+---
+
+# Variantes de domaine
+
+Pour chaque entité touchée : lister les discriminants (enums, unions, rôles)
+dont les valeurs changent le comportement, et **arbitrer ou exclure** chaque
+valeur dans la spec.
+
+Exclusion silencieuse interdite. Valeur non arbitrée = STOP.
+
+Exemples proxyforge : `layout` Scryfall (transform, modal_dfc, split, adventure, flip, aftermath, meld, …), OS cible (macOS, Windows), état d'étape (à faire, en cours, terminée, ignorée, échouée), format de ligne (complet, simple, commentaire, non reconnue).

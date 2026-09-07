@@ -1,0 +1,82 @@
+# AGENTS.md — proxyforge
+
+Guide pour les agents IA travaillant sur **proxyforge** : application desktop
+Flutter (macOS + Windows) qui transforme une decklist Magic en ZIP d'images
+upscalées pour Proxxied. Portage de `refs/proxyforge/proxyforge.py`.
+
+- **Stack** : Flutter, Dart, `flutter_bloc` / Cubit, Equatable
+- **Architecture** : Clean Architecture légère + Feature-First
+- **Méthode** : SDD / BDD / TDD (pipeline allégé, sans ADO / API / PR)
+
+## STOP conditions — avant toute modification
+
+1. **Pas de spec active ?** Chantier multi-fichiers / avec ACs → créer une spec
+   depuis `specs/_templates/` vers `specs/active/`. Sinon : **STOP**.
+2. **UI / écran ?** Une maquette doit être figée dans la spec
+   (`Référence design canonique` + `Contrat UI`). Sinon : **STOP**
+   (voir `.cursor/rules/design-freeze.mdc`). Le domaine pur (parsing,
+   extraction des faces, nommage, orchestration) n'est **pas** bloqué.
+3. **BDD avant code.** Pas de logique métier / UI produit dans `lib/` tant que
+   les scénarios de cadrage (spec) et les tests 1:1 ne sont pas écrits **et
+   rouges** (sauf chantier niveau 0/1 annoncé, ex. bootstrap docs).
+4. **Variantes de domaine.** Enums / unions influençant le comportement
+   (layouts Scryfall, OS cible, états d'étape, formats de ligne) : arbitrées
+   ou exclues explicitement dans la spec.
+5. **Fidélité au script de référence.** Tout écart de comportement avec
+   `proxyforge.py` (y compris une correction de bug) est consigné dans la spec
+   (§ Journal de pivot ou § Contexte), jamais silencieux.
+6. **Décisions figées du brief** (`refs/proxyforge/PORTAGE.md` § « Décisions
+   déjà prises ») : pas de sidecar Python, pas d'Upscayl embarqué, pas de
+   Chromium embarqué. Ne pas les rouvrir.
+
+## Commandes rapides
+
+```bash
+flutter pub get
+flutter analyze
+dart format .
+flutter test
+flutter run -d macos
+```
+
+## Cadre SDD
+
+Séquence : [RUNBOOK-US.md](RUNBOOK-US.md)
+
+| Dossier | Rôle |
+|---------|------|
+| `specs/active/` | **Une** spec exécutable du chantier en cours (vide = pas de chantier) |
+| `specs/done/` | Specs clôturées (P7) |
+| `specs/_templates/` | Templates feature / enabler |
+| `refs/proxyforge/` | Référence permanente : script Python, brief, decklist de test, prompt design |
+| `refs/<slug>/` | Supports de chantier ; maquettes canoniques **restent** jusqu'à remplacement |
+| `plans/<slug>/` | Plans d'exécution (**gitignored**) |
+| `.cursor/rules/` | Règles agent toujours applicables / scopées |
+| `agents/` | Docs durables (archi, tests, qualité) |
+
+## Rôles (chantier niveau 2+)
+
+Ordre : cadrage → spec APPROVED → tests cadrage **rouges** → unitaires
+rouges → code → QA GO. Une seule spec dans `active/` à la fois.
+
+L'agent d'implémentation ne s'auto-attribue pas un verdict QA définitif :
+les preuves (`flutter analyze`, `flutter test`) doivent être collées, pas estimées.
+
+## Navigation
+
+| Besoin | Entrée |
+|--------|--------|
+| Architecture | [agents/architecture/overview.md](agents/architecture/overview.md) |
+| Tests / BDD | [agents/testing/bdd-gherkin.md](agents/testing/bdd-gherkin.md), [test/AGENTS.md](test/AGENTS.md) |
+| Qualité | [agents/quality/conventions.md](agents/quality/conventions.md) |
+| Référence métier | [refs/proxyforge/PORTAGE.md](refs/proxyforge/PORTAGE.md), [refs/proxyforge/proxyforge.py](refs/proxyforge/proxyforge.py) |
+
+## Limites
+
+Demander avant :
+
+- ajouter une dépendance hors de celles arbitrées dans `EN-000`
+- embarquer un binaire tiers (Upscayl, Chromium, Python) — **interdit** par le brief
+- implémenter un écran sans maquette dans la spec
+- appeler un service réseau autre que Scryfall (`api.scryfall.com`, `cards.scryfall.io`)
+- pousser vers un remote

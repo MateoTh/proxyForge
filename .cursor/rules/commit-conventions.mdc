@@ -1,0 +1,32 @@
+---
+description: Types de commits du pipeline SDD proxyforge.
+alwaysApply: true
+---
+
+# Commits proxyforge
+
+## Types de lot (pipeline)
+
+| Préfixe | Usage |
+|---------|--------|
+| `[DOC]` | Preflight, clôture, docs pures |
+| `[SPEC]` | Spec figée + refs de cadrage |
+| `[TEST]` | BDD / unitaires rouges |
+| `[NEW]` | Implémentation verte (feature) |
+| `[FIX]` | Correctif suite QA / bug |
+| `[QA]` | Verdict + preuves collées |
+| `[UPD]` | Maintenance / sync mineure |
+
+## Forme
+
+```
+[TYPE] scope: résumé impératif court
+```
+
+Exemples :
+
+- `[SPEC] parser: cadrage des formats de ligne`
+- `[TEST] faces: BDD layouts Scryfall rouges`
+- `[NEW] forge: page de lancement (après maquette)`
+
+Pas de secrets dans l'historique. Pas de push sans demande explicite.

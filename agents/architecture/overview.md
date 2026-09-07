@@ -1,0 +1,74 @@
+---
+type: architecture
+area: architecture
+tags: [clean-architecture, feature-first, bloc, desktop]
+---
+
+# Architecture — proxyforge
+
+## Vue d'ensemble
+
+Application desktop Flutter (macOS + Windows), mono-fenêtre. Un pipeline
+déterministe en cinq étapes, porté depuis `refs/proxyforge/proxyforge.py` :
+
+1. parse la decklist
+2. résout les cartes uniques via Scryfall (`/cards/collection`, lots de 75)
+3. télécharge les PNG avec cache disque permanent
+4. upscale chaque image **unique** une seule fois via `upscayl-bin`
+5. duplique selon les quantités et zippe
+
+L'UI est un formulaire qui lance le pipeline et affiche sa progression.
+
+## Couches
+
+```
+lib/
+├── app/                 # bootstrap MaterialApp + theme
+├── core/                # vide — ne pas remplir « pour plus tard »
+└── features/
+    └── forge/
+        ├── domain/      # pur : modèles, parser, extraction faces, nommage,
+        │                #       orchestrateur + ports abstraits
+        ├── data/        # I/O : ScryfallClient (http), ImageCache (disque),
+        │                #       UpscaylRunner (Process), ZipWriter (archive)
+        └── presentation/# ForgePage + ForgeCubit + theme / tokens maquette
+```
+
+Clean Architecture **légère** : pas de use cases génériques, pas de repos
+abstraits « au cas où ». Les ports du domaine sont ceux dont l'orchestrateur a
+besoin, pas plus.
+
+## Faits figés
+
+- **Domaine sans I/O** : `domain/` n'importe ni Flutter, ni `dart:io`, ni
+  `http`. Testable par `dart test` avec des fixtures JSON.
+- **Clé d'unicité** d'une carte : `set-numero` (ou `name-<slug>` en fallback),
+  cf. `Entry.key` dans le script. Résolution, cache, upscale et ZIP raisonnent
+  tous sur cette clé.
+- **Le champ `layout` décide** du nombre de faces, pas la présence de
+  `card_faces` (cf. `extract_faces`).
+- **L'upscale échoue en douceur** : images brutes + avertissement, jamais un
+  échec du pipeline.
+- **Upscayl est détecté, jamais embarqué** (AGPL). Chemins candidats par OS
+  + repli `PATH`.
+- **Progression** : l'orchestrateur émet un flux d'événements typés (étape,
+  fraction, avertissements) ; le Cubit les projette en état UI.
+
+## Dépendances
+
+`presentation → domain ← data`
+
+## State management
+
+`flutter_bloc` : un `ForgeCubit` pour la page. États immuables via Equatable.
+
+## Réseau
+
+Uniquement Scryfall (`api.scryfall.com`, `cards.scryfall.io`). User-Agent
+explicite, ~100 ms entre requêtes. Rien d'autre sans spec.
+
+## Specs SoT
+
+| Zone | Spec |
+|------|------|
+| Bootstrap, dépendances arbitrées | EN-000 |

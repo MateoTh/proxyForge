@@ -1,0 +1,14 @@
+---
+description: Chercher et citer l'existant avant d'inventer un mécanisme.
+alwaysApply: true
+---
+
+# Precedent-first
+
+Avant d'inventer navigation, pattern Bloc, mapping, widget partagé :
+
+1. Chercher un précédent dans `lib/`, specs `done/`, **et `refs/proxyforge/proxyforge.py`** (le script de référence est le premier précédent : citer la fonction et les lignes)
+2. Le citer dans la spec § Précédents réutilisés
+3. Ou déclarer explicitement « aucun précédent »
+
+Dupliquer un flux sans le citer = drift architectural.

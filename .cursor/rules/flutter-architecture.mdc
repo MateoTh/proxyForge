@@ -1,0 +1,43 @@
+---
+description: Clean Architecture légère + Feature-First + Cubit pour proxyforge.
+globs: ["lib/**/*.dart"]
+alwaysApply: false
+---
+
+# Architecture proxyforge
+
+Détail : `agents/architecture/overview.md`.
+
+## Couches
+
+1. **Présentation** — pages + Cubit + theme (`features/<x>/presentation/`)
+2. **Domaine** — règles pures + ports abstraits (`features/<x>/domain/`)
+3. **Données** — implémentations I/O des ports (`features/<x>/data/`) :
+   HTTP, disque, `Process`, ZIP
+4. **`core/`** — vide ; ne pas remplir sans spec
+
+## Flux de dépendance
+
+UI → Domaine ← Données
+
+Le domaine ne dépend **ni de Flutter, ni de `dart:io`, ni de `http`** : il
+parle aux I/O via des ports abstraits que `data/` implémente.
+
+## Feature-First
+
+Une feature = `lib/features/forge/`. Une seconde feature (ex. réglages) ne
+s'ajoute que sur spec.
+
+## State
+
+- Cubit (API simple) ; Bloc seulement si événements riches
+- États Equatable immuables
+- Pas de logique métier dans les widgets
+- Le Cubit délègue au domaine, ne réimplémente pas le pipeline
+
+## Anti-patterns
+
+- Regex de parsing ou logique de layout dans un `Widget.build` ou le Cubit
+- `dart:io` / `http` importés dans `domain/`
+- Inventer une couche réseau au-delà de Scryfall
+- Inventer des use cases / `lib/core` sans besoin dans la spec

@@ -1,0 +1,28 @@
+---
+description: Gate QA — verdicts GO / NEEDS_WORK avec preuves collées.
+alwaysApply: true
+---
+
+# QA Gate — proxyforge
+
+## Avant de déclarer « terminé »
+
+1. Exécuter réellement `dart format .`, `flutter analyze`, `flutter test`
+2. Coller les sorties pertinentes (ou résumé failures-only) dans la spec
+3. Vérifier mécaniquement la matrice AC → fichiers cités **existent**
+4. Vérifier design-freeze respecté (pas d'UI hors contrat)
+5. Émettre un verdict tracé : `GO` | `NEEDS_WORK`
+
+## Verdicts
+
+| Verdict | Signification |
+|---------|---------------|
+| `GO` | ACs couverts, preuves collées, pas de drift majeur |
+| `NEEDS_WORK` | Trous de preuve, drift spec↔code, UI hors contrat, suite rouge |
+
+Un GO **auto-déclaré** sans exécution = invalide.
+
+## Drift
+
+Drift si : AC sans scénario/test, test qui n'exerce pas le SUT de production,
+copy/layout hors contrat UI, pivot non resynchronisé.

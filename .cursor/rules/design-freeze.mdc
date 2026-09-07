@@ -1,0 +1,31 @@
+---
+description: Interdit d'implémenter un écran produit sans maquette figée dans la spec.
+alwaysApply: true
+---
+
+# Design freeze — proxyforge
+
+## Règle
+
+Aucun écran, flux UI produit, ni polish visuel **sans** :
+
+1. une **référence design canonique** figée dans la spec active —
+   export Claude Design / capture sous `refs/<slug>/`
+2. un **contrat UI / copy / responsive** dans la même spec
+
+## Autorisé
+
+- Shell technique / placeholders non produits
+- Documentation, specs, **domaine et données purs sans UI** : parsing,
+  extraction des faces, client Scryfall, cache, lanceur Upscayl, ZIP,
+  orchestrateur de pipeline, Cubit testé par `bloc_test`
+
+## Interdit
+
+- Inventer un design produit sans référence figée
+- Porter le **texte** des `print()` du script Python comme copy UI : la copy
+  vient du contrat UI de la spec, pas du script
+
+Si la référence manque : **STOP** → `refs/<slug>/BLOCKED.md`.
+
+Prompt de maquette : `refs/proxyforge/PROMPT-CLAUDE-DESIGN.md`.

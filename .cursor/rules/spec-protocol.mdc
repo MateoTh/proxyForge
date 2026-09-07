@@ -1,0 +1,35 @@
+---
+description: Protocole SDD proxyforge — spec, design freeze, matrice AC → BDD → tests → code → preuves.
+alwaysApply: true
+---
+
+# Spec Protocol — proxyforge
+
+Avant tout code d'implémentation niveau 2+ :
+
+1. Lire la spec complète dans `specs/active/` (**une seule** spec active).
+2. Identifier les ACs et la matrice `AC → cadrage BDD → tests → code → preuves`.
+3. Si UI : vérifier référence design canonique + contrat UI + invariants.
+4. Traiter `plans/` comme supports temporaires. `refs/` : maquettes citées
+   comme référence design canonique **restent** jusqu'à remplacement ; le
+   reste s'absorbe / se purge à la clôture P7.
+
+## Ordre obligatoire
+
+1. Spec figée (catalogue BDD de cadrage inclus — Gherkin dans la spec)
+2. Tests exécutables **rouges** sous `test/` (1:1 sur le cadrage, SUT réel)
+3. Tests unitaires **rouges** (Cubit / règles domaine) s'ils sont distincts
+4. Code qui verdit les tests
+5. Commits séparés : `[SPEC]` → `[TEST]` → `[NEW]`/`[FIX]` → `[QA]`
+
+Pas de BDD a posteriori pour ratifier du code déjà livré, sauf dette consignée
+dans le journal de pivot.
+
+## STOP
+
+- aucune spec active
+- UI sans maquette figée (`design-freeze`)
+- variantes de domaine non arbitrées
+- matrice obsolète / preuves via harness comportemental seul
+- écart de comportement avec `proxyforge.py` non consigné
+- binaire tiers embarqué (interdit par le brief)

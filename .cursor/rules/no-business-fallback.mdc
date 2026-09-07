@@ -1,0 +1,12 @@
+---
+description: Interdit les fallbacks métier inventés (?? valeurMagique).
+alwaysApply: true
+---
+
+# No business fallback
+
+Ne jamais masquer une donnée absente par une valeur métier inventée
+(`layout ?? "normal"`, `imageUrl ?? ""`, `model ?? "upscayl-standard-4x"`, etc.).
+
+Donnée absente → early-return, état vide, ou erreur explicite — arbitrés dans
+la spec.
