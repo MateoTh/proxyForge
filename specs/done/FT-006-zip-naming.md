@@ -249,7 +249,7 @@ Feature: Copy
 
 | Dette | Preuve de substitution | Plan de retour | Levée le |
 |-------|------------------------|----------------|----------|
-| Copy « Cette version ne sait pas encore upscaler » (`UpscaleSkipReason.unavailable`) | AC-8 | FT-007 supprime la raison et la copy | |
+| Copy « Cette version ne sait pas encore upscaler » (`UpscaleSkipReason.unavailable`) | AC-8 | FT-007 supprime la raison et la copy | 2026-09-07 (FT-007) |
 | Convention recto/verso Proxxied non confirmée (suffixe par défaut ` (back)`) | réglage exposé (FT-002) | valider à l'import réel dans Proxxied | |
 
 ## Validation finale / preuves

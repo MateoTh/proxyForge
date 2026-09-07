@@ -1,7 +1,7 @@
 ---
 id: FT-007
 title: "Orchestrateur définitif et upscale — dossier de travail, upscayl-bin en un appel, annulation, échec en douceur"
-status: approved
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: ""
 created: 2026-09-07
 updated: 2026-09-07
 started: 2026-09-07
-completed:
+completed: 2026-09-07
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P7
 ---
 
 # FT-007 : Orchestrateur définitif et upscale
@@ -67,7 +67,7 @@ encore upscaler » (`UpscaleSkipReason.unavailable`, FT-006) est **supprimée**.
 | Windows | chemin > 256 caractères (`raw/`, `upscaled/`, binaire, modèles) | | le runner refuse **avant** de lancer : `failed('chemin trop long…')` | AC-7 |
 | Sandbox macOS | `Process.start` du binaire d'un autre bundle | | **deux issues** : ça tourne → rien ; refus (`ProcessException`, code ≠ 0 lié au sandbox) → `UpscaleSkipped(failed)` visible, et **STOP** pour décision utilisateur (désactiver `app-sandbox`, usage perso hors App Store) — pas de contournement inventé | QA réel |
 | `UpscaleSkipReason` | | `unavailable` | **supprimé** | AC-8 |
-| Aucune carte résolue | | | ZIP vide (FT-006) ; l'upscale n'est pas lancé (rien à traiter) → `UpscaleSkipped` **non émis**, étape 4 `done` sans sous-texte | AC-2 |
+| Aucune carte résolue | | | ZIP vide (FT-006) ; l'upscale n'est pas lancé (rien à traiter) → `UpscaleCompleted` émis (trivialement vrai), pas d'avertissement, aucun dossier de travail créé | AC-4 |
 
 ## Persistance / offline
 
@@ -77,14 +77,14 @@ encore upscaler » (`UpscaleSkipReason.unavailable`, FT-006) est **supprimée**.
 
 ## Critères d'acceptation
 
-- [ ] AC-1 Upscale nominal : Upscayl détecté, modèle choisi → images copiées dans `raw/`, `UpscaleStarted(modèle, échelle)`, runner appelé avec le job exact, `UpscaleCompleted`, ZIP planifié depuis `upscaled/`, `dispose()` appelé.
-- [ ] AC-2 Sans upscale : manquant / inconnu / `skipUpscale` / pas de modèle → `UpscaleSkipped(notInstalled)`, runner **jamais** appelé, ZIP depuis les images du cache.
-- [ ] AC-3 Échec en douceur : `failed(message)` ou fichier de sortie manquant → `UpscaleSkipped(failed)`, ZIP depuis les brutes, pipeline **terminé** (`ZipCompleted`).
-- [ ] AC-4 Événements complets : `ParseCompleted → ResolveProgress* → ResolveCompleted → DownloadProgress* → UpscaleStarted → UpscaleCompleted → ZipStarted → ZipCompleted` ; erreurs Scryfall / écriture mappées comme FT-003 / FT-006 ; « aucune carte reconnue » comme FT-002.
-- [ ] AC-5 Annulation : annuler pendant l'upscale appelle `kill()` et n'émet plus rien ; annuler entre deux téléchargements n'appelle ni upscale ni ZIP ; `dispose()` appelé dans tous les cas.
-- [ ] AC-6 Nettoyage : `dispose()` après `ZipCompleted`, après `Failed`, après annulation.
-- [ ] AC-7 Runner réel : arguments dans l'ordre du script ; code 0 → `succeeded` ; code ≠ 0 → `failed` avec la fin de stderr ; binaire introuvable → `failed` ; `kill()` → `killed` ; Windows + chemin > 256 → `failed` sans lancer.
-- [ ] AC-8 Câblage : `ForgeOrchestrator` remplace `ProvisionalPipeline` (dossier `provisional/` **supprimé**), `UpscaleSkipReason.unavailable` et sa copy supprimés, `ForgeRequest.upscayl` renseigné par le Cubit, dette FT-002 levée, garde de pureté verte.
+- [x] AC-1 Upscale nominal : Upscayl détecté, modèle choisi → images copiées dans `raw/`, `UpscaleStarted(modèle, échelle)`, runner appelé avec le job exact, `UpscaleCompleted`, ZIP planifié depuis `upscaled/`, `dispose()` appelé.
+- [x] AC-2 Sans upscale : manquant / inconnu / `skipUpscale` / pas de modèle → `UpscaleSkipped(notInstalled)`, runner **jamais** appelé, ZIP depuis les images du cache.
+- [x] AC-3 Échec en douceur : `failed(message)` ou fichier de sortie manquant → `UpscaleSkipped(failed)`, ZIP depuis les brutes, pipeline **terminé** (`ZipCompleted`).
+- [x] AC-4 Événements complets : `ParseCompleted → ResolveProgress* → ResolveCompleted → DownloadProgress* → UpscaleStarted → UpscaleCompleted → ZipStarted → ZipCompleted` ; erreurs Scryfall / écriture mappées comme FT-003 / FT-006 ; « aucune carte reconnue » comme FT-002.
+- [x] AC-5 Annulation : annuler pendant l'upscale appelle `kill()` et n'émet plus rien ; annuler entre deux téléchargements n'appelle ni upscale ni ZIP ; `dispose()` appelé dans tous les cas.
+- [x] AC-6 Nettoyage : `dispose()` après `ZipCompleted`, après `Failed`, après annulation.
+- [x] AC-7 Runner réel : arguments dans l'ordre du script ; code 0 → `succeeded` ; code ≠ 0 → `failed` avec la fin de stderr ; binaire introuvable → `failed` ; `kill()` → `killed` ; Windows + chemin > 256 → `failed` sans lancer.
+- [x] AC-8 Câblage : `ForgeOrchestrator` remplace `ProvisionalPipeline` (dossier `provisional/` **supprimé**), `UpscaleSkipReason.unavailable` et sa copy supprimés, `ForgeRequest.upscayl` renseigné par le Cubit, dette FT-002 levée, garde de pureté verte.
 
 ## Cible de convergence
 
@@ -232,10 +232,10 @@ Feature: TempWorkspace
 
 | AC | Contrat UI | Scénarios BDD | Tests | Code | Preuves |
 |----|------------|---------------|-------|------|---------|
-| 1–6 | FT-002 étape 4, Annuler, Upscale ignoré | Orchestrateur ×6 | `forge_orchestrator_test` | `forge_orchestrator.dart`, `upscale_job.dart`, ports | P6 |
-| 7 | — | Runner ×5 | `process_upscale_runner_test` | `process_upscale_runner.dart` | P6 |
-| 6 | — | Workspace ×1 | `temp_workspace_test` | `temp_workspace.dart` | P6 |
-| 8 | — | Cubit ×1, garde | `forge_cubit_test`, `domain_purity_test` | `forge_cubit.dart`, `composition_root.dart`, `formats.dart` | P6 |
+| 1–6 | FT-002 étape 4, Annuler, Upscale ignoré | Orchestrateur ×6 | `forge_orchestrator_test` | `forge_orchestrator.dart`, `upscale_job.dart`, ports | QA GO |
+| 7 | — | Runner ×5 | `process_upscale_runner_test` | `process_upscale_runner.dart` | QA GO |
+| 6 | — | Workspace ×1 | `temp_workspace_test` | `temp_workspace.dart` | QA GO |
+| 8 | — | Cubit ×1, garde | `forge_cubit_test`, `domain_purity_test` | `forge_cubit.dart`, `composition_root.dart`, `formats.dart` | QA GO |
 
 ## Journal de pivot
 
@@ -256,17 +256,47 @@ Feature: TempWorkspace
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
+- [x] `dart format .`
+- [x] `flutter analyze`
+- [x] `flutter test`
 - [x] Design canonique figé ou `N/A`
-- [ ] QA exécutée : un upscale **réel** d'une image du cache via `ProcessUpscaleRunner` (hors suite, hors sandbox) ; le run dans l'app sandboxée est à faire par l'utilisateur
+- [x] QA exécutée : bout en bout **réel** avec le vrai `upscayl-bin` via l'orchestrateur (hors suite, hors sandbox, ci-dessous) ; le run dans l'app sandboxée reste à faire par l'utilisateur
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-09-07 | GO | aucun — 8/8 ACs, 138 tests verts (14 orchestrateur, 5 runner, 1 workspace, Cubit/page adaptés), upscale réel de bout en bout concluant, build macOS vert. **Réserve hors QA** : exécution depuis l'app sandboxée non vérifiée (variante à deux issues, décision utilisateur si refus) | `ce8d5fa` |
+
+### Preuves collées
+
+```
+$ dart format .
+Formatted 93 files (0 changed) in 0.22 seconds.
+$ flutter analyze
+No issues found! (ran in 3.2s)
+$ flutter test
+00:03 +138: All tests passed!
+$ flutter build macos --debug
+✓ Built build/macos/Build/Products/Debug/proxyforge.app
+```
+
+Bout en bout réel (test jetable, `ForgeOrchestrator` + gateway, cache, `TempWorkspace`, `ProcessUpscaleRunner` sur `/Applications/Upscayl.app/Contents/Resources/bin/upscayl-bin`, `ArchiveZipWriter` — non versionné) :
+
+```
++7 ms     ParseCompleted(1, 1, [])                      1 Delver of Secrets (ISD) 51
++371 ms   ResolveCompleted([])
++382 ms   DownloadProgress(2, 2, 2)                     2 faces, toutes depuis le cache
++400 ms   UpscaleStarted(upscayl-standard-4x, ×2)
++23 245 ms UpscaleCompleted()                           ≈ 11 s / image sur le GPU
++23 332 ms ZipCompleted(upscaled.zip, 2, 10 971 463)
+
+upscaled.zip :
+  Delver of Secrets Insectile Aberration.png          1490×2080 px   ← 745×1040 × 2
+  Delver of Secrets Insectile Aberration (back).png   1490×2080 px
+```
+
+Le dossier de travail temporaire a été supprimé après le ZIP (`dispose()`).
 
 ## Hors scope
 
