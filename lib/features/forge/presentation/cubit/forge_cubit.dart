@@ -106,6 +106,7 @@ class ForgeCubit extends Cubit<ForgeState> {
       text: state.input.text!,
       settings: state.settings,
       zipBaseName: state.input.zipBaseName,
+      upscayl: state.upscayl,
     );
     emit(
       state.copyWith(

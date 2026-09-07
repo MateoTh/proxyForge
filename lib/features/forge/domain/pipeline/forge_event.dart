@@ -99,9 +99,7 @@ class UpscaleCompleted extends ForgeEvent {
   List<Object?> get props => const [];
 }
 
-/// `unavailable` : provisoire (FT-006) — l'upscale n'est pas encore implémenté.
-/// Supprimé à FT-007.
-enum UpscaleSkipReason { notInstalled, failed, unavailable }
+enum UpscaleSkipReason { notInstalled, failed }
 
 /// L'upscale n'a pas eu lieu : le pipeline continue avec les images brutes.
 class UpscaleSkipped extends ForgeEvent {

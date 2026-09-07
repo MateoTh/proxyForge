@@ -91,8 +91,4 @@ String upscaleSkippedLead(UpscaleSkipReason reason) => switch (reason) {
     'upscayl a échoué, le ZIP contient les images brutes ',
   UpscaleSkipReason.notInstalled =>
     'Upscayl introuvable, le ZIP contient les images brutes ',
-  // Provisoire (FT-006) : supprimé avec la raison à FT-007.
-  UpscaleSkipReason.unavailable =>
-    'Cette version ne sait pas encore upscaler ; le ZIP contient les images '
-        'brutes ',
 };

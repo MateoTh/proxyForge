@@ -1,0 +1,265 @@
+import 'dart:async';
+
+import 'decklist_parser.dart';
+import 'models/card_face.dart';
+import 'models/deck_entry.dart';
+import 'models/forge_failure.dart';
+import 'models/resolved_card.dart';
+import 'models/scryfall_error.dart';
+import 'models/upscale_job.dart';
+import 'models/upscayl_status.dart';
+import 'models/zip_entry.dart';
+import 'pipeline/forge_event.dart';
+import 'pipeline/forge_request.dart';
+import 'ports/card_resolver.dart';
+import 'ports/forge_pipeline.dart';
+import 'ports/image_cache.dart';
+import 'ports/upscale_runner.dart';
+import 'ports/workspace.dart';
+import 'ports/zip_writer.dart';
+import 'image_cache_naming.dart';
+import 'zip_planner.dart';
+
+/// Le pipeline, pur, sur ports : parse → résout → télécharge → upscale (un
+/// appel pour tout le lot, échec en douceur) → zippe. Un `StreamController`
+/// plutôt qu'un `async*` : l'annulation doit pouvoir tuer un processus en
+/// cours, ce qu'un générateur suspendu sur un `await` ne peut pas faire.
+class ForgeOrchestrator implements ForgePipeline {
+  const ForgeOrchestrator({
+    required this.resolver,
+    required this.cache,
+    required this.workspaces,
+    required this.runner,
+    required this.zipWriter,
+    this.parser = const DecklistParser(),
+    this.planner = const ZipPlanner(),
+  });
+
+  final CardResolver resolver;
+  final ImageCache cache;
+  final WorkspaceFactory workspaces;
+  final UpscaleRunner runner;
+  final ZipWriter zipWriter;
+  final DecklistParser parser;
+  final ZipPlanner planner;
+
+  @override
+  Stream<ForgeEvent> run(ForgeRequest request) {
+    final run = _Run(this, request);
+    return run.stream;
+  }
+}
+
+class _Run {
+  _Run(this.o, this.request) {
+    _controller = StreamController<ForgeEvent>(
+      onListen: () => unawaited(_execute()),
+      onCancel: _cancel,
+    );
+  }
+
+  final ForgeOrchestrator o;
+  final ForgeRequest request;
+  late final StreamController<ForgeEvent> _controller;
+
+  bool _cancelled = false;
+  UpscaleProcess? _process;
+  Workspace? _workspace;
+
+  Stream<ForgeEvent> get stream => _controller.stream;
+
+  void _emit(ForgeEvent e) {
+    if (!_cancelled && !_controller.isClosed) _controller.add(e);
+  }
+
+  Future<void> _cancel() async {
+    _cancelled = true;
+    await _process?.kill();
+  }
+
+  Future<void> _execute() async {
+    try {
+      await _steps();
+    } finally {
+      await _workspace?.dispose();
+      _workspace = null;
+      if (!_controller.isClosed) await _controller.close();
+    }
+  }
+
+  Future<void> _steps() async {
+    // 1. Parsing.
+    final parsed = o.parser.parse(request.text);
+    if (parsed.entries.isEmpty) {
+      _emit(
+        Failed(
+          failure: NoCardRecognized(
+            lineCount: parsed.entries.length + parsed.unrecognized.length,
+          ),
+        ),
+      );
+      return;
+    }
+    _emit(
+      ParseCompleted(
+        lineCount: parsed.entries.length,
+        cardCount: parsed.entries.fold(0, (sum, e) => sum + e.qty),
+        unrecognized: parsed.unrecognized,
+      ),
+    );
+
+    // 2. Résolution.
+    final ResolveResult result;
+    try {
+      result = await o.resolver.resolve(
+        parsed.entries,
+        onProgress: (u, i, n) => _emit(
+          ResolveProgress(uniqueCount: u, batchIndex: i, batchCount: n),
+        ),
+      );
+    } on ScryfallError catch (e) {
+      _emit(Failed(failure: _mapError(e)));
+      return;
+    }
+    if (_cancelled) return;
+    _emit(ResolveCompleted(notFound: result.notFound));
+
+    // 3. Téléchargement (cache d'abord).
+    final faces = [
+      for (final card in result.resolved.values)
+        for (final face in card.faces) (card.key, face),
+    ];
+    final raw = <(CardKey, FaceSide), String>{};
+    var done = 0;
+    var hits = 0;
+    for (final (key, face) in faces) {
+      if (_cancelled) return;
+      try {
+        final image = await o.cache.fetch(key, face);
+        if (image.fromCache) hits++;
+        raw[(key, face.side)] = image.path;
+      } on ScryfallError catch (e) {
+        _emit(Failed(failure: _mapError(e)));
+        return;
+      }
+      if (_cancelled) return;
+      done++;
+      _emit(DownloadProgress(done: done, total: faces.length, cacheHits: hits));
+    }
+
+    // 4. Upscale.
+    final images = await _upscale(raw);
+    if (_cancelled || images == null) return;
+
+    // 5. ZIP.
+    _emit(const ZipStarted());
+    final plan = o.planner.plan(
+      entries: parsed.entries,
+      resolved: result.resolved,
+      images: images,
+      backSuffix: request.settings.backSuffix,
+    );
+    final zipPath = _join(
+      request.settings.outputDir,
+      '${request.zipBaseName}.zip',
+    );
+    final ZipResult zip;
+    try {
+      zip = await o.zipWriter.write(zipPath: zipPath, entries: plan);
+    } on Exception catch (e) {
+      if (_cancelled) return;
+      _emit(
+        Failed(
+          failure: OutputWriteFailed(path: zipPath, reason: '$e'),
+        ),
+      );
+      return;
+    }
+    if (_cancelled) return;
+    _emit(
+      ZipCompleted(path: zip.path, fileCount: zip.fileCount, bytes: zip.bytes),
+    );
+  }
+
+  /// Rend les images à zipper (upscalées ou brutes), ou `null` si annulé.
+  Future<Map<(CardKey, FaceSide), String>?> _upscale(
+    Map<(CardKey, FaceSide), String> raw,
+  ) async {
+    final upscayl = request.upscayl;
+    final model = request.settings.model;
+    final usable =
+        upscayl is UpscaylDetected &&
+        !request.settings.skipUpscale &&
+        model != null;
+    if (!usable) {
+      _emit(const UpscaleSkipped(reason: UpscaleSkipReason.notInstalled));
+      return raw;
+    }
+    if (raw.isEmpty) {
+      // Rien à traiter : trivialement terminé, sans lancer le binaire.
+      _emit(const UpscaleCompleted());
+      return raw;
+    }
+
+    final ws = _workspace = await o.workspaces.create();
+    if (_cancelled) return null;
+    for (final MapEntry(key: (key, side), value: path) in raw.entries) {
+      await ws.copyIn(path, cacheFileName(key, side));
+      if (_cancelled) return null;
+    }
+
+    _emit(UpscaleStarted(model: model, scale: request.settings.scale));
+    final process = _process = await o.runner.start(
+      UpscaleJob(
+        binaryPath: upscayl.binaryPath,
+        modelsDir: upscayl.modelsDir,
+        model: model,
+        scale: request.settings.scale,
+        inputDir: ws.rawDir,
+        outputDir: ws.upscaledDir,
+      ),
+    );
+    if (_cancelled) {
+      await process.kill();
+      return null;
+    }
+    final outcome = await process.done;
+    _process = null;
+    if (_cancelled || outcome is UpscaleKilled) return null;
+
+    if (outcome is UpscaleFailed) {
+      _emit(const UpscaleSkipped(reason: UpscaleSkipReason.failed));
+      return raw;
+    }
+
+    // Chaque image doit avoir sa sortie ; sinon repli sur les brutes.
+    final upscaled = <(CardKey, FaceSide), String>{};
+    for (final (key, side) in raw.keys) {
+      final out = ws.upscaledPath(cacheFileName(key, side));
+      if (!await ws.exists(out)) {
+        _emit(const UpscaleSkipped(reason: UpscaleSkipReason.failed));
+        return raw;
+      }
+      upscaled[(key, side)] = out;
+    }
+    _emit(const UpscaleCompleted());
+    return upscaled;
+  }
+
+  static ForgeFailure _mapError(ScryfallError e) => switch (e) {
+    ScryfallNetworkError(:final attempts, :final timeoutSeconds) =>
+      ScryfallUnreachable(attempts: attempts, timeoutSeconds: timeoutSeconds),
+    // 4xx = corps malformé = bug : même carte d'erreur (dette FT-003).
+    ScryfallRejected() => const ScryfallUnreachable(
+      attempts: 1,
+      timeoutSeconds: 30,
+    ),
+  };
+
+  /// Jointure sans `dart:io` : le séparateur est celui déjà présent dans
+  /// [dir] (`\` sous Windows), `/` sinon.
+  static String _join(String dir, String file) {
+    final sep = dir.contains(r'\') && !dir.contains('/') ? r'\' : '/';
+    return dir.endsWith(sep) ? '$dir$file' : '$dir$sep$file';
+  }
+}
