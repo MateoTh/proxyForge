@@ -33,9 +33,8 @@ lib/
         │                #       IoFileProbe (détection Upscayl),
         │                #       HttpScryfallGateway + DiskImageCache (ScryfallThrottle
         │                #       partagé : UA, 120 ms, reprise) ;
-        │                #       ArchiveZipWriter (store) ;
-        │                #       provisional/ = ProvisionalPipeline (tout sauf l'upscale) ;
-        │                #       à venir : UpscaylRunner, orchestrateur définitif
+        │                #       ArchiveZipWriter (store), ProcessUpscaleRunner
+        │                #       (Process.start + kill), TempWorkspace (raw/, upscaled/)
         └── presentation/# ForgePage + widgets + ForgeCubit + theme (ForgeColors)
 ```
 
@@ -61,14 +60,20 @@ besoin, pas plus.
 - **Le champ `layout` décide** du nombre de faces, pas la présence de
   `card_faces` (cf. `extract_faces`).
 - **L'upscale échoue en douceur** : images brutes + avertissement, jamais un
-  échec du pipeline.
+  échec du pipeline. Un seul appel `upscayl-bin -i raw -o upscaled …` pour
+  tout le lot, dans un dossier de travail temporaire toujours supprimé.
+- **Annulation** : `ForgeOrchestrator` est un `StreamController` (pas un
+  `async*`) pour pouvoir tuer le processus d'upscale sur `onCancel`.
 - **Upscayl est détecté, jamais embarqué** (AGPL ; téléchargement à la demande
   écarté aussi). `UpscaylResolver` (domaine, pur) : candidats par OS
   (`/Applications`, `~/Applications`, `%PROGRAMFILES%`, `%LOCALAPPDATA%`),
   repli `PATH`, override `.app` ou binaire, modèles `.param` listés
   dynamiquement. Le domaine parle du système via `HostOs` + `FileProbe`.
-- **Progression** : l'orchestrateur émet un flux d'événements typés (étape,
-  fraction, avertissements) ; le Cubit les projette en état UI.
+- **Progression** : l'orchestrateur émet un flux d'événements typés
+  (`ForgeEvent`) ; le Cubit les projette en état UI. Le domaine ne dépend
+  que de ports (`CardResolver`, `ImageCache`, `WorkspaceFactory`,
+  `UpscaleRunner`, `ZipWriter`) — tout le pipeline est testé sans réseau, sans
+  disque et sans GPU.
 
 ## Dépendances
 
@@ -97,4 +102,4 @@ Entitlement macOS `network.client`. Rien d'autre sans spec.
 | Résolution Scryfall (`ScryfallResolver` pur + `HttpScryfallGateway`) | FT-003 |
 | Cache disque + téléchargement (`DiskImageCache`, clé + face) | FT-004 |
 | ZIP + nommage (`ZipPlanner` pur + `ArchiveZipWriter`) | FT-006 |
-| Lancement Upscayl + orchestrateur définitif | FT-007 — à ouvrir ; `ProvisionalPipeline` (5 étapes réelles **sauf** l'upscale) en attendant |
+| Orchestrateur (`ForgeOrchestrator` pur) + upscale (`ProcessUpscaleRunner`, `TempWorkspace`) | FT-007 |
