@@ -1,0 +1,165 @@
+{
+  "object": "card",
+  "id": "3a98c51f-c55c-4bd9-853b-65b8bad5a29f",
+  "oracle_id": "38cbe58a-c740-4d24-b09f-28922aa767c2",
+  "multiverse_ids": [],
+  "tcgplayer_id": 78389,
+  "cardmarket_id": 254186,
+  "name": "Human // Wolf",
+  "lang": "en",
+  "released_at": "2012-01-01",
+  "uri": "https://api.scryfall.com/cards/3a98c51f-c55c-4bd9-853b-65b8bad5a29f",
+  "scryfall_uri": "https://scryfall.com/card/f12/1a/human-wolf?utm_source=api",
+  "layout": "double_faced_token",
+  "highres_image": true,
+  "image_status": "highres_scan",
+  "image_updated_at": "2026-07-13T11:07:53Z",
+  "cmc": 0.0,
+  "type_line": "Token Creature — Human // Token Creature — Wolf",
+  "color_identity": [
+    "G",
+    "W"
+  ],
+  "keywords": [],
+  "card_faces": [
+    {
+      "object": "card_face",
+      "name": "Human",
+      "mana_cost": "",
+      "type_line": "Token Creature — Human",
+      "oracle_text": "",
+      "colors": [
+        "W"
+      ],
+      "power": "1",
+      "toughness": "1",
+      "artist": "Lars Grant-West",
+      "artist_id": "21ed6499-c4d3-4965-ab02-6c7228275bec",
+      "illustration_id": "7ecd772f-6fb3-4255-a220-cfc64dead558",
+      "image_uris": {
+        "small": "https://cards.scryfall.io/small/front/3/a/3a98c51f-c55c-4bd9-853b-65b8bad5a29f.jpg?1783940873",
+        "normal": "https://cards.scryfall.io/normal/front/3/a/3a98c51f-c55c-4bd9-853b-65b8bad5a29f.jpg?1783940873",
+        "large": "https://cards.scryfall.io/large/front/3/a/3a98c51f-c55c-4bd9-853b-65b8bad5a29f.jpg?1783940873",
+        "png": "https://cards.scryfall.io/png/front/3/a/3a98c51f-c55c-4bd9-853b-65b8bad5a29f.png?1783940873",
+        "art_crop": "https://cards.scryfall.io/art_crop/front/3/a/3a98c51f-c55c-4bd9-853b-65b8bad5a29f.jpg?1783940873",
+        "border_crop": "https://cards.scryfall.io/border_crop/front/3/a/3a98c51f-c55c-4bd9-853b-65b8bad5a29f.jpg?1783940873",
+        "thumb": "https://cards.scryfall.io/thumb/front/3/a/3a98c51f-c55c-4bd9-853b-65b8bad5a29f.webp?1783940873",
+        "grid": "https://cards.scryfall.io/grid/front/3/a/3a98c51f-c55c-4bd9-853b-65b8bad5a29f.webp?1783940873",
+        "display": "https://cards.scryfall.io/display/front/3/a/3a98c51f-c55c-4bd9-853b-65b8bad5a29f.webp?1783940873",
+        "art": "https://cards.scryfall.io/art/front/3/a/3a98c51f-c55c-4bd9-853b-65b8bad5a29f.webp?1783940873",
+        "crop": "https://cards.scryfall.io/crop/front/3/a/3a98c51f-c55c-4bd9-853b-65b8bad5a29f.webp?1783940873"
+      }
+    },
+    {
+      "object": "card_face",
+      "name": "Wolf",
+      "mana_cost": "",
+      "type_line": "Token Creature — Wolf",
+      "oracle_text": "",
+      "colors": [
+        "G"
+      ],
+      "power": "2",
+      "toughness": "2",
+      "artist": "Lars Grant-West",
+      "artist_id": "21ed6499-c4d3-4965-ab02-6c7228275bec",
+      "illustration_id": "52c07e4c-6107-4962-8a5f-673cfc590668",
+      "image_uris": {
+        "small": "https://cards.scryfall.io/small/back/3/a/3a98c51f-c55c-4bd9-853b-65b8bad5a29f.jpg?1783940873",
+        "normal": "https://cards.scryfall.io/normal/back/3/a/3a98c51f-c55c-4bd9-853b-65b8bad5a29f.jpg?1783940873",
+        "large": "https://cards.scryfall.io/large/back/3/a/3a98c51f-c55c-4bd9-853b-65b8bad5a29f.jpg?1783940873",
+        "png": "https://cards.scryfall.io/png/back/3/a/3a98c51f-c55c-4bd9-853b-65b8bad5a29f.png?1783940873",
+        "art_crop": "https://cards.scryfall.io/art_crop/back/3/a/3a98c51f-c55c-4bd9-853b-65b8bad5a29f.jpg?1783940873",
+        "border_crop": "https://cards.scryfall.io/border_crop/back/3/a/3a98c51f-c55c-4bd9-853b-65b8bad5a29f.jpg?1783940873",
+        "thumb": "https://cards.scryfall.io/thumb/back/3/a/3a98c51f-c55c-4bd9-853b-65b8bad5a29f.webp?1783940873",
+        "grid": "https://cards.scryfall.io/grid/back/3/a/3a98c51f-c55c-4bd9-853b-65b8bad5a29f.webp?1783940873",
+        "display": "https://cards.scryfall.io/display/back/3/a/3a98c51f-c55c-4bd9-853b-65b8bad5a29f.webp?1783940873",
+        "art": "https://cards.scryfall.io/art/back/3/a/3a98c51f-c55c-4bd9-853b-65b8bad5a29f.webp?1783940873",
+        "crop": "https://cards.scryfall.io/crop/back/3/a/3a98c51f-c55c-4bd9-853b-65b8bad5a29f.webp?1783940873"
+      }
+    }
+  ],
+  "legalities": {
+    "standard": "not_legal",
+    "future": "not_legal",
+    "historic": "not_legal",
+    "timeless": "not_legal",
+    "gladiator": "not_legal",
+    "pioneer": "not_legal",
+    "modern": "not_legal",
+    "legacy": "not_legal",
+    "pauper": "not_legal",
+    "vintage": "not_legal",
+    "penny": "not_legal",
+    "commander": "not_legal",
+    "oathbreaker": "not_legal",
+    "standardbrawl": "not_legal",
+    "brawl": "not_legal",
+    "competitivebrawl": "not_legal",
+    "alchemy": "not_legal",
+    "paupercommander": "not_legal",
+    "duel": "not_legal",
+    "oldschool": "not_legal",
+    "premodern": "not_legal",
+    "predh": "not_legal",
+    "tlr": "not_legal"
+  },
+  "games": [
+    "paper"
+  ],
+  "reserved": false,
+  "game_changer": false,
+  "foil": false,
+  "nonfoil": true,
+  "finishes": [
+    "nonfoil"
+  ],
+  "oversized": false,
+  "promo": true,
+  "reprint": false,
+  "variation": false,
+  "set_id": "6df07fcb-8b2a-43a6-82bc-97e92312a921",
+  "set": "f12",
+  "set_name": "Friday Night Magic 2012",
+  "set_type": "promo",
+  "set_uri": "https://api.scryfall.com/sets/6df07fcb-8b2a-43a6-82bc-97e92312a921",
+  "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Af12&unique=prints",
+  "scryfall_set_uri": "https://scryfall.com/sets/f12?utm_source=api",
+  "rulings_uri": "https://api.scryfall.com/cards/3a98c51f-c55c-4bd9-853b-65b8bad5a29f/rulings",
+  "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A38cbe58a-c740-4d24-b09f-28922aa767c2&unique=prints",
+  "collector_number": "1a",
+  "digital": false,
+  "rarity": "common",
+  "artist": "Lars Grant-West",
+  "artist_ids": [
+    "21ed6499-c4d3-4965-ab02-6c7228275bec"
+  ],
+  "border_color": "black",
+  "frame": "2003",
+  "full_art": true,
+  "textless": false,
+  "booster": false,
+  "story_spotlight": false,
+  "promo_types": [
+    "tourney",
+    "fnm"
+  ],
+  "prices": {
+    "usd": "1.48",
+    "usd_foil": null,
+    "usd_etched": null,
+    "eur": "0.48",
+    "eur_foil": null,
+    "tix": null
+  },
+  "related_uris": {
+    "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DHuman%2B%252F%252F%2BWolf",
+    "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DHuman%2B%252F%252F%2BWolf",
+    "edhrec": "https://edhrec.com/route/?cc=Human+%2F%2F+Wolf"
+  },
+  "purchase_uris": {
+    "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F78389%3Fpage%3D1",
+    "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=254186&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+    "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Human+%2F%2F+Wolf&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+  }
+}
