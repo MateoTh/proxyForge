@@ -72,3 +72,4 @@ explicite, ~100 ms entre requêtes. Rien d'autre sans spec.
 | Zone | Spec |
 |------|------|
 | Bootstrap, dépendances arbitrées | EN-000 |
+| Domaine : parsing decklist, `CardKey`, extraction des faces | FT-001 |
