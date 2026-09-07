@@ -1,0 +1,198 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:proxyforge/features/forge/domain/face_extractor.dart';
+import 'package:proxyforge/features/forge/domain/models/card_identifier.dart';
+import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
+import 'package:proxyforge/features/forge/domain/models/scryfall_error.dart';
+import 'package:proxyforge/features/forge/domain/pipeline/forge_event.dart';
+import 'package:proxyforge/features/forge/domain/ports/scryfall_gateway.dart';
+import 'package:proxyforge/features/forge/domain/scryfall_resolver.dart';
+
+import '../../../support/fixtures.dart';
+
+/// Gateway scriptée : enregistre les lots reçus, rend les réponses dans
+/// l'ordre (la dernière est répétée).
+class FakeGateway implements ScryfallGateway {
+  FakeGateway(this.responses, {this.error});
+
+  final List<CollectionResponse> responses;
+  final Object? error;
+  final List<List<CardIdentifier>> received = [];
+
+  @override
+  Future<CollectionResponse> collection(
+    List<CardIdentifier> identifiers,
+  ) async {
+    received.add(List.of(identifiers));
+    if (error != null) throw error!;
+    return responses[(received.length - 1).clamp(0, responses.length - 1)];
+  }
+}
+
+const bolt = DeckEntry(
+  qty: 4,
+  name: 'Lightning Bolt',
+  setCode: '2ed',
+  number: '162',
+);
+const kambal = DeckEntry(qty: 1, name: 'Kambal', setCode: 'otj', number: '211');
+const specialist = DeckEntry(
+  qty: 1,
+  name: 'Slaughter Specialist',
+  setCode: 'pmid',
+  number: '999zz',
+);
+
+void main() {
+  late Map<String, Object?> boltCard;
+  late Map<String, Object?> kambalCard;
+
+  setUpAll(() {
+    boltCard = scryfallFixture('normal');
+    final coll = scryfallFixture('collection_with_not_found');
+    kambalCard = ((coll['data'] as List)[1] as Map).cast<String, Object?>();
+    expect(kambalCard['name'], 'Kambal, Profiteering Mayor');
+  });
+
+  ScryfallResolver resolver(FakeGateway g) =>
+      ScryfallResolver(gateway: g, faces: const FaceExtractor());
+
+  test(
+    'AC-1 - Duplicates are resolved once and get the canonical name',
+    () async {
+      final g = FakeGateway([
+        CollectionResponse(cards: [boltCard], notFound: const []),
+      ]);
+      const dup = DeckEntry(
+        qty: 1,
+        name: 'lightning bolt',
+        setCode: '2ed',
+        number: '162',
+      );
+
+      final result = await resolver(g).resolve([bolt, dup]);
+
+      expect(g.received, [
+        [const SetNumberIdentifier(set: '2ed', number: '162')],
+      ]);
+      final card = result.resolved[const CardKey('2ed-162')]!;
+      expect(card.name, 'Lightning Bolt');
+      expect(card.faces, hasLength(1));
+      expect(result.resolved, hasLength(1));
+      expect(result.notFound, isEmpty);
+    },
+  );
+
+  test(
+    'AC-2 - 160 unique cards go out in three batches with progress',
+    () async {
+      final entries = [
+        for (var i = 1; i <= 160; i++)
+          DeckEntry(qty: 1, name: 'Card $i', setCode: 'tst', number: '$i'),
+      ];
+      final g = FakeGateway([
+        const CollectionResponse(cards: [], notFound: []),
+      ]);
+      final progress = <(int, int, int)>[];
+
+      await resolver(g)
+          .resolve(entries, onProgress: (u, i, n) => progress.add((u, i, n)));
+
+      expect(g.received.map((b) => b.length), [75, 75, 10]);
+      expect(
+        g.received.first.first,
+        const SetNumberIdentifier(set: 'tst', number: '1'),
+      );
+      expect(
+        g.received.last.last,
+        const SetNumberIdentifier(set: 'tst', number: '160'),
+      );
+      expect(progress, [(160, 1, 3), (160, 2, 3), (160, 3, 3)]);
+    },
+  );
+
+  test(
+    'AC-3 - Not-found in the middle does not shift the following cards',
+    () async {
+      final g = FakeGateway([
+        CollectionResponse(
+          cards: [kambalCard, boltCard],
+          notFound: const [SetNumberIdentifier(set: 'pmid', number: '999zz')],
+        ),
+      ]);
+
+      final result = await resolver(g).resolve([kambal, specialist, bolt]);
+
+      expect(result.resolved[const CardKey('2ed-162')]!.name, 'Lightning Bolt');
+      expect(
+        result.resolved[const CardKey('otj-211')]!.name,
+        'Kambal, Profiteering Mayor',
+      );
+      expect(result.resolved.containsKey(const CardKey('pmid-999zz')), isFalse);
+      expect(result.notFound, const [
+        NotFoundCard(
+          name: 'Slaughter Specialist',
+          setCode: 'pmid',
+          number: '999zz',
+        ),
+      ]);
+    },
+  );
+
+  test('AC-3 - Unmatched response card is ignored, unanswered identifier is not found', () async {
+    final g = FakeGateway([
+      CollectionResponse(cards: [boltCard], notFound: const []),
+    ]);
+
+    final result = await resolver(g).resolve([kambal, specialist]);
+
+    expect(result.resolved, isEmpty);
+    expect(result.notFound.map((c) => c.name), [
+      'Kambal',
+      'Slaughter Specialist',
+    ]);
+  });
+
+  test('AC-4 - Name identifier matches through a face name', () async {
+    final transform = scryfallFixture('transform');
+    final g = FakeGateway([
+      CollectionResponse(cards: [transform], notFound: const []),
+    ]);
+    const entry = DeckEntry(qty: 1, name: 'delver of secrets');
+
+    final result = await resolver(g).resolve([entry]);
+
+    expect(
+      g.received.single.single,
+      const NameIdentifier(name: 'delver of secrets'),
+    );
+    final card = result.resolved[const CardKey('name-delver of secrets')]!;
+    expect(card.name, 'Delver of Secrets // Insectile Aberration');
+    expect(card.faces, hasLength(2));
+  });
+
+  test('AC-5 - A found card without images counts as not found', () async {
+    final imageless = {...boltCard}..remove('image_uris');
+    final g = FakeGateway([
+      CollectionResponse(cards: [imageless], notFound: const []),
+    ]);
+
+    final result = await resolver(g).resolve([bolt]);
+
+    expect(result.resolved, isEmpty);
+    expect(result.notFound, const [
+      NotFoundCard(name: 'Lightning Bolt', setCode: '2ed', number: '162'),
+    ]);
+  });
+
+  test('AC-8 - Gateway errors propagate untouched', () async {
+    final g = FakeGateway(
+      const [],
+      error: const ScryfallNetworkError(attempts: 3, timeoutSeconds: 30),
+    );
+
+    expect(
+      () => resolver(g).resolve([bolt]),
+      throwsA(const ScryfallNetworkError(attempts: 3, timeoutSeconds: 30)),
+    );
+  });
+}
