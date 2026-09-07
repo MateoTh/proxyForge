@@ -28,10 +28,11 @@ lib/
 └── features/
     └── forge/
         ├── domain/      # pur : modèles, parser, extraction faces, nommage,
-        │                #       orchestrateur + ports abstraits
-        ├── data/        # I/O : ScryfallClient (http), ImageCache (disque),
-        │                #       UpscaylRunner (Process), ZipWriter (archive)
-        └── presentation/# ForgePage + ForgeCubit + theme / tokens maquette
+        │                #       ForgeEvent (contrat pipeline → UI), ports abstraits
+        ├── data/        # I/O : révélation (Process), pickers (file_picker) ;
+        │                #       provisional/ = stubs honnêtes en attendant FT-003…007 ;
+        │                #       à venir : ScryfallClient, ImageCache, UpscaylRunner, ZipWriter
+        └── presentation/# ForgePage + widgets + ForgeCubit + theme (ForgeColors)
 ```
 
 Clean Architecture **légère** : pas de use cases génériques, pas de repos
@@ -73,3 +74,5 @@ explicite, ~100 ms entre requêtes. Rien d'autre sans spec.
 |------|------|
 | Bootstrap, dépendances arbitrées | EN-000 |
 | Domaine : parsing decklist, `CardKey`, extraction des faces | FT-001 |
+| Écran unique (5 états + Réglages), tokens, `ForgeCubit`, contrat `ForgeEvent`, ports | FT-002 — maquette `refs/forge-ui/` |
+| Pipeline réel (Scryfall, cache, Upscayl, ZIP, orchestrateur) | FT-003…FT-007 — à ouvrir ; stubs `data/provisional/` en attendant |
