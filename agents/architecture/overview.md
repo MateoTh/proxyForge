@@ -31,9 +31,10 @@ lib/
         │                #       ForgeEvent (contrat pipeline → UI), ports abstraits
         ├── data/        # I/O : révélation (Process), pickers (file_picker),
         │                #       IoFileProbe (détection Upscayl),
-        │                #       HttpScryfallGateway (UA, rate limit, reprise) ;
-        │                #       provisional/ = pipeline partiel + cache stub ;
-        │                #       à venir : ImageCache, UpscaylRunner, ZipWriter
+        │                #       HttpScryfallGateway + DiskImageCache (ScryfallThrottle
+        │                #       partagé : UA, 120 ms, reprise) ;
+        │                #       provisional/ = pipeline partiel (étapes 1–3) ;
+        │                #       à venir : UpscaylRunner, ZipWriter, orchestrateur
         └── presentation/# ForgePage + widgets + ForgeCubit + theme (ForgeColors)
 ```
 
@@ -47,7 +48,11 @@ besoin, pas plus.
   `http`. Testable par `dart test` avec des fixtures JSON.
 - **Clé d'unicité** d'une carte : `set-numero` (ou `name-<slug>` en fallback),
   cf. `Entry.key` dans le script. Résolution, cache, upscale et ZIP raisonnent
-  tous sur cette clé.
+  tous sur cette clé — le cache est indexé par **clé + face**
+  (`<clé>[-back].png`), jamais par nom : deux impressions homonymes ne se
+  télescopent pas (correction du script).
+- **Cache permanent** sous `getApplicationCacheDirectory()/scryfall`
+  (`path_provider`), écriture `.part` puis renommage, fichier vide = miss.
 - **Le champ `layout` décide** du nombre de faces, pas la présence de
   `card_faces` (cf. `extract_faces`).
 - **L'upscale échoue en douceur** : images brutes + avertissement, jamais un
@@ -85,4 +90,5 @@ Entitlement macOS `network.client`. Rien d'autre sans spec.
 | Écran unique (5 états + Réglages), tokens, `ForgeCubit`, contrat `ForgeEvent`, ports | FT-002 — maquette `refs/forge-ui/` |
 | Détection Upscayl (`UpscaylResolver` pur + `IoFileProbe`) | FT-005 |
 | Résolution Scryfall (`ScryfallResolver` pur + `HttpScryfallGateway`) | FT-003 |
-| Pipeline réel (cache / téléchargement, ZIP, orchestrateur / lancement Upscayl) | FT-004, FT-006, FT-007 — à ouvrir ; `UnavailablePipeline` (parse + résolution réelles, puis échec) et cache stub en attendant |
+| Cache disque + téléchargement (`DiskImageCache`, clé + face) | FT-004 |
+| ZIP + nommage, orchestrateur réel + lancement Upscayl | FT-006, FT-007 — à ouvrir ; `UnavailablePipeline` (étapes 1–3 réelles, puis échec) en attendant |
