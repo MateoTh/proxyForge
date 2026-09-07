@@ -373,8 +373,6 @@ void main() {
           'upscayl a échoué, le ZIP contient les images brutes',
       UpscaleSkipReason.notInstalled:
           'Upscayl introuvable, le ZIP contient les images brutes',
-      UpscaleSkipReason.unavailable:
-          'Cette version ne sait pas encore upscaler',
     };
     for (final MapEntry(key: reason, value: copy) in cases.entries) {
       await _pumpState(

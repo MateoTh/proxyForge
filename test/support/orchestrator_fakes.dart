@@ -1,0 +1,146 @@
+import 'dart:async';
+
+import 'package:proxyforge/features/forge/domain/models/cached_image.dart';
+import 'package:proxyforge/features/forge/domain/models/card_face.dart';
+import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
+import 'package:proxyforge/features/forge/domain/models/resolved_card.dart';
+import 'package:proxyforge/features/forge/domain/models/upscale_job.dart';
+import 'package:proxyforge/features/forge/domain/models/zip_entry.dart';
+import 'package:proxyforge/features/forge/domain/ports/card_resolver.dart';
+import 'package:proxyforge/features/forge/domain/ports/image_cache.dart';
+import 'package:proxyforge/features/forge/domain/ports/upscale_runner.dart';
+import 'package:proxyforge/features/forge/domain/ports/workspace.dart';
+import 'package:proxyforge/features/forge/domain/ports/zip_writer.dart';
+
+class FakeResolver implements CardResolver {
+  FakeResolver({this.result, this.error});
+
+  final ResolveResult? result;
+  final Object? error;
+
+  @override
+  Future<ResolveResult> resolve(
+    List<DeckEntry> entries, {
+    ResolveProgressCallback? onProgress,
+  }) async {
+    onProgress?.call(entries.length, 1, 1);
+    if (error != null) throw error!;
+    return result!;
+  }
+}
+
+/// Hit à partir du deuxième appel ; `gate` retient chaque fetch jusqu'à ce
+/// que le test le libère.
+class FakeCache implements ImageCache {
+  FakeCache({this.error, this.gate});
+
+  final Object? error;
+  final Completer<void>? gate;
+  int calls = 0;
+
+  @override
+  Future<CachedImage> fetch(CardKey key, CardFace face) async {
+    calls++;
+    if (gate != null) await gate!.future;
+    if (error != null) throw error!;
+    final suffix = face.side == FaceSide.back ? '-back' : '';
+    return CachedImage(
+      path: '/cache/${key.value}$suffix.png',
+      fromCache: calls == 2,
+    );
+  }
+}
+
+class FakeZipWriter implements ZipWriter {
+  FakeZipWriter({this.error});
+
+  final Object? error;
+  String? zipPath;
+  List<ZipEntry>? entries;
+  int writes = 0;
+
+  @override
+  Future<ZipResult> write({
+    required String zipPath,
+    required List<ZipEntry> entries,
+  }) async {
+    writes++;
+    this.zipPath = zipPath;
+    this.entries = entries;
+    if (error != null) throw error!;
+    return ZipResult(path: zipPath, fileCount: entries.length, bytes: 1234);
+  }
+}
+
+class FakeWorkspace implements Workspace {
+  FakeWorkspace({Set<String>? existing}) : existing = existing ?? {};
+
+  final List<(String, String)> copies = [];
+  final Set<String> existing;
+  int disposed = 0;
+
+  @override
+  String get rawDir => '/work/raw';
+
+  @override
+  String get upscaledDir => '/work/upscaled';
+
+  @override
+  Future<void> copyIn(String sourcePath, String name) async =>
+      copies.add((sourcePath, name));
+
+  @override
+  String upscaledPath(String name) => '/work/upscaled/$name';
+
+  @override
+  Future<bool> exists(String path) async => existing.contains(path);
+
+  @override
+  Future<void> dispose() async => disposed++;
+}
+
+class FakeWorkspaceFactory implements WorkspaceFactory {
+  FakeWorkspaceFactory(this.workspace);
+
+  final FakeWorkspace workspace;
+  int created = 0;
+
+  @override
+  Future<Workspace> create() async {
+    created++;
+    return workspace;
+  }
+}
+
+class FakeUpscaleProcess implements UpscaleProcess {
+  FakeUpscaleProcess(UpscaleOutcome? immediate) {
+    if (immediate != null) _done.complete(immediate);
+  }
+
+  final _done = Completer<UpscaleOutcome>();
+  bool killed = false;
+
+  @override
+  Future<UpscaleOutcome> get done => _done.future;
+
+  @override
+  Future<void> kill() async {
+    killed = true;
+    if (!_done.isCompleted) _done.complete(const UpscaleKilled());
+  }
+}
+
+/// `outcome == null` : le processus ne se termine que par `kill()`.
+class FakeRunner implements UpscaleRunner {
+  FakeRunner({this.outcome = const UpscaleSucceeded()});
+
+  final UpscaleOutcome? outcome;
+  final List<UpscaleJob> jobs = [];
+  FakeUpscaleProcess? process;
+
+  @override
+  Future<UpscaleProcess> start(UpscaleJob job) async {
+    jobs.add(job);
+    return process = FakeUpscaleProcess(outcome);
+  }
+}

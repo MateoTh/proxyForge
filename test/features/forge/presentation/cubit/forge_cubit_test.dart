@@ -112,6 +112,7 @@ void main() {
         expect(s.summary, const RunSummary(lineCount: 68, cardCount: 71));
         expect(h.pipeline.requests.single.text, _deck);
         expect(h.pipeline.requests.single.zipBaseName, 'decklist');
+        expect(h.pipeline.requests.single.upscayl, detectedUpscayl);
 
         expect(s.steps, hasLength(5));
         expect(
