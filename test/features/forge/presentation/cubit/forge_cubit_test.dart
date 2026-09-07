@@ -1,0 +1,411 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:proxyforge/features/forge/domain/models/decklist_parse_result.dart';
+import 'package:proxyforge/features/forge/domain/models/forge_failure.dart';
+import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
+import 'package:proxyforge/features/forge/domain/models/upscayl_status.dart';
+import 'package:proxyforge/features/forge/domain/pipeline/forge_event.dart';
+import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
+import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
+
+import '../../../../support/forge_fakes.dart';
+
+const _deck = '1 Sol Ring (C21) 263';
+
+void main() {
+  late ForgeHarness h;
+
+  setUp(() => h = ForgeHarness());
+
+  /// Amène un cubit démarré en `running` avec le script du scénario AC-3.
+  Future<void> forgeWith(ForgeCubit cubit, {String text = _deck}) async {
+    await cubit.start();
+    cubit.pasteText(text);
+    await cubit.forge();
+  }
+
+  group('ForgeCubit — repos', () {
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-1 - Pasting a decklist enables Forger',
+      build: h.build,
+      act: (c) async {
+        await c.start();
+        c.pasteText(_deck);
+      },
+      verify: (c) {
+        expect(c.state.input, const PastedDecklist(_deck));
+        expect(c.state.canForge, isTrue);
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-1 - Clearing the text disables Forger again',
+      build: h.build,
+      act: (c) async {
+        await c.start();
+        c.pasteText(_deck);
+        c.pasteText('   \n');
+      },
+      verify: (c) {
+        expect(c.state.canForge, isFalse);
+        expect(c.state.input, const NoDecklist());
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-2 - Upscayl detection fills the model menu',
+      build: h.build,
+      act: (c) => c.start(),
+      verify: (c) {
+        expect(c.state.upscayl, detectedUpscayl);
+        expect(c.state.settings.model, 'upscayl-standard-4x');
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-2 - Missing Upscayl blocks Forger until the user continues '
+      'without upscale',
+      build: () => ForgeHarness(upscayl: const UpscaylMissing()).build(),
+      act: (c) async {
+        await c.start();
+        c.pasteText(_deck);
+        expect(c.state.upscayl, const UpscaylMissing());
+        expect(c.state.settings.model, isNull);
+        expect(c.state.canForge, isFalse);
+        c.continueWithoutUpscale();
+      },
+      verify: (c) {
+        expect(c.state.settings.skipUpscale, isTrue);
+        expect(c.state.canForge, isTrue);
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-2 - Unknown Upscayl status keeps Forger disabled',
+      build: () => ForgeHarness(upscayl: const UpscaylUnknown()).build(),
+      act: (c) async {
+        await c.start();
+        c.pasteText(_deck);
+      },
+      verify: (c) => expect(c.state.canForge, isFalse),
+    );
+  });
+
+  group('ForgeCubit — en cours', () {
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-3 - Forger projects pipeline events onto the five steps',
+      build: h.build,
+      act: (c) async {
+        await forgeWith(c);
+        h.pipeline.emitAll(const [
+          ParseCompleted(lineCount: 68, cardCount: 71, unrecognized: []),
+          ResolveProgress(uniqueCount: 64, batchIndex: 1, batchCount: 1),
+          ResolveCompleted(notFound: []),
+          DownloadProgress(done: 41, total: 64, cacheHits: 23),
+        ]);
+      },
+      verify: (c) {
+        final s = c.state;
+        expect(s.phase, ForgePhase.running);
+        expect(s.summary, const RunSummary(lineCount: 68, cardCount: 71));
+        expect(h.pipeline.requests.single.text, _deck);
+        expect(h.pipeline.requests.single.zipBaseName, 'decklist');
+
+        expect(s.steps, hasLength(5));
+        expect(
+          s.steps[0],
+          const StepProgress(
+            step: ForgeStep.parse,
+            status: StepStatus.done,
+            detail: '68 lignes, 71 cartes',
+          ),
+        );
+        expect(
+          s.steps[1],
+          const StepProgress(
+            step: ForgeStep.resolve,
+            status: StepStatus.done,
+            detail: '64 cartes uniques, lot 1/1',
+          ),
+        );
+        expect(s.steps[2].status, StepStatus.active);
+        expect(s.steps[2].fraction, closeTo(41 / 64, 1e-9));
+        expect(s.steps[2].detail, '41 / 64 images (23 depuis le cache)');
+        expect(s.steps[3].status, StepStatus.todo);
+        expect(s.steps[4].status, StepStatus.todo);
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-3 - Upscale step is indeterminate',
+      build: h.build,
+      act: (c) async {
+        await forgeWith(c);
+        h.pipeline.emitAll(const [
+          ParseCompleted(lineCount: 1, cardCount: 1, unrecognized: []),
+          ResolveCompleted(notFound: []),
+          DownloadProgress(done: 1, total: 1, cacheHits: 0),
+          UpscaleStarted(model: 'upscayl-standard-4x', scale: Scale.x2),
+        ]);
+      },
+      verify: (c) {
+        expect(c.state.steps[2].status, StepStatus.done);
+        expect(
+          c.state.steps[3],
+          const StepProgress(
+            step: ForgeStep.upscale,
+            status: StepStatus.active,
+            detail: 'upscayl-standard-4x, ×2',
+          ),
+        );
+        expect(c.state.steps[3].fraction, isNull);
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-3 - A file decklist names the zip after the file',
+      build: h.build,
+      act: (c) async {
+        await c.start();
+        c.loadFile(name: 'deck-test.txt', text: _deck);
+        c.setScale(Scale.x3);
+        await c.forge();
+      },
+      verify: (c) {
+        expect(h.pipeline.requests.single.zipBaseName, 'deck-test');
+        expect(h.pipeline.requests.single.settings.scale, Scale.x3);
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-3 - Cancel returns to idle keeping the input and settings',
+      build: h.build,
+      act: (c) async {
+        await c.start();
+        c.pasteText(_deck);
+        c.setScale(Scale.x4);
+        await c.forge();
+        h.pipeline.emit(
+          const ParseCompleted(lineCount: 1, cardCount: 1, unrecognized: []),
+        );
+        await c.cancel();
+      },
+      verify: (c) {
+        expect(c.state.phase, ForgePhase.idle);
+        expect(c.state.input, const PastedDecklist(_deck));
+        expect(c.state.settings.scale, Scale.x4);
+        expect(c.state.steps, isEmpty);
+        expect(h.pipeline.cancelled, isTrue);
+      },
+    );
+  });
+
+  group('ForgeCubit — terminé', () {
+    const unrecognized = [
+      UnrecognizedLine(lineNumber: 1, raw: 'Deck'),
+      UnrecognizedLine(lineNumber: 9, raw: 'Sideboard'),
+    ];
+    const notFound = [
+      NotFoundCard(
+        name: 'Slaughter Specialist',
+        setCode: 'pmid',
+        number: '122p',
+      ),
+    ];
+
+    Future<void> completeRun(ForgeCubit c) async {
+      await forgeWith(c);
+      h.pipeline.emitAll(const [
+        ParseCompleted(
+          lineCount: 68,
+          cardCount: 71,
+          unrecognized: unrecognized,
+        ),
+        ResolveCompleted(notFound: notFound),
+        DownloadProgress(done: 64, total: 64, cacheHits: 23),
+        UpscaleSkipped(reason: UpscaleSkipReason.failed),
+        ZipStarted(),
+        ZipCompleted(
+          path: '/out/deck-test.zip',
+          fileCount: 71,
+          bytes: 412000000,
+        ),
+      ]);
+    }
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-4 - ZipCompleted ends the run with warnings',
+      build: h.build,
+      act: completeRun,
+      verify: (c) {
+        expect(c.state.phase, ForgePhase.done);
+        expect(
+          c.state.outcome,
+          const ForgeOutcome(
+            zipPath: '/out/deck-test.zip',
+            fileCount: 71,
+            bytes: 412000000,
+          ),
+        );
+        expect(
+          c.state.warnings,
+          const ForgeWarnings(
+            unrecognized: unrecognized,
+            notFound: notFound,
+            upscaleSkipped: true,
+          ),
+        );
+        expect(c.state.warnings.count, 4);
+        expect(c.state.steps[3].status, StepStatus.skipped);
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-4 - Reveal calls the revealer with the zip path',
+      build: h.build,
+      act: (c) async {
+        await completeRun(c);
+        await c.reveal();
+      },
+      verify: (_) =>
+          verify(() => h.revealer.reveal('/out/deck-test.zip')).called(1),
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-4 - New decklist resets to an empty idle',
+      build: h.build,
+      act: (c) async {
+        await completeRun(c);
+        c.newDecklist();
+      },
+      verify: (c) {
+        expect(c.state.phase, ForgePhase.idle);
+        expect(c.state.input, const NoDecklist());
+        expect(c.state.outcome, isNull);
+        expect(c.state.warnings.isEmpty, isTrue);
+        expect(c.state.settings.scale, Scale.x2, reason: 'settings survive');
+      },
+    );
+  });
+
+  group('ForgeCubit — erreur', () {
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-5 - A Failed event switches to failed with the failure',
+      build: h.build,
+      act: (c) async {
+        await forgeWith(c);
+        h.pipeline.emit(
+          const Failed(
+            failure: ScryfallUnreachable(attempts: 3, timeoutSeconds: 30),
+          ),
+        );
+      },
+      verify: (c) {
+        expect(c.state.phase, ForgePhase.failed);
+        expect(
+          c.state.failure,
+          const ScryfallUnreachable(attempts: 3, timeoutSeconds: 30),
+        );
+        expect(
+          c.state.input,
+          const PastedDecklist(_deck),
+          reason: 'the form stays editable',
+        );
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-5 - Retry forges again with the same input',
+      build: h.build,
+      act: (c) async {
+        await forgeWith(c);
+        h.pipeline.emit(
+          const Failed(
+            failure: ScryfallUnreachable(attempts: 3, timeoutSeconds: 30),
+          ),
+        );
+        await c.retry();
+      },
+      verify: (c) {
+        expect(h.pipeline.runs, 2);
+        expect(h.pipeline.requests[1], h.pipeline.requests[0]);
+        expect(c.state.phase, ForgePhase.running);
+        expect(c.state.failure, isNull);
+      },
+    );
+  });
+
+  group('ForgeCubit — réglages', () {
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-6 - Settings panel toggles and is refused while running',
+      build: h.build,
+      act: (c) async {
+        await c.start();
+        c.openSettings();
+        expect(c.state.settingsOpen, isTrue);
+        c.closeSettings();
+        expect(c.state.settingsOpen, isFalse);
+        c.pasteText(_deck);
+        await c.forge();
+        c.openSettings();
+      },
+      verify: (c) => expect(c.state.settingsOpen, isFalse),
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-6 - Changing the suffix updates settings',
+      build: h.build,
+      act: (c) => c.setBackSuffix('_back'),
+      verify: (c) => expect(c.state.settings.backSuffix, '_back'),
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-6 - Clear cache calls the inspector and refreshes stats',
+      build: h.build,
+      act: (c) async {
+        await c.start();
+        expect(c.state.cache, sampleCache);
+        when(() => h.cache.stats()).thenAnswer(
+          (_) async => const CacheStats(
+            path: '~/Library/Caches/proxyforge',
+            bytes: 0,
+            imageCount: 0,
+          ),
+        );
+        await c.clearCache();
+      },
+      verify: (c) {
+        verify(() => h.cache.clear()).called(1);
+        expect(c.state.cache?.imageCount, 0);
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-6 - Output directory and manual Upscayl path go through PathPicker',
+      build: h.build,
+      act: (c) async {
+        when(() => h.pathPicker.pickDirectory())
+            .thenAnswer((_) async => '/somewhere/else');
+        when(() => h.pathPicker.pickFile())
+            .thenAnswer((_) async => '/opt/upscayl-bin');
+        await c.chooseOutputDir();
+        await c.chooseUpscaylManually();
+      },
+      verify: (c) {
+        expect(c.state.settings.outputDir, '/somewhere/else');
+        expect(c.state.settings.upscaylOverride, '/opt/upscayl-bin');
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-6 - A cancelled picker leaves settings untouched',
+      build: h.build,
+      act: (c) async {
+        when(() => h.pathPicker.pickDirectory()).thenAnswer((_) async => null);
+        await c.chooseOutputDir();
+      },
+      verify: (c) => expect(c.state.settings.outputDir, '/out'),
+    );
+  });
+}

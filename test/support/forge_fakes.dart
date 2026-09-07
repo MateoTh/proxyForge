@@ -1,0 +1,93 @@
+import 'dart:async';
+
+import 'package:mocktail/mocktail.dart';
+import 'package:proxyforge/features/forge/domain/models/cache_stats.dart';
+import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
+import 'package:proxyforge/features/forge/domain/models/upscayl_status.dart';
+import 'package:proxyforge/features/forge/domain/pipeline/forge_event.dart';
+import 'package:proxyforge/features/forge/domain/pipeline/forge_request.dart';
+import 'package:proxyforge/features/forge/domain/ports/cache_inspector.dart';
+import 'package:proxyforge/features/forge/domain/ports/file_revealer.dart';
+import 'package:proxyforge/features/forge/domain/ports/forge_pipeline.dart';
+import 'package:proxyforge/features/forge/domain/ports/pickers.dart';
+import 'package:proxyforge/features/forge/domain/ports/upscayl_locator.dart';
+import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
+
+/// Pipeline scripté à la main : les événements sont poussés par le test,
+/// de façon synchrone, pour des assertions déterministes.
+class FakePipeline implements ForgePipeline {
+  final List<ForgeRequest> requests = [];
+  StreamController<ForgeEvent>? _controller;
+  bool cancelled = false;
+
+  int get runs => requests.length;
+
+  @override
+  Stream<ForgeEvent> run(ForgeRequest request) {
+    requests.add(request);
+    cancelled = false;
+    final controller = StreamController<ForgeEvent>(
+      sync: true,
+      onCancel: () => cancelled = true,
+    );
+    _controller = controller;
+    return controller.stream;
+  }
+
+  void emit(ForgeEvent event) => _controller!.add(event);
+
+  void emitAll(Iterable<ForgeEvent> events) => events.forEach(emit);
+
+  Future<void> close() async => _controller?.close();
+}
+
+class MockUpscaylLocator extends Mock implements UpscaylLocator {}
+
+class MockCacheInspector extends Mock implements CacheInspector {}
+
+class MockFileRevealer extends Mock implements FileRevealer {}
+
+class MockDecklistPicker extends Mock implements DecklistPicker {}
+
+class MockPathPicker extends Mock implements PathPicker {}
+
+const detectedUpscayl = UpscaylDetected(
+  path: '/Applications/Upscayl.app',
+  models: ['upscayl-lite-4x', 'upscayl-standard-4x'],
+);
+
+const initialSettings = ForgeSettings(outputDir: '/out');
+
+const sampleCache = CacheStats(
+  path: '~/Library/Caches/proxyforge',
+  bytes: 1300000000,
+  imageCount: 412,
+);
+
+/// Cubit prêt à l'emploi : Upscayl détecté, cache connu, pas de decklist.
+/// Tous les ports sont accessibles pour `verify`.
+class ForgeHarness {
+  ForgeHarness({UpscaylStatus upscayl = detectedUpscayl}) {
+    when(() => locator.detect()).thenAnswer((_) async => upscayl);
+    when(() => cache.stats()).thenAnswer((_) async => sampleCache);
+    when(() => cache.clear()).thenAnswer((_) async {});
+    when(() => revealer.reveal(any())).thenAnswer((_) async {});
+  }
+
+  final pipeline = FakePipeline();
+  final locator = MockUpscaylLocator();
+  final cache = MockCacheInspector();
+  final revealer = MockFileRevealer();
+  final decklistPicker = MockDecklistPicker();
+  final pathPicker = MockPathPicker();
+
+  ForgeCubit build() => ForgeCubit(
+    pipeline: pipeline,
+    upscaylLocator: locator,
+    cacheInspector: cache,
+    fileRevealer: revealer,
+    decklistPicker: decklistPicker,
+    pathPicker: pathPicker,
+    initialSettings: initialSettings,
+  );
+}
