@@ -1,7 +1,7 @@
 ---
 id: FT-003
 title: "Résolution Scryfall — lots de 75, appariement par identifiant, rate limit, reprise, faces"
-status: approved
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: ""
 created: 2026-09-07
 updated: 2026-09-07
 started: 2026-09-07
-completed:
+completed: 2026-09-07
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P7
 ---
 
 # FT-003 : Résolution Scryfall
@@ -82,16 +82,16 @@ résolution avant d'échouer, pour que l'app montre le client à l'œuvre.
 
 ## Critères d'acceptation
 
-- [ ] AC-1 Dédoublonnage : 4× et 1× la même carte → **un** identifiant ; le résultat porte une carte par `CardKey`, avec le nom canonique Scryfall.
-- [ ] AC-2 Lots : 160 uniques → 3 requêtes (75, 75, 10), progression `(160,1,3)`, `(160,2,3)`, `(160,3,3)`.
-- [ ] AC-3 Appariement : sur `[A, B, C]` avec `data = [A, C]`, `not_found = [B]`, C reçoit **sa** carte et B est introuvable avec le nom de la decklist ; une carte renvoyée sans identifiant est ignorée ; un identifiant sans carte ni `not_found` est introuvable.
-- [ ] AC-4 Par nom : `NameIdentifier('delver of secrets')` apparie la carte `Delver of Secrets // Insectile Aberration` via le nom de face.
-- [ ] AC-5 Sans image : une carte trouvée sans `image_uris` exploitables est comptée introuvable ; une transform donne 2 faces.
-- [ ] AC-6 Requête : URL, en-têtes, corps JSON conformes ; réponse réelle (`collection_with_not_found.json`) décodée en 3 cartes + 2 introuvables typés.
-- [ ] AC-7 Rate limit : deux requêtes consécutives → attente du reliquat de 120 ms ; aucune attente si l'intervalle est déjà écoulé.
-- [ ] AC-8 Reprise : 2 échecs réseau puis succès → 3 tentatives, résultat rendu ; 3 échecs → `ScryfallNetworkError(3, 30)` ; 5xx repris ; 4xx → `ScryfallRejected` sans reprise ; timeout 30 s compté comme échec.
-- [ ] AC-9 Pipeline provisoire : enchaîne parsing puis résolution (événements FT-002) avant `PipelineUnavailable` ; mappe les erreurs Scryfall en `ScryfallUnreachable(3, 30)`.
-- [ ] AC-10 Câblage : `composition_root` construit `HttpScryfallGateway(http.Client())` → `ScryfallResolver` → pipeline provisoire ; entitlement réseau ajouté ; garde de pureté verte (`http` reste en `data/`).
+- [x] AC-1 Dédoublonnage : 4× et 1× la même carte → **un** identifiant ; le résultat porte une carte par `CardKey`, avec le nom canonique Scryfall.
+- [x] AC-2 Lots : 160 uniques → 3 requêtes (75, 75, 10), progression `(160,1,3)`, `(160,2,3)`, `(160,3,3)`.
+- [x] AC-3 Appariement : sur `[A, B, C]` avec `data = [A, C]`, `not_found = [B]`, C reçoit **sa** carte et B est introuvable avec le nom de la decklist ; une carte renvoyée sans identifiant est ignorée ; un identifiant sans carte ni `not_found` est introuvable.
+- [x] AC-4 Par nom : `NameIdentifier('delver of secrets')` apparie la carte `Delver of Secrets // Insectile Aberration` via le nom de face.
+- [x] AC-5 Sans image : une carte trouvée sans `image_uris` exploitables est comptée introuvable ; une transform donne 2 faces.
+- [x] AC-6 Requête : URL, en-têtes, corps JSON conformes ; réponse réelle (`collection_with_not_found.json`) décodée en 3 cartes + 2 introuvables typés.
+- [x] AC-7 Rate limit : deux requêtes consécutives → attente du reliquat de 120 ms ; aucune attente si l'intervalle est déjà écoulé.
+- [x] AC-8 Reprise : 2 échecs réseau puis succès → 3 tentatives, résultat rendu ; 3 échecs → `ScryfallNetworkError(3, 30)` ; 5xx repris ; 4xx → `ScryfallRejected` sans reprise ; timeout 30 s compté comme échec.
+- [x] AC-9 Pipeline provisoire : enchaîne parsing puis résolution (événements FT-002) avant `PipelineUnavailable` ; mappe les erreurs Scryfall en `ScryfallUnreachable(3, 30)`.
+- [x] AC-10 Câblage : `composition_root` construit `HttpScryfallGateway(http.Client())` → `ScryfallResolver` → pipeline provisoire ; entitlement réseau ajouté ; garde de pureté verte (`http` reste en `data/`).
 
 ## Cible de convergence
 
@@ -251,10 +251,10 @@ Feature: UnavailablePipeline with resolution
 
 | AC | Contrat UI | Scénarios BDD | Tests | Code | Preuves |
 |----|------------|---------------|-------|------|---------|
-| 1–5 | FT-002 (étape 2, introuvables) | Resolver ×6 | `scryfall_resolver_test` | `scryfall_resolver.dart`, modèles, ports | P6 |
-| 6–8 | — | Gateway ×3 | `http_scryfall_gateway_test` | `http_scryfall_gateway.dart`, `scryfall_error.dart` | P6 |
-| 9 | FT-002 (erreur Scryfall) | Pipeline ×2 | `unavailable_pipeline_test` | `unavailable_pipeline.dart` | P6 |
-| 10 | — | garde | `domain_purity_test` | `composition_root.dart`, entitlements | P6 |
+| 1–5 | FT-002 (étape 2, introuvables) | Resolver ×6 | `scryfall_resolver_test` | `scryfall_resolver.dart`, modèles, ports | QA GO |
+| 6–8 | — | Gateway ×3 | `http_scryfall_gateway_test` | `http_scryfall_gateway.dart`, `scryfall_error.dart` | QA GO |
+| 9 | FT-002 (erreur Scryfall) | Pipeline ×2 | `unavailable_pipeline_test` | `unavailable_pipeline.dart` | QA GO |
+| 10 | — | garde | `domain_purity_test` | `composition_root.dart`, entitlements | QA GO |
 
 ## Journal de pivot
 
@@ -274,17 +274,46 @@ Feature: UnavailablePipeline with resolution
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
+- [x] `dart format .`
+- [x] `flutter analyze`
+- [x] `flutter test`
 - [x] Design canonique figé ou `N/A`
-- [ ] QA exécutée (dont un appel **réel** à Scryfall depuis le gateway, hors suite de tests)
+- [x] QA exécutée (dont un appel **réel** à Scryfall depuis le gateway, hors suite de tests)
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-09-07 | GO | aucun — 10/10 ACs, 96 tests verts (7 résolveur, 7 gateway dont timeout `fakeAsync`, 4 pipeline provisoire, garde de pureté), appel réel Scryfall concluant, build macOS debug vert avec l'entitlement réseau | `31649af` |
+
+### Preuves collées
+
+```
+$ dart format .
+Formatted 72 files (0 changed) in 0.17 seconds.
+$ flutter analyze
+No issues found! (ran in 3.1s)
+$ flutter test
+00:02 +96: All tests passed!
+$ flutter build macos --debug
+✓ Built build/macos/Build/Products/Debug/proxyforge.app
+```
+
+Appel réel (test jetable, `ScryfallResolver` + `HttpScryfallGateway` + `http.Client`, non versionné) — 5 entrées dont un introuvable **au milieu** :
+
+```
+PROGRESS 5 uniques, lot 1/1
+RESOLVED 2ed-162 → Lightning Bolt (1 face)
+RESOLVED otj-211 → Kambal, Profiteering Mayor (1 face)        ← pas décalée par l'introuvable
+RESOLVED name-Delver of Secrets → Delver of Secrets // Insectile Aberration (2 faces)
+RESOLVED c21-336 → Adrix and Nev, Twincasters (1 face)       ← nom canonique anglais (comme le script)
+NOTFOUND (pmid) 999zz — Slaughter Specialist
+ELAPSED 555 ms
+```
+
+Fait relevé pour FT-006 : une decklist française produit des noms de fichiers
+**anglais** (nom canonique Scryfall), comme le script. À arbitrer au cadrage du
+nommage (garder le nom de la decklist ? le nom Scryfall ? réglage ?).
 
 ## Hors scope
 
