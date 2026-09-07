@@ -33,8 +33,9 @@ lib/
         │                #       IoFileProbe (détection Upscayl),
         │                #       HttpScryfallGateway + DiskImageCache (ScryfallThrottle
         │                #       partagé : UA, 120 ms, reprise) ;
-        │                #       provisional/ = pipeline partiel (étapes 1–3) ;
-        │                #       à venir : UpscaylRunner, ZipWriter, orchestrateur
+        │                #       ArchiveZipWriter (store) ;
+        │                #       provisional/ = ProvisionalPipeline (tout sauf l'upscale) ;
+        │                #       à venir : UpscaylRunner, orchestrateur définitif
         └── presentation/# ForgePage + widgets + ForgeCubit + theme (ForgeColors)
 ```
 
@@ -53,6 +54,10 @@ besoin, pas plus.
   télescopent pas (correction du script).
 - **Cache permanent** sous `getApplicationCacheDirectory()/scryfall`
   (`path_provider`), écriture `.part` puis renommage, fichier vide = miss.
+- **ZIP** : un fichier par exemplaire physique, quantités **fusionnées par
+  clé**, `<Nom Scryfall canonique>[ (SET NUM)] [n]<suffixe verso>.png`, suffixe
+  verso = réglage (` (back)` par défaut, forcé si vide), homonymes qualifiés,
+  assainissement strict Windows sur tous les OS, archive en `store`.
 - **Le champ `layout` décide** du nombre de faces, pas la présence de
   `card_faces` (cf. `extract_faces`).
 - **L'upscale échoue en douceur** : images brutes + avertissement, jamais un
@@ -91,4 +96,5 @@ Entitlement macOS `network.client`. Rien d'autre sans spec.
 | Détection Upscayl (`UpscaylResolver` pur + `IoFileProbe`) | FT-005 |
 | Résolution Scryfall (`ScryfallResolver` pur + `HttpScryfallGateway`) | FT-003 |
 | Cache disque + téléchargement (`DiskImageCache`, clé + face) | FT-004 |
-| ZIP + nommage, orchestrateur réel + lancement Upscayl | FT-006, FT-007 — à ouvrir ; `UnavailablePipeline` (étapes 1–3 réelles, puis échec) en attendant |
+| ZIP + nommage (`ZipPlanner` pur + `ArchiveZipWriter`) | FT-006 |
+| Lancement Upscayl + orchestrateur définitif | FT-007 — à ouvrir ; `ProvisionalPipeline` (5 étapes réelles **sauf** l'upscale) en attendant |
