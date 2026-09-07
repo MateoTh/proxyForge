@@ -1,7 +1,7 @@
 ---
 id: FT-001
 title: "Parsing de la decklist et extraction des faces (domaine pur)"
-status: approved
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: ""
 created: 2026-09-07
 updated: 2026-09-07
 started: 2026-09-07
-completed:
+completed: 2026-09-07
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P7
 ---
 
 # FT-001 : Parsing de la decklist et extraction des faces (domaine pur)
@@ -89,15 +89,15 @@ Un module `features/forge/domain/` qui, sans Flutter ni `dart:io` ni `http` :
 
 ## Critères d'acceptation
 
-- [ ] AC-1 : une ligne complète produit une entrée `(qty, name, setCode minuscule, number brut)` ; `x` optionnel ; `number` non numérique préservé (`122p`, `12a`, `★`, `†`, `CH-3`).
-- [ ] AC-2 : une ligne `<qty> <nom>` sans extension produit une entrée simple (`setCode`, `number` nuls).
-- [ ] AC-3 : lignes vides et commentaires (`#`, `//`) sont ignorés sans apparaître dans les rejets.
-- [ ] AC-4 : toute autre ligne (en-tête, texte libre, `qty` 0) est remontée dans `unrecognized` avec numéro de ligne (1-based) et texte brut, dans l'ordre du fichier ; aucune ligne n'est jetée silencieusement.
-- [ ] AC-5 : `CardKey` vaut `<set>-<num>` si les deux sont présents, sinon `name-<slug(nom)>` ; `slug` retire `<>:"/\|?*` et les caractères de contrôle, trim, et réduit un double espace.
-- [ ] AC-6 : pour `layout` ∈ {`transform`, `modal_dfc`, `double_faced_token`, `reversible_card`}, l'extracteur renvoie une face `front` puis une face `back` prises dans `card_faces`.
-- [ ] AC-7 : pour `split`, `adventure`, `flip`, `aftermath`, `meld`, `normal` et tout `layout` inconnu ou absent, l'extracteur renvoie exactement **une** face `front` depuis `image_uris` racine, même si `card_faces` est présent.
-- [ ] AC-8 : `png` prioritaire, repli `large`, sinon face omise ; carte sans image → liste vide.
-- [ ] AC-9 : `lib/features/forge/domain/` n'importe ni `package:flutter`, ni `dart:io`, ni `package:http` (garde exécutable).
+- [x] AC-1 : une ligne complète produit une entrée `(qty, name, setCode minuscule, number brut)` ; `x` optionnel ; `number` non numérique préservé (`122p`, `12a`, `★`, `†`, `CH-3`).
+- [x] AC-2 : une ligne `<qty> <nom>` sans extension produit une entrée simple (`setCode`, `number` nuls).
+- [x] AC-3 : lignes vides et commentaires (`#`, `//`) sont ignorés sans apparaître dans les rejets.
+- [x] AC-4 : toute autre ligne (en-tête, texte libre, `qty` 0) est remontée dans `unrecognized` avec numéro de ligne (1-based) et texte brut, dans l'ordre du fichier ; aucune ligne n'est jetée silencieusement.
+- [x] AC-5 : `CardKey` vaut `<set>-<num>` si les deux sont présents, sinon `name-<slug(nom)>` ; `slug` retire `<>:"/\|?*` et les caractères de contrôle, trim, et réduit un double espace.
+- [x] AC-6 : pour `layout` ∈ {`transform`, `modal_dfc`, `double_faced_token`, `reversible_card`}, l'extracteur renvoie une face `front` puis une face `back` prises dans `card_faces`.
+- [x] AC-7 : pour `split`, `adventure`, `flip`, `aftermath`, `meld`, `normal` et tout `layout` inconnu ou absent, l'extracteur renvoie exactement **une** face `front` depuis `image_uris` racine, même si `card_faces` est présent.
+- [x] AC-8 : `png` prioritaire, repli `large`, sinon face omise ; carte sans image → liste vide.
+- [x] AC-9 : `lib/features/forge/domain/` n'importe ni `package:flutter`, ni `dart:io`, ni `package:http` (garde exécutable).
 
 ## Cible de convergence
 
@@ -291,15 +291,15 @@ Feature: DomainPurity
 
 | AC | Contrat UI | Scénarios BDD | Tests unitaires | Code | Preuves |
 |----|------------|---------------|-----------------|------|---------|
-| 1 | N/A | Parser ×3 + decklist de réf | `decklist_parser_test` | `decklist_parser.dart`, `deck_entry.dart` | P6 |
-| 2 | N/A | Parser simple | idem | idem | P6 |
-| 3 | N/A | Blank/comment | idem | idem | P6 |
-| 4 | N/A | Header/free text, qty 0 | idem | `decklist_parse_result.dart` | P6 |
-| 5 | N/A | CardKey ×3 | `card_key_test` | `deck_entry.dart`, `file_name_slug.dart` | P6 |
-| 6 | N/A | Transform, MDFC/token/reversible | `face_extractor_test` | `face_extractor.dart`, `card_face.dart` | P6 |
-| 7 | N/A | Split & co, meld/normal, unknown | idem | idem | P6 |
-| 8 | N/A | png/large, none, imageless back | idem | idem | P6 |
-| 9 | N/A | DomainPurity | `domain_purity_test` | — | P6 |
+| 1 | N/A | Parser ×3 + decklist de réf | `decklist_parser_test` | `decklist_parser.dart`, `deck_entry.dart` | QA GO |
+| 2 | N/A | Parser simple | idem | idem | QA GO |
+| 3 | N/A | Blank/comment | idem | idem | QA GO |
+| 4 | N/A | Header/free text, qty 0 | idem | `decklist_parse_result.dart` | QA GO |
+| 5 | N/A | CardKey ×3 | `card_key_test` | `deck_entry.dart`, `file_name_slug.dart` | QA GO |
+| 6 | N/A | Transform, MDFC/token/reversible | `face_extractor_test` | `face_extractor.dart`, `card_face.dart` | QA GO |
+| 7 | N/A | Split & co, meld/normal, unknown | idem | idem | QA GO |
+| 8 | N/A | png/large, none, imageless back | idem | idem | QA GO |
+| 9 | N/A | DomainPurity | `domain_purity_test` | — | QA GO |
 
 ## Journal de pivot
 
@@ -319,17 +319,31 @@ Feature: DomainPurity
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
+- [x] `dart format .`
+- [x] `flutter analyze`
+- [x] `flutter test`
 - [x] Design canonique figé ou `N/A`
-- [ ] QA exécutée
+- [x] QA exécutée
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-09-07 | GO | aucun — 9/9 ACs couverts par 24 tests sur SUT réel, matrice vérifiée (tous les fichiers cités existent), UI N/A | `8793832` |
+
+### Preuves collées
+
+```
+$ dart format .
+Formatted 13 files (0 changed) in 0.03 seconds.
+$ flutter analyze
+No issues found! (ran in 2.9s)
+$ flutter test
+00:00 +24: All tests passed!
+```
+
+Détail : 9 tests `decklist_parser_test`, 5 `card_key_test`, 8 `face_extractor_test`,
+1 `domain_purity_test`, 1 smoke = 24.
 
 ## Hors scope
 
