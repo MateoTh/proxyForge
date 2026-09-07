@@ -30,9 +30,10 @@ lib/
         ├── domain/      # pur : modèles, parser, extraction faces, nommage,
         │                #       ForgeEvent (contrat pipeline → UI), ports abstraits
         ├── data/        # I/O : révélation (Process), pickers (file_picker),
-        │                #       IoFileProbe (détection Upscayl) ;
-        │                #       provisional/ = stubs honnêtes (pipeline, cache) ;
-        │                #       à venir : ScryfallClient, ImageCache, UpscaylRunner, ZipWriter
+        │                #       IoFileProbe (détection Upscayl),
+        │                #       HttpScryfallGateway (UA, rate limit, reprise) ;
+        │                #       provisional/ = pipeline partiel + cache stub ;
+        │                #       à venir : ImageCache, UpscaylRunner, ZipWriter
         └── presentation/# ForgePage + widgets + ForgeCubit + theme (ForgeColors)
 ```
 
@@ -70,7 +71,10 @@ besoin, pas plus.
 ## Réseau
 
 Uniquement Scryfall (`api.scryfall.com`, `cards.scryfall.io`). User-Agent
-explicite, ~100 ms entre requêtes. Rien d'autre sans spec.
+explicite, 120 ms entre requêtes, timeout 30 s, 3 tentatives sur réseau / 5xx,
+aucune sur 4xx (`HttpScryfallGateway`). L'appariement requête ↔ réponse se
+fait **par identifiant**, jamais par position (`data` omet les `not_found`).
+Entitlement macOS `network.client`. Rien d'autre sans spec.
 
 ## Specs SoT
 
@@ -80,4 +84,5 @@ explicite, ~100 ms entre requêtes. Rien d'autre sans spec.
 | Domaine : parsing decklist, `CardKey`, extraction des faces | FT-001 |
 | Écran unique (5 états + Réglages), tokens, `ForgeCubit`, contrat `ForgeEvent`, ports | FT-002 — maquette `refs/forge-ui/` |
 | Détection Upscayl (`UpscaylResolver` pur + `IoFileProbe`) | FT-005 |
-| Pipeline réel (Scryfall, cache, ZIP, orchestrateur / lancement Upscayl) | FT-003, FT-004, FT-006, FT-007 — à ouvrir ; stubs `data/provisional/` (pipeline, cache) en attendant |
+| Résolution Scryfall (`ScryfallResolver` pur + `HttpScryfallGateway`) | FT-003 |
+| Pipeline réel (cache / téléchargement, ZIP, orchestrateur / lancement Upscayl) | FT-004, FT-006, FT-007 — à ouvrir ; `UnavailablePipeline` (parse + résolution réelles, puis échec) et cache stub en attendant |
