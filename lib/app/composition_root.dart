@@ -5,12 +5,13 @@ import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import '../features/forge/data/archive_zip_writer.dart';
 import '../features/forge/data/disk_image_cache.dart';
 import '../features/forge/data/file_picker_pickers.dart';
 import '../features/forge/data/http_scryfall_gateway.dart';
 import '../features/forge/data/io_file_probe.dart';
 import '../features/forge/data/process_file_revealer.dart';
-import '../features/forge/data/provisional/unavailable_pipeline.dart';
+import '../features/forge/data/provisional/provisional_pipeline.dart';
 import '../features/forge/domain/face_extractor.dart';
 import '../features/forge/domain/models/forge_settings.dart';
 import '../features/forge/domain/models/host_os.dart';
@@ -18,8 +19,9 @@ import '../features/forge/domain/scryfall_resolver.dart';
 import '../features/forge/domain/upscayl_resolver.dart';
 import '../features/forge/presentation/cubit/forge_cubit.dart';
 
-/// Câblage des ports. `UnavailablePipeline` est la dernière dette provisoire
-/// (FT-002) : l'orchestrateur réel arrive avec FT-007.
+/// Câblage des ports. `ProvisionalPipeline` (tout sauf l'upscale) est la
+/// dernière dette provisoire (FT-002) : l'orchestrateur définitif arrive avec
+/// FT-007.
 Future<ForgeCubit> buildForgeCubit() async {
   final documents = await getApplicationDocumentsDirectory();
   final cacheRoot = await getApplicationCacheDirectory();
@@ -29,12 +31,13 @@ Future<ForgeCubit> buildForgeCubit() async {
     client: client,
   );
   return ForgeCubit(
-    pipeline: UnavailablePipeline(
+    pipeline: ProvisionalPipeline(
       resolver: ScryfallResolver(
         gateway: HttpScryfallGateway(client: client),
         faces: const FaceExtractor(),
       ),
       cache: imageCache,
+      zipWriter: const ArchiveZipWriter(),
     ),
     upscaylLocator: UpscaylResolver(
       probe: const IoFileProbe(),

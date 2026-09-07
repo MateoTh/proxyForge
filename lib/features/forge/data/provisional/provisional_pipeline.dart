@@ -1,27 +1,38 @@
+import 'dart:io';
+
 import '../../domain/decklist_parser.dart';
 import '../../domain/models/forge_failure.dart';
 import '../../domain/models/resolved_card.dart';
+import '../../domain/models/zip_entry.dart';
 import '../../domain/models/scryfall_error.dart';
 import '../../domain/pipeline/forge_event.dart';
 import '../../domain/pipeline/forge_request.dart';
 import '../../domain/ports/card_resolver.dart';
+import '../../domain/models/card_face.dart';
+import '../../domain/models/deck_entry.dart';
 import '../../domain/ports/image_cache.dart';
+import '../../domain/ports/zip_writer.dart';
+import '../../domain/zip_planner.dart';
 import '../../domain/ports/forge_pipeline.dart';
 
-/// Provisoire (FT-002, registre des dettes) : parsing (FT-001), résolution
-/// Scryfall (FT-003) et téléchargement en cache (FT-004) réels, puis échec
-/// explicite — cette version ne sait pas encore upscaler ni zipper. Remplacé
-/// par l'orchestrateur réel à FT-007.
-class UnavailablePipeline implements ForgePipeline {
-  const UnavailablePipeline({
+/// Provisoire (FT-002, registre des dettes) : les cinq étapes sont réelles
+/// **sauf l'upscale** (FT-001 parsing, FT-003 résolution, FT-004 cache,
+/// FT-006 ZIP) — l'étape 4 est signalée `UpscaleSkipped(unavailable)`.
+/// Remplacé par l'orchestrateur définitif à FT-007.
+class ProvisionalPipeline implements ForgePipeline {
+  const ProvisionalPipeline({
     required this.resolver,
     required this.cache,
+    required this.zipWriter,
     this.parser = const DecklistParser(),
+    this.planner = const ZipPlanner(),
   });
 
   final CardResolver resolver;
   final ImageCache cache;
+  final ZipWriter zipWriter;
   final DecklistParser parser;
+  final ZipPlanner planner;
 
   @override
   Stream<ForgeEvent> run(ForgeRequest request) async* {
@@ -64,12 +75,14 @@ class UnavailablePipeline implements ForgePipeline {
       for (final card in result.resolved.values)
         for (final face in card.faces) (card.key, face),
     ];
+    final images = <(CardKey, FaceSide), String>{};
     var done = 0;
     var hits = 0;
     for (final (key, face) in faces) {
       try {
         final image = await cache.fetch(key, face);
         if (image.fromCache) hits++;
+        images[(key, face.side)] = image.path;
       } on ScryfallError catch (e) {
         yield Failed(failure: _mapError(e));
         return;
@@ -78,7 +91,40 @@ class UnavailablePipeline implements ForgePipeline {
       yield DownloadProgress(done: done, total: faces.length, cacheHits: hits);
     }
 
-    yield const Failed(failure: PipelineUnavailable());
+    // Étape 4 : pas encore d'upscale — dit tel quel.
+    yield const UpscaleSkipped(reason: UpscaleSkipReason.unavailable);
+
+    // Étape 5.
+    yield const ZipStarted();
+    final zipPath = _join(
+      request.settings.outputDir,
+      '${request.zipBaseName}.zip',
+    );
+    final plan = planner.plan(
+      entries: parsed.entries,
+      resolved: result.resolved,
+      images: images,
+      backSuffix: request.settings.backSuffix,
+    );
+    final ZipResult zip;
+    try {
+      zip = await zipWriter.write(zipPath: zipPath, entries: plan);
+    } on FileSystemException catch (e) {
+      yield Failed(
+        failure: OutputWriteFailed(
+          path: e.path ?? zipPath,
+          reason: e.osError?.message.isNotEmpty == true
+              ? '${e.message} (${e.osError!.message})'
+              : e.message,
+        ),
+      );
+      return;
+    }
+    yield ZipCompleted(
+      path: zip.path,
+      fileCount: zip.fileCount,
+      bytes: zip.bytes,
+    );
   }
 
   /// `ScryfallRejected` (4xx = corps malformé = bug) partage la carte
@@ -88,4 +134,9 @@ class UnavailablePipeline implements ForgePipeline {
       ScryfallUnreachable(attempts: attempts, timeoutSeconds: timeoutSeconds),
     ScryfallRejected() => ScryfallUnreachable(attempts: 1, timeoutSeconds: 30),
   };
+
+  static String _join(String dir, String file) {
+    final sep = Platform.pathSeparator;
+    return dir.endsWith(sep) ? '$dir$file' : '$dir$sep$file';
+  }
 }

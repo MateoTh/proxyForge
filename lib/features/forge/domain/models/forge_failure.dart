@@ -38,14 +38,16 @@ class NoCardRecognized extends ForgeFailure {
   List<Object?> get props => [lineCount];
 }
 
-/// Provisoire (FT-002, registre des dettes) : le pipeline réel n'est pas
-/// encore câblé. Supprimé à FT-007.
-class PipelineUnavailable extends ForgeFailure {
-  const PipelineUnavailable();
+/// Le ZIP n'a pas pu être écrit (disque plein, dossier verrouillé…).
+class OutputWriteFailed extends ForgeFailure {
+  const OutputWriteFailed({required this.path, required this.reason});
+
+  final String path;
+  final String reason;
 
   @override
-  bool get retryable => false;
+  bool get retryable => true;
 
   @override
-  List<Object?> get props => const [];
+  List<Object?> get props => [path, reason];
 }

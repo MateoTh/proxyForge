@@ -68,7 +68,7 @@ String revealLabel(TargetPlatform platform) =>
 String failureTitle(ForgeFailure failure) => switch (failure) {
   ScryfallUnreachable() => 'Scryfall injoignable',
   NoCardRecognized() => 'Aucune carte reconnue',
-  PipelineUnavailable() => 'Pipeline indisponible',
+  OutputWriteFailed() => 'Écriture impossible',
 };
 
 String failureBody(ForgeFailure failure) => switch (failure) {
@@ -80,6 +80,19 @@ String failureBody(ForgeFailure failure) => switch (failure) {
     'Aucune des $lineCount lignes lues ne correspond au format attendu '
         '« 1 Nom de la carte (EXT) 123 ». Rien n’a été envoyé à '
         'Scryfall.',
-  PipelineUnavailable() =>
-    'Cette version ne sait pas encore résoudre, télécharger ni zipper.',
+  OutputWriteFailed(:final path, :final reason) =>
+    'Le ZIP n’a pas pu être écrit dans $path : $reason.',
+};
+
+/// Corps de la section « Upscale ignoré », selon la raison. La mention
+/// `745×1040` est rendue en mono par le panneau ; ici le texte qui précède.
+String upscaleSkippedLead(UpscaleSkipReason reason) => switch (reason) {
+  UpscaleSkipReason.failed =>
+    'upscayl a échoué, le ZIP contient les images brutes ',
+  UpscaleSkipReason.notInstalled =>
+    'Upscayl introuvable, le ZIP contient les images brutes ',
+  // Provisoire (FT-006) : supprimé avec la raison à FT-007.
+  UpscaleSkipReason.unavailable =>
+    'Cette version ne sait pas encore upscaler ; le ZIP contient les images '
+        'brutes ',
 };

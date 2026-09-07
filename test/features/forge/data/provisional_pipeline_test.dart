@@ -228,7 +228,8 @@ void main() {
         DownloadProgress(done: 3, total: 3, cacheHits: 1),
         UpscaleSkipped(reason: UpscaleSkipReason.unavailable),
         ZipStarted(),
-        ZipCompleted(path: '/out/decklist.zip', fileCount: 3, bytes: 1234),
+        // 4 exemplaires de Bolt ; Delver est résolu mais absent de la decklist.
+        ZipCompleted(path: '/out/decklist.zip', fileCount: 4, bytes: 1234),
       ]);
       expect(cache.calls, 3);
     });

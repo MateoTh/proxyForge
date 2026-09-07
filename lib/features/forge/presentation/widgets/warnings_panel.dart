@@ -58,13 +58,13 @@ class _WarningsPanelState extends State<WarningsPanel> {
             ],
           ),
         ),
-      if (w.upscaleSkipped)
+      if (w.upscaleSkipped case final reason?)
         _Section(
           title: 'Upscale ignoré',
           gap: 4,
           child: Text.rich(
             TextSpan(
-              text: 'upscayl a échoué, le ZIP contient les images brutes ',
+              text: upscaleSkippedLead(reason),
               children: [
                 TextSpan(
                   text: '745×1040',

@@ -203,10 +203,10 @@ class ForgeCubit extends Cubit<ForgeState> {
         );
       case UpscaleCompleted():
         emit(state.copyWith(steps: _step(ForgeStep.upscale, StepStatus.done)));
-      case UpscaleSkipped():
+      case UpscaleSkipped(:final reason):
         emit(
           state.copyWith(
-            warnings: state.warnings.copyWith(upscaleSkipped: true),
+            warnings: state.warnings.copyWith(upscaleSkipped: reason),
             steps: _step(ForgeStep.upscale, StepStatus.skipped, detail: ''),
           ),
         );

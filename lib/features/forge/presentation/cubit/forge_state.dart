@@ -120,22 +120,24 @@ class ForgeWarnings extends Equatable {
   const ForgeWarnings({
     this.unrecognized = const [],
     this.notFound = const [],
-    this.upscaleSkipped = false,
+    this.upscaleSkipped,
   });
 
   final List<UnrecognizedLine> unrecognized;
   final List<NotFoundCard> notFound;
-  final bool upscaleSkipped;
+
+  /// `null` si l'upscale a eu lieu ; sinon la raison, qui choisit la copy.
+  final UpscaleSkipReason? upscaleSkipped;
 
   int get count =>
-      unrecognized.length + notFound.length + (upscaleSkipped ? 1 : 0);
+      unrecognized.length + notFound.length + (upscaleSkipped != null ? 1 : 0);
 
   bool get isEmpty => count == 0;
 
   ForgeWarnings copyWith({
     List<UnrecognizedLine>? unrecognized,
     List<NotFoundCard>? notFound,
-    bool? upscaleSkipped,
+    UpscaleSkipReason? upscaleSkipped,
   }) => ForgeWarnings(
     unrecognized: unrecognized ?? this.unrecognized,
     notFound: notFound ?? this.notFound,
