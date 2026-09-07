@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:proxyforge/features/forge/domain/models/forge_failure.dart';
 import 'package:proxyforge/features/forge/domain/pipeline/forge_event.dart';
 import 'package:proxyforge/features/forge/presentation/formats.dart';
 
@@ -27,5 +28,15 @@ void main() {
         'Fire // Ice',
       );
     });
+  });
+
+  test('AC-8 (FT-006) - Output write failure copy', () {
+    const f = OutputWriteFailed(path: '/out/deck.zip', reason: 'Disk full');
+    expect(failureTitle(f), 'Écriture impossible');
+    expect(
+      failureBody(f),
+      'Le ZIP n’a pas pu être écrit dans /out/deck.zip : Disk full.',
+    );
+    expect(f.retryable, isTrue);
   });
 }

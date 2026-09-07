@@ -73,7 +73,7 @@ final _done = _idle.copyWith(
         number: '122p',
       ),
     ],
-    upscaleSkipped: true,
+    upscaleSkipped: UpscaleSkipReason.failed,
   ),
 );
 
@@ -364,5 +364,50 @@ void main() {
     );
     expect(forgeMonoFamily, 'Menlo');
     expect(forgeMonoFallback, ['Consolas', 'monospace']);
+  });
+
+  testWidgets('AC-8 (FT-006) - Upscale skipped copy by reason', (tester) async {
+    await setWindow(tester);
+    final cases = {
+      UpscaleSkipReason.failed:
+          'upscayl a échoué, le ZIP contient les images brutes',
+      UpscaleSkipReason.notInstalled:
+          'Upscayl introuvable, le ZIP contient les images brutes',
+      UpscaleSkipReason.unavailable:
+          'Cette version ne sait pas encore upscaler',
+    };
+    for (final MapEntry(key: reason, value: copy) in cases.entries) {
+      await _pumpState(
+        tester,
+        _done.copyWith(warnings: ForgeWarnings(upscaleSkipped: reason)),
+      );
+      expect(find.text('Upscale ignoré'), findsOneWidget, reason: '$reason');
+      expect(find.textContaining(copy), findsOneWidget, reason: '$reason');
+      expect(
+        find.text('(1)'),
+        findsOneWidget,
+        reason: '$reason counts as one warning',
+      );
+    }
+  });
+
+  testWidgets('AC-8 (FT-006) - Output write failure card', (tester) async {
+    await setWindow(tester);
+    await _pumpState(
+      tester,
+      _idle.copyWith(
+        phase: ForgePhase.failed,
+        input: const PastedDecklist('1 Sol Ring (C21) 263'),
+        failure: const OutputWriteFailed(
+          path: '/out/deck.zip',
+          reason: 'Disk full',
+        ),
+      ),
+    );
+
+    expect(find.text('Écriture impossible'), findsOneWidget);
+    expect(find.textContaining('/out/deck.zip'), findsOneWidget);
+    expect(find.textContaining('Disk full'), findsOneWidget);
+    expect(find.text('Réessayer'), findsOneWidget);
   });
 }

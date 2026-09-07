@@ -254,7 +254,7 @@ void main() {
           const ForgeWarnings(
             unrecognized: unrecognized,
             notFound: notFound,
-            upscaleSkipped: true,
+            upscaleSkipped: UpscaleSkipReason.failed,
           ),
         );
         expect(c.state.warnings.count, 4);
@@ -475,7 +475,11 @@ void main() {
           (_) async =>
               const CacheStats(path: '/cache', bytes: 2000, imageCount: 2),
         );
-        h.pipeline.emit(const Failed(failure: PipelineUnavailable()));
+        h.pipeline.emit(
+          const Failed(
+            failure: OutputWriteFailed(path: '/out/x.zip', reason: 'boom'),
+          ),
+        );
         await Future<void>.delayed(Duration.zero);
       },
       verify: (c) {
