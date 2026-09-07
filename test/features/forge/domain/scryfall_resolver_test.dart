@@ -47,9 +47,14 @@ void main() {
   late Map<String, Object?> kambalCard;
 
   setUpAll(() {
-    boltCard = scryfallFixture('normal');
+    // Le lot réel a été demandé avec 2ed/162 et otj/211 : les cartes
+    // renvoyées portent donc bien ces set / collector_number.
     final coll = scryfallFixture('collection_with_not_found');
-    kambalCard = ((coll['data'] as List)[1] as Map).cast<String, Object?>();
+    final data = coll['data'] as List;
+    boltCard = (data[0] as Map).cast<String, Object?>();
+    kambalCard = (data[1] as Map).cast<String, Object?>();
+    expect(boltCard['name'], 'Lightning Bolt');
+    expect(boltCard['set'], '2ed');
     expect(kambalCard['name'], 'Kambal, Profiteering Mayor');
   });
 

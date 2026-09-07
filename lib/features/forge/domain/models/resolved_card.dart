@@ -1,0 +1,33 @@
+import 'package:equatable/equatable.dart';
+
+import '../pipeline/forge_event.dart';
+import 'card_face.dart';
+import 'deck_entry.dart';
+
+/// Carte unique résolue : nom canonique Scryfall + faces imprimables.
+class ResolvedCard extends Equatable {
+  const ResolvedCard({
+    required this.key,
+    required this.name,
+    required this.faces,
+  });
+
+  final CardKey key;
+  final String name;
+  final List<CardFace> faces;
+
+  @override
+  List<Object?> get props => [key, name, faces];
+}
+
+class ResolveResult extends Equatable {
+  const ResolveResult({required this.resolved, required this.notFound});
+
+  final Map<CardKey, ResolvedCard> resolved;
+
+  /// Introuvables sur Scryfall **ou** trouvées sans image (FT-003 AC-5).
+  final List<NotFoundCard> notFound;
+
+  @override
+  List<Object?> get props => [resolved, notFound];
+}

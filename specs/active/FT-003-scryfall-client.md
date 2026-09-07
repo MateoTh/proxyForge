@@ -128,6 +128,7 @@ macos/Runner/{DebugProfile,Release}.entitlements  # network.client
 | 6–8 | données | `data/http_scryfall_gateway.dart` | créer |
 | 9 | données | `data/provisional/unavailable_pipeline.dart` | étendre |
 | 10 | app | `composition_root.dart`, entitlements | câbler |
+| 8 | test | `pubspec.yaml` | `fake_async` en **dev_dependency** (déjà transitive via `flutter_test`, rendue directe pour le test de timeout — hors EN-000, dev seulement) |
 
 ### Constantes (script → Dart)
 

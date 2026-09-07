@@ -1,12 +1,15 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:proxyforge/features/forge/data/http_scryfall_gateway.dart';
 import 'package:proxyforge/features/forge/domain/models/card_identifier.dart';
 import 'package:proxyforge/features/forge/domain/models/scryfall_error.dart';
+import 'package:proxyforge/features/forge/domain/ports/scryfall_gateway.dart';
 
 /// Horloge et attente contrôlées.
 class Ticker {
@@ -35,6 +38,14 @@ String fixtureBody() =>
     File('test/fixtures/scryfall/collection_with_not_found.json')
         .readAsStringSync();
 
+/// Sans `content-type`, `http.Response` encode le corps en Latin-1 et la
+/// fixture réelle (caractères hors Latin-1) fait échouer l'encodage.
+http.Response okJson([String? body]) => http.Response(
+  body ?? fixtureBody(),
+  200,
+  headers: const {'content-type': 'application/json; charset=utf-8'},
+);
+
 void main() {
   late Ticker ticker;
 
@@ -50,11 +61,7 @@ void main() {
     http.Request? seen;
     final client = MockClient((request) async {
       seen = request;
-      return http.Response(
-        fixtureBody(),
-        200,
-        headers: {'content-type': 'application/json'},
-      );
+      return okJson();
     });
 
     final response = await gateway(client).collection(ids);
@@ -86,7 +93,7 @@ void main() {
   });
 
   test('AC-7 - Rate limit between consecutive requests', () async {
-    final client = MockClient((_) async => http.Response(fixtureBody(), 200));
+    final client = MockClient((_) async => okJson());
     final g = gateway(client);
 
     await g.collection(ids);
@@ -104,7 +111,7 @@ void main() {
     final client = MockClient((_) async {
       calls++;
       if (calls < 3) throw const SocketException('down');
-      return http.Response(fixtureBody(), 200);
+      return okJson();
     });
 
     final response = await gateway(client).collection(ids);
@@ -134,9 +141,7 @@ void main() {
     var calls = 0;
     final client = MockClient((_) async {
       calls++;
-      return calls == 1
-          ? http.Response('busy', 503)
-          : http.Response(fixtureBody(), 200);
+      return calls == 1 ? http.Response('busy', 503) : okJson();
     });
 
     final response = await gateway(client).collection(ids);
@@ -173,7 +178,7 @@ void main() {
       var calls = 0;
       final client = MockClient((_) {
         calls++;
-        return Future<http.Response>.delayed(const Duration(days: 1));
+        return Completer<http.Response>().future;
       });
       final g = HttpScryfallGateway(
         client: client,
