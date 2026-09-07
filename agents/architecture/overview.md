@@ -29,8 +29,9 @@ lib/
     └── forge/
         ├── domain/      # pur : modèles, parser, extraction faces, nommage,
         │                #       ForgeEvent (contrat pipeline → UI), ports abstraits
-        ├── data/        # I/O : révélation (Process), pickers (file_picker) ;
-        │                #       provisional/ = stubs honnêtes en attendant FT-003…007 ;
+        ├── data/        # I/O : révélation (Process), pickers (file_picker),
+        │                #       IoFileProbe (détection Upscayl) ;
+        │                #       provisional/ = stubs honnêtes (pipeline, cache) ;
         │                #       à venir : ScryfallClient, ImageCache, UpscaylRunner, ZipWriter
         └── presentation/# ForgePage + widgets + ForgeCubit + theme (ForgeColors)
 ```
@@ -50,8 +51,11 @@ besoin, pas plus.
   `card_faces` (cf. `extract_faces`).
 - **L'upscale échoue en douceur** : images brutes + avertissement, jamais un
   échec du pipeline.
-- **Upscayl est détecté, jamais embarqué** (AGPL). Chemins candidats par OS
-  + repli `PATH`.
+- **Upscayl est détecté, jamais embarqué** (AGPL ; téléchargement à la demande
+  écarté aussi). `UpscaylResolver` (domaine, pur) : candidats par OS
+  (`/Applications`, `~/Applications`, `%PROGRAMFILES%`, `%LOCALAPPDATA%`),
+  repli `PATH`, override `.app` ou binaire, modèles `.param` listés
+  dynamiquement. Le domaine parle du système via `HostOs` + `FileProbe`.
 - **Progression** : l'orchestrateur émet un flux d'événements typés (étape,
   fraction, avertissements) ; le Cubit les projette en état UI.
 
@@ -75,4 +79,5 @@ explicite, ~100 ms entre requêtes. Rien d'autre sans spec.
 | Bootstrap, dépendances arbitrées | EN-000 |
 | Domaine : parsing decklist, `CardKey`, extraction des faces | FT-001 |
 | Écran unique (5 états + Réglages), tokens, `ForgeCubit`, contrat `ForgeEvent`, ports | FT-002 — maquette `refs/forge-ui/` |
-| Pipeline réel (Scryfall, cache, Upscayl, ZIP, orchestrateur) | FT-003…FT-007 — à ouvrir ; stubs `data/provisional/` en attendant |
+| Détection Upscayl (`UpscaylResolver` pur + `IoFileProbe`) | FT-005 |
+| Pipeline réel (Scryfall, cache, ZIP, orchestrateur / lancement Upscayl) | FT-003, FT-004, FT-006, FT-007 — à ouvrir ; stubs `data/provisional/` (pipeline, cache) en attendant |
