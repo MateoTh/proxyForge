@@ -1,7 +1,7 @@
 ---
 id: FT-004
 title: "Cache disque permanent et téléchargement des images — indexé par clé + face"
-status: approved
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: ""
 created: 2026-09-07
 updated: 2026-09-07
 started: 2026-09-07
-completed:
+completed: 2026-09-07
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P7
 ---
 
 # FT-004 : Cache disque permanent et téléchargement des images
@@ -82,15 +82,15 @@ chemin et « T · N images » (formats FT-002).
 
 ## Critères d'acceptation
 
-- [ ] AC-1 Nommage : `cacheFileName(CardKey('c21-336'), front)` = `c21-336.png` ; `back` → `c21-336-back.png` ; `name-Fire Ice` → `name-Fire_Ice.png`.
-- [ ] AC-2 Miss puis hit : premier `fetch` → GET avec `User-Agent`, fichier écrit, `fromCache = false` ; second `fetch` de la même (clé, face) → aucune requête, `fromCache = true`, même chemin ; deux clés différentes de même nom → deux fichiers.
-- [ ] AC-3 Fichier vide : un `.png` de 0 octet est retéléchargé et remplacé.
-- [ ] AC-4 Reprise : 2 échecs réseau puis succès → fichier écrit ; 3 échecs → `ScryfallNetworkError(3, 60)`, aucun `.png` ni `.part` laissé ; 4xx → `ScryfallRejected` sans reprise.
-- [ ] AC-5 Inspecteur : `stats` = chemin, Σ tailles, nombre de `.png` ; dossier absent → 0 ; `clear` vide le dossier et `stats` retombe à 0.
-- [ ] AC-6 Rate limit : deux miss consécutifs → attente du reliquat de 120 ms ; un hit n'attend pas.
-- [ ] AC-7 Pipeline provisoire : après `ResolveCompleted`, un `DownloadProgress` par face (`total` = Σ faces, `cacheHits` cumulés) puis `Failed(PipelineUnavailable)` ; erreur de téléchargement → `Failed(ScryfallUnreachable(3, 60))`.
-- [ ] AC-8 Cubit : à la fin d'un run (`done` ou `failed`), `cache` est rafraîchi depuis `CacheInspector.stats()`.
-- [ ] AC-9 Câblage : `DiskImageCache` sous `getApplicationCacheDirectory()/scryfall` remplace `UnavailableCacheInspector` (supprimé, dette FT-002 levée) ; garde de pureté verte.
+- [x] AC-1 Nommage : `cacheFileName(CardKey('c21-336'), front)` = `c21-336.png` ; `back` → `c21-336-back.png` ; `name-Fire Ice` → `name-Fire_Ice.png`.
+- [x] AC-2 Miss puis hit : premier `fetch` → GET avec `User-Agent`, fichier écrit, `fromCache = false` ; second `fetch` de la même (clé, face) → aucune requête, `fromCache = true`, même chemin ; deux clés différentes de même nom → deux fichiers.
+- [x] AC-3 Fichier vide : un `.png` de 0 octet est retéléchargé et remplacé.
+- [x] AC-4 Reprise : 2 échecs réseau puis succès → fichier écrit ; 3 échecs → `ScryfallNetworkError(3, 60)`, aucun `.png` ni `.part` laissé ; 4xx → `ScryfallRejected` sans reprise.
+- [x] AC-5 Inspecteur : `stats` = chemin, Σ tailles, nombre de `.png` ; dossier absent → 0 ; `clear` vide le dossier et `stats` retombe à 0.
+- [x] AC-6 Rate limit : deux miss consécutifs → attente du reliquat de 120 ms ; un hit n'attend pas.
+- [x] AC-7 Pipeline provisoire : après `ResolveCompleted`, un `DownloadProgress` par face (`total` = Σ faces, `cacheHits` cumulés) puis `Failed(PipelineUnavailable)` ; erreur de téléchargement → `Failed(ScryfallUnreachable(3, 60))`.
+- [x] AC-8 Cubit : à la fin d'un run (`done` ou `failed`), `cache` est rafraîchi depuis `CacheInspector.stats()`.
+- [x] AC-9 Câblage : `DiskImageCache` sous `getApplicationCacheDirectory()/scryfall` remplace `UnavailableCacheInspector` (supprimé, dette FT-002 levée) ; garde de pureté verte.
 
 ## Cible de convergence
 
@@ -238,11 +238,11 @@ Feature: ForgeCubit cache refresh
 
 | AC | Contrat UI | Scénarios BDD | Tests | Code | Preuves |
 |----|------------|---------------|-------|------|---------|
-| 1 | — | naming | `image_cache_naming_test` | `image_cache_naming.dart` | P6 |
-| 2–6 | FT-002 § Cache | DiskImageCache ×5 | `disk_image_cache_test` | `disk_image_cache.dart`, `scryfall_throttle.dart` | P6 |
-| 7 | FT-002 étape 3 | Pipeline ×2 | `unavailable_pipeline_test` | `unavailable_pipeline.dart` | P6 |
-| 8 | FT-002 § Cache | Cubit ×1 | `forge_cubit_test` | `forge_cubit.dart` | P6 |
-| 9 | — | garde | `domain_purity_test` | `composition_root.dart` | P6 |
+| 1 | — | naming | `image_cache_naming_test` | `image_cache_naming.dart` | QA GO |
+| 2–6 | FT-002 § Cache | DiskImageCache ×5 | `disk_image_cache_test` | `disk_image_cache.dart`, `scryfall_throttle.dart` | QA GO |
+| 7 | FT-002 étape 3 | Pipeline ×2 | `unavailable_pipeline_test` | `unavailable_pipeline.dart` | QA GO |
+| 8 | FT-002 § Cache | Cubit ×1 | `forge_cubit_test` | `forge_cubit.dart` | QA GO |
+| 9 | — | garde | `domain_purity_test` | `composition_root.dart` | QA GO |
 
 ## Journal de pivot
 
@@ -261,17 +261,39 @@ Feature: ForgeCubit cache refresh
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
+- [x] `dart format .`
+- [x] `flutter analyze`
+- [x] `flutter test`
 - [x] Design canonique figé ou `N/A`
-- [ ] QA exécutée (dont un téléchargement **réel** miss puis hit, hors suite)
+- [x] QA exécutée (dont un téléchargement **réel** miss puis hit, hors suite)
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-09-07 | GO | aucun — 9/9 ACs, 109 tests verts (1 nommage, 9 `DiskImageCache`, +2 pipeline, +1 Cubit ; gateway inchangé et vert après extraction du throttle), téléchargement réel miss → hit concluant, build macOS vert | `3cde0a5` |
+
+### Preuves collées
+
+```
+$ dart format .
+Formatted 79 files (0 changed) in 0.20 seconds.
+$ flutter analyze
+No issues found! (ran in 2.9s)
+$ flutter test
+00:02 +109: All tests passed!
+$ flutter build macos --debug
+✓ Built build/macos/Build/Products/Debug/proxyforge.app
+```
+
+Téléchargement réel (test jetable, `DiskImageCache` + `http.Client`, dossier temporaire, non versionné) :
+
+```
+MISS fromCache=false 2169911 octets en 408 ms     (PNG 745×1040 de Lightning Bolt 2ED)
+HIT  fromCache=true  en 0 ms
+STATS CacheStats(<tmp>, 2169911, 1)
+CLEARED CacheStats(<tmp>, 0, 0)
+```
 
 ## Hors scope
 

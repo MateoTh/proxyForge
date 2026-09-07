@@ -547,7 +547,7 @@ Feature: ProcessFileRevealer
 |-------|------------------------|----------------|----------|
 | `UnavailablePipeline` : parse réel puis `ForgeFailure.pipelineUnavailable` (copy provisoire « Pipeline indisponible ») | scénario AC-5 sur le `Failed` générique ; stub sous `data/provisional/` | FT-007 remplace le câblage dans `composition_root.dart` et supprime la variante `pipelineUnavailable` | |
 | `UnavailableUpscaylLocator` → `missing` | AC-2 `missing` | FT-005 | 2026-09-07 (FT-005, `UpscaylResolver`) |
-| `UnavailableCacheInspector` → stats `null`, clear no-op | AC-6 « — » | FT-004 | |
+| `UnavailableCacheInspector` → stats `null`, clear no-op | AC-6 « — » | FT-004 | 2026-09-07 (FT-004, `DiskImageCache`) |
 | Réglages non persistés | AC-6 | chantier persistance | |
 | Taille minimale de fenêtre non imposée (800×600) | — | si besoin, `window_manager` sur décision produit | |
 | Icônes Material outlined à la place des traits Lucide | mapping isolé `forge_icons.dart` ; capture comparée à la maquette : lisibilité équivalente, épaisseur de trait légèrement supérieure | `lucide_icons` (dépendance à arbitrer) ou SVG inline si l'écart gêne | |
