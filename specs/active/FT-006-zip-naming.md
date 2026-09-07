@@ -1,7 +1,7 @@
 ---
 id: FT-006
 title: "Construction du ZIP — un fichier par exemplaire, nommage canonique, suffixe verso paramétré, pipeline provisoire complet sans upscale"
-status: approved
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: ""
 created: 2026-09-07
 updated: 2026-09-07
 started: 2026-09-07
-completed:
+completed: 2026-09-07
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P7
 ---
 
 # FT-006 : Construction du ZIP et nommage des fichiers
@@ -71,6 +71,7 @@ existants de FT-002 (même carte d'erreur, même section d'avertissement) :
 | Face | `back` | suffixe `settings.backSuffix` **après** l'index (`Nom [2] (back).png`) ; vide autorisé (alors recto et verso porteraient le même nom → le verso reçoit ` (back)` quand même : un ZIP ne peut pas contenir deux fois le même nom) | AC-2 |
 | Ordre | | par carte unique dans l'ordre de première apparition ; pour chaque face, tous les exemplaires (comme le script) | AC-1 |
 | Carte non résolue | | absente du ZIP (déjà signalée « introuvable ») | AC-3 |
+| Aucune carte résolue | | ZIP **vide** produit (0 fichier), les introuvables restent dans les avertissements — pas de nouvelle erreur (le script s'arrêtait sur « Aucune image résolue ») | AC-7 |
 | Homonymes | deux clés → même nom de base | chaque clé **set+numéro** reçoit ` (SET NUMÉRO)` après le nom ; une clé par nom ne change pas | AC-5 |
 | Assainissement | tous OS | `slug` (retire `<>:"/\|?*` + contrôle) **puis** : points et espaces finaux retirés, noms réservés Windows (`CON`, `PRN`, `AUX`, `NUL`, `COM1-9`, `LPT1-9`, insensible à la casse) préfixés `_` — toujours appliqué, le ZIP voyage | AC-4 |
 | ZIP | chemin | `<outputDir>/<zipBaseName>.zip` ; dossier créé ; fichier existant **écrasé** (comme le script) | AC-6 |
@@ -88,15 +89,15 @@ existants de FT-002 (même carte d'erreur, même section d'avertissement) :
 
 ## Critères d'acceptation
 
-- [ ] AC-1 Exemplaires : `1 Bolt` → `Lightning Bolt.png` ; `4 Bolt` → `Lightning Bolt [1..4].png` ; `4 Bolt` + `1 Bolt` (même clé) → `[1..5]` ; ordre : cartes dans l'ordre de première apparition, faces puis exemplaires.
-- [ ] AC-2 Verso : DFC ×2 → `Delver of Secrets  Insectile Aberration [1].png`, `[2].png`, puis `[1] (back).png`, `[2] (back).png` (le `//` a été retiré par `slug` et le double espace réduit → `Delver of Secrets Insectile Aberration`) ; suffixe `_back` honoré ; suffixe vide → ` (back)` forcé.
-- [ ] AC-3 Non résolue : une entrée introuvable ne produit aucun fichier et n'empêche pas les autres.
-- [ ] AC-4 Assainissement : `CON` → `_CON.png` ; `Name. ` → `Name.png` ; `A<b>:c` → `Abc.png` ; `Fire // Ice` → `Fire Ice.png`.
-- [ ] AC-5 Homonymes : `2ed-162` et `msc-806` (« Lightning Bolt ») → `Lightning Bolt (2ED 162).png` et `Lightning Bolt (MSC 806).png`.
-- [ ] AC-6 Écriture : l'archive relue contient exactement les noms planifiés avec les octets des sources ; `fileCount` et `bytes` justes ; dossier de sortie créé ; fichier existant écrasé.
-- [ ] AC-7 Pipeline provisoire : `… DownloadProgress → UpscaleSkipped(unavailable) → ZipStarted → ZipCompleted(<out>/<base>.zip, n, bytes)` ; échec d'écriture → `Failed(OutputWriteFailed)` ; `PipelineUnavailable` n'existe plus.
-- [ ] AC-8 Présentation : copy « Upscale ignoré » selon la raison (3 variantes) ; carte d'erreur « Écriture impossible » avec « Réessayer » ; compteur d'avertissements inchangé.
-- [ ] AC-9 Câblage : `ArchiveZipWriter` + `ZipPlanner` dans `ProvisionalPipeline` (renommé) ; garde de pureté verte.
+- [x] AC-1 Exemplaires : `1 Bolt` → `Lightning Bolt.png` ; `4 Bolt` → `Lightning Bolt [1..4].png` ; `4 Bolt` + `1 Bolt` (même clé) → `[1..5]` ; ordre : cartes dans l'ordre de première apparition, faces puis exemplaires.
+- [x] AC-2 Verso : DFC ×2 → `Delver of Secrets  Insectile Aberration [1].png`, `[2].png`, puis `[1] (back).png`, `[2] (back).png` (le `//` a été retiré par `slug` et le double espace réduit → `Delver of Secrets Insectile Aberration`) ; suffixe `_back` honoré ; suffixe vide → ` (back)` forcé.
+- [x] AC-3 Non résolue : une entrée introuvable ne produit aucun fichier et n'empêche pas les autres.
+- [x] AC-4 Assainissement : `CON` → `_CON.png` ; `Name. ` → `Name.png` ; `A<b>:c` → `Abc.png` ; `Fire // Ice` → `Fire Ice.png`.
+- [x] AC-5 Homonymes : `2ed-162` et `msc-806` (« Lightning Bolt ») → `Lightning Bolt (2ED 162).png` et `Lightning Bolt (MSC 806).png`.
+- [x] AC-6 Écriture : l'archive relue contient exactement les noms planifiés avec les octets des sources ; `fileCount` et `bytes` justes ; dossier de sortie créé ; fichier existant écrasé.
+- [x] AC-7 Pipeline provisoire : `… DownloadProgress → UpscaleSkipped(unavailable) → ZipStarted → ZipCompleted(<out>/<base>.zip, n, bytes)` ; échec d'écriture → `Failed(OutputWriteFailed)` ; `PipelineUnavailable` n'existe plus.
+- [x] AC-8 Présentation : copy « Upscale ignoré » selon la raison (3 variantes) ; carte d'erreur « Écriture impossible » avec « Réessayer » ; compteur d'avertissements inchangé.
+- [x] AC-9 Câblage : `ArchiveZipWriter` + `ZipPlanner` dans `ProvisionalPipeline` (renommé) ; garde de pureté verte.
 
 ## Cible de convergence
 
@@ -228,11 +229,11 @@ Feature: Copy
 
 | AC | Contrat UI | Scénarios BDD | Tests | Code | Preuves |
 |----|------------|---------------|-------|------|---------|
-| 1–5 | — | Planner ×5 | `zip_planner_test` | `zip_planner.dart`, `zip_naming.dart`, `zip_entry.dart` | P6 |
-| 6 | — | Writer ×1 | `archive_zip_writer_test` | `archive_zip_writer.dart` | P6 |
-| 7 | FT-002 bandeau succès | Pipeline ×2 | `provisional_pipeline_test` | `provisional_pipeline.dart`, `forge_failure.dart`, `forge_event.dart` | P6 |
-| 8 | extensions de copy | Copy ×2 | `forge_page_test`, `formats_test`, `forge_cubit_test` | `formats.dart`, `forge_state.dart`, `warnings_panel.dart` | P6 |
-| 9 | — | garde | `domain_purity_test` | `composition_root.dart` | P6 |
+| 1–5 | — | Planner ×5 | `zip_planner_test` | `zip_planner.dart`, `zip_naming.dart`, `zip_entry.dart` | QA GO |
+| 6 | — | Writer ×1 | `archive_zip_writer_test` | `archive_zip_writer.dart` | QA GO |
+| 7 | FT-002 bandeau succès | Pipeline ×2 | `provisional_pipeline_test` | `provisional_pipeline.dart`, `forge_failure.dart`, `forge_event.dart` | QA GO |
+| 8 | extensions de copy | Copy ×2 | `forge_page_test`, `formats_test`, `forge_cubit_test` | `formats.dart`, `forge_state.dart`, `warnings_panel.dart` | QA GO |
+| 9 | — | garde | `domain_purity_test` | `composition_root.dart` | QA GO |
 
 ## Journal de pivot
 
@@ -253,17 +254,49 @@ Feature: Copy
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
+- [x] `dart format .`
+- [x] `flutter analyze`
+- [x] `flutter test`
 - [x] Design canonique figé ou `N/A`
-- [ ] QA exécutée (dont un ZIP **réel** produit de bout en bout et relu, hors suite)
+- [x] QA exécutée (dont un ZIP **réel** produit de bout en bout et relu, hors suite)
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-09-07 | GO | aucun — 9/9 ACs, 126 tests verts (10 planificateur, 2 écrivain, 8 pipeline provisoire, copy page/formats/Cubit adaptés), ZIP réel produit de bout en bout et relu, build macOS vert | `e8a80b7` |
+
+### Preuves collées
+
+```
+$ dart format .
+Formatted 85 files (0 changed) in 0.21 seconds.
+$ flutter analyze
+No issues found! (ran in 3.1s)
+$ flutter test
+00:02 +126: All tests passed!
+$ flutter build macos --debug
+✓ Built build/macos/Build/Products/Debug/proxyforge.app
+```
+
+Bout en bout réel (test jetable, `ProvisionalPipeline` avec gateway, cache disque et écrivain réels, non versionné) — decklist de 6 lignes reconnues + « Deck » :
+
+```
+ParseCompleted(6, 7, [Deck]) → ResolveProgress(6, 1, 1)
+→ ResolveCompleted([Slaughter Specialist (pmid) 999zz])
+→ DownloadProgress 1/6 … 6/6 (0 depuis le cache, premier run)
+→ UpscaleSkipped(unavailable) → ZipStarted → ZipCompleted(e2e.zip, 7, 11 314 139)
+
+e2e.zip :
+  Adrix and Nev, Twincasters [1].png                    ← « Adrix et Nev, jumemages » ×2, nom canonique
+  Adrix and Nev, Twincasters [2].png
+  Compost.png                                           ← (PLST) UDS-102, numéro non numérique
+  Delver of Secrets Insectile Aberration.png            ← `//` retiré par slug
+  Delver of Secrets Insectile Aberration (back).png     ← suffixe verso en fin de nom
+  Lightning Bolt (2ED 162).png                          ← homonymes qualifiés
+  Lightning Bolt (MSC 806).png
+1 827 ms au total.
+```
 
 ## Hors scope
 

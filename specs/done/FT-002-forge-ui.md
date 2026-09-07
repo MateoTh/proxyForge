@@ -545,7 +545,7 @@ Feature: ProcessFileRevealer
 
 | Dette | Preuve de substitution | Plan de retour | Levée le |
 |-------|------------------------|----------------|----------|
-| `UnavailablePipeline` : parse réel puis `ForgeFailure.pipelineUnavailable` (copy provisoire « Pipeline indisponible ») | scénario AC-5 sur le `Failed` générique ; stub sous `data/provisional/` | FT-007 remplace le câblage dans `composition_root.dart` et supprime la variante `pipelineUnavailable` | |
+| `UnavailablePipeline` : parse réel puis `ForgeFailure.pipelineUnavailable` (copy provisoire « Pipeline indisponible ») | scénario AC-5 sur le `Failed` générique ; stub sous `data/provisional/` | FT-007 remplace le câblage dans `composition_root.dart` et supprime la variante `pipelineUnavailable` | partiellement 2026-09-07 : `PipelineUnavailable` et sa copy supprimés (FT-006) ; `ProvisionalPipeline` fait tout sauf l'upscale → reste FT-007 |
 | `UnavailableUpscaylLocator` → `missing` | AC-2 `missing` | FT-005 | 2026-09-07 (FT-005, `UpscaylResolver`) |
 | `UnavailableCacheInspector` → stats `null`, clear no-op | AC-6 « — » | FT-004 | 2026-09-07 (FT-004, `DiskImageCache`) |
 | Réglages non persistés | AC-6 | chantier persistance | |
