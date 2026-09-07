@@ -1,7 +1,7 @@
 ---
 id: FT-002
 title: "Écran proxyforge — repos, en cours, terminé, erreur, réglages (maquette Claude Design)"
-status: approved
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: ""
 created: 2026-09-07
 updated: 2026-09-07
 started: 2026-09-07
-completed:
+completed: 2026-09-07
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P7
 ---
 
 # FT-002 : Écran proxyforge — repos, en cours, terminé, erreur, réglages
@@ -222,15 +222,15 @@ Persistance des réglages = chantier ultérieur (hors scope).
 
 ## Critères d'acceptation
 
-- [ ] AC-1 **Repos** : zone de dépôt + champ collé + rangée Échelle/Modèle/Réglages + indicateur Upscayl + pied « Forger » ; « Forger » désactivé sans decklist, actif dès qu'un texte non vide ou un fichier est chargé ; le champ rempli prend la bordure `pr`.
-- [ ] AC-2 **Upscayl** : `detected` → ligne verte avec chemin + menu des modèles ; `missing` → ligne orange + lien « Continuer sans upscale » qui débloque « Forger », menu « — » ; `unknown` → rien et « Forger » désactivé.
-- [ ] AC-3 **En cours** : « Forger » lance le pipeline ; résumé « `<nom>` — N lignes, M cartes » et « ×S · modèle » ; 5 étapes avec statuts, sous-textes et barre (déterminée / indéterminée) projetés depuis les événements ; « Annuler » ramène en `idle` sans perdre la saisie.
-- [ ] AC-4 **Terminé** : bandeau succès (nom du ZIP, « N fichiers, T », chemin), « Révéler dans le Finder / l'Explorateur » selon plateforme appelle le port de révélation, « Nouvelle decklist » revient en `idle` vide ; panneau Avertissements avec compteur et les trois sections, masqué s'il n'y a aucun avertissement.
-- [ ] AC-5 **Erreur** : carte d'erreur avec titre/corps par cause, « Réessayer » seulement si `retry`, « Modifier la decklist » redonne le focus au champ ; le formulaire compact reste éditable et « Forger » actif.
-- [ ] AC-6 **Réglages** : bouton « Réglages… » ouvre scrim + panneau ; Suffixe avec aperçu live ; note bleed ; Cache (chemin, stats ou « — », « Vider le cache » appelle le port) ; Upscayl (chemin, « Détecté automatiquement », « Choisir manuellement… ») ; Dossier de sortie (« Modifier… » appelle `PathPicker.pickDirectory`) ; « Choisir manuellement… » appelle `PathPicker.pickFile` et renseigne `upscaylOverride` ; fermeture par `x` ou clic sur le scrim ; le bouton « Réglages… » passe en `prbg`/`prt` tant que le panneau est ouvert.
-- [ ] AC-7 **Thème** : `ForgeColors` porte exactement les tokens du tableau pour clair et sombre ; l'app suit `ThemeMode.system` ; Inter embarqué ; mono = Menlo/Consolas.
-- [ ] AC-8 **Formats** : tailles, puces introuvables, aperçu de suffixe, compteur d'avertissements conformes au § Formats.
-- [ ] AC-9 **Ports** : la présentation ne dépend que de `ForgePipeline`, `UpscaylLocator`, `CacheInspector`, `FileRevealer`, `DecklistPicker`, `PathPicker` (domaine) ; la garde de pureté du domaine (FT-001 AC-9) reste verte.
+- [x] AC-1 **Repos** : zone de dépôt + champ collé + rangée Échelle/Modèle/Réglages + indicateur Upscayl + pied « Forger » ; « Forger » désactivé sans decklist, actif dès qu'un texte non vide ou un fichier est chargé ; le champ rempli prend la bordure `pr`.
+- [x] AC-2 **Upscayl** : `detected` → ligne verte avec chemin + menu des modèles ; `missing` → ligne orange + lien « Continuer sans upscale » qui débloque « Forger », menu « — » ; `unknown` → rien et « Forger » désactivé.
+- [x] AC-3 **En cours** : « Forger » lance le pipeline ; résumé « `<nom>` — N lignes, M cartes » et « ×S · modèle » ; 5 étapes avec statuts, sous-textes et barre (déterminée / indéterminée) projetés depuis les événements ; « Annuler » ramène en `idle` sans perdre la saisie.
+- [x] AC-4 **Terminé** : bandeau succès (nom du ZIP, « N fichiers, T », chemin), « Révéler dans le Finder / l'Explorateur » selon plateforme appelle le port de révélation, « Nouvelle decklist » revient en `idle` vide ; panneau Avertissements avec compteur et les trois sections, masqué s'il n'y a aucun avertissement.
+- [x] AC-5 **Erreur** : carte d'erreur avec titre/corps par cause, « Réessayer » seulement si `retry`, « Modifier la decklist » redonne le focus au champ ; le formulaire compact reste éditable et « Forger » actif.
+- [x] AC-6 **Réglages** : bouton « Réglages… » ouvre scrim + panneau ; Suffixe avec aperçu live ; note bleed ; Cache (chemin, stats ou « — », « Vider le cache » appelle le port) ; Upscayl (chemin, « Détecté automatiquement », « Choisir manuellement… ») ; Dossier de sortie (« Modifier… » appelle `PathPicker.pickDirectory`) ; « Choisir manuellement… » appelle `PathPicker.pickFile` et renseigne `upscaylOverride` ; fermeture par `x` ou clic sur le scrim ; le bouton « Réglages… » passe en `prbg`/`prt` tant que le panneau est ouvert.
+- [x] AC-7 **Thème** : `ForgeColors` porte exactement les tokens du tableau pour clair et sombre ; l'app suit `ThemeMode.system` ; Inter embarqué ; mono = Menlo/Consolas.
+- [x] AC-8 **Formats** : tailles, puces introuvables, aperçu de suffixe, compteur d'avertissements conformes au § Formats.
+- [x] AC-9 **Ports** : la présentation ne dépend que de `ForgePipeline`, `UpscaylLocator`, `CacheInspector`, `FileRevealer`, `DecklistPicker`, `PathPicker` (domaine) ; la garde de pureté du domaine (FT-001 AC-9) reste verte.
 
 ## Cible de convergence
 
@@ -520,15 +520,15 @@ Feature: ProcessFileRevealer
 
 | AC | Contrat UI | Scénarios BDD | Tests | Code | Preuves |
 |----|------------|---------------|-------|------|---------|
-| 1 | Repos | Cubit ×2, Page ×1 | cubit, page | cubit, drop_zone, decklist_field, settings_row, forge_buttons | P6 |
-| 2 | Indicateur Upscayl | Cubit ×2, Page ×1 | cubit, page | upscayl_indicator | P6 |
-| 3 | En cours | Cubit ×3, Page ×1 | cubit, page | run_summary, step_list | P6 |
-| 4 | Terminé | Cubit ×3, Page ×2, Data ×1 | cubit, page, revealer | success_banner, warnings_panel, process_file_revealer | P6 |
-| 5 | Erreur | Cubit ×2, Page ×1 | cubit, page | error_card | P6 |
-| 6 | Réglages | Cubit ×3, Page ×1 | cubit, page | settings_panel | P6 |
-| 7 | Tokens | Page ×1 | page | theme/*, app.dart | P6 |
-| 8 | Formats | ×3 | formats, zip_naming | formats.dart, zip_naming.dart | P6 |
-| 9 | — | garde FT-001 | domain_purity | ports | P6 |
+| 1 | Repos | Cubit ×2, Page ×1 | cubit, page | cubit, drop_zone, decklist_field, settings_row, forge_buttons | QA GO |
+| 2 | Indicateur Upscayl | Cubit ×2, Page ×1 | cubit, page | upscayl_indicator | QA GO |
+| 3 | En cours | Cubit ×3, Page ×1 | cubit, page | run_summary, step_list | QA GO |
+| 4 | Terminé | Cubit ×3, Page ×2, Data ×1 | cubit, page, revealer | success_banner, warnings_panel, process_file_revealer | QA GO |
+| 5 | Erreur | Cubit ×2, Page ×1 | cubit, page | error_card | QA GO |
+| 6 | Réglages | Cubit ×3, Page ×1 | cubit, page | settings_panel | QA GO |
+| 7 | Tokens | Page ×1 | page | theme/*, app.dart | QA GO |
+| 8 | Formats | ×3 | formats, zip_naming | formats.dart, zip_naming.dart | QA GO |
+| 9 | — | garde FT-001 | domain_purity | ports | QA GO |
 
 ## Journal de pivot
 
@@ -537,6 +537,8 @@ Feature: ProcessFileRevealer
 | 2026-09-07 | Barre de titre dessinée (maquette) | Barre native de l'OS | § Référence design |
 | 2026-09-07 | JetBrains Mono embarqué | Menlo / Consolas système | § Tokens |
 | 2026-09-07 | Pipeline avant UI (ordre FT-001 hors scope) | UI d'abord sur ports abstraits, pipeline FT-003…007 | § Contexte, dettes |
+| 2026-09-07 | Icônes Lucide (traits 1.5 px) de la maquette | Substitut **Material outlined** mappé dans `theme/forge_icons.dart` (un seul fichier à changer) ; seul le « loader » est redessiné (arc 3/4) — aucune dépendance icône hors EN-000 | § Gabarits, dette ci-dessous |
+| 2026-09-07 | Textes à largeur naturelle | Textes secondaires en `Flexible` + ellipse (bandeau succès, panneau Réglages, titres d'étape) : la fenêtre est redimensionnable (min 800×600) et les tests tournent en police Ahem | gabarits inchangés au 960×680 |
 
 ## Registre des dettes
 
@@ -547,20 +549,44 @@ Feature: ProcessFileRevealer
 | `UnavailableCacheInspector` → stats `null`, clear no-op | AC-6 « — » | FT-004 | |
 | Réglages non persistés | AC-6 | chantier persistance | |
 | Taille minimale de fenêtre non imposée (800×600) | — | si besoin, `window_manager` sur décision produit | |
+| Icônes Material outlined à la place des traits Lucide | mapping isolé `forge_icons.dart` ; capture comparée à la maquette : lisibilité équivalente, épaisseur de trait légèrement supérieure | `lucide_icons` (dépendance à arbitrer) ou SVG inline si l'écart gêne | |
+| Adaptateurs `file_picker_pickers.dart` et glisser-déposer non couverts par test | plugins natifs non exerçables en widget test ; build macOS debug vert (plugins compilés) ; vérification manuelle à faire au premier `flutter run -d macos` | test d'intégration si un bug apparaît | |
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
+- [x] `dart format .`
+- [x] `flutter analyze`
+- [x] `flutter test`
 - [x] Design canonique figé (`refs/forge-ui/maquette/proxyforge.dc.html`)
-- [ ] QA exécutée (dont comparaison visuelle capture ↔ maquette, clair et sombre)
+- [x] QA exécutée (dont comparaison visuelle capture ↔ maquette, clair et sombre)
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-09-07 | GO | aucun — 9/9 ACs couverts par 60 tests sur SUT réel (dont 19 `bloc_test` Cubit, 10 widget page) ; matrice vérifiée ; captures 960×680 des 5 états × 2 thèmes comparées à la maquette (polices Inter + Menlo + MaterialIcons chargées) : gabarits, copy et tokens conformes ; un défaut corrigé (`[FIX]` champ Suffixe) ; `flutter build macos --debug` vert | `ce95a6e` |
+
+### Preuves collées
+
+```
+$ dart format .
+Formatted 57 files (0 changed) in 0.14 seconds.
+$ flutter analyze
+No issues found! (ran in 3.2s)
+$ flutter test
+00:01 +60: All tests passed!
+$ flutter build macos --debug
+✓ Built build/macos/Build/Products/Debug/proxyforge.app
+```
+
+Détail de la suite : 9 `decklist_parser`, 5 `card_key`, 8 `face_extractor`,
+1 `domain_purity`, 3 `zip_naming`, 19 `forge_cubit`, 10 `forge_page`,
+2 `formats`, 2 `process_file_revealer`, 1 smoke = 60.
+
+Captures (scratchpad, non versionnées) : `1-repos`, `1b-repos-colle`,
+`2-encours`, `3-termine`, `4-erreur`, `5-reglages` × clair / sombre.
+Écarts visuels résiduels acceptés : icônes Material (journal), « Détecté
+automatiquement » tronqué de quelques pixels dans le panneau à 400 px.
 
 ## Hors scope
 
