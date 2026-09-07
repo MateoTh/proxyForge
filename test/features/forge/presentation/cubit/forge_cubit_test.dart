@@ -383,20 +383,14 @@ void main() {
     );
 
     blocTest<ForgeCubit, ForgeState>(
-      'AC-6 - Output directory and manual Upscayl path go through PathPicker',
+      'AC-6 - Output directory goes through PathPicker',
       build: () => h.build(),
       act: (c) async {
         when(() => h.pathPicker.pickDirectory())
             .thenAnswer((_) async => '/somewhere/else');
-        when(() => h.pathPicker.pickFile())
-            .thenAnswer((_) async => '/opt/upscayl-bin');
         await c.chooseOutputDir();
-        await c.chooseUpscaylManually();
       },
-      verify: (c) {
-        expect(c.state.settings.outputDir, '/somewhere/else');
-        expect(c.state.settings.upscaylOverride, '/opt/upscayl-bin');
-      },
+      verify: (c) => expect(c.state.settings.outputDir, '/somewhere/else'),
     );
 
     blocTest<ForgeCubit, ForgeState>(
@@ -407,6 +401,67 @@ void main() {
         await c.chooseOutputDir();
       },
       verify: (c) => expect(c.state.settings.outputDir, '/out'),
+    );
+  });
+
+  group('ForgeCubit — upscayl (FT-005)', () {
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-6 - start passes the override to the locator',
+      build: () => ForgeCubit(
+        pipeline: h.pipeline,
+        upscaylLocator: h.locator,
+        cacheInspector: h.cache,
+        fileRevealer: h.revealer,
+        decklistPicker: h.decklistPicker,
+        pathPicker: h.pathPicker,
+        initialSettings: initialSettings.copyWith(
+          upscaylOverride: '/x/Upscayl.app',
+        ),
+      ),
+      act: (c) => c.start(),
+      verify: (_) =>
+          verify(() => h.locator.detect(override: '/x/Upscayl.app')).called(1),
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-6 - Manual choice re-detects and refreshes the model',
+      build: () => ForgeHarness(upscayl: const UpscaylMissing()).also((x) {
+        h = x;
+      }).build(),
+      act: (c) async {
+        await c.start();
+        expect(c.state.upscayl, const UpscaylMissing());
+        when(() => h.pathPicker.pickFile())
+            .thenAnswer((_) async => '/x/Upscayl.app');
+        when(() => h.locator.detect(override: '/x/Upscayl.app')).thenAnswer(
+          (_) async => const UpscaylDetected(
+            path: '/x/Upscayl.app',
+            binaryPath: '/x/Upscayl.app/Contents/Resources/bin/upscayl-bin',
+            modelsDir: '/x/Upscayl.app/Contents/Resources/models',
+            models: ['remacri-4x', 'upscayl-standard-4x'],
+          ),
+        );
+        await c.chooseUpscaylManually();
+      },
+      verify: (c) {
+        expect(c.state.settings.upscaylOverride, '/x/Upscayl.app');
+        expect(c.state.upscayl, isA<UpscaylDetected>());
+        expect(c.state.settings.model, 'upscayl-standard-4x');
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-6 - Cancelled picker changes nothing and does not re-detect',
+      build: () => h.build(),
+      act: (c) async {
+        await c.start();
+        when(() => h.pathPicker.pickFile()).thenAnswer((_) async => null);
+        await c.chooseUpscaylManually();
+      },
+      verify: (c) {
+        expect(c.state.settings.upscaylOverride, isNull);
+        verify(() => h.locator.detect(override: null)).called(1);
+      },
     );
   });
 }

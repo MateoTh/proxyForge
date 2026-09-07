@@ -53,6 +53,8 @@ class MockPathPicker extends Mock implements PathPicker {}
 
 const detectedUpscayl = UpscaylDetected(
   path: '/Applications/Upscayl.app',
+  binaryPath: '/Applications/Upscayl.app/Contents/Resources/bin/upscayl-bin',
+  modelsDir: '/Applications/Upscayl.app/Contents/Resources/models',
   models: ['upscayl-lite-4x', 'upscayl-standard-4x'],
 );
 
@@ -68,7 +70,8 @@ const sampleCache = CacheStats(
 /// Tous les ports sont accessibles pour `verify`.
 class ForgeHarness {
   ForgeHarness({UpscaylStatus upscayl = detectedUpscayl}) {
-    when(() => locator.detect()).thenAnswer((_) async => upscayl);
+    when(() => locator.detect(override: any(named: 'override')))
+        .thenAnswer((_) async => upscayl);
     when(() => cache.stats()).thenAnswer((_) async => sampleCache);
     when(() => cache.clear()).thenAnswer((_) async {});
     when(() => revealer.reveal(any())).thenAnswer((_) async {});
@@ -90,4 +93,11 @@ class ForgeHarness {
     pathPicker: pathPicker,
     initialSettings: initialSettings,
   );
+}
+
+extension AlsoX<T> on T {
+  T also(void Function(T it) block) {
+    block(this);
+    return this;
+  }
 }
