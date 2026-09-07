@@ -156,7 +156,12 @@ class _SettingsPanelState extends State<SettingsPanel> {
                                 key: ForgeKeys.suffixField,
                                 controller: _suffix,
                                 onChanged: widget.onSuffix,
-                                style: ForgeText.mono(12.5, color: c.fg1),
+                                textAlignVertical: TextAlignVertical.center,
+                                style: ForgeText.mono(
+                                  12.5,
+                                  color: c.fg1,
+                                  height: 1,
+                                ),
                                 cursorColor: c.pr,
                                 decoration: InputDecoration(
                                   isDense: true,
@@ -164,6 +169,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
                                   fillColor: c.sf,
                                   contentPadding: const EdgeInsets.symmetric(
                                     horizontal: 12,
+                                    vertical: 8,
                                   ),
                                   enabledBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(8),
