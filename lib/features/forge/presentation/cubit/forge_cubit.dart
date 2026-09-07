@@ -41,7 +41,9 @@ class ForgeCubit extends Cubit<ForgeState> {
 
   /// Détection Upscayl + état du cache.
   Future<void> start() async {
-    final upscayl = await _upscaylLocator.detect();
+    final upscayl = await _upscaylLocator.detect(
+      override: state.settings.upscaylOverride,
+    );
     final cache = await _cacheInspector.stats();
     if (isClosed) return;
     emit(
@@ -306,11 +308,21 @@ class ForgeCubit extends Cubit<ForgeState> {
     emit(state.copyWith(settings: state.settings.copyWith(outputDir: dir)));
   }
 
+  /// Désignation manuelle (`.app` ou binaire) : on enregistre l'override et
+  /// on re-détecte, pour rafraîchir le statut et la liste des modèles.
   Future<void> chooseUpscaylManually() async {
     final path = await _pathPicker.pickFile();
     if (path == null || isClosed) return;
+    final upscayl = await _upscaylLocator.detect(override: path);
+    if (isClosed) return;
     emit(
-      state.copyWith(settings: state.settings.copyWith(upscaylOverride: path)),
+      state.copyWith(
+        upscayl: upscayl,
+        settings: state.settings.copyWith(
+          upscaylOverride: path,
+          model: _defaultModel(upscayl),
+        ),
+      ),
     );
   }
 

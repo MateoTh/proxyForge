@@ -21,14 +21,26 @@ class UpscaylMissing extends UpscaylStatus {
 }
 
 class UpscaylDetected extends UpscaylStatus {
-  const UpscaylDetected({required this.path, required this.models});
+  const UpscaylDetected({
+    required this.path,
+    required this.binaryPath,
+    required this.modelsDir,
+    required this.models,
+  });
 
-  /// Chemin affichable (app ou binaire).
+  /// Chemin affichable : le paquet / dossier d'installation, ou le binaire
+  /// pour un repli `PATH`.
   final String path;
 
-  /// Noms des modèles (`.param`) listés dynamiquement.
+  /// `upscayl-bin` (ou `realesrgan-ncnn-vulkan`) à lancer.
+  final String binaryPath;
+
+  /// Dossier passé en `-m`.
+  final String modelsDir;
+
+  /// Noms des modèles (`.param` sans extension), triés, listés dynamiquement.
   final List<String> models;
 
   @override
-  List<Object?> get props => [path, models];
+  List<Object?> get props => [path, binaryPath, modelsDir, models];
 }

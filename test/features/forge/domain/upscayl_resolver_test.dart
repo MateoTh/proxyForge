@@ -6,11 +6,7 @@ import 'package:proxyforge/features/forge/domain/upscayl_resolver.dart';
 
 /// Système de fichiers en mémoire : fichiers existants + contenu des dossiers.
 class FakeFileProbe implements FileProbe {
-  FakeFileProbe({
-    Set<String> files = const {},
-    Map<String, List<String>> dirs = const {},
-  }) : _files = files,
-       _dirs = dirs;
+  FakeFileProbe({this._files = const {}, this._dirs = const {}});
 
   final Set<String> _files;
   final Map<String, List<String>> _dirs;
