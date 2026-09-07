@@ -538,6 +538,7 @@ Feature: ProcessFileRevealer
 | 2026-09-07 | JetBrains Mono embarqué | Menlo / Consolas système | § Tokens |
 | 2026-09-07 | Pipeline avant UI (ordre FT-001 hors scope) | UI d'abord sur ports abstraits, pipeline FT-003…007 | § Contexte, dettes |
 | 2026-09-07 | Icônes Lucide (traits 1.5 px) de la maquette | Substitut **Material outlined** mappé dans `theme/forge_icons.dart` (un seul fichier à changer) ; seul le « loader » est redessiné (arc 3/4) — aucune dépendance icône hors EN-000 | § Gabarits, dette ci-dessous |
+| 2026-09-07 | Entitlements macOS par défaut (`flutter create`) | `com.apple.security.files.user-selected.read-write` ajouté (Debug + Release) : sans lui, `file_picker` lève `ENTITLEMENT_NOT_FOUND` et le glisser-déposer ne peut pas lire le fichier — vu au premier `flutter run -d macos`, après QA | `[FIX]` post-QA ; l'entitlement réseau (`network.client`) viendra avec FT-003 |
 | 2026-09-07 | Textes à largeur naturelle | Textes secondaires en `Flexible` + ellipse (bandeau succès, panneau Réglages, titres d'étape) : la fenêtre est redimensionnable (min 800×600) et les tests tournent en police Ahem | gabarits inchangés au 960×680 |
 
 ## Registre des dettes
