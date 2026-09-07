@@ -464,4 +464,24 @@ void main() {
       },
     );
   });
+
+  group('ForgeCubit — cache (FT-004)', () {
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-8 - Cache stats are refreshed when a run ends',
+      build: () => h.build(),
+      act: (c) async {
+        await forgeWith(c);
+        when(() => h.cache.stats()).thenAnswer(
+          (_) async =>
+              const CacheStats(path: '/cache', bytes: 2000, imageCount: 2),
+        );
+        h.pipeline.emit(const Failed(failure: PipelineUnavailable()));
+        await Future<void>.delayed(Duration.zero);
+      },
+      verify: (c) {
+        expect(c.state.cache?.imageCount, 2);
+        verify(() => h.cache.stats()).called(2);
+      },
+    );
+  });
 }

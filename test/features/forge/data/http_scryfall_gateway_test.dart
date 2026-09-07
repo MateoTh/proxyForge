@@ -11,20 +11,7 @@ import 'package:proxyforge/features/forge/domain/models/card_identifier.dart';
 import 'package:proxyforge/features/forge/domain/models/scryfall_error.dart';
 import 'package:proxyforge/features/forge/domain/ports/scryfall_gateway.dart';
 
-/// Horloge et attente contrôlées.
-class Ticker {
-  Ticker(this.now);
-
-  DateTime now;
-  final List<Duration> delays = [];
-
-  DateTime clock() => now;
-
-  Future<void> delay(Duration d) async {
-    delays.add(d);
-    now = now.add(d);
-  }
-}
+import '../../../support/ticker.dart';
 
 const ids = [
   SetNumberIdentifier(set: '2ed', number: '162'),
