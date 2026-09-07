@@ -1,7 +1,7 @@
 ---
 id: FT-005
 title: "Détection d'Upscayl — chemins par OS, PATH, override .app ou binaire, modèles dynamiques"
-status: approved
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: ""
 created: 2026-09-07
 updated: 2026-09-07
 started: 2026-09-07
-completed:
+completed: 2026-09-07
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P7
 ---
 
 # FT-005 : Détection d'Upscayl
@@ -82,14 +82,14 @@ automatique est le **paquet / dossier d'installation** (`/Applications/Upscayl.a
 
 ## Critères d'acceptation
 
-- [ ] AC-1 macOS : l'installation standard est détectée (`path` = `/Applications/Upscayl.app`, `binaryPath` = `…/Contents/Resources/bin/upscayl-bin`, `modelsDir` = `…/Contents/Resources/models`, `models` = les 7 noms réels triés) ; la variante `app.asar.unpacked` et `$HOME/Applications` aussi.
-- [ ] AC-2 Windows : `%PROGRAMFILES%` puis `%LOCALAPPDATA%\Programs`, chemins avec `\`, affichage = dossier d'installation.
-- [ ] AC-3 `PATH` : repli sur `upscayl-bin` puis `realesrgan-ncnn-vulkan` dans les dossiers du `PATH` (avec `.exe` sous Windows) ; rien nulle part → `UpscaylMissing`.
-- [ ] AC-4 Modèles : dossier `models` absent → candidat rejeté ; présent sans `.param` → détecté avec `models` vide ; seuls les `.param` comptent, triés.
-- [ ] AC-5 Override : un `.app` est résolu dedans ; un binaire est accepté avec ses modèles ; un override invalide → `missing` sans repli automatique.
-- [ ] AC-6 Cubit : `start` transmet l'override ; « Choisir manuellement… » re-détecte et rafraîchit statut + modèle par défaut ; un sélecteur annulé ne change rien.
-- [ ] AC-7 Données : `IoFileProbe` répond `exists` pour fichier **et** dossier, et `listFiles` renvoie les noms de fichiers (pas les dossiers) d'un répertoire, `[]` s'il n'existe pas.
-- [ ] AC-8 Câblage : `composition_root` utilise le locator réel ; `UnavailableUpscaylLocator` supprimé ; dette FT-002 levée ; garde de pureté du domaine verte (`HostOs` maison, pas de `TargetPlatform` en domaine).
+- [x] AC-1 macOS : l'installation standard est détectée (`path` = `/Applications/Upscayl.app`, `binaryPath` = `…/Contents/Resources/bin/upscayl-bin`, `modelsDir` = `…/Contents/Resources/models`, `models` = les 7 noms réels triés) ; la variante `app.asar.unpacked` et `$HOME/Applications` aussi.
+- [x] AC-2 Windows : `%PROGRAMFILES%` puis `%LOCALAPPDATA%\Programs`, chemins avec `\`, affichage = dossier d'installation.
+- [x] AC-3 `PATH` : repli sur `upscayl-bin` puis `realesrgan-ncnn-vulkan` dans les dossiers du `PATH` (avec `.exe` sous Windows) ; rien nulle part → `UpscaylMissing`.
+- [x] AC-4 Modèles : dossier `models` absent → candidat rejeté ; présent sans `.param` → détecté avec `models` vide ; seuls les `.param` comptent, triés.
+- [x] AC-5 Override : un `.app` est résolu dedans ; un binaire est accepté avec ses modèles ; un override invalide → `missing` sans repli automatique.
+- [x] AC-6 Cubit : `start` transmet l'override ; « Choisir manuellement… » re-détecte et rafraîchit statut + modèle par défaut ; un sélecteur annulé ne change rien.
+- [x] AC-7 Données : `IoFileProbe` répond `exists` pour fichier **et** dossier, et `listFiles` renvoie les noms de fichiers (pas les dossiers) d'un répertoire, `[]` s'il n'existe pas.
+- [x] AC-8 Câblage : `composition_root` utilise le locator réel ; `UnavailableUpscaylLocator` supprimé ; dette FT-002 levée ; garde de pureté du domaine verte (`HostOs` maison, pas de `TargetPlatform` en domaine).
 
 ## Cible de convergence
 
@@ -232,10 +232,10 @@ Feature: IoFileProbe
 
 | AC | Contrat UI | Scénarios BDD | Tests | Code | Preuves |
 |----|------------|---------------|-------|------|---------|
-| 1–5 | FT-002 | Resolver ×5 groupes | `upscayl_resolver_test` | `upscayl_resolver.dart`, `host_os.dart`, `file_probe.dart`, `upscayl_status.dart` | P6 |
-| 6 | FT-002 | Cubit ×3 | `forge_cubit_test` | `forge_cubit.dart`, `upscayl_locator.dart` | P6 |
-| 7 | — | Probe ×1 | `io_file_probe_test` | `io_file_probe.dart` | P6 |
-| 8 | — | garde | `domain_purity_test` | `composition_root.dart` | P6 |
+| 1–5 | FT-002 | Resolver ×5 groupes | `upscayl_resolver_test` | `upscayl_resolver.dart`, `host_os.dart`, `file_probe.dart`, `upscayl_status.dart` | QA GO |
+| 6 | FT-002 | Cubit ×3 | `forge_cubit_test` | `forge_cubit.dart`, `upscayl_locator.dart` | QA GO |
+| 7 | — | Probe ×1 | `io_file_probe_test` | `io_file_probe.dart` | QA GO |
+| 8 | — | garde | `domain_purity_test` | `composition_root.dart` | QA GO |
 
 ## Journal de pivot
 
@@ -253,17 +253,43 @@ Feature: IoFileProbe
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
+- [x] `dart format .`
+- [x] `flutter analyze`
+- [x] `flutter test`
 - [x] Design canonique figé ou `N/A`
-- [ ] QA exécutée (dont `flutter run -d macos` : « Upscayl détecté — /Applications/Upscayl.app » et 7 modèles dans le menu)
+- [x] QA exécutée — détection réelle prouvée hors GUI (résolveur + `IoFileProbe` sur cette machine, ci-dessous) ; la vérification visuelle dans l'app (`flutter run -d macos`) reste à faire par l'utilisateur au prochain lancement
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-09-07 | GO | aucun — 8/8 ACs, 78 tests verts (15 `upscayl_resolver`, 1 `io_file_probe`, 3 Cubit FT-005, garde de pureté), détection réelle vérifiée sur la machine de dev, build macOS debug vert | `3a08c77` |
+
+### Preuves collées
+
+```
+$ dart format .
+Formatted 62 files (0 changed) in 0.16 seconds.
+$ flutter analyze
+No issues found! (ran in 3.0s)
+$ flutter test
+All tests passed! (78, 4 s)
+$ flutter build macos --debug
+✓ Built build/macos/Build/Products/Debug/proxyforge.app
+```
+
+Détection réelle (test jetable, `UpscaylResolver` + `IoFileProbe`, non versionné) :
+
+```
+AUTO   UpscaylDetected(/Applications/Upscayl.app,
+         /Applications/Upscayl.app/Contents/Resources/bin/upscayl-bin,
+         /Applications/Upscayl.app/Contents/Resources/models,
+         [digital-art-4x, high-fidelity-4x, remacri-4x, ultramix-balanced-4x,
+          ultrasharp-4x, upscayl-lite-4x, upscayl-standard-4x])
+VIAAPP /Applications/Upscayl.app — 7 modèles      (override = le .app)
+VIABIN …/Contents/Resources/models                (override = le binaire)
+BAD    UpscaylMissing()                            (override invalide, pas de repli)
+```
 
 ## Hors scope
 
