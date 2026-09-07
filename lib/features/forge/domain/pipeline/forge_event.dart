@@ -1,0 +1,143 @@
+import 'package:equatable/equatable.dart';
+
+import '../models/decklist_parse_result.dart';
+import '../models/forge_failure.dart';
+import '../models/forge_settings.dart';
+
+/// Contrat pipeline → présentation (FT-002 § Contrat `ForgeEvent`).
+/// L'orchestrateur réel (FT-007) émet exactement ces événements.
+sealed class ForgeEvent extends Equatable {
+  const ForgeEvent();
+}
+
+class ParseCompleted extends ForgeEvent {
+  const ParseCompleted({
+    required this.lineCount,
+    required this.cardCount,
+    required this.unrecognized,
+  });
+
+  /// Lignes reconnues.
+  final int lineCount;
+
+  /// Σ des quantités.
+  final int cardCount;
+  final List<UnrecognizedLine> unrecognized;
+
+  @override
+  List<Object?> get props => [lineCount, cardCount, unrecognized];
+}
+
+class ResolveProgress extends ForgeEvent {
+  const ResolveProgress({
+    required this.uniqueCount,
+    required this.batchIndex,
+    required this.batchCount,
+  });
+
+  final int uniqueCount;
+
+  /// 1-based.
+  final int batchIndex;
+  final int batchCount;
+
+  @override
+  List<Object?> get props => [uniqueCount, batchIndex, batchCount];
+}
+
+/// Carte demandée que Scryfall n'a pas trouvée.
+class NotFoundCard extends Equatable {
+  const NotFoundCard({required this.name, this.setCode, this.number});
+
+  /// Nom tel qu'écrit dans la decklist.
+  final String name;
+  final String? setCode;
+  final String? number;
+
+  @override
+  List<Object?> get props => [name, setCode, number];
+}
+
+class ResolveCompleted extends ForgeEvent {
+  const ResolveCompleted({required this.notFound});
+
+  final List<NotFoundCard> notFound;
+
+  @override
+  List<Object?> get props => [notFound];
+}
+
+class DownloadProgress extends ForgeEvent {
+  const DownloadProgress({
+    required this.done,
+    required this.total,
+    required this.cacheHits,
+  });
+
+  final int done;
+  final int total;
+  final int cacheHits;
+
+  @override
+  List<Object?> get props => [done, total, cacheHits];
+}
+
+class UpscaleStarted extends ForgeEvent {
+  const UpscaleStarted({required this.model, required this.scale});
+
+  final String model;
+  final Scale scale;
+
+  @override
+  List<Object?> get props => [model, scale];
+}
+
+class UpscaleCompleted extends ForgeEvent {
+  const UpscaleCompleted();
+
+  @override
+  List<Object?> get props => const [];
+}
+
+enum UpscaleSkipReason { notInstalled, failed }
+
+/// L'upscale n'a pas eu lieu : le pipeline continue avec les images brutes.
+class UpscaleSkipped extends ForgeEvent {
+  const UpscaleSkipped({required this.reason});
+
+  final UpscaleSkipReason reason;
+
+  @override
+  List<Object?> get props => [reason];
+}
+
+class ZipStarted extends ForgeEvent {
+  const ZipStarted();
+
+  @override
+  List<Object?> get props => const [];
+}
+
+class ZipCompleted extends ForgeEvent {
+  const ZipCompleted({
+    required this.path,
+    required this.fileCount,
+    required this.bytes,
+  });
+
+  final String path;
+  final int fileCount;
+  final int bytes;
+
+  @override
+  List<Object?> get props => [path, fileCount, bytes];
+}
+
+class Failed extends ForgeEvent {
+  const Failed({required this.failure});
+
+  final ForgeFailure failure;
+
+  @override
+  List<Object?> get props => [failure];
+}

@@ -1,0 +1,80 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+
+/// Jeu d'icônes de la maquette (traits Lucide 1.5 px). Substitut : Material
+/// outlined, mappé ici pour être remplaçable en un seul fichier.
+abstract final class ForgeIcons {
+  static const IconData check = Icons.check;
+  static const IconData checkCircle = Icons.check_circle_outline;
+  static const IconData circle = Icons.circle_outlined;
+  static const IconData alert = Icons.warning_amber_rounded;
+  static const IconData x = Icons.close;
+  static const IconData chevDown = Icons.expand_more;
+  static const IconData chevUp = Icons.expand_less;
+  static const IconData gear = Icons.settings_outlined;
+  static const IconData fileText = Icons.description_outlined;
+  static const IconData fileUp = Icons.upload_file_outlined;
+  static const IconData pkg = Icons.inventory_2_outlined;
+  static const IconData info = Icons.info_outline;
+  static const IconData trash = Icons.delete_outline;
+  static const IconData circleX = Icons.highlight_off;
+  static const IconData folder = Icons.folder_outlined;
+  static const IconData hammer = Icons.hardware_outlined;
+}
+
+/// Arc « loader » de la maquette (3/4 de cercle, trait 1.5), en rotation.
+class SpinningLoader extends StatefulWidget {
+  const SpinningLoader({super.key, required this.size, required this.color});
+
+  final double size;
+  final Color color;
+
+  @override
+  State<SpinningLoader> createState() => _SpinningLoaderState();
+}
+
+class _SpinningLoaderState extends State<SpinningLoader>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 1),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return RotationTransition(
+      turns: _controller,
+      child: CustomPaint(
+        size: Size.square(widget.size),
+        painter: _ArcPainter(widget.color),
+      ),
+    );
+  }
+}
+
+class _ArcPainter extends CustomPainter {
+  const _ArcPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = size.width * 1.5 / 20
+      ..strokeCap = StrokeCap.round;
+    final rect = Rect.fromLTWH(1.5, 1.5, size.width - 3, size.height - 3);
+    canvas.drawArc(rect, -math.pi / 2, 3 * math.pi / 2, false, paint);
+  }
+
+  @override
+  bool shouldRepaint(_ArcPainter oldDelegate) => oldDelegate.color != color;
+}

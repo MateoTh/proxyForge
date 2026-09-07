@@ -1,6 +1,7 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:proxyforge/features/forge/domain/models/cache_stats.dart';
 import 'package:proxyforge/features/forge/domain/models/decklist_parse_result.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_failure.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
@@ -28,7 +29,7 @@ void main() {
   group('ForgeCubit — repos', () {
     blocTest<ForgeCubit, ForgeState>(
       'AC-1 - Pasting a decklist enables Forger',
-      build: h.build,
+      build: () => h.build(),
       act: (c) async {
         await c.start();
         c.pasteText(_deck);
@@ -41,7 +42,7 @@ void main() {
 
     blocTest<ForgeCubit, ForgeState>(
       'AC-1 - Clearing the text disables Forger again',
-      build: h.build,
+      build: () => h.build(),
       act: (c) async {
         await c.start();
         c.pasteText(_deck);
@@ -55,7 +56,7 @@ void main() {
 
     blocTest<ForgeCubit, ForgeState>(
       'AC-2 - Upscayl detection fills the model menu',
-      build: h.build,
+      build: () => h.build(),
       act: (c) => c.start(),
       verify: (c) {
         expect(c.state.upscayl, detectedUpscayl);
@@ -95,7 +96,7 @@ void main() {
   group('ForgeCubit — en cours', () {
     blocTest<ForgeCubit, ForgeState>(
       'AC-3 - Forger projects pipeline events onto the five steps',
-      build: h.build,
+      build: () => h.build(),
       act: (c) async {
         await forgeWith(c);
         h.pipeline.emitAll(const [
@@ -139,7 +140,7 @@ void main() {
 
     blocTest<ForgeCubit, ForgeState>(
       'AC-3 - Upscale step is indeterminate',
-      build: h.build,
+      build: () => h.build(),
       act: (c) async {
         await forgeWith(c);
         h.pipeline.emitAll(const [
@@ -165,7 +166,7 @@ void main() {
 
     blocTest<ForgeCubit, ForgeState>(
       'AC-3 - A file decklist names the zip after the file',
-      build: h.build,
+      build: () => h.build(),
       act: (c) async {
         await c.start();
         c.loadFile(name: 'deck-test.txt', text: _deck);
@@ -180,7 +181,7 @@ void main() {
 
     blocTest<ForgeCubit, ForgeState>(
       'AC-3 - Cancel returns to idle keeping the input and settings',
-      build: h.build,
+      build: () => h.build(),
       act: (c) async {
         await c.start();
         c.pasteText(_deck);
@@ -236,7 +237,7 @@ void main() {
 
     blocTest<ForgeCubit, ForgeState>(
       'AC-4 - ZipCompleted ends the run with warnings',
-      build: h.build,
+      build: () => h.build(),
       act: completeRun,
       verify: (c) {
         expect(c.state.phase, ForgePhase.done);
@@ -263,7 +264,7 @@ void main() {
 
     blocTest<ForgeCubit, ForgeState>(
       'AC-4 - Reveal calls the revealer with the zip path',
-      build: h.build,
+      build: () => h.build(),
       act: (c) async {
         await completeRun(c);
         await c.reveal();
@@ -274,7 +275,7 @@ void main() {
 
     blocTest<ForgeCubit, ForgeState>(
       'AC-4 - New decklist resets to an empty idle',
-      build: h.build,
+      build: () => h.build(),
       act: (c) async {
         await completeRun(c);
         c.newDecklist();
@@ -292,7 +293,7 @@ void main() {
   group('ForgeCubit — erreur', () {
     blocTest<ForgeCubit, ForgeState>(
       'AC-5 - A Failed event switches to failed with the failure',
-      build: h.build,
+      build: () => h.build(),
       act: (c) async {
         await forgeWith(c);
         h.pipeline.emit(
@@ -317,7 +318,7 @@ void main() {
 
     blocTest<ForgeCubit, ForgeState>(
       'AC-5 - Retry forges again with the same input',
-      build: h.build,
+      build: () => h.build(),
       act: (c) async {
         await forgeWith(c);
         h.pipeline.emit(
@@ -339,7 +340,7 @@ void main() {
   group('ForgeCubit — réglages', () {
     blocTest<ForgeCubit, ForgeState>(
       'AC-6 - Settings panel toggles and is refused while running',
-      build: h.build,
+      build: () => h.build(),
       act: (c) async {
         await c.start();
         c.openSettings();
@@ -355,14 +356,14 @@ void main() {
 
     blocTest<ForgeCubit, ForgeState>(
       'AC-6 - Changing the suffix updates settings',
-      build: h.build,
+      build: () => h.build(),
       act: (c) => c.setBackSuffix('_back'),
       verify: (c) => expect(c.state.settings.backSuffix, '_back'),
     );
 
     blocTest<ForgeCubit, ForgeState>(
       'AC-6 - Clear cache calls the inspector and refreshes stats',
-      build: h.build,
+      build: () => h.build(),
       act: (c) async {
         await c.start();
         expect(c.state.cache, sampleCache);
@@ -383,7 +384,7 @@ void main() {
 
     blocTest<ForgeCubit, ForgeState>(
       'AC-6 - Output directory and manual Upscayl path go through PathPicker',
-      build: h.build,
+      build: () => h.build(),
       act: (c) async {
         when(() => h.pathPicker.pickDirectory())
             .thenAnswer((_) async => '/somewhere/else');
@@ -400,7 +401,7 @@ void main() {
 
     blocTest<ForgeCubit, ForgeState>(
       'AC-6 - A cancelled picker leaves settings untouched',
-      build: h.build,
+      build: () => h.build(),
       act: (c) async {
         when(() => h.pathPicker.pickDirectory()).thenAnswer((_) async => null);
         await c.chooseOutputDir();

@@ -27,3 +27,10 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+  # Inter (OFL, assets/fonts/OFL-Inter.txt) : police texte de la maquette.
+  # Mono = Menlo / Consolas système (pile de repli de la maquette).
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-Variable.ttf

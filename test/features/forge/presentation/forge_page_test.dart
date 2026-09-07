@@ -86,6 +86,9 @@ Widget _app(
     theme: forgeTheme(Brightness.light).copyWith(platform: platform),
     darkTheme: forgeTheme(Brightness.dark).copyWith(platform: platform),
     themeMode: brightness == Brightness.dark ? ThemeMode.dark : ThemeMode.light,
+    // MaterialApp anime les changements de thème : sans ça, la plateforme
+    // Windows n'est visible qu'après 200 ms.
+    themeAnimationDuration: Duration.zero,
     home: BlocProvider<ForgeCubit>.value(
       value: cubit,
       child: const ForgePage(),
@@ -216,7 +219,7 @@ void main() {
     expect(find.text('Nouvelle decklist'), findsOneWidget);
 
     await _pumpState(tester, _done, platform: TargetPlatform.windows);
-    expect(find.text("Révéler dans l'Explorateur"), findsOneWidget);
+    expect(find.text('Révéler dans l\u2019Explorateur'), findsOneWidget);
     expect(find.text('Révéler dans le Finder'), findsNothing);
   });
 
