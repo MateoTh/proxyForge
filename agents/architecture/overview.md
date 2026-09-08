@@ -42,6 +42,17 @@ Clean Architecture **légère** : pas de use cases génériques, pas de repos
 abstraits « au cas où ». Les ports du domaine sont ceux dont l'orchestrateur a
 besoin, pas plus.
 
+## Décisions produit (pivots consignés)
+
+- **2026-09-08 — étape Aperçu.** Le brief voulait un pipeline « sans décision
+  intermédiaire ». Décision : l'utilisateur peut **choisir l'artwork** de
+  chaque carte dans une étape **Aperçu, avant Forger** ; le pipeline reste
+  d'un seul tenant. Le choix **réécrit la ligne de decklist** (`(CMR) 136` →
+  `(CMM) 641`) : rien ne change en aval, et le choix est visible et
+  persistant dans le texte. La **langue** d'impression n'est pas choisissable
+  (le format de decklist et `/cards/collection` ne la portent pas) — chantier
+  ultérieur.
+
 ## Faits figés
 
 - **Domaine sans I/O** : `domain/` n'importe ni Flutter, ni `dart:io`, ni
@@ -103,3 +114,5 @@ Entitlement macOS `network.client`. Rien d'autre sans spec.
 | Cache disque + téléchargement (`DiskImageCache`, clé + face) | FT-004 |
 | ZIP + nommage (`ZipPlanner` pur + `ArchiveZipWriter`) | FT-006 |
 | Orchestrateur (`ForgeOrchestrator` pur) + upscale (`ProcessUpscaleRunner`, `TempWorkspace`) | FT-007 |
+| Catalogue des impressions (Scryfall `unique=prints`), réécriture de decklist | FT-008 — en cours |
+| Écran Aperçu (choix d'artwork avant Forger) | FT-009 — maquette à produire (`refs/proxyforge/PROMPT-CLAUDE-DESIGN-apercu.md`) |
