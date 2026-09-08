@@ -35,7 +35,8 @@ lib/
         │                #       partagé : UA, 120 ms, reprise) ;
         │                #       ArchiveZipWriter (store), ProcessUpscaleRunner
         │                #       (Process.start + kill), TempWorkspace (raw/, upscaled/)
-        └── presentation/# ForgePage + widgets + ForgeCubit + theme (ForgeColors)
+        └── presentation/# ForgePage (Repos, En cours, Terminé, Erreur, Aperçu) + widgets
+                         # + ForgeCubit (run, réglages, Aperçu) + theme (ForgeColors)
 ```
 
 Clean Architecture **légère** : pas de use cases génériques, pas de repos
@@ -51,7 +52,10 @@ besoin, pas plus.
   `(CMM) 641`) : rien ne change en aval, et le choix est visible et
   persistant dans le texte. La **langue** d'impression n'est pas choisissable
   (le format de decklist et `/cards/collection` ne la portent pas) — chantier
-  ultérieur.
+  ultérieur. Livré : FT-008 (domaine) + FT-009 (écran).
+- **2026-09-08 — mise en page interne (PDF), validée et différée.** Voir la
+  mémoire de session ; découpage FT-010/011/012, dépendances `pdf` + `image`
+  à arbitrer.
 
 ## Faits figés
 
@@ -115,4 +119,4 @@ Entitlement macOS `network.client`. Rien d'autre sans spec.
 | ZIP + nommage (`ZipPlanner` pur + `ArchiveZipWriter`) | FT-006 |
 | Orchestrateur (`ForgeOrchestrator` pur) + upscale (`ProcessUpscaleRunner`, `TempWorkspace`) | FT-007 |
 | Catalogue des impressions (`PrintingCatalog` pur, `HttpScryfallGateway.printings`), réécriture de decklist | FT-008 |
-| Écran Aperçu (choix d'artwork avant Forger) | FT-009 — maquette à produire (`refs/proxyforge/PROMPT-CLAUDE-DESIGN-apercu.md`) ; cadrage : impressions à la demande, anglais d'abord (Forest = 865 variantes / 44 s en multilingue) |
+| Écran Aperçu (grille, panneau d'impressions, réécriture de la decklist) | FT-009 — maquette `refs/apercu/` ; impressions au clic, anglais d'abord (Forest : 865 variantes, 13 s) |
