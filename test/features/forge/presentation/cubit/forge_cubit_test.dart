@@ -175,6 +175,31 @@ void main() {
     );
 
     blocTest<ForgeCubit, ForgeState>(
+      'AC-3 (FT-014) - Upscale progress: card counter and per-card bar',
+      build: () => h.build(),
+      act: (c) async {
+        await forgeWith(c);
+        h.pipeline.emitAll(const [
+          ParseCompleted(lineCount: 1, cardCount: 1, unrecognized: []),
+          ResolveCompleted(notFound: []),
+          UpscaleStarted(model: 'upscayl-standard-4x', scale: Scale.x2),
+          UpscaleProgress(done: 16, total: 185, fraction: 0.42),
+        ]);
+      },
+      verify: (c) {
+        expect(
+          c.state.steps[3],
+          const StepProgress(
+            step: ForgeStep.upscale,
+            status: StepStatus.active,
+            detail: 'upscayl-standard-4x, ×2 · 17 / 185',
+            fraction: 0.42,
+          ),
+        );
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
       'AC-3 - A file decklist names the zip after the file',
       build: () => h.build(),
       act: (c) async {

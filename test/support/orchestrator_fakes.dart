@@ -140,19 +140,32 @@ class FakeWorkspaceFactory implements WorkspaceFactory {
 
 class FakeUpscaleProcess implements UpscaleProcess {
   FakeUpscaleProcess(UpscaleOutcome? immediate) {
-    if (immediate != null) _done.complete(immediate);
+    if (immediate != null) finish(immediate);
   }
 
   final _done = Completer<UpscaleOutcome>();
+  final _progress = StreamController<UpscaleTick>();
   bool killed = false;
 
   @override
   Future<UpscaleOutcome> get done => _done.future;
 
   @override
+  Stream<UpscaleTick> get progress => _progress.stream;
+
+  /// Un tick de progression (FT-014).
+  void tick(int done, double fraction) =>
+      _progress.add(UpscaleTick(done: done, fraction: fraction));
+
+  void finish(UpscaleOutcome outcome) {
+    if (!_done.isCompleted) _done.complete(outcome);
+    _progress.close();
+  }
+
+  @override
   Future<void> kill() async {
     killed = true;
-    if (!_done.isCompleted) _done.complete(const UpscaleKilled());
+    finish(const UpscaleKilled());
   }
 }
 

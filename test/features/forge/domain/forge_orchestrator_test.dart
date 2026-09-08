@@ -513,4 +513,29 @@ void main() {
       expect(rig.workspace.disposed, 1);
     });
   });
+
+  group('Progression de l\'upscale (FT-014)', () {
+    test('AC-2 - Process ticks become UpscaleProgress with the image total', () async {
+      final rig = Rig(runner: FakeRunner(outcome: null));
+      final events = <ForgeEvent>[];
+      final done = rig.build().run(request()).listen(events.add).asFuture<void>();
+
+      while (rig.runner.process == null) {
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+      final process = rig.runner.process!;
+      process.tick(0, 0.5);
+      process.tick(1, 0);
+      await Future<void>.delayed(Duration.zero);
+      process.finish(const UpscaleSucceeded());
+      await done;
+
+      final started = events.indexWhere((e) => e is UpscaleStarted);
+      final completed = events.indexWhere((e) => e is UpscaleCompleted);
+      expect(events.sublist(started + 1, completed), const [
+        UpscaleProgress(done: 0, total: 1, fraction: 0.5),
+        UpscaleProgress(done: 1, total: 1, fraction: 0),
+      ]);
+    });
+  });
 }

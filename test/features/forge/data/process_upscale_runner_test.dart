@@ -50,6 +50,39 @@ void main() {
     expect(File(p.join(j.outputDir, 'a.png')).existsSync(), isTrue);
   });
 
+  test('AC-1 (FT-014) - stderr lines become progress ticks', () async {
+    final bin = script(
+      'progress.sh',
+      'echo "Starting Upscayl" >&2\n'
+          'echo "0.00%" >&2\necho "50.00%" >&2\necho "100.00" >&2\n'
+          'echo "Upscayled Successfully!" >&2\n'
+          'echo "0.00%" >&2\necho "25.00%" >&2\n'
+          'echo "Upscayled Successfully!" >&2\ncp "\$2"/* "\$4"/',
+    );
+
+    final process = await const ProcessUpscaleRunner(
+      os: HostOs.macos,
+    ).start(job(bin));
+    final ticks = await process.progress.toList();
+
+    expect(ticks, const [
+      UpscaleTick(done: 0, fraction: 0),
+      UpscaleTick(done: 0, fraction: 0.5),
+      UpscaleTick(done: 1, fraction: 0),
+      UpscaleTick(done: 1, fraction: 0.25),
+      UpscaleTick(done: 2, fraction: 0),
+    ]);
+    expect(await process.done, const UpscaleSucceeded());
+  });
+
+  test('AC-1 (FT-014) - A missing binary has an empty progress stream', () async {
+    final process = await const ProcessUpscaleRunner(
+      os: HostOs.macos,
+    ).start(job(p.join(dir.path, 'nope')));
+
+    expect(await process.progress.toList(), isEmpty);
+  });
+
   test('AC-7 - Failure carries the stderr tail', () async {
     final bin = script('ko.sh', 'echo "vulkan device not found" >&2\nexit 1');
 
