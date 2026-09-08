@@ -142,11 +142,7 @@ final _done = _idle.copyWith(
       fileCount: 71,
       bytes: 412000000,
     ),
-    pdf: PdfOutcome(
-      path: '/out/deck-test.pdf',
-      pageCount: 8,
-      bytes: 52000000,
-    ),
+    pdf: PdfOutcome(path: '/out/deck-test.pdf', pageCount: 8, bytes: 52000000),
   ),
   warnings: const ForgeWarnings(
     unrecognized: [

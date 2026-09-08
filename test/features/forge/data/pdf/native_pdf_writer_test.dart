@@ -65,7 +65,12 @@ void main() {
     );
     return const PrintPlanner().plan(
       entries: const [
-        DeckEntry(qty: 2, name: 'Lightning Bolt', setCode: '2ed', number: '162'),
+        DeckEntry(
+          qty: 2,
+          name: 'Lightning Bolt',
+          setCode: '2ed',
+          number: '162',
+        ),
         DeckEntry(qty: 1, name: 'Delver', setCode: 'isd', number: '51'),
       ],
       resolved: {bolt.key: bolt, dfc.key: dfc},
@@ -124,7 +129,9 @@ void main() {
     final xrefOffset = int.parse(startxref.group(1)!);
     expect(text.substring(xrefOffset), startsWith('xref\n0 '));
     final size = int.parse(
-      RegExp(r'xref\n0 (\d+)\n').firstMatch(text.substring(xrefOffset))!.group(1)!,
+      RegExp(r'xref\n0 (\d+)\n')
+          .firstMatch(text.substring(xrefOffset))!
+          .group(1)!,
     );
     final entries = RegExp(r'(\d{10}) (\d{5}) ([nf]) \n')
         .allMatches(text.substring(xrefOffset))
@@ -132,7 +139,11 @@ void main() {
     expect(entries, hasLength(size));
     for (var i = 1; i < size; i++) {
       final offset = int.parse(entries[i].group(1)!);
-      expect(text.substring(offset), startsWith('$i 0 obj\n'), reason: 'object $i');
+      expect(
+        text.substring(offset),
+        startsWith('$i 0 obj\n'),
+        reason: 'object $i',
+      );
     }
     expect(text, contains('/Size $size'));
     expect(File('$out.part').existsSync(), isFalse);
@@ -143,25 +154,37 @@ void main() {
     const writer = NativePdfWriter();
     await writer.write(pdfPath: out, plan: plan());
 
-    final again = await writer.write(pdfPath: out, plan: plan(bleed: Bleed.none));
+    final again = await writer.write(
+      pdfPath: out,
+      plan: plan(bleed: Bleed.none),
+    );
 
     final text = latin1.decode(File(out).readAsBytesSync());
     expect(again.pageCount, 2);
     expect(count(text, RegExp(r' re\nf\b')), 0);
     expect(count(text, RegExp(r' Do\b')), 6);
-    expect(Directory(dir.path).listSync().where((f) => f.path.endsWith('.part')), isEmpty);
-  });
-
-  test('AC-3 - An unreadable image fails the write and leaves no .part', () async {
-    final out = p.join(dir.path, 'deck.pdf');
-    const writer = NativePdfWriter();
-
-    await expectLater(
-      writer.write(pdfPath: out, plan: plan(backImage: p.join(dir.path, 'missing.jpg'))),
-      throwsA(isA<Exception>()),
+    expect(
+      Directory(dir.path).listSync().where((f) => f.path.endsWith('.part')),
+      isEmpty,
     );
-
-    expect(File('$out.part').existsSync(), isFalse);
-    expect(File(out).existsSync(), isFalse);
   });
+
+  test(
+    'AC-3 - An unreadable image fails the write and leaves no .part',
+    () async {
+      final out = p.join(dir.path, 'deck.pdf');
+      const writer = NativePdfWriter();
+
+      await expectLater(
+        writer.write(
+          pdfPath: out,
+          plan: plan(backImage: p.join(dir.path, 'missing.jpg')),
+        ),
+        throwsA(isA<Exception>()),
+      );
+
+      expect(File('$out.part').existsSync(), isFalse);
+      expect(File(out).existsSync(), isFalse);
+    },
+  );
 }

@@ -33,23 +33,26 @@ void main() {
     return path;
   }
 
-  test('AC-2 - Transparent corners take the bleed colour, size is kept', () async {
-    final path = write('card.png', redWithTransparentCorner());
+  test(
+    'AC-2 - Transparent corners take the bleed colour, size is kept',
+    () async {
+      final path = write('card.png', redWithTransparentCorner());
 
-    final black = await flattenToJpeg(path, 0x000000);
-    expect((black.width, black.height), (16, 16));
-    final onBlack = img.decodeJpg(black.bytes)!;
-    final corner = onBlack.getPixel(2, 2);
-    expect([corner.r, corner.g, corner.b], everyElement(lessThan(40)));
-    final red = onBlack.getPixel(12, 12);
-    expect(red.r, greaterThan(200));
-    expect([red.g, red.b], everyElement(lessThan(60)));
+      final black = await flattenToJpeg(path, 0x000000);
+      expect((black.width, black.height), (16, 16));
+      final onBlack = img.decodeJpg(black.bytes)!;
+      final corner = onBlack.getPixel(2, 2);
+      expect([corner.r, corner.g, corner.b], everyElement(lessThan(40)));
+      final red = onBlack.getPixel(12, 12);
+      expect(red.r, greaterThan(200));
+      expect([red.g, red.b], everyElement(lessThan(60)));
 
-    final white = await flattenToJpeg(path, 0xFFFFFF);
-    final onWhite = img.decodeJpg(white.bytes)!;
-    final light = onWhite.getPixel(2, 2);
-    expect([light.r, light.g, light.b], everyElement(greaterThan(215)));
-  });
+      final white = await flattenToJpeg(path, 0xFFFFFF);
+      final onWhite = img.decodeJpg(white.bytes)!;
+      final light = onWhite.getPixel(2, 2);
+      expect([light.r, light.g, light.b], everyElement(greaterThan(215)));
+    },
+  );
 
   test('AC-2 - A JPEG source is passed through untouched', () async {
     final src = img.Image(width: 16, height: 16, numChannels: 3)

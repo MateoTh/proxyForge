@@ -149,7 +149,7 @@ void main() {
     );
     expect(
       events.last,
-      const PdfCompleted(path: '/out/deck.pdf', pageCount: 1, bytes: 5678),
+      const PdfCompleted(path: '/out/deck.pdf', pageCount: 2, bytes: 5678),
     );
   });
 
@@ -220,7 +220,7 @@ void main() {
       const ZipCompleted(path: '/out/deck.zip', fileCount: 4, bytes: 1234),
       const PdfStarted(),
       const PdfProgress(done: 1, total: 1),
-      const PdfCompleted(path: '/out/deck.pdf', pageCount: 1, bytes: 5678),
+      const PdfCompleted(path: '/out/deck.pdf', pageCount: 2, bytes: 5678),
     ]);
     expect(rig.zip.entries!.first.sourcePath, '/cache/2ed-162.png');
     expect(rig.workspace.disposed, 1);
@@ -426,32 +426,38 @@ void main() {
   });
 
   group('Sorties (FT-011)', () {
-    test('AC-1 - Both: the PDF plan uses print settings and the same images', () async {
-      final rig = Rig();
+    test(
+      'AC-1 - Both: the PDF plan uses print settings and the same images',
+      () async {
+        final rig = Rig();
 
-      final events = await rig.run();
+        final events = await rig.run();
 
-      expect(rig.pdf.pdfPath, '/out/deck.pdf');
-      final plan = rig.pdf.plan!;
-      expect(plan.grid.paper, PaperSize.a3);
-      expect(plan.grid.orientation, PageOrientation.landscape);
-      expect((plan.grid.columns, plan.grid.rows), (6, 3));
-      expect(plan.cardCount, 4);
-      expect(plan.pages.first.slots.first.imagePath, '/work/upscaled/2ed-162.png');
-      // Le ZIP d'abord, puis le PDF.
-      final zipIndex = events.indexWhere((e) => e is ZipCompleted);
-      final pdfIndex = events.indexWhere((e) => e is PdfStarted);
-      expect(zipIndex, lessThan(pdfIndex));
+        expect(rig.pdf.pdfPath, '/out/deck.pdf');
+        final plan = rig.pdf.plan!;
+        expect(plan.grid.paper, PaperSize.a3);
+        expect(plan.grid.orientation, PageOrientation.landscape);
+        expect((plan.grid.columns, plan.grid.rows), (6, 3));
+        expect(plan.cardCount, 4);
+        expect(
+          plan.pages.first.slots.first.imagePath,
+          '/work/upscaled/2ed-162.png',
+        );
+        // Le ZIP d'abord, puis le PDF.
+        final zipIndex = events.indexWhere((e) => e is ZipCompleted);
+        final pdfIndex = events.indexWhere((e) => e is PdfStarted);
+        expect(zipIndex, lessThan(pdfIndex));
 
-      final a4 = await Rig().run(
-        request(
-          settings: settings.copyWith(
-            print: const PrintSettings(paper: PaperSize.a4),
+        final a4 = await Rig().run(
+          request(
+            settings: settings.copyWith(
+              print: const PrintSettings(paper: PaperSize.a4),
+            ),
           ),
-        ),
-      );
-      expect(a4.last, isA<PdfCompleted>());
-    });
+        );
+        expect(a4.last, isA<PdfCompleted>());
+      },
+    );
 
     test('AC-1 - PDF only: no Zip event, zip writer never called', () async {
       final rig = Rig();

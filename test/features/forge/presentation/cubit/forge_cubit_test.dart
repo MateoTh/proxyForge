@@ -12,6 +12,7 @@ import 'package:proxyforge/features/forge/domain/models/printing.dart';
 import 'package:proxyforge/features/forge/domain/models/resolved_card.dart';
 import 'package:proxyforge/features/forge/domain/models/scryfall_error.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
+import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/upscayl_status.dart';
 import 'package:proxyforge/features/forge/domain/pipeline/forge_event.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
@@ -243,11 +244,7 @@ void main() {
         ),
         PdfStarted(),
         PdfProgress(done: 3, total: 60),
-        PdfCompleted(
-          path: '/out/deck-test.pdf',
-          pageCount: 8,
-          bytes: 52000000,
-        ),
+        PdfCompleted(path: '/out/deck-test.pdf', pageCount: 8, bytes: 52000000),
       ]);
     }
 
@@ -895,11 +892,16 @@ void main() {
       verify: (c) {
         expect(h.pipeline.requests.single.settings.output, OutputKind.zip);
         expect(c.state.phase, ForgePhase.done);
-        expect(c.state.outcome, const ForgeOutcome(zip: ZipOutcome(
-          path: '/out/deck-test.zip',
-          fileCount: 71,
-          bytes: 412000000,
-        )));
+        expect(
+          c.state.outcome,
+          const ForgeOutcome(
+            zip: ZipOutcome(
+              path: '/out/deck-test.zip',
+              fileCount: 71,
+              bytes: 412000000,
+            ),
+          ),
+        );
       },
     );
 
