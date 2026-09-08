@@ -241,6 +241,13 @@ void main() {
           fileCount: 71,
           bytes: 412000000,
         ),
+        PdfStarted(),
+        PdfProgress(done: 3, total: 60),
+        PdfCompleted(
+          path: '/out/deck-test.pdf',
+          pageCount: 8,
+          bytes: 52000000,
+        ),
       ]);
     }
 
@@ -253,9 +260,16 @@ void main() {
         expect(
           c.state.outcome,
           const ForgeOutcome(
-            zipPath: '/out/deck-test.zip',
-            fileCount: 71,
-            bytes: 412000000,
+            zip: ZipOutcome(
+              path: '/out/deck-test.zip',
+              fileCount: 71,
+              bytes: 412000000,
+            ),
+            pdf: PdfOutcome(
+              path: '/out/deck-test.pdf',
+              pageCount: 8,
+              bytes: 52000000,
+            ),
           ),
         );
         expect(
@@ -810,6 +824,105 @@ void main() {
           h.pipeline.requests.single.text,
           startsWith("4 Nadier's Nightblade (CMM) 641"),
         );
+      },
+    );
+  });
+
+  group('ForgeCubit — sorties (FT-011)', () {
+    const zipDone = ZipCompleted(
+      path: '/out/deck-test.zip',
+      fileCount: 71,
+      bytes: 412000000,
+    );
+    const pdfDone = PdfCompleted(
+      path: '/out/deck-test.pdf',
+      pageCount: 8,
+      bytes: 52000000,
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-4 - Done only when every expected output arrived',
+      build: () => h.build(),
+      act: (c) async {
+        await forgeWith(c);
+        h.pipeline.emitAll(const [
+          ParseCompleted(lineCount: 1, cardCount: 1, unrecognized: []),
+          ResolveCompleted(notFound: []),
+          UpscaleSkipped(reason: UpscaleSkipReason.notInstalled),
+          ZipStarted(),
+          zipDone,
+        ]);
+        expect(c.state.phase, ForgePhase.running);
+        expect(c.state.steps[4].status, StepStatus.active);
+        expect(c.state.outcome?.zip, isNotNull);
+        expect(c.state.outcome?.pdf, isNull);
+
+        h.pipeline.emitAll(const [
+          PdfStarted(),
+          PdfProgress(done: 3, total: 60),
+        ]);
+        expect(c.state.phase, ForgePhase.running);
+        expect(c.state.steps[4].detail, 'PDF · 3 / 60 images');
+        expect(c.state.steps[4].fraction, closeTo(0.05, 1e-9));
+
+        h.pipeline.emit(pdfDone);
+      },
+      verify: (c) {
+        expect(c.state.phase, ForgePhase.done);
+        expect(c.state.steps[4].status, StepStatus.done);
+        expect(c.state.outcome!.zip!.fileCount, 71);
+        expect(c.state.outcome!.pdf!.pageCount, 8);
+        expect(c.state.outcome!.revealPath, '/out/deck-test.zip');
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-4 - ZIP only ends at ZipCompleted',
+      build: () => h.build(),
+      act: (c) async {
+        await c.start();
+        c.pasteText(_deck);
+        c.setOutput(OutputKind.zip);
+        await c.forge();
+        h.pipeline.emitAll(const [
+          ParseCompleted(lineCount: 1, cardCount: 1, unrecognized: []),
+          ResolveCompleted(notFound: []),
+          UpscaleSkipped(reason: UpscaleSkipReason.notInstalled),
+          ZipStarted(),
+          zipDone,
+        ]);
+      },
+      verify: (c) {
+        expect(h.pipeline.requests.single.settings.output, OutputKind.zip);
+        expect(c.state.phase, ForgePhase.done);
+        expect(c.state.outcome, const ForgeOutcome(zip: ZipOutcome(
+          path: '/out/deck-test.zip',
+          fileCount: 71,
+          bytes: 412000000,
+        )));
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-4 - PDF only: revealPath falls back to the PDF',
+      build: () => h.build(),
+      act: (c) async {
+        await c.start();
+        c.pasteText(_deck);
+        c.setOutput(OutputKind.pdf);
+        await c.forge();
+        h.pipeline.emitAll(const [
+          ParseCompleted(lineCount: 1, cardCount: 1, unrecognized: []),
+          ResolveCompleted(notFound: []),
+          UpscaleSkipped(reason: UpscaleSkipReason.notInstalled),
+          PdfStarted(),
+          pdfDone,
+        ]);
+      },
+      verify: (c) {
+        expect(c.state.phase, ForgePhase.done);
+        expect(c.state.outcome!.zip, isNull);
+        expect(c.state.outcome!.revealPath, '/out/deck-test.pdf');
       },
     );
   });

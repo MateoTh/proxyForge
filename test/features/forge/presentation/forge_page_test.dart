@@ -137,9 +137,16 @@ final _done = _idle.copyWith(
   input: const FileDecklist(name: 'deck-test.txt', text: '…'),
   summary: const RunSummary(lineCount: 68, cardCount: 71),
   outcome: const ForgeOutcome(
-    zipPath: '/out/deck-test.zip',
-    fileCount: 71,
-    bytes: 412000000,
+    zip: ZipOutcome(
+      path: '/out/deck-test.zip',
+      fileCount: 71,
+      bytes: 412000000,
+    ),
+    pdf: PdfOutcome(
+      path: '/out/deck-test.pdf',
+      pageCount: 8,
+      bytes: 52000000,
+    ),
   ),
   warnings: const ForgeWarnings(
     unrecognized: [
@@ -301,6 +308,25 @@ void main() {
     await _pumpState(tester, _done, platform: TargetPlatform.windows);
     expect(find.text('Révéler dans l\u2019Explorateur'), findsOneWidget);
     expect(find.text('Révéler dans le Finder'), findsNothing);
+
+    // FT-011 AC-5 : sans ZIP (PDF seul), la bannière montre le PDF.
+    await _pumpState(
+      tester,
+      _done.copyWith(
+        outcome: const ForgeOutcome(
+          pdf: PdfOutcome(
+            path: '/out/deck-test.pdf',
+            pageCount: 8,
+            bytes: 52000000,
+          ),
+        ),
+      ),
+      platform: TargetPlatform.macOS,
+    );
+    expect(find.text('deck-test.pdf'), findsOneWidget);
+    expect(find.text('— 8 pages, 52\u00a0Mo'), findsOneWidget);
+    expect(find.text('/out/deck-test.pdf'), findsOneWidget);
+    expect(find.text('deck-test.zip'), findsNothing);
   });
 
   testWidgets(

@@ -7,6 +7,8 @@ import 'package:proxyforge/features/forge/domain/models/card_face.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_failure.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
+import 'package:proxyforge/features/forge/domain/models/print_plan.dart';
+import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/resolved_card.dart';
 import 'package:proxyforge/features/forge/domain/models/scryfall_error.dart';
 import 'package:proxyforge/features/forge/domain/models/upscale_job.dart';
@@ -63,11 +65,13 @@ class Rig {
     FakeCache? cache,
     FakeRunner? runner,
     FakeZipWriter? zip,
+    FakePdfWriter? pdf,
     Set<String>? upscaledExisting,
   }) : resolver = resolver ?? FakeResolver(result: only(bolt)),
        cache = cache ?? FakeCache(),
        runner = runner ?? FakeRunner(),
        zip = zip ?? FakeZipWriter(),
+       pdf = pdf ?? FakePdfWriter(),
        workspace = FakeWorkspace(
          existing: upscaledExisting ?? {'/work/upscaled/2ed-162.png'},
        ) {
@@ -78,6 +82,7 @@ class Rig {
   final FakeCache cache;
   final FakeRunner runner;
   final FakeZipWriter zip;
+  final FakePdfWriter pdf;
   final FakeWorkspace workspace;
   late final FakeWorkspaceFactory factory;
 
@@ -87,6 +92,7 @@ class Rig {
     workspaces: factory,
     runner: runner,
     zipWriter: zip,
+    pdfWriter: pdf,
   );
 
   Future<List<ForgeEvent>> run([ForgeRequest? req]) =>
@@ -108,6 +114,9 @@ void main() {
       UpscaleCompleted,
       ZipStarted,
       ZipCompleted,
+      PdfStarted,
+      PdfProgress,
+      PdfCompleted,
     ]);
     expect(
       events[4],
@@ -135,8 +144,12 @@ void main() {
     ]);
     expect(rig.workspace.disposed, 1);
     expect(
-      events.last,
+      events.whereType<ZipCompleted>().single,
       const ZipCompleted(path: '/out/deck.zip', fileCount: 4, bytes: 1234),
+    );
+    expect(
+      events.last,
+      const PdfCompleted(path: '/out/deck.pdf', pageCount: 1, bytes: 5678),
     );
   });
 
@@ -190,7 +203,7 @@ void main() {
       expect(rig.zip.entries!.map((z) => z.sourcePath).toSet(), {
         '/cache/2ed-162.png',
       }, reason: label);
-      expect(events.last, isA<ZipCompleted>(), reason: label);
+      expect(events.last, isA<PdfCompleted>(), reason: label);
     }
   });
 
@@ -205,6 +218,9 @@ void main() {
       const UpscaleSkipped(reason: UpscaleSkipReason.failed),
       const ZipStarted(),
       const ZipCompleted(path: '/out/deck.zip', fileCount: 4, bytes: 1234),
+      const PdfStarted(),
+      const PdfProgress(done: 1, total: 1),
+      const PdfCompleted(path: '/out/deck.pdf', pageCount: 1, bytes: 5678),
     ]);
     expect(rig.zip.entries!.first.sourcePath, '/cache/2ed-162.png');
     expect(rig.workspace.disposed, 1);
@@ -220,7 +236,7 @@ void main() {
       UpscaleSkipReason.failed,
     );
     expect(rig.zip.entries!.first.sourcePath, '/cache/2ed-162.png');
-    expect(events.last, isA<ZipCompleted>());
+    expect(events.last, isA<PdfCompleted>());
   });
 
   test('AC-5 - Cancel during upscale kills the process', () async {
@@ -397,9 +413,98 @@ void main() {
       expect(events.whereType<UpscaleSkipped>(), isEmpty);
       expect(rig.runner.jobs, isEmpty);
       expect(
-        events.last,
+        events.whereType<ZipCompleted>().single,
         isA<ZipCompleted>().having((e) => e.fileCount, 'files', 0),
       );
+      // FT-011 : rien à imprimer → pas de fichier, writer jamais appelé.
+      expect(
+        events.last,
+        const PdfCompleted(path: '/out/deck.pdf', pageCount: 0, bytes: 0),
+      );
+      expect(rig.pdf.writes, 0);
+    });
+  });
+
+  group('Sorties (FT-011)', () {
+    test('AC-1 - Both: the PDF plan uses print settings and the same images', () async {
+      final rig = Rig();
+
+      final events = await rig.run();
+
+      expect(rig.pdf.pdfPath, '/out/deck.pdf');
+      final plan = rig.pdf.plan!;
+      expect(plan.grid.paper, PaperSize.a3);
+      expect(plan.grid.orientation, PageOrientation.landscape);
+      expect((plan.grid.columns, plan.grid.rows), (6, 3));
+      expect(plan.cardCount, 4);
+      expect(plan.pages.first.slots.first.imagePath, '/work/upscaled/2ed-162.png');
+      // Le ZIP d'abord, puis le PDF.
+      final zipIndex = events.indexWhere((e) => e is ZipCompleted);
+      final pdfIndex = events.indexWhere((e) => e is PdfStarted);
+      expect(zipIndex, lessThan(pdfIndex));
+
+      final a4 = await Rig().run(
+        request(
+          settings: settings.copyWith(
+            print: const PrintSettings(paper: PaperSize.a4),
+          ),
+        ),
+      );
+      expect(a4.last, isA<PdfCompleted>());
+    });
+
+    test('AC-1 - PDF only: no Zip event, zip writer never called', () async {
+      final rig = Rig();
+
+      final events = await rig.run(
+        request(settings: settings.copyWith(output: OutputKind.pdf)),
+      );
+
+      expect(events.whereType<ZipStarted>(), isEmpty);
+      expect(events.whereType<ZipCompleted>(), isEmpty);
+      expect(rig.zip.writes, 0);
+      expect(events.last, isA<PdfCompleted>());
+      expect(rig.workspace.disposed, 1);
+    });
+
+    test('AC-1 - ZIP only: no Pdf event, pdf writer never called', () async {
+      final rig = Rig();
+
+      final events = await rig.run(
+        request(settings: settings.copyWith(output: OutputKind.zip)),
+      );
+
+      expect(events.whereType<PdfStarted>(), isEmpty);
+      expect(events.whereType<PdfCompleted>(), isEmpty);
+      expect(rig.pdf.writes, 0);
+      expect(
+        events.last,
+        const ZipCompleted(path: '/out/deck.zip', fileCount: 4, bytes: 1234),
+      );
+    });
+
+    test('AC-1 - PDF writer failure fails the run after the ZIP', () async {
+      final rig = Rig(
+        pdf: FakePdfWriter(
+          error: const FileSystemException('Disk full', '/out/deck.pdf'),
+        ),
+      );
+
+      final events = await rig.run();
+
+      expect(events.whereType<ZipCompleted>(), hasLength(1));
+      expect(
+        events.last,
+        isA<Failed>().having(
+          (e) => e.failure,
+          'failure',
+          const OutputWriteFailed(
+            path: '/out/deck.pdf',
+            reason: "FileSystemException: Disk full, path = '/out/deck.pdf'",
+          ),
+        ),
+      );
+      expect(rig.workspace.disposed, 1);
     });
   });
 }

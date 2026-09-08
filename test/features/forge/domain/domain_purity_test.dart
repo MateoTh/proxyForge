@@ -10,7 +10,7 @@ void main() {
     expect(domain.existsSync(), isTrue, reason: 'domain directory must exist');
 
     final forbidden = RegExp(
-      r'''^\s*import\s+['"](package:flutter/|dart:io|package:http/)''',
+      r'''^\s*import\s+['"](package:flutter/|dart:io|package:http/|package:image/)''',
       multiLine: true,
     );
     final offenders = domain

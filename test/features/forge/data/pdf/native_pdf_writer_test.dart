@@ -1,0 +1,167 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
+import 'package:path/path.dart' as p;
+import 'package:proxyforge/features/forge/data/pdf/native_pdf_writer.dart';
+import 'package:proxyforge/features/forge/domain/models/card_face.dart';
+import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
+import 'package:proxyforge/features/forge/domain/models/print_plan.dart';
+import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
+import 'package:proxyforge/features/forge/domain/models/resolved_card.dart';
+import 'package:proxyforge/features/forge/domain/print_planner.dart';
+
+CardFace face(FaceSide side) =>
+    CardFace(side: side, imageUrl: Uri.parse('https://c/${side.name}.png'));
+
+void main() {
+  late Directory dir;
+  late String frontPng;
+  late String dfcPng;
+  late String dfcBackPng;
+  late String backJpg;
+
+  List<int> png(int r, int g, int b) {
+    final im = img.Image(width: 16, height: 16, numChannels: 4)
+      ..clear(img.ColorRgba8(r, g, b, 255));
+    im.setPixelRgba(0, 0, 0, 0, 0, 0);
+    return img.encodePng(im);
+  }
+
+  String write(String name, List<int> bytes) {
+    final path = p.join(dir.path, name);
+    File(path).writeAsBytesSync(bytes);
+    return path;
+  }
+
+  setUp(() {
+    dir = Directory.systemTemp.createTempSync('proxyforge_pdf_');
+    frontPng = write('bolt.png', png(255, 0, 0));
+    dfcPng = write('dfc.png', png(0, 255, 0));
+    dfcBackPng = write('dfc-back.png', png(0, 0, 255));
+    backJpg = write(
+      'back.jpg',
+      img.encodeJpg(
+        img.Image(width: 16, height: 16, numChannels: 3)
+          ..clear(img.ColorRgb8(40, 40, 40)),
+      ),
+    );
+  });
+  tearDown(() => dir.deleteSync(recursive: true));
+
+  /// 2 × Bolt + 1 DFC, A4 1 mm, recto-verso bord long, dos `back.jpg` :
+  /// recto [Bolt, Bolt, DFC], verso (miroir) [DFC verso, dos, dos].
+  PrintPlan plan({Bleed bleed = Bleed.mm1, String? backImage}) {
+    final bolt = ResolvedCard(
+      key: const CardKey('2ed-162'),
+      name: 'Lightning Bolt',
+      faces: [face(FaceSide.front)],
+    );
+    final dfc = ResolvedCard(
+      key: const CardKey('isd-51'),
+      name: 'Delver',
+      faces: [face(FaceSide.front), face(FaceSide.back)],
+    );
+    return const PrintPlanner().plan(
+      entries: const [
+        DeckEntry(qty: 2, name: 'Lightning Bolt', setCode: '2ed', number: '162'),
+        DeckEntry(qty: 1, name: 'Delver', setCode: 'isd', number: '51'),
+      ],
+      resolved: {bolt.key: bolt, dfc.key: dfc},
+      images: {
+        (bolt.key, FaceSide.front): frontPng,
+        (dfc.key, FaceSide.front): dfcPng,
+        (dfc.key, FaceSide.back): dfcBackPng,
+      },
+      settings: PrintSettings(
+        paper: PaperSize.a4,
+        bleed: bleed,
+        duplex: Duplex.longEdge,
+        cutMarks: CutMarks.back,
+        backImagePath: backImage ?? backJpg,
+      ),
+    );
+  }
+
+  int count(String text, Pattern pattern) => pattern.allMatches(text).length;
+
+  test('AC-3 - Structure of a two-page duplex PDF', () async {
+    final out = p.join(dir.path, 'out', 'deck.pdf');
+    final progress = <(int, int)>[];
+    final writer = const NativePdfWriter();
+
+    final result = await writer.write(
+      pdfPath: out,
+      plan: plan(),
+      onProgress: (done, total) => progress.add((done, total)),
+    );
+
+    final bytes = File(out).readAsBytesSync();
+    final text = latin1.decode(bytes);
+    expect(result.path, out);
+    expect(result.pageCount, 2);
+    expect(result.bytes, bytes.length);
+    expect(text, startsWith('%PDF-1.4\n'));
+    expect(text.trimRight(), endsWith('%%EOF'));
+
+    // 4 images uniques : bolt, dfc, dfc-back, back.jpg (toutes sur noir).
+    expect(count(text, RegExp(r'/Type /Page\b(?!s)')), 2);
+    expect(count(text, '/Subtype /Image'), 4);
+    expect(count(text, '/DCTDecode'), 4);
+    // 6 emplacements non vides : 3 recto + 3 verso.
+    expect(count(text, RegExp(r' Do\b')), 6);
+    expect(count(text, RegExp(r' re\nf\b')), 6);
+    expect(count(text, '(Verso) Tj'), 1);
+    // Traits de coupe au verso seulement : A4 1 mm 3 × 3 → 12 + 12 segments.
+    expect(count(text, RegExp(r' l\nS\b')), 24);
+    expect(text, contains('/BaseFont /Helvetica'));
+    expect(text, contains('/MediaBox [0 0 595.276 841.890]'));
+    expect(progress, [(1, 4), (2, 4), (3, 4), (4, 4)]);
+
+    // xref : chaque décalage tombe sur « N 0 obj ».
+    final startxref = RegExp(r'startxref\n(\d+)\n%%EOF').firstMatch(text)!;
+    final xrefOffset = int.parse(startxref.group(1)!);
+    expect(text.substring(xrefOffset), startsWith('xref\n0 '));
+    final size = int.parse(
+      RegExp(r'xref\n0 (\d+)\n').firstMatch(text.substring(xrefOffset))!.group(1)!,
+    );
+    final entries = RegExp(r'(\d{10}) (\d{5}) ([nf]) \n')
+        .allMatches(text.substring(xrefOffset))
+        .toList();
+    expect(entries, hasLength(size));
+    for (var i = 1; i < size; i++) {
+      final offset = int.parse(entries[i].group(1)!);
+      expect(text.substring(offset), startsWith('$i 0 obj\n'), reason: 'object $i');
+    }
+    expect(text, contains('/Size $size'));
+    expect(File('$out.part').existsSync(), isFalse);
+  });
+
+  test('AC-3 - Overwrites, zero bleed draws no rectangle', () async {
+    final out = p.join(dir.path, 'deck.pdf');
+    const writer = NativePdfWriter();
+    await writer.write(pdfPath: out, plan: plan());
+
+    final again = await writer.write(pdfPath: out, plan: plan(bleed: Bleed.none));
+
+    final text = latin1.decode(File(out).readAsBytesSync());
+    expect(again.pageCount, 2);
+    expect(count(text, RegExp(r' re\nf\b')), 0);
+    expect(count(text, RegExp(r' Do\b')), 6);
+    expect(Directory(dir.path).listSync().where((f) => f.path.endsWith('.part')), isEmpty);
+  });
+
+  test('AC-3 - An unreadable image fails the write and leaves no .part', () async {
+    final out = p.join(dir.path, 'deck.pdf');
+    const writer = NativePdfWriter();
+
+    await expectLater(
+      writer.write(pdfPath: out, plan: plan(backImage: p.join(dir.path, 'missing.jpg'))),
+      throwsA(isA<Exception>()),
+    );
+
+    expect(File('$out.part').existsSync(), isFalse);
+    expect(File(out).existsSync(), isFalse);
+  });
+}

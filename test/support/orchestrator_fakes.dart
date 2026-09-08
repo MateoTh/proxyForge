@@ -3,11 +3,14 @@ import 'dart:async';
 import 'package:proxyforge/features/forge/domain/models/cached_image.dart';
 import 'package:proxyforge/features/forge/domain/models/card_face.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
+import 'package:proxyforge/features/forge/domain/models/pdf_result.dart';
+import 'package:proxyforge/features/forge/domain/models/print_plan.dart';
 import 'package:proxyforge/features/forge/domain/models/resolved_card.dart';
 import 'package:proxyforge/features/forge/domain/models/upscale_job.dart';
 import 'package:proxyforge/features/forge/domain/models/zip_entry.dart';
 import 'package:proxyforge/features/forge/domain/ports/card_resolver.dart';
 import 'package:proxyforge/features/forge/domain/ports/image_cache.dart';
+import 'package:proxyforge/features/forge/domain/ports/pdf_writer.dart';
 import 'package:proxyforge/features/forge/domain/ports/upscale_runner.dart';
 import 'package:proxyforge/features/forge/domain/ports/workspace.dart';
 import 'package:proxyforge/features/forge/domain/ports/zip_writer.dart';
@@ -69,6 +72,29 @@ class FakeZipWriter implements ZipWriter {
     this.entries = entries;
     if (error != null) throw error!;
     return ZipResult(path: zipPath, fileCount: entries.length, bytes: 1234);
+  }
+}
+
+class FakePdfWriter implements PdfWriter {
+  FakePdfWriter({this.error});
+
+  final Object? error;
+  String? pdfPath;
+  PrintPlan? plan;
+  int writes = 0;
+
+  @override
+  Future<PdfResult> write({
+    required String pdfPath,
+    required PrintPlan plan,
+    PdfProgressCallback? onProgress,
+  }) async {
+    writes++;
+    this.pdfPath = pdfPath;
+    this.plan = plan;
+    if (error != null) throw error!;
+    onProgress?.call(1, 1);
+    return PdfResult(path: pdfPath, pageCount: plan.pageCount, bytes: 5678);
   }
 }
 
