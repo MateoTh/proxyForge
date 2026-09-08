@@ -1,7 +1,7 @@
 ---
 id: FT-008
 title: "Catalogue des impressions d'une carte — Scryfall unique=prints, variantes d'artwork, réécriture de la decklist"
-status: approved
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: ""
 created: 2026-09-08
 updated: 2026-09-08
 started: 2026-09-08
-completed:
+completed: 2026-09-08
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P7
 ---
 
 # FT-008 : Catalogue des impressions d'une carte
@@ -73,7 +73,7 @@ l'extension et le numéro d'une carte dans le texte sans toucher au reste.
 | Filtre | `games` | ne contient pas `paper` **ou** `digital == true` | exclue du catalogue (Arena/MTGO seulement : pas imprimable) | AC-3 |
 | Filtre | image | aucune `image_uris` ni face avec image | exclue | AC-3 |
 | `ArtworkVariant` | clé | `(set, number)` | une variante par impression physique ; `languages` = `lang → Printing` ; `primary` = `en` si présent, sinon première langue | AC-2 |
-| `ArtworkVariant` | tri | `releasedAt` **décroissant** (la plus récente d'abord), puis `set`, puis `number` | AC-2 |
+| `ArtworkVariant` | tri | **ordre Scryfall inversé** (`order=released&dir=asc` → la plus récente d'abord), sans retri : deux impressions d'une même extension partagent leur date, un retri par set/numéro les inverserait (`CMM 175` avant `CMM 641`) | AC-2 |
 | `ArtworkVariant` | `isCurrent` | la variante dont `(set, number)` == la clé de la carte résolue | pour le badge « Sélectionnée » de FT-009 | AC-2 |
 | `ResolvedCard` | `oracleId` | présent | nouveau champ (`card['oracle_id']`), requis pour interroger les impressions | AC-4 |
 | `ResolvedCard` | `oracleId` | absent de la réponse | `null` → pas de catalogue possible pour cette carte (FT-009 affichera « Impressions indisponibles ») | AC-4 |
@@ -90,12 +90,12 @@ l'extension et le numéro d'une carte dans le texte sans toucher au reste.
 
 ## Critères d'acceptation
 
-- [ ] AC-1 Gateway : la requête est conforme (URL, paramètres, en-têtes) ; la fixture réelle donne 37 `Printing` ; une réponse `has_more` est suivie via `next_page` ; un 404 `not_found` donne `[]` ; les erreurs réseau se comportent comme FT-003.
-- [ ] AC-2 Catalogue : la fixture donne **6 variantes** triées de la plus récente à la plus ancienne (`PLST BLC-184`, `BLC 184`, `MH3 275`, `CMM 641`, `CMM 175`, `CMR 136`), `CMR 136` porte 9 langues et `primary` = `en`, `CMM 641` a `frameEffects` = `[inverted]` et `artist` = `Douglas Shuler`, `isCurrent` est vrai pour la clé `cmr-136`.
-- [ ] AC-3 Filtre : une impression `digital: true` ou sans `paper` dans `games`, ou sans image, n'apparaît pas.
-- [ ] AC-4 `ResolvedCard.oracleId` renseigné par `ScryfallResolver` (fixtures FT-003 : Lightning Bolt → `oracle_id` de la fixture) ; `null` si absent.
-- [ ] AC-5 Réécriture : `4x Nadier's Nightblade (CMR) 136` → `4x Nadier's Nightblade (CMM) 641` ; `1 Sol Ring` → `1 Sol Ring (C21) 263` ; lignes étrangères, commentaires, vides, `Sideboard` intacts ; `\r\n` conservés ; deux lignes de même clé toutes réécrites.
-- [ ] AC-6 Pureté : `domain/` sans `http` / `dart:io` / Flutter (garde FT-001).
+- [x] AC-1 Gateway : la requête est conforme (URL, paramètres, en-têtes) ; la fixture réelle donne 37 `Printing` ; une réponse `has_more` est suivie via `next_page` ; un 404 `not_found` donne `[]` ; les erreurs réseau se comportent comme FT-003.
+- [x] AC-2 Catalogue : la fixture donne **6 variantes** triées de la plus récente à la plus ancienne (`PLST BLC-184`, `BLC 184`, `MH3 275`, `CMM 641`, `CMM 175`, `CMR 136`), `CMR 136` porte 9 langues et `primary` = `en`, `CMM 641` a `frameEffects` = `[inverted]` et `artist` = `Douglas Shuler`, `isCurrent` est vrai pour la clé `cmr-136`.
+- [x] AC-3 Filtre : une impression `digital: true` ou sans `paper` dans `games`, ou sans image, n'apparaît pas.
+- [x] AC-4 `ResolvedCard.oracleId` renseigné par `ScryfallResolver` (fixtures FT-003 : Lightning Bolt → `oracle_id` de la fixture) ; `null` si absent.
+- [x] AC-5 Réécriture : `4x Nadier's Nightblade (CMR) 136` → `4x Nadier's Nightblade (CMM) 641` ; `1 Sol Ring` → `1 Sol Ring (C21) 263` ; lignes étrangères, commentaires, vides, `Sideboard` intacts ; `\r\n` conservés ; deux lignes de même clé toutes réécrites.
+- [x] AC-6 Pureté : `domain/` sans `http` / `dart:io` / Flutter (garde FT-001).
 
 ## Cible de convergence
 
@@ -212,17 +212,18 @@ Feature: rewriteDecklist
 
 | AC | Contrat UI | Scénarios BDD | Tests | Code | Preuves |
 |----|------------|---------------|-------|------|---------|
-| 1 | — | Gateway ×3 | `http_scryfall_gateway_test` | `http_scryfall_gateway.dart`, `printings_gateway.dart` | P6 |
-| 2,3 | — | Catalog ×2 | `printing_catalog_test` | `printing_catalog.dart`, `printing.dart` | P6 |
-| 4 | — | Resolver ×1 | `scryfall_resolver_test` | `resolved_card.dart`, `scryfall_resolver.dart` | P6 |
-| 5 | — | Rewriter ×3 | `decklist_rewriter_test` | `decklist_rewriter.dart` | P6 |
-| 6 | — | garde | `domain_purity_test` | — | P6 |
+| 1 | — | Gateway ×3 | `http_scryfall_gateway_test` | `http_scryfall_gateway.dart`, `printings_gateway.dart` | QA GO |
+| 2,3 | — | Catalog ×2 | `printing_catalog_test` | `printing_catalog.dart`, `printing.dart` | QA GO |
+| 4 | — | Resolver ×1 | `scryfall_resolver_test` | `resolved_card.dart`, `scryfall_resolver.dart` | QA GO |
+| 5 | — | Rewriter ×3 | `decklist_rewriter_test` | `decklist_rewriter.dart` | QA GO |
+| 6 | — | garde | `domain_purity_test` | — | QA GO |
 
 ## Journal de pivot
 
 | Date | Décision abandonnée | Nouvelle décision | Impacts resynchronisés |
 |------|---------------------|------------------|------------------------|
 | 2026-09-08 | Brief : « aucune décision intermédiaire » | étape Aperçu **avant** Forger ; le pipeline reste d'un seul tenant | SoT architecture |
+| 2026-09-08 | Spec P2 : tri « date décroissante puis set puis numéro » | ordre Scryfall inversé, sans retri (égalité de dates au sein d'une extension) | variantes, AC-2 |
 | 2026-09-08 | Idée : choisir aussi la langue (annoncée le 2026-09-07 comme « bonus gratuit ») | **hors V1** : le format de decklist et `/cards/collection` ne portent pas la langue ; le modèle garde `languages` pour un chantier dédié | variantes, Hors scope |
 
 ## Registre des dettes
@@ -233,17 +234,47 @@ Feature: rewriteDecklist
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
+- [x] `dart format .`
+- [x] `flutter analyze`
+- [x] `flutter test`
 - [x] Design canonique figé ou `N/A`
-- [ ] QA exécutée (dont un appel réel `printings` sur une autre carte, hors suite)
+- [x] QA exécutée (dont un appel réel `printings` sur une autre carte, hors suite)
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-09-08 | GO | aucun — 6/6 ACs, 153 tests verts (5 catalogue, 4 réécriture, 4 gateway printings, 2 résolveur, garde), deux appels réels concluants dont une pagination de 23 pages, build macOS vert | `7c9ac33` |
+
+### Preuves collées
+
+```
+$ dart format .
+Formatted 99 files (0 changed) in 0.22 seconds.
+$ flutter analyze
+No issues found! (ran in 2.9s)
+$ flutter test
+00:04 +153: All tests passed!
+$ flutter build macos --debug
+✓ Built build/macos/Build/Products/Debug/proxyforge.app
+```
+
+Appels réels (tests jetables, non versionnés) :
+
+```
+Lightning Bolt  165 impressions (1 page), 67 variantes d'artwork, langues max 11, 1 694 ms
+                9 impressions exclues (numériques / sans image) ; CURRENT = 2ED 162
+                plus récentes : PLST CLB-187 (2026), SLZ 305 / 184 / 63 (2026, MSCHF), SLD 2579 (2026)
+Forest          3 963 impressions, 865 variantes, 23 pages suivies via next_page, 44 444 ms
+```
+
+**Fait de cadrage pour FT-009** (issu du second appel) : un terrain de base
+donne 865 variantes et 44 s de chargement en multilingue. L'écran Aperçu doit
+donc : (1) charger les impressions **à la demande** (au clic), (2) demander
+l'**anglais d'abord** (`include_multilingual=false`, ~6× moins de pages) et ne
+charger les langues que sur demande, et/ou (3) plafonner avec un « Charger
+plus ». À arbitrer dans la spec FT-009 ; le port `printings` gagnera alors un
+paramètre `multilingual`.
 
 ## Hors scope
 
