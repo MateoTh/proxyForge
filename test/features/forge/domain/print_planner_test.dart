@@ -477,4 +477,69 @@ void main() {
       expect(slotAt(back, 1, 2).bleedColor, BorderColor.black);
     });
   });
+
+  group('Corner marks (FT-013)', () {
+    const a4Simplex1 = PrintSettings(
+      paper: PaperSize.a4,
+      bleed: Bleed.mm1,
+      duplex: Duplex.off,
+      cutMarks: CutMarks.back,
+    );
+
+    test('AC-1 - Two short marks per card corner, in the bleed gutter, deduplicated', () {
+      final (entries, resolved) = deck(4);
+
+      final plan = planner.plan(
+        entries: entries,
+        resolved: resolved,
+        images: images(resolved.values),
+        settings: a4Simplex1,
+      );
+
+      // A4 1 mm : origine (7.5, 13.5) ; carte (0,0) = (8.5, 14.5)-(71.5, 102.5).
+      final marks = plan.pages.single.cornerMarks;
+      expect(marks, hasLength(26), reason: '4 × 8 − 6 partagés');
+      expect(
+        marks,
+        containsAll(const [
+          CutSegment(PointMm(6.5, 14.5), PointMm(8.5, 14.5)),
+          CutSegment(PointMm(8.5, 12.5), PointMm(8.5, 14.5)),
+          CutSegment(PointMm(71.5, 14.5), PointMm(73.5, 14.5)),
+          CutSegment(PointMm(71.5, 12.5), PointMm(71.5, 14.5)),
+          CutSegment(PointMm(8.5, 102.5), PointMm(8.5, 104.5)),
+        ]),
+      );
+      expect(marks.toSet(), hasLength(26), reason: 'aucun doublon');
+
+      final flat = planner.plan(
+        entries: entries,
+        resolved: resolved,
+        images: images(resolved.values),
+        settings: a4Simplex1.copyWith(bleed: Bleed.none),
+      );
+      expect(flat.pages.single.cornerMarks, isEmpty);
+    });
+
+    test('AC-2 - Corner marks follow the cut-marks setting', () {
+      final (entries, resolved) = deck(4);
+      PrintPlan run(CutMarks cutMarks) => planner.plan(
+        entries: entries,
+        resolved: resolved,
+        images: images(resolved.values),
+        settings: a4Duplex.copyWith(cutMarks: cutMarks),
+      );
+
+      final back = run(CutMarks.back);
+      expect(back.pages[0].cornerMarks, isEmpty);
+      expect(back.pages[1].cornerMarks, hasLength(26));
+      expect(run(CutMarks.both).pages.map((p) => p.cornerMarks.length), [
+        26,
+        26,
+      ]);
+      expect(
+        run(CutMarks.none).pages.map((p) => p.cornerMarks),
+        everyElement(isEmpty),
+      );
+    });
+  });
 }

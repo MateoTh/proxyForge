@@ -118,8 +118,18 @@ void main() {
     expect(count(text, RegExp(r' Do\b')), 6);
     expect(count(text, RegExp(r' re\nf\b')), 6);
     expect(count(text, '(Verso) Tj'), 1);
-    // Traits de coupe au verso seulement : A4 1 mm 3 × 3 → 12 + 12 segments.
-    expect(count(text, RegExp(r' l\nS\b')), 24);
+    // Traits de coupe au verso seulement : A4 1 mm 3 × 3 → 12 + 12 segments
+    // de marge, plus les traits de coin (FT-013) : 3 cartes → 3 × 8 − 4
+    // partagés = 20, tracés deux fois (halo blanc puis noir) → 24 + 40.
+    expect(count(text, RegExp(r' l\nS\b')), 64);
+    expect(count(text, '\n1 G\n'), 1, reason: 'halo blanc, page verso');
+    expect(count(text, '\n0.750 w\n'), 1);
+    expect(count(text, '\n0.250 w\n'), 2, reason: 'marges puis coins');
+    expect(
+      text.lastIndexOf(' Do\n'),
+      lessThan(text.indexOf('\n1 G\n')),
+      reason: 'les coins passent au-dessus des images',
+    );
     expect(text, contains('/BaseFont /Helvetica'));
     expect(text, contains('/MediaBox [0 0 595.276 841.890]'));
     expect(progress, [(1, 4), (2, 4), (3, 4), (4, 4)]);
