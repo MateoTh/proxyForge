@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/decklist_parse_result.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_failure.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
@@ -689,7 +690,10 @@ void main() {
       ]) {
         expect(find.text(copy), findsAtLeastNWidgets(1), reason: copy);
       }
-      expect(find.text('2024'), findsNWidgets(3));
+      // PLST BLC-184 sort le 2026-11-09 (fixture réelle) : le tableau du
+      // prompt de maquette disait 2024 — c'est la donnée qui fait foi.
+      expect(find.text('2024'), findsNWidgets(2));
+      expect(find.text('2026'), findsOneWidget);
       expect(find.text('2020'), findsOneWidget);
       expect(find.text('Sélectionnée'), findsOneWidget);
       expect(

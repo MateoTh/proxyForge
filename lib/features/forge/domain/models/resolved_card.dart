@@ -11,6 +11,9 @@ class ResolvedCard extends Equatable {
     required this.name,
     required this.faces,
     this.oracleId,
+    this.thumbnailUrl,
+    this.set,
+    this.number,
   });
 
   final CardKey key;
@@ -21,8 +24,24 @@ class ResolvedCard extends Equatable {
   /// impressions (FT-008). `null` si absent de la réponse.
   final String? oracleId;
 
+  /// Vignette `normal` (488×680) — racine ou première face (FT-009).
+  final Uri? thumbnailUrl;
+
+  /// Extension et numéro de l'impression résolue (utiles quand la decklist
+  /// ne donnait qu'un nom).
+  final String? set;
+  final String? number;
+
   @override
-  List<Object?> get props => [key, name, faces, oracleId];
+  List<Object?> get props => [
+    key,
+    name,
+    faces,
+    oracleId,
+    thumbnailUrl,
+    set,
+    number,
+  ];
 }
 
 class ResolveResult extends Equatable {

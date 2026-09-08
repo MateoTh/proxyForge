@@ -63,14 +63,17 @@ class HttpScryfallGateway implements ScryfallGateway, PrintingsGateway {
   }
 
   @override
-  Future<List<Printing>> printings(String oracleId) async {
+  Future<List<Printing>> printings(
+    String oracleId, {
+    bool multilingual = true,
+  }) async {
     var next = searchEndpoint.replace(
       queryParameters: {
         'q': 'oracleid:$oracleId',
         'unique': 'prints',
         'order': 'released',
         'dir': 'asc',
-        'include_multilingual': 'true',
+        if (multilingual) 'include_multilingual': 'true',
       },
     );
     final all = <Printing>[];

@@ -24,6 +24,9 @@ class ForgeColors extends ThemeExtension<ForgeColors> {
     required this.er,
     required this.erbg,
     required this.scrim,
+    required this.tip,
+    required this.tipFg,
+    required this.shim,
   });
 
   static const light = ForgeColors(
@@ -46,6 +49,9 @@ class ForgeColors extends ThemeExtension<ForgeColors> {
     er: Color(0xFFFF334C),
     erbg: Color(0xFFFFF3F5),
     scrim: Color(0x66161A2B),
+    tip: Color(0xFF303441),
+    tipFg: Color(0xFFFFFFFF),
+    shim: Color(0x8CFFFFFF),
   );
 
   static const dark = ForgeColors(
@@ -68,6 +74,9 @@ class ForgeColors extends ThemeExtension<ForgeColors> {
     er: Color(0xFFFF9DA9),
     erbg: Color(0x24FF334C),
     scrim: Color(0x8C000000),
+    tip: Color(0xFFF8F9FC),
+    tipFg: Color(0xFF161A2B),
+    shim: Color(0x24FFFFFF),
   );
 
   final Color bg;
@@ -89,6 +98,13 @@ class ForgeColors extends ThemeExtension<ForgeColors> {
   final Color er;
   final Color erbg;
   final Color scrim;
+
+  /// Infobulle (FT-009).
+  final Color tip;
+  final Color tipFg;
+
+  /// Balayage des squelettes (FT-009).
+  final Color shim;
 
   static ForgeColors of(BuildContext context) =>
       Theme.of(context).extension<ForgeColors>()!;
@@ -120,6 +136,9 @@ class ForgeColors extends ThemeExtension<ForgeColors> {
       er: l(er, other.er),
       erbg: l(erbg, other.erbg),
       scrim: l(scrim, other.scrim),
+      tip: l(tip, other.tip),
+      tipFg: l(tipFg, other.tipFg),
+      shim: l(shim, other.shim),
     );
   }
 }

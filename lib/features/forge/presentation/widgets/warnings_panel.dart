@@ -8,9 +8,13 @@ import '../theme/forge_text.dart';
 
 /// « Avertissements (n) », repliable, trois sections.
 class WarningsPanel extends StatefulWidget {
-  const WarningsPanel({super.key, required this.warnings});
+  const WarningsPanel({super.key, required this.warnings, this.onHeaderTap});
 
   final ForgeWarnings warnings;
+
+  /// Si fourni, l'en-tête délègue (Aperçu : repli vers la barre) au lieu de
+  /// basculer ses sections.
+  final VoidCallback? onHeaderTap;
 
   @override
   State<WarningsPanel> createState() => _WarningsPanelState();
@@ -88,7 +92,9 @@ class _WarningsPanelState extends State<WarningsPanel> {
       child: Column(
         children: [
           InkWell(
-            onTap: () => setState(() => _expanded = !_expanded),
+            onTap:
+                widget.onHeaderTap ??
+                () => setState(() => _expanded = !_expanded),
             child: Container(
               height: 44,
               padding: const EdgeInsets.symmetric(horizontal: 18),

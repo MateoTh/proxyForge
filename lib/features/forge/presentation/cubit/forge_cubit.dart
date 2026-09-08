@@ -2,14 +2,23 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../domain/decklist_parser.dart';
+import '../../domain/decklist_rewriter.dart';
+import '../../domain/models/deck_entry.dart';
+import '../../domain/models/forge_failure.dart';
 import '../../domain/models/forge_settings.dart';
+import '../../domain/models/printing.dart';
+import '../../domain/models/resolved_card.dart';
+import '../../domain/models/scryfall_error.dart';
 import '../../domain/models/upscayl_status.dart';
 import '../../domain/pipeline/forge_event.dart';
 import '../../domain/pipeline/forge_request.dart';
 import '../../domain/ports/cache_inspector.dart';
+import '../../domain/ports/card_resolver.dart';
 import '../../domain/ports/file_revealer.dart';
 import '../../domain/ports/forge_pipeline.dart';
 import '../../domain/ports/pickers.dart';
+import '../../domain/ports/printings_gateway.dart';
 import '../../domain/ports/upscayl_locator.dart';
 import '../formats.dart';
 import 'forge_state.dart';
@@ -27,6 +36,8 @@ class ForgeCubit extends Cubit<ForgeState> {
     required this._fileRevealer,
     required this._decklistPicker,
     required this._pathPicker,
+    required this._cardResolver,
+    required this._printingsGateway,
     required ForgeSettings initialSettings,
   }) : super(ForgeState(settings: initialSettings));
 
@@ -36,6 +47,9 @@ class ForgeCubit extends Cubit<ForgeState> {
   final FileRevealer _fileRevealer;
   final DecklistPicker _decklistPicker;
   final PathPicker _pathPicker;
+  final CardResolver _cardResolver;
+  final PrintingsGateway _printingsGateway;
+  final DecklistParser _parser = const DecklistParser();
 
   StreamSubscription<ForgeEvent>? _run;
 
@@ -112,6 +126,7 @@ class ForgeCubit extends Cubit<ForgeState> {
       state.copyWith(
         phase: ForgePhase.running,
         settingsOpen: false,
+        preview: null,
         summary: null,
         outcome: null,
         failure: null,
@@ -292,6 +307,234 @@ class ForgeCubit extends Cubit<ForgeState> {
       ),
     );
   }
+
+  // --- Aperçu (FT-009) ----------------------------------------------------
+
+  /// Parse et résout la decklist, puis affiche la grille. Le pipeline n'est
+  /// pas lancé : l'Aperçu est une étape de revue, avant « Forger ».
+  Future<void> openPreview() async {
+    if (!state.canForge) return;
+    final text = state.input.text!;
+    final parsed = _parser.parse(text);
+    if (parsed.entries.isEmpty) {
+      emit(
+        state.copyWith(
+          phase: ForgePhase.failed,
+          failure: NoCardRecognized(
+            lineCount: parsed.entries.length + parsed.unrecognized.length,
+          ),
+          preview: null,
+        ),
+      );
+      return;
+    }
+    final summary = RunSummary(
+      lineCount: parsed.entries.length,
+      cardCount: parsed.entries.fold(0, (sum, e) => sum + e.qty),
+    );
+    final uniqueKeys = parsed.entries.map((e) => e.key).toSet();
+    emit(
+      state.copyWith(
+        phase: ForgePhase.preview,
+        settingsOpen: false,
+        failure: null,
+        preview: PreviewState(
+          summary: summary,
+          loading: true,
+          skeletonCount: uniqueKeys.length,
+          warnings: ForgeWarnings(unrecognized: parsed.unrecognized),
+        ),
+      ),
+    );
+
+    final ResolveResult result;
+    try {
+      result = await _cardResolver.resolve(parsed.entries);
+    } on ScryfallError catch (e) {
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          phase: ForgePhase.failed,
+          failure: _mapScryfallError(e),
+          preview: null,
+        ),
+      );
+      return;
+    }
+    if (isClosed || state.phase != ForgePhase.preview) return;
+
+    emit(
+      state.copyWith(
+        preview: state.preview!.copyWith(
+          loading: false,
+          cards: _previewCards(parsed.entries, result),
+          warnings: state.preview!.warnings.copyWith(notFound: result.notFound),
+        ),
+      ),
+    );
+  }
+
+  /// Une tuile par carte unique résolue, dans l'ordre de première apparition,
+  /// quantités fusionnées.
+  static List<PreviewCard> _previewCards(
+    List<DeckEntry> entries,
+    ResolveResult result,
+  ) {
+    final quantities = <CardKey, int>{};
+    final firstEntry = <CardKey, DeckEntry>{};
+    for (final e in entries) {
+      quantities.update(e.key, (q) => q + e.qty, ifAbsent: () => e.qty);
+      firstEntry.putIfAbsent(e.key, () => e);
+    }
+    return [
+      for (final MapEntry(key: decklistKey, value: qty) in quantities.entries)
+        if (result.resolved[decklistKey] case final card?)
+          _previewCard(firstEntry[decklistKey]!, card, qty),
+    ];
+  }
+
+  static PreviewCard _previewCard(DeckEntry entry, ResolvedCard card, int qty) {
+    final set = card.set ?? entry.setCode ?? '';
+    final number = card.number ?? entry.number ?? '';
+    final printingKey = set.isNotEmpty && number.isNotEmpty
+        ? CardKey('${set.toLowerCase()}-$number')
+        : entry.key;
+    return PreviewCard(
+      key: printingKey,
+      decklistKey: entry.key,
+      originalKey: printingKey,
+      name: card.name,
+      set: set,
+      number: number,
+      qty: qty,
+      dfc: card.faces.length > 1,
+      thumbnailUrl: card.thumbnailUrl,
+      oracleId: card.oracleId,
+    );
+  }
+
+  /// « Retour » : Repos, avec le texte (réécrit ou non) conservé.
+  void closePreview() {
+    emit(state.copyWith(phase: ForgePhase.idle, preview: null));
+  }
+
+  /// Ouvre le panneau d'impressions d'une carte ; charge le catalogue à la
+  /// demande (anglais d'abord), une fois par `oracle_id` et par session.
+  Future<void> openCard(CardKey key) async {
+    final preview = state.preview;
+    if (preview == null) return;
+    final card = preview.cards.where((c) => c.key == key).firstOrNull;
+    final oracle = card?.oracleId;
+    if (card == null || oracle == null) return;
+    if (preview.catalogs.containsKey(oracle)) {
+      emit(
+        state.copyWith(
+          preview: preview.copyWith(open: key, printings: PrintingsLoad.ready),
+        ),
+      );
+      return;
+    }
+    emit(
+      state.copyWith(
+        preview: preview.copyWith(open: key, printings: PrintingsLoad.loading),
+      ),
+    );
+    await _loadPrintings(oracle);
+  }
+
+  Future<void> retryPrintings() async {
+    final oracle = state.preview?.openCard?.oracleId;
+    if (oracle == null) return;
+    emit(
+      state.copyWith(
+        preview: state.preview!.copyWith(printings: PrintingsLoad.loading),
+      ),
+    );
+    await _loadPrintings(oracle);
+  }
+
+  Future<void> _loadPrintings(String oracle) async {
+    List<Printing> printings;
+    try {
+      printings = await _printingsGateway.printings(
+        oracle,
+        multilingual: false,
+      );
+    } on ScryfallError {
+      if (isClosed || state.preview == null) return;
+      emit(
+        state.copyWith(
+          preview: state.preview!.copyWith(printings: PrintingsLoad.failed),
+        ),
+      );
+      return;
+    }
+    if (isClosed || state.preview == null) return;
+    final p = state.preview!;
+    emit(
+      state.copyWith(
+        preview: p.copyWith(
+          catalogs: {...p.catalogs, oracle: printings},
+          // Si l'utilisateur a déjà fermé le panneau, on garde juste le mémo.
+          printings: p.open == null ? p.printings : PrintingsLoad.ready,
+        ),
+      ),
+    );
+  }
+
+  void closeCard() {
+    final p = state.preview;
+    if (p == null) return;
+    emit(
+      state.copyWith(
+        preview: p.copyWith(open: null, printings: PrintingsLoad.idle),
+      ),
+    );
+  }
+
+  /// Choisir une impression : réécrit la ligne de decklist et met la tuile à
+  /// jour. Immédiat, pas de validation.
+  void selectVariant(ArtworkVariant variant) {
+    final p = state.preview;
+    final card = p?.openCard;
+    if (p == null || card == null || variant.key == card.key) return;
+    final text = rewriteDecklist(
+      state.input.text ?? '',
+      key: card.decklistKey,
+      set: variant.set,
+      number: variant.number,
+    );
+    final updated = card.withPrinting(
+      set: variant.set,
+      number: variant.number,
+      thumbnailUrl: variant.primary.thumbnailUrl,
+    );
+    emit(
+      state.copyWith(
+        input: _inputWithText(state.input, text),
+        preview: p.copyWith(
+          cards: [for (final c in p.cards) c.key == card.key ? updated : c],
+          open: updated.key,
+        ),
+      ),
+    );
+  }
+
+  static DecklistInput _inputWithText(DecklistInput input, String text) =>
+      switch (input) {
+        FileDecklist(:final name) => FileDecklist(name: name, text: text),
+        PastedDecklist() || NoDecklist() => PastedDecklist(text),
+      };
+
+  /// Même carte d'erreur que le pipeline (FT-003 / FT-007).
+  static ForgeFailure _mapScryfallError(ScryfallError e) => switch (e) {
+    ScryfallNetworkError(:final attempts, :final timeoutSeconds) =>
+      ScryfallUnreachable(attempts: attempts, timeoutSeconds: timeoutSeconds),
+    ScryfallRejected() => const ScryfallUnreachable(
+      attempts: 1,
+      timeoutSeconds: 30,
+    ),
+  };
 
   // --- Réglages -----------------------------------------------------------
 

@@ -26,16 +26,18 @@ Future<ForgeCubit> buildForgeCubit() async {
   final documents = await getApplicationDocumentsDirectory();
   final cacheRoot = await getApplicationCacheDirectory();
   final client = http.Client();
+  final gateway = HttpScryfallGateway(client: client);
+  final resolver = ScryfallResolver(
+    gateway: gateway,
+    faces: const FaceExtractor(),
+  );
   final imageCache = DiskImageCache(
     directory: Directory(p.join(cacheRoot.path, 'scryfall')),
     client: client,
   );
   return ForgeCubit(
     pipeline: ForgeOrchestrator(
-      resolver: ScryfallResolver(
-        gateway: HttpScryfallGateway(client: client),
-        faces: const FaceExtractor(),
-      ),
+      resolver: resolver,
       cache: imageCache,
       workspaces: const TempWorkspaceFactory(),
       runner: ProcessUpscaleRunner(os: _hostOs()),
@@ -50,6 +52,8 @@ Future<ForgeCubit> buildForgeCubit() async {
     fileRevealer: ProcessFileRevealer(platform: defaultTargetPlatform),
     decklistPicker: const FilePickerDecklistPicker(),
     pathPicker: const FilePickerPathPicker(),
+    cardResolver: resolver,
+    printingsGateway: gateway,
     initialSettings: ForgeSettings(
       outputDir: p.join(documents.path, 'proxyforge'),
     ),

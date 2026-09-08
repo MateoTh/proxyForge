@@ -19,6 +19,8 @@ class Printing extends Equatable {
     required this.digital,
     required this.thumbnailUrl,
     required this.layout,
+    this.borderColor,
+    this.promo = false,
   });
 
   /// `null` si `set` ou `collector_number` manquent.
@@ -48,6 +50,8 @@ class Printing extends Equatable {
       digital: json['digital'] == true,
       thumbnailUrl: _thumbnail(json),
       layout: json['layout'] as String? ?? 'normal',
+      borderColor: json['border_color'] as String?,
+      promo: json['promo'] == true,
     );
   }
 
@@ -86,6 +90,10 @@ class Printing extends Equatable {
   final Uri? thumbnailUrl;
   final String layout;
 
+  /// `black`, `white`, `borderless`, `silver`, `gold`.
+  final String? borderColor;
+  final bool promo;
+
   /// Imprimable et affichable : papier, pas numérique seulement, avec image.
   bool get printable => paper && !digital && thumbnailUrl != null;
 
@@ -106,6 +114,8 @@ class Printing extends Equatable {
     digital,
     thumbnailUrl,
     layout,
+    borderColor,
+    promo,
   ];
 }
 

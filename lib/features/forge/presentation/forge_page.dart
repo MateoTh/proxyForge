@@ -4,23 +4,35 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'cubit/forge_cubit.dart';
 import 'cubit/forge_state.dart';
 import 'forge_keys.dart';
+import 'formats.dart';
 import 'theme/forge_colors.dart';
 import 'theme/forge_icons.dart';
+import 'theme/forge_text.dart';
 import 'widgets/drop_zone.dart';
 import 'widgets/error_card.dart';
+import 'widgets/card_tile.dart' show ThumbnailImage;
 import 'widgets/forge_buttons.dart';
+import 'widgets/preview_grid.dart';
+import 'widgets/printings_panel.dart';
 import 'widgets/run_summary.dart';
 import 'widgets/settings_panel.dart';
 import 'widgets/settings_row.dart';
 import 'widgets/step_list.dart';
 import 'widgets/success_banner.dart';
 import 'widgets/upscayl_indicator.dart';
+import 'widgets/warnings_bar.dart';
 import 'widgets/warnings_panel.dart';
 
 /// L'écran unique. Un formulaire, pas un assistant : le contenu dépend de
 /// `ForgeState.phase`, le panneau Réglages se superpose.
 class ForgePage extends StatefulWidget {
-  const ForgePage({super.key});
+  const ForgePage({super.key, this.thumbnailImage = _networkThumbnail});
+
+  /// Vignettes de l'Aperçu (CDN Scryfall) ; injectable pour les tests.
+  final ThumbnailImage thumbnailImage;
+
+  static ImageProvider _networkThumbnail(Uri url) =>
+      NetworkImage(url.toString());
 
   @override
   State<ForgePage> createState() => _ForgePageState();
@@ -58,6 +70,20 @@ class _ForgePageState extends State<ForgePage> {
                   ),
                 ),
               ),
+              if (state.phase == ForgePhase.preview &&
+                  state.preview?.open != null)
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 24 + 16 + 36 + 1,
+                  child: PrintingsPanel(
+                    preview: state.preview!,
+                    thumbnailImage: widget.thumbnailImage,
+                    onClose: cubit.closeCard,
+                    onSelect: cubit.selectVariant,
+                    onRetry: cubit.retryPrintings,
+                  ),
+                ),
               if (state.settingsOpen) ...[
                 Positioned.fill(
                   child: GestureDetector(
@@ -99,12 +125,60 @@ class _ForgePageState extends State<ForgePage> {
           ..._form(state, cubit, compact: false),
           const Spacer(),
           _Footer(
-            child: ForgePrimaryButton(
-              key: ForgeKeys.forgeButton,
-              label: 'Forger',
-              icon: ForgeIcons.hammer,
-              onPressed: state.canForge ? cubit.forge : null,
+            children: [
+              ForgeSecondaryButton(
+                key: ForgeKeys.previewButton,
+                label: 'Aperçu des cartes',
+                icon: ForgeIcons.grid,
+                height: 36,
+                horizontalPadding: 16,
+                onPressed: state.canForge ? cubit.openPreview : null,
+              ),
+              ForgePrimaryButton(
+                key: ForgeKeys.forgeButton,
+                label: 'Forger',
+                icon: ForgeIcons.hammer,
+                onPressed: state.canForge ? cubit.forge : null,
+              ),
+            ],
+          ),
+        ];
+      case ForgePhase.preview:
+        final preview = state.preview!;
+        return [
+          RunSummaryBar(
+            state: state,
+            summary: preview.summary,
+            showChevron: false,
+          ),
+          Expanded(
+            child: PreviewGrid(
+              preview: preview,
+              thumbnailImage: widget.thumbnailImage,
+              onOpen: cubit.openCard,
             ),
+          ),
+          if (!preview.warnings.isEmpty)
+            WarningsBar(warnings: preview.warnings),
+          _Footer(
+            leading: Text(
+              modifiedLabel(preview.modifiedCount),
+              style: ForgeText.ui(13, color: ForgeColors.of(context).fg3),
+            ),
+            children: [
+              ForgeSecondaryButton(
+                label: 'Retour',
+                height: 36,
+                horizontalPadding: 16,
+                onPressed: cubit.closePreview,
+              ),
+              ForgePrimaryButton(
+                key: ForgeKeys.forgeButton,
+                label: 'Forger',
+                icon: ForgeIcons.hammer,
+                onPressed: state.canForge ? cubit.forge : null,
+              ),
+            ],
           ),
         ];
       case ForgePhase.running:
@@ -113,13 +187,15 @@ class _ForgePageState extends State<ForgePage> {
           StepList(steps: state.steps),
           const Spacer(),
           _Footer(
-            child: ForgeSecondaryButton(
-              key: ForgeKeys.cancelButton,
-              label: 'Annuler',
-              height: 36,
-              horizontalPadding: 16,
-              onPressed: cubit.cancel,
-            ),
+            children: [
+              ForgeSecondaryButton(
+                key: ForgeKeys.cancelButton,
+                label: 'Annuler',
+                height: 36,
+                horizontalPadding: 16,
+                onPressed: cubit.cancel,
+              ),
+            ],
           ),
         ];
       case ForgePhase.done:
@@ -148,12 +224,14 @@ class _ForgePageState extends State<ForgePage> {
           ),
           const Spacer(),
           _Footer(
-            child: ForgePrimaryButton(
-              key: ForgeKeys.forgeButton,
-              label: 'Forger',
-              icon: ForgeIcons.hammer,
-              onPressed: state.canForge ? cubit.forge : null,
-            ),
+            children: [
+              ForgePrimaryButton(
+                key: ForgeKeys.forgeButton,
+                label: 'Forger',
+                icon: ForgeIcons.hammer,
+                onPressed: state.canForge ? cubit.forge : null,
+              ),
+            ],
           ),
         ];
     }
@@ -194,11 +272,13 @@ class _ForgePageState extends State<ForgePage> {
   }
 }
 
-/// Pied collé en bas : trait `hl`, bouton aligné à droite.
+/// Pied collé en bas : trait `hl`, texte optionnel à gauche, boutons à
+/// droite (`gap 12`).
 class _Footer extends StatelessWidget {
-  const _Footer({required this.child});
+  const _Footer({required this.children, this.leading});
 
-  final Widget child;
+  final List<Widget> children;
+  final Widget? leading;
 
   @override
   Widget build(BuildContext context) {
@@ -208,7 +288,10 @@ class _Footer extends StatelessWidget {
       decoration: BoxDecoration(
         border: Border(top: BorderSide(color: c.hl)),
       ),
-      child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [child]),
+      child: Row(
+        spacing: 12,
+        children: [?leading, const Spacer(), ...children],
+      ),
     );
   }
 }

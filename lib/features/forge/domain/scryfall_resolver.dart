@@ -65,6 +65,9 @@ class ScryfallResolver implements CardResolver {
           name: card['name'] as String? ?? entry.name,
           faces: cardFaces,
           oracleId: card['oracle_id'] as String?,
+          thumbnailUrl: _thumbnail(card),
+          set: card['set'] as String?,
+          number: card['collector_number'] as String?,
         );
       }
     }
@@ -92,6 +95,23 @@ class ScryfallResolver implements CardResolver {
         return faces is List &&
             faces.any((f) => f is Map && _eq(f['name'], name));
     }
+  }
+
+  /// `image_uris.normal`, ou celle de la première face (DFC).
+  static Uri? _thumbnail(Map<String, Object?> card) {
+    Uri? from(Object? uris) {
+      if (uris is! Map) return null;
+      final normal = uris['normal'];
+      return normal is String ? Uri.parse(normal) : null;
+    }
+
+    final root = from(card['image_uris']);
+    if (root != null) return root;
+    final faces = card['card_faces'];
+    if (faces is List && faces.isNotEmpty && faces.first is Map) {
+      return from((faces.first as Map)['image_uris']);
+    }
+    return null;
   }
 
   static bool _eq(Object? a, String b) =>

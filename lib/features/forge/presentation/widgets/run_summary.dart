@@ -9,14 +9,25 @@ import '../theme/forge_text.dart';
 /// Formulaire replié pendant et après le run : « nom — N lignes, M cartes ·
 /// ×S · modèle ».
 class RunSummaryBar extends StatelessWidget {
-  const RunSummaryBar({super.key, required this.state});
+  const RunSummaryBar({
+    super.key,
+    required this.state,
+    this.summary,
+    this.showChevron = true,
+  });
 
   final ForgeState state;
+
+  /// Résumé à afficher ; par défaut celui du run (`state.summary`).
+  final RunSummary? summary;
+
+  /// Absent en Aperçu (maquette FT-009).
+  final bool showChevron;
 
   @override
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
-    final summary = state.summary;
+    final summary = this.summary ?? state.summary;
     return Container(
       height: 44,
       padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -43,7 +54,7 @@ class RunSummaryBar extends StatelessWidget {
             settingsSummary(state.settings),
             style: ForgeText.mono(12, color: c.fg4),
           ),
-          Icon(ForgeIcons.chevDown, size: 16, color: c.fg4),
+          if (showChevron) Icon(ForgeIcons.chevDown, size: 16, color: c.fg4),
         ],
       ),
     );

@@ -91,10 +91,18 @@ class ForgeSecondaryButton extends StatelessWidget {
     final fg = active ? c.prt : c.fg1;
     final style = ButtonStyle(
       backgroundColor: WidgetStateProperty.all(active ? c.prbg : c.sf),
-      foregroundColor: WidgetStateProperty.all(fg),
-      iconColor: WidgetStateProperty.all(active ? c.prt : c.fg3),
+      foregroundColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.disabled) ? c.fg4 : fg,
+      ),
+      iconColor: WidgetStateProperty.resolveWith(
+        (s) =>
+            s.contains(WidgetState.disabled) ? c.fg4 : (active ? c.prt : c.fg3),
+      ),
       overlayColor: WidgetStateProperty.all(c.hl.withValues(alpha: .5)),
-      side: WidgetStateProperty.all(BorderSide(color: c.bd)),
+      side: WidgetStateProperty.resolveWith(
+        (s) =>
+            BorderSide(color: s.contains(WidgetState.disabled) ? c.hl : c.bd),
+      ),
       textStyle: WidgetStateProperty.all(
         ForgeText.ui(13, color: fg, weight: FontWeight.w500),
       ),

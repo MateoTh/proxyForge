@@ -1,0 +1,198 @@
+import 'package:flutter/material.dart';
+
+import '../cubit/forge_state.dart';
+import '../theme/forge_colors.dart';
+import '../theme/forge_icons.dart';
+import '../theme/forge_text.dart';
+import 'skeleton.dart';
+
+typedef ThumbnailImage = ImageProvider Function(Uri url);
+
+/// Tuile de carte de l'Aperçu : image 63:88, badges quantité / double face,
+/// nom, code, point « modifiée ». Survol : anneau `pr` + ombre + −2 px.
+class CardTile extends StatefulWidget {
+  const CardTile({
+    super.key,
+    required this.card,
+    required this.thumbnailImage,
+    required this.open,
+    this.onTap,
+  });
+
+  final PreviewCard card;
+  final ThumbnailImage thumbnailImage;
+  final bool open;
+
+  /// `null` : non cliquable (pas d'`oracle_id`) — infobulle.
+  final VoidCallback? onTap;
+
+  @override
+  State<CardTile> createState() => _CardTileState();
+}
+
+class _CardTileState extends State<CardTile> {
+  bool _hover = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ForgeColors.of(context);
+    final card = widget.card;
+    final clickable = widget.onTap != null;
+    final ring = widget.open || (_hover && clickable);
+
+    Widget tile = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 6,
+      children: [
+        AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          transform: Matrix4.translationValues(
+            0,
+            _hover && clickable ? -2 : 0,
+            0,
+          ),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(8),
+            boxShadow: [
+              BoxShadow(color: ring ? c.pr : c.hl, spreadRadius: ring ? 2 : 1),
+              if (_hover && clickable && !widget.open)
+                const BoxShadow(
+                  color: Color(0x2E191E25),
+                  blurRadius: 14,
+                  offset: Offset(0, 6),
+                ),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: AspectRatio(
+              aspectRatio: 63 / 88,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  ColoredBox(color: c.hl),
+                  if (card.thumbnailUrl case final url?)
+                    Image(
+                      image: widget.thumbnailImage(url),
+                      fit: BoxFit.cover,
+                      frameBuilder: (context, child, frame, wasSync) =>
+                          frame == null && !wasSync
+                          ? const SkeletonBox(radius: 0)
+                          : child,
+                      errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                    ),
+                  if (card.qty > 1)
+                    Positioned(top: 6, right: 6, child: _QtyBadge(card.qty)),
+                  if (card.dfc)
+                    const Positioned(top: 6, left: 6, child: DfcBadge()),
+                ],
+              ),
+            ),
+          ),
+        ),
+        Text(
+          card.name,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: ForgeText.ui(13, color: c.fg1, weight: FontWeight.w500),
+        ),
+        Transform.translate(
+          offset: const Offset(0, -3),
+          child: Row(
+            spacing: 6,
+            children: [
+              Text(card.code, style: ForgeText.mono(12, color: c.fg3)),
+              if (card.modified) const ModifiedDot(),
+            ],
+          ),
+        ),
+      ],
+    );
+
+    tile = MouseRegion(
+      cursor: clickable ? SystemMouseCursors.click : SystemMouseCursors.basic,
+      onEnter: (_) => setState(() => _hover = true),
+      onExit: (_) => setState(() => _hover = false),
+      child: GestureDetector(onTap: widget.onTap, child: tile),
+    );
+    if (!clickable) {
+      tile = Tooltip(
+        message: "Pas d'autres impressions connues",
+        decoration: BoxDecoration(
+          color: c.tip,
+          borderRadius: BorderRadius.circular(6),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x33191E25),
+              blurRadius: 12,
+              offset: Offset(0, 4),
+            ),
+          ],
+        ),
+        textStyle: ForgeText.ui(12, color: c.tipFg),
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+        child: tile,
+      );
+    }
+    return tile;
+  }
+}
+
+class _QtyBadge extends StatelessWidget {
+  const _QtyBadge(this.qty);
+
+  final int qty;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ForgeColors.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+      decoration: BoxDecoration(
+        color: c.sf,
+        border: Border.all(color: c.hl),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Text(
+        '×$qty',
+        style: ForgeText.mono(12, color: c.fg1, weight: FontWeight.w500),
+      ),
+    );
+  }
+}
+
+/// Badge double face, 22×22, haut-gauche.
+class DfcBadge extends StatelessWidget {
+  const DfcBadge({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ForgeColors.of(context);
+    return Container(
+      width: 22,
+      height: 22,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: c.sf,
+        border: Border.all(color: c.hl),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Icon(ForgeIcons.dfc, size: 13, color: c.fg1),
+    );
+  }
+}
+
+/// Point `pr` 6 px : une autre impression a été choisie.
+class ModifiedDot extends StatelessWidget {
+  const ModifiedDot({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ForgeColors.of(context);
+    return Container(
+      width: 6,
+      height: 6,
+      decoration: BoxDecoration(color: c.pr, shape: BoxShape.circle),
+    );
+  }
+}

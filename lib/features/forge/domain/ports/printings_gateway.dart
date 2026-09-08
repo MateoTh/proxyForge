@@ -4,5 +4,7 @@ import '../models/printing.dart';
 /// `oracle_id`. `[]` si Scryfall n'en connaît aucune. Lève un `ScryfallError`
 /// sinon.
 abstract interface class PrintingsGateway {
-  Future<List<Printing>> printings(String oracleId);
+  /// [multilingual] : toutes les langues (défaut) ou l'anglais seul —
+  /// ~6× moins de pages pour un terrain de base (FT-008 QA).
+  Future<List<Printing>> printings(String oracleId, {bool multilingual = true});
 }

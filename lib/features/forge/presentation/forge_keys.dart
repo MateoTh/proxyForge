@@ -9,4 +9,6 @@ abstract final class ForgeKeys {
   static const settingsClose = Key('forge.settingsClose');
   static const settingsScrim = Key('forge.settingsScrim');
   static const suffixField = Key('forge.suffixField');
+  static const previewButton = Key('forge.previewButton');
+  static const printingsClose = Key('forge.printingsClose');
 }

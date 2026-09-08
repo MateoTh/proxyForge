@@ -423,6 +423,8 @@ void main() {
         fileRevealer: h.revealer,
         decklistPicker: h.decklistPicker,
         pathPicker: h.pathPicker,
+        cardResolver: h.resolver,
+        printingsGateway: h.printings,
         initialSettings: initialSettings.copyWith(
           upscaylOverride: '/x/Upscayl.app',
         ),
@@ -500,16 +502,16 @@ void main() {
 
   group('ForgeCubit — Aperçu (FT-009)', () {
     const deck =
-        '4 Lightning Bolt (2ED) 162\n1 Delver of Secrets (ISD) 51\nSideboard';
+        "4 Nadier's Nightblade (CMR) 136\n1 Delver of Secrets (ISD) 51\nSideboard";
     final t1 = Uri.parse('https://c/normal/bolt.jpg');
     final t2 = Uri.parse('https://c/normal/delver.jpg');
     final bolt = ResolvedCard(
-      key: const CardKey('2ed-162'),
-      name: 'Lightning Bolt',
+      key: const CardKey('cmr-136'),
+      name: "Nadier's Nightblade",
       faces: [
         CardFace(
           side: FaceSide.front,
-          imageUrl: Uri.parse('https://c/png/bolt.png'),
+          imageUrl: Uri.parse('https://c/png/nadier.png'),
         ),
       ],
       oracleId: 'O1',
@@ -577,12 +579,12 @@ void main() {
         final p = c.state.preview!;
         expect(p.loading, isFalse);
         expect(p.cards.map((x) => x.name), [
-          'Lightning Bolt',
+          "Nadier's Nightblade",
           'Delver of Secrets // Insectile Aberration',
         ]);
         expect(p.cards[0].qty, 4);
         expect(p.cards[0].dfc, isFalse);
-        expect(p.cards[0].code, '2ED 162');
+        expect(p.cards[0].code, 'CMR 136');
         expect(p.cards[0].thumbnailUrl, t1);
         expect(p.cards[0].oracleId, 'O1');
         expect(p.cards[1].dfc, isTrue);
@@ -641,9 +643,9 @@ void main() {
         final gate = Completer<List<Printing>>();
         when(() => h.printings.printings('O1', multilingual: false))
             .thenAnswer((_) => gate.future);
-        final loading = c.openCard(const CardKey('2ed-162'));
+        final loading = c.openCard(const CardKey('cmr-136'));
         await Future<void>.delayed(Duration.zero);
-        expect(c.state.preview!.open, const CardKey('2ed-162'));
+        expect(c.state.preview!.open, const CardKey('cmr-136'));
         expect(c.state.preview!.printings, PrintingsLoad.loading);
         gate.complete(nadier());
         await loading;
@@ -651,7 +653,7 @@ void main() {
         expect(c.state.preview!.openVariants, hasLength(6));
         c.closeCard();
         expect(c.state.preview!.open, isNull);
-        await c.openCard(const CardKey('2ed-162'));
+        await c.openCard(const CardKey('cmr-136'));
       },
       verify: (c) {
         expect(c.state.preview!.printings, PrintingsLoad.ready);
@@ -668,7 +670,7 @@ void main() {
         when(() => h.printings.printings('O1', multilingual: false)).thenThrow(
           const ScryfallNetworkError(attempts: 3, timeoutSeconds: 30),
         );
-        await c.openCard(const CardKey('2ed-162'));
+        await c.openCard(const CardKey('cmr-136'));
         expect(c.state.preview!.printings, PrintingsLoad.failed);
         when(() => h.printings.printings('O1', multilingual: false))
             .thenAnswer((_) async => nadier());
@@ -726,7 +728,7 @@ void main() {
         await opened(c);
         when(() => h.printings.printings('O1', multilingual: false))
             .thenAnswer((_) async => nadier());
-        await c.openCard(const CardKey('2ed-162'));
+        await c.openCard(const CardKey('cmr-136'));
         final variants = c.state.preview!.openVariants!;
         final cmm641 = variants.firstWhere(
           (v) => v.set == 'cmm' && v.number == '641',
@@ -735,7 +737,7 @@ void main() {
         final p = c.state.preview!;
         expect(
           c.state.input.text,
-          '4 Lightning Bolt (CMM) 641\n1 Delver of Secrets (ISD) 51\nSideboard',
+          "4 Nadier's Nightblade (CMM) 641\n1 Delver of Secrets (ISD) 51\nSideboard",
         );
         expect(p.cards[0].key, const CardKey('cmm-641'));
         expect(p.cards[0].code, 'CMM 641');
@@ -751,7 +753,7 @@ void main() {
           p.openVariants!.singleWhere((v) => v.isCurrent).key,
           const CardKey('cmm-641'),
         );
-        final back = p.openVariants!.firstWhere((v) => v.set == '2ed');
+        final back = p.openVariants!.firstWhere((v) => v.set == 'cmr');
         c.selectVariant(back);
       },
       verify: (c) {
@@ -768,7 +770,7 @@ void main() {
         await opened(c);
         when(() => h.printings.printings('O1', multilingual: false))
             .thenAnswer((_) async => nadier());
-        await c.openCard(const CardKey('2ed-162'));
+        await c.openCard(const CardKey('cmr-136'));
         c.selectVariant(
           c.state.preview!.openVariants!.firstWhere(
             (v) => v.set == 'cmm' && v.number == '641',
@@ -779,7 +781,10 @@ void main() {
       verify: (c) {
         expect(c.state.phase, ForgePhase.idle);
         expect(c.state.preview, isNull);
-        expect(c.state.input.text, startsWith('4 Lightning Bolt (CMM) 641'));
+        expect(
+          c.state.input.text,
+          startsWith("4 Nadier's Nightblade (CMM) 641"),
+        );
       },
     );
 
@@ -790,7 +795,7 @@ void main() {
         await opened(c);
         when(() => h.printings.printings('O1', multilingual: false))
             .thenAnswer((_) async => nadier());
-        await c.openCard(const CardKey('2ed-162'));
+        await c.openCard(const CardKey('cmr-136'));
         c.selectVariant(
           c.state.preview!.openVariants!.firstWhere(
             (v) => v.set == 'cmm' && v.number == '641',
@@ -803,7 +808,7 @@ void main() {
         expect(c.state.preview, isNull);
         expect(
           h.pipeline.requests.single.text,
-          startsWith('4 Lightning Bolt (CMM) 641'),
+          startsWith("4 Nadier's Nightblade (CMM) 641"),
         );
       },
     );

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../domain/models/forge_failure.dart';
 import '../domain/models/forge_settings.dart';
+import '../domain/models/printing.dart';
 import '../domain/pipeline/forge_event.dart';
 import 'cubit/forge_state.dart';
 
@@ -92,3 +93,38 @@ String upscaleSkippedLead(UpscaleSkipReason reason) => switch (reason) {
   UpscaleSkipReason.notInstalled =>
     'Upscayl introuvable, le ZIP contient les images brutes ',
 };
+
+// --- Aperçu (FT-009) --------------------------------------------------------
+
+/// « 2 lignes non reconnues, 1 introuvable » — parties non nulles, jointes.
+String warningsSummary({required int unrecognized, required int notFound}) {
+  final parts = <String>[
+    if (unrecognized == 1) '1 ligne non reconnue',
+    if (unrecognized > 1) '$unrecognized lignes non reconnues',
+    if (notFound == 1) '1 introuvable',
+    if (notFound > 1) '$notFound introuvables',
+  ];
+  return parts.join(', ');
+}
+
+String modifiedLabel(int count) => switch (count) {
+  0 => '',
+  1 => '1 carte modifiée',
+  _ => '$count cartes modifiées',
+};
+
+/// « 0 impression », « 1 impression », « 6 impressions » (zéro au singulier).
+String printingsMeta(int count) =>
+    count <= 1 ? '$count impression' : '$count impressions';
+
+/// `CMR 136`.
+String cardCode(String set, String number) => '${set.toUpperCase()} $number';
+
+/// Étiquette de cadre, une seule, par priorité (FT-009 AC-5).
+String? frameLabel(Printing p) {
+  if (p.frameEffects.contains('inverted')) return 'Cadre inversé';
+  if (p.frameEffects.contains('extendedart')) return 'Bordure étendue';
+  if (p.borderColor == 'borderless') return 'Sans bordure';
+  if (p.promo) return 'Promo';
+  return null;
+}

@@ -110,6 +110,8 @@ class ForgeHarness {
     fileRevealer: revealer,
     decklistPicker: decklistPicker,
     pathPicker: pathPicker,
+    cardResolver: resolver,
+    printingsGateway: printings,
     initialSettings: initialSettings,
   );
 }

@@ -21,6 +21,8 @@ abstract final class ForgeIcons {
   static const IconData circleX = Icons.highlight_off;
   static const IconData folder = Icons.folder_outlined;
   static const IconData hammer = Icons.hardware_outlined;
+  static const IconData grid = Icons.grid_view_outlined;
+  static const IconData dfc = Icons.flip_outlined;
 }
 
 /// Arc « loader » de la maquette (3/4 de cercle, trait 1.5), en rotation.

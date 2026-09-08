@@ -1,13 +1,16 @@
 import 'package:equatable/equatable.dart';
 
 import '../../domain/models/cache_stats.dart';
+import '../../domain/models/deck_entry.dart';
 import '../../domain/models/decklist_parse_result.dart';
 import '../../domain/models/forge_failure.dart';
 import '../../domain/models/forge_settings.dart';
+import '../../domain/models/printing.dart';
+import '../../domain/printing_catalog.dart';
 import '../../domain/models/upscayl_status.dart';
 import '../../domain/pipeline/forge_event.dart';
 
-enum ForgePhase { idle, running, done, failed }
+enum ForgePhase { idle, running, done, failed, preview }
 
 /// Decklist chargée : rien, un fichier, ou du texte collé.
 sealed class DecklistInput extends Equatable {
@@ -148,7 +151,159 @@ class ForgeWarnings extends Equatable {
   List<Object?> get props => [unrecognized, notFound, upscaleSkipped];
 }
 
+/// Chargement des impressions de la carte ouverte dans l'Aperçu.
+enum PrintingsLoad { idle, loading, ready, failed }
+
 const Object _unset = Object();
+
+/// Une carte de l'Aperçu (FT-009). [key] est l'impression **affichée**
+/// (`set-numéro`, même pour une ligne `1 Sol Ring` résolue) ; [decklistKey]
+/// est la clé de la ligne à réécrire — elles convergent à la première
+/// sélection. [originalKey] mémorise l'impression à l'ouverture.
+class PreviewCard extends Equatable {
+  const PreviewCard({
+    required this.key,
+    required this.originalKey,
+    required this.name,
+    required this.set,
+    required this.number,
+    required this.qty,
+    required this.dfc,
+    this.thumbnailUrl,
+    this.oracleId,
+    CardKey? decklistKey,
+  }) : decklistKey = decklistKey ?? key;
+
+  final CardKey key;
+  final CardKey decklistKey;
+  final CardKey originalKey;
+  final String name;
+  final String set;
+  final String number;
+  final int qty;
+  final bool dfc;
+  final Uri? thumbnailUrl;
+  final String? oracleId;
+
+  bool get modified => key != originalKey;
+
+  String get code => '${set.toUpperCase()} $number';
+
+  PreviewCard withPrinting({
+    required String set,
+    required String number,
+    required Uri? thumbnailUrl,
+  }) {
+    final newKey = CardKey('$set-$number');
+    return PreviewCard(
+      key: newKey,
+      decklistKey: newKey,
+      originalKey: originalKey,
+      name: name,
+      set: set,
+      number: number,
+      qty: qty,
+      dfc: dfc,
+      thumbnailUrl: thumbnailUrl,
+      oracleId: oracleId,
+    );
+  }
+
+  @override
+  List<Object?> get props => [
+    key,
+    decklistKey,
+    originalKey,
+    name,
+    set,
+    number,
+    qty,
+    dfc,
+    thumbnailUrl,
+    oracleId,
+  ];
+}
+
+class PreviewState extends Equatable {
+  const PreviewState({
+    required this.summary,
+    this.loading = false,
+    this.skeletonCount = 0,
+    this.cards = const [],
+    this.warnings = const ForgeWarnings(),
+    this.open,
+    this.catalogs = const {},
+    this.printings = PrintingsLoad.idle,
+  });
+
+  final RunSummary summary;
+  final bool loading;
+
+  /// Squelettes pendant la résolution : une par carte unique parsée.
+  final int skeletonCount;
+  final List<PreviewCard> cards;
+  final ForgeWarnings warnings;
+
+  /// Carte dont le panneau d'impressions est ouvert.
+  final CardKey? open;
+
+  /// Mémo des impressions par `oracle_id` (toutes, brutes) — la session.
+  final Map<String, List<Printing>> catalogs;
+  final PrintingsLoad printings;
+
+  int get modifiedCount => cards.where((c) => c.modified).length;
+
+  PreviewCard? get openCard {
+    for (final c in cards) {
+      if (c.key == open) return c;
+    }
+    return null;
+  }
+
+  /// Variantes de la carte ouverte, la courante marquée.
+  List<ArtworkVariant>? get openVariants {
+    final card = openCard;
+    final oracle = card?.oracleId;
+    if (card == null || oracle == null) return null;
+    final raw = catalogs[oracle];
+    if (raw == null) return null;
+    return PrintingCatalog.build(raw, current: card.key);
+  }
+
+  PreviewState copyWith({
+    RunSummary? summary,
+    bool? loading,
+    int? skeletonCount,
+    List<PreviewCard>? cards,
+    ForgeWarnings? warnings,
+    Object? open = _unset,
+    Map<String, List<Printing>>? catalogs,
+    PrintingsLoad? printings,
+  }) {
+    return PreviewState(
+      summary: summary ?? this.summary,
+      loading: loading ?? this.loading,
+      skeletonCount: skeletonCount ?? this.skeletonCount,
+      cards: cards ?? this.cards,
+      warnings: warnings ?? this.warnings,
+      open: open == _unset ? this.open : open as CardKey?,
+      catalogs: catalogs ?? this.catalogs,
+      printings: printings ?? this.printings,
+    );
+  }
+
+  @override
+  List<Object?> get props => [
+    summary,
+    loading,
+    skeletonCount,
+    cards,
+    warnings,
+    open,
+    catalogs,
+    printings,
+  ];
+}
 
 class ForgeState extends Equatable {
   const ForgeState({
@@ -163,6 +318,7 @@ class ForgeState extends Equatable {
     this.outcome,
     this.warnings = const ForgeWarnings(),
     this.failure,
+    this.preview,
   });
 
   final ForgePhase phase;
@@ -176,6 +332,9 @@ class ForgeState extends Equatable {
   final ForgeOutcome? outcome;
   final ForgeWarnings warnings;
   final ForgeFailure? failure;
+
+  /// Non nul en phase `preview`.
+  final PreviewState? preview;
 
   bool get hasDecklist => (input.text ?? '').trim().isNotEmpty;
 
@@ -198,6 +357,7 @@ class ForgeState extends Equatable {
     Object? outcome = _unset,
     ForgeWarnings? warnings,
     Object? failure = _unset,
+    Object? preview = _unset,
   }) {
     return ForgeState(
       phase: phase ?? this.phase,
@@ -211,6 +371,7 @@ class ForgeState extends Equatable {
       outcome: outcome == _unset ? this.outcome : outcome as ForgeOutcome?,
       warnings: warnings ?? this.warnings,
       failure: failure == _unset ? this.failure : failure as ForgeFailure?,
+      preview: preview == _unset ? this.preview : preview as PreviewState?,
     );
   }
 
@@ -227,5 +388,6 @@ class ForgeState extends Equatable {
     outcome,
     warnings,
     failure,
+    preview,
   ];
 }
