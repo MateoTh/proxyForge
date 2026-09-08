@@ -64,8 +64,9 @@ besoin, pas plus.
   entrelacées, verso miroir ; dos = image de l'utilisateur sinon vide ;
   traits de coupe verso / deux faces / aucun. Dépendance **`image` seule**
   (écrivain PDF maison, pas de package `pdf`). Référence mesurée :
-  `refs/print-layout/`. Livré : FT-010 (moteur pur) ; à venir FT-011
-  (écrivain) et FT-012 (UI, maquette requise).
+  `refs/print-layout/`. Livré : FT-010 (moteur pur), FT-011 (écrivain PDF
+  maison, `image` seule, JPEG q92 en isolates, `ForgeOutcome{zip, pdf}`) ;
+  à venir FT-012 (UI Réglages + Terminé à deux fichiers, maquette requise).
 
 ## Faits figés
 
@@ -131,3 +132,4 @@ Entitlement macOS `network.client`. Rien d'autre sans spec.
 | Catalogue des impressions (`PrintingCatalog` pur, `HttpScryfallGateway.printings`), réécriture de decklist | FT-008 |
 | Écran Aperçu (grille, panneau d'impressions, réécriture de la decklist) | FT-009 — maquette `refs/apercu/` ; impressions au clic, anglais d'abord (Forest : 865 variantes, 13 s) |
 | Mise en page d'impression (`PrintPlanner` pur, `PrintSettings`, `PrintPlan` en mm, `BorderColor`, `mergedQuantities`) | FT-010 — anatomie Proxxied `refs/print-layout/` |
+| Écrivain PDF (`PdfWriter` port, `NativePdfWriter` + `PdfFile` + `flattenToJpeg` sous `data/pdf/`), sorties ZIP/PDF de l'orchestrateur, `PdfStarted/PdfProgress/PdfCompleted`, Terminé multi-sorties | FT-011 |
