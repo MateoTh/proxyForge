@@ -250,7 +250,10 @@ void main() {
       CollectionResponse(cards: [stripped], notFound: const []),
     ]);
     final r2 = await resolver(g2).resolve([bolt]);
-    expect(r2.resolved[const CardKey('2ed-162')]!.borderColor, BorderColor.black);
+    expect(
+      r2.resolved[const CardKey('2ed-162')]!.borderColor,
+      BorderColor.black,
+    );
   });
 
   test('FT-009 - Resolved cards carry a normal-size thumbnail (root or first face)', () async {

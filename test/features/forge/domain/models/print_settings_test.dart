@@ -30,14 +30,14 @@ void main() {
     test('AC-7 - Paper sizes and bleed values are the arbitrated ones', () {
       expect((PaperSize.a4.widthMm, PaperSize.a4.heightMm), (210.0, 297.0));
       expect((PaperSize.a3.widthMm, PaperSize.a3.heightMm), (297.0, 420.0));
-      expect((PaperSize.letter.widthMm, PaperSize.letter.heightMm), (
-        215.9,
-        279.4,
-      ));
-      expect((PaperSize.tabloid.widthMm, PaperSize.tabloid.heightMm), (
-        279.4,
-        431.8,
-      ));
+      expect(
+        (PaperSize.letter.widthMm, PaperSize.letter.heightMm),
+        (215.9, 279.4),
+      );
+      expect(
+        (PaperSize.tabloid.widthMm, PaperSize.tabloid.heightMm),
+        (279.4, 431.8),
+      );
       expect(Bleed.values.map((b) => b.mm), [0.0, 1.0, 2.0, 3.0]);
     });
   });
