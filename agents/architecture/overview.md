@@ -68,7 +68,8 @@ besoin, pas plus.
   maison, `image` seule, JPEG q92 en isolates, `ForgeOutcome{zip, pdf}`) ;
   FT-012 (UI : Réglages Sortie + Impression, étape « Fichiers de sortie »,
   Terminé à deux fichiers, « Ouvrir le PDF », image de dos ; maquette
-  `refs/impression/`). Chantier PDF **complet**.
+  `refs/impression/`) ; FT-013 (traits de coupe aux coins de chaque carte,
+  demande utilisateur du 2026-09-08). Chantier PDF **complet**.
 
 ## Faits figés
 
@@ -136,3 +137,4 @@ Entitlement macOS `network.client`. Rien d'autre sans spec.
 | Mise en page d'impression (`PrintPlanner` pur, `PrintSettings`, `PrintPlan` en mm, `BorderColor`, `mergedQuantities`) | FT-010 — anatomie Proxxied `refs/print-layout/` |
 | Écrivain PDF (`PdfWriter` port, `NativePdfWriter` + `PdfFile` + `flattenToJpeg` sous `data/pdf/`), sorties ZIP/PDF de l'orchestrateur, `PdfStarted/PdfProgress/PdfCompleted`, Terminé multi-sorties | FT-011 |
 | UI d'impression (Réglages Sortie + Impression, `ForgeSegmented`, indication calculée, étape « Fichiers de sortie », bannière C1/C2/C3, `FileRevealer.open`, `PathPicker.pickImage`) | FT-012 — maquette `refs/impression/` |
+| Traits de coupe aux coins de chaque carte (`PrintPage.cornerMarks`, halo blanc + noir) | FT-013 |
