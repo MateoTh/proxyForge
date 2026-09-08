@@ -1,7 +1,7 @@
 ---
 id: FT-009
 title: "Écran Aperçu des cartes — grille des cartes résolues, choix de l'artwork, réécriture de la decklist (maquette Claude Design)"
-status: approved
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-002"
 created: 2026-09-08
 updated: 2026-09-08
 started: 2026-09-08
-completed:
+completed: 2026-09-08
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P7
 ---
 
 # FT-009 : Écran Aperçu des cartes
@@ -171,14 +171,14 @@ Desktop ≥ 800×600. La grille adapte son nombre de colonnes (`auto-fill`) ; la
 
 ## Critères d'acceptation
 
-- [ ] AC-1 Repos : « Aperçu des cartes » à gauche de « Forger », actif si et seulement si `canForge`, style désactivé conforme.
-- [ ] AC-2 Ouverture : clic → `preview` avec résumé et squelettes pendant la résolution, puis tuiles (nom Scryfall, `SET num`, ×qty si > 1, badge DFC, vignette) et avertissements ; 0 carte → `NoCardRecognized` ; erreur Scryfall → `ScryfallUnreachable`.
-- [ ] AC-3 Impressions : clic tuile → panneau, « Chargement des impressions… » + 4 squelettes, une requête `printings(oracleId, multilingual: false)` ; puis « N impressions » + tuiles (code, année, artiste, étiquette, « Sélectionnée » sur la courante) ; erreur → « Impressions indisponibles · Réessayer » (nouvelle requête au clic) ; second clic sur la même carte → aucune requête ; carte sans `oracleId` → non cliquable + infobulle.
-- [ ] AC-4 Sélection : clic sur une autre impression → decklist réécrite (`(CMR) 136` → `(CMM) 641`), tuile mise à jour (code, vignette, point), « 1 carte modifiée » ; retour à l'originale → « » ; trois cartes → « 3 cartes modifiées ».
-- [ ] AC-5 Étiquettes : `inverted` → « Cadre inversé », `extendedart` → « Bordure étendue », `borderless` → « Sans bordure », `promo` → « Promo », priorité dans cet ordre, une seule étiquette.
-- [ ] AC-6 Sortie : « Retour » → Repos avec le texte réécrit dans le champ ; « Forger » → En cours avec `ForgeRequest.text` = texte réécrit.
-- [ ] AC-7 Gabarits : tokens `tip`/`tipFg`/`shim` ; barre d'avertissements repliée avec résumé pluralisé, dépliable ; pas de « Réglages… » en Aperçu ; vignettes injectables.
-- [ ] AC-8 Invariance : les tests FT-002…FT-008 restent verts ; garde de pureté verte.
+- [x] AC-1 Repos : « Aperçu des cartes » à gauche de « Forger », actif si et seulement si `canForge`, style désactivé conforme.
+- [x] AC-2 Ouverture : clic → `preview` avec résumé et squelettes pendant la résolution, puis tuiles (nom Scryfall, `SET num`, ×qty si > 1, badge DFC, vignette) et avertissements ; 0 carte → `NoCardRecognized` ; erreur Scryfall → `ScryfallUnreachable`.
+- [x] AC-3 Impressions : clic tuile → panneau, « Chargement des impressions… » + 4 squelettes, une requête `printings(oracleId, multilingual: false)` ; puis « N impressions » + tuiles (code, année, artiste, étiquette, « Sélectionnée » sur la courante) ; erreur → « Impressions indisponibles · Réessayer » (nouvelle requête au clic) ; second clic sur la même carte → aucune requête ; carte sans `oracleId` → non cliquable + infobulle.
+- [x] AC-4 Sélection : clic sur une autre impression → decklist réécrite (`(CMR) 136` → `(CMM) 641`), tuile mise à jour (code, vignette, point), « 1 carte modifiée » ; retour à l'originale → « » ; trois cartes → « 3 cartes modifiées ».
+- [x] AC-5 Étiquettes : `inverted` → « Cadre inversé », `extendedart` → « Bordure étendue », `borderless` → « Sans bordure », `promo` → « Promo », priorité dans cet ordre, une seule étiquette.
+- [x] AC-6 Sortie : « Retour » → Repos avec le texte réécrit dans le champ ; « Forger » → En cours avec `ForgeRequest.text` = texte réécrit.
+- [x] AC-7 Gabarits : tokens `tip`/`tipFg`/`shim` ; barre d'avertissements repliée avec résumé pluralisé, dépliable ; pas de « Réglages… » en Aperçu ; vignettes injectables.
+- [x] AC-8 Invariance : les tests FT-002…FT-008 restent verts ; garde de pureté verte.
 
 ## Cible de convergence
 
@@ -361,14 +361,14 @@ Feature: FT-008 extensions
 
 | AC | Contrat UI | Scénarios BDD | Tests | Code | Preuves |
 |----|------------|---------------|-------|------|---------|
-| 1 | D | Page ×1 | page | `forge_page.dart`, `forge_buttons.dart` | P6 |
-| 2 | A, C | Cubit ×2, Page ×1 | cubit, page | cubit/state, `preview_grid`, `card_tile`, `skeleton`, résolveur | P6 |
-| 3 | B, C | Cubit ×3, Page ×2 | cubit, page | `printings_panel`, `printing_tile`, gateway | P6 |
-| 4 | B | Cubit ×1 | cubit | cubit, `rewriteDecklist` | P6 |
-| 5 | E | formats ×1, page | formats, page | `formats.dart`, `printing.dart` | P6 |
-| 6 | A | Cubit ×1 | cubit | cubit | P6 |
-| 7 | A, E | Page ×2, formats ×3 | page, formats | `warnings_bar`, tokens | P6 |
-| 8 | — | suites existantes | toutes | — | P6 |
+| 1 | D | Page ×1 | page | `forge_page.dart`, `forge_buttons.dart` | QA GO |
+| 2 | A, C | Cubit ×2, Page ×1 | cubit, page | cubit/state, `preview_grid`, `card_tile`, `skeleton`, résolveur | QA GO |
+| 3 | B, C | Cubit ×3, Page ×2 | cubit, page | `printings_panel`, `printing_tile`, gateway | QA GO |
+| 4 | B | Cubit ×1 | cubit | cubit, `rewriteDecklist` | QA GO |
+| 5 | E | formats ×1, page | formats, page | `formats.dart`, `printing.dart` | QA GO |
+| 6 | A | Cubit ×1 | cubit | cubit | QA GO |
+| 7 | A, E | Page ×2, formats ×3 | page, formats | `warnings_bar`, tokens | QA GO |
+| 8 | — | suites existantes | toutes | — | QA GO |
 
 ## Journal de pivot
 
@@ -377,28 +377,55 @@ Feature: FT-008 extensions
 | 2026-09-08 | Prompt : « la grille défile toujours derrière le panneau » ; maquette B : `overflow: hidden` | la grille **défile** (la maquette est statique, le figeage concerne le visuel) | variantes |
 | 2026-09-08 | Prompt : impressions « toutes langues » | anglais d'abord (fait Forest, FT-008) | AC-3, port FT-008 |
 | 2026-09-08 | Vignettes échelonnées de 110 ms (prototype) | pas d'échelonnement : CDN, pas l'API | variantes |
+| 2026-09-08 | Maquette B : bande `padding 16` haut et bas, contenu rogné de 6 px par `overflow: hidden` | `padding` bas 8 px : rien n'est rogné | gabarit panneau |
+| 2026-09-08 | Prompt / maquette : PLST BLC-184 daté 2024 | la fixture réelle dit **2026-11-09** (reprise « The List » à venir) ; l'app affiche la donnée, pas le tableau | tests |
 
 ## Registre des dettes
 
 | Dette | Preuve de substitution | Plan de retour | Levée le |
 |-------|------------------------|----------------|----------|
 | Icônes `grid` / `dfc` en Material outlined | mapping `forge_icons.dart` | comme FT-002 | |
-| Pas de plafond sur le nombre de variantes (Forest anglais : à mesurer en QA) | anglais d'abord + chargement au clic | « Charger plus » si la QA le justifie | |
+| Pas de plafond sur le nombre de variantes — **mesuré** : Forest anglais = 949 impressions, 865 variantes, 6 pages, **13 s** au premier clic (44 s en multilingue) | anglais d'abord + chargement au clic + mémo | « Charger plus » ou pagination de la bande si l'usage le justifie (terrains de base) | |
 | Langues non exposées (`ArtworkVariant.languages` inerte) | FT-008 | chantier langue | |
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
+- [x] `dart format .`
+- [x] `flutter analyze`
+- [x] `flutter test`
 - [x] Design canonique figé (`refs/apercu/maquette/proxyforge-apercu.dc.html`)
-- [ ] QA exécutée (captures A, B, C, D clair/sombre comparées à la maquette ; run réel : Forest anglais mesuré)
+- [x] QA exécutée (captures A, B, C, D clair/sombre comparées à la maquette ; run réel : Forest anglais mesuré)
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-09-08 | GO | aucun — 8/8 ACs, 175 tests verts (9 Cubit Aperçu, 6 page Aperçu, 5 formats, 3 extensions FT-003/FT-008 ; suites FT-001…FT-008 inchangées et vertes), captures A/B/C1/C2/D0/D1 × clair/sombre avec vraies vignettes Scryfall comparées à la maquette, un défaut corrigé (`[FIX]` étiquette de cadre), build macOS vert. Réserve : run réel dans l'app à faire par l'utilisateur (vignettes réseau, Forger depuis l'Aperçu) | `93e221d` |
+
+### Preuves collées
+
+```
+$ dart format .
+Formatted 105 files (0 changed)
+$ flutter analyze
+No issues found! (ran in 3.3s)
+$ flutter test
+00:03 +175: All tests passed!
+$ flutter build macos --debug
+✓ Built build/macos/Build/Products/Debug/proxyforge.app
+```
+
+Captures (scratchpad, non versionnées, polices Inter + Menlo + MaterialIcons,
+23 vignettes Scryfall réelles téléchargées par `curl`) : `A-grille`,
+`B-impressions`, `C1-chargement`, `C2-indisponible`, `D0-repos-vide`,
+`D1-repos-actif` × clair / sombre. Écarts acceptés : icônes Material `grid_view`
+/ `flip` en substitut des Lucide ; ombre de survol non capturable en statique.
+
+Mesure réelle (test jetable) : `printings(Forest, multilingual: false)` →
+949 impressions, 865 variantes, 13 028 ms (6 pages) — contre 3 963 / 44 s en
+multilingue (FT-008). Au passage : Scryfall exige **`User-Agent` et `Accept`**
+(400 sinon) — le code produit envoie les deux depuis FT-003 ; seuls mes tests
+jetables l'avaient oublié.
 
 ## Hors scope
 
