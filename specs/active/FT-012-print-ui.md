@@ -1,7 +1,7 @@
 ---
 id: FT-012
 title: "UI d'impression — Réglages Sortie + Impression, étape « Fichiers de sortie », Terminé à deux fichiers, Ouvrir le PDF, image de dos"
-status: active
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-002 (Réglages, étape 5, bannière Terminé)"
 created: 2026-09-08
 updated: 2026-09-08
 started: 2026-09-08
-completed:
+completed: 2026-09-08
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P7
 ---
 
 # FT-012 : UI d'impression
@@ -35,7 +35,7 @@ dans l'étape 5 renommée ; montrer les deux fichiers à Terminé, ouvrir le PDF
 
 | Rang | Source | Référence | Notes d'usage |
 |------|--------|-----------|---------------|
-| 1 | Spec active | `specs/active/FT-012-print-ui.md` | Source de vérité |
+| 1 | Spec | `specs/done/FT-012-print-ui.md` | Source de vérité |
 | 2 | Décisions produit | 2026-09-08 (7 arbitrages FT-010, sortie réglable) | Intention |
 | 3 | Maquette | `refs/impression/maquette/proxyforge-impression.dc.html` | **figée** ; le source HTML fait foi |
 | 4 | Prompt | `refs/proxyforge/PROMPT-CLAUDE-DESIGN-impression.md` | intention design ; la maquette prime en cas d'écart |
@@ -111,13 +111,13 @@ dans l'étape 5 renommée ; montrer les deux fichiers à Terminé, ouvrir le PDF
 
 ## Critères d'acceptation
 
-- [ ] AC-1 Réglages : panneau ouvert → sections dans l'ordre Sortie, Impression, Format de la face arrière, Cache, Upscayl, Dossier de sortie ; « Fond perdu (bleed) » absent ; copy de A1 présente (segments, aides, indication `6 × 3 → 18 cartes par feuille · paysage`) ; « 3 mm » → `4 × 4 → 16 cartes par feuille · portrait` ; « Désactivé » → aide « Sans recto-verso, aucun verso n’est imprimé. » et Image de dos grisée ; « ZIP Proxxied » → Impression grisée et inerte ; image de dos choisie → nom de fichier + croix, la croix efface.
-- [ ] AC-2 En cours : étape 5 « Fichiers de sortie », détail `PDF · 12 / 60 images`, barre, sous-ligne `ZIP · 71 fichiers` ; résumé `×2 · upscayl-standard-4x · ZIP + PDF`.
-- [ ] AC-3 Terminé : C1 (deux lignes, `— 4 feuilles · A3 · recto-verso, 52 Mo`, dossier `/out`, deux « Révéler », « Ouvrir le PDF », « Nouvelle decklist », pas de « Révéler dans le Finder ») ; C2 identique à FT-002 ; C3 (« Ouvrir le PDF », chemin du PDF) ; « Révéler » ZIP / PDF et « Ouvrir le PDF » appellent le Cubit.
-- [ ] AC-4 Cubit : `setPaper/setBleed/setDuplex/setCutMarks` ; `chooseBackImage` via `PathPicker.pickImage` (annulé → inchangé) ; `clearBackImage` ; `ZipCompleted` avec PDF attendu → `steps[4].note == 'ZIP · 71 fichiers'`, phase `running` ; `PdfCompleted` → `PdfOutcome(paper 'A3', duplex true)` ; `revealZip` / `revealPdf` → `reveal(path)` ; `openPdf` → `open(path)`.
-- [ ] AC-5 Données : `ProcessFileRevealer.open` → `open <path>` (macOS), `explorer <path>` (Windows) ; `FilePickerPathPicker.pickImage` filtre les images.
-- [ ] AC-6 Formats : `outputLabel`, `settingsSummary` suffixé, `gridIndication`, `pdfOutcomeDetail` (pluriel, recto-verso, singulier), `zipNote`, `stepTitle(zip)`.
-- [ ] AC-7 Captures A1, A2, B, C1, C3 clair + sombre comparées à la maquette (QA).
+- [x] AC-1 Réglages : panneau ouvert → sections dans l'ordre Sortie, Impression, Format de la face arrière, Cache, Upscayl, Dossier de sortie ; « Fond perdu (bleed) » absent ; copy de A1 présente (segments, aides, indication `6 × 3 → 18 cartes par feuille · paysage`) ; « 3 mm » → `4 × 4 → 16 cartes par feuille · portrait` ; « Désactivé » → aide « Sans recto-verso, aucun verso n’est imprimé. » et Image de dos grisée ; « ZIP Proxxied » → Impression grisée et inerte ; image de dos choisie → nom de fichier + croix, la croix efface.
+- [x] AC-2 En cours : étape 5 « Fichiers de sortie », détail `PDF · 12 / 60 images`, barre, sous-ligne `ZIP · 71 fichiers` ; résumé `×2 · upscayl-standard-4x · ZIP + PDF`.
+- [x] AC-3 Terminé : C1 (deux lignes, `— 4 feuilles · A3 · recto-verso, 52 Mo`, dossier `/out`, deux « Révéler », « Ouvrir le PDF », « Nouvelle decklist », pas de « Révéler dans le Finder ») ; C2 identique à FT-002 ; C3 (« Ouvrir le PDF », chemin du PDF) ; « Révéler » ZIP / PDF et « Ouvrir le PDF » appellent le Cubit.
+- [x] AC-4 Cubit : `setPaper/setBleed/setDuplex/setCutMarks` ; `chooseBackImage` via `PathPicker.pickImage` (annulé → inchangé) ; `clearBackImage` ; `ZipCompleted` avec PDF attendu → `steps[4].note == 'ZIP · 71 fichiers'`, phase `running` ; `PdfCompleted` → `PdfOutcome(paper 'A3', duplex true)` ; `revealZip` / `revealPdf` → `reveal(path)` ; `openPdf` → `open(path)`.
+- [x] AC-5 Données : `ProcessFileRevealer.open` → `open <path>` (macOS), `explorer <path>` (Windows) ; `FilePickerPathPicker.pickImage` filtre les images.
+- [x] AC-6 Formats : `outputLabel`, `settingsSummary` suffixé, `gridIndication`, `pdfOutcomeDetail` (pluriel, recto-verso, singulier), `zipNote`, `stepTitle(zip)`.
+- [x] AC-7 Captures A1, A2, B, C1, C3 clair + sombre comparées à la maquette (QA).
 
 ## Cible de convergence
 
@@ -225,22 +225,53 @@ Feature: Cubit
 | Segmenté Échelle non unifié avec `ForgeSegmented` | rendu identique | refactor à la prochaine retouche de `SettingsRow` | |
 | Réglage d'orientation absent (A3 → 6 × 3 paysage) | indication visible dans le panneau | si l'usage le réclame : segment « auto / portrait / paysage » | |
 | Icônes Lucide (`printer`, `image`) remplacées par Material outlined | `ForgeIcons` centralisé | dette FT-002 | |
+| Segments Traits de coupe à padding 6 (maquette 8/10) | libellé entier, mesuré | si la fonte change | |
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
-- [ ] Design canonique figé (`refs/impression/`)
-- [ ] QA exécutée (captures)
+- [x] `dart format .`
+- [x] `flutter analyze`
+- [x] `flutter test`
+- [x] Design canonique figé (`refs/impression/`)
+- [x] QA exécutée (captures)
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-09-08 | GO | aucun — 7/7 ACs, 224 tests verts (+16 : 8 page, 4 Cubit, 4 formats ; révélateur étendu), build macOS vert, 10 captures A1/A2/B/C1/C3 clair + sombre comparées à la maquette | `fd43ada` |
 
 ### Preuves collées
+
+```
+$ dart format .
+Formatted 122 files (0 changed) in 0.25 seconds.
+$ flutter analyze
+No issues found! (ran in 3.3s)
+$ flutter test
+00:05 +224: All tests passed!
+$ flutter build macos --debug
+✓ Built build/macos/Build/Products/Debug/proxyforge.app
+```
+
+Captures (harnais jetable `plans/print-ui/capture_test.dart`, vraies polices
+Inter / Menlo / Material Icons, 960 × 680, macOS, clair + sombre) : A1
+défauts, A2 variante (PDF seul, A4 3 mm, recto-verso désactivé → Image de dos
+grisée et aide « Sans recto-verso… »), B (étape 5 « Fichiers de sortie »,
+`PDF · 12 / 60 images`, barre, sous-ligne `✓ ZIP · 71 fichiers`), C1 (deux
+lignes, dossier, « Ouvrir le PDF »), C3 (PDF seul). Comparées à
+`refs/impression/maquette/proxyforge-impression.dc.html`.
+
+Trois défauts vus aux captures et corrigés (`[FIX]`) : segment sélectionné de
+Sortie à largeur naturelle (la maquette fait `flex:1` sur les autres) ; les
+contrôles de rangée gardent leur taille naturelle, le libellé prend le reste
+(un `Flexible` partageait la ligne à parts égales et réduisait les segmentés) ;
+méta du résumé de run jamais tronquée. Mesures en vraies polices : « Traits de
+coupe » 109 px pour un segmenté de 230 px (padding 6 au lieu des 8 de la
+maquette : Inter mesure ~8 px de plus dans Flutter — écart consigné).
+
+**Non vérifié** : le `flutter run` réel (ouverture du PDF par `open`,
+sélecteur d'image de dos via `file_picker`) — à faire par l'utilisateur.
 
 ## Hors scope
 
