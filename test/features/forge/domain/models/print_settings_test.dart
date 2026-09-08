@@ -1,0 +1,67 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
+import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
+
+void main() {
+  group('PrintSettings', () {
+    test('AC-7 - Defaults: A3, 1 mm, long edge, back marks, no back image', () {
+      const s = PrintSettings();
+      expect(s.paper, PaperSize.a3);
+      expect(s.bleed, Bleed.mm1);
+      expect(s.duplex, Duplex.longEdge);
+      expect(s.cutMarks, CutMarks.back);
+      expect(s.backImagePath, isNull);
+    });
+
+    test('AC-7 - copyWith propagates and can clear the back image', () {
+      const s = PrintSettings(backImagePath: '/b.png');
+      expect(s.copyWith().backImagePath, '/b.png');
+      expect(s.copyWith(backImagePath: null).backImagePath, isNull);
+      expect(
+        s.copyWith(paper: PaperSize.letter, bleed: Bleed.none),
+        const PrintSettings(
+          paper: PaperSize.letter,
+          bleed: Bleed.none,
+          backImagePath: '/b.png',
+        ),
+      );
+    });
+
+    test('AC-7 - Paper sizes and bleed values are the arbitrated ones', () {
+      expect((PaperSize.a4.widthMm, PaperSize.a4.heightMm), (210.0, 297.0));
+      expect((PaperSize.a3.widthMm, PaperSize.a3.heightMm), (297.0, 420.0));
+      expect((PaperSize.letter.widthMm, PaperSize.letter.heightMm), (
+        215.9,
+        279.4,
+      ));
+      expect((PaperSize.tabloid.widthMm, PaperSize.tabloid.heightMm), (
+        279.4,
+        431.8,
+      ));
+      expect(Bleed.values.map((b) => b.mm), [0.0, 1.0, 2.0, 3.0]);
+    });
+  });
+
+  group('ForgeSettings (FT-010)', () {
+    test('AC-7 - Output defaults to both, print to PrintSettings()', () {
+      const s = ForgeSettings(outputDir: '/o');
+      expect(s.output, OutputKind.both);
+      expect(s.print, const PrintSettings());
+      expect(OutputKind.both.wantsZip && OutputKind.both.wantsPdf, isTrue);
+      expect(OutputKind.zip.wantsPdf, isFalse);
+      expect(OutputKind.pdf.wantsZip, isFalse);
+    });
+
+    test('AC-7 - copyWith propagates output and print', () {
+      const s = ForgeSettings(outputDir: '/o');
+      final t = s.copyWith(
+        output: OutputKind.pdf,
+        print: const PrintSettings(paper: PaperSize.a4),
+      );
+      expect(t.output, OutputKind.pdf);
+      expect(t.print.paper, PaperSize.a4);
+      expect(t.copyWith(scale: Scale.x4).print.paper, PaperSize.a4);
+      expect(t.copyWith(scale: Scale.x4).output, OutputKind.pdf);
+    });
+  });
+}

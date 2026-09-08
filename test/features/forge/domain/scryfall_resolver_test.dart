@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:proxyforge/features/forge/domain/face_extractor.dart';
+import 'package:proxyforge/features/forge/domain/models/border_color.dart';
 import 'package:proxyforge/features/forge/domain/models/card_identifier.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/scryfall_error.dart';
@@ -224,6 +225,32 @@ void main() {
     final result = await resolver(g).resolve([bolt]);
 
     expect(result.resolved[const CardKey('2ed-162')]!.oracleId, isNull);
+  });
+
+  test('AC-6 (FT-010) - Border colour is decoded, defaults to black', () async {
+    final g = FakeGateway([
+      CollectionResponse(cards: [boltCard, kambalCard], notFound: const []),
+    ]);
+
+    final result = await resolver(g).resolve([bolt, kambal]);
+
+    // 2ED (Unlimited) est à bordure blanche dans la fixture réelle.
+    expect(boltCard['border_color'], 'white');
+    expect(
+      result.resolved[const CardKey('2ed-162')]!.borderColor,
+      BorderColor.white,
+    );
+    expect(
+      result.resolved[const CardKey('otj-211')]!.borderColor,
+      BorderColor.black,
+    );
+
+    final stripped = {...boltCard}..remove('border_color');
+    final g2 = FakeGateway([
+      CollectionResponse(cards: [stripped], notFound: const []),
+    ]);
+    final r2 = await resolver(g2).resolve([bolt]);
+    expect(r2.resolved[const CardKey('2ed-162')]!.borderColor, BorderColor.black);
   });
 
   test('FT-009 - Resolved cards carry a normal-size thumbnail (root or first face)', () async {
