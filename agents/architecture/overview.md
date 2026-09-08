@@ -90,7 +90,9 @@ besoin, pas plus.
   `card_faces` (cf. `extract_faces`).
 - **L'upscale échoue en douceur** : images brutes + avertissement, jamais un
   échec du pipeline. Un seul appel `upscayl-bin -i raw -o upscaled …` pour
-  tout le lot, dans un dossier de travail temporaire toujours supprimé.
+  tout le lot, dans un dossier de travail temporaire toujours supprimé. Sa
+  **progression** se lit sur stderr (`NN.NN%` par image, `Upscayled
+  Successfully!`) → `UpscaleProgress(done, total, fraction)` (FT-014).
 - **Annulation** : `ForgeOrchestrator` est un `StreamController` (pas un
   `async*`) pour pouvoir tuer le processus d'upscale sur `onCancel`.
 - **Upscayl est détecté, jamais embarqué** (AGPL ; téléchargement à la demande
@@ -138,3 +140,4 @@ Entitlement macOS `network.client`. Rien d'autre sans spec.
 | Écrivain PDF (`PdfWriter` port, `NativePdfWriter` + `PdfFile` + `flattenToJpeg` sous `data/pdf/`), sorties ZIP/PDF de l'orchestrateur, `PdfStarted/PdfProgress/PdfCompleted`, Terminé multi-sorties | FT-011 |
 | UI d'impression (Réglages Sortie + Impression, `ForgeSegmented`, indication calculée, étape « Fichiers de sortie », bannière C1/C2/C3, `FileRevealer.open`, `PathPicker.pickImage`) | FT-012 — maquette `refs/impression/` |
 | Traits de coupe aux coins de chaque carte (`PrintPage.cornerMarks`, halo blanc + noir) | FT-013 |
+| Progression de l'upscale (`UpscaleProcess.progress`, stderr parsé, `UpscaleProgress`, compteur + barre par carte) | FT-014 |
