@@ -5,10 +5,12 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/decklist_parse_result.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_failure.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
+import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/printing.dart';
 import 'package:proxyforge/features/forge/domain/pipeline/forge_event.dart'
     show NotFoundCard, UpscaleSkipReason;
@@ -142,7 +144,13 @@ final _done = _idle.copyWith(
       fileCount: 71,
       bytes: 412000000,
     ),
-    pdf: PdfOutcome(path: '/out/deck-test.pdf', pageCount: 8, bytes: 52000000),
+    pdf: PdfOutcome(
+      path: '/out/deck-test.pdf',
+      pageCount: 8,
+      bytes: 52000000,
+      paper: 'A3',
+      duplex: true,
+    ),
   ),
   warnings: const ForgeWarnings(
     unrecognized: [
@@ -275,12 +283,12 @@ void main() {
     for (final copy in [
       'deck-test.txt',
       '— 68 lignes, 71 cartes',
-      '×2 · upscayl-standard-4x',
+      '×2 · upscayl-standard-4x · ZIP + PDF',
       'Parsing de la decklist',
       'Résolution Scryfall',
       'Téléchargement',
       'Upscale',
-      'Construction du ZIP',
+      'Fichiers de sortie',
       '41 / 64 images (23 depuis le cache)',
       'Annuler',
     ]) {
@@ -291,38 +299,147 @@ void main() {
     expect(find.text('Choisir un fichier…'), findsNothing);
   });
 
-  testWidgets('AC-4 - Done screen on macOS and Windows', (tester) async {
+  const zipOnly = ForgeOutcome(
+    zip: ZipOutcome(
+      path: '/out/deck-test.zip',
+      fileCount: 71,
+      bytes: 412000000,
+    ),
+  );
+  const pdfOnly = ForgeOutcome(
+    pdf: PdfOutcome(
+      path: '/out/deck-test.pdf',
+      pageCount: 8,
+      bytes: 52000000,
+      paper: 'A3',
+      duplex: true,
+    ),
+  );
+
+  testWidgets('AC-3 (FT-012) - Done with two files (artboard C1)', (
+    tester,
+  ) async {
     await setWindow(tester);
-    await _pumpState(tester, _done, platform: TargetPlatform.macOS);
+    final cubit = await _pumpState(tester, _done, platform: TargetPlatform.macOS);
+
+    for (final copy in [
+      'deck-test.zip',
+      '— 71 fichiers, 412\u00a0Mo',
+      'deck-test.pdf',
+      '— 4 feuilles · A3 · recto-verso, 52\u00a0Mo',
+      '/out',
+      'Ouvrir le PDF',
+      'Nouvelle decklist',
+    ]) {
+      expect(find.text(copy), findsOneWidget, reason: copy);
+    }
+    expect(find.text('Révéler'), findsNWidgets(2));
+    expect(find.text('Révéler dans le Finder'), findsNothing);
+    expect(find.text('/out/deck-test.zip'), findsNothing);
+
+    await tester.tap(find.byKey(ForgeKeys.revealZip));
+    await tester.tap(find.byKey(ForgeKeys.revealPdf));
+    await tester.tap(find.byKey(ForgeKeys.openPdf));
+    verify(cubit.revealZip).called(1);
+    verify(cubit.revealPdf).called(1);
+    verify(cubit.openPdf).called(1);
+  });
+
+  testWidgets('AC-4 / AC-3 (FT-012) - ZIP only is the FT-002 banner (C2)', (
+    tester,
+  ) async {
+    await setWindow(tester);
+    await _pumpState(
+      tester,
+      _done.copyWith(outcome: zipOnly),
+      platform: TargetPlatform.macOS,
+    );
 
     expect(find.text('deck-test.zip'), findsOneWidget);
     expect(find.text('— 71 fichiers, 412\u00a0Mo'), findsOneWidget);
     expect(find.text('/out/deck-test.zip'), findsOneWidget);
     expect(find.text('Révéler dans le Finder'), findsOneWidget);
     expect(find.text('Nouvelle decklist'), findsOneWidget);
+    expect(find.text('Ouvrir le PDF'), findsNothing);
+    expect(find.text('Révéler'), findsNothing);
 
-    await _pumpState(tester, _done, platform: TargetPlatform.windows);
+    await _pumpState(
+      tester,
+      _done.copyWith(outcome: zipOnly),
+      platform: TargetPlatform.windows,
+    );
     expect(find.text('Révéler dans l\u2019Explorateur'), findsOneWidget);
     expect(find.text('Révéler dans le Finder'), findsNothing);
+  });
 
-    // FT-011 AC-5 : sans ZIP (PDF seul), la bannière montre le PDF.
+  testWidgets('AC-3 (FT-012) - PDF only opens the PDF (C3)', (tester) async {
+    await setWindow(tester);
+    final cubit = await _pumpState(
+      tester,
+      _done.copyWith(outcome: pdfOnly),
+      platform: TargetPlatform.macOS,
+    );
+
+    expect(find.text('deck-test.pdf'), findsOneWidget);
+    expect(
+      find.text('— 4 feuilles · A3 · recto-verso, 52\u00a0Mo'),
+      findsOneWidget,
+    );
+    expect(find.text('/out/deck-test.pdf'), findsOneWidget);
+    expect(find.text('Ouvrir le PDF'), findsOneWidget);
+    expect(find.text('deck-test.zip'), findsNothing);
+    expect(find.text('Révéler'), findsNothing);
+
+    await tester.tap(find.byKey(ForgeKeys.openPdf));
+    verify(cubit.openPdf).called(1);
+
+    // Simple face : pas de « recto-verso », feuilles = pages.
     await _pumpState(
       tester,
       _done.copyWith(
         outcome: const ForgeOutcome(
           pdf: PdfOutcome(
             path: '/out/deck-test.pdf',
-            pageCount: 8,
+            pageCount: 1,
             bytes: 52000000,
+            paper: 'A4',
+            duplex: false,
           ),
         ),
       ),
-      platform: TargetPlatform.macOS,
     );
-    expect(find.text('deck-test.pdf'), findsOneWidget);
-    expect(find.text('— 8 pages, 52\u00a0Mo'), findsOneWidget);
-    expect(find.text('/out/deck-test.pdf'), findsOneWidget);
-    expect(find.text('deck-test.zip'), findsNothing);
+    expect(find.text('— 1 feuille · A4, 52\u00a0Mo'), findsOneWidget);
+  });
+
+  testWidgets('AC-2 (FT-012) - Step 5 « Fichiers de sortie » with the ZIP note (artboard B)', (
+    tester,
+  ) async {
+    await setWindow(tester);
+    final steps = [
+      for (final s in _running.steps)
+        if (s.step == ForgeStep.download)
+          s.copyWith(status: StepStatus.done, detail: '64 / 64 images (23 depuis le cache)')
+        else if (s.step == ForgeStep.upscale)
+          s.copyWith(status: StepStatus.done, detail: 'upscayl-standard-4x, ×2')
+        else if (s.step == ForgeStep.zip)
+          const StepProgress(
+            step: ForgeStep.zip,
+            status: StepStatus.active,
+            detail: 'PDF · 12 / 60 images',
+            fraction: 0.2,
+            note: 'ZIP · 71 fichiers',
+          )
+        else
+          s,
+    ];
+    await _pumpState(tester, _running.copyWith(steps: steps));
+
+    expect(find.text('Fichiers de sortie'), findsOneWidget);
+    expect(find.text('PDF · 12 / 60 images'), findsOneWidget);
+    expect(find.text('ZIP · 71 fichiers'), findsOneWidget);
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    expect(find.text('×2 · upscayl-standard-4x · ZIP + PDF'), findsOneWidget);
+    expect(find.text('Construction du ZIP'), findsNothing);
   });
 
   testWidgets(
@@ -404,7 +521,34 @@ void main() {
       'Aperçu',
       'Kambal, Profiteering Mayor [2] (back).png',
       'Convention attendue par Proxxied non confirmée',
-      'Fond perdu (bleed)',
+      // FT-012 : Sortie + Impression (artboard A1).
+      'Sortie',
+      'ZIP Proxxied',
+      'PDF imprimable',
+      'Les deux',
+      'Le ZIP s’importe dans Proxxied ; le PDF s’imprime à 100 % sans autre outil.',
+      'Impression',
+      'Papier',
+      'A3',
+      'Fond perdu',
+      '0',
+      '1',
+      '2',
+      '3 mm',
+      '6 × 3 → 18 cartes par feuille · paysage',
+      'Recto-verso',
+      'Désactivé',
+      'Bord long',
+      'court',
+      'Désactivé : le verso occupe l’emplacement suivant. Bord long / court : le pli de votre imprimante en recto-verso.',
+      'Traits de coupe',
+      'Au verso',
+      'Deux faces',
+      'Aucun',
+      'Au verso : recto propre, on découpe côté dos.',
+      'Image de dos',
+      'Choisir…',
+      'Aucune — les emplacements sans verso restent vides.',
       'Cache',
       '~/Library/Caches/proxyforge',
       '1,3\u00a0Go · 412 images',
@@ -424,6 +568,16 @@ void main() {
       findsNWidgets(2),
       reason: 'indicator + settings panel',
     );
+    expect(find.text('Fond perdu (bleed)'), findsNothing);
+    // Sortie et Impression en tête, avant les sections FT-002.
+    expect(
+      tester.getTopLeft(find.text('Sortie')).dy,
+      lessThan(tester.getTopLeft(find.text('Impression')).dy),
+    );
+    expect(
+      tester.getTopLeft(find.text('Impression')).dy,
+      lessThan(tester.getTopLeft(find.text('Format de la face arrière')).dy),
+    );
 
     await tester.enterText(find.byKey(ForgeKeys.suffixField), '_back');
     await tester.pump();
@@ -435,6 +589,100 @@ void main() {
     await tester.tap(find.byKey(ForgeKeys.settingsClose));
     await tester.pumpAndSettle();
     expect(find.text('Format de la face arrière'), findsNothing);
+  });
+
+  group('Réglages d\'impression (FT-012)', () {
+    Future<ForgeCubit> openSettings(WidgetTester tester, ForgeHarness h) async {
+      await setWindow(tester);
+      final cubit = h.build();
+      await cubit.start();
+      await tester.pumpWidget(_app(cubit));
+      await tester.pump();
+      await tester.tap(find.text('Réglages…'));
+      await tester.pumpAndSettle();
+      return cubit;
+    }
+
+    double opacityOf(WidgetTester tester, String text) => tester
+        .widget<Opacity>(
+          find.ancestor(of: find.text(text), matching: find.byType(Opacity)).first,
+        )
+        .opacity;
+
+    testWidgets('AC-1 - The indication follows paper and bleed', (tester) async {
+      final h = ForgeHarness();
+      final cubit = await openSettings(tester, h);
+
+      await tester.tap(find.byKey(ForgeKeys.segment(Bleed.mm3)));
+      await tester.pump();
+      expect(cubit.state.settings.print.bleed, Bleed.mm3);
+      expect(find.text('4 × 4 → 16 cartes par feuille · portrait'), findsOneWidget);
+
+      await tester.tap(find.byKey(ForgeKeys.paperMenu));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('A4').last);
+      await tester.pumpAndSettle();
+      expect(cubit.state.settings.print.paper, PaperSize.a4);
+      expect(find.text('4 × 2 → 8 cartes par feuille · paysage'), findsOneWidget);
+    });
+
+    testWidgets('AC-1 - Duplex off greys the back image row (artboard A2)', (
+      tester,
+    ) async {
+      final h = ForgeHarness();
+      final cubit = await openSettings(tester, h);
+
+      expect(find.byType(Opacity), findsNothing);
+      await tester.tap(find.byKey(ForgeKeys.segment(Duplex.off)));
+      await tester.pump();
+
+      expect(cubit.state.settings.print.duplex, Duplex.off);
+      expect(find.text('Sans recto-verso, aucun verso n’est imprimé.'), findsOneWidget);
+      expect(find.text('Aucune — les emplacements sans verso restent vides.'), findsNothing);
+      expect(opacityOf(tester, 'Image de dos'), 0.4);
+    });
+
+    testWidgets('AC-1 - ZIP only greys the whole Impression section', (
+      tester,
+    ) async {
+      final h = ForgeHarness();
+      final cubit = await openSettings(tester, h);
+
+      await tester.tap(find.byKey(ForgeKeys.segment(OutputKind.zip)));
+      await tester.pump();
+
+      expect(cubit.state.settings.output, OutputKind.zip);
+      expect(opacityOf(tester, 'Impression'), 0.4);
+      await tester.tap(find.byKey(ForgeKeys.segment(Bleed.mm2)), warnIfMissed: false);
+      await tester.pump();
+      expect(cubit.state.settings.print.bleed, Bleed.mm1, reason: 'inerte');
+
+      await tester.tap(find.byKey(ForgeKeys.segment(OutputKind.pdf)));
+      await tester.pump();
+      expect(find.byType(Opacity), findsNothing);
+      expect(find.text('×2 · upscayl-standard-4x · PDF'), findsNothing,
+          reason: 'le résumé n\'apparaît qu\'en run');
+    });
+
+    testWidgets('AC-1 - A chosen back image shows its name and can be cleared', (
+      tester,
+    ) async {
+      final h = ForgeHarness();
+      when(() => h.pathPicker.pickImage()).thenAnswer((_) async => '/img/dos-magic.jpg');
+      final cubit = await openSettings(tester, h);
+
+      await tester.tap(find.byKey(ForgeKeys.backImageButton));
+      await tester.pumpAndSettle();
+
+      expect(cubit.state.settings.print.backImagePath, '/img/dos-magic.jpg');
+      expect(find.text('dos-magic.jpg'), findsOneWidget);
+      expect(find.text('Choisir…'), findsNothing);
+
+      await tester.tap(find.byKey(ForgeKeys.backImageClear));
+      await tester.pump();
+      expect(cubit.state.settings.print.backImagePath, isNull);
+      expect(find.text('Choisir…'), findsOneWidget);
+    });
   });
 
   testWidgets('AC-6 - Réglages… is disabled while running', (tester) async {

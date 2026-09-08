@@ -266,6 +266,8 @@ void main() {
               path: '/out/deck-test.pdf',
               pageCount: 8,
               bytes: 52000000,
+              paper: 'A3',
+              duplex: true,
             ),
           ),
         );
@@ -851,6 +853,7 @@ void main() {
         ]);
         expect(c.state.phase, ForgePhase.running);
         expect(c.state.steps[4].status, StepStatus.active);
+        expect(c.state.steps[4].note, 'ZIP · 71 fichiers');
         expect(c.state.outcome?.zip, isNotNull);
         expect(c.state.outcome?.pdf, isNull);
 
@@ -860,6 +863,7 @@ void main() {
         ]);
         expect(c.state.phase, ForgePhase.running);
         expect(c.state.steps[4].detail, 'PDF · 3 / 60 images');
+        expect(c.state.steps[4].note, 'ZIP · 71 fichiers');
         expect(c.state.steps[4].fraction, closeTo(0.05, 1e-9));
 
         h.pipeline.emit(pdfDone);
@@ -869,6 +873,8 @@ void main() {
         expect(c.state.steps[4].status, StepStatus.done);
         expect(c.state.outcome!.zip!.fileCount, 71);
         expect(c.state.outcome!.pdf!.pageCount, 8);
+        expect(c.state.outcome!.pdf!.paper, 'A3');
+        expect(c.state.outcome!.pdf!.duplex, isTrue);
         expect(c.state.outcome!.revealPath, '/out/deck-test.zip');
       },
     );
@@ -925,6 +931,96 @@ void main() {
         expect(c.state.phase, ForgePhase.done);
         expect(c.state.outcome!.zip, isNull);
         expect(c.state.outcome!.revealPath, '/out/deck-test.pdf');
+      },
+    );
+  });
+
+  group('ForgeCubit — impression (FT-012)', () {
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-4 - Print setters update settings.print',
+      build: () => h.build(),
+      act: (c) => c
+        ..setPaper(PaperSize.letter)
+        ..setBleed(Bleed.none)
+        ..setDuplex(Duplex.shortEdge)
+        ..setCutMarks(CutMarks.both),
+      verify: (c) {
+        expect(
+          c.state.settings.print,
+          const PrintSettings(
+            paper: PaperSize.letter,
+            bleed: Bleed.none,
+            duplex: Duplex.shortEdge,
+            cutMarks: CutMarks.both,
+          ),
+        );
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-4 - chooseBackImage picks an image; cancel keeps the setting; clear resets',
+      build: () => h.build(),
+      act: (c) async {
+        when(() => h.pathPicker.pickImage()).thenAnswer((_) async => '/img/dos.jpg');
+        await c.chooseBackImage();
+        expect(c.state.settings.print.backImagePath, '/img/dos.jpg');
+        when(() => h.pathPicker.pickImage()).thenAnswer((_) async => null);
+        await c.chooseBackImage();
+        expect(c.state.settings.print.backImagePath, '/img/dos.jpg');
+        c.clearBackImage();
+      },
+      verify: (c) {
+        expect(c.state.settings.print.backImagePath, isNull);
+        verify(() => h.pathPicker.pickImage()).called(2);
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-4 - revealZip / revealPdf / openPdf reach the revealer',
+      build: () => h.build(),
+      seed: () => h.build().state.copyWith(
+        phase: ForgePhase.done,
+        outcome: const ForgeOutcome(
+          zip: ZipOutcome(path: '/out/d.zip', fileCount: 1, bytes: 1),
+          pdf: PdfOutcome(
+            path: '/out/d.pdf',
+            pageCount: 2,
+            bytes: 1,
+            paper: 'A3',
+            duplex: true,
+          ),
+        ),
+      ),
+      act: (c) async {
+        when(() => h.revealer.open(any())).thenAnswer((_) async {});
+        await c.revealZip();
+        await c.revealPdf();
+        await c.openPdf();
+      },
+      verify: (c) {
+        verify(() => h.revealer.reveal('/out/d.zip')).called(1);
+        verify(() => h.revealer.reveal('/out/d.pdf')).called(1);
+        verify(() => h.revealer.open('/out/d.pdf')).called(1);
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-4 - Without a PDF, openPdf does nothing',
+      build: () => h.build(),
+      seed: () => h.build().state.copyWith(
+        phase: ForgePhase.done,
+        outcome: const ForgeOutcome(
+          zip: ZipOutcome(path: '/out/d.zip', fileCount: 1, bytes: 1),
+        ),
+      ),
+      act: (c) async {
+        when(() => h.revealer.open(any())).thenAnswer((_) async {});
+        await c.openPdf();
+        await c.revealPdf();
+      },
+      verify: (c) {
+        verifyNever(() => h.revealer.open(any()));
+        verifyNever(() => h.revealer.reveal(any()));
       },
     );
   });

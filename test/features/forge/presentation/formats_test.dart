@@ -1,7 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_failure.dart';
 import 'package:proxyforge/features/forge/domain/models/printing.dart';
+import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
+import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/domain/pipeline/forge_event.dart';
+import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
 import 'package:proxyforge/features/forge/presentation/formats.dart';
 
 void main() {
@@ -103,6 +106,61 @@ void main() {
     test('AC-2 - cardCode', () {
       expect(cardCode('cmr', '136'), 'CMR 136');
       expect(cardCode('plst', 'BLC-184'), 'PLST BLC-184');
+    });
+  });
+
+  group('formats (FT-012)', () {
+    test('AC-6 - outputLabel and settingsSummary suffix', () {
+      expect(outputLabel(OutputKind.zip), 'ZIP');
+      expect(outputLabel(OutputKind.pdf), 'PDF');
+      expect(outputLabel(OutputKind.both), 'ZIP + PDF');
+      const s = ForgeSettings(outputDir: '/o', model: 'upscayl-standard-4x');
+      expect(settingsSummary(s), '×2 · upscayl-standard-4x · ZIP + PDF');
+      expect(
+        settingsSummary(s.copyWith(output: OutputKind.pdf, model: null)),
+        '×2 · PDF',
+      );
+    });
+
+    test('AC-6 - gridIndication is computed from PrintPlanner.grid', () {
+      expect(
+        gridIndication(const PrintSettings()),
+        '6 × 3 → 18 cartes par feuille · paysage',
+      );
+      expect(
+        gridIndication(const PrintSettings(paper: PaperSize.a4)),
+        '3 × 3 → 9 cartes par feuille · portrait',
+      );
+      expect(
+        gridIndication(
+          const PrintSettings(paper: PaperSize.a4, bleed: Bleed.mm3),
+        ),
+        '4 × 2 → 8 cartes par feuille · paysage',
+      );
+    });
+
+    test('AC-6 - pdfOutcomeDetail: sheets, paper, duplex, singular', () {
+      const duplex = PdfOutcome(
+        path: '/o/d.pdf',
+        pageCount: 8,
+        bytes: 52000000,
+        paper: 'A3',
+        duplex: true,
+      );
+      expect(duplex.sheets, 4);
+      expect(pdfOutcomeDetail(duplex), '— 4 feuilles · A3 · recto-verso, 52\u00a0Mo');
+      const odd = PdfOutcome(path: '/o/d.pdf', pageCount: 3, bytes: 1000000, paper: 'A4', duplex: true);
+      expect(odd.sheets, 2);
+      const simplex = PdfOutcome(path: '/o/d.pdf', pageCount: 1, bytes: 1000000, paper: 'A4', duplex: false);
+      expect(pdfOutcomeDetail(simplex), '— 1 feuille · A4, 1\u00a0Mo');
+      const empty = PdfOutcome(path: '/o/d.pdf', pageCount: 0, bytes: 0, paper: 'A4', duplex: false);
+      expect(pdfOutcomeDetail(empty), '— 0 feuille · A4, 0\u00a0Mo');
+    });
+
+    test('AC-6 - zipNote and step title', () {
+      expect(zipNote(71), 'ZIP · 71 fichiers');
+      expect(zipNote(1), 'ZIP · 1 fichier');
+      expect(stepTitle(ForgeStep.zip), 'Fichiers de sortie');
     });
   });
 }
