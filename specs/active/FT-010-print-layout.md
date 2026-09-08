@@ -12,7 +12,7 @@ updated: 2026-09-08
 started: 2026-09-08
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P5
 ---
 
 # FT-010 : Moteur de mise en page d'impression (pur)
@@ -77,7 +77,7 @@ en points et dessiner.
 | `PaperSize` | `tabloid` | 279.4 × 431.8 | | AC-1 |
 | `Bleed` | `none` / `mm1` / `mm2` / `mm3` | 0 / 1 / 2 / 3 mm | tuile = carte + 2 × b ; **défaut `mm1`** (Proxxied) | AC-1, AC-2 |
 | Marge | minimale | **4 mm** | constante ; tout ce qui ne tient pas dans `papier − 2 × 4 mm` réduit la grille (Letter + 1 mm laisse 4.7 mm : passe) | AC-1 |
-| `Orientation` | `portrait` / `landscape` | | **calculée** : celle qui place le plus de cartes ; `portrait` à égalité. Ex. A4 à 3 mm : portrait 2 × 3 = 6, paysage 4 × 2 = 8 → paysage | AC-1 |
+| `PageOrientation` | `portrait` / `landscape` | | **calculée** : celle qui place le plus de cartes ; `portrait` à égalité. Ex. A4 à 3 mm : portrait 2 × 3 = 6, paysage 4 × 2 = 8 → paysage ; **A3 à 0–2 mm : paysage 6 × 3 = 18** (Proxxied : 4 × 4 = 16). `grid(..., orientation:)` permet de forcer le sens (oracle Proxxied en test ; pas exposé en V1) | AC-1 |
 | `PageGrid` | `columns`, `rows` | `floor((L − 8) / tuile)` | bloc **centré** : `originX = (L − columns × tuile) / 2`, idem y | AC-1 |
 | `PageGrid` | grille nulle | `columns == 0 \|\| rows == 0` | impossible avec les 4 papiers et les 4 fonds perdus (min : Letter 3 mm paysage 3 × 2) ; le planificateur lève `ArgumentError` par sécurité | AC-1 |
 | `PrintSlot` | `tile` / `card` | `card = tile` inset de `b` | | AC-2 |
@@ -111,13 +111,35 @@ en points et dessiner.
 
 - [ ] AC-1 Grille : `PrintPlanner.grid(paper, bleed)` donne, avec orientation et origine centrée :
   A4 0 mm → 3 × 3 portrait, origine (10.5, 16.5) ; A4 3 mm → 4 × 2 **paysage** (page 297 × 210), 8 cartes ;
-  A3 1 mm → 4 × 4 portrait, origine **(18.5, 30)** et abscisses de tuiles 18.5 / 83.5 / 148.5 / 213.5 (= Proxxied 52.44 / 236.70 / 420.96 / 605.22 pt) ; A3 3 mm → 4 × 4 ;
+  A3 1 mm → **6 × 3 paysage** (page 420 × 297), 18 cartes, origine (15, 13.5) ; A3 3 mm → 4 × 4 portrait ;
+  A3 1 mm **forcé portrait** → 4 × 4, origine **(18.5, 30)** et abscisses de tuiles 18.5 / 83.5 / 148.5 / 213.5 (= Proxxied 52.44 / 236.70 / 420.96 / 605.22 pt) ;
   Letter 1 mm → 3 × 3 portrait ; Letter 2 mm → 4 × 2 paysage ; Letter 3 mm → 3 × 2 portrait (égalité 6/6 → portrait) ;
-  Tabloid 0 mm → 4 × 4 ; Tabloid 3 mm → 3 × 4 portrait (égalité 12/12 → portrait).
-- [ ] AC-2 Tuile et carte : A3 1 mm, emplacement (c = 1, r = 0) → tuile (83.5, 30, 65, 90), carte (84.5, 31, 63, 88) ; à 0 mm tuile == carte.
+  Tabloid 0–1 mm → 6 × 3 paysage ; Tabloid 2 mm → 4 × 4 ; Tabloid 3 mm → 3 × 4 portrait (égalité 12/12 → portrait).
+  Table complète des 16 combinaisons (calculée, vérifiée par les tests) :
+
+  | Papier | Fond perdu | Grille | Cartes / page |
+  |---|---|---|---|
+  | A4 | 0 mm | 3 × 3 portrait | **9** |
+  | A4 | 1 mm | 3 × 3 portrait | **9** |
+  | A4 | 2 mm | 3 × 3 portrait | **9** |
+  | A4 | 3 mm | 4 × 2 paysage | **8** |
+  | A3 | 0 mm | 6 × 3 paysage | **18** |
+  | A3 | 1 mm | 6 × 3 paysage | **18** |
+  | A3 | 2 mm | 6 × 3 paysage | **18** |
+  | A3 | 3 mm | 4 × 4 portrait | **16** |
+  | Letter | 0 mm | 3 × 3 portrait | **9** |
+  | Letter | 1 mm | 3 × 3 portrait | **9** |
+  | Letter | 2 mm | 4 × 2 paysage | **8** |
+  | Letter | 3 mm | 3 × 2 portrait | **6** |
+  | Tabloid | 0 mm | 6 × 3 paysage | **18** |
+  | Tabloid | 1 mm | 6 × 3 paysage | **18** |
+  | Tabloid | 2 mm | 4 × 4 portrait | **16** |
+  | Tabloid | 3 mm | 3 × 4 portrait | **12** |
+
+- [ ] AC-2 Tuile et carte : A3 1 mm forcé portrait, emplacement (c = 1, r = 0) → tuile (83.5, 30, 65, 90), carte (84.5, 31, 63, 88) ; à 0 mm tuile == carte.
 - [ ] AC-3 Séquence simplex : `4 Bolt + 1 DFC + 1 Ring` sur A4 0 mm → une page de 7 emplacements dans l'ordre Bolt ×4, DFC recto, DFC verso, Ring (ligne par ligne) ; 13 cartes simples → 2 pages (9 + 4), aucune page vide ; deux lignes `Bolt` (3 + 1) → 4 exemplaires consécutifs ; une carte résolue sans image est ignorée ; `cardCount` = exemplaires physiques.
-- [ ] AC-4 Duplex : A3 1 mm bord long, 17 cartes dont une DFC au 6ᵉ rang (c = 1, r = 1) → 4 pages [recto, verso, recto, verso], le verso de la DFC en (c = **2**, r = 1) de la page 2, les 15 autres emplacements de la page 2 portent `backImagePath` quand il est fourni et sont vides sinon ; la page 4 (verso de la 17ᵉ carte seule) est émise avec 1 emplacement ; `label` = « Verso » sur les pages 2 et 4, `null` sur 1 et 3. Bord court sur le même cas → verso en (c = 1, r = **2**). A4 3 mm (paysage 4 × 2) bord long, DFC en (c = 0, r = 0) → verso en (c = 0, r = **1**).
-- [ ] AC-5 Traits : A3 1 mm, réglage `back`, duplex → page recto sans trait, page verso avec verticaux en x = 19.5, 82.5, 84.5, 147.5, 149.5, 212.5, 214.5, 277.5, chacun en deux segments `(x, 0)→(x, 31)` et `(x, 389)→(x, 420)`, et horizontaux en y = 31, 119, 121, 209, 211, 299, 301, 389 en segments `(0, y)→(19.5, y)` et `(277.5, y)→(297, y)` — 32 segments ; A4 0 mm simplex `back` → traits sur l'unique page, verticaux **dédoublonnés** en x = 10.5, 73.5, 136.5, 199.5 ; `both` → sur toutes les pages ; `none` → aucun.
+- [ ] AC-4 Duplex : A4 1 mm (3 × 3 portrait) bord long, 10 cartes dont une DFC au 1ᵉʳ rang (c = 0, r = 0) → 4 pages [recto, verso, recto, verso], le verso de la DFC en (c = **2**, r = 0) de la page 2, les 8 autres emplacements de la page 2 portent `backImagePath` quand il est fourni et sont vides sinon ; la page 4 (verso de la 10ᵉ carte seule) est émise avec 1 emplacement en (2, 0) ; `label` = « Verso » sur les pages 2 et 4, `null` sur 1 et 3. Bord court sur le même cas → verso en (c = 0, r = **2**). A4 3 mm (paysage 4 × 2) bord long → verso en (c = 0, r = **1**) ; bord court → (c = **3**, r = 0).
+- [ ] AC-5 Traits : A3 1 mm (paysage 6 × 3, origine (15, 13.5)), réglage `back`, duplex → page recto sans trait, page verso avec verticaux en x = 16, 79, 81, 144, 146, 209, 211, 274, 276, 339, 341, 404, chacun en deux segments `(x, 0)→(x, 14.5)` et `(x, 282.5)→(x, 297)`, et horizontaux en y = 14.5, 102.5, 104.5, 192.5, 194.5, 282.5 en segments `(0, y)→(16, y)` et `(404, y)→(420, y)` — **36 segments** ; A4 0 mm simplex `back` → traits sur l'unique page, verticaux **dédoublonnés** en x = 10.5, 73.5, 136.5, 199.5 et horizontaux en y = 16.5, 104.5, 192.5, 280.5 (16 segments) ; `both` → sur toutes les pages ; `none` → aucun.
 - [ ] AC-6 Couleur de fond perdu : carte `border_color: white` → `BorderColor.white` ; `borderless` → `black` ; absent → `black` ; dos par défaut → `black` ; `ScryfallResolver` renseigne `ResolvedCard.borderColor` depuis la fixture (`collection_with_not_found.json` porte un `white`).
 - [ ] AC-7 Réglages : `PrintSettings()` = A3, 1 mm, bord long, traits `back`, pas de dos ; `ForgeSettings` porte `output = both` et `print` par défaut, `copyWith` les propage ; `ZipPlanner` inchangé après extraction de `mergedQuantities` (suite FT-006 verte).
 - [ ] AC-8 Pureté : `domain/` sans `http` / `dart:io` / Flutter (garde FT-001).
@@ -165,7 +187,7 @@ PrintPlan plan({
   required Map<(CardKey, FaceSide), String> images,
   required PrintSettings settings,
 });
-static PageGrid grid(PaperSize paper, Bleed bleed);
+static PageGrid grid(PaperSize paper, Bleed bleed, {PageOrientation? orientation});
 ```
 
 ### Repère
@@ -258,6 +280,7 @@ Feature: Bleed colour
 | 2026-09-08 | Mémoire : carte 63.5 × 88.9 mm, marge 5 mm, grille 3 × 3 fixe | 63 × 88 (officielle, Proxxied), marge 4 mm, grille **calculée** avec orientation automatique | variantes, AC-1 |
 | 2026-09-08 | Mémoire : fond perdu « par extension de bordure » dans le bitmap | rectangle de la couleur de bordure Scryfall **sous** l'image (pur, sans traitement d'image) ; corners transparents composés sur cette couleur en FT-011 | variantes, AC-6 |
 | 2026-09-08 | Mémoire : package `pdf` | écrivain PDF maison, `image` seule (FT-011) | Hors scope |
+| 2026-09-08 | Spec P2 : « A3 → 4 × 4 portrait comme Proxxied » | la règle « le plus de cartes » donne **6 × 3 paysage = 18** sur A3 à 0–2 mm et Tabloid à 0–1 mm (vu au premier passage des tests) ; règle conservée (12,5 % de papier en moins), Proxxied reproductible via `orientation:` forcé ; un réglage d'orientation reste possible en FT-012 si l'usage le réclame | AC-1, AC-4, AC-5, tests |
 
 ## Registre des dettes
 
