@@ -189,4 +189,99 @@ void main() {
       expect(calls, 3);
     });
   });
+
+  group('printings (FT-008)', () {
+    const oracle = '391978f6-0bbc-41e8-9246-f7d0e21c7900';
+    String printingsBody() =>
+        File('test/fixtures/scryfall/printings_nadiers_nightblade.json')
+            .readAsStringSync();
+
+    test('AC-1 - Request shape and real decoding', () async {
+      http.Request? seen;
+      final client = MockClient((request) async {
+        seen = request;
+        return okJson(printingsBody());
+      });
+
+      final printings = await gateway(client).printings(oracle);
+
+      expect(seen!.method, 'GET');
+      expect(seen!.url.host, 'api.scryfall.com');
+      expect(seen!.url.path, '/cards/search');
+      expect(seen!.url.queryParameters, {
+        'q': 'oracleid:$oracle',
+        'unique': 'prints',
+        'order': 'released',
+        'dir': 'asc',
+        'include_multilingual': 'true',
+      });
+      expect(seen!.headers['User-Agent'], startsWith('proxyforge/'));
+      expect(printings, hasLength(37));
+      expect(printings.first.set, 'cmr');
+      expect(printings.first.number, '136');
+      expect(printings.first.lang, 'en');
+      expect(printings.first.artist, 'Randy Vargas');
+    });
+
+    test('AC-1 - Pagination follows next_page', () async {
+      final requested = <Uri>[];
+      final page1 = jsonDecode(printingsBody()) as Map<String, Object?>;
+      final data = (page1['data'] as List);
+      final first = {
+        ...page1,
+        'data': data.sublist(0, 20),
+        'has_more': true,
+        'next_page': 'https://api.scryfall.com/cards/search?page=2&q=x',
+      };
+      final second = {...page1, 'data': data.sublist(20), 'has_more': false};
+      final client = MockClient((request) async {
+        requested.add(request.url);
+        return okJson(
+          jsonEncode(
+            request.url.queryParameters['page'] == '2' ? second : first,
+          ),
+        );
+      });
+
+      final printings = await gateway(client).printings(oracle);
+
+      expect(printings, hasLength(37));
+      expect(requested, hasLength(2));
+      expect(
+        requested[1],
+        Uri.parse('https://api.scryfall.com/cards/search?page=2&q=x'),
+      );
+    });
+
+    test('AC-1 - Nothing found is an empty list, not an error', () async {
+      final client = MockClient(
+        (_) async => http.Response(
+          jsonEncode({
+            'object': 'error',
+            'code': 'not_found',
+            'status': 404,
+            'details': 'no cards',
+          }),
+          404,
+          headers: const {'content-type': 'application/json; charset=utf-8'},
+        ),
+      );
+
+      expect(await gateway(client).printings(oracle), isEmpty);
+    });
+
+    test('AC-1 - Other rejections still throw', () async {
+      final client = MockClient(
+        (_) async => http.Response(
+          '{"object":"error","code":"bad_request","status":400,"details":"bad"}',
+          400,
+        ),
+      );
+
+      await expectLater(
+        gateway(client).printings(oracle),
+        throwsA(const ScryfallRejected(status: 400, details: 'bad')),
+      );
+    });
+  });
 }

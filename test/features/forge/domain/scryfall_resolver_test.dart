@@ -200,4 +200,29 @@ void main() {
       throwsA(const ScryfallNetworkError(attempts: 3, timeoutSeconds: 30)),
     );
   });
+
+  test('AC-4 (FT-008) - Resolved cards carry their oracle id', () async {
+    final g = FakeGateway([
+      CollectionResponse(cards: [boltCard], notFound: const []),
+    ]);
+
+    final result = await resolver(g).resolve([bolt]);
+
+    expect(
+      result.resolved[const CardKey('2ed-162')]!.oracleId,
+      boltCard['oracle_id'],
+    );
+    expect(boltCard['oracle_id'], isNotNull);
+  });
+
+  test('AC-4 (FT-008) - Missing oracle id is null', () async {
+    final stripped = {...boltCard}..remove('oracle_id');
+    final g = FakeGateway([
+      CollectionResponse(cards: [stripped], notFound: const []),
+    ]);
+
+    final result = await resolver(g).resolve([bolt]);
+
+    expect(result.resolved[const CardKey('2ed-162')]!.oracleId, isNull);
+  });
 }
