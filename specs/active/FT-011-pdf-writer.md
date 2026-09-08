@@ -1,7 +1,7 @@
 ---
 id: FT-011
 title: "Écrivain PDF maison — PdfWriter, aplatissement PNG → JPEG en isolates, sorties ZIP / PDF / les deux, Terminé à deux fichiers"
-status: active
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-002 (contrat ForgeEvent, ForgeOutcome)"
 created: 2026-09-08
 updated: 2026-09-08
 started: 2026-09-08
-completed:
+completed: 2026-09-08
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P7
 ---
 
 # FT-011 : Écrivain PDF maison
@@ -24,7 +24,7 @@ l'écrit sur disque : un PDF imprimable, produit par Forger **à côté** du ZIP
 Proxxied selon `ForgeSettings.output` (défaut « les deux »).
 
 Décision utilisateur du 2026-09-08 : dépendance **`image` seule** (ajoutée ici,
-`^4.5.4`), **pas** de package `pdf` — un PDF fait d'images JPEG, de traits et
+`^4.9.2`), **pas** de package `pdf` — un PDF fait d'images JPEG, de traits et
 d'un libellé tient en quelques centaines de lignes bien spécifiées et
 s'écrit en flux. Mesures du 2026-09-08 (`image`, cette machine) : image brute
 745 × 1040 → 0,23 s ; upscalée ×4 2980 × 4160 → 3,5 s sur un cœur, **0,85 s
@@ -50,7 +50,7 @@ sorties attendues sont arrivées et expose `ForgeOutcome.zip` / `.pdf`.
 
 | Rang | Source | Référence | Notes d'usage |
 |------|--------|-----------|---------------|
-| 1 | Spec active | `specs/active/FT-011-pdf-writer.md` | Source de vérité |
+| 1 | Spec | `specs/done/FT-011-pdf-writer.md` | Source de vérité |
 | 2 | Décision produit | échange du 2026-09-08 (image seule, PDF maison, sortie réglable) | Intention |
 | 3 | UX / maquette | `N/A` ici (FT-012) ; FT-002 pour l'écran existant | aucun nouvel état visuel |
 | 4 | Ref de chantier | `refs/print-layout/proxxied-a3-anatomie.md` (structure du PDF Proxxied : DCTDecode, objets images partagés, Helvetica 12 pt) | |
@@ -101,12 +101,12 @@ consigné en dette.
 
 ## Critères d'acceptation
 
-- [ ] AC-1 Orchestrateur : `both` → `…, ZipStarted, ZipCompleted, PdfStarted, PdfProgress, PdfCompleted`, writer appelé avec `/out/deck.pdf` et un plan dont la grille vient de `settings.print` (défaut A3 → 6 × 3 paysage) et dont le premier emplacement pointe l'image upscalée ; `zip` → aucun événement Pdf ; `pdf` → aucun événement Zip et `ZipWriter` non appelé ; échec du writer → `Failed(OutputWriteFailed('/out/deck.pdf'))` ; aucune carte résolue → `PdfCompleted(pageCount 0, bytes 0)` sans appel au writer.
-- [ ] AC-2 Aplatissement : un PNG RGBA 4 × 4 au coin transparent devient un JPEG de mêmes dimensions dont le coin est la couleur de fond (noir → composantes < 40, blanc → > 215) et le centre reste rouge ; un JPEG est rendu octet pour octet ; un fichier non image lève `FormatException`.
-- [ ] AC-3 Writer : sur un plan de 2 pages (recto 3 emplacements, verso : un dos DFC, un dos par défaut JPEG, un vide) à 1 mm : fichier `%PDF-1.4` … `%%EOF`, 2 objets `/Type /Page`, autant d'objets `/Subtype /Image … /DCTDecode` que de couples (chemin, couleur) distincts, autant de `Do` et de `re f` que d'emplacements non vides, un seul `(Verso) Tj`, table `xref` dont chaque décalage tombe sur `N 0 obj` ; `onProgress` appelé `total` fois ; réécriture sur un fichier existant ; à 0 mm aucun `re f` ; image illisible → exception et pas de `.part` résiduel.
-- [ ] AC-4 Cubit : `both` → après `ZipCompleted` la phase reste `running` et l'étape 5 active ; `PdfProgress(3, 60)` → détail `PDF · 3 / 60 images` ; `PdfCompleted` → `done`, `outcome.zip` et `outcome.pdf` renseignés, étape 5 done ; réglage `zip` → `done` dès `ZipCompleted`, `outcome.pdf` nul.
-- [ ] AC-5 Bannière : avec ZIP, rendu identique (nom du ZIP, fichiers, poids) ; sans ZIP, nom du PDF et pages.
-- [ ] AC-6 Pureté : `domain/` sans `image`, `dart:io`, Flutter (garde) — `image` n'est importé que sous `data/pdf/`.
+- [x] AC-1 Orchestrateur : `both` → `…, ZipStarted, ZipCompleted, PdfStarted, PdfProgress, PdfCompleted`, writer appelé avec `/out/deck.pdf` et un plan dont la grille vient de `settings.print` (défaut A3 → 6 × 3 paysage) et dont le premier emplacement pointe l'image upscalée ; `zip` → aucun événement Pdf ; `pdf` → aucun événement Zip et `ZipWriter` non appelé ; échec du writer → `Failed(OutputWriteFailed('/out/deck.pdf'))` ; aucune carte résolue → `PdfCompleted(pageCount 0, bytes 0)` sans appel au writer.
+- [x] AC-2 Aplatissement : un PNG RGBA 4 × 4 au coin transparent devient un JPEG de mêmes dimensions dont le coin est la couleur de fond (noir → composantes < 40, blanc → > 215) et le centre reste rouge ; un JPEG est rendu octet pour octet ; un fichier non image lève `FormatException`.
+- [x] AC-3 Writer : sur un plan de 2 pages (recto 3 emplacements, verso : un dos DFC, un dos par défaut JPEG, un vide) à 1 mm : fichier `%PDF-1.4` … `%%EOF`, 2 objets `/Type /Page`, autant d'objets `/Subtype /Image … /DCTDecode` que de couples (chemin, couleur) distincts, autant de `Do` et de `re f` que d'emplacements non vides, un seul `(Verso) Tj`, table `xref` dont chaque décalage tombe sur `N 0 obj` ; `onProgress` appelé `total` fois ; réécriture sur un fichier existant ; à 0 mm aucun `re f` ; image illisible → exception et pas de `.part` résiduel.
+- [x] AC-4 Cubit : `both` → après `ZipCompleted` la phase reste `running` et l'étape 5 active ; `PdfProgress(3, 60)` → détail `PDF · 3 / 60 images` ; `PdfCompleted` → `done`, `outcome.zip` et `outcome.pdf` renseignés, étape 5 done ; réglage `zip` → `done` dès `ZipCompleted`, `outcome.pdf` nul.
+- [x] AC-5 Bannière : avec ZIP, rendu identique (nom du ZIP, fichiers, poids) ; sans ZIP, nom du PDF et pages.
+- [x] AC-6 Pureté : `domain/` sans `image`, `dart:io`, Flutter (garde) — `image` n'est importé que sous `data/pdf/`.
 
 ## Cible de convergence
 
@@ -258,19 +258,51 @@ Feature: ForgeCubit outputs
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
-- [ ] Design canonique figé ou `N/A`
-- [ ] QA exécutée (dont un PDF réel écrit depuis le cache Scryfall et rendu page par page)
+- [x] `dart format .`
+- [x] `flutter analyze`
+- [x] `flutter test`
+- [x] Design canonique figé ou `N/A`
+- [x] QA exécutée (dont un PDF réel écrit depuis le cache Scryfall et rendu page par page)
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-09-08 | GO | aucun — 6/6 ACs, 208 tests verts (+13 : 5 orchestrateur, 3 aplatisseur, 3 writer, 3 Cubit ; bannière et garde étendues), build macOS vert, deux PDF réels rendus et relus par pypdf | `7d01b91` |
 
 ### Preuves collées
+
+```
+$ dart format .
+Formatted 120 files (0 changed) in 0.32 seconds.
+$ flutter analyze
+No issues found! (ran in 3.4s)
+$ flutter test
+00:04 +208: All tests passed!
+$ flutter build macos --debug
+✓ Built build/macos/Build/Products/Debug/proxyforge.app
+```
+
+Run réel (script jetable `plans/pdf-writer/real_pdf.dart`, 22 cartes du cache
+Scryfall dont 3 DFC, quantités 1–2 → 27 exemplaires, images brutes 745 × 1040) :
+
+```
+a3-duplex  : 6×3 landscape, 27 cartes, 4 pages, 9.5 Mo,  906 ms, progression 25/25
+a4-simplex : 3×3 portrait,  27 cartes, 4 pages, 9.5 Mo,  828 ms, progression 25/25
+pypdf      : 4 pages, MediaBox 1190.55 × 841.89 pt (A3 paysage), 25 objets image
+             distincts pour 54 emplacements — lecture sans erreur
+```
+
+Rendu PDFKit des pages (vérifié à l'œil) : fond perdu noir de 1 mm entre les
+tuiles, blanc autour de la carte déclarée `white` ; page verso = miroir **en
+lignes** (bord long en paysage), dos des DFC sous leurs rectos, emplacements
+sans dos laissés blancs, traits aux bords de carte dans les marges seulement,
+« Verso » sous la première colonne ; A4 simple face : recto/verso adjacents, un
+trait par frontière à 0 mm.
+
+**Fait pour FT-012** : la conversion est loin d'être le goulot (0,9 s pour 25
+images brutes ; ~50 s attendus pour 60 images upscalées ×4) — l'étape 5 peut
+garder une progression simple.
 
 ## Hors scope
 
