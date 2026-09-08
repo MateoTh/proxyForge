@@ -132,7 +132,10 @@ class _PrintingTileState extends State<PrintingTile> {
                       ),
                     ),
                     if (label != null)
-                      Flexible(
+                      // L'étiquette reste entière (≤ 100 px), c'est l'artiste
+                      // qui s'ellipse — comme la maquette.
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 100),
                         child: Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 6,
