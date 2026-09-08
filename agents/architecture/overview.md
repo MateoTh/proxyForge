@@ -114,5 +114,5 @@ Entitlement macOS `network.client`. Rien d'autre sans spec.
 | Cache disque + téléchargement (`DiskImageCache`, clé + face) | FT-004 |
 | ZIP + nommage (`ZipPlanner` pur + `ArchiveZipWriter`) | FT-006 |
 | Orchestrateur (`ForgeOrchestrator` pur) + upscale (`ProcessUpscaleRunner`, `TempWorkspace`) | FT-007 |
-| Catalogue des impressions (Scryfall `unique=prints`), réécriture de decklist | FT-008 — en cours |
-| Écran Aperçu (choix d'artwork avant Forger) | FT-009 — maquette à produire (`refs/proxyforge/PROMPT-CLAUDE-DESIGN-apercu.md`) |
+| Catalogue des impressions (`PrintingCatalog` pur, `HttpScryfallGateway.printings`), réécriture de decklist | FT-008 |
+| Écran Aperçu (choix d'artwork avant Forger) | FT-009 — maquette à produire (`refs/proxyforge/PROMPT-CLAUDE-DESIGN-apercu.md`) ; cadrage : impressions à la demande, anglais d'abord (Forest = 865 variantes / 44 s en multilingue) |
