@@ -2,14 +2,19 @@ import 'dart:async';
 
 import 'package:mocktail/mocktail.dart';
 import 'package:proxyforge/features/forge/domain/models/cache_stats.dart';
+import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
+import 'package:proxyforge/features/forge/domain/models/printing.dart';
+import 'package:proxyforge/features/forge/domain/models/resolved_card.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/upscayl_status.dart';
 import 'package:proxyforge/features/forge/domain/pipeline/forge_event.dart';
 import 'package:proxyforge/features/forge/domain/pipeline/forge_request.dart';
 import 'package:proxyforge/features/forge/domain/ports/cache_inspector.dart';
+import 'package:proxyforge/features/forge/domain/ports/card_resolver.dart';
 import 'package:proxyforge/features/forge/domain/ports/file_revealer.dart';
 import 'package:proxyforge/features/forge/domain/ports/forge_pipeline.dart';
 import 'package:proxyforge/features/forge/domain/ports/pickers.dart';
+import 'package:proxyforge/features/forge/domain/ports/printings_gateway.dart';
 import 'package:proxyforge/features/forge/domain/ports/upscayl_locator.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
 
@@ -51,6 +56,10 @@ class MockDecklistPicker extends Mock implements DecklistPicker {}
 
 class MockPathPicker extends Mock implements PathPicker {}
 
+class MockCardResolver extends Mock implements CardResolver {}
+
+class MockPrintingsGateway extends Mock implements PrintingsGateway {}
+
 const detectedUpscayl = UpscaylDetected(
   path: '/Applications/Upscayl.app',
   binaryPath: '/Applications/Upscayl.app/Contents/Resources/bin/upscayl-bin',
@@ -70,8 +79,16 @@ const sampleCache = CacheStats(
 /// Tous les ports sont accessibles pour `verify`.
 class ForgeHarness {
   ForgeHarness({UpscaylStatus upscayl = detectedUpscayl}) {
+    registerFallbackValue(<DeckEntry>[]);
     when(() => locator.detect(override: any(named: 'override')))
         .thenAnswer((_) async => upscayl);
+    when(
+      () => resolver.resolve(any(), onProgress: any(named: 'onProgress')),
+    ).thenAnswer((_) async => const ResolveResult(resolved: {}, notFound: []));
+    when(
+      () =>
+          printings.printings(any(), multilingual: any(named: 'multilingual')),
+    ).thenAnswer((_) async => const <Printing>[]);
     when(() => cache.stats()).thenAnswer((_) async => sampleCache);
     when(() => cache.clear()).thenAnswer((_) async {});
     when(() => revealer.reveal(any())).thenAnswer((_) async {});
@@ -83,6 +100,8 @@ class ForgeHarness {
   final revealer = MockFileRevealer();
   final decklistPicker = MockDecklistPicker();
   final pathPicker = MockPathPicker();
+  final resolver = MockCardResolver();
+  final printings = MockPrintingsGateway();
 
   ForgeCubit build() => ForgeCubit(
     pipeline: pipeline,

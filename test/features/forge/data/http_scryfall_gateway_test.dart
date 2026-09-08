@@ -223,6 +223,22 @@ void main() {
       expect(printings.first.artist, 'Randy Vargas');
     });
 
+    test('FT-009 - multilingual false omits include_multilingual', () async {
+      http.Request? seen;
+      final client = MockClient((request) async {
+        seen = request;
+        return okJson(printingsBody());
+      });
+
+      await gateway(client).printings(oracle, multilingual: false);
+
+      expect(
+        seen!.url.queryParameters.containsKey('include_multilingual'),
+        isFalse,
+      );
+      expect(seen!.url.queryParameters['unique'], 'prints');
+    });
+
     test('AC-1 - Pagination follows next_page', () async {
       final requested = <Uri>[];
       final page1 = jsonDecode(printingsBody()) as Map<String, Object?>;

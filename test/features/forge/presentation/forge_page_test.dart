@@ -1,12 +1,19 @@
 import 'package:bloc_test/bloc_test.dart';
+
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:proxyforge/features/forge/domain/models/decklist_parse_result.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_failure.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
+import 'package:proxyforge/features/forge/domain/models/printing.dart';
+import 'package:proxyforge/features/forge/domain/pipeline/forge_event.dart'
+    show NotFoundCard, UpscaleSkipReason;
+import 'package:proxyforge/features/forge/presentation/widgets/card_tile.dart';
+import 'package:proxyforge/features/forge/presentation/widgets/skeleton.dart';
 import 'package:proxyforge/features/forge/domain/models/upscayl_status.dart';
-import 'package:proxyforge/features/forge/domain/pipeline/forge_event.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
 import 'package:proxyforge/features/forge/presentation/forge_keys.dart';
@@ -14,9 +21,81 @@ import 'package:proxyforge/features/forge/presentation/forge_page.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_colors.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_theme.dart';
 
+import '../../../support/fixtures.dart';
 import '../../../support/forge_fakes.dart';
 
 class MockForgeCubit extends MockCubit<ForgeState> implements ForgeCubit {}
+
+/// PNG 1×1 transparent : vignette factice pour ne pas toucher le réseau.
+final Uint8List kTransparentImage = Uint8List.fromList(const [
+  0x89,
+  0x50,
+  0x4E,
+  0x47,
+  0x0D,
+  0x0A,
+  0x1A,
+  0x0A,
+  0x00,
+  0x00,
+  0x00,
+  0x0D,
+  0x49,
+  0x48,
+  0x44,
+  0x52,
+  0x00,
+  0x00,
+  0x00,
+  0x01,
+  0x00,
+  0x00,
+  0x00,
+  0x01,
+  0x08,
+  0x06,
+  0x00,
+  0x00,
+  0x00,
+  0x1F,
+  0x15,
+  0xC4,
+  0x89,
+  0x00,
+  0x00,
+  0x00,
+  0x0A,
+  0x49,
+  0x44,
+  0x41,
+  0x54,
+  0x78,
+  0x9C,
+  0x63,
+  0x00,
+  0x01,
+  0x00,
+  0x00,
+  0x05,
+  0x00,
+  0x01,
+  0x0D,
+  0x0A,
+  0x2D,
+  0xB4,
+  0x00,
+  0x00,
+  0x00,
+  0x00,
+  0x49,
+  0x45,
+  0x4E,
+  0x44,
+  0xAE,
+  0x42,
+  0x60,
+  0x82,
+]);
 
 const _windowSize = Size(960, 680);
 
@@ -407,5 +486,240 @@ void main() {
     expect(find.textContaining('/out/deck.zip'), findsOneWidget);
     expect(find.textContaining('Disk full'), findsOneWidget);
     expect(find.text('Réessayer'), findsOneWidget);
+  });
+
+  group('Aperçu (FT-009)', () {
+    final thumb = Uri.parse('https://c/normal/x.jpg');
+    PreviewCard card(
+      String key,
+      String name, {
+      String? original,
+      int qty = 1,
+      bool dfc = false,
+      String? oracle = 'O',
+    }) {
+      final parts = key.split('-');
+      return PreviewCard(
+        key: CardKey(key),
+        originalKey: CardKey(original ?? key),
+        name: name,
+        set: parts[0],
+        number: parts.sublist(1).join('-'),
+        qty: qty,
+        dfc: dfc,
+        thumbnailUrl: thumb,
+        oracleId: oracle,
+      );
+    }
+
+    List<Printing> nadier() => [
+      for (final c
+          in scryfallFixture('printings_nadiers_nightblade')['data'] as List)
+        Printing.fromJson((c as Map).cast<String, Object?>())!,
+    ];
+    final cards = [
+      card('cmm-641', 'Lightning Bolt', original: '2ed-162', qty: 4),
+      card('isd-51', 'Delver of Secrets // Insectile Aberration', dfc: true),
+      card('otj-211', 'Kambal, Profiteering Mayor', oracle: null),
+    ];
+    final preview = PreviewState(
+      summary: const RunSummary(lineCount: 68, cardCount: 71),
+      cards: cards,
+      warnings: const ForgeWarnings(
+        unrecognized: [
+          UnrecognizedLine(lineNumber: 1, raw: 'Deck'),
+          UnrecognizedLine(lineNumber: 9, raw: 'Sideboard'),
+        ],
+        notFound: [
+          NotFoundCard(
+            name: 'Slaughter Specialist',
+            setCode: 'pmid',
+            number: '122p',
+          ),
+        ],
+      ),
+    );
+    ForgeState previewState([PreviewState? p]) => _idle.copyWith(
+      phase: ForgePhase.preview,
+      input: const FileDecklist(name: 'deck-test.txt', text: '…'),
+      preview: p ?? preview,
+    );
+
+    testWidgets('AC-1 - Repos shows the preview button next to Forger', (
+      tester,
+    ) async {
+      await setWindow(tester);
+      await _pumpState(tester, _idle);
+      expect(find.text('Aperçu des cartes'), findsOneWidget);
+      expect(_isEnabled(tester, find.text('Aperçu des cartes')), isFalse);
+
+      await _pumpState(
+        tester,
+        _idle.copyWith(input: const PastedDecklist('1 Sol Ring (C21) 263')),
+      );
+      expect(_isEnabled(tester, find.text('Aperçu des cartes')), isTrue);
+
+      await _pumpState(tester, _running);
+      expect(find.text('Aperçu des cartes'), findsNothing);
+    });
+
+    testWidgets('AC-2 - Grid copy', (tester) async {
+      await setWindow(tester);
+      await _pumpState(tester, previewState());
+
+      for (final copy in [
+        'deck-test.txt',
+        '— 68 lignes, 71 cartes',
+        'Lightning Bolt',
+        'CMM 641',
+        '×4',
+        'Delver of Secrets // Insectile Aberration',
+        'ISD 51',
+        'Kambal, Profiteering Mayor',
+        'OTJ 211',
+        '1 carte modifiée',
+        'Retour',
+        'Forger',
+      ]) {
+        expect(find.text(copy), findsOneWidget, reason: copy);
+      }
+      expect(find.byType(DfcBadge), findsOneWidget);
+      expect(find.byType(ModifiedDot), findsOneWidget);
+      expect(find.byType(CardTile), findsNWidgets(3));
+      expect(find.text('Réglages…'), findsNothing);
+      expect(
+        find.byTooltip("Pas d'autres impressions connues"),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('AC-2 - Loading shows skeletons', (tester) async {
+      await setWindow(tester);
+      await _pumpState(
+        tester,
+        previewState(
+          PreviewState(
+            summary: const RunSummary(lineCount: 3, cardCount: 3),
+            loading: true,
+            skeletonCount: 3,
+          ),
+        ),
+      );
+
+      expect(find.byType(SkeletonTile), findsNWidgets(3));
+      expect(find.byType(CardTile), findsNothing);
+      expect(find.text('Forger'), findsOneWidget);
+    });
+
+    testWidgets('AC-7 - Warnings bar summary, expand, plural, hidden', (
+      tester,
+    ) async {
+      await setWindow(tester);
+      await _pumpState(tester, previewState());
+      expect(find.text('Avertissements'), findsOneWidget);
+      expect(find.text('(3)'), findsOneWidget);
+      expect(
+        find.text('— 2 lignes non reconnues, 1 introuvable'),
+        findsOneWidget,
+      );
+      expect(find.text('Lignes non reconnues'), findsNothing);
+
+      await tester.tap(find.text('Avertissements'));
+      await tester.pump();
+      expect(find.text('Lignes non reconnues'), findsOneWidget);
+      expect(find.text('Deck'), findsOneWidget);
+
+      await _pumpState(
+        tester,
+        previewState(
+          preview.copyWith(
+            warnings: const ForgeWarnings(
+              unrecognized: [UnrecognizedLine(lineNumber: 1, raw: 'Deck')],
+            ),
+          ),
+        ),
+      );
+      expect(find.text('— 1 ligne non reconnue'), findsOneWidget);
+
+      await _pumpState(
+        tester,
+        previewState(preview.copyWith(warnings: const ForgeWarnings())),
+      );
+      expect(find.text('Avertissements'), findsNothing);
+    });
+
+    testWidgets('AC-3 - Panel states', (tester) async {
+      await setWindow(tester);
+      await _pumpState(
+        tester,
+        previewState(
+          preview.copyWith(
+            open: const CardKey('cmm-641'),
+            printings: PrintingsLoad.loading,
+          ),
+        ),
+      );
+      expect(find.text('Chargement des impressions…'), findsOneWidget);
+      expect(find.byType(SkeletonTile), findsNWidgets(4));
+
+      await _pumpState(
+        tester,
+        previewState(
+          preview.copyWith(
+            cards: [
+              card('cmr-136', "Nadier's Nightblade"),
+              ...cards.sublist(1),
+            ],
+            open: const CardKey('cmr-136'),
+            printings: PrintingsLoad.ready,
+            catalogs: {'O': nadier()},
+          ),
+        ),
+      );
+      for (final copy in [
+        '6 impressions',
+        'PLST BLC-184',
+        'BLC 184',
+        'MH3 275',
+        'CMM 175',
+        'Randy Vargas',
+        'Douglas Shuler',
+        'Cadre inversé',
+        'Sélectionnée',
+      ]) {
+        expect(find.text(copy), findsAtLeastNWidgets(1), reason: copy);
+      }
+      expect(find.text('2024'), findsNWidgets(3));
+      expect(find.text('2020'), findsOneWidget);
+      expect(find.text('Sélectionnée'), findsOneWidget);
+      expect(
+        find.text('CMR 136'),
+        findsNWidgets(2),
+        reason: 'tuile de grille + tuile d\'impression',
+      );
+
+      await _pumpState(
+        tester,
+        previewState(
+          preview.copyWith(
+            open: const CardKey('cmm-641'),
+            printings: PrintingsLoad.failed,
+          ),
+        ),
+      );
+      expect(find.text('Impressions indisponibles'), findsOneWidget);
+      expect(find.text('Réessayer'), findsOneWidget);
+    });
+
+    testWidgets('AC-7 - Tokens', (tester) async {
+      final light = forgeTheme(Brightness.light).extension<ForgeColors>()!;
+      expect(light.tip, const Color(0xFF303441));
+      expect(light.tipFg, const Color(0xFFFFFFFF));
+      expect(light.shim, const Color(0x8CFFFFFF));
+      final dark = forgeTheme(Brightness.dark).extension<ForgeColors>()!;
+      expect(dark.tip, const Color(0xFFF8F9FC));
+      expect(dark.tipFg, const Color(0xFF161A2B));
+      expect(dark.shim, const Color(0x24FFFFFF));
+    });
   });
 }

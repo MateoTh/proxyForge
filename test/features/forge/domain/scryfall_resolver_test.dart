@@ -225,4 +225,25 @@ void main() {
 
     expect(result.resolved[const CardKey('2ed-162')]!.oracleId, isNull);
   });
+
+  test('FT-009 - Resolved cards carry a normal-size thumbnail (root or first face)', () async {
+    final transform = scryfallFixture('transform');
+    final g = FakeGateway([
+      CollectionResponse(cards: [boltCard, transform], notFound: const []),
+    ]);
+    const delver = DeckEntry(qty: 1, name: 'delver of secrets');
+
+    final result = await resolver(g).resolve([bolt, delver]);
+
+    expect(
+      result.resolved[const CardKey('2ed-162')]!.thumbnailUrl.toString(),
+      ((boltCard['image_uris'] as Map)['normal']),
+    );
+    expect(
+      result.resolved[const CardKey('name-delver of secrets')]!.thumbnailUrl
+          .toString(),
+      (((transform['card_faces'] as List)[0] as Map)['image_uris']
+          as Map)['normal'],
+    );
+  });
 }

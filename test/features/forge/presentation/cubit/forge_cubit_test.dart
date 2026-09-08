@@ -1,15 +1,23 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:proxyforge/features/forge/domain/models/cache_stats.dart';
 import 'package:proxyforge/features/forge/domain/models/decklist_parse_result.dart';
+import 'package:proxyforge/features/forge/domain/models/card_face.dart';
+import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_failure.dart';
+import 'package:proxyforge/features/forge/domain/models/printing.dart';
+import 'package:proxyforge/features/forge/domain/models/resolved_card.dart';
+import 'package:proxyforge/features/forge/domain/models/scryfall_error.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/upscayl_status.dart';
 import 'package:proxyforge/features/forge/domain/pipeline/forge_event.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
 
+import '../../../../support/fixtures.dart';
 import '../../../../support/forge_fakes.dart';
 
 const _deck = '1 Sol Ring (C21) 263';
@@ -486,6 +494,317 @@ void main() {
       verify: (c) {
         expect(c.state.cache?.imageCount, 2);
         verify(() => h.cache.stats()).called(2);
+      },
+    );
+  });
+
+  group('ForgeCubit — Aperçu (FT-009)', () {
+    const deck =
+        '4 Lightning Bolt (2ED) 162\n1 Delver of Secrets (ISD) 51\nSideboard';
+    final t1 = Uri.parse('https://c/normal/bolt.jpg');
+    final t2 = Uri.parse('https://c/normal/delver.jpg');
+    final bolt = ResolvedCard(
+      key: const CardKey('2ed-162'),
+      name: 'Lightning Bolt',
+      faces: [
+        CardFace(
+          side: FaceSide.front,
+          imageUrl: Uri.parse('https://c/png/bolt.png'),
+        ),
+      ],
+      oracleId: 'O1',
+      thumbnailUrl: t1,
+    );
+    final delver = ResolvedCard(
+      key: const CardKey('isd-51'),
+      name: 'Delver of Secrets // Insectile Aberration',
+      faces: [
+        CardFace(
+          side: FaceSide.front,
+          imageUrl: Uri.parse('https://c/png/d1.png'),
+        ),
+        CardFace(
+          side: FaceSide.back,
+          imageUrl: Uri.parse('https://c/png/d2.png'),
+        ),
+      ],
+      oracleId: 'O2',
+      thumbnailUrl: t2,
+    );
+    final resolved = ResolveResult(
+      resolved: {bolt.key: bolt, delver.key: delver},
+      notFound: const [],
+    );
+    List<Printing> nadier() => [
+      for (final c
+          in scryfallFixture('printings_nadiers_nightblade')['data'] as List)
+        Printing.fromJson((c as Map).cast<String, Object?>())!,
+    ];
+
+    Future<ForgeCubit> opened(ForgeCubit c) async {
+      await c.start();
+      c.pasteText(deck);
+      when(
+        () => h.resolver.resolve(any(), onProgress: any(named: 'onProgress')),
+      ).thenAnswer((_) async => resolved);
+      await c.openPreview();
+      return c;
+    }
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-2 - Opening the preview resolves the decklist and lists cards',
+      build: () => h.build(),
+      act: (c) async {
+        await c.start();
+        c.pasteText(deck);
+        final gate = Completer<ResolveResult>();
+        when(
+          () => h.resolver.resolve(any(), onProgress: any(named: 'onProgress')),
+        ).thenAnswer((_) => gate.future);
+        final opening = c.openPreview();
+        await Future<void>.delayed(Duration.zero);
+        expect(c.state.phase, ForgePhase.preview);
+        expect(c.state.preview!.loading, isTrue);
+        expect(c.state.preview!.skeletonCount, 2, reason: 'one per unique key');
+        expect(
+          c.state.preview!.summary,
+          const RunSummary(lineCount: 2, cardCount: 5),
+        );
+        gate.complete(resolved);
+        await opening;
+      },
+      verify: (c) {
+        final p = c.state.preview!;
+        expect(p.loading, isFalse);
+        expect(p.cards.map((x) => x.name), [
+          'Lightning Bolt',
+          'Delver of Secrets // Insectile Aberration',
+        ]);
+        expect(p.cards[0].qty, 4);
+        expect(p.cards[0].dfc, isFalse);
+        expect(p.cards[0].code, '2ED 162');
+        expect(p.cards[0].thumbnailUrl, t1);
+        expect(p.cards[0].oracleId, 'O1');
+        expect(p.cards[1].dfc, isTrue);
+        expect(p.cards[1].code, 'ISD 51');
+        expect(p.warnings.unrecognized.single.raw, 'Sideboard');
+        expect(p.modifiedCount, 0);
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-2 - No card recognized fails before resolving',
+      build: () => h.build(),
+      act: (c) async {
+        await c.start();
+        c.pasteText('Deck\nSideboard');
+        c.continueWithoutUpscale();
+        await c.openPreview();
+      },
+      verify: (c) {
+        expect(c.state.phase, ForgePhase.failed);
+        expect(c.state.failure, const NoCardRecognized(lineCount: 2));
+        verifyNever(
+          () => h.resolver.resolve(any(), onProgress: any(named: 'onProgress')),
+        );
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-2 - Scryfall down while opening',
+      build: () => h.build(),
+      act: (c) async {
+        await c.start();
+        c.pasteText(deck);
+        when(
+          () => h.resolver.resolve(any(), onProgress: any(named: 'onProgress')),
+        ).thenThrow(
+          const ScryfallNetworkError(attempts: 3, timeoutSeconds: 30),
+        );
+        await c.openPreview();
+      },
+      verify: (c) {
+        expect(c.state.phase, ForgePhase.failed);
+        expect(
+          c.state.failure,
+          const ScryfallUnreachable(attempts: 3, timeoutSeconds: 30),
+        );
+        expect(c.state.preview, isNull);
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-3 - Opening a card loads its printings once, English first',
+      build: () => h.build(),
+      act: (c) async {
+        await opened(c);
+        final gate = Completer<List<Printing>>();
+        when(() => h.printings.printings('O1', multilingual: false))
+            .thenAnswer((_) => gate.future);
+        final loading = c.openCard(const CardKey('2ed-162'));
+        await Future<void>.delayed(Duration.zero);
+        expect(c.state.preview!.open, const CardKey('2ed-162'));
+        expect(c.state.preview!.printings, PrintingsLoad.loading);
+        gate.complete(nadier());
+        await loading;
+        expect(c.state.preview!.printings, PrintingsLoad.ready);
+        expect(c.state.preview!.openVariants, hasLength(6));
+        c.closeCard();
+        expect(c.state.preview!.open, isNull);
+        await c.openCard(const CardKey('2ed-162'));
+      },
+      verify: (c) {
+        expect(c.state.preview!.printings, PrintingsLoad.ready);
+        verify(() => h.printings.printings('O1', multilingual: false))
+            .called(1);
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-3 - Failure then retry',
+      build: () => h.build(),
+      act: (c) async {
+        await opened(c);
+        when(() => h.printings.printings('O1', multilingual: false)).thenThrow(
+          const ScryfallNetworkError(attempts: 3, timeoutSeconds: 30),
+        );
+        await c.openCard(const CardKey('2ed-162'));
+        expect(c.state.preview!.printings, PrintingsLoad.failed);
+        when(() => h.printings.printings('O1', multilingual: false))
+            .thenAnswer((_) async => nadier());
+        await c.retryPrintings();
+      },
+      verify: (c) {
+        expect(c.state.preview!.printings, PrintingsLoad.ready);
+        verify(() => h.printings.printings('O1', multilingual: false))
+            .called(2);
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-3 - Card without oracle id is inert',
+      build: () => h.build(),
+      act: (c) async {
+        await c.start();
+        c.pasteText('1 Mystery (XXX) 1');
+        final noOracle = ResolvedCard(
+          key: const CardKey('xxx-1'),
+          name: 'Mystery',
+          faces: [
+            CardFace(
+              side: FaceSide.front,
+              imageUrl: Uri.parse('https://c/m.png'),
+            ),
+          ],
+        );
+        when(
+          () => h.resolver.resolve(any(), onProgress: any(named: 'onProgress')),
+        ).thenAnswer(
+          (_) async => ResolveResult(
+            resolved: {noOracle.key: noOracle},
+            notFound: const [],
+          ),
+        );
+        await c.openPreview();
+        await c.openCard(const CardKey('xxx-1'));
+      },
+      verify: (c) {
+        expect(c.state.preview!.open, isNull);
+        verifyNever(
+          () => h.printings.printings(
+            any(),
+            multilingual: any(named: 'multilingual'),
+          ),
+        );
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-4 - Selecting another printing rewrites the decklist and marks the card',
+      build: () => h.build(),
+      act: (c) async {
+        await opened(c);
+        when(() => h.printings.printings('O1', multilingual: false))
+            .thenAnswer((_) async => nadier());
+        await c.openCard(const CardKey('2ed-162'));
+        final variants = c.state.preview!.openVariants!;
+        final cmm641 = variants.firstWhere(
+          (v) => v.set == 'cmm' && v.number == '641',
+        );
+        c.selectVariant(cmm641);
+        final p = c.state.preview!;
+        expect(
+          c.state.input.text,
+          '4 Lightning Bolt (CMM) 641\n1 Delver of Secrets (ISD) 51\nSideboard',
+        );
+        expect(p.cards[0].key, const CardKey('cmm-641'));
+        expect(p.cards[0].code, 'CMM 641');
+        expect(p.cards[0].thumbnailUrl, cmm641.primary.thumbnailUrl);
+        expect(p.cards[0].modified, isTrue);
+        expect(p.modifiedCount, 1);
+        expect(
+          p.open,
+          const CardKey('cmm-641'),
+          reason: 'panel stays open on the same card',
+        );
+        expect(
+          p.openVariants!.singleWhere((v) => v.isCurrent).key,
+          const CardKey('cmm-641'),
+        );
+        final back = p.openVariants!.firstWhere((v) => v.set == '2ed');
+        c.selectVariant(back);
+      },
+      verify: (c) {
+        expect(c.state.preview!.cards[0].modified, isFalse);
+        expect(c.state.preview!.modifiedCount, 0);
+        expect(c.state.input.text, deck);
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-6 - Back keeps the rewritten text',
+      build: () => h.build(),
+      act: (c) async {
+        await opened(c);
+        when(() => h.printings.printings('O1', multilingual: false))
+            .thenAnswer((_) async => nadier());
+        await c.openCard(const CardKey('2ed-162'));
+        c.selectVariant(
+          c.state.preview!.openVariants!.firstWhere(
+            (v) => v.set == 'cmm' && v.number == '641',
+          ),
+        );
+        c.closePreview();
+      },
+      verify: (c) {
+        expect(c.state.phase, ForgePhase.idle);
+        expect(c.state.preview, isNull);
+        expect(c.state.input.text, startsWith('4 Lightning Bolt (CMM) 641'));
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-6 - Forge from the preview uses the rewritten text',
+      build: () => h.build(),
+      act: (c) async {
+        await opened(c);
+        when(() => h.printings.printings('O1', multilingual: false))
+            .thenAnswer((_) async => nadier());
+        await c.openCard(const CardKey('2ed-162'));
+        c.selectVariant(
+          c.state.preview!.openVariants!.firstWhere(
+            (v) => v.set == 'cmm' && v.number == '641',
+          ),
+        );
+        await c.forge();
+      },
+      verify: (c) {
+        expect(c.state.phase, ForgePhase.running);
+        expect(c.state.preview, isNull);
+        expect(
+          h.pipeline.requests.single.text,
+          startsWith('4 Lightning Bolt (CMM) 641'),
+        );
       },
     );
   });
