@@ -1,7 +1,7 @@
 ---
 id: FT-013
 title: "Traits de coupe aux coins de chaque carte (gouttière de fond perdu, halo blanc)"
-status: active
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-010 (PrintPage.cutMarks), FT-011 (writer)"
 created: 2026-09-08
 updated: 2026-09-08
 started: 2026-09-08
-completed:
+completed: 2026-09-08
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P7
 ---
 
 # FT-013 : Traits de coupe aux coins de chaque carte
@@ -48,10 +48,10 @@ comme blanc. Les traits de marge FT-010 restent.
 
 ## Critères d'acceptation
 
-- [ ] AC-1 A4 1 mm, 4 cartes (3 + 1), simplex : 26 traits de coin (4 × 8 − 6 partagés) ; carte (0,0) : `(6.5, 14.5)→(8.5, 14.5)` et `(8.5, 12.5)→(8.5, 14.5)` au coin haut-gauche ; `(71.5, 14.5)→(73.5, 14.5)` au coin haut-droit ; à 0 mm : aucun.
-- [ ] AC-2 Duplex A4 1 mm, réglage `back` : recto sans trait de coin, verso avec ; `both` : les deux ; `none` : aucun.
-- [ ] AC-3 Writer : `1 G`, `0.750 w` puis `0 G`, `0.250 w` ; nombre de segments tracés = marges + 2 × coins ; les coins sont écrits après le dernier `Do`.
-- [ ] AC-4 PDF réel régénéré et rendu : traits visibles aux coins sur fond perdu noir.
+- [x] AC-1 A4 1 mm, 4 cartes (3 + 1), simplex : 26 traits de coin (4 × 8 − 6 partagés) ; carte (0,0) : `(6.5, 14.5)→(8.5, 14.5)` et `(8.5, 12.5)→(8.5, 14.5)` au coin haut-gauche ; `(71.5, 14.5)→(73.5, 14.5)` au coin haut-droit ; à 0 mm : aucun.
+- [x] AC-2 Duplex A4 1 mm, réglage `back` : recto sans trait de coin, verso avec ; `both` : les deux ; `none` : aucun.
+- [x] AC-3 Writer : `1 G`, `0.750 w` puis `0 G`, `0.250 w` ; nombre de segments tracés = marges + 2 × coins ; les coins sont écrits après le dernier `Do`.
+- [x] AC-4 PDF réel régénéré et rendu : traits visibles aux coins sur fond perdu noir.
 
 ## Tests requis
 
@@ -68,16 +68,36 @@ comme blanc. Les traits de marge FT-010 restent.
 
 ## Validation finale / preuves
 
-- [ ] format / analyze / test
-- [ ] PDF réel rendu
+- [x] format / analyze / test
+- [x] PDF réel rendu
 
 ### Verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD |
 |------|---------|------------------|------|
-| | | | |
+| 2026-09-08 | GO | aucun — 4/4 ACs, 226 tests verts (+2 planificateur, writer étendu), build macOS vert, PDF réels rendus à 3× | `819a6d3` |
 
 ### Preuves collées
+
+```
+$ dart format .
+Formatted 122 files (0 changed)
+$ flutter analyze
+No issues found!
+$ flutter test
+00:05 +226: All tests passed!
+$ flutter build macos --debug
+✓ Built build/macos/Build/Products/Debug/proxyforge.app
+```
+
+PDF réels (`plans/pdf-writer/real_pdf.dart`, 27 cartes du cache) : `a3-duplex`
+(réglage « au verso ») → recto sans trait de coin, verso avec ; `a3-both` →
+les deux faces. Rendu PDFKit à 3× et recadrage d'une gouttière intérieure : à
+chaque intersection de quatre cartes, les huit traits forment un **carré de
+2 mm cerné de blanc**, lisible sur le fond perdu noir ; au coin extérieur du
+bloc, les traits de coin prolongent les traits de marge FT-010. À 0 mm de
+fond perdu : aucun trait de coin (A4 simplex vérifié). Poids : 10,5 Mo
+(inchangé à 0,1 Mo près).
 
 ## Hors scope
 
