@@ -24,6 +24,17 @@ class SuccessBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
     final platform = Theme.of(context).platform;
+    // FT-011 : le ZIP d'abord ; sans ZIP (PDF seul), le PDF — rendu
+    // provisoire jusqu'à l'écran Terminé à deux fichiers de FT-012.
+    final zip = outcome.zip;
+    final pdf = outcome.pdf;
+    final name = zip?.name ?? pdf?.name ?? '';
+    final path = outcome.revealPath ?? '';
+    final detail = zip != null
+        ? '— ${zip.fileCount} fichiers, ${formatBytes(zip.bytes)}'
+        : pdf != null
+        ? '— ${pdf.pageCount} pages, ${formatBytes(pdf.bytes)}'
+        : '';
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       decoration: BoxDecoration(
@@ -47,7 +58,7 @@ class SuccessBanner extends StatelessWidget {
                   children: [
                     Flexible(
                       child: Text(
-                        outcome.zipName,
+                        name,
                         overflow: TextOverflow.ellipsis,
                         style: ForgeText.mono(
                           15,
@@ -58,8 +69,7 @@ class SuccessBanner extends StatelessWidget {
                     ),
                     Flexible(
                       child: Text(
-                        '— ${outcome.fileCount} fichiers, '
-                        '${formatBytes(outcome.bytes)}',
+                        detail,
                         overflow: TextOverflow.ellipsis,
                         style: ForgeText.ui(13, color: c.fg3),
                       ),
@@ -67,7 +77,7 @@ class SuccessBanner extends StatelessWidget {
                   ],
                 ),
                 Text(
-                  outcome.zipPath,
+                  path,
                   overflow: TextOverflow.ellipsis,
                   style: ForgeText.mono(12, color: c.fg3),
                 ),

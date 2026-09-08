@@ -4,6 +4,7 @@ import 'decklist_parser.dart';
 import 'models/card_face.dart';
 import 'models/deck_entry.dart';
 import 'models/forge_failure.dart';
+import 'models/pdf_result.dart';
 import 'models/resolved_card.dart';
 import 'models/scryfall_error.dart';
 import 'models/upscale_job.dart';
@@ -14,10 +15,12 @@ import 'pipeline/forge_request.dart';
 import 'ports/card_resolver.dart';
 import 'ports/forge_pipeline.dart';
 import 'ports/image_cache.dart';
+import 'ports/pdf_writer.dart';
 import 'ports/upscale_runner.dart';
 import 'ports/workspace.dart';
 import 'ports/zip_writer.dart';
 import 'image_cache_naming.dart';
+import 'print_planner.dart';
 import 'zip_planner.dart';
 
 /// Le pipeline, pur, sur ports : parse → résout → télécharge → upscale (un
@@ -31,8 +34,10 @@ class ForgeOrchestrator implements ForgePipeline {
     required this.workspaces,
     required this.runner,
     required this.zipWriter,
+    required this.pdfWriter,
     this.parser = const DecklistParser(),
     this.planner = const ZipPlanner(),
+    this.printPlanner = const PrintPlanner(),
   });
 
   final CardResolver resolver;
@@ -40,8 +45,10 @@ class ForgeOrchestrator implements ForgePipeline {
   final WorkspaceFactory workspaces;
   final UpscaleRunner runner;
   final ZipWriter zipWriter;
+  final PdfWriter pdfWriter;
   final DecklistParser parser;
   final ZipPlanner planner;
+  final PrintPlanner printPlanner;
 
   @override
   Stream<ForgeEvent> run(ForgeRequest request) {
@@ -151,11 +158,27 @@ class _Run {
     final images = await _upscale(raw);
     if (_cancelled || images == null) return;
 
-    // 5. ZIP.
+    // 5. Sorties : ZIP puis PDF, selon le réglage (FT-011).
+    final output = request.settings.output;
+    if (output.wantsZip) {
+      final ok = await _zip(parsed.entries, result.resolved, images);
+      if (!ok || _cancelled) return;
+    }
+    if (output.wantsPdf) {
+      await _pdf(parsed.entries, result.resolved, images);
+    }
+  }
+
+  /// Faux si le run doit s'arrêter (échec émis ou annulation).
+  Future<bool> _zip(
+    List<DeckEntry> entries,
+    Map<CardKey, ResolvedCard> resolved,
+    Map<(CardKey, FaceSide), String> images,
+  ) async {
     _emit(const ZipStarted());
     final plan = o.planner.plan(
-      entries: parsed.entries,
-      resolved: result.resolved,
+      entries: entries,
+      resolved: resolved,
       images: images,
       backSuffix: request.settings.backSuffix,
     );
@@ -167,17 +190,62 @@ class _Run {
     try {
       zip = await o.zipWriter.write(zipPath: zipPath, entries: plan);
     } on Exception catch (e) {
-      if (_cancelled) return;
+      if (_cancelled) return false;
       _emit(
         Failed(
           failure: OutputWriteFailed(path: zipPath, reason: '$e'),
+        ),
+      );
+      return false;
+    }
+    if (_cancelled) return false;
+    _emit(
+      ZipCompleted(path: zip.path, fileCount: zip.fileCount, bytes: zip.bytes),
+    );
+    return true;
+  }
+
+  Future<void> _pdf(
+    List<DeckEntry> entries,
+    Map<CardKey, ResolvedCard> resolved,
+    Map<(CardKey, FaceSide), String> images,
+  ) async {
+    _emit(const PdfStarted());
+    final plan = o.printPlanner.plan(
+      entries: entries,
+      resolved: resolved,
+      images: images,
+      settings: request.settings.print,
+    );
+    final pdfPath = _join(
+      request.settings.outputDir,
+      '${request.zipBaseName}.pdf',
+    );
+    if (plan.pages.isEmpty) {
+      // Rien à imprimer : pas de fichier (un PDF vide n'imprime rien).
+      _emit(PdfCompleted(path: pdfPath, pageCount: 0, bytes: 0));
+      return;
+    }
+    final PdfResult pdf;
+    try {
+      pdf = await o.pdfWriter.write(
+        pdfPath: pdfPath,
+        plan: plan,
+        onProgress: (done, total) =>
+            _emit(PdfProgress(done: done, total: total)),
+      );
+    } on Exception catch (e) {
+      if (_cancelled) return;
+      _emit(
+        Failed(
+          failure: OutputWriteFailed(path: pdfPath, reason: '$e'),
         ),
       );
       return;
     }
     if (_cancelled) return;
     _emit(
-      ZipCompleted(path: zip.path, fileCount: zip.fileCount, bytes: zip.bytes),
+      PdfCompleted(path: pdf.path, pageCount: pdf.pageCount, bytes: pdf.bytes),
     );
   }
 

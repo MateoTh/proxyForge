@@ -133,6 +133,41 @@ class ZipCompleted extends ForgeEvent {
   List<Object?> get props => [path, fileCount, bytes];
 }
 
+/// Sortie PDF (FT-011) : après le ZIP quand les deux sont demandés.
+class PdfStarted extends ForgeEvent {
+  const PdfStarted();
+
+  @override
+  List<Object?> get props => const [];
+}
+
+/// Images uniques converties / à convertir.
+class PdfProgress extends ForgeEvent {
+  const PdfProgress({required this.done, required this.total});
+
+  final int done;
+  final int total;
+
+  @override
+  List<Object?> get props => [done, total];
+}
+
+/// `pageCount == 0` : rien à imprimer, aucun fichier écrit.
+class PdfCompleted extends ForgeEvent {
+  const PdfCompleted({
+    required this.path,
+    required this.pageCount,
+    required this.bytes,
+  });
+
+  final String path;
+  final int pageCount;
+  final int bytes;
+
+  @override
+  List<Object?> get props => [path, pageCount, bytes];
+}
+
 class Failed extends ForgeEvent {
   const Failed({required this.failure});
 

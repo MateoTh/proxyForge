@@ -7,6 +7,7 @@ import '../../domain/decklist_rewriter.dart';
 import '../../domain/models/deck_entry.dart';
 import '../../domain/models/forge_failure.dart';
 import '../../domain/models/forge_settings.dart';
+import '../../domain/models/print_settings.dart';
 import '../../domain/models/printing.dart';
 import '../../domain/models/resolved_card.dart';
 import '../../domain/models/scryfall_error.dart';
@@ -52,6 +53,9 @@ class ForgeCubit extends Cubit<ForgeState> {
   final DecklistParser _parser = const DecklistParser();
 
   StreamSubscription<ForgeEvent>? _run;
+
+  /// Sorties encore attendues du run en cours (FT-011).
+  final Set<_Output> _pendingOutputs = {};
 
   /// Détection Upscayl + état du cache.
   Future<void> start() async {
@@ -137,8 +141,40 @@ class ForgeCubit extends Cubit<ForgeState> {
         ],
       ),
     );
+    _pendingOutputs
+      ..clear()
+      ..addAll({
+        if (request.settings.output.wantsZip) _Output.zip,
+        if (request.settings.output.wantsPdf) _Output.pdf,
+      });
     _run = _pipeline.run(request).listen(_onEvent);
   }
+
+  /// Une sortie est arrivée : Terminé quand toutes celles attendues au
+  /// lancement le sont (FT-011) ; sinon l'étape 5 reste active.
+  void _outputArrived(ForgeOutcome outcome) {
+    if (_pendingOutputs.isNotEmpty) {
+      emit(
+        state.copyWith(
+          outcome: outcome,
+          steps: _step(ForgeStep.zip, StepStatus.active, detail: ''),
+        ),
+      );
+      return;
+    }
+    _run = null;
+    unawaited(_refreshCache());
+    emit(
+      state.copyWith(
+        phase: ForgePhase.done,
+        outcome: outcome,
+        steps: _step(ForgeStep.zip, StepStatus.done, detail: ''),
+      ),
+    );
+  }
+
+  void setOutput(OutputKind output) =>
+      emit(state.copyWith(settings: state.settings.copyWith(output: output)));
 
   Future<void> retry() => forge();
 
@@ -229,17 +265,34 @@ class ForgeCubit extends Cubit<ForgeState> {
       case ZipStarted():
         emit(state.copyWith(steps: _step(ForgeStep.zip, StepStatus.active)));
       case ZipCompleted(:final path, :final fileCount, :final bytes):
-        _run = null;
-        unawaited(_refreshCache());
+        _pendingOutputs.remove(_Output.zip);
+        _outputArrived(
+          (state.outcome ?? const ForgeOutcome()).copyWith(
+            zip: ZipOutcome(path: path, fileCount: fileCount, bytes: bytes),
+          ),
+        );
+      case PdfStarted():
         emit(
           state.copyWith(
-            phase: ForgePhase.done,
-            outcome: ForgeOutcome(
-              zipPath: path,
-              fileCount: fileCount,
-              bytes: bytes,
+            steps: _step(ForgeStep.zip, StepStatus.active, detail: ''),
+          ),
+        );
+      case PdfProgress(:final done, :final total):
+        emit(
+          state.copyWith(
+            steps: _step(
+              ForgeStep.zip,
+              StepStatus.active,
+              detail: pdfDetail(done, total),
+              fraction: total == 0 ? 1 : done / total,
             ),
-            steps: _step(ForgeStep.zip, StepStatus.done),
+          ),
+        );
+      case PdfCompleted(:final path, :final pageCount, :final bytes):
+        _pendingOutputs.remove(_Output.pdf);
+        _outputArrived(
+          (state.outcome ?? const ForgeOutcome()).copyWith(
+            pdf: PdfOutcome(path: path, pageCount: pageCount, bytes: bytes),
           ),
         );
       case Failed(:final failure):
@@ -289,9 +342,9 @@ class ForgeCubit extends Cubit<ForgeState> {
   // --- Terminé ------------------------------------------------------------
 
   Future<void> reveal() async {
-    final outcome = state.outcome;
-    if (outcome == null) return;
-    await _fileRevealer.reveal(outcome.zipPath);
+    final path = state.outcome?.revealPath;
+    if (path == null) return;
+    await _fileRevealer.reveal(path);
   }
 
   void newDecklist() {
@@ -586,3 +639,5 @@ class ForgeCubit extends Cubit<ForgeState> {
     return super.close();
   }
 }
+
+enum _Output { zip, pdf }

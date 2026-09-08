@@ -102,21 +102,57 @@ class RunSummary extends Equatable {
   List<Object?> get props => [lineCount, cardCount];
 }
 
-class ForgeOutcome extends Equatable {
-  const ForgeOutcome({
-    required this.zipPath,
+/// Le ZIP Proxxied écrit (FT-002).
+class ZipOutcome extends Equatable {
+  const ZipOutcome({
+    required this.path,
     required this.fileCount,
     required this.bytes,
   });
 
-  final String zipPath;
+  final String path;
   final int fileCount;
   final int bytes;
 
-  String get zipName => zipPath.split(RegExp(r'[\\/]')).last;
+  String get name => path.split(RegExp(r'[\\/]')).last;
 
   @override
-  List<Object?> get props => [zipPath, fileCount, bytes];
+  List<Object?> get props => [path, fileCount, bytes];
+}
+
+/// Le PDF imprimable écrit (FT-011). `pageCount == 0` : aucun fichier.
+class PdfOutcome extends Equatable {
+  const PdfOutcome({
+    required this.path,
+    required this.pageCount,
+    required this.bytes,
+  });
+
+  final String path;
+  final int pageCount;
+  final int bytes;
+
+  String get name => path.split(RegExp(r'[\\/]')).last;
+
+  @override
+  List<Object?> get props => [path, pageCount, bytes];
+}
+
+/// Sorties du run (FT-011) : l'une au moins est non nulle à Terminé.
+class ForgeOutcome extends Equatable {
+  const ForgeOutcome({this.zip, this.pdf});
+
+  final ZipOutcome? zip;
+  final PdfOutcome? pdf;
+
+  /// Fichier à révéler : le ZIP, sinon le PDF.
+  String? get revealPath => zip?.path ?? pdf?.path;
+
+  ForgeOutcome copyWith({ZipOutcome? zip, PdfOutcome? pdf}) =>
+      ForgeOutcome(zip: zip ?? this.zip, pdf: pdf ?? this.pdf);
+
+  @override
+  List<Object?> get props => [zip, pdf];
 }
 
 class ForgeWarnings extends Equatable {

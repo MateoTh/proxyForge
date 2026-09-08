@@ -1,0 +1,209 @@
+import 'dart:convert';
+import 'dart:io';
+
+import '../../domain/models/pdf_result.dart';
+import '../../domain/models/print_plan.dart';
+import '../../domain/ports/pdf_writer.dart';
+import 'jpeg_flattener.dart';
+import 'pdf_file.dart';
+
+/// Écrivain PDF maison (FT-011) : un objet image JPEG par couple (chemin,
+/// couleur de fond perdu), conversions en isolates ([concurrency] en vol),
+/// pages écrites en flux dans `<pdf>.part` puis renommées. Repère du plan en
+/// mm (origine haut-gauche) → points PDF (origine bas-gauche).
+class NativePdfWriter implements PdfWriter {
+  const NativePdfWriter({
+    this.quality = 92,
+    this.concurrency = 4,
+    this.flatten = flattenToJpeg,
+  });
+
+  final int quality;
+  final int concurrency;
+  final FlattenFn flatten;
+
+  static const double _k = 72 / 25.4;
+  static const double _labelSize = 9;
+
+  @override
+  Future<PdfResult> write({
+    required String pdfPath,
+    required PrintPlan plan,
+    PdfProgressCallback? onProgress,
+  }) async {
+    final file = File(pdfPath);
+    await file.parent.create(recursive: true);
+    final part = File('$pdfPath.part');
+    final sink = part.openWrite();
+    var closed = false;
+    try {
+      final pdf = PdfFile(sink)..header();
+      final catalogId = pdf.reserve();
+      final pagesId = pdf.reserve();
+      final fontId = pdf.reserve();
+
+      final imageIds = await _writeImages(pdf, plan, onProgress);
+
+      final pageIds = <int>[];
+      for (final page in plan.pages) {
+        final contentId = pdf.reserve();
+        pdf.stream(
+          contentId,
+          '',
+          latin1.encode(_content(plan.grid, page, imageIds)),
+        );
+        final pageId = pdf.reserve();
+        pageIds.add(pageId);
+        final used = {
+          for (final s in page.slots)
+            if (s.imagePath != null)
+              imageIds[(s.imagePath!, s.bleedColor.rgb)]!,
+        };
+        final xobjects = [for (final id in used) '/Im$id $id 0 R'].join(' ');
+        pdf.object(
+          pageId,
+          '<< /Type /Page /Parent $pagesId 0 R '
+          '/MediaBox [0 0 ${_n(plan.grid.pageWidth * _k)} '
+          '${_n(plan.grid.pageHeight * _k)}] '
+          '/Resources << /XObject << $xobjects >> '
+          '/Font << /F1 $fontId 0 R >> >> '
+          '/Contents $contentId 0 R >>',
+        );
+      }
+
+      pdf.object(
+        fontId,
+        '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica '
+        '/Encoding /WinAnsiEncoding >>',
+      );
+      pdf.object(
+        pagesId,
+        '<< /Type /Pages /Kids [${[for (final id in pageIds) '$id 0 R'].join(' ')}] '
+        '/Count ${pageIds.length} >>',
+      );
+      pdf.object(catalogId, '<< /Type /Catalog /Pages $pagesId 0 R >>');
+      pdf.trailer(catalogId);
+
+      await sink.flush();
+      await sink.close();
+      closed = true;
+      if (await file.exists()) await file.delete();
+      await part.rename(pdfPath);
+      return PdfResult(
+        path: pdfPath,
+        pageCount: pageIds.length,
+        bytes: await file.length(),
+      );
+    } catch (_) {
+      if (!closed) await sink.close();
+      if (await part.exists()) await part.delete();
+      rethrow;
+    }
+  }
+
+  /// Convertit et écrit chaque image unique ; rend `(chemin, rgb) → objet`.
+  Future<Map<(String, int), int>> _writeImages(
+    PdfFile pdf,
+    PrintPlan plan,
+    PdfProgressCallback? onProgress,
+  ) async {
+    final keys = <(String, int)>[];
+    for (final page in plan.pages) {
+      for (final s in page.slots) {
+        final path = s.imagePath;
+        if (path == null) continue;
+        final key = (path, s.bleedColor.rgb);
+        if (!keys.contains(key)) keys.add(key);
+      }
+    }
+    final ids = <(String, int), int>{};
+    var done = 0;
+    for (var i = 0; i < keys.length; i += concurrency) {
+      final chunk = keys.sublist(i, (i + concurrency).clamp(0, keys.length));
+      final flats = await Future.wait([
+        for (final (path, rgb) in chunk) flatten(path, rgb, quality: quality),
+      ]);
+      for (var j = 0; j < chunk.length; j++) {
+        final flat = flats[j];
+        final id = pdf.reserve();
+        ids[chunk[j]] = id;
+        pdf.stream(
+          id,
+          '/Type /XObject /Subtype /Image /Width ${flat.width} '
+          '/Height ${flat.height} /ColorSpace /DeviceRGB '
+          '/BitsPerComponent 8 /Filter /DCTDecode',
+          flat.bytes,
+        );
+        done++;
+        onProgress?.call(done, keys.length);
+      }
+    }
+    return ids;
+  }
+
+  String _content(PageGrid g, PrintPage page, Map<(String, int), int> ids) {
+    final h = g.pageHeight;
+    final b = StringBuffer();
+    for (final s in page.slots) {
+      final path = s.imagePath;
+      if (path == null) continue;
+      if (g.bleed > 0) {
+        final rgb = s.bleedColor.rgb;
+        b
+          ..writeln(
+            '${_c((rgb >> 16) & 0xFF)} ${_c((rgb >> 8) & 0xFF)} '
+            '${_c(rgb & 0xFF)} rg',
+          )
+          ..writeln(_rect(s.tile, h))
+          ..writeln('f');
+      }
+      final id = ids[(path, s.bleedColor.rgb)]!;
+      b
+        ..writeln('q')
+        ..writeln(
+          '${_n(s.card.width * _k)} 0 0 ${_n(s.card.height * _k)} '
+          '${_n(s.card.x * _k)} ${_n((h - s.card.bottom) * _k)} cm',
+        )
+        ..writeln('/Im$id Do')
+        ..writeln('Q');
+    }
+    if (page.cutMarks.isNotEmpty) {
+      b
+        ..writeln('0 G')
+        ..writeln('0.25 w');
+      for (final seg in page.cutMarks) {
+        b
+          ..writeln('${_n(seg.from.x * _k)} ${_n((h - seg.from.y) * _k)} m')
+          ..writeln('${_n(seg.to.x * _k)} ${_n((h - seg.to.y) * _k)} l')
+          ..writeln('S');
+      }
+    }
+    final label = page.label;
+    if (label != null) {
+      // Centré sous la première colonne (aucun trait vertical n'y passe),
+      // à mi-hauteur de la marge basse.
+      final first = g.card(0, 0);
+      final centerPt = (first.x + first.width / 2) * _k;
+      final widthPt = _labelSize * 0.52 * label.length;
+      final baselinePt = (g.originY + g.bleed) / 2 * _k - _labelSize * 0.35;
+      b
+        ..writeln('BT')
+        ..writeln('/F1 ${_n(_labelSize)} Tf')
+        ..writeln('${_n(centerPt - widthPt / 2)} ${_n(baselinePt)} Td')
+        ..writeln('(${_escape(label)}) Tj')
+        ..writeln('ET');
+    }
+    return b.toString();
+  }
+
+  String _rect(RectMm r, double pageHeight) =>
+      '${_n(r.x * _k)} ${_n((pageHeight - r.bottom) * _k)} '
+      '${_n(r.width * _k)} ${_n(r.height * _k)} re';
+
+  static String _n(double v) => v.toStringAsFixed(3);
+
+  static String _c(int channel) => (channel / 255).toStringAsFixed(3);
+
+  static String _escape(String s) =>
+      s.replaceAll(r'\', r'\\').replaceAll('(', r'\(').replaceAll(')', r'\)');
+}

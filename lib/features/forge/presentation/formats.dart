@@ -53,6 +53,9 @@ String inputDisplayName(DecklistInput input) => switch (input) {
   NoDecklist() => '',
 };
 
+/// Détail de l'étape 5 pendant la conversion des images du PDF (FT-011).
+String pdfDetail(int done, int total) => 'PDF · $done / $total images';
+
 String stepTitle(ForgeStep step) => switch (step) {
   ForgeStep.parse => 'Parsing de la decklist',
   ForgeStep.resolve => 'Résolution Scryfall',

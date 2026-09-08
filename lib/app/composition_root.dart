@@ -6,6 +6,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import '../features/forge/data/archive_zip_writer.dart';
+import '../features/forge/data/pdf/native_pdf_writer.dart';
 import '../features/forge/data/disk_image_cache.dart';
 import '../features/forge/data/file_picker_pickers.dart';
 import '../features/forge/data/http_scryfall_gateway.dart';
@@ -42,6 +43,7 @@ Future<ForgeCubit> buildForgeCubit() async {
       workspaces: const TempWorkspaceFactory(),
       runner: ProcessUpscaleRunner(os: _hostOs()),
       zipWriter: const ArchiveZipWriter(),
+      pdfWriter: const NativePdfWriter(),
     ),
     upscaylLocator: UpscaylResolver(
       probe: const IoFileProbe(),
