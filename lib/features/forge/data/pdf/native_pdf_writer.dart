@@ -168,15 +168,12 @@ class NativePdfWriter implements PdfWriter {
         ..writeln('Q');
     }
     if (page.cutMarks.isNotEmpty) {
-      b
-        ..writeln('0 G')
-        ..writeln('0.25 w');
-      for (final seg in page.cutMarks) {
-        b
-          ..writeln('${_n(seg.from.x * _k)} ${_n((h - seg.from.y) * _k)} m')
-          ..writeln('${_n(seg.to.x * _k)} ${_n((h - seg.to.y) * _k)} l')
-          ..writeln('S');
-      }
+      _stroke(b, page.cutMarks, h, gray: 0, width: 0.25);
+    }
+    if (page.cornerMarks.isNotEmpty) {
+      // FT-013 : halo blanc puis noir, lisibles sur un fond perdu noir.
+      _stroke(b, page.cornerMarks, h, gray: 1, width: 0.75);
+      _stroke(b, page.cornerMarks, h, gray: 0, width: 0.25);
     }
     final label = page.label;
     if (label != null) {
@@ -194,6 +191,24 @@ class NativePdfWriter implements PdfWriter {
         ..writeln('ET');
     }
     return b.toString();
+  }
+
+  void _stroke(
+    StringBuffer b,
+    List<CutSegment> segments,
+    double h, {
+    required int gray,
+    required double width,
+  }) {
+    b
+      ..writeln('$gray G')
+      ..writeln('${_n(width)} w');
+    for (final seg in segments) {
+      b
+        ..writeln('${_n(seg.from.x * _k)} ${_n((h - seg.from.y) * _k)} m')
+        ..writeln('${_n(seg.to.x * _k)} ${_n((h - seg.to.y) * _k)} l')
+        ..writeln('S');
+    }
   }
 
   String _rect(RectMm r, double pageHeight) =>

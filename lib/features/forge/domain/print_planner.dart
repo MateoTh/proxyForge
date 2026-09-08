@@ -113,7 +113,7 @@ class PrintPlanner {
         ? const <CutSegment>[]
         : _cutMarks(g);
     final pages = settings.duplex == Duplex.off
-        ? _simplex(g, copies, marks)
+        ? _simplex(g, copies, marks, settings)
         : _duplex(g, copies, marks, settings);
     return PrintPlan(grid: g, pages: pages, cardCount: copies.length);
   }
@@ -124,6 +124,7 @@ class PrintPlanner {
     PageGrid g,
     List<_Copy> copies,
     List<CutSegment> marks,
+    PrintSettings settings,
   ) {
     final faces = <_Face>[
       for (final c in copies) ...[
@@ -131,18 +132,36 @@ class PrintPlanner {
         if (c.back != null) _Face(c.back!, c.color),
       ],
     ];
+    final corners = settings.cutMarks != CutMarks.none;
     return [
       for (final chunk in _chunks(faces, g.perPage))
-        PrintPage(
-          side: PageSide.front,
-          slots: [
+        _page(
+          g,
+          PageSide.front,
+          [
             for (var i = 0; i < chunk.length; i++)
               _slot(g, i % g.columns, i ~/ g.columns, chunk[i]),
           ],
-          cutMarks: marks,
+          marks,
+          corners: corners,
         ),
     ];
   }
+
+  PrintPage _page(
+    PageGrid g,
+    PageSide side,
+    List<PrintSlot> slots,
+    List<CutSegment> marks, {
+    required bool corners,
+    String? label,
+  }) => PrintPage(
+    side: side,
+    slots: slots,
+    cutMarks: marks,
+    cornerMarks: corners ? _cornerMarks(g, slots) : const [],
+    label: label,
+  );
 
   /// Pages entrelacées recto, verso ; le verso est le miroir du recto autour
   /// du bord de pliage. Une page verso est toujours émise, même vide :
@@ -183,13 +202,21 @@ class PrintPlanner {
         );
       }
       pages.add(
-        PrintPage(side: PageSide.front, slots: fronts, cutMarks: frontMarks),
+        _page(
+          g,
+          PageSide.front,
+          fronts,
+          frontMarks,
+          corners: settings.cutMarks == CutMarks.both,
+        ),
       );
       pages.add(
-        PrintPage(
-          side: PageSide.back,
-          slots: backs,
-          cutMarks: marks,
+        _page(
+          g,
+          PageSide.back,
+          backs,
+          marks,
+          corners: settings.cutMarks != CutMarks.none,
           label: backLabel,
         ),
       );
@@ -235,6 +262,40 @@ class PrintPlanner {
         CutSegment(PointMm(right, y), PointMm(g.pageWidth, y)),
       ],
     ];
+  }
+
+  /// Traits de coin (FT-013) : aux quatre coins de chaque carte, un trait
+  /// horizontal et un vertical vers l'extérieur, longs de 2 × fond perdu (la
+  /// gouttière entière, jamais l'image voisine) ; deux voisines alignées
+  /// partagent leur trait. Rien à 0 mm.
+  static List<CutSegment> _cornerMarks(PageGrid g, List<PrintSlot> slots) {
+    final l = 2 * g.bleed;
+    if (l <= 0) return const [];
+    final marks = <CutSegment>[];
+    void add(double x1, double y1, double x2, double y2) {
+      final seg = CutSegment(PointMm(x1, y1), PointMm(x2, y2));
+      final dup = marks.any(
+        (m) =>
+            (m.from.x - seg.from.x).abs() < _epsilon &&
+            (m.from.y - seg.from.y).abs() < _epsilon &&
+            (m.to.x - seg.to.x).abs() < _epsilon &&
+            (m.to.y - seg.to.y).abs() < _epsilon,
+      );
+      if (!dup) marks.add(seg);
+    }
+
+    for (final s in slots) {
+      final c = s.card;
+      for (final y in [c.y, c.bottom]) {
+        add(c.x - l, y, c.x, y);
+        add(c.right, y, c.right + l, y);
+      }
+      for (final x in [c.x, c.right]) {
+        add(x, c.y - l, x, c.y);
+        add(x, c.bottom, x, c.bottom + l);
+      }
+    }
+    return marks;
   }
 
   static void _addUnique(List<double> values, double v) {

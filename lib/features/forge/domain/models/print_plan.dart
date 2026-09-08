@@ -133,18 +133,25 @@ class PrintPage extends Equatable {
     required this.side,
     required this.slots,
     required this.cutMarks,
+    this.cornerMarks = const [],
     this.label,
   });
 
   final PageSide side;
   final List<PrintSlot> slots;
+
+  /// Traits dans les marges de la feuille (FT-010).
   final List<CutSegment> cutMarks;
+
+  /// Traits courts aux coins de chaque carte, dans la gouttière de fond
+  /// perdu (FT-013) ; dessinés au-dessus des images, avec un halo blanc.
+  final List<CutSegment> cornerMarks;
 
   /// « Verso » sur les pages de dos, `null` sinon.
   final String? label;
 
   @override
-  List<Object?> get props => [side, slots, cutMarks, label];
+  List<Object?> get props => [side, slots, cutMarks, cornerMarks, label];
 }
 
 class PrintPlan extends Equatable {
