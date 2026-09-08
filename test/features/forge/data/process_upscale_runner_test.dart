@@ -60,9 +60,8 @@ void main() {
           'echo "Upscayled Successfully!" >&2\ncp "\$2"/* "\$4"/',
     );
 
-    final process = await const ProcessUpscaleRunner(
-      os: HostOs.macos,
-    ).start(job(bin));
+    final process = await const ProcessUpscaleRunner(os: HostOs.macos)
+        .start(job(bin));
     final ticks = await process.progress.toList();
 
     expect(ticks, const [
@@ -75,13 +74,15 @@ void main() {
     expect(await process.done, const UpscaleSucceeded());
   });
 
-  test('AC-1 (FT-014) - A missing binary has an empty progress stream', () async {
-    final process = await const ProcessUpscaleRunner(
-      os: HostOs.macos,
-    ).start(job(p.join(dir.path, 'nope')));
+  test(
+    'AC-1 (FT-014) - A missing binary has an empty progress stream',
+    () async {
+      final process = await const ProcessUpscaleRunner(os: HostOs.macos)
+          .start(job(p.join(dir.path, 'nope')));
 
-    expect(await process.progress.toList(), isEmpty);
-  });
+      expect(await process.progress.toList(), isEmpty);
+    },
+  );
 
   test('AC-7 - Failure carries the stderr tail', () async {
     final bin = script('ko.sh', 'echo "vulkan device not found" >&2\nexit 1');

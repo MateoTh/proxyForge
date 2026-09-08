@@ -95,8 +95,8 @@ en points et dessiner.
 | Page verso | aucun verso ni dos sur la page | | page verso **quand même émise** (l'appariement duplex l'exige, cf. Proxxied pages 4/6/8/12) | AC-4 |
 | Page verso | `label` | `« Verso »` | FT-011 le dessine en pied ; recto : `null` | AC-4 |
 | Dernière page | partiellement remplie | | emplacements absents (pas de slot vide en fin de page) ; **jamais** de page vide | AC-3 |
-| `CutMarks` | `back` | **défaut** | duplex : traits sur les pages verso seulement (recto propre, on découpe côté dos) ; simplex : traits sur toutes les pages (l'unique face) | AC-5 |
-| `CutMarks` | `both` | | traits sur toutes les pages | AC-5 |
+| `CutMarks` | `back` | | duplex : traits sur les pages verso seulement (recto propre, on découpe côté dos) ; simplex : traits sur toutes les pages (l'unique face) | AC-5 |
+| `CutMarks` | `both` | **défaut** (depuis le 2026-09-08, retour utilisateur : il coupe côté recto ; `back` était le défaut Proxxied) | traits sur toutes les pages | AC-5 |
 | `CutMarks` | `none` | | aucun trait | AC-5 |
 | Trait | position | aux **bords de carte** (pas de tuile) | `b > 0` : deux traits à `2b` d'écart entre deux cartes ; `b == 0` : un trait partagé (dédoublonné) | AC-5 |
 | Trait | étendue | **dans les marges seulement** | verticaux : `(x, 0) → (x, originY + b)` et `(x, H − originY − b) → (x, H)` ; horizontaux symétriques ; jamais à travers le bloc | AC-5 |
@@ -141,7 +141,7 @@ en points et dessiner.
 - [x] AC-4 Duplex : A4 1 mm (3 × 3 portrait) bord long, 10 cartes dont une DFC au 1ᵉʳ rang (c = 0, r = 0) → 4 pages [recto, verso, recto, verso], le verso de la DFC en (c = **2**, r = 0) de la page 2, les 8 autres emplacements de la page 2 portent `backImagePath` quand il est fourni et sont vides sinon ; la page 4 (verso de la 10ᵉ carte seule) est émise avec 1 emplacement en (2, 0) ; `label` = « Verso » sur les pages 2 et 4, `null` sur 1 et 3. Bord court sur le même cas → verso en (c = 0, r = **2**). A4 3 mm (paysage 4 × 2) bord long → verso en (c = 0, r = **1**) ; bord court → (c = **3**, r = 0).
 - [x] AC-5 Traits : A3 1 mm (paysage 6 × 3, origine (15, 13.5)), réglage `back`, duplex → page recto sans trait, page verso avec verticaux en x = 16, 79, 81, 144, 146, 209, 211, 274, 276, 339, 341, 404, chacun en deux segments `(x, 0)→(x, 14.5)` et `(x, 282.5)→(x, 297)`, et horizontaux en y = 14.5, 102.5, 104.5, 192.5, 194.5, 282.5 en segments `(0, y)→(16, y)` et `(404, y)→(420, y)` — **36 segments** ; A4 0 mm simplex `back` → traits sur l'unique page, verticaux **dédoublonnés** en x = 10.5, 73.5, 136.5, 199.5 et horizontaux en y = 16.5, 104.5, 192.5, 280.5 (16 segments) ; `both` → sur toutes les pages ; `none` → aucun.
 - [x] AC-6 Couleur de fond perdu : carte `border_color: white` → `BorderColor.white` ; `borderless` → `black` ; absent → `black` ; dos par défaut → `black` ; `ScryfallResolver` renseigne `ResolvedCard.borderColor` depuis la fixture (`collection_with_not_found.json` porte un `white`).
-- [x] AC-7 Réglages : `PrintSettings()` = A3, 1 mm, bord long, traits `back`, pas de dos ; `ForgeSettings` porte `output = both` et `print` par défaut, `copyWith` les propage ; `ZipPlanner` inchangé après extraction de `mergedQuantities` (suite FT-006 verte).
+- [x] AC-7 Réglages : `PrintSettings()` = A3, 1 mm, bord long, traits `both` (défaut `back` jusqu'au 2026-09-08 soir), pas de dos ; `ForgeSettings` porte `output = both` et `print` par défaut, `copyWith` les propage ; `ZipPlanner` inchangé après extraction de `mergedQuantities` (suite FT-006 verte).
 - [x] AC-8 Pureté : `domain/` sans `http` / `dart:io` / Flutter (garde FT-001).
 
 ## Cible de convergence

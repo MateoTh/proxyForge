@@ -190,9 +190,6 @@ void main() {
       upscaleProgressDetail('upscayl-standard-4x', Scale.x2, 16, 185),
       'upscayl-standard-4x, ×2 · 17 / 185',
     );
-    expect(
-      upscaleProgressDetail('m', Scale.x4, 185, 185),
-      'm, ×4 · 185 / 185',
-    );
+    expect(upscaleProgressDetail('m', Scale.x4, 185, 185), 'm, ×4 · 185 / 185');
   });
 }

@@ -50,13 +50,14 @@ const Object _unset = Object();
 
 /// Réglages d'impression (FT-010), portés par `ForgeSettings.print`.
 /// Défauts : A3 (ce que l'utilisateur imprime), 1 mm (Proxxied), bord long,
-/// traits au verso, pas d'image de dos.
+/// traits sur les **deux faces** (retour utilisateur du 2026-09-08 : il coupe
+/// côté recto ; « au verso » reste disponible), pas d'image de dos.
 class PrintSettings extends Equatable {
   const PrintSettings({
     this.paper = PaperSize.a3,
     this.bleed = Bleed.mm1,
     this.duplex = Duplex.longEdge,
-    this.cutMarks = CutMarks.back,
+    this.cutMarks = CutMarks.both,
     this.backImagePath,
   });
 

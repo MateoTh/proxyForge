@@ -4,12 +4,13 @@ import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 
 void main() {
   group('PrintSettings', () {
-    test('AC-7 - Defaults: A3, 1 mm, long edge, back marks, no back image', () {
+    test('AC-7 - Defaults: A3, 1 mm, long edge, marks on both sides, no back image', () {
       const s = PrintSettings();
       expect(s.paper, PaperSize.a3);
       expect(s.bleed, Bleed.mm1);
       expect(s.duplex, Duplex.longEdge);
-      expect(s.cutMarks, CutMarks.back);
+      // Défaut « deux faces » depuis le retour utilisateur du 2026-09-08.
+      expect(s.cutMarks, CutMarks.both);
       expect(s.backImagePath, isNull);
     });
 
