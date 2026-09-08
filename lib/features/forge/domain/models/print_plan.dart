@@ -1,0 +1,167 @@
+import 'package:equatable/equatable.dart';
+
+import 'border_color.dart';
+import 'print_settings.dart';
+
+/// Repère du plan : millimètres, origine en haut à gauche, y vers le bas.
+/// FT-011 convertit en points (× 72 / 25.4) et renverse y.
+class PointMm extends Equatable {
+  const PointMm(this.x, this.y);
+
+  final double x;
+  final double y;
+
+  @override
+  List<Object?> get props => [x, y];
+}
+
+class RectMm extends Equatable {
+  const RectMm(this.x, this.y, this.width, this.height);
+
+  final double x;
+  final double y;
+  final double width;
+  final double height;
+
+  double get right => x + width;
+
+  double get bottom => y + height;
+
+  RectMm inset(double d) => RectMm(x + d, y + d, width - 2 * d, height - 2 * d);
+
+  @override
+  List<Object?> get props => [x, y, width, height];
+}
+
+/// Un trait de coupe, toujours horizontal ou vertical, dans une marge.
+class CutSegment extends Equatable {
+  const CutSegment(this.from, this.to);
+
+  final PointMm from;
+  final PointMm to;
+
+  @override
+  List<Object?> get props => [from, to];
+}
+
+enum PageOrientation { portrait, landscape }
+
+/// Grille d'une page : bloc de `columns × rows` tuiles contiguës, centré.
+class PageGrid extends Equatable {
+  const PageGrid({
+    required this.paper,
+    required this.orientation,
+    required this.pageWidth,
+    required this.pageHeight,
+    required this.columns,
+    required this.rows,
+    required this.bleed,
+    required this.tileWidth,
+    required this.tileHeight,
+    required this.originX,
+    required this.originY,
+  });
+
+  final PaperSize paper;
+  final PageOrientation orientation;
+  final double pageWidth;
+  final double pageHeight;
+  final int columns;
+  final int rows;
+
+  /// Fond perdu en mm (chaque côté).
+  final double bleed;
+  final double tileWidth;
+  final double tileHeight;
+  final double originX;
+  final double originY;
+
+  int get perPage => columns * rows;
+
+  RectMm tile(int column, int row) => RectMm(
+    originX + column * tileWidth,
+    originY + row * tileHeight,
+    tileWidth,
+    tileHeight,
+  );
+
+  RectMm card(int column, int row) => tile(column, row).inset(bleed);
+
+  @override
+  List<Object?> get props => [
+    paper,
+    orientation,
+    pageWidth,
+    pageHeight,
+    columns,
+    rows,
+    bleed,
+    tileWidth,
+    tileHeight,
+    originX,
+    originY,
+  ];
+}
+
+enum PageSide { front, back }
+
+/// Un emplacement : sa tuile (fond perdu compris), sa carte, l'image à y
+/// poser (`null` = vide : rien n'est dessiné) et la couleur du fond perdu.
+class PrintSlot extends Equatable {
+  const PrintSlot({
+    required this.column,
+    required this.row,
+    required this.tile,
+    required this.card,
+    required this.imagePath,
+    required this.bleedColor,
+  });
+
+  final int column;
+  final int row;
+  final RectMm tile;
+  final RectMm card;
+  final String? imagePath;
+  final BorderColor bleedColor;
+
+  @override
+  List<Object?> get props => [column, row, tile, card, imagePath, bleedColor];
+}
+
+class PrintPage extends Equatable {
+  const PrintPage({
+    required this.side,
+    required this.slots,
+    required this.cutMarks,
+    this.label,
+  });
+
+  final PageSide side;
+  final List<PrintSlot> slots;
+  final List<CutSegment> cutMarks;
+
+  /// « Verso » sur les pages de dos, `null` sinon.
+  final String? label;
+
+  @override
+  List<Object?> get props => [side, slots, cutMarks, label];
+}
+
+class PrintPlan extends Equatable {
+  const PrintPlan({
+    required this.grid,
+    required this.pages,
+    required this.cardCount,
+  });
+
+  final PageGrid grid;
+  final List<PrintPage> pages;
+
+  /// Exemplaires physiques placés (une DFC compte pour un).
+  final int cardCount;
+
+  int get pageCount => pages.length;
+
+  @override
+  List<Object?> get props => [grid, pages, cardCount];
+}

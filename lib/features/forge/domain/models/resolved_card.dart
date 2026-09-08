@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../pipeline/forge_event.dart';
+import 'border_color.dart';
 import 'card_face.dart';
 import 'deck_entry.dart';
 
@@ -14,6 +15,7 @@ class ResolvedCard extends Equatable {
     this.thumbnailUrl,
     this.set,
     this.number,
+    this.borderColor = BorderColor.black,
   });
 
   final CardKey key;
@@ -32,6 +34,10 @@ class ResolvedCard extends Equatable {
   final String? set;
   final String? number;
 
+  /// Couleur de bordure Scryfall, couleur du fond perdu à l'impression
+  /// (FT-010). Absente → noir.
+  final BorderColor borderColor;
+
   @override
   List<Object?> get props => [
     key,
@@ -41,6 +47,7 @@ class ResolvedCard extends Equatable {
     thumbnailUrl,
     set,
     number,
+    borderColor,
   ];
 }
 

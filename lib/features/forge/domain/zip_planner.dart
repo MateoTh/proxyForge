@@ -1,3 +1,4 @@
+import 'deck_quantities.dart';
 import 'models/card_face.dart';
 import 'models/deck_entry.dart';
 import 'models/resolved_card.dart';
@@ -21,12 +22,7 @@ class ZipPlanner {
     required Map<(CardKey, FaceSide), String> images,
     required String backSuffix,
   }) {
-    // Quantité totale par clé, dans l'ordre de première apparition.
-    final quantities = <CardKey, int>{};
-    for (final e in entries) {
-      if (!resolved.containsKey(e.key)) continue;
-      quantities.update(e.key, (q) => q + e.qty, ifAbsent: () => e.qty);
-    }
+    final quantities = mergedQuantities(entries, resolved);
 
     // Homonymes : plusieurs clés → même nom de base.
     final byName = <String, List<CardKey>>{};

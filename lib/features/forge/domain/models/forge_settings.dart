@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import 'print_settings.dart';
+
 /// Facteur d'upscale. ×2 par défaut : les sources sont déjà à ~300 dpi, le
 /// gain d'un ×4 porte sur le rendu perçu, pas la résolution utile (brief § 5).
 enum Scale {
@@ -25,6 +27,8 @@ class ForgeSettings extends Equatable {
     this.backSuffix = ' (back)',
     this.upscaylOverride,
     this.skipUpscale = false,
+    this.output = OutputKind.both,
+    this.print = const PrintSettings(),
   });
 
   final String outputDir;
@@ -43,6 +47,12 @@ class ForgeSettings extends Equatable {
   /// L'utilisateur a accepté de continuer sans upscale.
   final bool skipUpscale;
 
+  /// ZIP Proxxied, PDF imprimable, ou les deux (FT-010).
+  final OutputKind output;
+
+  /// Réglages d'impression du PDF (FT-010).
+  final PrintSettings print;
+
   ForgeSettings copyWith({
     String? outputDir,
     Scale? scale,
@@ -50,6 +60,8 @@ class ForgeSettings extends Equatable {
     String? backSuffix,
     Object? upscaylOverride = _unset,
     bool? skipUpscale,
+    OutputKind? output,
+    PrintSettings? print,
   }) {
     return ForgeSettings(
       outputDir: outputDir ?? this.outputDir,
@@ -60,6 +72,8 @@ class ForgeSettings extends Equatable {
           ? this.upscaylOverride
           : upscaylOverride as String?,
       skipUpscale: skipUpscale ?? this.skipUpscale,
+      output: output ?? this.output,
+      print: print ?? this.print,
     );
   }
 
@@ -71,5 +85,7 @@ class ForgeSettings extends Equatable {
     backSuffix,
     upscaylOverride,
     skipUpscale,
+    output,
+    print,
   ];
 }

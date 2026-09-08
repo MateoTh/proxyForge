@@ -1,0 +1,265 @@
+import 'deck_quantities.dart';
+import 'models/border_color.dart';
+import 'models/card_face.dart';
+import 'models/deck_entry.dart';
+import 'models/print_plan.dart';
+import 'models/print_settings.dart';
+import 'models/resolved_card.dart';
+
+/// Mise en page d'impression, pure (FT-010) : papier + fond perdu → grille
+/// centrée (orientation qui place le plus de cartes, portrait à égalité) ;
+/// decklist + cartes résolues + images + réglages → pages ordonnées, avec
+/// pages verso en miroir en recto-verso, traits de coupe dans les marges.
+/// Tout est en mm, origine en haut à gauche, y vers le bas.
+class PrintPlanner {
+  const PrintPlanner();
+
+  /// Taille officielle d'une carte Magic (celle de Proxxied), en mm.
+  static const double cardWidth = 63;
+  static const double cardHeight = 88;
+
+  /// Marge minimale de chaque côté : ce qui ne tient pas réduit la grille.
+  static const double minMargin = 4;
+
+  /// Libellé des pages verso.
+  static const String backLabel = 'Verso';
+
+  /// Tolérance de dédoublonnage des traits (deux bords de carte confondus).
+  static const double _epsilon = 1e-6;
+
+  /// [orientation] force le sens de la page (oracle Proxxied 4 × 4 en
+  /// portrait) ; sinon celle qui place le plus de cartes, portrait à égalité.
+  static PageGrid grid(
+    PaperSize paper,
+    Bleed bleed, {
+    PageOrientation? orientation,
+  }) {
+    final portrait = _grid(
+      paper,
+      bleed,
+      PageOrientation.portrait,
+      paper.widthMm,
+      paper.heightMm,
+    );
+    final landscape = _grid(
+      paper,
+      bleed,
+      PageOrientation.landscape,
+      paper.heightMm,
+      paper.widthMm,
+    );
+    final best = switch (orientation) {
+      PageOrientation.portrait => portrait,
+      PageOrientation.landscape => landscape,
+      null => landscape.perPage > portrait.perPage ? landscape : portrait,
+    };
+    if (best.perPage == 0) {
+      throw ArgumentError('Aucune carte ne tient sur ${paper.label}');
+    }
+    return best;
+  }
+
+  static PageGrid _grid(
+    PaperSize paper,
+    Bleed bleed,
+    PageOrientation orientation,
+    double pageWidth,
+    double pageHeight,
+  ) {
+    final tileWidth = cardWidth + 2 * bleed.mm;
+    final tileHeight = cardHeight + 2 * bleed.mm;
+    final columns = ((pageWidth - 2 * minMargin) / tileWidth).floor();
+    final rows = ((pageHeight - 2 * minMargin) / tileHeight).floor();
+    return PageGrid(
+      paper: paper,
+      orientation: orientation,
+      pageWidth: pageWidth,
+      pageHeight: pageHeight,
+      columns: columns,
+      rows: rows,
+      bleed: bleed.mm,
+      tileWidth: tileWidth,
+      tileHeight: tileHeight,
+      originX: (pageWidth - columns * tileWidth) / 2,
+      originY: (pageHeight - rows * tileHeight) / 2,
+    );
+  }
+
+  PrintPlan plan({
+    required List<DeckEntry> entries,
+    required Map<CardKey, ResolvedCard> resolved,
+    required Map<(CardKey, FaceSide), String> images,
+    required PrintSettings settings,
+  }) {
+    final g = grid(settings.paper, settings.bleed);
+
+    // Exemplaires physiques, dans l'ordre de la decklist (règle du ZIP).
+    final copies = <_Copy>[];
+    for (final MapEntry(key: key, value: qty) in mergedQuantities(
+      entries,
+      resolved,
+    ).entries) {
+      final front = images[(key, FaceSide.front)];
+      if (front == null) continue;
+      final card = resolved[key]!;
+      final hasBack = card.faces.any((f) => f.side == FaceSide.back);
+      final back = hasBack ? images[(key, FaceSide.back)] : null;
+      for (var i = 0; i < qty; i++) {
+        copies.add(_Copy(front, back, card.borderColor));
+      }
+    }
+
+    final marks = settings.cutMarks == CutMarks.none
+        ? const <CutSegment>[]
+        : _cutMarks(g);
+    final pages = settings.duplex == Duplex.off
+        ? _simplex(g, copies, marks)
+        : _duplex(g, copies, marks, settings);
+    return PrintPlan(grid: g, pages: pages, cardCount: copies.length);
+  }
+
+  /// Chaque face occupe un emplacement ; les traits (sauf `none`) vont sur
+  /// toutes les pages : c'est l'unique face.
+  List<PrintPage> _simplex(
+    PageGrid g,
+    List<_Copy> copies,
+    List<CutSegment> marks,
+  ) {
+    final faces = <_Face>[
+      for (final c in copies) ...[
+        _Face(c.front, c.color),
+        if (c.back != null) _Face(c.back!, c.color),
+      ],
+    ];
+    return [
+      for (final chunk in _chunks(faces, g.perPage))
+        PrintPage(
+          side: PageSide.front,
+          slots: [
+            for (var i = 0; i < chunk.length; i++)
+              _slot(g, i % g.columns, i ~/ g.columns, chunk[i]),
+          ],
+          cutMarks: marks,
+        ),
+    ];
+  }
+
+  /// Pages entrelacées recto, verso ; le verso est le miroir du recto autour
+  /// du bord de pliage. Une page verso est toujours émise, même vide :
+  /// l'appariement duplex l'exige.
+  List<PrintPage> _duplex(
+    PageGrid g,
+    List<_Copy> copies,
+    List<CutSegment> marks,
+    PrintSettings settings,
+  ) {
+    final mirrorColumns = switch ((settings.duplex, g.orientation)) {
+      (Duplex.longEdge, PageOrientation.portrait) => true,
+      (Duplex.shortEdge, PageOrientation.landscape) => true,
+      _ => false,
+    };
+    final frontMarks = settings.cutMarks == CutMarks.both
+        ? marks
+        : const <CutSegment>[];
+    final pages = <PrintPage>[];
+    for (final chunk in _chunks(copies, g.perPage)) {
+      final fronts = <PrintSlot>[];
+      final backs = <PrintSlot>[];
+      for (var i = 0; i < chunk.length; i++) {
+        final c = i % g.columns;
+        final r = i ~/ g.columns;
+        final copy = chunk[i];
+        fronts.add(_slot(g, c, r, _Face(copy.front, copy.color)));
+        final back = copy.back != null
+            ? _Face(copy.back!, copy.color)
+            : _Face(settings.backImagePath, BorderColor.black);
+        backs.add(
+          _slot(
+            g,
+            mirrorColumns ? g.columns - 1 - c : c,
+            mirrorColumns ? r : g.rows - 1 - r,
+            back,
+          ),
+        );
+      }
+      pages.add(
+        PrintPage(side: PageSide.front, slots: fronts, cutMarks: frontMarks),
+      );
+      pages.add(
+        PrintPage(
+          side: PageSide.back,
+          slots: backs,
+          cutMarks: marks,
+          label: backLabel,
+        ),
+      );
+    }
+    return pages;
+  }
+
+  PrintSlot _slot(PageGrid g, int column, int row, _Face face) => PrintSlot(
+    column: column,
+    row: row,
+    tile: g.tile(column, row),
+    card: g.card(column, row),
+    imagePath: face.path,
+    bleedColor: face.color,
+  );
+
+  /// Traits aux bords de carte, du bord du bloc vers le bord de page ;
+  /// à 0 mm de fond perdu, deux cartes voisines partagent un trait.
+  static List<CutSegment> _cutMarks(PageGrid g) {
+    final xs = <double>[];
+    for (var c = 0; c < g.columns; c++) {
+      final card = g.card(c, 0);
+      _addUnique(xs, card.x);
+      _addUnique(xs, card.right);
+    }
+    final ys = <double>[];
+    for (var r = 0; r < g.rows; r++) {
+      final card = g.card(0, r);
+      _addUnique(ys, card.y);
+      _addUnique(ys, card.bottom);
+    }
+    final top = g.originY + g.bleed;
+    final bottom = g.pageHeight - g.originY - g.bleed;
+    final left = g.originX + g.bleed;
+    final right = g.pageWidth - g.originX - g.bleed;
+    return [
+      for (final x in xs) ...[
+        CutSegment(PointMm(x, 0), PointMm(x, top)),
+        CutSegment(PointMm(x, bottom), PointMm(x, g.pageHeight)),
+      ],
+      for (final y in ys) ...[
+        CutSegment(PointMm(0, y), PointMm(left, y)),
+        CutSegment(PointMm(right, y), PointMm(g.pageWidth, y)),
+      ],
+    ];
+  }
+
+  static void _addUnique(List<double> values, double v) {
+    if (values.any((u) => (u - v).abs() < _epsilon)) return;
+    values.add(v);
+  }
+
+  static Iterable<List<T>> _chunks<T>(List<T> items, int size) sync* {
+    for (var i = 0; i < items.length; i += size) {
+      yield items.sublist(i, (i + size).clamp(0, items.length));
+    }
+  }
+}
+
+class _Copy {
+  const _Copy(this.front, this.back, this.color);
+
+  final String front;
+  final String? back;
+  final BorderColor color;
+}
+
+class _Face {
+  const _Face(this.path, this.color);
+
+  final String? path;
+  final BorderColor color;
+}

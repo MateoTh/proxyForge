@@ -1,4 +1,5 @@
 import 'face_extractor.dart';
+import 'models/border_color.dart';
 import 'models/card_identifier.dart';
 import 'models/deck_entry.dart';
 import 'models/resolved_card.dart';
@@ -68,6 +69,9 @@ class ScryfallResolver implements CardResolver {
           thumbnailUrl: _thumbnail(card),
           set: card['set'] as String?,
           number: card['collector_number'] as String?,
+          borderColor: BorderColor.fromScryfall(
+            card['border_color'] as String?,
+          ),
         );
       }
     }
