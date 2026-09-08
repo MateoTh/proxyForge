@@ -255,8 +255,10 @@ class _SettingsPanelState extends State<SettingsPanel> {
                             selected: print.cutMarks,
                             label: cutMarksLabel,
                             onChanged: widget.onCutMarks,
-                            // Maquette : segments resserrés (« Deux faces » 0 8).
-                            horizontalPadding: 8,
+                            // Maquette : segments resserrés (« Deux faces »
+                            // 0 8) ; 6 ici, Inter mesure ~8 px de plus dans
+                            // Flutter et le libellé s'ellipsait (écart consigné).
+                            horizontalPadding: 6,
                           ),
                         ),
                         help(cutMarksHelp),
