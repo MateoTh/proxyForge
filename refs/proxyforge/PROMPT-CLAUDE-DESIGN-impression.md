@@ -25,9 +25,12 @@ quels.
 ## Écrans / états à maquetter (un artboard par état, clair + sombre)
 
 ### A. Réglages — étendus
-Le panneau **Réglages** existant (sections actuelles : Upscale avec facteur et
-modèle, Suffixe du verso, Dossier de sortie) gagne deux sections, **dans cet
-ordre** et dans le même langage de lignes de réglage :
+Le panneau **Réglages** existant a aujourd'hui cinq sections, dans l'ordre :
+« Format de la face arrière » (suffixe du verso), « Fond perdu (bleed) » (une
+simple note : « Les images Scryfall sont sans bleed ; utiliser le réglage de
+bleed côté Proxxied »), « Cache », « Upscayl », « Dossier de sortie ». La note
+« Fond perdu (bleed) » devient fausse : **remplace-la** par les deux sections
+ci-dessous, à la même place, dans le même langage de lignes de réglage :
 
 1. **Sortie** — un contrôle segmenté à trois positions : `ZIP Proxxied` ·
    `PDF imprimable` · `Les deux` (défaut **Les deux**). Une ligne d'aide 13
