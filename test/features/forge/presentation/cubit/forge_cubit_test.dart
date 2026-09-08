@@ -961,7 +961,8 @@ void main() {
       'AC-4 - chooseBackImage picks an image; cancel keeps the setting; clear resets',
       build: () => h.build(),
       act: (c) async {
-        when(() => h.pathPicker.pickImage()).thenAnswer((_) async => '/img/dos.jpg');
+        when(() => h.pathPicker.pickImage())
+            .thenAnswer((_) async => '/img/dos.jpg');
         await c.chooseBackImage();
         expect(c.state.settings.print.backImagePath, '/img/dos.jpg');
         when(() => h.pathPicker.pickImage()).thenAnswer((_) async => null);

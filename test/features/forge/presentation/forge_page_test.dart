@@ -320,7 +320,14 @@ void main() {
     tester,
   ) async {
     await setWindow(tester);
-    final cubit = await _pumpState(tester, _done, platform: TargetPlatform.macOS);
+    final cubit = await _pumpState(
+      tester,
+      _done,
+      platform: TargetPlatform.macOS,
+    );
+    when(cubit.revealZip).thenAnswer((_) async {});
+    when(cubit.revealPdf).thenAnswer((_) async {});
+    when(cubit.openPdf).thenAnswer((_) async {});
 
     for (final copy in [
       'deck-test.zip',
@@ -379,6 +386,7 @@ void main() {
       _done.copyWith(outcome: pdfOnly),
       platform: TargetPlatform.macOS,
     );
+    when(cubit.openPdf).thenAnswer((_) async {});
 
     expect(find.text('deck-test.pdf'), findsOneWidget);
     expect(
@@ -411,36 +419,43 @@ void main() {
     expect(find.text('— 1 feuille · A4, 52\u00a0Mo'), findsOneWidget);
   });
 
-  testWidgets('AC-2 (FT-012) - Step 5 « Fichiers de sortie » with the ZIP note (artboard B)', (
-    tester,
-  ) async {
-    await setWindow(tester);
-    final steps = [
-      for (final s in _running.steps)
-        if (s.step == ForgeStep.download)
-          s.copyWith(status: StepStatus.done, detail: '64 / 64 images (23 depuis le cache)')
-        else if (s.step == ForgeStep.upscale)
-          s.copyWith(status: StepStatus.done, detail: 'upscayl-standard-4x, ×2')
-        else if (s.step == ForgeStep.zip)
-          const StepProgress(
-            step: ForgeStep.zip,
-            status: StepStatus.active,
-            detail: 'PDF · 12 / 60 images',
-            fraction: 0.2,
-            note: 'ZIP · 71 fichiers',
-          )
-        else
-          s,
-    ];
-    await _pumpState(tester, _running.copyWith(steps: steps));
+  testWidgets(
+    'AC-2 (FT-012) - Step 5 « Fichiers de sortie » with the ZIP note (artboard B)',
+    (tester) async {
+      await setWindow(tester);
+      final steps = [
+        for (final s in _running.steps)
+          if (s.step == ForgeStep.download)
+            s.copyWith(
+              status: StepStatus.done,
+              detail: '64 / 64 images (23 depuis le cache)',
+            )
+          else if (s.step == ForgeStep.upscale)
+            s.copyWith(
+              status: StepStatus.done,
+              detail: 'upscayl-standard-4x, ×2',
+            )
+          else if (s.step == ForgeStep.zip)
+            const StepProgress(
+              step: ForgeStep.zip,
+              status: StepStatus.active,
+              detail: 'PDF · 12 / 60 images',
+              fraction: 0.2,
+              note: 'ZIP · 71 fichiers',
+            )
+          else
+            s,
+      ];
+      await _pumpState(tester, _running.copyWith(steps: steps));
 
-    expect(find.text('Fichiers de sortie'), findsOneWidget);
-    expect(find.text('PDF · 12 / 60 images'), findsOneWidget);
-    expect(find.text('ZIP · 71 fichiers'), findsOneWidget);
-    expect(find.byType(LinearProgressIndicator), findsOneWidget);
-    expect(find.text('×2 · upscayl-standard-4x · ZIP + PDF'), findsOneWidget);
-    expect(find.text('Construction du ZIP'), findsNothing);
-  });
+      expect(find.text('Fichiers de sortie'), findsOneWidget);
+      expect(find.text('PDF · 12 / 60 images'), findsOneWidget);
+      expect(find.text('ZIP · 71 fichiers'), findsOneWidget);
+      expect(find.byType(LinearProgressIndicator), findsOneWidget);
+      expect(find.text('×2 · upscayl-standard-4x · ZIP + PDF'), findsOneWidget);
+      expect(find.text('Construction du ZIP'), findsNothing);
+    },
+  );
 
   testWidgets(
     'AC-4 - Warnings panel lists the three sections and hides when empty',
@@ -605,25 +620,35 @@ void main() {
 
     double opacityOf(WidgetTester tester, String text) => tester
         .widget<Opacity>(
-          find.ancestor(of: find.text(text), matching: find.byType(Opacity)).first,
+          find
+              .ancestor(of: find.text(text), matching: find.byType(Opacity))
+              .first,
         )
         .opacity;
 
-    testWidgets('AC-1 - The indication follows paper and bleed', (tester) async {
+    testWidgets('AC-1 - The indication follows paper and bleed', (
+      tester,
+    ) async {
       final h = ForgeHarness();
       final cubit = await openSettings(tester, h);
 
       await tester.tap(find.byKey(ForgeKeys.segment(Bleed.mm3)));
       await tester.pump();
       expect(cubit.state.settings.print.bleed, Bleed.mm3);
-      expect(find.text('4 × 4 → 16 cartes par feuille · portrait'), findsOneWidget);
+      expect(
+        find.text('4 × 4 → 16 cartes par feuille · portrait'),
+        findsOneWidget,
+      );
 
       await tester.tap(find.byKey(ForgeKeys.paperMenu));
       await tester.pumpAndSettle();
       await tester.tap(find.text('A4').last);
       await tester.pumpAndSettle();
       expect(cubit.state.settings.print.paper, PaperSize.a4);
-      expect(find.text('4 × 2 → 8 cartes par feuille · paysage'), findsOneWidget);
+      expect(
+        find.text('4 × 2 → 8 cartes par feuille · paysage'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('AC-1 - Duplex off greys the back image row (artboard A2)', (
@@ -637,8 +662,14 @@ void main() {
       await tester.pump();
 
       expect(cubit.state.settings.print.duplex, Duplex.off);
-      expect(find.text('Sans recto-verso, aucun verso n’est imprimé.'), findsOneWidget);
-      expect(find.text('Aucune — les emplacements sans verso restent vides.'), findsNothing);
+      expect(
+        find.text('Sans recto-verso, aucun verso n’est imprimé.'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Aucune — les emplacements sans verso restent vides.'),
+        findsNothing,
+      );
       expect(opacityOf(tester, 'Image de dos'), 0.4);
     });
 
@@ -653,36 +684,44 @@ void main() {
 
       expect(cubit.state.settings.output, OutputKind.zip);
       expect(opacityOf(tester, 'Impression'), 0.4);
-      await tester.tap(find.byKey(ForgeKeys.segment(Bleed.mm2)), warnIfMissed: false);
+      await tester.tap(
+        find.byKey(ForgeKeys.segment(Bleed.mm2)),
+        warnIfMissed: false,
+      );
       await tester.pump();
       expect(cubit.state.settings.print.bleed, Bleed.mm1, reason: 'inerte');
 
       await tester.tap(find.byKey(ForgeKeys.segment(OutputKind.pdf)));
       await tester.pump();
       expect(find.byType(Opacity), findsNothing);
-      expect(find.text('×2 · upscayl-standard-4x · PDF'), findsNothing,
-          reason: 'le résumé n\'apparaît qu\'en run');
+      expect(
+        find.text('×2 · upscayl-standard-4x · PDF'),
+        findsNothing,
+        reason: 'le résumé n\'apparaît qu\'en run',
+      );
     });
 
-    testWidgets('AC-1 - A chosen back image shows its name and can be cleared', (
-      tester,
-    ) async {
-      final h = ForgeHarness();
-      when(() => h.pathPicker.pickImage()).thenAnswer((_) async => '/img/dos-magic.jpg');
-      final cubit = await openSettings(tester, h);
+    testWidgets(
+      'AC-1 - A chosen back image shows its name and can be cleared',
+      (tester) async {
+        final h = ForgeHarness();
+        when(() => h.pathPicker.pickImage())
+            .thenAnswer((_) async => '/img/dos-magic.jpg');
+        final cubit = await openSettings(tester, h);
 
-      await tester.tap(find.byKey(ForgeKeys.backImageButton));
-      await tester.pumpAndSettle();
+        await tester.tap(find.byKey(ForgeKeys.backImageButton));
+        await tester.pumpAndSettle();
 
-      expect(cubit.state.settings.print.backImagePath, '/img/dos-magic.jpg');
-      expect(find.text('dos-magic.jpg'), findsOneWidget);
-      expect(find.text('Choisir…'), findsNothing);
+        expect(cubit.state.settings.print.backImagePath, '/img/dos-magic.jpg');
+        expect(find.text('dos-magic.jpg'), findsOneWidget);
+        expect(find.text('Choisir…'), findsNothing);
 
-      await tester.tap(find.byKey(ForgeKeys.backImageClear));
-      await tester.pump();
-      expect(cubit.state.settings.print.backImagePath, isNull);
-      expect(find.text('Choisir…'), findsOneWidget);
-    });
+        await tester.tap(find.byKey(ForgeKeys.backImageClear));
+        await tester.pump();
+        expect(cubit.state.settings.print.backImagePath, isNull);
+        expect(find.text('Choisir…'), findsOneWidget);
+      },
+    );
   });
 
   testWidgets('AC-6 - Réglages… is disabled while running', (tester) async {

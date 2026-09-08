@@ -148,12 +148,33 @@ void main() {
         duplex: true,
       );
       expect(duplex.sheets, 4);
-      expect(pdfOutcomeDetail(duplex), '— 4 feuilles · A3 · recto-verso, 52\u00a0Mo');
-      const odd = PdfOutcome(path: '/o/d.pdf', pageCount: 3, bytes: 1000000, paper: 'A4', duplex: true);
+      expect(
+        pdfOutcomeDetail(duplex),
+        '— 4 feuilles · A3 · recto-verso, 52\u00a0Mo',
+      );
+      const odd = PdfOutcome(
+        path: '/o/d.pdf',
+        pageCount: 3,
+        bytes: 1000000,
+        paper: 'A4',
+        duplex: true,
+      );
       expect(odd.sheets, 2);
-      const simplex = PdfOutcome(path: '/o/d.pdf', pageCount: 1, bytes: 1000000, paper: 'A4', duplex: false);
+      const simplex = PdfOutcome(
+        path: '/o/d.pdf',
+        pageCount: 1,
+        bytes: 1000000,
+        paper: 'A4',
+        duplex: false,
+      );
       expect(pdfOutcomeDetail(simplex), '— 1 feuille · A4, 1\u00a0Mo');
-      const empty = PdfOutcome(path: '/o/d.pdf', pageCount: 0, bytes: 0, paper: 'A4', duplex: false);
+      const empty = PdfOutcome(
+        path: '/o/d.pdf',
+        pageCount: 0,
+        bytes: 0,
+        paper: 'A4',
+        duplex: false,
+      );
       expect(pdfOutcomeDetail(empty), '— 0 feuille · A4, 0\u00a0Mo');
     });
 
