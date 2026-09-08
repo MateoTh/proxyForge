@@ -12,7 +12,7 @@ updated: 2026-09-08
 started: 2026-09-08
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P5
+phase: P6
 ---
 
 # FT-010 : Moteur de mise en page d'impression (pur)
@@ -109,7 +109,7 @@ en points et dessiner.
 
 ## Critères d'acceptation
 
-- [ ] AC-1 Grille : `PrintPlanner.grid(paper, bleed)` donne, avec orientation et origine centrée :
+- [x] AC-1 Grille : `PrintPlanner.grid(paper, bleed)` donne, avec orientation et origine centrée :
   A4 0 mm → 3 × 3 portrait, origine (10.5, 16.5) ; A4 3 mm → 4 × 2 **paysage** (page 297 × 210), 8 cartes ;
   A3 1 mm → **6 × 3 paysage** (page 420 × 297), 18 cartes, origine (15, 13.5) ; A3 3 mm → 4 × 4 portrait ;
   A3 1 mm **forcé portrait** → 4 × 4, origine **(18.5, 30)** et abscisses de tuiles 18.5 / 83.5 / 148.5 / 213.5 (= Proxxied 52.44 / 236.70 / 420.96 / 605.22 pt) ;
@@ -136,13 +136,13 @@ en points et dessiner.
   | Tabloid | 2 mm | 4 × 4 portrait | **16** |
   | Tabloid | 3 mm | 3 × 4 portrait | **12** |
 
-- [ ] AC-2 Tuile et carte : A3 1 mm forcé portrait, emplacement (c = 1, r = 0) → tuile (83.5, 30, 65, 90), carte (84.5, 31, 63, 88) ; à 0 mm tuile == carte.
-- [ ] AC-3 Séquence simplex : `4 Bolt + 1 DFC + 1 Ring` sur A4 0 mm → une page de 7 emplacements dans l'ordre Bolt ×4, DFC recto, DFC verso, Ring (ligne par ligne) ; 13 cartes simples → 2 pages (9 + 4), aucune page vide ; deux lignes `Bolt` (3 + 1) → 4 exemplaires consécutifs ; une carte résolue sans image est ignorée ; `cardCount` = exemplaires physiques.
-- [ ] AC-4 Duplex : A4 1 mm (3 × 3 portrait) bord long, 10 cartes dont une DFC au 1ᵉʳ rang (c = 0, r = 0) → 4 pages [recto, verso, recto, verso], le verso de la DFC en (c = **2**, r = 0) de la page 2, les 8 autres emplacements de la page 2 portent `backImagePath` quand il est fourni et sont vides sinon ; la page 4 (verso de la 10ᵉ carte seule) est émise avec 1 emplacement en (2, 0) ; `label` = « Verso » sur les pages 2 et 4, `null` sur 1 et 3. Bord court sur le même cas → verso en (c = 0, r = **2**). A4 3 mm (paysage 4 × 2) bord long → verso en (c = 0, r = **1**) ; bord court → (c = **3**, r = 0).
-- [ ] AC-5 Traits : A3 1 mm (paysage 6 × 3, origine (15, 13.5)), réglage `back`, duplex → page recto sans trait, page verso avec verticaux en x = 16, 79, 81, 144, 146, 209, 211, 274, 276, 339, 341, 404, chacun en deux segments `(x, 0)→(x, 14.5)` et `(x, 282.5)→(x, 297)`, et horizontaux en y = 14.5, 102.5, 104.5, 192.5, 194.5, 282.5 en segments `(0, y)→(16, y)` et `(404, y)→(420, y)` — **36 segments** ; A4 0 mm simplex `back` → traits sur l'unique page, verticaux **dédoublonnés** en x = 10.5, 73.5, 136.5, 199.5 et horizontaux en y = 16.5, 104.5, 192.5, 280.5 (16 segments) ; `both` → sur toutes les pages ; `none` → aucun.
-- [ ] AC-6 Couleur de fond perdu : carte `border_color: white` → `BorderColor.white` ; `borderless` → `black` ; absent → `black` ; dos par défaut → `black` ; `ScryfallResolver` renseigne `ResolvedCard.borderColor` depuis la fixture (`collection_with_not_found.json` porte un `white`).
-- [ ] AC-7 Réglages : `PrintSettings()` = A3, 1 mm, bord long, traits `back`, pas de dos ; `ForgeSettings` porte `output = both` et `print` par défaut, `copyWith` les propage ; `ZipPlanner` inchangé après extraction de `mergedQuantities` (suite FT-006 verte).
-- [ ] AC-8 Pureté : `domain/` sans `http` / `dart:io` / Flutter (garde FT-001).
+- [x] AC-2 Tuile et carte : A3 1 mm forcé portrait, emplacement (c = 1, r = 0) → tuile (83.5, 30, 65, 90), carte (84.5, 31, 63, 88) ; à 0 mm tuile == carte.
+- [x] AC-3 Séquence simplex : `4 Bolt + 1 DFC + 1 Ring` sur A4 0 mm → une page de 7 emplacements dans l'ordre Bolt ×4, DFC recto, DFC verso, Ring (ligne par ligne) ; 13 cartes simples → 2 pages (9 + 4), aucune page vide ; deux lignes `Bolt` (3 + 1) → 4 exemplaires consécutifs ; une carte résolue sans image est ignorée ; `cardCount` = exemplaires physiques.
+- [x] AC-4 Duplex : A4 1 mm (3 × 3 portrait) bord long, 10 cartes dont une DFC au 1ᵉʳ rang (c = 0, r = 0) → 4 pages [recto, verso, recto, verso], le verso de la DFC en (c = **2**, r = 0) de la page 2, les 8 autres emplacements de la page 2 portent `backImagePath` quand il est fourni et sont vides sinon ; la page 4 (verso de la 10ᵉ carte seule) est émise avec 1 emplacement en (2, 0) ; `label` = « Verso » sur les pages 2 et 4, `null` sur 1 et 3. Bord court sur le même cas → verso en (c = 0, r = **2**). A4 3 mm (paysage 4 × 2) bord long → verso en (c = 0, r = **1**) ; bord court → (c = **3**, r = 0).
+- [x] AC-5 Traits : A3 1 mm (paysage 6 × 3, origine (15, 13.5)), réglage `back`, duplex → page recto sans trait, page verso avec verticaux en x = 16, 79, 81, 144, 146, 209, 211, 274, 276, 339, 341, 404, chacun en deux segments `(x, 0)→(x, 14.5)` et `(x, 282.5)→(x, 297)`, et horizontaux en y = 14.5, 102.5, 104.5, 192.5, 194.5, 282.5 en segments `(0, y)→(16, y)` et `(404, y)→(420, y)` — **36 segments** ; A4 0 mm simplex `back` → traits sur l'unique page, verticaux **dédoublonnés** en x = 10.5, 73.5, 136.5, 199.5 et horizontaux en y = 16.5, 104.5, 192.5, 280.5 (16 segments) ; `both` → sur toutes les pages ; `none` → aucun.
+- [x] AC-6 Couleur de fond perdu : carte `border_color: white` → `BorderColor.white` ; `borderless` → `black` ; absent → `black` ; dos par défaut → `black` ; `ScryfallResolver` renseigne `ResolvedCard.borderColor` depuis la fixture (`collection_with_not_found.json` porte un `white`).
+- [x] AC-7 Réglages : `PrintSettings()` = A3, 1 mm, bord long, traits `back`, pas de dos ; `ForgeSettings` porte `output = both` et `print` par défaut, `copyWith` les propage ; `ZipPlanner` inchangé après extraction de `mergedQuantities` (suite FT-006 verte).
+- [x] AC-8 Pureté : `domain/` sans `http` / `dart:io` / Flutter (garde FT-001).
 
 ## Cible de convergence
 
@@ -290,19 +290,41 @@ Feature: Bleed colour
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
-- [ ] Design canonique figé ou `N/A`
-- [ ] QA exécutée
+- [x] `dart format .`
+- [x] `flutter analyze`
+- [x] `flutter test`
+- [x] Design canonique figé ou `N/A`
+- [x] QA exécutée
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-09-08 | GO | aucun — 8/8 ACs, 195 tests verts (+20 : 14 planificateur, 5 réglages, 1 résolveur), garde de pureté verte, `ZipPlanner` inchangé après extraction, build macOS vert | `a98ac5b` |
 
 ### Preuves collées
+
+```
+$ dart format .
+Formatted 112 files (0 changed) in 0.29 seconds.
+$ flutter analyze
+No issues found! (ran in 3.2s)
+$ flutter test
+00:04 +195: All tests passed!
+$ flutter build macos --debug
+✓ Built build/macos/Build/Products/Debug/proxyforge.app
+```
+
+Oracle externe : la grille A3 1 mm **forcée portrait** reproduit les
+positions du PDF Proxxied mesuré (origine 18.5 / 30 mm, tuiles à 18.5 / 83.5 /
+148.5 / 213.5 mm = 52.44 / 236.70 / 420.96 / 605.22 pt ; premier trait de
+coupe à 19.5 mm = 55.14 pt). Aucun appel réseau ni fichier : moteur pur.
+
+**Fait pour FT-012** : le premier passage des tests a montré que la règle
+« le plus de cartes » met l'A3 en paysage 6 × 3 (18 cartes) au lieu du 4 × 4
+de Proxxied ; si l'utilisateur préfère le 4 × 4 à l'usage, un réglage
+d'orientation (auto / portrait / paysage) est à un paramètre près
+(`grid(..., orientation:)` existe déjà).
 
 ## Hors scope
 
