@@ -40,6 +40,12 @@ String downloadDetail(int done, int total, int cacheHits) =>
 
 String upscaleDetail(String model, Scale scale) => '$model, ${scale.label}';
 
+/// « upscayl-standard-4x, ×2 · 17 / 185 » : la carte **en cours** (FT-014).
+String upscaleProgressDetail(String model, Scale scale, int done, int total) {
+  final current = total == 0 ? 0 : (done + 1).clamp(0, total);
+  return '${upscaleDetail(model, scale)} · $current / $total';
+}
+
 /// « ×2 · upscayl-standard-4x » ; sans modèle : « ×2 ».
 String settingsSummary(ForgeSettings settings) {
   final model = settings.model;

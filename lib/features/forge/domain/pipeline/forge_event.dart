@@ -92,6 +92,23 @@ class UpscaleStarted extends ForgeEvent {
   List<Object?> get props => [model, scale];
 }
 
+/// Progression de l'upscale (FT-014) : [done] images terminées sur [total],
+/// [fraction] (0..1) de l'image en cours.
+class UpscaleProgress extends ForgeEvent {
+  const UpscaleProgress({
+    required this.done,
+    required this.total,
+    required this.fraction,
+  });
+
+  final int done;
+  final int total;
+  final double fraction;
+
+  @override
+  List<Object?> get props => [done, total, fraction];
+}
+
 class UpscaleCompleted extends ForgeEvent {
   const UpscaleCompleted();
 

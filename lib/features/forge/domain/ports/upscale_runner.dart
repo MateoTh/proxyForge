@@ -4,6 +4,9 @@ import '../models/upscale_job.dart';
 abstract interface class UpscaleProcess {
   Future<UpscaleOutcome> get done;
 
+  /// Ticks de progression (FT-014) ; fermé à la fin du processus.
+  Stream<UpscaleTick> get progress;
+
   Future<void> kill();
 }
 

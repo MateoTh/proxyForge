@@ -76,3 +76,15 @@ class UpscaleKilled extends UpscaleOutcome {
   @override
   List<Object?> get props => const [];
 }
+
+/// Progression d'`upscayl-bin` (FT-014) : images terminées et avancement
+/// (0..1) de l'image en cours, lus sur stderr.
+class UpscaleTick extends Equatable {
+  const UpscaleTick({required this.done, required this.fraction});
+
+  final int done;
+  final double fraction;
+
+  @override
+  List<Object?> get props => [done, fraction];
+}

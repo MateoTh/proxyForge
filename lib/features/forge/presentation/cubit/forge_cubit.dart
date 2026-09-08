@@ -300,6 +300,23 @@ class ForgeCubit extends Cubit<ForgeState> {
             ),
           ),
         );
+      case UpscaleProgress(:final done, :final total, :final fraction):
+        // FT-014 : compteur de la carte en cours, barre **par carte**.
+        emit(
+          state.copyWith(
+            steps: _step(
+              ForgeStep.upscale,
+              StepStatus.active,
+              detail: upscaleProgressDetail(
+                state.settings.model ?? '',
+                state.settings.scale,
+                done,
+                total,
+              ),
+              fraction: fraction,
+            ),
+          ),
+        );
       case UpscaleCompleted():
         emit(state.copyWith(steps: _step(ForgeStep.upscale, StepStatus.done)));
       case UpscaleSkipped(:final reason):

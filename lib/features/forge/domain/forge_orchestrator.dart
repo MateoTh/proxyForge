@@ -291,7 +291,14 @@ class _Run {
       await process.kill();
       return null;
     }
+    final total = raw.length;
+    final ticks = process.progress.listen(
+      (t) => _emit(
+        UpscaleProgress(done: t.done, total: total, fraction: t.fraction),
+      ),
+    );
     final outcome = await process.done;
+    await ticks.cancel();
     _process = null;
     if (_cancelled || outcome is UpscaleKilled) return null;
 
