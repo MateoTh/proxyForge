@@ -13,8 +13,9 @@ Future<void> _runProcess(String executable, List<String> arguments) async {
   await Process.run(executable, arguments);
 }
 
-/// `open -R` sur macOS, `explorer /select,` sur Windows. Toute autre
-/// plateforme se comporte comme macOS (FT-002, variantes).
+/// Révéler : `open -R` sur macOS, `explorer /select,` sur Windows. Ouvrir :
+/// `open <fichier>` / `explorer <fichier>` (application par défaut). Toute
+/// autre plateforme se comporte comme macOS (FT-002, variantes).
 class ProcessFileRevealer implements FileRevealer {
   const ProcessFileRevealer({required this.platform, this._run = _runProcess});
 
@@ -27,5 +28,11 @@ class ProcessFileRevealer implements FileRevealer {
       return _run('explorer', ['/select,$path']);
     }
     return _run('open', ['-R', path]);
+  }
+
+  @override
+  Future<void> open(String path) {
+    if (platform == TargetPlatform.windows) return _run('explorer', [path]);
+    return _run('open', [path]);
   }
 }

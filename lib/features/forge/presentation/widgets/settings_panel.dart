@@ -1,5 +1,8 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 
+import '../../domain/models/print_settings.dart';
 import '../../domain/models/upscayl_status.dart';
 import '../../domain/zip_naming.dart';
 import '../cubit/forge_state.dart';
@@ -9,9 +12,10 @@ import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
 import '../theme/forge_text.dart';
 import 'forge_buttons.dart';
+import 'forge_segmented.dart';
 
-/// Panneau droit 400 px : suffixe verso + aperçu, bleed, cache, Upscayl,
-/// dossier de sortie.
+/// Panneau droit 400 px : sortie et impression (FT-012), suffixe verso +
+/// aperçu, cache, Upscayl, dossier de sortie.
 class SettingsPanel extends StatefulWidget {
   const SettingsPanel({
     super.key,
@@ -21,6 +25,13 @@ class SettingsPanel extends StatefulWidget {
     required this.onClearCache,
     required this.onChooseUpscayl,
     required this.onChooseOutputDir,
+    required this.onOutput,
+    required this.onPaper,
+    required this.onBleed,
+    required this.onDuplex,
+    required this.onCutMarks,
+    required this.onChooseBackImage,
+    required this.onClearBackImage,
   });
 
   final ForgeState state;
@@ -29,6 +40,13 @@ class SettingsPanel extends StatefulWidget {
   final VoidCallback onClearCache;
   final VoidCallback onChooseUpscayl;
   final VoidCallback onChooseOutputDir;
+  final ValueChanged<OutputKind> onOutput;
+  final ValueChanged<PaperSize> onPaper;
+  final ValueChanged<Bleed> onBleed;
+  final ValueChanged<Duplex> onDuplex;
+  final ValueChanged<CutMarks> onCutMarks;
+  final VoidCallback onChooseBackImage;
+  final VoidCallback onClearBackImage;
 
   static const previewName = 'Kambal, Profiteering Mayor';
 
@@ -78,6 +96,38 @@ class _SettingsPanelState extends State<SettingsPanel> {
       overflow: TextOverflow.ellipsis,
       style: ForgeText.mono(12.5, color: c.fg2),
     );
+    // Libellé ellipsable et contrôle réduit seulement s'il ne tient pas
+    // (jamais en vraie police à 400 px ; police de test très large).
+    Widget row(String label, Widget control) => Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      spacing: 12,
+      children: [
+        Flexible(
+          child: Text(
+            label,
+            overflow: TextOverflow.ellipsis,
+            style: ForgeText.ui(13, color: c.fg3),
+          ),
+        ),
+        Flexible(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerRight,
+            child: control,
+          ),
+        ),
+      ],
+    );
+    Text help(String text) =>
+        Text(text, style: ForgeText.ui(13, color: c.fg3, height: 1.45));
+    // Grisé = opacité .4 et inerte (maquette, artboard D).
+    Widget greyed(bool grey, Widget child) => grey
+        ? Opacity(opacity: 0.4, child: IgnorePointer(child: child))
+        : child;
+
+    final print = s.settings.print;
+    final backImage = print.backImagePath;
+    final duplexOff = print.duplex == Duplex.off;
 
     return Container(
       width: 400,
@@ -137,6 +187,104 @@ class _SettingsPanelState extends State<SettingsPanel> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 22,
                 children: [
+                  // --- Sortie (FT-012, artboard A1) ---
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 10,
+                    children: [
+                      sectionTitle('Sortie'),
+                      ForgeSegmented<OutputKind>(
+                        values: OutputKind.values,
+                        selected: s.settings.output,
+                        label: outputSegmentLabel,
+                        onChanged: widget.onOutput,
+                        expand: true,
+                      ),
+                      help(outputHelp),
+                    ],
+                  ),
+                  divider(),
+                  // --- Impression (grisée en sortie ZIP seule) ---
+                  greyed(
+                    s.settings.output == OutputKind.zip,
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 10,
+                      children: [
+                        sectionTitle('Impression'),
+                        row(
+                          'Papier',
+                          _PaperMenu(
+                            selected: print.paper,
+                            onChanged: widget.onPaper,
+                          ),
+                        ),
+                        row(
+                          'Fond perdu',
+                          ForgeSegmented<Bleed>(
+                            values: Bleed.values,
+                            selected: print.bleed,
+                            label: bleedLabel,
+                            onChanged: widget.onBleed,
+                            horizontalPadding: 12,
+                          ),
+                        ),
+                        Text(
+                          gridIndication(print),
+                          style: ForgeText.mono(13, color: c.fg3),
+                        ),
+                        row(
+                          'Recto-verso',
+                          ForgeSegmented<Duplex>(
+                            values: Duplex.values,
+                            selected: print.duplex,
+                            label: duplexLabel,
+                            onChanged: widget.onDuplex,
+                          ),
+                        ),
+                        help(duplexHelp),
+                        row(
+                          'Traits de coupe',
+                          ForgeSegmented<CutMarks>(
+                            values: CutMarks.values,
+                            selected: print.cutMarks,
+                            label: cutMarksLabel,
+                            onChanged: widget.onCutMarks,
+                          ),
+                        ),
+                        help(cutMarksHelp),
+                        greyed(
+                          duplexOff,
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            spacing: 6,
+                            children: [
+                              row(
+                                'Image de dos',
+                                backImage == null
+                                    ? ForgeSecondaryButton(
+                                        key: ForgeKeys.backImageButton,
+                                        label: 'Choisir…',
+                                        icon: ForgeIcons.image,
+                                        onPressed: widget.onChooseBackImage,
+                                      )
+                                    : _BackImageChip(
+                                        path: backImage,
+                                        onClear: widget.onClearBackImage,
+                                      ),
+                              ),
+                              help(
+                                duplexOff
+                                    ? backImageHelpNoDuplex
+                                    : backImageHelp,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  divider(),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     spacing: 8,
@@ -223,19 +371,6 @@ class _SettingsPanelState extends State<SettingsPanel> {
                             ),
                           ),
                         ],
-                      ),
-                    ],
-                  ),
-                  divider(),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: 6,
-                    children: [
-                      sectionTitle('Fond perdu (bleed)'),
-                      Text(
-                        'Les images Scryfall sont sans bleed ; utiliser le '
-                        'réglage de bleed côté Proxxied.',
-                        style: ForgeText.ui(13, color: c.fg3, height: 1.5),
                       ),
                     ],
                   ),
@@ -341,6 +476,104 @@ class _SettingsPanelState extends State<SettingsPanel> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Menu Papier : même gabarit que le menu Modèle, largeur 130 (maquette).
+class _PaperMenu extends StatelessWidget {
+  const _PaperMenu({required this.selected, required this.onChanged});
+
+  final PaperSize selected;
+  final ValueChanged<PaperSize> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ForgeColors.of(context);
+    return PopupMenuButton<PaperSize>(
+      key: ForgeKeys.paperMenu,
+      tooltip: '',
+      position: PopupMenuPosition.under,
+      onSelected: onChanged,
+      itemBuilder: (_) => [
+        for (final p in PaperSize.values)
+          PopupMenuItem(
+            value: p,
+            height: 32,
+            child: Text(p.label, style: ForgeText.ui(13, color: c.fg1)),
+          ),
+      ],
+      child: Container(
+        height: 32,
+        width: 130,
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        decoration: BoxDecoration(
+          color: c.sf,
+          border: Border.all(color: c.bd),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          spacing: 10,
+          children: [
+            Text(
+              selected.label,
+              style: ForgeText.ui(13, color: c.fg1, weight: FontWeight.w500),
+            ),
+            Icon(ForgeIcons.chevDown, size: 16, color: c.fg4),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Image de dos choisie : vignette 28 × 39 (63:88), nom, croix (artboard D).
+class _BackImageChip extends StatelessWidget {
+  const _BackImageChip({required this.path, required this.onClear});
+
+  final String path;
+  final VoidCallback onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ForgeColors.of(context);
+    final name = path.split(RegExp(r'[\\/]')).last;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 10,
+      children: [
+        Container(
+          width: 28,
+          height: 39,
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            color: c.sf2,
+            border: Border.all(color: c.bd),
+            borderRadius: BorderRadius.circular(4),
+          ),
+          child: Image.file(
+            File(path),
+            fit: BoxFit.cover,
+            errorBuilder: (_, _, _) => const SizedBox.shrink(),
+          ),
+        ),
+        Text(name, style: ForgeText.mono(12, color: c.fg3)),
+        SizedBox.square(
+          dimension: 24,
+          child: IconButton(
+            key: ForgeKeys.backImageClear,
+            padding: EdgeInsets.zero,
+            style: IconButton.styleFrom(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(6),
+              ),
+            ),
+            icon: Icon(ForgeIcons.x, size: 12, color: c.fg4),
+            onPressed: onClear,
+          ),
+        ),
+      ],
     );
   }
 }

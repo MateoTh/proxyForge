@@ -11,4 +11,13 @@ abstract final class ForgeKeys {
   static const suffixField = Key('forge.suffixField');
   static const previewButton = Key('forge.previewButton');
   static const printingsClose = Key('forge.printingsClose');
+
+  // FT-012
+  static Key segment(Object value) => Key('forge.segment.$value');
+  static const paperMenu = Key('forge.paperMenu');
+  static const backImageButton = Key('forge.backImageButton');
+  static const backImageClear = Key('forge.backImageClear');
+  static const revealZip = Key('forge.revealZip');
+  static const revealPdf = Key('forge.revealPdf');
+  static const openPdf = Key('forge.openPdf');
 }

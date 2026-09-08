@@ -2,6 +2,9 @@ import 'package:flutter/foundation.dart';
 
 import '../domain/models/forge_failure.dart';
 import '../domain/models/forge_settings.dart';
+import '../domain/models/print_plan.dart';
+import '../domain/models/print_settings.dart';
+import '../domain/print_planner.dart';
 import '../domain/models/printing.dart';
 import '../domain/pipeline/forge_event.dart';
 import 'cubit/forge_state.dart';
@@ -40,10 +43,76 @@ String upscaleDetail(String model, Scale scale) => '$model, ${scale.label}';
 /// « ×2 · upscayl-standard-4x » ; sans modèle : « ×2 ».
 String settingsSummary(ForgeSettings settings) {
   final model = settings.model;
-  return model == null
+  final base = model == null
       ? settings.scale.label
       : '${settings.scale.label} · $model';
+  return '$base · ${outputLabel(settings.output)}';
 }
+
+// --- Sortie et impression (FT-012, maquette refs/impression) ----------------
+
+String outputLabel(OutputKind output) => switch (output) {
+  OutputKind.zip => 'ZIP',
+  OutputKind.pdf => 'PDF',
+  OutputKind.both => 'ZIP + PDF',
+};
+
+String outputSegmentLabel(OutputKind output) => switch (output) {
+  OutputKind.zip => 'ZIP Proxxied',
+  OutputKind.pdf => 'PDF imprimable',
+  OutputKind.both => 'Les deux',
+};
+
+String bleedLabel(Bleed bleed) =>
+    bleed == Bleed.mm3 ? '3 mm' : '${bleed.mm.toInt()}';
+
+/// « court » : libellé de la maquette (largeur du segmenté), l'aide explicite.
+String duplexLabel(Duplex duplex) => switch (duplex) {
+  Duplex.off => 'Désactivé',
+  Duplex.longEdge => 'Bord long',
+  Duplex.shortEdge => 'court',
+};
+
+String cutMarksLabel(CutMarks cutMarks) => switch (cutMarks) {
+  CutMarks.back => 'Au verso',
+  CutMarks.both => 'Deux faces',
+  CutMarks.none => 'Aucun',
+};
+
+const String outputHelp =
+    'Le ZIP s’importe dans Proxxied ; le PDF s’imprime à 100 % sans autre '
+    'outil.';
+const String duplexHelp =
+    'Désactivé : le verso occupe l’emplacement suivant. Bord long / court : '
+    'le pli de votre imprimante en recto-verso.';
+const String cutMarksHelp = 'Au verso : recto propre, on découpe côté dos.';
+const String backImageHelp =
+    'Aucune — les emplacements sans verso restent vides.';
+const String backImageHelpNoDuplex =
+    'Sans recto-verso, aucun verso n’est imprimé.';
+
+/// « 6 × 3 → 18 cartes par feuille · paysage », toujours calculée.
+String gridIndication(PrintSettings print) {
+  final g = PrintPlanner.grid(print.paper, print.bleed);
+  final orientation = g.orientation == PageOrientation.portrait
+      ? 'portrait'
+      : 'paysage';
+  return '${g.columns} × ${g.rows} → ${g.perPage} cartes par feuille · '
+      '$orientation';
+}
+
+/// « — 4 feuilles · A3 · recto-verso, 10 Mo » ; sans recto-verso :
+/// « — 1 feuille · A4, 1 Mo ».
+String pdfOutcomeDetail(PdfOutcome pdf) {
+  final n = pdf.sheets;
+  final sheets = n == 1 || n == 0 ? 'feuille' : 'feuilles';
+  final duplex = pdf.duplex ? ' · recto-verso' : '';
+  return '— $n $sheets · ${pdf.paper}$duplex, ${formatBytes(pdf.bytes)}';
+}
+
+/// Sous-ligne de l'étape 5 pendant le PDF.
+String zipNote(int fileCount) =>
+    'ZIP · $fileCount ${fileCount == 1 ? 'fichier' : 'fichiers'}';
 
 /// Nom affiché dans le résumé de run. « Decklist collée » est une copy
 /// arbitrée (absente de la maquette).
@@ -61,7 +130,7 @@ String stepTitle(ForgeStep step) => switch (step) {
   ForgeStep.resolve => 'Résolution Scryfall',
   ForgeStep.download => 'Téléchargement',
   ForgeStep.upscale => 'Upscale',
-  ForgeStep.zip => 'Construction du ZIP',
+  ForgeStep.zip => 'Fichiers de sortie',
 };
 
 String revealLabel(TargetPlatform platform) =>

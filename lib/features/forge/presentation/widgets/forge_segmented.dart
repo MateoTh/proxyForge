@@ -1,0 +1,85 @@
+import 'package:flutter/material.dart';
+
+import '../forge_keys.dart';
+import '../theme/forge_colors.dart';
+import '../theme/forge_icons.dart';
+import '../theme/forge_text.dart';
+
+/// Contrôle segmenté de la maquette (FT-012, artboard D) : h 32, radius 8,
+/// séparateurs `bd`, sélection `prbg` / `prt` + coche 14. [expand] répartit
+/// les segments sur toute la largeur (Sortie) ; sinon largeur au contenu.
+class ForgeSegmented<T> extends StatelessWidget {
+  const ForgeSegmented({
+    super.key,
+    required this.values,
+    required this.selected,
+    required this.label,
+    required this.onChanged,
+    this.expand = false,
+    this.horizontalPadding = 10,
+  });
+
+  final List<T> values;
+  final T selected;
+  final String Function(T value) label;
+  final ValueChanged<T> onChanged;
+  final bool expand;
+  final double horizontalPadding;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ForgeColors.of(context);
+    return Container(
+      height: 32,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: c.sf,
+        border: Border.all(color: c.bd),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
+        children: [
+          for (final (i, value) in values.indexed)
+            _wrap(
+              InkWell(
+                key: ForgeKeys.segment(value as Object),
+                onTap: () => onChanged(value),
+                child: Container(
+                  padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
+                  decoration: BoxDecoration(
+                    color: value == selected ? c.prbg : null,
+                    border: i == 0
+                        ? null
+                        : Border(left: BorderSide(color: c.bd)),
+                  ),
+                  alignment: Alignment.center,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: 5,
+                    children: [
+                      if (value == selected)
+                        Icon(ForgeIcons.check, size: 14, color: c.prt),
+                      Flexible(
+                        child: Text(
+                          label(value),
+                          overflow: TextOverflow.ellipsis,
+                          style: ForgeText.ui(
+                            13,
+                            color: value == selected ? c.prt : c.fg2,
+                            weight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _wrap(Widget child) => expand ? Expanded(child: child) : child;
+}

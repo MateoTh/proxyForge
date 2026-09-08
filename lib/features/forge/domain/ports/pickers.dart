@@ -22,4 +22,7 @@ abstract interface class PathPicker {
   Future<String?> pickDirectory();
 
   Future<String?> pickFile();
+
+  /// Image de dos (FT-012) : fichiers image seulement. `null` = annulé.
+  Future<String?> pickImage();
 }

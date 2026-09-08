@@ -75,6 +75,7 @@ class StepProgress extends Equatable {
     required this.status,
     this.detail = '',
     this.fraction,
+    this.note = '',
   });
 
   final ForgeStep step;
@@ -86,10 +87,26 @@ class StepProgress extends Equatable {
   /// `null` = indéterminé.
   final double? fraction;
 
+  /// Sous-ligne sous la barre (FT-012) : `ZIP · 71 fichiers` pendant le PDF.
+  final String note;
+
   int get number => step.index + 1;
 
+  StepProgress copyWith({
+    StepStatus? status,
+    String? detail,
+    Object? fraction = _unset,
+    String? note,
+  }) => StepProgress(
+    step: step,
+    status: status ?? this.status,
+    detail: detail ?? this.detail,
+    fraction: fraction == _unset ? this.fraction : fraction as double?,
+    note: note ?? this.note,
+  );
+
   @override
-  List<Object?> get props => [step, status, detail, fraction];
+  List<Object?> get props => [step, status, detail, fraction, note];
 }
 
 class RunSummary extends Equatable {
@@ -126,16 +143,25 @@ class PdfOutcome extends Equatable {
     required this.path,
     required this.pageCount,
     required this.bytes,
+    required this.paper,
+    required this.duplex,
   });
 
   final String path;
   final int pageCount;
   final int bytes;
 
+  /// Libellé du papier (`A3`) et recto-verso du réglage au lancement.
+  final String paper;
+  final bool duplex;
+
   String get name => path.split(RegExp(r'[\\/]')).last;
 
+  /// Une feuille porte un recto et un verso en recto-verso.
+  int get sheets => duplex ? (pageCount + 1) ~/ 2 : pageCount;
+
   @override
-  List<Object?> get props => [path, pageCount, bytes];
+  List<Object?> get props => [path, pageCount, bytes, paper, duplex];
 }
 
 /// Sorties du run (FT-011) : l'une au moins est non nulle à Terminé.

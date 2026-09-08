@@ -62,6 +62,7 @@ class _StepRow extends StatelessWidget {
           Padding(padding: const EdgeInsets.only(top: 1), child: icon),
           Expanded(
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 10,
               children: [
                 Row(
@@ -116,6 +117,15 @@ class _StepRow extends StatelessWidget {
                     backgroundColor: c.hl,
                     color: c.pr,
                     borderRadius: BorderRadius.circular(9999),
+                  ),
+                // Sous-ligne « ZIP · 71 fichiers » pendant le PDF (FT-012).
+                if (step.note.isNotEmpty)
+                  Row(
+                    spacing: 8,
+                    children: [
+                      Icon(ForgeIcons.check, size: 14, color: c.ok),
+                      Text(step.note, style: ForgeText.mono(12, color: c.fg3)),
+                    ],
                   ),
               ],
             ),

@@ -36,4 +36,10 @@ class FilePickerPathPicker implements PathPicker {
     final files = await FilePicker.pickFiles();
     return files.singleOrNull?.path;
   }
+
+  @override
+  Future<String?> pickImage() async {
+    final files = await FilePicker.pickFiles(type: FileType.image);
+    return files.singleOrNull?.path;
+  }
 }

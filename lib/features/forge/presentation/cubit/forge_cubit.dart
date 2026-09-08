@@ -152,12 +152,17 @@ class ForgeCubit extends Cubit<ForgeState> {
 
   /// Une sortie est arrivée : Terminé quand toutes celles attendues au
   /// lancement le sont (FT-011) ; sinon l'étape 5 reste active.
-  void _outputArrived(ForgeOutcome outcome) {
+  void _outputArrived(ForgeOutcome outcome, {String? note}) {
     if (_pendingOutputs.isNotEmpty) {
       emit(
         state.copyWith(
           outcome: outcome,
-          steps: _step(ForgeStep.zip, StepStatus.active, detail: ''),
+          steps: _step(
+            ForgeStep.zip,
+            StepStatus.active,
+            detail: '',
+            note: note,
+          ),
         ),
       );
       return;
@@ -168,13 +173,55 @@ class ForgeCubit extends Cubit<ForgeState> {
       state.copyWith(
         phase: ForgePhase.done,
         outcome: outcome,
-        steps: _step(ForgeStep.zip, StepStatus.done, detail: ''),
+        steps: _step(ForgeStep.zip, StepStatus.done, detail: '', note: ''),
       ),
     );
   }
 
+  // --- Sortie et impression (FT-012) ----------------------------------------
+
   void setOutput(OutputKind output) =>
       emit(state.copyWith(settings: state.settings.copyWith(output: output)));
+
+  void _setPrint(PrintSettings print) =>
+      emit(state.copyWith(settings: state.settings.copyWith(print: print)));
+
+  void setPaper(PaperSize paper) =>
+      _setPrint(state.settings.print.copyWith(paper: paper));
+
+  void setBleed(Bleed bleed) =>
+      _setPrint(state.settings.print.copyWith(bleed: bleed));
+
+  void setDuplex(Duplex duplex) =>
+      _setPrint(state.settings.print.copyWith(duplex: duplex));
+
+  void setCutMarks(CutMarks cutMarks) =>
+      _setPrint(state.settings.print.copyWith(cutMarks: cutMarks));
+
+  Future<void> chooseBackImage() async {
+    final path = await _pathPicker.pickImage();
+    if (path == null || isClosed) return;
+    _setPrint(state.settings.print.copyWith(backImagePath: path));
+  }
+
+  void clearBackImage() =>
+      _setPrint(state.settings.print.copyWith(backImagePath: null));
+
+  Future<void> revealZip() async {
+    final path = state.outcome?.zip?.path;
+    if (path != null) await _fileRevealer.reveal(path);
+  }
+
+  Future<void> revealPdf() async {
+    final path = state.outcome?.pdf?.path;
+    if (path != null) await _fileRevealer.reveal(path);
+  }
+
+  Future<void> openPdf() async {
+    final pdf = state.outcome?.pdf;
+    if (pdf == null || pdf.pageCount == 0) return;
+    await _fileRevealer.open(pdf.path);
+  }
 
   Future<void> retry() => forge();
 
@@ -270,6 +317,7 @@ class ForgeCubit extends Cubit<ForgeState> {
           (state.outcome ?? const ForgeOutcome()).copyWith(
             zip: ZipOutcome(path: path, fileCount: fileCount, bytes: bytes),
           ),
+          note: zipNote(fileCount),
         );
       case PdfStarted():
         emit(
@@ -292,7 +340,13 @@ class ForgeCubit extends Cubit<ForgeState> {
         _pendingOutputs.remove(_Output.pdf);
         _outputArrived(
           (state.outcome ?? const ForgeOutcome()).copyWith(
-            pdf: PdfOutcome(path: path, pageCount: pageCount, bytes: bytes),
+            pdf: PdfOutcome(
+              path: path,
+              pageCount: pageCount,
+              bytes: bytes,
+              paper: state.settings.print.paper.label,
+              duplex: state.settings.print.duplex != Duplex.off,
+            ),
           ),
         );
       case Failed(:final failure):
@@ -316,6 +370,7 @@ class ForgeCubit extends Cubit<ForgeState> {
     StepStatus status, {
     String? detail,
     double? fraction,
+    String? note,
   }) {
     return [
       for (final s in state.steps)
@@ -325,6 +380,7 @@ class ForgeCubit extends Cubit<ForgeState> {
             status: status,
             detail: detail ?? s.detail,
             fraction: fraction,
+            note: note ?? s.note,
           )
         else
           s,
