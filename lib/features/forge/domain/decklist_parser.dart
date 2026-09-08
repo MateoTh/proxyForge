@@ -11,8 +11,9 @@ import 'models/decklist_parse_result.dart';
 class DecklistParser {
   const DecklistParser();
 
-  /// `1 Adrix et Nev, jumemages (C21) 336` / `4x Lightning Bolt (2ED) 162`
-  static final RegExp _full = RegExp(
+  /// `1 Adrix et Nev, jumemages (C21) 336` / `4x Lightning Bolt (2ED) 162`.
+  /// Groupes : 1 quantité, 2 nom, 3 extension, 4 numéro.
+  static final RegExp fullLine = RegExp(
     r'^\s*(\d+)\s*x?\s+(.+?)\s+\((\w{2,6})\)\s+([\p{L}\p{N}_\u2605\u2020-]+)\s*$',
     unicode: true,
   );
@@ -31,7 +32,7 @@ class DecklistParser {
         continue;
       }
 
-      final entry = _parseLine(line);
+      final entry = parseLine(line);
       if (entry != null) {
         entries.add(entry);
       } else {
@@ -42,8 +43,10 @@ class DecklistParser {
     return DecklistParseResult(entries: entries, unrecognized: unrecognized);
   }
 
-  DeckEntry? _parseLine(String line) {
-    final full = _full.firstMatch(line);
+  /// Une ligne déjà `trim()`ée → entrée, ou `null` si non reconnue
+  /// (quantité 0 comprise).
+  DeckEntry? parseLine(String line) {
+    final full = fullLine.firstMatch(line);
     if (full != null) {
       final qty = int.parse(full.group(1)!);
       if (qty == 0) return null;

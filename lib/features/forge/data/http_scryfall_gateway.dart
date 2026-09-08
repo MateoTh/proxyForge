@@ -5,14 +5,17 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 
 import '../domain/models/card_identifier.dart';
+import '../domain/models/printing.dart';
 import '../domain/models/scryfall_error.dart';
+import '../domain/ports/printings_gateway.dart';
 import '../domain/ports/scryfall_gateway.dart';
 import 'scryfall_throttle.dart';
 
-/// `/cards/collection` sur `api.scryfall.com` : User-Agent explicite,
-/// ~100 ms entre requêtes, timeout 30 s, 3 tentatives sur réseau / 5xx /
-/// timeout, aucune sur 4xx (brief § 2).
-class HttpScryfallGateway implements ScryfallGateway {
+/// `api.scryfall.com` : User-Agent explicite, ~100 ms entre requêtes,
+/// timeout 30 s, 3 tentatives sur réseau / 5xx / timeout, aucune sur 4xx
+/// (brief § 2). Deux usages : `/cards/collection` (résolution, FT-003) et
+/// `/cards/search?unique=prints` (impressions, FT-008).
+class HttpScryfallGateway implements ScryfallGateway, PrintingsGateway {
   HttpScryfallGateway({
     required this.client,
     Clock clock = DateTime.now,
@@ -20,14 +23,22 @@ class HttpScryfallGateway implements ScryfallGateway {
   }) : _throttle = ScryfallThrottle(clock: clock, delay: delay),
        _delay = delay;
 
-  static final Uri endpoint = Uri.parse(
+  static final Uri collectionEndpoint = Uri.parse(
     'https://api.scryfall.com/cards/collection',
+  );
+  static final Uri searchEndpoint = Uri.parse(
+    'https://api.scryfall.com/cards/search',
   );
   static const String userAgent =
       'proxyforge/0.1 (usage perso, impression proxy)';
   static const Duration timeout = Duration(seconds: 30);
   static const Duration retryPause = Duration(milliseconds: 500);
   static const int maxAttempts = 3;
+
+  static const Map<String, String> _headers = {
+    'User-Agent': userAgent,
+    'Accept': 'application/json',
+  };
 
   final http.Client client;
   final ScryfallThrottle _throttle;
@@ -40,22 +51,60 @@ class HttpScryfallGateway implements ScryfallGateway {
     final body = jsonEncode({
       'identifiers': [for (final id in identifiers) _encode(id)],
     });
+    final response = await _send(
+      () => client.post(
+        collectionEndpoint,
+        headers: const {..._headers, 'Content-Type': 'application/json'},
+        body: body,
+      ),
+    );
+    if (response.statusCode >= 400) throw _rejected(response);
+    return _decodeCollection(response.body);
+  }
 
+  @override
+  Future<List<Printing>> printings(String oracleId) async {
+    var next = searchEndpoint.replace(
+      queryParameters: {
+        'q': 'oracleid:$oracleId',
+        'unique': 'prints',
+        'order': 'released',
+        'dir': 'asc',
+        'include_multilingual': 'true',
+      },
+    );
+    final all = <Printing>[];
+    while (true) {
+      final response = await _send(() => client.get(next, headers: _headers));
+      if (response.statusCode == 404 && _code(response.body) == 'not_found') {
+        return all;
+      }
+      if (response.statusCode >= 400) throw _rejected(response);
+      final json = jsonDecode(response.body) as Map<String, Object?>;
+      final data = json['data'];
+      if (data is List) {
+        for (final c in data) {
+          if (c is Map) {
+            final p = Printing.fromJson(c.cast<String, Object?>());
+            if (p != null) all.add(p);
+          }
+        }
+      }
+      final more = json['has_more'] == true;
+      final nextPage = json['next_page'];
+      if (!more || nextPage is! String) return all;
+      next = Uri.parse(nextPage);
+    }
+  }
+
+  /// Une requête avec throttle, timeout et reprise sur réseau / 5xx. Rend
+  /// toute réponse < 500 (les 4xx sont décidés par l'appelant).
+  Future<http.Response> _send(Future<http.Response> Function() request) async {
     for (var attempt = 1; attempt <= maxAttempts; attempt++) {
       await _throttle.wait();
       http.Response response;
       try {
-        response = await client
-            .post(
-              endpoint,
-              headers: const {
-                'User-Agent': userAgent,
-                'Accept': 'application/json',
-                'Content-Type': 'application/json',
-              },
-              body: body,
-            )
-            .timeout(timeout);
+        response = await request().timeout(timeout);
       } on TimeoutException {
         if (attempt == maxAttempts) throw _networkError();
         await _delay(retryPause);
@@ -69,15 +118,12 @@ class HttpScryfallGateway implements ScryfallGateway {
         await _delay(retryPause);
         continue;
       }
-
-      final status = response.statusCode;
-      if (status >= 200 && status < 300) return _decode(response.body);
-      if (status >= 500) {
+      if (response.statusCode >= 500) {
         if (attempt == maxAttempts) throw _networkError();
         await _delay(retryPause);
         continue;
       }
-      throw ScryfallRejected(status: status, details: _details(response.body));
+      return response;
     }
     throw _networkError();
   }
@@ -85,6 +131,11 @@ class HttpScryfallGateway implements ScryfallGateway {
   static ScryfallNetworkError _networkError() => ScryfallNetworkError(
     attempts: maxAttempts,
     timeoutSeconds: timeout.inSeconds,
+  );
+
+  static ScryfallRejected _rejected(http.Response response) => ScryfallRejected(
+    status: response.statusCode,
+    details: _details(response.body),
   );
 
   static Map<String, Object?> _encode(CardIdentifier id) => switch (id) {
@@ -107,7 +158,7 @@ class HttpScryfallGateway implements ScryfallGateway {
     return null;
   }
 
-  static CollectionResponse _decode(String body) {
+  static CollectionResponse _decodeCollection(String body) {
     final json = jsonDecode(body) as Map<String, Object?>;
     final data = json['data'];
     final notFound = json['not_found'];
@@ -124,15 +175,23 @@ class HttpScryfallGateway implements ScryfallGateway {
     );
   }
 
-  static String? _details(String body) {
+  static Map<String, Object?>? _errorJson(String body) {
     try {
       final json = jsonDecode(body);
-      if (json is Map && json['details'] is String) {
-        return json['details'] as String;
-      }
+      if (json is Map) return json.cast<String, Object?>();
     } on FormatException {
-      // Corps non JSON : pas de détail.
+      // Corps non JSON.
     }
     return null;
+  }
+
+  static String? _details(String body) {
+    final d = _errorJson(body)?['details'];
+    return d is String ? d : null;
+  }
+
+  static String? _code(String body) {
+    final c = _errorJson(body)?['code'];
+    return c is String ? c : null;
   }
 }

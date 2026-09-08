@@ -64,6 +64,7 @@ class ScryfallResolver implements CardResolver {
           key: entry.key,
           name: card['name'] as String? ?? entry.name,
           faces: cardFaces,
+          oracleId: card['oracle_id'] as String?,
         );
       }
     }

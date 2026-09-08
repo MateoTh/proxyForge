@@ -10,14 +10,19 @@ class ResolvedCard extends Equatable {
     required this.key,
     required this.name,
     required this.faces,
+    this.oracleId,
   });
 
   final CardKey key;
   final String name;
   final List<CardFace> faces;
 
+  /// `oracle_id` Scryfall : identifie la carte à travers toutes ses
+  /// impressions (FT-008). `null` si absent de la réponse.
+  final String? oracleId;
+
   @override
-  List<Object?> get props => [key, name, faces];
+  List<Object?> get props => [key, name, faces, oracleId];
 }
 
 class ResolveResult extends Equatable {
