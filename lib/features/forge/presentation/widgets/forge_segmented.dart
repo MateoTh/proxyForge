@@ -6,8 +6,10 @@ import '../theme/forge_icons.dart';
 import '../theme/forge_text.dart';
 
 /// Contrôle segmenté de la maquette (FT-012, artboard D) : h 32, radius 8,
-/// séparateurs `bd`, sélection `prbg` / `prt` + coche 14. [expand] répartit
-/// les segments sur toute la largeur (Sortie) ; sinon largeur au contenu.
+/// séparateurs `bd`, sélection `prbg` / `prt` + coche 14. [expand] occupe
+/// toute la largeur (Sortie) : le segment sélectionné garde sa largeur
+/// naturelle, les autres se partagent le reste, comme la maquette ; sinon
+/// largeur au contenu.
 class ForgeSegmented<T> extends StatelessWidget {
   const ForgeSegmented({
     super.key,
@@ -42,6 +44,7 @@ class ForgeSegmented<T> extends StatelessWidget {
         children: [
           for (final (i, value) in values.indexed)
             _wrap(
+              value == selected,
               InkWell(
                 key: ForgeKeys.segment(value as Object),
                 onTap: () => onChanged(value),
@@ -81,5 +84,6 @@ class ForgeSegmented<T> extends StatelessWidget {
     );
   }
 
-  Widget _wrap(Widget child) => expand ? Expanded(child: child) : child;
+  Widget _wrap(bool isSelected, Widget child) =>
+      expand && !isSelected ? Expanded(child: child) : child;
 }

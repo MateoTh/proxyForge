@@ -96,27 +96,32 @@ class _SettingsPanelState extends State<SettingsPanel> {
       overflow: TextOverflow.ellipsis,
       style: ForgeText.mono(12.5, color: c.fg2),
     );
-    // Libellé ellipsable et contrôle réduit seulement s'il ne tient pas
-    // (jamais en vraie police à 400 px ; police de test très large).
-    Widget row(String label, Widget control) => Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      spacing: 12,
-      children: [
-        Flexible(
-          child: Text(
-            label,
-            overflow: TextOverflow.ellipsis,
-            style: ForgeText.ui(13, color: c.fg3),
+    // Le contrôle garde sa largeur naturelle (il tient toujours en vraie
+    // police à 400 px) et ne se réduit qu'au-delà de la ligne moins 60 px de
+    // libellé (police de test très large) ; le libellé prend le reste.
+    Widget row(String label, Widget control) => LayoutBuilder(
+      builder: (context, constraints) => Row(
+        spacing: 12,
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              overflow: TextOverflow.ellipsis,
+              style: ForgeText.ui(13, color: c.fg3),
+            ),
           ),
-        ),
-        Flexible(
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerRight,
-            child: control,
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: (constraints.maxWidth - 72).clamp(0, double.infinity),
+            ),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
+              child: control,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
     Text help(String text) =>
         Text(text, style: ForgeText.ui(13, color: c.fg3, height: 1.45));
@@ -250,6 +255,8 @@ class _SettingsPanelState extends State<SettingsPanel> {
                             selected: print.cutMarks,
                             label: cutMarksLabel,
                             onChanged: widget.onCutMarks,
+                            // Maquette : segments resserrés (« Deux faces » 0 8).
+                            horizontalPadding: 8,
                           ),
                         ),
                         help(cutMarksHelp),

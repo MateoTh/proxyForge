@@ -44,21 +44,21 @@ class RunSummaryBar extends StatelessWidget {
             inputDisplayName(state.input),
             style: ForgeText.mono(13, color: c.fg1, weight: FontWeight.w500),
           ),
+          // Le détail prend l'espace libre et s'ellipse au besoin ; la méta
+          // de droite garde sa largeur (elle porte la sortie, FT-012).
           if (summary != null)
-            Flexible(
+            Expanded(
               child: Text(
                 '— ${parseDetail(summary.lineCount, summary.cardCount)}',
                 overflow: TextOverflow.ellipsis,
                 style: ForgeText.ui(13, color: c.fg3),
               ),
-            ),
-          const Spacer(),
-          Flexible(
-            child: Text(
-              settingsSummary(state.settings),
-              overflow: TextOverflow.ellipsis,
-              style: ForgeText.mono(12, color: c.fg4),
-            ),
+            )
+          else
+            const Spacer(),
+          Text(
+            settingsSummary(state.settings),
+            style: ForgeText.mono(12, color: c.fg4),
           ),
           if (showChevron) Icon(ForgeIcons.chevDown, size: 16, color: c.fg4),
         ],
