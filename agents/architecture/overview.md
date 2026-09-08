@@ -53,9 +53,19 @@ besoin, pas plus.
   persistant dans le texte. La **langue** d'impression n'est pas choisissable
   (le format de decklist et `/cards/collection` ne la portent pas) — chantier
   ultérieur. Livré : FT-008 (domaine) + FT-009 (écran).
-- **2026-09-08 — mise en page interne (PDF), validée et différée.** Voir la
-  mémoire de session ; découpage FT-010/011/012, dépendances `pdf` + `image`
-  à arbitrer.
+- **2026-09-08 — mise en page interne (PDF).** Le brief supposait Proxxied
+  pour la mise en page (pas d'API, versos appariés à la main). Décision :
+  proxyforge produit **son propre PDF imprimable**, le ZIP Proxxied reste un
+  export parmi deux (`OutputKind`, défaut « les deux »). Arbitrages figés :
+  carte 63 × 88 mm ; papier A4 / A3 / Letter / Tabloid, **grille calculée**
+  (orientation qui place le plus de cartes — A3 : 6 × 3 paysage = 18) ; fond
+  perdu réglable 0–3 mm rendu par la couleur de bordure Scryfall sous
+  l'image ; recto-verso désactivé / bord long / bord court, pages
+  entrelacées, verso miroir ; dos = image de l'utilisateur sinon vide ;
+  traits de coupe verso / deux faces / aucun. Dépendance **`image` seule**
+  (écrivain PDF maison, pas de package `pdf`). Référence mesurée :
+  `refs/print-layout/`. Livré : FT-010 (moteur pur) ; à venir FT-011
+  (écrivain) et FT-012 (UI, maquette requise).
 
 ## Faits figés
 
@@ -120,3 +130,4 @@ Entitlement macOS `network.client`. Rien d'autre sans spec.
 | Orchestrateur (`ForgeOrchestrator` pur) + upscale (`ProcessUpscaleRunner`, `TempWorkspace`) | FT-007 |
 | Catalogue des impressions (`PrintingCatalog` pur, `HttpScryfallGateway.printings`), réécriture de decklist | FT-008 |
 | Écran Aperçu (grille, panneau d'impressions, réécriture de la decklist) | FT-009 — maquette `refs/apercu/` ; impressions au clic, anglais d'abord (Forest : 865 variantes, 13 s) |
+| Mise en page d'impression (`PrintPlanner` pur, `PrintSettings`, `PrintPlan` en mm, `BorderColor`, `mergedQuantities`) | FT-010 — anatomie Proxxied `refs/print-layout/` |

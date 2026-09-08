@@ -1,7 +1,7 @@
 ---
 id: FT-010
 title: "Moteur de mise en page d'impression — PrintPlanner pur : papier, grille calculée, fond perdu, recto-verso miroir, traits de coupe"
-status: active
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: ""
 created: 2026-09-08
 updated: 2026-09-08
 started: 2026-09-08
-completed:
+completed: 2026-09-08
 sdd_pipeline: proxyforge-sdd
-phase: P6
+phase: P7
 ---
 
 # FT-010 : Moteur de mise en page d'impression (pur)
@@ -57,7 +57,7 @@ en points et dessiner.
 
 | Rang | Source | Référence | Notes d'usage |
 |------|--------|-----------|---------------|
-| 1 | Spec active | `specs/active/FT-010-print-layout.md` | Source de vérité |
+| 1 | Spec | `specs/done/FT-010-print-layout.md` | Source de vérité |
 | 2 | Décision produit | échange du 2026-09-08 (7 arbitrages ci-dessus) | Intention |
 | 3 | UX / maquette | `N/A` ici ; FT-012 | |
 | 4 | Ref de chantier | `refs/print-layout/proxxied-a3-anatomie.md` + 2 pages rendues | mesures, pas de code |
