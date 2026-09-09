@@ -159,6 +159,7 @@ class PrintPlan extends Equatable {
     required this.grid,
     required this.pages,
     required this.cardCount,
+    this.duplexPageCount = 0,
   });
 
   final PageGrid grid;
@@ -167,8 +168,13 @@ class PrintPlan extends Equatable {
   /// Exemplaires physiques placés (une DFC compte pour un).
   final int cardCount;
 
+  /// Pages de la section recto-verso, en tête du document (FT-015) : les
+  /// pages `1..duplexPageCount` s'impriment en recto-verso, les suivantes en
+  /// simple face.
+  final int duplexPageCount;
+
   int get pageCount => pages.length;
 
   @override
-  List<Object?> get props => [grid, pages, cardCount];
+  List<Object?> get props => [grid, pages, cardCount, duplexPageCount];
 }

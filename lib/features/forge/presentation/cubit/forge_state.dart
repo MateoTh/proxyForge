@@ -144,24 +144,27 @@ class PdfOutcome extends Equatable {
     required this.pageCount,
     required this.bytes,
     required this.paper,
-    required this.duplex,
+    required this.duplexPages,
   });
 
   final String path;
   final int pageCount;
   final int bytes;
 
-  /// Libellé du papier (`A3`) et recto-verso du réglage au lancement.
+  /// Libellé du papier (`A3`).
   final String paper;
-  final bool duplex;
+
+  /// Pages `1..duplexPages` en recto-verso, les suivantes en simple face
+  /// (FT-015). `0` : tout simple face ; `== pageCount` : tout recto-verso.
+  final int duplexPages;
 
   String get name => path.split(RegExp(r'[\\/]')).last;
 
-  /// Une feuille porte un recto et un verso en recto-verso.
-  int get sheets => duplex ? (pageCount + 1) ~/ 2 : pageCount;
+  /// Une feuille recto-verso porte deux pages.
+  int get sheets => duplexPages ~/ 2 + (pageCount - duplexPages);
 
   @override
-  List<Object?> get props => [path, pageCount, bytes, paper, duplex];
+  List<Object?> get props => [path, pageCount, bytes, paper, duplexPages];
 }
 
 /// Sorties du run (FT-011) : l'une au moins est non nulle à Terminé.

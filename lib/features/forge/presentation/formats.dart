@@ -107,12 +107,17 @@ String gridIndication(PrintSettings print) {
       '$orientation';
 }
 
-/// « — 4 feuilles · A3 · recto-verso, 10 Mo » ; sans recto-verso :
+/// « — 4 feuilles · A3 · recto-verso, 10 Mo » ; section partielle (FT-015) :
+/// « — 2 feuilles · A4 · recto-verso p. 1–2, 1 Mo » ; sans recto-verso :
 /// « — 1 feuille · A4, 1 Mo ».
 String pdfOutcomeDetail(PdfOutcome pdf) {
   final n = pdf.sheets;
   final sheets = n == 1 || n == 0 ? 'feuille' : 'feuilles';
-  final duplex = pdf.duplex ? ' · recto-verso' : '';
+  final duplex = pdf.duplexPages == 0
+      ? ''
+      : pdf.duplexPages == pdf.pageCount
+      ? ' · recto-verso'
+      : ' · recto-verso p. 1–${pdf.duplexPages}';
   return '— $n $sheets · ${pdf.paper}$duplex, ${formatBytes(pdf.bytes)}';
 }
 

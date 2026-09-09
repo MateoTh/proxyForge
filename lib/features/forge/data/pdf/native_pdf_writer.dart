@@ -93,6 +93,7 @@ class NativePdfWriter implements PdfWriter {
         path: pdfPath,
         pageCount: pageIds.length,
         bytes: await file.length(),
+        duplexPages: plan.duplexPageCount,
       );
     } catch (_) {
       if (!closed) await sink.close();

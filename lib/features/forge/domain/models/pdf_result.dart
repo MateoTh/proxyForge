@@ -5,12 +5,16 @@ class PdfResult extends Equatable {
     required this.path,
     required this.pageCount,
     required this.bytes,
+    required this.duplexPages,
   });
 
   final String path;
   final int pageCount;
   final int bytes;
 
+  /// Pages de la section recto-verso en tête du document (FT-015).
+  final int duplexPages;
+
   @override
-  List<Object?> get props => [path, pageCount, bytes];
+  List<Object?> get props => [path, pageCount, bytes, duplexPages];
 }

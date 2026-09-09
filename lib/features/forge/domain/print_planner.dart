@@ -112,10 +112,20 @@ class PrintPlanner {
     final marks = settings.cutMarks == CutMarks.none
         ? const <CutSegment>[]
         : _cutMarks(g);
-    final pages = settings.duplex == Duplex.off
-        ? _simplex(g, copies, marks, settings)
-        : _duplex(g, copies, marks, settings);
-    return PrintPlan(grid: g, pages: pages, cardCount: copies.length);
+    if (settings.duplex == Duplex.off) {
+      return PrintPlan(
+        grid: g,
+        pages: _simplex(g, copies, marks, settings),
+        cardCount: copies.length,
+      );
+    }
+    final (pages, duplexPageCount) = _duplex(g, copies, marks, settings);
+    return PrintPlan(
+      grid: g,
+      pages: pages,
+      cardCount: copies.length,
+      duplexPageCount: duplexPageCount,
+    );
   }
 
   /// Chaque face occupe un emplacement ; les traits (sauf `none`) vont sur
@@ -164,9 +174,12 @@ class PrintPlanner {
   );
 
   /// Pages entrelacées recto, verso ; le verso est le miroir du recto autour
-  /// du bord de pliage. Une page verso est toujours émise, même vide :
-  /// l'appariement duplex l'exige.
-  List<PrintPage> _duplex(
+  /// du bord de pliage. Sans image de dos (FT-015), les exemplaires à verso
+  /// sont regroupés en tête et une page verso n'est émise que pour les
+  /// planches qui en portent au moins un ; les planches suivantes sont en
+  /// simple face et portent alors leurs traits au recto. Rend les pages et le
+  /// nombre de pages de la section recto-verso.
+  (List<PrintPage>, int) _duplex(
     PageGrid g,
     List<_Copy> copies,
     List<CutSegment> marks,
@@ -177,21 +190,32 @@ class PrintPlanner {
       (Duplex.shortEdge, PageOrientation.landscape) => true,
       _ => false,
     };
+    final defaultBack = settings.backImagePath;
+    final ordered = defaultBack != null
+        ? copies
+        : [
+            ...copies.where((c) => c.back != null),
+            ...copies.where((c) => c.back == null),
+          ];
+    final hasMarks = settings.cutMarks != CutMarks.none;
     final frontMarks = settings.cutMarks == CutMarks.both
         ? marks
         : const <CutSegment>[];
-    final pages = <PrintPage>[];
-    for (final chunk in _chunks(copies, g.perPage)) {
+    final duplexPages = <PrintPage>[];
+    final simplexPages = <PrintPage>[];
+    for (final chunk in _chunks(ordered, g.perPage)) {
       final fronts = <PrintSlot>[];
       final backs = <PrintSlot>[];
+      var anyBack = false;
       for (var i = 0; i < chunk.length; i++) {
         final c = i % g.columns;
         final r = i ~/ g.columns;
         final copy = chunk[i];
         fronts.add(_slot(g, c, r, _Face(copy.front, copy.color)));
+        if (copy.back != null || defaultBack != null) anyBack = true;
         final back = copy.back != null
             ? _Face(copy.back!, copy.color)
-            : _Face(settings.backImagePath, BorderColor.black);
+            : _Face(defaultBack, BorderColor.black);
         backs.add(
           _slot(
             g,
@@ -201,27 +225,41 @@ class PrintPlanner {
           ),
         );
       }
-      pages.add(
-        _page(
-          g,
-          PageSide.front,
-          fronts,
-          frontMarks,
-          corners: settings.cutMarks == CutMarks.both,
-        ),
-      );
-      pages.add(
-        _page(
-          g,
-          PageSide.back,
-          backs,
-          marks,
-          corners: settings.cutMarks != CutMarks.none,
-          label: backLabel,
-        ),
-      );
+      if (anyBack) {
+        duplexPages
+          ..add(
+            _page(
+              g,
+              PageSide.front,
+              fronts,
+              frontMarks,
+              corners: settings.cutMarks == CutMarks.both,
+            ),
+          )
+          ..add(
+            _page(
+              g,
+              PageSide.back,
+              backs,
+              marks,
+              corners: hasMarks,
+              label: backLabel,
+            ),
+          );
+      } else {
+        // Planche en simple face : le recto est l'unique face à découper.
+        simplexPages.add(
+          _page(
+            g,
+            PageSide.front,
+            fronts,
+            hasMarks ? marks : const [],
+            corners: hasMarks,
+          ),
+        );
+      }
     }
-    return pages;
+    return ([...duplexPages, ...simplexPages], duplexPages.length);
   }
 
   PrintSlot _slot(PageGrid g, int column, int row, _Face face) => PrintSlot(

@@ -353,7 +353,12 @@ class ForgeCubit extends Cubit<ForgeState> {
             ),
           ),
         );
-      case PdfCompleted(:final path, :final pageCount, :final bytes):
+      case PdfCompleted(
+        :final path,
+        :final pageCount,
+        :final bytes,
+        :final duplexPages,
+      ):
         _pendingOutputs.remove(_Output.pdf);
         _outputArrived(
           (state.outcome ?? const ForgeOutcome()).copyWith(
@@ -362,7 +367,7 @@ class ForgeCubit extends Cubit<ForgeState> {
               pageCount: pageCount,
               bytes: bytes,
               paper: state.settings.print.paper.label,
-              duplex: state.settings.print.duplex != Duplex.off,
+              duplexPages: duplexPages,
             ),
           ),
         );

@@ -175,14 +175,18 @@ class PdfCompleted extends ForgeEvent {
     required this.path,
     required this.pageCount,
     required this.bytes,
+    required this.duplexPages,
   });
 
   final String path;
   final int pageCount;
   final int bytes;
 
+  /// Pages `1..duplexPages` à imprimer en recto-verso (FT-015).
+  final int duplexPages;
+
   @override
-  List<Object?> get props => [path, pageCount, bytes];
+  List<Object?> get props => [path, pageCount, bytes, duplexPages];
 }
 
 class Failed extends ForgeEvent {
