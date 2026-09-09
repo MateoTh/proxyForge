@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'cubit/forge_cubit.dart';
@@ -55,87 +56,112 @@ class _ForgePageState extends State<ForgePage> {
     return BlocBuilder<ForgeCubit, ForgeState>(
       builder: (context, state) {
         final cubit = context.read<ForgeCubit>();
-        return Scaffold(
-          backgroundColor: c.bg,
-          body: Stack(
-            children: [
-              Positioned.fill(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 28,
-                    vertical: 24,
+        // FT-027 : Échap ferme le panneau superposé — Réglages d'abord (ils
+        // recouvrent l'écran), puis le choix du dos, puis les impressions.
+        // Le raccourci est sur la page : il reçoit la touche même quand le
+        // champ decklist a le focus.
+        return CallbackShortcuts(
+          bindings: {
+            const SingleActivator(LogicalKeyboardKey.escape): () =>
+                _onEscape(cubit, state),
+          },
+          child: Focus(
+            autofocus: true,
+            child: Scaffold(
+              backgroundColor: c.bg,
+              body: Stack(
+                children: [
+                  Positioned.fill(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 28,
+                        vertical: 24,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: 16,
+                        children: _content(context, state, cubit),
+                      ),
+                    ),
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 16,
-                    children: _content(context, state, cubit),
-                  ),
-                ),
+                  if (state.phase == ForgePhase.preview &&
+                      state.preview?.backPicker != null)
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 24 + 16 + 36 + 1,
+                      child: BackPickerPanel(
+                        preview: state.preview!,
+                        front: state.preview!.backPicker!,
+                        thumbnailImage: widget.thumbnailImage,
+                        onClose: cubit.closeBackPicker,
+                        onSelect: (back) => cubit.setTokenBack(
+                          state.preview!.backPicker!,
+                          back,
+                        ),
+                      ),
+                    )
+                  else if (state.phase == ForgePhase.preview &&
+                      state.preview?.open != null)
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 24 + 16 + 36 + 1,
+                      child: PrintingsPanel(
+                        preview: state.preview!,
+                        thumbnailImage: widget.thumbnailImage,
+                        onClose: cubit.closeCard,
+                        onSelect: cubit.selectVariant,
+                        onRetry: cubit.retryPrintings,
+                      ),
+                    ),
+                  if (state.settingsOpen) ...[
+                    Positioned.fill(
+                      child: GestureDetector(
+                        key: ForgeKeys.settingsScrim,
+                        behavior: HitTestBehavior.opaque,
+                        onTap: cubit.closeSettings,
+                        child: ColoredBox(color: c.scrim),
+                      ),
+                    ),
+                    Positioned(
+                      top: 0,
+                      right: 0,
+                      bottom: 0,
+                      child: SettingsPanel(
+                        state: state,
+                        onClose: cubit.closeSettings,
+                        onSuffix: cubit.setBackSuffix,
+                        onClearCache: cubit.clearCache,
+                        onChooseUpscayl: cubit.chooseUpscaylManually,
+                        onChooseOutputDir: cubit.chooseOutputDir,
+                        onOutput: cubit.setOutput,
+                        onPaper: cubit.setPaper,
+                        onBleed: cubit.setBleed,
+                        onDuplex: cubit.setDuplex,
+                        onCutMarks: cubit.setCutMarks,
+                        onChooseBackImage: cubit.chooseBackImage,
+                        onClearBackImage: cubit.clearBackImage,
+                      ),
+                    ),
+                  ],
+                ],
               ),
-              if (state.phase == ForgePhase.preview &&
-                  state.preview?.backPicker != null)
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: 24 + 16 + 36 + 1,
-                  child: BackPickerPanel(
-                    preview: state.preview!,
-                    front: state.preview!.backPicker!,
-                    thumbnailImage: widget.thumbnailImage,
-                    onClose: cubit.closeBackPicker,
-                    onSelect: (back) =>
-                        cubit.setTokenBack(state.preview!.backPicker!, back),
-                  ),
-                )
-              else if (state.phase == ForgePhase.preview &&
-                  state.preview?.open != null)
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: 24 + 16 + 36 + 1,
-                  child: PrintingsPanel(
-                    preview: state.preview!,
-                    thumbnailImage: widget.thumbnailImage,
-                    onClose: cubit.closeCard,
-                    onSelect: cubit.selectVariant,
-                    onRetry: cubit.retryPrintings,
-                  ),
-                ),
-              if (state.settingsOpen) ...[
-                Positioned.fill(
-                  child: GestureDetector(
-                    key: ForgeKeys.settingsScrim,
-                    behavior: HitTestBehavior.opaque,
-                    onTap: cubit.closeSettings,
-                    child: ColoredBox(color: c.scrim),
-                  ),
-                ),
-                Positioned(
-                  top: 0,
-                  right: 0,
-                  bottom: 0,
-                  child: SettingsPanel(
-                    state: state,
-                    onClose: cubit.closeSettings,
-                    onSuffix: cubit.setBackSuffix,
-                    onClearCache: cubit.clearCache,
-                    onChooseUpscayl: cubit.chooseUpscaylManually,
-                    onChooseOutputDir: cubit.chooseOutputDir,
-                    onOutput: cubit.setOutput,
-                    onPaper: cubit.setPaper,
-                    onBleed: cubit.setBleed,
-                    onDuplex: cubit.setDuplex,
-                    onCutMarks: cubit.setCutMarks,
-                    onChooseBackImage: cubit.chooseBackImage,
-                    onClearBackImage: cubit.clearBackImage,
-                  ),
-                ),
-              ],
-            ],
+            ),
           ),
         );
       },
     );
+  }
+
+  void _onEscape(ForgeCubit cubit, ForgeState state) {
+    if (state.settingsOpen) {
+      cubit.closeSettings();
+    } else if (state.preview?.backPicker != null) {
+      cubit.closeBackPicker();
+    } else if (state.preview?.open != null) {
+      cubit.closeCard();
+    }
   }
 
   List<Widget> _content(
