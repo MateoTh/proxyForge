@@ -12,7 +12,7 @@ updated: 2026-09-09
 started: 2026-09-09
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P6
 ---
 
 # FT-024 : Paires de jetons à l'Aperçu (logique)
@@ -59,13 +59,13 @@ pour une carte.
 
 ## Critères d'acceptation
 
-- [ ] AC-1 Sans section, Bolt cite Treasure et Sol Ring cite Soldier → `tokenDuplex`, `tokenPairings == [T//S ×1]`, `tokenPairCount == 1`, `tokenCount == 2`, texte inchangé.
-- [ ] AC-2 `toggleToken(S)` → section `1 Treasure (TAFR) 15` ; `setTokenDuplex(false)` puis `toggleToken(S)` → `1 Treasure (TAFR) 15\n1 Soldier (TMKC) 3` ; `setTokenDuplex(true)` → `1 Treasure (TAFR) 15 // Soldier (TMKC) 3`.
-- [ ] AC-3 Bolt cite Treasure **et** Food (même créateur), Sol Ring cite Soldier : auto → `T//S`, `F` ; `setTokenBack(T, F)` → `1 Treasure (TAFR) 15 // Food (TPIP) 14\n1 Soldier (TMKC) 3` ; `setTokenBack(T, null)` → trois lignes simples, S et F restant appariés entre eux (`1 Treasure…\n1 Soldier (TMKC) 3 // Food (TPIP) 14`) ; `setTokenBack(T, T)` et `setTokenBack(T, inconnu)` ignorés.
-- [ ] AC-4 Section `2 Treasure (TAFR) 15 // Soldier (TMKC) 3\n1 Treasure (TAFR) 15` → Treasure ×3, Soldier ×2 cochés, `tokenPins == {T: S}`, `tokenDuplex`, `tokenPairings == [T//S ×2, T ×1]` ; `setTokenQty(T, 4)` → `2 Treasure (TAFR) 15 // Soldier (TMKC) 3\n2 Treasure (TAFR) 15`.
-- [ ] AC-5 Section `1 Treasure (TAFR) 15\n1 Soldier (TMKC) 3` → `tokenDuplex == false`, deux simples.
-- [ ] AC-6 AC-4 puis `selectVariant` Treasure → TXLN 7 → `2 Treasure (TXLN) 7 // Soldier (TMKC) 3\n2 Treasure (TXLN) 7`… (quantité 3 : `2 … // …\n1 Treasure (TXLN) 7`), `tokenPins == {txln-7: tmkc-3}`.
-- [ ] AC-7 A3 : 4 Bolt + Sol Ring + T//S → `sheetFill.cards == 6` ; `setTokenDuplex(false)` → `7`.
+- [x] AC-1 Sans section, Bolt cite Treasure et Sol Ring cite Soldier → `tokenDuplex`, `tokenPairings == [T//S ×1]`, `tokenPairCount == 1`, `tokenCount == 2`, texte inchangé.
+- [x] AC-2 `toggleToken(S)` → section `1 Treasure (TAFR) 15` ; `setTokenDuplex(false)` puis `toggleToken(S)` → `1 Treasure (TAFR) 15\n1 Soldier (TMKC) 3` ; `setTokenDuplex(true)` → `1 Treasure (TAFR) 15 // Soldier (TMKC) 3`.
+- [x] AC-3 Bolt cite Treasure **et** Food (même créateur), Sol Ring cite Soldier : auto → `T//S`, `F` ; `setTokenBack(T, F)` → `1 Treasure (TAFR) 15 // Food (TPIP) 14\n1 Soldier (TMKC) 3` ; `setTokenBack(T, null)` → trois lignes simples, S et F restant appariés entre eux (`1 Treasure…\n1 Soldier (TMKC) 3 // Food (TPIP) 14`) ; `setTokenBack(T, T)` et `setTokenBack(T, inconnu)` ignorés.
+- [x] AC-4 Section `2 Treasure (TAFR) 15 // Soldier (TMKC) 3\n1 Treasure (TAFR) 15` → Treasure ×3, Soldier ×2 cochés, `tokenPins == {T: S}`, `tokenDuplex`, `tokenPairings == [T//S ×2, T ×1]` ; `setTokenQty(T, 4)` → `2 Treasure (TAFR) 15 // Soldier (TMKC) 3\n2 Treasure (TAFR) 15`.
+- [x] AC-5 Section `1 Treasure (TAFR) 15\n1 Soldier (TMKC) 3` → `tokenDuplex == false`, deux simples.
+- [x] AC-6 AC-4 puis `selectVariant` Treasure → TXLN 7 → `2 Treasure (TXLN) 7 // Soldier (TMKC) 3\n2 Treasure (TXLN) 7`… (quantité 3 : `2 … // …\n1 Treasure (TXLN) 7`), `tokenPins == {txln-7: tmkc-3}`.
+- [x] AC-7 A3 : 4 Bolt + Sol Ring + T//S → `sheetFill.cards == 6` ; `setTokenDuplex(false)` → `7`.
 
 ## Cible de convergence
 
@@ -93,14 +93,27 @@ pour une carte.
 
 ## Validation finale / preuves
 
-- [ ] `dart format .` / `flutter analyze` / `flutter test`
-- [ ] QA exécutée
+- [x] `dart format .` / `flutter analyze` / `flutter test`
+- [x] QA exécutée
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-09-09 | GO | aucun — 7/7 ACs, 329 tests verts (+7), analyze clean, build macOS vert | `72d47dc` |
+
+### Preuves collées
+
+```
+$ dart format lib test
+Formatted 143 files (1 changed) in 0.38 seconds.
+$ flutter analyze
+No issues found! (ran in 3.6s)
+$ flutter test --timeout 30s
+00:06 +329: All tests passed!
+$ flutter build macos --debug
+✓ Built build/macos/Build/Products/Debug/proxyforge.app
+```
 
 ## Hors scope
 
