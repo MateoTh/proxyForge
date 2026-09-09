@@ -1,7 +1,7 @@
 ---
 id: FT-030
 title: "Dos de carte intégrés — trois dos livrés avec l'app, en plus de l'image personnalisée (logique, assets, câblage)"
-status: approved
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-012 (Image de dos : réglage `backImagePath`)"
 created: 2026-09-09
 updated: 2026-09-09
 started: 2026-09-09
-completed:
+completed: 2026-09-09
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P7
 ---
 
 # FT-030 : Dos de carte intégrés
@@ -65,9 +65,9 @@ rien de protégé).
 
 ## Critères d'acceptation
 
-- [ ] AC-1 Modèle : défauts, `copyWith`, labels et chemins d'assets ; les trois fichiers existent, 1490 × 2080.
-- [ ] AC-2 `AssetBackImageStore` : deux appels → un seul `load` du bundle, même chemin, fichier non vide.
-- [ ] AC-3 Cubit : `chooseBackPreset(proxy)` → `backImagePath == '/cache/backs/proxy.jpg'`, `backPreset == proxy` ; puis `chooseBackImage` avec `/x/dos.jpg` → `backPreset == null` ; `clearBackImage` → les deux `null`.
+- [x] AC-1 Modèle : défauts, `copyWith`, labels et chemins d'assets ; les trois fichiers existent, 1490 × 2080.
+- [x] AC-2 `AssetBackImageStore` : deux appels → un seul `load` du bundle, même chemin, fichier non vide.
+- [x] AC-3 Cubit : `chooseBackPreset(proxy)` → `backImagePath == '/cache/backs/proxy.jpg'`, `backPreset == proxy` ; puis `chooseBackImage` avec `/x/dos.jpg` → `backPreset == null` ; `clearBackImage` → les deux `null`.
 
 ## Registre des dettes
 
@@ -77,11 +77,29 @@ rien de protégé).
 
 ## Validation finale / preuves
 
-- [ ] `dart format .` / `flutter analyze` / `flutter test` / `flutter build` (codes de sortie vérifiés)
-- [ ] QA exécutée
+- [x] `dart format .` / `flutter analyze` / `flutter test` / `flutter build` (codes de sortie vérifiés)
+- [x] QA exécutée
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-09-09 | GO (logique) | aucun — 3/3 ACs, 353 tests verts (+3), analyze clean, build macOS vert (codes 0/0/0) ; UI en dette jusqu'à la maquette Réglages v2 | `1a10aba` |
+
+### Preuves collées
+
+```
+$ flutter analyze ; echo $?
+No issues found! (ran in 3.3s)
+0
+$ flutter test --timeout 30s ; echo $?
+00:06 +353: All tests passed!
+0
+$ flutter build macos --debug ; echo $?
+✓ Built build/macos/Build/Products/Debug/proxyforge.app
+0
+```
+
+Assets produits (outil jetable `image`) : rognage de la marge noire par
+seuil, recadrage centré au ratio 745:1040, 1490 × 2080, JPEG q82 —
+`classic.jpg` 1,44 Mo, `classic-plain.jpg` 1,44 Mo, `proxy.jpg` 0,53 Mo.
