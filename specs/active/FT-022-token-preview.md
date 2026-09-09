@@ -12,7 +12,7 @@ updated: 2026-09-09
 started: 2026-09-09
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P6
 ---
 
 # FT-022 : Section « Jetons » de l'Aperçu
@@ -122,12 +122,12 @@ Temps 1 : `N/A` (aucun widget). Temps 2 : à compléter à réception de l'expor
 
 ### Temps 2 — UI (maquette `refs/jetons/`)
 
-- [ ] AC-8 Cubit : `openBackPicker(front)` ouvre le panneau du dos et ferme celui des impressions ; `openCard` ferme le panneau du dos ; `closeBackPicker` ; `backChoices(front)` = jetons cochés sauf le recto et les double face, avec `selected` (dos courant) et `busyWith` (recto dont il est déjà le dos) ; `setPairQty(pairing, qty)` déplace la quantité des deux jetons d'une paire ensemble ; `toggleTile(pairing)` coche / décoche ses jetons.
-- [ ] AC-9 Résumé : `— 68 lignes, 71 cartes · 6 jetons` ; sans jeton coché : inchangé.
-- [ ] AC-10 Section, mode Recto-verso (A1) : copy du contrat (titre, `6 jetons · 3 cartes recto-verso`, segments, liens, tuiles `Treasure` / `Soldier` / `TAFR 15 · TMKC 3` / `Changer le dos`, `Ajouter un dos` sur l'emblème et le donjon, `Emblème`, `Donjon`, `Déjà recto-verso` sur The Ring, compteur `2`) ; aucune section sans jeton ; `Détection…` + 2 squelettes pendant la résolution.
-- [ ] AC-11 Section, mode Simple face (C) : sous-titre `6 jetons`, aucune vignette verso, aucun lien.
-- [ ] AC-12 Gestes : segment → `setTokenDuplex` ; `Tout cocher` / `Tout décocher` → `setAllTokens` ; case → `toggleTile` ; `+` / `−` → `setPairQty` ; `Changer le dos` / `Ajouter un dos` → `openBackPicker` ; image → `openCard`.
-- [ ] AC-13 Panneau « Choisir le dos » (B) : copy du contrat ; `Aucun — simple face` → `setTokenBack(front, null)` ; tuile → `setTokenBack(front, key)` ; `x` → `closeBackPicker` ; le recto ouvert et The Ring absents de la bande ; mention `au dos de …` sur un dos déjà pris.
+- [x] AC-8 Cubit : `openBackPicker(front)` ouvre le panneau du dos et ferme celui des impressions ; `openCard` ferme le panneau du dos ; `closeBackPicker` ; `backChoices(front)` = jetons cochés sauf le recto et les double face, avec `selected` (dos courant) et `busyWith` (recto dont il est déjà le dos) ; `setPairQty(pairing, qty)` déplace la quantité des deux jetons d'une paire ensemble ; `toggleTile(pairing)` coche / décoche ses jetons.
+- [x] AC-9 Résumé : `— 68 lignes, 71 cartes · 6 jetons` ; sans jeton coché : inchangé.
+- [x] AC-10 Section, mode Recto-verso (A1) : copy du contrat (titre, `6 jetons · 3 cartes recto-verso`, segments, liens, tuiles `Treasure` / `Soldier` / `TAFR 15 · TMKC 3` / `Changer le dos`, `Ajouter un dos` sur l'emblème et le donjon, `Emblème`, `Donjon`, `Déjà recto-verso` sur The Ring, compteur `2`) ; aucune section sans jeton ; `Détection…` + 2 squelettes pendant la résolution.
+- [x] AC-11 Section, mode Simple face (C) : sous-titre `6 jetons`, aucune vignette verso, aucun lien.
+- [x] AC-12 Gestes : segment → `setTokenDuplex` ; `Tout cocher` / `Tout décocher` → `setAllTokens` ; case → `toggleTile` ; `+` / `−` → `setPairQty` ; `Changer le dos` / `Ajouter un dos` → `openBackPicker` ; image → `openCard`.
+- [x] AC-13 Panneau « Choisir le dos » (B) : copy du contrat ; `Aucun — simple face` → `setTokenBack(front, null)` ; tuile → `setTokenBack(front, key)` ; `x` → `closeBackPicker` ; le recto ouvert et The Ring absents de la bande ; mention `au dos de …` sur un dos déjà pris.
 
 ## Cible de convergence
 
@@ -196,14 +196,15 @@ Feature: Jetons à l'Aperçu
 - [x] `dart format .`
 - [x] `flutter analyze`
 - [x] `flutter test`
-- [ ] Design canonique figé (temps 2)
-- [x] QA exécutée (temps 1)
+- [x] Design canonique figé (temps 2) — `refs/jetons/`
+- [x] QA exécutée (temps 1 et temps 2)
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
 | 2026-09-09 | GO temps 1 (logique) | aucun — 7/7 ACs, 302 tests verts (+13), analyze clean, build macOS vert ; temps 2 (UI) en attente de la maquette | `2bf140e` |
+| 2026-09-09 | GO temps 2 (UI) | aucun — 13/13 ACs, 340 tests verts (+11), analyze clean, build macOS vert, captures conformes aux planches A1 / B / C (clair et sombre) | `6443b39` |
 
 ### Preuves collées (temps 1)
 
@@ -220,6 +221,29 @@ $ flutter build macos --debug
 
 Fusionné dans `main` le 2026-09-09 (invisible à l'écran : aucun widget) ; la
 spec reste **active** jusqu'au temps 2.
+
+### Preuves collées (temps 2)
+
+```
+$ dart format lib test
+Formatted 145 files (0 changed) in 0.38 seconds.
+$ flutter analyze
+No issues found! (ran in 3.4s)
+$ flutter test --timeout 30s
+00:06 +340: All tests passed!
+$ flutter build macos --debug
+✓ Built build/macos/Build/Products/Debug/proxyforge.app
+```
+
+Vérification visuelle (test widget jetable, Inter + Menlo + MaterialIcons,
+vignettes Scryfall réelles, 960 × 680) : `A1-light`, `A1-dark`, `B-light`,
+`C-light`, `L-detection-light` comparées au rendu de la maquette servie
+(`refs/jetons/maquette`) — en-tête, segmenté h 28, tuile paire avec vignette
+verso, compteur, étiquettes, panneau « Choisir le dos » (tuile « Aucun »
+pointillée, dos sélectionné, mention « au dos de Treasure ») conformes.
+Correction relevée à la capture : le cadre pointillé était couvert par le fond
+de la tuile (peint au premier plan depuis). Non capturé : le survol du verso
+(A2), état visuel pur.
 
 ## Hors scope
 
