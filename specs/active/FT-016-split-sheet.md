@@ -1,7 +1,7 @@
 ---
 id: FT-016
 title: "Feuille coupée en deux — A3 = deux A4, Tabloid = deux Letter : deux blocs, espace central, trait de coupe pour l'imprimeur"
-status: active
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-010 (PageGrid, traits de marge), FT-012 (indication calculée)"
 created: 2026-09-09
 updated: 2026-09-09
 started: 2026-09-09
-completed:
+completed: 2026-09-09
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P7
 ---
 
 # FT-016 : Feuille coupée en deux
@@ -51,11 +51,11 @@ empilés (4 × 2 chacun, 16 cartes, à 3 mm). A4 et Letter ne changent pas.
 
 ## Critères d'acceptation
 
-- [ ] AC-1 Grilles : A3 1 mm → paysage, `split vertical`, `blockColumns 3`, `blockRows 3`, `columns 6`, `rows 3`, 18 cartes, origine (7.5, 13.5) ; A3 3 mm → portrait, `split horizontal`, 4 × 2 par moitié, `columns 4`, `rows 4`, 16 cartes ; Tabloid 1 mm → paysage 2 × (3 × 3) = 18 ; Tabloid 3 mm → paysage 2 × (3 × 2) = 12 ; A4 / Letter → `split none`, inchangés.
-- [ ] AC-2 Tuiles : A3 1 mm, `tile(0,0) = (7.5, 13.5, 65, 90)`, `tile(3,0) = (217.5, 13.5, 65, 90)` (moitié droite), `card(3,0).x = 218.5` ; A3 3 mm portrait, `tile(0,2).y = 210 + 11 = 221`.
-- [ ] AC-3 Traits (A3 1 mm, verso) : 24 verticaux (x = 8.5, 71.5, 73.5, 136.5, 138.5, 201.5 et +210) en segments `(x,0)→(x,14.5)`, `(x,282.5)→(x,297)` ; 24 horizontaux (y = 14.5, 102.5, 104.5, 192.5, 194.5, 282.5) en segments `(0,y)→(8.5,y)`, `(201.5,y)→(210,y)`, `(210,y)→(218.5,y)`, `(411.5,y)→(420,y)` ; 1 trait central `(210,0)→(210,297)` ; **49** segments.
-- [ ] AC-4 Indication : A3 1 mm → `2 × (3 × 3) → 18 cartes par feuille · paysage` ; A3 3 mm → `2 × (4 × 2) → 16 cartes par feuille · portrait` ; A4 inchangé.
-- [ ] AC-5 PDF réel A3 : deux blocs, gouttière centrale de 15 mm vide, trait à 210 mm.
+- [x] AC-1 Grilles : A3 1 mm → paysage, `split vertical`, `blockColumns 3`, `blockRows 3`, `columns 6`, `rows 3`, 18 cartes, origine (7.5, 13.5) ; A3 3 mm → portrait, `split horizontal`, 4 × 2 par moitié, `columns 4`, `rows 4`, 16 cartes ; Tabloid 1 mm → paysage 2 × (3 × 3) = 18 ; Tabloid 3 mm → paysage 2 × (3 × 2) = 12 ; A4 / Letter → `split none`, inchangés.
+- [x] AC-2 Tuiles : A3 1 mm, `tile(0,0) = (7.5, 13.5, 65, 90)`, `tile(3,0) = (217.5, 13.5, 65, 90)` (moitié droite), `card(3,0).x = 218.5` ; A3 3 mm portrait, `tile(0,2).y = 210 + 11 = 221`.
+- [x] AC-3 Traits (A3 1 mm, verso) : 24 verticaux (x = 8.5, 71.5, 73.5, 136.5, 138.5, 201.5 et +210) en segments `(x,0)→(x,14.5)`, `(x,282.5)→(x,297)` ; 24 horizontaux (y = 14.5, 102.5, 104.5, 192.5, 194.5, 282.5) en segments `(0,y)→(8.5,y)`, `(201.5,y)→(210,y)`, `(210,y)→(218.5,y)`, `(411.5,y)→(420,y)` ; 1 trait central `(210,0)→(210,297)` ; **49** segments.
+- [x] AC-4 Indication : A3 1 mm → `2 × (3 × 3) → 18 cartes par feuille · paysage` ; A3 3 mm → `2 × (4 × 2) → 16 cartes par feuille · portrait` ; A4 inchangé.
+- [x] AC-5 PDF réel A3 : deux blocs, gouttière centrale de 15 mm vide, trait à 210 mm.
 
 ## Tests requis
 
@@ -72,16 +72,30 @@ empilés (4 × 2 chacun, 16 cartes, à 3 mm). A4 et Letter ne changent pas.
 
 ## Validation finale / preuves
 
-- [ ] format / analyze / test
-- [ ] PDF réel
+- [x] format / analyze / test
+- [x] PDF réel
 
 ### Verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD |
 |------|---------|------------------|------|
-| | | | |
+| 2026-09-09 | GO | aucun — 5/5 ACs, 234 tests verts (grille, tuiles, traits et indication réécrits), build macOS vert, PDF réel rendu | `2eb4c86` |
 
 ### Preuves collées
+
+```
+$ flutter analyze
+No issues found!
+$ flutter test --timeout 30s
++234: All tests passed!
+$ flutter build macos --debug
+✓ Built build/macos/Build/Products/Debug/proxyforge.app
+```
+
+PDF réel A3 1 mm (27 cartes dont 5 DFC) rendu : deux blocs de 3 × 3, gouttière
+centrale de 15 mm vide, trait de coupe à 210 mm sur toute la hauteur, traits
+de marge de chaque moitié entre son bord et son bloc (jamais à travers
+l'autre bloc), traits de coin FT-013 inchangés. 3 pages (FT-015).
 
 ## Hors scope
 

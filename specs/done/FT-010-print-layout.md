@@ -77,7 +77,7 @@ en points et dessiner.
 | `PaperSize` | `tabloid` | 279.4 × 431.8 | | AC-1 |
 | `Bleed` | `none` / `mm1` / `mm2` / `mm3` | 0 / 1 / 2 / 3 mm | tuile = carte + 2 × b ; **défaut `mm1`** (Proxxied) | AC-1, AC-2 |
 | Marge | minimale | **4 mm** | constante ; tout ce qui ne tient pas dans `papier − 2 × 4 mm` réduit la grille (Letter + 1 mm laisse 4.7 mm : passe) | AC-1 |
-| `PageOrientation` | `portrait` / `landscape` | | **calculée** : celle qui place le plus de cartes ; `portrait` à égalité. Ex. A4 à 3 mm : portrait 2 × 3 = 6, paysage 4 × 2 = 8 → paysage ; **A3 à 0–2 mm : paysage 6 × 3 = 18** (Proxxied : 4 × 4 = 16). `grid(..., orientation:)` permet de forcer le sens (oracle Proxxied en test ; pas exposé en V1) | AC-1 |
+| `PageOrientation` | `portrait` / `landscape` | | **calculée** (A3 et Tabloid : voir FT-016, feuille coupée en deux) : celle qui place le plus de cartes ; `portrait` à égalité. Ex. A4 à 3 mm : portrait 2 × 3 = 6, paysage 4 × 2 = 8 → paysage ; **A3 à 0–2 mm : paysage 6 × 3 = 18** (Proxxied : 4 × 4 = 16). `grid(..., orientation:)` permet de forcer le sens (oracle Proxxied en test ; pas exposé en V1) | AC-1 |
 | `PageGrid` | `columns`, `rows` | `floor((L − 8) / tuile)` | bloc **centré** : `originX = (L − columns × tuile) / 2`, idem y | AC-1 |
 | `PageGrid` | grille nulle | `columns == 0 \|\| rows == 0` | impossible avec les 4 papiers et les 4 fonds perdus (min : Letter 3 mm paysage 3 × 2) ; le planificateur lève `ArgumentError` par sécurité | AC-1 |
 | `PrintSlot` | `tile` / `card` | `card = tile` inset de `b` | | AC-2 |
