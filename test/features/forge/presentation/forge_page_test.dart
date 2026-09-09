@@ -1503,4 +1503,63 @@ void main() {
       verify(() => cubit.closeSettings()).called(1);
     });
   });
+
+  group('Barre d\'avertissements stable (FT-028)', () {
+    testWidgets(
+      'AC-1 - The scroll area keeps its height with or without warnings',
+      (tester) async {
+        await setWindow(tester);
+        final card = PreviewCard(
+          key: const CardKey('cmr-136'),
+          originalKey: const CardKey('cmr-136'),
+          name: "Nadier's Nightblade",
+          set: 'cmr',
+          number: '136',
+          qty: 1,
+          dfc: false,
+          thumbnailUrl: Uri.parse('https://c/normal/x.jpg'),
+          oracleId: 'O',
+        );
+        ForgeState state(ForgeWarnings warnings) => _idle.copyWith(
+          phase: ForgePhase.preview,
+          input: const FileDecklist(name: 'deck-test.txt', text: '…'),
+          preview: PreviewState(
+            summary: const RunSummary(lineCount: 1, cardCount: 1),
+            cards: [card],
+            warnings: warnings,
+          ),
+        );
+
+        await _pumpState(
+          tester,
+          state(
+            const ForgeWarnings(
+              sheetFill: SheetFill(
+                cards: 1,
+                perSheet: 18,
+                sheets: 1,
+                free: 17,
+                paper: 'A3',
+              ),
+            ),
+          ),
+        );
+        expect(find.byType(WarningsBar), findsOneWidget);
+        final withBar = tester.getSize(
+          find.byType(SingleChildScrollView).first,
+        );
+        final retourWith = tester.getTopLeft(find.text('Retour'));
+
+        await _pumpState(tester, state(const ForgeWarnings()));
+        expect(find.byType(WarningsBar), findsNothing);
+        final without = tester.getSize(
+          find.byType(SingleChildScrollView).first,
+        );
+        final retourWithout = tester.getTopLeft(find.text('Retour'));
+
+        expect(without.height, withBar.height, reason: 'place réservée');
+        expect(retourWithout, retourWith);
+      },
+    );
+  });
 }
