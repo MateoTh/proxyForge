@@ -4,6 +4,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:proxyforge/features/forge/domain/models/cache_stats.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/printing.dart';
+import 'package:proxyforge/features/forge/domain/models/related_part.dart';
 import 'package:proxyforge/features/forge/domain/models/resolved_card.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/upscayl_status.dart';
@@ -15,6 +16,7 @@ import 'package:proxyforge/features/forge/domain/ports/file_revealer.dart';
 import 'package:proxyforge/features/forge/domain/ports/forge_pipeline.dart';
 import 'package:proxyforge/features/forge/domain/ports/pickers.dart';
 import 'package:proxyforge/features/forge/domain/ports/printings_gateway.dart';
+import 'package:proxyforge/features/forge/domain/ports/token_resolver.dart';
 import 'package:proxyforge/features/forge/domain/ports/upscayl_locator.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
 
@@ -60,6 +62,8 @@ class MockCardResolver extends Mock implements CardResolver {}
 
 class MockPrintingsGateway extends Mock implements PrintingsGateway {}
 
+class MockTokenResolver extends Mock implements TokenResolver {}
+
 const detectedUpscayl = UpscaylDetected(
   path: '/Applications/Upscayl.app',
   binaryPath: '/Applications/Upscayl.app/Contents/Resources/bin/upscayl-bin',
@@ -80,6 +84,7 @@ const sampleCache = CacheStats(
 class ForgeHarness {
   ForgeHarness({UpscaylStatus upscayl = detectedUpscayl}) {
     registerFallbackValue(<DeckEntry>[]);
+    registerFallbackValue(<RelatedPart>[]);
     when(() => locator.detect(override: any(named: 'override')))
         .thenAnswer((_) async => upscayl);
     when(
@@ -89,6 +94,12 @@ class ForgeHarness {
       () =>
           printings.printings(any(), multilingual: any(named: 'multilingual')),
     ).thenAnswer((_) async => const <Printing>[]);
+    when(
+      () => tokens.resolve(
+        any(),
+        excludeOracleIds: any(named: 'excludeOracleIds'),
+      ),
+    ).thenAnswer((_) async => const <ResolvedCard>[]);
     when(() => cache.stats()).thenAnswer((_) async => sampleCache);
     when(() => cache.clear()).thenAnswer((_) async {});
     when(() => revealer.reveal(any())).thenAnswer((_) async {});
@@ -102,6 +113,7 @@ class ForgeHarness {
   final pathPicker = MockPathPicker();
   final resolver = MockCardResolver();
   final printings = MockPrintingsGateway();
+  final tokens = MockTokenResolver();
 
   ForgeCubit build() => ForgeCubit(
     pipeline: pipeline,
@@ -112,6 +124,7 @@ class ForgeHarness {
     pathPicker: pathPicker,
     cardResolver: resolver,
     printingsGateway: printings,
+    tokenResolver: tokens,
     initialSettings: initialSettings,
   );
 }

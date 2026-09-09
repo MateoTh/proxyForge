@@ -9,6 +9,7 @@ import 'package:proxyforge/features/forge/domain/models/card_face.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_failure.dart';
 import 'package:proxyforge/features/forge/domain/models/printing.dart';
+import 'package:proxyforge/features/forge/domain/models/related_part.dart';
 import 'package:proxyforge/features/forge/domain/models/resolved_card.dart';
 import 'package:proxyforge/features/forge/domain/models/scryfall_error.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
@@ -1193,6 +1194,312 @@ void main() {
       verify: (c) {
         expect(c.state.warnings.sheetFill, isNull);
         expect(c.state.warnings.isEmpty, isTrue);
+      },
+    );
+  });
+
+  group('ForgeCubit — Jetons (FT-022)', () {
+    const treasurePart = RelatedPart(
+      id: 'p-treasure',
+      name: 'Treasure',
+      typeLine: 'Token Artifact — Treasure',
+      component: 'token',
+    );
+    const soldierPart = RelatedPart(
+      id: 'p-soldier',
+      name: 'Soldier',
+      typeLine: 'Token Creature — Soldier',
+      component: 'token',
+    );
+    final bolt = ResolvedCard(
+      key: const CardKey('2ed-162'),
+      name: 'Lightning Bolt',
+      faces: [
+        CardFace(side: FaceSide.front, imageUrl: Uri.parse('https://c/b.png')),
+      ],
+      oracleId: 'O-bolt',
+      thumbnailUrl: Uri.parse('https://c/normal/b.jpg'),
+      parts: const [treasurePart, soldierPart],
+    );
+    final treasure = ResolvedCard(
+      key: const CardKey('tafr-15'),
+      name: 'Treasure',
+      faces: [
+        CardFace(side: FaceSide.front, imageUrl: Uri.parse('https://c/t.png')),
+      ],
+      oracleId: 'O-treasure',
+      thumbnailUrl: Uri.parse('https://c/normal/t.jpg'),
+      set: 'tafr',
+      number: '15',
+      kind: CardKind.token,
+    );
+    final soldier = ResolvedCard(
+      key: const CardKey('tmkc-3'),
+      name: 'Soldier',
+      faces: [
+        CardFace(side: FaceSide.front, imageUrl: Uri.parse('https://c/s.png')),
+      ],
+      oracleId: 'O-soldier',
+      thumbnailUrl: Uri.parse('https://c/normal/s.jpg'),
+      set: 'tmkc',
+      number: '3',
+      kind: CardKind.token,
+    );
+    const deck = '4 Lightning Bolt (2ED) 162';
+
+    void resolveTo(Map<CardKey, ResolvedCard> cards) =>
+        when(
+          () => h.resolver.resolve(any(), onProgress: any(named: 'onProgress')),
+        ).thenAnswer(
+          (_) async => ResolveResult(resolved: cards, notFound: const []),
+        );
+
+    void tokensTo(List<ResolvedCard> tokens) => when(
+      () => h.tokens.resolve(
+        any(),
+        excludeOracleIds: any(named: 'excludeOracleIds'),
+      ),
+    ).thenAnswer((_) async => tokens);
+
+    Future<ForgeCubit> opened(ForgeCubit c, {String text = deck}) async {
+      await c.start();
+      c.pasteText(text);
+      resolveTo({bolt.key: bolt});
+      tokensTo([treasure, soldier]);
+      await c.openPreview();
+      return c;
+    }
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-2 - Without a section, detected tokens arrive after the cards, checked ×1',
+      build: () => h.build(),
+      act: (c) async {
+        await c.start();
+        c.pasteText(deck);
+        resolveTo({bolt.key: bolt});
+        final gate = Completer<List<ResolvedCard>>();
+        when(
+          () => h.tokens.resolve(
+            any(),
+            excludeOracleIds: any(named: 'excludeOracleIds'),
+          ),
+        ).thenAnswer((_) => gate.future);
+        final opening = c.openPreview();
+        await Future<void>.delayed(Duration.zero);
+        final p = c.state.preview!;
+        expect(p.loading, isFalse, reason: 'cards are shown first');
+        expect(p.cards.map((x) => x.name), ['Lightning Bolt']);
+        expect(p.tokensLoading, isTrue);
+        expect(p.tokens, isEmpty);
+        gate.complete([treasure, soldier]);
+        await opening;
+      },
+      verify: (c) {
+        final p = c.state.preview!;
+        verify(
+          () => h.tokens.resolve(
+            [treasurePart, soldierPart],
+            excludeOracleIds: {'O-bolt'},
+          ),
+        ).called(1);
+        expect(p.tokensLoading, isFalse);
+        expect(p.tokens, hasLength(2));
+        final t = p.tokens.first;
+        expect(t.enabled, isTrue);
+        expect(t.kind, CardKind.token);
+        expect(t.card.qty, 1);
+        expect(t.card.name, 'Treasure');
+        expect(t.card.code, 'TAFR 15');
+        expect(t.card.key, const CardKey('tafr-15'));
+        expect(t.card.dfc, isFalse);
+        expect(t.card.oracleId, 'O-treasure');
+        expect(p.tokenCount, 2);
+        expect(p.cards, hasLength(1));
+        expect(c.state.input.text, deck, reason: 'no action, no rewrite');
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-3 - With a section, its tokens are checked and proposals unchecked',
+      build: () => h.build(),
+      act: (c) async {
+        await c.start();
+        c.pasteText('$deck\n// Jetons\n2 Treasure (TAFR) 15');
+        resolveTo({bolt.key: bolt, treasure.key: treasure});
+        tokensTo([soldier]);
+        await c.openPreview();
+      },
+      verify: (c) {
+        final p = c.state.preview!;
+        verify(
+          () => h.tokens.resolve(
+            [treasurePart, soldierPart],
+            excludeOracleIds: {'O-bolt', 'O-treasure'},
+          ),
+        ).called(1);
+        expect(p.cards.map((x) => x.name), ['Lightning Bolt']);
+        expect(p.tokens.map((t) => t.card.name), ['Treasure', 'Soldier']);
+        expect(p.tokens[0].enabled, isTrue);
+        expect(p.tokens[0].card.qty, 2);
+        expect(p.tokens[1].enabled, isFalse);
+        expect(p.tokenCount, 2);
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-4 - Toggling and quantities rewrite the // Jetons section',
+      build: () => h.build(),
+      act: (c) async {
+        await opened(c);
+        c.toggleToken(const CardKey('tmkc-3'));
+        expect(
+          c.state.input.text,
+          '$deck\n\n// Jetons\n1 Treasure (TAFR) 15\n',
+        );
+        expect(c.state.preview!.tokens[1].enabled, isFalse);
+        expect(c.state.preview!.tokenCount, 1);
+        c.setTokenQty(const CardKey('tafr-15'), 3);
+        expect(
+          c.state.input.text,
+          '$deck\n\n// Jetons\n3 Treasure (TAFR) 15\n',
+        );
+        c.setTokenQty(const CardKey('tafr-15'), 0);
+        expect(c.state.preview!.tokens[0].card.qty, 3, reason: 'ignored');
+        c.toggleToken(const CardKey('tafr-15'));
+        expect(c.state.input.text, '$deck\n\n// Jetons\n');
+        c.setAllTokens(true);
+        expect(
+          c.state.input.text,
+          '$deck\n\n// Jetons\n3 Treasure (TAFR) 15\n1 Soldier (TMKC) 3\n',
+        );
+        c.setAllTokens(false);
+      },
+      verify: (c) {
+        expect(c.state.input.text, '$deck\n\n// Jetons\n');
+        expect(c.state.preview!.tokens.every((t) => !t.enabled), isTrue);
+        expect(c.state.preview!.tokenCount, 0);
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-5 - A token opens the printings panel and can change printing',
+      build: () => h.build(),
+      act: (c) async {
+        await opened(c);
+        final txln = Printing.fromJson({
+          'set': 'txln',
+          'set_name': 'Ixalan Tokens',
+          'collector_number': '7',
+          'lang': 'en',
+          'name': 'Treasure',
+          'artist': 'Florian de Gesincourt',
+          'released_at': '2017-09-29',
+          'games': ['paper'],
+          'layout': 'token',
+          'image_uris': {'normal': 'https://c/normal/txln7.jpg'},
+        })!;
+        final tafr = Printing.fromJson({
+          'set': 'tafr',
+          'collector_number': '15',
+          'lang': 'en',
+          'name': 'Treasure',
+          'released_at': '2021-07-23',
+          'games': ['paper'],
+          'layout': 'token',
+          'image_uris': {'normal': 'https://c/normal/t.jpg'},
+        })!;
+        when(() => h.printings.printings('O-treasure', multilingual: false))
+            .thenAnswer((_) async => [txln, tafr]);
+        await c.openCard(const CardKey('tafr-15'));
+        final p = c.state.preview!;
+        expect(p.open, const CardKey('tafr-15'));
+        expect(p.openCard!.name, 'Treasure');
+        expect(p.openVariants, hasLength(2));
+        expect(p.openVariants!.singleWhere((v) => v.isCurrent).set, 'tafr');
+        c.selectVariant(p.openVariants!.firstWhere((v) => v.set == 'txln'));
+      },
+      verify: (c) {
+        final p = c.state.preview!;
+        final t = p.tokens.first;
+        expect(t.card.key, const CardKey('txln-7'));
+        expect(t.card.code, 'TXLN 7');
+        expect(t.card.thumbnailUrl, Uri.parse('https://c/normal/txln7.jpg'));
+        expect(t.card.modified, isTrue);
+        expect(p.modifiedCount, 1);
+        expect(p.open, const CardKey('txln-7'));
+        expect(
+          c.state.input.text,
+          '$deck\n\n// Jetons\n1 Treasure (TXLN) 7\n1 Soldier (TMKC) 3\n',
+        );
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-6 - A Scryfall error on tokens leaves the preview without proposals',
+      build: () => h.build(),
+      act: (c) async {
+        await c.start();
+        c.pasteText(deck);
+        resolveTo({bolt.key: bolt});
+        when(
+          () => h.tokens.resolve(
+            any(),
+            excludeOracleIds: any(named: 'excludeOracleIds'),
+          ),
+        ).thenThrow(
+          const ScryfallNetworkError(attempts: 3, timeoutSeconds: 30),
+        );
+        await c.openPreview();
+      },
+      verify: (c) {
+        expect(c.state.phase, ForgePhase.preview);
+        final p = c.state.preview!;
+        expect(p.tokens, isEmpty);
+        expect(p.tokensLoading, isFalse);
+        expect(p.cards, hasLength(1));
+        expect(c.state.failure, isNull);
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-7 - The fill advice counts checked tokens',
+      build: () => h.build(),
+      act: (c) async {
+        await c.start();
+        c.pasteText(deck);
+        resolveTo({bolt.key: bolt});
+        tokensTo([treasure]);
+        await c.openPreview();
+        expect(c.state.preview!.warnings.sheetFill!.cards, 5);
+        expect(c.state.preview!.warnings.sheetFill!.free, 13);
+        c.toggleToken(const CardKey('tafr-15'));
+      },
+      verify: (c) {
+        expect(c.state.preview!.warnings.sheetFill!.cards, 4);
+        expect(c.state.preview!.warnings.sheetFill!.free, 14);
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-3 - Back and reopen reads the written section back',
+      build: () => h.build(),
+      act: (c) async {
+        await opened(c);
+        c.toggleToken(const CardKey('tmkc-3'));
+        c.setTokenQty(const CardKey('tafr-15'), 2);
+        c.closePreview();
+        // La section est désormais dans le texte : Treasure ×2 se résout
+        // comme une ligne, Soldier reste une proposition décochée.
+        resolveTo({bolt.key: bolt, treasure.key: treasure});
+        tokensTo([soldier]);
+        await c.openPreview();
+      },
+      verify: (c) {
+        final p = c.state.preview!;
+        expect(p.tokens.map((t) => t.card.name), ['Treasure', 'Soldier']);
+        expect(p.tokens[0].enabled, isTrue);
+        expect(p.tokens[0].card.qty, 2);
+        expect(p.tokens[1].enabled, isFalse);
       },
     );
   });
