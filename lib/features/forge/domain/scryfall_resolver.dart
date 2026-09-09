@@ -29,10 +29,14 @@ class ScryfallResolver implements CardResolver {
     List<DeckEntry> entries, {
     ResolveProgressCallback? onProgress,
   }) async {
-    // Une résolution par carte unique : première entrée de chaque clé.
+    // Une résolution par carte unique : première entrée de chaque clé ; le
+    // dos d'une paire (FT-023) est une carte comme une autre.
     final uniques = <CardKey, DeckEntry>{};
     for (final e in entries) {
       uniques.putIfAbsent(e.key, () => e);
+      if (e.backAsEntry case final back?) {
+        uniques.putIfAbsent(back.key, () => back);
+      }
     }
     final ordered = uniques.values.toList();
     final batchCount = (ordered.length / batchSize).ceil();

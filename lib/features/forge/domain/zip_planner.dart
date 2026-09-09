@@ -1,4 +1,4 @@
-import 'deck_quantities.dart';
+import 'deck_copies.dart';
 import 'models/card_face.dart';
 import 'models/deck_entry.dart';
 import 'models/resolved_card.dart';
@@ -22,36 +22,58 @@ class ZipPlanner {
     required Map<(CardKey, FaceSide), String> images,
     required String backSuffix,
   }) {
-    final quantities = mergedQuantities(entries, resolved);
+    final copies = mergedCopies(entries, resolved);
 
     // Homonymes : plusieurs clés → même nom de base.
-    final byName = <String, List<CardKey>>{};
-    for (final key in quantities.keys) {
-      final base = sanitizeZipName(resolved[key]!.name);
-      byName.putIfAbsent(base, () => []).add(key);
+    final byName = <String, Set<CardKey>>{};
+    for (final spec in copies) {
+      final base = sanitizeZipName(resolved[spec.front]!.name);
+      byName.putIfAbsent(base, () => {}).add(spec.front);
     }
 
     final suffix = backSuffix.isEmpty ? forcedBackSuffix : backSuffix;
     final plan = <ZipEntry>[];
-    for (final MapEntry(key: key, value: qty) in quantities.entries) {
+    for (final spec in copies) {
+      final key = spec.front;
+      final qty = spec.qty;
       final card = resolved[key]!;
       final qualifier = byName[sanitizeZipName(card.name)]!.length > 1
           ? _qualifier(entries.firstWhere((e) => e.key == key))
           : '';
+      String name(int copy, {required bool back}) => zipFileName(
+        name: card.name,
+        copyIndex: copy,
+        qty: qty,
+        back: back,
+        backSuffix: suffix,
+        qualifier: qualifier,
+      );
+      if (spec.back case final backKey?) {
+        // FT-023 : un jeton au dos — nommé comme le recto avec le suffixe,
+        // c'est ainsi que Proxxied apparie les deux faces.
+        final front = images[(key, FaceSide.front)];
+        final back = images[(backKey, FaceSide.front)];
+        for (var copy = 1; copy <= qty; copy++) {
+          if (front != null) {
+            plan.add(
+              ZipEntry(arcname: name(copy, back: false), sourcePath: front),
+            );
+          }
+          if (back != null) {
+            plan.add(
+              ZipEntry(arcname: name(copy, back: true), sourcePath: back),
+            );
+          }
+        }
+        continue;
+      }
       for (final face in card.faces) {
         final source = images[(key, face.side)];
         if (source == null) continue;
         for (var copy = 1; copy <= qty; copy++) {
           plan.add(
             ZipEntry(
-              arcname: zipFileName(
-                name: card.name,
-                copyIndex: copy,
-                qty: qty,
-                back: face.side == FaceSide.back,
-                backSuffix: suffix,
-                qualifier: qualifier,
-              ),
+              arcname: name(copy, back: face.side == FaceSide.back),
               sourcePath: source,
             ),
           );

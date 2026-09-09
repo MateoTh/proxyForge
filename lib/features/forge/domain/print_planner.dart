@@ -1,4 +1,4 @@
-import 'deck_quantities.dart';
+import 'deck_copies.dart';
 import 'models/border_color.dart';
 import 'models/card_face.dart';
 import 'models/deck_entry.dart';
@@ -155,18 +155,22 @@ class PrintPlanner {
     // jetons, emblèmes et donjons après les cartes (FT-021).
     final cards = <_Copy>[];
     final extras = <_Copy>[];
-    for (final MapEntry(key: key, value: qty) in mergedQuantities(
-      entries,
-      resolved,
-    ).entries) {
-      final front = images[(key, FaceSide.front)];
+    for (final spec in mergedCopies(entries, resolved)) {
+      final front = images[(spec.front, FaceSide.front)];
       if (front == null) continue;
-      final card = resolved[key]!;
-      final hasBack = card.faces.any((f) => f.side == FaceSide.back);
-      final back = hasBack ? images[(key, FaceSide.back)] : null;
+      final card = resolved[spec.front]!;
+      String? back;
+      var backColor = card.borderColor;
+      if (spec.back case final backKey?) {
+        // FT-023 : un autre jeton au dos, avec sa propre couleur de bordure.
+        back = images[(backKey, FaceSide.front)];
+        backColor = resolved[backKey]!.borderColor;
+      } else if (card.faces.any((f) => f.side == FaceSide.back)) {
+        back = images[(spec.front, FaceSide.back)];
+      }
       final target = card.kind.isExtra ? extras : cards;
-      for (var i = 0; i < qty; i++) {
-        target.add(_Copy(front, back, card.borderColor));
+      for (var i = 0; i < spec.qty; i++) {
+        target.add(_Copy(front, back, card.borderColor, backColor));
       }
     }
     final copies = [...cards, ...extras];
@@ -201,7 +205,7 @@ class PrintPlanner {
     final faces = <_Face>[
       for (final c in copies) ...[
         _Face(c.front, c.color),
-        if (c.back != null) _Face(c.back!, c.color),
+        if (c.back != null) _Face(c.back!, c.backColor),
       ],
     ];
     final corners = settings.cutMarks != CutMarks.none;
@@ -275,7 +279,7 @@ class PrintPlanner {
         fronts.add(_slot(g, c, r, _Face(copy.front, copy.color)));
         if (copy.back != null || defaultBack != null) anyBack = true;
         final back = copy.back != null
-            ? _Face(copy.back!, copy.color)
+            ? _Face(copy.back!, copy.backColor)
             : _Face(defaultBack, BorderColor.black);
         backs.add(
           _slot(
@@ -443,11 +447,15 @@ class PrintPlanner {
 }
 
 class _Copy {
-  const _Copy(this.front, this.back, this.color);
+  const _Copy(this.front, this.back, this.color, this.backColor);
 
   final String front;
   final String? back;
   final BorderColor color;
+
+  /// Couleur du fond perdu du dos : celle du jeton de dos (FT-023), sinon
+  /// celle de la carte.
+  final BorderColor backColor;
 }
 
 class _Face {

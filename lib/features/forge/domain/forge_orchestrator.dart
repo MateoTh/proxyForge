@@ -26,6 +26,7 @@ import 'ports/zip_writer.dart';
 import 'image_cache_naming.dart';
 import 'print_planner.dart';
 import 'token_detector.dart';
+import 'token_pairer.dart';
 import 'zip_planner.dart';
 
 /// Le pipeline, pur, sur ports : parse → résout → télécharge → upscale (un
@@ -163,21 +164,48 @@ class _Run {
           return;
         }
         if (_cancelled) return;
+        // FT-023 : recto-verso automatique — un jeton par face, jamais deux
+        // jetons d'une même carte créatrice dos à dos.
+        final creators = o.detector.creators(resolved.values);
+        final added = <CardKey, ResolvedCard>{};
         for (final token in tokens) {
-          final set = token.set;
-          final number = token.number;
-          if (set == null || number == null) continue;
-          final entry = DeckEntry(
-            qty: 1,
-            name: token.name,
-            setCode: set.toLowerCase(),
-            number: number,
-            section: DeckSection.tokens,
+          if (token.set == null || token.number == null) continue;
+          if (resolved.containsKey(token.key) || added.containsKey(token.key)) {
+            continue;
+          }
+          added[token.key] = token;
+        }
+        final pairings = pairTokens([
+          for (final t in added.values)
+            PairableToken(
+              key: t.key,
+              qty: 1,
+              kind: t.kind,
+              dfc: t.faces.length > 1,
+              creators: creators[t.name] ?? const {},
+            ),
+        ]);
+        resolved.addAll(added);
+        tokenCount = added.length;
+        for (final p in pairings) {
+          final front = added[p.front]!;
+          final back = p.back == null ? null : added[p.back!]!;
+          entries.add(
+            DeckEntry(
+              qty: p.qty,
+              name: front.name,
+              setCode: front.set!.toLowerCase(),
+              number: front.number!,
+              section: DeckSection.tokens,
+              back: back == null
+                  ? null
+                  : CardRef(
+                      name: back.name,
+                      setCode: back.set!.toLowerCase(),
+                      number: back.number!,
+                    ),
+            ),
           );
-          if (resolved.containsKey(entry.key)) continue;
-          entries.add(entry);
-          resolved[entry.key] = token;
-          tokenCount++;
         }
       }
     }

@@ -1,3 +1,4 @@
+import 'models/deck_entry.dart';
 import 'models/related_part.dart';
 import 'models/resolved_card.dart';
 
@@ -16,6 +17,20 @@ class TokenDetector {
       for (final part in card.parts) {
         if (!wanted(part) || !seen.add(part.id)) continue;
         out.add(part);
+      }
+    }
+    return out;
+  }
+
+  /// Cartes créatrices par **nom** de jeton (FT-023) : `Treasure → {Innkeeper,
+  /// Dockside}`. Par nom, car un même jeton est cité sous des `id`
+  /// différents selon l'extension ; deux homonymes partagent leurs créateurs.
+  Map<String, Set<CardKey>> creators(Iterable<ResolvedCard> resolved) {
+    final out = <String, Set<CardKey>>{};
+    for (final card in resolved) {
+      for (final part in card.parts) {
+        if (!wanted(part)) continue;
+        out.putIfAbsent(part.name, () => {}).add(card.key);
       }
     }
     return out;

@@ -31,7 +31,8 @@ String _rewriteLine(
   DecklistParser parser,
 ) {
   final entry = parser.parseLine(line.trim());
-  if (entry == null || entry.key != key) return line;
+  // Une ligne paire (FT-023) appartient à la section, réécrite entière.
+  if (entry == null || entry.key != key || entry.back != null) return line;
   final trailing = line.substring(line.trimRight().length);
   final body = line.trimRight();
   final full = DecklistParser.fullLine.firstMatch(body);

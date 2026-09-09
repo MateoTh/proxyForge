@@ -20,6 +20,26 @@ class CardKey extends Equatable {
 /// section `// Jetons`.
 enum DeckSection { main, tokens }
 
+/// Désignation d'une carte sans quantité : le **dos** d'une paire de jetons
+/// (FT-023, `2 Treasure (TAFR) 15 // Soldier (TMKC) 3`).
+class CardRef extends Equatable {
+  const CardRef({required this.name, this.setCode, this.number});
+
+  final String name;
+  final String? setCode;
+  final String? number;
+
+  CardKey get key {
+    final set = setCode;
+    final num = number;
+    if (set != null && num != null) return CardKey('$set-$num');
+    return CardKey('name-${slug(name)}');
+  }
+
+  @override
+  List<Object?> get props => [name, setCode, number];
+}
+
 /// Une ligne de decklist reconnue.
 class DeckEntry extends Equatable {
   const DeckEntry({
@@ -28,6 +48,7 @@ class DeckEntry extends Equatable {
     this.setCode,
     this.number,
     this.section = DeckSection.main,
+    this.back,
   });
 
   final int qty;
@@ -42,6 +63,25 @@ class DeckEntry extends Equatable {
   /// Corps ou section `// Jetons` ; sans effet sur [key].
   final DeckSection section;
 
+  /// Jeton imprimé au dos de chaque exemplaire (FT-023) ; `null` : la carte
+  /// a son propre verso ou aucun.
+  final CardRef? back;
+
+  CardKey? get backKey => back?.key;
+
+  /// Le dos comme entrée à résoudre (même quantité, même section).
+  DeckEntry? get backAsEntry {
+    final b = back;
+    if (b == null) return null;
+    return DeckEntry(
+      qty: qty,
+      name: b.name,
+      setCode: b.setCode,
+      number: b.number,
+      section: section,
+    );
+  }
+
   CardKey get key {
     final set = setCode;
     final num = number;
@@ -50,5 +90,5 @@ class DeckEntry extends Equatable {
   }
 
   @override
-  List<Object?> get props => [qty, name, setCode, number, section];
+  List<Object?> get props => [qty, name, setCode, number, section, back];
 }

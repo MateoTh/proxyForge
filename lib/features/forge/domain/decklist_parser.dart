@@ -18,6 +18,16 @@ class DecklistParser {
     unicode: true,
   );
 
+  /// `2 Treasure (TAFR) 15 // Soldier (TMKC) 3` (FT-023) : deux moitiés
+  /// portant chacune `(SET) numéro`. Groupes : 1 quantité, 2–4 recto,
+  /// 5–7 dos. Sans `(SET) numéro` avant le `//`, la ligne est une carte dont
+  /// le nom contient `//` (`Wicked // Cursed`).
+  static final RegExp pairLine = RegExp(
+    r'^\s*(\d+)\s*x?\s+(.+?)\s+\((\w{2,6})\)\s+([\p{L}\p{N}_\u2605\u2020-]+)'
+    r'\s*//\s*(.+?)\s+\((\w{2,6})\)\s+([\p{L}\p{N}_\u2605\u2020-]+)\s*$',
+    unicode: true,
+  );
+
   /// `1 Nom` sans extension ni numéro.
   static final RegExp _simple = RegExp(r'^\s*(\d+)\s*x?\s+(.+?)\s*$');
 
@@ -66,6 +76,24 @@ class DecklistParser {
   /// Une ligne déjà `trim()`ée → entrée, ou `null` si non reconnue
   /// (quantité 0 comprise).
   DeckEntry? parseLine(String line, {DeckSection section = DeckSection.main}) {
+    final pair = pairLine.firstMatch(line);
+    if (pair != null) {
+      final qty = int.parse(pair.group(1)!);
+      if (qty == 0) return null;
+      return DeckEntry(
+        qty: qty,
+        name: pair.group(2)!.trim(),
+        setCode: pair.group(3)!.toLowerCase(),
+        number: pair.group(4)!,
+        section: section,
+        back: CardRef(
+          name: pair.group(5)!.trim(),
+          setCode: pair.group(6)!.toLowerCase(),
+          number: pair.group(7)!,
+        ),
+      );
+    }
+
     final full = fullLine.firstMatch(line);
     if (full != null) {
       final qty = int.parse(full.group(1)!);

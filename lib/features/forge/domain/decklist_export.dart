@@ -1,4 +1,4 @@
-import 'deck_quantities.dart';
+import 'deck_copies.dart';
 import 'models/deck_entry.dart';
 import 'models/resolved_card.dart';
 
@@ -19,20 +19,32 @@ String printedDecklist(
   for (final e in entries) {
     firstEntry.putIfAbsent(e.key, () => e);
   }
+  String designation(CardKey key, {String? fallbackSet, String? fallbackNum}) {
+    final card = resolved[key]!;
+    final set = card.set ?? fallbackSet;
+    final number = card.number ?? fallbackNum;
+    return set != null && number != null
+        ? '${card.name} (${set.toUpperCase()}) $number'
+        : card.name;
+  }
+
   final cards = StringBuffer();
   final extras = StringBuffer();
-  for (final MapEntry(key: key, value: qty) in mergedQuantities(
-    entries,
-    resolved,
-  ).entries) {
-    final card = resolved[key]!;
-    final entry = firstEntry[key]!;
-    final set = card.set ?? entry.setCode;
-    final number = card.number ?? entry.number;
+  for (final spec in mergedCopies(entries, resolved)) {
+    final card = resolved[spec.front]!;
+    final entry = firstEntry[spec.front]!;
     final buffer = card.kind.isExtra ? extras : cards;
-    buffer.write('$qty ${card.name}');
-    if (set != null && number != null) {
-      buffer.write(' (${set.toUpperCase()}) $number');
+    buffer.write(
+      '${spec.qty} ${designation(spec.front, fallbackSet: entry.setCode, fallbackNum: entry.number)}',
+    );
+    if (spec.back case final back?) {
+      // FT-023 : le jeton au dos, même syntaxe que le parser.
+      final ref = entries
+          .firstWhere((e) => e.key == spec.front && e.backKey == back)
+          .back!;
+      buffer.write(
+        ' // ${designation(back, fallbackSet: ref.setCode, fallbackNum: ref.number)}',
+      );
     }
     buffer.write('\n');
   }
