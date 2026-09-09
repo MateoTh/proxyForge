@@ -141,3 +141,4 @@ Entitlement macOS `network.client`. Rien d'autre sans spec.
 | UI d'impression (Réglages Sortie + Impression, `ForgeSegmented`, indication calculée, étape « Fichiers de sortie », bannière C1/C2/C3, `FileRevealer.open`, `PathPicker.pickImage`) | FT-012 — maquette `refs/impression/` |
 | Traits de coupe aux coins de chaque carte (`PrintPage.cornerMarks`, halo blanc + noir) | FT-013 |
 | Progression de l'upscale (`UpscaleProcess.progress`, stderr parsé, `UpscaleProgress`, compteur + barre par carte) | FT-014 |
+| Planches recto-verso minimales (DFC regroupées, page verso seulement si nécessaire, `duplexPageCount` / `duplexPages`, détail « recto-verso p. 1–N ») | FT-015 |
