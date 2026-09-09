@@ -12,7 +12,7 @@ updated: 2026-09-09
 started: 2026-09-09
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P6
 ---
 
 # FT-025 : Retournement de la tuile paire
@@ -54,8 +54,8 @@ gabarit du badge recto/verso (22 × 22, `sf` / `hl`, radius 6, icône 13).
 
 ## Critères d'acceptation
 
-- [ ] AC-1 Tuile `Treasure // Soldier` : `Soldier` en ligne 2 ; clic sur la vignette (`ForgeKeys.tokenFlip`) → `Soldier` devient le nom principal et `Treasure` la ligne 2, codes `TAFR 15 · TMKC 3` inchangés ; clic sur la grande image → `openCard(tmkc-3)` ; second clic sur la vignette → retour, clic image → `openCard(tafr-15)` ; « Changer le dos » toujours → `openBackPicker(tafr-15)`.
-- [ ] AC-2 Tuile seule : pas de `tokenFlip`.
+- [x] AC-1 Tuile `Treasure // Soldier` : `Soldier` en ligne 2 ; clic sur la vignette (`ForgeKeys.tokenFlip`) → `Soldier` devient le nom principal et `Treasure` la ligne 2, codes `TAFR 15 · TMKC 3` inchangés ; clic sur la grande image → `openCard(tmkc-3)` ; second clic sur la vignette → retour, clic image → `openCard(tafr-15)` ; « Changer le dos » toujours → `openBackPicker(tafr-15)`.
+- [x] AC-2 Tuile seule : pas de `tokenFlip`.
 
 ## Tests requis
 
@@ -77,11 +77,22 @@ gabarit du badge recto/verso (22 × 22, `sf` / `hl`, radius 6, icône 13).
 
 ## Validation finale / preuves
 
-- [ ] `dart format .` / `flutter analyze` / `flutter test`
-- [ ] QA exécutée
+- [x] `dart format .` / `flutter analyze` / `flutter test`
+- [x] QA exécutée
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-09-09 | GO | aucun — 2/2 ACs, 341 tests verts (+1), analyze clean, build macOS vert, capture `FLIP-light` (première tuile retournée, icône au survol de la seconde) | `514134c` |
+
+### Preuves collées
+
+```
+$ flutter analyze
+No issues found! (ran in 3.5s)
+$ flutter test --timeout 30s
+00:09 +341: All tests passed!
+$ flutter build macos --debug
+✓ Built build/macos/Build/Products/Debug/proxyforge.app
+```

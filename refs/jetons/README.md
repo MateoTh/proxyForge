@@ -29,3 +29,8 @@ jeton déjà double face porte le badge recto/verso en bas à gauche et la note
 « Déjà recto-verso », sans lien d'action ; le compteur d'une paire s'affiche
 dans l'en-tête du panneau sous la forme `× 2 cartes` ; les liens « Tout
 cocher · Tout décocher » suivent le segmenté.
+
+Pivot FT-025 (2026-09-09, décision utilisateur) : la planche **A2** (vignette à
+60 % et recto réduit au survol) est **abandonnée** ; la vignette du dos reste
+fixe, le survol y fait apparaître une icône de retournement et le clic échange
+les deux faces — la grande image ouvre les impressions de la face affichée.
