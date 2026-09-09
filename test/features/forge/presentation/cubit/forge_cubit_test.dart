@@ -12,6 +12,7 @@ import 'package:proxyforge/features/forge/domain/models/printing.dart';
 import 'package:proxyforge/features/forge/domain/models/resolved_card.dart';
 import 'package:proxyforge/features/forge/domain/models/scryfall_error.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
+import 'package:proxyforge/features/forge/domain/models/print_plan.dart';
 import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/upscayl_status.dart';
 import 'package:proxyforge/features/forge/domain/pipeline/forge_event.dart';
@@ -1053,6 +1054,127 @@ void main() {
       verify: (c) {
         verifyNever(() => h.revealer.open(any()));
         verifyNever(() => h.revealer.reveal(any()));
+      },
+    );
+  });
+
+  group('ForgeCubit — remplissage (FT-017)', () {
+    final bolt = ResolvedCard(
+      key: const CardKey('2ed-162'),
+      name: 'Lightning Bolt',
+      faces: [
+        CardFace(side: FaceSide.front, imageUrl: Uri.parse('https://c/b.png')),
+      ],
+    );
+    final ring = ResolvedCard(
+      key: const CardKey('c21-263'),
+      name: 'Sol Ring',
+      faces: [
+        CardFace(side: FaceSide.front, imageUrl: Uri.parse('https://c/r.png')),
+      ],
+    );
+    const text = '4 Lightning Bolt (2ED) 162\n1 Sol Ring (C21) 263';
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-3 - The preview warns about free slots on the last sheet',
+      build: () => h.build(),
+      act: (c) async {
+        await c.start();
+        c.pasteText(text);
+        when(
+          () => h.resolver.resolve(any(), onProgress: any(named: 'onProgress')),
+        ).thenAnswer(
+          (_) async => ResolveResult(
+            resolved: {bolt.key: bolt, ring.key: ring},
+            notFound: const [],
+          ),
+        );
+        await c.openPreview();
+      },
+      verify: (c) {
+        expect(
+          c.state.preview!.warnings.sheetFill,
+          const SheetFill(cards: 5, perSheet: 18, sheets: 1, free: 13, paper: 'A3'),
+        );
+        expect(c.state.preview!.warnings.count, 1);
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-3 - No fill advice when only the ZIP is produced',
+      build: () => h.build(),
+      act: (c) async {
+        await c.start();
+        c.pasteText(text);
+        c.setOutput(OutputKind.zip);
+        when(
+          () => h.resolver.resolve(any(), onProgress: any(named: 'onProgress')),
+        ).thenAnswer(
+          (_) async => ResolveResult(
+            resolved: {bolt.key: bolt, ring.key: ring},
+            notFound: const [],
+          ),
+        );
+        await c.openPreview();
+      },
+      verify: (c) {
+        expect(c.state.preview!.warnings.sheetFill, isNull);
+        expect(c.state.preview!.warnings.isEmpty, isTrue);
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-3 - PdfCompleted carries the fill into the warnings',
+      build: () => h.build(),
+      act: (c) async {
+        await forgeWith(c);
+        h.pipeline.emitAll(const [
+          ParseCompleted(lineCount: 1, cardCount: 1, unrecognized: []),
+          ResolveCompleted(notFound: []),
+          UpscaleSkipped(reason: UpscaleSkipReason.notInstalled),
+          ZipStarted(),
+          ZipCompleted(path: '/out/d.zip', fileCount: 100, bytes: 1),
+          PdfStarted(),
+          PdfCompleted(
+            path: '/out/d.pdf',
+            pageCount: 6,
+            bytes: 1,
+            duplexPages: 0,
+            fill: SheetFill(cards: 100, perSheet: 18, sheets: 6, free: 8, paper: 'A3'),
+          ),
+        ]);
+      },
+      verify: (c) {
+        expect(c.state.phase, ForgePhase.done);
+        expect(c.state.warnings.sheetFill?.free, 8);
+        expect(c.state.warnings.count, 2, reason: 'upscale ignoré + feuille');
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-3 - A full last sheet leaves no advice',
+      build: () => h.build(),
+      act: (c) async {
+        await forgeWith(c);
+        h.pipeline.emitAll(const [
+          ParseCompleted(lineCount: 1, cardCount: 1, unrecognized: []),
+          ResolveCompleted(notFound: []),
+          UpscaleCompleted(),
+          ZipStarted(),
+          ZipCompleted(path: '/out/d.zip', fileCount: 18, bytes: 1),
+          PdfStarted(),
+          PdfCompleted(
+            path: '/out/d.pdf',
+            pageCount: 1,
+            bytes: 1,
+            duplexPages: 0,
+            fill: SheetFill(cards: 18, perSheet: 18, sheets: 1, free: 0, paper: 'A3'),
+          ),
+        ]);
+      },
+      verify: (c) {
+        expect(c.state.warnings.sheetFill, isNull);
+        expect(c.state.warnings.isEmpty, isTrue);
       },
     );
   });

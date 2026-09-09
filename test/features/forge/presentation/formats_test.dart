@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_failure.dart';
 import 'package:proxyforge/features/forge/domain/models/printing.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
+import 'package:proxyforge/features/forge/domain/models/print_plan.dart';
 import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/domain/pipeline/forge_event.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
@@ -212,5 +213,40 @@ void main() {
       'upscayl-standard-4x, ×2 · 17 / 185',
     );
     expect(upscaleProgressDetail('m', Scale.x4, 185, 185), 'm, ×4 · 185 / 185');
+  });
+
+  group('formats (FT-017)', () {
+    test('AC-4 - sheetFillText', () {
+      expect(
+        sheetFillText(
+          const SheetFill(cards: 100, perSheet: 18, sheets: 6, free: 8, paper: 'A3'),
+        ),
+        '100 cartes, 6 feuilles A3 de 18 places : 8 places libres sur la '
+        'dernière. Ajoutez 8 cartes pour la remplir.',
+      );
+      expect(
+        sheetFillText(
+          const SheetFill(cards: 5, perSheet: 18, sheets: 1, free: 13, paper: 'A3'),
+        ),
+        '5 cartes, 1 feuille A3 de 18 places : 13 places libres. '
+        'Ajoutez 13 cartes pour la remplir.',
+      );
+      expect(
+        sheetFillText(
+          const SheetFill(cards: 17, perSheet: 18, sheets: 1, free: 1, paper: 'A3'),
+        ),
+        '17 cartes, 1 feuille A3 de 18 places : 1 place libre. '
+        'Ajoutez 1 carte pour la remplir.',
+      );
+    });
+
+    test('AC-4 - warningsSummary mentions free slots', () {
+      expect(
+        warningsSummary(unrecognized: 2, notFound: 1, freeSlots: 8),
+        '2 lignes non reconnues, 1 introuvable, 8 places libres',
+      );
+      expect(warningsSummary(unrecognized: 0, notFound: 0, freeSlots: 1), '1 place libre');
+      expect(warningsSummary(unrecognized: 0, notFound: 0), '');
+    });
   });
 }

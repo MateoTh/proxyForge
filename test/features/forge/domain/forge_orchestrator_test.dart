@@ -154,6 +154,13 @@ void main() {
         pageCount: 1,
         bytes: 5678,
         duplexPages: 0,
+        fill: SheetFill(
+          cards: 4,
+          perSheet: 18,
+          sheets: 1,
+          free: 14,
+          paper: 'A3',
+        ),
       ),
     );
   });
@@ -230,6 +237,13 @@ void main() {
         pageCount: 1,
         bytes: 5678,
         duplexPages: 0,
+        fill: SheetFill(
+          cards: 4,
+          perSheet: 18,
+          sheets: 1,
+          free: 14,
+          paper: 'A3',
+        ),
       ),
     ]);
     expect(rig.zip.entries!.first.sourcePath, '/cache/2ed-162.png');
@@ -434,6 +448,13 @@ void main() {
           pageCount: 0,
           bytes: 0,
           duplexPages: 0,
+          fill: SheetFill(
+            cards: 0,
+            perSheet: 18,
+            sheets: 0,
+            free: 0,
+            paper: 'A3',
+          ),
         ),
       );
       expect(rig.pdf.writes, 0);

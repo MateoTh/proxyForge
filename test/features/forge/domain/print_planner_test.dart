@@ -688,4 +688,43 @@ void main() {
       expect(none.pages.map((p) => p.cornerMarks), everyElement(isEmpty));
     });
   });
+
+  group('Remplissage de la dernière feuille (FT-017)', () {
+    test('AC-1 - PrintPlan.fill counts free slots on the last sheet', () {
+      final noBack = a4Duplex.copyWith(backImagePath: null);
+      final (entries, resolved) = deck(10, dfcAt: 0);
+      final plan = planner.plan(
+        entries: entries,
+        resolved: resolved,
+        images: images(resolved.values),
+        settings: noBack,
+      );
+      expect(
+        plan.fill,
+        const SheetFill(cards: 10, perSheet: 9, sheets: 2, free: 8, paper: 'A4'),
+      );
+
+      final (nine, resolvedNine) = deck(9);
+      final full = planner.plan(
+        entries: nine,
+        resolved: resolvedNine,
+        images: images(resolvedNine.values),
+        settings: noBack,
+      );
+      expect(full.fill.free, 0);
+      expect(full.fill.sheets, 1);
+      expect(full.fill.complete, isTrue);
+
+      final empty = planner.plan(
+        entries: const [],
+        resolved: const {},
+        images: const {},
+        settings: noBack,
+      );
+      expect(
+        empty.fill,
+        const SheetFill(cards: 0, perSheet: 9, sheets: 0, free: 0, paper: 'A4'),
+      );
+    });
+  });
 }
