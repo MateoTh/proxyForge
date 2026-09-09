@@ -264,13 +264,16 @@ class PrintPlanner {
     ];
   }
 
-  /// Traits de coin (FT-013) : aux quatre coins de chaque carte, un trait
-  /// horizontal et un vertical vers l'extérieur, longs de 2 × fond perdu (la
-  /// gouttière entière, jamais l'image voisine) ; deux voisines alignées
-  /// partagent leur trait. Rien à 0 mm.
+  /// Longueur des traits de coin, sous le rayon des arrondisseurs d'angle
+  /// courants (3 mm) : l'utilisateur arrondit ses coins, le trait disparaît.
+  static const double cornerMarkLength = 2.5;
+
+  /// Traits de coin (FT-013, pivot du 2026-09-09) : aux quatre coins de
+  /// chaque carte, un trait horizontal et un vertical **vers l'intérieur**,
+  /// le long des bords. Indépendants du fond perdu ; deux cartes contiguës
+  /// (0 mm) partagent le trait de leur bord commun.
   static List<CutSegment> _cornerMarks(PageGrid g, List<PrintSlot> slots) {
-    final l = 2 * g.bleed;
-    if (l <= 0) return const [];
+    const l = cornerMarkLength;
     final marks = <CutSegment>[];
     void add(double x1, double y1, double x2, double y2) {
       final seg = CutSegment(PointMm(x1, y1), PointMm(x2, y2));
@@ -287,12 +290,12 @@ class PrintPlanner {
     for (final s in slots) {
       final c = s.card;
       for (final y in [c.y, c.bottom]) {
-        add(c.x - l, y, c.x, y);
-        add(c.right, y, c.right + l, y);
+        add(c.x, y, c.x + l, y);
+        add(c.right - l, y, c.right, y);
       }
       for (final x in [c.x, c.right]) {
-        add(x, c.y - l, x, c.y);
-        add(x, c.bottom, x, c.bottom + l);
+        add(x, c.y, x, c.y + l);
+        add(x, c.bottom - l, x, c.bottom);
       }
     }
     return marks;
