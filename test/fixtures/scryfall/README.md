@@ -4,7 +4,9 @@ Réponses réelles de `api.scryfall.com`, enregistrées le 2026-09-07 avec un
 User-Agent explicite et ~150 ms entre requêtes. Une par `layout` arbitré dans
 FT-001, plus un lot `/cards/collection` contenant des `not_found` (FT-002 :
 le `data` renvoyé est plus court que la liste d'identifiants — un appariement
-positionnel est faux).
+positionnel est faux), et les fixtures de FT-020 (détection des jetons via
+`all_parts` : les emblèmes, donjons et aides sont des `combo_piece`, seuls
+les jetons stricts portent `component: token`).
 
 | Fichier | Carte | `layout` réel |
 |---------|-------|---------------|
@@ -19,5 +21,12 @@ positionnel est faux).
 | `aftermath.json` | Dusk // Dawn | **split** — `aftermath` n'existe plus côté Scryfall |
 | `meld.json` | Hanweir Garrison | meld |
 | `collection_with_not_found.json` | 5 identifiants → 3 `data`, 2 `not_found` | — |
+| `parts_prosperous_innkeeper.json` | Prosperous Innkeeper — `all_parts` : jeton Treasure | normal |
+| `parts_raise_the_alarm.json` | Raise the Alarm — `all_parts` : jeton Soldier | normal |
+| `parts_elspeth_suns_champion.json` | Elspeth, Sun's Champion — `all_parts` : jeton Soldier + emblème (`combo_piece`) | normal |
+| `parts_cloister_gargoyle.json` | Cloister Gargoyle — `all_parts` : trois donjons + version A- (Alchemy) en `combo_piece` | normal |
+| `parts_frodo_saurons_bane.json` | Frodo, Sauron's Bane — `all_parts` : The Ring (`Emblem // Card`, double face) | normal |
+| `parts_delver_of_secrets.json` | Delver of Secrets — `all_parts` : Innistrad Checklist (`Card`, à exclure) | transform |
+| `collection_tokens.json` | 7 objets jeton (`/cards/collection` par `id`, enregistrés le 2026-09-09, `all_parts` retirés) : Treasure ×2 (même `oracle_id`), Soldier, emblème Elspeth, Dungeon of the Mad Mage, The Ring, Innistrad Checklist | token / emblem / normal / double_faced_token |
 
 Aucun test ne doit appeler le réseau : ces fichiers sont la seule source.
