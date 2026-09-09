@@ -12,7 +12,7 @@ updated: 2026-09-09
 started: 2026-09-09
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P6
+phase: P2
 ---
 
 # FT-022 : Section « Jetons » de l'Aperçu
@@ -58,7 +58,34 @@ Temps 1 : `N/A` (aucun widget). Temps 2 : à compléter à réception de l'expor
 
 | Flux / écran | Breakpoint | Référence retenue | Usage autorisé |
 |--------------|------------|-------------------|----------------|
-| Aperçu — section Jetons (A1, A2, B, C, D) | 960 × 680 | *en attente* | |
+| Aperçu — section Jetons, mode Recto-verso (A1a/A1b), survol du verso (A2a/A2b), mode Simple face (Ca/Cb) | 960 × 680 | `refs/jetons/maquette/proxyforge-jetons-recto-verso.dc.html` (export du 2026-09-09 16:45) | tokens, dimensions, copy |
+| Panneau « Choisir le dos » (Ba/Bb) | 960 × 680 | idem, planches B | idem |
+| Composants (D) : tuile paire, segmenté h 28, tuiles du panneau | — | idem, planche D | idem |
+| Aucun jeton détecté | 960 × 680 | **non maquetté** — prompt « Jetons » § B : la section n'apparaît pas | copy arbitrée |
+| Détection en cours | 960 × 680 | **non maquetté** — prompt « Jetons » § C : en-tête + `Détection…` + deux squelettes | copy arbitrée |
+
+## Contrat UI / copy / responsive (temps 2)
+
+| Bloc | Copy figée | Composants | Notes |
+|------|------------|------------|-------|
+| Résumé de run | `deck-test.txt — 68 lignes, 71 cartes · 6 jetons` | `RunSummaryBar` | suffixe ` · N jetons` = exemplaires cochés (`tokenCount`) ; absent à 0 |
+| Défilement | cartes puis section dans **le même** défilement | `SingleChildScrollView` + `PreviewGrid` embarquée | trait `hl` au-dessus de la section, padding-top 12, gap 8 |
+| En-tête de section (h 36, gap 12) | `Jetons` 14/600 ; `6 jetons · 3 cartes recto-verso` (nombres mono 12, texte 13 `fg3`) ou `6 jetons` en simple face ; `Détection…` pendant la résolution ; segmenté h 28 `Simple face` · `Recto-verso` ; liens `Tout cocher` · `Tout décocher` 13 `prt`, point `fg4` | `ForgeSegmented(height: 28)` | ordre : titre, sous-titre, espace, segmenté, liens |
+| Grille | mêmes colonnes que les cartes (`minmax 136`, gap 14 × 12) | `TokenTile` | une tuile **par carte à produire** (`tokenPairings`) + une par jeton décoché |
+| Tuile (cochée) | case 18 `pr` + coche blanche 12 (haut-gauche 6) ; compteur h 22 `sf`/`hl` radius 6 : `−` (fg4 si qté ≤ 1) · qté mono 12/500 · `+` (haut-droite 6) ; badge recto/verso 22 en bas-gauche si déjà double face | `TokenTile` | le compteur d'une paire compte des **cartes** (les deux jetons bougent ensemble) |
+| Tuile (décochée) | case vide 18 `sf`/`hl` ; image et vignette à 40 % ; nom `fg3` ; pas de compteur | | la case coche/décoche **tous** les jetons de la tuile |
+| Vignette verso | 40 % de la largeur (60 % au survol, recto réduit à 70 % en haut-gauche), ratio 63:88, radius 6, bordure 2 `sf`, ombre `0 4 12 rgba(25,30,37,.24)`, débord 8 en bas-droite | | recto-verso seulement |
+| Sous la tuile (gap 3) | nom 13/500 ; ligne verso : icône recto/verso 13 `fg4` + nom du dos 13 `fg3` ; étiquette `Emblème` / `Donjon` / `Aide` 11/500 `prt`/`prbg` radius 4 ; codes mono 12 `fg3` `TAFR 15 · TMKC 3` + point « modifiée » ; lien 12 `prt` `Changer le dos` (paire) / `Ajouter un dos` (seul, appariable) ; note 12 `fg4` `Déjà recto-verso` (double face) | | en simple face : ni lien ni note |
+| Clic image | ouvre le panneau d'impressions (existant) | `PrintingsPanel` | ferme le panneau « Choisir le dos » |
+| Panneau « Choisir le dos » (h 316, au-dessus du pied) | en-tête h 52 : `Au dos de Treasure` 16/600, `× 2 cartes` (`× 2` mono 12) 13 `fg3`, `x` 32 ; bande gap 14, padding 16 × 28 ; tuile `Aucun — simple face` (117 × 164, pointillé `bd`, icône carte 22 `fg4`, 13 `fg3`) ; tuiles jetons 117 (image h 164 radius 8, anneau `hl` / `pr` 2 px sélectionné + badge `Sélectionné`, nom 13/500, code mono 12, mention `au dos de Food` 12 `fg3`) | `BackPickerPanel` | jamais le jeton ouvert ni un jeton déjà double face ; un clic applique, le panneau reste ouvert |
+| Pied, avertissements | inchangés | | |
+
+### Copy interdite
+
+| Libellé à proscrire | Pourquoi | Libellé retenu |
+|---------------------|----------|----------------|
+| « Tokens » à l'écran | l'app est en français | « Jetons » |
+| « Recto/verso » dans le segmenté | maquette | « Recto-verso » |
 
 ## Variantes de domaine
 
@@ -92,6 +119,15 @@ Temps 1 : `N/A` (aucun widget). Temps 2 : à compléter à réception de l'expor
 - [x] AC-5 `openCard(jeton)` charge les impressions de son oracle ; `selectVariant` → clé, code, vignette mis à jour, `modified`, `modifiedCount == 1`, panneau ouvert sur la nouvelle clé, ligne de section `1 Treasure (TXLN) 7`.
 - [x] AC-6 `TokenResolver` lève `ScryfallNetworkError` → phase `preview`, `tokens == []`, `tokensLoading == false`, cartes intactes.
 - [x] AC-7 A3 (18 places), `4 Bolt` + 1 jeton coché → `sheetFill.free == 13` ; décoché → `14`.
+
+### Temps 2 — UI (maquette `refs/jetons/`)
+
+- [ ] AC-8 Cubit : `openBackPicker(front)` ouvre le panneau du dos et ferme celui des impressions ; `openCard` ferme le panneau du dos ; `closeBackPicker` ; `backChoices(front)` = jetons cochés sauf le recto et les double face, avec `selected` (dos courant) et `busyWith` (recto dont il est déjà le dos) ; `setPairQty(pairing, qty)` déplace la quantité des deux jetons d'une paire ensemble ; `toggleTile(pairing)` coche / décoche ses jetons.
+- [ ] AC-9 Résumé : `— 68 lignes, 71 cartes · 6 jetons` ; sans jeton coché : inchangé.
+- [ ] AC-10 Section, mode Recto-verso (A1) : copy du contrat (titre, `6 jetons · 3 cartes recto-verso`, segments, liens, tuiles `Treasure` / `Soldier` / `TAFR 15 · TMKC 3` / `Changer le dos`, `Ajouter un dos` sur l'emblème et le donjon, `Emblème`, `Donjon`, `Déjà recto-verso` sur The Ring, compteur `2`) ; aucune section sans jeton ; `Détection…` + 2 squelettes pendant la résolution.
+- [ ] AC-11 Section, mode Simple face (C) : sous-titre `6 jetons`, aucune vignette verso, aucun lien.
+- [ ] AC-12 Gestes : segment → `setTokenDuplex` ; `Tout cocher` / `Tout décocher` → `setAllTokens` ; case → `toggleTile` ; `+` / `−` → `setPairQty` ; `Changer le dos` / `Ajouter un dos` → `openBackPicker` ; image → `openCard`.
+- [ ] AC-13 Panneau « Choisir le dos » (B) : copy du contrat ; `Aucun — simple face` → `setTokenBack(front, null)` ; tuile → `setTokenBack(front, key)` ; `x` → `closeBackPicker` ; le recto ouvert et The Ring absents de la bande ; mention `au dos de …` sur un dos déjà pris.
 
 ## Cible de convergence
 
@@ -145,13 +181,15 @@ Feature: Jetons à l'Aperçu
 
 | Date | Décision abandonnée | Nouvelle décision | Impacts resynchronisés |
 |------|---------------------|-------------------|------------------------|
-| | | | |
+| 2026-09-09 | deux maquettes (Jetons, puis complément recto-verso) | **un seul export** couvre les deux prompts (`refs/jetons/`) ; les états « aucun jeton » et « détection » restent ceux du prompt, non dessinés | Référence design, AC-10 |
+| 2026-09-09 | une tuile par jeton (prompt Jetons) | une tuile **par carte à produire** : une paire = une tuile avec vignette verso ; la case et le compteur agissent sur les deux jetons | AC-8, AC-10, AC-12 |
 
 ## Registre des dettes
 
 | Dette | Preuve de substitution | Plan de retour | Levée le |
 |-------|------------------------|----------------|----------|
-| UI (widgets, copy « · 4 jetons », squelettes) | état complet et testé | temps 2, à réception de la maquette | |
+| UI (widgets, copy « · 4 jetons », squelettes) | état complet et testé | temps 2, à réception de la maquette | 2026-09-09 (maquette reçue) |
+| Survol du verso (A2) non testé en widget | état visuel pur | capture visuelle en QA | |
 
 ## Validation finale / preuves
 
