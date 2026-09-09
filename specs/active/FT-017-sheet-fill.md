@@ -1,7 +1,7 @@
 ---
 id: FT-017
 title: "Conseil de remplissage — places libres sur la dernière feuille, à l'Aperçu et à Terminé"
-status: active
+status: done
 priority: medium
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-002 / FT-009 (ForgeWarnings, panneau et barre d'avertissements)"
 created: 2026-09-09
 updated: 2026-09-09
 started: 2026-09-09
-completed:
+completed: 2026-09-09
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P7
 ---
 
 # FT-017 : Conseil de remplissage de la dernière feuille
@@ -43,10 +43,10 @@ composants existants (barre à l'Aperçu, panneau à Terminé), sans nouvel
 
 ## Critères d'acceptation
 
-- [ ] AC-1 `PrintPlan.fill` : 10 cartes A4 1 mm sans dos (3 pages, 2 recto-verso) → `SheetFill(cards 10, perSheet 9, sheets 2, free 8, paper 'A4')` ; 9 cartes → `free 0` ; plan vide → zéros.
-- [ ] AC-2 Orchestrateur : `PdfCompleted.fill` = fill du plan (4 Bolt A3 → `cards 4, perSheet 18, sheets 1, free 14`) ; rien à imprimer → `free 0`.
-- [ ] AC-3 Cubit : Aperçu de `4 Lightning Bolt (2ED) 162` + `1 Sol Ring (C21) 263` (A3 par défaut) → `preview.warnings.sheetFill == SheetFill(5, 18, 1, 13, 'A3')`, `count` +1 ; en sortie ZIP seule → `null` ; à Terminé, `PdfCompleted(fill: free 8)` → `warnings.sheetFill` renseigné, `free 0` → `null`.
-- [ ] AC-4 Formats et UI : `sheetFillText` (pluriel, une feuille, singuliers), `warningsSummary(freeSlots:)` ; le panneau Terminé montre la section et son texte ; la barre Aperçu résume « 8 places libres ».
+- [x] AC-1 `PrintPlan.fill` : 10 cartes A4 1 mm sans dos (3 pages, 2 recto-verso) → `SheetFill(cards 10, perSheet 9, sheets 2, free 8, paper 'A4')` ; 9 cartes → `free 0` ; plan vide → zéros.
+- [x] AC-2 Orchestrateur : `PdfCompleted.fill` = fill du plan (4 Bolt A3 → `cards 4, perSheet 18, sheets 1, free 14`) ; rien à imprimer → `free 0`.
+- [x] AC-3 Cubit : Aperçu de `4 Lightning Bolt (2ED) 162` + `1 Sol Ring (C21) 263` (A3 par défaut) → `preview.warnings.sheetFill == SheetFill(5, 18, 1, 13, 'A3')`, `count` +1 ; en sortie ZIP seule → `null` ; à Terminé, `PdfCompleted(fill: free 8)` → `warnings.sheetFill` renseigné, `free 0` → `null`.
+- [x] AC-4 Formats et UI : `sheetFillText` (pluriel, une feuille, singuliers), `warningsSummary(freeSlots:)` ; le panneau Terminé montre la section et son texte ; la barre Aperçu résume « 8 places libres ».
 
 ## Tests requis
 
@@ -72,15 +72,30 @@ composants existants (barre à l'Aperçu, panneau à Terminé), sans nouvel
 
 ## Validation finale / preuves
 
-- [ ] format / analyze / test
+- [x] format / analyze / test
 
 ### Verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD |
 |------|---------|------------------|------|
-| | | | |
+| 2026-09-09 | GO | aucun — 4/4 ACs, 242 tests verts (+8), build macOS vert, capture Terminé en vraies polices | `0a2bba7` |
 
 ### Preuves collées
+
+```
+$ flutter analyze
+No issues found!
+$ flutter test --timeout 30s
++242: All tests passed!
+$ flutter build macos --debug
+✓ Built build/macos/Build/Products/Debug/proxyforge.app
+```
+
+Capture Terminé (harnais jetable, Inter / Menlo / Material Icons) avec 100
+cartes A3 : panneau « Avertissements (3) », section « Dernière feuille
+incomplète » — « 100 cartes, 6 feuilles A3 de 18 places : 8 places libres sur
+la dernière. Ajoutez 8 cartes pour la remplir. » — sous les sections FT-002,
+même gabarit ; détail PDF « 6 feuilles · A3 · recto-verso p. 1–2 ».
 
 ## Hors scope
 
