@@ -19,6 +19,7 @@ class ForgeSegmented<T> extends StatelessWidget {
     required this.onChanged,
     this.expand = false,
     this.horizontalPadding = 10,
+    this.height = 32,
   });
 
   final List<T> values;
@@ -28,11 +29,14 @@ class ForgeSegmented<T> extends StatelessWidget {
   final bool expand;
   final double horizontalPadding;
 
+  /// 32 dans les Réglages, 28 dans l'en-tête de la section Jetons.
+  final double height;
+
   @override
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
     return Container(
-      height: 32,
+      height: height,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: c.sf,

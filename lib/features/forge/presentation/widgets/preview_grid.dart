@@ -12,6 +12,7 @@ class PreviewGrid extends StatelessWidget {
     required this.preview,
     required this.thumbnailImage,
     required this.onOpen,
+    this.embedded = false,
   });
 
   static const double minTileWidth = 136;
@@ -24,6 +25,10 @@ class PreviewGrid extends StatelessWidget {
   final PreviewState preview;
   final ThumbnailImage thumbnailImage;
   final void Function(CardKey key) onOpen;
+
+  /// Dans le défilement commun de l'Aperçu (FT-022) : hauteur au contenu,
+  /// c'est le parent qui défile.
+  final bool embedded;
 
   @override
   Widget build(BuildContext context) {
@@ -44,6 +49,8 @@ class PreviewGrid extends StatelessWidget {
             ? preview.skeletonCount
             : preview.cards.length;
         return GridView.builder(
+          shrinkWrap: embedded,
+          physics: embedded ? const NeverScrollableScrollPhysics() : null,
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
           gridDelegate: delegate,
           itemCount: count,

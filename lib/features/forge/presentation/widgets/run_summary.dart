@@ -14,6 +14,7 @@ class RunSummaryBar extends StatelessWidget {
     required this.state,
     this.summary,
     this.showChevron = true,
+    this.tokenCount = 0,
   });
 
   final ForgeState state;
@@ -23,6 +24,9 @@ class RunSummaryBar extends StatelessWidget {
 
   /// Absent en Aperçu (maquette FT-009).
   final bool showChevron;
+
+  /// Exemplaires de jetons cochés (FT-022) : ` · 6 jetons` après les cartes.
+  final int tokenCount;
 
   @override
   Widget build(BuildContext context) {
@@ -49,7 +53,8 @@ class RunSummaryBar extends StatelessWidget {
           if (summary != null)
             Expanded(
               child: Text(
-                '— ${parseDetail(summary.lineCount, summary.cardCount)}',
+                '— ${parseDetail(summary.lineCount, summary.cardCount)}'
+                '${tokenCountSuffix(tokenCount)}',
                 overflow: TextOverflow.ellipsis,
                 style: ForgeText.ui(13, color: c.fg3),
               ),

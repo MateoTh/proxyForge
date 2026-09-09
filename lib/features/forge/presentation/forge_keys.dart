@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 
+import '../domain/models/deck_entry.dart';
+
 /// Clés stables pour les tests widget.
 abstract final class ForgeKeys {
   static const decklistField = Key('forge.decklistField');
@@ -20,4 +22,20 @@ abstract final class ForgeKeys {
   static const revealZip = Key('forge.revealZip');
   static const revealPdf = Key('forge.revealPdf');
   static const openPdf = Key('forge.openPdf');
+
+  // FT-022 — section Jetons
+  static const tokenCheckAll = Key('forge.tokens.checkAll');
+  static const tokenUncheckAll = Key('forge.tokens.uncheckAll');
+  static const backPickerClose = Key('forge.backPicker.close');
+  static const backPickerNone = Key('forge.backPicker.none');
+
+  /// Identifiant d'une tuile de jeton : recto + dos (`solo` sans dos).
+  static String tokenTile(CardKey front, CardKey? back) =>
+      '${front.value}.${back?.value ?? 'solo'}';
+  static Key tokenCheckbox(String tile) => Key('forge.token.$tile.check');
+  static Key tokenPlus(String tile) => Key('forge.token.$tile.plus');
+  static Key tokenMinus(String tile) => Key('forge.token.$tile.minus');
+  static Key tokenBackAction(String tile) => Key('forge.token.$tile.back');
+  static Key tokenImage(String tile) => Key('forge.token.$tile.image');
+  static Key backChoice(CardKey key) => Key('forge.backPicker.${key.value}');
 }

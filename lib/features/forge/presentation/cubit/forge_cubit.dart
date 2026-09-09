@@ -686,6 +686,60 @@ class ForgeCubit extends Cubit<ForgeState> {
     _emitTokens(p.copyWith(tokenPins: {...p.tokenPins, front: back}));
   }
 
+  /// Panneau « Choisir le dos » de [front] ; ferme celui des impressions.
+  void openBackPicker(CardKey front) {
+    final p = state.preview;
+    if (p == null || p.tokenFor(front) == null) return;
+    emit(
+      state.copyWith(
+        preview: p.copyWith(
+          backPicker: front,
+          open: null,
+          printings: PrintingsLoad.idle,
+        ),
+      ),
+    );
+  }
+
+  void closeBackPicker() {
+    final p = state.preview;
+    if (p == null) return;
+    emit(state.copyWith(preview: p.copyWith(backPicker: null)));
+  }
+
+  /// Quantité d'une tuile : les deux jetons d'une paire bougent ensemble
+  /// (la tuile compte des cartes).
+  void setPairQty(TokenPairing pairing, int qty) {
+    if (qty < 1) return;
+    final delta = qty - pairing.qty;
+    if (delta == 0) return;
+    final keys = {pairing.front, ?pairing.back};
+    _updateTokens(
+      (ts) => [
+        for (final t in ts)
+          keys.contains(t.key)
+              ? t.copyWith(card: t.card.withQty(t.card.qty + delta))
+              : t,
+      ],
+    );
+  }
+
+  /// Case d'une tuile : coche ou décoche tous ses jetons.
+  void toggleTile(TokenPairing pairing) {
+    final p = state.preview;
+    if (p == null) return;
+    final keys = {pairing.front, ?pairing.back};
+    final allOn = p.tokens
+        .where((t) => keys.contains(t.key))
+        .every((t) => t.enabled);
+    _updateTokens(
+      (ts) => [
+        for (final t in ts)
+          keys.contains(t.key) ? t.copyWith(enabled: !allOn) : t,
+      ],
+    );
+  }
+
   void _updateTokens(
     List<PreviewToken> Function(List<PreviewToken> tokens) update,
   ) {
@@ -846,14 +900,22 @@ class ForgeCubit extends Cubit<ForgeState> {
     if (preview.catalogs.containsKey(oracle)) {
       emit(
         state.copyWith(
-          preview: preview.copyWith(open: key, printings: PrintingsLoad.ready),
+          preview: preview.copyWith(
+            open: key,
+            printings: PrintingsLoad.ready,
+            backPicker: null,
+          ),
         ),
       );
       return;
     }
     emit(
       state.copyWith(
-        preview: preview.copyWith(open: key, printings: PrintingsLoad.loading),
+        preview: preview.copyWith(
+          open: key,
+          printings: PrintingsLoad.loading,
+          backPicker: null,
+        ),
       ),
     );
     await _loadPrintings(oracle);

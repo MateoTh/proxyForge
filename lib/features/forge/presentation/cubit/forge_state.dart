@@ -319,6 +319,29 @@ class PreviewCard extends Equatable {
   ];
 }
 
+/// Segmenté de la section Jetons (maquette refs/jetons) : un jeton par
+/// face, ou simple face.
+enum TokenMode { single, duplex }
+
+/// Une entrée du panneau « Choisir le dos » (FT-022) : le jeton, s'il est
+/// le dos courant du recto ouvert, et le recto dont il est déjà le dos.
+class BackChoice extends Equatable {
+  const BackChoice({
+    required this.token,
+    required this.selected,
+    this.busyWith,
+  });
+
+  final PreviewToken token;
+  final bool selected;
+
+  /// Nom du recto qui porte déjà ce jeton au dos ; `null` sinon.
+  final String? busyWith;
+
+  @override
+  List<Object?> get props => [token, selected, busyWith];
+}
+
 /// Un jeton de l'Aperçu (FT-022) : la tuile, sa nature, et s'il s'imprime.
 class PreviewToken extends Equatable {
   const PreviewToken({
@@ -359,6 +382,7 @@ class PreviewState extends Equatable {
     this.tokensLoading = false,
     this.tokenDuplex = true,
     this.tokenPins = const {},
+    this.backPicker,
     this.warnings = const ForgeWarnings(),
     this.open,
     this.catalogs = const {},
@@ -384,6 +408,10 @@ class PreviewState extends Equatable {
 
   /// Dos choisis par l'utilisateur : `recto → dos` (`null` : simple face).
   final Map<CardKey, CardKey?> tokenPins;
+
+  /// Recto dont le panneau « Choisir le dos » est ouvert ; exclusif du
+  /// panneau d'impressions ([open]).
+  final CardKey? backPicker;
   final ForgeWarnings warnings;
 
   /// Carte ou jeton dont le panneau d'impressions est ouvert.
@@ -428,6 +456,44 @@ class PreviewState extends Equatable {
       .where((p) => p.back != null)
       .fold(0, (sum, p) => sum + p.qty);
 
+  /// La carte qui représente [front] : sa paire si elle en a une, sinon son
+  /// exemplaire seul ; `null` si le jeton n'est pas coché.
+  TokenPairing? primaryPairing(CardKey front) {
+    final own = tokenPairings.where((p) => p.front == front).toList();
+    if (own.isEmpty) return null;
+    return own.firstWhere((p) => p.back != null, orElse: () => own.first);
+  }
+
+  PreviewToken? tokenFor(CardKey key) {
+    for (final t in tokens) {
+      if (t.key == key) return t;
+    }
+    return null;
+  }
+
+  /// Dos possibles pour [front] : les jetons cochés, sauf lui-même et les
+  /// jetons déjà double face ; le dos courant est `selected`, un jeton déjà
+  /// au dos d'un autre porte le nom de ce recto.
+  List<BackChoice> backChoices(CardKey front) {
+    final pairings = tokenPairings;
+    final current = primaryPairing(front)?.back;
+    return [
+      for (final t in tokens)
+        if (t.enabled && t.key != front && !t.card.dfc)
+          BackChoice(
+            token: t,
+            selected: t.key == current,
+            // Le dos courant n'est pas « déjà utilisé » : il est sélectionné.
+            busyWith: t.key == current
+                ? null
+                : switch (pairings.where((p) => p.back == t.key).firstOrNull) {
+                    null => null,
+                    final p => cardFor(p.front)?.name,
+                  },
+          ),
+    ];
+  }
+
   /// Carte ou jeton portant [key].
   PreviewCard? cardFor(CardKey key) {
     for (final c in cards) {
@@ -460,6 +526,7 @@ class PreviewState extends Equatable {
     bool? tokensLoading,
     bool? tokenDuplex,
     Map<CardKey, CardKey?>? tokenPins,
+    Object? backPicker = _unset,
     ForgeWarnings? warnings,
     Object? open = _unset,
     Map<String, List<Printing>>? catalogs,
@@ -474,6 +541,9 @@ class PreviewState extends Equatable {
       tokensLoading: tokensLoading ?? this.tokensLoading,
       tokenDuplex: tokenDuplex ?? this.tokenDuplex,
       tokenPins: tokenPins ?? this.tokenPins,
+      backPicker: backPicker == _unset
+          ? this.backPicker
+          : backPicker as CardKey?,
       warnings: warnings ?? this.warnings,
       open: open == _unset ? this.open : open as CardKey?,
       catalogs: catalogs ?? this.catalogs,
@@ -491,6 +561,7 @@ class PreviewState extends Equatable {
     tokensLoading,
     tokenDuplex,
     tokenPins,
+    backPicker,
     warnings,
     open,
     catalogs,

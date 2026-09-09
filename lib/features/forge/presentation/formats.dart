@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../domain/models/forge_failure.dart';
+import '../domain/models/related_part.dart';
 import '../domain/models/forge_settings.dart';
 import '../domain/models/print_plan.dart';
 import '../domain/models/print_settings.dart';
@@ -215,6 +216,70 @@ String sheetFillText(SheetFill f) {
   return '${f.cards} cartes, $sheets de ${f.perSheet} places : $free$where. '
       'Ajoutez $add pour la remplir.';
 }
+
+// --- Section Jetons (FT-022, maquette refs/jetons) --------------------------
+
+const String tokenSectionTitle = 'Jetons';
+const String tokenDetecting = 'Détection…';
+const String tokenCheckAllLabel = 'Tout cocher';
+const String tokenUncheckAllLabel = 'Tout décocher';
+const String changeBackLabel = 'Changer le dos';
+const String addBackLabel = 'Ajouter un dos';
+const String alreadyDuplexLabel = 'Déjà recto-verso';
+const String noBackLabel = 'Aucun — simple face';
+const String backSelectedLabel = 'Sélectionné';
+
+/// ` · 6 jetons` à la suite du résumé de run ; rien à 0.
+String tokenCountSuffix(int count) => switch (count) {
+  0 => '',
+  1 => ' · 1 jeton',
+  _ => ' · $count jetons',
+};
+
+String _tokensWord(int n) => n == 1 ? '1 jeton' : '$n jetons';
+
+/// `6 jetons · 3 cartes recto-verso` ; `6 jetons` en simple face ou sans
+/// paire.
+String tokenSectionMeta({
+  required int tokens,
+  required int pairs,
+  required bool duplex,
+}) {
+  final base = _tokensWord(tokens);
+  if (!duplex || pairs == 0) return base;
+  return '$base · $pairs ${pairs == 1 ? 'carte' : 'cartes'} recto-verso';
+}
+
+/// Étiquette de nature ; un jeton strict n'en a pas.
+String? tokenKindLabel(CardKind kind) => switch (kind) {
+  CardKind.card || CardKind.token => null,
+  CardKind.emblem => 'Emblème',
+  CardKind.dungeon => 'Donjon',
+  CardKind.helper => 'Aide',
+};
+
+String tokenModeLabel(TokenMode mode) => switch (mode) {
+  TokenMode.single => 'Simple face',
+  TokenMode.duplex => 'Recto-verso',
+};
+
+/// `TAFR 15 · TMKC 3` ou `TAFR 15`.
+String tokenCodes(
+  String frontSet,
+  String frontNumber,
+  String? backSet,
+  String? backNumber,
+) {
+  final front = cardCode(frontSet, frontNumber);
+  if (backSet == null || backNumber == null) return front;
+  return '$front · ${cardCode(backSet, backNumber)}';
+}
+
+String backPickerTitle(String name) => 'Au dos de $name';
+
+String backPickerCount(int qty) => '× $qty ${qty == 1 ? 'carte' : 'cartes'}';
+
+String busyWithLabel(String frontName) => 'au dos de $frontName';
 
 String modifiedLabel(int count) => switch (count) {
   0 => '',

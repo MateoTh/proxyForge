@@ -10,6 +10,7 @@ import 'theme/forge_icons.dart';
 import 'theme/forge_text.dart';
 import 'widgets/drop_zone.dart';
 import 'widgets/error_card.dart';
+import 'widgets/back_picker_panel.dart';
 import 'widgets/card_tile.dart' show ThumbnailImage;
 import 'widgets/forge_buttons.dart';
 import 'widgets/preview_grid.dart';
@@ -19,6 +20,7 @@ import 'widgets/settings_panel.dart';
 import 'widgets/settings_row.dart';
 import 'widgets/step_list.dart';
 import 'widgets/success_banner.dart';
+import 'widgets/token_section.dart';
 import 'widgets/upscayl_indicator.dart';
 import 'widgets/warnings_bar.dart';
 import 'widgets/warnings_panel.dart';
@@ -71,6 +73,21 @@ class _ForgePageState extends State<ForgePage> {
                 ),
               ),
               if (state.phase == ForgePhase.preview &&
+                  state.preview?.backPicker != null)
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 24 + 16 + 36 + 1,
+                  child: BackPickerPanel(
+                    preview: state.preview!,
+                    front: state.preview!.backPicker!,
+                    thumbnailImage: widget.thumbnailImage,
+                    onClose: cubit.closeBackPicker,
+                    onSelect: (back) =>
+                        cubit.setTokenBack(state.preview!.backPicker!, back),
+                  ),
+                )
+              else if (state.phase == ForgePhase.preview &&
                   state.preview?.open != null)
                 Positioned(
                   left: 0,
@@ -157,12 +174,35 @@ class _ForgePageState extends State<ForgePage> {
             state: state,
             summary: preview.summary,
             showChevron: false,
+            tokenCount: preview.tokenCount,
           ),
+          // Cartes puis section Jetons dans le même défilement (FT-022).
           Expanded(
-            child: PreviewGrid(
-              preview: preview,
-              thumbnailImage: widget.thumbnailImage,
-              onOpen: cubit.openCard,
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 16,
+                children: [
+                  PreviewGrid(
+                    preview: preview,
+                    thumbnailImage: widget.thumbnailImage,
+                    onOpen: cubit.openCard,
+                    embedded: true,
+                  ),
+                  if (preview.tokens.isNotEmpty || preview.tokensLoading)
+                    TokenSection(
+                      preview: preview,
+                      thumbnailImage: widget.thumbnailImage,
+                      onMode: cubit.setTokenDuplex,
+                      onCheckAll: cubit.setAllTokens,
+                      onToggleTile: cubit.toggleTile,
+                      onToggleToken: cubit.toggleToken,
+                      onPairQty: cubit.setPairQty,
+                      onBackAction: cubit.openBackPicker,
+                      onOpen: cubit.openCard,
+                    ),
+                ],
+              ),
             ),
           ),
           if (!preview.warnings.isEmpty)

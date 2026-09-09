@@ -1121,7 +1121,6 @@ void main() {
     }
 
     const t = CardKey('tafr-15');
-    const sKey = CardKey('tmkc-3');
     const f = CardKey('tsoc-27');
     final tokens = [
       token('tafr-15', 'Treasure', qty: 3, creators: {const CardKey('a')}),
@@ -1129,7 +1128,8 @@ void main() {
       token('tsoc-27', 'Food', creators: {const CardKey('c')}),
       token('tcmm-80', "Elspeth, Sun's Champion Emblem", kind: CardKind.emblem),
       token('tafr-20', 'Dungeon of the Mad Mage', kind: CardKind.dungeon),
-      token('tltr-H13', 'The Ring', kind: CardKind.emblem, dfc: true),
+      // Données de la maquette : The Ring porte l'étiquette « Aide ».
+      token('tltr-H13', 'The Ring', kind: CardKind.helper, dfc: true),
     ];
     final preview = PreviewState(
       summary: const RunSummary(lineCount: 68, cardCount: 71),
@@ -1191,6 +1191,7 @@ void main() {
         "Elspeth, Sun's Champion Emblem",
         'Emblème',
         'Donjon',
+        'Aide',
         'Déjà recto-verso',
         'TLTR H13',
       ]) {
@@ -1262,8 +1263,13 @@ void main() {
       verify(() => cubit.setPairQty(pair, 3)).called(1);
       await tester.tap(find.byKey(ForgeKeys.tokenMinus(tile)));
       verify(() => cubit.setPairQty(pair, 1)).called(1);
+      // Le lien est sous la tuile, sous le pli : le faire défiler d'abord.
+      await tester.ensureVisible(find.byKey(ForgeKeys.tokenBackAction(tile)));
+      await tester.pump();
       await tester.tap(find.byKey(ForgeKeys.tokenBackAction(tile)));
       verify(() => cubit.openBackPicker(t)).called(1);
+      await tester.ensureVisible(find.byKey(ForgeKeys.tokenImage(tile)));
+      await tester.pump();
       await tester.tap(find.byKey(ForgeKeys.tokenImage(tile)));
       verify(() => cubit.openCard(t)).called(1);
 
@@ -1280,6 +1286,8 @@ void main() {
         findsNothing,
         reason: 'no counter when unchecked',
       );
+      await tester.ensureVisible(find.byKey(ForgeKeys.tokenCheckbox(soloTile)));
+      await tester.pump();
       await tester.tap(find.byKey(ForgeKeys.tokenCheckbox(soloTile)));
       verify(() => cubit2.toggleToken(f)).called(1);
     });
@@ -1298,8 +1306,17 @@ void main() {
       // Bande : Soldier (dos actuel), Food (au dos de Treasure), Emblème, Donjon ; pas The Ring ni Treasure.
       expect(find.text('au dos de Treasure'), findsOneWidget);
       expect(find.text('TMKC 3'), findsOneWidget);
-      expect(find.text('TLTR H13'), findsNothing);
+      // The Ring (double face) et le recto ouvert n'ont pas de tuile de dos ;
+      // leurs tuiles de grille, derrière le panneau, restent.
+      expect(
+        find.byKey(ForgeKeys.backChoice(const CardKey('tltr-H13'))),
+        findsNothing,
+      );
       expect(find.byKey(ForgeKeys.backChoice(t)), findsNothing);
+      expect(
+        find.byKey(ForgeKeys.backChoice(const CardKey('tcmm-80'))),
+        findsOneWidget,
+      );
 
       await tester.tap(find.byKey(ForgeKeys.backChoice(f)));
       verify(() => cubit.setTokenBack(t, f)).called(1);
