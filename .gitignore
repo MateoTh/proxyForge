@@ -56,3 +56,6 @@ app.*.map.json
 
 # Sorties locales du pipeline (ZIP, dossiers raw/upscaled)
 /proxyforge-out/
+
+# Moteur d'upscale embarqué (FT-031) : récupéré par tool/fetch_engine.sh
+third_party/engine/
