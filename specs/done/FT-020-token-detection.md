@@ -1,7 +1,7 @@
 ---
 id: FT-020
 title: "Détection et résolution des jetons — all_parts Scryfall → cartes-jetons résolues (domaine pur)"
-status: approved
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-003 (résolution Scryfall : nature et parties liées d'une carte)"
 created: 2026-09-09
 updated: 2026-09-09
 started: 2026-09-09
-completed:
+completed: 2026-09-09
 sdd_pipeline: proxyforge-sdd
-phase: P6
+phase: P7
 ---
 
 # FT-020 : Détection et résolution des jetons

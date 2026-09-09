@@ -95,6 +95,13 @@ besoin, pas plus.
   Successfully!`) → `UpscaleProgress(done, total, fraction)` (FT-014). Les
   sorties sont **déposées dans un cache persistant** par modèle et facteur
   (FT-018) : un run suivant n'upscale que les images manquantes.
+- **Jetons** (FT-020) : `all_parts` Scryfall porte les jetons créés
+  (`component: token`) et, en `combo_piece`, les emblèmes et donjons — mêlés à
+  la carte elle-même, ses versions Alchemy et les checklists. `TokenDetector`
+  garde jetons + `Emblem…` + `Dungeon…` ; `ScryfallTokenResolver` les résout
+  par `id` et **dédoublonne par `oracle_id`** (un seul Trésor). La nature
+  (`CardKind`) vient de `set_type: token` ou d'un layout de jeton, puis de
+  `type_line` ; un donjon est `layout: normal`.
 - **Annulation** : `ForgeOrchestrator` est un `StreamController` (pas un
   `async*`) pour pouvoir tuer le processus d'upscale sur `onCancel`.
 - **Upscayl est détecté, jamais embarqué** (AGPL ; téléchargement à la demande
@@ -148,3 +155,4 @@ Entitlement macOS `network.client`. Rien d'autre sans spec.
 | Conseil de remplissage (`SheetFill`, `PrintPlan.fill`, `ForgeWarnings.sheetFill`, section « Dernière feuille incomplète ») | FT-017 |
 | Cache persistant des images upscalées (`UpscaleCache`, `DiskUpscaleCache` par modèle/facteur, `CompositeCacheInspector`) | FT-018 |
 | Decklist imprimée (`printedDecklist` pur, `TextWriter` / `IoTextWriter`, `<base>.decklist.txt`) | FT-019 |
+| Détection et résolution des jetons (`CardKind`, `RelatedPart`, `ScryfallCardMapper`, `TokenDetector`, port `TokenResolver` / `ScryfallTokenResolver`, `IdIdentifier`) | FT-020 — fixtures `parts_*.json`, `collection_tokens.json` |
