@@ -1,7 +1,7 @@
 ---
 id: FT-025
 title: "Tuile paire : retournement recto / verso pour changer l'impression du dos"
-status: approved
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-022 (TokenTile : survol du verso remplacé par le retournement)"
 created: 2026-09-09
 updated: 2026-09-09
 started: 2026-09-09
-completed:
+completed: 2026-09-09
 sdd_pipeline: proxyforge-sdd
-phase: P6
+phase: P7
 ---
 
 # FT-025 : Retournement de la tuile paire
