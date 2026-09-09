@@ -316,4 +316,56 @@ void main() {
       expect(busyWithLabel('Food'), 'au dos de Food');
     });
   });
+
+  group('Réglages v2 (FT-032)', () {
+    test('AC-4 - printNote combines duplex and cut marks', () {
+      expect(
+        printNote(Duplex.longEdge, CutMarks.front),
+        'Bord long : le pli de votre imprimante · Recto : on découpe côté image.',
+      );
+      expect(
+        printNote(Duplex.off, CutMarks.front),
+        'Désactivé : le verso occupe l’emplacement suivant.',
+      );
+      expect(
+        printNote(Duplex.shortEdge, CutMarks.back),
+        'Bord court : le pli de votre imprimante · Verso : recto propre, on découpe côté dos.',
+      );
+      expect(
+        printNote(Duplex.longEdge, CutMarks.both),
+        'Bord long : le pli de votre imprimante · Les deux : traits sur chaque face.',
+      );
+      expect(
+        printNote(Duplex.longEdge, CutMarks.none),
+        'Bord long : le pli de votre imprimante · Aucun trait de coupe.',
+      );
+    });
+
+    test('AC-4 - backNote priority: ZIP, duplex off, custom, preset, none', () {
+      expect(
+        backNote(zipOnly: true, duplexOff: true, custom: false),
+        'Sans PDF, les réglages d’impression ne s’appliquent pas.',
+      );
+      expect(
+        backNote(zipOnly: false, duplexOff: true, custom: true),
+        'Sans recto-verso, aucun verso n’est imprimé.',
+      );
+      expect(backNote(zipOnly: false, duplexOff: false, custom: true), isNull);
+      expect(
+        backNote(
+          zipOnly: false,
+          duplexOff: false,
+          custom: false,
+          preset: BackPreset.classicPlain,
+        ),
+        'Dos Classique uni sur tous les versos vides.',
+      );
+      expect(
+        backNote(zipOnly: false, duplexOff: false, custom: false),
+        'Aucune — les emplacements sans verso restent vides.',
+      );
+      expect(settingsTabLabel(SettingsTab.deck), 'Deck');
+      expect(settingsTabLabel(SettingsTab.installation), 'Installation');
+    });
+  });
 }

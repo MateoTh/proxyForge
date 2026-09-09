@@ -18,6 +18,7 @@ class ForgeSegmented<T> extends StatelessWidget {
     required this.label,
     required this.onChanged,
     this.expand = false,
+    this.equal = false,
     this.horizontalPadding = 10,
     this.height = 32,
   });
@@ -27,6 +28,10 @@ class ForgeSegmented<T> extends StatelessWidget {
   final String Function(T value) label;
   final ValueChanged<T> onChanged;
   final bool expand;
+
+  /// Avec [expand] : tous les segments à parts égales (Réglages v2, FT-032),
+  /// sélectionné compris.
+  final bool equal;
   final double horizontalPadding;
 
   /// 32 dans les Réglages, 28 dans l'en-tête de la section Jetons.
@@ -89,5 +94,5 @@ class ForgeSegmented<T> extends StatelessWidget {
   }
 
   Widget _wrap(bool isSelected, Widget child) =>
-      expand && !isSelected ? Expanded(child: child) : child;
+      expand && (equal || !isSelected) ? Expanded(child: child) : child;
 }

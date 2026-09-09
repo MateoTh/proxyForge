@@ -14,6 +14,7 @@ import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/printing.dart';
 import 'package:proxyforge/features/forge/domain/models/related_part.dart';
 import 'package:proxyforge/features/forge/domain/token_pairer.dart';
+import 'package:proxyforge/features/forge/presentation/widgets/settings_panel.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/token_section.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/back_picker_panel.dart';
 import 'package:proxyforge/features/forge/domain/pipeline/forge_event.dart'
@@ -296,6 +297,11 @@ void main() {
           ),
         ),
       );
+      // Réglages v2 (FT-032) : Upscayl est dans l'onglet Installation.
+      await tester.tap(
+        find.byKey(ForgeKeys.settingsTab(SettingsTab.installation)),
+      );
+      await tester.pump();
       expect(find.text('Intégré à l’application'), findsOneWidget);
       expect(find.text('Détecté automatiquement'), findsOneWidget);
       expect(find.textContaining('Contents/Helpers'), findsNothing);
@@ -613,23 +619,21 @@ void main() {
     await tester.pumpWidget(_app(cubit));
     await tester.pump();
 
-    expect(find.text('Format de la face arrière'), findsNothing);
+    expect(find.text('SORTIE'), findsNothing);
     await tester.tap(find.text('Réglages…'));
     await tester.pumpAndSettle();
 
+    // Réglages v2 (FT-032, refs/reglages-v2) : panneau 480, onglet Deck.
+    expect(tester.getSize(find.byType(SettingsPanel)).width, 480);
     for (final copy in [
       'Réglages',
-      'Format de la face arrière',
-      'Suffixe',
-      'Aperçu',
-      'Kambal, Profiteering Mayor [2] (back).png',
-      'Convention attendue par Proxxied non confirmée',
-      // FT-012 : Sortie + Impression (artboard A1).
-      'Sortie',
+      'Deck',
+      'Installation',
+      'SORTIE',
       'ZIP Proxxied',
       'PDF imprimable',
       'Le ZIP s’importe dans Proxxied ; le PDF s’imprime à 100 % sans autre outil.',
-      'Impression',
+      'IMPRESSION',
       'Papier',
       'A3',
       'Fond perdu',
@@ -642,42 +646,62 @@ void main() {
       'Désactivé',
       'Bord long',
       'court',
-      'Désactivé : le verso occupe l’emplacement suivant. Bord long / court : le pli de votre imprimante en recto-verso.',
       'Traits de coupe',
       'Recto',
       'Verso',
       'Aucun',
-      'Recto : on découpe côté image. Verso : recto propre, on découpe côté dos.',
-      'Image de dos',
-      'Choisir…',
+      'Bord long : le pli de votre imprimante · Recto : on découpe côté image.',
+      'DOS DE CARTE',
+      'Aucune',
+      'Classique',
+      'Classique uni',
+      'Proxy',
+      'Personnalisée…',
       'Aucune — les emplacements sans verso restent vides.',
-      'Cache',
-      '~/Library/Caches/proxyforge',
-      '1,3\u00a0Go · 412 images',
-      'Vider le cache',
-      'Moteur d’upscale',
-      'Intégré à l’application',
-      'Détecté automatiquement',
-      'Dossier de sortie',
-      '/out',
-      'Modifier…',
     ]) {
       expect(find.text(copy), findsOneWidget, reason: copy);
     }
-
-    expect(find.text('Choisir manuellement…'), findsNothing);
-    expect(find.text('Fond perdu (bleed)'), findsNothing);
     // « Les deux » : segment de Sortie (ZIP + PDF) et de Traits de coupe.
     expect(find.text('Les deux'), findsNWidgets(2));
-    // Sortie et Impression en tête, avant les sections FT-002.
-    expect(
-      tester.getTopLeft(find.text('Sortie')).dy,
-      lessThan(tester.getTopLeft(find.text('Impression')).dy),
+    for (final copy in [
+      'FORMAT DE LA FACE ARRIÈRE',
+      'CACHE',
+      'UPSCAYL',
+      'DOSSIER DE SORTIE',
+      'Image de dos',
+      'Choisir…',
+    ]) {
+      expect(find.text(copy), findsNothing, reason: copy);
+    }
+
+    await tester.tap(
+      find.byKey(ForgeKeys.settingsTab(SettingsTab.installation)),
     );
-    expect(
-      tester.getTopLeft(find.text('Impression')).dy,
-      lessThan(tester.getTopLeft(find.text('Format de la face arrière')).dy),
-    );
+    await tester.pumpAndSettle();
+    for (final copy in [
+      'DOSSIER DE SORTIE',
+      '/out',
+      'Modifier…',
+      // FT-033 : moteur intégré, seule source.
+      'MOTEUR D’UPSCALE',
+      'Détecté automatiquement',
+      'Intégré à l’application',
+      'CACHE',
+      '~/Library/Caches/proxyforge',
+      '1,3\u00a0Go · 412 images',
+      'Vider le cache',
+      'FORMAT DE LA FACE ARRIÈRE',
+      'Suffixe',
+      'Kambal, Profiteering Mayor [2] (back).png',
+      'Convention attendue par Proxxied non confirmée.',
+    ]) {
+      expect(find.text(copy), findsOneWidget, reason: copy);
+    }
+    // Plus de détection d'Upscayl (FT-033).
+    expect(find.text('Choisir manuellement…'), findsNothing);
+    expect(find.text('UPSCAYL'), findsNothing);
+    expect(find.text('SORTIE'), findsNothing);
+    expect(find.text('Aperçu'), findsNothing, reason: 'libellé retiré en v2');
 
     await tester.enterText(find.byKey(ForgeKeys.suffixField), '_back');
     await tester.pump();
@@ -688,7 +712,8 @@ void main() {
 
     await tester.tap(find.byKey(ForgeKeys.settingsClose));
     await tester.pumpAndSettle();
-    expect(find.text('Format de la face arrière'), findsNothing);
+    expect(find.text('FORMAT DE LA FACE ARRIÈRE'), findsNothing);
+    expect(find.text('Deck'), findsNothing);
   });
 
   group('Réglages d\'impression (FT-012)', () {
@@ -755,7 +780,7 @@ void main() {
         find.text('Aucune — les emplacements sans verso restent vides.'),
         findsNothing,
       );
-      expect(opacityOf(tester, 'Image de dos'), 0.4);
+      expect(opacityOf(tester, 'DOS DE CARTE'), 0.45);
     });
 
     testWidgets('AC-1 - ZIP only greys the whole Impression section', (
@@ -768,7 +793,12 @@ void main() {
       await tester.pump();
 
       expect(cubit.state.settings.output, OutputKind.zip);
-      expect(opacityOf(tester, 'Impression'), 0.4);
+      expect(opacityOf(tester, 'IMPRESSION'), 0.45);
+      expect(opacityOf(tester, 'DOS DE CARTE'), 0.45);
+      expect(
+        find.text('Sans PDF, les réglages d’impression ne s’appliquent pas.'),
+        findsOneWidget,
+      );
       await tester.tap(
         find.byKey(ForgeKeys.segment(Bleed.mm2)),
         warnIfMissed: false,
@@ -794,22 +824,60 @@ void main() {
             .thenAnswer((_) async => '/img/dos-magic.jpg');
         final cubit = await openSettings(tester, h);
 
-        // Le panneau défile : la rangée est sous le pli en fenêtre 680.
-        await tester.ensureVisible(find.byKey(ForgeKeys.backImageButton));
         await tester.tap(find.byKey(ForgeKeys.backImageButton));
         await tester.pumpAndSettle();
 
         expect(cubit.state.settings.print.backImagePath, '/img/dos-magic.jpg');
         expect(find.text('dos-magic.jpg'), findsOneWidget);
-        expect(find.text('Choisir…'), findsNothing);
+        expect(find.text('Personnalisée'), findsOneWidget);
+        expect(find.text('Personnalisée…'), findsNothing);
+        expect(
+          find.text('Aucune — les emplacements sans verso restent vides.'),
+          findsNothing,
+          reason: 'aucune note pour une image personnalisée',
+        );
 
+        // La ligne du fichier est en bas du panneau : la faire défiler.
         await tester.ensureVisible(find.byKey(ForgeKeys.backImageClear));
+        await tester.pump();
         await tester.tap(find.byKey(ForgeKeys.backImageClear));
         await tester.pump();
         expect(cubit.state.settings.print.backImagePath, isNull);
-        expect(find.text('Choisir…'), findsOneWidget);
+        expect(find.text('Personnalisée…'), findsOneWidget);
       },
     );
+
+    testWidgets('FT-032 AC-3 - Built-in back presets in the Dos de carte row', (
+      tester,
+    ) async {
+      final h = ForgeHarness();
+      final cubit = await openSettings(tester, h);
+
+      for (final p in BackPreset.values) {
+        expect(find.byKey(ForgeKeys.backPreset(p)), findsOneWidget);
+      }
+      await tester.tap(find.byKey(ForgeKeys.backPreset(BackPreset.proxy)));
+      await tester.pumpAndSettle();
+      expect(cubit.state.settings.print.backPreset, BackPreset.proxy);
+      expect(
+        cubit.state.settings.print.backImagePath,
+        '/cache/backs/proxy.jpg',
+      );
+      expect(find.text('Dos Proxy sur tous les versos vides.'), findsOneWidget);
+      expect(
+        find.text('Aucune — les emplacements sans verso restent vides.'),
+        findsNothing,
+      );
+
+      await tester.tap(find.byKey(ForgeKeys.backNone));
+      await tester.pump();
+      expect(cubit.state.settings.print.backPreset, isNull);
+      expect(cubit.state.settings.print.backImagePath, isNull);
+      expect(
+        find.text('Aucune — les emplacements sans verso restent vides.'),
+        findsOneWidget,
+      );
+    });
   });
 
   testWidgets('AC-6 - Réglages… is disabled while running', (tester) async {

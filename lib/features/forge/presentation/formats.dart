@@ -108,6 +108,56 @@ const String backImageHelp =
 const String backImageHelpNoDuplex =
     'Sans recto-verso, aucun verso n’est imprimé.';
 
+// --- Réglages v2 (FT-032, maquette refs/reglages-v2) ------------------------
+
+String settingsTabLabel(SettingsTab tab) => switch (tab) {
+  SettingsTab.deck => 'Deck',
+  SettingsTab.installation => 'Installation',
+};
+
+const String zipOnlyBackNote =
+    'Sans PDF, les réglages d’impression ne s’appliquent pas.';
+const String engineAutoLabel = 'Détecté automatiquement';
+const String noPathLabel = 'Aucun chemin';
+const String suffixConventionNote =
+    'Convention attendue par Proxxied non confirmée.';
+const String backNoneLabel = 'Aucune';
+const String backCustomLabel = 'Personnalisée';
+const String backCustomPickLabel = 'Personnalisée…';
+
+/// Note unique du groupe Impression : recto-verso, puis traits de coupe
+/// (« Désactivé » seul quand il n'y a pas de recto-verso).
+String printNote(Duplex duplex, CutMarks cutMarks) {
+  final duplexPart = switch (duplex) {
+    Duplex.off => 'Désactivé : le verso occupe l’emplacement suivant.',
+    Duplex.longEdge => 'Bord long : le pli de votre imprimante',
+    Duplex.shortEdge => 'Bord court : le pli de votre imprimante',
+  };
+  if (duplex == Duplex.off) return duplexPart;
+  final cutPart = switch (cutMarks) {
+    CutMarks.front => 'Recto : on découpe côté image.',
+    CutMarks.back => 'Verso : recto propre, on découpe côté dos.',
+    CutMarks.both => 'Les deux : traits sur chaque face.',
+    CutMarks.none => 'Aucun trait de coupe.',
+  };
+  return '$duplexPart · $cutPart';
+}
+
+/// Note du groupe Dos de carte, par priorité : sortie ZIP seule, recto-verso
+/// désactivé, image personnalisée (aucune note), dos intégré, aucune.
+String? backNote({
+  required bool zipOnly,
+  required bool duplexOff,
+  required bool custom,
+  BackPreset? preset,
+}) {
+  if (zipOnly) return zipOnlyBackNote;
+  if (duplexOff) return backImageHelpNoDuplex;
+  if (custom) return null;
+  if (preset != null) return 'Dos ${preset.label} sur tous les versos vides.';
+  return backImageHelp;
+}
+
 /// « 6 × 3 → 18 cartes par feuille · paysage », toujours calculée.
 String gridIndication(PrintSettings print) {
   final g = PrintPlanner.grid(print.paper, print.bleed);

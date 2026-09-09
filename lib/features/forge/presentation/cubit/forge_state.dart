@@ -323,6 +323,9 @@ class PreviewCard extends Equatable {
 /// face, ou simple face.
 enum TokenMode { single, duplex }
 
+/// Onglets du panneau Réglages v2 (FT-032, refs/reglages-v2).
+enum SettingsTab { deck, installation }
+
 /// Une entrée du panneau « Choisir le dos » (FT-022) : le jeton, s'il est
 /// le dos courant du recto ouvert, et le recto dont il est déjà le dos.
 class BackChoice extends Equatable {
