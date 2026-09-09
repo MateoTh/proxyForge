@@ -182,7 +182,7 @@ Entitlement macOS `network.client`. Rien d'autre sans spec.
 | Jetons recto-verso (`CardRef`, `DeckEntry.back`, ligne paire `A (SET) n // B (SET) n`, `mergedCopies`, `pairTokens` auto + pins, `TokenDetector.creators`, dos d'une paire au PDF / ZIP / export, appariement automatique à Forger) | FT-023 — prompt `refs/proxyforge/PROMPT-CLAUDE-DESIGN-jetons-recto-verso.md` |
 | Dos de carte intégrés (`BackPreset`, `PrintSettings.backPreset`, port `BackImageStore` / `AssetBackImageStore` → `<cache>/backs/`, `chooseBackPreset` ; `assets/backs/*.jpg` 1490 × 2080) — UI à venir avec Réglages v2 | FT-030 — prompt `refs/proxyforge/PROMPT-CLAUDE-DESIGN-reglages-v2.md` |
 | Moteur d'upscale embarqué (`bundledEngine`, comptage sur pourcentage descendant, phase Xcode « Embed upscale engine », install CMake, `tool/fetch_engine.sh`) | FT-031 |
-| Retrait de la détection d'Upscayl (`EngineStatus`/`EngineDetector`/`EngineLocator`, suppression override/PATH/installations, `EngineIndicator`, champ `engine`) | FT-032 |
+| Retrait de la détection d'Upscayl (`EngineStatus`/`EngineDetector`/`EngineLocator`, suppression override/PATH/installations, `EngineIndicator`, champ `engine`) | FT-033 |
 | Zones de clic élargies sur la tuile de jeton (case 32 × 32 depuis le coin, `−` / `+` jusqu'aux bords, pastille en `IgnorePointer`) | FT-029 |
 | Place de la barre d'avertissements réservée à l'Aperçu (`WarningsBar.collapsedHeight`) : le conseil de remplissage ne fait plus sauter les tuiles | FT-028 |
 | Échap ferme le panneau superposé (Réglages > choix du dos > impressions, `CallbackShortcuts` sur `ForgePage`) | FT-027 |

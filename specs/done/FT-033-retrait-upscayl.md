@@ -1,5 +1,5 @@
 ---
-id: FT-032
+id: FT-033
 title: "Retrait de la détection d'Upscayl — le moteur intégré est la seule source, couche « Upscayl » renommée « moteur »"
 status: done
 priority: high
