@@ -1292,6 +1292,59 @@ void main() {
       verify(() => cubit2.toggleToken(f)).called(1);
     });
 
+    testWidgets(
+      'FT-025 AC-1/AC-2 - Flipping a pair tile swaps faces and targets',
+      (tester) async {
+        final cubit = await pump(tester, preview);
+        final pair = preview.tokenPairings.first;
+        final tile = ForgeKeys.tokenTile(pair.front, pair.back);
+
+        // Repos : recto en grand, le dos en ligne 2.
+        final firstName = find.descendant(
+          of: find.byKey(ValueKey('token-$tile')),
+          matching: find.text('Treasure'),
+        );
+        expect(firstName, findsOneWidget);
+        await tester.tap(find.byKey(ForgeKeys.tokenImage(tile)));
+        verify(() => cubit.openCard(t)).called(1);
+
+        await tester.ensureVisible(find.byKey(ForgeKeys.tokenFlip(tile)));
+        await tester.pump();
+        await tester.tap(find.byKey(ForgeKeys.tokenFlip(tile)));
+        await tester.pump();
+        final tileFinder = find.byKey(ValueKey('token-$tile'));
+        final soldier = tester.getTopLeft(
+          find.descendant(of: tileFinder, matching: find.text('Soldier')),
+        );
+        final treasure = tester.getTopLeft(
+          find.descendant(of: tileFinder, matching: find.text('Treasure')),
+        );
+        expect(
+          soldier.dy,
+          lessThan(treasure.dy),
+          reason: 'le dos passe en tête',
+        );
+        expect(
+          find.text('TAFR 15 · TMKC 3'),
+          findsOneWidget,
+          reason: 'codes inchangés',
+        );
+        await tester.tap(find.byKey(ForgeKeys.tokenImage(tile)));
+        verify(() => cubit.openCard(const CardKey('tmkc-3'))).called(1);
+        await tester.tap(find.byKey(ForgeKeys.tokenBackAction(tile)));
+        verify(() => cubit.openBackPicker(t)).called(1);
+
+        await tester.tap(find.byKey(ForgeKeys.tokenFlip(tile)));
+        await tester.pump();
+        await tester.tap(find.byKey(ForgeKeys.tokenImage(tile)));
+        verify(() => cubit.openCard(t)).called(1);
+
+        // Tuile seule : pas de retournement.
+        final solo = ForgeKeys.tokenTile(const CardKey('tcmm-80'), null);
+        expect(find.byKey(ForgeKeys.tokenFlip(solo)), findsNothing);
+      },
+    );
+
     testWidgets('AC-13 - Back picker panel (B)', (tester) async {
       final cubit = await pump(tester, preview.copyWith(backPicker: t));
       expect(find.byType(BackPickerPanel), findsOneWidget);
