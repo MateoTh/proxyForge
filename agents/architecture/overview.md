@@ -107,6 +107,13 @@ besoin, pas plus.
   section, Forger ajoute les jetons détectés, un exemplaire chacun, après les
   cartes. `<base>.decklist.txt` réécrit cette section : ré-importé, il fige
   le choix. Les extras (`CardKind.isExtra`) s'impriment après les cartes.
+- **Jetons recto-verso** (FT-023) : un exemplaire peut porter **deux jetons
+  différents** (`2 Treasure (TAFR) 15 // Soldier (TMKC) 3`) ; `mergedCopies`
+  remplace `mergedQuantities` pour le PDF, le ZIP et l'export ; `pairTokens`
+  apparie automatiquement (jamais le même jeton des deux côtés, jamais deux
+  jetons d'une même carte créatrice, emblèmes / donjons / double face à part),
+  les pins de l'utilisateur d'abord. Le dos d'une paire garde le nom du recto
+  + suffixe dans le ZIP (appariement Proxxied).
 - **Annulation** : `ForgeOrchestrator` est un `StreamController` (pas un
   `async*`) pour pouvoir tuer le processus d'upscale sur `onCancel`.
 - **Upscayl est détecté, jamais embarqué** (AGPL ; téléchargement à la demande
@@ -162,3 +169,5 @@ Entitlement macOS `network.client`. Rien d'autre sans spec.
 | Decklist imprimée (`printedDecklist` pur, `TextWriter` / `IoTextWriter`, `<base>.decklist.txt`) | FT-019 |
 | Détection et résolution des jetons (`CardKind`, `RelatedPart`, `ScryfallCardMapper`, `TokenDetector`, port `TokenResolver` / `ScryfallTokenResolver`, `IdIdentifier`) | FT-020 — fixtures `parts_*.json`, `collection_tokens.json` |
 | Jetons dans le pipeline (section `// Jetons` du parser — `DeckSection`, `hasTokenSection` —, détection automatique à l'étape 2 bis de l'orchestrateur, `ResolveCompleted.tokenCount`, cartes avant extras au `PrintPlanner`, section `// Jetons` de `printedDecklist`) | FT-021 |
+| Jetons à l'Aperçu — logique (`writeTokenSection`, `PreviewToken`, `PreviewState.tokens`, détection après les cartes, actions qui réécrivent la section, remplissage avec les jetons cochés) | FT-022 (temps 1 ; UI en attente de maquette `refs/jetons/`) |
+| Jetons recto-verso (`CardRef`, `DeckEntry.back`, ligne paire `A (SET) n // B (SET) n`, `mergedCopies`, `pairTokens` auto + pins, `TokenDetector.creators`, dos d'une paire au PDF / ZIP / export, appariement automatique à Forger) | FT-023 — prompt `refs/proxyforge/PROMPT-CLAUDE-DESIGN-jetons-recto-verso.md` |

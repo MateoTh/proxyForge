@@ -1,7 +1,7 @@
 ---
 id: FT-023
 title: "Jetons recto-verso — paires « A // B » dans la decklist, appariement automatique, impression un jeton par face"
-status: approved
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-001 (parser : ligne paire), FT-003 (résolution des dos), FT-006 (Z
 created: 2026-09-09
 updated: 2026-09-09
 started: 2026-09-09
-completed:
+completed: 2026-09-09
 sdd_pipeline: proxyforge-sdd
-phase: P6
+phase: P7
 ---
 
 # FT-023 : Jetons recto-verso
