@@ -1,7 +1,7 @@
 ---
 id: FT-024
 title: "Paires de jetons à l'Aperçu — logique (mode Simple face · Recto-verso, appariement automatique, choix du dos, section « A // B »)"
-status: approved
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-022 (état des jetons de l'Aperçu : mode, pins, paires)"
 created: 2026-09-09
 updated: 2026-09-09
 started: 2026-09-09
-completed:
+completed: 2026-09-09
 sdd_pipeline: proxyforge-sdd
-phase: P6
+phase: P7
 ---
 
 # FT-024 : Paires de jetons à l'Aperçu (logique)
