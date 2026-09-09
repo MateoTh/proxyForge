@@ -182,15 +182,34 @@ String upscaleSkippedLead(UpscaleSkipReason reason) => switch (reason) {
 
 // --- Aperçu (FT-009) --------------------------------------------------------
 
-/// « 2 lignes non reconnues, 1 introuvable » — parties non nulles, jointes.
-String warningsSummary({required int unrecognized, required int notFound}) {
+/// « 2 lignes non reconnues, 1 introuvable, 8 places libres » — parties non
+/// nulles, jointes.
+String warningsSummary({
+  required int unrecognized,
+  required int notFound,
+  int freeSlots = 0,
+}) {
   final parts = <String>[
     if (unrecognized == 1) '1 ligne non reconnue',
     if (unrecognized > 1) '$unrecognized lignes non reconnues',
     if (notFound == 1) '1 introuvable',
     if (notFound > 1) '$notFound introuvables',
+    if (freeSlots == 1) '1 place libre',
+    if (freeSlots > 1) '$freeSlots places libres',
   ];
   return parts.join(', ');
+}
+
+/// Conseil de remplissage de la dernière feuille (FT-017).
+String sheetFillText(SheetFill f) {
+  final sheets = f.sheets == 1
+      ? '1 feuille ${f.paper}'
+      : '${f.sheets} feuilles ${f.paper}';
+  final free = f.free == 1 ? '1 place libre' : '${f.free} places libres';
+  final where = f.sheets == 1 ? '' : ' sur la dernière';
+  final add = f.free == 1 ? '1 carte' : '${f.free} cartes';
+  return '${f.cards} cartes, $sheets de ${f.perSheet} places : $free$where. '
+      'Ajoutez $add pour la remplir.';
 }
 
 String modifiedLabel(int count) => switch (count) {

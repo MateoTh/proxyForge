@@ -7,6 +7,9 @@ import '../../domain/decklist_rewriter.dart';
 import '../../domain/models/deck_entry.dart';
 import '../../domain/models/forge_failure.dart';
 import '../../domain/models/forge_settings.dart';
+import '../../domain/models/card_face.dart';
+import '../../domain/models/print_plan.dart';
+import '../../domain/print_planner.dart';
 import '../../domain/models/print_settings.dart';
 import '../../domain/models/printing.dart';
 import '../../domain/models/resolved_card.dart';
@@ -358,8 +361,14 @@ class ForgeCubit extends Cubit<ForgeState> {
         :final pageCount,
         :final bytes,
         :final duplexPages,
+        :final fill,
       ):
         _pendingOutputs.remove(_Output.pdf);
+        if (fill != null && fill.free > 0) {
+          emit(
+            state.copyWith(warnings: state.warnings.copyWith(sheetFill: fill)),
+          );
+        }
         _outputArrived(
           (state.outcome ?? const ForgeOutcome()).copyWith(
             pdf: PdfOutcome(
@@ -499,10 +508,33 @@ class ForgeCubit extends Cubit<ForgeState> {
         preview: state.preview!.copyWith(
           loading: false,
           cards: _previewCards(parsed.entries, result),
-          warnings: state.preview!.warnings.copyWith(notFound: result.notFound),
+          warnings: state.preview!.warnings.copyWith(
+            notFound: result.notFound,
+            sheetFill: _previewFill(parsed.entries, result),
+          ),
         ),
       ),
     );
+  }
+
+  /// Conseil de remplissage (FT-017) : le plan d'impression calculé avec des
+  /// chemins d'image factices (seule la présence des faces compte) ; `null`
+  /// sans PDF ou si la dernière feuille est pleine.
+  SheetFill? _previewFill(List<DeckEntry> entries, ResolveResult result) {
+    if (!state.settings.output.wantsPdf) return null;
+    final images = <(CardKey, FaceSide), String>{
+      for (final card in result.resolved.values)
+        for (final face in card.faces) (card.key, face.side): 'preview',
+    };
+    final fill = const PrintPlanner()
+        .plan(
+          entries: entries,
+          resolved: result.resolved,
+          images: images,
+          settings: state.settings.print,
+        )
+        .fill;
+    return fill.free > 0 ? fill : null;
   }
 
   /// Une tuile par carte unique résolue, dans l'ordre de première apparition,

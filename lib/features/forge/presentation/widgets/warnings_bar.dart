@@ -59,7 +59,7 @@ class _WarningsBarState extends State<WarningsBar> {
             Text('(${w.count})', style: ForgeText.mono(12, color: c.fg4)),
             Flexible(
               child: Text(
-                '— ${warningsSummary(unrecognized: w.unrecognized.length, notFound: w.notFound.length)}',
+                '— ${warningsSummary(unrecognized: w.unrecognized.length, notFound: w.notFound.length, freeSlots: w.sheetFill?.free ?? 0)}',
                 overflow: TextOverflow.ellipsis,
                 style: ForgeText.ui(13, color: c.fg3),
               ),

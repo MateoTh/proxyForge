@@ -224,7 +224,13 @@ class _Run {
     if (plan.pages.isEmpty) {
       // Rien à imprimer : pas de fichier (un PDF vide n'imprime rien).
       _emit(
-        PdfCompleted(path: pdfPath, pageCount: 0, bytes: 0, duplexPages: 0),
+        PdfCompleted(
+          path: pdfPath,
+          pageCount: 0,
+          bytes: 0,
+          duplexPages: 0,
+          fill: plan.fill,
+        ),
       );
       return;
     }
@@ -252,6 +258,7 @@ class _Run {
         pageCount: pdf.pageCount,
         bytes: pdf.bytes,
         duplexPages: pdf.duplexPages,
+        fill: plan.fill,
       ),
     );
   }

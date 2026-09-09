@@ -62,6 +62,15 @@ class _WarningsPanelState extends State<WarningsPanel> {
             ],
           ),
         ),
+      if (w.sheetFill case final fill?)
+        _Section(
+          title: 'Dernière feuille incomplète',
+          gap: 4,
+          child: Text(
+            sheetFillText(fill),
+            style: ForgeText.ui(13, color: c.fg3),
+          ),
+        ),
       if (w.upscaleSkipped case final reason?)
         _Section(
           title: 'Upscale ignoré',

@@ -185,6 +185,38 @@ class PrintPage extends Equatable {
   List<Object?> get props => [side, slots, cutMarks, cornerMarks, label];
 }
 
+/// Remplissage de la dernière feuille (FT-017) : de quoi conseiller
+/// « ajoutez N cartes pour la remplir ».
+class SheetFill extends Equatable {
+  const SheetFill({
+    required this.cards,
+    required this.perSheet,
+    required this.sheets,
+    required this.free,
+    required this.paper,
+  });
+
+  /// Exemplaires physiques placés.
+  final int cards;
+
+  /// Places par feuille pour le papier et le fond perdu choisis.
+  final int perSheet;
+
+  /// Feuilles (une feuille recto-verso porte deux pages).
+  final int sheets;
+
+  /// Places libres sur la dernière feuille (0 : pleine, ou aucun plan).
+  final int free;
+
+  /// Libellé du papier (`A3`).
+  final String paper;
+
+  bool get complete => free == 0;
+
+  @override
+  List<Object?> get props => [cards, perSheet, sheets, free, paper];
+}
+
 class PrintPlan extends Equatable {
   const PrintPlan({
     required this.grid,
@@ -205,6 +237,24 @@ class PrintPlan extends Equatable {
   final int duplexPageCount;
 
   int get pageCount => pages.length;
+
+  /// Remplissage de la dernière feuille : la dernière page **recto** porte
+  /// les emplacements de la dernière feuille (FT-017).
+  SheetFill get fill {
+    final sheets = duplexPageCount ~/ 2 + (pages.length - duplexPageCount);
+    final lastFront = pages.lastWhere(
+      (p) => p.side == PageSide.front,
+      orElse: () =>
+          const PrintPage(side: PageSide.front, slots: [], cutMarks: []),
+    );
+    return SheetFill(
+      cards: cardCount,
+      perSheet: grid.perPage,
+      sheets: sheets,
+      free: pages.isEmpty ? 0 : grid.perPage - lastFront.slots.length,
+      paper: grid.paper.label,
+    );
+  }
 
   @override
   List<Object?> get props => [grid, pages, cardCount, duplexPageCount];

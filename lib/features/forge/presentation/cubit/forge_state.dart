@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 
+import '../../domain/models/print_plan.dart';
 import '../../domain/models/cache_stats.dart';
 import '../../domain/models/deck_entry.dart';
 import '../../domain/models/decklist_parse_result.dart';
@@ -189,6 +190,7 @@ class ForgeWarnings extends Equatable {
     this.unrecognized = const [],
     this.notFound = const [],
     this.upscaleSkipped,
+    this.sheetFill,
   });
 
   final List<UnrecognizedLine> unrecognized;
@@ -197,8 +199,14 @@ class ForgeWarnings extends Equatable {
   /// `null` si l'upscale a eu lieu ; sinon la raison, qui choisit la copy.
   final UpscaleSkipReason? upscaleSkipped;
 
+  /// Dernière feuille incomplète (FT-017) ; `null` : pleine ou sans PDF.
+  final SheetFill? sheetFill;
+
   int get count =>
-      unrecognized.length + notFound.length + (upscaleSkipped != null ? 1 : 0);
+      unrecognized.length +
+      notFound.length +
+      (upscaleSkipped != null ? 1 : 0) +
+      (sheetFill != null ? 1 : 0);
 
   bool get isEmpty => count == 0;
 
@@ -206,14 +214,21 @@ class ForgeWarnings extends Equatable {
     List<UnrecognizedLine>? unrecognized,
     List<NotFoundCard>? notFound,
     UpscaleSkipReason? upscaleSkipped,
+    Object? sheetFill = _unset,
   }) => ForgeWarnings(
     unrecognized: unrecognized ?? this.unrecognized,
     notFound: notFound ?? this.notFound,
     upscaleSkipped: upscaleSkipped ?? this.upscaleSkipped,
+    sheetFill: sheetFill == _unset ? this.sheetFill : sheetFill as SheetFill?,
   );
 
   @override
-  List<Object?> get props => [unrecognized, notFound, upscaleSkipped];
+  List<Object?> get props => [
+    unrecognized,
+    notFound,
+    upscaleSkipped,
+    sheetFill,
+  ];
 }
 
 /// Chargement des impressions de la carte ouverte dans l'Aperçu.

@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 import '../models/decklist_parse_result.dart';
 import '../models/forge_failure.dart';
 import '../models/forge_settings.dart';
+import '../models/print_plan.dart';
 
 /// Contrat pipeline → présentation (FT-002 § Contrat `ForgeEvent`).
 /// L'orchestrateur réel (FT-007) émet exactement ces événements.
@@ -176,6 +177,7 @@ class PdfCompleted extends ForgeEvent {
     required this.pageCount,
     required this.bytes,
     required this.duplexPages,
+    this.fill,
   });
 
   final String path;
@@ -185,8 +187,11 @@ class PdfCompleted extends ForgeEvent {
   /// Pages `1..duplexPages` à imprimer en recto-verso (FT-015).
   final int duplexPages;
 
+  /// Remplissage de la dernière feuille (FT-017) ; `null` : inconnu.
+  final SheetFill? fill;
+
   @override
-  List<Object?> get props => [path, pageCount, bytes, duplexPages];
+  List<Object?> get props => [path, pageCount, bytes, duplexPages, fill];
 }
 
 class Failed extends ForgeEvent {
