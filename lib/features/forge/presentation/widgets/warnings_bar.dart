@@ -44,7 +44,7 @@ class _WarningsBarState extends State<WarningsBar> {
       onTap: () => setState(() => _expanded = true),
       borderRadius: BorderRadius.circular(12),
       child: Container(
-        height: collapsedHeight,
+        height: WarningsBar.collapsedHeight,
         padding: const EdgeInsets.symmetric(horizontal: 16),
         decoration: BoxDecoration(
           color: c.sf,
