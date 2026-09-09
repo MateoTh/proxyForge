@@ -705,16 +705,27 @@ class _BackCell extends StatelessWidget {
                   child: child,
                 ),
               ),
-              Text(
-                label,
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: ForgeText.ui(
-                  12,
-                  color: selected ? c.fg1 : c.fg3,
-                  weight: selected ? FontWeight.w500 : FontWeight.w400,
-                  height: 1.25,
+              // « Personnalisée… » dépasse 78 px en Inter 12 : le libellé peut
+              // déborder de 9 px dans chaque gouttière plutôt que se couper.
+              SizedBox(
+                width: 78,
+                height: 30,
+                child: OverflowBox(
+                  minWidth: 96,
+                  maxWidth: 96,
+                  alignment: Alignment.topCenter,
+                  child: Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: ForgeText.ui(
+                      12,
+                      color: selected ? c.fg1 : c.fg3,
+                      weight: selected ? FontWeight.w500 : FontWeight.w400,
+                      height: 1.25,
+                    ),
+                  ),
                 ),
               ),
             ],
