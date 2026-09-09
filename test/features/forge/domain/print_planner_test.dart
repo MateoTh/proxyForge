@@ -140,20 +140,23 @@ void main() {
       expect((tall.pageWidth, tall.pageHeight), (297.0, 420.0));
     });
 
-    test('AC-2 - Tiles are offset by their half; the card is the tile inset', () {
-      final g = PrintPlanner.grid(PaperSize.a3, Bleed.mm1);
-      expect(g.tile(0, 0), const RectMm(7.5, 13.5, 65, 90));
-      expect(g.tile(3, 0), const RectMm(217.5, 13.5, 65, 90));
-      expect(g.card(3, 0).x, 218.5);
-      expect(g.card(1, 0), const RectMm(73.5, 14.5, 63, 88));
+    test(
+      'AC-2 - Tiles are offset by their half; the card is the tile inset',
+      () {
+        final g = PrintPlanner.grid(PaperSize.a3, Bleed.mm1);
+        expect(g.tile(0, 0), const RectMm(7.5, 13.5, 65, 90));
+        expect(g.tile(3, 0), const RectMm(217.5, 13.5, 65, 90));
+        expect(g.card(3, 0).x, 218.5);
+        expect(g.card(1, 0), const RectMm(73.5, 14.5, 63, 88));
 
-      final tall = PrintPlanner.grid(PaperSize.a3, Bleed.mm3);
-      expect(tall.tile(0, 0).y, 11.0);
-      expect(tall.tile(0, 2).y, 221.0);
+        final tall = PrintPlanner.grid(PaperSize.a3, Bleed.mm3);
+        expect(tall.tile(0, 0).y, 11.0);
+        expect(tall.tile(0, 2).y, 221.0);
 
-      final flat = PrintPlanner.grid(PaperSize.a4, Bleed.none);
-      expect(flat.tile(0, 0), flat.card(0, 0));
-    });
+        final flat = PrintPlanner.grid(PaperSize.a4, Bleed.none);
+        expect(flat.tile(0, 0), flat.card(0, 0));
+      },
+    );
   });
 
   group('PrintPlanner.plan — simplex', () {
