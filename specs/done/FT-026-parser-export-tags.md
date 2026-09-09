@@ -1,7 +1,7 @@
 ---
 id: FT-026
 title: "Parser : suffixes d'export tolérés (catégorie Archidekt « [Ramp] », drapeau Moxfield « *F* »)"
-status: approved
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-001 (formats de ligne), FT-009 (réécriture d'une ligne)"
 created: 2026-09-09
 updated: 2026-09-09
 started: 2026-09-09
-completed:
+completed: 2026-09-09
 sdd_pipeline: proxyforge-sdd
-phase: P6
+phase: P7
 ---
 
 # FT-026 : Suffixes d'export dans les lignes de decklist

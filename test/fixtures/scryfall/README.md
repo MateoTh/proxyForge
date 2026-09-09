@@ -30,3 +30,6 @@ les jetons stricts portent `component: token`).
 | `collection_tokens.json` | 7 objets jeton (`/cards/collection` par `id`, enregistrés le 2026-09-09, `all_parts` retirés) : Treasure ×2 (même `oracle_id`), Soldier, emblème Elspeth, Dungeon of the Mad Mage, The Ring, Innistrad Checklist | token / emblem / normal / double_faced_token |
 
 Aucun test ne doit appeler le réseau : ces fichiers sont la seule source.
+
+Decklists réelles : `test/fixtures/decklists/archidekt.txt` — export Archidekt
+de l'utilisateur (76 lignes, catégories `[…]`, numéros `CN2-107`), FT-026.
