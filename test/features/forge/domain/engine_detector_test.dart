@@ -21,8 +21,7 @@ class FakeFileProbe implements FileProbe {
   Future<List<String>> listFiles(String dir) async => _dirs[dir] ?? const [];
 }
 
-const bin =
-    '/Applications/proxyforge.app/Contents/Helpers/realesrgan-ncnn-vulkan';
+const bin = '/Applications/proxyforge.app/Contents/Helpers/upscayl-bin';
 const models = '/Applications/proxyforge.app/Contents/Resources/engine/models';
 const location = EngineLocation(binaryPath: bin, modelsDir: models);
 

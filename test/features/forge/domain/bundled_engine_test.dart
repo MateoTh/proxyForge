@@ -11,7 +11,8 @@ void main() {
           '/Applications/proxyforge.app/Contents/MacOS/proxyforge',
         ),
         const EngineLocation(
-          binaryPath: '/Applications/proxyforge.app/Contents/Helpers/realesrgan-ncnn-vulkan',
+          binaryPath:
+              '/Applications/proxyforge.app/Contents/Helpers/upscayl-bin',
           modelsDir:
               '/Applications/proxyforge.app/Contents/Resources/engine/models',
         ),
@@ -25,8 +26,7 @@ void main() {
           r'C:\Program Files\proxyforge\proxyforge.exe',
         ),
         const EngineLocation(
-          binaryPath:
-              r'C:\Program Files\proxyforge\engine\realesrgan-ncnn-vulkan.exe',
+          binaryPath: r'C:\Program Files\proxyforge\engine\upscayl-bin.exe',
           modelsDir: r'C:\Program Files\proxyforge\engine\models',
         ),
       );

@@ -197,7 +197,7 @@ void main() {
     expect(
       rig.runner.jobs.single,
       const UpscaleJob(
-        binaryPath: '/Applications/proxyforge.app/Contents/Helpers/realesrgan-ncnn-vulkan',
+        binaryPath: '/Applications/proxyforge.app/Contents/Helpers/upscayl-bin',
         modelsDir:
             '/Applications/proxyforge.app/Contents/Resources/engine/models',
         model: 'upscayl-standard-4x',

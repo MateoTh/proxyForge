@@ -13,8 +13,9 @@ class EngineLocation extends Equatable {
   List<Object?> get props => [binaryPath, modelsDir];
 }
 
-/// Nom du binaire embarqué (build officiel Real-ESRGAN, MIT).
-const String bundledEngineName = 'realesrgan-ncnn-vulkan';
+/// Nom du binaire embarqué : `upscayl-bin` (AGPL, helper d'upscale à jour,
+/// FT-034). Le binaire Real-ESRGAN MIT 2022 corrompait les images.
+const String bundledEngineName = 'upscayl-bin';
 
 /// Emplacement du moteur **embarqué** (FT-031), déduit du chemin de
 /// l'exécutable de l'application : macOS `<App>.app/Contents/Helpers/…` +

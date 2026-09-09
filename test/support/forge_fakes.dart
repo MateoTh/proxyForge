@@ -69,8 +69,7 @@ class MockTokenResolver extends Mock implements TokenResolver {}
 class MockBackImageStore extends Mock implements BackImageStore {}
 
 const readyEngine = EngineReady(
-  binaryPath:
-      '/Applications/proxyforge.app/Contents/Helpers/realesrgan-ncnn-vulkan',
+  binaryPath: '/Applications/proxyforge.app/Contents/Helpers/upscayl-bin',
   modelsDir: '/Applications/proxyforge.app/Contents/Resources/engine/models',
   models: ['realesrgan-x4plus', 'realesrgan-x4plus-anime'],
 );

@@ -1,7 +1,8 @@
 # proxyforge
 
 Decklist Magic (`.txt`) → images de cartes Scryfall, upscalées par le moteur
-**embarqué** `realesrgan-ncnn-vulkan` (MIT, modèles Real-ESRGAN BSD-3), puis
+**embarqué** `upscayl-bin` (AGPL-3.0, helper d'upscale à jour ; modèles
+Real-ESRGAN BSD-3), puis
 deux sorties au choix : un **ZIP** prêt à importer dans
 [Proxxied](https://proxxied.com) et/ou un **PDF imprimable** mis en page par
 l'application (A4 / A3 / Letter / Tabloid, fond perdu, recto-verso, traits de

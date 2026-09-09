@@ -268,7 +268,7 @@ void main() {
     (tester) async {
       await setWindow(tester);
       const bundled = EngineReady(
-        binaryPath: '/A/proxyforge.app/Contents/Helpers/realesrgan-ncnn-vulkan',
+        binaryPath: '/A/proxyforge.app/Contents/Helpers/upscayl-bin',
         modelsDir: '/A/proxyforge.app/Contents/Resources/engine/models',
         models: ['realesrgan-x4plus', 'realesrgan-x4plus-anime'],
       );
