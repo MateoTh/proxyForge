@@ -263,6 +263,48 @@ void main() {
     expect(_isEnabled(tester, find.text('Forger')), isTrue);
   });
 
+  testWidgets(
+    'FT-031 AC-5 - Bundled engine copy in the indicator and Settings',
+    (tester) async {
+      await setWindow(tester);
+      const bundled = UpscaylDetected(
+        path: '/A/proxyforge.app/Contents/Helpers/realesrgan-ncnn-vulkan',
+        binaryPath: '/A/proxyforge.app/Contents/Helpers/realesrgan-ncnn-vulkan',
+        modelsDir: '/A/proxyforge.app/Contents/Resources/engine/models',
+        models: ['realesrgan-x4plus', 'realesrgan-x4plus-anime'],
+        bundled: true,
+      );
+      await _pumpState(
+        tester,
+        _idle.copyWith(
+          upscayl: bundled,
+          settings: const ForgeSettings(
+            outputDir: '/out',
+            model: 'realesrgan-x4plus',
+          ),
+        ),
+      );
+      expect(find.text("Moteur d'upscale intégré"), findsOneWidget);
+      expect(find.text('Upscayl détecté'), findsNothing);
+      expect(find.textContaining('Contents/Helpers'), findsNothing);
+
+      await _pumpState(
+        tester,
+        _idle.copyWith(
+          upscayl: bundled,
+          settingsOpen: true,
+          settings: const ForgeSettings(
+            outputDir: '/out',
+            model: 'realesrgan-x4plus',
+          ),
+        ),
+      );
+      expect(find.text("Intégré à l'application"), findsOneWidget);
+      expect(find.text('Détecté automatiquement'), findsOneWidget);
+      expect(find.textContaining('Contents/Helpers'), findsNothing);
+    },
+  );
+
   testWidgets('AC-2 - Missing Upscayl line', (tester) async {
     await setWindow(tester);
     await _pumpState(

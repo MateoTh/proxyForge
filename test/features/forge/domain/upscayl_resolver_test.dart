@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:proxyforge/features/forge/domain/bundled_engine.dart';
 import 'package:proxyforge/features/forge/domain/models/host_os.dart';
 import 'package:proxyforge/features/forge/domain/models/upscayl_status.dart';
 import 'package:proxyforge/features/forge/domain/ports/file_probe.dart';
@@ -49,12 +50,33 @@ const realModelNames = [
 const macBin = '/Applications/Upscayl.app/Contents/Resources/bin/upscayl-bin';
 const macModels = '/Applications/Upscayl.app/Contents/Resources/models';
 
-UpscaylResolver mac(FileProbe probe, {Map<String, String>? env}) =>
-    UpscaylResolver(
-      probe: probe,
-      os: HostOs.macos,
-      environment: env ?? const {'HOME': '/Users/me', 'PATH': '/usr/bin:/bin'},
-    );
+UpscaylResolver mac(
+  FileProbe probe, {
+  Map<String, String>? env,
+  EngineLocation? bundled,
+}) => UpscaylResolver(
+  probe: probe,
+  os: HostOs.macos,
+  environment: env ?? const {'HOME': '/Users/me', 'PATH': '/usr/bin:/bin'},
+  bundled: bundled,
+);
+
+const bundledBin =
+    '/Applications/proxyforge.app/Contents/Helpers/realesrgan-ncnn-vulkan';
+const bundledModels =
+    '/Applications/proxyforge.app/Contents/Resources/engine/models';
+const bundledLocation = EngineLocation(
+  binaryPath: bundledBin,
+  modelsDir: bundledModels,
+);
+const bundledModelFiles = [
+  'realesrgan-x4plus.param',
+  'realesrgan-x4plus.bin',
+  'realesrgan-x4plus-anime.param',
+  'realesrgan-x4plus-anime.bin',
+  'realesr-animevideov3-x2.param',
+  'realesr-animevideov3-x2.bin',
+];
 
 void main() {
   group('UpscaylResolver — macOS', () {
@@ -342,5 +364,71 @@ void main() {
         expect(status, const UpscaylMissing());
       },
     );
+  });
+
+  group('UpscaylResolver — moteur embarqué (FT-031)', () {
+    test('AC-2 - The bundled engine comes first, flagged bundled', () async {
+      final probe = FakeFileProbe(
+        files: {bundledBin, macBin},
+        dirs: {bundledModels: bundledModelFiles, macModels: realModels},
+      );
+
+      final status = await mac(probe, bundled: bundledLocation).detect();
+
+      expect(
+        status,
+        const UpscaylDetected(
+          path: bundledBin,
+          binaryPath: bundledBin,
+          modelsDir: bundledModels,
+          models: [
+            'realesr-animevideov3-x2',
+            'realesrgan-x4plus',
+            'realesrgan-x4plus-anime',
+          ],
+          bundled: true,
+        ),
+      );
+    });
+
+    test(
+      'AC-2 - Bundled binary without models falls back to Upscayl',
+      () async {
+        final probe = FakeFileProbe(
+          files: {bundledBin, macBin},
+          dirs: {macModels: realModels},
+        );
+
+        final status = await mac(probe, bundled: bundledLocation).detect();
+
+        expect(status, isA<UpscaylDetected>());
+        final d = status as UpscaylDetected;
+        expect(d.binaryPath, macBin);
+        expect(d.bundled, isFalse);
+      },
+    );
+
+    test('AC-2 - An override still wins over the bundled engine', () async {
+      final probe = FakeFileProbe(
+        files: {bundledBin, '/opt/up/bin/upscayl-bin'},
+        dirs: {bundledModels: bundledModelFiles, '/opt/up/models': realModels},
+      );
+
+      final status = await mac(
+        probe,
+        bundled: bundledLocation,
+      ).detect(override: '/opt/up/bin/upscayl-bin');
+
+      expect((status as UpscaylDetected).binaryPath, '/opt/up/bin/upscayl-bin');
+      expect(status.bundled, isFalse);
+    });
+
+    test('AC-2 - Nothing at all is still missing', () async {
+      final status = await mac(
+        FakeFileProbe(),
+        bundled: bundledLocation,
+      ).detect();
+      expect(status, const UpscaylMissing());
+    });
   });
 }

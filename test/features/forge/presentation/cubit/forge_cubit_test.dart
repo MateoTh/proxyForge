@@ -77,6 +77,26 @@ void main() {
     );
 
     blocTest<ForgeCubit, ForgeState>(
+      'FT-031 AC-3 - The bundled engine defaults to realesrgan-x4plus',
+      build: () => ForgeHarness(
+        upscayl: const UpscaylDetected(
+          path: '/A/proxyforge.app/Contents/Helpers/realesrgan-ncnn-vulkan',
+          binaryPath:
+              '/A/proxyforge.app/Contents/Helpers/realesrgan-ncnn-vulkan',
+          modelsDir: '/A/proxyforge.app/Contents/Resources/engine/models',
+          models: [
+            'realesr-animevideov3-x2',
+            'realesrgan-x4plus',
+            'realesrgan-x4plus-anime',
+          ],
+          bundled: true,
+        ),
+      ).build(),
+      act: (c) => c.start(),
+      verify: (c) => expect(c.state.settings.model, 'realesrgan-x4plus'),
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
       'AC-2 - Missing Upscayl blocks Forger until the user continues '
       'without upscale',
       build: () => ForgeHarness(upscayl: const UpscaylMissing()).build(),
