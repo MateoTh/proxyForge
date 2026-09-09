@@ -92,7 +92,9 @@ besoin, pas plus.
   échec du pipeline. Un seul appel `upscayl-bin -i raw -o upscaled …` pour
   tout le lot, dans un dossier de travail temporaire toujours supprimé. Sa
   **progression** se lit sur stderr (`NN.NN%` par image, `Upscayled
-  Successfully!`) → `UpscaleProgress(done, total, fraction)` (FT-014).
+  Successfully!`) → `UpscaleProgress(done, total, fraction)` (FT-014). Les
+  sorties sont **déposées dans un cache persistant** par modèle et facteur
+  (FT-018) : un run suivant n'upscale que les images manquantes.
 - **Annulation** : `ForgeOrchestrator` est un `StreamController` (pas un
   `async*`) pour pouvoir tuer le processus d'upscale sur `onCancel`.
 - **Upscayl est détecté, jamais embarqué** (AGPL ; téléchargement à la demande
@@ -144,3 +146,4 @@ Entitlement macOS `network.client`. Rien d'autre sans spec.
 | Planches recto-verso minimales (DFC regroupées, page verso seulement si nécessaire, `duplexPageCount` / `duplexPages`, détail « recto-verso p. 1–N ») | FT-015 |
 | Feuille coupée en deux (`PaperSize.half`, `PageGrid.split`, A3 = deux A4, Tabloid = deux Letter, trait central) | FT-016 |
 | Conseil de remplissage (`SheetFill`, `PrintPlan.fill`, `ForgeWarnings.sheetFill`, section « Dernière feuille incomplète ») | FT-017 |
+| Cache persistant des images upscalées (`UpscaleCache`, `DiskUpscaleCache` par modèle/facteur, `CompositeCacheInspector`) | FT-018 |
