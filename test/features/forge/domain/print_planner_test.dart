@@ -486,7 +486,7 @@ void main() {
       cutMarks: CutMarks.back,
     );
 
-    test('AC-1 - Two short marks per card corner, in the bleed gutter, deduplicated', () {
+    test('AC-1 - Two short marks per card corner, inside the card, 2.5 mm', () {
       final (entries, resolved) = deck(4);
 
       final plan = planner.plan(
@@ -498,26 +498,28 @@ void main() {
 
       // A4 1 mm : origine (7.5, 13.5) ; carte (0,0) = (8.5, 14.5)-(71.5, 102.5).
       final marks = plan.pages.single.cornerMarks;
-      expect(marks, hasLength(26), reason: '4 × 8 − 6 partagés');
+      expect(marks, hasLength(32), reason: '4 × 8, rien de partagé à 1 mm');
       expect(
         marks,
         containsAll(const [
-          CutSegment(PointMm(6.5, 14.5), PointMm(8.5, 14.5)),
-          CutSegment(PointMm(8.5, 12.5), PointMm(8.5, 14.5)),
-          CutSegment(PointMm(71.5, 14.5), PointMm(73.5, 14.5)),
-          CutSegment(PointMm(71.5, 12.5), PointMm(71.5, 14.5)),
-          CutSegment(PointMm(8.5, 102.5), PointMm(8.5, 104.5)),
+          CutSegment(PointMm(8.5, 14.5), PointMm(11, 14.5)),
+          CutSegment(PointMm(8.5, 14.5), PointMm(8.5, 17)),
+          CutSegment(PointMm(69, 14.5), PointMm(71.5, 14.5)),
+          CutSegment(PointMm(71.5, 14.5), PointMm(71.5, 17)),
+          CutSegment(PointMm(8.5, 100), PointMm(8.5, 102.5)),
         ]),
       );
-      expect(marks.toSet(), hasLength(26), reason: 'aucun doublon');
+      expect(marks.toSet(), hasLength(32), reason: 'aucun doublon');
 
+      // À 0 mm, les cartes contiguës partagent le trait de leur bord commun.
+      final (entries3, resolved3) = deck(3);
       final flat = planner.plan(
-        entries: entries,
-        resolved: resolved,
-        images: images(resolved.values),
+        entries: entries3,
+        resolved: resolved3,
+        images: images(resolved3.values),
         settings: a4Simplex1.copyWith(bleed: Bleed.none),
       );
-      expect(flat.pages.single.cornerMarks, isEmpty);
+      expect(flat.pages.single.cornerMarks, hasLength(20));
     });
 
     test('AC-2 - Corner marks follow the cut-marks setting', () {
@@ -531,10 +533,10 @@ void main() {
 
       final back = run(CutMarks.back);
       expect(back.pages[0].cornerMarks, isEmpty);
-      expect(back.pages[1].cornerMarks, hasLength(26));
+      expect(back.pages[1].cornerMarks, hasLength(32));
       expect(run(CutMarks.both).pages.map((p) => p.cornerMarks.length), [
-        26,
-        26,
+        32,
+        32,
       ]);
       expect(
         run(CutMarks.none).pages.map((p) => p.cornerMarks),

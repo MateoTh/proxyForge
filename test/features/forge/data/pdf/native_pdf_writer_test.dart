@@ -119,9 +119,9 @@ void main() {
     expect(count(text, RegExp(r' re\nf\b')), 6);
     expect(count(text, '(Verso) Tj'), 1);
     // Traits de coupe au verso seulement : A4 1 mm 3 × 3 → 12 + 12 segments
-    // de marge, plus les traits de coin (FT-013) : 3 cartes → 3 × 8 − 4
-    // partagés = 20, tracés deux fois (halo blanc puis noir) → 24 + 40.
-    expect(count(text, RegExp(r' l\nS\b')), 64);
+    // de marge, plus les traits de coin intérieurs (FT-013) : 3 cartes × 8,
+    // tracés deux fois (halo blanc puis noir) → 24 + 48.
+    expect(count(text, RegExp(r' l\nS\b')), 72);
     expect(count(text, '\n1 G\n'), 1, reason: 'halo blanc, page verso');
     expect(count(text, '\n0.750 w\n'), 1);
     expect(count(text, '\n0.250 w\n'), 2, reason: 'marges puis coins');
