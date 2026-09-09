@@ -24,8 +24,9 @@ void main() {
         set: 'isd',
         number: '51',
       );
+      const ringLine = DeckEntry(qty: 1, name: 'Sol Ring');
       final ring = ResolvedCard(
-        key: const CardKey('name-sol-ring'),
+        key: ringLine.key,
         name: 'Sol Ring',
         faces: [face(FaceSide.front)],
         set: 'c21',
@@ -77,7 +78,7 @@ void main() {
           faces: [face(FaceSide.front)],
         );
         final bare = ResolvedCard(
-          key: const CardKey('name-sol-ring'),
+          key: const DeckEntry(qty: 1, name: 'Sol Ring').key,
           name: 'Sol Ring',
           faces: [face(FaceSide.front)],
         );
