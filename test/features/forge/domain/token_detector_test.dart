@@ -82,6 +82,27 @@ void main() {
     expect(parts, [treasure]);
   });
 
+  test('FT-023 AC-8 - creators maps a token name to the cards citing it', () {
+    final dockside = ResolvedCard(
+      key: const CardKey('2x2-107'),
+      name: 'Dockside Extortionist',
+      faces: [CardFace(side: FaceSide.front, imageUrl: _url)],
+      parts: const [treasure],
+    );
+    final creators = detector.creators([
+      resolvedFixture('parts_prosperous_innkeeper'),
+      dockside,
+      resolvedFixture('parts_delver_of_secrets'),
+    ]);
+
+    expect(creators['Treasure'], {
+      const CardKey('afr-200'),
+      const CardKey('2x2-107'),
+    });
+    expect(creators.containsKey('Innistrad Checklist'), isFalse);
+    expect(creators.containsKey('Prosperous Innkeeper'), isFalse);
+  });
+
   test('FT-020 AC-2 - meld parts and cards without parts give nothing', () {
     final meldy = ResolvedCard(
       key: CardKey('emn-130a'),

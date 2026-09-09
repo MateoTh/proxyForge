@@ -220,6 +220,59 @@ void main() {
     ]);
   });
 
+  group('FT-023 AC-2 - Backs of pairs are resolved like cards', () {
+    Map<String, Object?> token(String name) {
+      for (final c in scryfallFixture('collection_tokens')['data'] as List) {
+        final card = (c as Map).cast<String, Object?>();
+        if (card['name'] == name) return card;
+      }
+      throw StateError(name);
+    }
+
+    const pair = DeckEntry(
+      qty: 2,
+      name: 'Treasure',
+      setCode: 'tafr',
+      number: '15',
+      back: CardRef(name: 'Soldier', setCode: 'tmkc', number: '3'),
+    );
+
+    test('both halves are requested and resolved', () async {
+      final g = FakeGateway([
+        CollectionResponse(
+          cards: [token('Treasure'), token('Soldier')],
+          notFound: const [],
+        ),
+      ]);
+
+      final result = await resolver(g).resolve([pair]);
+
+      expect(g.received.single, const [
+        SetNumberIdentifier(set: 'tafr', number: '15'),
+        SetNumberIdentifier(set: 'tmkc', number: '3'),
+      ]);
+      expect(result.resolved.keys, [
+        const CardKey('tafr-15'),
+        const CardKey('tmkc-3'),
+      ]);
+      expect(result.resolved[const CardKey('tmkc-3')]!.name, 'Soldier');
+      expect(result.notFound, isEmpty);
+    });
+
+    test('a missing back is reported, the front still resolves', () async {
+      final g = FakeGateway([
+        CollectionResponse(cards: [token('Treasure')], notFound: const []),
+      ]);
+
+      final result = await resolver(g).resolve([pair]);
+
+      expect(result.resolved.keys, [const CardKey('tafr-15')]);
+      expect(result.notFound, const [
+        NotFoundCard(name: 'Soldier', setCode: 'tmkc', number: '3'),
+      ]);
+    });
+  });
+
   test('AC-8 - Gateway errors propagate untouched', () async {
     final g = FakeGateway(
       const [],

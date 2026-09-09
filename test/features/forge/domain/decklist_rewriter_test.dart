@@ -50,6 +50,23 @@ void main() {
       );
     });
 
+    test('FT-023 AC-1 - A pair line is left untouched', () {
+      const text =
+          '1 Treasure (TAFR) 15\n// Jetons\n2 Treasure (TAFR) 15 // Soldier (TMKC) 3\n';
+
+      final out = rewriteDecklist(
+        text,
+        key: const CardKey('tafr-15'),
+        set: 'txln',
+        number: '7',
+      );
+
+      expect(
+        out,
+        '1 Treasure (TXLN) 7\n// Jetons\n2 Treasure (TAFR) 15 // Soldier (TMKC) 3\n',
+      );
+    });
+
     test('AC-5 - Unknown key changes nothing', () {
       const text = '1 Sol Ring (C21) 263\nSideboard\n';
       expect(

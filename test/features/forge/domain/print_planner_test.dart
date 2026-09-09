@@ -769,6 +769,61 @@ void main() {
     );
   });
 
+  group('Jetons recto-verso (FT-023)', () {
+    test('AC-5 - A pair prints the back token on the mirrored back slot', () {
+      final bolt = card('2ed-162', 'Bolt');
+      final treasure = ResolvedCard(
+        key: const CardKey('tafr-15'),
+        name: 'Treasure',
+        faces: [face(FaceSide.front)],
+        kind: CardKind.token,
+      );
+      final soldier = ResolvedCard(
+        key: const CardKey('tmkc-3'),
+        name: 'Soldier',
+        faces: [face(FaceSide.front)],
+        kind: CardKind.token,
+        borderColor: BorderColor.white,
+      );
+      final resolved = {
+        bolt.key: bolt,
+        treasure.key: treasure,
+        soldier.key: soldier,
+      };
+      final entries = [
+        entry(1, '2ed-162', 'Bolt'),
+        const DeckEntry(
+          qty: 1,
+          name: 'Treasure',
+          setCode: 'tafr',
+          number: '15',
+          back: CardRef(name: 'Soldier', setCode: 'tmkc', number: '3'),
+        ),
+      ];
+
+      final plan = planner.plan(
+        entries: entries,
+        resolved: resolved,
+        images: images(resolved.values),
+        settings: a4Duplex.copyWith(backImagePath: null),
+      );
+
+      expect(plan.cardCount, 2);
+      expect(plan.duplexPageCount, 2);
+      final front = plan.pages[0];
+      final back = plan.pages[1];
+      // FT-015 : l'exemplaire à dos passe en tête de planche.
+      expect(front.slots.map((s) => s.imagePath), [
+        '/c/tafr-15.png',
+        '/c/2ed-162.png',
+      ]);
+      final mirrored = slotAt(back, 2, 0);
+      expect(mirrored.imagePath, '/c/tmkc-3.png');
+      expect(mirrored.bleedColor, BorderColor.white);
+      expect(slotAt(back, 1, 0).imagePath, isNull, reason: 'Bolt has no back');
+    });
+  });
+
   group('Remplissage de la dernière feuille (FT-017)', () {
     test('AC-1 - PrintPlan.fill counts free slots on the last sheet', () {
       final noBack = a4Duplex.copyWith(backImagePath: null);

@@ -53,6 +53,37 @@ void main() {
       );
     });
 
+    test('FT-023 AC-7 - A pair is exported as « A (SET) n // B (SET) n »', () {
+      final soldier = ResolvedCard(
+        key: const CardKey('tmkc-3'),
+        name: 'Soldier',
+        faces: [face(FaceSide.front)],
+        set: 'tmkc',
+        number: '3',
+        kind: CardKind.token,
+      );
+      const pair = DeckEntry(
+        qty: 2,
+        name: 'Treasure',
+        setCode: 'tafr',
+        number: '15',
+        back: CardRef(name: 'Soldier', setCode: 'tmkc', number: '3'),
+        section: DeckSection.tokens,
+      );
+      final text = printedDecklist(
+        [boltLine, pair, treasureLine],
+        {bolt.key: bolt, treasure.key: treasure, soldier.key: soldier},
+      );
+      expect(
+        text,
+        '4 Lightning Bolt (2ED) 162\n'
+        '\n'
+        '// Jetons\n'
+        '2 Treasure (TAFR) 15 // Soldier (TMKC) 3\n'
+        '1 Treasure (TAFR) 15\n',
+      );
+    });
+
     test('AC-4 - Partition follows the resolved kind, not the entry section', () {
       // Le jeton écrit avant les cartes, sans section : il finit quand même
       // sous // Jetons ; une vraie carte écrite sous // Jetons reste une carte.

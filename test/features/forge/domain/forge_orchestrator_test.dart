@@ -72,6 +72,36 @@ final treasure = ResolvedCard(
   kind: CardKind.token,
 );
 
+const soldierPart = RelatedPart(
+  id: '3a14b1a7-812b-49d5-80ff-47b7ffdb4678',
+  name: 'Soldier',
+  typeLine: 'Token Creature — Soldier',
+  component: 'token',
+);
+
+/// Sol Ring qui cite le jeton Soldier (FT-023 : deux créateurs distincts).
+final ringWithParts = ResolvedCard(
+  key: const CardKey('c21-263'),
+  name: 'Sol Ring',
+  faces: [
+    CardFace(side: FaceSide.front, imageUrl: Uri.parse('https://c/r.png')),
+  ],
+  oracleId: 'ring-oracle',
+  parts: const [soldierPart],
+);
+
+final soldier = ResolvedCard(
+  key: const CardKey('tmkc-3'),
+  name: 'Soldier',
+  faces: [
+    CardFace(side: FaceSide.front, imageUrl: Uri.parse('https://c/s.png')),
+  ],
+  oracleId: 'soldier-oracle',
+  set: 'tmkc',
+  number: '3',
+  kind: CardKind.token,
+);
+
 ResolveResult only(ResolvedCard c) =>
     ResolveResult(resolved: {c.key: c}, notFound: const []);
 
@@ -895,5 +925,92 @@ void main() {
         expect(rig.zip.writes, 0);
       },
     );
+  });
+
+  group('Jetons recto-verso (FT-023)', () {
+    const twoCards = '4 Lightning Bolt (2ED) 162\n1 Sol Ring (C21) 263';
+    final existing = {
+      '/work/upscaled/2ed-162.png',
+      '/work/upscaled/c21-263.png',
+      '/work/upscaled/tafr-15.png',
+      '/work/upscaled/tmkc-3.png',
+    };
+
+    test(
+      'AC-8 - Tokens from different cards are paired automatically',
+      () async {
+        final rig = Rig(
+          resolver: FakeResolver(
+            result: ResolveResult(
+              resolved: {
+                boltWithParts.key: boltWithParts,
+                ringWithParts.key: ringWithParts,
+              },
+              notFound: const [],
+            ),
+          ),
+          tokenResolver: FakeTokenResolver(tokens: [treasure, soldier]),
+          upscaledExisting: existing,
+        );
+
+        final events = await rig.run(request(text: twoCards));
+
+        expect(events.whereType<ResolveCompleted>().single.tokenCount, 2);
+        expect(
+          rig.text.writes.single.$2,
+          [
+            '4 Lightning Bolt (2ED) 162',
+            '1 Sol Ring (C21) 263',
+            '',
+            '// Jetons',
+            '1 Treasure (TAFR) 15 // Soldier (TMKC) 3',
+            '',
+          ].join('\n'),
+        );
+        final names = rig.zip.entries!.map((z) => z.arcname).toList();
+        expect(names, contains('Treasure.png'));
+        expect(names, contains('Treasure (back).png'));
+        expect(names, isNot(contains('Soldier.png')));
+        expect(
+          rig.zip.entries!
+              .singleWhere((z) => z.arcname == 'Treasure (back).png')
+              .sourcePath,
+          '/ucache/upscayl-standard-4x-x2/tmkc-3.png',
+        );
+        final plan = rig.pdf.plan!;
+        expect(
+          plan.cardCount,
+          6,
+          reason: '4 Bolt + Sol Ring + une carte paire',
+        );
+        expect(plan.duplexPageCount, 2);
+      },
+    );
+
+    test('AC-8 - Tokens from the same card stay single-sided', () async {
+      final boltBoth = ResolvedCard(
+        key: boltWithParts.key,
+        name: boltWithParts.name,
+        faces: boltWithParts.faces,
+        oracleId: 'bolt-oracle',
+        parts: const [treasurePart, soldierPart],
+      );
+      final rig = Rig(
+        resolver: FakeResolver(result: only(boltBoth)),
+        tokenResolver: FakeTokenResolver(tokens: [treasure, soldier]),
+        upscaledExisting: existing,
+      );
+
+      final events = await rig.run();
+
+      expect(events.whereType<ResolveCompleted>().single.tokenCount, 2);
+      expect(
+        rig.text.writes.single.$2,
+        '4 Lightning Bolt (2ED) 162\n\n// Jetons\n1 Treasure (TAFR) 15\n1 Soldier (TMKC) 3\n',
+      );
+      final names = rig.zip.entries!.map((z) => z.arcname).toList();
+      expect(names, containsAll(['Treasure.png', 'Soldier.png']));
+      expect(rig.pdf.plan!.duplexPageCount, 0);
+    });
   });
 }

@@ -146,6 +146,38 @@ void main() {
       ]);
     });
 
+    test('FT-023 AC-6 - A pair writes the back token under the front name', () {
+      const pair = DeckEntry(
+        qty: 2,
+        name: 'Treasure',
+        setCode: 'tafr',
+        number: '15',
+        back: CardRef(name: 'Soldier', setCode: 'tmkc', number: '3'),
+      );
+      final treasure = card('tafr-15', 'Treasure');
+      final soldier = card('tmkc-3', 'Soldier');
+
+      final plan = planner.plan(
+        entries: [pair],
+        resolved: {treasure.key: treasure, soldier.key: soldier},
+        images: images([treasure, soldier]),
+        backSuffix: ' (back)',
+      );
+
+      expect(plan, const [
+        ZipEntry(arcname: 'Treasure [1].png', sourcePath: '/c/tafr-15.png'),
+        ZipEntry(
+          arcname: 'Treasure [1] (back).png',
+          sourcePath: '/c/tmkc-3.png',
+        ),
+        ZipEntry(arcname: 'Treasure [2].png', sourcePath: '/c/tafr-15.png'),
+        ZipEntry(
+          arcname: 'Treasure [2] (back).png',
+          sourcePath: '/c/tmkc-3.png',
+        ),
+      ]);
+    });
+
     test('AC-3 - Unresolved entries are skipped', () {
       const found = DeckEntry(
         qty: 1,

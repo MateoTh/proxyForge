@@ -181,6 +181,43 @@ void main() {
       );
     });
 
+    group('Paires « A // B » (FT-023)', () {
+      test('AC-1 - A line with two (SET) n° halves is a token pair', () {
+        final result = parser.parse(
+          '2x Treasure (TAFR) 15 // Soldier (TMKC) 3',
+        );
+
+        expect(result.unrecognized, isEmpty);
+        expect(
+          result.entries.single,
+          const DeckEntry(
+            qty: 2,
+            name: 'Treasure',
+            setCode: 'tafr',
+            number: '15',
+            back: CardRef(name: 'Soldier', setCode: 'tmkc', number: '3'),
+          ),
+        );
+        expect(result.entries.single.key, const CardKey('tafr-15'));
+        expect(result.entries.single.backKey, const CardKey('tmkc-3'));
+      });
+
+      test('AC-1 - Names containing // stay single cards', () {
+        final result = parser.parse(
+          '1 Wicked // Cursed (TWOE) 17\n1 Fire // Ice (APC) 128\n1 Treasure // Soldier',
+        );
+
+        expect(result.entries.map((e) => e.name), [
+          'Wicked // Cursed',
+          'Fire // Ice',
+          'Treasure // Soldier',
+        ]);
+        expect(result.entries.every((e) => e.back == null), isTrue);
+        expect(result.entries[0].setCode, 'twoe');
+        expect(result.entries[2].backKey, isNull);
+      });
+    });
+
     test('AC-1..4 - The reference decklist parses without rejects', () {
       final text = referenceDecklist();
       final expectedLines = text
