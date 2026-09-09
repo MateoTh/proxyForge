@@ -67,6 +67,28 @@ void main() {
       );
     });
 
+    test('FT-026 AC-2 - Export suffixes survive the rewrite', () {
+      const text = '1x Sol Ring (msc) 212 [Ramp]\n1 Island (mh2) 483 *F*';
+
+      final out = rewriteDecklist(
+        text,
+        key: const CardKey('msc-212'),
+        set: 'c21',
+        number: '263',
+      );
+
+      expect(out, '1x Sol Ring (C21) 263 [Ramp]\n1 Island (mh2) 483 *F*');
+      expect(
+        rewriteDecklist(
+          '1 Island (mh2) 483 *F* [Land]',
+          key: const CardKey('mh2-483'),
+          set: 'hob',
+          number: '190',
+        ),
+        '1 Island (HOB) 190 *F* [Land]',
+      );
+    });
+
     test('AC-5 - Unknown key changes nothing', () {
       const text = '1 Sol Ring (C21) 263\nSideboard\n';
       expect(

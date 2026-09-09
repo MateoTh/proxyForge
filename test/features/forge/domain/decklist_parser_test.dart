@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:proxyforge/features/forge/domain/decklist_parser.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
@@ -215,6 +217,90 @@ void main() {
         expect(result.entries.every((e) => e.back == null), isTrue);
         expect(result.entries[0].setCode, 'twoe');
         expect(result.entries[2].backKey, isNull);
+      });
+    });
+
+    group('Suffixes d\'export (FT-026)', () {
+      test('AC-1 - Archidekt categories and Moxfield flags are ignored', () {
+        final result = parser.parse(
+          '1x Sol Ring (msc) 212 [Ramp]\n'
+          '1x Garland, Royal Kidnapper (fic) 442 [Commander{top}]\n'
+          '1x Desertion (plst) CN2-107 [Removal]\n'
+          '1 Sol Ring [Ramp]\n'
+          '1 Sol Ring (C21) 263 *F*\n'
+          '2 Island (MH2) 483 *F* [Land]\n'
+          '1 Treasure (TAFR) 15 // Soldier (TMKC) 3 [Jetons]',
+        );
+
+        expect(result.unrecognized, isEmpty);
+        expect(result.entries, [
+          const DeckEntry(
+            qty: 1,
+            name: 'Sol Ring',
+            setCode: 'msc',
+            number: '212',
+          ),
+          const DeckEntry(
+            qty: 1,
+            name: 'Garland, Royal Kidnapper',
+            setCode: 'fic',
+            number: '442',
+          ),
+          const DeckEntry(
+            qty: 1,
+            name: 'Desertion',
+            setCode: 'plst',
+            number: 'CN2-107',
+          ),
+          const DeckEntry(qty: 1, name: 'Sol Ring'),
+          const DeckEntry(
+            qty: 1,
+            name: 'Sol Ring',
+            setCode: 'c21',
+            number: '263',
+          ),
+          const DeckEntry(
+            qty: 2,
+            name: 'Island',
+            setCode: 'mh2',
+            number: '483',
+          ),
+          const DeckEntry(
+            qty: 1,
+            name: 'Treasure',
+            setCode: 'tafr',
+            number: '15',
+            back: CardRef(name: 'Soldier', setCode: 'tmkc', number: '3'),
+          ),
+        ]);
+      });
+
+      test('AC-1 - A real Archidekt export is fully recognized', () {
+        final text = File('test/fixtures/decklists/archidekt.txt')
+            .readAsStringSync();
+
+        final result = parser.parse(text);
+
+        expect(result.unrecognized, isEmpty);
+        expect(result.entries, hasLength(76));
+        expect(result.entries.fold(0, (s, e) => s + e.qty), 100);
+        expect(
+          result.entries.every((e) => e.setCode != null && e.number != null),
+          isTrue,
+        );
+        final island = result.entries.firstWhere(
+          (e) => e.name == 'Island' && e.setCode == 'mh2',
+        );
+        expect(island.qty, 12);
+        expect(island.number, '483');
+        final garland = result.entries.firstWhere(
+          (e) => e.name == 'Garland, Royal Kidnapper',
+        );
+        expect((garland.setCode, garland.number), ('fic', '442'));
+        final desertion = result.entries.firstWhere(
+          (e) => e.name == 'Desertion',
+        );
+        expect((desertion.setCode, desertion.number), ('plst', 'CN2-107'));
       });
     });
 
