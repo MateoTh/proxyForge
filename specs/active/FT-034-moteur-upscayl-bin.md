@@ -1,7 +1,7 @@
 ---
 id: FT-034
 title: "Moteur d'upscale : embarquer upscayl-bin (AGPL, à jour) à la place du binaire Real-ESRGAN 2022 qui corrompt les images"
-status: approved
+status: done
 priority: critical
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-031 (moteur embarqué : binaire remplacé)"
 created: 2026-09-09
 updated: 2026-09-09
 started: 2026-09-09
-completed:
+completed: 2026-09-09
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P7
 ---
 
 # FT-034 : Embarquer upscayl-bin (moteur à jour)
@@ -75,10 +75,10 @@ l'architecture moteur (FT-031/FT-033) :
 
 ## Critères d'acceptation
 
-- [ ] AC-1 `bundledEngine` : les chemins portent `upscayl-bin` (macOS Helpers, Windows engine) ; Linux/hors bundle → `null`.
-- [ ] AC-2 Suite verte : `EngineDetector`, cubit, orchestrateur (chemins de job `upscayl-bin`), page inchangés en comportement.
-- [ ] AC-3 Build + visuel : `flutter build macos` embarque `Contents/Helpers/upscayl-bin` (universel, signé) ; lancé depuis le bundle sur `Kambal`, la sortie est **visuellement correcte** (capture attestée dans la QA).
-- [ ] AC-4 Licences : `third_party/engine/licenses/` contient la licence AGPL d'`upscayl-bin`, la BSD des modèles, et un `NOTICE` d'offre de source ; README/AGENTS le mentionnent.
+- [x] AC-1 `bundledEngine` : les chemins portent `upscayl-bin` (macOS Helpers, Windows engine) ; Linux/hors bundle → `null`.
+- [x] AC-2 Suite verte : `EngineDetector`, cubit, orchestrateur (chemins de job `upscayl-bin`), page inchangés en comportement.
+- [x] AC-3 Build + visuel : `flutter build macos` embarque `Contents/Helpers/upscayl-bin` (universel, signé) ; lancé depuis le bundle sur `Kambal`, la sortie est **visuellement correcte** (capture attestée dans la QA).
+- [x] AC-4 Licences : `third_party/engine/licenses/` contient la licence AGPL d'`upscayl-bin`, la BSD des modèles, et un `NOTICE` d'offre de source ; README/AGENTS le mentionnent.
 
 ## Journal de pivot
 
@@ -95,15 +95,40 @@ l'architecture moteur (FT-031/FT-033) :
 
 ## Validation finale / preuves
 
-- [ ] `dart format .` / `flutter analyze` / `flutter test` (codes de sortie vérifiés)
-- [ ] `flutter build macos --debug` + moteur embarqué exécuté **et image inspectée**
-- [ ] QA exécutée
+- [x] `dart format .` / `flutter analyze` / `flutter test` (codes de sortie vérifiés)
+- [x] `flutter build macos --debug` + moteur embarqué exécuté **et image inspectée**
+- [x] QA exécutée
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-09-09 | GO | aucun — 4/4 ACs, 349 tests verts, analyze clean, build macOS vert, `upscayl-bin` universel signé dans le bundle, **image de Kambal inspectée depuis le bundle = correcte** (codes 0/0/0) | `4c5fa35` |
+
+### Preuves collées
+
+```
+$ flutter analyze ; echo $?
+No issues found!
+0
+$ flutter test --timeout 30s ; echo $?
+00:06 +349: All tests passed!
+0
+$ flutter build macos --debug ; echo $?
+✓ Built build/macos/Build/Products/Debug/proxyforge.app
+0
+$ file proxyforge.app/Contents/Helpers/upscayl-bin
+Mach-O universal binary [x86_64] [arm64]
+$ codesign -v --deep --strict proxyforge.app  → OK
+$ ls proxyforge.app/Contents/Resources/engine/licenses
+LICENSE-Real-ESRGAN-models-BSD-3.txt  LICENSE-upscayl-bin-AGPL-3.0.txt  NOTICE.txt
+$ proxyforge.app/Contents/Helpers/upscayl-bin -i kambal.png -o out -n realesrgan-x4plus -s 2 -m .../engine/models -f png
+🙌 Upscayled Successfully!   → 1488×2080, image visuellement CORRECTE (inspectée)
+```
+
+Comparaison au banc : même image, même modèle — binaire MIT 2022 = tuiles
+décalées ; `upscayl-bin` = propre. La dette de vérification visuelle de FT-031
+est levée : on a regardé l'image.
 
 ## Hors scope
 
