@@ -15,7 +15,10 @@ sdd_pipeline: proxyforge-sdd
 phase: P7
 ---
 
-# FT-032 : Retrait de la détection d'Upscayl
+# FT-033 : Retrait de la détection d'Upscayl
+
+> Renuméroté FT-032 → FT-033 le 2026-09-09 : FT-032 pris par « Réglages v2 »
+> (autre session, fusionné dans `main` en premier). Réconcilié par fusion.
 
 ## Contexte
 
@@ -113,6 +116,7 @@ Ce qui **ne bouge pas** : l'action d'upscaler (`Scale`, `UpscaleJob`,
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
 | 2026-09-09 | GO | aucun — 5/5 ACs, 346 tests verts, analyze clean, build macOS vert, grep `Upscayl` sur `lib/` = 0 symbole (codes de sortie 0/0/0) | `c34f6ca` |
+| 2026-09-09 | GO (après réconciliation) | aucun — fusion de `main` (Réglages v2 FT-032) : onglet Installation adapté « MOTEUR D’UPSCALE » sans choix manuel ; 349 tests verts, analyze clean, build macOS vert (codes 0/0/0) | `127f3b9` |
 
 ### Preuves collées
 
