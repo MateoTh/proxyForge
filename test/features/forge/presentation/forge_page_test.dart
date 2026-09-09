@@ -575,21 +575,21 @@ void main() {
     await tester.pumpWidget(_app(cubit));
     await tester.pump();
 
-    expect(find.text('Sortie'), findsNothing);
+    expect(find.text('SORTIE'), findsNothing);
     await tester.tap(find.text('Réglages…'));
     await tester.pumpAndSettle();
 
-    // Réglages v2 (FT-031, refs/reglages-v2) : panneau 480, onglet Deck.
+    // Réglages v2 (FT-032, refs/reglages-v2) : panneau 480, onglet Deck.
     expect(tester.getSize(find.byType(SettingsPanel)).width, 480);
     for (final copy in [
       'Réglages',
       'Deck',
       'Installation',
-      'Sortie',
+      'SORTIE',
       'ZIP Proxxied',
       'PDF imprimable',
       'Le ZIP s’importe dans Proxxied ; le PDF s’imprime à 100 % sans autre outil.',
-      'Impression',
+      'IMPRESSION',
       'Papier',
       'A3',
       'Fond perdu',
@@ -607,7 +607,7 @@ void main() {
       'Verso',
       'Aucun',
       'Bord long : le pli de votre imprimante · Recto : on découpe côté image.',
-      'Dos de carte',
+      'DOS DE CARTE',
       'Aucune',
       'Classique',
       'Classique uni',
@@ -620,10 +620,10 @@ void main() {
     // « Les deux » : segment de Sortie (ZIP + PDF) et de Traits de coupe.
     expect(find.text('Les deux'), findsNWidgets(2));
     for (final copy in [
-      'Format de la face arrière',
-      'Cache',
-      'Upscayl',
-      'Dossier de sortie',
+      'FORMAT DE LA FACE ARRIÈRE',
+      'CACHE',
+      'UPSCAYL',
+      'DOSSIER DE SORTIE',
       'Image de dos',
       'Choisir…',
     ]) {
@@ -635,17 +635,17 @@ void main() {
     );
     await tester.pumpAndSettle();
     for (final copy in [
-      'Dossier de sortie',
+      'DOSSIER DE SORTIE',
       '/out',
       'Modifier…',
-      'Upscayl',
+      'UPSCAYL',
       'Détecté automatiquement',
       'Choisir manuellement…',
-      'Cache',
+      'CACHE',
       '~/Library/Caches/proxyforge',
       '1,3\u00a0Go · 412 images',
       'Vider le cache',
-      'Format de la face arrière',
+      'FORMAT DE LA FACE ARRIÈRE',
       'Suffixe',
       'Kambal, Profiteering Mayor [2] (back).png',
       'Convention attendue par Proxxied non confirmée.',
@@ -657,7 +657,7 @@ void main() {
       findsNWidgets(2),
       reason: 'indicator + settings panel',
     );
-    expect(find.text('Sortie'), findsNothing);
+    expect(find.text('SORTIE'), findsNothing);
     expect(find.text('Aperçu'), findsNothing, reason: 'libellé retiré en v2');
 
     await tester.enterText(find.byKey(ForgeKeys.suffixField), '_back');
@@ -669,7 +669,7 @@ void main() {
 
     await tester.tap(find.byKey(ForgeKeys.settingsClose));
     await tester.pumpAndSettle();
-    expect(find.text('Format de la face arrière'), findsNothing);
+    expect(find.text('FORMAT DE LA FACE ARRIÈRE'), findsNothing);
     expect(find.text('Deck'), findsNothing);
   });
 
@@ -737,7 +737,7 @@ void main() {
         find.text('Aucune — les emplacements sans verso restent vides.'),
         findsNothing,
       );
-      expect(opacityOf(tester, 'Dos de carte'), 0.45);
+      expect(opacityOf(tester, 'DOS DE CARTE'), 0.45);
     });
 
     testWidgets('AC-1 - ZIP only greys the whole Impression section', (
@@ -750,8 +750,8 @@ void main() {
       await tester.pump();
 
       expect(cubit.state.settings.output, OutputKind.zip);
-      expect(opacityOf(tester, 'Impression'), 0.45);
-      expect(opacityOf(tester, 'Dos de carte'), 0.45);
+      expect(opacityOf(tester, 'IMPRESSION'), 0.45);
+      expect(opacityOf(tester, 'DOS DE CARTE'), 0.45);
       expect(
         find.text('Sans PDF, les réglages d’impression ne s’appliquent pas.'),
         findsOneWidget,
@@ -794,6 +794,9 @@ void main() {
           reason: 'aucune note pour une image personnalisée',
         );
 
+        // La ligne du fichier est en bas du panneau : la faire défiler.
+        await tester.ensureVisible(find.byKey(ForgeKeys.backImageClear));
+        await tester.pump();
         await tester.tap(find.byKey(ForgeKeys.backImageClear));
         await tester.pump();
         expect(cubit.state.settings.print.backImagePath, isNull);
@@ -801,7 +804,7 @@ void main() {
       },
     );
 
-    testWidgets('FT-031 AC-3 - Built-in back presets in the Dos de carte row', (
+    testWidgets('FT-032 AC-3 - Built-in back presets in the Dos de carte row', (
       tester,
     ) async {
       final h = ForgeHarness();

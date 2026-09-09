@@ -317,7 +317,7 @@ void main() {
     });
   });
 
-  group('Réglages v2 (FT-031)', () {
+  group('Réglages v2 (FT-032)', () {
     test('AC-4 - printNote combines duplex and cut marks', () {
       expect(
         printNote(Duplex.longEdge, CutMarks.front),

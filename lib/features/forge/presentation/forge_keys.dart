@@ -23,6 +23,11 @@ abstract final class ForgeKeys {
   static const revealPdf = Key('forge.revealPdf');
   static const openPdf = Key('forge.openPdf');
 
+  // FT-032 — Réglages v2
+  static Key settingsTab(Object tab) => segment(tab);
+  static Key backPreset(Object preset) => Key('forge.back.$preset');
+  static const backNone = Key('forge.back.none');
+
   // FT-022 — section Jetons
   static const tokenCheckAll = Key('forge.tokens.checkAll');
   static const tokenUncheckAll = Key('forge.tokens.uncheckAll');

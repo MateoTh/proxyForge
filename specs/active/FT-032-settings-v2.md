@@ -1,5 +1,5 @@
 ---
-id: FT-031
+id: FT-032
 title: "Réglages v2 — panneau 480 à deux onglets (Deck · Installation), notes regroupées, ligne Dos de carte avec dos intégrés"
 status: approved
 priority: high
@@ -15,7 +15,7 @@ sdd_pipeline: proxyforge-sdd
 phase: P2
 ---
 
-# FT-031 : Réglages v2
+# FT-032 : Réglages v2
 
 ## Contexte
 
@@ -24,7 +24,11 @@ L'utilisateur trouve les Réglages « bordéliques » (2026-09-09) ; prompt
 `refs/reglages-v2/`. Même contenu, réorganisé : **deux onglets**, notes
 regroupées, et la ligne **Dos de carte** qui expose les dos intégrés de FT-030.
 Réalisé dans un worktree séparé (`../proxyforge-reglages-v2`, branche
-`ft/reglages-v2`) à la demande de l'utilisateur.
+`ft/reglages-v2`) à la demande de l'utilisateur, **en parallèle** du chantier
+FT-031 « moteur d'upscale embarqué » mené par une autre session dans le
+dépôt principal (d'où la renumérotation FT-031 → FT-032 le 2026-09-09). Les
+deux chantiers touchent `settings_panel.dart`, `formats.dart` et
+`forge_cubit.dart` : fusion à coordonner (rebase de cette branche après FT-031).
 
 ## Référence design canonique
 
@@ -40,7 +44,7 @@ Réalisé dans un worktree séparé (`../proxyforge-reglages-v2`, branche
 |------|------------|-------|
 | Panneau | largeur **480**, en-tête h 52 `Réglages` + `x` 32 | ombre inchangée |
 | Onglets | segmenté pleine largeur h 32 sous l'en-tête (padding 12 / 24, trait `hl` dessous) : `Deck` · `Installation`, segments à parts égales, sélection `prbg`/`prt` + coche | état local, `Deck` à l'ouverture |
-| Groupes | titre 11/600, majuscules, espacement .06em, `fg4` ; séparateur `hl` entre groupes ; padding 16 / 24, gap 12 ; sans défilement à 680 | `_GroupTitle` |
+| Groupes | titre 11/600, **rendu en majuscules** (`text-transform` de la maquette → texte en capitales dans l'app : `SORTIE`), espacement .06em, `fg4` ; séparateur `hl` entre groupes ; padding 16 / 24, gap 12 ; sans défilement à 680 | `_GroupTitle` |
 | Deck › Sortie | segmenté pleine largeur `ZIP Proxxied` · `PDF imprimable` · `Les deux` (parts égales) ; note « Le ZIP s'importe dans Proxxied ; le PDF s'imprime à 100 % sans autre outil. » | |
 | Deck › Impression | `Papier` (menu 130) ; `Fond perdu` (`0` · `1` · `2` · `3 mm`) ; indication mono 13 ; `Recto-verso` (`Désactivé` · `Bord long` · `court`) ; `Traits de coupe` (`Recto` · `Verso` · `Les deux` · `Aucun`) ; **une note** : recto-verso désactivé → « Désactivé : le verso occupe l'emplacement suivant. » ; sinon « Bord long : le pli de votre imprimante · Recto : on découpe côté image. » (« Bord court : … » ; traits : « Verso : recto propre, on découpe côté dos. » / « Les deux : traits sur chaque face. » / « Aucun trait de coupe. ») | grisé 0,45 si Sortie = ZIP |
 | Deck › Dos de carte | cinq cases de 78 (gap 10) : vignette 44 × 61 radius 6, anneau `bd` 1 px / `pr` 2 px sélectionnée, libellé 12 (500 `fg1` sélectionné, `fg3` sinon) : `Aucune` (fond `sf2`, icône barrée), `Classique`, `Classique uni`, `Proxy` (vraies images), `Personnalisée…` (cadre pointillé `bd`, icône image) → `Personnalisée` avec la vignette du fichier + `x` 16 en haut à droite ; ligne fichier mono 12 + `x` 18 quand personnalisée ; note : Aucune → « Aucune — les emplacements sans verso restent vides. » ; intégré → « Dos Classique sur tous les versos vides. » (libellé du dos) ; personnalisée → aucune note ; recto-verso désactivé → « Sans recto-verso, aucun verso n'est imprimé. » ; Sortie = ZIP → « Sans PDF, les réglages d'impression ne s'appliquent pas. » | grisé 0,45 si recto-verso désactivé ou Sortie = ZIP |

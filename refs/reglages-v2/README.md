@@ -1,4 +1,4 @@
-# refs/reglages-v2 — maquette canonique « Réglages v2 » (FT-031)
+# refs/reglages-v2 — maquette canonique « Réglages v2 » (FT-032)
 
 Export Claude Design du 2026-09-09 (`~/Desktop/proxyforge - Réglages v2.html`,
 bundle auto-extractible : manifest gzip + template), même projet que les
