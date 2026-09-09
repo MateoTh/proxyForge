@@ -12,7 +12,7 @@ updated: 2026-09-09
 started: 2026-09-09
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P6
 ---
 
 # FT-022 : Section « Jetons » de l'Aperçu
@@ -85,13 +85,13 @@ Temps 1 : `N/A` (aucun widget). Temps 2 : à compléter à réception de l'expor
 
 ## Critères d'acceptation
 
-- [ ] AC-1 `writeTokenSection` : `'1 Sol Ring (C21) 263'` + `['1 Treasure (TAFR) 15']` → `'1 Sol Ring (C21) 263\n\n// Jetons\n1 Treasure (TAFR) 15\n'` ; texte se terminant déjà par `\n` → une seule ligne vide ; texte vide → `'// Jetons\n1 Treasure (TAFR) 15\n'` ; section existante au milieu (`// Jetons\n2 Treasure\n// Sideboard\n1 Bolt`) → remplacée, `// Sideboard…` intact ; section en fin → remplacée ; `[]` → en-tête seul ; `\r\n` conservés ; `tokenLine(2, 'Treasure', 'tafr', '15') == '2 Treasure (TAFR) 15'`.
-- [ ] AC-2 Ouverture sans section : cartes affichées puis `tokensLoading` ; `TokenResolver.resolve(parts, excludeOracleIds: {oracles des cartes})` ; jetons → `tokens` cochés ×1, `kind`, `code`, `dfc` ; `cards` sans eux ; texte **inchangé** ; `tokenCount == 1`.
-- [ ] AC-3 Ouverture avec `// Jetons\n2 Treasure (TAFR) 15` : Treasure (résolu par le `CardResolver`) → `tokens[0]` coché ×2 ; un jeton détecté autre (Soldier) → proposé **décoché** ; exclusions incluent l'oracle de Treasure ; `cards` = les cartes seules.
-- [ ] AC-4 `toggleToken` décoche → texte = cartes + `\n// Jetons\n` + lignes cochées ; tout décoché → en-tête seul ; `setTokenQty(key, 3)` → `3 Treasure (TAFR) 15` ; `setTokenQty(key, 0)` ignoré ; `setAllTokens(false)` / `(true)`.
-- [ ] AC-5 `openCard(jeton)` charge les impressions de son oracle ; `selectVariant` → clé, code, vignette mis à jour, `modified`, `modifiedCount == 1`, panneau ouvert sur la nouvelle clé, ligne de section `1 Treasure (TXLN) 7`.
-- [ ] AC-6 `TokenResolver` lève `ScryfallNetworkError` → phase `preview`, `tokens == []`, `tokensLoading == false`, cartes intactes.
-- [ ] AC-7 A3 (18 places), `4 Bolt` + 1 jeton coché → `sheetFill.free == 13` ; décoché → `14`.
+- [x] AC-1 `writeTokenSection` : `'1 Sol Ring (C21) 263'` + `['1 Treasure (TAFR) 15']` → `'1 Sol Ring (C21) 263\n\n// Jetons\n1 Treasure (TAFR) 15\n'` ; texte se terminant déjà par `\n` → une seule ligne vide ; texte vide → `'// Jetons\n1 Treasure (TAFR) 15\n'` ; section existante au milieu (`// Jetons\n2 Treasure\n// Sideboard\n1 Bolt`) → remplacée, `// Sideboard…` intact ; section en fin → remplacée ; `[]` → en-tête seul ; `\r\n` conservés ; `tokenLine(2, 'Treasure', 'tafr', '15') == '2 Treasure (TAFR) 15'`.
+- [x] AC-2 Ouverture sans section : cartes affichées puis `tokensLoading` ; `TokenResolver.resolve(parts, excludeOracleIds: {oracles des cartes})` ; jetons → `tokens` cochés ×1, `kind`, `code`, `dfc` ; `cards` sans eux ; texte **inchangé** ; `tokenCount == 1`.
+- [x] AC-3 Ouverture avec `// Jetons\n2 Treasure (TAFR) 15` : Treasure (résolu par le `CardResolver`) → `tokens[0]` coché ×2 ; un jeton détecté autre (Soldier) → proposé **décoché** ; exclusions incluent l'oracle de Treasure ; `cards` = les cartes seules.
+- [x] AC-4 `toggleToken` décoche → texte = cartes + `\n// Jetons\n` + lignes cochées ; tout décoché → en-tête seul ; `setTokenQty(key, 3)` → `3 Treasure (TAFR) 15` ; `setTokenQty(key, 0)` ignoré ; `setAllTokens(false)` / `(true)`.
+- [x] AC-5 `openCard(jeton)` charge les impressions de son oracle ; `selectVariant` → clé, code, vignette mis à jour, `modified`, `modifiedCount == 1`, panneau ouvert sur la nouvelle clé, ligne de section `1 Treasure (TXLN) 7`.
+- [x] AC-6 `TokenResolver` lève `ScryfallNetworkError` → phase `preview`, `tokens == []`, `tokensLoading == false`, cartes intactes.
+- [x] AC-7 A3 (18 places), `4 Bolt` + 1 jeton coché → `sheetFill.free == 13` ; décoché → `14`.
 
 ## Cible de convergence
 
@@ -155,17 +155,33 @@ Feature: Jetons à l'Aperçu
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
+- [x] `dart format .`
+- [x] `flutter analyze`
+- [x] `flutter test`
 - [ ] Design canonique figé (temps 2)
-- [ ] QA exécutée
+- [x] QA exécutée (temps 1)
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-09-09 | GO temps 1 (logique) | aucun — 7/7 ACs, 302 tests verts (+13), analyze clean, build macOS vert ; temps 2 (UI) en attente de la maquette | `2bf140e` |
+
+### Preuves collées (temps 1)
+
+```
+$ dart format lib test
+Formatted 139 files (0 changed) in 0.29 seconds.
+$ flutter analyze
+No issues found! (ran in 3.9s)
+$ flutter test --timeout 30s
+00:05 +302: All tests passed!
+$ flutter build macos --debug
+✓ Built build/macos/Build/Products/Debug/proxyforge.app
+```
+
+Fusionné dans `main` le 2026-09-09 (invisible à l'écran : aucun widget) ; la
+spec reste **active** jusqu'au temps 2.
 
 ## Hors scope
 
