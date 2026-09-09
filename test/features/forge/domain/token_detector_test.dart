@@ -69,11 +69,11 @@ void main() {
   });
 
   test('FT-020 AC-2 - the same part cited by two cards is proposed once', () {
-    const dockside = ResolvedCard(
+    final dockside = ResolvedCard(
       key: CardKey('2x2-107'),
       name: 'Dockside Extortionist',
       faces: [CardFace(side: FaceSide.front, imageUrl: _url)],
-      parts: [treasure],
+      parts: const [treasure],
     );
     final parts = detector.detect([
       resolvedFixture('parts_prosperous_innkeeper'),
@@ -83,11 +83,11 @@ void main() {
   });
 
   test('FT-020 AC-2 - meld parts and cards without parts give nothing', () {
-    const meldy = ResolvedCard(
+    final meldy = ResolvedCard(
       key: CardKey('emn-130a'),
       name: 'Hanweir Garrison',
       faces: [CardFace(side: FaceSide.front, imageUrl: _url)],
-      parts: [
+      parts: const [
         RelatedPart(
           id: 'm1',
           name: 'Hanweir, the Writhing Township',

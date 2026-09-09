@@ -18,6 +18,16 @@ class SetNumberIdentifier extends CardIdentifier {
   List<Object?> get props => [set, number];
 }
 
+/// Identifiant Scryfall exact (`/cards/:id`) — parties liées (FT-020).
+class IdIdentifier extends CardIdentifier {
+  const IdIdentifier(this.id);
+
+  final String id;
+
+  @override
+  List<Object?> get props => [id];
+}
+
 class NameIdentifier extends CardIdentifier {
   const NameIdentifier({required this.name});
 

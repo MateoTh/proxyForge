@@ -147,6 +147,7 @@ class HttpScryfallGateway implements ScryfallGateway, PrintingsGateway {
       'collector_number': number,
     },
     NameIdentifier(:final name) => {'name': name},
+    IdIdentifier(:final id) => {'id': id},
   };
 
   static CardIdentifier? _decodeIdentifier(Object? raw) {
@@ -156,6 +157,8 @@ class HttpScryfallGateway implements ScryfallGateway, PrintingsGateway {
     if (set is String && number is String) {
       return SetNumberIdentifier(set: set, number: number);
     }
+    final id = raw['id'];
+    if (id is String) return IdIdentifier(id);
     final name = raw['name'];
     if (name is String) return NameIdentifier(name: name);
     return null;
