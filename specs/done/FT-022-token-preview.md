@@ -1,7 +1,7 @@
 ---
 id: FT-022
 title: "Section « Jetons » de l'Aperçu — logique (état, actions, écriture de la section) puis UI sur maquette"
-status: approved
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-009 (Aperçu : cartes → cartes + jetons ; sélection d'impression
 created: 2026-09-09
 updated: 2026-09-09
 started: 2026-09-09
-completed:
+completed: 2026-09-09
 sdd_pipeline: proxyforge-sdd
-phase: P6
+phase: P7
 ---
 
 # FT-022 : Section « Jetons » de l'Aperçu
