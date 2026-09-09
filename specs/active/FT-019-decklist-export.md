@@ -1,7 +1,7 @@
 ---
 id: FT-019
 title: "Decklist imprimée — <base>.decklist.txt avec les noms canoniques et les impressions définitives"
-status: active
+status: done
 priority: medium
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-007 (sorties de l'orchestrateur)"
 created: 2026-09-09
 updated: 2026-09-09
 started: 2026-09-09
-completed:
+completed: 2026-09-09
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P7
 ---
 
 # FT-019 : Decklist imprimée
@@ -46,9 +46,9 @@ les sorties, quelle que soit la sortie choisie.
 
 ## Critères d'acceptation
 
-- [ ] AC-1 Pur : `4 Lightning Bolt (2ED) 162` + `1 Delver of Secrets (ISD) 51` résolus → `4 Lightning Bolt (2ED) 162\n1 Delver of Secrets // Insectile Aberration (ISD) 51\n` ; `1 Sol Ring` résolu en `c21 263` → `1 Sol Ring (C21) 263` ; deux lignes `Bolt` (3 + 1) → `4 …` ; carte introuvable absente ; rien de résolu → `''`.
-- [ ] AC-2 Orchestrateur : `TextWriter.write('/out/deck.decklist.txt', …)` appelé une fois avant `ZipStarted`, y compris en sortie PDF seule ; aucune carte résolue → pas d'appel ; échec → `Failed(OutputWriteFailed('/out/deck.decklist.txt'))`.
-- [ ] AC-3 `IoTextWriter` : écrit (UTF-8, crée le dossier, écrase).
+- [x] AC-1 Pur : `4 Lightning Bolt (2ED) 162` + `1 Delver of Secrets (ISD) 51` résolus → `4 Lightning Bolt (2ED) 162\n1 Delver of Secrets // Insectile Aberration (ISD) 51\n` ; `1 Sol Ring` résolu en `c21 263` → `1 Sol Ring (C21) 263` ; deux lignes `Bolt` (3 + 1) → `4 …` ; carte introuvable absente ; rien de résolu → `''`.
+- [x] AC-2 Orchestrateur : `TextWriter.write('/out/deck.decklist.txt', …)` appelé une fois avant `ZipStarted`, y compris en sortie PDF seule ; aucune carte résolue → pas d'appel ; échec → `Failed(OutputWriteFailed('/out/deck.decklist.txt'))`.
+- [x] AC-3 `IoTextWriter` : écrit (UTF-8, crée le dossier, écrase).
 
 ## Journal de pivot
 
@@ -64,15 +64,27 @@ les sorties, quelle que soit la sortie choisie.
 
 ## Validation finale / preuves
 
-- [ ] format / analyze / test
+- [x] format / analyze / test
 
 ### Verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD |
 |------|---------|------------------|------|
-| | | | |
+| 2026-09-09 | GO | aucun — 3/3 ACs, 256 tests verts (+6), build macOS vert | `e339161` |
 
 ### Preuves collées
+
+```
+$ flutter analyze
+No issues found!
+$ flutter test --timeout 30s
++256: All tests passed!
+$ flutter build macos --debug
+✓ Built build/macos/Build/Products/Debug/proxyforge.app
+```
+
+Fait relevé en écrivant les tests : `slug()` conserve la casse et l'espace
+(`name-Sol Ring`), la clé d'une ligne simple se dérive donc de `DeckEntry.key`.
 
 ## Hors scope
 
