@@ -9,6 +9,7 @@ import '../../domain/models/forge_settings.dart';
 import '../../domain/models/printing.dart';
 import '../../domain/models/related_part.dart';
 import '../../domain/printing_catalog.dart';
+import '../../domain/token_pairer.dart';
 import '../../domain/models/upscayl_status.dart';
 import '../../domain/pipeline/forge_event.dart';
 
@@ -324,11 +325,16 @@ class PreviewToken extends Equatable {
     required this.card,
     required this.kind,
     required this.enabled,
+    this.creators = const {},
   });
 
   final PreviewCard card;
   final CardKind kind;
   final bool enabled;
+
+  /// Cartes qui créent ce jeton (FT-024) : l'appariement automatique ne met
+  /// pas dos à dos deux jetons d'une même carte.
+  final Set<CardKey> creators;
 
   CardKey get key => card.key;
 
@@ -336,10 +342,11 @@ class PreviewToken extends Equatable {
     card: card ?? this.card,
     kind: kind,
     enabled: enabled ?? this.enabled,
+    creators: creators,
   );
 
   @override
-  List<Object?> get props => [card, kind, enabled];
+  List<Object?> get props => [card, kind, enabled, creators];
 }
 
 class PreviewState extends Equatable {
@@ -350,6 +357,8 @@ class PreviewState extends Equatable {
     this.cards = const [],
     this.tokens = const [],
     this.tokensLoading = false,
+    this.tokenDuplex = true,
+    this.tokenPins = const {},
     this.warnings = const ForgeWarnings(),
     this.open,
     this.catalogs = const {},
@@ -369,6 +378,12 @@ class PreviewState extends Equatable {
 
   /// Détection et résolution des jetons en cours (les cartes sont déjà là).
   final bool tokensLoading;
+
+  /// Jetons imprimés recto-verso, un par face (FT-024) ; défaut oui.
+  final bool tokenDuplex;
+
+  /// Dos choisis par l'utilisateur : `recto → dos` (`null` : simple face).
+  final Map<CardKey, CardKey?> tokenPins;
   final ForgeWarnings warnings;
 
   /// Carte ou jeton dont le panneau d'impressions est ouvert.
@@ -385,6 +400,33 @@ class PreviewState extends Equatable {
   /// Exemplaires de jetons cochés.
   int get tokenCount =>
       tokens.where((t) => t.enabled).fold(0, (sum, t) => sum + t.card.qty);
+
+  /// Cartes à produire pour les jetons cochés : paires (FT-023) selon les
+  /// pins puis l'automatique en recto-verso, une par jeton en simple face.
+  List<TokenPairing> get tokenPairings {
+    final enabled = tokens.where((t) => t.enabled).toList();
+    if (!tokenDuplex) {
+      return [
+        for (final t in enabled)
+          TokenPairing(front: t.key, back: null, qty: t.card.qty),
+      ];
+    }
+    return pairTokens([
+      for (final t in enabled)
+        PairableToken(
+          key: t.key,
+          qty: t.card.qty,
+          kind: t.kind,
+          dfc: t.card.dfc,
+          creators: t.creators,
+        ),
+    ], pinned: tokenPins);
+  }
+
+  /// Cartes recto-verso (deux jetons) parmi les jetons cochés.
+  int get tokenPairCount => tokenPairings
+      .where((p) => p.back != null)
+      .fold(0, (sum, p) => sum + p.qty);
 
   /// Carte ou jeton portant [key].
   PreviewCard? cardFor(CardKey key) {
@@ -416,6 +458,8 @@ class PreviewState extends Equatable {
     List<PreviewCard>? cards,
     List<PreviewToken>? tokens,
     bool? tokensLoading,
+    bool? tokenDuplex,
+    Map<CardKey, CardKey?>? tokenPins,
     ForgeWarnings? warnings,
     Object? open = _unset,
     Map<String, List<Printing>>? catalogs,
@@ -428,6 +472,8 @@ class PreviewState extends Equatable {
       cards: cards ?? this.cards,
       tokens: tokens ?? this.tokens,
       tokensLoading: tokensLoading ?? this.tokensLoading,
+      tokenDuplex: tokenDuplex ?? this.tokenDuplex,
+      tokenPins: tokenPins ?? this.tokenPins,
       warnings: warnings ?? this.warnings,
       open: open == _unset ? this.open : open as CardKey?,
       catalogs: catalogs ?? this.catalogs,
@@ -443,6 +489,8 @@ class PreviewState extends Equatable {
     cards,
     tokens,
     tokensLoading,
+    tokenDuplex,
+    tokenPins,
     warnings,
     open,
     catalogs,

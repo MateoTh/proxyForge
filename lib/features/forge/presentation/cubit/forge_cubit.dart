@@ -26,6 +26,7 @@ import '../../domain/ports/printings_gateway.dart';
 import '../../domain/ports/token_resolver.dart';
 import '../../domain/ports/upscayl_locator.dart';
 import '../../domain/token_detector.dart';
+import '../../domain/token_pairer.dart';
 import '../../domain/token_section.dart';
 import '../formats.dart';
 import 'forge_state.dart';
@@ -511,24 +512,72 @@ class ForgeCubit extends Cubit<ForgeState> {
     if (isClosed || state.phase != ForgePhase.preview) return;
 
     // Cartes d'abord ; les extras écrits dans la decklist (section
-    // `// Jetons`, FT-021) sont des jetons cochés avec leur quantité.
+    // `// Jetons`, FT-021) sont des jetons cochés avec leur quantité, les
+    // lignes paires (FT-023) fixent des dos et le mode recto-verso.
+    final creators = _detector.creators(result.resolved.values);
+    final section = _sectionTokens(parsed.entries, result, creators);
     final preview = state.preview!.copyWith(
       loading: false,
       cards: _previewCards(parsed.entries, result, extras: false),
-      tokens: [
-        for (final c in _previewCards(parsed.entries, result, extras: true))
-          PreviewToken(
-            card: c,
-            kind: result.resolved[c.decklistKey]!.kind,
-            enabled: true,
-          ),
-      ],
+      tokens: section.tokens,
+      tokenPins: section.pins,
+      tokenDuplex: parsed.hasTokenSection ? section.anyPair : true,
       tokensLoading: true,
       warnings: state.preview!.warnings.copyWith(notFound: result.notFound),
     );
     emit(state.copyWith(preview: _withFill(preview)));
 
-    await _loadTokens(result, hasSection: parsed.hasTokenSection);
+    await _loadTokens(
+      result,
+      hasSection: parsed.hasTokenSection,
+      creators: creators,
+    );
+  }
+
+  /// Jetons écrits dans la decklist : quantités cumulées par impression (le
+  /// dos d'une paire compte aussi), un pin `recto → dos` par ligne paire.
+  static ({
+    List<PreviewToken> tokens,
+    Map<CardKey, CardKey?> pins,
+    bool anyPair,
+  })
+  _sectionTokens(
+    List<DeckEntry> entries,
+    ResolveResult result,
+    Map<String, Set<CardKey>> creators,
+  ) {
+    final tokens = <CardKey, PreviewToken>{};
+    final pins = <CardKey, CardKey?>{};
+    var anyPair = false;
+    CardKey add(DeckEntry entry, ResolvedCard card) {
+      final c = _previewCard(entry, card, entry.qty);
+      final existing = tokens[c.key];
+      tokens[c.key] = existing == null
+          ? PreviewToken(
+              card: c,
+              kind: card.kind,
+              enabled: true,
+              creators: creators[card.name] ?? const {},
+            )
+          : existing.copyWith(
+              card: existing.card.withQty(existing.card.qty + entry.qty),
+            );
+      return c.key;
+    }
+
+    for (final e in entries) {
+      final front = result.resolved[e.key];
+      if (front == null || !front.kind.isExtra) continue;
+      final frontKey = add(e, front);
+      final backEntry = e.backAsEntry;
+      if (backEntry == null) continue;
+      final back = result.resolved[backEntry.key];
+      if (back == null) continue;
+      final backKey = add(backEntry, back);
+      anyPair = true;
+      pins.putIfAbsent(frontKey, () => backKey);
+    }
+    return (tokens: tokens.values.toList(), pins: pins, anyPair: anyPair);
   }
 
   /// Détecte et résout les jetons créés par les cartes (FT-020) et les
@@ -538,6 +587,7 @@ class ForgeCubit extends Cubit<ForgeState> {
   Future<void> _loadTokens(
     ResolveResult result, {
     required bool hasSection,
+    required Map<String, Set<CardKey>> creators,
   }) async {
     final parts = _detector.detect(result.resolved.values);
     var found = const <ResolvedCard>[];
@@ -559,7 +609,12 @@ class ForgeCubit extends Cubit<ForgeState> {
     final proposals = [
       for (final t in found)
         if (_tokenCard(t) case final card?)
-          PreviewToken(card: card, kind: t.kind, enabled: !hasSection),
+          PreviewToken(
+            card: card,
+            kind: t.kind,
+            enabled: !hasSection,
+            creators: creators[t.name] ?? const {},
+          ),
     ];
     emit(
       state.copyWith(
@@ -610,6 +665,27 @@ class ForgeCubit extends Cubit<ForgeState> {
   void setAllTokens(bool enabled) =>
       _updateTokens((ts) => [for (final t in ts) t.copyWith(enabled: enabled)]);
 
+  /// Recto-verso (un jeton par face) ou simple face (FT-024).
+  void setTokenDuplex(bool duplex) {
+    final p = state.preview;
+    if (p == null) return;
+    _emitTokens(p.copyWith(tokenDuplex: duplex));
+  }
+
+  /// Impose le dos de [front] (`null` : simple face). Ignoré si le recto
+  /// n'est pas un jeton, si le dos est le recto lui-même, inconnu, ou déjà
+  /// double face.
+  void setTokenBack(CardKey front, CardKey? back) {
+    final p = state.preview;
+    if (p == null || p.tokens.every((t) => t.key != front)) return;
+    if (back != null) {
+      if (back == front) return;
+      final target = p.tokens.where((t) => t.key == back).firstOrNull;
+      if (target == null || target.card.dfc) return;
+    }
+    _emitTokens(p.copyWith(tokenPins: {...p.tokenPins, front: back}));
+  }
+
   void _updateTokens(
     List<PreviewToken> Function(List<PreviewToken> tokens) update,
   ) {
@@ -623,9 +699,7 @@ class ForgeCubit extends Cubit<ForgeState> {
   /// l'écran, que l'utilisateur passe ou non par « Retour ».
   void _emitTokens(PreviewState p) {
     final text = writeTokenSection(state.input.text ?? '', [
-      for (final t in p.tokens)
-        if (t.enabled)
-          tokenLine(t.card.qty, t.card.name, t.card.set, t.card.number),
+      for (final pairing in p.tokenPairings) _pairingLine(p, pairing),
     ]);
     emit(
       state.copyWith(
@@ -633,6 +707,16 @@ class ForgeCubit extends Cubit<ForgeState> {
         preview: _withFill(p),
       ),
     );
+  }
+
+  /// `2 Treasure (TAFR) 15 // Soldier (TMKC) 3` ou `1 Treasure (TAFR) 15`.
+  static String _pairingLine(PreviewState p, TokenPairing pairing) {
+    final front = p.cardFor(pairing.front)!;
+    final line = tokenLine(pairing.qty, front.name, front.set, front.number);
+    final backKey = pairing.back;
+    if (backKey == null) return line;
+    final back = p.cardFor(backKey)!;
+    return '$line // ${back.name} (${back.set.toUpperCase()}) ${back.number}';
   }
 
   PreviewState _withFill(PreviewState p) =>
@@ -646,17 +730,18 @@ class ForgeCubit extends Cubit<ForgeState> {
     final entries = <DeckEntry>[];
     final resolved = <CardKey, ResolvedCard>{};
     final images = <(CardKey, FaceSide), String>{};
-    void add(PreviewCard c) {
-      final entry = DeckEntry(
-        qty: c.qty,
-        name: c.name,
-        setCode: c.set.isEmpty ? null : c.set,
-        number: c.number.isEmpty ? null : c.number,
-      );
-      entries.add(entry);
+    DeckEntry entryOf(PreviewCard c, int qty, {CardRef? back}) => DeckEntry(
+      qty: qty,
+      name: c.name,
+      setCode: c.set.isEmpty ? null : c.set,
+      number: c.number.isEmpty ? null : c.number,
+      back: back,
+    );
+    void register(PreviewCard c) {
+      final key = entryOf(c, 1).key;
       final sides = [FaceSide.front, if (c.dfc) FaceSide.back];
-      resolved[entry.key] = ResolvedCard(
-        key: entry.key,
+      resolved[key] = ResolvedCard(
+        key: key,
         name: c.name,
         faces: [
           for (final side in sides)
@@ -664,13 +749,33 @@ class ForgeCubit extends Cubit<ForgeState> {
         ],
       );
       for (final side in sides) {
-        images[(entry.key, side)] = 'preview';
+        images[(key, side)] = 'preview';
       }
     }
 
-    p.cards.forEach(add);
-    for (final t in p.tokens) {
-      if (t.enabled) add(t.card);
+    void add(PreviewCard c, int qty, {PreviewCard? back}) {
+      final ref = back == null
+          ? null
+          : CardRef(
+              name: back.name,
+              setCode: back.set.isEmpty ? null : back.set,
+              number: back.number.isEmpty ? null : back.number,
+            );
+      entries.add(entryOf(c, qty, back: ref));
+      register(c);
+      if (back != null) register(back);
+    }
+
+    for (final c in p.cards) {
+      add(c, c.qty);
+    }
+    // FT-024 : une paire de jetons est une carte à deux faces.
+    for (final pairing in p.tokenPairings) {
+      add(
+        p.cardFor(pairing.front)!,
+        pairing.qty,
+        back: pairing.back == null ? null : p.cardFor(pairing.back!),
+      );
     }
     final fill = const PrintPlanner()
         .plan(
@@ -816,13 +921,19 @@ class ForgeCubit extends Cubit<ForgeState> {
       thumbnailUrl: variant.primary.thumbnailUrl,
     );
     if (p.tokens.any((t) => t.key == card.key)) {
-      // Un jeton : la section est réécrite avec sa nouvelle impression.
+      // Un jeton : la section est réécrite avec sa nouvelle impression, les
+      // dos choisis suivent la nouvelle clé (FT-024).
+      CardKey? remap(CardKey? k) => k == card.key ? updated.key : k;
       _emitTokens(
         p.copyWith(
           tokens: [
             for (final t in p.tokens)
               t.key == card.key ? t.copyWith(card: updated) : t,
           ],
+          tokenPins: {
+            for (final MapEntry(key: k, value: v) in p.tokenPins.entries)
+              remap(k)!: remap(v),
+          },
           open: updated.key,
         ),
       );
