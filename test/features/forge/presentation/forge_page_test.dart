@@ -1344,6 +1344,40 @@ void main() {
       },
     );
 
+    testWidgets('FT-029 AC-1 - Larger hit areas for checkbox, minus and plus', (
+      tester,
+    ) async {
+      final cubit = await pump(tester, preview);
+      final pair = preview.tokenPairings.first;
+      final tile = ForgeKeys.tokenTile(pair.front, pair.back);
+      final image = find.byKey(ForgeKeys.tokenImage(tile));
+      final rect = tester.getRect(image);
+
+      expect(
+        tester.getSize(find.byKey(ForgeKeys.tokenCheckbox(tile))).width,
+        greaterThanOrEqualTo(32),
+      );
+      expect(
+        tester.getSize(find.byKey(ForgeKeys.tokenCheckbox(tile))).height,
+        greaterThanOrEqualTo(32),
+      );
+      for (final k in [ForgeKeys.tokenMinus(tile), ForgeKeys.tokenPlus(tile)]) {
+        final size = tester.getSize(find.byKey(k));
+        expect(size.width, greaterThanOrEqualTo(28), reason: '$k');
+        expect(size.height, greaterThanOrEqualTo(36), reason: '$k');
+      }
+
+      await tester.tapAt(rect.topLeft + const Offset(1, 1));
+      verify(() => cubit.toggleTile(pair)).called(1);
+      await tester.tapAt(rect.topRight + const Offset(-1, 1));
+      verify(() => cubit.setPairQty(pair, 3)).called(1);
+      final minus = tester.getRect(find.byKey(ForgeKeys.tokenMinus(tile)));
+      await tester.tapAt(Offset(minus.center.dx, minus.bottom - 1));
+      verify(() => cubit.setPairQty(pair, 1)).called(1);
+      await tester.tapAt(rect.center);
+      verify(() => cubit.openCard(t)).called(1);
+    });
+
     testWidgets('AC-13 - Back picker panel (B)', (tester) async {
       final cubit = await pump(tester, preview.copyWith(backPicker: t));
       expect(find.byType(BackPickerPanel), findsOneWidget);
