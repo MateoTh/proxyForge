@@ -287,32 +287,29 @@ void main() {
       },
     );
 
-    test(
-      'AC-4 - Without a back image, only sheets with a back get a back page (FT-015)',
-      () {
-        final (entries, resolved) = deck(10, dfcAt: 0);
+    test('AC-4 - Without a back image, only sheets with a back get a back page (FT-015)', () {
+      final (entries, resolved) = deck(10, dfcAt: 0);
 
-        final plan = planner.plan(
-          entries: entries,
-          resolved: resolved,
-          images: images(resolved.values),
-          settings: a4Duplex.copyWith(backImagePath: null),
-        );
+      final plan = planner.plan(
+        entries: entries,
+        resolved: resolved,
+        images: images(resolved.values),
+        settings: a4Duplex.copyWith(backImagePath: null),
+      );
 
-        // La DFC est en tête ; la 10e carte n'a pas de verso : pas de page.
-        expect(plan.pages.map((p) => p.side), [
-          PageSide.front,
-          PageSide.back,
-          PageSide.front,
-        ]);
-        final back = plan.pages[1];
-        expect(back.slots, hasLength(9), reason: 'emplacements de la planche');
-        expect(back.slots.where((s) => s.imagePath == null), hasLength(8));
-        expect(slotAt(back, 2, 0).imagePath, '/c/dfc-1-back.png');
-        expect(plan.pages[2].slots, hasLength(1));
-        expect(plan.duplexPageCount, 2);
-      },
-    );
+      // La DFC est en tête ; la 10e carte n'a pas de verso : pas de page.
+      expect(plan.pages.map((p) => p.side), [
+        PageSide.front,
+        PageSide.back,
+        PageSide.front,
+      ]);
+      final back = plan.pages[1];
+      expect(back.slots, hasLength(9), reason: 'emplacements de la planche');
+      expect(back.slots.where((s) => s.imagePath == null), hasLength(8));
+      expect(slotAt(back, 2, 0).imagePath, '/c/dfc-1-back.png');
+      expect(plan.pages[2].slots, hasLength(1));
+      expect(plan.duplexPageCount, 2);
+    });
 
     test(
       'AC-4 - Short edge mirrors rows; landscape long edge mirrors rows',
@@ -571,7 +568,10 @@ void main() {
         PageSide.front,
       ]);
       expect(slotAt(plan.pages[0], 0, 0).imagePath, '/c/dfc-1.png');
-      expect(plan.pages[1].slots.where((s) => s.imagePath != null), hasLength(1));
+      expect(
+        plan.pages[1].slots.where((s) => s.imagePath != null),
+        hasLength(1),
+      );
       expect(slotAt(plan.pages[1], 2, 0).imagePath, '/c/dfc-1-back.png');
       expect(plan.pages[2].slots, hasLength(1));
       expect(plan.duplexPageCount, 2);
@@ -606,46 +606,51 @@ void main() {
       expect(off.duplexPageCount, 0);
     });
 
-    test('AC-2 - Cards with a back are grouped first, others keep their order', () {
-      final entries = <DeckEntry>[];
-      final resolved = <CardKey, ResolvedCard>{};
-      for (var i = 0; i < 20; i++) {
-        final dfc = i == 3 || i == 12 || i == 19;
-        final c = dfc ? card('dfc-$i', 'Dfc$i', dfc: true) : card('s-$i', 'S$i');
-        entries.add(entry(1, c.key.value, c.name));
-        resolved[c.key] = c;
-      }
-      final plan = planner.plan(
-        entries: entries,
-        resolved: resolved,
-        images: images(resolved.values),
-        settings: noBack,
-      );
+    test(
+      'AC-2 - Cards with a back are grouped first, others keep their order',
+      () {
+        final entries = <DeckEntry>[];
+        final resolved = <CardKey, ResolvedCard>{};
+        for (var i = 0; i < 20; i++) {
+          final dfc = i == 3 || i == 12 || i == 19;
+          final c = dfc
+              ? card('dfc-$i', 'Dfc$i', dfc: true)
+              : card('s-$i', 'S$i');
+          entries.add(entry(1, c.key.value, c.name));
+          resolved[c.key] = c;
+        }
+        final plan = planner.plan(
+          entries: entries,
+          resolved: resolved,
+          images: images(resolved.values),
+          settings: noBack,
+        );
 
-      expect(plan.pages.map((p) => p.side), [
-        PageSide.front,
-        PageSide.back,
-        PageSide.front,
-        PageSide.front,
-      ]);
-      final first = plan.pages[0].slots.map((s) => s.imagePath).toList();
-      expect(first.sublist(0, 3), [
-        '/c/dfc-3.png',
-        '/c/dfc-12.png',
-        '/c/dfc-19.png',
-      ]);
-      expect(first.sublist(3), [
-        for (final i in [0, 1, 2, 4, 5, 6]) '/c/s-$i.png',
-      ]);
-      expect(
-        plan.pages[1].slots.where((s) => s.imagePath != null),
-        hasLength(3),
-      );
-      expect(plan.pages[2].slots, hasLength(9));
-      expect(plan.pages[3].slots, hasLength(2));
-      expect(plan.cardCount, 20);
-      expect(plan.duplexPageCount, 2);
-    });
+        expect(plan.pages.map((p) => p.side), [
+          PageSide.front,
+          PageSide.back,
+          PageSide.front,
+          PageSide.front,
+        ]);
+        final first = plan.pages[0].slots.map((s) => s.imagePath).toList();
+        expect(first.sublist(0, 3), [
+          '/c/dfc-3.png',
+          '/c/dfc-12.png',
+          '/c/dfc-19.png',
+        ]);
+        expect(first.sublist(3), [
+          for (final i in [0, 1, 2, 4, 5, 6]) '/c/s-$i.png',
+        ]);
+        expect(
+          plan.pages[1].slots.where((s) => s.imagePath != null),
+          hasLength(3),
+        );
+        expect(plan.pages[2].slots, hasLength(9));
+        expect(plan.pages[3].slots, hasLength(2));
+        expect(plan.cardCount, 20);
+        expect(plan.duplexPageCount, 2);
+      },
+    );
 
     test('AC-3 - Single-sided sheets carry the marks on their front', () {
       final (entries, resolved) = deck(10, dfcAt: 0);

@@ -269,7 +269,12 @@ void main() {
         ),
         PdfStarted(),
         PdfProgress(done: 3, total: 60),
-        PdfCompleted(path: '/out/deck-test.pdf', pageCount: 8, bytes: 52000000),
+        PdfCompleted(
+          path: '/out/deck-test.pdf',
+          pageCount: 8,
+          bytes: 52000000,
+          duplexPages: 8,
+        ),
       ]);
     }
 
@@ -859,11 +864,11 @@ void main() {
       bytes: 412000000,
     );
     const pdfDone = PdfCompleted(
-          path: '/out/deck-test.pdf',
-          pageCount: 8,
-          bytes: 52000000,
-          duplexPages: 8,
-        );
+      path: '/out/deck-test.pdf',
+      pageCount: 8,
+      bytes: 52000000,
+      duplexPages: 8,
+    );
 
     blocTest<ForgeCubit, ForgeState>(
       'AC-4 - Done only when every expected output arrived',

@@ -139,57 +139,60 @@ void main() {
       );
     });
 
-    test('AC-6 - pdfOutcomeDetail: sheets, paper, duplex section, singular', () {
-      const duplex = PdfOutcome(
-        path: '/o/d.pdf',
-        pageCount: 8,
-        bytes: 52000000,
-        paper: 'A3',
-        duplexPages: 8,
-      );
-      expect(duplex.sheets, 4);
-      expect(
-        pdfOutcomeDetail(duplex),
-        '— 4 feuilles · A3 · recto-verso, 52\u00a0Mo',
-      );
-      // FT-015 : section recto-verso partielle.
-      const mixed = PdfOutcome(
-        path: '/o/d.pdf',
-        pageCount: 3,
-        bytes: 1000000,
-        paper: 'A4',
-        duplexPages: 2,
-      );
-      expect(mixed.sheets, 2);
-      expect(
-        pdfOutcomeDetail(mixed),
-        '— 2 feuilles · A4 · recto-verso p. 1–2, 1\u00a0Mo',
-      );
-      const simplex = PdfOutcome(
-        path: '/o/d.pdf',
-        pageCount: 1,
-        bytes: 1000000,
-        paper: 'A4',
-        duplexPages: 0,
-      );
-      expect(pdfOutcomeDetail(simplex), '— 1 feuille · A4, 1\u00a0Mo');
-      const six = PdfOutcome(
-        path: '/o/d.pdf',
-        pageCount: 6,
-        bytes: 1000000,
-        paper: 'A4',
-        duplexPages: 0,
-      );
-      expect(pdfOutcomeDetail(six), '— 6 feuilles · A4, 1\u00a0Mo');
-      const empty = PdfOutcome(
-        path: '/o/d.pdf',
-        pageCount: 0,
-        bytes: 0,
-        paper: 'A4',
-        duplexPages: 0,
-      );
-      expect(pdfOutcomeDetail(empty), '— 0 feuille · A4, 0\u00a0Mo');
-    });
+    test(
+      'AC-6 - pdfOutcomeDetail: sheets, paper, duplex section, singular',
+      () {
+        const duplex = PdfOutcome(
+          path: '/o/d.pdf',
+          pageCount: 8,
+          bytes: 52000000,
+          paper: 'A3',
+          duplexPages: 8,
+        );
+        expect(duplex.sheets, 4);
+        expect(
+          pdfOutcomeDetail(duplex),
+          '— 4 feuilles · A3 · recto-verso, 52\u00a0Mo',
+        );
+        // FT-015 : section recto-verso partielle.
+        const mixed = PdfOutcome(
+          path: '/o/d.pdf',
+          pageCount: 3,
+          bytes: 1000000,
+          paper: 'A4',
+          duplexPages: 2,
+        );
+        expect(mixed.sheets, 2);
+        expect(
+          pdfOutcomeDetail(mixed),
+          '— 2 feuilles · A4 · recto-verso p. 1–2, 1\u00a0Mo',
+        );
+        const simplex = PdfOutcome(
+          path: '/o/d.pdf',
+          pageCount: 1,
+          bytes: 1000000,
+          paper: 'A4',
+          duplexPages: 0,
+        );
+        expect(pdfOutcomeDetail(simplex), '— 1 feuille · A4, 1\u00a0Mo');
+        const six = PdfOutcome(
+          path: '/o/d.pdf',
+          pageCount: 6,
+          bytes: 1000000,
+          paper: 'A4',
+          duplexPages: 0,
+        );
+        expect(pdfOutcomeDetail(six), '— 6 feuilles · A4, 1\u00a0Mo');
+        const empty = PdfOutcome(
+          path: '/o/d.pdf',
+          pageCount: 0,
+          bytes: 0,
+          paper: 'A4',
+          duplexPages: 0,
+        );
+        expect(pdfOutcomeDetail(empty), '— 0 feuille · A4, 0\u00a0Mo');
+      },
+    );
 
     test('AC-6 - zipNote and step title', () {
       expect(zipNote(71), 'ZIP · 71 fichiers');

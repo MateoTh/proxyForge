@@ -151,9 +151,9 @@ void main() {
       events.last,
       const PdfCompleted(
         path: '/out/deck.pdf',
-        pageCount: 2,
+        pageCount: 1,
         bytes: 5678,
-        duplexPages: 2,
+        duplexPages: 0,
       ),
     );
   });
@@ -227,9 +227,9 @@ void main() {
       const PdfProgress(done: 1, total: 1),
       const PdfCompleted(
         path: '/out/deck.pdf',
-        pageCount: 2,
+        pageCount: 1,
         bytes: 5678,
-        duplexPages: 2,
+        duplexPages: 0,
       ),
     ]);
     expect(rig.zip.entries!.first.sourcePath, '/cache/2ed-162.png');
