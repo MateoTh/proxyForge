@@ -58,7 +58,7 @@ besoin, pas plus.
   proxyforge produit **son propre PDF imprimable**, le ZIP Proxxied reste un
   export parmi deux (`OutputKind`, défaut « les deux »). Arbitrages figés :
   carte 63 × 88 mm ; papier A4 / A3 / Letter / Tabloid, **grille calculée**
-  (orientation qui place le plus de cartes — A3 : 6 × 3 paysage = 18) ; fond
+  (orientation qui place le plus de cartes ; A3 = deux A4 côte à côte, 2 × (3 × 3) = 18, trait central pour l'imprimeur — FT-016) ; fond
   perdu réglable 0–3 mm rendu par la couleur de bordure Scryfall sous
   l'image ; recto-verso désactivé / bord long / bord court, pages
   entrelacées, verso miroir ; dos = image de l'utilisateur sinon vide ;
@@ -142,3 +142,4 @@ Entitlement macOS `network.client`. Rien d'autre sans spec.
 | Traits de coupe aux coins de chaque carte (`PrintPage.cornerMarks`, halo blanc + noir) | FT-013 |
 | Progression de l'upscale (`UpscaleProcess.progress`, stderr parsé, `UpscaleProgress`, compteur + barre par carte) | FT-014 |
 | Planches recto-verso minimales (DFC regroupées, page verso seulement si nécessaire, `duplexPageCount` / `duplexPages`, détail « recto-verso p. 1–N ») | FT-015 |
+| Feuille coupée en deux (`PaperSize.half`, `PageGrid.split`, A3 = deux A4, Tabloid = deux Letter, trait central) | FT-016 |
