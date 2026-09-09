@@ -92,7 +92,7 @@ en points et dessiner.
 | Page verso | emplacement dont la carte a un verso | | image du verso de la carte, `bleedColor` de la carte | AC-4 |
 | Page verso | emplacement dont la carte n'a pas de verso | `backImagePath != null` | image de dos choisie, `bleedColor` noir | AC-4 |
 | Page verso | idem | `backImagePath == null` | emplacement vide | AC-4 |
-| Page verso | aucun verso ni dos sur la page | | page verso **quand même émise** (l'appariement duplex l'exige, cf. Proxxied pages 4/6/8/12) | AC-4 |
+| Page verso | aucun verso ni dos sur la page | | ~~page verso quand même émise~~ → **FT-015 (2026-09-09)** : page verso émise seulement si la planche porte ≥ 1 verso ; les cartes à verso sont regroupées en tête ; le PDF a une section recto-verso puis une section simple face | AC-4 → FT-015 |
 | Page verso | `label` | `« Verso »` | FT-011 le dessine en pied ; recto : `null` | AC-4 |
 | Dernière page | partiellement remplie | | emplacements absents (pas de slot vide en fin de page) ; **jamais** de page vide | AC-3 |
 | `CutMarks` | `back` | | duplex : traits sur les pages verso seulement (recto propre, on découpe côté dos) ; simplex : traits sur toutes les pages (l'unique face) | AC-5 |
