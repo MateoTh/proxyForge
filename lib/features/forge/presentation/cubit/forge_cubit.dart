@@ -32,8 +32,12 @@ import '../../domain/token_section.dart';
 import '../formats.dart';
 import 'forge_state.dart';
 
-/// Modèle retenu par défaut s'il est proposé par l'installation détectée.
-const String _preferredModel = 'upscayl-standard-4x';
+/// Modèles retenus par défaut, dans l'ordre de préférence, s'ils sont
+/// proposés : celui du moteur embarqué (FT-031), puis celui d'Upscayl.
+const List<String> _preferredModels = [
+  'realesrgan-x4plus',
+  'upscayl-standard-4x',
+];
 
 /// Pilote l'écran unique. Délègue tout le travail aux ports ; ne contient
 /// aucune règle de pipeline — il **projette** les `ForgeEvent` en état UI.
@@ -91,7 +95,9 @@ class ForgeCubit extends Cubit<ForgeState> {
     if (status is! UpscaylDetected) return null;
     final current = state.settings.model;
     if (current != null && status.models.contains(current)) return current;
-    if (status.models.contains(_preferredModel)) return _preferredModel;
+    for (final preferred in _preferredModels) {
+      if (status.models.contains(preferred)) return preferred;
+    }
     return status.models.firstOrNull;
   }
 

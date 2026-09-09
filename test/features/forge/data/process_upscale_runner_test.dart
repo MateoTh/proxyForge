@@ -74,6 +74,49 @@ void main() {
     expect(await process.done, const UpscaleSucceeded());
   });
 
+  test('FT-031 AC-4 - Without a success line, a falling percentage counts an image', () async {
+    final bin = script(
+      'realesrgan.sh',
+      'echo "[0 Apple M3 Pro]  queueC=0[1]" >&2\n'
+          'echo "0.00%" >&2\necho "50.00%" >&2\necho "90.00%" >&2\n'
+          'echo "0.00%" >&2\necho "50.00%" >&2\ncp "\$2"/* "\$4"/',
+    );
+
+    final process = await const ProcessUpscaleRunner(os: HostOs.macos)
+        .start(job(bin));
+    final ticks = await process.progress.toList();
+
+    expect(ticks, const [
+      UpscaleTick(done: 0, fraction: 0),
+      UpscaleTick(done: 0, fraction: 0.5),
+      UpscaleTick(done: 0, fraction: 0.9),
+      UpscaleTick(done: 1, fraction: 0),
+      UpscaleTick(done: 1, fraction: 0.5),
+    ]);
+    expect(await process.done, const UpscaleSucceeded());
+  });
+
+  test(
+    'FT-031 AC-4 - A success line followed by a restart is counted once',
+    () async {
+      final bin = script(
+        'mixed.sh',
+        'echo "90.00%" >&2\necho "Upscayled Successfully!" >&2\n'
+            'echo "0.00%" >&2\necho "40.00%" >&2\ncp "\$2"/* "\$4"/',
+      );
+
+      final process = await const ProcessUpscaleRunner(os: HostOs.macos)
+          .start(job(bin));
+      final ticks = await process.progress.toList();
+
+      expect(ticks, const [
+        UpscaleTick(done: 0, fraction: 0.9),
+        UpscaleTick(done: 1, fraction: 0),
+        UpscaleTick(done: 1, fraction: 0.4),
+      ]);
+    },
+  );
+
   test(
     'AC-1 (FT-014) - A missing binary has an empty progress stream',
     () async {

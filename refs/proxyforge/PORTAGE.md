@@ -27,6 +27,11 @@ l'export PDF final.
 3. **Ne pas embarquer Chromium / Playwright.** Si un pilotage navigateur est
    ajouté plus tard, il utilisera le Chrome installé sur la machine.
 
+> **Révision du 2026-09-09 (FT-031)** : le moteur d'Upscayl est un fork du
+> `realesrgan-ncnn-vulkan` de xinntao (MIT) ; ce moteur et les modèles
+> Real-ESRGAN (BSD-3) sont désormais **embarqués**. Ce qui reste exclu :
+> Upscayl l'application (AGPL), ses modèles maison, Chromium, Python.
+
 ## Correspondance des dépendances
 
 | Python              | Dart / Flutter                         |

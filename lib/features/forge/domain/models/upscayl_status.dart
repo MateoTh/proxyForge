@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
-/// Résultat de la détection d'Upscayl. Jamais embarqué : détecté ou absent.
+/// Résultat de la détection du moteur d'upscale : embarqué (FT-031), Upscayl
+/// installé, ou absent.
 sealed class UpscaylStatus extends Equatable {
   const UpscaylStatus();
 }
@@ -26,6 +27,7 @@ class UpscaylDetected extends UpscaylStatus {
     required this.binaryPath,
     required this.modelsDir,
     required this.models,
+    this.bundled = false,
   });
 
   /// Chemin affichable : le paquet / dossier d'installation, ou le binaire
@@ -41,6 +43,10 @@ class UpscaylDetected extends UpscaylStatus {
   /// Noms des modèles (`.param` sans extension), triés, listés dynamiquement.
   final List<String> models;
 
+  /// Moteur livré avec l'application (FT-031), par opposition à un Upscayl
+  /// installé ou désigné à la main.
+  final bool bundled;
+
   @override
-  List<Object?> get props => [path, binaryPath, modelsDir, models];
+  List<Object?> get props => [path, binaryPath, modelsDir, models, bundled];
 }

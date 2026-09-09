@@ -62,8 +62,10 @@ class _Finished implements UpscaleProcess {
 }
 
 /// Lit stderr ligne à ligne (FT-014) : `NN.NN%` = avancement de l'image en
-/// cours, `Upscayled Successfully!` = une image de plus ; le reste est gardé
-/// pour le message d'échec (queue de 800 caractères, FT-007).
+/// cours, `Upscayled Successfully!` (Upscayl) **ou un pourcentage qui
+/// redescend** (realesrgan-ncnn-vulkan embarqué, FT-031) = une image de
+/// plus ; le reste est gardé pour le message d'échec (queue de 800
+/// caractères, FT-007).
 class _Running implements UpscaleProcess {
   _Running(this._process) {
     _stderr = _process.stderr
@@ -85,15 +87,27 @@ class _Running implements UpscaleProcess {
   bool _killed = false;
   int _imagesDone = 0;
   UpscaleTick? _last;
+  double? _lastPercent;
+
+  /// L'image en cours a déjà été comptée par la ligne de succès : le retour à
+  /// `0.00%` qui suit ne compte pas une seconde fois.
+  bool _currentCounted = false;
 
   String _parse(String line) {
     final m = _percent.firstMatch(line);
     if (m != null) {
-      _tick(
-        UpscaleTick(done: _imagesDone, fraction: double.parse(m[1]!) / 100),
-      );
+      final percent = double.parse(m[1]!);
+      final last = _lastPercent;
+      if (last != null && percent < last) {
+        // Nouvelle image : la précédente est finie.
+        if (!_currentCounted) _imagesDone++;
+        _currentCounted = false;
+      }
+      _lastPercent = percent;
+      _tick(UpscaleTick(done: _imagesDone, fraction: percent / 100));
     } else if (line.contains(_success)) {
       _imagesDone++;
+      _currentCounted = true;
       _tick(UpscaleTick(done: _imagesDone, fraction: 0));
     }
     return line;

@@ -2,7 +2,8 @@
 
 Guide pour les agents IA travaillant sur **proxyforge** : application desktop
 Flutter (macOS + Windows) qui transforme une decklist Magic en images
-upscalées, livrées en ZIP pour Proxxied et/ou en PDF imprimable mis en page
+upscalées (moteur `realesrgan-ncnn-vulkan` embarqué, FT-031 ; Upscayl installé
+en option), livrées en ZIP pour Proxxied et/ou en PDF imprimable mis en page
 par l'app, avec un écran Aperçu pour choisir les artworks et les jetons
 (détectés, appariés recto-verso, section `// Jetons` de la decklist). Portage
 (étendu) de `refs/proxyforge/proxyforge.py`.
@@ -29,8 +30,9 @@ par l'app, avec un écran Aperçu pour choisir les artworks et les jetons
    `proxyforge.py` (y compris une correction de bug) est consigné dans la spec
    (§ Journal de pivot ou § Contexte), jamais silencieux.
 6. **Décisions figées du brief** (`refs/proxyforge/PORTAGE.md` § « Décisions
-   déjà prises ») : pas de sidecar Python, pas d'Upscayl embarqué, pas de
-   Chromium embarqué. Ne pas les rouvrir.
+   déjà prises ») : pas de sidecar Python, pas de Chromium embarqué, pas
+   d'Upscayl (l'application) embarqué — le moteur MIT `realesrgan-ncnn-vulkan`
+   est embarqué depuis FT-031. Ne pas les rouvrir.
 
 ## Commandes rapides
 
@@ -79,7 +81,7 @@ les preuves (`flutter analyze`, `flutter test`) doivent être collées, pas esti
 Demander avant :
 
 - ajouter une dépendance hors de celles arbitrées dans `EN-000`
-- embarquer un binaire tiers (Upscayl, Chromium, Python) — **interdit** par le brief
+- embarquer un binaire tiers autre que le moteur d'upscale MIT de FT-031 (Upscayl lui-même, Chromium, Python) — **interdit** par le brief
 - implémenter un écran sans maquette dans la spec
 - appeler un service réseau autre que Scryfall (`api.scryfall.com`, `cards.scryfall.io`)
 - pousser vers un remote

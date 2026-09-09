@@ -19,6 +19,7 @@ import '../features/forge/data/io_text_writer.dart';
 import '../features/forge/data/process_file_revealer.dart';
 import '../features/forge/data/process_upscale_runner.dart';
 import '../features/forge/data/temp_workspace.dart';
+import '../features/forge/domain/bundled_engine.dart';
 import '../features/forge/domain/face_extractor.dart';
 import '../features/forge/domain/forge_orchestrator.dart';
 import '../features/forge/domain/models/forge_settings.dart';
@@ -68,6 +69,8 @@ Future<ForgeCubit> buildForgeCubit() async {
       probe: const IoFileProbe(),
       os: _hostOs(),
       environment: Platform.environment,
+      // FT-031 : le moteur livré dans le bundle passe avant Upscayl.
+      bundled: bundledEngine(_hostOs(), Platform.resolvedExecutable),
     ),
     cacheInspector: CompositeCacheInspector(
       path: cacheRoot.path,

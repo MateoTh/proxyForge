@@ -285,6 +285,8 @@ class _SettingsPanelState extends State<SettingsPanel> {
     final upscaylPath =
         s.settings.upscaylOverride ??
         switch (s.upscayl) {
+          // FT-031 : le moteur embarqué n'a pas de chemin à montrer.
+          UpscaylDetected(bundled: true) => bundledEnginePath,
           UpscaylDetected(:final path) => path,
           _ => null,
         };

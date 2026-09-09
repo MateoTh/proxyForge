@@ -1,7 +1,8 @@
 # proxyforge
 
-Decklist Magic (`.txt`) → images de cartes Scryfall, upscalées par
-[Upscayl](https://upscayl.org) (détecté sur la machine, jamais embarqué), puis
+Decklist Magic (`.txt`) → images de cartes Scryfall, upscalées par le moteur
+**embarqué** `realesrgan-ncnn-vulkan` (MIT, modèles Real-ESRGAN BSD-3) — ou
+par [Upscayl](https://upscayl.org) s'il est installé —, puis
 deux sorties au choix : un **ZIP** prêt à importer dans
 [Proxxied](https://proxxied.com) et/ou un **PDF imprimable** mis en page par
 l'application (A4 / A3 / Letter / Tabloid, fond perdu, recto-verso, traits de
@@ -16,6 +17,9 @@ référence du pipeline decklist → ZIP). Brief : `refs/proxyforge/PORTAGE.md`.
 Décisions produit et faits figés : `agents/architecture/overview.md`. Specs
 réalisées : `specs/done/` (EN-000, FT-001 … FT-024).
 
-Lancer : `flutter run -d macos` (ou `-d windows`). Tests : `flutter test`.
+Lancer : `tool/fetch_engine.sh` une fois (moteur d'upscale, 76 Mo, sous
+`third_party/engine/`, non versionné), puis `flutter run -d macos` (ou
+`-d windows`). Sans le moteur, l'app se rabat sur un Upscayl installé.
+Tests : `flutter test`.
 
 Agents : lire [CLAUDE.md](CLAUDE.md) puis [AGENTS.md](AGENTS.md).
