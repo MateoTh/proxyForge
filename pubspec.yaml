@@ -1,5 +1,5 @@
 name: proxyforge
-description: "Decklist Magic → ZIP d'images upscalées pour Proxxied (desktop macOS + Windows)."
+description: "Decklist Magic → images upscalées en ZIP pour Proxxied et/ou en PDF imprimable (desktop macOS + Windows)."
 publish_to: 'none'
 version: 0.1.0+1
 
