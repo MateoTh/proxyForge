@@ -15,6 +15,8 @@ import 'package:proxyforge/features/forge/domain/ports/card_resolver.dart';
 import 'package:proxyforge/features/forge/domain/ports/file_revealer.dart';
 import 'package:proxyforge/features/forge/domain/ports/forge_pipeline.dart';
 import 'package:proxyforge/features/forge/domain/ports/pickers.dart';
+import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
+import 'package:proxyforge/features/forge/domain/ports/back_image_store.dart';
 import 'package:proxyforge/features/forge/domain/ports/printings_gateway.dart';
 import 'package:proxyforge/features/forge/domain/ports/token_resolver.dart';
 import 'package:proxyforge/features/forge/domain/ports/upscayl_locator.dart';
@@ -64,6 +66,8 @@ class MockPrintingsGateway extends Mock implements PrintingsGateway {}
 
 class MockTokenResolver extends Mock implements TokenResolver {}
 
+class MockBackImageStore extends Mock implements BackImageStore {}
+
 const detectedUpscayl = UpscaylDetected(
   path: '/Applications/Upscayl.app',
   binaryPath: '/Applications/Upscayl.app/Contents/Resources/bin/upscayl-bin',
@@ -85,6 +89,11 @@ class ForgeHarness {
   ForgeHarness({UpscaylStatus upscayl = detectedUpscayl}) {
     registerFallbackValue(<DeckEntry>[]);
     registerFallbackValue(<RelatedPart>[]);
+    registerFallbackValue(BackPreset.classic);
+    when(() => backs.materialize(any())).thenAnswer(
+      (i) async =>
+          '/cache/backs/${(i.positionalArguments.first as BackPreset).name == 'classicPlain' ? 'classic-plain' : (i.positionalArguments.first as BackPreset).name}.jpg',
+    );
     when(() => locator.detect(override: any(named: 'override')))
         .thenAnswer((_) async => upscayl);
     when(
@@ -114,6 +123,7 @@ class ForgeHarness {
   final resolver = MockCardResolver();
   final printings = MockPrintingsGateway();
   final tokens = MockTokenResolver();
+  final backs = MockBackImageStore();
 
   ForgeCubit build() => ForgeCubit(
     pipeline: pipeline,
@@ -125,6 +135,7 @@ class ForgeHarness {
     cardResolver: resolver,
     printingsGateway: printings,
     tokenResolver: tokens,
+    backImageStore: backs,
     initialSettings: initialSettings,
   );
 }

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
@@ -30,6 +32,33 @@ void main() {
           backImagePath: '/b.png',
         ),
       );
+    });
+
+    test('FT-030 AC-1 - Built-in back presets and their setting', () {
+      const s = PrintSettings();
+      expect(s.backPreset, isNull);
+      const chosen = PrintSettings(
+        backImagePath: '/cache/backs/proxy.jpg',
+        backPreset: BackPreset.proxy,
+      );
+      expect(chosen.copyWith().backPreset, BackPreset.proxy);
+      expect(chosen.copyWith(backPreset: null).backPreset, isNull);
+      expect(BackPreset.classic.label, 'Classique');
+      expect(BackPreset.classicPlain.label, 'Classique uni');
+      expect(BackPreset.proxy.label, 'Proxy');
+      expect(BackPreset.classic.assetPath, 'assets/backs/classic.jpg');
+      expect(
+        BackPreset.classicPlain.assetPath,
+        'assets/backs/classic-plain.jpg',
+      );
+      expect(BackPreset.proxy.assetPath, 'assets/backs/proxy.jpg');
+      for (final preset in BackPreset.values) {
+        expect(
+          File(preset.assetPath).existsSync(),
+          isTrue,
+          reason: preset.assetPath,
+        );
+      }
     });
 
     test('AC-7 - Paper sizes and bleed values are the arbitrated ones', () {

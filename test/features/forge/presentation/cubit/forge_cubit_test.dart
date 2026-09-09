@@ -1012,6 +1012,31 @@ void main() {
     );
 
     blocTest<ForgeCubit, ForgeState>(
+      'FT-030 AC-3 - Built-in back presets are materialized; custom image and clear reset them',
+      build: () => h.build(),
+      act: (c) async {
+        await c.start();
+        await c.chooseBackPreset(BackPreset.proxy);
+        expect(c.state.settings.print.backImagePath, '/cache/backs/proxy.jpg');
+        expect(c.state.settings.print.backPreset, BackPreset.proxy);
+        when(() => h.pathPicker.pickImage())
+            .thenAnswer((_) async => '/x/dos.jpg');
+        await c.chooseBackImage();
+        expect(c.state.settings.print.backImagePath, '/x/dos.jpg');
+        expect(c.state.settings.print.backPreset, isNull);
+        await c.chooseBackPreset(BackPreset.classic);
+        expect(c.state.settings.print.backPreset, BackPreset.classic);
+        c.clearBackImage();
+      },
+      verify: (c) {
+        expect(c.state.settings.print.backImagePath, isNull);
+        expect(c.state.settings.print.backPreset, isNull);
+        verify(() => h.backs.materialize(BackPreset.proxy)).called(1);
+        verify(() => h.backs.materialize(BackPreset.classic)).called(1);
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
       'AC-4 - revealZip / revealPdf / openPdf reach the revealer',
       build: () => h.build(),
       seed: () => h.build().state.copyWith(
