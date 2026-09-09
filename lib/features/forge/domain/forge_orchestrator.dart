@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'decklist_export.dart';
 import 'decklist_parser.dart';
 import 'models/card_face.dart';
 import 'models/deck_entry.dart';
@@ -16,6 +17,7 @@ import 'ports/card_resolver.dart';
 import 'ports/forge_pipeline.dart';
 import 'ports/image_cache.dart';
 import 'ports/pdf_writer.dart';
+import 'ports/text_writer.dart';
 import 'ports/upscale_cache.dart';
 import 'ports/upscale_runner.dart';
 import 'ports/workspace.dart';
@@ -37,6 +39,7 @@ class ForgeOrchestrator implements ForgePipeline {
     required this.zipWriter,
     required this.pdfWriter,
     required this.upscaleCache,
+    required this.textWriter,
     this.parser = const DecklistParser(),
     this.planner = const ZipPlanner(),
     this.printPlanner = const PrintPlanner(),
@@ -49,6 +52,7 @@ class ForgeOrchestrator implements ForgePipeline {
   final ZipWriter zipWriter;
   final PdfWriter pdfWriter;
   final UpscaleCache upscaleCache;
+  final TextWriter textWriter;
   final DecklistParser parser;
   final ZipPlanner planner;
   final PrintPlanner printPlanner;
@@ -161,7 +165,8 @@ class _Run {
     final images = await _upscale(raw);
     if (_cancelled || images == null) return;
 
-    // 5. Sorties : ZIP puis PDF, selon le réglage (FT-011).
+    // 5. Decklist imprimée (FT-019), puis sorties : ZIP puis PDF (FT-011).
+    if (!await _decklist(parsed.entries, result.resolved)) return;
     final output = request.settings.output;
     if (output.wantsZip) {
       final ok = await _zip(parsed.entries, result.resolved, images);
@@ -170,6 +175,32 @@ class _Run {
     if (output.wantsPdf) {
       await _pdf(parsed.entries, result.resolved, images);
     }
+  }
+
+  /// `<base>.decklist.txt` : les cartes imprimées, impressions définitives.
+  /// Faux si le run doit s'arrêter (échec émis).
+  Future<bool> _decklist(
+    List<DeckEntry> entries,
+    Map<CardKey, ResolvedCard> resolved,
+  ) async {
+    final text = printedDecklist(entries, resolved);
+    if (text.isEmpty) return true;
+    final path = _join(
+      request.settings.outputDir,
+      '${request.zipBaseName}.decklist.txt',
+    );
+    try {
+      await o.textWriter.write(path, text);
+    } on Exception catch (e) {
+      if (_cancelled) return false;
+      _emit(
+        Failed(
+          failure: OutputWriteFailed(path: path, reason: '$e'),
+        ),
+      );
+      return false;
+    }
+    return !_cancelled;
   }
 
   /// Faux si le run doit s'arrêter (échec émis ou annulation).

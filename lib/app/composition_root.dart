@@ -13,6 +13,7 @@ import '../features/forge/data/disk_image_cache.dart';
 import '../features/forge/data/file_picker_pickers.dart';
 import '../features/forge/data/http_scryfall_gateway.dart';
 import '../features/forge/data/io_file_probe.dart';
+import '../features/forge/data/io_text_writer.dart';
 import '../features/forge/data/process_file_revealer.dart';
 import '../features/forge/data/process_upscale_runner.dart';
 import '../features/forge/data/temp_workspace.dart';
@@ -51,6 +52,7 @@ Future<ForgeCubit> buildForgeCubit() async {
       zipWriter: const ArchiveZipWriter(),
       pdfWriter: const NativePdfWriter(),
       upscaleCache: upscaleCache,
+      textWriter: const IoTextWriter(),
     ),
     upscaylLocator: UpscaylResolver(
       probe: const IoFileProbe(),
