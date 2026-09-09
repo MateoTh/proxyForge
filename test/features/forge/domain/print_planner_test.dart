@@ -457,6 +457,12 @@ void main() {
       );
 
       expect(run(CutMarks.both).pages.map((p) => p.cutMarks.length), [49, 49]);
+      // Recto seulement (défaut depuis le 2026-09-09) : rien au verso.
+      final front = run(CutMarks.front);
+      expect(front.pages[0].cutMarks, hasLength(49));
+      expect(front.pages[1].cutMarks, isEmpty);
+      expect(front.pages[0].cornerMarks, isNotEmpty);
+      expect(front.pages[1].cornerMarks, isEmpty);
       expect(
         run(CutMarks.none).pages.map((p) => p.cutMarks),
         everyElement(isEmpty),

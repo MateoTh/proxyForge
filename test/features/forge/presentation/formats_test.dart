@@ -270,4 +270,13 @@ void main() {
       expect(warningsSummary(unrecognized: 0, notFound: 0), '');
     });
   });
+
+  test('cutMarksLabel (FT-012, pivot 2026-09-09)', () {
+    expect(CutMarks.values.map(cutMarksLabel), [
+      'Recto',
+      'Verso',
+      'Les deux',
+      'Aucun',
+    ]);
+  });
 }

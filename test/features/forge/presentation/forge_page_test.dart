@@ -586,7 +586,6 @@ void main() {
       'Sortie',
       'ZIP Proxxied',
       'PDF imprimable',
-      'Les deux',
       'Le ZIP s’importe dans Proxxied ; le PDF s’imprime à 100 % sans autre outil.',
       'Impression',
       'Papier',
@@ -603,10 +602,10 @@ void main() {
       'court',
       'Désactivé : le verso occupe l’emplacement suivant. Bord long / court : le pli de votre imprimante en recto-verso.',
       'Traits de coupe',
-      'Au verso',
-      'Deux faces',
+      'Recto',
+      'Verso',
       'Aucun',
-      'Au verso : recto propre, on découpe côté dos.',
+      'Recto : on découpe côté image. Verso : recto propre, on découpe côté dos.',
       'Image de dos',
       'Choisir…',
       'Aucune — les emplacements sans verso restent vides.',
@@ -630,6 +629,8 @@ void main() {
       reason: 'indicator + settings panel',
     );
     expect(find.text('Fond perdu (bleed)'), findsNothing);
+    // « Les deux » : segment de Sortie (ZIP + PDF) et de Traits de coupe.
+    expect(find.text('Les deux'), findsNWidgets(2));
     // Sortie et Impression en tête, avant les sections FT-002.
     expect(
       tester.getTopLeft(find.text('Sortie')).dy,
@@ -755,6 +756,8 @@ void main() {
             .thenAnswer((_) async => '/img/dos-magic.jpg');
         final cubit = await openSettings(tester, h);
 
+        // Le panneau défile : la rangée est sous le pli en fenêtre 680.
+        await tester.ensureVisible(find.byKey(ForgeKeys.backImageButton));
         await tester.tap(find.byKey(ForgeKeys.backImageButton));
         await tester.pumpAndSettle();
 
@@ -762,6 +765,7 @@ void main() {
         expect(find.text('dos-magic.jpg'), findsOneWidget);
         expect(find.text('Choisir…'), findsNothing);
 
+        await tester.ensureVisible(find.byKey(ForgeKeys.backImageClear));
         await tester.tap(find.byKey(ForgeKeys.backImageClear));
         await tester.pump();
         expect(cubit.state.settings.print.backImagePath, isNull);

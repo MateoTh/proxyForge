@@ -4,15 +4,19 @@ import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 
 void main() {
   group('PrintSettings', () {
-    test('AC-7 - Defaults: A3, 1 mm, long edge, marks on both sides, no back image', () {
-      const s = PrintSettings();
-      expect(s.paper, PaperSize.a3);
-      expect(s.bleed, Bleed.mm1);
-      expect(s.duplex, Duplex.longEdge);
-      // Défaut « deux faces » depuis le retour utilisateur du 2026-09-08.
-      expect(s.cutMarks, CutMarks.both);
-      expect(s.backImagePath, isNull);
-    });
+    test(
+      'AC-7 - Defaults: A3, 1 mm, long edge, marks on the front, no back image',
+      () {
+        const s = PrintSettings();
+        expect(s.paper, PaperSize.a3);
+        expect(s.bleed, Bleed.mm1);
+        expect(s.duplex, Duplex.longEdge);
+        // Défaut « recto » depuis le retour utilisateur du 2026-09-09 (« deux
+        // faces » la veille, « au verso » à l'origine).
+        expect(s.cutMarks, CutMarks.front);
+        expect(s.backImagePath, isNull);
+      },
+    );
 
     test('AC-7 - copyWith propagates and can clear the back image', () {
       const s = PrintSettings(backImagePath: '/b.png');
