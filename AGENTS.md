@@ -2,8 +2,8 @@
 
 Guide pour les agents IA travaillant sur **proxyforge** : application desktop
 Flutter (macOS + Windows) qui transforme une decklist Magic en images
-upscalées (moteur `realesrgan-ncnn-vulkan` embarqué, FT-031 ; Upscayl installé
-en option), livrées en ZIP pour Proxxied et/ou en PDF imprimable mis en page
+upscalées (moteur `realesrgan-ncnn-vulkan` embarqué, seule source depuis
+FT-032), livrées en ZIP pour Proxxied et/ou en PDF imprimable mis en page
 par l'app, avec un écran Aperçu pour choisir les artworks et les jetons
 (détectés, appariés recto-verso, section `// Jetons` de la decklist). Portage
 (étendu) de `refs/proxyforge/proxyforge.py`.
@@ -30,9 +30,9 @@ par l'app, avec un écran Aperçu pour choisir les artworks et les jetons
    `proxyforge.py` (y compris une correction de bug) est consigné dans la spec
    (§ Journal de pivot ou § Contexte), jamais silencieux.
 6. **Décisions figées du brief** (`refs/proxyforge/PORTAGE.md` § « Décisions
-   déjà prises ») : pas de sidecar Python, pas de Chromium embarqué, pas
-   d'Upscayl (l'application) embarqué — le moteur MIT `realesrgan-ncnn-vulkan`
-   est embarqué depuis FT-031. Ne pas les rouvrir.
+   déjà prises ») : pas de sidecar Python, pas de Chromium embarqué. Le moteur
+   MIT `realesrgan-ncnn-vulkan` est embarqué (FT-031) et **seule source** ; la
+   détection d'Upscayl est **supprimée** (FT-032). Ne pas les rouvrir.
 
 ## Commandes rapides
 

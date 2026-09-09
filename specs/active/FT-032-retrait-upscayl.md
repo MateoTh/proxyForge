@@ -1,7 +1,7 @@
 ---
 id: FT-032
 title: "Retrait de la détection d'Upscayl — le moteur intégré est la seule source, couche « Upscayl » renommée « moteur »"
-status: approved
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-005 (détection Upscayl : supprimée), FT-031 (moteur embarqué : d
 created: 2026-09-09
 updated: 2026-09-09
 started: 2026-09-09
-completed:
+completed: 2026-09-09
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P7
 ---
 
 # FT-032 : Retrait de la détection d'Upscayl
@@ -82,11 +82,11 @@ Ce qui **ne bouge pas** : l'action d'upscaler (`Scale`, `UpscaleJob`,
 
 ## Critères d'acceptation
 
-- [ ] AC-1 `EngineDetector` : cas du tableau ; les modèles listés sont les `.param` triés, sans extension.
-- [ ] AC-2 `ForgeCubit.start` : modèle par défaut `realesrgan-x4plus` sinon premier ; `canForge` selon le tableau ; plus d'appel d'override.
-- [ ] AC-3 Orchestrateur : `EngineReady` → job lancé avec `binaryPath`/`modelsDir` ; `EngineUnavailable` → `UpscaleSkipped(notInstalled)`, ZIP/PDF avec images brutes.
-- [ ] AC-4 `EngineIndicator` + Réglages : copy du tableau ; aucun bouton « Choisir manuellement… » ; aucun texte « Upscayl » à l'écran.
-- [ ] AC-5 `dart run` d'une recherche : aucun symbole `Upscayl*` (type, champ, méthode, fichier) ne subsiste dans `lib/` ; le domaine reste pur (`domain_purity_test`).
+- [x] AC-1 `EngineDetector` : cas du tableau ; les modèles listés sont les `.param` triés, sans extension.
+- [x] AC-2 `ForgeCubit.start` : modèle par défaut `realesrgan-x4plus` sinon premier ; `canForge` selon le tableau ; plus d'appel d'override.
+- [x] AC-3 Orchestrateur : `EngineReady` → job lancé avec `binaryPath`/`modelsDir` ; `EngineUnavailable` → `UpscaleSkipped(notInstalled)`, ZIP/PDF avec images brutes.
+- [x] AC-4 `EngineIndicator` + Réglages : copy du tableau ; aucun bouton « Choisir manuellement… » ; aucun texte « Upscayl » à l'écran.
+- [x] AC-5 `dart run` d'une recherche : aucun symbole `Upscayl*` (type, champ, méthode, fichier) ne subsiste dans `lib/` ; le domaine reste pur (`domain_purity_test`).
 
 ## Journal de pivot
 
@@ -103,16 +103,36 @@ Ce qui **ne bouge pas** : l'action d'upscaler (`Scale`, `UpscaleJob`,
 
 ## Validation finale / preuves
 
-- [ ] `dart format .` / `flutter analyze` / `flutter test` (codes de sortie vérifiés)
-- [ ] `flutter build macos --debug`
-- [ ] grep `Upscayl` sur `lib/` (AC-5)
-- [ ] QA exécutée
+- [x] `dart format .` / `flutter analyze` / `flutter test` (codes de sortie vérifiés)
+- [x] `flutter build macos --debug`
+- [x] grep `Upscayl` sur `lib/` (AC-5)
+- [x] QA exécutée
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-09-09 | GO | aucun — 5/5 ACs, 346 tests verts, analyze clean, build macOS vert, grep `Upscayl` sur `lib/` = 0 symbole (codes de sortie 0/0/0) | `c34f6ca` |
+
+### Preuves collées
+
+```
+$ flutter analyze ; echo $?
+No issues found!
+0
+$ flutter test --timeout 30s ; echo $?
+00:07 +346: All tests passed!
+0
+$ flutter build macos --debug ; echo $?
+✓ Built build/macos/Build/Products/Debug/proxyforge.app
+0
+$ grep -rn 'Upscayl' lib | grep -vE '//|///' | grep -v "'"   # symboles seulement
+(aucune sortie)
+```
+
+Le moteur intégré (FT-031) reste présent et signé dans le bundle ; la
+détection se réduit à sa présence. `UpscaleSkipReason.notInstalled` est
+conservé (nom générique) avec une copy « Moteur d'upscale indisponible ».
 
 ## Hors scope
 

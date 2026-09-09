@@ -11,4 +11,6 @@ Spécification de référence : `refs/proxyforge/proxyforge.py` (le lire avant
 toute décision de pipeline). Brief : `refs/proxyforge/PORTAGE.md`.
 
 Décisions figées (ne pas rouvrir) : réécriture Dart complète, pas de sidecar
-Python ; Upscayl **détecté**, jamais embarqué ; pas de Chromium embarqué.
+Python ; **moteur d'upscale `realesrgan-ncnn-vulkan` embarqué** (MIT, FT-031)
+et **seule source** — la détection d'Upscayl est supprimée (FT-032) ; pas de
+Chromium embarqué.
