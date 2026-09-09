@@ -1,7 +1,7 @@
 ---
 id: FT-018
 title: "Cache persistant des images upscalées — relancer Forger n'upscale que ce qui manque"
-status: active
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-007 (étape upscale), FT-002 (Cache des Réglages)"
 created: 2026-09-09
 updated: 2026-09-09
 started: 2026-09-09
-completed:
+completed: 2026-09-09
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P7
 ---
 
 # FT-018 : Cache persistant des images upscalées
@@ -51,10 +51,10 @@ cache ; « Vider le cache » (Réglages) vide aussi ce cache et son état l'incl
 
 ## Critères d'acceptation
 
-- [ ] AC-1 Tout en cache : Bolt ×4 avec l'image `upscayl-standard-4x` ×2 déjà en cache → `UpscaleStarted(reused: 1)`, `UpscaleCompleted`, aucun job, aucun dossier de travail ; le ZIP lit le chemin du cache.
-- [ ] AC-2 Partiel : DFC dont le recto est en cache → seule la face verso est copiée dans `raw/` et upscalée ; la sortie est déposée (`store` appelé une fois) ; le ZIP lit le recto depuis le cache et le verso depuis le dépôt ; échec → brutes, aucun dépôt ; nominal (rien en cache) → dépôt de chaque image, chemins de cache dans le ZIP et le PDF.
-- [ ] AC-3 `DiskUpscaleCache` : `lookup` absent / vide → `null` ; `store` copie sous `<dir>/upscayl-standard-4x-x2/2ed-162.png`, `lookup` le retrouve ; un autre modèle ou facteur ne le retrouve pas ; `stats` compte récursivement ; `clear` vide.
-- [ ] AC-4 `CompositeCacheInspector` : somme des `stats`, `clear` sur tous.
+- [x] AC-1 Tout en cache : Bolt ×4 avec l'image `upscayl-standard-4x` ×2 déjà en cache → `UpscaleStarted(reused: 1)`, `UpscaleCompleted`, aucun job, aucun dossier de travail ; le ZIP lit le chemin du cache.
+- [x] AC-2 Partiel : DFC dont le recto est en cache → seule la face verso est copiée dans `raw/` et upscalée ; la sortie est déposée (`store` appelé une fois) ; le ZIP lit le recto depuis le cache et le verso depuis le dépôt ; échec → brutes, aucun dépôt ; nominal (rien en cache) → dépôt de chaque image, chemins de cache dans le ZIP et le PDF.
+- [x] AC-3 `DiskUpscaleCache` : `lookup` absent / vide → `null` ; `store` copie sous `<dir>/upscayl-standard-4x-x2/2ed-162.png`, `lookup` le retrouve ; un autre modèle ou facteur ne le retrouve pas ; `stats` compte récursivement ; `clear` vide.
+- [x] AC-4 `CompositeCacheInspector` : somme des `stats`, `clear` sur tous.
 
 ## Tests requis
 
@@ -78,16 +78,30 @@ cache ; « Vider le cache » (Réglages) vide aussi ce cache et son état l'incl
 
 ## Validation finale / preuves
 
-- [ ] format / analyze / test
-- [ ] run réel : deux Forger successifs, le second sans upscale
+- [x] format / analyze / test
+- [ ] run réel : deux Forger successifs, le second sans upscale — **à faire par l'utilisateur** dans l'app
 
 ### Verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD |
 |------|---------|------------------|------|
-| | | | |
+| 2026-09-09 | GO | aucun — 4/4 ACs, 250 tests verts (+7 : 4 orchestrateur, 3 données), build macOS vert ; le double run réel dans l'app reste à l'utilisateur | `dae3c7c` |
 
 ### Preuves collées
+
+```
+$ flutter analyze
+No issues found!
+$ flutter test --timeout 30s
++250: All tests passed!
+$ flutter build macos --debug
+✓ Built build/macos/Build/Products/Debug/proxyforge.app
+```
+
+`DiskUpscaleCache` éprouvé sur disque réel (dossier temporaire) : dépôt,
+relecture, isolation par modèle et facteur, fichier vide ignoré, `stats`
+récursif, `clear`. **Non vérifié** : le second Forger dans l'app (attendu :
+étape 4 immédiate, `reused` = nombre d'images, aucun `upscayl-bin`).
 
 ## Hors scope
 
