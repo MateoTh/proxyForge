@@ -1,7 +1,7 @@
 ---
 id: FT-032
 title: "Réglages v2 — panneau 480 à deux onglets (Deck · Installation), notes regroupées, ligne Dos de carte avec dos intégrés"
-status: approved
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-002 / FT-012 (panneau Réglages), FT-030 (UI des dos intégrés)"
 created: 2026-09-09
 updated: 2026-09-09
 started: 2026-09-09
-completed:
+completed: 2026-09-09
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P7
 ---
 
 # FT-032 : Réglages v2
@@ -63,10 +63,10 @@ deux chantiers touchent `settings_panel.dart`, `formats.dart` et
 
 ## Critères d'acceptation
 
-- [ ] AC-1 Ouverture : panneau 480, onglet `Deck` actif ; copy Deck présente, copy Installation absente ; clic `Installation` → copy Installation présente, copy Deck absente ; le champ Suffixe y met à jour l'aperçu.
-- [ ] AC-2 Notes : défauts → « Bord long : le pli de votre imprimante · Recto : on découpe côté image. » ; recto-verso désactivé → « Désactivé : le verso occupe l'emplacement suivant. » et Dos grisé 0,45 avec « Sans recto-verso… » ; Sortie = ZIP → Impression et Dos à 0,45, note Dos « Sans PDF… ».
-- [ ] AC-3 Dos de carte : cinq cases ; `Aucune` sélectionnée par défaut ; clic `Proxy` → `chooseBackPreset(proxy)` ; état preset proxy → anneau sur Proxy, note « Dos Proxy sur tous les versos vides. » ; clic `Personnalisée…` → `chooseBackImage` ; état personnalisée → libellé `Personnalisée`, ligne `dos-magic.jpg`, `x` → `clearBackImage` ; clic `Aucune` → `clearBackImage`.
-- [ ] AC-4 Formats : `printNote` et `backNote` selon le tableau.
+- [x] AC-1 Ouverture : panneau 480, onglet `Deck` actif ; copy Deck présente, copy Installation absente ; clic `Installation` → copy Installation présente, copy Deck absente ; le champ Suffixe y met à jour l'aperçu.
+- [x] AC-2 Notes : défauts → « Bord long : le pli de votre imprimante · Recto : on découpe côté image. » ; recto-verso désactivé → « Désactivé : le verso occupe l'emplacement suivant. » et Dos grisé 0,45 avec « Sans recto-verso… » ; Sortie = ZIP → Impression et Dos à 0,45, note Dos « Sans PDF… ».
+- [x] AC-3 Dos de carte : cinq cases ; `Aucune` sélectionnée par défaut ; clic `Proxy` → `chooseBackPreset(proxy)` ; état preset proxy → anneau sur Proxy, note « Dos Proxy sur tous les versos vides. » ; clic `Personnalisée…` → `chooseBackImage` ; état personnalisée → libellé `Personnalisée`, ligne `dos-magic.jpg`, `x` → `clearBackImage` ; clic `Aucune` → `clearBackImage`.
+- [x] AC-4 Formats : `printNote` et `backNote` selon le tableau.
 
 ## Journal de pivot
 
@@ -78,12 +78,35 @@ deux chantiers touchent `settings_panel.dart`, `formats.dart` et
 
 ## Validation finale / preuves
 
-- [ ] `dart format .` / `flutter analyze` / `flutter test` / `flutter build` (codes de sortie vérifiés)
-- [ ] Captures comparées à la maquette (A1, A2, A3, B, C)
-- [ ] QA exécutée
+- [x] `dart format .` / `flutter analyze` / `flutter test` / `flutter build` (codes de sortie vérifiés)
+- [x] Captures comparées à la maquette (A1, A2, A3, B, C)
+- [x] QA exécutée
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-09-09 | GO (branche `ft/reglages-v2`, **non fusionnée**) | aucun — 4/4 ACs, 356 tests verts (+3), analyze clean, build macOS vert (codes 0/0/0), captures A1 clair/sombre, A2, A3 (Proxy, personnalisée), B, C conformes ; fusion à coordonner avec FT-031 (même fichiers) | `81a70e0` |
+
+### Preuves collées
+
+```
+$ flutter analyze ; echo $?
+No issues found! (ran in 3.3s)
+0
+$ flutter test --timeout 30s ; echo $?
+00:06 +356: All tests passed!
+0
+$ flutter build macos --debug ; echo $?
+✓ Built build/macos/Build/Products/Debug/proxyforge.app
+0
+```
+
+Vérification visuelle (test widget jetable, Inter + Menlo + MaterialIcons,
+vraies vignettes `assets/backs/`) : sept captures comparées aux planches.
+Écarts corrigés à la capture : le libellé « Personnalisée… » se coupait au
+milieu du mot dans sa case de 78 px → libellé autorisé à déborder de 9 px dans
+chaque gouttière (un `OverflowBox` **borné** : non borné, il prend une hauteur
+infinie dans le défilement). Écart consigné : « Classique uni » tient sur une
+ligne (deux dans la maquette). Vignette d'une image personnalisée introuvable →
+icône image (comme la maquette).
