@@ -231,8 +231,12 @@ class _ForgePageState extends State<ForgePage> {
               ),
             ),
           ),
+          // FT-028 : la place de la barre est réservée, sinon le conseil de
+          // remplissage qui va et vient fait sauter les tuiles sous la souris.
           if (!preview.warnings.isEmpty)
-            WarningsBar(warnings: preview.warnings),
+            WarningsBar(warnings: preview.warnings)
+          else
+            const SizedBox(height: WarningsBar.collapsedHeight),
           _Footer(
             leading: Text(
               modifiedLabel(preview.modifiedCount),

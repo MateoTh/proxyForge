@@ -10,6 +10,9 @@ import 'warnings_panel.dart';
 /// Barre repliée « Avertissements (n) — résumé » ; au clic, le panneau
 /// d'avertissements FT-002 déplié prend sa place ; son en-tête replie.
 class WarningsBar extends StatefulWidget {
+  /// Hauteur repliée ; l'Aperçu la réserve même sans avertissement (FT-028).
+  static const double collapsedHeight = 40;
+
   const WarningsBar({super.key, required this.warnings});
 
   final ForgeWarnings warnings;
@@ -41,7 +44,7 @@ class _WarningsBarState extends State<WarningsBar> {
       onTap: () => setState(() => _expanded = true),
       borderRadius: BorderRadius.circular(12),
       child: Container(
-        height: 40,
+        height: collapsedHeight,
         padding: const EdgeInsets.symmetric(horizontal: 16),
         decoration: BoxDecoration(
           color: c.sf,
