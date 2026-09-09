@@ -39,9 +39,19 @@ enum Bleed {
 /// entrelacées recto / verso, le verso en miroir autour du bord de pliage.
 enum Duplex { off, longEdge, shortEdge }
 
-/// Où tracer les traits de coupe : au verso seulement (recto propre — sans
-/// recto-verso, sur l'unique face), sur toutes les pages, ou nulle part.
-enum CutMarks { back, both, none }
+/// Où tracer les traits de coupe : au recto seulement (défaut : on découpe
+/// côté image), au verso seulement (recto propre — sans page verso, sur
+/// l'unique face), sur toutes les pages, ou nulle part.
+enum CutMarks {
+  front,
+  back,
+  both,
+  none;
+
+  bool get onFront => this == front || this == both;
+
+  bool get onBack => this == back || this == both;
+}
 
 /// Ce que Forger produit.
 enum OutputKind {
@@ -58,14 +68,14 @@ const Object _unset = Object();
 
 /// Réglages d'impression (FT-010), portés par `ForgeSettings.print`.
 /// Défauts : A3 (ce que l'utilisateur imprime), 1 mm (Proxxied), bord long,
-/// traits sur les **deux faces** (retour utilisateur du 2026-09-08 : il coupe
-/// côté recto ; « au verso » reste disponible), pas d'image de dos.
+/// traits au **recto** (retour utilisateur du 2026-09-09 : il coupe côté
+/// image ; « verso » et « les deux » restent disponibles), pas d'image de dos.
 class PrintSettings extends Equatable {
   const PrintSettings({
     this.paper = PaperSize.a3,
     this.bleed = Bleed.mm1,
     this.duplex = Duplex.longEdge,
-    this.cutMarks = CutMarks.both,
+    this.cutMarks = CutMarks.front,
     this.backImagePath,
   });
 

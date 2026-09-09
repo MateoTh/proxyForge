@@ -79,9 +79,12 @@ String duplexLabel(Duplex duplex) => switch (duplex) {
   Duplex.shortEdge => 'court',
 };
 
+/// Libellés courts (quatre segments dans la rangée ; la maquette FT-012 en
+/// avait trois : « Au verso · Deux faces · Aucun » — pivot du 2026-09-09).
 String cutMarksLabel(CutMarks cutMarks) => switch (cutMarks) {
-  CutMarks.back => 'Au verso',
-  CutMarks.both => 'Deux faces',
+  CutMarks.front => 'Recto',
+  CutMarks.back => 'Verso',
+  CutMarks.both => 'Les deux',
   CutMarks.none => 'Aucun',
 };
 
@@ -91,7 +94,8 @@ const String outputHelp =
 const String duplexHelp =
     'Désactivé : le verso occupe l’emplacement suivant. Bord long / court : '
     'le pli de votre imprimante en recto-verso.';
-const String cutMarksHelp = 'Au verso : recto propre, on découpe côté dos.';
+const String cutMarksHelp =
+    'Recto : on découpe côté image. Verso : recto propre, on découpe côté dos.';
 const String backImageHelp =
     'Aucune — les emplacements sans verso restent vides.';
 const String backImageHelpNoDuplex =

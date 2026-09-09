@@ -256,9 +256,8 @@ class PrintPlanner {
             ...copies.where((c) => c.back == null),
           ];
     final hasMarks = settings.cutMarks != CutMarks.none;
-    final frontMarks = settings.cutMarks == CutMarks.both
-        ? marks
-        : const <CutSegment>[];
+    final frontMarks = settings.cutMarks.onFront ? marks : const <CutSegment>[];
+    final backMarks = settings.cutMarks.onBack ? marks : const <CutSegment>[];
     final duplexPages = <PrintPage>[];
     final simplexPages = <PrintPage>[];
     for (final chunk in _chunks(ordered, g.perPage)) {
@@ -291,7 +290,7 @@ class PrintPlanner {
               PageSide.front,
               fronts,
               frontMarks,
-              corners: settings.cutMarks == CutMarks.both,
+              corners: settings.cutMarks.onFront,
             ),
           )
           ..add(
@@ -299,8 +298,8 @@ class PrintPlanner {
               g,
               PageSide.back,
               backs,
-              marks,
-              corners: hasMarks,
+              backMarks,
+              corners: settings.cutMarks.onBack,
               label: backLabel,
             ),
           );

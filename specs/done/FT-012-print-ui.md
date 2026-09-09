@@ -218,6 +218,7 @@ Feature: Cubit
 | 2026-09-08 | Prompt : « Bord court » | « court » (maquette, largeur du segmenté) | copy |
 | 2026-09-08 | Prompt : « 4 feuilles » pour 4 pages | feuilles = ⌈pages / 2⌉ en recto-verso (une feuille porte un recto et un verso) | détail PDF |
 | 2026-09-08 (soir) | Maquette A1 : « Au verso » sélectionné par défaut | défaut **« Deux faces »** : l'utilisateur a généré un PDF et n'a pas trouvé de traits au recto, où il coupe ; l'artboard A1 diffère donc sur le segment sélectionné (écart consigné) | `PrintSettings`, test des défauts |
+| 2026-09-09 | Trois segments « Au verso · Deux faces · Aucun », défaut « Deux faces » | **quatre** segments « Recto · Verso · Les deux · Aucun », défaut **« Recto »** (l'utilisateur coupe côté image et ne veut rien au verso) ; libellés raccourcis pour tenir dans la rangée ; aide « Recto : on découpe côté image. Verso : … » | `CutMarks.front`, formats, panneau |
 
 ## Registre des dettes
 

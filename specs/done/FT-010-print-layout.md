@@ -96,7 +96,8 @@ en points et dessiner.
 | Page verso | `label` | `« Verso »` | FT-011 le dessine en pied ; recto : `null` | AC-4 |
 | Dernière page | partiellement remplie | | emplacements absents (pas de slot vide en fin de page) ; **jamais** de page vide | AC-3 |
 | `CutMarks` | `back` | | duplex : traits sur les pages verso seulement (recto propre, on découpe côté dos) ; simplex : traits sur toutes les pages (l'unique face) | AC-5 |
-| `CutMarks` | `both` | **défaut** (depuis le 2026-09-08, retour utilisateur : il coupe côté recto ; `back` était le défaut Proxxied) | traits sur toutes les pages | AC-5 |
+| `CutMarks` | `front` | **défaut** (2026-09-09 : l'utilisateur coupe côté image et ne veut rien au verso) | traits (marge + coins) sur les pages recto seulement | AC-5 |
+| `CutMarks` | `both` | défaut du 2026-09-08 au 2026-09-09 (`back` était le défaut Proxxied à l'origine) | traits sur toutes les pages | AC-5 |
 | `CutMarks` | `none` | | aucun trait | AC-5 |
 | Trait | position | aux **bords de carte** (pas de tuile) | `b > 0` : deux traits à `2b` d'écart entre deux cartes ; `b == 0` : un trait partagé (dédoublonné) | AC-5 |
 | Trait | étendue | **dans les marges seulement** | verticaux : `(x, 0) → (x, originY + b)` et `(x, H − originY − b) → (x, H)` ; horizontaux symétriques ; jamais à travers le bloc | AC-5 |
