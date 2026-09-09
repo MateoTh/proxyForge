@@ -6,6 +6,8 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import '../features/forge/data/archive_zip_writer.dart';
+import '../features/forge/data/composite_cache_inspector.dart';
+import '../features/forge/data/disk_upscale_cache.dart';
 import '../features/forge/data/pdf/native_pdf_writer.dart';
 import '../features/forge/data/disk_image_cache.dart';
 import '../features/forge/data/file_picker_pickers.dart';
@@ -36,6 +38,10 @@ Future<ForgeCubit> buildForgeCubit() async {
     directory: Directory(p.join(cacheRoot.path, 'scryfall')),
     client: client,
   );
+  // FT-018 : images upscalées persistantes, par modèle et facteur.
+  final upscaleCache = DiskUpscaleCache(
+    directory: Directory(p.join(cacheRoot.path, 'upscaled')),
+  );
   return ForgeCubit(
     pipeline: ForgeOrchestrator(
       resolver: resolver,
@@ -44,13 +50,17 @@ Future<ForgeCubit> buildForgeCubit() async {
       runner: ProcessUpscaleRunner(os: _hostOs()),
       zipWriter: const ArchiveZipWriter(),
       pdfWriter: const NativePdfWriter(),
+      upscaleCache: upscaleCache,
     ),
     upscaylLocator: UpscaylResolver(
       probe: const IoFileProbe(),
       os: _hostOs(),
       environment: Platform.environment,
     ),
-    cacheInspector: imageCache,
+    cacheInspector: CompositeCacheInspector(
+      path: cacheRoot.path,
+      inspectors: [imageCache, upscaleCache],
+    ),
     fileRevealer: ProcessFileRevealer(platform: defaultTargetPlatform),
     decklistPicker: const FilePickerDecklistPicker(),
     pathPicker: const FilePickerPathPicker(),

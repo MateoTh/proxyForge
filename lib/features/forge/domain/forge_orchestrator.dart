@@ -16,6 +16,7 @@ import 'ports/card_resolver.dart';
 import 'ports/forge_pipeline.dart';
 import 'ports/image_cache.dart';
 import 'ports/pdf_writer.dart';
+import 'ports/upscale_cache.dart';
 import 'ports/upscale_runner.dart';
 import 'ports/workspace.dart';
 import 'ports/zip_writer.dart';
@@ -35,6 +36,7 @@ class ForgeOrchestrator implements ForgePipeline {
     required this.runner,
     required this.zipWriter,
     required this.pdfWriter,
+    required this.upscaleCache,
     this.parser = const DecklistParser(),
     this.planner = const ZipPlanner(),
     this.printPlanner = const PrintPlanner(),
@@ -46,6 +48,7 @@ class ForgeOrchestrator implements ForgePipeline {
   final UpscaleRunner runner;
   final ZipWriter zipWriter;
   final PdfWriter pdfWriter;
+  final UpscaleCache upscaleCache;
   final DecklistParser parser;
   final ZipPlanner planner;
   final PrintPlanner printPlanner;
@@ -263,12 +266,16 @@ class _Run {
     );
   }
 
-  /// Rend les images à zipper (upscalées ou brutes), ou `null` si annulé.
+  /// Rend les images de sortie (upscalées ou brutes), ou `null` si annulé.
+  /// FT-018 : les images déjà dans le cache d'upscale sont reprises telles
+  /// quelles ; seules les manquantes passent par `upscayl-bin`, puis sont
+  /// déposées dans le cache.
   Future<Map<(CardKey, FaceSide), String>?> _upscale(
     Map<(CardKey, FaceSide), String> raw,
   ) async {
     final upscayl = request.upscayl;
     final model = request.settings.model;
+    final scale = request.settings.scale;
     final usable =
         upscayl is UpscaylDetected &&
         !request.settings.skipUpscale &&
@@ -283,20 +290,41 @@ class _Run {
       return raw;
     }
 
+    final cached = <(CardKey, FaceSide), String>{};
+    final missing = <(CardKey, FaceSide), String>{};
+    for (final MapEntry(key: (key, side), value: path) in raw.entries) {
+      final hit = await o.upscaleCache.lookup(
+        key,
+        side,
+        model: model,
+        scale: scale,
+      );
+      if (_cancelled) return null;
+      if (hit != null) {
+        cached[(key, side)] = hit;
+      } else {
+        missing[(key, side)] = path;
+      }
+    }
+    _emit(UpscaleStarted(model: model, scale: scale, reused: cached.length));
+    if (missing.isEmpty) {
+      _emit(const UpscaleCompleted());
+      return cached;
+    }
+
     final ws = _workspace = await o.workspaces.create();
     if (_cancelled) return null;
-    for (final MapEntry(key: (key, side), value: path) in raw.entries) {
+    for (final MapEntry(key: (key, side), value: path) in missing.entries) {
       await ws.copyIn(path, cacheFileName(key, side));
       if (_cancelled) return null;
     }
 
-    _emit(UpscaleStarted(model: model, scale: request.settings.scale));
     final process = _process = await o.runner.start(
       UpscaleJob(
         binaryPath: upscayl.binaryPath,
         modelsDir: upscayl.modelsDir,
         model: model,
-        scale: request.settings.scale,
+        scale: scale,
         inputDir: ws.rawDir,
         outputDir: ws.upscaledDir,
       ),
@@ -305,7 +333,7 @@ class _Run {
       await process.kill();
       return null;
     }
-    final total = raw.length;
+    final total = missing.length;
     final ticks = process.progress.listen(
       (t) => _emit(
         UpscaleProgress(done: t.done, total: total, fraction: t.fraction),
@@ -321,18 +349,26 @@ class _Run {
       return raw;
     }
 
-    // Chaque image doit avoir sa sortie ; sinon repli sur les brutes.
+    // Chaque image manquante doit avoir sa sortie ; sinon repli sur les
+    // brutes pour toutes (pas de mélange de résolutions).
     final upscaled = <(CardKey, FaceSide), String>{};
-    for (final (key, side) in raw.keys) {
+    for (final (key, side) in missing.keys) {
       final out = ws.upscaledPath(cacheFileName(key, side));
       if (!await ws.exists(out)) {
         _emit(const UpscaleSkipped(reason: UpscaleSkipReason.failed));
         return raw;
       }
-      upscaled[(key, side)] = out;
+      upscaled[(key, side)] = await o.upscaleCache.store(
+        key,
+        side,
+        model: model,
+        scale: scale,
+        sourcePath: out,
+      );
+      if (_cancelled) return null;
     }
     _emit(const UpscaleCompleted());
-    return upscaled;
+    return {...cached, ...upscaled};
   }
 
   static ForgeFailure _mapError(ScryfallError e) => switch (e) {

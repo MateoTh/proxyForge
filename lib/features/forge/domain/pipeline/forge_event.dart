@@ -84,13 +84,20 @@ class DownloadProgress extends ForgeEvent {
 }
 
 class UpscaleStarted extends ForgeEvent {
-  const UpscaleStarted({required this.model, required this.scale});
+  const UpscaleStarted({
+    required this.model,
+    required this.scale,
+    this.reused = 0,
+  });
 
   final String model;
   final Scale scale;
 
+  /// Images reprises du cache d'upscale (FT-018), non renvoyées au binaire.
+  final int reused;
+
   @override
-  List<Object?> get props => [model, scale];
+  List<Object?> get props => [model, scale, reused];
 }
 
 /// Progression de l'upscale (FT-014) : [done] images terminées sur [total],
