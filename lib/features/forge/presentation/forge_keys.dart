@@ -37,5 +37,6 @@ abstract final class ForgeKeys {
   static Key tokenMinus(String tile) => Key('forge.token.$tile.minus');
   static Key tokenBackAction(String tile) => Key('forge.token.$tile.back');
   static Key tokenImage(String tile) => Key('forge.token.$tile.image');
+  static Key tokenFlip(String tile) => Key('forge.token.$tile.flip');
   static Key backChoice(CardKey key) => Key('forge.backPicker.${key.value}');
 }

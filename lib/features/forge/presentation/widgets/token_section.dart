@@ -132,7 +132,7 @@ class TokenSection extends StatelessWidget {
             onToggle: () => onToggleTile(pairing),
             onQty: (qty) => onPairQty(pairing, qty),
             onBackAction: () => onBackAction(pairing.front),
-            onOpen: () => onOpen(pairing.front),
+            onOpen: onOpen,
           ),
       for (final t in preview.tokens)
         if (!t.enabled)
@@ -145,7 +145,7 @@ class TokenSection extends StatelessWidget {
             duplex: preview.tokenDuplex,
             thumbnailImage: thumbnailImage,
             onToggle: () => onToggleToken(t.key),
-            onOpen: () => onOpen(t.key),
+            onOpen: onOpen,
           ),
       if (preview.tokensLoading) ...[
         const SkeletonTile.grid(),
@@ -239,6 +239,9 @@ class _Link extends StatelessWidget {
 
 /// Tuile d'une carte de jetons : recto (et vignette verso pour une paire),
 /// case à cocher, compteur de cartes, nature, codes, action sur le dos.
+/// FT-025 : un clic sur la vignette **retourne** la carte (le dos passe en
+/// grand) ; le clic sur la grande image ouvre les impressions de la face
+/// affichée.
 class TokenTile extends StatefulWidget {
   const TokenTile({
     super.key,
@@ -265,7 +268,9 @@ class TokenTile extends StatefulWidget {
   final VoidCallback onToggle;
   final ValueChanged<int>? onQty;
   final VoidCallback? onBackAction;
-  final VoidCallback onOpen;
+
+  /// Impressions de la face affichée en grand.
+  final void Function(CardKey key) onOpen;
 
   String get tileId => ForgeKeys.tokenTile(front.key, back?.key);
 
@@ -275,6 +280,10 @@ class TokenTile extends StatefulWidget {
 
 class _TokenTileState extends State<TokenTile> {
   bool _hover = false;
+  bool _hoverBack = false;
+
+  /// Le dos est affiché en grand (FT-025).
+  bool _flipped = false;
 
   @override
   Widget build(BuildContext context) {
@@ -295,6 +304,9 @@ class _TokenTileState extends State<TokenTile> {
         : null;
     final chip = tokenKindLabel(w.kind);
     final modified = w.front.modified || (w.back?.modified ?? false);
+    final flipped = _flipped && hasBack;
+    final big = flipped ? w.back! : w.front;
+    final small = flipped ? w.front : w.back;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -309,7 +321,7 @@ class _TokenTileState extends State<TokenTile> {
               cursor: SystemMouseCursors.click,
               child: GestureDetector(
                 key: ForgeKeys.tokenImage(tile),
-                onTap: w.onOpen,
+                onTap: () => w.onOpen(big.key),
                 child: Container(
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(8),
@@ -334,26 +346,7 @@ class _TokenTileState extends State<TokenTile> {
                         fit: StackFit.expand,
                         children: [
                           ColoredBox(color: c.hl),
-                          // Survol d'une paire : le recto se réduit en haut à
-                          // gauche pour laisser voir le verso (A2).
-                          if (hasBack && _hover)
-                            Align(
-                              alignment: Alignment.topLeft,
-                              child: FractionallySizedBox(
-                                widthFactor: .7,
-                                child: ClipRRect(
-                                  borderRadius: const BorderRadius.only(
-                                    bottomRight: Radius.circular(6),
-                                  ),
-                                  child: AspectRatio(
-                                    aspectRatio: 63 / 88,
-                                    child: _thumb(w.front, 1),
-                                  ),
-                                ),
-                              ),
-                            )
-                          else
-                            _thumb(w.front, opacity),
+                          _thumb(big, opacity),
                           Positioned(
                             top: 6,
                             left: 6,
@@ -386,37 +379,66 @@ class _TokenTileState extends State<TokenTile> {
                 ),
               ),
             ),
-            if (w.back case final back?)
+            if (small case final smallCard?)
               Positioned.fill(
                 child: Align(
                   alignment: Alignment.bottomRight,
                   child: Transform.translate(
                     offset: const Offset(8, 8),
                     child: FractionallySizedBox(
-                      widthFactor: _hover ? .6 : .4,
-                      child: IgnorePointer(
-                        child: Container(
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(6),
-                            border: Border.all(color: c.sf, width: 2),
-                            boxShadow: const [
-                              BoxShadow(
-                                color: Color(0x3D191E25),
-                                blurRadius: 12,
-                                offset: Offset(0, 4),
-                              ),
-                            ],
-                          ),
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(4),
-                            child: AspectRatio(
-                              aspectRatio: 63 / 88,
-                              child: Stack(
-                                fit: StackFit.expand,
-                                children: [
-                                  ColoredBox(color: c.hl),
-                                  _thumb(back, opacity),
-                                ],
+                      widthFactor: .4,
+                      // La vignette retourne la carte (FT-025) ; l'icône de
+                      // retournement n'apparaît qu'au survol.
+                      child: MouseRegion(
+                        cursor: SystemMouseCursors.click,
+                        onEnter: (_) => setState(() => _hoverBack = true),
+                        onExit: (_) => setState(() => _hoverBack = false),
+                        child: GestureDetector(
+                          key: ForgeKeys.tokenFlip(tile),
+                          onTap: () => setState(() => _flipped = !_flipped),
+                          child: Container(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(6),
+                              border: Border.all(color: c.sf, width: 2),
+                              boxShadow: const [
+                                BoxShadow(
+                                  color: Color(0x3D191E25),
+                                  blurRadius: 12,
+                                  offset: Offset(0, 4),
+                                ),
+                              ],
+                            ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(4),
+                              child: AspectRatio(
+                                aspectRatio: 63 / 88,
+                                child: Stack(
+                                  fit: StackFit.expand,
+                                  children: [
+                                    ColoredBox(color: c.hl),
+                                    _thumb(smallCard, opacity),
+                                    if (_hoverBack)
+                                      Center(
+                                        child: Container(
+                                          width: 22,
+                                          height: 22,
+                                          alignment: Alignment.center,
+                                          decoration: BoxDecoration(
+                                            color: c.sf,
+                                            border: Border.all(color: c.hl),
+                                            borderRadius: BorderRadius.circular(
+                                              6,
+                                            ),
+                                          ),
+                                          child: Icon(
+                                            ForgeIcons.dfc,
+                                            size: 13,
+                                            color: c.fg1,
+                                          ),
+                                        ),
+                                      ),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
@@ -433,7 +455,7 @@ class _TokenTileState extends State<TokenTile> {
           spacing: 3,
           children: [
             Text(
-              w.front.name,
+              big.name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: ForgeText.ui(
@@ -442,14 +464,14 @@ class _TokenTileState extends State<TokenTile> {
                 weight: FontWeight.w500,
               ),
             ),
-            if (w.back case final back?)
+            if (small case final smallCard?)
               Row(
                 spacing: 5,
                 children: [
                   Icon(ForgeIcons.dfc, size: 13, color: c.fg4),
                   Flexible(
                     child: Text(
-                      back.name,
+                      smallCard.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: ForgeText.ui(13, color: c.fg3),
