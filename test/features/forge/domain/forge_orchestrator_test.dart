@@ -67,6 +67,7 @@ class Rig {
     FakeZipWriter? zip,
     FakePdfWriter? pdf,
     FakeUpscaleCache? upscaleCache,
+    FakeTextWriter? text,
     Set<String>? upscaledExisting,
   }) : resolver = resolver ?? FakeResolver(result: only(bolt)),
        cache = cache ?? FakeCache(),
@@ -74,6 +75,7 @@ class Rig {
        zip = zip ?? FakeZipWriter(),
        pdf = pdf ?? FakePdfWriter(),
        upscaleCache = upscaleCache ?? FakeUpscaleCache(),
+       text = text ?? FakeTextWriter(),
        workspace = FakeWorkspace(
          existing: upscaledExisting ?? {'/work/upscaled/2ed-162.png'},
        ) {
@@ -86,6 +88,7 @@ class Rig {
   final FakeZipWriter zip;
   final FakePdfWriter pdf;
   final FakeUpscaleCache upscaleCache;
+  final FakeTextWriter text;
   final FakeWorkspace workspace;
   late final FakeWorkspaceFactory factory;
 
@@ -97,6 +100,7 @@ class Rig {
     zipWriter: zip,
     pdfWriter: pdf,
     upscaleCache: upscaleCache,
+    textWriter: text,
   );
 
   Future<List<ForgeEvent>> run([ForgeRequest? req]) =>
@@ -692,6 +696,60 @@ void main() {
         rig.upscaleCache.stores.single.$1,
         'upscayl-standard-4x-x4/2ed-162.png',
       );
+    });
+  });
+
+  group('Decklist imprimée (FT-019)', () {
+    test('AC-2 - Written once before the ZIP, whatever the output', () async {
+      final rig = Rig();
+
+      final events = await rig.run();
+
+      expect(rig.text.writes, [
+        ('/out/deck.decklist.txt', '4 Lightning Bolt (2ED) 162\n'),
+      ]);
+      expect(events.whereType<ZipStarted>(), hasLength(1));
+
+      final pdfOnly = Rig();
+      await pdfOnly.run(
+        request(settings: settings.copyWith(output: OutputKind.pdf)),
+      );
+      expect(pdfOnly.text.writes, hasLength(1));
+    });
+
+    test('AC-2 - Nothing resolved: no file', () async {
+      final rig = Rig(
+        resolver: FakeResolver(
+          result: const ResolveResult(resolved: {}, notFound: []),
+        ),
+      );
+
+      await rig.run();
+
+      expect(rig.text.writes, isEmpty);
+    });
+
+    test('AC-2 - Write failure fails the run', () async {
+      final rig = Rig(
+        text: FakeTextWriter(
+          error: const FileSystemException(
+            'Disk full',
+            '/out/deck.decklist.txt',
+          ),
+        ),
+      );
+
+      final events = await rig.run();
+
+      expect(
+        events.last,
+        isA<Failed>().having(
+          (e) => (e.failure as OutputWriteFailed).path,
+          'path',
+          '/out/deck.decklist.txt',
+        ),
+      );
+      expect(rig.zip.writes, 0);
     });
   });
 }

@@ -13,6 +13,7 @@ import 'package:proxyforge/features/forge/domain/models/zip_entry.dart';
 import 'package:proxyforge/features/forge/domain/ports/card_resolver.dart';
 import 'package:proxyforge/features/forge/domain/ports/image_cache.dart';
 import 'package:proxyforge/features/forge/domain/ports/pdf_writer.dart';
+import 'package:proxyforge/features/forge/domain/ports/text_writer.dart';
 import 'package:proxyforge/features/forge/domain/ports/upscale_cache.dart';
 import 'package:proxyforge/features/forge/domain/ports/upscale_runner.dart';
 import 'package:proxyforge/features/forge/domain/ports/workspace.dart';
@@ -230,5 +231,18 @@ class FakeUpscaleCache implements UpscaleCache {
     stores.add((k, sourcePath));
     entries[k] = path;
     return path;
+  }
+}
+
+class FakeTextWriter implements TextWriter {
+  FakeTextWriter({this.error});
+
+  final Object? error;
+  final List<(String, String)> writes = [];
+
+  @override
+  Future<void> write(String path, String text) async {
+    writes.add((path, text));
+    if (error != null) throw error!;
   }
 }
