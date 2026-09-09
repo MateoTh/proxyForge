@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:proxyforge/features/forge/domain/models/cached_image.dart';
 import 'package:proxyforge/features/forge/domain/models/card_face.dart';
+import 'package:proxyforge/features/forge/domain/image_cache_naming.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
+import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/pdf_result.dart';
 import 'package:proxyforge/features/forge/domain/models/print_plan.dart';
 import 'package:proxyforge/features/forge/domain/models/resolved_card.dart';
@@ -11,6 +13,7 @@ import 'package:proxyforge/features/forge/domain/models/zip_entry.dart';
 import 'package:proxyforge/features/forge/domain/ports/card_resolver.dart';
 import 'package:proxyforge/features/forge/domain/ports/image_cache.dart';
 import 'package:proxyforge/features/forge/domain/ports/pdf_writer.dart';
+import 'package:proxyforge/features/forge/domain/ports/upscale_cache.dart';
 import 'package:proxyforge/features/forge/domain/ports/upscale_runner.dart';
 import 'package:proxyforge/features/forge/domain/ports/workspace.dart';
 import 'package:proxyforge/features/forge/domain/ports/zip_writer.dart';
@@ -186,5 +189,46 @@ class FakeRunner implements UpscaleRunner {
   Future<UpscaleProcess> start(UpscaleJob job) async {
     jobs.add(job);
     return process = FakeUpscaleProcess(outcome);
+  }
+}
+
+/// Cache d'upscale en mémoire (FT-018) : `entries` = chemins déjà en cache,
+/// indexés par `<modèle>-x<facteur>/<fichier>` ; `store` enregistre et rend
+/// `/ucache/<modèle>-x<facteur>/<fichier>`.
+class FakeUpscaleCache implements UpscaleCache {
+  FakeUpscaleCache({Map<String, String>? entries}) : entries = entries ?? {};
+
+  final Map<String, String> entries;
+  final List<String> lookups = [];
+  final List<(String, String)> stores = [];
+
+  static String id(CardKey key, FaceSide side, String model, Scale scale) =>
+      '$model-x${scale.factor}/${cacheFileName(key, side)}';
+
+  @override
+  Future<String?> lookup(
+    CardKey key,
+    FaceSide side, {
+    required String model,
+    required Scale scale,
+  }) async {
+    final k = id(key, side, model, scale);
+    lookups.add(k);
+    return entries[k];
+  }
+
+  @override
+  Future<String> store(
+    CardKey key,
+    FaceSide side, {
+    required String model,
+    required Scale scale,
+    required String sourcePath,
+  }) async {
+    final k = id(key, side, model, scale);
+    final path = '/ucache/$k';
+    stores.add((k, sourcePath));
+    entries[k] = path;
+    return path;
   }
 }
