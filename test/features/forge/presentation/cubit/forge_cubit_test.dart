@@ -1094,7 +1094,13 @@ void main() {
       verify: (c) {
         expect(
           c.state.preview!.warnings.sheetFill,
-          const SheetFill(cards: 5, perSheet: 18, sheets: 1, free: 13, paper: 'A3'),
+          const SheetFill(
+            cards: 5,
+            perSheet: 18,
+            sheets: 1,
+            free: 13,
+            paper: 'A3',
+          ),
         );
         expect(c.state.preview!.warnings.count, 1);
       },
@@ -1140,7 +1146,13 @@ void main() {
             pageCount: 6,
             bytes: 1,
             duplexPages: 0,
-            fill: SheetFill(cards: 100, perSheet: 18, sheets: 6, free: 8, paper: 'A3'),
+            fill: SheetFill(
+              cards: 100,
+              perSheet: 18,
+              sheets: 6,
+              free: 8,
+              paper: 'A3',
+            ),
           ),
         ]);
       },
@@ -1168,7 +1180,13 @@ void main() {
             pageCount: 1,
             bytes: 1,
             duplexPages: 0,
-            fill: SheetFill(cards: 18, perSheet: 18, sheets: 1, free: 0, paper: 'A3'),
+            fill: SheetFill(
+              cards: 18,
+              perSheet: 18,
+              sheets: 1,
+              free: 0,
+              paper: 'A3',
+            ),
           ),
         ]);
       },

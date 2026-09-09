@@ -701,7 +701,13 @@ void main() {
       );
       expect(
         plan.fill,
-        const SheetFill(cards: 10, perSheet: 9, sheets: 2, free: 8, paper: 'A4'),
+        const SheetFill(
+          cards: 10,
+          perSheet: 9,
+          sheets: 2,
+          free: 8,
+          paper: 'A4',
+        ),
       );
 
       final (nine, resolvedNine) = deck(9);

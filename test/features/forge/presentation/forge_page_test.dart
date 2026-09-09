@@ -485,38 +485,49 @@ void main() {
     },
   );
 
-  testWidgets('AC-4 (FT-017) - The warnings panel advises to fill the last sheet', (
-    tester,
-  ) async {
-    await setWindow(tester);
-    const fill = SheetFill(cards: 100, perSheet: 18, sheets: 6, free: 8, paper: 'A3');
-    await _pumpState(
-      tester,
-      _done.copyWith(warnings: _done.warnings.copyWith(sheetFill: fill)),
-    );
+  testWidgets(
+    'AC-4 (FT-017) - The warnings panel advises to fill the last sheet',
+    (tester) async {
+      await setWindow(tester);
+      const fill = SheetFill(
+        cards: 100,
+        perSheet: 18,
+        sheets: 6,
+        free: 8,
+        paper: 'A3',
+      );
+      await _pumpState(
+        tester,
+        _done.copyWith(warnings: _done.warnings.copyWith(sheetFill: fill)),
+      );
 
-    expect(find.text('(5)'), findsOneWidget, reason: '4 avertissements + feuille');
-    expect(find.text('Dernière feuille incomplète'), findsOneWidget);
-    expect(
-      find.text(
-        '100 cartes, 6 feuilles A3 de 18 places : 8 places libres sur la '
-        'dernière. Ajoutez 8 cartes pour la remplir.',
-      ),
-      findsOneWidget,
-    );
-
-    // Barre repliée de l'Aperçu : le résumé mentionne les places libres.
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: forgeTheme(Brightness.light),
-        home: const Scaffold(
-          body: WarningsBar(warnings: ForgeWarnings(sheetFill: fill)),
+      expect(
+        find.text('(5)'),
+        findsOneWidget,
+        reason: '4 avertissements + feuille',
+      );
+      expect(find.text('Dernière feuille incomplète'), findsOneWidget);
+      expect(
+        find.text(
+          '100 cartes, 6 feuilles A3 de 18 places : 8 places libres sur la '
+          'dernière. Ajoutez 8 cartes pour la remplir.',
         ),
-      ),
-    );
-    expect(find.text('(1)'), findsOneWidget);
-    expect(find.text('— 8 places libres'), findsOneWidget);
-  });
+        findsOneWidget,
+      );
+
+      // Barre repliée de l'Aperçu : le résumé mentionne les places libres.
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: forgeTheme(Brightness.light),
+          home: const Scaffold(
+            body: WarningsBar(warnings: ForgeWarnings(sheetFill: fill)),
+          ),
+        ),
+      );
+      expect(find.text('(1)'), findsOneWidget);
+      expect(find.text('— 8 places libres'), findsOneWidget);
+    },
+  );
 
   testWidgets('AC-5 - Error card copy and retry visibility', (tester) async {
     await setWindow(tester);
