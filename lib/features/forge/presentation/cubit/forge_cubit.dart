@@ -17,6 +17,7 @@ import '../../domain/models/scryfall_error.dart';
 import '../../domain/models/upscayl_status.dart';
 import '../../domain/pipeline/forge_event.dart';
 import '../../domain/pipeline/forge_request.dart';
+import '../../domain/ports/back_image_store.dart';
 import '../../domain/ports/cache_inspector.dart';
 import '../../domain/ports/card_resolver.dart';
 import '../../domain/ports/file_revealer.dart';
@@ -47,6 +48,7 @@ class ForgeCubit extends Cubit<ForgeState> {
     required this._cardResolver,
     required this._printingsGateway,
     required this._tokenResolver,
+    required this._backImageStore,
     required ForgeSettings initialSettings,
     this._detector = const TokenDetector(),
   }) : super(ForgeState(settings: initialSettings));
@@ -60,6 +62,7 @@ class ForgeCubit extends Cubit<ForgeState> {
   final CardResolver _cardResolver;
   final PrintingsGateway _printingsGateway;
   final TokenResolver _tokenResolver;
+  final BackImageStore _backImageStore;
   final TokenDetector _detector;
   final DecklistParser _parser = const DecklistParser();
 
@@ -212,11 +215,24 @@ class ForgeCubit extends Cubit<ForgeState> {
   Future<void> chooseBackImage() async {
     final path = await _pathPicker.pickImage();
     if (path == null || isClosed) return;
-    _setPrint(state.settings.print.copyWith(backImagePath: path));
+    _setPrint(
+      state.settings.print.copyWith(backImagePath: path, backPreset: null),
+    );
   }
 
-  void clearBackImage() =>
-      _setPrint(state.settings.print.copyWith(backImagePath: null));
+  /// Dos intégré (FT-030) : l'asset est copié sur disque, le pipeline lit ce
+  /// chemin comme une image personnalisée.
+  Future<void> chooseBackPreset(BackPreset preset) async {
+    final path = await _backImageStore.materialize(preset);
+    if (isClosed) return;
+    _setPrint(
+      state.settings.print.copyWith(backImagePath: path, backPreset: preset),
+    );
+  }
+
+  void clearBackImage() => _setPrint(
+    state.settings.print.copyWith(backImagePath: null, backPreset: null),
+  );
 
   Future<void> revealZip() async {
     final path = state.outcome?.zip?.path;

@@ -472,6 +472,7 @@ void main() {
         cardResolver: h.resolver,
         printingsGateway: h.printings,
         tokenResolver: h.tokens,
+        backImageStore: h.backs,
         initialSettings: initialSettings.copyWith(
           upscaylOverride: '/x/Upscayl.app',
         ),

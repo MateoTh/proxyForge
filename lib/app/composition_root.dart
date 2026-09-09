@@ -1,11 +1,13 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import '../features/forge/data/archive_zip_writer.dart';
+import '../features/forge/data/asset_back_image_store.dart';
 import '../features/forge/data/composite_cache_inspector.dart';
 import '../features/forge/data/disk_upscale_cache.dart';
 import '../features/forge/data/pdf/native_pdf_writer.dart';
@@ -77,6 +79,11 @@ Future<ForgeCubit> buildForgeCubit() async {
     cardResolver: resolver,
     printingsGateway: gateway,
     tokenResolver: tokenResolver,
+    // FT-030 : dos intégrés copiés dans le cache au premier usage.
+    backImageStore: AssetBackImageStore(
+      directory: Directory(p.join(cacheRoot.path, 'backs')),
+      bundle: rootBundle,
+    ),
     initialSettings: ForgeSettings(
       outputDir: p.join(documents.path, 'proxyforge'),
     ),

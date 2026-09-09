@@ -30,6 +30,10 @@ dev_dependencies:
 flutter:
   uses-material-design: true
 
+  # Dos de carte intégrés (FT-030), fournis par l'utilisateur, usage perso.
+  assets:
+    - assets/backs/
+
   # Inter (OFL, assets/fonts/OFL-Inter.txt) : police texte de la maquette.
   # Mono = Menlo / Consolas système (pile de repli de la maquette).
   fonts:

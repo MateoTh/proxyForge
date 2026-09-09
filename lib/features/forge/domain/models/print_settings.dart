@@ -77,6 +77,7 @@ class PrintSettings extends Equatable {
     this.duplex = Duplex.longEdge,
     this.cutMarks = CutMarks.front,
     this.backImagePath,
+    this.backPreset,
   });
 
   final PaperSize paper;
@@ -85,7 +86,13 @@ class PrintSettings extends Equatable {
   final CutMarks cutMarks;
 
   /// Image posée au dos des cartes sans verso (recto-verso). `null` : vide.
+  /// C'est **la** valeur lue par le pipeline ; un dos intégré (FT-030) y met
+  /// le chemin de sa copie matérialisée.
   final String? backImagePath;
+
+  /// Dos intégré choisi (FT-030), pour l'affichage ; `null` : aucune ou une
+  /// image personnalisée.
+  final BackPreset? backPreset;
 
   PrintSettings copyWith({
     PaperSize? paper,
@@ -93,6 +100,7 @@ class PrintSettings extends Equatable {
     Duplex? duplex,
     CutMarks? cutMarks,
     Object? backImagePath = _unset,
+    Object? backPreset = _unset,
   }) {
     return PrintSettings(
       paper: paper ?? this.paper,
@@ -102,9 +110,35 @@ class PrintSettings extends Equatable {
       backImagePath: backImagePath == _unset
           ? this.backImagePath
           : backImagePath as String?,
+      backPreset: backPreset == _unset
+          ? this.backPreset
+          : backPreset as BackPreset?,
     );
   }
 
   @override
-  List<Object?> get props => [paper, bleed, duplex, cutMarks, backImagePath];
+  List<Object?> get props => [
+    paper,
+    bleed,
+    duplex,
+    cutMarks,
+    backImagePath,
+    backPreset,
+  ];
+}
+
+/// Dos de carte livrés avec l'app (FT-030) : images fournies par l'utilisateur
+/// le 2026-09-09, rognées au bord de la carte, 1490 × 2080, JPEG.
+enum BackPreset {
+  classic('Classique', 'assets/backs/classic.jpg'),
+  classicPlain('Classique uni', 'assets/backs/classic-plain.jpg'),
+  proxy('Proxy', 'assets/backs/proxy.jpg');
+
+  const BackPreset(this.label, this.assetPath);
+
+  final String label;
+  final String assetPath;
+
+  /// Nom du fichier matérialisé dans le cache.
+  String get fileName => assetPath.split('/').last;
 }
