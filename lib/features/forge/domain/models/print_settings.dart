@@ -13,6 +13,14 @@ enum PaperSize {
   final double widthMm;
   final double heightMm;
   final String label;
+
+  /// Papier obtenu en coupant celui-ci en deux (FT-016) : la feuille est
+  /// alors composée de deux demi-feuilles mises en page comme ce papier.
+  PaperSize? get half => switch (this) {
+    a3 => a4,
+    tabloid => letter,
+    a4 || letter => null,
+  };
 }
 
 /// Fond perdu autour de chaque carte : la tuile fait `carte + 2 × mm`.

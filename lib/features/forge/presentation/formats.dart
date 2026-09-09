@@ -103,8 +103,11 @@ String gridIndication(PrintSettings print) {
   final orientation = g.orientation == PageOrientation.portrait
       ? 'portrait'
       : 'paysage';
-  return '${g.columns} × ${g.rows} → ${g.perPage} cartes par feuille · '
-      '$orientation';
+  // Feuille coupée en deux (FT-016) : « 2 × (3 × 3) ».
+  final shape = g.split == SheetSplit.none
+      ? '${g.columns} × ${g.rows}'
+      : '2 × (${g.blockColumns} × ${g.blockRows})';
+  return '$shape → ${g.perPage} cartes par feuille · $orientation';
 }
 
 /// « — 4 feuilles · A3 · recto-verso, 10 Mo » ; section partielle (FT-015) :

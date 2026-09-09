@@ -46,7 +46,15 @@ class CutSegment extends Equatable {
 
 enum PageOrientation { portrait, landscape }
 
-/// Grille d'une page : bloc de `columns × rows` tuiles contiguës, centré.
+/// Feuille coupée en deux (FT-016) : `vertical` = moitiés côte à côte (trait
+/// à `pageWidth / 2`), `horizontal` = moitiés empilées (trait à
+/// `pageHeight / 2`).
+enum SheetSplit { none, vertical, horizontal }
+
+/// Grille d'une page : bloc de tuiles contiguës centré, ou deux blocs (un par
+/// demi-feuille) quand le papier se coupe en deux. `columns` / `rows`
+/// décrivent la grille entière ; `originX` / `originY` sont relatifs à la
+/// demi-feuille (à la page sans coupe).
 class PageGrid extends Equatable {
   const PageGrid({
     required this.paper,
@@ -60,6 +68,9 @@ class PageGrid extends Equatable {
     required this.tileHeight,
     required this.originX,
     required this.originY,
+    required this.blockColumns,
+    required this.blockRows,
+    this.split = SheetSplit.none,
   });
 
   final PaperSize paper;
@@ -75,15 +86,32 @@ class PageGrid extends Equatable {
   final double tileHeight;
   final double originX;
   final double originY;
+  final SheetSplit split;
+
+  /// Grille d'une demi-feuille (= `columns` / `rows` sans coupe).
+  final int blockColumns;
+  final int blockRows;
 
   int get perPage => columns * rows;
 
-  RectMm tile(int column, int row) => RectMm(
-    originX + column * tileWidth,
-    originY + row * tileHeight,
-    tileWidth,
-    tileHeight,
-  );
+  RectMm tile(int column, int row) {
+    var x = originX + column * tileWidth;
+    var y = originY + row * tileHeight;
+    switch (split) {
+      case SheetSplit.none:
+        break;
+      case SheetSplit.vertical:
+        final half = column ~/ blockColumns;
+        x =
+            half * (pageWidth / 2) +
+            originX +
+            (column % blockColumns) * tileWidth;
+      case SheetSplit.horizontal:
+        final half = row ~/ blockRows;
+        y = half * (pageHeight / 2) + originY + (row % blockRows) * tileHeight;
+    }
+    return RectMm(x, y, tileWidth, tileHeight);
+  }
 
   RectMm card(int column, int row) => tile(column, row).inset(bleed);
 
@@ -100,6 +128,9 @@ class PageGrid extends Equatable {
     tileHeight,
     originX,
     originY,
+    split,
+    blockColumns,
+    blockRows,
   ];
 }
 

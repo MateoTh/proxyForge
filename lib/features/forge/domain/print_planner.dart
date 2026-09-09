@@ -27,36 +27,92 @@ class PrintPlanner {
   /// Tolérance de dédoublonnage des traits (deux bords de carte confondus).
   static const double _epsilon = 1e-6;
 
-  /// [orientation] force le sens de la page (oracle Proxxied 4 × 4 en
-  /// portrait) ; sinon celle qui place le plus de cartes, portrait à égalité.
+  /// [orientation] force le sens de la page ; sinon celle qui place le plus
+  /// de cartes, portrait à égalité. Les papiers qui se coupent en deux (A3,
+  /// Tabloid — FT-016) sont composés de deux demi-feuilles mises en page comme
+  /// le petit papier : paysage = moitiés portrait côte à côte, portrait =
+  /// moitiés paysage empilées ; égalité → paysage (côte à côte).
   static PageGrid grid(
     PaperSize paper,
     Bleed bleed, {
     PageOrientation? orientation,
   }) {
-    final portrait = _grid(
-      paper,
-      bleed,
-      PageOrientation.portrait,
-      paper.widthMm,
-      paper.heightMm,
-    );
-    final landscape = _grid(
-      paper,
-      bleed,
-      PageOrientation.landscape,
-      paper.heightMm,
-      paper.widthMm,
-    );
+    final half = paper.half;
+    final PageGrid portrait;
+    final PageGrid landscape;
+    if (half == null) {
+      portrait = _grid(
+        paper,
+        bleed,
+        PageOrientation.portrait,
+        paper.widthMm,
+        paper.heightMm,
+      );
+      landscape = _grid(
+        paper,
+        bleed,
+        PageOrientation.landscape,
+        paper.heightMm,
+        paper.widthMm,
+      );
+    } else {
+      portrait = _split(paper, half, bleed, PageOrientation.portrait);
+      landscape = _split(paper, half, bleed, PageOrientation.landscape);
+    }
     final best = switch (orientation) {
       PageOrientation.portrait => portrait,
       PageOrientation.landscape => landscape,
-      null => landscape.perPage > portrait.perPage ? landscape : portrait,
+      null =>
+        half == null
+            ? (landscape.perPage > portrait.perPage ? landscape : portrait)
+            : (portrait.perPage > landscape.perPage ? portrait : landscape),
     };
     if (best.perPage == 0) {
       throw ArgumentError('Aucune carte ne tient sur ${paper.label}');
     }
     return best;
+  }
+
+  /// Deux demi-feuilles [half] : côte à côte (feuille paysage, moitiés
+  /// portrait) ou empilées (feuille portrait, moitiés paysage).
+  static PageGrid _split(
+    PaperSize paper,
+    PaperSize half,
+    Bleed bleed,
+    PageOrientation orientation,
+  ) {
+    final sideBySide = orientation == PageOrientation.landscape;
+    final block = sideBySide
+        ? _grid(
+            half,
+            bleed,
+            PageOrientation.portrait,
+            half.widthMm,
+            half.heightMm,
+          )
+        : _grid(
+            half,
+            bleed,
+            PageOrientation.landscape,
+            half.heightMm,
+            half.widthMm,
+          );
+    return PageGrid(
+      paper: paper,
+      orientation: orientation,
+      pageWidth: sideBySide ? paper.heightMm : paper.widthMm,
+      pageHeight: sideBySide ? paper.widthMm : paper.heightMm,
+      columns: sideBySide ? 2 * block.columns : block.columns,
+      rows: sideBySide ? block.rows : 2 * block.rows,
+      bleed: bleed.mm,
+      tileWidth: block.tileWidth,
+      tileHeight: block.tileHeight,
+      originX: block.originX,
+      originY: block.originY,
+      split: sideBySide ? SheetSplit.vertical : SheetSplit.horizontal,
+      blockColumns: block.columns,
+      blockRows: block.rows,
+    );
   }
 
   static PageGrid _grid(
@@ -82,6 +138,8 @@ class PrintPlanner {
       tileHeight: tileHeight,
       originX: (pageWidth - columns * tileWidth) / 2,
       originY: (pageHeight - rows * tileHeight) / 2,
+      blockColumns: columns,
+      blockRows: rows,
     );
   }
 
@@ -273,33 +331,63 @@ class PrintPlanner {
 
   /// Traits aux bords de carte, du bord du bloc vers le bord de page ;
   /// à 0 mm de fond perdu, deux cartes voisines partagent un trait.
+  /// Traits aux bords de carte, du bord du bloc vers le bord de sa
+  /// demi-feuille (ou de la page) ; à 0 mm de fond perdu, deux cartes
+  /// voisines partagent un trait. Feuille coupée en deux (FT-016) : un trait
+  /// central sur toute la feuille, pour l'imprimeur.
   static List<CutSegment> _cutMarks(PageGrid g) {
-    final xs = <double>[];
-    for (var c = 0; c < g.columns; c++) {
-      final card = g.card(c, 0);
-      _addUnique(xs, card.x);
-      _addUnique(xs, card.right);
-    }
-    final ys = <double>[];
-    for (var r = 0; r < g.rows; r++) {
-      final card = g.card(0, r);
-      _addUnique(ys, card.y);
-      _addUnique(ys, card.bottom);
-    }
-    final top = g.originY + g.bleed;
-    final bottom = g.pageHeight - g.originY - g.bleed;
-    final left = g.originX + g.bleed;
-    final right = g.pageWidth - g.originX - g.bleed;
-    return [
-      for (final x in xs) ...[
-        CutSegment(PointMm(x, 0), PointMm(x, top)),
-        CutSegment(PointMm(x, bottom), PointMm(x, g.pageHeight)),
+    final w = g.pageWidth;
+    final h = g.pageHeight;
+    // (x, y, largeur, hauteur, première colonne, première ligne) par bloc.
+    final blocks = switch (g.split) {
+      SheetSplit.none => [(0.0, 0.0, w, h, 0, 0)],
+      SheetSplit.vertical => [
+        (0.0, 0.0, w / 2, h, 0, 0),
+        (w / 2, 0.0, w / 2, h, g.blockColumns, 0),
       ],
-      for (final y in ys) ...[
-        CutSegment(PointMm(0, y), PointMm(left, y)),
-        CutSegment(PointMm(right, y), PointMm(g.pageWidth, y)),
+      SheetSplit.horizontal => [
+        (0.0, 0.0, w, h / 2, 0, 0),
+        (0.0, h / 2, w, h / 2, 0, g.blockRows),
       ],
-    ];
+    };
+    final segments = <CutSegment>[];
+    for (final (bx, by, bw, bh, c0, r0) in blocks) {
+      final xs = <double>[];
+      for (var c = c0; c < c0 + g.blockColumns; c++) {
+        final card = g.card(c, r0);
+        _addUnique(xs, card.x);
+        _addUnique(xs, card.right);
+      }
+      final ys = <double>[];
+      for (var r = r0; r < r0 + g.blockRows; r++) {
+        final card = g.card(c0, r);
+        _addUnique(ys, card.y);
+        _addUnique(ys, card.bottom);
+      }
+      final top = by + g.originY + g.bleed;
+      final bottom = by + bh - g.originY - g.bleed;
+      final left = bx + g.originX + g.bleed;
+      final right = bx + bw - g.originX - g.bleed;
+      segments.addAll([
+        for (final x in xs) ...[
+          CutSegment(PointMm(x, by), PointMm(x, top)),
+          CutSegment(PointMm(x, bottom), PointMm(x, by + bh)),
+        ],
+        for (final y in ys) ...[
+          CutSegment(PointMm(bx, y), PointMm(left, y)),
+          CutSegment(PointMm(right, y), PointMm(bx + bw, y)),
+        ],
+      ]);
+    }
+    switch (g.split) {
+      case SheetSplit.none:
+        break;
+      case SheetSplit.vertical:
+        segments.add(CutSegment(PointMm(w / 2, 0), PointMm(w / 2, h)));
+      case SheetSplit.horizontal:
+        segments.add(CutSegment(PointMm(0, h / 2), PointMm(w, h / 2)));
+    }
+    return segments;
   }
 
   /// Longueur des traits de coin, sous le rayon des arrondisseurs d'angle
