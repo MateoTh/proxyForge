@@ -116,7 +116,13 @@ besoin, pas plus.
   + suffixe dans le ZIP (appariement Proxxied).
 - **Annulation** : `ForgeOrchestrator` est un `StreamController` (pas un
   `async*`) pour pouvoir tuer le processus d'upscale sur `onCancel`.
-- **Upscayl est détecté, jamais embarqué** (AGPL ; téléchargement à la demande
+- **Moteur d'upscale embarqué** (FT-031) : `realesrgan-ncnn-vulkan` (MIT,
+  build officiel universel) + modèles Real-ESRGAN (BSD-3) dans
+  `Contents/Helpers` / `Contents/Resources/engine` (macOS) ou `engine\`
+  (Windows), récupérés par `tool/fetch_engine.sh` (SHA-256 figées) ; détecté
+  en premier, `realesrgan-x4plus` par défaut ; sa progression n'a pas de ligne
+  de succès → une image est comptée quand le pourcentage redescend.
+- **Upscayl (l'application) n'est pas embarqué** (AGPL ; téléchargement à la demande
   écarté aussi). `UpscaylResolver` (domaine, pur) : candidats par OS
   (`/Applications`, `~/Applications`, `%PROGRAMFILES%`, `%LOCALAPPDATA%`),
   repli `PATH`, override `.app` ou binaire, modèles `.param` listés
@@ -172,6 +178,7 @@ Entitlement macOS `network.client`. Rien d'autre sans spec.
 | Jetons à l'Aperçu (`writeTokenSection`, `PreviewToken`, `PreviewState.tokens`, détection après les cartes, actions qui réécrivent la section, remplissage ; UI : `TokenSection` / `TokenTile` / `BackPickerPanel`, résumé « · N jetons ») | FT-022 — maquette `refs/jetons/` |
 | Jetons recto-verso (`CardRef`, `DeckEntry.back`, ligne paire `A (SET) n // B (SET) n`, `mergedCopies`, `pairTokens` auto + pins, `TokenDetector.creators`, dos d'une paire au PDF / ZIP / export, appariement automatique à Forger) | FT-023 — prompt `refs/proxyforge/PROMPT-CLAUDE-DESIGN-jetons-recto-verso.md` |
 | Dos de carte intégrés (`BackPreset`, `PrintSettings.backPreset`, port `BackImageStore` / `AssetBackImageStore` → `<cache>/backs/`, `chooseBackPreset` ; `assets/backs/*.jpg` 1490 × 2080) — UI à venir avec Réglages v2 | FT-030 — prompt `refs/proxyforge/PROMPT-CLAUDE-DESIGN-reglages-v2.md` |
+| Moteur d'upscale embarqué (`bundledEngine`, `UpscaylResolver.bundled`, `UpscaylDetected.bundled`, comptage sur pourcentage descendant, phase Xcode « Embed upscale engine », install CMake, `tool/fetch_engine.sh`) | FT-031 |
 | Zones de clic élargies sur la tuile de jeton (case 32 × 32 depuis le coin, `−` / `+` jusqu'aux bords, pastille en `IgnorePointer`) | FT-029 |
 | Place de la barre d'avertissements réservée à l'Aperçu (`WarningsBar.collapsedHeight`) : le conseil de remplissage ne fait plus sauter les tuiles | FT-028 |
 | Échap ferme le panneau superposé (Réglages > choix du dos > impressions, `CallbackShortcuts` sur `ForgePage`) | FT-027 |

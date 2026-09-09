@@ -1,7 +1,7 @@
 ---
 id: FT-031
 title: "Moteur d'upscale embarqué — realesrgan-ncnn-vulkan (MIT) et modèles Real-ESRGAN (BSD) livrés avec l'application, Upscayl en option"
-status: approved
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-005 (détection : le moteur embarqué passe devant), FT-014 (progre
 created: 2026-09-09
 updated: 2026-09-09
 started: 2026-09-09
-completed:
+completed: 2026-09-09
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P7
 ---
 
 # FT-031 : Moteur d'upscale embarqué
@@ -91,12 +91,12 @@ Source : build officiel `realesrgan-ncnn-vulkan-20220424-{macos,windows}.zip`
 
 ## Critères d'acceptation
 
-- [ ] AC-1 `bundledEngine` : cas du tableau.
-- [ ] AC-2 `UpscaylResolver` avec `bundled:` : embarqué détecté d'abord (`bundled == true`, modèles listés) ; modèles absents → Upscayl installé (`bundled == false`) ; override → override ; rien → `UpscaylMissing`.
-- [ ] AC-3 `ForgeCubit.start` : modèle par défaut `realesrgan-x4plus` quand présent, `upscayl-standard-4x` sinon.
-- [ ] AC-4 `ProcessUpscaleRunner` : stderr sans ligne de succès → `done` passe à 1 quand le pourcentage redescend ; avec ligne de succès → pas de double compte.
-- [ ] AC-5 `UpscaylIndicator` et Réglages : copy du tableau.
-- [ ] AC-6 `flutter build macos --debug` : le moteur est dans le `.app` aux emplacements du tableau, `codesign -v` passe, et le binaire embarqué upscale une image de test lancé depuis le bundle.
+- [x] AC-1 `bundledEngine` : cas du tableau.
+- [x] AC-2 `UpscaylResolver` avec `bundled:` : embarqué détecté d'abord (`bundled == true`, modèles listés) ; modèles absents → Upscayl installé (`bundled == false`) ; override → override ; rien → `UpscaylMissing`.
+- [x] AC-3 `ForgeCubit.start` : modèle par défaut `realesrgan-x4plus` quand présent, `upscayl-standard-4x` sinon.
+- [x] AC-4 `ProcessUpscaleRunner` : stderr sans ligne de succès → `done` passe à 1 quand le pourcentage redescend ; avec ligne de succès → pas de double compte.
+- [x] AC-5 `UpscaylIndicator` et Réglages : copy du tableau.
+- [x] AC-6 `flutter build macos --debug` : le moteur est dans le `.app` aux emplacements du tableau, `codesign -v` passe, et le binaire embarqué upscale une image de test lancé depuis le bundle.
 
 ## Journal de pivot
 
@@ -114,15 +114,44 @@ Source : build officiel `realesrgan-ncnn-vulkan-20220424-{macos,windows}.zip`
 
 ## Validation finale / preuves
 
-- [ ] `dart format .` / `flutter analyze` / `flutter test` (codes de sortie vérifiés)
-- [ ] `flutter build macos --debug` + inspection du bundle + exécution du moteur embarqué
-- [ ] QA exécutée
+- [x] `dart format .` / `flutter analyze` / `flutter test` (codes de sortie vérifiés)
+- [x] `flutter build macos --debug` + inspection du bundle + exécution du moteur embarqué
+- [x] QA exécutée
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-09-09 | GO | aucun — 6/6 ACs, 364 tests verts (+11), analyze clean, build macOS vert, moteur présent et signé dans le bundle, exécuté depuis le bundle (codes de sortie 0/0/0) ; **reste à vérifier par l'utilisateur** : le run depuis l'app sandboxée | `5c485d2` |
+
+### Preuves collées
+
+```
+$ flutter analyze ; echo $?
+No issues found! (ran in 3.3s)
+0
+$ flutter test --timeout 30s ; echo $?
+00:07 +364: All tests passed!
+0
+$ flutter build macos --debug ; echo $?
+✓ Built build/macos/Build/Products/Debug/proxyforge.app
+0
+$ ls -la proxyforge.app/Contents/Helpers/
+-rwxr-xr-x  26863040  realesrgan-ncnn-vulkan
+$ ls proxyforge.app/Contents/Resources/engine/ …/models
+VERSION licenses models
+realesr-animevideov3-x2/x3/x4.{bin,param} realesrgan-x4plus-anime.{bin,param} realesrgan-x4plus.{bin,param}
+$ codesign -v --deep --strict proxyforge.app
+codesign OK
+$ codesign -dv proxyforge.app/Contents/Helpers/realesrgan-ncnn-vulkan
+CodeDirectory v=20500 … flags=0x10002(adhoc,runtime)
+$ time proxyforge.app/Contents/Helpers/realesrgan-ncnn-vulkan -i in -o out -n realesrgan-x4plus-anime -s 2 -m …/engine/models -f png
+helper exit=0 ; real 5.93 ; bolt.png 1490 × 2080
+```
+
+Non couvert ici : le lancement du moteur **depuis l'application sandboxée**
+(à faire par l'utilisateur : l'indicateur doit afficher « Moteur d’upscale
+intégré » et Forger doit upscaler) ; Windows non construit sur cette machine.
 
 ## Hors scope
 
