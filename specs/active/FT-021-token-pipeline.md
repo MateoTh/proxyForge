@@ -12,7 +12,7 @@ updated: 2026-09-09
 started: 2026-09-09
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P6
 ---
 
 # FT-021 : Jetons dans le pipeline
@@ -94,11 +94,11 @@ dette pour FT-022).
 
 ## Critères d'acceptation
 
-- [ ] AC-1 Parser : `1 Sol Ring (C21) 263\n// Jetons\n1 Treasure (TAFR) 15\n2 Soldier\n// Sideboard\n1 Bolt` → sections `main, tokens, tokens, main`, `hasTokenSection`, `unrecognized` vide ; `//jetons`, `// TOKENS :` acceptés ; `# jetons` n'ouvre rien ; la decklist de référence → `hasTokenSection == false` et tout `main` ; `DeckEntry(section: tokens).key == DeckEntry(...).key`.
-- [ ] AC-2 Orchestrateur : Bolt résolu avec la partie Treasure, `FakeTokenResolver` rendant Treasure `tafr-15` → `TokenResolver.resolve([Treasure], excludeOracleIds: {oracle de Bolt})` appelé une fois ; `ResolveCompleted(notFound: [], tokenCount: 1)` ; téléchargement de 2 faces ; ZIP `Lightning Bolt [1..4].png` + `Treasure.png` ; `<base>.decklist.txt` = `4 Lightning Bolt (2ED) 162\n\n// Jetons\n1 Treasure (TAFR) 15\n` ; plan PDF de 5 exemplaires, Treasure en dernier. Texte avec `// Jetons` (vide ou `1 Treasure (TAFR) 15`) → `TokenResolver` jamais appelé, `tokenCount 0`. Bolt sans parties → jamais appelé. `ScryfallNetworkError` du `TokenResolver` → `Failed(ScryfallUnreachable(3, 30))`, aucun téléchargement.
-- [ ] AC-3 `PrintPlanner` : entrées `[Treasure (token), Bolt ×2]` → emplacements `Bolt, Bolt, Treasure` ; en recto-verso sans image de dos, `[The Ring (emblem, 2 faces), Delver (2 faces), Bolt, Treasure]` → `Delver, The Ring, Bolt, Treasure`.
-- [ ] AC-4 `printedDecklist` : Bolt + Treasure (kind token) → `4 Lightning Bolt (2ED) 162\n\n// Jetons\n1 Treasure (TAFR) 15\n` ; Treasure seul → `// Jetons\n1 Treasure (TAFR) 15\n` ; sans extra → inchangé.
-- [ ] AC-5 Câblage : `composition_root` construit `ScryfallTokenResolver` sur le gateway partagé ; `flutter build macos` vert.
+- [x] AC-1 Parser : `1 Sol Ring (C21) 263\n// Jetons\n1 Treasure (TAFR) 15\n2 Soldier\n// Sideboard\n1 Bolt` → sections `main, tokens, tokens, main`, `hasTokenSection`, `unrecognized` vide ; `//jetons`, `// TOKENS :` acceptés ; `# jetons` n'ouvre rien ; la decklist de référence → `hasTokenSection == false` et tout `main` ; `DeckEntry(section: tokens).key == DeckEntry(...).key`.
+- [x] AC-2 Orchestrateur : Bolt résolu avec la partie Treasure, `FakeTokenResolver` rendant Treasure `tafr-15` → `TokenResolver.resolve([Treasure], excludeOracleIds: {oracle de Bolt})` appelé une fois ; `ResolveCompleted(notFound: [], tokenCount: 1)` ; téléchargement de 2 faces ; ZIP `Lightning Bolt [1..4].png` + `Treasure.png` ; `<base>.decklist.txt` = `4 Lightning Bolt (2ED) 162\n\n// Jetons\n1 Treasure (TAFR) 15\n` ; plan PDF de 5 exemplaires, Treasure en dernier. Texte avec `// Jetons` (vide ou `1 Treasure (TAFR) 15`) → `TokenResolver` jamais appelé, `tokenCount 0`. Bolt sans parties → jamais appelé. `ScryfallNetworkError` du `TokenResolver` → `Failed(ScryfallUnreachable(3, 30))`, aucun téléchargement.
+- [x] AC-3 `PrintPlanner` : entrées `[Treasure (token), Bolt ×2]` → emplacements `Bolt, Bolt, Treasure` ; en recto-verso sans image de dos, `[The Ring (emblem, 2 faces), Delver (2 faces), Bolt, Treasure]` → `Delver, The Ring, Bolt, Treasure`.
+- [x] AC-4 `printedDecklist` : Bolt + Treasure (kind token) → `4 Lightning Bolt (2ED) 162\n\n// Jetons\n1 Treasure (TAFR) 15\n` ; Treasure seul → `// Jetons\n1 Treasure (TAFR) 15\n` ; sans extra → inchangé.
+- [x] AC-5 Câblage : `composition_root` construit `ScryfallTokenResolver` sur le gateway partagé ; `flutter build macos` vert.
 
 ## Spécification technique
 
@@ -176,17 +176,49 @@ Feature: Jetons à Forger
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
+- [x] `dart format .`
+- [x] `flutter analyze`
+- [x] `flutter test`
 - [x] Design canonique `N/A`
-- [ ] QA exécutée
+- [x] QA exécutée
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-09-09 | GO | aucun — 5/5 ACs, 289 tests verts (+12), analyze clean, build macOS vert, sonde réseau réelle | `812c476` |
+
+### Preuves collées
+
+```
+$ dart format lib test
+Formatted 137 files (2 changed) in 0.28 seconds.
+$ flutter analyze
+No issues found! (ran in 3.6s)
+$ flutter test --timeout 30s
+00:06 +289: All tests passed!
+$ flutter build macos --debug
+✓ Built build/macos/Build/Products/Debug/proxyforge.app
+$ dart run tool/tokens_probe.dart   # sonde jetable, non versionnée
+83 lignes, 83 résolues (1390 ms) ; 49 parties → 32 jetons (2034 ms)
+  jeton  token    totj-1     Copy (1 face(s))
+  …
+  jeton  emblem   tcmm-80    Elspeth, Sun's Champion Emblem (1 face(s))
+  jeton  token    twoe-17    Wicked // Cursed (2 face(s))
+  …
+--- section export ---
+// Jetons
+1 Copy (TOTJ) 1
+1 Vampire Rogue (TOTJ) 8
+…
+1 Rat Rogue (TNEO) 5
+```
+
+Faits relevés : `deck-test.txt` (83 lignes) crée **32 jetons distincts** ;
+trois « Spirit » d'`oracle_id` différents restent trois jetons (règle
+« nom + caractéristiques ») ; `Wicked // Cursed` est un jeton double face
+(groupe recto-verso). Attendu à l'usage : sur un deck Commander, la feuille de
+jetons est longue — l'Aperçu (FT-022) sert à élaguer.
 
 ## Hors scope
 
