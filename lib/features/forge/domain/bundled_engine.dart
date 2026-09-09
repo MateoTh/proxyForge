@@ -1,0 +1,47 @@
+import 'package:equatable/equatable.dart';
+
+import 'models/host_os.dart';
+
+/// Où trouver un moteur d'upscale : binaire + dossier de modèles.
+class EngineLocation extends Equatable {
+  const EngineLocation({required this.binaryPath, required this.modelsDir});
+
+  final String binaryPath;
+  final String modelsDir;
+
+  @override
+  List<Object?> get props => [binaryPath, modelsDir];
+}
+
+/// Nom du binaire embarqué (build officiel Real-ESRGAN, MIT).
+const String bundledEngineName = 'realesrgan-ncnn-vulkan';
+
+/// Emplacement du moteur **embarqué** (FT-031), déduit du chemin de
+/// l'exécutable de l'application : macOS `<App>.app/Contents/Helpers/…` +
+/// `<App>.app/Contents/Resources/engine/models` ; Windows `<dossier de
+/// l'exe>\engine\…` ; `null` sur Linux ou hors d'un bundle (`flutter run`
+/// depuis un emplacement inattendu) — la détection d'Upscayl prend alors le
+/// relais.
+EngineLocation? bundledEngine(HostOs os, String executablePath) {
+  switch (os) {
+    case HostOs.macos:
+      const marker = '/Contents/MacOS/';
+      final i = executablePath.indexOf(marker);
+      if (i < 0) return null;
+      final app = executablePath.substring(0, i);
+      return EngineLocation(
+        binaryPath: '$app/Contents/Helpers/$bundledEngineName',
+        modelsDir: '$app/Contents/Resources/engine/models',
+      );
+    case HostOs.windows:
+      final sep = executablePath.contains(r'\') ? r'\' : '/';
+      final i = executablePath.lastIndexOf(sep);
+      final dir = i < 0 ? '.' : executablePath.substring(0, i);
+      return EngineLocation(
+        binaryPath: '$dir${sep}engine$sep$bundledEngineName.exe',
+        modelsDir: '$dir${sep}engine${sep}models',
+      );
+    case HostOs.linux:
+      return null;
+  }
+}

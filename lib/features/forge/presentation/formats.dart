@@ -56,6 +56,11 @@ String settingsSummary(ForgeSettings settings) {
   return '$base · ${outputLabel(settings.output)}';
 }
 
+// --- Moteur d'upscale embarqué (FT-031) --------------------------------------
+
+const String bundledEngineLabel = 'Moteur d’upscale intégré';
+const String bundledEnginePath = 'Intégré à l’application';
+
 // --- Sortie et impression (FT-012, maquette refs/impression) ----------------
 
 String outputLabel(OutputKind output) => switch (output) {

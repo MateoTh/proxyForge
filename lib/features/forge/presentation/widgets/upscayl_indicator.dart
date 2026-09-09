@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../../domain/models/upscayl_status.dart';
+import '../formats.dart';
 import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
 import '../theme/forge_text.dart';
 
-/// « Upscayl détecté — chemin » (ok) / « Upscayl introuvable · Continuer sans
-/// upscale » (wa). Rien tant que la détection n'a pas rendu.
+/// « Moteur d'upscale intégré » (ok, FT-031) / « Upscayl détecté — chemin »
+/// (ok) / « Upscayl introuvable · Continuer sans upscale » (wa). Rien tant
+/// que la détection n'a pas rendu.
 class UpscaylIndicator extends StatelessWidget {
   const UpscaylIndicator({
     super.key,
@@ -23,6 +25,13 @@ class UpscaylIndicator extends StatelessWidget {
     final label = ForgeText.ui(13, color: c.fg2);
     return switch (status) {
       UpscaylUnknown() => const SizedBox.shrink(),
+      UpscaylDetected(bundled: true) => Row(
+        spacing: 8,
+        children: [
+          Icon(ForgeIcons.checkCircle, size: 16, color: c.ok),
+          Text(bundledEngineLabel, style: label),
+        ],
+      ),
       UpscaylDetected(:final path) => Row(
         spacing: 8,
         children: [

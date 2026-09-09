@@ -284,7 +284,7 @@ void main() {
           ),
         ),
       );
-      expect(find.text("Moteur d'upscale intégré"), findsOneWidget);
+      expect(find.text('Moteur d’upscale intégré'), findsOneWidget);
       expect(find.text('Upscayl détecté'), findsNothing);
       expect(find.textContaining('Contents/Helpers'), findsNothing);
 
@@ -299,7 +299,7 @@ void main() {
           ),
         ),
       );
-      expect(find.text("Intégré à l'application"), findsOneWidget);
+      expect(find.text('Intégré à l’application'), findsOneWidget);
       expect(find.text('Détecté automatiquement'), findsOneWidget);
       expect(find.textContaining('Contents/Helpers'), findsNothing);
     },

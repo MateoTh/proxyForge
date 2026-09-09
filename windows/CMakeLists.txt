@@ -106,3 +106,17 @@ install(DIRECTORY "${PROJECT_BUILD_DIR}/${FLUTTER_ASSET_DIR_NAME}"
 install(FILES "${AOT_LIBRARY}" DESTINATION "${INSTALL_BUNDLE_DATA_DIR}"
   CONFIGURATIONS Profile;Release
   COMPONENT Runtime)
+
+# Moteur d'upscale embarqué (FT-031) : third_party/engine, récupéré par
+# tool/fetch_engine.sh. Absent → avertissement, l'app détectera Upscayl.
+set(ENGINE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../third_party/engine")
+if(EXISTS "${ENGINE_DIR}/windows/realesrgan-ncnn-vulkan.exe")
+  install(PROGRAMS "${ENGINE_DIR}/windows/realesrgan-ncnn-vulkan.exe"
+    DESTINATION "${CMAKE_INSTALL_PREFIX}/engine" COMPONENT Runtime)
+  install(FILES "${ENGINE_DIR}/windows/vcomp140.dll" "${ENGINE_DIR}/VERSION"
+    DESTINATION "${CMAKE_INSTALL_PREFIX}/engine" COMPONENT Runtime)
+  install(DIRECTORY "${ENGINE_DIR}/models" "${ENGINE_DIR}/licenses"
+    DESTINATION "${CMAKE_INSTALL_PREFIX}/engine" COMPONENT Runtime)
+else()
+  message(WARNING "Moteur d'upscale absent (${ENGINE_DIR}) : lancez tool/fetch_engine.sh")
+endif()

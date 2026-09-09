@@ -1,21 +1,27 @@
+import 'bundled_engine.dart';
 import 'models/host_os.dart';
 import 'models/upscayl_status.dart';
 import 'ports/file_probe.dart';
 import 'ports/upscayl_locator.dart';
 
-/// Détection d'Upscayl, pure : sonde des chemins candidats par OS, puis le
-/// `PATH` ; ou résout un override (`.app` ou binaire). Transposition étendue
-/// de `find_upscayl` du script (FT-005).
+/// Détection du moteur d'upscale, pure : le moteur **embarqué** d'abord
+/// (FT-031), puis Upscayl installé aux chemins candidats par OS, puis le
+/// `PATH` ; ou résout un override (`.app` ou binaire), qui l'emporte sur
+/// tout. Transposition étendue de `find_upscayl` du script (FT-005).
 class UpscaylResolver implements UpscaylLocator {
   const UpscaylResolver({
     required this.probe,
     required this.os,
     required this.environment,
+    this.bundled,
   });
 
   final FileProbe probe;
   final HostOs os;
   final Map<String, String> environment;
+
+  /// Moteur livré avec l'application ; `null` hors bundle.
+  final EngineLocation? bundled;
 
   /// Sous-chemins du binaire dans un paquet macOS, du plus courant au plus
   /// ancien.
@@ -45,6 +51,7 @@ class UpscaylResolver implements UpscaylLocator {
           binaryPath: c.binaryPath,
           modelsDir: modelsDir,
           models: await _models(modelsDir),
+          bundled: c.bundled,
         );
       }
     }
@@ -61,6 +68,13 @@ class UpscaylResolver implements UpscaylLocator {
   }
 
   List<_Candidate> _autoCandidates() => [
+    if (bundled case final b?)
+      _Candidate(
+        displayPath: b.binaryPath,
+        binaryPath: b.binaryPath,
+        modelsDirs: [b.modelsDir],
+        bundled: true,
+      ),
     ..._installCandidates(),
     ..._pathCandidates(),
   ];
@@ -161,10 +175,12 @@ class _Candidate {
     required this.displayPath,
     required this.binaryPath,
     required this.modelsDirs,
+    this.bundled = false,
   });
 
   final String displayPath;
   final String binaryPath;
+  final bool bundled;
 
   /// Dossiers `models` à essayer dans l'ordre.
   final List<String> modelsDirs;
