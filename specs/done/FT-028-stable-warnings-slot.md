@@ -46,9 +46,11 @@ bougent sous le curseur — le `+` n'est plus sous la souris. Niveau 1, sans
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| 2026-09-09 | GO | aucun — 1/1 AC, 349 tests verts, analyze clean, build macOS vert | `f3a34d8` |
+| 2026-09-09 | ~~GO~~ **ERRONÉ** | le commit `f3a34d8` ne compilait pas (`collapsedHeight` hors de portée) ; la chaîne de commandes n'avait pas arrêté sur l'échec — verdict invalide | `f3a34d8` |
 
-### Preuves collées
+| 2026-09-09 | GO | aucun — 1/1 AC, 349 tests verts, analyze clean, build macOS vert, codes de sortie vérifiés | `5744e3d` |
+
+### Preuves collées (après correction)
 
 ```
 $ flutter analyze
