@@ -6,6 +6,7 @@ import 'package:proxyforge/features/forge/domain/models/print_plan.dart';
 import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/domain/pipeline/forge_event.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
+import 'package:proxyforge/features/forge/domain/models/related_part.dart';
 import 'package:proxyforge/features/forge/presentation/formats.dart';
 
 void main() {
@@ -278,5 +279,41 @@ void main() {
       'Les deux',
       'Aucun',
     ]);
+  });
+
+  group('Section Jetons (FT-022 temps 2)', () {
+    test('tokenCountSuffix', () {
+      expect(tokenCountSuffix(0), '');
+      expect(tokenCountSuffix(1), ' · 1 jeton');
+      expect(tokenCountSuffix(6), ' · 6 jetons');
+    });
+
+    test('tokenSectionMeta', () {
+      expect(
+        tokenSectionMeta(tokens: 6, pairs: 3, duplex: true),
+        '6 jetons · 3 cartes recto-verso',
+      );
+      expect(tokenSectionMeta(tokens: 6, pairs: 0, duplex: false), '6 jetons');
+      expect(
+        tokenSectionMeta(tokens: 1, pairs: 1, duplex: true),
+        '1 jeton · 1 carte recto-verso',
+      );
+      expect(tokenSectionMeta(tokens: 2, pairs: 0, duplex: true), '2 jetons');
+    });
+
+    test('kind chip, mode, codes, panel copy', () {
+      expect(tokenKindLabel(CardKind.token), isNull);
+      expect(tokenKindLabel(CardKind.emblem), 'Emblème');
+      expect(tokenKindLabel(CardKind.dungeon), 'Donjon');
+      expect(tokenKindLabel(CardKind.helper), 'Aide');
+      expect(tokenModeLabel(TokenMode.single), 'Simple face');
+      expect(tokenModeLabel(TokenMode.duplex), 'Recto-verso');
+      expect(tokenCodes('tafr', '15', 'tmkc', '3'), 'TAFR 15 · TMKC 3');
+      expect(tokenCodes('tafr', '15', null, null), 'TAFR 15');
+      expect(backPickerTitle('Treasure'), 'Au dos de Treasure');
+      expect(backPickerCount(2), '× 2 cartes');
+      expect(backPickerCount(1), '× 1 carte');
+      expect(busyWithLabel('Food'), 'au dos de Food');
+    });
   });
 }

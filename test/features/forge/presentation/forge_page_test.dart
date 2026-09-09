@@ -13,6 +13,10 @@ import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/print_plan.dart';
 import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/printing.dart';
+import 'package:proxyforge/features/forge/domain/models/related_part.dart';
+import 'package:proxyforge/features/forge/domain/token_pairer.dart';
+import 'package:proxyforge/features/forge/presentation/widgets/token_section.dart';
+import 'package:proxyforge/features/forge/presentation/widgets/back_picker_panel.dart';
 import 'package:proxyforge/features/forge/domain/pipeline/forge_event.dart'
     show NotFoundCard, UpscaleSkipReason;
 import 'package:proxyforge/features/forge/presentation/widgets/card_tile.dart';
@@ -1083,6 +1087,226 @@ void main() {
       expect(dark.tip, const Color(0xFFF8F9FC));
       expect(dark.tipFg, const Color(0xFF161A2B));
       expect(dark.shim, const Color(0x24FFFFFF));
+    });
+  });
+
+  group('Section Jetons (FT-022 temps 2, maquette refs/jetons)', () {
+    final thumb = Uri.parse('https://c/normal/x.jpg');
+    PreviewToken token(
+      String key,
+      String name, {
+      int qty = 1,
+      bool enabled = true,
+      CardKind kind = CardKind.token,
+      bool dfc = false,
+      Set<CardKey> creators = const {},
+    }) {
+      final parts = key.split('-');
+      return PreviewToken(
+        card: PreviewCard(
+          key: CardKey(key),
+          originalKey: CardKey(key),
+          name: name,
+          set: parts[0],
+          number: parts.sublist(1).join('-'),
+          qty: qty,
+          dfc: dfc,
+          thumbnailUrl: thumb,
+          oracleId: 'O-$key',
+        ),
+        kind: kind,
+        enabled: enabled,
+        creators: creators,
+      );
+    }
+
+    const t = CardKey('tafr-15');
+    const sKey = CardKey('tmkc-3');
+    const f = CardKey('tsoc-27');
+    final tokens = [
+      token('tafr-15', 'Treasure', qty: 3, creators: {const CardKey('a')}),
+      token('tmkc-3', 'Soldier', qty: 2, creators: {const CardKey('b')}),
+      token('tsoc-27', 'Food', creators: {const CardKey('c')}),
+      token('tcmm-80', "Elspeth, Sun's Champion Emblem", kind: CardKind.emblem),
+      token('tafr-20', 'Dungeon of the Mad Mage', kind: CardKind.dungeon),
+      token('tltr-H13', 'The Ring', kind: CardKind.emblem, dfc: true),
+    ];
+    final preview = PreviewState(
+      summary: const RunSummary(lineCount: 68, cardCount: 71),
+      cards: [
+        PreviewCard(
+          key: const CardKey('2ed-162'),
+          originalKey: const CardKey('2ed-162'),
+          name: 'Lightning Bolt',
+          set: '2ed',
+          number: '162',
+          qty: 4,
+          dfc: false,
+          thumbnailUrl: thumb,
+          oracleId: 'O',
+        ),
+      ],
+      tokens: tokens,
+    );
+    ForgeState state(PreviewState p) => _idle.copyWith(
+      phase: ForgePhase.preview,
+      input: const FileDecklist(name: 'deck-test.txt', text: '…'),
+      preview: p,
+    );
+
+    Future<MockForgeCubit> pump(WidgetTester tester, PreviewState p) async {
+      await setWindow(tester);
+      registerFallbackValue(const CardKey('x'));
+      registerFallbackValue(
+        const TokenPairing(front: CardKey('x'), back: null, qty: 1),
+      );
+      final cubit = await _pumpState(tester, state(p));
+      when(() => cubit.openCard(any())).thenAnswer((_) async {});
+      return cubit;
+    }
+
+    testWidgets('AC-9 / AC-10 - Recto-verso section copy (A1)', (tester) async {
+      await pump(tester, preview);
+      expect(
+        preview.tokenPairings.map((x) => (x.front.value, x.back?.value, x.qty)),
+        [
+          ('tafr-15', 'tmkc-3', 2),
+          ('tafr-15', 'tsoc-27', 1),
+          ('tcmm-80', null, 1),
+          ('tafr-20', null, 1),
+          ('tltr-H13', null, 1),
+        ],
+      );
+      for (final copy in [
+        '— 68 lignes, 71 cartes · 9 jetons',
+        'Jetons',
+        '9 jetons · 3 cartes recto-verso',
+        'Simple face',
+        'Recto-verso',
+        'Tout cocher',
+        'Tout décocher',
+        'TAFR 15 · TMKC 3',
+        'TAFR 15 · TSOC 27',
+        'Food',
+        "Elspeth, Sun's Champion Emblem",
+        'Emblème',
+        'Donjon',
+        'Déjà recto-verso',
+        'TLTR H13',
+      ]) {
+        expect(find.text(copy), findsOneWidget, reason: copy);
+      }
+      expect(find.text('Treasure'), findsNWidgets(2));
+      expect(find.text('Soldier'), findsOneWidget, reason: 'verso name only');
+      expect(find.text('Changer le dos'), findsNWidgets(2));
+      expect(
+        find.text('Ajouter un dos'),
+        findsNWidgets(2),
+        reason: 'emblem + dungeon',
+      );
+      expect(find.byType(TokenTile), findsNWidgets(5));
+      expect(find.text('2'), findsOneWidget, reason: 'pair counter');
+      expect(find.byType(DfcBadge), findsOneWidget, reason: 'The Ring');
+    });
+
+    testWidgets('AC-10 - No tokens, no section; loading shows Détection…', (
+      tester,
+    ) async {
+      await pump(tester, preview.copyWith(tokens: const []));
+      expect(find.text('Jetons'), findsNothing);
+      expect(find.byType(TokenSection), findsNothing);
+      expect(find.text('— 68 lignes, 71 cartes'), findsOneWidget);
+
+      await pump(
+        tester,
+        preview.copyWith(tokens: const [], tokensLoading: true),
+      );
+      expect(find.text('Jetons'), findsOneWidget);
+      expect(find.text('Détection…'), findsOneWidget);
+      expect(find.byType(SkeletonTile), findsNWidgets(2));
+    });
+
+    testWidgets('AC-11 - Simple face mode (C)', (tester) async {
+      await pump(tester, preview.copyWith(tokenDuplex: false));
+      expect(find.text('9 jetons'), findsOneWidget);
+      expect(find.text('Changer le dos'), findsNothing);
+      expect(find.text('Ajouter un dos'), findsNothing);
+      expect(find.text('Déjà recto-verso'), findsNothing);
+      expect(find.byType(TokenTile), findsNWidgets(6));
+      expect(find.text('TAFR 15'), findsOneWidget);
+      expect(find.text('3'), findsOneWidget, reason: 'Treasure ×3');
+      expect(
+        find
+            .byType(TokenTile)
+            .evaluate()
+            .where((e) => (e.widget as TokenTile).back != null),
+        isEmpty,
+      );
+    });
+
+    testWidgets('AC-12 - Gestures reach the cubit', (tester) async {
+      final cubit = await pump(tester, preview);
+      final pair = preview.tokenPairings.first;
+
+      await tester.tap(find.byKey(ForgeKeys.segment(TokenMode.single)));
+      verify(() => cubit.setTokenDuplex(false)).called(1);
+      await tester.tap(find.byKey(ForgeKeys.tokenUncheckAll));
+      verify(() => cubit.setAllTokens(false)).called(1);
+      await tester.tap(find.byKey(ForgeKeys.tokenCheckAll));
+      verify(() => cubit.setAllTokens(true)).called(1);
+
+      final tile = ForgeKeys.tokenTile(pair.front, pair.back);
+      await tester.tap(find.byKey(ForgeKeys.tokenCheckbox(tile)));
+      verify(() => cubit.toggleTile(pair)).called(1);
+      await tester.tap(find.byKey(ForgeKeys.tokenPlus(tile)));
+      verify(() => cubit.setPairQty(pair, 3)).called(1);
+      await tester.tap(find.byKey(ForgeKeys.tokenMinus(tile)));
+      verify(() => cubit.setPairQty(pair, 1)).called(1);
+      await tester.tap(find.byKey(ForgeKeys.tokenBackAction(tile)));
+      verify(() => cubit.openBackPicker(t)).called(1);
+      await tester.tap(find.byKey(ForgeKeys.tokenImage(tile)));
+      verify(() => cubit.openCard(t)).called(1);
+
+      // Une tuile décochée : sa case rappelle toggleToken.
+      final off = preview.copyWith(
+        tokens: [
+          for (final x in tokens) x.key == f ? x.copyWith(enabled: false) : x,
+        ],
+      );
+      final cubit2 = await pump(tester, off);
+      final soloTile = ForgeKeys.tokenTile(f, null);
+      expect(
+        find.byKey(ForgeKeys.tokenMinus(soloTile)),
+        findsNothing,
+        reason: 'no counter when unchecked',
+      );
+      await tester.tap(find.byKey(ForgeKeys.tokenCheckbox(soloTile)));
+      verify(() => cubit2.toggleToken(f)).called(1);
+    });
+
+    testWidgets('AC-13 - Back picker panel (B)', (tester) async {
+      final cubit = await pump(tester, preview.copyWith(backPicker: t));
+      expect(find.byType(BackPickerPanel), findsOneWidget);
+      for (final copy in [
+        'Au dos de Treasure',
+        '× 2 cartes',
+        'Aucun — simple face',
+        'Sélectionné',
+      ]) {
+        expect(find.text(copy), findsOneWidget, reason: copy);
+      }
+      // Bande : Soldier (dos actuel), Food (au dos de Treasure), Emblème, Donjon ; pas The Ring ni Treasure.
+      expect(find.text('au dos de Treasure'), findsOneWidget);
+      expect(find.text('TMKC 3'), findsOneWidget);
+      expect(find.text('TLTR H13'), findsNothing);
+      expect(find.byKey(ForgeKeys.backChoice(t)), findsNothing);
+
+      await tester.tap(find.byKey(ForgeKeys.backChoice(f)));
+      verify(() => cubit.setTokenBack(t, f)).called(1);
+      await tester.tap(find.byKey(ForgeKeys.backPickerNone));
+      verify(() => cubit.setTokenBack(t, null)).called(1);
+      await tester.tap(find.byKey(ForgeKeys.backPickerClose));
+      verify(() => cubit.closeBackPicker()).called(1);
     });
   });
 }

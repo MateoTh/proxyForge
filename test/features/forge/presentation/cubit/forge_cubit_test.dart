@@ -1800,4 +1800,200 @@ void main() {
       },
     );
   });
+
+  group('ForgeCubit — panneau du dos et tuiles (FT-022 temps 2)', () {
+    const treasurePart = RelatedPart(
+      id: 'p-t',
+      name: 'Treasure',
+      typeLine: 'Token',
+      component: 'token',
+    );
+    const soldierPart = RelatedPart(
+      id: 'p-s',
+      name: 'Soldier',
+      typeLine: 'Token',
+      component: 'token',
+    );
+    const foodPart = RelatedPart(
+      id: 'p-f',
+      name: 'Food',
+      typeLine: 'Token',
+      component: 'token',
+    );
+    ResolvedCard card(
+      String key,
+      String name, {
+      List<RelatedPart> parts = const [],
+      String? set,
+      String? number,
+      CardKind kind = CardKind.card,
+      int faces = 1,
+    }) => ResolvedCard(
+      key: CardKey(key),
+      name: name,
+      faces: [
+        for (var i = 0; i < faces; i++)
+          CardFace(
+            side: i == 0 ? FaceSide.front : FaceSide.back,
+            imageUrl: Uri.parse('https://c/$key-$i.png'),
+          ),
+      ],
+      oracleId: 'O-$key',
+      thumbnailUrl: Uri.parse('https://c/n/$key.jpg'),
+      parts: parts,
+      set: set,
+      number: number,
+      kind: kind,
+    );
+    final bolt = card('2ed-162', 'Lightning Bolt', parts: [treasurePart]);
+    final ring = card('c21-263', 'Sol Ring', parts: [soldierPart]);
+    final goose = card('eld-160', 'Gilded Goose', parts: [foodPart]);
+    final treasure = card(
+      'tafr-15',
+      'Treasure',
+      set: 'tafr',
+      number: '15',
+      kind: CardKind.token,
+    );
+    final soldier = card(
+      'tmkc-3',
+      'Soldier',
+      set: 'tmkc',
+      number: '3',
+      kind: CardKind.token,
+    );
+    final food = card(
+      'tpip-14',
+      'Food',
+      set: 'tpip',
+      number: '14',
+      kind: CardKind.token,
+    );
+    final theRing = card(
+      'tltr-H13',
+      'The Ring',
+      set: 'tltr',
+      number: 'H13',
+      kind: CardKind.emblem,
+      faces: 2,
+    );
+    const t = CardKey('tafr-15');
+    const sKey = CardKey('tmkc-3');
+    const f = CardKey('tpip-14');
+    const r = CardKey('tltr-H13');
+    const deck =
+        '4 Lightning Bolt (2ED) 162\n1 Sol Ring (C21) 263\n1 Gilded Goose (ELD) 160';
+
+    Future<void> opened(ForgeCubit c) async {
+      await c.start();
+      c.pasteText(deck);
+      when(
+        () => h.resolver.resolve(any(), onProgress: any(named: 'onProgress')),
+      ).thenAnswer(
+        (_) async => ResolveResult(
+          resolved: {bolt.key: bolt, ring.key: ring, goose.key: goose},
+          notFound: const [],
+        ),
+      );
+      when(
+        () => h.tokens.resolve(
+          any(),
+          excludeOracleIds: any(named: 'excludeOracleIds'),
+        ),
+      ).thenAnswer((_) async => [treasure, soldier, food, theRing]);
+      await c.openPreview();
+    }
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-8 - Back picker and printings panel are mutually exclusive',
+      build: () => h.build(),
+      act: (c) async {
+        await opened(c);
+        when(() => h.printings.printings(any(), multilingual: false))
+            .thenAnswer((_) async => const <Printing>[]);
+        c.openBackPicker(t);
+        expect(c.state.preview!.backPicker, t);
+        await c.openCard(sKey);
+        expect(
+          c.state.preview!.backPicker,
+          isNull,
+          reason: 'openCard closes it',
+        );
+        expect(c.state.preview!.open, sKey);
+        c.openBackPicker(t);
+        expect(
+          c.state.preview!.open,
+          isNull,
+          reason: 'openBackPicker closes printings',
+        );
+        expect(c.state.preview!.printings, PrintingsLoad.idle);
+        c.closeBackPicker();
+      },
+      verify: (c) => expect(c.state.preview!.backPicker, isNull),
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-8 - backChoices excludes the front and DFC tokens, flags busy backs',
+      build: () => h.build(),
+      act: (c) async {
+        await opened(c);
+        // Auto : T//S, F seul (Goose ≠ Bolt, mais T a déjà pris S ; F libre).
+        c.setTokenBack(f, sKey);
+      },
+      verify: (c) {
+        final p = c.state.preview!;
+        expect(p.tokenPairings.map((x) => (x.front.value, x.back?.value)), [
+          ('tafr-15', null),
+          ('tpip-14', 'tmkc-3'),
+          ('tltr-H13', null),
+        ]);
+        final choices = p.backChoices(t);
+        expect(choices.map((x) => x.token.key), [sKey, f]);
+        expect(choices[0].selected, isFalse);
+        expect(choices[0].busyWith, 'Food');
+        expect(choices[1].busyWith, isNull);
+        final forFood = p.backChoices(f);
+        expect(forFood.map((x) => x.token.key), [t, sKey]);
+        expect(forFood[1].selected, isTrue);
+        expect(p.backChoices(r), hasLength(3));
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-8 - setPairQty moves both tokens of a pair; toggleTile toggles both',
+      build: () => h.build(),
+      act: (c) async {
+        await opened(c);
+        final pair = c.state.preview!.tokenPairings.first;
+        expect((pair.front, pair.back), (t, sKey));
+        c.setPairQty(pair, 3);
+        expect(
+          c.state.preview!.tokens.singleWhere((x) => x.key == t).card.qty,
+          3,
+        );
+        expect(
+          c.state.preview!.tokens.singleWhere((x) => x.key == sKey).card.qty,
+          3,
+        );
+        expect(c.state.preview!.tokenPairings.first.qty, 3);
+        c.setPairQty(c.state.preview!.tokenPairings.first, 0);
+        expect(c.state.preview!.tokenPairings.first.qty, 3, reason: 'ignored');
+        c.toggleTile(c.state.preview!.tokenPairings.first);
+        expect(
+          c.state.preview!.tokens.where((x) => !x.enabled).map((x) => x.key),
+          [t, sKey],
+        );
+        expect(c.state.input.text, contains('// Jetons'));
+        final solo = c.state.preview!.tokenPairings.first;
+        expect(solo.front, f);
+        c.setPairQty(solo, 2);
+      },
+      verify: (c) {
+        expect(
+          c.state.preview!.tokens.singleWhere((x) => x.key == f).card.qty,
+          2,
+        );
+      },
+    );
+  });
 }
