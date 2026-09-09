@@ -292,7 +292,7 @@ void main() {
               pageCount: 8,
               bytes: 52000000,
               paper: 'A3',
-              duplex: true,
+              duplexPages: 8,
             ),
           ),
         );
@@ -859,10 +859,11 @@ void main() {
       bytes: 412000000,
     );
     const pdfDone = PdfCompleted(
-      path: '/out/deck-test.pdf',
-      pageCount: 8,
-      bytes: 52000000,
-    );
+          path: '/out/deck-test.pdf',
+          pageCount: 8,
+          bytes: 52000000,
+          duplexPages: 8,
+        );
 
     blocTest<ForgeCubit, ForgeState>(
       'AC-4 - Done only when every expected output arrived',
@@ -899,7 +900,7 @@ void main() {
         expect(c.state.outcome!.zip!.fileCount, 71);
         expect(c.state.outcome!.pdf!.pageCount, 8);
         expect(c.state.outcome!.pdf!.paper, 'A3');
-        expect(c.state.outcome!.pdf!.duplex, isTrue);
+        expect(c.state.outcome!.pdf!.duplexPages, 8);
         expect(c.state.outcome!.revealPath, '/out/deck-test.zip');
       },
     );
@@ -1013,7 +1014,7 @@ void main() {
             pageCount: 2,
             bytes: 1,
             paper: 'A3',
-            duplex: true,
+            duplexPages: 2,
           ),
         ),
       ),

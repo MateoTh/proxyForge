@@ -149,7 +149,7 @@ final _done = _idle.copyWith(
       pageCount: 8,
       bytes: 52000000,
       paper: 'A3',
-      duplex: true,
+      duplexPages: 8,
     ),
   ),
   warnings: const ForgeWarnings(
@@ -312,7 +312,7 @@ void main() {
       pageCount: 8,
       bytes: 52000000,
       paper: 'A3',
-      duplex: true,
+      duplexPages: 8,
     ),
   );
 
@@ -411,7 +411,7 @@ void main() {
             pageCount: 1,
             bytes: 52000000,
             paper: 'A4',
-            duplex: false,
+            duplexPages: 0,
           ),
         ),
       ),

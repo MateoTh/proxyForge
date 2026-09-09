@@ -94,7 +94,12 @@ class FakePdfWriter implements PdfWriter {
     this.plan = plan;
     if (error != null) throw error!;
     onProgress?.call(1, 1);
-    return PdfResult(path: pdfPath, pageCount: plan.pageCount, bytes: 5678);
+    return PdfResult(
+      path: pdfPath,
+      pageCount: plan.pageCount,
+      bytes: 5678,
+      duplexPages: plan.duplexPageCount,
+    );
   }
 }
 

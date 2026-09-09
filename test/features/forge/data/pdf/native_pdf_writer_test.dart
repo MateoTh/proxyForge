@@ -106,6 +106,7 @@ void main() {
     final text = latin1.decode(bytes);
     expect(result.path, out);
     expect(result.pageCount, 2);
+    expect(result.duplexPages, 2, reason: 'FT-015');
     expect(result.bytes, bytes.length);
     expect(text, startsWith('%PDF-1.4\n'));
     expect(text.trimRight(), endsWith('%%EOF'));

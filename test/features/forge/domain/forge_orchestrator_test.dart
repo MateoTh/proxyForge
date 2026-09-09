@@ -149,7 +149,12 @@ void main() {
     );
     expect(
       events.last,
-      const PdfCompleted(path: '/out/deck.pdf', pageCount: 2, bytes: 5678),
+      const PdfCompleted(
+        path: '/out/deck.pdf',
+        pageCount: 2,
+        bytes: 5678,
+        duplexPages: 2,
+      ),
     );
   });
 
@@ -220,7 +225,12 @@ void main() {
       const ZipCompleted(path: '/out/deck.zip', fileCount: 4, bytes: 1234),
       const PdfStarted(),
       const PdfProgress(done: 1, total: 1),
-      const PdfCompleted(path: '/out/deck.pdf', pageCount: 2, bytes: 5678),
+      const PdfCompleted(
+        path: '/out/deck.pdf',
+        pageCount: 2,
+        bytes: 5678,
+        duplexPages: 2,
+      ),
     ]);
     expect(rig.zip.entries!.first.sourcePath, '/cache/2ed-162.png');
     expect(rig.workspace.disposed, 1);
@@ -419,7 +429,12 @@ void main() {
       // FT-011 : rien à imprimer → pas de fichier, writer jamais appelé.
       expect(
         events.last,
-        const PdfCompleted(path: '/out/deck.pdf', pageCount: 0, bytes: 0),
+        const PdfCompleted(
+          path: '/out/deck.pdf',
+          pageCount: 0,
+          bytes: 0,
+          duplexPages: 0,
+        ),
       );
       expect(rig.pdf.writes, 0);
     });
