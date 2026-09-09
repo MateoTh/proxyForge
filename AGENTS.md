@@ -2,8 +2,8 @@
 
 Guide pour les agents IA travaillant sur **proxyforge** : application desktop
 Flutter (macOS + Windows) qui transforme une decklist Magic en images
-upscalées (moteur `upscayl-bin` embarqué, seule source, FT-034
-FT-032), livrées en ZIP pour Proxxied et/ou en PDF imprimable mis en page
+upscalées (moteur `upscayl-bin` embarqué, seule source, FT-034), livrées
+en ZIP pour Proxxied et/ou en PDF imprimable mis en page
 par l'app, avec un écran Aperçu pour choisir les artworks et les jetons
 (détectés, appariés recto-verso, section `// Jetons` de la decklist). Portage
 (étendu) de `refs/proxyforge/proxyforge.py`.
