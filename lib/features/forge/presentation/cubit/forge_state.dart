@@ -10,7 +10,7 @@ import '../../domain/models/printing.dart';
 import '../../domain/models/related_part.dart';
 import '../../domain/printing_catalog.dart';
 import '../../domain/token_pairer.dart';
-import '../../domain/models/upscayl_status.dart';
+import '../../domain/models/engine_status.dart';
 import '../../domain/pipeline/forge_event.dart';
 
 enum ForgePhase { idle, running, done, failed, preview }
@@ -574,7 +574,7 @@ class ForgeState extends Equatable {
     required this.settings,
     this.phase = ForgePhase.idle,
     this.input = const NoDecklist(),
-    this.upscayl = const UpscaylUnknown(),
+    this.engine = const EngineDetecting(),
     this.cache,
     this.settingsOpen = false,
     this.summary,
@@ -588,7 +588,7 @@ class ForgeState extends Equatable {
   final ForgePhase phase;
   final DecklistInput input;
   final ForgeSettings settings;
-  final UpscaylStatus upscayl;
+  final EngineStatus engine;
   final CacheStats? cache;
   final bool settingsOpen;
   final RunSummary? summary;
@@ -602,18 +602,18 @@ class ForgeState extends Equatable {
 
   bool get hasDecklist => (input.text ?? '').trim().isNotEmpty;
 
-  /// « Forger » : decklist non vide, pas de run en cours, et Upscayl détecté
-  /// ou « Continuer sans upscale » accepté.
+  /// « Forger » : decklist non vide, pas de run en cours, et le moteur
+  /// d'upscale prêt ou « Continuer sans upscale » accepté.
   bool get canForge =>
       hasDecklist &&
       phase != ForgePhase.running &&
-      (upscayl is UpscaylDetected || settings.skipUpscale);
+      (engine is EngineReady || settings.skipUpscale);
 
   ForgeState copyWith({
     ForgePhase? phase,
     DecklistInput? input,
     ForgeSettings? settings,
-    UpscaylStatus? upscayl,
+    EngineStatus? engine,
     Object? cache = _unset,
     bool? settingsOpen,
     Object? summary = _unset,
@@ -627,7 +627,7 @@ class ForgeState extends Equatable {
       phase: phase ?? this.phase,
       input: input ?? this.input,
       settings: settings ?? this.settings,
-      upscayl: upscayl ?? this.upscayl,
+      engine: engine ?? this.engine,
       cache: cache == _unset ? this.cache : cache as CacheStats?,
       settingsOpen: settingsOpen ?? this.settingsOpen,
       summary: summary == _unset ? this.summary : summary as RunSummary?,
@@ -644,7 +644,7 @@ class ForgeState extends Equatable {
     phase,
     input,
     settings,
-    upscayl,
+    engine,
     cache,
     settingsOpen,
     summary,

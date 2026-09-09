@@ -7,7 +7,7 @@ import 'package:proxyforge/features/forge/domain/models/printing.dart';
 import 'package:proxyforge/features/forge/domain/models/related_part.dart';
 import 'package:proxyforge/features/forge/domain/models/resolved_card.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
-import 'package:proxyforge/features/forge/domain/models/upscayl_status.dart';
+import 'package:proxyforge/features/forge/domain/models/engine_status.dart';
 import 'package:proxyforge/features/forge/domain/pipeline/forge_event.dart';
 import 'package:proxyforge/features/forge/domain/pipeline/forge_request.dart';
 import 'package:proxyforge/features/forge/domain/ports/cache_inspector.dart';
@@ -19,7 +19,7 @@ import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/domain/ports/back_image_store.dart';
 import 'package:proxyforge/features/forge/domain/ports/printings_gateway.dart';
 import 'package:proxyforge/features/forge/domain/ports/token_resolver.dart';
-import 'package:proxyforge/features/forge/domain/ports/upscayl_locator.dart';
+import 'package:proxyforge/features/forge/domain/ports/engine_locator.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
 
 /// Pipeline scripté à la main : les événements sont poussés par le test,
@@ -50,7 +50,7 @@ class FakePipeline implements ForgePipeline {
   Future<void> close() async => _controller?.close();
 }
 
-class MockUpscaylLocator extends Mock implements UpscaylLocator {}
+class MockEngineLocator extends Mock implements EngineLocator {}
 
 class MockCacheInspector extends Mock implements CacheInspector {}
 
@@ -68,11 +68,11 @@ class MockTokenResolver extends Mock implements TokenResolver {}
 
 class MockBackImageStore extends Mock implements BackImageStore {}
 
-const detectedUpscayl = UpscaylDetected(
-  path: '/Applications/Upscayl.app',
-  binaryPath: '/Applications/Upscayl.app/Contents/Resources/bin/upscayl-bin',
-  modelsDir: '/Applications/Upscayl.app/Contents/Resources/models',
-  models: ['upscayl-lite-4x', 'upscayl-standard-4x'],
+const readyEngine = EngineReady(
+  binaryPath:
+      '/Applications/proxyforge.app/Contents/Helpers/realesrgan-ncnn-vulkan',
+  modelsDir: '/Applications/proxyforge.app/Contents/Resources/engine/models',
+  models: ['realesrgan-x4plus', 'realesrgan-x4plus-anime'],
 );
 
 const initialSettings = ForgeSettings(outputDir: '/out');
@@ -83,10 +83,10 @@ const sampleCache = CacheStats(
   imageCount: 412,
 );
 
-/// Cubit prêt à l'emploi : Upscayl détecté, cache connu, pas de decklist.
-/// Tous les ports sont accessibles pour `verify`.
+/// Cubit prêt à l'emploi : moteur d'upscale prêt, cache connu, pas de
+/// decklist. Tous les ports sont accessibles pour `verify`.
 class ForgeHarness {
-  ForgeHarness({UpscaylStatus upscayl = detectedUpscayl}) {
+  ForgeHarness({EngineStatus engine = readyEngine}) {
     registerFallbackValue(<DeckEntry>[]);
     registerFallbackValue(<RelatedPart>[]);
     registerFallbackValue(BackPreset.classic);
@@ -94,8 +94,7 @@ class ForgeHarness {
       (i) async =>
           '/cache/backs/${(i.positionalArguments.first as BackPreset).name == 'classicPlain' ? 'classic-plain' : (i.positionalArguments.first as BackPreset).name}.jpg',
     );
-    when(() => locator.detect(override: any(named: 'override')))
-        .thenAnswer((_) async => upscayl);
+    when(() => locator.detect()).thenAnswer((_) async => engine);
     when(
       () => resolver.resolve(any(), onProgress: any(named: 'onProgress')),
     ).thenAnswer((_) async => const ResolveResult(resolved: {}, notFound: []));
@@ -115,7 +114,7 @@ class ForgeHarness {
   }
 
   final pipeline = FakePipeline();
-  final locator = MockUpscaylLocator();
+  final locator = MockEngineLocator();
   final cache = MockCacheInspector();
   final revealer = MockFileRevealer();
   final decklistPicker = MockDecklistPicker();
@@ -127,7 +126,7 @@ class ForgeHarness {
 
   ForgeCubit build() => ForgeCubit(
     pipeline: pipeline,
-    upscaylLocator: locator,
+    engineLocator: locator,
     cacheInspector: cache,
     fileRevealer: revealer,
     decklistPicker: decklistPicker,

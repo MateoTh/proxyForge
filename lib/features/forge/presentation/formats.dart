@@ -60,6 +60,7 @@ String settingsSummary(ForgeSettings settings) {
 
 const String bundledEngineLabel = 'Moteur d’upscale intégré';
 const String bundledEnginePath = 'Intégré à l’application';
+const String engineUnavailableLabel = 'Moteur d’upscale indisponible';
 
 // --- Sortie et impression (FT-012, maquette refs/impression) ----------------
 
@@ -185,9 +186,9 @@ String failureBody(ForgeFailure failure) => switch (failure) {
 /// `745×1040` est rendue en mono par le panneau ; ici le texte qui précède.
 String upscaleSkippedLead(UpscaleSkipReason reason) => switch (reason) {
   UpscaleSkipReason.failed =>
-    'upscayl a échoué, le ZIP contient les images brutes ',
+    'le moteur d’upscale a échoué, le ZIP contient les images brutes ',
   UpscaleSkipReason.notInstalled =>
-    'Upscayl introuvable, le ZIP contient les images brutes ',
+    'Moteur d’upscale indisponible, le ZIP contient les images brutes ',
 };
 
 // --- Aperçu (FT-009) --------------------------------------------------------

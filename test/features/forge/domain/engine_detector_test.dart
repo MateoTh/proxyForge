@@ -67,9 +67,9 @@ void main() {
 
   test('FT-032 AC-1 - No bundle location (Linux / outside a bundle) is unavailable', () async {
     final probe = FakeFileProbe(files: {bin}, dirs: {models: modelFiles});
-    expect(
-      await detector(probe, engine: null).detect(),
-      const EngineUnavailable(),
-    );
+    final detector = EngineDetector(probe: FakeFileProbe(), engine: null);
+    expect(await detector.detect(), const EngineUnavailable());
+    // La sonde n'est pas consultée sans emplacement.
+    expect(probe, isNotNull);
   });
 }

@@ -14,7 +14,7 @@ import '../../domain/models/print_settings.dart';
 import '../../domain/models/printing.dart';
 import '../../domain/models/resolved_card.dart';
 import '../../domain/models/scryfall_error.dart';
-import '../../domain/models/upscayl_status.dart';
+import '../../domain/models/engine_status.dart';
 import '../../domain/pipeline/forge_event.dart';
 import '../../domain/pipeline/forge_request.dart';
 import '../../domain/ports/back_image_store.dart';
@@ -25,7 +25,7 @@ import '../../domain/ports/forge_pipeline.dart';
 import '../../domain/ports/pickers.dart';
 import '../../domain/ports/printings_gateway.dart';
 import '../../domain/ports/token_resolver.dart';
-import '../../domain/ports/upscayl_locator.dart';
+import '../../domain/ports/engine_locator.dart';
 import '../../domain/token_detector.dart';
 import '../../domain/token_pairer.dart';
 import '../../domain/token_section.dart';
@@ -33,18 +33,15 @@ import '../formats.dart';
 import 'forge_state.dart';
 
 /// Modèles retenus par défaut, dans l'ordre de préférence, s'ils sont
-/// proposés : celui du moteur embarqué (FT-031), puis celui d'Upscayl.
-const List<String> _preferredModels = [
-  'realesrgan-x4plus',
-  'upscayl-standard-4x',
-];
+/// Modèle retenu par défaut s'il est proposé par le moteur (FT-031).
+const String _preferredModel = 'realesrgan-x4plus';
 
 /// Pilote l'écran unique. Délègue tout le travail aux ports ; ne contient
 /// aucune règle de pipeline — il **projette** les `ForgeEvent` en état UI.
 class ForgeCubit extends Cubit<ForgeState> {
   ForgeCubit({
     required this._pipeline,
-    required this._upscaylLocator,
+    required this._engineLocator,
     required this._cacheInspector,
     required this._fileRevealer,
     required this._decklistPicker,
@@ -58,7 +55,7 @@ class ForgeCubit extends Cubit<ForgeState> {
   }) : super(ForgeState(settings: initialSettings));
 
   final ForgePipeline _pipeline;
-  final UpscaylLocator _upscaylLocator;
+  final EngineLocator _engineLocator;
   final CacheInspector _cacheInspector;
   final FileRevealer _fileRevealer;
   final DecklistPicker _decklistPicker;
@@ -75,27 +72,25 @@ class ForgeCubit extends Cubit<ForgeState> {
   /// Sorties encore attendues du run en cours (FT-011).
   final Set<_Output> _pendingOutputs = {};
 
-  /// Détection Upscayl + état du cache.
+  /// Détection du moteur d'upscale + état du cache.
   Future<void> start() async {
-    final upscayl = await _upscaylLocator.detect(
-      override: state.settings.upscaylOverride,
-    );
+    final engine = await _engineLocator.detect();
     final cache = await _cacheInspector.stats();
     if (isClosed) return;
     emit(
       state.copyWith(
-        upscayl: upscayl,
+        engine: engine,
         cache: cache,
-        settings: state.settings.copyWith(model: _defaultModel(upscayl)),
+        settings: state.settings.copyWith(model: _defaultModel(engine)),
       ),
     );
   }
 
-  String? _defaultModel(UpscaylStatus status) {
-    if (status is! UpscaylDetected) return null;
+  String? _defaultModel(EngineStatus status) {
+    if (status is! EngineReady) return null;
     final current = state.settings.model;
     if (current != null && status.models.contains(current)) return current;
-    for (final preferred in _preferredModels) {
+    for (final preferred in const [_preferredModel]) {
       if (status.models.contains(preferred)) return preferred;
     }
     return status.models.firstOrNull;
@@ -144,7 +139,7 @@ class ForgeCubit extends Cubit<ForgeState> {
       text: state.input.text!,
       settings: state.settings,
       zipBaseName: state.input.zipBaseName,
-      upscayl: state.upscayl,
+      engine: state.engine,
     );
     emit(
       state.copyWith(
@@ -1080,24 +1075,6 @@ class ForgeCubit extends Cubit<ForgeState> {
     final dir = await _pathPicker.pickDirectory();
     if (dir == null || isClosed) return;
     emit(state.copyWith(settings: state.settings.copyWith(outputDir: dir)));
-  }
-
-  /// Désignation manuelle (`.app` ou binaire) : on enregistre l'override et
-  /// on re-détecte, pour rafraîchir le statut et la liste des modèles.
-  Future<void> chooseUpscaylManually() async {
-    final path = await _pathPicker.pickFile();
-    if (path == null || isClosed) return;
-    final upscayl = await _upscaylLocator.detect(override: path);
-    if (isClosed) return;
-    emit(
-      state.copyWith(
-        upscayl: upscayl,
-        settings: state.settings.copyWith(
-          upscaylOverride: path,
-          model: _defaultModel(upscayl),
-        ),
-      ),
-    );
   }
 
   @override

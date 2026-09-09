@@ -1,4 +1,4 @@
-/// Dossier de travail d'un run : `raw/` (entrée d'upscayl) et `upscaled/`
+/// Dossier de travail d'un run : `raw/` (entrée du moteur) et `upscaled/`
 /// (sortie). Toujours `dispose()` à la fin, succès ou non.
 abstract interface class Workspace {
   String get rawDir;

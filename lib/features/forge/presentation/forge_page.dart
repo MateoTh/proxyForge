@@ -22,7 +22,7 @@ import 'widgets/settings_row.dart';
 import 'widgets/step_list.dart';
 import 'widgets/success_banner.dart';
 import 'widgets/token_section.dart';
-import 'widgets/upscayl_indicator.dart';
+import 'widgets/engine_indicator.dart';
 import 'widgets/warnings_bar.dart';
 import 'widgets/warnings_panel.dart';
 
@@ -133,7 +133,6 @@ class _ForgePageState extends State<ForgePage> {
                         onClose: cubit.closeSettings,
                         onSuffix: cubit.setBackSuffix,
                         onClearCache: cubit.clearCache,
-                        onChooseUpscayl: cubit.chooseUpscaylManually,
                         onChooseOutputDir: cubit.chooseOutputDir,
                         onOutput: cubit.setOutput,
                         onPaper: cubit.setPaper,
@@ -339,14 +338,14 @@ class _ForgePageState extends State<ForgePage> {
       ),
       SettingsRow(
         settings: state.settings,
-        upscayl: state.upscayl,
+        engine: state.engine,
         settingsOpen: state.settingsOpen,
         onScale: cubit.setScale,
         onModel: cubit.setModel,
         onSettings: cubit.openSettings,
       ),
-      UpscaylIndicator(
-        status: state.upscayl,
+      EngineIndicator(
+        status: state.engine,
         onContinueWithout: cubit.continueWithoutUpscale,
       ),
     ];

@@ -25,7 +25,6 @@ class ForgeSettings extends Equatable {
     this.scale = Scale.x2,
     this.model,
     this.backSuffix = ' (back)',
-    this.upscaylOverride,
     this.skipUpscale = false,
     this.output = OutputKind.both,
     this.print = const PrintSettings(),
@@ -34,15 +33,12 @@ class ForgeSettings extends Equatable {
   final String outputDir;
   final Scale scale;
 
-  /// Nom du modèle Upscayl (`.param`), `null` tant qu'aucun n'est connu.
+  /// Nom du modèle du moteur (`.param`), `null` tant qu'aucun n'est connu.
   final String? model;
 
   /// Suffixe du verso dans le ZIP — convention Proxxied non confirmée, donc
   /// paramétrable (brief § « Point non résolu »).
   final String backSuffix;
-
-  /// Binaire choisi manuellement, sinon détection automatique.
-  final String? upscaylOverride;
 
   /// L'utilisateur a accepté de continuer sans upscale.
   final bool skipUpscale;
@@ -58,7 +54,6 @@ class ForgeSettings extends Equatable {
     Scale? scale,
     Object? model = _unset,
     String? backSuffix,
-    Object? upscaylOverride = _unset,
     bool? skipUpscale,
     OutputKind? output,
     PrintSettings? print,
@@ -68,9 +63,6 @@ class ForgeSettings extends Equatable {
       scale: scale ?? this.scale,
       model: model == _unset ? this.model : model as String?,
       backSuffix: backSuffix ?? this.backSuffix,
-      upscaylOverride: upscaylOverride == _unset
-          ? this.upscaylOverride
-          : upscaylOverride as String?,
       skipUpscale: skipUpscale ?? this.skipUpscale,
       output: output ?? this.output,
       print: print ?? this.print,
@@ -83,7 +75,6 @@ class ForgeSettings extends Equatable {
     scale,
     model,
     backSuffix,
-    upscaylOverride,
     skipUpscale,
     output,
     print,

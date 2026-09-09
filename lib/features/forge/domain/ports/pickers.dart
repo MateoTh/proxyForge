@@ -16,12 +16,10 @@ abstract interface class DecklistPicker {
   Future<PickedDecklist?> pick();
 }
 
-/// Port : sélection d'un dossier (sortie) ou d'un fichier (binaire Upscayl).
-/// `null` = annulé.
+/// Port : sélection d'un dossier (sortie) ou d'une image (dos). `null` =
+/// annulé.
 abstract interface class PathPicker {
   Future<String?> pickDirectory();
-
-  Future<String?> pickFile();
 
   /// Image de dos (FT-012) : fichiers image seulement. `null` = annulé.
   Future<String?> pickImage();

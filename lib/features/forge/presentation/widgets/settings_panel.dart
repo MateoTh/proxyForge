@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 
 import '../../domain/models/print_settings.dart';
-import '../../domain/models/upscayl_status.dart';
+import '../../domain/models/engine_status.dart';
 import '../../domain/zip_naming.dart';
 import '../cubit/forge_state.dart';
 import '../forge_keys.dart';
@@ -15,7 +15,7 @@ import 'forge_buttons.dart';
 import 'forge_segmented.dart';
 
 /// Panneau droit 400 px : sortie et impression (FT-012), suffixe verso +
-/// aperçu, cache, Upscayl, dossier de sortie.
+/// aperçu, cache, moteur d'upscale, dossier de sortie.
 class SettingsPanel extends StatefulWidget {
   const SettingsPanel({
     super.key,
@@ -23,7 +23,6 @@ class SettingsPanel extends StatefulWidget {
     required this.onClose,
     required this.onSuffix,
     required this.onClearCache,
-    required this.onChooseUpscayl,
     required this.onChooseOutputDir,
     required this.onOutput,
     required this.onPaper,
@@ -38,7 +37,6 @@ class SettingsPanel extends StatefulWidget {
   final VoidCallback onClose;
   final ValueChanged<String> onSuffix;
   final VoidCallback onClearCache;
-  final VoidCallback onChooseUpscayl;
   final VoidCallback onChooseOutputDir;
   final ValueChanged<OutputKind> onOutput;
   final ValueChanged<PaperSize> onPaper;
@@ -70,16 +68,9 @@ class _SettingsPanelState extends State<SettingsPanel> {
     final c = ForgeColors.of(context);
     final s = widget.state;
     final cache = s.cache;
-    final upscaylPath =
-        s.settings.upscaylOverride ??
-        switch (s.upscayl) {
-          // FT-031 : le moteur embarqué n'a pas de chemin à montrer.
-          UpscaylDetected(bundled: true) => bundledEnginePath,
-          UpscaylDetected(:final path) => path,
-          _ => null,
-        };
-    final autoDetected =
-        s.settings.upscaylOverride == null && s.upscayl is UpscaylDetected;
+    // FT-032 : moteur intégré, un seul chemin possible.
+    final enginePath = s.engine is EngineReady ? bundledEnginePath : null;
+    final autoDetected = s.engine is EngineReady;
     final preview = zipFileName(
       name: SettingsPanel.previewName,
       copyIndex: 2,
@@ -424,7 +415,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     spacing: 8,
                     children: [
-                      sectionTitle('Upscayl'),
+                      sectionTitle('Moteur d’upscale'),
                       Row(
                         spacing: 12,
                         children: [
@@ -433,7 +424,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               spacing: 2,
                               children: [
-                                path(upscaylPath),
+                                path(enginePath),
                                 if (autoDetected)
                                   Row(
                                     spacing: 5,
@@ -454,10 +445,6 @@ class _SettingsPanelState extends State<SettingsPanel> {
                                   ),
                               ],
                             ),
-                          ),
-                          ForgeSecondaryButton(
-                            label: 'Choisir manuellement…',
-                            onPressed: widget.onChooseUpscayl,
                           ),
                         ],
                       ),

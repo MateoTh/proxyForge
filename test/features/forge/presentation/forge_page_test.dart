@@ -21,7 +21,7 @@ import 'package:proxyforge/features/forge/domain/pipeline/forge_event.dart'
 import 'package:proxyforge/features/forge/presentation/widgets/card_tile.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/skeleton.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/warnings_bar.dart';
-import 'package:proxyforge/features/forge/domain/models/upscayl_status.dart';
+import 'package:proxyforge/features/forge/domain/models/engine_status.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
 import 'package:proxyforge/features/forge/presentation/forge_keys.dart';
@@ -109,7 +109,7 @@ const _windowSize = Size(960, 680);
 
 const _idle = ForgeState(
   settings: ForgeSettings(outputDir: '/out', model: 'upscayl-standard-4x'),
-  upscayl: detectedUpscayl,
+  engine: readyEngine,
   cache: sampleCache,
 );
 
@@ -239,8 +239,7 @@ void main() {
       '×4',
       'Modèle',
       'Réglages…',
-      'Upscayl détecté',
-      '/Applications/Upscayl.app',
+      'Moteur d’upscale intégré',
       'Forger',
     ]) {
       expect(find.text(copy), findsOneWidget, reason: copy);
@@ -267,17 +266,15 @@ void main() {
     'FT-031 AC-5 - Bundled engine copy in the indicator and Settings',
     (tester) async {
       await setWindow(tester);
-      const bundled = UpscaylDetected(
-        path: '/A/proxyforge.app/Contents/Helpers/realesrgan-ncnn-vulkan',
+      const bundled = EngineReady(
         binaryPath: '/A/proxyforge.app/Contents/Helpers/realesrgan-ncnn-vulkan',
         modelsDir: '/A/proxyforge.app/Contents/Resources/engine/models',
         models: ['realesrgan-x4plus', 'realesrgan-x4plus-anime'],
-        bundled: true,
       );
       await _pumpState(
         tester,
         _idle.copyWith(
-          upscayl: bundled,
+          engine: bundled,
           settings: const ForgeSettings(
             outputDir: '/out',
             model: 'realesrgan-x4plus',
@@ -291,7 +288,7 @@ void main() {
       await _pumpState(
         tester,
         _idle.copyWith(
-          upscayl: bundled,
+          engine: bundled,
           settingsOpen: true,
           settings: const ForgeSettings(
             outputDir: '/out',
@@ -305,17 +302,17 @@ void main() {
     },
   );
 
-  testWidgets('AC-2 - Missing Upscayl line', (tester) async {
+  testWidgets('AC-2 - Unavailable engine line', (tester) async {
     await setWindow(tester);
     await _pumpState(
       tester,
       _idle.copyWith(
-        upscayl: const UpscaylMissing(),
+        engine: const EngineUnavailable(),
         settings: const ForgeSettings(outputDir: '/out'),
       ),
     );
 
-    expect(find.text('Upscayl introuvable'), findsOneWidget);
+    expect(find.text('Moteur d’upscale indisponible'), findsOneWidget);
     expect(find.text('Continuer sans upscale'), findsOneWidget);
     expect(find.text('Upscayl détecté'), findsNothing);
     expect(find.text('—'), findsWidgets, reason: 'model menu shows a dash');
@@ -658,9 +655,9 @@ void main() {
       '~/Library/Caches/proxyforge',
       '1,3\u00a0Go · 412 images',
       'Vider le cache',
-      'Upscayl',
+      'Moteur d’upscale',
+      'Intégré à l’application',
       'Détecté automatiquement',
-      'Choisir manuellement…',
       'Dossier de sortie',
       '/out',
       'Modifier…',
@@ -668,11 +665,7 @@ void main() {
       expect(find.text(copy), findsOneWidget, reason: copy);
     }
 
-    expect(
-      find.text('/Applications/Upscayl.app'),
-      findsNWidgets(2),
-      reason: 'indicator + settings panel',
-    );
+    expect(find.text('Choisir manuellement…'), findsNothing);
     expect(find.text('Fond perdu (bleed)'), findsNothing);
     // « Les deux » : segment de Sortie (ZIP + PDF) et de Traits de coupe.
     expect(find.text('Les deux'), findsNWidgets(2));
@@ -854,9 +847,9 @@ void main() {
     await setWindow(tester);
     final cases = {
       UpscaleSkipReason.failed:
-          'upscayl a échoué, le ZIP contient les images brutes',
+          'le moteur d’upscale a échoué, le ZIP contient les images brutes',
       UpscaleSkipReason.notInstalled:
-          'Upscayl introuvable, le ZIP contient les images brutes',
+          'Moteur d’upscale indisponible, le ZIP contient les images brutes',
     };
     for (final MapEntry(key: reason, value: copy) in cases.entries) {
       await _pumpState(

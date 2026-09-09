@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../domain/models/forge_settings.dart';
-import '../../domain/models/upscayl_status.dart';
+import '../../domain/models/engine_status.dart';
 import '../forge_keys.dart';
 import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
@@ -13,7 +13,7 @@ class SettingsRow extends StatelessWidget {
   const SettingsRow({
     super.key,
     required this.settings,
-    required this.upscayl,
+    required this.engine,
     required this.settingsOpen,
     required this.onScale,
     required this.onModel,
@@ -21,7 +21,7 @@ class SettingsRow extends StatelessWidget {
   });
 
   final ForgeSettings settings;
-  final UpscaylStatus upscayl;
+  final EngineStatus engine;
   final bool settingsOpen;
   final ValueChanged<Scale> onScale;
   final ValueChanged<String> onModel;
@@ -30,8 +30,8 @@ class SettingsRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
-    final models = switch (upscayl) {
-      UpscaylDetected(:final models) => models,
+    final models = switch (engine) {
+      EngineReady(:final models) => models,
       _ => const <String>[],
     };
     return Row(

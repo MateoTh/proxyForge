@@ -15,7 +15,7 @@ import 'package:proxyforge/features/forge/domain/models/scryfall_error.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/print_plan.dart';
 import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
-import 'package:proxyforge/features/forge/domain/models/upscayl_status.dart';
+import 'package:proxyforge/features/forge/domain/models/engine_status.dart';
 import 'package:proxyforge/features/forge/domain/pipeline/forge_event.dart';
 import 'package:proxyforge/features/forge/domain/token_pairer.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
@@ -67,43 +67,23 @@ void main() {
     );
 
     blocTest<ForgeCubit, ForgeState>(
-      'AC-2 - Upscayl detection fills the model menu',
+      'AC-2 - Engine detection fills the model menu',
       build: () => h.build(),
       act: (c) => c.start(),
       verify: (c) {
-        expect(c.state.upscayl, detectedUpscayl);
-        expect(c.state.settings.model, 'upscayl-standard-4x');
+        expect(c.state.engine, readyEngine);
+        expect(c.state.settings.model, 'realesrgan-x4plus');
       },
-    );
-
-    blocTest<ForgeCubit, ForgeState>(
-      'FT-031 AC-3 - The bundled engine defaults to realesrgan-x4plus',
-      build: () => ForgeHarness(
-        upscayl: const UpscaylDetected(
-          path: '/A/proxyforge.app/Contents/Helpers/realesrgan-ncnn-vulkan',
-          binaryPath:
-              '/A/proxyforge.app/Contents/Helpers/realesrgan-ncnn-vulkan',
-          modelsDir: '/A/proxyforge.app/Contents/Resources/engine/models',
-          models: [
-            'realesr-animevideov3-x2',
-            'realesrgan-x4plus',
-            'realesrgan-x4plus-anime',
-          ],
-          bundled: true,
-        ),
-      ).build(),
-      act: (c) => c.start(),
-      verify: (c) => expect(c.state.settings.model, 'realesrgan-x4plus'),
     );
 
     blocTest<ForgeCubit, ForgeState>(
       'AC-2 - Missing Upscayl blocks Forger until the user continues '
       'without upscale',
-      build: () => ForgeHarness(upscayl: const UpscaylMissing()).build(),
+      build: () => ForgeHarness(engine: const EngineUnavailable()).build(),
       act: (c) async {
         await c.start();
         c.pasteText(_deck);
-        expect(c.state.upscayl, const UpscaylMissing());
+        expect(c.state.engine, const EngineUnavailable());
         expect(c.state.settings.model, isNull);
         expect(c.state.canForge, isFalse);
         c.continueWithoutUpscale();
@@ -116,7 +96,7 @@ void main() {
 
     blocTest<ForgeCubit, ForgeState>(
       'AC-2 - Unknown Upscayl status keeps Forger disabled',
-      build: () => ForgeHarness(upscayl: const UpscaylUnknown()).build(),
+      build: () => ForgeHarness(engine: const EngineDetecting()).build(),
       act: (c) async {
         await c.start();
         c.pasteText(_deck);
@@ -144,7 +124,7 @@ void main() {
         expect(s.summary, const RunSummary(lineCount: 68, cardCount: 71));
         expect(h.pipeline.requests.single.text, _deck);
         expect(h.pipeline.requests.single.zipBaseName, 'decklist');
-        expect(h.pipeline.requests.single.upscayl, detectedUpscayl);
+        expect(h.pipeline.requests.single.engine, readyEngine);
 
         expect(s.steps, hasLength(5));
         expect(
@@ -180,7 +160,7 @@ void main() {
           ParseCompleted(lineCount: 1, cardCount: 1, unrecognized: []),
           ResolveCompleted(notFound: []),
           DownloadProgress(done: 1, total: 1, cacheHits: 0),
-          UpscaleStarted(model: 'upscayl-standard-4x', scale: Scale.x2),
+          UpscaleStarted(model: 'realesrgan-x4plus', scale: Scale.x2),
         ]);
       },
       verify: (c) {
@@ -190,7 +170,7 @@ void main() {
           const StepProgress(
             step: ForgeStep.upscale,
             status: StepStatus.active,
-            detail: 'upscayl-standard-4x, ×2',
+            detail: 'realesrgan-x4plus, ×2',
           ),
         );
         expect(c.state.steps[3].fraction, isNull);
@@ -205,7 +185,7 @@ void main() {
         h.pipeline.emitAll(const [
           ParseCompleted(lineCount: 1, cardCount: 1, unrecognized: []),
           ResolveCompleted(notFound: []),
-          UpscaleStarted(model: 'upscayl-standard-4x', scale: Scale.x2),
+          UpscaleStarted(model: 'realesrgan-x4plus', scale: Scale.x2),
           UpscaleProgress(done: 16, total: 185, fraction: 0.42),
         ]);
       },
@@ -215,7 +195,7 @@ void main() {
           const StepProgress(
             step: ForgeStep.upscale,
             status: StepStatus.active,
-            detail: 'upscayl-standard-4x, ×2 · 17 / 185',
+            detail: 'realesrgan-x4plus, ×2 · 17 / 185',
             fraction: 0.42,
           ),
         );
@@ -476,71 +456,6 @@ void main() {
         await c.chooseOutputDir();
       },
       verify: (c) => expect(c.state.settings.outputDir, '/out'),
-    );
-  });
-
-  group('ForgeCubit — upscayl (FT-005)', () {
-    blocTest<ForgeCubit, ForgeState>(
-      'AC-6 - start passes the override to the locator',
-      build: () => ForgeCubit(
-        pipeline: h.pipeline,
-        upscaylLocator: h.locator,
-        cacheInspector: h.cache,
-        fileRevealer: h.revealer,
-        decklistPicker: h.decklistPicker,
-        pathPicker: h.pathPicker,
-        cardResolver: h.resolver,
-        printingsGateway: h.printings,
-        tokenResolver: h.tokens,
-        backImageStore: h.backs,
-        initialSettings: initialSettings.copyWith(
-          upscaylOverride: '/x/Upscayl.app',
-        ),
-      ),
-      act: (c) => c.start(),
-      verify: (_) =>
-          verify(() => h.locator.detect(override: '/x/Upscayl.app')).called(1),
-    );
-
-    blocTest<ForgeCubit, ForgeState>(
-      'AC-6 - Manual choice re-detects and refreshes the model',
-      build: () => ForgeHarness(upscayl: const UpscaylMissing()).also((x) {
-        h = x;
-      }).build(),
-      act: (c) async {
-        await c.start();
-        expect(c.state.upscayl, const UpscaylMissing());
-        when(() => h.pathPicker.pickFile())
-            .thenAnswer((_) async => '/x/Upscayl.app');
-        when(() => h.locator.detect(override: '/x/Upscayl.app')).thenAnswer(
-          (_) async => const UpscaylDetected(
-            path: '/x/Upscayl.app',
-            binaryPath: '/x/Upscayl.app/Contents/Resources/bin/upscayl-bin',
-            modelsDir: '/x/Upscayl.app/Contents/Resources/models',
-            models: ['remacri-4x', 'upscayl-standard-4x'],
-          ),
-        );
-        await c.chooseUpscaylManually();
-      },
-      verify: (c) {
-        expect(c.state.settings.upscaylOverride, '/x/Upscayl.app');
-        expect(c.state.upscayl, isA<UpscaylDetected>());
-        expect(c.state.settings.model, 'upscayl-standard-4x');
-      },
-    );
-
-    blocTest<ForgeCubit, ForgeState>(
-      'AC-6 - Cancelled picker changes nothing and does not re-detect',
-      build: () => h.build(),
-      act: (c) async {
-        await c.start();
-        when(() => h.pathPicker.pickFile()).thenAnswer((_) async => null);
-        await c.chooseUpscaylManually();
-      },
-      verify: (c) {
-        expect(c.state.settings.upscaylOverride, isNull);
-        verify(() => h.locator.detect(override: null)).called(1);
-      },
     );
   });
 

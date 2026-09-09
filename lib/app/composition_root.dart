@@ -26,7 +26,7 @@ import '../features/forge/domain/models/forge_settings.dart';
 import '../features/forge/domain/models/host_os.dart';
 import '../features/forge/domain/scryfall_resolver.dart';
 import '../features/forge/domain/scryfall_token_resolver.dart';
-import '../features/forge/domain/upscayl_resolver.dart';
+import '../features/forge/domain/engine_detector.dart';
 import '../features/forge/presentation/cubit/forge_cubit.dart';
 
 /// Câblage des ports : tout est réel (FT-001 … FT-007).
@@ -65,12 +65,10 @@ Future<ForgeCubit> buildForgeCubit() async {
       textWriter: const IoTextWriter(),
       tokenResolver: tokenResolver,
     ),
-    upscaylLocator: UpscaylResolver(
+    // FT-032 : le moteur d'upscale intégré est la seule source.
+    engineLocator: EngineDetector(
       probe: const IoFileProbe(),
-      os: _hostOs(),
-      environment: Platform.environment,
-      // FT-031 : le moteur livré dans le bundle passe avant Upscayl.
-      bundled: bundledEngine(_hostOs(), Platform.resolvedExecutable),
+      engine: bundledEngine(_hostOs(), Platform.resolvedExecutable),
     ),
     cacheInspector: CompositeCacheInspector(
       path: cacheRoot.path,

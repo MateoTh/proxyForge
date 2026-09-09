@@ -9,7 +9,7 @@ import 'models/pdf_result.dart';
 import 'models/resolved_card.dart';
 import 'models/scryfall_error.dart';
 import 'models/upscale_job.dart';
-import 'models/upscayl_status.dart';
+import 'models/engine_status.dart';
 import 'models/zip_entry.dart';
 import 'pipeline/forge_event.dart';
 import 'pipeline/forge_request.dart';
@@ -372,18 +372,16 @@ class _Run {
 
   /// Rend les images de sortie (upscalées ou brutes), ou `null` si annulé.
   /// FT-018 : les images déjà dans le cache d'upscale sont reprises telles
-  /// quelles ; seules les manquantes passent par `upscayl-bin`, puis sont
+  /// quelles ; seules les manquantes passent par le moteur, puis sont
   /// déposées dans le cache.
   Future<Map<(CardKey, FaceSide), String>?> _upscale(
     Map<(CardKey, FaceSide), String> raw,
   ) async {
-    final upscayl = request.upscayl;
+    final engine = request.engine;
     final model = request.settings.model;
     final scale = request.settings.scale;
     final usable =
-        upscayl is UpscaylDetected &&
-        !request.settings.skipUpscale &&
-        model != null;
+        engine is EngineReady && !request.settings.skipUpscale && model != null;
     if (!usable) {
       _emit(const UpscaleSkipped(reason: UpscaleSkipReason.notInstalled));
       return raw;
@@ -425,8 +423,8 @@ class _Run {
 
     final process = _process = await o.runner.start(
       UpscaleJob(
-        binaryPath: upscayl.binaryPath,
-        modelsDir: upscayl.modelsDir,
+        binaryPath: engine.binaryPath,
+        modelsDir: engine.modelsDir,
         model: model,
         scale: scale,
         inputDir: ws.rawDir,

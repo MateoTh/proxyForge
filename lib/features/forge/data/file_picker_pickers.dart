@@ -24,18 +24,12 @@ class FilePickerDecklistPicker implements DecklistPicker {
   }
 }
 
-/// Adaptateur `file_picker` pour dossier de sortie / binaire Upscayl.
+/// Adaptateur `file_picker` pour dossier de sortie / image de dos.
 class FilePickerPathPicker implements PathPicker {
   const FilePickerPathPicker();
 
   @override
   Future<String?> pickDirectory() => FilePicker.getDirectoryPath();
-
-  @override
-  Future<String?> pickFile() async {
-    final files = await FilePicker.pickFiles();
-    return files.singleOrNull?.path;
-  }
 
   @override
   Future<String?> pickImage() async {

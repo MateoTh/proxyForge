@@ -13,11 +13,11 @@ import 'package:proxyforge/features/forge/domain/models/related_part.dart';
 import 'package:proxyforge/features/forge/domain/models/resolved_card.dart';
 import 'package:proxyforge/features/forge/domain/models/scryfall_error.dart';
 import 'package:proxyforge/features/forge/domain/models/upscale_job.dart';
-import 'package:proxyforge/features/forge/domain/models/upscayl_status.dart';
+import 'package:proxyforge/features/forge/domain/models/engine_status.dart';
 import 'package:proxyforge/features/forge/domain/pipeline/forge_event.dart';
 import 'package:proxyforge/features/forge/domain/pipeline/forge_request.dart';
 
-import '../../../support/forge_fakes.dart' show detectedUpscayl;
+import '../../../support/forge_fakes.dart' show readyEngine;
 import '../../../support/orchestrator_fakes.dart';
 
 final boltFace = CardFace(
@@ -110,12 +110,12 @@ const settings = ForgeSettings(outputDir: '/out', model: 'upscayl-standard-4x');
 ForgeRequest request({
   String text = '4 Lightning Bolt (2ED) 162',
   ForgeSettings settings = settings,
-  UpscaylStatus upscayl = detectedUpscayl,
+  EngineStatus engine = readyEngine,
 }) => ForgeRequest(
   text: text,
   settings: settings,
   zipBaseName: 'deck',
-  upscayl: upscayl,
+  engine: engine,
 );
 
 class Rig {
@@ -197,9 +197,9 @@ void main() {
     expect(
       rig.runner.jobs.single,
       const UpscaleJob(
-        binaryPath:
-            '/Applications/Upscayl.app/Contents/Resources/bin/upscayl-bin',
-        modelsDir: '/Applications/Upscayl.app/Contents/Resources/models',
+        binaryPath: '/Applications/proxyforge.app/Contents/Helpers/realesrgan-ncnn-vulkan',
+        modelsDir:
+            '/Applications/proxyforge.app/Contents/Resources/engine/models',
         model: 'upscayl-standard-4x',
         scale: Scale.x2,
         inputDir: '/work/raw',
@@ -270,8 +270,8 @@ void main() {
 
   test('AC-2 - Upscale skipped when unusable, runner never started', () async {
     final cases = <String, ForgeRequest>{
-      'missing': request(upscayl: const UpscaylMissing()),
-      'unknown': request(upscayl: const UpscaylUnknown()),
+      'missing': request(engine: const EngineUnavailable()),
+      'unknown': request(engine: const EngineDetecting()),
       'skipUpscale': request(settings: settings.copyWith(skipUpscale: true)),
       'no model': request(settings: settings.copyWith(model: null)),
     };
