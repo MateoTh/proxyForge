@@ -204,7 +204,7 @@ $ dart run tool/tokens_probe.dart   # sonde jetable, non versionnée
   jeton  token    totj-1     Copy (1 face(s))
   …
   jeton  emblem   tcmm-80    Elspeth, Sun's Champion Emblem (1 face(s))
-  jeton  token    twoe-17    Wicked // Cursed (2 face(s))
+  jeton  token    twoe-17    Wicked // Cursed (1 face(s))
   …
 --- section export ---
 // Jetons
@@ -216,8 +216,9 @@ $ dart run tool/tokens_probe.dart   # sonde jetable, non versionnée
 
 Faits relevés : `deck-test.txt` (83 lignes) crée **32 jetons distincts** ;
 trois « Spirit » d'`oracle_id` différents restent trois jetons (règle
-« nom + caractéristiques ») ; `Wicked // Cursed` est un jeton double face
-(groupe recto-verso). Attendu à l'usage : sur un deck Commander, la feuille de
+« nom + caractéristiques ») ; `Wicked // Cursed` est un jeton **flip** (une
+seule image, deux moitiés) — corrigé le 2026-09-09 : la preuve initiale le
+disait double face à tort. Attendu à l'usage : sur un deck Commander, la feuille de
 jetons est longue — l'Aperçu (FT-022) sert à élaguer.
 
 ## Hors scope

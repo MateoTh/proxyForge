@@ -12,7 +12,7 @@ updated: 2026-09-09
 started: 2026-09-09
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P6
 ---
 
 # FT-023 : Jetons recto-verso
@@ -91,14 +91,14 @@ prend le nom du recto avec le suffixe.
 
 ## Critères d'acceptation
 
-- [ ] AC-1 Parser : `2 Treasure (TAFR) 15 // Soldier (TMKC) 3` → `DeckEntry(qty: 2, name: 'Treasure', setCode: 'tafr', number: '15', back: CardRef(name: 'Soldier', setCode: 'tmkc', number: '3'))`, `backKey == CardKey('tmkc-3')` ; `1 Wicked // Cursed (TWOE) 17` → `name == 'Wicked // Cursed'`, `back == null` ; `1 Treasure // Soldier` → nom `Treasure // Soldier` ; `rewriteDecklist` sur un texte contenant une ligne paire pour la clé `tafr-15` la laisse intacte.
-- [ ] AC-2 `ScryfallResolver` : entrée `Treasure // Soldier` → identifiants `tafr/15` **et** `tmkc/3` demandés ; `resolved` contient `tafr-15` et `tmkc-3` ; Soldier absent de la réponse → `notFound` contient `NotFoundCard(name: 'Soldier', setCode: 'tmkc', number: '3')`.
-- [ ] AC-3 `mergedCopies` : `[T//S ×2, T ×1, T//S ×1, Ghost//S ×1]` → `[CopySpec(tafr-15, tmkc-3, 3), CopySpec(tafr-15, null, 1)]` ; `T//Ghost ×1` (dos non résolu) → `CopySpec(tafr-15, null, 1)` fusionné avec les `T` seuls.
-- [ ] AC-4 `pairTokens` : `[Treasure ×3 {Innkeeper}, Soldier ×2 {Elspeth}, Food ×1 {Innkeeper}, Emblème ×1, Ring ×1 (dfc)]` → `[T//S ×2, T//F ×1, Emblème ×1, Ring ×1]` ; `[Treasure ×4]` → `[T ×4]` ; `[Treasure {X}, Food {X}]` → deux simples ; pins `{T: F}` → `[T//F ×1, T//S ×2, …]` ; pins `{T: null}` → `[T ×3, S//F ×1, S ×1, …]` ; `[]` → `[]`.
-- [ ] AC-5 `PrintPlanner` (A4 duplex sans image de dos) : `T//S ×1` + `Bolt ×1` → page recto `Bolt, Treasure`, page verso : emplacement miroir de Treasure = image de Soldier avec la couleur de bordure de Soldier (`white` dans le test) ; `duplexPageCount == 2`.
-- [ ] AC-6 `ZipPlanner` : `T//S ×2` → `['Treasure [1].png', 'Treasure [1] (back).png', 'Treasure [2].png', 'Treasure [2] (back).png']`, dos lus dans `/c/tmkc-3.png`.
-- [ ] AC-7 `printedDecklist` : `Bolt ×4` + `T//S ×2` + `T ×1` → `'4 Lightning Bolt (2ED) 162\n\n// Jetons\n2 Treasure (TAFR) 15 // Soldier (TMKC) 3\n1 Treasure (TAFR) 15\n'`.
-- [ ] AC-8 Orchestrateur sans section : Bolt cite Treasure, Sol Ring cite Soldier → `TokenResolver` rend les deux → decklist imprimée `…\n\n// Jetons\n1 Treasure (TAFR) 15 // Soldier (TMKC) 3\n`, ZIP `Treasure.png` + `Treasure (back).png`, plan PDF `duplexPageCount == 2` (A3 bord long, sans image de dos), `ResolveCompleted(tokenCount: 2)` ; Bolt seul citant les deux → deux lignes simples (même créateur).
+- [x] AC-1 Parser : `2 Treasure (TAFR) 15 // Soldier (TMKC) 3` → `DeckEntry(qty: 2, name: 'Treasure', setCode: 'tafr', number: '15', back: CardRef(name: 'Soldier', setCode: 'tmkc', number: '3'))`, `backKey == CardKey('tmkc-3')` ; `1 Wicked // Cursed (TWOE) 17` → `name == 'Wicked // Cursed'`, `back == null` ; `1 Treasure // Soldier` → nom `Treasure // Soldier` ; `rewriteDecklist` sur un texte contenant une ligne paire pour la clé `tafr-15` la laisse intacte.
+- [x] AC-2 `ScryfallResolver` : entrée `Treasure // Soldier` → identifiants `tafr/15` **et** `tmkc/3` demandés ; `resolved` contient `tafr-15` et `tmkc-3` ; Soldier absent de la réponse → `notFound` contient `NotFoundCard(name: 'Soldier', setCode: 'tmkc', number: '3')`.
+- [x] AC-3 `mergedCopies` : `[T//S ×2, T ×1, T//S ×1, Ghost//S ×1]` → `[CopySpec(tafr-15, tmkc-3, 3), CopySpec(tafr-15, null, 1)]` ; `T//Ghost ×1` (dos non résolu) → `CopySpec(tafr-15, null, 1)` fusionné avec les `T` seuls.
+- [x] AC-4 `pairTokens` : `[Treasure ×3 {Innkeeper}, Soldier ×2 {Elspeth}, Food ×1 {Goose}, Emblème ×1, Ring ×1 (dfc)]` → `[T//S ×2, T//F ×1, Emblème ×1, Ring ×1]` ; `[Treasure ×4]` → `[T ×4]` ; `[Treasure {X}, Food {X}]` → deux simples ; pins `{T: F}` → `[T//F ×1, T//S ×2, …]` ; pins `{T: null}` → `[T ×3, S//F ×1, S ×1, …]` ; `[]` → `[]`.
+- [x] AC-5 `PrintPlanner` (A4 duplex sans image de dos) : `T//S ×1` + `Bolt ×1` → page recto `Bolt, Treasure`, page verso : emplacement miroir de Treasure = image de Soldier avec la couleur de bordure de Soldier (`white` dans le test) ; `duplexPageCount == 2`.
+- [x] AC-6 `ZipPlanner` : `T//S ×2` → `['Treasure [1].png', 'Treasure [1] (back).png', 'Treasure [2].png', 'Treasure [2] (back).png']`, dos lus dans `/c/tmkc-3.png`.
+- [x] AC-7 `printedDecklist` : `Bolt ×4` + `T//S ×2` + `T ×1` → `'4 Lightning Bolt (2ED) 162\n\n// Jetons\n2 Treasure (TAFR) 15 // Soldier (TMKC) 3\n1 Treasure (TAFR) 15\n'`.
+- [x] AC-8 Orchestrateur sans section : Bolt cite Treasure, Sol Ring cite Soldier → `TokenResolver` rend les deux → decklist imprimée `…\n\n// Jetons\n1 Treasure (TAFR) 15 // Soldier (TMKC) 3\n`, ZIP `Treasure.png` + `Treasure (back).png`, plan PDF `duplexPageCount == 2` (A3 bord long, sans image de dos), `ResolveCompleted(tokenCount: 2)` ; Bolt seul citant les deux → deux lignes simples (même créateur).
 
 ## Cible de convergence
 
@@ -162,17 +162,48 @@ Feature: Jetons recto-verso
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
+- [x] `dart format .`
+- [x] `flutter analyze`
+- [x] `flutter test`
 - [x] Design canonique `N/A`
-- [ ] QA exécutée
+- [x] QA exécutée
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-09-09 | GO | aucun — 8/8 ACs, 322 tests verts (+20), analyze clean, build macOS vert, sonde réseau réelle | `a8016e6` |
+
+### Preuves collées
+
+```
+$ dart format lib test
+Formatted 143 files (1 changed) in 0.31 seconds.
+$ flutter analyze
+No issues found! (ran in 3.7s)
+$ flutter test --timeout 30s
+00:06 +322: All tests passed!
+$ flutter build macos --debug
+✓ Built build/macos/Build/Products/Debug/proxyforge.app
+$ dart run tool/pairs_probe.dart   # sonde jetable, non versionnée — deck-test.txt
+32 jetons → 17 cartes (15 recto-verso, 2 simple face)
+  1 Copy (TOTJ) 1 // Vampire Rogue (TOTJ) 8
+  1 Goat (TELD) 1 // Inkling (TSOC) 22
+  1 Soldier (TMKC) 3 // Human Soldier (TIKO) 5
+  …
+  1 Elspeth, Sun's Champion Emblem (TCMM) 80   [emblem]
+  1 Wicked // Cursed (TWOE) 17 // Warrior (TPIP) 5
+  …
+  1 Food (TPIP) 14 // Spirit (TNEO) 2
+  1 Rat Rogue (TNEO) 5
+```
+
+Faits relevés : sur `deck-test.txt`, 32 jetons tiennent sur **17 cartes**
+au lieu de 32 ; l'emblème reste seul, le dernier jeton impair aussi.
+`Wicked // Cursed` est un jeton **flip** (`layout: flip`, une seule image) :
+il s'apparie légitimement, et la ligne `1 Wicked // Cursed (TWOE) 17 //
+Warrior (TPIP) 5` se relit correctement (le `//` du nom n'est pas suivi de
+`(SET) n°`).
 
 ## Hors scope
 
