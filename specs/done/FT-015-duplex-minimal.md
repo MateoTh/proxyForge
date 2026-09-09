@@ -86,7 +86,7 @@ planches ont un verso : rien ne change.
 
 | Date | Verdict | Points bloquants | HEAD |
 |------|---------|------------------|------|
-| 2026-09-09 | GO | aucun — 5/5 ACs, 235 tests verts (+4 planificateur ; fakes, orchestrateur, Cubit, page, formats, writer adaptés), build macOS vert, PDF réel 4 → 3 pages | `643a2d4` |
+| 2026-09-09 | GO | aucun — 5/5 ACs, 234 tests verts (+3 planificateur ; fakes, orchestrateur, Cubit, page, formats, writer adaptés), build macOS vert, PDF réel 4 → 3 pages | `643a2d4` |
 
 ### Preuves collées
 
@@ -96,7 +96,7 @@ Formatted 121 files (0 changed)
 $ flutter analyze
 No issues found!
 $ flutter test --timeout 30s
-+235: All tests passed!
++234: All tests passed!
 $ flutter build macos --debug
 ✓ Built build/macos/Build/Products/Debug/proxyforge.app
 ```
