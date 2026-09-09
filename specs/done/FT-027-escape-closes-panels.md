@@ -1,7 +1,7 @@
 ---
 id: FT-027
 title: "Échap ferme le panneau ouvert (impressions, choix du dos, Réglages)"
-status: approved
+status: done
 priority: medium
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-009 (panneau d'impressions), FT-022 (panneau du dos), FT-002 (Régl
 created: 2026-09-09
 updated: 2026-09-09
 started: 2026-09-09
-completed:
+completed: 2026-09-09
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P7
 ---
 
 # FT-027 : Échap ferme le panneau ouvert
@@ -37,15 +37,26 @@ maquette est inchangée.
 
 ## Critères d'acceptation
 
-- [ ] AC-1 `ForgePage` : Échap appelle exactement la méthode du tableau, une fois ; sans panneau, aucun appel.
+- [x] AC-1 `ForgePage` : Échap appelle exactement la méthode du tableau, une fois ; sans panneau, aucun appel.
 
 ## Validation finale / preuves
 
-- [ ] `dart format .` / `flutter analyze` / `flutter test`
-- [ ] QA exécutée
+- [x] `dart format .` / `flutter analyze` / `flutter test`
+- [x] QA exécutée
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-09-09 | GO | aucun — 1/1 AC (4 tests), 348 tests verts, analyze clean, build macOS vert | `67b9103` |
+
+### Preuves collées
+
+```
+$ flutter analyze
+No issues found!
+$ flutter test --timeout 30s
+00:06 +348: All tests passed!
+$ flutter build macos --debug
+✓ Built build/macos/Build/Products/Debug/proxyforge.app
+```
