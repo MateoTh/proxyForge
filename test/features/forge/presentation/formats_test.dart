@@ -125,11 +125,16 @@ void main() {
     test('AC-6 - gridIndication is computed from PrintPlanner.grid', () {
       expect(
         gridIndication(const PrintSettings()),
-        '6 × 3 → 18 cartes par feuille · paysage',
+        '2 × (3 × 3) → 18 cartes par feuille · paysage',
       );
       expect(
         gridIndication(const PrintSettings(paper: PaperSize.a4)),
         '3 × 3 → 9 cartes par feuille · portrait',
+      );
+      // FT-016 : A3 à 3 mm = deux A4 paysage empilés.
+      expect(
+        gridIndication(const PrintSettings(bleed: Bleed.mm3)),
+        '2 × (4 × 2) → 16 cartes par feuille · portrait',
       );
       expect(
         gridIndication(

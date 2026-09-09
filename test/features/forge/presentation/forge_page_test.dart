@@ -550,7 +550,7 @@ void main() {
       '1',
       '2',
       '3 mm',
-      '6 × 3 → 18 cartes par feuille · paysage',
+      '2 × (3 × 3) → 18 cartes par feuille · paysage',
       'Recto-verso',
       'Désactivé',
       'Bord long',
@@ -636,7 +636,7 @@ void main() {
       await tester.pump();
       expect(cubit.state.settings.print.bleed, Bleed.mm3);
       expect(
-        find.text('4 × 4 → 16 cartes par feuille · portrait'),
+        find.text('2 × (4 × 2) → 16 cartes par feuille · portrait'),
         findsOneWidget,
       );
 

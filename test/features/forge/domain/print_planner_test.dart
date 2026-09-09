@@ -87,64 +87,69 @@ const a4Simplex = PrintSettings(
 
 void main() {
   group('PrintPlanner.grid', () {
-    test(
-      'AC-1 - A3 with 1 mm bleed in portrait matches the Proxxied sheet',
-      () {
-        final g = PrintPlanner.grid(
-          PaperSize.a3,
-          Bleed.mm1,
-          orientation: PageOrientation.portrait,
-        );
+    test('AC-1 - A3 is two A4 portrait side by side (FT-016)', () {
+      final g = PrintPlanner.grid(PaperSize.a3, Bleed.mm1);
 
-        expect(g.orientation, PageOrientation.portrait);
-        expect((g.pageWidth, g.pageHeight), (297.0, 420.0));
-        expect((g.columns, g.rows), (4, 4));
-        expect(g.perPage, 16);
-        expect((g.tileWidth, g.tileHeight), (65.0, 90.0));
-        expect((g.originX, g.originY), (18.5, 30.0));
-        expect(
-          [for (var c = 0; c < 4; c++) g.tile(c, 0).x],
-          [18.5, 83.5, 148.5, 213.5],
-        );
-      },
-    );
+      expect(g.orientation, PageOrientation.landscape);
+      expect((g.pageWidth, g.pageHeight), (420.0, 297.0));
+      expect(g.split, SheetSplit.vertical);
+      expect((g.blockColumns, g.blockRows), (3, 3));
+      expect((g.columns, g.rows), (6, 3));
+      expect(g.perPage, 18);
+      expect((g.tileWidth, g.tileHeight), (65.0, 90.0));
+      // Origine relative à la moitié : celle d'un A4 portrait à 1 mm.
+      expect((g.originX, g.originY), (7.5, 13.5));
+      expect(
+        [for (var c = 0; c < 6; c++) g.tile(c, 0).x],
+        [7.5, 72.5, 137.5, 217.5, 282.5, 347.5],
+      );
+    });
 
     test('AC-1 - Orientation picks the larger grid, portrait on ties', () {
-      (int, int, PageOrientation) shape(PaperSize p, Bleed b) {
+      (int, int, PageOrientation, SheetSplit) shape(PaperSize p, Bleed b) {
         final g = PrintPlanner.grid(p, b);
-        return (g.columns, g.rows, g.orientation);
+        return (g.columns, g.rows, g.orientation, g.split);
       }
 
       const portrait = PageOrientation.portrait;
       const landscape = PageOrientation.landscape;
-      expect(shape(PaperSize.a4, Bleed.none), (3, 3, portrait));
-      expect(shape(PaperSize.a4, Bleed.mm3), (4, 2, landscape));
-      expect(shape(PaperSize.a3, Bleed.none), (6, 3, landscape));
-      expect(shape(PaperSize.a3, Bleed.mm2), (6, 3, landscape));
-      expect(shape(PaperSize.a3, Bleed.mm3), (4, 4, portrait));
-      expect(shape(PaperSize.letter, Bleed.mm1), (3, 3, portrait));
-      expect(shape(PaperSize.letter, Bleed.mm2), (4, 2, landscape));
-      expect(shape(PaperSize.letter, Bleed.mm3), (3, 2, portrait));
-      expect(shape(PaperSize.tabloid, Bleed.none), (6, 3, landscape));
-      expect(shape(PaperSize.tabloid, Bleed.mm1), (6, 3, landscape));
-      expect(shape(PaperSize.tabloid, Bleed.mm2), (4, 4, portrait));
-      expect(shape(PaperSize.tabloid, Bleed.mm3), (3, 4, portrait));
+      const none = SheetSplit.none;
+      const v = SheetSplit.vertical;
+      const h = SheetSplit.horizontal;
+      expect(shape(PaperSize.a4, Bleed.none), (3, 3, portrait, none));
+      expect(shape(PaperSize.a4, Bleed.mm3), (4, 2, landscape, none));
+      expect(shape(PaperSize.a3, Bleed.none), (6, 3, landscape, v));
+      expect(shape(PaperSize.a3, Bleed.mm2), (6, 3, landscape, v));
+      expect(shape(PaperSize.a3, Bleed.mm3), (4, 4, portrait, h));
+      expect(shape(PaperSize.letter, Bleed.mm1), (3, 3, portrait, none));
+      expect(shape(PaperSize.letter, Bleed.mm2), (4, 2, landscape, none));
+      expect(shape(PaperSize.letter, Bleed.mm3), (3, 2, portrait, none));
+      expect(shape(PaperSize.tabloid, Bleed.none), (6, 3, landscape, v));
+      expect(shape(PaperSize.tabloid, Bleed.mm1), (6, 3, landscape, v));
+      expect(shape(PaperSize.tabloid, Bleed.mm2), (4, 4, portrait, h));
+      expect(shape(PaperSize.tabloid, Bleed.mm3), (6, 2, landscape, v));
 
       final a4 = PrintPlanner.grid(PaperSize.a4, Bleed.none);
       expect((a4.originX, a4.originY), (10.5, 16.5));
       final wide = PrintPlanner.grid(PaperSize.a4, Bleed.mm3);
       expect((wide.pageWidth, wide.pageHeight), (297.0, 210.0));
       expect(wide.perPage, 8);
+      final tall = PrintPlanner.grid(PaperSize.a3, Bleed.mm3);
+      expect(tall.perPage, 16);
+      expect((tall.blockColumns, tall.blockRows), (4, 2));
+      expect((tall.pageWidth, tall.pageHeight), (297.0, 420.0));
     });
 
-    test('AC-2 - The card is the tile inset by the bleed', () {
-      final g = PrintPlanner.grid(
-        PaperSize.a3,
-        Bleed.mm1,
-        orientation: PageOrientation.portrait,
-      );
-      expect(g.tile(1, 0), const RectMm(83.5, 30, 65, 90));
-      expect(g.card(1, 0), const RectMm(84.5, 31, 63, 88));
+    test('AC-2 - Tiles are offset by their half; the card is the tile inset', () {
+      final g = PrintPlanner.grid(PaperSize.a3, Bleed.mm1);
+      expect(g.tile(0, 0), const RectMm(7.5, 13.5, 65, 90));
+      expect(g.tile(3, 0), const RectMm(217.5, 13.5, 65, 90));
+      expect(g.card(3, 0).x, 218.5);
+      expect(g.card(1, 0), const RectMm(73.5, 14.5, 63, 88));
+
+      final tall = PrintPlanner.grid(PaperSize.a3, Bleed.mm3);
+      expect(tall.tile(0, 0).y, 11.0);
+      expect(tall.tile(0, 2).y, 221.0);
 
       final flat = PrintPlanner.grid(PaperSize.a4, Bleed.none);
       expect(flat.tile(0, 0), flat.card(0, 0));
@@ -362,28 +367,35 @@ void main() {
         settings: a3Duplex,
       );
 
-      // A3 à 1 mm : paysage 420 × 297, 6 × 3, origine (15, 13.5).
+      // A3 à 1 mm : deux A4 portrait côte à côte (FT-016), origine (7.5, 13.5)
+      // dans chaque moitié, trait central à x = 210.
       expect(plan.pages[0].cutMarks, isEmpty);
       final marks = plan.pages[1].cutMarks;
-      expect(marks, hasLength(36));
+      expect(marks, hasLength(49));
 
       final verticals = marks.where(vertical).toList();
-      expect(verticals, hasLength(24));
-      expect(verticals.map((s) => s.from.x).toSet(), {
-        16.0,
-        79.0,
-        81.0,
-        144.0,
-        146.0,
-        209.0,
-        211.0,
-        274.0,
-        276.0,
-        339.0,
-        341.0,
-        404.0,
+      expect(verticals, hasLength(25));
+      expect(
+        verticals,
+        contains(const CutSegment(PointMm(210, 0), PointMm(210, 297))),
+        reason: 'trait de coupe A3 → 2 A4 pour l\'imprimeur',
+      );
+      final cardVerticals = verticals.where((s) => s.from.x != 210).toList();
+      expect(cardVerticals.map((s) => s.from.x).toSet(), {
+        8.5,
+        71.5,
+        73.5,
+        136.5,
+        138.5,
+        201.5,
+        218.5,
+        281.5,
+        283.5,
+        346.5,
+        348.5,
+        411.5,
       });
-      for (final s in verticals) {
+      for (final s in cardVerticals) {
         expect(
           (s.from.y, s.to.y),
           anyOf((0.0, 14.5), (282.5, 297.0)),
@@ -392,7 +404,7 @@ void main() {
       }
 
       final horizontals = marks.where((s) => !vertical(s)).toList();
-      expect(horizontals, hasLength(12));
+      expect(horizontals, hasLength(24));
       expect(horizontals.map((s) => s.from.y).toSet(), {
         14.5,
         102.5,
@@ -404,8 +416,8 @@ void main() {
       for (final s in horizontals) {
         expect(
           (s.from.x, s.to.x),
-          anyOf((0.0, 16.0), (404.0, 420.0)),
-          reason: 'horizontal marks stay in the left and right margins',
+          anyOf((0.0, 8.5), (201.5, 210.0), (210.0, 218.5), (411.5, 420.0)),
+          reason: 'horizontal marks stay in the margins of their half',
         );
       }
     });
@@ -441,7 +453,7 @@ void main() {
         settings: a3Duplex.copyWith(cutMarks: cutMarks),
       );
 
-      expect(run(CutMarks.both).pages.map((p) => p.cutMarks.length), [36, 36]);
+      expect(run(CutMarks.both).pages.map((p) => p.cutMarks.length), [49, 49]);
       expect(
         run(CutMarks.none).pages.map((p) => p.cutMarks),
         everyElement(isEmpty),
