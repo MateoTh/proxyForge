@@ -12,7 +12,7 @@ updated: 2026-09-09
 started: 2026-09-09
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P6
 ---
 
 # FT-026 : Suffixes d'export dans les lignes de decklist
@@ -48,8 +48,8 @@ qu'écrits quand il remplace `(SET) numéro`.
 
 ## Critères d'acceptation
 
-- [ ] AC-1 Parser : cas du tableau ; la fixture Archidekt → 76 entrées reconnues, aucune ligne rejetée, `Island (mh2) 483` × 12, `Garland, Royal Kidnapper` `fic` `442`, `Desertion` `plst` `CN2-107`.
-- [ ] AC-2 Rewriter : `1x Sol Ring (msc) 212 [Ramp]\n1 Island (mh2) 483 *F*` avec la clé `msc-212` → `1x Sol Ring (C21) 263 [Ramp]\n1 Island (mh2) 483 *F*`.
+- [x] AC-1 Parser : cas du tableau ; la fixture Archidekt → 76 entrées reconnues, aucune ligne rejetée, `Island (mh2) 483` × 12, `Garland, Royal Kidnapper` `fic` `442`, `Desertion` `plst` `CN2-107`.
+- [x] AC-2 Rewriter : `1x Sol Ring (msc) 212 [Ramp]\n1 Island (mh2) 483 *F*` avec la clé `msc-212` → `1x Sol Ring (C21) 263 [Ramp]\n1 Island (mh2) 483 *F*`.
 
 ## Tests requis
 
@@ -66,14 +66,27 @@ qu'écrits quand il remplace `(SET) numéro`.
 
 ## Validation finale / preuves
 
-- [ ] `dart format .` / `flutter analyze` / `flutter test`
-- [ ] QA exécutée
+- [x] `dart format .` / `flutter analyze` / `flutter test`
+- [x] QA exécutée
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-09-09 | GO | aucun — 2/2 ACs, 344 tests verts (+3), analyze clean, build macOS vert, sonde réelle : l'export Archidekt de l'utilisateur → 76 / 76 résolues | `84a97c1` |
+
+### Preuves collées
+
+```
+$ flutter analyze
+No issues found! (ran in 3.4s)
+$ flutter test --timeout 30s
+00:06 +344: All tests passed!
+$ flutter build macos --debug
+✓ Built build/macos/Build/Products/Debug/proxyforge.app
+$ dart run tool/archidekt_probe.dart   # sonde jetable, non versionnée
+76 lignes → 76 résolues, 0 introuvables
+```
 
 ## Hors scope
 
