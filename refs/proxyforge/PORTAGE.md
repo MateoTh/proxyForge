@@ -31,6 +31,11 @@ l'export PDF final.
 > `realesrgan-ncnn-vulkan` de xinntao (MIT) ; ce moteur et les modèles
 > Real-ESRGAN (BSD-3) sont désormais **embarqués**. Ce qui reste exclu :
 > Upscayl l'application (AGPL), ses modèles maison, Chromium, Python.
+>
+> **FT-034 (2026-09-09)** : le binaire MIT 2022 corrompait les images ;
+> remplacé par `upscayl-bin` (AGPL), embarqué comme helper séparé
+> (agrégation, offre de source dans licenses/NOTICE). Modèles Real-ESRGAN BSD
+> conservés.
 
 ## Correspondance des dépendances
 
