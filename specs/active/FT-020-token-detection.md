@@ -12,7 +12,7 @@ updated: 2026-09-09
 started: 2026-09-09
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P6
 ---
 
 # FT-020 : Détection et résolution des jetons
@@ -110,14 +110,14 @@ touchent pas encore (FT-021 / FT-022).
 
 ## Critères d'acceptation
 
-- [ ] AC-1 `ScryfallCardMapper` (pur) : `kindOf` — Lightning Bolt → `card` ;
+- [x] AC-1 `ScryfallCardMapper` (pur) : `kindOf` — Lightning Bolt → `card` ;
   Treasure `tafr 15` → `token` ; `Elspeth, Sun's Champion Emblem` → `emblem` ;
   `Dungeon of the Mad Mage` (layout `normal`, `set_type token`) → `dungeon` ;
   `The Ring // The Ring Tempts You` (`Emblem // Card`) → `emblem` ; `Innistrad
   Checklist` (`Card`) → `helper` ; `Human // Wolf` (`double_faced_token.json`) → `token`. `partsOf` — Prosperous Innkeeper → 2 parties
   (`token` Treasure `a3a684b7…`, `combo_piece` lui-même) ; Bolt (sans
   `all_parts`) → `[]` ; élément sans `id` → ignoré.
-- [ ] AC-2 `TokenDetector.detect` sur {Innkeeper, Raise the Alarm, Elspeth,
+- [x] AC-2 `TokenDetector.detect` sur {Innkeeper, Raise the Alarm, Elspeth,
   Cloister Gargoyle, Frodo, Delver} résolus (dans cet ordre) → ids, dans
   l'ordre : Treasure `a3a684b7…`, Soldier `23b4c4d7…`, Elspeth Emblem
   `dffbc23b…`, Soldier `3a14b1a7…` (ordre d'`all_parts` d'Elspeth : emblème
@@ -126,11 +126,11 @@ touchent pas encore (FT-021 / FT-022).
   Innistrad Checklist, **ni** `A-Cloister Gargoyle`, **ni** les cartes
   elles-mêmes. Deux cartes citant le même `id` → une proposition. Sans
   parties → `[]`.
-- [ ] AC-3 `IdIdentifier('abc')` : `HttpScryfallGateway.collection` envoie
+- [x] AC-3 `IdIdentifier('abc')` : `HttpScryfallGateway.collection` envoie
   `{"identifiers":[{"id":"abc"}]}` ; un `not_found` `{"id":"abc"}` est décodé
   en `IdIdentifier('abc')` ; `ScryfallCardMapper.matches(IdIdentifier, card)`
   apparie par `card['id']` (partagé par les deux résolveurs).
-- [ ] AC-4 `ScryfallTokenResolver.resolve` avec les 7 parties de
+- [x] AC-4 `ScryfallTokenResolver.resolve` avec les 7 parties de
   `collection_tokens.json` (Treasure ×2 ids, Soldier, Emblème, Donjon, The
   Ring, Checklist) → **un** appel `collection` de 7 `IdIdentifier` ; **6**
   cartes dans l'ordre : `tafr-15` Treasure (`token`), `tmkc-3` Soldier
@@ -140,7 +140,7 @@ touchent pas encore (FT-021 / FT-022).
   `excludeOracleIds: {oracle de Treasure}` → 5 cartes, sans Treasure. Partie
   dont l'id n'est pas dans `data` → absente. 80 parties → 2 appels (75 + 5).
   `ScryfallNetworkError` du gateway → propagée. `[]` → aucun appel, `[]`.
-- [ ] AC-5 `ScryfallResolver` : Bolt résolu → `kind == card`, `parts` = ses 4
+- [x] AC-5 `ScryfallResolver` : Bolt résolu → `kind == card`, `parts` = ses 4
   `combo_piece` (aucun `token`) ;
   Innkeeper résolu → `parts.length == 2` ; tous les tests FT-003 existants
   restent verts ; `domain_purity_test` vert (aucun import interdit).
@@ -258,17 +258,36 @@ Feature: Résolution des jetons
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
+- [x] `dart format .`
+- [x] `flutter analyze`
+- [x] `flutter test`
 - [x] Design canonique `N/A`
-- [ ] QA exécutée
+- [x] QA exécutée
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-09-09 | GO | aucun — 5/5 ACs, 277 tests verts (+21), analyze clean, build macOS vert | `dda791f` |
+
+### Preuves collées
+
+```
+$ dart format lib test
+Formatted 137 files (0 changed) in 0.26 seconds.
+$ flutter analyze
+No issues found! (ran in 3.4s)
+$ flutter test --timeout 30s
+00:06 +277: All tests passed!
+$ flutter build macos --debug
+✓ Built build/macos/Build/Products/Debug/proxyforge.app
+```
+
+Faits relevés en écrivant les tests : Lightning Bolt porte quatre
+`combo_piece` (cartes qui le citent), Kambal cite un jeton `Copy` — la
+détection ne doit jamais supposer qu'une carte « normale » est sans parties.
+`Human // Wolf` est un `double_faced_token` d'extension **promo**
+(`set_type: promo`) : c'est le layout qui le classe jeton.
 
 ## Hors scope
 
