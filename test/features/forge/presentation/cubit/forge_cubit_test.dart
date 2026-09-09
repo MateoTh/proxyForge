@@ -17,6 +17,7 @@ import 'package:proxyforge/features/forge/domain/models/print_plan.dart';
 import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/upscayl_status.dart';
 import 'package:proxyforge/features/forge/domain/pipeline/forge_event.dart';
+import 'package:proxyforge/features/forge/domain/token_pairer.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
 
@@ -1501,6 +1502,301 @@ void main() {
         expect(p.tokens[0].enabled, isTrue);
         expect(p.tokens[0].card.qty, 2);
         expect(p.tokens[1].enabled, isFalse);
+      },
+    );
+  });
+
+  group('ForgeCubit — paires de jetons (FT-024)', () {
+    const treasurePart = RelatedPart(
+      id: 'p-treasure',
+      name: 'Treasure',
+      typeLine: 'Token Artifact — Treasure',
+      component: 'token',
+    );
+    const soldierPart = RelatedPart(
+      id: 'p-soldier',
+      name: 'Soldier',
+      typeLine: 'Token Creature — Soldier',
+      component: 'token',
+    );
+    const foodPart = RelatedPart(
+      id: 'p-food',
+      name: 'Food',
+      typeLine: 'Token Artifact — Food',
+      component: 'token',
+    );
+    ResolvedCard card(
+      String key,
+      String name, {
+      List<RelatedPart> parts = const [],
+      String? set,
+      String? number,
+      CardKind kind = CardKind.card,
+    }) => ResolvedCard(
+      key: CardKey(key),
+      name: name,
+      faces: [
+        CardFace(
+          side: FaceSide.front,
+          imageUrl: Uri.parse('https://c/$key.png'),
+        ),
+      ],
+      oracleId: 'O-$key',
+      thumbnailUrl: Uri.parse('https://c/normal/$key.jpg'),
+      parts: parts,
+      set: set,
+      number: number,
+      kind: kind,
+    );
+    final bolt = card('2ed-162', 'Lightning Bolt', parts: [treasurePart]);
+    final ring = card('c21-263', 'Sol Ring', parts: [soldierPart]);
+    final treasure = card(
+      'tafr-15',
+      'Treasure',
+      set: 'tafr',
+      number: '15',
+      kind: CardKind.token,
+    );
+    final soldier = card(
+      'tmkc-3',
+      'Soldier',
+      set: 'tmkc',
+      number: '3',
+      kind: CardKind.token,
+    );
+    final food = card(
+      'tpip-14',
+      'Food',
+      set: 'tpip',
+      number: '14',
+      kind: CardKind.token,
+    );
+    const t = CardKey('tafr-15');
+    const sKey = CardKey('tmkc-3');
+    const f = CardKey('tpip-14');
+    const deck = '4 Lightning Bolt (2ED) 162\n1 Sol Ring (C21) 263';
+
+    void resolveTo(Map<CardKey, ResolvedCard> cards) =>
+        when(
+          () => h.resolver.resolve(any(), onProgress: any(named: 'onProgress')),
+        ).thenAnswer(
+          (_) async => ResolveResult(resolved: cards, notFound: const []),
+        );
+
+    void tokensTo(List<ResolvedCard> tokens) => when(
+      () => h.tokens.resolve(
+        any(),
+        excludeOracleIds: any(named: 'excludeOracleIds'),
+      ),
+    ).thenAnswer((_) async => tokens);
+
+    Future<void> opened(
+      ForgeCubit c, {
+      String text = deck,
+      Map<CardKey, ResolvedCard>? cards,
+      List<ResolvedCard>? tokens,
+    }) async {
+      await c.start();
+      c.pasteText(text);
+      resolveTo(cards ?? {bolt.key: bolt, ring.key: ring});
+      tokensTo(tokens ?? [treasure, soldier]);
+      await c.openPreview();
+    }
+
+    String section(ForgeCubit c) {
+      final text = c.state.input.text!;
+      return text.substring(text.indexOf('// Jetons\n') + '// Jetons\n'.length);
+    }
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-1 - Without a section, checked tokens are paired automatically',
+      build: () => h.build(),
+      act: (c) => opened(c),
+      verify: (c) {
+        final p = c.state.preview!;
+        expect(p.tokenDuplex, isTrue);
+        expect(p.tokenPins, isEmpty);
+        expect(p.tokenPairings, const [
+          TokenPairing(front: t, back: sKey, qty: 1),
+        ]);
+        expect(p.tokenPairCount, 1);
+        expect(p.tokenCount, 2);
+        expect(p.tokens.first.creators, {const CardKey('2ed-162')});
+        expect(c.state.input.text, deck, reason: 'no action, no rewrite');
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-2 - Mode and toggles rewrite pair lines',
+      build: () => h.build(),
+      act: (c) async {
+        await opened(c);
+        c.toggleToken(sKey);
+        expect(section(c), '1 Treasure (TAFR) 15\n');
+        c.setTokenDuplex(false);
+        c.toggleToken(sKey);
+        expect(c.state.preview!.tokenDuplex, isFalse);
+        expect(section(c), '1 Treasure (TAFR) 15\n1 Soldier (TMKC) 3\n');
+        expect(c.state.preview!.tokenPairCount, 0);
+        c.setTokenDuplex(true);
+      },
+      verify: (c) {
+        expect(section(c), '1 Treasure (TAFR) 15 // Soldier (TMKC) 3\n');
+        expect(c.state.preview!.tokenPairCount, 1);
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-3 - The user picks a back, even against the heuristic',
+      build: () => h.build(),
+      act: (c) async {
+        final boltTF = card(
+          '2ed-162',
+          'Lightning Bolt',
+          parts: [treasurePart, foodPart],
+        );
+        await opened(
+          c,
+          cards: {boltTF.key: boltTF, ring.key: ring},
+          tokens: [treasure, soldier, food],
+        );
+        expect(c.state.preview!.tokenPairings, const [
+          TokenPairing(front: t, back: sKey, qty: 1),
+          TokenPairing(front: f, back: null, qty: 1),
+        ]);
+        c.setTokenBack(t, f);
+        expect(
+          section(c),
+          '1 Treasure (TAFR) 15 // Food (TPIP) 14\n1 Soldier (TMKC) 3\n',
+        );
+        c.setTokenBack(t, null);
+        expect(
+          section(c),
+          '1 Treasure (TAFR) 15\n1 Soldier (TMKC) 3 // Food (TPIP) 14\n',
+        );
+        final before = c.state;
+        c.setTokenBack(t, t);
+        c.setTokenBack(t, const CardKey('zz-1'));
+        expect(c.state, before, reason: 'self and unknown backs are ignored');
+      },
+      verify: (c) {
+        expect(c.state.preview!.tokenPins, {t: null});
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-4 - A section with pairs is read back: quantities, pins, mode',
+      build: () => h.build(),
+      act: (c) async {
+        await opened(
+          c,
+          text:
+              '$deck\n// Jetons\n2 Treasure (TAFR) 15 // Soldier (TMKC) 3\n1 Treasure (TAFR) 15',
+          cards: {
+            bolt.key: bolt,
+            ring.key: ring,
+            treasure.key: treasure,
+            soldier.key: soldier,
+          },
+          tokens: const [],
+        );
+        final p = c.state.preview!;
+        expect(p.tokenDuplex, isTrue);
+        expect(p.tokens.map((x) => x.card.name), ['Treasure', 'Soldier']);
+        expect(p.tokens[0].card.qty, 3);
+        expect(p.tokens[1].card.qty, 2);
+        expect(p.tokens.every((x) => x.enabled), isTrue);
+        expect(p.tokenPins, {t: sKey});
+        expect(p.tokenPairings, const [
+          TokenPairing(front: t, back: sKey, qty: 2),
+          TokenPairing(front: t, back: null, qty: 1),
+        ]);
+        expect(p.tokenCount, 5);
+        expect(p.tokenPairCount, 2);
+        c.setTokenQty(t, 4);
+      },
+      verify: (c) {
+        expect(
+          section(c),
+          '2 Treasure (TAFR) 15 // Soldier (TMKC) 3\n2 Treasure (TAFR) 15\n',
+        );
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-5 - A section of single lines opens in single-sided mode',
+      build: () => h.build(),
+      act: (c) => opened(
+        c,
+        text: '$deck\n// Jetons\n1 Treasure (TAFR) 15\n1 Soldier (TMKC) 3',
+        cards: {
+          bolt.key: bolt,
+          ring.key: ring,
+          treasure.key: treasure,
+          soldier.key: soldier,
+        },
+        tokens: const [],
+      ),
+      verify: (c) {
+        final p = c.state.preview!;
+        expect(p.tokenDuplex, isFalse);
+        expect(p.tokenPairings, const [
+          TokenPairing(front: t, back: null, qty: 1),
+          TokenPairing(front: sKey, back: null, qty: 1),
+        ]);
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-6 - Changing a pinned token printing remaps the pin',
+      build: () => h.build(),
+      act: (c) async {
+        await opened(
+          c,
+          text:
+              '$deck\n// Jetons\n2 Treasure (TAFR) 15 // Soldier (TMKC) 3\n1 Treasure (TAFR) 15',
+          cards: {
+            bolt.key: bolt,
+            ring.key: ring,
+            treasure.key: treasure,
+            soldier.key: soldier,
+          },
+          tokens: const [],
+        );
+        final txln = Printing.fromJson({
+          'set': 'txln',
+          'collector_number': '7',
+          'lang': 'en',
+          'name': 'Treasure',
+          'released_at': '2017-09-29',
+          'games': ['paper'],
+          'layout': 'token',
+          'image_uris': {'normal': 'https://c/normal/txln7.jpg'},
+        })!;
+        when(() => h.printings.printings('O-tafr-15', multilingual: false))
+            .thenAnswer((_) async => [txln]);
+        await c.openCard(t);
+        c.selectVariant(c.state.preview!.openVariants!.single);
+      },
+      verify: (c) {
+        expect(c.state.preview!.tokenPins, {const CardKey('txln-7'): sKey});
+        expect(
+          section(c),
+          '2 Treasure (TXLN) 7 // Soldier (TMKC) 3\n1 Treasure (TXLN) 7\n',
+        );
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-7 - A pair counts as one card in the fill advice',
+      build: () => h.build(),
+      act: (c) async {
+        await opened(c);
+        expect(c.state.preview!.warnings.sheetFill!.cards, 6);
+        c.setTokenDuplex(false);
+      },
+      verify: (c) {
+        expect(c.state.preview!.warnings.sheetFill!.cards, 7);
       },
     );
   });
