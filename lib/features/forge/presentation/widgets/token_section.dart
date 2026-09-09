@@ -347,9 +347,10 @@ class _TokenTileState extends State<TokenTile> {
                         children: [
                           ColoredBox(color: c.hl),
                           _thumb(big, opacity),
+                          // FT-029 : cibles de clic élargies depuis les coins.
                           Positioned(
-                            top: 6,
-                            left: 6,
+                            top: 0,
+                            left: 0,
                             child: _Checkbox(
                               key: ForgeKeys.tokenCheckbox(tile),
                               checked: w.enabled,
@@ -358,8 +359,8 @@ class _TokenTileState extends State<TokenTile> {
                           ),
                           if (w.enabled)
                             Positioned(
-                              top: 6,
-                              right: 6,
+                              top: 0,
+                              right: 0,
                               child: _Counter(
                                 tile: tile,
                                 qty: w.qty,
@@ -549,7 +550,9 @@ class _TokenTileState extends State<TokenTile> {
   }
 }
 
-/// Case 18 × 18 : `pr` + coche blanche 12 cochée, `sf` / `hl` sinon.
+/// Case 18 × 18 : `pr` + coche blanche 12 cochée, `sf` / `hl` sinon. Posée
+/// au coin de la tuile : le visuel reste à 6 / 6, la zone de clic couvre
+/// 32 × 32 (FT-029).
 class _Checkbox extends StatelessWidget {
   const _Checkbox({super.key, required this.checked, required this.onTap});
 
@@ -560,25 +563,38 @@ class _Checkbox extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: onTap,
-      child: Container(
-        width: 18,
-        height: 18,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: checked ? c.pr : c.sf,
-          border: checked ? null : Border.all(color: c.hl),
-          borderRadius: BorderRadius.circular(4),
+      child: SizedBox(
+        width: 32,
+        height: 32,
+        child: Padding(
+          padding: const EdgeInsets.only(top: 6, left: 6),
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: Container(
+              width: 18,
+              height: 18,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: checked ? c.pr : c.sf,
+                border: checked ? null : Border.all(color: c.hl),
+                borderRadius: BorderRadius.circular(4),
+              ),
+              child: checked
+                  ? const Icon(ForgeIcons.check, size: 12, color: Colors.white)
+                  : null,
+            ),
+          ),
         ),
-        child: checked
-            ? const Icon(ForgeIcons.check, size: 12, color: Colors.white)
-            : null,
       ),
     );
   }
 }
 
-/// `− 2 +`, h 22, `−` grisé à 1.
+/// `− 2 +`, h 22, `−` grisé à 1. Posé au coin haut-droit de la tuile : la
+/// pastille reste à 6 / 6, les zones de clic du `−` et du `+` s'étendent
+/// jusqu'au bord de la tuile et 8 px au-delà de la pastille (FT-029).
 class _Counter extends StatelessWidget {
   const _Counter({required this.tile, required this.qty, required this.onQty});
 
@@ -590,22 +606,17 @@ class _Counter extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
     final canMinus = qty > 1 && onQty != null;
-    Widget button(Key key, String glyph, bool active, VoidCallback? onTap) =>
-        GestureDetector(
-          key: key,
-          onTap: onTap,
-          child: SizedBox(
-            width: 20,
-            height: 22,
-            child: Center(
-              child: Text(
-                glyph,
-                style: ForgeText.mono(13, color: active ? c.fg1 : c.fg4),
-              ),
-            ),
-          ),
-        );
-    return Container(
+    Widget glyph(String text, bool active) => SizedBox(
+      width: 20,
+      height: 22,
+      child: Center(
+        child: Text(
+          text,
+          style: ForgeText.mono(13, color: active ? c.fg1 : c.fg4),
+        ),
+      ),
+    );
+    final pill = Container(
       height: 22,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
@@ -616,12 +627,7 @@ class _Counter extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          button(
-            ForgeKeys.tokenMinus(tile),
-            '−',
-            canMinus,
-            canMinus ? () => onQty!(qty - 1) : null,
-          ),
+          glyph('−', canMinus),
           ConstrainedBox(
             constraints: const BoxConstraints(minWidth: 14),
             child: Text(
@@ -630,14 +636,38 @@ class _Counter extends StatelessWidget {
               style: ForgeText.mono(12, color: c.fg1, weight: FontWeight.w500),
             ),
           ),
-          button(
-            ForgeKeys.tokenPlus(tile),
-            '+',
-            onQty != null,
-            onQty == null ? null : () => onQty!(qty + 1),
-          ),
+          glyph('+', onQty != null),
         ],
       ),
+    );
+    return Stack(
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 6, right: 6, left: 8, bottom: 8),
+          child: IgnorePointer(child: pill),
+        ),
+        Positioned.fill(
+          child: Row(
+            children: [
+              Expanded(
+                child: GestureDetector(
+                  key: ForgeKeys.tokenMinus(tile),
+                  behavior: HitTestBehavior.opaque,
+                  onTap: canMinus ? () => onQty!(qty - 1) : null,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: GestureDetector(
+                  key: ForgeKeys.tokenPlus(tile),
+                  behavior: HitTestBehavior.opaque,
+                  onTap: onQty == null ? null : () => onQty!(qty + 1),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
