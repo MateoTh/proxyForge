@@ -23,7 +23,10 @@ import '../../domain/ports/file_revealer.dart';
 import '../../domain/ports/forge_pipeline.dart';
 import '../../domain/ports/pickers.dart';
 import '../../domain/ports/printings_gateway.dart';
+import '../../domain/ports/token_resolver.dart';
 import '../../domain/ports/upscayl_locator.dart';
+import '../../domain/token_detector.dart';
+import '../../domain/token_section.dart';
 import '../formats.dart';
 import 'forge_state.dart';
 
@@ -42,7 +45,9 @@ class ForgeCubit extends Cubit<ForgeState> {
     required this._pathPicker,
     required this._cardResolver,
     required this._printingsGateway,
+    required this._tokenResolver,
     required ForgeSettings initialSettings,
+    TokenDetector this._detector = const TokenDetector(),
   }) : super(ForgeState(settings: initialSettings));
 
   final ForgePipeline _pipeline;
@@ -53,6 +58,8 @@ class ForgeCubit extends Cubit<ForgeState> {
   final PathPicker _pathPicker;
   final CardResolver _cardResolver;
   final PrintingsGateway _printingsGateway;
+  final TokenResolver _tokenResolver;
+  final TokenDetector _detector;
   final DecklistParser _parser = const DecklistParser();
 
   StreamSubscription<ForgeEvent>? _run;
@@ -503,33 +510,172 @@ class ForgeCubit extends Cubit<ForgeState> {
     }
     if (isClosed || state.phase != ForgePhase.preview) return;
 
+    // Cartes d'abord ; les extras écrits dans la decklist (section
+    // `// Jetons`, FT-021) sont des jetons cochés avec leur quantité.
+    final preview = state.preview!.copyWith(
+      loading: false,
+      cards: _previewCards(parsed.entries, result, extras: false),
+      tokens: [
+        for (final c in _previewCards(parsed.entries, result, extras: true))
+          PreviewToken(
+            card: c,
+            kind: result.resolved[c.decklistKey]!.kind,
+            enabled: true,
+          ),
+      ],
+      tokensLoading: true,
+      warnings: state.preview!.warnings.copyWith(notFound: result.notFound),
+    );
+    emit(state.copyWith(preview: _withFill(preview)));
+
+    await _loadTokens(result, hasSection: parsed.hasTokenSection);
+  }
+
+  /// Détecte et résout les jetons créés par les cartes (FT-020) et les
+  /// propose : cochés si la decklist n'a pas de section (c'est ce que Forger
+  /// ferait), décochés sinon. Une erreur Scryfall ne casse pas l'Aperçu :
+  /// pas de proposition.
+  Future<void> _loadTokens(
+    ResolveResult result, {
+    required bool hasSection,
+  }) async {
+    final parts = _detector.detect(result.resolved.values);
+    var found = const <ResolvedCard>[];
+    if (parts.isNotEmpty) {
+      try {
+        found = await _tokenResolver.resolve(
+          parts,
+          excludeOracleIds: {
+            for (final c in result.resolved.values) ?c.oracleId,
+          },
+        );
+      } on ScryfallError {
+        found = const [];
+      }
+    }
+    if (isClosed || state.phase != ForgePhase.preview) return;
+    final p = state.preview;
+    if (p == null) return;
+    final proposals = [
+      for (final t in found)
+        if (_tokenCard(t) case final card?)
+          PreviewToken(card: card, kind: t.kind, enabled: !hasSection),
+    ];
     emit(
       state.copyWith(
-        preview: state.preview!.copyWith(
-          loading: false,
-          cards: _previewCards(parsed.entries, result),
-          warnings: state.preview!.warnings.copyWith(
-            notFound: result.notFound,
-            sheetFill: _previewFill(parsed.entries, result),
-          ),
+        preview: _withFill(
+          p.copyWith(tokens: [...p.tokens, ...proposals], tokensLoading: false),
         ),
       ),
     );
   }
 
-  /// Conseil de remplissage (FT-017) : le plan d'impression calculé avec des
-  /// chemins d'image factices (seule la présence des faces compte) ; `null`
-  /// sans PDF ou si la dernière feuille est pleine.
-  SheetFill? _previewFill(List<DeckEntry> entries, ResolveResult result) {
+  static PreviewCard? _tokenCard(ResolvedCard t) {
+    final set = t.set;
+    final number = t.number;
+    if (set == null || number == null) return null;
+    final key = CardKey('${set.toLowerCase()}-$number');
+    return PreviewCard(
+      key: key,
+      decklistKey: key,
+      originalKey: key,
+      name: t.name,
+      set: set,
+      number: number,
+      qty: 1,
+      dfc: t.faces.length > 1,
+      thumbnailUrl: t.thumbnailUrl,
+      oracleId: t.oracleId,
+    );
+  }
+
+  // --- Jetons (FT-022) ----------------------------------------------------
+
+  void toggleToken(CardKey key) => _updateTokens(
+    (ts) => [
+      for (final t in ts) t.key == key ? t.copyWith(enabled: !t.enabled) : t,
+    ],
+  );
+
+  void setTokenQty(CardKey key, int qty) {
+    if (qty < 1) return;
+    _updateTokens(
+      (ts) => [
+        for (final t in ts)
+          t.key == key ? t.copyWith(card: t.card.withQty(qty)) : t,
+      ],
+    );
+  }
+
+  void setAllTokens(bool enabled) =>
+      _updateTokens((ts) => [for (final t in ts) t.copyWith(enabled: enabled)]);
+
+  void _updateTokens(
+    List<PreviewToken> Function(List<PreviewToken> tokens) update,
+  ) {
+    final p = state.preview;
+    if (p == null) return;
+    _emitTokens(p.copyWith(tokens: update(p.tokens)));
+  }
+
+  /// Toute action sur les jetons écrit la section `// Jetons` dans la
+  /// decklist (section autoritaire, FT-021) : Forger imprime ce qui est à
+  /// l'écran, que l'utilisateur passe ou non par « Retour ».
+  void _emitTokens(PreviewState p) {
+    final text = writeTokenSection(state.input.text ?? '', [
+      for (final t in p.tokens)
+        if (t.enabled)
+          tokenLine(t.card.qty, t.card.name, t.card.set, t.card.number),
+    ]);
+    emit(
+      state.copyWith(
+        input: _inputWithText(state.input, text),
+        preview: _withFill(p),
+      ),
+    );
+  }
+
+  PreviewState _withFill(PreviewState p) =>
+      p.copyWith(warnings: p.warnings.copyWith(sheetFill: _fillFromPreview(p)));
+
+  /// Conseil de remplissage (FT-017) : le plan d'impression des cartes et des
+  /// jetons cochés, avec des chemins d'image factices (seule la présence des
+  /// faces compte) ; `null` sans PDF ou si la dernière feuille est pleine.
+  SheetFill? _fillFromPreview(PreviewState p) {
     if (!state.settings.output.wantsPdf) return null;
-    final images = <(CardKey, FaceSide), String>{
-      for (final card in result.resolved.values)
-        for (final face in card.faces) (card.key, face.side): 'preview',
-    };
+    final entries = <DeckEntry>[];
+    final resolved = <CardKey, ResolvedCard>{};
+    final images = <(CardKey, FaceSide), String>{};
+    void add(PreviewCard c) {
+      final entry = DeckEntry(
+        qty: c.qty,
+        name: c.name,
+        setCode: c.set.isEmpty ? null : c.set,
+        number: c.number.isEmpty ? null : c.number,
+      );
+      entries.add(entry);
+      final sides = [FaceSide.front, if (c.dfc) FaceSide.back];
+      resolved[entry.key] = ResolvedCard(
+        key: entry.key,
+        name: c.name,
+        faces: [
+          for (final side in sides)
+            CardFace(side: side, imageUrl: Uri.parse('preview:${side.name}')),
+        ],
+      );
+      for (final side in sides) {
+        images[(entry.key, side)] = 'preview';
+      }
+    }
+
+    p.cards.forEach(add);
+    for (final t in p.tokens) {
+      if (t.enabled) add(t.card);
+    }
     final fill = const PrintPlanner()
         .plan(
           entries: entries,
-          resolved: result.resolved,
+          resolved: resolved,
           images: images,
           settings: state.settings.print,
         )
@@ -538,11 +684,13 @@ class ForgeCubit extends Cubit<ForgeState> {
   }
 
   /// Une tuile par carte unique résolue, dans l'ordre de première apparition,
-  /// quantités fusionnées.
+  /// quantités fusionnées ; [extras] choisit les jetons / emblèmes / donjons
+  /// (FT-022) ou les cartes.
   static List<PreviewCard> _previewCards(
     List<DeckEntry> entries,
-    ResolveResult result,
-  ) {
+    ResolveResult result, {
+    required bool extras,
+  }) {
     final quantities = <CardKey, int>{};
     final firstEntry = <CardKey, DeckEntry>{};
     for (final e in entries) {
@@ -552,7 +700,8 @@ class ForgeCubit extends Cubit<ForgeState> {
     return [
       for (final MapEntry(key: decklistKey, value: qty) in quantities.entries)
         if (result.resolved[decklistKey] case final card?)
-          _previewCard(firstEntry[decklistKey]!, card, qty),
+          if (card.kind.isExtra == extras)
+            _previewCard(firstEntry[decklistKey]!, card, qty),
     ];
   }
 
@@ -586,7 +735,7 @@ class ForgeCubit extends Cubit<ForgeState> {
   Future<void> openCard(CardKey key) async {
     final preview = state.preview;
     if (preview == null) return;
-    final card = preview.cards.where((c) => c.key == key).firstOrNull;
+    final card = preview.cardFor(key);
     final oracle = card?.oracleId;
     if (card == null || oracle == null) return;
     if (preview.catalogs.containsKey(oracle)) {
@@ -661,16 +810,29 @@ class ForgeCubit extends Cubit<ForgeState> {
     final p = state.preview;
     final card = p?.openCard;
     if (p == null || card == null || variant.key == card.key) return;
+    final updated = card.withPrinting(
+      set: variant.set,
+      number: variant.number,
+      thumbnailUrl: variant.primary.thumbnailUrl,
+    );
+    if (p.tokens.any((t) => t.key == card.key)) {
+      // Un jeton : la section est réécrite avec sa nouvelle impression.
+      _emitTokens(
+        p.copyWith(
+          tokens: [
+            for (final t in p.tokens)
+              t.key == card.key ? t.copyWith(card: updated) : t,
+          ],
+          open: updated.key,
+        ),
+      );
+      return;
+    }
     final text = rewriteDecklist(
       state.input.text ?? '',
       key: card.decklistKey,
       set: variant.set,
       number: variant.number,
-    );
-    final updated = card.withPrinting(
-      set: variant.set,
-      number: variant.number,
-      thumbnailUrl: variant.primary.thumbnailUrl,
     );
     emit(
       state.copyWith(

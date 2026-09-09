@@ -44,6 +44,12 @@ Future<ForgeCubit> buildForgeCubit() async {
   final upscaleCache = DiskUpscaleCache(
     directory: Directory(p.join(cacheRoot.path, 'upscaled')),
   );
+  // FT-020/021/022 : jetons créés par les cartes, résolus sur le même gateway,
+  // partagé par le pipeline et l'Aperçu.
+  final tokenResolver = ScryfallTokenResolver(
+    gateway: gateway,
+    faces: const FaceExtractor(),
+  );
   return ForgeCubit(
     pipeline: ForgeOrchestrator(
       resolver: resolver,
@@ -54,11 +60,7 @@ Future<ForgeCubit> buildForgeCubit() async {
       pdfWriter: const NativePdfWriter(),
       upscaleCache: upscaleCache,
       textWriter: const IoTextWriter(),
-      // FT-021 : jetons créés par les cartes, résolus sur le même gateway.
-      tokenResolver: ScryfallTokenResolver(
-        gateway: gateway,
-        faces: const FaceExtractor(),
-      ),
+      tokenResolver: tokenResolver,
     ),
     upscaylLocator: UpscaylResolver(
       probe: const IoFileProbe(),
@@ -74,6 +76,7 @@ Future<ForgeCubit> buildForgeCubit() async {
     pathPicker: const FilePickerPathPicker(),
     cardResolver: resolver,
     printingsGateway: gateway,
+    tokenResolver: tokenResolver,
     initialSettings: ForgeSettings(
       outputDir: p.join(documents.path, 'proxyforge'),
     ),

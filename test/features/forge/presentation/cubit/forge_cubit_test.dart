@@ -470,6 +470,7 @@ void main() {
         pathPicker: h.pathPicker,
         cardResolver: h.resolver,
         printingsGateway: h.printings,
+        tokenResolver: h.tokens,
         initialSettings: initialSettings.copyWith(
           upscaylOverride: '/x/Upscayl.app',
         ),

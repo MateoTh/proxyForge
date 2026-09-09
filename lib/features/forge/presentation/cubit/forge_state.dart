@@ -7,6 +7,7 @@ import '../../domain/models/decklist_parse_result.dart';
 import '../../domain/models/forge_failure.dart';
 import '../../domain/models/forge_settings.dart';
 import '../../domain/models/printing.dart';
+import '../../domain/models/related_part.dart';
 import '../../domain/printing_catalog.dart';
 import '../../domain/models/upscayl_status.dart';
 import '../../domain/pipeline/forge_event.dart';
@@ -269,6 +270,19 @@ class PreviewCard extends Equatable {
 
   String get code => '${set.toUpperCase()} $number';
 
+  PreviewCard withQty(int qty) => PreviewCard(
+    key: key,
+    decklistKey: decklistKey,
+    originalKey: originalKey,
+    name: name,
+    set: set,
+    number: number,
+    qty: qty,
+    dfc: dfc,
+    thumbnailUrl: thumbnailUrl,
+    oracleId: oracleId,
+  );
+
   PreviewCard withPrinting({
     required String set,
     required String number,
@@ -304,12 +318,38 @@ class PreviewCard extends Equatable {
   ];
 }
 
+/// Un jeton de l'Aperçu (FT-022) : la tuile, sa nature, et s'il s'imprime.
+class PreviewToken extends Equatable {
+  const PreviewToken({
+    required this.card,
+    required this.kind,
+    required this.enabled,
+  });
+
+  final PreviewCard card;
+  final CardKind kind;
+  final bool enabled;
+
+  CardKey get key => card.key;
+
+  PreviewToken copyWith({PreviewCard? card, bool? enabled}) => PreviewToken(
+    card: card ?? this.card,
+    kind: kind,
+    enabled: enabled ?? this.enabled,
+  );
+
+  @override
+  List<Object?> get props => [card, kind, enabled];
+}
+
 class PreviewState extends Equatable {
   const PreviewState({
     required this.summary,
     this.loading = false,
     this.skeletonCount = 0,
     this.cards = const [],
+    this.tokens = const [],
+    this.tokensLoading = false,
     this.warnings = const ForgeWarnings(),
     this.open,
     this.catalogs = const {},
@@ -322,23 +362,42 @@ class PreviewState extends Equatable {
   /// Squelettes pendant la résolution : une par carte unique parsée.
   final int skeletonCount;
   final List<PreviewCard> cards;
+
+  /// Jetons, emblèmes et donjons (FT-022) : ceux de la section `// Jetons`
+  /// d'abord, puis les propositions détectées.
+  final List<PreviewToken> tokens;
+
+  /// Détection et résolution des jetons en cours (les cartes sont déjà là).
+  final bool tokensLoading;
   final ForgeWarnings warnings;
 
-  /// Carte dont le panneau d'impressions est ouvert.
+  /// Carte ou jeton dont le panneau d'impressions est ouvert.
   final CardKey? open;
 
   /// Mémo des impressions par `oracle_id` (toutes, brutes) — la session.
   final Map<String, List<Printing>> catalogs;
   final PrintingsLoad printings;
 
-  int get modifiedCount => cards.where((c) => c.modified).length;
+  int get modifiedCount =>
+      cards.where((c) => c.modified).length +
+      tokens.where((t) => t.card.modified).length;
 
-  PreviewCard? get openCard {
+  /// Exemplaires de jetons cochés.
+  int get tokenCount =>
+      tokens.where((t) => t.enabled).fold(0, (sum, t) => sum + t.card.qty);
+
+  /// Carte ou jeton portant [key].
+  PreviewCard? cardFor(CardKey key) {
     for (final c in cards) {
-      if (c.key == open) return c;
+      if (c.key == key) return c;
+    }
+    for (final t in tokens) {
+      if (t.key == key) return t.card;
     }
     return null;
   }
+
+  PreviewCard? get openCard => open == null ? null : cardFor(open!);
 
   /// Variantes de la carte ouverte, la courante marquée.
   List<ArtworkVariant>? get openVariants {
@@ -355,6 +414,8 @@ class PreviewState extends Equatable {
     bool? loading,
     int? skeletonCount,
     List<PreviewCard>? cards,
+    List<PreviewToken>? tokens,
+    bool? tokensLoading,
     ForgeWarnings? warnings,
     Object? open = _unset,
     Map<String, List<Printing>>? catalogs,
@@ -365,6 +426,8 @@ class PreviewState extends Equatable {
       loading: loading ?? this.loading,
       skeletonCount: skeletonCount ?? this.skeletonCount,
       cards: cards ?? this.cards,
+      tokens: tokens ?? this.tokens,
+      tokensLoading: tokensLoading ?? this.tokensLoading,
       warnings: warnings ?? this.warnings,
       open: open == _unset ? this.open : open as CardKey?,
       catalogs: catalogs ?? this.catalogs,
@@ -378,6 +441,8 @@ class PreviewState extends Equatable {
     loading,
     skeletonCount,
     cards,
+    tokens,
+    tokensLoading,
     warnings,
     open,
     catalogs,
