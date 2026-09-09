@@ -140,7 +140,8 @@ touchent pas encore (FT-021 / FT-022).
   `excludeOracleIds: {oracle de Treasure}` → 5 cartes, sans Treasure. Partie
   dont l'id n'est pas dans `data` → absente. 80 parties → 2 appels (75 + 5).
   `ScryfallNetworkError` du gateway → propagée. `[]` → aucun appel, `[]`.
-- [ ] AC-5 `ScryfallResolver` : Bolt résolu → `kind == card`, `parts == []` ;
+- [ ] AC-5 `ScryfallResolver` : Bolt résolu → `kind == card`, `parts` = ses 4
+  `combo_piece` (aucun `token`) ;
   Innkeeper résolu → `parts.length == 2` ; tous les tests FT-003 existants
   restent verts ; `domain_purity_test` vert (aucun import interdit).
 

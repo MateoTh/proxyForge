@@ -79,6 +79,26 @@ void main() {
     ]);
   });
 
+  test('FT-020 AC-3 - IdIdentifier is encoded and decoded', () async {
+    http.Request? seen;
+    final client = MockClient((request) async {
+      seen = request;
+      return okJson('{"object":"list","not_found":[{"id":"abc"}],"data":[]}');
+    });
+
+    final response = await gateway(client)
+        .collection(const [IdIdentifier('abc'), IdIdentifier('def')]);
+
+    expect(jsonDecode(seen!.body), {
+      'identifiers': [
+        {'id': 'abc'},
+        {'id': 'def'},
+      ],
+    });
+    expect(response.cards, isEmpty);
+    expect(response.notFound, const [IdIdentifier('abc')]);
+  });
+
   test('AC-7 - Rate limit between consecutive requests', () async {
     final client = MockClient((_) async => okJson());
     final g = gateway(client);

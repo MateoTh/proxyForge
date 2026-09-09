@@ -3,6 +3,7 @@ import 'package:proxyforge/features/forge/domain/face_extractor.dart';
 import 'package:proxyforge/features/forge/domain/models/border_color.dart';
 import 'package:proxyforge/features/forge/domain/models/card_identifier.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
+import 'package:proxyforge/features/forge/domain/models/related_part.dart';
 import 'package:proxyforge/features/forge/domain/models/scryfall_error.dart';
 import 'package:proxyforge/features/forge/domain/pipeline/forge_event.dart';
 import 'package:proxyforge/features/forge/domain/ports/scryfall_gateway.dart';
@@ -85,6 +86,35 @@ void main() {
       expect(card.faces, hasLength(1));
       expect(result.resolved, hasLength(1));
       expect(result.notFound, isEmpty);
+    },
+  );
+
+  test(
+    'FT-020 AC-5 - resolved cards carry their kind and related parts',
+    () async {
+      final innkeeper = scryfallFixture('parts_prosperous_innkeeper');
+      final g = FakeGateway([
+        CollectionResponse(cards: [boltCard, innkeeper], notFound: const []),
+      ]);
+      const entry = DeckEntry(
+        qty: 1,
+        name: 'Prosperous Innkeeper',
+        setCode: 'afr',
+        number: '200',
+      );
+
+      final result = await resolver(g).resolve([bolt, entry]);
+
+      final b = result.resolved[const CardKey('2ed-162')]!;
+      expect(b.kind, CardKind.card);
+      // Bolt cite quatre cartes liées (combo_piece), aucun jeton.
+      expect(b.parts, hasLength(4));
+      expect(b.parts.any((p) => p.component == 'token'), isFalse);
+      final i = result.resolved[const CardKey('afr-200')]!;
+      expect(i.kind, CardKind.card);
+      expect(i.parts, hasLength(2));
+      expect(i.parts.first.name, 'Treasure');
+      expect(i.parts.first.component, 'token');
     },
   );
 
