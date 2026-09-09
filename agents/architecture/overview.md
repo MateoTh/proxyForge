@@ -171,6 +171,7 @@ Entitlement macOS `network.client`. Rien d'autre sans spec.
 | Jetons dans le pipeline (section `// Jetons` du parser — `DeckSection`, `hasTokenSection` —, détection automatique à l'étape 2 bis de l'orchestrateur, `ResolveCompleted.tokenCount`, cartes avant extras au `PrintPlanner`, section `// Jetons` de `printedDecklist`) | FT-021 |
 | Jetons à l'Aperçu (`writeTokenSection`, `PreviewToken`, `PreviewState.tokens`, détection après les cartes, actions qui réécrivent la section, remplissage ; UI : `TokenSection` / `TokenTile` / `BackPickerPanel`, résumé « · N jetons ») | FT-022 — maquette `refs/jetons/` |
 | Jetons recto-verso (`CardRef`, `DeckEntry.back`, ligne paire `A (SET) n // B (SET) n`, `mergedCopies`, `pairTokens` auto + pins, `TokenDetector.creators`, dos d'une paire au PDF / ZIP / export, appariement automatique à Forger) | FT-023 — prompt `refs/proxyforge/PROMPT-CLAUDE-DESIGN-jetons-recto-verso.md` |
+| Place de la barre d'avertissements réservée à l'Aperçu (`WarningsBar.collapsedHeight`) : le conseil de remplissage ne fait plus sauter les tuiles | FT-028 |
 | Échap ferme le panneau superposé (Réglages > choix du dos > impressions, `CallbackShortcuts` sur `ForgePage`) | FT-027 |
 | Suffixes d'export tolérés par le parser (`trailingTags` : catégorie Archidekt `[Ramp]`, drapeau Moxfield `*F*`), conservés à la réécriture | FT-026 — fixture `test/fixtures/decklists/archidekt.txt` |
 | Tuile paire retournable (`TokenTile` : vignette fixe, retournement au clic, impressions de la face affichée ; planche A2 abandonnée) | FT-025 |

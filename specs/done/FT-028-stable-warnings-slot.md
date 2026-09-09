@@ -1,7 +1,7 @@
 ---
 id: FT-028
 title: "Aperçu : place de la barre d'avertissements réservée (plus de saut du contenu)"
-status: approved
+status: done
 priority: medium
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-009 / FT-017 (barre d'avertissements de l'Aperçu)"
 created: 2026-09-09
 updated: 2026-09-09
 started: 2026-09-09
-completed:
+completed: 2026-09-09
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P7
 ---
 
 # FT-028 : Place réservée pour la barre d'avertissements
@@ -35,15 +35,26 @@ bougent sous le curseur — le `+` n'est plus sous la souris. Niveau 1, sans
 
 ## Critères d'acceptation
 
-- [ ] AC-1 La hauteur de la zone défilante de l'Aperçu est identique avec et sans avertissement ; sans avertissement, aucune `WarningsBar` n'est rendue ; « Retour » garde la même position.
+- [x] AC-1 La hauteur de la zone défilante de l'Aperçu est identique avec et sans avertissement ; sans avertissement, aucune `WarningsBar` n'est rendue ; « Retour » garde la même position.
 
 ## Validation finale / preuves
 
-- [ ] `dart format .` / `flutter analyze` / `flutter test`
-- [ ] QA exécutée
+- [x] `dart format .` / `flutter analyze` / `flutter test`
+- [x] QA exécutée
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-09-09 | GO | aucun — 1/1 AC, 349 tests verts, analyze clean, build macOS vert | `f3a34d8` |
+
+### Preuves collées
+
+```
+$ flutter analyze
+No issues found!
+$ flutter test --timeout 30s
++349: All tests passed!
+$ flutter build macos --debug
+✓ Built build/macos/Build/Products/Debug/proxyforge.app
+```
