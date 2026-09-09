@@ -47,7 +47,7 @@ class ForgeCubit extends Cubit<ForgeState> {
     required this._printingsGateway,
     required this._tokenResolver,
     required ForgeSettings initialSettings,
-    TokenDetector this._detector = const TokenDetector(),
+    this._detector = const TokenDetector(),
   }) : super(ForgeState(settings: initialSettings));
 
   final ForgePipeline _pipeline;
