@@ -592,63 +592,88 @@ void main() {
   });
 
   group('Cache d\'upscale (FT-018)', () {
-    test('AC-1 - Everything cached: no job, no workspace, cache paths', () async {
-      final rig = Rig(
-        upscaleCache: FakeUpscaleCache(
-          entries: {
-            'upscayl-standard-4x-x2/2ed-162.png':
-                '/ucache/upscayl-standard-4x-x2/2ed-162.png',
-          },
-        ),
-      );
+    test(
+      'AC-1 - Everything cached: no job, no workspace, cache paths',
+      () async {
+        final rig = Rig(
+          upscaleCache: FakeUpscaleCache(
+            entries: {
+              'upscayl-standard-4x-x2/2ed-162.png':
+                  '/ucache/upscayl-standard-4x-x2/2ed-162.png',
+            },
+          ),
+        );
 
-      final events = await rig.run();
+        final events = await rig.run();
 
-      final i = events.indexWhere((e) => e is UpscaleStarted);
-      expect(events[i], const UpscaleStarted(model: 'upscayl-standard-4x', scale: Scale.x2, reused: 1));
-      expect(events[i + 1], const UpscaleCompleted());
-      expect(rig.runner.jobs, isEmpty);
-      expect(rig.factory.created, 0);
-      expect(rig.upscaleCache.stores, isEmpty);
-      expect(rig.zip.entries!.map((z) => z.sourcePath).toSet(), {
-        '/ucache/upscayl-standard-4x-x2/2ed-162.png',
-      });
-    });
+        final i = events.indexWhere((e) => e is UpscaleStarted);
+        expect(
+          events[i],
+          const UpscaleStarted(
+            model: 'upscayl-standard-4x',
+            scale: Scale.x2,
+            reused: 1,
+          ),
+        );
+        expect(events[i + 1], const UpscaleCompleted());
+        expect(rig.runner.jobs, isEmpty);
+        expect(rig.factory.created, 0);
+        expect(rig.upscaleCache.stores, isEmpty);
+        expect(rig.zip.entries!.map((z) => z.sourcePath).toSet(), {
+          '/ucache/upscayl-standard-4x-x2/2ed-162.png',
+        });
+      },
+    );
 
-    test('AC-2 - Partial cache: only the missing face is upscaled and stored', () async {
-      final rig = Rig(
-        resolver: FakeResolver(result: only(delver)),
-        upscaleCache: FakeUpscaleCache(
-          entries: {
-            'upscayl-standard-4x-x2/isd-51.png':
-                '/ucache/upscayl-standard-4x-x2/isd-51.png',
-          },
-        ),
-        upscaledExisting: {'/work/upscaled/isd-51-back.png'},
-      );
+    test(
+      'AC-2 - Partial cache: only the missing face is upscaled and stored',
+      () async {
+        final rig = Rig(
+          resolver: FakeResolver(result: only(delver)),
+          upscaleCache: FakeUpscaleCache(
+            entries: {
+              'upscayl-standard-4x-x2/isd-51.png':
+                  '/ucache/upscayl-standard-4x-x2/isd-51.png',
+            },
+          ),
+          upscaledExisting: {'/work/upscaled/isd-51-back.png'},
+        );
 
-      final events = await rig.run(request(text: '1 Delver of Secrets (ISD) 51'));
+        final events = await rig.run(
+          request(text: '1 Delver of Secrets (ISD) 51'),
+        );
 
-      expect(events.whereType<UpscaleStarted>().single.reused, 1);
-      expect(rig.workspace.copies, [('/cache/isd-51-back.png', 'isd-51-back.png')]);
-      expect(rig.runner.jobs, hasLength(1));
-      expect(rig.upscaleCache.stores, [
-        ('upscayl-standard-4x-x2/isd-51-back.png', '/work/upscaled/isd-51-back.png'),
-      ]);
-      expect(rig.zip.entries!.map((z) => z.sourcePath), [
-        '/ucache/upscayl-standard-4x-x2/isd-51.png',
-        '/ucache/upscayl-standard-4x-x2/isd-51-back.png',
-      ]);
-    });
+        expect(events.whereType<UpscaleStarted>().single.reused, 1);
+        expect(rig.workspace.copies, [
+          ('/cache/isd-51-back.png', 'isd-51-back.png'),
+        ]);
+        expect(rig.runner.jobs, hasLength(1));
+        expect(rig.upscaleCache.stores, [
+          (
+            'upscayl-standard-4x-x2/isd-51-back.png',
+            '/work/upscaled/isd-51-back.png',
+          ),
+        ]);
+        expect(rig.zip.entries!.map((z) => z.sourcePath), [
+          '/ucache/upscayl-standard-4x-x2/isd-51.png',
+          '/ucache/upscayl-standard-4x-x2/isd-51-back.png',
+        ]);
+      },
+    );
 
-    test('AC-2 - Failure stores nothing and falls back to raw images', () async {
-      final rig = Rig(runner: FakeRunner(outcome: const UpscaleFailed('boom')));
+    test(
+      'AC-2 - Failure stores nothing and falls back to raw images',
+      () async {
+        final rig = Rig(
+          runner: FakeRunner(outcome: const UpscaleFailed('boom')),
+        );
 
-      await rig.run();
+        await rig.run();
 
-      expect(rig.upscaleCache.stores, isEmpty);
-      expect(rig.zip.entries!.first.sourcePath, '/cache/2ed-162.png');
-    });
+        expect(rig.upscaleCache.stores, isEmpty);
+        expect(rig.zip.entries!.first.sourcePath, '/cache/2ed-162.png');
+      },
+    );
 
     test('AC-2 - Another scale is another cache entry', () async {
       final rig = Rig(
@@ -663,7 +688,10 @@ void main() {
       await rig.run(request(settings: settings.copyWith(scale: Scale.x4)));
 
       expect(rig.runner.jobs, hasLength(1), reason: 'x4 absent du cache');
-      expect(rig.upscaleCache.stores.single.$1, 'upscayl-standard-4x-x4/2ed-162.png');
+      expect(
+        rig.upscaleCache.stores.single.$1,
+        'upscayl-standard-4x-x4/2ed-162.png',
+      );
     });
   });
 }
