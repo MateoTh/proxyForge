@@ -116,9 +116,11 @@ besoin, pas plus.
   + suffixe dans le ZIP (appariement Proxxied).
 - **Annulation** : `ForgeOrchestrator` est un `StreamController` (pas un
   `async*`) pour pouvoir tuer le processus d'upscale sur `onCancel`.
-- **Moteur d'upscale embarqué, seule source** (FT-031/FT-032) :
-  `realesrgan-ncnn-vulkan` (MIT, build officiel universel) + modèles
-  Real-ESRGAN (BSD-3) dans `Contents/Helpers` / `Contents/Resources/engine`
+- **Moteur d'upscale embarqué, seule source** (FT-031/FT-033/FT-034) :
+  `upscayl-bin` (AGPL-3.0, ncnn récent, universel — le binaire Real-ESRGAN
+  MIT de 2022 corrompait les images sur Apple Silicon, FT-034), helper appelé
+  en sous-processus (agrégation, offre de source dans `licenses/NOTICE`) +
+  modèles Real-ESRGAN (BSD-3) dans `Contents/Helpers` / `Contents/Resources/engine`
   (macOS) ou `engine\` (Windows), récupérés par `tool/fetch_engine.sh`
   (SHA-256 figées) ; `EngineDetector` le trouve dans le bundle (`EngineReady`)
   ou le déclare indisponible (`EngineUnavailable`), `realesrgan-x4plus` par
@@ -183,6 +185,7 @@ Entitlement macOS `network.client`. Rien d'autre sans spec.
 | Réglages v2 (`SettingsPanel` 480, onglets `SettingsTab` Deck · Installation, `_Group` en capitales, `printNote` / `backNote`, ligne Dos de carte avec `BackPreset` et image personnalisée, `ForgeSegmented(equal)`) | FT-032 — maquette `refs/reglages-v2/` |
 | Dos de carte intégrés (`BackPreset`, `PrintSettings.backPreset`, port `BackImageStore` / `AssetBackImageStore` → `<cache>/backs/`, `chooseBackPreset` ; `assets/backs/*.jpg` 1490 × 2080) — UI à venir avec Réglages v2 | FT-030 — prompt `refs/proxyforge/PROMPT-CLAUDE-DESIGN-reglages-v2.md` |
 | Moteur d'upscale embarqué (`bundledEngine`, comptage sur pourcentage descendant, phase Xcode « Embed upscale engine », install CMake, `tool/fetch_engine.sh`) | FT-031 |
+| Binaire du moteur : `upscayl-bin` (AGPL, ncnn récent) au lieu du Real-ESRGAN MIT 2022 qui corrompait les images | FT-034 |
 | Retrait de la détection d'Upscayl (`EngineStatus`/`EngineDetector`/`EngineLocator`, suppression override/PATH/installations, `EngineIndicator`, champ `engine`) | FT-033 |
 | Zones de clic élargies sur la tuile de jeton (case 32 × 32 depuis le coin, `−` / `+` jusqu'aux bords, pastille en `IgnorePointer`) | FT-029 |
 | Place de la barre d'avertissements réservée à l'Aperçu (`WarningsBar.collapsedHeight`) : le conseil de remplissage ne fait plus sauter les tuiles | FT-028 |
