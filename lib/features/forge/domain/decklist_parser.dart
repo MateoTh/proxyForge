@@ -28,6 +28,18 @@ class DecklistParser {
     unicode: true,
   );
 
+  /// Suffixes d'export ignorés en fin de ligne (FT-026) : catégorie
+  /// Archidekt `[Ramp]`, `[Commander{top}]` ; drapeau Moxfield `*F*`. Un ou
+  /// plusieurs, dans n'importe quel ordre. Les noms de cartes ne contiennent
+  /// ni crochets ni astérisques.
+  static final RegExp trailingTags = RegExp(
+    r'(\s*(\[[^\]]*\]|\*[A-Za-z]\*))+\s*$',
+  );
+
+  /// La ligne sans ses suffixes d'export, `trim()`ée.
+  static String stripTags(String line) =>
+      line.replaceFirst(trailingTags, '').trim();
+
   /// `1 Nom` sans extension ni numéro.
   static final RegExp _simple = RegExp(r'^\s*(\d+)\s*x?\s+(.+?)\s*$');
 
@@ -76,6 +88,7 @@ class DecklistParser {
   /// Une ligne déjà `trim()`ée → entrée, ou `null` si non reconnue
   /// (quantité 0 comprise).
   DeckEntry? parseLine(String line, {DeckSection section = DeckSection.main}) {
+    line = stripTags(line);
     final pair = pairLine.firstMatch(line);
     if (pair != null) {
       final qty = int.parse(pair.group(1)!);

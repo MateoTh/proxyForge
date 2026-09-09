@@ -34,7 +34,10 @@ String _rewriteLine(
   // Une ligne paire (FT-023) appartient à la section, réécrite entière.
   if (entry == null || entry.key != key || entry.back != null) return line;
   final trailing = line.substring(line.trimRight().length);
-  final body = line.trimRight();
+  var body = line.trimRight();
+  // Suffixes d'export (FT-026) : détachés puis remis tels qu'écrits.
+  final tags = DecklistParser.trailingTags.firstMatch(body)?.group(0) ?? '';
+  body = body.substring(0, body.length - tags.length);
   final full = DecklistParser.fullLine.firstMatch(body);
   String head;
   if (full == null) {
@@ -45,5 +48,5 @@ String _rewriteLine(
     final marker = '(${full.group(3)!})';
     head = body.substring(0, body.lastIndexOf(marker)).trimRight();
   }
-  return '$head$target$trailing';
+  return '$head$target$tags$trailing';
 }
