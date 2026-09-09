@@ -3,6 +3,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -1377,6 +1378,131 @@ void main() {
       verify(() => cubit.setTokenBack(t, null)).called(1);
       await tester.tap(find.byKey(ForgeKeys.backPickerClose));
       verify(() => cubit.closeBackPicker()).called(1);
+    });
+  });
+
+  group('Échap ferme le panneau ouvert (FT-027)', () {
+    final thumb = Uri.parse('https://c/normal/x.jpg');
+    final card = PreviewCard(
+      key: const CardKey('cmr-136'),
+      originalKey: const CardKey('cmr-136'),
+      name: "Nadier's Nightblade",
+      set: 'cmr',
+      number: '136',
+      qty: 1,
+      dfc: false,
+      thumbnailUrl: thumb,
+      oracleId: 'O',
+    );
+    final token = PreviewToken(
+      card: PreviewCard(
+        key: const CardKey('tafr-15'),
+        originalKey: const CardKey('tafr-15'),
+        name: 'Treasure',
+        set: 'tafr',
+        number: '15',
+        qty: 1,
+        dfc: false,
+        thumbnailUrl: thumb,
+        oracleId: 'O-t',
+      ),
+      kind: CardKind.token,
+      enabled: true,
+    );
+    ForgeState previewState({
+      CardKey? open,
+      CardKey? backPicker,
+      bool settings = false,
+    }) => _idle.copyWith(
+      phase: ForgePhase.preview,
+      input: const FileDecklist(name: 'deck-test.txt', text: '…'),
+      settingsOpen: settings,
+      preview: PreviewState(
+        summary: const RunSummary(lineCount: 1, cardCount: 1),
+        cards: [card],
+        tokens: [token],
+        open: open,
+        printings: open == null ? PrintingsLoad.idle : PrintingsLoad.loading,
+        backPicker: backPicker,
+      ),
+    );
+
+    Future<MockForgeCubit> pumpAndEscape(
+      WidgetTester tester,
+      ForgeState state,
+    ) async {
+      await setWindow(tester);
+      final cubit = await _pumpState(tester, state);
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pump();
+      return cubit;
+    }
+
+    testWidgets('AC-1 - Escape closes the printings panel', (tester) async {
+      final cubit = await pumpAndEscape(
+        tester,
+        previewState(open: const CardKey('cmr-136')),
+      );
+      verify(() => cubit.closeCard()).called(1);
+      verifyNever(() => cubit.closeBackPicker());
+      verifyNever(() => cubit.closeSettings());
+    });
+
+    testWidgets('AC-1 - Escape closes the back picker', (tester) async {
+      final cubit = await pumpAndEscape(
+        tester,
+        previewState(backPicker: const CardKey('tafr-15')),
+      );
+      verify(() => cubit.closeBackPicker()).called(1);
+      verifyNever(() => cubit.closeCard());
+    });
+
+    testWidgets(
+      'AC-1 - Escape closes Settings first, nothing when nothing is open',
+      (tester) async {
+        final cubit = await pumpAndEscape(
+          tester,
+          previewState(open: const CardKey('cmr-136'), settings: true),
+        );
+        verify(() => cubit.closeSettings()).called(1);
+        verifyNever(() => cubit.closeCard());
+
+        final idle = await pumpAndEscape(
+          tester,
+          _idle.copyWith(input: const PastedDecklist('1 Sol Ring (C21) 263')),
+        );
+        verifyNever(() => idle.closeSettings());
+        verifyNever(() => idle.closeCard());
+        verifyNever(() => idle.closeBackPicker());
+      },
+    );
+
+    testWidgets('AC-1 - Escape works while the decklist field has focus', (
+      tester,
+    ) async {
+      await setWindow(tester);
+      final cubit = await _pumpState(
+        tester,
+        _idle.copyWith(
+          input: const PastedDecklist('1 Sol Ring (C21) 263'),
+          settingsOpen: true,
+        ),
+      );
+      await tester.pump();
+      // Le champ est sous le voile des Réglages ; on lui donne le focus
+      // programmatiquement pour vérifier la remontée du raccourci.
+      final field = tester.widget<TextField>(
+        find.descendant(
+          of: find.byKey(ForgeKeys.decklistField),
+          matching: find.byType(TextField),
+        ),
+      );
+      field.focusNode?.requestFocus();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pump();
+      verify(() => cubit.closeSettings()).called(1);
     });
   });
 }
