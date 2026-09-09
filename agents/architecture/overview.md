@@ -102,6 +102,11 @@ besoin, pas plus.
   par `id` et **dédoublonne par `oracle_id`** (un seul Trésor). La nature
   (`CardKind`) vient de `set_type: token` ou d'un layout de jeton, puis de
   `type_line` ; un donjon est `layout: normal`.
+- **La decklist reste la source de vérité des jetons** (FT-021) : une
+  section `// Jetons` (ou `// Tokens`) est **autoritaire**, même vide ; sans
+  section, Forger ajoute les jetons détectés, un exemplaire chacun, après les
+  cartes. `<base>.decklist.txt` réécrit cette section : ré-importé, il fige
+  le choix. Les extras (`CardKind.isExtra`) s'impriment après les cartes.
 - **Annulation** : `ForgeOrchestrator` est un `StreamController` (pas un
   `async*`) pour pouvoir tuer le processus d'upscale sur `onCancel`.
 - **Upscayl est détecté, jamais embarqué** (AGPL ; téléchargement à la demande
@@ -156,3 +161,4 @@ Entitlement macOS `network.client`. Rien d'autre sans spec.
 | Cache persistant des images upscalées (`UpscaleCache`, `DiskUpscaleCache` par modèle/facteur, `CompositeCacheInspector`) | FT-018 |
 | Decklist imprimée (`printedDecklist` pur, `TextWriter` / `IoTextWriter`, `<base>.decklist.txt`) | FT-019 |
 | Détection et résolution des jetons (`CardKind`, `RelatedPart`, `ScryfallCardMapper`, `TokenDetector`, port `TokenResolver` / `ScryfallTokenResolver`, `IdIdentifier`) | FT-020 — fixtures `parts_*.json`, `collection_tokens.json` |
+| Jetons dans le pipeline (section `// Jetons` du parser — `DeckSection`, `hasTokenSection` —, détection automatique à l'étape 2 bis de l'orchestrateur, `ResolveCompleted.tokenCount`, cartes avant extras au `PrintPlanner`, section `// Jetons` de `printedDecklist`) | FT-021 |

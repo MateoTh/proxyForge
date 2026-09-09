@@ -1,7 +1,7 @@
 ---
 id: FT-021
 title: "Jetons dans le pipeline — section « // Jetons » de la decklist, détection automatique à Forger, impression après les cartes, export"
-status: approved
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-001 (parser : sections), FT-007 (orchestrateur : étape 2), FT-010 
 created: 2026-09-09
 updated: 2026-09-09
 started: 2026-09-09
-completed:
+completed: 2026-09-09
 sdd_pipeline: proxyforge-sdd
-phase: P6
+phase: P7
 ---
 
 # FT-021 : Jetons dans le pipeline
