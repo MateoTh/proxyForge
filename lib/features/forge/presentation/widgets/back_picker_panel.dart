@@ -145,8 +145,10 @@ class _NoneTile extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // Peint au-dessus du fond `sf` du conteneur, sinon les tirets
+              // sont couverts.
               CustomPaint(
-                painter: _DashedBorder(color: c.bd, radius: 8),
+                foregroundPainter: _DashedBorder(color: c.bd, radius: 8),
                 child: Container(
                   height: 164,
                   padding: const EdgeInsets.symmetric(horizontal: 12),
