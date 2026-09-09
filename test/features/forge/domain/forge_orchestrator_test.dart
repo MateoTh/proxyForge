@@ -9,6 +9,7 @@ import 'package:proxyforge/features/forge/domain/models/forge_failure.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/print_plan.dart';
 import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
+import 'package:proxyforge/features/forge/domain/models/related_part.dart';
 import 'package:proxyforge/features/forge/domain/models/resolved_card.dart';
 import 'package:proxyforge/features/forge/domain/models/scryfall_error.dart';
 import 'package:proxyforge/features/forge/domain/models/upscale_job.dart';
@@ -43,6 +44,34 @@ final delver = ResolvedCard(
   faces: [delverFront, delverBack],
 );
 
+const treasurePart = RelatedPart(
+  id: 'a3a684b7-27e0-4d9e-a064-9e03c6e50c89',
+  name: 'Treasure',
+  typeLine: 'Token Artifact — Treasure',
+  component: 'token',
+);
+
+/// Bolt qui cite le jeton Treasure (FT-021).
+final boltWithParts = ResolvedCard(
+  key: const CardKey('2ed-162'),
+  name: 'Lightning Bolt',
+  faces: [boltFace],
+  oracleId: 'bolt-oracle',
+  parts: const [treasurePart],
+);
+
+final treasure = ResolvedCard(
+  key: const CardKey('tafr-15'),
+  name: 'Treasure',
+  faces: [
+    CardFace(side: FaceSide.front, imageUrl: Uri.parse('https://c/t.png')),
+  ],
+  oracleId: 'treasure-oracle',
+  set: 'tafr',
+  number: '15',
+  kind: CardKind.token,
+);
+
 ResolveResult only(ResolvedCard c) =>
     ResolveResult(resolved: {c.key: c}, notFound: const []);
 
@@ -68,8 +97,10 @@ class Rig {
     FakePdfWriter? pdf,
     FakeUpscaleCache? upscaleCache,
     FakeTextWriter? text,
+    FakeTokenResolver? tokenResolver,
     Set<String>? upscaledExisting,
   }) : resolver = resolver ?? FakeResolver(result: only(bolt)),
+       tokenResolver = tokenResolver ?? FakeTokenResolver(),
        cache = cache ?? FakeCache(),
        runner = runner ?? FakeRunner(),
        zip = zip ?? FakeZipWriter(),
@@ -89,6 +120,7 @@ class Rig {
   final FakePdfWriter pdf;
   final FakeUpscaleCache upscaleCache;
   final FakeTextWriter text;
+  final FakeTokenResolver tokenResolver;
   final FakeWorkspace workspace;
   late final FakeWorkspaceFactory factory;
 
@@ -101,6 +133,7 @@ class Rig {
     pdfWriter: pdf,
     upscaleCache: upscaleCache,
     textWriter: text,
+    tokenResolver: tokenResolver,
   );
 
   Future<List<ForgeEvent>> run([ForgeRequest? req]) =>
@@ -751,5 +784,116 @@ void main() {
       );
       expect(rig.zip.writes, 0);
     });
+  });
+
+  group('Jetons (FT-021)', () {
+    test('AC-2 - Without a section, detected tokens are resolved and printed after the cards', () async {
+      final rig = Rig(
+        resolver: FakeResolver(result: only(boltWithParts)),
+        tokenResolver: FakeTokenResolver(tokens: [treasure]),
+        upscaledExisting: {
+          '/work/upscaled/2ed-162.png',
+          '/work/upscaled/tafr-15.png',
+        },
+      );
+
+      final events = await rig.run();
+
+      expect(rig.tokenResolver.received, [
+        [treasurePart],
+      ]);
+      expect(rig.tokenResolver.excluded, [
+        {'bolt-oracle'},
+      ]);
+      expect(
+        events.whereType<ResolveCompleted>().single,
+        const ResolveCompleted(notFound: [], tokenCount: 1),
+      );
+      expect(events.whereType<DownloadProgress>().last.total, 2);
+      expect(rig.zip.entries!.map((z) => z.arcname), [
+        for (var i = 1; i <= 4; i++) 'Lightning Bolt [$i].png',
+        'Treasure.png',
+      ]);
+      expect(rig.text.writes.single, (
+        '/out/deck.decklist.txt',
+        '4 Lightning Bolt (2ED) 162\n\n// Jetons\n1 Treasure (TAFR) 15\n',
+      ));
+      final plan = rig.pdf.plan!;
+      expect(plan.cardCount, 5);
+      expect(
+        plan.pages.first.slots.last.imagePath,
+        '/ucache/upscayl-standard-4x-x2/tafr-15.png',
+      );
+    });
+
+    test('AC-2 - A // Jetons section is authoritative: no detection', () async {
+      for (final text in [
+        '4 Lightning Bolt (2ED) 162\n// Jetons\n',
+        '4 Lightning Bolt (2ED) 162\n// Jetons\n1 Treasure (TAFR) 15',
+      ]) {
+        final rig = Rig(
+          resolver: FakeResolver(
+            result: ResolveResult(
+              resolved: {
+                boltWithParts.key: boltWithParts,
+                if (text.endsWith('15')) treasure.key: treasure,
+              },
+              notFound: const [],
+            ),
+          ),
+          tokenResolver: FakeTokenResolver(tokens: [treasure]),
+          upscaledExisting: {
+            '/work/upscaled/2ed-162.png',
+            '/work/upscaled/tafr-15.png',
+          },
+        );
+
+        final events = await rig.run(request(text: text));
+
+        expect(rig.tokenResolver.received, isEmpty, reason: text);
+        expect(
+          events.whereType<ResolveCompleted>().single.tokenCount,
+          0,
+          reason: text,
+        );
+        expect(events.last, isA<PdfCompleted>(), reason: text);
+      }
+    });
+
+    test('AC-2 - No related part, no token call', () async {
+      final rig = Rig(tokenResolver: FakeTokenResolver(tokens: [treasure]));
+
+      final events = await rig.run();
+
+      expect(rig.tokenResolver.received, isEmpty);
+      expect(
+        events.whereType<ResolveCompleted>().single,
+        const ResolveCompleted(notFound: []),
+      );
+      expect(rig.zip.entries, hasLength(4));
+    });
+
+    test(
+      'AC-2 - A Scryfall error while resolving tokens fails the run',
+      () async {
+        final rig = Rig(
+          resolver: FakeResolver(result: only(boltWithParts)),
+          tokenResolver: FakeTokenResolver(
+            error: const ScryfallNetworkError(attempts: 3, timeoutSeconds: 30),
+          ),
+        );
+
+        final events = await rig.run();
+
+        expect(
+          events.last,
+          const Failed(
+            failure: ScryfallUnreachable(attempts: 3, timeoutSeconds: 30),
+          ),
+        );
+        expect(events.whereType<DownloadProgress>(), isEmpty);
+        expect(rig.zip.writes, 0);
+      },
+    );
   });
 }

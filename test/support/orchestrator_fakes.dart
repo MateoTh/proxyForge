@@ -7,6 +7,7 @@ import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/pdf_result.dart';
 import 'package:proxyforge/features/forge/domain/models/print_plan.dart';
+import 'package:proxyforge/features/forge/domain/models/related_part.dart';
 import 'package:proxyforge/features/forge/domain/models/resolved_card.dart';
 import 'package:proxyforge/features/forge/domain/models/upscale_job.dart';
 import 'package:proxyforge/features/forge/domain/models/zip_entry.dart';
@@ -14,6 +15,7 @@ import 'package:proxyforge/features/forge/domain/ports/card_resolver.dart';
 import 'package:proxyforge/features/forge/domain/ports/image_cache.dart';
 import 'package:proxyforge/features/forge/domain/ports/pdf_writer.dart';
 import 'package:proxyforge/features/forge/domain/ports/text_writer.dart';
+import 'package:proxyforge/features/forge/domain/ports/token_resolver.dart';
 import 'package:proxyforge/features/forge/domain/ports/upscale_cache.dart';
 import 'package:proxyforge/features/forge/domain/ports/upscale_runner.dart';
 import 'package:proxyforge/features/forge/domain/ports/workspace.dart';
@@ -244,5 +246,27 @@ class FakeTextWriter implements TextWriter {
   Future<void> write(String path, String text) async {
     writes.add((path, text));
     if (error != null) throw error!;
+  }
+}
+
+/// Résolveur de jetons scripté (FT-021) : rend toujours [tokens], enregistre
+/// les parties et les exclusions reçues.
+class FakeTokenResolver implements TokenResolver {
+  FakeTokenResolver({this.tokens = const [], this.error});
+
+  final List<ResolvedCard> tokens;
+  final Object? error;
+  final List<List<RelatedPart>> received = [];
+  final List<Set<String>> excluded = [];
+
+  @override
+  Future<List<ResolvedCard>> resolve(
+    List<RelatedPart> parts, {
+    Set<String> excludeOracleIds = const {},
+  }) async {
+    received.add(List.of(parts));
+    excluded.add(Set.of(excludeOracleIds));
+    if (error != null) throw error!;
+    return tokens;
   }
 }

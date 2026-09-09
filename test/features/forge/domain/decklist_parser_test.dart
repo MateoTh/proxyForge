@@ -91,6 +91,96 @@ void main() {
       ]);
     });
 
+    group('Section // Jetons (FT-021)', () {
+      test(
+        'AC-1 - Header opens the tokens section, another header closes it',
+        () {
+          final result = parser.parse(
+            '1 Sol Ring (C21) 263\n'
+            '// Jetons\n'
+            '1 Treasure (TAFR) 15\n'
+            '2 Soldier\n'
+            '// Sideboard\n'
+            '1 Lightning Bolt (2ED) 162',
+          );
+
+          expect(result.hasTokenSection, isTrue);
+          expect(result.unrecognized, isEmpty);
+          expect(result.entries.map((e) => e.section), const [
+            DeckSection.main,
+            DeckSection.tokens,
+            DeckSection.tokens,
+            DeckSection.main,
+          ]);
+          expect(
+            result.entries[1],
+            const DeckEntry(
+              qty: 1,
+              name: 'Treasure',
+              setCode: 'tafr',
+              number: '15',
+              section: DeckSection.tokens,
+            ),
+          );
+        },
+      );
+
+      test('AC-1 - Header spelling is lenient; # comments do nothing', () {
+        for (final header in [
+          '//jetons',
+          '// TOKENS :',
+          '// Tokens',
+          '//  Jetons ',
+        ]) {
+          final result = parser.parse('$header\n1 Treasure (TAFR) 15');
+          expect(result.hasTokenSection, isTrue, reason: header);
+          expect(
+            result.entries.single.section,
+            DeckSection.tokens,
+            reason: header,
+          );
+        }
+        final none = parser.parse('# jetons\n1 Treasure (TAFR) 15');
+        expect(none.hasTokenSection, isFalse);
+        expect(none.entries.single.section, DeckSection.main);
+        final empty = parser.parse('1 Sol Ring\n// Jetons\n');
+        expect(
+          empty.hasTokenSection,
+          isTrue,
+          reason: 'section vide = autoritaire',
+        );
+        expect(empty.entries, hasLength(1));
+      });
+
+      test(
+        'AC-1 - Section is not part of the key; reference deck has none',
+        () {
+          const a = DeckEntry(
+            qty: 1,
+            name: 'Treasure',
+            setCode: 'tafr',
+            number: '15',
+          );
+          const b = DeckEntry(
+            qty: 1,
+            name: 'Treasure',
+            setCode: 'tafr',
+            number: '15',
+            section: DeckSection.tokens,
+          );
+          expect(a.key, b.key);
+          expect(a, isNot(equals(b)));
+
+          final result = parser.parse(referenceDecklist());
+          expect(result.hasTokenSection, isFalse);
+          expect(
+            result.entries.every((e) => e.section == DeckSection.main),
+            isTrue,
+          );
+        },
+      );
+    });
+
     test('AC-1..4 - The reference decklist parses without rejects', () {
       final text = referenceDecklist();
       final expectedLines = text

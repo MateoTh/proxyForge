@@ -2,12 +2,98 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:proxyforge/features/forge/domain/decklist_export.dart';
 import 'package:proxyforge/features/forge/domain/models/card_face.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
+import 'package:proxyforge/features/forge/domain/models/related_part.dart';
 import 'package:proxyforge/features/forge/domain/models/resolved_card.dart';
 
 CardFace face(FaceSide side) =>
     CardFace(side: side, imageUrl: Uri.parse('https://c/${side.name}.png'));
 
 void main() {
+  group('printedDecklist — section // Jetons (FT-021)', () {
+    final bolt = ResolvedCard(
+      key: const CardKey('2ed-162'),
+      name: 'Lightning Bolt',
+      faces: [face(FaceSide.front)],
+      set: '2ed',
+      number: '162',
+    );
+    final treasure = ResolvedCard(
+      key: const CardKey('tafr-15'),
+      name: 'Treasure',
+      faces: [face(FaceSide.front)],
+      set: 'tafr',
+      number: '15',
+      kind: CardKind.token,
+    );
+    const boltLine = DeckEntry(
+      qty: 4,
+      name: 'Lightning Bolt',
+      setCode: '2ed',
+      number: '162',
+    );
+    const treasureLine = DeckEntry(
+      qty: 1,
+      name: 'Treasure',
+      setCode: 'tafr',
+      number: '15',
+      section: DeckSection.tokens,
+    );
+
+    test('AC-4 - Extras go under a // Jetons header after a blank line', () {
+      final text = printedDecklist(
+        [boltLine, treasureLine],
+        {bolt.key: bolt, treasure.key: treasure},
+      );
+      expect(
+        text,
+        '4 Lightning Bolt (2ED) 162\n'
+        '\n'
+        '// Jetons\n'
+        '1 Treasure (TAFR) 15\n',
+      );
+    });
+
+    test('AC-4 - Partition follows the resolved kind, not the entry section', () {
+      // Le jeton écrit avant les cartes, sans section : il finit quand même
+      // sous // Jetons ; une vraie carte écrite sous // Jetons reste une carte.
+      const looseTreasure = DeckEntry(
+        qty: 2,
+        name: 'Treasure',
+        setCode: 'tafr',
+        number: '15',
+      );
+      const boltInTokens = DeckEntry(
+        qty: 1,
+        name: 'Lightning Bolt',
+        setCode: '2ed',
+        number: '162',
+        section: DeckSection.tokens,
+      );
+      final text = printedDecklist(
+        [looseTreasure, boltInTokens],
+        {bolt.key: bolt, treasure.key: treasure},
+      );
+      expect(
+        text,
+        '1 Lightning Bolt (2ED) 162\n'
+        '\n'
+        '// Jetons\n'
+        '2 Treasure (TAFR) 15\n',
+      );
+    });
+
+    test('AC-4 - Extras only start with the header; no extras, no header', () {
+      expect(
+        printedDecklist([treasureLine], {treasure.key: treasure}),
+        '// Jetons\n1 Treasure (TAFR) 15\n',
+      );
+      expect(
+        printedDecklist([boltLine], {bolt.key: bolt}),
+        '4 Lightning Bolt (2ED) 162\n',
+      );
+    });
+  });
+
   group('printedDecklist (FT-019)', () {
     test('AC-1 - Canonical names, definitive printings, merged quantities', () {
       final bolt = ResolvedCard(

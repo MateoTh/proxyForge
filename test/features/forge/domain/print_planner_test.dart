@@ -4,6 +4,7 @@ import 'package:proxyforge/features/forge/domain/models/card_face.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/print_plan.dart';
 import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
+import 'package:proxyforge/features/forge/domain/models/related_part.dart';
 import 'package:proxyforge/features/forge/domain/models/resolved_card.dart';
 import 'package:proxyforge/features/forge/domain/print_planner.dart';
 
@@ -693,6 +694,79 @@ void main() {
       expect(none.pages.map((p) => p.cutMarks), everyElement(isEmpty));
       expect(none.pages.map((p) => p.cornerMarks), everyElement(isEmpty));
     });
+  });
+
+  group('Jetons après les cartes (FT-021)', () {
+    ResolvedCard extra(String key, String name, {bool dfc = false}) =>
+        ResolvedCard(
+          key: CardKey(key),
+          name: name,
+          faces: [face(FaceSide.front), if (dfc) face(FaceSide.back)],
+          kind: CardKind.token,
+        );
+
+    test('AC-3 - Simplex: cards first, then extras, decklist order within', () {
+      final treasure = extra('tafr-15', 'Treasure');
+      final bolt = card('2ed-162', 'Bolt');
+      final resolved = {treasure.key: treasure, bolt.key: bolt};
+      final entries = [
+        entry(1, 'tafr-15', 'Treasure'),
+        entry(2, '2ed-162', 'Bolt'),
+      ];
+
+      final plan = planner.plan(
+        entries: entries,
+        resolved: resolved,
+        images: images(resolved.values),
+        settings: a4Simplex,
+      );
+
+      expect(plan.pages.single.slots.map((s) => s.imagePath), [
+        '/c/2ed-162.png',
+        '/c/2ed-162.png',
+        '/c/tafr-15.png',
+      ]);
+      expect(plan.cardCount, 3);
+    });
+
+    test(
+      'AC-3 - Duplex without back image: DFC cards, DFC extras, cards, extras',
+      () {
+        final ring = extra('tltr-H13', 'The Ring', dfc: true);
+        final delver = card('isd-51', 'Delver', dfc: true);
+        final bolt = card('2ed-162', 'Bolt');
+        final treasure = extra('tafr-15', 'Treasure');
+        final resolved = {
+          ring.key: ring,
+          delver.key: delver,
+          bolt.key: bolt,
+          treasure.key: treasure,
+        };
+        final entries = [
+          entry(1, 'tltr-H13', 'The Ring'),
+          entry(1, 'isd-51', 'Delver'),
+          entry(1, '2ed-162', 'Bolt'),
+          entry(1, 'tafr-15', 'Treasure'),
+        ];
+
+        final plan = planner.plan(
+          entries: entries,
+          resolved: resolved,
+          images: images(resolved.values),
+          settings: a4Duplex.copyWith(backImagePath: null),
+        );
+
+        final front = plan.pages.first;
+        expect(front.side, PageSide.front);
+        expect(front.slots.map((s) => s.imagePath), [
+          '/c/isd-51.png',
+          '/c/tltr-H13.png',
+          '/c/2ed-162.png',
+          '/c/tafr-15.png',
+        ]);
+        expect(plan.duplexPageCount, 2);
+      },
+    );
   });
 
   group('Remplissage de la dernière feuille (FT-017)', () {
