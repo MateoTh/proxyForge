@@ -147,3 +147,4 @@ Entitlement macOS `network.client`. Rien d'autre sans spec.
 | Feuille coupée en deux (`PaperSize.half`, `PageGrid.split`, A3 = deux A4, Tabloid = deux Letter, trait central) | FT-016 |
 | Conseil de remplissage (`SheetFill`, `PrintPlan.fill`, `ForgeWarnings.sheetFill`, section « Dernière feuille incomplète ») | FT-017 |
 | Cache persistant des images upscalées (`UpscaleCache`, `DiskUpscaleCache` par modèle/facteur, `CompositeCacheInspector`) | FT-018 |
+| Decklist imprimée (`printedDecklist` pur, `TextWriter` / `IoTextWriter`, `<base>.decklist.txt`) | FT-019 |
