@@ -151,8 +151,10 @@ class PrintPlanner {
   }) {
     final g = grid(settings.paper, settings.bleed);
 
-    // Exemplaires physiques, dans l'ordre de la decklist (règle du ZIP).
-    final copies = <_Copy>[];
+    // Exemplaires physiques, dans l'ordre de la decklist (règle du ZIP) ; les
+    // jetons, emblèmes et donjons après les cartes (FT-021).
+    final cards = <_Copy>[];
+    final extras = <_Copy>[];
     for (final MapEntry(key: key, value: qty) in mergedQuantities(
       entries,
       resolved,
@@ -162,10 +164,12 @@ class PrintPlanner {
       final card = resolved[key]!;
       final hasBack = card.faces.any((f) => f.side == FaceSide.back);
       final back = hasBack ? images[(key, FaceSide.back)] : null;
+      final target = card.kind.isExtra ? extras : cards;
       for (var i = 0; i < qty; i++) {
-        copies.add(_Copy(front, back, card.borderColor));
+        target.add(_Copy(front, back, card.borderColor));
       }
     }
+    final copies = [...cards, ...extras];
 
     final marks = settings.cutMarks == CutMarks.none
         ? const <CutSegment>[]

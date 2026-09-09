@@ -16,6 +16,10 @@ class CardKey extends Equatable {
   String toString() => value;
 }
 
+/// Section de la decklist où la ligne se trouve (FT-021) : le corps, ou la
+/// section `// Jetons`.
+enum DeckSection { main, tokens }
+
 /// Une ligne de decklist reconnue.
 class DeckEntry extends Equatable {
   const DeckEntry({
@@ -23,6 +27,7 @@ class DeckEntry extends Equatable {
     required this.name,
     this.setCode,
     this.number,
+    this.section = DeckSection.main,
   });
 
   final int qty;
@@ -34,6 +39,9 @@ class DeckEntry extends Equatable {
   /// Numéro de collection brut, jamais converti en entier (`122p`, `1052★`).
   final String? number;
 
+  /// Corps ou section `// Jetons` ; sans effet sur [key].
+  final DeckSection section;
+
   CardKey get key {
     final set = setCode;
     final num = number;
@@ -42,5 +50,5 @@ class DeckEntry extends Equatable {
   }
 
   @override
-  List<Object?> get props => [qty, name, setCode, number];
+  List<Object?> get props => [qty, name, setCode, number, section];
 }

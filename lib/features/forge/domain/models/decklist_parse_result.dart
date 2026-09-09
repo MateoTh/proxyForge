@@ -19,11 +19,16 @@ class DecklistParseResult extends Equatable {
   const DecklistParseResult({
     required this.entries,
     required this.unrecognized,
+    this.hasTokenSection = false,
   });
 
   final List<DeckEntry> entries;
   final List<UnrecognizedLine> unrecognized;
 
+  /// Une ligne `// Jetons` est présente (FT-021) : la section fait foi, même
+  /// vide — pas de détection automatique.
+  final bool hasTokenSection;
+
   @override
-  List<Object?> get props => [entries, unrecognized];
+  List<Object?> get props => [entries, unrecognized, hasTokenSection];
 }

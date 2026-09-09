@@ -60,12 +60,16 @@ class NotFoundCard extends Equatable {
 }
 
 class ResolveCompleted extends ForgeEvent {
-  const ResolveCompleted({required this.notFound});
+  const ResolveCompleted({required this.notFound, this.tokenCount = 0});
 
   final List<NotFoundCard> notFound;
 
+  /// Jetons détectés et ajoutés automatiquement (FT-021) ; `0` quand la
+  /// decklist porte sa propre section `// Jetons`.
+  final int tokenCount;
+
   @override
-  List<Object?> get props => [notFound];
+  List<Object?> get props => [notFound, tokenCount];
 }
 
 class DownloadProgress extends ForgeEvent {

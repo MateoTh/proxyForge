@@ -22,6 +22,7 @@ import '../features/forge/domain/forge_orchestrator.dart';
 import '../features/forge/domain/models/forge_settings.dart';
 import '../features/forge/domain/models/host_os.dart';
 import '../features/forge/domain/scryfall_resolver.dart';
+import '../features/forge/domain/scryfall_token_resolver.dart';
 import '../features/forge/domain/upscayl_resolver.dart';
 import '../features/forge/presentation/cubit/forge_cubit.dart';
 
@@ -53,6 +54,11 @@ Future<ForgeCubit> buildForgeCubit() async {
       pdfWriter: const NativePdfWriter(),
       upscaleCache: upscaleCache,
       textWriter: const IoTextWriter(),
+      // FT-021 : jetons créés par les cartes, résolus sur le même gateway.
+      tokenResolver: ScryfallTokenResolver(
+        gateway: gateway,
+        faces: const FaceExtractor(),
+      ),
     ),
     upscaylLocator: UpscaylResolver(
       probe: const IoFileProbe(),

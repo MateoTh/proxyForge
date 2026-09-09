@@ -18,12 +18,14 @@ import 'ports/forge_pipeline.dart';
 import 'ports/image_cache.dart';
 import 'ports/pdf_writer.dart';
 import 'ports/text_writer.dart';
+import 'ports/token_resolver.dart';
 import 'ports/upscale_cache.dart';
 import 'ports/upscale_runner.dart';
 import 'ports/workspace.dart';
 import 'ports/zip_writer.dart';
 import 'image_cache_naming.dart';
 import 'print_planner.dart';
+import 'token_detector.dart';
 import 'zip_planner.dart';
 
 /// Le pipeline, pur, sur ports : parse → résout → télécharge → upscale (un
@@ -40,9 +42,11 @@ class ForgeOrchestrator implements ForgePipeline {
     required this.pdfWriter,
     required this.upscaleCache,
     required this.textWriter,
+    required this.tokenResolver,
     this.parser = const DecklistParser(),
     this.planner = const ZipPlanner(),
     this.printPlanner = const PrintPlanner(),
+    this.detector = const TokenDetector(),
   });
 
   final CardResolver resolver;
@@ -53,9 +57,11 @@ class ForgeOrchestrator implements ForgePipeline {
   final PdfWriter pdfWriter;
   final UpscaleCache upscaleCache;
   final TextWriter textWriter;
+  final TokenResolver tokenResolver;
   final DecklistParser parser;
   final ZipPlanner planner;
   final PrintPlanner printPlanner;
+  final TokenDetector detector;
 
   @override
   Stream<ForgeEvent> run(ForgeRequest request) {
@@ -136,11 +142,50 @@ class _Run {
       return;
     }
     if (_cancelled) return;
-    _emit(ResolveCompleted(notFound: result.notFound));
+
+    // 2 bis. Jetons (FT-021) : sans section `// Jetons`, ce que les cartes
+    // créent est ajouté, un exemplaire chacun, après les cartes.
+    final entries = List.of(parsed.entries);
+    final resolved = Map.of(result.resolved);
+    var tokenCount = 0;
+    if (!parsed.hasTokenSection) {
+      final parts = o.detector.detect(resolved.values);
+      if (parts.isNotEmpty) {
+        final List<ResolvedCard> tokens;
+        try {
+          tokens = await o.tokenResolver.resolve(
+            parts,
+            excludeOracleIds: {for (final c in resolved.values) ?c.oracleId},
+          );
+        } on ScryfallError catch (e) {
+          if (_cancelled) return;
+          _emit(Failed(failure: _mapError(e)));
+          return;
+        }
+        if (_cancelled) return;
+        for (final token in tokens) {
+          final set = token.set;
+          final number = token.number;
+          if (set == null || number == null) continue;
+          final entry = DeckEntry(
+            qty: 1,
+            name: token.name,
+            setCode: set.toLowerCase(),
+            number: number,
+            section: DeckSection.tokens,
+          );
+          if (resolved.containsKey(entry.key)) continue;
+          entries.add(entry);
+          resolved[entry.key] = token;
+          tokenCount++;
+        }
+      }
+    }
+    _emit(ResolveCompleted(notFound: result.notFound, tokenCount: tokenCount));
 
     // 3. Téléchargement (cache d'abord).
     final faces = [
-      for (final card in result.resolved.values)
+      for (final card in resolved.values)
         for (final face in card.faces) (card.key, face),
     ];
     final raw = <(CardKey, FaceSide), String>{};
@@ -166,14 +211,14 @@ class _Run {
     if (_cancelled || images == null) return;
 
     // 5. Decklist imprimée (FT-019), puis sorties : ZIP puis PDF (FT-011).
-    if (!await _decklist(parsed.entries, result.resolved)) return;
+    if (!await _decklist(entries, resolved)) return;
     final output = request.settings.output;
     if (output.wantsZip) {
-      final ok = await _zip(parsed.entries, result.resolved, images);
+      final ok = await _zip(entries, resolved, images);
       if (!ok || _cancelled) return;
     }
     if (output.wantsPdf) {
-      await _pdf(parsed.entries, result.resolved, images);
+      await _pdf(entries, resolved, images);
     }
   }
 
