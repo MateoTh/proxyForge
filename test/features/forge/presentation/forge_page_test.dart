@@ -922,8 +922,8 @@ void main() {
   testWidgets('AC-7 - Theme tokens', (tester) async {
     final light = forgeTheme(Brightness.light).extension<ForgeColors>()!;
     expect(light.bg, const Color(0xFFF8F9FC));
-    expect(light.pr, const Color(0xFF3660F4));
-    expect(light.prt, const Color(0xFF3660F4));
+    expect(light.pr, const Color(0xFF7C5CF0)); // FT-038 : accent violet
+    expect(light.prt, const Color(0xFF7C5CF0));
     expect(light.fg3, const Color(0xFF57617A));
     expect(light.ok, const Color(0xFF2BA198));
     expect(light.er, const Color(0xFFFF334C));
@@ -931,7 +931,7 @@ void main() {
     final dark = forgeTheme(Brightness.dark).extension<ForgeColors>()!;
     expect(dark.bg, const Color(0xFF161A2B));
     expect(dark.sf, const Color(0xFF1C1D24));
-    expect(dark.prt, const Color(0xFF94B5FC));
+    expect(dark.prt, const Color(0xFFC3B5FB)); // FT-038 : accent violet
     expect(dark.fg1, const Color(0xFFF8F9FC));
     expect(dark.ok, const Color(0xFF64D3C5));
     expect(dark.wa, const Color(0xFFFED173));
