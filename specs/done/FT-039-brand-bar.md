@@ -1,7 +1,7 @@
 ---
 id: FT-039
 title: "Marque : barre de titre custom (logo + wordmark) — natif macOS sans dépendance, logo en CustomPainter"
-status: active
+status: done
 priority: medium
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: ""
 created: 2026-09-10
 updated: 2026-09-10
 started: 2026-09-10
-completed:
+completed: 2026-09-10
 sdd_pipeline: proxyforge-sdd
-phase: P1
+phase: P7
 ---
 
 # FT-039 : Barre de marque (logo + wordmark)
@@ -60,13 +60,13 @@ d'asset, pas de `flutter_svg`). Windows : chrome custom **reporté**.
 
 ## Critères d'acceptation
 
-- [ ] AC-1 : `ProxyforgeMark` peint sans erreur à une taille donnée (carré +
+- [x] AC-1 : `ProxyforgeMark` peint sans erreur à une taille donnée (carré +
       8 cellules, centre vide) et respecte la taille demandée.
-- [ ] AC-2 : `BrandBar` mesure 38 px de haut, fond `sf`, et affiche le logo +
+- [x] AC-2 : `BrandBar` mesure 38 px de haut, fond `sf`, et affiche le logo +
       le wordmark « proxyforge » centrés.
-- [ ] AC-3 : `ForgePage` affiche la `BrandBar` en tête, le contenu existant
+- [x] AC-3 : `ForgePage` affiche la `BrandBar` en tête, le contenu existant
       dessous (rien perdu).
-- [ ] AC-4 : `MainFlutterWindow.swift` rend la barre de titre transparente,
+- [x] AC-4 : `MainFlutterWindow.swift` rend la barre de titre transparente,
       titre masqué, contenu plein cadre (pastilles conservées).
 
 ## Spécification technique
@@ -111,18 +111,18 @@ Feature: Barre de marque
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
-- [ ] `flutter build macos` (compile le natif)
-- [ ] Design canonique figé (`refs/identity/…`)
-- [ ] QA exécutée
+- [x] `dart format .` (exit 0)
+- [x] `flutter analyze` (exit 0)
+- [x] `flutter test` (exit 0, 361 verts)
+- [x] `flutter build macos` (exit 0, natif compilé)
+- [x] Design canonique figé (`refs/identity/…`)
+- [x] QA exécutée
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-09-10 | **GO** | Aucun. `analyze` exit 0 ; `flutter test` 361 verts (dont brand_test : ProxyforgeMark 24px + BrandBar h38 + wordmark, et FT-039 AC-3 barre en tête) ; `flutter build macos` exit 0 (Swift titlebar compilé). 4 tests d'interaction resynchronisés (+38px de chrome). Preuve visuelle : `.dmg` reconstruit et envoyé. Polish différé : position verticale des pastilles dans la barre 38px. | `b6394fe` |
 
 ## Hors scope
 
