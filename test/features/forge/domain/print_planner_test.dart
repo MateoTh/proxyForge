@@ -320,44 +320,38 @@ void main() {
       expect(plan.duplexPageCount, 2);
     });
 
-    test(
-      'AC-4 - Short edge mirrors rows; landscape long edge mirrors columns (FT-040)',
-      () {
-        final (entries, resolved) = deck(10, dfcAt: 0);
+    test('AC-4 - Short edge mirrors rows; landscape long edge mirrors columns (FT-040)', () {
+      final (entries, resolved) = deck(10, dfcAt: 0);
 
-        final short = planner.plan(
-          entries: entries,
-          resolved: resolved,
-          images: images(resolved.values),
-          settings: a4Duplex.copyWith(duplex: Duplex.shortEdge),
-        );
-        expect(slotAt(short.pages[1], 0, 2).imagePath, '/c/dfc-1-back.png');
+      final short = planner.plan(
+        entries: entries,
+        resolved: resolved,
+        images: images(resolved.values),
+        settings: a4Duplex.copyWith(duplex: Duplex.shortEdge),
+      );
+      expect(slotAt(short.pages[1], 0, 2).imagePath, '/c/dfc-1-back.png');
 
-        final landscape = planner.plan(
-          entries: entries,
-          resolved: resolved,
-          images: images(resolved.values),
-          settings: a4Duplex.copyWith(bleed: Bleed.mm3),
-        );
-        expect(landscape.grid.orientation, PageOrientation.landscape);
-        expect((landscape.grid.columns, landscape.grid.rows), (4, 2));
-        expect(slotAt(landscape.pages[1], 3, 0).imagePath, '/c/dfc-1-back.png');
+      final landscape = planner.plan(
+        entries: entries,
+        resolved: resolved,
+        images: images(resolved.values),
+        settings: a4Duplex.copyWith(bleed: Bleed.mm3),
+      );
+      expect(landscape.grid.orientation, PageOrientation.landscape);
+      expect((landscape.grid.columns, landscape.grid.rows), (4, 2));
+      expect(slotAt(landscape.pages[1], 3, 0).imagePath, '/c/dfc-1-back.png');
 
-        final landscapeShort = planner.plan(
-          entries: entries,
-          resolved: resolved,
-          images: images(resolved.values),
-          settings: a4Duplex.copyWith(
-            bleed: Bleed.mm3,
-            duplex: Duplex.shortEdge,
-          ),
-        );
-        expect(
-          slotAt(landscapeShort.pages[1], 0, 1).imagePath,
-          '/c/dfc-1-back.png',
-        );
-      },
-    );
+      final landscapeShort = planner.plan(
+        entries: entries,
+        resolved: resolved,
+        images: images(resolved.values),
+        settings: a4Duplex.copyWith(bleed: Bleed.mm3, duplex: Duplex.shortEdge),
+      );
+      expect(
+        slotAt(landscapeShort.pages[1], 0, 1).imagePath,
+        '/c/dfc-1-back.png',
+      );
+    });
   });
 
   group('Cut marks', () {

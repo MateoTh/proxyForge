@@ -239,8 +239,8 @@ class PrintPlanner {
     label: label,
   );
 
-  /// Pages entrelacées recto, verso ; le verso est le miroir du recto autour
-  /// du bord de pliage. Sans image de dos (FT-015), les exemplaires à verso
+  /// Pages entrelacées recto, verso ; le verso est le miroir du recto :
+  /// colonnes pour « bord long » (livre), lignes pour « court » (calendrier). Sans image de dos (FT-015), les exemplaires à verso
   /// sont regroupés en tête et une page verso n'est émise que pour les
   /// planches qui en portent au moins un ; les planches suivantes sont en
   /// simple face et portent alors leurs traits au recto. Rend les pages et le
@@ -251,11 +251,11 @@ class PrintPlanner {
     List<CutSegment> marks,
     PrintSettings settings,
   ) {
-    final mirrorColumns = switch ((settings.duplex, g.orientation)) {
-      (Duplex.longEdge, PageOrientation.portrait) => true,
-      (Duplex.shortEdge, PageOrientation.landscape) => true,
-      _ => false,
-    };
+    // FT-040 : l'axe se définit par rapport à l'image, pas à la feuille.
+    // Bord long = la feuille se tourne comme un livre (miroir en colonnes),
+    // court = comme un calendrier (miroir en lignes), quelle que soit
+    // l'orientation de la page — c'est ce que fait un copieur par défaut.
+    final mirrorColumns = settings.duplex == Duplex.longEdge;
     final defaultBack = settings.backImagePath;
     final ordered = defaultBack != null
         ? copies

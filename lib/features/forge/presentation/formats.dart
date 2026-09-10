@@ -99,8 +99,8 @@ const String outputHelp =
     'Le ZIP s’importe dans Proxxied ; le PDF s’imprime à 100 % sans autre '
     'outil.';
 const String duplexHelp =
-    'Désactivé : le verso occupe l’emplacement suivant. Bord long / court : '
-    'le pli de votre imprimante en recto-verso.';
+    'Désactivé : le verso occupe l’emplacement suivant. Bord long : la '
+    'feuille se tourne comme un livre ; court : comme un calendrier.';
 const String cutMarksHelp =
     'Recto : on découpe côté image. Verso : recto propre, on découpe côté dos.';
 const String backImageHelp =
@@ -130,8 +130,8 @@ const String backCustomPickLabel = 'Personnalisée…';
 String printNote(Duplex duplex, CutMarks cutMarks) {
   final duplexPart = switch (duplex) {
     Duplex.off => 'Désactivé : le verso occupe l’emplacement suivant.',
-    Duplex.longEdge => 'Bord long : le pli de votre imprimante',
-    Duplex.shortEdge => 'Bord court : le pli de votre imprimante',
+    Duplex.longEdge => 'Bord long : la feuille se tourne comme un livre',
+    Duplex.shortEdge => 'Bord court : la feuille se tourne comme un calendrier',
   };
   if (duplex == Duplex.off) return duplexPart;
   final cutPart = switch (cutMarks) {
