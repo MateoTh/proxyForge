@@ -22,19 +22,44 @@ void main() {
   tearDown(() => dir.deleteSync(recursive: true));
 
   test(
-    'FT-030 AC-2 - materialize copies the asset once and returns its path',
+    'FT-030 AC-2 - materialize copies the asset and reuses an identical copy',
     () async {
       final bundle = CountingBundle();
       final store = AssetBackImageStore(directory: dir, bundle: bundle);
 
       final first = await store.materialize(BackPreset.proxy);
+      final stamp = File(first).lastModifiedSync();
+      await Future<void>.delayed(const Duration(milliseconds: 20));
       final second = await store.materialize(BackPreset.proxy);
 
       expect(first, second);
       expect(first, endsWith('${Platform.pathSeparator}proxy.jpg'));
       expect(File(first).lengthSync(), 4);
-      expect(bundle.loads, 1, reason: 'le fichier existant est réutilisé');
+      expect(
+        File(first).lastModifiedSync(),
+        stamp,
+        reason: 'copie identique conservée',
+      );
       expect(dir.listSync().where((e) => e.path.endsWith('.part')), isEmpty);
+    },
+  );
+
+  test(
+    'FT-030 correction 2026-09-10 - a stale copy (other size) is replaced',
+    () async {
+      final bundle = CountingBundle();
+      final store = AssetBackImageStore(directory: dir, bundle: bundle);
+      final stale = File('${dir.path}${Platform.pathSeparator}classic.jpg')
+        ..writeAsBytesSync(List.filled(10, 0));
+
+      final path = await store.materialize(BackPreset.classic);
+
+      expect(path, stale.path);
+      expect(
+        File(path).lengthSync(),
+        4,
+        reason: 'remplacée par l’asset courant',
+      );
     },
   );
 }
