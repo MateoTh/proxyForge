@@ -1,7 +1,7 @@
 ---
 id: FT-038
 title: "Identité : nouvel accent violet (#7c5cf0) — bascule des tokens pr/prt/prbg des deux thèmes"
-status: active
+status: done
 priority: medium
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "Palette de la maquette (accent bleu → violet)"
 created: 2026-09-10
 updated: 2026-09-10
 started: 2026-09-10
-completed:
+completed: 2026-09-10
 sdd_pipeline: proxyforge-sdd
-phase: P1
+phase: P7
 ---
 
 # FT-038 : Accent violet
@@ -49,11 +49,11 @@ Aucun autre token modifié.
 
 ## Critères d'acceptation
 
-- [ ] AC-1 : `ForgeColors.light` a `pr = 0xFF7C5CF0`, `prt = 0xFF7C5CF0`,
+- [x] AC-1 : `ForgeColors.light` a `pr = 0xFF7C5CF0`, `prt = 0xFF7C5CF0`,
       `prbg = 0xFFF1EEFE`.
-- [ ] AC-2 : `ForgeColors.dark` a `pr = 0xFF7C5CF0`, `prt = 0xFFC3B5FB`,
+- [x] AC-2 : `ForgeColors.dark` a `pr = 0xFF7C5CF0`, `prt = 0xFFC3B5FB`,
       `prbg = 0x387C5CF0`.
-- [ ] AC-3 : aucun autre token des deux thèmes n'est modifié (revue diff).
+- [x] AC-3 : aucun autre token des deux thèmes n'est modifié (revue diff).
 
 ## Spécification technique
 
@@ -73,17 +73,17 @@ Aucun autre token modifié.
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
-- [ ] Design canonique figé (`refs/identity/…`)
-- [ ] QA exécutée
+- [x] `dart format .` (exit 0)
+- [x] `flutter analyze` (exit 0)
+- [x] `flutter test` (exit 0, 358 verts)
+- [x] Design canonique figé (`refs/identity/…`)
+- [x] QA exécutée
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-09-10 | **GO** | Aucun. Diff limité aux 6 valeurs d'accent (revue) ; `dart format`/`analyze`/`test` exit 0, 358 verts ; test dédié `forge_colors_test` + AC-7 resynchronisé. `colorSchemeSeed` suit `pr` → Material s'aligne. Preuve visuelle : au prochain build (`.dmg`). | `aeb4a80` |
 
 ## Hors scope
 
