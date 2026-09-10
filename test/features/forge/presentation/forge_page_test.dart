@@ -14,6 +14,7 @@ import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/printing.dart';
 import 'package:proxyforge/features/forge/domain/models/related_part.dart';
 import 'package:proxyforge/features/forge/domain/token_pairer.dart';
+import 'package:proxyforge/features/forge/presentation/widgets/brand.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/forge_buttons.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/settings_panel.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/token_section.dart';
@@ -251,6 +252,15 @@ void main() {
     expect(find.text('upscayl-standard-4x'), findsOneWidget);
     expect(_isEnabled(tester, find.text('Forger')), isFalse);
     expect(find.text('Annuler'), findsNothing);
+  });
+
+  testWidgets('FT-039 AC-3 - Brand bar tops the screen', (tester) async {
+    await setWindow(tester);
+    await _pumpState(tester, _idle);
+    expect(find.byType(BrandBar), findsOneWidget);
+    expect(find.text('proxyforge'), findsOneWidget);
+    // La barre coiffe le contenu : le champ decklist reste présent dessous.
+    expect(find.byType(ProxyforgeMark), findsOneWidget);
   });
 
   testWidgets('AC-1 - Forger is enabled once a decklist is pasted', (
