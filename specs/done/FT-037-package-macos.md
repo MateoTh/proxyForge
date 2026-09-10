@@ -98,7 +98,7 @@ vers `/Applications`.
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| 2026-09-10 | **GO** | Aucun. `bash tool/package_macos.sh` exit 0 → `build/dist/proxyforge-0.1.0.dmg` (76 Mo). Monté : contient `proxyforge.app` + lien `/Applications`. App : `Helpers/upscayl-bin`, `Resources/engine/{models,licenses,VERSION}`, 3 assets de licence. `codesign -dv` = adhoc, TeamIdentifier not set (non signé, attendu bêta). Garde-fou moteur absent testé (exit 1, message fetch_engine, moteur restauré). | `HEAD avant DOC` |
+| 2026-09-10 | **GO** | Aucun. `bash tool/package_macos.sh` exit 0 → `build/dist/proxyforge-0.1.0.dmg` (76 Mo). Monté : contient `proxyforge.app` + lien `/Applications`. App : `Helpers/upscayl-bin`, `Resources/engine/{models,licenses,VERSION}`, 3 assets de licence. `codesign -dv` = adhoc, TeamIdentifier not set (non signé, attendu bêta). Garde-fou moteur absent testé (exit 1, message fetch_engine, moteur restauré). | `903ba5e` |
 
 ## Hors scope
 
