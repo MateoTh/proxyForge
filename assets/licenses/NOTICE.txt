@@ -1,0 +1,12 @@
+proxyforge embarque, comme composants séparés appelés en sous-processus :
+
+- upscayl-bin (20251207-174704) — moteur d'upscale, licence AGPL-3.0.
+  Code source : https://github.com/upscayl/upscayl-ncnn/tree/20251207-174704
+  (récupéré par tool/fetch_engine.sh ; empreintes SHA-256 figées dans ce script).
+  Licence complète : LICENSE-upscayl-bin-AGPL-3.0.txt
+
+- Modèles Real-ESRGAN — licence BSD-3-Clause.
+  LICENSE-Real-ESRGAN-models-BSD-3.txt
+
+proxyforge invoque upscayl-bin comme exécutable indépendant (agrégation) et
+reste sous sa propre licence.

@@ -31,8 +31,11 @@ flutter:
   uses-material-design: true
 
   # Dos de carte intégrés (FT-030), fournis par l'utilisateur, usage perso.
+  # Licences des composants embarqués (FT-036) : AGPL upscayl-bin, BSD modèles,
+  # NOTICE — lues à l'exécution pour l'écran À-propos / la page de licences.
   assets:
     - assets/backs/
+    - assets/licenses/
 
   # Inter (OFL, assets/fonts/OFL-Inter.txt) : police texte de la maquette.
   # Mono = Menlo / Consolas système (pile de repli de la maquette).

@@ -321,7 +321,8 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.text('À propos'), findsOneWidget);
+      // _Group met le titre en majuscules.
+      expect(find.text('À PROPOS'), findsOneWidget);
       expect(find.textContaining(appVersion), findsWidgets);
       expect(find.text(appCopyright), findsOneWidget);
       // Attributions légales visibles.
@@ -331,6 +332,8 @@ void main() {
       final licences = find.widgetWithText(ForgeSecondaryButton, 'Licences');
       expect(licences, findsOneWidget);
 
+      await tester.ensureVisible(licences);
+      await tester.pump();
       await tester.tap(licences);
       await tester.pumpAndSettle();
       // La page de licences native Flutter s'ouvre.

@@ -1,7 +1,7 @@
 ---
 id: FT-036
 title: "Écran À-propos / Licences : exposer version, attributions et licences (conformité AGPL) avant distribution"
-status: active
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: ""
 created: 2026-09-10
 updated: 2026-09-10
 started: 2026-09-10
-completed:
+completed: 2026-09-10
 sdd_pipeline: proxyforge-sdd
-phase: P1
+phase: P7
 ---
 
 # FT-036 : Écran À-propos / Licences
@@ -70,15 +70,15 @@ Copy du groupe :
 
 ## Critères d'acceptation
 
-- [ ] AC-1 : l'onglet **Installation** des Réglages affiche un groupe « À propos »
+- [x] AC-1 : l'onglet **Installation** des Réglages affiche un groupe « À propos »
       avec la version (`appVersion`/`appBuild`), le copyright et l'attribution
       moteur (mentionnant `AGPL-3.0` et `BSD-3`).
-- [ ] AC-2 : un bouton « Licences » y ouvre la page de licences native
+- [x] AC-2 : un bouton « Licences » y ouvre la page de licences native
       (`showLicensePage`).
-- [ ] AC-3 : au démarrage, `LicenseRegistry` reçoit les licences **upscayl-bin
+- [x] AC-3 : au démarrage, `LicenseRegistry` reçoit les licences **upscayl-bin
       (AGPL-3.0)**, **Real-ESRGAN models (BSD-3-Clause)** et le **NOTICE**
       proxyforge, chacune avec son texte non vide chargé depuis les assets.
-- [ ] AC-4 : les textes de licence sont embarqués comme **assets** lisibles
+- [x] AC-4 : les textes de licence sont embarqués comme **assets** lisibles
       indépendamment de la plateforme (mac/win).
 
 ## Cible de convergence
@@ -168,17 +168,17 @@ Feature: Réglages — À propos
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
-- [ ] Design canonique figé ou `N/A` (`N/A`, exemption texte-only validée)
-- [ ] QA exécutée
+- [x] `dart format .` (exit 0)
+- [x] `flutter analyze` (exit 0 — No issues found!)
+- [x] `flutter test` (exit 0 — 355 tests verts)
+- [x] Design canonique figé ou `N/A` (`N/A`, exemption texte-only validée)
+- [x] QA exécutée
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-09-10 | **GO** | Aucun. `dart format` exit 0 ; `flutter analyze` exit 0 (No issues found!) ; `flutter test` exit 0 (355 verts) ; `flutter build macos --debug` exit 0. Assets de licence vérifiés présents dans `flutter_assets/assets/licenses/` du bundle. Groupe À-propos rendu + bouton Licences ouvrant `LicensePage` (test widget) ; licences AGPL/BSD/NOTICE enregistrées (test unitaire). Codes vérifiés séparément. | `f6b820e` |
 
 ## Hors scope
 

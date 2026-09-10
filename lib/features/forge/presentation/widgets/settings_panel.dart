@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
+import '../../../../app/app_info.dart';
 import '../../domain/models/print_settings.dart';
 import '../../domain/models/engine_status.dart';
 import '../../domain/zip_naming.dart';
@@ -34,6 +35,7 @@ class SettingsPanel extends StatefulWidget {
     required this.onChooseBackImage,
     required this.onChooseBackPreset,
     required this.onClearBackImage,
+    required this.onShowLicenses,
   });
 
   final ForgeState state;
@@ -49,6 +51,7 @@ class SettingsPanel extends StatefulWidget {
   final VoidCallback onChooseBackImage;
   final ValueChanged<BackPreset> onChooseBackPreset;
   final VoidCallback onClearBackImage;
+  final VoidCallback onShowLicenses;
 
   static const previewName = 'Kambal, Profiteering Mayor';
   static const double width = 480;
@@ -409,6 +412,37 @@ class _SettingsPanelState extends State<SettingsPanel> {
                 child: Icon(ForgeIcons.alert, size: 16, color: c.wa),
               ),
               Expanded(child: _Note(suffixConventionNote)),
+            ],
+          ),
+        ],
+      ),
+      _Divider(),
+      // FT-036 : identité de l'app + attributions légales des composants
+      // embarqués (AGPL upscayl-bin, BSD modèles) et accès aux licences.
+      _Group(
+        title: 'À propos',
+        children: [
+          Text(
+            '$appName $appVersion (build $appBuild)',
+            style: ForgeText.mono(12.5, color: c.fg1),
+          ),
+          Text(appCopyright, style: ForgeText.ui(13, color: c.fg3)),
+          _Note(
+            'Moteur d’upscale : upscayl-bin (AGPL-3.0) · '
+            'modèles Real-ESRGAN (BSD-3).',
+          ),
+          Text(
+            'Code source du moteur : $engineSourceUrl',
+            overflow: TextOverflow.ellipsis,
+            style: ForgeText.mono(12, color: c.fg3),
+          ),
+          Row(
+            children: [
+              ForgeSecondaryButton(
+                label: 'Licences',
+                icon: ForgeIcons.folder,
+                onPressed: widget.onShowLicenses,
+              ),
             ],
           ),
         ],

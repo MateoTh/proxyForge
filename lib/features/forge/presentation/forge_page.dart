@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../app/app_info.dart';
 import 'cubit/forge_cubit.dart';
 import 'cubit/forge_state.dart';
 import 'forge_keys.dart';
@@ -142,6 +143,12 @@ class _ForgePageState extends State<ForgePage> {
                         onChooseBackImage: cubit.chooseBackImage,
                         onChooseBackPreset: cubit.chooseBackPreset,
                         onClearBackImage: cubit.clearBackImage,
+                        onShowLicenses: () => showLicensePage(
+                          context: context,
+                          applicationName: appName,
+                          applicationVersion: '$appVersion (build $appBuild)',
+                          applicationLegalese: appCopyright,
+                        ),
                       ),
                     ),
                   ],
