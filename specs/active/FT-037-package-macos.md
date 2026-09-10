@@ -1,7 +1,7 @@
 ---
 id: FT-037
 title: "Packaging macOS : produire un .dmg distribuable (non signé) depuis un build release avec moteur embarqué"
-status: active
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: ""
 created: 2026-09-10
 updated: 2026-09-10
 started: 2026-09-10
-completed:
+completed: 2026-09-10
 sdd_pipeline: proxyforge-sdd
-phase: P1
+phase: P7
 ---
 
 # FT-037 : Packaging macOS (.dmg)
@@ -49,16 +49,16 @@ vers `/Applications`.
 
 ## Critères d'acceptation
 
-- [ ] AC-1 : `tool/package_macos.sh` construit en release et produit
+- [x] AC-1 : `tool/package_macos.sh` construit en release et produit
       `build/dist/proxyforge-<version>.dmg` (version lue depuis `pubspec.yaml`).
-- [ ] AC-2 : le `.dmg` monté contient `proxyforge.app` **et** un lien vers
+- [x] AC-2 : le `.dmg` monté contient `proxyforge.app` **et** un lien vers
       `/Applications`.
-- [ ] AC-3 : l'app dans le `.dmg` embarque le moteur
+- [x] AC-3 : l'app dans le `.dmg` embarque le moteur
       (`Contents/Helpers/upscayl-bin`, `Resources/engine/models`) et les assets
       de licence (`flutter_assets/assets/licenses/`).
-- [ ] AC-4 : le script **échoue proprement** si le moteur est absent (message
+- [x] AC-4 : le script **échoue proprement** si le moteur est absent (message
       renvoyant vers `tool/fetch_engine.sh`), idempotent (réécrit le `.dmg`).
-- [ ] AC-5 : `build/dist/` est ignoré par git.
+- [x] AC-5 : `build/dist/` est ignoré par git.
 
 ## Spécification technique
 
@@ -90,15 +90,15 @@ vers `/Applications`.
 
 ## Validation finale / preuves
 
-- [ ] `bash tool/package_macos.sh` (exit 0)
-- [ ] `.dmg` monté et inspecté (app + Applications + moteur + licences)
-- [ ] QA exécutée
+- [x] `bash tool/package_macos.sh` (exit 0)
+- [x] `.dmg` monté et inspecté (app + Applications + moteur + licences)
+- [x] QA exécutée
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-09-10 | **GO** | Aucun. `bash tool/package_macos.sh` exit 0 → `build/dist/proxyforge-0.1.0.dmg` (76 Mo). Monté : contient `proxyforge.app` + lien `/Applications`. App : `Helpers/upscayl-bin`, `Resources/engine/{models,licenses,VERSION}`, 3 assets de licence. `codesign -dv` = adhoc, TeamIdentifier not set (non signé, attendu bêta). Garde-fou moteur absent testé (exit 1, message fetch_engine, moteur restauré). | `HEAD avant DOC` |
 
 ## Hors scope
 

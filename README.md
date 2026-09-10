@@ -22,4 +22,9 @@ Lancer : `tool/fetch_engine.sh` une fois (moteur d'upscale, 76 Mo, sous
 `-d windows`). Sans le moteur, l'upscale est indisponible (PDF depuis les
 images Scryfall brutes). Tests : `flutter test`.
 
+Construire un `.dmg` distribuable (macOS) : `bash tool/package_macos.sh` →
+`build/dist/proxyforge-<version>.dmg` (build release + moteur embarqué). Le
+`.dmg` est **non signé** (bêta) : au premier lancement, clic droit sur l'app →
+Ouvrir. Signature / notarisation : Phase 3.1 (`refs/desktop-release/PLAN.md`).
+
 Agents : lire [CLAUDE.md](CLAUDE.md) puis [AGENTS.md](AGENTS.md).
