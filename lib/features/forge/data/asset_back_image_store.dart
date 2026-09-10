@@ -18,9 +18,14 @@ class AssetBackImageStore implements BackImageStore {
   @override
   Future<String> materialize(BackPreset preset) async {
     final file = File(p.join(directory.path, preset.fileName));
-    if (await file.exists() && await file.length() > 0) return file.path;
-    await directory.create(recursive: true);
+    // Correction du 2026-09-10 : la copie faite au premier usage survivait
+    // aux mises à jour de l'asset (le PDF gardait l'ancien dos rogné). Une
+    // copie n'est réutilisée que si elle a la taille de l'asset courant.
     final data = await bundle.load(preset.assetPath);
+    if (await file.exists() && await file.length() == data.lengthInBytes) {
+      return file.path;
+    }
+    await directory.create(recursive: true);
     final part = File('${file.path}.part');
     try {
       await part.writeAsBytes(
