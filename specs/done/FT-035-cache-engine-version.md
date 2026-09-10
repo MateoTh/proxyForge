@@ -1,7 +1,7 @@
 ---
 id: FT-035
 title: "Cache d'upscale : indexer par version du moteur pour périmer les images d'un binaire remplacé"
-status: active
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-018 (cache d'upscale persistant : clé étendue à la version du mo
 created: 2026-09-10
 updated: 2026-09-10
 started: 2026-09-10
-completed:
+completed: 2026-09-10
 sdd_pipeline: proxyforge-sdd
-phase: P1
+phase: P7
 ---
 
 # FT-035 : Version du moteur dans la clé de cache d'upscale
@@ -74,19 +74,19 @@ toucher aux images de la version courante ni au cache Scryfall.
 
 ## Critères d'acceptation
 
-- [ ] AC-1 : `DiskUpscaleCache.lookup` ne rend un fichier que s'il a été stocké
+- [x] AC-1 : `DiskUpscaleCache.lookup` ne rend un fichier que s'il a été stocké
       pour **le même** couple (version de moteur, modèle, facteur) ; une entrée
       d'une autre version n'est pas un hit.
-- [ ] AC-2 : `store` écrit sous `upscaled/<version>/<modèle>-x<facteur>/…` et
+- [x] AC-2 : `store` écrit sous `upscaled/<version>/<modèle>-x<facteur>/…` et
       `lookup` du même quadruplet le retrouve.
-- [ ] AC-3 : `pruneExcept(version)` supprime récursivement tout dossier de
+- [x] AC-3 : `pruneExcept(version)` supprime récursivement tout dossier de
       version différent (y compris l'ancienne arborescence sans segment de
       version) et **conserve** la version passée ; no-op si le cache est absent.
-- [ ] AC-4 : `EngineReady` porte une `version` non vide, renseignée par
+- [x] AC-4 : `EngineReady` porte une `version` non vide, renseignée par
       `EngineDetector` depuis `bundledEngineVersion`.
-- [ ] AC-5 : l'orchestrateur transmet `engine.version` à `lookup`/`store` ; le
+- [x] AC-5 : l'orchestrateur transmet `engine.version` à `lookup`/`store` ; le
       wiring appelle `pruneExcept(bundledEngineVersion)` au démarrage.
-- [ ] AC-6 : `stats()` et `clear()` continuent de couvrir tout le dossier
+- [x] AC-6 : `stats()` et `clear()` continuent de couvrir tout le dossier
       `upscaled` (toutes versions confondues) — la taille affichée et le bouton
       « Vider le cache » restent exacts.
 
@@ -189,17 +189,17 @@ Feature: Cache d'upscale indexé par version de moteur
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
-- [ ] Design canonique figé ou `N/A`
-- [ ] QA exécutée
+- [x] `dart format .` (exit 0)
+- [x] `flutter analyze` (exit 0 — « No issues found! »)
+- [x] `flutter test` (exit 0 — **353 tests verts**)
+- [x] Design canonique figé ou `N/A` (`N/A` — domaine/data pur, aucun écran)
+- [x] QA exécutée
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-09-10 | **GO** | Aucun. `dart format` exit 0 ; `flutter analyze` exit 0 (No issues found!) ; `flutter test` exit 0 (353 verts) ; `flutter build macos --debug` exit 0 (app construite). Codes de sortie vérifiés séparément (pas de pipe). Preuve d'isolation inter-versions, de `pruneExcept` (dont ancienne arbo purgée) et de propagation de `engine.version` par tests unitaires. | `059739b` (avant DOC) |
 
 ## Hors scope
 

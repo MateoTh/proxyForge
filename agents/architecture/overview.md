@@ -93,8 +93,10 @@ besoin, pas plus.
   tout le lot, dans un dossier de travail temporaire toujours supprimé. Sa
   **progression** se lit sur stderr (`NN.NN%` par image, `Upscayled
   Successfully!`) → `UpscaleProgress(done, total, fraction)` (FT-014). Les
-  sorties sont **déposées dans un cache persistant** par modèle et facteur
-  (FT-018) : un run suivant n'upscale que les images manquantes.
+  sorties sont **déposées dans un cache persistant** par **version de moteur**
+  (FT-035), modèle et facteur (FT-018) : un run suivant n'upscale que les
+  images manquantes ; changer de binaire périme les images des versions
+  précédentes (dossiers purgés au démarrage, `pruneExcept`).
 - **Jetons** (FT-020) : `all_parts` Scryfall porte les jetons créés
   (`component: token`) et, en `combo_piece`, les emblèmes et donjons — mêlés à
   la carte elle-même, ses versions Alchemy et les checklists. `TokenDetector`
@@ -176,7 +178,7 @@ Entitlement macOS `network.client`. Rien d'autre sans spec.
 | Planches recto-verso minimales (DFC regroupées, page verso seulement si nécessaire, `duplexPageCount` / `duplexPages`, détail « recto-verso p. 1–N ») | FT-015 |
 | Feuille coupée en deux (`PaperSize.half`, `PageGrid.split`, A3 = deux A4, Tabloid = deux Letter, trait central) | FT-016 |
 | Conseil de remplissage (`SheetFill`, `PrintPlan.fill`, `ForgeWarnings.sheetFill`, section « Dernière feuille incomplète ») | FT-017 |
-| Cache persistant des images upscalées (`UpscaleCache`, `DiskUpscaleCache` par modèle/facteur, `CompositeCacheInspector`) | FT-018 |
+| Cache persistant des images upscalées (`UpscaleCache`, `DiskUpscaleCache` par version-moteur/modèle/facteur + `pruneExcept`, `CompositeCacheInspector`) | FT-018, FT-035 |
 | Decklist imprimée (`printedDecklist` pur, `TextWriter` / `IoTextWriter`, `<base>.decklist.txt`) | FT-019 |
 | Détection et résolution des jetons (`CardKind`, `RelatedPart`, `ScryfallCardMapper`, `TokenDetector`, port `TokenResolver` / `ScryfallTokenResolver`, `IdIdentifier`) | FT-020 — fixtures `parts_*.json`, `collection_tokens.json` |
 | Jetons dans le pipeline (section `// Jetons` du parser — `DeckSection`, `hasTokenSection` —, détection automatique à l'étape 2 bis de l'orchestrateur, `ResolveCompleted.tokenCount`, cartes avant extras au `PrintPlanner`, section `// Jetons` de `printedDecklist`) | FT-021 |
