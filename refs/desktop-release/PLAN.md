@@ -49,8 +49,8 @@ achat, machine, décision) · **[C+T]** = les deux.
 
 | Item | Détail | Bloque |
 |------|--------|--------|
-| Compte Apple Developer | 99 $/an → certs *Developer ID Application* + *Installer* | Phase 3 mac |
-| Certificat Windows | OV (~100–200 $) vs **EV** (~300–400 $, pas de warning SmartScreen d'emblée) vs **Azure Trusted Signing** (~10 $/mois, signé cloud, éligibilité requise) | Phase 3 win |
+| Compte Apple Developer | **✅ déjà en place** → certs *Developer ID Application* + *Installer* | Phase 3 mac débloquée |
+| Certificat Windows | **Reporté** (décision 2026-09-10) : bêta en **`.exe` non signé**, on assume l'alerte SmartScreen le temps de faire tester. **Azure Trusted Signing** (~10 $/mois) gardé en réserve pour le lancement Windows sérieux. | Aucun bloquant bêta |
 | Compte vendeur | Paddle / Lemon Squeezy (merchant of record → **gère la TVA UE**, tu es en France) vs Gumroad | Phase 5 |
 | Identité produit | Nom commercial, bundle id (`dev.thiebaultmateo.proxyforge` en place), visuel d'icône | Phase 1 |
 
@@ -75,7 +75,7 @@ achat, machine, décision) · **[C+T]** = les deux.
 | # | Chantier | Propriétaire | Acceptation |
 |---|----------|--------------|-------------|
 | 3.1 | **macOS** : hardened runtime sur l'app, helper signé **Developer ID** avec **`--timestamp`** (corriger `=none`), notarisation `notarytool`, staple, re-signature du `.dmg` | [T] certs → [C] intégration | `spctl -a -vv` = accepté ; installe sans avertissement Gatekeeper sur une autre machine |
-| 3.2 | **Windows** : signer `.exe` app + installeur avec le certificat | [T] cert → [C] intégration | SmartScreen n'affiche pas d'alerte bloquante (immédiat en EV) |
+| 3.2 | **Windows** : signer `.exe` app + installeur — **reporté après la bêta** (Azure Trusted Signing). Bêta distribuée non signée, alerte SmartScreen assumée. | [T] plus tard → [C] intégration | Différé ; à rouvrir au lancement Windows sérieux |
 
 ### Phase 4 — Mise à jour auto (peut attendre v1.1) — [C+T]
 
@@ -98,7 +98,7 @@ achat, machine, décision) · **[C+T]** = les deux.
 |----------|---------|------|
 | Sandbox macOS | Garder (sûr, marche déjà, + bookmarks pour mémoriser le dossier) vs retirer (plus simple) | **Garder** + bookmarks |
 | Installeur Windows | Inno Setup (direct) vs MSIX (store/moderne, signature obligatoire) | **Inno Setup** |
-| Certificat Windows | OV vs EV vs Azure Trusted Signing | **EV ou Azure Trusted Signing** (pas de warning) |
+| Certificat Windows | Non signé (bêta) vs Azure Trusted Signing (~10 $/mois) vs EV | **Non signé pour la bêta** ; Azure Trusted Signing au lancement sérieux |
 | DRM licence | Sans (simple) vs clé | **Sans** en v1 |
 | Auto-update | v1 vs v1.1 | **v1.1** (livrer d'abord) |
 
@@ -106,10 +106,12 @@ achat, machine, décision) · **[C+T]** = les deux.
 
 1. **Phase 1** entièrement (moi, tout de suite) — valeur immédiate, zéro blocage.
 2. **Phase 2.1 + 2.3** en parallèle — packaging mac + **validation Windows
-   réelle** (le plus gros risque non levé).
-3. Pendant ce temps, **Phase 0** de ton côté (comptes, certs, vendeur).
-4. **Phase 3** dès que les certs sont là.
-5. **Phase 5** (vente), **Phase 4** ensuite.
+   réelle** (le plus gros risque non levé). Windows livré **non signé** pour la
+   bêta.
+3. **Phase 3.1 macOS** (notarisation) — débloquée, compte Apple déjà en place.
+   Phase 3.2 Windows **reportée** (Azure Trusted Signing plus tard).
+4. Bêta test en distribution directe (mac notarisé, Windows non signé).
+5. **Phase 5** (vente), **Phase 4** (auto-update), signature Windows ensuite.
 
 ## Hors périmètre de ce plan
 
