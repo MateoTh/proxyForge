@@ -1,7 +1,7 @@
 ---
 id: FT-040
 title: "Recto-verso : axe du miroir indépendant de l'orientation de la page — Bord long = livre (colonnes), court = calendrier (lignes)"
-status: active
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,7 +10,7 @@ evolves: "FT-010 (miroir duplex), FT-012 / FT-032 (aide du réglage)"
 created: 2026-09-10
 updated: 2026-09-10
 started: 2026-09-10
-completed: ""
+completed: 2026-09-10
 sdd_pipeline: proxyforge-sdd
 phase: P7
 ---
@@ -54,8 +54,8 @@ observe, au lieu de « le pli de votre imprimante ».
 
 ## Critères d'acceptation
 
-- [ ] AC-1 Planificateur : A4 3 mm (paysage 4 × 2) bord long, DFC au 1ᵉʳ rang → verso en (c = **3**, r = 0) ; bord court → (c = 0, r = **1**) ; A3 1 mm (paysage 6 × 3) bord long, Bolt puis DFC → dos par défaut en (**5**, 0), verso de la DFC en (**4**, 0). A4 1 mm portrait inchangé (bord long → (2, 0), bord court → (0, 2)).
-- [ ] AC-2 Copy : `duplexHelp` et `printNote` portent les nouvelles phrases ; le panneau Réglages (onglet Deck) les affiche.
+- [x] AC-1 Planificateur : A4 3 mm (paysage 4 × 2) bord long, DFC au 1ᵉʳ rang → verso en (c = **3**, r = 0) ; bord court → (c = 0, r = **1**) ; A3 1 mm (paysage 6 × 3) bord long, Bolt puis DFC → dos par défaut en (**5**, 0), verso de la DFC en (**4**, 0). A4 1 mm portrait inchangé (bord long → (2, 0), bord court → (0, 2)).
+- [x] AC-2 Copy : `duplexHelp` et `printNote` portent les nouvelles phrases ; le panneau Réglages (onglet Deck) les affiche.
 
 ## Écarts consignés
 
@@ -71,12 +71,31 @@ PDF s'afficherait de côté) ; renommer les segments « Livre / Calendrier »
 
 ## Validation finale / preuves
 
-- [ ] `dart format .` / `flutter analyze` / `flutter test` (codes de sortie vérifiés)
-- [ ] QA exécutée
+- [x] `dart format .` / `flutter analyze` / `flutter test` (codes de sortie vérifiés)
+- [x] QA exécutée
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
+| 2026-09-10 | GO | aucun — 2/2 AC, 362 tests verts, analyze clean, build macOS vert (codes de sortie 0/0/0/0) ; alignement à confirmer sur une nouvelle impression chez l'imprimeur | `126d756` |
 
 ### Preuves collées
+
+```
+$ dart format . ; echo $?
+Formatted 157 files (1 changed) in 0.46 seconds.
+0
+$ flutter analyze ; echo $?
+No issues found! (ran in 3.7s)
+0
+$ flutter test --timeout 30s ; echo $?
+00:07 +362: All tests passed!
+0
+$ flutter build macos --debug ; echo $?
+✓ Built build/macos/Build/Products/Debug/proxyforge.app
+0
+```
+
+Rouge attesté avant le correctif : `+82 -5` sur les trois fichiers touchés
+(planificateur ×2, formats ×2, panneau Réglages ×1).
