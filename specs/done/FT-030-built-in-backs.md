@@ -116,3 +116,12 @@ recadrage centré au ratio 745:1040, 1490 × 2080 (le crop source fait
 exactement 2980 × 4160 = 4 × Scryfall). Images inspectées avant commit.
 L'espace entre cartes n'est pas modifié : l'utilisateur veut que recto et
 verso se superposent exactement, sans gouttière.
+
+### Seconde correction du 2026-09-10 — copie en cache périmée
+
+Après la régénération des assets, la planche montrait toujours l'ancien dos :
+`AssetBackImageStore` réutilisait à vie la copie `<cache>/backs/<id>.jpg`
+faite au premier usage. Désormais la copie n'est réutilisée que si sa taille
+est celle de l'asset courant, sinon elle est remplacée (tests : copie
+identique conservée, copie périmée remplacée). Les réglages n'étant pas
+persistés, choisir le dos au lancement suffit à rafraîchir la copie.
