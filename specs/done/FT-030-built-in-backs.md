@@ -103,3 +103,16 @@ $ flutter build macos --debug ; echo $?
 Assets produits (outil jetable `image`) : rognage de la marge noire par
 seuil, recadrage centré au ratio 745:1040, 1490 × 2080, JPEG q82 —
 `classic.jpg` 1,44 Mo, `classic-plain.jpg` 1,44 Mo, `proxy.jpg` 0,53 Mo.
+
+## Correction du 2026-09-10
+
+Retour utilisateur sur une planche imprimée : les dos paraissaient « trop
+croppés, quasiment sans bord ». Cause : le rognage prenait le **bord noir de
+la carte** pour la marge noire du scan et le supprimait — le cadre doré
+touchait le bord de la tuile, alors que les faces Scryfall ont leur bord noir.
+Correction : détection du cadre imprimé (seuil 40), puis **bord noir de 3 mm
+restitué** de chaque côté (3/57 de la largeur du cadre, 3/82 de sa hauteur),
+recadrage centré au ratio 745:1040, 1490 × 2080 (le crop source fait
+exactement 2980 × 4160 = 4 × Scryfall). Images inspectées avant commit.
+L'espace entre cartes n'est pas modifié : l'utilisateur veut que recto et
+verso se superposent exactement, sans gouttière.
