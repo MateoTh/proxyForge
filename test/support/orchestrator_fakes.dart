@@ -205,6 +205,10 @@ class FakeUpscaleCache implements UpscaleCache {
   final List<String> lookups = [];
   final List<(String, String)> stores = [];
 
+  /// Versions de moteur reçues par `lookup`/`store` (FT-035) — l'`id` reste
+  /// indexé par modèle + facteur pour ne pas alourdir les assertions.
+  final Set<String> engines = {};
+
   static String id(CardKey key, FaceSide side, String model, Scale scale) =>
       '$model-x${scale.factor}/${cacheFileName(key, side)}';
 
@@ -212,9 +216,11 @@ class FakeUpscaleCache implements UpscaleCache {
   Future<String?> lookup(
     CardKey key,
     FaceSide side, {
+    required String engine,
     required String model,
     required Scale scale,
   }) async {
+    engines.add(engine);
     final k = id(key, side, model, scale);
     lookups.add(k);
     return entries[k];
@@ -224,10 +230,12 @@ class FakeUpscaleCache implements UpscaleCache {
   Future<String> store(
     CardKey key,
     FaceSide side, {
+    required String engine,
     required String model,
     required Scale scale,
     required String sourcePath,
   }) async {
+    engines.add(engine);
     final k = id(key, side, model, scale);
     final path = '/ucache/$k';
     stores.add((k, sourcePath));

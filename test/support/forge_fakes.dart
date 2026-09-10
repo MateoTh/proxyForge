@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:mocktail/mocktail.dart';
+import 'package:proxyforge/features/forge/domain/bundled_engine.dart';
 import 'package:proxyforge/features/forge/domain/models/cache_stats.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/printing.dart';
@@ -72,6 +73,7 @@ const readyEngine = EngineReady(
   binaryPath: '/Applications/proxyforge.app/Contents/Helpers/upscayl-bin',
   modelsDir: '/Applications/proxyforge.app/Contents/Resources/engine/models',
   models: ['realesrgan-x4plus', 'realesrgan-x4plus-anime'],
+  version: bundledEngineVersion,
 );
 
 const initialSettings = ForgeSettings(outputDir: '/out');

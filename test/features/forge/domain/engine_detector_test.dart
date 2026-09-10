@@ -49,10 +49,19 @@ void main() {
           binaryPath: bin,
           modelsDir: models,
           models: ['realesr-animevideov3-x2', 'realesrgan-x4plus'],
+          version: bundledEngineVersion,
         ),
       );
     },
   );
+
+  test('FT-035 AC-4 - a ready engine carries the bundled version', () async {
+    final probe = FakeFileProbe(files: {bin}, dirs: {models: modelFiles});
+    final status = await detector(probe).detect();
+    expect(status, isA<EngineReady>());
+    expect((status as EngineReady).version, bundledEngineVersion);
+    expect(bundledEngineVersion, isNotEmpty);
+  });
 
   test('FT-032 AC-1 - Binary without a models dir is unavailable', () async {
     final probe = FakeFileProbe(files: {bin});

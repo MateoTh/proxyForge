@@ -271,6 +271,7 @@ void main() {
         binaryPath: '/A/proxyforge.app/Contents/Helpers/upscayl-bin',
         modelsDir: '/A/proxyforge.app/Contents/Resources/engine/models',
         models: ['realesrgan-x4plus', 'realesrgan-x4plus-anime'],
+        version: 'upscayl-bin-test',
       );
       await _pumpState(
         tester,

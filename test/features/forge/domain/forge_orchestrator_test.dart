@@ -215,6 +215,8 @@ void main() {
     expect(rig.upscaleCache.stores, [
       ('upscayl-standard-4x-x2/2ed-162.png', '/work/upscaled/2ed-162.png'),
     ]);
+    // FT-035 : la clé de cache est indexée par la version du moteur détecté.
+    expect(rig.upscaleCache.engines, {readyEngine.version});
     expect(rig.zip.entries!.map((z) => z.arcname), [
       for (var i = 1; i <= 4; i++) 'Lightning Bolt [$i].png',
     ]);
