@@ -14,6 +14,7 @@ import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/printing.dart';
 import 'package:proxyforge/features/forge/domain/models/related_part.dart';
 import 'package:proxyforge/features/forge/domain/token_pairer.dart';
+import 'package:proxyforge/features/forge/presentation/widgets/forge_buttons.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/settings_panel.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/token_section.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/back_picker_panel.dart';
@@ -25,6 +26,7 @@ import 'package:proxyforge/features/forge/presentation/widgets/warnings_bar.dart
 import 'package:proxyforge/features/forge/domain/models/engine_status.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
+import 'package:proxyforge/app/app_info.dart';
 import 'package:proxyforge/features/forge/presentation/forge_keys.dart';
 import 'package:proxyforge/features/forge/presentation/forge_page.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_colors.dart';
@@ -306,6 +308,33 @@ void main() {
       expect(find.text('Intégré à l’application'), findsOneWidget);
       expect(find.text('Détecté automatiquement'), findsOneWidget);
       expect(find.textContaining('Contents/Helpers'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'FT-036 AC-1/AC-2 - About group: version, copyright, attribution, Licences',
+    (tester) async {
+      await setWindow(tester);
+      await _pumpState(tester, _idle.copyWith(settingsOpen: true));
+      await tester.tap(
+        find.byKey(ForgeKeys.settingsTab(SettingsTab.installation)),
+      );
+      await tester.pump();
+
+      expect(find.text('À propos'), findsOneWidget);
+      expect(find.textContaining(appVersion), findsWidgets);
+      expect(find.text(appCopyright), findsOneWidget);
+      // Attributions légales visibles.
+      expect(find.textContaining('AGPL-3.0'), findsWidgets);
+      expect(find.textContaining('BSD-3'), findsWidgets);
+      // Accès aux licences complètes.
+      final licences = find.widgetWithText(ForgeSecondaryButton, 'Licences');
+      expect(licences, findsOneWidget);
+
+      await tester.tap(licences);
+      await tester.pumpAndSettle();
+      // La page de licences native Flutter s'ouvre.
+      expect(find.byType(LicensePage), findsOneWidget);
     },
   );
 
