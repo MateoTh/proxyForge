@@ -13,6 +13,7 @@ import 'theme/forge_text.dart';
 import 'widgets/drop_zone.dart';
 import 'widgets/error_card.dart';
 import 'widgets/back_picker_panel.dart';
+import 'widgets/brand.dart';
 import 'widgets/card_tile.dart' show ThumbnailImage;
 import 'widgets/forge_buttons.dart';
 import 'widgets/preview_grid.dart';
@@ -70,88 +71,97 @@ class _ForgePageState extends State<ForgePage> {
             autofocus: true,
             child: Scaffold(
               backgroundColor: c.bg,
-              body: Stack(
+              // FT-039 : barre de marque en tête, contenu et panneaux dessous.
+              body: Column(
                 children: [
-                  Positioned.fill(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 28,
-                        vertical: 24,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        spacing: 16,
-                        children: _content(context, state, cubit),
-                      ),
+                  const BrandBar(),
+                  Expanded(
+                    child: Stack(
+                      children: [
+                        Positioned.fill(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 28,
+                              vertical: 24,
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              spacing: 16,
+                              children: _content(context, state, cubit),
+                            ),
+                          ),
+                        ),
+                        if (state.phase == ForgePhase.preview &&
+                            state.preview?.backPicker != null)
+                          Positioned(
+                            left: 0,
+                            right: 0,
+                            bottom: 24 + 16 + 36 + 1,
+                            child: BackPickerPanel(
+                              preview: state.preview!,
+                              front: state.preview!.backPicker!,
+                              thumbnailImage: widget.thumbnailImage,
+                              onClose: cubit.closeBackPicker,
+                              onSelect: (back) => cubit.setTokenBack(
+                                state.preview!.backPicker!,
+                                back,
+                              ),
+                            ),
+                          )
+                        else if (state.phase == ForgePhase.preview &&
+                            state.preview?.open != null)
+                          Positioned(
+                            left: 0,
+                            right: 0,
+                            bottom: 24 + 16 + 36 + 1,
+                            child: PrintingsPanel(
+                              preview: state.preview!,
+                              thumbnailImage: widget.thumbnailImage,
+                              onClose: cubit.closeCard,
+                              onSelect: cubit.selectVariant,
+                              onRetry: cubit.retryPrintings,
+                            ),
+                          ),
+                        if (state.settingsOpen) ...[
+                          Positioned.fill(
+                            child: GestureDetector(
+                              key: ForgeKeys.settingsScrim,
+                              behavior: HitTestBehavior.opaque,
+                              onTap: cubit.closeSettings,
+                              child: ColoredBox(color: c.scrim),
+                            ),
+                          ),
+                          Positioned(
+                            top: 0,
+                            right: 0,
+                            bottom: 0,
+                            child: SettingsPanel(
+                              state: state,
+                              onClose: cubit.closeSettings,
+                              onSuffix: cubit.setBackSuffix,
+                              onClearCache: cubit.clearCache,
+                              onChooseOutputDir: cubit.chooseOutputDir,
+                              onOutput: cubit.setOutput,
+                              onPaper: cubit.setPaper,
+                              onBleed: cubit.setBleed,
+                              onDuplex: cubit.setDuplex,
+                              onCutMarks: cubit.setCutMarks,
+                              onChooseBackImage: cubit.chooseBackImage,
+                              onChooseBackPreset: cubit.chooseBackPreset,
+                              onClearBackImage: cubit.clearBackImage,
+                              onShowLicenses: () => showLicensePage(
+                                context: context,
+                                applicationName: appName,
+                                applicationVersion:
+                                    '$appVersion (build $appBuild)',
+                                applicationLegalese: appCopyright,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
                   ),
-                  if (state.phase == ForgePhase.preview &&
-                      state.preview?.backPicker != null)
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      bottom: 24 + 16 + 36 + 1,
-                      child: BackPickerPanel(
-                        preview: state.preview!,
-                        front: state.preview!.backPicker!,
-                        thumbnailImage: widget.thumbnailImage,
-                        onClose: cubit.closeBackPicker,
-                        onSelect: (back) => cubit.setTokenBack(
-                          state.preview!.backPicker!,
-                          back,
-                        ),
-                      ),
-                    )
-                  else if (state.phase == ForgePhase.preview &&
-                      state.preview?.open != null)
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      bottom: 24 + 16 + 36 + 1,
-                      child: PrintingsPanel(
-                        preview: state.preview!,
-                        thumbnailImage: widget.thumbnailImage,
-                        onClose: cubit.closeCard,
-                        onSelect: cubit.selectVariant,
-                        onRetry: cubit.retryPrintings,
-                      ),
-                    ),
-                  if (state.settingsOpen) ...[
-                    Positioned.fill(
-                      child: GestureDetector(
-                        key: ForgeKeys.settingsScrim,
-                        behavior: HitTestBehavior.opaque,
-                        onTap: cubit.closeSettings,
-                        child: ColoredBox(color: c.scrim),
-                      ),
-                    ),
-                    Positioned(
-                      top: 0,
-                      right: 0,
-                      bottom: 0,
-                      child: SettingsPanel(
-                        state: state,
-                        onClose: cubit.closeSettings,
-                        onSuffix: cubit.setBackSuffix,
-                        onClearCache: cubit.clearCache,
-                        onChooseOutputDir: cubit.chooseOutputDir,
-                        onOutput: cubit.setOutput,
-                        onPaper: cubit.setPaper,
-                        onBleed: cubit.setBleed,
-                        onDuplex: cubit.setDuplex,
-                        onCutMarks: cubit.setCutMarks,
-                        onChooseBackImage: cubit.chooseBackImage,
-                        onChooseBackPreset: cubit.chooseBackPreset,
-                        onClearBackImage: cubit.clearBackImage,
-                        onShowLicenses: () => showLicensePage(
-                          context: context,
-                          applicationName: appName,
-                          applicationVersion: '$appVersion (build $appBuild)',
-                          applicationLegalese: appCopyright,
-                        ),
-                      ),
-                    ),
-                  ],
                 ],
               ),
             ),

@@ -21,7 +21,9 @@ void main() {
   testWidgets('AC-2 - BrandBar is 38px tall with logo and wordmark', (
     tester,
   ) async {
-    await tester.pumpWidget(_wrap(const SizedBox(width: 600, child: BrandBar())));
+    await tester.pumpWidget(
+      _wrap(const SizedBox(width: 600, child: BrandBar())),
+    );
     expect(find.text('proxyforge'), findsOneWidget);
     expect(find.byType(ProxyforgeMark), findsOneWidget);
     expect(tester.getSize(find.byType(BrandBar)).height, 38);

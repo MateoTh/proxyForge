@@ -109,7 +109,9 @@ final Uint8List kTransparentImage = Uint8List.fromList(const [
   0x82,
 ]);
 
-const _windowSize = Size(960, 680);
+// Maquette 960×680 ; FT-039 ajoute la barre de marque de 38px en tête, donc on
+// laisse au contenu sa hauteur d'avant (680) sous la barre.
+const _windowSize = Size(960, 680 + BrandBar.height);
 
 const _idle = ForgeState(
   settings: ForgeSettings(outputDir: '/out', model: 'upscayl-standard-4x'),
