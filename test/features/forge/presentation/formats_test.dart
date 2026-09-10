@@ -318,10 +318,18 @@ void main() {
   });
 
   group('Réglages v2 (FT-032)', () {
+    test('FT-040 - duplexHelp describes the flip as book or calendar', () {
+      expect(
+        duplexHelp,
+        'Désactivé : le verso occupe l’emplacement suivant. Bord long : la '
+        'feuille se tourne comme un livre ; court : comme un calendrier.',
+      );
+    });
+
     test('AC-4 - printNote combines duplex and cut marks', () {
       expect(
         printNote(Duplex.longEdge, CutMarks.front),
-        'Bord long : le pli de votre imprimante · Recto : on découpe côté image.',
+        'Bord long : la feuille se tourne comme un livre · Recto : on découpe côté image.',
       );
       expect(
         printNote(Duplex.off, CutMarks.front),
@@ -329,15 +337,15 @@ void main() {
       );
       expect(
         printNote(Duplex.shortEdge, CutMarks.back),
-        'Bord court : le pli de votre imprimante · Verso : recto propre, on découpe côté dos.',
+        'Bord court : la feuille se tourne comme un calendrier · Verso : recto propre, on découpe côté dos.',
       );
       expect(
         printNote(Duplex.longEdge, CutMarks.both),
-        'Bord long : le pli de votre imprimante · Les deux : traits sur chaque face.',
+        'Bord long : la feuille se tourne comme un livre · Les deux : traits sur chaque face.',
       );
       expect(
         printNote(Duplex.longEdge, CutMarks.none),
-        'Bord long : le pli de votre imprimante · Aucun trait de coupe.',
+        'Bord long : la feuille se tourne comme un livre · Aucun trait de coupe.',
       );
     });
 

@@ -695,7 +695,7 @@ void main() {
       'Recto',
       'Verso',
       'Aucun',
-      'Bord long : le pli de votre imprimante · Recto : on découpe côté image.',
+      'Bord long : la feuille se tourne comme un livre · Recto : on découpe côté image.',
       'DOS DE CARTE',
       'Aucune',
       'Classique',

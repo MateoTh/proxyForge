@@ -321,7 +321,7 @@ void main() {
     });
 
     test(
-      'AC-4 - Short edge mirrors rows; landscape long edge mirrors rows',
+      'AC-4 - Short edge mirrors rows; landscape long edge mirrors columns (FT-040)',
       () {
         final (entries, resolved) = deck(10, dfcAt: 0);
 
@@ -341,7 +341,7 @@ void main() {
         );
         expect(landscape.grid.orientation, PageOrientation.landscape);
         expect((landscape.grid.columns, landscape.grid.rows), (4, 2));
-        expect(slotAt(landscape.pages[1], 0, 1).imagePath, '/c/dfc-1-back.png');
+        expect(slotAt(landscape.pages[1], 3, 0).imagePath, '/c/dfc-1-back.png');
 
         final landscapeShort = planner.plan(
           entries: entries,
@@ -353,7 +353,7 @@ void main() {
           ),
         );
         expect(
-          slotAt(landscapeShort.pages[1], 3, 0).imagePath,
+          slotAt(landscapeShort.pages[1], 0, 1).imagePath,
           '/c/dfc-1-back.png',
         );
       },
@@ -497,12 +497,12 @@ void main() {
       final front = plan.pages[0];
       expect(slotAt(front, 0, 0).bleedColor, BorderColor.white);
       expect(slotAt(front, 1, 0).bleedColor, BorderColor.black);
-      // A3 paysage, bord long : le miroir se fait sur les lignes.
+      // A3 paysage, bord long : comme un livre, miroir en colonnes (FT-040).
       final back = plan.pages[1];
-      expect(slotAt(back, 0, 2).imagePath, '/b.png');
-      expect(slotAt(back, 0, 2).bleedColor, BorderColor.black);
-      expect(slotAt(back, 1, 2).imagePath, '/c/dfc-1-back.png');
-      expect(slotAt(back, 1, 2).bleedColor, BorderColor.black);
+      expect(slotAt(back, 5, 0).imagePath, '/b.png');
+      expect(slotAt(back, 5, 0).bleedColor, BorderColor.black);
+      expect(slotAt(back, 4, 0).imagePath, '/c/dfc-1-back.png');
+      expect(slotAt(back, 4, 0).bleedColor, BorderColor.black);
     });
   });
 
