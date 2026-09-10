@@ -29,9 +29,10 @@ class EngineReady extends EngineStatus {
     required this.binaryPath,
     required this.modelsDir,
     required this.models,
+    required this.version,
   });
 
-  /// `realesrgan-ncnn-vulkan` embarqué à lancer.
+  /// `upscayl-bin` embarqué à lancer.
   final String binaryPath;
 
   /// Dossier passé en `-m`.
@@ -40,6 +41,10 @@ class EngineReady extends EngineStatus {
   /// Noms des modèles (`.param` sans extension), triés.
   final List<String> models;
 
+  /// Version du binaire (FT-035) : entre dans la clé du cache d'upscale pour
+  /// périmer les images produites par un moteur précédent.
+  final String version;
+
   @override
-  List<Object?> get props => [binaryPath, modelsDir, models];
+  List<Object?> get props => [binaryPath, modelsDir, models, version];
 }

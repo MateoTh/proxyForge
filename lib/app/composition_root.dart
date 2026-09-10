@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -44,9 +45,13 @@ Future<ForgeCubit> buildForgeCubit() async {
     client: client,
   );
   // FT-018 : images upscalées persistantes, par modèle et facteur.
+  // FT-035 : indexées aussi par version de moteur ; on purge en tâche de fond
+  // les images des versions périmées (dont l'ancienne arborescence sans
+  // segment de version) au démarrage.
   final upscaleCache = DiskUpscaleCache(
     directory: Directory(p.join(cacheRoot.path, 'upscaled')),
   );
+  unawaited(upscaleCache.pruneExcept(bundledEngineVersion));
   // FT-020/021/022 : jetons créés par les cartes, résolus sur le même gateway,
   // partagé par le pipeline et l'Aperçu.
   final tokenResolver = ScryfallTokenResolver(

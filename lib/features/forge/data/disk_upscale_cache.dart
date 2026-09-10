@@ -10,25 +10,39 @@ import '../domain/models/forge_settings.dart';
 import '../domain/ports/cache_inspector.dart';
 import '../domain/ports/upscale_cache.dart';
 
-/// `<directory>/<modèle>-x<facteur>/<clé>[-back].png` ; copie `.part` puis
-/// renommage (jamais de PNG tronqué), fichier vide = absent (FT-018).
+/// `<directory>/<version moteur>/<modèle>-x<facteur>/<clé>[-back].png` ; copie
+/// `.part` puis renommage (jamais de PNG tronqué), fichier vide = absent
+/// (FT-018). Le segment de version (FT-035) périme les images d'un binaire
+/// remplacé.
 class DiskUpscaleCache implements UpscaleCache, CacheInspector {
   const DiskUpscaleCache({required this.directory});
 
   final Directory directory;
 
-  File _file(CardKey key, FaceSide side, String model, Scale scale) => File(
-    p.join(directory.path, '$model-x${scale.factor}', cacheFileName(key, side)),
+  File _file(
+    CardKey key,
+    FaceSide side,
+    String engine,
+    String model,
+    Scale scale,
+  ) => File(
+    p.join(
+      directory.path,
+      engine,
+      '$model-x${scale.factor}',
+      cacheFileName(key, side),
+    ),
   );
 
   @override
   Future<String?> lookup(
     CardKey key,
     FaceSide side, {
+    required String engine,
     required String model,
     required Scale scale,
   }) async {
-    final file = _file(key, side, model, scale);
+    final file = _file(key, side, engine, model, scale);
     if (await file.exists() && await file.length() > 0) return file.path;
     return null;
   }
@@ -37,11 +51,12 @@ class DiskUpscaleCache implements UpscaleCache, CacheInspector {
   Future<String> store(
     CardKey key,
     FaceSide side, {
+    required String engine,
     required String model,
     required Scale scale,
     required String sourcePath,
   }) async {
-    final file = _file(key, side, model, scale);
+    final file = _file(key, side, engine, model, scale);
     await file.parent.create(recursive: true);
     final part = File('${file.path}.part');
     try {
@@ -78,6 +93,18 @@ class DiskUpscaleCache implements UpscaleCache, CacheInspector {
     if (!await directory.exists()) return;
     await for (final entity in directory.list(followLinks: false)) {
       await entity.delete(recursive: true);
+    }
+  }
+
+  /// Supprime les images des versions de moteur autres que [engine] (FT-035),
+  /// y compris l'ancienne arborescence FT-018 sans segment de version.
+  /// No-op si le cache n'existe pas encore.
+  Future<void> pruneExcept(String engine) async {
+    if (!await directory.exists()) return;
+    await for (final entity in directory.list(followLinks: false)) {
+      if (p.basename(entity.path) != engine) {
+        await entity.delete(recursive: true);
+      }
     }
   }
 }

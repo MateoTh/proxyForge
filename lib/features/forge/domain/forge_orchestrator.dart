@@ -398,6 +398,7 @@ class _Run {
       final hit = await o.upscaleCache.lookup(
         key,
         side,
+        engine: engine.version,
         model: model,
         scale: scale,
       );
@@ -463,6 +464,7 @@ class _Run {
       upscaled[(key, side)] = await o.upscaleCache.store(
         key,
         side,
+        engine: engine.version,
         model: model,
         scale: scale,
         sourcePath: out,

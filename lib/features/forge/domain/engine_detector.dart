@@ -26,6 +26,7 @@ class EngineDetector implements EngineLocator {
       binaryPath: e.binaryPath,
       modelsDir: e.modelsDir,
       models: await _models(e.modelsDir),
+      version: bundledEngineVersion,
     );
   }
 

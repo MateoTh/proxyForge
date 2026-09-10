@@ -169,49 +169,45 @@ void main() {
     );
   });
 
-  test(
-    'AC-3 - pruneExcept drops other engine versions and the legacy layout, '
-    'keeps the current version',
-    () async {
-      final root = Directory(p.join(dir.path, 'upscaled'));
-      final cache = DiskUpscaleCache(directory: root);
-      final source = File(p.join(dir.path, 'out.png'))
-        ..writeAsBytesSync([1]);
+  test('AC-3 - pruneExcept drops other engine versions and the legacy layout, '
+      'keeps the current version', () async {
+    final root = Directory(p.join(dir.path, 'upscaled'));
+    final cache = DiskUpscaleCache(directory: root);
+    final source = File(p.join(dir.path, 'out.png'))..writeAsBytesSync([1]);
 
-      await cache.store(
-        bolt,
-        FaceSide.front,
-        engine: 'engine-new',
-        model: 'm',
-        scale: Scale.x2,
-        sourcePath: source.path,
-      );
-      await cache.store(
-        bolt,
-        FaceSide.front,
-        engine: 'engine-old',
-        model: 'm',
-        scale: Scale.x2,
-        sourcePath: source.path,
-      );
-      // Ancienne arborescence FT-018 (sans segment de version).
-      final legacy = Directory(p.join(root.path, 'm-x2'))
-        ..createSync(recursive: true);
-      File(p.join(legacy.path, '2ed-162.png')).writeAsBytesSync([1]);
+    await cache.store(
+      bolt,
+      FaceSide.front,
+      engine: 'engine-new',
+      model: 'm',
+      scale: Scale.x2,
+      sourcePath: source.path,
+    );
+    await cache.store(
+      bolt,
+      FaceSide.front,
+      engine: 'engine-old',
+      model: 'm',
+      scale: Scale.x2,
+      sourcePath: source.path,
+    );
+    // Ancienne arborescence FT-018 (sans segment de version).
+    final legacy = Directory(p.join(root.path, 'm-x2'))
+      ..createSync(recursive: true);
+    File(p.join(legacy.path, '2ed-162.png')).writeAsBytesSync([1]);
 
-      await cache.pruneExcept('engine-new');
+    await cache.pruneExcept('engine-new');
 
-      expect(Directory(p.join(root.path, 'engine-new')).existsSync(), isTrue);
-      expect(Directory(p.join(root.path, 'engine-old')).existsSync(), isFalse);
-      expect(legacy.existsSync(), isFalse);
+    expect(Directory(p.join(root.path, 'engine-new')).existsSync(), isTrue);
+    expect(Directory(p.join(root.path, 'engine-old')).existsSync(), isFalse);
+    expect(legacy.existsSync(), isFalse);
 
-      // Cache absent : no-op, pas d'exception.
-      final absent = DiskUpscaleCache(
-        directory: Directory(p.join(dir.path, 'absent')),
-      );
-      await absent.pruneExcept('x');
-    },
-  );
+    // Cache absent : no-op, pas d'exception.
+    final absent = DiskUpscaleCache(
+      directory: Directory(p.join(dir.path, 'absent')),
+    );
+    await absent.pruneExcept('x');
+  });
 
   test('AC-6 - stats counts recursively, clear empties', () async {
     final root = Directory(p.join(dir.path, 'upscaled'));
