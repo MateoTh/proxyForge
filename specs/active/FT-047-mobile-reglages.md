@@ -1,7 +1,7 @@
 ---
 id: FT-047
 title: "Mobile — Réglages plein écran (Deck · Installation)"
-status: approved
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-044 (`settingsOpen` sans écran → écran plein), FT-032 (Réglage
 created: 2026-09-11
 updated: 2026-09-11
 started: 2026-09-11
-completed:
+completed: 2026-09-11
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P7
 ---
 
 # FT-047 : Mobile — Réglages
@@ -115,13 +115,13 @@ feuille d'options construite avec les composants de la maquette.
 
 ## Critères d'acceptation
 
-- [ ] AC-1 : Quand `settingsOpen` est vrai, `MobileForgePage` rend la page Réglages à la place de l'écran de phase : en-tête « Réglages » + chevron (→ `closeSettings`), onglets Deck (défaut) / Installation qui basculent le contenu.
-- [ ] AC-2 : Deck · Impression : « Papier » montre `paper.label` et ouvre la feuille d'options (choisir « Letter » → `setPaper(letter)`) ; « Fond perdu » montre `bleedValueLabel` et ouvre sa feuille (choisir « 2 mm » → `setBleed(mm2)`) ; l'interrupteur « Recto-verso » reflète `duplex != off` et appelle `setDuplex(off)` / `setDuplex(longEdge)` ; la note suit `duplexNote`.
-- [ ] AC-3 : Deck · Image du dos : cinq tuiles, sélection selon `PrintSettings` ; taps → `chooseBackPreset`, `clearBackImage`, `chooseBackImage` ; groupe atténué (opacité .5) et inerte quand `duplex == off`.
-- [ ] AC-4 : Installation : « Enregistrer les PDF dans » + `outputDirLabel`, sans chevron ; « Images Scryfall » + `cacheSummary` ; « Vider » → `clearCache()` ; carte Upscale avec la copy figée.
-- [ ] AC-5 : Aucun bloc retiré n'est rendu : pas de « ZIP », « Suffixe », « Proposer l'impression », « Repères de coupe ».
-- [ ] AC-6 : Repos → « Sortie » / « Recto-verso » / engrenage appellent `openSettings()` (déjà FT-044) et la page Réglages apparaît quand l'état passe `settingsOpen`.
-- [ ] AC-7 : `bleedValueLabel`, `duplexNote`, `outputDirLabel`, `cacheSummary` sont purs et testés ; `flutter analyze` propre, `flutter test` vert, `dart format` sans diff.
+- [x] AC-1 : Quand `settingsOpen` est vrai, `MobileForgePage` rend la page Réglages à la place de l'écran de phase : en-tête « Réglages » + chevron (→ `closeSettings`), onglets Deck (défaut) / Installation qui basculent le contenu.
+- [x] AC-2 : Deck · Impression : « Papier » montre `paper.label` et ouvre la feuille d'options (choisir « Letter » → `setPaper(letter)`) ; « Fond perdu » montre `bleedValueLabel` et ouvre sa feuille (choisir « 2 mm » → `setBleed(mm2)`) ; l'interrupteur « Recto-verso » reflète `duplex != off` et appelle `setDuplex(off)` / `setDuplex(longEdge)` ; la note suit `duplexNote`.
+- [x] AC-3 : Deck · Image du dos : cinq tuiles, sélection selon `PrintSettings` ; taps → `chooseBackPreset`, `clearBackImage`, `chooseBackImage` ; groupe atténué (opacité .5) et inerte quand `duplex == off`.
+- [x] AC-4 : Installation : « Enregistrer les PDF dans » + `outputDirLabel`, sans chevron ; « Images Scryfall » + `cacheSummary` ; « Vider » → `clearCache()` ; carte Upscale avec la copy figée.
+- [x] AC-5 : Aucun bloc retiré n'est rendu : pas de « ZIP », « Suffixe », « Proposer l'impression », « Repères de coupe ».
+- [x] AC-6 : Repos → « Sortie » / « Recto-verso » / engrenage appellent `openSettings()` (déjà FT-044) et la page Réglages apparaît quand l'état passe `settingsOpen`.
+- [x] AC-7 : `bleedValueLabel`, `duplexNote`, `outputDirLabel`, `cacheSummary` sont purs et testés ; `flutter analyze` propre, `flutter test` vert, `dart format` sans diff.
 
 ## Cible de convergence
 
@@ -242,17 +242,31 @@ Feature: MobileForgePage — Réglages
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
-- [ ] Design canonique figé ou `N/A`
-- [ ] QA exécutée
+- [x] `dart format .`
+- [x] `flutter analyze`
+- [x] `flutter test`
+- [x] Design canonique figé (`refs/mobile/` rangées 7, 8 ; blocs retirés consignés)
+- [x] QA exécutée
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-09-11 | **GO** | Aucun. Ajustements de test en P5 : les tuiles de dos portent un squelette animé en boucle tant que l'asset n'est pas décodé (`pumpAndSettle` remplacé par deux `pump`) ; la tuile « Personnalisée » dépasse l'écran (défilement avant le tap). Deux questions restent ouvertes pour l'utilisateur : interrupteur « Repères de coupe », nommage des dos. | `ae7feae` |
+
+```
+$ dart format .
+Formatted 211 files (0 changed)
+
+$ flutter analyze
+No issues found! (ran in 3.7s)
+
+$ flutter test
+00:08 +457: All tests passed!
+```
+
+Nouveaux tests : `mobile_formats_test.dart` (+4), `mobile_settings_test.dart` (9).
+Suite : 444 → 457 tests.
 
 ## Hors scope
 
