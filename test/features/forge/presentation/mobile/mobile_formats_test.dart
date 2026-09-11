@@ -14,13 +14,16 @@ void main() {
   );
 
   group('FT-044 AC-4 — mobileStepTitle', () {
-    test('AC-4 - the output step is « Construction du PDF », others unchanged', () {
-      expect(mobileStepTitle(ForgeStep.parse), 'Parsing de la decklist');
-      expect(mobileStepTitle(ForgeStep.resolve), 'Résolution Scryfall');
-      expect(mobileStepTitle(ForgeStep.download), 'Téléchargement');
-      expect(mobileStepTitle(ForgeStep.upscale), 'Upscale');
-      expect(mobileStepTitle(ForgeStep.zip), 'Construction du PDF');
-    });
+    test(
+      'AC-4 - the output step is « Construction du PDF », others unchanged',
+      () {
+        expect(mobileStepTitle(ForgeStep.parse), 'Parsing de la decklist');
+        expect(mobileStepTitle(ForgeStep.resolve), 'Résolution Scryfall');
+        expect(mobileStepTitle(ForgeStep.download), 'Téléchargement');
+        expect(mobileStepTitle(ForgeStep.upscale), 'Upscale');
+        expect(mobileStepTitle(ForgeStep.zip), 'Construction du PDF');
+      },
+    );
   });
 
   group('FT-044 AC-4 — runSummaryDetail', () {
@@ -43,7 +46,10 @@ void main() {
 
   group('FT-044 AC-4 — bandDetail', () {
     test('AC-4 - strips the parenthetical', () {
-      expect(bandDetail('41 / 64 images (23 depuis le cache)'), '41 / 64 images');
+      expect(
+        bandDetail('41 / 64 images (23 depuis le cache)'),
+        '41 / 64 images',
+      );
     });
 
     test('AC-4 - leaves a detail without parenthesis untouched', () {
@@ -57,7 +63,9 @@ void main() {
       expect(outputRowValue(mobile), 'PDF · A4');
       expect(
         outputRowValue(
-          mobile.copyWith(print: mobile.print.copyWith(paper: PaperSize.letter)),
+          mobile.copyWith(
+            print: mobile.print.copyWith(paper: PaperSize.letter),
+          ),
         ),
         'PDF · Letter',
       );

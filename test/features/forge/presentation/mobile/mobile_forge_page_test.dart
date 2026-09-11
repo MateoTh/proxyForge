@@ -131,35 +131,37 @@ void main() {
   setUp(TestWidgetsFlutterBinding.ensureInitialized);
 
   group('FT-044 AC-1 — Repos', () {
-    testWidgets('AC-1 - Idle without decklist shows the form, Forger disabled', (
-      tester,
-    ) async {
-      await _pump(tester, _idle);
+    testWidgets(
+      'AC-1 - Idle without decklist shows the form, Forger disabled',
+      (tester) async {
+        await _pump(tester, _idle);
 
-      expect(find.text('proxyforge'), findsOneWidget);
-      expect(find.byKey(MobileKeys.settingsButton), findsOneWidget);
-      expect(find.text('DECKLIST'), findsOneWidget);
-      expect(find.text('Coller'), findsOneWidget);
-      expect(find.byKey(MobileKeys.decklistField), findsOneWidget);
-      expect(find.text('Sortie'), findsOneWidget);
-      expect(find.text('Recto-verso'), findsOneWidget);
-      expect(find.text('Jetons'), findsOneWidget);
-      expect(find.textContaining('Impression en'), findsOneWidget);
-      expect(find.text('Forger'), findsOneWidget);
-      expect(_isEnabled(tester, find.text('Forger')), isFalse);
-    });
+        expect(find.text('proxyforge'), findsOneWidget);
+        expect(find.byKey(MobileKeys.settingsButton), findsOneWidget);
+        expect(find.text('DECKLIST'), findsOneWidget);
+        expect(find.text('Coller'), findsOneWidget);
+        expect(find.byKey(MobileKeys.decklistField), findsOneWidget);
+        expect(find.text('Sortie'), findsOneWidget);
+        expect(find.text('Recto-verso'), findsOneWidget);
+        expect(find.text('Jetons'), findsOneWidget);
+        expect(find.textContaining('Impression en'), findsOneWidget);
+        expect(find.text('Forger'), findsOneWidget);
+        expect(_isEnabled(tester, find.text('Forger')), isFalse);
+      },
+    );
 
     testWidgets('AC-1 - A pasted decklist fills the field and enables Forger', (
       tester,
     ) async {
       await _pump(tester, _pasted);
 
-      expect(
-        tester.widget<TextField>(find.byKey(MobileKeys.decklistField))
-            .controller!
-            .text,
-        _deck,
+      final field = tester.widget<TextField>(
+        find.descendant(
+          of: find.byKey(MobileKeys.decklistField),
+          matching: find.byType(TextField),
+        ),
       );
+      expect(field.controller!.text, _deck);
       expect(_isEnabled(tester, find.text('Forger')), isTrue);
     });
 

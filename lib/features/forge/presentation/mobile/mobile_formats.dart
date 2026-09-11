@@ -1,0 +1,62 @@
+import '../../domain/models/forge_settings.dart';
+import '../../domain/models/print_settings.dart';
+import '../cubit/forge_state.dart';
+import '../formats.dart';
+
+// Copy et formats propres aux écrans mobiles (FT-044, maquette refs/mobile).
+// Tout ce qui est identique au desktop vient de `formats.dart`.
+
+const String decklistSectionLabel = 'DECKLIST';
+const String pasteLabel = 'Coller';
+const String forgeLabel = 'Forger';
+const String cancelLabel = 'Annuler';
+const String retryLabel = 'Réessayer';
+const String editDecklistLabel = 'Modifier la decklist';
+const String rowOutputLabel = 'Sortie';
+const String rowBackLabel = 'Recto-verso';
+const String rowTokensLabel = 'Jetons';
+
+/// Valeur fixe de la ligne « Jetons » tant que l'écran Jetons n'existe pas
+/// (FT-048).
+const String tokensRowValue = 'Détection auto';
+
+/// Note sous les lignes de réglage : la taille est rendue en mono.
+const String mobileUpscaleNoteLead = 'Impression en ';
+const String mobileUpscaleNoteSize = '745×1040';
+const String mobileUpscaleNoteTail =
+    ' — l’upscale ×2 à ×4 se fait sur proxyforge Desktop.';
+
+/// Aide de l'écran En cours (lue comme « dans l'app », décision 2026-09-11).
+const String mobileRunningHelp =
+    'Vous pouvez quitter cet écran, la forge continue en arrière-plan.';
+
+/// Titres d'étape : seule l'étape de sortie change (un seul PDF sur mobile).
+String mobileStepTitle(ForgeStep step) =>
+    step == ForgeStep.zip ? 'Construction du PDF' : stepTitle(step);
+
+/// « 68 lignes, 71 cartes · PDF A4 recto-verso ».
+String runSummaryDetail(RunSummary summary, ForgeSettings settings) {
+  final duplex = settings.print.duplex == Duplex.off ? '' : ' recto-verso';
+  return '${parseDetail(summary.lineCount, summary.cardCount)} · '
+      '${outputLabel(settings.output)} ${settings.print.paper.label}$duplex';
+}
+
+/// Détail du bandeau : le détail de l'étape sans sa parenthèse
+/// (« 41 / 64 images (23 depuis le cache) » → « 41 / 64 images »).
+String bandDetail(String detail) {
+  final i = detail.indexOf(' (');
+  return i < 0 ? detail : detail.substring(0, i);
+}
+
+/// « PDF · A4 ».
+String outputRowValue(ForgeSettings settings) =>
+    '${outputLabel(settings.output)} · ${settings.print.paper.label}';
+
+/// Ligne « Recto-verso » : désactivé, dos intégré, image personnalisée, rien.
+String backRowValue(PrintSettings print) {
+  if (print.duplex == Duplex.off) return 'Désactivé';
+  final preset = print.backPreset;
+  if (preset != null) return 'Dos ${preset.label}';
+  if (print.backImagePath != null) return 'Dos personnalisé';
+  return 'Sans image de dos';
+}

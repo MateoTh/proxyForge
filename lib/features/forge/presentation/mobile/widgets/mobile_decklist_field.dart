@@ -1,0 +1,88 @@
+import 'package:flutter/material.dart';
+
+import '../../theme/forge_colors.dart';
+import '../../theme/forge_text.dart';
+import '../../widgets/drop_zone.dart' show DecklistField;
+
+/// Champ decklist mobile (maquette : 210 px, bordure `bd`, radius 12, fond
+/// `sf`, `padding 12 14`, mono 13 / 1.6, texte `fg2`, placeholder `fg4`).
+/// Contrôlé par `state.input.text`, comme le champ desktop.
+class MobileDecklistField extends StatefulWidget {
+  const MobileDecklistField({
+    super.key,
+    required this.text,
+    required this.onChanged,
+    this.focusNode,
+    this.height = 210,
+  });
+
+  final String text;
+  final ValueChanged<String> onChanged;
+  final FocusNode? focusNode;
+  final double height;
+
+  @override
+  State<MobileDecklistField> createState() => _MobileDecklistFieldState();
+}
+
+class _MobileDecklistFieldState extends State<MobileDecklistField> {
+  late final TextEditingController _controller = TextEditingController(
+    text: widget.text,
+  );
+
+  @override
+  void didUpdateWidget(MobileDecklistField old) {
+    super.didUpdateWidget(old);
+    if (widget.text != _controller.text) {
+      _controller.value = TextEditingValue(
+        text: widget.text,
+        selection: TextSelection.collapsed(offset: widget.text.length),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ForgeColors.of(context);
+    OutlineInputBorder border(Color color, double width) => OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: BorderSide(color: color, width: width),
+    );
+    return SizedBox(
+      height: widget.height,
+      child: TextField(
+        controller: _controller,
+        focusNode: widget.focusNode,
+        onChanged: widget.onChanged,
+        maxLines: null,
+        expands: true,
+        textAlignVertical: TextAlignVertical.top,
+        keyboardType: TextInputType.multiline,
+        autocorrect: false,
+        enableSuggestions: false,
+        style: ForgeText.mono(13, color: c.fg2, height: 1.6),
+        cursorColor: c.pr,
+        decoration: InputDecoration(
+          isDense: true,
+          filled: true,
+          fillColor: c.sf,
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: 12,
+          ),
+          hintText: DecklistField.placeholder,
+          hintStyle: ForgeText.mono(13, color: c.fg4, height: 1.6),
+          hintMaxLines: 3,
+          enabledBorder: border(c.bd, 1),
+          focusedBorder: border(c.pr, 1.5),
+        ),
+      ),
+    );
+  }
+}
