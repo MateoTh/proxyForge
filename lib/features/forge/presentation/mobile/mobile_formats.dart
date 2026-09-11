@@ -29,9 +29,11 @@ const String mobileUpscaleNoteSize = '745×1040';
 const String mobileUpscaleNoteTail =
     ' — l’upscale ×2 à ×4 se fait sur proxyforge Desktop.';
 
-/// Aide de l'écran En cours (lue comme « dans l'app », décision 2026-09-11).
+/// Aide de l'écran En cours. La copy d'origine promettait un travail en
+/// arrière-plan : c'est faux (iOS suspend l'app en ~30 s, et Android sans
+/// service au premier plan la suspend aussi). Corrigée le 2026-09-11.
 const String mobileRunningHelp =
-    'Vous pouvez quitter cet écran, la forge continue en arrière-plan.';
+    'Gardez l’application ouverte jusqu’à la fin de la forge.';
 
 /// Titres d'étape : seule l'étape de sortie change (un seul PDF sur mobile).
 String mobileStepTitle(ForgeStep step) =>

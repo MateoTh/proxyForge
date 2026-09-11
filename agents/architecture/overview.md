@@ -59,6 +59,15 @@ via la feuille système : port `Sharer`, adaptateur `SharePlusSharer`
 `ForgeCubit` est partagé ; `sharePdf()` / `shareDecklist()` sont des no-op
 sans port (desktop).
 
+**Pas de travail en arrière-plan** (corrigé le 2026-09-11) : EN-001 / FT-046
+avaient gardé la copy « la forge continue en arrière-plan » en la lisant
+« dans l'app ». C'est faux : iOS suspend l'app une trentaine de secondes
+après son passage en arrière-plan, et Android la suspend aussi sans service
+au premier plan — le pipeline s'arrête dans les deux cas. L'écran En cours
+dit donc « Gardez l'application ouverte jusqu'à la fin de la forge ».
+Une notification de progression exigerait un foreground service (Android) et
+une Live Activity (iOS, sans résoudre la suspension) : **non retenu**.
+
 Clean Architecture **légère** : pas de use cases génériques, pas de repos
 abstraits « au cas où ». Les ports du domaine sont ceux dont l'orchestrateur a
 besoin, pas plus.

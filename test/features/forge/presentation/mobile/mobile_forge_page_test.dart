@@ -279,7 +279,9 @@ void main() {
       expect(find.byKey(MobileKeys.stepRow(ForgeStep.upscale)), findsNothing);
       expect(find.text('64 cartes uniques, lot 1/1'), findsOneWidget);
       expect(
-        find.textContaining('la forge continue en arrière-plan'),
+        // Corrigé : quitter l'app suspend le pipeline (iOS, et Android sans
+        // service au premier plan) — la copy ne promet plus l'arrière-plan.
+        find.text('Gardez l’application ouverte jusqu’à la fin de la forge.'),
         findsOneWidget,
       );
 
