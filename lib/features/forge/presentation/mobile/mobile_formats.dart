@@ -1,3 +1,4 @@
+import '../../domain/models/cache_stats.dart';
 import '../../domain/models/forge_settings.dart';
 import '../../domain/models/print_plan.dart';
 import '../../domain/models/print_settings.dart';
@@ -155,3 +156,54 @@ ForgeWarnings mobileWarnings(ForgeWarnings w) => ForgeWarnings(
 
 /// « Slaughter Specialist — carte ignorée » (pas de ZIP sur mobile).
 String ignoredCardLabel(String name) => '$name — carte ignorée';
+
+// --- Réglages (FT-047, maquette refs/mobile rangées 7 et 8) -----------------
+
+const String settingsTitle = 'Réglages';
+const String printGroupTitle = 'IMPRESSION';
+const String backGroupTitle = 'IMAGE DU DOS';
+const String filesGroupTitle = 'FICHIERS';
+const String cacheGroupTitle = 'CACHE';
+const String upscaleGroupTitle = 'UPSCALE';
+const String paperRowLabel = 'Papier';
+const String bleedRowLabel = 'Fond perdu';
+const String duplexRowLabel = 'Recto-verso';
+const String outputDirRowLabel = 'Enregistrer les PDF dans';
+const String cacheRowLabel = 'Images Scryfall';
+const String clearCacheLabel = 'Vider';
+const String cacheUnknownLabel = 'Inconnu';
+const String duplexOnNote =
+    'Les versos sont imprimés sur la page suivante, en miroir horizontal '
+    'pour l’alignement.';
+const String mobileUpscaleSettingsLead =
+    'Indisponible sur mobile. Les images sont imprimées en ';
+const String mobileUpscaleSettingsTail =
+    ' ; l’upscale ×2 à ×4 reste réservé à proxyforge Desktop.';
+
+/// « 3 mm », « 0 mm ».
+String bleedValueLabel(Bleed bleed) => '${bleed.mm.toInt()} mm';
+
+/// Note du groupe Impression : recto-verso (miroir) ou désactivé.
+String duplexNote(Duplex duplex) =>
+    duplex == Duplex.off ? backImageHelpNoDuplex : duplexOnNote;
+
+/// Deux derniers segments du dossier de sortie (« Documents/proxyforge »).
+String outputDirLabel(String path) {
+  final parts = path
+      .split(RegExp(r'[\\/]'))
+      .where((s) => s.isNotEmpty)
+      .toList();
+  if (parts.isEmpty) return path;
+  return parts.length == 1
+      ? parts.single
+      : parts.sublist(parts.length - 2).join('/');
+}
+
+/// « 312 Mo · 412 images » ; « Inconnu » sans état.
+String cacheSummary(CacheStats? cache) {
+  if (cache == null) return cacheUnknownLabel;
+  final images = cache.imageCount == 1
+      ? '1 image'
+      : '${cache.imageCount} images';
+  return '${formatBytes(cache.bytes)} · $images';
+}

@@ -22,8 +22,7 @@ class MockForgeCubit extends MockCubit<ForgeState> implements ForgeCubit {}
 const _phone = Size(402, 874);
 
 const _settings = ForgeSettings(
-  outputDir:
-      '/data/user/0/dev.thiebaultmateo.proxyforge/app_flutter/Documents/proxyforge',
+  outputDir: '/data/user/0/dev.thiebaultmateo.proxyforge/app_flutter/Documents/proxyforge',
   skipUpscale: true,
   output: OutputKind.pdf,
   print: PrintSettings(
@@ -69,9 +68,20 @@ Future<MockForgeCubit> _pump(WidgetTester tester, ForgeState state) async {
   return cubit;
 }
 
+/// Les tuiles de dos portent un squelette animé en boucle tant que l'asset
+/// n'est pas décodé : `pumpAndSettle` ne rendrait jamais la main.
+Future<void> _settle(WidgetTester tester) async {
+  // Une frame pour monter la route / le widget, une autre pour finir ses
+  // animations (feuille modale : 250 ms).
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 400));
+}
+
 Future<void> _tapInstallation(WidgetTester tester) async {
-  await tester.tap(find.byKey(MobileKeys.settingsTab(SettingsTab.installation)));
-  await tester.pumpAndSettle();
+  await tester.tap(
+    find.byKey(MobileKeys.settingsTab(SettingsTab.installation)),
+  );
+  await _settle(tester);
 }
 
 void main() {
@@ -119,17 +129,23 @@ void main() {
       expect(find.text('1 mm'), findsOneWidget);
 
       await tester.tap(find.byKey(MobileKeys.rowPaper));
-      await tester.pumpAndSettle();
-      expect(find.byKey(MobileKeys.paperOption(PaperSize.letter)), findsOneWidget);
+      await _settle(tester);
+      expect(
+        find.byKey(MobileKeys.paperOption(PaperSize.letter)),
+        findsOneWidget,
+      );
       await tester.tap(find.byKey(MobileKeys.paperOption(PaperSize.letter)));
-      await tester.pumpAndSettle();
+      await _settle(tester);
       verify(() => cubit.setPaper(PaperSize.letter)).called(1);
-      expect(find.byKey(MobileKeys.paperOption(PaperSize.letter)), findsNothing);
+      expect(
+        find.byKey(MobileKeys.paperOption(PaperSize.letter)),
+        findsNothing,
+      );
 
       await tester.tap(find.byKey(MobileKeys.rowBleed));
-      await tester.pumpAndSettle();
+      await _settle(tester);
       await tester.tap(find.byKey(MobileKeys.bleedOption(Bleed.mm2)));
-      await tester.pumpAndSettle();
+      await _settle(tester);
       verify(() => cubit.setBleed(Bleed.mm2)).called(1);
     });
 
@@ -139,7 +155,9 @@ void main() {
       final cubit = await _pump(tester, _open);
 
       expect(
-        tester.widget<CupertinoSwitch>(find.byKey(MobileKeys.duplexSwitch)).value,
+        tester
+            .widget<CupertinoSwitch>(find.byKey(MobileKeys.duplexSwitch))
+            .value,
         isTrue,
       );
       expect(
@@ -157,7 +175,9 @@ void main() {
       final cubit = await _pump(tester, _duplexOff);
 
       expect(
-        tester.widget<CupertinoSwitch>(find.byKey(MobileKeys.duplexSwitch)).value,
+        tester
+            .widget<CupertinoSwitch>(find.byKey(MobileKeys.duplexSwitch))
+            .value,
         isFalse,
       );
       expect(find.text(backImageHelpNoDuplex), findsOneWidget);
@@ -190,6 +210,12 @@ void main() {
       verify(() => cubit.chooseBackPreset(BackPreset.proxy)).called(1);
       await tester.tap(find.byKey(MobileKeys.backTileNone));
       verify(cubit.clearBackImage).called(1);
+      // La tuile Personnalisée dépasse l'écran : on fait défiler la liste.
+      await tester.drag(
+        find.byKey(MobileKeys.backTile(BackPreset.proxy)),
+        const Offset(-250, 0),
+      );
+      await _settle(tester);
       await tester.tap(find.byKey(MobileKeys.backTileCustom));
       verify(cubit.chooseBackImage).called(1);
     });
@@ -227,10 +253,12 @@ void main() {
       expect(
         tester
             .widget<Opacity>(
-              find.ancestor(
-                of: find.byKey(MobileKeys.backTile(BackPreset.proxy)),
-                matching: find.byType(Opacity),
-              ).first,
+              find
+                  .ancestor(
+                    of: find.byKey(MobileKeys.backTile(BackPreset.proxy)),
+                    matching: find.byType(Opacity),
+                  )
+                  .first,
             )
             .opacity,
         0.5,
@@ -247,7 +275,10 @@ void main() {
       expect(find.text('Enregistrer les PDF dans'), findsOneWidget);
       expect(find.text('Documents/proxyforge'), findsOneWidget);
       expect(find.text('Images Scryfall'), findsOneWidget);
-      expect(find.text('${formatBytes(1300000000)} · 412 images'), findsOneWidget);
+      expect(
+        find.text('${formatBytes(1300000000)} · 412 images'),
+        findsOneWidget,
+      );
       expect(find.textContaining('Indisponible sur mobile'), findsOneWidget);
       expect(find.textContaining('via Upscayl'), findsNothing);
 

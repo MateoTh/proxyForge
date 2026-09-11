@@ -10,6 +10,7 @@ import 'screens/mobile_done_screen.dart';
 import 'screens/mobile_home_screen.dart';
 import 'screens/mobile_preview_screen.dart';
 import 'screens/mobile_running_screen.dart';
+import 'screens/mobile_settings_screen.dart';
 
 /// Page mobile (FT-044) : une pile d'écrans choisie par `ForgePhase`, le
 /// même `ForgeCubit` que le desktop. Sur mobile, **Forger** depuis Repos
@@ -47,6 +48,22 @@ class MobileForgePage extends StatelessWidget {
   }
 
   Widget _screen(ForgeState state, ForgeCubit cubit) {
+    // FT-047 : les Réglages sont une page plein écran qui remplace l'écran
+    // de phase tant qu'ils sont ouverts (jamais pendant un run : le Cubit
+    // refuse `openSettings` en `running`).
+    if (state.settingsOpen) {
+      return MobileSettingsScreen(
+        state: state,
+        onBack: cubit.closeSettings,
+        onPaper: cubit.setPaper,
+        onBleed: cubit.setBleed,
+        onDuplex: cubit.setDuplex,
+        onBackPreset: cubit.chooseBackPreset,
+        onBackImage: cubit.chooseBackImage,
+        onClearBack: cubit.clearBackImage,
+        onClearCache: cubit.clearCache,
+      );
+    }
     switch (state.phase) {
       case ForgePhase.idle:
       case ForgePhase.failed:

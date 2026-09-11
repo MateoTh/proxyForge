@@ -277,7 +277,10 @@ void main() {
         'pour l’alignement.',
       );
       expect(duplexNote(Duplex.shortEdge), duplexNote(Duplex.longEdge));
-      expect(duplexNote(Duplex.off), 'Sans recto-verso, aucun verso n’est imprimé.');
+      expect(
+        duplexNote(Duplex.off),
+        'Sans recto-verso, aucun verso n’est imprimé.',
+      );
     });
 
     test('AC-7 - outputDirLabel keeps the last two segments', () {
@@ -288,7 +291,10 @@ void main() {
         'Documents/proxyforge',
       );
       expect(outputDirLabel('/proxyforge'), 'proxyforge');
-      expect(outputDirLabel(r'C:\Users\me\Documents\proxyforge'), 'Documents/proxyforge');
+      expect(
+        outputDirLabel(r'C:\Users\me\Documents\proxyforge'),
+        'Documents/proxyforge',
+      );
     });
 
     test('AC-7 - cacheSummary', () {

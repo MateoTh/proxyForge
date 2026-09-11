@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../../domain/models/deck_entry.dart';
+import '../../domain/models/print_settings.dart';
 import '../cubit/forge_state.dart';
 
 /// Clés stables des écrans mobiles (FT-044) pour les tests widget.
@@ -41,4 +42,22 @@ abstract final class MobileKeys {
   static const warningsRow = Key('mobile.done.warnings');
 
   static Key pageThumb(int index) => Key('mobile.done.page.$index');
+
+  // FT-047 — Réglages
+  static const settingsBack = Key('mobile.settings.back');
+  static const rowPaper = Key('mobile.settings.paper');
+  static const rowBleed = Key('mobile.settings.bleed');
+  static const duplexSwitch = Key('mobile.settings.duplex');
+  static const backTileNone = Key('mobile.settings.back.none');
+  static const backTileCustom = Key('mobile.settings.back.custom');
+  static const clearCacheButton = Key('mobile.settings.clearCache');
+
+  static Key settingsTab(SettingsTab tab) =>
+      Key('mobile.settings.tab.${tab.name}');
+  static Key backTile(BackPreset preset) =>
+      Key('mobile.settings.back.${preset.name}');
+  static Key paperOption(PaperSize paper) =>
+      Key('mobile.settings.paper.${paper.name}');
+  static Key bleedOption(Bleed bleed) =>
+      Key('mobile.settings.bleed.${bleed.name}');
 }
