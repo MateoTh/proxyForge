@@ -1,7 +1,7 @@
 ---
 id: FT-049
 title: "Mobile — retours v1 : Visualiser les cartes, écran Jetons autonome (style, recto-verso), Copier la decklist actualisée"
-status: approved
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-044 (pied de Repos, Forger lance la forge), FT-048 (écran Jetons r
 created: 2026-09-11
 updated: 2026-09-11
 started: 2026-09-11
-completed:
+completed: 2026-09-11
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P7
 ---
 
 # FT-049 : Mobile — retours utilisateur v1
@@ -106,15 +106,15 @@ decklist actualisée » avec confirmation.
 
 ## Critères d'acceptation
 
-- [ ] AC-1 : Repos montre « Visualiser les cartes » (→ `openPreview()`) au-dessus de « Forger » (→ `forge()`), tous deux désactivés sans decklist ; « Réessayer » de la carte d'erreur appelle `retry()`.
-- [ ] AC-2 : L'écran Jetons n'a plus de bandeau Cartes ; son chevron appelle `closePreview()`.
-- [ ] AC-3 : Le segmenté Simple face / Recto-verso reflète `tokenDuplex` et appelle `setTokenDuplex(true/false)`.
-- [ ] AC-4 : Chaque ligne porte une vignette (tap → `openCard(key)`) ; en recto-verso, la sous-ligne `tokenBackLabel` appelle `openBackPicker(key)` (inerte si `dfc` ou décoché) ; en simple face elle est absente.
-- [ ] AC-5 : Avec `backPicker` non nul, la feuille « Au dos de … » liste « Aucun — simple face » et les `backChoices` (coche sur la sélection, mention « au dos de … ») ; choisir appelle `setTokenBack(front, …)` puis `closeBackPicker()` ; le scrim appelle `closeBackPicker()`.
-- [ ] AC-6 : Avec `open` désignant un jeton, la feuille des impressions s'affiche sur l'écran Jetons ; choisir une variante appelle `selectVariant`.
-- [ ] AC-7 : Terminé : « Copier la decklist actualisée » écrit `input.text` dans le presse-papiers (`Clipboard.setData`) et affiche « Decklist copiée » ; « Partager la decklist » n'existe plus.
-- [ ] AC-8 : `tokenBackLabel` pur et testé ; `flutter analyze` propre, `flutter test` vert, `dart format` sans diff.
-- [ ] AC-9 : Dans la grille de l'Aperçu, une carte modifiée n'affiche **plus la coche** sur la tuile ; seul le point `pr` à côté du code la signale. La coche reste sur la variante courante de la feuille des impressions (retour utilisateur : « l'icône de validation qui reste sur la carte est bizarre »).
+- [x] AC-1 : Repos montre « Visualiser les cartes » (→ `openPreview()`) au-dessus de « Forger » (→ `forge()`), tous deux désactivés sans decklist ; « Réessayer » de la carte d'erreur appelle `retry()`.
+- [x] AC-2 : L'écran Jetons n'a plus de bandeau Cartes ; son chevron appelle `closePreview()`.
+- [x] AC-3 : Le segmenté Simple face / Recto-verso reflète `tokenDuplex` et appelle `setTokenDuplex(true/false)`.
+- [x] AC-4 : Chaque ligne porte une vignette (tap → `openCard(key)`) ; en recto-verso, la sous-ligne `tokenBackLabel` appelle `openBackPicker(key)` (inerte si `dfc` ou décoché) ; en simple face elle est absente.
+- [x] AC-5 : Avec `backPicker` non nul, la feuille « Au dos de … » liste « Aucun — simple face » et les `backChoices` (coche sur la sélection, mention « au dos de … ») ; choisir appelle `setTokenBack(front, …)` puis `closeBackPicker()` ; le scrim appelle `closeBackPicker()`.
+- [x] AC-6 : Avec `open` désignant un jeton, la feuille des impressions s'affiche sur l'écran Jetons ; choisir une variante appelle `selectVariant`.
+- [x] AC-7 : Terminé : « Copier la decklist actualisée » écrit `input.text` dans le presse-papiers (`Clipboard.setData`) et affiche « Decklist copiée » ; « Partager la decklist » n'existe plus.
+- [x] AC-8 : `tokenBackLabel` pur et testé ; `flutter analyze` propre, `flutter test` vert, `dart format` sans diff.
+- [x] AC-9 : Dans la grille de l'Aperçu, une carte modifiée n'affiche **plus la coche** sur la tuile ; seul le point `pr` à côté du code la signale. La coche reste sur la variante courante de la feuille des impressions (retour utilisateur : « l'icône de validation qui reste sur la carte est bizarre »).
 
 ## Cible de convergence
 
@@ -223,17 +223,31 @@ Feature: Terminé — copie
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
-- [ ] Design canonique figé ou `N/A`
-- [ ] QA exécutée
+- [x] `dart format .`
+- [x] `flutter analyze`
+- [x] `flutter test`
+- [x] Design : composition des composants figés de `refs/mobile/` (retours utilisateur, pas de nouvelle maquette)
+- [x] QA exécutée
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-09-11 | **GO** | Aucun. Ajustements de test : `CardKey` redéfinit `==` (pas de `Map` / `Set` constants). | `a77994e` |
+
+```
+$ dart format .
+Formatted 216 files (0 changed)
+
+$ flutter analyze
+No issues found!
+
+$ flutter test
+00:10 +480: All tests passed!
+```
+
+Tests : `mobile_forge_page_test.dart` (Forger → `forge`, +2), `mobile_tokens_test.dart` (refonte, 9), `mobile_done_test.dart` (+1 copie), `mobile_formats_test.dart` (+3 `tokenBackLabel`), `mobile_preview_test.dart` (coche absente).
+Suite : 472 → 480 tests.
 
 ## Hors scope
 
