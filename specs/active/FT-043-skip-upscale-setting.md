@@ -1,7 +1,7 @@
 ---
 id: FT-043
 title: "Réglage « Ne pas upscaler » — case persistante dans Réglages, raison distincte du warning"
-status: active
+status: done
 priority: medium
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-032 (Réglages v2), FT-014 (progression upscale), FT-018 (skip par 
 created: 2026-09-11
 updated: 2026-09-11
 started: 2026-09-11
-completed:
+completed: 2026-09-11
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P7
 ---
 
 # FT-043 : Réglage « Ne pas upscaler »
@@ -87,11 +87,11 @@ libellé, sans le habillage 32×32 spécifique au coin de tuile).
 
 ## Critères d'acceptation
 
-- [ ] AC-1 : `ForgeCubit.setSkipUpscale(bool)` bascule `settings.skipUpscale` dans les deux sens ; `continueWithoutUpscale()` reste équivalent à `setSkipUpscale(true)` (test existant `forge_cubit_test.dart` « AC-2 - Missing Upscayl blocks Forger… » inchangé).
-- [ ] AC-2 : `_upscale()` émet `UpscaleSkipped(reason: UpscaleSkipReason.skippedByUser)` dès que `settings.skipUpscale == true`, y compris moteur prêt + modèle connu ; sans `skipUpscale`, les raisons `notInstalled` / `failed` sont inchangées.
-- [ ] AC-3 : `upscaleSkippedLead(UpscaleSkipReason.skippedByUser)` renvoie le texte figé ci-dessus ; le panneau d'avertissements l'affiche sans changement de structure (section « Upscale ignoré » inchangée).
-- [ ] AC-4 : la case « Ne pas upscaler » apparaît dans Réglages → Installation → Moteur d'upscale, cochée/décochée selon `settings.skipUpscale`, activable même moteur prêt ; son aide est affichée en dessous.
-- [ ] AC-5 : le visuel de case à cocher extrait en widget partagé rend un pixel identique dans `token_section.dart` (tests jetons existants inchangés) et dans la nouvelle ligne de Réglages.
+- [x] AC-1 : `ForgeCubit.setSkipUpscale(bool)` bascule `settings.skipUpscale` dans les deux sens ; `continueWithoutUpscale()` reste équivalent à `setSkipUpscale(true)` (test existant `forge_cubit_test.dart` « AC-2 - Missing Upscayl blocks Forger… » inchangé).
+- [x] AC-2 : `_upscale()` émet `UpscaleSkipped(reason: UpscaleSkipReason.skippedByUser)` dès que `settings.skipUpscale == true`, y compris moteur prêt + modèle connu ; sans `skipUpscale`, les raisons `notInstalled` / `failed` sont inchangées.
+- [x] AC-3 : `upscaleSkippedLead(UpscaleSkipReason.skippedByUser)` renvoie le texte figé ci-dessus ; le panneau d'avertissements l'affiche sans changement de structure (section « Upscale ignoré » inchangée).
+- [x] AC-4 : la case « Ne pas upscaler » apparaît dans Réglages → Installation → Moteur d'upscale, cochée/décochée selon `settings.skipUpscale`, activable même moteur prêt ; son aide est affichée en dessous.
+- [x] AC-5 : le visuel de case à cocher extrait en widget partagé rend un pixel identique dans `token_section.dart` (tests jetons existants inchangés) et dans la nouvelle ligne de Réglages.
 
 ## Spécification technique
 
@@ -142,17 +142,39 @@ libellé, sans le habillage 32×32 spécifique au coin de tuile).
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
-- [ ] Design canonique figé ou `N/A` — voir Journal de pivot (réutilisation sans nouvel export)
-- [ ] QA exécutée
+- [x] `dart format .`
+- [x] `flutter analyze`
+- [x] `flutter test`
+- [x] Design canonique figé ou `N/A` — voir Journal de pivot (réutilisation sans nouvel export)
+- [x] QA exécutée (revue directe de l'implémentation, pas d'agent QA séparé pour ce chantier)
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|----------------------|-------------------|
-| | | | |
+| 2026-09-11 | GO | aucun — 5/5 AC, 369 tests verts (+5 depuis le rouge), analyze clean, build macOS vert (codes de sortie 0/0/0/0) ; non vérifié visuellement dans l'app (pas d'outil de capture macOS disponible dans cette session, seulement les tests de widget) | `015ce0b` |
+
+### Preuves collées
+
+```
+$ dart format . ; echo $?
+Formatted 159 files (3 changed) in 0.47 seconds.
+0
+$ flutter analyze ; echo $?
+No issues found! (ran in 4.7s)
+0
+$ flutter test --timeout 60s ; echo $?
+00:08 +369: All tests passed!
+0
+$ flutter build macos --debug ; echo $?
+✓ Built build/macos/Build/Products/Debug/proxyforge.app
+0
+```
+
+Rouge attesté avant le correctif : 204 tests verts, 4 fichiers de test ne
+compilant pas faute de `setSkipUpscale`, `UpscaleSkipReason.skippedByUser`
+et `ForgeKeys.settingsSkipUpscale` (erreurs de compilation ciblées, aucune
+autre régression).
 
 ## Hors scope
 
