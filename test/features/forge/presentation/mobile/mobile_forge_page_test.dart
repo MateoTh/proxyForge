@@ -402,28 +402,38 @@ void main() {
         )
         .color!;
 
-    testWidgets('AC-2 - Without a decklist the tokens row is greyed and inert', (
-      tester,
-    ) async {
-      final cubit = await _pump(tester, _idle);
+    testWidgets(
+      'AC-2 - Without a decklist the tokens row is greyed and inert',
+      (tester) async {
+        final cubit = await _pump(tester, _idle);
 
-      expect(colorOf(tester, MobileKeys.rowTokens, 'Jetons'), ForgeColors.light.fg4);
-      expect(
-        colorOf(tester, MobileKeys.rowTokens, 'Détection auto'),
-        ForgeColors.light.fg4,
-      );
-      expect(iconColorOf(tester, MobileKeys.rowTokens), ForgeColors.light.fg4);
+        expect(
+          colorOf(tester, MobileKeys.rowTokens, 'Jetons'),
+          ForgeColors.light.fg4,
+        );
+        expect(
+          colorOf(tester, MobileKeys.rowTokens, 'Détection auto'),
+          ForgeColors.light.fg4,
+        );
+        expect(
+          iconColorOf(tester, MobileKeys.rowTokens),
+          ForgeColors.light.fg4,
+        );
 
-      await tester.tap(find.byKey(MobileKeys.rowTokens));
-      verifyNever(() => cubit.openPreview(tokens: any(named: 'tokens')));
+        await tester.tap(find.byKey(MobileKeys.rowTokens));
+        verifyNever(() => cubit.openPreview(tokens: any(named: 'tokens')));
 
-      // Les Réglages restent accessibles sans decklist.
-      expect(colorOf(tester, MobileKeys.rowOutput, 'Sortie'), ForgeColors.light.fg1);
-      expect(
-        colorOf(tester, MobileKeys.rowBack, 'Recto-verso'),
-        ForgeColors.light.fg1,
-      );
-    });
+        // Les Réglages restent accessibles sans decklist.
+        expect(
+          colorOf(tester, MobileKeys.rowOutput, 'Sortie'),
+          ForgeColors.light.fg1,
+        );
+        expect(
+          colorOf(tester, MobileKeys.rowBack, 'Recto-verso'),
+          ForgeColors.light.fg1,
+        );
+      },
+    );
 
     testWidgets('AC-1/AC-2 - With a decklist the tokens row is active', (
       tester,
@@ -431,7 +441,10 @@ void main() {
       final cubit = await _pump(tester, _pasted);
       when(() => cubit.openPreview(tokens: true)).thenAnswer((_) async {});
 
-      expect(colorOf(tester, MobileKeys.rowTokens, 'Jetons'), ForgeColors.light.fg1);
+      expect(
+        colorOf(tester, MobileKeys.rowTokens, 'Jetons'),
+        ForgeColors.light.fg1,
+      );
       expect(
         colorOf(tester, MobileKeys.rowTokens, 'Détection auto'),
         ForgeColors.light.fg3,

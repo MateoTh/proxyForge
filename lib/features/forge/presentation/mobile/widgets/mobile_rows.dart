@@ -33,7 +33,9 @@ class MobileRowGroup extends StatelessWidget {
 }
 
 /// Ligne de navigation 52 px : icône 20 `fg3`, libellé 15 `fg1`, valeur 14
-/// `fg3`, chevron 20 `fg4` ; `padding 0 12 0 16`, `gap 12`.
+/// `fg3`, chevron 20 `fg4` ; `padding 0 12 0 16`, `gap 12`. Sans `onTap`
+/// (FT-050) la ligne est **grisée** : tout passe en `fg4`, comme un bouton
+/// désactivé — ainsi l'état visible suit toujours ce qui est cliquable.
 class MobileNavRow extends StatelessWidget {
   const MobileNavRow({
     super.key,
@@ -47,7 +49,7 @@ class MobileNavRow extends StatelessWidget {
   final String label;
   final String value;
 
-  /// `null` : ligne affichée mais inerte.
+  /// `null` : ligne affichée, grisée et inerte.
   final VoidCallback? onTap;
 
   static const double height = 52;
@@ -55,6 +57,7 @@ class MobileNavRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
+    final enabled = onTap != null;
     return InkWell(
       onTap: onTap,
       child: SizedBox(
@@ -64,15 +67,18 @@ class MobileNavRow extends StatelessWidget {
           child: Row(
             spacing: 12,
             children: [
-              Icon(icon, size: 20, color: c.fg3),
+              Icon(icon, size: 20, color: enabled ? c.fg3 : c.fg4),
               Expanded(
                 child: Text(
                   label,
                   overflow: TextOverflow.ellipsis,
-                  style: ForgeText.ui(15, color: c.fg1),
+                  style: ForgeText.ui(15, color: enabled ? c.fg1 : c.fg4),
                 ),
               ),
-              Text(value, style: ForgeText.ui(14, color: c.fg3)),
+              Text(
+                value,
+                style: ForgeText.ui(14, color: enabled ? c.fg3 : c.fg4),
+              ),
               Icon(Icons.chevron_right, size: 20, color: c.fg4),
             ],
           ),
