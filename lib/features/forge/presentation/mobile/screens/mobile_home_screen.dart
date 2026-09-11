@@ -26,6 +26,7 @@ class MobileHomeScreen extends StatefulWidget {
     required this.onSettings,
     required this.onRetry,
     required this.onTokens,
+    required this.onPreview,
   });
 
   final ForgeState state;
@@ -40,6 +41,9 @@ class MobileHomeScreen extends StatefulWidget {
 
   /// Ligne « Jetons » (FT-048) : ouvre l'Aperçu sur le sous-écran Jetons.
   final VoidCallback onTokens;
+
+  /// « Visualiser les cartes » (FT-049) : ouvre l'Aperçu.
+  final VoidCallback onPreview;
 
   @override
   State<MobileHomeScreen> createState() => _MobileHomeScreenState();
@@ -144,12 +148,27 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
             ),
           ),
         ),
+        // FT-049 : « Visualiser les cartes » (secondaire) au-dessus de
+        // « Forger » (primaire), qui lance la forge comme sur desktop.
         MobileFooter(
-          child: MobilePrimaryButton(
-            key: MobileKeys.forgeButton,
-            label: forgeLabel,
-            icon: ForgeIcons.hammer,
-            onPressed: state.canForge ? widget.onForge : null,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 10,
+            children: [
+              MobileSecondaryButton(
+                key: MobileKeys.previewCardsButton,
+                label: visualizeCardsLabel,
+                icon: ForgeIcons.grid,
+                radius: 12,
+                onPressed: state.canForge ? widget.onPreview : null,
+              ),
+              MobilePrimaryButton(
+                key: MobileKeys.forgeButton,
+                label: forgeLabel,
+                icon: ForgeIcons.hammer,
+                onPressed: state.canForge ? widget.onForge : null,
+              ),
+            ],
           ),
         ),
       ],

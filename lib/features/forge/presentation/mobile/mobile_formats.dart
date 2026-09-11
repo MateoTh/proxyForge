@@ -238,6 +238,21 @@ String creatorsLabel(PreviewState preview, PreviewToken token) {
   return tokenKindLabel(token.kind) ?? token.card.code;
 }
 
+// --- Retours v1 (FT-049) -----------------------------------------------------
+
+const String visualizeCardsLabel = 'Visualiser les cartes';
+const String copyDecklistLabel = 'Copier la decklist actualisée';
+const String decklistCopiedLabel = 'Decklist copiée';
+
+/// Sous-ligne « Dos » d'un jeton en recto-verso : « Déjà recto-verso »
+/// (double face), « Ajouter un dos » (aucune paire), « Dos : Food ».
+String tokenBackLabel(PreviewState preview, PreviewToken token) {
+  if (token.card.dfc) return alreadyDuplexLabel;
+  final back = preview.primaryPairing(token.key)?.back;
+  if (back == null) return addBackLabel;
+  return 'Dos : ${preview.cardFor(back)?.name ?? ''}';
+}
+
 /// « 312 Mo · 412 images » ; « Inconnu » sans état.
 String cacheSummary(CacheStats? cache) {
   if (cache == null) return cacheUnknownLabel;

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../domain/models/print_plan.dart';
 import '../../../domain/ports/page_renderer.dart';
@@ -24,7 +25,6 @@ class MobileDoneScreen extends StatelessWidget {
     required this.pageRenderer,
     required this.onSettings,
     required this.onSharePdf,
-    required this.onShareDecklist,
     required this.onNewDecklist,
   });
 
@@ -32,8 +32,21 @@ class MobileDoneScreen extends StatelessWidget {
   final PageRenderer? pageRenderer;
   final VoidCallback onSettings;
   final VoidCallback onSharePdf;
-  final VoidCallback onShareDecklist;
   final VoidCallback onNewDecklist;
+
+  /// FT-049 : la decklist réécrite (impressions choisies) va dans le
+  /// presse-papiers, avec une confirmation.
+  Future<void> _copyDecklist(BuildContext context) async {
+    final text = state.input.text ?? '';
+    final messenger = ScaffoldMessenger.of(context);
+    await Clipboard.setData(ClipboardData(text: text));
+    messenger.showSnackBar(
+      const SnackBar(
+        content: Text(decklistCopiedLabel),
+        duration: Duration(seconds: 2),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -86,10 +99,10 @@ class MobileDoneScreen extends StatelessWidget {
                 children: [
                   Expanded(
                     child: MobileSecondaryButton(
-                      key: MobileKeys.shareDecklistButton,
-                      label: shareDecklistLabel,
+                      key: MobileKeys.copyDecklistButton,
+                      label: copyDecklistLabel,
                       radius: 12,
-                      onPressed: onShareDecklist,
+                      onPressed: () => _copyDecklist(context),
                     ),
                   ),
                   Expanded(

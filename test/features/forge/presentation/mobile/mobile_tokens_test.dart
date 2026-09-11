@@ -212,7 +212,7 @@ void main() {
         _base.copyWith(
           preview: _preview.copyWith(
             tokens: [_treasure, _food.copyWith(enabled: true)],
-            tokenPins: const {_treasureKey: _foodKey},
+            tokenPins: {_treasureKey: _foodKey},
           ),
         ),
       );
@@ -220,9 +220,7 @@ void main() {
       expect(find.text('Dos : Food'), findsOneWidget);
     });
 
-    testWidgets('AC-3 - Single-face mode hides the back links', (
-      tester,
-    ) async {
+    testWidgets('AC-3 - Single-face mode hides the back links', (tester) async {
       final cubit = await _pump(
         tester,
         _base.copyWith(preview: _preview.copyWith(tokenDuplex: false)),
@@ -246,9 +244,7 @@ void main() {
       verifyNever(() => cubit.setTokenQty(_foodKey, any()));
     });
 
-    testWidgets('AC-3 (FT-048) - Loading shows « Détection… »', (
-      tester,
-    ) async {
+    testWidgets('AC-3 (FT-048) - Loading shows « Détection… »', (tester) async {
       await _pump(
         tester,
         _base.copyWith(
@@ -270,7 +266,7 @@ void main() {
         _base.copyWith(
           preview: _preview.copyWith(
             tokens: [_treasure, _food.copyWith(enabled: true), _clue],
-            tokenPins: const {_treasureKey: _foodKey},
+            tokenPins: {_treasureKey: _foodKey},
             backPicker: _treasureKey,
           ),
         ),
@@ -328,7 +324,9 @@ void main() {
         find.descendant(of: sheet, matching: find.text('Treasure')),
         findsOneWidget,
       );
-      await tester.tap(find.byKey(MobileKeys.variantTile(const CardKey('tc21-5'))));
+      await tester.tap(
+        find.byKey(MobileKeys.variantTile(const CardKey('tc21-5'))),
+      );
       final captured = verify(() => cubit.selectVariant(captureAny())).captured;
       expect((captured.single as ArtworkVariant).key, const CardKey('tc21-5'));
     });
@@ -343,7 +341,10 @@ void main() {
 
       // Treasure ×4 + Coin ×1 cochés.
       expect(find.text('Forger 71 cartes + 5 jetons'), findsOneWidget);
-      expect(_isEnabled(tester, find.text('Forger 71 cartes + 5 jetons')), isTrue);
+      expect(
+        _isEnabled(tester, find.text('Forger 71 cartes + 5 jetons')),
+        isTrue,
+      );
       await tester.tap(find.byKey(MobileKeys.tokensForgeButton));
       verify(cubit.forge).called(1);
     });

@@ -14,9 +14,10 @@ import 'screens/mobile_settings_screen.dart';
 import 'screens/mobile_tokens_screen.dart';
 
 /// Page mobile (FT-044) : une pile d'écrans choisie par `ForgePhase`, le
-/// même `ForgeCubit` que le desktop. Sur mobile, **Forger** depuis Repos
-/// ouvre l'Aperçu ; c'est l'Aperçu (FT-045) qui lance la forge ; Terminé
-/// (FT-046) partage le PDF et la decklist réécrite.
+/// même `ForgeCubit` que le desktop. Repos : « Visualiser les cartes » ouvre
+/// l'Aperçu, « Forger » lance la forge (FT-049) ; la ligne Jetons ouvre
+/// l'écran Jetons autonome ; Terminé (FT-046) partage le PDF et copie la
+/// decklist réécrite.
 class MobileForgePage extends StatelessWidget {
   const MobileForgePage({
     super.key,
@@ -71,10 +72,11 @@ class MobileForgePage extends StatelessWidget {
         return MobileHomeScreen(
           state: state,
           onText: cubit.pasteText,
-          onForge: cubit.openPreview,
+          onForge: cubit.forge,
+          onPreview: cubit.openPreview,
           onSettings: cubit.openSettings,
-          onRetry: cubit.openPreview,
-          // FT-048 : la ligne Jetons ouvre l'Aperçu directement sur les jetons.
+          onRetry: cubit.retry,
+          // FT-048 : la ligne Jetons ouvre l'écran Jetons (autonome, FT-049).
           onTokens: () => cubit.openPreview(tokens: true),
         );
       case ForgePhase.running:
@@ -84,15 +86,24 @@ class MobileForgePage extends StatelessWidget {
           onSettings: cubit.openSettings,
         );
       case ForgePhase.preview:
-        // FT-048 : l'écran Jetons est un sous-écran de l'Aperçu.
+        // FT-049 : l'écran Jetons a son propre écran ; retour → Repos.
         if (state.preview!.tokensOpen) {
           return MobileTokensScreen(
             state: state,
-            onBack: cubit.closeTokens,
+            thumbnailImage: thumbnailImage,
+            onBack: cubit.closePreview,
             onToggle: cubit.toggleToken,
             onQty: cubit.setTokenQty,
             onCheckAll: cubit.setAllTokens,
             onForge: cubit.forge,
+            onStyle: cubit.openCard,
+            onPickBack: cubit.openBackPicker,
+            onMode: cubit.setTokenDuplex,
+            onCloseCard: cubit.closeCard,
+            onSelect: cubit.selectVariant,
+            onRetry: cubit.retryPrintings,
+            onCloseBackPicker: cubit.closeBackPicker,
+            onSetBack: cubit.setTokenBack,
           );
         }
         return MobilePreviewScreen(
@@ -111,7 +122,6 @@ class MobileForgePage extends StatelessWidget {
           pageRenderer: pageRenderer,
           onSettings: cubit.openSettings,
           onSharePdf: cubit.sharePdf,
-          onShareDecklist: cubit.shareDecklist,
           onNewDecklist: cubit.newDecklist,
         );
     }

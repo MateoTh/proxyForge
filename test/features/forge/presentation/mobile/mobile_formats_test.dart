@@ -421,7 +421,7 @@ void main() {
       final p = PreviewState(
         summary: const RunSummary(lineCount: 1, cardCount: 1),
         tokens: [treasure, food],
-        tokenPins: const {treasureKey: foodKey},
+        tokenPins: {treasureKey: foodKey},
       );
       expect(tokenBackLabel(p, treasure), 'Dos : Food');
     });

@@ -1,38 +1,68 @@
 import 'package:flutter/material.dart';
 
 import '../../../domain/models/deck_entry.dart';
+import '../../../domain/models/printing.dart';
 import '../../cubit/forge_state.dart';
 import '../../formats.dart';
 import '../../theme/forge_colors.dart';
 import '../../theme/forge_icons.dart';
 import '../../theme/forge_text.dart';
+import '../../widgets/card_tile.dart' show ThumbnailImage;
 import '../mobile_formats.dart';
 import '../mobile_keys.dart';
+import '../widgets/back_picker_sheet.dart';
 import '../widgets/mobile_buttons.dart';
 import '../widgets/mobile_footer.dart';
 import '../widgets/mobile_rows.dart';
+import '../widgets/mobile_tabs.dart';
 import '../widgets/mobile_token_row.dart';
+import '../widgets/printings_sheet.dart';
 
-/// Écran Jetons (maquette rangée 9, FT-048) : sous-écran de l'Aperçu —
-/// aperçu estompé des cartes, jetons détectés (case, créateurs, compteur),
-/// « Tout décocher / cocher », pied « Forger N cartes + M jetons ».
+/// Écran Jetons autonome (FT-048 refondu par FT-049) : retour → Repos,
+/// segmenté Simple face / Recto-verso, une ligne par jeton (vignette →
+/// feuille des impressions, lien Dos → feuille du dos, compteur, case),
+/// pied « Forger N cartes + M jetons ».
 class MobileTokensScreen extends StatelessWidget {
   const MobileTokensScreen({
     super.key,
     required this.state,
+    required this.thumbnailImage,
     required this.onBack,
     required this.onToggle,
     required this.onQty,
     required this.onCheckAll,
     required this.onForge,
+    required this.onStyle,
+    required this.onPickBack,
+    required this.onMode,
+    required this.onCloseCard,
+    required this.onSelect,
+    required this.onRetry,
+    required this.onCloseBackPicker,
+    required this.onSetBack,
   });
 
   final ForgeState state;
+  final ThumbnailImage thumbnailImage;
   final VoidCallback onBack;
   final void Function(CardKey key) onToggle;
   final void Function(CardKey key, int qty) onQty;
   final ValueChanged<bool> onCheckAll;
   final VoidCallback onForge;
+
+  /// Vignette / nom : feuille des impressions du jeton.
+  final void Function(CardKey key) onStyle;
+
+  /// Lien « Dos » : feuille de choix du dos.
+  final void Function(CardKey key) onPickBack;
+
+  /// Segmenté : `true` = recto-verso.
+  final ValueChanged<bool> onMode;
+  final VoidCallback onCloseCard;
+  final void Function(ArtworkVariant variant) onSelect;
+  final VoidCallback onRetry;
+  final VoidCallback onCloseBackPicker;
+  final void Function(CardKey front, CardKey? back) onSetBack;
 
   @override
   Widget build(BuildContext context) {
@@ -42,62 +72,42 @@ class MobileTokensScreen extends StatelessWidget {
     final count = preview.tokensLoading
         ? tokenDetecting
         : detectedCountLabel(preview.tokens.length);
-    return Column(
+    final backPicker = preview.backPicker;
+    return Stack(
       children: [
-        SizedBox(
-          height: 52,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6),
-            child: Row(
-              spacing: 4,
-              children: [
-                SizedBox.square(
-                  dimension: 44,
-                  child: IconButton(
-                    key: MobileKeys.tokensBack,
-                    onPressed: onBack,
-                    padding: EdgeInsets.zero,
-                    style: IconButton.styleFrom(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    icon: Icon(Icons.chevron_left, size: 26, color: c.prt),
-                  ),
-                ),
-                Text(
-                  tokensTitle,
-                  style: ForgeText.ui(
-                    17,
-                    color: c.fg1,
-                    weight: FontWeight.w600,
-                  ).copyWith(letterSpacing: -0.02 * 17),
-                ),
-                const Spacer(),
-                Padding(
-                  padding: const EdgeInsets.only(right: 12),
-                  child: Text(count, style: ForgeText.ui(13, color: c.fg3)),
-                ),
-              ],
+        Column(
+          children: [
+            _Header(onBack: onBack, count: count),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+              child: MobileTabs<TokenMode>(
+                values: TokenMode.values,
+                selected: preview.tokenDuplex
+                    ? TokenMode.duplex
+                    : TokenMode.single,
+                label: tokenModeLabel,
+                keyFor: MobileKeys.tokenModeTab,
+                onSelect: (m) => onMode(m == TokenMode.duplex),
+              ),
             ),
-          ),
-        ),
-        Expanded(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 16,
-              children: [
-                _CardsPeek(preview: preview),
-                Column(
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: 8,
                   children: [
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        _SectionTitle(tokensSectionLabel),
+                        Text(
+                          tokensSectionLabel,
+                          style: ForgeText.ui(
+                            13,
+                            color: c.fg3,
+                            weight: FontWeight.w600,
+                          ).copyWith(letterSpacing: 0.05 * 13),
+                        ),
                         GestureDetector(
                           key: MobileKeys.tokensCheckAll,
                           behavior: HitTestBehavior.opaque,
@@ -125,130 +135,132 @@ class MobileTokensScreen extends StatelessWidget {
                             MobileTokenRow(
                               token: t,
                               subtitle: creatorsLabel(preview, t),
+                              thumbnailImage: thumbnailImage,
                               onToggle: () => onToggle(t.key),
                               onQty: (qty) => onQty(t.key, qty),
+                              onStyle: () => onStyle(t.key),
+                              backLabel: preview.tokenDuplex && t.enabled
+                                  ? tokenBackLabel(preview, t)
+                                  : null,
+                              onBack: t.card.dfc
+                                  ? null
+                                  : () => onPickBack(t.key),
                             ),
                         ],
                       ),
                   ],
                 ),
-              ],
+              ),
             ),
-          ),
-        ),
-        MobileFooter(
-          child: MobilePrimaryButton(
-            key: MobileKeys.tokensForgeButton,
-            label: forgeTokensLabel(
-              preview.summary.cardCount,
-              preview.tokenCount,
-            ),
-            icon: ForgeIcons.hammer,
-            onPressed: state.canForge ? onForge : null,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// « CARTES · 71 » et les quatre premières cartes en tuiles texte, rognées à
-/// 96 px et estompées vers le bas (maquette : `mask-image`).
-class _CardsPeek extends StatelessWidget {
-  const _CardsPeek({required this.preview});
-
-  final PreviewState preview;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = ForgeColors.of(context);
-    final cards = preview.cards.take(4).toList();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 8,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            _SectionTitle(cardsSectionLabel),
-            Text(
-              '${preview.summary.cardCount}',
-              style: ForgeText.ui(13, color: c.fg4),
+            MobileFooter(
+              child: MobilePrimaryButton(
+                key: MobileKeys.tokensForgeButton,
+                label: forgeTokensLabel(
+                  preview.summary.cardCount,
+                  preview.tokenCount,
+                ),
+                icon: ForgeIcons.hammer,
+                onPressed: state.canForge ? onForge : null,
+              ),
             ),
           ],
         ),
-        SizedBox(
-          height: 96,
-          child: ShaderMask(
-            shaderCallback: (rect) => const LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Colors.black, Colors.black, Colors.transparent],
-              stops: [0, .4, 1],
-            ).createShader(rect),
-            blendMode: BlendMode.dstIn,
-            child: ClipRect(
-              child: GridView.count(
-                crossAxisCount: 2,
-                crossAxisSpacing: 10,
-                mainAxisSpacing: 10,
-                childAspectRatio: 63 / 88,
-                physics: const NeverScrollableScrollPhysics(),
-                padding: EdgeInsets.zero,
-                children: [
-                  for (final card in cards)
-                    Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: c.sf2,
-                        border: Border.all(color: c.hl),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            card.name,
-                            style: ForgeText.ui(
-                              12.5,
-                              color: c.fg2,
-                              weight: FontWeight.w500,
-                              height: 1.3,
-                            ),
-                          ),
-                          Text(
-                            card.code,
-                            style: ForgeText.mono(11, color: c.fg4),
-                          ),
-                        ],
-                      ),
-                    ),
-                ],
-              ),
+        if (backPicker != null) ...[
+          Positioned.fill(
+            child: GestureDetector(
+              key: MobileKeys.backSheetScrim,
+              behavior: HitTestBehavior.opaque,
+              onTap: onCloseBackPicker,
+              child: ColoredBox(color: c.scrim),
             ),
           ),
-        ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: BackPickerSheet(
+              preview: preview,
+              front: backPicker,
+              onClose: onCloseBackPicker,
+              onSelect: (back) {
+                onSetBack(backPicker, back);
+                onCloseBackPicker();
+              },
+            ),
+          ),
+        ] else if (preview.open != null) ...[
+          Positioned.fill(
+            child: GestureDetector(
+              key: MobileKeys.sheetScrim,
+              behavior: HitTestBehavior.opaque,
+              onTap: onCloseCard,
+              child: ColoredBox(color: c.scrim),
+            ),
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: PrintingsSheet(
+              preview: preview,
+              thumbnailImage: thumbnailImage,
+              onClose: onCloseCard,
+              onSelect: onSelect,
+              onRetry: onRetry,
+            ),
+          ),
+        ],
       ],
     );
   }
 }
 
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.title);
+class _Header extends StatelessWidget {
+  const _Header({required this.onBack, required this.count});
 
-  final String title;
+  final VoidCallback onBack;
+  final String count;
 
   @override
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
-    return Text(
-      title,
-      style: ForgeText.ui(
-        13,
-        color: c.fg3,
-        weight: FontWeight.w600,
-      ).copyWith(letterSpacing: 0.05 * 13),
+    return SizedBox(
+      height: 52,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        child: Row(
+          spacing: 4,
+          children: [
+            SizedBox.square(
+              dimension: 44,
+              child: IconButton(
+                key: MobileKeys.tokensBack,
+                onPressed: onBack,
+                padding: EdgeInsets.zero,
+                style: IconButton.styleFrom(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                icon: Icon(Icons.chevron_left, size: 26, color: c.prt),
+              ),
+            ),
+            Text(
+              tokensTitle,
+              style: ForgeText.ui(
+                17,
+                color: c.fg1,
+                weight: FontWeight.w600,
+              ).copyWith(letterSpacing: -0.02 * 17),
+            ),
+            const Spacer(),
+            Padding(
+              padding: const EdgeInsets.only(right: 12),
+              child: Text(count, style: ForgeText.ui(13, color: c.fg3)),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

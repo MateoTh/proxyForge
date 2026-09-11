@@ -66,6 +66,20 @@ abstract final class MobileKeys {
   static const tokensCheckAll = Key('mobile.tokens.checkAll');
   static const tokensForgeButton = Key('mobile.tokens.forge');
 
+  // FT-049 — retours v1
+  static const previewCardsButton = Key('mobile.previewCards');
+  static const copyDecklistButton = Key('mobile.done.copyDecklist');
+  static const backSheet = Key('mobile.backSheet');
+  static const backSheetScrim = Key('mobile.backSheet.scrim');
+  static const backSheetClose = Key('mobile.backSheet.close');
+  static const backSheetNone = Key('mobile.backSheet.none');
+
+  static Key tokenStyle(CardKey key) => Key('mobile.token.${key.value}.style');
+  static Key tokenBack(CardKey key) => Key('mobile.token.${key.value}.back');
+  static Key tokenModeTab(TokenMode mode) =>
+      Key('mobile.tokens.mode.${mode.name}');
+  static Key backChoice(CardKey key) => Key('mobile.backSheet.${key.value}');
+
   static Key tokenCheck(CardKey key) => Key('mobile.token.${key.value}.check');
   static Key tokenPlus(CardKey key) => Key('mobile.token.${key.value}.plus');
   static Key tokenMinus(CardKey key) => Key('mobile.token.${key.value}.minus');

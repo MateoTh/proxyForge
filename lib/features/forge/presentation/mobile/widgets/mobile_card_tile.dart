@@ -6,7 +6,6 @@ import '../../theme/forge_icons.dart';
 import '../../theme/forge_text.dart';
 import '../../widgets/card_tile.dart' show ModifiedDot, ThumbnailImage;
 import '../../widgets/skeleton.dart';
-import '../mobile_keys.dart';
 
 /// Tuile de la grille mobile (maquette rangée 2) : image 63:88 radius 10,
 /// anneau `hl` (ouverte : 2 `bg` + 4 `pr`), badge `×N` haut-droite, coche
@@ -71,14 +70,11 @@ class MobileCardTile extends StatelessWidget {
                             : child,
                         errorBuilder: (_, _, _) => const SizedBox.shrink(),
                       ),
+                    // FT-049 AC-9 : plus de coche sur la tuile modifiée — le
+                    // point `pr` sous l'image suffit ; la coche reste dans la
+                    // feuille des impressions.
                     if (card.qty > 1)
                       Positioned(top: 8, right: 8, child: _QtyBadge(card.qty)),
-                    if (card.modified)
-                      const Positioned(
-                        top: 8,
-                        left: 8,
-                        child: CheckBadge(key: MobileKeys.modifiedBadge),
-                      ),
                   ],
                 ),
               ),
