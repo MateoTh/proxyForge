@@ -507,7 +507,8 @@ class ForgeCubit extends Cubit<ForgeState> {
 
   /// Parse et résout la decklist, puis affiche la grille. Le pipeline n'est
   /// pas lancé : l'Aperçu est une étape de revue, avant « Forger ».
-  Future<void> openPreview() async {
+  /// [tokens] (FT-048, mobile) : ouvre directement le sous-écran Jetons.
+  Future<void> openPreview({bool tokens = false}) async {
     if (!state.canForge) return;
     final text = state.input.text!;
     final parsed = _parser.parse(text);
@@ -537,6 +538,7 @@ class ForgeCubit extends Cubit<ForgeState> {
           summary: summary,
           loading: true,
           skeletonCount: uniqueKeys.length,
+          tokensOpen: tokens,
           warnings: ForgeWarnings(unrecognized: parsed.unrecognized),
         ),
       ),
@@ -934,6 +936,19 @@ class ForgeCubit extends Cubit<ForgeState> {
   /// « Retour » : Repos, avec le texte (réécrit ou non) conservé.
   void closePreview() {
     emit(state.copyWith(phase: ForgePhase.idle, preview: null));
+  }
+
+  // --- Jetons mobile (FT-048) ------------------------------------------------
+
+  /// Sous-écran Jetons de l'Aperçu ; no-op hors `preview`.
+  void openTokens() => _setTokensOpen(true);
+
+  void closeTokens() => _setTokensOpen(false);
+
+  void _setTokensOpen(bool open) {
+    final p = state.preview;
+    if (p == null || state.phase != ForgePhase.preview) return;
+    emit(state.copyWith(preview: p.copyWith(tokensOpen: open)));
   }
 
   /// Ouvre le panneau d'impressions d'une carte ; charge le catalogue à la

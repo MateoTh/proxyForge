@@ -11,6 +11,7 @@ import 'screens/mobile_home_screen.dart';
 import 'screens/mobile_preview_screen.dart';
 import 'screens/mobile_running_screen.dart';
 import 'screens/mobile_settings_screen.dart';
+import 'screens/mobile_tokens_screen.dart';
 
 /// Page mobile (FT-044) : une pile d'écrans choisie par `ForgePhase`, le
 /// même `ForgeCubit` que le desktop. Sur mobile, **Forger** depuis Repos
@@ -73,6 +74,8 @@ class MobileForgePage extends StatelessWidget {
           onForge: cubit.openPreview,
           onSettings: cubit.openSettings,
           onRetry: cubit.openPreview,
+          // FT-048 : la ligne Jetons ouvre l'Aperçu directement sur les jetons.
+          onTokens: () => cubit.openPreview(tokens: true),
         );
       case ForgePhase.running:
         return MobileRunningScreen(
@@ -81,6 +84,17 @@ class MobileForgePage extends StatelessWidget {
           onSettings: cubit.openSettings,
         );
       case ForgePhase.preview:
+        // FT-048 : l'écran Jetons est un sous-écran de l'Aperçu.
+        if (state.preview!.tokensOpen) {
+          return MobileTokensScreen(
+            state: state,
+            onBack: cubit.closeTokens,
+            onToggle: cubit.toggleToken,
+            onQty: cubit.setTokenQty,
+            onCheckAll: cubit.setAllTokens,
+            onForge: cubit.forge,
+          );
+        }
         return MobilePreviewScreen(
           state: state,
           thumbnailImage: thumbnailImage,

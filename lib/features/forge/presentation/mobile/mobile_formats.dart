@@ -1,3 +1,4 @@
+import '../../domain/decklist_parser.dart';
 import '../../domain/models/cache_stats.dart';
 import '../../domain/models/forge_settings.dart';
 import '../../domain/models/print_plan.dart';
@@ -197,6 +198,44 @@ String outputDirLabel(String path) {
   return parts.length == 1
       ? parts.single
       : parts.sublist(parts.length - 2).join('/');
+}
+
+// --- Jetons (FT-048, maquette refs/mobile rangée 9) --------------------------
+
+const String tokensTitle = 'Jetons';
+const String cardsSectionLabel = 'CARTES';
+const String tokensSectionLabel = 'JETONS';
+const String tokensFromDecklistValue = 'Depuis la decklist';
+
+/// « 5 détectés », « 1 détecté », « 0 détecté ».
+String detectedCountLabel(int count) =>
+    count <= 1 ? '$count détecté' : '$count détectés';
+
+/// « Forger 71 cartes + 12 jetons » ; sans jeton coché : « Forger 71 cartes ».
+String forgeTokensLabel(int cards, int tokens) {
+  final base = forgeCountLabel(cards);
+  if (tokens == 0) return base;
+  return '$base + ${tokens == 1 ? '1 jeton' : '$tokens jetons'}';
+}
+
+/// Ligne « Jetons » de Repos : la section `// Jetons` de la decklist est
+/// autoritaire (FT-021), sinon les jetons sont détectés automatiquement.
+String tokensRowValueFor(String? text) {
+  if (text == null || text.trim().isEmpty) return tokensRowValue;
+  return const DecklistParser().parse(text).hasTokenSection
+      ? tokensFromDecklistValue
+      : tokensRowValue;
+}
+
+/// Sous-ligne d'un jeton : ses créateurs (« Kambal · Bolt »), sinon sa nature
+/// (« Emblème »), sinon son code (« TMID 3 »).
+String creatorsLabel(PreviewState preview, PreviewToken token) {
+  final names = [
+    for (final key in token.creators)
+      if (preview.cardFor(key) case final card?) card.name,
+  ];
+  if (names.isNotEmpty) return names.join(' · ');
+  return tokenKindLabel(token.kind) ?? token.card.code;
 }
 
 /// « 312 Mo · 412 images » ; « Inconnu » sans état.

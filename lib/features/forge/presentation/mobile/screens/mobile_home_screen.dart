@@ -25,6 +25,7 @@ class MobileHomeScreen extends StatefulWidget {
     required this.onForge,
     required this.onSettings,
     required this.onRetry,
+    required this.onTokens,
   });
 
   final ForgeState state;
@@ -36,6 +37,9 @@ class MobileHomeScreen extends StatefulWidget {
 
   /// « Réessayer » de la carte d'erreur.
   final VoidCallback onRetry;
+
+  /// Ligne « Jetons » (FT-048) : ouvre l'Aperçu sur le sous-écran Jetons.
+  final VoidCallback onTokens;
 
   @override
   State<MobileHomeScreen> createState() => _MobileHomeScreenState();
@@ -123,13 +127,14 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
                         value: backRowValue(state.settings.print),
                         onTap: widget.onSettings,
                       ),
-                      // FT-048 : écran Jetons — ligne inerte en attendant.
-                      const MobileNavRow(
+                      // FT-048 : ouvre l'Aperçu sur les jetons (il faut une
+                      // decklist, comme pour Forger).
+                      MobileNavRow(
                         key: MobileKeys.rowTokens,
                         icon: ForgeIcons.card,
                         label: rowTokensLabel,
-                        value: tokensRowValue,
-                        onTap: null,
+                        value: tokensRowValueFor(state.input.text),
+                        onTap: state.canForge ? widget.onTokens : null,
                       ),
                     ],
                   ),

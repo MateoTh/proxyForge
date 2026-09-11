@@ -33,22 +33,28 @@ const _boltKey = CardKey('sta-42');
 const _treasureKey = CardKey('tafr-15');
 const _foodKey = CardKey('tmid-3');
 
-PreviewCard _card(CardKey key, String name, String set, String number, {int qty = 1}) =>
-    PreviewCard(
-      key: key,
-      originalKey: key,
-      name: name,
-      set: set,
-      number: number,
-      qty: qty,
-      dfc: false,
-    );
+PreviewCard _card(
+  CardKey key,
+  String name,
+  String set,
+  String number, {
+  int qty = 1,
+}) => PreviewCard(
+  key: key,
+  originalKey: key,
+  name: name,
+  set: set,
+  number: number,
+  qty: qty,
+  dfc: false,
+);
 
 final _treasure = PreviewToken(
   card: _card(_treasureKey, 'Treasure', 'tafr', '15', qty: 4),
   kind: CardKind.token,
   enabled: true,
-  creators: const {_kambalKey, _boltKey},
+  // `CardKey` redéfinit `==` : pas de set constant.
+  creators: {_kambalKey, _boltKey},
 );
 
 final _food = PreviewToken(
@@ -223,7 +229,10 @@ void main() {
       when(cubit.forge).thenAnswer((_) async {});
 
       expect(find.text('Forger 71 cartes + 4 jetons'), findsOneWidget);
-      expect(_isEnabled(tester, find.text('Forger 71 cartes + 4 jetons')), isTrue);
+      expect(
+        _isEnabled(tester, find.text('Forger 71 cartes + 4 jetons')),
+        isTrue,
+      );
       await tester.tap(find.byKey(MobileKeys.tokensForgeButton));
       verify(cubit.forge).called(1);
     });
@@ -253,7 +262,10 @@ void main() {
     testWidgets('AC-7 - Without a section the row reads « Détection auto »', (
       tester,
     ) async {
-      await _pump(tester, _base.copyWith(phase: ForgePhase.idle, preview: null));
+      await _pump(
+        tester,
+        _base.copyWith(phase: ForgePhase.idle, preview: null),
+      );
 
       expect(find.text('Détection auto'), findsOneWidget);
     });

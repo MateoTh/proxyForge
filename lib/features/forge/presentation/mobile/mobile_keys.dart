@@ -60,4 +60,13 @@ abstract final class MobileKeys {
       Key('mobile.settings.paper.${paper.name}');
   static Key bleedOption(Bleed bleed) =>
       Key('mobile.settings.bleed.${bleed.name}');
+
+  // FT-048 — Jetons
+  static const tokensBack = Key('mobile.tokens.back');
+  static const tokensCheckAll = Key('mobile.tokens.checkAll');
+  static const tokensForgeButton = Key('mobile.tokens.forge');
+
+  static Key tokenCheck(CardKey key) => Key('mobile.token.${key.value}.check');
+  static Key tokenPlus(CardKey key) => Key('mobile.token.${key.value}.plus');
+  static Key tokenMinus(CardKey key) => Key('mobile.token.${key.value}.minus');
 }

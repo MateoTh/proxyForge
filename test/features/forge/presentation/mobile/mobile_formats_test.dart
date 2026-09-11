@@ -316,7 +316,9 @@ void main() {
       expect(tokensRowValueFor(null), 'Détection auto');
       expect(tokensRowValueFor('1 Sol Ring (C21) 263'), 'Détection auto');
       expect(
-        tokensRowValueFor('1 Sol Ring (C21) 263\n\n// Jetons\n1 Treasure (TAFR) 15'),
+        tokensRowValueFor(
+          '1 Sol Ring (C21) 263\n\n// Jetons\n1 Treasure (TAFR) 15',
+        ),
         'Depuis la decklist',
       );
     });
@@ -341,7 +343,7 @@ void main() {
         card: card(treasureKey, 'Treasure', 'tafr', '15'),
         kind: CardKind.token,
         enabled: true,
-        creators: const {kambal, bolt},
+        creators: {kambal, bolt},
       );
       final emblem = PreviewToken(
         card: card(emblemKey, 'Emblem', 'tmom', '1'),

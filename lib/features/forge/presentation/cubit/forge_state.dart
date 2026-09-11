@@ -391,6 +391,7 @@ class PreviewState extends Equatable {
     this.tokenDuplex = true,
     this.tokenPins = const {},
     this.backPicker,
+    this.tokensOpen = false,
     this.warnings = const ForgeWarnings(),
     this.open,
     this.catalogs = const {},
@@ -420,6 +421,9 @@ class PreviewState extends Equatable {
   /// Recto dont le panneau « Choisir le dos » est ouvert ; exclusif du
   /// panneau d'impressions ([open]).
   final CardKey? backPicker;
+
+  /// Écran Jetons mobile ouvert (FT-048) : sous-écran de l'Aperçu.
+  final bool tokensOpen;
   final ForgeWarnings warnings;
 
   /// Carte ou jeton dont le panneau d'impressions est ouvert.
@@ -535,6 +539,7 @@ class PreviewState extends Equatable {
     bool? tokenDuplex,
     Map<CardKey, CardKey?>? tokenPins,
     Object? backPicker = _unset,
+    bool? tokensOpen,
     ForgeWarnings? warnings,
     Object? open = _unset,
     Map<String, List<Printing>>? catalogs,
@@ -552,6 +557,7 @@ class PreviewState extends Equatable {
       backPicker: backPicker == _unset
           ? this.backPicker
           : backPicker as CardKey?,
+      tokensOpen: tokensOpen ?? this.tokensOpen,
       warnings: warnings ?? this.warnings,
       open: open == _unset ? this.open : open as CardKey?,
       catalogs: catalogs ?? this.catalogs,
@@ -570,6 +576,7 @@ class PreviewState extends Equatable {
     tokenDuplex,
     tokenPins,
     backPicker,
+    tokensOpen,
     warnings,
     open,
     catalogs,
