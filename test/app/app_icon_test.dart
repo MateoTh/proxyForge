@@ -5,9 +5,10 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 
-/// FT-051 : icônes d'application mobiles. On lit les **en-têtes PNG** (pas de
-/// dépendance image) pour garantir que chaque fichier existe et a la taille
-/// exacte attendue par la plateforme.
+/// FT-051 : icônes d'application mobiles. On lit l'**en-tête PNG** pour les
+/// dimensions (taille exacte attendue par la plateforme), et on décode
+/// quelques pixels pour vérifier que c'est bien **notre** logo : les icônes
+/// Flutter par défaut ont les mêmes dimensions.
 ///
 /// En-tête PNG : 8 octets de signature, puis le chunk `IHDR` dont les données
 /// commencent à l'octet 16 (largeur, hauteur en big-endian sur 4 octets), le
@@ -16,11 +17,16 @@ import 'package:image/image.dart' as img;
   final file = File(path);
   expect(file.existsSync(), isTrue, reason: '$path doit exister');
   final b = file.readAsBytesSync();
-  expect(
-    b.sublist(0, 8),
-    [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A],
-    reason: '$path doit être un PNG',
-  );
+  expect(b.sublist(0, 8), [
+    0x89,
+    0x50,
+    0x4E,
+    0x47,
+    0x0D,
+    0x0A,
+    0x1A,
+    0x0A,
+  ], reason: '$path doit être un PNG');
   final data = ByteData.sublistView(Uint8List.fromList(b));
   return (
     width: data.getUint32(16),
@@ -77,10 +83,7 @@ void _expectLogo(
   // bien le logo et pas un carré blanc. Repère 64×64, cellule 14..23 × 12,5..24,5.
   final off = (1 - logoScale) / 2 * im.width;
   final k = logoScale * im.width / 64;
-  final cell = im.getPixel(
-    (off + 18.5 * k).round(),
-    (off + 18.5 * k).round(),
-  );
+  final cell = im.getPixel((off + 18.5 * k).round(), (off + 18.5 * k).round());
   if (opaqueBackground) {
     expect(
       (cell.r.toInt(), cell.g.toInt(), cell.b.toInt()),
@@ -111,26 +114,25 @@ void main() {
 
   group('FT-051 AC-2 — iOS', () {
     test('AC-2 - Every icon declared by the catalogue exists at its size', () {
-      final catalogue =
-          jsonDecode(File('$iosDir/Contents.json').readAsStringSync())
-              as Map<String, Object?>;
+      final catalogue = jsonDecode(
+        File('$iosDir/Contents.json').readAsStringSync(),
+      ) as Map<String, Object?>;
       final images = catalogue['images']! as List;
       expect(images, isNotEmpty);
 
       for (final entry in images.cast<Map<String, Object?>>()) {
         final filename = entry['filename'] as String?;
         expect(filename, isNotNull, reason: 'toute entrée porte un fichier');
-        final points = double.parse((entry['size']! as String).split('x').first);
+        final points = double.parse(
+          (entry['size']! as String).split('x').first,
+        );
         final scale = int.parse((entry['scale']! as String)[0]);
         _expectSquare('$iosDir/$filename', (points * scale).round());
       }
     });
 
     test('AC-2 - The large iOS icon carries the proxyforge logo', () {
-      _expectLogo(
-        '$iosDir/Icon-App-1024x1024@1x.png',
-        opaqueBackground: true,
-      );
+      _expectLogo('$iosDir/Icon-App-1024x1024@1x.png', opaqueBackground: true);
     });
 
     test('AC-2 - The 1024 icon has no alpha channel (App Store)', () {
@@ -159,20 +161,37 @@ void main() {
 
   group('FT-051 AC-4/AC-5 — Android, icône adaptative', () {
     test('AC-4 - The adaptive icon declares its three layers', () {
-      final xml = File(
-        '$resDir/mipmap-anydpi-v26/ic_launcher.xml',
-      ).readAsStringSync();
+      final xml = File('$resDir/mipmap-anydpi-v26/ic_launcher.xml')
+          .readAsStringSync();
 
       expect(xml, contains('<adaptive-icon'));
-      expect(xml, contains('<background android:drawable="@color/ic_launcher_background"'));
-      expect(xml, contains('<foreground android:drawable="@mipmap/ic_launcher_foreground"'));
-      expect(xml, contains('<monochrome android:drawable="@mipmap/ic_launcher_monochrome"'));
+      expect(
+        xml,
+        contains(
+          '<background android:drawable="@color/ic_launcher_background"',
+        ),
+      );
+      expect(
+        xml,
+        contains(
+          '<foreground android:drawable="@mipmap/ic_launcher_foreground"',
+        ),
+      );
+      expect(
+        xml,
+        contains(
+          '<monochrome android:drawable="@mipmap/ic_launcher_monochrome"',
+        ),
+      );
     });
 
     test('AC-4 - Foreground and monochrome layers are 108 dp', () {
       densities.forEach((density, factor) {
         final size = (108 * factor).round();
-        _expectSquare('$resDir/mipmap-$density/ic_launcher_foreground.png', size);
+        _expectSquare(
+          '$resDir/mipmap-$density/ic_launcher_foreground.png',
+          size,
+        );
         _expectSquare(
           '$resDir/mipmap-$density/ic_launcher_monochrome.png',
           size,
@@ -189,9 +208,8 @@ void main() {
     });
 
     test('AC-5 - The background colour is the app accent', () {
-      final xml = File(
-        '$resDir/values/ic_launcher_background.xml',
-      ).readAsStringSync();
+      final xml = File('$resDir/values/ic_launcher_background.xml')
+          .readAsStringSync();
 
       expect(xml, contains('name="ic_launcher_background"'));
       expect(xml.toUpperCase(), contains('#7C5CF0'));
