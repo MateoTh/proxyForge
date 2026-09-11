@@ -218,13 +218,34 @@ void main() {
       verify(() => cubit.pasteText(_deck)).called(1);
     });
 
-    testWidgets('AC-3 - Forger opens the preview', (tester) async {
+    testWidgets('AC-3 (FT-049) - Forger runs the pipeline', (tester) async {
       final cubit = await _pump(tester, _pasted);
-      when(cubit.openPreview).thenAnswer((_) async {});
+      when(cubit.forge).thenAnswer((_) async {});
 
       await tester.tap(find.byKey(MobileKeys.forgeButton));
 
+      verify(cubit.forge).called(1);
+    });
+
+    testWidgets('AC-3 (FT-049) - Visualiser les cartes opens the preview', (
+      tester,
+    ) async {
+      final cubit = await _pump(tester, _pasted);
+      when(cubit.openPreview).thenAnswer((_) async {});
+
+      expect(find.text('Visualiser les cartes'), findsOneWidget);
+      await tester.tap(find.byKey(MobileKeys.previewCardsButton));
+
       verify(cubit.openPreview).called(1);
+    });
+
+    testWidgets('AC-3 (FT-049) - Both buttons are disabled without decklist', (
+      tester,
+    ) async {
+      await _pump(tester, _idle);
+
+      expect(_isEnabled(tester, find.text('Visualiser les cartes')), isFalse);
+      expect(_isEnabled(tester, find.text('Forger')), isFalse);
     });
 
     testWidgets('AC-3 - Gear, Sortie and Recto-verso open settings', (
@@ -335,9 +356,9 @@ void main() {
       expect(find.byKey(MobileKeys.rowOutput), findsNothing);
       expect(_isEnabled(tester, find.text('Forger')), isTrue);
 
-      when(cubit.openPreview).thenAnswer((_) async {});
+      when(cubit.retry).thenAnswer((_) async {});
       await tester.tap(find.byKey(MobileKeys.retryButton));
-      verify(cubit.openPreview).called(1);
+      verify(cubit.retry).called(1);
     });
 
     testWidgets('AC-5 - Modifier la decklist focuses the field', (

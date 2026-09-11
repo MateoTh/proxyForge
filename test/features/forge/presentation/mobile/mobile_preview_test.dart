@@ -185,7 +185,8 @@ void main() {
       expect(find.text('Sol Ring'), findsOneWidget);
       expect(find.text('×4'), findsOneWidget);
       expect(find.text('STA 42'), findsOneWidget);
-      expect(find.byKey(MobileKeys.modifiedBadge), findsOneWidget);
+      // FT-049 AC-9 : plus de coche sur la tuile, seul le point la signale.
+      expect(find.byKey(MobileKeys.modifiedBadge), findsNothing);
       expect(find.text('Forger 71 cartes'), findsOneWidget);
       expect(
         find.text(

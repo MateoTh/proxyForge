@@ -386,4 +386,52 @@ void main() {
       expect(cacheSummary(null), 'Inconnu');
     });
   });
+
+  group('FT-049 AC-8 — tokenBackLabel', () {
+    const treasureKey = CardKey('tafr-15');
+    const foodKey = CardKey('tmid-3');
+    const coinKey = CardKey('tdfc-1');
+    PreviewToken token(CardKey key, String name, {bool dfc = false}) =>
+        PreviewToken(
+          card: PreviewCard(
+            key: key,
+            originalKey: key,
+            name: name,
+            set: key.value.split('-').first,
+            number: key.value.split('-').last,
+            qty: 1,
+            dfc: dfc,
+          ),
+          kind: CardKind.token,
+          enabled: true,
+        );
+    final treasure = token(treasureKey, 'Treasure');
+    final food = token(foodKey, 'Food');
+    final coin = token(coinKey, 'Coin', dfc: true);
+
+    test('AC-8 - no back → « Ajouter un dos »', () {
+      final p = PreviewState(
+        summary: const RunSummary(lineCount: 1, cardCount: 1),
+        tokens: [treasure],
+      );
+      expect(tokenBackLabel(p, treasure), 'Ajouter un dos');
+    });
+
+    test('AC-8 - pinned back → « Dos : Food »', () {
+      final p = PreviewState(
+        summary: const RunSummary(lineCount: 1, cardCount: 1),
+        tokens: [treasure, food],
+        tokenPins: const {treasureKey: foodKey},
+      );
+      expect(tokenBackLabel(p, treasure), 'Dos : Food');
+    });
+
+    test('AC-8 - double-faced token → « Déjà recto-verso »', () {
+      final p = PreviewState(
+        summary: const RunSummary(lineCount: 1, cardCount: 1),
+        tokens: [coin],
+      );
+      expect(tokenBackLabel(p, coin), 'Déjà recto-verso');
+    });
+  });
 }

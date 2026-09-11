@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -182,17 +183,45 @@ void main() {
     testWidgets('AC-5 - Actions call the cubit', (tester) async {
       final (cubit, _) = await _pump(tester, _done);
       when(cubit.sharePdf).thenAnswer((_) async {});
-      when(cubit.shareDecklist).thenAnswer((_) async {});
 
       expect(_isEnabled(tester, find.text('Partager le PDF')), isTrue);
       await tester.tap(find.byKey(MobileKeys.sharePdfButton));
-      await tester.tap(find.byKey(MobileKeys.shareDecklistButton));
       await tester.tap(find.byKey(MobileKeys.newDecklistButton));
 
       verify(cubit.sharePdf).called(1);
-      verify(cubit.shareDecklist).called(1);
       verify(cubit.newDecklist).called(1);
+      expect(find.text('Partager la decklist'), findsNothing);
     });
+
+    testWidgets(
+      'AC-5 (FT-049 AC-7) - Copier la decklist actualisée writes the clipboard',
+      (tester) async {
+        String? copied;
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          (call) async {
+            if (call.method == 'Clipboard.setData') {
+              copied = (call.arguments as Map)['text'] as String?;
+            }
+            return null;
+          },
+        );
+        addTearDown(
+          () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+            SystemChannels.platform,
+            null,
+          ),
+        );
+        await _pump(tester, _done);
+
+        expect(find.text('Copier la decklist actualisée'), findsOneWidget);
+        await tester.tap(find.byKey(MobileKeys.copyDecklistButton));
+        await tester.pump();
+
+        expect(copied, '1 Kambal, Profiteering Mayor (OTJ) 211');
+        expect(find.text('Decklist copiée'), findsOneWidget);
+      },
+    );
 
     testWidgets('AC-5 - An empty PDF disables sharing and hides the preview', (
       tester,

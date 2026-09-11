@@ -7,6 +7,7 @@ import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/engine_status.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
+import 'package:proxyforge/features/forge/domain/models/printing.dart';
 import 'package:proxyforge/features/forge/domain/models/related_part.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
@@ -28,10 +29,13 @@ const _settings = ForgeSettings(
   print: PrintSettings(paper: PaperSize.a4),
 );
 
+final _thumb = Uri.parse('https://cards.scryfall.io/normal/front/x.jpg');
+
 const _kambalKey = CardKey('otj-211');
-const _boltKey = CardKey('sta-42');
 const _treasureKey = CardKey('tafr-15');
 const _foodKey = CardKey('tmid-3');
+const _clueKey = CardKey('tsnc-1');
+const _coinKey = CardKey('tdfc-1');
 
 PreviewCard _card(
   CardKey key,
@@ -39,6 +43,8 @@ PreviewCard _card(
   String set,
   String number, {
   int qty = 1,
+  bool dfc = false,
+  String? oracleId,
 }) => PreviewCard(
   key: key,
   originalKey: key,
@@ -46,15 +52,17 @@ PreviewCard _card(
   set: set,
   number: number,
   qty: qty,
-  dfc: false,
+  dfc: dfc,
+  thumbnailUrl: _thumb,
+  oracleId: oracleId,
 );
 
 final _treasure = PreviewToken(
-  card: _card(_treasureKey, 'Treasure', 'tafr', '15', qty: 4),
+  card: _card(_treasureKey, 'Treasure', 'tafr', '15', qty: 4, oracleId: 'o-t'),
   kind: CardKind.token,
   enabled: true,
   // `CardKey` redéfinit `==` : pas de set constant.
-  creators: {_kambalKey, _boltKey},
+  creators: {_kambalKey},
 );
 
 final _food = PreviewToken(
@@ -63,13 +71,22 @@ final _food = PreviewToken(
   enabled: false,
 );
 
+final _clue = PreviewToken(
+  card: _card(_clueKey, 'Clue', 'tsnc', '1', qty: 2),
+  kind: CardKind.token,
+  enabled: true,
+);
+
+final _coin = PreviewToken(
+  card: _card(_coinKey, 'Coin', 'tdfc', '1', dfc: true),
+  kind: CardKind.token,
+  enabled: true,
+);
+
 final _preview = PreviewState(
   summary: const RunSummary(lineCount: 3, cardCount: 71),
-  cards: [
-    _card(_kambalKey, 'Kambal, Profiteering Mayor', 'otj', '211'),
-    _card(_boltKey, 'Lightning Bolt', 'sta', '42', qty: 4),
-  ],
-  tokens: [_treasure, _food],
+  cards: [_card(_kambalKey, 'Kambal, Profiteering Mayor', 'otj', '211')],
+  tokens: [_treasure, _food, _coin],
   tokensOpen: true,
 );
 
@@ -80,6 +97,22 @@ final _base = ForgeState(
   phase: ForgePhase.preview,
   input: const PastedDecklist('1 Kambal, Profiteering Mayor (OTJ) 211'),
   preview: _preview,
+);
+
+Printing _printing(String set, String number) => Printing(
+  set: set,
+  setName: set.toUpperCase(),
+  number: number,
+  lang: 'en',
+  name: 'Treasure',
+  printedName: null,
+  artist: 'Someone',
+  frameEffects: const [],
+  releasedAt: DateTime(2021),
+  paper: true,
+  digital: false,
+  thumbnailUrl: _thumb,
+  layout: 'token',
 );
 
 Widget _app(ForgeCubit cubit) => MaterialApp(
@@ -115,50 +148,53 @@ bool _isEnabled(WidgetTester tester, Finder finder) {
 void main() {
   setUpAll(() {
     registerFallbackValue(const CardKey('fallback'));
+    registerFallbackValue(
+      const ArtworkVariant(
+        set: 'x',
+        number: '0',
+        languages: {},
+        isCurrent: false,
+      ),
+    );
   });
   setUp(TestWidgetsFlutterBinding.ensureInitialized);
 
-  group('FT-048 AC-2/3/4 — écran Jetons', () {
-    testWidgets('AC-2/3/4 - The tokens screen lists detected tokens', (
+  group('FT-049 AC-2/3/4 — écran Jetons autonome', () {
+    testWidgets('AC-2/3/4 - Own screen, mode, rows, style and back links', (
       tester,
     ) async {
       final cubit = await _pump(tester, _base);
+      when(() => cubit.openCard(any())).thenAnswer((_) async {});
 
-      // En-tête et section Cartes.
+      // En-tête ; plus de bandeau Cartes ; segmenté de mode.
       expect(find.text('Jetons'), findsOneWidget);
-      expect(find.text('2 détectés'), findsOneWidget);
-      expect(find.text('CARTES'), findsOneWidget);
-      expect(find.text('71'), findsOneWidget);
-      expect(find.text('Kambal, Profiteering Mayor'), findsOneWidget);
-      // La grille de l'Aperçu n'est pas rendue.
+      expect(find.text('3 détectés'), findsOneWidget);
+      expect(find.text('CARTES'), findsNothing);
       expect(find.text('Aperçu des cartes'), findsNothing);
+      expect(find.text('Simple face'), findsOneWidget);
+      expect(find.text('Recto-verso'), findsOneWidget);
 
-      // Section Jetons.
-      expect(find.text('JETONS'), findsOneWidget);
-      expect(find.text('Tout décocher'), findsOneWidget);
+      // Lignes : nom, créateurs, sous-ligne Dos selon l'état.
       expect(find.text('Treasure'), findsOneWidget);
-      expect(
-        find.text('Kambal, Profiteering Mayor · Lightning Bolt'),
-        findsOneWidget,
-      );
-      expect(find.text('Food'), findsOneWidget);
-      expect(find.text('TMID 3'), findsOneWidget);
+      expect(find.text('Kambal, Profiteering Mayor'), findsOneWidget);
+      expect(find.text('Ajouter un dos'), findsOneWidget);
+      expect(find.text('Déjà recto-verso'), findsOneWidget);
+      // Food est décoché : pas de sous-ligne Dos.
+      expect(find.byKey(MobileKeys.tokenBack(_foodKey)), findsNothing);
       expect(find.text('4'), findsOneWidget);
-      expect(find.text('1'), findsOneWidget);
-      expect(
-        find.descendant(
-          of: find.byKey(MobileKeys.tokenCheck(_treasureKey)),
-          matching: find.byIcon(Icons.check),
-        ),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(
-          of: find.byKey(MobileKeys.tokenCheck(_foodKey)),
-          matching: find.byIcon(Icons.check),
-        ),
-        findsNothing,
-      );
+
+      await tester.tap(find.byKey(MobileKeys.tokenStyle(_treasureKey)));
+      verify(() => cubit.openCard(_treasureKey)).called(1);
+
+      await tester.tap(find.byKey(MobileKeys.tokenBack(_treasureKey)));
+      verify(() => cubit.openBackPicker(_treasureKey)).called(1);
+
+      // Double face : le lien est inerte.
+      await tester.tap(find.byKey(MobileKeys.tokenBack(_coinKey)));
+      verifyNever(() => cubit.openBackPicker(_coinKey));
+
+      await tester.tap(find.byKey(MobileKeys.tokenModeTab(TokenMode.single)));
+      verify(() => cubit.setTokenDuplex(false)).called(1);
 
       await tester.tap(find.byKey(MobileKeys.tokenCheck(_foodKey)));
       verify(() => cubit.toggleToken(_foodKey)).called(1);
@@ -167,28 +203,50 @@ void main() {
       verify(() => cubit.setAllTokens(false)).called(1);
 
       await tester.tap(find.byKey(MobileKeys.tokensBack));
-      verify(cubit.closeTokens).called(1);
+      verify(cubit.closePreview).called(1);
     });
 
-    testWidgets('AC-4 - With no token checked the link reads « Tout cocher »', (
-      tester,
-    ) async {
-      final cubit = await _pump(
+    testWidgets('AC-4 - A pinned back reads « Dos : Food »', (tester) async {
+      await _pump(
         tester,
         _base.copyWith(
           preview: _preview.copyWith(
-            tokens: [_treasure.copyWith(enabled: false), _food],
+            tokens: [_treasure, _food.copyWith(enabled: true)],
+            tokenPins: const {_treasureKey: _foodKey},
           ),
         ),
       );
 
-      expect(find.text('Tout cocher'), findsOneWidget);
-      expect(find.text('Tout décocher'), findsNothing);
-      await tester.tap(find.byKey(MobileKeys.tokensCheckAll));
-      verify(() => cubit.setAllTokens(true)).called(1);
+      expect(find.text('Dos : Food'), findsOneWidget);
     });
 
-    testWidgets('AC-3 - Loading shows « Détection… » and no row', (
+    testWidgets('AC-3 - Single-face mode hides the back links', (
+      tester,
+    ) async {
+      final cubit = await _pump(
+        tester,
+        _base.copyWith(preview: _preview.copyWith(tokenDuplex: false)),
+      );
+
+      expect(find.byKey(MobileKeys.tokenBack(_treasureKey)), findsNothing);
+      expect(find.text('Ajouter un dos'), findsNothing);
+
+      await tester.tap(find.byKey(MobileKeys.tokenModeTab(TokenMode.duplex)));
+      verify(() => cubit.setTokenDuplex(true)).called(1);
+    });
+
+    testWidgets('AC-5 (FT-048) - Counter', (tester) async {
+      final cubit = await _pump(tester, _base);
+
+      await tester.tap(find.byKey(MobileKeys.tokenPlus(_treasureKey)));
+      verify(() => cubit.setTokenQty(_treasureKey, 5)).called(1);
+      await tester.tap(find.byKey(MobileKeys.tokenMinus(_treasureKey)));
+      verify(() => cubit.setTokenQty(_treasureKey, 3)).called(1);
+      await tester.tap(find.byKey(MobileKeys.tokenMinus(_foodKey)));
+      verifyNever(() => cubit.setTokenQty(_foodKey, any()));
+    });
+
+    testWidgets('AC-3 (FT-048) - Loading shows « Détection… »', (
       tester,
     ) async {
       await _pump(
@@ -199,49 +257,98 @@ void main() {
       );
 
       expect(find.text('Détection…'), findsOneWidget);
-      expect(find.text('Treasure'), findsNothing);
       expect(find.text('Forger 71 cartes'), findsOneWidget);
     });
   });
 
-  group('FT-048 AC-5 — compteur', () {
-    testWidgets('AC-5 - Plus and minus change the quantity, minus stops at 1', (
+  group('FT-049 AC-5 — feuille du dos', () {
+    testWidgets('AC-5 - Back picker sheet lists choices and applies one', (
       tester,
     ) async {
-      final cubit = await _pump(tester, _base);
+      final cubit = await _pump(
+        tester,
+        _base.copyWith(
+          preview: _preview.copyWith(
+            tokens: [_treasure, _food.copyWith(enabled: true), _clue],
+            tokenPins: const {_treasureKey: _foodKey},
+            backPicker: _treasureKey,
+          ),
+        ),
+      );
 
-      await tester.tap(find.byKey(MobileKeys.tokenPlus(_treasureKey)));
-      verify(() => cubit.setTokenQty(_treasureKey, 5)).called(1);
+      final sheet = find.byKey(MobileKeys.backSheet);
+      expect(sheet, findsOneWidget);
+      expect(find.text('Au dos de Treasure'), findsOneWidget);
+      expect(find.text('Aucun — simple face'), findsOneWidget);
+      expect(
+        find.descendant(of: sheet, matching: find.text('Food')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: sheet, matching: find.text('Clue')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(MobileKeys.backChoice(_foodKey)),
+          matching: find.byIcon(Icons.check),
+        ),
+        findsOneWidget,
+      );
 
-      await tester.tap(find.byKey(MobileKeys.tokenMinus(_treasureKey)));
-      verify(() => cubit.setTokenQty(_treasureKey, 3)).called(1);
-
-      await tester.tap(find.byKey(MobileKeys.tokenMinus(_foodKey)));
-      verifyNever(() => cubit.setTokenQty(_foodKey, any()));
+      await tester.tap(find.byKey(MobileKeys.backChoice(_clueKey)));
+      verify(() => cubit.setTokenBack(_treasureKey, _clueKey)).called(1);
+      await tester.tap(find.byKey(MobileKeys.backSheetNone));
+      verify(() => cubit.setTokenBack(_treasureKey, null)).called(1);
+      await tester.tapAt(const Offset(200, 60));
+      verify(cubit.closeBackPicker).called(3);
     });
   });
 
-  group('FT-048 AC-6 — pied', () {
+  group('FT-049 AC-6 — feuille des impressions sur Jetons', () {
+    testWidgets('AC-6 - Printings sheet over the tokens screen', (
+      tester,
+    ) async {
+      final cubit = await _pump(
+        tester,
+        _base.copyWith(
+          preview: _preview.copyWith(
+            open: _treasureKey,
+            printings: PrintingsLoad.ready,
+            catalogs: {
+              'o-t': [_printing('tafr', '15'), _printing('tc21', '5')],
+            },
+          ),
+        ),
+      );
+
+      final sheet = find.byKey(MobileKeys.sheet);
+      expect(sheet, findsOneWidget);
+      expect(
+        find.descendant(of: sheet, matching: find.text('Treasure')),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(MobileKeys.variantTile(const CardKey('tc21-5'))));
+      final captured = verify(() => cubit.selectVariant(captureAny())).captured;
+      expect((captured.single as ArtworkVariant).key, const CardKey('tc21-5'));
+    });
+  });
+
+  group('FT-048 AC-6/7 — pied et Repos', () {
     testWidgets('AC-6 - Forger counts cards and checked tokens', (
       tester,
     ) async {
       final cubit = await _pump(tester, _base);
       when(cubit.forge).thenAnswer((_) async {});
 
-      expect(find.text('Forger 71 cartes + 4 jetons'), findsOneWidget);
-      expect(
-        _isEnabled(tester, find.text('Forger 71 cartes + 4 jetons')),
-        isTrue,
-      );
+      // Treasure ×4 + Coin ×1 cochés.
+      expect(find.text('Forger 71 cartes + 5 jetons'), findsOneWidget);
+      expect(_isEnabled(tester, find.text('Forger 71 cartes + 5 jetons')), isTrue);
       await tester.tap(find.byKey(MobileKeys.tokensForgeButton));
       verify(cubit.forge).called(1);
     });
-  });
 
-  group('FT-048 AC-7 — ligne Jetons de Repos', () {
-    testWidgets('AC-7 - Row value follows the section and opens the tokens', (
-      tester,
-    ) async {
+    testWidgets('AC-7 - Repos row opens the tokens screen', (tester) async {
       final cubit = await _pump(
         tester,
         _base.copyWith(
@@ -257,17 +364,6 @@ void main() {
       expect(find.text('Depuis la decklist'), findsOneWidget);
       await tester.tap(find.byKey(MobileKeys.rowTokens));
       verify(() => cubit.openPreview(tokens: true)).called(1);
-    });
-
-    testWidgets('AC-7 - Without a section the row reads « Détection auto »', (
-      tester,
-    ) async {
-      await _pump(
-        tester,
-        _base.copyWith(phase: ForgePhase.idle, preview: null),
-      );
-
-      expect(find.text('Détection auto'), findsOneWidget);
     });
   });
 }
