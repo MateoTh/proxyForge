@@ -62,7 +62,9 @@ void main() {
 
     final out = img.decodePng(bytes)!;
     expect(out.width, 210);
-    expect(out.height, 297);
+    // Hauteur au ratio du papier, quelle que soit l'orientation choisie par
+    // le planificateur pour ce fond perdu.
+    expect(out.height, (210 * grid.pageHeight / grid.pageWidth).round());
     final scale = 210 / grid.pageWidth;
     img.Pixel at(double xMm, double yMm) =>
         out.getPixel((xMm * scale).floor(), (yMm * scale).floor());
@@ -104,9 +106,7 @@ void main() {
     final bytes = renderPageBytes(
       PrintPlan(
         grid: landscape,
-        pages: const [
-          PrintPage(side: PageSide.front, slots: [], cutMarks: []),
-        ],
+        pages: const [PrintPage(side: PageSide.front, slots: [], cutMarks: [])],
         cardCount: 0,
       ),
       0,

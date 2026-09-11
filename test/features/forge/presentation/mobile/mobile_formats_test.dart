@@ -6,6 +6,7 @@ import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/domain/pipeline/forge_event.dart';
 import 'package:proxyforge/features/forge/domain/print_planner.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
+import 'package:proxyforge/features/forge/presentation/formats.dart';
 import 'package:proxyforge/features/forge/presentation/mobile/mobile_formats.dart';
 
 /// FT-044 AC-2 / AC-4 / AC-7 : copy et formats propres au mobile.
@@ -176,7 +177,11 @@ void main() {
     );
 
     test('AC-7 - pdfSummary: pages, paper, duplex, cards, size', () {
-      expect(pdfSummary(pdf, 71), '8 pages A4 recto-verso · 71 cartes · 24 Mo');
+      // `formatBytes` pose une espace insécable avant l'unité.
+      expect(
+        pdfSummary(pdf, 71),
+        '8 pages A4 recto-verso · 71 cartes · ${formatBytes(24000000)}',
+      );
       expect(
         pdfSummary(
           const PdfOutcome(
@@ -188,7 +193,7 @@ void main() {
           ),
           5,
         ),
-        '3 pages A4 recto-verso p. 1–2 · 5 cartes · 1 Mo',
+        '3 pages A4 recto-verso p. 1–2 · 5 cartes · ${formatBytes(1000000)}',
       );
       expect(
         pdfSummary(
@@ -201,7 +206,7 @@ void main() {
           ),
           null,
         ),
-        '1 page Letter · 1 Mo',
+        '1 page Letter · ${formatBytes(1000000)}',
       );
     });
 

@@ -148,6 +148,7 @@ class PdfOutcome extends Equatable {
     required this.bytes,
     required this.paper,
     required this.duplexPages,
+    this.plan,
   });
 
   final String path;
@@ -160,6 +161,10 @@ class PdfOutcome extends Equatable {
   /// Pages `1..duplexPages` en recto-verso, les suivantes en simple face
   /// (FT-015). `0` : tout simple face ; `== pageCount` : tout recto-verso.
   final int duplexPages;
+
+  /// Plan d'impression du PDF écrit (FT-046) : les vignettes mobiles se
+  /// rendent depuis lui. Hors égalité (charge utile, arrive avec le PDF).
+  final PrintPlan? plan;
 
   String get name => path.split(RegExp(r'[\\/]')).last;
 

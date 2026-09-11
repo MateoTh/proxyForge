@@ -10,6 +10,7 @@ import 'app/composition_root.dart';
 import 'app/licenses.dart';
 import 'app/mobile_composition_root.dart';
 import 'app/platform.dart';
+import 'features/forge/data/image_page_renderer.dart';
 import 'features/forge/presentation/mobile/mobile_forge_page.dart';
 
 Future<void> main() async {
@@ -24,7 +25,13 @@ Future<void> main() async {
   if (isMobilePlatform(defaultTargetPlatform)) {
     final cubit = await buildMobileForgeCubit();
     unawaited(cubit.start());
-    runApp(ProxyforgeApp(cubit: cubit, home: const MobileForgePage()));
+    runApp(
+      ProxyforgeApp(
+        cubit: cubit,
+        // FT-046 : vignettes des pages rendues depuis le plan, en isolate.
+        home: const MobileForgePage(pageRenderer: ImagePageRenderer()),
+      ),
+    );
     return;
   }
   final cubit = await buildForgeCubit();

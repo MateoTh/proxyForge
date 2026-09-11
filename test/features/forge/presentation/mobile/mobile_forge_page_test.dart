@@ -361,16 +361,7 @@ void main() {
     });
   });
 
-  group('FT-044 AC-6 — placeholders', () {
-    // `preview` est rendu depuis FT-045 ; `done` attend FT-046.
-    for (final phase in [ForgePhase.done]) {
-      testWidgets('AC-6 - $phase renders only the title bar', (tester) async {
-        await _pump(tester, _pasted.copyWith(phase: phase));
-
-        expect(find.text('proxyforge'), findsOneWidget);
-        expect(find.byKey(MobileKeys.forgeButton), findsNothing);
-        expect(find.byKey(MobileKeys.decklistField), findsNothing);
-      });
-    }
-  });
+  // FT-044 AC-6 (placeholders `preview` / `done`) : levé par FT-045 et
+  // FT-046, qui rendent ces phases — voir `mobile_preview_test.dart` et
+  // `mobile_done_test.dart`.
 }

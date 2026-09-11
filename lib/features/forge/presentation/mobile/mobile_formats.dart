@@ -1,4 +1,5 @@
 import '../../domain/models/forge_settings.dart';
+import '../../domain/models/print_plan.dart';
 import '../../domain/models/print_settings.dart';
 import '../cubit/forge_state.dart';
 import '../formats.dart';
@@ -103,3 +104,54 @@ String sheetMeta(
 /// « Conserver CMR 136 » / « Utiliser CMM 641 » — le bouton ferme la feuille.
 String sheetButtonLabel({required bool modified, required String code}) =>
     modified ? 'Utiliser $code' : 'Conserver $code';
+
+// --- Terminé (FT-046, maquette refs/mobile rangée 5) -------------------------
+
+const String previewSectionLabel = 'APERÇU';
+const String sharePdfLabel = 'Partager le PDF';
+const String shareDecklistLabel = 'Partager la decklist';
+const String newDecklistLabel = 'Nouvelle decklist';
+const String warningsLabel = 'Avertissements';
+const String unrecognizedSectionTitle = 'Lignes non reconnues';
+const String notFoundSectionTitle = 'Introuvables sur Scryfall';
+const String sheetFillSectionTitle = 'Dernière feuille incomplète';
+
+/// « 8 pages A4 recto-verso · 71 cartes · 24 Mo » ; recto-verso partiel :
+/// « p. 1–N » (FT-015) ; sans cartes connues : la partie est omise.
+String pdfSummary(PdfOutcome pdf, int? cardCount) {
+  final pages = pdf.pageCount == 1 ? '1 page' : '${pdf.pageCount} pages';
+  final duplex = pdf.duplexPages == 0
+      ? ''
+      : pdf.duplexPages == pdf.pageCount
+      ? ' recto-verso'
+      : ' recto-verso p. 1–${pdf.duplexPages}';
+  final cards = cardCount == null
+      ? ''
+      : ' · ${cardCount == 1 ? '1 carte' : '$cardCount cartes'}';
+  return '$pages ${pdf.paper}$duplex$cards · ${formatBytes(pdf.bytes)}';
+}
+
+/// « 8 pages ».
+String pageCountLabel(int pages) => pages == 1 ? '1 page' : '$pages pages';
+
+/// « Recto 1 », « Verso 1 », « Recto 2 »… : numéro de feuille dans la
+/// section recto-verso (deux pages par feuille), puis une feuille par page.
+String pageLabel(PrintPlan plan, int index) {
+  final duplex = plan.duplexPageCount;
+  final sheet = index < duplex
+      ? index ~/ 2 + 1
+      : duplex ~/ 2 + (index - duplex) + 1;
+  final side = plan.pages[index].side == PageSide.back ? 'Verso' : 'Recto';
+  return '$side $sheet';
+}
+
+/// Avertissements affichés sur mobile : l'upscale ignoré est l'état normal
+/// (note de Repos), il n'est ni compté ni listé.
+ForgeWarnings mobileWarnings(ForgeWarnings w) => ForgeWarnings(
+  unrecognized: w.unrecognized,
+  notFound: w.notFound,
+  sheetFill: w.sheetFill,
+);
+
+/// « Slaughter Specialist — carte ignorée » (pas de ZIP sur mobile).
+String ignoredCardLabel(String name) => '$name — carte ignorée';

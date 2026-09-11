@@ -337,6 +337,7 @@ class _Run {
           bytes: 0,
           duplexPages: 0,
           fill: plan.fill,
+          plan: plan,
         ),
       );
       return;
@@ -366,6 +367,7 @@ class _Run {
         bytes: pdf.bytes,
         duplexPages: pdf.duplexPages,
         fill: plan.fill,
+        plan: plan,
       ),
     );
   }

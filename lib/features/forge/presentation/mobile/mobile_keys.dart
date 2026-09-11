@@ -33,4 +33,12 @@ abstract final class MobileKeys {
 
   static Key cardTile(CardKey key) => Key('mobile.card.${key.value}');
   static Key variantTile(CardKey key) => Key('mobile.variant.${key.value}');
+
+  // FT-046 — Terminé
+  static const sharePdfButton = Key('mobile.done.sharePdf');
+  static const shareDecklistButton = Key('mobile.done.shareDecklist');
+  static const newDecklistButton = Key('mobile.done.newDecklist');
+  static const warningsRow = Key('mobile.done.warnings');
+
+  static Key pageThumb(int index) => Key('mobile.done.page.$index');
 }

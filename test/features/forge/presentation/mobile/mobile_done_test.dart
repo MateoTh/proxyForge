@@ -16,6 +16,7 @@ import 'package:proxyforge/features/forge/domain/ports/page_renderer.dart';
 import 'package:proxyforge/features/forge/domain/print_planner.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
+import 'package:proxyforge/features/forge/presentation/formats.dart';
 import 'package:proxyforge/features/forge/presentation/mobile/mobile_forge_page.dart';
 import 'package:proxyforge/features/forge/presentation/mobile/mobile_keys.dart';
 import 'package:proxyforge/features/forge/presentation/mobile/widgets/page_thumbnail.dart';
@@ -84,7 +85,11 @@ final _done = ForgeState(
       UnrecognizedLine(lineNumber: 9, raw: 'Sideboard'),
     ],
     notFound: [
-      NotFoundCard(name: 'Slaughter Specialist', setCode: 'pmid', number: '122p'),
+      NotFoundCard(
+        name: 'Slaughter Specialist',
+        setCode: 'pmid',
+        number: '122p',
+      ),
     ],
     upscaleSkipped: UpscaleSkipReason.skippedByUser,
   ),
@@ -142,7 +147,9 @@ void main() {
       expect(find.text('proxyforge'), findsOneWidget);
       expect(find.text('deck-test.pdf'), findsOneWidget);
       expect(
-        find.text('2 pages A4 recto-verso · 71 cartes · 24 Mo'),
+        find.text(
+          '2 pages A4 recto-verso · 71 cartes · ${formatBytes(24000000)}',
+        ),
         findsOneWidget,
       );
       expect(find.text('APERÇU'), findsOneWidget);
@@ -151,23 +158,24 @@ void main() {
   });
 
   group('FT-046 AC-3 — vignettes', () {
-    testWidgets('AC-3 - Thumbnails are rendered through the injected renderer', (
-      tester,
-    ) async {
-      final (_, renderer) = await _pump(tester, _done);
+    testWidgets(
+      'AC-3 - Thumbnails are rendered through the injected renderer',
+      (tester) async {
+        final (_, renderer) = await _pump(tester, _done);
 
-      expect(find.byType(PageThumbnail), findsNWidgets(2));
-      expect(find.text('Recto 1'), findsOneWidget);
-      expect(find.text('Verso 1'), findsOneWidget);
-      expect(renderer.pages, [0, 1]);
-      expect(
-        find.descendant(
-          of: find.byKey(MobileKeys.pageThumb(0)),
-          matching: find.byType(Image),
-        ),
-        findsOneWidget,
-      );
-    });
+        expect(find.byType(PageThumbnail), findsNWidgets(2));
+        expect(find.text('Recto 1'), findsOneWidget);
+        expect(find.text('Verso 1'), findsOneWidget);
+        expect(renderer.pages, [0, 1]);
+        expect(
+          find.descendant(
+            of: find.byKey(MobileKeys.pageThumb(0)),
+            matching: find.byType(Image),
+          ),
+          findsOneWidget,
+        );
+      },
+    );
   });
 
   group('FT-046 AC-5 — actions', () {
@@ -228,10 +236,7 @@ void main() {
       expect(find.text('Introuvables sur Scryfall'), findsOneWidget);
       expect(find.text('Deck'), findsOneWidget);
       expect(find.text('(PMID) 122p'), findsOneWidget);
-      expect(
-        find.text('Slaughter Specialist — carte ignorée'),
-        findsOneWidget,
-      );
+      expect(find.text('Slaughter Specialist — carte ignorée'), findsOneWidget);
       expect(find.text('Upscale ignoré'), findsNothing);
 
       await tester.tap(find.byKey(MobileKeys.warningsRow));

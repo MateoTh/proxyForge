@@ -191,6 +191,7 @@ class PdfCompleted extends ForgeEvent {
     required this.bytes,
     required this.duplexPages,
     this.fill,
+    this.plan,
   });
 
   final String path;
@@ -202,6 +203,10 @@ class PdfCompleted extends ForgeEvent {
 
   /// Remplissage de la dernière feuille (FT-017) ; `null` : inconnu.
   final SheetFill? fill;
+
+  /// Plan d'impression écrit (FT-046) : de quoi rendre des vignettes des
+  /// pages. **Hors égalité** : c'est une charge utile, pas un fait du run.
+  final PrintPlan? plan;
 
   @override
   List<Object?> get props => [path, pageCount, bytes, duplexPages, fill];

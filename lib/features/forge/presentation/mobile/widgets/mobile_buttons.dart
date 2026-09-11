@@ -80,6 +80,7 @@ class MobileSecondaryButton extends StatelessWidget {
     this.icon,
     this.height = 44,
     this.horizontalPadding = 14,
+    this.radius = 10,
   });
 
   final String label;
@@ -87,6 +88,9 @@ class MobileSecondaryButton extends StatelessWidget {
   final IconData? icon;
   final double height;
   final double horizontalPadding;
+
+  /// 10 (carte d'erreur, bandeau) ; 12 dans le pied de Terminé (maquette).
+  final double radius;
 
   @override
   Widget build(BuildContext context) {
@@ -113,7 +117,7 @@ class MobileSecondaryButton extends StatelessWidget {
       minimumSize: WidgetStateProperty.all(Size(0, height)),
       fixedSize: WidgetStateProperty.all(Size.fromHeight(height)),
       shape: WidgetStateProperty.all(
-        RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius)),
       ),
       iconSize: WidgetStateProperty.all(18),
     );

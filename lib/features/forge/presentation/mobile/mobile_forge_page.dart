@@ -1,23 +1,32 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../domain/ports/page_renderer.dart';
 import '../cubit/forge_cubit.dart';
 import '../cubit/forge_state.dart';
 import '../theme/forge_colors.dart';
 import '../widgets/card_tile.dart' show ThumbnailImage;
+import 'screens/mobile_done_screen.dart';
 import 'screens/mobile_home_screen.dart';
 import 'screens/mobile_preview_screen.dart';
 import 'screens/mobile_running_screen.dart';
-import 'widgets/mobile_top_bar.dart';
 
 /// Page mobile (FT-044) : une pile d'écrans choisie par `ForgePhase`, le
 /// même `ForgeCubit` que le desktop. Sur mobile, **Forger** depuis Repos
-/// ouvre l'Aperçu ; c'est l'Aperçu (FT-045) qui lance la forge.
+/// ouvre l'Aperçu ; c'est l'Aperçu (FT-045) qui lance la forge ; Terminé
+/// (FT-046) partage le PDF et la decklist réécrite.
 class MobileForgePage extends StatelessWidget {
-  const MobileForgePage({super.key, this.thumbnailImage = _networkThumbnail});
+  const MobileForgePage({
+    super.key,
+    this.thumbnailImage = _networkThumbnail,
+    this.pageRenderer,
+  });
 
   /// Vignettes de l'Aperçu (CDN Scryfall) ; injectable pour les tests.
   final ThumbnailImage thumbnailImage;
+
+  /// Rendu des pages à Terminé (FT-046) ; `null` : squelettes seuls.
+  final PageRenderer? pageRenderer;
 
   static ImageProvider _networkThumbnail(Uri url) =>
       NetworkImage(url.toString());
@@ -66,8 +75,14 @@ class MobileForgePage extends StatelessWidget {
           onRetry: cubit.retryPrintings,
         );
       case ForgePhase.done:
-        // Placeholder technique : Terminé (FT-046).
-        return Column(children: [MobileTopBar(onSettings: cubit.openSettings)]);
+        return MobileDoneScreen(
+          state: state,
+          pageRenderer: pageRenderer,
+          onSettings: cubit.openSettings,
+          onSharePdf: cubit.sharePdf,
+          onShareDecklist: cubit.shareDecklist,
+          onNewDecklist: cubit.newDecklist,
+        );
     }
   }
 }

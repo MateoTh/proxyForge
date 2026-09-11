@@ -414,6 +414,7 @@ class ForgeCubit extends Cubit<ForgeState> {
         :final bytes,
         :final duplexPages,
         :final fill,
+        :final plan,
       ):
         _pendingOutputs.remove(_Output.pdf);
         if (fill != null && fill.free > 0) {
@@ -429,6 +430,8 @@ class ForgeCubit extends Cubit<ForgeState> {
               bytes: bytes,
               paper: state.settings.print.paper.label,
               duplexPages: duplexPages,
+              // FT-046 : les vignettes mobiles se rendent depuis le plan.
+              plan: plan,
             ),
           ),
         );
