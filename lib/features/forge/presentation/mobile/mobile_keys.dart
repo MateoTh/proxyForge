@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../../domain/models/deck_entry.dart';
 import '../cubit/forge_state.dart';
 
 /// Clés stables des écrans mobiles (FT-044) pour les tests widget.
@@ -19,4 +20,17 @@ abstract final class MobileKeys {
 
   static Key stepRow(ForgeStep step) => Key('mobile.step.${step.name}');
   static Key stepBar(ForgeStep step) => Key('mobile.step.${step.name}.bar');
+
+  // FT-045 — Aperçu
+  static const backButton = Key('mobile.back');
+  static const previewForgeButton = Key('mobile.preview.forge');
+  static const modifiedBadge = Key('mobile.card.modified');
+  static const sheet = Key('mobile.sheet');
+  static const sheetScrim = Key('mobile.sheet.scrim');
+  static const sheetClose = Key('mobile.sheet.close');
+  static const sheetButton = Key('mobile.sheet.button');
+  static const sheetRetry = Key('mobile.sheet.retry');
+
+  static Key cardTile(CardKey key) => Key('mobile.card.${key.value}');
+  static Key variantTile(CardKey key) => Key('mobile.variant.${key.value}');
 }

@@ -362,7 +362,8 @@ void main() {
   });
 
   group('FT-044 AC-6 — placeholders', () {
-    for (final phase in [ForgePhase.preview, ForgePhase.done]) {
+    // `preview` est rendu depuis FT-045 ; `done` attend FT-046.
+    for (final phase in [ForgePhase.done]) {
       testWidgets('AC-6 - $phase renders only the title bar', (tester) async {
         await _pump(tester, _pasted.copyWith(phase: phase));
 

@@ -116,10 +116,7 @@ void main() {
     });
 
     test('AC-6 - previewHint with and without modifications', () {
-      expect(
-        previewHint(0),
-        'Toucher une carte pour changer son illustration',
-      );
+      expect(previewHint(0), 'Toucher une carte pour changer son illustration');
       expect(
         previewHint(1),
         '1 carte modifiée · toucher une carte pour changer son illustration',

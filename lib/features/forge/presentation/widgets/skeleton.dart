@@ -59,11 +59,22 @@ class _SkeletonBoxState extends State<SkeletonBox>
 /// Tuile en chargement : image + deux lignes. `grid` (ratio 63:88, lignes
 /// 80 %×13 et 45 %×11) ou `printing` (h 190, lignes 60 %×12 et 80 %×12).
 class SkeletonTile extends StatelessWidget {
-  const SkeletonTile.grid({super.key}) : _printing = false;
+  const SkeletonTile.grid({super.key})
+    : _printing = false,
+      width = null,
+      height = null;
 
-  const SkeletonTile.printing({super.key}) : _printing = true;
+  /// [width] / [height] : 136 × 190 (desktop) ; la feuille mobile (FT-045)
+  /// passe 124 × 173.
+  const SkeletonTile.printing({
+    super.key,
+    double this.width = 136,
+    double this.height = 190,
+  }) : _printing = true;
 
   final bool _printing;
+  final double? width;
+  final double? height;
 
   @override
   Widget build(BuildContext context) {
@@ -72,7 +83,7 @@ class SkeletonTile extends StatelessWidget {
       spacing: 6,
       children: [
         if (_printing)
-          const SkeletonBox(width: 136, height: 190)
+          SkeletonBox(width: width, height: height)
         else
           const AspectRatio(aspectRatio: 63 / 88, child: SkeletonBox()),
         FractionallySizedBox(
@@ -86,6 +97,6 @@ class SkeletonTile extends StatelessWidget {
       ],
     );
     // Dans une bande horizontale, la largeur doit être explicite.
-    return _printing ? SizedBox(width: 136, child: column) : column;
+    return _printing ? SizedBox(width: width, child: column) : column;
   }
 }

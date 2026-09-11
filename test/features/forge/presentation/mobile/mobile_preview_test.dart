@@ -72,22 +72,26 @@ final _sol = PreviewCard(
   thumbnailUrl: _thumb,
 );
 
-Printing _printing(String set, String number, {String? artist, List<String> frame = const []}) =>
-    Printing(
-      set: set,
-      setName: set.toUpperCase(),
-      number: number,
-      lang: 'en',
-      name: 'Lightning Bolt',
-      printedName: null,
-      artist: artist,
-      frameEffects: frame,
-      releasedAt: DateTime(2021, 4, 23),
-      paper: true,
-      digital: false,
-      thumbnailUrl: _thumb,
-      layout: 'normal',
-    );
+Printing _printing(
+  String set,
+  String number, {
+  String? artist,
+  List<String> frame = const [],
+}) => Printing(
+  set: set,
+  setName: set.toUpperCase(),
+  number: number,
+  lang: 'en',
+  name: 'Lightning Bolt',
+  printedName: null,
+  artist: artist,
+  frameEffects: frame,
+  releasedAt: DateTime(2021, 4, 23),
+  paper: true,
+  digital: false,
+  thumbnailUrl: _thumb,
+  layout: 'normal',
+);
 
 final _preview = PreviewState(
   summary: const RunSummary(lineCount: 3, cardCount: 71),
@@ -154,6 +158,18 @@ bool _isEnabled(WidgetTester tester, Finder finder) {
 }
 
 void main() {
+  setUpAll(() {
+    // mocktail : `any()` / `captureAny()` sur des types non primitifs.
+    registerFallbackValue(const CardKey('fallback'));
+    registerFallbackValue(
+      const ArtworkVariant(
+        set: 'x',
+        number: '0',
+        languages: {},
+        isCurrent: false,
+      ),
+    );
+  });
   setUp(TestWidgetsFlutterBinding.ensureInitialized);
 
   group('FT-045 AC-1 — grille', () {
@@ -263,7 +279,9 @@ void main() {
 
       await tester.tap(find.byKey(MobileKeys.sheetButton));
       await tester.tap(find.byKey(MobileKeys.sheetClose));
-      await tester.tapAt(const Offset(200, 60)); // scrim, au-dessus de la feuille
+      await tester.tapAt(
+        const Offset(200, 60),
+      ); // scrim, au-dessus de la feuille
       verify(cubit.closeCard).called(3);
     });
 

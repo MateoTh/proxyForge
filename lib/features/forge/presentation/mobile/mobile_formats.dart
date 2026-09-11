@@ -60,3 +60,46 @@ String backRowValue(PrintSettings print) {
   if (print.backImagePath != null) return 'Dos personnalisé';
   return 'Sans image de dos';
 }
+
+// --- Aperçu (FT-045, maquette refs/mobile rangées 2 et 3) --------------------
+
+const String previewTitle = 'Aperçu des cartes';
+const String printingsLoadingMeta = 'Chargement des impressions…';
+const String printingsFailedMeta = 'Impressions indisponibles';
+const String _previewHintTail =
+    'toucher une carte pour changer son illustration';
+
+/// « 64 cartes uniques · 71 au total ».
+String previewSubtitle(int unique, int total) {
+  final cards = unique == 1 ? '1 carte unique' : '$unique cartes uniques';
+  return '$cards · $total au total';
+}
+
+/// « Forger 71 cartes ».
+String forgeCountLabel(int cards) =>
+    cards == 1 ? 'Forger 1 carte' : 'Forger $cards cartes';
+
+/// Aide sous le bouton : « 1 carte modifiée · toucher une carte… » ou la
+/// phrase seule, capitalisée.
+String previewHint(int modified) => modified == 0
+    ? 'Toucher une carte pour changer son illustration'
+    : '${modifiedLabel(modified)} · $_previewHintTail';
+
+/// Méta de la feuille : « 6 impressions · ligne de la decklist » (carte non
+/// modifiée), « 6 impressions · CMM 641 choisie » (modifiée), ou l'état.
+String sheetMeta(
+  PrintingsLoad load,
+  int count, {
+  required bool modified,
+  required String code,
+}) => switch (load) {
+  PrintingsLoad.loading || PrintingsLoad.idle => printingsLoadingMeta,
+  PrintingsLoad.failed => printingsFailedMeta,
+  PrintingsLoad.ready =>
+    '${printingsMeta(count)} · '
+        '${modified ? '$code choisie' : 'ligne de la decklist'}',
+};
+
+/// « Conserver CMR 136 » / « Utiliser CMM 641 » — le bouton ferme la feuille.
+String sheetButtonLabel({required bool modified, required String code}) =>
+    modified ? 'Utiliser $code' : 'Conserver $code';
