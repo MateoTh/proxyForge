@@ -5,11 +5,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 
 import 'app/app.dart';
+import 'app/app_info.dart';
 import 'app/composition_root.dart';
 import 'app/licenses.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // FT-041 : version affichée lue depuis le bundle (source unique = pubspec).
+  await loadAppInfo();
   // FT-036 : licences des composants embarqués (AGPL upscayl-bin, BSD modèles,
   // NOTICE) exposées dans la page de licences native.
   LicenseRegistry.addLicense(() => proxyforgeLicenses(rootBundle.loadString));
