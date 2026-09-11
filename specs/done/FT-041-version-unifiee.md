@@ -1,7 +1,7 @@
 ---
 id: FT-041
 title: "Version unifiée : l'écran À-propos lit la version depuis le bundle (pubspec) via package_info_plus"
-status: active
+status: done
 priority: low
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-036 (appVersion/appBuild en dur → source unique pubspec)"
 created: 2026-09-11
 updated: 2026-09-11
 started: 2026-09-11
-completed:
+completed: 2026-09-11
 sdd_pipeline: proxyforge-sdd
-phase: P1
+phase: P7
 ---
 
 # FT-041 : Version unifiée depuis pubspec
@@ -38,13 +38,13 @@ de la valeur change.
 
 ## Critères d'acceptation
 
-- [ ] AC-1 : `loadAppInfo(probe)` renseigne `appVersion` et `appBuild` à partir
+- [x] AC-1 : `loadAppInfo(probe)` renseigne `appVersion` et `appBuild` à partir
       du `PackageInfo` rendu par `probe`.
-- [ ] AC-2 : `main()` appelle `loadAppInfo()` (sonde réelle
+- [x] AC-2 : `main()` appelle `loadAppInfo()` (sonde réelle
       `PackageInfo.fromPlatform`) avant `runApp`.
-- [ ] AC-3 : plus aucune version en dur dans `app_info.dart` (les valeurs de
+- [x] AC-3 : plus aucune version en dur dans `app_info.dart` (les valeurs de
       repli avant chargement sont neutres, non « 0.1.0 »).
-- [ ] AC-4 : l'écran À-propos et la page de licences consomment ces valeurs
+- [x] AC-4 : l'écran À-propos et la page de licences consomment ces valeurs
       (call sites inchangés : `appVersion` / `appBuild`).
 
 ## Spécification technique
@@ -85,17 +85,17 @@ Lève la dette FT-036 (`appVersion`/`appBuild` en dur).
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
-- [ ] `flutter build macos` (enregistre le plugin natif)
-- [ ] QA exécutée
+- [x] `dart format .` (exit 0)
+- [x] `flutter analyze` (exit 0)
+- [x] `flutter test` (exit 0, 364 verts)
+- [x] `flutter build macos` (exit 0, plugin enregistré)
+- [x] QA exécutée
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-09-11 | **GO** | Aucun. `analyze` exit 0 ; `flutter test` 364 verts (app_info_test : loadAppInfo remplit version/build) ; `flutter build macos` exit 0 (package_info_plus enregistré). Bundle vérifié CFBundleShortVersionString=0.1.0 / CFBundleVersion=1 = `pubspec` → l'À-propos lira cette source unique. | `9af3769` |
 
 ## Hors scope
 
