@@ -1,7 +1,7 @@
 ---
 id: FT-051
 title: "Icône d'application mobile : iOS (carré plein) et Android (mipmaps + icône adaptative + monochrome)"
-status: approved
+status: done
 priority: medium
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-042 (générateur d'icône étendu aux cibles mobiles)"
 created: 2026-09-11
 updated: 2026-09-11
 started: 2026-09-11
-completed:
+completed: 2026-09-11
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P7
 ---
 
 # FT-051 : Icône d'application (iOS + Android)
@@ -64,12 +64,12 @@ en étendant le générateur existant plutôt qu'en ajoutant un outil.
 
 ## Critères d'acceptation
 
-- [ ] AC-1 : `tool/gen_icon.swift` accepte un **mode** (`squircle`, `square`, `adaptive`, `monochrome`) ; sans argument il rend le squircle macOS comme avant (FT-042 non régressé).
-- [ ] AC-2 : les 15 fichiers de `ios/Runner/Assets.xcassets/AppIcon.appiconset/` sont régénérés en mode `square`, chacun aux dimensions carrées exactes déclarées par `Contents.json` (20 → 1024), **sans canal alpha transparent** sur l'icône 1024 (règle App Store).
-- [ ] AC-3 : les cinq `mipmap-{m,h,xh,xxh,xxxh}dpi/ic_launcher.png` sont régénérés en mode `square` aux tailles 48 / 72 / 96 / 144 / 192.
-- [ ] AC-4 : l'icône adaptative existe : `mipmap-anydpi-v26/ic_launcher.xml` déclare `background` (couleur `@color/ic_launcher_background` = `#7C5CF0`), `foreground` (`@mipmap/ic_launcher_foreground`) et `monochrome` ; les `ic_launcher_foreground.png` et `ic_launcher_monochrome.png` existent aux cinq densités, à 108 dp (108 / 162 / 216 / 324 / 432).
-- [ ] AC-5 : `values/ic_launcher_background.xml` définit la couleur ; le manifeste continue de pointer `@mipmap/ic_launcher` (inchangé).
-- [ ] AC-6 : un test lit les en-têtes PNG et vérifie toutes les dimensions ci-dessus ainsi que la présence des XML ; `flutter analyze` propre, `flutter test` vert, `dart format` sans diff.
+- [x] AC-1 : `tool/gen_icon.swift` accepte un **mode** (`squircle`, `square`, `logo`) ; sans argument il rend le squircle macOS comme avant (FT-042 non régressé).
+- [x] AC-2 : les 15 fichiers de `ios/Runner/Assets.xcassets/AppIcon.appiconset/` sont régénérés en mode `square`, chacun aux dimensions carrées exactes déclarées par `Contents.json` (20 → 1024), **sans canal alpha transparent** sur l'icône 1024 (règle App Store).
+- [x] AC-3 : les cinq `mipmap-{m,h,xh,xxh,xxxh}dpi/ic_launcher.png` sont régénérés en mode `square` aux tailles 48 / 72 / 96 / 144 / 192.
+- [x] AC-4 : l'icône adaptative existe : `mipmap-anydpi-v26/ic_launcher.xml` déclare `background` (couleur `@color/ic_launcher_background` = `#7C5CF0`), `foreground` (`@mipmap/ic_launcher_foreground`) et `monochrome` ; les `ic_launcher_foreground.png` et `ic_launcher_monochrome.png` existent aux cinq densités, à 108 dp (108 / 162 / 216 / 324 / 432).
+- [x] AC-5 : `values/ic_launcher_background.xml` définit la couleur ; le manifeste continue de pointer `@mipmap/ic_launcher` (inchangé).
+- [x] AC-6 : un test lit les en-têtes PNG et vérifie toutes les dimensions ci-dessus ainsi que la présence des XML ; `flutter analyze` propre, `flutter test` vert, `dart format` sans diff.
 
 ## Cible de convergence
 
@@ -149,6 +149,7 @@ Feature: Icônes d'application mobiles
 |------|---------------------|-------------------|---------|
 | 2026-09-11 | Squircle pour toutes les cibles (FT-042) | iOS et Android legacy en **carré plein** : les deux systèmes appliquent leur propre masque | AC-2, AC-3 |
 | 2026-09-11 | Downscale `sips` depuis le 1024 | Chaque taille **rendue** directement | Netteté en 20–48 px |
+| 2026-09-11 | Modes `adaptive` et `monochrome` distincts | Un seul mode `logo` : les deux couches ont le **même** dessin (logo blanc, cellules évidées), seul le nom de fichier diffère | AC-1, `gen_icon.swift` |
 
 ## Registre des dettes
 
@@ -156,20 +157,39 @@ Feature: Icônes d'application mobiles
 |-------|--------------|--------|-------|
 | Icône Windows `.ico` | — | Phase 2.2 (dette FT-042) | — |
 | Générateur lié à macOS (Swift / CoreGraphics) | La machine de build est un Mac | Réécrire en Dart + `image` si besoin | — |
+| Lanceurs Android 21–25 (sans icône adaptative) : carré plein non arrondi | Marginal (Android 8 est de 2017) ; l'icône reste lisible | — | — |
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
-- [ ] Design canonique figé
-- [ ] QA exécutée
+- [x] `dart format .`
+- [x] `flutter analyze`
+- [x] `flutter test`
+- [x] Design canonique figé
+- [x] QA exécutée
+- [x] Rendus inspectés : iOS 1024, aperçu adaptatif masqué à 72/108, macOS 256 (non régressé)
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-09-11 | **GO** | Aucun. Le test vérifie aussi le **contenu** (pixels) : les icônes Flutter par défaut avaient déjà les bonnes dimensions, une vérification de taille seule n'aurait rien prouvé. | `6711d6c` |
+
+```
+$ tool/gen_mobile_icons.sh
+(30 PNG mobiles + 7 macOS)
+
+$ dart format .
+Formatted 217 files (1 changed)
+
+$ flutter analyze
+No issues found! (ran in 4.4s)
+
+$ flutter test
+00:13 +493: All tests passed!
+```
+
+Nouveau test : `test/app/app_icon_test.dart` (9).
+Suite : 484 → 493 tests.
 
 ## Hors scope
 
