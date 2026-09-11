@@ -241,6 +241,12 @@ void main() {
         ),
       ),
     );
+    // FT-046 AC-1 : le plan voyage avec le résultat (hors égalité) pour les
+    // vignettes mobiles.
+    final completed = events.last as PdfCompleted;
+    expect(completed.plan, isNotNull);
+    expect(completed.plan!.pages, hasLength(1));
+    expect(completed.plan!.cardCount, 4);
   });
 
   test(

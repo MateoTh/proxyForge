@@ -1,0 +1,257 @@
+import 'dart:typed_data';
+
+import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:proxyforge/features/forge/domain/models/decklist_parse_result.dart';
+import 'package:proxyforge/features/forge/domain/models/engine_status.dart';
+import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
+import 'package:proxyforge/features/forge/domain/models/print_plan.dart';
+import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
+import 'package:proxyforge/features/forge/domain/pipeline/forge_event.dart'
+    show NotFoundCard, UpscaleSkipReason;
+import 'package:proxyforge/features/forge/domain/ports/page_renderer.dart';
+import 'package:proxyforge/features/forge/domain/print_planner.dart';
+import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
+import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
+import 'package:proxyforge/features/forge/presentation/mobile/mobile_forge_page.dart';
+import 'package:proxyforge/features/forge/presentation/mobile/mobile_keys.dart';
+import 'package:proxyforge/features/forge/presentation/mobile/widgets/page_thumbnail.dart';
+import 'package:proxyforge/features/forge/presentation/theme/forge_theme.dart';
+
+import '../../../../support/forge_fakes.dart';
+import '../../../../support/images.dart';
+
+class MockForgeCubit extends MockCubit<ForgeState> implements ForgeCubit {}
+
+/// Rendu factice : mémorise les pages demandées, rend le PNG transparent.
+class FakePageRenderer implements PageRenderer {
+  final List<int> pages = [];
+
+  @override
+  Future<Uint8List> render(
+    PrintPlan plan,
+    int page, {
+    required int widthPx,
+  }) async {
+    pages.add(page);
+    return kTransparentImage;
+  }
+}
+
+const _phone = Size(402, 874);
+
+const _settings = ForgeSettings(
+  outputDir: '/docs/proxyforge',
+  skipUpscale: true,
+  output: OutputKind.pdf,
+  print: PrintSettings(paper: PaperSize.a4),
+);
+
+final _grid = PrintPlanner.grid(PaperSize.a4, Bleed.none);
+const _front = PrintPage(side: PageSide.front, slots: [], cutMarks: []);
+const _back = PrintPage(side: PageSide.back, slots: [], cutMarks: []);
+
+final _plan = PrintPlan(
+  grid: _grid,
+  pages: const [_front, _back],
+  cardCount: 71,
+  duplexPageCount: 2,
+);
+
+final _done = ForgeState(
+  settings: _settings,
+  engine: const EngineUnavailable(),
+  cache: sampleCache,
+  phase: ForgePhase.done,
+  input: const PastedDecklist('1 Kambal, Profiteering Mayor (OTJ) 211'),
+  summary: const RunSummary(lineCount: 68, cardCount: 71),
+  outcome: ForgeOutcome(
+    pdf: PdfOutcome(
+      path: '/docs/proxyforge/deck-test.pdf',
+      pageCount: 2,
+      bytes: 24000000,
+      paper: 'A4',
+      duplexPages: 2,
+      plan: _plan,
+    ),
+  ),
+  warnings: const ForgeWarnings(
+    unrecognized: [
+      UnrecognizedLine(lineNumber: 1, raw: 'Deck'),
+      UnrecognizedLine(lineNumber: 9, raw: 'Sideboard'),
+    ],
+    notFound: [
+      NotFoundCard(name: 'Slaughter Specialist', setCode: 'pmid', number: '122p'),
+    ],
+    upscaleSkipped: UpscaleSkipReason.skippedByUser,
+  ),
+);
+
+Widget _app(ForgeCubit cubit, PageRenderer renderer) => MaterialApp(
+  theme: forgeTheme(Brightness.light),
+  home: BlocProvider<ForgeCubit>.value(
+    value: cubit,
+    child: MobileForgePage(
+      thumbnailImage: fakeThumbnail,
+      pageRenderer: renderer,
+    ),
+  ),
+);
+
+Future<(MockForgeCubit, FakePageRenderer)> _pump(
+  WidgetTester tester,
+  ForgeState state,
+) async {
+  tester.view.physicalSize = _phone;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final cubit = MockForgeCubit();
+  final renderer = FakePageRenderer();
+  whenListen(cubit, const Stream<ForgeState>.empty(), initialState: state);
+  await tester.pumpWidget(_app(cubit, renderer));
+  // Les vignettes se rendent de façon asynchrone.
+  await tester.pump();
+  await tester.pump();
+  return (cubit, renderer);
+}
+
+bool _isEnabled(WidgetTester tester, Finder finder) {
+  final button = tester.widget<ButtonStyleButton>(
+    find
+        .ancestor(
+          of: finder,
+          matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+        )
+        .first,
+  );
+  return button.enabled;
+}
+
+void main() {
+  setUp(TestWidgetsFlutterBinding.ensureInitialized);
+
+  group('FT-046 AC-2 — carte de succès et section Aperçu', () {
+    testWidgets('AC-2 - Done shows the success card and the page preview', (
+      tester,
+    ) async {
+      await _pump(tester, _done);
+
+      expect(find.text('proxyforge'), findsOneWidget);
+      expect(find.text('deck-test.pdf'), findsOneWidget);
+      expect(
+        find.text('2 pages A4 recto-verso · 71 cartes · 24 Mo'),
+        findsOneWidget,
+      );
+      expect(find.text('APERÇU'), findsOneWidget);
+      expect(find.text('2 pages'), findsOneWidget);
+    });
+  });
+
+  group('FT-046 AC-3 — vignettes', () {
+    testWidgets('AC-3 - Thumbnails are rendered through the injected renderer', (
+      tester,
+    ) async {
+      final (_, renderer) = await _pump(tester, _done);
+
+      expect(find.byType(PageThumbnail), findsNWidgets(2));
+      expect(find.text('Recto 1'), findsOneWidget);
+      expect(find.text('Verso 1'), findsOneWidget);
+      expect(renderer.pages, [0, 1]);
+      expect(
+        find.descendant(
+          of: find.byKey(MobileKeys.pageThumb(0)),
+          matching: find.byType(Image),
+        ),
+        findsOneWidget,
+      );
+    });
+  });
+
+  group('FT-046 AC-5 — actions', () {
+    testWidgets('AC-5 - Actions call the cubit', (tester) async {
+      final (cubit, _) = await _pump(tester, _done);
+      when(cubit.sharePdf).thenAnswer((_) async {});
+      when(cubit.shareDecklist).thenAnswer((_) async {});
+
+      expect(_isEnabled(tester, find.text('Partager le PDF')), isTrue);
+      await tester.tap(find.byKey(MobileKeys.sharePdfButton));
+      await tester.tap(find.byKey(MobileKeys.shareDecklistButton));
+      await tester.tap(find.byKey(MobileKeys.newDecklistButton));
+
+      verify(cubit.sharePdf).called(1);
+      verify(cubit.shareDecklist).called(1);
+      verify(cubit.newDecklist).called(1);
+    });
+
+    testWidgets('AC-5 - An empty PDF disables sharing and hides the preview', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        _done.copyWith(
+          outcome: const ForgeOutcome(
+            pdf: PdfOutcome(
+              path: '/docs/proxyforge/deck-test.pdf',
+              pageCount: 0,
+              bytes: 0,
+              paper: 'A4',
+              duplexPages: 0,
+            ),
+          ),
+        ),
+      );
+
+      expect(_isEnabled(tester, find.text('Partager le PDF')), isFalse);
+      expect(find.text('APERÇU'), findsNothing);
+      expect(find.byType(PageThumbnail), findsNothing);
+    });
+  });
+
+  group('FT-046 AC-6 — avertissements', () {
+    testWidgets('AC-6 - Warnings collapse and expand, upscale is ignored', (
+      tester,
+    ) async {
+      await _pump(tester, _done);
+
+      expect(find.text('Avertissements'), findsOneWidget);
+      expect(find.text('(3)'), findsOneWidget);
+      expect(find.text('Lignes non reconnues'), findsNothing);
+      expect(find.text('Upscale ignoré'), findsNothing);
+
+      await tester.tap(find.byKey(MobileKeys.warningsRow));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Lignes non reconnues'), findsOneWidget);
+      expect(find.text('Introuvables sur Scryfall'), findsOneWidget);
+      expect(find.text('Deck'), findsOneWidget);
+      expect(find.text('(PMID) 122p'), findsOneWidget);
+      expect(
+        find.text('Slaughter Specialist — carte ignorée'),
+        findsOneWidget,
+      );
+      expect(find.text('Upscale ignoré'), findsNothing);
+
+      await tester.tap(find.byKey(MobileKeys.warningsRow));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Lignes non reconnues'), findsNothing);
+    });
+
+    testWidgets('AC-6 - Only the upscale warning: no row', (tester) async {
+      await _pump(
+        tester,
+        _done.copyWith(
+          warnings: const ForgeWarnings(
+            upscaleSkipped: UpscaleSkipReason.skippedByUser,
+          ),
+        ),
+      );
+
+      expect(find.byKey(MobileKeys.warningsRow), findsNothing);
+      expect(find.text('Avertissements'), findsNothing);
+    });
+  });
+}

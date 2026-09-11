@@ -1,6 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:proxyforge/features/forge/domain/models/decklist_parse_result.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
+import 'package:proxyforge/features/forge/domain/models/print_plan.dart';
 import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
+import 'package:proxyforge/features/forge/domain/pipeline/forge_event.dart';
+import 'package:proxyforge/features/forge/domain/print_planner.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
 import 'package:proxyforge/features/forge/presentation/mobile/mobile_formats.dart';
 
@@ -158,6 +162,96 @@ void main() {
       expect(
         sheetButtonLabel(modified: true, code: 'CMM 641'),
         'Utiliser CMM 641',
+      );
+    });
+  });
+
+  group('FT-046 AC-7 — Terminé', () {
+    const pdf = PdfOutcome(
+      path: '/docs/proxyforge/deck-test.pdf',
+      pageCount: 8,
+      bytes: 24000000,
+      paper: 'A4',
+      duplexPages: 8,
+    );
+
+    test('AC-7 - pdfSummary: pages, paper, duplex, cards, size', () {
+      expect(pdfSummary(pdf, 71), '8 pages A4 recto-verso · 71 cartes · 24 Mo');
+      expect(
+        pdfSummary(
+          const PdfOutcome(
+            path: '/x.pdf',
+            pageCount: 3,
+            bytes: 1000000,
+            paper: 'A4',
+            duplexPages: 2,
+          ),
+          5,
+        ),
+        '3 pages A4 recto-verso p. 1–2 · 5 cartes · 1 Mo',
+      );
+      expect(
+        pdfSummary(
+          const PdfOutcome(
+            path: '/x.pdf',
+            pageCount: 1,
+            bytes: 1000000,
+            paper: 'Letter',
+            duplexPages: 0,
+          ),
+          null,
+        ),
+        '1 page Letter · 1 Mo',
+      );
+    });
+
+    test('AC-7 - pageCountLabel', () {
+      expect(pageCountLabel(8), '8 pages');
+      expect(pageCountLabel(1), '1 page');
+    });
+
+    test('AC-7 - pageLabel numbers sheets across duplex and simplex', () {
+      final grid = PrintPlanner.grid(PaperSize.a4, Bleed.none);
+      const front = PrintPage(side: PageSide.front, slots: [], cutMarks: []);
+      const back = PrintPage(side: PageSide.back, slots: [], cutMarks: []);
+      final plan = PrintPlan(
+        grid: grid,
+        pages: const [front, back, front, back, front, front],
+        cardCount: 0,
+        duplexPageCount: 4,
+      );
+
+      expect(pageLabel(plan, 0), 'Recto 1');
+      expect(pageLabel(plan, 1), 'Verso 1');
+      expect(pageLabel(plan, 2), 'Recto 2');
+      expect(pageLabel(plan, 3), 'Verso 2');
+      expect(pageLabel(plan, 4), 'Recto 3');
+      expect(pageLabel(plan, 5), 'Recto 4');
+    });
+
+    test('AC-7 - mobileWarnings drops the upscale warning', () {
+      const w = ForgeWarnings(
+        unrecognized: [UnrecognizedLine(lineNumber: 1, raw: 'Deck')],
+        upscaleSkipped: UpscaleSkipReason.skippedByUser,
+      );
+
+      final m = mobileWarnings(w);
+
+      expect(m.upscaleSkipped, isNull);
+      expect(m.unrecognized, w.unrecognized);
+      expect(m.count, 1);
+      expect(
+        mobileWarnings(
+          const ForgeWarnings(upscaleSkipped: UpscaleSkipReason.skippedByUser),
+        ).isEmpty,
+        isTrue,
+      );
+    });
+
+    test('AC-7 - ignoredCardLabel', () {
+      expect(
+        ignoredCardLabel('Slaughter Specialist'),
+        'Slaughter Specialist — carte ignorée',
       );
     });
   });
