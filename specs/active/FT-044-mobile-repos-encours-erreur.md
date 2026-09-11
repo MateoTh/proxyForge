@@ -1,7 +1,7 @@
 ---
 id: FT-044
 title: "Mobile — Repos, En cours, Erreur bloquante et composants de base"
-status: approved
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "EN-001 (shell MobileForgePage remplacé), FT-002 (états Repos / En co
 created: 2026-09-11
 updated: 2026-09-11
 started: 2026-09-11
-completed:
+completed: 2026-09-11
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P7
 ---
 
 # FT-044 : Mobile — Repos, En cours, Erreur bloquante
@@ -118,13 +118,13 @@ d'indicateur home 22 = `SafeArea` bas).
 
 ## Critères d'acceptation
 
-- [ ] AC-1 : En `idle`, `MobileForgePage` affiche la barre de titre (marque + « proxyforge » + engrenage), « DECKLIST » + « Coller », le champ decklist (210) avec le texte de `state.input`, le groupe Sortie / Recto-verso / Jetons, la note upscale et « Forger » désactivé sans decklist, activé avec.
-- [ ] AC-2 : les valeurs des lignes sont calculées : `outputRowValue` = « PDF · A4 » pour `OutputKind.pdf` + `PaperSize.a4` ; `backRowValue` selon la variante ci-dessus ; « Jetons » vaut « Détection auto ».
-- [ ] AC-3 : « Coller » lit le presse-papiers (`Clipboard.getData(text/plain)`) et appelle `pasteText(texte)` ; presse-papiers vide → rien. Saisir dans le champ appelle `pasteText` à chaque changement. « Forger » appelle `openPreview()`. L'engrenage, « Sortie » et « Recto-verso » appellent `openSettings()`.
-- [ ] AC-4 : En `running`, l'écran montre le résumé (`inputDisplayName` + `runSummaryDetail`), les quatre étapes visibles (jamais `upscale`) avec icône / titre / détail / barre selon `StepProgress`, l'aide, et le bandeau persistant (titre de l'étape active, `bandDetail`, barre déterminée ou indéterminée, « Annuler » → `cancel()`).
-- [ ] AC-5 : En `failed`, l'écran Repos porte la carte d'erreur sous le champ : titre / corps de `failureTitle` / `failureBody`, « Réessayer » seulement si `retryable` (→ `openPreview()`), « Modifier la decklist » (→ focus du champ), lignes de réglage masquées, « Forger » actif.
-- [ ] AC-6 : En `preview` et `done`, la page rend la barre de titre sans contenu produit ; le shell EN-001 est supprimé (la page est `MobileForgePage`, montée par `main`).
-- [ ] AC-7 : `mobileStepTitle`, `runSummaryDetail`, `bandDetail`, `outputRowValue`, `backRowValue` sont des fonctions pures testées ; `flutter analyze` propre, `flutter test` vert, `dart format` sans diff.
+- [x] AC-1 : En `idle`, `MobileForgePage` affiche la barre de titre (marque + « proxyforge » + engrenage), « DECKLIST » + « Coller », le champ decklist (210) avec le texte de `state.input`, le groupe Sortie / Recto-verso / Jetons, la note upscale et « Forger » désactivé sans decklist, activé avec.
+- [x] AC-2 : les valeurs des lignes sont calculées : `outputRowValue` = « PDF · A4 » pour `OutputKind.pdf` + `PaperSize.a4` ; `backRowValue` selon la variante ci-dessus ; « Jetons » vaut « Détection auto ».
+- [x] AC-3 : « Coller » lit le presse-papiers (`Clipboard.getData(text/plain)`) et appelle `pasteText(texte)` ; presse-papiers vide → rien. Saisir dans le champ appelle `pasteText` à chaque changement. « Forger » appelle `openPreview()`. L'engrenage, « Sortie » et « Recto-verso » appellent `openSettings()`.
+- [x] AC-4 : En `running`, l'écran montre le résumé (`inputDisplayName` + `runSummaryDetail`), les quatre étapes visibles (jamais `upscale`) avec icône / titre / détail / barre selon `StepProgress`, l'aide, et le bandeau persistant (titre de l'étape active, `bandDetail`, barre déterminée ou indéterminée, « Annuler » → `cancel()`).
+- [x] AC-5 : En `failed`, l'écran Repos porte la carte d'erreur sous le champ : titre / corps de `failureTitle` / `failureBody`, « Réessayer » seulement si `retryable` (→ `openPreview()`), « Modifier la decklist » (→ focus du champ), lignes de réglage masquées, « Forger » actif.
+- [x] AC-6 : En `preview` et `done`, la page rend la barre de titre sans contenu produit ; le shell EN-001 est supprimé (la page est `MobileForgePage`, montée par `main`).
+- [x] AC-7 : `mobileStepTitle`, `runSummaryDetail`, `bandDetail`, `outputRowValue`, `backRowValue` sont des fonctions pures testées ; `flutter analyze` propre, `flutter test` vert, `dart format` sans diff.
 
 ## Cible de convergence
 
@@ -268,17 +268,31 @@ Feature: MobileForgePage — placeholders
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
-- [ ] Design canonique figé ou `N/A`
-- [ ] QA exécutée
+- [x] `dart format .`
+- [x] `flutter analyze`
+- [x] `flutter test`
+- [x] Design canonique figé (`refs/mobile/`)
+- [x] QA exécutée
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-09-11 | **GO** | Aucun. Corrections en cours de P5 : clé du champ posée sur `MobileDecklistField` (test ajusté : `TextField` descendant) ; bandeau : titre `Expanded` + détail fixe pour ne jamais déborder (la maquette dit `nowrap` sur le titre, on ellipse au besoin). | `46c7629` |
+
+```
+$ dart format .
+Formatted 192 files (0 changed)
+
+$ flutter analyze
+No issues found! (ran in 3.9s)
+
+$ flutter test
+00:10 +415: All tests passed!
+```
+
+Nouveaux tests : `mobile_formats_test.dart` (9), `mobile_forge_page_test.dart` (15).
+Suite : 391 → 415 tests.
 
 ## Hors scope
 
