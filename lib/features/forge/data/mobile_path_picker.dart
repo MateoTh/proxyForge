@@ -5,9 +5,7 @@ import 'file_picker_pickers.dart';
 /// donc pas de sélecteur de dossier ; l'image de dos passe par le sélecteur
 /// de fichiers du système.
 class MobilePathPicker implements PathPicker {
-  const MobilePathPicker({
-    PathPicker this._images = const FilePickerPathPicker(),
-  });
+  const MobilePathPicker({this._images = const FilePickerPathPicker()});
 
   final PathPicker _images;
 

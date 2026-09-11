@@ -8,7 +8,7 @@ typedef ShareDelegate = Future<ShareResult> Function(ShareParams params);
 /// Feuille de partage native via `share_plus` (EN-001). Le résultat du
 /// partage (annulé, réussi, indisponible) n'intéresse pas le pipeline.
 class SharePlusSharer implements Sharer {
-  const SharePlusSharer({ShareDelegate? this._share});
+  const SharePlusSharer({this._share});
 
   final ShareDelegate? _share;
 

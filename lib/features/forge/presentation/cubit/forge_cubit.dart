@@ -52,7 +52,7 @@ class ForgeCubit extends Cubit<ForgeState> {
     required this._tokenResolver,
     required this._backImageStore,
     required ForgeSettings initialSettings,
-    Sharer? this._sharer,
+    this._sharer,
     this._detector = const TokenDetector(),
   }) : super(ForgeState(settings: initialSettings));
 

@@ -6,7 +6,10 @@ upscalées (moteur `upscayl-bin` embarqué, seule source, FT-034), livrées
 en ZIP pour Proxxied et/ou en PDF imprimable mis en page
 par l'app, avec un écran Aperçu pour choisir les artworks et les jetons
 (détectés, appariés recto-verso, section `// Jetons` de la decklist). Portage
-(étendu) de `refs/proxyforge/proxyforge.py`.
+(étendu) de `refs/proxyforge/proxyforge.py`. Depuis EN-001 (branche
+`ft/mobile`), la **même base de code** cible aussi **iOS et Android** :
+même domaine, même pipeline, **sans upscale**, PDF seul, maquette
+`refs/mobile/` (voir `agents/architecture/overview.md` § Mobile).
 
 - **Stack** : Flutter, Dart, `flutter_bloc` / Cubit, Equatable
 - **Architecture** : Clean Architecture légère + Feature-First

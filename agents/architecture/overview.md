@@ -23,7 +23,10 @@ L'UI est un formulaire qui lance le pipeline et affiche sa progression.
 
 ```
 lib/
-├── app/                 # bootstrap MaterialApp + theme
+├── app/                 # bootstrap MaterialApp + theme ; DEUX racines de
+│                        # composition : composition_root.dart (desktop) et
+│                        # mobile_composition_root.dart (iOS / Android, EN-001),
+│                        # choisies dans main.dart par isMobilePlatform()
 ├── core/                # vide — ne pas remplir « pour plus tard »
 └── features/
     └── forge/
@@ -37,7 +40,24 @@ lib/
         │                #       (Process.start + kill), TempWorkspace (raw/, upscaled/)
         └── presentation/# ForgePage (Repos, En cours, Terminé, Erreur, Aperçu) + widgets
                          # + ForgeCubit (run, réglages, Aperçu) + theme (ForgeColors)
+                         # + mobile/ : pages iPhone / Android (maquette refs/mobile/),
+                         #   même Cubit, même thème
 ```
+
+## Mobile (EN-001, branche `ft/mobile`)
+
+Même base de code pour iOS et Android. **Pas d'upscale** (le moteur ne tourne
+pas sur un téléphone) : la racine mobile force `skipUpscale`
+(`UpscaleSkipReason.skippedByUser`, FT-043), déclare le moteur indisponible
+(`NoEngineLocator`) et câble des ports d'upscale qui lèvent s'ils sont
+atteints (`UnsupportedUpscaleRunner`, `UnsupportedWorkspaceFactory`).
+**PDF seul** (pas de ZIP Proxxied), papier **A4** par défaut, sortie dans les
+Documents de l'app (`UIFileSharingEnabled` : visibles dans Fichiers). Le PDF
+et la **decklist réécrite** (impressions choisies à l'Aperçu) se partagent
+via la feuille système : port `Sharer`, adaptateur `SharePlusSharer`
+(`share_plus`, seule dépendance ajoutée — pas de `printing`). Le
+`ForgeCubit` est partagé ; `sharePdf()` / `shareDecklist()` sont des no-op
+sans port (desktop).
 
 Clean Architecture **légère** : pas de use cases génériques, pas de repos
 abstraits « au cas où ». Les ports du domaine sont ceux dont l'orchestrateur a
@@ -195,3 +215,4 @@ Entitlement macOS `network.client`. Rien d'autre sans spec.
 | Suffixes d'export tolérés par le parser (`trailingTags` : catégorie Archidekt `[Ramp]`, drapeau Moxfield `*F*`), conservés à la réécriture | FT-026 — fixture `test/fixtures/decklists/archidekt.txt` |
 | Tuile paire retournable (`TokenTile` : vignette fixe, retournement au clic, impressions de la face affichée ; planche A2 abandonnée) | FT-025 |
 | Paires à l'Aperçu (`PreviewState.tokenDuplex / tokenPins / tokenPairings / backChoices`, `PreviewToken.creators`, relecture d'une section avec paires, `setTokenDuplex`, `setTokenBack`, `setPairQty`, `toggleTile`, lignes « A // B » écrites) | FT-024 — UI dans FT-022 |
+| Socle mobile (`ios/`, `android/`, `isMobilePlatform`, `mobileInitialSettings`, `buildMobileForgeCubit`, port `Sharer` / `SharePlusSharer`, `NoEngineLocator`, `UnsupportedUpscaleRunner`, `MobilePathPicker`, `NoopFileRevealer`, `ForgeCubit.sharePdf / shareDecklist`, shell `MobileForgePage`) | EN-001 — maquette `refs/mobile/` (écrans dans FT-044 → FT-048) |
