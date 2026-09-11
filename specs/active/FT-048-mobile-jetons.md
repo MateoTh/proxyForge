@@ -1,7 +1,7 @@
 ---
 id: FT-048
 title: "Mobile — écran Jetons (détection, cases, quantités, Forger N cartes + M jetons)"
-status: approved
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-044 (ligne « Jetons » de Repos devient active), FT-045 (sous-écr
 created: 2026-09-11
 updated: 2026-09-11
 started: 2026-09-11
-completed:
+completed: 2026-09-11
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P7
 ---
 
 # FT-048 : Mobile — Jetons
@@ -100,14 +100,14 @@ cartes + M jetons ».
 
 ## Critères d'acceptation
 
-- [ ] AC-1 : `PreviewState.tokensOpen` (défaut faux) ; `ForgeCubit.openPreview({bool tokens = false})` pose `tokensOpen: tokens` dans l'état initial de l'Aperçu ; `openTokens()` / `closeTokens()` basculent le flag en `preview` (no-op sinon).
-- [ ] AC-2 : En `preview` avec `tokensOpen`, `MobileForgePage` rend l'écran Jetons (en-tête, chevron → `closeTokens`) à la place de la grille ; sans le flag, la grille (FT-045) est inchangée.
-- [ ] AC-3 : L'en-tête montre `detectedCountLabel(tokens.length)` ou « Détection… » pendant `tokensLoading` ; la section Cartes montre « CARTES », le total et les quatre premières cartes.
-- [ ] AC-4 : Chaque jeton a sa ligne : nom, `creatorsLabel`, case selon `enabled`, compteur `qty` ; la case appelle `toggleToken(key)` ; le lien d'en-tête vaut « Tout décocher » (→ `setAllTokens(false)`) si un jeton est coché, « Tout cocher » (→ `setAllTokens(true)`) sinon.
-- [ ] AC-5 : `+` appelle `setTokenQty(key, qty + 1)` ; `−` appelle `setTokenQty(key, qty − 1)` et est inerte à `qty == 1`.
-- [ ] AC-6 : Le pied montre `forgeTokensLabel(summary.cardCount, tokenCount)` et appelle `forge()` ; désactivé si `!canForge`.
-- [ ] AC-7 : Repos : la ligne « Jetons » vaut `tokensRowValueFor(input.text)` et appelle `openPreview(tokens: true)` (inerte sans decklist).
-- [ ] AC-8 : `detectedCountLabel`, `creatorsLabel`, `forgeTokensLabel`, `tokensRowValueFor` sont purs et testés ; `flutter analyze` propre, `flutter test` vert, `dart format` sans diff.
+- [x] AC-1 : `PreviewState.tokensOpen` (défaut faux) ; `ForgeCubit.openPreview({bool tokens = false})` pose `tokensOpen: tokens` dans l'état initial de l'Aperçu ; `openTokens()` / `closeTokens()` basculent le flag en `preview` (no-op sinon).
+- [x] AC-2 : En `preview` avec `tokensOpen`, `MobileForgePage` rend l'écran Jetons (en-tête, chevron → `closeTokens`) à la place de la grille ; sans le flag, la grille (FT-045) est inchangée.
+- [x] AC-3 : L'en-tête montre `detectedCountLabel(tokens.length)` ou « Détection… » pendant `tokensLoading` ; la section Cartes montre « CARTES », le total et les quatre premières cartes.
+- [x] AC-4 : Chaque jeton a sa ligne : nom, `creatorsLabel`, case selon `enabled`, compteur `qty` ; la case appelle `toggleToken(key)` ; le lien d'en-tête vaut « Tout décocher » (→ `setAllTokens(false)`) si un jeton est coché, « Tout cocher » (→ `setAllTokens(true)`) sinon.
+- [x] AC-5 : `+` appelle `setTokenQty(key, qty + 1)` ; `−` appelle `setTokenQty(key, qty − 1)` et est inerte à `qty == 1`.
+- [x] AC-6 : Le pied montre `forgeTokensLabel(summary.cardCount, tokenCount)` et appelle `forge()` ; désactivé si `!canForge`.
+- [x] AC-7 : Repos : la ligne « Jetons » vaut `tokensRowValueFor(input.text)` et appelle `openPreview(tokens: true)` (inerte sans decklist).
+- [x] AC-8 : `detectedCountLabel`, `creatorsLabel`, `forgeTokensLabel`, `tokensRowValueFor` sont purs et testés ; `flutter analyze` propre, `flutter test` vert, `dart format` sans diff.
 
 ## Cible de convergence
 
@@ -233,17 +233,31 @@ Feature: MobileForgePage — Jetons
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
-- [ ] Design canonique figé ou `N/A`
-- [ ] QA exécutée
+- [x] `dart format .`
+- [x] `flutter analyze`
+- [x] `flutter test`
+- [x] Design canonique figé (`refs/mobile/` rangée 9)
+- [x] QA exécutée
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-09-11 | **GO** | Aucun. Ajustement de test : `CardKey` redéfinit `==`, pas de `Set` constant. Paires recto-verso et entrée Jetons depuis la grille restent à arbitrer avec l'utilisateur. | `88e9252` |
+
+```
+$ dart format .
+Formatted 215 files (0 changed)
+
+$ flutter analyze
+No issues found! (ran in 3.9s)
+
+$ flutter test
+00:09 +472: All tests passed!
+```
+
+Nouveaux tests : `forge_cubit_tokens_open_test.dart` (4), `mobile_formats_test.dart` (+4), `mobile_tokens_test.dart` (7).
+Suite : 457 → 472 tests.
 
 ## Hors scope
 
