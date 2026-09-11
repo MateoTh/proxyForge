@@ -103,4 +103,65 @@ void main() {
       ' — l’upscale ×2 à ×4 se fait sur proxyforge Desktop.',
     );
   });
+
+  group('FT-045 AC-6 — Aperçu', () {
+    test('AC-6 - previewSubtitle counts unique cards and total', () {
+      expect(previewSubtitle(64, 71), '64 cartes uniques · 71 au total');
+      expect(previewSubtitle(1, 1), '1 carte unique · 1 au total');
+    });
+
+    test('AC-6 - forgeCountLabel', () {
+      expect(forgeCountLabel(71), 'Forger 71 cartes');
+      expect(forgeCountLabel(1), 'Forger 1 carte');
+    });
+
+    test('AC-6 - previewHint with and without modifications', () {
+      expect(
+        previewHint(0),
+        'Toucher une carte pour changer son illustration',
+      );
+      expect(
+        previewHint(1),
+        '1 carte modifiée · toucher une carte pour changer son illustration',
+      );
+      expect(
+        previewHint(3),
+        '3 cartes modifiées · toucher une carte pour changer son illustration',
+      );
+    });
+
+    test('AC-6 - sheetMeta follows the load state and the modification', () {
+      expect(
+        sheetMeta(PrintingsLoad.ready, 6, modified: false, code: 'CMR 136'),
+        '6 impressions · ligne de la decklist',
+      );
+      expect(
+        sheetMeta(PrintingsLoad.ready, 6, modified: true, code: 'CMM 641'),
+        '6 impressions · CMM 641 choisie',
+      );
+      expect(
+        sheetMeta(PrintingsLoad.loading, 0, modified: false, code: 'CMR 136'),
+        'Chargement des impressions…',
+      );
+      expect(
+        sheetMeta(PrintingsLoad.idle, 0, modified: false, code: 'CMR 136'),
+        'Chargement des impressions…',
+      );
+      expect(
+        sheetMeta(PrintingsLoad.failed, 0, modified: false, code: 'CMR 136'),
+        'Impressions indisponibles',
+      );
+    });
+
+    test('AC-6 - sheetButtonLabel: Conserver / Utiliser', () {
+      expect(
+        sheetButtonLabel(modified: false, code: 'CMR 136'),
+        'Conserver CMR 136',
+      );
+      expect(
+        sheetButtonLabel(modified: true, code: 'CMM 641'),
+        'Utiliser CMM 641',
+      );
+    });
+  });
 }

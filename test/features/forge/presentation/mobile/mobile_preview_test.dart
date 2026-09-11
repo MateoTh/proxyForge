@@ -1,0 +1,333 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
+import 'package:proxyforge/features/forge/domain/models/engine_status.dart';
+import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
+import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
+import 'package:proxyforge/features/forge/domain/models/printing.dart';
+import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
+import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
+import 'package:proxyforge/features/forge/presentation/mobile/mobile_forge_page.dart';
+import 'package:proxyforge/features/forge/presentation/mobile/mobile_keys.dart';
+import 'package:proxyforge/features/forge/presentation/theme/forge_theme.dart';
+import 'package:proxyforge/features/forge/presentation/widgets/skeleton.dart';
+
+import '../../../../support/forge_fakes.dart';
+import '../../../../support/images.dart';
+
+class MockForgeCubit extends MockCubit<ForgeState> implements ForgeCubit {}
+
+const _phone = Size(402, 874);
+
+const _settings = ForgeSettings(
+  outputDir: '/docs/proxyforge',
+  skipUpscale: true,
+  output: OutputKind.pdf,
+  print: PrintSettings(paper: PaperSize.a4),
+);
+
+final _thumb = Uri.parse('https://cards.scryfall.io/normal/front/x.jpg');
+
+const _kambalKey = CardKey('otj-211');
+const _boltKey = CardKey('sta-42');
+const _boltOriginal = CardKey('2ed-162');
+const _solKey = CardKey('c21-263');
+
+final _kambal = PreviewCard(
+  key: _kambalKey,
+  originalKey: _kambalKey,
+  name: 'Kambal, Profiteering Mayor',
+  set: 'otj',
+  number: '211',
+  qty: 1,
+  dfc: false,
+  thumbnailUrl: _thumb,
+  oracleId: 'oracle-kambal',
+);
+
+final _bolt = PreviewCard(
+  key: _boltKey,
+  originalKey: _boltOriginal,
+  name: 'Lightning Bolt',
+  set: 'sta',
+  number: '42',
+  qty: 4,
+  dfc: false,
+  thumbnailUrl: _thumb,
+  oracleId: 'oracle-bolt',
+);
+
+/// Sans `oracleId` : pas d'autres impressions connues, tuile inerte.
+final _sol = PreviewCard(
+  key: _solKey,
+  originalKey: _solKey,
+  name: 'Sol Ring',
+  set: 'c21',
+  number: '263',
+  qty: 1,
+  dfc: false,
+  thumbnailUrl: _thumb,
+);
+
+Printing _printing(String set, String number, {String? artist, List<String> frame = const []}) =>
+    Printing(
+      set: set,
+      setName: set.toUpperCase(),
+      number: number,
+      lang: 'en',
+      name: 'Lightning Bolt',
+      printedName: null,
+      artist: artist,
+      frameEffects: frame,
+      releasedAt: DateTime(2021, 4, 23),
+      paper: true,
+      digital: false,
+      thumbnailUrl: _thumb,
+      layout: 'normal',
+    );
+
+final _preview = PreviewState(
+  summary: const RunSummary(lineCount: 3, cardCount: 71),
+  cards: [_kambal, _bolt, _sol],
+);
+
+final _base = ForgeState(
+  settings: _settings,
+  engine: const EngineUnavailable(),
+  cache: sampleCache,
+  phase: ForgePhase.preview,
+  input: const PastedDecklist('1 Kambal, Profiteering Mayor (OTJ) 211'),
+  preview: _preview,
+);
+
+ForgeState _withSheet(
+  PrintingsLoad load, {
+  CardKey? open,
+  Map<String, List<Printing>> catalogs = const {},
+}) => _base.copyWith(
+  preview: _preview.copyWith(
+    open: open ?? _boltKey,
+    printings: load,
+    catalogs: catalogs,
+  ),
+);
+
+final _boltCatalog = {
+  'oracle-bolt': [
+    // Ordre Scryfall (ancien → récent) ; rendu inversé (récent d'abord).
+    _printing('2ed', '162', artist: 'Christopher Rush'),
+    _printing('sta', '42', artist: 'Anato Finnstark', frame: ['inverted']),
+  ],
+};
+
+Widget _app(ForgeCubit cubit) => MaterialApp(
+  theme: forgeTheme(Brightness.light),
+  home: BlocProvider<ForgeCubit>.value(
+    value: cubit,
+    child: const MobileForgePage(thumbnailImage: fakeThumbnail),
+  ),
+);
+
+Future<MockForgeCubit> _pump(WidgetTester tester, ForgeState state) async {
+  tester.view.physicalSize = _phone;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final cubit = MockForgeCubit();
+  whenListen(cubit, const Stream<ForgeState>.empty(), initialState: state);
+  await tester.pumpWidget(_app(cubit));
+  return cubit;
+}
+
+bool _isEnabled(WidgetTester tester, Finder finder) {
+  final button = tester.widget<ButtonStyleButton>(
+    find
+        .ancestor(
+          of: finder,
+          matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+        )
+        .first,
+  );
+  return button.enabled;
+}
+
+void main() {
+  setUp(TestWidgetsFlutterBinding.ensureInitialized);
+
+  group('FT-045 AC-1 — grille', () {
+    testWidgets('AC-1 - Grid shows the unique cards with badges', (
+      tester,
+    ) async {
+      await _pump(tester, _base);
+
+      expect(find.text('Aperçu des cartes'), findsOneWidget);
+      expect(find.text('3 cartes uniques · 71 au total'), findsOneWidget);
+      expect(find.text('Kambal, Profiteering Mayor'), findsOneWidget);
+      expect(find.text('Lightning Bolt'), findsOneWidget);
+      expect(find.text('Sol Ring'), findsOneWidget);
+      expect(find.text('×4'), findsOneWidget);
+      expect(find.text('STA 42'), findsOneWidget);
+      expect(find.byKey(MobileKeys.modifiedBadge), findsOneWidget);
+      expect(find.text('Forger 71 cartes'), findsOneWidget);
+      expect(
+        find.text(
+          '1 carte modifiée · toucher une carte pour changer son illustration',
+        ),
+        findsOneWidget,
+      );
+      expect(find.byKey(MobileKeys.sheet), findsNothing);
+    });
+
+    testWidgets('AC-1 - Loading shows skeletons', (tester) async {
+      await _pump(
+        tester,
+        _base.copyWith(
+          preview: PreviewState(
+            summary: const RunSummary(lineCount: 4, cardCount: 4),
+            loading: true,
+            skeletonCount: 4,
+          ),
+        ),
+      );
+
+      expect(find.byType(SkeletonTile), findsNWidgets(4));
+      expect(find.text('Kambal, Profiteering Mayor'), findsNothing);
+      expect(find.text('4 cartes uniques · 4 au total'), findsOneWidget);
+    });
+  });
+
+  group('FT-045 AC-2 — navigation', () {
+    testWidgets('AC-2 - Tapping a card opens its printings', (tester) async {
+      final cubit = await _pump(tester, _base);
+      when(() => cubit.openCard(any())).thenAnswer((_) async {});
+
+      await tester.tap(find.byKey(MobileKeys.cardTile(_kambalKey)));
+      verify(() => cubit.openCard(_kambalKey)).called(1);
+
+      await tester.tap(find.byKey(MobileKeys.cardTile(_solKey)));
+      verifyNever(() => cubit.openCard(_solKey));
+    });
+
+    testWidgets('AC-2 - The back chevron closes the preview', (tester) async {
+      final cubit = await _pump(tester, _base);
+
+      await tester.tap(find.byKey(MobileKeys.backButton));
+
+      verify(cubit.closePreview).called(1);
+    });
+  });
+
+  group('FT-045 AC-3 — feuille prête', () {
+    testWidgets('AC-3 - Ready sheet lists the variants and applies a choice', (
+      tester,
+    ) async {
+      final cubit = await _pump(
+        tester,
+        _withSheet(PrintingsLoad.ready, catalogs: _boltCatalog),
+      );
+
+      final sheet = find.byKey(MobileKeys.sheet);
+      expect(sheet, findsOneWidget);
+      expect(
+        find.descendant(of: sheet, matching: find.text('Lightning Bolt')),
+        findsOneWidget,
+      );
+      expect(find.text('2 impressions · STA 42 choisie'), findsOneWidget);
+      expect(find.text('2ED 162'), findsOneWidget);
+      expect(find.text('Anato Finnstark'), findsOneWidget);
+      expect(find.text('Christopher Rush'), findsOneWidget);
+      expect(find.text('Cadre inversé'), findsOneWidget);
+      expect(find.text('2021'), findsNWidgets(2));
+      expect(find.text('Utiliser STA 42'), findsOneWidget);
+      // La courante porte la coche ; l'autre non.
+      expect(
+        find.descendant(
+          of: find.byKey(MobileKeys.variantTile(_boltKey)),
+          matching: find.byIcon(Icons.check),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(MobileKeys.variantTile(_boltOriginal)),
+          matching: find.byIcon(Icons.check),
+        ),
+        findsNothing,
+      );
+
+      await tester.tap(find.byKey(MobileKeys.variantTile(_boltOriginal)));
+      final captured = verify(() => cubit.selectVariant(captureAny())).captured;
+      expect((captured.single as ArtworkVariant).key, _boltOriginal);
+
+      await tester.tap(find.byKey(MobileKeys.sheetButton));
+      await tester.tap(find.byKey(MobileKeys.sheetClose));
+      await tester.tapAt(const Offset(200, 60)); // scrim, au-dessus de la feuille
+      verify(cubit.closeCard).called(3);
+    });
+
+    testWidgets('AC-3 - Unmodified card reads « Conserver »', (tester) async {
+      await _pump(
+        tester,
+        _withSheet(
+          PrintingsLoad.ready,
+          open: _kambalKey,
+          catalogs: {
+            'oracle-kambal': [_printing('otj', '211', artist: 'Someone')],
+          },
+        ),
+      );
+
+      expect(find.text('1 impression · ligne de la decklist'), findsOneWidget);
+      expect(find.text('Conserver OTJ 211'), findsOneWidget);
+    });
+  });
+
+  group('FT-045 AC-4 — feuille en chargement / en échec', () {
+    testWidgets('AC-4 - Loading shows skeletons and the loading meta', (
+      tester,
+    ) async {
+      await _pump(tester, _withSheet(PrintingsLoad.loading));
+
+      expect(find.text('Chargement des impressions…'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(MobileKeys.sheet),
+          matching: find.byType(SkeletonTile),
+        ),
+        findsNWidgets(3),
+      );
+    });
+
+    testWidgets('AC-4 - Failed shows the message and Réessayer', (
+      tester,
+    ) async {
+      final cubit = await _pump(tester, _withSheet(PrintingsLoad.failed));
+      when(cubit.retryPrintings).thenAnswer((_) async {});
+
+      expect(find.text('Impressions indisponibles'), findsWidgets);
+      await tester.tap(find.byKey(MobileKeys.sheetRetry));
+
+      verify(cubit.retryPrintings).called(1);
+    });
+  });
+
+  group('FT-045 AC-5 — pied', () {
+    testWidgets('AC-5 - Forger runs the pipeline', (tester) async {
+      final cubit = await _pump(tester, _base);
+      when(cubit.forge).thenAnswer((_) async {});
+
+      expect(_isEnabled(tester, find.text('Forger 71 cartes')), isTrue);
+      await tester.tap(find.byKey(MobileKeys.previewForgeButton));
+
+      verify(cubit.forge).called(1);
+    });
+
+    testWidgets('AC-5 - Forger is disabled without decklist', (tester) async {
+      await _pump(tester, _base.copyWith(input: const NoDecklist()));
+
+      expect(_isEnabled(tester, find.text('Forger 71 cartes')), isFalse);
+    });
+  });
+}
