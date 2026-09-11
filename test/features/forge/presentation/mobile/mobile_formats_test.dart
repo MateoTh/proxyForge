@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:proxyforge/features/forge/domain/models/cache_stats.dart';
 import 'package:proxyforge/features/forge/domain/models/decklist_parse_result.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/print_plan.dart';
@@ -258,6 +259,50 @@ void main() {
         ignoredCardLabel('Slaughter Specialist'),
         'Slaughter Specialist — carte ignorée',
       );
+    });
+  });
+
+  group('FT-047 AC-7 — Réglages', () {
+    test('AC-7 - bleedValueLabel', () {
+      expect(bleedValueLabel(Bleed.none), '0 mm');
+      expect(bleedValueLabel(Bleed.mm1), '1 mm');
+      expect(bleedValueLabel(Bleed.mm2), '2 mm');
+      expect(bleedValueLabel(Bleed.mm3), '3 mm');
+    });
+
+    test('AC-7 - duplexNote', () {
+      expect(
+        duplexNote(Duplex.longEdge),
+        'Les versos sont imprimés sur la page suivante, en miroir horizontal '
+        'pour l’alignement.',
+      );
+      expect(duplexNote(Duplex.shortEdge), duplexNote(Duplex.longEdge));
+      expect(duplexNote(Duplex.off), 'Sans recto-verso, aucun verso n’est imprimé.');
+    });
+
+    test('AC-7 - outputDirLabel keeps the last two segments', () {
+      expect(
+        outputDirLabel(
+          '/data/user/0/dev.thiebaultmateo.proxyforge/app_flutter/Documents/proxyforge',
+        ),
+        'Documents/proxyforge',
+      );
+      expect(outputDirLabel('/proxyforge'), 'proxyforge');
+      expect(outputDirLabel(r'C:\Users\me\Documents\proxyforge'), 'Documents/proxyforge');
+    });
+
+    test('AC-7 - cacheSummary', () {
+      expect(
+        cacheSummary(
+          const CacheStats(path: '/c', bytes: 312000000, imageCount: 412),
+        ),
+        '${formatBytes(312000000)} · 412 images',
+      );
+      expect(
+        cacheSummary(const CacheStats(path: '/c', bytes: 0, imageCount: 1)),
+        '${formatBytes(0)} · 1 image',
+      );
+      expect(cacheSummary(null), 'Inconnu');
     });
   });
 }
