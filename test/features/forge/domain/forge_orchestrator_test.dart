@@ -271,13 +271,26 @@ void main() {
   );
 
   test('AC-2 - Upscale skipped when unusable, runner never started', () async {
-    final cases = <String, ForgeRequest>{
-      'missing': request(engine: const EngineUnavailable()),
-      'unknown': request(engine: const EngineDetecting()),
-      'skipUpscale': request(settings: settings.copyWith(skipUpscale: true)),
-      'no model': request(settings: settings.copyWith(model: null)),
+    final cases = <String, (ForgeRequest, UpscaleSkipReason)>{
+      'missing': (
+        request(engine: const EngineUnavailable()),
+        UpscaleSkipReason.notInstalled,
+      ),
+      'unknown': (
+        request(engine: const EngineDetecting()),
+        UpscaleSkipReason.notInstalled,
+      ),
+      // FT-043 : un choix délibéré prime sur un moteur par ailleurs prêt.
+      'skipUpscale': (
+        request(settings: settings.copyWith(skipUpscale: true)),
+        UpscaleSkipReason.skippedByUser,
+      ),
+      'no model': (
+        request(settings: settings.copyWith(model: null)),
+        UpscaleSkipReason.notInstalled,
+      ),
     };
-    for (final MapEntry(key: label, value: req) in cases.entries) {
+    for (final MapEntry(key: label, value: (req, expectedReason)) in cases.entries) {
       final rig = Rig();
 
       final events = await rig.run(req);
@@ -285,7 +298,7 @@ void main() {
       expect(events.whereType<UpscaleStarted>(), isEmpty, reason: label);
       expect(
         events.whereType<UpscaleSkipped>().single.reason,
-        UpscaleSkipReason.notInstalled,
+        expectedReason,
         reason: label,
       );
       expect(rig.runner.jobs, isEmpty, reason: label);

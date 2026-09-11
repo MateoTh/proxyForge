@@ -731,6 +731,10 @@ void main() {
       'MOTEUR D’UPSCALE',
       'Détecté automatiquement',
       'Intégré à l’application',
+      // FT-043 : réglage persistant, indépendant du statut du moteur.
+      'Ne pas upscaler',
+      'Les cartes sont utilisées telles quelles, sans passer par le moteur '
+          'd’upscale.',
       'CACHE',
       '~/Library/Caches/proxyforge',
       '1,3\u00a0Go · 412 images',
@@ -923,6 +927,45 @@ void main() {
         findsOneWidget,
       );
     });
+
+    testWidgets(
+      'FT-043 AC-4 - Skip-upscale checkbox toggles the setting, engine ready',
+      (tester) async {
+        final h = ForgeHarness();
+        final cubit = await openSettings(tester, h);
+        await tester.tap(
+          find.byKey(ForgeKeys.settingsTab(SettingsTab.installation)),
+        );
+        await tester.pumpAndSettle();
+        expect(cubit.state.engine, readyEngine);
+        expect(cubit.state.settings.skipUpscale, isFalse);
+
+        await tester.tap(find.byKey(ForgeKeys.settingsSkipUpscale));
+        await tester.pump();
+        expect(cubit.state.settings.skipUpscale, isTrue);
+
+        await tester.tap(find.byKey(ForgeKeys.settingsSkipUpscale));
+        await tester.pump();
+        expect(cubit.state.settings.skipUpscale, isFalse);
+      },
+    );
+
+    testWidgets(
+      'FT-043 AC-4 - Skip-upscale checkbox is available when the engine is '
+      'unavailable too',
+      (tester) async {
+        final h = ForgeHarness(engine: const EngineUnavailable());
+        final cubit = await openSettings(tester, h);
+        await tester.tap(
+          find.byKey(ForgeKeys.settingsTab(SettingsTab.installation)),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byKey(ForgeKeys.settingsSkipUpscale));
+        await tester.pump();
+        expect(cubit.state.settings.skipUpscale, isTrue);
+      },
+    );
   });
 
   testWidgets('AC-6 - Réglages… is disabled while running', (tester) async {
@@ -963,6 +1006,10 @@ void main() {
           'le moteur d’upscale a échoué, le ZIP contient les images brutes',
       UpscaleSkipReason.notInstalled:
           'Moteur d’upscale indisponible, le ZIP contient les images brutes',
+      // FT-043 : raison distincte quand le skip vient d'un choix utilisateur.
+      UpscaleSkipReason.skippedByUser:
+          'Upscale désactivé dans les réglages, le ZIP contient les images '
+              'brutes',
     };
     for (final MapEntry(key: reason, value: copy) in cases.entries) {
       await _pumpState(

@@ -95,6 +95,37 @@ void main() {
     );
 
     blocTest<ForgeCubit, ForgeState>(
+      'AC-1 (FT-043) - setSkipUpscale toggles the setting both ways, '
+      'engine ready',
+      build: () => h.build(),
+      act: (c) async {
+        await c.start();
+        c.pasteText(_deck);
+        expect(c.state.engine, readyEngine);
+        expect(c.state.canForge, isTrue);
+        c.setSkipUpscale(true);
+      },
+      verify: (c) {
+        expect(c.state.settings.skipUpscale, isTrue);
+        expect(c.state.canForge, isTrue, reason: 'engine still ready anyway');
+        c.setSkipUpscale(false);
+        expect(c.state.settings.skipUpscale, isFalse);
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-1 (FT-043) - continueWithoutUpscale still behaves like '
+      'setSkipUpscale(true)',
+      build: () => ForgeHarness(engine: const EngineUnavailable()).build(),
+      act: (c) async {
+        await c.start();
+        c.pasteText(_deck);
+        c.continueWithoutUpscale();
+      },
+      verify: (c) => expect(c.state.settings.skipUpscale, isTrue),
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
       'AC-2 - Unknown Upscayl status keeps Forger disabled',
       build: () => ForgeHarness(engine: const EngineDetecting()).build(),
       act: (c) async {

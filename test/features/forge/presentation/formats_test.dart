@@ -376,4 +376,18 @@ void main() {
       expect(settingsTabLabel(SettingsTab.installation), 'Installation');
     });
   });
+
+  group('Réglage upscale (FT-043)', () {
+    test('AC-3 - Deliberate skip has its own copy, distinct from failures', () {
+      expect(
+        upscaleSkippedLead(UpscaleSkipReason.skippedByUser),
+        'Upscale désactivé dans les réglages, le ZIP contient les images '
+            'brutes ',
+      );
+      expect(
+        upscaleSkippedLead(UpscaleSkipReason.notInstalled),
+        isNot(upscaleSkippedLead(UpscaleSkipReason.skippedByUser)),
+      );
+    });
+  });
 }
