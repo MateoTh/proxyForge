@@ -1,7 +1,7 @@
 ---
 id: EN-001
 title: "Socle mobile — plateformes iOS / Android, racine de composition mobile, port de partage"
-status: approved
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -9,9 +9,9 @@ depends_on: [EN-000, FT-043]
 created: 2026-09-11
 updated: 2026-09-11
 started: 2026-09-11
-completed:
+completed: 2026-09-11
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P7
 ---
 
 # EN-001 : Socle mobile
@@ -51,12 +51,12 @@ qui choisit desktop ou mobile selon la plateforme. Zéro régression desktop.
 
 ## Critères d'acceptation
 
-- [ ] AC-1 : `ios/` et `android/` existent (générés par `flutter create --platforms=ios,android --org dev.thiebaultmateo --project-name proxyforge .`), identifiant `dev.thiebaultmateo.proxyforge`, nom affiché `proxyforge`. iOS : `UIFileSharingEnabled` et `LSSupportsOpeningDocumentsInPlace` à `true` dans `Info.plist` (Documents visibles dans Fichiers). Android : permission `INTERNET` dans le manifeste principal. Aucun fichier existant du dépôt modifié par la génération (sinon reverté).
-- [ ] AC-2 : dépendance `share_plus` ajoutée à `pubspec.yaml` ; port domaine `Sharer` (`lib/features/forge/domain/ports/sharer.dart`) : `Future<void> shareFile(String path)` et `Future<void> shareText(String text)` ; adaptateur `SharePlusSharer` (`data/share_plus_sharer.dart`) qui délègue à `SharePlus.instance.share(...)`, injectable pour les tests. Le domaine reste pur (`domain_purity_test`).
-- [ ] AC-3 : `ForgeCubit` accepte un `Sharer? sharer` optionnel (`null` sur desktop). `sharePdf()` partage `outcome.pdf.path` si un PDF existe (`pageCount > 0`), sinon ne fait rien ; `shareDecklist()` partage `input.text` (la decklist telle que réécrite par l'Aperçu) si non vide, sinon ne fait rien. Sans `sharer`, les deux sont des no-op.
-- [ ] AC-4 : `mobileInitialSettings(String outputDir)` (`lib/app/mobile_defaults.dart`, pur) renvoie `ForgeSettings(outputDir, skipUpscale: true, output: OutputKind.pdf, print: PrintSettings(paper: PaperSize.a4))`, les autres champs aux défauts desktop. Racine `buildMobileForgeCubit()` (`lib/app/mobile_composition_root.dart`) : mêmes adaptateurs réels que desktop pour Scryfall, cache disque, PDF, texte, dos intégrés ; `outputDir = <Documents>/proxyforge` ; `EngineLocator` → `const NoEngineLocator()` (renvoie `EngineUnavailable`) ; `UpscaleRunner` / `WorkspaceFactory` → `UnsupportedUpscaleRunner` / `UnsupportedWorkspaceFactory` (lèvent `UnsupportedError` : jamais atteints car `skipUpscale` est vrai) ; `FileRevealer` → `NoopFileRevealer` ; `PathPicker` → `MobilePathPicker` (`pickDirectory()` renvoie `null`, `pickImage()` délègue à `file_picker`) ; `sharer: SharePlusSharer()`. Le cache d'upscale n'est pas purgé (`pruneExcept` non appelé : rien à périmer).
-- [ ] AC-5 : `isMobilePlatform(TargetPlatform)` (`lib/app/platform.dart`, pur) vrai pour `iOS` et `android`, faux sinon. `main()` appelle `buildMobileForgeCubit()` et monte `MobileForgePage` (shell technique : `Scaffold` + `BrandBar`, sans copy produit) quand `isMobilePlatform(defaultTargetPlatform)`, sinon la racine et la page desktop existantes. `ProxyforgeApp` prend un `home` optionnel (défaut : `ForgePage`, test `app_smoke_test` inchangé).
-- [ ] AC-6 : `flutter analyze` propre, `flutter test` vert, `dart format` sans diff. Les fichiers desktop existants ne changent que pour l'injection optionnelle (`ForgeCubit`, `ProxyforgeApp`, `main`).
+- [x] AC-1 : `ios/` et `android/` existent (générés par `flutter create --platforms=ios,android --org dev.thiebaultmateo --project-name proxyforge .`), identifiant `dev.thiebaultmateo.proxyforge`, nom affiché `proxyforge`. iOS : `UIFileSharingEnabled` et `LSSupportsOpeningDocumentsInPlace` à `true` dans `Info.plist` (Documents visibles dans Fichiers). Android : permission `INTERNET` dans le manifeste principal. Aucun fichier existant du dépôt modifié par la génération (sinon reverté).
+- [x] AC-2 : dépendance `share_plus` ajoutée à `pubspec.yaml` ; port domaine `Sharer` (`lib/features/forge/domain/ports/sharer.dart`) : `Future<void> shareFile(String path)` et `Future<void> shareText(String text)` ; adaptateur `SharePlusSharer` (`data/share_plus_sharer.dart`) qui délègue à `SharePlus.instance.share(...)`, injectable pour les tests. Le domaine reste pur (`domain_purity_test`).
+- [x] AC-3 : `ForgeCubit` accepte un `Sharer? sharer` optionnel (`null` sur desktop). `sharePdf()` partage `outcome.pdf.path` si un PDF existe (`pageCount > 0`), sinon ne fait rien ; `shareDecklist()` partage `input.text` (la decklist telle que réécrite par l'Aperçu) si non vide, sinon ne fait rien. Sans `sharer`, les deux sont des no-op.
+- [x] AC-4 : `mobileInitialSettings(String outputDir)` (`lib/app/mobile_defaults.dart`, pur) renvoie `ForgeSettings(outputDir, skipUpscale: true, output: OutputKind.pdf, print: PrintSettings(paper: PaperSize.a4))`, les autres champs aux défauts desktop. Racine `buildMobileForgeCubit()` (`lib/app/mobile_composition_root.dart`) : mêmes adaptateurs réels que desktop pour Scryfall, cache disque, PDF, texte, dos intégrés ; `outputDir = <Documents>/proxyforge` ; `EngineLocator` → `const NoEngineLocator()` (renvoie `EngineUnavailable`) ; `UpscaleRunner` / `WorkspaceFactory` → `UnsupportedUpscaleRunner` / `UnsupportedWorkspaceFactory` (lèvent `UnsupportedError` : jamais atteints car `skipUpscale` est vrai) ; `FileRevealer` → `NoopFileRevealer` ; `PathPicker` → `MobilePathPicker` (`pickDirectory()` renvoie `null`, `pickImage()` délègue à `file_picker`) ; `sharer: SharePlusSharer()`. Le cache d'upscale n'est pas purgé (`pruneExcept` non appelé : rien à périmer).
+- [x] AC-5 : `isMobilePlatform(TargetPlatform)` (`lib/app/platform.dart`, pur) vrai pour `iOS` et `android`, faux sinon. `main()` appelle `buildMobileForgeCubit()` et monte `MobileForgePage` (shell technique : `Scaffold` + `BrandBar`, sans copy produit) quand `isMobilePlatform(defaultTargetPlatform)`, sinon la racine et la page desktop existantes. `ProxyforgeApp` prend un `home` optionnel (défaut : `ForgePage`, test `app_smoke_test` inchangé).
+- [x] AC-6 : `flutter analyze` propre, `flutter test` vert, `dart format` sans diff. Les fichiers desktop existants ne changent que pour l'injection optionnelle (`ForgeCubit`, `ProxyforgeApp`, `main`).
 
 ## Spécification technique
 
@@ -105,15 +105,35 @@ résultat est collé tel quel.
 
 ## Validation finale
 
-- [ ] `flutter analyze` (si code)
-- [ ] `flutter test` (si code)
-- [ ] Docs synchronisées (`agents/architecture/overview.md` : couche app à deux racines ; `AGENTS.md` : mobile dans le périmètre)
+- [x] `flutter analyze` (si code)
+- [x] `flutter test` (si code)
+- [x] Docs synchronisées (`agents/architecture/overview.md` : couche app à deux racines ; `AGENTS.md` : mobile dans le périmètre)
 
 ### Verdicts QA
 
 | Date | Verdict | Notes |
 |------|---------|-------|
-| | | |
+| 2026-09-11 | **GO** | HEAD `1781d13`. Preuves collées ci-dessous. Pas de build natif tenté (vérification en debug par l'utilisateur, décision du 2026-09-11). `flutter create` a régénéré les registrants macOS / Windows (ajout de `share_plus`) et écrasé `.metadata` (entrées macOS / Windows restaurées à la main) ; `test/widget_test.dart` du template supprimé. |
+
+```
+$ dart format --set-exit-if-changed .
+Formatted 177 files (0 changed)
+
+$ flutter analyze
+No issues found! (ran in 4.2s)
+
+$ flutter test
+00:09 +391: All tests passed!
+```
+
+Nouveaux tests (EN-001) : `test/app/platform_files_test.dart` (4),
+`test/app/mobile_defaults_test.dart` (2), `test/app/platform_test.dart` (1),
+`test/app_smoke_test.dart` (+1), `test/features/forge/data/share_plus_sharer_test.dart` (3),
+`test/features/forge/data/unsupported_upscale_test.dart` (2),
+`test/features/forge/data/mobile_path_picker_test.dart` (2),
+`test/features/forge/domain/no_engine_locator_test.dart` (1),
+`test/features/forge/presentation/cubit/forge_cubit_share_test.dart` (6).
+Suite : 369 → 391 tests.
 
 ## Hors scope
 
