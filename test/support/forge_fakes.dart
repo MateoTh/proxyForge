@@ -19,6 +19,7 @@ import 'package:proxyforge/features/forge/domain/ports/pickers.dart';
 import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/domain/ports/back_image_store.dart';
 import 'package:proxyforge/features/forge/domain/ports/printings_gateway.dart';
+import 'package:proxyforge/features/forge/domain/ports/sharer.dart';
 import 'package:proxyforge/features/forge/domain/ports/token_resolver.dart';
 import 'package:proxyforge/features/forge/domain/ports/engine_locator.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
@@ -68,6 +69,9 @@ class MockPrintingsGateway extends Mock implements PrintingsGateway {}
 class MockTokenResolver extends Mock implements TokenResolver {}
 
 class MockBackImageStore extends Mock implements BackImageStore {}
+
+/// EN-001 : port de partage mobile.
+class MockSharer extends Mock implements Sharer {}
 
 const readyEngine = EngineReady(
   binaryPath: '/Applications/proxyforge.app/Contents/Helpers/upscayl-bin',
@@ -124,8 +128,12 @@ class ForgeHarness {
   final printings = MockPrintingsGateway();
   final tokens = MockTokenResolver();
   final backs = MockBackImageStore();
+  final sharer = MockSharer();
 
-  ForgeCubit build() => ForgeCubit(
+  /// [sharer] : `null` par défaut (desktop) ; passer `h.sharer` pour le
+  /// câblage mobile (EN-001).
+  ForgeCubit build({Sharer? sharer}) => ForgeCubit(
+    sharer: sharer,
     pipeline: pipeline,
     engineLocator: locator,
     cacheInspector: cache,
