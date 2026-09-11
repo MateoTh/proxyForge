@@ -1,7 +1,7 @@
 ---
 id: FT-042
 title: "Icône d'application macOS : squircle violet + logo (grille 3×3 sans centre), générée à toutes les tailles"
-status: active
+status: done
 priority: medium
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: ""
 created: 2026-09-11
 updated: 2026-09-11
 started: 2026-09-11
-completed:
+completed: 2026-09-11
 sdd_pipeline: proxyforge-sdd
-phase: P1
+phase: P7
 ---
 
 # FT-042 : Icône d'application (macOS)
@@ -39,14 +39,14 @@ CoreGraphics).
 
 ## Critères d'acceptation
 
-- [ ] AC-1 : `tool/gen_icon.swift` produit un PNG carré de l'icône (fond violet
+- [x] AC-1 : `tool/gen_icon.swift` produit un PNG carré de l'icône (fond violet
       squircle, carte blanche, 8 cellules violettes, centre vide).
-- [ ] AC-2 : les 7 fichiers `app_icon_{16,32,64,128,256,512,1024}.png` du
+- [x] AC-2 : les 7 fichiers `app_icon_{16,32,64,128,256,512,1024}.png` du
       `AppIcon.appiconset` sont régénérés à la bonne taille (carré, dimensions
       exactes).
-- [ ] AC-3 : `flutter build macos` embarque l'icône dans le `.app`
+- [x] AC-3 : `flutter build macos` embarque l'icône dans le `.app`
       (`Assets.car` / `AppIcon`).
-- [ ] AC-4 : inspection visuelle de l'icône 1024 et d'une petite taille =
+- [x] AC-4 : inspection visuelle de l'icône 1024 et d'une petite taille =
       conforme au design (squircle violet, grille blanche sans centre).
 
 ## Spécification technique
@@ -70,17 +70,17 @@ CoreGraphics).
 
 ## Validation finale / preuves
 
-- [ ] `swift tool/gen_icon.swift` (exit 0)
-- [ ] tailles PNG vérifiées (`sips -g pixelWidth/Height`)
-- [ ] `flutter build macos` (exit 0, icône dans le bundle)
-- [ ] Rendu inspecté (1024 + petite taille)
-- [ ] QA exécutée
+- [x] `swift tool/gen_icon.swift` (exit 0)
+- [x] tailles PNG vérifiées (16→1024, carrées)
+- [x] `flutter build macos` (exit 0, AppIcon.icns + Assets.car)
+- [x] Rendu inspecté (master 1024, 64px, icns du bundle) = conforme
+- [x] QA exécutée
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-09-11 | **GO** | Aucun. `gen_icon.swift` exit 0 ; 7 PNG aux bonnes tailles ; `flutter build macos` exit 0 ; icône extraite de l'`AppIcon.icns` du bundle inspectée = squircle violet + grille blanche sans centre, conforme au design. | `bdd3b57` |
 
 ## Hors scope
 
