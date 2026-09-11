@@ -1,7 +1,7 @@
 ---
 id: FT-046
 title: "Mobile — Terminé : PDF produit, vignettes des pages, avertissements, partage du PDF et de la decklist"
-status: approved
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-044 (placeholder `done` remplacé), EN-001 (`sharePdf` / `shareDeck
 created: 2026-09-11
 updated: 2026-09-11
 started: 2026-09-11
-completed:
+completed: 2026-09-11
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P7
 ---
 
 # FT-046 : Mobile — Terminé
@@ -100,13 +100,13 @@ decklist.
 
 ## Critères d'acceptation
 
-- [ ] AC-1 : `PdfCompleted.plan` existe (hors égalité) ; l'orchestrateur le renseigne dans ses deux émissions ; `ForgeCubit` le copie dans `PdfOutcome.plan` ; la suite existante reste verte sans modification des tests d'égalité.
-- [ ] AC-2 : En `done`, l'écran montre la barre, la carte de succès (`PdfOutcome.name`, `pdfSummary`), et la section « APERÇU » avec `pageCountLabel` seulement si `plan != null && pageCount > 0`.
-- [ ] AC-3 : Une vignette par page, dans l'ordre, légendée `pageLabel` (« Recto 1 », « Verso 1 », « Recto 2 »… ; section recto-verso puis simple face), dimensionnée selon l'orientation ; le rendu passe par le port `PageRenderer` injecté (squelette en attendant).
-- [ ] AC-4 : `ImagePageRenderer.render(plan, index, widthPx)` (data, `image`, isolate) rend un PNG `widthPx × (widthPx · hauteur / largeur)` : fond blanc, tuile de fond perdu à `bleedColor` quand `bleed > 0`, image de la carte redimensionnée dans `card`, emplacement vide non dessiné. Le cœur `renderPageBytes` est pur et testé sur des images de test.
-- [ ] AC-5 : « Partager le PDF » → `sharePdf()` (désactivé si `pageCount == 0`) ; « Partager la decklist » → `shareDecklist()` ; « Nouvelle decklist » → `newDecklist()`.
-- [ ] AC-6 : La ligne « Avertissements (n) » compte `mobileWarnings` (sans `upscaleSkipped`), est absente à 0, se déplie au toucher (sections et copy ci-dessus) et se replie.
-- [ ] AC-7 : `pdfSummary`, `pageCountLabel`, `pageLabel`, `mobileWarnings` sont purs et testés ; `flutter analyze` propre, `flutter test` vert, `dart format` sans diff.
+- [x] AC-1 : `PdfCompleted.plan` existe (hors égalité) ; l'orchestrateur le renseigne dans ses deux émissions ; `ForgeCubit` le copie dans `PdfOutcome.plan` ; la suite existante reste verte sans modification des tests d'égalité.
+- [x] AC-2 : En `done`, l'écran montre la barre, la carte de succès (`PdfOutcome.name`, `pdfSummary`), et la section « APERÇU » avec `pageCountLabel` seulement si `plan != null && pageCount > 0`.
+- [x] AC-3 : Une vignette par page, dans l'ordre, légendée `pageLabel` (« Recto 1 », « Verso 1 », « Recto 2 »… ; section recto-verso puis simple face), dimensionnée selon l'orientation ; le rendu passe par le port `PageRenderer` injecté (squelette en attendant).
+- [x] AC-4 : `ImagePageRenderer.render(plan, index, widthPx)` (data, `image`, isolate) rend un PNG `widthPx × (widthPx · hauteur / largeur)` : fond blanc, tuile de fond perdu à `bleedColor` quand `bleed > 0`, image de la carte redimensionnée dans `card`, emplacement vide non dessiné. Le cœur `renderPageBytes` est pur et testé sur des images de test.
+- [x] AC-5 : « Partager le PDF » → `sharePdf()` (désactivé si `pageCount == 0`) ; « Partager la decklist » → `shareDecklist()` ; « Nouvelle decklist » → `newDecklist()`.
+- [x] AC-6 : La ligne « Avertissements (n) » compte `mobileWarnings` (sans `upscaleSkipped`), est absente à 0, se déplie au toucher (sections et copy ci-dessus) et se replie.
+- [x] AC-7 : `pdfSummary`, `pageCountLabel`, `pageLabel`, `mobileWarnings` sont purs et testés ; `flutter analyze` propre, `flutter test` vert, `dart format` sans diff.
 
 ## Cible de convergence
 
@@ -235,17 +235,31 @@ Feature: MobileForgePage — Terminé
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
-- [ ] Design canonique figé ou `N/A`
-- [ ] QA exécutée
+- [x] `dart format .`
+- [x] `flutter analyze`
+- [x] `flutter test`
+- [x] Design canonique figé (`refs/mobile/` rangée 5, pied réarrangé)
+- [x] QA exécutée
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-09-11 | **GO** | Aucun. Corrections en P5 : le planificateur choisit le **paysage** pour A4 + 3 mm (le test du rendu calcule la hauteur depuis la grille au lieu de supposer 297) ; `formatBytes` pose une espace insécable (tests alignés) ; titre de section d'avertissement `Flexible` (débordement avec les polices de repli). `PdfCompleted.plan` et `PdfOutcome.plan` sont hors égalité : aucun test existant modifié. | `63363c0` |
+
+```
+$ dart format .
+Formatted 205 files (0 changed)
+
+$ flutter analyze
+No issues found! (ran in 4.1s)
+
+$ flutter test
+00:08 +444: All tests passed!
+```
+
+Nouveaux tests : `forge_orchestrator_test.dart` (+assertions plan), `forge_cubit_plan_test.dart` (2), `image_page_renderer_test.dart` (3), `mobile_formats_test.dart` (+5), `mobile_done_test.dart` (6) ; placeholder FT-044 AC-6 retiré (levé).
+Suite : 429 → 444 tests.
 
 ## Hors scope
 
