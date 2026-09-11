@@ -62,6 +62,12 @@ const String bundledEngineLabel = 'Moteur d’upscale intégré';
 const String bundledEnginePath = 'Intégré à l’application';
 const String engineUnavailableLabel = 'Moteur d’upscale indisponible';
 
+/// FT-043 : réglage persistant, indépendant du statut du moteur ci-dessus.
+const String skipUpscaleLabel = 'Ne pas upscaler';
+const String skipUpscaleHelp =
+    'Les cartes sont utilisées telles quelles, sans passer par le moteur '
+    'd’upscale.';
+
 // --- Sortie et impression (FT-012, maquette refs/impression) ----------------
 
 String outputLabel(OutputKind output) => switch (output) {
@@ -239,6 +245,8 @@ String upscaleSkippedLead(UpscaleSkipReason reason) => switch (reason) {
     'le moteur d’upscale a échoué, le ZIP contient les images brutes ',
   UpscaleSkipReason.notInstalled =>
     'Moteur d’upscale indisponible, le ZIP contient les images brutes ',
+  UpscaleSkipReason.skippedByUser =>
+    'Upscale désactivé dans les réglages, le ZIP contient les images brutes ',
 };
 
 // --- Aperçu (FT-009) --------------------------------------------------------

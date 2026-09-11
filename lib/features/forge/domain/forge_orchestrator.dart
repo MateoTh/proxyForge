@@ -383,7 +383,11 @@ class _Run {
     final usable =
         engine is EngineReady && !request.settings.skipUpscale && model != null;
     if (!usable) {
-      _emit(const UpscaleSkipped(reason: UpscaleSkipReason.notInstalled));
+      // FT-043 : un choix délibéré prime sur une éventuelle indisponibilité.
+      final reason = request.settings.skipUpscale
+          ? UpscaleSkipReason.skippedByUser
+          : UpscaleSkipReason.notInstalled;
+      _emit(UpscaleSkipped(reason: reason));
       return raw;
     }
     if (raw.isEmpty) {

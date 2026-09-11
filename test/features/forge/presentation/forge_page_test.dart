@@ -1009,7 +1009,7 @@ void main() {
       // FT-043 : raison distincte quand le skip vient d'un choix utilisateur.
       UpscaleSkipReason.skippedByUser:
           'Upscale désactivé dans les réglages, le ZIP contient les images '
-              'brutes',
+          'brutes',
     };
     for (final MapEntry(key: reason, value: copy) in cases.entries) {
       await _pumpState(

@@ -149,6 +149,7 @@ class _ForgePageState extends State<ForgePage> {
                               onChooseBackImage: cubit.chooseBackImage,
                               onChooseBackPreset: cubit.chooseBackPreset,
                               onClearBackImage: cubit.clearBackImage,
+                              onSkipUpscale: cubit.setSkipUpscale,
                               onShowLicenses: () => showLicensePage(
                                 context: context,
                                 applicationName: appName,

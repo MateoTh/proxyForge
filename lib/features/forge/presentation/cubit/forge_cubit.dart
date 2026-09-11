@@ -126,9 +126,12 @@ class ForgeCubit extends Cubit<ForgeState> {
   void setModel(String? model) =>
       emit(state.copyWith(settings: state.settings.copyWith(model: model)));
 
-  void continueWithoutUpscale() => emit(
-    state.copyWith(settings: state.settings.copyWith(skipUpscale: true)),
+  /// FT-043 : réglage bidirectionnel, exposé dans Réglages → Installation.
+  void setSkipUpscale(bool value) => emit(
+    state.copyWith(settings: state.settings.copyWith(skipUpscale: value)),
   );
+
+  void continueWithoutUpscale() => setSkipUpscale(true);
 
   // --- Run ----------------------------------------------------------------
 

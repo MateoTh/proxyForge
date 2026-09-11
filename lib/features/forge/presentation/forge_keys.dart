@@ -28,6 +28,9 @@ abstract final class ForgeKeys {
   static Key backPreset(Object preset) => Key('forge.back.$preset');
   static const backNone = Key('forge.back.none');
 
+  // FT-043
+  static const settingsSkipUpscale = Key('forge.settings.skipUpscale');
+
   // FT-022 — section Jetons
   static const tokenCheckAll = Key('forge.tokens.checkAll');
   static const tokenUncheckAll = Key('forge.tokens.uncheckAll');

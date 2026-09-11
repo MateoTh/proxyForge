@@ -10,6 +10,7 @@ import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
 import '../theme/forge_text.dart';
 import 'card_tile.dart' show DfcBadge, ModifiedDot, ThumbnailImage;
+import 'forge_checkbox.dart';
 import 'forge_segmented.dart';
 import 'preview_grid.dart';
 import 'skeleton.dart';
@@ -561,7 +562,6 @@ class _Checkbox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = ForgeColors.of(context);
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
@@ -572,19 +572,7 @@ class _Checkbox extends StatelessWidget {
           padding: const EdgeInsets.only(top: 6, left: 6),
           child: Align(
             alignment: Alignment.topLeft,
-            child: Container(
-              width: 18,
-              height: 18,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: checked ? c.pr : c.sf,
-                border: checked ? null : Border.all(color: c.hl),
-                borderRadius: BorderRadius.circular(4),
-              ),
-              child: checked
-                  ? const Icon(ForgeIcons.check, size: 12, color: Colors.white)
-                  : null,
-            ),
+            child: ForgeCheckboxIndicator(checked: checked),
           ),
         ),
       ),

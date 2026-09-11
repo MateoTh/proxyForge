@@ -382,7 +382,7 @@ void main() {
       expect(
         upscaleSkippedLead(UpscaleSkipReason.skippedByUser),
         'Upscale désactivé dans les réglages, le ZIP contient les images '
-            'brutes ',
+        'brutes ',
       );
       expect(
         upscaleSkippedLead(UpscaleSkipReason.notInstalled),

@@ -104,11 +104,11 @@ void main() {
         expect(c.state.engine, readyEngine);
         expect(c.state.canForge, isTrue);
         c.setSkipUpscale(true);
-      },
-      verify: (c) {
         expect(c.state.settings.skipUpscale, isTrue);
         expect(c.state.canForge, isTrue, reason: 'engine still ready anyway');
         c.setSkipUpscale(false);
+      },
+      verify: (c) {
         expect(c.state.settings.skipUpscale, isFalse);
       },
     );

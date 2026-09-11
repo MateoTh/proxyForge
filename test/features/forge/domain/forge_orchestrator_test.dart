@@ -290,7 +290,8 @@ void main() {
         UpscaleSkipReason.notInstalled,
       ),
     };
-    for (final MapEntry(key: label, value: (req, expectedReason)) in cases.entries) {
+    for (final MapEntry(key: label, value: (req, expectedReason))
+        in cases.entries) {
       final rig = Rig();
 
       final events = await rig.run(req);

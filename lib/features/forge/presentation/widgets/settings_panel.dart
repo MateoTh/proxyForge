@@ -13,6 +13,7 @@ import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
 import '../theme/forge_text.dart';
 import 'forge_buttons.dart';
+import 'forge_checkbox.dart';
 import 'forge_segmented.dart';
 
 /// Panneau droit 480 px (Réglages v2, FT-032, maquette `refs/reglages-v2`) :
@@ -36,6 +37,7 @@ class SettingsPanel extends StatefulWidget {
     required this.onChooseBackPreset,
     required this.onClearBackImage,
     required this.onShowLicenses,
+    required this.onSkipUpscale,
   });
 
   final ForgeState state;
@@ -52,6 +54,7 @@ class SettingsPanel extends StatefulWidget {
   final ValueChanged<BackPreset> onChooseBackPreset;
   final VoidCallback onClearBackImage;
   final VoidCallback onShowLicenses;
+  final ValueChanged<bool> onSkipUpscale;
 
   static const previewName = 'Kambal, Profiteering Mayor';
   static const double width = 480;
@@ -334,6 +337,13 @@ class _SettingsPanelState extends State<SettingsPanel> {
             ],
           ),
           Row(spacing: 10, children: [Expanded(child: path(enginePath))]),
+          SettingsCheckboxRow(
+            key: ForgeKeys.settingsSkipUpscale,
+            checked: s.settings.skipUpscale,
+            label: skipUpscaleLabel,
+            onChanged: widget.onSkipUpscale,
+          ),
+          _Note(skipUpscaleHelp),
         ],
       ),
       _Divider(),

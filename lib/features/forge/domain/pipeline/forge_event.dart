@@ -128,7 +128,9 @@ class UpscaleCompleted extends ForgeEvent {
   List<Object?> get props => const [];
 }
 
-enum UpscaleSkipReason { notInstalled, failed }
+/// FT-043 : `skippedByUser` prime sur les autres causes — un choix
+/// délibéré ne doit jamais s'afficher comme un moteur indisponible.
+enum UpscaleSkipReason { notInstalled, failed, skippedByUser }
 
 /// L'upscale n'a pas eu lieu : le pipeline continue avec les images brutes.
 class UpscaleSkipped extends ForgeEvent {
