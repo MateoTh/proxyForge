@@ -1,7 +1,7 @@
 ---
 id: FT-045
 title: "Mobile — Aperçu des cartes (grille) et feuille des impressions"
-status: approved
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-044 (placeholder `preview` remplacé), FT-009 (Aperçu porté sur m
 created: 2026-09-11
 updated: 2026-09-11
 started: 2026-09-11
-completed:
+completed: 2026-09-11
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P7
 ---
 
 # FT-045 : Mobile — Aperçu des cartes et impressions
@@ -98,12 +98,12 @@ Utiliser <code> ») avec ses états chargement / prêt / indisponible.
 
 ## Critères d'acceptation
 
-- [ ] AC-1 : En `preview`, la page rend l'en-tête (titre, `previewSubtitle`, chevron retour), la grille 2 colonnes de `preview.cards` avec badges `×N`, coche + point pour les cartes modifiées, et des squelettes pendant `loading`.
-- [ ] AC-2 : Toucher une tuile appelle `openCard(key)` ; une tuile sans `oracleId` n'appelle rien ; le chevron appelle `closePreview()`.
-- [ ] AC-3 : Quand `open` est non nul et `printings == ready`, la feuille montre le nom, `sheetMeta`, les variantes (code, année, artiste, étiquette de cadre, coche sur la courante), le bouton `sheetButtonLabel` ; toucher une variante appelle `selectVariant(v)` ; le bouton, la croix et le scrim appellent `closeCard()`.
-- [ ] AC-4 : `printings == loading` → squelettes et « Chargement des impressions… » ; `failed` → « Impressions indisponibles » et « Réessayer » → `retryPrintings()`.
-- [ ] AC-5 : Le pied montre `forgeCountLabel` et `previewHint` ; Forger appelle `forge()` et est désactivé si `!canForge`.
-- [ ] AC-6 : `previewSubtitle`, `forgeCountLabel`, `previewHint`, `sheetMeta`, `sheetButtonLabel` sont des fonctions pures testées ; `flutter analyze` propre, `flutter test` vert, `dart format` sans diff.
+- [x] AC-1 : En `preview`, la page rend l'en-tête (titre, `previewSubtitle`, chevron retour), la grille 2 colonnes de `preview.cards` avec badges `×N`, coche + point pour les cartes modifiées, et des squelettes pendant `loading`.
+- [x] AC-2 : Toucher une tuile appelle `openCard(key)` ; une tuile sans `oracleId` n'appelle rien ; le chevron appelle `closePreview()`.
+- [x] AC-3 : Quand `open` est non nul et `printings == ready`, la feuille montre le nom, `sheetMeta`, les variantes (code, année, artiste, étiquette de cadre, coche sur la courante), le bouton `sheetButtonLabel` ; toucher une variante appelle `selectVariant(v)` ; le bouton, la croix et le scrim appellent `closeCard()`.
+- [x] AC-4 : `printings == loading` → squelettes et « Chargement des impressions… » ; `failed` → « Impressions indisponibles » et « Réessayer » → `retryPrintings()`.
+- [x] AC-5 : Le pied montre `forgeCountLabel` et `previewHint` ; Forger appelle `forge()` et est désactivé si `!canForge`.
+- [x] AC-6 : `previewSubtitle`, `forgeCountLabel`, `previewHint`, `sheetMeta`, `sheetButtonLabel` sont des fonctions pures testées ; `flutter analyze` propre, `flutter test` vert, `dart format` sans diff.
 
 ## Cible de convergence
 
@@ -218,17 +218,31 @@ Feature: MobileForgePage — Aperçu
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
-- [ ] Design canonique figé ou `N/A`
-- [ ] QA exécutée
+- [x] `dart format .`
+- [x] `flutter analyze`
+- [x] `flutter test`
+- [x] Design canonique figé (`refs/mobile/` rangées 2 et 3)
+- [x] QA exécutée
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-09-11 | **GO** | Aucun. Corrections en P5 : hauteur de légende des tuiles 48 (polices de repli), carrousel 266 (tuile 124 × 173 + textes + padding), message d'échec en `Wrap` (pas de débordement), `registerFallbackValue` mocktail pour `CardKey` / `ArtworkVariant` (une `StateError` dans un `when` polluait les tests suivants), `SkeletonTile.printing` paramétré 124 × 173 (desktop inchangé : 136 × 190). | `47bc1f8` |
+
+```
+$ dart format .
+Formatted 197 files (0 changed)
+
+$ flutter analyze
+No issues found! (ran in 3.9s)
+
+$ flutter test
+00:08 +429: All tests passed!
+```
+
+Nouveaux tests : `mobile_formats_test.dart` (+5), `mobile_preview_test.dart` (10) ; `mobile_forge_page_test.dart` : le placeholder `preview` (FT-044 AC-6) est retiré, `done` reste.
+Suite : 415 → 429 tests.
 
 ## Hors scope
 
