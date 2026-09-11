@@ -13,9 +13,7 @@ void main() {
       final xml = plist.readAsStringSync();
       expect(
         xml,
-        matches(
-          RegExp(r'<key>UIFileSharingEnabled</key>\s*<true\s*/>'),
-        ),
+        matches(RegExp(r'<key>UIFileSharingEnabled</key>\s*<true\s*/>')),
       );
       expect(
         xml,
@@ -36,7 +34,9 @@ void main() {
       expect(
         plist,
         matches(
-          RegExp(r'<key>CFBundleDisplayName</key>\s*<string>proxyforge</string>'),
+          RegExp(
+            r'<key>CFBundleDisplayName</key>\s*<string>proxyforge</string>',
+          ),
         ),
       );
     });
@@ -61,9 +61,8 @@ void main() {
         gradle.readAsStringSync(),
         contains('applicationId = "dev.thiebaultmateo.proxyforge"'),
       );
-      final manifest = File(
-        'android/app/src/main/AndroidManifest.xml',
-      ).readAsStringSync();
+      final manifest = File('android/app/src/main/AndroidManifest.xml')
+          .readAsStringSync();
       expect(manifest, contains('android:label="proxyforge"'));
     });
   });

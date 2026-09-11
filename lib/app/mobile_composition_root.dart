@@ -1,0 +1,84 @@
+import 'dart:io';
+
+import 'package:flutter/services.dart' show rootBundle;
+import 'package:http/http.dart' as http;
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+
+import '../features/forge/data/archive_zip_writer.dart';
+import '../features/forge/data/asset_back_image_store.dart';
+import '../features/forge/data/composite_cache_inspector.dart';
+import '../features/forge/data/disk_image_cache.dart';
+import '../features/forge/data/disk_upscale_cache.dart';
+import '../features/forge/data/file_picker_pickers.dart';
+import '../features/forge/data/http_scryfall_gateway.dart';
+import '../features/forge/data/io_text_writer.dart';
+import '../features/forge/data/mobile_path_picker.dart';
+import '../features/forge/data/noop_file_revealer.dart';
+import '../features/forge/data/pdf/native_pdf_writer.dart';
+import '../features/forge/data/share_plus_sharer.dart';
+import '../features/forge/data/unsupported_upscale.dart';
+import '../features/forge/domain/face_extractor.dart';
+import '../features/forge/domain/forge_orchestrator.dart';
+import '../features/forge/domain/no_engine_locator.dart';
+import '../features/forge/domain/scryfall_resolver.dart';
+import '../features/forge/domain/scryfall_token_resolver.dart';
+import '../features/forge/presentation/cubit/forge_cubit.dart';
+import 'mobile_defaults.dart';
+
+/// Câblage mobile (EN-001) : même pipeline que desktop, sans upscale.
+/// Scryfall, cache disque, PDF maison, decklist imprimée et dos intégrés sont
+/// les adaptateurs réels ; le moteur d'upscale est déclaré indisponible et
+/// ses ports lèvent s'ils sont atteints (`skipUpscale` forcé). La sortie va
+/// dans les Documents de l'app (visibles dans Fichiers sur iOS) ; le PDF et
+/// la decklist réécrite se partagent via la feuille système.
+Future<ForgeCubit> buildMobileForgeCubit() async {
+  final documents = await getApplicationDocumentsDirectory();
+  final cacheRoot = await getApplicationCacheDirectory();
+  final client = http.Client();
+  final gateway = HttpScryfallGateway(client: client);
+  final faces = const FaceExtractor();
+  final resolver = ScryfallResolver(gateway: gateway, faces: faces);
+  final imageCache = DiskImageCache(
+    directory: Directory(p.join(cacheRoot.path, 'scryfall')),
+    client: client,
+  );
+  // Jamais alimenté sur mobile ; présent pour honorer le port et pour que
+  // « Vider le cache » couvre le même périmètre que desktop.
+  final upscaleCache = DiskUpscaleCache(
+    directory: Directory(p.join(cacheRoot.path, 'upscaled')),
+  );
+  final tokenResolver = ScryfallTokenResolver(gateway: gateway, faces: faces);
+  return ForgeCubit(
+    pipeline: ForgeOrchestrator(
+      resolver: resolver,
+      cache: imageCache,
+      workspaces: const UnsupportedWorkspaceFactory(),
+      runner: const UnsupportedUpscaleRunner(),
+      zipWriter: const ArchiveZipWriter(),
+      pdfWriter: const NativePdfWriter(),
+      upscaleCache: upscaleCache,
+      textWriter: const IoTextWriter(),
+      tokenResolver: tokenResolver,
+    ),
+    engineLocator: const NoEngineLocator(),
+    cacheInspector: CompositeCacheInspector(
+      path: cacheRoot.path,
+      inspectors: [imageCache, upscaleCache],
+    ),
+    fileRevealer: const NoopFileRevealer(),
+    decklistPicker: const FilePickerDecklistPicker(),
+    pathPicker: const MobilePathPicker(),
+    cardResolver: resolver,
+    printingsGateway: gateway,
+    tokenResolver: tokenResolver,
+    backImageStore: AssetBackImageStore(
+      directory: Directory(p.join(cacheRoot.path, 'backs')),
+      bundle: rootBundle,
+    ),
+    sharer: const SharePlusSharer(),
+    initialSettings: mobileInitialSettings(
+      p.join(documents.path, 'proxyforge'),
+    ),
+  );
+}

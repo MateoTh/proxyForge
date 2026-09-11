@@ -24,6 +24,7 @@ import '../../domain/ports/file_revealer.dart';
 import '../../domain/ports/forge_pipeline.dart';
 import '../../domain/ports/pickers.dart';
 import '../../domain/ports/printings_gateway.dart';
+import '../../domain/ports/sharer.dart';
 import '../../domain/ports/token_resolver.dart';
 import '../../domain/ports/engine_locator.dart';
 import '../../domain/token_detector.dart';
@@ -51,8 +52,12 @@ class ForgeCubit extends Cubit<ForgeState> {
     required this._tokenResolver,
     required this._backImageStore,
     required ForgeSettings initialSettings,
+    Sharer? this._sharer,
     this._detector = const TokenDetector(),
   }) : super(ForgeState(settings: initialSettings));
+
+  /// Feuille de partage (EN-001, mobile) ; `null` sur desktop.
+  final Sharer? _sharer;
 
   final ForgePipeline _pipeline;
   final EngineLocator _engineLocator;
@@ -252,6 +257,25 @@ class ForgeCubit extends Cubit<ForgeState> {
     final pdf = state.outcome?.pdf;
     if (pdf == null || pdf.pageCount == 0) return;
     await _fileRevealer.open(pdf.path);
+  }
+
+  // --- Partage (EN-001, mobile) ---------------------------------------------
+
+  /// Partage le PDF produit ; rien sans PDF ni sans port (desktop).
+  Future<void> sharePdf() async {
+    final sharer = _sharer;
+    final pdf = state.outcome?.pdf;
+    if (sharer == null || pdf == null || pdf.pageCount == 0) return;
+    await sharer.shareFile(pdf.path);
+  }
+
+  /// Partage la decklist courante — celle réécrite par les choix d'impression
+  /// de l'Aperçu ; rien à vide ni sans port (desktop).
+  Future<void> shareDecklist() async {
+    final sharer = _sharer;
+    final text = state.input.text;
+    if (sharer == null || text == null || text.trim().isEmpty) return;
+    await sharer.shareText(text);
   }
 
   Future<void> retry() => forge();

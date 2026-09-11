@@ -6,9 +6,13 @@ import '../features/forge/presentation/forge_page.dart';
 import '../features/forge/presentation/theme/forge_theme.dart';
 
 class ProxyforgeApp extends StatelessWidget {
-  const ProxyforgeApp({super.key, required this.cubit});
+  const ProxyforgeApp({super.key, required this.cubit, this.home});
 
   final ForgeCubit cubit;
+
+  /// Page montée sous le `BlocProvider` ; `null` : la page desktop.
+  /// La racine mobile (EN-001) passe la sienne.
+  final Widget? home;
 
   @override
   Widget build(BuildContext context) {
@@ -20,7 +24,7 @@ class ProxyforgeApp extends StatelessWidget {
       themeMode: ThemeMode.system,
       home: BlocProvider<ForgeCubit>.value(
         value: cubit,
-        child: const ForgePage(),
+        child: home ?? const ForgePage(),
       ),
     );
   }
