@@ -22,6 +22,10 @@ Lancer : `tool/fetch_engine.sh` une fois (moteur d'upscale, 76 Mo, sous
 `-d windows`). Sans le moteur, l'upscale est indisponible (PDF depuis les
 images Scryfall brutes). Tests : `flutter test`.
 
+Régénérer l'icône d'app (macOS) : `swift tool/gen_icon.swift build/icon_1024.png`
+produit le master ; les 7 tailles du catalogue
+(`macos/Runner/Assets.xcassets/AppIcon.appiconset/`) se déclinent par `sips -z`.
+
 Construire un `.dmg` distribuable (macOS) : `bash tool/package_macos.sh` →
 `build/dist/proxyforge-<version>.dmg` (build release + moteur embarqué). Le
 `.dmg` est **non signé** (bêta) : au premier lancement, clic droit sur l'app →
