@@ -1,7 +1,7 @@
 ---
 id: FT-050
 title: "Mobile — retours v2 : ligne Jetons grisée sans decklist, recto-verso désactivé par défaut"
-status: approved
+status: done
 priority: medium
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-044 (ligne de navigation : état désactivé visible), EN-001 (rég
 created: 2026-09-11
 updated: 2026-09-11
 started: 2026-09-11
-completed:
+completed: 2026-09-11
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P7
 ---
 
 # FT-050 : Mobile — retours v2
@@ -94,11 +94,11 @@ avec decklist) : il est **dérivé** de la palette figée, comme le bouton
 
 ## Critères d'acceptation
 
-- [ ] AC-1 : `MobileNavRow` avec `onTap == null` peint l'icône, le libellé et la valeur en `fg4` ; avec un `onTap`, elle garde `fg3` / `fg1` / `fg3`.
-- [ ] AC-2 : En Repos sans decklist, la ligne « Jetons » est grisée et ne déclenche rien ; avec une decklist, elle reprend ses couleurs nominales et ouvre l'écran Jetons. Les lignes « Sortie » et « Recto-verso » restent actives dans les deux cas (les Réglages s'ouvrent sans decklist).
-- [ ] AC-3 : `mobileInitialSettings(dir).print.duplex == Duplex.off` ; les autres champs d'impression sont inchangés (A4, fond perdu et traits de coupe aux défauts desktop).
-- [ ] AC-4 : `PrintSettings()` (desktop) garde `Duplex.longEdge` ; aucun test desktop modifié.
-- [ ] AC-5 : `flutter analyze` propre, `flutter test` vert, `dart format` sans diff.
+- [x] AC-1 : `MobileNavRow` avec `onTap == null` peint l'icône, le libellé et la valeur en `fg4` ; avec un `onTap`, elle garde `fg3` / `fg1` / `fg3`.
+- [x] AC-2 : En Repos sans decklist, la ligne « Jetons » est grisée et ne déclenche rien ; avec une decklist, elle reprend ses couleurs nominales et ouvre l'écran Jetons. Les lignes « Sortie » et « Recto-verso » restent actives dans les deux cas (les Réglages s'ouvrent sans decklist).
+- [x] AC-3 : `mobileInitialSettings(dir).print.duplex == Duplex.off` ; les autres champs d'impression sont inchangés (A4, fond perdu et traits de coupe aux défauts desktop).
+- [x] AC-4 : `PrintSettings()` (desktop) garde `Duplex.longEdge` ; aucun test desktop modifié.
+- [x] AC-5 : `flutter analyze` propre, `flutter test` vert, `dart format` sans diff.
 
 ## Cible de convergence
 
@@ -197,17 +197,31 @@ Feature: Réglages initiaux mobiles
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
-- [ ] Design canonique figé ou `N/A`
-- [ ] QA exécutée
+- [x] `dart format .`
+- [x] `flutter analyze`
+- [x] `flutter test`
+- [x] Design : état désactivé dérivé de la palette figée (`fg4`), aucun composant neuf
+- [x] QA exécutée
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-09-11 | **GO** | Aucun. Conséquence à connaître (voulue) : au premier lancement, la ligne « Recto-verso » de Repos affiche « Désactivé » et le groupe « Image du dos » des Réglages est atténué et inerte tant que l'utilisateur n'active pas le recto-verso (FT-047 AC-3). | `ceed8bd` |
+
+```
+$ dart format .
+Formatted 216 files (1 changed)
+
+$ flutter analyze
+No issues found! (ran in 3.9s)
+
+$ flutter test
+00:11 +484: All tests passed!
+```
+
+Tests : `mobile_defaults_test.dart` (AC-4 ajusté, +2), `mobile_forge_page_test.dart` (+2 lignes grisées).
+Suite : 480 → 484 tests.
 
 ## Hors scope
 
