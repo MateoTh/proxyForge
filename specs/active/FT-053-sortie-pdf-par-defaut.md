@@ -59,12 +59,17 @@ utilisateur du 2026-09-12 interdit ce terme dans l'application. Aucun dessin,
 aucune dimension et aucun composant ne bouge ; la nouvelle copy tient dans la
 même largeur de segment (12 caractères contre 13).
 
+L'aide garde aussi la **longueur** de l'ancienne : le panneau n'a pas de marge
+verticale (une ligne de plus fait passer le groupe « Dos de carte » sous le
+pli à 960 × 680). D'où « Le ZIP réunit une image par exemplaire ; … » plutôt
+qu'une formulation qui décrirait aussi la destination.
+
 ## Contrat UI / copy / responsive (si UI)
 
 | Flux / écran | Titres / copy figés | Blocs / ordre | Composants partagés | Variantes responsive | Notes |
 |--------------|---------------------|---------------|---------------------|------------------------|-------|
 | Réglages — Sortie | « ZIP d'images » · « PDF imprimable » · « Les deux » | Ordre des segments inchangé (`OutputKind.values`) | `ForgeSegmented<OutputKind>` | — | `outputLabel` (résumé de la rangée) reste « ZIP » / « PDF » / « ZIP + PDF » |
-| Réglages — Sortie, aide | « Le ZIP réunit une image par exemplaire, à importer dans le service de son choix ; le PDF s'imprime à 100 % sans autre outil. » | Sous le segmenté | `_Note` | — | Décrit le contenu, pas une destination nommée |
+| Réglages — Sortie, aide | « Le ZIP réunit une image par exemplaire ; le PDF s'imprime à 100 % sans autre outil. » | Sous le segmenté | `_Note` | — | Décrit le contenu, pas une destination nommée |
 | Réglages — Deck, suffixe de verso | « Convention de nommage du verso non confirmée. » | Inchangé (icône `alert` + note) | `_Note` | — | Le suffixe reste réglable pour la même raison |
 | Terminé | — | — | — | — | Au premier lancement, la bannière est **C3 (PDF seul)**, plus C1 |
 
@@ -73,7 +78,7 @@ même largeur de segment (12 caractères contre 13).
 | Libellé à proscrire | Pourquoi | Libellé retenu |
 |---------------------|----------|----------------|
 | « ZIP Proxxied » (maquette FT-032) | Nomme un service tiers dans l'application — interdit par la demande du 2026-09-12 | « ZIP d'images » |
-| « Le ZIP s'importe dans Proxxied ; … » | idem | « Le ZIP réunit une image par exemplaire, à importer dans le service de son choix ; … » |
+| « Le ZIP s'importe dans Proxxied ; … » | idem | « Le ZIP réunit une image par exemplaire ; … » |
 | « Convention attendue par Proxxied non confirmée. » | idem | « Convention de nommage du verso non confirmée. » |
 | « Images upscalées » pour le segment | Faux quand l'upscale est sauté (FT-043) : le ZIP contient alors les images brutes | « ZIP d'images » |
 
@@ -103,10 +108,10 @@ connue, hors scope).
 
 ## Critères d'acceptation
 
-- [ ] AC-1 `ForgeSettings().output == OutputKind.pdf` ; les autres défauts (`scale`, `backSuffix`, `skipUpscale`, `print`) sont inchangés ; `mobileInitialSettings(dir).output == OutputKind.pdf` ; `OutputKind.zip` et `OutputKind.both` restent sélectionnables et gardent `wantsZip` / `wantsPdf`.
-- [ ] AC-2 Réglages : le segmenté Sortie affiche « ZIP d'images · PDF imprimable · Les deux », et le segment sélectionné au premier lancement est « PDF imprimable » ; la rangée de réglages résume « PDF ».
-- [ ] AC-3 Aucune copy affichée ne contient « Proxxied » : `outputSegmentLabel` (trois valeurs), `outputHelp`, `suffixConventionNote` et les libellés voisins du groupe Sortie.
-- [ ] AC-4 `dart format` sans diff, `flutter analyze` propre, `flutter test` vert.
+- [x] AC-1 `ForgeSettings().output == OutputKind.pdf` ; les autres défauts (`scale`, `backSuffix`, `skipUpscale`, `print`) sont inchangés ; `mobileInitialSettings(dir).output == OutputKind.pdf` ; `OutputKind.zip` et `OutputKind.both` restent sélectionnables et gardent `wantsZip` / `wantsPdf`.
+- [x] AC-2 Réglages : le segmenté Sortie affiche « ZIP d'images · PDF imprimable · Les deux », et le segment sélectionné au premier lancement est « PDF imprimable » ; la rangée de réglages résume « PDF ».
+- [x] AC-3 Aucune copy affichée ne contient « Proxxied » : `outputSegmentLabel` (trois valeurs), `outputHelp`, `suffixConventionNote` et les libellés voisins du groupe Sortie.
+- [x] AC-4 `dart format` sans diff, `flutter analyze` propre, `flutter test` vert.
 
 ## Cible de convergence
 

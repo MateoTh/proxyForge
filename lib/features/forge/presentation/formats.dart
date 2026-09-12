@@ -82,7 +82,7 @@ String outputLabel(OutputKind output) => switch (output) {
 };
 
 String outputSegmentLabel(OutputKind output) => switch (output) {
-  OutputKind.zip => 'ZIP Proxxied',
+  OutputKind.zip => "ZIP d'images",
   OutputKind.pdf => 'PDF imprimable',
   OutputKind.both => 'Les deux',
 };
@@ -107,8 +107,8 @@ String cutMarksLabel(CutMarks cutMarks) => switch (cutMarks) {
 };
 
 const String outputHelp =
-    'Le ZIP s’importe dans Proxxied ; le PDF s’imprime à 100 % sans autre '
-    'outil.';
+    'Le ZIP réunit une image par exemplaire ; le PDF s’imprime à 100 % '
+    'sans autre outil.';
 const String duplexHelp =
     'Désactivé : le verso occupe l’emplacement suivant. Bord long : la '
     'feuille se tourne comme un livre ; court : comme un calendrier.';
@@ -131,7 +131,7 @@ const String zipOnlyBackNote =
 const String engineAutoLabel = 'Détecté automatiquement';
 const String noPathLabel = 'Aucun chemin';
 const String suffixConventionNote =
-    'Convention attendue par Proxxied non confirmée.';
+    'Convention de nommage du verso non confirmée.';
 const String backNoneLabel = 'Aucune';
 const String backCustomLabel = 'Personnalisée';
 const String backCustomPickLabel = 'Personnalisée…';

@@ -26,7 +26,7 @@ class ForgeSettings extends Equatable {
     this.model,
     this.backSuffix = ' (back)',
     this.skipUpscale = false,
-    this.output = OutputKind.both,
+    this.output = OutputKind.pdf,
     this.print = const PrintSettings(),
   });
 
@@ -36,14 +36,15 @@ class ForgeSettings extends Equatable {
   /// Nom du modèle du moteur (`.param`), `null` tant qu'aucun n'est connu.
   final String? model;
 
-  /// Suffixe du verso dans le ZIP — convention Proxxied non confirmée, donc
-  /// paramétrable (brief § « Point non résolu »).
+  /// Suffixe du verso dans le ZIP — convention de nommage attendue à l'import
+  /// non confirmée, donc paramétrable (brief § « Point non résolu »).
   final String backSuffix;
 
   /// L'utilisateur a accepté de continuer sans upscale.
   final bool skipUpscale;
 
-  /// ZIP Proxxied, PDF imprimable, ou les deux (FT-010).
+  /// ZIP d'images, PDF imprimable, ou les deux (FT-010). Par défaut le
+  /// **PDF seul** (FT-053) : le ZIP ne sert qu'à un import ailleurs.
   final OutputKind output;
 
   /// Réglages d'impression du PDF (FT-010).

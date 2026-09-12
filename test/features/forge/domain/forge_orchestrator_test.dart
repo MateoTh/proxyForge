@@ -105,7 +105,13 @@ final soldier = ResolvedCard(
 ResolveResult only(ResolvedCard c) =>
     ResolveResult(resolved: {c.key: c}, notFound: const []);
 
-const settings = ForgeSettings(outputDir: '/out', model: 'upscayl-standard-4x');
+// FT-053 : le défaut est le PDF seul ; les scénarios de ce fichier exercent la
+// chaîne complète (ZIP + PDF), ils le demandent donc explicitement.
+const settings = ForgeSettings(
+  outputDir: '/out',
+  model: 'upscayl-standard-4x',
+  output: OutputKind.both,
+);
 
 ForgeRequest request({
   String text = '4 Lightning Bolt (2ED) 162',

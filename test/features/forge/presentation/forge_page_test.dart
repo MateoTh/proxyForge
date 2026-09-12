@@ -754,8 +754,8 @@ void main() {
       'SORTIE',
       "ZIP d'images",
       'PDF imprimable',
-      'Le ZIP réunit une image par exemplaire, à importer dans le service de '
-          'son choix ; le PDF s’imprime à 100 % sans autre outil.',
+      'Le ZIP réunit une image par exemplaire ; le PDF s’imprime à 100 % sans '
+          'autre outil.',
       'IMPRESSION',
       'Papier',
       'A3',
@@ -820,7 +820,7 @@ void main() {
       'FORMAT DE LA FACE ARRIÈRE',
       'Suffixe',
       'Kambal, Profiteering Mayor [2] (back).png',
-      'Convention attendue par Proxxied non confirmée.',
+      'Convention de nommage du verso non confirmée.',
     ]) {
       expect(find.text(copy), findsOneWidget, reason: copy);
     }
