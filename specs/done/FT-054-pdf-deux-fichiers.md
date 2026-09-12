@@ -1,7 +1,7 @@
 ---
 id: FT-054
 title: "Sans dos de carte : deux PDF — un recto-verso (cartes à verso regroupées), un recto seul"
-status: active
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-015 (dette « deux fichiers »), FT-011 (PdfResult / PdfCompleted),
 created: 2026-09-12
 updated: 2026-09-12
 started: 2026-09-12
-completed:
+completed: 2026-09-12
 sdd_pipeline: proxyforge-sdd
-phase: P6
+phase: P7
 ---
 
 # FT-054 : Deux PDF quand il n'y a pas de dos de carte
@@ -56,7 +56,7 @@ commun ; les deux écrans Terminé montrent les deux fichiers.
 
 | Rang | Source | Référence | Notes d'usage |
 |------|--------|-----------|---------------|
-| 1 | Spec active | `specs/active/FT-054-pdf-deux-fichiers.md` | Source de vérité exécutable |
+| 1 | Spec active | `specs/done/FT-054-pdf-deux-fichiers.md` | Source de vérité exécutable |
 | 2 | Demande produit | Retour utilisateur du 2026-09-12 + arbitrages (périmètre desktop + mobile, suffixes `-recto-verso` / `-recto`) | Intention |
 | 3 | Précédent produit | FT-015 (regroupement, `duplexPageCount`), FT-012 (bannière C1 deux fichiers), FT-046 (carte de succès + section Aperçu mobile) | Mécanique et copy déjà figées |
 | 4 | UX / maquette | `refs/forge-ui/maquette/proxyforge.dc.html` planche 3 « Terminé » ; `refs/mobile/proxyforge-mobile.html` rangée 5 | Composants et tokens figés |

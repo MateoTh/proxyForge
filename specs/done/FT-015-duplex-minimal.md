@@ -75,7 +75,7 @@ planches ont un verso : rien ne change.
 
 | Dette | Substitution | Retour |
 |-------|--------------|--------|
-| Un seul PDF à imprimer en deux travaux (pages 1–2k recto-verso, reste simple face) | détail explicite | deux fichiers si l'usage le réclame (maquette) |
+| Un seul PDF à imprimer en deux travaux (pages 1–2k recto-verso, reste simple face) | détail explicite | **levée le 2026-09-12 par FT-054** : deux fichiers `-recto-verso` / `-recto` |
 
 ## Validation finale / preuves
 

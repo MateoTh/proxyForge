@@ -209,6 +209,7 @@ Entitlement macOS `network.client`. Rien d'autre sans spec.
 | Trait de coin **hors du format fini** (`CutSegment.outward`, halo 0,5 pt décalé de 0,25 pt puis cœur 0,25 pt décalé de 0,125 pt : un seul filet visible, emporté par la coupe) ; bannière Terminé « Copier la decklist actualisée » sur sa propre ligne, copy partagée avec le mobile dans `formats.dart` | FT-052 |
 | Progression de l'upscale (`UpscaleProcess.progress`, stderr parsé, `UpscaleProgress`, compteur + barre par carte) | FT-014 |
 | Planches recto-verso minimales (DFC regroupées, page verso seulement si nécessaire, `duplexPageCount` / `duplexPages`, détail « recto-verso p. 1–N ») | FT-015 |
+| **Deux PDF** quand le plan porte les deux sections (`PdfDocumentKind`, `PrintDocument`, `PrintPlan.documents` / `uniqueImageCount`, `<base>-recto-verso.pdf` + `<base>-recto.pdf`, `PdfCompleted.documents`, `ForgeOutcome.pdfs`, bannière C4 avec « Ouvrir » par fichier, Terminé mobile à une carte et une section Aperçu par fichier, `Sharer.shareFiles`) | FT-054 |
 | Feuille coupée en deux (`PaperSize.half`, `PageGrid.split`, A3 = deux A4, Tabloid = deux Letter, trait central) | FT-016 |
 | Conseil de remplissage (`SheetFill`, `PrintPlan.fill`, `ForgeWarnings.sheetFill`, section « Dernière feuille incomplète ») | FT-017 |
 | Cache persistant des images upscalées (`UpscaleCache`, `DiskUpscaleCache` par version-moteur/modèle/facteur + `pruneExcept`, `CompositeCacheInspector`) | FT-018, FT-035 |
