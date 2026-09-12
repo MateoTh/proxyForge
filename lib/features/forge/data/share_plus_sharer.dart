@@ -16,8 +16,8 @@ class SharePlusSharer implements Sharer {
       (_share ?? SharePlus.instance.share)(params);
 
   @override
-  Future<void> shareFile(String path) async {
-    await _run(ShareParams(files: [XFile(path)]));
+  Future<void> shareFiles(List<String> paths) async {
+    await _run(ShareParams(files: [for (final p in paths) XFile(p)]));
   }
 
   @override

@@ -51,9 +51,11 @@ class MobileDoneScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final pdf = state.outcome?.pdf;
-    final plan = pdf?.plan;
-    final hasPages = pdf != null && pdf.pageCount > 0;
+    // FT-054 : un fichier, ou le recto-verso puis le recto — chacun avec sa
+    // carte de succès et ses vignettes.
+    final pdfs = state.outcome?.pdfs ?? const <PdfOutcome>[];
+    final single = pdfs.length <= 1;
+    final hasPages = pdfs.any((pdf) => pdf.pageCount > 0);
     final warnings = mobileWarnings(state.warnings);
     return Column(
       children: [
@@ -65,16 +67,27 @@ class MobileDoneScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 16,
               children: [
-                if (pdf != null)
+                for (final pdf in pdfs) ...[
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: _SuccessCard(
                       pdf: pdf,
-                      cardCount: state.summary?.cardCount,
+                      // À deux fichiers, chaque carte compte les exemplaires
+                      // de **son** plan, pas ceux du run.
+                      cardCount: single
+                          ? state.summary?.cardCount
+                          : pdf.plan?.cardCount,
                     ),
                   ),
-                if (hasPages && plan != null)
-                  _PagesSection(plan: plan, pageRenderer: pageRenderer),
+                  if (pdf.pageCount > 0 && pdf.plan != null)
+                    _PagesSection(
+                      plan: pdf.plan!,
+                      label: single
+                          ? previewSectionLabel
+                          : pdfSectionLabel(pdf.kind),
+                      pageRenderer: pageRenderer,
+                    ),
+                ],
                 if (!warnings.isEmpty)
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -91,7 +104,7 @@ class MobileDoneScreen extends StatelessWidget {
             children: [
               MobilePrimaryButton(
                 key: MobileKeys.sharePdfButton,
-                label: sharePdfLabel,
+                label: single ? sharePdfLabel : sharePdfsLabel,
                 icon: Icons.ios_share_outlined,
                 onPressed: hasPages ? onSharePdf : null,
               ),
@@ -173,11 +186,19 @@ class _SuccessCard extends StatelessWidget {
 }
 
 /// « APERÇU · 8 pages » + liste horizontale des vignettes (`padding 0 16`,
-/// `gap 12`).
+/// `gap 12`) ; « RECTO-VERSO » / « RECTO » quand le run a écrit deux fichiers
+/// (FT-054).
 class _PagesSection extends StatelessWidget {
-  const _PagesSection({required this.plan, required this.pageRenderer});
+  const _PagesSection({
+    required this.plan,
+    required this.label,
+    required this.pageRenderer,
+  });
 
   final PrintPlan plan;
+
+  /// « APERÇU », ou le nom de la section du fichier illustré (FT-054).
+  final String label;
   final PageRenderer? pageRenderer;
 
   @override
@@ -196,7 +217,7 @@ class _PagesSection extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                previewSectionLabel,
+                label,
                 style: ForgeText.ui(
                   13,
                   color: c.fg3,

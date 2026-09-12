@@ -10,7 +10,9 @@ import '../theme/forge_text.dart';
 import 'forge_buttons.dart';
 
 /// Bannière Terminé (FT-002, FT-012) : ZIP + PDF (C1, deux lignes de fichier
-/// + dossier + « Ouvrir le PDF »), ZIP seul (C2, FT-002) ou PDF seul (C3).
+/// + dossier + « Ouvrir le PDF »), ZIP seul (C2, FT-002), PDF seul (C3), ou
+/// plan scindé en deux PDF (C4, FT-054 : une ligne et un « Ouvrir » par
+/// fichier, le dossier révélé par le primaire).
 class SuccessBanner extends StatelessWidget {
   const SuccessBanner({
     super.key,
@@ -21,6 +23,7 @@ class SuccessBanner extends StatelessWidget {
     required this.onRevealZip,
     required this.onRevealPdf,
     required this.onOpenPdf,
+    required this.onOpenPdfAt,
     required this.onNewDecklist,
   });
 
@@ -34,6 +37,9 @@ class SuccessBanner extends StatelessWidget {
   final VoidCallback onRevealZip;
   final VoidCallback onRevealPdf;
   final VoidCallback onOpenPdf;
+
+  /// Ouvre le PDF de rang donné (FT-054, cas C4).
+  final void Function(int index) onOpenPdfAt;
   final VoidCallback onNewDecklist;
 
   @override
@@ -42,7 +48,10 @@ class SuccessBanner extends StatelessWidget {
     final zip = outcome.zip;
     final pdf = outcome.pdf;
     final Widget body;
-    if (zip != null && pdf != null) {
+    if (outcome.pdfs.length > 1) {
+      // FT-054 : le plan a été scindé — une ligne par fichier (cas C4).
+      body = _files(context, zip, outcome.pdfs);
+    } else if (zip != null && pdf != null) {
       body = _twoFiles(context, zip, pdf);
     } else if (pdf != null) {
       body = _single(
@@ -172,8 +181,11 @@ class SuccessBanner extends StatelessWidget {
           icon: ForgeIcons.pkg,
           name: zip.name,
           detail: '— ${zip.fileCount} fichiers, ${formatBytes(zip.bytes)}',
-          revealKey: ForgeKeys.revealZip,
-          onReveal: onRevealZip,
+          action: ForgeSecondaryButton(
+            key: ForgeKeys.revealZip,
+            label: 'Révéler',
+            onPressed: onRevealZip,
+          ),
         ),
         Container(height: 1, color: c.hl),
         _fileLine(
@@ -181,8 +193,11 @@ class SuccessBanner extends StatelessWidget {
           icon: ForgeIcons.printer,
           name: pdf.name,
           detail: pdfOutcomeDetail(pdf),
-          revealKey: ForgeKeys.revealPdf,
-          onReveal: onRevealPdf,
+          action: ForgeSecondaryButton(
+            key: ForgeKeys.revealPdf,
+            label: 'Révéler',
+            onPressed: onRevealPdf,
+          ),
         ),
         Row(
           spacing: 12,
@@ -204,13 +219,79 @@ class SuccessBanner extends StatelessWidget {
     );
   }
 
+  /// C4 (FT-054) : une ligne par fichier — le ZIP en tête s'il existe, puis
+  /// chaque PDF avec son propre « Ouvrir » —, le dossier de sortie et le
+  /// primaire qui le révèle. Un unique « Ouvrir le PDF » serait ambigu.
+  Widget _files(BuildContext context, ZipOutcome? zip, List<PdfOutcome> pdfs) {
+    final c = ForgeColors.of(context);
+    final lines = <Widget>[
+      if (zip != null)
+        _fileLine(
+          context,
+          icon: ForgeIcons.pkg,
+          name: zip.name,
+          detail: '— ${zip.fileCount} fichiers, ${formatBytes(zip.bytes)}',
+          action: ForgeSecondaryButton(
+            key: ForgeKeys.revealZip,
+            label: 'Révéler',
+            onPressed: onRevealZip,
+          ),
+        ),
+      for (final (index, pdf) in pdfs.indexed)
+        _fileLine(
+          context,
+          icon: ForgeIcons.printer,
+          name: pdf.name,
+          detail: pdfOutcomeDetail(pdf),
+          action: ForgeSecondaryButton(
+            key: ForgeKeys.openPdfAt(index),
+            label: 'Ouvrir',
+            onPressed: pdf.pageCount == 0 ? null : () => onOpenPdfAt(index),
+          ),
+        ),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 12,
+      children: [
+        for (final (index, line) in lines.indexed) ...[
+          if (index > 0) Container(height: 1, color: c.hl),
+          line,
+        ],
+        Row(
+          spacing: 12,
+          children: [
+            Expanded(
+              child: Text(
+                outputDir,
+                overflow: TextOverflow.ellipsis,
+                style: ForgeText.mono(12, color: c.fg3),
+              ),
+            ),
+            Row(
+              spacing: 8,
+              children: [
+                ForgePrimaryButton(
+                  label: revealLabel(Theme.of(context).platform),
+                  icon: ForgeIcons.folder,
+                  horizontalPadding: 16,
+                  onPressed: onReveal,
+                ),
+                _newDecklistButton(),
+              ],
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
   Widget _fileLine(
     BuildContext context, {
     required IconData icon,
     required String name,
     required String detail,
-    required Key revealKey,
-    required VoidCallback onReveal,
+    required Widget action,
   }) {
     final c = ForgeColors.of(context);
     return Row(
@@ -218,11 +299,7 @@ class SuccessBanner extends StatelessWidget {
       children: [
         Icon(icon, size: 20, color: c.ok),
         Expanded(child: _nameLine(context, name, detail)),
-        ForgeSecondaryButton(
-          key: revealKey,
-          label: 'Révéler',
-          onPressed: onReveal,
-        ),
+        action,
       ],
     );
   }

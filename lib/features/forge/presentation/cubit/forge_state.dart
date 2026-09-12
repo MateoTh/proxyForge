@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 
+import '../../domain/models/pdf_document.dart';
 import '../../domain/models/print_plan.dart';
 import '../../domain/models/cache_stats.dart';
 import '../../domain/models/deck_entry.dart';
@@ -148,6 +149,7 @@ class PdfOutcome extends Equatable {
     required this.bytes,
     required this.paper,
     required this.duplexPages,
+    this.kind = PdfDocumentKind.single,
     this.plan,
   });
 
@@ -162,6 +164,10 @@ class PdfOutcome extends Equatable {
   /// (FT-015). `0` : tout simple face ; `== pageCount` : tout recto-verso.
   final int duplexPages;
 
+  /// Nature du fichier (FT-054) : `single`, ou l'une des deux moitiés d'un
+  /// plan scindé — c'est elle qui nomme sa section à Terminé.
+  final PdfDocumentKind kind;
+
   /// Plan d'impression du PDF écrit (FT-046) : les vignettes mobiles se
   /// rendent depuis lui. Hors égalité (charge utile, arrive avec le PDF).
   final PrintPlan? plan;
@@ -172,24 +178,29 @@ class PdfOutcome extends Equatable {
   int get sheets => duplexPages ~/ 2 + (pageCount - duplexPages);
 
   @override
-  List<Object?> get props => [path, pageCount, bytes, paper, duplexPages];
+  List<Object?> get props => [path, pageCount, bytes, paper, duplexPages, kind];
 }
 
-/// Sorties du run (FT-011) : l'une au moins est non nulle à Terminé.
+/// Sorties du run (FT-011) : l'une au moins est non vide à Terminé.
 class ForgeOutcome extends Equatable {
-  const ForgeOutcome({this.zip, this.pdf});
+  const ForgeOutcome({this.zip, this.pdfs = const []});
 
   final ZipOutcome? zip;
-  final PdfOutcome? pdf;
 
-  /// Fichier à révéler : le ZIP, sinon le PDF.
+  /// Les PDF écrits (FT-054) : un seul, ou le recto-verso puis le recto.
+  final List<PdfOutcome> pdfs;
+
+  /// Premier PDF, quand un seul fichier a du sens (chemin à révéler, plan).
+  PdfOutcome? get pdf => pdfs.isEmpty ? null : pdfs.first;
+
+  /// Fichier à révéler : le ZIP, sinon le premier PDF.
   String? get revealPath => zip?.path ?? pdf?.path;
 
-  ForgeOutcome copyWith({ZipOutcome? zip, PdfOutcome? pdf}) =>
-      ForgeOutcome(zip: zip ?? this.zip, pdf: pdf ?? this.pdf);
+  ForgeOutcome copyWith({ZipOutcome? zip, List<PdfOutcome>? pdfs}) =>
+      ForgeOutcome(zip: zip ?? this.zip, pdfs: pdfs ?? this.pdfs);
 
   @override
-  List<Object?> get props => [zip, pdf];
+  List<Object?> get props => [zip, pdfs];
 }
 
 class ForgeWarnings extends Equatable {

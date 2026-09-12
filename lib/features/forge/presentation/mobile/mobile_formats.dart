@@ -1,5 +1,6 @@
 import '../../domain/decklist_parser.dart';
 import '../../domain/models/cache_stats.dart';
+import '../../domain/models/pdf_document.dart';
 import '../../domain/models/forge_settings.dart';
 import '../../domain/models/print_plan.dart';
 import '../../domain/models/print_settings.dart';
@@ -113,6 +114,9 @@ String sheetButtonLabel({required bool modified, required String code}) =>
 
 const String previewSectionLabel = 'APERÇU';
 const String sharePdfLabel = 'Partager le PDF';
+
+/// FT-054 : deux fichiers partent ensemble dans la feuille de partage.
+const String sharePdfsLabel = 'Partager les PDF';
 const String shareDecklistLabel = 'Partager la decklist';
 const String newDecklistLabel = 'Nouvelle decklist';
 const String warningsLabel = 'Avertissements';
@@ -134,6 +138,14 @@ String pdfSummary(PdfOutcome pdf, int? cardCount) {
       : ' · ${cardCount == 1 ? '1 carte' : '$cardCount cartes'}';
   return '$pages ${pdf.paper}$duplex$cards · ${formatBytes(pdf.bytes)}';
 }
+
+/// En-tête de la section Aperçu (FT-054) : « APERÇU » tant qu'il n'y a qu'un
+/// fichier, sinon le nom de la section que la vignette illustre.
+String pdfSectionLabel(PdfDocumentKind kind) => switch (kind) {
+  PdfDocumentKind.single => previewSectionLabel,
+  PdfDocumentKind.duplex => 'RECTO-VERSO',
+  PdfDocumentKind.simplex => 'RECTO',
+};
 
 /// « 8 pages ».
 String pageCountLabel(int pages) => pages == 1 ? '1 page' : '$pages pages';

@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 import '../models/decklist_parse_result.dart';
 import '../models/forge_failure.dart';
 import '../models/forge_settings.dart';
+import '../models/pdf_result.dart';
 import '../models/print_plan.dart';
 
 /// Contrat pipeline → présentation (FT-002 § Contrat `ForgeEvent`).
@@ -183,33 +184,22 @@ class PdfProgress extends ForgeEvent {
   List<Object?> get props => [done, total];
 }
 
-/// `pageCount == 0` : rien à imprimer, aucun fichier écrit.
+/// Fin de l'étape PDF, **une seule fois** par run, quel que soit le nombre de
+/// fichiers écrits (FT-054). Un document à `pageCount == 0` : rien à
+/// imprimer, aucun fichier écrit.
 class PdfCompleted extends ForgeEvent {
-  const PdfCompleted({
-    required this.path,
-    required this.pageCount,
-    required this.bytes,
-    required this.duplexPages,
-    this.fill,
-    this.plan,
-  });
+  const PdfCompleted({required this.documents, this.fill});
 
-  final String path;
-  final int pageCount;
-  final int bytes;
+  /// Les fichiers écrits, dans l'ordre : un seul `<base>.pdf`, ou le
+  /// recto-verso puis le recto (FT-054). Chacun porte son plan (hors égalité).
+  final List<PdfResult> documents;
 
-  /// Pages `1..duplexPages` à imprimer en recto-verso (FT-015).
-  final int duplexPages;
-
-  /// Remplissage de la dernière feuille (FT-017) ; `null` : inconnu.
+  /// Remplissage de la dernière feuille (FT-017), calculé sur le plan
+  /// **complet** du run ; `null` : inconnu.
   final SheetFill? fill;
 
-  /// Plan d'impression écrit (FT-046) : de quoi rendre des vignettes des
-  /// pages. **Hors égalité** : c'est une charge utile, pas un fait du run.
-  final PrintPlan? plan;
-
   @override
-  List<Object?> get props => [path, pageCount, bytes, duplexPages, fill];
+  List<Object?> get props => [documents, fill];
 }
 
 class Failed extends ForgeEvent {

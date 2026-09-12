@@ -20,14 +20,27 @@ void main() {
   });
 
   group('EN-001 AC-2 — SharePlusSharer', () {
-    test('AC-2 - shareFile hands the file to the share sheet', () async {
-      await sharer.shareFile('/docs/proxyforge/decklist.pdf');
+    test('AC-2 - shareFiles hands the files to the share sheet', () async {
+      await sharer.shareFiles(['/docs/proxyforge/decklist.pdf']);
 
       expect(calls, hasLength(1));
       final files = calls.single.files;
       expect(files, isNotNull);
       expect(files!.single.path, '/docs/proxyforge/decklist.pdf');
       expect(calls.single.text, isNull);
+    });
+
+    // FT-054 : les deux fichiers d'un run partent dans une seule feuille.
+    test('FT-054 AC-6 - shareFiles hands both files at once', () async {
+      await sharer.shareFiles([
+        '/docs/proxyforge/deck-recto-verso.pdf',
+        '/docs/proxyforge/deck-recto.pdf',
+      ]);
+
+      expect(calls.single.files!.map((f) => f.path), [
+        '/docs/proxyforge/deck-recto-verso.pdf',
+        '/docs/proxyforge/deck-recto.pdf',
+      ]);
     });
 
     test('AC-2 - shareText hands the text to the share sheet', () async {

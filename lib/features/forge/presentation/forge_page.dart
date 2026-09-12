@@ -305,6 +305,7 @@ class _ForgePageState extends State<ForgePage> {
             onRevealZip: cubit.revealZip,
             onRevealPdf: cubit.revealPdf,
             onOpenPdf: cubit.openPdf,
+            onOpenPdfAt: cubit.openPdfAt,
             onNewDecklist: cubit.newDecklist,
           ),
           if (!state.warnings.isEmpty)

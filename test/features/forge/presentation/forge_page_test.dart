@@ -879,7 +879,7 @@ void main() {
       'Classique uni',
       'Proxy',
       'Personnalisée…',
-      'Aucune — les emplacements sans verso restent vides.',
+      'Aucune — les cartes à verso partent dans un second PDF, recto-verso.',
     ]) {
       expect(find.text(copy), findsOneWidget, reason: copy);
     }
@@ -1003,7 +1003,9 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.text('Aucune — les emplacements sans verso restent vides.'),
+        find.text(
+          'Aucune — les cartes à verso partent dans un second PDF, recto-verso.',
+        ),
         findsNothing,
       );
       expect(opacityOf(tester, 'DOS DE CARTE'), 0.45);
@@ -1058,7 +1060,9 @@ void main() {
         expect(find.text('Personnalisée'), findsOneWidget);
         expect(find.text('Personnalisée…'), findsNothing);
         expect(
-          find.text('Aucune — les emplacements sans verso restent vides.'),
+          find.text(
+            'Aucune — les cartes à verso partent dans un second PDF, recto-verso.',
+          ),
           findsNothing,
           reason: 'aucune note pour une image personnalisée',
         );
@@ -1091,7 +1095,9 @@ void main() {
       );
       expect(find.text('Dos Proxy sur tous les versos vides.'), findsOneWidget);
       expect(
-        find.text('Aucune — les emplacements sans verso restent vides.'),
+        find.text(
+          'Aucune — les cartes à verso partent dans un second PDF, recto-verso.',
+        ),
         findsNothing,
       );
 
@@ -1100,7 +1106,9 @@ void main() {
       expect(cubit.state.settings.print.backPreset, isNull);
       expect(cubit.state.settings.print.backImagePath, isNull);
       expect(
-        find.text('Aucune — les emplacements sans verso restent vides.'),
+        find.text(
+          'Aucune — les cartes à verso partent dans un second PDF, recto-verso.',
+        ),
         findsOneWidget,
       );
     });

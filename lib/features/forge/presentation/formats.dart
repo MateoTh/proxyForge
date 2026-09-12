@@ -114,8 +114,10 @@ const String duplexHelp =
     'feuille se tourne comme un livre ; court : comme un calendrier.';
 const String cutMarksHelp =
     'Recto : on découpe côté image. Verso : recto propre, on découpe côté dos.';
+
+/// FT-054 : sans dos, les cartes à verso partent dans leur propre fichier.
 const String backImageHelp =
-    'Aucune — les emplacements sans verso restent vides.';
+    'Aucune — les cartes à verso partent dans un second PDF, recto-verso.';
 const String backImageHelpNoDuplex =
     'Sans recto-verso, aucun verso n’est imprimé.';
 

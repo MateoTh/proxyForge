@@ -253,20 +253,29 @@ class ForgeCubit extends Cubit<ForgeState> {
     if (path != null) await _fileRevealer.reveal(path);
   }
 
-  Future<void> openPdf() async {
-    final pdf = state.outcome?.pdf;
-    if (pdf == null || pdf.pageCount == 0) return;
+  Future<void> openPdf() => openPdfAt(0);
+
+  /// Ouvre le PDF de rang [index] (FT-054 : un run peut en écrire deux).
+  Future<void> openPdfAt(int index) async {
+    final pdfs = state.outcome?.pdfs ?? const [];
+    if (index >= pdfs.length) return;
+    final pdf = pdfs[index];
+    if (pdf.pageCount == 0) return;
     await _fileRevealer.open(pdf.path);
   }
 
   // --- Partage (EN-001, mobile) ---------------------------------------------
 
-  /// Partage le PDF produit ; rien sans PDF ni sans port (desktop).
+  /// Partage les PDF produits — les deux ensemble quand le plan a été scindé
+  /// (FT-054) ; rien sans PDF ni sans port (desktop).
   Future<void> sharePdf() async {
     final sharer = _sharer;
-    final pdf = state.outcome?.pdf;
-    if (sharer == null || pdf == null || pdf.pageCount == 0) return;
-    await sharer.shareFile(pdf.path);
+    final paths = [
+      for (final pdf in state.outcome?.pdfs ?? const <PdfOutcome>[])
+        if (pdf.pageCount > 0) pdf.path,
+    ];
+    if (sharer == null || paths.isEmpty) return;
+    await sharer.shareFiles(paths);
   }
 
   /// Partage la decklist courante — celle réécrite par les choix d'impression
@@ -408,14 +417,7 @@ class ForgeCubit extends Cubit<ForgeState> {
             ),
           ),
         );
-      case PdfCompleted(
-        :final path,
-        :final pageCount,
-        :final bytes,
-        :final duplexPages,
-        :final fill,
-        :final plan,
-      ):
+      case PdfCompleted(:final documents, :final fill):
         _pendingOutputs.remove(_Output.pdf);
         if (fill != null && fill.free > 0) {
           emit(
@@ -424,15 +426,20 @@ class ForgeCubit extends Cubit<ForgeState> {
         }
         _outputArrived(
           (state.outcome ?? const ForgeOutcome()).copyWith(
-            pdf: PdfOutcome(
-              path: path,
-              pageCount: pageCount,
-              bytes: bytes,
-              paper: state.settings.print.paper.label,
-              duplexPages: duplexPages,
-              // FT-046 : les vignettes mobiles se rendent depuis le plan.
-              plan: plan,
-            ),
+            // FT-054 : un fichier, ou le recto-verso puis le recto.
+            pdfs: [
+              for (final pdf in documents)
+                PdfOutcome(
+                  path: pdf.path,
+                  pageCount: pdf.pageCount,
+                  bytes: pdf.bytes,
+                  paper: state.settings.print.paper.label,
+                  duplexPages: pdf.duplexPages,
+                  kind: pdf.kind,
+                  // FT-046 : les vignettes mobiles se rendent depuis le plan.
+                  plan: pdf.plan,
+                ),
+            ],
           ),
         );
       case Failed(:final failure):

@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import 'border_color.dart';
+import 'pdf_document.dart';
 import 'print_settings.dart';
 
 /// Repère du plan : millimètres, origine en haut à gauche, y vers le bas.
@@ -244,6 +245,51 @@ class PrintPlan extends Equatable {
 
   int get pageCount => pages.length;
 
+  /// Fichiers à écrire (FT-054) : le plan tel quel quand il ne porte qu'une
+  /// section, sinon les planches recto-verso puis les planches simple face,
+  /// dans deux documents. La frontière est celle posée par FT-015 : aucune
+  /// page n'est recomposée, seulement répartie.
+  List<PrintDocument> get documents {
+    if (duplexPageCount == 0 || duplexPageCount == pages.length) {
+      return [PrintDocument(kind: PdfDocumentKind.single, plan: this)];
+    }
+    return [
+      PrintDocument(
+        kind: PdfDocumentKind.duplex,
+        plan: _part(pages.sublist(0, duplexPageCount), duplexPageCount),
+      ),
+      PrintDocument(
+        kind: PdfDocumentKind.simplex,
+        plan: _part(pages.sublist(duplexPageCount), 0),
+      ),
+    ];
+  }
+
+  /// Plan d'un document : même grille, ses pages, et ses propres exemplaires
+  /// (une page recto porte un emplacement par exemplaire).
+  PrintPlan _part(List<PrintPage> part, int duplexPages) => PrintPlan(
+    grid: grid,
+    pages: part,
+    cardCount: part
+        .where((p) => p.side == PageSide.front)
+        .fold(0, (n, p) => n + p.slots.length),
+    duplexPageCount: duplexPages,
+  );
+
+  /// Nombre d'images distinctes à convertir : un couple (fichier, couleur de
+  /// fond perdu) par objet image du PDF (FT-011). Sert à annoncer une
+  /// progression continue quand un run écrit deux fichiers.
+  int get uniqueImageCount {
+    final keys = <(String, int)>{};
+    for (final page in pages) {
+      for (final slot in page.slots) {
+        final path = slot.imagePath;
+        if (path != null) keys.add((path, slot.bleedColor.rgb));
+      }
+    }
+    return keys.length;
+  }
+
   /// Remplissage de la dernière feuille : la dernière page **recto** porte
   /// les emplacements de la dernière feuille (FT-017).
   SheetFill get fill {
@@ -264,4 +310,16 @@ class PrintPlan extends Equatable {
 
   @override
   List<Object?> get props => [grid, pages, cardCount, duplexPageCount];
+}
+
+/// Un fichier PDF à écrire (FT-054) : sa nature — qui donne le suffixe de son
+/// nom — et le plan de ses seules pages.
+class PrintDocument extends Equatable {
+  const PrintDocument({required this.kind, required this.plan});
+
+  final PdfDocumentKind kind;
+  final PrintPlan plan;
+
+  @override
+  List<Object?> get props => [kind, plan];
 }

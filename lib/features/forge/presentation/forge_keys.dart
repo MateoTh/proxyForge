@@ -26,6 +26,9 @@ abstract final class ForgeKeys {
   // FT-052
   static const copyDecklist = Key('forge.copyDecklist');
 
+  // FT-054 — un « Ouvrir » par PDF quand le plan est scindé
+  static Key openPdfAt(int index) => Key('forge.openPdf.$index');
+
   // FT-032 — Réglages v2
   static Key settingsTab(Object tab) => segment(tab);
   static Key backPreset(Object preset) => Key('forge.back.$preset');

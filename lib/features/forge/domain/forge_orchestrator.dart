@@ -5,6 +5,7 @@ import 'decklist_parser.dart';
 import 'models/card_face.dart';
 import 'models/deck_entry.dart';
 import 'models/forge_failure.dart';
+import 'models/pdf_document.dart';
 import 'models/pdf_result.dart';
 import 'models/resolved_card.dart';
 import 'models/scryfall_error.dart';
@@ -324,53 +325,71 @@ class _Run {
       images: images,
       settings: request.settings.print,
     );
-    final pdfPath = _join(
-      request.settings.outputDir,
-      '${request.zipBaseName}.pdf',
-    );
+    // FT-054 : un fichier par section du plan — le recto-verso et le recto
+    // s'impriment en deux travaux, donc en deux fichiers.
+    final documents = plan.documents;
     if (plan.pages.isEmpty) {
       // Rien à imprimer : pas de fichier (un PDF vide n'imprime rien).
       _emit(
         PdfCompleted(
-          path: pdfPath,
-          pageCount: 0,
-          bytes: 0,
-          duplexPages: 0,
+          documents: [
+            PdfResult(
+              path: _pdfPath(documents.single.kind),
+              pageCount: 0,
+              bytes: 0,
+              duplexPages: 0,
+              plan: plan,
+            ),
+          ],
           fill: plan.fill,
-          plan: plan,
         ),
       );
       return;
     }
-    final PdfResult pdf;
-    try {
-      pdf = await o.pdfWriter.write(
-        pdfPath: pdfPath,
-        plan: plan,
-        onProgress: (done, total) =>
-            _emit(PdfProgress(done: done, total: total)),
-      );
-    } on Exception catch (e) {
+    // Progression continue d'un fichier à l'autre : le total est celui du run.
+    final total = documents.fold(0, (n, d) => n + d.plan.uniqueImageCount);
+    var offset = 0;
+    final written = <PdfResult>[];
+    for (final document in documents) {
+      final pdfPath = _pdfPath(document.kind);
+      final start = offset;
+      try {
+        final pdf = await o.pdfWriter.write(
+          pdfPath: pdfPath,
+          plan: document.plan,
+          onProgress: (done, _) =>
+              _emit(PdfProgress(done: start + done, total: total)),
+        );
+        written.add(
+          PdfResult(
+            path: pdf.path,
+            pageCount: pdf.pageCount,
+            bytes: pdf.bytes,
+            duplexPages: pdf.duplexPages,
+            kind: document.kind,
+            plan: document.plan,
+          ),
+        );
+      } on Exception catch (e) {
+        if (_cancelled) return;
+        _emit(
+          Failed(
+            failure: OutputWriteFailed(path: pdfPath, reason: '$e'),
+          ),
+        );
+        return;
+      }
       if (_cancelled) return;
-      _emit(
-        Failed(
-          failure: OutputWriteFailed(path: pdfPath, reason: '$e'),
-        ),
-      );
-      return;
+      offset += document.plan.uniqueImageCount;
     }
-    if (_cancelled) return;
-    _emit(
-      PdfCompleted(
-        path: pdf.path,
-        pageCount: pdf.pageCount,
-        bytes: pdf.bytes,
-        duplexPages: pdf.duplexPages,
-        fill: plan.fill,
-        plan: plan,
-      ),
-    );
+    _emit(PdfCompleted(documents: written, fill: plan.fill));
   }
+
+  /// `<dossier>/<base><suffixe>.pdf` (FT-054).
+  String _pdfPath(PdfDocumentKind kind) => _join(
+    request.settings.outputDir,
+    '${request.zipBaseName}${kind.fileSuffix}.pdf',
+  );
 
   /// Rend les images de sortie (upscalées ou brutes), ou `null` si annulé.
   /// FT-018 : les images déjà dans le cache d'upscale sont reprises telles
