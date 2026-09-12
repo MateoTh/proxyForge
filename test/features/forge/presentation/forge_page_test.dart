@@ -514,6 +514,64 @@ void main() {
     expect(find.text('— 1 feuille · A4, 52\u00a0Mo'), findsOneWidget);
   });
 
+  group('FT-052 — Copier la decklist actualisée', () {
+    final rewritten = _done.copyWith(
+      input: const PastedDecklist('1 Sol Ring (C21) 263\n// Jetons\n'),
+    );
+
+    testWidgets('AC-1 - The button sits in the banner in C1, C2 and C3', (
+      tester,
+    ) async {
+      await setWindow(tester);
+      for (final outcome in [_done.outcome!, zipOnly, pdfOnly]) {
+        await _pumpState(
+          tester,
+          rewritten.copyWith(outcome: outcome),
+          platform: TargetPlatform.macOS,
+        );
+        expect(
+          find.text('Copier la decklist actualisée'),
+          findsOneWidget,
+          reason: 'sortie $outcome',
+        );
+        // Le bouton précède « Nouvelle decklist » dans la rangée.
+        final copyX = tester.getTopLeft(find.byKey(ForgeKeys.copyDecklist)).dx;
+        final newX = tester.getTopLeft(find.text('Nouvelle decklist')).dx;
+        expect(copyX, lessThan(newX));
+      }
+    });
+
+    testWidgets(
+      'AC-1 / AC-2 - Copying writes the rewritten decklist and confirms',
+      (tester) async {
+        String? copied;
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          (call) async {
+            if (call.method == 'Clipboard.setData') {
+              copied = (call.arguments as Map)['text'] as String?;
+            }
+            return null;
+          },
+        );
+        addTearDown(
+          () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+            SystemChannels.platform,
+            null,
+          ),
+        );
+        await setWindow(tester);
+        await _pumpState(tester, rewritten, platform: TargetPlatform.macOS);
+
+        await tester.tap(find.byKey(ForgeKeys.copyDecklist));
+        await tester.pump();
+
+        expect(copied, '1 Sol Ring (C21) 263\n// Jetons\n');
+        expect(find.text('Decklist copiée'), findsOneWidget);
+      },
+    );
+  });
+
   testWidgets(
     'AC-2 (FT-012) - Step 5 « Fichiers de sortie » with the ZIP note (artboard B)',
     (tester) async {

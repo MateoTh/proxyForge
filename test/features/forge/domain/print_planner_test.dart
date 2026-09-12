@@ -544,6 +544,58 @@ void main() {
       expect(flat.pages.single.cornerMarks, hasLength(20));
     });
 
+    test('AC-3 (FT-052) - Each corner mark carries its outward normal', () {
+      final (entries, resolved) = deck(4);
+
+      final plan = planner.plan(
+        entries: entries,
+        resolved: resolved,
+        images: images(resolved.values),
+        settings: a4Simplex1,
+      );
+
+      // Carte (0,0) = (8.5, 14.5)-(71.5, 102.5) : la normale sort de la carte.
+      final marks = plan.pages.single.cornerMarks;
+      expect(marks, hasLength(32), reason: 'géométrie inchangée');
+      expect(
+        marks,
+        containsAll(const [
+          // Bord haut → vers le haut ; bord bas → vers le bas.
+          CutSegment(
+            PointMm(8.5, 14.5),
+            PointMm(11, 14.5),
+            outward: PointMm(0, -1),
+          ),
+          CutSegment(
+            PointMm(8.5, 102.5),
+            PointMm(11, 102.5),
+            outward: PointMm(0, 1),
+          ),
+          // Bord gauche → vers la gauche ; bord droit → vers la droite.
+          CutSegment(
+            PointMm(8.5, 14.5),
+            PointMm(8.5, 17),
+            outward: PointMm(-1, 0),
+          ),
+          CutSegment(
+            PointMm(71.5, 14.5),
+            PointMm(71.5, 17),
+            outward: PointMm(1, 0),
+          ),
+        ]),
+      );
+      expect(
+        marks.every((m) => m.outward != null),
+        isTrue,
+        reason: 'un trait de coin longe toujours un bord de carte',
+      );
+      expect(
+        plan.pages.single.cutMarks.every((m) => m.outward == null),
+        isTrue,
+        reason: 'les traits de marge restent centrés sur leur ligne',
+      );
+    });
+
     test('AC-2 - Corner marks follow the cut-marks setting', () {
       final (entries, resolved) = deck(4);
       PrintPlan run(CutMarks cutMarks) => planner.plan(
