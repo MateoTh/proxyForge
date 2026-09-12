@@ -23,6 +23,9 @@ abstract final class ForgeKeys {
   static const revealPdf = Key('forge.revealPdf');
   static const openPdf = Key('forge.openPdf');
 
+  // FT-052
+  static const copyDecklist = Key('forge.copyDecklist');
+
   // FT-032 — Réglages v2
   static Key settingsTab(Object tab) => segment(tab);
   static Key backPreset(Object preset) => Key('forge.back.$preset');

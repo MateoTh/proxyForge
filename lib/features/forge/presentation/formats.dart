@@ -12,6 +12,11 @@ import 'cubit/forge_state.dart';
 
 const String _nbsp = ' ';
 
+/// Copie de la decklist réécrite avec les impressions choisies à l'Aperçu
+/// (FT-049 sur mobile, FT-052 sur desktop) et sa confirmation.
+const String copyDecklistLabel = 'Copier la decklist actualisée';
+const String decklistCopiedLabel = 'Decklist copiée';
+
 /// `412 Mo` sous 1 Go (entier), sinon `1,3 Go` (une décimale, virgule).
 /// Unités décimales comme le script (`/1e6`). Espace insécable.
 String formatBytes(int bytes) {

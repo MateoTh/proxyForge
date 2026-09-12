@@ -534,10 +534,13 @@ void main() {
           findsOneWidget,
           reason: 'sortie $outcome',
         );
-        // Le bouton précède « Nouvelle decklist » dans la rangée.
-        final copyX = tester.getTopLeft(find.byKey(ForgeKeys.copyDecklist)).dx;
-        final newX = tester.getTopLeft(find.text('Nouvelle decklist')).dx;
-        expect(copyX, lessThan(newX));
+        // Sur sa propre ligne, sous les rangées maquettées, aligné à droite.
+        final copy = tester.getRect(find.byKey(ForgeKeys.copyDecklist));
+        final others = tester.getRect(
+          find.widgetWithText(OutlinedButton, 'Nouvelle decklist'),
+        );
+        expect(copy.top, greaterThan(others.bottom));
+        expect(copy.right, closeTo(others.right, 1));
       }
     });
 

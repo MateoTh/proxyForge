@@ -402,14 +402,24 @@ class PrintPlanner {
   static const double cornerMarkLength = 2.5;
 
   /// Traits de coin (FT-013, pivot du 2026-09-09) : aux quatre coins de
-  /// chaque carte, un trait horizontal et un vertical **vers l'intérieur**,
-  /// le long des bords. Indépendants du fond perdu ; deux cartes contiguës
-  /// (0 mm) partagent le trait de leur bord commun.
+  /// chaque carte, un trait horizontal et un vertical le long des bords,
+  /// longs de 2,5 mm. Indépendants du fond perdu ; deux cartes contiguës
+  /// (0 mm) partagent le trait de leur bord commun. Chacun porte la normale
+  /// **extérieure** de son bord (FT-052) : le rendu s'en sert pour tracer le
+  /// filet hors du format fini, là où la lame passe.
   static List<CutSegment> _cornerMarks(PageGrid g, List<PrintSlot> slots) {
     const l = cornerMarkLength;
+    const up = PointMm(0, -1);
+    const down = PointMm(0, 1);
+    const left = PointMm(-1, 0);
+    const right = PointMm(1, 0);
     final marks = <CutSegment>[];
-    void add(double x1, double y1, double x2, double y2) {
-      final seg = CutSegment(PointMm(x1, y1), PointMm(x2, y2));
+    void add(double x1, double y1, double x2, double y2, PointMm outward) {
+      final seg = CutSegment(
+        PointMm(x1, y1),
+        PointMm(x2, y2),
+        outward: outward,
+      );
       final dup = marks.any(
         (m) =>
             (m.from.x - seg.from.x).abs() < _epsilon &&
@@ -422,13 +432,13 @@ class PrintPlanner {
 
     for (final s in slots) {
       final c = s.card;
-      for (final y in [c.y, c.bottom]) {
-        add(c.x, y, c.x + l, y);
-        add(c.right - l, y, c.right, y);
+      for (final (y, outward) in [(c.y, up), (c.bottom, down)]) {
+        add(c.x, y, c.x + l, y, outward);
+        add(c.right - l, y, c.right, y, outward);
       }
-      for (final x in [c.x, c.right]) {
-        add(x, c.y, x, c.y + l);
-        add(x, c.bottom - l, x, c.bottom);
+      for (final (x, outward) in [(c.x, left), (c.right, right)]) {
+        add(x, c.y, x, c.y + l, outward);
+        add(x, c.bottom - l, x, c.bottom, outward);
       }
     }
     return marks;

@@ -35,13 +35,19 @@ class RectMm extends Equatable {
 
 /// Un trait de coupe, toujours horizontal ou vertical, dans une marge.
 class CutSegment extends Equatable {
-  const CutSegment(this.from, this.to);
+  const CutSegment(this.from, this.to, {this.outward});
 
   final PointMm from;
   final PointMm to;
 
+  /// Normale unitaire pointant **hors de la carte** que le trait longe
+  /// (FT-052) : le rendu décale le tracé de ce côté pour qu'il tombe
+  /// entièrement dans la chute. `null` = trait centré sur sa ligne (traits de
+  /// marge FT-010, trait central de demi-feuille FT-016).
+  final PointMm? outward;
+
   @override
-  List<Object?> get props => [from, to];
+  List<Object?> get props => [from, to, outward];
 }
 
 enum PageOrientation { portrait, landscape }

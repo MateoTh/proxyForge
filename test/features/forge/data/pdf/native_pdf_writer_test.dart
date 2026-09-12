@@ -160,23 +160,50 @@ void main() {
     expect(File('$out.part').existsSync(), isFalse);
   });
 
-  test('AC-4 (FT-052) - Corner marks are drawn outside the finished edge', () async {
-    final out = p.join(dir.path, 'deck.pdf');
-    await const NativePdfWriter().write(pdfPath: out, plan: plan());
+  test(
+    'AC-4 (FT-052) - Corner marks are drawn outside the finished edge',
+    () async {
+      final out = p.join(dir.path, 'deck.pdf');
+      await const NativePdfWriter().write(pdfPath: out, plan: plan());
 
-    final text = latin1.decode(File(out).readAsBytesSync());
-    // A4 1 mm : carte (0,0) = (8.5, 14.5)-(71.5, 102.5), page haute de 297.
-    // Bord haut → x = 8.5 mm = 24.094 pt, y = (297 - 14.5) mm = 800.787 pt.
-    // La normale sort vers le haut : le y PDF augmente du décalage.
-    expect(text, contains('24.094 801.037 m\n31.181 801.037 l'), reason: 'halo blanc décalé de 0,25 pt');
-    expect(text, contains('24.094 800.912 m\n31.181 800.912 l'), reason: 'cœur noir décalé de 0,125 pt');
-    expect(text, isNot(contains('24.094 800.787 m')), reason: 'plus rien sur le bord fini');
-    // Bord gauche → la normale sort vers la gauche : le x PDF diminue.
-    expect(text, contains('23.844 800.787 m'), reason: 'halo blanc du bord gauche');
-    expect(text, contains('23.969 800.787 m'), reason: 'cœur noir du bord gauche');
-    // Les traits de marge restent centrés sur le bord de carte (aucun décalage).
-    expect(text, contains('24.094 841.890 m'), reason: 'trait de marge, bord haut de la feuille');
-  });
+      final text = latin1.decode(File(out).readAsBytesSync());
+      // A4 1 mm : carte (0,0) = (8.5, 14.5)-(71.5, 102.5), page haute de 297.
+      // Bord haut → x = 8.5 mm = 24.094 pt, y = (297 - 14.5) mm = 800.787 pt.
+      // La normale sort vers le haut : le y PDF augmente du décalage.
+      expect(
+        text,
+        contains('24.094 801.037 m\n31.181 801.037 l'),
+        reason: 'halo blanc décalé de 0,25 pt',
+      );
+      expect(
+        text,
+        contains('24.094 800.912 m\n31.181 800.912 l'),
+        reason: 'cœur noir décalé de 0,125 pt',
+      );
+      expect(
+        text,
+        isNot(contains('24.094 800.787 m')),
+        reason: 'plus rien sur le bord fini',
+      );
+      // Bord gauche → la normale sort vers la gauche : le x PDF diminue.
+      expect(
+        text,
+        contains('23.844 800.787 m'),
+        reason: 'halo blanc du bord gauche',
+      );
+      expect(
+        text,
+        contains('23.969 800.787 m'),
+        reason: 'cœur noir du bord gauche',
+      );
+      // Les traits de marge restent centrés sur le bord de carte (aucun décalage).
+      expect(
+        text,
+        contains('24.094 841.890 m'),
+        reason: 'trait de marge, bord haut de la feuille',
+      );
+    },
+  );
 
   test('AC-3 - Overwrites, zero bleed draws no rectangle', () async {
     final out = p.join(dir.path, 'deck.pdf');

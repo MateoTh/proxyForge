@@ -71,14 +71,19 @@ dans le fond perdu, du bord fini vers l'extérieur.
 
 Le bouton n'existe pas dans la maquette desktop : il est **dérivé** d'un
 composant figé (`ForgeSecondaryButton`, hauteur 36, padding 14, déjà utilisé
-par « Nouvelle decklist » dans cette même rangée) et sa copy vient du contrat
-UI **déjà figé en FT-049** pour le mobile. Aucun dessin nouveau.
+par « Nouvelle decklist ») et sa copy vient du contrat UI **déjà figé en
+FT-049** pour le mobile. Aucun dessin nouveau.
+
+Il occupe une **ligne à lui** dans la bannière plutôt que la rangée d'actions :
+à trois boutons, la rangée déborde au format de la maquette (960 px), le cas
+C2 (« Révéler dans le Finder ») en tête. Les rangées maquettées C1 / C2 / C3
+sont donc inchangées et la bannière gagne 48 px de hauteur.
 
 ## Contrat UI / copy / responsive (si UI)
 
 | Flux / écran | Titres / copy figés | Blocs / ordre | Composants partagés | Variantes responsive | Notes |
 |--------------|---------------------|---------------|---------------------|------------------------|-------|
-| Terminé — bannière | « Copier la decklist actualisée » | Rangée de droite : `[primaire] · [Copier la decklist actualisée] · [Nouvelle decklist]` dans les trois cas C1 (ZIP + PDF), C2 (ZIP seul) et C3 (PDF seul) | `ForgeSecondaryButton` (36 / 14) | — | Toujours actif : la decklist saisie existe dès qu'un run a abouti |
+| Terminé — bannière | « Copier la decklist actualisée » | **Ligne propre**, sous les rangées maquettées, bouton aligné à droite ; identique dans les trois cas C1 (ZIP + PDF), C2 (ZIP seul) et C3 (PDF seul), dont les rangées restent **intactes** | `ForgeSecondaryButton` (36 / 14) | — | Toujours actif : la decklist saisie existe dès qu'un run a abouti |
 | Terminé — confirmation | « Decklist copiée » | `SnackBar` 2 s | `ScaffoldMessenger` de la page | — | Même copy et même durée que le mobile (FT-049) |
 
 ### Copy interdite
@@ -133,12 +138,12 @@ feuille, sur du papier blanc, en noir 0,25 pt centré sur le bord de carte.
 
 ## Critères d'acceptation
 
-- [ ] AC-1 Bannière Terminé : dans les trois cas (ZIP + PDF, ZIP seul, PDF seul), un bouton secondaire « Copier la decklist actualisée » figure entre le bouton primaire et « Nouvelle decklist » ; un clic met `state.input.text` dans le presse-papiers et affiche un `SnackBar` « Decklist copiée ».
-- [ ] AC-2 Le texte copié est la decklist **réécrite** : après un changement d'impression à l'Aperçu puis un run, le presse-papiers contient la ligne `(SET) numéro` actualisée (et non le `<base>.decklist.txt` de FT-019, inchangé).
-- [ ] AC-3 Planificateur : chaque trait de coin porte la normale extérieure de son bord (`(0,-1)` en haut, `(0,1)` en bas, `(-1,0)` à gauche, `(1,0)` à droite) ; les traits de marge et le trait central de demi-feuille gardent `outward == null` ; le nombre de traits et leurs extrémités sont **inchangés** (A4 1 mm, 4 cartes → 32 ; A4 0 mm, 3 cartes → 20).
-- [ ] AC-4 Writer : les traits de coin sont tracés en `1 G` / `0.500 w` décalés de 0,25 pt vers l'extérieur, puis en `0 G` / `0.250 w` décalés de 0,125 pt ; aucun tracé ne passe **sur** le bord fini ni à l'intérieur de la carte ; les traits de marge restent `0 G` / `0.250 w` sans décalage.
-- [ ] AC-5 PDF réel régénéré et rendu : à chaque coin, **un seul** filet, dans le fond perdu, du côté extérieur du bord fini.
-- [ ] AC-6 `dart format` sans diff, `flutter analyze` propre, `flutter test` vert.
+- [x] AC-1 Bannière Terminé : dans les trois cas (ZIP + PDF, ZIP seul, PDF seul), un bouton secondaire « Copier la decklist actualisée » occupe une ligne propre sous les rangées maquettées, aligné à droite sur « Nouvelle decklist » ; un clic met `state.input.text` dans le presse-papiers et affiche un `SnackBar` « Decklist copiée ».
+- [x] AC-2 Le texte copié est la decklist **réécrite** : après un changement d'impression à l'Aperçu puis un run, le presse-papiers contient la ligne `(SET) numéro` actualisée (et non le `<base>.decklist.txt` de FT-019, inchangé).
+- [x] AC-3 Planificateur : chaque trait de coin porte la normale extérieure de son bord (`(0,-1)` en haut, `(0,1)` en bas, `(-1,0)` à gauche, `(1,0)` à droite) ; les traits de marge et le trait central de demi-feuille gardent `outward == null` ; le nombre de traits et leurs extrémités sont **inchangés** (A4 1 mm, 4 cartes → 32 ; A4 0 mm, 3 cartes → 20).
+- [x] AC-4 Writer : les traits de coin sont tracés en `1 G` / `0.500 w` décalés de 0,25 pt vers l'extérieur, puis en `0 G` / `0.250 w` décalés de 0,125 pt ; aucun tracé ne passe **sur** le bord fini ni à l'intérieur de la carte ; les traits de marge restent `0 G` / `0.250 w` sans décalage.
+- [x] AC-5 PDF réel régénéré et rendu : à chaque coin, **un seul** filet, dans le fond perdu, du côté extérieur du bord fini.
+- [x] AC-6 `dart format` sans diff, `flutter analyze` propre, `flutter test` vert.
 
 ## Cible de convergence
 
@@ -247,6 +252,7 @@ Feature: Traits de coupe — un seul filet, hors du format fini
 
 | Date | Décision abandonnée | Nouvelle décision | Impacts resynchronisés |
 |------|---------------------|-------------------|------------------------|
+| 2026-09-12 | Bouton de copie dans la rangée d'actions de la bannière (entre le primaire et « Nouvelle decklist ») | Ligne propre sous les rangées maquettées : à trois boutons la rangée déborde à 960 px (cas C2) | Contrat UI, AC-1, tests |
 | 2026-09-12 | FT-013 : trait de coin **centré** sur le bord fini (halo blanc 0,75 pt / cœur noir 0,25 pt) — deux filets visibles sur fond perdu foncé, dont un sur la carte | Trait entièrement **extérieur** au bord fini (blanc 0,5 pt décalé de 0,25 pt, noir 0,25 pt décalé de 0,125 pt) : un seul filet visible, dans la chute | AC-3, AC-4, writer, planificateur |
 
 ## Registre des dettes

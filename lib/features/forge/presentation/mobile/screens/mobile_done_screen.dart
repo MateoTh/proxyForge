@@ -6,6 +6,7 @@ import '../../../domain/ports/page_renderer.dart';
 import '../../cubit/forge_state.dart';
 import '../../theme/forge_colors.dart';
 import '../../theme/forge_icons.dart';
+import '../../formats.dart';
 import '../../theme/forge_text.dart';
 import '../mobile_formats.dart';
 import '../mobile_keys.dart';

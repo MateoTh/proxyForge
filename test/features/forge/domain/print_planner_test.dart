@@ -508,7 +508,7 @@ void main() {
       cutMarks: CutMarks.back,
     );
 
-    test('AC-1 - Two short marks per card corner, inside the card, 2.5 mm', () {
+    test('AC-1 - Two short marks per card corner, along its edges, 2.5 mm', () {
       final (entries, resolved) = deck(4);
 
       final plan = planner.plan(
@@ -524,11 +524,32 @@ void main() {
       expect(
         marks,
         containsAll(const [
-          CutSegment(PointMm(8.5, 14.5), PointMm(11, 14.5)),
-          CutSegment(PointMm(8.5, 14.5), PointMm(8.5, 17)),
-          CutSegment(PointMm(69, 14.5), PointMm(71.5, 14.5)),
-          CutSegment(PointMm(71.5, 14.5), PointMm(71.5, 17)),
-          CutSegment(PointMm(8.5, 100), PointMm(8.5, 102.5)),
+          // FT-052 : mêmes extrémités, plus la normale extérieure du bord.
+          CutSegment(
+            PointMm(8.5, 14.5),
+            PointMm(11, 14.5),
+            outward: PointMm(0, -1),
+          ),
+          CutSegment(
+            PointMm(8.5, 14.5),
+            PointMm(8.5, 17),
+            outward: PointMm(-1, 0),
+          ),
+          CutSegment(
+            PointMm(69, 14.5),
+            PointMm(71.5, 14.5),
+            outward: PointMm(0, -1),
+          ),
+          CutSegment(
+            PointMm(71.5, 14.5),
+            PointMm(71.5, 17),
+            outward: PointMm(1, 0),
+          ),
+          CutSegment(
+            PointMm(8.5, 100),
+            PointMm(8.5, 102.5),
+            outward: PointMm(-1, 0),
+          ),
         ]),
       );
       expect(marks.toSet(), hasLength(32), reason: 'aucun doublon');

@@ -173,8 +173,13 @@ class NativePdfWriter implements PdfWriter {
     }
     if (page.cornerMarks.isNotEmpty) {
       // FT-013 : halo blanc puis noir, lisibles sur un fond perdu noir.
-      _stroke(b, page.cornerMarks, h, gray: 1, width: 0.75);
-      _stroke(b, page.cornerMarks, h, gray: 0, width: 0.25);
+      // FT-052 : les deux bandes sont poussées **hors** du format fini, leur
+      // bord intérieur sur le bord de la carte. Il reste donc du blanc sur
+      // [0,25 ; 0,5] pt et du noir sur [0 ; 0,25] : un seul filet visible,
+      // le blanc sur une bordure sombre, le noir sur une bordure claire, et
+      // jamais d'encre sur la carte.
+      _stroke(b, page.cornerMarks, h, gray: 1, width: 0.5, offsetPt: 0.25);
+      _stroke(b, page.cornerMarks, h, gray: 0, width: 0.25, offsetPt: 0.125);
     }
     final label = page.label;
     if (label != null) {
@@ -194,20 +199,30 @@ class NativePdfWriter implements PdfWriter {
     return b.toString();
   }
 
+  /// [offsetPt] décale le tracé le long de `CutSegment.outward` (en points,
+  /// donc indépendant du fond perdu) ; sans normale, le trait reste centré.
   void _stroke(
     StringBuffer b,
     List<CutSegment> segments,
     double h, {
     required int gray,
     required double width,
+    double offsetPt = 0,
   }) {
     b
       ..writeln('$gray G')
       ..writeln('${_n(width)} w');
     for (final seg in segments) {
+      final n = seg.outward;
+      final dx = n == null ? 0.0 : n.x * offsetPt;
+      // Le repère PDF a son y vers le haut : la normale, exprimée dans le
+      // repère du plan (y vers le bas), s'y inverse.
+      final dy = n == null ? 0.0 : -n.y * offsetPt;
       b
-        ..writeln('${_n(seg.from.x * _k)} ${_n((h - seg.from.y) * _k)} m')
-        ..writeln('${_n(seg.to.x * _k)} ${_n((h - seg.to.y) * _k)} l')
+        ..writeln(
+          '${_n(seg.from.x * _k + dx)} ${_n((h - seg.from.y) * _k + dy)} m',
+        )
+        ..writeln('${_n(seg.to.x * _k + dx)} ${_n((h - seg.to.y) * _k + dy)} l')
         ..writeln('S');
     }
   }

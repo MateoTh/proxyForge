@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../cubit/forge_state.dart';
 import '../forge_keys.dart';
@@ -15,6 +16,7 @@ class SuccessBanner extends StatelessWidget {
     super.key,
     required this.outcome,
     required this.outputDir,
+    required this.decklist,
     required this.onReveal,
     required this.onRevealZip,
     required this.onRevealPdf,
@@ -24,6 +26,10 @@ class SuccessBanner extends StatelessWidget {
 
   final ForgeOutcome outcome;
   final String outputDir;
+
+  /// Decklist saisie, réécrite avec les impressions choisies à l'Aperçu
+  /// (FT-009) : c'est elle que « Copier la decklist actualisée » copie.
+  final String decklist;
   final VoidCallback onReveal;
   final VoidCallback onRevealZip;
   final VoidCallback onRevealPdf;
@@ -70,7 +76,17 @@ class SuccessBanner extends StatelessWidget {
         border: Border.all(color: c.ok),
         borderRadius: BorderRadius.circular(12),
       ),
-      child: body,
+      // FT-052 : la copie de la decklist est une action à part, sur sa
+      // propre ligne — les rangées maquettées (C1 / C2 / C3) sont intactes et
+      // la bannière ne déborde jamais, même au format le plus étroit.
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
+        children: [
+          body,
+          Row(children: [const Spacer(), _copyDecklistButton(context)]),
+        ],
+      ),
     );
   }
 
@@ -89,6 +105,27 @@ class SuccessBanner extends StatelessWidget {
     horizontalPadding: 14,
     onPressed: onNewDecklist,
   );
+
+  /// FT-052 : la decklist réécrite (impressions choisies) va dans le
+  /// presse-papiers, avec une confirmation — comme sur mobile (FT-049).
+  Widget _copyDecklistButton(BuildContext context) => ForgeSecondaryButton(
+    key: ForgeKeys.copyDecklist,
+    label: copyDecklistLabel,
+    height: 36,
+    horizontalPadding: 14,
+    onPressed: () => _copyDecklist(context),
+  );
+
+  Future<void> _copyDecklist(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    await Clipboard.setData(ClipboardData(text: decklist));
+    messenger.showSnackBar(
+      const SnackBar(
+        content: Text(decklistCopiedLabel),
+        duration: Duration(seconds: 2),
+      ),
+    );
+  }
 
   /// C2 / C3 : icône 24, nom + détail, chemin du fichier, primaire + Nouvelle.
   Widget _single(

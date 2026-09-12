@@ -300,6 +300,7 @@ class _ForgePageState extends State<ForgePage> {
           SuccessBanner(
             outcome: outcome,
             outputDir: state.settings.outputDir,
+            decklist: state.input.text ?? '',
             onReveal: cubit.reveal,
             onRevealZip: cubit.revealZip,
             onRevealPdf: cubit.revealPdf,
