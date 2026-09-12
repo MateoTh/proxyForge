@@ -12,7 +12,7 @@ updated: 2026-09-12
 started: 2026-09-12
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P6
 ---
 
 # FT-054 : Deux PDF quand il n'y a pas de dos de carte
@@ -121,14 +121,14 @@ le dossier de sortie existant, à côté de `<base>.decklist.txt`.
 
 ## Critères d'acceptation
 
-- [ ] AC-1 Scission du plan (domaine pur) : `PrintPlan.documents` rend `[single(this)]` quand `duplexPageCount` vaut `0`, `pages.length`, ou que `pages` est vide ; sinon deux `PrintDocument` — `duplex` (les `duplexPageCount` premières pages, `duplexPageCount` recopié) puis `simplex` (les suivantes, `duplexPageCount = 0`) — même `grid`, ordre des pages conservé, `cardCount` de chacun = somme des emplacements de ses pages recto (la somme des deux = `cardCount` du plan).
-- [ ] AC-2 Nommage : l'orchestrateur écrit un fichier par document — `<base>.pdf` pour `single`, `<base>-recto-verso.pdf` puis `<base>-recto.pdf` pour la paire (suffixes portés par `PdfDocumentKind.fileSuffix`) — dans le dossier de sortie, et chaque écriture passe par le port `PdfWriter` avec le plan **du document**.
-- [ ] AC-3 Progression : avec deux documents, `PdfProgress.total` est la somme des images uniques des deux plans (`PrintPlan.uniqueImageCount`) et `done` est cumulé (jamais décroissant, jamais remis à zéro) ; un seul `PdfCompleted` est émis en fin d'étape, portant `fill` calculé sur le **plan complet**.
-- [ ] AC-4 Événement et état : `PdfCompleted.documents` est une liste de `PdfResult` (`path`, `pageCount`, `bytes`, `duplexPages`, `kind`, `plan` hors égalité) ; `ForgeCubit` la range dans `ForgeOutcome.pdfs` (`PdfOutcome.kind`, `plan`) ; plan vide → un `PdfResult` à zéro page, aucun fichier écrit, Terminé atteint quand même ; échec d'écriture d'un document → `OutputWriteFailed` sur le chemin fautif (le run s'arrête, comme aujourd'hui).
-- [ ] AC-5 Terminé desktop : deux PDF → une ligne par fichier (icône imprimante, nom, `pdfOutcomeDetail`) avec « Ouvrir » (`openPdf(index)`), ZIP en tête avec « Révéler » s'il existe, pied = dossier + `revealLabel` + « Nouvelle decklist », ligne « Copier la decklist actualisée » intacte ; un seul PDF → bannière strictement inchangée (C1 / C2 / C3).
-- [ ] AC-6 Terminé mobile : une carte de succès par fichier (nom + `pdfSummary`) ; une section Aperçu par fichier, en-tête « APERÇU » (un fichier) ou « RECTO-VERSO » / « RECTO » (deux), vignettes légendées depuis le plan du fichier ; bouton « Partager les PDF » à deux fichiers, « Partager le PDF » à un, qui appelle `Sharer.shareFiles` avec tous les chemins ayant au moins une page.
-- [ ] AC-7 Copy du réglage : la note du groupe « Dos de carte » pour « Aucune » annonce le second PDF (desktop et mobile) ; les autres notes (ZIP seul, recto-verso désactivé, dos intégré) sont inchangées.
-- [ ] AC-8 Qualité et preuve réelle : `dart format .` sans diff, `flutter analyze` propre, `flutter test` vert, et deux PDF réels régénérés depuis le cache (deck avec DFC et jetons appariés, A3, sans dos) — pages, tailles et noms collés dans la spec.
+- [x] AC-1 Scission du plan (domaine pur) : `PrintPlan.documents` rend `[single(this)]` quand `duplexPageCount` vaut `0`, `pages.length`, ou que `pages` est vide ; sinon deux `PrintDocument` — `duplex` (les `duplexPageCount` premières pages, `duplexPageCount` recopié) puis `simplex` (les suivantes, `duplexPageCount = 0`) — même `grid`, ordre des pages conservé, `cardCount` de chacun = somme des emplacements de ses pages recto (la somme des deux = `cardCount` du plan).
+- [x] AC-2 Nommage : l'orchestrateur écrit un fichier par document — `<base>.pdf` pour `single`, `<base>-recto-verso.pdf` puis `<base>-recto.pdf` pour la paire (suffixes portés par `PdfDocumentKind.fileSuffix`) — dans le dossier de sortie, et chaque écriture passe par le port `PdfWriter` avec le plan **du document**.
+- [x] AC-3 Progression : avec deux documents, `PdfProgress.total` est la somme des images uniques des deux plans (`PrintPlan.uniqueImageCount`) et `done` est cumulé (jamais décroissant, jamais remis à zéro) ; un seul `PdfCompleted` est émis en fin d'étape, portant `fill` calculé sur le **plan complet**.
+- [x] AC-4 Événement et état : `PdfCompleted.documents` est une liste de `PdfResult` (`path`, `pageCount`, `bytes`, `duplexPages`, `kind`, `plan` hors égalité) ; `ForgeCubit` la range dans `ForgeOutcome.pdfs` (`PdfOutcome.kind`, `plan`) ; plan vide → un `PdfResult` à zéro page, aucun fichier écrit, Terminé atteint quand même ; échec d'écriture d'un document → `OutputWriteFailed` sur le chemin fautif (le run s'arrête, comme aujourd'hui).
+- [x] AC-5 Terminé desktop : deux PDF → une ligne par fichier (icône imprimante, nom, `pdfOutcomeDetail`) avec « Ouvrir » (`openPdf(index)`), ZIP en tête avec « Révéler » s'il existe, pied = dossier + `revealLabel` + « Nouvelle decklist », ligne « Copier la decklist actualisée » intacte ; un seul PDF → bannière strictement inchangée (C1 / C2 / C3).
+- [x] AC-6 Terminé mobile : une carte de succès par fichier (nom + `pdfSummary`) ; une section Aperçu par fichier, en-tête « APERÇU » (un fichier) ou « RECTO-VERSO » / « RECTO » (deux), vignettes légendées depuis le plan du fichier ; bouton « Partager les PDF » à deux fichiers, « Partager le PDF » à un, qui appelle `Sharer.shareFiles` avec tous les chemins ayant au moins une page.
+- [x] AC-7 Copy du réglage : la note du groupe « Dos de carte » pour « Aucune » annonce le second PDF (desktop et mobile) ; les autres notes (ZIP seul, recto-verso désactivé, dos intégré) sont inchangées.
+- [x] AC-8 Qualité et preuve réelle : `dart format .` sans diff, `flutter analyze` propre, `flutter test` vert, et deux PDF réels régénérés depuis le cache (deck avec DFC et jetons appariés, A3, sans dos) — pages, tailles et noms collés dans la spec.
 
 ## Cible de convergence
 
@@ -293,17 +293,48 @@ Feature: Terminé — deux fichiers PDF
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
+- [x] `dart format .`
+- [x] `flutter analyze`
+- [x] `flutter test`
 - [x] Design canonique figé (répétition de blocs figés, tableau ci-dessus)
-- [ ] QA exécutée
+- [x] QA exécutée
+- [x] PDF réels (deux fichiers, et un seul avec image de dos)
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-09-12 | **GO** | Aucun — 8/8 ACs, 518 tests verts (+20), analyze propre, build macOS vert, PDF réels scindés et rendus. Conséquences à connaître (voulues) : sans dos et avec des DFC, le dossier de sortie reçoit **deux** fichiers au lieu d'un, et la bannière Terminé passe au cas C4 (« Ouvrir » par ligne, dossier au primaire). | `3ea4018` |
+
+### Preuves collées
+
+```
+$ dart format .
+Formatted 219 files (1 changed) in 0.56 seconds.
+$ flutter analyze
+No issues found! (ran in 4.1s)
+$ flutter test
+00:09 +518: All tests passed!
+$ flutter build macos --debug
+✓ Built build/macos/Build/Products/Debug/proxyforge.app
+```
+
+PDF réels (`plans/pdf-writer/real_pdf.dart`, 27 exemplaires du cache dont
+5 DFC, A3 1 mm, bord long) :
+
+```
+a3-duplex: 27 cartes, 3 pages dont 2 recto-verso, sides=fbf
+  → a3-duplex-recto-verso.pdf : 18 cartes, 2 pages dont 2 recto-verso, 8.9 Mo
+  → a3-duplex-recto.pdf       :  9 cartes, 1 page  dont 0 recto-verso, 2.7 Mo
+a3-both  : idem, traits sur les deux faces
+a3-dos   : 27 cartes, 4 pages dont 4 recto-verso, sides=fbfb
+  → a3-dos.pdf                : 27 cartes, 4 pages dont 4 recto-verso, 11.6 Mo
+```
+
+Rendus (`qlmanage`) : le fichier recto-verso porte les 5 DFC en tête de sa
+page 1 et leurs dos en miroir page 2 ; le fichier recto porte les 9 cartes
+restantes sur son unique page, traits de coupe au recto (FT-015). Avec une
+image de dos, **un seul** fichier, au nom historique.
 
 ## Hors scope
 
