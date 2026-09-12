@@ -29,6 +29,7 @@ import 'package:proxyforge/features/forge/domain/models/engine_status.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
 import 'package:proxyforge/app/app_info.dart';
+import 'package:proxyforge/features/forge/domain/models/pdf_document.dart';
 import 'package:proxyforge/features/forge/presentation/forge_keys.dart';
 import 'package:proxyforge/features/forge/presentation/forge_page.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_colors.dart';
@@ -162,13 +163,15 @@ final _done = _idle.copyWith(
       fileCount: 71,
       bytes: 412000000,
     ),
-    pdf: PdfOutcome(
-      path: '/out/deck-test.pdf',
-      pageCount: 8,
-      bytes: 52000000,
-      paper: 'A3',
-      duplexPages: 8,
-    ),
+    pdfs: [
+      PdfOutcome(
+        path: '/out/deck-test.pdf',
+        pageCount: 8,
+        bytes: 52000000,
+        paper: 'A3',
+        duplexPages: 8,
+      ),
+    ],
   ),
   warnings: const ForgeWarnings(
     unrecognized: [
@@ -409,13 +412,15 @@ void main() {
     ),
   );
   const pdfOnly = ForgeOutcome(
-    pdf: PdfOutcome(
-      path: '/out/deck-test.pdf',
-      pageCount: 8,
-      bytes: 52000000,
-      paper: 'A3',
-      duplexPages: 8,
-    ),
+    pdfs: [
+      PdfOutcome(
+        path: '/out/deck-test.pdf',
+        pageCount: 8,
+        bytes: 52000000,
+        paper: 'A3',
+        duplexPages: 8,
+      ),
+    ],
   );
 
   testWidgets('AC-3 (FT-012) - Done with two files (artboard C1)', (
@@ -508,17 +513,111 @@ void main() {
       tester,
       _done.copyWith(
         outcome: const ForgeOutcome(
-          pdf: PdfOutcome(
-            path: '/out/deck-test.pdf',
-            pageCount: 1,
-            bytes: 52000000,
-            paper: 'A4',
-            duplexPages: 0,
-          ),
+          pdfs: [
+            PdfOutcome(
+              path: '/out/deck-test.pdf',
+              pageCount: 1,
+              bytes: 52000000,
+              paper: 'A4',
+              duplexPages: 0,
+            ),
+          ],
         ),
       ),
     );
     expect(find.text('— 1 feuille · A4, 52\u00a0Mo'), findsOneWidget);
+  });
+
+  group('FT-054 — deux PDF (cas C4)', () {
+    const twoPdfs = ForgeOutcome(
+      pdfs: [
+        PdfOutcome(
+          path: '/out/deck-test-recto-verso.pdf',
+          pageCount: 4,
+          bytes: 30000000,
+          paper: 'A3',
+          duplexPages: 4,
+          kind: PdfDocumentKind.duplex,
+        ),
+        PdfOutcome(
+          path: '/out/deck-test-recto.pdf',
+          pageCount: 3,
+          bytes: 22000000,
+          paper: 'A3',
+          duplexPages: 0,
+          kind: PdfDocumentKind.simplex,
+        ),
+      ],
+    );
+
+    testWidgets('AC-5 - Une ligne par fichier, chacune avec « Ouvrir »', (
+      tester,
+    ) async {
+      await setWindow(tester);
+      final cubit = await _pumpState(
+        tester,
+        _done.copyWith(outcome: twoPdfs),
+        platform: TargetPlatform.macOS,
+      );
+      when(() => cubit.openPdfAt(any())).thenAnswer((_) async {});
+
+      for (final copy in [
+        'deck-test-recto-verso.pdf',
+        '— 2 feuilles · A3 · recto-verso, 30\u00a0Mo',
+        'deck-test-recto.pdf',
+        '— 3 feuilles · A3, 22\u00a0Mo',
+        '/out',
+        'Révéler dans le Finder',
+        'Nouvelle decklist',
+      ]) {
+        expect(find.text(copy), findsOneWidget, reason: copy);
+      }
+      expect(find.text('Ouvrir'), findsNWidgets(2));
+      expect(find.text('Ouvrir le PDF'), findsNothing);
+
+      await tester.tap(find.byKey(ForgeKeys.openPdfAt(0)));
+      await tester.tap(find.byKey(ForgeKeys.openPdfAt(1)));
+      verify(() => cubit.openPdfAt(0)).called(1);
+      verify(() => cubit.openPdfAt(1)).called(1);
+    });
+
+    testWidgets('AC-5 - Le ZIP garde sa ligne « Révéler » devant les PDF', (
+      tester,
+    ) async {
+      await setWindow(tester);
+      final cubit = await _pumpState(
+        tester,
+        _done.copyWith(
+          outcome: ForgeOutcome(zip: zipOnly.zip, pdfs: twoPdfs.pdfs),
+        ),
+        platform: TargetPlatform.macOS,
+      );
+      when(cubit.revealZip).thenAnswer((_) async {});
+      when(() => cubit.openPdfAt(any())).thenAnswer((_) async {});
+
+      expect(find.text('deck-test.zip'), findsOneWidget);
+      expect(find.text('Révéler'), findsOneWidget);
+      expect(find.text('Ouvrir'), findsNWidgets(2));
+
+      final zipLine = tester.getRect(find.byKey(ForgeKeys.revealZip));
+      final firstPdf = tester.getRect(find.byKey(ForgeKeys.openPdfAt(0)));
+      expect(zipLine.top, lessThan(firstPdf.top));
+    });
+
+    testWidgets('AC-5 - Un seul PDF laisse la bannière C3 intacte', (
+      tester,
+    ) async {
+      await setWindow(tester);
+      await _pumpState(
+        tester,
+        _done.copyWith(outcome: pdfOnly),
+        platform: TargetPlatform.macOS,
+      );
+
+      expect(find.text('Ouvrir le PDF'), findsOneWidget);
+      expect(find.text('Ouvrir'), findsNothing);
+      expect(find.byKey(ForgeKeys.openPdfAt(0)), findsNothing);
+    });
   });
 
   group('FT-052 — Copier la decklist actualisée', () {

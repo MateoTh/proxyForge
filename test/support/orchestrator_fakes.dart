@@ -85,9 +85,15 @@ class FakePdfWriter implements PdfWriter {
   FakePdfWriter({this.error});
 
   final Object? error;
-  String? pdfPath;
-  PrintPlan? plan;
-  int writes = 0;
+
+  /// Un couple par écriture, dans l'ordre (FT-054 : un run peut en faire deux).
+  final List<(String, PrintPlan)> written = [];
+
+  int get writes => written.length;
+
+  String? get pdfPath => written.isEmpty ? null : written.last.$1;
+
+  PrintPlan? get plan => written.isEmpty ? null : written.last.$2;
 
   @override
   Future<PdfResult> write({
@@ -95,9 +101,7 @@ class FakePdfWriter implements PdfWriter {
     required PrintPlan plan,
     PdfProgressCallback? onProgress,
   }) async {
-    writes++;
-    this.pdfPath = pdfPath;
-    this.plan = plan;
+    written.add((pdfPath, plan));
     if (error != null) throw error!;
     onProgress?.call(1, 1);
     return PdfResult(

@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:proxyforge/features/forge/domain/forge_orchestrator.dart';
+import 'package:proxyforge/features/forge/domain/models/pdf_document.dart';
+import 'package:proxyforge/features/forge/domain/models/pdf_result.dart';
 import 'package:proxyforge/features/forge/domain/models/card_face.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_failure.dart';
@@ -234,10 +236,14 @@ void main() {
     expect(
       events.last,
       const PdfCompleted(
-        path: '/out/deck.pdf',
-        pageCount: 1,
-        bytes: 5678,
-        duplexPages: 0,
+        documents: [
+          PdfResult(
+            path: '/out/deck.pdf',
+            pageCount: 1,
+            bytes: 5678,
+            duplexPages: 0,
+          ),
+        ],
         fill: SheetFill(
           cards: 4,
           perSheet: 18,
@@ -337,10 +343,14 @@ void main() {
       const PdfStarted(),
       const PdfProgress(done: 1, total: 1),
       const PdfCompleted(
-        path: '/out/deck.pdf',
-        pageCount: 1,
-        bytes: 5678,
-        duplexPages: 0,
+        documents: [
+          PdfResult(
+            path: '/out/deck.pdf',
+            pageCount: 1,
+            bytes: 5678,
+            duplexPages: 0,
+          ),
+        ],
         fill: SheetFill(
           cards: 4,
           perSheet: 18,
@@ -548,10 +558,14 @@ void main() {
       expect(
         events.last,
         const PdfCompleted(
-          path: '/out/deck.pdf',
-          pageCount: 0,
-          bytes: 0,
-          duplexPages: 0,
+          documents: [
+            PdfResult(
+              path: '/out/deck.pdf',
+              pageCount: 0,
+              bytes: 0,
+              duplexPages: 0,
+            ),
+          ],
           fill: SheetFill(
             cards: 0,
             perSheet: 18,
@@ -1039,6 +1053,129 @@ void main() {
       final names = rig.zip.entries!.map((z) => z.arcname).toList();
       expect(names, containsAll(['Treasure.png', 'Soldier.png']));
       expect(rig.pdf.plan!.duplexPageCount, 0);
+    });
+  });
+
+  group('Deux PDF sans dos de carte (FT-054)', () {
+    // A3 par défaut : 18 emplacements par feuille. 1 DFC + 18 cartes simples
+    // → planche 1 recto-verso (la DFC en tête, FT-015), planche 2 simple face.
+    const mixedSettings = ForgeSettings(
+      outputDir: '/out',
+      output: OutputKind.pdf,
+      skipUpscale: true,
+    );
+
+    ForgeRequest mixed({ForgeSettings settings = mixedSettings}) => request(
+      text: '1 Delver of Secrets (ISD) 51\n18 Lightning Bolt (2ED) 162',
+      settings: settings,
+    );
+
+    Rig mixedRig() => Rig(
+      resolver: FakeResolver(
+        result: ResolveResult(
+          resolved: {bolt.key: bolt, delver.key: delver},
+          notFound: const [],
+        ),
+      ),
+    );
+
+    test('AC-2 - Un plan mixte donne deux fichiers suffixés', () async {
+      final rig = mixedRig();
+
+      final events = await rig.run(mixed());
+
+      expect(rig.pdf.written.map((w) => w.$1), [
+        '/out/deck-recto-verso.pdf',
+        '/out/deck-recto.pdf',
+      ]);
+      final duplex = rig.pdf.written.first.$2;
+      final simplex = rig.pdf.written.last.$2;
+      expect(duplex.pages.map((p) => p.side), [PageSide.front, PageSide.back]);
+      expect(duplex.duplexPageCount, 2);
+      expect(simplex.pages.map((p) => p.side), [PageSide.front]);
+      expect(simplex.duplexPageCount, 0);
+
+      final completed = events.whereType<PdfCompleted>().single;
+      expect(completed.documents.map((d) => d.path), [
+        '/out/deck-recto-verso.pdf',
+        '/out/deck-recto.pdf',
+      ]);
+      expect(completed.documents.map((d) => d.kind), [
+        PdfDocumentKind.duplex,
+        PdfDocumentKind.simplex,
+      ]);
+      expect(completed.documents.first.duplexPages, 2);
+      expect(completed.documents.last.duplexPages, 0);
+      expect(completed.documents.first.plan, duplex);
+      expect(completed.documents.last.plan, simplex);
+      // Le conseil de remplissage porte sur la dernière feuille imprimée.
+      expect(completed.fill?.cards, 19);
+      expect(completed.fill?.sheets, 2);
+    });
+
+    test('AC-2 - Un plan non scindé garde le nom historique', () async {
+      final rig = Rig();
+
+      await rig.run(
+        request(settings: settings.copyWith(output: OutputKind.pdf)),
+      );
+
+      expect(rig.pdf.written.map((w) => w.$1), ['/out/deck.pdf']);
+    });
+
+    test('AC-2 - Avec une image de dos, un seul fichier recto-verso', () async {
+      final rig = mixedRig();
+
+      await rig.run(
+        mixed(
+          settings: mixedSettings.copyWith(
+            print: const PrintSettings(backImagePath: '/b.png'),
+          ),
+        ),
+      );
+
+      expect(rig.pdf.written.map((w) => w.$1), ['/out/deck.pdf']);
+    });
+
+    test('AC-3 - La progression cumule les deux fichiers', () async {
+      final rig = mixedRig();
+
+      final events = await rig.run(mixed());
+
+      // 4 images uniques : recto DFC, recto Bolt, verso DFC (planche 1) et
+      // recto Bolt de la planche 2 — comptées document par document.
+      final progress = events.whereType<PdfProgress>().toList();
+      expect(progress.map((e) => e.total), everyElement(4));
+      expect(progress.map((e) => e.done), [1, 4]);
+      expect(events.whereType<PdfStarted>(), hasLength(1));
+      expect(events.whereType<PdfCompleted>(), hasLength(1));
+      expect(events.last, isA<PdfCompleted>());
+    });
+
+    test('AC-4 - Un échec d\'écriture nomme le fichier fautif', () async {
+      final rig = Rig(
+        resolver: FakeResolver(
+          result: ResolveResult(
+            resolved: {bolt.key: bolt, delver.key: delver},
+            notFound: const [],
+          ),
+        ),
+        pdf: FakePdfWriter(
+          error: const FileSystemException('Disk full', '/out/deck-recto.pdf'),
+        ),
+      );
+
+      final events = await rig.run(mixed());
+
+      expect(
+        events.last,
+        isA<Failed>().having(
+          (e) => (e.failure as OutputWriteFailed).path,
+          'path',
+          '/out/deck-recto-verso.pdf',
+        ),
+      );
+      expect(events.whereType<PdfCompleted>(), isEmpty);
     });
   });
 }

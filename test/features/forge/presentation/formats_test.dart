@@ -395,9 +395,10 @@ void main() {
         ),
         'Dos Classique uni sur tous les versos vides.',
       );
+      // FT-054 : sans dos, les cartes à verso partent dans un fichier à part.
       expect(
         backNote(zipOnly: false, duplexOff: false, custom: false),
-        'Aucune — les emplacements sans verso restent vides.',
+        'Aucune — les cartes à verso partent dans un second PDF, recto-verso.',
       );
       expect(settingsTabLabel(SettingsTab.deck), 'Deck');
       expect(settingsTabLabel(SettingsTab.installation), 'Installation');

@@ -7,6 +7,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:proxyforge/features/forge/domain/models/decklist_parse_result.dart';
 import 'package:proxyforge/features/forge/domain/models/engine_status.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
+import 'package:proxyforge/features/forge/domain/models/pdf_document.dart';
 import 'package:proxyforge/features/forge/domain/models/print_plan.dart';
 import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/domain/pipeline/forge_event.dart'
@@ -69,14 +70,16 @@ final _done = ForgeState(
   input: const PastedDecklist('1 Kambal, Profiteering Mayor (OTJ) 211'),
   summary: const RunSummary(lineCount: 68, cardCount: 71),
   outcome: ForgeOutcome(
-    pdf: PdfOutcome(
-      path: '/docs/proxyforge/deck-test.pdf',
-      pageCount: 2,
-      bytes: 24000000,
-      paper: 'A4',
-      duplexPages: 2,
-      plan: _plan,
-    ),
+    pdfs: [
+      PdfOutcome(
+        path: '/docs/proxyforge/deck-test.pdf',
+        pageCount: 2,
+        bytes: 24000000,
+        paper: 'A4',
+        duplexPages: 2,
+        plan: _plan,
+      ),
+    ],
   ),
   warnings: const ForgeWarnings(
     unrecognized: [
@@ -228,13 +231,15 @@ void main() {
         tester,
         _done.copyWith(
           outcome: const ForgeOutcome(
-            pdf: PdfOutcome(
-              path: '/docs/proxyforge/deck-test.pdf',
-              pageCount: 0,
-              bytes: 0,
-              paper: 'A4',
-              duplexPages: 0,
-            ),
+            pdfs: [
+              PdfOutcome(
+                path: '/docs/proxyforge/deck-test.pdf',
+                pageCount: 0,
+                bytes: 0,
+                paper: 'A4',
+                duplexPages: 0,
+              ),
+            ],
           ),
         ),
       );
@@ -242,6 +247,78 @@ void main() {
       expect(_isEnabled(tester, find.text('Partager le PDF')), isFalse);
       expect(find.text('APERÇU'), findsNothing);
       expect(find.byType(PageThumbnail), findsNothing);
+    });
+  });
+
+  group('FT-054 AC-6 — deux fichiers PDF', () {
+    final duplexPlan = PrintPlan(
+      grid: _grid,
+      pages: const [_front, _back],
+      cardCount: 9,
+      duplexPageCount: 2,
+    );
+    final simplexPlan = PrintPlan(
+      grid: _grid,
+      pages: const [_front, _front, _front],
+      cardCount: 20,
+      duplexPageCount: 0,
+    );
+    final twoFiles = _done.copyWith(
+      outcome: ForgeOutcome(
+        pdfs: [
+          PdfOutcome(
+            path: '/docs/proxyforge/deck-test-recto-verso.pdf',
+            pageCount: 2,
+            bytes: 12000000,
+            paper: 'A4',
+            duplexPages: 2,
+            kind: PdfDocumentKind.duplex,
+            plan: duplexPlan,
+          ),
+          PdfOutcome(
+            path: '/docs/proxyforge/deck-test-recto.pdf',
+            pageCount: 3,
+            bytes: 18000000,
+            paper: 'A4',
+            duplexPages: 0,
+            kind: PdfDocumentKind.simplex,
+            plan: simplexPlan,
+          ),
+        ],
+      ),
+    );
+
+    testWidgets('AC-6 - Une carte et une section Aperçu par fichier', (
+      tester,
+    ) async {
+      final (_, renderer) = await _pump(tester, twoFiles);
+
+      expect(find.text('deck-test-recto-verso.pdf'), findsOneWidget);
+      expect(find.text('deck-test-recto.pdf'), findsOneWidget);
+      expect(find.text('APERÇU'), findsNothing);
+      expect(find.text('RECTO-VERSO'), findsOneWidget);
+      expect(find.text('RECTO'), findsOneWidget);
+      expect(find.text('2 pages'), findsOneWidget);
+      expect(find.text('3 pages'), findsOneWidget);
+      // Numérotées dans leur fichier : le recto seul repart à 1.
+      expect(find.text('Recto 1'), findsNWidgets(2));
+      expect(find.text('Verso 1'), findsOneWidget);
+      expect(find.text('Recto 2'), findsOneWidget);
+      expect(find.text('Recto 3'), findsOneWidget);
+      expect(find.byType(PageThumbnail), findsNWidgets(5));
+      expect(renderer.pages, [0, 1, 0, 1, 2]);
+    });
+
+    testWidgets('AC-6 - Le pied partage les deux fichiers', (tester) async {
+      final (cubit, _) = await _pump(tester, twoFiles);
+      when(cubit.sharePdf).thenAnswer((_) async {});
+
+      expect(find.text('Partager les PDF'), findsOneWidget);
+      expect(find.text('Partager le PDF'), findsNothing);
+      expect(_isEnabled(tester, find.text('Partager les PDF')), isTrue);
+
+      await tester.tap(find.byKey(MobileKeys.sharePdfButton));
+      verify(cubit.sharePdf).called(1);
     });
   });
 

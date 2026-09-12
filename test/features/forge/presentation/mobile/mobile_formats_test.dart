@@ -8,6 +8,7 @@ import 'package:proxyforge/features/forge/domain/models/print_plan.dart';
 import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/domain/pipeline/forge_event.dart';
 import 'package:proxyforge/features/forge/domain/print_planner.dart';
+import 'package:proxyforge/features/forge/domain/models/pdf_document.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
 import 'package:proxyforge/features/forge/presentation/formats.dart';
 import 'package:proxyforge/features/forge/presentation/mobile/mobile_formats.dart';
@@ -178,6 +179,14 @@ void main() {
       paper: 'A4',
       duplexPages: 8,
     );
+
+    test('FT-054 AC-6 - pdfSectionLabel et libellé de partage', () {
+      expect(pdfSectionLabel(PdfDocumentKind.duplex), 'RECTO-VERSO');
+      expect(pdfSectionLabel(PdfDocumentKind.simplex), 'RECTO');
+      expect(pdfSectionLabel(PdfDocumentKind.single), previewSectionLabel);
+      expect(sharePdfLabel, 'Partager le PDF');
+      expect(sharePdfsLabel, 'Partager les PDF');
+    });
 
     test('AC-7 - pdfSummary: pages, paper, duplex, cards, size', () {
       // `formatBytes` pose une espace insécable avant l'unité.

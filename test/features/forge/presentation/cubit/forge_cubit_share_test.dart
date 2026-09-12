@@ -2,6 +2,8 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
+import 'package:proxyforge/features/forge/domain/models/pdf_document.dart';
+import 'package:proxyforge/features/forge/domain/models/pdf_result.dart';
 import 'package:proxyforge/features/forge/domain/pipeline/forge_event.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
@@ -16,7 +18,7 @@ void main() {
 
   setUp(() {
     h = ForgeHarness();
-    when(() => h.sharer.shareFile(any())).thenAnswer((_) async {});
+    when(() => h.sharer.shareFiles(any())).thenAnswer((_) async {});
     when(() => h.sharer.shareText(any())).thenAnswer((_) async {});
   });
 
@@ -28,10 +30,14 @@ void main() {
     await c.forge();
     h.pipeline.emit(
       const PdfCompleted(
-        path: '/out/decklist.pdf',
-        pageCount: 1,
-        bytes: 1000,
-        duplexPages: 0,
+        documents: [
+          PdfResult(
+            path: '/out/decklist.pdf',
+            pageCount: 1,
+            bytes: 1000,
+            duplexPages: 0,
+          ),
+        ],
         fill: null,
       ),
     );
@@ -46,7 +52,7 @@ void main() {
         await c.sharePdf();
       },
       verify: (_) {
-        verify(() => h.sharer.shareFile('/out/decklist.pdf')).called(1);
+        verify(() => h.sharer.shareFiles(['/out/decklist.pdf'])).called(1);
       },
     );
 
@@ -58,7 +64,7 @@ void main() {
         await c.sharePdf();
       },
       verify: (_) {
-        verifyNever(() => h.sharer.shareFile(any()));
+        verifyNever(() => h.sharer.shareFiles(any()));
       },
     );
 
@@ -71,6 +77,46 @@ void main() {
       },
       verify: (c) {
         expect(c.state.phase, ForgePhase.done);
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'FT-054 AC-6 - sharePdf shares both files at once',
+      build: () => h.build(sharer: h.sharer),
+      act: (c) async {
+        await c.start();
+        c.pasteText(deck);
+        c.setOutput(OutputKind.pdf);
+        await c.forge();
+        h.pipeline.emit(
+          const PdfCompleted(
+            documents: [
+              PdfResult(
+                path: '/out/decklist-recto-verso.pdf',
+                pageCount: 2,
+                bytes: 1000,
+                duplexPages: 2,
+                kind: PdfDocumentKind.duplex,
+              ),
+              PdfResult(
+                path: '/out/decklist-recto.pdf',
+                pageCount: 1,
+                bytes: 800,
+                duplexPages: 0,
+                kind: PdfDocumentKind.simplex,
+              ),
+            ],
+          ),
+        );
+        await c.sharePdf();
+      },
+      verify: (_) {
+        verify(
+          () => h.sharer.shareFiles([
+            '/out/decklist-recto-verso.pdf',
+            '/out/decklist-recto.pdf',
+          ]),
+        ).called(1);
       },
     );
   });

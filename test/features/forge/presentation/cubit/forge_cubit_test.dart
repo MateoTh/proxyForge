@@ -4,6 +4,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:proxyforge/features/forge/domain/models/cache_stats.dart';
+import 'package:proxyforge/features/forge/domain/models/pdf_result.dart';
 import 'package:proxyforge/features/forge/domain/models/decklist_parse_result.dart';
 import 'package:proxyforge/features/forge/domain/models/card_face.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
@@ -304,10 +305,14 @@ void main() {
         PdfStarted(),
         PdfProgress(done: 3, total: 60),
         PdfCompleted(
-          path: '/out/deck-test.pdf',
-          pageCount: 8,
-          bytes: 52000000,
-          duplexPages: 8,
+          documents: [
+            PdfResult(
+              path: '/out/deck-test.pdf',
+              pageCount: 8,
+              bytes: 52000000,
+              duplexPages: 8,
+            ),
+          ],
         ),
       ]);
     }
@@ -326,13 +331,15 @@ void main() {
               fileCount: 71,
               bytes: 412000000,
             ),
-            pdf: PdfOutcome(
-              path: '/out/deck-test.pdf',
-              pageCount: 8,
-              bytes: 52000000,
-              paper: 'A3',
-              duplexPages: 8,
-            ),
+            pdfs: [
+              PdfOutcome(
+                path: '/out/deck-test.pdf',
+                pageCount: 8,
+                bytes: 52000000,
+                paper: 'A3',
+                duplexPages: 8,
+              ),
+            ],
           ),
         );
         expect(
@@ -835,10 +842,14 @@ void main() {
       bytes: 412000000,
     );
     const pdfDone = PdfCompleted(
-      path: '/out/deck-test.pdf',
-      pageCount: 8,
-      bytes: 52000000,
-      duplexPages: 8,
+      documents: [
+        PdfResult(
+          path: '/out/deck-test.pdf',
+          pageCount: 8,
+          bytes: 52000000,
+          duplexPages: 8,
+        ),
+      ],
     );
 
     blocTest<ForgeCubit, ForgeState>(
@@ -1010,13 +1021,15 @@ void main() {
         phase: ForgePhase.done,
         outcome: const ForgeOutcome(
           zip: ZipOutcome(path: '/out/d.zip', fileCount: 1, bytes: 1),
-          pdf: PdfOutcome(
-            path: '/out/d.pdf',
-            pageCount: 2,
-            bytes: 1,
-            paper: 'A3',
-            duplexPages: 2,
-          ),
+          pdfs: [
+            PdfOutcome(
+              path: '/out/d.pdf',
+              pageCount: 2,
+              bytes: 1,
+              paper: 'A3',
+              duplexPages: 2,
+            ),
+          ],
         ),
       ),
       act: (c) async {
@@ -1137,10 +1150,14 @@ void main() {
           ZipCompleted(path: '/out/d.zip', fileCount: 100, bytes: 1),
           PdfStarted(),
           PdfCompleted(
-            path: '/out/d.pdf',
-            pageCount: 6,
-            bytes: 1,
-            duplexPages: 0,
+            documents: [
+              PdfResult(
+                path: '/out/d.pdf',
+                pageCount: 6,
+                bytes: 1,
+                duplexPages: 0,
+              ),
+            ],
             fill: SheetFill(
               cards: 100,
               perSheet: 18,
@@ -1171,10 +1188,14 @@ void main() {
           ZipCompleted(path: '/out/d.zip', fileCount: 18, bytes: 1),
           PdfStarted(),
           PdfCompleted(
-            path: '/out/d.pdf',
-            pageCount: 1,
-            bytes: 1,
-            duplexPages: 0,
+            documents: [
+              PdfResult(
+                path: '/out/d.pdf',
+                pageCount: 1,
+                bytes: 1,
+                duplexPages: 0,
+              ),
+            ],
             fill: SheetFill(
               cards: 18,
               perSheet: 18,

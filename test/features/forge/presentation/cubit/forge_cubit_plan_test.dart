@@ -1,6 +1,7 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:proxyforge/features/forge/domain/models/print_plan.dart';
+import 'package:proxyforge/features/forge/domain/models/pdf_result.dart';
 import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/domain/pipeline/forge_event.dart';
 import 'package:proxyforge/features/forge/domain/print_planner.dart';
@@ -37,11 +38,15 @@ void main() {
       await c.forge();
       h.pipeline.emit(
         PdfCompleted(
-          path: '/out/decklist.pdf',
-          pageCount: 2,
-          bytes: 1000,
-          duplexPages: 2,
-          plan: plan,
+          documents: [
+            PdfResult(
+              path: '/out/decklist.pdf',
+              pageCount: 2,
+              bytes: 1000,
+              duplexPages: 2,
+              plan: plan,
+            ),
+          ],
         ),
       );
     },
@@ -53,17 +58,25 @@ void main() {
 
   test('AC-1 - plan is not part of PdfCompleted equality', () {
     final withPlan = PdfCompleted(
-      path: '/out/decklist.pdf',
-      pageCount: 2,
-      bytes: 1000,
-      duplexPages: 2,
-      plan: plan,
+      documents: [
+        PdfResult(
+          path: '/out/decklist.pdf',
+          pageCount: 2,
+          bytes: 1000,
+          duplexPages: 2,
+          plan: plan,
+        ),
+      ],
     );
     const withoutPlan = PdfCompleted(
-      path: '/out/decklist.pdf',
-      pageCount: 2,
-      bytes: 1000,
-      duplexPages: 2,
+      documents: [
+        PdfResult(
+          path: '/out/decklist.pdf',
+          pageCount: 2,
+          bytes: 1000,
+          duplexPages: 2,
+        ),
+      ],
     );
 
     expect(withPlan, withoutPlan);
