@@ -1,7 +1,7 @@
 ---
 id: FT-053
 title: "Sortie : PDF seul par défaut, et plus aucune mention de Proxxied dans l'application"
-status: active
+status: done
 priority: medium
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,8 +10,9 @@ evolves: "FT-010 (défaut d'OutputKind), FT-032 (copy du groupe Sortie)"
 created: 2026-09-12
 updated: 2026-09-12
 started: 2026-09-12
+completed: 2026-09-12
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P7
 ---
 
 # FT-053 : Sortie PDF par défaut, sans mention d'un service tiers
@@ -199,16 +200,38 @@ Feature: Sortie PDF par défaut
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
-- [ ] QA exécutée
+- [x] `dart format .`
+- [x] `flutter analyze`
+- [x] `flutter test`
+- [x] QA exécutée
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| — | — | — | — |
+| 2026-09-12 | **GO** | Aucun — 4/4 ACs, 498 tests verts (+1), analyze propre. Conséquences à connaître (voulues) : au premier lancement la bannière Terminé est C3 (PDF seul) et non plus C1 ; l'étape « Fichiers de sortie » n'affiche plus la note ZIP tant que l'utilisateur n'a pas choisi le ZIP. | `b73c907` |
+
+```
+$ dart format .
+Formatted 217 files (0 changed) in 0.57 seconds.
+
+$ flutter analyze
+No issues found! (ran in 4.0s)
+
+$ flutter test
+00:09 +498: All tests passed!
+```
+
+Audit de la copy : `grep -rn "Proxxied" lib/` ne rend plus que des
+commentaires documentant la provenance du format (taille de carte, fond perdu
+de référence, appariement recto-verso du ZIP) — aucune chaîne affichée.
+
+Les fixtures qui exerçaient la chaîne ZIP + PDF en s'appuyant sur l'ancien
+défaut (`forge_orchestrator_test`, `forge_page_test`, `formats_test`)
+demandent désormais `OutputKind.both` explicitement : la couverture FT-002 /
+FT-012 est intacte.
+
+Suite : 497 → 498 tests.
 
 ## Hors scope
 

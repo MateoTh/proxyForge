@@ -122,7 +122,7 @@ class RunSummary extends Equatable {
   List<Object?> get props => [lineCount, cardCount];
 }
 
-/// Le ZIP Proxxied écrit (FT-002).
+/// Le ZIP d'images écrit (FT-002).
 class ZipOutcome extends Equatable {
   const ZipOutcome({
     required this.path,

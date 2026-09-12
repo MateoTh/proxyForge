@@ -205,6 +205,7 @@ Entitlement macOS `network.client`. Rien d'autre sans spec.
 | Écrivain PDF (`PdfWriter` port, `NativePdfWriter` + `PdfFile` + `flattenToJpeg` sous `data/pdf/`), sorties ZIP/PDF de l'orchestrateur, `PdfStarted/PdfProgress/PdfCompleted`, Terminé multi-sorties | FT-011 |
 | UI d'impression (Réglages Sortie + Impression, `ForgeSegmented`, indication calculée, étape « Fichiers de sortie », bannière C1/C2/C3, `FileRevealer.open`, `PathPicker.pickImage`) | FT-012 — maquette `refs/impression/` |
 | Traits de coupe aux coins de chaque carte (`PrintPage.cornerMarks`, halo blanc + noir) | FT-013 |
+| Sortie **PDF seule par défaut** (`ForgeSettings.output = OutputKind.pdf`) ; copy du groupe Sortie sans service tiers (« ZIP d'images ») | FT-053 |
 | Trait de coin **hors du format fini** (`CutSegment.outward`, halo 0,5 pt décalé de 0,25 pt puis cœur 0,25 pt décalé de 0,125 pt : un seul filet visible, emporté par la coupe) ; bannière Terminé « Copier la decklist actualisée » sur sa propre ligne, copy partagée avec le mobile dans `formats.dart` | FT-052 |
 | Progression de l'upscale (`UpscaleProcess.progress`, stderr parsé, `UpscaleProgress`, compteur + barre par carte) | FT-014 |
 | Planches recto-verso minimales (DFC regroupées, page verso seulement si nécessaire, `duplexPageCount` / `duplexPages`, détail « recto-verso p. 1–N ») | FT-015 |
