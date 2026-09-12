@@ -27,6 +27,7 @@ void main() {
       const desktop = ForgeSettings(outputDir: '/docs/proxyforge');
 
       expect(s.scale, desktop.scale);
+      expect(s.output, desktop.output, reason: 'FT-053 : même défaut');
       expect(s.model, desktop.model);
       expect(s.backSuffix, desktop.backSuffix);
       expect(s.print.bleed, desktop.print.bleed);

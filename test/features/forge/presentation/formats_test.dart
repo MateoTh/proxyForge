@@ -116,13 +116,40 @@ void main() {
       expect(outputLabel(OutputKind.zip), 'ZIP');
       expect(outputLabel(OutputKind.pdf), 'PDF');
       expect(outputLabel(OutputKind.both), 'ZIP + PDF');
-      const s = ForgeSettings(outputDir: '/o', model: 'upscayl-standard-4x');
+      const s = ForgeSettings(
+        outputDir: '/o',
+        model: 'upscayl-standard-4x',
+        output: OutputKind.both,
+      );
       expect(settingsSummary(s), '×2 · upscayl-standard-4x · ZIP + PDF');
+      expect(
+        settingsSummary(const ForgeSettings(outputDir: '/o')),
+        '×2 · PDF',
+        reason: 'FT-053 : le défaut ne produit que le PDF',
+      );
       expect(
         settingsSummary(s.copyWith(output: OutputKind.pdf, model: null)),
         '×2 · PDF',
       );
     });
+
+    test(
+      'AC-2 / AC-3 (FT-053) - Output copy names the content, not a service',
+      () {
+        expect(outputSegmentLabel(OutputKind.zip), "ZIP d'images");
+        expect(outputSegmentLabel(OutputKind.pdf), 'PDF imprimable');
+        expect(outputSegmentLabel(OutputKind.both), 'Les deux');
+        for (final copy in [
+          ...OutputKind.values.map(outputSegmentLabel),
+          ...OutputKind.values.map(outputLabel),
+          outputHelp,
+          suffixConventionNote,
+          zipOnlyBackNote,
+        ]) {
+          expect(copy.toLowerCase(), isNot(contains('proxxied')), reason: copy);
+        }
+      },
+    );
 
     test('AC-6 - gridIndication is computed from PrintPlanner.grid', () {
       expect(

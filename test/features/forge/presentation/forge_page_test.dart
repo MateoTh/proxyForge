@@ -16,6 +16,7 @@ import 'package:proxyforge/features/forge/domain/models/related_part.dart';
 import 'package:proxyforge/features/forge/domain/token_pairer.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/brand.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/forge_buttons.dart';
+import 'package:proxyforge/features/forge/presentation/widgets/forge_segmented.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/settings_panel.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/token_section.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/back_picker_panel.dart';
@@ -114,7 +115,13 @@ final Uint8List kTransparentImage = Uint8List.fromList(const [
 const _windowSize = Size(960, 680 + BrandBar.height);
 
 const _idle = ForgeState(
-  settings: ForgeSettings(outputDir: '/out', model: 'upscayl-standard-4x'),
+  // FT-053 : le défaut est le PDF seul ; les scénarios ZIP + PDF (FT-002,
+  // FT-012) le demandent donc explicitement.
+  settings: ForgeSettings(
+    outputDir: '/out',
+    model: 'upscayl-standard-4x',
+    output: OutputKind.both,
+  ),
   engine: readyEngine,
   cache: sampleCache,
 );
@@ -731,14 +738,24 @@ void main() {
 
     // Réglages v2 (FT-032, refs/reglages-v2) : panneau 480, onglet Deck.
     expect(tester.getSize(find.byType(SettingsPanel)).width, 480);
+    // FT-053 : sans rien régler, la sortie sélectionnée est le PDF seul.
+    expect(
+      tester
+          .widget<ForgeSegmented<OutputKind>>(
+            find.byType(ForgeSegmented<OutputKind>),
+          )
+          .selected,
+      OutputKind.pdf,
+    );
     for (final copy in [
       'Réglages',
       'Deck',
       'Installation',
       'SORTIE',
-      'ZIP Proxxied',
+      "ZIP d'images",
       'PDF imprimable',
-      'Le ZIP s’importe dans Proxxied ; le PDF s’imprime à 100 % sans autre outil.',
+      'Le ZIP réunit une image par exemplaire, à importer dans le service de '
+          'son choix ; le PDF s’imprime à 100 % sans autre outil.',
       'IMPRESSION',
       'Papier',
       'A3',
