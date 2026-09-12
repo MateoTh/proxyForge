@@ -1,7 +1,7 @@
 ---
 id: FT-052
 title: "Retours desktop : « Copier la decklist actualisée » à Terminé, et un seul trait de coupe, hors de la carte"
-status: active
+status: done
 priority: medium
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,8 +10,9 @@ evolves: "FT-012 (bannière Terminé), FT-013 (traits de coin)"
 created: 2026-09-12
 updated: 2026-09-12
 started: 2026-09-12
+completed: 2026-09-12
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P7
 ---
 
 # FT-052 : Retours desktop
@@ -263,17 +264,41 @@ Feature: Traits de coupe — un seul filet, hors du format fini
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
-- [ ] PDF réel rendu
-- [ ] QA exécutée
+- [x] `dart format .`
+- [x] `flutter analyze`
+- [x] `flutter test`
+- [x] PDF réel rendu
+- [x] QA exécutée
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| — | — | — | — |
+| 2026-09-12 | **GO** | Aucun — 6/6 ACs, 497 tests verts (+4), analyze propre, PDF réels régénérés et rendus à 12×. Conséquence à connaître (voulue) : la bannière Terminé gagne une ligne (48 px), les rangées maquettées C1 / C2 / C3 sont intactes. | `d103e2e` |
+
+```
+$ dart format .
+Formatted 217 files (0 changed) in 0.81 seconds.
+
+$ flutter analyze
+No issues found! (ran in 4.0s)
+
+$ flutter test
+00:10 +497: All tests passed!
+```
+
+PDF réels (`plans/pdf-writer/real_pdf.dart`, 27 cartes du cache) : `a3-both`
+régénéré (A3 paysage, deux demi-feuilles de 3 × 3, fond perdu 1 mm) et rendu
+par PDFKit à 12× sur deux zones.
+
+- Jonction intérieure de quatre cartes à bordure noire : **un seul** filet
+  blanc par coin, dans la gouttière, le long du bord fini — plus aucune paire
+  de filets encadrant le bord, plus aucune encre sur l'image.
+- Coin extérieur du bloc : les traits de marge noirs arrivent du bord de la
+  feuille jusqu'au fond perdu, et le L blanc les prolonge, aligné à 0,09 mm
+  près (le décalage de la passe blanche).
+
+Suite : 493 → 497 tests (+2 bannière, +1 planificateur, +1 writer).
 
 ## Hors scope
 
