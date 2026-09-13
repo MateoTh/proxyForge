@@ -12,7 +12,7 @@ updated: 2026-09-13
 started: 2026-09-13
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P6
 ---
 
 # FT-055 : Sens de retournement recto-verso choisi, axe déduit de la charnière
@@ -84,13 +84,15 @@ Aucun écran nouveau : deux motifs déjà figés, réutilisés tels quels.
 
 Copy recto-verso (partagée desktop / mobile, calculée) :
 
-| Charnière | Phrase |
+| Charnière | Phrase (`duplexFlipPhrase`, sans point final) |
 |-----------|--------|
-| horizontale | `Bord long : la feuille se retourne par le haut, comme un calendrier — versos en miroir haut/bas.` |
-| verticale | `Bord long : la feuille se retourne par le côté, comme un livre — versos en miroir gauche/droite.` |
+| horizontale | `Bord long : retournement par le haut (calendrier), versos en miroir haut/bas` |
+| verticale | `Bord long : retournement par le côté (livre), versos en miroir gauche/droite` |
 
-(`Bord court` remplace `Bord long` à l'identique ; `Désactivé` garde
-`Désactivé : le verso occupe l’emplacement suivant.`)
+`Bord court` remplace `Bord long` à l'identique. Desktop : `printNote` y joint
+` · ` + la partie traits de coupe. Mobile : `duplexNote` ajoute le point final.
+Recto-verso désactivé : desktop `Désactivé : le verso occupe l’emplacement
+suivant.`, mobile `Sans recto-verso, aucun verso n’est imprimé.`
 
 ### Copy interdite
 
@@ -126,25 +128,25 @@ Copy recto-verso (partagée desktop / mobile, calculée) :
 
 ## Critères d'acceptation
 
-- [ ] AC-1 Planificateur — l'axe suit la charnière physique. A4 1 mm portrait
+- [x] AC-1 Planificateur — l'axe suit la charnière physique. A4 1 mm portrait
   3 × 3, DFC au 1ᵉʳ rang : `longEdge` → verso en (c = 2, r = 0), `shortEdge` →
   (c = 0, r = 2) *(inchangé)*. A4 3 mm paysage 4 × 2 : `longEdge` → verso en
   (c = 0, r = **1**), `shortEdge` → (c = **3**, r = 0) *(inversé vs FT-040)*.
   A3 1 mm paysage 6 × 3, Bolt puis DFC au 1ᵉʳ rang, `longEdge` → dos par défaut
   en (0, **2**), verso de la DFC en (1, **2**). Les pages recto sont identiques
   dans les quatre cas.
-- [ ] AC-2 `PrintPlanner.hinge(PageOrientation, Duplex)` rend `null` pour
+- [x] AC-2 `PrintPlanner.hinge(PageOrientation, Duplex)` rend `null` pour
   `Duplex.off`, `FlipHinge.vertical` pour (portrait, `longEdge`) et
   (paysage, `shortEdge`), `FlipHinge.horizontal` pour les deux autres ;
   `FlipHinge.vertical.mirrorsColumns` est vrai, `horizontal` faux.
-- [ ] AC-3 Desktop — `printNote(PrintSettings)` compose la phrase de charnière
+- [x] AC-3 Desktop — `printNote(PrintSettings)` compose la phrase de charnière
   calculée pour le papier courant puis la partie traits de coupe : A3 (paysage)
   + `Bord long` → « … par le haut, comme un calendrier — versos en miroir
   haut/bas. · Recto : on découpe côté image. » ; A4 1 mm (portrait) + `Bord
   long` → « … par le côté, comme un livre — versos en miroir gauche/droite. » ;
   `Désactivé` → phrase inchangée, sans partie traits. Le panneau Réglages
   affiche cette note.
-- [ ] AC-4 Mobile — recto-verso activé : une rangée « Sens de retournement »
+- [x] AC-4 Mobile — recto-verso activé : une rangée « Sens de retournement »
   affiche `Bord long` / `Bord court`, l'appui ouvre la feuille d'options à deux
   entrées et le choix appelle `setDuplex` avec la valeur ; recto-verso
   désactivé : la rangée est absente et la note reste « Sans recto-verso, aucun
@@ -162,7 +164,7 @@ Copy recto-verso (partagée desktop / mobile, calculée) :
 ### Reliquats / dépréciations
 
 - `duplexOnNote` (const, mobile) → remplacée par la phrase calculée.
-- `duplexHelp` (const, aide v1 du segmenté) → reformulée sans « livre / calendrier » figé.
+- `duplexHelp` (const, aide v1 du segmenté) → **supprimée** : morte depuis FT-032 (`printNote` la remplace), aucun appel dans `lib/`.
 - Commentaire FT-040 dans `print_planner.dart` → remplacé par la règle FT-055.
 
 ## Spécification technique
@@ -173,7 +175,7 @@ Copy recto-verso (partagée desktop / mobile, calculée) :
 |----|--------|---------|--------|
 | AC-2 | domaine | `lib/features/forge/domain/models/print_settings.dart` | ajouter `enum FlipHinge` + `mirrorsColumns` |
 | AC-1, AC-2 | domaine | `lib/features/forge/domain/print_planner.dart` | `static FlipHinge? hinge(...)` ; `_duplex` lit la charnière au lieu de `duplex == longEdge` |
-| AC-3 | présentation | `lib/features/forge/presentation/formats.dart` | `duplexEdgeLabel`, `duplexAxisNote`, `printNote(PrintSettings)`, `duplexHelp` |
+| AC-3 | présentation | `lib/features/forge/presentation/formats.dart` | `duplexEdgeLabel`, `duplexFlipPhrase`, `printNote(PrintSettings)`, retrait de `duplexHelp` |
 | AC-3 | présentation | `lib/features/forge/presentation/widgets/settings_panel.dart` | appel `printNote(print)` |
 | AC-4 | présentation | `lib/features/forge/presentation/mobile/mobile_formats.dart` | `duplexNote(PrintSettings)`, `duplexEdgeRowLabel`, retrait de `duplexOnNote` |
 | AC-4 | présentation | `lib/features/forge/presentation/mobile/mobile_keys.dart` | `rowDuplexEdge`, `duplexEdgeOption(Duplex)` |
@@ -257,7 +259,7 @@ Feature: Réglages — sens de retournement
 | Fichier lib impacté | Couche de test | Fichier de test | Cas minimum |
 |---------------------|----------------|-----------------|-------------|
 | `print_planner.dart` | domaine | `test/features/forge/domain/print_planner_test.dart` | 4 combinaisons orientation × option ; A3 paysage ; rectos identiques |
-| `print_settings.dart` | domaine | `test/features/forge/domain/models/print_settings_test.dart` | table `hinge` complète + `mirrorsColumns` |
+| `print_settings.dart` | domaine | `test/features/forge/domain/print_planner_test.dart` (groupe `PrintPlanner.hinge`) | table `hinge` complète + `mirrorsColumns` |
 | `formats.dart` | présentation | `test/features/forge/presentation/formats_test.dart` | `printNote` paysage / portrait / off ; `duplexEdgeLabel` |
 | `settings_panel.dart` | widget | `test/features/forge/presentation/forge_page_test.dart` | note affichée |
 | `mobile_formats.dart` | présentation | `test/features/forge/presentation/mobile/mobile_formats_test.dart` | `duplexNote` selon papier ; libellés |
@@ -268,7 +270,7 @@ Feature: Réglages — sens de retournement
 | AC | Contrat UI | Scénarios BDD | Tests unitaires | Code | Preuves |
 |----|------------|---------------|-----------------|------|---------|
 | AC-1 | — | domaine 1–4 | `print_planner_test.dart` | `print_planner.dart` | à coller (P6) |
-| AC-2 | — | domaine 5 | `print_settings_test.dart` | `print_settings.dart`, `print_planner.dart` | à coller (P6) |
+| AC-2 | — | domaine 5 | `print_planner_test.dart` | `print_settings.dart`, `print_planner.dart` | à coller (P6) |
 | AC-3 | Réglages desktop | présentation 1 | `formats_test.dart`, `forge_page_test.dart` | `formats.dart`, `settings_panel.dart` | à coller (P6) |
 | AC-4 | Réglages mobile | présentation 2–3 | `mobile_formats_test.dart`, `mobile_settings_test.dart` | `mobile_formats.dart`, `mobile_keys.dart`, `mobile_settings_screen.dart` | à coller (P6) |
 
@@ -287,21 +289,39 @@ Feature: Réglages — sens de retournement
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
+- [x] `dart format .`
+- [x] `flutter analyze`
+- [x] `flutter test`
 - [x] Design canonique figé (motifs existants réutilisés, cf. tableau)
-- [ ] QA exécutée
+- [x] QA exécutée
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-09-13 | GO | aucun — 4/4 AC, 523 tests verts, analyze clean, build macOS vert (codes de sortie 0/0/0/0) ; l’alignement physique reste à confirmer par le protocole ci-dessous | `3da864b` |
 
 ### Preuves collées
 
-À coller en P6.
+```
+$ dart format . ; echo $?
+Formatted 219 files (0 changed) in 0.64 seconds.
+0
+$ flutter analyze ; echo $?
+No issues found! (ran in 4.1s)
+0
+$ flutter test --timeout 60s ; echo $?
+00:10 +523: All tests passed!
+0
+$ flutter build macos --debug ; echo $?
+✓ Built build/macos/Build/Products/Debug/proxyforge.app
+0
+```
+
+Rouge attesté avant l'implémentation : quatre fichiers de test ne compilaient
+plus (`FlipHinge`, `PrintPlanner.hinge`, signatures `printNote` /
+`duplexNote`, `MobileKeys.rowDuplexEdge`) et `forge_page_test` « AC-6 -
+Settings panel opens » échouait sur la note — `+43 -5` sur la passe ciblée.
 
 ## Hors scope
 
