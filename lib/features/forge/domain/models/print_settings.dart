@@ -37,7 +37,26 @@ enum Bleed {
 
 /// Recto-verso : désactivé (chaque face occupe un emplacement) ou pages
 /// entrelacées recto / verso, le verso en miroir autour du bord de pliage.
+/// « Bord long » / « court » désignent un bord **de la feuille** : l'axe du
+/// miroir en découle via [FlipHinge] (FT-055), il n'est donc pas le même en
+/// portrait et en paysage.
 enum Duplex { off, longEdge, shortEdge }
+
+/// Charnière du retournement recto-verso (FT-055) : le bord de la feuille
+/// autour duquel l'imprimante la retourne. Retourner la feuille revient à
+/// faire le miroir de la grille par rapport à cet axe — la page des rectos,
+/// elle, ne change jamais.
+enum FlipHinge {
+  /// Bord haut/bas : la feuille se retourne comme un calendrier, le dos de la
+  /// carte dont le recto est en (c, r) va en (c, R − 1 − r).
+  horizontal,
+
+  /// Bord gauche/droite : la feuille se retourne comme un livre, le dos de la
+  /// carte dont le recto est en (c, r) va en (C − 1 − c, r).
+  vertical;
+
+  bool get mirrorsColumns => this == vertical;
+}
 
 /// Où tracer les traits de coupe : au recto seulement (défaut : on découpe
 /// côté image), au verso seulement (recto propre — sans page verso, sur

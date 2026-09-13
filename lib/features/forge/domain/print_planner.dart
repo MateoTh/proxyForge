@@ -27,6 +27,20 @@ class PrintPlanner {
   /// Tolérance de dédoublonnage des traits (deux bords de carte confondus).
   static const double _epsilon = 1e-6;
 
+  /// Charnière du retournement (FT-055) : « bord long » et « bord court »
+  /// désignent un bord **de la feuille**, et ce bord n'est pas sur le même axe
+  /// selon l'orientation. Paysage : le grand côté est horizontal, donc bord
+  /// long = charnière haut/bas ; portrait : l'inverse. Rend `null` sans
+  /// recto-verso.
+  static FlipHinge? hinge(PageOrientation orientation, Duplex duplex) {
+    final landscape = orientation == PageOrientation.landscape;
+    return switch (duplex) {
+      Duplex.off => null,
+      Duplex.longEdge => landscape ? FlipHinge.horizontal : FlipHinge.vertical,
+      Duplex.shortEdge => landscape ? FlipHinge.vertical : FlipHinge.horizontal,
+    };
+  }
+
   /// [orientation] force le sens de la page ; sinon celle qui place le plus
   /// de cartes, portrait à égalité. Les papiers qui se coupent en deux (A3,
   /// Tabloid — FT-016) sont composés de deux demi-feuilles mises en page comme
@@ -239,23 +253,25 @@ class PrintPlanner {
     label: label,
   );
 
-  /// Pages entrelacées recto, verso ; le verso est le miroir du recto :
-  /// colonnes pour « bord long » (livre), lignes pour « court » (calendrier). Sans image de dos (FT-015), les exemplaires à verso
-  /// sont regroupés en tête et une page verso n'est émise que pour les
-  /// planches qui en portent au moins un ; les planches suivantes sont en
-  /// simple face et portent alors leurs traits au recto. Rend les pages et le
-  /// nombre de pages de la section recto-verso.
+  /// Pages entrelacées recto, verso ; le verso est le miroir du recto par
+  /// rapport à la charnière ([hinge]) : colonnes si la feuille se retourne par
+  /// le côté, lignes si elle se retourne par le haut. Sans image de dos
+  /// (FT-015), les exemplaires à verso sont regroupés en tête et une page
+  /// verso n'est émise que pour les planches qui en portent au moins un ; les
+  /// planches suivantes sont en simple face et portent alors leurs traits au
+  /// recto. Rend les pages et le nombre de pages de la section recto-verso.
   (List<PrintPage>, int) _duplex(
     PageGrid g,
     List<_Copy> copies,
     List<CutSegment> marks,
     PrintSettings settings,
   ) {
-    // FT-040 : l'axe se définit par rapport à l'image, pas à la feuille.
-    // Bord long = la feuille se tourne comme un livre (miroir en colonnes),
-    // court = comme un calendrier (miroir en lignes), quelle que soit
-    // l'orientation de la page — c'est ce que fait un copieur par défaut.
-    final mirrorColumns = settings.duplex == Duplex.longEdge;
+    // FT-055 (annule FT-040) : l'axe suit la charnière physique, donc
+    // l'orientation de la feuille et non le libellé long / court. Le miroir
+    // porte sur la feuille entière : l'imprimante la retourne d'un bloc, pas
+    // demi-feuille par demi-feuille (FT-016).
+    final mirrorColumns =
+        hinge(g.orientation, settings.duplex)?.mirrorsColumns ?? false;
     final defaultBack = settings.backImagePath;
     final ordered = defaultBack != null
         ? copies

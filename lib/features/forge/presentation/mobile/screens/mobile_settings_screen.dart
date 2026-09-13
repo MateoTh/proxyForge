@@ -169,12 +169,35 @@ class _MobileSettingsScreenState extends State<MobileSettingsScreen> {
                 onChanged: (on) =>
                     widget.onDuplex(on ? Duplex.longEdge : Duplex.off),
               ),
+              // FT-055 : le sens du retournement n'a de sens qu'en
+              // recto-verso ; sans lui, la rangée disparaît.
+              if (duplexOn)
+                MobileNavRow(
+                  key: MobileKeys.rowDuplexEdge,
+                  icon: ForgeIcons.dfc,
+                  label: duplexEdgeRowLabel,
+                  value: duplexEdgeLabel(print.duplex),
+                  onTap: () => showMobileOptionSheet<Duplex>(
+                    context,
+                    title: duplexEdgeRowLabel,
+                    selected: print.duplex,
+                    options: [
+                      for (final d in const [Duplex.longEdge, Duplex.shortEdge])
+                        SheetOption(
+                          d,
+                          duplexEdgeLabel(d),
+                          key: MobileKeys.duplexEdgeOption(d),
+                        ),
+                    ],
+                    onSelect: widget.onDuplex,
+                  ),
+                ),
             ],
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 2),
             child: Text(
-              duplexNote(print.duplex),
+              duplexNote(print),
               style: ForgeText.ui(12.5, color: c.fg4, height: 1.5),
             ),
           ),

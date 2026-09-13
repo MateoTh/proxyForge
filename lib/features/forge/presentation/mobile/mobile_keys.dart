@@ -48,6 +48,7 @@ abstract final class MobileKeys {
   static const rowPaper = Key('mobile.settings.paper');
   static const rowBleed = Key('mobile.settings.bleed');
   static const duplexSwitch = Key('mobile.settings.duplex');
+  static const rowDuplexEdge = Key('mobile.settings.duplexEdge');
   static const backTileNone = Key('mobile.settings.back.none');
   static const backTileCustom = Key('mobile.settings.back.custom');
   static const clearCacheButton = Key('mobile.settings.clearCache');
@@ -60,6 +61,8 @@ abstract final class MobileKeys {
       Key('mobile.settings.paper.${paper.name}');
   static Key bleedOption(Bleed bleed) =>
       Key('mobile.settings.bleed.${bleed.name}');
+  static Key duplexEdgeOption(Duplex duplex) =>
+      Key('mobile.settings.duplexEdge.${duplex.name}');
 
   // FT-048 — Jetons
   static const tokensBack = Key('mobile.tokens.back');

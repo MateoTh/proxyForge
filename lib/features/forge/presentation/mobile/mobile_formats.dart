@@ -183,13 +183,11 @@ const String upscaleGroupTitle = 'UPSCALE';
 const String paperRowLabel = 'Papier';
 const String bleedRowLabel = 'Fond perdu';
 const String duplexRowLabel = 'Recto-verso';
+const String duplexEdgeRowLabel = 'Sens de retournement';
 const String outputDirRowLabel = 'Enregistrer les PDF dans';
 const String cacheRowLabel = 'Images Scryfall';
 const String clearCacheLabel = 'Vider';
 const String cacheUnknownLabel = 'Inconnu';
-const String duplexOnNote =
-    'Les versos sont imprimés sur la page suivante, en miroir horizontal '
-    'pour l’alignement.';
 const String mobileUpscaleSettingsLead =
     'Indisponible sur mobile. Les images sont imprimées en ';
 const String mobileUpscaleSettingsTail =
@@ -198,9 +196,12 @@ const String mobileUpscaleSettingsTail =
 /// « 3 mm », « 0 mm ».
 String bleedValueLabel(Bleed bleed) => '${bleed.mm.toInt()} mm';
 
-/// Note du groupe Impression : recto-verso (miroir) ou désactivé.
-String duplexNote(Duplex duplex) =>
-    duplex == Duplex.off ? backImageHelpNoDuplex : duplexOnNote;
+/// Note du groupe Impression : l'axe du miroir appliqué au papier courant
+/// (FT-055), ou l'absence de verso.
+String duplexNote(PrintSettings print) {
+  final phrase = duplexFlipPhrase(print);
+  return phrase == null ? backImageHelpNoDuplex : '$phrase.';
+}
 
 /// Deux derniers segments du dossier de sortie (« Documents/proxyforge »).
 String outputDirLabel(String path) {

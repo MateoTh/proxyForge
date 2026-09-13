@@ -90,12 +90,17 @@ String outputSegmentLabel(OutputKind output) => switch (output) {
 String bleedLabel(Bleed bleed) =>
     bleed == Bleed.mm3 ? '3 mm' : '${bleed.mm.toInt()}';
 
-/// « court » : libellé de la maquette (largeur du segmenté), l'aide explicite.
+/// « court » : libellé de la maquette (largeur du segmenté), la note explicite.
 String duplexLabel(Duplex duplex) => switch (duplex) {
   Duplex.off => 'Désactivé',
   Duplex.longEdge => 'Bord long',
   Duplex.shortEdge => 'court',
 };
+
+/// Libellé complet du bord (FT-055), là où la largeur n'est pas contrainte :
+/// note du groupe Impression, rangée et feuille d'options du mobile.
+String duplexEdgeLabel(Duplex duplex) =>
+    duplex == Duplex.shortEdge ? 'Bord court' : 'Bord long';
 
 /// Libellés courts (quatre segments dans la rangée ; la maquette FT-012 en
 /// avait trois : « Au verso · Deux faces · Aucun » — pivot du 2026-09-09).
@@ -109,9 +114,6 @@ String cutMarksLabel(CutMarks cutMarks) => switch (cutMarks) {
 const String outputHelp =
     'Le ZIP réunit une image par exemplaire ; le PDF s’imprime à 100 % '
     'sans autre outil.';
-const String duplexHelp =
-    'Désactivé : le verso occupe l’emplacement suivant. Bord long : la '
-    'feuille se tourne comme un livre ; court : comme un calendrier.';
 const String cutMarksHelp =
     'Recto : on découpe côté image. Verso : recto propre, on découpe côté dos.';
 
@@ -138,16 +140,35 @@ const String backNoneLabel = 'Aucune';
 const String backCustomLabel = 'Personnalisée';
 const String backCustomPickLabel = 'Personnalisée…';
 
+/// Phrase du recto-verso (FT-055), sans point final : l'axe **réellement**
+/// appliqué au papier courant, puisque « bord long » ne tombe pas sur le même
+/// côté en portrait et en paysage. Rend `null` sans recto-verso — chaque
+/// plateforme a sa propre phrase pour ce cas.
+String? duplexFlipPhrase(PrintSettings print) {
+  final hinge = PrintPlanner.hinge(
+    PrintPlanner.grid(print.paper, print.bleed).orientation,
+    print.duplex,
+  );
+  if (hinge == null) return null;
+  final edge = duplexEdgeLabel(print.duplex);
+  return switch (hinge) {
+    FlipHinge.horizontal =>
+      '$edge : retournement par le haut (calendrier), versos en miroir '
+          'haut/bas',
+    FlipHinge.vertical =>
+      '$edge : retournement par le côté (livre), versos en miroir '
+          'gauche/droite',
+  };
+}
+
 /// Note unique du groupe Impression : recto-verso, puis traits de coupe
 /// (« Désactivé » seul quand il n'y a pas de recto-verso).
-String printNote(Duplex duplex, CutMarks cutMarks) {
-  final duplexPart = switch (duplex) {
-    Duplex.off => 'Désactivé : le verso occupe l’emplacement suivant.',
-    Duplex.longEdge => 'Bord long : la feuille se tourne comme un livre',
-    Duplex.shortEdge => 'Bord court : la feuille se tourne comme un calendrier',
-  };
-  if (duplex == Duplex.off) return duplexPart;
-  final cutPart = switch (cutMarks) {
+String printNote(PrintSettings print) {
+  final duplexPart = duplexFlipPhrase(print);
+  if (duplexPart == null) {
+    return 'Désactivé : le verso occupe l’emplacement suivant.';
+  }
+  final cutPart = switch (print.cutMarks) {
     CutMarks.front => 'Recto : on découpe côté image.',
     CutMarks.back => 'Verso : recto propre, on découpe côté dos.',
     CutMarks.both => 'Les deux : traits sur chaque face.',

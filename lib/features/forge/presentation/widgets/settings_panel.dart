@@ -237,7 +237,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
                 onChanged: widget.onCutMarks,
               ),
             ),
-            _Note(printNote(print.duplex, print.cutMarks)),
+            _Note(printNote(print)),
           ],
         ),
       ),

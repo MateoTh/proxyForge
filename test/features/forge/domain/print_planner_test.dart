@@ -349,61 +349,52 @@ void main() {
       expect(plan.duplexPageCount, 2);
     });
 
-    test(
-      'FT-055 AC-1 - Portrait sheet: long edge mirrors columns, short edge rows',
-      () {
-        final (entries, resolved) = deck(10, dfcAt: 0);
+    test('FT-055 AC-1 - Portrait sheet: long edge mirrors columns, short edge rows', () {
+      final (entries, resolved) = deck(10, dfcAt: 0);
 
-        final long = planner.plan(
-          entries: entries,
-          resolved: resolved,
-          images: images(resolved.values),
-          settings: a4Duplex,
-        );
-        expect(long.grid.orientation, PageOrientation.portrait);
-        expect((long.grid.columns, long.grid.rows), (3, 3));
-        expect(slotAt(long.pages[1], 2, 0).imagePath, '/c/dfc-1-back.png');
+      final long = planner.plan(
+        entries: entries,
+        resolved: resolved,
+        images: images(resolved.values),
+        settings: a4Duplex,
+      );
+      expect(long.grid.orientation, PageOrientation.portrait);
+      expect((long.grid.columns, long.grid.rows), (3, 3));
+      expect(slotAt(long.pages[1], 2, 0).imagePath, '/c/dfc-1-back.png');
 
-        final short = planner.plan(
-          entries: entries,
-          resolved: resolved,
-          images: images(resolved.values),
-          settings: a4Duplex.copyWith(duplex: Duplex.shortEdge),
-        );
-        expect(slotAt(short.pages[1], 0, 2).imagePath, '/c/dfc-1-back.png');
-      },
-    );
+      final short = planner.plan(
+        entries: entries,
+        resolved: resolved,
+        images: images(resolved.values),
+        settings: a4Duplex.copyWith(duplex: Duplex.shortEdge),
+      );
+      expect(slotAt(short.pages[1], 0, 2).imagePath, '/c/dfc-1-back.png');
+    });
 
-    test(
-      'FT-055 AC-1 - Landscape sheet: long edge mirrors rows, short edge columns',
-      () {
-        final (entries, resolved) = deck(10, dfcAt: 0);
+    test('FT-055 AC-1 - Landscape sheet: long edge mirrors rows, short edge columns', () {
+      final (entries, resolved) = deck(10, dfcAt: 0);
 
-        // A4 3 mm : paysage 4 × 2. Le bord long de la feuille y est le bord
-        // haut/bas, donc la charnière est horizontale (miroir des lignes) —
-        // l'inverse du portrait, et l'inverse de FT-040.
-        final long = planner.plan(
-          entries: entries,
-          resolved: resolved,
-          images: images(resolved.values),
-          settings: a4Duplex.copyWith(bleed: Bleed.mm3),
-        );
-        expect(long.grid.orientation, PageOrientation.landscape);
-        expect((long.grid.columns, long.grid.rows), (4, 2));
-        expect(slotAt(long.pages[1], 0, 1).imagePath, '/c/dfc-1-back.png');
+      // A4 3 mm : paysage 4 × 2. Le bord long de la feuille y est le bord
+      // haut/bas, donc la charnière est horizontale (miroir des lignes) —
+      // l'inverse du portrait, et l'inverse de FT-040.
+      final long = planner.plan(
+        entries: entries,
+        resolved: resolved,
+        images: images(resolved.values),
+        settings: a4Duplex.copyWith(bleed: Bleed.mm3),
+      );
+      expect(long.grid.orientation, PageOrientation.landscape);
+      expect((long.grid.columns, long.grid.rows), (4, 2));
+      expect(slotAt(long.pages[1], 0, 1).imagePath, '/c/dfc-1-back.png');
 
-        final short = planner.plan(
-          entries: entries,
-          resolved: resolved,
-          images: images(resolved.values),
-          settings: a4Duplex.copyWith(
-            bleed: Bleed.mm3,
-            duplex: Duplex.shortEdge,
-          ),
-        );
-        expect(slotAt(short.pages[1], 3, 0).imagePath, '/c/dfc-1-back.png');
-      },
-    );
+      final short = planner.plan(
+        entries: entries,
+        resolved: resolved,
+        images: images(resolved.values),
+        settings: a4Duplex.copyWith(bleed: Bleed.mm3, duplex: Duplex.shortEdge),
+      );
+      expect(slotAt(short.pages[1], 3, 0).imagePath, '/c/dfc-1-back.png');
+    });
 
     test('FT-055 AC-1 - The front pages never change with the flip axis', () {
       final (entries, resolved) = deck(10, dfcAt: 0);
