@@ -1,7 +1,7 @@
 ---
 id: FT-055
 title: "Recto-verso : choix du sens de retournement + axe du miroir déduit de la charnière physique"
-status: active
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-040 (axe du miroir), FT-032 (note Impression), FT-047 (Réglages mo
 created: 2026-09-13
 updated: 2026-09-13
 started: 2026-09-13
-completed:
+completed: 2026-09-13
 sdd_pipeline: proxyforge-sdd
-phase: P6
+phase: P7
 ---
 
 # FT-055 : Sens de retournement recto-verso choisi, axe déduit de la charnière

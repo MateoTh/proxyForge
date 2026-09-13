@@ -90,7 +90,8 @@ besoin, pas plus.
   (orientation qui place le plus de cartes ; A3 = deux A4 côte à côte, 2 × (3 × 3) = 18, trait central pour l'imprimeur — FT-016) ; fond
   perdu réglable 0–3 mm rendu par la couleur de bordure Scryfall sous
   l'image ; recto-verso désactivé / bord long / bord court, pages
-  entrelacées, verso miroir ; dos = image de l'utilisateur sinon vide ;
+  entrelacées, verso miroir **autour de la charnière physique** (l'axe dépend
+  de l'orientation de la feuille — FT-055) ; dos = image de l'utilisateur sinon vide ;
   traits de coupe verso / deux faces / aucun. Dépendance **`image` seule**
   (écrivain PDF maison, pas de package `pdf`). Référence mesurée :
   `refs/print-layout/`. Livré : FT-010 (moteur pur), FT-011 (écrivain PDF
@@ -210,6 +211,7 @@ Entitlement macOS `network.client`. Rien d'autre sans spec.
 | Progression de l'upscale (`UpscaleProcess.progress`, stderr parsé, `UpscaleProgress`, compteur + barre par carte) | FT-014 |
 | Planches recto-verso minimales (DFC regroupées, page verso seulement si nécessaire, `duplexPageCount` / `duplexPages`, détail « recto-verso p. 1–N ») | FT-015 |
 | **Deux PDF** quand le plan porte les deux sections (`PdfDocumentKind`, `PrintDocument`, `PrintPlan.documents` / `uniqueImageCount`, `<base>-recto-verso.pdf` + `<base>-recto.pdf`, `PdfCompleted.documents`, `ForgeOutcome.pdfs`, bannière C4 avec « Ouvrir » par fichier, Terminé mobile à une carte et une section Aperçu par fichier, `Sharer.shareFiles`) | FT-054 |
+| Axe du miroir recto-verso = **charnière physique** (`FlipHinge`, `PrintPlanner.hinge` : paysage → bord long = haut/bas donc miroir des lignes, portrait → l'inverse ; la page des rectos ne bouge jamais) ; sens choisi dans les Réglages (segmenté desktop, rangée « Sens de retournement » mobile) ; note d'impression calculée (`duplexFlipPhrase`) | FT-055 — annule FT-040 |
 | Feuille coupée en deux (`PaperSize.half`, `PageGrid.split`, A3 = deux A4, Tabloid = deux Letter, trait central) | FT-016 |
 | Conseil de remplissage (`SheetFill`, `PrintPlan.fill`, `ForgeWarnings.sheetFill`, section « Dernière feuille incomplète ») | FT-017 |
 | Cache persistant des images upscalées (`UpscaleCache`, `DiskUpscaleCache` par version-moteur/modèle/facteur + `pruneExcept`, `CompositeCacheInspector`) | FT-018, FT-035 |
