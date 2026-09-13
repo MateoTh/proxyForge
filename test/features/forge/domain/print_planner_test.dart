@@ -255,6 +255,35 @@ void main() {
     );
   });
 
+  group('PrintPlanner.hinge (FT-055)', () {
+    test('AC-2 - The hinge follows the sheet edge, not the label', () {
+      expect(
+        PrintPlanner.hinge(PageOrientation.portrait, Duplex.longEdge),
+        FlipHinge.vertical,
+      );
+      expect(
+        PrintPlanner.hinge(PageOrientation.portrait, Duplex.shortEdge),
+        FlipHinge.horizontal,
+      );
+      expect(
+        PrintPlanner.hinge(PageOrientation.landscape, Duplex.longEdge),
+        FlipHinge.horizontal,
+      );
+      expect(
+        PrintPlanner.hinge(PageOrientation.landscape, Duplex.shortEdge),
+        FlipHinge.vertical,
+      );
+      for (final o in PageOrientation.values) {
+        expect(PrintPlanner.hinge(o, Duplex.off), isNull);
+      }
+    });
+
+    test('AC-2 - Only a vertical hinge mirrors the columns', () {
+      expect(FlipHinge.vertical.mirrorsColumns, isTrue);
+      expect(FlipHinge.horizontal.mirrorsColumns, isFalse);
+    });
+  });
+
   group('PrintPlanner.plan — duplex', () {
     test(
       'AC-4 - Long-edge back page mirrors columns and carries the default back',
@@ -320,37 +349,78 @@ void main() {
       expect(plan.duplexPageCount, 2);
     });
 
-    test('AC-4 - Short edge mirrors rows; landscape long edge mirrors columns (FT-040)', () {
+    test(
+      'FT-055 AC-1 - Portrait sheet: long edge mirrors columns, short edge rows',
+      () {
+        final (entries, resolved) = deck(10, dfcAt: 0);
+
+        final long = planner.plan(
+          entries: entries,
+          resolved: resolved,
+          images: images(resolved.values),
+          settings: a4Duplex,
+        );
+        expect(long.grid.orientation, PageOrientation.portrait);
+        expect((long.grid.columns, long.grid.rows), (3, 3));
+        expect(slotAt(long.pages[1], 2, 0).imagePath, '/c/dfc-1-back.png');
+
+        final short = planner.plan(
+          entries: entries,
+          resolved: resolved,
+          images: images(resolved.values),
+          settings: a4Duplex.copyWith(duplex: Duplex.shortEdge),
+        );
+        expect(slotAt(short.pages[1], 0, 2).imagePath, '/c/dfc-1-back.png');
+      },
+    );
+
+    test(
+      'FT-055 AC-1 - Landscape sheet: long edge mirrors rows, short edge columns',
+      () {
+        final (entries, resolved) = deck(10, dfcAt: 0);
+
+        // A4 3 mm : paysage 4 × 2. Le bord long de la feuille y est le bord
+        // haut/bas, donc la charnière est horizontale (miroir des lignes) —
+        // l'inverse du portrait, et l'inverse de FT-040.
+        final long = planner.plan(
+          entries: entries,
+          resolved: resolved,
+          images: images(resolved.values),
+          settings: a4Duplex.copyWith(bleed: Bleed.mm3),
+        );
+        expect(long.grid.orientation, PageOrientation.landscape);
+        expect((long.grid.columns, long.grid.rows), (4, 2));
+        expect(slotAt(long.pages[1], 0, 1).imagePath, '/c/dfc-1-back.png');
+
+        final short = planner.plan(
+          entries: entries,
+          resolved: resolved,
+          images: images(resolved.values),
+          settings: a4Duplex.copyWith(
+            bleed: Bleed.mm3,
+            duplex: Duplex.shortEdge,
+          ),
+        );
+        expect(slotAt(short.pages[1], 3, 0).imagePath, '/c/dfc-1-back.png');
+      },
+    );
+
+    test('FT-055 AC-1 - The front pages never change with the flip axis', () {
       final (entries, resolved) = deck(10, dfcAt: 0);
+      List<(int, int, String?)> fronts(Duplex duplex) {
+        final plan = planner.plan(
+          entries: entries,
+          resolved: resolved,
+          images: images(resolved.values),
+          settings: a4Duplex.copyWith(bleed: Bleed.mm3, duplex: duplex),
+        );
+        return [
+          for (final page in plan.pages.where((p) => p.side == PageSide.front))
+            for (final s in page.slots) (s.column, s.row, s.imagePath),
+        ];
+      }
 
-      final short = planner.plan(
-        entries: entries,
-        resolved: resolved,
-        images: images(resolved.values),
-        settings: a4Duplex.copyWith(duplex: Duplex.shortEdge),
-      );
-      expect(slotAt(short.pages[1], 0, 2).imagePath, '/c/dfc-1-back.png');
-
-      final landscape = planner.plan(
-        entries: entries,
-        resolved: resolved,
-        images: images(resolved.values),
-        settings: a4Duplex.copyWith(bleed: Bleed.mm3),
-      );
-      expect(landscape.grid.orientation, PageOrientation.landscape);
-      expect((landscape.grid.columns, landscape.grid.rows), (4, 2));
-      expect(slotAt(landscape.pages[1], 3, 0).imagePath, '/c/dfc-1-back.png');
-
-      final landscapeShort = planner.plan(
-        entries: entries,
-        resolved: resolved,
-        images: images(resolved.values),
-        settings: a4Duplex.copyWith(bleed: Bleed.mm3, duplex: Duplex.shortEdge),
-      );
-      expect(
-        slotAt(landscapeShort.pages[1], 0, 1).imagePath,
-        '/c/dfc-1-back.png',
-      );
+      expect(fronts(Duplex.shortEdge), fronts(Duplex.longEdge));
     });
   });
 
@@ -491,12 +561,14 @@ void main() {
       final front = plan.pages[0];
       expect(slotAt(front, 0, 0).bleedColor, BorderColor.white);
       expect(slotAt(front, 1, 0).bleedColor, BorderColor.black);
-      // A3 paysage, bord long : comme un livre, miroir en colonnes (FT-040).
+      // A3 paysage 6 × 3, bord long : la charnière est le bord haut/bas,
+      // miroir en lignes (FT-055). La feuille entière est retournée, pas
+      // chacune de ses deux moitiés (FT-016).
       final back = plan.pages[1];
-      expect(slotAt(back, 5, 0).imagePath, '/b.png');
-      expect(slotAt(back, 5, 0).bleedColor, BorderColor.black);
-      expect(slotAt(back, 4, 0).imagePath, '/c/dfc-1-back.png');
-      expect(slotAt(back, 4, 0).bleedColor, BorderColor.black);
+      expect(slotAt(back, 0, 2).imagePath, '/b.png');
+      expect(slotAt(back, 0, 2).bleedColor, BorderColor.black);
+      expect(slotAt(back, 1, 2).imagePath, '/c/dfc-1-back.png');
+      expect(slotAt(back, 1, 2).bleedColor, BorderColor.black);
     });
   });
 

@@ -281,15 +281,26 @@ void main() {
       expect(bleedValueLabel(Bleed.mm3), '3 mm');
     });
 
-    test('AC-7 - duplexNote', () {
+    test('FT-055 AC-4 - duplexNote states the axis of the current paper', () {
+      const a4 = PrintSettings(paper: PaperSize.a4);
       expect(
-        duplexNote(Duplex.longEdge),
-        'Les versos sont imprimés sur la page suivante, en miroir horizontal '
-        'pour l’alignement.',
+        duplexNote(a4),
+        'Bord long : retournement par le côté (livre), versos en miroir '
+        'gauche/droite.',
       );
-      expect(duplexNote(Duplex.shortEdge), duplexNote(Duplex.longEdge));
       expect(
-        duplexNote(Duplex.off),
+        duplexNote(a4.copyWith(duplex: Duplex.shortEdge)),
+        'Bord court : retournement par le haut (calendrier), versos en miroir '
+        'haut/bas.',
+      );
+      // A3 : paysage, les axes s'échangent.
+      expect(
+        duplexNote(const PrintSettings()),
+        'Bord long : retournement par le haut (calendrier), versos en miroir '
+        'haut/bas.',
+      );
+      expect(
+        duplexNote(a4.copyWith(duplex: Duplex.off)),
         'Sans recto-verso, aucun verso n’est imprimé.',
       );
     });

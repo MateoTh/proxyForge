@@ -12,6 +12,7 @@ import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
 import 'package:proxyforge/features/forge/presentation/formats.dart';
 import 'package:proxyforge/features/forge/presentation/mobile/mobile_forge_page.dart';
+import 'package:proxyforge/features/forge/presentation/mobile/mobile_formats.dart';
 import 'package:proxyforge/features/forge/presentation/mobile/mobile_keys.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_theme.dart';
 
@@ -160,14 +161,33 @@ void main() {
             .value,
         isTrue,
       );
-      expect(
-        find.textContaining('Les versos sont imprimés sur la page suivante'),
-        findsOneWidget,
-      );
+      expect(find.text(duplexNote(_settings.print)), findsOneWidget);
 
       await tester.tap(find.byKey(MobileKeys.duplexSwitch));
       verify(() => cubit.setDuplex(Duplex.off)).called(1);
     });
+
+    testWidgets(
+      'FT-055 AC-4 - The flip-edge row opens a sheet and picks the edge',
+      (tester) async {
+        final cubit = await _pump(tester, _open);
+
+        expect(find.text(duplexEdgeRowLabel), findsOneWidget);
+        expect(find.text('Bord long'), findsOneWidget);
+
+        await tester.tap(find.byKey(MobileKeys.rowDuplexEdge));
+        await _settle(tester);
+        expect(
+          find.byKey(MobileKeys.duplexEdgeOption(Duplex.longEdge)),
+          findsOneWidget,
+        );
+        await tester.tap(
+          find.byKey(MobileKeys.duplexEdgeOption(Duplex.shortEdge)),
+        );
+        await _settle(tester);
+        verify(() => cubit.setDuplex(Duplex.shortEdge)).called(1);
+      },
+    );
 
     testWidgets('AC-2 - Duplex off: switch off, note, re-enable to long edge', (
       tester,
@@ -181,6 +201,11 @@ void main() {
         isFalse,
       );
       expect(find.text(backImageHelpNoDuplex), findsOneWidget);
+      expect(
+        find.byKey(MobileKeys.rowDuplexEdge),
+        findsNothing,
+        reason: 'FT-055 : pas de sens de retournement sans recto-verso',
+      );
 
       await tester.tap(find.byKey(MobileKeys.duplexSwitch));
       verify(() => cubit.setDuplex(Duplex.longEdge)).called(1);

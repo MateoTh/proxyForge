@@ -345,36 +345,49 @@ void main() {
   });
 
   group('Réglages v2 (FT-032)', () {
-    test('FT-040 - duplexHelp describes the flip as book or calendar', () {
-      expect(
-        duplexHelp,
-        'Désactivé : le verso occupe l’emplacement suivant. Bord long : la '
-        'feuille se tourne comme un livre ; court : comme un calendrier.',
-      );
+    test('FT-055 AC-3 - duplexEdgeLabel spells both edges out', () {
+      expect(duplexEdgeLabel(Duplex.longEdge), 'Bord long');
+      expect(duplexEdgeLabel(Duplex.shortEdge), 'Bord court');
     });
 
-    test('AC-4 - printNote combines duplex and cut marks', () {
-      expect(
-        printNote(Duplex.longEdge, CutMarks.front),
-        'Bord long : la feuille se tourne comme un livre · Recto : on découpe côté image.',
-      );
-      expect(
-        printNote(Duplex.off, CutMarks.front),
-        'Désactivé : le verso occupe l’emplacement suivant.',
-      );
-      expect(
-        printNote(Duplex.shortEdge, CutMarks.back),
-        'Bord court : la feuille se tourne comme un calendrier · Verso : recto propre, on découpe côté dos.',
-      );
-      expect(
-        printNote(Duplex.longEdge, CutMarks.both),
-        'Bord long : la feuille se tourne comme un livre · Les deux : traits sur chaque face.',
-      );
-      expect(
-        printNote(Duplex.longEdge, CutMarks.none),
-        'Bord long : la feuille se tourne comme un livre · Aucun trait de coupe.',
-      );
-    });
+    test(
+      'FT-055 AC-3 - printNote states the axis applied to the current paper',
+      () {
+        // A3 à 1 mm : paysage, donc le bord long est le bord haut/bas.
+        const a3 = PrintSettings();
+        expect(
+          printNote(a3),
+          'Bord long : retournement par le haut (calendrier), versos en '
+          'miroir haut/bas · Recto : on découpe côté image.',
+        );
+        expect(
+          printNote(
+            a3.copyWith(duplex: Duplex.shortEdge, cutMarks: CutMarks.back),
+          ),
+          'Bord court : retournement par le côté (livre), versos en miroir '
+          'gauche/droite · Verso : recto propre, on découpe côté dos.',
+        );
+
+        // A4 à 1 mm : portrait, le bord long est le bord gauche/droite.
+        const a4 = PrintSettings(paper: PaperSize.a4);
+        expect(
+          printNote(a4.copyWith(cutMarks: CutMarks.both)),
+          'Bord long : retournement par le côté (livre), versos en miroir '
+          'gauche/droite · Les deux : traits sur chaque face.',
+        );
+        expect(
+          printNote(
+            a4.copyWith(duplex: Duplex.shortEdge, cutMarks: CutMarks.none),
+          ),
+          'Bord court : retournement par le haut (calendrier), versos en '
+          'miroir haut/bas · Aucun trait de coupe.',
+        );
+        expect(
+          printNote(a4.copyWith(duplex: Duplex.off)),
+          'Désactivé : le verso occupe l’emplacement suivant.',
+        );
+      },
+    );
 
     test('AC-4 - backNote priority: ZIP, duplex off, custom, preset, none', () {
       expect(

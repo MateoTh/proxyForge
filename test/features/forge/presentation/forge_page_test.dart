@@ -872,7 +872,8 @@ void main() {
       'Recto',
       'Verso',
       'Aucun',
-      'Bord long : la feuille se tourne comme un livre · Recto : on découpe côté image.',
+      'Bord long : retournement par le haut (calendrier), versos en miroir '
+          'haut/bas · Recto : on découpe côté image.',
       'DOS DE CARTE',
       'Aucune',
       'Classique',
