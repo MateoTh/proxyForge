@@ -731,6 +731,58 @@ void main() {
       }
     });
 
+    test('AC-1 - The four corner marks survive either flip of the sheet', () {
+      // C'est la propriété dont vit le geste de l'imprimeur : il découpe un
+      // angle et, la machine calée, les deux faces tombent sur le même trait.
+      // La grille étant centrée, le jeu des repères est invariant par le
+      // miroir haut/bas comme par le miroir gauche/droite — les deux
+      // charnières de FT-055. Comparaison au micron : les deux chemins de
+      // calcul ne donnent pas le même dernier bit.
+      String key(double a, double b, double c, double d) =>
+          [a, b, c, d].map((v) => v.toStringAsFixed(6)).join('|');
+
+      Set<String> canonical(Iterable<CutSegment> marks) => {
+        for (final s in marks)
+          if (s.from.y < s.to.y || (s.from.y == s.to.y && s.from.x <= s.to.x))
+            key(s.from.x, s.from.y, s.to.x, s.to.y)
+          else
+            key(s.to.x, s.to.y, s.from.x, s.from.y),
+      };
+
+      for (final paper in PaperSize.values) {
+        for (final bleed in Bleed.values) {
+          final g = PrintPlanner.grid(paper, bleed);
+          final marks = PrintPlanner.registrationMarks(g);
+          final reason = '$paper · $bleed';
+
+          expect(
+            canonical(
+              marks.map(
+                (s) => CutSegment(
+                  PointMm(s.from.x, g.pageHeight - s.from.y),
+                  PointMm(s.to.x, g.pageHeight - s.to.y),
+                ),
+              ),
+            ),
+            canonical(marks),
+            reason: 'charnière haut/bas · $reason',
+          );
+          expect(
+            canonical(
+              marks.map(
+                (s) => CutSegment(
+                  PointMm(g.pageWidth - s.from.x, s.from.y),
+                  PointMm(g.pageWidth - s.to.x, s.to.y),
+                ),
+              ),
+            ),
+            canonical(marks),
+            reason: 'charnière gauche/droite · $reason',
+          );
+        }
+      }
+    });
+
     test('AC-2 - Every page keeps the corner marks, whatever the setting', () {
       final (entries, resolved) = deck(17, dfcAt: 5);
       List<int> counts(CutMarks cutMarks) => planner
