@@ -159,12 +159,16 @@ class NativePdfWriter implements PdfWriter {
           ..writeln('f');
       }
       final id = ids[(path, s.bleedColor.rgb)]!;
+      final w = _n(s.card.width * _k);
+      final hgt = _n(s.card.height * _k);
+      // FT-056 : un dos tête en bas est posé dans le même rectangle, ancré
+      // au coin opposé avec des axes inversés (rotation de 180° dans sa case).
+      final cm = s.upsideDown
+          ? '-$w 0 0 -$hgt ${_n(s.card.right * _k)} ${_n((h - s.card.y) * _k)} cm'
+          : '$w 0 0 $hgt ${_n(s.card.x * _k)} ${_n((h - s.card.bottom) * _k)} cm';
       b
         ..writeln('q')
-        ..writeln(
-          '${_n(s.card.width * _k)} 0 0 ${_n(s.card.height * _k)} '
-          '${_n(s.card.x * _k)} ${_n((h - s.card.bottom) * _k)} cm',
-        )
+        ..writeln(cm)
         ..writeln('/Im$id Do')
         ..writeln('Q');
     }

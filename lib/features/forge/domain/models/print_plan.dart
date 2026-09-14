@@ -144,7 +144,8 @@ class PageGrid extends Equatable {
 enum PageSide { front, back }
 
 /// Un emplacement : sa tuile (fond perdu compris), sa carte, l'image à y
-/// poser (`null` = vide : rien n'est dessiné) et la couleur du fond perdu.
+/// poser (`null` = vide : rien n'est dessiné), la couleur du fond perdu et le
+/// sens de l'image.
 class PrintSlot extends Equatable {
   const PrintSlot({
     required this.column,
@@ -153,6 +154,7 @@ class PrintSlot extends Equatable {
     required this.card,
     required this.imagePath,
     required this.bleedColor,
+    this.upsideDown = false,
   });
 
   final int column;
@@ -162,8 +164,21 @@ class PrintSlot extends Equatable {
   final String? imagePath;
   final BorderColor bleedColor;
 
+  /// Image tournée de 180° dans `card` (FT-056) : les dos d'une page verso
+  /// quand la feuille se retourne par le haut (`FlipHinge.rotatesBacks`). La
+  /// tuile de fond perdu, elle, ne tourne pas.
+  final bool upsideDown;
+
   @override
-  List<Object?> get props => [column, row, tile, card, imagePath, bleedColor];
+  List<Object?> get props => [
+    column,
+    row,
+    tile,
+    card,
+    imagePath,
+    bleedColor,
+    upsideDown,
+  ];
 }
 
 class PrintPage extends Equatable {

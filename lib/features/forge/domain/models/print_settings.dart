@@ -56,6 +56,13 @@ enum FlipHinge {
   vertical;
 
   bool get mirrorsColumns => this == vertical;
+
+  /// FT-056 : le pilote pose la page verso à l'endroit **dans la vue
+  /// retournée**. Par le haut (calendrier), cette vue est à l'envers du recto :
+  /// un dos posé à l'endroit dans le fichier ressort tête-bêche, il faut
+  /// tourner son image de 180° dans sa case. Par le côté (livre), le haut de
+  /// la feuille reste en haut : rien à tourner.
+  bool get rotatesBacks => this == horizontal;
 }
 
 /// Où tracer les traits de coupe : au recto seulement (défaut : on découpe

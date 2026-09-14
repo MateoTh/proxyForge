@@ -255,8 +255,9 @@ class PrintPlanner {
 
   /// Pages entrelacées recto, verso ; le verso est le miroir du recto par
   /// rapport à la charnière ([hinge]) : colonnes si la feuille se retourne par
-  /// le côté, lignes si elle se retourne par le haut. Sans image de dos
-  /// (FT-015), les exemplaires à verso sont regroupés en tête et une page
+  /// le côté, lignes si elle se retourne par le haut — et dans ce dernier cas
+  /// chaque image de dos est tournée de 180° dans sa case (FT-056). Sans
+  /// image de dos (FT-015), les exemplaires à verso sont regroupés en tête et une page
   /// verso n'est émise que pour les planches qui en portent au moins un ; les
   /// planches suivantes sont en simple face et portent alors leurs traits au
   /// recto. Rend les pages et le nombre de pages de la section recto-verso.
@@ -269,9 +270,11 @@ class PrintPlanner {
     // FT-055 (annule FT-040) : l'axe suit la charnière physique, donc
     // l'orientation de la feuille et non le libellé long / court. Le miroir
     // porte sur la feuille entière : l'imprimante la retourne d'un bloc, pas
-    // demi-feuille par demi-feuille (FT-016).
-    final mirrorColumns =
-        hinge(g.orientation, settings.duplex)?.mirrorsColumns ?? false;
+    // demi-feuille par demi-feuille (FT-016). FT-056 : par le haut, la vue
+    // retournée est à l'envers du recto, donc les images de dos tournent.
+    final flip = hinge(g.orientation, settings.duplex);
+    final mirrorColumns = flip?.mirrorsColumns ?? false;
+    final rotateBacks = flip?.rotatesBacks ?? false;
     final defaultBack = settings.backImagePath;
     final ordered = defaultBack != null
         ? copies
@@ -303,6 +306,7 @@ class PrintPlanner {
             mirrorColumns ? g.columns - 1 - c : c,
             mirrorColumns ? r : g.rows - 1 - r,
             back,
+            upsideDown: rotateBacks,
           ),
         );
       }
@@ -343,13 +347,20 @@ class PrintPlanner {
     return ([...duplexPages, ...simplexPages], duplexPages.length);
   }
 
-  PrintSlot _slot(PageGrid g, int column, int row, _Face face) => PrintSlot(
+  PrintSlot _slot(
+    PageGrid g,
+    int column,
+    int row,
+    _Face face, {
+    bool upsideDown = false,
+  }) => PrintSlot(
     column: column,
     row: row,
     tile: g.tile(column, row),
     card: g.card(column, row),
     imagePath: face.path,
     bleedColor: face.color,
+    upsideDown: upsideDown,
   );
 
   /// Traits aux bords de carte, du bord du bloc vers le bord de page ;

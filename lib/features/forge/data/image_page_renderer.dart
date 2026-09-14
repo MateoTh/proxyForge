@@ -11,8 +11,9 @@ typedef ReadFile = Uint8List Function(String path);
 
 /// Vignettes des pages (FT-046) : composition d'une page du plan en pixels,
 /// même logique que `NativePdfWriter._content` — tuile de fond perdu à sa
-/// couleur, image de la carte redimensionnée dans `card`, emplacement vide
-/// non dessiné —, dans un isolate.
+/// couleur, image de la carte redimensionnée dans `card` (tournée de 180° si
+/// l'emplacement est `upsideDown`, FT-056), emplacement vide non dessiné —,
+/// dans un isolate.
 class ImagePageRenderer implements PageRenderer {
   const ImagePageRenderer();
 
@@ -79,7 +80,9 @@ Uint8List renderPageBytes(
       height: h,
       interpolation: img.Interpolation.average,
     );
-    img.compositeImage(out, resized, dstX: x, dstY: y);
+    // FT-056 : dos tête en bas dans sa case, comme dans le PDF.
+    final placed = s.upsideDown ? img.copyRotate(resized, angle: 180) : resized;
+    img.compositeImage(out, placed, dstX: x, dstY: y);
   }
   return Uint8List.fromList(img.encodePng(out));
 }
