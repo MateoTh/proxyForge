@@ -12,7 +12,7 @@ updated: 2026-09-14
 started: 2026-09-14
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P6
 ---
 
 # FT-057 : Repères d'angle sur les deux faces, planche de calibrage
@@ -150,7 +150,7 @@ appui. Aucun réseau : la planche ne porte aucune image.
 
 ## Critères d'acceptation
 
-- [ ] AC-1 Repères (domaine) — `PrintPlanner.registrationMarks(grid)` rend 8
+- [x] AC-1 Repères (domaine) — `PrintPlanner.registrationMarks(grid)` rend 8
   segments : aux quatre angles extrêmes de la grille, le trait vertical qui
   joint le bord haut (ou bas) de la feuille au bord de la carte extrême, et le
   trait horizontal qui joint le bord gauche (ou droit) de la feuille au même
@@ -158,13 +158,13 @@ appui. Aucun réseau : la planche ne porte aucune image.
   `(282.5 → 297)`, horizontaux `y ∈ {14.5, 282.5}` sur `(0 → 8.5)` et
   `(411.5 → 420)`. Chacun des 8 appartient déjà au jeu complet des traits de
   marge du même papier.
-- [ ] AC-2 Planificateur — toute page porte les repères, quelle que soit la
+- [x] AC-2 Planificateur — toute page porte les repères, quelle que soit la
   face et quel que soit `CutMarks`. A3 1 mm recto-verso : `Verso` → recto 8 /
   verso 49 ; `Recto` → 49 / 8 ; `Les deux` → 49 / 49 (aucun doublon) ;
   `Aucun` → 8 / 8. A4 sans fond perdu en simplex : l'unique page porte 16
   traits avec `Recto`, 8 avec `Aucun`. Les traits de coin de carte (FT-013)
   restent pilotés par le réglage seul.
-- [ ] AC-3 Planche (domaine) — `PrintPlanner.calibrationPlan(PrintSettings)`
+- [x] AC-3 Planche (domaine) — `PrintPlanner.calibrationPlan(PrintSettings)`
   rend un plan d'une feuille : même grille que `plan` pour ces réglages,
   exactement 2 pages (`front` puis `back` étiquetée « Verso »),
   `duplexPageCount == 2`, `cardCount == 0`, un emplacement par case de la
@@ -173,24 +173,24 @@ appui. Aucun réseau : la planche ne porte aucune image.
   repères d'angle sur les deux, traits de coin sur les faces concernées).
   A3 1 mm `Verso` : 8 traits au recto, 49 au verso, traits de coin au verso
   seulement.
-- [ ] AC-4 PDF — le PDF d'une planche de calibrage compte 2 pages, ne contient
+- [x] AC-4 PDF — le PDF d'une planche de calibrage compte 2 pages, ne contient
   **aucun** objet image (`/Subtype /Image` absent, aucun opérateur `Do`),
   aucun rectangle de fond perdu (` re\nf`), porte `(Verso) Tj` une fois, et
   trace les traits attendus.
-- [ ] AC-5 Cubit — `buildCalibrationSheet()` émet `CalibrationRunning`, écrit
+- [x] AC-5 Cubit — `buildCalibrationSheet()` émet `CalibrationRunning`, écrit
   `<dossier de sortie>/proxyforge-calibrage.pdf` par le port `PdfWriter` avec
   le plan de `calibrationPlan`, émet `CalibrationReady(chemin)` puis ouvre le
   fichier (`FileRevealer.open`) sur desktop, le partage
   (`Sharer.shareFiles`) quand un `Sharer` est câblé. Une exception d'écriture
   donne `CalibrationFailed(raison)`, sans ouverture ni partage. Un second
   appui pendant l'écriture est ignoré.
-- [ ] AC-6 Desktop — le groupe Impression porte un bouton « Planche de
+- [x] AC-6 Desktop — le groupe Impression porte un bouton « Planche de
   calibrage » et la légende d'état calculée ; l'appui appelle
   `buildCalibrationSheet`. Quand le recto-verso est actif, la note du groupe
   se termine par « Repères d'angle sur les deux faces. » ; recto-verso
   désactivé, elle reste « Désactivé : le verso occupe l'emplacement
   suivant. » (FT-055, inchangée).
-- [ ] AC-7 Mobile — le groupe IMPRESSION porte le même bouton et la même
+- [x] AC-7 Mobile — le groupe IMPRESSION porte le même bouton et la même
   légende ; l'appui appelle `buildCalibrationSheet`.
 
 ## Cible de convergence
@@ -362,13 +362,13 @@ Feature: Réglages — planche de calibrage
 
 | AC | Contrat UI | Scénarios BDD | Tests unitaires | Code | Preuves |
 |----|------------|---------------|-----------------|------|---------|
-| AC-1 | — | domaine 1 | `print_planner_test.dart` | `print_planner.dart` | à coller (P6) |
-| AC-2 | — | domaine 2–3 | `print_planner_test.dart` | `print_planner.dart` | à coller (P6) |
-| AC-3 | — | domaine 4–5 | `print_planner_test.dart` | `print_planner.dart` | à coller (P6) |
-| AC-4 | — | data 1 | `native_pdf_writer_test.dart` | `native_pdf_writer.dart` (inchangé) | à coller (P6) |
-| AC-5 | — | présentation 1–3 | `forge_cubit_test.dart`, `output_path_test.dart` | `forge_cubit.dart`, `forge_state.dart`, `output_path.dart`, racines de composition | à coller (P6) |
-| AC-6 | Réglages desktop | présentation 4 | `forge_page_test.dart`, `formats_test.dart` | `settings_panel.dart`, `forge_page.dart`, `formats.dart` | à coller (P6) |
-| AC-7 | Réglages mobile | présentation 5 | `mobile_settings_test.dart` | `mobile_settings_screen.dart`, `mobile_forge_page.dart`, `mobile_keys.dart` | à coller (P6) |
+| AC-1 | — | domaine 1 | `print_planner_test.dart` | `print_planner.dart` | ci-dessous |
+| AC-2 | — | domaine 2–3 | `print_planner_test.dart` | `print_planner.dart` | ci-dessous |
+| AC-3 | — | domaine 4–5 | `print_planner_test.dart` | `print_planner.dart` | ci-dessous |
+| AC-4 | — | data 1 | `native_pdf_writer_test.dart` | `native_pdf_writer.dart` (inchangé) | ci-dessous |
+| AC-5 | — | présentation 1–3 | `forge_cubit_test.dart`, `output_path_test.dart` | `forge_cubit.dart`, `forge_state.dart`, `output_path.dart`, racines de composition | ci-dessous |
+| AC-6 | Réglages desktop | présentation 4 | `forge_page_test.dart`, `formats_test.dart` | `settings_panel.dart`, `forge_page.dart`, `formats.dart` | ci-dessous |
+| AC-7 | Réglages mobile | présentation 5 | `mobile_settings_test.dart` | `mobile_settings_screen.dart`, `mobile_forge_page.dart`, `mobile_keys.dart` | ci-dessous |
 
 ## Journal de pivot
 
@@ -386,18 +386,57 @@ Feature: Réglages — planche de calibrage
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
+- [x] `dart format .`
+- [x] `flutter analyze`
+- [x] `flutter test`
 - [x] Design canonique figé ou `N/A`
-- [ ] QA exécutée
+- [x] QA exécutée
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-09-14 | GO | aucun — 7/7 AC, 548 tests verts (547 + 1), analyze propre, build macOS vert, planche réelle rendue (codes de sortie 0/0/0/0) ; le calage physique reste à confirmer par le protocole ci-dessus | `dc406fb` |
 
+### Preuves collées
+
+```
+$ dart format . ; echo $?
+Formatted 221 files (0 changed) in 0.67 seconds.
+0
+$ flutter analyze ; echo $?
+No issues found! (ran in 4.6s)
+0
+$ flutter test --timeout 60s ; echo $?
+00:17 +548: All tests passed!
+0
+$ flutter build macos --debug ; echo $?
+✓ Built build/macos/Build/Products/Debug/proxyforge.app
+0
+```
+
+Rouge attesté avant l'implémentation : `output_path_test` ne compilait pas
+(`joinOutputPath` absent), `print_planner_test` non plus
+(`PrintPlanner.registrationMarks`, `calibrationPlan`, `calibrationFileName`),
+et les attentes FT-010 « AC-5 » / FT-015 « AC-3 » tombaient sur la face
+désormais marquée (`Expected: empty`).
+
+Preuve indépendante du code (non versionnée, scratchpad) : planche de
+calibrage A3 1 mm « traits au verso » écrite par `NativePdfWriter`, pages
+rendues par PDFKit (script Swift) :
+
+- **Recto** : quatre L noirs aux angles de la feuille, rien d'autre — 18
+  emplacements vides, 8 traits de marge, 0 trait de coin.
+- **Verso** : les mêmes quatre L, plus la grille complète (49 traits de marge,
+  trait central de demi-feuille A3) et 144 traits de coin, étiquette « Verso ».
+- Aucun objet image dans le fichier : 13,9 ko pour deux pages A3.
+- Un tirage réel aux mêmes réglages passe de 0 à 8 traits au recto ; le verso
+  reste à 49.
+
+Propriété attestée par test sur les 20 couples papier × fond perdu : le jeu
+des quatre repères est invariant par le miroir haut/bas **et** par le miroir
+gauche/droite. C'est ce qui fait que l'angle découpé se superpose à lui-même,
+quelle que soit la charnière du pilote (FT-055).
 ## Hors scope
 
 - Impression directe depuis l'app (dialogue système) : le PDF s'ouvre, c'est
