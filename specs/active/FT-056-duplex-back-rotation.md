@@ -12,7 +12,7 @@ updated: 2026-09-14
 started: 2026-09-14
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P6
 ---
 
 # FT-056 : Rotation 180° des images de dos (charnière horizontale)
@@ -130,9 +130,9 @@ existant.
 
 ## Critères d'acceptation
 
-- [ ] AC-1 Domaine — `FlipHinge.horizontal.rotatesBacks` est vrai,
+- [x] AC-1 Domaine — `FlipHinge.horizontal.rotatesBacks` est vrai,
   `FlipHinge.vertical.rotatesBacks` est faux.
-- [ ] AC-2 Planificateur — A3 1 mm paysage 6 × 3, `Bolt` puis DFC, dos par
+- [x] AC-2 Planificateur — A3 1 mm paysage 6 × 3, `Bolt` puis DFC, dos par
   défaut, `Bord long` (charnière horizontale) : **tous** les emplacements de la
   page verso sont `upsideDown`, aucun emplacement recto ne l'est ; le dos par
   défaut est toujours en (0, 2) et le verso de la DFC en (1, 2) — placement
@@ -141,13 +141,13 @@ existant.
   dos, `Bord long` non. Paire de jetons (FT-023) en charnière horizontale : le
   jeton de dos est `upsideDown`. Recto-verso désactivé : aucun emplacement
   `upsideDown`.
-- [ ] AC-3 PDF — pour un emplacement `upsideDown`, l'opérateur `cm` de son
+- [x] AC-3 PDF — pour un emplacement `upsideDown`, l'opérateur `cm` de son
   image vaut `-w 0 0 -h (x + w) (y + h)` en points (mêmes bornes que
   l'emplacement à l'endroit `w 0 0 h x y`) ; le rectangle de fond perdu (`re`)
   et les traits sont identiques à ceux d'avant. Sur le plan de test A4 1 mm
   bord long (charnière verticale), **aucun** `cm` négatif ; sur le même plan
   en `Bord court`, les trois images verso sont négatives, les trois recto non.
-- [ ] AC-4 Vignettes — `renderPageBytes` sur un emplacement `upsideDown` :
+- [x] AC-4 Vignettes — `renderPageBytes` sur un emplacement `upsideDown` :
   le pixel du coin haut-gauche de l'image source se retrouve au coin bas-droit
   de la carte, le fond perdu reste à sa place ; un emplacement à l'endroit
   garde le comportement FT-046.
@@ -280,10 +280,10 @@ Feature: renderPageBytes — vignette d'un dos tête en bas
 
 | AC | Contrat UI | Scénarios BDD | Tests unitaires | Code | Preuves |
 |----|------------|---------------|-----------------|------|---------|
-| AC-1 | — | domaine 1 | `print_settings_test.dart` | `print_settings.dart` | à coller (P6) |
-| AC-2 | — | domaine 2–6 | `print_planner_test.dart` | `print_plan.dart`, `print_planner.dart` | à coller (P6) |
-| AC-3 | — | data 1–2 | `native_pdf_writer_test.dart` | `native_pdf_writer.dart` | à coller (P6) |
-| AC-4 | — | data 3 | `image_page_renderer_test.dart` | `image_page_renderer.dart` | à coller (P6) |
+| AC-1 | — | domaine 1 | `print_settings_test.dart` | `print_settings.dart` | ci-dessous |
+| AC-2 | — | domaine 2–6 | `print_planner_test.dart` | `print_plan.dart`, `print_planner.dart` | ci-dessous |
+| AC-3 | — | data 1–2 | `native_pdf_writer_test.dart` | `native_pdf_writer.dart` | ci-dessous + rendu PDFKit |
+| AC-4 | — | data 3 | `image_page_renderer_test.dart` | `image_page_renderer.dart` | ci-dessous |
 
 ## Journal de pivot
 
@@ -299,17 +299,47 @@ Feature: renderPageBytes — vignette d'un dos tête en bas
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
+- [x] `dart format .`
+- [x] `flutter analyze`
+- [x] `flutter test`
 - [x] Design canonique figé ou `N/A`
-- [ ] QA exécutée
+- [x] QA exécutée
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-09-14 | GO | aucun — 4/4 AC, 531 tests verts (523 + 8), analyze propre, rendu PDFKit conforme (codes de sortie 0/0/0) ; l'alignement physique reste à confirmer par le protocole ci-dessous | `f04194c` |
+
+### Preuves collées
+
+```
+$ dart format . ; echo $?
+Formatted 219 files (1 changed) in 0.78 seconds.
+0
+$ flutter analyze ; echo $?
+No issues found! (ran in 4.4s)
+0
+$ flutter test --timeout 60s ; echo $?
+00:11 +531: All tests passed!
+0
+```
+
+Rouge attesté avant l'implémentation : trois fichiers de test ne compilaient
+plus (`FlipHinge.rotatesBacks`, `PrintSlot.upsideDown`) et
+`native_pdf_writer_test` « FT-056 AC-3 » échouait (`Expected: <3>, Actual:
+<6>` matrices `cm` positives en bord court).
+
+Preuve indépendante du code (non versionnée, scratchpad) : plan A3 1 mm,
+Bolt + carte recto-verso + dos par défaut, images portant un repère « HAUT »,
+PDF écrit par `NativePdfWriter`, pages rendues par PDFKit (script Swift) :
+
+- `Bord long` : recto Bolt (0,0), Norin (1,0) ; verso dos (0,2), verso Norin
+  (1,2), **tous deux tête en bas** (repère « HAUT » vers le bas de la feuille).
+  Basculement haut-bas → chaque dos retombe derrière son recto, repère en haut.
+- `Bord court` : verso dos (5,0), verso Norin (4,0), à l'endroit. Basculement
+  gauche-droite → même résultat.
+- Les deux pages recto rendues sont identiques octet pour octet (`cmp`).
 
 ## Hors scope
 
