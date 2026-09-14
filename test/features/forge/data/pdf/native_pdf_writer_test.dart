@@ -52,7 +52,11 @@ void main() {
 
   /// 2 × Bolt + 1 DFC, A4 1 mm, recto-verso bord long, dos `back.jpg` :
   /// recto [Bolt, Bolt, DFC], verso (miroir) [DFC verso, dos, dos].
-  PrintPlan plan({Bleed bleed = Bleed.mm1, String? backImage}) {
+  PrintPlan plan({
+    Bleed bleed = Bleed.mm1,
+    String? backImage,
+    Duplex duplex = Duplex.longEdge,
+  }) {
     final bolt = ResolvedCard(
       key: const CardKey('2ed-162'),
       name: 'Lightning Bolt',
@@ -82,7 +86,7 @@ void main() {
       settings: PrintSettings(
         paper: PaperSize.a4,
         bleed: bleed,
-        duplex: Duplex.longEdge,
+        duplex: duplex,
         cutMarks: CutMarks.back,
         backImagePath: backImage ?? backJpg,
       ),
@@ -204,6 +208,43 @@ void main() {
       );
     },
   );
+
+  test('FT-056 AC-3 - Backs on a horizontal hinge are drawn upside down in their cell', () async {
+    final upright = RegExp(
+      r'^[\d.]+ 0 0 [\d.]+ [\d.]+ [\d.]+ cm$',
+      multiLine: true,
+    );
+    final turned = RegExp(
+      r'^-[\d.]+ 0 0 -[\d.]+ [\d.]+ [\d.]+ cm$',
+      multiLine: true,
+    );
+    final out = p.join(dir.path, 'deck.pdf');
+
+    // A4 1 mm portrait, bord long = charnière verticale : rien ne tourne.
+    await const NativePdfWriter().write(pdfPath: out, plan: plan());
+    var text = latin1.decode(File(out).readAsBytesSync());
+    expect(count(text, upright), 6);
+    expect(count(text, turned), 0);
+
+    // Bord court = charnière horizontale : les trois versos, en ligne 2,
+    // sont posés dans le même rectangle avec la matrice inversée.
+    await const NativePdfWriter().write(
+      pdfPath: out,
+      plan: plan(duplex: Duplex.shortEdge),
+    );
+    text = latin1.decode(File(out).readAsBytesSync());
+    expect(count(text, upright), 3, reason: 'les trois rectos');
+    expect(count(text, turned), 3, reason: 'les trois versos');
+    // Recto (0,0) : carte (8.5, 14.5)-(71.5, 102.5) mm, page haute de 297.
+    expect(text, contains('178.583 0 0 249.449 24.094 551.339 cm'));
+    // Verso (0,2) : carte (8.5, 194.5)-(71.5, 282.5) mm → origine PDF
+    // (24.094, 41.102) ; l'image est ancrée au coin opposé (x + w, y + h).
+    expect(text, contains('-178.583 0 0 -249.449 202.677 290.551 cm'));
+    // Tuiles de fond perdu et emplacements : inchangés.
+    expect(count(text, RegExp(r' re\nf\b')), 6);
+    expect(count(text, RegExp(r' Do\b')), 6);
+    expect(count(text, RegExp(r' l\nS\b')), 72);
+  });
 
   test('AC-3 - Overwrites, zero bleed draws no rectangle', () async {
     final out = p.join(dir.path, 'deck.pdf');

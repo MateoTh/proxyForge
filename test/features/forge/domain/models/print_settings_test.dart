@@ -76,6 +76,16 @@ void main() {
     });
   });
 
+  group('FlipHinge (FT-056)', () {
+    test('AC-1 - Only a horizontal hinge turns the back images upside down', () {
+      // Charnière haut/bas (calendrier) : la page verso est posée à l'endroit
+      // dans la vue retournée, donc le haut d'un dos « à l'endroit » tombe sur
+      // le bord bas du recto. Charnière gauche/droite (livre) : rien à tourner.
+      expect(FlipHinge.horizontal.rotatesBacks, isTrue);
+      expect(FlipHinge.vertical.rotatesBacks, isFalse);
+    });
+  });
+
   group('ForgeSettings (FT-010)', () {
     test(
       'AC-7 (FT-053) - Output defaults to the PDF, print to PrintSettings()',

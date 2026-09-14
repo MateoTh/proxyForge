@@ -415,6 +415,161 @@ void main() {
     });
   });
 
+  group('Sens des images de dos (FT-056)', () {
+    Iterable<PrintSlot> slotsOf(PrintPlan plan, PageSide side) => [
+      for (final p in plan.pages.where((p) => p.side == side)) ...p.slots,
+    ];
+
+    test(
+      'AC-2 - Landscape long edge: every back is upside down, same cells',
+      () {
+        // A3 1 mm paysage 6 × 3, Bolt puis DFC, dos par défaut : charnière
+        // horizontale → miroir des lignes (FT-055) **et** image tournée.
+        final (entries, resolved) = deck(2, dfcAt: 1);
+        final plan = planner.plan(
+          entries: entries,
+          resolved: resolved,
+          images: images(resolved.values),
+          settings: a3Duplex,
+        );
+        expect(plan.grid.orientation, PageOrientation.landscape);
+        expect((plan.grid.columns, plan.grid.rows), (6, 3));
+
+        final back = plan.pages[1];
+        expect(back.side, PageSide.back);
+        expect(back.slots, hasLength(2));
+        expect(back.slots.every((s) => s.upsideDown), isTrue);
+        // Le placement FT-055 ne bouge pas.
+        expect(slotAt(back, 0, 2).imagePath, '/b.png');
+        expect(slotAt(back, 1, 2).imagePath, '/c/dfc-1-back.png');
+        expect(
+          slotsOf(plan, PageSide.front).any((s) => s.upsideDown),
+          isFalse,
+          reason: 'la page des rectos ne change jamais',
+        );
+      },
+    );
+
+    test('AC-2 - Landscape short edge: backs stay upright', () {
+      final (entries, resolved) = deck(2, dfcAt: 1);
+      final plan = planner.plan(
+        entries: entries,
+        resolved: resolved,
+        images: images(resolved.values),
+        settings: a3Duplex.copyWith(duplex: Duplex.shortEdge),
+      );
+      final back = plan.pages[1];
+      expect(slotAt(back, 5, 0).imagePath, '/b.png');
+      expect(slotAt(back, 4, 0).imagePath, '/c/dfc-1-back.png');
+      expect(back.slots.any((s) => s.upsideDown), isFalse);
+    });
+
+    test(
+      'AC-2 - Portrait sheet: the short edge is the one that turns the backs',
+      () {
+        final (entries, resolved) = deck(10, dfcAt: 0);
+        PrintPlan planWith(Duplex duplex) => planner.plan(
+          entries: entries,
+          resolved: resolved,
+          images: images(resolved.values),
+          settings: a4Duplex.copyWith(duplex: duplex),
+        );
+
+        final long = planWith(Duplex.longEdge);
+        expect(long.grid.orientation, PageOrientation.portrait);
+        expect(slotsOf(long, PageSide.back), isNotEmpty);
+        expect(slotsOf(long, PageSide.back).any((s) => s.upsideDown), isFalse);
+
+        final short = planWith(Duplex.shortEdge);
+        expect(
+          slotsOf(short, PageSide.back).every((s) => s.upsideDown),
+          isTrue,
+        );
+        expect(
+          slotsOf(short, PageSide.front).any((s) => s.upsideDown),
+          isFalse,
+        );
+      },
+    );
+
+    test(
+      'AC-2 - A token pair follows the rule on a horizontal hinge (FT-023)',
+      () {
+        final bolt = card('2ed-162', 'Bolt');
+        final treasure = ResolvedCard(
+          key: const CardKey('tafr-15'),
+          name: 'Treasure',
+          faces: [face(FaceSide.front)],
+          kind: CardKind.token,
+        );
+        final soldier = ResolvedCard(
+          key: const CardKey('tmkc-3'),
+          name: 'Soldier',
+          faces: [face(FaceSide.front)],
+          kind: CardKind.token,
+          borderColor: BorderColor.white,
+        );
+        final resolved = {
+          bolt.key: bolt,
+          treasure.key: treasure,
+          soldier.key: soldier,
+        };
+        final entries = [
+          entry(1, '2ed-162', 'Bolt'),
+          const DeckEntry(
+            qty: 1,
+            name: 'Treasure',
+            setCode: 'tafr',
+            number: '15',
+            back: CardRef(name: 'Soldier', setCode: 'tmkc', number: '3'),
+          ),
+        ];
+
+        // A4 1 mm portrait + bord court = charnière horizontale.
+        final plan = planner.plan(
+          entries: entries,
+          resolved: resolved,
+          images: images(resolved.values),
+          settings: a4Duplex.copyWith(
+            backImagePath: null,
+            duplex: Duplex.shortEdge,
+          ),
+        );
+        final mirrored = slotAt(plan.pages[1], 0, 2);
+        expect(mirrored.imagePath, '/c/tmkc-3.png');
+        expect(mirrored.upsideDown, isTrue);
+      },
+    );
+
+    test(
+      'AC-2 - Without duplex nothing is turned; upsideDown is part of equality',
+      () {
+        final (entries, resolved) = deck(2, dfcAt: 0);
+        final plan = planner.plan(
+          entries: entries,
+          resolved: resolved,
+          images: images(resolved.values),
+          settings: a4Simplex,
+        );
+        final slots = slotsOf(plan, PageSide.front).toList();
+        expect(slots, hasLength(3), reason: 'recto, verso DFC, S1');
+        expect(slots.any((s) => s.upsideDown), isFalse);
+
+        final upright = slots.first;
+        final turned = PrintSlot(
+          column: upright.column,
+          row: upright.row,
+          tile: upright.tile,
+          card: upright.card,
+          imagePath: upright.imagePath,
+          bleedColor: upright.bleedColor,
+          upsideDown: true,
+        );
+        expect(turned, isNot(equals(upright)));
+      },
+    );
+  });
+
   group('Cut marks', () {
     test('AC-5 - Back-only marks in the margins at the card edges', () {
       final (entries, resolved) = deck(19, dfcAt: 5);

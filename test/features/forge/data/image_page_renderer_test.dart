@@ -97,6 +97,90 @@ void main() {
     );
   });
 
+  test('FT-056 AC-4 - an upside-down slot draws its image turned by 180°', () {
+    // Source : quart haut-gauche bleu, le reste rouge.
+    Uint8List cornerPng() {
+      final im = img.Image(width: 20, height: 28);
+      img.fill(im, color: img.ColorRgb8(255, 0, 0));
+      img.fillRect(
+        im,
+        x1: 0,
+        y1: 0,
+        x2: 9,
+        y2: 13,
+        color: img.ColorRgb8(0, 0, 255),
+      );
+      return Uint8List.fromList(img.encodePng(im));
+    }
+
+    PrintSlot slot(int column, {required bool upsideDown}) => PrintSlot(
+      column: column,
+      row: 0,
+      tile: grid.tile(column, 0),
+      card: grid.card(column, 0),
+      imagePath: '/cache/corner.png',
+      bleedColor: BorderColor.black,
+      upsideDown: upsideDown,
+    );
+    final turnedPlan = PrintPlan(
+      grid: grid,
+      pages: [
+        PrintPage(
+          side: PageSide.back,
+          slots: [slot(0, upsideDown: false), slot(1, upsideDown: true)],
+          cutMarks: const [],
+        ),
+      ],
+      cardCount: 2,
+    );
+
+    final bytes = renderPageBytes(
+      turnedPlan,
+      0,
+      widthPx: 420,
+      read: (_) => cornerPng(),
+    );
+    final out = img.decodePng(bytes)!;
+    final scale = 420 / grid.pageWidth;
+    img.Pixel at(double xMm, double yMm) =>
+        out.getPixel((xMm * scale).floor(), (yMm * scale).floor());
+    bool isBlue(img.Pixel p) => p.b > 200 && p.r < 50;
+    bool isRed(img.Pixel p) => p.r > 200 && p.b < 50;
+
+    // À l'endroit : le bleu reste en haut à gauche.
+    final upright = grid.card(0, 0);
+    expect(
+      isBlue(at(upright.x + upright.width / 4, upright.y + upright.height / 4)),
+      isTrue,
+    );
+    expect(
+      isRed(
+        at(
+          upright.right - upright.width / 4,
+          upright.bottom - upright.height / 4,
+        ),
+      ),
+      isTrue,
+    );
+
+    // Tête en bas : le coin haut-gauche de la source arrive en bas à droite.
+    final turned = grid.card(1, 0);
+    expect(
+      isRed(at(turned.x + turned.width / 4, turned.y + turned.height / 4)),
+      isTrue,
+    );
+    expect(
+      isBlue(
+        at(turned.right - turned.width / 4, turned.bottom - turned.height / 4),
+      ),
+      isTrue,
+    );
+    // Le fond perdu ne tourne pas : la gouttière reste noire.
+    final tile = grid.tile(1, 0);
+    final gutter = at(tile.x + grid.bleed / 2, tile.y + tile.height / 2);
+    expect((gutter.r, gutter.g, gutter.b), (0, 0, 0));
+  });
+
   test('AC-4 - a landscape grid renders a landscape thumbnail', () {
     final landscape = PrintPlanner.grid(
       PaperSize.a4,
