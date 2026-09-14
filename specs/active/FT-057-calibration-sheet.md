@@ -96,7 +96,7 @@ Aucun écran nouveau : deux motifs déjà figés, réutilisés tels quels.
 
 | Flux / écran | Titres / copy figés | Blocs / ordre | Composants partagés | Variantes responsive | Notes |
 |--------------|---------------------|---------------|---------------------|----------------------|-------|
-| Réglages desktop · Impression | Bouton `Planche de calibrage` (icône imprimante). Note du groupe = phrase de charnière (FT-055) · traits de coupe · **`Repères d'angle sur les deux faces.`**. Légende d'état sous le bouton | Papier · Fond perdu · indication de grille · Recto-verso · Traits de coupe · **bouton + légende** · note | `ForgeSecondaryButton`, `_Note` | — | Le bouton suit le grisé du groupe (sortie ZIP seule) |
+| Réglages desktop · Impression | Bouton `Planche de calibrage` (icône imprimante). Note du groupe = phrase de charnière (FT-055) · traits de coupe · **`Repères d'angle sur les deux faces.`** — ce 3ᵉ segment n'apparaît **que** si le recto-verso est actif (sans deux faces, la phrase serait fausse ; la branche `Désactivé` de `printNote` reste mot pour mot celle de FT-055). Légende d'état sous le bouton | Papier · Fond perdu · indication de grille · Recto-verso · Traits de coupe · **bouton + légende** · note | `ForgeSecondaryButton`, `_Note` | — | Le bouton suit le grisé du groupe (sortie ZIP seule) |
 | Réglages mobile · IMPRESSION | Bouton `Planche de calibrage`, même légende d'état | Papier · Fond perdu · Recto-verso · Sens de retournement · note · **bouton + légende** | `MobileSecondaryButton` | — | Placé après la note, hors du `MobileRowGroup` (c'est une action, pas un réglage) |
 
 Légende d'état (partagée desktop / mobile, calculée — `calibrationNote`) :
@@ -186,8 +186,10 @@ appui. Aucun réseau : la planche ne porte aucune image.
   appui pendant l'écriture est ignoré.
 - [ ] AC-6 Desktop — le groupe Impression porte un bouton « Planche de
   calibrage » et la légende d'état calculée ; l'appui appelle
-  `buildCalibrationSheet`. La note du groupe se termine par « Repères d'angle
-  sur les deux faces. ».
+  `buildCalibrationSheet`. Quand le recto-verso est actif, la note du groupe
+  se termine par « Repères d'angle sur les deux faces. » ; recto-verso
+  désactivé, elle reste « Désactivé : le verso occupe l'emplacement
+  suivant. » (FT-055, inchangée).
 - [ ] AC-7 Mobile — le groupe IMPRESSION porte le même bouton et la même
   légende ; l'appui appelle `buildCalibrationSheet`.
 
