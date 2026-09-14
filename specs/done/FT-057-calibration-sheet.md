@@ -1,7 +1,7 @@
 ---
 id: FT-057
 title: "Repères d'angle sur les deux faces + planche de calibrage recto-verso"
-status: active
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-013 (traits de coupe), FT-032 (note Impression), FT-047 (Réglages 
 created: 2026-09-14
 updated: 2026-09-14
 started: 2026-09-14
-completed:
+completed: 2026-09-14
 sdd_pipeline: proxyforge-sdd
-phase: P6
+phase: P7
 ---
 
 # FT-057 : Repères d'angle sur les deux faces, planche de calibrage
@@ -70,7 +70,7 @@ spec la réalise.
 
 | Rang | Source | Référence | Notes d'usage |
 |------|--------|-----------|---------------|
-| 1 | Spec active | `specs/active/FT-057-calibration-sheet.md` | Source de vérité exécutable |
+| 1 | Spec clôturée | `specs/done/FT-057-calibration-sheet.md` | Source de vérité exécutable |
 | 2 | Demande produit | Retour d'atelier du 2026-09-14 + arbitrages utilisateur du même jour | Intention + geste de calage |
 | 3 | UX / maquette | `refs/reglages-v2/maquette/proxyforge-reglages-v2.dc.html`, `refs/mobile/proxyforge-mobile.html` | Motifs existants, réutilisés tels quels |
 | 4 | Précédent métier | FT-010 (traits de marge), FT-013 (traits de coin), FT-011 (écrivain PDF), FT-055 (hors scope « planche de calibrage ») | — |

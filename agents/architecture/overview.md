@@ -92,7 +92,9 @@ besoin, pas plus.
   l'image ; recto-verso désactivé / bord long / bord court, pages
   entrelacées, verso miroir **autour de la charnière physique** (l'axe dépend
   de l'orientation de la feuille — FT-055), images de dos tournées de 180° quand elle est horizontale (FT-056) ; dos = image de l'utilisateur sinon vide ;
-  traits de coupe verso / deux faces / aucun. Dépendance **`image` seule**
+  traits de coupe verso / deux faces / aucun, plus les
+  repères d'angle de la feuille sur toutes les pages et une planche de
+  calibrage à la demande (FT-057). Dépendance **`image` seule**
   (écrivain PDF maison, pas de package `pdf`). Référence mesurée :
   `refs/print-layout/`. Livré : FT-010 (moteur pur), FT-011 (écrivain PDF
   maison, `image` seule, JPEG q92 en isolates, `ForgeOutcome{zip, pdf}`) ;
@@ -213,6 +215,7 @@ Entitlement macOS `network.client`. Rien d'autre sans spec.
 | **Deux PDF** quand le plan porte les deux sections (`PdfDocumentKind`, `PrintDocument`, `PrintPlan.documents` / `uniqueImageCount`, `<base>-recto-verso.pdf` + `<base>-recto.pdf`, `PdfCompleted.documents`, `ForgeOutcome.pdfs`, bannière C4 avec « Ouvrir » par fichier, Terminé mobile à une carte et une section Aperçu par fichier, `Sharer.shareFiles`) | FT-054 |
 | Axe du miroir recto-verso = **charnière physique** (`FlipHinge`, `PrintPlanner.hinge` : paysage → bord long = haut/bas donc miroir des lignes, portrait → l'inverse ; la page des rectos ne bouge jamais) ; sens choisi dans les Réglages (segmenté desktop, rangée « Sens de retournement » mobile) ; note d'impression calculée (`duplexFlipPhrase`) | FT-055 — annule FT-040 |
 | Images de dos **tournées de 180°** quand la charnière est horizontale (`FlipHinge.rotatesBacks`, `PrintSlot.upsideDown`, matrice `cm` inversée dans le PDF, `copyRotate` des vignettes) : le pilote pose le verso à l'endroit dans la vue retournée, donc un dos à l'endroit dans le fichier sortait tête-bêche ; placement FT-055 conservé | FT-056 — infirme le pivot « rotation non retenue » de FT-055 |
+| **Repères d'angle** aux quatre coins de la feuille sur **toutes** les pages, quel que soit le réglage `Traits de coupe` (`PrintPlanner.registrationMarks`, injectés par `_page`) : l'imprimeur découpe un angle et mesure le décalage recto-verso ; jeu invariant par les deux charnières. **Planche de calibrage** (`PrintPlanner.calibrationPlan`, `calibrationFileName`, `ForgeCubit.buildCalibrationSheet`, `CalibrationStatus`, port `PdfWriter` sur le Cubit, `joinOutputPath` partagé) : une feuille recto-verso sans carte, aux cotes et traits du projet, ouverte (desktop) ou partagée (mobile) ; bouton « Planche de calibrage » dans le groupe Impression des deux écrans Réglages | FT-057 |
 | Feuille coupée en deux (`PaperSize.half`, `PageGrid.split`, A3 = deux A4, Tabloid = deux Letter, trait central) | FT-016 |
 | Conseil de remplissage (`SheetFill`, `PrintPlan.fill`, `ForgeWarnings.sheetFill`, section « Dernière feuille incomplète ») | FT-017 |
 | Cache persistant des images upscalées (`UpscaleCache`, `DiskUpscaleCache` par version-moteur/modèle/facteur + `pruneExcept`, `CompositeCacheInspector`) | FT-018, FT-035 |
