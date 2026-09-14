@@ -1,7 +1,7 @@
 ---
 id: FT-056
 title: "Recto-verso : rotation 180° des images de dos quand la charnière est horizontale"
-status: active
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-055 (journal de pivot « rotation 180° non retenue » — infirmé
 created: 2026-09-14
 updated: 2026-09-14
 started: 2026-09-14
-completed:
+completed: 2026-09-14
 sdd_pipeline: proxyforge-sdd
-phase: P6
+phase: P7
 ---
 
 # FT-056 : Rotation 180° des images de dos (charnière horizontale)
@@ -82,7 +82,7 @@ Fidélité à `proxyforge.py` : le script de référence ne produit **aucun PDF*
 
 | Rang | Source | Référence | Notes d'usage |
 |------|--------|-----------|---------------|
-| 1 | Spec active | `specs/active/FT-056-duplex-back-rotation.md` | Source de vérité exécutable |
+| 1 | Spec clôturée | `specs/done/FT-056-duplex-back-rotation.md` | Source de vérité exécutable |
 | 2 | Demande produit | Retour utilisateur du 2026-09-14 (impression A3 témoin, diagnostic + correction demandée) | Intention + règle géométrique |
 | 3 | Précédent métier | FT-055 (charnière), FT-011 (`cm` du PDF), FT-046 (vignettes) | Journal de pivot |
 | 4 | Refs temporaires | aucune | — |
