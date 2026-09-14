@@ -64,6 +64,7 @@ class MobileForgePage extends StatelessWidget {
         onBackImage: cubit.chooseBackImage,
         onClearBack: cubit.clearBackImage,
         onClearCache: cubit.clearCache,
+        onCalibrate: cubit.buildCalibrationSheet,
       );
     }
     switch (state.phase) {

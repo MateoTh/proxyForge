@@ -61,6 +61,8 @@ Future<ForgeCubit> buildMobileForgeCubit() async {
       textWriter: const IoTextWriter(),
       tokenResolver: tokenResolver,
     ),
+    // FT-057 : la planche de calibrage est écrite hors pipeline.
+    pdfWriter: const NativePdfWriter(),
     engineLocator: const NoEngineLocator(),
     cacheInspector: CompositeCacheInspector(
       path: cacheRoot.path,

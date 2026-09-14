@@ -37,6 +37,9 @@ abstract final class ForgeKeys {
   // FT-043
   static const settingsSkipUpscale = Key('forge.settings.skipUpscale');
 
+  // FT-057 — planche de calibrage
+  static const calibrationButton = Key('forge.settings.calibration');
+
   // FT-022 — section Jetons
   static const tokenCheckAll = Key('forge.tokens.checkAll');
   static const tokenUncheckAll = Key('forge.tokens.uncheckAll');

@@ -70,6 +70,8 @@ Future<ForgeCubit> buildForgeCubit() async {
       textWriter: const IoTextWriter(),
       tokenResolver: tokenResolver,
     ),
+    // FT-057 : la planche de calibrage est écrite hors pipeline.
+    pdfWriter: const NativePdfWriter(),
     // FT-032 : le moteur d'upscale intégré est la seule source.
     engineLocator: EngineDetector(
       probe: const IoFileProbe(),

@@ -33,6 +33,7 @@ class SettingsPanel extends StatefulWidget {
     required this.onBleed,
     required this.onDuplex,
     required this.onCutMarks,
+    required this.onCalibrate,
     required this.onChooseBackImage,
     required this.onChooseBackPreset,
     required this.onClearBackImage,
@@ -50,6 +51,9 @@ class SettingsPanel extends StatefulWidget {
   final ValueChanged<Bleed> onBleed;
   final ValueChanged<Duplex> onDuplex;
   final ValueChanged<CutMarks> onCutMarks;
+
+  /// FT-057 : écrit puis ouvre la planche de calibrage.
+  final VoidCallback onCalibrate;
   final VoidCallback onChooseBackImage;
   final ValueChanged<BackPreset> onChooseBackPreset;
   final VoidCallback onClearBackImage;
@@ -236,6 +240,22 @@ class _SettingsPanelState extends State<SettingsPanel> {
                 label: cutMarksLabel,
                 onChanged: widget.onCutMarks,
               ),
+            ),
+            // FT-057 : feuille d'essai pour caler le recto-verso de la
+            // machine avant le tirage — même bouton secondaire que « Vider
+            // le cache ».
+            Align(
+              alignment: Alignment.centerLeft,
+              child: ForgeSecondaryButton(
+                key: ForgeKeys.calibrationButton,
+                label: calibrationButtonLabel,
+                icon: ForgeIcons.printer,
+                onPressed: widget.onCalibrate,
+              ),
+            ),
+            Text(
+              calibrationNote(widget.state.calibration),
+              style: ForgeText.mono(13, color: c.fg3),
             ),
             _Note(printNote(print)),
           ],

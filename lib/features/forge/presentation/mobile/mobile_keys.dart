@@ -53,6 +53,9 @@ abstract final class MobileKeys {
   static const backTileCustom = Key('mobile.settings.back.custom');
   static const clearCacheButton = Key('mobile.settings.clearCache');
 
+  // FT-057 — planche de calibrage
+  static const calibrationButton = Key('mobile.settings.calibration');
+
   static Key settingsTab(SettingsTab tab) =>
       Key('mobile.settings.tab.${tab.name}');
   static Key backTile(BackPreset preset) =>

@@ -4,6 +4,7 @@ import 'decklist_export.dart';
 import 'decklist_parser.dart';
 import 'models/card_face.dart';
 import 'models/deck_entry.dart';
+import 'output_path.dart';
 import 'models/forge_failure.dart';
 import 'models/pdf_document.dart';
 import 'models/pdf_result.dart';
@@ -510,10 +511,6 @@ class _Run {
     ),
   };
 
-  /// Jointure sans `dart:io` : le séparateur est celui déjà présent dans
-  /// [dir] (`\` sous Windows), `/` sinon.
-  static String _join(String dir, String file) {
-    final sep = dir.contains(r'\') && !dir.contains('/') ? r'\' : '/';
-    return dir.endsWith(sep) ? '$dir$file' : '$dir$sep$file';
-  }
+  /// Jointure sans `dart:io`, partagée avec le Cubit (FT-057).
+  static String _join(String dir, String file) => joinOutputPath(dir, file);
 }

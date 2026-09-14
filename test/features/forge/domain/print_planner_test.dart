@@ -1097,15 +1097,20 @@ void main() {
         settings: noBack.copyWith(cutMarks: m),
       );
 
+      // FT-057 : la face sans traits de marge garde les 8 repères d'angle.
       final back = run(CutMarks.back);
-      expect(back.pages[0].cutMarks, isEmpty, reason: 'planche avec verso');
+      expect(back.pages[0].cutMarks, hasLength(8), reason: 'planche à verso');
       expect(back.pages[0].cornerMarks, isEmpty);
-      expect(back.pages[1].cutMarks, isNotEmpty);
-      expect(back.pages[2].cutMarks, isNotEmpty, reason: 'simple face');
+      expect(back.pages[1].cutMarks.length, greaterThan(8));
+      expect(
+        back.pages[2].cutMarks.length,
+        greaterThan(8),
+        reason: 'simple face',
+      );
       expect(back.pages[2].cornerMarks, hasLength(8));
 
       final none = run(CutMarks.none);
-      expect(none.pages.map((p) => p.cutMarks), everyElement(isEmpty));
+      expect(none.pages.map((p) => p.cutMarks.length), everyElement(8));
       expect(none.pages.map((p) => p.cornerMarks), everyElement(isEmpty));
     });
   });

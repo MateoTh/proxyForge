@@ -9,6 +9,7 @@ import '../../domain/models/forge_failure.dart';
 import '../../domain/models/forge_settings.dart';
 import '../../domain/models/card_face.dart';
 import '../../domain/models/print_plan.dart';
+import '../../domain/output_path.dart';
 import '../../domain/print_planner.dart';
 import '../../domain/models/print_settings.dart';
 import '../../domain/models/printing.dart';
@@ -22,6 +23,7 @@ import '../../domain/ports/cache_inspector.dart';
 import '../../domain/ports/card_resolver.dart';
 import '../../domain/ports/file_revealer.dart';
 import '../../domain/ports/forge_pipeline.dart';
+import '../../domain/ports/pdf_writer.dart';
 import '../../domain/ports/pickers.dart';
 import '../../domain/ports/printings_gateway.dart';
 import '../../domain/ports/sharer.dart';
@@ -51,6 +53,7 @@ class ForgeCubit extends Cubit<ForgeState> {
     required this._printingsGateway,
     required this._tokenResolver,
     required this._backImageStore,
+    required this._pdfWriter,
     required ForgeSettings initialSettings,
     this._sharer,
     this._detector = const TokenDetector(),
@@ -69,6 +72,10 @@ class ForgeCubit extends Cubit<ForgeState> {
   final PrintingsGateway _printingsGateway;
   final TokenResolver _tokenResolver;
   final BackImageStore _backImageStore;
+
+  /// FT-057 : la planche de calibrage ne passe pas par le pipeline — pas de
+  /// decklist, pas de réseau, pas d'image. Le Cubit l'écrit lui-même.
+  final PdfWriter _pdfWriter;
   final TokenDetector _detector;
   final DecklistParser _parser = const DecklistParser();
 
@@ -1115,6 +1122,37 @@ class ForgeCubit extends Cubit<ForgeState> {
   void setBackSuffix(String suffix) => emit(
     state.copyWith(settings: state.settings.copyWith(backSuffix: suffix)),
   );
+
+  /// Planche de calibrage (FT-057) : une feuille recto-verso sans carte, aux
+  /// cotes et aux repères du projet, écrite dans le dossier de sortie puis
+  /// ouverte (desktop) ou partagée (mobile). L'imprimeur l'imprime, découpe un
+  /// angle le long des repères et cale sa machine avant le tirage.
+  Future<void> buildCalibrationSheet() async {
+    if (state.calibration is CalibrationRunning) return;
+    emit(state.copyWith(calibration: const CalibrationRunning()));
+    final path = joinOutputPath(
+      state.settings.outputDir,
+      PrintPlanner.calibrationFileName,
+    );
+    try {
+      await _pdfWriter.write(
+        pdfPath: path,
+        plan: const PrintPlanner().calibrationPlan(state.settings.print),
+      );
+    } on Exception catch (e) {
+      if (isClosed) return;
+      emit(state.copyWith(calibration: CalibrationFailed('$e')));
+      return;
+    }
+    if (isClosed) return;
+    emit(state.copyWith(calibration: CalibrationReady(path)));
+    final sharer = _sharer;
+    if (sharer != null) {
+      await sharer.shareFiles([path]);
+    } else {
+      await _fileRevealer.open(path);
+    }
+  }
 
   Future<void> clearCache() async {
     await _cacheInspector.clear();

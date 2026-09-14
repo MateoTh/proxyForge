@@ -24,6 +24,10 @@ class PrintPlanner {
   /// Libellé des pages verso.
   static const String backLabel = 'Verso';
 
+  /// Nom du fichier de la planche de calibrage (FT-057), écrasé à chaque
+  /// génération : c'est un consommable d'atelier.
+  static const String calibrationFileName = 'proxyforge-calibrage.pdf';
+
   /// Tolérance de dédoublonnage des traits (deux bords de carte confondus).
   static const double _epsilon = 1e-6;
 
@@ -208,6 +212,50 @@ class PrintPlanner {
     );
   }
 
+  /// Planche de calibrage (FT-057) : **une** feuille recto-verso aux cotes et
+  /// aux traits exacts du projet, sans aucune carte. L'imprimeur l'imprime
+  /// d'abord, découpe un angle le long des repères et cale sa machine ; sans
+  /// image, elle ne coûte que les filets.
+  ///
+  /// Toujours deux pages, même sans recto-verso au projet : c'est la machine
+  /// qu'elle cale, pas le tirage — on doit pouvoir caler avant d'activer le
+  /// recto-verso. Les emplacements sont vides (`imagePath == null`) : le PDF
+  /// (FT-011) et les vignettes (FT-046) ne dessinent alors ni image ni fond
+  /// perdu.
+  PrintPlan calibrationPlan(PrintSettings settings) {
+    final g = grid(settings.paper, settings.bleed);
+    final marks = settings.cutMarks == CutMarks.none
+        ? const <CutSegment>[]
+        : _cutMarks(g);
+    final slots = [
+      for (var r = 0; r < g.rows; r++)
+        for (var c = 0; c < g.columns; c++)
+          _slot(g, c, r, const _Face(null, BorderColor.black)),
+    ];
+    return PrintPlan(
+      grid: g,
+      pages: [
+        _page(
+          g,
+          PageSide.front,
+          slots,
+          settings.cutMarks.onFront ? marks : const [],
+          corners: settings.cutMarks.onFront,
+        ),
+        _page(
+          g,
+          PageSide.back,
+          slots,
+          settings.cutMarks.onBack ? marks : const [],
+          corners: settings.cutMarks.onBack,
+          label: backLabel,
+        ),
+      ],
+      cardCount: 0,
+      duplexPageCount: 2,
+    );
+  }
+
   /// Chaque face occupe un emplacement ; les traits (sauf `none`) vont sur
   /// toutes les pages : c'est l'unique face.
   List<PrintPage> _simplex(
@@ -248,7 +296,7 @@ class PrintPlanner {
   }) => PrintPage(
     side: side,
     slots: slots,
-    cutMarks: marks,
+    cutMarks: _withRegistration(g, marks),
     cornerMarks: corners ? _cornerMarks(g, slots) : const [],
     label: label,
   );
@@ -423,6 +471,53 @@ class PrintPlanner {
     }
     return segments;
   }
+
+  /// Repères de calage aux quatre angles de la **feuille** (FT-057) : à
+  /// chaque coin extrême de la grille, le trait de marge vertical et le trait
+  /// horizontal qui s'y croisent — un L dont le sommet est le coin de la carte
+  /// extrême et dont les branches courent jusqu'aux bords de la feuille.
+  ///
+  /// L'imprimeur découpe un de ces angles et regarde de combien le verso
+  /// tombe à côté du recto : la mesure suppose de voir le **même** repère des
+  /// deux côtés, d'où leur présence sur toutes les pages, quel que soit le
+  /// réglage `CutMarks`. Ce sont exactement huit des traits de marge déjà
+  /// produits par [_cutMarks] : aucune géométrie nouvelle.
+  static List<CutSegment> registrationMarks(PageGrid g) {
+    final w = g.pageWidth;
+    final h = g.pageHeight;
+    final marks = <CutSegment>[];
+    for (final (column, row) in [
+      (0, 0),
+      (g.columns - 1, 0),
+      (0, g.rows - 1),
+      (g.columns - 1, g.rows - 1),
+    ]) {
+      final card = g.card(column, row);
+      final onLeft = column == 0;
+      final onTop = row == 0;
+      final x = onLeft ? card.x : card.right;
+      final y = onTop ? card.y : card.bottom;
+      marks
+        ..add(
+          onTop
+              ? CutSegment(PointMm(x, 0), PointMm(x, y))
+              : CutSegment(PointMm(x, y), PointMm(x, h)),
+        )
+        ..add(
+          onLeft
+              ? CutSegment(PointMm(0, y), PointMm(x, y))
+              : CutSegment(PointMm(x, y), PointMm(w, y)),
+        );
+    }
+    return marks;
+  }
+
+  /// Les repères d'angle sur toute page, sans doublon : une page qui porte
+  /// déjà le jeu complet les contient (FT-057).
+  static List<CutSegment> _withRegistration(
+    PageGrid g,
+    List<CutSegment> marks,
+  ) => [...marks, ...registrationMarks(g).where((m) => !marks.contains(m))];
 
   /// Longueur des traits de coin, sous le rayon des arrondisseurs d'angle
   /// courants (3 mm) : l'utilisateur arrondit ses coins, le trait disparaît.

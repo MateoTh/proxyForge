@@ -30,6 +30,7 @@ class MobileSettingsScreen extends StatefulWidget {
     required this.onBackImage,
     required this.onClearBack,
     required this.onClearCache,
+    required this.onCalibrate,
   });
 
   final ForgeState state;
@@ -41,6 +42,9 @@ class MobileSettingsScreen extends StatefulWidget {
   final VoidCallback onBackImage;
   final VoidCallback onClearBack;
   final VoidCallback onClearCache;
+
+  /// FT-057 : écrit puis partage la planche de calibrage.
+  final VoidCallback onCalibrate;
 
   @override
   State<MobileSettingsScreen> createState() => _MobileSettingsScreenState();
@@ -198,6 +202,26 @@ class _MobileSettingsScreenState extends State<MobileSettingsScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 2),
             child: Text(
               duplexNote(print),
+              style: ForgeText.ui(12.5, color: c.fg4, height: 1.5),
+            ),
+          ),
+          // FT-057 : action, pas réglage — donc un bouton, hors du groupe de
+          // rangées, comme « Vider le cache ».
+          Align(
+            alignment: Alignment.centerLeft,
+            child: MobileSecondaryButton(
+              key: MobileKeys.calibrationButton,
+              label: calibrationButtonLabel,
+              icon: ForgeIcons.printer,
+              height: 36,
+              horizontalPadding: 12,
+              onPressed: widget.onCalibrate,
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 2),
+            child: Text(
+              calibrationNote(widget.state.calibration),
               style: ForgeText.ui(12.5, color: c.fg4, height: 1.5),
             ),
           ),

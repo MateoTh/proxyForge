@@ -131,7 +131,11 @@ void main() {
     expect(count(text, RegExp(r' l\nS\b')), 80);
     expect(count(text, '\n1 G\n'), 1, reason: 'halo blanc, page verso');
     expect(count(text, '\n0.500 w\n'), 1, reason: 'FT-052 : halo 0,5 pt');
-    expect(count(text, '\n0.250 w\n'), 2, reason: 'marges puis coins');
+    expect(
+      count(text, '\n0.250 w\n'),
+      3,
+      reason: 'repères du recto (FT-057), puis marges et coins du verso',
+    );
     expect(
       text.lastIndexOf(' Do\n'),
       lessThan(text.indexOf('\n1 G\n')),

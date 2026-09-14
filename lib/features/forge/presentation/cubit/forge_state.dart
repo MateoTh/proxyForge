@@ -595,6 +595,40 @@ class PreviewState extends Equatable {
   ];
 }
 
+/// Planche de calibrage (FT-057) : suite du dernier appui sur le bouton.
+/// `null` tant qu'il n'a jamais été pressé.
+sealed class CalibrationStatus extends Equatable {
+  const CalibrationStatus();
+
+  @override
+  List<Object?> get props => const [];
+}
+
+/// Le PDF s'écrit.
+class CalibrationRunning extends CalibrationStatus {
+  const CalibrationRunning();
+}
+
+/// Écrit à [path], puis ouvert (desktop) ou partagé (mobile).
+class CalibrationReady extends CalibrationStatus {
+  const CalibrationReady(this.path);
+
+  final String path;
+
+  @override
+  List<Object?> get props => [path];
+}
+
+/// Écriture impossible : rien n'a été ouvert ni partagé.
+class CalibrationFailed extends CalibrationStatus {
+  const CalibrationFailed(this.reason);
+
+  final String reason;
+
+  @override
+  List<Object?> get props => [reason];
+}
+
 class ForgeState extends Equatable {
   const ForgeState({
     required this.settings,
@@ -609,6 +643,7 @@ class ForgeState extends Equatable {
     this.warnings = const ForgeWarnings(),
     this.failure,
     this.preview,
+    this.calibration,
   });
 
   final ForgePhase phase;
@@ -625,6 +660,9 @@ class ForgeState extends Equatable {
 
   /// Non nul en phase `preview`.
   final PreviewState? preview;
+
+  /// Planche de calibrage (FT-057) ; `null` tant qu'aucune n'a été demandée.
+  final CalibrationStatus? calibration;
 
   bool get hasDecklist => (input.text ?? '').trim().isNotEmpty;
 
@@ -648,6 +686,7 @@ class ForgeState extends Equatable {
     ForgeWarnings? warnings,
     Object? failure = _unset,
     Object? preview = _unset,
+    Object? calibration = _unset,
   }) {
     return ForgeState(
       phase: phase ?? this.phase,
@@ -662,6 +701,9 @@ class ForgeState extends Equatable {
       warnings: warnings ?? this.warnings,
       failure: failure == _unset ? this.failure : failure as ForgeFailure?,
       preview: preview == _unset ? this.preview : preview as PreviewState?,
+      calibration: calibration == _unset
+          ? this.calibration
+          : calibration as CalibrationStatus?,
     );
   }
 
@@ -679,5 +721,6 @@ class ForgeState extends Equatable {
     warnings,
     failure,
     preview,
+    calibration,
   ];
 }

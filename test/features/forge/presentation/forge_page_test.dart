@@ -1092,6 +1092,8 @@ void main() {
             .thenAnswer((_) async => '/img/dos-magic.jpg');
         final cubit = await openSettings(tester, h);
 
+        await tester.ensureVisible(find.byKey(ForgeKeys.backImageButton));
+        await tester.pumpAndSettle();
         await tester.tap(find.byKey(ForgeKeys.backImageButton));
         await tester.pumpAndSettle();
 
@@ -1126,6 +1128,10 @@ void main() {
       for (final p in BackPreset.values) {
         expect(find.byKey(ForgeKeys.backPreset(p)), findsOneWidget);
       }
+      await tester.ensureVisible(
+        find.byKey(ForgeKeys.backPreset(BackPreset.proxy)),
+      );
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(ForgeKeys.backPreset(BackPreset.proxy)));
       await tester.pumpAndSettle();
       expect(cubit.state.settings.print.backPreset, BackPreset.proxy);
@@ -1141,6 +1147,8 @@ void main() {
         findsNothing,
       );
 
+      await tester.ensureVisible(find.byKey(ForgeKeys.backNone));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(ForgeKeys.backNone));
       await tester.pump();
       expect(cubit.state.settings.print.backPreset, isNull);

@@ -174,8 +174,35 @@ String printNote(PrintSettings print) {
     CutMarks.both => 'Les deux : traits sur chaque face.',
     CutMarks.none => 'Aucun trait de coupe.',
   };
-  return '$duplexPart · $cutPart';
+  // FT-057 : les quatre repères d'angle sortent du réglage — ils sont sur
+  // les deux faces, toujours, pour que l'imprimeur mesure son décalage.
+  return '$duplexPart · $cutPart · $registrationMarksNote';
 }
+
+/// Dernier segment d'un chemin, quel que soit le séparateur.
+String fileNameOf(String path) {
+  final parts = path.split(RegExp(r'[\\/]')).where((s) => s.isNotEmpty);
+  return parts.isEmpty ? path : parts.last;
+}
+
+// --- Planche de calibrage (FT-057) ------------------------------------------
+
+const String registrationMarksNote = 'Repères d\u2019angle sur les deux faces.';
+
+const String calibrationButtonLabel = 'Planche de calibrage';
+
+const String calibrationHelp =
+    'Feuille d\u2019essai recto-verso, sans carte : à imprimer pour caler la '
+    'machine.';
+
+/// Légende sous le bouton, partagée desktop / mobile : ce qu'est la planche,
+/// puis ce qu'est devenue la dernière demandée.
+String calibrationNote(CalibrationStatus? status) => switch (status) {
+  null => calibrationHelp,
+  CalibrationRunning() => 'Écriture de la planche…',
+  CalibrationReady(:final path) => 'Planche écrite : ${fileNameOf(path)}',
+  CalibrationFailed(:final reason) => 'Planche impossible : $reason',
+};
 
 /// Note du groupe Dos de carte, par priorité : sortie ZIP seule, recto-verso
 /// désactivé, image personnalisée (aucune note), dos intégré, aucune.
