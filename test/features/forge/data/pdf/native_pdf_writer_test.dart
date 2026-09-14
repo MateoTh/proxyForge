@@ -126,7 +126,9 @@ void main() {
     // Traits de coupe au verso seulement : A4 1 mm 3 × 3 → 12 + 12 segments
     // de marge, plus les traits de coin intérieurs (FT-013) : 3 cartes × 8,
     // tracés deux fois (halo blanc puis noir) → 24 + 48.
-    expect(count(text, RegExp(r' l\nS\b')), 72);
+    // FT-057 : le recto, jusqu'ici vierge, porte les 4 repères d'angle de la
+    // feuille (8 segments) — ils sont sur toutes les pages, toujours.
+    expect(count(text, RegExp(r' l\nS\b')), 80);
     expect(count(text, '\n1 G\n'), 1, reason: 'halo blanc, page verso');
     expect(count(text, '\n0.500 w\n'), 1, reason: 'FT-052 : halo 0,5 pt');
     expect(count(text, '\n0.250 w\n'), 2, reason: 'marges puis coins');
@@ -243,8 +245,44 @@ void main() {
     // Tuiles de fond perdu et emplacements : inchangés.
     expect(count(text, RegExp(r' re\nf\b')), 6);
     expect(count(text, RegExp(r' Do\b')), 6);
-    expect(count(text, RegExp(r' l\nS\b')), 72);
+    expect(count(text, RegExp(r' l\nS\b')), 80);
   });
+
+  test(
+    'FT-057 AC-4 - The calibration sheet carries marks but no image at all',
+    () async {
+      final out = p.join(dir.path, 'calibrage.pdf');
+      const settings = PrintSettings(
+        paper: PaperSize.a3,
+        bleed: Bleed.mm1,
+        duplex: Duplex.longEdge,
+        cutMarks: CutMarks.back,
+      );
+      final plan = const PrintPlanner().calibrationPlan(settings);
+
+      final result = await const NativePdfWriter().write(
+        pdfPath: out,
+        plan: plan,
+      );
+      final text = latin1.decode(File(out).readAsBytesSync());
+
+      expect(result.pageCount, 2);
+      expect(count(text, RegExp(r'/Type /Page\b(?!s)')), 2);
+      // Aucune carte : ni objet image, ni pose d'image, ni fond perdu.
+      expect(text, isNot(contains('/Subtype /Image')));
+      expect(count(text, RegExp(r' Do\b')), 0);
+      expect(count(text, RegExp(r' re\nf\b')), 0);
+      expect(count(text, '(Verso) Tj'), 1);
+      // L'écrivain trace exactement ce que le plan porte : traits de marge
+      // (repères compris) et traits de coin, ces derniers deux fois (FT-013).
+      final expected = plan.pages.fold<int>(
+        0,
+        (n, page) => n + page.cutMarks.length + 2 * page.cornerMarks.length,
+      );
+      expect(expected, greaterThan(0));
+      expect(count(text, RegExp(r' l\nS\b')), expected);
+    },
+  );
 
   test('AC-3 - Overwrites, zero bleed draws no rectangle', () async {
     final out = p.join(dir.path, 'deck.pdf');

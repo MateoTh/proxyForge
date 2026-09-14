@@ -292,6 +292,25 @@ void main() {
   });
 
   group('FT-047 AC-4 — Installation', () {
+    testWidgets('FT-057 AC-7 - The print group offers the calibration sheet', (
+      tester,
+    ) async {
+      final cubit = await _pump(tester, _open);
+      when(() => cubit.buildCalibrationSheet()).thenAnswer((_) async {});
+      await _settle(tester);
+
+      expect(find.text(calibrationButtonLabel), findsOneWidget);
+      expect(find.text(calibrationNote(null)), findsOneWidget);
+
+      final button = find.byKey(MobileKeys.calibrationButton);
+      await tester.ensureVisible(button);
+      await _settle(tester);
+      await tester.tap(button);
+      await _settle(tester);
+
+      verify(() => cubit.buildCalibrationSheet()).called(1);
+    });
+
     testWidgets('AC-4 - Files, cache and upscale', (tester) async {
       final cubit = await _pump(tester, _open);
       when(cubit.clearCache).thenAnswer((_) async {});

@@ -821,6 +821,41 @@ void main() {
     expect(find.text('Modifier la decklist'), findsOneWidget);
   });
 
+  testWidgets(
+    'FT-057 AC-6 - The Impression group writes and opens a calibration sheet',
+    (tester) async {
+      await setWindow(tester);
+      final h = ForgeHarness();
+      final cubit = h.build();
+      await cubit.start();
+      await tester.pumpWidget(_app(cubit));
+      await tester.pump();
+      await tester.tap(find.text('Réglages…'));
+      await tester.pumpAndSettle();
+
+      final button = find.byKey(ForgeKeys.calibrationButton);
+      expect(button, findsOneWidget);
+      await tester.ensureVisible(button);
+      await tester.pumpAndSettle();
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+
+      verify(
+        () => h.pdfWriter.write(
+          pdfPath: '/out/proxyforge-calibrage.pdf',
+          plan: any(named: 'plan'),
+          onProgress: any(named: 'onProgress'),
+        ),
+      ).called(1);
+      verify(() => h.revealer.open('/out/proxyforge-calibrage.pdf')).called(1);
+      expect(cubit.state.calibration, isA<CalibrationReady>());
+      expect(
+        find.text('Planche écrite : proxyforge-calibrage.pdf'),
+        findsOneWidget,
+      );
+    },
+  );
+
   testWidgets('AC-6 - Settings panel opens, previews the suffix live, closes', (
     tester,
   ) async {
@@ -873,7 +908,11 @@ void main() {
       'Verso',
       'Aucun',
       'Bord long : retournement par le haut (calendrier), versos en miroir '
-          'haut/bas · Recto : on découpe côté image.',
+          'haut/bas · Recto : on découpe côté image.'
+          ' · Repères d’angle sur les deux faces.',
+      'Planche de calibrage',
+      'Feuille d’essai recto-verso, sans carte : à imprimer pour caler la '
+          'machine.',
       'DOS DE CARTE',
       'Aucune',
       'Classique',

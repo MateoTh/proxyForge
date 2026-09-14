@@ -358,14 +358,16 @@ void main() {
         expect(
           printNote(a3),
           'Bord long : retournement par le haut (calendrier), versos en '
-          'miroir haut/bas · Recto : on découpe côté image.',
+          'miroir haut/bas · Recto : on découpe côté image.'
+          ' · Repères d’angle sur les deux faces.',
         );
         expect(
           printNote(
             a3.copyWith(duplex: Duplex.shortEdge, cutMarks: CutMarks.back),
           ),
           'Bord court : retournement par le côté (livre), versos en miroir '
-          'gauche/droite · Verso : recto propre, on découpe côté dos.',
+          'gauche/droite · Verso : recto propre, on découpe côté dos.'
+          ' · Repères d’angle sur les deux faces.',
         );
 
         // A4 à 1 mm : portrait, le bord long est le bord gauche/droite.
@@ -373,14 +375,16 @@ void main() {
         expect(
           printNote(a4.copyWith(cutMarks: CutMarks.both)),
           'Bord long : retournement par le côté (livre), versos en miroir '
-          'gauche/droite · Les deux : traits sur chaque face.',
+          'gauche/droite · Les deux : traits sur chaque face.'
+          ' · Repères d’angle sur les deux faces.',
         );
         expect(
           printNote(
             a4.copyWith(duplex: Duplex.shortEdge, cutMarks: CutMarks.none),
           ),
           'Bord court : retournement par le haut (calendrier), versos en '
-          'miroir haut/bas · Aucun trait de coupe.',
+          'miroir haut/bas · Aucun trait de coupe.'
+          ' · Repères d’angle sur les deux faces.',
         );
         expect(
           printNote(a4.copyWith(duplex: Duplex.off)),
@@ -388,6 +392,36 @@ void main() {
         );
       },
     );
+
+    test('FT-057 AC-6 - calibrationNote says what the sheet is and where', () {
+      expect(calibrationButtonLabel, 'Planche de calibrage');
+      expect(
+        calibrationNote(null),
+        'Feuille d’essai recto-verso, sans carte : à imprimer pour caler la '
+        'machine.',
+      );
+      expect(
+        calibrationNote(const CalibrationRunning()),
+        'Écriture de la planche…',
+      );
+      expect(
+        calibrationNote(
+          const CalibrationReady('/out/proxyforge-calibrage.pdf'),
+        ),
+        'Planche écrite : proxyforge-calibrage.pdf',
+      );
+      expect(
+        calibrationNote(
+          const CalibrationReady(r'C:\out\proxyforge-calibrage.pdf'),
+        ),
+        'Planche écrite : proxyforge-calibrage.pdf',
+        reason: 'le nom seul, quel que soit le séparateur',
+      );
+      expect(
+        calibrationNote(const CalibrationFailed('disque plein')),
+        'Planche impossible : disque plein',
+      );
+    });
 
     test('AC-4 - backNote priority: ZIP, duplex off, custom, preset, none', () {
       expect(

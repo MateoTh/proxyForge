@@ -15,6 +15,10 @@ import 'package:proxyforge/features/forge/domain/ports/cache_inspector.dart';
 import 'package:proxyforge/features/forge/domain/ports/card_resolver.dart';
 import 'package:proxyforge/features/forge/domain/ports/file_revealer.dart';
 import 'package:proxyforge/features/forge/domain/ports/forge_pipeline.dart';
+import 'package:proxyforge/features/forge/domain/models/pdf_result.dart';
+import 'package:proxyforge/features/forge/domain/models/print_plan.dart';
+import 'package:proxyforge/features/forge/domain/print_planner.dart';
+import 'package:proxyforge/features/forge/domain/ports/pdf_writer.dart';
 import 'package:proxyforge/features/forge/domain/ports/pickers.dart';
 import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/domain/ports/back_image_store.dart';
@@ -73,6 +77,9 @@ class MockBackImageStore extends Mock implements BackImageStore {}
 /// EN-001 : port de partage mobile.
 class MockSharer extends Mock implements Sharer {}
 
+/// FT-057 : le Cubit écrit lui-même la planche de calibrage.
+class MockPdfWriter extends Mock implements PdfWriter {}
+
 const readyEngine = EngineReady(
   binaryPath: '/Applications/proxyforge.app/Contents/Helpers/upscayl-bin',
   modelsDir: '/Applications/proxyforge.app/Contents/Resources/engine/models',
@@ -116,6 +123,30 @@ class ForgeHarness {
     when(() => cache.stats()).thenAnswer((_) async => sampleCache);
     when(() => cache.clear()).thenAnswer((_) async {});
     when(() => revealer.reveal(any())).thenAnswer((_) async {});
+    when(() => revealer.open(any())).thenAnswer((_) async {});
+    // FT-057 : planche de calibrage écrite par le Cubit.
+    registerFallbackValue(
+      PrintPlan(
+        grid: PrintPlanner.grid(PaperSize.a4, Bleed.none),
+        pages: const [],
+        cardCount: 0,
+      ),
+    );
+    when(() => sharer.shareFiles(any())).thenAnswer((_) async {});
+    when(
+      () => pdfWriter.write(
+        pdfPath: any(named: 'pdfPath'),
+        plan: any(named: 'plan'),
+        onProgress: any(named: 'onProgress'),
+      ),
+    ).thenAnswer(
+      (i) async => PdfResult(
+        path: i.namedArguments[#pdfPath] as String,
+        pageCount: 2,
+        bytes: 2048,
+        duplexPages: 2,
+      ),
+    );
   }
 
   final pipeline = FakePipeline();
@@ -129,11 +160,13 @@ class ForgeHarness {
   final tokens = MockTokenResolver();
   final backs = MockBackImageStore();
   final sharer = MockSharer();
+  final pdfWriter = MockPdfWriter();
 
   /// [sharer] : `null` par défaut (desktop) ; passer `h.sharer` pour le
   /// câblage mobile (EN-001).
   ForgeCubit build({Sharer? sharer}) => ForgeCubit(
     sharer: sharer,
+    pdfWriter: pdfWriter,
     pipeline: pipeline,
     engineLocator: locator,
     cacheInspector: cache,

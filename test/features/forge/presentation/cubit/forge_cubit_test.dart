@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,6 +17,7 @@ import 'package:proxyforge/features/forge/domain/models/scryfall_error.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/print_plan.dart';
 import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
+import 'package:proxyforge/features/forge/domain/print_planner.dart';
 import 'package:proxyforge/features/forge/domain/models/engine_status.dart';
 import 'package:proxyforge/features/forge/domain/pipeline/forge_event.dart';
 import 'package:proxyforge/features/forge/domain/token_pairer.dart';
@@ -1062,6 +1064,116 @@ void main() {
       verify: (c) {
         verifyNever(() => h.revealer.open(any()));
         verifyNever(() => h.revealer.reveal(any()));
+      },
+    );
+  });
+
+  group('ForgeCubit — planche de calibrage (FT-057)', () {
+    const path = '/out/proxyforge-calibrage.pdf';
+
+    PrintPlan capturedPlan(ForgeHarness h) {
+      final captured = verify(
+        () => h.pdfWriter.write(
+          pdfPath: captureAny(named: 'pdfPath'),
+          plan: captureAny(named: 'plan'),
+          onProgress: any(named: 'onProgress'),
+        ),
+      ).captured;
+      expect(captured.first, path);
+      return captured[1] as PrintPlan;
+    }
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-5 - Writes the sheet in the output folder, then opens it',
+      build: () => h.build(),
+      act: (c) => c.buildCalibrationSheet(),
+      expect: () => [
+        isA<ForgeState>().having(
+          (s) => s.calibration,
+          'calibration',
+          const CalibrationRunning(),
+        ),
+        isA<ForgeState>().having(
+          (s) => s.calibration,
+          'calibration',
+          const CalibrationReady(path),
+        ),
+      ],
+      verify: (c) {
+        final plan = capturedPlan(h);
+        expect(plan.pages, hasLength(2), reason: 'une feuille recto-verso');
+        expect(plan.uniqueImageCount, 0, reason: 'aucune carte');
+        verify(() => h.revealer.open(path)).called(1);
+        verifyNever(() => h.sharer.shareFiles(any()));
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-5 - The sheet follows the current print settings',
+      build: () => h.build(),
+      act: (c) async {
+        c.setPaper(PaperSize.letter);
+        c.setBleed(Bleed.mm3);
+        await c.buildCalibrationSheet();
+      },
+      verify: (c) {
+        expect(
+          capturedPlan(h).grid,
+          PrintPlanner.grid(PaperSize.letter, Bleed.mm3),
+        );
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-5 - Mobile shares the sheet instead of opening it',
+      build: () => h.build(sharer: h.sharer),
+      act: (c) => c.buildCalibrationSheet(),
+      verify: (c) {
+        verify(() => h.sharer.shareFiles([path])).called(1);
+        verifyNever(() => h.revealer.open(any()));
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-5 - A write failure is surfaced and nothing is opened',
+      build: () {
+        when(
+          () => h.pdfWriter.write(
+            pdfPath: any(named: 'pdfPath'),
+            plan: any(named: 'plan'),
+            onProgress: any(named: 'onProgress'),
+          ),
+        ).thenThrow(const FileSystemException('disque plein'));
+        return h.build();
+      },
+      act: (c) => c.buildCalibrationSheet(),
+      verify: (c) {
+        expect(c.state.calibration, isA<CalibrationFailed>());
+        expect(
+          (c.state.calibration! as CalibrationFailed).reason,
+          contains('disque plein'),
+        );
+        verifyNever(() => h.revealer.open(any()));
+        verifyNever(() => h.sharer.shareFiles(any()));
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-5 - A second tap while writing is ignored',
+      build: () => h.build(),
+      act: (c) async {
+        final first = c.buildCalibrationSheet();
+        await c.buildCalibrationSheet();
+        await first;
+      },
+      verify: (c) {
+        verify(
+          () => h.pdfWriter.write(
+            pdfPath: any(named: 'pdfPath'),
+            plan: any(named: 'plan'),
+            onProgress: any(named: 'onProgress'),
+          ),
+        ).called(1);
       },
     );
   });

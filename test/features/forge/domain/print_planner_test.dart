@@ -583,7 +583,8 @@ void main() {
 
       // A3 à 1 mm : deux A4 portrait côte à côte (FT-016), origine (7.5, 13.5)
       // dans chaque moitié, trait central à x = 210.
-      expect(plan.pages[0].cutMarks, isEmpty);
+      // FT-057 : la face non marquée garde les quatre repères d'angle.
+      expect(plan.pages[0].cutMarks, hasLength(8));
       final marks = plan.pages[1].cutMarks;
       expect(marks, hasLength(49));
 
@@ -668,16 +669,144 @@ void main() {
       );
 
       expect(run(CutMarks.both).pages.map((p) => p.cutMarks.length), [49, 49]);
-      // Recto seulement (défaut depuis le 2026-09-09) : rien au verso.
+      // Recto seulement (défaut depuis le 2026-09-09) : au verso, il ne reste
+      // que les quatre repères d'angle (FT-057).
       final front = run(CutMarks.front);
       expect(front.pages[0].cutMarks, hasLength(49));
-      expect(front.pages[1].cutMarks, isEmpty);
+      expect(front.pages[1].cutMarks, hasLength(8));
       expect(front.pages[0].cornerMarks, isNotEmpty);
       expect(front.pages[1].cornerMarks, isEmpty);
       expect(
-        run(CutMarks.none).pages.map((p) => p.cutMarks),
-        everyElement(isEmpty),
+        run(CutMarks.none).pages.map((p) => p.cutMarks.length),
+        everyElement(8),
       );
+    });
+  });
+
+  group("Repères d'angle et planche de calibrage (FT-057)", () {
+    test('AC-1 - Eight marks at the four sheet corners', () {
+      final g = PrintPlanner.grid(PaperSize.a3, Bleed.mm1);
+      final marks = PrintPlanner.registrationMarks(g);
+
+      expect(marks, hasLength(8));
+      final verticals = marks.where(vertical).toList();
+      expect(verticals, hasLength(4));
+      expect(verticals.map((s) => s.from.x).toSet(), {8.5, 411.5});
+      for (final s in verticals) {
+        expect(
+          (s.from.y, s.to.y),
+          anyOf((0.0, 14.5), (282.5, 297.0)),
+          reason: 'du bord haut ou bas de la feuille au coin de la carte',
+        );
+      }
+      final horizontals = marks.where((s) => !vertical(s)).toList();
+      expect(horizontals, hasLength(4));
+      expect(horizontals.map((s) => s.from.y).toSet(), {14.5, 282.5});
+      for (final s in horizontals) {
+        expect(
+          (s.from.x, s.to.x),
+          anyOf((0.0, 8.5), (411.5, 420.0)),
+          reason: 'du bord gauche ou droit de la feuille au même coin',
+        );
+      }
+    });
+
+    test('AC-1 - Each corner mark already belongs to the full set', () {
+      final (entries, resolved) = deck(18);
+      final full = planner
+          .plan(
+            entries: entries,
+            resolved: resolved,
+            images: images(resolved.values),
+            settings: a3Duplex.copyWith(cutMarks: CutMarks.both),
+          )
+          .pages
+          .first
+          .cutMarks;
+
+      for (final mark in PrintPlanner.registrationMarks(
+        PrintPlanner.grid(PaperSize.a3, Bleed.mm1),
+      )) {
+        expect(full, contains(mark), reason: 'aucune géométrie nouvelle');
+      }
+    });
+
+    test('AC-2 - Every page keeps the corner marks, whatever the setting', () {
+      final (entries, resolved) = deck(17, dfcAt: 5);
+      List<int> counts(CutMarks cutMarks) => planner
+          .plan(
+            entries: entries,
+            resolved: resolved,
+            images: images(resolved.values),
+            settings: a3Duplex.copyWith(cutMarks: cutMarks),
+          )
+          .pages
+          .map((p) => p.cutMarks.length)
+          .toList();
+
+      expect(counts(CutMarks.both), [49, 49], reason: 'aucun doublon');
+      expect(counts(CutMarks.front), [49, 8]);
+      expect(counts(CutMarks.back), [8, 49]);
+      expect(counts(CutMarks.none), [8, 8]);
+    });
+
+    test('AC-2 - A simplex page carries them too', () {
+      final (entries, resolved) = deck(3);
+      int marksOf(CutMarks cutMarks) => planner
+          .plan(
+            entries: entries,
+            resolved: resolved,
+            images: images(resolved.values),
+            settings: a4Simplex.copyWith(cutMarks: cutMarks),
+          )
+          .pages
+          .single
+          .cutMarks
+          .length;
+
+      expect(marksOf(CutMarks.front), 16);
+      expect(marksOf(CutMarks.none), 8);
+    });
+
+    test('AC-3 - The calibration sheet is one empty duplex sheet', () {
+      final plan = planner.calibrationPlan(a3Duplex);
+
+      expect(plan.grid, PrintPlanner.grid(PaperSize.a3, Bleed.mm1));
+      expect(plan.pages, hasLength(2));
+      expect(plan.duplexPageCount, 2);
+      expect(plan.cardCount, 0);
+      expect(plan.uniqueImageCount, 0, reason: 'aucune encre d’image');
+      expect(plan.documents, hasLength(1), reason: 'une seule section');
+
+      final front = plan.pages[0];
+      final back = plan.pages[1];
+      expect((front.side, front.label), (PageSide.front, null));
+      expect((back.side, back.label), (PageSide.back, 'Verso'));
+      for (final page in [front, back]) {
+        expect(page.slots, hasLength(plan.grid.perPage));
+        expect(page.slots.map((s) => s.imagePath), everyElement(isNull));
+        expect(
+          page.slots.map((s) => (s.column, s.row)).toSet(),
+          hasLength(plan.grid.perPage),
+          reason: 'une case de la grille par emplacement',
+        );
+      }
+
+      // Mêmes traits qu'un tirage réel pour ces réglages (ici « Verso »).
+      expect(front.cutMarks, hasLength(8));
+      expect(back.cutMarks, hasLength(49));
+      expect(front.cornerMarks, isEmpty);
+      expect(back.cornerMarks, isNotEmpty);
+    });
+
+    test('AC-3 - It stays a duplex sheet even without duplex', () {
+      final plan = planner.calibrationPlan(
+        a4Simplex.copyWith(cutMarks: CutMarks.none),
+      );
+
+      expect(plan.pages.map((p) => p.side), [PageSide.front, PageSide.back]);
+      expect(plan.pages.map((p) => p.cutMarks.length), [8, 8]);
+      expect(PrintPlanner.calibrationFileName, 'proxyforge-calibrage.pdf');
     });
   });
 
