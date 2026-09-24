@@ -96,6 +96,17 @@ void main() {
   });
   setUp(TestWidgetsFlutterBinding.ensureInitialized);
 
+  testWidgets('FT-060 AC-11 - Mobile keeps two tabs, no Rendu', (tester) async {
+    await _pump(tester, _open);
+    expect(find.text('Deck'), findsOneWidget);
+    expect(find.text('Installation'), findsOneWidget);
+    expect(find.text('Rendu'), findsNothing);
+    expect(
+      find.byKey(MobileKeys.settingsTab(SettingsTab.render)),
+      findsNothing,
+    );
+  });
+
   group('FT-047 AC-1 — page et onglets', () {
     testWidgets('AC-1 - Settings replace the phase screen and switch tabs', (
       tester,

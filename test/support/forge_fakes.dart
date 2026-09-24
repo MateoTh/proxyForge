@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:mocktail/mocktail.dart';
+import 'package:proxyforge/features/forge/domain/ports/image_cache.dart';
 import 'package:proxyforge/features/forge/domain/bundled_engine.dart';
 import 'package:proxyforge/features/forge/domain/models/cache_stats.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
@@ -79,6 +80,9 @@ class MockSharer extends Mock implements Sharer {}
 
 /// FT-057 : le Cubit écrit lui-même la planche de calibrage.
 class MockPdfWriter extends Mock implements PdfWriter {}
+
+/// FT-060 : image brute de la carte d'exemple (planche couleur).
+class MockImageCache extends Mock implements ImageCache {}
 
 const readyEngine = EngineReady(
   binaryPath: '/Applications/proxyforge.app/Contents/Helpers/upscayl-bin',
@@ -161,12 +165,14 @@ class ForgeHarness {
   final backs = MockBackImageStore();
   final sharer = MockSharer();
   final pdfWriter = MockPdfWriter();
+  final images = MockImageCache();
 
   /// [sharer] : `null` par défaut (desktop) ; passer `h.sharer` pour le
   /// câblage mobile (EN-001).
   ForgeCubit build({Sharer? sharer}) => ForgeCubit(
     sharer: sharer,
     pdfWriter: pdfWriter,
+    imageCache: images,
     pipeline: pipeline,
     engineLocator: locator,
     cacheInspector: cache,

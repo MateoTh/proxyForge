@@ -5,7 +5,9 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:path/path.dart' as p;
+import 'package:proxyforge/features/forge/data/pdf/jpeg_flattener.dart';
 import 'package:proxyforge/features/forge/data/pdf/native_pdf_writer.dart';
+import 'package:proxyforge/features/forge/domain/color_correction.dart';
 import 'package:proxyforge/features/forge/domain/models/border_color.dart';
 import 'package:proxyforge/features/forge/domain/models/card_face.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
@@ -71,7 +73,7 @@ void main() {
 
   /// Plan de référence : une carte JPEG à bordure noire, une carte PNG alpha à
   /// bordure dorée, un jeton, un dos JPEG ; A4 1 mm, recto-verso bord long.
-  PrintPlan referencePlan() {
+  PrintPlan referencePlan({ColorPreset preset = ColorPreset.neutral}) {
     final kambal = ResolvedCard(
       key: const CardKey('otj-211'),
       name: 'Kambal',
@@ -101,7 +103,11 @@ void main() {
         (gold.key, FaceSide.front): pngFront,
         (token.key, FaceSide.front): tokenPng,
       },
-      settings: PrintSettings(paper: PaperSize.a4, backImagePath: backJpg),
+      settings: PrintSettings(
+        paper: PaperSize.a4,
+        backImagePath: backJpg,
+        colorPreset: preset,
+      ),
     );
   }
 
@@ -123,5 +129,122 @@ void main() {
       final raw = latin1.decode(File(source).readAsBytesSync());
       expect(text.contains(raw), isTrue, reason: p.basename(source));
     }
+  });
+
+  /// Images JPEG embarquées, dans l'ordre du fichier.
+  List<img.Image> embedded(Uint8List pdf) {
+    final text = latin1.decode(pdf);
+    final out = <img.Image>[];
+    var from = 0;
+    while (true) {
+      final at = text.indexOf('/DCTDecode', from);
+      if (at < 0) break;
+      final start = text.indexOf('stream\n', at) + 'stream\n'.length;
+      final end = text.indexOf('\nendstream', start);
+      out.add(img.decodeJpg(pdf.sublist(start, end))!);
+      from = end;
+    }
+    return out;
+  }
+
+  void expectNear(img.Pixel px, (int, int, int) rgb, {int tolerance = 4}) {
+    expect((px.r - rgb.$1).abs(), lessThanOrEqualTo(tolerance), reason: '$rgb');
+    expect((px.g - rgb.$2).abs(), lessThanOrEqualTo(tolerance), reason: '$rgb');
+    expect((px.b - rgb.$3).abs(), lessThanOrEqualTo(tolerance), reason: '$rgb');
+  }
+
+  test('AC-3 - Corrected images are decoded, corrected and re-encoded', () async {
+    final out = p.join(dir.path, 'vivid.pdf');
+    await const NativePdfWriter().write(
+      pdfPath: out,
+      plan: referencePlan(preset: ColorPreset.vivid),
+    );
+    final bytes = File(out).readAsBytesSync();
+    final text = latin1.decode(bytes);
+    for (final source in [jpgFront, backJpg]) {
+      final raw = latin1.decode(File(source).readAsBytesSync());
+      expect(text.contains(raw), isFalse, reason: p.basename(source));
+    }
+    final images = embedded(bytes);
+    // Kambal JPEG (160,100,80), carte PNG (90,140,200), jeton, dos (40,40,40).
+    expect(images, hasLength(4));
+    expectNear(images[0].getPixel(8, 8), (176, 112, 89));
+    expectNear(images[1].getPixel(8, 8), (98, 152, 214));
+    expectNear(images[3].getPixel(8, 8), (51, 51, 51));
+  });
+
+  test('AC-3 - The bleed follows the correction', () async {
+    final out = p.join(dir.path, 'bright.pdf');
+    await const NativePdfWriter().write(
+      pdfPath: out,
+      plan: referencePlan(preset: ColorPreset.bright),
+    );
+    final text = latin1.decode(File(out).readAsBytesSync());
+    // Or (212,175,55) en Lumineux → (218,184,63).
+    expect(text, contains('0.855 0.722 0.247 rg'));
+    expect(text, isNot(contains('0.831 0.686 0.216 rg')));
+    // Le noir reste noir.
+    expect(text, contains('0.000 0.000 0.000 rg'));
+  });
+
+  test('AC-3 - A transparent PNG corner becomes the corrected bleed', () {
+    final png = img.encodePng(
+      img.Image(width: 4, height: 4, numChannels: 4)
+        ..clear(img.ColorRgba8(0, 0, 0, 0)),
+    );
+    final flat = flattenBytes(
+      Uint8List.fromList(png),
+      BorderColor.gold.rgb,
+      color: ColorPreset.bright.fixed!,
+    );
+    expectNear(img.decodeJpg(flat.bytes)!.getPixel(1, 1), (218, 184, 63));
+  });
+
+  test('AC-3 - A neutral JPEG passes through the flattener untouched', () {
+    final source = File(jpgFront).readAsBytesSync();
+    expect(flattenBytes(source, 0).bytes, same(source));
+    expect(
+      flattenBytes(source, 0, color: ColorPreset.vivid.fixed!).bytes,
+      isNot(same(source)),
+    );
+  });
+
+  test('AC-9 - Page texts are written in WinAnsi', () async {
+    final base = referencePlan();
+    final page = base.pages.first;
+    final plan = PrintPlan(
+      grid: base.grid,
+      cardCount: 0,
+      pages: [
+        PrintPage(
+          side: PageSide.front,
+          slots: const [],
+          cutMarks: const [],
+          texts: const [
+            PageText(
+              x: 10,
+              y: 12,
+              size: 12,
+              text: 'proxyforge — Planche couleur · Nadier’s 63 × 88 é (ok) ✓',
+            ),
+            PageText(x: 200, y: 12, size: 8, text: 'fin', anchorEnd: true),
+          ],
+        ),
+      ],
+    );
+    expect(page.texts, isEmpty, reason: 'le tirage réel ne porte aucun texte');
+    final out = p.join(dir.path, 'texts.pdf');
+    await const NativePdfWriter().write(pdfPath: out, plan: plan);
+    final bytes = File(out).readAsBytesSync();
+    final text = latin1.decode(bytes);
+    expect(
+      text,
+      contains(
+        r'(proxyforge \227 Planche couleur '
+        '· Nadier\\222s 63 × 88 é \\(ok\\) ?) Tj',
+      ),
+    );
+    expect(text, contains('/F1 12.000 Tf'));
+    expect(text, contains('(fin) Tj'));
   });
 }
