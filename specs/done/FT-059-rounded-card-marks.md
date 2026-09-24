@@ -293,7 +293,7 @@ Feature: Traits aux cartes setting
 
 - [x] `dart format .` — 223 files (2026-09-24)
 - [x] `flutter analyze` — No issues found (4.1s)
-- [x] `flutter test` — 579 verts, 1 rouge hors périmètre : `process_upscale_runner_test.dart` « AC-7 - Kill » (vrai `sleep 30` tué après 100 ms ; échoue sous charge de la suite complète, **vert seul**, déjà instable avant FT-059)
+- [x] `flutter test` — 579 verts, 1 rouge hors périmètre : `process_upscale_runner_test.dart` « AC-7 - Kill » (vrai `sleep 30` tué après 100 ms ; **intermittent, y compris lancé seul** (≈ 1 échec sur 2–3 le 2026-09-24) ; fichier inchangé depuis FT-031, sans lien avec l'impression)
 - [x] Rendu PDF réel (Lightning Bolt, A4 1 mm, Arrondis) rasterisé au coin : le filet suit l'arrondi de l'image, juste à l'extérieur ; amorces dans le prolongement
 - [ ] QA manuelle (impression + arrondisseur) — à l'utilisateur
 
