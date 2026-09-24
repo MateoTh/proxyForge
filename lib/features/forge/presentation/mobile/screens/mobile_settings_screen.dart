@@ -27,6 +27,7 @@ class MobileSettingsScreen extends StatefulWidget {
     required this.onBleed,
     required this.onDuplex,
     required this.onCutLayout,
+    required this.onCardMarks,
     required this.onBackPreset,
     required this.onBackImage,
     required this.onClearBack,
@@ -40,6 +41,7 @@ class MobileSettingsScreen extends StatefulWidget {
   final ValueChanged<Bleed> onBleed;
   final ValueChanged<Duplex> onDuplex;
   final ValueChanged<CutLayout> onCutLayout;
+  final ValueChanged<CardMarks> onCardMarks;
   final ValueChanged<BackPreset> onBackPreset;
   final VoidCallback onBackImage;
   final VoidCallback onClearBack;
@@ -186,6 +188,26 @@ class _MobileSettingsScreenState extends State<MobileSettingsScreen> {
                       ),
                   ],
                   onSelect: widget.onCutLayout,
+                ),
+              ),
+              MobileNavRow(
+                key: MobileKeys.rowCardMarks,
+                icon: ForgeIcons.card,
+                label: cardMarksRowLabel,
+                value: cardMarksLabel(print.cardMarks),
+                onTap: () => showMobileOptionSheet<CardMarks>(
+                  context,
+                  title: cardMarksRowLabel,
+                  selected: print.cardMarks,
+                  options: [
+                    for (final m in CardMarks.values)
+                      SheetOption(
+                        m,
+                        cardMarksLabel(m),
+                        key: MobileKeys.cardMarksOption(m),
+                      ),
+                  ],
+                  onSelect: widget.onCardMarks,
                 ),
               ),
               MobileSwitchRow(

@@ -185,6 +185,12 @@ class NativePdfWriter implements PdfWriter {
       _stroke(b, page.cornerMarks, h, gray: 1, width: 0.5, offsetPt: 0.25);
       _stroke(b, page.cornerMarks, h, gray: 0, width: 0.25, offsetPt: 0.125);
     }
+    if (page.cornerArcs.isNotEmpty) {
+      // FT-059 : même halo et même décalage que les traits droits, pris sur
+      // le rayon — l'arc tombe juste hors du coin arrondi de la carte.
+      _arcs(b, page.cornerArcs, h, gray: 1, width: 0.5, offsetPt: 0.25);
+      _arcs(b, page.cornerArcs, h, gray: 0, width: 0.25, offsetPt: 0.125);
+    }
     final label = page.label;
     if (label != null) {
       // Centré sous la première colonne (aucun trait vertical n'y passe),
@@ -230,6 +236,38 @@ class NativePdfWriter implements PdfWriter {
         ..writeln('${_n(seg.to.x * _k + dx)} ${_n((h - seg.to.y) * _k + dy)} l')
         ..writeln('S');
       if (seg.dashed) b.writeln('[] 0 d');
+    }
+  }
+
+  /// Quart de cercle par une Bézier cubique (écart au cercle < 0,03 %), du
+  /// bord vertical au bord horizontal du coin ; [offsetPt] agrandit le rayon.
+  void _arcs(
+    StringBuffer b,
+    List<CornerArc> arcs,
+    double h, {
+    required int gray,
+    required double width,
+    required double offsetPt,
+  }) {
+    const kappa = 0.5523;
+    b
+      ..writeln('$gray G')
+      ..writeln('${_n(width)} w');
+    for (final a in arcs) {
+      final r = a.radius * _k + offsetPt;
+      final cx = a.center.x * _k;
+      final cy = (h - a.center.y) * _k;
+      final sx = a.corner.sx;
+      // y du plan vers le bas, y du PDF vers le haut.
+      final sy = -a.corner.sy;
+      b
+        ..writeln('${_n(cx + sx * r)} ${_n(cy)} m')
+        ..writeln(
+          '${_n(cx + sx * r)} ${_n(cy + sy * kappa * r)} '
+          '${_n(cx + sx * kappa * r)} ${_n(cy + sy * r)} '
+          '${_n(cx)} ${_n(cy + sy * r)} c',
+        )
+        ..writeln('S');
     }
   }
 

@@ -147,6 +147,7 @@ class _ForgePageState extends State<ForgePage> {
                               onDuplex: cubit.setDuplex,
                               onCutMarks: cubit.setCutMarks,
                               onCutLayout: cubit.setCutLayout,
+                              onCardMarks: cubit.setCardMarks,
                               onCalibrate: cubit.buildCalibrationSheet,
                               onChooseBackImage: cubit.chooseBackImage,
                               onChooseBackPreset: cubit.chooseBackPreset,

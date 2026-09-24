@@ -231,6 +231,9 @@ class ForgeCubit extends Cubit<ForgeState> {
   void setCutLayout(CutLayout cutLayout) =>
       _setPrint(state.settings.print.copyWith(cutLayout: cutLayout));
 
+  void setCardMarks(CardMarks cardMarks) =>
+      _setPrint(state.settings.print.copyWith(cardMarks: cardMarks));
+
   Future<void> chooseBackImage() async {
     final path = await _pathPicker.pickImage();
     if (path == null || isClosed) return;

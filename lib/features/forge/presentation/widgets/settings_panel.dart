@@ -34,6 +34,7 @@ class SettingsPanel extends StatefulWidget {
     required this.onDuplex,
     required this.onCutMarks,
     required this.onCutLayout,
+    required this.onCardMarks,
     required this.onCalibrate,
     required this.onChooseBackImage,
     required this.onChooseBackPreset,
@@ -53,6 +54,7 @@ class SettingsPanel extends StatefulWidget {
   final ValueChanged<Duplex> onDuplex;
   final ValueChanged<CutMarks> onCutMarks;
   final ValueChanged<CutLayout> onCutLayout;
+  final ValueChanged<CardMarks> onCardMarks;
 
   /// FT-057 : écrit puis ouvre la planche de calibrage.
   final VoidCallback onCalibrate;
@@ -251,6 +253,19 @@ class _SettingsPanelState extends State<SettingsPanel> {
                 selected: print.cutMarks,
                 label: cutMarksLabel,
                 onChanged: widget.onCutMarks,
+              ),
+            ),
+            // FT-059 : sans traits de coupe, la forme n'a plus d'objet.
+            _greyed(
+              print.cutMarks == CutMarks.none,
+              _Row(
+                cardMarksRowLabel,
+                ForgeSegmented<CardMarks>(
+                  values: CardMarks.values,
+                  selected: print.cardMarks,
+                  label: cardMarksLabel,
+                  onChanged: widget.onCardMarks,
+                ),
               ),
             ),
             // FT-057 : feuille d'essai pour caler le recto-verso de la

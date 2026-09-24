@@ -299,17 +299,18 @@ class PrintPlanner {
           PageSide.front,
           slots,
           settings.cutMarks.onFront ? marks : const [],
-          corners:
-              settings.cutMarks.onFront &&
-              settings.cutLayout != CutLayout.press,
+          corners: settings.cutMarks.onFront
+              ? settings.cardMarks
+              : CardMarks.none,
         ),
         _page(
           g,
           PageSide.back,
           slots,
           settings.cutMarks.onBack ? marks : const [],
-          corners:
-              settings.cutMarks.onBack && settings.cutLayout != CutLayout.press,
+          corners: settings.cutMarks.onBack
+              ? settings.cardMarks
+              : CardMarks.none,
           label: backLabel,
         ),
       ],
@@ -332,9 +333,9 @@ class PrintPlanner {
         if (c.back != null) _Face(c.back!, c.backColor),
       ],
     ];
-    final corners =
-        settings.cutMarks != CutMarks.none &&
-        settings.cutLayout != CutLayout.press;
+    final corners = settings.cutMarks != CutMarks.none
+        ? settings.cardMarks
+        : CardMarks.none;
     return [
       for (final chunk in _chunks(faces, g.perPage))
         _page(
@@ -355,13 +356,18 @@ class PrintPlanner {
     PageSide side,
     List<PrintSlot> slots,
     List<CutSegment> marks, {
-    required bool corners,
+    required CardMarks corners,
     String? label,
   }) => PrintPage(
     side: side,
     slots: slots,
     cutMarks: _withRegistration(g, marks),
-    cornerMarks: corners ? _cornerMarks(g, slots) : const [],
+    cornerMarks: switch (corners) {
+      CardMarks.none => const [],
+      CardMarks.straight => _cornerMarks(g, slots),
+      CardMarks.rounded => _roundedTails(slots),
+    },
+    cornerArcs: corners == CardMarks.rounded ? _roundedArcs(slots) : const [],
     label: label,
   );
 
@@ -394,7 +400,6 @@ class PrintPlanner {
             ...copies.where((c) => c.back != null),
             ...copies.where((c) => c.back == null),
           ];
-    final cardCorners = settings.cutLayout != CutLayout.press;
     final hasMarks = settings.cutMarks != CutMarks.none;
     final frontMarks = settings.cutMarks.onFront ? marks : const <CutSegment>[];
     final backMarks = settings.cutMarks.onBack ? marks : const <CutSegment>[];
@@ -431,7 +436,9 @@ class PrintPlanner {
               PageSide.front,
               fronts,
               frontMarks,
-              corners: settings.cutMarks.onFront && cardCorners,
+              corners: settings.cutMarks.onFront
+                  ? settings.cardMarks
+                  : CardMarks.none,
             ),
           )
           ..add(
@@ -440,7 +447,9 @@ class PrintPlanner {
               PageSide.back,
               backs,
               backMarks,
-              corners: settings.cutMarks.onBack && cardCorners,
+              corners: settings.cutMarks.onBack
+                  ? settings.cardMarks
+                  : CardMarks.none,
               label: backLabel,
             ),
           );
@@ -452,7 +461,7 @@ class PrintPlanner {
             PageSide.front,
             fronts,
             hasMarks ? marks : const [],
-            corners: hasMarks && cardCorners,
+            corners: hasMarks ? settings.cardMarks : CardMarks.none,
           ),
         );
       }
@@ -642,21 +651,11 @@ class PrintPlanner {
     const left = PointMm(-1, 0);
     const right = PointMm(1, 0);
     final marks = <CutSegment>[];
-    void add(double x1, double y1, double x2, double y2, PointMm outward) {
-      final seg = CutSegment(
-        PointMm(x1, y1),
-        PointMm(x2, y2),
-        outward: outward,
-      );
-      final dup = marks.any(
-        (m) =>
-            (m.from.x - seg.from.x).abs() < _epsilon &&
-            (m.from.y - seg.from.y).abs() < _epsilon &&
-            (m.to.x - seg.to.x).abs() < _epsilon &&
-            (m.to.y - seg.to.y).abs() < _epsilon,
-      );
-      if (!dup) marks.add(seg);
-    }
+    void add(double x1, double y1, double x2, double y2, PointMm outward) =>
+        _addUniqueSegment(
+          marks,
+          CutSegment(PointMm(x1, y1), PointMm(x2, y2), outward: outward),
+        );
 
     for (final s in slots) {
       final c = s.card;
@@ -670,6 +669,80 @@ class PrintPlanner {
       }
     }
     return marks;
+  }
+
+  /// Rayon du coin d'une carte imprimée (FT-059) : mesuré sur un PNG
+  /// Scryfall (31,5 px à 11,81 px/mm ≈ 2,67 mm), plus petit que le 1/8"
+  /// souvent cité.
+  static const double cardCornerRadius = 2.7;
+
+  /// Amorces droites qui prolongent l'arc le long des deux bords (FT-059) :
+  /// elles montrent où l'arrondi commence.
+  static const double roundedTailLength = 1.5;
+
+  /// Sommet du rectangle de la carte au coin [corner].
+  static PointMm _vertex(RectMm c, CardCorner corner) =>
+      PointMm(corner.sx < 0 ? c.x : c.right, corner.sy < 0 ? c.y : c.bottom);
+
+  /// Centre de l'arc du coin [corner], à [cardCornerRadius] des deux bords.
+  static PointMm _arcCenter(RectMm c, CardCorner corner) {
+    final v = _vertex(c, corner);
+    return PointMm(
+      v.x - corner.sx * cardCornerRadius,
+      v.y - corner.sy * cardCornerRadius,
+    );
+  }
+
+  /// Arcs des traits arrondis (FT-059) : un par coin de chaque carte. Deux
+  /// cartes contiguës n'en partagent aucun (quadrants opposés).
+  static List<CornerArc> _roundedArcs(List<PrintSlot> slots) => [
+    for (final s in slots)
+      for (final corner in CardCorner.values)
+        CornerArc(_arcCenter(s.card, corner), cardCornerRadius, corner),
+  ];
+
+  /// Amorces des traits arrondis (FT-059) : à chaque coin, un trait de
+  /// [roundedTailLength] le long de chaque bord, depuis le point où l'arc
+  /// rejoint le bord. Normale extérieure et dédoublonnage comme FT-013.
+  static List<CutSegment> _roundedTails(List<PrintSlot> slots) {
+    const t = roundedTailLength;
+    final marks = <CutSegment>[];
+    for (final s in slots) {
+      for (final corner in CardCorner.values) {
+        final v = _vertex(s.card, corner);
+        final c = _arcCenter(s.card, corner);
+        _addUniqueSegment(
+          marks,
+          CutSegment(
+            PointMm(v.x, c.y),
+            PointMm(v.x, c.y - corner.sy * t),
+            outward: PointMm(corner.sx.toDouble(), 0),
+          ),
+        );
+        _addUniqueSegment(
+          marks,
+          CutSegment(
+            PointMm(c.x, v.y),
+            PointMm(c.x - corner.sx * t, v.y),
+            outward: PointMm(0, corner.sy.toDouble()),
+          ),
+        );
+      }
+    }
+    return marks;
+  }
+
+  /// Ajoute [seg] sauf s'il a déjà les mêmes extrémités : deux cartes
+  /// contiguës (0 mm) partagent le trait de leur bord commun.
+  static void _addUniqueSegment(List<CutSegment> marks, CutSegment seg) {
+    final dup = marks.any(
+      (m) =>
+          (m.from.x - seg.from.x).abs() < _epsilon &&
+          (m.from.y - seg.from.y).abs() < _epsilon &&
+          (m.to.x - seg.to.x).abs() < _epsilon &&
+          (m.to.y - seg.to.y).abs() < _epsilon,
+    );
+    if (!dup) marks.add(seg);
   }
 
   static void _addUnique(List<double> values, double v) {

@@ -65,18 +65,22 @@ enum FlipHinge {
   bool get rotatesBacks => this == horizontal;
 }
 
-/// Où tracer les traits de coupe : au recto seulement (défaut : on découpe
-/// côté image), au verso seulement (recto propre — sans page verso, sur
-/// l'unique face), sur toutes les pages, ou nulle part.
 /// Comment la feuille est découpée après impression (FT-058).
 enum CutLayout {
-  /// Grille serrée, traits aux cartes — massicot.
+  /// Grille serrée — massicot.
   guillotine,
 
   /// Deux bandes de quatre, calage 1 cm — presse à emporte-pièce.
   press,
 }
 
+/// Traits posés sur les cartes elles-mêmes (FT-059), dans les deux découpes :
+/// aucun, droits aux coins (FT-013) ou arrondis, qui épousent le coin réel.
+enum CardMarks { none, straight, rounded }
+
+/// Où tracer les traits de coupe : au recto seulement (défaut : on découpe
+/// côté image), au verso seulement (recto propre — sans page verso, sur
+/// l'unique face), sur toutes les pages, ou nulle part.
 enum CutMarks {
   front,
   back,
@@ -112,6 +116,7 @@ class PrintSettings extends Equatable {
     this.duplex = Duplex.longEdge,
     this.cutMarks = CutMarks.front,
     this.cutLayout = CutLayout.guillotine,
+    this.cardMarks = CardMarks.straight,
     this.backImagePath,
     this.backPreset,
   });
@@ -123,6 +128,10 @@ class PrintSettings extends Equatable {
 
   /// Massicot (défaut) ou Presse (FT-058).
   final CutLayout cutLayout;
+
+  /// Forme des traits aux cartes (FT-059) ; ignorée si `cutMarks` est
+  /// `none`.
+  final CardMarks cardMarks;
 
   /// Image posée au dos des cartes sans verso (recto-verso). `null` : vide.
   /// C'est **la** valeur lue par le pipeline ; un dos intégré (FT-030) y met
@@ -139,6 +148,7 @@ class PrintSettings extends Equatable {
     Duplex? duplex,
     CutMarks? cutMarks,
     CutLayout? cutLayout,
+    CardMarks? cardMarks,
     Object? backImagePath = _unset,
     Object? backPreset = _unset,
   }) {
@@ -148,6 +158,7 @@ class PrintSettings extends Equatable {
       duplex: duplex ?? this.duplex,
       cutMarks: cutMarks ?? this.cutMarks,
       cutLayout: cutLayout ?? this.cutLayout,
+      cardMarks: cardMarks ?? this.cardMarks,
       backImagePath: backImagePath == _unset
           ? this.backImagePath
           : backImagePath as String?,
@@ -164,6 +175,7 @@ class PrintSettings extends Equatable {
     duplex,
     cutMarks,
     cutLayout,
+    cardMarks,
     backImagePath,
     backPreset,
   ];

@@ -54,6 +54,36 @@ class CutSegment extends Equatable {
   List<Object?> get props => [from, to, outward, dashed];
 }
 
+/// Coin d'une carte (FT-059), dans le repère du plan (y vers le bas).
+enum CardCorner {
+  topLeft(-1, -1),
+  topRight(1, -1),
+  bottomRight(1, 1),
+  bottomLeft(-1, 1);
+
+  const CardCorner(this.sx, this.sy);
+
+  /// Côté du coin par rapport au centre de son arc : −1 gauche / haut, 1
+  /// droite / bas.
+  final int sx;
+  final int sy;
+}
+
+/// Trait arrondi d'un coin de carte (FT-059) : quart de cercle de centre
+/// [center] et de rayon [radius], du bord vertical au bord horizontal du
+/// coin [corner]. Le rendu l'écarte vers l'extérieur (rayon augmenté), comme
+/// les traits droits FT-052.
+class CornerArc extends Equatable {
+  const CornerArc(this.center, this.radius, this.corner);
+
+  final PointMm center;
+  final double radius;
+  final CardCorner corner;
+
+  @override
+  List<Object?> get props => [center, radius, corner];
+}
+
 enum PageOrientation { portrait, landscape }
 
 /// Feuille coupée en deux (FT-016) : `vertical` = moitiés côte à côte (trait
@@ -198,6 +228,7 @@ class PrintPage extends Equatable {
     required this.slots,
     required this.cutMarks,
     this.cornerMarks = const [],
+    this.cornerArcs = const [],
     this.label,
   });
 
@@ -211,11 +242,22 @@ class PrintPage extends Equatable {
   /// perdu (FT-013) ; dessinés au-dessus des images, avec un halo blanc.
   final List<CutSegment> cornerMarks;
 
+  /// Arcs des traits arrondis (FT-059) ; leurs amorces droites sont dans
+  /// [cornerMarks].
+  final List<CornerArc> cornerArcs;
+
   /// « Verso » sur les pages de dos, `null` sinon.
   final String? label;
 
   @override
-  List<Object?> get props => [side, slots, cutMarks, cornerMarks, label];
+  List<Object?> get props => [
+    side,
+    slots,
+    cutMarks,
+    cornerMarks,
+    cornerArcs,
+    label,
+  ];
 }
 
 /// Remplissage de la dernière feuille (FT-017) : de quoi conseiller

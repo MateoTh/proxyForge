@@ -48,6 +48,7 @@ abstract final class MobileKeys {
   static const rowPaper = Key('mobile.settings.paper');
   static const rowBleed = Key('mobile.settings.bleed');
   static const rowCutLayout = Key('mobile.settings.cutLayout');
+  static const rowCardMarks = Key('mobile.settings.cardMarks');
   static const duplexSwitch = Key('mobile.settings.duplex');
   static const rowDuplexEdge = Key('mobile.settings.duplexEdge');
   static const backTileNone = Key('mobile.settings.back.none');
@@ -67,6 +68,8 @@ abstract final class MobileKeys {
       Key('mobile.settings.bleed.${bleed.name}');
   static Key cutLayoutOption(CutLayout layout) =>
       Key('mobile.settings.cutLayout.${layout.name}');
+  static Key cardMarksOption(CardMarks marks) =>
+      Key('mobile.settings.cardMarks.${marks.name}');
   static Key duplexEdgeOption(Duplex duplex) =>
       Key('mobile.settings.duplexEdge.${duplex.name}');
 

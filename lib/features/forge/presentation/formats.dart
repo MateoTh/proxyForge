@@ -125,10 +125,18 @@ String cutLayoutLabel(CutLayout layout) => switch (layout) {
 };
 
 String cutLayoutTooltip(CutLayout layout) => switch (layout) {
-  CutLayout.guillotine =>
-    'Grille serrée, traits aux cartes. Pour couper au massicot.',
+  CutLayout.guillotine => 'Grille serrée. Pour couper au massicot.',
   CutLayout.press =>
     'Deux bandes de quatre, écartées. Trait à 1 cm pour aligner la presse.',
+};
+
+/// FT-059 : forme des traits posés sur les cartes, dans les deux découpes.
+const String cardMarksRowLabel = 'Traits aux cartes';
+
+String cardMarksLabel(CardMarks marks) => switch (marks) {
+  CardMarks.none => 'Aucun',
+  CardMarks.straight => 'Droits',
+  CardMarks.rounded => 'Arrondis',
 };
 
 /// FT-054 : sans dos, les cartes à verso partent dans leur propre fichier.
