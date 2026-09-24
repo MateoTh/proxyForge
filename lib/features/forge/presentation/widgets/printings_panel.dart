@@ -8,6 +8,7 @@ import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
 import '../theme/forge_text.dart';
 import 'card_tile.dart' show ThumbnailImage;
+import 'horizontal_strip.dart';
 import 'printing_tile.dart';
 import 'skeleton.dart';
 
@@ -105,16 +106,9 @@ class PrintingsPanel extends StatelessWidget {
     switch (preview.printings) {
       case PrintingsLoad.loading:
       case PrintingsLoad.idle:
-        return ListView(
-          scrollDirection: Axis.horizontal,
-          // 16 en haut, 8 en bas : le prototype rognait 6 px sous les tuiles.
-          padding: const EdgeInsets.fromLTRB(28, 16, 28, 8),
-          children: [
-            for (var i = 0; i < 4; i++) ...[
-              if (i > 0) const SizedBox(width: 14),
-              const SkeletonTile.printing(),
-            ],
-          ],
+        return HorizontalStrip(
+          itemCount: 4,
+          itemBuilder: (_, _) => const SkeletonTile.printing(),
         );
       case PrintingsLoad.failed:
         return Center(
@@ -145,11 +139,8 @@ class PrintingsPanel extends StatelessWidget {
           ),
         );
       case PrintingsLoad.ready:
-        return ListView.separated(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.fromLTRB(28, 16, 28, 8),
+        return HorizontalStrip(
           itemCount: variants?.length ?? 0,
-          separatorBuilder: (_, _) => const SizedBox(width: 14),
           itemBuilder: (context, i) {
             final v = variants![i];
             return PrintingTile(

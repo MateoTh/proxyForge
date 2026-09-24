@@ -8,6 +8,7 @@ import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
 import '../theme/forge_text.dart';
 import 'card_tile.dart' show ThumbnailImage;
+import 'horizontal_strip.dart';
 import 'skeleton.dart';
 
 /// Panneau « Choisir le dos » (FT-022, planche B) : même gabarit que le
@@ -102,11 +103,8 @@ class BackPickerPanel extends StatelessWidget {
             ),
           ),
           Expanded(
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.fromLTRB(28, 16, 28, 8),
+            child: HorizontalStrip(
               itemCount: choices.length + 1,
-              separatorBuilder: (_, _) => const SizedBox(width: 14),
               itemBuilder: (context, i) {
                 if (i == 0) {
                   return _NoneTile(onTap: () => onSelect(null));
