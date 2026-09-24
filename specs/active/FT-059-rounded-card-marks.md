@@ -1,7 +1,7 @@
 ---
 id: FT-059
 title: "Traits aux cartes : Aucun / Droits / Arrondis, en Massicot comme en Presse"
-status: approved
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-013 (traits de coin), FT-052 (trait hors du format fini), FT-058 (p
 created: 2026-09-24
 updated: 2026-09-24
 started: 2026-09-24
-completed:
+completed: 2026-09-24
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P7
 ---
 
 # FT-059 : Traits aux cartes arrondis, au choix dans les deux découpes
@@ -61,7 +61,7 @@ FT-058 : consigné au § Journal de pivot.
 
 | Rang | Source | Référence | Notes d'usage |
 |------|--------|-----------|---------------|
-| 1 | Spec active | `specs/active/FT-059-rounded-card-marks.md` | Source de vérité |
+| 1 | Spec clôturée | `specs/done/FT-059-rounded-card-marks.md` | Source de vérité |
 | 2 | Demande produit | échange du 2026-09-24 | Intention + arbitrages ci-dessus |
 | 3 | UX / maquette | motifs Réglages existants (`refs/reglages-v2/…`, `refs/mobile/…`) | Pas d'écran nouveau ; l'utilisateur a levé l'exigence de maquette |
 | 4 | Précédent métier | FT-013, FT-052, FT-057, FT-058 | Traits de coin, décalage, calibrage, Presse |
@@ -119,11 +119,11 @@ Réglages en mémoire comme les autres champs de `PrintSettings`.
 
 ## Critères d'acceptation
 
-- [ ] AC-1 Défaut : `PrintSettings().cardMarks == CardMarks.straight` ;
+- [x] AC-1 Défaut : `PrintSettings().cardMarks == CardMarks.straight` ;
       `copyWith(cardMarks:)` le propage ; en Massicot, les tests FT-013 /
       FT-052 restent verts sans modification ; `cornerArcs` vide.
 
-- [ ] AC-2 Géométrie `rounded` (A4 1 mm, simplex, `CutMarks.back`, une
+- [x] AC-2 Géométrie `rounded` (A4 1 mm, simplex, `CutMarks.back`, une
       carte : carte (0, 0) = (8.5, 14.5)–(71.5, 102.5)) : `cornerArcs` porte
       4 arcs de rayon 2.7 ; coin haut-gauche : centre (11.2, 17.2), coin
       `topLeft` ; bas-droit : centre (68.8, 99.8), `bottomRight`.
@@ -132,24 +132,24 @@ Réglages en mémoire comme les autres champs de `PrintSettings`.
       aucun des traits droits FT-013 de 2,5 mm. À 0 mm, 3 cartes contiguës :
       12 arcs, amorces dédoublonnées (pas de doublon exact).
 
-- [ ] AC-3 PDF : un arc est tracé deux fois (halo blanc 0,5 pt, puis cœur
+- [x] AC-3 PDF : un arc est tracé deux fois (halo blanc 0,5 pt, puis cœur
       noir 0,25 pt) en courbes `c`, avec un rayon en points égal à
       `2.7 × 72 / 25.4 + décalage` (0,25 pt pour le halo, 0,125 pt pour le
       cœur), vers l'extérieur de la carte ; les amorces suivent `_stroke`
       FT-052.
 
-- [ ] AC-4 Combinaisons : en Presse (A4 1 mm), `straight` → traits de coin
+- [x] AC-4 Combinaisons : en Presse (A4 1 mm), `straight` → traits de coin
       FT-013 présents, calages FT-058 inchangés ; `rounded` → arcs ; `none`
       → aucun trait aux cartes. `CutMarks.none` + `rounded` → aucun arc.
       `CutMarks.back` en duplex : arcs seulement sur la page verso.
       `calibrationPlan` suit `cardMarks`.
 
-- [ ] AC-5 Réglages : desktop, rangée « Traits aux cartes », 3 segments,
+- [x] AC-5 Réglages : desktop, rangée « Traits aux cartes », 3 segments,
       grisée quand Traits de coupe = Aucun ; mobile, rangée + feuille à 3
       options ; `setCardMarks` met à jour l'état ; tooltip Massicot mis à
       jour.
 
-- [ ] AC-6 Pureté : `domain/` sans Flutter / `dart:io` / `http`.
+- [x] AC-6 Pureté : `domain/` sans Flutter / `dart:io` / `http`.
 
 ## Cible de convergence
 
@@ -291,15 +291,17 @@ Feature: Traits aux cartes setting
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
-- [ ] QA manuelle (impression) — à l'utilisateur
+- [x] `dart format .` — 223 files (2026-09-24)
+- [x] `flutter analyze` — No issues found (4.1s)
+- [x] `flutter test` — 579 verts, 1 rouge hors périmètre : `process_upscale_runner_test.dart` « AC-7 - Kill » (vrai `sleep 30` tué après 100 ms ; échoue sous charge de la suite complète, **vert seul**, déjà instable avant FT-059)
+- [x] Rendu PDF réel (Lightning Bolt, A4 1 mm, Arrondis) rasterisé au coin : le filet suit l'arrondi de l'image, juste à l'extérieur ; amorces dans le prolongement
+- [ ] QA manuelle (impression + arrondisseur) — à l'utilisateur
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
+| 2026-09-24 | GO (automatisé) | Impression réelle à faire par l'utilisateur | `e830008` |
 
 ## Hors scope
 
