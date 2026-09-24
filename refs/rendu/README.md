@@ -25,7 +25,7 @@ Arbitrages pris après la maquette (consignés dans les specs) : planche couleur
 la première forge, la planche **déclenche l'upscale de cette seule carte**
 (résultat déposé dans le cache) au lieu d'omettre la bande Upscale.
 
-Découpage : **FT-060** = couleur d'impression (onglet Rendu avec le groupe
+Découpage : **FT-060** (livré le 2026-09-25) = couleur d'impression (onglet Rendu avec le groupe
 Couleur, bouton et page de la Planche couleur — bande Couleur, interrupteur
 de l'Aperçu). **FT-061** = upscale de l'illustration (curseur, loupe, badge,
 bande Upscale de la planche).

@@ -57,7 +57,7 @@ consigner : la correction ne touche que le PDF, le ZIP reste celui du script.
 
 | Rang | Source | Référence | Notes d'usage |
 |------|--------|-----------|---------------|
-| 1 | Spec active | `specs/active/FT-060-couleur-impression.md` | Source de vérité exécutable |
+| 1 | Spec active | `specs/done/FT-060-couleur-impression.md` | Source de vérité exécutable |
 | 2 | Demande produit | Échanges du 2026-09-24 et 2026-09-25 (impressions sombres, plastification, « ce que je fais actuellement reste possible ») | Intention |
 | 3 | UX / maquette | `refs/rendu/maquette/proxyforge-rendu.dc.html` | Figée ci-dessous ; les parties Upscale relèvent de FT-061 |
 | 4 | Prompts design | `refs/proxyforge/PROMPT-CLAUDE-DESIGN-rendu.md` | Historique des deux tours |
