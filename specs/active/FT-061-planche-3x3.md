@@ -12,7 +12,7 @@ updated: 2026-09-25
 started: 2026-09-25
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P5
 ---
 
 # FT-061 : Planche couleur 3 × 3

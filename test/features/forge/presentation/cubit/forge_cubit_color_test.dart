@@ -8,6 +8,7 @@ import 'package:proxyforge/features/forge/domain/models/border_color.dart';
 import 'package:proxyforge/features/forge/domain/models/cached_image.dart';
 import 'package:proxyforge/features/forge/domain/models/card_face.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
+import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/print_plan.dart';
 import 'package:proxyforge/features/forge/domain/models/related_part.dart';
 import 'package:proxyforge/features/forge/domain/models/render_sample.dart';
@@ -206,6 +207,10 @@ void main() {
       return captured[1] as PrintPlan;
     }
 
+    List<String> texts(PrintPlan plan) => [
+      for (final t in plan.pages.single.texts) t.text,
+    ];
+
     blocTest<ForgeCubit, ForgeState>(
       'Writes the sheet in the output folder, then opens it',
       build: () => h.build(),
@@ -218,8 +223,19 @@ void main() {
         expect(c.state.colorSheet, const ColorSheetReady(path));
         final plan = capturedPlan();
         final slots = plan.pages.single.slots;
-        expect(slots, hasLength(3));
-        expect(slots.first.imagePath, '/cache/kambal.png');
+        expect(slots, hasLength(9));
+        expect(slots.where((s) => s.row == 0).map((s) => s.imagePath).toSet(), {
+          '/cache/kambal.png',
+        });
+        // Moteur pas encore détecté (`start` non appelé) : indisponible.
+        expect(slots.where((s) => s.row > 0 && s.imagePath != null), isEmpty);
+        expect(
+          texts(plan),
+          containsAll(<String>[
+            '×2 : upscale indisponible',
+            '×4 : upscale indisponible',
+          ]),
+        );
         verify(
           () => h.images.fetch(
             const CardKey('otj-211'),
@@ -227,6 +243,54 @@ void main() {
           ),
         ).called(1);
         verify(() => h.revealer.open(path)).called(1);
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'FT-061 AC-4 - Engine ready: ×2 then ×4, cached, nine cards',
+      build: () => h.build(),
+      act: (c) async {
+        await c.start();
+        c.pasteText(_deck);
+        await c.buildColorSheet();
+      },
+      expect: () => contains(
+        isA<ForgeState>().having(
+          (s) => s.colorSheet,
+          'upscaling',
+          const ColorSheetRunning(upscaling: true),
+        ),
+      ),
+      verify: (c) {
+        expect(c.state.colorSheet, const ColorSheetReady(path));
+        expect([for (final j in h.runner.jobs) j.scale], [Scale.x2, Scale.x4]);
+        final slots = capturedPlan().pages.single.slots;
+        String? image(int row) =>
+            slots.firstWhere((s) => s.row == row).imagePath;
+        expect(image(0), '/cache/kambal.png');
+        expect(image(1), '/ucache/realesrgan-x4plus-x2/otj-211.png');
+        expect(image(2), '/ucache/realesrgan-x4plus-x4/otj-211.png');
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'FT-061 AC-4 - "Ne pas upscaler": no engine run, rows say why',
+      build: () => h.build(),
+      act: (c) async {
+        await c.start();
+        c.setSkipUpscale(true);
+        c.pasteText(_deck);
+        await c.buildColorSheet();
+      },
+      verify: (c) {
+        expect(h.runner.jobs, isEmpty);
+        expect(
+          texts(capturedPlan()),
+          containsAll(<String>[
+            '×2 : upscale désactivé',
+            '×4 : upscale désactivé',
+          ]),
+        );
       },
     );
 

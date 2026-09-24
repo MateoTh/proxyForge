@@ -243,6 +243,22 @@ void main() {
       expect(button.enabled, isFalse);
     });
 
+    testWidgets('FT-061 AC-5 - Legend while the sample is upscaled', (
+      tester,
+    ) async {
+      await _openRender(
+        tester,
+        _idle.copyWith(
+          input: const PastedDecklist('1 Kambal (OTJ) 211'),
+          colorSheet: const ColorSheetRunning(upscaling: true),
+        ),
+      );
+      expect(
+        find.text('Upscale de la carte d’exemple (×2, ×4)…'),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('Sheet status legends', (tester) async {
       await _openRender(
         tester,

@@ -111,20 +111,29 @@ void main() {
     });
   });
 
-  group('PrintPlanner.colorSheetPlan — FT-060 AC-8', () {
-    PrintPlan sheet(PrintSettings settings) =>
-        const PrintPlanner().colorSheetPlan(
-          settings,
-          imagePath: '/i/kambal.png',
-          border: BorderColor.black,
-          title: 'Kambal, Profiteering Mayor · OTJ 211',
-        );
+  group('PrintPlanner.colorSheetPlan — FT-061 3 × 3', () {
+    const rows = [
+      ColorSheetRow('Sans', imagePath: '/i/raw.png'),
+      ColorSheetRow('×2', imagePath: '/u/x2.png'),
+      ColorSheetRow('×4', imagePath: '/u/x4.png'),
+    ];
+
+    PrintPlan sheet(
+      PrintSettings settings, {
+      List<ColorSheetRow> sheetRows = rows,
+    }) => const PrintPlanner().colorSheetPlan(
+      settings,
+      rows: sheetRows,
+      border: BorderColor.black,
+      title: 'Kambal, Profiteering Mayor · OTJ 211',
+      model: 'realesrgan-x4plus',
+    );
 
     List<String> texts(PrintPlan plan) => [
       for (final t in plan.pages.single.texts) t.text,
     ];
 
-    test('Three cards outside Custom, A4 landscape, no bleed nor marks', () {
+    test('AC-1 - Nine cards, upscale in rows, colour in columns, A4 portrait', () {
       final plan = sheet(
         const PrintSettings(
           paper: PaperSize.a4,
@@ -133,99 +142,98 @@ void main() {
       );
       expect(PrintPlanner.colorSheetFileName, 'proxyforge-planche-couleur.pdf');
       expect(plan.pages, hasLength(1));
-      expect(plan.grid.pageWidth, 297);
-      expect(plan.grid.pageHeight, 210);
-      expect(plan.grid.orientation, PageOrientation.landscape);
+      expect(plan.grid.pageWidth, 210);
+      expect(plan.grid.pageHeight, 297);
+      expect(plan.grid.orientation, PageOrientation.portrait);
       expect(plan.grid.bleed, 0);
       final page = plan.pages.single;
       expect(page.cutMarks, isEmpty);
       expect(page.cornerMarks, isEmpty);
-      expect(page.cornerArcs, isEmpty);
       expect(page.label, isNull);
-      expect(page.slots, hasLength(3));
-      expect(
-        [for (final s in page.slots) s.color],
-        [
-          ColorCorrection.neutral,
-          ColorPreset.bright.fixed,
-          ColorPreset.vivid.fixed,
-        ],
-      );
+      expect(page.slots, hasLength(9));
+      const colors = [
+        ColorCorrection.neutral,
+        ColorCorrection(midtones: 15, vibrance: 10),
+        ColorCorrection(midtones: 15, vibrance: 25),
+      ];
       for (final s in page.slots) {
+        expect(s.imagePath, rows[s.row].imagePath);
+        expect(s.color, colors[s.column]);
         expect(s.card.width, 63);
         expect(s.card.height, 88);
         expect(s.tile, s.card);
-        expect(s.imagePath, '/i/kambal.png');
       }
       expect(
         texts(plan),
         containsAll(<String>[
-          'proxyforge — Planche couleur',
-          'Kambal, Profiteering Mayor · OTJ 211',
-          'A4 paysage · imprimer à 100 %, sans mise à l’échelle',
-          'COULEUR D’IMPRESSION — même carte, taille réelle 63 × 88 mm',
+          'proxyforge — Planche couleur · Kambal, Profiteering Mayor · OTJ 211',
           'Neutre  0 · 0 %',
           'Lumineux  +15 · +10 %',
           'Vif  +15 · +25 %',
-          'Plastifiez avant de comparer : la plastification assombrit les '
-              'tons moyens.',
+          'Sans',
+          '×2',
+          '×4',
+          'A4 · imprimer à 100 %, sans mise à l’échelle · upscale '
+              'realesrgan-x4plus · plastifiez avant de comparer : la '
+              'plastification assombrit les tons moyens.',
         ]),
       );
-      expect(texts(plan).any((t) => t.startsWith('Actuel')), isFalse);
     });
 
-    test('Four cards in Custom: the last one is "Actuel"', () {
+    test('AC-1 - Custom turns the third column into "Actuel"', () {
       final plan = sheet(
         const PrintSettings(
-          paper: PaperSize.letter,
+          paper: PaperSize.a4,
           colorPreset: ColorPreset.custom,
           customMidtones: 20,
           customVibrance: 15,
         ),
       );
-      final slots = plan.pages.single.slots;
-      expect(slots, hasLength(4));
-      expect(
-        slots.last.color,
-        const ColorCorrection(midtones: 20, vibrance: 15),
-      );
+      final third = plan.pages.single.slots.where((s) => s.column == 2);
+      for (final s in third) {
+        expect(s.color, const ColorCorrection(midtones: 20, vibrance: 15));
+      }
       expect(texts(plan), contains('Actuel  +20 · +15 %'));
-      expect(plan.grid.pageWidth, closeTo(279.4, 1e-9));
+      expect(texts(plan).any((t) => t.startsWith('Vif')), isFalse);
     });
 
-    test('Cards are centred as a block with the documented gap', () {
-      for (final (paper, n, gap) in [
-        (PaperSize.a4, 4, 10.0),
-        (PaperSize.a3, 4, 10.0),
-        (PaperSize.tabloid, 3, 10.0),
-        (PaperSize.letter, 4, (279.4 - 14 - 4 * 63) / 3),
-      ]) {
-        final plan = sheet(
-          PrintSettings(
-            paper: paper,
-            colorPreset: n == 4 ? ColorPreset.custom : ColorPreset.neutral,
-          ),
-        );
-        final cards = [for (final s in plan.pages.single.slots) s.card];
+    test('AC-1 - Block centred, 3 mm between columns, 1.5 mm between rows', () {
+      for (final paper in PaperSize.values) {
+        final plan = sheet(PrintSettings(paper: paper));
         final w = plan.grid.pageWidth;
-        expect(cards, hasLength(n), reason: paper.label);
-        for (var i = 1; i < n; i++) {
-          expect(
-            cards[i].x - cards[i - 1].right,
-            closeTo(gap, 1e-9),
-            reason: paper.label,
-          );
-        }
-        final left = cards.first.x;
-        final right = w - cards.last.right;
-        expect(left, closeTo(right, 1e-9), reason: paper.label);
-        expect(left, greaterThanOrEqualTo(7 - 1e-9), reason: paper.label);
-        expect(
-          cards.first.bottom,
-          lessThan(plan.grid.pageHeight - 7),
-          reason: paper.label,
-        );
+        final h = plan.grid.pageHeight;
+        expect(w, lessThan(h), reason: '${paper.label} en portrait');
+        final slots = plan.pages.single.slots;
+        RectMm at(int c, int r) =>
+            slots.firstWhere((s) => s.column == c && s.row == r).card;
+        expect(at(1, 0).x - at(0, 0).right, closeTo(3, 1e-9));
+        expect(at(0, 1).y - at(0, 0).bottom, closeTo(1.5, 1e-9));
+        expect(at(0, 0).x, closeTo(w - at(2, 0).right, 1e-9));
+        expect(at(0, 0).x, greaterThanOrEqualTo(7), reason: paper.label);
+        expect(at(2, 2).bottom, lessThan(h), reason: paper.label);
       }
+    });
+
+    test('AC-2 - A row without its image is empty and says why', () {
+      final plan = sheet(
+        const PrintSettings(paper: PaperSize.a4),
+        sheetRows: const [
+          ColorSheetRow('Sans', imagePath: '/i/raw.png'),
+          ColorSheetRow('×2', missing: 'désactivé'),
+          ColorSheetRow('×4', missing: 'désactivé'),
+        ],
+      );
+      final slots = plan.pages.single.slots;
+      expect(slots, hasLength(9));
+      expect(slots.where((s) => s.imagePath != null), hasLength(3));
+      expect(slots.where((s) => s.row > 0 && s.imagePath != null), isEmpty);
+      expect(
+        texts(plan),
+        containsAll(<String>[
+          '×2 : upscale désactivé',
+          '×4 : upscale désactivé',
+        ]),
+      );
     });
   });
 }

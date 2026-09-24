@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:mocktail/mocktail.dart';
+import 'package:proxyforge/features/forge/domain/sample_upscaler.dart';
 import 'package:proxyforge/features/forge/domain/ports/image_cache.dart';
 import 'package:proxyforge/features/forge/domain/bundled_engine.dart';
 import 'package:proxyforge/features/forge/domain/models/cache_stats.dart';
@@ -28,6 +29,9 @@ import 'package:proxyforge/features/forge/domain/ports/sharer.dart';
 import 'package:proxyforge/features/forge/domain/ports/token_resolver.dart';
 import 'package:proxyforge/features/forge/domain/ports/engine_locator.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
+
+import 'orchestrator_fakes.dart'
+    show FakeRunner, FakeUpscaleCache, FakeWorkspace, FakeWorkspaceFactory;
 
 /// Pipeline scripté à la main : les événements sont poussés par le test,
 /// de façon synchrone, pour des assertions déterministes.
@@ -167,12 +171,24 @@ class ForgeHarness {
   final pdfWriter = MockPdfWriter();
   final images = MockImageCache();
 
+  /// FT-061 : upscale de la carte d'exemple, sur les doublures du pipeline ;
+  /// la sortie de `otj-211` existe toujours.
+  final upscaleCache = FakeUpscaleCache();
+  final runner = FakeRunner();
+  final workspace = FakeWorkspace(existing: {'/work/upscaled/otj-211.png'});
+  late final sampleUpscaler = SampleUpscaler(
+    cache: upscaleCache,
+    runner: runner,
+    workspaces: FakeWorkspaceFactory(workspace),
+  );
+
   /// [sharer] : `null` par défaut (desktop) ; passer `h.sharer` pour le
   /// câblage mobile (EN-001).
   ForgeCubit build({Sharer? sharer}) => ForgeCubit(
     sharer: sharer,
     pdfWriter: pdfWriter,
     imageCache: images,
+    sampleUpscaler: sampleUpscaler,
     pipeline: pipeline,
     engineLocator: locator,
     cacheInspector: cache,
