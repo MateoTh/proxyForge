@@ -1,4 +1,4 @@
-# refs/rendu — maquette canonique « Rendu » (FT-060, FT-061)
+# refs/rendu — maquette canonique « Rendu » (FT-060, FT-061, FT-062)
 
 Export Claude Design du 2026-09-25 (`~/Downloads/proxyforge - Rendu v2.html`,
 bundle auto-extractible : manifest gzip + template), même projet que les
@@ -27,5 +27,6 @@ la première forge, la planche **déclenche l'upscale de cette seule carte**
 
 Découpage : **FT-060** (livré le 2026-09-25) = couleur d'impression (onglet Rendu avec le groupe
 Couleur, bouton et page de la Planche couleur — bande Couleur, interrupteur
-de l'Aperçu). **FT-061** = upscale de l'illustration (curseur, loupe, badge,
-bande Upscale de la planche).
+de l'Aperçu). **FT-061** = planche couleur en grille 3 × 3 (upscale Sans ·
+×2 · ×4 × couleur, portrait — remplace les bandes de la page C). **FT-062** =
+upscale de l'illustration (curseur, loupe, badge).
