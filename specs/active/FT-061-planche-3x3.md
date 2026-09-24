@@ -1,7 +1,7 @@
 ---
 id: FT-061
 title: "Planche couleur 3 × 3 : upscale (Sans · ×2 · ×4) × couleur (Neutre · Lumineux · Vif / Actuel)"
-status: approved
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-060 (Planche couleur : mise en page, AC-8, AC-10)"
 created: 2026-09-25
 updated: 2026-09-25
 started: 2026-09-25
-completed:
+completed: 2026-09-25
 sdd_pipeline: proxyforge-sdd
-phase: P5
+phase: P7
 ---
 
 # FT-061 : Planche couleur 3 × 3
@@ -54,7 +54,7 @@ cache (FT-018) : la forge suivante les reprend.
 
 | Rang | Source | Référence | Notes d'usage |
 |------|--------|-----------|---------------|
-| 1 | Spec active | `specs/active/FT-061-planche-3x3.md` | Source de vérité exécutable |
+| 1 | Spec active | `specs/done/FT-061-planche-3x3.md` | Source de vérité exécutable |
 | 2 | Demande produit | Échange du 2026-09-25 (grille 3 × 3, arbitrages ci-dessus) | Intention |
 | 3 | UX / maquette | `refs/rendu/maquette/proxyforge-rendu.dc.html` — bouton `Planche couleur` et légende (inchangés) | La page imprimée n'est pas un écran : sa mise en page est fixée ici, comme la planche de calibrage (FT-057) |
 | 4 | Spec précédente | `specs/done/FT-060-couleur-impression.md` | Couleur, bouton, carte d'exemple |
@@ -112,7 +112,7 @@ cache (FT-018) : la forge suivante les reprend.
 
 ## Critères d'acceptation
 
-- [ ] AC-1 Plan (domaine) — `PrintPlanner.colorSheetPlan(settings, rows:,
+- [x] AC-1 Plan (domaine) — `PrintPlanner.colorSheetPlan(settings, rows:,
   border:, title:, model:)` rend **une** page portrait au format du papier :
   9 cases 63 × 88 en 3 × 3, bloc centré, espace 3 mm (colonnes) et 1,5 mm
   (lignes) ; ligne *r* = `rows[r]` (`Sans`, `×2`, `×4`), colonne *c* =
@@ -120,20 +120,20 @@ cache (FT-018) : la forge suivante les reprend.
   ni fond perdu, ni trait, ni étiquette `Verso` ; les textes du contrat UI.
   A4 : page 210 × 297, cases dans la page avec au moins 7 mm de marge
   latérale.
-- [ ] AC-2 Ligne vide (domaine) — une ligne dont l'image est absente a ses
+- [x] AC-2 Ligne vide (domaine) — une ligne dont l'image est absente a ses
   trois cases vides (`imagePath == null`) et un texte `<×2> : upscale
   <raison>`.
-- [ ] AC-3 Upscale d'une carte (domaine) — `SampleUpscaler.upscale(key, face,
+- [x] AC-3 Upscale d'une carte (domaine) — `SampleUpscaler.upscale(key, face,
   rawPath, engine, model, scale)` rend le chemin en cache s'il existe, sans
   lancer le moteur ; sinon copie l'image dans un espace de travail, lance le
   moteur au facteur demandé, dépose la sortie dans le cache et rend son
   chemin ; `null` si le moteur échoue ou ne produit rien ; l'espace de
   travail est toujours libéré.
-- [ ] AC-4 Cubit — `buildColorSheet()` : image brute, puis, si le moteur est
+- [x] AC-4 Cubit — `buildColorSheet()` : image brute, puis, si le moteur est
   utilisable, `ColorSheetRunning(upscaling: true)` et les deux upscales (×2
   puis ×4), puis l'écriture ; les lignes manquantes portent leur raison
   (`désactivé`, `indisponible`, `impossible`). Le plan écrit a 9 cases.
-- [ ] AC-5 Légende (desktop) — pendant les upscales, la légende affiche
+- [x] AC-5 Légende (desktop) — pendant les upscales, la légende affiche
   `Upscale de la carte d’exemple (×2, ×4)…`.
 
 ## Cible de convergence
@@ -259,17 +259,23 @@ Feature: ForgeCubit — planche 3 × 3
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
+- [x] `dart format .` — 0 fichier modifié
+- [x] `flutter analyze` — No issues found!
+- [x] `flutter test` — `+637 -1` : seul échec `process_upscale_runner_test.dart: AC-7 - Kill`, instable et préexistant (FT-059, FT-060), hors périmètre
 - [x] Design canonique : bouton inchangé (`refs/rendu`), page fixée ici
-- [ ] QA exécutée
+- [x] QA exécutée
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-09-25 | **GO** — 5/5 AC | aucun (AC-7 Kill instable, hors périmètre) | `b7e1fe1` |
+
+Preuve complémentaire : planche réelle A4 Vif avec le moteur embarqué
+(`upscayl-bin` 20251207, `realesrgan-x4plus`) sur Kambal (OTJ 211) — ×2 en
+15,2 s, ×4 en 13,5 s au premier calcul, sorties déposées dans le cache ; PDF
+de 8,7 Mo, 9 cartes en taille réelle, libellés de lignes et de colonnes et
+pied lisibles.
 
 ## Hors scope
 
