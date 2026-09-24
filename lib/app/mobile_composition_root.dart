@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import '../features/forge/domain/sample_upscaler.dart';
 import '../features/forge/data/archive_zip_writer.dart';
 import '../features/forge/data/asset_back_image_store.dart';
 import '../features/forge/data/composite_cache_inspector.dart';
@@ -65,6 +66,12 @@ Future<ForgeCubit> buildMobileForgeCubit() async {
     pdfWriter: const NativePdfWriter(),
     // FT-060 : image brute de la carte d'exemple (planche couleur).
     imageCache: imageCache,
+    // FT-061 : upscales ×2 / ×4 de la carte d'exemple (planche 3 × 3).
+    sampleUpscaler: SampleUpscaler(
+      cache: upscaleCache,
+      runner: const UnsupportedUpscaleRunner(),
+      workspaces: const UnsupportedWorkspaceFactory(),
+    ),
     engineLocator: const NoEngineLocator(),
     cacheInspector: CompositeCacheInspector(
       path: cacheRoot.path,

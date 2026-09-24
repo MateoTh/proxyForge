@@ -32,9 +32,9 @@ class PrintPlanner {
   /// Nom du fichier de la planche couleur (FT-060), écrasé à chaque appui.
   static const String colorSheetFileName = 'proxyforge-planche-couleur.pdf';
 
-  /// Marge minimale de la planche couleur, et espace maximal entre cartes.
-  static const double _sheetMargin = 7;
-  static const double _sheetMaxGap = 10;
+  /// Espaces de la grille 3 × 3 de la planche couleur (FT-061).
+  static const double _sheetGapX = 3;
+  static const double _sheetGapY = 1.5;
 
   /// Tolérance de dédoublonnage des traits (deux bords de carte confondus).
   static const double _epsilon = 1e-6;
@@ -294,106 +294,125 @@ class PrintPlanner {
     ];
   }
 
-  /// Planche couleur (FT-060) : **une** page, toujours en paysage au format
-  /// du papier réglé, qui pose la même carte en taille réelle avec chaque
-  /// correction — `Neutre`, `Lumineux`, `Vif`, et `Actuel` en Personnalisé.
-  /// On l'imprime, on la plastifie, on compare, puis on choisit. Ni fond
-  /// perdu ni trait : ce n'est pas une planche à découper.
+  /// Planche couleur (FT-060, grille 3 × 3 depuis FT-061) : **une** page
+  /// portrait au format du papier réglé, la carte d'exemple 9 fois en taille
+  /// réelle — l'upscale en lignes ([rows] : `Sans`, `×2`, `×4`), la couleur
+  /// en colonnes (`Neutre`, `Lumineux`, `Vif`, ou `Actuel` en Personnalisé).
+  /// Chaque case combine sa ligne et sa colonne. On l'imprime, on la
+  /// plastifie, on compare, puis on choisit. Ni fond perdu ni trait.
   PrintPlan colorSheetPlan(
     PrintSettings settings, {
-    required String imagePath,
+    required List<ColorSheetRow> rows,
     required BorderColor border,
     required String title,
+    required String model,
   }) {
     final paper = settings.paper;
-    final w = paper.heightMm > paper.widthMm ? paper.heightMm : paper.widthMm;
-    final h = paper.heightMm > paper.widthMm ? paper.widthMm : paper.heightMm;
-    final swatches = <(String, ColorCorrection)>[
+    final w = paper.widthMm < paper.heightMm ? paper.widthMm : paper.heightMm;
+    final h = paper.widthMm < paper.heightMm ? paper.heightMm : paper.widthMm;
+    final custom = settings.colorPreset == ColorPreset.custom;
+    final columns = <(String, ColorCorrection)>[
       ('Neutre', ColorCorrection.neutral),
       ('Lumineux', ColorPreset.bright.fixed!),
-      ('Vif', ColorPreset.vivid.fixed!),
-      if (settings.colorPreset == ColorPreset.custom)
-        ('Actuel', settings.colorCorrection),
+      custom
+          ? ('Actuel', settings.colorCorrection)
+          : ('Vif', ColorPreset.vivid.fixed!),
     ];
-    final n = swatches.length;
-    final room = (w - 2 * _sheetMargin - n * cardWidth) / (n - 1);
-    final gap = room < _sheetMaxGap ? room : _sheetMaxGap;
-    final block = n * cardWidth + (n - 1) * gap;
-    final x0 = (w - block) / 2;
-    const top = 36.0;
+    final n = columns.length;
+    final m = rows.length;
+    final blockW = n * cardWidth + (n - 1) * _sheetGapX;
+    final blockH = m * cardHeight + (m - 1) * _sheetGapY;
+    final x0 = (w - blockW) / 2;
+    // Un peu plus de place en haut, pour l'en-tête et les colonnes.
+    final y0 = (h - blockH) / 2 + 2;
     final slots = <PrintSlot>[];
     final texts = <PageText>[
-      PageText(x: x0, y: 12, size: 12, text: 'proxyforge — Planche couleur'),
-      PageText(x: x0, y: 18, size: 9, text: title),
-      PageText(
-        x: x0 + block,
-        y: 12,
-        size: 8,
-        text:
-            '${paper.label} paysage · imprimer à 100 %, sans mise à '
-            'l’échelle',
-        anchorEnd: true,
-      ),
       PageText(
         x: x0,
-        y: top - 4,
-        size: 8,
-        text: 'COULEUR D’IMPRESSION — même carte, taille réelle 63 × 88 mm',
+        y: y0 - 6,
+        size: 9,
+        text: 'proxyforge — Planche couleur · $title',
       ),
     ];
-    for (var i = 0; i < n; i++) {
-      final (name, color) = swatches[i];
-      final rect = RectMm(
-        x0 + i * (cardWidth + gap),
-        top,
-        cardWidth,
-        cardHeight,
-      );
-      slots.add(
-        PrintSlot(
-          column: i,
-          row: 0,
-          tile: rect,
-          card: rect,
-          imagePath: imagePath,
-          bleedColor: border,
-          color: color,
-        ),
-      );
+    for (var c = 0; c < n; c++) {
+      final (name, color) = columns[c];
       texts.add(
         PageText(
-          x: rect.x,
-          y: rect.bottom + 6,
-          size: 9,
+          x: x0 + c * (cardWidth + _sheetGapX),
+          y: y0 - 1.5,
+          size: 8,
           text: '$name  ${color.summary}',
         ),
       );
     }
+    for (var r = 0; r < m; r++) {
+      final row = rows[r];
+      final y = y0 + r * (cardHeight + _sheetGapY);
+      texts.add(
+        PageText(
+          x: x0 - 1.5,
+          y: y + cardHeight / 2,
+          size: 7,
+          text: row.label,
+          anchorEnd: true,
+        ),
+      );
+      if (row.missing case final reason?) {
+        texts.add(
+          PageText(
+            x: x0 + 4,
+            y: y + cardHeight / 2,
+            size: 8,
+            text: '${row.label} : upscale $reason',
+          ),
+        );
+      }
+      for (var c = 0; c < n; c++) {
+        final rect = RectMm(
+          x0 + c * (cardWidth + _sheetGapX),
+          y,
+          cardWidth,
+          cardHeight,
+        );
+        slots.add(
+          PrintSlot(
+            column: c,
+            row: r,
+            tile: rect,
+            card: rect,
+            imagePath: row.imagePath,
+            bleedColor: border,
+            color: columns[c].$2,
+          ),
+        );
+      }
+    }
     texts.add(
       PageText(
         x: x0,
-        y: h - 10,
-        size: 8,
+        y: y0 + blockH + 5,
+        size: 7,
         text:
-            'Plastifiez avant de comparer : la plastification assombrit les '
-            'tons moyens.',
+            '${paper.label} · imprimer à 100 %, sans mise à l’échelle · '
+            'upscale $model · plastifiez avant de comparer : la '
+            'plastification assombrit les tons moyens.',
       ),
     );
     return PrintPlan(
       grid: PageGrid(
         paper: paper,
-        orientation: PageOrientation.landscape,
+        orientation: PageOrientation.portrait,
         pageWidth: w,
         pageHeight: h,
         columns: n,
-        rows: 1,
+        rows: m,
         bleed: 0,
         tileWidth: cardWidth,
         tileHeight: cardHeight,
         originX: x0,
-        originY: top,
+        originY: y0,
         blockColumns: n,
-        blockRows: 1,
+        blockRows: m,
       ),
       pages: [
         PrintPage(
@@ -403,7 +422,7 @@ class PrintPlanner {
           texts: texts,
         ),
       ],
-      cardCount: n,
+      cardCount: slots.where((s) => s.imagePath != null).length,
     );
   }
 
@@ -912,4 +931,15 @@ class _Face {
 
   final String? path;
   final BorderColor color;
+}
+
+/// Ligne de la planche couleur (FT-061) : son libellé (`Sans`, `×2`, `×4`),
+/// l'image de la carte à ce niveau d'upscale, ou la raison de son absence
+/// (`désactivé`, `indisponible`, `impossible`) — la ligne reste alors vide.
+class ColorSheetRow {
+  const ColorSheetRow(this.label, {this.imagePath, this.missing});
+
+  final String label;
+  final String? imagePath;
+  final String? missing;
 }

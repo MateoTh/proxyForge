@@ -276,6 +276,8 @@ const String colorSheetNoDeck =
 String colorSheetNote(ColorSheetStatus? status, {required bool hasDeck}) =>
     switch (status) {
       null => hasDeck ? colorSheetHelp : colorSheetNoDeck,
+      ColorSheetRunning(upscaling: true) =>
+        'Upscale de la carte d\u2019exemple (×2, ×4)…',
       ColorSheetRunning() => 'Écriture de la planche…',
       ColorSheetReady(:final path) => 'Planche écrite : ${fileNameOf(path)}',
       ColorSheetFailed(:final reason) => 'Planche impossible : $reason',

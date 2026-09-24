@@ -650,7 +650,13 @@ sealed class ColorSheetStatus extends Equatable {
 }
 
 class ColorSheetRunning extends ColorSheetStatus {
-  const ColorSheetRunning();
+  const ColorSheetRunning({this.upscaling = false});
+
+  /// FT-061 : la carte d'exemple passe par le moteur (×2 puis ×4).
+  final bool upscaling;
+
+  @override
+  List<Object?> get props => [upscaling];
 }
 
 class ColorSheetReady extends ColorSheetStatus {

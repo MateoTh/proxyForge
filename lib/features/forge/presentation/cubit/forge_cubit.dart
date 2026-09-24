@@ -13,6 +13,7 @@ import '../../domain/models/print_plan.dart';
 import '../../domain/models/render_sample.dart';
 import '../../domain/output_path.dart';
 import '../../domain/print_planner.dart';
+import '../../domain/sample_upscaler.dart';
 import '../../domain/models/print_settings.dart';
 import '../../domain/models/printing.dart';
 import '../../domain/models/resolved_card.dart';
@@ -58,6 +59,7 @@ class ForgeCubit extends Cubit<ForgeState> {
     required this._backImageStore,
     required this._pdfWriter,
     required this._imageCache,
+    required this._sampleUpscaler,
     required ForgeSettings initialSettings,
     this._sharer,
     this._detector = const TokenDetector(),
@@ -83,6 +85,9 @@ class ForgeCubit extends Cubit<ForgeState> {
 
   /// FT-060 : image brute de la carte d'exemple, pour la planche couleur.
   final ImageCache _imageCache;
+
+  /// FT-061 : upscales ×2 et ×4 de la carte d'exemple (planche 3 × 3).
+  final SampleUpscaler _sampleUpscaler;
   final TokenDetector _detector;
   final DecklistParser _parser = const DecklistParser();
 
@@ -331,13 +336,20 @@ class ForgeCubit extends Cubit<ForgeState> {
         _ => throw StateError('aucune decklist'),
       };
       final image = await _imageCache.fetch(sample.key, sample.front);
+      final rows = [
+        ColorSheetRow('Sans', imagePath: image.path),
+        ...await _sheetUpscales(sample, image.path),
+      ];
+      if (isClosed) return;
+      emit(state.copyWith(colorSheet: const ColorSheetRunning()));
       await _pdfWriter.write(
         pdfPath: path,
         plan: const PrintPlanner().colorSheetPlan(
           state.settings.print,
-          imagePath: image.path,
+          rows: rows,
           border: sample.borderColor,
           title: sample.title,
+          model: state.settings.model ?? '—',
         ),
       );
     } on Object catch (e) {
@@ -353,6 +365,43 @@ class ForgeCubit extends Cubit<ForgeState> {
     } else {
       await _fileRevealer.open(path);
     }
+  }
+
+  /// Lignes `×2` et `×4` de la planche (FT-061) : upscales de la carte
+  /// d'exemple, repris du cache ou calculés, ou la raison de leur absence.
+  Future<List<ColorSheetRow>> _sheetUpscales(
+    RenderSample sample,
+    String rawPath,
+  ) async {
+    const scales = [(Scale.x2, '×2'), (Scale.x4, '×4')];
+    final settings = state.settings;
+    final engine = state.engine;
+    final model = settings.model;
+    final missing = settings.skipUpscale
+        ? 'désactivé'
+        : engine is! EngineReady || model == null
+        ? 'indisponible'
+        : null;
+    if (missing != null || engine is! EngineReady || model == null) {
+      return [
+        for (final (_, label) in scales) ColorSheetRow(label, missing: missing),
+      ];
+    }
+    emit(state.copyWith(colorSheet: const ColorSheetRunning(upscaling: true)));
+    return [
+      for (final (scale, label) in scales)
+        switch (await _sampleUpscaler.upscale(
+          key: sample.key,
+          side: sample.front.side,
+          rawPath: rawPath,
+          engine: engine,
+          model: model,
+          scale: scale,
+        )) {
+          final path? => ColorSheetRow(label, imagePath: path),
+          null => ColorSheetRow(label, missing: 'impossible'),
+        },
+    ];
   }
 
   static String _reason(Object e) => switch (e) {
