@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 
 import '../../../../app/app_info.dart';
+import '../../domain/color_correction.dart';
 import '../../domain/models/print_settings.dart';
 import '../../domain/models/engine_status.dart';
 import '../../domain/zip_naming.dart';
@@ -12,14 +13,19 @@ import '../formats.dart';
 import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
 import '../theme/forge_text.dart';
+import 'card_tile.dart';
+import 'corrected_image.dart';
 import 'forge_buttons.dart';
 import 'forge_checkbox.dart';
 import 'forge_segmented.dart';
+import 'forge_slider.dart';
+import 'skeleton.dart';
 
 /// Panneau droit 480 px (Réglages v2, FT-032, maquette `refs/reglages-v2`) :
-/// deux onglets — **Deck** (Sortie, Impression, Dos de carte) et
-/// **Installation** (Dossier de sortie, moteur d'upscale, Cache, Format de la face
-/// arrière) —, une note par groupe, grisé à 0,45.
+/// trois onglets — **Deck** (Sortie, Impression, Dos de carte), **Rendu**
+/// (Couleur d'impression, Planche couleur — FT-060, maquette `refs/rendu`) et
+/// **Installation** (Dossier de sortie, moteur d'upscale, Cache, Format de la
+/// face arrière) —, une note par groupe, grisé à 0,45.
 class SettingsPanel extends StatefulWidget {
   const SettingsPanel({
     super.key,
@@ -41,6 +47,12 @@ class SettingsPanel extends StatefulWidget {
     required this.onClearBackImage,
     required this.onShowLicenses,
     required this.onSkipUpscale,
+    required this.onRenderTab,
+    required this.onColorPreset,
+    required this.onCustomMidtones,
+    required this.onCustomVibrance,
+    required this.onColorSheet,
+    this.thumbnailImage,
   });
 
   final ForgeState state;
@@ -63,6 +75,16 @@ class SettingsPanel extends StatefulWidget {
   final VoidCallback onClearBackImage;
   final VoidCallback onShowLicenses;
   final ValueChanged<bool> onSkipUpscale;
+
+  /// FT-060 : ouverture de l'onglet Rendu (charge la carte d'exemple).
+  final VoidCallback onRenderTab;
+  final ValueChanged<ColorPreset> onColorPreset;
+  final ValueChanged<int> onCustomMidtones;
+  final ValueChanged<int> onCustomVibrance;
+  final VoidCallback onColorSheet;
+
+  /// Vignettes Avant / Après ; `null` : réseau (défaut de l'app).
+  final ThumbnailImage? thumbnailImage;
 
   static const previewName = 'Kambal, Profiteering Mayor';
   static const double width = 480;
@@ -117,7 +139,16 @@ class _SettingsPanelState extends State<SettingsPanel> {
               label: settingsTabLabel,
               expand: true,
               equal: true,
-              onChanged: (t) => setState(() => _tab = t),
+              // FT-060 : point sur Rendu dès qu'une valeur diffère du défaut.
+              marked:
+                  widget.state.settings.print.colorPreset == ColorPreset.neutral
+                  ? null
+                  : SettingsTab.render,
+              markKey: ForgeKeys.settingsTabDot,
+              onChanged: (t) {
+                setState(() => _tab = t);
+                if (t == SettingsTab.render) widget.onRenderTab();
+              },
             ),
           ),
           Expanded(
@@ -128,6 +159,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
                 spacing: 12,
                 children: switch (_tab) {
                   SettingsTab.deck => _deck(context),
+                  SettingsTab.render => _render(context),
                   SettingsTab.installation => _installation(context),
                 },
               ),
@@ -327,6 +359,93 @@ class _SettingsPanelState extends State<SettingsPanel> {
     ];
   }
 
+  // --- Onglet Rendu (FT-060) ------------------------------------------------
+
+  List<Widget> _render(BuildContext context) {
+    final c = ForgeColors.of(context);
+    final s = widget.state;
+    final print = s.settings.print;
+    final zipOnly = !s.settings.output.wantsPdf;
+    final preset = print.colorPreset;
+    final custom = preset == ColorPreset.custom;
+    final hasDeck = s.hasDecklist;
+    return [
+      _greyed(
+        zipOnly,
+        _Group(
+          title: colorGroupTitle,
+          trailing: custom ? null : print.colorCorrection.summary,
+          spacing: 10,
+          children: [
+            ForgeSegmented<ColorPreset>(
+              values: ColorPreset.values,
+              selected: preset,
+              label: colorPresetLabel,
+              onChanged: widget.onColorPreset,
+              // Le segment choisi garde sa largeur (coche + « Personnalisé »).
+              expand: true,
+            ),
+            if (custom) ...[
+              ForgeSlider(
+                key: ForgeKeys.colorMidtones,
+                label: colorMidtonesLabel,
+                value: print.customMidtones,
+                max: ColorCorrection.maxMidtones,
+                step: ColorCorrection.step,
+                display: signedValue(print.customMidtones),
+                onChanged: widget.onCustomMidtones,
+              ),
+              ForgeSlider(
+                key: ForgeKeys.colorVibrance,
+                label: colorVibranceLabel,
+                value: print.customVibrance,
+                max: ColorCorrection.maxVibrance,
+                step: ColorCorrection.step,
+                display: '${signedValue(print.customVibrance)} %',
+                onChanged: widget.onCustomVibrance,
+              ),
+            ],
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 16,
+              children: [
+                _RenderPair(
+                  sample: s.renderSample,
+                  correction: print.colorCorrection,
+                  thumbnailImage: widget.thumbnailImage,
+                ),
+                Expanded(
+                  child: _Note(zipOnly ? colorZipNote : colorNote(preset)),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+      _Divider(),
+      // FT-060 : même geste que la planche de calibrage (FT-057).
+      _greyed(
+        zipOnly,
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 8,
+          children: [
+            ForgeSecondaryButton(
+              key: ForgeKeys.colorSheetButton,
+              label: colorSheetButtonLabel,
+              icon: ForgeIcons.printer,
+              onPressed: zipOnly || !hasDeck ? null : widget.onColorSheet,
+            ),
+            Text(
+              colorSheetNote(s.colorSheet, hasDeck: hasDeck),
+              style: ForgeText.ui(13, color: c.fg3, height: 1.45),
+            ),
+          ],
+        ),
+      ),
+    ];
+  }
+
   // --- Onglet Installation ---------------------------------------------------
 
   List<Widget> _installation(BuildContext context) {
@@ -516,30 +635,152 @@ class _SettingsPanelState extends State<SettingsPanel> {
       : child;
 }
 
-/// Titre 11/600 majuscules `fg4` + contenu, gap 8 (10 pour Dos de carte).
+/// Titre 11/600 majuscules `fg4` + contenu, gap 8 (10 pour Dos de carte) ;
+/// [trailing] : valeur mono 12 `fg3` à droite du titre (FT-060).
 class _Group extends StatelessWidget {
-  const _Group({required this.title, required this.children, this.spacing = 8});
+  const _Group({
+    required this.title,
+    required this.children,
+    this.spacing = 8,
+    this.trailing,
+  });
 
   final String title;
   final List<Widget> children;
   final double spacing;
+  final String? trailing;
 
   @override
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
+    final heading = Text(
+      title.toUpperCase(),
+      style: ForgeText.ui(
+        11,
+        color: c.fg4,
+        weight: FontWeight.w600,
+      ).copyWith(letterSpacing: .66),
+    );
+    final value = trailing;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: spacing,
       children: [
-        Text(
-          title.toUpperCase(),
-          style: ForgeText.ui(
-            11,
-            color: c.fg4,
-            weight: FontWeight.w600,
-          ).copyWith(letterSpacing: .66),
-        ),
+        if (value == null)
+          heading
+        else
+          Row(
+            children: [
+              Expanded(child: heading),
+              Text(value, style: ForgeText.mono(12, color: c.fg3)),
+            ],
+          ),
         ...children,
+      ],
+    );
+  }
+}
+
+/// Paire de vignettes 63:88 `Avant` / `Après` de la carte d'exemple, ou un
+/// emplacement vide de même taille (FT-060, maquette F1 / F2).
+class _RenderPair extends StatelessWidget {
+  const _RenderPair({
+    required this.sample,
+    required this.correction,
+    required this.thumbnailImage,
+  });
+
+  static const double _w = 60;
+  static const double _h = 84;
+  static const double _gap = 8;
+  static const double _labelH = 20;
+
+  final RenderSampleState sample;
+  final ColorCorrection correction;
+  final ThumbnailImage? thumbnailImage;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ForgeColors.of(context);
+    const width = 2 * _w + _gap;
+    Widget empty(String text) => SizedBox(
+      width: width,
+      height: _h + _labelH,
+      child: CustomPaint(
+        foregroundPainter: _DashedBorder(color: c.bd, radius: 6),
+        child: Padding(
+          padding: const EdgeInsets.all(8),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            spacing: 6,
+            children: [
+              Icon(ForgeIcons.image, size: 18, color: c.fg4),
+              Flexible(
+                child: Text(
+                  text,
+                  textAlign: TextAlign.center,
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 4,
+                  style: ForgeText.ui(11, color: c.fg3, height: 1.3),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    return switch (sample) {
+      RenderSampleNone() => empty(renderNoDeck),
+      RenderSampleFailed() => empty(renderFailed),
+      RenderSampleLoading() => const SkeletonBox(
+        width: width,
+        height: _h + _labelH,
+        radius: 6,
+      ),
+      RenderSampleReady(:final sample) => switch (sample.thumbnailUrl) {
+        null => empty(renderFailed),
+        final url => Row(
+          spacing: _gap,
+          children: [
+            _tile(context, _provider(url), renderBefore),
+            _tile(
+              context,
+              CorrectedImage(_provider(url), correction),
+              renderAfter,
+            ),
+          ],
+        ),
+      },
+    };
+  }
+
+  ImageProvider _provider(Uri url) =>
+      thumbnailImage?.call(url) ?? NetworkImage(url.toString());
+
+  Widget _tile(BuildContext context, ImageProvider image, String label) {
+    final c = ForgeColors.of(context);
+    return Column(
+      spacing: 4,
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(4),
+          child: SizedBox(
+            width: _w,
+            height: _h,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                ColoredBox(color: c.hl),
+                Image(
+                  image: image,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                ),
+              ],
+            ),
+          ),
+        ),
+        Text(label, style: ForgeText.ui(11, color: c.fg3)),
       ],
     );
   }

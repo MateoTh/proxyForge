@@ -1,3 +1,5 @@
+import '../domain/color_correction.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -24,6 +26,9 @@ import 'widgets/settings_row.dart';
 import 'widgets/step_list.dart';
 import 'widgets/success_banner.dart';
 import 'widgets/token_section.dart';
+import 'widgets/card_tile.dart';
+import 'widgets/corrected_image.dart';
+import 'widgets/forge_switch.dart';
 import 'widgets/engine_indicator.dart';
 import 'widgets/warnings_bar.dart';
 import 'widgets/warnings_panel.dart';
@@ -153,6 +158,12 @@ class _ForgePageState extends State<ForgePage> {
                               onChooseBackPreset: cubit.chooseBackPreset,
                               onClearBackImage: cubit.clearBackImage,
                               onSkipUpscale: cubit.setSkipUpscale,
+                              onRenderTab: cubit.loadRenderSample,
+                              onColorPreset: cubit.setColorPreset,
+                              onCustomMidtones: cubit.setCustomMidtones,
+                              onCustomVibrance: cubit.setCustomVibrance,
+                              onColorSheet: cubit.buildColorSheet,
+                              thumbnailImage: widget.thumbnailImage,
                               onShowLicenses: () => showLicensePage(
                                 context: context,
                                 applicationName: appName,
@@ -216,12 +227,30 @@ class _ForgePageState extends State<ForgePage> {
         ];
       case ForgePhase.preview:
         final preview = state.preview!;
+        // FT-060 : vignettes en couleurs d'impression, sur demande.
+        final print = state.settings.print;
+        final colorOn =
+            print.colorPreset != ColorPreset.neutral && preview.printColors;
+        final ThumbnailImage thumbnails = colorOn
+            ? (url) => CorrectedImage(
+                widget.thumbnailImage(url),
+                print.colorCorrection,
+              )
+            : widget.thumbnailImage;
         return [
           RunSummaryBar(
             state: state,
             summary: preview.summary,
             showChevron: false,
             tokenCount: preview.tokenCount,
+            trailing: print.colorPreset == ColorPreset.neutral
+                ? null
+                : ForgeSwitch(
+                    key: ForgeKeys.previewPrintColors,
+                    label: previewPrintColorsLabel,
+                    value: preview.printColors,
+                    onChanged: (_) => cubit.togglePreviewPrintColors(),
+                  ),
           ),
           // Cartes puis section Jetons dans le même défilement (FT-022).
           Expanded(
@@ -232,14 +261,14 @@ class _ForgePageState extends State<ForgePage> {
                 children: [
                   PreviewGrid(
                     preview: preview,
-                    thumbnailImage: widget.thumbnailImage,
+                    thumbnailImage: thumbnails,
                     onOpen: cubit.openCard,
                     embedded: true,
                   ),
                   if (preview.tokens.isNotEmpty || preview.tokensLoading)
                     TokenSection(
                       preview: preview,
-                      thumbnailImage: widget.thumbnailImage,
+                      thumbnailImage: thumbnails,
                       onMode: cubit.setTokenDuplex,
                       onCheckAll: cubit.setAllTokens,
                       onToggleTile: cubit.toggleTile,
@@ -259,10 +288,36 @@ class _ForgePageState extends State<ForgePage> {
           else
             const SizedBox(height: WarningsBar.collapsedHeight),
           _Footer(
-            leading: Text(
-              modifiedLabel(preview.modifiedCount),
-              style: ForgeText.ui(13, color: ForgeColors.of(context).fg3),
-            ),
+            leading: colorOn
+                ? Row(
+                    spacing: 16,
+                    children: [
+                      for (final (text, mono) in [
+                        (modifiedLabel(preview.modifiedCount), false),
+                        (previewPrintColorsFooter, false),
+                        (previewPrintColorsDetail(print), true),
+                      ])
+                        Flexible(
+                          child: Text(
+                            text,
+                            overflow: TextOverflow.ellipsis,
+                            style: mono
+                                ? ForgeText.mono(
+                                    12,
+                                    color: ForgeColors.of(context).fg4,
+                                  )
+                                : ForgeText.ui(
+                                    13,
+                                    color: ForgeColors.of(context).fg3,
+                                  ),
+                          ),
+                        ),
+                    ],
+                  )
+                : Text(
+                    modifiedLabel(preview.modifiedCount),
+                    style: ForgeText.ui(13, color: ForgeColors.of(context).fg3),
+                  ),
             children: [
               ForgeSecondaryButton(
                 label: 'Retour',
@@ -394,7 +449,15 @@ class _Footer extends StatelessWidget {
       ),
       child: Row(
         spacing: 12,
-        children: [?leading, const Spacer(), ...children],
+        children: [
+          if (leading case final leading?)
+            Expanded(
+              child: Align(alignment: Alignment.centerLeft, child: leading),
+            )
+          else
+            const Spacer(),
+          ...children,
+        ],
       ),
     );
   }

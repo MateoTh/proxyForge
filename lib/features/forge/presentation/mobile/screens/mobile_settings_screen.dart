@@ -98,7 +98,8 @@ class _MobileSettingsScreenState extends State<MobileSettingsScreen> {
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
           child: MobileTabs<SettingsTab>(
-            values: SettingsTab.values,
+            // FT-060 : pas d'onglet Rendu sur mobile (pas de maquette).
+            values: const [SettingsTab.deck, SettingsTab.installation],
             selected: _tab,
             label: settingsTabLabel,
             keyFor: MobileKeys.settingsTab,
@@ -112,7 +113,7 @@ class _MobileSettingsScreenState extends State<MobileSettingsScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 20,
               children: switch (_tab) {
-                SettingsTab.deck => _deck(context),
+                SettingsTab.deck || SettingsTab.render => _deck(context),
                 SettingsTab.installation => _installation(context),
               },
             ),

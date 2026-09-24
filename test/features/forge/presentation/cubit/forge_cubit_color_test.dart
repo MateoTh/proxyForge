@@ -9,7 +9,6 @@ import 'package:proxyforge/features/forge/domain/models/cached_image.dart';
 import 'package:proxyforge/features/forge/domain/models/card_face.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/print_plan.dart';
-import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/related_part.dart';
 import 'package:proxyforge/features/forge/domain/models/render_sample.dart';
 import 'package:proxyforge/features/forge/domain/models/resolved_card.dart';
@@ -295,6 +294,7 @@ void main() {
       'The toggle flips the preview flag, off by default',
       build: () => h.build(),
       act: (c) async {
+        await c.start();
         c.pasteText(_deck);
         await c.openPreview();
         expect(c.state.preview!.printColors, isFalse);

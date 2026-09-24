@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../domain/color_correction.dart';
 import '../../domain/decklist_parser.dart';
 import '../../domain/decklist_rewriter.dart';
 import '../../domain/models/deck_entry.dart';
@@ -9,6 +10,7 @@ import '../../domain/models/forge_failure.dart';
 import '../../domain/models/forge_settings.dart';
 import '../../domain/models/card_face.dart';
 import '../../domain/models/print_plan.dart';
+import '../../domain/models/render_sample.dart';
 import '../../domain/output_path.dart';
 import '../../domain/print_planner.dart';
 import '../../domain/models/print_settings.dart';
@@ -23,6 +25,7 @@ import '../../domain/ports/cache_inspector.dart';
 import '../../domain/ports/card_resolver.dart';
 import '../../domain/ports/file_revealer.dart';
 import '../../domain/ports/forge_pipeline.dart';
+import '../../domain/ports/image_cache.dart';
 import '../../domain/ports/pdf_writer.dart';
 import '../../domain/ports/pickers.dart';
 import '../../domain/ports/printings_gateway.dart';
@@ -54,6 +57,7 @@ class ForgeCubit extends Cubit<ForgeState> {
     required this._tokenResolver,
     required this._backImageStore,
     required this._pdfWriter,
+    required this._imageCache,
     required ForgeSettings initialSettings,
     this._sharer,
     this._detector = const TokenDetector(),
@@ -76,6 +80,9 @@ class ForgeCubit extends Cubit<ForgeState> {
   /// FT-057 : la planche de calibrage ne passe pas par le pipeline — pas de
   /// decklist, pas de réseau, pas d'image. Le Cubit l'écrit lui-même.
   final PdfWriter _pdfWriter;
+
+  /// FT-060 : image brute de la carte d'exemple, pour la planche couleur.
+  final ImageCache _imageCache;
   final TokenDetector _detector;
   final DecklistParser _parser = const DecklistParser();
 
@@ -83,6 +90,20 @@ class ForgeCubit extends Cubit<ForgeState> {
 
   /// Sorties encore attendues du run en cours (FT-011).
   final Set<_Output> _pendingOutputs = {};
+
+  /// Decklist dont la carte d'exemple est chargée ou en cours (FT-060).
+  DecklistInput? _sampleInput;
+
+  /// FT-060 : toute nouvelle decklist oublie la carte d'exemple de l'ancienne.
+  @override
+  void emit(ForgeState state) {
+    if (state.input != this.state.input &&
+        state.renderSample is! RenderSampleNone) {
+      _sampleInput = null;
+      state = state.copyWith(renderSample: const RenderSampleNone());
+    }
+    super.emit(state);
+  }
 
   /// Détection du moteur d'upscale + état du cache.
   Future<void> start() async {
@@ -233,6 +254,123 @@ class ForgeCubit extends Cubit<ForgeState> {
 
   void setCardMarks(CardMarks cardMarks) =>
       _setPrint(state.settings.print.copyWith(cardMarks: cardMarks));
+
+  // --- Couleur d'impression (FT-060) ---------------------------------------
+
+  void setColorPreset(ColorPreset preset) =>
+      _setPrint(state.settings.print.withColorPreset(preset));
+
+  void setCustomMidtones(int midtones) =>
+      _setPrint(state.settings.print.withCustomColor(midtones: midtones));
+
+  void setCustomVibrance(int vibrance) =>
+      _setPrint(state.settings.print.withCustomColor(vibrance: vibrance));
+
+  /// Carte d'exemple de l'onglet Rendu : les cinq premières entrées de la
+  /// decklist sont résolues d'un coup, la première carte non extra avec une
+  /// face avant est retenue. Une résolution par decklist.
+  Future<void> loadRenderSample() async {
+    final input = state.input;
+    final text = input.text;
+    if (text == null || text.trim().isEmpty) return;
+    if (_sampleInput == input && state.renderSample is! RenderSampleFailed) {
+      return;
+    }
+    final entries = _parser.parse(text).entries.take(5).toList();
+    if (entries.isEmpty) return;
+    _sampleInput = input;
+    emit(state.copyWith(renderSample: const RenderSampleLoading()));
+    RenderSampleState next;
+    try {
+      final result = await _cardResolver.resolve(entries);
+      next = const RenderSampleFailed('aucune carte');
+      for (final e in entries) {
+        final card = result.resolved[e.key];
+        if (card == null || card.kind.isExtra) continue;
+        final front = card.faces
+            .where((f) => f.side == FaceSide.front)
+            .firstOrNull;
+        if (front == null) continue;
+        next = RenderSampleReady(
+          RenderSample(
+            key: card.key,
+            name: card.name,
+            code: [
+              if (card.set case final set?) set.toUpperCase(),
+              ?card.number,
+            ].join(' '),
+            front: front,
+            borderColor: card.borderColor,
+            thumbnailUrl: card.thumbnailUrl,
+          ),
+        );
+        break;
+      }
+    } on ScryfallError catch (e) {
+      next = RenderSampleFailed('$e');
+    }
+    if (isClosed || _sampleInput != input) return;
+    emit(state.copyWith(renderSample: next));
+  }
+
+  /// Planche couleur (FT-060) : la carte d'exemple imprimée avec chaque
+  /// correction, écrite dans le dossier de sortie puis ouverte — même geste
+  /// que la planche de calibrage (FT-057).
+  Future<void> buildColorSheet() async {
+    if (state.colorSheet is ColorSheetRunning) return;
+    emit(state.copyWith(colorSheet: const ColorSheetRunning()));
+    final path = joinOutputPath(
+      state.settings.outputDir,
+      PrintPlanner.colorSheetFileName,
+    );
+    try {
+      await loadRenderSample();
+      final sample = switch (state.renderSample) {
+        RenderSampleReady(:final sample) => sample,
+        RenderSampleFailed(:final reason) => throw StateError(reason),
+        _ => throw StateError('aucune decklist'),
+      };
+      final image = await _imageCache.fetch(sample.key, sample.front);
+      await _pdfWriter.write(
+        pdfPath: path,
+        plan: const PrintPlanner().colorSheetPlan(
+          state.settings.print,
+          imagePath: image.path,
+          border: sample.borderColor,
+          title: sample.title,
+        ),
+      );
+    } on Object catch (e) {
+      if (isClosed) return;
+      emit(state.copyWith(colorSheet: ColorSheetFailed(_reason(e))));
+      return;
+    }
+    if (isClosed) return;
+    emit(state.copyWith(colorSheet: ColorSheetReady(path)));
+    final sharer = _sharer;
+    if (sharer != null) {
+      await sharer.shareFiles([path]);
+    } else {
+      await _fileRevealer.open(path);
+    }
+  }
+
+  static String _reason(Object e) => switch (e) {
+    StateError(:final message) => message,
+    _ => '$e',
+  };
+
+  /// Vignettes de l'Aperçu en couleurs d'impression (FT-060) ; no-op hors
+  /// `preview`.
+  void togglePreviewPrintColors() {
+    final preview = state.preview;
+    if (preview == null) return;
+    emit(
+      state.copyWith(
+        preview: preview.copyWith(printColors: !preview.printColors),
+      ),
+    );
+  }
 
   Future<void> chooseBackImage() async {
     final path = await _pathPicker.pickImage();

@@ -1,3 +1,4 @@
+import 'color_correction.dart';
 import 'deck_copies.dart';
 import 'models/border_color.dart';
 import 'models/card_face.dart';
@@ -27,6 +28,13 @@ class PrintPlanner {
   /// Nom du fichier de la planche de calibrage (FT-057), écrasé à chaque
   /// génération : c'est un consommable d'atelier.
   static const String calibrationFileName = 'proxyforge-calibrage.pdf';
+
+  /// Nom du fichier de la planche couleur (FT-060), écrasé à chaque appui.
+  static const String colorSheetFileName = 'proxyforge-planche-couleur.pdf';
+
+  /// Marge minimale de la planche couleur, et espace maximal entre cartes.
+  static const double _sheetMargin = 7;
+  static const double _sheetMaxGap = 10;
 
   /// Tolérance de dédoublonnage des traits (deux bords de carte confondus).
   static const double _epsilon = 1e-6;
@@ -253,19 +261,149 @@ class PrintPlanner {
         : settings.cutLayout == CutLayout.press
         ? _pressCutMarks(g)
         : _cutMarks(g);
+    final color = settings.colorCorrection;
     if (settings.duplex == Duplex.off) {
       return PrintPlan(
         grid: g,
-        pages: _simplex(g, copies, marks, settings),
+        pages: _colored(_simplex(g, copies, marks, settings), color),
         cardCount: copies.length,
       );
     }
     final (pages, duplexPageCount) = _duplex(g, copies, marks, settings);
     return PrintPlan(
       grid: g,
-      pages: pages,
+      pages: _colored(pages, color),
       cardCount: copies.length,
       duplexPageCount: duplexPageCount,
+    );
+  }
+
+  /// FT-060 : chaque case avec image (carte, jeton, dos) porte la couleur
+  /// d'impression réglée ; Neutre laisse les pages telles quelles.
+  static List<PrintPage> _colored(
+    List<PrintPage> pages,
+    ColorCorrection color,
+  ) {
+    if (color.isNeutral) return pages;
+    return [
+      for (final page in pages)
+        page.withSlots([
+          for (final s in page.slots)
+            s.imagePath == null ? s : s.withColor(color),
+        ]),
+    ];
+  }
+
+  /// Planche couleur (FT-060) : **une** page, toujours en paysage au format
+  /// du papier réglé, qui pose la même carte en taille réelle avec chaque
+  /// correction — `Neutre`, `Lumineux`, `Vif`, et `Actuel` en Personnalisé.
+  /// On l'imprime, on la plastifie, on compare, puis on choisit. Ni fond
+  /// perdu ni trait : ce n'est pas une planche à découper.
+  PrintPlan colorSheetPlan(
+    PrintSettings settings, {
+    required String imagePath,
+    required BorderColor border,
+    required String title,
+  }) {
+    final paper = settings.paper;
+    final w = paper.heightMm > paper.widthMm ? paper.heightMm : paper.widthMm;
+    final h = paper.heightMm > paper.widthMm ? paper.widthMm : paper.heightMm;
+    final swatches = <(String, ColorCorrection)>[
+      ('Neutre', ColorCorrection.neutral),
+      ('Lumineux', ColorPreset.bright.fixed!),
+      ('Vif', ColorPreset.vivid.fixed!),
+      if (settings.colorPreset == ColorPreset.custom)
+        ('Actuel', settings.colorCorrection),
+    ];
+    final n = swatches.length;
+    final room = (w - 2 * _sheetMargin - n * cardWidth) / (n - 1);
+    final gap = room < _sheetMaxGap ? room : _sheetMaxGap;
+    final block = n * cardWidth + (n - 1) * gap;
+    final x0 = (w - block) / 2;
+    const top = 36.0;
+    final slots = <PrintSlot>[];
+    final texts = <PageText>[
+      PageText(x: x0, y: 12, size: 12, text: 'proxyforge — Planche couleur'),
+      PageText(x: x0, y: 18, size: 9, text: title),
+      PageText(
+        x: x0 + block,
+        y: 12,
+        size: 8,
+        text:
+            '${paper.label} paysage · imprimer à 100 %, sans mise à '
+            'l’échelle',
+        anchorEnd: true,
+      ),
+      PageText(
+        x: x0,
+        y: top - 4,
+        size: 8,
+        text: 'COULEUR D’IMPRESSION — même carte, taille réelle 63 × 88 mm',
+      ),
+    ];
+    for (var i = 0; i < n; i++) {
+      final (name, color) = swatches[i];
+      final rect = RectMm(
+        x0 + i * (cardWidth + gap),
+        top,
+        cardWidth,
+        cardHeight,
+      );
+      slots.add(
+        PrintSlot(
+          column: i,
+          row: 0,
+          tile: rect,
+          card: rect,
+          imagePath: imagePath,
+          bleedColor: border,
+          color: color,
+        ),
+      );
+      texts.add(
+        PageText(
+          x: rect.x,
+          y: rect.bottom + 6,
+          size: 9,
+          text: '$name  ${color.summary}',
+        ),
+      );
+    }
+    texts.add(
+      PageText(
+        x: x0,
+        y: h - 10,
+        size: 8,
+        text:
+            'Plastifiez avant de comparer : la plastification assombrit les '
+            'tons moyens.',
+      ),
+    );
+    return PrintPlan(
+      grid: PageGrid(
+        paper: paper,
+        orientation: PageOrientation.landscape,
+        pageWidth: w,
+        pageHeight: h,
+        columns: n,
+        rows: 1,
+        bleed: 0,
+        tileWidth: cardWidth,
+        tileHeight: cardHeight,
+        originX: x0,
+        originY: top,
+        blockColumns: n,
+        blockRows: 1,
+      ),
+      pages: [
+        PrintPage(
+          side: PageSide.front,
+          slots: slots,
+          cutMarks: const [],
+          texts: texts,
+        ),
+      ],
+      cardCount: n,
     );
   }
 

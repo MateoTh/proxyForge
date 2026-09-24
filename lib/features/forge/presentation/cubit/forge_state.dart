@@ -8,6 +8,7 @@ import '../../domain/models/decklist_parse_result.dart';
 import '../../domain/models/forge_failure.dart';
 import '../../domain/models/forge_settings.dart';
 import '../../domain/models/printing.dart';
+import '../../domain/models/render_sample.dart';
 import '../../domain/models/related_part.dart';
 import '../../domain/printing_catalog.dart';
 import '../../domain/token_pairer.dart';
@@ -340,7 +341,8 @@ class PreviewCard extends Equatable {
 enum TokenMode { single, duplex }
 
 /// Onglets du panneau Réglages v2 (FT-032, refs/reglages-v2).
-enum SettingsTab { deck, installation }
+/// Onglets du panneau Réglages ; `render` (FT-060) est desktop seulement.
+enum SettingsTab { deck, render, installation }
 
 /// Une entrée du panneau « Choisir le dos » (FT-022) : le jeton, s'il est
 /// le dos courant du recto ouvert, et le recto dont il est déjà le dos.
@@ -407,6 +409,7 @@ class PreviewState extends Equatable {
     this.open,
     this.catalogs = const {},
     this.printings = PrintingsLoad.idle,
+    this.printColors = false,
   });
 
   final RunSummary summary;
@@ -443,6 +446,9 @@ class PreviewState extends Equatable {
   /// Mémo des impressions par `oracle_id` (toutes, brutes) — la session.
   final Map<String, List<Printing>> catalogs;
   final PrintingsLoad printings;
+
+  /// Vignettes en couleurs d'impression (FT-060) ; désactivé par défaut.
+  final bool printColors;
 
   int get modifiedCount =>
       cards.where((c) => c.modified).length +
@@ -555,6 +561,7 @@ class PreviewState extends Equatable {
     Object? open = _unset,
     Map<String, List<Printing>>? catalogs,
     PrintingsLoad? printings,
+    bool? printColors,
   }) {
     return PreviewState(
       summary: summary ?? this.summary,
@@ -573,6 +580,7 @@ class PreviewState extends Equatable {
       open: open == _unset ? this.open : open as CardKey?,
       catalogs: catalogs ?? this.catalogs,
       printings: printings ?? this.printings,
+      printColors: printColors ?? this.printColors,
     );
   }
 
@@ -592,7 +600,75 @@ class PreviewState extends Equatable {
     open,
     catalogs,
     printings,
+    printColors,
   ];
+}
+
+/// Carte d'exemple de l'onglet Rendu (FT-060).
+sealed class RenderSampleState extends Equatable {
+  const RenderSampleState();
+
+  @override
+  List<Object?> get props => const [];
+}
+
+/// Pas de decklist, ou decklist modifiée depuis la dernière résolution.
+class RenderSampleNone extends RenderSampleState {
+  const RenderSampleNone();
+}
+
+class RenderSampleLoading extends RenderSampleState {
+  const RenderSampleLoading();
+}
+
+class RenderSampleReady extends RenderSampleState {
+  const RenderSampleReady(this.sample);
+
+  final RenderSample sample;
+
+  @override
+  List<Object?> get props => [sample];
+}
+
+/// Aucune carte retenue, ou Scryfall en échec.
+class RenderSampleFailed extends RenderSampleState {
+  const RenderSampleFailed(this.reason);
+
+  final String reason;
+
+  @override
+  List<Object?> get props => [reason];
+}
+
+/// Planche couleur (FT-060) : suite du dernier appui, comme la planche de
+/// calibrage (FT-057).
+sealed class ColorSheetStatus extends Equatable {
+  const ColorSheetStatus();
+
+  @override
+  List<Object?> get props => const [];
+}
+
+class ColorSheetRunning extends ColorSheetStatus {
+  const ColorSheetRunning();
+}
+
+class ColorSheetReady extends ColorSheetStatus {
+  const ColorSheetReady(this.path);
+
+  final String path;
+
+  @override
+  List<Object?> get props => [path];
+}
+
+class ColorSheetFailed extends ColorSheetStatus {
+  const ColorSheetFailed(this.reason);
+
+  final String reason;
+
+  @override
+  List<Object?> get props => [reason];
 }
 
 /// Planche de calibrage (FT-057) : suite du dernier appui sur le bouton.
@@ -644,6 +720,8 @@ class ForgeState extends Equatable {
     this.failure,
     this.preview,
     this.calibration,
+    this.renderSample = const RenderSampleNone(),
+    this.colorSheet,
   });
 
   final ForgePhase phase;
@@ -663,6 +741,12 @@ class ForgeState extends Equatable {
 
   /// Planche de calibrage (FT-057) ; `null` tant qu'aucune n'a été demandée.
   final CalibrationStatus? calibration;
+
+  /// Carte d'exemple de l'onglet Rendu (FT-060).
+  final RenderSampleState renderSample;
+
+  /// Planche couleur (FT-060) ; `null` tant qu'aucune n'a été demandée.
+  final ColorSheetStatus? colorSheet;
 
   bool get hasDecklist => (input.text ?? '').trim().isNotEmpty;
 
@@ -687,6 +771,8 @@ class ForgeState extends Equatable {
     Object? failure = _unset,
     Object? preview = _unset,
     Object? calibration = _unset,
+    RenderSampleState? renderSample,
+    Object? colorSheet = _unset,
   }) {
     return ForgeState(
       phase: phase ?? this.phase,
@@ -704,6 +790,10 @@ class ForgeState extends Equatable {
       calibration: calibration == _unset
           ? this.calibration
           : calibration as CalibrationStatus?,
+      renderSample: renderSample ?? this.renderSample,
+      colorSheet: colorSheet == _unset
+          ? this.colorSheet
+          : colorSheet as ColorSheetStatus?,
     );
   }
 
@@ -722,5 +812,7 @@ class ForgeState extends Equatable {
     failure,
     preview,
     calibration,
+    renderSample,
+    colorSheet,
   ];
 }

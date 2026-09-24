@@ -40,6 +40,13 @@ abstract final class ForgeKeys {
   // FT-057 — planche de calibrage
   static const calibrationButton = Key('forge.settings.calibration');
 
+  // FT-060 — onglet Rendu, couleur d'impression
+  static const settingsTabDot = Key('forge.settings.tabDot');
+  static const colorMidtones = Key('forge.color.midtones');
+  static const colorVibrance = Key('forge.color.vibrance');
+  static const colorSheetButton = Key('forge.color.sheet');
+  static const previewPrintColors = Key('forge.preview.printColors');
+
   // FT-022 — section Jetons
   static const tokenCheckAll = Key('forge.tokens.checkAll');
   static const tokenUncheckAll = Key('forge.tokens.uncheckAll');

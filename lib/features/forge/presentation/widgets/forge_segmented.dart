@@ -22,6 +22,8 @@ class ForgeSegmented<T> extends StatelessWidget {
     this.horizontalPadding = 10,
     this.height = 32,
     this.tooltip,
+    this.marked,
+    this.markKey,
   });
 
   final List<T> values;
@@ -40,6 +42,11 @@ class ForgeSegmented<T> extends StatelessWidget {
 
   /// FT-058 : message au survol d'un segment, s'il est fourni.
   final String Function(T value)? tooltip;
+
+  /// FT-060 : segment qui porte un point `pr` de 6 px après son libellé
+  /// (onglet `Rendu` quand une valeur diffère du défaut) ; [markKey] l'identifie.
+  final T? marked;
+  final Key? markKey;
 
   @override
   Widget build(BuildContext context) {
@@ -91,6 +98,16 @@ class ForgeSegmented<T> extends StatelessWidget {
                             ),
                           ),
                         ),
+                        if (marked != null && value == marked)
+                          Container(
+                            key: markKey,
+                            width: 6,
+                            height: 6,
+                            decoration: BoxDecoration(
+                              color: c.pr,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
                       ],
                     ),
                   ),

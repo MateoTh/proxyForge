@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import '../../domain/color_correction.dart';
 import '../../domain/models/pdf_result.dart';
 import '../../domain/models/print_plan.dart';
 import '../../domain/ports/pdf_writer.dart';
@@ -57,7 +58,7 @@ class NativePdfWriter implements PdfWriter {
         final used = {
           for (final s in page.slots)
             if (s.imagePath != null)
-              imageIds[(s.imagePath!, s.bleedColor.rgb)]!,
+              imageIds[(s.imagePath!, s.bleedColor.rgb, s.color)]!,
         };
         final xobjects = [for (final id in used) '/Im$id $id 0 R'].join(' ');
         pdf.object(
@@ -102,27 +103,29 @@ class NativePdfWriter implements PdfWriter {
     }
   }
 
-  /// Convertit et écrit chaque image unique ; rend `(chemin, rgb) → objet`.
-  Future<Map<(String, int), int>> _writeImages(
+  /// Convertit et écrit chaque image unique ; rend
+  /// `(chemin, rgb, correction) → objet`.
+  Future<Map<_ImageKey, int>> _writeImages(
     PdfFile pdf,
     PrintPlan plan,
     PdfProgressCallback? onProgress,
   ) async {
-    final keys = <(String, int)>[];
+    final keys = <_ImageKey>[];
     for (final page in plan.pages) {
       for (final s in page.slots) {
         final path = s.imagePath;
         if (path == null) continue;
-        final key = (path, s.bleedColor.rgb);
+        final key = (path, s.bleedColor.rgb, s.color);
         if (!keys.contains(key)) keys.add(key);
       }
     }
-    final ids = <(String, int), int>{};
+    final ids = <_ImageKey, int>{};
     var done = 0;
     for (var i = 0; i < keys.length; i += concurrency) {
       final chunk = keys.sublist(i, (i + concurrency).clamp(0, keys.length));
       final flats = await Future.wait([
-        for (final (path, rgb) in chunk) flatten(path, rgb, quality: quality),
+        for (final (path, rgb, color) in chunk)
+          flatten(path, rgb, quality: quality, color: color),
       ]);
       for (var j = 0; j < chunk.length; j++) {
         final flat = flats[j];
@@ -142,14 +145,15 @@ class NativePdfWriter implements PdfWriter {
     return ids;
   }
 
-  String _content(PageGrid g, PrintPage page, Map<(String, int), int> ids) {
+  String _content(PageGrid g, PrintPage page, Map<_ImageKey, int> ids) {
     final h = g.pageHeight;
     final b = StringBuffer();
     for (final s in page.slots) {
       final path = s.imagePath;
       if (path == null) continue;
       if (g.bleed > 0) {
-        final rgb = s.bleedColor.rgb;
+        // FT-060 : le fond perdu suit la correction de son image.
+        final rgb = s.color.applyRgbInt(s.bleedColor.rgb);
         b
           ..writeln(
             '${_c((rgb >> 16) & 0xFF)} ${_c((rgb >> 8) & 0xFF)} '
@@ -158,7 +162,7 @@ class NativePdfWriter implements PdfWriter {
           ..writeln(_rect(s.tile, h))
           ..writeln('f');
       }
-      final id = ids[(path, s.bleedColor.rgb)]!;
+      final id = ids[(path, s.bleedColor.rgb, s.color)]!;
       final w = _n(s.card.width * _k);
       final hgt = _n(s.card.height * _k);
       // FT-056 : un dos tête en bas est posé dans le même rectangle, ancré
@@ -204,6 +208,17 @@ class NativePdfWriter implements PdfWriter {
         ..writeln('/F1 ${_n(_labelSize)} Tf')
         ..writeln('${_n(centerPt - widthPt / 2)} ${_n(baselinePt)} Td')
         ..writeln('(${_escape(label)}) Tj')
+        ..writeln('ET');
+    }
+    for (final t in page.texts) {
+      // FT-060 : même largeur approchée que l'étiquette « Verso ».
+      final widthPt = t.size * 0.52 * t.text.length;
+      final xPt = t.x * _k - (t.anchorEnd ? widthPt : 0);
+      b
+        ..writeln('BT')
+        ..writeln('/F1 ${_n(t.size)} Tf')
+        ..writeln('${_n(xPt)} ${_n((h - t.y) * _k)} Td')
+        ..writeln('(${_winAnsi(t.text)}) Tj')
         ..writeln('ET');
     }
     return b.toString();
@@ -281,4 +296,41 @@ class NativePdfWriter implements PdfWriter {
 
   static String _escape(String s) =>
       s.replaceAll(r'\', r'\\').replaceAll('(', r'\(').replaceAll(')', r'\)');
+
+  /// Codes WinAnsi (cp1252) hors Latin-1, en échappement octal : la police est
+  /// déclarée `/WinAnsiEncoding` et le flux s'écrit en Latin-1.
+  static const Map<int, String> _cp1252 = {
+    0x20AC: r'\200',
+    0x2026: r'\205',
+    0x2018: r'\221',
+    0x2019: r'\222',
+    0x201C: r'\223',
+    0x201D: r'\224',
+    0x2022: r'\225',
+    0x2013: r'\226',
+    0x2014: r'\227',
+  };
+
+  /// Chaîne PDF en WinAnsi (FT-060) : Latin-1 tel quel, extensions cp1252 en
+  /// octal, tout autre caractère → `?` (jamais d'exception d'encodage).
+  static String _winAnsi(String s) {
+    final b = StringBuffer();
+    for (final rune in s.runes) {
+      switch (rune) {
+        case 0x5C:
+          b.write(r'\\');
+        case 0x28:
+          b.write(r'\(');
+        case 0x29:
+          b.write(r'\)');
+        case < 0x80 || (>= 0xA0 && <= 0xFF):
+          b.writeCharCode(rune);
+        default:
+          b.write(_cp1252[rune] ?? '?');
+      }
+    }
+    return b.toString();
+  }
 }
+
+typedef _ImageKey = (String, int, ColorCorrection);

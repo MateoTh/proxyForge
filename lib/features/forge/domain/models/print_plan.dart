@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 
+import '../color_correction.dart';
 import 'border_color.dart';
 import 'pdf_document.dart';
 import 'print_settings.dart';
@@ -196,6 +197,7 @@ class PrintSlot extends Equatable {
     required this.imagePath,
     required this.bleedColor,
     this.upsideDown = false,
+    this.color = ColorCorrection.neutral,
   });
 
   final int column;
@@ -210,6 +212,20 @@ class PrintSlot extends Equatable {
   /// tuile de fond perdu, elle, ne tourne pas.
   final bool upsideDown;
 
+  /// Couleur d'impression de l'image et de son fond perdu (FT-060).
+  final ColorCorrection color;
+
+  PrintSlot withColor(ColorCorrection color) => PrintSlot(
+    column: column,
+    row: row,
+    tile: tile,
+    card: card,
+    imagePath: imagePath,
+    bleedColor: bleedColor,
+    upsideDown: upsideDown,
+    color: color,
+  );
+
   @override
   List<Object?> get props => [
     column,
@@ -219,7 +235,30 @@ class PrintSlot extends Equatable {
     imagePath,
     bleedColor,
     upsideDown,
+    color,
   ];
+}
+
+/// Texte posé sur une page (FT-060, planche couleur) : ligne de base à
+/// ([x], [y]) mm, corps [size] pt, Helvetica. [anchorEnd] : [x] est la fin
+/// du texte (aligné à droite).
+class PageText extends Equatable {
+  const PageText({
+    required this.x,
+    required this.y,
+    required this.size,
+    required this.text,
+    this.anchorEnd = false,
+  });
+
+  final double x;
+  final double y;
+  final double size;
+  final String text;
+  final bool anchorEnd;
+
+  @override
+  List<Object?> get props => [x, y, size, text, anchorEnd];
 }
 
 class PrintPage extends Equatable {
@@ -230,6 +269,7 @@ class PrintPage extends Equatable {
     this.cornerMarks = const [],
     this.cornerArcs = const [],
     this.label,
+    this.texts = const [],
   });
 
   final PageSide side;
@@ -249,6 +289,19 @@ class PrintPage extends Equatable {
   /// « Verso » sur les pages de dos, `null` sinon.
   final String? label;
 
+  /// Textes libres (planche couleur, FT-060) ; aucun sur un tirage.
+  final List<PageText> texts;
+
+  PrintPage withSlots(List<PrintSlot> slots) => PrintPage(
+    side: side,
+    slots: slots,
+    cutMarks: cutMarks,
+    cornerMarks: cornerMarks,
+    cornerArcs: cornerArcs,
+    label: label,
+    texts: texts,
+  );
+
   @override
   List<Object?> get props => [
     side,
@@ -257,6 +310,7 @@ class PrintPage extends Equatable {
     cornerMarks,
     cornerArcs,
     label,
+    texts,
   ];
 }
 
@@ -344,15 +398,16 @@ class PrintPlan extends Equatable {
     duplexPageCount: duplexPages,
   );
 
-  /// Nombre d'images distinctes à convertir : un couple (fichier, couleur de
-  /// fond perdu) par objet image du PDF (FT-011). Sert à annoncer une
-  /// progression continue quand un run écrit deux fichiers.
+  /// Nombre d'images distinctes à convertir : un triplet (fichier, couleur
+  /// de fond perdu, correction — FT-060) par objet image du PDF (FT-011).
+  /// Sert à annoncer une progression continue quand un run écrit deux
+  /// fichiers.
   int get uniqueImageCount {
-    final keys = <(String, int)>{};
+    final keys = <(String, int, ColorCorrection)>{};
     for (final page in pages) {
       for (final slot in page.slots) {
         final path = slot.imagePath;
-        if (path != null) keys.add((path, slot.bleedColor.rgb));
+        if (path != null) keys.add((path, slot.bleedColor.rgb, slot.color));
       }
     }
     return keys.length;

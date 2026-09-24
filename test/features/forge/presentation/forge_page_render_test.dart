@@ -93,6 +93,8 @@ Future<MockForgeCubit> _openRender(
 }
 
 void main() {
+  setUpAll(() => registerFallbackValue(ColorPreset.neutral));
+
   group('Réglages — onglet Rendu (FT-060 AC-6, AC-7)', () {
     testWidgets('Three tabs in order, opening Rendu loads the sample', (
       tester,

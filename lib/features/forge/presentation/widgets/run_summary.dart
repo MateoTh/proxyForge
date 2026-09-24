@@ -15,6 +15,7 @@ class RunSummaryBar extends StatelessWidget {
     this.summary,
     this.showChevron = true,
     this.tokenCount = 0,
+    this.trailing,
   });
 
   final ForgeState state;
@@ -27,6 +28,9 @@ class RunSummaryBar extends StatelessWidget {
 
   /// Exemplaires de jetons cochés (FT-022) : ` · 6 jetons` après les cartes.
   final int tokenCount;
+
+  /// Après la méta de droite (FT-060 : interrupteur de l'Aperçu).
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -65,6 +69,7 @@ class RunSummaryBar extends StatelessWidget {
             settingsSummary(state.settings),
             style: ForgeText.mono(12, color: c.fg4),
           ),
+          if (trailing case final trailing?) Flexible(child: trailing),
           if (showChevron) Icon(ForgeIcons.chevDown, size: 16, color: c.fg4),
         ],
       ),

@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import '../color_correction.dart';
+
 /// Papiers proposés (FT-010) ; dimensions **portrait** en mm. L'orientation
 /// est choisie par le planificateur, pas par l'utilisateur.
 enum PaperSize {
@@ -119,6 +121,9 @@ class PrintSettings extends Equatable {
     this.cardMarks = CardMarks.straight,
     this.backImagePath,
     this.backPreset,
+    this.colorPreset = ColorPreset.neutral,
+    this.customMidtones = 0,
+    this.customVibrance = 0,
   });
 
   final PaperSize paper;
@@ -142,6 +147,44 @@ class PrintSettings extends Equatable {
   /// image personnalisée.
   final BackPreset? backPreset;
 
+  /// Couleur d'impression (FT-060) ; `neutral` (défaut) = PDF d'avant.
+  final ColorPreset colorPreset;
+
+  /// Curseurs de `Personnalisé`, gardés quand on repasse par un préréglage.
+  final int customMidtones;
+  final int customVibrance;
+
+  /// Correction appliquée à toutes les images du PDF.
+  ColorCorrection get colorCorrection =>
+      colorPreset.fixed ??
+      ColorCorrection(midtones: customMidtones, vibrance: customVibrance);
+
+  /// Le premier passage en `Personnalisé` part des valeurs du préréglage
+  /// affiché ; ensuite les curseurs gardent leurs propres valeurs.
+  PrintSettings withColorPreset(ColorPreset preset) {
+    final untouched = customMidtones == 0 && customVibrance == 0;
+    if (preset == ColorPreset.custom &&
+        colorPreset != ColorPreset.custom &&
+        untouched) {
+      final from = colorCorrection;
+      return copyWith(
+        colorPreset: preset,
+        customMidtones: from.midtones,
+        customVibrance: from.vibrance,
+      );
+    }
+    return copyWith(colorPreset: preset);
+  }
+
+  /// Curseurs de `Personnalisé`, bornés et arrondis au pas.
+  PrintSettings withCustomColor({int? midtones, int? vibrance}) {
+    final c = ColorCorrection.clamped(
+      midtones: midtones ?? customMidtones,
+      vibrance: vibrance ?? customVibrance,
+    );
+    return copyWith(customMidtones: c.midtones, customVibrance: c.vibrance);
+  }
+
   PrintSettings copyWith({
     PaperSize? paper,
     Bleed? bleed,
@@ -151,6 +194,9 @@ class PrintSettings extends Equatable {
     CardMarks? cardMarks,
     Object? backImagePath = _unset,
     Object? backPreset = _unset,
+    ColorPreset? colorPreset,
+    int? customMidtones,
+    int? customVibrance,
   }) {
     return PrintSettings(
       paper: paper ?? this.paper,
@@ -165,6 +211,9 @@ class PrintSettings extends Equatable {
       backPreset: backPreset == _unset
           ? this.backPreset
           : backPreset as BackPreset?,
+      colorPreset: colorPreset ?? this.colorPreset,
+      customMidtones: customMidtones ?? this.customMidtones,
+      customVibrance: customVibrance ?? this.customVibrance,
     );
   }
 
@@ -178,6 +227,9 @@ class PrintSettings extends Equatable {
     cardMarks,
     backImagePath,
     backPreset,
+    colorPreset,
+    customMidtones,
+    customVibrance,
   ];
 }
 

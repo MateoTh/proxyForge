@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../domain/color_correction.dart';
 import '../domain/models/forge_failure.dart';
 import '../domain/models/related_part.dart';
 import '../domain/models/forge_settings.dart';
@@ -149,6 +150,7 @@ const String backImageHelpNoDuplex =
 
 String settingsTabLabel(SettingsTab tab) => switch (tab) {
   SettingsTab.deck => 'Deck',
+  SettingsTab.render => 'Rendu',
   SettingsTab.installation => 'Installation',
 };
 
@@ -229,6 +231,63 @@ String calibrationNote(CalibrationStatus? status) => switch (status) {
   CalibrationReady(:final path) => 'Planche écrite : ${fileNameOf(path)}',
   CalibrationFailed(:final reason) => 'Planche impossible : $reason',
 };
+
+// --- Couleur d'impression (FT-060, maquette refs/rendu) ----------------------
+
+const String colorGroupTitle = 'Couleur d\u2019impression';
+
+String colorPresetLabel(ColorPreset preset) => switch (preset) {
+  ColorPreset.neutral => 'Neutre',
+  ColorPreset.bright => 'Lumineux',
+  ColorPreset.vivid => 'Vif',
+  ColorPreset.custom => 'Personnalisé',
+};
+
+const String colorMidtonesLabel = 'Tons moyens';
+const String colorVibranceLabel = 'Vibrance';
+
+/// `+20` ; `0` à zéro.
+String signedValue(int value) => value == 0 ? '0' : '+$value';
+
+const String colorNeutralNote = 'Couleurs telles quelles.';
+const String colorActiveNote =
+    'Corrige les impressions sombres. N\u2019ajoutez pas de correction de '
+    'couleur dans le pilote de l\u2019imprimante : les deux '
+    's\u2019additionneraient.';
+const String colorZipNote = 'Le ZIP garde les couleurs d\u2019origine.';
+
+String colorNote(ColorPreset preset) =>
+    preset == ColorPreset.neutral ? colorNeutralNote : colorActiveNote;
+
+const String renderBefore = 'Avant';
+const String renderAfter = 'Après';
+const String renderNoDeck = 'Chargez un deck pour voir l\u2019aperçu.';
+const String renderFailed =
+    'Aperçu indisponible : aucune carte du deck n\u2019a pu être chargée.';
+
+const String colorSheetButtonLabel = 'Planche couleur';
+const String colorSheetHelp =
+    'Imprimez, plastifiez, comparez, puis choisissez ci-dessus.';
+const String colorSheetNoDeck =
+    'Chargez un deck : la planche utilise sa première carte.';
+
+/// Légende sous le bouton Planche couleur : aide, ou suite du dernier appui
+/// (mêmes phrases que la planche de calibrage, FT-057).
+String colorSheetNote(ColorSheetStatus? status, {required bool hasDeck}) =>
+    switch (status) {
+      null => hasDeck ? colorSheetHelp : colorSheetNoDeck,
+      ColorSheetRunning() => 'Écriture de la planche…',
+      ColorSheetReady(:final path) => 'Planche écrite : ${fileNameOf(path)}',
+      ColorSheetFailed(:final reason) => 'Planche impossible : $reason',
+    };
+
+const String previewPrintColorsLabel = 'Couleurs d\u2019impression';
+const String previewPrintColorsFooter =
+    'Vignettes en couleurs d\u2019impression';
+
+/// `Vif · +15 · +25 %`.
+String previewPrintColorsDetail(PrintSettings print) =>
+    '${colorPresetLabel(print.colorPreset)} · ${print.colorCorrection.summary}';
 
 /// Note du groupe Dos de carte, par priorité : sortie ZIP seule, recto-verso
 /// désactivé, image personnalisée (aucune note), dos intégré, aucune.

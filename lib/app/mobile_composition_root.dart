@@ -63,6 +63,8 @@ Future<ForgeCubit> buildMobileForgeCubit() async {
     ),
     // FT-057 : la planche de calibrage est écrite hors pipeline.
     pdfWriter: const NativePdfWriter(),
+    // FT-060 : image brute de la carte d'exemple (planche couleur).
+    imageCache: imageCache,
     engineLocator: const NoEngineLocator(),
     cacheInspector: CompositeCacheInspector(
       path: cacheRoot.path,

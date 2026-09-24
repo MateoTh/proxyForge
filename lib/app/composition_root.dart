@@ -72,6 +72,8 @@ Future<ForgeCubit> buildForgeCubit() async {
     ),
     // FT-057 : la planche de calibrage est écrite hors pipeline.
     pdfWriter: const NativePdfWriter(),
+    // FT-060 : image brute de la carte d'exemple (planche couleur).
+    imageCache: imageCache,
     // FT-032 : le moteur d'upscale intégré est la seule source.
     engineLocator: EngineDetector(
       probe: const IoFileProbe(),
