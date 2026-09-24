@@ -90,6 +90,7 @@ void main() {
     registerFallbackValue(PaperSize.a4);
     registerFallbackValue(Bleed.mm1);
     registerFallbackValue(Duplex.off);
+    registerFallbackValue(CutLayout.guillotine);
     registerFallbackValue(BackPreset.classic);
   });
   setUp(TestWidgetsFlutterBinding.ensureInitialized);
@@ -148,6 +149,26 @@ void main() {
       await tester.tap(find.byKey(MobileKeys.bleedOption(Bleed.mm2)));
       await _settle(tester);
       verify(() => cubit.setBleed(Bleed.mm2)).called(1);
+    });
+
+    testWidgets('FT-058 AC-6 - Découpe row opens a sheet and picks Presse', (
+      tester,
+    ) async {
+      final cubit = await _pump(tester, _open);
+
+      expect(find.text(cutLayoutRowLabel), findsOneWidget);
+      expect(find.text(cutLayoutLabel(CutLayout.guillotine)), findsOneWidget);
+      expect(find.text(cutLayoutTooltip(CutLayout.guillotine)), findsOneWidget);
+
+      await tester.tap(find.byKey(MobileKeys.rowCutLayout));
+      await _settle(tester);
+      expect(
+        find.byKey(MobileKeys.cutLayoutOption(CutLayout.press)),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(MobileKeys.cutLayoutOption(CutLayout.press)));
+      await _settle(tester);
+      verify(() => cubit.setCutLayout(CutLayout.press)).called(1);
     });
 
     testWidgets('AC-2 - Duplex switch reflects and toggles the setting', (

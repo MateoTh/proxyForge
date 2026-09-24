@@ -326,4 +326,32 @@ void main() {
       expect(File(out).existsSync(), isFalse);
     },
   );
+
+  test('FT-058 AC-4 - A dashed cut segment emits a dash pattern', () async {
+    final out = p.join(dir.path, 'dash.pdf');
+    final grid = PrintPlanner.grid(
+      PaperSize.a4,
+      Bleed.mm1,
+      layout: CutLayout.press,
+    );
+    await const NativePdfWriter().write(
+      pdfPath: out,
+      plan: PrintPlan(
+        grid: grid,
+        cardCount: 0,
+        pages: [
+          PrintPage(
+            side: PageSide.front,
+            slots: const [],
+            cutMarks: const [
+              CutSegment(PointMm(0, 103), PointMm(297, 103), dashed: true),
+            ],
+          ),
+        ],
+      ),
+    );
+    final text = latin1.decode(File(out).readAsBytesSync());
+    expect(text, contains('[3 2] 0 d'));
+    expect(text, contains('[] 0 d'));
+  });
 }

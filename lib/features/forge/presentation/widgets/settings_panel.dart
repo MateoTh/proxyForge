@@ -33,6 +33,7 @@ class SettingsPanel extends StatefulWidget {
     required this.onBleed,
     required this.onDuplex,
     required this.onCutMarks,
+    required this.onCutLayout,
     required this.onCalibrate,
     required this.onChooseBackImage,
     required this.onChooseBackPreset,
@@ -51,6 +52,7 @@ class SettingsPanel extends StatefulWidget {
   final ValueChanged<Bleed> onBleed;
   final ValueChanged<Duplex> onDuplex;
   final ValueChanged<CutMarks> onCutMarks;
+  final ValueChanged<CutLayout> onCutLayout;
 
   /// FT-057 : écrit puis ouvre la planche de calibrage.
   final VoidCallback onCalibrate;
@@ -217,6 +219,16 @@ class _SettingsPanelState extends State<SettingsPanel> {
                 label: bleedLabel,
                 onChanged: widget.onBleed,
                 horizontalPadding: 12,
+              ),
+            ),
+            _Row(
+              cutLayoutRowLabel,
+              ForgeSegmented<CutLayout>(
+                values: CutLayout.values,
+                selected: print.cutLayout,
+                label: cutLayoutLabel,
+                tooltip: cutLayoutTooltip,
+                onChanged: widget.onCutLayout,
               ),
             ),
             Text(

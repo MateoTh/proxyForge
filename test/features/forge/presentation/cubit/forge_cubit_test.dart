@@ -958,7 +958,8 @@ void main() {
         ..setPaper(PaperSize.letter)
         ..setBleed(Bleed.none)
         ..setDuplex(Duplex.shortEdge)
-        ..setCutMarks(CutMarks.both),
+        ..setCutMarks(CutMarks.both)
+        ..setCutLayout(CutLayout.press),
       verify: (c) {
         expect(
           c.state.settings.print,
@@ -967,6 +968,7 @@ void main() {
             bleed: Bleed.none,
             duplex: Duplex.shortEdge,
             cutMarks: CutMarks.both,
+            cutLayout: CutLayout.press,
           ),
         );
       },

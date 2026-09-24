@@ -60,6 +60,7 @@ class MobileForgePage extends StatelessWidget {
         onPaper: cubit.setPaper,
         onBleed: cubit.setBleed,
         onDuplex: cubit.setDuplex,
+        onCutLayout: cubit.setCutLayout,
         onBackPreset: cubit.chooseBackPreset,
         onBackImage: cubit.chooseBackImage,
         onClearBack: cubit.clearBackImage,

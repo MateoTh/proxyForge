@@ -21,6 +21,7 @@ class ForgeSegmented<T> extends StatelessWidget {
     this.equal = false,
     this.horizontalPadding = 10,
     this.height = 32,
+    this.tooltip,
   });
 
   final List<T> values;
@@ -36,6 +37,9 @@ class ForgeSegmented<T> extends StatelessWidget {
 
   /// 32 dans les Réglages, 28 dans l'en-tête de la section Jetons.
   final double height;
+
+  /// FT-058 : message au survol d'un segment, s'il est fourni.
+  final String Function(T value)? tooltip;
 
   @override
   Widget build(BuildContext context) {
@@ -54,36 +58,41 @@ class ForgeSegmented<T> extends StatelessWidget {
           for (final (i, value) in values.indexed)
             _wrap(
               value == selected,
-              InkWell(
-                key: ForgeKeys.segment(value as Object),
-                onTap: () => onChanged(value),
-                child: Container(
-                  padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
-                  decoration: BoxDecoration(
-                    color: value == selected ? c.prbg : null,
-                    border: i == 0
-                        ? null
-                        : Border(left: BorderSide(color: c.bd)),
-                  ),
-                  alignment: Alignment.center,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    spacing: 5,
-                    children: [
-                      if (value == selected)
-                        Icon(ForgeIcons.check, size: 14, color: c.prt),
-                      Flexible(
-                        child: Text(
-                          label(value),
-                          overflow: TextOverflow.ellipsis,
-                          style: ForgeText.ui(
-                            13,
-                            color: value == selected ? c.prt : c.fg2,
-                            weight: FontWeight.w500,
+              _tip(
+                value,
+                InkWell(
+                  key: ForgeKeys.segment(value as Object),
+                  onTap: () => onChanged(value),
+                  child: Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: horizontalPadding,
+                    ),
+                    decoration: BoxDecoration(
+                      color: value == selected ? c.prbg : null,
+                      border: i == 0
+                          ? null
+                          : Border(left: BorderSide(color: c.bd)),
+                    ),
+                    alignment: Alignment.center,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: 5,
+                      children: [
+                        if (value == selected)
+                          Icon(ForgeIcons.check, size: 14, color: c.prt),
+                        Flexible(
+                          child: Text(
+                            label(value),
+                            overflow: TextOverflow.ellipsis,
+                            style: ForgeText.ui(
+                              13,
+                              color: value == selected ? c.prt : c.fg2,
+                              weight: FontWeight.w500,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -91,6 +100,12 @@ class ForgeSegmented<T> extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  Widget _tip(T value, Widget child) {
+    final message = tooltip?.call(value);
+    if (message == null) return child;
+    return Tooltip(message: message, child: child);
   }
 
   Widget _wrap(bool isSelected, Widget child) =>

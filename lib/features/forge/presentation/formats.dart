@@ -117,6 +117,20 @@ const String outputHelp =
 const String cutMarksHelp =
     'Recto : on découpe côté image. Verso : recto propre, on découpe côté dos.';
 
+const String cutLayoutRowLabel = 'Découpe';
+
+String cutLayoutLabel(CutLayout layout) => switch (layout) {
+  CutLayout.guillotine => 'Massicot',
+  CutLayout.press => 'Presse',
+};
+
+String cutLayoutTooltip(CutLayout layout) => switch (layout) {
+  CutLayout.guillotine =>
+    'Grille serrée, traits aux cartes. Pour couper au massicot.',
+  CutLayout.press =>
+    'Deux bandes de quatre, écartées. Trait à 1 cm pour aligner la presse.',
+};
+
 /// FT-054 : sans dos, les cartes à verso partent dans leur propre fichier.
 const String backImageHelp =
     'Aucune — les cartes à verso partent dans un second PDF, recto-verso.';
@@ -146,7 +160,11 @@ const String backCustomPickLabel = 'Personnalisée…';
 /// plateforme a sa propre phrase pour ce cas.
 String? duplexFlipPhrase(PrintSettings print) {
   final hinge = PrintPlanner.hinge(
-    PrintPlanner.grid(print.paper, print.bleed).orientation,
+    PrintPlanner.grid(
+      print.paper,
+      print.bleed,
+      layout: print.cutLayout,
+    ).orientation,
     print.duplex,
   );
   if (hinge == null) return null;
@@ -221,7 +239,11 @@ String? backNote({
 
 /// « 6 × 3 → 18 cartes par feuille · paysage », toujours calculée.
 String gridIndication(PrintSettings print) {
-  final g = PrintPlanner.grid(print.paper, print.bleed);
+  final g = PrintPlanner.grid(
+    print.paper,
+    print.bleed,
+    layout: print.cutLayout,
+  );
   final orientation = g.orientation == PageOrientation.portrait
       ? 'portrait'
       : 'paysage';

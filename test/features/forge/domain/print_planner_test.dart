@@ -1339,4 +1339,230 @@ void main() {
       );
     });
   });
+
+  group('FT-058 — disposition Presse', () {
+    const pressA4 = PrintSettings(
+      paper: PaperSize.a4,
+      bleed: Bleed.mm1,
+      duplex: Duplex.off,
+      cutMarks: CutMarks.front,
+      cutLayout: CutLayout.press,
+    );
+
+    test('AC-1 - Guillotine A4 1 mm stays 3 × 3 portrait', () {
+      final g = PrintPlanner.grid(PaperSize.a4, Bleed.mm1);
+      expect((g.columns, g.rows), (3, 3));
+      expect(g.orientation, PageOrientation.portrait);
+      expect(g.perPage, 9);
+      expect(g.rowGap, 0);
+    });
+
+    test('AC-2 - Press A4 1 mm is 4 × 2 landscape with gutter', () {
+      final g = PrintPlanner.grid(
+        PaperSize.a4,
+        Bleed.mm1,
+        layout: CutLayout.press,
+      );
+      expect((g.pageWidth, g.pageHeight), (297.0, 210.0));
+      expect(g.orientation, PageOrientation.landscape);
+      expect((g.columns, g.rows), (4, 2));
+      expect((g.originX, g.originY), (18.5, 4.0));
+      expect(g.rowGap, 22);
+      expect(g.tile(0, 0), const RectMm(18.5, 4, 65, 90));
+      expect(g.card(0, 0), const RectMm(19.5, 5, 63, 88));
+      expect(g.tile(0, 1), const RectMm(18.5, 116, 65, 90));
+      expect(g.card(0, 1), const RectMm(19.5, 117, 63, 88));
+    });
+
+    test('AC-2 - Press grids for the other papers and bleeds', () {
+      (double, double, double) box(PaperSize p, Bleed b) {
+        final g = PrintPlanner.grid(p, b, layout: CutLayout.press);
+        return (g.originX, g.originY, g.rowGap);
+      }
+
+      expect(box(PaperSize.a4, Bleed.none), (22.5, 4.0, 26.0));
+      expect(box(PaperSize.a4, Bleed.mm2), (14.5, 4.0, 18.0));
+      expect(box(PaperSize.a4, Bleed.mm3), (10.5, 4.0, 14.0));
+
+      final a3 = PrintPlanner.grid(
+        PaperSize.a3,
+        Bleed.mm1,
+        layout: CutLayout.press,
+      );
+      expect((a3.pageWidth, a3.pageHeight), (297.0, 420.0));
+      expect(a3.orientation, PageOrientation.portrait);
+      expect((a3.columns, a3.rows), (4, 4));
+      expect(a3.split, SheetSplit.horizontal);
+      expect((a3.blockColumns, a3.blockRows), (4, 2));
+      expect(a3.perPage, 16);
+      expect((a3.originX, a3.originY), (18.5, 4.0));
+      expect(a3.rowGap, 22);
+      expect(a3.tile(0, 2).y, 214);
+
+      final letter = PrintPlanner.grid(
+        PaperSize.letter,
+        Bleed.mm1,
+        layout: CutLayout.press,
+      );
+      expect((letter.pageWidth, letter.pageHeight), (279.4, 215.9));
+      expect(letter.originX, closeTo(9.7, 1e-9));
+      expect(letter.rowGap, closeTo(27.9, 1e-9));
+
+      final letter3 = PrintPlanner.grid(
+        PaperSize.letter,
+        Bleed.mm3,
+        layout: CutLayout.press,
+      );
+      expect(letter3.originX, closeTo(1.7, 1e-9));
+      expect(letter3.rowGap, closeTo(19.9, 1e-9));
+
+      final tabloid = PrintPlanner.grid(
+        PaperSize.tabloid,
+        Bleed.mm1,
+        layout: CutLayout.press,
+      );
+      expect((tabloid.pageWidth, tabloid.pageHeight), (279.4, 431.8));
+      expect(tabloid.split, SheetSplit.horizontal);
+      expect(tabloid.perPage, 16);
+    });
+
+    test('AC-3 - Press A4 1 mm has strip guides and no card corners', () {
+      final (entries, resolved) = deck(1);
+      final plan = planner.plan(
+        entries: entries,
+        resolved: resolved,
+        images: images(resolved.values),
+        settings: pressA4,
+      );
+      expect(plan.pages.single.cornerMarks, isEmpty);
+      final ys = [
+        for (final m in plan.pages.single.cutMarks)
+          if (m.from.y == m.to.y && m.from.x == 0 && m.to.x == 297) m.from.y,
+      ]..sort();
+      expect(ys, [103.0, 107.0]);
+      expect(plan.pages.single.cutMarks.where((m) => m.dashed), isEmpty);
+    });
+
+    test('AC-3 - Press A4 3 mm collapses both guides', () {
+      final (entries, resolved) = deck(1);
+      final plan = planner.plan(
+        entries: entries,
+        resolved: resolved,
+        images: images(resolved.values),
+        settings: pressA4.copyWith(bleed: Bleed.mm3),
+      );
+      final ys = [
+        for (final m in plan.pages.single.cutMarks)
+          if (m.from.y == m.to.y && m.from.x == 0 && m.to.x == 297) m.from.y,
+      ];
+      expect(ys, [105.0]);
+    });
+
+    test('AC-3 - Press A3 midline is dashed', () {
+      final marks = planner
+          .calibrationPlan(
+            const PrintSettings(
+              paper: PaperSize.a3,
+              bleed: Bleed.mm1,
+              cutLayout: CutLayout.press,
+            ),
+          )
+          .pages
+          .first
+          .cutMarks;
+      final mid = marks.singleWhere(
+        (m) =>
+            m.from == const PointMm(0, 210) && m.to == const PointMm(297, 210),
+      );
+      expect(mid.dashed, isTrue);
+      final guides = [
+        for (final m in marks)
+          if (m.from.y == m.to.y && m.from.x == 0 && m.to.x == 297 && !m.dashed)
+            m.from.y,
+      ]..sort();
+      expect(guides, [103.0, 107.0, 313.0, 317.0]);
+    });
+
+    test('AC-3 - CutMarks.none keeps only registration marks', () {
+      final (entries, resolved) = deck(1);
+      final plan = planner.plan(
+        entries: entries,
+        resolved: resolved,
+        images: images(resolved.values),
+        settings: pressA4.copyWith(cutMarks: CutMarks.none),
+      );
+      expect(plan.pages.single.cutMarks, hasLength(8));
+      expect(plan.pages.single.cornerMarks, isEmpty);
+    });
+
+    test('AC-3 - Calibration sheet follows the press grid', () {
+      final plan = planner.calibrationPlan(pressA4);
+      expect(
+        plan.grid,
+        PrintPlanner.grid(PaperSize.a4, Bleed.mm1, layout: CutLayout.press),
+      );
+      final ys = [
+        for (final m in plan.pages.first.cutMarks)
+          if (m.from.y == m.to.y && m.from.x == 0 && m.to.x == 297) m.from.y,
+      ]..sort();
+      expect(ys, [103.0, 107.0]);
+    });
+
+    test('AC-5 - Press A4 long edge mirrors to the other strip', () {
+      final (entries, resolved) = deck(1, dfcAt: 0);
+      final plan = planner.plan(
+        entries: entries,
+        resolved: resolved,
+        images: images(resolved.values),
+        settings: pressA4.copyWith(duplex: Duplex.longEdge),
+      );
+      expect(plan.grid.orientation, PageOrientation.landscape);
+      final back = slotAt(plan.pages[1], 0, 1);
+      expect(back.imagePath, '/c/dfc-1-back.png');
+      expect(back.upsideDown, isTrue);
+    });
+
+    test('AC-5 - Press A4 short edge mirrors in the same strip', () {
+      final (entries, resolved) = deck(1, dfcAt: 0);
+      final plan = planner.plan(
+        entries: entries,
+        resolved: resolved,
+        images: images(resolved.values),
+        settings: pressA4.copyWith(duplex: Duplex.shortEdge),
+      );
+      final back = slotAt(plan.pages[1], 3, 0);
+      expect(back.imagePath, '/c/dfc-1-back.png');
+      expect(back.upsideDown, isFalse);
+    });
+
+    test('AC-5 - Press A3 long edge mirrors columns', () {
+      final (entries, resolved) = deck(1, dfcAt: 0);
+      final plan = planner.plan(
+        entries: entries,
+        resolved: resolved,
+        images: images(resolved.values),
+        settings: pressA4.copyWith(
+          paper: PaperSize.a3,
+          duplex: Duplex.longEdge,
+        ),
+      );
+      expect(plan.grid.orientation, PageOrientation.portrait);
+      expect(slotAt(plan.pages[1], 3, 0).imagePath, '/c/dfc-1-back.png');
+    });
+
+    test('AC-5 - Press A3 short edge mirrors to the far strip', () {
+      final (entries, resolved) = deck(1, dfcAt: 0);
+      final plan = planner.plan(
+        entries: entries,
+        resolved: resolved,
+        images: images(resolved.values),
+        settings: pressA4.copyWith(
+          paper: PaperSize.a3,
+          duplex: Duplex.shortEdge,
+        ),
+      );
+      expect(slotAt(plan.pages[1], 0, 3).imagePath, '/c/dfc-1-back.png');
+      expect(slotAt(plan.pages[1], 0, 3).upsideDown, isTrue);
+    });
+  });
 }

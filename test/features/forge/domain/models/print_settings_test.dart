@@ -16,9 +16,16 @@ void main() {
         // Défaut « recto » depuis le retour utilisateur du 2026-09-09 (« deux
         // faces » la veille, « au verso » à l'origine).
         expect(s.cutMarks, CutMarks.front);
+        expect(s.cutLayout, CutLayout.guillotine);
         expect(s.backImagePath, isNull);
       },
     );
+
+    test('FT-058 AC-6 - copyWith propagates cutLayout', () {
+      const s = PrintSettings();
+      expect(s.copyWith(cutLayout: CutLayout.press).cutLayout, CutLayout.press);
+      expect(s.copyWith().cutLayout, CutLayout.guillotine);
+    });
 
     test('AC-7 - copyWith propagates and can clear the back image', () {
       const s = PrintSettings(backImagePath: '/b.png');

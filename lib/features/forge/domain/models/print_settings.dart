@@ -68,6 +68,15 @@ enum FlipHinge {
 /// Où tracer les traits de coupe : au recto seulement (défaut : on découpe
 /// côté image), au verso seulement (recto propre — sans page verso, sur
 /// l'unique face), sur toutes les pages, ou nulle part.
+/// Comment la feuille est découpée après impression (FT-058).
+enum CutLayout {
+  /// Grille serrée, traits aux cartes — massicot.
+  guillotine,
+
+  /// Deux bandes de quatre, calage 1 cm — presse à emporte-pièce.
+  press,
+}
+
 enum CutMarks {
   front,
   back,
@@ -102,6 +111,7 @@ class PrintSettings extends Equatable {
     this.bleed = Bleed.mm1,
     this.duplex = Duplex.longEdge,
     this.cutMarks = CutMarks.front,
+    this.cutLayout = CutLayout.guillotine,
     this.backImagePath,
     this.backPreset,
   });
@@ -110,6 +120,9 @@ class PrintSettings extends Equatable {
   final Bleed bleed;
   final Duplex duplex;
   final CutMarks cutMarks;
+
+  /// Massicot (défaut) ou Presse (FT-058).
+  final CutLayout cutLayout;
 
   /// Image posée au dos des cartes sans verso (recto-verso). `null` : vide.
   /// C'est **la** valeur lue par le pipeline ; un dos intégré (FT-030) y met
@@ -125,6 +138,7 @@ class PrintSettings extends Equatable {
     Bleed? bleed,
     Duplex? duplex,
     CutMarks? cutMarks,
+    CutLayout? cutLayout,
     Object? backImagePath = _unset,
     Object? backPreset = _unset,
   }) {
@@ -133,6 +147,7 @@ class PrintSettings extends Equatable {
       bleed: bleed ?? this.bleed,
       duplex: duplex ?? this.duplex,
       cutMarks: cutMarks ?? this.cutMarks,
+      cutLayout: cutLayout ?? this.cutLayout,
       backImagePath: backImagePath == _unset
           ? this.backImagePath
           : backImagePath as String?,
@@ -148,6 +163,7 @@ class PrintSettings extends Equatable {
     bleed,
     duplex,
     cutMarks,
+    cutLayout,
     backImagePath,
     backPreset,
   ];

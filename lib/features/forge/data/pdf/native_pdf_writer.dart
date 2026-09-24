@@ -222,12 +222,14 @@ class NativePdfWriter implements PdfWriter {
       // Le repère PDF a son y vers le haut : la normale, exprimée dans le
       // repère du plan (y vers le bas), s'y inverse.
       final dy = n == null ? 0.0 : -n.y * offsetPt;
+      if (seg.dashed) b.writeln('[3 2] 0 d');
       b
         ..writeln(
           '${_n(seg.from.x * _k + dx)} ${_n((h - seg.from.y) * _k + dy)} m',
         )
         ..writeln('${_n(seg.to.x * _k + dx)} ${_n((h - seg.to.y) * _k + dy)} l')
         ..writeln('S');
+      if (seg.dashed) b.writeln('[] 0 d');
     }
   }
 

@@ -894,6 +894,9 @@ void main() {
       'Papier',
       'A3',
       'Fond perdu',
+      'Découpe',
+      'Massicot',
+      'Presse',
       '0',
       '1',
       '2',
@@ -1023,6 +1026,27 @@ void main() {
       expect(cubit.state.settings.print.paper, PaperSize.a4);
       expect(
         find.text('4 × 2 → 8 cartes par feuille · paysage'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('FT-058 AC-6 - Presse updates the grid indication', (
+      tester,
+    ) async {
+      final h = ForgeHarness();
+      final cubit = await openSettings(tester, h);
+
+      expect(
+        find.byTooltip(
+          'Grille serrée, traits aux cartes. Pour couper au massicot.',
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(ForgeKeys.segment(CutLayout.press)));
+      await tester.pump();
+      expect(cubit.state.settings.print.cutLayout, CutLayout.press);
+      expect(
+        find.text('2 × (4 × 2) → 16 cartes par feuille · portrait'),
         findsOneWidget,
       );
     });

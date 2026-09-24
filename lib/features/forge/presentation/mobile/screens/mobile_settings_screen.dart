@@ -26,6 +26,7 @@ class MobileSettingsScreen extends StatefulWidget {
     required this.onPaper,
     required this.onBleed,
     required this.onDuplex,
+    required this.onCutLayout,
     required this.onBackPreset,
     required this.onBackImage,
     required this.onClearBack,
@@ -38,6 +39,7 @@ class MobileSettingsScreen extends StatefulWidget {
   final ValueChanged<PaperSize> onPaper;
   final ValueChanged<Bleed> onBleed;
   final ValueChanged<Duplex> onDuplex;
+  final ValueChanged<CutLayout> onCutLayout;
   final ValueChanged<BackPreset> onBackPreset;
   final VoidCallback onBackImage;
   final VoidCallback onClearBack;
@@ -166,6 +168,26 @@ class _MobileSettingsScreenState extends State<MobileSettingsScreen> {
                   onSelect: widget.onBleed,
                 ),
               ),
+              MobileNavRow(
+                key: MobileKeys.rowCutLayout,
+                icon: ForgeIcons.grid,
+                label: cutLayoutRowLabel,
+                value: cutLayoutLabel(print.cutLayout),
+                onTap: () => showMobileOptionSheet<CutLayout>(
+                  context,
+                  title: cutLayoutRowLabel,
+                  selected: print.cutLayout,
+                  options: [
+                    for (final layout in CutLayout.values)
+                      SheetOption(
+                        layout,
+                        cutLayoutLabel(layout),
+                        key: MobileKeys.cutLayoutOption(layout),
+                      ),
+                  ],
+                  onSelect: widget.onCutLayout,
+                ),
+              ),
               MobileSwitchRow(
                 switchKey: MobileKeys.duplexSwitch,
                 label: duplexRowLabel,
@@ -200,9 +222,18 @@ class _MobileSettingsScreenState extends State<MobileSettingsScreen> {
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 2),
-            child: Text(
-              duplexNote(print),
-              style: ForgeText.ui(12.5, color: c.fg4, height: 1.5),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  cutLayoutTooltip(print.cutLayout),
+                  style: ForgeText.ui(12.5, color: c.fg4, height: 1.5),
+                ),
+                Text(
+                  duplexNote(print),
+                  style: ForgeText.ui(12.5, color: c.fg4, height: 1.5),
+                ),
+              ],
             ),
           ),
           // FT-057 : action, pas réglage — donc un bouton, hors du groupe de

@@ -54,7 +54,11 @@ class PrintPlanner {
     PaperSize paper,
     Bleed bleed, {
     PageOrientation? orientation,
+    CutLayout layout = CutLayout.guillotine,
   }) {
+    if (layout == CutLayout.press) {
+      return _pressGrid(paper, bleed);
+    }
     final half = paper.half;
     final PageGrid portrait;
     final PageGrid landscape;
@@ -161,13 +165,64 @@ class PrintPlanner {
     );
   }
 
+  /// FT-058 : 4 × 2 paysage sur le petit papier (A4 / Letter), cartes
+  /// debout, gouttière maximale entre les deux bandes ; A3 / Tabloid =
+  /// deux de ces feuilles empilées.
+  static const double pressGuideMm = 10;
+
+  static PageGrid _pressGrid(PaperSize paper, Bleed bleed) {
+    final half = paper.half;
+    final block = _pressBlock(half ?? paper, bleed);
+    if (half == null) return block;
+    return PageGrid(
+      paper: paper,
+      orientation: PageOrientation.portrait,
+      pageWidth: block.pageWidth,
+      pageHeight: block.pageHeight * 2,
+      columns: block.columns,
+      rows: block.rows * 2,
+      bleed: block.bleed,
+      tileWidth: block.tileWidth,
+      tileHeight: block.tileHeight,
+      originX: block.originX,
+      originY: block.originY,
+      split: SheetSplit.horizontal,
+      blockColumns: block.columns,
+      blockRows: block.rows,
+      rowGap: block.rowGap,
+    );
+  }
+
+  static PageGrid _pressBlock(PaperSize paper, Bleed bleed) {
+    final tileWidth = cardWidth + 2 * bleed.mm;
+    final tileHeight = cardHeight + 2 * bleed.mm;
+    final pageWidth = paper.heightMm;
+    final pageHeight = paper.widthMm;
+    return PageGrid(
+      paper: paper,
+      orientation: PageOrientation.landscape,
+      pageWidth: pageWidth,
+      pageHeight: pageHeight,
+      columns: 4,
+      rows: 2,
+      bleed: bleed.mm,
+      tileWidth: tileWidth,
+      tileHeight: tileHeight,
+      originX: (pageWidth - 4 * tileWidth) / 2,
+      originY: minMargin,
+      blockColumns: 4,
+      blockRows: 2,
+      rowGap: pageHeight - 2 * tileHeight - 2 * minMargin,
+    );
+  }
+
   PrintPlan plan({
     required List<DeckEntry> entries,
     required Map<CardKey, ResolvedCard> resolved,
     required Map<(CardKey, FaceSide), String> images,
     required PrintSettings settings,
   }) {
-    final g = grid(settings.paper, settings.bleed);
+    final g = grid(settings.paper, settings.bleed, layout: settings.cutLayout);
 
     // Exemplaires physiques, dans l'ordre de la decklist (règle du ZIP) ; les
     // jetons, emblèmes et donjons après les cartes (FT-021).
@@ -195,6 +250,8 @@ class PrintPlanner {
 
     final marks = settings.cutMarks == CutMarks.none
         ? const <CutSegment>[]
+        : settings.cutLayout == CutLayout.press
+        ? _pressCutMarks(g)
         : _cutMarks(g);
     if (settings.duplex == Duplex.off) {
       return PrintPlan(
@@ -223,9 +280,11 @@ class PrintPlanner {
   /// (FT-011) et les vignettes (FT-046) ne dessinent alors ni image ni fond
   /// perdu.
   PrintPlan calibrationPlan(PrintSettings settings) {
-    final g = grid(settings.paper, settings.bleed);
+    final g = grid(settings.paper, settings.bleed, layout: settings.cutLayout);
     final marks = settings.cutMarks == CutMarks.none
         ? const <CutSegment>[]
+        : settings.cutLayout == CutLayout.press
+        ? _pressCutMarks(g)
         : _cutMarks(g);
     final slots = [
       for (var r = 0; r < g.rows; r++)
@@ -240,14 +299,17 @@ class PrintPlanner {
           PageSide.front,
           slots,
           settings.cutMarks.onFront ? marks : const [],
-          corners: settings.cutMarks.onFront,
+          corners:
+              settings.cutMarks.onFront &&
+              settings.cutLayout != CutLayout.press,
         ),
         _page(
           g,
           PageSide.back,
           slots,
           settings.cutMarks.onBack ? marks : const [],
-          corners: settings.cutMarks.onBack,
+          corners:
+              settings.cutMarks.onBack && settings.cutLayout != CutLayout.press,
           label: backLabel,
         ),
       ],
@@ -270,7 +332,9 @@ class PrintPlanner {
         if (c.back != null) _Face(c.back!, c.backColor),
       ],
     ];
-    final corners = settings.cutMarks != CutMarks.none;
+    final corners =
+        settings.cutMarks != CutMarks.none &&
+        settings.cutLayout != CutLayout.press;
     return [
       for (final chunk in _chunks(faces, g.perPage))
         _page(
@@ -330,6 +394,7 @@ class PrintPlanner {
             ...copies.where((c) => c.back != null),
             ...copies.where((c) => c.back == null),
           ];
+    final cardCorners = settings.cutLayout != CutLayout.press;
     final hasMarks = settings.cutMarks != CutMarks.none;
     final frontMarks = settings.cutMarks.onFront ? marks : const <CutSegment>[];
     final backMarks = settings.cutMarks.onBack ? marks : const <CutSegment>[];
@@ -366,7 +431,7 @@ class PrintPlanner {
               PageSide.front,
               fronts,
               frontMarks,
-              corners: settings.cutMarks.onFront,
+              corners: settings.cutMarks.onFront && cardCorners,
             ),
           )
           ..add(
@@ -375,7 +440,7 @@ class PrintPlanner {
               PageSide.back,
               backs,
               backMarks,
-              corners: settings.cutMarks.onBack,
+              corners: settings.cutMarks.onBack && cardCorners,
               label: backLabel,
             ),
           );
@@ -387,7 +452,7 @@ class PrintPlanner {
             PageSide.front,
             fronts,
             hasMarks ? marks : const [],
-            corners: hasMarks,
+            corners: hasMarks && cardCorners,
           ),
         );
       }
@@ -468,6 +533,47 @@ class PrintPlanner {
         segments.add(CutSegment(PointMm(w / 2, 0), PointMm(w / 2, h)));
       case SheetSplit.horizontal:
         segments.add(CutSegment(PointMm(0, h / 2), PointMm(w, h / 2)));
+    }
+    return segments;
+  }
+
+  /// FT-058 : calage à 10 mm du bord de carte, dans la gouttière ; milieu
+  /// de feuille en pointillés. Pas de filets de colonne dans les marges.
+  static List<CutSegment> _pressCutMarks(PageGrid g) {
+    final ys = <double>[];
+    void addY(double y) {
+      if (ys.any((e) => (e - y).abs() < _epsilon)) return;
+      ys.add(y);
+    }
+
+    final blocks = g.split == SheetSplit.horizontal ? 2 : 1;
+    for (var block = 0; block < blocks; block++) {
+      final r0 = block * g.blockRows;
+      addY(g.card(0, r0).bottom + pressGuideMm);
+      addY(g.card(0, r0 + g.blockRows - 1).y - pressGuideMm);
+    }
+    final segments = [
+      for (final y in ys) CutSegment(PointMm(0, y), PointMm(g.pageWidth, y)),
+    ];
+    switch (g.split) {
+      case SheetSplit.none:
+        break;
+      case SheetSplit.vertical:
+        segments.add(
+          CutSegment(
+            PointMm(g.pageWidth / 2, 0),
+            PointMm(g.pageWidth / 2, g.pageHeight),
+            dashed: true,
+          ),
+        );
+      case SheetSplit.horizontal:
+        segments.add(
+          CutSegment(
+            PointMm(0, g.pageHeight / 2),
+            PointMm(g.pageWidth, g.pageHeight / 2),
+            dashed: true,
+          ),
+        );
     }
     return segments;
   }

@@ -36,7 +36,7 @@ class RectMm extends Equatable {
 
 /// Un trait de coupe, toujours horizontal ou vertical, dans une marge.
 class CutSegment extends Equatable {
-  const CutSegment(this.from, this.to, {this.outward});
+  const CutSegment(this.from, this.to, {this.outward, this.dashed = false});
 
   final PointMm from;
   final PointMm to;
@@ -47,8 +47,11 @@ class CutSegment extends Equatable {
   /// marge FT-010, trait central de demi-feuille FT-016).
   final PointMm? outward;
 
+  /// Trait milieu A3 / Tabloid en mode Presse (FT-058).
+  final bool dashed;
+
   @override
-  List<Object?> get props => [from, to, outward];
+  List<Object?> get props => [from, to, outward, dashed];
 }
 
 enum PageOrientation { portrait, landscape }
@@ -78,6 +81,7 @@ class PageGrid extends Equatable {
     required this.blockColumns,
     required this.blockRows,
     this.split = SheetSplit.none,
+    this.rowGap = 0,
   });
 
   final PaperSize paper;
@@ -99,11 +103,14 @@ class PageGrid extends Equatable {
   final int blockColumns;
   final int blockRows;
 
+  /// Espace entre deux bandes (FT-058 Presse). 0 = tuiles jointives (Massicot).
+  final double rowGap;
+
   int get perPage => columns * rows;
 
   RectMm tile(int column, int row) {
     var x = originX + column * tileWidth;
-    var y = originY + row * tileHeight;
+    var y = originY + row * (tileHeight + rowGap);
     switch (split) {
       case SheetSplit.none:
         break;
@@ -115,7 +122,10 @@ class PageGrid extends Equatable {
             (column % blockColumns) * tileWidth;
       case SheetSplit.horizontal:
         final half = row ~/ blockRows;
-        y = half * (pageHeight / 2) + originY + (row % blockRows) * tileHeight;
+        y =
+            half * (pageHeight / 2) +
+            originY +
+            (row % blockRows) * (tileHeight + rowGap);
     }
     return RectMm(x, y, tileWidth, tileHeight);
   }
@@ -138,6 +148,7 @@ class PageGrid extends Equatable {
     split,
     blockColumns,
     blockRows,
+    rowGap,
   ];
 }
 

@@ -173,6 +173,35 @@ void main() {
       );
     });
 
+    test('FT-058 AC-6 - gridIndication and hinge follow cutLayout', () {
+      expect(cutLayoutLabel(CutLayout.guillotine), 'Massicot');
+      expect(cutLayoutLabel(CutLayout.press), 'Presse');
+      expect(cutLayoutRowLabel, 'Découpe');
+      expect(
+        cutLayoutTooltip(CutLayout.guillotine),
+        'Grille serrée, traits aux cartes. Pour couper au massicot.',
+      );
+      expect(
+        cutLayoutTooltip(CutLayout.press),
+        'Deux bandes de quatre, écartées. Trait à 1 cm pour aligner la presse.',
+      );
+      expect(
+        gridIndication(
+          const PrintSettings(paper: PaperSize.a4, cutLayout: CutLayout.press),
+        ),
+        '4 × 2 → 8 cartes par feuille · paysage',
+      );
+      expect(
+        gridIndication(const PrintSettings(cutLayout: CutLayout.press)),
+        '2 × (4 × 2) → 16 cartes par feuille · portrait',
+      );
+      expect(
+        duplexFlipPhrase(const PrintSettings(cutLayout: CutLayout.press)),
+        'Bord long : retournement par le côté (livre), versos en miroir '
+        'gauche/droite',
+      );
+    });
+
     test(
       'AC-6 - pdfOutcomeDetail: sheets, paper, duplex section, singular',
       () {
