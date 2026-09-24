@@ -21,6 +21,17 @@ void main() {
       },
     );
 
+    test('FT-059 AC-1 - cardMarks defaults to straight and propagates', () {
+      const s = PrintSettings();
+      expect(s.cardMarks, CardMarks.straight);
+      expect(
+        s.copyWith(cardMarks: CardMarks.rounded).cardMarks,
+        CardMarks.rounded,
+      );
+      expect(s.copyWith().cardMarks, CardMarks.straight);
+      expect(s.copyWith(cardMarks: CardMarks.none), isNot(s));
+    });
+
     test('FT-058 AC-6 - copyWith propagates cutLayout', () {
       const s = PrintSettings();
       expect(s.copyWith(cutLayout: CutLayout.press).cutLayout, CutLayout.press);

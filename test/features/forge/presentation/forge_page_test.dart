@@ -909,7 +909,9 @@ void main() {
       'Traits de coupe',
       'Recto',
       'Verso',
-      'Aucun',
+      'Traits aux cartes',
+      'Droits',
+      'Arrondis',
       'Bord long : retournement par le haut (calendrier), versos en miroir '
           'haut/bas · Recto : on découpe côté image.'
           ' · Repères d’angle sur les deux faces.',
@@ -928,6 +930,8 @@ void main() {
     }
     // « Les deux » : segment de Sortie (ZIP + PDF) et de Traits de coupe.
     expect(find.text('Les deux'), findsNWidgets(2));
+    // « Aucun » : Traits de coupe et Traits aux cartes (FT-059).
+    expect(find.text('Aucun'), findsNWidgets(2));
     for (final copy in [
       'FORMAT DE LA FACE ARRIÈRE',
       'CACHE',
@@ -1037,9 +1041,7 @@ void main() {
       final cubit = await openSettings(tester, h);
 
       expect(
-        find.byTooltip(
-          'Grille serrée, traits aux cartes. Pour couper au massicot.',
-        ),
+        find.byTooltip('Grille serrée. Pour couper au massicot.'),
         findsOneWidget,
       );
       await tester.tap(find.byKey(ForgeKeys.segment(CutLayout.press)));
@@ -1050,6 +1052,30 @@ void main() {
         findsOneWidget,
       );
     });
+
+    testWidgets(
+      'FT-059 AC-5 - Traits aux cartes: Arrondis, greyed without cut marks',
+      (tester) async {
+        final h = ForgeHarness();
+        final cubit = await openSettings(tester, h);
+
+        await tester.tap(find.byKey(ForgeKeys.segment(CardMarks.rounded)));
+        await tester.pump();
+        expect(cubit.state.settings.print.cardMarks, CardMarks.rounded);
+
+        bool greyed() => find
+            .ancestor(
+              of: find.byKey(ForgeKeys.segment(CardMarks.rounded)),
+              matching: find.byType(IgnorePointer),
+            )
+            .evaluate()
+            .any((e) => (e.widget as IgnorePointer).ignoring);
+        expect(greyed(), isFalse);
+        await tester.tap(find.byKey(ForgeKeys.segment(CutMarks.none)));
+        await tester.pump();
+        expect(greyed(), isTrue);
+      },
+    );
 
     testWidgets('AC-1 - Duplex off greys the back image row (artboard A2)', (
       tester,

@@ -91,6 +91,7 @@ void main() {
     registerFallbackValue(Bleed.mm1);
     registerFallbackValue(Duplex.off);
     registerFallbackValue(CutLayout.guillotine);
+    registerFallbackValue(CardMarks.straight);
     registerFallbackValue(BackPreset.classic);
   });
   setUp(TestWidgetsFlutterBinding.ensureInitialized);
@@ -170,6 +171,27 @@ void main() {
       await _settle(tester);
       verify(() => cubit.setCutLayout(CutLayout.press)).called(1);
     });
+
+    testWidgets(
+      'FT-059 AC-5 - Traits aux cartes row opens a sheet and picks Arrondis',
+      (tester) async {
+        final cubit = await _pump(tester, _open);
+
+        expect(find.text(cardMarksRowLabel), findsOneWidget);
+        expect(find.text(cardMarksLabel(CardMarks.straight)), findsOneWidget);
+
+        await tester.tap(find.byKey(MobileKeys.rowCardMarks));
+        await _settle(tester);
+        for (final m in CardMarks.values) {
+          expect(find.byKey(MobileKeys.cardMarksOption(m)), findsOneWidget);
+        }
+        await tester.tap(
+          find.byKey(MobileKeys.cardMarksOption(CardMarks.rounded)),
+        );
+        await _settle(tester);
+        verify(() => cubit.setCardMarks(CardMarks.rounded)).called(1);
+      },
+    );
 
     testWidgets('AC-2 - Duplex switch reflects and toggles the setting', (
       tester,

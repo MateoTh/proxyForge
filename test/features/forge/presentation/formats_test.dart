@@ -173,13 +173,23 @@ void main() {
       );
     });
 
+    test('FT-059 AC-5 - Traits aux cartes labels', () {
+      expect(cardMarksRowLabel, 'Traits aux cartes');
+      expect(CardMarks.values.map(cardMarksLabel), [
+        'Aucun',
+        'Droits',
+        'Arrondis',
+      ]);
+    });
+
     test('FT-058 AC-6 - gridIndication and hinge follow cutLayout', () {
       expect(cutLayoutLabel(CutLayout.guillotine), 'Massicot');
       expect(cutLayoutLabel(CutLayout.press), 'Presse');
       expect(cutLayoutRowLabel, 'Découpe');
       expect(
         cutLayoutTooltip(CutLayout.guillotine),
-        'Grille serrée, traits aux cartes. Pour couper au massicot.',
+        // FT-059 : « traits aux cartes » n'est plus propre au Massicot.
+        'Grille serrée. Pour couper au massicot.',
       );
       expect(
         cutLayoutTooltip(CutLayout.press),

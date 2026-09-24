@@ -1426,13 +1426,15 @@ void main() {
       expect(tabloid.perPage, 16);
     });
 
+    // FT-059 : les traits aux cartes ne sont plus imposés en Presse, ils
+    // suivent `cardMarks` ; `none` reproduit la feuille FT-058 d'origine.
     test('AC-3 - Press A4 1 mm has strip guides and no card corners', () {
       final (entries, resolved) = deck(1);
       final plan = planner.plan(
         entries: entries,
         resolved: resolved,
         images: images(resolved.values),
-        settings: pressA4,
+        settings: pressA4.copyWith(cardMarks: CardMarks.none),
       );
       expect(plan.pages.single.cornerMarks, isEmpty);
       final ys = [
@@ -1563,6 +1565,142 @@ void main() {
       );
       expect(slotAt(plan.pages[1], 0, 3).imagePath, '/c/dfc-1-back.png');
       expect(slotAt(plan.pages[1], 0, 3).upsideDown, isTrue);
+    });
+  });
+
+  group('FT-059 — traits aux cartes arrondis', () {
+    const a4Rounded = PrintSettings(
+      paper: PaperSize.a4,
+      bleed: Bleed.mm1,
+      duplex: Duplex.off,
+      cutMarks: CutMarks.back,
+      cardMarks: CardMarks.rounded,
+    );
+
+    Matcher arc(double cx, double cy, CardCorner corner) => isA<CornerArc>()
+        .having((a) => a.center.x, 'center.x', closeTo(cx, 1e-9))
+        .having((a) => a.center.y, 'center.y', closeTo(cy, 1e-9))
+        .having((a) => a.radius, 'radius', 2.7)
+        .having((a) => a.corner, 'corner', corner);
+
+    Matcher tail(double x1, double y1, double x2, double y2, PointMm outward) =>
+        isA<CutSegment>()
+            .having((m) => m.from.x, 'from.x', closeTo(x1, 1e-9))
+            .having((m) => m.from.y, 'from.y', closeTo(y1, 1e-9))
+            .having((m) => m.to.x, 'to.x', closeTo(x2, 1e-9))
+            .having((m) => m.to.y, 'to.y', closeTo(y2, 1e-9))
+            .having((m) => m.outward, 'outward', outward);
+
+    PrintPlan run(PrintSettings settings, {int cards = 1}) {
+      final (entries, resolved) = deck(cards);
+      return planner.plan(
+        entries: entries,
+        resolved: resolved,
+        images: images(resolved.values),
+        settings: settings,
+      );
+    }
+
+    test('AC-1 - Straight by default, no arcs', () {
+      expect(const PrintSettings().cardMarks, CardMarks.straight);
+      final page = run(a4Rounded.copyWith(cardMarks: CardMarks.straight))
+          .pages
+          .single;
+      expect(page.cornerMarks, hasLength(8));
+      expect(page.cornerArcs, isEmpty);
+    });
+
+    test('AC-2 - Rounded marks follow the card corner, with tails', () {
+      // Carte (0, 0) = (8.5, 14.5)-(71.5, 102.5).
+      final page = run(a4Rounded).pages.single;
+      expect(page.cornerArcs, hasLength(4));
+      expect(
+        page.cornerArcs,
+        containsAll([
+          arc(11.2, 17.2, CardCorner.topLeft),
+          arc(68.8, 17.2, CardCorner.topRight),
+          arc(68.8, 99.8, CardCorner.bottomRight),
+          arc(11.2, 99.8, CardCorner.bottomLeft),
+        ]),
+      );
+      expect(page.cornerMarks, hasLength(8));
+      expect(
+        page.cornerMarks,
+        containsAll([
+          tail(8.5, 17.2, 8.5, 18.7, const PointMm(-1, 0)),
+          tail(11.2, 14.5, 12.7, 14.5, const PointMm(0, -1)),
+          tail(71.5, 99.8, 71.5, 98.3, const PointMm(1, 0)),
+          tail(68.8, 102.5, 67.3, 102.5, const PointMm(0, 1)),
+        ]),
+      );
+      expect(
+        page.cornerMarks.where(
+          (m) => (m.from.x - m.to.x).abs() + (m.from.y - m.to.y).abs() > 1.6,
+        ),
+        isEmpty,
+        reason: 'aucun trait droit FT-013 de 2,5 mm',
+      );
+    });
+
+    test('AC-2 - Contiguous cards at 0 mm: distinct arcs, shared tails', () {
+      final page = run(
+        a4Rounded.copyWith(bleed: Bleed.none),
+        cards: 3,
+      ).pages.single;
+      expect(page.cornerArcs, hasLength(12));
+      expect(page.cornerMarks, hasLength(20), reason: '24 − 4 partagées');
+    });
+
+    test('AC-4 - Press follows the card marks setting', () {
+      const press = PrintSettings(
+        paper: PaperSize.a4,
+        bleed: Bleed.mm1,
+        duplex: Duplex.off,
+        cutMarks: CutMarks.front,
+        cutLayout: CutLayout.press,
+      );
+      List<double> guides(PrintPage p) => [
+        for (final m in p.cutMarks)
+          if (m.from.y == m.to.y && m.from.x == 0 && m.to.x == 297) m.from.y,
+      ]..sort();
+
+      final straight = run(press).pages.single;
+      expect(straight.cornerMarks, hasLength(8));
+      expect(straight.cornerArcs, isEmpty);
+      expect(guides(straight), [103.0, 107.0]);
+
+      final rounded = run(press.copyWith(cardMarks: CardMarks.rounded))
+          .pages
+          .single;
+      expect(rounded.cornerArcs, hasLength(4));
+      expect(guides(rounded), [103.0, 107.0]);
+
+      final none = run(press.copyWith(cardMarks: CardMarks.none)).pages.single;
+      expect(none.cornerMarks, isEmpty);
+      expect(none.cornerArcs, isEmpty);
+    });
+
+    test('AC-4 - CutMarks decides the faces, none wins', () {
+      final none = run(a4Rounded.copyWith(cutMarks: CutMarks.none));
+      expect(none.pages.single.cornerArcs, isEmpty);
+      expect(none.pages.single.cornerMarks, isEmpty);
+
+      final duplex = run(
+        a4Rounded.copyWith(duplex: Duplex.longEdge, backImagePath: '/b.png'),
+      );
+      expect(duplex.pages[0].cornerArcs, isEmpty);
+      expect(duplex.pages[1].cornerArcs, hasLength(4));
+    });
+
+    test('AC-4 - Calibration sheet follows cardMarks', () {
+      final plan = planner.calibrationPlan(
+        a4Rounded.copyWith(cutMarks: CutMarks.both),
+      );
+      expect(plan.pages.map((p) => p.cornerArcs.length), [36, 36]);
+      final none = planner.calibrationPlan(
+        a4Rounded.copyWith(cutMarks: CutMarks.both, cardMarks: CardMarks.none),
+      );
+      expect(none.pages.map((p) => p.cornerMarks), everyElement(isEmpty));
     });
   });
 }

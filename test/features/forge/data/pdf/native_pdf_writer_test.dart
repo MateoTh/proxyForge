@@ -354,4 +354,51 @@ void main() {
     expect(text, contains('[3 2] 0 d'));
     expect(text, contains('[] 0 d'));
   });
+
+  test(
+    'FT-059 AC-3 - A corner arc is drawn as Bézier curves, halo then core',
+    () async {
+      final out = p.join(dir.path, 'arc.pdf');
+      final grid = PrintPlanner.grid(PaperSize.a4, Bleed.mm1);
+      await const NativePdfWriter().write(
+        pdfPath: out,
+        plan: PrintPlan(
+          grid: grid,
+          cardCount: 0,
+          pages: [
+            PrintPage(
+              side: PageSide.front,
+              slots: const [],
+              cutMarks: const [],
+              cornerArcs: const [
+                CornerArc(PointMm(11.2, 17.2), 2.7, CardCorner.topLeft),
+              ],
+            ),
+          ],
+        ),
+      );
+      final text = latin1.decode(File(out).readAsBytesSync());
+      const k = 72 / 25.4;
+      final cx = 11.2 * k;
+      final cy = (grid.pageHeight - 17.2) * k;
+      String f(double v) => v.toStringAsFixed(3);
+      // Haut-gauche : de (cx − r, cy) vers (cx, cy + r) dans le repère PDF.
+      for (final off in [0.25, 0.125]) {
+        final r = 2.7 * k + off;
+        expect(text, contains('${f(cx - r)} ${f(cy)} m'), reason: 'off $off');
+        expect(
+          text,
+          contains(
+            '${f(cx - r)} ${f(cy + 0.5523 * r)} '
+            '${f(cx - 0.5523 * r)} ${f(cy + r)} ${f(cx)} ${f(cy + r)} c',
+          ),
+          reason: 'off $off',
+        );
+      }
+      final halo = text.indexOf('1 G\n0.500 w');
+      final core = text.indexOf('0 G\n0.250 w');
+      expect(halo, isNonNegative);
+      expect(core, greaterThan(halo));
+    },
+  );
 }

@@ -959,7 +959,8 @@ void main() {
         ..setBleed(Bleed.none)
         ..setDuplex(Duplex.shortEdge)
         ..setCutMarks(CutMarks.both)
-        ..setCutLayout(CutLayout.press),
+        ..setCutLayout(CutLayout.press)
+        ..setCardMarks(CardMarks.rounded),
       verify: (c) {
         expect(
           c.state.settings.print,
@@ -969,6 +970,7 @@ void main() {
             duplex: Duplex.shortEdge,
             cutMarks: CutMarks.both,
             cutLayout: CutLayout.press,
+            cardMarks: CardMarks.rounded,
           ),
         );
       },
