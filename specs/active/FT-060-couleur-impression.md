@@ -1,7 +1,7 @@
 ---
 id: FT-060
 title: "Couleur d'impression : onglet Rendu, correction tons moyens + vibrance, Planche couleur"
-status: approved
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-011 (écrivain PDF / aplatissement JPEG), FT-032 (Réglages v2 : on
 created: 2026-09-25
 updated: 2026-09-25
 started: 2026-09-25
-completed:
+completed: 2026-09-25
 sdd_pipeline: proxyforge-sdd
-phase: P5
+phase: P7
 ---
 
 # FT-060 : Couleur d'impression
@@ -131,7 +131,7 @@ consigner : la correction ne touche que le PDF, le ZIP reste celui du script.
 | `ColorPreset` | `neutral` | défaut | identité : `(0, 0)` ; le JPEG source passe tel quel dans le PDF | AC-1, AC-4 |
 | `ColorPreset` | `bright` | Lumineux | `(15, 10)` | AC-1 |
 | `ColorPreset` | `vivid` | Vif | `(15, 25)` | AC-1 |
-| `ColorPreset` | `custom` | Personnalisé | `(midtones, vibrance)` réglés ; au passage en Personnalisé, les curseurs **partent des valeurs du préréglage affiché** ; les valeurs restent en mémoire si on repasse par un préréglage | AC-2 |
+| `ColorPreset` | `custom` | Personnalisé | `(midtones, vibrance)` réglés ; au **premier** passage en Personnalisé (curseurs encore à 0 · 0), les curseurs partent des valeurs du préréglage affiché ; ensuite ils gardent leurs valeurs, même en repassant par un préréglage | AC-2 |
 | `ColorCorrection` | `midtones` | 0 → 30, pas 5 | γ = 100 / (100 + t) ; hors bornes → borné | AC-1 |
 | `ColorCorrection` | `vibrance` | 0 → 40, pas 5 (%) | v = vibrance / 100 | AC-1 |
 | Pixel | noir `(0,0,0)` / blanc `(255,255,255)` / gris `r=g=b` | — | inchangés par la vibrance ; noir et blanc fixes par la courbe ; un gris reste gris | AC-1 |
@@ -193,65 +193,65 @@ hors scope.
 
 ## Critères d'acceptation
 
-- [ ] AC-1 Calcul (domaine) — `ColorCorrection(midtones, vibrance)` applique
+- [x] AC-1 Calcul (domaine) — `ColorCorrection(midtones, vibrance)` applique
   la courbe puis la vibrance selon § Le calcul ; les valeurs de contrôle sont
   exactes ; `ColorCorrection.neutral` est l'identité sur tout pixel ;
   `ColorPreset.values` rend `(0,0)`, `(15,10)`, `(15,25)` et la valeur réglée
   pour `custom`. Le domaine expose la table (`lut`) et une fonction pure
   `applyRgb(Uint8List rgba ou rgb)` sans dépendre de `package:image`.
-- [ ] AC-2 Réglages (domaine) — `PrintSettings` gagne `colorPreset` (défaut
+- [x] AC-2 Réglages (domaine) — `PrintSettings` gagne `colorPreset` (défaut
   `neutral`), `customMidtones`, `customVibrance` (défaut 0 · 0) et
   `colorCorrection` (dérivée). Passer en `custom` depuis un préréglage copie
   ses valeurs dans `custom*`. Les deux valeurs sont bornées et arrondies au pas
   de 5.
-- [ ] AC-3 PDF (data) — `PrintSlot` porte `color: ColorCorrection` (défaut
+- [x] AC-3 PDF (data) — `PrintSlot` porte `color: ColorCorrection` (défaut
   neutre) ; `PrintPlanner.plan` y copie `settings.colorCorrection` pour toute
   case avec image (cartes, jetons, dos). `NativePdfWriter` indexe ses images
   par `(chemin, rgb, correction)`, passe la correction à l'aplatissement et
   corrige la couleur du rectangle de fond perdu. Une source JPEG corrigée est
   décodée, corrigée et réencodée ; un PNG avec alpha est aplati sur le fond
   perdu corrigé.
-- [ ] AC-4 Neutre (data) — avec `Neutre`, le PDF d'un plan de référence
+- [x] AC-4 Neutre (data) — avec `Neutre`, le PDF d'un plan de référence
   (fixtures JPEG + PNG alpha, bordures noire et dorée, un jeton, un dos) est
   **identique octet pour octet** au PDF du HEAD de départ : son empreinte
   FNV-1a 64 bits (+ taille), relevée avant toute modification de `lib/` (P3) et figée dans le
   test, ne change pas. Les flux JPEG embarqués sont les octets source.
-- [ ] AC-5 Carte d'exemple (Cubit) — `loadRenderSample()` : sans decklist,
+- [x] AC-5 Carte d'exemple (Cubit) — `loadRenderSample()` : sans decklist,
   état `none` sans appel réseau ; sinon `loading`, résolution des 5 premières
   entrées reconnues, puis `ready(sample)` avec la première carte non extra,
   ou `failed(raison)`. Un second appel pour la même decklist ne relance rien ;
   une decklist modifiée remet l'état à `none`.
-- [ ] AC-6 Onglet Rendu (desktop) — le panneau montre `Deck` · `Rendu` ·
+- [x] AC-6 Onglet Rendu (desktop) — le panneau montre `Deck` · `Rendu` ·
   `Installation` ; Deck et Installation sont inchangés (mêmes lignes, mêmes
   clés). L'onglet Rendu porte le groupe Couleur selon le contrat UI, avec le
   point sur l'onglet si ≠ Neutre, les curseurs en Personnalisé, les vignettes
   `Avant` / `Après` (l'`Après` passe par la correction), les états sans deck,
   chargement et échec. Ouvrir l'onglet appelle `loadRenderSample()`.
-- [ ] AC-7 Grisés (desktop) — Sortie = ZIP seul : groupe Couleur et bouton
+- [x] AC-7 Grisés (desktop) — Sortie = ZIP seul : groupe Couleur et bouton
   `Planche couleur` grisés 0,45, note `Le ZIP garde les couleurs d’origine.`,
   interactions coupées. Sans deck : bouton grisé, légende `Chargez un deck :
   la planche utilise sa première carte.`
-- [ ] AC-8 Planche couleur (domaine) — `PrintPlanner.colorSheetPlan(paper,
+- [x] AC-8 Planche couleur (domaine) — `PrintPlanner.colorSheetPlan(paper,
   sample, corrections)` rend une page paysage au format du papier, sans trait
   ni fond perdu, avec 3 cases 63 × 88 (`Neutre`, `Lumineux`, `Vif`) ou 4
   (`+ Actuel` en Personnalisé), centrées en bloc, espace selon § Variantes,
   chaque case avec sa `ColorCorrection`, et les textes de l'en-tête, des
   étiquettes et du pied. A4 4 cartes : page 297 × 210, espace 10 mm.
   Letter 4 cartes : espace ≈ 4,47 mm.
-- [ ] AC-9 Textes PDF (data) — `PrintPage.texts` (position mm, corps pt,
+- [x] AC-9 Textes PDF (data) — `PrintPage.texts` (position mm, corps pt,
   chaîne) est écrit en Helvetica WinAnsi ; `—`, `’`, `·`, `×`, `é` sortent
   avec leur code WinAnsi ; un caractère hors WinAnsi devient `?` sans lever.
   L'étiquette `Verso` existante (FT-015) n'est pas modifiée.
-- [ ] AC-10 Planche couleur (Cubit) — `buildColorSheet()` : ignore l'appui
+- [x] AC-10 Planche couleur (Cubit) — `buildColorSheet()` : ignore l'appui
   pendant une écriture ; sinon `ColorSheetRunning`, charge la carte d'exemple
   si besoin, récupère son image brute (`ImageCache.fetch`), écrit
   `<dossier de sortie>/proxyforge-planche-couleur.pdf` par `PdfWriter` avec le
   plan de `colorSheetPlan`, émet `ColorSheetReady(chemin)` et ouvre le fichier
   (`FileRevealer.open`). Toute erreur → `ColorSheetFailed(raison)`, rien
   n'est ouvert.
-- [ ] AC-11 Mobile — l'écran Réglages mobile montre toujours `Deck` ·
+- [x] AC-11 Mobile — l'écran Réglages mobile montre toujours `Deck` ·
   `Installation` seulement ; les réglages mobiles restent en `Neutre`.
-- [ ] AC-12 Aperçu (desktop) — si ≠ Neutre, l'en-tête de l'Aperçu porte
+- [x] AC-12 Aperçu (desktop) — si ≠ Neutre, l'en-tête de l'Aperçu porte
   l'interrupteur `Couleurs d'impression` (désactivé par défaut) ; actif, les
   vignettes de la grille des cartes et de la section Jetons passent par la
   correction et le pied affiche `Vignettes en couleurs d'impression` +
@@ -523,26 +523,36 @@ Feature: Réglages mobile
 |------|---------------------|-------------------|------------------------|
 | 2026-09-25 | Planche couleur ajoutée à la Planche de calibrage (maquette tour 1) | Planche couleur séparée, calibrage FT-057 inchangé | Maquette tour 2 |
 | 2026-09-25 | Planche couleur au format et à l'orientation du deck | Toujours en paysage | § Variantes, AC-8 |
+| 2026-09-25 | Passage en Personnalisé toujours depuis le préréglage affiché (contradictoire avec « valeurs gardées ») | Seulement au premier passage (curseurs à 0 · 0) ; ensuite les curseurs gardent leurs valeurs | § Variantes, AC-2 |
+| 2026-09-25 | Segmenté Couleur à parts égales | Le segment choisi garde sa largeur (coche + « Personnalisé » tronqué sinon) | Contrat UI |
+| 2026-09-25 | Textes de la planche avec apostrophe droite | Apostrophe typographique `’` comme le reste de l'app, écrite en WinAnsi `\222` | AC-8, AC-9 |
 
 ## Registre des dettes
 
 | Dette | Preuve de substitution | Plan de retour | Levée le |
 |-------|------------------------|----------------|----------|
-| Test d'impression réel (couleur perçue après plastification) | valeurs de contrôle du calcul + planche couleur générée | l'utilisateur imprime la planche et ajuste les préréglages si besoin | |
+| Test d'impression réel (couleur perçue après plastification) | valeurs de contrôle du calcul + planche couleur générée et rendue | l'utilisateur imprime la planche et ajuste les préréglages si besoin | |
+| Texte aligné à droite de la planche : largeur Helvetica approchée (`0,52 × corps × longueur`, comme l'étiquette `Verso`) | le texte tombe quelques mm avant le bord du bloc de cartes | métriques Helvetica réelles si l'écart gêne | |
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
+- [x] `dart format .` — 234 fichiers, 0 modifié
+- [x] `flutter analyze` — No issues found!
+- [x] `flutter test` — `+630 -1` : seul échec `process_upscale_runner_test.dart: AC-7 - Kill`, instable et **préexistant** (échoue aussi sur l'arbre sans les changements de FT-060, déjà relevé à la QA de FT-059), hors périmètre
 - [x] Design canonique figé : `refs/rendu/maquette/proxyforge-rendu.dc.html`
-- [ ] QA exécutée
+- [x] QA exécutée
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-09-25 | **GO** — 12/12 AC | aucun (AC-7 Kill du lanceur d'upscale instable, hors périmètre) | `489a5b0` |
+
+Preuves complémentaires (hors suite) : planche couleur réelle écrite avec
+l'image Scryfall de Kambal (OTJ 211), A4 Personnalisé et Letter Vif, rendue
+en PNG — 4 cartes en taille réelle, textes WinAnsi (`—`, `’`, `·`, `×`, `é`)
+lisibles, Lumineux / Vif / Actuel visiblement plus clairs ; capture de
+l'onglet Rendu (clair Vif, sombre Personnalisé) conforme à A2a / A3b.
 
 ## Hors scope
 
