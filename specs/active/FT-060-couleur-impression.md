@@ -1,7 +1,7 @@
 ---
 id: FT-060
 title: "Couleur d'impression : onglet Rendu, correction tons moyens + vibrance, Planche couleur"
-status: review
+status: approved
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -12,7 +12,7 @@ updated: 2026-09-25
 started: 2026-09-25
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P3
 ---
 
 # FT-060 : Couleur d'impression
@@ -214,7 +214,7 @@ hors scope.
 - [ ] AC-4 Neutre (data) — avec `Neutre`, le PDF d'un plan de référence
   (fixtures JPEG + PNG alpha, bordures noire et dorée, un jeton, un dos) est
   **identique octet pour octet** au PDF du HEAD de départ : son empreinte
-  SHA-256, relevée avant toute modification de `lib/` (P3) et figée dans le
+  FNV-1a 64 bits (+ taille), relevée avant toute modification de `lib/` (P3) et figée dans le
   test, ne change pas. Les flux JPEG embarqués sont les octets source.
 - [ ] AC-5 Carte d'exemple (Cubit) — `loadRenderSample()` : sans decklist,
   état `none` sans appel réseau ; sinon `loading`, résolution des 5 premières
