@@ -1,7 +1,7 @@
 ---
 id: FT-065
 title: "Aperçu : répartir les exemplaires d'une carte entre plusieurs impressions"
-status: approved
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-009 (Aperçu : une tuile par ligne, un clic = une impression pour t
 created: 2026-09-25
 updated: 2026-09-25
 started: 2026-09-25
-completed:
+completed: 2026-09-25
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P7
 ---
 
 # FT-065 : Répartir les exemplaires d'une carte entre plusieurs impressions
@@ -56,7 +56,7 @@ répartie compte pour **une** carte modifiée. Jetons exclus.
 
 | Rang | Source | Référence | Notes d'usage |
 |------|--------|-----------|---------------|
-| 1 | Spec active | `specs/active/FT-065-repartition-exemplaires.md` | Source de vérité |
+| 1 | Spec clôturée | `specs/done/FT-065-repartition-exemplaires.md` | Source de vérité |
 | 2 | Demande produit | échanges du 2026-09-25 | Règles + arbitrages ci-dessus |
 | 3 | UX / maquette | `refs/exemplaires/maquette/proxyforge-repartition.dc.html` | Approche 1 (1A–1G, H, I) ; approche 2 non retenue |
 | 4 | Précédent métier | FT-009 (Aperçu), FT-045 (feuille mobile), FT-064 (verso), FT-029 (cibles) | Composants réutilisés |
@@ -124,7 +124,7 @@ grisé et la bande remplacée (état FT-009 « Impressions indisponibles »).
 
 ## Critères d'acceptation
 
-- [ ] AC-1 Domaine (`CardSplit`, `rewriteCardLines`) :
+- [x] AC-1 Domaine (`CardSplit`, `rewriteCardLines`) :
       - `move([otj272×11], from otj272, to blb262, n 6)` → `[otj272×5,
         blb262×6]` ; `n 11` → `[blb262×11]` ; vers un groupe existant →
         fusion (`[otj272×4, blb262×4, dsk272×3]`, dsk272 → blb262, n 3 →
@@ -139,12 +139,12 @@ grisé et la bande remplacée (état FT-009 « Impressions indisponibles »).
         `(SET) numéro` ; une ligne paire `//` et la section `// Jetons` ne
         sont pas touchées ; `rewriteCardLines(regroup)` redonne le texte
         d'origine après un aller-retour 11 → 5 + 6 → 11.
-- [ ] AC-2 Construction de l'Aperçu : `4 Plains (OTJ) 272` + `Sol Ring` +
+- [x] AC-2 Construction de l'Aperçu : `4 Plains (OTJ) 272` + `Sol Ring` +
       `7 Plains (BLB) 262` → cartes `[Plains OTJ×4, Plains BLB×7, Sol Ring]`
       (même `groupId`, adjacentes) ; deux lignes de la même impression = un
       groupe ; une carte sans `oracleId` n'est jamais regroupée ; les jetons
       ne sont pas concernés.
-- [ ] AC-3 Cubit :
+- [x] AC-3 Cubit :
       - `openCard` met le compteur à N (qté du groupe ouvert) ;
         `setApplyCount` borne à [1, N].
       - `selectVariant` avec n = N sur une carte non répartie = FT-009
@@ -159,23 +159,23 @@ grisé et la bande remplacée (état FT-009 « Impressions indisponibles »).
         « Plains regroupé : 11 × OTJ 272 », `modifiedCount` revient à celui
         du chargement si l'impression est celle d'origine.
       - Jeton ouvert : compteur sans effet, chemin FT-022/FT-024 inchangé.
-- [ ] AC-4 Grille desktop : une carte répartie est **un** cadre de k
+- [x] AC-4 Grille desktop : une carte répartie est **un** cadre de k
       tuiles (clé `ForgeKeys.cardGroup(groupId)`), légende `Plains` +
       `11 = 5 + 6`, tuiles sans nom avec `×n` ; un cadre ne se coupe pas entre
       deux rangées (passe à la suivante s'il manque de place ; k > colonnes :
       pleine rangée, tuiles rétrécies) ; clic sur une tuile de groupe ouvre ce
       groupe.
-- [ ] AC-5 Panneau desktop : compteur « Appliquer à [n] sur N » (−/+ bornés,
+- [x] AC-5 Panneau desktop : compteur « Appliquer à [n] sur N » (−/+ bornés,
       grisé hors connexion) ; « 1 exemplaire » pour un groupe ×1 ; en-tête
       `· groupe BLB 262` et « Tout regrouper » seulement si répartie ; bande :
       impressions portées en tête avec `×n` puis séparateur ; infobulle
       « Appliquer à 6 exemplaires » ; message + « Annuler » après fusion /
       regroupement, retiré après 6 s.
-- [ ] AC-6 Mobile : grille avec cadre pleine largeur (clé
+- [x] AC-6 Mobile : grille avec cadre pleine largeur (clé
       `MobileKeys.cardGroup(groupId)`) ; feuille avec compteur (44 px), note
       « Touchez une impression pour y placer 6 exemplaires ; les 5 autres
       gardent OTJ 272. », « Tout regrouper », message + « Annuler ».
-- [ ] AC-7 Pureté : `domain/` sans Flutter / `dart:io` / `http`.
+- [x] AC-7 Pureté : `domain/` sans Flutter / `dart:io` / `http`.
 
 ## Cible de convergence
 
@@ -313,6 +313,9 @@ Feature: Apply to n copies
 |------|---------------------|-------------------|------------------------|
 | 2026-09-25 | FT-009 : une tuile par clé de ligne ; « édition des quantités hors périmètre » | Une carte = un ou plusieurs groupes ; répartition du total (sans l'éditer) | grille, panneau, feuille |
 | 2026-09-25 | FT-009 : `modifiedCount` = tuiles dont la clé a changé | = cartes dont la composition a changé depuis le chargement | pied desktop / mobile |
+| 2026-09-25 | Données de test FT-009 : Bolt et Delver partageaient l'`oracle_id` `O` | Delver reçoit `O-delver` (deux cartes différentes n'en partagent jamais) | `forge_page_test.dart` |
+| 2026-09-25 | Maquette : pas de « Tout regrouper » sur mobile | Bouton sous le compteur de la feuille + sa phrase d'aide (pas d'infobulle au doigt) | `printings_sheet.dart` |
+| 2026-09-25 | Maquette 1B : `×11` et séparateur même avant répartition | Suivi ; absents pour un exemplaire unique (1G) et pour les jetons | `printings_panel.dart` |
 
 ## Registre des dettes
 
@@ -321,15 +324,17 @@ Feature: Apply to n copies
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
-- [ ] Essai dans l'app — à l'utilisateur
+- [x] `dart format .` — 242 files, 0 changed (2026-09-25)
+- [x] `flutter analyze` — No issues found (4.1s)
+- [x] `flutter test` — 675 verts, 1 rouge hors périmètre : `process_upscale_runner_test.dart` « AC-7 - Kill » (intermittent préexistant, cf. FT-059 / FT-064)
+- [x] Rendu de contrôle (Inter, vignettes Scryfall OTJ 272 / BLB 262 / DSK 272) : cadre `Plains 11 = 5 + 6`, panneau `· groupe BLB 262`, compteur, Tout regrouper, bande portées → séparateur → autres
+- [ ] Essai dans l'app (desktop + mobile) — à l'utilisateur
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
+| 2026-09-25 | GO (automatisé) | Essai réel à faire par l'utilisateur | `8de8484` |
 
 ## Hors scope
 
