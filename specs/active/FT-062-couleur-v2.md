@@ -1,26 +1,21 @@
 ---
 id: FT-062
 title: "Couleur d'impression v2 : courbe sur la luminosité, préréglages plus forts, vibrance jusqu'à +80 %"
-status: backlog
+status: approved
 priority: high
 assigned_to: "Thiebault Matéo"
-assigned_agent: ""
+assigned_agent: "claude"
 depends_on: [FT-060, FT-061]
 evolves: "FT-060 (ColorCorrection : calcul, préréglages, bornes)"
 created: 2026-09-25
 updated: 2026-09-25
-started:
+started: 2026-09-25
 completed:
 sdd_pipeline: proxyforge-sdd
 phase: P2
 ---
 
 # FT-062 : Couleur d'impression v2
-
-> **Brouillon rangé dans `refs/rendu/`** : un autre chantier occupe le dépôt
-> et le RUNBOOK n'admet qu'une spec dans `specs/active/`. Pour l'ouvrir :
-> vérifier que l'identifiant FT-062 est toujours libre, déplacer le fichier
-> vers `specs/active/`, passer `status: approved`, puis enchaîner P3.
 
 ## Contexte
 
@@ -66,7 +61,7 @@ Fidélité à `proxyforge.py` : le script ne touche pas aux couleurs ; aucun
 
 | Rang | Source | Référence | Notes d'usage |
 |------|--------|-----------|---------------|
-| 1 | Spec active | `specs/active/FT-062-couleur-v2.md` (une fois ouverte) | Source de vérité |
+| 1 | Spec active | `specs/active/FT-062-couleur-v2.md` | Source de vérité |
 | 2 | Demande produit | Échange du 2026-09-25 (« du mal à voir la différence ») + mesures ci-dessus | Intention |
 | 3 | UX / maquette | `refs/rendu/maquette/proxyforge-rendu.dc.html` | Inchangée : seules les valeurs affichées changent |
 | 4 | Spec précédente | `specs/done/FT-060-couleur-impression.md` § Le calcul | Remplacé ici |
@@ -278,4 +273,4 @@ Feature: ColorCorrection v2
 
 ## Artefacts temporaires
 
-- Ce brouillon, à déplacer vers `specs/active/` à l'ouverture.
+- `refs/rendu/` : maquette canonique, reste (FT-063).
