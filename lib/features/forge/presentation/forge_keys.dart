@@ -56,6 +56,9 @@ abstract final class ForgeKeys {
   /// Identifiant d'une tuile de jeton : recto + dos (`solo` sans dos).
   static String tokenTile(CardKey front, CardKey? back) =>
       '${front.value}.${back?.value ?? 'solo'}';
+
+  /// FT-064 : badge ⧉ d'une tuile de l'Aperçu, qui montre le verso.
+  static Key cardFlip(CardKey key) => Key('forge.card.${key.value}.flip');
   static Key tokenCheckbox(String tile) => Key('forge.token.$tile.check');
   static Key tokenPlus(String tile) => Key('forge.token.$tile.plus');
   static Key tokenMinus(String tile) => Key('forge.token.$tile.minus');

@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 
+import '../scryfall_card_mapper.dart';
 import 'deck_entry.dart';
 
 /// Une impression Scryfall d'une carte (une ligne de `unique=prints`,
@@ -19,6 +20,7 @@ class Printing extends Equatable {
     required this.digital,
     required this.thumbnailUrl,
     required this.layout,
+    this.backThumbnailUrl,
     this.borderColor,
     this.promo = false,
   });
@@ -49,6 +51,7 @@ class Printing extends Equatable {
       paper: games is List && games.contains('paper'),
       digital: json['digital'] == true,
       thumbnailUrl: _thumbnail(json),
+      backThumbnailUrl: ScryfallCardMapper.backThumbnailOf(json),
       layout: json['layout'] as String? ?? 'normal',
       borderColor: json['border_color'] as String?,
       promo: json['promo'] == true,
@@ -88,6 +91,9 @@ class Printing extends Equatable {
   final bool paper;
   final bool digital;
   final Uri? thumbnailUrl;
+
+  /// Vignette du verso d'une double face (FT-064), sinon `null`.
+  final Uri? backThumbnailUrl;
   final String layout;
 
   /// `black`, `white`, `borderless`, `silver`, `gold`.
@@ -113,6 +119,7 @@ class Printing extends Equatable {
     paper,
     digital,
     thumbnailUrl,
+    backThumbnailUrl,
     layout,
     borderColor,
     promo,

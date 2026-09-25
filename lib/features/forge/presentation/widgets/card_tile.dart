@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../cubit/forge_state.dart';
+import '../forge_keys.dart';
+import '../formats.dart';
 import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
 import '../theme/forge_text.dart';
@@ -33,12 +35,25 @@ class CardTile extends StatefulWidget {
 class _CardTileState extends State<CardTile> {
   bool _hover = false;
 
+  /// Le verso est affiché (FT-064) ; local à la tuile, comme FT-025.
+  bool _flipped = false;
+
+  @override
+  void didUpdateWidget(CardTile old) {
+    super.didUpdateWidget(old);
+    // Une autre impression : on revient au recto.
+    if (old.card.key != widget.card.key) _flipped = false;
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
     final card = widget.card;
     final clickable = widget.onTap != null;
     final ring = widget.open || (_hover && clickable);
+    final backUrl = card.backThumbnailUrl;
+    final flipped = _flipped && backUrl != null;
+    final shown = flipped ? backUrl : card.thumbnailUrl;
 
     Widget tile = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -71,7 +86,7 @@ class _CardTileState extends State<CardTile> {
                 fit: StackFit.expand,
                 children: [
                   ColoredBox(color: c.hl),
-                  if (card.thumbnailUrl case final url?)
+                  if (shown case final url?)
                     Image(
                       image: widget.thumbnailImage(url),
                       fit: BoxFit.cover,
@@ -83,8 +98,19 @@ class _CardTileState extends State<CardTile> {
                     ),
                   if (card.qty > 1)
                     Positioned(top: 6, right: 6, child: _QtyBadge(card.qty)),
-                  if (card.dfc)
+                  if (card.dfc && backUrl == null)
                     const Positioned(top: 6, left: 6, child: DfcBadge()),
+                  if (card.dfc && backUrl != null)
+                    // FT-029 : cible élargie jusqu'au coin de la tuile.
+                    Positioned(
+                      top: 0,
+                      left: 0,
+                      child: _FlipButton(
+                        key: ForgeKeys.cardFlip(card.key),
+                        flipped: flipped,
+                        onTap: () => setState(() => _flipped = !_flipped),
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -161,9 +187,12 @@ class _QtyBadge extends StatelessWidget {
   }
 }
 
-/// Badge double face, 22×22, haut-gauche.
+/// Badge double face, 22×22, haut-gauche. [flipped] (FT-064) : le verso est
+/// affiché — fond `pr`, icône blanche.
 class DfcBadge extends StatelessWidget {
-  const DfcBadge({super.key});
+  const DfcBadge({super.key, this.flipped = false});
+
+  final bool flipped;
 
   @override
   Widget build(BuildContext context) {
@@ -173,11 +202,49 @@ class DfcBadge extends StatelessWidget {
       height: 22,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: c.sf,
-        border: Border.all(color: c.hl),
+        color: flipped ? c.pr : c.sf,
+        border: Border.all(color: flipped ? c.pr : c.hl),
         borderRadius: BorderRadius.circular(6),
       ),
-      child: Icon(ForgeIcons.dfc, size: 13, color: c.fg1),
+      child: Icon(
+        ForgeIcons.dfc,
+        size: 13,
+        color: flipped ? Colors.white : c.fg1,
+      ),
+    );
+  }
+}
+
+/// Badge ⧉ cliquable de la tuile (FT-064), avec son infobulle ; la marge de
+/// 6 px fait partie de la cible.
+class _FlipButton extends StatelessWidget {
+  const _FlipButton({super.key, required this.flipped, required this.onTap});
+
+  final bool flipped;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ForgeColors.of(context);
+    return Tooltip(
+      message: dfcFlipLabel(flipped: flipped),
+      decoration: BoxDecoration(
+        color: c.tip,
+        borderRadius: BorderRadius.circular(6),
+      ),
+      textStyle: ForgeText.ui(12, color: c.tipFg),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(6),
+            child: DfcBadge(flipped: flipped),
+          ),
+        ),
+      ),
     );
   }
 }

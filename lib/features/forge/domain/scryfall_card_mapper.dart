@@ -64,6 +64,18 @@ abstract final class ScryfallCardMapper {
     return null;
   }
 
+  /// `normal` de la 2ᵉ face (FT-064), seulement quand chaque face a sa
+  /// propre image (transform, MDFC, jeton recto-verso) : une image à la
+  /// racine (flip, split, adventure) n'a pas de verso distinct.
+  static Uri? backThumbnailOf(Map<String, Object?> card) {
+    if (card['image_uris'] is Map) return null;
+    final faces = card['card_faces'];
+    if (faces is! List || faces.length < 2 || faces[1] is! Map) return null;
+    final uris = (faces[1] as Map)['image_uris'];
+    final normal = uris is Map ? uris['normal'] : null;
+    return normal is String ? Uri.parse(normal) : null;
+  }
+
   /// Carte résolue sous [key], ou `null` sans aucune face imprimable.
   /// [fallbackName] : nom écrit par l'utilisateur si Scryfall n'en donne pas.
   static ResolvedCard? toResolved(
@@ -80,6 +92,7 @@ abstract final class ScryfallCardMapper {
       faces: cardFaces,
       oracleId: card['oracle_id'] as String?,
       thumbnailUrl: thumbnailOf(card),
+      backThumbnailUrl: backThumbnailOf(card),
       set: card['set'] as String?,
       number: card['collector_number'] as String?,
       borderColor: BorderColor.fromScryfall(card['border_color'] as String?),

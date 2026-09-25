@@ -436,6 +436,10 @@ const String tokenUncheckAllLabel = 'Tout décocher';
 const String changeBackLabel = 'Changer le dos';
 const String addBackLabel = 'Ajouter un dos';
 const String alreadyDuplexLabel = 'Déjà recto-verso';
+
+/// FT-064 : infobulle / libellé d'accessibilité du badge ⧉ de l'Aperçu.
+String dfcFlipLabel({required bool flipped}) =>
+    flipped ? 'Voir le recto' : 'Voir le verso';
 const String noBackLabel = 'Aucun — simple face';
 const String backSelectedLabel = 'Sélectionné';
 

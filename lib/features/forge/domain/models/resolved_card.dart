@@ -14,6 +14,7 @@ class ResolvedCard extends Equatable {
     required this.faces,
     this.oracleId,
     this.thumbnailUrl,
+    this.backThumbnailUrl,
     this.set,
     this.number,
     this.borderColor = BorderColor.black,
@@ -31,6 +32,9 @@ class ResolvedCard extends Equatable {
 
   /// Vignette `normal` (488×680) — racine ou première face (FT-009).
   final Uri? thumbnailUrl;
+
+  /// Vignette `normal` du verso d'une double face (FT-064), sinon `null`.
+  final Uri? backThumbnailUrl;
 
   /// Extension et numéro de l'impression résolue (utiles quand la decklist
   /// ne donnait qu'un nom).
@@ -54,6 +58,7 @@ class ResolvedCard extends Equatable {
     faces,
     oracleId,
     thumbnailUrl,
+    backThumbnailUrl,
     set,
     number,
     borderColor,

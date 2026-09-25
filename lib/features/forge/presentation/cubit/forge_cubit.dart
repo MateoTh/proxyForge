@@ -896,6 +896,7 @@ class ForgeCubit extends Cubit<ForgeState> {
       qty: 1,
       dfc: t.faces.length > 1,
       thumbnailUrl: t.thumbnailUrl,
+      backThumbnailUrl: t.backThumbnailUrl,
       oracleId: t.oracleId,
     );
   }
@@ -1136,6 +1137,7 @@ class ForgeCubit extends Cubit<ForgeState> {
       qty: qty,
       dfc: card.faces.length > 1,
       thumbnailUrl: card.thumbnailUrl,
+      backThumbnailUrl: card.backThumbnailUrl,
       oracleId: card.oracleId,
     );
   }
@@ -1250,6 +1252,7 @@ class ForgeCubit extends Cubit<ForgeState> {
       set: variant.set,
       number: variant.number,
       thumbnailUrl: variant.primary.thumbnailUrl,
+      backThumbnailUrl: variant.primary.backThumbnailUrl,
     );
     if (p.tokens.any((t) => t.key == card.key)) {
       // Un jeton : la section est réécrite avec sa nouvelle impression, les

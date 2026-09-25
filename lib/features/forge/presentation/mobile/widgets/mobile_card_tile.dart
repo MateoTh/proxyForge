@@ -1,16 +1,19 @@
 import 'package:flutter/material.dart';
 
 import '../../cubit/forge_state.dart';
+import '../../formats.dart';
 import '../../theme/forge_colors.dart';
 import '../../theme/forge_icons.dart';
 import '../../theme/forge_text.dart';
-import '../../widgets/card_tile.dart' show ModifiedDot, ThumbnailImage;
+import '../../widgets/card_tile.dart'
+    show DfcBadge, ModifiedDot, ThumbnailImage;
+import '../mobile_keys.dart';
 import '../../widgets/skeleton.dart';
 
 /// Tuile de la grille mobile (maquette rangée 2) : image 63:88 radius 10,
 /// anneau `hl` (ouverte : 2 `bg` + 4 `pr`), badge `×N` haut-droite, coche
 /// « modifiée » haut-gauche, nom 13/500, code mono 12 + point `pr`.
-class MobileCardTile extends StatelessWidget {
+class MobileCardTile extends StatefulWidget {
   const MobileCardTile({
     super.key,
     required this.card,
@@ -31,10 +34,29 @@ class MobileCardTile extends StatelessWidget {
   static const double captionHeight = 48;
 
   @override
+  State<MobileCardTile> createState() => _MobileCardTileState();
+}
+
+class _MobileCardTileState extends State<MobileCardTile> {
+  /// Le verso est affiché (FT-064) ; local à la tuile.
+  bool _flipped = false;
+
+  @override
+  void didUpdateWidget(MobileCardTile old) {
+    super.didUpdateWidget(old);
+    if (old.card.key != widget.card.key) _flipped = false;
+  }
+
+  @override
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
+    final card = widget.card;
+    final open = widget.open;
+    final backUrl = card.backThumbnailUrl;
+    final flipped = _flipped && backUrl != null;
+    final shown = flipped ? backUrl : card.thumbnailUrl;
     return GestureDetector(
-      onTap: onTap,
+      onTap: widget.onTap,
       behavior: HitTestBehavior.opaque,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -60,9 +82,9 @@ class MobileCardTile extends StatelessWidget {
                   fit: StackFit.expand,
                   children: [
                     ColoredBox(color: c.hl),
-                    if (card.thumbnailUrl case final url?)
+                    if (shown case final url?)
                       Image(
-                        image: thumbnailImage(url),
+                        image: widget.thumbnailImage(url),
                         fit: BoxFit.cover,
                         frameBuilder: (context, child, frame, wasSync) =>
                             frame == null && !wasSync
@@ -75,6 +97,32 @@ class MobileCardTile extends StatelessWidget {
                     // feuille des impressions.
                     if (card.qty > 1)
                       Positioned(top: 8, right: 8, child: _QtyBadge(card.qty)),
+                    // FT-064 : haut-gauche libre depuis FT-049 ; cible de
+                    // 38 × 38 depuis le coin, verso seulement s'il est connu.
+                    if (card.dfc)
+                      Positioned(
+                        top: 0,
+                        left: 0,
+                        child: backUrl == null
+                            ? const Padding(
+                                padding: EdgeInsets.all(8),
+                                child: DfcBadge(),
+                              )
+                            : Semantics(
+                                button: true,
+                                label: dfcFlipLabel(flipped: flipped),
+                                child: GestureDetector(
+                                  key: MobileKeys.cardFlip(card.key),
+                                  behavior: HitTestBehavior.opaque,
+                                  onTap: () =>
+                                      setState(() => _flipped = !_flipped),
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(8),
+                                    child: DfcBadge(flipped: flipped),
+                                  ),
+                                ),
+                              ),
+                      ),
                   ],
                 ),
               ),

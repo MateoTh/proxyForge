@@ -68,6 +68,9 @@ abstract final class MobileKeys {
       Key('mobile.settings.bleed.${bleed.name}');
   static Key cutLayoutOption(CutLayout layout) =>
       Key('mobile.settings.cutLayout.${layout.name}');
+
+  /// FT-064 : badge ⧉ d'une tuile de la grille, qui montre le verso.
+  static Key cardFlip(CardKey key) => Key('mobile.card.${key.value}.flip');
   static Key cardMarksOption(CardMarks marks) =>
       Key('mobile.settings.cardMarks.${marks.name}');
   static Key duplexEdgeOption(Duplex duplex) =>

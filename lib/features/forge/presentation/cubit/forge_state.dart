@@ -269,6 +269,7 @@ class PreviewCard extends Equatable {
     required this.qty,
     required this.dfc,
     this.thumbnailUrl,
+    this.backThumbnailUrl,
     this.oracleId,
     CardKey? decklistKey,
   }) : decklistKey = decklistKey ?? key;
@@ -282,6 +283,9 @@ class PreviewCard extends Equatable {
   final int qty;
   final bool dfc;
   final Uri? thumbnailUrl;
+
+  /// Vignette du verso (FT-064) : le badge ⧉ de la tuile la montre.
+  final Uri? backThumbnailUrl;
   final String? oracleId;
 
   bool get modified => key != originalKey;
@@ -298,6 +302,7 @@ class PreviewCard extends Equatable {
     qty: qty,
     dfc: dfc,
     thumbnailUrl: thumbnailUrl,
+    backThumbnailUrl: backThumbnailUrl,
     oracleId: oracleId,
   );
 
@@ -305,6 +310,7 @@ class PreviewCard extends Equatable {
     required String set,
     required String number,
     required Uri? thumbnailUrl,
+    Uri? backThumbnailUrl,
   }) {
     final newKey = CardKey('$set-$number');
     return PreviewCard(
@@ -317,6 +323,7 @@ class PreviewCard extends Equatable {
       qty: qty,
       dfc: dfc,
       thumbnailUrl: thumbnailUrl,
+      backThumbnailUrl: backThumbnailUrl,
       oracleId: oracleId,
     );
   }
@@ -332,6 +339,7 @@ class PreviewCard extends Equatable {
     qty,
     dfc,
     thumbnailUrl,
+    backThumbnailUrl,
     oracleId,
   ];
 }
