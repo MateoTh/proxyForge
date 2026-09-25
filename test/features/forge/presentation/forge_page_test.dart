@@ -2074,4 +2074,199 @@ void main() {
       },
     );
   });
+
+  group('Répartition des exemplaires (FT-065)', () {
+    PreviewCard plains(String key, int qty, {String original = 'otj-272'}) {
+      final parts = key.split('-');
+      return PreviewCard(
+        key: CardKey(key),
+        originalKey: CardKey(original),
+        name: 'Plains',
+        set: parts[0],
+        number: parts[1],
+        qty: qty,
+        dfc: false,
+        thumbnailUrl: Uri.parse('https://c/normal/$key.jpg'),
+        oracleId: 'OP',
+      );
+    }
+
+    final sol = PreviewCard(
+      key: const CardKey('c21-263'),
+      originalKey: const CardKey('c21-263'),
+      name: 'Sol Ring',
+      set: 'c21',
+      number: '263',
+      qty: 1,
+      dfc: false,
+      thumbnailUrl: Uri.parse('https://c/normal/sol.jpg'),
+      oracleId: 'OS',
+    );
+    Printing printing(String set, String number) => Printing(
+      set: set,
+      setName: set.toUpperCase(),
+      number: number,
+      lang: 'en',
+      name: 'Plains',
+      printedName: null,
+      artist: 'A',
+      frameEffects: const [],
+      releasedAt: DateTime(2024),
+      paper: true,
+      digital: false,
+      thumbnailUrl: Uri.parse('https://c/normal/$set-$number.jpg'),
+      layout: 'normal',
+    );
+    // Scryfall rend l'ordre de sortie croissant ; la bande l'inverse.
+    final catalog = {
+      'OP': [
+        printing('otj', '272'),
+        printing('otj', '277'),
+        printing('blb', '262'),
+        printing('dsk', '272'),
+      ],
+    };
+    final split = [plains('otj-272', 5), plains('blb-262', 6), sol];
+
+    ForgeState stateWith(PreviewState p) => _idle.copyWith(
+      phase: ForgePhase.preview,
+      input: const FileDecklist(name: 'deck-test.txt', text: '…'),
+      preview: p,
+    );
+    PreviewState preview(List<PreviewCard> cards, {CardKey? open, int? n}) =>
+        PreviewState(
+          summary: const RunSummary(lineCount: 2, cardCount: 12),
+          cards: cards,
+          open: open,
+          applyCount: n,
+          catalogs: catalog,
+          printings: open == null ? PrintingsLoad.idle : PrintingsLoad.ready,
+        );
+
+    testWidgets('AC-4 - A split card is one frame with one name', (
+      tester,
+    ) async {
+      await setWindow(tester);
+      final cubit = await _pumpState(tester, stateWith(preview(split)));
+
+      expect(find.byKey(ForgeKeys.cardGroup('OP')), findsOneWidget);
+      expect(find.text('Plains'), findsOneWidget, reason: 'nom une fois');
+      expect(find.text('11 = 5 + 6'), findsOneWidget);
+      expect(find.text('OTJ 272'), findsOneWidget);
+      expect(find.text('BLB 262'), findsOneWidget);
+      expect(find.text('×5'), findsOneWidget);
+      expect(find.text('×6'), findsOneWidget);
+      expect(find.text('Sol Ring'), findsOneWidget);
+      expect(find.byType(CardTile), findsNWidgets(3));
+      expect(find.text('1 carte modifiée'), findsOneWidget);
+
+      await tester.tap(find.text('BLB 262'));
+      verify(() => cubit.openCard(const CardKey('blb-262'))).called(1);
+    });
+
+    testWidgets('AC-5 - Counter, tooltip, no regroup on an unsplit card', (
+      tester,
+    ) async {
+      await setWindow(tester);
+      final cubit = await _pumpState(
+        tester,
+        stateWith(
+          preview(
+            [plains('otj-272', 11), sol],
+            open: const CardKey('otj-272'),
+            n: 6,
+          ),
+        ),
+      );
+      expect(find.text('Appliquer à'), findsOneWidget);
+      expect(find.text('sur 11'), findsOneWidget);
+      expect(find.text('Tout regrouper'), findsNothing);
+      expect(find.textContaining('· groupe'), findsNothing);
+      expect(find.byTooltip('Appliquer à 6 exemplaires'), findsWidgets);
+
+      await tester.tap(find.byKey(ForgeKeys.applyPlus));
+      verify(() => cubit.setApplyCount(7)).called(1);
+      await tester.tap(find.byKey(ForgeKeys.applyMinus));
+      verify(() => cubit.setApplyCount(5)).called(1);
+    });
+
+    testWidgets('AC-5 - Split card: group header, carried printings first', (
+      tester,
+    ) async {
+      await setWindow(tester);
+      final cubit = await _pumpState(
+        tester,
+        stateWith(preview(split, open: const CardKey('blb-262'))),
+      );
+      expect(find.text('· groupe BLB 262'), findsOneWidget);
+      expect(find.text('sur 6'), findsOneWidget);
+      expect(
+        find.byTooltip('Remettre les 11 exemplaires sur BLB 262'),
+        findsOneWidget,
+      );
+      expect(find.byKey(ForgeKeys.printingsSeparator), findsOneWidget);
+
+      final order = [
+        for (final key in ['blb-262', 'otj-272', 'dsk-272', 'otj-277'])
+          tester.getTopLeft(find.byKey(ValueKey('printing-$key'))).dx,
+      ];
+      expect(order, List.of(order)..sort(), reason: 'ouvert, porté, autres');
+      final sep = tester.getTopLeft(find.byKey(ForgeKeys.printingsSeparator));
+      expect(sep.dx, greaterThan(order[1]));
+      expect(sep.dx, lessThan(order[2]));
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('printing-otj-272')),
+          matching: find.text('×5'),
+        ),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.byKey(ForgeKeys.regroupButton));
+      verify(cubit.regroupOpen).called(1);
+    });
+
+    testWidgets('AC-5 - A single copy shows « 1 exemplaire »', (tester) async {
+      await setWindow(tester);
+      await _pumpState(
+        tester,
+        stateWith(
+          PreviewState(
+            summary: const RunSummary(lineCount: 1, cardCount: 1),
+            cards: [sol],
+            open: sol.key,
+            printings: PrintingsLoad.loading,
+          ),
+        ),
+      );
+      expect(find.text('1 exemplaire'), findsOneWidget);
+      expect(find.text('Appliquer à'), findsNothing);
+    });
+
+    testWidgets('AC-5 - Undo message: Annuler, then gone after 6 s', (
+      tester,
+    ) async {
+      await setWindow(tester);
+      final cubit = await _pumpState(
+        tester,
+        stateWith(
+          preview([plains('otj-272', 4), plains('blb-262', 7), sol]).copyWith(
+            undo: PreviewUndo(
+              kind: PreviewUndoKind.merged,
+              name: 'Plains',
+              qty: 7,
+              code: 'BLB 262',
+              previousText: '',
+              previous: preview(split),
+            ),
+          ),
+        ),
+      );
+      expect(find.text('Groupes fusionnés : 7 × BLB 262'), findsOneWidget);
+      await tester.tap(find.byKey(ForgeKeys.undoButton));
+      verify(cubit.undoPreview).called(1);
+      await tester.pump(const Duration(seconds: 6));
+      verify(cubit.dismissUndo).called(1);
+    });
+  });
 }

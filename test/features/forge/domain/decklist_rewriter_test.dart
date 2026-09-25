@@ -102,4 +102,89 @@ void main() {
       );
     });
   });
+
+  group('FT-065 AC-1 rewriteCardLines', () {
+    const plains = {CardKey('otj-272')};
+    const split = [
+      CardLine(qty: 5, set: 'otj', number: '272'),
+      CardLine(qty: 6, set: 'blb', number: '262'),
+    ];
+
+    test('one line per group, in place, other lines byte for byte', () {
+      const text =
+          '1 Sol Ring (C21) 263\r\n11 Plains (OTJ) 272\r\n4 Lightning Bolt (2ED) 162\r\n';
+      expect(
+        rewriteCardLines(text, lineKeys: plains, groups: split),
+        '1 Sol Ring (C21) 263\r\n5 Plains (OTJ) 272\r\n6 Plains (BLB) 262\r\n'
+        '4 Lightning Bolt (2ED) 162\r\n',
+      );
+    });
+
+    test('x, spacing and export tags of the template line are kept', () {
+      expect(
+        rewriteCardLines(
+          '  4x Plains (OTJ) 272 [Land] *F*',
+          lineKeys: plains,
+          groups: const [
+            CardLine(qty: 1, set: 'otj', number: '272'),
+            CardLine(qty: 3, set: 'dsk', number: '272'),
+          ],
+        ),
+        '  1x Plains (OTJ) 272 [Land] *F*\n  3x Plains (DSK) 272 [Land] *F*',
+      );
+    });
+
+    test('scattered lines of the card are gathered at the first one', () {
+      const text =
+          '4 Plains (OTJ) 272\n1 Sol Ring (C21) 263\n7 Plains (BLB) 262\n';
+      expect(
+        rewriteCardLines(
+          text,
+          lineKeys: const {CardKey('otj-272'), CardKey('blb-262')},
+          groups: const [
+            CardLine(qty: 4, set: 'otj', number: '272'),
+            CardLine(qty: 4, set: 'blb', number: '262'),
+            CardLine(qty: 3, set: 'dsk', number: '272'),
+          ],
+        ),
+        '4 Plains (OTJ) 272\n4 Plains (BLB) 262\n3 Plains (DSK) 272\n'
+        '1 Sol Ring (C21) 263\n',
+      );
+    });
+
+    test('a simple line gains set and number', () {
+      expect(
+        rewriteCardLines(
+          '11 Plains\n',
+          lineKeys: {DeckEntry(qty: 11, name: 'Plains').key},
+          groups: split,
+        ),
+        '5 Plains (OTJ) 272\n6 Plains (BLB) 262\n',
+      );
+    });
+
+    test('pair lines and the token section are left alone', () {
+      const text =
+          '11 Plains (OTJ) 272\n// Jetons\n1 Plains (OTJ) 272\n'
+          '2 Treasure (TAFR) 15 // Plains (OTJ) 272\n';
+      expect(
+        rewriteCardLines(text, lineKeys: plains, groups: split),
+        '5 Plains (OTJ) 272\n6 Plains (BLB) 262\n// Jetons\n1 Plains (OTJ) 272\n'
+        '2 Treasure (TAFR) 15 // Plains (OTJ) 272\n',
+      );
+    });
+
+    test('splitting then regrouping gives the original text back', () {
+      const text = 'Deck\n11 Plains (OTJ) 272\n1 Sol Ring (C21) 263';
+      final split1 = rewriteCardLines(text, lineKeys: plains, groups: split);
+      expect(
+        rewriteCardLines(
+          split1,
+          lineKeys: const {CardKey('otj-272'), CardKey('blb-262')},
+          groups: const [CardLine(qty: 11, set: 'otj', number: '272')],
+        ),
+        text,
+      );
+    });
+  });
 }

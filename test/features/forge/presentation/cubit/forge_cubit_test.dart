@@ -2155,4 +2155,284 @@ void main() {
       },
     );
   });
+
+  group('ForgeCubit — répartition des exemplaires (FT-065)', () {
+    ResolvedCard plains(String key, {String oracle = 'OP'}) => ResolvedCard(
+      key: CardKey(key),
+      name: 'Plains',
+      faces: [
+        CardFace(
+          side: FaceSide.front,
+          imageUrl: Uri.parse('https://c/$key.png'),
+        ),
+      ],
+      oracleId: oracle,
+      thumbnailUrl: Uri.parse('https://c/normal/$key.jpg'),
+      set: key.split('-').first,
+      number: key.split('-').last,
+    );
+    final sol = ResolvedCard(
+      key: const CardKey('c21-263'),
+      name: 'Sol Ring',
+      faces: [
+        CardFace(
+          side: FaceSide.front,
+          imageUrl: Uri.parse('https://c/sol.png'),
+        ),
+      ],
+      oracleId: 'OS',
+      thumbnailUrl: Uri.parse('https://c/normal/sol.jpg'),
+      set: 'c21',
+      number: '263',
+    );
+    Printing printing(String set, String number) => Printing(
+      set: set,
+      setName: set.toUpperCase(),
+      number: number,
+      lang: 'en',
+      name: 'Plains',
+      printedName: null,
+      artist: 'A',
+      frameEffects: const [],
+      releasedAt: DateTime(2024),
+      paper: true,
+      digital: false,
+      thumbnailUrl: Uri.parse('https://c/normal/$set-$number.jpg'),
+      layout: 'normal',
+    );
+    final plainsPrintings = [
+      printing('otj', '272'),
+      printing('blb', '262'),
+      printing('dsk', '272'),
+    ];
+    const deck = '11 Plains (OTJ) 272\n1 Sol Ring (C21) 263';
+
+    Future<ForgeCubit> opened(
+      ForgeCubit c, {
+      String text = deck,
+      Map<CardKey, ResolvedCard>? resolved,
+    }) async {
+      await c.start();
+      c.pasteText(text);
+      final r =
+          resolved ??
+          {const CardKey('otj-272'): plains('otj-272'), sol.key: sol};
+      when(
+        () => h.resolver.resolve(any(), onProgress: any(named: 'onProgress')),
+      ).thenAnswer((_) async => ResolveResult(resolved: r, notFound: const []));
+      when(() => h.printings.printings('OP', multilingual: false))
+          .thenAnswer((_) async => plainsPrintings);
+      await c.openPreview();
+      return c;
+    }
+
+    ArtworkVariant variant(ForgeCubit c, String set) =>
+        c.state.preview!.openVariants!.singleWhere((v) => v.set == set);
+
+    List<(String, int)> groups(ForgeCubit c) => [
+      for (final x in c.state.preview!.cards)
+        if (x.name == 'Plains') (x.key.value, x.qty),
+    ];
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-2 - Lines of the same card become adjacent groups',
+      build: () => h.build(),
+      act: (c) => opened(
+        c,
+        text: '4 Plains (OTJ) 272\n1 Sol Ring (C21) 263\n7 Plains (BLB) 262',
+        resolved: {
+          const CardKey('otj-272'): plains('otj-272'),
+          sol.key: sol,
+          const CardKey('blb-262'): plains('blb-262'),
+        },
+      ),
+      verify: (c) {
+        final p = c.state.preview!;
+        expect(p.cards.map((x) => (x.key.value, x.qty)), [
+          ('otj-272', 4),
+          ('blb-262', 7),
+          ('c21-263', 1),
+        ]);
+        expect(p.cards[0].groupId, p.cards[1].groupId);
+        expect(p.isSplit(p.cards[0].groupId), isTrue);
+        expect(p.isSplit(p.cards[2].groupId), isFalse);
+        expect(p.modifiedCount, 0);
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-2 - Two lines of one printing stay one group; no oracle id never groups',
+      build: () => h.build(),
+      act: (c) => opened(
+        c,
+        text: '4 Plains (OTJ) 272\n2 Plains (OTJ) 272\n1 Mystery (XXX) 1\n1 Mystery (YYY) 2',
+        resolved: {
+          const CardKey('otj-272'): plains('otj-272'),
+          const CardKey('xxx-1'): ResolvedCard(
+            key: const CardKey('xxx-1'),
+            name: 'Mystery',
+            faces: [
+              CardFace(
+                side: FaceSide.front,
+                imageUrl: Uri.parse('https://c/m1.png'),
+              ),
+            ],
+          ),
+          const CardKey('yyy-2'): ResolvedCard(
+            key: const CardKey('yyy-2'),
+            name: 'Mystery',
+            faces: [
+              CardFace(
+                side: FaceSide.front,
+                imageUrl: Uri.parse('https://c/m2.png'),
+              ),
+            ],
+          ),
+        },
+      ),
+      verify: (c) {
+        final p = c.state.preview!;
+        expect(p.cards.map((x) => (x.key.value, x.qty)), [
+          ('otj-272', 6),
+          ('xxx-1', 1),
+          ('yyy-2', 1),
+        ]);
+        expect(p.cards[1].groupId, isNot(p.cards[2].groupId));
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-3 - The counter starts at N and is clamped to [1, N]',
+      build: () => h.build(),
+      act: (c) async {
+        await opened(c);
+        await c.openCard(const CardKey('otj-272'));
+        expect(c.state.preview!.applyTo, 11);
+        c.setApplyCount(0);
+        expect(c.state.preview!.applyTo, 1);
+        c.setApplyCount(99);
+        expect(c.state.preview!.applyTo, 11);
+        c.setApplyCount(6);
+      },
+      verify: (c) => expect(c.state.preview!.applyTo, 6),
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-3 - n = N keeps the FT-009 gesture',
+      build: () => h.build(),
+      act: (c) async {
+        await opened(c);
+        await c.openCard(const CardKey('otj-272'));
+        c.selectVariant(variant(c, 'blb'));
+      },
+      verify: (c) {
+        expect(groups(c), [('blb-262', 11)]);
+        expect(c.state.input.text, '11 Plains (BLB) 262\n1 Sol Ring (C21) 263');
+        expect(c.state.preview!.open, const CardKey('blb-262'));
+        expect(c.state.preview!.modifiedCount, 1);
+        expect(c.state.preview!.undo, isNull);
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-3 - n < N splits, rewrites the decklist and opens the new group',
+      build: () => h.build(),
+      act: (c) async {
+        await opened(c);
+        await c.openCard(const CardKey('otj-272'));
+        c.setApplyCount(6);
+        c.selectVariant(variant(c, 'blb'));
+      },
+      verify: (c) {
+        final p = c.state.preview!;
+        expect(groups(c), [('otj-272', 5), ('blb-262', 6)]);
+        expect(
+          c.state.input.text,
+          '5 Plains (OTJ) 272\n6 Plains (BLB) 262\n1 Sol Ring (C21) 263',
+        );
+        expect(p.open, const CardKey('blb-262'));
+        expect(p.applyTo, 6);
+        expect(
+          p.modifiedCount,
+          1,
+          reason: 'une carte répartie compte pour une',
+        );
+        expect(p.cardFor(const CardKey('otj-272'))!.modified, isFalse);
+        expect(p.cardFor(const CardKey('blb-262'))!.modified, isTrue);
+        expect(p.undo, isNull, reason: 'pas de fusion');
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-3 - A merge can be undone',
+      build: () => h.build(),
+      act: (c) async {
+        await opened(c);
+        await c.openCard(const CardKey('otj-272'));
+        c.setApplyCount(6);
+        c.selectVariant(variant(c, 'blb'));
+        c.setApplyCount(2);
+        c.selectVariant(variant(c, 'dsk'));
+        // 5 OTJ, 4 BLB, 2 DSK : les 2 DSK repartent sur BLB.
+        c.selectVariant(variant(c, 'blb'));
+        expect(groups(c), [('otj-272', 5), ('blb-262', 6)]);
+        final undo = c.state.preview!.undo!;
+        expect(undo.kind, PreviewUndoKind.merged);
+        expect(undo.qty, 6);
+        expect(undo.code, 'BLB 262');
+        c.undoPreview();
+      },
+      verify: (c) {
+        expect(groups(c), [('otj-272', 5), ('blb-262', 4), ('dsk-272', 2)]);
+        expect(
+          c.state.input.text,
+          '5 Plains (OTJ) 272\n4 Plains (BLB) 262\n2 Plains (DSK) 272\n'
+          '1 Sol Ring (C21) 263',
+        );
+        expect(c.state.preview!.open, const CardKey('dsk-272'));
+        expect(c.state.preview!.undo, isNull);
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-3 - Regroup puts every copy on the open printing',
+      build: () => h.build(),
+      act: (c) async {
+        await opened(c);
+        await c.openCard(const CardKey('otj-272'));
+        c.setApplyCount(6);
+        c.selectVariant(variant(c, 'blb'));
+        await c.openCard(const CardKey('otj-272'));
+        c.regroupOpen();
+      },
+      verify: (c) {
+        final p = c.state.preview!;
+        expect(groups(c), [('otj-272', 11)]);
+        expect(c.state.input.text, deck);
+        expect(p.modifiedCount, 0);
+        expect(p.undo!.kind, PreviewUndoKind.regrouped);
+        expect(p.undo!.qty, 11);
+        expect(p.undo!.code, 'OTJ 272');
+        expect(p.open, const CardKey('otj-272'));
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-3 - The undo message is dropped by the next action or on dismiss',
+      build: () => h.build(),
+      act: (c) async {
+        await opened(c);
+        await c.openCard(const CardKey('otj-272'));
+        c.setApplyCount(6);
+        c.selectVariant(variant(c, 'blb'));
+        c.regroupOpen();
+        expect(c.state.preview!.undo, isNotNull);
+        c.setApplyCount(3);
+        expect(c.state.preview!.undo, isNull);
+        c.regroupOpen();
+        c.dismissUndo();
+      },
+      verify: (c) => expect(c.state.preview!.undo, isNull),
+    );
+  });
 }

@@ -504,4 +504,61 @@ void main() {
       );
     });
   });
+
+  test('FT-065 - Copy of the split', () {
+    expect(splitLegend(const [5, 6]), '11 = 5 + 6');
+    expect(splitLegend(const [4, 4, 3]), '11 = 4 + 4 + 3');
+    expect(applyToLabel, 'Appliquer à');
+    expect(applyOfLabel(11), 'sur 11');
+    expect(singleCopyLabel, '1 exemplaire');
+    expect(groupHeader('BLB 262'), '· groupe BLB 262');
+    expect(applyTooltip(6, total: 11), 'Appliquer à 6 exemplaires');
+    expect(applyTooltip(11, total: 11), 'Appliquer à tous les exemplaires');
+    expect(applyTooltip(1, total: 5), 'Appliquer à 1 exemplaire');
+    expect(regroupLabel, 'Tout regrouper');
+    expect(
+      regroupTooltip(11, 'OTJ 272'),
+      'Remettre les 11 exemplaires sur OTJ 272',
+    );
+    expect(undoLabel, 'Annuler');
+    const previous = PreviewState(
+      summary: RunSummary(lineCount: 0, cardCount: 0),
+    );
+    expect(
+      undoMessage(
+        const PreviewUndo(
+          kind: PreviewUndoKind.merged,
+          name: 'Plains',
+          qty: 7,
+          code: 'BLB 262',
+          previousText: '',
+          previous: previous,
+        ),
+      ),
+      'Groupes fusionnés : 7 × BLB 262',
+    );
+    expect(
+      undoMessage(
+        const PreviewUndo(
+          kind: PreviewUndoKind.regrouped,
+          name: 'Plains',
+          qty: 11,
+          code: 'OTJ 272',
+          previousText: '',
+          previous: previous,
+        ),
+      ),
+      'Plains regroupé : 11 × OTJ 272',
+    );
+    expect(
+      sheetApplyNote(6, total: 11, code: 'OTJ 272'),
+      'Touchez une impression pour y placer 6 exemplaires ; '
+      'les 5 autres gardent OTJ 272.',
+    );
+    expect(
+      sheetApplyNote(1, total: 2, code: 'OTJ 272'),
+      'Touchez une impression pour y placer 1 exemplaire ; '
+      "l'autre garde OTJ 272.",
+    );
+  });
 }

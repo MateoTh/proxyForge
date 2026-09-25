@@ -349,4 +349,112 @@ void main() {
       expect(_isEnabled(tester, find.text('Forger 71 cartes')), isFalse);
     });
   });
+
+  group('Répartition des exemplaires (FT-065)', () {
+    PreviewCard plains(String key, int qty) {
+      final parts = key.split('-');
+      return PreviewCard(
+        key: CardKey(key),
+        originalKey: const CardKey('otj-272'),
+        name: 'Plains',
+        set: parts[0],
+        number: parts[1],
+        qty: qty,
+        dfc: false,
+        thumbnailUrl: _thumb,
+        oracleId: 'OP',
+      );
+    }
+
+    final catalog = {
+      'OP': [
+        _printing('otj', '272'),
+        _printing('blb', '262'),
+        _printing('dsk', '272'),
+      ],
+    };
+    ForgeState withCards(
+      List<PreviewCard> cards, {
+      CardKey? open,
+      int? n,
+      PreviewUndo? undo,
+    }) => _base.copyWith(
+      preview: _preview.copyWith(
+        cards: cards,
+        open: open,
+        applyCount: n,
+        catalogs: catalog,
+        printings: PrintingsLoad.ready,
+        undo: undo,
+      ),
+    );
+
+    testWidgets('AC-6 - A split card is one full-width frame', (tester) async {
+      final cubit = await _pump(
+        tester,
+        withCards([_kambal, plains('otj-272', 5), plains('blb-262', 6)]),
+      );
+      final frame = find.byKey(MobileKeys.cardGroup('OP'));
+      expect(frame, findsOneWidget);
+      expect(find.text('11 = 5 + 6'), findsOneWidget);
+      expect(find.text('Plains'), findsOneWidget);
+      expect(
+        tester.getSize(frame).width,
+        greaterThan(_phone.width - 40),
+        reason: 'pleine largeur',
+      );
+      await tester.tap(find.text('BLB 262'));
+      verify(() => cubit.openCard(const CardKey('blb-262'))).called(1);
+    });
+
+    testWidgets('AC-6 - The sheet has the counter and its note', (
+      tester,
+    ) async {
+      final cubit = await _pump(
+        tester,
+        withCards(
+          [_kambal, plains('otj-272', 11)],
+          open: const CardKey('otj-272'),
+          n: 6,
+        ),
+      );
+      expect(find.text('Appliquer à'), findsOneWidget);
+      expect(find.text('sur 11'), findsOneWidget);
+      expect(
+        find.text(
+          'Touchez une impression pour y placer 6 exemplaires ; '
+          'les 5 autres gardent OTJ 272.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.byKey(MobileKeys.regroupButton), findsNothing);
+      await tester.tap(find.byKey(MobileKeys.applyPlus));
+      verify(() => cubit.setApplyCount(7)).called(1);
+    });
+
+    testWidgets('AC-6 - Split card: regroup, then undo message', (
+      tester,
+    ) async {
+      final cubit = await _pump(
+        tester,
+        withCards(
+          [_kambal, plains('otj-272', 5), plains('blb-262', 6)],
+          open: const CardKey('otj-272'),
+          undo: PreviewUndo(
+            kind: PreviewUndoKind.regrouped,
+            name: 'Plains',
+            qty: 11,
+            code: 'OTJ 272',
+            previousText: '',
+            previous: _preview,
+          ),
+        ),
+      );
+      expect(find.text('Plains regroupé : 11 × OTJ 272'), findsOneWidget);
+      await tester.tap(find.byKey(MobileKeys.regroupButton));
+      verify(cubit.regroupOpen).called(1);
+      await tester.tap(find.byKey(MobileKeys.undoButton));
+      verify(cubit.undoPreview).called(1);
+    });
+  });
 }
