@@ -1,7 +1,7 @@
 ---
 id: FT-062
 title: "Couleur d'impression v2 : courbe sur la luminosité, préréglages plus forts, vibrance jusqu'à +80 %"
-status: approved
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-060 (ColorCorrection : calcul, préréglages, bornes)"
 created: 2026-09-25
 updated: 2026-09-25
 started: 2026-09-25
-completed:
+completed: 2026-09-25
 sdd_pipeline: proxyforge-sdd
-phase: P5
+phase: P7
 ---
 
 # FT-062 : Couleur d'impression v2
@@ -61,7 +61,7 @@ Fidélité à `proxyforge.py` : le script ne touche pas aux couleurs ; aucun
 
 | Rang | Source | Référence | Notes d'usage |
 |------|--------|-----------|---------------|
-| 1 | Spec active | `specs/active/FT-062-couleur-v2.md` | Source de vérité |
+| 1 | Spec active | `specs/done/FT-062-couleur-v2.md` | Source de vérité |
 | 2 | Demande produit | Échange du 2026-09-25 (« du mal à voir la différence ») + mesures ci-dessus | Intention |
 | 3 | UX / maquette | `refs/rendu/maquette/proxyforge-rendu.dc.html` | Inchangée : seules les valeurs affichées changent |
 | 4 | Spec précédente | `specs/done/FT-060-couleur-impression.md` § Le calcul | Remplacé ici |
@@ -139,19 +139,19 @@ Valeurs de contrôle (tests AC-1) :
 
 ## Critères d'acceptation
 
-- [ ] AC-1 Calcul (domaine) — `ColorCorrection.applyRgb` / `applyRgbInt`
+- [x] AC-1 Calcul (domaine) — `ColorCorrection.applyRgb` / `applyRgbInt`
   suivent § Le calcul v2 ; toutes les valeurs de contrôle sont exactes ;
   `neutral` reste l'identité. La saturation moyenne d'une illustration
   colorée **augmente** avec `Lumineux` (test : une image dégradée de
   couleurs ternes, S après > S avant).
-- [ ] AC-2 Préréglages (domaine) — `bright.fixed == (15, 15)`,
+- [x] AC-2 Préréglages (domaine) — `bright.fixed == (15, 15)`,
   `vivid.fixed == (15, 40)` ; résumés `+15 · +15 %` et `+15 · +40 %`.
-- [ ] AC-3 Bornes (domaine + desktop) — `maxVibrance == 80` ;
+- [x] AC-3 Bornes (domaine + desktop) — `maxVibrance == 80` ;
   `ColorCorrection.clamped(vibrance: 95)` rend 80 ; le curseur `Vibrance`
   de l'onglet Rendu va jusqu'à `+80 %`.
-- [ ] AC-4 Neutre (data) — l'empreinte FT-060 AC-4 (`color_pdf_test.dart`)
+- [x] AC-4 Neutre (data) — l'empreinte FT-060 AC-4 (`color_pdf_test.dart`)
   passe **sans modification**.
-- [ ] AC-5 Répercussions — les tests FT-060 / FT-061 qui figent les anciennes
+- [x] AC-5 Répercussions — les tests FT-060 / FT-061 qui figent les anciennes
   valeurs (calcul, fond perdu or, pixels du PDF corrigé, en-têtes de la
   planche, vignettes corrigées) sont mis à jour vers les valeurs v2, et
   seulement ceux-là.
@@ -251,17 +251,23 @@ Feature: ColorCorrection v2
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
+- [x] `dart format .` — 0 fichier modifié
+- [x] `flutter analyze` — No issues found!
+- [x] `flutter test` — `+647 -1` : seul échec `process_upscale_runner_test.dart: AC-7 - Kill`, instable et préexistant, hors périmètre ; l'empreinte FT-060 AC-4 passe sans modification
 - [x] Design canonique : inchangé (`refs/rendu`)
-- [ ] QA exécutée
+- [x] QA exécutée
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-09-25 | **GO** — 5/5 AC | aucun (AC-7 Kill instable, hors périmètre) | `e29798d` |
+
+Mesure après livraison (illustration, même méthode que § Contexte) : Kambal
+Lumineux S +10,2 % (avant −6,3 %), Vif S +26,3 % (avant +3,5 %) ; Bolt
+Lumineux S +5,9 % (avant −5,5 %), Vif S +15,3 % (avant +0,5 %). Planche
+3 × 3 réelle sur Lightning Bolt (2ED 162) avec le moteur embarqué : colonnes
+nettement distinctes, gris et texte inchangés en teinte.
 
 ## Hors scope
 
