@@ -1,0 +1,93 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
+import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
+import 'package:proxyforge/features/forge/presentation/forge_keys.dart';
+import 'package:proxyforge/features/forge/presentation/theme/forge_theme.dart';
+import 'package:proxyforge/features/forge/presentation/widgets/card_tile.dart';
+
+final front = Uri.parse('https://c/normal/front/mh3-250.jpg');
+final back = Uri.parse('https://c/normal/back/mh3-250.jpg');
+
+PreviewCard dfc({Uri? backUrl, String number = '250'}) => PreviewCard(
+  key: CardKey('mh3-$number'),
+  originalKey: const CardKey('mh3-250'),
+  name: 'Disciple of Freyalise // Garden of Freyalise',
+  set: 'mh3',
+  number: number,
+  qty: 1,
+  dfc: true,
+  thumbnailUrl: front,
+  backThumbnailUrl: backUrl,
+  oracleId: 'O',
+);
+
+Widget _wrap(PreviewCard card, VoidCallback onTap) => MaterialApp(
+  theme: forgeTheme(Brightness.light),
+  home: Scaffold(
+    body: Center(
+      child: SizedBox(
+        width: 180,
+        child: CardTile(
+          card: card,
+          thumbnailImage: (url) => NetworkImage(url.toString()),
+          open: false,
+          onTap: onTap,
+        ),
+      ),
+    ),
+  ),
+);
+
+Finder shows(Uri url) => find.byWidgetPredicate(
+  (w) => w is Image && w.image == NetworkImage(url.toString()),
+);
+
+void main() {
+  testWidgets('FT-064 AC-3 - The ⧉ badge flips the tile to the back and back', (
+    tester,
+  ) async {
+    var opened = 0;
+    await tester.pumpWidget(_wrap(dfc(backUrl: back), () => opened++));
+    expect(shows(front), findsOneWidget);
+    expect(find.byTooltip('Voir le verso'), findsOneWidget);
+
+    await tester.tap(find.byKey(ForgeKeys.cardFlip(const CardKey('mh3-250'))));
+    await tester.pump();
+    expect(shows(back), findsOneWidget);
+    expect(shows(front), findsNothing);
+    expect(find.byTooltip('Voir le recto'), findsOneWidget);
+    expect(opened, 0, reason: "le badge n'ouvre pas les impressions");
+
+    await tester.tap(find.byKey(ForgeKeys.cardFlip(const CardKey('mh3-250'))));
+    await tester.pump();
+    expect(shows(front), findsOneWidget);
+
+    await tester.tap(find.text('MH3 250'));
+    expect(opened, 1, reason: 'le reste de la tuile ouvre toujours');
+  });
+
+  testWidgets('FT-064 AC-3 - Without a back thumbnail the badge is inert', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_wrap(dfc(), () {}));
+    expect(find.byType(DfcBadge), findsOneWidget);
+    expect(
+      find.byKey(ForgeKeys.cardFlip(const CardKey('mh3-250'))),
+      findsNothing,
+    );
+    expect(find.byTooltip('Voir le verso'), findsNothing);
+  });
+
+  testWidgets('FT-064 AC-3 - Another printing resets the tile to the front', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_wrap(dfc(backUrl: back), () {}));
+    await tester.tap(find.byKey(ForgeKeys.cardFlip(const CardKey('mh3-250'))));
+    await tester.pump();
+    expect(shows(back), findsOneWidget);
+
+    await tester.pumpWidget(_wrap(dfc(backUrl: back, number: '999'), () {}));
+    expect(shows(front), findsOneWidget);
+  });
+}

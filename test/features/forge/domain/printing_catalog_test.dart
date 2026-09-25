@@ -113,6 +113,19 @@ void main() {
       );
     });
 
+    test('FT-064 AC-1 - DFC back thumbnail comes from the second face', () {
+      final transform = scryfallFixture('transform');
+      final p = Printing.fromJson(transform)!;
+      expect(
+        p.backThumbnailUrl.toString(),
+        ((transform['card_faces'] as List)[1] as Map)['image_uris']['normal'],
+      );
+      expect(
+        Printing.fromJson(scryfallFixture('normal'))!.backThumbnailUrl,
+        isNull,
+      );
+    });
+
     test('AC-2 - Missing set or number yields null', () {
       expect(Printing.fromJson({'name': 'x'}), isNull);
     });

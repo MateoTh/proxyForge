@@ -21,6 +21,53 @@ Map<String, Object?> tokenObject(String name, {String? set}) {
 }
 
 void main() {
+  group('FT-064 AC-1 backThumbnailOf', () {
+    test('a modal DFC exposes the normal image of its second face', () {
+      final mdfc = scryfallFixture('modal_dfc');
+      expect(
+        ScryfallCardMapper.backThumbnailOf(mdfc).toString(),
+        'https://cards.scryfall.io/normal/back/2/2/'
+        '228e551e-023a-4c9a-8f32-58dae6ffdf7f.jpg?1783929350',
+      );
+      final card = ScryfallCardMapper.toResolved(
+        mdfc,
+        key: const CardKey('x-1'),
+        faces: const FaceExtractor(),
+      )!;
+      expect(card.backThumbnailUrl, ScryfallCardMapper.backThumbnailOf(mdfc));
+    });
+
+    test('single-image cards have no back thumbnail', () {
+      expect(
+        ScryfallCardMapper.backThumbnailOf(scryfallFixture('normal')),
+        isNull,
+      );
+      expect(
+        ScryfallCardMapper.backThumbnailOf({
+          'image_uris': {'normal': 'https://c/root.jpg'},
+          'card_faces': [
+            {'name': 'A'},
+            {'name': 'B'},
+          ],
+        }),
+        isNull,
+        reason: 'image à la racine : une seule image (flip, adventure)',
+      );
+      expect(
+        ScryfallCardMapper.backThumbnailOf({
+          'card_faces': [
+            {
+              'image_uris': {'normal': 'https://c/a.jpg'},
+            },
+            {'name': 'B'},
+          ],
+        }),
+        isNull,
+        reason: '2ᵉ face sans image',
+      );
+    });
+  });
+
   group('FT-020 AC-1 kindOf', () {
     test('a regular card is a card', () {
       expect(

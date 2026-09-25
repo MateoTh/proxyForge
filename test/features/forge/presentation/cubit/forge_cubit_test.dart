@@ -528,6 +528,7 @@ void main() {
         "4 Nadier's Nightblade (CMR) 136\n1 Delver of Secrets (ISD) 51\nSideboard";
     final t1 = Uri.parse('https://c/normal/bolt.jpg');
     final t2 = Uri.parse('https://c/normal/delver.jpg');
+    final t2Back = Uri.parse('https://c/normal/delver-back.jpg');
     final bolt = ResolvedCard(
       key: const CardKey('cmr-136'),
       name: "Nadier's Nightblade",
@@ -555,6 +556,7 @@ void main() {
       ],
       oracleId: 'O2',
       thumbnailUrl: t2,
+      backThumbnailUrl: t2Back,
     );
     final resolved = ResolveResult(
       resolved: {bolt.key: bolt, delver.key: delver},
@@ -612,6 +614,10 @@ void main() {
         expect(p.cards[0].oracleId, 'O1');
         expect(p.cards[1].dfc, isTrue);
         expect(p.cards[1].code, 'ISD 51');
+        // FT-064 : le verso suit jusqu'à l'Aperçu.
+        expect(p.cards[0].backThumbnailUrl, isNull);
+        expect(p.cards[1].backThumbnailUrl, t2Back);
+        expect(p.cards[1].withQty(2).backThumbnailUrl, t2Back);
         expect(p.warnings.unrecognized.single.raw, 'Sideboard');
         expect(p.modifiedCount, 0);
       },
@@ -703,6 +709,30 @@ void main() {
         expect(c.state.preview!.printings, PrintingsLoad.ready);
         verify(() => h.printings.printings('O1', multilingual: false))
             .called(2);
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'FT-064 AC-2 - Choosing another printing replaces the back thumbnail',
+      build: () => h.build(),
+      act: (c) async {
+        await opened(c);
+        when(() => h.printings.printings('O2', multilingual: false)).thenAnswer(
+          (_) async => [Printing.fromJson(scryfallFixture('transform'))!],
+        );
+        await c.openCard(const CardKey('isd-51'));
+        final inr = c.state.preview!.openVariants!.singleWhere(
+          (v) => v.set == 'inr',
+        );
+        c.selectVariant(inr);
+      },
+      verify: (c) {
+        final card = c.state.preview!.cards.singleWhere((x) => x.set == 'inr');
+        expect(
+          card.backThumbnailUrl.toString(),
+          'https://cards.scryfall.io/normal/back/6/9/'
+          '6904ea20-e504-47da-95a0-08739fdde260.jpg?1783908173',
+        );
       },
     );
 
