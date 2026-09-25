@@ -118,6 +118,10 @@ class MobileForgePage extends StatelessWidget {
           onCloseCard: cubit.closeCard,
           onSelect: cubit.selectVariant,
           onRetry: cubit.retryPrintings,
+          onApplyCount: cubit.setApplyCount,
+          onRegroup: cubit.regroupOpen,
+          onUndo: cubit.undoPreview,
+          onDismissUndo: cubit.dismissUndo,
         );
       case ForgePhase.done:
         return MobileDoneScreen(

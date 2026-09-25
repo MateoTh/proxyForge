@@ -19,11 +19,16 @@ class CardTile extends StatefulWidget {
     required this.thumbnailImage,
     required this.open,
     this.onTap,
+    this.grouped = false,
   });
 
   final PreviewCard card;
   final ThumbnailImage thumbnailImage;
   final bool open;
+
+  /// Tuile d'un groupe dans le cadre d'une carte répartie (FT-065) : pas de
+  /// nom (le cadre le porte une fois), badge `×n` même à ×1.
+  final bool grouped;
 
   /// `null` : non cliquable (pas d'`oracle_id`) — infobulle.
   final VoidCallback? onTap;
@@ -96,7 +101,7 @@ class _CardTileState extends State<CardTile> {
                           : child,
                       errorBuilder: (_, _, _) => const SizedBox.shrink(),
                     ),
-                  if (card.qty > 1)
+                  if (card.qty > 1 || widget.grouped)
                     Positioned(top: 6, right: 6, child: _QtyBadge(card.qty)),
                   if (card.dfc && backUrl == null)
                     const Positioned(top: 6, left: 6, child: DfcBadge()),
@@ -116,12 +121,13 @@ class _CardTileState extends State<CardTile> {
             ),
           ),
         ),
-        Text(
-          card.name,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: ForgeText.ui(13, color: c.fg1, weight: FontWeight.w500),
-        ),
+        if (!widget.grouped)
+          Text(
+            card.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: ForgeText.ui(13, color: c.fg1, weight: FontWeight.w500),
+          ),
         Transform.translate(
           offset: const Offset(0, -3),
           child: Row(

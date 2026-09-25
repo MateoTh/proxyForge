@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../cubit/forge_state.dart';
+import '../../../domain/models/deck_entry.dart';
 import '../../formats.dart';
 import '../../theme/forge_colors.dart';
 import '../../theme/forge_icons.dart';
@@ -20,11 +21,16 @@ class MobileCardTile extends StatefulWidget {
     required this.thumbnailImage,
     required this.open,
     this.onTap,
+    this.grouped = false,
   });
 
   final PreviewCard card;
   final ThumbnailImage thumbnailImage;
   final bool open;
+
+  /// Tuile d'un groupe d'une carte répartie (FT-065) : sans nom, `×n`
+  /// toujours.
+  final bool grouped;
 
   /// `null` : pas d'autres impressions connues, tuile inerte.
   final VoidCallback? onTap;
@@ -95,7 +101,7 @@ class _MobileCardTileState extends State<MobileCardTile> {
                     // FT-049 AC-9 : plus de coche sur la tuile modifiée — le
                     // point `pr` sous l'image suffit ; la coche reste dans la
                     // feuille des impressions.
-                    if (card.qty > 1)
+                    if (card.qty > 1 || widget.grouped)
                       Positioned(top: 8, right: 8, child: _QtyBadge(card.qty)),
                     // FT-064 : haut-gauche libre depuis FT-049 ; cible de
                     // 38 × 38 depuis le coin, verso seulement s'il est connu.
@@ -128,12 +134,13 @@ class _MobileCardTileState extends State<MobileCardTile> {
               ),
             ),
           ),
-          Text(
-            card.name,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: ForgeText.ui(13, color: c.fg1, weight: FontWeight.w500),
-          ),
+          if (!widget.grouped)
+            Text(
+              card.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: ForgeText.ui(13, color: c.fg1, weight: FontWeight.w500),
+            ),
           Transform.translate(
             offset: const Offset(0, -3),
             child: Row(
@@ -190,6 +197,99 @@ class CheckBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(7),
       ),
       child: const Icon(ForgeIcons.check, size: 14, color: Colors.white),
+    );
+  }
+}
+
+/// Cadre d'une carte répartie sur mobile (FT-065, maquette H2) : pleine
+/// largeur de la grille, groupes côte à côte (gap 14), nom une fois et
+/// `11 = 5 + 6` ; radius 14, débord 6 (8 en bas), contour `pr` si ouvert.
+class MobileCardGroupFrame extends StatelessWidget {
+  const MobileCardGroupFrame({
+    super.key,
+    required this.groups,
+    required this.thumbnailImage,
+    required this.open,
+    required this.onOpen,
+  });
+
+  final List<PreviewCard> groups;
+  final ThumbnailImage thumbnailImage;
+  final CardKey? open;
+  final void Function(CardKey key) onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ForgeColors.of(context);
+    final anyOpen = groups.any((g) => g.key == open);
+    return Stack(
+      key: MobileKeys.cardGroup(groups.first.groupId),
+      clipBehavior: Clip.none,
+      children: [
+        Positioned(
+          left: -6,
+          top: -6,
+          right: -6,
+          bottom: -8,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: c.sf,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: anyOpen ? c.pr : c.bd,
+                width: anyOpen ? 2 : 1,
+              ),
+            ),
+          ),
+        ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 8,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 14,
+              children: [
+                for (final g in groups)
+                  Expanded(
+                    child: MobileCardTile(
+                      key: MobileKeys.cardTile(g.key),
+                      card: g,
+                      thumbnailImage: thumbnailImage,
+                      open: g.key == open,
+                      grouped: true,
+                      onTap: () => onOpen(g.key),
+                    ),
+                  ),
+              ],
+            ),
+            ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 24),
+              child: Row(
+                spacing: 8,
+                children: [
+                  Flexible(
+                    child: Text(
+                      groups.first.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: ForgeText.ui(
+                        13,
+                        color: c.fg1,
+                        weight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    splitLegend([for (final g in groups) g.qty]),
+                    style: ForgeText.mono(12, color: c.fg3),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

@@ -7,7 +7,9 @@ import '../../theme/forge_colors.dart';
 import '../../theme/forge_icons.dart';
 import '../../theme/forge_text.dart';
 import '../../widgets/card_tile.dart' show ThumbnailImage;
+import '../../widgets/preview_grid.dart' show PreviewGrid;
 import '../../widgets/skeleton.dart';
+import '../../widgets/undo_banner.dart';
 import '../mobile_formats.dart';
 import '../mobile_keys.dart';
 import '../widgets/mobile_buttons.dart';
@@ -29,6 +31,10 @@ class MobilePreviewScreen extends StatelessWidget {
     required this.onCloseCard,
     required this.onSelect,
     required this.onRetry,
+    required this.onApplyCount,
+    required this.onRegroup,
+    required this.onUndo,
+    required this.onDismissUndo,
   });
 
   final ForgeState state;
@@ -39,6 +45,12 @@ class MobilePreviewScreen extends StatelessWidget {
   final VoidCallback onCloseCard;
   final void Function(ArtworkVariant variant) onSelect;
   final VoidCallback onRetry;
+
+  /// FT-065 : compteur, « Tout regrouper », message d'annulation.
+  final ValueChanged<int> onApplyCount;
+  final VoidCallback onRegroup;
+  final VoidCallback onUndo;
+  final VoidCallback onDismissUndo;
 
   static const double columnGap = 12;
   static const double rowGap = 16;
@@ -99,9 +111,26 @@ class MobilePreviewScreen extends StatelessWidget {
               onClose: onCloseCard,
               onSelect: onSelect,
               onRetry: onRetry,
+              onApplyCount: onApplyCount,
+              onRegroup: onRegroup,
             ),
           ),
         ],
+        if (preview.undo case final undo?)
+          Positioned(
+            left: 16,
+            right: 16,
+            // Au-dessus de la feuille si elle est ouverte, sinon du pied.
+            bottom: preview.open != null ? 480 : 140,
+            child: Center(
+              child: UndoBanner(
+                undo: undo,
+                undoKey: MobileKeys.undoButton,
+                onUndo: onUndo,
+                onDismiss: onDismissUndo,
+              ),
+            ),
+          ),
       ],
     );
   }
@@ -111,27 +140,67 @@ class MobilePreviewScreen extends StatelessWidget {
       builder: (context, constraints) {
         final width = constraints.maxWidth - 32;
         final tileWidth = (width - columnGap) / 2;
-        final count = preview.loading
-            ? preview.skeletonCount
-            : preview.cards.length;
-        return GridView.builder(
+        final tileHeight = tileWidth * 88 / 63 + MobileCardTile.captionHeight;
+        // FT-065 : deux colonnes ; une carte répartie prend la rangée entière
+        // (la case voisine reste vide, maquette H2).
+        final rows = <List<Widget>>[];
+        void single(Widget w) {
+          if (rows.isEmpty ||
+              rows.last.length >= 2 ||
+              rows.last.first is _Full) {
+            rows.add([w]);
+          } else {
+            rows.last.add(w);
+          }
+        }
+
+        if (preview.loading) {
+          for (var i = 0; i < preview.skeletonCount; i++) {
+            single(
+              SizedBox(height: tileHeight, child: const SkeletonTile.grid()),
+            );
+          }
+        } else {
+          for (final item in PreviewGrid.items(preview.cards)) {
+            final card = item.first;
+            if (item.length > 1) {
+              rows.add([
+                _Full(
+                  MobileCardGroupFrame(
+                    groups: item,
+                    thumbnailImage: thumbnailImage,
+                    open: preview.open,
+                    onOpen: onOpen,
+                  ),
+                ),
+              ]);
+              continue;
+            }
+            single(
+              MobileCardTile(
+                key: MobileKeys.cardTile(card.key),
+                card: card,
+                thumbnailImage: thumbnailImage,
+                open: preview.open == card.key,
+                onTap: card.oracleId == null ? null : () => onOpen(card.key),
+              ),
+            );
+          }
+        }
+        return ListView.separated(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            mainAxisSpacing: rowGap,
-            crossAxisSpacing: columnGap,
-            mainAxisExtent: tileWidth * 88 / 63 + MobileCardTile.captionHeight,
-          ),
-          itemCount: count,
+          itemCount: rows.length,
+          separatorBuilder: (_, _) => const SizedBox(height: rowGap),
           itemBuilder: (context, i) {
-            if (preview.loading) return const SkeletonTile.grid();
-            final card = preview.cards[i];
-            return MobileCardTile(
-              key: MobileKeys.cardTile(card.key),
-              card: card,
-              thumbnailImage: thumbnailImage,
-              open: preview.open == card.key,
-              onTap: card.oracleId == null ? null : () => onOpen(card.key),
+            final row = rows[i];
+            if (row.first is _Full) return row.first;
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: columnGap,
+              children: [
+                SizedBox(width: tileWidth, child: row[0]),
+                if (row.length > 1) SizedBox(width: tileWidth, child: row[1]),
+              ],
             );
           },
         );
@@ -199,4 +268,14 @@ class _Header extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Rangée entière de la grille mobile (carte répartie, FT-065).
+class _Full extends StatelessWidget {
+  const _Full(this.child);
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => child;
 }

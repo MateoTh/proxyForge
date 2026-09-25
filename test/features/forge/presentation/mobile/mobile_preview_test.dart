@@ -394,6 +394,8 @@ void main() {
         tester,
         withCards([_kambal, plains('otj-272', 5), plains('blb-262', 6)]),
       );
+      when(() => cubit.openCard(const CardKey('blb-262')))
+          .thenAnswer((_) async {});
       final frame = find.byKey(MobileKeys.cardGroup('OP'));
       expect(frame, findsOneWidget);
       expect(find.text('11 = 5 + 6'), findsOneWidget);

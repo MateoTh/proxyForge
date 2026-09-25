@@ -27,6 +27,11 @@ abstract final class ForgeIcons {
   static const IconData image = Icons.image_outlined;
   static const IconData card = Icons.crop_portrait_outlined;
   static const IconData slash = Icons.block;
+
+  // FT-065 : compteur et regroupement.
+  static const IconData minus = Icons.remove;
+  static const IconData plus = Icons.add;
+  static const IconData merge = Icons.call_merge;
 }
 
 /// Arc « loader » de la maquette (3/4 de cercle, trait 1.5), en rotation.

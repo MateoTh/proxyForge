@@ -272,6 +272,7 @@ class PreviewCard extends Equatable {
     this.backThumbnailUrl,
     this.oracleId,
     CardKey? decklistKey,
+    this._lineKeys,
   }) : decklistKey = decklistKey ?? key;
 
   final CardKey key;
@@ -287,6 +288,16 @@ class PreviewCard extends Equatable {
   /// Vignette du verso (FT-064) : le badge ⧉ de la tuile la montre.
   final Uri? backThumbnailUrl;
   final String? oracleId;
+
+  /// Clés des lignes de decklist portées par ce groupe (FT-065) : plusieurs
+  /// quand deux lignes désignent la même impression (`1 Plains` résolue et
+  /// `2 Plains (OTJ) 272`).
+  Set<CardKey> get lineKeys => _lineKeys ?? {decklistKey};
+  final Set<CardKey>? _lineKeys;
+
+  /// Identité de la carte (FT-065) : ses groupes partagent l'`oracle_id` ;
+  /// sans lui, la ligne est sa propre carte.
+  String get groupId => oracleId ?? decklistKey.value;
 
   bool get modified => key != originalKey;
 
@@ -304,6 +315,40 @@ class PreviewCard extends Equatable {
     thumbnailUrl: thumbnailUrl,
     backThumbnailUrl: backThumbnailUrl,
     oracleId: oracleId,
+    lineKeys: _lineKeys,
+  );
+
+  /// Le même groupe sur sa propre ligne `qty Nom (SET) numéro` (FT-065) :
+  /// après une réécriture par `rewriteCardLines`, la clé de ligne est
+  /// l'impression.
+  PreviewCard onOwnLine(int qty) => PreviewCard(
+    key: key,
+    decklistKey: key,
+    originalKey: originalKey,
+    name: name,
+    set: set,
+    number: number,
+    qty: qty,
+    dfc: dfc,
+    thumbnailUrl: thumbnailUrl,
+    backThumbnailUrl: backThumbnailUrl,
+    oracleId: oracleId,
+  );
+
+  /// Deux lignes de la même impression : un seul groupe (FT-065).
+  PreviewCard mergedWith(PreviewCard other) => PreviewCard(
+    key: key,
+    decklistKey: decklistKey,
+    originalKey: originalKey,
+    name: name,
+    set: set,
+    number: number,
+    qty: qty + other.qty,
+    dfc: dfc,
+    thumbnailUrl: thumbnailUrl,
+    backThumbnailUrl: backThumbnailUrl,
+    oracleId: oracleId,
+    lineKeys: {...lineKeys, ...other.lineKeys},
   );
 
   PreviewCard withPrinting({
@@ -341,6 +386,7 @@ class PreviewCard extends Equatable {
     thumbnailUrl,
     backThumbnailUrl,
     oracleId,
+    lineKeys,
   ];
 }
 
@@ -418,6 +464,9 @@ class PreviewState extends Equatable {
     this.catalogs = const {},
     this.printings = PrintingsLoad.idle,
     this.printColors = false,
+    this.applyCount,
+    this.originals = const {},
+    this.undo,
   });
 
   final RunSummary summary;
@@ -458,9 +507,53 @@ class PreviewState extends Equatable {
   /// Vignettes en couleurs d'impression (FT-060) ; désactivé par défaut.
   final bool printColors;
 
-  int get modifiedCount =>
-      cards.where((c) => c.modified).length +
-      tokens.where((t) => t.card.modified).length;
+  /// Compteur « Appliquer à [n] sur N » du panneau (FT-065) ; `null` : N.
+  final int? applyCount;
+
+  /// Composition `{impression → qté}` de chaque carte au chargement
+  /// (FT-065), par [PreviewCard.groupId] : une carte est modifiée quand la
+  /// sienne a changé.
+  final Map<String, Map<CardKey, int>> originals;
+
+  /// Dernière fusion ou dernier regroupement, annulable (FT-065).
+  final PreviewUndo? undo;
+
+  /// Exemplaires visés par le prochain choix d'impression : borné à la
+  /// quantité du groupe ouvert.
+  int get applyTo {
+    final total = openCard?.qty ?? 1;
+    return (applyCount ?? total).clamp(1, total);
+  }
+
+  /// Groupes de la carte [groupId], dans l'ordre de la grille.
+  List<PreviewCard> groupOf(String groupId) => [
+    for (final c in cards)
+      if (c.groupId == groupId) c,
+  ];
+
+  bool isSplit(String groupId) => groupOf(groupId).length > 1;
+
+  int get modifiedCount {
+    final seen = <String>{};
+    var count = 0;
+    for (final c in cards) {
+      if (!seen.add(c.groupId)) continue;
+      final original = originals[c.groupId];
+      final groups = groupOf(c.groupId);
+      final changed = original == null
+          ? groups.any((g) => g.modified)
+          : !_sameComposition(original, groups);
+      if (changed) count++;
+    }
+    return count + tokens.where((t) => t.card.modified).length;
+  }
+
+  static bool _sameComposition(
+    Map<CardKey, int> original,
+    List<PreviewCard> groups,
+  ) =>
+      original.length == groups.length &&
+      groups.every((g) => original[g.key] == g.qty);
 
   /// Exemplaires de jetons cochés.
   int get tokenCount =>
@@ -570,6 +663,9 @@ class PreviewState extends Equatable {
     Map<String, List<Printing>>? catalogs,
     PrintingsLoad? printings,
     bool? printColors,
+    Object? applyCount = _unset,
+    Map<String, Map<CardKey, int>>? originals,
+    Object? undo = _unset,
   }) {
     return PreviewState(
       summary: summary ?? this.summary,
@@ -589,6 +685,9 @@ class PreviewState extends Equatable {
       catalogs: catalogs ?? this.catalogs,
       printings: printings ?? this.printings,
       printColors: printColors ?? this.printColors,
+      applyCount: applyCount == _unset ? this.applyCount : applyCount as int?,
+      originals: originals ?? this.originals,
+      undo: undo == _unset ? this.undo : undo as PreviewUndo?,
     );
   }
 
@@ -609,7 +708,37 @@ class PreviewState extends Equatable {
     catalogs,
     printings,
     printColors,
+    applyCount,
+    originals,
+    undo,
   ];
+}
+
+enum PreviewUndoKind { merged, regrouped }
+
+/// Fusion ou regroupement annulable (FT-065) : de quoi écrire le message
+/// (« Groupes fusionnés : 7 × BLB 262 ») et l'état à rétablir.
+class PreviewUndo extends Equatable {
+  const PreviewUndo({
+    required this.kind,
+    required this.name,
+    required this.qty,
+    required this.code,
+    required this.previousText,
+    required this.previous,
+  });
+
+  final PreviewUndoKind kind;
+  final String name;
+  final int qty;
+  final String code;
+
+  /// Decklist et Aperçu d'avant l'action.
+  final String previousText;
+  final PreviewState previous;
+
+  @override
+  List<Object?> get props => [kind, name, qty, code, previousText, previous];
 }
 
 /// Carte d'exemple de l'onglet Rendu (FT-060).

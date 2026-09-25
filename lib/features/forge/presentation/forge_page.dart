@@ -31,6 +31,7 @@ import 'widgets/corrected_image.dart';
 import 'widgets/forge_switch.dart';
 import 'widgets/engine_indicator.dart';
 import 'widgets/warnings_bar.dart';
+import 'widgets/undo_banner.dart';
 import 'widgets/warnings_panel.dart';
 
 /// L'écran unique. Un formulaire, pas un assistant : le contenu dépend de
@@ -125,6 +126,26 @@ class _ForgePageState extends State<ForgePage> {
                               onClose: cubit.closeCard,
                               onSelect: cubit.selectVariant,
                               onRetry: cubit.retryPrintings,
+                              onApplyCount: cubit.setApplyCount,
+                              onRegroup: cubit.regroupOpen,
+                            ),
+                          ),
+                        // FT-065 : au-dessus du panneau s'il est ouvert.
+                        if (state.phase == ForgePhase.preview &&
+                            state.preview?.undo != null)
+                          Positioned(
+                            left: 0,
+                            right: 0,
+                            bottom: state.preview!.open != null
+                                ? 24 + 16 + 36 + 1 + PrintingsPanel.height + 16
+                                : 96,
+                            child: Center(
+                              child: UndoBanner(
+                                undo: state.preview!.undo!,
+                                undoKey: ForgeKeys.undoButton,
+                                onUndo: cubit.undoPreview,
+                                onDismiss: cubit.dismissUndo,
+                              ),
                             ),
                           ),
                         if (state.settingsOpen) ...[

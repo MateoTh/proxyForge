@@ -501,6 +501,51 @@ String modifiedLabel(int count) => switch (count) {
   _ => '$count cartes modifiées',
 };
 
+// --- Répartition des exemplaires (FT-065, maquette refs/exemplaires) --------
+
+/// Légende d'une carte répartie : `11 = 5 + 6`.
+String splitLegend(List<int> quantities) =>
+    '${quantities.fold(0, (a, b) => a + b)} = ${quantities.join(' + ')}';
+
+const String applyToLabel = 'Appliquer à';
+
+String applyOfLabel(int total) => 'sur $total';
+
+/// À la place du compteur, pour un groupe d'un seul exemplaire.
+const String singleCopyLabel = '1 exemplaire';
+
+/// En-tête du panneau d'une carte répartie : `· groupe BLB 262`.
+String groupHeader(String code) => '· groupe $code';
+
+/// Infobulle d'une impression selon le compteur.
+String applyTooltip(int n, {required int total}) => n >= total
+    ? 'Appliquer à tous les exemplaires'
+    : 'Appliquer à ${_copies(n)}';
+
+const String regroupLabel = 'Tout regrouper';
+
+String regroupTooltip(int total, String code) =>
+    'Remettre les $total exemplaires sur $code';
+
+const String undoLabel = 'Annuler';
+
+String undoMessage(PreviewUndo undo) => switch (undo.kind) {
+  PreviewUndoKind.merged => 'Groupes fusionnés : ${undo.qty} × ${undo.code}',
+  PreviewUndoKind.regrouped =>
+    '${undo.name} regroupé : ${undo.qty} × ${undo.code}',
+};
+
+/// Note sous la bande de la feuille mobile, quand n < N.
+String sheetApplyNote(int n, {required int total, required String code}) {
+  final rest = total - n;
+  final others = rest == 1
+      ? "l'autre garde $code"
+      : 'les $rest autres gardent $code';
+  return 'Touchez une impression pour y placer ${_copies(n)} ; $others.';
+}
+
+String _copies(int n) => n == 1 ? '1 exemplaire' : '$n exemplaires';
+
 /// « 0 impression », « 1 impression », « 6 impressions » (zéro au singulier).
 String printingsMeta(int count) =>
     count <= 1 ? '$count impression' : '$count impressions';

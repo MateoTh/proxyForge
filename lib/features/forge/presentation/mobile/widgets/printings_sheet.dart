@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../domain/models/deck_entry.dart';
 import '../../../domain/models/printing.dart';
 import '../../cubit/forge_state.dart';
 import '../../formats.dart';
@@ -24,6 +25,8 @@ class PrintingsSheet extends StatelessWidget {
     required this.onClose,
     required this.onSelect,
     required this.onRetry,
+    this.onApplyCount,
+    this.onRegroup,
   });
 
   final PreviewState preview;
@@ -31,6 +34,17 @@ class PrintingsSheet extends StatelessWidget {
   final VoidCallback onClose;
   final void Function(ArtworkVariant variant) onSelect;
   final VoidCallback onRetry;
+
+  /// FT-065 : compteur « Appliquer à [n] sur N » et « Tout regrouper ».
+  final ValueChanged<int>? onApplyCount;
+  final VoidCallback? onRegroup;
+
+  bool get _splittable {
+    final card = preview.openCard;
+    return card != null &&
+        onApplyCount != null &&
+        !preview.tokens.any((t) => t.key == card.key);
+  }
 
   /// Hauteur du carrousel : `padding 6 + 16` + image 173 + code + artiste +
   /// étiquette (≈ 241, polices de repli comprises).
@@ -127,7 +141,20 @@ class PrintingsSheet extends StatelessWidget {
                 ),
               ),
             ),
+            if (_splittable) _splitControls(context, card!),
             _body(context, variants),
+            if (_splittable && card!.qty > 1 && preview.applyTo < card.qty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                child: Text(
+                  sheetApplyNote(
+                    preview.applyTo,
+                    total: card.qty,
+                    code: card.code,
+                  ),
+                  style: ForgeText.ui(12.5, color: c.fg3, height: 1.4),
+                ),
+              ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
               child: MobilePrimaryButton(
@@ -138,6 +165,116 @@ class PrintingsSheet extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  /// Rangée « Appliquer à [− n +] sur N » (boutons 44, maquette H1), ou
+  /// « 1 exemplaire » ; « Tout regrouper » dessous si la carte est répartie.
+  Widget _splitControls(BuildContext context, PreviewCard card) {
+    final c = ForgeColors.of(context);
+    final split = preview.isSplit(card.groupId);
+    final total = preview
+        .groupOf(card.groupId)
+        .fold(0, (sum, g) => sum + g.qty);
+    final n = preview.applyTo;
+    Widget step(Key key, IconData icon, int to, bool active) => SizedBox(
+      width: 44,
+      height: 44,
+      child: IconButton(
+        key: key,
+        padding: EdgeInsets.zero,
+        iconSize: 20,
+        style: IconButton.styleFrom(shape: const RoundedRectangleBorder()),
+        color: c.fg2,
+        disabledColor: c.fg2.withValues(alpha: .45),
+        icon: Icon(icon),
+        onPressed: active ? () => onApplyCount!(to) : null,
+      ),
+    );
+    final counter = card.qty == 1
+        ? Text(singleCopyLabel, style: ForgeText.ui(14, color: c.fg3))
+        : Row(
+            spacing: 10,
+            children: [
+              Flexible(
+                child: Text(
+                  applyToLabel,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: ForgeText.ui(14, color: c.fg3),
+                ),
+              ),
+              Container(
+                decoration: BoxDecoration(
+                  color: c.sf,
+                  border: Border.all(color: c.bd),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    step(MobileKeys.applyMinus, ForgeIcons.minus, n - 1, n > 1),
+                    Container(
+                      constraints: const BoxConstraints(minWidth: 44),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        border: Border.symmetric(
+                          vertical: BorderSide(color: c.hl),
+                        ),
+                      ),
+                      child: Text(
+                        '$n',
+                        style: ForgeText.mono(
+                          15,
+                          color: c.fg1,
+                          weight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                    step(
+                      MobileKeys.applyPlus,
+                      ForgeIcons.plus,
+                      n + 1,
+                      n < card.qty,
+                    ),
+                  ],
+                ),
+              ),
+              Flexible(
+                child: Text(
+                  applyOfLabel(card.qty),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: ForgeText.ui(14, color: c.fg3),
+                ),
+              ),
+            ],
+          );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 2, 20, 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 8,
+        children: [
+          if (preview.printings == PrintingsLoad.failed)
+            Opacity(opacity: .45, child: IgnorePointer(child: counter))
+          else
+            counter,
+          if (split)
+            MobileSecondaryButton(
+              key: MobileKeys.regroupButton,
+              label: regroupLabel,
+              icon: ForgeIcons.merge,
+              onPressed: onRegroup,
+            ),
+          if (split)
+            Text(
+              regroupTooltip(total, card.code),
+              style: ForgeText.ui(12, color: c.fg4),
+            ),
+        ],
       ),
     );
   }
@@ -196,19 +333,37 @@ class PrintingsSheet extends StatelessWidget {
           ),
         );
       case PrintingsLoad.ready:
+        final card = preview.openCard;
+        final groups = card == null
+            ? const <PreviewCard>[]
+            : preview.groupOf(card.groupId);
+        final carried = <CardKey, int>{
+          if (_splittable && groups.fold(0, (n, g) => n + g.qty) > 1)
+            for (final g in groups) g.key: g.qty,
+        };
+        // FT-065 : impressions portées d'abord, le groupe ouvert en tête.
+        final all = variants ?? const <ArtworkVariant>[];
+        final ordered = [
+          ...all.where((v) => v.key == card?.key),
+          ...all.where((v) => v.key != card?.key && carried.containsKey(v.key)),
+          ...all.where(
+            (v) => v.key != card?.key && !carried.containsKey(v.key),
+          ),
+        ];
         return SizedBox(
           height: carouselHeight,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             padding: padding,
-            itemCount: variants?.length ?? 0,
+            itemCount: ordered.length,
             separatorBuilder: (_, _) => const SizedBox(width: 12),
             itemBuilder: (context, i) {
-              final v = variants![i];
+              final v = ordered[i];
               return MobileVariantTile(
                 key: MobileKeys.variantTile(v.key),
                 variant: v,
                 thumbnailImage: thumbnailImage,
+                carried: carried[v.key],
                 onTap: () => onSelect(v),
               );
             },
@@ -226,11 +381,15 @@ class MobileVariantTile extends StatelessWidget {
     required this.variant,
     required this.thumbnailImage,
     required this.onTap,
+    this.carried,
   });
 
   final ArtworkVariant variant;
   final ThumbnailImage thumbnailImage;
   final VoidCallback onTap;
+
+  /// Exemplaires portés par un groupe sur cette impression (FT-065).
+  final int? carried;
 
   @override
   Widget build(BuildContext context) {
@@ -276,6 +435,30 @@ class MobileVariantTile extends StatelessWidget {
                       ),
                     if (v.isCurrent)
                       const Positioned(top: 8, left: 8, child: CheckBadge()),
+                    if (carried case final n?)
+                      Positioned(
+                        top: 8,
+                        right: 8,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 7,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: c.sf,
+                            border: Border.all(color: c.hl),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            '×$n',
+                            style: ForgeText.mono(
+                              12,
+                              color: c.fg1,
+                              weight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                      ),
                   ],
                 ),
               ),

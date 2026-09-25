@@ -104,7 +104,7 @@ void main() {
   });
 
   group('FT-065 AC-1 rewriteCardLines', () {
-    const plains = {CardKey('otj-272')};
+    final plains = {const CardKey('otj-272')};
     const split = [
       CardLine(qty: 5, set: 'otj', number: '272'),
       CardLine(qty: 6, set: 'blb', number: '262'),
@@ -140,7 +140,7 @@ void main() {
       expect(
         rewriteCardLines(
           text,
-          lineKeys: const {CardKey('otj-272'), CardKey('blb-262')},
+          lineKeys: {const CardKey('otj-272'), const CardKey('blb-262')},
           groups: const [
             CardLine(qty: 4, set: 'otj', number: '272'),
             CardLine(qty: 4, set: 'blb', number: '262'),
@@ -180,7 +180,7 @@ void main() {
       expect(
         rewriteCardLines(
           split1,
-          lineKeys: const {CardKey('otj-272'), CardKey('blb-262')},
+          lineKeys: {const CardKey('otj-272'), const CardKey('blb-262')},
           groups: const [CardLine(qty: 11, set: 'otj', number: '272')],
         ),
         text,

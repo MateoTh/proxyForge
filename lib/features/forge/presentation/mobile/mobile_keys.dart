@@ -33,6 +33,13 @@ abstract final class MobileKeys {
   static const sheetRetry = Key('mobile.sheet.retry');
 
   static Key cardTile(CardKey key) => Key('mobile.card.${key.value}');
+
+  // FT-065 — répartition des exemplaires
+  static Key cardGroup(String groupId) => Key('mobile.cardGroup.$groupId');
+  static const applyMinus = Key('mobile.apply.minus');
+  static const applyPlus = Key('mobile.apply.plus');
+  static const regroupButton = Key('mobile.regroup');
+  static const undoButton = Key('mobile.undo');
   static Key variantTile(CardKey key) => Key('mobile.variant.${key.value}');
 
   // FT-046 — Terminé

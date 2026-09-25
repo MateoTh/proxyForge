@@ -57,6 +57,14 @@ abstract final class ForgeKeys {
   static String tokenTile(CardKey front, CardKey? back) =>
       '${front.value}.${back?.value ?? 'solo'}';
 
+  // FT-065 — répartition des exemplaires
+  static Key cardGroup(String groupId) => Key('forge.cardGroup.$groupId');
+  static const applyMinus = Key('forge.apply.minus');
+  static const applyPlus = Key('forge.apply.plus');
+  static const regroupButton = Key('forge.regroup');
+  static const undoButton = Key('forge.undo');
+  static const printingsSeparator = Key('forge.printings.separator');
+
   /// FT-064 : badge ⧉ d'une tuile de l'Aperçu, qui montre le verso.
   static Key cardFlip(CardKey key) => Key('forge.card.${key.value}.flip');
   static Key tokenCheckbox(String tile) => Key('forge.token.$tile.check');

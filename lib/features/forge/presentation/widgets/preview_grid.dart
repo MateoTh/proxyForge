@@ -2,10 +2,15 @@ import 'package:flutter/material.dart';
 
 import '../../domain/models/deck_entry.dart';
 import '../cubit/forge_state.dart';
+import 'card_group_frame.dart';
 import 'card_tile.dart';
 import 'skeleton.dart';
 
-/// Grille `auto-fill minmax(136, 1fr)`, `gap 14 × 12`, défilante.
+/// Grille `auto-fill minmax(136, 1fr)`, `gap 14 × 12`. FT-065 : une carte
+/// répartie occupe autant de cases que de groupes, dans un cadre qui ne se
+/// coupe jamais entre deux rangées — il passe à la suivante s'il manque de
+/// place, et remplit une rangée entière (tuiles rétrécies) s'il a plus de
+/// groupes que de colonnes.
 class PreviewGrid extends StatelessWidget {
   const PreviewGrid({
     super.key,
@@ -30,43 +35,98 @@ class PreviewGrid extends StatelessWidget {
   /// c'est le parent qui défile.
   final bool embedded;
 
+  /// Cartes consécutives de même `groupId` : une case, ou un cadre.
+  static List<List<PreviewCard>> items(List<PreviewCard> cards) {
+    final out = <List<PreviewCard>>[];
+    for (final c in cards) {
+      if (out.isNotEmpty && out.last.first.groupId == c.groupId) {
+        out.last.add(c);
+      } else {
+        out.add([c]);
+      }
+    }
+    return out;
+  }
+
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
+    final grid = LayoutBuilder(
       builder: (context, constraints) {
-        final width = constraints.maxWidth;
+        final width = constraints.maxWidth - 12;
         final columns = ((width + columnGap) / (minTileWidth + columnGap))
             .floor()
             .clamp(1, 12);
         final tileWidth = (width - columnGap * (columns - 1)) / columns;
-        final delegate = SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: columns,
-          mainAxisSpacing: rowGap,
-          crossAxisSpacing: columnGap,
-          mainAxisExtent: tileWidth * 88 / 63 + captionHeight,
-        );
-        final count = preview.loading
-            ? preview.skeletonCount
-            : preview.cards.length;
-        return GridView.builder(
-          shrinkWrap: embedded,
-          physics: embedded ? const NeverScrollableScrollPhysics() : null,
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-          gridDelegate: delegate,
-          itemCount: count,
-          itemBuilder: (context, i) {
-            if (preview.loading) return const SkeletonTile.grid();
-            final card = preview.cards[i];
-            return CardTile(
-              key: ValueKey('tile-${card.key.value}'),
-              card: card,
-              thumbnailImage: thumbnailImage,
-              open: preview.open == card.key,
-              onTap: card.oracleId == null ? null : () => onOpen(card.key),
+        double span(int k) => tileWidth * k + columnGap * (k - 1);
+
+        final rows = <List<(double, Widget)>>[[]];
+        var used = 0;
+        void place(int k, Widget child) {
+          final cells = k.clamp(1, columns);
+          if (used > 0 && used + cells > columns) {
+            rows.add([]);
+            used = 0;
+          }
+          rows.last.add((span(cells), child));
+          used += cells;
+        }
+
+        if (preview.loading) {
+          for (var i = 0; i < preview.skeletonCount; i++) {
+            place(
+              1,
+              SizedBox(
+                height: tileWidth * 88 / 63 + captionHeight,
+                child: const SkeletonTile.grid(),
+              ),
             );
-          },
+          }
+        } else {
+          for (final item in items(preview.cards)) {
+            final card = item.first;
+            place(
+              item.length,
+              item.length == 1
+                  ? CardTile(
+                      key: ValueKey('tile-${card.key.value}'),
+                      card: card,
+                      thumbnailImage: thumbnailImage,
+                      open: preview.open == card.key,
+                      onTap: card.oracleId == null
+                          ? null
+                          : () => onOpen(card.key),
+                    )
+                  : CardGroupFrame(
+                      groups: item,
+                      thumbnailImage: thumbnailImage,
+                      open: preview.open,
+                      onOpen: onOpen,
+                      gap: columnGap,
+                    ),
+            );
+          }
+        }
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: rowGap,
+            children: [
+              for (final row in rows)
+                if (row.isNotEmpty)
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: columnGap,
+                    children: [
+                      for (final (w, child) in row)
+                        SizedBox(width: w, child: child),
+                    ],
+                  ),
+            ],
+          ),
         );
       },
     );
+    return embedded ? grid : SingleChildScrollView(child: grid);
   }
 }

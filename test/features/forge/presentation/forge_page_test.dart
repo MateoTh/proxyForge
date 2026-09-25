@@ -1360,7 +1360,14 @@ void main() {
     ];
     final cards = [
       card('cmm-641', 'Lightning Bolt', original: '2ed-162', qty: 4),
-      card('isd-51', 'Delver of Secrets // Insectile Aberration', dfc: true),
+      // FT-065 : deux cartes différentes n'ont jamais le même `oracle_id`
+      // (sinon elles forment une carte répartie).
+      card(
+        'isd-51',
+        'Delver of Secrets // Insectile Aberration',
+        dfc: true,
+        oracle: 'O-delver',
+      ),
       card('otj-211', 'Kambal, Profiteering Mayor', oracle: null),
     ];
     final preview = PreviewState(
@@ -2148,6 +2155,8 @@ void main() {
     ) async {
       await setWindow(tester);
       final cubit = await _pumpState(tester, stateWith(preview(split)));
+      when(() => cubit.openCard(const CardKey('blb-262')))
+          .thenAnswer((_) async {});
 
       expect(find.byKey(ForgeKeys.cardGroup('OP')), findsOneWidget);
       expect(find.text('Plains'), findsOneWidget, reason: 'nom une fois');

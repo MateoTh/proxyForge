@@ -15,11 +15,20 @@ class PrintingTile extends StatefulWidget {
     required this.variant,
     required this.thumbnailImage,
     required this.onTap,
+    this.carried,
+    this.tooltip,
   });
 
   final ArtworkVariant variant;
   final ThumbnailImage thumbnailImage;
   final VoidCallback onTap;
+
+  /// Exemplaires déjà portés par un groupe sur cette impression (FT-065) :
+  /// badge `×n` en haut à droite.
+  final int? carried;
+
+  /// « Appliquer à 6 exemplaires » (FT-065) ; `null` : pas d'infobulle.
+  final String? tooltip;
 
   @override
   State<PrintingTile> createState() => _PrintingTileState();
@@ -35,7 +44,7 @@ class _PrintingTileState extends State<PrintingTile> {
     final p = v.primary;
     final ring = v.isCurrent || _hover;
     final label = frameLabel(p);
-    return MouseRegion(
+    Widget tile = MouseRegion(
       cursor: SystemMouseCursors.click,
       onEnter: (_) => setState(() => _hover = true),
       onExit: (_) => setState(() => _hover = false),
@@ -73,6 +82,30 @@ class _PrintingTileState extends State<PrintingTile> {
                               ? const SkeletonBox(radius: 0)
                               : child,
                           errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                        ),
+                      if (widget.carried case final n?)
+                        Positioned(
+                          top: 6,
+                          right: 6,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 1,
+                            ),
+                            decoration: BoxDecoration(
+                              color: c.sf,
+                              border: Border.all(color: c.hl),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              '×$n',
+                              style: ForgeText.mono(
+                                12,
+                                color: c.fg1,
+                                weight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
                         ),
                       if (v.isCurrent)
                         Positioned(
@@ -164,5 +197,19 @@ class _PrintingTileState extends State<PrintingTile> {
         ),
       ),
     );
+    final tip = widget.tooltip;
+    if (tip != null) {
+      tile = Tooltip(
+        message: tip,
+        decoration: BoxDecoration(
+          color: c.tip,
+          borderRadius: BorderRadius.circular(6),
+        ),
+        textStyle: ForgeText.ui(12, color: c.tipFg),
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+        child: tile,
+      );
+    }
+    return tile;
   }
 }

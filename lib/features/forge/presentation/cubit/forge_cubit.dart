@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../domain/card_split.dart';
 import '../../domain/color_correction.dart';
 import '../../domain/decklist_parser.dart';
 import '../../domain/decklist_rewriter.dart';
@@ -772,9 +773,18 @@ class ForgeCubit extends Cubit<ForgeState> {
     // lignes paires (FT-023) fixent des dos et le mode recto-verso.
     final creators = _detector.creators(result.resolved.values);
     final section = _sectionTokens(parsed.entries, result, creators);
+    final cards = _groupCards(
+      _previewCards(parsed.entries, result, extras: false),
+    );
     final preview = state.preview!.copyWith(
       loading: false,
-      cards: _previewCards(parsed.entries, result, extras: false),
+      cards: cards,
+      originals: {
+        for (final id in {for (final c in cards) c.groupId})
+          id: _composition(cards, id),
+      },
+      applyCount: null,
+      undo: null,
       tokens: section.tokens,
       tokenPins: section.pins,
       tokenDuplex: parsed.hasTokenSection ? section.anyPair : true,
@@ -1121,6 +1131,28 @@ class ForgeCubit extends Cubit<ForgeState> {
     ];
   }
 
+  /// FT-065 : les lignes d'une même carte (même `oracle_id`) deviennent ses
+  /// groupes, côte à côte à la place de la première ; deux lignes de la même
+  /// impression, un seul groupe.
+  static List<PreviewCard> _groupCards(List<PreviewCard> cards) {
+    final byId = <String, List<PreviewCard>>{};
+    for (final c in cards) {
+      final groups = byId.putIfAbsent(c.groupId, () => []);
+      final i = groups.indexWhere((g) => g.key == c.key);
+      if (i < 0) {
+        groups.add(c);
+      } else {
+        groups[i] = groups[i].mergedWith(c);
+      }
+    }
+    return [for (final groups in byId.values) ...groups];
+  }
+
+  static Map<CardKey, int> _composition(List<PreviewCard> cards, String id) => {
+    for (final c in cards)
+      if (c.groupId == id) c.key: c.qty,
+  };
+
   static PreviewCard _previewCard(DeckEntry entry, ResolvedCard card, int qty) {
     final set = card.set ?? entry.setCode ?? '';
     final number = card.number ?? entry.number ?? '';
@@ -1175,6 +1207,8 @@ class ForgeCubit extends Cubit<ForgeState> {
             open: key,
             printings: PrintingsLoad.ready,
             backPicker: null,
+            applyCount: null,
+            undo: null,
           ),
         ),
       );
@@ -1186,6 +1220,8 @@ class ForgeCubit extends Cubit<ForgeState> {
           open: key,
           printings: PrintingsLoad.loading,
           backPicker: null,
+          applyCount: null,
+          undo: null,
         ),
       ),
     );
@@ -1237,7 +1273,11 @@ class ForgeCubit extends Cubit<ForgeState> {
     if (p == null) return;
     emit(
       state.copyWith(
-        preview: p.copyWith(open: null, printings: PrintingsLoad.idle),
+        preview: p.copyWith(
+          open: null,
+          printings: PrintingsLoad.idle,
+          applyCount: null,
+        ),
       ),
     );
   }
@@ -1273,18 +1313,148 @@ class ForgeCubit extends Cubit<ForgeState> {
       );
       return;
     }
-    final text = rewriteDecklist(
-      state.input.text ?? '',
-      key: card.decklistKey,
-      set: variant.set,
-      number: variant.number,
+    final groups = p.groupOf(card.groupId);
+    final n = p.applyTo;
+    if (groups.length == 1 && n == card.qty && card.lineKeys.length == 1) {
+      // Le geste FT-009 : toutes les lignes de la carte changent d'impression.
+      final text = rewriteDecklist(
+        state.input.text ?? '',
+        key: card.decklistKey,
+        set: variant.set,
+        number: variant.number,
+      );
+      emit(
+        state.copyWith(
+          input: _inputWithText(state.input, text),
+          preview: p.copyWith(
+            cards: [for (final c in p.cards) c.key == card.key ? updated : c],
+            open: updated.key,
+            applyCount: null,
+            undo: null,
+          ),
+        ),
+      );
+      return;
+    }
+    // FT-065 : n exemplaires partent vers l'impression visée.
+    final move = CardSplit.move(
+      [for (final g in groups) SplitGroup(g.key, g.qty)],
+      from: card.key,
+      to: variant.key,
+      count: n,
     );
+    PreviewCard build(SplitGroup g) {
+      final existing = groups.where((c) => c.key == g.key).firstOrNull;
+      return (existing ?? updated).onOwnLine(g.qty);
+    }
+
+    final target = move.groups.firstWhere((g) => g.key == variant.key);
+    _writeGroups(
+      p,
+      card,
+      [for (final g in move.groups) build(g)],
+      open: variant.key,
+      undo: move.merged
+          ? PreviewUndo(
+              kind: PreviewUndoKind.merged,
+              name: card.name,
+              qty: target.qty,
+              code: cardCode(variant.set, variant.number),
+              previousText: state.input.text ?? '',
+              previous: p.copyWith(undo: null),
+            )
+          : null,
+    );
+  }
+
+  /// Compteur « Appliquer à [n] sur N » (FT-065), borné à `[1, N]`.
+  void setApplyCount(int n) {
+    final p = state.preview;
+    final card = p?.openCard;
+    if (p == null || card == null) return;
+    emit(
+      state.copyWith(
+        preview: p.copyWith(applyCount: n.clamp(1, card.qty), undo: null),
+      ),
+    );
+  }
+
+  /// « Tout regrouper » (FT-065) : tous les exemplaires de la carte ouverte
+  /// sur l'impression de son groupe ouvert.
+  void regroupOpen() {
+    final p = state.preview;
+    final card = p?.openCard;
+    if (p == null || card == null || !p.isSplit(card.groupId)) return;
+    if (p.tokens.any((t) => t.key == card.key)) return;
+    final total = p.groupOf(card.groupId).fold(0, (sum, c) => sum + c.qty);
+    _writeGroups(
+      p,
+      card,
+      [card.onOwnLine(total)],
+      open: card.key,
+      undo: PreviewUndo(
+        kind: PreviewUndoKind.regrouped,
+        name: card.name,
+        qty: total,
+        code: card.code,
+        previousText: state.input.text ?? '',
+        previous: p.copyWith(undo: null),
+      ),
+    );
+  }
+
+  /// « Annuler » (FT-065) : la decklist et l'Aperçu d'avant la dernière
+  /// fusion ou le dernier regroupement ; les catalogues chargés entre-temps
+  /// restent.
+  void undoPreview() {
+    final p = state.preview;
+    final undo = p?.undo;
+    if (p == null || undo == null) return;
+    emit(
+      state.copyWith(
+        input: _inputWithText(state.input, undo.previousText),
+        preview: undo.previous.copyWith(catalogs: p.catalogs, undo: null),
+      ),
+    );
+  }
+
+  void dismissUndo() {
+    final p = state.preview;
+    if (p == null || p.undo == null) return;
+    emit(state.copyWith(preview: p.copyWith(undo: null)));
+  }
+
+  /// Remplace les groupes de la carte de [card] par [cards], à leur place
+  /// dans la grille, et réécrit leurs lignes (FT-065).
+  void _writeGroups(
+    PreviewState p,
+    PreviewCard card,
+    List<PreviewCard> cards, {
+    required CardKey open,
+    PreviewUndo? undo,
+  }) {
+    final old = p.groupOf(card.groupId);
+    final text = rewriteCardLines(
+      state.input.text ?? '',
+      lineKeys: {for (final g in old) ...g.lineKeys},
+      groups: [
+        for (final c in cards)
+          CardLine(qty: c.qty, set: c.set, number: c.number),
+      ],
+    );
+    final first = p.cards.indexWhere((c) => c.groupId == card.groupId);
+    final rest = [
+      for (final c in p.cards)
+        if (c.groupId != card.groupId) c,
+    ];
     emit(
       state.copyWith(
         input: _inputWithText(state.input, text),
         preview: p.copyWith(
-          cards: [for (final c in p.cards) c.key == card.key ? updated : c],
-          open: updated.key,
+          cards: [...rest.sublist(0, first), ...cards, ...rest.sublist(first)],
+          open: open,
+          applyCount: null,
+          undo: undo,
         ),
       ),
     );
