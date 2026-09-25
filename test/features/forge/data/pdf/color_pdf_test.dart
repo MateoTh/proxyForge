@@ -168,8 +168,8 @@ void main() {
     final images = embedded(bytes);
     // Kambal JPEG (160,100,80), carte PNG (90,140,200), jeton, dos (40,40,40).
     expect(images, hasLength(4));
-    expectNear(images[0].getPixel(8, 8), (176, 112, 89));
-    expectNear(images[1].getPixel(8, 8), (98, 152, 214));
+    expectNear(images[0].getPixel(8, 8), (189, 109, 82));
+    expectNear(images[1].getPixel(8, 8), (89, 154, 231));
     expectNear(images[3].getPixel(8, 8), (51, 51, 51));
   });
 
@@ -180,8 +180,8 @@ void main() {
       plan: referencePlan(preset: ColorPreset.bright),
     );
     final text = latin1.decode(File(out).readAsBytesSync());
-    // Or (212,175,55) en Lumineux → (218,184,63).
-    expect(text, contains('0.855 0.722 0.247 rg'));
+    // Or (212,175,55) en Lumineux → (224,184,53) (FT-062).
+    expect(text, contains('0.878 0.722 0.208 rg'));
     expect(text, isNot(contains('0.831 0.686 0.216 rg')));
     // Le noir reste noir.
     expect(text, contains('0.000 0.000 0.000 rg'));
@@ -197,7 +197,7 @@ void main() {
       BorderColor.gold.rgb,
       color: ColorPreset.bright.fixed!,
     );
-    expectNear(img.decodeJpg(flat.bytes)!.getPixel(1, 1), (218, 184, 63));
+    expectNear(img.decodeJpg(flat.bytes)!.getPixel(1, 1), (224, 184, 53));
   });
 
   test('AC-3 - A neutral JPEG passes through the flattener untouched', () {

@@ -13,7 +13,7 @@ CardFace face(FaceSide side) =>
     CardFace(side: side, imageUrl: Uri.parse('https://c/${side.name}.png'));
 
 void main() {
-  const vivid = ColorCorrection(midtones: 15, vibrance: 25);
+  const vivid = ColorCorrection(midtones: 15, vibrance: 40);
 
   group('PrintSettings — colour preset (FT-060 AC-2)', () {
     test('Defaults to Neutral: the correction is the identity', () {
@@ -34,7 +34,7 @@ void main() {
           .withColorPreset(ColorPreset.custom);
       expect(s.colorPreset, ColorPreset.custom);
       expect(s.customMidtones, 15);
-      expect(s.customVibrance, 25);
+      expect(s.customVibrance, 40);
       expect(s.colorCorrection, vivid);
     });
 
@@ -153,8 +153,8 @@ void main() {
       expect(page.slots, hasLength(9));
       const colors = [
         ColorCorrection.neutral,
-        ColorCorrection(midtones: 15, vibrance: 10),
-        ColorCorrection(midtones: 15, vibrance: 25),
+        ColorCorrection(midtones: 15, vibrance: 15),
+        ColorCorrection(midtones: 15, vibrance: 40),
       ];
       for (final s in page.slots) {
         expect(s.imagePath, rows[s.row].imagePath);
@@ -168,8 +168,8 @@ void main() {
         containsAll(<String>[
           'proxyforge — Planche couleur · Kambal, Profiteering Mayor · OTJ 211',
           'Neutre  0 · 0 %',
-          'Lumineux  +15 · +10 %',
-          'Vif  +15 · +25 %',
+          'Lumineux  +15 · +15 %',
+          'Vif  +15 · +40 %',
           'Sans',
           '×2',
           '×4',

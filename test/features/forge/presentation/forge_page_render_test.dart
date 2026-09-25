@@ -144,7 +144,7 @@ void main() {
         tester,
         _withColor(_idle, preset: ColorPreset.vivid),
       );
-      expect(find.text('+15 · +25 %'), findsOneWidget);
+      expect(find.text('+15 · +40 %'), findsOneWidget);
       expect(
         find.text(
           'Corrige les impressions sombres. N’ajoutez pas de correction de '
@@ -175,6 +175,15 @@ void main() {
         expect(find.text(copy), findsOneWidget, reason: copy);
       }
       expect(find.text('+20 · +15 %'), findsNothing);
+      // FT-062 AC-3 : la vibrance va jusqu'à +80 %.
+      final vibrance = tester.widget<Slider>(
+        find.descendant(
+          of: find.byKey(ForgeKeys.colorVibrance),
+          matching: find.byType(Slider),
+        ),
+      );
+      expect(vibrance.max, 80);
+      expect(vibrance.divisions, 16);
     });
 
     testWidgets('A ready sample shows Avant / Après, Après corrected', (
@@ -326,7 +335,7 @@ void main() {
     testWidgets('On: corrected thumbnails and the footer', (tester) async {
       await _pump(tester, preview(preset: ColorPreset.vivid, on: true));
       expect(find.text('Vignettes en couleurs d’impression'), findsOneWidget);
-      expect(find.text('Vif · +15 · +25 %'), findsOneWidget);
+      expect(find.text('Vif · +15 · +40 %'), findsOneWidget);
       expect(
         tester
             .widgetList<Image>(find.byType(Image))

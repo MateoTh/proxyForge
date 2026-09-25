@@ -39,7 +39,7 @@ void main() {
       expect(await firstPixel(source), (160, 100, 80));
       expect(
         await firstPixel(CorrectedImage(source, ColorPreset.vivid.fixed!)),
-        (176, 112, 89),
+        (189, 109, 82),
       );
       expect(
         await firstPixel(CorrectedImage(source, ColorCorrection.neutral)),
