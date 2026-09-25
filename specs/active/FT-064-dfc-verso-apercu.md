@@ -1,7 +1,7 @@
 ---
 id: FT-064
 title: "Aperçu : voir le verso d'une carte double face (clic sur le badge ⧉)"
-status: approved
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-009 (tuile Aperçu, badge double face), FT-045 (tuile mobile)"
 created: 2026-09-25
 updated: 2026-09-25
 started: 2026-09-25
-completed:
+completed: 2026-09-25
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P7
 ---
 
 # FT-064 : Voir le verso d'une carte double face dans l'Aperçu
@@ -53,7 +53,7 @@ Identifiant : FT-062 (couleur v2, brouillon `refs/rendu/`) et FT-063
 
 | Rang | Source | Référence | Notes d'usage |
 |------|--------|-----------|---------------|
-| 1 | Spec active | `specs/active/FT-064-dfc-verso-apercu.md` | Source de vérité |
+| 1 | Spec clôturée | `specs/done/FT-064-dfc-verso-apercu.md` | Source de vérité |
 | 2 | Demande produit | échange du 2026-09-25 + capture | Intention + arbitrages |
 | 3 | UX / maquette | `refs/apercu/` (tuile, badge 22 × 22), `refs/mobile/proxyforge-mobile.html` | Composants existants, rien de nouveau à dessiner |
 | 4 | Précédent métier | FT-025 (retournement d'un jeton en local), FT-029 (cibles de clic élargies) | Geste et état local |
@@ -74,7 +74,7 @@ maquette levée par l'utilisateur pour ce type de retouche (2026-09-24).
 | Flux / écran | Titres / copy figés | Blocs / ordre | Composants partagés | Variantes responsive | Notes |
 |--------------|---------------------|---------------|---------------------|----------------------|-------|
 | Badge (desktop) | Infobulle **« Voir le verso »** / **« Voir le recto »** | haut-gauche, 6 px | `DfcBadge(flipped:, onTap:)` | — | Retourné : fond `pr`, icône blanche ; cible de clic élargie jusqu'au coin (FT-029) ; curseur main |
-| Badge (mobile) | Libellé d'accessibilité identique | haut-gauche, 8 px | `DfcBadge` | — | Cible 40 × 40 depuis le coin ; pas d'infobulle |
+| Badge (mobile) | Libellé d'accessibilité identique | haut-gauche, 8 px | `DfcBadge` | — | Cible 38 × 38 depuis le coin (badge 22 + 8 de marge) ; pas d'infobulle |
 | Tuile | — | image = verso quand retournée | `CardTile`, `MobileCardTile` | — | Nom, code, badges ×N / point inchangés |
 
 ### Copy interdite
@@ -112,23 +112,23 @@ Rien de persisté ; la vignette du verso passe par le même `ThumbnailImage`
 
 ## Critères d'acceptation
 
-- [ ] AC-1 Domaine : `ScryfallCardMapper.backThumbnailOf` rend l'URL
+- [x] AC-1 Domaine : `ScryfallCardMapper.backThumbnailOf` rend l'URL
       `normal` de `card_faces[1]` quand la racine n'a pas d'`image_uris` et
       que la 2ᵉ face en a (fixture `modal_dfc.json` →
       `…/normal/back/2/2/228e551e….jpg?1783929350`), `null` sinon (carte
       simple, racine avec image, face sans image). `toResolved` et
       `Printing.fromJson` le portent (`backThumbnailUrl`).
-- [ ] AC-2 Cubit : la `PreviewCard` d'une DFC porte `backThumbnailUrl` ;
+- [x] AC-2 Cubit : la `PreviewCard` d'une DFC porte `backThumbnailUrl` ;
       choisir une autre impression le remplace par celui de l'impression
       choisie ; `withQty` le conserve.
-- [ ] AC-3 Desktop : sur une tuile DFC avec verso, clic sur le badge →
+- [x] AC-3 Desktop : sur une tuile DFC avec verso, clic sur le badge →
       l'image affichée est le verso, infobulle « Voir le recto », la tuile
       n'ouvre pas les impressions ; 2ᵉ clic → recto. Sans verso connu, le
       badge est inerte. Changer d'impression remet au recto.
-- [ ] AC-4 Mobile : une tuile DFC avec verso montre le badge ; tap →
+- [x] AC-4 Mobile : une tuile DFC avec verso montre le badge ; tap →
       verso, `onTap` de la tuile non appelé ; 2ᵉ tap → recto. Tuile non DFC :
       pas de badge.
-- [ ] AC-5 Pureté : `domain/` sans Flutter / `dart:io` / `http`.
+- [x] AC-5 Pureté : `domain/` sans Flutter / `dart:io` / `http`.
 
 ## Cible de convergence
 
@@ -238,14 +238,17 @@ Feature: See the back of a DFC in the preview
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
+- [x] `dart format .` (2026-09-25)
+- [x] `flutter analyze` — No issues found (4.2s)
+- [x] `flutter test` — 646 verts, 1 rouge hors périmètre : `process_upscale_runner_test.dart` « AC-7 - Kill » (intermittent préexistant, cf. FT-059)
+- [x] Rendu réel (*Disciple of Freyalise*, MH3 250, images Scryfall) : tuile retournée = *Garden of Freyalise*, badge `pr`
+- [ ] Essai dans l'app (desktop + mobile) — à l'utilisateur
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
+| 2026-09-25 | GO | — | `aeb6d35` |
 
 ## Hors scope
 
