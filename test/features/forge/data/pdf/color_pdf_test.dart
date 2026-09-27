@@ -247,4 +247,46 @@ void main() {
     expect(text, contains('/F1 12.000 Tf'));
     expect(text, contains('(fin) Tj'));
   });
+
+  test(
+    'FT-066 AC-5 - Swatches are painted in their own colour space',
+    () async {
+      final base = referencePlan();
+      final plan = PrintPlan(
+        grid: base.grid,
+        cardCount: 0,
+        pages: const [
+          PrintPage(
+            side: PageSide.front,
+            slots: [],
+            cutMarks: [],
+            swatches: [
+              PageSwatch(
+                rect: RectMm(10, 20, 14, 8),
+                space: SwatchSpace.gray,
+                values: [0.5],
+              ),
+              PageSwatch(
+                rect: RectMm(30, 20, 14, 8),
+                space: SwatchSpace.cmyk,
+                values: [0, 0, 0, 1],
+              ),
+              PageSwatch(
+                rect: RectMm(50, 20, 14, 8),
+                space: SwatchSpace.rgb,
+                values: [1, 0, 0],
+              ),
+            ],
+          ),
+        ],
+      );
+      final out = p.join(dir.path, 'swatches.pdf');
+      await const NativePdfWriter().write(pdfPath: out, plan: plan);
+      final text = latin1.decode(File(out).readAsBytesSync());
+      expect(text, contains('0.500 g'));
+      expect(text, contains('0.000 0.000 0.000 1.000 k'));
+      expect(text, contains('1.000 0.000 0.000 rg'));
+      expect(RegExp(r' re\nf').allMatches(text), hasLength(3));
+    },
+  );
 }

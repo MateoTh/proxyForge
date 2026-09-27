@@ -198,7 +198,8 @@ void main() {
     });
 
     test('AC-1 - Block centred, 3 mm between columns, 1.5 mm between rows', () {
-      for (final paper in PaperSize.values) {
+      // FT-066 : A3 et Tabloid portent la planche 4 × 4.
+      for (final paper in [PaperSize.a4, PaperSize.letter]) {
         final plan = sheet(PrintSettings(paper: paper));
         final w = plan.grid.pageWidth;
         final h = plan.grid.pageHeight;
