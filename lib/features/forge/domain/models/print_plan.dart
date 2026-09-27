@@ -261,6 +261,27 @@ class PageText extends Equatable {
   List<Object?> get props => [x, y, size, text, anchorEnd];
 }
 
+/// Espace de couleur d'une pastille (FT-066).
+enum SwatchSpace { gray, cmyk, rgb }
+
+/// Pastille pleine de la bande de contrôle (planche couleur A3, FT-066),
+/// peinte telle quelle, sans correction : [values] dans l'ordre de [space]
+/// (`gray` : 1 composante, 1 = blanc ; `cmyk` : 4 ; `rgb` : 3), de 0 à 1.
+class PageSwatch extends Equatable {
+  const PageSwatch({
+    required this.rect,
+    required this.space,
+    required this.values,
+  });
+
+  final RectMm rect;
+  final SwatchSpace space;
+  final List<double> values;
+
+  @override
+  List<Object?> get props => [rect, space, values];
+}
+
 class PrintPage extends Equatable {
   const PrintPage({
     required this.side,
@@ -270,6 +291,7 @@ class PrintPage extends Equatable {
     this.cornerArcs = const [],
     this.label,
     this.texts = const [],
+    this.swatches = const [],
   });
 
   final PageSide side;
@@ -292,6 +314,9 @@ class PrintPage extends Equatable {
   /// Textes libres (planche couleur, FT-060) ; aucun sur un tirage.
   final List<PageText> texts;
 
+  /// Bande de contrôle (planche couleur A3, FT-066) ; aucune sur un tirage.
+  final List<PageSwatch> swatches;
+
   PrintPage withSlots(List<PrintSlot> slots) => PrintPage(
     side: side,
     slots: slots,
@@ -300,6 +325,7 @@ class PrintPage extends Equatable {
     cornerArcs: cornerArcs,
     label: label,
     texts: texts,
+    swatches: swatches,
   );
 
   @override
@@ -311,6 +337,7 @@ class PrintPage extends Equatable {
     cornerArcs,
     label,
     texts,
+    swatches,
   ];
 }
 

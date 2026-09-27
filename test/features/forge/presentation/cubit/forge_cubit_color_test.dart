@@ -10,6 +10,7 @@ import 'package:proxyforge/features/forge/domain/models/card_face.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/print_plan.dart';
+import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/related_part.dart';
 import 'package:proxyforge/features/forge/domain/models/render_sample.dart';
 import 'package:proxyforge/features/forge/domain/models/resolved_card.dart';
@@ -216,6 +217,7 @@ void main() {
       build: () => h.build(),
       act: (c) async {
         c.pasteText(_deck);
+        c.setPaper(PaperSize.a4);
         c.setColorPreset(ColorPreset.vivid);
         await c.buildColorSheet();
       },
@@ -252,6 +254,7 @@ void main() {
       act: (c) async {
         await c.start();
         c.pasteText(_deck);
+        c.setPaper(PaperSize.a4);
         await c.buildColorSheet();
       },
       expect: () => contains(
@@ -280,6 +283,7 @@ void main() {
         await c.start();
         c.setSkipUpscale(true);
         c.pasteText(_deck);
+        c.setPaper(PaperSize.a4);
         await c.buildColorSheet();
       },
       verify: (c) {
@@ -291,6 +295,25 @@ void main() {
             '×4 : upscale désactivé',
           ]),
         );
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'FT-066 - A3 (default paper): sixteen cards at ×4 and the strip',
+      build: () => h.build(),
+      act: (c) async {
+        await c.start();
+        c.pasteText(_deck);
+        await c.buildColorSheet();
+      },
+      verify: (c) {
+        expect(c.state.settings.print.paper, PaperSize.a3);
+        final page = capturedPlan().pages.single;
+        expect(page.slots, hasLength(16));
+        expect(page.slots.map((s) => s.imagePath).toSet(), {
+          '/ucache/realesrgan-x4plus-x4/otj-211.png',
+        });
+        expect(page.swatches, hasLength(18));
       },
     );
 

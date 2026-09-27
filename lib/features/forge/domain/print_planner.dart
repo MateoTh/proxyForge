@@ -36,6 +36,11 @@ class PrintPlanner {
   static const double _sheetGapX = 3;
   static const double _sheetGapY = 1.5;
 
+  /// Planche A3 (FT-066) : un peu plus d'air entre les lignes pour le
+  /// libellé de chaque case, et entre les pastilles de la bande.
+  static const double _largeSheetGapY = 3.5;
+  static const double _swatchGap = 1;
+
   /// Tolérance de dédoublonnage des traits (deux bords de carte confondus).
   static const double _epsilon = 1e-6;
 
@@ -308,6 +313,17 @@ class PrintPlanner {
     required String model,
   }) {
     final paper = settings.paper;
+    // FT-066 : les grands papiers (ceux qui se coupent en deux) portent la
+    // grille tons × vibrance et la bande de contrôle.
+    if (paper.half != null) {
+      return _largeColorSheet(
+        paper,
+        rows: rows,
+        border: border,
+        title: title,
+        model: model,
+      );
+    }
     final w = paper.widthMm < paper.heightMm ? paper.widthMm : paper.heightMm;
     final h = paper.widthMm < paper.heightMm ? paper.heightMm : paper.widthMm;
     final custom = settings.colorPreset == ColorPreset.custom;
@@ -420,6 +436,176 @@ class PrintPlanner {
           slots: slots,
           cutMarks: const [],
           texts: texts,
+        ),
+      ],
+      cardCount: slots.where((s) => s.imagePath != null).length,
+    );
+  }
+
+  /// Planche couleur des grands papiers (FT-066, A3 / Tabloid) : **une**
+  /// page portrait, la carte d'exemple 16 fois en taille réelle, à l'upscale
+  /// le plus fort disponible ([rows] : la dernière ligne qui a une image). Les
+  /// tons moyens en lignes (0 → 30), la vibrance en colonnes (0 → 60 %),
+  /// chaque case titrée de ses valeurs, à reporter dans Personnalisé. Sous la
+  /// grille, une bande de contrôle pour l'imprimeur : gris de 0 à 100 %
+  /// d'encre, CMJN purs, RVB.
+  PrintPlan _largeColorSheet(
+    PaperSize paper, {
+    required List<ColorSheetRow> rows,
+    required BorderColor border,
+    required String title,
+    required String model,
+  }) {
+    const n = 4;
+    const m = 4;
+    final w = paper.widthMm;
+    final h = paper.heightMm;
+    final best = rows.lastWhere(
+      (r) => r.imagePath != null,
+      orElse: () => const ColorSheetRow('Sans'),
+    );
+    const blockW = n * cardWidth + (n - 1) * _sheetGapX;
+    const blockH = m * cardHeight + (m - 1) * _largeSheetGapY;
+    // De la hauteur de l'en-tête (au-dessus de la grille) au pied (dessous).
+    const above = 12.2;
+    const below = 27;
+    final x0 = (w - blockW) / 2;
+    final y0 = (h - (above + blockH + below)) / 2 + above;
+    final gridBottom = y0 + blockH;
+    final slots = <PrintSlot>[];
+    final texts = <PageText>[
+      PageText(
+        x: x0,
+        y: y0 - 9,
+        size: 9,
+        text:
+            'proxyforge — Planche couleur · $title · lignes : tons moyens · '
+            'colonnes : vibrance',
+      ),
+    ];
+    for (var c = 0; c < n; c++) {
+      texts.add(
+        PageText(
+          x: x0 + c * (cardWidth + _sheetGapX),
+          y: y0 - 2.5,
+          size: 8,
+          text: 'Vibrance ${c == 0 ? '0' : '+${20 * c}'} %',
+        ),
+      );
+    }
+    for (var r = 0; r < m; r++) {
+      final y = y0 + r * (cardHeight + _largeSheetGapY);
+      texts.add(
+        PageText(
+          x: x0 - 1.5,
+          y: y + cardHeight / 2,
+          size: 7,
+          text: r == 0 ? '0' : '+${10 * r}',
+          anchorEnd: true,
+        ),
+      );
+      for (var c = 0; c < n; c++) {
+        final color = ColorCorrection(midtones: 10 * r, vibrance: 20 * c);
+        final rect = RectMm(
+          x0 + c * (cardWidth + _sheetGapX),
+          y,
+          cardWidth,
+          cardHeight,
+        );
+        slots.add(
+          PrintSlot(
+            column: c,
+            row: r,
+            tile: rect,
+            card: rect,
+            imagePath: best.imagePath,
+            bleedColor: border,
+            color: color,
+          ),
+        );
+        texts.add(
+          PageText(
+            x: rect.x,
+            y: rect.bottom + 2.6,
+            size: 5,
+            text: color.summary,
+          ),
+        );
+      }
+    }
+    texts.add(
+      PageText(
+        x: x0,
+        y: gridBottom + 8,
+        size: 6,
+        text: 'Gris (% d’encre) · CMJN purs · RVB',
+      ),
+    );
+    final patches = <(String, SwatchSpace, List<double>)>[
+      for (var i = 0; i <= 10; i++)
+        ('${10 * i}', SwatchSpace.gray, [1 - i / 10]),
+      ('C', SwatchSpace.cmyk, [1, 0, 0, 0]),
+      ('M', SwatchSpace.cmyk, [0, 1, 0, 0]),
+      ('J', SwatchSpace.cmyk, [0, 0, 1, 0]),
+      ('N', SwatchSpace.cmyk, [0, 0, 0, 1]),
+      ('R', SwatchSpace.rgb, [1, 0, 0]),
+      ('V', SwatchSpace.rgb, [0, 1, 0]),
+      ('B', SwatchSpace.rgb, [0, 0, 1]),
+    ];
+    final patchW =
+        (blockW - (patches.length - 1) * _swatchGap) / patches.length;
+    final swatches = <PageSwatch>[];
+    for (var i = 0; i < patches.length; i++) {
+      final (label, space, values) = patches[i];
+      final x = x0 + i * (patchW + _swatchGap);
+      swatches.add(
+        PageSwatch(
+          rect: RectMm(x, gridBottom + 13, patchW, 8),
+          space: space,
+          values: values,
+        ),
+      );
+      texts.add(
+        PageText(x: x + 0.5, y: gridBottom + 11.5, size: 5, text: label),
+      );
+    }
+    final upscale = best.imagePath == null || best.label == 'Sans'
+        ? 'sans upscale'
+        : 'upscale ${best.label} $model';
+    texts.add(
+      PageText(
+        x: x0,
+        y: gridBottom + below,
+        size: 7,
+        text:
+            '${paper.label} · imprimer à 100 %, sans mise à l’échelle · '
+            '$upscale · plastifiez avant de comparer : la plastification '
+            'assombrit les tons moyens.',
+      ),
+    );
+    return PrintPlan(
+      grid: PageGrid(
+        paper: paper,
+        orientation: PageOrientation.portrait,
+        pageWidth: w,
+        pageHeight: h,
+        columns: n,
+        rows: m,
+        bleed: 0,
+        tileWidth: cardWidth,
+        tileHeight: cardHeight,
+        originX: x0,
+        originY: y0,
+        blockColumns: n,
+        blockRows: m,
+      ),
+      pages: [
+        PrintPage(
+          side: PageSide.front,
+          slots: slots,
+          cutMarks: const [],
+          texts: texts,
+          swatches: swatches,
         ),
       ],
       cardCount: slots.where((s) => s.imagePath != null).length,

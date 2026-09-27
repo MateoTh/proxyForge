@@ -210,6 +210,23 @@ class NativePdfWriter implements PdfWriter {
         ..writeln('(${_escape(label)}) Tj')
         ..writeln('ET');
     }
+    // FT-066 : chaque pastille dans son espace, sans correction — les CMJN
+    // purs n'engagent qu'une encre. Isolées dans q … Q : les textes qui
+    // suivent restent noirs.
+    if (page.swatches.isNotEmpty) b.writeln('q');
+    for (final sw in page.swatches) {
+      final v = sw.values.map((c) => c.toStringAsFixed(3)).join(' ');
+      final op = switch (sw.space) {
+        SwatchSpace.gray => 'g',
+        SwatchSpace.cmyk => 'k',
+        SwatchSpace.rgb => 'rg',
+      };
+      b
+        ..writeln('$v $op')
+        ..writeln(_rect(sw.rect, h))
+        ..writeln('f');
+    }
+    if (page.swatches.isNotEmpty) b.writeln('Q');
     for (final t in page.texts) {
       // FT-060 : même largeur approchée que l'étiquette « Verso ».
       final widthPt = t.size * 0.52 * t.text.length;

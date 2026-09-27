@@ -277,6 +277,7 @@ void main() {
                 values: [1, 0, 0],
               ),
             ],
+            texts: [PageText(x: 10, y: 40, size: 8, text: 'noir')],
           ),
         ],
       );
@@ -287,6 +288,10 @@ void main() {
       expect(text, contains('0.000 0.000 0.000 1.000 k'));
       expect(text, contains('1.000 0.000 0.000 rg'));
       expect(RegExp(r' re\nf').allMatches(text), hasLength(3));
+      // Isolées dans q … Q : le texte ne reprend pas la dernière couleur.
+      final painted = text.indexOf('1.000 0.000 0.000 rg');
+      expect(text.indexOf('Q\nBT', painted), greaterThan(painted));
+      expect(text.lastIndexOf('q\n', painted), greaterThanOrEqualTo(0));
     },
   );
 }
