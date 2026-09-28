@@ -1,17 +1,18 @@
 ---
 id: FT-066
 title: "Planche couleur A3 : tons moyens × vibrance en 4 × 4, bande de contrôle"
-status: active
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
 depends_on: [FT-060, FT-061, FT-062]
 evolves: "FT-061 (Planche couleur : mise en page sur A3 / Tabloid)"
 created: 2026-09-27
-updated: 2026-09-27
+updated: 2026-09-28
 started: 2026-09-27
+completed: 2026-09-28
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P7
 ---
 
 # FT-066 : Planche couleur A3
@@ -92,21 +93,21 @@ disponible. Chaque case croise des tons moyens (ligne) et une vibrance
 
 ## Critères d'acceptation
 
-- [ ] AC-1 Grille (domaine) — `colorSheetPlan` sur A3 : une page portrait
+- [x] AC-1 Grille (domaine) — `colorSheetPlan` sur A3 : une page portrait
   297 × 420, 16 cases 63 × 88 en 4 × 4, bloc centré en largeur, 3 mm entre
   colonnes et 3,5 mm entre lignes ; case (colonne *c*, ligne *r*) =
   `ColorCorrection(midtones: 10 r, vibrance: 20 c)`, quel que soit le
   préréglage ; ni fond perdu, ni trait, ni `Verso` ; textes du contrat UI.
-- [ ] AC-2 Marges (domaine) — A3 et Tabloid : tous les textes, cases et
+- [x] AC-2 Marges (domaine) — A3 et Tabloid : tous les textes, cases et
   pastilles restent à ≥ 7 mm des bords haut et bas et dans la page ; les
   cases sont à ≥ 7 mm des bords latéraux.
-- [ ] AC-3 Image (domaine) — la dernière ligne qui a une image est imprimée
+- [x] AC-3 Image (domaine) — la dernière ligne qui a une image est imprimée
   dans les 16 cases, et son libellé figure au pied (`upscale ×4
   realesrgan-x4plus`) ; `Sans` seule → `sans upscale` ; aucune image →
   16 cases vides.
-- [ ] AC-4 A4 / Letter (domaine) — la planche 3 × 3 FT-061 ne change pas :
+- [x] AC-4 A4 / Letter (domaine) — la planche 3 × 3 FT-061 ne change pas :
   9 cases, aucune pastille.
-- [ ] AC-5 Bande (domaine + PDF) — 18 pastilles de même taille alignées sous
+- [x] AC-5 Bande (domaine + PDF) — 18 pastilles de même taille alignées sous
   la grille, dans l'ordre gris 0 → 100, C, M, J, N, R, V, B, chacune avec son
   libellé ; le PDF écrit `g`, `k` ou `rg` puis `re f` pour chacune.
 
@@ -207,10 +208,25 @@ Feature: PrintPlanner — planche couleur A3
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
-- [ ] QA exécutée
+- [x] `dart format .` — 0 fichier modifié
+- [x] `flutter analyze` — No issues found!
+- [x] `flutter test` — `+685 -1` : seul échec `process_upscale_runner_test.dart: AC-7 - Kill`, instable et préexistant, hors périmètre
+- [x] QA exécutée
+
+### Tableau des verdicts QA
+
+| Date | Verdict | Points bloquants | HEAD attesté |
+|------|---------|------------------|--------------|
+| 2026-09-28 | **GO** — 5/5 AC | aucun (AC-7 Kill instable, hors périmètre) | `67a89c3` |
+
+Preuve complémentaire : planche A3 réelle (Abrade · DBL 406, ×4
+`realesrgan-x4plus` en cache), PDF de 41 Mo rendu en PNG. On y voit les
+16 cartes en taille réelle, les libellés lisibles et la bande de
+18 pastilles. Le premier rendu avait montré que les textes prenaient le bleu
+de la dernière pastille : corrigé par `q … Q`, avec un test.
+
+Écart découvert : trois tests Cubit FT-061 s'appuyaient sur le papier par
+défaut (A3) pour la grille 3 × 3 ; ils règlent désormais l'A4.
 
 ## Hors scope
 
