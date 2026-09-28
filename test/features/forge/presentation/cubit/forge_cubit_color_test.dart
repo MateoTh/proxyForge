@@ -299,21 +299,55 @@ void main() {
     );
 
     blocTest<ForgeCubit, ForgeState>(
-      'FT-066 - A3 (default paper): sixteen cards at ×4 and the strip',
+      'FT-067 AC-1 - A3 (default paper), Échelle ×2 (default): one ×2 run, '
+      'sixteen cards and the strip',
       build: () => h.build(),
       act: (c) async {
         await c.start();
         c.pasteText(_deck);
         await c.buildColorSheet();
       },
+      expect: () => contains(
+        isA<ForgeState>().having(
+          (s) => s.colorSheet,
+          'upscaling',
+          const ColorSheetRunning(upscaling: true, scales: '×2'),
+        ),
+      ),
       verify: (c) {
         expect(c.state.settings.print.paper, PaperSize.a3);
-        final page = capturedPlan().pages.single;
+        expect(c.state.settings.scale, Scale.x2);
+        expect([for (final j in h.runner.jobs) j.scale], [Scale.x2]);
+        final plan = capturedPlan();
+        final page = plan.pages.single;
         expect(page.slots, hasLength(16));
         expect(page.slots.map((s) => s.imagePath).toSet(), {
-          '/ucache/realesrgan-x4plus-x4/otj-211.png',
+          '/ucache/realesrgan-x4plus-x2/otj-211.png',
         });
         expect(page.swatches, hasLength(18));
+        expect(
+          texts(plan)
+              .any((t) => t.contains('· upscale ×2 realesrgan-x4plus ·')),
+          isTrue,
+        );
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'FT-067 AC-1 - A3 with Échelle ×3: one ×3 run',
+      build: () => h.build(),
+      act: (c) async {
+        await c.start();
+        c.pasteText(_deck);
+        c.setScale(Scale.x3);
+        await c.buildColorSheet();
+      },
+      verify: (c) {
+        expect([for (final j in h.runner.jobs) j.scale], [Scale.x3]);
+        expect(
+          capturedPlan().pages.single.slots.map((s) => s.imagePath).toSet(),
+          {'/ucache/realesrgan-x4plus-x3/otj-211.png'},
+        );
       },
     );
 

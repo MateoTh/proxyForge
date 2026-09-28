@@ -268,6 +268,17 @@ void main() {
       );
     });
 
+    testWidgets('FT-067 AC-3 - Legend names the A3 upscale', (tester) async {
+      await _openRender(
+        tester,
+        _idle.copyWith(
+          input: const PastedDecklist('1 Kambal (OTJ) 211'),
+          colorSheet: const ColorSheetRunning(upscaling: true, scales: '×2'),
+        ),
+      );
+      expect(find.text('Upscale de la carte d’exemple (×2)…'), findsOneWidget);
+    });
+
     testWidgets('Sheet status legends', (tester) async {
       await _openRender(
         tester,
