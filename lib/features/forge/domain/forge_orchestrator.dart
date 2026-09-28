@@ -48,6 +48,7 @@ class ForgeOrchestrator implements ForgePipeline {
     required this.textWriter,
     required this.tokenResolver,
     this.blender,
+    this.blendConcurrency = 4,
     this.parser = const DecklistParser(),
     this.planner = const ZipPlanner(),
     this.printPlanner = const PrintPlanner(),
@@ -66,6 +67,9 @@ class ForgeOrchestrator implements ForgePipeline {
 
   /// Mélange de l'illustration (FT-063) ; `null` : jamais de mélange (mobile).
   final IllustrationBlender? blender;
+
+  /// Mélanges menés en parallèle (FT-069) ; le câblage suit les cœurs.
+  final int blendConcurrency;
   final DecklistParser parser;
   final ZipPlanner planner;
   final PrintPlanner printPlanner;
@@ -534,26 +538,39 @@ class _Run {
         if (path != raw[(key, side)] && resolved[key]?.illustration != null)
           (key, side, path, resolved[key]!.illustration!),
     ];
-    const concurrency = 4;
-    for (var i = 0; i < jobs.length; i += concurrency) {
-      if (_cancelled) return out;
-      await Future.wait([
-        for (final (key, side, path, box) in jobs.skip(i).take(concurrency))
-          blender
-              .blend(
-                key: key,
-                side: side,
-                rawPath: raw[(key, side)]!,
-                upscaledPath: path,
-                box: box,
-                percent: percent,
-                engine: engine.version,
-                model: model,
-                scale: settings.scale,
-              )
-              .then<void>((p) => out[(key, side)] = p, onError: (_) {}),
-      ]);
+    if (jobs.isEmpty) return out;
+    // FT-069 : progression visible, file partagée par N travailleurs.
+    var done = 0;
+    _emit(BlendProgress(done: 0, total: jobs.length, percent: percent));
+    var next = 0;
+    Future<void> worker() async {
+      while (next < jobs.length && !_cancelled) {
+        final (key, side, path, box) = jobs[next++];
+        try {
+          out[(key, side)] = await blender.blend(
+            key: key,
+            side: side,
+            rawPath: raw[(key, side)]!,
+            upscaledPath: path,
+            box: box,
+            percent: percent,
+            engine: engine.version,
+            model: model,
+            scale: settings.scale,
+          );
+        } on Object {
+          // Upscale complet pour cette face : le run continue.
+        }
+        if (_cancelled) return;
+        done++;
+        _emit(BlendProgress(done: done, total: jobs.length, percent: percent));
+      }
     }
+
+    await Future.wait([
+      for (var w = 0; w < o.blendConcurrency.clamp(1, jobs.length); w++)
+        worker(),
+    ]);
     return out;
   }
 

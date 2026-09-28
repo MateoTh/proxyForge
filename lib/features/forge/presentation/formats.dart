@@ -53,6 +53,21 @@ String upscaleProgressDetail(String model, Scale scale, int done, int total) {
   return '${upscaleDetail(model, scale)} · $current / $total';
 }
 
+/// « realesrgan-x4plus, ×2 · illustration 50 % · 33 / 75 » (FT-069) : la
+/// carte **en cours** ; terminé, sans compteur.
+String blendDetail(
+  String model,
+  Scale scale,
+  int percent, {
+  int? done,
+  int? total,
+}) {
+  final base = '${upscaleDetail(model, scale)} · illustration $percent %';
+  if (done == null || total == null) return base;
+  final current = total == 0 ? 0 : (done + 1).clamp(0, total);
+  return '$base · $current / $total';
+}
+
 /// « ×2 · upscayl-standard-4x » ; sans modèle : « ×2 ».
 String settingsSummary(ForgeSettings settings) {
   final model = settings.model;

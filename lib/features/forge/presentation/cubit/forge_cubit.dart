@@ -660,6 +660,33 @@ class ForgeCubit extends Cubit<ForgeState> {
         );
       case UpscaleCompleted():
         emit(state.copyWith(steps: _step(ForgeStep.upscale, StepStatus.done)));
+      case BlendProgress(:final done, :final total, :final percent):
+        // FT-069 : l'étape 4 reprend pendant le mélange de l'illustration.
+        final model = state.settings.model ?? '';
+        final scale = state.settings.scale;
+        emit(
+          state.copyWith(
+            steps: done >= total
+                ? _step(
+                    ForgeStep.upscale,
+                    StepStatus.done,
+                    detail: blendDetail(model, scale, percent),
+                    fraction: 1,
+                  )
+                : _step(
+                    ForgeStep.upscale,
+                    StepStatus.active,
+                    detail: blendDetail(
+                      model,
+                      scale,
+                      percent,
+                      done: done,
+                      total: total,
+                    ),
+                    fraction: total == 0 ? 1 : done / total,
+                  ),
+          ),
+        );
       case UpscaleSkipped(:final reason):
         emit(
           state.copyWith(

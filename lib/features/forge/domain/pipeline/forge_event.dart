@@ -129,6 +129,23 @@ class UpscaleCompleted extends ForgeEvent {
   List<Object?> get props => const [];
 }
 
+/// Mélange de l'illustration (FT-069) : [done] faces sur [total], à
+/// [percent] % ; émis à 0 puis après chaque face.
+class BlendProgress extends ForgeEvent {
+  const BlendProgress({
+    required this.done,
+    required this.total,
+    required this.percent,
+  });
+
+  final int done;
+  final int total;
+  final int percent;
+
+  @override
+  List<Object?> get props => [done, total, percent];
+}
+
 /// FT-043 : `skippedByUser` prime sur les autres causes — un choix
 /// délibéré ne doit jamais s'afficher comme un moteur indisponible.
 enum UpscaleSkipReason { notInstalled, failed, skippedByUser }

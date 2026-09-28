@@ -77,6 +77,8 @@ Future<ForgeCubit> buildForgeCubit() async {
       textWriter: const IoTextWriter(),
       tokenResolver: tokenResolver,
       blender: blender,
+      // FT-069 : un cœur laissé à l'interface, 8 au plus (mémoire).
+      blendConcurrency: (Platform.numberOfProcessors - 1).clamp(1, 8),
     ),
     illustrationBlender: blender,
     // FT-057 : la planche de calibrage est écrite hors pipeline.

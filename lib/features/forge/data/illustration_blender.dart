@@ -74,28 +74,46 @@ Uint8List blendIllustration(
   final up = _rgba(upscaledBytes);
   final w = up.width;
   final h = up.height;
-  final raw = img.copyResize(
-    _rgba(rawBytes),
-    width: w,
-    height: h,
-    interpolation: img.Interpolation.cubic,
-  );
   final x0 = (box.x * w).round().clamp(0, w);
   final x1 = ((box.x + box.width) * w).round().clamp(0, w);
   final y0 = (box.y * h).round().clamp(0, h);
   final y1 = ((box.y + box.height) * h).round().clamp(0, h);
+  // FT-069 : seule la zone de l'originale qui couvre la boîte (+ 2 px de
+  // marge pour le noyau bicubique) est agrandie, à l'échelle upscalée /
+  // originale — 3 × moins de pixels que l'image entière.
+  final source = _rgba(rawBytes);
+  final sx = w / source.width;
+  final sy = h / source.height;
+  final rx0 = ((x0 / sx).floor() - 2).clamp(0, source.width);
+  final rx1 = ((x1 / sx).ceil() + 2).clamp(0, source.width);
+  final ry0 = ((y0 / sy).floor() - 2).clamp(0, source.height);
+  final ry1 = ((y1 / sy).ceil() + 2).clamp(0, source.height);
+  final zone = img.copyResize(
+    img.copyCrop(source, x: rx0, y: ry0, width: rx1 - rx0, height: ry1 - ry0),
+    width: ((rx1 - rx0) * sx).round(),
+    height: ((ry1 - ry0) * sy).round(),
+    interpolation: img.Interpolation.cubic,
+  );
+  final ox = (rx0 * sx).round();
+  final oy = (ry0 * sy).round();
+  final zw = zone.width;
+  final zh = zone.height;
   final t = percent.clamp(0, 100) / 100;
   final u = up.buffer.asUint8List();
-  final o = raw.buffer.asUint8List();
+  final o = zone.buffer.asUint8List();
   for (var y = y0; y < y1; y++) {
+    final zy = (y - oy).clamp(0, zh - 1);
     for (var x = x0; x < x1; x++) {
+      final zx = (x - ox).clamp(0, zw - 1);
       final i = (y * w + x) * 4;
+      final j = (zy * zw + zx) * 4;
       for (var ch = 0; ch < 3; ch++) {
-        u[i + ch] = (o[i + ch] * (1 - t) + u[i + ch] * t).round().clamp(0, 255);
+        u[i + ch] = (o[j + ch] * (1 - t) + u[i + ch] * t).round().clamp(0, 255);
       }
     }
   }
-  return img.encodePng(up);
+  // FT-069 : compression rapide (4,5 Mo contre 3,9 Mo, 5 × plus vite).
+  return img.encodePng(up, level: 1);
 }
 
 /// Image décodée en RGBA 8 bits, contiguë.

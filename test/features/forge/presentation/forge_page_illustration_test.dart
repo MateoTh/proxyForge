@@ -174,7 +174,11 @@ void main() {
     });
 
     testWidgets('At 100 %, no count', (tester) async {
-      await _openRender(tester, _preview());
+      // Vignettes en chargement dans l'Aperçu : pas de pumpAndSettle.
+      await _pump(tester, _preview().copyWith(settingsOpen: true));
+      await tester.tap(find.byKey(ForgeKeys.settingsTab(SettingsTab.render)));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
       expect(find.textContaining('en upscale complet'), findsNothing);
     });
   });
