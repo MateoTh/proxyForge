@@ -401,6 +401,15 @@ class PrintPlanner {
             color: columns[c].$2,
           ),
         );
+        if (row.imagePath != null) {
+          final (name, color) = columns[c];
+          texts.add(
+            _cardLabel(
+              rect,
+              '${_upscaleName(row.label)} · $name · ${_values(color)}',
+            ),
+          );
+        }
       }
     }
     texts.add(
@@ -442,6 +451,29 @@ class PrintPlanner {
     );
   }
 
+  /// Étiquette d'une case (FT-068) : sur la carte, centrée dans sa bordure
+  /// basse, pour que la carte coupée garde ses valeurs.
+  static PageText _cardLabel(RectMm card, String text) {
+    final probe = PageText(x: 0, y: 0, size: 5, text: text);
+    return PageText(
+      x: card.x + (card.width - probe.widthMm) / 2,
+      y: card.bottom - 1.5,
+      size: 5,
+      text: text,
+      boxed: true,
+    );
+  }
+
+  /// `Sans upscale`, `×2`…
+  static String _upscaleName(String rowLabel) =>
+      rowLabel == 'Sans' ? 'Sans upscale' : rowLabel;
+
+  /// `Tons +15 · Vibrance +40 %`.
+  static String _values(ColorCorrection c) {
+    String signed(int v) => v == 0 ? '0' : '+$v';
+    return 'Tons ${signed(c.midtones)} · Vibrance ${signed(c.vibrance)} %';
+  }
+
   /// Planche couleur des grands papiers (FT-066, A3 / Tabloid) : **une**
   /// page portrait, la carte d'exemple 16 fois en taille réelle, à l'upscale
   /// le plus fort disponible ([rows] : la dernière ligne qui a une image). Les
@@ -464,6 +496,10 @@ class PrintPlanner {
       (r) => r.imagePath != null,
       orElse: () => const ColorSheetRow('Sans'),
     );
+    final upscale = _upscaleName(best.label);
+    final footerUpscale = best.imagePath == null || best.label == 'Sans'
+        ? 'sans upscale'
+        : 'upscale ${best.label} $model';
     const blockW = n * cardWidth + (n - 1) * _sheetGapX;
     const blockH = m * cardHeight + (m - 1) * _largeSheetGapY;
     // De la hauteur de l'en-tête (au-dessus de la grille) au pied (dessous).
@@ -523,14 +559,9 @@ class PrintPlanner {
             color: color,
           ),
         );
-        texts.add(
-          PageText(
-            x: rect.x,
-            y: rect.bottom + 2.6,
-            size: 5,
-            text: color.summary,
-          ),
-        );
+        if (best.imagePath != null) {
+          texts.add(_cardLabel(rect, '$upscale · ${_values(color)}'));
+        }
       }
     }
     texts.add(
@@ -569,9 +600,6 @@ class PrintPlanner {
         PageText(x: x + 0.5, y: gridBottom + 11.5, size: 5, text: label),
       );
     }
-    final upscale = best.imagePath == null || best.label == 'Sans'
-        ? 'sans upscale'
-        : 'upscale ${best.label} $model';
     texts.add(
       PageText(
         x: x0,
@@ -579,7 +607,7 @@ class PrintPlanner {
         size: 7,
         text:
             '${paper.label} · imprimer à 100 %, sans mise à l’échelle · '
-            '$upscale · plastifiez avant de comparer : la plastification '
+            '$footerUpscale · plastifiez avant de comparer : la plastification '
             'assombrit les tons moyens.',
       ),
     );

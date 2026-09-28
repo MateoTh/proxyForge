@@ -241,7 +241,8 @@ class PrintSlot extends Equatable {
 
 /// Texte posé sur une page (FT-060, planche couleur) : ligne de base à
 /// ([x], [y]) mm, corps [size] pt, Helvetica. [anchorEnd] : [x] est la fin
-/// du texte (aligné à droite).
+/// du texte (aligné à droite). [boxed] : posé sur un fond blanc (étiquette
+/// imprimée sur une carte de la planche, FT-068).
 class PageText extends Equatable {
   const PageText({
     required this.x,
@@ -249,6 +250,7 @@ class PageText extends Equatable {
     required this.size,
     required this.text,
     this.anchorEnd = false,
+    this.boxed = false,
   });
 
   final double x;
@@ -256,9 +258,14 @@ class PageText extends Equatable {
   final double size;
   final String text;
   final bool anchorEnd;
+  final bool boxed;
+
+  /// Largeur approchée en mm (Helvetica : ≈ 0,52 × corps par caractère),
+  /// celle qu'utilise le writer.
+  double get widthMm => size * 0.52 * text.length * 25.4 / 72;
 
   @override
-  List<Object?> get props => [x, y, size, text, anchorEnd];
+  List<Object?> get props => [x, y, size, text, anchorEnd, boxed];
 }
 
 /// Espace de couleur d'une pastille (FT-066).

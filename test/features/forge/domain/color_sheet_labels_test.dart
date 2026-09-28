@@ -27,11 +27,11 @@ void main() {
     );
     expect(on, hasLength(1), reason: 'case $c, $r');
     final t = on.single;
-    // Centrée, ligne de base à 1 mm du bas, dans les bornes de la carte.
+    // Centrée, ligne de base à 1,5 mm du bas, dans les bornes de la carte.
     final width = t.size * 0.52 * t.text.length * 25.4 / 72;
     expect(t.x + width / 2, closeTo(card.x + card.width / 2, 1e-6));
     expect(t.x + width, lessThanOrEqualTo(card.right));
-    expect(t.y, closeTo(card.bottom - 1, 1e-9));
+    expect(t.y, closeTo(card.bottom - 1.5, 1e-9));
     expect(t.anchorEnd, isFalse);
     return t;
   }

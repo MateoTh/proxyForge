@@ -25,8 +25,8 @@ Retour utilisateur du 2026-09-28 : il imprime la planche, la plastifie et
 écrites **sur la carte**.
 
 Décision : chaque case qui a une image porte une **étiquette** (fond blanc,
-texte noir, 5 pt) centrée dans la bordure basse de la carte, à 1 mm du bord
-coupé. L'illustration et la boîte de texte restent visibles ; l'étiquette peut
+texte noir, 5 pt) centrée dans la bordure basse de la carte, à 1,5 mm du bord
+coupé (le fond blanc reste entier après la coupe). L'illustration et la boîte de texte restent visibles ; l'étiquette peut
 couvrir le centre de la ligne d'infos (numéro, artiste), sans importance pour
 une comparaison de couleur. Elle n'est **pas** corrigée : elle reste un repère
 blanc et noir.
@@ -56,7 +56,7 @@ de couleur.
 
 | Flux / écran | Titres / copy figés | Blocs / ordre | Composants partagés | Variantes responsive | Notes |
 |--------------|---------------------|---------------|---------------------|----------------------|-------|
-| Étiquette, A3 / Tabloid | `<upscale> · Tons <t> · Vibrance <v> %` ; `<upscale>` = `×2` / `×3` / `×4`, ou `Sans upscale` | centrée sur la case, ligne de base à 1 mm du bas de la carte | `PageText(boxed: true)` | — | remplace le libellé `<t> · <v> %` sous la case (FT-066) |
+| Étiquette, A3 / Tabloid | `<upscale> · Tons <t> · Vibrance <v> %` ; `<upscale>` = `×2` / `×3` / `×4`, ou `Sans upscale` | centrée sur la case, ligne de base à 1,5 mm du bas de la carte | `PageText(boxed: true)` | — | remplace le libellé `<t> · <v> %` sous la case (FT-066) |
 | Étiquette, A4 / Letter | `<ligne> · <colonne> · Tons <t> · Vibrance <v> %` ; `<ligne>` = `Sans upscale`, `×2`, `×4` ; `<colonne>` = `Neutre`, `Lumineux`, `Vif`, `Actuel` | idem | idem | — | ajoutée ; en-têtes de lignes et de colonnes inchangés |
 | — | `<t>`, `<v>` : `0` ou `+n` | — | — | — | case sans image : aucune étiquette |
 
@@ -72,7 +72,7 @@ de couleur.
 ## Critères d'acceptation
 
 - [ ] AC-1 A3 (domaine) — chacune des 16 cases porte, dans ses bornes
-  (horizontalement centrée, ligne de base à `card.bottom − 1`), le texte
+  (horizontalement centrée, ligne de base à `card.bottom − 1,5`), le texte
   encadré `×2 · Tons +10 · Vibrance +40 %` (valeurs de la case, upscale de
   l'image) ; `Sans upscale · …` avec la seule image brute. Plus de libellé
   `<t> · <v> %` sous les cases.

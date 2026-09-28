@@ -231,6 +231,20 @@ class NativePdfWriter implements PdfWriter {
       // FT-060 : même largeur approchée que l'étiquette « Verso ».
       final widthPt = t.size * 0.52 * t.text.length;
       final xPt = t.x * _k - (t.anchorEnd ? widthPt : 0);
+      if (t.boxed) {
+        // FT-068 : étiquette sur fond blanc, lisible sur la bordure noire.
+        final pad = 0.6 * _k;
+        final basePt = (h - t.y) * _k;
+        b
+          ..writeln('q')
+          ..writeln('1 g')
+          ..writeln(
+            '${_n(xPt - pad)} ${_n(basePt - 0.25 * t.size - pad)} '
+            '${_n(widthPt + 2 * pad)} ${_n(0.95 * t.size + 2 * pad)} re',
+          )
+          ..writeln('f')
+          ..writeln('Q');
+      }
       b
         ..writeln('BT')
         ..writeln('/F1 ${_n(t.size)} Tf')
