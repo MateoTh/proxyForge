@@ -1,7 +1,7 @@
 ---
 id: FT-068
 title: "Planche couleur : les valeurs imprimées sur chaque carte"
-status: active
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,8 +10,9 @@ evolves: "FT-066 (libellé de case) et FT-061 (cases de la planche 3 × 3)"
 created: 2026-09-28
 updated: 2026-09-28
 started: 2026-09-28
+completed: 2026-09-28
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P7
 ---
 
 # FT-068 : Planche couleur, les valeurs imprimées sur chaque carte
@@ -71,15 +72,15 @@ de couleur.
 
 ## Critères d'acceptation
 
-- [ ] AC-1 A3 (domaine) — chacune des 16 cases porte, dans ses bornes
+- [x] AC-1 A3 (domaine) — chacune des 16 cases porte, dans ses bornes
   (horizontalement centrée, ligne de base à `card.bottom − 1,5`), le texte
   encadré `×2 · Tons +10 · Vibrance +40 %` (valeurs de la case, upscale de
   l'image) ; `Sans upscale · …` avec la seule image brute. Plus de libellé
   `<t> · <v> %` sous les cases.
-- [ ] AC-2 A4 (domaine) — chacune des 9 cases avec image porte
+- [x] AC-2 A4 (domaine) — chacune des 9 cases avec image porte
   `<ligne> · <colonne> · Tons <t> · Vibrance <v> %`, dans ses bornes ; les
   cases d'une ligne sans image n'en portent pas.
-- [ ] AC-3 PDF — un texte encadré est précédé d'un `1 g … re f` isolé dans
+- [x] AC-3 PDF — un texte encadré est précédé d'un `1 g … re f` isolé dans
   `q … Q`, puis écrit en noir.
 
 ## Spécification technique
@@ -134,10 +135,21 @@ Feature: Planche couleur — valeurs sur la carte
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
-- [ ] QA exécutée
+- [x] `dart format .` — 0 fichier modifié
+- [x] `flutter analyze` — No issues found!
+- [x] `flutter test` — `+693`, tous verts
+- [x] QA exécutée
+
+### Tableau des verdicts QA
+
+| Date | Verdict | Points bloquants | HEAD attesté |
+|------|---------|------------------|--------------|
+| 2026-09-28 | **GO** — 3/3 AC | aucun | `d05ddd9` |
+
+Preuve complémentaire : planche A3 réelle en ×2 (Abrade · DBL 406) rendue en
+PNG. L'étiquette `×2 · Tons +10 · Vibrance +20 %` est lisible dans la
+bordure basse. Relevée de 1 à 1,5 mm après le premier rendu : à 1 mm, le fond
+blanc touchait le bord de coupe.
 
 ## Hors scope
 
