@@ -76,9 +76,6 @@ void main() {
           '+10',
           '+20',
           '+30',
-          '0 · 0 %',
-          '+30 · +60 %',
-          '+10 · +40 %',
           'Gris (% d’encre) · CMJN purs · RVB',
           'A3 · imprimer à 100 %, sans mise à l’échelle · upscale ×4 '
               'realesrgan-x4plus · plastifiez avant de comparer : la '

@@ -294,4 +294,28 @@ void main() {
       expect(text.lastIndexOf('q\n', painted), greaterThanOrEqualTo(0));
     },
   );
+
+  test('FT-068 AC-3 - A boxed text sits on a white box, in black', () async {
+    final base = referencePlan();
+    final plan = PrintPlan(
+      grid: base.grid,
+      cardCount: 0,
+      pages: const [
+        PrintPage(
+          side: PageSide.front,
+          slots: [],
+          cutMarks: [],
+          texts: [PageText(x: 10, y: 40, size: 5, text: 'Tons 0', boxed: true)],
+        ),
+      ],
+    );
+    final out = p.join(dir.path, 'boxed.pdf');
+    await const NativePdfWriter().write(pdfPath: out, plan: plan);
+    final text = latin1.decode(File(out).readAsBytesSync());
+    final box = text.indexOf('q\n1 g\n');
+    expect(box, greaterThanOrEqualTo(0));
+    final fill = text.indexOf(' re\nf\nQ\n', box);
+    expect(fill, greaterThan(box));
+    expect(text.indexOf('(Tons 0) Tj', fill), greaterThan(fill));
+  });
 }
