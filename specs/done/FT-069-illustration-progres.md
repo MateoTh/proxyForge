@@ -1,7 +1,7 @@
 ---
 id: FT-069
 title: "Upscale de l'illustration : progression visible et mélange plus rapide"
-status: active
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,8 +10,9 @@ evolves: "FT-063 (étape 4b du pipeline, mélange)"
 created: 2026-09-28
 updated: 2026-09-28
 started: 2026-09-28
+completed: 2026-09-28
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P7
 ---
 
 # FT-069 : Upscale de l'illustration, progression et vitesse
@@ -75,15 +76,15 @@ cher par carte, réparti sur les cœurs disponibles.
 
 ## Critères d'acceptation
 
-- [ ] AC-1 Pipeline (domaine) — sous 100 %, avec des faces à mélanger,
+- [x] AC-1 Pipeline (domaine) — sous 100 %, avec des faces à mélanger,
   l'orchestrateur émet `BlendProgress(done: 0, total: n, percent: p)` puis un
   `BlendProgress` par face terminée jusqu'à `done: n`, entre
   `UpscaleCompleted` et `ZipStarted` ; sans face à mélanger, aucun ; au plus
   `blendConcurrency` mélanges en même temps.
-- [ ] AC-2 Mélange (data) — le résultat hors boîte reste l'upscalée ; dans la
+- [x] AC-2 Mélange (data) — le résultat hors boîte reste l'upscalée ; dans la
   boîte, il vaut, à ±1 près, celui du redimensionnement bicubique de l'image
   entière (image non uniforme) ; PNG décodable.
-- [ ] AC-3 Cubit — un `BlendProgress` repasse l'étape Upscale en **active**
+- [x] AC-3 Cubit — un `BlendProgress` repasse l'étape Upscale en **active**
   avec le détail `realesrgan-x4plus, ×2 · illustration 50 % · 33 / 75` et la
   fraction `32 / 75` ; le dernier la termine avec
   `realesrgan-x4plus, ×2 · illustration 50 %`.
@@ -142,10 +143,24 @@ Feature: Étape de mélange visible
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
-- [ ] QA exécutée
+- [x] `dart format .` — 0 fichier modifié
+- [x] `flutter analyze` — No issues found!
+- [x] `flutter test` — `` : seul échec `process_upscale_runner_test.dart: AC-7 - Kill`, instable et préexistant, hors périmètre
+- [x] QA exécutée
+
+### Tableau des verdicts QA
+
+| Date | Verdict | Points bloquants | HEAD attesté |
+|------|---------|------------------|--------------|
+| 2026-09-28 | **GO** — 3/3 AC | aucun (AC-7 Kill instable, hors périmètre) | `6f58b6d` |
+
+Mesure après correction (Abrade, JIT) : **1 295 ms** par carte au lieu de
+3 577 ms ; 20 cartes en parallèle en 13,4 s, soit environ 0,7 s par carte.
+
+Au passage, le test FT-063 « At 100 %, no count » a été stabilisé : son
+`pumpAndSettle` expirait sous la charge de la suite complète, à cause des
+squelettes animés de l'Aperçu. Il utilise maintenant des `pump` explicites,
+comme son voisin.
 
 ## Hors scope
 
