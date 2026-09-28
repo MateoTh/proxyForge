@@ -145,7 +145,7 @@ Feature: Étape de mélange visible
 
 - [x] `dart format .` — 0 fichier modifié
 - [x] `flutter analyze` — No issues found!
-- [x] `flutter test` — `` : seul échec `process_upscale_runner_test.dart: AC-7 - Kill`, instable et préexistant, hors périmètre
+- [x] `flutter test` — `+726 -1` : seul échec `process_upscale_runner_test.dart: AC-7 - Kill`, instable et préexistant, hors périmètre
 - [x] QA exécutée
 
 ### Tableau des verdicts QA
