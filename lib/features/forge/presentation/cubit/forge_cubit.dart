@@ -370,12 +370,20 @@ class ForgeCubit extends Cubit<ForgeState> {
 
   /// Lignes `×2` et `×4` de la planche (FT-061) : upscales de la carte
   /// d'exemple, repris du cache ou calculés, ou la raison de leur absence.
+  /// FT-067 : sur A3 / Tabloid, une seule ligne, au facteur du réglage
+  /// `Échelle` — la case choisie ressemble alors au tirage.
   Future<List<ColorSheetRow>> _sheetUpscales(
     RenderSample sample,
     String rawPath,
   ) async {
-    const scales = [(Scale.x2, '×2'), (Scale.x4, '×4')];
     final settings = state.settings;
+    final scales = [
+      for (final s
+          in settings.print.paper.half != null
+              ? [settings.scale]
+              : const [Scale.x2, Scale.x4])
+        (s, s.label),
+    ];
     final engine = state.engine;
     final model = settings.model;
     final missing = settings.skipUpscale
@@ -388,7 +396,14 @@ class ForgeCubit extends Cubit<ForgeState> {
         for (final (_, label) in scales) ColorSheetRow(label, missing: missing),
       ];
     }
-    emit(state.copyWith(colorSheet: const ColorSheetRunning(upscaling: true)));
+    emit(
+      state.copyWith(
+        colorSheet: ColorSheetRunning(
+          upscaling: true,
+          scales: [for (final (_, label) in scales) label].join(', '),
+        ),
+      ),
+    );
     return [
       for (final (scale, label) in scales)
         switch (await _sampleUpscaler.upscale(

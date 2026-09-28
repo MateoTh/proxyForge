@@ -787,13 +787,16 @@ sealed class ColorSheetStatus extends Equatable {
 }
 
 class ColorSheetRunning extends ColorSheetStatus {
-  const ColorSheetRunning({this.upscaling = false});
+  const ColorSheetRunning({this.upscaling = false, this.scales = '×2, ×4'});
 
   /// FT-061 : la carte d'exemple passe par le moteur (×2 puis ×4).
   final bool upscaling;
 
+  /// FT-067 : facteurs calculés, pour la légende (`×2` seul sur A3).
+  final String scales;
+
   @override
-  List<Object?> get props => [upscaling];
+  List<Object?> get props => [upscaling, scales];
 }
 
 class ColorSheetReady extends ColorSheetStatus {
