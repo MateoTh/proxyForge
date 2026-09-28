@@ -59,6 +59,38 @@ void main() {
     });
   });
 
+  test('FT-069 AC-2 - Resizing the box alone matches the whole image', () {
+    // Originale non uniforme (dégradés croisés), upscalée ×2 unie.
+    final rawImg = img.Image(width: 40, height: 56, numChannels: 4);
+    for (final px in rawImg) {
+      px
+        ..r = (px.x * 6) % 256
+        ..g = (px.y * 4) % 256
+        ..b = (px.x * px.y) % 256
+        ..a = 255;
+    }
+    final raw = img.encodePng(rawImg);
+    final up = png(80, 112, 0, 40, 250);
+    final out = img.decodePng(blendIllustration(raw, up, box, 0))!;
+    final whole = img.copyResize(
+      rawImg,
+      width: 80,
+      height: 112,
+      interpolation: img.Interpolation.cubic,
+    );
+    for (var y = 28; y < 84; y++) {
+      for (var x = 20; x < 60; x++) {
+        final a = out.getPixel(x, y);
+        final b = whole.getPixel(x, y);
+        expect((a.r - b.r).abs(), lessThanOrEqualTo(1), reason: '$x,$y r');
+        expect((a.g - b.g).abs(), lessThanOrEqualTo(1), reason: '$x,$y g');
+        expect((a.b - b.b).abs(), lessThanOrEqualTo(1), reason: '$x,$y b');
+      }
+    }
+    final outside = out.getPixel(5, 5);
+    expect([outside.r, outside.g, outside.b], [0, 40, 250]);
+  });
+
   group('FT-063 AC-3 DiskIllustrationBlender', () {
     late Directory dir;
     setUp(() => dir = Directory.systemTemp.createTempSync('proxyforge_illu_'));

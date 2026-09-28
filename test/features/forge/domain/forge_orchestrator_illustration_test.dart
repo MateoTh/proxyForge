@@ -43,6 +43,8 @@ class FakeBlender implements IllustrationBlender {
   FakeBlender({this.error});
 
   final Object? error;
+  int inFlight = 0;
+  int maxInFlight = 0;
   final List<(CardKey, String, String, IllustrationBox, int, Scale)> calls = [];
 
   @override
@@ -58,6 +60,10 @@ class FakeBlender implements IllustrationBlender {
     required Scale scale,
   }) async {
     calls.add((key, rawPath, upscaledPath, box, percent, scale));
+    inFlight++;
+    if (inFlight > maxInFlight) maxInFlight = inFlight;
+    await Future<void>.delayed(Duration.zero);
+    inFlight--;
     if (error != null) throw error!;
     return '/blend/${key.value}-$percent.png';
   }
@@ -72,11 +78,14 @@ ForgeSettings settings({int illustration = 30, bool skip = false}) =>
       illustrationUpscale: illustration,
     );
 
+final List<ForgeEvent> lastEvents = [];
+
 Future<(FakeZipWriter, FakePdfWriter)> forge(
   FakeBlender blender, {
   ForgeSettings? with_,
   List<ResolvedCard>? cards,
   FakeRunner? runner,
+  int? concurrency,
 }) async {
   final all = cards ?? [bolt];
   final zip = FakeZipWriter();
@@ -101,6 +110,7 @@ Future<(FakeZipWriter, FakePdfWriter)> forge(
     textWriter: FakeTextWriter(),
     tokenResolver: FakeTokenResolver(),
     blender: blender,
+    blendConcurrency: concurrency ?? 4,
   );
   final events = await o
       .run(
@@ -116,6 +126,9 @@ Future<(FakeZipWriter, FakePdfWriter)> forge(
       )
       .toList();
   expect(events.last, isA<PdfCompleted>());
+  lastEvents
+    ..clear()
+    ..addAll(events);
   return (zip, pdf);
 }
 
@@ -189,5 +202,48 @@ void main() {
         expect(pdfImages(pdf), {'/ucache/realesrgan-x4plus-x2/2ed-162.png'});
       },
     );
+  });
+
+  group('FT-069 AC-1 blend progress', () {
+    final bolt2 = ResolvedCard(
+      key: const CardKey('m21-127'),
+      name: 'Vito',
+      faces: [
+        CardFace(side: FaceSide.front, imageUrl: Uri.parse('https://c/v.png')),
+      ],
+      illustration: box2015,
+    );
+
+    test('Progress from 0 to n, between the upscale and the ZIP', () async {
+      await forge(FakeBlender(), cards: [bolt, bolt2, ring]);
+      final progress = lastEvents.whereType<BlendProgress>().toList();
+      expect(progress, const [
+        BlendProgress(done: 0, total: 2, percent: 30),
+        BlendProgress(done: 1, total: 2, percent: 30),
+        BlendProgress(done: 2, total: 2, percent: 30),
+      ]);
+      final first = lastEvents.indexOf(progress.first);
+      expect(first, greaterThan(lastEvents.indexOf(const UpscaleCompleted())));
+      expect(
+        lastEvents.indexOf(progress.last),
+        lessThan(lastEvents.indexWhere((e) => e is ZipStarted)),
+      );
+    });
+
+    test('No face to blend: no progress', () async {
+      await forge(FakeBlender(), cards: [ring]);
+      expect(lastEvents.whereType<BlendProgress>(), isEmpty);
+      await forge(FakeBlender(), with_: settings(illustration: 100));
+      expect(lastEvents.whereType<BlendProgress>(), isEmpty);
+    });
+
+    test('At most blendConcurrency blends at once', () async {
+      final blender = FakeBlender();
+      await forge(blender, cards: [bolt, bolt2], concurrency: 1);
+      expect(blender.maxInFlight, 1);
+      final wide = FakeBlender();
+      await forge(wide, cards: [bolt, bolt2], concurrency: 4);
+      expect(wide.maxInFlight, 2);
+    });
   });
 }

@@ -10,6 +10,7 @@ import 'package:proxyforge/features/forge/domain/models/illustration_box.dart';
 import 'package:proxyforge/features/forge/domain/models/print_plan.dart';
 import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/resolved_card.dart';
+import 'package:proxyforge/features/forge/domain/pipeline/forge_event.dart';
 import 'package:proxyforge/features/forge/domain/ports/illustration_blender.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
@@ -215,6 +216,40 @@ void main() {
           written().pages.single.texts.where((t) => t.boxed).first.text,
           '×2 · Tons 0 · Vibrance 0 %',
         );
+      },
+    );
+  });
+
+  group('FT-069 AC-3 blend progress in step 4', () {
+    StepProgress upscale(ForgeState s) =>
+        s.steps.singleWhere((x) => x.step == ForgeStep.upscale);
+
+    blocTest<ForgeCubit, ForgeState>(
+      'Active with the current card, then done',
+      build: () => h.build(),
+      act: (c) async {
+        await c.start();
+        c.pasteText(_deck);
+        c.setIllustrationUpscale(50);
+        await c.forge();
+        h.pipeline
+          ..emit(const UpscaleCompleted())
+          ..emit(const BlendProgress(done: 32, total: 75, percent: 50));
+        await Future<void>.delayed(Duration.zero);
+        final mid = upscale(c.state);
+        expect(mid.status, StepStatus.active);
+        expect(
+          mid.detail,
+          'realesrgan-x4plus, ×2 · illustration 50 % · 33 / 75',
+        );
+        expect(mid.fraction, closeTo(32 / 75, 1e-9));
+        h.pipeline.emit(const BlendProgress(done: 75, total: 75, percent: 50));
+        await Future<void>.delayed(Duration.zero);
+      },
+      verify: (c) {
+        final end = upscale(c.state);
+        expect(end.status, StepStatus.done);
+        expect(end.detail, 'realesrgan-x4plus, ×2 · illustration 50 %');
       },
     );
   });
