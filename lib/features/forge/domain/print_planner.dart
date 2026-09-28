@@ -406,7 +406,7 @@ class PrintPlanner {
           texts.add(
             _cardLabel(
               rect,
-              '${_upscaleName(row.label)} · $name · ${_values(color)}',
+              '${_upscaleName(row)} · $name · ${_values(color)}',
             ),
           );
         }
@@ -464,9 +464,12 @@ class PrintPlanner {
     );
   }
 
-  /// `Sans upscale`, `×2`…
-  static String _upscaleName(String rowLabel) =>
-      rowLabel == 'Sans' ? 'Sans upscale' : rowLabel;
+  /// `Sans upscale`, `×2`, `×2 · illustration 30 %` (FT-063)…
+  static String _upscaleName(ColorSheetRow row) => row.label == 'Sans'
+      ? 'Sans upscale'
+      : row.illustration < 100
+      ? '${row.label} · illustration ${row.illustration} %'
+      : row.label;
 
   /// `Tons +15 · Vibrance +40 %`.
   static String _values(ColorCorrection c) {
@@ -496,7 +499,7 @@ class PrintPlanner {
       (r) => r.imagePath != null,
       orElse: () => const ColorSheetRow('Sans'),
     );
-    final upscale = _upscaleName(best.label);
+    final upscale = _upscaleName(best);
     final footerUpscale = best.imagePath == null || best.label == 'Sans'
         ? 'sans upscale'
         : 'upscale ${best.label} $model';
@@ -1151,9 +1154,17 @@ class _Face {
 /// l'image de la carte à ce niveau d'upscale, ou la raison de son absence
 /// (`désactivé`, `indisponible`, `impossible`) — la ligne reste alors vide.
 class ColorSheetRow {
-  const ColorSheetRow(this.label, {this.imagePath, this.missing});
+  const ColorSheetRow(
+    this.label, {
+    this.imagePath,
+    this.missing,
+    this.illustration = 100,
+  });
 
   final String label;
   final String? imagePath;
   final String? missing;
+
+  /// Upscale de l'illustration de l'image (FT-063) : 100 = toute la carte.
+  final int illustration;
 }

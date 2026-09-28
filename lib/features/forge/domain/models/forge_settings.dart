@@ -28,6 +28,7 @@ class ForgeSettings extends Equatable {
     this.skipUpscale = false,
     this.output = OutputKind.pdf,
     this.print = const PrintSettings(),
+    this.illustrationUpscale = 100,
   });
 
   final String outputDir;
@@ -50,6 +51,13 @@ class ForgeSettings extends Equatable {
   /// Réglages d'impression du PDF (FT-010).
   final PrintSettings print;
 
+  /// Upscale de l'illustration (FT-063), 0 → 100 % par pas de 10 : le texte
+  /// et le cadre sont toujours upscalés ; l'illustration des cadres reconnus
+  /// mêle l'originale et l'upscalée. 100 : toute la carte, comme avant.
+  final int illustrationUpscale;
+
+  static const int illustrationStep = 10;
+
   ForgeSettings copyWith({
     String? outputDir,
     Scale? scale,
@@ -58,6 +66,7 @@ class ForgeSettings extends Equatable {
     bool? skipUpscale,
     OutputKind? output,
     PrintSettings? print,
+    int? illustrationUpscale,
   }) {
     return ForgeSettings(
       outputDir: outputDir ?? this.outputDir,
@@ -67,6 +76,7 @@ class ForgeSettings extends Equatable {
       skipUpscale: skipUpscale ?? this.skipUpscale,
       output: output ?? this.output,
       print: print ?? this.print,
+      illustrationUpscale: illustrationUpscale ?? this.illustrationUpscale,
     );
   }
 
@@ -79,5 +89,6 @@ class ForgeSettings extends Equatable {
     skipUpscale,
     output,
     print,
+    illustrationUpscale,
   ];
 }

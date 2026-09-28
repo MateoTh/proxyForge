@@ -17,6 +17,7 @@ import 'pipeline/forge_event.dart';
 import 'pipeline/forge_request.dart';
 import 'ports/card_resolver.dart';
 import 'ports/forge_pipeline.dart';
+import 'ports/illustration_blender.dart';
 import 'ports/image_cache.dart';
 import 'ports/pdf_writer.dart';
 import 'ports/text_writer.dart';
@@ -46,6 +47,7 @@ class ForgeOrchestrator implements ForgePipeline {
     required this.upscaleCache,
     required this.textWriter,
     required this.tokenResolver,
+    this.blender,
     this.parser = const DecklistParser(),
     this.planner = const ZipPlanner(),
     this.printPlanner = const PrintPlanner(),
@@ -61,6 +63,9 @@ class ForgeOrchestrator implements ForgePipeline {
   final UpscaleCache upscaleCache;
   final TextWriter textWriter;
   final TokenResolver tokenResolver;
+
+  /// Mélange de l'illustration (FT-063) ; `null` : jamais de mélange (mobile).
+  final IllustrationBlender? blender;
   final DecklistParser parser;
   final ZipPlanner planner;
   final PrintPlanner printPlanner;
@@ -236,9 +241,11 @@ class _Run {
       _emit(DownloadProgress(done: done, total: faces.length, cacheHits: hits));
     }
 
-    // 4. Upscale.
-    final images = await _upscale(raw);
-    if (_cancelled || images == null) return;
+    // 4. Upscale, puis mélange de l'illustration (FT-063).
+    final upscaled = await _upscale(raw);
+    if (_cancelled || upscaled == null) return;
+    final images = await _blend(raw, upscaled, resolved);
+    if (_cancelled) return;
 
     // 5. Decklist imprimée (FT-019), puis sorties : ZIP puis PDF (FT-011).
     if (!await _decklist(entries, resolved)) return;
@@ -499,6 +506,55 @@ class _Run {
     }
     _emit(const UpscaleCompleted());
     return {...cached, ...upscaled};
+  }
+
+  /// FT-063 : sous 100 %, l'illustration de chaque face au cadre reconnu
+  /// mêle l'originale et l'upscalée ; les autres faces, et toute face dont
+  /// le mélange échoue, gardent l'upscalée. Rien quand l'upscale n'a pas
+  /// servi (images brutes rendues).
+  Future<Map<(CardKey, FaceSide), String>> _blend(
+    Map<(CardKey, FaceSide), String> raw,
+    Map<(CardKey, FaceSide), String> upscaled,
+    Map<CardKey, ResolvedCard> resolved,
+  ) async {
+    final blender = o.blender;
+    final settings = request.settings;
+    final engine = request.engine;
+    final model = settings.model;
+    final percent = settings.illustrationUpscale;
+    if (blender == null ||
+        percent >= 100 ||
+        engine is! EngineReady ||
+        model == null) {
+      return upscaled;
+    }
+    final out = {...upscaled};
+    final jobs = [
+      for (final MapEntry(key: (key, side), value: path) in upscaled.entries)
+        if (path != raw[(key, side)] && resolved[key]?.illustration != null)
+          (key, side, path, resolved[key]!.illustration!),
+    ];
+    const concurrency = 4;
+    for (var i = 0; i < jobs.length; i += concurrency) {
+      if (_cancelled) return out;
+      await Future.wait([
+        for (final (key, side, path, box) in jobs.skip(i).take(concurrency))
+          blender
+              .blend(
+                key: key,
+                side: side,
+                rawPath: raw[(key, side)]!,
+                upscaledPath: path,
+                box: box,
+                percent: percent,
+                engine: engine.version,
+                model: model,
+                scale: settings.scale,
+              )
+              .then<void>((p) => out[(key, side)] = p, onError: (_) {}),
+      ]);
+    }
+    return out;
   }
 
   static ForgeFailure _mapError(ScryfallError e) => switch (e) {

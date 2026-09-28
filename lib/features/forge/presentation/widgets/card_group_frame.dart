@@ -20,6 +20,7 @@ class CardGroupFrame extends StatelessWidget {
     required this.open,
     required this.onOpen,
     this.gap = 12,
+    this.frameBadges = false,
   });
 
   final List<PreviewCard> groups;
@@ -27,6 +28,9 @@ class CardGroupFrame extends StatelessWidget {
   final CardKey? open;
   final void Function(CardKey key) onOpen;
   final double gap;
+
+  /// FT-063 : badges ⓘ des cadres non reconnus.
+  final bool frameBadges;
 
   @override
   Widget build(BuildContext context) {
@@ -68,6 +72,7 @@ class CardGroupFrame extends StatelessWidget {
                       thumbnailImage: thumbnailImage,
                       open: g.key == open,
                       grouped: true,
+                      frameBadge: frameBadges && g.unknownFrame,
                       onTap: () => onOpen(g.key),
                     ),
                   ),

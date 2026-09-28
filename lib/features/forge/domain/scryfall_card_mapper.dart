@@ -1,3 +1,4 @@
+import 'models/illustration_box.dart';
 import 'face_extractor.dart';
 import 'models/border_color.dart';
 import 'models/card_identifier.dart';
@@ -98,6 +99,7 @@ abstract final class ScryfallCardMapper {
       borderColor: BorderColor.fromScryfall(card['border_color'] as String?),
       kind: kindOf(card),
       parts: partsOf(card),
+      illustration: IllustrationBox.detect(card),
     );
   }
 

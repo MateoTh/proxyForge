@@ -4,6 +4,7 @@ import '../pipeline/forge_event.dart';
 import 'border_color.dart';
 import 'card_face.dart';
 import 'deck_entry.dart';
+import 'illustration_box.dart';
 import 'related_part.dart';
 
 /// Carte unique résolue : nom canonique Scryfall + faces imprimables.
@@ -20,6 +21,7 @@ class ResolvedCard extends Equatable {
     this.borderColor = BorderColor.black,
     this.kind = CardKind.card,
     this.parts = const [],
+    this.illustration,
   });
 
   final CardKey key;
@@ -51,6 +53,9 @@ class ResolvedCard extends Equatable {
   /// `all_parts` Scryfall : jetons créés, emblème, donjons… (FT-020).
   final List<RelatedPart> parts;
 
+  /// Zone de l'illustration (FT-063), `null` si le cadre n'est pas reconnu.
+  final IllustrationBox? illustration;
+
   @override
   List<Object?> get props => [
     key,
@@ -64,6 +69,7 @@ class ResolvedCard extends Equatable {
     borderColor,
     kind,
     parts,
+    illustration,
   ];
 }
 

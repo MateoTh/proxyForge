@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 import 'border_color.dart';
 import 'card_face.dart';
 import 'deck_entry.dart';
+import 'illustration_box.dart';
 
 /// Carte d'exemple de l'onglet Rendu (FT-060) : la première carte non extra
 /// de la decklist, pour les vignettes Avant / Après et la planche couleur.
@@ -14,6 +15,7 @@ class RenderSample extends Equatable {
     required this.front,
     required this.borderColor,
     this.thumbnailUrl,
+    this.illustration,
   });
 
   final CardKey key;
@@ -29,6 +31,9 @@ class RenderSample extends Equatable {
   /// Vignette Scryfall `normal`, pour l'écran.
   final Uri? thumbnailUrl;
 
+  /// Zone de l'illustration (FT-063), `null` si le cadre n'est pas reconnu.
+  final IllustrationBox? illustration;
+
   /// `Kambal, Profiteering Mayor · OTJ 211` (en-tête de la planche).
   String get title => code.isEmpty ? name : '$name · $code';
 
@@ -40,5 +45,6 @@ class RenderSample extends Equatable {
     front,
     borderColor,
     thumbnailUrl,
+    illustration,
   ];
 }

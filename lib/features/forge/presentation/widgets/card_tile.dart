@@ -20,6 +20,7 @@ class CardTile extends StatefulWidget {
     required this.open,
     this.onTap,
     this.grouped = false,
+    this.frameBadge = false,
   });
 
   final PreviewCard card;
@@ -29,6 +30,9 @@ class CardTile extends StatefulWidget {
   /// Tuile d'un groupe dans le cadre d'une carte répartie (FT-065) : pas de
   /// nom (le cadre le porte une fois), badge `×n` même à ×1.
   final bool grouped;
+
+  /// Badge ⓘ « cadre non reconnu » (FT-063), sous 100 % d'illustration.
+  final bool frameBadge;
 
   /// `null` : non cliquable (pas d'`oracle_id`) — infobulle.
   final VoidCallback? onTap;
@@ -105,6 +109,14 @@ class _CardTileState extends State<CardTile> {
                     Positioned(top: 6, right: 6, child: _QtyBadge(card.qty)),
                   if (card.dfc && backUrl == null)
                     const Positioned(top: 6, left: 6, child: DfcBadge()),
+                  if (widget.frameBadge)
+                    Positioned(
+                      top: 6,
+                      left: card.dfc ? 34 : 6,
+                      child: _FrameBadge(
+                        key: ForgeKeys.cardFrameBadge(card.key),
+                      ),
+                    ),
                   if (card.dfc && backUrl != null)
                     // FT-029 : cible élargie jusqu'au coin de la tuile.
                     Positioned(
@@ -250,6 +262,37 @@ class _FlipButton extends StatelessWidget {
             child: DfcBadge(flipped: flipped),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Badge ⓘ 22×22 (FT-063) : cadre non reconnu, la carte est upscalée en
+/// entier ; même habillage que le badge ⧉.
+class _FrameBadge extends StatelessWidget {
+  const _FrameBadge({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ForgeColors.of(context);
+    return Tooltip(
+      message: unknownFrameTooltip,
+      decoration: BoxDecoration(
+        color: c.tip,
+        borderRadius: BorderRadius.circular(6),
+      ),
+      textStyle: ForgeText.ui(12, color: c.tipFg),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      child: Container(
+        width: 22,
+        height: 22,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: c.sf,
+          border: Border.all(color: c.hl),
+          borderRadius: BorderRadius.circular(6),
+        ),
+        child: Icon(ForgeIcons.info, size: 13, color: c.fg1),
       ),
     );
   }

@@ -234,6 +234,21 @@ String calibrationNote(CalibrationStatus? status) => switch (status) {
 
 // --- Couleur d'impression (FT-060, maquette refs/rendu) ----------------------
 
+// --- Upscale de l'illustration (FT-063, maquette refs/rendu A2) -----------
+
+const String illustrationGroupTitle = 'Upscale de l\u2019illustration';
+const String illustrationMinLabel = 'Texte seul';
+const String illustrationMaxLabel = 'Toute la carte';
+const String illustrationNote =
+    'Le texte est toujours upscalé. En baissant ce réglage, '
+    'l\u2019illustration garde le grain de l\u2019image d\u2019origine.';
+const String illustrationOffNote = 'Upscale désactivé dans Installation.';
+const String unknownFrameTooltip = 'Cadre non reconnu : upscale complet';
+
+/// `3 cartes en upscale complet`.
+String fullUpscaleCount(int n) =>
+    n == 1 ? '1 carte en upscale complet' : '$n cartes en upscale complet';
+
 const String colorGroupTitle = 'Couleur d\u2019impression';
 
 String colorPresetLabel(ColorPreset preset) => switch (preset) {

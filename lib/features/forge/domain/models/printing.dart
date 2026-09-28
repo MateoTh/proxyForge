@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import '../scryfall_card_mapper.dart';
 import 'deck_entry.dart';
+import 'illustration_box.dart';
 
 /// Une impression Scryfall d'une carte (une ligne de `unique=prints`,
 /// multilingue).
@@ -23,6 +24,7 @@ class Printing extends Equatable {
     this.backThumbnailUrl,
     this.borderColor,
     this.promo = false,
+    this.illustration,
   });
 
   /// `null` si `set` ou `collector_number` manquent.
@@ -55,6 +57,7 @@ class Printing extends Equatable {
       layout: json['layout'] as String? ?? 'normal',
       borderColor: json['border_color'] as String?,
       promo: json['promo'] == true,
+      illustration: IllustrationBox.detect(json),
     );
   }
 
@@ -100,6 +103,9 @@ class Printing extends Equatable {
   final String? borderColor;
   final bool promo;
 
+  /// Zone de l'illustration (FT-063), `null` si le cadre n'est pas reconnu.
+  final IllustrationBox? illustration;
+
   /// Imprimable et affichable : papier, pas numérique seulement, avec image.
   bool get printable => paper && !digital && thumbnailUrl != null;
 
@@ -123,6 +129,7 @@ class Printing extends Equatable {
     layout,
     borderColor,
     promo,
+    illustration,
   ];
 }
 

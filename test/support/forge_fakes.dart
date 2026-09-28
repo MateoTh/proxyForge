@@ -5,6 +5,7 @@ import 'package:proxyforge/features/forge/domain/sample_upscaler.dart';
 import 'package:proxyforge/features/forge/domain/ports/image_cache.dart';
 import 'package:proxyforge/features/forge/domain/bundled_engine.dart';
 import 'package:proxyforge/features/forge/domain/models/cache_stats.dart';
+import 'package:proxyforge/features/forge/domain/ports/illustration_blender.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/printing.dart';
 import 'package:proxyforge/features/forge/domain/models/related_part.dart';
@@ -184,8 +185,12 @@ class ForgeHarness {
 
   /// [sharer] : `null` par défaut (desktop) ; passer `h.sharer` pour le
   /// câblage mobile (EN-001).
-  ForgeCubit build({Sharer? sharer}) => ForgeCubit(
+  ForgeCubit build({
+    Sharer? sharer,
+    IllustrationBlender? illustrationBlender,
+  }) => ForgeCubit(
     sharer: sharer,
+    illustrationBlender: illustrationBlender,
     pdfWriter: pdfWriter,
     imageCache: images,
     sampleUpscaler: sampleUpscaler,

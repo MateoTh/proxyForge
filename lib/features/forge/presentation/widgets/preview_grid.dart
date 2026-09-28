@@ -18,7 +18,11 @@ class PreviewGrid extends StatelessWidget {
     required this.thumbnailImage,
     required this.onOpen,
     this.embedded = false,
+    this.frameBadges = false,
   });
+
+  /// FT-063 : badges ⓘ des cadres non reconnus (illustration sous 100 %).
+  final bool frameBadges;
 
   static const double minTileWidth = 136;
   static const double columnGap = 12;
@@ -92,6 +96,7 @@ class PreviewGrid extends StatelessWidget {
                       card: card,
                       thumbnailImage: thumbnailImage,
                       open: preview.open == card.key,
+                      frameBadge: frameBadges && card.unknownFrame,
                       onTap: card.oracleId == null
                           ? null
                           : () => onOpen(card.key),
@@ -102,6 +107,7 @@ class PreviewGrid extends StatelessWidget {
                       open: preview.open,
                       onOpen: onOpen,
                       gap: columnGap,
+                      frameBadges: frameBadges,
                     ),
             );
           }

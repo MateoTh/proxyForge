@@ -9,7 +9,7 @@ import '../theme/forge_text.dart';
 class ForgeSlider extends StatelessWidget {
   const ForgeSlider({
     super.key,
-    required this.label,
+    this.label,
     required this.value,
     required this.max,
     required this.step,
@@ -17,7 +17,8 @@ class ForgeSlider extends StatelessWidget {
     required this.onChanged,
   });
 
-  final String label;
+  /// `null` : pas de colonne de libellé (FT-063, le titre du groupe suffit).
+  final String? label;
   final int value;
   final int max;
   final int step;
@@ -32,10 +33,11 @@ class ForgeSlider extends StatelessWidget {
     return Row(
       spacing: 12,
       children: [
-        SizedBox(
-          width: 92,
-          child: Text(label, style: ForgeText.ui(13, color: c.fg3)),
-        ),
+        if (label case final label?)
+          SizedBox(
+            width: 92,
+            child: Text(label, style: ForgeText.ui(13, color: c.fg3)),
+          ),
         Expanded(
           child: SliderTheme(
             data: SliderTheme.of(context).copyWith(

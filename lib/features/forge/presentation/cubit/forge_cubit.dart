@@ -27,6 +27,7 @@ import '../../domain/ports/cache_inspector.dart';
 import '../../domain/ports/card_resolver.dart';
 import '../../domain/ports/file_revealer.dart';
 import '../../domain/ports/forge_pipeline.dart';
+import '../../domain/ports/illustration_blender.dart';
 import '../../domain/ports/image_cache.dart';
 import '../../domain/ports/pdf_writer.dart';
 import '../../domain/ports/pickers.dart';
@@ -63,6 +64,7 @@ class ForgeCubit extends Cubit<ForgeState> {
     required this._sampleUpscaler,
     required ForgeSettings initialSettings,
     this._sharer,
+    this._illustrationBlender,
     this._detector = const TokenDetector(),
   }) : super(ForgeState(settings: initialSettings));
 
@@ -89,6 +91,9 @@ class ForgeCubit extends Cubit<ForgeState> {
 
   /// FT-061 : upscales ×2 et ×4 de la carte d'exemple (planche 3 × 3).
   final SampleUpscaler _sampleUpscaler;
+
+  /// FT-063 : mélange de l'illustration de la carte d'exemple (planche).
+  final IllustrationBlender? _illustrationBlender;
   final TokenDetector _detector;
   final DecklistParser _parser = const DecklistParser();
 
@@ -164,6 +169,17 @@ class ForgeCubit extends Cubit<ForgeState> {
 
   void setModel(String? model) =>
       emit(state.copyWith(settings: state.settings.copyWith(model: model)));
+
+  /// FT-063 : upscale de l'illustration, borné à 0–100 et arrondi au pas.
+  void setIllustrationUpscale(int percent) {
+    const step = ForgeSettings.illustrationStep;
+    final value = ((percent / step).round() * step).clamp(0, 100);
+    emit(
+      state.copyWith(
+        settings: state.settings.copyWith(illustrationUpscale: value),
+      ),
+    );
+  }
 
   /// FT-043 : réglage bidirectionnel, exposé dans Réglages → Installation.
   void setSkipUpscale(bool value) => emit(
@@ -308,6 +324,7 @@ class ForgeCubit extends Cubit<ForgeState> {
             front: front,
             borderColor: card.borderColor,
             thumbnailUrl: card.thumbnailUrl,
+            illustration: card.illustration,
           ),
         );
         break;
@@ -414,10 +431,54 @@ class ForgeCubit extends Cubit<ForgeState> {
           model: model,
           scale: scale,
         )) {
-          final path? => ColorSheetRow(label, imagePath: path),
+          final path? => await _sheetBlend(sample, rawPath, path, label),
           null => ColorSheetRow(label, missing: 'impossible'),
         },
     ];
+  }
+
+  /// FT-063 : sous 100 %, la ligne upscalée d'une carte au cadre reconnu
+  /// mêle l'illustration d'origine, comme la forge ; sinon telle quelle, et
+  /// en upscale complet si le mélange échoue.
+  Future<ColorSheetRow> _sheetBlend(
+    RenderSample sample,
+    String rawPath,
+    String upscaledPath,
+    String label,
+  ) async {
+    final settings = state.settings;
+    final percent = settings.illustrationUpscale;
+    final blender = _illustrationBlender;
+    final box = sample.illustration;
+    final engine = state.engine;
+    final model = settings.model;
+    if (percent >= 100 ||
+        blender == null ||
+        box == null ||
+        engine is! EngineReady ||
+        model == null) {
+      return ColorSheetRow(label, imagePath: upscaledPath);
+    }
+    final scale = Scale.values.firstWhere((s) => s.label == label);
+    try {
+      return ColorSheetRow(
+        label,
+        imagePath: await blender.blend(
+          key: sample.key,
+          side: sample.front.side,
+          rawPath: rawPath,
+          upscaledPath: upscaledPath,
+          box: box,
+          percent: percent,
+          engine: engine.version,
+          model: model,
+          scale: scale,
+        ),
+        illustration: percent,
+      );
+    } on Object {
+      return ColorSheetRow(label, imagePath: upscaledPath);
+    }
   }
 
   static String _reason(Object e) => switch (e) {
@@ -923,6 +984,7 @@ class ForgeCubit extends Cubit<ForgeState> {
       thumbnailUrl: t.thumbnailUrl,
       backThumbnailUrl: t.backThumbnailUrl,
       oracleId: t.oracleId,
+      unknownFrame: t.illustration == null,
     );
   }
 
@@ -1186,6 +1248,7 @@ class ForgeCubit extends Cubit<ForgeState> {
       thumbnailUrl: card.thumbnailUrl,
       backThumbnailUrl: card.backThumbnailUrl,
       oracleId: card.oracleId,
+      unknownFrame: card.illustration == null,
     );
   }
 
@@ -1308,6 +1371,7 @@ class ForgeCubit extends Cubit<ForgeState> {
       number: variant.number,
       thumbnailUrl: variant.primary.thumbnailUrl,
       backThumbnailUrl: variant.primary.backThumbnailUrl,
+      unknownFrame: variant.primary.illustration == null,
     );
     if (p.tokens.any((t) => t.key == card.key)) {
       // Un jeton : la section est réécrite avec sa nouvelle impression, les

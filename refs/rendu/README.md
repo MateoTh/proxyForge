@@ -29,4 +29,5 @@ Découpage : **FT-060** (livré le 2026-09-25) = couleur d'impression (onglet Re
 Couleur, bouton et page de la Planche couleur — bande Couleur, interrupteur
 de l'Aperçu). **FT-061** = planche couleur en grille 3 × 3 (upscale Sans ·
 ×2 · ×4 × couleur, portrait — remplace les bandes de la page C). **FT-062** =
-upscale de l'illustration (curseur, loupe, badge).
+couleur v2. **FT-063** = upscale de l'illustration (curseur, badge, planche) ;
+la loupe est reportée à une spec suivante.

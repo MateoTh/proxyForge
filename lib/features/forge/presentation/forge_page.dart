@@ -183,6 +183,8 @@ class _ForgePageState extends State<ForgePage> {
                               onColorPreset: cubit.setColorPreset,
                               onCustomMidtones: cubit.setCustomMidtones,
                               onCustomVibrance: cubit.setCustomVibrance,
+                              onIllustrationUpscale:
+                                  cubit.setIllustrationUpscale,
                               onColorSheet: cubit.buildColorSheet,
                               thumbnailImage: widget.thumbnailImage,
                               onShowLicenses: () => showLicensePage(
@@ -285,6 +287,7 @@ class _ForgePageState extends State<ForgePage> {
                     thumbnailImage: thumbnails,
                     onOpen: cubit.openCard,
                     embedded: true,
+                    frameBadges: state.settings.illustrationUpscale < 100,
                   ),
                   if (preview.tokens.isNotEmpty || preview.tokensLoading)
                     TokenSection(

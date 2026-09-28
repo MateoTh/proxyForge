@@ -43,6 +43,9 @@ abstract final class ForgeKeys {
   // FT-060 — onglet Rendu, couleur d'impression
   static const settingsTabDot = Key('forge.settings.tabDot');
   static const colorMidtones = Key('forge.color.midtones');
+
+  /// FT-063 : curseur « Upscale de l'illustration ».
+  static const illustrationUpscale = Key('forge.illustration.upscale');
   static const colorVibrance = Key('forge.color.vibrance');
   static const colorSheetButton = Key('forge.color.sheet');
   static const previewPrintColors = Key('forge.preview.printColors');
@@ -67,6 +70,10 @@ abstract final class ForgeKeys {
 
   /// FT-064 : badge ⧉ d'une tuile de l'Aperçu, qui montre le verso.
   static Key cardFlip(CardKey key) => Key('forge.card.${key.value}.flip');
+
+  /// FT-063 : badge ⓘ d'un cadre non reconnu.
+  static Key cardFrameBadge(CardKey key) =>
+      Key('forge.card.${key.value}.frame');
   static Key tokenCheckbox(String tile) => Key('forge.token.$tile.check');
   static Key tokenPlus(String tile) => Key('forge.token.$tile.plus');
   static Key tokenMinus(String tile) => Key('forge.token.$tile.minus');

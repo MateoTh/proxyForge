@@ -4,19 +4,15 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:proxyforge/features/forge/domain/color_correction.dart';
-import 'package:proxyforge/features/forge/domain/models/border_color.dart';
-import 'package:proxyforge/features/forge/domain/models/card_face.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
-import 'package:proxyforge/features/forge/domain/models/render_sample.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
 import 'package:proxyforge/features/forge/presentation/forge_keys.dart';
 import 'package:proxyforge/features/forge/presentation/forge_page.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_theme.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/brand.dart';
-import 'package:proxyforge/features/forge/presentation/widgets/corrected_image.dart';
 
 import '../../../support/forge_fakes.dart';
 import '../../../support/images.dart';
@@ -33,32 +29,6 @@ const _idle = ForgeState(
   ),
   engine: readyEngine,
   cache: sampleCache,
-);
-
-ForgeState _withColor(
-  ForgeState s, {
-  ColorPreset preset = ColorPreset.neutral,
-  OutputKind output = OutputKind.pdf,
-  int midtones = 0,
-  int vibrance = 0,
-}) => s.copyWith(
-  settings: s.settings.copyWith(
-    output: output,
-    print: s.settings.print.copyWith(
-      colorPreset: preset,
-      customMidtones: midtones,
-      customVibrance: vibrance,
-    ),
-  ),
-);
-
-final _sample = RenderSample(
-  key: const CardKey('otj-211'),
-  name: 'Kambal, Profiteering Mayor',
-  code: 'OTJ 211',
-  thumbnailUrl: Uri.parse('https://c/kambal.jpg'),
-  front: CardFace(side: FaceSide.front, imageUrl: Uri.parse('https://c/k.png')),
-  borderColor: BorderColor.black,
 );
 
 Future<MockForgeCubit> _pump(WidgetTester tester, ForgeState state) async {
@@ -138,7 +108,7 @@ void main() {
     ) async {
       await _openRender(tester, _idle);
       for (final copy in [
-        'Upscale de l’illustration',
+        'UPSCALE DE L’ILLUSTRATION',
         '100 %',
         'Texte seul',
         'Toute la carte',
@@ -150,8 +120,8 @@ void main() {
       expect(find.byKey(ForgeKeys.illustrationUpscale), findsOneWidget);
       expect(find.byKey(ForgeKeys.settingsTabDot), findsNothing);
       expect(
-        tester.getTopLeft(find.text('Upscale de l’illustration')).dy <
-            tester.getTopLeft(find.text('Couleur d’impression')).dy,
+        tester.getTopLeft(find.text('UPSCALE DE L’ILLUSTRATION')).dy <
+            tester.getTopLeft(find.text('COULEUR D’IMPRESSION')).dy,
         isTrue,
       );
     });
@@ -195,7 +165,11 @@ void main() {
     });
 
     testWidgets('Below 100 %, unrecognised frames are counted', (tester) async {
-      await _openRender(tester, _preview(percent: 30));
+      // Vignettes en chargement dans l'Aperçu : pas de pumpAndSettle.
+      await _pump(tester, _preview(percent: 30).copyWith(settingsOpen: true));
+      await tester.tap(find.byKey(ForgeKeys.settingsTab(SettingsTab.render)));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
       expect(find.text('2 cartes en upscale complet'), findsOneWidget);
     });
 

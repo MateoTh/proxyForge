@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/app_info.dart';
 import '../../domain/color_correction.dart';
+import '../../domain/models/forge_settings.dart';
 import '../../domain/models/print_settings.dart';
 import '../../domain/models/engine_status.dart';
 import '../../domain/zip_naming.dart';
@@ -51,6 +52,7 @@ class SettingsPanel extends StatefulWidget {
     required this.onColorPreset,
     required this.onCustomMidtones,
     required this.onCustomVibrance,
+    required this.onIllustrationUpscale,
     required this.onColorSheet,
     this.thumbnailImage,
   });
@@ -81,6 +83,9 @@ class SettingsPanel extends StatefulWidget {
   final ValueChanged<ColorPreset> onColorPreset;
   final ValueChanged<int> onCustomMidtones;
   final ValueChanged<int> onCustomVibrance;
+
+  /// FT-063 : curseur « Upscale de l'illustration ».
+  final ValueChanged<int> onIllustrationUpscale;
   final VoidCallback onColorSheet;
 
   /// Vignettes Avant / Après ; `null` : réseau (défaut de l'app).
@@ -139,9 +144,12 @@ class _SettingsPanelState extends State<SettingsPanel> {
               label: settingsTabLabel,
               expand: true,
               equal: true,
-              // FT-060 : point sur Rendu dès qu'une valeur diffère du défaut.
+              // FT-060 : point sur Rendu dès qu'une valeur diffère du défaut
+              // (FT-063 : l'illustration aussi).
               marked:
-                  widget.state.settings.print.colorPreset == ColorPreset.neutral
+                  widget.state.settings.print.colorPreset ==
+                          ColorPreset.neutral &&
+                      widget.state.settings.illustrationUpscale == 100
                   ? null
                   : SettingsTab.render,
               markKey: ForgeKeys.settingsTabDot,
@@ -369,7 +377,53 @@ class _SettingsPanelState extends State<SettingsPanel> {
     final preset = print.colorPreset;
     final custom = preset == ColorPreset.custom;
     final hasDeck = s.hasDecklist;
+    final illustration = s.settings.illustrationUpscale;
+    final upscaleOff = s.settings.skipUpscale || s.engine is! EngineReady;
+    final fullCount = [...?s.preview?.cards]
+        .where((c) => c.unknownFrame)
+        .length;
     return [
+      // FT-063 : texte toujours upscalé, illustration dosée.
+      _greyed(
+        upscaleOff,
+        _Group(
+          title: illustrationGroupTitle,
+          spacing: 6,
+          children: [
+            ForgeSlider(
+              key: ForgeKeys.illustrationUpscale,
+              value: illustration,
+              max: 100,
+              step: ForgeSettings.illustrationStep,
+              display: '$illustration %',
+              onChanged: widget.onIllustrationUpscale,
+            ),
+            Padding(
+              padding: const EdgeInsets.only(right: 68),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    illustrationMinLabel,
+                    style: ForgeText.ui(12, color: c.fg3),
+                  ),
+                  Text(
+                    illustrationMaxLabel,
+                    style: ForgeText.ui(12, color: c.fg3),
+                  ),
+                ],
+              ),
+            ),
+            _Note(upscaleOff ? illustrationOffNote : illustrationNote),
+            if (!upscaleOff && illustration < 100 && fullCount > 0)
+              Text(
+                fullUpscaleCount(fullCount),
+                style: ForgeText.ui(13, color: c.fg2),
+              ),
+          ],
+        ),
+      ),
+      _Divider(),
       _greyed(
         zipOnly,
         _Group(

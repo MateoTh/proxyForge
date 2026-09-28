@@ -271,6 +271,7 @@ class PreviewCard extends Equatable {
     this.thumbnailUrl,
     this.backThumbnailUrl,
     this.oracleId,
+    this.unknownFrame = false,
     CardKey? decklistKey,
     this._lineKeys,
   }) : decklistKey = decklistKey ?? key;
@@ -288,6 +289,9 @@ class PreviewCard extends Equatable {
   /// Vignette du verso (FT-064) : le badge ⧉ de la tuile la montre.
   final Uri? backThumbnailUrl;
   final String? oracleId;
+
+  /// Cadre non reconnu (FT-063) : upscalée en entier, badge ⓘ sous 100 %.
+  final bool unknownFrame;
 
   /// Clés des lignes de decklist portées par ce groupe (FT-065) : plusieurs
   /// quand deux lignes désignent la même impression (`1 Plains` résolue et
@@ -315,6 +319,7 @@ class PreviewCard extends Equatable {
     thumbnailUrl: thumbnailUrl,
     backThumbnailUrl: backThumbnailUrl,
     oracleId: oracleId,
+    unknownFrame: unknownFrame,
     lineKeys: _lineKeys,
   );
 
@@ -333,6 +338,7 @@ class PreviewCard extends Equatable {
     thumbnailUrl: thumbnailUrl,
     backThumbnailUrl: backThumbnailUrl,
     oracleId: oracleId,
+    unknownFrame: unknownFrame,
   );
 
   /// Deux lignes de la même impression : un seul groupe (FT-065).
@@ -348,6 +354,7 @@ class PreviewCard extends Equatable {
     thumbnailUrl: thumbnailUrl,
     backThumbnailUrl: backThumbnailUrl,
     oracleId: oracleId,
+    unknownFrame: unknownFrame,
     lineKeys: {...lineKeys, ...other.lineKeys},
   );
 
@@ -356,6 +363,7 @@ class PreviewCard extends Equatable {
     required String number,
     required Uri? thumbnailUrl,
     Uri? backThumbnailUrl,
+    bool? unknownFrame,
   }) {
     final newKey = CardKey('$set-$number');
     return PreviewCard(
@@ -370,6 +378,7 @@ class PreviewCard extends Equatable {
       thumbnailUrl: thumbnailUrl,
       backThumbnailUrl: backThumbnailUrl,
       oracleId: oracleId,
+      unknownFrame: unknownFrame ?? this.unknownFrame,
     );
   }
 
@@ -386,6 +395,7 @@ class PreviewCard extends Equatable {
     thumbnailUrl,
     backThumbnailUrl,
     oracleId,
+    unknownFrame,
     lineKeys,
   ];
 }

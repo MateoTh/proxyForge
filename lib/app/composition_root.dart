@@ -8,6 +8,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import '../features/forge/domain/sample_upscaler.dart';
+import '../features/forge/data/illustration_blender.dart';
 import '../features/forge/data/archive_zip_writer.dart';
 import '../features/forge/data/asset_back_image_store.dart';
 import '../features/forge/data/composite_cache_inspector.dart';
@@ -53,6 +54,11 @@ Future<ForgeCubit> buildForgeCubit() async {
     directory: Directory(p.join(cacheRoot.path, 'upscaled')),
   );
   unawaited(upscaleCache.pruneExcept(bundledEngineVersion));
+  // FT-063 : mélanges de l'illustration rangés à côté des upscales (même
+  // segment de version : purgés, vidés et comptés avec eux).
+  final blender = DiskIllustrationBlender(
+    directory: Directory(p.join(cacheRoot.path, 'upscaled')),
+  );
   // FT-020/021/022 : jetons créés par les cartes, résolus sur le même gateway,
   // partagé par le pipeline et l'Aperçu.
   final tokenResolver = ScryfallTokenResolver(
@@ -70,7 +76,9 @@ Future<ForgeCubit> buildForgeCubit() async {
       upscaleCache: upscaleCache,
       textWriter: const IoTextWriter(),
       tokenResolver: tokenResolver,
+      blender: blender,
     ),
+    illustrationBlender: blender,
     // FT-057 : la planche de calibrage est écrite hors pipeline.
     pdfWriter: const NativePdfWriter(),
     // FT-060 : image brute de la carte d'exemple (planche couleur).
