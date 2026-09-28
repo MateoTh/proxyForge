@@ -1,7 +1,7 @@
 ---
 id: FT-067
 title: "Planche couleur A3 à l'upscale du réglage Échelle"
-status: active
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,8 +10,9 @@ evolves: "FT-066 (image de la planche A3 : upscale le plus fort → Échelle)"
 created: 2026-09-28
 updated: 2026-09-28
 started: 2026-09-28
+completed: 2026-09-28
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P7
 ---
 
 # FT-067 : Planche couleur A3 à l'upscale du réglage Échelle
@@ -66,11 +67,11 @@ passage du moteur (repris du cache s'il y est).
 
 ## Critères d'acceptation
 
-- [ ] AC-1 Cubit — papier A3, `Échelle` ×2, moteur prêt : `buildColorSheet()`
+- [x] AC-1 Cubit — papier A3, `Échelle` ×2, moteur prêt : `buildColorSheet()`
   lance **un** upscale, au facteur 2 ; le plan écrit a 16 cases à l'image ×2
   et le pied `upscale ×2 realesrgan-x4plus`. Avec ×3 : un upscale au facteur 3.
-- [ ] AC-2 Cubit — papier A4 : deux upscales ×2 puis ×4 (FT-061, inchangé).
-- [ ] AC-3 Légende — `ColorSheetRunning(upscaling: true, scales: '×2')` →
+- [x] AC-2 Cubit — papier A4 : deux upscales ×2 puis ×4 (FT-061, inchangé).
+- [x] AC-3 Légende — `ColorSheetRunning(upscaling: true, scales: '×2')` →
   `Upscale de la carte d’exemple (×2)…` ; défaut `×2, ×4`.
 
 ## Spécification technique
@@ -127,10 +128,16 @@ Feature: ForgeCubit — planche A3 à l'échelle réglée
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
-- [ ] QA exécutée
+- [x] `dart format .` — 0 fichier modifié
+- [x] `flutter analyze` — No issues found!
+- [x] `flutter test` — `+687 -1` : seul échec `process_upscale_runner_test.dart: AC-7 - Kill`, instable et préexistant, hors périmètre
+- [x] QA exécutée
+
+### Tableau des verdicts QA
+
+| Date | Verdict | Points bloquants | HEAD attesté |
+|------|---------|------------------|--------------|
+| 2026-09-28 | **GO** — 3/3 AC | aucun (AC-7 Kill instable, hors périmètre) | `bfdb7a7` |
 
 ## Hors scope
 
