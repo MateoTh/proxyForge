@@ -1,7 +1,7 @@
 ---
 id: FT-063
 title: "Upscale de l'illustration : texte toujours upscalé, illustration dosée de 0 à 100 %"
-status: active
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,8 +10,9 @@ evolves: "FT-014 / FT-018 (pipeline d'upscale), FT-060 (onglet Rendu)"
 created: 2026-09-28
 updated: 2026-09-28
 started: 2026-09-28
+completed: 2026-09-28
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P7
 ---
 
 # FT-063 : Upscale de l'illustration
@@ -138,32 +139,32 @@ carte entière est upscalée, comme aujourd'hui. Il s'applique au ZIP, au PDF et
 
 ## Critères d'acceptation
 
-- [ ] AC-1 Boîte (domaine) — `IllustrationBox.detect(card, kind:)` rend la
+- [x] AC-1 Boîte (domaine) — `IllustrationBox.detect(card, kind:)` rend la
   boîte de la table pour les cadres reconnus et `null` pour chaque variante
   non reconnue ci-dessus ; `ResolvedCard.illustration` et
   `Printing.illustration` la portent (fixtures Scryfall).
-- [ ] AC-2 Réglage (domaine / Cubit) — `ForgeSettings.illustrationUpscale`
+- [x] AC-2 Réglage (domaine / Cubit) — `ForgeSettings.illustrationUpscale`
   vaut 100 par défaut ; `setIllustrationUpscale(33)` → 30, `(140)` → 100,
   `(-5)` → 0.
-- [ ] AC-3 Mélange (data) — `blendIllustration(raw, upscaled, box, percent)` :
+- [x] AC-3 Mélange (data) — `blendIllustration(raw, upscaled, box, percent)` :
   hors boîte, octets de l'upscalée ; dans la boîte, le mélange ci-dessus ;
   0 % → l'originale redimensionnée ; dimensions de l'upscalée. Le
   `DiskIllustrationBlender` rend le chemin en cache s'il existe, sinon écrit
   le mélange (`.part` → renommage) et rend son chemin.
-- [ ] AC-4 Pipeline (domaine) — après l'upscale, avec un pourcentage < 100,
+- [x] AC-4 Pipeline (domaine) — après l'upscale, avec un pourcentage < 100,
   chaque face d'une carte reconnue passe par le mélangeur et le ZIP comme le
   PDF reçoivent l'image mélangée ; les faces non reconnues gardent l'upscalée ;
   100 %, upscale sauté ou en échec : le mélangeur n'est jamais appelé ; un
   mélange en échec laisse l'upscalée.
-- [ ] AC-5 Onglet Rendu (desktop) — groupe `Upscale de l’illustration`
+- [x] AC-5 Onglet Rendu (desktop) — groupe `Upscale de l’illustration`
   au-dessus de `Couleur d’impression`, curseur à 11 crans, valeur `<n> %`,
   bornes, note ; point de l'onglet Rendu à ≠ 100 % ; grisé avec la note
   `Upscale désactivé dans Installation.` quand « Ne pas upscaler » est coché ;
   `<n> cartes en upscale complet` sous 100 % quand l'Aperçu en compte.
-- [ ] AC-6 Badge (desktop) — sous 100 %, la tuile d'une carte non reconnue
+- [x] AC-6 Badge (desktop) — sous 100 %, la tuile d'une carte non reconnue
   porte le badge ⓘ (`Cadre non reconnu : upscale complet`) ; à 100 %, aucune
   tuile ne le porte ; changer d'impression met le badge à jour.
-- [ ] AC-7 Planche couleur (Cubit / domaine) — sous 100 %, sur une carte
+- [x] AC-7 Planche couleur (Cubit / domaine) — sous 100 %, sur une carte
   d'exemple reconnue, les lignes upscalées de la planche sont mélangées et leur
   étiquette dit `×2 · illustration 30 %` ; à 100 % ou sur une carte non
   reconnue, rien ne change.
@@ -293,10 +294,26 @@ Feature: Onglet Rendu — curseur
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
-- [ ] QA exécutée
+- [x] `dart format .` — 0 fichier modifié
+- [x] `flutter analyze` — No issues found!
+- [x] `flutter test` — `+721 -1` : seul échec `process_upscale_runner_test.dart: AC-7 - Kill`, instable et préexistant, hors périmètre
+- [x] QA exécutée
+
+### Tableau des verdicts QA
+
+| Date | Verdict | Points bloquants | HEAD attesté |
+|------|---------|------------------|--------------|
+| 2026-09-28 | **GO** — 7/7 AC | aucun (AC-7 Kill instable, hors périmètre) | `5f96a9c` |
+
+Preuve complémentaire : mélange réel à 0 % d'Abrade (DBL 406, cadre 2015),
+originale 745 × 1040 et ×2 `realesrgan-x4plus` du cache, sortie 1490 × 2080.
+L'illustration garde le grain de l'originale ; le titre, le cadre et la
+bordure sont les pixels de l'upscalée ; les raccords tombent sur les filets
+du cadre, sans marche visible.
+
+Écart de test : les titres de groupe s'affichent en capitales (`_Group`), les
+tests cherchent `UPSCALE DE L’ILLUSTRATION` comme FT-060 cherche
+`COULEUR D’IMPRESSION`.
 
 ## Hors scope
 
