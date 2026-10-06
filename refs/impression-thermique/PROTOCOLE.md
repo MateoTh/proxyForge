@@ -65,3 +65,11 @@ publiées) :
 3. Énergie : léger 8000 / normal 12000 / foncé 16000 (supposé).
 4. Cadence d'envoi : délai entre paquets, respect de la pause `AE 10`.
 5. Avance finale suffisante pour déchirer sous la barre.
+
+## Format du ticket (EN-003)
+
+384 × 536 points = 48 × 67 mm. Série : 24 points (3 mm) et un pointillé
+entre deux tickets, une seule préparation et une seule avance finale
+(80 points). Pas d'une série ≈ 70 mm : rouleau 57 × 30 (≈ 10 m) ≈ 140
+jetons, 57 × 25 (≈ 6 m) ≈ 85 — estimations, longueur de rouleau non
+garantie par l'annonce.

@@ -50,8 +50,12 @@ Feature `lib/features/token_print/`, sans écran pour l'instant (FT à venir,
 maquette d'abord). Chaîne : `TokenSearch` (domaine, `/cards/search
 unique=art` via `HttpScryfallGateway.searchTokens`, un candidat par face à
 `art_crop`, nom exact d'abord) → `HttpArtFetcher` → `ImageTicketComposer`
-(data, `image` : ticket mini-carte de **384 points**, illustration tramée
-Atkinson, polices bitmap ASCII via `ticketText`) → `CatPrinterProtocol`
+(data, `image` : ticket au format carte **384 × 536 points** = 48 × 67 mm
+(EN-003) — nom, illustration recadrée au centre qui prend la hauteur
+restante (120 points au moins), contraste étiré (`autoLevels`) puis tramage
+Atkinson, ligne de type, texte de règles (`ticketRules`, `{T}` → `(T)`), F/E ;
+polices bitmap ASCII via `ticketText` ; `stackTickets` enchaîne une série,
+3 mm et un pointillé entre deux) → `CatPrinterProtocol`
 (domaine pur : trames `51 78 … crc8 FF`, famille GB / MX) →
 `ThermalPrintJob` (paquets de MTU − 3, pause `AE` respectée, progression) →
 port `PrinterLink`, adaptateur `ReactiveBlePrinterLink`

@@ -1,7 +1,7 @@
 ---
 id: EN-003
 title: "Ticket de jeton au format carte (48 × 67 mm), texte de règles, contraste, mode série"
-status: approved
+status: done
 priority: medium
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "EN-002 (AC-1 TokenArt, AC-4 ticket)"
 created: 2026-10-06
 updated: 2026-10-06
 started: 2026-10-06
-completed:
+completed: 2026-10-06
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P7
 ---
 
 # EN-003 : Ticket au format carte et mode série
@@ -57,20 +57,20 @@ Chaque ticket fait exactement **384 × 536 points** (48 × 67 mm à 8 points
 
 ## Critères d'acceptation
 
-- [ ] AC-1 Recherche (domaine) — `TokenArt.oracleText` porte le texte de
+- [x] AC-1 Recherche (domaine) — `TokenArt.oracleText` porte le texte de
   règles de la face (double face) ou de la carte ; vide → `null`.
-- [ ] AC-2 Texte (domaine) — `ticketRules(texte)` remplace chaque symbole
+- [x] AC-2 Texte (domaine) — `ticketRules(texte)` remplace chaque symbole
   `{X}` par `(X)`, puis translittère ; les retours à la ligne restent.
-- [ ] AC-3 Ticket (data) — `ImageTicketComposer.compose` rend **384 × 536**
+- [x] AC-3 Ticket (data) — `ImageTicketComposer.compose` rend **384 × 536**
   pour un jeton sans texte, avec 2 lignes, avec un texte très long, avec ou
   sans F/E ; le cadre de 2 points est conservé ; un trait sépare le texte de
   règles de la ligne de type ; l'illustration remplit sa zone (aucune rangée
   blanche à ses bords haut et bas sur un dégradé horizontal) ; avec un texte
   très long, l'illustration garde au moins 120 points.
-- [ ] AC-4 Contraste (domaine) — `autoLevels(luma)` : une image de 100 à
+- [x] AC-4 Contraste (domaine) — `autoLevels(luma)` : une image de 100 à
   150 s'étale de 0 à 255 (à ±2) ; quelques pixels extrêmes (< 1 %) ne
   bloquent pas l'étirement ; une image uniforme est rendue telle quelle.
-- [ ] AC-5 Série (domaine) — `stackTickets(tickets)` empile les tickets avec
+- [x] AC-5 Série (domaine) — `stackTickets(tickets)` empile les tickets avec
   24 points d'espace et un pointillé de 2 points au milieu ; hauteur
   `n × 536 + (n − 1) × 24` ; un seul ticket → identique ; liste vide ou
   largeur différente → `ArgumentError`. L'encodage d'une série reste un seul
@@ -142,15 +142,20 @@ Feature: Ticket au format carte
 
 ## Validation finale
 
-- [ ] `flutter analyze`
-- [ ] `flutter test`
-- [ ] Docs synchronisées (`agents/architecture/overview.md`, `PROTOCOLE.md`)
+- [x] `flutter analyze` — `No issues found!`
+- [x] `flutter test` — `+802 -1` ; seul échec `process_upscale_runner_test.dart:
+  AC-7 - Kill`, préexistant (voir EN-002, FT-069). Fichiers `token_print`
+  seuls : `+69`, tous verts.
+- [x] Docs synchronisées (`agents/architecture/overview.md`, `PROTOCOLE.md`)
+- [x] Preuves : aperçus réels `refs/impression-thermique/carte-{goblin,
+  treasure,angel,food,clue}.png` (tous 384 × 536) et `serie-3.png`
+  (384 × 1656 = 207 mm).
 
 ### Verdicts QA
 
 | Date | Verdict | Notes |
 |------|---------|-------|
-| | | |
+| 2026-10-06 | GO | 5/5 AC. Contraste et lisibilité du texte de 14 px à confirmer sur le vrai papier à réception. |
 
 ## Hors scope
 
