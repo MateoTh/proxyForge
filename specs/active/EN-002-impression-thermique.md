@@ -25,8 +25,9 @@ utiles), **pas encore reçue**. Arbitrages du même jour :
 
 - on code **à l'aveugle**, sans appareil ; seul l'adaptateur Bluetooth (et
   peut-être le protocole) sera ajusté à réception ;
-- dépendance **`flutter_blue_plus`** validée (hors EN-000 — accord explicite
-  du 2026-10-06), avec les autorisations Bluetooth iOS et Android ;
+- dépendance **`flutter_reactive_ble`** (BSD-3, iOS + Android) validée (hors
+  EN-000 — accord explicite du 2026-10-06, voir journal de pivot), avec les
+  autorisations Bluetooth iOS et Android ;
 - **mobile seul** (iOS + Android) ;
 - ticket = **mini-carte** composée par l'app : illustration tramée, nom,
   ligne de type, force / endurance.
@@ -45,7 +46,7 @@ Depuis un nom de jeton, obtenir les illustrations candidates (Scryfall),
 composer un ticket noir et blanc de 384 points de large, l'encoder dans le
 protocole « cat printer » et l'envoyer à une imprimante BLE avec contrôle de
 flux et progression — chaque maillon testé sans réseau ni appareil, sauf
-l'adaptateur `flutter_blue_plus`, fin et non testé (dette explicite).
+l'adaptateur `flutter_reactive_ble`, fin et non testé (dette explicite).
 
 ## Variantes de domaine
 
@@ -84,7 +85,7 @@ l'adaptateur `flutter_blue_plus`, fin et non testé (dette explicite).
 - [ ] AC-3 Tramage et texte (domaine) — `dither(luma, w, h, mode)` produit
   un `MonoBitmap` : blanc pur → aucun point, noir pur → tous les points, gris
   50 % → entre 40 et 60 % de points (Floyd-Steinberg), Atkinson plus clair
-  que Floyd-Steinberg sur gris 50 % ; `ticketText` translittère selon la
+  que Floyd-Steinberg sur gris clair (200) ; `ticketText` translittère selon la
   table.
 - [ ] AC-4 Ticket (data) — `ImageTicketComposer.compose(art, bytes)` rend un
   `MonoBitmap` de **384** points de large : cadre de 2 points noir,
@@ -109,13 +110,14 @@ l'adaptateur `flutter_blue_plus`, fin et non testé (dette explicite).
 - [ ] AC-7 Famille (domaine) — `PrinterFamily.classify(nom, services)` selon
   la table des variantes (casse ignorée sur le nom et les UUID, forme
   courte `ae30` ou longue acceptées).
-- [ ] AC-8 Plateformes — dépendance `flutter_blue_plus` déclarée ;
+- [ ] AC-8 Plateformes — dépendance `flutter_reactive_ble` déclarée ;
   `ios/Runner/Info.plist` porte `NSBluetoothAlwaysUsageDescription` ;
   `android/app/src/main/AndroidManifest.xml` déclare `BLUETOOTH_SCAN`
   (`neverForLocation`), `BLUETOOTH_CONNECT`, et `BLUETOOTH`,
   `BLUETOOTH_ADMIN`, `ACCESS_FINE_LOCATION` limités à `maxSdkVersion 30`.
-  L'adaptateur `FlutterBluePlusPrinterLink` implémente le port `PrinterLink`
-  (scan, connexion, écriture sans réponse sur `ae01`, notifications `ae02`).
+  L'adaptateur `ReactiveBlePrinterLink` implémente le port `PrinterLink`
+  (scan, connexion, MTU, écriture sans réponse sur `ae01`, notifications
+  `ae02`).
 
 ## Spécification technique
 
@@ -131,7 +133,7 @@ n'importe ni Flutter, ni `dart:io`, ni `http`, ni `image`.
 | AC-5 | domaine | `token_print/domain/cat_printer_protocol.dart`, `models/thermal_settings.dart` | créer |
 | AC-6 | domaine | `token_print/domain/thermal_print_job.dart`, `ports/printer_link.dart`, `models/print_event.dart` | créer |
 | AC-7 | domaine | `token_print/domain/printer_family.dart` | créer |
-| AC-8 | data / plateformes | `token_print/data/flutter_blue_plus_printer_link.dart`, `pubspec.yaml`, `Info.plist`, `AndroidManifest.xml` | créer / modifier |
+| AC-8 | data / plateformes | `token_print/data/reactive_ble_printer_link.dart`, `pubspec.yaml`, `Info.plist`, `AndroidManifest.xml` | créer / modifier |
 
 Câblage dans `mobile_composition_root.dart` : **reporté à la FT écran**
 (aucun consommateur dans cet enabler).
@@ -193,7 +195,7 @@ Feature: Impression de jetons, moteur
 | `printer_family.dart` | domaine | `token_print/domain/printer_family_test.dart` | table |
 | plateformes | app | `test/app/platform_files_test.dart` | autorisations |
 
-Dette explicite : `flutter_blue_plus_printer_link.dart` et
+Dette explicite : `reactive_ble_printer_link.dart` et
 `http_art_fetcher.dart` (passe-plats d'I/O) sans test unitaire ;
 vérification sur appareil à réception.
 
@@ -214,6 +216,7 @@ vérification sur appareil à réception.
 
 | Date | Décision | Impacts |
 |------|----------|---------|
+| 2026-10-06 | `flutter_blue_plus` (accord initial, présenté à tort comme BSD-3) abandonné : la 2.x est sous licence maison (payante en usage commercial) et **envoie une télémétrie à la compilation** — contraire à « Scryfall seul ». Remplacé par `flutter_reactive_ble` (BSD-3), accord du 2026-10-06 | AC-8, adaptateur `ReactiveBlePrinterLink` |
 | 2026-10-06 | Codé sans l'appareil ; énergie, cadence, ordre des bits et famille **provisoires** | à reprendre à réception (`PROTOCOLE.md` § À vérifier) |
 
 ## Validation finale
@@ -236,3 +239,6 @@ vérification sur appareil à réception.
 - Lecture de l'état de l'appareil (papier, batterie, surchauffe).
 - Protocoles MXW01, Phomemo / ESC-POS.
 - Desktop (macOS, Windows).
+- Demande d'autorisation Bluetooth **à l'exécution** (Android 12+ :
+  `flutter_reactive_ble` ne la fait pas ; iOS la fait au premier scan) :
+  FT écran, moyen à arbitrer (canal natif ou dépendance).

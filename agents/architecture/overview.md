@@ -44,6 +44,22 @@ lib/
                          #   même Cubit, même thème
 ```
 
+## Impression de jetons, thermique BLE (EN-002, mobile)
+
+Feature `lib/features/token_print/`, sans écran pour l'instant (FT à venir,
+maquette d'abord). Chaîne : `TokenSearch` (domaine, `/cards/search
+unique=art` via `HttpScryfallGateway.searchTokens`, un candidat par face à
+`art_crop`, nom exact d'abord) → `HttpArtFetcher` → `ImageTicketComposer`
+(data, `image` : ticket mini-carte de **384 points**, illustration tramée
+Atkinson, polices bitmap ASCII via `ticketText`) → `CatPrinterProtocol`
+(domaine pur : trames `51 78 … crc8 FF`, famille GB / MX) →
+`ThermalPrintJob` (paquets de MTU − 3, pause `AE` respectée, progression) →
+port `PrinterLink`, adaptateur `ReactiveBlePrinterLink`
+(`flutter_reactive_ble`, BSD-3 — **pas** `flutter_blue_plus`, dont la 2.x
+envoie une télémétrie à la compilation). Codé **sans l'appareil** :
+énergie, cadence, ordre des bits et famille sont provisoires
+(`refs/impression-thermique/PROTOCOLE.md` § À vérifier).
+
 ## Mobile (EN-001, branche `ft/mobile`)
 
 Même base de code pour iOS et Android. **Pas d'upscale** (le moteur ne tourne

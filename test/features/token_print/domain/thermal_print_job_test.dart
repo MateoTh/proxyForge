@@ -10,10 +10,10 @@ const _pause = [0x51, 0x78, 0xAE, 0x01, 0x01, 0x00, 0x10, 0x70, 0xFF];
 const _resume = [0x51, 0x78, 0xAE, 0x01, 0x01, 0x00, 0x00, 0x00, 0xFF];
 
 class _FakeConnection implements PrinterConnection {
-  _FakeConnection({this.maxChunk = 100, this.failOnWrite});
+  _FakeConnection({this.failOnWrite});
 
   @override
-  final int maxChunk;
+  int get maxChunk => 100;
   final Object? failOnWrite;
 
   final writes = <List<int>>[];

@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:http/http.dart' as http;
 
+import '../../token_print/domain/ports/token_search_gateway.dart';
 import '../domain/models/card_identifier.dart';
 import '../domain/models/printing.dart';
 import '../domain/models/scryfall_error.dart';
@@ -13,9 +14,11 @@ import 'scryfall_throttle.dart';
 
 /// `api.scryfall.com` : User-Agent explicite, ~100 ms entre requêtes,
 /// timeout 30 s, 3 tentatives sur réseau / 5xx / timeout, aucune sur 4xx
-/// (brief § 2). Deux usages : `/cards/collection` (résolution, FT-003) et
-/// `/cards/search?unique=prints` (impressions, FT-008).
-class HttpScryfallGateway implements ScryfallGateway, PrintingsGateway {
+/// (brief § 2). Trois usages : `/cards/collection` (résolution, FT-003),
+/// `/cards/search?unique=prints` (impressions, FT-008) et
+/// `/cards/search?unique=art` (jetons à imprimer, EN-002).
+class HttpScryfallGateway
+    implements ScryfallGateway, PrintingsGateway, TokenSearchGateway {
   HttpScryfallGateway({
     required this.client,
     Clock clock = DateTime.now,
@@ -98,6 +101,31 @@ class HttpScryfallGateway implements ScryfallGateway, PrintingsGateway {
       if (!more || nextPage is! String) return all;
       next = Uri.parse(nextPage);
     }
+  }
+
+  /// Première page seule (≤ 175 illustrations) : assez pour choisir.
+  @override
+  Future<List<Map<String, Object?>>> searchTokens(String name) async {
+    final clean = name.replaceAll('"', '').trim();
+    final uri = searchEndpoint.replace(
+      queryParameters: {
+        'q': '(t:token or t:emblem) name:"$clean"',
+        'unique': 'art',
+        'order': 'released',
+        'dir': 'desc',
+      },
+    );
+    final response = await _send(() => client.get(uri, headers: _headers));
+    if (response.statusCode == 404 && _code(response.body) == 'not_found') {
+      return const [];
+    }
+    if (response.statusCode >= 400) throw _rejected(response);
+    final data = (jsonDecode(response.body) as Map<String, Object?>)['data'];
+    return [
+      if (data is List)
+        for (final c in data)
+          if (c is Map) c.cast<String, Object?>(),
+    ];
   }
 
   /// Une requête avec throttle, timeout et reprise sur réseau / 5xx. Rend

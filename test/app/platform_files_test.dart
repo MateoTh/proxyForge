@@ -68,10 +68,10 @@ void main() {
   });
 
   group('EN-002 AC-8 — Bluetooth (impression de jetons)', () {
-    test('AC-8 - flutter_blue_plus is a dependency', () {
+    test('AC-8 - flutter_reactive_ble is a dependency', () {
       expect(
         File('pubspec.yaml').readAsStringSync(),
-        matches(RegExp(r'^  flutter_blue_plus: ', multiLine: true)),
+        matches(RegExp(r'^  flutter_reactive_ble: ', multiLine: true)),
       );
     });
 
