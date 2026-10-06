@@ -66,4 +66,54 @@ void main() {
       expect(manifest, contains('android:label="proxyforge"'));
     });
   });
+
+  group('EN-002 AC-8 — Bluetooth (impression de jetons)', () {
+    test('AC-8 - flutter_blue_plus is a dependency', () {
+      expect(
+        File('pubspec.yaml').readAsStringSync(),
+        matches(RegExp(r'^  flutter_blue_plus: ', multiLine: true)),
+      );
+    });
+
+    test('AC-8 - iOS explains Bluetooth use', () {
+      final plist = File('ios/Runner/Info.plist').readAsStringSync();
+      expect(
+        plist,
+        matches(
+          RegExp(
+            r'<key>NSBluetoothAlwaysUsageDescription</key>\s*<string>[^<]+</string>',
+          ),
+        ),
+      );
+    });
+
+    test('AC-8 - Android requests BLE permissions', () {
+      final manifest = File('android/app/src/main/AndroidManifest.xml')
+          .readAsStringSync();
+      expect(
+        manifest,
+        matches(
+          RegExp(
+            r'android\.permission\.BLUETOOTH_SCAN"\s+android:usesPermissionFlags="neverForLocation"',
+          ),
+        ),
+      );
+      expect(manifest, contains('android.permission.BLUETOOTH_CONNECT'));
+      for (final legacy in [
+        'BLUETOOTH',
+        'BLUETOOTH_ADMIN',
+        'ACCESS_FINE_LOCATION',
+      ]) {
+        expect(
+          manifest,
+          matches(
+            RegExp(
+              'android\\.permission\\.$legacy"\\s+android:maxSdkVersion="30"',
+            ),
+          ),
+          reason: legacy,
+        );
+      }
+    });
+  });
 }
