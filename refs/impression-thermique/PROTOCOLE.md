@@ -1,0 +1,67 @@
+# Mini imprimante thermique BLE — notes de protocole
+
+Support de chantier EN-002. Appareil acheté le 2026-10-06 (annonce AliExpress
+1005005275957327 : « Imprimante thermique Portable MINI sans fil BT 203dpi »,
+papier 57 mm), **pas encore reçu** : tout est codé à l'aveugle, d'après le
+protocole de la famille « cat printer » décodé par la communauté
+(projets open source Cat-Printer de NaitLee, catprinter de rbaron).
+
+## Matériel supposé
+
+| Grandeur | Valeur |
+|----------|--------|
+| Résolution | 203 dpi (8 points / mm) |
+| Largeur imprimable | 384 points (48 mm) sur papier 57 mm |
+| Liaison | Bluetooth Low Energy |
+| Service | `0000ae30-0000-1000-8000-00805f9b34fb` |
+| Écriture (sans réponse) | `0000ae01-…` |
+| Notifications | `0000ae02-…` |
+| Noms annoncés connus | GB01, GB02, GB03, GT01, MX05, MX06, MX08, MX09, MX10, MX11, YT01 |
+| Variante **non** prise en charge | MXW01 (autre protocole : en-tête `22 21`) |
+
+## Trame
+
+```
+51 78 <cmd> 00 <len lo> <len hi> <data…> <crc8(data)> FF
+```
+
+CRC-8 polynôme `0x07`, valeur initiale `0x00`, sans réflexion.
+Vecteurs vérifiés (calcul local du 2026-10-06, identiques aux trames
+publiées) :
+
+| Données | CRC |
+|---------|-----|
+| `00` | `00` |
+| `32` | `9E` |
+| `30 00` | `F9` |
+| `10` | `70` |
+| `AA 55 17 38 44 5F 5F 5F 44 38 2C` | `A1` |
+| `AA 55 17 00 00 00 00 00 00 00 17` | `11` |
+
+## Commandes
+
+| Cmd | Rôle | Données |
+|-----|------|---------|
+| `A1` | avance papier | n points, 2 octets LE |
+| `A2` | ligne de bitmap | 48 octets, bit 0 = pixel le plus à gauche (LSB d'abord), 1 = noir |
+| `A3` | état de l'appareil | `00` |
+| `A4` | qualité / dpi | `32` (200 dpi) |
+| `A6` | treillis début / fin | 11 octets (voir CRC) |
+| `A9` | appliquer | `00` |
+| `AE` | contrôle de flux (notification) | `10` pause, `00` reprise |
+| `AF` | énergie (noirceur) | 2 octets LE |
+| `BD` | vitesse | 1 octet (32 image, 8 avance) |
+| `BE` | mode | `01` |
+
+## Séquence d'une impression
+
+`A3 00` · `A4 32` · `BD 20` · `AF <énergie>` · `BE 01` · `A9 00` ·
+`A6 début` · `A2 ×hauteur` · `A6 fin` · `BD 08` · `A1 <avance>` · `A3 00`
+
+## À vérifier à réception (risques connus)
+
+1. Nom BLE annoncé → famille (si MXW01 ou autre : nouvel adaptateur).
+2. Ordre des bits (LSB d'abord supposé).
+3. Énergie : léger 8000 / normal 12000 / foncé 16000 (supposé).
+4. Cadence d'envoi : délai entre paquets, respect de la pause `AE 10`.
+5. Avance finale suffisante pour déchirer sous la barre.

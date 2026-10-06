@@ -1,0 +1,66 @@
+{
+  "object": "list",
+  "total_cards": 1,
+  "has_more": false,
+  "data": [
+    {
+      "object": "card",
+      "id": "c06bcc5b-4ccd-452d-8579-beee6c5cbe98",
+      "oracle_id": "56c41ded-9e15-471d-ade2-1420a0607403",
+      "name": "Saproling // Insect",
+      "layout": "double_faced_token",
+      "type_line": "Token Creature — Saproling // Token Creature — Insect",
+      "set": "tgk1",
+      "collector_number": "5",
+      "artist": "Raoul Vitale & Ben Wootten",
+      "card_faces": [
+        {
+          "object": "card_face",
+          "name": "Saproling",
+          "type_line": "Token Creature — Saproling",
+          "power": "1",
+          "toughness": "1",
+          "artist": "Raoul Vitale",
+          "illustration_id": "6d96368d-fce7-40d1-9984-dedf1972cb4c",
+          "image_uris": {
+            "small": "https://cards.scryfall.io/small/front/c/0/c06bcc5b-4ccd-452d-8579-beee6c5cbe98.jpg?1783934008",
+            "normal": "https://cards.scryfall.io/normal/front/c/0/c06bcc5b-4ccd-452d-8579-beee6c5cbe98.jpg?1783934008",
+            "large": "https://cards.scryfall.io/large/front/c/0/c06bcc5b-4ccd-452d-8579-beee6c5cbe98.jpg?1783934008",
+            "png": "https://cards.scryfall.io/png/front/c/0/c06bcc5b-4ccd-452d-8579-beee6c5cbe98.png?1783934008",
+            "art_crop": "https://cards.scryfall.io/art_crop/front/c/0/c06bcc5b-4ccd-452d-8579-beee6c5cbe98.jpg?1783934008",
+            "border_crop": "https://cards.scryfall.io/border_crop/front/c/0/c06bcc5b-4ccd-452d-8579-beee6c5cbe98.jpg?1783934008",
+            "thumb": "https://cards.scryfall.io/thumb/front/c/0/c06bcc5b-4ccd-452d-8579-beee6c5cbe98.webp?1783934008",
+            "grid": "https://cards.scryfall.io/grid/front/c/0/c06bcc5b-4ccd-452d-8579-beee6c5cbe98.webp?1783934008",
+            "display": "https://cards.scryfall.io/display/front/c/0/c06bcc5b-4ccd-452d-8579-beee6c5cbe98.webp?1783934008",
+            "art": "https://cards.scryfall.io/art/front/c/0/c06bcc5b-4ccd-452d-8579-beee6c5cbe98.webp?1783934008",
+            "crop": "https://cards.scryfall.io/crop/front/c/0/c06bcc5b-4ccd-452d-8579-beee6c5cbe98.webp?1783934008"
+          }
+        },
+        {
+          "object": "card_face",
+          "name": "Insect",
+          "type_line": "Token Creature — Insect",
+          "power": "1",
+          "toughness": "1",
+          "artist": "Ben Wootten",
+          "illustration_id": "7ca0bad6-bfdb-4e28-b356-4256edb71125",
+          "image_uris": {
+            "small": "https://cards.scryfall.io/small/back/c/0/c06bcc5b-4ccd-452d-8579-beee6c5cbe98.jpg?1783934008",
+            "normal": "https://cards.scryfall.io/normal/back/c/0/c06bcc5b-4ccd-452d-8579-beee6c5cbe98.jpg?1783934008",
+            "large": "https://cards.scryfall.io/large/back/c/0/c06bcc5b-4ccd-452d-8579-beee6c5cbe98.jpg?1783934008",
+            "png": "https://cards.scryfall.io/png/back/c/0/c06bcc5b-4ccd-452d-8579-beee6c5cbe98.png?1783934008",
+            "art_crop": "https://cards.scryfall.io/art_crop/back/c/0/c06bcc5b-4ccd-452d-8579-beee6c5cbe98.jpg?1783934008",
+            "border_crop": "https://cards.scryfall.io/border_crop/back/c/0/c06bcc5b-4ccd-452d-8579-beee6c5cbe98.jpg?1783934008",
+            "thumb": "https://cards.scryfall.io/thumb/back/c/0/c06bcc5b-4ccd-452d-8579-beee6c5cbe98.webp?1783934008",
+            "grid": "https://cards.scryfall.io/grid/back/c/0/c06bcc5b-4ccd-452d-8579-beee6c5cbe98.webp?1783934008",
+            "display": "https://cards.scryfall.io/display/back/c/0/c06bcc5b-4ccd-452d-8579-beee6c5cbe98.webp?1783934008",
+            "art": "https://cards.scryfall.io/art/back/c/0/c06bcc5b-4ccd-452d-8579-beee6c5cbe98.webp?1783934008",
+            "crop": "https://cards.scryfall.io/crop/back/c/0/c06bcc5b-4ccd-452d-8579-beee6c5cbe98.webp?1783934008"
+          }
+        }
+      ],
+      "lang": "en",
+      "released_at": "2018-11-02"
+    }
+  ]
+}
