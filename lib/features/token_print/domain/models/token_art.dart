@@ -12,6 +12,7 @@ class TokenArt extends Equatable {
     this.power,
     this.toughness,
     this.artist,
+    this.oracleText,
   });
 
   final String name;
@@ -27,6 +28,9 @@ class TokenArt extends Equatable {
   final String? toughness;
   final String? artist;
 
+  /// Texte de règles (`oracle_text`), `null` si vide.
+  final String? oracleText;
+
   bool get hasPowerToughness => power != null && toughness != null;
 
   @override
@@ -39,5 +43,6 @@ class TokenArt extends Equatable {
     power,
     toughness,
     artist,
+    oracleText,
   ];
 }

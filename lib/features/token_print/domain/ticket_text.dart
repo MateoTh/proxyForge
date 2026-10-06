@@ -13,6 +13,14 @@ String ticketText(String input) {
   return out.toString();
 }
 
+/// Texte de règles (EN-003) : symboles `{X}` → `(X)`, puis [ticketText]
+/// ligne par ligne (les retours à la ligne restent).
+String ticketRules(String input) => input
+    .replaceAllMapped(RegExp(r'\{([^}]+)\}'), (m) => '(${m[1]})')
+    .split('\n')
+    .map(ticketText)
+    .join('\n');
+
 const _table = <String, String>{
   '—': '-', '–': '-', '‐': '-', '−': '-', //
   '’': "'", '‘': "'", '“': '"', '”': '"', '…': '...', //

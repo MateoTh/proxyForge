@@ -61,6 +61,10 @@ class TokenSearch {
       power: face['power'] as String?,
       toughness: face['toughness'] as String?,
       artist: text('artist'),
+      oracleText: switch (text('oracle_text')) {
+        final t? when t.trim().isNotEmpty => t,
+        _ => null,
+      },
     );
   }
 }

@@ -20,7 +20,7 @@ Uint8List _artCrop({bool vertical = false}) {
 
 const _treasureRules = '{T}, Sacrifice this token: Add one mana of any color.';
 final _longRules = List.filled(
-  8,
+  16,
   'When this creature enters, you may draw a card, then discard a card.',
 ).join(' ');
 
@@ -143,9 +143,11 @@ void main() {
       final t = await composer.compose(token, _artCrop(vertical: true));
 
       expect(l.artHeight, lessThan(266));
-      final top = _blackIn(t, 10, l.artTop, 374, l.artTop + 1);
-      expect(top, lessThan(364 * 0.95), reason: 'pure black top cropped');
-      expect(top, greaterThan(364 * 0.5));
+      // Dix premières rangées (la toute première, sans erreur reçue, est
+      // dégénérée au tramage).
+      final top = _blackIn(t, 10, l.artTop, 374, l.artTop + 10) / 3640;
+      expect(top, lessThan(0.95), reason: 'pure black top cropped');
+      expect(top, greaterThan(0.5));
     });
 
     test('AC-3 - very long rules: small font, art keeps 120 dots', () {
