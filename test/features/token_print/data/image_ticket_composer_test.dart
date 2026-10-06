@@ -7,30 +7,46 @@ import 'package:proxyforge/features/token_print/domain/models/mono_bitmap.dart';
 import 'package:proxyforge/features/token_print/domain/models/token_art.dart';
 import 'package:proxyforge/features/token_print/domain/ports/ticket_composer.dart';
 
-/// Illustration factice au format `art_crop` (626 × 457) : dégradé
-/// horizontal, du noir au blanc.
-Uint8List _artCrop() {
+/// Illustration factice au format `art_crop` (626 × 457) : dégradé, du noir
+/// au blanc, horizontal ou vertical.
+Uint8List _artCrop({bool vertical = false}) {
   final image = img.Image(width: 626, height: 457);
   for (final p in image) {
-    final v = (p.x * 255 / 625).round();
+    final v = vertical ? (p.y * 255 / 456).round() : (p.x * 255 / 625).round();
     p.setRgb(v, v, v);
   }
-  return img.encodeJpg(image);
+  return img.encodeJpg(image, quality: 95);
 }
+
+const _treasureRules = '{T}, Sacrifice this token: Add one mana of any color.';
+final _longRules = List.filled(
+  8,
+  'When this creature enters, you may draw a card, then discard a card.',
+).join(' ');
 
 TokenArt _token({
   String name = 'Goblin',
   String typeLine = 'Token Creature — Goblin',
   String? power = '1',
   String? toughness = '1',
+  String? oracleText,
 }) => TokenArt(
   name: name,
   typeLine: typeLine,
   power: power,
   toughness: toughness,
+  oracleText: oracleText,
   set: 'sld',
   number: '2421',
   artCropUrl: Uri.parse('https://cards.scryfall.io/art_crop/front/g.jpg'),
+);
+
+TokenArt _treasure() => _token(
+  name: 'Treasure',
+  typeLine: 'Token Artifact — Treasure',
+  power: null,
+  toughness: null,
+  oracleText: _treasureRules,
 );
 
 int _blackIn(MonoBitmap b, int x0, int y0, int x1, int y1) {
@@ -43,83 +59,120 @@ int _blackIn(MonoBitmap b, int x0, int y0, int x1, int y1) {
   return n;
 }
 
-/// EN-002 AC-4 : composition du ticket mini-carte.
+/// EN-003 AC-3 (réécrit EN-002 AC-4) : ticket au format carte, 384 × 536.
 void main() {
   const composer = ImageTicketComposer();
   late Uint8List art;
 
   setUpAll(() => art = _artCrop());
 
-  group('EN-002 AC-4 — ticket', () {
-    test('AC-4 - 384 dots wide with a 2-dot black frame', () async {
-      final t = await composer.compose(_token(), art);
+  group('EN-003 AC-3 — ticket 48 × 67 mm', () {
+    final cases = {
+      'no rules, P/T': _token(),
+      'two lines of rules, no P/T': _treasure(),
+      'very long rules': _token(oracleText: _longRules),
+      'long name': _token(name: 'Eldrazi Scion Spawn Horror Warrior'),
+    };
+    cases.forEach((label, token) {
+      test('AC-3 - always 384 × 536 with a 2-dot frame ($label)', () async {
+        final t = await composer.compose(token, art);
 
-      expect(t.width, 384);
-      expect(t.height, greaterThan(300));
-      for (final y in [0, 1, t.height - 2, t.height - 1]) {
-        expect(_blackIn(t, 0, y, 384, y + 1), 384, reason: 'row $y');
-      }
-      for (final x in [0, 1, 382, 383]) {
-        expect(_blackIn(t, x, 0, x + 1, t.height), t.height, reason: 'col $x');
-      }
-      expect(t.isBlack(2, t.height ~/ 2), isFalse, reason: 'inner padding');
+        expect(t.width, 384);
+        expect(t.height, 536);
+        for (final y in [0, 1, 534, 535]) {
+          expect(_blackIn(t, 0, y, 384, y + 1), 384, reason: 'row $y');
+        }
+        for (final x in [0, 1, 382, 383]) {
+          expect(_blackIn(t, x, 0, x + 1, 536), 536, reason: 'col $x');
+        }
+        expect(t.isBlack(2, 268), isFalse, reason: 'inner padding');
+      });
     });
 
-    test('AC-4 - dithered art spans the inner width, ratio kept', () async {
-      final t = await composer.compose(_token(), art);
-      final artTop = ImageTicketComposer.artTop(nameLarge: true);
-      const artHeight = 266; // 364 × 457 / 626
-      final midY = artTop + artHeight ~/ 2;
+    test('AC-3 - rules text under a separator line', () {
+      final layout = ImageTicketComposer.layoutOf(_treasure());
 
-      // Dégradé : à gauche presque tout noir, à droite presque rien.
-      expect(_blackIn(t, 10, midY, 40, midY + 20), greaterThan(500));
-      expect(_blackIn(t, 344, midY, 374, midY + 20), lessThan(100));
-      // Rapport conservé : sous l'illustration, la marge est blanche.
       expect(
-        _blackIn(t, 10, artTop + artHeight + 1, 374, artTop + artHeight + 5),
-        0,
+        layout.rulesLines.join(' '),
+        '(T), Sacrifice this token: Add one mana of any color.',
       );
+      expect(layout.rulesLines, hasLength(2));
+      expect(layout.rulesSmall, isFalse);
+      expect(layout.ptTop, isNull);
     });
 
-    test(
-      'AC-4 - power/toughness bottom right, absent → shorter ticket',
-      () async {
-        final withPt = await composer.compose(_token(), art);
-        final withoutPt = await composer.compose(
-          _token(
-            power: null,
-            toughness: null,
-            typeLine: 'Token Artifact — Treasure',
-          ),
-          art,
-        );
+    test('AC-3 - separator and rules are drawn', () async {
+      final t = await composer.compose(_treasure(), art);
+      final layout = ImageTicketComposer.layoutOf(_treasure());
+      final rulesTop = layout.rulesTop!;
 
-        expect(withPt.height - withoutPt.height, greaterThan(40));
-        final y0 = withPt.height - 60;
-        final y1 = withPt.height - 10;
-        expect(_blackIn(withPt, 280, y0, 374, y1), greaterThan(50));
-        expect(_blackIn(withPt, 10, y0, 200, y1), 0);
-      },
-    );
-
-    test('AC-4 - long name falls back to the small font', () async {
-      final short = await composer.compose(_token(), art);
-      final long = await composer.compose(
-        _token(name: 'Eldrazi Scion Spawn Horror Warrior'),
-        art,
+      expect(
+        _blackIn(t, 10, rulesTop - 3, 374, rulesTop - 2),
+        364,
+        reason: 'separator',
       );
-
-      expect(short.height - long.height, greaterThan(15));
+      expect(_blackIn(t, 10, rulesTop, 374, rulesTop + 20), greaterThan(100));
     });
 
-    test('AC-4 - unreadable art is a TicketFailure', () async {
+    test('AC-3 - no rules: no separator, bigger art', () {
+      final plain = ImageTicketComposer.layoutOf(_token());
+      final ruled = ImageTicketComposer.layoutOf(_token(oracleText: 'Flying'));
+
+      expect(plain.rulesTop, isNull);
+      expect(plain.rulesLines, isEmpty);
+      expect(plain.artHeight, greaterThan(ruled.artHeight));
+    });
+
+    test('AC-3 - art fills its box (no blank rows at its edges)', () async {
+      for (final token in [_token(), _treasure()]) {
+        final t = await composer.compose(token, art);
+        final l = ImageTicketComposer.layoutOf(token);
+
+        for (final y in [l.artTop, l.artTop + l.artHeight - 1]) {
+          expect(_blackIn(t, 10, y, 60, y + 1), greaterThan(30), reason: '$y');
+        }
+        expect(_blackIn(t, 10, l.artTop - 2, 374, l.artTop - 1), 0);
+      }
+    });
+
+    test('AC-3 - art is cropped around its centre', () async {
+      // Zone plus basse que le rapport de l'illustration : haut et bas
+      // rognés, le gris du milieu reste.
+      final token = _token(oracleText: _longRules);
+      final l = ImageTicketComposer.layoutOf(token);
+      final t = await composer.compose(token, _artCrop(vertical: true));
+
+      expect(l.artHeight, lessThan(266));
+      final top = _blackIn(t, 10, l.artTop, 374, l.artTop + 1);
+      expect(top, lessThan(364 * 0.95), reason: 'pure black top cropped');
+      expect(top, greaterThan(364 * 0.5));
+    });
+
+    test('AC-3 - very long rules: small font, art keeps 120 dots', () {
+      final l = ImageTicketComposer.layoutOf(_token(oracleText: _longRules));
+
+      expect(l.rulesSmall, isTrue);
+      expect(l.artHeight, greaterThanOrEqualTo(120));
+      expect(l.rulesLines.last, endsWith('...'));
+    });
+
+    test('AC-3 - power/toughness bottom right', () async {
+      final t = await composer.compose(_token(), art);
+      final l = ImageTicketComposer.layoutOf(_token());
+
+      expect(l.ptTop, isNotNull);
+      expect(_blackIn(t, 280, l.ptTop!, 374, 526), greaterThan(50));
+      expect(_blackIn(t, 10, l.ptTop!, 200, 526), 0);
+    });
+
+    test('AC-3 - unreadable art is a TicketFailure', () async {
       expect(
         composer.compose(_token(), Uint8List.fromList([1, 2, 3])),
         throwsA(isA<TicketFailure>()),
       );
     });
 
-    test('AC-4 - PNG preview decodes to the same size', () async {
+    test('AC-3 - PNG preview decodes to the same size', () async {
       final t = await composer.compose(_token(), art);
 
       final png = img.decodePng(ImageTicketComposer.toPng(t))!;

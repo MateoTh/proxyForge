@@ -21,4 +21,21 @@ void main() {
       });
     });
   });
+
+  group('EN-003 AC-2 — texte de règles', () {
+    test('AC-2 - mana and tap symbols become parentheses', () {
+      expect(
+        ticketRules('{2}, {T}, Sacrifice this token: You gain 3 life.'),
+        '(2), (T), Sacrifice this token: You gain 3 life.',
+      );
+      expect(
+        ticketRules('{W/U}: Flying — until end of turn.'),
+        '(W/U): Flying - until end of turn.',
+      );
+    });
+
+    test('AC-2 - line breaks are kept', () {
+      expect(ticketRules('Flying\nVigilance'), 'Flying\nVigilance');
+    });
+  });
 }

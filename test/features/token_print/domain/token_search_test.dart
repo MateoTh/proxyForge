@@ -117,4 +117,48 @@ void main() {
       },
     );
   });
+
+  group('EN-003 AC-1 — texte de règles', () {
+    test('AC-1 - oracle text from the card, empty is null', () async {
+      final arts = await TokenSearch(
+        _FakeGateway([..._data('search_treasure'), ..._data('search_goblin')]),
+      ).search('treasure');
+
+      expect(
+        arts.first.oracleText,
+        '{T}, Sacrifice this token: Add one mana of any color.',
+      );
+      expect(arts.where((a) => a.name == 'Goblin').first.oracleText, isNull);
+    });
+
+    test('AC-1 - oracle text from the face of a double-faced token', () async {
+      final card = {
+        'name': 'Food // Clue',
+        'layout': 'double_faced_token',
+        'set': 'tx',
+        'collector_number': '9',
+        'card_faces': [
+          {
+            'name': 'Food',
+            'type_line': 'Token Artifact — Food',
+            'oracle_text': '{2}, {T}, Sacrifice this token: You gain 3 life.',
+            'image_uris': {'art_crop': 'https://cards.scryfall.io/a/f.jpg'},
+          },
+          {
+            'name': 'Clue',
+            'type_line': 'Token Artifact — Clue',
+            'oracle_text': '{2}, Sacrifice this token: Draw a card.',
+            'image_uris': {'art_crop': 'https://cards.scryfall.io/a/c.jpg'},
+          },
+        ],
+      };
+
+      final arts = await TokenSearch(_FakeGateway([card])).search('clue');
+
+      expect(arts.map((a) => a.oracleText), [
+        '{2}, Sacrifice this token: Draw a card.',
+        '{2}, {T}, Sacrifice this token: You gain 3 life.',
+      ]);
+    });
+  });
 }
