@@ -6,7 +6,8 @@ plugins {
 
 android {
     namespace = "dev.thiebaultmateo.proxyforge"
-    compileSdk = flutter.compileSdkVersion
+    // EN-002 : reactive_ble_mobile exige compileSdk ≥ 37 (n'affecte pas minSdk).
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
