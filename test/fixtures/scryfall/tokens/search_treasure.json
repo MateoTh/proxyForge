@@ -1,0 +1,63 @@
+{
+  "object": "list",
+  "total_cards": 2,
+  "has_more": false,
+  "data": [
+    {
+      "object": "card",
+      "id": "d1892b78-7663-4cbd-a732-9a4b0b18d4c8",
+      "oracle_id": "3c549374-6c37-42e0-8d88-a8555d46732d",
+      "name": "Treasure",
+      "layout": "token",
+      "type_line": "Token Artifact — Treasure",
+      "oracle_text": "{T}, Sacrifice this token: Add one mana of any color.",
+      "set": "thob",
+      "collector_number": "13",
+      "artist": "Kamila Szutenberg",
+      "illustration_id": "1cdd9f03-1e5b-4461-ae71-d637d0307220",
+      "image_uris": {
+        "small": "https://cards.scryfall.io/small/front/d/1/d1892b78-7663-4cbd-a732-9a4b0b18d4c8.jpg?1785498054",
+        "normal": "https://cards.scryfall.io/normal/front/d/1/d1892b78-7663-4cbd-a732-9a4b0b18d4c8.jpg?1785498054",
+        "large": "https://cards.scryfall.io/large/front/d/1/d1892b78-7663-4cbd-a732-9a4b0b18d4c8.jpg?1785498054",
+        "png": "https://cards.scryfall.io/png/front/d/1/d1892b78-7663-4cbd-a732-9a4b0b18d4c8.png?1785498054",
+        "art_crop": "https://cards.scryfall.io/art_crop/front/d/1/d1892b78-7663-4cbd-a732-9a4b0b18d4c8.jpg?1785498054",
+        "border_crop": "https://cards.scryfall.io/border_crop/front/d/1/d1892b78-7663-4cbd-a732-9a4b0b18d4c8.jpg?1785498054",
+        "thumb": "https://cards.scryfall.io/thumb/front/d/1/d1892b78-7663-4cbd-a732-9a4b0b18d4c8.webp?1785498054",
+        "grid": "https://cards.scryfall.io/grid/front/d/1/d1892b78-7663-4cbd-a732-9a4b0b18d4c8.webp?1785498054",
+        "display": "https://cards.scryfall.io/display/front/d/1/d1892b78-7663-4cbd-a732-9a4b0b18d4c8.webp?1785498054",
+        "art": "https://cards.scryfall.io/art/front/d/1/d1892b78-7663-4cbd-a732-9a4b0b18d4c8.webp?1785498054",
+        "crop": "https://cards.scryfall.io/crop/front/d/1/d1892b78-7663-4cbd-a732-9a4b0b18d4c8.webp?1785498054"
+      },
+      "lang": "en",
+      "released_at": "2026-08-14"
+    },
+    {
+      "object": "card",
+      "id": "c6e096bb-ad9e-4a8b-8b42-26852fa32c1d",
+      "oracle_id": "3c549374-6c37-42e0-8d88-a8555d46732d",
+      "name": "Treasure",
+      "layout": "token",
+      "type_line": "Token Artifact — Treasure",
+      "oracle_text": "{T}, Sacrifice this token: Add one mana of any color.",
+      "set": "thob",
+      "collector_number": "12",
+      "artist": "Leonardo Santanna",
+      "illustration_id": "171db5e3-ed00-48a3-93bc-889d30214c29",
+      "image_uris": {
+        "small": "https://cards.scryfall.io/small/front/c/6/c6e096bb-ad9e-4a8b-8b42-26852fa32c1d.jpg?1783902770",
+        "normal": "https://cards.scryfall.io/normal/front/c/6/c6e096bb-ad9e-4a8b-8b42-26852fa32c1d.jpg?1783902770",
+        "large": "https://cards.scryfall.io/large/front/c/6/c6e096bb-ad9e-4a8b-8b42-26852fa32c1d.jpg?1783902770",
+        "png": "https://cards.scryfall.io/png/front/c/6/c6e096bb-ad9e-4a8b-8b42-26852fa32c1d.png?1783902770",
+        "art_crop": "https://cards.scryfall.io/art_crop/front/c/6/c6e096bb-ad9e-4a8b-8b42-26852fa32c1d.jpg?1783902770",
+        "border_crop": "https://cards.scryfall.io/border_crop/front/c/6/c6e096bb-ad9e-4a8b-8b42-26852fa32c1d.jpg?1783902770",
+        "thumb": "https://cards.scryfall.io/thumb/front/c/6/c6e096bb-ad9e-4a8b-8b42-26852fa32c1d.webp?1783902770",
+        "grid": "https://cards.scryfall.io/grid/front/c/6/c6e096bb-ad9e-4a8b-8b42-26852fa32c1d.webp?1783902770",
+        "display": "https://cards.scryfall.io/display/front/c/6/c6e096bb-ad9e-4a8b-8b42-26852fa32c1d.webp?1783902770",
+        "art": "https://cards.scryfall.io/art/front/c/6/c6e096bb-ad9e-4a8b-8b42-26852fa32c1d.webp?1783902770",
+        "crop": "https://cards.scryfall.io/crop/front/c/6/c6e096bb-ad9e-4a8b-8b42-26852fa32c1d.webp?1783902770"
+      },
+      "lang": "en",
+      "released_at": "2026-08-14"
+    }
+  ]
+}
