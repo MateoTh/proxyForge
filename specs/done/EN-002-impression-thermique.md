@@ -1,7 +1,7 @@
 ---
 id: EN-002
 title: "Moteur d'impression de jetons sur mini imprimante thermique BLE"
-status: approved
+status: done
 priority: medium
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -9,9 +9,9 @@ depends_on: [EN-001, FT-048]
 created: 2026-10-06
 updated: 2026-10-06
 started: 2026-10-06
-completed:
+completed: 2026-10-06
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P7
 ---
 
 # EN-002 : Moteur d'impression de jetons (thermique BLE)
@@ -72,45 +72,45 @@ l'adaptateur `flutter_reactive_ble`, fin et non testé (dette explicite).
 
 ## Critères d'acceptation
 
-- [ ] AC-1 Recherche (domaine) — `TokenSearch.search(q)` renvoie des
+- [x] AC-1 Recherche (domaine) — `TokenSearch.search(q)` renvoie des
   `TokenArt` (nom, ligne de type, F/E éventuelles, set, numéro, artiste,
   URL `art_crop`) selon les variantes ci-dessus : une requête vide n'appelle
   pas le port ; Goblin passe devant Goblin Army pour « goblin » ; un jeton
   double face donne deux candidats ; une carte sans `art_crop` est ignorée.
-- [ ] AC-2 Recherche (data) — `HttpScryfallGateway.searchTokens(q)` appelle
+- [x] AC-2 Recherche (data) — `HttpScryfallGateway.searchTokens(q)` appelle
   `GET /cards/search` avec `q=(t:token or t:emblem) name:"<q>"`,
   `unique=art`, `order=released`, `dir=desc`, User-Agent et cadence
   partagés (`ScryfallThrottle`) ; 404 → `[]` ; autre 4xx → `ScryfallError` ;
   guillemets de la requête retirés.
-- [ ] AC-3 Tramage et texte (domaine) — `dither(luma, w, h, mode)` produit
+- [x] AC-3 Tramage et texte (domaine) — `dither(luma, w, h, mode)` produit
   un `MonoBitmap` : blanc pur → aucun point, noir pur → tous les points, gris
   50 % → entre 40 et 60 % de points (Floyd-Steinberg), Atkinson plus clair
   que Floyd-Steinberg sur gris clair (200) ; `ticketText` translittère selon la
   table.
-- [ ] AC-4 Ticket (data) — `ImageTicketComposer.compose(art, bytes)` rend un
+- [x] AC-4 Ticket (data) — `ImageTicketComposer.compose(art, bytes)` rend un
   `MonoBitmap` de **384** points de large : cadre de 2 points noir,
   illustration tramée pleine largeur intérieure (364 points, rapport
   conservé), nom en grand (48 px, repli 24 px puis troncature `...`), ligne de
   type (24 px, repli 14 px puis troncature), F/E à droite en 48 px si
   présentes — sans F/E le ticket est plus court ; illustration illisible →
   `TicketFailure`.
-- [ ] AC-5 Protocole (domaine) — `CatPrinterProtocol` : trame
+- [x] AC-5 Protocole (domaine) — `CatPrinterProtocol` : trame
   `51 78 cmd 00 len_lo len_hi data crc8 FF`, CRC-8 (poly `0x07`) égal aux six
   vecteurs de `PROTOCOLE.md` ; `encode(bitmap, settings)` émet la séquence
   de `PROTOCOLE.md` (une trame `A2` de 48 octets par ligne, bit 0 = pixel de
   gauche, 1 = noir ; énergie selon la densité ; avance finale, 80 points par
   défaut) ; un bitmap d'une autre largeur que 384 est refusé.
-- [ ] AC-6 Envoi (domaine) — `ThermalPrintJob.run(bytes, connexion)` découpe
+- [x] AC-6 Envoi (domaine) — `ThermalPrintJob.run(bytes, connexion)` découpe
   en paquets de `connexion.maxChunk` octets, attend `chunkDelay` (horloge
   injectée) entre deux, émet `PrintProgress(envoyés, total)` puis
   `PrintCompleted` ; une notification pause suspend l'envoi jusqu'à la
   reprise ; pause > 15 s → `PrinterFailure(stalled)` ; erreur d'écriture →
   `writeFailed` ; déconnexion → `disconnected` ; la connexion est toujours
   fermée.
-- [ ] AC-7 Famille (domaine) — `PrinterFamily.classify(nom, services)` selon
+- [x] AC-7 Famille (domaine) — `PrinterFamily.classify(nom, services)` selon
   la table des variantes (casse ignorée sur le nom et les UUID, forme
   courte `ae30` ou longue acceptées).
-- [ ] AC-8 Plateformes — dépendance `flutter_reactive_ble` déclarée ;
+- [x] AC-8 Plateformes — dépendance `flutter_reactive_ble` déclarée ;
   `ios/Runner/Info.plist` porte `NSBluetoothAlwaysUsageDescription` ;
   `android/app/src/main/AndroidManifest.xml` déclare `BLUETOOTH_SCAN`
   (`neverForLocation`), `BLUETOOTH_CONNECT`, et `BLUETOOTH`,
@@ -217,19 +217,27 @@ vérification sur appareil à réception.
 | Date | Décision | Impacts |
 |------|----------|---------|
 | 2026-10-06 | `flutter_blue_plus` (accord initial, présenté à tort comme BSD-3) abandonné : la 2.x est sous licence maison (payante en usage commercial) et **envoie une télémétrie à la compilation** — contraire à « Scryfall seul ». Remplacé par `flutter_reactive_ble` (BSD-3), accord du 2026-10-06 | AC-8, adaptateur `ReactiveBlePrinterLink` |
+| 2026-10-06 | `compileSdk` Android porté à ≥ 37 (exigence AAR de `reactive_ble_mobile`) | `android/app/build.gradle.kts`, minSdk inchangé |
 | 2026-10-06 | Codé sans l'appareil ; énergie, cadence, ordre des bits et famille **provisoires** | à reprendre à réception (`PROTOCOLE.md` § À vérifier) |
 
 ## Validation finale
 
-- [ ] `flutter analyze`
-- [ ] `flutter test`
-- [ ] Docs synchronisées (`agents/architecture/overview.md`)
+- [x] `flutter analyze` — `No issues found!`
+- [x] `flutter test` — `+785 -1` ; seul échec `process_upscale_runner_test.dart:
+  AC-7 - Kill` (timeout 30 s), **préexistant** : il échoue aussi sans les
+  changements d'EN-002 (vérifié par `git stash`), déjà signalé en FT-069.
+  Fichiers EN-002 seuls : `+63`, tous verts.
+- [x] Builds : `flutter build macos --debug`, `flutter build ios --simulator
+  --debug`, `flutter build apk --debug` (après `compileSdk ≥ 37`).
+- [x] Docs synchronisées (`agents/architecture/overview.md`)
+- [x] Preuve AC-4 : aperçus réels (Scryfall) `refs/impression-thermique/
+  apercu-goblin.png`, `apercu-treasure.png`, `apercu-elf-warrior.png`.
 
 ### Verdicts QA
 
 | Date | Verdict | Notes |
 |------|---------|-------|
-| | | |
+| 2026-10-06 | GO | 8/8 AC. Réserve assumée : sans appareil, `ReactiveBlePrinterLink` et les valeurs provisoires (énergie, cadence, ordre des bits, famille) restent à valider à réception — `PROTOCOLE.md` § À vérifier. |
 
 ## Hors scope
 
