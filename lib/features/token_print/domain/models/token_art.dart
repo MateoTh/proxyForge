@@ -33,6 +33,9 @@ class TokenArt extends Equatable {
 
   bool get hasPowerToughness => power != null && toughness != null;
 
+  /// Identité dans une série (FT-071) : impression + face.
+  String get key => '$set-$number-$name';
+
   @override
   List<Object?> get props => [
     name,

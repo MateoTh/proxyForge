@@ -198,6 +198,7 @@ Feature: Jetons thermiques, série
 
 | Date | Décision abandonnée | Nouvelle décision | Impacts resynchronisés |
 |------|---------------------|-------------------|------------------------|
+| 2026-10-07 | « HOB 13 » de l'aperçu (donnée du prompt) | code Scryfall en capitales, comme la grille de la maquette (`THOB 13`, `TECL 6`) | contrat UI (code = `SET NUMÉRO`) |
 | 2026-10-07 | — | État d'échec de l'aperçu absent de la maquette : « Illustration indisponible » + « Réessayer » dans le cadre du ticket | contrat UI |
 
 ## Validation finale

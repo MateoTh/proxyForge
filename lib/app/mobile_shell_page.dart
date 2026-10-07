@@ -5,13 +5,13 @@ import '../features/forge/domain/ports/page_renderer.dart';
 import '../features/forge/presentation/cubit/forge_cubit.dart';
 import '../features/forge/presentation/cubit/forge_state.dart';
 import '../features/forge/presentation/mobile/mobile_forge_page.dart';
-import '../features/forge/presentation/mobile/widgets/mobile_top_bar.dart';
 import '../features/forge/presentation/theme/forge_colors.dart';
+import '../features/forge/presentation/widgets/card_tile.dart'
+    show ThumbnailImage;
 import '../features/token_print/presentation/cubit/token_print_cubit.dart';
 import '../features/token_print/presentation/cubit/token_print_state.dart';
 import '../features/token_print/presentation/mobile/screens/mobile_welcome_screen.dart';
-import '../features/token_print/presentation/mobile/token_print_formats.dart';
-import '../features/token_print/presentation/mobile/token_print_keys.dart';
+import '../features/token_print/presentation/mobile/token_print_page.dart';
 
 /// Section de l'app mobile ouverte depuis l'Accueil (FT-070).
 enum MobileSection { home, deck, tokens }
@@ -21,9 +21,19 @@ enum MobileSection { home, deck, tokens }
 /// jetons thermiques. Les Réglages ouverts depuis l'Accueil sont ceux de
 /// la forge ; leur fermeture rend l'Accueil.
 class MobileShellPage extends StatefulWidget {
-  const MobileShellPage({super.key, this.pageRenderer});
+  const MobileShellPage({
+    super.key,
+    this.pageRenderer,
+    this.thumbnailImage = _networkThumbnail,
+  });
 
   final PageRenderer? pageRenderer;
+
+  /// Illustrations Scryfall des jetons (FT-071) ; injectable pour les tests.
+  final ThumbnailImage thumbnailImage;
+
+  static ImageProvider _networkThumbnail(Uri url) =>
+      NetworkImage(url.toString());
 
   @override
   State<MobileShellPage> createState() => _MobileShellPageState();
@@ -35,7 +45,8 @@ class _MobileShellPageState extends State<MobileShellPage> {
   void _go(MobileSection section) => setState(() => _section = section);
 
   /// Le retour système revient à l'Accueil depuis le Repos (et l'erreur
-  /// bloquante, même écran) ou la coquille ; ailleurs, comportement actuel.
+  /// bloquante, même écran) ou les jetons — après avoir fermé aperçu, bande
+  /// ou recherche (FT-071) ; ailleurs, comportement actuel.
   bool _backGoesHome(ForgeState forge) => switch (_section) {
     MobileSection.home => false,
     MobileSection.tokens => true,
@@ -51,7 +62,12 @@ class _MobileShellPageState extends State<MobileShellPage> {
     return PopScope(
       canPop: !goesHome,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && goesHome) _go(MobileSection.home);
+        if (didPop || !goesHome) return;
+        if (_section == MobileSection.tokens &&
+            context.read<TokenPrintCubit>().back()) {
+          return;
+        }
+        _go(MobileSection.home);
       },
       child: switch (_section) {
         MobileSection.home when !forge.settingsOpen => _home(context),
@@ -61,8 +77,9 @@ class _MobileShellPageState extends State<MobileShellPage> {
               ? () => _go(MobileSection.home)
               : null,
         ),
-        MobileSection.tokens => _TokensShell(
-          onBack: () => _go(MobileSection.home),
+        MobileSection.tokens => TokenPrintPage(
+          thumbnailImage: widget.thumbnailImage,
+          onHome: () => _go(MobileSection.home),
         ),
       },
     );
@@ -81,36 +98,6 @@ class _MobileShellPageState extends State<MobileShellPage> {
             onTokens: () => _go(MobileSection.tokens),
             onSettings: context.read<ForgeCubit>().openSettings,
           ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Coquille **technique** de « Jetons thermiques » (FT-070) : barre seule,
-/// remplacée par l'écran de FT-071.
-class _TokensShell extends StatelessWidget {
-  const _TokensShell({required this.onBack});
-
-  final VoidCallback onBack;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = ForgeColors.of(context);
-    return Scaffold(
-      key: TokenPrintKeys.tokensShell,
-      backgroundColor: c.bg,
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            MobileTopBar(
-              onSettings: null,
-              onBack: onBack,
-              title: tokensFlowTitle,
-              showSettings: false,
-            ),
-          ],
         ),
       ),
     );

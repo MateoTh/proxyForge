@@ -67,7 +67,7 @@ class MobileTopBar extends StatelessWidget {
                   icon: Icon(Icons.chevron_left, size: 26, color: c.prt),
                 ),
               ),
-              Flexible(
+              Expanded(
                 child: Text(
                   title ?? '',
                   overflow: TextOverflow.ellipsis,
@@ -75,7 +75,7 @@ class MobileTopBar extends StatelessWidget {
                 ),
               ),
             ],
-            const Spacer(),
+            if (back == null) const Spacer(),
             if (showSettings)
               SizedBox.square(
                 dimension: 44,

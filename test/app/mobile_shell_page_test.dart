@@ -168,6 +168,9 @@ void main() {
       await tester.pump();
 
       expect(find.byKey(TokenPrintKeys.tokensScreen), findsOneWidget);
+      // Le titre prend toute la place entre le chevron et l'engrenage.
+      final title = tester.getRect(find.text('Jetons thermiques'));
+      expect(title.width, greaterThan(200));
       expect(find.byKey(TokenPrintKeys.searchField), findsOneWidget);
       expect(find.text('Jetons thermiques'), findsOneWidget);
       expect(find.byKey(MobileKeys.homeBack), findsOneWidget);

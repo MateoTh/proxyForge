@@ -25,7 +25,10 @@ import '../features/forge/domain/no_engine_locator.dart';
 import '../features/forge/domain/scryfall_resolver.dart';
 import '../features/forge/domain/scryfall_token_resolver.dart';
 import '../features/forge/presentation/cubit/forge_cubit.dart';
+import '../features/token_print/data/http_art_fetcher.dart';
+import '../features/token_print/data/image_ticket_composer.dart';
 import '../features/token_print/data/json_token_print_prefs_store.dart';
+import '../features/token_print/domain/token_search.dart';
 import '../features/token_print/presentation/cubit/token_print_cubit.dart';
 import 'mobile_defaults.dart';
 
@@ -96,13 +99,18 @@ Future<ForgeCubit> buildMobileForgeCubit() async {
   );
 }
 
-/// Impression thermique de jetons (FT-070) : préférences dans le dossier de
-/// support de l'app (imprimante associée, noirceur).
+/// Impression thermique de jetons : préférences dans le dossier de support
+/// de l'app (FT-070) ; recherche Scryfall, illustrations et composition du
+/// ticket en isolate (FT-071).
 Future<TokenPrintCubit> buildTokenPrintCubit() async {
   final support = await getApplicationSupportDirectory();
+  final client = http.Client();
   return TokenPrintCubit(
     prefsStore: JsonTokenPrintPrefsStore(
       File(p.join(support.path, 'token_print.json')),
     ),
+    tokenSearch: TokenSearch(HttpScryfallGateway(client: client)),
+    fetcher: HttpArtFetcher(client: client),
+    composer: const ImageTicketComposer(),
   );
 }

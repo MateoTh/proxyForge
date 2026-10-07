@@ -7,6 +7,9 @@ import '../models/token_art.dart';
 /// Lève `TicketFailure` si l'illustration est illisible.
 abstract interface class TicketComposer {
   Future<MonoBitmap> compose(TokenArt art, Uint8List artBytes);
+
+  /// Aperçu PNG noir sur blanc d'un ticket ou d'une bande (FT-071).
+  Future<Uint8List> png(MonoBitmap bitmap);
 }
 
 class TicketFailure implements Exception {

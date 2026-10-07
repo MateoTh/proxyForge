@@ -102,7 +102,7 @@ class TokenPrintHarness {
 
   TokenPrintCubit build() => TokenPrintCubit(
     prefsStore: prefsStore,
-    search: TokenSearch(gateway),
+    tokenSearch: TokenSearch(gateway),
     fetcher: fetcher,
     composer: composer,
   );

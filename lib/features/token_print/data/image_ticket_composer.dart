@@ -1,3 +1,4 @@
+import 'dart:isolate';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
@@ -96,8 +97,21 @@ class ImageTicketComposer implements TicketComposer {
     );
   }
 
+  /// Hors du fil d'interface (FT-071 AC-6) : décodage, tramage et texte
+  /// prennent quelques centaines de millisecondes.
   @override
-  Future<MonoBitmap> compose(TokenArt art, Uint8List artBytes) async {
+  Future<MonoBitmap> compose(TokenArt art, Uint8List artBytes) {
+    final mode = this.mode;
+    return Isolate.run(
+      () => ImageTicketComposer(mode: mode).composeSync(art, artBytes),
+    );
+  }
+
+  @override
+  Future<Uint8List> png(MonoBitmap bitmap) => Isolate.run(() => toPng(bitmap));
+
+  /// Calcul direct de [compose], sur le fil appelant.
+  MonoBitmap composeSync(TokenArt art, Uint8List artBytes) {
     final decoded = _decode(artBytes);
     final l = layoutOf(art);
     final artMono = _ditheredArt(decoded, l.artHeight);

@@ -227,7 +227,7 @@ void main() {
       final ticket = tester.getSize(find.byKey(TokenPrintKeys.previewTicket));
       expect(ticket.width, 204);
       expect(ticket.height, closeTo(204 * 536 / 384, 0.5));
-      expect(find.text('HOB 13'), findsWidgets);
+      expect(find.text('THOB 13'), findsWidgets);
       expect(find.text('Quantité'), findsOneWidget);
       expect(find.text('Ajouter à la série'), findsOneWidget);
       expect(find.text('Imprimer maintenant'), findsOneWidget);
