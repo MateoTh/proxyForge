@@ -185,4 +185,19 @@ void main() {
       expect(png.getPixel(5, 5).r, 255);
     });
   });
+
+  group('FT-071 AC-6 — isolate', () {
+    test(
+      'AC-6 - compose and png in an isolate equal the direct path',
+      () async {
+        final token = _treasure();
+
+        final viaIsolate = await composer.compose(token, art);
+        final direct = composer.composeSync(token, art);
+
+        expect(viaIsolate.pixels, direct.pixels);
+        expect(await composer.png(direct), ImageTicketComposer.toPng(direct));
+      },
+    );
+  });
 }

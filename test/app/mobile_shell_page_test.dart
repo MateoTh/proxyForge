@@ -21,8 +21,8 @@ import 'package:proxyforge/features/token_print/presentation/cubit/token_print_c
 import 'package:proxyforge/features/token_print/presentation/mobile/token_print_keys.dart';
 
 import '../support/forge_fakes.dart';
-import '../features/token_print/presentation/token_print_cubit_test.dart'
-    show FakePrefsStore;
+import '../support/images.dart';
+import '../support/token_print_fakes.dart';
 
 class MockForgeCubit extends MockCubit<ForgeState> implements ForgeCubit {}
 
@@ -65,7 +65,7 @@ void main() {
     tester.view.physicalSize = _phone;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final tokens = TokenPrintCubit(prefsStore: FakePrefsStore(prefs));
+    final tokens = TokenPrintHarness(prefs: prefs).build();
     await tokens.start();
     await tester.pumpWidget(
       MaterialApp(
@@ -75,7 +75,7 @@ void main() {
             BlocProvider<ForgeCubit>.value(value: forge),
             BlocProvider<TokenPrintCubit>.value(value: tokens),
           ],
-          child: const MobileShellPage(),
+          child: const MobileShellPage(thumbnailImage: fakeThumbnail),
         ),
       ),
     );
@@ -159,13 +159,16 @@ void main() {
       expect(find.byType(MobileHomeScreen), findsOneWidget);
     });
 
-    testWidgets('AC-3 - tokens entry opens the feature shell', (tester) async {
+    testWidgets('AC-3 - tokens entry opens the tokens screen (FT-071)', (
+      tester,
+    ) async {
       await pump(tester);
 
       await tester.tap(find.byKey(TokenPrintKeys.tokensEntry));
       await tester.pump();
 
-      expect(find.byKey(TokenPrintKeys.tokensShell), findsOneWidget);
+      expect(find.byKey(TokenPrintKeys.tokensScreen), findsOneWidget);
+      expect(find.byKey(TokenPrintKeys.searchField), findsOneWidget);
       expect(find.text('Jetons thermiques'), findsOneWidget);
       expect(find.byKey(MobileKeys.homeBack), findsOneWidget);
     });
