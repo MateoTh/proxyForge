@@ -66,6 +66,14 @@ envoie une télémétrie à la compilation). Codé **sans l'appareil** :
 
 ## Mobile (EN-001, branche `ft/mobile`)
 
+**Accueil (FT-070).** Le mobile monte `MobileShellPage` (`lib/app/`) : un
+Accueil à deux entrées, « Proxies d'un deck » (la `MobileForgePage`
+existante, dont le Repos gagne un chevron retour) et « Jetons thermiques »
+(feature `token_print`, `TokenPrintCubit`). Les Réglages ouverts depuis
+l'Accueil sont ceux de la forge. L'imprimante associée et la noirceur sont
+les **seuls réglages persistés** de l'app : `token_print.json` dans le
+dossier de support (`JsonTokenPrintPrefsStore`).
+
 Même base de code pour iOS et Android. **Pas d'upscale** (le moteur ne tourne
 pas sur un téléphone) : la racine mobile force `skipUpscale`
 (`UpscaleSkipReason.skippedByUser`, FT-043), déclare le moteur indisponible

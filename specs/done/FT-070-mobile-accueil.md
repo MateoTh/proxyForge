@@ -1,7 +1,7 @@
 ---
 id: FT-070
 title: "Mobile : écran d'accueil (Proxies d'un deck / Jetons thermiques) et retour depuis Repos"
-status: approved
+status: done
 priority: medium
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -9,9 +9,9 @@ depends_on: [EN-001, EN-003]
 created: 2026-10-07
 updated: 2026-10-07
 started: 2026-10-07
-completed:
+completed: 2026-10-07
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P7
 ---
 
 # FT-070 : Accueil mobile
@@ -98,20 +98,20 @@ l'imprimante associée, lue dans les préférences persistées.
 
 ## Critères d'acceptation
 
-- [ ] AC-1 Préférences (domaine + data) — `JsonTokenPrintPrefsStore`
+- [x] AC-1 Préférences (domaine + data) — `JsonTokenPrintPrefsStore`
   relit ce qu'il a écrit (`printer` id + nom, `density`) ; fichier absent,
   illisible, JSON invalide ou densité inconnue → `TokenPrintPrefs()` par
   défaut (aucune imprimante, `normal`) ; l'écriture passe par un `.part`
   renommé.
-- [ ] AC-2 Cubit — `TokenPrintCubit.start()` charge les préférences dans
+- [x] AC-2 Cubit — `TokenPrintCubit.start()` charge les préférences dans
   l'état (`prefsLoaded`).
-- [ ] AC-3 Accueil (présentation) — au lancement mobile, l'Accueil est
+- [x] AC-3 Accueil (présentation) — au lancement mobile, l'Accueil est
   affiché avec la copy et la géométrie du contrat ; ligne d'état
   « GB03 · dernière utilisée » avec imprimante, « Aucune imprimante
   associée » sinon ; « Proxies d'un deck » ouvre le Repos ; « Jetons
   thermiques » ouvre la coquille ; l'engrenage ouvre les Réglages, et leur
   fermeture rend l'Accueil.
-- [ ] AC-4 Repos avec retour — sur le Repos ouvert depuis l'Accueil, la
+- [x] AC-4 Repos avec retour — sur le Repos ouvert depuis l'Accueil, la
   barre montre le chevron et « Proxies d'un deck » ; le chevron, comme le
   retour système, rend l'Accueil ; la coquille Jetons thermiques fait de
   même.
@@ -180,15 +180,19 @@ Feature: Accueil mobile
 
 ## Validation finale
 
-- [ ] `flutter analyze`
-- [ ] `flutter test`
-- [ ] Docs synchronisées (`agents/architecture/overview.md`)
+- [x] `flutter analyze` — `No issues found!`
+- [x] `flutter test` — `+822 -1` ; seul échec `process_upscale_runner_test.dart:
+  AC-7 - Kill`, préexistant (voir EN-002).
+- [x] Docs synchronisées (`agents/architecture/overview.md`)
+- [x] Simulateur iOS (iPhone 17) : Accueil (« Aucune imprimante associée »),
+  « Proxies d'un deck » → Repos avec chevron, chevron → Accueil ; capture
+  `refs/impression-thermique/preuve-ft070-accueil.png`.
 
 ### Verdicts QA
 
 | Date | Verdict | Notes |
 |------|---------|-------|
-| | | |
+| 2026-10-07 | GO | 4/4 AC. Ligne d'état avec imprimante non vue sur appareil (aucune associée tant que FT-072 n'existe pas) ; couverte par les tests. |
 
 ## Hors scope
 
