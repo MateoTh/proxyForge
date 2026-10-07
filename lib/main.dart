@@ -3,15 +3,17 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'app/app.dart';
 import 'app/app_info.dart';
 import 'app/composition_root.dart';
 import 'app/licenses.dart';
 import 'app/mobile_composition_root.dart';
+import 'app/mobile_shell_page.dart';
 import 'app/platform.dart';
 import 'features/forge/data/image_page_renderer.dart';
-import 'features/forge/presentation/mobile/mobile_forge_page.dart';
+import 'features/token_print/presentation/cubit/token_print_cubit.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -25,11 +27,17 @@ Future<void> main() async {
   if (isMobilePlatform(defaultTargetPlatform)) {
     final cubit = await buildMobileForgeCubit();
     unawaited(cubit.start());
+    // FT-070 : l'Accueil oriente vers la decklist ou les jetons thermiques.
+    final tokens = await buildTokenPrintCubit();
+    unawaited(tokens.start());
     runApp(
       ProxyforgeApp(
         cubit: cubit,
-        // FT-046 : vignettes des pages rendues depuis le plan, en isolate.
-        home: const MobileForgePage(pageRenderer: ImagePageRenderer()),
+        home: BlocProvider<TokenPrintCubit>.value(
+          value: tokens,
+          // FT-046 : vignettes des pages rendues depuis le plan, en isolate.
+          child: const MobileShellPage(pageRenderer: ImagePageRenderer()),
+        ),
       ),
     );
     return;

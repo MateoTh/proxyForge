@@ -23,6 +23,7 @@ class MobileForgePage extends StatelessWidget {
     super.key,
     this.thumbnailImage = _networkThumbnail,
     this.pageRenderer,
+    this.onHome,
   });
 
   /// Vignettes de l'Aperçu (CDN Scryfall) ; injectable pour les tests.
@@ -30,6 +31,9 @@ class MobileForgePage extends StatelessWidget {
 
   /// Rendu des pages à Terminé (FT-046) ; `null` : squelettes seuls.
   final PageRenderer? pageRenderer;
+
+  /// FT-070 : retour du Repos vers l'Accueil ; `null` : pas d'Accueil.
+  final VoidCallback? onHome;
 
   static ImageProvider _networkThumbnail(Uri url) =>
       NetworkImage(url.toString());
@@ -79,6 +83,7 @@ class MobileForgePage extends StatelessWidget {
           onPreview: cubit.openPreview,
           onSettings: cubit.openSettings,
           onRetry: cubit.retry,
+          onHome: onHome,
           // FT-048 : la ligne Jetons ouvre l'écran Jetons (autonome, FT-049).
           onTokens: () => cubit.openPreview(tokens: true),
         );

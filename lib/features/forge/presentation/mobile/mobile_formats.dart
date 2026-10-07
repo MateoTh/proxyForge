@@ -276,3 +276,9 @@ String cacheSummary(CacheStats? cache) {
       : '${cache.imageCount} images';
   return '${formatBytes(cache.bytes)} · $images';
 }
+
+// --- Accueil (FT-070, maquette refs/impression-thermique rangée 1) ----------
+
+/// Titre de l'entrée d'Accueil et de la barre du Repos ouvert depuis elle.
+const String deckFlowTitle = "Proxies d'un deck";
+const String deckFlowSubtitle = 'Decklist → PDF à imprimer';

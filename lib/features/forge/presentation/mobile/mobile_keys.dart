@@ -10,6 +10,9 @@ abstract final class MobileKeys {
   static const pasteButton = Key('mobile.paste');
   static const forgeButton = Key('mobile.forge');
   static const settingsButton = Key('mobile.settings');
+
+  /// FT-070 : chevron retour vers l'Accueil (Repos, coquille Jetons).
+  static const homeBack = Key('mobile.homeBack');
   static const rowOutput = Key('mobile.row.output');
   static const rowBack = Key('mobile.row.back');
   static const rowTokens = Key('mobile.row.tokens');

@@ -27,6 +27,7 @@ class MobileHomeScreen extends StatefulWidget {
     required this.onRetry,
     required this.onTokens,
     required this.onPreview,
+    this.onHome,
   });
 
   final ForgeState state;
@@ -44,6 +45,10 @@ class MobileHomeScreen extends StatefulWidget {
 
   /// « Visualiser les cartes » (FT-049) : ouvre l'Aperçu.
   final VoidCallback onPreview;
+
+  /// FT-070 : retour vers l'Accueil (chevron + « Proxies d'un deck ») ;
+  /// `null` : barre marque + « proxyforge ».
+  final VoidCallback? onHome;
 
   @override
   State<MobileHomeScreen> createState() => _MobileHomeScreenState();
@@ -74,7 +79,11 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
     final failed = state.phase == ForgePhase.failed && failure != null;
     return Column(
       children: [
-        MobileTopBar(onSettings: widget.onSettings),
+        MobileTopBar(
+          onSettings: widget.onSettings,
+          onBack: widget.onHome,
+          title: deckFlowTitle,
+        ),
         Expanded(
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),

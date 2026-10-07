@@ -25,6 +25,8 @@ import '../features/forge/domain/no_engine_locator.dart';
 import '../features/forge/domain/scryfall_resolver.dart';
 import '../features/forge/domain/scryfall_token_resolver.dart';
 import '../features/forge/presentation/cubit/forge_cubit.dart';
+import '../features/token_print/data/json_token_print_prefs_store.dart';
+import '../features/token_print/presentation/cubit/token_print_cubit.dart';
 import 'mobile_defaults.dart';
 
 /// Câblage mobile (EN-001) : même pipeline que desktop, sans upscale.
@@ -90,6 +92,17 @@ Future<ForgeCubit> buildMobileForgeCubit() async {
     sharer: const SharePlusSharer(),
     initialSettings: mobileInitialSettings(
       p.join(documents.path, 'proxyforge'),
+    ),
+  );
+}
+
+/// Impression thermique de jetons (FT-070) : préférences dans le dossier de
+/// support de l'app (imprimante associée, noirceur).
+Future<TokenPrintCubit> buildTokenPrintCubit() async {
+  final support = await getApplicationSupportDirectory();
+  return TokenPrintCubit(
+    prefsStore: JsonTokenPrintPrefsStore(
+      File(p.join(support.path, 'token_print.json')),
     ),
   );
 }
