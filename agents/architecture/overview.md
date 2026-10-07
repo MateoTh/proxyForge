@@ -74,6 +74,13 @@ l'Accueil sont ceux de la forge. L'imprimante associée et la noirceur sont
 les **seuls réglages persistés** de l'app : `token_print.json` dans le
 dossier de support (`JsonTokenPrintPrefsStore`).
 
+**Jetons thermiques (FT-071).** `TokenPrintPage` : recherche Scryfall à la
+validation, grille d'illustrations, aperçu du ticket réel (feuille en
+`Stack`, comme `PrintingsSheet`), série en mémoire (`SeriesItem` garde le
+bitmap composé, clé `set-numéro-nom`), bande empilée. La composition du
+ticket et l'encodage PNG passent par `Isolate.run`. Bandeau imprimante,
+impression et réglages : FT-072.
+
 Même base de code pour iOS et Android. **Pas d'upscale** (le moteur ne tourne
 pas sur un téléphone) : la racine mobile force `skipUpscale`
 (`UpscaleSkipReason.skippedByUser`, FT-043), déclare le moteur indisponible

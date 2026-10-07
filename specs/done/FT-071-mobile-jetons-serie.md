@@ -1,7 +1,7 @@
 ---
 id: FT-071
 title: "Mobile : jetons thermiques — recherche, résultats, aperçu du ticket, série"
-status: approved
+status: done
 priority: medium
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -9,9 +9,9 @@ depends_on: [FT-070, EN-003]
 created: 2026-10-07
 updated: 2026-10-07
 started: 2026-10-07
-completed:
+completed: 2026-10-07
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P7
 ---
 
 # FT-071 : Jetons thermiques, recherche et série
@@ -107,29 +107,29 @@ voir la bande complète — chaque écran fidèle à la maquette.
 
 ## Critères d'acceptation
 
-- [ ] AC-1 Recherche (Cubit) — `search(q)` passe en `loading`, puis
+- [x] AC-1 Recherche (Cubit) — `search(q)` passe en `loading`, puis
   `done` avec les `TokenArt` de `TokenSearch`, ou `failed` sur
   `ScryfallError` ; `retrySearch()` relance ; `clearSearch()` revient à
   `idle` ; une requête vide efface ; une réponse arrivée après un
   changement de requête est ignorée.
-- [ ] AC-2 Aperçu (Cubit) — `openPreview(art)` passe en `loading`,
+- [x] AC-2 Aperçu (Cubit) — `openPreview(art)` passe en `loading`,
   télécharge l'`art_crop`, compose le ticket, passe en `ready` (bitmap +
   PNG) ou `failed` ; `retryPreview`, `closePreview`, `setPreviewQuantity`
   (1–99).
-- [ ] AC-3 Série (Cubit) — `addPreviewToSeries()` ajoute (ou additionne)
+- [x] AC-3 Série (Cubit) — `addPreviewToSeries()` ajoute (ou additionne)
   l'élément avec son bitmap, ferme l'aperçu et efface la recherche ;
   `setSeriesQuantity` (1–99), `removeFromSeries` ; `tokenCount` (jetons
   distincts) et `ticketCount` (somme des quantités).
-- [ ] AC-4 Bande (Cubit) — `openStrip()` empile les tickets de la série
+- [x] AC-4 Bande (Cubit) — `openStrip()` empile les tickets de la série
   (chaque bitmap répété selon sa quantité, `stackTickets`) et expose le PNG ;
   `closeStrip()`.
-- [ ] AC-5 Écran — copy, géométrie et états du contrat : série vide,
+- [x] AC-5 Écran — copy, géométrie et états du contrat : série vide,
   bandeau « Aucune imprimante », résultats (compteur, vignettes, type sans
   « Token »), chargement, aucun résultat, injoignable + Réessayer, aperçu
   (ticket, méta, quantité, Ajouter), série (en-tête, lignes, compteur,
   corbeille, balayage, pied « Imprimer la série — 12 jetons » + « ≈ 84 cm de
   papier »), bande ; retour système selon le contrat ; thème sombre.
-- [ ] AC-6 Composition hors du fil d'interface (data) —
+- [x] AC-6 Composition hors du fil d'interface (data) —
   `ImageTicketComposer.compose` et `png` s'exécutent dans un isolate
   (résultat identique au calcul direct).
 
@@ -203,15 +203,22 @@ Feature: Jetons thermiques, série
 
 ## Validation finale
 
-- [ ] `flutter analyze`
-- [ ] `flutter test`
-- [ ] Docs synchronisées (`agents/architecture/overview.md`)
+- [x] `flutter analyze` — `No issues found!`
+- [x] `flutter test` — suite verte (`+858` au dernier passage complet ;
+  `AC-7 - Kill` de `process_upscale_runner_test.dart` reste intermittent,
+  préexistant).
+- [x] Docs synchronisées (`agents/architecture/overview.md`)
+- [x] Simulateur iOS (iPhone 17), Scryfall réel : recherche « goblin »
+  (51 illustrations), aperçu du ticket composé, quantité 3, série, bande ;
+  captures `refs/impression-thermique/preuve-ft071-{resultats,apercu,serie,bande}.png`.
+  Corrigé en route : le titre de la barre avec retour était tronqué
+  (« Jetons thermiq... ») — il prend désormais toute la largeur (test ajouté).
 
 ### Verdicts QA
 
 | Date | Verdict | Notes |
 |------|---------|-------|
-| | | |
+| 2026-10-07 | GO | 6/6 AC. Impression, choix de l'imprimante et réglages volontairement inertes jusqu'à FT-072. |
 
 ## Hors scope
 
