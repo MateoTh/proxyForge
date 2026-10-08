@@ -27,6 +27,17 @@ void main() {
 
   Future<void> settle() => pumpEventQueue(times: 200);
 
+  /// Attend que l'envoi ait commencé (l'envoi n'écoute l'imprimante qu'à
+  /// partir de là : une notification plus précoce serait perdue).
+  Future<void> untilSending() async {
+    for (var i = 0; i < 50 && h.link.last.written.isEmpty; i++) {
+      await pumpEventQueue(times: 1);
+    }
+  }
+
+  const pause = [0x51, 0x78, 0xAE, 0x01, 0x01, 0x00, 0x10, 0x70, 0xFF];
+  const resume = [0x51, 0x78, 0xAE, 0x01, 0x01, 0x00, 0x00, 0x00, 0xFF];
+
   Future<void> build({TokenPrintPrefs prefs = const TokenPrintPrefs()}) async {
     h = TokenPrintHarness(prefs: prefs);
     cubit = h.build();
@@ -290,29 +301,10 @@ void main() {
       });
 
       await cubit.printSeries();
-      connection.notify.add(const [
-        0x51,
-        0x78,
-        0xAE,
-        0x01,
-        0x01,
-        0x00,
-        0x10,
-        0x70,
-        0xFF,
-      ]);
+      await untilSending();
+      connection.notify.add(pause);
       await settle();
-      connection.notify.add(const [
-        0x51,
-        0x78,
-        0xAE,
-        0x01,
-        0x01,
-        0x00,
-        0x00,
-        0x00,
-        0xFF,
-      ]);
+      connection.notify.add(resume);
       await settle();
       await sub.cancel();
 
@@ -346,17 +338,8 @@ void main() {
       final connection = h.link.last;
 
       await cubit.printSeries();
-      connection.notify.add(const [
-        0x51,
-        0x78,
-        0xAE,
-        0x01,
-        0x01,
-        0x00,
-        0x10,
-        0x70,
-        0xFF,
-      ]);
+      await untilSending();
+      connection.notify.add(pause);
       await settle();
       await cubit.cancelPrint();
 
@@ -415,17 +398,8 @@ void main() {
       await cubit.enterTokens();
 
       await cubit.printSeries();
-      h.link.last.notify.add(const [
-        0x51,
-        0x78,
-        0xAE,
-        0x01,
-        0x01,
-        0x00,
-        0x10,
-        0x70,
-        0xFF,
-      ]);
+      await untilSending();
+      h.link.last.notify.add(pause);
       await Future<void>.delayed(TokenPrintHarness.pauseTimeout * 3);
       await settle();
 
@@ -460,33 +434,14 @@ void main() {
       await addTreasure(1);
       await cubit.enterTokens();
       await cubit.printSeries();
-      h.link.last.notify.add(const [
-        0x51,
-        0x78,
-        0xAE,
-        0x01,
-        0x01,
-        0x00,
-        0x10,
-        0x70,
-        0xFF,
-      ]);
+      await untilSending();
+      h.link.last.notify.add(pause);
       await settle();
 
       expect(cubit.back(), isTrue);
       expect(cubit.state.print, isNotNull);
 
-      h.link.last.notify.add(const [
-        0x51,
-        0x78,
-        0xAE,
-        0x01,
-        0x01,
-        0x00,
-        0x00,
-        0x00,
-        0xFF,
-      ]);
+      h.link.last.notify.add(resume);
       await settle();
       expect(cubit.state.print!.status, PrintRunStatus.done);
       expect(cubit.back(), isTrue);

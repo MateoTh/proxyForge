@@ -17,6 +17,22 @@ class PrintProgress extends PrintEvent {
   List<Object?> get props => [sent, total];
 }
 
+/// L'imprimante a demandé une pause (`AE 10`, FT-072).
+class PrintPaused extends PrintEvent {
+  const PrintPaused();
+
+  @override
+  List<Object?> get props => const [];
+}
+
+/// L'imprimante a repris (`AE 00`, FT-072).
+class PrintResumed extends PrintEvent {
+  const PrintResumed();
+
+  @override
+  List<Object?> get props => const [];
+}
+
 /// Tous les octets sont partis.
 class PrintCompleted extends PrintEvent {
   const PrintCompleted();

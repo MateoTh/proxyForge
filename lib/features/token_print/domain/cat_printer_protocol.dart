@@ -13,6 +13,13 @@ abstract final class CatPrinterProtocol {
   static const int printWidth = 384;
   static const int bytesPerRow = printWidth ~/ 8;
 
+  /// Une trame `A2` : 6 octets d'en-tête, la ligne, CRC et fin (FT-072).
+  static const int rowFrameLength = 8 + bytesPerRow;
+
+  /// Préparation avant la première ligne (A3, A4, BD, AF, BE, A9, A6) ;
+  /// constante, l'énergie tenant toujours sur deux octets.
+  static const int headerLength = 9 + 9 + 9 + 10 + 9 + 9 + 19;
+
   static const String serviceUuid = '0000ae30-0000-1000-8000-00805f9b34fb';
   static const String writeUuid = '0000ae01-0000-1000-8000-00805f9b34fb';
   static const String notifyUuid = '0000ae02-0000-1000-8000-00805f9b34fb';
@@ -76,14 +83,7 @@ abstract final class CatPrinterProtocol {
         'must be $printWidth',
       );
     }
-    final out = BytesBuilder(copy: false)
-      ..add(frame(_deviceState, const [0x00]))
-      ..add(frame(_quality, const [0x32]))
-      ..add(frame(_speed, const [0x20]))
-      ..add(frame(_energy, _le16(settings.density.energy)))
-      ..add(frame(_mode, const [0x01]))
-      ..add(frame(_apply, const [0x00]))
-      ..add(frame(_lattice, _latticeStart));
+    final out = BytesBuilder(copy: false)..add(_header(settings));
     final row = Uint8List(bytesPerRow);
     for (var y = 0; y < bitmap.height; y++) {
       row.fillRange(0, bytesPerRow, 0);
@@ -92,11 +92,31 @@ abstract final class CatPrinterProtocol {
       }
       out.add(frame(_bitmapRow, row));
     }
-    out
-      ..add(frame(_lattice, _latticeEnd))
-      ..add(frame(_speed, const [0x08]))
-      ..add(feed(settings.feedAfter))
-      ..add(frame(_deviceState, const [0x00]));
+    out.add(abortTail(settings));
+    return out.takeBytes();
+  }
+
+  /// Fin d'impression (treillis fin, vitesse d'avance, avance, état) :
+  /// la queue de [encode], envoyée seule après une annulation (FT-072).
+  static Uint8List abortTail([
+    ThermalSettings settings = const ThermalSettings(),
+  ]) =>
+      (BytesBuilder(copy: false)
+            ..add(frame(_lattice, _latticeEnd))
+            ..add(frame(_speed, const [0x08]))
+            ..add(feed(settings.feedAfter))
+            ..add(frame(_deviceState, const [0x00])))
+          .takeBytes();
+
+  static Uint8List _header(ThermalSettings settings) {
+    final out = BytesBuilder(copy: false)
+      ..add(frame(_deviceState, const [0x00]))
+      ..add(frame(_quality, const [0x32]))
+      ..add(frame(_speed, const [0x20]))
+      ..add(frame(_energy, _le16(settings.density.energy)))
+      ..add(frame(_mode, const [0x01]))
+      ..add(frame(_apply, const [0x00]))
+      ..add(frame(_lattice, _latticeStart));
     return out.takeBytes();
   }
 
