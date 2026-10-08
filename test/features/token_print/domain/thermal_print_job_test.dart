@@ -44,33 +44,40 @@ void main() {
   const job = ThermalPrintJob();
 
   group('EN-002 AC-6 — envoi', () {
-    test('AC-6 - chunks, pacing, progress, completion, close', () {
-      fakeAsync((async) {
-        final link = _FakeConnection();
-        final events = <PrintEvent>[];
-        var done = false;
-        job
-            .run(_bytes(250), link)
-            .listen(events.add, onDone: () => done = true);
+    test(
+      'AC-6 - chunks, pacing, progress, completion (FT-072 : liaison gardée)',
+      () {
+        fakeAsync((async) {
+          final link = _FakeConnection();
+          final events = <PrintEvent>[];
+          var done = false;
+          job
+              .run(_bytes(250), link)
+              .listen(events.add, onDone: () => done = true);
 
-        async.flushMicrotasks();
-        expect(link.writes, hasLength(1));
-        async.elapse(ThermalPrintJob.defaultChunkDelay);
-        expect(link.writes, hasLength(2));
-        async.elapse(ThermalPrintJob.defaultChunkDelay);
+          async.flushMicrotasks();
+          expect(link.writes, hasLength(1));
+          async.elapse(ThermalPrintJob.defaultChunkDelay);
+          expect(link.writes, hasLength(2));
+          async.elapse(ThermalPrintJob.defaultChunkDelay);
 
-        expect(link.writes.map((w) => w.length), [100, 100, 50]);
-        expect(link.writes.expand((w) => w), _bytes(250));
-        expect(events, const [
-          PrintProgress(sent: 100, total: 250),
-          PrintProgress(sent: 200, total: 250),
-          PrintProgress(sent: 250, total: 250),
-          PrintCompleted(),
-        ]);
-        expect(done, isTrue);
-        expect(link.closed, isTrue);
-      });
-    });
+          expect(link.writes.map((w) => w.length), [100, 100, 50]);
+          expect(link.writes.expand((w) => w), _bytes(250));
+          expect(events, const [
+            PrintProgress(sent: 100, total: 250),
+            PrintProgress(sent: 200, total: 250),
+            PrintProgress(sent: 250, total: 250),
+            PrintCompleted(),
+          ]);
+          expect(done, isTrue);
+          expect(
+            link.closed,
+            isFalse,
+            reason: 'FT-072 : le Cubit garde la liaison',
+          );
+        });
+      },
+    );
 
     test('AC-6 - pause notification holds sending until resume', () {
       fakeAsync((async) {
@@ -87,6 +94,15 @@ void main() {
         async.elapse(const Duration(seconds: 1));
         expect(link.writes, hasLength(3));
         expect(events.last, const PrintCompleted());
+        // FT-072 AC-5 : la pause et la reprise sont signalées.
+        expect(events, const [
+          PrintProgress(sent: 100, total: 250),
+          PrintPaused(),
+          PrintResumed(),
+          PrintProgress(sent: 200, total: 250),
+          PrintProgress(sent: 250, total: 250),
+          PrintCompleted(),
+        ]);
       });
     });
 
@@ -104,7 +120,7 @@ void main() {
 
         expect(error, const PrinterFailure(PrinterFailureReason.stalled));
         expect(link.writes, hasLength(1));
-        expect(link.closed, isTrue);
+        expect(link.closed, isFalse);
       });
     });
 
@@ -119,7 +135,7 @@ void main() {
         async.flushMicrotasks();
 
         expect(error, const PrinterFailure(PrinterFailureReason.writeFailed));
-        expect(link.closed, isTrue);
+        expect(link.closed, isFalse);
       });
     });
 
@@ -137,7 +153,7 @@ void main() {
 
         expect(error, const PrinterFailure(PrinterFailureReason.disconnected));
         expect(link.writes, hasLength(1));
-        expect(link.closed, isTrue);
+        expect(link.closed, isFalse);
       });
     });
 

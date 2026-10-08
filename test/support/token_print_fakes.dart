@@ -5,10 +5,14 @@ import 'package:proxyforge/features/forge/domain/models/scryfall_error.dart';
 import 'package:proxyforge/features/token_print/domain/models/mono_bitmap.dart';
 import 'package:proxyforge/features/token_print/domain/models/token_art.dart';
 import 'package:proxyforge/features/token_print/domain/models/token_print_prefs.dart';
+import 'package:proxyforge/features/token_print/domain/models/print_event.dart';
 import 'package:proxyforge/features/token_print/domain/ports/art_fetcher.dart';
+import 'package:proxyforge/features/token_print/domain/ports/bluetooth_access.dart';
+import 'package:proxyforge/features/token_print/domain/ports/printer_link.dart';
 import 'package:proxyforge/features/token_print/domain/ports/ticket_composer.dart';
 import 'package:proxyforge/features/token_print/domain/ports/token_print_prefs_store.dart';
 import 'package:proxyforge/features/token_print/domain/ports/token_search_gateway.dart';
+import 'package:proxyforge/features/token_print/domain/thermal_print_job.dart';
 import 'package:proxyforge/features/token_print/domain/token_search.dart';
 import 'package:proxyforge/features/token_print/presentation/cubit/token_print_cubit.dart';
 
@@ -88,6 +92,111 @@ List<Map<String, Object?>> tokenFixture(String name) => [
 
 const scryfallDown = ScryfallNetworkError(attempts: 3, timeoutSeconds: 30);
 
+/// Accès Bluetooth : disponibilité choisie par le test, changements poussés.
+class FakeBluetoothAccess implements BluetoothAccess {
+  BluetoothAvailability availability = BluetoothAvailability.ready;
+  final changesController = StreamController<BluetoothAvailability>.broadcast();
+  var settingsOpened = 0;
+  var requests = 0;
+
+  @override
+  Future<BluetoothAvailability> request() async {
+    requests++;
+    return availability;
+  }
+
+  @override
+  Stream<BluetoothAvailability> get changes => changesController.stream;
+
+  @override
+  Future<void> openSettings() async => settingsOpened++;
+}
+
+/// Connexion : enregistre les octets ; [failAfter] lève
+/// `PrinterFailure(disconnected)` au premier paquet qui dépasse ce total.
+class FakePrinterConnection implements PrinterConnection {
+  FakePrinterConnection({this.maxChunk = 4096, this.failAfter});
+
+  @override
+  final int maxChunk;
+  int? failAfter;
+
+  final written = <int>[];
+  final notify = StreamController<List<int>>.broadcast();
+  final lost = Completer<void>();
+  var closed = false;
+
+  @override
+  Stream<List<int>> get notifications => notify.stream;
+
+  @override
+  Future<void> get disconnected => lost.future;
+
+  @override
+  Future<void> write(List<int> chunk) async {
+    final limit = failAfter;
+    if (limit != null && written.length + chunk.length > limit) {
+      if (!lost.isCompleted) lost.complete();
+      throw const PrinterFailure(PrinterFailureReason.disconnected);
+    }
+    written.addAll(chunk);
+  }
+
+  @override
+  Future<void> close() async {
+    closed = true;
+    if (!lost.isCompleted) lost.complete();
+  }
+}
+
+/// Lien BLE : appareils annoncés au scan (puis fin), connexions servies
+/// dans l'ordre de [connections], ou échec [connectError].
+class FakePrinterLink implements PrinterLink {
+  List<PrinterDevice> devices = const [
+    PrinterDevice(id: 'aa', name: 'GB03', serviceUuids: ['ae30'], rssi: -58),
+    PrinterDevice(id: 'bb', name: 'MXW01', rssi: -70),
+    PrinterDevice(id: 'cc', name: 'JBL Flip 5', rssi: -85),
+  ];
+  StreamController<List<PrinterDevice>>? scanController;
+  var holdScan = false;
+  Object? connectError;
+  final connections = <FakePrinterConnection>[];
+  final connected = <PrinterDevice>[];
+  var scans = 0;
+  var stops = 0;
+
+  FakePrinterConnection get last => connections.last;
+
+  @override
+  Stream<List<PrinterDevice>> scan({
+    Duration timeout = const Duration(seconds: 8),
+  }) {
+    scans++;
+    final c = StreamController<List<PrinterDevice>>();
+    scanController = c;
+    if (!holdScan) {
+      scheduleMicrotask(() {
+        if (devices.isNotEmpty) c.add(devices);
+        c.close();
+      });
+    }
+    return c.stream;
+  }
+
+  @override
+  Future<void> stopScan() async => stops++;
+
+  @override
+  Future<PrinterConnection> connect(PrinterDevice device) async {
+    connected.add(device);
+    final e = connectError;
+    if (e != null) throw e;
+    final c = FakePrinterConnection();
+    connections.add(c);
+    return c;
+  }
+}
+
 class TokenPrintHarness {
   TokenPrintHarness({TokenPrintPrefs prefs = const TokenPrintPrefs()})
     : prefsStore = FakePrefsStore(prefs) {
@@ -100,10 +209,22 @@ class TokenPrintHarness {
   final fetcher = FakeArtFetcher();
   final composer = FakeTicketComposer();
 
+  /// Pause au-delà de laquelle l'imprimante est « bloquée » (réduit).
+  static const pauseTimeout = Duration(milliseconds: 40);
+
+  final access = FakeBluetoothAccess();
+  final link = FakePrinterLink();
+
   TokenPrintCubit build() => TokenPrintCubit(
     prefsStore: prefsStore,
     tokenSearch: TokenSearch(gateway),
     fetcher: fetcher,
     composer: composer,
+    access: access,
+    link: link,
+    job: const ThermalPrintJob(
+      chunkDelay: Duration.zero,
+      pauseTimeout: pauseTimeout,
+    ),
   );
 }
