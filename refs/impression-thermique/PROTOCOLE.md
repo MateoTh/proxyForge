@@ -65,6 +65,11 @@ publiées) :
 3. Énergie : léger 8000 / normal 12000 / foncé 16000 (supposé).
 4. Cadence d'envoi : délai entre paquets, respect de la pause `AE 10`.
 5. Avance finale suffisante pour déchirer sous la barre.
+6. Connexion : `connectToAdvertisingDevice` (scan préalable 5 s, service
+   `ae30`) — vérifier que l'imprimante annonce bien ce service ; sinon,
+   passer au scan sans filtre.
+7. Reprise après échec : on réimprime le ticket dont les lignes partaient ;
+   la mémoire tampon de l'imprimante peut faire qu'il était déjà sorti.
 
 ## Format du ticket (EN-003)
 

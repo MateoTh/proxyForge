@@ -1,7 +1,7 @@
 ---
 id: FT-072
 title: "Mobile : jetons thermiques — choix de l'imprimante, impression, réglages d'impression"
-status: approved
+status: done
 priority: medium
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "EN-002 (AC-6 : la connexion n'est plus fermée par l'envoi)"
 created: 2026-10-08
 updated: 2026-10-08
 started: 2026-10-08
-completed:
+completed: 2026-10-08
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P7
 ---
 
 # FT-072 : Imprimante, impression, réglages
@@ -108,36 +108,36 @@ noirceur et oublier l'imprimante.
 
 ## Critères d'acceptation
 
-- [ ] AC-1 Choix de l'imprimante (Cubit) — `openPrinterPicker()` demande
+- [x] AC-1 Choix de l'imprimante (Cubit) — `openPrinterPicker()` demande
   l'accès Bluetooth ; `off` / `denied` donnent l'état correspondant ;
   `ready` lance le scan et classe les appareils (compatibles, non pris en
   charge, autres) ; fin du scan sans imprimante → `notFound` ;
   `rescan()` relance ; `chooseDevice(compatible)` enregistre l'imprimante
   (préférences), se connecte, ferme la feuille ; un appareil non pris en
   charge est refusé ; `openBluetoothSettings()` ouvre les réglages.
-- [ ] AC-2 Liaison (Cubit) — `enterTokens()` reconnecte l'imprimante
+- [x] AC-2 Liaison (Cubit) — `enterTokens()` reconnecte l'imprimante
   associée (`connecting` → `connected`, ou `none` si échec) ; une
   déconnexion repasse à `none` ; `forgetPrinter()` déconnecte et efface ;
   `setDensity()` persiste ; `close()` déconnecte.
-- [ ] AC-3 Impression (Cubit) — `printSeries()` (et `printNow()` pour
+- [x] AC-3 Impression (Cubit) — `printSeries()` (et `printNow()` pour
   l'aperçu, sans toucher la série) : sans imprimante associée → ouvre la
   feuille ; sinon se connecte au besoin, encode la bande à la noirceur
   choisie, envoie, et expose jeton k / n, nom, exemplaire « 2 sur 4 »,
   fraction, pause / reprise, `done` ; `cancelPrint()` stoppe et envoie la
   fin propre.
-- [ ] AC-4 Échecs et reprise (Cubit) — `connectFailed`, `disconnected`,
+- [x] AC-4 Échecs et reprise (Cubit) — `connectFailed`, `disconnected`,
   `writeFailed`, `stalled` → `failed` avec la cause et le jeton k ;
   `retryPrint()` renvoie la bande à partir du jeton k ; `closePrint()`
   revient à la série ; `printAgain()` relance la même liste ; `newSeries()`
   vide la série.
-- [ ] AC-5 Moteur (domaine) — `ThermalPrintJob` émet `PrintPaused` /
+- [x] AC-5 Moteur (domaine) — `ThermalPrintJob` émet `PrintPaused` /
   `PrintResumed` et **ne ferme plus** la connexion ;
   `CatPrinterProtocol.rowFrameLength`, `headerLength`, `abortTail` ;
   `SeriesLayout.ticketAt(octetsEnvoyés)` donne l'indice du ticket en cours.
-- [ ] AC-6 Écrans — copy, géométrie et états du contrat : bandeau connectée,
+- [x] AC-6 Écrans — copy, géométrie et états du contrat : bandeau connectée,
   feuille Imprimante (6a–f), impression (7a–g), réglages (8a–c) ; retour
   système ; thème sombre.
-- [ ] AC-7 Plateformes — dépendance `permission_handler` ; adaptateur
+- [x] AC-7 Plateformes — dépendance `permission_handler` ; adaptateur
   `PermissionHandlerBluetoothAccess` (Android 12+ : `bluetoothScan` +
   `bluetoothConnect` ; avant : localisation ; iOS : état CoreBluetooth via
   `flutter_reactive_ble`) ; `ReactiveBlePrinterLink.connect` passe par
@@ -213,19 +213,32 @@ Dette explicite : `PermissionHandlerBluetoothAccess` et
 |------|---------------------|-------------------|------------------------|
 | 2026-10-08 | EN-002 AC-6 : l'envoi ferme toujours la connexion | le Cubit garde la liaison (bandeau « connectée », reprise, impressions successives) | test EN-002 AC-6 mis à jour |
 | 2026-10-08 | — | Imprimante associée mais non joignable : le bandeau montre « Aucune imprimante · Choisir » (la maquette n'a pas d'état « associée, non connectée ») ; l'impression tente la connexion et échoue en « Impossible de se connecter » | contrat UI |
+| 2026-10-08 | — | État `PickerStatus.unsupported` (pas de Bluetooth, ex. simulateur) : message « pas d'accès » sans bouton, comme prévu par la table des variantes | AC-1, AC-6 |
 | 2026-10-08 | — | iOS : pas de demande via `permission_handler` (macro désactivée, projet en Swift Package Manager) ; l'autorisation est demandée par CoreBluetooth au premier scan et lue via `flutter_reactive_ble` | AC-7 |
 
 ## Validation finale
 
-- [ ] `flutter analyze`
-- [ ] `flutter test`
-- [ ] Docs synchronisées (`agents/architecture/overview.md`, `PROTOCOLE.md`)
+- [x] `flutter analyze` — `No issues found!`
+- [x] `flutter test` — `+905 -1` ; seul échec `process_upscale_runner_test.dart:
+  AC-7 - Kill`, intermittent préexistant. Fichiers `token_print` + `app` :
+  `+194`, verts sur trois passages consécutifs.
+- [x] Builds : `flutter build ios --simulator --debug`, `flutter build apk
+  --debug`, `flutter build macos --debug`.
+- [x] Docs synchronisées (`agents/architecture/overview.md`, `PROTOCOLE.md`)
+- [x] Simulateur iOS (sans Bluetooth) : la chaîne native démarre sans
+  plantage ; feuille Imprimante → « proxyforge n'a pas accès au Bluetooth »
+  sans bouton ; réglages d'impression ; captures
+  `refs/impression-thermique/preuve-ft072-{imprimante-sans-bluetooth,reglages}.png`.
+  Corrigés en route : annuler pendant une pause laissait le délai de pause
+  lever une erreur après coup (`ThermalPrintJob` réécrit avec annulation
+  explicite) ; « Relancer » et « Annuler » attendaient une annulation de flux
+  inutile ; note « Papier » mal coupée.
 
 ### Verdicts QA
 
 | Date | Verdict | Notes |
 |------|---------|-------|
-| | | |
+| 2026-10-08 | GO | 7/7 AC. Réserve assumée : scan, connexion, autorisations et envoi réels non vérifiés sans l'imprimante (pas reçue) ni Bluetooth sur le simulateur. |
 
 ## Hors scope
 

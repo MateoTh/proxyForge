@@ -78,8 +78,20 @@ dossier de support (`JsonTokenPrintPrefsStore`).
 validation, grille d'illustrations, aperçu du ticket réel (feuille en
 `Stack`, comme `PrintingsSheet`), série en mémoire (`SeriesItem` garde le
 bitmap composé, clé `set-numéro-nom`), bande empilée. La composition du
-ticket et l'encodage PNG passent par `Isolate.run`. Bandeau imprimante,
-impression et réglages : FT-072.
+ticket et l'encodage PNG passent par `Isolate.run`.
+
+**Imprimante et impression (FT-072).** Le `TokenPrintCubit` **garde la
+liaison BLE** (reconnexion à l'entrée de l'écran, bandeau « connectée »,
+impressions successives) : `ThermalPrintJob` ne ferme plus la connexion
+(écart à EN-002), signale pause / reprise et s'annule sans erreur tardive.
+La progression « jeton k / n » et la reprise après échec viennent de
+`SeriesLayout.ticketAt(octets envoyés)`. Annuler envoie
+`CatPrinterProtocol.abortTail`. Accès Bluetooth : port `BluetoothAccess`,
+adaptateur `PermissionHandlerBluetoothAccess` (`permission_handler`, MIT,
+Android 12+ ; iOS laisse CoreBluetooth demander, état via
+`flutter_reactive_ble`). Connexion par `connectToAdvertisingDevice` (iOS ne
+connaît un identifiant qu'après un scan). Adaptateurs natifs non testés
+sans l'appareil.
 
 Même base de code pour iOS et Android. **Pas d'upscale** (le moteur ne tourne
 pas sur un téléphone) : la racine mobile force `skipUpscale`
