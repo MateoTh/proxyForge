@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -186,6 +188,21 @@ void main() {
       expect(h.access.settingsOpened, 1);
     });
 
+    testWidgets('AC-6 - no Bluetooth: denied copy without button', (
+      tester,
+    ) async {
+      await pump(tester);
+      h.access.availability = BluetoothAvailability.unsupported;
+
+      await openPicker(tester);
+
+      expect(
+        find.text('proxyforge n’a pas accès au Bluetooth'),
+        findsOneWidget,
+      );
+      expect(find.byKey(TokenPrintKeys.pickerAction), findsNothing);
+    });
+
     testWidgets('AC-6 - nothing found, relaunch', (tester) async {
       await pump(tester);
       h.link.devices = const [];
@@ -220,10 +237,12 @@ void main() {
         treasures: 2,
       );
 
+      final gate = h.link.last.gate = Completer<void>();
       await tester.tap(find.byKey(TokenPrintKeys.printSeries));
-      await tester.pump();
-      await tester.pump();
+      await run(tester, 4);
       h.link.last.notify.add(_pause);
+      await run(tester, 2);
+      gate.complete();
       await run(tester, 4);
 
       expect(find.text('Impression'), findsOneWidget);
@@ -341,7 +360,10 @@ void main() {
       expect(find.text('Dernière utilisée'), findsOneWidget);
       expect(find.text('Connectée'), findsOneWidget);
       expect(find.text('PAPIER'), findsOneWidget);
-      expect(find.text('48 × 67 mm'), findsOneWidget);
+      expect(
+        find.textContaining('48 × 67 mm', findRichText: true),
+        findsOneWidget,
+      );
 
       await tester.tap(find.text('Foncé'));
       await run(tester);

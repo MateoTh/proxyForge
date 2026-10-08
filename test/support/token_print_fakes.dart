@@ -132,8 +132,14 @@ class FakePrinterConnection implements PrinterConnection {
   @override
   Future<void> get disconnected => lost.future;
 
+  /// Retient chaque écriture jusqu'à sa complétion (tests de widgets : le
+  /// temps simulé viderait sinon tout l'envoi en une image).
+  Completer<void>? gate;
+
   @override
   Future<void> write(List<int> chunk) async {
+    final g = gate;
+    if (g != null) await g.future;
     final limit = failAfter;
     if (limit != null && written.length + chunk.length > limit) {
       if (!lost.isCompleted) lost.complete();
@@ -210,7 +216,7 @@ class TokenPrintHarness {
   final composer = FakeTicketComposer();
 
   /// Pause au-delà de laquelle l'imprimante est « bloquée » (réduit).
-  static const pauseTimeout = Duration(milliseconds: 40);
+  static const pauseTimeout = Duration(milliseconds: 300);
 
   final access = FakeBluetoothAccess();
   final link = FakePrinterLink();

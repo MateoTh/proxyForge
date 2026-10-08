@@ -38,6 +38,7 @@ class MobileTokenPrintScreen extends StatelessWidget {
     this.onPrintSeries,
     this.onChoosePrinter,
     this.onSettings,
+    this.connectedName,
   });
 
   final TokenPrintState state;
@@ -55,6 +56,9 @@ class MobileTokenPrintScreen extends StatelessWidget {
   final VoidCallback? onPrintSeries;
   final VoidCallback? onChoosePrinter;
   final VoidCallback? onSettings;
+
+  /// Imprimante connectée (bandeau « GB03 connectée »), `null` sinon.
+  final String? connectedName;
 
   @override
   Widget build(BuildContext context) {
@@ -159,7 +163,10 @@ class MobileTokenPrintScreen extends StatelessWidget {
   }
 
   Widget _series(BuildContext context) {
-    final band = PrinterBand(onChoose: onChoosePrinter);
+    final band = PrinterBand(
+      onChoose: onChoosePrinter,
+      connectedName: connectedName,
+    );
     if (state.series.isEmpty) {
       return Padding(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),

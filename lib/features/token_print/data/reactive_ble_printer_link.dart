@@ -18,6 +18,9 @@ class ReactiveBlePrinterLink implements PrinterLink {
 
   static const Duration connectTimeout = Duration(seconds: 12);
 
+  /// Scan préalable à la connexion (FT-072).
+  static const Duration prescan = Duration(seconds: 5);
+
   /// MTU demandé (Android) ; iOS négocie seul et renvoie la valeur obtenue.
   static const int requestedMtu = 247;
 
@@ -93,8 +96,15 @@ class ReactiveBlePrinterLink implements PrinterLink {
       }
     }
 
+    // iOS ne connaît un identifiant qu'après l'avoir vu au scan : on passe
+    // par un court scan ciblé sur le service ae30 (FT-072).
     final link = _ble
-        .connectToDevice(id: device.id, connectionTimeout: connectTimeout)
+        .connectToAdvertisingDevice(
+          id: device.id,
+          withServices: [_service],
+          prescanDuration: prescan,
+          connectionTimeout: connectTimeout,
+        )
         .listen(
           (update) {
             switch (update.connectionState) {
@@ -112,7 +122,7 @@ class ReactiveBlePrinterLink implements PrinterLink {
         );
     try {
       await ready.future.timeout(
-        connectTimeout + const Duration(seconds: 3),
+        prescan + connectTimeout + const Duration(seconds: 3),
         onTimeout: () =>
             throw const PrinterFailure(PrinterFailureReason.connectFailed),
       );

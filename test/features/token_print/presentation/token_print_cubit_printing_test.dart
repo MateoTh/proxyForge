@@ -106,6 +106,16 @@ void main() {
       expect(cubit.state.picker!.status, PickerStatus.done);
     });
 
+    test('AC-1 - no Bluetooth at all: unsupported', () async {
+      await build();
+      h.access.availability = BluetoothAvailability.unsupported;
+
+      await cubit.openPrinterPicker();
+
+      expect(cubit.state.picker!.status, PickerStatus.unsupported);
+      expect(h.link.scans, 0);
+    });
+
     test('AC-1 - permission denied, open settings', () async {
       await build();
       h.access.availability = BluetoothAvailability.denied;

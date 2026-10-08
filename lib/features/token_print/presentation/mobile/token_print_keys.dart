@@ -40,4 +40,25 @@ abstract final class TokenPrintKeys {
 
   static const stripBack = Key('tokenPrint.strip.back');
   static const stripImage = Key('tokenPrint.strip.image');
+
+  // --- Imprimante, impression, réglages (FT-072) ---
+  static const pickerSheet = Key('tokenPrint.picker');
+  static const pickerScrim = Key('tokenPrint.picker.scrim');
+  static const pickerClose = Key('tokenPrint.picker.close');
+  static const pickerAction = Key('tokenPrint.picker.action');
+  static const otherDevices = Key('tokenPrint.picker.others');
+  static Key deviceRow(String id) => Key('tokenPrint.picker.device.$id');
+
+  static const printScreen = Key('tokenPrint.print');
+  static const printTicket = Key('tokenPrint.print.ticket');
+  static const printCancel = Key('tokenPrint.print.cancel');
+  static const printRetry = Key('tokenPrint.print.retry');
+  static const printBack = Key('tokenPrint.print.back');
+  static const printAgain = Key('tokenPrint.print.again');
+  static const printNewSeries = Key('tokenPrint.print.newSeries');
+
+  static const settingsBack = Key('tokenPrint.settings.back');
+  static const forgetPrinter = Key('tokenPrint.settings.forget');
+  static const choosePrinterRow = Key('tokenPrint.settings.choose');
+  static Key densityOption(int i) => Key('tokenPrint.settings.density.$i');
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -95,7 +97,11 @@ class _MobileShellPageState extends State<MobileShellPage> {
           builder: (context, state) => MobileWelcomeScreen(
             printer: state.prefs.printer,
             onDeck: () => _go(MobileSection.deck),
-            onTokens: () => _go(MobileSection.tokens),
+            onTokens: () {
+              _go(MobileSection.tokens);
+              // FT-072 : reconnecte l'imprimante associée.
+              unawaited(context.read<TokenPrintCubit>().enterTokens());
+            },
             onSettings: context.read<ForgeCubit>().openSettings,
           ),
         ),

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/services.dart' show rootBundle;
+import 'package:flutter_reactive_ble/flutter_reactive_ble.dart';
 import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -28,6 +29,8 @@ import '../features/forge/presentation/cubit/forge_cubit.dart';
 import '../features/token_print/data/http_art_fetcher.dart';
 import '../features/token_print/data/image_ticket_composer.dart';
 import '../features/token_print/data/json_token_print_prefs_store.dart';
+import '../features/token_print/data/permission_handler_bluetooth_access.dart';
+import '../features/token_print/data/reactive_ble_printer_link.dart';
 import '../features/token_print/domain/token_search.dart';
 import '../features/token_print/presentation/cubit/token_print_cubit.dart';
 import 'mobile_defaults.dart';
@@ -105,6 +108,7 @@ Future<ForgeCubit> buildMobileForgeCubit() async {
 Future<TokenPrintCubit> buildTokenPrintCubit() async {
   final support = await getApplicationSupportDirectory();
   final client = http.Client();
+  final ble = FlutterReactiveBle();
   return TokenPrintCubit(
     prefsStore: JsonTokenPrintPrefsStore(
       File(p.join(support.path, 'token_print.json')),
@@ -112,5 +116,8 @@ Future<TokenPrintCubit> buildTokenPrintCubit() async {
     tokenSearch: TokenSearch(HttpScryfallGateway(client: client)),
     fetcher: HttpArtFetcher(client: client),
     composer: const ImageTicketComposer(),
+    // FT-072 : une seule instance BLE pour l'accès et le lien.
+    access: PermissionHandlerBluetoothAccess(ble: ble),
+    link: ReactiveBlePrinterLink(ble: ble),
   );
 }

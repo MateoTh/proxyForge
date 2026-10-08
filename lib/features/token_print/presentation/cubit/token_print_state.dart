@@ -73,7 +73,16 @@ class SeriesItem extends Equatable {
 // --- Imprimante et impression (FT-072) ---------------------------------------
 
 /// Feuille « Imprimante » (rangée 6).
-enum PickerStatus { scanning, done, bluetoothOff, denied, notFound }
+enum PickerStatus {
+  scanning,
+  done,
+  bluetoothOff,
+  denied,
+
+  /// Pas de Bluetooth (simulateur) : message « pas d'accès » sans bouton.
+  unsupported,
+  notFound,
+}
 
 class PrinterPickerState extends Equatable {
   const PrinterPickerState({

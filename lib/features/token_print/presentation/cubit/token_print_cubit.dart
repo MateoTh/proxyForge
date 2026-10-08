@@ -284,6 +284,7 @@ class TokenPrintCubit extends Cubit<TokenPrintState> {
         final status = state.picker?.status;
         if (status == PickerStatus.bluetoothOff ||
             status == PickerStatus.denied ||
+            status == PickerStatus.unsupported ||
             _scan == null) {
           await rescan();
         }
@@ -291,9 +292,11 @@ class TokenPrintCubit extends Cubit<TokenPrintState> {
         await _stopScan();
         _emitPicker(PickerStatus.bluetoothOff);
       case BluetoothAvailability.denied:
-      case BluetoothAvailability.unsupported:
         await _stopScan();
         _emitPicker(PickerStatus.denied);
+      case BluetoothAvailability.unsupported:
+        await _stopScan();
+        _emitPicker(PickerStatus.unsupported);
     }
   }
 
@@ -318,6 +321,7 @@ class TokenPrintCubit extends Cubit<TokenPrintState> {
   }
 
   void _endScan() {
+    _scan = null;
     final picker = state.picker;
     if (picker == null) return;
     final found = picker.devices.any((d) => d.family != PrinterFamily.unknown);
@@ -328,7 +332,9 @@ class TokenPrintCubit extends Cubit<TokenPrintState> {
     final scan = _scan;
     _scan = null;
     if (scan == null) return;
-    await scan.cancel();
+    // Sans attendre l'annulation : son futur peut vivre hors de la zone
+    // appelante (même raison que dans `ThermalPrintJob`).
+    unawaited(scan.cancel());
     await link.stopScan();
   }
 
@@ -481,7 +487,7 @@ class TokenPrintCubit extends Cubit<TokenPrintState> {
       await openPrinterPicker();
       return;
     }
-    await _printing?.cancel();
+    unawaited(_printing?.cancel());
     final run = PrintRunState(
       tickets: tickets,
       status: PrintRunStatus.running,
@@ -578,7 +584,8 @@ class TokenPrintCubit extends Cubit<TokenPrintState> {
   Future<void> cancelPrint() async {
     final printing = _printing;
     _printing = null;
-    await printing?.cancel();
+    // L'annulation réveille l'envoi (même en pause) ; inutile de l'attendre.
+    unawaited(printing?.cancel());
     final connection = _connection;
     if (connection != null) {
       final tail = CatPrinterProtocol.abortTail(
