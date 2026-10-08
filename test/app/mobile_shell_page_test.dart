@@ -176,21 +176,23 @@ void main() {
       expect(find.byKey(MobileKeys.homeBack), findsOneWidget);
     });
 
-    testWidgets('AC-3 - gear opens Settings, closing them shows Accueil', (
+    testWidgets('FT-073 AC-1 - no gear on Accueil, each section has its own', (
       tester,
     ) async {
       await pump(tester);
+      expect(find.byKey(MobileKeys.settingsButton), findsNothing);
 
+      await tester.tap(find.byKey(TokenPrintKeys.deckEntry));
+      await tester.pump();
+      expect(find.byKey(MobileKeys.settingsButton), findsOneWidget);
       await tester.tap(find.byKey(MobileKeys.settingsButton));
       verify(() => forge.openSettings()).called(1);
 
-      forgeStates.add(_idle.copyWith(settingsOpen: true));
+      await tester.tap(find.byKey(MobileKeys.homeBack));
       await tester.pump();
-      expect(find.byType(MobileSettingsScreen), findsOneWidget);
-
-      forgeStates.add(_idle);
+      await tester.tap(find.byKey(TokenPrintKeys.tokensEntry));
       await tester.pump();
-      expect(find.byKey(TokenPrintKeys.deckEntry), findsOneWidget);
+      expect(find.byKey(MobileKeys.settingsButton), findsOneWidget);
     });
   });
 
