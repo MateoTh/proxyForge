@@ -20,8 +20,8 @@ enum MobileSection { home, deck, tokens }
 
 /// Racine mobile (FT-070) : l'Accueil oriente vers la decklist
 /// (`MobileForgePage`, inchangée hormis le retour du Repos) ou vers les
-/// jetons thermiques. Les Réglages ouverts depuis l'Accueil sont ceux de
-/// la forge ; leur fermeture rend l'Accueil.
+/// jetons thermiques. L'Accueil n'a pas de réglages : chaque section a les
+/// siens (FT-073).
 class MobileShellPage extends StatefulWidget {
   const MobileShellPage({
     super.key,
@@ -72,12 +72,10 @@ class _MobileShellPageState extends State<MobileShellPage> {
         _go(MobileSection.home);
       },
       child: switch (_section) {
-        MobileSection.home when !forge.settingsOpen => _home(context),
-        MobileSection.home || MobileSection.deck => MobileForgePage(
+        MobileSection.home => _home(context),
+        MobileSection.deck => MobileForgePage(
           pageRenderer: widget.pageRenderer,
-          onHome: _section == MobileSection.deck
-              ? () => _go(MobileSection.home)
-              : null,
+          onHome: () => _go(MobileSection.home),
         ),
         MobileSection.tokens => TokenPrintPage(
           thumbnailImage: widget.thumbnailImage,
@@ -102,7 +100,6 @@ class _MobileShellPageState extends State<MobileShellPage> {
               // FT-072 : reconnecte l'imprimante associée.
               unawaited(context.read<TokenPrintCubit>().enterTokens());
             },
-            onSettings: context.read<ForgeCubit>().openSettings,
           ),
         ),
       ),

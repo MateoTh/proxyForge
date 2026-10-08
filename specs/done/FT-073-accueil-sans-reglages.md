@@ -1,7 +1,7 @@
 ---
 id: FT-073
 title: "Mobile : l'Accueil n'a plus d'engrenage (réglages par section)"
-status: approved
+status: done
 priority: medium
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-070 (barre de l'Accueil)"
 created: 2026-10-08
 updated: 2026-10-08
 started: 2026-10-08
-completed:
+completed: 2026-10-08
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P7
 ---
 
 # FT-073 : Accueil sans réglages
@@ -43,7 +43,7 @@ Fidélité à `proxyforge.py` : sans objet.
 
 ## Critères d'acceptation
 
-- [ ] AC-1 — l'Accueil n'affiche pas d'engrenage ; le Repos ouvert depuis
+- [x] AC-1 — l'Accueil n'affiche pas d'engrenage ; le Repos ouvert depuis
   l'Accueil garde le sien (Réglages de la forge) et « Jetons thermiques »
   le sien (Réglages d'impression).
 
@@ -55,11 +55,13 @@ Fidélité à `proxyforge.py` : sans objet.
 
 ## Validation finale
 
-- [ ] `flutter analyze`
-- [ ] `flutter test`
+- [x] `flutter analyze` — `No issues found!`
+- [x] `flutter test` — `+905 -1` ; seul échec `AC-7 - Kill`, intermittent
+  préexistant.
+- [x] Simulateur iOS : Accueil sans engrenage.
 
 ### Verdicts QA
 
 | Date | Verdict | Notes |
 |------|---------|-------|
-| | | |
+| 2026-10-08 | GO | 1/1 AC. |

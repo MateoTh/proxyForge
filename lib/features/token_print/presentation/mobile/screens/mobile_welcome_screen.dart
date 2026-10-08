@@ -10,28 +10,27 @@ import '../token_print_formats.dart';
 import '../token_print_keys.dart';
 import '../widgets/mobile_home_entry.dart';
 
-/// Accueil mobile (FT-070, maquette jetons rangée 1) : barre marque +
-/// engrenage, entrées « Proxies d'un deck » et « Jetons thermiques », cette
-/// dernière suivie de l'imprimante associée.
+/// Accueil mobile (FT-070, maquette jetons rangée 1) : barre marque seule
+/// (sans engrenage, FT-073 — chaque section a ses réglages), entrées
+/// « Proxies d'un deck » et « Jetons thermiques », cette dernière suivie de
+/// l'imprimante associée.
 class MobileWelcomeScreen extends StatelessWidget {
   const MobileWelcomeScreen({
     super.key,
     required this.printer,
     required this.onDeck,
     required this.onTokens,
-    required this.onSettings,
   });
 
   final SavedPrinter? printer;
   final VoidCallback onDeck;
   final VoidCallback onTokens;
-  final VoidCallback onSettings;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        MobileTopBar(onSettings: onSettings),
+        const MobileTopBar(onSettings: null, showSettings: false),
         Expanded(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(16),

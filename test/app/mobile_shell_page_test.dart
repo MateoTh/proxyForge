@@ -13,7 +13,6 @@ import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
 import 'package:proxyforge/features/forge/presentation/mobile/mobile_keys.dart';
 import 'package:proxyforge/features/forge/presentation/mobile/screens/mobile_home_screen.dart';
-import 'package:proxyforge/features/forge/presentation/mobile/screens/mobile_settings_screen.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_colors.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_theme.dart';
 import 'package:proxyforge/features/token_print/domain/models/token_print_prefs.dart';

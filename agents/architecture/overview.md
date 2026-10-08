@@ -69,8 +69,8 @@ envoie une télémétrie à la compilation). Codé **sans l'appareil** :
 **Accueil (FT-070).** Le mobile monte `MobileShellPage` (`lib/app/`) : un
 Accueil à deux entrées, « Proxies d'un deck » (la `MobileForgePage`
 existante, dont le Repos gagne un chevron retour) et « Jetons thermiques »
-(feature `token_print`, `TokenPrintCubit`). Les Réglages ouverts depuis
-l'Accueil sont ceux de la forge. L'imprimante associée et la noirceur sont
+(feature `token_print`, `TokenPrintCubit`). L'Accueil n'a pas de réglages
+(FT-073) : chaque section a les siens. L'imprimante associée et la noirceur sont
 les **seuls réglages persistés** de l'app : `token_print.json` dans le
 dossier de support (`JsonTokenPrintPrefsStore`).
 
