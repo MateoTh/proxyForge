@@ -105,11 +105,15 @@ class HttpScryfallGateway
 
   /// Première page seule (≤ 175 illustrations) : assez pour choisir.
   @override
-  Future<List<Map<String, Object?>>> searchTokens(String name) async {
-    final clean = name.replaceAll('"', '').trim();
+  Future<List<Map<String, Object?>>> searchTokens(
+    String name, {
+    List<String>? words,
+  }) async {
+    String quoted(String w) => 'name:"${w.replaceAll('"', '').trim()}"';
+    final names = words == null ? quoted(name) : words.map(quoted).join(' ');
     final uri = searchEndpoint.replace(
       queryParameters: {
-        'q': '(t:token or t:emblem) name:"$clean"',
+        'q': '(t:token or t:emblem) $names',
         'unique': 'art',
         'order': 'released',
         'dir': 'desc',

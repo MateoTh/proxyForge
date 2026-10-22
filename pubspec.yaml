@@ -40,6 +40,8 @@ flutter:
   assets:
     - assets/backs/
     - assets/licenses/
+    # FT-075 : noms de jetons français → anglais (tool/gen_token_names_fr.py).
+    - assets/token_names_fr.json
 
   # Inter (OFL, assets/fonts/OFL-Inter.txt) : police texte de la maquette.
   # Mono = Menlo / Consolas système (pile de repli de la maquette).

@@ -1,23 +1,39 @@
 import 'models/token_art.dart';
 import 'ports/token_search_gateway.dart';
+import 'token_name_translator.dart';
 
 /// Recherche de jetons par nom (EN-002 AC-1) : un candidat par face porteuse
 /// d'un `art_crop`, noms égaux à la requête d'abord, puis ordre Scryfall.
+/// Avec un [translator] (FT-075), une requête française passe par ses mots
+/// anglais ; le nom exact se compare alors sans ordre.
 class TokenSearch {
-  const TokenSearch(this.gateway);
+  const TokenSearch(this.gateway, {this.translator});
 
   final TokenSearchGateway gateway;
+  final TokenNameTranslator? translator;
 
   Future<List<TokenArt>> search(String query) async {
     final q = query.trim();
     if (q.isEmpty) return const [];
-    final arts = [
-      for (final card in await gateway.searchTokens(q)) ...artsOf(card),
-    ];
+    final words = translator?.translate(q);
+    final cards = words == null
+        ? await gateway.searchTokens(q)
+        : await gateway.searchTokens(q, words: words);
+    final arts = [for (final card in cards) ...artsOf(card)];
     final wanted = q.toLowerCase();
-    bool exact(TokenArt a) => a.name.toLowerCase() == wanted;
+    final wantedWords = words == null ? null : _bag(words.join(' '));
+    bool exact(TokenArt a) {
+      if (a.name.toLowerCase() == wanted) return true;
+      if (wantedWords == null) return false;
+      final have = _bag(a.name);
+      return have.length == wantedWords.length && have.containsAll(wantedWords);
+    }
+
     return [...arts.where(exact), ...arts.where((a) => !exact(a))];
   }
+
+  static Set<String> _bag(String text) =>
+      TokenNameTranslator.normalize(text).split(' ').toSet();
 
   /// Les faces d'une carte : `card_faces` porteuses d'`image_uris`
   /// (`double_faced_token`), sinon la carte elle-même.

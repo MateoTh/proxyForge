@@ -15,8 +15,9 @@ const String noPrinterLabel = 'Aucune imprimante';
 const String choosePrinterLabel = 'Choisir';
 const String emptySeriesLabel = 'Cherche un jeton pour commencer une série.';
 const String searchLoadingLabel = 'Recherche sur Scryfall...';
-const String noTokenHelp =
-    'Les noms de jetons sont en anglais, comme sur Scryfall.';
+
+/// FT-075 : la recherche accepte le français (écart à la maquette 3e).
+const String noTokenHelp = 'Cherche en français ou en anglais.';
 const String scryfallDownTitle = 'Scryfall injoignable';
 const String scryfallDownBody =
     'api.scryfall.com ne répond pas. Vérifie la connexion.';

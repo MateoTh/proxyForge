@@ -26,6 +26,7 @@ import '../features/forge/domain/no_engine_locator.dart';
 import '../features/forge/domain/scryfall_resolver.dart';
 import '../features/forge/domain/scryfall_token_resolver.dart';
 import '../features/forge/presentation/cubit/forge_cubit.dart';
+import '../features/token_print/data/asset_token_name_translator.dart';
 import '../features/token_print/data/http_art_fetcher.dart';
 import '../features/token_print/data/image_ticket_composer.dart';
 import '../features/token_print/data/json_token_print_prefs_store.dart';
@@ -113,7 +114,11 @@ Future<TokenPrintCubit> buildTokenPrintCubit() async {
     prefsStore: JsonTokenPrintPrefsStore(
       File(p.join(support.path, 'token_print.json')),
     ),
-    tokenSearch: TokenSearch(HttpScryfallGateway(client: client)),
+    // FT-075 : noms français traduits avant la recherche.
+    tokenSearch: TokenSearch(
+      HttpScryfallGateway(client: client),
+      translator: await loadTokenNameTranslator(rootBundle),
+    ),
     fetcher: HttpArtFetcher(client: client),
     composer: const ImageTicketComposer(),
     // FT-072 : une seule instance BLE pour l'accès et le lien.
