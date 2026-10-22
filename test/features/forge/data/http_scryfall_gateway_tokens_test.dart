@@ -66,6 +66,22 @@ void main() {
       );
     });
 
+    test('FT-075 AC-2 - translated words: one name filter per word', () async {
+      http.Request? seen;
+      final client = MockClient((request) async {
+        seen = request;
+        return _json('search_goblin', 200);
+      });
+
+      await gateway(client)
+          .searchTokens('guerrier elfe', words: const ['warrior', 'elf']);
+
+      expect(
+        seen!.url.queryParameters['q'],
+        '(t:token or t:emblem) name:"warrior" name:"elf"',
+      );
+    });
+
     test('AC-2 - 404 not_found is an empty result', () async {
       final client = MockClient((_) async => _json('search_not_found', 404));
 

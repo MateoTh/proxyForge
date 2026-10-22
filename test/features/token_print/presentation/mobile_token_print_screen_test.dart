@@ -168,10 +168,7 @@ void main() {
       await search(tester, 'zzzz');
 
       expect(find.text('Aucun jeton nommé “zzzz”'), findsOneWidget);
-      expect(
-        find.text('Les noms de jetons sont en anglais, comme sur Scryfall.'),
-        findsOneWidget,
-      );
+      expect(find.text('Cherche en français ou en anglais.'), findsOneWidget);
       expect(find.byKey(TokenPrintKeys.searchRetry), findsNothing);
     });
 

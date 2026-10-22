@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:proxyforge/features/token_print/domain/models/token_art.dart';
 import 'package:proxyforge/features/token_print/domain/ports/token_search_gateway.dart';
+import 'package:proxyforge/features/token_print/domain/token_name_translator.dart';
 import 'package:proxyforge/features/token_print/domain/token_search.dart';
 
 import '../../../support/fixtures.dart';
@@ -10,10 +11,15 @@ class _FakeGateway implements TokenSearchGateway {
 
   final List<Map<String, Object?>> cards;
   final queries = <String>[];
+  final words = <List<String>?>[];
 
   @override
-  Future<List<Map<String, Object?>>> searchTokens(String name) async {
+  Future<List<Map<String, Object?>>> searchTokens(
+    String name, {
+    List<String>? words,
+  }) async {
     queries.add(name);
+    this.words.add(words);
     return cards;
   }
 }
@@ -159,6 +165,48 @@ void main() {
         '{2}, Sacrifice this token: Draw a card.',
         '{2}, {T}, Sacrifice this token: You gain 3 life.',
       ]);
+    });
+  });
+
+  group('FT-075 AC-1 — recherche en français', () {
+    const translator = TokenNameTranslator({
+      'gobelin': 'goblin',
+      'armee': 'army',
+    });
+
+    test('AC-1 - French query sends the English words', () async {
+      final gateway = _FakeGateway(_data('search_goblin'));
+
+      final arts = await TokenSearch(
+        gateway,
+        translator: translator,
+      ).search('Gobelin');
+
+      expect(gateway.queries, ['Gobelin']);
+      expect(gateway.words, [
+        ['goblin'],
+      ]);
+      expect(arts.first.name, 'Goblin', reason: 'exact (translated) first');
+    });
+
+    test('AC-1 - exact match ignores word order', () async {
+      final gateway = _FakeGateway(_data('search_goblin'));
+
+      final arts = await TokenSearch(
+        gateway,
+        translator: translator,
+      ).search('armée gobelin');
+
+      expect(gateway.words.single, ['army', 'goblin']);
+      expect(arts.first.name, 'Goblin Army');
+    });
+
+    test('AC-1 - English query: no words, as before', () async {
+      final gateway = _FakeGateway(_data('search_goblin'));
+
+      await TokenSearch(gateway, translator: translator).search('goblin');
+
+      expect(gateway.words.single, isNull);
     });
   });
 }

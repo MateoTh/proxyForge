@@ -40,7 +40,10 @@ class FakeTokenGateway implements TokenSearchGateway {
   final queries = <String>[];
 
   @override
-  Future<List<Map<String, Object?>>> searchTokens(String name) {
+  Future<List<Map<String, Object?>>> searchTokens(
+    String name, {
+    List<String>? words,
+  }) {
     queries.add(name);
     final e = error;
     if (e != null) return Future.error(e);

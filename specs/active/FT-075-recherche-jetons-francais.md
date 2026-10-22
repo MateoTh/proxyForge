@@ -70,7 +70,7 @@ les mêmes jetons que « treasure », « goblin », « elf warrior » ou
   `[faerie]`, « goblin » → `null` (rien de traduit) ; `TokenSearch` classe
   devant les noms faits exactement de ces mots.
 - [ ] AC-2 Requête (data) — avec une traduction,
-  `searchTokens` envoie `(t:token or t:emblem) name:warrior name:elf` ;
+  `searchTokens` envoie `(t:token or t:emblem) name:"warrior" name:"elf"` ;
   sans traduction, la requête d'EN-002 est inchangée.
 - [ ] AC-3 Dictionnaire (data) — `assets/token_names_fr.json` (généré par
   `tool/gen_token_names_fr.py`, horodaté) est chargé au démarrage ; absent ou
