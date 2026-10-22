@@ -9,7 +9,7 @@ le même ordre que l'anglais, reliés par « et » :
 On aligne donc mot à mot. Aucune traduction n'est écrite à la main : un
 sous-type sans impression française reste cherchable en anglais.
 
-Usage : python3 tool/gen_token_names_fr.py   (≈ 1 min, ~250 requêtes)
+Usage : python3 tool/gen_token_names_fr.py   (≈ 3 min, ~250 requêtes)
 """
 import datetime
 import json
@@ -31,10 +31,10 @@ OUT = os.path.join(os.path.dirname(__file__), '..', 'assets', 'token_names_fr.js
 
 
 def get(url, attempts=4):
-    """Une requête, espacée de 300 ms (outil hors ligne : on ménage
+    """Une requête, espacée de 600 ms (outil hors ligne : on ménage
     Scryfall) ; sur 429, attend 65 s et réessaie."""
     for _ in range(attempts):
-        time.sleep(0.3)
+        time.sleep(0.6)
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=HEADERS)) as r:
                 return json.loads(r.read())

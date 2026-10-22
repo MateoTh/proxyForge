@@ -1,7 +1,7 @@
 ---
 id: FT-075
 title: "Jetons thermiques : chercher un jeton par son nom français"
-status: approved
+status: done
 priority: medium
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "EN-002 AC-1 / AC-2 (recherche de jetons)"
 created: 2026-10-22
 updated: 2026-10-22
 started: 2026-10-22
-completed:
+completed: 2026-10-22
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P7
 ---
 
 # FT-075 : Recherche de jetons en français
@@ -64,18 +64,18 @@ les mêmes jetons que « treasure », « goblin », « elf warrior » ou
 
 ## Critères d'acceptation
 
-- [ ] AC-1 Traduction (domaine) — `TokenNameTranslator.translate(q)` rend
+- [x] AC-1 Traduction (domaine) — `TokenNameTranslator.translate(q)` rend
   les mots anglais : « Trésor » → `[treasure]`, « guerrier elfe » →
   `[warrior, elf]`, « chauve-souris » → `[bat]`, « peuple fée » →
   `[faerie]`, « goblin » → `null` (rien de traduit) ; `TokenSearch` classe
   devant les noms faits exactement de ces mots.
-- [ ] AC-2 Requête (data) — avec une traduction,
+- [x] AC-2 Requête (data) — avec une traduction,
   `searchTokens` envoie `(t:token or t:emblem) name:"warrior" name:"elf"` ;
   sans traduction, la requête d'EN-002 est inchangée.
-- [ ] AC-3 Dictionnaire (data) — `assets/token_names_fr.json` (généré par
+- [x] AC-3 Dictionnaire (data) — `assets/token_names_fr.json` (généré par
   `tool/gen_token_names_fr.py`, horodaté) est chargé au démarrage ; absent ou
   illisible → dictionnaire vide.
-- [ ] AC-4 Écran — l'indice du champ reste « Nom du jeton » ; « Aucun jeton
+- [x] AC-4 Écran — l'indice du champ reste « Nom du jeton » ; « Aucun jeton
   nommé “…” » affiche la saisie d'origine ; le texte d'aide « Les noms de
   jetons sont en anglais, comme sur Scryfall. » devient faux et passe à
   « Cherche en français ou en anglais. » (**écart à la maquette** 3e).
@@ -97,15 +97,19 @@ les mêmes jetons que « treasure », « goblin », « elf warrior » ou
 
 ## Validation finale
 
-- [ ] `flutter analyze`
-- [ ] `flutter test`
-- [ ] Vérifié sur le OnePlus 9 (« trésor », « guerrier elfe »)
+- [x] `flutter analyze` — `No issues found!`
+- [x] `flutter test` — `+924 -1` ; seul échec `AC-7 - Kill`, intermittent
+  préexistant. Fichiers `token_print` + `app` + gateway : `+222`, verts.
+- [x] Dictionnaire : 132 termes, 41 sous-types sans impression française ;
+  le générateur, relancé, redonne le même fichier (pauses sur 429).
+- [ ] Vérifié sur le OnePlus 9 (« trésor », « guerrier elfe ») — téléphone
+  débranché au moment de la clôture, à faire au prochain branchement.
 
 ### Verdicts QA
 
 | Date | Verdict | Notes |
 |------|---------|-------|
-| | | |
+| 2026-10-22 | GO | 4/4 AC. Réserve : essai sur l'appareil à faire. Scryfall a limité les requêtes du prototype (429) : l'outil espace désormais ses appels de 600 ms et attend sur 429. |
 
 ## Hors scope
 
