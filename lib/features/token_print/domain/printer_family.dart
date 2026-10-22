@@ -13,16 +13,19 @@ enum PrinterFamily {
     'GB01', 'GB02', 'GB03', 'GT01', //
     'MX05', 'MX06', 'MX08', 'MX09', 'MX10', 'MX11', //
     'YT01',
+    // Reçu le 2026-10-22 : annonce le service af30.
+    'PD01',
   ];
 
   static PrinterFamily classify(String name, Iterable<String> serviceUuids) {
     final n = name.trim().toUpperCase();
     if (n.startsWith('MXW')) return unsupported;
     if (knownNames.any(n.startsWith)) return catGbMx;
-    final service = CatPrinterProtocol.serviceUuid;
     for (final uuid in serviceUuids) {
       final u = uuid.trim().toLowerCase();
-      if (u == service || u == service.substring(4, 8)) return catGbMx;
+      for (final service in CatPrinterProtocol.serviceUuids) {
+        if (u == service || u == service.substring(4, 8)) return catGbMx;
+      }
     }
     return unknown;
   }

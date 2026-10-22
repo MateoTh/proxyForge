@@ -24,9 +24,23 @@ class ReactiveBlePrinterLink implements PrinterLink {
   /// MTU demandé (Android) ; iOS négocie seul et renvoie la valeur obtenue.
   static const int requestedMtu = 247;
 
-  static final Uuid _service = Uuid.parse(CatPrinterProtocol.serviceUuid);
-  static final Uuid _write = Uuid.parse(CatPrinterProtocol.writeUuid);
-  static final Uuid _notify = Uuid.parse(CatPrinterProtocol.notifyUuid);
+  static final List<Uuid> _services = [
+    for (final u in CatPrinterProtocol.serviceUuids) Uuid.parse(u),
+  ];
+
+  /// (service, écriture, notifications) par ordre de préférence.
+  static final List<(Uuid, Uuid, Uuid)> _layouts = [
+    (
+      Uuid.parse(CatPrinterProtocol.serviceUuid),
+      Uuid.parse(CatPrinterProtocol.writeUuid),
+      Uuid.parse(CatPrinterProtocol.notifyUuid),
+    ),
+    (
+      Uuid.parse(CatPrinterProtocol.altServiceUuid),
+      Uuid.parse(CatPrinterProtocol.altWriteUuid),
+      Uuid.parse(CatPrinterProtocol.altNotifyUuid),
+    ),
+  ];
 
   @override
   Stream<List<PrinterDevice>> scan({
@@ -97,11 +111,11 @@ class ReactiveBlePrinterLink implements PrinterLink {
     }
 
     // iOS ne connaît un identifiant qu'après l'avoir vu au scan : on passe
-    // par un court scan ciblé sur le service ae30 (FT-072).
+    // par un court scan ciblé sur les services de la famille (FT-072).
     final link = _ble
         .connectToAdvertisingDevice(
           id: device.id,
-          withServices: [_service],
+          withServices: _services,
           prescanDuration: prescan,
           connectionTimeout: connectTimeout,
         )
@@ -127,8 +141,7 @@ class ReactiveBlePrinterLink implements PrinterLink {
             throw const PrinterFailure(PrinterFailureReason.connectFailed),
       );
       await _ble.discoverAllServices(device.id);
-      final write = await _characteristic(device.id, _write);
-      final notify = await _characteristic(device.id, _notify);
+      final (write, notify) = await _characteristics(device.id);
       var mtu = 23;
       try {
         mtu = await _ble.requestMtu(deviceId: device.id, mtu: requestedMtu);
@@ -149,18 +162,38 @@ class ReactiveBlePrinterLink implements PrinterLink {
     }
   }
 
-  Future<Characteristic> _characteristic(String deviceId, Uuid id) async {
-    final found = await _ble.resolve(
-      QualifiedCharacteristic(
-        characteristicId: id,
-        serviceId: _service,
-        deviceId: deviceId,
-      ),
-    );
-    if (found.isEmpty) {
-      throw const PrinterFailure(PrinterFailureReason.connectFailed);
+  /// Écriture et notifications, prises dans la table GATT réelle : service
+  /// `ae30` ou `af30` ; caractéristiques attendues (`ae01` / `ae02`,
+  /// `af01` / `af02`), sinon la première inscriptible sans réponse et la
+  /// première notifiable du service.
+  Future<(Characteristic, Characteristic)> _characteristics(
+    String deviceId,
+  ) async {
+    final services = await _ble.getDiscoveredServices(deviceId);
+    for (final (service, write, notify) in _layouts) {
+      final found = [
+        for (final s in services)
+          if (s.id.expanded == service) s,
+      ];
+      if (found.isEmpty) continue;
+      final chars = found.first.characteristics;
+      Characteristic? pick(Uuid id, bool Function(Characteristic) ok) {
+        for (final c in chars) {
+          if (c.id.expanded == id && ok(c)) return c;
+        }
+        for (final c in chars) {
+          if (ok(c)) return c;
+        }
+        return null;
+      }
+
+      final w = pick(write, (c) => c.isWritableWithoutResponse);
+      final n = pick(notify, (c) => c.isNotifiable);
+      if (w != null && n != null) {
+        return (w, n);
+      }
     }
-    return found.first;
+    throw const PrinterFailure(PrinterFailureReason.connectFailed);
   }
 }
 

@@ -24,6 +24,14 @@ abstract final class CatPrinterProtocol {
   static const String writeUuid = '0000ae01-0000-1000-8000-00805f9b34fb';
   static const String notifyUuid = '0000ae02-0000-1000-8000-00805f9b34fb';
 
+  /// Variante `af30` / `af01` / `af02`, vue sur le PD01 reçu le 2026-10-22.
+  static const String altServiceUuid = '0000af30-0000-1000-8000-00805f9b34fb';
+  static const String altWriteUuid = '0000af01-0000-1000-8000-00805f9b34fb';
+  static const String altNotifyUuid = '0000af02-0000-1000-8000-00805f9b34fb';
+
+  /// Services annoncés par la famille, dans l'ordre de préférence.
+  static const List<String> serviceUuids = [serviceUuid, altServiceUuid];
+
   static const int _feed = 0xA1;
   static const int _bitmapRow = 0xA2;
   static const int _deviceState = 0xA3;

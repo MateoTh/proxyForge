@@ -78,3 +78,16 @@ entre deux tickets, une seule préparation et une seule avance finale
 (80 points). Pas d'une série ≈ 70 mm : rouleau 57 × 30 (≈ 10 m) ≈ 140
 jetons, 57 × 25 (≈ 6 m) ≈ 85 — estimations, longueur de rouleau non
 garantie par l'annonce.
+
+## Appareil reçu (2026-10-22, OnePlus 9 / Android 14)
+
+- Nom annoncé **`PD01`**, adresse `D1:08:30:21:EA:A2`, RSSI ≈ −70 dBm.
+- **L'annonce** porte le service **`af30`** (pas `ae30`) : l'app le classait
+  « Autres appareils ». Corrigé : `PD01` et `af30` reconnus (`PrinterFamily`).
+- **La table GATT**, elle, expose `ae30` (`ae01` écriture sans réponse,
+  `ae02` notifications, `ae03` / `ae04`, `ae05`, `ae10`) et `ae3a`
+  (`ae3b` / `ae3c`) — pas de `af30`. L'adaptateur prend désormais les
+  caractéristiques dans la table réelle (`ae30` puis `af30`, sinon la
+  première inscriptible / notifiable du service).
+- Connexion établie, MTU négocié **248** (paquets de 245 octets).
+- Reste à juger sur ticket : noirceur, ordre des bits, cadence, avance.
