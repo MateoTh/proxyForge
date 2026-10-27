@@ -254,10 +254,22 @@ class ForgeCubit extends Cubit<ForgeState> {
   // --- Sortie et impression (FT-012) ----------------------------------------
 
   void setOutput(OutputKind output) =>
-      emit(state.copyWith(settings: state.settings.copyWith(output: output)));
+      _setSettings(state.settings.copyWith(output: output));
 
   void _setPrint(PrintSettings print) =>
-      emit(state.copyWith(settings: state.settings.copyWith(print: print)));
+      _setSettings(state.settings.copyWith(print: print));
+
+  /// FT-076 : la sortie et les réglages d'impression changent le PDF, donc
+  /// le conseil de remplissage d'un Aperçu ouvert.
+  void _setSettings(ForgeSettings settings) {
+    final p = state.preview;
+    emit(
+      state.copyWith(
+        settings: settings,
+        preview: p == null ? null : _withFill(p, settings),
+      ),
+    );
+  }
 
   void setPaper(PaperSize paper) =>
       _setPrint(state.settings.print.copyWith(paper: paper));
@@ -1144,14 +1156,18 @@ class ForgeCubit extends Cubit<ForgeState> {
     return '$line // ${back.name} (${back.set.toUpperCase()}) ${back.number}';
   }
 
-  PreviewState _withFill(PreviewState p) =>
-      p.copyWith(warnings: p.warnings.copyWith(sheetFill: _fillFromPreview(p)));
+  PreviewState _withFill(PreviewState p, [ForgeSettings? settings]) =>
+      p.copyWith(
+        warnings: p.warnings.copyWith(
+          sheetFill: _fillFromPreview(p, settings ?? state.settings),
+        ),
+      );
 
   /// Conseil de remplissage (FT-017) : le plan d'impression des cartes et des
   /// jetons cochés, avec des chemins d'image factices (seule la présence des
   /// faces compte) ; `null` sans PDF ou si la dernière feuille est pleine.
-  SheetFill? _fillFromPreview(PreviewState p) {
-    if (!state.settings.output.wantsPdf) return null;
+  SheetFill? _fillFromPreview(PreviewState p, ForgeSettings settings) {
+    if (!settings.output.wantsPdf) return null;
     final entries = <DeckEntry>[];
     final resolved = <CardKey, ResolvedCard>{};
     final images = <(CardKey, FaceSide), String>{};
@@ -1207,7 +1223,7 @@ class ForgeCubit extends Cubit<ForgeState> {
           entries: entries,
           resolved: resolved,
           images: images,
-          settings: state.settings.print,
+          settings: settings.print,
         )
         .fill;
     return fill.free > 0 ? fill : null;
