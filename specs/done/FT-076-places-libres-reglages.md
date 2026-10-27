@@ -1,7 +1,7 @@
 ---
 id: FT-076
 title: "Aperçu : les places libres suivent les réglages d'impression et de sortie"
-status: approved
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-017 AC-3 (conseil de remplissage de l'Aperçu)"
 created: 2026-10-27
 updated: 2026-10-27
 started: 2026-10-27
-completed:
+completed: 2026-10-27
 sdd_pipeline: proxyforge-sdd
-phase: P3
+phase: P7
 ---
 
 # FT-076 : Les places libres suivent les réglages
@@ -58,17 +58,17 @@ seulement de valeur.
 
 ## Critères d'acceptation
 
-- [ ] AC-1 Cas rapporté — Aperçu ouvert sur 121 cartes simples + 5 MDFC en
+- [x] AC-1 Cas rapporté — Aperçu ouvert sur 121 cartes simples + 5 MDFC en
   A3 bord long Massicot : pas de conseil (7 feuilles de 18) ; passage en
   Presse → `SheetFill(cards: 126, perSheet: 16, sheets: 8, free: 2,
   paper: 'A3')`.
-- [ ] AC-2 Autres réglages — depuis l'Aperçu du AC-1 en Massicot :
+- [x] AC-2 Autres réglages — depuis l'Aperçu du AC-1 en Massicot :
   recto-verso désactivé → 131 faces, `free: 13` ; en Presse, papier A4 →
   grille A4 (`perSheet: 8, sheets: 16, free: 2`) ; un réglage sans effet sur
   la grille (traits) laisse le conseil identique.
-- [ ] AC-3 Sortie — Aperçu ouvert avec conseil, ZIP seul → plus de conseil
+- [x] AC-3 Sortie — Aperçu ouvert avec conseil, ZIP seul → plus de conseil
   (`sheetFill == null`) ; retour au PDF → conseil revenu.
-- [ ] AC-4 Hors Aperçu — changer un réglage sans Aperçu ouvert ne crée pas
+- [x] AC-4 Hors Aperçu — changer un réglage sans Aperçu ouvert ne crée pas
   d'Aperçu ; ouvrir l'Aperçu ensuite calcule avec ce réglage (FT-017
   inchangé).
 
@@ -112,13 +112,18 @@ Feature: Conseil de remplissage de l'Aperçu
 
 ## Validation finale
 
-- [ ] `flutter analyze`
-- [ ] `flutter test`
+- [x] `flutter analyze` — `No issues found!`
+- [x] `flutter test` — `+933 -1` ; seul échec `AC-7 - Kill`
+  (`process_upscale_runner_test.dart`), intermittent préexistant. Groupe
+  FT-076 : 6/6 verts (5 rouges avant correctif, AC-4 vert d'emblée).
+- [ ] Vérifié dans l'app (Aperçu ouvert, Massicot → Presse) — à faire par
+  l'utilisateur.
 
 ### Verdicts QA
 
 | Date | Verdict | Notes |
 |------|---------|-------|
+| 2026-10-27 | GO | 4/4 AC. Le conseil après Forger (`PdfCompleted`) était déjà juste. Réserve : essai dans l'app à faire. |
 
 ## Hors scope
 
