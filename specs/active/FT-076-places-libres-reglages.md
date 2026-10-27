@@ -12,7 +12,7 @@ updated: 2026-10-27
 started: 2026-10-27
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P3
 ---
 
 # FT-076 : Les places libres suivent les réglages
@@ -63,9 +63,9 @@ seulement de valeur.
   Presse → `SheetFill(cards: 126, perSheet: 16, sheets: 8, free: 2,
   paper: 'A3')`.
 - [ ] AC-2 Autres réglages — depuis l'Aperçu du AC-1 en Massicot :
-  recto-verso désactivé → 131 faces, `free: 13` ; papier A4 → recalculé sur
-  la grille A4 ; un réglage sans effet sur la grille (traits) laisse le
-  conseil identique.
+  recto-verso désactivé → 131 faces, `free: 13` ; en Presse, papier A4 →
+  grille A4 (`perSheet: 8, sheets: 16, free: 2`) ; un réglage sans effet sur
+  la grille (traits) laisse le conseil identique.
 - [ ] AC-3 Sortie — Aperçu ouvert avec conseil, ZIP seul → plus de conseil
   (`sheetFill == null`) ; retour au PDF → conseil revenu.
 - [ ] AC-4 Hors Aperçu — changer un réglage sans Aperçu ouvert ne crée pas

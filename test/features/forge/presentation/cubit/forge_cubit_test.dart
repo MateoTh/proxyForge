@@ -1359,6 +1359,155 @@ void main() {
     );
   });
 
+  group('ForgeCubit — places libres et réglages (FT-076)', () {
+    final bolt = ResolvedCard(
+      key: const CardKey('2ed-162'),
+      name: 'Lightning Bolt',
+      faces: [
+        CardFace(side: FaceSide.front, imageUrl: Uri.parse('https://c/b.png')),
+      ],
+    );
+    final shelter = ResolvedCard(
+      key: const CardKey('znr-37'),
+      name: 'Sejiri Shelter // Sejiri Glacier',
+      faces: [
+        CardFace(side: FaceSide.front, imageUrl: Uri.parse('https://c/s.png')),
+        CardFace(side: FaceSide.back, imageUrl: Uri.parse('https://c/g.png')),
+      ],
+    );
+    // Le cas rapporté : 126 cartes dont 5 MDFC, A3 bord long.
+    const text = '121 Lightning Bolt (2ED) 162\n5 Sejiri Shelter (ZNR) 37';
+
+    Future<void> openReported(ForgeCubit c) async {
+      await c.start();
+      c.pasteText(text);
+      when(
+        () => h.resolver.resolve(any(), onProgress: any(named: 'onProgress')),
+      ).thenAnswer(
+        (_) async => ResolveResult(
+          resolved: {bolt.key: bolt, shelter.key: shelter},
+          notFound: const [],
+        ),
+      );
+      await c.openPreview();
+    }
+
+    const pressA3 = SheetFill(
+      cards: 126,
+      perSheet: 16,
+      sheets: 8,
+      free: 2,
+      paper: 'A3',
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-1 - Switching to Presse recomputes the free slots',
+      build: () => h.build(),
+      act: (c) async {
+        await openReported(c);
+        expect(
+          c.state.preview!.warnings.sheetFill,
+          isNull,
+          reason: 'Massicot: 7 full sheets of 18',
+        );
+        c.setCutLayout(CutLayout.press);
+      },
+      verify: (c) {
+        expect(c.state.preview!.warnings.sheetFill, pressA3);
+        expect(c.state.preview!.warnings.count, 1);
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-2 - Duplex off counts each DFC back as a slot',
+      build: () => h.build(),
+      act: (c) async {
+        await openReported(c);
+        c.setDuplex(Duplex.off);
+      },
+      verify: (c) {
+        expect(
+          c.state.preview!.warnings.sheetFill,
+          const SheetFill(
+            cards: 126,
+            perSheet: 18,
+            sheets: 8,
+            free: 13,
+            paper: 'A3',
+          ),
+        );
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-2 - Changing the paper recomputes on its grid',
+      build: () => h.build(),
+      act: (c) async {
+        await openReported(c);
+        c
+          ..setCutLayout(CutLayout.press)
+          ..setPaper(PaperSize.a4);
+      },
+      verify: (c) {
+        expect(
+          c.state.preview!.warnings.sheetFill,
+          const SheetFill(
+            cards: 126,
+            perSheet: 8,
+            sheets: 16,
+            free: 2,
+            paper: 'A4',
+          ),
+        );
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-2 - A setting without effect on the grid keeps the advice',
+      build: () => h.build(),
+      act: (c) async {
+        await openReported(c);
+        c
+          ..setCutLayout(CutLayout.press)
+          ..setCutMarks(CutMarks.none);
+      },
+      verify: (c) {
+        expect(c.state.preview!.warnings.sheetFill, pressA3);
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-3 - ZIP only drops the advice, back to PDF restores it',
+      build: () => h.build(),
+      act: (c) async {
+        await openReported(c);
+        c
+          ..setCutLayout(CutLayout.press)
+          ..setOutput(OutputKind.zip);
+        expect(c.state.preview!.warnings.sheetFill, isNull);
+        expect(c.state.preview!.warnings.isEmpty, isTrue);
+        c.setOutput(OutputKind.pdf);
+      },
+      verify: (c) {
+        expect(c.state.preview!.warnings.sheetFill, pressA3);
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'AC-4 - A setting changed before the preview is used when it opens',
+      build: () => h.build(),
+      act: (c) async {
+        await c.start();
+        c.setCutLayout(CutLayout.press);
+        expect(c.state.preview, isNull);
+        await openReported(c);
+      },
+      verify: (c) {
+        expect(c.state.preview!.warnings.sheetFill, pressA3);
+      },
+    );
+  });
+
   group('ForgeCubit — Jetons (FT-022)', () {
     const treasurePart = RelatedPart(
       id: 'p-treasure',
