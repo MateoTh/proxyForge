@@ -27,6 +27,8 @@ import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/domain/ports/back_image_store.dart';
 import 'package:proxyforge/features/forge/domain/ports/printings_gateway.dart';
 import 'package:proxyforge/features/forge/domain/ports/settings_store.dart';
+import 'package:proxyforge/features/forge/domain/face_extractor.dart';
+import 'package:proxyforge/features/forge/domain/language_binding.dart';
 import 'package:proxyforge/features/forge/domain/ports/sharer.dart';
 import 'package:proxyforge/features/forge/domain/ports/token_resolver.dart';
 import 'package:proxyforge/features/forge/domain/ports/engine_locator.dart';
@@ -35,6 +37,7 @@ import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
 import 'orchestrator_fakes.dart'
     show
         FakeDesignStore,
+        FakeLocalized,
         FakeRunner,
         FakeUpscaleCache,
         FakeWorkspace,
@@ -202,6 +205,9 @@ class ForgeHarness {
   /// EN-004 : rien d'enregistré par défaut.
   final settings = FakeSettingsStore();
 
+  /// FT-079 : impressions localisées scriptées (404 par défaut).
+  final localized = FakeLocalized();
+
   /// FT-061 : upscale de la carte d'exemple, sur les doublures du pipeline ;
   /// la sortie de `otj-211` existe toujours.
   final upscaleCache = FakeUpscaleCache();
@@ -236,6 +242,10 @@ class ForgeHarness {
     backImageStore: backs,
     designStore: designs,
     settingsStore: settings,
+    languageLocalizer: LanguageLocalizer(
+      gateway: localized,
+      faces: const FaceExtractor(),
+    ),
     initialSettings: initialSettings,
   );
 }

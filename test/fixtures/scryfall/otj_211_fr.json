@@ -1,0 +1,140 @@
+{
+    "object": "card",
+    "id": "4645b429-2b5d-4c10-a85a-32b882e663f9",
+    "oracle_id": "619e0686-e88c-4238-8364-75395e733533",
+    "multiverse_ids": [
+        655944
+    ],
+    "name": "Kambal, Profiteering Mayor",
+    "printed_name": "Kambal, maire profiteur",
+    "lang": "fr",
+    "released_at": "2024-04-19",
+    "uri": "https://api.scryfall.com/cards/4645b429-2b5d-4c10-a85a-32b882e663f9",
+    "scryfall_uri": "https://scryfall.com/card/otj/211/fr/kambal-maire-profiteur-(kambal-profiteering-mayor)?utm_source=api",
+    "layout": "normal",
+    "highres_image": false,
+    "image_status": "lowres",
+    "image_updated_at": "2026-06-30T05:15:00Z",
+    "image_uris": {
+        "small": "https://cards.scryfall.io/small/front/4/6/4645b429-2b5d-4c10-a85a-32b882e663f9.jpg?1782796500",
+        "normal": "https://cards.scryfall.io/normal/front/4/6/4645b429-2b5d-4c10-a85a-32b882e663f9.jpg?1782796500",
+        "large": "https://cards.scryfall.io/large/front/4/6/4645b429-2b5d-4c10-a85a-32b882e663f9.jpg?1782796500",
+        "png": "https://cards.scryfall.io/png/front/4/6/4645b429-2b5d-4c10-a85a-32b882e663f9.png?1782796500",
+        "art_crop": "https://cards.scryfall.io/art_crop/front/4/6/4645b429-2b5d-4c10-a85a-32b882e663f9.jpg?1782796500",
+        "border_crop": "https://cards.scryfall.io/border_crop/front/4/6/4645b429-2b5d-4c10-a85a-32b882e663f9.jpg?1782796500",
+        "thumb": "https://cards.scryfall.io/thumb/front/4/6/4645b429-2b5d-4c10-a85a-32b882e663f9.webp?1782796500",
+        "grid": "https://cards.scryfall.io/grid/front/4/6/4645b429-2b5d-4c10-a85a-32b882e663f9.webp?1782796500",
+        "display": "https://cards.scryfall.io/display/front/4/6/4645b429-2b5d-4c10-a85a-32b882e663f9.webp?1782796500",
+        "art": "https://cards.scryfall.io/art/front/4/6/4645b429-2b5d-4c10-a85a-32b882e663f9.webp?1782796500",
+        "crop": "https://cards.scryfall.io/crop/front/4/6/4645b429-2b5d-4c10-a85a-32b882e663f9.webp?1782796500",
+        "jpeg": "https://cards.scryfall.io/normal/front/4/6/4645b429-2b5d-4c10-a85a-32b882e663f9.jpg?1782796500"
+    },
+    "mana_cost": "{1}{W}{B}",
+    "cmc": 3.0,
+    "type_line": "Legendary Creature — Human Advisor",
+    "printed_type_line": "Créature légendaire — humain et conseiller",
+    "oracle_text": "Whenever one or more tokens your opponents control enter, for each of them, create a tapped token that's a copy of it. This ability triggers only once each turn.\nWhenever one or more tokens you control enter, each opponent loses 1 life and you gain 1 life.",
+    "printed_text": "À chaque fois qu'au moins un jeton arrive sur le champ de bataille sous le contrôle de vos adversaires, pour chacun d'entre eux, créez un jeton engagé qui en est une copie. Cette capacité ne se déclenche qu'une seule fois par tour.\nÀ chaque fois qu'au moins un jeton arrive sur le champ de bataille sous votre contrôle, chaque adversaire perd 1 point de vie et vous gagnez 1 point de vie.",
+    "power": "2",
+    "toughness": "4",
+    "colors": [
+        "B",
+        "W"
+    ],
+    "color_identity": [
+        "B",
+        "W"
+    ],
+    "keywords": [],
+    "legalities": {
+        "standard": "legal",
+        "future": "legal",
+        "historic": "legal",
+        "timeless": "legal",
+        "gladiator": "legal",
+        "pioneer": "legal",
+        "modern": "legal",
+        "legacy": "legal",
+        "pauper": "not_legal",
+        "vintage": "legal",
+        "penny": "legal",
+        "commander": "legal",
+        "oathbreaker": "legal",
+        "standardbrawl": "legal",
+        "brawl": "legal",
+        "competitivebrawl": "legal",
+        "alchemy": "not_legal",
+        "paupercommander": "not_legal",
+        "duel": "legal",
+        "oldschool": "not_legal",
+        "premodern": "not_legal",
+        "predh": "not_legal",
+        "tlr": "legal"
+    },
+    "games": [
+        "paper",
+        "mtgo",
+        "arena"
+    ],
+    "reserved": false,
+    "game_changer": false,
+    "foil": true,
+    "nonfoil": true,
+    "finishes": [
+        "nonfoil",
+        "foil"
+    ],
+    "oversized": false,
+    "promo": false,
+    "reprint": false,
+    "variation": false,
+    "set_id": "55a85ebe-644e-4bef-8be8-5290408be3d1",
+    "set": "otj",
+    "set_name": "Outlaws of Thunder Junction",
+    "set_type": "expansion",
+    "set_uri": "https://api.scryfall.com/sets/55a85ebe-644e-4bef-8be8-5290408be3d1",
+    "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aotj&unique=prints",
+    "scryfall_set_uri": "https://scryfall.com/sets/otj?utm_source=api",
+    "rulings_uri": "https://api.scryfall.com/cards/4645b429-2b5d-4c10-a85a-32b882e663f9/rulings",
+    "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A619e0686-e88c-4238-8364-75395e733533&unique=prints",
+    "collector_number": "211",
+    "digital": false,
+    "rarity": "rare",
+    "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+    "artist": "Andreas Zafiratos",
+    "artist_ids": [
+        "e2f13a9a-57c5-40de-81d4-3b0723899cdf"
+    ],
+    "illustration_id": "9485b577-19cd-4d73-a471-5f20477d9316",
+    "border_color": "black",
+    "frame": "2015",
+    "frame_effects": [
+        "legendary"
+    ],
+    "security_stamp": "oval",
+    "full_art": false,
+    "textless": false,
+    "booster": true,
+    "story_spotlight": false,
+    "edhrec_rank": 1189,
+    "penny_rank": 5949,
+    "prices": {
+        "usd": null,
+        "usd_foil": null,
+        "usd_etched": null,
+        "eur": null,
+        "eur_foil": null,
+        "tix": null
+    },
+    "related_uris": {
+        "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=655944&printed=true",
+        "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DKambal%252C%2BProfiteering%2BMayor",
+        "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DKambal%252C%2BProfiteering%2BMayor",
+        "edhrec": "https://edhrec.com/route/?cc=Kambal%2C+Profiteering+Mayor"
+    },
+    "purchase_uris": {
+        "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fmagic%2Fproduct%3FproductLineName%3Dmagic%26q%3DKambal%252C%2BProfiteering%2BMayor%26view%3Dgrid",
+        "cardmarket": "https://www.cardmarket.com/en/Magic/Products/Search?referrer=scryfall&searchString=Kambal%2C+Profiteering+Mayor&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+        "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Kambal%2C+Profiteering+Mayor&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+    }
+}

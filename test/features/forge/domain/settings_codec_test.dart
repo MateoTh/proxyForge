@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:proxyforge/features/forge/domain/color_correction.dart';
+import 'package:proxyforge/features/forge/domain/models/card_language.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/domain/settings_codec.dart';
@@ -17,6 +18,7 @@ void main() {
         skipUpscale: true,
         output: OutputKind.both,
         illustrationUpscale: 60,
+        preferredLanguage: CardLanguage.ja,
         print: PrintSettings(
           paper: PaperSize.a4,
           bleed: Bleed.mm3,
@@ -91,5 +93,24 @@ void main() {
       expect(SettingsCodec.decode('oops', initial: initial), isNull);
       expect(SettingsCodec.decode(null, initial: initial), isNull);
     });
+
+    test(
+      'FT-079 AC-5 - the preferred language is saved; unknown → English',
+      () {
+        final json = SettingsCodec.encode(
+          initial.copyWith(preferredLanguage: CardLanguage.fr),
+        );
+        expect(json['preferredLanguage'], 'fr');
+        expect(
+          SettingsCodec.decode(json, initial: initial)!.preferredLanguage,
+          CardLanguage.fr,
+        );
+        json['preferredLanguage'] = 'ph';
+        expect(
+          SettingsCodec.decode(json, initial: initial)!.preferredLanguage,
+          CardLanguage.en,
+        );
+      },
+    );
   });
 }

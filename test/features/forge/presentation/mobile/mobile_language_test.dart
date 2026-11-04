@@ -1,0 +1,143 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:proxyforge/features/forge/domain/language_binding.dart';
+import 'package:proxyforge/features/forge/domain/models/card_language.dart';
+import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
+import 'package:proxyforge/features/forge/domain/models/engine_status.dart';
+import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
+import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
+import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
+import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
+import 'package:proxyforge/features/forge/presentation/mobile/mobile_forge_page.dart';
+import 'package:proxyforge/features/forge/presentation/mobile/mobile_keys.dart';
+import 'package:proxyforge/features/forge/presentation/theme/forge_theme.dart';
+
+import '../../../../support/forge_fakes.dart';
+import '../../../../support/images.dart';
+
+class MockForgeCubit extends MockCubit<ForgeState> implements ForgeCubit {}
+
+const _phone = Size(402, 874);
+
+const _settings = ForgeSettings(
+  outputDir: '/docs',
+  skipUpscale: true,
+  output: OutputKind.pdf,
+  preferredLanguage: CardLanguage.fr,
+);
+
+final _kambal = PreviewCard(
+  key: const CardKey('otj-211~fr'),
+  originalKey: const CardKey('otj-211~fr'),
+  name: 'Kambal, Profiteering Mayor',
+  set: 'otj',
+  number: '211',
+  qty: 1,
+  dfc: false,
+  thumbnailUrl: Uri.parse('https://c/k.jpg'),
+  oracleId: 'OK',
+  lang: CardLanguage.fr,
+  lowRes: true,
+);
+
+final _slaughter = PreviewCard(
+  key: const CardKey('pmid-122p'),
+  originalKey: const CardKey('pmid-122p'),
+  name: 'Slaughter Specialist',
+  set: 'pmid',
+  number: '122p',
+  qty: 1,
+  dfc: false,
+  thumbnailUrl: Uri.parse('https://c/s.jpg'),
+  oracleId: 'OS',
+  fallback: true,
+);
+
+ForgeState _state({bool settingsOpen = false}) => ForgeState(
+  settings: _settings,
+  engine: const EngineUnavailable(),
+  cache: sampleCache,
+  phase: settingsOpen ? ForgePhase.idle : ForgePhase.preview,
+  settingsOpen: settingsOpen,
+  input: const PastedDecklist('1 Kambal, Profiteering Mayor (OTJ) 211'),
+  preview: settingsOpen
+      ? null
+      : PreviewState(
+          summary: const RunSummary(lineCount: 2, cardCount: 2),
+          cards: [_kambal, _slaughter],
+          preferredLanguage: CardLanguage.fr,
+          languageFallbacks: const [
+            LanguageFallback(
+              name: 'Slaughter Specialist',
+              code: 'PMID 122p',
+              language: CardLanguage.fr,
+              printKey: CardKey('pmid-122p'),
+            ),
+          ],
+        ),
+);
+
+Future<MockForgeCubit> _pump(WidgetTester tester, ForgeState state) async {
+  tester.view.physicalSize = _phone;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final cubit = MockForgeCubit();
+  whenListen(cubit, const Stream<ForgeState>.empty(), initialState: state);
+  when(() => cubit.setPreferredLanguage(any())).thenAnswer((_) async {});
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: forgeTheme(Brightness.light),
+      home: BlocProvider<ForgeCubit>.value(
+        value: cubit,
+        child: const MobileForgePage(thumbnailImage: fakeThumbnail),
+      ),
+    ),
+  );
+  return cubit;
+}
+
+Future<void> _settle(WidgetTester tester) async {
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 400));
+}
+
+void main() {
+  setUpAll(() => registerFallbackValue(CardLanguage.en));
+  setUp(TestWidgetsFlutterBinding.ensureInitialized);
+
+  group('FT-079 AC-8 — mobile', () {
+    testWidgets('Tiles show FR, Basse déf. and the amber EN', (tester) async {
+      await _pump(tester, _state());
+      expect(find.text('FR'), findsWidgets);
+      expect(find.text('Basse déf.'), findsOneWidget);
+      expect(
+        find.byKey(MobileKeys.cardLanguage(_slaughter.key)),
+        findsOneWidget,
+      );
+      expect(find.textContaining('· FR'), findsOneWidget);
+      expect(find.textContaining('1 restée en anglais'), findsOneWidget);
+    });
+
+    testWidgets('Settings: « Langue préférée » opens its sheet', (
+      tester,
+    ) async {
+      final cubit = await _pump(tester, _state(settingsOpen: true));
+      expect(find.text('Langue préférée'), findsOneWidget);
+      expect(find.text('Français'), findsOneWidget);
+      await tester.tap(find.byKey(MobileKeys.rowLanguage));
+      await _settle(tester);
+      expect(
+        find.text(
+          "Les cartes déjà réglées à la main dans l'Aperçu ne changent pas.",
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(MobileKeys.languageOption(CardLanguage.de)));
+      await _settle(tester);
+      verify(() => cubit.setPreferredLanguage(CardLanguage.de)).called(1);
+    });
+  });
+}

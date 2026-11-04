@@ -14,6 +14,7 @@ import 'package:proxyforge/features/forge/domain/models/zip_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/design.dart';
 import 'package:proxyforge/features/forge/domain/ports/card_resolver.dart';
 import 'package:proxyforge/features/forge/domain/ports/design_store.dart';
+import 'package:proxyforge/features/forge/domain/ports/localized_card_gateway.dart';
 import 'package:proxyforge/features/forge/domain/ports/image_cache.dart';
 import 'package:proxyforge/features/forge/domain/ports/pdf_writer.dart';
 import 'package:proxyforge/features/forge/domain/ports/text_writer.dart';
@@ -377,5 +378,24 @@ class FakeDesignStore implements DesignStore {
     if (error != null) throw error!;
     removed.add(design.id);
     designs.removeWhere((d) => d.id == design.id);
+  }
+}
+
+/// Localisations scriptées (FT-079) : `set/num/lang` → JSON, absent = 404.
+class FakeLocalized implements LocalizedCardGateway {
+  FakeLocalized([Map<String, Map<String, Object?>>? cards])
+    : cards = cards ?? {};
+
+  final Map<String, Map<String, Object?>> cards;
+  final List<String> requests = [];
+
+  @override
+  Future<Map<String, Object?>?> localized(
+    String set,
+    String number,
+    String lang,
+  ) async {
+    requests.add('$set/$number/$lang');
+    return cards['$set/$number/$lang'];
   }
 }
