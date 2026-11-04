@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 
 import '../cubit/forge_state.dart';
@@ -10,6 +12,12 @@ import 'design_tiles.dart';
 import 'skeleton.dart';
 
 typedef ThumbnailImage = ImageProvider Function(Uri url);
+
+/// Vignettes de l'app : CDN Scryfall, ou fichier local pour un design de
+/// Mes designs (FT-077, `file:`).
+ImageProvider cardThumbnail(Uri url) => url.isScheme('file')
+    ? FileImage(File(url.toFilePath()))
+    : NetworkImage(url.toString());
 
 /// Tuile de carte de l'Aperçu : image 63:88, badges quantité / double face,
 /// nom, code, point « modifiée ». Survol : anneau `pr` + ombre + −2 px.

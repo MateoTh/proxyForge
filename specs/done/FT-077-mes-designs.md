@@ -426,6 +426,7 @@ Feature: Aperçu with Mes designs
 
 | Date | Décision abandonnée | Nouvelle décision | Impacts resynchronisés |
 |------|---------------------|-------------------|------------------------|
+| 2026-11-04 | Vignettes par `NetworkImage` seulement | essai dans l'app : l'image d'un design restait grise (cadrage, bande, grille) — `NetworkImage` ne lit pas `file:` ; chargeur commun `cardThumbnail` (fichier local → `FileImage`), test de non-régression ; les tests widget injectaient une fausse vignette et ne le voyaient pas | Ports de vignette desktop / mobile |
 | 2026-11-04 | Nouveau groupe après sa source (règle FT-065) | un groupe **perso** créé par répartition se place **avant** sa source (maquette A3 : `2 × Perso · Bolt alter` puis `2 × 2X2 117`) ; ligne de decklist idem | AC-5, `_applyDesign` |
 | 2026-11-04 | Infobulle « Appliquer à 4 exemplaires » quand n = N | copy FT-065 conservée : « Appliquer à tous les exemplaires » à n = N, « Appliquer à n exemplaires » sinon | Contrat UI (tuile de design), test AC-9 |
 | 2026-11-04 | Bouton « Mes designs » + nombre dans la barre de résumé | bouton **compact** (icône + nombre, libellé en infobulle) à droite de la barre : la barre garde sa largeur et sa méta FT-012 (le bouton complet la faisait déborder en 960 px) | Contrat UI (en-tête de l'Aperçu) |

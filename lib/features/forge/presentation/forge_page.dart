@@ -18,7 +18,6 @@ import 'widgets/drop_zone.dart';
 import 'widgets/error_card.dart';
 import 'widgets/back_picker_panel.dart';
 import 'widgets/brand.dart';
-import 'widgets/card_tile.dart' show ThumbnailImage;
 import 'widgets/forge_buttons.dart';
 import 'widgets/preview_grid.dart';
 import 'widgets/printings_panel.dart';
@@ -44,8 +43,7 @@ class ForgePage extends StatefulWidget {
   /// Vignettes de l'Aperçu (CDN Scryfall) ; injectable pour les tests.
   final ThumbnailImage thumbnailImage;
 
-  static ImageProvider _networkThumbnail(Uri url) =>
-      NetworkImage(url.toString());
+  static ImageProvider _networkThumbnail(Uri url) => cardThumbnail(url);
 
   @override
   State<ForgePage> createState() => _ForgePageState();

@@ -90,4 +90,16 @@ void main() {
     await tester.pumpWidget(_wrap(dfc(backUrl: back, number: '999'), () {}));
     expect(shows(front), findsOneWidget);
   });
+
+  group('FT-077 — vignettes locales', () {
+    test('a file URI is read from disk, a Scryfall URL from the network', () {
+      final local = cardThumbnail(Uri.file('/designs/a1-front.png'));
+      expect(local, isA<FileImage>());
+      expect((local as FileImage).file.path, '/designs/a1-front.png');
+      expect(
+        cardThumbnail(Uri.parse('https://cards.scryfall.io/normal/x.jpg')),
+        isA<NetworkImage>(),
+      );
+    });
+  });
 }

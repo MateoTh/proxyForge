@@ -9,7 +9,7 @@ import '../features/forge/presentation/cubit/forge_state.dart';
 import '../features/forge/presentation/mobile/mobile_forge_page.dart';
 import '../features/forge/presentation/theme/forge_colors.dart';
 import '../features/forge/presentation/widgets/card_tile.dart'
-    show ThumbnailImage;
+    show ThumbnailImage, cardThumbnail;
 import '../features/token_print/presentation/cubit/token_print_cubit.dart';
 import '../features/token_print/presentation/cubit/token_print_state.dart';
 import '../features/token_print/presentation/mobile/screens/mobile_welcome_screen.dart';
@@ -34,8 +34,7 @@ class MobileShellPage extends StatefulWidget {
   /// Illustrations Scryfall des jetons (FT-071) ; injectable pour les tests.
   final ThumbnailImage thumbnailImage;
 
-  static ImageProvider _networkThumbnail(Uri url) =>
-      NetworkImage(url.toString());
+  static ImageProvider _networkThumbnail(Uri url) => cardThumbnail(url);
 
   @override
   State<MobileShellPage> createState() => _MobileShellPageState();

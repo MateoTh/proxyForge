@@ -5,7 +5,7 @@ import '../../domain/ports/page_renderer.dart';
 import '../cubit/forge_cubit.dart';
 import '../cubit/forge_state.dart';
 import '../theme/forge_colors.dart';
-import '../widgets/card_tile.dart' show ThumbnailImage;
+import '../widgets/card_tile.dart' show ThumbnailImage, cardThumbnail;
 import 'screens/mobile_done_screen.dart';
 import 'screens/mobile_home_screen.dart';
 import 'screens/mobile_preview_screen.dart';
@@ -35,8 +35,7 @@ class MobileForgePage extends StatelessWidget {
   /// FT-070 : retour du Repos vers l'Accueil ; `null` : pas d'Accueil.
   final VoidCallback? onHome;
 
-  static ImageProvider _networkThumbnail(Uri url) =>
-      NetworkImage(url.toString());
+  static ImageProvider _networkThumbnail(Uri url) => cardThumbnail(url);
 
   @override
   Widget build(BuildContext context) {
