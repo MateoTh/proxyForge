@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#e1e7f2;-webkit-font-smoothing:antialiased}
+a{color:#7c5cf0;text-decoration:none}a:hover{color:#6849d6;text-decoration:underline}
+[data-theme="light"]{--bg:#f8f9fc;--sf:#ffffff;--sf2:#f8f9fc;--hl:#e1e7f2;--bd:#c5cddd;--fg1:#303441;--fg2:#303441;--fg3:#57617a;--fg4:#7a879e;--pr:#7c5cf0;--prt:#7c5cf0;--prbg:#f1eefe;--ok:#2ba198;--okbg:#eef7f5;--wa:#f59e0b;--wabg:#fff4dc;--er:#ff334c;--erbg:#fff3f5;--frame:#c5cddd;--scrim:rgba(22,26,43,.4);--tip:#303441;--tipfg:#ffffff}
+[data-theme="dark"]{--bg:#161a2b;--sf:#1c1d24;--sf2:#303441;--hl:#303441;--bd:#434b5d;--fg1:#f8f9fc;--fg2:#e1e7f2;--fg3:#aeb9cf;--fg4:#96a4c1;--pr:#7c5cf0;--prt:#c3b5fb;--prbg:rgba(124,92,240,.22);--ok:#64d3c5;--okbg:rgba(43,161,152,.14);--wa:#fed173;--wabg:rgba(245,158,11,.18);--er:#ff9da9;--erbg:rgba(255,51,76,.14);--frame:#434b5d;--scrim:rgba(0,0,0,.55);--tip:#f8f9fc;--tipfg:#161a2b}
+</style>
+</helmet>
+<section id="turn-1" style="padding:48px;display:flex;flex-direction:column;gap:56px;min-width:max-content;font-family:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;color:#303441">
+
+<div style="display:flex;flex-direction:column;gap:12px;max-width:1100px">
+  <div style="font-size:22px;font-weight:700;letter-spacing:-.02em">proxyforge — Langue des cartes</div>
+  <div style="font-size:13.5px;line-height:1.55;color:#57617a;text-wrap:pretty">Commun aux deux approches : la langue préférée se règle dans Réglages › Deck (<a href="#Aa">A</a>). Dans la grille (<a href="#B1a">B</a>), une carte non anglaise porte son code langue en mono près du code d'extension (<span style="font-family:'JetBrains Mono',monospace;font-size:12.5px">FR</span>), une carte retombée en anglais un <span style="font-family:'JetBrains Mono',monospace;font-size:12.5px">EN</span> sur fond ambre, une image basse définition un badge ambre. La tuile garde le nom anglais (celui de la decklist) ; le nom imprimé s'affiche dans l'en-tête du panneau. Les deux approches ne diffèrent que dans le panneau des impressions (C à F).</div>
+  <div style="display:flex;flex-direction:column;gap:8px;padding:16px 20px;border:1px solid #c5cddd;border-radius:12px;background:#ffffff;max-width:1000px">
+    <div style="font-size:14px;font-weight:600;color:#303441">Recommandation : approche 1 — sélecteur de langue dans l'en-tête du panneau</div>
+    <div style="font-size:13.5px;line-height:1.55;color:#57617a;text-wrap:pretty">1. <b style="font-weight:600;color:#303441">La bande reste lisible</b> : un seul repère par impression (<span style="font-family:'JetBrains Mono',monospace;font-size:12.5px">FR</span> ou « pas en FR ») au lieu de 4 à 11 puces, et l'artiste reste affiché. 2. <b style="font-weight:600;color:#303441">Un seul endroit pour l'état du groupe</b> : la langue se lit à côté de « Appliquer à », et les deux portent sur le groupe ouvert (règle 6). 3. <b style="font-weight:600;color:#303441">Les cas limites ont leur place</b> : « Langue préférée » est la première entrée du menu (F), une impression anglaise seule désactive le sélecteur (D), sans texte en plus dans la bande. 4. <b style="font-weight:600;color:#303441">Au doigt</b>, le sélecteur devient une ligne de 48 px ; des puces de 20 px passent sous le seuil tactile. L'approche 2 fait gagner un clic quand on veut impression et langue d'un coup — un cas rare — au prix d'une bande chargée, d'un « +n » dès 7 langues et de l'artiste relégué en infobulle.</div>
+    <div style="font-size:13px;line-height:1.5;color:#7a879e;text-wrap:pretty">Point à trancher (règle 5) : une carte remise en anglais à la main n'a pas de suffixe ; recollée avec une langue préférée française, elle repasse en français.</div>
+  </div>
+</div>
+
+<sc-for list="{{ sections }}" as="sec" hint-placeholder-count="3">
+<div id="{{ sec.id }}" style="display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;flex-direction:column;gap:6px;max-width:1100px">
+    <div style="display:flex;align-items:center;gap:10px"><span style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;background:#303441;color:#fff;border-radius:4px;padding:2px 6px">{{ sec.badge }}</span><span style="font-size:18px;font-weight:700;letter-spacing:-.01em">{{ sec.title }}</span><span style="font-size:13px;color:#57617a">{{ sec.tag }}</span></div>
+    <div style="font-size:13.5px;line-height:1.55;color:#57617a;text-wrap:pretty">{{ sec.desc }}</div>
+  </div>
+  <div style="width:2004px;display:flex;flex-wrap:wrap;gap:40px">
+
+  <sc-for list="{{ sec.settings }}" as="s" hint-placeholder-count="0">
+  <div id="{{ s.id }}" data-theme="{{ s.theme }}" data-screen-label="{{ s.id }}" style="display:flex;flex-direction:column;gap:10px">
+    <div style="display:flex;align-items:center;gap:10px;font-size:13px;color:#57617a;white-space:nowrap"><span style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;background:#303441;color:#fff;border-radius:4px;padding:2px 6px">{{ s.id }}</span>{{ s.note }}</div>
+    <div style="position:relative;width:960px;height:680px;border-radius:12px;overflow:hidden;background:var(--bg);border:1px solid var(--frame);box-shadow:0 25px 30px rgba(25,30,37,.12);display:flex;flex-direction:column;color:var(--fg1);font-size:14px;line-height:1.4">
+      <div style="position:relative;height:38px;flex-shrink:0;display:flex;align-items:center;padding:0 14px;gap:8px;background:var(--sf);border-bottom:1px solid var(--hl)"><span style="width:12px;height:12px;border-radius:50%;background:#ff5f57"></span><span style="width:12px;height:12px;border-radius:50%;background:#febc2e"></span><span style="width:12px;height:12px;border-radius:50%;background:#28c840"></span><span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:7px;font-size:13px;font-weight:500;color:var(--fg3);pointer-events:none"><svg viewBox="0 0 64 64" width="15" height="15" style="display:block;flex-shrink:0"><rect x="6" y="5" width="52" height="54" rx="10" fill="var(--pr)"></rect><g fill="var(--sf)"><rect x="14" y="12.5" width="9" height="12" rx="1"></rect><rect x="27.5" y="12.5" width="9" height="12" rx="1"></rect><rect x="41" y="12.5" width="9" height="12" rx="1"></rect><rect x="14" y="26" width="9" height="12" rx="1"></rect><rect x="41" y="26" width="9" height="12" rx="1"></rect><rect x="14" y="39.5" width="9" height="12" rx="1"></rect><rect x="27.5" y="39.5" width="9" height="12" rx="1"></rect><rect x="41" y="39.5" width="9" height="12" rx="1"></rect></g></svg>proxyforge</span></div>
+      <div style="flex:1;display:flex;flex-direction:column;gap:16px;padding:24px 28px;min-height:0">
+        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;height:124px;flex-shrink:0;border:1px dashed var(--bd);border-radius:12px;background:var(--sf)">
+          <span style="display:flex;color:var(--fg4)">{{ icFileUp }}</span>
+          <div style="font-size:14px;font-weight:500">Déposez une decklist <span style="font-family:'JetBrains Mono',monospace;font-size:13px">.txt</span> ici</div>
+        </div>
+        <div style="height:118px;flex-shrink:0;border:1px solid var(--bd);border-radius:8px;background:var(--sf);padding:10px 12px;font-family:'JetBrains Mono',monospace;font-size:12.5px;line-height:1.55;white-space:pre;color:var(--fg2);overflow:hidden">1 Kambal, Profiteering Mayor (OTJ) 211 [fr]
+1 Skyclave Apparition (ZNR) 39 [fr]
+4 Lightning Bolt (2ED) 162
+1 Slaughter Specialist (PMID) 122p
+1 Lotho, Corrupt Shirriff (LTR) 213 [fr]
+1 Swords to Plowshares (FRC) 37 [fr]</div>
+      </div>
+      <div style="position:absolute;inset:0;background:var(--scrim)"></div>
+      <div style="position:absolute;top:0;right:0;bottom:0;width:480px;background:var(--sf);border-left:1px solid var(--hl);box-shadow:0 0 1px 1px rgba(25,30,37,.08),0 0 20px rgba(25,30,37,.12),0 25px 30px rgba(25,30,37,.2);display:flex;flex-direction:column">
+        <div style="display:flex;align-items:center;justify-content:space-between;height:52px;flex-shrink:0;padding:0 16px 0 24px;border-bottom:1px solid var(--hl)">
+          <span style="font-size:16px;font-weight:600;letter-spacing:-.01em">Réglages</span>
+          <span style="display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:8px;color:var(--fg3)">{{ icX }}</span>
+        </div>
+        <div style="flex-shrink:0;padding:12px 24px;border-bottom:1px solid var(--hl)">
+          <div style="display:flex;height:32px;flex-shrink:0;white-space:nowrap;border:1px solid var(--bd);border-radius:8px;overflow:hidden;background:var(--sf);font-size:13px;font-weight:500">
+            <div style="flex:1;display:flex;align-items:center;justify-content:center;gap:6px;background:var(--prbg);color:var(--prt)">{{ icCheck }}Deck</div>
+            <div style="width:1px;background:var(--bd)"></div>
+            <div style="flex:1;display:flex;align-items:center;justify-content:center;color:var(--fg2)">Installation</div>
+          </div>
+        </div>
+        <div style="position:relative;flex:1;display:flex;flex-direction:column;gap:12px;padding:16px 24px;min-height:0;overflow:hidden">
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--fg4)">Langue des cartes</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+              <span style="font-size:13px;color:var(--fg3);white-space:nowrap">Langue préférée</span>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;height:32px;width:200px;flex-shrink:0;white-space:nowrap;box-sizing:border-box;padding:0 10px 0 12px;border:1px solid {{ s.ddBd }};border-radius:8px;background:var(--sf);font-size:13px">{{ s.lang }}<span style="display:flex;color:var(--fg4)">{{ icChevDown }}</span></div>
+            </div>
+            <div style="font-size:13px;color:var(--fg3);line-height:1.45;text-wrap:pretty">S'applique aux cartes dont la langue n'est pas choisie dans l'Aperçu. Une impression absente dans cette langue reste en anglais. Les jetons restent en anglais : Scryfall ne les traduit pas.</div>
+          </div>
+          <div style="height:1px;background:var(--hl);flex-shrink:0"></div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--fg4)">Sortie</div>
+            <div style="display:flex;height:32px;flex-shrink:0;white-space:nowrap;border:1px solid var(--bd);border-radius:8px;overflow:hidden;background:var(--sf);font-size:13px;font-weight:500">
+              <div style="flex:1;display:flex;align-items:center;justify-content:center;color:var(--fg2)">ZIP Proxxied</div>
+              <div style="width:1px;background:var(--bd)"></div>
+              <div style="flex:1;display:flex;align-items:center;justify-content:center;color:var(--fg2)">PDF imprimable</div>
+              <div style="width:1px;background:var(--bd)"></div>
+              <div style="flex:1;display:flex;align-items:center;justify-content:center;gap:6px;background:var(--prbg);color:var(--prt)">{{ icCheck }}Les deux</div>
+            </div>
+            <div style="font-size:13px;color:var(--fg3);line-height:1.45">Le ZIP s'importe dans Proxxied ; le PDF s'imprime à 100 % sans autre outil.</div>
+          </div>
+          <div style="height:1px;background:var(--hl);flex-shrink:0"></div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--fg4)">Impression</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+              <span style="font-size:13px;color:var(--fg3)">Papier</span>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;height:32px;width:130px;box-sizing:border-box;padding:0 10px 0 12px;border:1px solid var(--bd);border-radius:8px;background:var(--sf);font-size:13px">A3<span style="display:flex;color:var(--fg4)">{{ icChevDown }}</span></div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+              <span style="font-size:13px;color:var(--fg3);white-space:nowrap">Fond perdu</span>
+              <div style="display:flex;height:32px;flex-shrink:0;white-space:nowrap;border:1px solid var(--bd);border-radius:8px;overflow:hidden;background:var(--sf);font-size:13px;font-weight:500">
+                <div style="display:flex;align-items:center;padding:0 12px;color:var(--fg2)">0</div><div style="width:1px;background:var(--bd)"></div>
+                <div style="display:flex;align-items:center;gap:5px;padding:0 10px;background:var(--prbg);color:var(--prt)">{{ icCheck }}1</div><div style="width:1px;background:var(--bd)"></div>
+                <div style="display:flex;align-items:center;padding:0 12px;color:var(--fg2)">2</div><div style="width:1px;background:var(--bd)"></div>
+                <div style="display:flex;align-items:center;padding:0 12px;color:var(--fg2)">3 mm</div>
+              </div>
+            </div>
+            <div style="font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--fg3)">2 × (3 × 3) → 18 cartes par feuille · paysage</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+              <span style="font-size:13px;color:var(--fg3);white-space:nowrap">Recto-verso</span>
+              <div style="display:flex;height:32px;flex-shrink:0;white-space:nowrap;border:1px solid var(--bd);border-radius:8px;overflow:hidden;background:var(--sf);font-size:13px;font-weight:500">
+                <div style="display:flex;align-items:center;padding:0 10px;color:var(--fg2)">Désactivé</div><div style="width:1px;background:var(--bd)"></div>
+                <div style="display:flex;align-items:center;gap:5px;padding:0 10px;background:var(--prbg);color:var(--prt)">{{ icCheck }}Bord long</div><div style="width:1px;background:var(--bd)"></div>
+                <div style="display:flex;align-items:center;padding:0 10px;color:var(--fg2)">court</div>
+              </div>
+            </div>
+          </div>
+          <div style="height:1px;background:var(--hl);flex-shrink:0"></div>
+          <div style="font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--fg4)">Dos de carte</div>
+          <sc-if value="{{ s.menu }}" hint-placeholder-val="{{ false }}">
+          <div style="position:absolute;right:24px;top:84px;z-index:3;width:240px;box-sizing:border-box;padding:4px;background:var(--sf);border:1px solid var(--hl);border-radius:8px;box-shadow:0 8px 24px rgba(25,30,37,.18)">
+            <sc-for list="{{ allLangs }}" as="l" hint-placeholder-count="11">
+            <div style="display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;border-radius:6px;background:{{ l.bg }}">
+              <span style="width:16px;display:flex;color:var(--prt)"><sc-if value="{{ l.check }}" hint-placeholder-val="{{ false }}">{{ icCheck }}</sc-if></span>
+              <span style="font-size:13px;color:var(--fg1)">{{ l.label }}</span>
+              <sc-if value="{{ l.def }}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;color:var(--fg4);white-space:nowrap">par défaut</span></sc-if>
+              <span style="flex:1"></span>
+              <span style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--fg4)">{{ l.code }}</span>
+            </div>
+            </sc-for>
+          </div>
+          </sc-if>
+        </div>
+      </div>
+    </div>
+  </div>
+  </sc-for>
+
+  <sc-for list="{{ sec.boards }}" as="b" hint-placeholder-count="8">
+  <div id="{{ b.id }}" data-theme="{{ b.theme }}" data-screen-label="{{ b.id }}" style="display:flex;flex-direction:column;gap:10px">
+    <div style="display:flex;align-items:center;gap:10px;font-size:13px;color:#57617a;white-space:nowrap"><span style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;background:#303441;color:#fff;border-radius:4px;padding:2px 6px">{{ b.id }}</span>{{ b.note }}</div>
+    <div style="position:relative;width:960px;height:680px;border-radius:12px;overflow:hidden;background:var(--bg);border:1px solid var(--frame);box-shadow:0 25px 30px rgba(25,30,37,.12);display:flex;flex-direction:column;color:var(--fg1);font-size:14px;line-height:1.4">
+      <div style="position:relative;height:38px;flex-shrink:0;display:flex;align-items:center;padding:0 14px;gap:8px;background:var(--sf);border-bottom:1px solid var(--hl)"><span style="width:12px;height:12px;border-radius:50%;background:#ff5f57"></span><span style="width:12px;height:12px;border-radius:50%;background:#febc2e"></span><span style="width:12px;height:12px;border-radius:50%;background:#28c840"></span><span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:7px;font-size:13px;font-weight:500;color:var(--fg3);pointer-events:none"><svg viewBox="0 0 64 64" width="15" height="15" style="display:block;flex-shrink:0"><rect x="6" y="5" width="52" height="54" rx="10" fill="var(--pr)"></rect><g fill="var(--sf)"><rect x="14" y="12.5" width="9" height="12" rx="1"></rect><rect x="27.5" y="12.5" width="9" height="12" rx="1"></rect><rect x="41" y="12.5" width="9" height="12" rx="1"></rect><rect x="14" y="26" width="9" height="12" rx="1"></rect><rect x="41" y="26" width="9" height="12" rx="1"></rect><rect x="14" y="39.5" width="9" height="12" rx="1"></rect><rect x="27.5" y="39.5" width="9" height="12" rx="1"></rect><rect x="41" y="39.5" width="9" height="12" rx="1"></rect></g></svg>proxyforge</span></div>
+      <div style="flex:1;display:flex;flex-direction:column;gap:16px;padding:20px 28px;min-height:0">
+        <div style="display:flex;align-items:center;gap:10px;height:40px;flex-shrink:0;padding:0 14px;border:1px solid var(--hl);border-radius:8px;background:var(--sf)">
+          <span style="display:flex;color:var(--fg3)">{{ icFileText }}</span>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:500;white-space:nowrap">deck-test.txt</span>
+          <span style="font-size:13px;color:var(--fg3);white-space:nowrap">— 82 lignes, 99 cartes</span>
+          <span style="flex:1"></span>
+          <span style="font-size:12px;color:var(--fg4);white-space:nowrap">Langue préférée</span>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--fg2)">FR</span>
+        </div>
+        <div style="flex:1;min-height:0;overflow:hidden;padding:6px 6px 0;margin:-6px -6px 0">
+          <div style="display:flex;flex-direction:column;gap:20px;margin-top:{{ b.scroll }}">
+          <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px 12px;align-items:start">
+          <sc-for list="{{ b.items }}" as="g" hint-placeholder-count="12">
+            <sc-if value="{{ g.single }}" hint-placeholder-val="{{ true }}">
+            <div style="position:relative;display:flex;flex-direction:column;gap:6px">
+              <div style="position:relative;aspect-ratio:63/88;border-radius:8px;overflow:hidden;background:var(--hl);box-shadow:{{ g.t.ring }}">
+                <div style="position:absolute;inset:0;background-size:cover;background-position:center;background-image:{{ g.t.bg }}"></div>
+                <sc-if value="{{ g.t.showQty }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:6px;right:6px;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:500;color:var(--fg1);background:var(--sf);border:1px solid var(--hl);border-radius:6px;padding:1px 6px">{{ g.t.qtyLabel }}</span></sc-if>
+                <sc-if value="{{ g.t.dfc }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:6px;left:6px;display:flex;align-items:center;justify-content:center;width:22px;height:22px;color:var(--fg1);background:var(--sf);border:1px solid var(--hl);border-radius:6px">{{ icDfc }}</span></sc-if>
+                <sc-if value="{{ g.t.low }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;right:6px;bottom:6px;display:flex;align-items:center;justify-content:center;width:22px;height:22px;color:var(--fg1);background:var(--sf);border:1px solid var(--wa);border-radius:6px">{{ icLow }}</span></sc-if>
+              </div>
+              <div style="font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ g.t.name }}</div>
+              <div style="display:flex;align-items:center;gap:6px;margin-top:-3px">
+                <span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--fg3);white-space:nowrap">{{ g.t.code }}</span>
+                <sc-if value="{{ g.t.pill }}" hint-placeholder-val="{{ false }}"><span style="font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:500;line-height:16px;padding:0 4px;border-radius:4px;background:var(--prbg);color:var(--prt)">{{ g.t.lang }}</span></sc-if>
+                <sc-if value="{{ g.t.fb }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;gap:3px;font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:500;line-height:16px;padding:0 4px 0 3px;border-radius:4px;background:var(--wabg);color:var(--fg1)"><span style="display:flex;color:var(--wa)">{{ icAlert10 }}</span>EN</span></sc-if>
+                <sc-if value="{{ g.t.mod }}" hint-placeholder-val="{{ false }}"><span style="width:6px;height:6px;border-radius:50%;background:var(--pr);flex-shrink:0"></span></sc-if>
+              </div>
+              <sc-if value="{{ g.t.tip }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;left:-4px;top:100%;margin-top:6px;z-index:3;width:230px;background:var(--tip);color:var(--tipfg);font-size:12px;line-height:1.4;border-radius:6px;padding:6px 9px;box-shadow:0 4px 12px rgba(25,30,37,.2);text-wrap:pretty">{{ g.t.tipText }}</span></sc-if>
+            </div>
+            </sc-if>
+            <sc-if value="{{ g.grouped }}" hint-placeholder-val="{{ false }}">
+            <div style="position:relative;grid-column:span {{ g.span }};margin:-6px;padding:6px 6px 8px;border:1px solid var(--bd);border-radius:12px;background:var(--sf);display:flex;flex-direction:column;gap:8px">
+              <div style="display:grid;grid-template-columns:repeat({{ g.span }},minmax(0,1fr));gap:12px">
+              <sc-for list="{{ g.members }}" as="m" hint-placeholder-count="2">
+                <div style="display:flex;flex-direction:column;gap:6px">
+                  <div style="position:relative;aspect-ratio:63/88;border-radius:8px;overflow:hidden;background:var(--hl);box-shadow:{{ m.ring }}">
+                    <div style="position:absolute;inset:0;background-size:cover;background-position:center;background-image:{{ m.bg }}"></div>
+                    <span style="position:absolute;top:6px;right:6px;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:500;color:var(--fg1);background:var(--sf);border:1px solid var(--hl);border-radius:6px;padding:1px 6px">{{ m.qtyLabel }}</span>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:6px">
+                    <span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--fg3);white-space:nowrap">{{ m.code }}</span>
+                    <sc-if value="{{ m.pill }}" hint-placeholder-val="{{ false }}"><span style="font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:500;line-height:16px;padding:0 4px;border-radius:4px;background:var(--prbg);color:var(--prt)">{{ m.lang }}</span></sc-if>
+                    <sc-if value="{{ m.mod }}" hint-placeholder-val="{{ false }}"><span style="width:6px;height:6px;border-radius:50%;background:var(--pr)"></span></sc-if>
+                  </div>
+                </div>
+              </sc-for>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;padding:0 2px;min-height:24px"><span style="font-size:13px;font-weight:500;white-space:nowrap">{{ g.name }}</span><span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--fg3);white-space:nowrap">{{ g.sub }}</span></div>
+            </div>
+            </sc-if>
+          </sc-for>
+          </div>
+          <sc-if value="{{ b.tokens }}" hint-placeholder-val="{{ false }}">
+          <div style="border-top:1px solid var(--hl);padding-top:12px;display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;align-items:center;gap:10px;height:36px"><span style="font-size:14px;font-weight:600;letter-spacing:-.01em">Jetons</span><span style="font-size:13px;color:var(--fg3);white-space:nowrap">3 détectés · en anglais</span></div>
+            <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px 12px">
+            <sc-for list="{{ b.toks }}" as="t" hint-placeholder-count="3">
+              <div style="display:flex;flex-direction:column;gap:6px">
+                <div style="position:relative;aspect-ratio:63/88;border-radius:8px;overflow:hidden;background:var(--hl);box-shadow:0 0 0 1px var(--hl)"><div style="position:absolute;inset:0;background-size:cover;background-position:center;background-image:{{ t.bg }}"></div></div>
+                <div style="font-size:13px;font-weight:500">{{ t.name }}</div>
+                <span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--fg3);margin-top:-3px">{{ t.code }}</span>
+              </div>
+            </sc-for>
+            </div>
+          </div>
+          </sc-if>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding-top:16px;border-top:1px solid var(--hl)">
+          <span style="font-size:13px;color:var(--fg3)">{{ b.mod }}</span>
+          <sc-if value="{{ b.fbSum }}" hint-placeholder-val="{{ true }}">
+          <span style="font-size:13px;color:var(--fg4)">·</span>
+          <span style="display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--fg2)"><span style="display:flex;color:var(--wa)">{{ icAlert14 }}</span>2 restées en anglais</span>
+          <span style="font-size:13px;font-weight:500;color:var(--prt);padding:4px 8px;margin-left:-4px;border-radius:6px;background:{{ b.voirBg }}">Voir</span>
+          </sc-if>
+          <span style="flex:1"></span>
+          <div style="display:inline-flex;align-items:center;height:36px;padding:0 16px;border:1px solid var(--bd);border-radius:8px;background:var(--sf);font-size:13px;font-weight:500">Retour</div>
+          <div style="display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 18px;border-radius:8px;background:var(--pr);color:#ffffff;font-size:13px;font-weight:500">{{ icHammer }}Forger</div>
+        </div>
+      </div>
+
+      <sc-if value="{{ b.hasSnack }}" hint-placeholder-val="{{ false }}">
+      <div style="position:absolute;left:50%;bottom:{{ b.snackBottom }};transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:12px;height:40px;padding:0 6px 0 16px;border-radius:8px;background:var(--tip);color:var(--tipfg);font-size:13px;white-space:nowrap;box-shadow:0 8px 24px rgba(25,30,37,.25)"><span>{{ b.snack }}</span><div style="display:flex;gap:2px"><sc-for list="{{ b.snackActs }}" as="a" hint-placeholder-count="1"><span style="display:flex;align-items:center;height:28px;padding:0 10px;border-radius:6px;font-weight:600">{{ a }}</span></sc-for></div></div>
+      </sc-if>
+
+      <sc-if value="{{ b.pop }}" hint-placeholder-val="{{ false }}">
+      <div style="position:absolute;left:28px;bottom:70px;z-index:5;width:400px;box-sizing:border-box;padding:6px;background:var(--sf);border:1px solid var(--hl);border-radius:8px;box-shadow:0 8px 24px rgba(25,30,37,.18);display:flex;flex-direction:column">
+        <div style="display:flex;align-items:center;gap:8px;padding:6px 8px 8px"><span style="font-size:13px;font-weight:600;white-space:nowrap">Restées en anglais</span><span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--fg3)">2</span></div>
+        <sc-for list="{{ fbList }}" as="r" hint-placeholder-count="2">
+        <div style="display:flex;align-items:center;gap:12px;padding:6px 8px;border-radius:6px;background:{{ r.bg }}">
+          <div style="width:30px;height:42px;flex-shrink:0;border-radius:4px;background-color:var(--hl);background-size:cover;background-position:center;background-image:{{ r.img }}"></div>
+          <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+            <div style="display:flex;align-items:baseline;gap:8px"><span style="font-size:13px;font-weight:500;white-space:nowrap">{{ r.name }}</span><span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--fg3);white-space:nowrap">{{ r.code }}</span></div>
+            <span style="font-size:12px;color:var(--fg3);line-height:1.35">{{ r.reason }}</span>
+          </div>
+          <span style="display:flex;color:var(--fg4)">{{ icChevRight }}</span>
+        </div>
+        </sc-for>
+        <div style="padding:8px 8px 4px;border-top:1px solid var(--hl);margin-top:4px;font-size:12px;color:var(--fg3);line-height:1.4;text-wrap:pretty">Ouvrez une carte pour choisir une impression qui existe en français.</div>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{ b.hasPanel }}" hint-placeholder-val="{{ false }}">
+      <div style="position:absolute;left:0;right:0;bottom:0;height:316px;background:var(--sf);border-top:1px solid var(--hl);box-shadow:0 -8px 24px rgba(25,30,37,.12);display:flex;flex-direction:column">
+        <div style="display:flex;align-items:center;gap:12px;height:52px;flex-shrink:0;padding:0 16px 0 28px;border-bottom:1px solid var(--hl)">
+          <span style="font-size:16px;font-weight:600;letter-spacing:-.01em;white-space:nowrap">{{ b.p.name }}</span>
+          <sc-if value="{{ b.p.hasPrinted }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:var(--fg3);white-space:nowrap">{{ b.p.printed }}</span></sc-if>
+          <sc-if value="{{ b.p.hasGroup }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:var(--fg3);white-space:nowrap">{{ b.p.group }}</span></sc-if>
+          <sc-if value="{{ b.p.counter }}" hint-placeholder-val="{{ false }}">
+          <span style="width:1px;height:20px;background:var(--hl)"></span>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="font-size:13px;color:var(--fg3);white-space:nowrap">Appliquer à</span>
+            <div style="display:flex;align-items:center;height:32px;border:1px solid var(--bd);border-radius:8px;background:var(--sf);overflow:hidden">
+              <span style="display:flex;align-items:center;justify-content:center;width:30px;height:32px;color:var(--fg2)">{{ icMinus }}</span>
+              <span style="min-width:30px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:500;border-left:1px solid var(--hl);border-right:1px solid var(--hl);line-height:30px">{{ b.p.cv }}</span>
+              <span style="display:flex;align-items:center;justify-content:center;width:30px;height:32px;color:var(--fg2);opacity:.45">{{ icPlus }}</span>
+            </div>
+            <span style="font-size:13px;color:var(--fg3);white-space:nowrap">sur {{ b.p.of }}</span>
+          </div>
+          </sc-if>
+          <sc-if value="{{ b.p.hasSel }}" hint-placeholder-val="{{ false }}">
+          <span style="width:1px;height:20px;background:var(--hl)"></span>
+          <div style="display:flex;align-items:center;gap:8px;opacity:{{ b.p.sel.op }}">
+            <span style="font-size:13px;color:var(--fg3);white-space:nowrap">Langue</span>
+            <div style="display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 8px 0 8px;border:1px solid {{ b.p.sel.bd }};border-radius:8px;background:var(--sf);white-space:nowrap">
+              <span style="font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:500;line-height:16px;padding:0 4px;border-radius:4px;background:var(--prbg);color:var(--prt)">{{ b.p.sel.code }}</span>
+              <span style="font-size:13px;color:var(--fg1)">{{ b.p.sel.label }}</span>
+              <sc-if value="{{ b.p.sel.hasSuffix }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:var(--fg4);margin-left:-3px">{{ b.p.sel.suffix }}</span></sc-if>
+              <span style="display:flex;color:var(--fg4)">{{ icChevDown }}</span>
+            </div>
+          </div>
+          </sc-if>
+          <sc-if value="{{ b.p.hasStatus }}" hint-placeholder-val="{{ false }}">
+          <span style="width:1px;height:20px;background:var(--hl)"></span>
+          <div style="display:flex;align-items:center;gap:8px;white-space:nowrap">
+            <span style="font-size:13px;color:var(--fg3);white-space:nowrap">Langue</span>
+            <span style="font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:500;line-height:16px;padding:0 4px;border-radius:4px;background:var(--prbg);color:var(--prt)">{{ b.p.status.code }}</span>
+            <span style="font-size:13px;color:var(--fg3)">{{ b.p.status.text }}</span>
+          </div>
+          </sc-if>
+          <sc-if value="{{ b.p.revert }}" hint-placeholder-val="{{ false }}"><div style="display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px;border:1px solid var(--bd);border-radius:8px;background:{{ b.p.revertBg }};font-size:13px;font-weight:500;white-space:nowrap"><span style="display:flex;color:var(--fg3)">{{ icUndo }}</span>Revenir à la langue préférée</div></sc-if>
+          <span style="flex:1"></span>
+          <span style="font-size:13px;color:var(--fg3);white-space:nowrap">{{ b.p.meta }}</span>
+          <span style="display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:8px;color:var(--fg3)">{{ icX }}</span>
+        </div>
+        <div style="flex:1;min-height:0;display:flex;gap:12px;padding:12px 28px 0;overflow:hidden">
+        <sc-for list="{{ b.p.prints }}" as="q" hint-placeholder-count="6">
+          <sc-if value="{{ q.isSep }}" hint-placeholder-val="{{ false }}"><div style="width:1px;height:190px;flex-shrink:0;background:var(--bd);margin:0 4px"></div></sc-if>
+          <sc-if value="{{ q.isPrint }}" hint-placeholder-val="{{ true }}">
+          <div style="width:136px;flex-shrink:0;display:flex;flex-direction:column;gap:3px">
+            <div style="position:relative;height:190px;border-radius:8px;overflow:hidden;background:var(--hl);box-shadow:{{ q.ring }}">
+              <div style="position:absolute;inset:0;background-size:cover;background-position:center;background-image:{{ q.bg }}"></div>
+              <sc-if value="{{ q.sel }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:6px;left:6px;font-size:11px;font-weight:600;color:#ffffff;background:var(--pr);border-radius:6px;padding:2px 7px">Sélectionnée</span></sc-if>
+              <div style="position:absolute;top:6px;right:6px;display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+              <sc-for list="{{ q.qtys }}" as="z" hint-placeholder-count="0"><span style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:500;color:var(--fg1);background:var(--sf);border:1px solid var(--hl);border-radius:6px;padding:1px 6px;white-space:nowrap">{{ z }}</span></sc-for>
+              </div>
+              <sc-if value="{{ q.low }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;right:6px;bottom:6px;display:flex;align-items:center;justify-content:center;width:22px;height:22px;color:var(--fg1);background:var(--sf);border:1px solid var(--wa);border-radius:6px">{{ icLow }}</span></sc-if>
+              <sc-if value="{{ q.tip }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;left:6px;right:6px;top:34px;text-align:center;background:var(--tip);color:var(--tipfg);font-size:12px;line-height:1.35;border-radius:6px;padding:5px 8px;box-shadow:0 4px 12px rgba(25,30,37,.25)">{{ q.tipText }}</span></sc-if>
+              <sc-if value="{{ q.tipLow }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;left:6px;right:6px;bottom:34px;background:var(--tip);color:var(--tipfg);font-size:12px;line-height:1.35;border-radius:6px;padding:6px 8px;box-shadow:0 4px 12px rgba(25,30,37,.25);text-wrap:pretty">{{ q.tipLowText }}</span></sc-if>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;margin-top:3px;height:18px">
+              <span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--fg1);white-space:nowrap">{{ q.code }}</span>
+              <span style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--fg4)">{{ q.year }}</span>
+              <span style="flex:1"></span>
+              <sc-if value="{{ q.av }}" hint-placeholder-val="{{ false }}"><span style="font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:500;line-height:16px;padding:0 4px;border-radius:4px;background:var(--prbg);color:var(--prt)">{{ q.avLang }}</span></sc-if>
+              <sc-if value="{{ q.na }}" hint-placeholder-val="{{ false }}"><span style="font-size:11.5px;color:var(--fg4);white-space:nowrap">pas en {{ q.avLang }}</span></sc-if>
+            </div>
+            <sc-if value="{{ q.showArtist }}" hint-placeholder-val="{{ true }}"><div style="font-size:13px;color:var(--fg3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:18px">{{ q.artist }}</div></sc-if>
+            <sc-if value="{{ q.showChips }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;gap:2px;margin-top:2px;overflow:hidden">
+            <sc-for list="{{ q.chips }}" as="c" hint-placeholder-count="6"><span style="flex-shrink:0;font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:500;line-height:20px;padding:0 3px;min-width:15px;text-align:center;border-radius:4px;background:{{ c.bg }};color:{{ c.fg }};box-shadow:inset 0 0 0 1px {{ c.bd }}">{{ c.t }}</span></sc-for>
+            </div>
+            </sc-if>
+          </div>
+          </sc-if>
+        </sc-for>
+          <sc-if value="{{ b.p.note }}" hint-placeholder-val="{{ false }}">
+          <div style="flex:1;align-self:flex-start;margin:72px 0 0 24px;max-width:380px;display:flex;gap:10px;font-size:13px;line-height:1.5;color:var(--fg3);text-wrap:pretty"><span style="display:flex;color:var(--fg4);margin-top:2px">{{ icInfo }}</span><span>{{ b.p.noteText }}</span></div>
+          </sc-if>
+        </div>
+        <div style="position:relative;height:4px;margin:6px 28px 8px;border-radius:2px;background:var(--hl);flex-shrink:0"><div style="position:absolute;top:0;bottom:0;left:0;width:{{ b.p.thumbW }};border-radius:2px;background:var(--bd)"></div></div>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{ b.menu }}" hint-placeholder-val="{{ false }}">
+      <div style="position:absolute;left:{{ b.m.left }};bottom:312px;z-index:6;width:330px;box-sizing:border-box;padding:4px;background:var(--sf);border:1px solid var(--hl);border-radius:8px;box-shadow:0 8px 24px rgba(25,30,37,.18)">
+        <div style="display:flex;align-items:center;gap:8px;height:36px;padding:0 10px;border-radius:6px;background:{{ b.m.prefBg }}">
+          <span style="display:flex;color:var(--fg3)">{{ icUndo }}</span>
+          <span style="font-size:13px;color:var(--fg1);white-space:nowrap">Langue préférée</span>
+          <span style="font-size:13px;color:var(--fg3);white-space:nowrap">{{ b.m.prefLabel }}</span>
+          <span style="flex:1"></span>
+          <sc-if value="{{ b.m.prefLow }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--fg3);white-space:nowrap;flex-shrink:0"><span style="display:flex;color:var(--wa)">{{ icLow12 }}</span>basse déf.</span></sc-if>
+          <sc-if value="{{ b.m.prefCheck }}" hint-placeholder-val="{{ false }}"><span style="display:flex;color:var(--prt)">{{ icCheck }}</span></sc-if>
+        </div>
+        <div style="height:1px;background:var(--hl);margin:4px 6px"></div>
+        <div style="padding:6px 10px 4px;font-size:12px;color:var(--fg4)">{{ b.m.caption }}</div>
+        <sc-for list="{{ b.m.items }}" as="mi" hint-placeholder-count="6">
+        <div style="display:flex;align-items:center;gap:10px;height:30px;padding:0 10px;border-radius:6px;background:{{ mi.bg }}">
+          <span style="width:30px;font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--fg3)">{{ mi.code }}</span>
+          <span style="font-size:13px;color:var(--fg1);white-space:nowrap">{{ mi.label }}</span>
+          <span style="flex:1"></span>
+          <sc-if value="{{ mi.low }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--fg3);white-space:nowrap;flex-shrink:0"><span style="display:flex;color:var(--wa)">{{ icLow12 }}</span>basse déf.</span></sc-if>
+          <sc-if value="{{ mi.check }}" hint-placeholder-val="{{ false }}"><span style="display:flex;color:var(--prt)">{{ icCheck }}</span></sc-if>
+        </div>
+        </sc-for>
+      </div>
+      </sc-if>
+    </div>
+  </div>
+  </sc-for>
+  </div>
+</div>
+</sc-for>
+
+<div id="G" style="display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;flex-direction:column;gap:6px;max-width:1100px">
+    <div style="display:flex;align-items:center;gap:10px"><span style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;background:#303441;color:#fff;border-radius:4px;padding:2px 6px">G</span><span style="font-size:18px;font-weight:700;letter-spacing:-.01em">Mobile — approche 1 au doigt</span></div>
+    <div style="font-size:13.5px;line-height:1.55;color:#57617a;text-wrap:pretty">Rien ne dépend du survol. Dans la feuille, le sélecteur devient une ligne « Langue » de 48 px qui ouvre la liste des langues de l'impression. Sans upscale sur mobile, la basse définition est dite en toutes lettres : badge « Basse déf. » sur la tuile et la vignette, et, quand l'impression sélectionnée est concernée, un encart qui propose l'anglais — sans bloquer le choix.</div>
+  </div>
+  <div style="display:flex;gap:40px;flex-wrap:wrap;width:2004px">
+  <sc-for list="{{ mobile }}" as="mb" hint-placeholder-count="6">
+  <div id="{{ mb.id }}" data-theme="{{ mb.theme }}" data-screen-label="{{ mb.id }}" style="display:flex;flex-direction:column;gap:10px">
+    <div style="display:flex;align-items:center;gap:10px;font-size:13px;color:#57617a;white-space:nowrap"><span style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;background:#303441;color:#fff;border-radius:4px;padding:2px 6px">{{ mb.id }}</span>{{ mb.note }}</div>
+    <x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" dark="{{ mb.dark }}" hint-size="402px,874px">
+      <div style="position:relative;height:100%;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);color:var(--fg1);font-family:Inter,system-ui,sans-serif;font-size:15px;line-height:1.4">
+        <div style="height:54px;flex-shrink:0"></div>
+
+        <sc-if value="{{ mb.isSettings }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;align-items:center;gap:4px;height:52px;flex-shrink:0;padding:0 6px">
+          <span style="display:flex;align-items:center;justify-content:center;width:44px;height:44px;color:var(--prt)">{{ icBack }}</span>
+          <span style="font-size:17px;font-weight:600;letter-spacing:-.02em">Réglages</span>
+        </div>
+        <div style="padding:4px 16px 12px;flex-shrink:0">
+          <div style="display:flex;height:36px;padding:3px;border-radius:10px;background:var(--hl);font-size:14px;font-weight:500">
+            <div style="flex:1;display:flex;align-items:center;justify-content:center;border-radius:8px;background:var(--sf);color:var(--fg1);box-shadow:0 1px 2px rgba(25,30,37,.12)">Deck</div>
+            <div style="flex:1;display:flex;align-items:center;justify-content:center;color:var(--fg3)">Installation</div>
+          </div>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;gap:20px;padding:0 16px 16px;min-height:0;overflow:hidden">
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <span style="font-size:13px;font-weight:600;color:var(--fg3);text-transform:uppercase;letter-spacing:.05em;padding:0 2px">Langue des cartes</span>
+            <div style="display:flex;flex-direction:column;border:1px solid var(--hl);border-radius:12px;background:var(--sf);overflow:hidden">
+              <div style="display:flex;align-items:center;gap:12px;height:52px;padding:0 12px 0 16px"><span style="flex:1">Langue préférée</span><span style="font-size:14px;color:var(--fg3)">Français</span><span style="display:flex;color:var(--fg4)">{{ icChevRight }}</span></div>
+            </div>
+            <span style="font-size:12.5px;color:var(--fg4);line-height:1.5;padding:0 2px;text-wrap:pretty">S'applique aux cartes dont la langue n'est pas choisie dans l'Aperçu. Une impression absente dans cette langue reste en anglais. Les jetons restent en anglais : Scryfall ne les traduit pas.</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <span style="font-size:13px;font-weight:600;color:var(--fg3);text-transform:uppercase;letter-spacing:.05em;padding:0 2px">Sortie</span>
+            <div style="display:flex;height:40px;border:1px solid var(--bd);border-radius:10px;overflow:hidden;font-size:14px;font-weight:500;background:var(--sf)">
+              <div style="flex:1;display:flex;align-items:center;justify-content:center;color:var(--fg2)">ZIP</div>
+              <div style="flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border-left:1px solid var(--bd);background:var(--prbg);color:var(--prt)">{{ icCheck }}PDF</div>
+              <div style="flex:1;display:flex;align-items:center;justify-content:center;border-left:1px solid var(--bd);color:var(--fg2)">Les deux</div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <span style="font-size:13px;font-weight:600;color:var(--fg3);text-transform:uppercase;letter-spacing:.05em;padding:0 2px">Impression</span>
+            <div style="display:flex;flex-direction:column;border:1px solid var(--hl);border-radius:12px;background:var(--sf);overflow:hidden">
+              <div style="display:flex;align-items:center;gap:12px;height:52px;padding:0 12px 0 16px;border-bottom:1px solid var(--hl)"><span style="flex:1">Papier</span><span style="font-size:14px;color:var(--fg3)">A4</span><span style="display:flex;color:var(--fg4)">{{ icChevRight }}</span></div>
+              <div style="display:flex;align-items:center;gap:12px;height:52px;padding:0 12px 0 16px;border-bottom:1px solid var(--hl)"><span style="flex:1">Fond perdu</span><span style="font-size:14px;color:var(--fg3)">3 mm</span><span style="display:flex;color:var(--fg4)">{{ icChevRight }}</span></div>
+              <div style="display:flex;align-items:center;gap:12px;height:52px;padding:0 16px"><span style="flex:1">Repères de coupe</span><span style="position:relative;width:51px;height:31px;border-radius:16px;background:var(--pr)"><span style="position:absolute;top:2px;right:2px;width:27px;height:27px;border-radius:50%;background:#ffffff"></span></span></div>
+            </div>
+          </div>
+        </div>
+        </sc-if>
+
+        <sc-if value="{{ mb.isPicker }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;align-items:center;gap:4px;height:52px;flex-shrink:0;padding:0 6px">
+          <span style="display:flex;align-items:center;justify-content:center;width:44px;height:44px;color:var(--prt)">{{ icBack }}</span>
+          <span style="font-size:17px;font-weight:600;letter-spacing:-.02em">Langue préférée</span>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;gap:8px;padding:8px 16px 16px;min-height:0;overflow:hidden">
+          <div style="display:flex;flex-direction:column;border:1px solid var(--hl);border-radius:12px;background:var(--sf);overflow:hidden">
+          <sc-for list="{{ allLangs }}" as="l" hint-placeholder-count="11">
+            <div style="display:flex;align-items:center;gap:12px;height:48px;padding:0 16px;border-top:1px solid {{ l.sep }}">
+              <span style="font-size:15px">{{ l.label }}</span>
+              <sc-if value="{{ l.def }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:var(--fg4);white-space:nowrap">par défaut</span></sc-if>
+              <span style="flex:1"></span>
+              <span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--fg4)">{{ l.code }}</span>
+              <span style="width:20px;display:flex;justify-content:flex-end;color:var(--prt)"><sc-if value="{{ l.check }}" hint-placeholder-val="{{ false }}">{{ icCheckL }}</sc-if></span>
+            </div>
+          </sc-for>
+          </div>
+          <span style="font-size:12.5px;color:var(--fg4);line-height:1.5;padding:0 2px;text-wrap:pretty">Les cartes déjà réglées à la main dans l'Aperçu ne changent pas.</span>
+        </div>
+        </sc-if>
+
+        <sc-if value="{{ mb.isApercu }}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex;align-items:center;gap:4px;height:56px;flex-shrink:0;padding:0 8px">
+          <span style="display:flex;align-items:center;justify-content:center;width:44px;height:44px;color:var(--prt)">{{ icBack }}</span>
+          <div style="display:flex;flex-direction:column"><span style="font-size:17px;font-weight:600;line-height:1.15">Aperçu</span><span style="font-size:12.5px;color:var(--fg3);line-height:1.2;white-space:nowrap">82 lignes · 99 cartes · FR</span></div>
+        </div>
+        <div style="flex:1;min-height:0;overflow:hidden;padding:8px 16px 0">
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px;align-items:start">
+          <sc-for list="{{ mb.items }}" as="t" hint-placeholder-count="6">
+            <div style="display:flex;flex-direction:column;gap:6px">
+              <div style="position:relative;aspect-ratio:63/88;border-radius:10px;overflow:hidden;background:var(--hl);box-shadow:{{ t.ring }}">
+                <div style="position:absolute;inset:0;background-size:cover;background-position:center;background-image:{{ t.bg }}"></div>
+                <sc-if value="{{ t.showQty }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:7px;right:7px;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:500;color:var(--fg1);background:var(--sf);border:1px solid var(--hl);border-radius:6px;padding:1px 6px">{{ t.qtyLabel }}</span></sc-if>
+                <sc-if value="{{ t.dfc }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:7px;left:7px;display:flex;align-items:center;justify-content:center;width:28px;height:28px;color:var(--fg1);background:var(--sf);border:1px solid var(--hl);border-radius:6px">{{ icDfc }}</span></sc-if>
+                <sc-if value="{{ t.low }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;left:7px;bottom:7px;display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px 0 6px;font-size:12px;font-weight:500;color:var(--fg1);background:var(--sf);border:1px solid var(--wa);border-radius:6px">{{ icLow12 }}Basse déf.</span></sc-if>
+              </div>
+              <div style="font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ t.name }}</div>
+              <div style="display:flex;align-items:center;gap:6px;margin-top:-4px">
+                <span style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--fg3)">{{ t.code }}</span>
+                <sc-if value="{{ t.pill }}" hint-placeholder-val="{{ false }}"><span style="font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:500;line-height:16px;padding:0 4px;border-radius:4px;background:var(--prbg);color:var(--prt)">{{ t.lang }}</span></sc-if>
+                <sc-if value="{{ t.fb }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;gap:3px;font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:500;line-height:16px;padding:0 4px 0 3px;border-radius:4px;background:var(--wabg);color:var(--fg1)"><span style="display:flex;color:var(--wa)">{{ icAlert10 }}</span>EN</span></sc-if>
+                <sc-if value="{{ t.mod }}" hint-placeholder-val="{{ false }}"><span style="width:6px;height:6px;border-radius:50%;background:var(--pr)"></span></sc-if>
+              </div>
+            </div>
+          </sc-for>
+          </div>
+        </div>
+        <div style="flex-shrink:0;display:flex;flex-direction:column;gap:8px;padding:12px 16px;background:var(--sf);border-top:1px solid var(--hl)">
+          <div style="display:flex;align-items:center;justify-content:center;gap:8px;height:50px;border-radius:10px;background:var(--pr);color:#ffffff;font-size:15px;font-weight:600">{{ icHammer }}Forger 99 cartes</div>
+          <div style="display:flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;color:var(--fg3);min-height:28px"><span>80 modifiées ·</span><span style="display:flex;color:var(--wa)">{{ icAlert14 }}</span><span style="color:var(--fg2)">2 restées en anglais</span><span style="font-weight:600;color:var(--prt);padding:4px 6px">Voir</span></div>
+          <div style="height:14px"></div>
+        </div>
+        <sc-if value="{{ mb.snack }}" hint-placeholder-val="{{ false }}">
+        <div style="position:absolute;left:12px;right:12px;bottom:142px;z-index:3;display:flex;align-items:center;gap:8px;padding:10px 6px 10px 16px;border-radius:10px;background:var(--tip);color:var(--tipfg);font-size:14px;line-height:1.35;box-shadow:0 8px 24px rgba(25,30,37,.25)"><span style="flex:1;text-wrap:pretty">Français appliqué : 80 cartes en français, 2 restées en anglais</span><span style="display:flex;align-items:center;height:44px;padding:0 12px;font-weight:600">Voir</span></div>
+        </sc-if>
+        </sc-if>
+
+        <sc-if value="{{ mb.sheet }}" hint-placeholder-val="{{ false }}">
+        <div style="position:absolute;inset:0;background:rgba(0,0,0,.4)"></div>
+        <div style="position:absolute;left:0;right:0;bottom:0;border-radius:16px 16px 0 0;background:var(--sf);display:flex;flex-direction:column;box-shadow:0 -8px 24px rgba(0,0,0,.2)">
+          <div style="display:flex;justify-content:center;padding:8px 0 2px"><span style="width:36px;height:5px;border-radius:3px;background:var(--bd)"></span></div>
+          <sc-if value="{{ mb.sheetMain }}" hint-placeholder-val="{{ true }}">
+          <div style="display:flex;align-items:center;gap:8px;min-height:56px;padding:0 8px 0 20px">
+            <div style="display:flex;flex-direction:column;flex:1;min-width:0"><span style="font-size:17px;font-weight:600;line-height:1.25">Swords to Plowshares</span><span style="font-size:13px;color:var(--fg3)">Retour au pays · 9 impressions</span></div>
+            <span style="display:flex;align-items:center;justify-content:center;width:44px;height:44px;color:var(--fg3)">{{ icX }}</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;height:48px;margin:4px 20px 14px;padding:0 10px 0 14px;border:1px solid var(--bd);border-radius:10px">
+            <span style="font-size:15px;color:var(--fg2)">Langue</span>
+            <span style="flex:1"></span>
+            <span style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;line-height:18px;padding:0 5px;border-radius:4px;background:var(--prbg);color:var(--prt)">FR</span>
+            <span style="font-size:15px;color:var(--fg1)">Français</span><span style="font-size:15px;color:var(--fg4);margin-left:-4px">· préférée</span>
+            <span style="display:flex;color:var(--fg4)">{{ icChevRight }}</span>
+          </div>
+          <div style="display:flex;gap:12px;padding:0 20px;overflow:hidden">
+          <sc-for list="{{ mb.prints }}" as="q" hint-placeholder-count="3">
+            <div style="width:114px;flex-shrink:0;display:flex;flex-direction:column;gap:3px">
+              <div style="position:relative;height:160px;border-radius:10px;overflow:hidden;background:var(--hl);box-shadow:{{ q.ring }}">
+                <div style="position:absolute;inset:0;background-size:cover;background-position:center;background-image:{{ q.bg }}"></div>
+                <sc-if value="{{ q.sel }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:6px;left:6px;font-size:11px;font-weight:600;color:#ffffff;background:var(--pr);border-radius:6px;padding:2px 7px">Sélectionnée</span></sc-if>
+                <sc-if value="{{ q.low }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;left:6px;bottom:6px;display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 7px 0 5px;font-size:11.5px;font-weight:500;color:var(--fg1);background:var(--sf);border:1px solid var(--wa);border-radius:6px">{{ icLow12 }}Basse déf.</span></sc-if>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;margin-top:3px"><span style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--fg1)">{{ q.code }}</span><span style="flex:1"></span>
+                <sc-if value="{{ q.av }}" hint-placeholder-val="{{ false }}"><span style="font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:500;line-height:16px;padding:0 4px;border-radius:4px;background:var(--prbg);color:var(--prt)">{{ q.avLang }}</span></sc-if>
+                <sc-if value="{{ q.na }}" hint-placeholder-val="{{ false }}"><span style="font-size:11.5px;color:var(--fg4)">pas en FR</span></sc-if>
+              </div>
+              <span style="font-size:12px;color:var(--fg3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ q.artist }}</span>
+            </div>
+          </sc-for>
+          </div>
+          <div style="display:flex;gap:12px;margin:16px 20px 0;padding:12px 14px;border-radius:10px;background:var(--wabg)">
+            <span style="display:flex;color:var(--wa);margin-top:1px">{{ icAlert16 }}</span>
+            <div style="display:flex;flex-direction:column;gap:6px;font-size:13.5px;line-height:1.45;color:var(--fg1)">
+              <span style="text-wrap:pretty">Image française de MOC 211 en basse définition. Sans upscale sur mobile, elle sera floue à l'impression.</span>
+              <span style="font-weight:600;color:var(--prt)">Imprimer en anglais</span>
+            </div>
+          </div>
+          <div style="height:34px"></div>
+          </sc-if>
+          <sc-if value="{{ mb.sheetList }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;align-items:center;gap:4px;min-height:52px;padding:0 8px">
+            <span style="display:flex;align-items:center;justify-content:center;width:44px;height:44px;color:var(--prt)">{{ icBack }}</span>
+            <div style="display:flex;flex-direction:column"><span style="font-size:17px;font-weight:600;line-height:1.2">Langue</span><span style="font-size:13px;color:var(--fg3)">Swords to Plowshares · MOC 211</span></div>
+          </div>
+          <div style="display:flex;flex-direction:column;padding:4px 16px 0">
+            <div style="display:flex;align-items:center;gap:12px;height:52px;padding:0 4px">
+              <span style="display:flex;color:var(--fg3)">{{ icUndo }}</span>
+              <span style="font-size:15px">Langue préférée</span><span style="font-size:15px;color:var(--fg3)">(Français)</span>
+              <span style="flex:1"></span>
+              <span style="display:flex;color:var(--prt)">{{ icCheckL }}</span>
+            </div>
+            <div style="height:1px;background:var(--hl)"></div>
+            <div style="padding:12px 4px 6px;font-size:13px;color:var(--fg4)">Langues de MOC 211</div>
+            <sc-for list="{{ mobLangs }}" as="l" hint-placeholder-count="8">
+            <div style="display:flex;align-items:center;gap:12px;height:48px;padding:0 4px;border-bottom:1px solid var(--hl)">
+              <span style="width:34px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--fg3)">{{ l.code }}</span>
+              <span style="font-size:15px">{{ l.label }}</span>
+              <span style="flex:1"></span>
+              <sc-if value="{{ l.low }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--fg3)"><span style="display:flex;color:var(--wa)">{{ icLow12 }}</span>Basse déf.</span></sc-if>
+            </div>
+            </sc-for>
+          </div>
+          <div style="height:34px"></div>
+          </sc-if>
+        </div>
+        </sc-if>
+      </div>
+    </x-import>
+  </div>
+  </sc-for>
+  </div>
+</div>
+
+<div id="H" data-screen-label="H" style="display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;align-items:center;gap:10px"><span style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;background:#303441;color:#fff;border-radius:4px;padding:2px 6px">H</span><span style="font-size:18px;font-weight:700;letter-spacing:-.01em">Composants — approche 1</span></div>
+  <div style="width:2004px;display:flex;gap:40px;align-items:flex-start">
+  <sc-for list="{{ compThemes }}" as="th" hint-placeholder-count="2">
+  <div data-theme="{{ th.id }}" style="width:960px;box-sizing:border-box;padding:28px;border-radius:12px;background:var(--bg);border:1px solid var(--frame);display:flex;flex-direction:column;gap:28px;color:var(--fg1);font-size:14px;line-height:1.4">
+
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div style="font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--fg4)">Indicateur de langue sur la tuile — {{ th.name }}</div>
+      <div style="display:flex;gap:20px;align-items:flex-start">
+      <sc-for list="{{ tileStates }}" as="t" hint-placeholder-count="5">
+        <div style="width:150px;display:flex;flex-direction:column;gap:6px">
+          <div style="position:relative;aspect-ratio:63/88;border-radius:8px;overflow:hidden;background:var(--hl);box-shadow:0 0 0 1px var(--hl)">
+            <div style="position:absolute;inset:0;background-size:cover;background-position:center;background-image:{{ t.bg }}"></div>
+            <sc-if value="{{ t.low }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;right:6px;bottom:6px;display:flex;align-items:center;justify-content:center;width:22px;height:22px;color:var(--fg1);background:var(--sf);border:1px solid var(--wa);border-radius:6px">{{ icLow }}</span></sc-if>
+          </div>
+          <div style="font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ t.name }}</div>
+          <div style="display:flex;align-items:center;gap:6px;margin-top:-3px">
+            <span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--fg3)">{{ t.code }}</span>
+            <sc-if value="{{ t.pill }}" hint-placeholder-val="{{ false }}"><span style="font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:500;line-height:16px;padding:0 4px;border-radius:4px;background:var(--prbg);color:var(--prt)">{{ t.lang }}</span></sc-if>
+            <sc-if value="{{ t.fb }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;gap:3px;font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:500;line-height:16px;padding:0 4px 0 3px;border-radius:4px;background:var(--wabg);color:var(--fg1)"><span style="display:flex;color:var(--wa)">{{ icAlert10 }}</span>EN</span></sc-if>
+            <sc-if value="{{ t.mod }}" hint-placeholder-val="{{ false }}"><span style="width:6px;height:6px;border-radius:50%;background:var(--pr)"></span></sc-if>
+          </div>
+          <span style="font-size:11px;color:var(--fg4);line-height:1.4;text-wrap:pretty">{{ t.caption }}</span>
+        </div>
+      </sc-for>
+      </div>
+    </div>
+
+    <div style="height:1px;background:var(--hl)"></div>
+
+    <div style="display:flex;gap:40px;align-items:flex-start">
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:12px">
+        <div style="font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--fg4)">Infobulles — desktop</div>
+        <div style="display:flex;flex-direction:column;gap:10px;align-items:flex-start">
+          <div style="display:flex;align-items:center;gap:10px"><span style="display:inline-flex;align-items:center;gap:3px;font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:500;line-height:16px;padding:0 4px 0 3px;border-radius:4px;background:var(--wabg);color:var(--fg1)"><span style="display:flex;color:var(--wa)">{{ icAlert10 }}</span>EN</span><span style="max-width:300px;background:var(--tip);color:var(--tipfg);font-size:12px;line-height:1.4;border-radius:6px;padding:6px 9px">Pas d'impression française pour PMID 122p — la carte reste en anglais.</span></div>
+          <div style="display:flex;align-items:center;gap:10px"><span style="display:flex;align-items:center;justify-content:center;width:22px;height:22px;color:var(--fg1);background:var(--sf);border:1px solid var(--wa);border-radius:6px">{{ icLow }}</span><span style="max-width:300px;background:var(--tip);color:var(--tipfg);font-size:12px;line-height:1.4;border-radius:6px;padding:6px 9px">Image française en basse définition — l'upscale la compense en partie.</span></div>
+        </div>
+        <span style="font-size:11px;color:var(--fg4);line-height:1.4">Badge 22 × 22 en bas à droite de l'image, contour <span style="font-family:'JetBrains Mono',monospace">--wa</span> ; infobulle au survol. Jamais bloquant.</span>
+      </div>
+      <div style="width:340px;display:flex;flex-direction:column;gap:12px">
+        <div style="font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--fg4)">Basse définition — mobile</div>
+        <div style="display:flex;gap:14px;align-items:flex-start">
+          <div style="position:relative;width:96px;height:134px;flex-shrink:0;border-radius:10px;overflow:hidden;background:var(--hl)"><div style="position:absolute;inset:0;background-size:cover;background-position:center;background-image:{{ bgKambal }}"></div><span style="position:absolute;left:6px;bottom:6px;display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 7px 0 5px;font-size:11.5px;font-weight:500;color:var(--fg1);background:var(--sf);border:1px solid var(--wa);border-radius:6px">{{ icLow12 }}Basse déf.</span></div>
+          <div style="flex:1;display:flex;gap:10px;padding:10px 12px;border-radius:10px;background:var(--wabg)"><span style="display:flex;color:var(--wa);margin-top:1px">{{ icAlert14 }}</span><div style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;line-height:1.45"><span style="text-wrap:pretty">Image française en basse définition. Sans upscale sur mobile, elle sera floue à l'impression.</span><span style="font-weight:600;color:var(--prt)">Imprimer en anglais</span></div></div>
+        </div>
+        <span style="font-size:11px;color:var(--fg4);line-height:1.4">Texte en clair sur la tuile ; encart dans la feuille quand l'impression sélectionnée est concernée.</span>
+      </div>
+    </div>
+
+    <div style="height:1px;background:var(--hl)"></div>
+
+    <div style="display:flex;gap:40px;align-items:flex-start">
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:12px">
+        <div style="font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--fg4)">Sélecteur de langue — en-tête du panneau</div>
+        <sc-for list="{{ selStates }}" as="s" hint-placeholder-count="4">
+        <div style="display:flex;align-items:center;gap:14px">
+          <div style="display:flex;align-items:center;gap:8px;opacity:{{ s.op }}">
+            <span style="font-size:13px;color:var(--fg3);white-space:nowrap">Langue</span>
+            <div style="display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 8px;border:1px solid {{ s.bd }};border-radius:8px;background:var(--sf);white-space:nowrap">
+              <span style="font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:500;line-height:16px;padding:0 4px;border-radius:4px;background:var(--prbg);color:var(--prt)">{{ s.code }}</span>
+              <span style="font-size:13px">{{ s.label }}</span>
+              <sc-if value="{{ s.hasSuffix }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:var(--fg4);margin-left:-3px">{{ s.suffix }}</span></sc-if>
+              <span style="display:flex;color:var(--fg4)">{{ icChevDown }}</span>
+            </div>
+          </div>
+          <span style="font-size:11px;color:var(--fg4)">{{ s.caption }}</span>
+        </div>
+        </sc-for>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:6px">
+          <div style="font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--fg4)">Repère dans la bande</div>
+          <div style="display:flex;gap:24px">
+            <div style="width:136px;display:flex;align-items:center;gap:6px"><span style="font-family:'JetBrains Mono',monospace;font-size:12px">FRC 37</span><span style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--fg4)">2025</span><span style="flex:1"></span><span style="font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:500;line-height:16px;padding:0 4px;border-radius:4px;background:var(--prbg);color:var(--prt)">FR</span></div>
+            <div style="width:136px;display:flex;align-items:center;gap:6px"><span style="font-family:'JetBrains Mono',monospace;font-size:12px">SLD 2167</span><span style="flex:1"></span><span style="font-size:11.5px;color:var(--fg4)">pas en FR</span></div>
+          </div>
+          <span style="font-size:11px;color:var(--fg4);line-height:1.4;text-wrap:pretty">Relatif à la langue du sélecteur, ou à la langue préférée quand le groupe est en anglais. Rien quand les deux sont l'anglais.</span>
+        </div>
+      </div>
+      <div style="width:290px;display:flex;flex-direction:column;gap:12px">
+        <div style="font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--fg4)">Menu ouvert</div>
+        <div style="box-sizing:border-box;padding:4px;background:var(--sf);border:1px solid var(--hl);border-radius:8px;box-shadow:0 8px 24px rgba(25,30,37,.12)">
+          <div style="display:flex;align-items:center;gap:8px;height:36px;padding:0 10px;border-radius:6px"><span style="display:flex;color:var(--fg3)">{{ icUndo }}</span><span style="font-size:13px;white-space:nowrap">Langue préférée</span><span style="font-size:13px;color:var(--fg3);white-space:nowrap">(Français)</span><span style="flex:1"></span><span style="display:flex;color:var(--prt)">{{ icCheck }}</span></div>
+          <div style="height:1px;background:var(--hl);margin:4px 6px"></div>
+          <div style="padding:6px 10px 4px;font-size:12px;color:var(--fg4)">Langues de MOC 211</div>
+          <sc-for list="{{ compMenu }}" as="mi" hint-placeholder-count="5">
+          <div style="display:flex;align-items:center;gap:10px;height:30px;padding:0 10px;border-radius:6px;background:{{ mi.bg }}"><span style="width:30px;font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--fg3)">{{ mi.code }}</span><span style="font-size:13px;white-space:nowrap">{{ mi.label }}</span><span style="flex:1"></span><sc-if value="{{ mi.low }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--fg3);white-space:nowrap;flex-shrink:0"><span style="display:flex;color:var(--wa)">{{ icLow12 }}</span>basse déf.</span></sc-if></div>
+          </sc-for>
+        </div>
+        <span style="font-size:11px;color:var(--fg4);line-height:1.4;text-wrap:pretty">Seules les langues de l'impression sélectionnée. « Langue préférée » coché tant que la carte n'a pas de choix à la main.</span>
+      </div>
+    </div>
+
+    <div style="height:1px;background:var(--hl)"></div>
+
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div style="font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--fg4)">Decklist</div>
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:6px 20px;font-size:13px">
+      <sc-for list="{{ deckLines }}" as="k" hint-placeholder-count="4">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--fg1)">{{ k.line }}</span><span style="color:var(--fg3)">{{ k.note }}</span>
+      </sc-for>
+      </div>
+    </div>
+
+    <div style="height:1px;background:var(--hl)"></div>
+
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div style="font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--fg4)">Libellés proposés</div>
+      <div style="display:grid;grid-template-columns:200px minmax(0,1fr);gap:8px 20px;font-size:13px">
+      <sc-for list="{{ copy }}" as="k" hint-placeholder-count="10">
+        <span style="color:var(--fg3)">{{ k.role }}</span><span style="color:var(--fg1);text-wrap:pretty">{{ k.text }}</span>
+      </sc-for>
+      </div>
+    </div>
+  </div>
+  </sc-for>
+  </div>
+</div>
+
+</section>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { loaded: 0, meta: {} };
+  componentDidMount() {
+    this._t = setInterval(() => this.setState(s => s.loaded >= 140 ? (clearInterval(this._t), s) : { loaded: s.loaded + 2 }), 90);
+    const keys = ['soc 179', 'msc 143', 'frc 37', 'sld 2167', 'sld 1627', 'moc 211', 'lcc 137', 'cmm 841', 'dmr 31', 'mid 122', 'pmid 122p'];
+    this._f = keys.map((k, i) => setTimeout(() => {
+      const [s, n] = k.split(' ');
+      fetch(`https://api.scryfall.com/cards/${s}/${n}`).then(r => r.ok ? r.json() : null).then(j => {
+        if (j) this.setState(st => ({ meta: Object.assign({}, st.meta, { [k]: { artist: j.artist || '', year: (j.released_at || '').slice(0, 4) } }) }));
+      }).catch(() => {});
+    }, 130 * i));
+  }
+  componentWillUnmount() { clearInterval(this._t); (this._f || []).forEach(clearTimeout); }
+  icon(name, size) {
+    const P = {
+      x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+      check: '<path d="M20 6 9 17l-5-5"/>',
+      fileText: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+      fileUp: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M12 12v6"/><path d="m15 15-3-3-3 3"/>',
+      hammer: '<path d="m15 12-8.373 8.373a1 1 0 1 1-3-3L12 9"/><path d="m18 15 4-4"/><path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172V7l-2.26-2.26a6 6 0 0 0-4.202-1.756L9 2.96l.92.82A6.18 6.18 0 0 1 12 8.4V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5"/>',
+      alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+      info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+      dfc: '<path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/>',
+      low: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 12h18"/><path d="M12 3v18"/>',
+      undo: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+      minus: '<path d="M5 12h14"/>',
+      plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+      chevDown: '<path d="m6 9 6 6 6-6"/>',
+      chevRight: '<path d="m9 18 6-6-6-6"/>',
+      chevLeft: '<path d="m15 18-6-6 6-6"/>'
+    };
+    return React.createElement('svg', { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: name === 'check' ? 2.2 : 1.5, strokeLinecap: 'round', strokeLinejoin: 'round', style: { flexShrink: 0 }, dangerouslySetInnerHTML: { __html: P[name] } });
+  }
+  renderVals() {
+    const urls = [];
+    const src = (set, num, lang) => {
+      const u = `https://api.scryfall.com/cards/${set}/${num}${lang && lang !== 'en' ? '/' + lang : ''}?format=image&version=normal`;
+      let i = urls.indexOf(u); if (i < 0) { urls.push(u); i = urls.length - 1; }
+      return i < this.state.loaded ? `url("${u}")` : 'none';
+    };
+    const R = { def: '0 0 0 1px var(--hl)', open: '0 0 0 2px var(--pr)', hover: '0 0 0 2px var(--bd)' };
+    const LN = { en: 'Anglais', fr: 'Français', de: 'Allemand', it: 'Italien', es: 'Espagnol', pt: 'Portugais', ja: 'Japonais', ko: 'Coréen', ru: 'Russe', zhs: 'Chinois simplifié', zht: 'Chinois traditionnel' };
+    const LOWTIP = 'Image française en basse définition — l\u2019upscale la compense en partie.';
+    const FBTIP = 'Pas d\u2019impression française pour PMID 122p — la carte reste en anglais.';
+
+    const tile = (name, set, num, o = {}) => {
+      const l = o.l || 'en', qty = o.qty || 1, fb = !!o.fb;
+      return {
+        name, code: `${set.toUpperCase()} ${num}`, bg: src(set, num, l),
+        showQty: qty > 1, qtyLabel: `×${qty}`, dfc: !!o.dfc, low: !!o.low,
+        pill: !fb && (l !== 'en' || !!o.manual), lang: l.toUpperCase(), fb,
+        mod: o.mod != null ? o.mod : l !== 'en',
+        tip: !!o.tip, tipText: o.tip || '', ring: R[o.ring || 'def'], caption: o.caption || ''
+      };
+    };
+    const S = t => ({ single: true, grouped: false, t });
+    const fr = (name, set, num, o = {}) => S(tile(name, set, num, Object.assign({ l: 'fr' }, o)));
+    const T = {
+      kambal: () => fr('Kambal, Profiteering Mayor', 'otj', '211', { low: true }),
+      skyclave: () => fr('Skyclave Apparition', 'znr', '39', { low: true }),
+      bolt: () => S(tile('Lightning Bolt', '2ed', '162', { qty: 4, fb: true })),
+      delver: () => fr('Delver of Secrets', 'isd', '51', { qty: 4, dfc: true }),
+      slaughter: () => S(tile('Slaughter Specialist', 'pmid', '122p', { fb: true })),
+      lotho: () => fr('Lotho, Corrupt Shirriff', 'ltr', '213', { low: true }),
+      swords: () => fr('Swords to Plowshares', 'frc', '37'),
+      nadier: () => fr('Nadier\u2019s Nightblade', 'cmr', '136', { low: true }),
+      teysa: () => fr('Teysa, Opulent Oligarch', 'mkm', '234', { low: true }),
+      blood: () => fr('Blood Artist', 'avr', '86'),
+      zulaport: () => fr('Zulaport Cutthroat', 'bfz', '126'),
+      valki: () => fr('Valki, God of Lies', 'khm', '114', { dfc: true }),
+      plains: () => fr('Plains', 'otj', '272', { qty: 11 }),
+      mayhem: () => fr('Mayhem Devil', 'war', '204'),
+      judith: () => fr('Judith, the Scourge Diva', 'rna', '185'),
+      signet: () => fr('Arcane Signet', 'cmr', '297')
+    };
+    const ORDER = ['kambal', 'skyclave', 'bolt', 'delver', 'slaughter', 'lotho', 'swords', 'nadier', 'teysa', 'blood', 'zulaport', 'valki', 'plains', 'mayhem', 'judith'];
+    const grid = (over = {}, focus) => {
+      let o = ORDER.slice();
+      if (focus) { o = o.filter(k => k !== focus); o.splice(1, 0, focus); }
+      return o.map(k => over[k] || T[k]());
+    };
+    const plainsTray = () => ({
+      single: false, grouped: true, span: 2, name: 'Plains', sub: '11 = 5 + 6',
+      members: [tile('Plains', 'otj', '272', { qty: 5, manual: true }), tile('Plains', 'otj', '272', { qty: 6, l: 'fr', ring: 'open' })].map(m => Object.assign(m, { qtyLabel: m.qtyLabel }))
+    });
+
+    const STATIC = { 'otj 272': ['Salvatorre Zee Yazzie', '2024'], 'otj 277': ['Sergey Glushakov', '2024'], 'otj 278': ['Adam Paquette', '2024'], 'blb 262': ['Carlos Palma Cruchaga', '2024'], 'blb 263': ['Carlos Palma Cruchaga', '2024'], 'dsk 272': ['Dan Mumford', '2024'] };
+    const pr = (ap, [set, num, langs, low], o = {}) => {
+      const key = `${set} ${num}`;
+      const m = this.state.meta[key] || (STATIC[key] ? { artist: STATIC[key][0], year: STATIC[key][1] } : {});
+      const target = o.target || 'fr', sel = !!o.sel, cur = o.cur || 'en';
+      const has = langs.includes(target);
+      const showLang = sel ? cur : (has ? target : 'en');
+      let order = ['en'].concat(langs.includes(target) && target !== 'en' ? [target] : [], langs.filter(l => l !== 'en' && l !== target));
+      if (order.length > 6) order = order.slice(0, 5).concat(['+' + (order.length - 5)]);
+      const chips = order.map(c => {
+        if (c[0] === '+') return { t: c, bg: 'transparent', fg: 'var(--fg4)', bd: 'transparent' };
+        if (sel && c === cur) return { t: c.toUpperCase(), bg: 'var(--pr)', fg: '#ffffff', bd: 'var(--pr)' };
+        if (o.chipHover === c) return { t: c.toUpperCase(), bg: 'var(--hl)', fg: 'var(--fg1)', bd: 'var(--bd)' };
+        if ((o.otherLangs || []).includes(c)) return { t: c.toUpperCase(), bg: 'transparent', fg: 'var(--prt)', bd: 'var(--pr)' };
+        if (c === target && target !== 'en') return { t: c.toUpperCase(), bg: 'var(--prbg)', fg: 'var(--prt)', bd: 'transparent' };
+        return { t: c.toUpperCase(), bg: 'transparent', fg: 'var(--fg3)', bd: 'var(--hl)' };
+      });
+      return {
+        isPrint: true, isSep: false, code: `${set.toUpperCase()} ${num}`, year: m.year || '', artist: m.artist || '',
+        bg: src(set, num, showLang), sel, ring: sel ? R.open : (o.hover ? R.hover : R.def),
+        qtys: o.qtys || [], low: !!low && showLang !== 'en',
+        tip: !!o.tip, tipText: o.tip || '', tipLow: !!o.tipLow, tipLowText: o.tipLow || '',
+        av: ap === 1 && target !== 'en' && has, na: ap === 1 && target !== 'en' && !has, avLang: target.toUpperCase(),
+        showArtist: ap === 1, showChips: ap === 2, chips
+      };
+    };
+    const L6 = ['en', 'de', 'es', 'fr', 'it', 'ja'];
+    const L10 = ['en', 'de', 'es', 'fr', 'it', 'ja', 'pt', 'ko', 'zhs', 'zht'];
+    const SW = [['soc', '179', L6, false], ['msc', '143', L6, false], ['frc', '37', L6, false], ['sld', '2167', ['en'], false], ['sld', '1627', ['en'], false],
+      ['moc', '211', ['en', 'de', 'es', 'fr', 'it', 'ja', 'pt', 'zhs'], true], ['lcc', '137', ['en', 'de', 'es', 'fr', 'it', 'ja', 'pt'], true], ['cmm', '841', ['en', 'de', 'fr', 'ja'], true], ['dmr', '31', ['en', 'de', 'es', 'fr', 'it'], true]];
+    const bandSW = (ap, o) => SW.map(p => pr(ap, p, Object.assign({ target: o.target, cur: o.cur, sel: `${p[0]} ${p[1]}` === o.sel }, (o.per || {})[`${p[0]} ${p[1]}`] || {})));
+    const SL = [['pmid', '122p', ['en'], false], ['mid', '122', ['en', 'de', 'es', 'fr', 'it', 'ja', 'pt', 'ko', 'ru', 'zhs', 'zht'], false]];
+    const bandSL = ap => SL.map((p, i) => pr(ap, p, { target: 'fr', cur: 'en', sel: i === 0 }));
+    const bandPL = ap => [pr(ap, ['otj', '272', L10, false], { sel: true, cur: 'fr', target: 'fr', qtys: ['×6 FR', '×5 EN'], otherLangs: ['en'] }), { isSep: true, isPrint: false },
+      ...[['otj', '277'], ['otj', '278'], ['dsk', '272']].map(([s, n]) => pr(ap, [s, n, L10, false], { target: 'fr' }))];
+
+    const panel = o => {
+      const p = Object.assign({ name: '', printed: '', group: '', counter: false, cv: 0, of: 0, hasSel: false, sel: {}, hasStatus: false, status: {}, revert: false, revertBg: 'var(--sf)', meta: '', prints: [], note: false, noteText: '', thumbW: '42%' }, o);
+      p.hasPrinted = !!p.printed; p.hasGroup = !!p.group;
+      return p;
+    };
+    const selF = (code, label, suffix, st) => ({ code, label, hasSuffix: !!suffix, suffix: suffix || '', bd: st === 'open' ? 'var(--pr)' : 'var(--bd)', op: st === 'off' ? 0.5 : 1 });
+    const menu = (left, printCode, langs, o) => ({
+      left, prefBg: o.prefHover ? 'var(--hl)' : 'transparent', prefCheck: !!o.following, prefLow: !!o.prefLow, prefLabel: '(Français)', caption: `Langues de ${printCode}`,
+      items: langs.map(l => ({ code: l.toUpperCase(), label: LN[l], bg: o.hover === l ? 'var(--hl)' : 'transparent', check: !o.following && o.cur === l, low: !!o.low && l !== 'en' }))
+    });
+    const board = (id, theme, note, o) => Object.assign({ id, theme, note, items: [], scroll: '0px', tokens: false, toks: [], mod: '80 cartes modifiées', fbSum: true, voirBg: 'transparent', hasSnack: false, snack: '', snackActs: [], snackBottom: '96px', pop: false, hasPanel: false, p: {}, menu: false, m: {} }, o);
+    const both = (id, note, f) => [f('light', `${id}a`, `${note} · Clair`), f('dark', `${id}b`, `${note} · Sombre`)];
+
+    // ── Communs
+    const settings = [
+      { id: 'Aa', theme: 'light', note: 'A · Réglages › Deck — nouveau groupe « Langue des cartes », Français choisi · Clair', lang: 'Français', ddBd: 'var(--bd)', menu: false },
+      { id: 'Ab', theme: 'dark', note: 'A · Liste des langues Scryfall ouverte · Sombre', lang: 'Français', ddBd: 'var(--pr)', menu: true }
+    ];
+    const toks = [['Treasure', 'tafr', '15'], ['Soldier', 'tmkc', '3'], ['Food', 'tsoc', '27']].map(([name, s, n]) => ({ name, code: `${s.toUpperCase()} ${n}`, bg: src(s, n) }));
+    const bottomItems = () => ['plains', 'mayhem', 'judith'].map(k => T[k]()).concat([T.signet()]);
+    const common = [
+      board('B1a', 'light', 'B · Juste après le passage en Français — résumé 6 s, survol d\u2019une carte retombée · Clair', { items: grid({ slaughter: S(tile('Slaughter Specialist', 'pmid', '122p', { fb: true, ring: 'hover', tip: FBTIP })) }), hasSnack: true, snack: 'Français appliqué : 80 cartes en français, 2 restées en anglais', snackActs: ['Voir', 'Annuler'] }),
+      board('B1b', 'dark', 'B · Juste après le passage en Français — survol d\u2019une image basse définition · Sombre', { items: grid({ kambal: fr('Kambal, Profiteering Mayor', 'otj', '211', { low: true, ring: 'hover', tip: LOWTIP }) }), hasSnack: true, snack: 'Français appliqué : 80 cartes en français, 2 restées en anglais', snackActs: ['Voir', 'Annuler'] }),
+      ...both('B2', 'B · Bas de l\u2019Aperçu : jetons en anglais, « Voir » liste les 2 cartes restées en anglais', (th, id, n) => board(id, th, n, { items: bottomItems(), scroll: '-150px', tokens: true, toks, pop: true, voirBg: 'var(--hl)' }))
+    ];
+    const fbList = [
+      { name: 'Lightning Bolt', code: '2ED 162', reason: 'Cette impression n\u2019existe qu\u2019en anglais.', img: src('2ed', '162'), bg: 'var(--hl)' },
+      { name: 'Slaughter Specialist', code: 'PMID 122p', reason: 'Cette impression n\u2019existe qu\u2019en anglais · MID 122 existe en français.', img: src('pmid', '122p'), bg: 'transparent' }
+    ];
+
+    // ── Approche 1 — sélecteur
+    const NOTE_D = 'PMID 122p n\u2019existe qu\u2019en anglais : la carte reste en anglais. MID 122 existe en français — cliquez-la pour l\u2019utiliser.';
+    const A1 = [
+      ...both('1C', 'C · Swords to Plowshares — menu des langues de FRC 37 ouvert, survol de Japonais', (th, id, n) => board(id, th, n, {
+        items: grid({ swords: fr('Swords to Plowshares', 'frc', '37', { ring: 'open' }) }, 'swords'), hasPanel: true,
+        p: panel({ name: 'Swords to Plowshares', printed: 'Retour au pays', hasSel: true, sel: selF('FR', 'Français', '· préférée', 'open'), meta: '9 impressions',
+          prints: bandSW(1, { target: 'fr', cur: 'fr', sel: 'frc 37', per: { 'moc 211': { tipLow: LOWTIP } } }) }),
+        menu: true, m: menu('386px', 'FRC 37', L6, { following: true, hover: 'ja' }) })),
+      ...both('1D', 'D · Slaughter Specialist — PMID 122p n\u2019existe qu\u2019en anglais : sélecteur désactivé, note calme', (th, id, n) => board(id, th, n, {
+        items: grid({ slaughter: S(tile('Slaughter Specialist', 'pmid', '122p', { fb: true, ring: 'open' })) }, 'slaughter'), hasPanel: true,
+        p: panel({ name: 'Slaughter Specialist', hasSel: true, sel: selF('EN', 'Anglais', '· seule langue', 'off'), meta: '2 impressions', prints: bandSL(1), note: true, noteText: NOTE_D, thumbW: '100%' }) })),
+      ...both('1E', 'E · Plains réparti — 5 en EN (à la main) + 6 en FR, groupe FR ouvert', (th, id, n) => board(id, th, n, {
+        items: grid({ plains: plainsTray() }, 'plains'), hasPanel: true,
+        p: panel({ name: 'Plains', group: '· groupe OTJ 272 FR', counter: true, cv: 6, of: 6, hasSel: true, sel: selF('FR', 'Français', '· préférée'), meta: '12 impressions', prints: bandPL(1) }) })),
+      ...both('1F', 'F · MOC 211 mis en anglais à la main — retour à la langue préférée depuis le menu', (th, id, n) => board(id, th, n, {
+        items: grid({ swords: S(tile('Swords to Plowshares', 'moc', '211', { manual: true, mod: true, ring: 'open' })) }, 'swords'), hasPanel: true,
+        p: panel({ name: 'Swords to Plowshares', hasSel: true, sel: selF('EN', 'Anglais', '', 'open'), meta: '9 impressions', prints: bandSW(1, { target: 'fr', cur: 'en', sel: 'moc 211' }) }),
+        menu: true, m: menu('279px', 'MOC 211', ['en', 'de', 'es', 'fr', 'it', 'ja', 'pt', 'zhs'], { cur: 'en', prefHover: true, prefLow: true, low: true }) }))
+    ];
+
+    // ── Approche 2 — puces
+    const A2 = [
+      ...both('2C', 'C · Swords to Plowshares — survol de la puce JA sous FRC 37', (th, id, n) => board(id, th, n, {
+        items: grid({ swords: fr('Swords to Plowshares', 'frc', '37', { ring: 'open' }) }, 'swords'), hasPanel: true,
+        p: panel({ name: 'Swords to Plowshares', printed: 'Retour au pays', hasStatus: true, status: { code: 'FR', text: 'préférée' }, meta: '9 impressions',
+          prints: bandSW(2, { target: 'fr', cur: 'fr', sel: 'frc 37', per: { 'frc 37': { chipHover: 'ja', tip: 'Appliquer FRC 37 en japonais' }, 'moc 211': { tipLow: LOWTIP } } }) }) })),
+      ...both('2D', 'D · Slaughter Specialist — une seule puce EN sous PMID 122p', (th, id, n) => board(id, th, n, {
+        items: grid({ slaughter: S(tile('Slaughter Specialist', 'pmid', '122p', { fb: true, ring: 'open' })) }, 'slaughter'), hasPanel: true,
+        p: panel({ name: 'Slaughter Specialist', hasStatus: true, status: { code: 'EN', text: 'seule langue de PMID 122p' }, meta: '2 impressions', prints: bandSL(2), note: true, noteText: NOTE_D, thumbW: '100%' }) })),
+      ...both('2E', 'E · Plains réparti — sous OTJ 272, FR plein (groupe ouvert), EN cerclé (autre groupe)', (th, id, n) => board(id, th, n, {
+        items: grid({ plains: plainsTray() }, 'plains'), hasPanel: true,
+        p: panel({ name: 'Plains', group: '· groupe OTJ 272 FR', counter: true, cv: 6, of: 6, hasStatus: true, status: { code: 'FR', text: 'préférée' }, meta: '12 impressions', prints: bandPL(2) }) })),
+      ...both('2F', 'F · MOC 211 en anglais à la main — bouton « Revenir à la langue préférée » au survol', (th, id, n) => board(id, th, n, {
+        items: grid({ swords: S(tile('Swords to Plowshares', 'moc', '211', { manual: true, mod: true, ring: 'open' })) }, 'swords'), hasPanel: true,
+        p: panel({ name: 'Swords to Plowshares', hasStatus: true, status: { code: 'EN', text: 'choisie à la main' }, revert: true, revertBg: 'var(--hl)', meta: '9 impressions', prints: bandSW(2, { target: 'fr', cur: 'en', sel: 'moc 211' }) }) }))
+    ];
+
+    const sections = [
+      { id: 'commun', badge: 'A · B', title: 'Communs aux deux approches', tag: 'réglage, grille, résumé', settings, boards: common,
+        desc: 'Changer la langue préférée met à jour toutes les cartes sans langue choisie à la main et affiche un résumé (6 s). Le pied garde ensuite le compte des cartes restées en anglais ; « Voir » les liste avec leur raison, un clic ouvre la carte. Une carte passée en français compte comme modifiée (point --pr). Le seul mot sur les jetons est dans la note du réglage ; dans l\u2019Aperçu, leur section dit simplement « en anglais ».' },
+      { id: 'approche-1', badge: '1', title: 'Sélecteur dans l\u2019en-tête du panneau', tag: 'recommandée', settings: [], boards: A1,
+        desc: 'Un sélecteur « Langue » rejoint l\u2019en-tête, à côté du compteur « Appliquer à » : les deux portent sur le groupe ouvert. Il propose « Langue préférée » puis les seules langues de l\u2019impression sélectionnée. Dans la bande, chaque impression porte un repère : FR si elle existe dans la langue du sélecteur (ou la langue préférée quand le groupe est en anglais), « pas en FR » sinon. Cliquer une vignette l\u2019applique dans cette langue — ou en anglais si elle ne l\u2019a pas, comme le repère l\u2019annonce.' },
+      { id: 'approche-2', badge: '2', title: 'Puces de langue sous chaque impression', tag: 'alternative', settings: [], boards: A2,
+        desc: 'Sous chaque vignette, une rangée de puces liste ses langues : EN, puis la langue préférée, puis les autres ; au-delà de six, « +n ». La puce de la langue appliquée est pleine --pr, la langue préférée est teintée là où elle existe. Cliquer une vignette l\u2019applique dans la langue courante ; cliquer une puce applique impression et langue d\u2019un coup. L\u2019artiste passe en infobulle faute de place. L\u2019en-tête affiche la langue courante et, si elle est choisie à la main, « Revenir à la langue préférée ».' }
+    ];
+
+    // ── Mobile
+    const mobTiles = sw => [T.kambal().t, sw, T.bolt().t, T.delver().t, T.slaughter().t, T.skyclave().t];
+    const mobPrints = SW.slice(4, 8).map(p => {
+      const q = pr(1, p, { target: 'fr', cur: 'fr', sel: p[0] === 'moc' });
+      return q;
+    });
+    const mobile = [
+      { id: 'G1a', theme: 'light', dark: false, note: 'A · Réglages › Deck — ligne « Langue préférée » · iOS clair', isSettings: true },
+      { id: 'G1b', theme: 'dark', dark: true, note: 'A · Choix de la langue préférée · iOS sombre', isPicker: true },
+      { id: 'G2a', theme: 'light', dark: false, note: 'B · Aperçu après passage en Français, message de résumé · iOS clair', isApercu: true, snack: true, items: mobTiles(tile('Swords to Plowshares', 'frc', '37', { l: 'fr' })) },
+      { id: 'G2b', theme: 'dark', dark: true, note: 'B · Aperçu, résumé dans le pied · iOS sombre', isApercu: true, items: mobTiles(tile('Swords to Plowshares', 'frc', '37', { l: 'fr' })) },
+      { id: 'G3a', theme: 'light', dark: false, note: 'C · Feuille — MOC 211 en FR basse définition, encart explicite · iOS clair', isApercu: true, sheet: true, sheetMain: true, prints: mobPrints, items: mobTiles(tile('Swords to Plowshares', 'moc', '211', { l: 'fr', low: true, ring: 'open' })) },
+      { id: 'G3b', theme: 'dark', dark: true, note: 'C · Feuille — liste des langues de MOC 211 · iOS sombre', isApercu: true, sheet: true, sheetList: true, items: mobTiles(tile('Swords to Plowshares', 'moc', '211', { l: 'fr', low: true, ring: 'open' })) }
+    ].map(m => Object.assign({ isSettings: false, isPicker: false, isApercu: false, snack: false, sheet: false, sheetMain: false, sheetList: false, prints: [], items: [] }, m));
+    const mobLangs = ['en', 'de', 'es', 'fr', 'it', 'ja', 'pt', 'zhs'].map(l => ({ code: l.toUpperCase(), label: LN[l], low: l !== 'en' }));
+
+    const allOrder = ['en', 'fr', 'de', 'it', 'es', 'pt', 'ja', 'ko', 'ru', 'zhs', 'zht'];
+    const allLangs = allOrder.map((l, i) => ({ code: l.toUpperCase(), label: LN[l], def: l === 'en', check: l === 'fr', bg: l === 'fr' ? 'var(--hl)' : 'transparent', sep: i === 0 ? 'transparent' : 'var(--hl)' }));
+
+    // ── Composants
+    const tileStates = [
+      tile('Kambal, Profiteering Mayor', 'otj', '211', { l: 'fr', caption: 'Français, langue préférée. Point --pr : modifiée.' }),
+      tile('Swords to Plowshares', 'moc', '211', { manual: true, mod: false, caption: 'Anglais choisi à la main sous une préférence française.' }),
+      tile('Slaughter Specialist', 'pmid', '122p', { fb: true, caption: 'Retombée en anglais : pas de français pour cette impression.' }),
+      tile('Teysa, Opulent Oligarch', 'mkm', '234', { l: 'fr', low: true, caption: 'Image française basse définition (badge ambre).' }),
+      tile('Lightning Bolt', '2ed', '162', { caption: 'Anglais sous une préférence anglaise : aucun repère.' })
+    ];
+    const selStates = [
+      Object.assign(selF('FR', 'Français', '· préférée'), { caption: 'Suit la langue préférée' }),
+      Object.assign(selF('EN', 'Anglais', ''), { caption: 'Choisie à la main' }),
+      Object.assign(selF('EN', 'Anglais', '· seule langue', 'off'), { caption: 'Impression anglaise seulement' }),
+      Object.assign(selF('FR', 'Français', '· préférée', 'open'), { caption: 'Ouvert' })
+    ];
+    const compMenu = [['en', 'var(--hl)'], ['de'], ['fr'], ['ja'], ['pt']].map(([l, bg]) => ({ code: l.toUpperCase(), label: LN[l], bg: bg || 'transparent', low: l !== 'en' }));
+    const deckLines = [
+      { line: '1 Kambal, Profiteering Mayor (OTJ) 211 [fr]', note: 'Nom anglais + suffixe de langue' },
+      { line: '1 Slaughter Specialist (PMID) 122p', note: 'Retombée en anglais : pas de suffixe' },
+      { line: '5 Plains (OTJ) 272', note: 'Carte répartie : un groupe EN…' },
+      { line: '6 Plains (OTJ) 272 [fr]', note: '… et un groupe FR, qui ne fusionnent pas' }
+    ];
+    const copy = [
+      { role: 'Réglage', text: 'Langue des cartes › Langue préférée : Anglais (par défaut), Français, Allemand…' },
+      { role: 'Note du réglage', text: 'S\u2019applique aux cartes dont la langue n\u2019est pas choisie dans l\u2019Aperçu. Une impression absente dans cette langue reste en anglais. Les jetons restent en anglais : Scryfall ne les traduit pas.' },
+      { role: 'Résumé (6 s)', text: 'Français appliqué : 80 cartes en français, 2 restées en anglais · Voir · Annuler' },
+      { role: 'Pied', text: '80 cartes modifiées · 2 restées en anglais · Voir' },
+      { role: 'Liste des repliées', text: 'Restées en anglais — Cette impression n\u2019existe qu\u2019en anglais · MID 122 existe en français.' },
+      { role: 'Infobulle repli', text: FBTIP },
+      { role: 'Basse déf. desktop', text: LOWTIP },
+      { role: 'Basse déf. mobile', text: 'Image française en basse définition. Sans upscale sur mobile, elle sera floue à l\u2019impression. · Imprimer en anglais' },
+      { role: 'Sélecteur', text: 'Langue [FR Français · préférée] — menu : Langue préférée (Français) · Langues de FRC 37' },
+      { role: 'Repère de bande', text: 'FR · pas en FR' },
+      { role: 'Impression anglaise seule', text: NOTE_D },
+      { role: 'Jetons (Aperçu)', text: 'Jetons — 3 détectés · en anglais' }
+    ];
+
+    return {
+      sections, fbList, mobile, mobLangs, allLangs, tileStates, selStates, compMenu, deckLines, copy,
+      compThemes: [{ id: 'light', name: 'Clair' }, { id: 'dark', name: 'Sombre' }],
+      bgKambal: src('otj', '211', 'fr'),
+      icX: this.icon('x', 18), icCheck: this.icon('check', 14), icCheckL: this.icon('check', 18), icFileText: this.icon('fileText', 16), icFileUp: this.icon('fileUp', 28),
+      icHammer: this.icon('hammer', 16), icAlert10: this.icon('alert', 10), icAlert14: this.icon('alert', 14), icAlert16: this.icon('alert', 16), icInfo: this.icon('info', 16),
+      icDfc: this.icon('dfc', 13), icLow: this.icon('low', 13), icLow12: this.icon('low', 12), icUndo: this.icon('undo', 15), icMinus: this.icon('minus', 14), icPlus: this.icon('plus', 14),
+      icChevDown: this.icon('chevDown', 16), icChevRight: this.icon('chevRight', 18), icBack: this.icon('chevLeft', 24)
+    };
+  }
+}
+</script>
+</body>
+</html>
