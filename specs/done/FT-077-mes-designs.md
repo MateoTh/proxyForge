@@ -1,18 +1,18 @@
 ---
 id: FT-077
 title: "Mes designs : image perso d'une carte, bibliothèque proposée d'un deck à l'autre"
-status: approved
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
 depends_on: [FT-008, FT-009, FT-045, FT-064, FT-065]
 evolves: "FT-009 (bande des impressions), FT-065 (répartition : un groupe peut porter un design), FT-045 (feuille mobile)"
 created: 2026-11-03
-updated: 2026-11-03
+updated: 2026-11-04
 started: 2026-11-03
-completed:
+completed: 2026-11-04
 sdd_pipeline: proxyforge-sdd
-phase: P3
+phase: P7
 ---
 
 # FT-077 : Mes designs — image perso d'une carte et bibliothèque
@@ -168,7 +168,7 @@ Hors de ce chantier : planches de l'approche 2, B1–B3 et D1 (→ FT-078).
 
 ## Critères d'acceptation
 
-- [ ] AC-1 Parseur / réécriture (domaine) :
+- [x] AC-1 Parseur / réécriture (domaine) :
       - `4 Lightning Bolt (2X2) 117 [perso: Bolt alter]` → `DeckEntry`
         (`qty 4`, `name Lightning Bolt`, `2x2`, `117`, `design 'Bolt alter'`) ;
         `[Land] [perso: Bolt alter] *F*` capte le design et garde les autres
@@ -183,16 +183,16 @@ Hors de ce chantier : planches de l'approche 2, B1–B3 et D1 (→ FT-078).
         octet.
       - `rewriteDesignName(text, 'Bolt alter', 'Bolt alter v2')` ne touche que
         les suffixes de ce nom.
-- [ ] AC-2 Bibliothèque (domaine) : `DesignLibrary` ajoute (nom unique,
+- [x] AC-2 Bibliothèque (domaine) : `DesignLibrary` ajoute (nom unique,
       ` 2` si pris, `]` refusé), renomme (refus si pris), supprime, liste
       pour un `oracleId` du plus récent au plus ancien, retrouve par nom sans
       casse.
-- [ ] AC-3 Cadrage (domaine) : `CropFrame.initial(1200 × 900)` = rectangle
+- [x] AC-3 Cadrage (domaine) : `CropFrame.initial(1200 × 900)` = rectangle
       63:88 centré de 644 × 900 (gauche 278) ; `CropFrame.initial(2480 ×
       3464)` = image entière, `needsCrop` faux ; `ppi` = 260 pour 644 px, 202
       pour 500 px ; `isSmall` vrai sous 600 px ; zoom borné à [1, 8] autour
       du centre ; déplacement borné à l'image.
-- [ ] AC-4 Pipeline : un `ForgeRequest` dont le texte contient
+- [x] AC-4 Pipeline : un `ForgeRequest` dont le texte contient
       `[perso: Bolt alter]` (design présent, même `oracleId`) produit des
       faces lues depuis `<support>/designs/…` (aucun téléchargement pour le
       recto), upscalées sur desktop, sans mélange d'illustration ; DFC sans
@@ -201,7 +201,7 @@ Hors de ce chantier : planches de l'approche 2, B1–B3 et D1 (→ FT-078).
       ZIP `Lightning Bolt (perso Bolt alter) [1].png` ; decklist exportée
       avec le suffixe ; deux groupes perso + Scryfall de la même impression
       donnent deux jeux de fichiers distincts.
-- [ ] AC-5 Cubit, appliquer et répartir :
+- [x] AC-5 Cubit, appliquer et répartir :
       - `importDesign(path)` sur `Lightning Bolt ×4` (compteur 4) → étape de
         cadrage dans l'état (`PreviewState.crop`), `confirmCrop(name)`
         enregistre via le port, applique aux 4, réécrit la ligne, `open` suit
@@ -214,33 +214,33 @@ Hors de ce chantier : planches de l'approche 2, B1–B3 et D1 (→ FT-078).
         ligne pour n exemplaires (fusion avec le groupe Scryfall s'il
         existe) ; `modifiedCount` revient à 0 après un aller-retour.
       - Échec d'enregistrement → message d'erreur, état inchangé.
-- [ ] AC-6 Cubit, proposition : à `openPreview`, la bibliothèque est chargée ;
+- [x] AC-6 Cubit, proposition : à `openPreview`, la bibliothèque est chargée ;
       `PreviewState.designsFor(oracleId)` donne les designs de la carte ;
       `designCount(card)` = 0 quand un design est appliqué au groupe ;
       ouvrir `Lightning Bolt (M11) 149` avec deux designs → aucune ligne
       réécrite, `M11 149` reste l'impression du groupe.
-- [ ] AC-7 Cubit, Mes designs : `renameDesign` réécrit les suffixes du deck
+- [x] AC-7 Cubit, Mes designs : `renameDesign` réécrit les suffixes du deck
       ouvert et l'index ; `replaceDesignImage` passe par le cadrage et
       change l'`id` des fichiers ; `deleteDesign` sur un design utilisé
       remet les groupes concernés sur l'impression de leur ligne, retire le
       suffixe, supprime fichiers et entrée ; un design non utilisé est
       supprimé sans toucher au texte.
-- [ ] AC-8 Image manquante : decklist `4 Lightning Bolt (2X2) 117 [perso:
+- [x] AC-8 Image manquante : decklist `4 Lightning Bolt (2X2) 117 [perso:
       Bolt alter]` sans design → tuile « Image manquante », pied « 1 image
       manquante — Forger utilisera 2X2 117 » ; déposer / importer une image
       sous ce nom rétablit le lien (le suffixe ne change pas).
-- [ ] AC-9 UI desktop : bande (Importer, designs proposés, séparateur,
+- [x] AC-9 UI desktop : bande (Importer, designs proposés, séparateur,
       Scryfall), infobulle « Appliquer à n exemplaires », dialogue de cadrage
       (statuts, double face, bouton « Enregistrer et appliquer à n »),
       étiquette `Perso · Bolt alter` dans la grille, indicateur `▣ 2` +
       infobulle, « Revenir à Scryfall · M11 149 », dialogue Mes designs (vide,
       rempli, menu, confirmation), dépôt d'un fichier image sur le panneau et
       sur une tuile ; un fichier non image déposé est ignoré.
-- [ ] AC-10 UI mobile : tuile « Importer » en tête de la feuille, choix
+- [x] AC-10 UI mobile : tuile « Importer » en tête de la feuille, choix
       Photothèque / fichier / Mes designs, feuille de cadrage (« Utiliser »,
       statut mobile), designs proposés dans la feuille (A4), étiquette et
       indicateur dans la grille, feuille Mes designs.
-- [ ] AC-11 Pureté : `domain/` sans Flutter / `dart:io` / `http` ; aucun
+- [x] AC-11 Pureté : `domain/` sans Flutter / `dart:io` / `http` ; aucun
       appel réseau hors Scryfall.
 
 ## Cible de convergence
@@ -426,6 +426,13 @@ Feature: Aperçu with Mes designs
 
 | Date | Décision abandonnée | Nouvelle décision | Impacts resynchronisés |
 |------|---------------------|-------------------|------------------------|
+| 2026-11-04 | Nouveau groupe après sa source (règle FT-065) | un groupe **perso** créé par répartition se place **avant** sa source (maquette A3 : `2 × Perso · Bolt alter` puis `2 × 2X2 117`) ; ligne de decklist idem | AC-5, `_applyDesign` |
+| 2026-11-04 | Infobulle « Appliquer à 4 exemplaires » quand n = N | copy FT-065 conservée : « Appliquer à tous les exemplaires » à n = N, « Appliquer à n exemplaires » sinon | Contrat UI (tuile de design), test AC-9 |
+| 2026-11-04 | Bouton « Mes designs » + nombre dans la barre de résumé | bouton **compact** (icône + nombre, libellé en infobulle) à droite de la barre : la barre garde sa largeur et sa méta FT-012 (le bouton complet la faisait déborder en 960 px) | Contrat UI (en-tête de l'Aperçu) |
+| 2026-11-04 | Méta « n impressions » toujours visible dans l'en-tête du panneau | masquée quand le groupe ouvert porte un design : la place va à « Revenir à Scryfall · code » | Contrat UI (en-tête du panneau) |
+| 2026-11-04 | Zone « Déposez des images ici » dans le dialogue Mes designs | non livrée : une image déposée hors d'une carte n'a pas d'`oracle_id` où se rattacher ; on dépose sur une tuile ou sur le panneau | Contrat UI (dialogue Mes designs), dette |
+| 2026-11-04 | Mes designs mobile en feuille dédiée | même contenu que le dialogue desktop, présenté en feuille du bas (`DesignsDialog.showSheet`) | AC-10 |
+| 2026-11-04 | « Remplacer l'image » garde le verso perso | le remplacement réécrit le recto (et le verso s'il est fourni) ; un verso perso non refourni est retiré | AC-7, `FileDesignStore.replaceImage` |
 | 2026-11-04 | Seuil « Image petite » à 744 px (300 ppp) | 600 px (≈ 240 ppp) : la maquette A2 montre 260 ppp comme correct ; le message conseille toujours 744 × 1039 ; chiffres exacts 644 px (la maquette arrondit à 645) | Variantes, AC-3, Règles de calcul |
 | 2026-11-03 | Un seul chantier A + B | FT-077 (image perso + bibliothèque) puis FT-078 (cartes inventées, résolution de l'accueil) | Contexte, Hors scope |
 
@@ -434,20 +441,22 @@ Feature: Aperçu with Mes designs
 | Dette | Preuve de substitution | Plan de retour | Levée le |
 |-------|------------------------|----------------|----------|
 | Accueil sans bloc Résolution (D1) : une image manquante ne se voit qu'à l'Aperçu | AC-8 | FT-078 | |
+| Zone de dépôt du dialogue Mes designs (maquette C) | dépôt sur tuile / panneau (AC-9) | à revoir avec FT-078 (dépôt d'une carte inventée) | |
+| Essai réel dans l'app (import, cadrage, Forger avec un design) | suite widget + build macOS | essai utilisateur sur macOS et sur appareil | |
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
+- [x] `dart format .` — 337 fichiers, 0 modifié
+- [x] `flutter analyze` — No issues found!
+- [x] `flutter test` — `+1016 -1` : seul échec `process_upscale_runner_test.dart: AC-7 - Kill`, intermittent préexistant (FT-059 → FT-076)
 - [x] Design canonique figé (`refs/designs-perso/`)
-- [ ] QA exécutée
+- [x] QA exécutée
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-11-04 | **GO** — 11/11 AC | aucun ; `AC-7 Kill` intermittent préexistant ; essai réel dans l'app à faire (dette) | `1ea12c4` (+ ce commit de clôture) ; `flutter build macos --debug` ✓ |
 
 ## Hors scope
 
