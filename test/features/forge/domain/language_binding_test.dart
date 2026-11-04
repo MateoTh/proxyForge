@@ -6,6 +6,7 @@ import 'package:proxyforge/features/forge/domain/models/card_face.dart';
 import 'package:proxyforge/features/forge/domain/models/card_language.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/resolved_card.dart';
+import 'package:proxyforge/features/forge/domain/ports/localized_card_gateway.dart';
 
 import '../../../support/orchestrator_fakes.dart' show FakeLocalized;
 
@@ -154,6 +155,34 @@ void main() {
       expect(b.fallbacks.single.code, 'PMID 122p');
     });
 
+    test(
+      'Requests run in parallel, results stay bound to their print',
+      () async {
+        final gateway = _SlowLocalized();
+        final localizer = LanguageLocalizer(
+          gateway: gateway,
+          faces: const FaceExtractor(),
+          concurrency: 4,
+        );
+        final cards = {
+          for (var i = 1; i <= 10; i++)
+            CardKey('otj-$i'): card('otj-$i', 'Card $i'),
+        };
+        final b = await localizer.localize(
+          parse(
+            [for (var i = 1; i <= 10; i++) '1 Card $i (OTJ) $i'].join('\n'),
+          ),
+          cards,
+          preferred: CardLanguage.fr,
+        );
+        expect(gateway.maxInFlight, 4);
+        expect(gateway.requests, hasLength(10));
+        expect(b.entries.map((e) => e.key.value), [
+          for (var i = 1; i <= 10; i++) 'otj-$i~fr',
+        ]);
+      },
+    );
+
     test('English everywhere: no request at all', () async {
       final gateway = FakeLocalized(const {});
       final b =
@@ -167,4 +196,26 @@ void main() {
       expect(b.entries.single.key, kambal.key);
     });
   });
+}
+
+/// Répond après quelques tours de boucle et compte les requêtes en vol.
+class _SlowLocalized implements LocalizedCardGateway {
+  final List<String> requests = [];
+  int _inFlight = 0;
+  int maxInFlight = 0;
+
+  @override
+  Future<Map<String, Object?>?> localized(
+    String set,
+    String number,
+    String lang,
+  ) async {
+    requests.add('$set/$number/$lang');
+    _inFlight++;
+    if (_inFlight > maxInFlight) maxInFlight = _inFlight;
+    await Future<void>.delayed(Duration.zero);
+    await Future<void>.delayed(Duration.zero);
+    _inFlight--;
+    return {...scryfall(set, number, lang), 'name': 'Card $number'};
+  }
 }

@@ -120,11 +120,18 @@ LanguageBinding bindLanguages(
 
 /// La localisation sur Scryfall (FT-079) : une requête par impression ×
 /// langue voulue, puis [bindLanguages]. Rien à demander : aucune requête.
+/// Les requêtes partent [concurrency] à la fois : le débit reste celui du
+/// gateway (throttle Scryfall), seule la latence se recouvre.
 class LanguageLocalizer {
-  const LanguageLocalizer({required this.gateway, required this.faces});
+  const LanguageLocalizer({
+    required this.gateway,
+    required this.faces,
+    this.concurrency = 8,
+  });
 
   final LocalizedCardGateway gateway;
   final FaceExtractor faces;
+  final int concurrency;
 
   Future<LanguageBinding> localize(
     List<DeckEntry> entries,
@@ -134,24 +141,31 @@ class LanguageLocalizer {
   }) async {
     final wanted = wantedLocalizations(entries, resolved, preferred: preferred);
     final localized = <(CardKey, CardLanguage), ResolvedCard?>{};
+    final queue = wanted.toList();
+    var next = 0;
     var done = 0;
-    for (final (print, lang) in wanted) {
-      final english = resolved[print]!;
-      final json = await gateway.localized(
-        (english.set ?? '').toLowerCase(),
-        english.number ?? '',
-        lang.code,
-      );
-      localized[(print, lang)] = json == null
-          ? null
-          : ScryfallCardMapper.toResolved(
-              json,
-              key: CardKey('${print.value}~${lang.code}'),
-              faces: faces,
-              fallbackName: english.name,
-            );
-      onProgress?.call(++done, wanted.length);
+    Future<void> worker() async {
+      while (next < queue.length) {
+        final (print, lang) = queue[next++];
+        final english = resolved[print]!;
+        final json = await gateway.localized(
+          (english.set ?? '').toLowerCase(),
+          english.number ?? '',
+          lang.code,
+        );
+        localized[(print, lang)] = json == null
+            ? null
+            : ScryfallCardMapper.toResolved(
+                json,
+                key: CardKey('${print.value}~${lang.code}'),
+                faces: faces,
+                fallbackName: english.name,
+              );
+        onProgress?.call(++done, queue.length);
+      }
     }
+
+    await Future.wait([for (var i = 0; i < concurrency; i++) worker()]);
     return bindLanguages(
       entries,
       resolved,

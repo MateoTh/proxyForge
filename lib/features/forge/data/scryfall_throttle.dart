@@ -22,8 +22,17 @@ class ScryfallThrottle {
   Future<void> pause(Duration d) => _delay(d);
 
   /// Attend le reliquat de [minInterval] depuis la dernière requête, puis
-  /// marque l'instant de celle qui va partir.
-  Future<void> wait() async {
+  /// marque l'instant de celle qui va partir. Les appels concurrents
+  /// (FT-079 : localisations en parallèle) passent un par un.
+  Future<void> wait() {
+    final turn = _queue.then((_) => _take());
+    _queue = turn;
+    return turn;
+  }
+
+  Future<void> _queue = Future<void>.value();
+
+  Future<void> _take() async {
     final last = _last;
     if (last != null) {
       final remaining = minInterval - _clock().difference(last);

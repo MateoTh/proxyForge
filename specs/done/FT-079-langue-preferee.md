@@ -270,6 +270,7 @@ Feature: Card language
 | 2026-11-04 | Code d'extension de la tuile de largeur fixe | il s'ellipse (`PMID 122p` + `EN` débordait sur une tuile de 136 px) | AC-7 |
 | 2026-11-04 | Maquette : `[fr]` écrit sur toutes les lignes au changement de préférence | suffixe = choix à la main ; la decklist n'est pas réécrite (arbitrage utilisateur) | Variantes, AC-6 |
 | 2026-11-04 | Catalogue multilingue complet | requêtes ciblées (FT-080 pour la bande) ; ici une requête par impression × langue | AC-2 |
+| 2026-11-04 | Localisations une à une (essai réel : 83 requêtes, 49 s de squelettes sur deck-test) | `LanguageLocalizer` en lance 8 à la fois ; `ScryfallThrottle` sert les appels concurrents un par un (120 ms d'écart, débit Scryfall inchangé) : 11 s | AC-2, perf |
 | 2026-11-04 | Un seul chantier langue | FT-079 (préférence, résolution, repères) puis FT-080 (choix par carte) | Contexte |
 
 ## Registre des dettes
