@@ -9,6 +9,7 @@ import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/design.dart';
 import 'package:proxyforge/features/forge/domain/models/engine_status.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
+import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/printing.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
@@ -103,7 +104,7 @@ Future<MockForgeCubit> _pump(WidgetTester tester, ForgeState state) async {
   whenListen(cubit, const Stream<ForgeState>.empty(), initialState: state);
   when(() => cubit.pickDesignImage(fromFiles: any(named: 'fromFiles')))
       .thenAnswer((_) async {});
-  when(() => cubit.confirmCrop(any())).thenAnswer((_) async {});
+  when(() => cubit.confirmCrop(any())).thenAnswer((_) async => null);
   await tester.pumpWidget(
     MaterialApp(
       theme: forgeTheme(Brightness.light),
@@ -114,6 +115,13 @@ Future<MockForgeCubit> _pump(WidgetTester tester, ForgeState state) async {
     ),
   );
   return cubit;
+}
+
+/// La feuille ouverte anime ses squelettes sans fin : on avance le temps
+/// d'une transition de feuille plutôt que `pumpAndSettle`.
+Future<void> settle(WidgetTester tester) async {
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 500));
 }
 
 void main() {
@@ -148,20 +156,20 @@ void main() {
     ) async {
       final cubit = await _pump(tester, _state(open: _m11));
       await tester.tap(find.byKey(MobileKeys.importDesign));
-      await tester.pumpAndSettle();
+      await settle(tester);
       expect(
         find.text('Image pour Lightning Bolt · PNG ou JPEG'),
         findsOneWidget,
       );
       expect(find.text('Mes designs'), findsWidgets);
       await tester.tap(find.text('Photothèque'));
-      await tester.pumpAndSettle();
+      await settle(tester);
       verify(() => cubit.pickDesignImage()).called(1);
 
       await tester.tap(find.byKey(MobileKeys.importDesign));
-      await tester.pumpAndSettle();
+      await settle(tester);
       await tester.tap(find.text('Choisir un fichier'));
-      await tester.pumpAndSettle();
+      await settle(tester);
       verify(() => cubit.pickDesignImage(fromFiles: true)).called(1);
     });
 

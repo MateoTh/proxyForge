@@ -68,6 +68,21 @@ abstract final class ForgeKeys {
   static const undoButton = Key('forge.undo');
   static const printingsSeparator = Key('forge.printings.separator');
 
+  // FT-077 — Mes designs
+  static const importDesign = Key('forge.designs.import');
+  static Key designTile(String id) => Key('forge.designs.tile.$id');
+  static const designsSeparator = Key('forge.designs.separator');
+  static Key designCount(CardKey key) => Key('forge.card.${key.value}.designs');
+  static Key cardDrop(CardKey key) => Key('forge.card.${key.value}.drop');
+  static const printingsDrop = Key('forge.printings.drop');
+  static const revertToScryfall = Key('forge.designs.revert');
+  static const designsButton = Key('forge.designs.button');
+  static Key designMenu(String id) => Key('forge.designs.menu.$id');
+  static const cropName = Key('forge.crop.name');
+  static const cropConfirm = Key('forge.crop.confirm');
+  static const cropCancel = Key('forge.crop.cancel');
+  static const cropBackPick = Key('forge.crop.backPick');
+
   /// FT-064 : badge ⧉ d'une tuile de l'Aperçu, qui montre le verso.
   static Key cardFlip(CardKey key) => Key('forge.card.${key.value}.flip');
 

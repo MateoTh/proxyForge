@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../domain/models/deck_entry.dart';
+import '../../domain/models/design.dart';
 import '../../domain/models/printing.dart';
 import '../cubit/forge_state.dart';
 import '../forge_keys.dart';
@@ -9,6 +10,7 @@ import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
 import '../theme/forge_text.dart';
 import 'card_tile.dart' show ThumbnailImage;
+import 'design_tiles.dart';
 import 'forge_buttons.dart';
 import 'horizontal_strip.dart';
 import 'printing_tile.dart';
@@ -26,7 +28,29 @@ class PrintingsPanel extends StatelessWidget {
     required this.onRetry,
     this.onApplyCount,
     this.onRegroup,
+    this.onImportDesign,
+    this.onSelectDesign,
+    this.onRevert,
+    this.onDropImage,
   });
+
+  /// FT-077 : tuile « Importer une image » ; `null` : pas de Mes designs.
+  final VoidCallback? onImportDesign;
+
+  /// FT-077 : clic sur un design proposé.
+  final ValueChanged<Design>? onSelectDesign;
+
+  /// FT-077 : « Revenir à Scryfall » d'un groupe sur un design.
+  final VoidCallback? onRevert;
+
+  /// FT-077 : image déposée sur le panneau (desktop).
+  final ValueChanged<String>? onDropImage;
+
+  /// La carte ouverte peut recevoir un design (une carte du deck connue).
+  bool get _designable =>
+      _splittable &&
+      onImportDesign != null &&
+      preview.openCard!.oracleId != null;
 
   static const double height = 316;
 
@@ -65,7 +89,7 @@ class PrintingsPanel extends StatelessWidget {
       PrintingsLoad.ready => printingsMeta(variants?.length ?? 0),
       PrintingsLoad.failed || PrintingsLoad.idle => '',
     };
-    return Container(
+    final panel = Container(
       height: height,
       decoration: BoxDecoration(
         color: c.sf,
@@ -138,6 +162,19 @@ class PrintingsPanel extends StatelessWidget {
                     ],
                   ),
                 ),
+                if (card?.design != null && onRevert != null)
+                  Row(
+                    spacing: 8,
+                    children: [
+                      ForgeSecondaryButton(
+                        key: ForgeKeys.revertToScryfall,
+                        label: revertLabel,
+                        icon: ForgeIcons.undo,
+                        onPressed: onRevert,
+                      ),
+                      Text(card!.code, style: ForgeText.mono(12, color: c.fg3)),
+                    ],
+                  ),
                 if (_splittable && split)
                   Tooltip(
                     message: regroupTooltip(total, card!.code),
@@ -157,7 +194,9 @@ class PrintingsPanel extends StatelessWidget {
                       onPressed: onRegroup,
                     ),
                   ),
-                Text(meta, style: ForgeText.ui(13, color: c.fg3)),
+                // FT-077 : la place va à « Revenir à Scryfall ».
+                if (card?.design == null)
+                  Text(meta, style: ForgeText.ui(13, color: c.fg3)),
                 SizedBox.square(
                   dimension: 32,
                   child: IconButton(
@@ -178,6 +217,14 @@ class PrintingsPanel extends StatelessWidget {
           Expanded(child: _body(context, variants)),
         ],
       ),
+    );
+    final onDrop = onDropImage;
+    if (onDrop == null || !_designable) return panel;
+    return DesignDropTarget(
+      dropKey: ForgeKeys.printingsDrop,
+      onImage: onDrop,
+      overlay: (context) => _PanelDropOverlay(cardName: card!.name),
+      child: panel,
     );
   }
 
@@ -244,13 +291,54 @@ class PrintingsPanel extends StatelessWidget {
           if (carried.isNotEmpty) null,
           ...others,
         ];
+        // FT-077 : « Importer », puis les designs de la carte (plus récent
+        // d'abord), un séparateur, puis Scryfall.
+        final designs = _designable
+            ? preview.designsFor(card!.oracleId)
+            : const <Design>[];
+        final lead = <Widget>[
+          if (_designable)
+            Align(
+              alignment: Alignment.topLeft,
+              child: ImportDesignTile(
+                key: ForgeKeys.importDesign,
+                onTap: onImportDesign!,
+              ),
+            ),
+          for (final d in designs)
+            Align(
+              alignment: Alignment.topLeft,
+              child: DesignTile(
+                key: ForgeKeys.designTile(d.id),
+                design: d,
+                thumbnailImage: thumbnailImage,
+                selected: card?.design?.id == d.id,
+                carried: carried[CardKey('perso-${d.id}')],
+                tooltip: card?.design?.id == d.id
+                    ? null
+                    : applyTooltip(preview.applyTo, total: card!.qty),
+                onTap: () => onSelectDesign?.call(d),
+              ),
+            ),
+          if (designs.isNotEmpty)
+            Center(
+              key: ForgeKeys.designsSeparator,
+              child: Container(
+                width: 1,
+                height: 190,
+                margin: const EdgeInsets.symmetric(horizontal: 4),
+                color: c.bd,
+              ),
+            ),
+        ];
         final tip = _splittable && card != null && card.qty > 1
             ? applyTooltip(preview.applyTo, total: card.qty)
             : null;
         return HorizontalStrip(
-          itemCount: ordered.length,
+          itemCount: lead.length + ordered.length,
           itemBuilder: (context, i) {
-            final v = ordered[i];
+            if (i < lead.length) return lead[i];
+            final v = ordered[i - lead.length];
             if (v == null) {
               return Center(
                 key: ForgeKeys.printingsSeparator,
@@ -364,5 +452,38 @@ class _ApplyCounter extends StatelessWidget {
     return enabled
         ? counter
         : Opacity(opacity: .45, child: IgnorePointer(child: counter));
+  }
+}
+
+/// Voile du panneau pendant le survol d'un fichier (maquette A1a).
+class _PanelDropOverlay extends StatelessWidget {
+  const _PanelDropOverlay({required this.cardName});
+
+  final String cardName;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ForgeColors.of(context);
+    return Container(
+      margin: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: c.prbg.withValues(alpha: .96),
+        border: Border.all(color: c.pr, width: 2),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      alignment: Alignment.center,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 8,
+        children: [
+          Icon(ForgeIcons.upload, size: 22, color: c.prt),
+          Text(
+            dropOnPanelLabel(cardName),
+            style: ForgeText.ui(14, color: c.prt, weight: FontWeight.w600),
+          ),
+          Text(dropOnPanelHint, style: ForgeText.ui(12, color: c.fg3)),
+        ],
+      ),
+    );
   }
 }

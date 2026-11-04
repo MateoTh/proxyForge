@@ -12,6 +12,8 @@ import 'formats.dart';
 import 'theme/forge_colors.dart';
 import 'theme/forge_icons.dart';
 import 'theme/forge_text.dart';
+import '../domain/models/engine_status.dart';
+import 'widgets/design_dialogs.dart';
 import 'widgets/drop_zone.dart';
 import 'widgets/error_card.dart';
 import 'widgets/back_picker_panel.dart';
@@ -128,6 +130,26 @@ class _ForgePageState extends State<ForgePage> {
                               onRetry: cubit.retryPrintings,
                               onApplyCount: cubit.setApplyCount,
                               onRegroup: cubit.regroupOpen,
+                              onImportDesign: cubit.pickDesignImage,
+                              onSelectDesign: cubit.selectDesign,
+                              onRevert: cubit.revertToScryfall,
+                              onDropImage: cubit.importDesign,
+                            ),
+                          ),
+                        // FT-077 : message d'erreur de Mes designs.
+                        if (state.phase == ForgePhase.preview &&
+                            state.preview?.notice != null)
+                          Positioned(
+                            left: 0,
+                            right: 0,
+                            bottom: state.preview!.open != null
+                                ? 24 + 16 + 36 + 1 + PrintingsPanel.height + 16
+                                : 96,
+                            child: Center(
+                              child: NoticeBanner(
+                                notice: state.preview!.notice!,
+                                onDismiss: cubit.dismissNotice,
+                              ),
                             ),
                           ),
                         // FT-065 : au-dessus du panneau s'il est ouvert.
@@ -148,6 +170,29 @@ class _ForgePageState extends State<ForgePage> {
                               ),
                             ),
                           ),
+                        // FT-077 : cadrage d'une image perso, par-dessus tout
+                        // l'Aperçu.
+                        if (state.phase == ForgePhase.preview &&
+                            state.preview?.crop != null) ...[
+                          Positioned.fill(child: ColoredBox(color: c.scrim)),
+                          Center(
+                            child: SingleChildScrollView(
+                              child: CropDialog(
+                                key: ValueKey(state.preview!.crop!.sourcePath),
+                                session: state.preview!.crop!,
+                                thumbnailImage: widget.thumbnailImage,
+                                upscale:
+                                    !state.settings.skipUpscale &&
+                                    state.engine is EngineReady,
+                                onChanged: (f, {back = false}) =>
+                                    cubit.updateCrop(f, back: back),
+                                onConfirm: cubit.confirmCrop,
+                                onCancel: cubit.cancelCrop,
+                                onPickBack: cubit.pickDesignBack,
+                              ),
+                            ),
+                          ),
+                        ],
                         if (state.settingsOpen) ...[
                           Positioned.fill(
                             child: GestureDetector(
@@ -210,7 +255,9 @@ class _ForgePageState extends State<ForgePage> {
   }
 
   void _onEscape(ForgeCubit cubit, ForgeState state) {
-    if (state.settingsOpen) {
+    if (state.preview?.crop != null) {
+      cubit.cancelCrop();
+    } else if (state.settingsOpen) {
       cubit.closeSettings();
     } else if (state.preview?.backPicker != null) {
       cubit.closeBackPicker();
@@ -261,19 +308,34 @@ class _ForgePageState extends State<ForgePage> {
               )
             : widget.thumbnailImage;
         return [
-          RunSummaryBar(
-            state: state,
-            summary: preview.summary,
-            showChevron: false,
-            tokenCount: preview.tokenCount,
-            trailing: print.colorPreset == ColorPreset.neutral
-                ? null
-                : ForgeSwitch(
-                    key: ForgeKeys.previewPrintColors,
-                    label: previewPrintColorsLabel,
-                    value: preview.printColors,
-                    onChanged: (_) => cubit.togglePreviewPrintColors(),
-                  ),
+          // FT-077 : « Mes designs » à droite de la barre, qui garde sa mise
+          // en page (FT-060).
+          Row(
+            spacing: 10,
+            children: [
+              Expanded(
+                child: RunSummaryBar(
+                  state: state,
+                  summary: preview.summary,
+                  showChevron: false,
+                  tokenCount: preview.tokenCount,
+                  trailing: print.colorPreset == ColorPreset.neutral
+                      ? null
+                      : ForgeSwitch(
+                          key: ForgeKeys.previewPrintColors,
+                          label: previewPrintColorsLabel,
+                          value: preview.printColors,
+                          onChanged: (_) => cubit.togglePreviewPrintColors(),
+                        ),
+                ),
+              ),
+              DesignsButton(
+                height: 44,
+                count: preview.designs.designs.length,
+                onPressed: () =>
+                    DesignsDialog.show(context, widget.thumbnailImage),
+              ),
+            ],
           ),
           // Cartes puis section Jetons dans le même défilement (FT-022).
           Expanded(
@@ -288,6 +350,7 @@ class _ForgePageState extends State<ForgePage> {
                     onOpen: cubit.openCard,
                     embedded: true,
                     frameBadges: state.settings.illustrationUpscale < 100,
+                    onDropImage: cubit.dropDesignOn,
                   ),
                   if (preview.tokens.isNotEmpty || preview.tokensLoading)
                     TokenSection(
@@ -338,9 +401,48 @@ class _ForgePageState extends State<ForgePage> {
                         ),
                     ],
                   )
-                : Text(
-                    modifiedLabel(preview.modifiedCount),
-                    style: ForgeText.ui(13, color: ForgeColors.of(context).fg3),
+                : Row(
+                    spacing: 12,
+                    children: [
+                      Text(
+                        modifiedLabel(preview.modifiedCount),
+                        style: ForgeText.ui(
+                          13,
+                          color: ForgeColors.of(context).fg3,
+                        ),
+                      ),
+                      // FT-077 : images perso manquantes.
+                      if (preview.missingDesignCount > 0)
+                        Flexible(
+                          child: Row(
+                            spacing: 6,
+                            children: [
+                              Icon(
+                                ForgeIcons.alert,
+                                size: 14,
+                                color: ForgeColors.of(context).wa,
+                              ),
+                              Flexible(
+                                child: Text(
+                                  missingDesignsLabel(
+                                    preview.missingDesignCount,
+                                    code: preview.cards
+                                        .firstWhere(
+                                          (x) => x.missingDesign != null,
+                                        )
+                                        .code,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                  style: ForgeText.ui(
+                                    13,
+                                    color: ForgeColors.of(context).fg3,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
                   ),
             children: [
               ForgeSecondaryButton(

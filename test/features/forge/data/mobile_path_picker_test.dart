@@ -13,7 +13,7 @@ class _FakeImages implements PathPicker {
   }
 
   @override
-  Future<String?> pickImage() async {
+  Future<String?> pickImage({bool fromFiles = false}) async {
     imageCalls++;
     return '/photos/back.jpg';
   }

@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'decklist_export.dart';
 import 'decklist_parser.dart';
+import 'design_binding.dart';
+import 'design_library.dart';
 import 'models/card_face.dart';
 import 'models/deck_entry.dart';
 import 'output_path.dart';
@@ -16,6 +18,7 @@ import 'models/zip_entry.dart';
 import 'pipeline/forge_event.dart';
 import 'pipeline/forge_request.dart';
 import 'ports/card_resolver.dart';
+import 'ports/design_store.dart';
 import 'ports/forge_pipeline.dart';
 import 'ports/illustration_blender.dart';
 import 'ports/image_cache.dart';
@@ -48,6 +51,7 @@ class ForgeOrchestrator implements ForgePipeline {
     required this.textWriter,
     required this.tokenResolver,
     this.blender,
+    this.designs,
     this.blendConcurrency = 4,
     this.parser = const DecklistParser(),
     this.planner = const ZipPlanner(),
@@ -67,6 +71,10 @@ class ForgeOrchestrator implements ForgePipeline {
 
   /// Mélange de l'illustration (FT-063) ; `null` : jamais de mélange (mobile).
   final IllustrationBlender? blender;
+
+  /// Mes designs (FT-077) : images des lignes `[perso: <nom>]` ; `null` :
+  /// les suffixes sont ignorés.
+  final DesignStore? designs;
 
   /// Mélanges menés en parallèle (FT-069) ; le câblage suit les cœurs.
   final int blendConcurrency;
@@ -220,7 +228,37 @@ class _Run {
         }
       }
     }
-    _emit(ResolveCompleted(notFound: result.notFound, tokenCount: tokenCount));
+    // 2 ter. Mes designs (FT-077) : les lignes `[perso: <nom>]` prennent les
+    // images du design ; une impression que plus aucune ligne ne vise n'est
+    // pas téléchargée.
+    var missingDesigns = const <MissingDesign>[];
+    final store = o.designs;
+    if (store != null && entries.any((e) => e.design != null)) {
+      final binding = bindDesigns(
+        entries,
+        resolved,
+        DesignLibrary(await store.load()),
+      );
+      if (_cancelled) return;
+      final used = {
+        for (final e in binding.entries) ...[e.key, ?e.backKey],
+      };
+      entries
+        ..clear()
+        ..addAll(binding.entries);
+      resolved
+        ..clear()
+        ..addAll(binding.resolved)
+        ..removeWhere((key, _) => !used.contains(key));
+      missingDesigns = binding.missing;
+    }
+    _emit(
+      ResolveCompleted(
+        notFound: result.notFound,
+        tokenCount: tokenCount,
+        missingDesigns: missingDesigns,
+      ),
+    );
 
     // 3. Téléchargement (cache d'abord).
     final faces = [
@@ -232,6 +270,15 @@ class _Run {
     var hits = 0;
     for (final (key, face) in faces) {
       if (_cancelled) return;
+      // FT-077 : une image de Mes designs est déjà sur le disque.
+      if (face.imageUrl.isScheme('file')) {
+        raw[(key, face.side)] = face.imageUrl.toFilePath();
+        done++;
+        _emit(
+          DownloadProgress(done: done, total: faces.length, cacheHits: hits),
+        );
+        continue;
+      }
       try {
         final image = await o.cache.fetch(key, face);
         if (image.fromCache) hits++;

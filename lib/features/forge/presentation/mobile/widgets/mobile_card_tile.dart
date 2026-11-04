@@ -8,6 +8,7 @@ import '../../theme/forge_icons.dart';
 import '../../theme/forge_text.dart';
 import '../../widgets/card_tile.dart'
     show DfcBadge, ModifiedDot, ThumbnailImage;
+import '../../widgets/design_tiles.dart' show PersoLabel;
 import '../mobile_keys.dart';
 import '../../widgets/skeleton.dart';
 
@@ -22,7 +23,11 @@ class MobileCardTile extends StatefulWidget {
     required this.open,
     this.onTap,
     this.grouped = false,
+    this.designCount = 0,
   });
+
+  /// FT-077 : designs proposés pour la carte (indicateur après le code).
+  final int designCount;
 
   final PreviewCard card;
   final ThumbnailImage thumbnailImage;
@@ -146,8 +151,33 @@ class _MobileCardTileState extends State<MobileCardTile> {
             child: Row(
               spacing: 6,
               children: [
-                Text(card.code, style: ForgeText.mono(12, color: c.fg3)),
+                // FT-077 : un design remplace le code par « Perso · nom ».
+                if (card.design case final design?) ...[
+                  const PersoLabel(),
+                  Flexible(
+                    child: Text(
+                      design.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: ForgeText.ui(12, color: c.fg3),
+                    ),
+                  ),
+                ] else
+                  Text(card.code, style: ForgeText.mono(12, color: c.fg3)),
                 if (card.modified) const ModifiedDot(),
+                if (widget.designCount > 0)
+                  Row(
+                    key: MobileKeys.designCount(card.key),
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: 3,
+                    children: [
+                      Icon(ForgeIcons.images, size: 13, color: c.prt),
+                      Text(
+                        '${widget.designCount}',
+                        style: ForgeText.mono(12, color: c.prt),
+                      ),
+                    ],
+                  ),
               ],
             ),
           ),

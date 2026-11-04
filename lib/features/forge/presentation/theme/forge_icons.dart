@@ -31,6 +31,14 @@ abstract final class ForgeIcons {
   // FT-065 : compteur et regroupement.
   static const IconData minus = Icons.remove;
   static const IconData plus = Icons.add;
+  // FT-077 : Mes designs.
+  static const IconData upload = Icons.file_upload_outlined;
+  static const IconData images = Icons.photo_library_outlined;
+  static const IconData imageOff = Icons.image_not_supported_outlined;
+  static const IconData undo = Icons.undo;
+  static const IconData more = Icons.more_horiz;
+  static const IconData pencil = Icons.edit_outlined;
+  static const IconData refresh = Icons.refresh;
   static const IconData merge = Icons.call_merge;
 }
 

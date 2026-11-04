@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import 'decklist_parser.dart';
+import 'design_library.dart';
 import 'models/deck_entry.dart';
 
 /// Remplace l'extension et le numéro de toutes les lignes désignant [key],
@@ -26,20 +27,38 @@ String rewriteDecklist(
   return out.toString();
 }
 
+/// Sentinelle : le suffixe de design de la ligne est gardé tel quel.
+const Object _keepDesign = Object();
+
+/// Un suffixe de design et l'espace qui le précède.
+final RegExp _designTagWithSpace = RegExp(
+  r'\s*\[\s*perso\s*:[^\]]*\]',
+  caseSensitive: false,
+);
+
+String _designTag(String name) => ' [perso: $name]';
+
 String _rewriteLine(
   String line,
   CardKey key,
   String target,
-  DecklistParser parser,
-) {
+  DecklistParser parser, {
+  Object? design = _keepDesign,
+}) {
   final entry = parser.parseLine(line.trim());
   // Une ligne paire (FT-023) appartient à la section, réécrite entière.
   if (entry == null || entry.key != key || entry.back != null) return line;
   final trailing = line.substring(line.trimRight().length);
   var body = line.trimRight();
   // Suffixes d'export (FT-026) : détachés puis remis tels qu'écrits.
-  final tags = DecklistParser.trailingTags.firstMatch(body)?.group(0) ?? '';
+  var tags = DecklistParser.trailingTags.firstMatch(body)?.group(0) ?? '';
   body = body.substring(0, body.length - tags.length);
+  // FT-077 : le design du groupe remplace celui de la ligne, après les
+  // autres suffixes.
+  if (!identical(design, _keepDesign)) {
+    tags = tags.replaceAll(_designTagWithSpace, '');
+    if (design is String) tags = '$tags${_designTag(design)}';
+  }
   final full = DecklistParser.fullLine.firstMatch(body);
   String head;
   if (full == null) {
@@ -53,16 +72,23 @@ String _rewriteLine(
   return '$head$target$tags$trailing';
 }
 
-/// Une ligne d'une carte répartie (FT-065) : quantité et impression.
+/// Une ligne d'une carte répartie (FT-065) : quantité, impression et
+/// design perso éventuel (FT-077, `[perso: <nom>]`).
 class CardLine extends Equatable {
-  const CardLine({required this.qty, required this.set, required this.number});
+  const CardLine({
+    required this.qty,
+    required this.set,
+    required this.number,
+    this.design,
+  });
 
   final int qty;
   final String set;
   final String number;
+  final String? design;
 
   @override
-  List<Object?> get props => [qty, set, number];
+  List<Object?> get props => [qty, set, number, design];
 }
 
 /// Réécrit les lignes d'une carte (FT-065) : la première ligne de la section
@@ -112,6 +138,7 @@ String rewriteCardLines(
         entry.key,
         target,
         parser,
+        design: g.design,
       ).replaceFirstMapped(RegExp(r'^(\s*)\d+'), (q) => '${q[1]}${g.qty}');
       out
         ..write(rewritten)
@@ -121,6 +148,36 @@ String rewriteCardLines(
               : ending,
         );
     }
+  }
+  return out.toString();
+}
+
+/// Renomme le suffixe `[perso: from]` en `[perso: to]` sur toutes les lignes
+/// (FT-077) ; `to == null` le retire. Nom comparé sans casse ; le reste,
+/// octet pour octet.
+String rewriteDesignName(String text, {required String from, String? to}) {
+  final key = DesignLibrary.normalize(from);
+  final out = StringBuffer();
+  for (final m in RegExp(r'([^\r\n]*)(\r\n|\r|\n|$)').allMatches(text)) {
+    final line = m.group(1)!;
+    final ending = m.group(2)!;
+    if (line.isEmpty && ending.isEmpty) break;
+    final tags = DecklistParser.trailingTags.firstMatch(line);
+    if (tags == null) {
+      out
+        ..write(line)
+        ..write(ending);
+      continue;
+    }
+    final renamed = tags.group(0)!.replaceAllMapped(_designTagWithSpace, (t) {
+      final name = DecklistParser.designTag.firstMatch(t.group(0)!)!.group(1)!;
+      if (DesignLibrary.normalize(name) != key) return t.group(0)!;
+      return to == null ? '' : _designTag(to);
+    });
+    out
+      ..write(line.substring(0, tags.start))
+      ..write(renamed)
+      ..write(ending);
   }
   return out.toString();
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../domain/models/deck_entry.dart';
+import '../../../domain/models/design.dart';
 import '../../../domain/models/printing.dart';
 import '../../cubit/forge_state.dart';
 import '../../formats.dart';
@@ -8,6 +9,7 @@ import '../../theme/forge_colors.dart';
 import '../../theme/forge_icons.dart';
 import '../../theme/forge_text.dart';
 import '../../widgets/card_tile.dart' show ThumbnailImage;
+import '../../widgets/design_tiles.dart';
 import '../../widgets/skeleton.dart';
 import '../mobile_formats.dart';
 import '../mobile_keys.dart';
@@ -27,7 +29,20 @@ class PrintingsSheet extends StatelessWidget {
     required this.onRetry,
     this.onApplyCount,
     this.onRegroup,
+    this.onImportDesign,
+    this.onSelectDesign,
+    this.onRevert,
   });
+
+  /// FT-077 : tuile « Importer », designs proposés, « Revenir à Scryfall ».
+  final VoidCallback? onImportDesign;
+  final ValueChanged<Design>? onSelectDesign;
+  final VoidCallback? onRevert;
+
+  bool get _designable =>
+      _splittable &&
+      onImportDesign != null &&
+      preview.openCard!.oracleId != null;
 
   final PreviewState preview;
   final ThumbnailImage thumbnailImage;
@@ -142,6 +157,16 @@ class PrintingsSheet extends StatelessWidget {
               ),
             ),
             if (_splittable) _splitControls(context, card!),
+            if (card?.design != null && onRevert != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: OutlinedButton.icon(
+                  key: MobileKeys.revertToScryfall,
+                  onPressed: onRevert,
+                  icon: const Icon(ForgeIcons.undo, size: 16),
+                  label: Text('$revertLabel · ${card!.code}'),
+                ),
+              ),
             _body(context, variants),
             if (_splittable && card!.qty > 1 && preview.applyTo < card.qty)
               Padding(
@@ -350,15 +375,53 @@ class PrintingsSheet extends StatelessWidget {
             (v) => v.key != card?.key && !carried.containsKey(v.key),
           ),
         ];
+        // FT-077 : « Importer », les designs de la carte, puis Scryfall.
+        final designs = _designable
+            ? preview.designsFor(card!.oracleId)
+            : const <Design>[];
+        final lead = <Widget>[
+          if (_designable)
+            Align(
+              alignment: Alignment.topLeft,
+              child: ImportDesignTile(
+                key: MobileKeys.importDesign,
+                label: importMobileLabel,
+                hint: importMobileHint,
+                width: 124,
+                height: 173,
+                onTap: onImportDesign!,
+              ),
+            ),
+          for (final d in designs)
+            Align(
+              alignment: Alignment.topLeft,
+              child: DesignTile(
+                key: MobileKeys.designTile(d.id),
+                design: d,
+                thumbnailImage: thumbnailImage,
+                selected: card?.design?.id == d.id,
+                carried: carried[CardKey('perso-${d.id}')],
+                width: 124,
+                height: 173,
+                onTap: () => onSelectDesign?.call(d),
+              ),
+            ),
+          if (designs.isNotEmpty)
+            Center(
+              key: MobileKeys.designsSeparator,
+              child: Container(width: 1, height: 173, color: c.bd),
+            ),
+        ];
         return SizedBox(
           height: carouselHeight,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             padding: padding,
-            itemCount: ordered.length,
+            itemCount: lead.length + ordered.length,
             separatorBuilder: (_, _) => const SizedBox(width: 12),
             itemBuilder: (context, i) {
-              final v = ordered[i];
+              if (i < lead.length) return lead[i];
+              final v = ordered[i - lead.length];
               return MobileVariantTile(
                 key: MobileKeys.variantTile(v.key),
                 variant: v,

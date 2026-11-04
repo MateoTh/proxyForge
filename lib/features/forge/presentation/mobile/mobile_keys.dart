@@ -45,6 +45,18 @@ abstract final class MobileKeys {
   static const undoButton = Key('mobile.undo');
   static Key variantTile(CardKey key) => Key('mobile.variant.${key.value}');
 
+  // FT-077 — Mes designs
+  static const importDesign = Key('mobile.designs.import');
+  static Key designTile(String id) => Key('mobile.designs.tile.$id');
+  static const designsSeparator = Key('mobile.designs.separator');
+  static Key designCount(CardKey key) =>
+      Key('mobile.card.${key.value}.designs');
+  static const designsButton = Key('mobile.designs.button');
+  static const revertToScryfall = Key('mobile.designs.revert');
+  static const cropConfirm = Key('mobile.crop.confirm');
+  static const cropCancel = Key('mobile.crop.cancel');
+  static const cropName = Key('mobile.crop.name');
+
   // FT-046 — Terminé
   static const sharePdfButton = Key('mobile.done.sharePdf');
   static const shareDecklistButton = Key('mobile.done.shareDecklist');

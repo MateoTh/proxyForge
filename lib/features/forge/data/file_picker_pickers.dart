@@ -32,8 +32,15 @@ class FilePickerPathPicker implements PathPicker {
   Future<String?> pickDirectory() => FilePicker.getDirectoryPath();
 
   @override
-  Future<String?> pickImage() async {
-    final files = await FilePicker.pickFiles(type: FileType.image);
+  Future<String?> pickImage({bool fromFiles = false}) async {
+    // FT-077 : sur iOS, `FileType.image` ouvre la photothèque ; les fichiers
+    // passent par une liste d'extensions.
+    final files = fromFiles
+        ? await FilePicker.pickFiles(
+            type: FileType.custom,
+            allowedExtensions: const ['png', 'jpg', 'jpeg'],
+          )
+        : await FilePicker.pickFiles(type: FileType.image);
     return files.singleOrNull?.path;
   }
 }

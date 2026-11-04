@@ -36,6 +36,23 @@ class DecklistParser {
     r'(\s*(\[[^\]]*\]|\*[A-Za-z]\*))+\s*$',
   );
 
+  /// Suffixe d'un design perso (FT-077) : `[perso: Bolt alter]`, casse et
+  /// espaces libres. `[perso]` seul (cartes inventées) n'en est pas un.
+  static final RegExp designTag = RegExp(
+    r'\[\s*perso\s*:\s*([^\]]*?)\s*\]',
+    caseSensitive: false,
+  );
+
+  /// Nom du design porté par les suffixes de [line] (le dernier gagne).
+  static String? designOf(String line) {
+    final tags = trailingTags.firstMatch(line)?.group(0);
+    if (tags == null) return null;
+    final names = designTag.allMatches(tags).map((m) => m.group(1)!).toList();
+    if (names.isEmpty) return null;
+    final name = names.last.replaceAll(RegExp(r'\s+'), ' ').trim();
+    return name.isEmpty ? null : name;
+  }
+
   /// La ligne sans ses suffixes d'export, `trim()`ée.
   static String stripTags(String line) =>
       line.replaceFirst(trailingTags, '').trim();
@@ -88,6 +105,7 @@ class DecklistParser {
   /// Une ligne déjà `trim()`ée → entrée, ou `null` si non reconnue
   /// (quantité 0 comprise).
   DeckEntry? parseLine(String line, {DeckSection section = DeckSection.main}) {
+    final design = section == DeckSection.main ? designOf(line) : null;
     line = stripTags(line);
     final pair = pairLine.firstMatch(line);
     if (pair != null) {
@@ -117,6 +135,7 @@ class DecklistParser {
         setCode: full.group(3)!.toLowerCase(),
         number: full.group(4)!,
         section: section,
+        design: design,
       );
     }
 
@@ -128,6 +147,7 @@ class DecklistParser {
         qty: qty,
         name: simple.group(2)!.trim(),
         section: section,
+        design: design,
       );
     }
 

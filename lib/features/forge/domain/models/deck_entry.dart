@@ -49,6 +49,8 @@ class DeckEntry extends Equatable {
     this.number,
     this.section = DeckSection.main,
     this.back,
+    this.design,
+    this.designId,
   });
 
   final int qty;
@@ -67,7 +69,27 @@ class DeckEntry extends Equatable {
   /// a son propre verso ou aucun.
   final CardRef? back;
 
+  /// Nom du design perso de la ligne (`[perso: <nom>]`, FT-077), tel
+  /// qu'écrit (espaces réduits) ; `null` sans suffixe.
+  final String? design;
+
+  /// Design de la bibliothèque lié à la ligne ; il change la [key]
+  /// (`perso-<id>`) : caches, upscale et ZIP voient un fichier distinct.
+  final String? designId;
+
   CardKey? get backKey => back?.key;
+
+  /// La ligne liée au design [id].
+  DeckEntry withDesignId(String id) => DeckEntry(
+    qty: qty,
+    name: name,
+    setCode: setCode,
+    number: number,
+    section: section,
+    back: back,
+    design: design,
+    designId: id,
+  );
 
   /// Le dos comme entrée à résoudre (même quantité, même section).
   DeckEntry? get backAsEntry {
@@ -83,6 +105,14 @@ class DeckEntry extends Equatable {
   }
 
   CardKey get key {
+    final id = designId;
+    if (id != null) return CardKey('perso-$id');
+    return printKey;
+  }
+
+  /// L'impression de la ligne, quel que soit son design : la clé de
+  /// résolution et de réécriture.
+  CardKey get printKey {
     final set = setCode;
     final num = number;
     if (set != null && num != null) return CardKey('$set-$num');
@@ -90,5 +120,14 @@ class DeckEntry extends Equatable {
   }
 
   @override
-  List<Object?> get props => [qty, name, setCode, number, section, back];
+  List<Object?> get props => [
+    qty,
+    name,
+    setCode,
+    number,
+    section,
+    back,
+    design,
+    designId,
+  ];
 }

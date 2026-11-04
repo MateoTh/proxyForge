@@ -21,7 +21,13 @@ class CardGroupFrame extends StatelessWidget {
     required this.onOpen,
     this.gap = 12,
     this.frameBadges = false,
+    this.designCount,
+    this.onDropImage,
   });
+
+  /// FT-077 : nombre de designs proposés pour un groupe, et dépôt d'image.
+  final int Function(PreviewCard card)? designCount;
+  final void Function(CardKey key, String path)? onDropImage;
 
   final List<PreviewCard> groups;
   final ThumbnailImage thumbnailImage;
@@ -73,6 +79,10 @@ class CardGroupFrame extends StatelessWidget {
                       open: g.key == open,
                       grouped: true,
                       frameBadge: frameBadges && g.unknownFrame,
+                      designCount: designCount?.call(g) ?? 0,
+                      onDropImage: onDropImage == null
+                          ? null
+                          : (path) => onDropImage!(g.key, path),
                       onTap: () => onOpen(g.key),
                     ),
                   ),

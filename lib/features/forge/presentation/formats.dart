@@ -9,6 +9,9 @@ import '../domain/models/print_settings.dart';
 import '../domain/print_planner.dart';
 import '../domain/models/printing.dart';
 import '../domain/pipeline/forge_event.dart';
+import '../domain/crop_frame.dart';
+import '../domain/design_library.dart';
+import '../domain/models/design.dart';
 import 'cubit/forge_state.dart';
 
 const String _nbsp = ' ';
@@ -563,6 +566,10 @@ String undoMessage(PreviewUndo undo) => switch (undo.kind) {
   PreviewUndoKind.merged => 'Groupes fusionnés : ${undo.qty} × ${undo.code}',
   PreviewUndoKind.regrouped =>
     '${undo.name} regroupé : ${undo.qty} × ${undo.code}',
+  PreviewUndoKind.designImported =>
+    '${undo.name} appliquée à ${_copies(undo.qty)} · ajoutée à Mes designs',
+  PreviewUndoKind.designApplied =>
+    '${undo.name} appliquée à ${_copies(undo.qty)}',
 };
 
 /// Note sous la bande de la feuille mobile, quand n < N.
@@ -591,3 +598,124 @@ String? frameLabel(Printing p) {
   if (p.promo) return 'Promo';
   return null;
 }
+
+// --- Mes designs (FT-077, maquette refs/designs-perso) ----------------------
+
+const String designsTitle = 'Mes designs';
+const String persoLabel = 'Perso';
+const String importDesignLabel = 'Importer une image';
+const String importDesignHint = 'PNG ou JPEG, ou déposez-la ici';
+const String revertLabel = 'Revenir à Scryfall';
+
+String dropOnPanelLabel(String cardName) =>
+    "Déposez l'image : elle devient une impression de $cardName";
+const String dropOnPanelHint =
+    'PNG ou JPEG · cadrage à l\'étape suivante si besoin';
+String dropOnTileLabel(String cardName) => 'Déposer pour $cardName';
+
+/// Infobulle de l'indicateur de grille.
+String designCountTooltip(int n) => n == 1
+    ? '1 design perso pour cette carte — ouvrez-la pour le voir'
+    : '$n designs perso pour cette carte — ouvrez-la pour les voir';
+
+const String cropTitle = "Cadrer l'image";
+String cropSubtitle(String fileName, int width, int height) =>
+    '$fileName · $width × $height';
+const String cropCutLegend = 'Coupe — bord de la carte, 63 × 88 mm';
+const String cropSafeLegend = 'Marge de sécurité — gardez-y le texte';
+const String cropDesktopHint = 'Glisser pour déplacer · molette pour zoomer';
+const String cropMobileHint = 'Pincez pour zoomer · glissez pour déplacer';
+const String cropZoomLabel = 'Zoom';
+const String cropFitLabel = 'Ajuster';
+const String cropForLabel = 'Pour';
+const String cropNameLabel = 'Nom dans Mes designs';
+const String cropFrontTab = 'Recto';
+const String cropBackTab = 'Verso';
+const String cropPickFile = 'Choisir un fichier…';
+const String cropCancelLabel = 'Annuler';
+const String cropUseLabel = 'Utiliser';
+String cropBackDrop(String cardName) => 'Déposez le verso de $cardName';
+String cropBackNote(String code) =>
+    'Facultatif. Sans verso perso, la 2ᵉ face reste celle de $code.';
+
+/// Bouton du cadrage : « Enregistrer et appliquer à 4 » ; sans exemplaire
+/// visé (remplacement d'image), « Enregistrer ».
+String cropConfirmLabel(int n) =>
+    n > 0 ? 'Enregistrer et appliquer à $n' : 'Enregistrer';
+
+/// Statut du cadrage : correct, déjà au format, ou image petite.
+/// [upscale] : l'upscale suivra (desktop).
+String cropStatus(CropFrame frame, {required bool upscale}) {
+  final r = frame.rect;
+  final px = '${r.width} × ${r.height} px';
+  if (frame.isSmall) {
+    final rec = CropFrame.recommended;
+    return 'Image petite : $px, environ ${frame.ppi} ppp. Conseillé : '
+        '${rec.width} × ${rec.height} px (300 ppp) ou plus. '
+        '${upscale ? "L'upscale compense en partie ; vous pouvez l'utiliser quand même." : "Sans upscale sur mobile, elle sera floue à l'impression."}';
+  }
+  if (!frame.needsCrop) {
+    return 'Déjà au format 63:88, ${frame.ppi} ppp : rien à cadrer.';
+  }
+  final what = frame.image.width > frame.image.height
+      ? 'Paysage recadré'
+      : 'Recadrée';
+  return '$what en 63:88 : $px utiles, environ ${frame.ppi} ppp.'
+      '${upscale ? " L'upscale ×2 fera le reste." : ''}';
+}
+
+const String missingDesignTitle = 'Image manquante';
+const String missingDesignHint = 'Déposez-la ici ou ouvrez la carte';
+
+/// Pied de l'Aperçu : « 1 image manquante — Forger utilisera 2X2 117 ».
+String missingDesignsLabel(int n, {required String code}) => n == 1
+    ? '1 image manquante — Forger utilisera $code'
+    : '$n images manquantes — Forger utilisera Scryfall';
+
+String designNoticeLabel(DesignNotice notice) => switch (notice) {
+  DesignNotice.unreadable =>
+    'Image illisible : choisissez un fichier PNG ou JPEG.',
+  DesignNotice.saveFailed =>
+    "Impossible d'enregistrer l'image dans Mes designs.",
+};
+
+const String designsDropLabel = 'Déposez des images ici';
+const String designsCardsGroup = 'Images de cartes';
+const String designsEmptyTitle = "Aucun design pour l'instant";
+const String designsEmptyText =
+    "Ouvrez une carte de l'Aperçu et choisissez « Importer une image ». Les "
+    'images importées restent ici pour tous vos decks.';
+const String designRenameLabel = 'Renommer';
+const String designReplaceLabel = "Remplacer l'image…";
+const String designDeleteLabel = 'Supprimer';
+
+String designUsageLabel(int copies) =>
+    copies == 0 ? 'Pas dans ce deck' : 'Dans ce deck · ×$copies';
+
+String deleteDesignTitle(String name) => 'Supprimer « $name » ?';
+
+/// Corps de la confirmation : l'usage dans le deck ouvert, puis la portée.
+String deleteDesignBody(
+  Design design, {
+  required int usage,
+  required String code,
+}) {
+  const scope = "L'image sera retirée de Mes designs pour tous les decks.";
+  if (usage == 0) return scope;
+  return 'Elle sert à ${_copies(usage)} de ${design.cardName} dans ce deck. '
+      "Ils reviendront à l'impression Scryfall $code. $scope";
+}
+
+String designNameErrorLabel(DesignNameError error) => switch (error) {
+  DesignNameError.empty => 'Donnez un nom au design.',
+  DesignNameError.bracket => 'Le nom ne peut pas contenir de crochets.',
+  DesignNameError.taken => 'Ce nom est déjà pris dans Mes designs.',
+};
+
+/// Feuille d'import mobile.
+String importSheetTitle(String cardName) =>
+    'Image pour $cardName · PNG ou JPEG';
+const String importFromPhotos = 'Photothèque';
+const String importFromFiles = 'Choisir un fichier';
+const String importMobileLabel = 'Importer';
+const String importMobileHint = 'Photos ou fichiers';

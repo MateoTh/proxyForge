@@ -6,6 +6,7 @@ import '../formats.dart';
 import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
 import '../theme/forge_text.dart';
+import 'design_tiles.dart';
 import 'skeleton.dart';
 
 typedef ThumbnailImage = ImageProvider Function(Uri url);
@@ -21,7 +22,17 @@ class CardTile extends StatefulWidget {
     this.onTap,
     this.grouped = false,
     this.frameBadge = false,
+    this.designCount = 0,
+    this.onDropImage,
   });
+
+  /// FT-077 : designs de Mes designs proposés pour la carte (indicateur
+  /// après le code) ; 0 : pas d'indicateur.
+  final int designCount;
+
+  /// FT-077 : dépôt d'une image sur la tuile (desktop) ; `null` : pas de
+  /// cible.
+  final ValueChanged<String>? onDropImage;
 
   final PreviewCard card;
   final ThumbnailImage thumbnailImage;
@@ -105,6 +116,7 @@ class _CardTileState extends State<CardTile> {
                           : child,
                       errorBuilder: (_, _, _) => const SizedBox.shrink(),
                     ),
+                  if (card.missingDesign != null) const _MissingDesign(),
                   if (card.qty > 1 || widget.grouped)
                     Positioned(top: 6, right: 6, child: _QtyBadge(card.qty)),
                   if (card.dfc && backUrl == null)
@@ -145,8 +157,25 @@ class _CardTileState extends State<CardTile> {
           child: Row(
             spacing: 6,
             children: [
-              Text(card.code, style: ForgeText.mono(12, color: c.fg3)),
+              // FT-077 : un design remplace le code par « Perso · nom ».
+              if (card.design case final design?) ...[
+                const PersoLabel(),
+                Flexible(
+                  child: Text(
+                    design.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: ForgeText.ui(12, color: c.fg3),
+                  ),
+                ),
+              ] else
+                Text(card.code, style: ForgeText.mono(12, color: c.fg3)),
               if (card.modified) const ModifiedDot(),
+              if (widget.designCount > 0)
+                _DesignCount(
+                  key: ForgeKeys.designCount(card.key),
+                  count: widget.designCount,
+                ),
             ],
           ),
         ),
@@ -159,6 +188,14 @@ class _CardTileState extends State<CardTile> {
       onExit: (_) => setState(() => _hover = false),
       child: GestureDetector(onTap: widget.onTap, child: tile),
     );
+    if (widget.onDropImage case final onImage?) {
+      tile = DesignDropTarget(
+        dropKey: ForgeKeys.cardDrop(card.key),
+        onImage: onImage,
+        overlay: (context) => _DropOverlay(dropOnTileLabel(card.name)),
+        child: tile,
+      );
+    }
     if (!clickable) {
       tile = Tooltip(
         message: "Pas d'autres impressions connues",
@@ -309,6 +346,103 @@ class ModifiedDot extends StatelessWidget {
       width: 6,
       height: 6,
       decoration: BoxDecoration(color: c.pr, shape: BoxShape.circle),
+    );
+  }
+}
+
+/// Indicateur de designs disponibles (FT-077, maquette A6) : icône Mes
+/// designs + nombre mono, infobulle.
+class _DesignCount extends StatelessWidget {
+  const _DesignCount({super.key, required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ForgeColors.of(context);
+    return Tooltip(
+      message: designCountTooltip(count),
+      decoration: BoxDecoration(
+        color: c.tip,
+        borderRadius: BorderRadius.circular(6),
+      ),
+      textStyle: ForgeText.ui(12, color: c.tipFg),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 3,
+        children: [
+          Icon(ForgeIcons.images, size: 13, color: c.prt),
+          Text('$count', style: ForgeText.mono(12, color: c.prt)),
+        ],
+      ),
+    );
+  }
+}
+
+/// Image perso manquante (FT-077, maquette D2) : voile sur la vignette
+/// Scryfall, la tuile redemande son image.
+class _MissingDesign extends StatelessWidget {
+  const _MissingDesign();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ForgeColors.of(context);
+    return Positioned.fill(
+      child: Container(
+        color: c.sf.withValues(alpha: .88),
+        padding: const EdgeInsets.all(10),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          spacing: 6,
+          children: [
+            Icon(ForgeIcons.imageOff, size: 20, color: c.wa),
+            Text(
+              missingDesignTitle,
+              textAlign: TextAlign.center,
+              style: ForgeText.ui(13, color: c.fg1, weight: FontWeight.w500),
+            ),
+            Text(
+              missingDesignHint,
+              textAlign: TextAlign.center,
+              style: ForgeText.ui(12, color: c.fg3),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Voile « Déposer pour … » pendant le survol d'un fichier (maquette A1b).
+class _DropOverlay extends StatelessWidget {
+  const _DropOverlay(this.label);
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ForgeColors.of(context);
+    return Container(
+      decoration: BoxDecoration(
+        color: c.prbg,
+        border: Border.all(color: c.pr, width: 2),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      alignment: Alignment.center,
+      padding: const EdgeInsets.all(8),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 6,
+        children: [
+          Icon(ForgeIcons.upload, size: 20, color: c.prt),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            style: ForgeText.ui(13, color: c.prt, weight: FontWeight.w500),
+          ),
+        ],
+      ),
     );
   }
 }

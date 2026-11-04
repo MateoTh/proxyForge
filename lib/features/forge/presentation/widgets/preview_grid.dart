@@ -19,7 +19,11 @@ class PreviewGrid extends StatelessWidget {
     required this.onOpen,
     this.embedded = false,
     this.frameBadges = false,
+    this.onDropImage,
   });
+
+  /// FT-077 : image déposée sur la tuile d'une carte (desktop).
+  final void Function(CardKey key, String path)? onDropImage;
 
   /// FT-063 : badges ⓘ des cadres non reconnus (illustration sous 100 %).
   final bool frameBadges;
@@ -97,6 +101,10 @@ class PreviewGrid extends StatelessWidget {
                       thumbnailImage: thumbnailImage,
                       open: preview.open == card.key,
                       frameBadge: frameBadges && card.unknownFrame,
+                      designCount: preview.designCount(card),
+                      onDropImage: onDropImage == null || card.oracleId == null
+                          ? null
+                          : (path) => onDropImage!(card.key, path),
                       onTap: card.oracleId == null
                           ? null
                           : () => onOpen(card.key),
@@ -108,6 +116,8 @@ class PreviewGrid extends StatelessWidget {
                       onOpen: onOpen,
                       gap: columnGap,
                       frameBadges: frameBadges,
+                      designCount: preview.designCount,
+                      onDropImage: onDropImage,
                     ),
             );
           }

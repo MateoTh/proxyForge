@@ -21,6 +21,8 @@ abstract interface class DecklistPicker {
 abstract interface class PathPicker {
   Future<String?> pickDirectory();
 
-  /// Image de dos (FT-012) : fichiers image seulement. `null` = annulé.
-  Future<String?> pickImage();
+  /// Image de dos (FT-012) ou de design (FT-077) : fichiers image
+  /// seulement. [fromFiles] : le navigateur de fichiers plutôt que la
+  /// photothèque (mobile). `null` = annulé.
+  Future<String?> pickImage({bool fromFiles = false});
 }

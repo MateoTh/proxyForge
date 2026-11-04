@@ -8,6 +8,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import '../features/forge/domain/sample_upscaler.dart';
+import '../features/forge/data/file_design_store.dart';
 import '../features/forge/data/illustration_blender.dart';
 import '../features/forge/data/archive_zip_writer.dart';
 import '../features/forge/data/asset_back_image_store.dart';
@@ -36,6 +37,10 @@ import '../features/forge/presentation/cubit/forge_cubit.dart';
 Future<ForgeCubit> buildForgeCubit() async {
   final documents = await getApplicationDocumentsDirectory();
   final cacheRoot = await getApplicationCacheDirectory();
+  // FT-077 : Mes designs hors du cache (« Vider le cache » ne les touche pas).
+  final designs = FileDesignStore(
+    Directory(p.join((await getApplicationSupportDirectory()).path, 'designs')),
+  );
   final client = http.Client();
   final gateway = HttpScryfallGateway(client: client);
   final resolver = ScryfallResolver(
@@ -76,6 +81,7 @@ Future<ForgeCubit> buildForgeCubit() async {
       upscaleCache: upscaleCache,
       textWriter: const IoTextWriter(),
       tokenResolver: tokenResolver,
+      designs: designs,
       blender: blender,
       // FT-069 : un cœur laissé à l'interface, 8 au plus (mémoire).
       blendConcurrency: (Platform.numberOfProcessors - 1).clamp(1, 8),
@@ -107,6 +113,7 @@ Future<ForgeCubit> buildForgeCubit() async {
     printingsGateway: gateway,
     tokenResolver: tokenResolver,
     // FT-030 : dos intégrés copiés dans le cache au premier usage.
+    designStore: designs,
     backImageStore: AssetBackImageStore(
       directory: Directory(p.join(cacheRoot.path, 'backs')),
       bundle: rootBundle,

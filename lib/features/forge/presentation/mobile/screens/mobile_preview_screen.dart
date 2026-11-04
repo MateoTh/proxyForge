@@ -1,20 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../domain/models/deck_entry.dart';
 import '../../../domain/models/printing.dart';
+import '../../cubit/forge_cubit.dart';
 import '../../cubit/forge_state.dart';
 import '../../theme/forge_colors.dart';
 import '../../theme/forge_icons.dart';
 import '../../theme/forge_text.dart';
 import '../../widgets/card_tile.dart' show ThumbnailImage;
+import '../../widgets/design_dialogs.dart' show DesignsDialog, NoticeBanner;
 import '../../widgets/preview_grid.dart' show PreviewGrid;
 import '../../widgets/skeleton.dart';
 import '../../widgets/undo_banner.dart';
+import '../../formats.dart' show designsTitle;
 import '../mobile_formats.dart';
 import '../mobile_keys.dart';
 import '../widgets/mobile_buttons.dart';
 import '../widgets/mobile_card_tile.dart';
 import '../widgets/mobile_footer.dart';
+import '../widgets/mobile_design_sheets.dart';
 import '../widgets/printings_sheet.dart';
 
 /// Aperçu mobile (maquette rangées 2 et 3) : en-tête retour + titre +
@@ -69,6 +74,8 @@ class MobilePreviewScreen extends StatelessWidget {
             _Header(
               subtitle: previewSubtitle(unique, preview.summary.cardCount),
               onBack: onBack,
+              designCount: preview.designs.designs.length,
+              onDesigns: () => DesignsDialog.showSheet(context, thumbnailImage),
             ),
             Expanded(child: _grid(preview)),
             MobileFooter(
@@ -113,9 +120,36 @@ class MobilePreviewScreen extends StatelessWidget {
               onRetry: onRetry,
               onApplyCount: onApplyCount,
               onRegroup: onRegroup,
+              onImportDesign: () => _import(context, preview),
+              onSelectDesign: context.read<ForgeCubit>().selectDesign,
+              onRevert: context.read<ForgeCubit>().revertToScryfall,
             ),
           ),
         ],
+        if (preview.notice case final notice?)
+          Positioned(
+            left: 16,
+            right: 16,
+            bottom: preview.open != null ? 480 : 140,
+            child: Center(
+              child: NoticeBanner(
+                notice: notice,
+                onDismiss: context.read<ForgeCubit>().dismissNotice,
+              ),
+            ),
+          ),
+        // FT-077 : cadrage plein cadre.
+        if (preview.crop case final crop?)
+          Positioned.fill(
+            child: MobileCropSheet(
+              key: ValueKey(crop.sourcePath),
+              session: crop,
+              thumbnailImage: thumbnailImage,
+              onChanged: context.read<ForgeCubit>().updateCrop,
+              onConfirm: context.read<ForgeCubit>().confirmCrop,
+              onCancel: context.read<ForgeCubit>().cancelCrop,
+            ),
+          ),
         if (preview.undo case final undo?)
           Positioned(
             left: 16,
@@ -133,6 +167,23 @@ class MobilePreviewScreen extends StatelessWidget {
           ),
       ],
     );
+  }
+
+  /// Feuille « Importer » : Photothèque, fichier, ou Mes designs.
+  Future<void> _import(BuildContext context, PreviewState preview) async {
+    final cubit = context.read<ForgeCubit>();
+    final source = await showImportSheet(context, preview.openCard?.name ?? '');
+    if (!context.mounted) return;
+    switch (source) {
+      case ImportSource.photos:
+        await cubit.pickDesignImage();
+      case ImportSource.files:
+        await cubit.pickDesignImage(fromFiles: true);
+      case ImportSource.library:
+        await DesignsDialog.showSheet(context, thumbnailImage);
+      case null:
+        break;
+    }
   }
 
   Widget _grid(PreviewState preview) {
@@ -182,6 +233,7 @@ class MobilePreviewScreen extends StatelessWidget {
                 card: card,
                 thumbnailImage: thumbnailImage,
                 open: preview.open == card.key,
+                designCount: preview.designCount(card),
                 onTap: card.oracleId == null ? null : () => onOpen(card.key),
               ),
             );
@@ -211,10 +263,19 @@ class MobilePreviewScreen extends StatelessWidget {
 
 /// Barre 52 : chevron retour 44 × 44 `prt`, titre 17/600 + sous-titre 12.
 class _Header extends StatelessWidget {
-  const _Header({required this.subtitle, required this.onBack});
+  const _Header({
+    required this.subtitle,
+    required this.onBack,
+    required this.designCount,
+    required this.onDesigns,
+  });
 
   final String subtitle;
   final VoidCallback onBack;
+
+  /// FT-077 : bouton Mes designs de la barre.
+  final int designCount;
+  final VoidCallback onDesigns;
 
   @override
   Widget build(BuildContext context) {
@@ -261,6 +322,21 @@ class _Header extends StatelessWidget {
                     style: ForgeText.ui(12, color: c.fg3, height: 1.2),
                   ),
                 ],
+              ),
+            ),
+            SizedBox.square(
+              dimension: 44,
+              child: IconButton(
+                key: MobileKeys.designsButton,
+                tooltip: designsTitle,
+                onPressed: onDesigns,
+                padding: EdgeInsets.zero,
+                icon: Badge(
+                  isLabelVisible: designCount > 0,
+                  label: Text('$designCount'),
+                  backgroundColor: c.pr,
+                  child: Icon(ForgeIcons.images, size: 22, color: c.prt),
+                ),
               ),
             ),
           ],

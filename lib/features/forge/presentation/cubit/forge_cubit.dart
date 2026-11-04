@@ -3,6 +3,10 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../domain/card_split.dart';
+import '../../domain/crop_frame.dart';
+import '../../domain/design_binding.dart';
+import '../../domain/design_library.dart';
+import '../../domain/models/design.dart';
 import '../../domain/color_correction.dart';
 import '../../domain/decklist_parser.dart';
 import '../../domain/decklist_rewriter.dart';
@@ -22,6 +26,7 @@ import '../../domain/models/scryfall_error.dart';
 import '../../domain/models/engine_status.dart';
 import '../../domain/pipeline/forge_event.dart';
 import '../../domain/pipeline/forge_request.dart';
+import '../../domain/ports/design_store.dart';
 import '../../domain/ports/back_image_store.dart';
 import '../../domain/ports/cache_inspector.dart';
 import '../../domain/ports/card_resolver.dart';
@@ -65,8 +70,12 @@ class ForgeCubit extends Cubit<ForgeState> {
     required ForgeSettings initialSettings,
     this._sharer,
     this._illustrationBlender,
+    this._designStore,
     this._detector = const TokenDetector(),
   }) : super(ForgeState(settings: initialSettings));
+
+  /// Mes designs (FT-077) ; `null` : pas de bibliothèque (tests anciens).
+  final DesignStore? _designStore;
 
   /// Feuille de partage (EN-001, mobile) ; `null` sur desktop.
   final Sharer? _sharer;
@@ -888,8 +897,17 @@ class ForgeCubit extends Cubit<ForgeState> {
     // lignes paires (FT-023) fixent des dos et le mode recto-verso.
     final creators = _detector.creators(result.resolved.values);
     final section = _sectionTokens(parsed.entries, result, creators);
+    // FT-077 : Mes designs, puis les lignes `[perso: <nom>]` liées.
+    final library = DesignLibrary(await _loadDesigns());
+    if (isClosed || state.phase != ForgePhase.preview) return;
+    final binding = bindDesigns(parsed.entries, result.resolved, library);
     final cards = _groupCards(
-      _previewCards(parsed.entries, result, extras: false),
+      _previewCards(
+        binding.entries,
+        ResolveResult(resolved: binding.resolved, notFound: result.notFound),
+        extras: false,
+        library: library,
+      ),
     );
     final preview = state.preview!.copyWith(
       loading: false,
@@ -905,6 +923,9 @@ class ForgeCubit extends Cubit<ForgeState> {
       tokenDuplex: parsed.hasTokenSection ? section.anyPair : true,
       tokensLoading: true,
       warnings: state.preview!.warnings.copyWith(notFound: result.notFound),
+      designs: library,
+      crop: null,
+      notice: null,
     );
     emit(state.copyWith(preview: _withFill(preview)));
 
@@ -1236,6 +1257,7 @@ class ForgeCubit extends Cubit<ForgeState> {
     List<DeckEntry> entries,
     ResolveResult result, {
     required bool extras,
+    DesignLibrary library = const DesignLibrary([]),
   }) {
     final quantities = <CardKey, int>{};
     final firstEntry = <CardKey, DeckEntry>{};
@@ -1247,7 +1269,13 @@ class ForgeCubit extends Cubit<ForgeState> {
       for (final MapEntry(key: decklistKey, value: qty) in quantities.entries)
         if (result.resolved[decklistKey] case final card?)
           if (card.kind.isExtra == extras)
-            _previewCard(firstEntry[decklistKey]!, card, qty),
+            _previewCard(
+              firstEntry[decklistKey]!,
+              card,
+              qty,
+              print: result.resolved[firstEntry[decklistKey]!.printKey],
+              library: library,
+            ),
     ];
   }
 
@@ -1273,12 +1301,38 @@ class ForgeCubit extends Cubit<ForgeState> {
       if (c.groupId == id) c.key: c.qty,
   };
 
-  static PreviewCard _previewCard(DeckEntry entry, ResolvedCard card, int qty) {
+  static PreviewCard _previewCard(
+    DeckEntry entry,
+    ResolvedCard card,
+    int qty, {
+    ResolvedCard? print,
+    DesignLibrary library = const DesignLibrary([]),
+  }) {
     final set = card.set ?? entry.setCode ?? '';
     final number = card.number ?? entry.number ?? '';
     final printingKey = set.isNotEmpty && number.isNotEmpty
         ? CardKey('${set.toLowerCase()}-$number')
         : entry.key;
+    // FT-077 : une ligne liée à un design est son propre groupe `perso-<id>`.
+    if (entry.designId case final id?) {
+      final design = library.byId(id)!;
+      return PreviewCard(
+        key: entry.key,
+        decklistKey: printingKey,
+        originalKey: entry.key,
+        name: card.name,
+        set: set,
+        number: number,
+        qty: qty,
+        dfc: card.faces.length > 1,
+        thumbnailUrl: card.thumbnailUrl,
+        backThumbnailUrl: card.backThumbnailUrl,
+        oracleId: card.oracleId,
+        design: design,
+        printThumbnailUrl: print?.thumbnailUrl,
+        printBackThumbnailUrl: print?.backThumbnailUrl,
+      );
+    }
     return PreviewCard(
       key: printingKey,
       decklistKey: entry.key,
@@ -1292,6 +1346,7 @@ class ForgeCubit extends Cubit<ForgeState> {
       backThumbnailUrl: card.backThumbnailUrl,
       oracleId: card.oracleId,
       unknownFrame: card.illustration == null,
+      missingDesign: entry.section == DeckSection.main ? entry.design : null,
     );
   }
 
@@ -1437,7 +1492,10 @@ class ForgeCubit extends Cubit<ForgeState> {
     }
     final groups = p.groupOf(card.groupId);
     final n = p.applyTo;
-    if (groups.length == 1 && n == card.qty && card.lineKeys.length == 1) {
+    if (groups.length == 1 &&
+        n == card.qty &&
+        card.lineKeys.length == 1 &&
+        card.design == null) {
       // Le geste FT-009 : toutes les lignes de la carte changent d'impression.
       final text = rewriteDecklist(
         state.input.text ?? '',
@@ -1535,7 +1593,11 @@ class ForgeCubit extends Cubit<ForgeState> {
     emit(
       state.copyWith(
         input: _inputWithText(state.input, undo.previousText),
-        preview: undo.previous.copyWith(catalogs: p.catalogs, undo: null),
+        preview: undo.previous.copyWith(
+          catalogs: p.catalogs,
+          designs: p.designs,
+          undo: null,
+        ),
       ),
     );
   }
@@ -1544,6 +1606,419 @@ class ForgeCubit extends Cubit<ForgeState> {
     final p = state.preview;
     if (p == null || p.undo == null) return;
     emit(state.copyWith(preview: p.copyWith(undo: null)));
+  }
+
+  // --- Mes designs (FT-077, maquette refs/designs-perso) --------------------
+
+  Future<List<Design>> _loadDesigns() async {
+    final store = _designStore;
+    if (store == null) return const [];
+    try {
+      return await store.load();
+    } on Object {
+      return const [];
+    }
+  }
+
+  void _notice(DesignNotice notice) {
+    final p = state.preview;
+    if (p == null) return;
+    emit(state.copyWith(preview: p.copyWith(notice: notice, crop: null)));
+  }
+
+  void dismissNotice() {
+    final p = state.preview;
+    if (p == null || p.notice == null) return;
+    emit(state.copyWith(preview: p.copyWith(notice: null)));
+  }
+
+  /// La carte ouverte, si elle peut recevoir un design : une carte (pas un
+  /// jeton) dont on connaît l'`oracle_id`.
+  PreviewCard? _designTarget(PreviewState p) {
+    final card = p.openCard;
+    if (card == null || card.oracleId == null) return null;
+    if (p.tokens.any((t) => t.key == card.key)) return null;
+    return card;
+  }
+
+  /// « Importer une image » : le sélecteur d'images ([fromFiles] : le
+  /// navigateur de fichiers, mobile), puis le cadrage.
+  Future<void> pickDesignImage({bool fromFiles = false}) async {
+    final path = fromFiles
+        ? await _pathPicker.pickImage(fromFiles: true)
+        : await _pathPicker.pickImage();
+    if (path == null || isClosed) return;
+    await importDesign(path);
+  }
+
+  /// Ouvre le cadrage de [path] pour la carte ouverte ; un fichier illisible
+  /// est refusé avec un message.
+  Future<void> importDesign(String path) async {
+    final p = state.preview;
+    final store = _designStore;
+    if (p == null || store == null) return;
+    final card = _designTarget(p);
+    if (card == null) return;
+    final size = await store.measure(path);
+    if (isClosed || state.preview == null) return;
+    if (size == null) return _notice(DesignNotice.unreadable);
+    final base = path.split(RegExp(r'[/\\]')).last;
+    final dot = base.lastIndexOf('.');
+    final suggested =
+        card.missingDesign ??
+        p.designs.uniqueName(dot > 0 ? base.substring(0, dot) : base);
+    emit(
+      state.copyWith(
+        preview: state.preview!.copyWith(
+          notice: null,
+          undo: null,
+          crop: CropSession(
+            sourcePath: path,
+            frame: CropFrame.initial(size),
+            cardName: card.name,
+            code: card.code,
+            suggestedName: suggested,
+            applyTo: p.applyTo,
+            dfc: card.dfc,
+            target: card.key,
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Dépôt d'une image sur une tuile (desktop) : la carte s'ouvre, le
+  /// cadrage vise tous ses exemplaires.
+  Future<void> dropDesignOn(CardKey key, String path) async {
+    if (state.preview?.cardFor(key) == null) return;
+    await openCard(key);
+    if (isClosed) return;
+    await importDesign(path);
+  }
+
+  /// Choisit le verso perso puis le cadre.
+  Future<void> pickDesignBack() async {
+    final path = await _pathPicker.pickImage();
+    if (path == null || isClosed) return;
+    await importDesignBack(path);
+  }
+
+  /// Verso perso d'une carte double face, cadré à part.
+  Future<void> importDesignBack(String path) async {
+    final p = state.preview;
+    final crop = p?.crop;
+    final store = _designStore;
+    if (p == null || crop == null || store == null) return;
+    final size = await store.measure(path);
+    if (isClosed || state.preview?.crop == null) return;
+    if (size == null) return _notice(DesignNotice.unreadable);
+    emit(
+      state.copyWith(
+        preview: state.preview!.copyWith(
+          crop: state.preview!.crop!.copyWith(
+            back: CropSide(sourcePath: path, frame: CropFrame.initial(size)),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Zoom / déplacement du cadre ([back] : celui du verso).
+  void updateCrop(CropFrame frame, {bool back = false}) {
+    final p = state.preview;
+    final crop = p?.crop;
+    if (p == null || crop == null) return;
+    final next = !back
+        ? crop.copyWith(frame: frame)
+        : switch (crop.back) {
+            final side? => crop.copyWith(
+              back: CropSide(sourcePath: side.sourcePath, frame: frame),
+            ),
+            null => crop,
+          };
+    emit(state.copyWith(preview: p.copyWith(crop: next)));
+  }
+
+  void cancelCrop() {
+    final p = state.preview;
+    if (p == null || p.crop == null) return;
+    emit(state.copyWith(preview: p.copyWith(crop: null)));
+  }
+
+  /// « Enregistrer et appliquer » : le design rejoint Mes designs et prend
+  /// les exemplaires visés ; en remplacement, seules les images changent.
+  /// Rend l'erreur de nom, sans rien changer.
+  Future<DesignNameError?> confirmCrop(String name) async {
+    final p = state.preview;
+    final crop = p?.crop;
+    final store = _designStore;
+    if (p == null || crop == null || store == null) return null;
+    final front = DesignSource(path: crop.sourcePath, rect: crop.frame.rect);
+    final back = switch (crop.back) {
+      final b? => DesignSource(path: b.sourcePath, rect: b.frame.rect),
+      null => null,
+    };
+    if (crop.replacing case final old?) {
+      final Design replaced;
+      try {
+        replaced = await store.replaceImage(old, front: front, back: back);
+      } on Object {
+        if (!isClosed) _notice(DesignNotice.saveFailed);
+        return null;
+      }
+      if (isClosed || state.preview == null) return null;
+      final q = state.preview!;
+      emit(
+        state.copyWith(
+          preview: q.copyWith(
+            designs: q.designs.replacing(old, replaced),
+            cards: [
+              for (final c in q.cards)
+                c.design?.id == old.id ? c.withDesign(replaced) : c,
+            ],
+            open: q.open == CardKey('perso-${old.id}')
+                ? CardKey('perso-${replaced.id}')
+                : q.open,
+            crop: null,
+          ),
+        ),
+      );
+      return null;
+    }
+    final card = crop.target == null ? null : p.cardFor(crop.target!);
+    final oracle = card?.oracleId;
+    if (card == null || oracle == null) return null;
+    final trimmed = name.trim().replaceAll(RegExp(r'\s+'), ' ');
+    final error = p.designs.nameError(trimmed);
+    if (error != null) return error;
+    final Design design;
+    try {
+      design = await store.add(
+        name: trimmed,
+        oracleId: oracle,
+        cardName: card.name,
+        front: front,
+        back: back,
+      );
+    } on Object {
+      if (!isClosed) _notice(DesignNotice.saveFailed);
+      return null;
+    }
+    if (isClosed || state.preview == null) return null;
+    final q = state.preview!.copyWith(
+      designs: state.preview!.designs.withDesign(design),
+      crop: null,
+    );
+    final current = q.cardFor(card.key);
+    if (current == null) {
+      emit(state.copyWith(preview: q));
+      return null;
+    }
+    _applyDesign(
+      q,
+      current,
+      design,
+      crop.applyTo,
+      kind: PreviewUndoKind.designImported,
+      previous: p.copyWith(crop: null, undo: null),
+    );
+    return null;
+  }
+
+  /// Un design proposé dans la bande : appliqué aux exemplaires du compteur.
+  void selectDesign(Design design) {
+    final p = state.preview;
+    if (p == null) return;
+    final card = _designTarget(p);
+    if (card == null || card.design?.id == design.id) return;
+    _applyDesign(
+      p,
+      card,
+      design,
+      p.applyTo,
+      kind: PreviewUndoKind.designApplied,
+      previous: p.copyWith(undo: null),
+    );
+  }
+
+  void _applyDesign(
+    PreviewState p,
+    PreviewCard card,
+    Design design,
+    int count, {
+    required PreviewUndoKind kind,
+    required PreviewState previous,
+  }) {
+    final updated = card.withDesign(design);
+    final groups = p.groupOf(card.groupId);
+    final move = CardSplit.move(
+      [for (final g in groups) SplitGroup(g.key, g.qty)],
+      from: card.key,
+      to: updated.key,
+      count: count,
+    );
+    final n = count.clamp(1, card.qty);
+    // Maquette A3 : un nouveau groupe perso se place avant sa source.
+    final ordered = List.of(move.groups);
+    final created = ordered.indexWhere((g) => g.key == updated.key);
+    final source = ordered.indexWhere((g) => g.key == card.key);
+    if (!move.merged && created > 0 && source == created - 1) {
+      ordered.insert(source, ordered.removeAt(created));
+    }
+    _writeGroups(
+      p,
+      card,
+      [
+        for (final g in ordered)
+          (groups.where((c) => c.key == g.key).firstOrNull ?? updated)
+              .onOwnLine(g.qty),
+      ],
+      open: updated.key,
+      undo: PreviewUndo(
+        kind: kind,
+        name: design.name,
+        qty: n,
+        code: card.code,
+        previousText: state.input.text ?? '',
+        previous: previous,
+      ),
+    );
+  }
+
+  /// « Revenir à Scryfall » : les exemplaires du compteur reprennent
+  /// l'impression de la ligne.
+  void revertToScryfall() {
+    final p = state.preview;
+    final card = p?.openCard;
+    if (p == null || card == null || card.design == null) return;
+    final target = card.withoutDesign();
+    final groups = p.groupOf(card.groupId);
+    final move = CardSplit.move(
+      [for (final g in groups) SplitGroup(g.key, g.qty)],
+      from: card.key,
+      to: target.key,
+      count: p.applyTo,
+    );
+    _writeGroups(p, card, [
+      for (final g in move.groups)
+        (groups.where((c) => c.key == g.key).firstOrNull ?? target).onOwnLine(
+          g.qty,
+        ),
+    ], open: target.key);
+  }
+
+  /// Renomme un design et ses suffixes dans le deck ouvert ; rend l'erreur
+  /// de nom sans rien changer.
+  Future<DesignNameError?> renameDesign(Design design, String name) async {
+    final p = state.preview;
+    final store = _designStore;
+    if (p == null || store == null) return null;
+    final trimmed = name.trim().replaceAll(RegExp(r'\s+'), ' ');
+    final error = p.designs.nameError(trimmed, except: design);
+    if (error != null) return error;
+    final Design renamed;
+    try {
+      renamed = await store.rename(design, trimmed);
+    } on Object {
+      if (!isClosed) _notice(DesignNotice.saveFailed);
+      return null;
+    }
+    if (isClosed || state.preview == null) return null;
+    final q = state.preview!;
+    emit(
+      state.copyWith(
+        input: _inputWithText(
+          state.input,
+          rewriteDesignName(
+            state.input.text ?? '',
+            from: design.name,
+            to: renamed.name,
+          ),
+        ),
+        preview: q.copyWith(
+          designs: q.designs.replacing(design, renamed),
+          cards: [
+            for (final c in q.cards)
+              c.design?.id == design.id ? c.withDesign(renamed) : c,
+          ],
+        ),
+      ),
+    );
+    return null;
+  }
+
+  /// « Remplacer l'image… » : cadrage d'une nouvelle image pour [design].
+  Future<void> replaceDesignImage(Design design, String path) async {
+    final p = state.preview;
+    final store = _designStore;
+    if (p == null || store == null) return;
+    final size = await store.measure(path);
+    if (isClosed || state.preview == null) return;
+    if (size == null) return _notice(DesignNotice.unreadable);
+    emit(
+      state.copyWith(
+        preview: state.preview!.copyWith(
+          notice: null,
+          crop: CropSession(
+            sourcePath: path,
+            frame: CropFrame.initial(size),
+            cardName: design.cardName,
+            code: '',
+            suggestedName: design.name,
+            applyTo: p.designUsage(design),
+            dfc: design.backPath != null,
+            replacing: design,
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Choisit l'image de remplacement puis ouvre son cadrage.
+  Future<void> pickReplacementImage(Design design) async {
+    final path = await _pathPicker.pickImage();
+    if (path == null || isClosed) return;
+    await replaceDesignImage(design, path);
+  }
+
+  /// Supprime un design de Mes designs ; ses exemplaires dans le deck ouvert
+  /// reviennent à l'impression Scryfall de leur ligne.
+  Future<void> deleteDesign(Design design) async {
+    final p = state.preview;
+    final store = _designStore;
+    if (p == null || store == null) return;
+    try {
+      await store.remove(design);
+    } on Object {
+      if (!isClosed) _notice(DesignNotice.saveFailed);
+      return;
+    }
+    if (isClosed || state.preview == null) return;
+    final q = state.preview!;
+    final key = CardKey('perso-${design.id}');
+    final reverted = _groupCards([
+      for (final c in q.cards)
+        c.design?.id == design.id ? c.withoutDesign() : c,
+    ]);
+    emit(
+      state.copyWith(
+        input: _inputWithText(
+          state.input,
+          rewriteDesignName(state.input.text ?? '', from: design.name),
+        ),
+        preview: q.copyWith(
+          designs: q.designs.without(design),
+          cards: reverted,
+          open: q.open == key
+              ? reverted
+                    .where((c) => c.groupId == q.openCard?.groupId)
+                    .firstOrNull
+                    ?.key
+              : q.open,
+          undo: null,
+        ),
+      ),
+    );
   }
 
   /// Remplace les groupes de la carte de [card] par [cards], à leur place
@@ -1561,7 +2036,12 @@ class ForgeCubit extends Cubit<ForgeState> {
       lineKeys: {for (final g in old) ...g.lineKeys},
       groups: [
         for (final c in cards)
-          CardLine(qty: c.qty, set: c.set, number: c.number),
+          CardLine(
+            qty: c.qty,
+            set: c.set,
+            number: c.number,
+            design: c.design?.name ?? c.missingDesign,
+          ),
       ],
     );
     final first = p.cards.indexWhere((c) => c.groupId == card.groupId);

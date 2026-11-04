@@ -1,5 +1,8 @@
 import 'package:equatable/equatable.dart';
 
+import '../../domain/crop_frame.dart';
+import '../../domain/design_library.dart';
+import '../../domain/models/design.dart';
 import '../../domain/models/pdf_document.dart';
 import '../../domain/models/print_plan.dart';
 import '../../domain/models/cache_stats.dart';
@@ -274,7 +277,13 @@ class PreviewCard extends Equatable {
     this.unknownFrame = false,
     CardKey? decklistKey,
     this._lineKeys,
-  }) : decklistKey = decklistKey ?? key;
+    this.design,
+    this.missingDesign,
+    Uri? printThumbnailUrl,
+    Uri? printBackThumbnailUrl,
+  }) : decklistKey = decklistKey ?? key,
+       printThumbnailUrl = printThumbnailUrl ?? thumbnailUrl,
+       printBackThumbnailUrl = printBackThumbnailUrl ?? backThumbnailUrl;
 
   final CardKey key;
   final CardKey decklistKey;
@@ -292,6 +301,20 @@ class PreviewCard extends Equatable {
 
   /// Cadre non reconnu (FT-063) : upscalée en entier, badge ⓘ sous 100 %.
   final bool unknownFrame;
+
+  /// Design de Mes designs porté par ce groupe (FT-077) ; [key] vaut alors
+  /// `perso-<id>`, [set] / [number] restent l'impression de la ligne.
+  final Design? design;
+
+  /// Nom d'un `[perso: <nom>]` sans image (FT-077) : la tuile le redemande.
+  final String? missingDesign;
+
+  /// Vignettes Scryfall de l'impression, pour « Revenir à Scryfall ».
+  final Uri? printThumbnailUrl;
+  final Uri? printBackThumbnailUrl;
+
+  /// Clé de l'impression de la ligne, design ou non.
+  CardKey get printKey => CardKey('$set-$number');
 
   /// Clés des lignes de decklist portées par ce groupe (FT-065) : plusieurs
   /// quand deux lignes désignent la même impression (`1 Plains` résolue et
@@ -321,6 +344,10 @@ class PreviewCard extends Equatable {
     oracleId: oracleId,
     unknownFrame: unknownFrame,
     lineKeys: _lineKeys,
+    design: design,
+    missingDesign: missingDesign,
+    printThumbnailUrl: printThumbnailUrl,
+    printBackThumbnailUrl: printBackThumbnailUrl,
   );
 
   /// Le même groupe sur sa propre ligne `qty Nom (SET) numéro` (FT-065) :
@@ -328,7 +355,7 @@ class PreviewCard extends Equatable {
   /// l'impression.
   PreviewCard onOwnLine(int qty) => PreviewCard(
     key: key,
-    decklistKey: key,
+    decklistKey: design == null ? key : printKey,
     originalKey: originalKey,
     name: name,
     set: set,
@@ -339,6 +366,10 @@ class PreviewCard extends Equatable {
     backThumbnailUrl: backThumbnailUrl,
     oracleId: oracleId,
     unknownFrame: unknownFrame,
+    design: design,
+    missingDesign: missingDesign,
+    printThumbnailUrl: printThumbnailUrl,
+    printBackThumbnailUrl: printBackThumbnailUrl,
   );
 
   /// Deux lignes de la même impression : un seul groupe (FT-065).
@@ -356,6 +387,47 @@ class PreviewCard extends Equatable {
     oracleId: oracleId,
     unknownFrame: unknownFrame,
     lineKeys: {...lineKeys, ...other.lineKeys},
+    design: design,
+    missingDesign: missingDesign ?? other.missingDesign,
+    printThumbnailUrl: printThumbnailUrl,
+    printBackThumbnailUrl: printBackThumbnailUrl,
+  );
+
+  /// Le groupe habillé de [d] (FT-077) : clé `perso-<id>`, vignettes du
+  /// design, même impression de ligne.
+  PreviewCard withDesign(Design d) => PreviewCard(
+    key: CardKey('perso-${d.id}'),
+    decklistKey: printKey,
+    originalKey: originalKey,
+    name: name,
+    set: set,
+    number: number,
+    qty: qty,
+    dfc: dfc,
+    thumbnailUrl: Uri.file(d.frontPath),
+    backThumbnailUrl: switch (d.backPath) {
+      final back? => Uri.file(back),
+      null => printBackThumbnailUrl,
+    },
+    oracleId: oracleId,
+    design: d,
+    printThumbnailUrl: printThumbnailUrl,
+    printBackThumbnailUrl: printBackThumbnailUrl,
+  );
+
+  /// Le groupe rendu à l'impression Scryfall de sa ligne (FT-077).
+  PreviewCard withoutDesign() => PreviewCard(
+    key: printKey,
+    decklistKey: printKey,
+    originalKey: originalKey,
+    name: name,
+    set: set,
+    number: number,
+    qty: qty,
+    dfc: dfc,
+    thumbnailUrl: printThumbnailUrl,
+    backThumbnailUrl: printBackThumbnailUrl,
+    oracleId: oracleId,
   );
 
   PreviewCard withPrinting({
@@ -379,6 +451,7 @@ class PreviewCard extends Equatable {
       backThumbnailUrl: backThumbnailUrl,
       oracleId: oracleId,
       unknownFrame: unknownFrame ?? this.unknownFrame,
+      missingDesign: missingDesign,
     );
   }
 
@@ -397,8 +470,91 @@ class PreviewCard extends Equatable {
     oracleId,
     unknownFrame,
     lineKeys,
+    design,
+    missingDesign,
+    printThumbnailUrl,
+    printBackThumbnailUrl,
   ];
 }
+
+/// Une image en cours de cadrage (FT-077) : le fichier et son cadre.
+class CropSide extends Equatable {
+  const CropSide({required this.sourcePath, required this.frame});
+
+  final String sourcePath;
+  final CropFrame frame;
+
+  @override
+  List<Object?> get props => [sourcePath, frame];
+}
+
+/// Le dialogue (desktop) / la feuille (mobile) de cadrage (FT-077) : recto,
+/// verso perso éventuel (double face), et ce que la confirmation fera —
+/// appliquer à [applyTo] exemplaires de [target], ou remplacer [replacing].
+class CropSession extends Equatable {
+  const CropSession({
+    required this.sourcePath,
+    required this.frame,
+    required this.cardName,
+    required this.code,
+    required this.suggestedName,
+    required this.applyTo,
+    this.dfc = false,
+    this.back,
+    this.target,
+    this.replacing,
+  });
+
+  final String sourcePath;
+  final CropFrame frame;
+  final String cardName;
+
+  /// Impression de la ligne (`M11 149`), pour la colonne « Pour ».
+  final String code;
+  final String suggestedName;
+  final int applyTo;
+  final bool dfc;
+  final CropSide? back;
+
+  /// Groupe visé par « Enregistrer et appliquer ».
+  final CardKey? target;
+
+  /// « Remplacer l'image… » : le design dont on change les images.
+  final Design? replacing;
+
+  String get fileName => sourcePath.split(RegExp(r'[/\\]')).last;
+
+  CropSession copyWith({CropFrame? frame, Object? back = _unset}) =>
+      CropSession(
+        sourcePath: sourcePath,
+        frame: frame ?? this.frame,
+        cardName: cardName,
+        code: code,
+        suggestedName: suggestedName,
+        applyTo: applyTo,
+        dfc: dfc,
+        back: back == _unset ? this.back : back as CropSide?,
+        target: target,
+        replacing: replacing,
+      );
+
+  @override
+  List<Object?> get props => [
+    sourcePath,
+    frame,
+    cardName,
+    code,
+    suggestedName,
+    applyTo,
+    dfc,
+    back,
+    target,
+    replacing,
+  ];
+}
+
+/// Message d'erreur de Mes designs (FT-077).
+enum DesignNotice { unreadable, saveFailed }
 
 /// Segmenté de la section Jetons (maquette refs/jetons) : un jeton par
 /// face, ou simple face.
@@ -477,6 +633,9 @@ class PreviewState extends Equatable {
     this.applyCount,
     this.originals = const {},
     this.undo,
+    this.designs = const DesignLibrary([]),
+    this.crop,
+    this.notice,
   });
 
   final RunSummary summary;
@@ -527,6 +686,31 @@ class PreviewState extends Equatable {
 
   /// Dernière fusion ou dernier regroupement, annulable (FT-065).
   final PreviewUndo? undo;
+
+  /// Mes designs (FT-077), chargés à l'ouverture de l'Aperçu.
+  final DesignLibrary designs;
+
+  /// Cadrage en cours (FT-077) ; `null` : pas de dialogue.
+  final CropSession? crop;
+
+  /// Dernier message d'erreur de Mes designs ; effacé à l'action suivante.
+  final DesignNotice? notice;
+
+  /// Designs proposés pour une carte, du plus récent au plus ancien.
+  List<Design> designsFor(String? oracleId) => designs.forCard(oracleId);
+
+  /// Nombre de l'indicateur de grille : 0 quand le groupe porte un design.
+  int designCount(PreviewCard card) =>
+      card.design == null ? designsFor(card.oracleId).length : 0;
+
+  /// Tuiles dont l'image perso manque.
+  int get missingDesignCount =>
+      cards.where((c) => c.missingDesign != null).length;
+
+  /// Exemplaires du deck ouvert qui portent [design].
+  int designUsage(Design design) => cards
+      .where((c) => c.design?.id == design.id)
+      .fold(0, (sum, c) => sum + c.qty);
 
   /// Exemplaires visés par le prochain choix d'impression : borné à la
   /// quantité du groupe ouvert.
@@ -676,6 +860,9 @@ class PreviewState extends Equatable {
     Object? applyCount = _unset,
     Map<String, Map<CardKey, int>>? originals,
     Object? undo = _unset,
+    DesignLibrary? designs,
+    Object? crop = _unset,
+    Object? notice = _unset,
   }) {
     return PreviewState(
       summary: summary ?? this.summary,
@@ -698,6 +885,9 @@ class PreviewState extends Equatable {
       applyCount: applyCount == _unset ? this.applyCount : applyCount as int?,
       originals: originals ?? this.originals,
       undo: undo == _unset ? this.undo : undo as PreviewUndo?,
+      designs: designs ?? this.designs,
+      crop: crop == _unset ? this.crop : crop as CropSession?,
+      notice: notice == _unset ? this.notice : notice as DesignNotice?,
     );
   }
 
@@ -721,10 +911,13 @@ class PreviewState extends Equatable {
     applyCount,
     originals,
     undo,
+    designs,
+    crop,
+    notice,
   ];
 }
 
-enum PreviewUndoKind { merged, regrouped }
+enum PreviewUndoKind { merged, regrouped, designImported, designApplied }
 
 /// Fusion ou regroupement annulable (FT-065) : de quoi écrire le message
 /// (« Groupes fusionnés : 7 × BLB 262 ») et l'état à rétablir.

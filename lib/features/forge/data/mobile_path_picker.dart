@@ -13,5 +13,6 @@ class MobilePathPicker implements PathPicker {
   Future<String?> pickDirectory() async => null;
 
   @override
-  Future<String?> pickImage() => _images.pickImage();
+  Future<String?> pickImage({bool fromFiles = false}) =>
+      fromFiles ? _images.pickImage(fromFiles: true) : _images.pickImage();
 }

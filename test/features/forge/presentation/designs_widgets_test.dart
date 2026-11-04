@@ -107,7 +107,7 @@ Future<MockForgeCubit> _pump(WidgetTester tester, ForgeState state) async {
   when(() => cubit.pickDesignImage()).thenAnswer((_) async {});
   when(() => cubit.importDesign(any())).thenAnswer((_) async {});
   when(() => cubit.dropDesignOn(any(), any())).thenAnswer((_) async {});
-  when(() => cubit.confirmCrop(any())).thenAnswer((_) async {});
+  when(() => cubit.confirmCrop(any())).thenAnswer((_) async => null);
   when(() => cubit.deleteDesign(any())).thenAnswer((_) async {});
   await tester.pumpWidget(
     MaterialApp(
@@ -161,7 +161,8 @@ void main() {
         alter < sep,
         sep < m11,
       ], everyElement(isTrue));
-      expect(find.byTooltip('Appliquer à 4 exemplaires'), findsWidgets);
+      // n = N : copy FT-065.
+      expect(find.byTooltip('Appliquer à tous les exemplaires'), findsWidgets);
 
       await tester.tap(find.byKey(ForgeKeys.designTile('a1')));
       verify(() => cubit.selectDesign(_alter)).called(1);

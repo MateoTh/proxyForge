@@ -37,6 +37,10 @@ String printedDecklist(
     buffer.write(
       '${spec.qty} ${designation(spec.front, fallbackSet: entry.setCode, fallbackNum: entry.number)}',
     );
+    // FT-077 : le design de la ligne, pour réimporter le même deck.
+    if (entry.design case final design? when entry.designId != null) {
+      buffer.write(' [perso: $design]');
+    }
     if (spec.back case final back?) {
       // FT-023 : le jeton au dos, même syntaxe que le parser.
       final ref = entries

@@ -37,8 +37,13 @@ class ZipPlanner {
       final key = spec.front;
       final qty = spec.qty;
       final card = resolved[key]!;
-      final qualifier = byName[sanitizeZipName(card.name)]!.length > 1
-          ? _qualifier(entries.firstWhere((e) => e.key == key))
+      final entry = entries.firstWhere((e) => e.key == key);
+      // FT-077 : un design est toujours qualifié, pour ne jamais se confondre
+      // avec l'impression Scryfall de la même carte.
+      final qualifier = entry.designId != null && entry.design != null
+          ? '(perso ${entry.design})'
+          : byName[sanitizeZipName(card.name)]!.length > 1
+          ? _qualifier(entry)
           : '';
       String name(int copy, {required bool back}) => zipFileName(
         name: card.name,

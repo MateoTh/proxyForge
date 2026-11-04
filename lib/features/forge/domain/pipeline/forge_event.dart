@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 
+import '../design_binding.dart';
 import '../models/decklist_parse_result.dart';
 import '../models/forge_failure.dart';
 import '../models/forge_settings.dart';
@@ -61,16 +62,23 @@ class NotFoundCard extends Equatable {
 }
 
 class ResolveCompleted extends ForgeEvent {
-  const ResolveCompleted({required this.notFound, this.tokenCount = 0});
+  const ResolveCompleted({
+    required this.notFound,
+    this.tokenCount = 0,
+    this.missingDesigns = const [],
+  });
 
   final List<NotFoundCard> notFound;
+
+  /// Lignes `[perso: <nom>]` sans image (FT-077), imprimées depuis Scryfall.
+  final List<MissingDesign> missingDesigns;
 
   /// Jetons détectés et ajoutés automatiquement (FT-021) ; `0` quand la
   /// decklist porte sa propre section `// Jetons`.
   final int tokenCount;
 
   @override
-  List<Object?> get props => [notFound, tokenCount];
+  List<Object?> get props => [notFound, tokenCount, missingDesigns];
 }
 
 class DownloadProgress extends ForgeEvent {
