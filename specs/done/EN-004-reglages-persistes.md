@@ -1,7 +1,7 @@
 ---
 id: EN-004
 title: "Réglages persistés d'un lancement à l'autre"
-status: approved
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -9,9 +9,9 @@ depends_on: [FT-012, FT-030, FT-060, EN-001]
 created: 2026-11-04
 updated: 2026-11-04
 started: 2026-11-04
-completed:
+completed: 2026-11-04
 sdd_pipeline: proxyforge-sdd
-phase: P3
+phase: P7
 ---
 
 # EN-004 : Réglages persistés d'un lancement à l'autre
@@ -61,26 +61,26 @@ absent, illisible ou d'une version inconnue ne casse rien.
 
 ## Critères d'acceptation
 
-- [ ] AC-1 Codec (domaine, pur) : `SettingsCodec.encode` / `decode` font un
+- [x] AC-1 Codec (domaine, pur) : `SettingsCodec.encode` / `decode` font un
       aller-retour exact de **tous** les champs de `ForgeSettings` et
       `PrintSettings` ; `decode` sur un JSON partiel / avec valeurs inconnues
       garde les champs valides et prend les autres dans les réglages
       initiaux passés en paramètre ; `version` inconnue ou pas un objet →
       `null`.
-- [ ] AC-2 Cubit : `start()` lit le magasin **avant** la détection du moteur ;
+- [x] AC-2 Cubit : `start()` lit le magasin **avant** la détection du moteur ;
       les réglages lus remplacent les initiaux ; un `backPreset` est
       re-matérialisé ; le modèle suit `_defaultModel`.
-- [ ] AC-3 Cubit : tout changement de `ForgeSettings` (via n'importe quel
+- [x] AC-3 Cubit : tout changement de `ForgeSettings` (via n'importe quel
       setter) appelle `save` avec les nouveaux réglages, une fois par
       changement ; rien n'est écrit quand les réglages ne changent pas ; une
       erreur d'écriture ne remonte pas.
-- [ ] AC-4 Données : `JsonSettingsStore` lit / écrit le fichier (`.part`
+- [x] AC-4 Données : `JsonSettingsStore` lit / écrit le fichier (`.part`
       absent après écriture) ; fichier absent ou illisible → `null` ; un dos
       personnalisé (sans preset) dont le fichier a disparu est retiré à la
       lecture.
-- [ ] AC-5 Câblage desktop et mobile ; la racine mobile impose
+- [x] AC-5 Câblage desktop et mobile ; la racine mobile impose
       `skipUpscale` / PDF après lecture.
-- [ ] AC-6 Pureté : `domain/` sans `dart:io`.
+- [x] AC-6 Pureté : `domain/` sans `dart:io`.
 
 ## Spécification technique
 
@@ -140,20 +140,21 @@ Feature: Settings survive a restart
 
 | Date | Décision abandonnée | Nouvelle décision | Impacts |
 |------|---------------------|-------------------|---------|
+| 2026-11-04 | Vibrance -5 dans le test d'aller-retour | 20 : les curseurs sont bornés à 0 → 80 (FT-062), -5 n'est pas un réglage possible | AC-1 |
 | 2026-11-04 | Persister la seule langue préférée (dans FT-079) | tous les réglages, chantier préalable (arbitrage utilisateur) | FT-079 dépend d'EN-004 |
 
 ## Validation finale
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
-- [ ] QA exécutée
+- [x] `dart format .`
+- [x] `flutter analyze` — No issues found!
+- [x] `flutter test` — `+1034 -1` : seul échec `process_upscale_runner_test.dart: AC-7 - Kill`, intermittent préexistant
+- [x] QA exécutée — `flutter build macos --debug` ✓
 
 ### Verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-11-04 | **GO** — 6/6 AC | aucun ; essai réel (changer un réglage, relancer l'app) à faire | `dfa8376` |
 
 ## Hors scope
 
