@@ -8,6 +8,7 @@ import '../formats.dart';
 import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
 import '../theme/forge_text.dart';
+import '../../domain/models/card_language.dart';
 import 'design_tiles.dart';
 import 'skeleton.dart';
 
@@ -32,7 +33,12 @@ class CardTile extends StatefulWidget {
     this.frameBadge = false,
     this.designCount = 0,
     this.onDropImage,
+    this.preferredLanguage = CardLanguage.en,
   });
+
+  /// FT-079 : sous une préférence non anglaise, un anglais choisi à la main
+  /// porte « EN ».
+  final CardLanguage preferredLanguage;
 
   /// FT-077 : designs de Mes designs proposés pour la carte (indicateur
   /// après le code) ; 0 : pas d'indicateur.
@@ -71,6 +77,33 @@ class _CardTileState extends State<CardTile> {
     super.didUpdateWidget(old);
     // Une autre impression : on revient au recto.
     if (old.card.key != widget.card.key) _flipped = false;
+  }
+
+  /// FT-079 : code langue après le code — `FR` ; `EN` ambre si la carte est
+  /// retombée en anglais ; `EN` neutre si l'anglais est choisi à la main
+  /// sous une autre préférence ; rien sinon.
+  Widget? _languageMarker(PreviewCard card) {
+    if (card.design != null) return null;
+    final key = ForgeKeys.cardLanguage(card.key);
+    if (card.fallback) {
+      return _LanguageTag(
+        key: key,
+        tag: CardLanguage.en.tag,
+        warn: true,
+        tooltip: fallbackTooltip(
+          card.explicitLang ?? widget.preferredLanguage,
+          card.code,
+        ),
+      );
+    }
+    if (card.lang != CardLanguage.en) {
+      return _LanguageTag(key: key, tag: card.lang.tag);
+    }
+    if (card.explicitLang == CardLanguage.en &&
+        widget.preferredLanguage != CardLanguage.en) {
+      return _LanguageTag(key: key, tag: CardLanguage.en.tag);
+    }
+    return null;
   }
 
   @override
@@ -125,6 +158,16 @@ class _CardTileState extends State<CardTile> {
                       errorBuilder: (_, _, _) => const SizedBox.shrink(),
                     ),
                   if (card.missingDesign != null) const _MissingDesign(),
+                  // FT-079 : image Scryfall basse définition.
+                  if (card.lowRes && card.design == null)
+                    Positioned(
+                      right: 6,
+                      bottom: 6,
+                      child: _LowResBadge(
+                        key: ForgeKeys.cardLowRes(card.key),
+                        language: card.lang,
+                      ),
+                    ),
                   if (card.qty > 1 || widget.grouped)
                     Positioned(top: 6, right: 6, child: _QtyBadge(card.qty)),
                   if (card.dfc && backUrl == null)
@@ -177,7 +220,15 @@ class _CardTileState extends State<CardTile> {
                   ),
                 ),
               ] else
-                Text(card.code, style: ForgeText.mono(12, color: c.fg3)),
+                Flexible(
+                  child: Text(
+                    card.code,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: ForgeText.mono(12, color: c.fg3),
+                  ),
+                ),
+              ?_languageMarker(card),
               if (card.modified) const ModifiedDot(),
               if (widget.designCount > 0)
                 _DesignCount(
@@ -450,6 +501,89 @@ class _DropOverlay extends StatelessWidget {
             style: ForgeText.ui(13, color: c.prt, weight: FontWeight.w500),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Code langue de la tuile (FT-079, maquette H) : mono 12 ; `warn` : fond
+/// `wabg`, texte `wa` (repli en anglais), avec infobulle.
+class _LanguageTag extends StatelessWidget {
+  const _LanguageTag({
+    super.key,
+    required this.tag,
+    this.warn = false,
+    this.tooltip,
+  });
+
+  final String tag;
+  final bool warn;
+  final String? tooltip;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ForgeColors.of(context);
+    final text = Text(
+      tag,
+      style: ForgeText.mono(
+        12,
+        color: warn ? c.wa : c.fg2,
+        weight: FontWeight.w500,
+      ),
+    );
+    final Widget label = warn
+        ? Container(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            decoration: BoxDecoration(
+              color: c.wabg,
+              borderRadius: BorderRadius.circular(4),
+            ),
+            child: text,
+          )
+        : text;
+    final tip = tooltip;
+    if (tip == null) return label;
+    return Tooltip(
+      message: tip,
+      decoration: BoxDecoration(
+        color: c.tip,
+        borderRadius: BorderRadius.circular(6),
+      ),
+      textStyle: ForgeText.ui(12, color: c.tipFg),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      child: label,
+    );
+  }
+}
+
+/// Badge basse définition (FT-079, maquette H) : 22 × 22, contour `wa`,
+/// infobulle ; jamais bloquant.
+class _LowResBadge extends StatelessWidget {
+  const _LowResBadge({super.key, required this.language});
+
+  final CardLanguage language;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ForgeColors.of(context);
+    return Tooltip(
+      message: lowResTooltip(language),
+      decoration: BoxDecoration(
+        color: c.tip,
+        borderRadius: BorderRadius.circular(6),
+      ),
+      textStyle: ForgeText.ui(12, color: c.tipFg),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      child: Container(
+        width: 22,
+        height: 22,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: c.sf,
+          border: Border.all(color: c.wa),
+          borderRadius: BorderRadius.circular(6),
+        ),
+        child: Icon(ForgeIcons.imageOff, size: 13, color: c.wa),
       ),
     );
   }

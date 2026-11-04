@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
+import '../../domain/models/card_language.dart';
+
 import '../../../../app/app_info.dart';
 import '../../domain/color_correction.dart';
 import '../../domain/models/forge_settings.dart';
@@ -37,6 +39,7 @@ class SettingsPanel extends StatefulWidget {
     required this.onChooseOutputDir,
     required this.onOutput,
     required this.onPaper,
+    this.onPreferredLanguage,
     required this.onBleed,
     required this.onDuplex,
     required this.onCutMarks,
@@ -64,6 +67,9 @@ class SettingsPanel extends StatefulWidget {
   final VoidCallback onChooseOutputDir;
   final ValueChanged<OutputKind> onOutput;
   final ValueChanged<PaperSize> onPaper;
+
+  /// FT-079 : « Langue des cartes › Langue préférée ».
+  final ValueChanged<CardLanguage>? onPreferredLanguage;
   final ValueChanged<Bleed> onBleed;
   final ValueChanged<Duplex> onDuplex;
   final ValueChanged<CutMarks> onCutMarks;
@@ -229,6 +235,23 @@ class _SettingsPanelState extends State<SettingsPanel> {
       preset: print.backPreset,
     );
     return [
+      // FT-079 : la langue des cartes ouvre l'onglet Deck.
+      if (widget.onPreferredLanguage case final onLanguage?) ...[
+        _Group(
+          title: languageGroupTitle,
+          children: [
+            _Row(
+              preferredLanguageLabel,
+              _LanguageMenu(
+                selected: s.settings.preferredLanguage,
+                onChanged: onLanguage,
+              ),
+            ),
+            _Note(preferredLanguageNote),
+          ],
+        ),
+        _Divider(),
+      ],
       _Group(
         title: 'Sortie',
         children: [
@@ -1138,6 +1161,72 @@ class _DashedBorder extends CustomPainter {
 }
 
 /// Menu Papier : même gabarit que le menu Modèle, largeur 130 (maquette).
+/// Menu « Langue préférée » (FT-079, maquette Ab) : nom, code mono à droite,
+/// « par défaut » sous l'anglais.
+class _LanguageMenu extends StatelessWidget {
+  const _LanguageMenu({required this.selected, required this.onChanged});
+
+  final CardLanguage selected;
+  final ValueChanged<CardLanguage> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ForgeColors.of(context);
+    return PopupMenuButton<CardLanguage>(
+      key: ForgeKeys.languageMenu,
+      tooltip: '',
+      position: PopupMenuPosition.under,
+      onSelected: onChanged,
+      itemBuilder: (_) => [
+        for (final l in CardLanguage.values)
+          PopupMenuItem(
+            key: ForgeKeys.languageOption(l),
+            value: l,
+            height: 32,
+            child: Row(
+              spacing: 12,
+              children: [
+                Expanded(
+                  child: Text(
+                    l == CardLanguage.en
+                        ? '${l.label} · $preferredLanguageDefault'
+                        : l.label,
+                    style: ForgeText.ui(13, color: c.fg1),
+                  ),
+                ),
+                Text(l.tag, style: ForgeText.mono(12, color: c.fg4)),
+              ],
+            ),
+          ),
+      ],
+      child: Container(
+        height: 32,
+        width: 170,
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        decoration: BoxDecoration(
+          color: c.sf,
+          border: Border.all(color: c.bd),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Row(
+          spacing: 8,
+          children: [
+            Expanded(
+              child: Text(
+                selected.label,
+                overflow: TextOverflow.ellipsis,
+                style: ForgeText.ui(13, color: c.fg1, weight: FontWeight.w500),
+              ),
+            ),
+            Text(selected.tag, style: ForgeText.mono(12, color: c.fg4)),
+            Icon(ForgeIcons.chevDown, size: 16, color: c.fg4),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _PaperMenu extends StatelessWidget {
   const _PaperMenu({required this.selected, required this.onChanged});
 

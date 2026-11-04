@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import 'decklist_parser.dart';
 import 'design_library.dart';
+import 'models/card_language.dart';
 import 'models/deck_entry.dart';
 
 /// Remplace l'extension et le numéro de toutes les lignes désignant [key],
@@ -38,12 +39,19 @@ final RegExp _designTagWithSpace = RegExp(
 
 String _designTag(String name) => ' [perso: $name]';
 
+/// Un suffixe de langue (FT-079) et l'espace qui le précède.
+final RegExp _languageTagWithSpace = RegExp(
+  r'\s*\[\s*(' + CardLanguage.values.map((l) => l.code).join('|') + r')\s*\]',
+  caseSensitive: false,
+);
+
 String _rewriteLine(
   String line,
   CardKey key,
   String target,
   DecklistParser parser, {
   Object? design = _keepDesign,
+  Object? lang = _keepDesign,
 }) {
   final entry = parser.parseLine(line.trim());
   // Une ligne paire (FT-023) appartient à la section, réécrite entière.
@@ -55,7 +63,17 @@ String _rewriteLine(
   body = body.substring(0, body.length - tags.length);
   // FT-077 : le design du groupe remplace celui de la ligne, après les
   // autres suffixes.
-  if (!identical(design, _keepDesign)) {
+  // FT-079 : la langue du groupe, avant le design.
+  final keptDesign = identical(design, _keepDesign);
+  if (!identical(lang, _keepDesign)) {
+    final designs = _designTagWithSpace.allMatches(tags).map((m) => m[0]!);
+    tags = tags
+        .replaceAll(_designTagWithSpace, '')
+        .replaceAll(_languageTagWithSpace, '');
+    if (lang is CardLanguage) tags = '$tags [${lang.code}]';
+    if (keptDesign) tags = '$tags${designs.join()}';
+  }
+  if (!keptDesign) {
     tags = tags.replaceAll(_designTagWithSpace, '');
     if (design is String) tags = '$tags${_designTag(design)}';
   }
@@ -80,6 +98,7 @@ class CardLine extends Equatable {
     required this.set,
     required this.number,
     this.design,
+    this.lang,
   });
 
   final int qty;
@@ -87,8 +106,12 @@ class CardLine extends Equatable {
   final String number;
   final String? design;
 
+  /// Langue choisie à la main (FT-079) : `[fr]` écrit ; `null` : aucun
+  /// suffixe (la ligne suit la langue préférée).
+  final CardLanguage? lang;
+
   @override
-  List<Object?> get props => [qty, set, number, design];
+  List<Object?> get props => [qty, set, number, design, lang];
 }
 
 /// Réécrit les lignes d'une carte (FT-065) : la première ligne de la section
@@ -139,6 +162,7 @@ String rewriteCardLines(
         target,
         parser,
         design: g.design,
+        lang: g.lang,
       ).replaceFirstMapped(RegExp(r'^(\s*)\d+'), (q) => '${q[1]}${g.qty}');
       out
         ..write(rewritten)

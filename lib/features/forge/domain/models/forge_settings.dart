@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 
+import 'card_language.dart';
 import 'print_settings.dart';
 
 /// Facteur d'upscale. ×2 par défaut : les sources sont déjà à ~300 dpi, le
@@ -29,7 +30,11 @@ class ForgeSettings extends Equatable {
     this.output = OutputKind.pdf,
     this.print = const PrintSettings(),
     this.illustrationUpscale = 100,
+    this.preferredLanguage = CardLanguage.en,
   });
+
+  /// Langue des cartes sans suffixe `[xx]` (FT-079).
+  final CardLanguage preferredLanguage;
 
   final String outputDir;
   final Scale scale;
@@ -67,6 +72,7 @@ class ForgeSettings extends Equatable {
     OutputKind? output,
     PrintSettings? print,
     int? illustrationUpscale,
+    CardLanguage? preferredLanguage,
   }) {
     return ForgeSettings(
       outputDir: outputDir ?? this.outputDir,
@@ -77,6 +83,7 @@ class ForgeSettings extends Equatable {
       output: output ?? this.output,
       print: print ?? this.print,
       illustrationUpscale: illustrationUpscale ?? this.illustrationUpscale,
+      preferredLanguage: preferredLanguage ?? this.preferredLanguage,
     );
   }
 
@@ -90,5 +97,6 @@ class ForgeSettings extends Equatable {
     output,
     print,
     illustrationUpscale,
+    preferredLanguage,
   ];
 }

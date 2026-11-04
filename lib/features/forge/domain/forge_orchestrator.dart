@@ -4,6 +4,7 @@ import 'decklist_export.dart';
 import 'decklist_parser.dart';
 import 'design_binding.dart';
 import 'design_library.dart';
+import 'language_binding.dart';
 import 'models/card_face.dart';
 import 'models/deck_entry.dart';
 import 'output_path.dart';
@@ -52,6 +53,7 @@ class ForgeOrchestrator implements ForgePipeline {
     required this.tokenResolver,
     this.blender,
     this.designs,
+    this.localizer,
     this.blendConcurrency = 4,
     this.parser = const DecklistParser(),
     this.planner = const ZipPlanner(),
@@ -75,6 +77,9 @@ class ForgeOrchestrator implements ForgePipeline {
   /// Mes designs (FT-077) : images des lignes `[perso: <nom>]` ; `null` :
   /// les suffixes sont ignorés.
   final DesignStore? designs;
+
+  /// Impressions localisées (FT-079) ; `null` : tout en anglais.
+  final LanguageLocalizer? localizer;
 
   /// Mélanges menés en parallèle (FT-069) ; le câblage suit les cœurs.
   final int blendConcurrency;
@@ -231,6 +236,41 @@ class _Run {
     // 2 ter. Mes designs (FT-077) : les lignes `[perso: <nom>]` prennent les
     // images du design ; une impression que plus aucune ligne ne vise n'est
     // pas téléchargée.
+    // 2 ter. Langue (FT-079) : chaque ligne dans sa langue voulue, repli
+    // anglais signalé.
+    var languageFallbacks = const <LanguageFallback>[];
+    var rebound = false;
+    final localizer = o.localizer;
+    final preferred = request.settings.preferredLanguage;
+    if (localizer != null &&
+        wantedLocalizations(
+          entries,
+          resolved,
+          preferred: preferred,
+        ).isNotEmpty) {
+      final LanguageBinding binding;
+      try {
+        binding = await localizer.localize(
+          entries,
+          resolved,
+          preferred: preferred,
+        );
+      } on ScryfallError catch (e) {
+        if (_cancelled) return;
+        _emit(Failed(failure: _mapError(e)));
+        return;
+      }
+      if (_cancelled) return;
+      entries
+        ..clear()
+        ..addAll(binding.entries);
+      resolved
+        ..clear()
+        ..addAll(binding.resolved);
+      languageFallbacks = binding.fallbacks;
+      rebound = true;
+    }
+
     var missingDesigns = const <MissingDesign>[];
     final store = o.designs;
     if (store != null && entries.any((e) => e.design != null)) {
@@ -240,23 +280,28 @@ class _Run {
         DesignLibrary(await store.load()),
       );
       if (_cancelled) return;
-      final used = {
-        for (final e in binding.entries) ...[e.key, ?e.backKey],
-      };
       entries
         ..clear()
         ..addAll(binding.entries);
       resolved
         ..clear()
-        ..addAll(binding.resolved)
-        ..removeWhere((key, _) => !used.contains(key));
+        ..addAll(binding.resolved);
       missingDesigns = binding.missing;
+      rebound = true;
+    }
+    // Une impression que plus aucune ligne ne vise n'est pas téléchargée.
+    if (rebound) {
+      final used = {
+        for (final e in entries) ...[e.key, ?e.backKey],
+      };
+      resolved.removeWhere((key, _) => !used.contains(key));
     }
     _emit(
       ResolveCompleted(
         notFound: result.notFound,
         tokenCount: tokenCount,
         missingDesigns: missingDesigns,
+        languageFallbacks: languageFallbacks,
       ),
     );
 

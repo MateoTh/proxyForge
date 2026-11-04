@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:proxyforge/features/forge/domain/face_extractor.dart';
 import 'package:proxyforge/features/forge/domain/forge_orchestrator.dart';
 import 'package:proxyforge/features/forge/domain/language_binding.dart';
-import 'package:proxyforge/features/forge/domain/models/card_face.dart';
 import 'package:proxyforge/features/forge/domain/models/card_language.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';

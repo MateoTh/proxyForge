@@ -121,7 +121,8 @@ class PrintingsPanel extends StatelessWidget {
                     children: [
                       Flexible(
                         child: Text(
-                          card?.name ?? '',
+                          // FT-079 : le nom imprimé d'une carte localisée.
+                          card?.printedName ?? card?.name ?? '',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: ForgeText.ui(

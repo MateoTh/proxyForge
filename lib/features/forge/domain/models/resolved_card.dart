@@ -22,6 +22,9 @@ class ResolvedCard extends Equatable {
     this.kind = CardKind.card,
     this.parts = const [],
     this.illustration,
+    this.lang = 'en',
+    this.printedName,
+    this.lowRes = false,
   });
 
   final CardKey key;
@@ -56,6 +59,12 @@ class ResolvedCard extends Equatable {
   /// Zone de l'illustration (FT-063), `null` si le cadre n'est pas reconnu.
   final IllustrationBox? illustration;
 
+  /// Langue de l'impression (FT-079), nom imprimé hors anglais, et image
+  /// Scryfall en basse définition (`image_status: lowres`).
+  final String lang;
+  final String? printedName;
+  final bool lowRes;
+
   @override
   List<Object?> get props => [
     key,
@@ -70,6 +79,9 @@ class ResolvedCard extends Equatable {
     kind,
     parts,
     illustration,
+    lang,
+    printedName,
+    lowRes,
   ];
 }
 

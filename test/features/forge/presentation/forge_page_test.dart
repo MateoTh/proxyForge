@@ -1059,6 +1059,11 @@ void main() {
         final h = ForgeHarness();
         final cubit = await openSettings(tester, h);
 
+        // FT-079 : « Langue des cartes » ouvre l'onglet Deck.
+        await tester.ensureVisible(
+          find.byKey(ForgeKeys.segment(CardMarks.rounded)),
+        );
+        await tester.pump();
         await tester.tap(find.byKey(ForgeKeys.segment(CardMarks.rounded)));
         await tester.pump();
         expect(cubit.state.settings.print.cardMarks, CardMarks.rounded);
@@ -1071,6 +1076,11 @@ void main() {
             .evaluate()
             .any((e) => (e.widget as IgnorePointer).ignoring);
         expect(greyed(), isFalse);
+        // FT-079 : « Langue des cartes » ouvre l'onglet Deck.
+        await tester.ensureVisible(
+          find.byKey(ForgeKeys.segment(CutMarks.none)),
+        );
+        await tester.pump();
         await tester.tap(find.byKey(ForgeKeys.segment(CutMarks.none)));
         await tester.pump();
         expect(greyed(), isTrue);
@@ -1084,6 +1094,9 @@ void main() {
       final cubit = await openSettings(tester, h);
 
       expect(find.byType(Opacity), findsNothing);
+      // FT-079 : « Langue des cartes » ouvre l'onglet Deck.
+      await tester.ensureVisible(find.byKey(ForgeKeys.segment(Duplex.off)));
+      await tester.pump();
       await tester.tap(find.byKey(ForgeKeys.segment(Duplex.off)));
       await tester.pump();
 

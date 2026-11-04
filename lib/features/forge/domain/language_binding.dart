@@ -1,0 +1,162 @@
+import 'package:equatable/equatable.dart';
+
+import 'face_extractor.dart';
+import 'models/card_language.dart';
+import 'models/deck_entry.dart';
+import 'models/resolved_card.dart';
+import 'ports/localized_card_gateway.dart';
+import 'scryfall_card_mapper.dart';
+
+/// Une ligne voulue dans une langue dont l'impression n'existe pas (FT-079) :
+/// elle reste en anglais.
+class LanguageFallback extends Equatable {
+  const LanguageFallback({
+    required this.name,
+    required this.code,
+    required this.language,
+    required this.printKey,
+  });
+
+  final String name;
+
+  /// Impression de la ligne (`PMID 122p`).
+  final String code;
+  final CardLanguage language;
+  final CardKey printKey;
+
+  @override
+  List<Object?> get props => [name, code, language, printKey];
+}
+
+class LanguageBinding extends Equatable {
+  const LanguageBinding({
+    required this.entries,
+    required this.resolved,
+    required this.fallbacks,
+  });
+
+  /// Les lignes, celles imprimées hors anglais re-clées `<impression>~<code>`.
+  final List<DeckEntry> entries;
+
+  /// Les cartes résolues, plus les impressions localisées.
+  final Map<CardKey, ResolvedCard> resolved;
+  final List<LanguageFallback> fallbacks;
+
+  @override
+  List<Object?> get props => [entries, resolved, fallbacks];
+}
+
+/// Langue voulue d'une ligne : son suffixe, sinon la préférence ; toujours
+/// l'anglais pour un jeton (section Jetons) ou le dos d'une paire.
+CardLanguage effectiveLanguage(DeckEntry e, CardLanguage preferred) {
+  if (e.section != DeckSection.main || e.back != null) return CardLanguage.en;
+  return e.lang ?? preferred;
+}
+
+/// Impressions × langues à demander à Scryfall, une fois chacune.
+Set<(CardKey, CardLanguage)> wantedLocalizations(
+  List<DeckEntry> entries,
+  Map<CardKey, ResolvedCard> resolved, {
+  required CardLanguage preferred,
+}) => {
+  for (final e in entries)
+    if (effectiveLanguage(e, preferred) case final l
+        when l != CardLanguage.en && resolved.containsKey(e.printKey))
+      (e.printKey, l),
+};
+
+/// Lie chaque ligne à son impression dans sa langue voulue (FT-079), pur :
+/// [localized] donne, par impression × langue, la carte localisée ou `null`
+/// (404 → repli anglais signalé). Lignes anglaises, jetons, introuvables :
+/// inchangés.
+LanguageBinding bindLanguages(
+  List<DeckEntry> entries,
+  Map<CardKey, ResolvedCard> resolved, {
+  required Map<(CardKey, CardLanguage), ResolvedCard?> localized,
+  required CardLanguage preferred,
+}) {
+  final out = <DeckEntry>[];
+  final cards = Map.of(resolved);
+  final fallbacks = <LanguageFallback>[];
+  for (final e in entries) {
+    final lang = effectiveLanguage(e, preferred);
+    final english = resolved[e.printKey];
+    if (lang == CardLanguage.en || english == null) {
+      out.add(e);
+      continue;
+    }
+    final card = localized[(e.printKey, lang)];
+    if (card == null) {
+      final f = LanguageFallback(
+        name: english.name,
+        code:
+            '${(english.set ?? e.setCode ?? '').toUpperCase()} '
+                    '${english.number ?? e.number ?? ''}'
+                .trim(),
+        language: lang,
+        printKey: e.printKey,
+      );
+      if (!fallbacks.contains(f)) fallbacks.add(f);
+      out.add(e);
+      continue;
+    }
+    final bound = DeckEntry(
+      qty: e.qty,
+      name: e.name,
+      setCode: e.setCode ?? english.set,
+      number: e.number ?? english.number,
+      section: e.section,
+      back: e.back,
+      design: e.design,
+      designId: e.designId,
+      lang: e.lang,
+      resolvedLang: lang,
+    );
+    out.add(bound);
+    cards.putIfAbsent(bound.key, () => card);
+  }
+  return LanguageBinding(entries: out, resolved: cards, fallbacks: fallbacks);
+}
+
+/// La localisation sur Scryfall (FT-079) : une requête par impression ×
+/// langue voulue, puis [bindLanguages]. Rien à demander : aucune requête.
+class LanguageLocalizer {
+  const LanguageLocalizer({required this.gateway, required this.faces});
+
+  final LocalizedCardGateway gateway;
+  final FaceExtractor faces;
+
+  Future<LanguageBinding> localize(
+    List<DeckEntry> entries,
+    Map<CardKey, ResolvedCard> resolved, {
+    required CardLanguage preferred,
+    void Function(int done, int total)? onProgress,
+  }) async {
+    final wanted = wantedLocalizations(entries, resolved, preferred: preferred);
+    final localized = <(CardKey, CardLanguage), ResolvedCard?>{};
+    var done = 0;
+    for (final (print, lang) in wanted) {
+      final english = resolved[print]!;
+      final json = await gateway.localized(
+        (english.set ?? '').toLowerCase(),
+        english.number ?? '',
+        lang.code,
+      );
+      localized[(print, lang)] = json == null
+          ? null
+          : ScryfallCardMapper.toResolved(
+              json,
+              key: CardKey('${print.value}~${lang.code}'),
+              faces: faces,
+              fallbackName: english.name,
+            );
+      onProgress?.call(++done, wanted.length);
+    }
+    return bindLanguages(
+      entries,
+      resolved,
+      localized: localized,
+      preferred: preferred,
+    );
+  }
+}

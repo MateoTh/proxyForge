@@ -6,6 +6,8 @@ import '../../domain/card_split.dart';
 import '../../domain/crop_frame.dart';
 import '../../domain/design_binding.dart';
 import '../../domain/design_library.dart';
+import '../../domain/language_binding.dart';
+import '../../domain/models/card_language.dart';
 import '../../domain/models/design.dart';
 import '../../domain/color_correction.dart';
 import '../../domain/decklist_parser.dart';
@@ -73,8 +75,16 @@ class ForgeCubit extends Cubit<ForgeState> {
     this._illustrationBlender,
     this._designStore,
     this._settingsStore,
+    this._languageLocalizer,
     this._detector = const TokenDetector(),
   }) : super(ForgeState(settings: initialSettings));
+
+  /// Impressions localisées (FT-079) ; `null` : l'Aperçu reste en anglais.
+  final LanguageLocalizer? _languageLocalizer;
+
+  /// Dernière résolution anglaise de l'Aperçu (FT-079) : le changement de
+  /// langue préférée la réutilise sans refaire `/cards/collection`.
+  ResolveResult? _lastResolve;
 
   /// Réglages persistés (EN-004) ; `null` : rien n'est enregistré.
   final SettingsStore? _settingsStore;
@@ -947,16 +957,33 @@ class ForgeCubit extends Cubit<ForgeState> {
     // FT-077 : Mes designs, puis les lignes `[perso: <nom>]` liées.
     final library = DesignLibrary(await _loadDesigns());
     if (isClosed || state.phase != ForgePhase.preview) return;
-    final binding = bindDesigns(parsed.entries, result.resolved, library);
-    final cards = _groupCards(
-      _previewCards(
-        binding.entries,
-        ResolveResult(resolved: binding.resolved, notFound: result.notFound),
-        extras: false,
+    _lastResolve = result;
+    final preferred = state.settings.preferredLanguage;
+    final ({List<PreviewCard> cards, List<LanguageFallback> fallbacks}) built;
+    try {
+      built = await _buildCards(
+        parsed.entries,
+        result,
         library: library,
-      ),
-    );
+        preferred: preferred,
+      );
+    } on ScryfallError catch (e) {
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          phase: ForgePhase.failed,
+          failure: _mapScryfallError(e),
+          preview: null,
+        ),
+      );
+      return;
+    }
+    if (isClosed || state.phase != ForgePhase.preview) return;
+    final cards = built.cards;
     final preview = state.preview!.copyWith(
+      preferredLanguage: preferred,
+      languageFallbacks: built.fallbacks,
+      fallbacksOpen: false,
       loading: false,
       cards: cards,
       originals: {
@@ -981,6 +1008,143 @@ class ForgeCubit extends Cubit<ForgeState> {
       hasSection: parsed.hasTokenSection,
       creators: creators,
     );
+  }
+
+  /// Cartes de l'Aperçu (hors jetons) : langue de chaque ligne (FT-079),
+  /// puis designs liés (FT-077), puis groupes (FT-065).
+  Future<({List<PreviewCard> cards, List<LanguageFallback> fallbacks})>
+  _buildCards(
+    List<DeckEntry> entries,
+    ResolveResult result, {
+    required DesignLibrary library,
+    required CardLanguage preferred,
+  }) async {
+    var bound = entries;
+    var resolved = result.resolved;
+    var fallbacks = const <LanguageFallback>[];
+    final localizer = _languageLocalizer;
+    if (localizer != null &&
+        wantedLocalizations(
+          entries,
+          resolved,
+          preferred: preferred,
+        ).isNotEmpty) {
+      final languages = await localizer.localize(
+        entries,
+        resolved,
+        preferred: preferred,
+      );
+      bound = languages.entries;
+      resolved = languages.resolved;
+      fallbacks = languages.fallbacks;
+    }
+    final designs = bindDesigns(bound, resolved, library);
+    final fallen = {for (final f in fallbacks) f.printKey};
+    final cards = _groupCards(
+      _previewCards(
+        designs.entries,
+        ResolveResult(resolved: designs.resolved, notFound: result.notFound),
+        extras: false,
+        library: library,
+        fallen: fallen,
+        preferred: preferred,
+      ),
+    );
+    return (cards: cards, fallbacks: fallbacks);
+  }
+
+  /// Reconstruit les cartes depuis la decklist courante (FT-079) : langue
+  /// préférée changée, ou impression choisie pour un groupe non anglais. La
+  /// carte ouverte reste ouverte (même carte, même impression si possible).
+  Future<bool> _rebuildCards({
+    required CardLanguage preferred,
+    bool reresolve = false,
+  }) async {
+    final p = state.preview;
+    final text = state.input.text;
+    if (p == null || text == null || state.phase != ForgePhase.preview) {
+      return false;
+    }
+    final parsed = _parser.parse(text);
+    var result = _lastResolve;
+    try {
+      if (reresolve || result == null) {
+        result = await _cardResolver.resolve(parsed.entries);
+        _lastResolve = result;
+      }
+      final built = await _buildCards(
+        parsed.entries,
+        result,
+        library: state.preview?.designs ?? p.designs,
+        preferred: preferred,
+      );
+      if (isClosed || state.preview == null) return false;
+      final q = state.preview!;
+      final was = q.openCard;
+      CardKey? open;
+      if (was != null) {
+        final group = [
+          for (final c in built.cards)
+            if (c.groupId == was.groupId) c,
+        ];
+        open =
+            (group.where((c) => c.printKey == was.printKey).firstOrNull ??
+                    group.firstOrNull)
+                ?.key;
+      }
+      emit(
+        state.copyWith(
+          preview: q.copyWith(
+            cards: built.cards,
+            languageFallbacks: built.fallbacks,
+            preferredLanguage: preferred,
+            open: open ?? (was == null ? null : q.open),
+          ),
+        ),
+      );
+      return true;
+    } on ScryfallError {
+      return false;
+    }
+  }
+
+  /// « Langue préférée » (FT-079) : enregistrée (EN-004) ; Aperçu ouvert,
+  /// les lignes sans suffixe passent dans cette langue, **sans réécrire la
+  /// decklist**, avec un résumé annulable.
+  Future<void> setPreferredLanguage(CardLanguage language) async {
+    final before = state.settings.preferredLanguage;
+    if (language == before) return;
+    _setSettings(state.settings.copyWith(preferredLanguage: language));
+    final p = state.preview;
+    if (p == null || p.loading || state.phase != ForgePhase.preview) return;
+    final ok = await _rebuildCards(preferred: language);
+    if (!ok || isClosed || state.preview == null) return;
+    final q = state.preview!;
+    if (language == CardLanguage.en) return;
+    emit(
+      state.copyWith(
+        preview: q.copyWith(
+          undo: PreviewUndo(
+            kind: PreviewUndoKind.languageApplied,
+            name: language.label,
+            qty: q.cards.where((c) => c.lang == language).length,
+            code: '',
+            fallbacks: q.fallbackCount,
+            language: language,
+            previousLanguage: before,
+            previousText: state.input.text ?? '',
+            previous: p.copyWith(undo: null),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// « Voir » : la liste des cartes restées en anglais.
+  void showFallbacks() {
+    final p = state.preview;
+    if (p == null) return;
+    emit(state.copyWith(preview: p.copyWith(fallbacksOpen: !p.fallbacksOpen)));
   }
 
   /// Jetons écrits dans la decklist : quantités cumulées par impression (le
@@ -1305,6 +1469,8 @@ class ForgeCubit extends Cubit<ForgeState> {
     ResolveResult result, {
     required bool extras,
     DesignLibrary library = const DesignLibrary([]),
+    Set<CardKey> fallen = const {},
+    CardLanguage preferred = CardLanguage.en,
   }) {
     final quantities = <CardKey, int>{};
     final firstEntry = <CardKey, DeckEntry>{};
@@ -1322,6 +1488,8 @@ class ForgeCubit extends Cubit<ForgeState> {
               qty,
               print: result.resolved[firstEntry[decklistKey]!.printKey],
               library: library,
+              fallen: fallen,
+              preferred: preferred,
             ),
     ];
   }
@@ -1354,11 +1522,22 @@ class ForgeCubit extends Cubit<ForgeState> {
     int qty, {
     ResolvedCard? print,
     DesignLibrary library = const DesignLibrary([]),
+    Set<CardKey> fallen = const {},
+    CardLanguage preferred = CardLanguage.en,
   }) {
+    // FT-079 : langue imprimée, choisie, ou repli anglais.
+    final lang = CardLanguage.fromCode(card.lang) ?? CardLanguage.en;
+    final wanted = effectiveLanguage(entry, preferred);
+    final fallback =
+        entry.resolvedLang == null &&
+        wanted != CardLanguage.en &&
+        fallen.contains(entry.printKey);
     final set = card.set ?? entry.setCode ?? '';
     final number = card.number ?? entry.number ?? '';
     final printingKey = set.isNotEmpty && number.isNotEmpty
-        ? CardKey('${set.toLowerCase()}-$number')
+        ? (lang == CardLanguage.en
+              ? CardKey('${set.toLowerCase()}-$number')
+              : CardKey('${set.toLowerCase()}-$number~${lang.code}'))
         : entry.key;
     // FT-077 : une ligne liée à un design est son propre groupe `perso-<id>`.
     if (entry.designId case final id?) {
@@ -1378,11 +1557,12 @@ class ForgeCubit extends Cubit<ForgeState> {
         design: design,
         printThumbnailUrl: print?.thumbnailUrl,
         printBackThumbnailUrl: print?.backThumbnailUrl,
+        explicitLang: entry.lang,
       );
     }
     return PreviewCard(
       key: printingKey,
-      decklistKey: entry.key,
+      decklistKey: entry.printKey,
       originalKey: printingKey,
       name: card.name,
       set: set,
@@ -1394,6 +1574,11 @@ class ForgeCubit extends Cubit<ForgeState> {
       oracleId: card.oracleId,
       unknownFrame: card.illustration == null,
       missingDesign: entry.section == DeckSection.main ? entry.design : null,
+      lang: lang,
+      explicitLang: entry.lang,
+      fallback: fallback,
+      lowRes: card.lowRes,
+      printedName: card.printedName,
     );
   }
 
@@ -1508,6 +1693,26 @@ class ForgeCubit extends Cubit<ForgeState> {
   /// Choisir une impression : réécrit la ligne de decklist et met la tuile à
   /// jour. Immédiat, pas de validation.
   void selectVariant(ArtworkVariant variant) {
+    final card = state.preview?.openCard;
+    _selectVariant(variant);
+    // FT-079 : une impression choisie pour un groupe non anglais est relue
+    // dans sa langue (ou retombe en anglais).
+    if (card == null ||
+        state.preview?.tokens.any((t) => t.key == card.key) == true) {
+      return;
+    }
+    final wanted = card.explicitLang ?? state.settings.preferredLanguage;
+    if (wanted != CardLanguage.en && _languageLocalizer != null) {
+      unawaited(
+        _rebuildCards(
+          preferred: state.settings.preferredLanguage,
+          reresolve: true,
+        ),
+      );
+    }
+  }
+
+  void _selectVariant(ArtworkVariant variant) {
     final p = state.preview;
     final card = p?.openCard;
     if (p == null || card == null || variant.key == card.key) return;
@@ -1542,7 +1747,8 @@ class ForgeCubit extends Cubit<ForgeState> {
     if (groups.length == 1 &&
         n == card.qty &&
         card.lineKeys.length == 1 &&
-        card.design == null) {
+        card.design == null &&
+        card.lang == CardLanguage.en) {
       // Le geste FT-009 : toutes les lignes de la carte changent d'impression.
       final text = rewriteDecklist(
         state.input.text ?? '',
@@ -1640,6 +1846,9 @@ class ForgeCubit extends Cubit<ForgeState> {
     emit(
       state.copyWith(
         input: _inputWithText(state.input, undo.previousText),
+        settings: undo.previousLanguage == null
+            ? state.settings
+            : state.settings.copyWith(preferredLanguage: undo.previousLanguage),
         preview: undo.previous.copyWith(
           catalogs: p.catalogs,
           designs: p.designs,
@@ -2088,6 +2297,7 @@ class ForgeCubit extends Cubit<ForgeState> {
             set: c.set,
             number: c.number,
             design: c.design?.name ?? c.missingDesign,
+            lang: c.explicitLang,
           ),
       ],
     );

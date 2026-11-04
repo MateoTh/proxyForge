@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'models/card_language.dart';
 import 'models/deck_entry.dart';
 import 'models/decklist_parse_result.dart';
 
@@ -51,6 +52,21 @@ class DecklistParser {
     if (names.isEmpty) return null;
     final name = names.last.replaceAll(RegExp(r'\s+'), ' ').trim();
     return name.isEmpty ? null : name;
+  }
+
+  /// Suffixe de langue (FT-079) : `[fr]`, casse et espaces libres ; seuls
+  /// les codes de [CardLanguage] comptent.
+  static final RegExp languageTag = RegExp(
+    r'\[\s*(' + CardLanguage.values.map((l) => l.code).join('|') + r')\s*\]',
+    caseSensitive: false,
+  );
+
+  /// Langue portée par les suffixes de [line] (la dernière gagne).
+  static CardLanguage? languageOf(String line) {
+    final tags = trailingTags.firstMatch(line)?.group(0);
+    if (tags == null) return null;
+    final codes = languageTag.allMatches(tags).toList();
+    return codes.isEmpty ? null : CardLanguage.fromCode(codes.last.group(1));
   }
 
   /// La ligne sans ses suffixes d'export, `trim()`ée.
@@ -106,6 +122,7 @@ class DecklistParser {
   /// (quantité 0 comprise).
   DeckEntry? parseLine(String line, {DeckSection section = DeckSection.main}) {
     final design = section == DeckSection.main ? designOf(line) : null;
+    final lang = section == DeckSection.main ? languageOf(line) : null;
     line = stripTags(line);
     final pair = pairLine.firstMatch(line);
     if (pair != null) {
@@ -136,6 +153,7 @@ class DecklistParser {
         number: full.group(4)!,
         section: section,
         design: design,
+        lang: lang,
       );
     }
 
@@ -148,6 +166,7 @@ class DecklistParser {
         name: simple.group(2)!.trim(),
         section: section,
         design: design,
+        lang: lang,
       );
     }
 

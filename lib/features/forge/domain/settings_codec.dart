@@ -1,4 +1,5 @@
 import 'color_correction.dart';
+import 'models/card_language.dart';
 import 'models/forge_settings.dart';
 import 'models/print_settings.dart';
 
@@ -17,6 +18,7 @@ abstract final class SettingsCodec {
     'skipUpscale': s.skipUpscale,
     'output': s.output.name,
     'illustrationUpscale': s.illustrationUpscale,
+    'preferredLanguage': s.preferredLanguage.code,
     'print': {
       'paper': s.print.paper.name,
       'bleed': s.print.bleed.name,
@@ -65,6 +67,14 @@ abstract final class SettingsCodec {
           : initial.skipUpscale,
       output: pick(OutputKind.values, json['output'], initial.output),
       illustrationUpscale: illustration.clamp(0, 100),
+      preferredLanguage: json.containsKey('preferredLanguage')
+          ? CardLanguage.fromCode(
+                  json['preferredLanguage'] is String
+                      ? json['preferredLanguage'] as String
+                      : null,
+                ) ??
+                CardLanguage.en
+          : initial.preferredLanguage,
       print: PrintSettings(
         paper: pick(PaperSize.values, p['paper'], i.paper),
         bleed: pick(Bleed.values, p['bleed'], i.bleed),

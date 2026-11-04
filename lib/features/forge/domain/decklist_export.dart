@@ -1,4 +1,5 @@
 import 'deck_copies.dart';
+import 'models/card_language.dart';
 import 'models/deck_entry.dart';
 import 'models/resolved_card.dart';
 
@@ -37,6 +38,14 @@ String printedDecklist(
     buffer.write(
       '${spec.qty} ${designation(spec.front, fallbackSet: entry.setCode, fallbackNum: entry.number)}',
     );
+    // FT-079 : la langue réellement imprimée ; `[en]` choisi à la main
+    // reste écrit.
+    final printed = entry.resolvedLang;
+    if (printed != null && printed != CardLanguage.en) {
+      buffer.write(' [${printed.code}]');
+    } else if (entry.lang == CardLanguage.en && !card.kind.isExtra) {
+      buffer.write(' [en]');
+    }
     // FT-077 : le design de la ligne, pour réimporter le même deck.
     if (entry.design case final design? when entry.designId != null) {
       buffer.write(' [perso: $design]');

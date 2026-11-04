@@ -6,6 +6,7 @@ import '../forge_keys.dart';
 import '../formats.dart';
 import '../theme/forge_colors.dart';
 import '../theme/forge_text.dart';
+import '../../domain/models/card_language.dart';
 import 'card_tile.dart';
 
 /// Cadre d'une carte répartie (FT-065, maquette refs/exemplaires I) : ses
@@ -23,11 +24,15 @@ class CardGroupFrame extends StatelessWidget {
     this.frameBadges = false,
     this.designCount,
     this.onDropImage,
+    this.preferredLanguage = CardLanguage.en,
   });
 
   /// FT-077 : nombre de designs proposés pour un groupe, et dépôt d'image.
   final int Function(PreviewCard card)? designCount;
   final void Function(CardKey key, String path)? onDropImage;
+
+  /// FT-079 : langue préférée, pour le repère « EN » choisi à la main.
+  final CardLanguage preferredLanguage;
 
   final List<PreviewCard> groups;
   final ThumbnailImage thumbnailImage;
@@ -80,6 +85,7 @@ class CardGroupFrame extends StatelessWidget {
                       grouped: true,
                       frameBadge: frameBadges && g.unknownFrame,
                       designCount: designCount?.call(g) ?? 0,
+                      preferredLanguage: preferredLanguage,
                       onDropImage: onDropImage == null
                           ? null
                           : (path) => onDropImage!(g.key, path),

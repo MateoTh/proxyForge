@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../domain/models/card_language.dart';
+
 import '../../domain/models/deck_entry.dart';
 import '../../domain/models/related_part.dart';
 import '../../domain/token_pairer.dart';
@@ -91,6 +93,9 @@ class TokenSection extends StatelessWidget {
                     duplex: duplex,
                   ),
           ),
+          // FT-079 : Scryfall n'a pas de jetons traduits.
+          if (preview.preferredLanguage != CardLanguage.en)
+            Text(tokensInEnglish, style: ForgeText.ui(13, color: c.fg3)),
           const Spacer(),
           ForgeSegmented<TokenMode>(
             values: TokenMode.values,

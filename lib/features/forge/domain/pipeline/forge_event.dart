@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../design_binding.dart';
+import '../language_binding.dart';
 import '../models/decklist_parse_result.dart';
 import '../models/forge_failure.dart';
 import '../models/forge_settings.dart';
@@ -66,6 +67,7 @@ class ResolveCompleted extends ForgeEvent {
     required this.notFound,
     this.tokenCount = 0,
     this.missingDesigns = const [],
+    this.languageFallbacks = const [],
   });
 
   final List<NotFoundCard> notFound;
@@ -73,12 +75,20 @@ class ResolveCompleted extends ForgeEvent {
   /// Lignes `[perso: <nom>]` sans image (FT-077), imprimées depuis Scryfall.
   final List<MissingDesign> missingDesigns;
 
+  /// Lignes restées en anglais faute d'impression dans leur langue (FT-079).
+  final List<LanguageFallback> languageFallbacks;
+
   /// Jetons détectés et ajoutés automatiquement (FT-021) ; `0` quand la
   /// decklist porte sa propre section `// Jetons`.
   final int tokenCount;
 
   @override
-  List<Object?> get props => [notFound, tokenCount, missingDesigns];
+  List<Object?> get props => [
+    notFound,
+    tokenCount,
+    missingDesigns,
+    languageFallbacks,
+  ];
 }
 
 class DownloadProgress extends ForgeEvent {

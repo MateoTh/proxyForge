@@ -8,6 +8,7 @@ import '../../token_print/domain/ports/token_search_gateway.dart';
 import '../domain/models/card_identifier.dart';
 import '../domain/models/printing.dart';
 import '../domain/models/scryfall_error.dart';
+import '../domain/ports/localized_card_gateway.dart';
 import '../domain/ports/printings_gateway.dart';
 import '../domain/ports/scryfall_gateway.dart';
 import 'scryfall_throttle.dart';
@@ -16,9 +17,14 @@ import 'scryfall_throttle.dart';
 /// timeout 30 s, 3 tentatives sur réseau / 5xx / timeout, aucune sur 4xx
 /// (brief § 2). Trois usages : `/cards/collection` (résolution, FT-003),
 /// `/cards/search?unique=prints` (impressions, FT-008) et
-/// `/cards/search?unique=art` (jetons à imprimer, EN-002).
+/// `/cards/search?unique=art` (jetons à imprimer, EN-002) et
+/// `/cards/{set}/{num}/{lang}` (impression localisée, FT-079).
 class HttpScryfallGateway
-    implements ScryfallGateway, PrintingsGateway, TokenSearchGateway {
+    implements
+        ScryfallGateway,
+        PrintingsGateway,
+        TokenSearchGateway,
+        LocalizedCardGateway {
   HttpScryfallGateway({
     required this.client,
     Clock clock = DateTime.now,
@@ -101,6 +107,20 @@ class HttpScryfallGateway
       if (!more || nextPage is! String) return all;
       next = Uri.parse(nextPage);
     }
+  }
+
+  @override
+  Future<Map<String, Object?>?> localized(
+    String set,
+    String number,
+    String lang,
+  ) async {
+    final uri = Uri.https('api.scryfall.com', '/cards/$set/$number/$lang');
+    final response = await _send(() => client.get(uri, headers: _headers));
+    if (response.statusCode == 404) return null;
+    if (response.statusCode >= 400) throw _rejected(response);
+    final json = jsonDecode(response.body);
+    return json is Map ? json.cast<String, Object?>() : null;
   }
 
   /// Première page seule (≤ 175 illustrations) : assez pour choisir.

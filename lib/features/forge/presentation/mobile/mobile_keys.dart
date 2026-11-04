@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../../domain/models/card_language.dart';
 import '../../domain/models/deck_entry.dart';
 import '../../domain/models/print_settings.dart';
 import '../cubit/forge_state.dart';
@@ -44,6 +45,12 @@ abstract final class MobileKeys {
   static const regroupButton = Key('mobile.regroup');
   static const undoButton = Key('mobile.undo');
   static Key variantTile(CardKey key) => Key('mobile.variant.${key.value}');
+
+  // FT-079 — langue des cartes
+  static Key cardLanguage(CardKey key) => Key('mobile.card.${key.value}.lang');
+  static const rowLanguage = Key('mobile.settings.language');
+  static Key languageOption(CardLanguage l) =>
+      Key('mobile.settings.language.${l.code}');
 
   // FT-077 — Mes designs
   static const importDesign = Key('mobile.designs.import');

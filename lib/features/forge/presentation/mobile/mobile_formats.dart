@@ -1,3 +1,4 @@
+import '../../domain/models/card_language.dart';
 import '../../domain/decklist_parser.dart';
 import '../../domain/models/cache_stats.dart';
 import '../../domain/models/pdf_document.dart';
@@ -76,9 +77,15 @@ const String _previewHintTail =
     'toucher une carte pour changer son illustration';
 
 /// « 64 cartes uniques · 71 au total ».
-String previewSubtitle(int unique, int total) {
+String previewSubtitle(
+  int unique,
+  int total, {
+  CardLanguage language = CardLanguage.en,
+}) {
   final cards = unique == 1 ? '1 carte unique' : '$unique cartes uniques';
-  return '$cards · $total au total';
+  // FT-079 : la langue préférée quand elle n'est pas l'anglais.
+  final lang = language == CardLanguage.en ? '' : ' · ${language.tag}';
+  return '$cards · $total au total$lang';
 }
 
 /// « Forger 71 cartes ».
@@ -87,9 +94,13 @@ String forgeCountLabel(int cards) =>
 
 /// Aide sous le bouton : « 1 carte modifiée · toucher une carte… » ou la
 /// phrase seule, capitalisée.
-String previewHint(int modified) => modified == 0
-    ? 'Toucher une carte pour changer son illustration'
-    : '${modifiedLabel(modified)} · $_previewHintTail';
+String previewHint(int modified, {int fallbacks = 0}) {
+  final base = modified == 0
+      ? 'Toucher une carte pour changer son illustration'
+      : '${modifiedLabel(modified)} · $_previewHintTail';
+  // FT-079 : cartes restées en anglais.
+  return fallbacks == 0 ? base : '$base · ${fallbacksLabel(fallbacks)}';
+}
 
 /// Méta de la feuille : « 6 impressions · ligne de la decklist » (carte non
 /// modifiée), « 6 impressions · CMM 641 choisie » (modifiée), ou l'état.

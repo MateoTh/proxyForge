@@ -12,6 +12,7 @@ import '../domain/pipeline/forge_event.dart';
 import '../domain/crop_frame.dart';
 import '../domain/design_library.dart';
 import '../domain/models/design.dart';
+import '../domain/models/card_language.dart';
 import 'cubit/forge_state.dart';
 
 const String _nbsp = ' ';
@@ -570,6 +571,7 @@ String undoMessage(PreviewUndo undo) => switch (undo.kind) {
     '${undo.name} appliquée à ${_copies(undo.qty)} · ajoutée à Mes designs',
   PreviewUndoKind.designApplied =>
     '${undo.name} appliquée à ${_copies(undo.qty)}',
+  PreviewUndoKind.languageApplied => languageAppliedMessage(undo),
 };
 
 /// Note sous la bande de la feuille mobile, quand n < N.
@@ -719,3 +721,43 @@ const String importFromPhotos = 'Photothèque';
 const String importFromFiles = 'Choisir un fichier';
 const String importMobileLabel = 'Importer';
 const String importMobileHint = 'Photos ou fichiers';
+
+// --- Langue des cartes (FT-079, maquette refs/langue) ------------------------
+
+const String languageGroupTitle = 'Langue des cartes';
+const String preferredLanguageLabel = 'Langue préférée';
+const String preferredLanguageNote =
+    "S'applique aux cartes dont la langue n'est pas choisie dans l'Aperçu. "
+    'Une impression absente dans cette langue reste en anglais. Les jetons '
+    'restent en anglais : Scryfall ne les traduit pas.';
+const String preferredLanguageDefault = 'par défaut';
+const String mobileLanguageSheetNote =
+    "Les cartes déjà réglées à la main dans l'Aperçu ne changent pas.";
+const String tokensInEnglish = '· en anglais';
+const String fallbacksTitle = 'Restées en anglais';
+const String fallbackReason = "Cette impression n'existe qu'en anglais.";
+const String seeLabel = 'Voir';
+const String lowResMobileLabel = 'Basse déf.';
+
+String fallbacksLabel(int n) =>
+    n == 1 ? '1 restée en anglais' : '$n restées en anglais';
+
+String fallbacksHint(CardLanguage language) =>
+    'Ouvrez une carte pour choisir une impression qui existe '
+    '${language.inLabel}.';
+
+String fallbackTooltip(CardLanguage language, String code) =>
+    "Pas d'impression ${language.adjective} pour $code — la carte reste en "
+    'anglais.';
+
+String lowResTooltip(CardLanguage language) =>
+    'Image ${language.adjective} en basse définition — l\'upscale la '
+    'compense en partie.';
+
+/// Résumé après changement de langue préférée.
+String languageAppliedMessage(PreviewUndo undo) {
+  final inLabel = undo.language?.inLabel ?? 'en ${undo.name.toLowerCase()}';
+  final cards = undo.qty == 1 ? '1 carte' : '${undo.qty} cartes';
+  final rest = undo.fallbacks == 0 ? '' : ', ${fallbacksLabel(undo.fallbacks)}';
+  return '${undo.name} appliqué : $cards $inLabel$rest';
+}

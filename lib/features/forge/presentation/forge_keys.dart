@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../domain/models/card_language.dart';
 import '../domain/models/deck_entry.dart';
 
 /// Clés stables pour les tests widget.
@@ -67,6 +68,16 @@ abstract final class ForgeKeys {
   static const regroupButton = Key('forge.regroup');
   static const undoButton = Key('forge.undo');
   static const printingsSeparator = Key('forge.printings.separator');
+
+  // FT-079 — langue des cartes
+  static Key cardLanguage(CardKey key) => Key('forge.card.${key.value}.lang');
+  static Key cardLowRes(CardKey key) => Key('forge.card.${key.value}.lowres');
+  static const fallbacksButton = Key('forge.fallbacks.button');
+  static Key fallbackRow(CardKey key) => Key('forge.fallbacks.${key.value}');
+  static const undoSecondary = Key('forge.undo.secondary');
+  static const languageMenu = Key('forge.settings.language');
+  static Key languageOption(CardLanguage l) =>
+      Key('forge.settings.language.${l.code}');
 
   // FT-077 — Mes designs
   static const importDesign = Key('forge.designs.import');

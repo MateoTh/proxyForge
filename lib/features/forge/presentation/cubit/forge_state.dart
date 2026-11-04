@@ -2,6 +2,8 @@ import 'package:equatable/equatable.dart';
 
 import '../../domain/crop_frame.dart';
 import '../../domain/design_library.dart';
+import '../../domain/language_binding.dart';
+import '../../domain/models/card_language.dart';
 import '../../domain/models/design.dart';
 import '../../domain/models/pdf_document.dart';
 import '../../domain/models/print_plan.dart';
@@ -281,6 +283,11 @@ class PreviewCard extends Equatable {
     this.missingDesign,
     Uri? printThumbnailUrl,
     Uri? printBackThumbnailUrl,
+    this.lang = CardLanguage.en,
+    this.explicitLang,
+    this.fallback = false,
+    this.lowRes = false,
+    this.printedName,
   }) : decklistKey = decklistKey ?? key,
        printThumbnailUrl = printThumbnailUrl ?? thumbnailUrl,
        printBackThumbnailUrl = printBackThumbnailUrl ?? backThumbnailUrl;
@@ -312,6 +319,14 @@ class PreviewCard extends Equatable {
   /// Vignettes Scryfall de l'impression, pour « Revenir à Scryfall ».
   final Uri? printThumbnailUrl;
   final Uri? printBackThumbnailUrl;
+
+  /// Langue imprimée (FT-079), langue choisie à la main (`[xx]`), repli sur
+  /// l'anglais faute d'impression, image basse définition, nom imprimé.
+  final CardLanguage lang;
+  final CardLanguage? explicitLang;
+  final bool fallback;
+  final bool lowRes;
+  final String? printedName;
 
   /// Clé de l'impression de la ligne, design ou non.
   CardKey get printKey => CardKey('$set-$number');
@@ -348,6 +363,11 @@ class PreviewCard extends Equatable {
     missingDesign: missingDesign,
     printThumbnailUrl: printThumbnailUrl,
     printBackThumbnailUrl: printBackThumbnailUrl,
+    lang: lang,
+    explicitLang: explicitLang,
+    fallback: fallback,
+    lowRes: lowRes,
+    printedName: printedName,
   );
 
   /// Le même groupe sur sa propre ligne `qty Nom (SET) numéro` (FT-065) :
@@ -355,7 +375,9 @@ class PreviewCard extends Equatable {
   /// l'impression.
   PreviewCard onOwnLine(int qty) => PreviewCard(
     key: key,
-    decklistKey: design == null ? key : printKey,
+    decklistKey: key == printKey || (design == null && lang == CardLanguage.en)
+        ? key
+        : printKey,
     originalKey: originalKey,
     name: name,
     set: set,
@@ -370,6 +392,11 @@ class PreviewCard extends Equatable {
     missingDesign: missingDesign,
     printThumbnailUrl: printThumbnailUrl,
     printBackThumbnailUrl: printBackThumbnailUrl,
+    lang: lang,
+    explicitLang: explicitLang,
+    fallback: fallback,
+    lowRes: lowRes,
+    printedName: printedName,
   );
 
   /// Deux lignes de la même impression : un seul groupe (FT-065).
@@ -391,6 +418,11 @@ class PreviewCard extends Equatable {
     missingDesign: missingDesign ?? other.missingDesign,
     printThumbnailUrl: printThumbnailUrl,
     printBackThumbnailUrl: printBackThumbnailUrl,
+    lang: lang,
+    explicitLang: explicitLang,
+    fallback: fallback,
+    lowRes: lowRes,
+    printedName: printedName,
   );
 
   /// Le groupe habillé de [d] (FT-077) : clé `perso-<id>`, vignettes du
@@ -413,6 +445,11 @@ class PreviewCard extends Equatable {
     design: d,
     printThumbnailUrl: printThumbnailUrl,
     printBackThumbnailUrl: printBackThumbnailUrl,
+    lang: lang,
+    explicitLang: explicitLang,
+    fallback: fallback,
+    lowRes: lowRes,
+    printedName: printedName,
   );
 
   /// Le groupe rendu à l'impression Scryfall de sa ligne (FT-077).
@@ -428,6 +465,7 @@ class PreviewCard extends Equatable {
     thumbnailUrl: printThumbnailUrl,
     backThumbnailUrl: printBackThumbnailUrl,
     oracleId: oracleId,
+    explicitLang: explicitLang,
   );
 
   PreviewCard withPrinting({
@@ -452,6 +490,7 @@ class PreviewCard extends Equatable {
       oracleId: oracleId,
       unknownFrame: unknownFrame ?? this.unknownFrame,
       missingDesign: missingDesign,
+      explicitLang: explicitLang,
     );
   }
 
@@ -474,6 +513,11 @@ class PreviewCard extends Equatable {
     missingDesign,
     printThumbnailUrl,
     printBackThumbnailUrl,
+    lang,
+    explicitLang,
+    fallback,
+    lowRes,
+    printedName,
   ];
 }
 
@@ -636,6 +680,9 @@ class PreviewState extends Equatable {
     this.designs = const DesignLibrary([]),
     this.crop,
     this.notice,
+    this.preferredLanguage = CardLanguage.en,
+    this.languageFallbacks = const [],
+    this.fallbacksOpen = false,
   });
 
   final RunSummary summary;
@@ -695,6 +742,18 @@ class PreviewState extends Equatable {
 
   /// Dernier message d'erreur de Mes designs ; effacé à l'action suivante.
   final DesignNotice? notice;
+
+  /// Langue préférée au moment de la construction (FT-079).
+  final CardLanguage preferredLanguage;
+
+  /// Lignes restées en anglais faute d'impression dans leur langue.
+  final List<LanguageFallback> languageFallbacks;
+
+  /// Liste « Restées en anglais » dépliée.
+  final bool fallbacksOpen;
+
+  /// Tuiles retombées en anglais.
+  int get fallbackCount => cards.where((c) => c.fallback).length;
 
   /// Designs proposés pour une carte, du plus récent au plus ancien.
   List<Design> designsFor(String? oracleId) => designs.forCard(oracleId);
@@ -863,6 +922,9 @@ class PreviewState extends Equatable {
     DesignLibrary? designs,
     Object? crop = _unset,
     Object? notice = _unset,
+    CardLanguage? preferredLanguage,
+    List<LanguageFallback>? languageFallbacks,
+    bool? fallbacksOpen,
   }) {
     return PreviewState(
       summary: summary ?? this.summary,
@@ -888,6 +950,9 @@ class PreviewState extends Equatable {
       designs: designs ?? this.designs,
       crop: crop == _unset ? this.crop : crop as CropSession?,
       notice: notice == _unset ? this.notice : notice as DesignNotice?,
+      preferredLanguage: preferredLanguage ?? this.preferredLanguage,
+      languageFallbacks: languageFallbacks ?? this.languageFallbacks,
+      fallbacksOpen: fallbacksOpen ?? this.fallbacksOpen,
     );
   }
 
@@ -914,10 +979,19 @@ class PreviewState extends Equatable {
     designs,
     crop,
     notice,
+    preferredLanguage,
+    languageFallbacks,
+    fallbacksOpen,
   ];
 }
 
-enum PreviewUndoKind { merged, regrouped, designImported, designApplied }
+enum PreviewUndoKind {
+  merged,
+  regrouped,
+  designImported,
+  designApplied,
+  languageApplied,
+}
 
 /// Fusion ou regroupement annulable (FT-065) : de quoi écrire le message
 /// (« Groupes fusionnés : 7 × BLB 262 ») et l'état à rétablir.
@@ -929,9 +1003,18 @@ class PreviewUndo extends Equatable {
     required this.code,
     required this.previousText,
     required this.previous,
+    this.fallbacks = 0,
+    this.language,
+    this.previousLanguage,
   });
 
   final PreviewUndoKind kind;
+
+  /// FT-079 : cartes restées en anglais, langue appliquée, langue préférée
+  /// à rétablir.
+  final int fallbacks;
+  final CardLanguage? language;
+  final CardLanguage? previousLanguage;
   final String name;
   final int qty;
   final String code;
@@ -941,7 +1024,17 @@ class PreviewUndo extends Equatable {
   final PreviewState previous;
 
   @override
-  List<Object?> get props => [kind, name, qty, code, previousText, previous];
+  List<Object?> get props => [
+    kind,
+    name,
+    qty,
+    code,
+    previousText,
+    previous,
+    fallbacks,
+    language,
+    previousLanguage,
+  ];
 }
 
 /// Carte d'exemple de l'onglet Rendu (FT-060).

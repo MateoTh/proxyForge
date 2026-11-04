@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../domain/models/card_language.dart';
+
 import '../../cubit/forge_state.dart';
 import '../../../domain/models/deck_entry.dart';
 import '../../formats.dart';
@@ -108,6 +110,32 @@ class _MobileCardTileState extends State<MobileCardTile> {
                     // feuille des impressions.
                     if (card.qty > 1 || widget.grouped)
                       Positioned(top: 8, right: 8, child: _QtyBadge(card.qty)),
+                    // FT-079 : basse définition dite en toutes lettres
+                    // (pas d'upscale sur mobile).
+                    if (card.lowRes && card.design == null)
+                      Positioned(
+                        left: 8,
+                        bottom: 8,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: c.wabg,
+                            border: Border.all(color: c.wa),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            lowResMobileLabel,
+                            style: ForgeText.ui(
+                              11,
+                              color: c.wa,
+                              weight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
                     // FT-064 : haut-gauche libre depuis FT-049 ; cible de
                     // 38 × 38 depuis le coin, verso seulement s'il est connu.
                     if (card.dfc)
@@ -163,7 +191,37 @@ class _MobileCardTileState extends State<MobileCardTile> {
                     ),
                   ),
                 ] else
-                  Text(card.code, style: ForgeText.mono(12, color: c.fg3)),
+                  Flexible(
+                    child: Text(
+                      card.code,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: ForgeText.mono(12, color: c.fg3),
+                    ),
+                  ),
+                // FT-079 : code langue, ou « EN » ambre (repli).
+                if (card.design == null &&
+                    (card.fallback || card.lang != CardLanguage.en))
+                  Container(
+                    key: MobileKeys.cardLanguage(card.key),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: card.fallback ? 4 : 0,
+                    ),
+                    decoration: card.fallback
+                        ? BoxDecoration(
+                            color: c.wabg,
+                            borderRadius: BorderRadius.circular(4),
+                          )
+                        : null,
+                    child: Text(
+                      card.fallback ? CardLanguage.en.tag : card.lang.tag,
+                      style: ForgeText.mono(
+                        12,
+                        color: card.fallback ? c.wa : c.fg2,
+                        weight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
                 if (card.modified) const ModifiedDot(),
                 if (widget.designCount > 0)
                   Row(

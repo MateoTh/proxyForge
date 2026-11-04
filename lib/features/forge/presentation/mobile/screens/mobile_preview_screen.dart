@@ -72,7 +72,11 @@ class MobilePreviewScreen extends StatelessWidget {
         Column(
           children: [
             _Header(
-              subtitle: previewSubtitle(unique, preview.summary.cardCount),
+              subtitle: previewSubtitle(
+                unique,
+                preview.summary.cardCount,
+                language: preview.preferredLanguage,
+              ),
               onBack: onBack,
               designCount: preview.designs.designs.length,
               onDesigns: () => DesignsDialog.showSheet(context, thumbnailImage),
@@ -90,7 +94,10 @@ class MobilePreviewScreen extends StatelessWidget {
                     onPressed: state.canForge ? onForge : null,
                   ),
                   Text(
-                    previewHint(preview.modifiedCount),
+                    previewHint(
+                      preview.modifiedCount,
+                      fallbacks: preview.fallbackCount,
+                    ),
                     textAlign: TextAlign.center,
                     style: ForgeText.ui(12.5, color: c.fg3),
                   ),

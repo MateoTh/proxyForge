@@ -285,6 +285,12 @@ void main() {
         findsOneWidget,
       );
 
+      // FT-079 : le groupe « Langue des cartes » est en tête ; les dos
+      // passent sous le pli.
+      await tester.ensureVisible(
+        find.byKey(MobileKeys.backTile(BackPreset.proxy)),
+      );
+      await _settle(tester);
       await tester.tap(find.byKey(MobileKeys.backTile(BackPreset.proxy)));
       verify(() => cubit.chooseBackPreset(BackPreset.proxy)).called(1);
       await tester.tap(find.byKey(MobileKeys.backTileNone));

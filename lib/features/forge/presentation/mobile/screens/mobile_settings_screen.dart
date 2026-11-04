@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../domain/models/card_language.dart';
+
 import '../../../domain/models/print_settings.dart';
 import '../../cubit/forge_state.dart';
 import '../../formats.dart';
@@ -33,7 +35,11 @@ class MobileSettingsScreen extends StatefulWidget {
     required this.onClearBack,
     required this.onClearCache,
     required this.onCalibrate,
+    this.onPreferredLanguage,
   });
+
+  /// FT-079 : « Langue préférée ».
+  final ValueChanged<CardLanguage>? onPreferredLanguage;
 
   final ForgeState state;
   final VoidCallback onBack;
@@ -129,7 +135,41 @@ class _MobileSettingsScreenState extends State<MobileSettingsScreen> {
     final c = ForgeColors.of(context);
     final print = widget.state.settings.print;
     final duplexOn = print.duplex != Duplex.off;
+    final language = widget.state.settings.preferredLanguage;
     return [
+      // FT-079 : la langue des cartes, en tête (maquette G1).
+      if (widget.onPreferredLanguage case final onLanguage?)
+        _Group(
+          title: languageGroupTitle,
+          children: [
+            MobileRowGroup(
+              children: [
+                MobileNavRow(
+                  key: MobileKeys.rowLanguage,
+                  icon: ForgeIcons.card,
+                  label: preferredLanguageLabel,
+                  value: language.label,
+                  onTap: () => showMobileOptionSheet<CardLanguage>(
+                    context,
+                    title: preferredLanguageLabel,
+                    selected: language,
+                    note: mobileLanguageSheetNote,
+                    options: [
+                      for (final l in CardLanguage.values)
+                        SheetOption(
+                          l,
+                          l.label,
+                          detail: l.tag,
+                          key: MobileKeys.languageOption(l),
+                        ),
+                    ],
+                    onSelect: onLanguage,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       _Group(
         title: printGroupTitle,
         children: [

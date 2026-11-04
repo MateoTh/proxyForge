@@ -100,6 +100,9 @@ abstract final class ScryfallCardMapper {
       kind: kindOf(card),
       parts: partsOf(card),
       illustration: IllustrationBox.detect(card),
+      lang: card['lang'] as String? ?? 'en',
+      printedName: card['printed_name'] as String?,
+      lowRes: card['image_status'] == 'lowres',
     );
   }
 

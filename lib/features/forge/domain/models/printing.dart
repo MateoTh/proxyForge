@@ -25,6 +25,7 @@ class Printing extends Equatable {
     this.borderColor,
     this.promo = false,
     this.illustration,
+    this.lowRes = false,
   });
 
   /// `null` si `set` ou `collector_number` manquent.
@@ -57,6 +58,7 @@ class Printing extends Equatable {
       layout: json['layout'] as String? ?? 'normal',
       borderColor: json['border_color'] as String?,
       promo: json['promo'] == true,
+      lowRes: json['image_status'] == 'lowres',
       illustration: IllustrationBox.detect(json),
     );
   }
@@ -81,6 +83,10 @@ class Printing extends Equatable {
   final String set;
   final String setName;
   final String number;
+
+  /// Image Scryfall en basse définition (FT-079).
+  final bool lowRes;
+
   final String lang;
   final String name;
 
@@ -130,6 +136,7 @@ class Printing extends Equatable {
     borderColor,
     promo,
     illustration,
+    lowRes,
   ];
 }
 

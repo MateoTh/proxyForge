@@ -207,7 +207,7 @@ void main() {
   group('FT-079 AC-5 — réglage', () {
     testWidgets('Deck tab starts with « Langue des cartes »', (tester) async {
       final cubit = await _pump(tester, _state(settingsOpen: true));
-      expect(find.text('Langue des cartes'), findsOneWidget);
+      expect(find.text('LANGUE DES CARTES'), findsOneWidget);
       expect(find.text('Langue préférée'), findsOneWidget);
       expect(find.text('Français'), findsOneWidget);
       expect(

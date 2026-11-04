@@ -102,6 +102,7 @@ class PreviewGrid extends StatelessWidget {
                       open: preview.open == card.key,
                       frameBadge: frameBadges && card.unknownFrame,
                       designCount: preview.designCount(card),
+                      preferredLanguage: preview.preferredLanguage,
                       onDropImage: onDropImage == null || card.oracleId == null
                           ? null
                           : (path) => onDropImage!(card.key, path),
@@ -118,6 +119,7 @@ class PreviewGrid extends StatelessWidget {
                       frameBadges: frameBadges,
                       designCount: preview.designCount,
                       onDropImage: onDropImage,
+                      preferredLanguage: preview.preferredLanguage,
                     ),
             );
           }

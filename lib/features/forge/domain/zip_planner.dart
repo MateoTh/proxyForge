@@ -1,5 +1,6 @@
 import 'deck_copies.dart';
 import 'models/card_face.dart';
+import 'models/card_language.dart';
 import 'models/deck_entry.dart';
 import 'models/resolved_card.dart';
 import 'models/zip_entry.dart';
@@ -93,6 +94,9 @@ class ZipPlanner {
     final set = e.setCode;
     final number = e.number;
     if (set == null || number == null) return '';
-    return '(${set.toUpperCase()} $number)';
+    // FT-079 : la langue distingue deux groupes de la même impression.
+    final lang = e.resolvedLang;
+    final tag = lang == null || lang == CardLanguage.en ? '' : ' ${lang.tag}';
+    return '(${set.toUpperCase()} $number$tag)';
   }
 }

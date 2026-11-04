@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../file_name_slug.dart';
+import 'card_language.dart';
 
 /// Clé d'unicité d'une carte : `<set>-<numéro>` ou `name-<slug>` en repli.
 /// Résolution, cache, upscale et ZIP raisonnent tous sur cette clé.
@@ -51,6 +52,8 @@ class DeckEntry extends Equatable {
     this.back,
     this.design,
     this.designId,
+    this.lang,
+    this.resolvedLang,
   });
 
   final int qty;
@@ -77,7 +80,29 @@ class DeckEntry extends Equatable {
   /// (`perso-<id>`) : caches, upscale et ZIP voient un fichier distinct.
   final String? designId;
 
+  /// Langue choisie à la main (`[fr]`, FT-079) ; `null` : la ligne suit la
+  /// langue préférée.
+  final CardLanguage? lang;
+
+  /// Langue de l'impression liée (FT-079) ; hors anglais, elle change la
+  /// [key] (`<impression>~<code>`).
+  final CardLanguage? resolvedLang;
+
   CardKey? get backKey => back?.key;
+
+  /// La ligne liée à son impression en [language].
+  DeckEntry withResolvedLanguage(CardLanguage language) => DeckEntry(
+    qty: qty,
+    name: name,
+    setCode: setCode,
+    number: number,
+    section: section,
+    back: back,
+    design: design,
+    designId: designId,
+    lang: lang,
+    resolvedLang: language,
+  );
 
   /// La ligne liée au design [id].
   DeckEntry withDesignId(String id) => DeckEntry(
@@ -89,6 +114,8 @@ class DeckEntry extends Equatable {
     back: back,
     design: design,
     designId: id,
+    lang: lang,
+    resolvedLang: resolvedLang,
   );
 
   /// Le dos comme entrée à résoudre (même quantité, même section).
@@ -107,6 +134,10 @@ class DeckEntry extends Equatable {
   CardKey get key {
     final id = designId;
     if (id != null) return CardKey('perso-$id');
+    final l = resolvedLang;
+    if (l != null && l != CardLanguage.en) {
+      return CardKey('${printKey.value}~${l.code}');
+    }
     return printKey;
   }
 
@@ -129,5 +160,7 @@ class DeckEntry extends Equatable {
     back,
     design,
     designId,
+    lang,
+    resolvedLang,
   ];
 }

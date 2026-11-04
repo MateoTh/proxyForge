@@ -14,6 +14,7 @@ import 'theme/forge_icons.dart';
 import 'theme/forge_text.dart';
 import '../domain/models/engine_status.dart';
 import 'widgets/design_dialogs.dart';
+import 'widgets/fallbacks_list.dart';
 import 'widgets/drop_zone.dart';
 import 'widgets/error_card.dart';
 import 'widgets/back_picker_panel.dart';
@@ -163,6 +164,13 @@ class _ForgePageState extends State<ForgePage> {
                               child: UndoBanner(
                                 undo: state.preview!.undo!,
                                 undoKey: ForgeKeys.undoButton,
+                                secondaryKey: ForgeKeys.undoSecondary,
+                                onSecondary:
+                                    state.preview!.undo!.kind ==
+                                            PreviewUndoKind.languageApplied &&
+                                        state.preview!.undo!.fallbacks > 0
+                                    ? cubit.showFallbacks
+                                    : null,
                                 onUndo: cubit.undoPreview,
                                 onDismiss: cubit.dismissUndo,
                               ),
@@ -212,6 +220,7 @@ class _ForgePageState extends State<ForgePage> {
                               onChooseOutputDir: cubit.chooseOutputDir,
                               onOutput: cubit.setOutput,
                               onPaper: cubit.setPaper,
+                              onPreferredLanguage: cubit.setPreferredLanguage,
                               onBleed: cubit.setBleed,
                               onDuplex: cubit.setDuplex,
                               onCutMarks: cubit.setCutMarks,
@@ -350,6 +359,9 @@ class _ForgePageState extends State<ForgePage> {
                     frameBadges: state.settings.illustrationUpscale < 100,
                     onDropImage: cubit.dropDesignOn,
                   ),
+                  // FT-079 : cartes restées en anglais (« Voir »).
+                  if (preview.fallbacksOpen && preview.fallbackCount > 0)
+                    FallbacksList(preview: preview, onOpen: cubit.openCard),
                   if (preview.tokens.isNotEmpty || preview.tokensLoading)
                     TokenSection(
                       preview: preview,
@@ -409,6 +421,28 @@ class _ForgePageState extends State<ForgePage> {
                           color: ForgeColors.of(context).fg3,
                         ),
                       ),
+                      // FT-079 : cartes restées en anglais.
+                      if (preview.fallbackCount > 0) ...[
+                        Text(
+                          fallbacksLabel(preview.fallbackCount),
+                          style: ForgeText.ui(
+                            13,
+                            color: ForgeColors.of(context).fg3,
+                          ),
+                        ),
+                        TextButton(
+                          key: ForgeKeys.fallbacksButton,
+                          onPressed: cubit.showFallbacks,
+                          child: Text(
+                            seeLabel,
+                            style: ForgeText.ui(
+                              13,
+                              color: ForgeColors.of(context).prt,
+                              weight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                      ],
                       // FT-077 : images perso manquantes.
                       if (preview.missingDesignCount > 0)
                         Flexible(

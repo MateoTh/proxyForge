@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import '../features/forge/domain/language_binding.dart';
 import '../features/forge/domain/sample_upscaler.dart';
 import '../features/forge/data/file_design_store.dart';
 import '../features/forge/data/json_settings_store.dart';
@@ -71,6 +72,8 @@ Future<ForgeCubit> buildMobileForgeCubit() async {
     directory: Directory(p.join(cacheRoot.path, 'upscaled')),
   );
   final tokenResolver = ScryfallTokenResolver(gateway: gateway, faces: faces);
+  // FT-079 : impressions localisées, même gateway (débit Scryfall partagé).
+  final localizer = LanguageLocalizer(gateway: gateway, faces: faces);
   return ForgeCubit(
     pipeline: ForgeOrchestrator(
       resolver: resolver,
@@ -83,6 +86,7 @@ Future<ForgeCubit> buildMobileForgeCubit() async {
       textWriter: const IoTextWriter(),
       tokenResolver: tokenResolver,
       designs: designs,
+      localizer: localizer,
     ),
     // FT-057 : la planche de calibrage est écrite hors pipeline.
     pdfWriter: const NativePdfWriter(),
@@ -107,6 +111,7 @@ Future<ForgeCubit> buildMobileForgeCubit() async {
     tokenResolver: tokenResolver,
     designStore: designs,
     settingsStore: settingsStore,
+    languageLocalizer: localizer,
     backImageStore: AssetBackImageStore(
       directory: Directory(p.join(cacheRoot.path, 'backs')),
       bundle: rootBundle,

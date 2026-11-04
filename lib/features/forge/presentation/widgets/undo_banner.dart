@@ -18,7 +18,13 @@ class UndoBanner extends StatefulWidget {
     required this.onDismiss,
     required this.undoKey,
     this.duration = const Duration(seconds: 6),
+    this.onSecondary,
+    this.secondaryKey,
   });
+
+  /// FT-079 : « Voir » avant « Annuler » (résumé d'un changement de langue).
+  final VoidCallback? onSecondary;
+  final Key? secondaryKey;
 
   final PreviewUndo undo;
   final VoidCallback onUndo;
@@ -84,6 +90,24 @@ class _UndoBannerState extends State<UndoBanner> {
               style: ForgeText.ui(13, color: c.tipFg),
             ),
           ),
+          if (widget.onSecondary case final onSecondary?)
+            TextButton(
+              key: widget.secondaryKey,
+              onPressed: onSecondary,
+              style: TextButton.styleFrom(
+                foregroundColor: c.tipFg,
+                minimumSize: const Size(0, 28),
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+              ),
+              child: Text(
+                seeLabel,
+                style: ForgeText.ui(
+                  13,
+                  color: c.tipFg,
+                  weight: FontWeight.w600,
+                ),
+              ),
+            ),
           TextButton(
             key: widget.undoKey,
             onPressed: widget.onUndo,
