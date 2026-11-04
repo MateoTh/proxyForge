@@ -1,0 +1,95 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:proxyforge/features/forge/domain/color_correction.dart';
+import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
+import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
+import 'package:proxyforge/features/forge/domain/settings_codec.dart';
+
+const initial = ForgeSettings(outputDir: '/docs/proxyforge');
+
+void main() {
+  group('EN-004 AC-1 SettingsCodec', () {
+    test('every field round-trips through JSON', () {
+      const s = ForgeSettings(
+        outputDir: '/Users/me/Proxys',
+        scale: Scale.x4,
+        model: 'realesrgan-x4plus-anime',
+        backSuffix: ' [dos]',
+        skipUpscale: true,
+        output: OutputKind.both,
+        illustrationUpscale: 60,
+        print: PrintSettings(
+          paper: PaperSize.a4,
+          bleed: Bleed.mm3,
+          duplex: Duplex.shortEdge,
+          cutMarks: CutMarks.both,
+          cutLayout: CutLayout.press,
+          cardMarks: CardMarks.rounded,
+          backImagePath: '/cache/backs/proxy.jpg',
+          backPreset: BackPreset.proxy,
+          colorPreset: ColorPreset.custom,
+          customMidtones: 10,
+          customVibrance: -5,
+        ),
+      );
+      final json = SettingsCodec.encode(s);
+      expect(json['version'], SettingsCodec.version);
+      expect(SettingsCodec.decode(json, initial: initial), s);
+    });
+
+    test('defaults and nulls round-trip too', () {
+      expect(
+        SettingsCodec.decode(SettingsCodec.encode(initial), initial: initial),
+        initial,
+      );
+    });
+
+    test('an unknown value only resets its own field', () {
+      final json = SettingsCodec.encode(initial)
+        ..['print'] = {
+          ...(SettingsCodec.encode(initial)['print']! as Map<String, Object?>),
+          'paper': 'a7',
+          'bleed': 'mm3',
+          'duplex': 42,
+        };
+      final s = SettingsCodec.decode(json, initial: initial)!;
+      expect(s.print.paper, initial.print.paper);
+      expect(s.print.bleed, Bleed.mm3);
+      expect(s.print.duplex, initial.print.duplex);
+    });
+
+    test('missing fields keep their initial value', () {
+      final s = SettingsCodec.decode({
+        'version': 1,
+        'output': 'zip',
+      }, initial: initial)!;
+      expect(s.output, OutputKind.zip);
+      expect(s.outputDir, initial.outputDir);
+      expect(s.print, initial.print);
+    });
+
+    test('out-of-range numbers are clamped like the setters', () {
+      final s = SettingsCodec.decode({
+        'version': 1,
+        'illustrationUpscale': 163,
+        'print': {'customMidtones': 999, 'customVibrance': -999},
+      }, initial: initial)!;
+      expect(s.illustrationUpscale, 100);
+      final clamped = ColorCorrection.clamped(midtones: 999, vibrance: -999);
+      expect(s.print.customMidtones, clamped.midtones);
+      expect(s.print.customVibrance, clamped.vibrance);
+      expect(
+        SettingsCodec.decode({
+          'version': 1,
+          'illustrationUpscale': 64,
+        }, initial: initial)!.illustrationUpscale,
+        60,
+      );
+    });
+
+    test('an unknown version or a non-object is ignored', () {
+      expect(SettingsCodec.decode({'version': 99}, initial: initial), isNull);
+      expect(SettingsCodec.decode('oops', initial: initial), isNull);
+      expect(SettingsCodec.decode(null, initial: initial), isNull);
+    });
+  });
+}

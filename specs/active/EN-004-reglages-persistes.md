@@ -11,7 +11,7 @@ updated: 2026-11-04
 started: 2026-11-04
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P3
 ---
 
 # EN-004 : Réglages persistés d'un lancement à l'autre

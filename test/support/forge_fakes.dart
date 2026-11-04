@@ -26,6 +26,7 @@ import 'package:proxyforge/features/forge/domain/ports/pickers.dart';
 import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/domain/ports/back_image_store.dart';
 import 'package:proxyforge/features/forge/domain/ports/printings_gateway.dart';
+import 'package:proxyforge/features/forge/domain/ports/settings_store.dart';
 import 'package:proxyforge/features/forge/domain/ports/sharer.dart';
 import 'package:proxyforge/features/forge/domain/ports/token_resolver.dart';
 import 'package:proxyforge/features/forge/domain/ports/engine_locator.dart';
@@ -109,6 +110,24 @@ const sampleCache = CacheStats(
   imageCount: 412,
 );
 
+/// EN-004 : réglages persistés en mémoire ; [saved] est rendu par `load`,
+/// [writes] reçoit chaque `save`.
+class FakeSettingsStore implements SettingsStore {
+  ForgeSettings? saved;
+  Object? error;
+  final List<ForgeSettings> writes = [];
+
+  @override
+  Future<ForgeSettings?> load({required ForgeSettings initial}) async => saved;
+
+  @override
+  Future<void> save(ForgeSettings settings) async {
+    writes.add(settings);
+    if (error != null) throw error!;
+    saved = settings;
+  }
+}
+
 /// Cubit prêt à l'emploi : moteur d'upscale prêt, cache connu, pas de
 /// decklist. Tous les ports sont accessibles pour `verify`.
 class ForgeHarness {
@@ -180,6 +199,9 @@ class ForgeHarness {
   /// FT-077 : Mes designs en mémoire, vide par défaut.
   final designs = FakeDesignStore();
 
+  /// EN-004 : rien d'enregistré par défaut.
+  final settings = FakeSettingsStore();
+
   /// FT-061 : upscale de la carte d'exemple, sur les doublures du pipeline ;
   /// la sortie de `otj-211` existe toujours.
   final upscaleCache = FakeUpscaleCache();
@@ -213,6 +235,7 @@ class ForgeHarness {
     tokenResolver: tokens,
     backImageStore: backs,
     designStore: designs,
+    settingsStore: settings,
     initialSettings: initialSettings,
   );
 }
