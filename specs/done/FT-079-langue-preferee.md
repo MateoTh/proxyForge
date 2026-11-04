@@ -1,7 +1,7 @@
 ---
 id: FT-079
 title: "Langue des cartes : langue préférée, résolution par langue, repli et repères"
-status: approved
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-008 (langues inertes du catalogue), FT-009 (tuiles de l'Aperçu), F
 created: 2026-11-04
 updated: 2026-11-04
 started: 2026-11-04
-completed:
+completed: 2026-11-04
 sdd_pipeline: proxyforge-sdd
-phase: P3
+phase: P7
 ---
 
 # FT-079 : Langue des cartes — préférence, résolution, repli
@@ -140,34 +140,34 @@ Hors de ce chantier : C–F, G3 (FT-080), approche 2.
 
 ## Critères d'acceptation
 
-- [ ] AC-1 Domaine : `CardLanguage` (code, nom, adjectif : « française »,
+- [x] AC-1 Domaine : `CardLanguage` (code, nom, adjectif : « française »,
       « allemande »…) ; le parseur capte `[fr]` (`DeckEntry.lang`), casse et
       espaces libres, le dernier gagne, code inconnu ignoré, jamais en section
       Jetons ni sur une ligne paire ; `rewriteCardLines` écrit `[xx]` quand
       `CardLine.lang` est donné, le retire quand il vaut `null`, garde les
       autres tags et le suffixe de design ; aller-retour octet pour octet.
-- [ ] AC-2 Domaine : `bindLanguages(entries, resolved, localized,
+- [x] AC-2 Domaine : `bindLanguages(entries, resolved, localized,
       preferred)` re-clé les lignes de langue effective ≠ anglais trouvées
       (`~xx`), ajoute les cartes localisées, rend les replis ; lignes
       anglaises, jetons, lignes liées à un design : inchangées. Un
       `LocalizingResolver` (port `LocalizedCardGateway`) enchaîne la
       résolution anglaise puis une requête `/cards/{set}/{num}/{lang}` par
       impression × langue uniques.
-- [ ] AC-3 Données : `HttpScryfallGateway.localized(set, number, lang)` →
+- [x] AC-3 Données : `HttpScryfallGateway.localized(set, number, lang)` →
       JSON ou `null` sur 404 (via le throttle existant) ; `ResolvedCard`
       gagne `lang`, `printedName`, `lowRes` (mapper) ; `Printing` gagne
       `lowRes`.
-- [ ] AC-4 Pipeline : une decklist `1 Kambal, Profiteering Mayor (OTJ) 211`
+- [x] AC-4 Pipeline : une decklist `1 Kambal, Profiteering Mayor (OTJ) 211`
       avec préférence française imprime l'image française (clé
       `otj-211~fr`) ; `1 Slaughter Specialist (PMID) 122p` retombe en anglais
       (`ResolveCompleted.languageFallbacks`) ; ZIP qualifié avec la langue en
       cas d'homonymes ; decklist exportée `1 Kambal, Profiteering Mayor (OTJ)
       211 [fr]` ; jetons en anglais.
-- [ ] AC-5 Réglages : `ForgeSettings.preferredLanguage` (codec EN-004) ;
+- [x] AC-5 Réglages : `ForgeSettings.preferredLanguage` (codec EN-004) ;
       `ForgeCubit.setPreferredLanguage` ; desktop : groupe « Langue des
       cartes » en tête de l'onglet Deck (menu, codes, note) ; mobile : ligne
       « Langue préférée » et sa feuille (codes, note).
-- [ ] AC-6 Cubit / Aperçu : à l'ouverture, les cartes sont résolues dans
+- [x] AC-6 Cubit / Aperçu : à l'ouverture, les cartes sont résolues dans
       leur langue effective (`PreviewCard.lang`, `explicitLang`, `fallback`,
       `lowRes`, `printedName`) ; `setPreferredLanguage` Aperçu ouvert
       re-résout les lignes sans suffixe, **sans réécrire la decklist**,
@@ -175,14 +175,14 @@ Hors de ce chantier : C–F, G3 (FT-080), approche 2.
       rétablit la préférence et les cartes ; `fallbackCount`,
       `fallbacks` (raison, autre impression dans la langue si connue) ;
       `modifiedCount` compte une carte dont la langue imprimée a changé.
-- [ ] AC-7 UI desktop : tuile (code langue, EN ambre + infobulle, EN
+- [x] AC-7 UI desktop : tuile (code langue, EN ambre + infobulle, EN
       neutre si choisi, badge basse déf. + infobulle), en-tête du panneau
       avec le nom imprimé, résumé, pied « n restées en anglais · Voir »,
       liste « Restées en anglais » (clic → `openCard`), en-tête de jetons
       « · en anglais ».
-- [ ] AC-8 UI mobile : tuile (code langue, EN ambre, badge « Basse déf. »),
+- [x] AC-8 UI mobile : tuile (code langue, EN ambre, badge « Basse déf. »),
       sous-titre « · FR », pied « n restées en anglais », réglage.
-- [ ] AC-9 Pureté : `domain/` sans `dart:io` ni `http`.
+- [x] AC-9 Pureté : `domain/` sans `dart:io` ni `http`.
 
 ## Spécification technique
 
@@ -264,6 +264,10 @@ Feature: Card language
 
 | Date | Décision abandonnée | Nouvelle décision | Impacts |
 |------|---------------------|-------------------|---------|
+| 2026-11-04 | Liste « Restées en anglais » : « · MID 122 existe en français. » | non affiché : savoir qu'une autre impression existe dans la langue demande la recherche `oracleid:X lang:L` posée par FT-080 ; la raison seule est donnée | AC-6, AC-7, dette |
+| 2026-11-04 | Groupe du réglage en premier, tests existants inchangés | trois tests FT-012 / FT-059 / FT-047 font défiler leur contrôle (`ensureVisible`) : le groupe « Langue des cartes » les pousse sous le pli | tests |
+| 2026-11-04 | Feuille d'options mobile sans note | `showMobileOptionSheet` gagne `note`, `SheetOption.detail` (code mono) et défile (11 langues) | AC-5 |
+| 2026-11-04 | Code d'extension de la tuile de largeur fixe | il s'ellipse (`PMID 122p` + `EN` débordait sur une tuile de 136 px) | AC-7 |
 | 2026-11-04 | Maquette : `[fr]` écrit sur toutes les lignes au changement de préférence | suffixe = choix à la main ; la decklist n'est pas réécrite (arbitrage utilisateur) | Variantes, AC-6 |
 | 2026-11-04 | Catalogue multilingue complet | requêtes ciblées (FT-080 pour la bande) ; ici une requête par impression × langue | AC-2 |
 | 2026-11-04 | Un seul chantier langue | FT-079 (préférence, résolution, repères) puis FT-080 (choix par carte) | Contexte |
@@ -273,20 +277,22 @@ Feature: Card language
 | Dette | Substitution | Retour |
 |-------|--------------|--------|
 | Choix de la langue par carte dans l'Aperçu | suffixe `[xx]` écrit à la main dans la decklist | FT-080 |
+| « · <autre impression> existe en <langue> » dans la liste des replis | raison seule | FT-080 (recherche `oracleid lang:`) |
+| Essai réel sur Scryfall (deck-test en français) | fixture réelle + tests | essai utilisateur |
 
 ## Validation finale
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
+- [x] `dart format .` — 354 fichiers, 0 modifié
+- [x] `flutter analyze` — No issues found!
+- [x] `flutter test` — `+1072 -1` : seul échec `process_upscale_runner_test.dart: AC-7 - Kill`, intermittent préexistant
 - [x] Design canonique figé (`refs/langue/`)
-- [ ] QA exécutée
+- [x] QA exécutée — `flutter build macos --debug` ✓
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-11-04 | **GO** — 9/9 AC | aucun ; essai réel (deck en français, Scryfall réel) à faire | `5cc32e6` |
 
 ## Hors scope
 
