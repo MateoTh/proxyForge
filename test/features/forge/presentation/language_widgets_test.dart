@@ -68,6 +68,7 @@ ForgeState _state({
   PreviewUndo? undo,
   bool settingsOpen = false,
   CardLanguage preferred = CardLanguage.fr,
+  LanguageProgress? progress,
 }) => ForgeState(
   settings: ForgeSettings(outputDir: '/out', preferredLanguage: preferred),
   engine: readyEngine,
@@ -82,6 +83,7 @@ ForgeState _state({
     languageFallbacks: const [_fallback],
     fallbacksOpen: fallbacksOpen,
     undo: undo,
+    languageProgress: progress,
   ),
 );
 
@@ -111,6 +113,26 @@ void main() {
     registerFallbackValue(CardLanguage.en);
   });
   setUp(TestWidgetsFlutterBinding.ensureInitialized);
+
+  group('FT-079 — progression', () {
+    testWidgets('The summary bar shows the language search progress', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        _state(
+          progress: const LanguageProgress(
+            language: CardLanguage.fr,
+            done: 34,
+            total: 83,
+          ),
+        ),
+      );
+      expect(find.textContaining('· Français 34 / 83'), findsOneWidget);
+      await _pump(tester, _state());
+      expect(find.textContaining('34 / 83'), findsNothing);
+    });
+  });
 
   group('FT-079 AC-7 — grille', () {
     testWidgets('Language markers: FR, EN fallback, explicit EN, low res', (

@@ -1023,20 +1023,46 @@ class ForgeCubit extends Cubit<ForgeState> {
     var resolved = result.resolved;
     var fallbacks = const <LanguageFallback>[];
     final localizer = _languageLocalizer;
-    if (localizer != null &&
-        wantedLocalizations(
+    final wanted = wantedLocalizations(entries, resolved, preferred: preferred);
+    if (localizer != null && wanted.isNotEmpty) {
+      // Une requête par impression × langue : l'avancement s'affiche
+      // (« Français 34 / 83 ») ; la langue des lignes suffixées à défaut.
+      final language = preferred != CardLanguage.en
+          ? preferred
+          : wanted.first.$2;
+      void progress(int done, int total) {
+        final p = state.preview;
+        if (isClosed || p == null) return;
+        emit(
+          state.copyWith(
+            preview: p.copyWith(
+              languageProgress: LanguageProgress(
+                language: language,
+                done: done,
+                total: total,
+              ),
+            ),
+          ),
+        );
+      }
+
+      progress(0, wanted.length);
+      try {
+        final languages = await localizer.localize(
           entries,
           resolved,
           preferred: preferred,
-        ).isNotEmpty) {
-      final languages = await localizer.localize(
-        entries,
-        resolved,
-        preferred: preferred,
-      );
-      bound = languages.entries;
-      resolved = languages.resolved;
-      fallbacks = languages.fallbacks;
+          onProgress: progress,
+        );
+        bound = languages.entries;
+        resolved = languages.resolved;
+        fallbacks = languages.fallbacks;
+      } finally {
+        final p = state.preview;
+        if (!isClosed && p != null && p.languageProgress != null) {
+          emit(state.copyWith(preview: p.copyWith(languageProgress: null)));
+        }
+      }
     }
     final designs = bindDesigns(bound, resolved, library);
     final fallen = {for (final f in fallbacks) f.printKey};

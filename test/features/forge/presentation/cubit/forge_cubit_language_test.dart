@@ -97,6 +97,39 @@ void main() {
   PreviewCard tile(ForgeCubit c, String name) =>
       c.state.preview!.cards.firstWhere((x) => x.name == name);
 
+  group('FT-079 — progression de la recherche des langues', () {
+    test('Opening in French reports each print, then clears', () async {
+      final c = h.build();
+      final seen = <LanguageProgress?>[];
+      final sub = c.stream.listen((s) => seen.add(s.preview?.languageProgress));
+      await opened(c, preferred: CardLanguage.fr);
+      await Future<void>.delayed(Duration.zero);
+      await sub.cancel();
+      expect(
+        seen.whereType<LanguageProgress>().map((p) => (p.done, p.total)),
+        containsAllInOrder([(0, 2), (1, 2), (2, 2)]),
+      );
+      expect(
+        seen.whereType<LanguageProgress>().first.language,
+        CardLanguage.fr,
+      );
+      expect(c.state.preview!.languageProgress, isNull);
+      await c.close();
+    });
+
+    test('Switching language with the preview open reports too', () async {
+      final c = await opened(h.build());
+      final seen = <LanguageProgress?>[];
+      final sub = c.stream.listen((s) => seen.add(s.preview?.languageProgress));
+      await c.setPreferredLanguage(CardLanguage.fr);
+      await Future<void>.delayed(Duration.zero);
+      await sub.cancel();
+      expect(seen.whereType<LanguageProgress>(), isNotEmpty);
+      expect(c.state.preview!.languageProgress, isNull);
+      await c.close();
+    });
+  });
+
   group('FT-079 AC-6 — Aperçu dans la langue préférée', () {
     blocTest<ForgeCubit, ForgeState>(
       'Cards open in French; a print without French falls back',
@@ -233,6 +266,13 @@ void main() {
   });
 
   group('FT-079 AC-6 — copy', () {
+    test('progress while languages load', () {
+      expect(
+        languageProgressLabel(CardLanguage.fr, 34, 83),
+        'Français 34 / 83',
+      );
+    });
+
     test('fallback, low resolution and footer', () {
       expect(
         fallbackTooltip(CardLanguage.fr, 'PMID 122p'),

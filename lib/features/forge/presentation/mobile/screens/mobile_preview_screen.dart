@@ -76,6 +76,7 @@ class MobilePreviewScreen extends StatelessWidget {
                 unique,
                 preview.summary.cardCount,
                 language: preview.preferredLanguage,
+                progress: preview.languageProgress,
               ),
               onBack: onBack,
               designCount: preview.designs.designs.length,

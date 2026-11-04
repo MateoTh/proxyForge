@@ -326,6 +326,7 @@ class _ForgePageState extends State<ForgePage> {
                   summary: preview.summary,
                   showChevron: false,
                   tokenCount: preview.tokenCount,
+                  progress: preview.languageProgress,
                   trailing: print.colorPreset == ColorPreset.neutral
                       ? null
                       : ForgeSwitch(

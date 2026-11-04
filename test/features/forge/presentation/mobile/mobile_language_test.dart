@@ -56,29 +56,31 @@ final _slaughter = PreviewCard(
   fallback: true,
 );
 
-ForgeState _state({bool settingsOpen = false}) => ForgeState(
-  settings: _settings,
-  engine: const EngineUnavailable(),
-  cache: sampleCache,
-  phase: settingsOpen ? ForgePhase.idle : ForgePhase.preview,
-  settingsOpen: settingsOpen,
-  input: const PastedDecklist('1 Kambal, Profiteering Mayor (OTJ) 211'),
-  preview: settingsOpen
-      ? null
-      : PreviewState(
-          summary: const RunSummary(lineCount: 2, cardCount: 2),
-          cards: [_kambal, _slaughter],
-          preferredLanguage: CardLanguage.fr,
-          languageFallbacks: const [
-            LanguageFallback(
-              name: 'Slaughter Specialist',
-              code: 'PMID 122p',
-              language: CardLanguage.fr,
-              printKey: CardKey('pmid-122p'),
+ForgeState _state({bool settingsOpen = false, LanguageProgress? progress}) =>
+    ForgeState(
+      settings: _settings,
+      engine: const EngineUnavailable(),
+      cache: sampleCache,
+      phase: settingsOpen ? ForgePhase.idle : ForgePhase.preview,
+      settingsOpen: settingsOpen,
+      input: const PastedDecklist('1 Kambal, Profiteering Mayor (OTJ) 211'),
+      preview: settingsOpen
+          ? null
+          : PreviewState(
+              summary: const RunSummary(lineCount: 2, cardCount: 2),
+              cards: [_kambal, _slaughter],
+              preferredLanguage: CardLanguage.fr,
+              languageFallbacks: const [
+                LanguageFallback(
+                  name: 'Slaughter Specialist',
+                  code: 'PMID 122p',
+                  language: CardLanguage.fr,
+                  printKey: CardKey('pmid-122p'),
+                ),
+              ],
+              languageProgress: progress,
             ),
-          ],
-        ),
-);
+    );
 
 Future<MockForgeCubit> _pump(WidgetTester tester, ForgeState state) async {
   tester.view.physicalSize = _phone;
@@ -119,6 +121,22 @@ void main() {
       );
       expect(find.textContaining('· FR'), findsOneWidget);
       expect(find.textContaining('1 restée en anglais'), findsOneWidget);
+    });
+
+    testWidgets('The subtitle shows the language search progress', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        _state(
+          progress: const LanguageProgress(
+            language: CardLanguage.fr,
+            done: 34,
+            total: 83,
+          ),
+        ),
+      );
+      expect(find.textContaining('· Français 34 / 83'), findsOneWidget);
     });
 
     testWidgets('Settings: « Langue préférée » opens its sheet', (

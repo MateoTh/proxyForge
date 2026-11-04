@@ -739,6 +739,10 @@ const String fallbackReason = "Cette impression n'existe qu'en anglais.";
 const String seeLabel = 'Voir';
 const String lowResMobileLabel = 'Basse déf.';
 
+/// « Français 34 / 83 » : recherche des impressions localisées (FT-079).
+String languageProgressLabel(CardLanguage language, int done, int total) =>
+    '${language.label} $done / $total';
+
 String fallbacksLabel(int n) =>
     n == 1 ? '1 restée en anglais' : '$n restées en anglais';
 

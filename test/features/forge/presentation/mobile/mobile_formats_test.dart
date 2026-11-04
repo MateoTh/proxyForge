@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:proxyforge/features/forge/domain/models/card_language.dart';
 import 'package:proxyforge/features/forge/domain/models/cache_stats.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/decklist_parse_result.dart';
@@ -117,6 +118,19 @@ void main() {
     test('AC-6 - previewSubtitle counts unique cards and total', () {
       expect(previewSubtitle(64, 71), '64 cartes uniques · 71 au total');
       expect(previewSubtitle(1, 1), '1 carte unique · 1 au total');
+      expect(
+        previewSubtitle(
+          64,
+          71,
+          language: CardLanguage.fr,
+          progress: const LanguageProgress(
+            language: CardLanguage.fr,
+            done: 34,
+            total: 83,
+          ),
+        ),
+        '64 cartes uniques · 71 au total · Français 34 / 83',
+      );
     });
 
     test('AC-6 - forgeCountLabel', () {

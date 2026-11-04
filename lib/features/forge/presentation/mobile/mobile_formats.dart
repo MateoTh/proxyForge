@@ -81,10 +81,16 @@ String previewSubtitle(
   int unique,
   int total, {
   CardLanguage language = CardLanguage.en,
+  LanguageProgress? progress,
 }) {
   final cards = unique == 1 ? '1 carte unique' : '$unique cartes uniques';
-  // FT-079 : la langue préférée quand elle n'est pas l'anglais.
-  final lang = language == CardLanguage.en ? '' : ' · ${language.tag}';
+  // FT-079 : la langue préférée quand elle n'est pas l'anglais, ou
+  // l'avancement de sa recherche.
+  final lang = progress != null
+      ? ' · ${languageProgressLabel(progress.language, progress.done, progress.total)}'
+      : language == CardLanguage.en
+      ? ''
+      : ' · ${language.tag}';
   return '$cards · $total au total$lang';
 }
 

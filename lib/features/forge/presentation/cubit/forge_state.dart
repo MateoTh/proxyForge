@@ -683,6 +683,7 @@ class PreviewState extends Equatable {
     this.preferredLanguage = CardLanguage.en,
     this.languageFallbacks = const [],
     this.fallbacksOpen = false,
+    this.languageProgress,
   });
 
   final RunSummary summary;
@@ -751,6 +752,9 @@ class PreviewState extends Equatable {
 
   /// Liste « Restées en anglais » dépliée.
   final bool fallbacksOpen;
+
+  /// Recherche des impressions localisées en cours (« Français 34 / 83 »).
+  final LanguageProgress? languageProgress;
 
   /// Tuiles retombées en anglais.
   int get fallbackCount => cards.where((c) => c.fallback).length;
@@ -925,6 +929,7 @@ class PreviewState extends Equatable {
     CardLanguage? preferredLanguage,
     List<LanguageFallback>? languageFallbacks,
     bool? fallbacksOpen,
+    Object? languageProgress = _unset,
   }) {
     return PreviewState(
       summary: summary ?? this.summary,
@@ -953,6 +958,9 @@ class PreviewState extends Equatable {
       preferredLanguage: preferredLanguage ?? this.preferredLanguage,
       languageFallbacks: languageFallbacks ?? this.languageFallbacks,
       fallbacksOpen: fallbacksOpen ?? this.fallbacksOpen,
+      languageProgress: languageProgress == _unset
+          ? this.languageProgress
+          : languageProgress as LanguageProgress?,
     );
   }
 
@@ -982,7 +990,25 @@ class PreviewState extends Equatable {
     preferredLanguage,
     languageFallbacks,
     fallbacksOpen,
+    languageProgress,
   ];
+}
+
+/// Avancement de la recherche des impressions localisées (FT-079) : une
+/// requête Scryfall par impression × langue.
+class LanguageProgress extends Equatable {
+  const LanguageProgress({
+    required this.language,
+    required this.done,
+    required this.total,
+  });
+
+  final CardLanguage language;
+  final int done;
+  final int total;
+
+  @override
+  List<Object?> get props => [language, done, total];
 }
 
 enum PreviewUndoKind {

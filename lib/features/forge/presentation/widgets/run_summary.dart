@@ -15,6 +15,7 @@ class RunSummaryBar extends StatelessWidget {
     this.summary,
     this.showChevron = true,
     this.tokenCount = 0,
+    this.progress,
     this.trailing,
   });
 
@@ -28,6 +29,9 @@ class RunSummaryBar extends StatelessWidget {
 
   /// Exemplaires de jetons cochés (FT-022) : ` · 6 jetons` après les cartes.
   final int tokenCount;
+
+  /// Recherche des langues en cours (FT-079) : ` · Français 34 / 83`.
+  final LanguageProgress? progress;
 
   /// Après la méta de droite (FT-060 : interrupteur de l'Aperçu).
   final Widget? trailing;
@@ -58,7 +62,8 @@ class RunSummaryBar extends StatelessWidget {
             Expanded(
               child: Text(
                 '— ${parseDetail(summary.lineCount, summary.cardCount)}'
-                '${tokenCountSuffix(tokenCount)}',
+                '${tokenCountSuffix(tokenCount)}'
+                '${progress == null ? '' : ' · ${languageProgressLabel(progress!.language, progress!.done, progress!.total)}'}',
                 overflow: TextOverflow.ellipsis,
                 style: ForgeText.ui(13, color: c.fg3),
               ),
