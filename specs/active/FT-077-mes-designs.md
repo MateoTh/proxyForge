@@ -12,7 +12,7 @@ updated: 2026-11-03
 started: 2026-11-03
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P3
 ---
 
 # FT-077 : Mes designs — image perso d'une carte et bibliothèque
@@ -95,7 +95,7 @@ Hors de ce chantier : planches de l'approche 2, B1–B3 et D1 (→ FT-078).
 | Dépôt sur le panneau | « **Déposez l'image : elle devient une impression de Lightning Bolt** » / « **PNG ou JPEG · cadrage à l'étape suivante si besoin** » | recouvre la bande | `DropTarget` | desktop seul | — |
 | Dépôt sur une tuile | « **Déposer pour Lightning Bolt** » | sur la tuile | — | desktop seul | Ouvre le cadrage pour ce groupe, compteur = qté du groupe |
 | Cadrage | titre « **Cadrer l'image** », sous-titre `bolt-alter.png · 1200 × 900` mono ; légendes « **Coupe — bord de la carte, 63 × 88 mm** », « **Marge de sécurité — gardez-y le texte** », « **Glisser pour déplacer · molette pour zoomer** » ; « **Zoom** » − % + ; « **Ajuster** » ; colonne « **Pour** » carte + code ; « **Nom dans Mes designs** » (champ) ; statut ; boutons « **Annuler** » · « **Enregistrer et appliquer à 4** » (n < N ou n = N : chiffre = n) | image à gauche, colonne à droite | `ForgeSecondaryButton` | mobile : feuille plein écran, « **Pincez pour zoomer · glissez pour déplacer** », bouton « **Utiliser** » | Cadre fixe 63:88, trait plein = coupe, pointillé = marge 3 mm, hors cadre assombri (`scrim`) |
-| Statut du cadrage (correct) | « **Paysage recadré en 63:88 : 645 × 900 px utiles, environ 260 ppp.** » (+ desktop « **L'upscale ×2 fera le reste.** » quand l'upscale est actif) ; image déjà 63:88 : « **Déjà au format 63:88, 1000 ppp : rien à cadrer.** » | — | — | — | Icône `ok` |
+| Statut du cadrage (correct) | « **Paysage recadré en 63:88 : 644 × 900 px utiles, environ 260 ppp.** » (+ desktop « **L'upscale ×2 fera le reste.** » quand l'upscale est actif) ; image déjà 63:88 : « **Déjà au format 63:88, 1000 ppp : rien à cadrer.** » | — | — | — | Icône `ok` |
 | Statut du cadrage (petite) | « **Image petite : 500 × 700 px, environ 200 ppp. Conseillé : 744 × 1039 px (300 ppp) ou plus.** » + desktop « **L'upscale compense en partie ; vous pouvez l'utiliser quand même.** » / mobile « **Sans upscale sur mobile, elle sera floue à l'impression.** » | — | — | — | Icône `wa` ; jamais bloquant |
 | Cadrage, double face | onglets « **Recto** » · « **Verso** » ; verso vide : « **Déposez le verso de Delver of Secrets** », « **Choisir un fichier…** », « **Facultatif. Sans verso perso, la 2ᵉ face reste celle de ISD 51 (Insectile Aberration).** » | — | — | — | — |
 | Grille | tuile perso : à la place du code, « **Perso** » + nom du design (`Perso · Bolt alter`) | — | `CardTile` | mobile idem | Point `pr` « modifiée » conservé |
@@ -105,6 +105,8 @@ Hors de ce chantier : planches de l'approche 2, B1–B3 et D1 (→ FT-078).
 | En-tête de l'Aperçu | bouton « **Mes designs** » + nombre mono | à droite du nom de decklist | — | mobile : icône dans la barre | Ouvre le dialogue (desktop) / la feuille (mobile) |
 | Dialogue Mes designs | titre « **Mes designs** » ; zone « **Déposez des images ici** » ; groupe « **Images de cartes** » (par carte : nom de carte, puis lignes) ; ligne : vignette, nom, méta (dimensions), usage « **Dans ce deck · ×4** » / « **Pas dans ce deck** », menu « **Renommer** » · « **Remplacer l'image…** » · « **Supprimer** » ; vide : « **Aucun design pour l'instant** » / « **Ouvrez une carte de l'Aperçu et choisissez « Importer une image ». Les images importées restent ici pour tous vos decks.** » | — | — | mobile : feuille | Le groupe « Cartes inventées » apparaît avec FT-078 |
 | Suppression | « **Supprimer « Bolt alter » ?** » / « **Elle sert à 4 exemplaires de Lightning Bolt dans ce deck. Ils reviendront à l'impression Scryfall 2X2 117. L'image sera retirée de Mes designs pour tous les decks.** » · « **Annuler** » · « **Supprimer** » (`er`) | — | — | — | Sans usage dans le deck : pas de 2ᵉ phrase |
+| Messages d'erreur | fichier refusé : « **Image illisible : choisissez un fichier PNG ou JPEG.** » ; écriture impossible : « **Impossible d'enregistrer l'image dans Mes designs.** » | bandeau FT-065 sans « Annuler » | `UndoBanner` | — | Copy hors maquette, fixée le 2026-11-04 |
+| Importer (mobile) | feuille d'action : titre « **Image pour Lightning Bolt · PNG ou JPEG** », « **Photothèque** » · « **Choisir un fichier** » · « **Mes designs** » · « **Annuler** » | — | — | mobile seul | Photothèque = sélecteur d'images ; fichier = navigateur de fichiers |
 | Image manquante | tuile : « **Image manquante** » / « **Déposez-la ici ou ouvrez la carte** » ; pied : « **1 image manquante — Forger utilisera 2X2 117** » | — | `CardTile` | mobile : tuile seule | Forger reste possible |
 
 ### Copy interdite
@@ -148,7 +150,7 @@ Hors de ce chantier : planches de l'approche 2, B1–B3 et D1 (→ FT-078).
 | Image importée | format | PNG, JPEG | autre extension / illisible : refus avec message, rien d'enregistré | AC-3 |
 | Image importée | rapport | 63:88 à ±0,5 % | pas de cadrage proposé par défaut (statut « rien à cadrer ») | AC-3 |
 | Image importée | rapport | autre | cadre initial : plus grand 63:88 centré | AC-3 |
-| Résolution utile | largeur px du cadre / (63 / 25,4) | < 300 ppp (744 × 1039) | avertissement « Image petite », jamais bloquant | AC-3 |
+| Résolution utile | largeur px du cadre / (63 / 25,4) | < 600 px de large (≈ 240 ppp) | avertissement « Image petite » (qui conseille 744 × 1039, 300 ppp), jamais bloquant ; 644 px (260 ppp) = correct | AC-3 |
 | Pipeline | upscale | desktop, moteur prêt | les faces perso sont upscalées comme les autres | AC-4 |
 | Pipeline | mélange d'illustration (FT-063) | | jamais pour une face perso | AC-4 |
 | ZIP | nom de fichier | design appliqué | qualificatif ` (perso <nom>)` toujours ajouté : `Lightning Bolt (perso Bolt alter) [1].png` | AC-4 |
@@ -186,10 +188,10 @@ Hors de ce chantier : planches de l'approche 2, B1–B3 et D1 (→ FT-078).
       pour un `oracleId` du plus récent au plus ancien, retrouve par nom sans
       casse.
 - [ ] AC-3 Cadrage (domaine) : `CropFrame.initial(1200 × 900)` = rectangle
-      63:88 centré de 645 × 900 ; `CropFrame.initial(2480 × 3464)` = image
-      entière, `needsCrop` faux ; `ppi` = 260 pour 645 px, 200 pour 500 px ;
-      `isSmall` vrai sous 744 px ; zoom borné (le cadre reste dans l'image) ;
-      déplacement borné.
+      63:88 centré de 644 × 900 (gauche 278) ; `CropFrame.initial(2480 ×
+      3464)` = image entière, `needsCrop` faux ; `ppi` = 260 pour 644 px, 202
+      pour 500 px ; `isSmall` vrai sous 600 px ; zoom borné à [1, 8] autour
+      du centre ; déplacement borné à l'image.
 - [ ] AC-4 Pipeline : un `ForgeRequest` dont le texte contient
       `[perso: Bolt alter]` (design présent, même `oracleId`) produit des
       faces lues depuis `<support>/designs/…` (aucun téléchargement pour le
@@ -297,8 +299,9 @@ CropFrame.initial(w, h):
   si |w/h − r| ≤ 0,5 % → (0, 0, w, h), needsCrop = faux
   sinon si w/h > r → largeur = round(h·r), hauteur = h, centré en x
   sinon             → largeur = w, hauteur = round(w/r), centré en y
-ppi = round(largeur / (63 / 25,4)) ; isSmall = largeur < 744
-zoom z ≥ 1 : rectangle = initial / z, centre conservé puis borné dans l'image
+décalage = plancher((W − w) / 2) ; ppi = round(largeur / (63 / 25,4)) ; isSmall = largeur < 600
+zoom z ∈ [1, 8] : rectangle = round(initial / z), centre conservé puis borné dans l'image
+needsCrop = rectangle ≠ image entière
 designsFor(oracleId) = bibliothèque filtrée, createdAt décroissant
 designCount(card) = card.design == null ? |designsFor(card.oracleId)| : 0
 ```
@@ -423,6 +426,7 @@ Feature: Aperçu with Mes designs
 
 | Date | Décision abandonnée | Nouvelle décision | Impacts resynchronisés |
 |------|---------------------|-------------------|------------------------|
+| 2026-11-04 | Seuil « Image petite » à 744 px (300 ppp) | 600 px (≈ 240 ppp) : la maquette A2 montre 260 ppp comme correct ; le message conseille toujours 744 × 1039 ; chiffres exacts 644 px (la maquette arrondit à 645) | Variantes, AC-3, Règles de calcul |
 | 2026-11-03 | Un seul chantier A + B | FT-077 (image perso + bibliothèque) puis FT-078 (cartes inventées, résolution de l'accueil) | Contexte, Hors scope |
 
 ## Registre des dettes

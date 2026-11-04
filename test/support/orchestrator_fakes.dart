@@ -11,7 +11,9 @@ import 'package:proxyforge/features/forge/domain/models/related_part.dart';
 import 'package:proxyforge/features/forge/domain/models/resolved_card.dart';
 import 'package:proxyforge/features/forge/domain/models/upscale_job.dart';
 import 'package:proxyforge/features/forge/domain/models/zip_entry.dart';
+import 'package:proxyforge/features/forge/domain/models/design.dart';
 import 'package:proxyforge/features/forge/domain/ports/card_resolver.dart';
+import 'package:proxyforge/features/forge/domain/ports/design_store.dart';
 import 'package:proxyforge/features/forge/domain/ports/image_cache.dart';
 import 'package:proxyforge/features/forge/domain/ports/pdf_writer.dart';
 import 'package:proxyforge/features/forge/domain/ports/text_writer.dart';
@@ -280,5 +282,100 @@ class FakeTokenResolver implements TokenResolver {
     excluded.add(Set.of(excludeOracleIds));
     if (error != null) throw error!;
     return tokens;
+  }
+}
+
+/// Mes designs en mémoire (FT-077) : `load` rend [designs] ; les écritures
+/// sont enregistrées et donnent des ids `d<n>` / des dates `2026-11-<n>`
+/// déterministes.
+class FakeDesignStore implements DesignStore {
+  FakeDesignStore({
+    List<Design>? designs,
+    Map<String, ImageSize>? sizes,
+    this.error,
+  }) : designs = designs ?? [],
+       sizes = sizes ?? {};
+
+  final List<Design> designs;
+
+  /// Dimensions des fichiers « lisibles » ; tout autre chemin est illisible.
+  final Map<String, ImageSize> sizes;
+
+  /// Levée par toute écriture (disque plein, droits) ; modifiable en cours
+  /// de test.
+  Object? error;
+
+  final List<(String, CropRect)> written = [];
+  final List<String> removed = [];
+  int loads = 0;
+  int _next = 0;
+
+  @override
+  Future<List<Design>> load() async {
+    loads++;
+    return List.of(designs);
+  }
+
+  @override
+  Future<ImageSize?> measure(String path) async => sizes[path];
+
+  @override
+  Future<Design> add({
+    required String name,
+    required String oracleId,
+    required String cardName,
+    required DesignSource front,
+    DesignSource? back,
+  }) async {
+    if (error != null) throw error!;
+    final id = 'd${++_next + designs.length}';
+    final design = Design(
+      id: id,
+      name: name,
+      oracleId: oracleId,
+      cardName: cardName,
+      createdAt: DateTime.utc(2026, 11, _next + designs.length),
+      frontPath: '/designs/$id-front.png',
+      backPath: back == null ? null : '/designs/$id-back.png',
+      size: ImageSize(front.rect.width, front.rect.height),
+    );
+    written.add((front.path, front.rect));
+    if (back != null) written.add((back.path, back.rect));
+    designs.add(design);
+    return design;
+  }
+
+  @override
+  Future<Design> replaceImage(
+    Design design, {
+    required DesignSource front,
+    DesignSource? back,
+  }) async {
+    if (error != null) throw error!;
+    final id = 'd${++_next + designs.length}';
+    final replaced = design.withImages(
+      id: id,
+      frontPath: '/designs/$id-front.png',
+      backPath: back == null ? design.backPath : '/designs/$id-back.png',
+      size: ImageSize(front.rect.width, front.rect.height),
+    );
+    written.add((front.path, front.rect));
+    designs[designs.indexWhere((d) => d.id == design.id)] = replaced;
+    return replaced;
+  }
+
+  @override
+  Future<Design> rename(Design design, String name) async {
+    if (error != null) throw error!;
+    final renamed = design.renamed(name);
+    designs[designs.indexWhere((d) => d.id == design.id)] = renamed;
+    return renamed;
+  }
+
+  @override
+  Future<void> remove(Design design) async {
+    if (error != null) throw error!;
+    removed.add(design.id);
+    designs.removeWhere((d) => d.id == design.id);
   }
 }

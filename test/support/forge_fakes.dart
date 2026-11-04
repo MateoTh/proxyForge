@@ -32,7 +32,12 @@ import 'package:proxyforge/features/forge/domain/ports/engine_locator.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
 
 import 'orchestrator_fakes.dart'
-    show FakeRunner, FakeUpscaleCache, FakeWorkspace, FakeWorkspaceFactory;
+    show
+        FakeDesignStore,
+        FakeRunner,
+        FakeUpscaleCache,
+        FakeWorkspace,
+        FakeWorkspaceFactory;
 
 /// Pipeline scripté à la main : les événements sont poussés par le test,
 /// de façon synchrone, pour des assertions déterministes.
@@ -172,6 +177,9 @@ class ForgeHarness {
   final pdfWriter = MockPdfWriter();
   final images = MockImageCache();
 
+  /// FT-077 : Mes designs en mémoire, vide par défaut.
+  final designs = FakeDesignStore();
+
   /// FT-061 : upscale de la carte d'exemple, sur les doublures du pipeline ;
   /// la sortie de `otj-211` existe toujours.
   final upscaleCache = FakeUpscaleCache();
@@ -204,6 +212,7 @@ class ForgeHarness {
     printingsGateway: printings,
     tokenResolver: tokens,
     backImageStore: backs,
+    designStore: designs,
     initialSettings: initialSettings,
   );
 }
