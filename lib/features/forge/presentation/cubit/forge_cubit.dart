@@ -27,6 +27,7 @@ import '../../domain/models/engine_status.dart';
 import '../../domain/pipeline/forge_event.dart';
 import '../../domain/pipeline/forge_request.dart';
 import '../../domain/ports/design_store.dart';
+import '../../domain/ports/settings_store.dart';
 import '../../domain/ports/back_image_store.dart';
 import '../../domain/ports/cache_inspector.dart';
 import '../../domain/ports/card_resolver.dart';
@@ -71,8 +72,22 @@ class ForgeCubit extends Cubit<ForgeState> {
     this._sharer,
     this._illustrationBlender,
     this._designStore,
+    this._settingsStore,
     this._detector = const TokenDetector(),
   }) : super(ForgeState(settings: initialSettings));
+
+  /// Réglages persistés (EN-004) ; `null` : rien n'est enregistré.
+  final SettingsStore? _settingsStore;
+
+  /// Écrit les réglages à chaque changement (EN-004), sans jamais échouer.
+  @override
+  void onChange(Change<ForgeState> change) {
+    super.onChange(change);
+    final store = _settingsStore;
+    final next = change.nextState.settings;
+    if (store == null || next == change.currentState.settings) return;
+    unawaited(store.save(next).catchError((Object _) {}));
+  }
 
   /// Mes designs (FT-077) ; `null` : pas de bibliothèque (tests anciens).
   final DesignStore? _designStore;
@@ -127,6 +142,11 @@ class ForgeCubit extends Cubit<ForgeState> {
 
   /// Détection du moteur d'upscale + état du cache.
   Future<void> start() async {
+    // EN-004 : les réglages du lancement précédent, avant le moteur (le
+    // modèle enregistré est validé contre lui).
+    final saved = await _loadSettings();
+    if (isClosed) return;
+    if (saved != null) emit(state.copyWith(settings: saved));
     final engine = await _engineLocator.detect();
     final cache = await _cacheInspector.stats();
     if (isClosed) return;
@@ -137,6 +157,33 @@ class ForgeCubit extends Cubit<ForgeState> {
         settings: state.settings.copyWith(model: _defaultModel(engine)),
       ),
     );
+  }
+
+  Future<ForgeSettings?> _loadSettings() async {
+    final store = _settingsStore;
+    if (store == null) return null;
+    final ForgeSettings? loaded;
+    try {
+      loaded = await store.load(initial: state.settings);
+    } on Object {
+      return null;
+    }
+    if (loaded == null) return null;
+    var saved = loaded;
+    // Un dos intégré est recopié : le cache a pu être vidé entre-temps.
+    if (saved.print.backPreset case final preset?) {
+      try {
+        final path = await _backImageStore.materialize(preset);
+        saved = saved.copyWith(
+          print: saved.print.copyWith(backImagePath: path),
+        );
+      } on Object {
+        saved = saved.copyWith(
+          print: saved.print.copyWith(backImagePath: null, backPreset: null),
+        );
+      }
+    }
+    return saved;
   }
 
   String? _defaultModel(EngineStatus status) {

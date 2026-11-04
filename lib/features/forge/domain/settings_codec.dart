@@ -1,0 +1,89 @@
+import 'color_correction.dart';
+import 'models/forge_settings.dart';
+import 'models/print_settings.dart';
+
+/// JSON ↔ `ForgeSettings` (EN-004), pur. Les enums s'écrivent par leur nom ;
+/// à la lecture, un champ absent ou inconnu reprend la valeur initiale, les
+/// nombres sont bornés comme par les setters.
+abstract final class SettingsCodec {
+  static const int version = 1;
+
+  static Map<String, Object?> encode(ForgeSettings s) => {
+    'version': version,
+    'outputDir': s.outputDir,
+    'scale': s.scale.name,
+    'model': s.model,
+    'backSuffix': s.backSuffix,
+    'skipUpscale': s.skipUpscale,
+    'output': s.output.name,
+    'illustrationUpscale': s.illustrationUpscale,
+    'print': {
+      'paper': s.print.paper.name,
+      'bleed': s.print.bleed.name,
+      'duplex': s.print.duplex.name,
+      'cutMarks': s.print.cutMarks.name,
+      'cutLayout': s.print.cutLayout.name,
+      'cardMarks': s.print.cardMarks.name,
+      'backImagePath': s.print.backImagePath,
+      'backPreset': s.print.backPreset?.name,
+      'colorPreset': s.print.colorPreset.name,
+      'customMidtones': s.print.customMidtones,
+      'customVibrance': s.print.customVibrance,
+    },
+  };
+
+  /// `null` si [json] n'est pas un objet de la version connue.
+  static ForgeSettings? decode(Object? json, {required ForgeSettings initial}) {
+    if (json is! Map || json['version'] != version) return null;
+    T pick<T extends Enum>(List<T> values, Object? name, T fallback) =>
+        values.asNameMap()[name] ?? fallback;
+    String str(Map m, String key, String fallback) =>
+        m[key] is String ? m[key] as String : fallback;
+    final i = initial.print;
+    final p = json['print'] is Map ? json['print'] as Map : const {};
+    final step = ForgeSettings.illustrationStep;
+    final illustration = json['illustrationUpscale'] is int
+        ? ((json['illustrationUpscale'] as int) / step).round() * step
+        : initial.illustrationUpscale;
+    final color = ColorCorrection.clamped(
+      midtones: p['customMidtones'] is int
+          ? p['customMidtones'] as int
+          : i.customMidtones,
+      vibrance: p['customVibrance'] is int
+          ? p['customVibrance'] as int
+          : i.customVibrance,
+    );
+    return ForgeSettings(
+      outputDir: str(json, 'outputDir', initial.outputDir),
+      scale: pick(Scale.values, json['scale'], initial.scale),
+      model: json.containsKey('model')
+          ? (json['model'] is String ? json['model'] as String : null)
+          : initial.model,
+      backSuffix: str(json, 'backSuffix', initial.backSuffix),
+      skipUpscale: json['skipUpscale'] is bool
+          ? json['skipUpscale'] as bool
+          : initial.skipUpscale,
+      output: pick(OutputKind.values, json['output'], initial.output),
+      illustrationUpscale: illustration.clamp(0, 100),
+      print: PrintSettings(
+        paper: pick(PaperSize.values, p['paper'], i.paper),
+        bleed: pick(Bleed.values, p['bleed'], i.bleed),
+        duplex: pick(Duplex.values, p['duplex'], i.duplex),
+        cutMarks: pick(CutMarks.values, p['cutMarks'], i.cutMarks),
+        cutLayout: pick(CutLayout.values, p['cutLayout'], i.cutLayout),
+        cardMarks: pick(CardMarks.values, p['cardMarks'], i.cardMarks),
+        backImagePath: p.containsKey('backImagePath')
+            ? (p['backImagePath'] is String
+                  ? p['backImagePath'] as String
+                  : null)
+            : i.backImagePath,
+        backPreset: p.containsKey('backPreset')
+            ? BackPreset.values.asNameMap()[p['backPreset']]
+            : i.backPreset,
+        colorPreset: pick(ColorPreset.values, p['colorPreset'], i.colorPreset),
+        customMidtones: color.midtones,
+        customVibrance: color.vibrance,
+      ),
+    );
+  }
+}

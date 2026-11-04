@@ -8,6 +8,8 @@ import 'package:path_provider/path_provider.dart';
 
 import '../features/forge/domain/sample_upscaler.dart';
 import '../features/forge/data/file_design_store.dart';
+import '../features/forge/data/json_settings_store.dart';
+import '../features/forge/domain/models/print_settings.dart';
 import '../features/forge/data/archive_zip_writer.dart';
 import '../features/forge/data/asset_back_image_store.dart';
 import '../features/forge/data/composite_cache_inspector.dart';
@@ -47,8 +49,13 @@ Future<ForgeCubit> buildMobileForgeCubit() async {
   final documents = await getApplicationDocumentsDirectory();
   final cacheRoot = await getApplicationCacheDirectory();
   // FT-077 : Mes designs hors du cache (« Vider le cache » ne les touche pas).
-  final designs = FileDesignStore(
-    Directory(p.join((await getApplicationSupportDirectory()).path, 'designs')),
+  final support = await getApplicationSupportDirectory();
+  final designs = FileDesignStore(Directory(p.join(support.path, 'designs')));
+  // EN-004 : réglages retrouvés d'un lancement à l'autre.
+  // Mobile : pas d'upscale ni de ZIP, quoi que dise le fichier (EN-001).
+  final settingsStore = EnforcedSettingsStore(
+    JsonSettingsStore(File(p.join(support.path, 'settings.json'))),
+    enforce: (s) => s.copyWith(skipUpscale: true, output: OutputKind.pdf),
   );
   final client = http.Client();
   final gateway = HttpScryfallGateway(client: client);
@@ -99,6 +106,7 @@ Future<ForgeCubit> buildMobileForgeCubit() async {
     printingsGateway: gateway,
     tokenResolver: tokenResolver,
     designStore: designs,
+    settingsStore: settingsStore,
     backImageStore: AssetBackImageStore(
       directory: Directory(p.join(cacheRoot.path, 'backs')),
       bundle: rootBundle,

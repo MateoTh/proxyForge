@@ -28,7 +28,7 @@ void main() {
           backPreset: BackPreset.proxy,
           colorPreset: ColorPreset.custom,
           customMidtones: 10,
-          customVibrance: -5,
+          customVibrance: 20,
         ),
       );
       final json = SettingsCodec.encode(s);
