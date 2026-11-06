@@ -1,0 +1,430 @@
+---
+id: FT-081
+title: "Découpe Silhouette : planches aux repères Silhouette Card Maker (A4 / Letter, 4 × 2)"
+status: in_progress
+priority: medium
+assigned_to: "Thiebault Matéo"
+assigned_agent: "claude"
+depends_on: [FT-057, FT-058]
+evolves: "FT-010, FT-013, FT-052 (repères Silhouette, hors scope jusqu'ici)"
+created: 2026-11-06
+updated: 2026-11-06
+started: 2026-11-06
+completed:
+sdd_pipeline: proxyforge-sdd
+phase: P2
+---
+
+# FT-081 : Découpe Silhouette
+
+## Contexte
+
+L'utilisateur a acheté une **Silhouette Cameo 5 Alpha** pour découper ses
+proxies à la machine (impression puis découpe guidée par repères). Le projet
+open source [Silhouette Card Maker](https://github.com/Alan-Cha/silhouette-card-maker)
+(SCM, MIT, Alan Cha) publie une **spécification destinée aux générateurs de
+PDF tiers** (`SPECIFICATION.md`, cotes de référence dans
+`assets/layouts.json`) et des **gabarits de découpe `.studio3`** prêts à
+ouvrir dans Silhouette Studio.
+
+Les `.studio3` sont un format fermé : SCM les produit en pilotant
+l'interface de Silhouette Studio sous Windows (`dxf_to_studio3.py`,
+pyautogui). Proxyforge ne peut donc pas les générer. Il produit **le PDF**
+conforme à la spec SCM ; l'utilisateur ouvre le gabarit SCM correspondant.
+
+Analyse de l'outil SCM (dépôt cloné le 2026-11-06, commit `0da09b7` du
+2026-10-12) : utiliser SCM seul obligerait à exporter le ZIP, trier les
+fichiers, lancer Python, et perdrait le recto-verso, les jetons, les cartes
+double face, la couleur d'impression et la résolution native des images
+(SCM rastérise à 300 ppi). Décision utilisateur du 2026-11-06 : intégrer la
+mise en page dans proxyforge, garder SCM pour les gabarits.
+
+Aujourd'hui, la grille A4 (3 × 3, tuiles jointives, marges 7,5 / 13,5 mm)
+empiète sur la zone des repères Silhouette, et les repères d'angle FT-057
+(traits jusqu'aux bords de la feuille) brouilleraient le capteur.
+
+**Écart avec `proxyforge.py`** : aucun. Le script ne produit pas de PDF ;
+la mise en page imprimable est propre au portage (FT-010).
+
+## Objectif
+
+Une troisième valeur de **Découpe**, « Silhouette », qui produit des
+planches compatibles au millimètre avec les gabarits SCM `a4-standard-v5`
+et `letter-standard-v6` : 8 cartes en 4 × 2 paysage, espacées de 1,25 mm,
+centrées, 3 repères Silhouette au recto, nom du gabarit imprimé en marge,
+sur desktop et mobile.
+
+## Hiérarchie des sources
+
+| Rang | Source | Référence | Notes d'usage |
+|------|--------|-----------|---------------|
+| 1 | Spec active | `specs/active/FT-081-decoupe-silhouette.md` | Source de vérité exécutable |
+| 2 | Demande produit | Arbitrages utilisateur du 2026-11-06 (4 × 2 seul ; A4 + Letter ; desktop + mobile ; nom du gabarit imprimé + lien, aucun fichier tiers embarqué) | Intention |
+| 3 | Spécification SCM | `SPECIFICATION.md`, `assets/layouts.json`, `page_manager.py` (`generate_layout`, `generate_reg_mark`), `utilities.py` (`template_name`, `add_front_back_pages`) au commit `0da09b7` | Cotes : **le code prime sur le texte** quand ils divergent (voir § Variantes, carré) |
+| 4 | UX / maquette | `refs/reglages-v2/maquette/proxyforge-reglages-v2.dc.html`, `refs/mobile/proxyforge-mobile.html` | Aucun écran nouveau (motif FT-058) |
+
+## Référence design canonique (si UI)
+
+Aucun écran nouveau : un segment de plus dans la rangée « Découpe » (FT-058)
+et l'état grisé déjà utilisé (`_greyed`, FT-059 ; `Opacity` mobile, dos de
+carte).
+
+| Flux / écran | Breakpoint | Référence retenue | Usage autorisé |
+|--------------|------------|-------------------|----------------|
+| Réglages · Deck · Impression | desktop | `refs/reglages-v2/maquette/proxyforge-reglages-v2.dc.html` | `ForgeSegmented<CutLayout>` à 3 valeurs, `Tooltip` par segment, `_greyed` sur Fond perdu / Traits de coupe / Traits aux cartes, `_Note` |
+| Réglages mobile · IMPRESSION | mobile | `refs/mobile/proxyforge-mobile.html` | `MobileNavRow` + `showMobileOptionSheet` (3 options), `Opacity` + `onTap: null` sur Fond perdu / Traits aux cartes, note du groupe |
+
+## Contrat UI / copy / responsive (si UI)
+
+| Flux / écran | Titres / copy figés | Blocs / ordre | Composants partagés | Variantes responsive | Notes |
+|--------------|---------------------|---------------|---------------------|----------------------|-------|
+| Desktop Découpe | Segments **« Massicot »** / **« Presse »** / **« Silhouette »** | Inchangé (après Fond perdu) | `ForgeSegmented`, `Tooltip` | — | Ordre = `CutLayout.values` |
+| Desktop tooltip Silhouette | « Repères Silhouette, 4 × 2 en A4 ou Letter. La machine découpe avec le gabarit SCM. » | Survol du segment | `Tooltip` | — | Les deux autres tooltips inchangés |
+| Desktop `gridIndication` | `4 × 2 → 8 cartes par feuille · paysage` | Sous Découpe | `gridIndication(print)` | — | Formule existante |
+| Desktop rangées grisées | Fond perdu, Traits de coupe, Traits aux cartes grisées en Silhouette | Ordre inchangé | `_greyed` | — | Valeurs conservées, non modifiées |
+| Desktop note du groupe (Silhouette) | `<duplexPart> · Silhouette : repères au recto, gabarit <nom>.studio3 (Silhouette Card Maker), machine « Cameo 5 » dans Studio.` ; sans recto-verso : `Silhouette : repères au recto, gabarit <nom>.studio3 (Silhouette Card Maker), machine « Cameo 5 » dans Studio.` | Dernière ligne du groupe | `printNote(print)` | — | `<nom>` = `a4-standard-v5` ou `letter-standard-v6` ; remplace la partie traits et `registrationMarksNote` |
+| Desktop note de lien | `Gabarits : github.com/Alan-Cha/silhouette-card-maker, dossier cutting_templates.` | Sous la note du groupe, en Silhouette seulement | `_Note` | — | Texte simple, pas de lien cliquable (aucune ouverture d'URL dans l'app) |
+| Mobile Découpe | Feuille « Découpe », options Massicot / Presse / Silhouette ; valeur de la rangée = libellé | Inchangé | `MobileNavRow`, `SheetOption` | — | `MobileKeys.cutLayoutOption(silhouette)` |
+| Mobile rangées grisées | Fond perdu, Traits aux cartes : `Opacity` 0,4 et `onTap: null` en Silhouette | Ordre inchangé | `MobileNavRow` | — | Même opacité que le bloc dos de carte |
+| Mobile note du groupe | Tooltip Silhouette, puis `duplexNote`, puis la note de lien | Fin du groupe | note existante | — | Motif FT-058 |
+| PDF, recto | `Gabarit Silhouette <nom>.studio3 · feuille <n>` | Marge basse, centré | `PageText` | — | Helvetica 7 pt, noir ; `<n>` = rang de la feuille, à partir de 1 |
+| Cubit | `setCutLayout`, `setPaper` | — | `ForgeCubit` | desktop + mobile | Règles de papier : AC-7 |
+
+### Copy interdite
+
+| Libellé à proscrire | Pourquoi | Libellé retenu |
+|---------------------|----------|----------------|
+| Cameo / Cameo 5 Alpha (segment) | Toutes les Silhouette lisent ces repères ; la machine se choisit dans Studio | Silhouette |
+| Print & cut, registration (UI) | Anglais, jargon | Repères |
+| SCM (seul, sans nom complet) | Sigle opaque | Silhouette Card Maker (note) ; « gabarit SCM » toléré dans le tooltip, après le nom complet de la note |
+| Plotter, traceur | Ne désigne pas l'usage | Silhouette |
+
+## Invariants de cohérence (si UI)
+
+- En Silhouette, les rangées grisées gardent leur valeur : revenir à Massicot
+  ou Presse retrouve l'état d'avant.
+- La grille annoncée (`gridIndication`) est celle que le PDF produit.
+- Le nom de gabarit de la note du groupe est celui imprimé sur les rectos.
+- Le groupe Impression reste entièrement grisé en sortie ZIP seule (FT-032).
+
+## Variantes de domaine
+
+| Entité | Champ / enum | Valeur | Comportement décidé | Preuve (test) |
+|--------|--------------|--------|---------------------|---------------|
+| `PrintSettings` | `CutLayout` | `guillotine` | Inchangé | `print_planner_test` (existant) |
+| `PrintSettings` | `CutLayout` | `press` | Inchangé | `print_planner_test` (existant) |
+| `PrintSettings` | `CutLayout` | `silhouette` (nouveau) | Grille, repères et texte SCM (AC-1 à AC-6) | AC-1 à AC-6 |
+| `PrintSettings` | `PaperSize` (Silhouette) | `a4` | Paysage 297 × 210, 4 × 2, gabarit `a4-standard-v5`, repère L de 9,4 mm | AC-1, AC-2 |
+| `PrintSettings` | `PaperSize` (Silhouette) | `letter` | Paysage 279,4 × 215,9, 4 × 2, gabarit `letter-standard-v6`, repère L de 8,04 mm | AC-1, AC-2 |
+| `PrintSettings` | `PaperSize` (Silhouette) | `a3`, `tabloid` | **Exclus** (tapis 12 × 24, demi-feuilles FT-016) : `PrintPlanner.grid` lève `ArgumentError` ; le Cubit et le codec ne laissent jamais cette combinaison s'installer (AC-7) | AC-1, AC-7 |
+| `PrintSettings` | `Bleed` (Silhouette) | `none`, `mm1`, `mm2`, `mm3` | **Ignoré** : fond perdu fixe de 0,625 mm (moitié de l'écart SCM de 1,25 mm) ; la valeur réglée est conservée | AC-1 |
+| `PrintSettings` | `CutMarks` (Silhouette) | `front`, `back`, `both`, `none` | **Ignoré** : aucun trait de marge ; la valeur réglée est conservée | AC-2 |
+| `PrintSettings` | `CardMarks` (Silhouette) | `none`, `straight`, `rounded` | **Ignoré** : aucun trait aux cartes | AC-2 |
+| `PrintSettings` | `Duplex` (Silhouette) | `off` | Toutes les pages sont des rectos : repères et texte sur chacune | AC-2, AC-3 |
+| `PrintSettings` | `Duplex` (Silhouette) | `longEdge`, `shortEdge` | Miroir inchangé (FT-055 / FT-056 / FT-015) ; repères et texte sur les rectos seulement ; planches simple face de fin = rectos | AC-4 |
+| `PrintPage` | `PageSide` | `front` | Repères Silhouette + texte du gabarit | AC-2, AC-3 |
+| `PrintPage` | `PageSide` | `back` | Aucun repère, aucun trait ; étiquette « Verso » inchangée | AC-4 |
+| Repères FT-057 | `registrationMarks` | — | **Absents** en Silhouette (traits jusqu'aux bords : brouillent le capteur) | AC-2 |
+| Motif SCM | 3 repères | THREE | Seul motif produit : carré en haut à gauche, L en bas à gauche et en haut à droite | AC-2 |
+| Motif SCM | 4 repères | FOUR | **Exclu** : la doc SCM recommande aux possesseurs de Cameo 5 Alpha de choisir la machine « Cameo 5 » dans Studio et de garder 3 repères (« most Cameo 5 Alpha users still prefer the old registration marks ») ; tous les gabarits SCM utilisent 3 repères | — |
+| Variante SCM | `default` / `borderless` | `default` | Seule produite (repères à 10 mm) | AC-1 |
+| Variante SCM | `borderless` (3 × 3) | — | **Exclue**, spec ultérieure | — |
+| Carré SCM | position | code vs texte | Le texte de la spec SCM dit « centre à 10 mm du bord » ; le code (`generate_reg_mark`) pose le **coin** du carré de 5 mm à (10, 10) avec un contour de 1 mm. **Le code prime** : carré plein de 9,5 à 15,5 mm sur chaque axe | AC-2 |
+| Planche de calibrage | `CutLayout` | `silhouette` | Recto : repères, texte, contours des cartes ; verso : contours des cartes (AC-6) | AC-6 |
+| `OutputKind` | `zip` | — | Inchangé : pas de PDF, groupe grisé | (existant) |
+| Plateforme | desktop / mobile | les deux | Même domaine ; mobile : option de la feuille Découpe | AC-8, AC-9 |
+
+## Géométrie de référence (dérivée de SCM `0da09b7`)
+
+Repère : mm, origine en haut à gauche de la page **paysage**, y vers le bas
+(convention `PrintPlanner`). SCM est en y vers le haut et en pixels à
+300 ppi ; ses arrondis au pixel (≤ 0,085 mm) sont absorbés par la tolérance
+des tests (± 0,1 mm contre les valeurs SCM, exact contre les formules
+ci-dessous).
+
+**Grille** (`generate_layout`, `compute_card_positions`) : cartes 63 × 88
+debout, écart de 1,25 mm (`CARD_DISTANCE`), bloc centré sur la page. Dans
+`PageGrid` : `bleed = 0,625`, tuile = 64,25 × 89,25, tuiles jointives,
+`origin = ((W − 4 × 64,25) / 2, (H − 2 × 89,25) / 2)`.
+
+| Papier | Page W × H | origin (x, y) tuile | 1re carte (x, y) | Gabarit | L (`registration.length`) |
+|--------|------------|---------------------|------------------|---------|---------------------------|
+| A4 | 297 × 210 | (20, 15,75) | (20,625, 16,375) | `a4-standard-v5.studio3` | 9,4 |
+| Letter | 279,4 × 215,9 | (11,2, 18,7) | (11,825, 19,325) | `letter-standard-v6.studio3` | 8,04 |
+
+**Repères** (`generate_reg_mark`, motif THREE ; `inset` i = 10, épaisseur
+e = 1, longueur L par papier). Traits matplotlib de 1 mm à extrémités
+« projecting » : chaque branche est un rectangle plein noir.
+
+| Repère | Rectangles pleins (x0, y0) → (x1, y1) |
+|--------|----------------------------------------|
+| Carré, haut gauche | (i − e/2, i − e/2) → (i + 5 + e/2, i + 5 + e/2) = (9,5, 9,5) → (15,5, 15,5) |
+| L, bas gauche | horizontale (i − e/2, H − i − e/2) → (i + L, H − i + e/2) ; verticale (i − e/2, H − i − L) → (i + e/2, H − i + e/2) |
+| L, haut droite | horizontale (W − i − L, i − e/2) → (W − i + e/2, i + e/2) ; verticale (W − i − e/2, i − e/2) → (W − i + e/2, i + L) |
+
+Aucun repère en bas à droite (motif THREE).
+
+**Texte du gabarit** : ligne de base à `H − 7`, centré en `W / 2`,
+Helvetica 7 pt. SCM le pose sur le petit côté opposé au carré ; proxyforge
+le centre dans la marge basse (pas de texte tourné dans le writer). La
+seule marque basse est le L de gauche, qui s'arrête à x = 19,4 (A4) : le
+texte, centré à 148,5 mm et long d'environ 80 mm, en reste à plus de 85 mm.
+
+## Persistance / offline (si applicable)
+
+| Flux | Stockage | Succès | Échec | Notes |
+|------|----------|--------|-------|-------|
+| Réglage Découpe | `settings.json` (EN-004, `SettingsCodec`) | `cutLayout: "silhouette"` relu tel quel | Valeur inconnue → défaut (règle `pick` existante) | — |
+| Combinaison invalide relue | `settings.json` | — | `silhouette` + `a3` / `tabloid` (fichier édité à la main) → `cutLayout` relu en `guillotine`, papier conservé | Le papier est le réglage principal de l'utilisateur (défaut A3) |
+
+## Critères d'acceptation
+
+- [ ] AC-1 : `PrintPlanner.grid(paper, bleed, layout: silhouette)` rend, pour A4 et Letter et **quel que soit `bleed`**, une grille paysage 4 × 2, `bleed = 0,625`, tuiles 64,25 × 89,25 jointives, `origin` du tableau de géométrie ; cartes espacées de 1,25 mm. Pour A3 et Tabloid : `ArgumentError`.
+- [ ] AC-2 : en Silhouette, chaque page recto porte les **5 rectangles pleins** des 3 repères (tableau de géométrie, par papier) dans un nouveau champ `PrintPage.registrationFills`, et **aucun** trait : `cutMarks` vide (ni traits de marge ni repères FT-057), `cornerMarks` et `cornerArcs` vides, quels que soient `cutMarks`, `cardMarks` et `bleed`. Aucun rectangle de repère ne recouvre une tuile.
+- [ ] AC-3 : chaque page recto porte un `PageText` `Gabarit Silhouette <nom>.studio3 · feuille <n>` (ligne de base `H − 7`, centré, 7 pt), `<n>` = rang de la feuille dans le PDF (1, 2, …).
+- [ ] AC-4 : recto-verso en Silhouette : pages verso miroir selon FT-055 / FT-056 (paysage bord long → lignes miroir, dos tournés de 180°), sans repère ni texte de gabarit, étiquette « Verso » inchangée ; sans image de dos, ordre et planches simple face de fin selon FT-015, ces dernières avec repères et texte.
+- [ ] AC-5 : `NativePdfWriter` peint chaque `registrationFills` en rectangle plein noir (`0 g … f`, isolé dans `q … Q`) et le texte du gabarit ; une page sans `registrationFills` est identique octet pour octet à avant.
+- [ ] AC-6 : `calibrationPlan` en Silhouette : 2 pages ; recto = repères + texte `Gabarit Silhouette <nom>.studio3 · calibrage` + contour de chaque carte (4 `CutSegment` par carte, sans doublon) ; verso = contours seulement, aux places miroir (même charnière qu'AC-4 ; recto-verso désactivé → charnière du bord long).
+- [ ] AC-7 : Cubit : `setCutLayout(silhouette)` sur A3 → papier A4, sur Tabloid → papier Letter, dans le même état émis ; `setPaper(a3 | tabloid)` en Silhouette → `cutLayout = guillotine`. Codec : `silhouette` aller-retour ; `silhouette` + `a3` / `tabloid` relu → `guillotine`, papier conservé.
+- [ ] AC-8 : desktop : segment « Silhouette » avec son tooltip ; en Silhouette, rangées Fond perdu, Traits de coupe, Traits aux cartes grisées (valeurs inchangées), `gridIndication` = `4 × 2 → 8 cartes par feuille · paysage`, note du groupe et note de lien du contrat UI.
+- [ ] AC-9 : mobile : option « Silhouette » dans la feuille Découpe, rangées Fond perdu et Traits aux cartes à opacité 0,4 et inertes, note du groupe du contrat UI.
+- [ ] AC-10 (essai réel, utilisateur) : un PDF A4 Silhouette imprimé à 100 % se découpe sur la Cameo 5 Alpha (machine « Cameo 5 » dans Studio) avec `a4-standard-v5.studio3` : lecture des repères réussie, coupe à moins de 0,5 mm du bord des cartes.
+
+## Cible de convergence
+
+### Architecture cible
+
+- `CutLayout.silhouette` est une découpe comme les autres : le planificateur
+  la porte de bout en bout ; les vues ne calculent rien.
+- Les constantes SCM (écart, inset, épaisseur, longueurs, noms de gabarit)
+  vivent ensemble dans le domaine (`silhouette_layout.dart`), avec la
+  référence du commit SCM.
+
+### Reliquats / dépréciations
+
+- `PageText` et `PageSwatch` disent « aucun sur un tirage » : la doc de
+  `PrintPage.texts` est corrigée (texte du gabarit en Silhouette).
+
+## Spécification technique
+
+### Fichiers impactés
+
+| AC | Couche | Fichier | Action |
+|----|--------|---------|--------|
+| AC-1 à AC-6 | Domaine | `lib/features/forge/domain/models/print_settings.dart` | `CutLayout.silhouette` |
+| AC-1 à AC-3 | Domaine | `lib/features/forge/domain/silhouette_layout.dart` | Nouveau : constantes SCM, `templateName(paper)`, `registrationFills(grid)` |
+| AC-1 à AC-4, AC-6 | Domaine | `lib/features/forge/domain/print_planner.dart` | `_silhouetteGrid` ; `plan` / `calibrationPlan` / `_page` : pas de traits ni FT-057 en Silhouette, repères et texte sur les rectos |
+| AC-2, AC-5 | Domaine | `lib/features/forge/domain/models/print_plan.dart` | `PrintPage.registrationFills` (`List<RectMm>`), `withSlots`, `props` ; doc `texts` |
+| AC-5 | Data | `lib/features/forge/data/pdf/native_pdf_writer.dart` | Peinture des `registrationFills` |
+| AC-7 | Domaine | `lib/features/forge/domain/settings_codec.dart` | Combinaison invalide → `guillotine` |
+| AC-7 | Présentation | `lib/features/forge/presentation/cubit/forge_cubit.dart` | `setCutLayout`, `setPaper` |
+| AC-8, AC-9 | Présentation | `lib/features/forge/presentation/formats.dart` | Libellé, tooltip, `printNote`, note de lien, note mobile |
+| AC-8 | Présentation | `lib/features/forge/presentation/widgets/settings_panel.dart` | `_greyed` des trois rangées, note de lien |
+| AC-9 | Présentation | `lib/features/forge/presentation/mobile/screens/mobile_settings_screen.dart` | `Opacity` des deux rangées, note |
+
+Vignettes (`image_page_renderer.dart`, FT-046) : **inchangées** ; elles ne
+dessinent aucun trait aujourd'hui, elles ne dessinent pas non plus les
+repères.
+
+## Précédents réutilisés
+
+| Mécanisme | Précédent (fichier:lignes) | Réutilisé tel quel / étendu / aucun |
+|-----------|----------------------------|--------------------------------------|
+| Découpe à grille imposée | `print_planner.dart` `_pressGrid` / `_pressBlock` (FT-058, l. 184-230) | Étendu : grille 4 × 2 paysage fixe, centrée sur les deux axes |
+| Valeur de `CutLayout` dans l'UI | FT-058 (segment desktop, feuille mobile) | Tel quel |
+| Rangée grisée selon un autre réglage | `settings_panel.dart` `_greyed` (FT-059, l. 322) ; mobile `Opacity` (l. 326) | Tel quel |
+| Miroir recto-verso | `print_planner.dart` `_duplex` (FT-055 / FT-056 / FT-015) | Tel quel |
+| Rectangle plein dans le PDF | `native_pdf_writer.dart` pastilles (FT-066, l. 213-229) | Étendu : noir, champ dédié |
+| Texte sur page | `PageText` (FT-060) | Tel quel |
+| Planche de calibrage | `calibrationPlan` (FT-057) | Étendu |
+| Règle croisée papier / découpe dans le Cubit | aucun précédent | Nouveau (AC-7), documenté ici |
+| Script de référence `proxyforge.py` | aucun (pas de PDF dans le script) | — |
+
+## Scénarios BDD de cadrage
+
+### Couche domaine
+
+```gherkin
+Feature: PrintPlanner — découpe Silhouette
+
+  Scenario: AC-1 - Grille A4 Silhouette
+    Given le papier A4, la découpe Silhouette et un fond perdu de 3 mm
+    When je calcule la grille
+    Then elle est paysage, 4 colonnes × 2 lignes, fond perdu 0,625 mm
+    And la première tuile est en (20 ; 15,75), la première carte en (20,625 ; 16,375)
+    And deux cartes voisines sont à 1,25 mm l'une de l'autre
+
+  Scenario: AC-1 - Grille Letter Silhouette
+    Given le papier Letter et la découpe Silhouette
+    When je calcule la grille
+    Then la première tuile est en (11,2 ; 18,7)
+
+  Scenario: AC-1 - A3 refusé
+    Given le papier A3 et la découpe Silhouette
+    When je calcule la grille
+    Then une ArgumentError est levée
+
+  Scenario: AC-2 - Repères au recto, aucun trait
+    Given un deck de 10 cartes, A4, Silhouette, traits « Les deux », traits aux cartes « Arrondis », recto-verso désactivé
+    When je planifie l'impression
+    Then chaque page porte les 5 rectangles des repères A4
+    And aucune page ne porte de trait de marge, de repère FT-057, de trait ou d'arc de coin
+    And aucun rectangle de repère ne recouvre une tuile
+
+  Scenario: AC-3 - Nom du gabarit
+    Given un deck de 10 cartes, A4, Silhouette, recto-verso désactivé
+    When je planifie l'impression
+    Then la page 1 porte « Gabarit Silhouette a4-standard-v5.studio3 · feuille 1 »
+    And la page 2 porte « … · feuille 2 »
+
+  Scenario: AC-4 - Recto-verso bord long
+    Given un deck de 8 cartes avec une image de dos, A4, Silhouette, bord long
+    When je planifie l'impression
+    Then la page verso n'a ni repère ni texte de gabarit et s'intitule « Verso »
+    And le dos de la carte (c, r) est en (c, 1 − r), tourné de 180°
+
+  Scenario: AC-6 - Planche de calibrage Silhouette
+    Given A4 et la découpe Silhouette
+    When je produis la planche de calibrage
+    Then le recto porte les repères, « Gabarit Silhouette a4-standard-v5.studio3 · calibrage » et 32 segments de contour
+    And le verso porte 32 segments de contour et aucun repère
+
+Feature: NativePdfWriter — repères Silhouette
+
+  Scenario: AC-5 - Rectangles pleins
+    Given une page avec deux registrationFills
+    When j'écris le PDF
+    Then le flux de la page contient deux rectangles « re » suivis de « f », en noir, dans q … Q
+
+  Scenario: AC-5 - Rien ne change sans repère
+    Given une page sans registrationFills
+    When j'écris le PDF
+    Then les octets sont identiques à ceux produits avant FT-081
+
+Feature: SettingsCodec — découpe Silhouette
+
+  Scenario: AC-7 - Aller-retour
+    Given des réglages A4 Silhouette
+    When je les encode puis les relis
+    Then la découpe est Silhouette
+
+  Scenario: AC-7 - Combinaison invalide
+    Given un fichier { paper: "a3", cutLayout: "silhouette" }
+    When je le relis
+    Then le papier est A3 et la découpe Massicot
+```
+
+### Couche présentation
+
+```gherkin
+Feature: ForgeCubit — papier et découpe Silhouette
+
+  Scenario: AC-7 - Silhouette depuis A3
+    Given le papier A3
+    When je choisis la découpe Silhouette
+    Then un seul état est émis, papier A4 et découpe Silhouette
+
+  Scenario: AC-7 - Silhouette depuis Tabloid
+    Given le papier Tabloid
+    When je choisis la découpe Silhouette
+    Then le papier est Letter
+
+  Scenario: AC-7 - A3 depuis Silhouette
+    Given le papier A4 et la découpe Silhouette
+    When je choisis le papier A3
+    Then le papier est A3 et la découpe Massicot
+
+Feature: Réglages desktop — Silhouette
+
+  Scenario: AC-8 - Segment et rangées grisées
+    Given les réglages en A4, Massicot
+    When je touche le segment « Silhouette »
+    Then la grille affichée est « 4 × 2 → 8 cartes par feuille · paysage »
+    And Fond perdu, Traits de coupe et Traits aux cartes sont grisées
+    And la note du groupe nomme « a4-standard-v5.studio3 » et la note de lien est visible
+
+  Scenario: AC-8 - Retour à Massicot
+    Given les réglages en Silhouette avec un fond perdu de 2 mm réglé avant
+    When je touche « Massicot »
+    Then le fond perdu affiché est 2 et les rangées ne sont plus grisées
+
+Feature: Réglages mobile — Silhouette
+
+  Scenario: AC-9 - Option et rangées inertes
+    Given les réglages mobile en A4
+    When j'ouvre Découpe et choisis « Silhouette »
+    Then la rangée Découpe affiche « Silhouette »
+    And Fond perdu et Traits aux cartes sont à opacité 0,4 et n'ouvrent pas de feuille
+```
+
+## Tests requis
+
+| Fichier lib impacté | Couche de test | Fichier de test | Cas minimum |
+|---------------------|----------------|-----------------|-------------|
+| `print_planner.dart`, `silhouette_layout.dart` | Domaine | `test/features/forge/domain/print_planner_silhouette_test.dart` | AC-1 (A4, Letter, A3, Tabloid, 4 fonds perdus), AC-2 (2 papiers, recouvrement), AC-3, AC-4 (bord long, bord court, sans dos), AC-6 |
+| `silhouette_layout.dart` | Domaine | idem | Valeurs SCM figées : noms de gabarit, longueurs 9,4 / 8,04, rectangles exacts |
+| `native_pdf_writer.dart` | Data | `test/features/forge/data/pdf/native_pdf_writer_test.dart` | AC-5 (rectangles, non-régression octets) |
+| `settings_codec.dart` | Domaine | `test/features/forge/domain/settings_codec_test.dart` | AC-7 (aller-retour, a3, tabloid) |
+| `forge_cubit.dart` | Présentation | `test/features/forge/presentation/cubit/forge_cubit_test.dart` | AC-7 (3 scénarios, un seul état émis) |
+| `formats.dart` | Présentation | `test/features/forge/presentation/formats_test.dart` | Libellé, tooltip, `printNote` (avec / sans recto-verso, A4 / Letter), `gridIndication` |
+| `settings_panel.dart` | Présentation | `test/features/forge/presentation/forge_page_test.dart` | AC-8 (2 scénarios) |
+| `mobile_settings_screen.dart` | Présentation | `test/features/forge/presentation/mobile/mobile_settings_test.dart` | AC-9 |
+
+## Matrice AC → BDD → unitaires → code → preuves
+
+| AC | Contrat UI | Scénarios BDD | Tests unitaires | Code | Preuves |
+|----|------------|---------------|-----------------|------|---------|
+| AC-1 | `gridIndication` | Grille A4, Letter, A3 refusé | `print_planner_silhouette_test` | `print_planner.dart`, `silhouette_layout.dart` | à coller (P6) |
+| AC-2 | — | Repères au recto, aucun trait | idem | `print_planner.dart`, `print_plan.dart` | à coller |
+| AC-3 | PDF recto | Nom du gabarit | idem | `print_planner.dart` | à coller |
+| AC-4 | — | Recto-verso bord long | idem | `print_planner.dart` | à coller |
+| AC-5 | — | Rectangles pleins ; rien ne change | `native_pdf_writer_test` | `native_pdf_writer.dart` | à coller |
+| AC-6 | — | Planche de calibrage | `print_planner_silhouette_test` | `print_planner.dart` | à coller |
+| AC-7 | Cubit | Silhouette depuis A3 / Tabloid ; A3 depuis Silhouette ; codec | `forge_cubit_test`, `settings_codec_test` | `forge_cubit.dart`, `settings_codec.dart` | à coller |
+| AC-8 | Desktop | Segment et rangées grisées ; retour à Massicot | `forge_page_test`, `formats_test` | `settings_panel.dart`, `formats.dart` | à coller |
+| AC-9 | Mobile | Option et rangées inertes | `mobile_settings_test` | `mobile_settings_screen.dart` | à coller |
+| AC-10 | — | — | essai réel | — | compte rendu utilisateur |
+
+## Journal de pivot
+
+| Date | Décision abandonnée | Nouvelle décision | Impacts resynchronisés |
+|------|---------------------|-------------------|------------------------|
+| 2026-11-06 | « Repères Silhouette » hors scope (FT-010 l. 334, FT-013 l. 123, FT-052 l. 305) | Planches compatibles SCM, 4 × 2, A4 / Letter (FT-081) | Ces specs restent en `done/` telles quelles ; celle-ci fait foi |
+| 2026-11-06 | Utiliser SCM seul (export ZIP → `create_pdf.py`) | Mise en page dans proxyforge, gabarits SCM | § Contexte |
+
+## Registre des dettes
+
+| Dette | Preuve de substitution | Plan de retour | Levée le |
+|-------|------------------------|----------------|----------|
+| Conformité aux `.studio3` non vérifiable automatiquement (format fermé) | Cotes reprises du code SCM et figées par tests ; AC-10 essai réel | Spec suivante si l'essai révèle un écart | |
+
+## Validation finale / preuves
+
+- [ ] `dart format .`
+- [ ] `flutter analyze`
+- [ ] `flutter test`
+- [x] Design canonique figé ou `N/A` (aucun écran nouveau, maquettes existantes citées)
+- [ ] QA exécutée
+
+### Tableau des verdicts QA
+
+| Date | Verdict | Points bloquants | HEAD attesté |
+|------|---------|------------------|--------------|
+| | | | |
+
+## Hors scope
+
+- Variante 3 × 3 « borderless » (9 cartes en A4, astuce du papier agrandi
+  de 13 mm dans Studio) : spec ultérieure.
+- A3, Tabloid (tapis 12 × 24) ; autres formats de cartes que 63 × 88.
+- Motif à 4 repères de la Cameo 5 Alpha.
+- Carte laissée vide près du repère bas gauche (`--skip` de SCM) ; correction
+  de décalage du verso (`offset_pdf.py`) ; découpe côté verso.
+- Gabarits `.studio3` embarqués ou copiés à côté du PDF ; ouverture d'URL
+  depuis l'app.
+- Repères dessinés dans les vignettes de l'Aperçu.
+
+## Artefacts temporaires
+
+- `refs/silhouette/` : non créé (aucun support de chantier).
+- `plans/silhouette/` : gitignored, jamais source de vérité.
