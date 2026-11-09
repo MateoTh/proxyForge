@@ -12,7 +12,7 @@ updated: 2026-11-09
 started: 2026-11-06
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P5
+phase: P6
 ---
 
 # FT-081 : Découpe Silhouette
@@ -219,17 +219,17 @@ texte, centré à 148,5 mm et long d'environ 80 mm, en reste à plus de 85 mm.
 
 ## Critères d'acceptation
 
-- [ ] AC-1 : `PrintPlanner.grid(paper, bleed, layout: silhouette)` rend, **quel que soit `bleed`**, `bleed = 0,625`, tuiles 64,25 × 89,25 jointives, cartes espacées de 1,25 mm : pour A4 et Letter, une grille paysage 4 × 2 à l'`origin` du tableau de géométrie (`SheetSplit.none`) ; pour A3 et Tabloid, une feuille portrait `SheetSplit.horizontal` de deux blocs 4 × 2 (16 cartes), chaque bloc à l'`origin` de son petit papier dans sa demi-feuille.
-- [ ] AC-2 : en Silhouette, chaque page recto porte les **5 rectangles pleins** des 3 repères (tableau de géométrie) **par (demi-)feuille** — 5 en A4 / Letter, 10 en A3 / Tabloid — dans un nouveau champ `PrintPage.registrationFills`. `cutMarks` ne contient que les 2 amorces du milieu en A3 / Tabloid, rien en A4 / Letter (ni traits de marge ni repères FT-057) ; `cornerMarks` et `cornerArcs` vides ; quels que soient `cutMarks`, `cardMarks` et `bleed`. Aucun rectangle de repère ne recouvre une tuile.
-- [ ] AC-3 : chaque page recto porte un `PageText` par (demi-)feuille, ligne de base à 7 mm du bas de la (demi-)feuille, centré, 7 pt : `Gabarit Silhouette <nom>.studio3 · feuille <n>` en A4 / Letter, `… · feuille <n> haut` et `… · feuille <n> bas` en A3 / Tabloid ; `<n>` = rang de la feuille imprimée (1, 2, …), `<nom>` = gabarit du petit papier.
-- [ ] AC-4 : recto-verso en Silhouette : pages verso miroir selon FT-055 / FT-056 (paysage bord long → lignes miroir, dos tournés de 180°), sans repère ni texte de gabarit, étiquette « Verso » inchangée ; sans image de dos, ordre et planches simple face de fin selon FT-015, ces dernières avec repères et texte.
-- [ ] AC-5 : `NativePdfWriter` peint chaque `registrationFills` en rectangle plein noir (`0 g … f`, isolé dans `q … Q`) et le texte du gabarit ; une page sans `registrationFills` est identique octet pour octet à avant.
-- [ ] AC-6 : `calibrationPlan` en Silhouette : 2 pages ; recto = repères + texte `Gabarit Silhouette <nom>.studio3 · calibrage` + contour de chaque carte (4 `CutSegment` par carte, sans doublon) ; verso = contours seulement, aux places miroir (même charnière qu'AC-4 ; recto-verso désactivé → charnière du bord long). A3 / Tabloid : par demi-feuille, `… · calibrage haut` / `… · calibrage bas`, amorces au recto seulement (recto 64 contours + 2 amorces, verso 64 contours).
-- [ ] AC-7 : A3 en recto-verso bord long (feuille portrait → charnière verticale, FT-055) : chaque dos reste dans la demi-feuille de son recto (colonnes miroir, lignes inchangées) ; codec : `silhouette` aller-retour sur A4 et sur A3 ; `setCutLayout(silhouette)` ne change aucun autre réglage.
-- [ ] AC-8 : desktop : segment « Silhouette » avec son tooltip ; en Silhouette, rangées Fond perdu, Traits de coupe, Traits aux cartes grisées (valeurs inchangées), `gridIndication` du contrat UI (A4 et A3), note du groupe et note de lien du contrat UI.
-- [ ] AC-9 : mobile : option « Silhouette » dans la feuille Découpe, rangées Fond perdu et Traits aux cartes à opacité 0,5 et inertes, note du groupe du contrat UI.
-- [ ] AC-11 : toutes découpes, feuilles de cartes : aucune page verso ne porte de `cutMarks`, `cornerMarks`, `cornerArcs` ni `registrationFills` ; en Massicot / Presse, les rectos portent les traits selon `CutMarks` (`front` / `none`) et les repères FT-057. La planche de calibrage Massicot / Presse garde les repères FT-057 sur ses deux pages, et ses traits de marge au recto selon `CutMarks`.
-- [ ] AC-12 : `CutMarks` n'a plus que `front` et `none` ; le codec relit `back` et `both` en `front` ; le segment desktop « Traits de coupe » affiche Recto / Aucun ; `printNote` et `cutMarksHelp` ne parlent plus du verso.
+- [x] AC-1 : `PrintPlanner.grid(paper, bleed, layout: silhouette)` rend, **quel que soit `bleed`**, `bleed = 0,625`, tuiles 64,25 × 89,25 jointives, cartes espacées de 1,25 mm : pour A4 et Letter, une grille paysage 4 × 2 à l'`origin` du tableau de géométrie (`SheetSplit.none`) ; pour A3 et Tabloid, une feuille portrait `SheetSplit.horizontal` de deux blocs 4 × 2 (16 cartes), chaque bloc à l'`origin` de son petit papier dans sa demi-feuille.
+- [x] AC-2 : en Silhouette, chaque page recto porte les **5 rectangles pleins** des 3 repères (tableau de géométrie) **par (demi-)feuille** — 5 en A4 / Letter, 10 en A3 / Tabloid — dans un nouveau champ `PrintPage.registrationFills`. `cutMarks` ne contient que les 2 amorces du milieu en A3 / Tabloid, rien en A4 / Letter (ni traits de marge ni repères FT-057) ; `cornerMarks` et `cornerArcs` vides ; quels que soient `cutMarks`, `cardMarks` et `bleed`. Aucun rectangle de repère ne recouvre une tuile.
+- [x] AC-3 : chaque page recto porte un `PageText` par (demi-)feuille, ligne de base à 7 mm du bas de la (demi-)feuille, centré, 7 pt : `Gabarit Silhouette <nom>.studio3 · feuille <n>` en A4 / Letter, `… · feuille <n> haut` et `… · feuille <n> bas` en A3 / Tabloid ; `<n>` = rang de la feuille imprimée (1, 2, …), `<nom>` = gabarit du petit papier.
+- [x] AC-4 : recto-verso en Silhouette : pages verso miroir selon FT-055 / FT-056 (paysage bord long → lignes miroir, dos tournés de 180°), sans repère ni texte de gabarit, étiquette « Verso » inchangée ; sans image de dos, ordre et planches simple face de fin selon FT-015, ces dernières avec repères et texte.
+- [x] AC-5 : `NativePdfWriter` peint chaque `registrationFills` en rectangle plein noir (`0 g … f`, isolé dans `q … Q`) et le texte du gabarit ; une page sans `registrationFills` est identique octet pour octet à avant.
+- [x] AC-6 : `calibrationPlan` en Silhouette : 2 pages ; recto = repères + texte `Gabarit Silhouette <nom>.studio3 · calibrage` + contour de chaque carte (4 `CutSegment` par carte, sans doublon) ; verso = contours seulement, aux places miroir (même charnière qu'AC-4 ; recto-verso désactivé → charnière du bord long). A3 / Tabloid : par demi-feuille, `… · calibrage haut` / `… · calibrage bas`, amorces au recto seulement (recto 64 contours + 2 amorces, verso 64 contours).
+- [x] AC-7 : A3 en recto-verso bord long (feuille portrait → charnière verticale, FT-055) : chaque dos reste dans la demi-feuille de son recto (colonnes miroir, lignes inchangées) ; codec : `silhouette` aller-retour sur A4 et sur A3 ; `setCutLayout(silhouette)` ne change aucun autre réglage.
+- [x] AC-8 : desktop : segment « Silhouette » avec son tooltip ; en Silhouette, rangées Fond perdu, Traits de coupe, Traits aux cartes grisées (valeurs inchangées), `gridIndication` du contrat UI (A4 et A3), note du groupe et note de lien du contrat UI.
+- [x] AC-9 : mobile : option « Silhouette » dans la feuille Découpe, rangées Fond perdu et Traits aux cartes à opacité 0,5 et inertes, note du groupe du contrat UI.
+- [x] AC-11 : toutes découpes, feuilles de cartes : aucune page verso ne porte de `cutMarks`, `cornerMarks`, `cornerArcs` ni `registrationFills` ; en Massicot / Presse, les rectos portent les traits selon `CutMarks` (`front` / `none`) et les repères FT-057. La planche de calibrage Massicot / Presse garde les repères FT-057 sur ses deux pages, et ses traits de marge au recto selon `CutMarks`.
+- [x] AC-12 : `CutMarks` n'a plus que `front` et `none` ; le codec relit `back` et `both` en `front` ; le segment desktop « Traits de coupe » affiche Recto / Aucun ; `printNote` et `cutMarksHelp` ne parlent plus du verso.
 - [ ] AC-10 (essai réel, utilisateur) : un PDF A3 Silhouette imprimé à 100 % puis coupé en deux par l'imprimeur donne deux A4 qui se découpent sur la Cameo 5 Alpha (machine « Cameo 5 » dans Studio) avec `a4-standard-v5.studio3` : lecture des repères réussie, coupe à moins de 0,5 mm du bord des cartes.
 
 ## Cible de convergence
@@ -450,17 +450,17 @@ Feature: Réglages mobile — Silhouette
 
 | AC | Contrat UI | Scénarios BDD | Tests unitaires | Code | Preuves |
 |----|------------|---------------|-----------------|------|---------|
-| AC-1 | `gridIndication` | Grille A4, Letter, A3 refusé | `print_planner_silhouette_test` | `print_planner.dart`, `silhouette_layout.dart` | à coller (P6) |
-| AC-2 | — | Repères au recto, aucun trait | idem | `print_planner.dart`, `print_plan.dart` | à coller |
-| AC-3 | PDF recto | Nom du gabarit | idem | `print_planner.dart` | à coller |
-| AC-4 | — | Recto-verso bord long | idem | `print_planner.dart` | à coller |
-| AC-5 | — | Rectangles pleins ; rien ne change | `native_pdf_writer_test` | `native_pdf_writer.dart` | à coller |
-| AC-6 | — | Planche de calibrage | `print_planner_silhouette_test` | `print_planner.dart` | à coller |
-| AC-7 | Cubit | A3 recto-verso bord long ; rien d'autre ne change ; aller-retour A4 / A3 | `print_planner_silhouette_test`, `forge_cubit_test`, `settings_codec_test` | `print_planner.dart` | à coller |
-| AC-8 | Desktop | Segment et rangées grisées ; retour à Massicot | `forge_page_test`, `formats_test` | `settings_panel.dart`, `formats.dart` | à coller |
-| AC-9 | Mobile | Option et rangées inertes | `mobile_settings_test` | `mobile_settings_screen.dart` | à coller |
-| AC-11 | — | Versos vierges ; calibrage | `print_planner_test`, `print_planner_silhouette_test` | `print_planner.dart` | à coller |
-| AC-12 | Desktop Traits de coupe | Ancien réglage « Les deux » | `settings_codec_test`, `formats_test`, `print_settings_test` | `print_settings.dart`, `formats.dart` | à coller |
+| AC-1 | `gridIndication` | Grille A4, Letter, A3 refusé | `print_planner_silhouette_test` | `print_planner.dart`, `silhouette_layout.dart` | `flutter test` vert (1114) |
+| AC-2 | — | Repères au recto, aucun trait | idem | `print_planner.dart`, `print_plan.dart` | `flutter test` vert (1114) |
+| AC-3 | PDF recto | Nom du gabarit | idem | `print_planner.dart` | `flutter test` vert (1114) |
+| AC-4 | — | Recto-verso bord long | idem | `print_planner.dart` | `flutter test` vert (1114) |
+| AC-5 | — | Rectangles pleins ; rien ne change | `native_pdf_writer_test` | `native_pdf_writer.dart` | `flutter test` vert (1114) |
+| AC-6 | — | Planche de calibrage | `print_planner_silhouette_test` | `print_planner.dart` | `flutter test` vert (1114) |
+| AC-7 | Cubit | A3 recto-verso bord long ; rien d'autre ne change ; aller-retour A4 / A3 | `print_planner_silhouette_test`, `forge_cubit_test`, `settings_codec_test` | `print_planner.dart` | `flutter test` vert (1114) |
+| AC-8 | Desktop | Segment et rangées grisées ; retour à Massicot | `forge_page_test`, `formats_test` | `settings_panel.dart`, `formats.dart` | `flutter test` vert (1114) |
+| AC-9 | Mobile | Option et rangées inertes | `mobile_settings_test` | `mobile_settings_screen.dart` | `flutter test` vert (1114) |
+| AC-11 | — | Versos vierges ; calibrage | `print_planner_test`, `print_planner_silhouette_test` | `print_planner.dart` | `flutter test` vert (1114) |
+| AC-12 | Desktop Traits de coupe | Ancien réglage « Les deux » | `settings_codec_test`, `formats_test`, `print_settings_test` | `print_settings.dart`, `formats.dart` | `flutter test` vert (1114) |
 | AC-10 | — | — | essai réel | — | compte rendu utilisateur |
 
 ## Journal de pivot
@@ -480,17 +480,47 @@ Feature: Réglages mobile — Silhouette
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
+- [x] `dart format .`
+- [x] `flutter analyze`
+- [x] `flutter test`
 - [x] Design canonique figé ou `N/A` (aucun écran nouveau, maquettes existantes citées)
-- [ ] QA exécutée
+- [x] QA exécutée (AC-10, essai réel sur la Cameo, reste à faire par l'utilisateur)
+
+Preuves du 2026-11-09, HEAD `1a1c456` + overview d'architecture :
+
+```text
+$ dart format .
+Formatted 357 files (0 changed) in 2.68 seconds.
+$ flutter analyze
+No issues found! (ran in 10.3s)
+$ flutter test
+00:36 +1114: All tests passed!
+$ flutter test test/features/forge/domain/print_planner_silhouette_test.dart
+00:00 +22: All tests passed!
+```
+
+- Suite : +1114 −0 sur ce passage. `AC-7 - Kill`
+  (`process_upscale_runner_test`) a échoué sur un passage précédent et
+  échoue aussi sans les changements de `lib/` (vérifié par `git stash`) :
+  intermittent préexistant, comme dans les QA de FT-069 et FT-079.
+- PDF réel (`plans/pdf-writer/real_pdf.dart`, cache Scryfall, A3
+  Silhouette) rendu en PNG : carré en haut à gauche, L en bas à gauche et
+  en haut à droite de chaque demi-feuille, amorces aux bords de la ligne de
+  coupe, « Gabarit Silhouette a4-standard-v5.studio3 · feuille 1 haut / bas ».
+- Écarts consignés : l'empreinte du PDF de référence FT-060
+  (`color_pdf_test`) est relevée à nouveau, 7929 → 7633 octets : les 8
+  repères d'angle FT-057 du verso disparaissent (8 traits de 37 octets),
+  rien d'autre. Avec deux PDF (FT-054), la numérotation « feuille n » suit
+  le tirage entier : le fichier `-recto` commence à la feuille qui suit la
+  section recto-verso. Script jetable `plans/pdf-writer/real_pdf.dart`
+  (gitignored) : la variante `CutMarks.both` remplacée par
+  `a3-silhouette`.
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-11-09 | GO (AC-1 à AC-9, AC-11, AC-12) | AC-10 : essai réel sur la Cameo 5 Alpha avec `a4-standard-v5.studio3`, à faire par l'utilisateur ; spec laissée dans `active/` jusque-là | `1a1c456` |
 
 ## Hors scope
 
