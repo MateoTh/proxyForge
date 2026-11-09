@@ -182,6 +182,52 @@ void main() {
       ]);
     });
 
+    test('FT-081 AC-8 - Silhouette label, tooltip, grid, notes', () {
+      expect(CutLayout.values.map(cutLayoutLabel), [
+        'Massicot',
+        'Presse',
+        'Silhouette',
+      ]);
+      expect(
+        cutLayoutTooltip(CutLayout.silhouette),
+        'Repères Silhouette, 4 × 2 par A4 ou Letter. La machine découpe avec '
+        'le gabarit SCM.',
+      );
+      const a4 = PrintSettings(
+        paper: PaperSize.a4,
+        cutLayout: CutLayout.silhouette,
+      );
+      expect(gridIndication(a4), '4 × 2 → 8 cartes par feuille · paysage');
+      expect(
+        gridIndication(a4.copyWith(paper: PaperSize.a3)),
+        '2 × (4 × 2) → 16 cartes par feuille · portrait',
+      );
+      expect(
+        printNote(a4),
+        'Bord long : retournement par le haut (calendrier), versos en miroir '
+        'haut/bas · Silhouette : repères au recto, gabarit '
+        'a4-standard-v5.studio3 (Silhouette Card Maker), machine « Cameo 5 » '
+        'dans Studio.',
+      );
+      expect(
+        printNote(a4.copyWith(paper: PaperSize.a3)),
+        'Bord long : retournement par le côté (livre), versos en miroir '
+        'gauche/droite · Silhouette : repères au recto, gabarit '
+        'a4-standard-v5.studio3 (Silhouette Card Maker), machine « Cameo 5 » '
+        'dans Studio.',
+      );
+      expect(
+        printNote(a4.copyWith(paper: PaperSize.letter, duplex: Duplex.off)),
+        'Silhouette : repères au recto, gabarit letter-standard-v6.studio3 '
+        '(Silhouette Card Maker), machine « Cameo 5 » dans Studio.',
+      );
+      expect(
+        silhouetteTemplatesNote,
+        'Gabarits : github.com/Alan-Cha/silhouette-card-maker, dossier '
+        'cutting_templates.',
+      );
+    });
+
     test('FT-058 AC-6 - gridIndication and hinge follow cutLayout', () {
       expect(cutLayoutLabel(CutLayout.guillotine), 'Massicot');
       expect(cutLayoutLabel(CutLayout.press), 'Presse');
@@ -338,13 +384,9 @@ void main() {
     });
   });
 
-  test('cutMarksLabel (FT-012, pivot 2026-09-09)', () {
-    expect(CutMarks.values.map(cutMarksLabel), [
-      'Recto',
-      'Verso',
-      'Les deux',
-      'Aucun',
-    ]);
+  test('cutMarksLabel (FT-012, pivot 2026-09-09, FT-081)', () {
+    expect(CutMarks.values.map(cutMarksLabel), ['Recto', 'Aucun']);
+    expect(cutMarksHelp, 'Recto : on découpe côté image.');
   });
 
   group('Section Jetons (FT-022 temps 2)', () {
@@ -398,24 +440,22 @@ void main() {
           printNote(a3),
           'Bord long : retournement par le haut (calendrier), versos en '
           'miroir haut/bas · Recto : on découpe côté image.'
-          ' · Repères d’angle sur les deux faces.',
+          ' · Repères d’angle au recto.',
         );
         expect(
-          printNote(
-            a3.copyWith(duplex: Duplex.shortEdge, cutMarks: CutMarks.back),
-          ),
+          printNote(a3.copyWith(duplex: Duplex.shortEdge)),
           'Bord court : retournement par le côté (livre), versos en miroir '
-          'gauche/droite · Verso : recto propre, on découpe côté dos.'
-          ' · Repères d’angle sur les deux faces.',
+          'gauche/droite · Recto : on découpe côté image.'
+          ' · Repères d’angle au recto.',
         );
 
         // A4 à 1 mm : portrait, le bord long est le bord gauche/droite.
         const a4 = PrintSettings(paper: PaperSize.a4);
         expect(
-          printNote(a4.copyWith(cutMarks: CutMarks.both)),
+          printNote(a4),
           'Bord long : retournement par le côté (livre), versos en miroir '
-          'gauche/droite · Les deux : traits sur chaque face.'
-          ' · Repères d’angle sur les deux faces.',
+          'gauche/droite · Recto : on découpe côté image.'
+          ' · Repères d’angle au recto.',
         );
         expect(
           printNote(
@@ -423,7 +463,7 @@ void main() {
           ),
           'Bord court : retournement par le haut (calendrier), versos en '
           'miroir haut/bas · Aucun trait de coupe.'
-          ' · Repères d’angle sur les deux faces.',
+          ' · Repères d’angle au recto.',
         );
         expect(
           printNote(a4.copyWith(duplex: Duplex.off)),

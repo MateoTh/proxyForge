@@ -32,6 +32,20 @@ void main() {
       expect(s.copyWith(cardMarks: CardMarks.none), isNot(s));
     });
 
+    test('FT-081 AC-12 - cut marks: front or none, never on the back', () {
+      expect(CutMarks.values, [CutMarks.front, CutMarks.none]);
+      expect(CutMarks.front.onFront, isTrue);
+      expect(CutMarks.none.onFront, isFalse);
+    });
+
+    test('FT-081 - three cut layouts, Silhouette last', () {
+      expect(CutLayout.values, [
+        CutLayout.guillotine,
+        CutLayout.press,
+        CutLayout.silhouette,
+      ]);
+    });
+
     test('FT-058 AC-6 - copyWith propagates cutLayout', () {
       const s = PrintSettings();
       expect(s.copyWith(cutLayout: CutLayout.press).cutLayout, CutLayout.press);

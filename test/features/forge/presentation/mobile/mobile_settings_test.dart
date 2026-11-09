@@ -183,6 +183,56 @@ void main() {
       verify(() => cubit.setCutLayout(CutLayout.press)).called(1);
     });
 
+    testWidgets('FT-081 AC-9 - Silhouette option, inert mark rows, notes', (
+      tester,
+    ) async {
+      final cubit = await _pump(tester, _open);
+      await tester.tap(find.byKey(MobileKeys.rowCutLayout));
+      await _settle(tester);
+      expect(
+        find.byKey(MobileKeys.cutLayoutOption(CutLayout.silhouette)),
+        findsOneWidget,
+      );
+      await tester.tap(
+        find.byKey(MobileKeys.cutLayoutOption(CutLayout.silhouette)),
+      );
+      await _settle(tester);
+      verify(() => cubit.setCutLayout(CutLayout.silhouette)).called(1);
+
+      final silhouette = await _pump(
+        tester,
+        _open.copyWith(
+          settings: _settings.copyWith(
+            print: _settings.print.copyWith(cutLayout: CutLayout.silhouette),
+          ),
+        ),
+      );
+      expect(find.text(cutLayoutLabel(CutLayout.silhouette)), findsOneWidget);
+      expect(find.text(cutLayoutTooltip(CutLayout.silhouette)), findsOneWidget);
+      expect(find.text(silhouetteTemplatesNote), findsOneWidget);
+      for (final row in [MobileKeys.rowBleed, MobileKeys.rowCardMarks]) {
+        expect(
+          tester
+              .widget<Opacity>(
+                find
+                    .ancestor(
+                      of: find.byKey(row),
+                      matching: find.byType(Opacity),
+                    )
+                    .first,
+              )
+              .opacity,
+          0.5,
+          reason: '$row',
+        );
+        await tester.tap(find.byKey(row), warnIfMissed: false);
+        await _settle(tester);
+      }
+      expect(find.byKey(MobileKeys.bleedOption(Bleed.mm2)), findsNothing);
+      verifyNever(() => silhouette.setBleed(any()));
+      verifyNever(() => silhouette.setCardMarks(any()));
+    });
+
     testWidgets(
       'FT-059 AC-5 - Traits aux cartes row opens a sheet and picks Arrondis',
       (tester) async {

@@ -87,7 +87,7 @@ void main() {
         paper: PaperSize.a4,
         bleed: bleed,
         duplex: duplex,
-        cutMarks: CutMarks.back,
+        cutMarks: CutMarks.front,
         backImagePath: backImage ?? backJpg,
       ),
     );
@@ -123,23 +123,19 @@ void main() {
     expect(count(text, RegExp(r' Do\b')), 6);
     expect(count(text, RegExp(r' re\nf\b')), 6);
     expect(count(text, '(Verso) Tj'), 1);
-    // Traits de coupe au verso seulement : A4 1 mm 3 × 3 → 12 + 12 segments
-    // de marge, plus les traits de coin intérieurs (FT-013) : 3 cartes × 8,
-    // tracés deux fois (halo blanc puis noir) → 24 + 48.
-    // FT-057 : le recto, jusqu'ici vierge, porte les 4 repères d'angle de la
-    // feuille (8 segments) — ils sont sur toutes les pages, toujours.
-    expect(count(text, RegExp(r' l\nS\b')), 80);
-    expect(count(text, '\n1 G\n'), 1, reason: 'halo blanc, page verso');
+    // Traits de coupe au recto seulement : A4 1 mm 3 × 3 → 12 + 12 segments
+    // de marge (les 4 repères d'angle FT-057 en font partie), plus les traits
+    // de coin (FT-013) : 3 cartes × 8, tracés deux fois (halo blanc puis
+    // noir) → 24 + 48. FT-081 : le verso ne porte plus aucun trait.
+    expect(count(text, RegExp(r' l\nS\b')), 72);
+    expect(count(text, '\n1 G\n'), 1, reason: 'halo blanc, page recto');
     expect(count(text, '\n0.500 w\n'), 1, reason: 'FT-052 : halo 0,5 pt');
+    expect(count(text, '\n0.250 w\n'), 2, reason: 'marges puis coins du recto');
+    final draws = RegExp(r' Do\n').allMatches(text).toList();
     expect(
-      count(text, '\n0.250 w\n'),
-      3,
-      reason: 'repères du recto (FT-057), puis marges et coins du verso',
-    );
-    expect(
-      text.lastIndexOf(' Do\n'),
+      draws[2].start,
       lessThan(text.indexOf('\n1 G\n')),
-      reason: 'les coins passent au-dessus des images',
+      reason: 'les coins passent au-dessus des images du recto',
     );
     expect(text, contains('/BaseFont /Helvetica'));
     expect(text, contains('/MediaBox [0 0 595.276 841.890]'));
@@ -249,7 +245,7 @@ void main() {
     // Tuiles de fond perdu et emplacements : inchangés.
     expect(count(text, RegExp(r' re\nf\b')), 6);
     expect(count(text, RegExp(r' Do\b')), 6);
-    expect(count(text, RegExp(r' l\nS\b')), 80);
+    expect(count(text, RegExp(r' l\nS\b')), 72);
   });
 
   test(
@@ -260,7 +256,6 @@ void main() {
         paper: PaperSize.a3,
         bleed: Bleed.mm1,
         duplex: Duplex.longEdge,
-        cutMarks: CutMarks.back,
       );
       final plan = const PrintPlanner().calibrationPlan(settings);
 
@@ -401,4 +396,92 @@ void main() {
       expect(core, greaterThan(halo));
     },
   );
+
+  group('FT-081 AC-5 - Repères Silhouette', () {
+    test(
+      'Chaque rectangle est peint en noir plein, isolé dans q … Q',
+      () async {
+        final out = p.join(dir.path, 'silhouette.pdf');
+        final grid = PrintPlanner.grid(
+          PaperSize.a4,
+          Bleed.mm1,
+          layout: CutLayout.silhouette,
+        );
+        await const NativePdfWriter().write(
+          pdfPath: out,
+          plan: PrintPlan(
+            grid: grid,
+            cardCount: 0,
+            pages: [
+              PrintPage(
+                side: PageSide.front,
+                slots: const [],
+                cutMarks: const [],
+                registrationFills: const [
+                  RectMm(9.5, 9.5, 6, 6),
+                  RectMm(9.5, 199.5, 9.9, 1),
+                ],
+              ),
+            ],
+          ),
+        );
+        final text = latin1.decode(File(out).readAsBytesSync());
+        // Page paysage haute de 210 mm : y PDF = (210 − bas) × 72 / 25,4.
+        expect(
+          text,
+          contains(
+            'q\n0 g\n'
+            '26.929 551.339 17.008 17.008 re\nf\n'
+            '26.929 26.929 28.063 2.835 re\nf\n'
+            'Q',
+          ),
+        );
+        expect(text, contains('/MediaBox [0 0 841.890 595.276]'));
+      },
+    );
+
+    test('Une page sans repère ne peint aucun noir plein', () async {
+      final out = p.join(dir.path, 'deck.pdf');
+      await const NativePdfWriter().write(pdfPath: out, plan: plan());
+      final text = latin1.decode(File(out).readAsBytesSync());
+      expect(text, isNot(contains('\n0 g\n')));
+    });
+
+    test('Le nom du gabarit est écrit sur le recto', () async {
+      final out = p.join(dir.path, 'silhouette.pdf');
+      final bolt = ResolvedCard(
+        key: const CardKey('2ed-162'),
+        name: 'Lightning Bolt',
+        faces: [face(FaceSide.front)],
+      );
+      await const NativePdfWriter().write(
+        pdfPath: out,
+        plan: const PrintPlanner().plan(
+          entries: const [
+            DeckEntry(
+              qty: 1,
+              name: 'Lightning Bolt',
+              setCode: '2ed',
+              number: '162',
+            ),
+          ],
+          resolved: {bolt.key: bolt},
+          images: {(bolt.key, FaceSide.front): frontPng},
+          settings: const PrintSettings(
+            paper: PaperSize.a4,
+            duplex: Duplex.off,
+            cutLayout: CutLayout.silhouette,
+          ),
+        ),
+      );
+      final text = latin1.decode(File(out).readAsBytesSync());
+      expect(text, contains('a4-standard-v5.studio3'));
+      expect(
+        count(text, RegExp(r' re\nf\b')),
+        6,
+        reason: '1 tuile + 5 repères',
+      );
+      expect(count(text, RegExp(r' l\nS\b')), 0, reason: 'aucun trait');
+    });
+  });
 }

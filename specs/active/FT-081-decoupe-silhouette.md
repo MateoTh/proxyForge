@@ -8,11 +8,11 @@ assigned_agent: "claude"
 depends_on: [FT-057, FT-058]
 evolves: "FT-010, FT-013, FT-052 (repères Silhouette, hors scope jusqu'ici) ; FT-010 / FT-052 / FT-057 (traits au verso retirés)"
 created: 2026-11-06
-updated: 2026-11-06
+updated: 2026-11-09
 started: 2026-11-06
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P3
 ---
 
 # FT-081 : Découpe Silhouette
@@ -86,7 +86,7 @@ carte).
 | Flux / écran | Breakpoint | Référence retenue | Usage autorisé |
 |--------------|------------|-------------------|----------------|
 | Réglages · Deck · Impression | desktop | `refs/reglages-v2/maquette/proxyforge-reglages-v2.dc.html` | `ForgeSegmented<CutLayout>` à 3 valeurs, `Tooltip` par segment, `_greyed` sur Fond perdu / Traits de coupe / Traits aux cartes, `_Note` |
-| Réglages mobile · IMPRESSION | mobile | `refs/mobile/proxyforge-mobile.html` | `MobileNavRow` + `showMobileOptionSheet` (3 options), `Opacity` + `onTap: null` sur Fond perdu / Traits aux cartes, note du groupe |
+| Réglages mobile · IMPRESSION | mobile | `refs/mobile/proxyforge-mobile.html` | `MobileNavRow` + `showMobileOptionSheet` (3 options), `Opacity` + `IgnorePointer` sur Fond perdu / Traits aux cartes, note du groupe |
 
 ## Contrat UI / copy / responsive (si UI)
 
@@ -101,7 +101,7 @@ carte).
 | Desktop note du groupe (Silhouette) | `<duplexPart> · Silhouette : repères au recto, gabarit <nom>.studio3 (Silhouette Card Maker), machine « Cameo 5 » dans Studio.` ; sans recto-verso : `Silhouette : repères au recto, gabarit <nom>.studio3 (Silhouette Card Maker), machine « Cameo 5 » dans Studio.` | Dernière ligne du groupe | `printNote(print)` | — | `<nom>` = `a4-standard-v5` ou `letter-standard-v6` ; remplace la partie traits et `registrationMarksNote` |
 | Desktop note de lien | `Gabarits : github.com/Alan-Cha/silhouette-card-maker, dossier cutting_templates.` | Sous la note du groupe, en Silhouette seulement | `_Note` | — | Texte simple, pas de lien cliquable (aucune ouverture d'URL dans l'app) |
 | Mobile Découpe | Feuille « Découpe », options Massicot / Presse / Silhouette ; valeur de la rangée = libellé | Inchangé | `MobileNavRow`, `SheetOption` | — | `MobileKeys.cutLayoutOption(silhouette)` |
-| Mobile rangées grisées | Fond perdu, Traits aux cartes : `Opacity` 0,4 et `onTap: null` en Silhouette | Ordre inchangé | `MobileNavRow` | — | Même opacité que le bloc dos de carte |
+| Mobile rangées grisées | Fond perdu, Traits aux cartes : `Opacity` 0,5 et `IgnorePointer` en Silhouette | Ordre inchangé | `MobileNavRow` | — | Même opacité que le bloc dos de carte |
 | Mobile note du groupe | Tooltip Silhouette, puis `duplexNote`, puis la note de lien | Fin du groupe | note existante | — | Motif FT-058 |
 | PDF, recto | A4 / Letter : `Gabarit Silhouette <nom>.studio3 · feuille <n>` ; A3 / Tabloid, une ligne par demi-feuille : `… · feuille <n> haut` et `… · feuille <n> bas` | Marge basse de chaque (demi-)feuille, centré | `PageText` | — | Helvetica 7 pt, noir ; `<n>` = rang de la feuille imprimée, à partir de 1 |
 | Cubit | `setCutLayout` (existant) | — | `ForgeCubit` | desktop + mobile | Aucune règle croisée : tous les papiers acceptent Silhouette |
@@ -224,10 +224,10 @@ texte, centré à 148,5 mm et long d'environ 80 mm, en reste à plus de 85 mm.
 - [ ] AC-3 : chaque page recto porte un `PageText` par (demi-)feuille, ligne de base à 7 mm du bas de la (demi-)feuille, centré, 7 pt : `Gabarit Silhouette <nom>.studio3 · feuille <n>` en A4 / Letter, `… · feuille <n> haut` et `… · feuille <n> bas` en A3 / Tabloid ; `<n>` = rang de la feuille imprimée (1, 2, …), `<nom>` = gabarit du petit papier.
 - [ ] AC-4 : recto-verso en Silhouette : pages verso miroir selon FT-055 / FT-056 (paysage bord long → lignes miroir, dos tournés de 180°), sans repère ni texte de gabarit, étiquette « Verso » inchangée ; sans image de dos, ordre et planches simple face de fin selon FT-015, ces dernières avec repères et texte.
 - [ ] AC-5 : `NativePdfWriter` peint chaque `registrationFills` en rectangle plein noir (`0 g … f`, isolé dans `q … Q`) et le texte du gabarit ; une page sans `registrationFills` est identique octet pour octet à avant.
-- [ ] AC-6 : `calibrationPlan` en Silhouette : 2 pages ; recto = repères + texte `Gabarit Silhouette <nom>.studio3 · calibrage` + contour de chaque carte (4 `CutSegment` par carte, sans doublon) ; verso = contours seulement, aux places miroir (même charnière qu'AC-4 ; recto-verso désactivé → charnière du bord long).
+- [ ] AC-6 : `calibrationPlan` en Silhouette : 2 pages ; recto = repères + texte `Gabarit Silhouette <nom>.studio3 · calibrage` + contour de chaque carte (4 `CutSegment` par carte, sans doublon) ; verso = contours seulement, aux places miroir (même charnière qu'AC-4 ; recto-verso désactivé → charnière du bord long). A3 / Tabloid : par demi-feuille, `… · calibrage haut` / `… · calibrage bas`, amorces au recto seulement (recto 64 contours + 2 amorces, verso 64 contours).
 - [ ] AC-7 : A3 en recto-verso bord long (feuille portrait → charnière verticale, FT-055) : chaque dos reste dans la demi-feuille de son recto (colonnes miroir, lignes inchangées) ; codec : `silhouette` aller-retour sur A4 et sur A3 ; `setCutLayout(silhouette)` ne change aucun autre réglage.
 - [ ] AC-8 : desktop : segment « Silhouette » avec son tooltip ; en Silhouette, rangées Fond perdu, Traits de coupe, Traits aux cartes grisées (valeurs inchangées), `gridIndication` du contrat UI (A4 et A3), note du groupe et note de lien du contrat UI.
-- [ ] AC-9 : mobile : option « Silhouette » dans la feuille Découpe, rangées Fond perdu et Traits aux cartes à opacité 0,4 et inertes, note du groupe du contrat UI.
+- [ ] AC-9 : mobile : option « Silhouette » dans la feuille Découpe, rangées Fond perdu et Traits aux cartes à opacité 0,5 et inertes, note du groupe du contrat UI.
 - [ ] AC-11 : toutes découpes, feuilles de cartes : aucune page verso ne porte de `cutMarks`, `cornerMarks`, `cornerArcs` ni `registrationFills` ; en Massicot / Presse, les rectos portent les traits selon `CutMarks` (`front` / `none`) et les repères FT-057. La planche de calibrage Massicot / Presse garde les repères FT-057 sur ses deux pages, et ses traits de marge au recto selon `CutMarks`.
 - [ ] AC-12 : `CutMarks` n'a plus que `front` et `none` ; le codec relit `back` et `both` en `front` ; le segment desktop « Traits de coupe » affiche Recto / Aucun ; `printNote` et `cutMarksHelp` ne parlent plus du verso.
 - [ ] AC-10 (essai réel, utilisateur) : un PDF A3 Silhouette imprimé à 100 % puis coupé en deux par l'imprimeur donne deux A4 qui se découpent sur la Cameo 5 Alpha (machine « Cameo 5 » dans Studio) avec `a4-standard-v5.studio3` : lecture des repères réussie, coupe à moins de 0,5 mm du bord des cartes.
@@ -429,7 +429,7 @@ Feature: Réglages mobile — Silhouette
     Given les réglages mobile en A4
     When j'ouvre Découpe et choisis « Silhouette »
     Then la rangée Découpe affiche « Silhouette »
-    And Fond perdu et Traits aux cartes sont à opacité 0,4 et n'ouvrent pas de feuille
+    And Fond perdu et Traits aux cartes sont à opacité 0,5 et n'ouvrent pas de feuille
 ```
 
 ## Tests requis

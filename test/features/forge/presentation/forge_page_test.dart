@@ -30,6 +30,7 @@ import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
 import 'package:proxyforge/app/app_info.dart';
 import 'package:proxyforge/features/forge/domain/models/pdf_document.dart';
+import 'package:proxyforge/features/forge/presentation/formats.dart';
 import 'package:proxyforge/features/forge/presentation/forge_keys.dart';
 import 'package:proxyforge/features/forge/presentation/forge_page.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_colors.dart';
@@ -897,6 +898,7 @@ void main() {
       'Découpe',
       'Massicot',
       'Presse',
+      'Silhouette',
       '0',
       '1',
       '2',
@@ -908,13 +910,12 @@ void main() {
       'court',
       'Traits de coupe',
       'Recto',
-      'Verso',
       'Traits aux cartes',
       'Droits',
       'Arrondis',
       'Bord long : retournement par le haut (calendrier), versos en miroir '
           'haut/bas · Recto : on découpe côté image.'
-          ' · Repères d’angle sur les deux faces.',
+          ' · Repères d’angle au recto.',
       'Planche de calibrage',
       'Feuille d’essai recto-verso, sans carte : à imprimer pour caler la '
           'machine.',
@@ -928,8 +929,10 @@ void main() {
     ]) {
       expect(find.text(copy), findsOneWidget, reason: copy);
     }
-    // « Les deux » : segment de Sortie (ZIP + PDF) et de Traits de coupe.
-    expect(find.text('Les deux'), findsNWidgets(2));
+    // « Les deux » : segment de Sortie (ZIP + PDF) seulement (FT-081 : plus
+    // de traits au verso).
+    expect(find.text('Les deux'), findsOneWidget);
+    expect(find.text('Verso'), findsNothing);
     // « Aucun » : Traits de coupe et Traits aux cartes (FT-059).
     expect(find.text('Aucun'), findsNWidgets(2));
     for (final copy in [
@@ -1051,6 +1054,86 @@ void main() {
         find.text('2 × (4 × 2) → 16 cartes par feuille · portrait'),
         findsOneWidget,
       );
+    });
+
+    group('FT-081 AC-8 - Découpe Silhouette', () {
+      bool greyed(WidgetTester tester, Object value) => find
+          .ancestor(
+            of: find.byKey(ForgeKeys.segment(value)),
+            matching: find.byType(IgnorePointer),
+          )
+          .evaluate()
+          .any((e) => (e.widget as IgnorePointer).ignoring);
+
+      Future<void> tapSegment(WidgetTester tester, Object value) async {
+        await tester.ensureVisible(find.byKey(ForgeKeys.segment(value)));
+        await tester.pump();
+        await tester.tap(find.byKey(ForgeKeys.segment(value)));
+        await tester.pump();
+      }
+
+      testWidgets('Silhouette greys the mark rows and names the template', (
+        tester,
+      ) async {
+        final h = ForgeHarness();
+        final cubit = await openSettings(tester, h);
+
+        expect(
+          find.byTooltip(
+            'Repères Silhouette, 4 × 2 par A4 ou Letter. La machine découpe '
+            'avec le gabarit SCM.',
+          ),
+          findsOneWidget,
+        );
+        expect(find.text(silhouetteTemplatesNote), findsNothing);
+        await tapSegment(tester, CutLayout.silhouette);
+        expect(cubit.state.settings.print.cutLayout, CutLayout.silhouette);
+        expect(cubit.state.settings.print.paper, PaperSize.a3);
+        expect(
+          find.text('2 × (4 × 2) → 16 cartes par feuille · portrait'),
+          findsOneWidget,
+        );
+        for (final value in <Object>[
+          Bleed.mm1,
+          CutMarks.front,
+          CardMarks.straight,
+        ]) {
+          expect(greyed(tester, value), isTrue, reason: '$value');
+        }
+        expect(greyed(tester, Duplex.longEdge), isFalse);
+        expect(
+          find.text(
+            'Bord long : retournement par le côté (livre), versos en miroir '
+            'gauche/droite · Silhouette : repères au recto, gabarit '
+            'a4-standard-v5.studio3 (Silhouette Card Maker), machine '
+            '« Cameo 5 » dans Studio.',
+          ),
+          findsOneWidget,
+        );
+        expect(find.text(silhouetteTemplatesNote), findsOneWidget);
+      });
+
+      testWidgets('Back to Massicot restores the rows and their values', (
+        tester,
+      ) async {
+        final h = ForgeHarness();
+        final cubit = await openSettings(tester, h);
+
+        await tapSegment(tester, Bleed.mm2);
+        await tapSegment(tester, CutLayout.silhouette);
+        expect(cubit.state.settings.print.bleed, Bleed.mm2);
+        await tapSegment(tester, CutLayout.guillotine);
+        expect(cubit.state.settings.print.bleed, Bleed.mm2);
+        expect(
+          tester
+              .widget<ForgeSegmented<Bleed>>(find.byType(ForgeSegmented<Bleed>))
+              .selected,
+          Bleed.mm2,
+        );
+        expect(greyed(tester, Bleed.mm1), isFalse);
+        expect(greyed(tester, CutMarks.front), isFalse);
+        expect(find.text(silhouetteTemplatesNote), findsNothing);
+      });
     });
 
     testWidgets(

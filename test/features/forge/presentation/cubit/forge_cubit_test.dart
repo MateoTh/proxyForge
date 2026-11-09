@@ -988,7 +988,7 @@ void main() {
         ..setPaper(PaperSize.letter)
         ..setBleed(Bleed.none)
         ..setDuplex(Duplex.shortEdge)
-        ..setCutMarks(CutMarks.both)
+        ..setCutMarks(CutMarks.none)
         ..setCutLayout(CutLayout.press)
         ..setCardMarks(CardMarks.rounded),
       verify: (c) {
@@ -998,12 +998,39 @@ void main() {
             paper: PaperSize.letter,
             bleed: Bleed.none,
             duplex: Duplex.shortEdge,
-            cutMarks: CutMarks.both,
+            cutMarks: CutMarks.none,
             cutLayout: CutLayout.press,
             cardMarks: CardMarks.rounded,
           ),
         );
       },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'FT-081 AC-7 - Choosing Silhouette changes nothing else',
+      build: () => h.build(),
+      seed: () => h.build().state.copyWith(
+        settings: h.build().state.settings.copyWith(
+          print: const PrintSettings(
+            paper: PaperSize.a3,
+            bleed: Bleed.mm2,
+            cutMarks: CutMarks.none,
+          ),
+        ),
+      ),
+      act: (c) => c.setCutLayout(CutLayout.silhouette),
+      expect: () => [
+        isA<ForgeState>().having(
+          (s) => s.settings.print,
+          'print',
+          const PrintSettings(
+            paper: PaperSize.a3,
+            bleed: Bleed.mm2,
+            cutMarks: CutMarks.none,
+            cutLayout: CutLayout.silhouette,
+          ),
+        ),
+      ],
     );
 
     blocTest<ForgeCubit, ForgeState>(
