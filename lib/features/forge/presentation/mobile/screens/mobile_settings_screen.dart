@@ -135,6 +135,9 @@ class _MobileSettingsScreenState extends State<MobileSettingsScreen> {
     final c = ForgeColors.of(context);
     final print = widget.state.settings.print;
     final duplexOn = print.duplex != Duplex.off;
+    // FT-081 : en Silhouette, fond perdu et traits aux cartes ne
+    // s'appliquent pas — rangées atténuées et inertes, comme le dos.
+    final silhouette = print.cutLayout == CutLayout.silhouette;
     final language = widget.state.settings.preferredLanguage;
     return [
       // FT-079 : la langue des cartes, en tête (maquette G1).
@@ -191,24 +194,27 @@ class _MobileSettingsScreenState extends State<MobileSettingsScreen> {
                   onSelect: widget.onPaper,
                 ),
               ),
-              MobileNavRow(
-                key: MobileKeys.rowBleed,
-                icon: ForgeIcons.card,
-                label: bleedRowLabel,
-                value: bleedValueLabel(print.bleed),
-                onTap: () => showMobileOptionSheet<Bleed>(
-                  context,
-                  title: bleedRowLabel,
-                  selected: print.bleed,
-                  options: [
-                    for (final b in Bleed.values)
-                      SheetOption(
-                        b,
-                        bleedValueLabel(b),
-                        key: MobileKeys.bleedOption(b),
-                      ),
-                  ],
-                  onSelect: widget.onBleed,
+              _inert(
+                silhouette,
+                MobileNavRow(
+                  key: MobileKeys.rowBleed,
+                  icon: ForgeIcons.card,
+                  label: bleedRowLabel,
+                  value: bleedValueLabel(print.bleed),
+                  onTap: () => showMobileOptionSheet<Bleed>(
+                    context,
+                    title: bleedRowLabel,
+                    selected: print.bleed,
+                    options: [
+                      for (final b in Bleed.values)
+                        SheetOption(
+                          b,
+                          bleedValueLabel(b),
+                          key: MobileKeys.bleedOption(b),
+                        ),
+                    ],
+                    onSelect: widget.onBleed,
+                  ),
                 ),
               ),
               MobileNavRow(
@@ -231,24 +237,27 @@ class _MobileSettingsScreenState extends State<MobileSettingsScreen> {
                   onSelect: widget.onCutLayout,
                 ),
               ),
-              MobileNavRow(
-                key: MobileKeys.rowCardMarks,
-                icon: ForgeIcons.card,
-                label: cardMarksRowLabel,
-                value: cardMarksLabel(print.cardMarks),
-                onTap: () => showMobileOptionSheet<CardMarks>(
-                  context,
-                  title: cardMarksRowLabel,
-                  selected: print.cardMarks,
-                  options: [
-                    for (final m in CardMarks.values)
-                      SheetOption(
-                        m,
-                        cardMarksLabel(m),
-                        key: MobileKeys.cardMarksOption(m),
-                      ),
-                  ],
-                  onSelect: widget.onCardMarks,
+              _inert(
+                silhouette,
+                MobileNavRow(
+                  key: MobileKeys.rowCardMarks,
+                  icon: ForgeIcons.card,
+                  label: cardMarksRowLabel,
+                  value: cardMarksLabel(print.cardMarks),
+                  onTap: () => showMobileOptionSheet<CardMarks>(
+                    context,
+                    title: cardMarksRowLabel,
+                    selected: print.cardMarks,
+                    options: [
+                      for (final m in CardMarks.values)
+                        SheetOption(
+                          m,
+                          cardMarksLabel(m),
+                          key: MobileKeys.cardMarksOption(m),
+                        ),
+                    ],
+                    onSelect: widget.onCardMarks,
+                  ),
                 ),
               ),
               MobileSwitchRow(
@@ -296,6 +305,11 @@ class _MobileSettingsScreenState extends State<MobileSettingsScreen> {
                   duplexNote(print),
                   style: ForgeText.ui(12.5, color: c.fg4, height: 1.5),
                 ),
+                if (silhouette)
+                  Text(
+                    silhouetteTemplatesNote,
+                    style: ForgeText.ui(12.5, color: c.fg4, height: 1.5),
+                  ),
               ],
             ),
           ),
@@ -335,6 +349,9 @@ class _MobileSettingsScreenState extends State<MobileSettingsScreen> {
       ),
     ];
   }
+
+  Widget _inert(bool inert, Widget child) =>
+      inert ? Opacity(opacity: .5, child: IgnorePointer(child: child)) : child;
 
   Widget _backTiles(PrintSettings print, {required bool enabled}) {
     final c = ForgeColors.of(context);

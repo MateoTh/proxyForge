@@ -6,6 +6,7 @@ import 'models/deck_entry.dart';
 import 'models/print_plan.dart';
 import 'models/print_settings.dart';
 import 'models/resolved_card.dart';
+import 'silhouette_layout.dart';
 
 /// Mise en page d'impression, pure (FT-010) : papier + fond perdu → grille
 /// centrée (orientation qui place le plus de cartes, portrait à égalité) ;
@@ -71,6 +72,9 @@ class PrintPlanner {
   }) {
     if (layout == CutLayout.press) {
       return _pressGrid(paper, bleed);
+    }
+    if (layout == CutLayout.silhouette) {
+      return _silhouetteGrid(paper);
     }
     final half = paper.half;
     final PageGrid portrait;
@@ -229,6 +233,57 @@ class PrintPlanner {
     );
   }
 
+  /// FT-081 : 4 × 2 paysage sur le petit papier (A4 / Letter), centré sur
+  /// les deux axes, cartes à 1,25 mm (cotes SCM) — le fond perdu réglé est
+  /// ignoré. A3 / Tabloid = deux de ces feuilles empilées, que l'imprimeur
+  /// sépare (FT-016).
+  static PageGrid _silhouetteGrid(PaperSize paper) {
+    final half = paper.half;
+    final block = _silhouetteBlock(half ?? paper);
+    if (half == null) return block;
+    return PageGrid(
+      paper: paper,
+      orientation: PageOrientation.portrait,
+      pageWidth: block.pageWidth,
+      pageHeight: block.pageHeight * 2,
+      columns: block.columns,
+      rows: block.rows * 2,
+      bleed: block.bleed,
+      tileWidth: block.tileWidth,
+      tileHeight: block.tileHeight,
+      originX: block.originX,
+      originY: block.originY,
+      split: SheetSplit.horizontal,
+      blockColumns: block.columns,
+      blockRows: block.rows,
+    );
+  }
+
+  static PageGrid _silhouetteBlock(PaperSize paper) {
+    const bleed = SilhouetteLayout.bleed;
+    const tileWidth = cardWidth + 2 * bleed;
+    const tileHeight = cardHeight + 2 * bleed;
+    const columns = SilhouetteLayout.columns;
+    const rows = SilhouetteLayout.rows;
+    final pageWidth = paper.heightMm;
+    final pageHeight = paper.widthMm;
+    return PageGrid(
+      paper: paper,
+      orientation: PageOrientation.landscape,
+      pageWidth: pageWidth,
+      pageHeight: pageHeight,
+      columns: columns,
+      rows: rows,
+      bleed: bleed,
+      tileWidth: tileWidth,
+      tileHeight: tileHeight,
+      originX: (pageWidth - columns * tileWidth) / 2,
+      originY: (pageHeight - rows * tileHeight) / 2,
+      blockColumns: columns,
+      blockRows: rows,
+    );
+  }
+
   PrintPlan plan({
     required List<DeckEntry> entries,
     required Map<CardKey, ResolvedCard> resolved,
@@ -261,26 +316,121 @@ class PrintPlanner {
     }
     final copies = [...cards, ...extras];
 
-    final marks = settings.cutMarks == CutMarks.none
-        ? const <CutSegment>[]
-        : settings.cutLayout == CutLayout.press
-        ? _pressCutMarks(g)
-        : _cutMarks(g);
+    final silhouette = settings.cutLayout == CutLayout.silhouette;
+    final marks = _frontMarks(g, settings);
+    // FT-081 : en Silhouette, la machine découpe — ni traits aux cartes ni
+    // repères d'angle FT-057, qui brouilleraient le capteur.
+    final corners = silhouette || settings.cutMarks == CutMarks.none
+        ? CardMarks.none
+        : settings.cardMarks;
+    final markings = _Markings(marks, corners, registration: !silhouette);
     final color = settings.colorCorrection;
     if (settings.duplex == Duplex.off) {
+      final pages = _simplex(g, copies, markings);
       return PrintPlan(
         grid: g,
-        pages: _colored(_simplex(g, copies, marks, settings), color),
+        pages: _colored(
+          silhouette ? _silhouette(g, pages, 'feuille') : pages,
+          color,
+        ),
         cardCount: copies.length,
       );
     }
-    final (pages, duplexPageCount) = _duplex(g, copies, marks, settings);
+    final (pages, duplexPageCount) = _duplex(g, copies, markings, settings);
     return PrintPlan(
       grid: g,
-      pages: _colored(pages, color),
+      pages: _colored(
+        silhouette ? _silhouette(g, pages, 'feuille') : pages,
+        color,
+      ),
       cardCount: copies.length,
       duplexPageCount: duplexPageCount,
     );
+  }
+
+  /// Traits des rectos : ceux de la découpe, ou rien sans traits ; en
+  /// Silhouette, seulement les amorces du milieu (FT-081), quel que soit le
+  /// réglage — elles servent à l'imprimeur, pas à la machine.
+  static List<CutSegment> _frontMarks(PageGrid g, PrintSettings settings) =>
+      switch (settings.cutLayout) {
+        CutLayout.silhouette => _silhouetteTicks(g),
+        _ when settings.cutMarks == CutMarks.none => const [],
+        CutLayout.press => _pressCutMarks(g),
+        CutLayout.guillotine => _cutMarks(g),
+      };
+
+  /// FT-081 : sur une feuille coupée en deux, deux amorces de 5 mm sur la
+  /// ligne de coupe, aux bords — un trait plein resterait au bord de l'A4 si
+  /// la coupe déviait, près des repères.
+  static List<CutSegment> _silhouetteTicks(PageGrid g) {
+    if (g.split != SheetSplit.horizontal) return const [];
+    final y = g.pageHeight / 2;
+    const t = SilhouetteLayout.tickLength;
+    return [
+      CutSegment(PointMm(0, y), PointMm(t, y)),
+      CutSegment(PointMm(g.pageWidth - t, y), PointMm(g.pageWidth, y)),
+    ];
+  }
+
+  /// FT-081 : chaque recto reçoit, par (demi-)feuille, les repères
+  /// Silhouette et le nom du gabarit ; [what] suit le nom (`feuille <n>` sur
+  /// un tirage, `calibrage` sur la planche). Les versos ne portent rien.
+  static List<PrintPage> _silhouette(
+    PageGrid g,
+    List<PrintPage> pages,
+    String what,
+  ) {
+    var sheet = 0;
+    return [
+      for (final page in pages)
+        if (page.side == PageSide.back)
+          page
+        else
+          _withSilhouette(
+            g,
+            page,
+            what == 'feuille' ? 'feuille ${++sheet}' : what,
+          ),
+    ];
+  }
+
+  static PrintPage _withSilhouette(PageGrid g, PrintPage page, String what) {
+    final split = g.split == SheetSplit.horizontal;
+    final h = split ? g.pageHeight / 2 : g.pageHeight;
+    final template = SilhouetteLayout.templateName(g.paper);
+    final halves = split ? [(0.0, ' haut'), (h, ' bas')] : [(0.0, '')];
+    return PrintPage(
+      side: page.side,
+      slots: page.slots,
+      cutMarks: page.cutMarks,
+      cornerMarks: page.cornerMarks,
+      cornerArcs: page.cornerArcs,
+      label: page.label,
+      texts: [
+        for (final (dy, suffix) in halves)
+          _centered(
+            'Gabarit Silhouette $template · $what$suffix',
+            g.pageWidth / 2,
+            dy + h - 7,
+          ),
+      ],
+      swatches: page.swatches,
+      registrationFills: [
+        for (final (dy, _) in halves)
+          ...SilhouetteLayout.registrationFills(
+            g.paper,
+            width: g.pageWidth,
+            height: h,
+            dy: dy,
+          ),
+      ],
+    );
+  }
+
+  /// Texte de 7 pt centré sur [cx] (largeur approchée du writer).
+  static PageText _centered(String text, double cx, double y) {
+    final width = PageText(x: 0, y: 0, size: 7, text: text).widthMm;
+    return PageText(x: cx - width / 2, y: y, size: 7, text: text);
   }
 
   /// FT-060 : chaque case avec image (carte, jeton, dos) porte la couleur
@@ -655,16 +805,42 @@ class PrintPlanner {
   /// perdu.
   PrintPlan calibrationPlan(PrintSettings settings) {
     final g = grid(settings.paper, settings.bleed, layout: settings.cutLayout);
-    final marks = settings.cutMarks == CutMarks.none
-        ? const <CutSegment>[]
-        : settings.cutLayout == CutLayout.press
-        ? _pressCutMarks(g)
-        : _cutMarks(g);
     final slots = [
       for (var r = 0; r < g.rows; r++)
         for (var c = 0; c < g.columns; c++)
           _slot(g, c, r, const _Face(null, BorderColor.black)),
     ];
+    if (settings.cutLayout == CutLayout.silhouette) {
+      // FT-081 : la machine découpe les cartes ; le contour imprimé de chaque
+      // carte, au recto et au verso, montre l'écart de coupe et le décalage
+      // du verso. Les contours sont symétriques : mêmes traits des deux côtés.
+      final outlines = _outlines(slots);
+      return PrintPlan(
+        grid: g,
+        pages: _silhouette(g, [
+          _page(
+            g,
+            PageSide.front,
+            slots,
+            _Markings([...outlines, ..._silhouetteTicks(g)], CardMarks.none),
+          ),
+          _page(
+            g,
+            PageSide.back,
+            slots,
+            _Markings(outlines, CardMarks.none),
+            label: backLabel,
+          ),
+        ], 'calibrage'),
+        cardCount: 0,
+        duplexPageCount: 2,
+      );
+    }
+    final front = settings.cutMarks == CutMarks.none
+        ? CardMarks.none
+        : settings.cardMarks;
+    // FT-081 : seule feuille à porter des traits au verso — les repères
+    // d'angle, pour mesurer le décalage.
     return PrintPlan(
       grid: g,
       pages: [
@@ -672,19 +848,13 @@ class PrintPlanner {
           g,
           PageSide.front,
           slots,
-          settings.cutMarks.onFront ? marks : const [],
-          corners: settings.cutMarks.onFront
-              ? settings.cardMarks
-              : CardMarks.none,
+          _Markings(_frontMarks(g, settings), front, registration: true),
         ),
         _page(
           g,
           PageSide.back,
           slots,
-          settings.cutMarks.onBack ? marks : const [],
-          corners: settings.cutMarks.onBack
-              ? settings.cardMarks
-              : CardMarks.none,
+          const _Markings([], CardMarks.none, registration: true),
           label: backLabel,
         ),
       ],
@@ -693,35 +863,38 @@ class PrintPlanner {
     );
   }
 
+  /// Contour de chaque carte (FT-081, planche de calibrage Silhouette).
+  static List<CutSegment> _outlines(List<PrintSlot> slots) {
+    final segments = <CutSegment>[];
+    for (final s in slots) {
+      final c = s.card;
+      for (final segment in [
+        CutSegment(PointMm(c.x, c.y), PointMm(c.right, c.y)),
+        CutSegment(PointMm(c.x, c.bottom), PointMm(c.right, c.bottom)),
+        CutSegment(PointMm(c.x, c.y), PointMm(c.x, c.bottom)),
+        CutSegment(PointMm(c.right, c.y), PointMm(c.right, c.bottom)),
+      ]) {
+        _addUniqueSegment(segments, segment);
+      }
+    }
+    return segments;
+  }
+
   /// Chaque face occupe un emplacement ; les traits (sauf `none`) vont sur
   /// toutes les pages : c'est l'unique face.
-  List<PrintPage> _simplex(
-    PageGrid g,
-    List<_Copy> copies,
-    List<CutSegment> marks,
-    PrintSettings settings,
-  ) {
+  List<PrintPage> _simplex(PageGrid g, List<_Copy> copies, _Markings markings) {
     final faces = <_Face>[
       for (final c in copies) ...[
         _Face(c.front, c.color),
         if (c.back != null) _Face(c.back!, c.backColor),
       ],
     ];
-    final corners = settings.cutMarks != CutMarks.none
-        ? settings.cardMarks
-        : CardMarks.none;
     return [
       for (final chunk in _chunks(faces, g.perPage))
-        _page(
-          g,
-          PageSide.front,
-          [
-            for (var i = 0; i < chunk.length; i++)
-              _slot(g, i % g.columns, i ~/ g.columns, chunk[i]),
-          ],
-          marks,
-          corners: corners,
-        ),
+        _page(g, PageSide.front, [
+          for (var i = 0; i < chunk.length; i++)
+            _slot(g, i % g.columns, i ~/ g.columns, chunk[i]),
+        ], markings),
     ];
   }
 
@@ -729,19 +902,22 @@ class PrintPlanner {
     PageGrid g,
     PageSide side,
     List<PrintSlot> slots,
-    List<CutSegment> marks, {
-    required CardMarks corners,
+    _Markings markings, {
     String? label,
   }) => PrintPage(
     side: side,
     slots: slots,
-    cutMarks: _withRegistration(g, marks),
-    cornerMarks: switch (corners) {
+    cutMarks: markings.registration
+        ? _withRegistration(g, markings.marks)
+        : markings.marks,
+    cornerMarks: switch (markings.corners) {
       CardMarks.none => const [],
       CardMarks.straight => _cornerMarks(g, slots),
       CardMarks.rounded => _roundedTails(slots),
     },
-    cornerArcs: corners == CardMarks.rounded ? _roundedArcs(slots) : const [],
+    cornerArcs: markings.corners == CardMarks.rounded
+        ? _roundedArcs(slots)
+        : const [],
     label: label,
   );
 
@@ -756,7 +932,7 @@ class PrintPlanner {
   (List<PrintPage>, int) _duplex(
     PageGrid g,
     List<_Copy> copies,
-    List<CutSegment> marks,
+    _Markings markings,
     PrintSettings settings,
   ) {
     // FT-055 (annule FT-040) : l'axe suit la charnière physique, donc
@@ -774,9 +950,8 @@ class PrintPlanner {
             ...copies.where((c) => c.back != null),
             ...copies.where((c) => c.back == null),
           ];
-    final hasMarks = settings.cutMarks != CutMarks.none;
-    final frontMarks = settings.cutMarks.onFront ? marks : const <CutSegment>[];
-    final backMarks = settings.cutMarks.onBack ? marks : const <CutSegment>[];
+    // FT-081 : jamais de trait au verso d'une feuille de cartes.
+    const blank = _Markings([], CardMarks.none);
     final duplexPages = <PrintPage>[];
     final simplexPages = <PrintPage>[];
     for (final chunk in _chunks(ordered, g.perPage)) {
@@ -804,40 +979,11 @@ class PrintPlanner {
       }
       if (anyBack) {
         duplexPages
-          ..add(
-            _page(
-              g,
-              PageSide.front,
-              fronts,
-              frontMarks,
-              corners: settings.cutMarks.onFront
-                  ? settings.cardMarks
-                  : CardMarks.none,
-            ),
-          )
-          ..add(
-            _page(
-              g,
-              PageSide.back,
-              backs,
-              backMarks,
-              corners: settings.cutMarks.onBack
-                  ? settings.cardMarks
-                  : CardMarks.none,
-              label: backLabel,
-            ),
-          );
+          ..add(_page(g, PageSide.front, fronts, markings))
+          ..add(_page(g, PageSide.back, backs, blank, label: backLabel));
       } else {
         // Planche en simple face : le recto est l'unique face à découper.
-        simplexPages.add(
-          _page(
-            g,
-            PageSide.front,
-            fronts,
-            hasMarks ? marks : const [],
-            corners: hasMarks ? settings.cardMarks : CardMarks.none,
-          ),
-        );
+        simplexPages.add(_page(g, PageSide.front, fronts, markings));
       }
     }
     return ([...duplexPages, ...simplexPages], duplexPages.length);
@@ -968,9 +1114,11 @@ class PrintPlanner {
   ///
   /// L'imprimeur découpe un de ces angles et regarde de combien le verso
   /// tombe à côté du recto : la mesure suppose de voir le **même** repère des
-  /// deux côtés, d'où leur présence sur toutes les pages, quel que soit le
-  /// réglage `CutMarks`. Ce sont exactement huit des traits de marge déjà
-  /// produits par [_cutMarks] : aucune géométrie nouvelle.
+  /// deux côtés, d'où leur présence sur les deux faces de la planche de
+  /// calibrage. Depuis FT-081, les feuilles de cartes ne les portent qu'au
+  /// recto, quel que soit le réglage `CutMarks`, et jamais en Silhouette. Ce
+  /// sont exactement huit des traits de marge déjà produits par [_cutMarks] :
+  /// aucune géométrie nouvelle.
   static List<CutSegment> registrationMarks(PageGrid g) {
     final w = g.pageWidth;
     final h = g.pageHeight;
@@ -1001,8 +1149,8 @@ class PrintPlanner {
     return marks;
   }
 
-  /// Les repères d'angle sur toute page, sans doublon : une page qui porte
-  /// déjà le jeu complet les contient (FT-057).
+  /// Les repères d'angle ajoutés aux traits d'une page, sans doublon : une
+  /// page qui porte déjà le jeu complet les contient (FT-057).
   static List<CutSegment> _withRegistration(
     PageGrid g,
     List<CutSegment> marks,
@@ -1167,4 +1315,14 @@ class ColorSheetRow {
 
   /// Upscale de l'illustration de l'image (FT-063) : 100 = toute la carte.
   final int illustration;
+}
+
+/// Ce qu'une page porte en plus de ses images : traits de marge, traits aux
+/// cartes, et repères d'angle FT-057 ([registration]).
+class _Markings {
+  const _Markings(this.marks, this.corners, {this.registration = false});
+
+  final List<CutSegment> marks;
+  final CardMarks corners;
+  final bool registration;
 }

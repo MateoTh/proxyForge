@@ -228,6 +228,9 @@ class _SettingsPanelState extends State<SettingsPanel> {
     final zipOnly = s.settings.output == OutputKind.zip;
     final duplexOff = print.duplex == Duplex.off;
     final custom = print.backImagePath != null && print.backPreset == null;
+    // FT-081 : en Silhouette, la machine découpe aux cotes SCM — fond perdu et
+    // traits ne s'appliquent pas ; leurs valeurs restent pour les autres.
+    final silhouette = print.cutLayout == CutLayout.silhouette;
     final note = backNote(
       zipOnly: zipOnly,
       duplexOff: duplexOff,
@@ -276,14 +279,17 @@ class _SettingsPanelState extends State<SettingsPanel> {
               'Papier',
               _PaperMenu(selected: print.paper, onChanged: widget.onPaper),
             ),
-            _Row(
-              'Fond perdu',
-              ForgeSegmented<Bleed>(
-                values: Bleed.values,
-                selected: print.bleed,
-                label: bleedLabel,
-                onChanged: widget.onBleed,
-                horizontalPadding: 12,
+            _greyed(
+              silhouette,
+              _Row(
+                'Fond perdu',
+                ForgeSegmented<Bleed>(
+                  values: Bleed.values,
+                  selected: print.bleed,
+                  label: bleedLabel,
+                  onChanged: widget.onBleed,
+                  horizontalPadding: 12,
+                ),
               ),
             ),
             _Row(
@@ -309,18 +315,21 @@ class _SettingsPanelState extends State<SettingsPanel> {
                 onChanged: widget.onDuplex,
               ),
             ),
-            _Row(
-              'Traits de coupe',
-              ForgeSegmented<CutMarks>(
-                values: CutMarks.values,
-                selected: print.cutMarks,
-                label: cutMarksLabel,
-                onChanged: widget.onCutMarks,
+            _greyed(
+              silhouette,
+              _Row(
+                'Traits de coupe',
+                ForgeSegmented<CutMarks>(
+                  values: CutMarks.values,
+                  selected: print.cutMarks,
+                  label: cutMarksLabel,
+                  onChanged: widget.onCutMarks,
+                ),
               ),
             ),
             // FT-059 : sans traits de coupe, la forme n'a plus d'objet.
             _greyed(
-              print.cutMarks == CutMarks.none,
+              silhouette || print.cutMarks == CutMarks.none,
               _Row(
                 cardMarksRowLabel,
                 ForgeSegmented<CardMarks>(
@@ -348,6 +357,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
               style: ForgeText.mono(13, color: c.fg3),
             ),
             _Note(printNote(print)),
+            if (silhouette) _Note(silhouetteTemplatesNote),
           ],
         ),
       ),

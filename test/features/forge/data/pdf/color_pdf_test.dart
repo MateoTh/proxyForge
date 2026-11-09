@@ -20,8 +20,10 @@ import 'package:proxyforge/features/forge/domain/print_planner.dart';
 /// FT-060 AC-4 : empreinte du PDF de référence, relevée sur le HEAD de départ
 /// (7d750a7) avant toute modification de `lib/`. En `Neutre`, elle ne change
 /// pas : même octets, JPEG sources passés tels quels, fonds perdus intacts.
-const int referenceLength = 7929;
-const String referenceDigest = 'a148ed3a6cddd16a';
+/// FT-081 : relevée à nouveau (7929 → 7633 octets) — le verso ne porte plus
+/// les 8 repères d'angle FT-057 (8 traits de 37 octets), rien d'autre.
+const int referenceLength = 7633;
+const String referenceDigest = '7e72d5207e33cdf3';
 
 /// FNV-1a 64 bits : empreinte stable, sans dépendance.
 String fnv1a(Uint8List bytes) {

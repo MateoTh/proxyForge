@@ -227,6 +227,19 @@ class NativePdfWriter implements PdfWriter {
         ..writeln('f');
     }
     if (page.swatches.isNotEmpty) b.writeln('Q');
+    // FT-081 : repères Silhouette, noir plein ; isolés dans q … Q comme les
+    // pastilles, pour ne rien changer à ce qui suit.
+    if (page.registrationFills.isNotEmpty) {
+      b
+        ..writeln('q')
+        ..writeln('0 g');
+      for (final r in page.registrationFills) {
+        b
+          ..writeln(_rect(r, h))
+          ..writeln('f');
+      }
+      b.writeln('Q');
+    }
     for (final t in page.texts) {
       // FT-060 : même largeur approchée que l'étiquette « Verso ».
       final widthPt = t.size * 0.52 * t.text.length;

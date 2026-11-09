@@ -299,6 +299,7 @@ class PrintPage extends Equatable {
     this.label,
     this.texts = const [],
     this.swatches = const [],
+    this.registrationFills = const [],
   });
 
   final PageSide side;
@@ -318,11 +319,16 @@ class PrintPage extends Equatable {
   /// « Verso » sur les pages de dos, `null` sinon.
   final String? label;
 
-  /// Textes libres (planche couleur, FT-060) ; aucun sur un tirage.
+  /// Textes libres (planche couleur, FT-060) ; sur un tirage, seulement le
+  /// nom du gabarit Silhouette des rectos (FT-081).
   final List<PageText> texts;
 
   /// Bande de contrôle (planche couleur A3, FT-066) ; aucune sur un tirage.
   final List<PageSwatch> swatches;
+
+  /// Repères Silhouette (FT-081) : rectangles noirs pleins, aux rectos de la
+  /// découpe Silhouette seulement.
+  final List<RectMm> registrationFills;
 
   PrintPage withSlots(List<PrintSlot> slots) => PrintPage(
     side: side,
@@ -333,6 +339,7 @@ class PrintPage extends Equatable {
     label: label,
     texts: texts,
     swatches: swatches,
+    registrationFills: registrationFills,
   );
 
   @override
@@ -345,6 +352,7 @@ class PrintPage extends Equatable {
     label,
     texts,
     swatches,
+    registrationFills,
   ];
 }
 

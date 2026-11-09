@@ -12,7 +12,7 @@ updated: 2026-11-09
 started: 2026-11-06
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P3
+phase: P5
 ---
 
 # FT-081 : Découpe Silhouette

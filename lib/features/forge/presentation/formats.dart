@@ -7,6 +7,7 @@ import '../domain/models/forge_settings.dart';
 import '../domain/models/print_plan.dart';
 import '../domain/models/print_settings.dart';
 import '../domain/print_planner.dart';
+import '../domain/silhouette_layout.dart';
 import '../domain/models/printing.dart';
 import '../domain/pipeline/forge_event.dart';
 import '../domain/crop_frame.dart';
@@ -122,33 +123,46 @@ String duplexLabel(Duplex duplex) => switch (duplex) {
 String duplexEdgeLabel(Duplex duplex) =>
     duplex == Duplex.shortEdge ? 'Bord court' : 'Bord long';
 
-/// Libellés courts (quatre segments dans la rangée ; la maquette FT-012 en
-/// avait trois : « Au verso · Deux faces · Aucun » — pivot du 2026-09-09).
+/// Libellés courts (la maquette FT-012 avait « Au verso · Deux faces ·
+/// Aucun » — pivot du 2026-09-09 ; FT-081 retire le verso et les deux).
 String cutMarksLabel(CutMarks cutMarks) => switch (cutMarks) {
   CutMarks.front => 'Recto',
-  CutMarks.back => 'Verso',
-  CutMarks.both => 'Les deux',
   CutMarks.none => 'Aucun',
 };
 
 const String outputHelp =
     'Le ZIP réunit une image par exemplaire ; le PDF s’imprime à 100 % '
     'sans autre outil.';
-const String cutMarksHelp =
-    'Recto : on découpe côté image. Verso : recto propre, on découpe côté dos.';
+const String cutMarksHelp = 'Recto : on découpe côté image.';
 
 const String cutLayoutRowLabel = 'Découpe';
 
 String cutLayoutLabel(CutLayout layout) => switch (layout) {
   CutLayout.guillotine => 'Massicot',
   CutLayout.press => 'Presse',
+  CutLayout.silhouette => 'Silhouette',
 };
 
 String cutLayoutTooltip(CutLayout layout) => switch (layout) {
   CutLayout.guillotine => 'Grille serrée. Pour couper au massicot.',
   CutLayout.press =>
     'Deux bandes de quatre, écartées. Trait à 1 cm pour aligner la presse.',
+  CutLayout.silhouette =>
+    'Repères Silhouette, 4 × 2 par A4 ou Letter. La machine découpe avec le '
+        'gabarit SCM.',
 };
+
+/// FT-081 : où trouver les gabarits de découpe (texte simple, l'app n'ouvre
+/// pas d'URL).
+const String silhouetteTemplatesNote =
+    'Gabarits : github.com/Alan-Cha/silhouette-card-maker, dossier '
+    'cutting_templates.';
+
+/// FT-081 : ce que la découpe Silhouette demande dans Silhouette Studio.
+String silhouetteNote(PaperSize paper) =>
+    'Silhouette : repères au recto, gabarit '
+    '${SilhouetteLayout.templateName(paper)} (Silhouette Card Maker), machine '
+    '« Cameo 5 » dans Studio.';
 
 /// FT-059 : forme des traits posés sur les cartes, dans les deux découpes.
 const String cardMarksRowLabel = 'Traits aux cartes';
@@ -212,17 +226,19 @@ String? duplexFlipPhrase(PrintSettings print) {
 /// (« Désactivé » seul quand il n'y a pas de recto-verso).
 String printNote(PrintSettings print) {
   final duplexPart = duplexFlipPhrase(print);
+  final silhouette = print.cutLayout == CutLayout.silhouette
+      ? silhouetteNote(print.paper)
+      : null;
   if (duplexPart == null) {
-    return 'Désactivé : le verso occupe l’emplacement suivant.';
+    return silhouette ?? 'Désactivé : le verso occupe l’emplacement suivant.';
   }
+  if (silhouette != null) return '$duplexPart · $silhouette';
   final cutPart = switch (print.cutMarks) {
     CutMarks.front => 'Recto : on découpe côté image.',
-    CutMarks.back => 'Verso : recto propre, on découpe côté dos.',
-    CutMarks.both => 'Les deux : traits sur chaque face.',
     CutMarks.none => 'Aucun trait de coupe.',
   };
-  // FT-057 : les quatre repères d'angle sortent du réglage — ils sont sur
-  // les deux faces, toujours, pour que l'imprimeur mesure son décalage.
+  // FT-057 : les quatre repères d'angle sortent du réglage ; FT-081 : au
+  // recto seulement (la planche de calibrage les porte des deux côtés).
   return '$duplexPart · $cutPart · $registrationMarksNote';
 }
 
@@ -234,7 +250,7 @@ String fileNameOf(String path) {
 
 // --- Planche de calibrage (FT-057) ------------------------------------------
 
-const String registrationMarksNote = 'Repères d\u2019angle sur les deux faces.';
+const String registrationMarksNote = 'Repères d\u2019angle au recto.';
 
 const String calibrationButtonLabel = 'Planche de calibrage';
 

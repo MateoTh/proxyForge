@@ -74,24 +74,24 @@ enum CutLayout {
 
   /// Deux bandes de quatre, calage 1 cm — presse à emporte-pièce.
   press,
+
+  /// Planches aux repères de Silhouette Card Maker (FT-081) : 4 × 2 paysage
+  /// par A4 / Letter, découpées à la machine avec le gabarit SCM.
+  silhouette,
 }
 
 /// Traits posés sur les cartes elles-mêmes (FT-059), dans les deux découpes :
 /// aucun, droits aux coins (FT-013) ou arrondis, qui épousent le coin réel.
 enum CardMarks { none, straight, rounded }
 
-/// Où tracer les traits de coupe : au recto seulement (défaut : on découpe
-/// côté image), au verso seulement (recto propre — sans page verso, sur
-/// l'unique face), sur toutes les pages, ou nulle part.
+/// Traits de coupe : au recto (on découpe côté image) ou nulle part. Jamais
+/// au verso d'une feuille de cartes (FT-081) ; seule la planche de
+/// calibrage en porte au verso.
 enum CutMarks {
   front,
-  back,
-  both,
   none;
 
-  bool get onFront => this == front || this == both;
-
-  bool get onBack => this == back || this == both;
+  bool get onFront => this == front;
 }
 
 /// Ce que Forger produit.
@@ -110,7 +110,7 @@ const Object _unset = Object();
 /// Réglages d'impression (FT-010), portés par `ForgeSettings.print`.
 /// Défauts : A3 (ce que l'utilisateur imprime), 1 mm (Proxxied), bord long,
 /// traits au **recto** (retour utilisateur du 2026-09-09 : il coupe côté
-/// image ; « verso » et « les deux » restent disponibles), pas d'image de dos.
+/// image ; plus de traits au verso depuis FT-081), pas d'image de dos.
 class PrintSettings extends Equatable {
   const PrintSettings({
     this.paper = PaperSize.a3,
