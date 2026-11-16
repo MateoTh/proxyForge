@@ -52,6 +52,15 @@ abstract final class MobileKeys {
   static Key languageOption(CardLanguage l) =>
       Key('mobile.settings.language.${l.code}');
 
+  // FT-080 — langue par carte
+  static const sheetLanguage = Key('mobile.sheet.language');
+  static const sheetLanguageBack = Key('mobile.sheet.language.back');
+  static const sheetLanguagePreferred = Key('mobile.sheet.language.pref');
+  static Key sheetLanguageOption(CardLanguage l) =>
+      Key('mobile.sheet.language.${l.code}');
+  static const sheetLanguagesRetry = Key('mobile.sheet.language.retry');
+  static const printInEnglish = Key('mobile.sheet.printInEnglish');
+
   // FT-077 — Mes designs
   static const importDesign = Key('mobile.designs.import');
   static Key designTile(String id) => Key('mobile.designs.tile.$id');

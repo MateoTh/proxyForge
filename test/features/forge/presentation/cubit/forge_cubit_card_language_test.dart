@@ -329,7 +329,9 @@ void main() {
       await settle();
       await c.setGroupLanguage(null);
       await settle();
-      expect(c.state.input.text, '11 Plains (OTJ) 272');
+      // Fin de ligne du gabarit gardée (rewriteCardLines, comme « Tout
+      // regrouper »).
+      expect(c.state.input.text, '11 Plains (OTJ) 272\n');
       final groups = c.state.preview!.cards.where((x) => x.name == 'Plains');
       expect(groups.map((g) => (g.key.value, g.qty)), [('otj-272~fr', 11)]);
       await c.close();

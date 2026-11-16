@@ -57,7 +57,11 @@ class FallbacksList extends StatelessWidget {
                     Text(card.code, style: ForgeText.mono(12, color: c.fg3)),
                     Expanded(
                       child: Text(
-                        fallbackReason,
+                        // FT-080 : « · MID 122 existe en français. »
+                        fallbackReasonWith(
+                          preview.alternativeFor(card),
+                          card.explicitLang ?? preview.preferredLanguage,
+                        ),
                         overflow: TextOverflow.ellipsis,
                         style: ForgeText.ui(13, color: c.fg3),
                       ),

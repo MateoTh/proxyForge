@@ -15,6 +15,7 @@ import '../../domain/models/forge_settings.dart';
 import '../../domain/models/printing.dart';
 import '../../domain/models/render_sample.dart';
 import '../../domain/models/related_part.dart';
+import '../../domain/print_languages.dart';
 import '../../domain/printing_catalog.dart';
 import '../../domain/token_pairer.dart';
 import '../../domain/models/engine_status.dart';
@@ -331,6 +332,10 @@ class PreviewCard extends Equatable {
   /// Clé de l'impression de la ligne, design ou non.
   CardKey get printKey => CardKey('$set-$number');
 
+  /// Clé comparée aux variantes de la bande (FT-080 AC-0) : l'impression,
+  /// toutes langues confondues ; un groupe sur un design n'en a aucune.
+  CardKey get variantKey => design == null ? printKey : key;
+
   /// Clés des lignes de decklist portées par ce groupe (FT-065) : plusieurs
   /// quand deux lignes désignent la même impression (`1 Plains` résolue et
   /// `2 Plains (OTJ) 272`).
@@ -365,6 +370,33 @@ class PreviewCard extends Equatable {
     printBackThumbnailUrl: printBackThumbnailUrl,
     lang: lang,
     explicitLang: explicitLang,
+    fallback: fallback,
+    lowRes: lowRes,
+    printedName: printedName,
+  );
+
+  /// Le même groupe, langue choisie à la main [chosen] (`null` : suit la
+  /// préférence) ; la clé est recalculée à la reconstruction (FT-080).
+  PreviewCard withExplicitLang(CardLanguage? chosen) => PreviewCard(
+    key: key,
+    decklistKey: decklistKey,
+    originalKey: originalKey,
+    name: name,
+    set: set,
+    number: number,
+    qty: qty,
+    dfc: dfc,
+    thumbnailUrl: thumbnailUrl,
+    backThumbnailUrl: backThumbnailUrl,
+    oracleId: oracleId,
+    unknownFrame: unknownFrame,
+    lineKeys: _lineKeys,
+    design: design,
+    missingDesign: missingDesign,
+    printThumbnailUrl: printThumbnailUrl,
+    printBackThumbnailUrl: printBackThumbnailUrl,
+    lang: lang,
+    explicitLang: chosen,
     fallback: fallback,
     lowRes: lowRes,
     printedName: printedName,
@@ -684,6 +716,9 @@ class PreviewState extends Equatable {
     this.languageFallbacks = const [],
     this.fallbacksOpen = false,
     this.languageProgress,
+    this.printLanguages = const {},
+    this.printLanguagesFailed = const {},
+    this.languagePrintings = const {},
   });
 
   final RunSummary summary;
@@ -756,8 +791,77 @@ class PreviewState extends Equatable {
   /// Recherche des impressions localisées en cours (« Français 34 / 83 »).
   final LanguageProgress? languageProgress;
 
+  /// Langues de chaque impression ouverte (FT-080), par clé d'impression ;
+  /// mémo de session.
+  final Map<CardKey, List<PrintLanguage>> printLanguages;
+
+  /// Impressions dont la recherche des langues a échoué (« Réessayer »).
+  final Set<CardKey> printLanguagesFailed;
+
+  /// Impressions d'une carte dans une langue (FT-080), clé
+  /// [languageKey] ; mémo de session.
+  final Map<String, List<Printing>> languagePrintings;
+
+  static String languageKey(String oracleId, CardLanguage language) =>
+      '$oracleId/${language.code}';
+
   /// Tuiles retombées en anglais.
   int get fallbackCount => cards.where((c) => c.fallback).length;
+
+  bool _isToken(PreviewCard card) => tokens.any((t) => t.key == card.key);
+
+  /// Langue du groupe ouvert (FT-080) : son suffixe, sinon la langue
+  /// préférée ; `null` pour un jeton (toujours en anglais).
+  CardLanguage? get openLanguage {
+    final card = openCard;
+    if (card == null || _isToken(card)) return null;
+    return card.explicitLang ?? preferredLanguage;
+  }
+
+  /// La langue du groupe ouvert est choisie à la main (`[xx]`).
+  bool get openLanguageChosen => openCard?.explicitLang != null;
+
+  /// Langues de l'impression du groupe ouvert ; `null` tant qu'inconnues.
+  List<PrintLanguage>? get openPrintLanguages {
+    final card = openCard;
+    return card == null ? null : printLanguages[card.printKey];
+  }
+
+  /// La recherche des langues de l'impression ouverte a échoué.
+  bool get openLanguagesFailed {
+    final card = openCard;
+    return card != null && printLanguagesFailed.contains(card.printKey);
+  }
+
+  /// L'impression ouverte n'existe qu'en anglais (sélecteur désactivé).
+  bool get openOnlyEnglish {
+    final langs = openPrintLanguages;
+    return langs != null && langs.every((l) => l.language == CardLanguage.en);
+  }
+
+  /// [v] existe-t-elle dans la langue du groupe ouvert ? `null` : langue
+  /// anglaise, jeton, ou recherche pas (encore) faite.
+  bool? inLanguage(ArtworkVariant v) {
+    final lang = openLanguage;
+    final oracle = openCard?.oracleId;
+    if (lang == null || lang == CardLanguage.en || oracle == null) return null;
+    final prints = languagePrintings[languageKey(oracle, lang)];
+    if (prints == null) return null;
+    return prints.any((p) => p.key == v.key);
+  }
+
+  /// Code de la plus récente autre impression de [card] dans sa langue
+  /// voulue (« MID 122 ») ; `null` si aucune ou pas encore cherchée.
+  String? alternativeFor(PreviewCard card) {
+    final lang = card.explicitLang ?? preferredLanguage;
+    final oracle = card.oracleId;
+    if (lang == CardLanguage.en || oracle == null) return null;
+    final prints = languagePrintings[languageKey(oracle, lang)];
+    final other = prints
+        ?.where((p) => p.printable && p.key != card.printKey)
+        .firstOrNull;
+    return other == null ? null : '${other.set.toUpperCase()} ${other.number}';
+  }
 
   /// Designs proposés pour une carte, du plus récent au plus ancien.
   List<Design> designsFor(String? oracleId) => designs.forCard(oracleId);
@@ -901,7 +1005,14 @@ class PreviewState extends Equatable {
     if (card == null || oracle == null) return null;
     final raw = catalogs[oracle];
     if (raw == null) return null;
-    return PrintingCatalog.build(raw, current: card.key);
+    final lang = openLanguage;
+    return PrintingCatalog.build(
+      raw,
+      current: card.variantKey,
+      localized: lang == null || lang == CardLanguage.en
+          ? const []
+          : languagePrintings[languageKey(oracle, lang)] ?? const [],
+    );
   }
 
   PreviewState copyWith({
@@ -930,6 +1041,9 @@ class PreviewState extends Equatable {
     List<LanguageFallback>? languageFallbacks,
     bool? fallbacksOpen,
     Object? languageProgress = _unset,
+    Map<CardKey, List<PrintLanguage>>? printLanguages,
+    Set<CardKey>? printLanguagesFailed,
+    Map<String, List<Printing>>? languagePrintings,
   }) {
     return PreviewState(
       summary: summary ?? this.summary,
@@ -961,6 +1075,9 @@ class PreviewState extends Equatable {
       languageProgress: languageProgress == _unset
           ? this.languageProgress
           : languageProgress as LanguageProgress?,
+      printLanguages: printLanguages ?? this.printLanguages,
+      printLanguagesFailed: printLanguagesFailed ?? this.printLanguagesFailed,
+      languagePrintings: languagePrintings ?? this.languagePrintings,
     );
   }
 
@@ -991,6 +1108,9 @@ class PreviewState extends Equatable {
     languageFallbacks,
     fallbacksOpen,
     languageProgress,
+    printLanguages,
+    printLanguagesFailed,
+    languagePrintings,
   ];
 }
 

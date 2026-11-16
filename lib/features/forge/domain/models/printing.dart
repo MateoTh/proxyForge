@@ -164,6 +164,10 @@ class ArtworkVariant extends Equatable {
   /// L'anglais si présent, sinon la première langue.
   Printing get primary => languages['en'] ?? languages.values.first;
 
+  /// L'impression dans la langue [lang] si elle est connue, sinon
+  /// [primary] (FT-080 : vignette de la bande dans la langue du groupe).
+  Printing shown(String? lang) => languages[lang] ?? primary;
+
   @override
   List<Object?> get props => [set, number, languages, isCurrent];
 }

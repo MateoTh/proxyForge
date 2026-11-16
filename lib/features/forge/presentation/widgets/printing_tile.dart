@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../../domain/models/card_language.dart';
 import '../../domain/models/printing.dart';
 import '../formats.dart';
+import '../forge_keys.dart';
 import '../theme/forge_colors.dart';
+import '../theme/forge_icons.dart';
 import '../theme/forge_text.dart';
 import 'card_tile.dart' show ThumbnailImage;
 import 'skeleton.dart';
@@ -16,8 +19,24 @@ class PrintingTile extends StatefulWidget {
     required this.thumbnailImage,
     required this.onTap,
     this.carried,
+    this.carriedLabels,
     this.tooltip,
+    this.language,
+    this.inLanguage,
+    this.shownLanguage,
   });
+
+  /// FT-080 : « ×6 FR », « ×5 EN » quand des groupes de langues
+  /// différentes partagent l'impression (remplace `×n`).
+  final List<String>? carriedLabels;
+
+  /// FT-080 : langue du groupe (hors anglais) et présence de l'impression
+  /// dans cette langue (`null` : pas encore connue) → `FR` / « pas en FR ».
+  final CardLanguage? language;
+  final bool? inLanguage;
+
+  /// FT-080 : langue de la vignette affichée (`null` : anglais).
+  final String? shownLanguage;
 
   final ArtworkVariant variant;
   final ThumbnailImage thumbnailImage;
@@ -41,7 +60,10 @@ class _PrintingTileState extends State<PrintingTile> {
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
     final v = widget.variant;
-    final p = v.primary;
+    final p = v.shown(widget.shownLanguage);
+    final lowRes = p.lang != 'en' && p.lowRes;
+    final lang = widget.language;
+    final inLang = widget.inLanguage;
     final ring = v.isCurrent || _hover;
     final label = frameLabel(p);
     Widget tile = MouseRegion(
@@ -87,22 +109,56 @@ class _PrintingTileState extends State<PrintingTile> {
                         Positioned(
                           top: 6,
                           right: 6,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 1,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            spacing: 4,
+                            children: [
+                              for (final label
+                                  in widget.carriedLabels ?? ['×$n'])
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 6,
+                                    vertical: 1,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: c.sf,
+                                    border: Border.all(color: c.hl),
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: Text(
+                                    label,
+                                    style: ForgeText.mono(
+                                      12,
+                                      color: c.fg1,
+                                      weight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      // FT-080 : image hors anglais en basse définition.
+                      if (lowRes)
+                        Positioned(
+                          right: 6,
+                          bottom: 6,
+                          child: Tooltip(
+                            message: lowResTooltip(
+                              CardLanguage.fromCode(p.lang) ?? CardLanguage.en,
                             ),
-                            decoration: BoxDecoration(
-                              color: c.sf,
-                              border: Border.all(color: c.hl),
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Text(
-                              '×$n',
-                              style: ForgeText.mono(
-                                12,
-                                color: c.fg1,
-                                weight: FontWeight.w500,
+                            child: Container(
+                              key: ForgeKeys.printingLowRes(v.key),
+                              width: 22,
+                              height: 22,
+                              decoration: BoxDecoration(
+                                color: c.sf,
+                                border: Border.all(color: c.wa),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Icon(
+                                ForgeIcons.imageOff,
+                                size: 13,
+                                color: c.wa,
                               ),
                             ),
                           ),
@@ -150,6 +206,35 @@ class _PrintingTileState extends State<PrintingTile> {
                     '${p.releasedAt.year}',
                     style: ForgeText.mono(12, color: c.fg4),
                   ),
+                  // FT-080 : `FR` / « pas en FR ».
+                  if (lang != null && inLang != null)
+                    Flexible(
+                      child: Container(
+                        key: ForgeKeys.printingLanguage(v.key),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: inLang ? 5 : 0,
+                          vertical: 1,
+                        ),
+                        decoration: inLang
+                            ? BoxDecoration(
+                                color: c.prbg,
+                                borderRadius: BorderRadius.circular(4),
+                              )
+                            : null,
+                        child: Text(
+                          inLang ? lang.tag : notInLanguage(lang),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: inLang
+                              ? ForgeText.mono(
+                                  11,
+                                  color: c.prt,
+                                  weight: FontWeight.w500,
+                                )
+                              : ForgeText.ui(11, color: c.fg4),
+                        ),
+                      ),
+                    ),
                 ],
               ),
               Transform.translate(

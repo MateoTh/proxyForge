@@ -774,6 +774,46 @@ String lowResTooltip(CardLanguage language) =>
     'Image ${language.adjective} en basse définition — l\'upscale la '
     'compense en partie.';
 
+// --- Langue par carte (FT-080, maquette refs/langue, approche 1) -----------
+
+const String languageSelectorLabel = 'Langue';
+const String preferredLanguageSuffix = '· préférée';
+const String onlyLanguageSuffix = '· seule langue';
+const String lowResShort = 'basse déf.';
+const String languagesLoading = 'Chargement…';
+const String languagesFailed = 'Langues indisponibles';
+const String languagesRetryLabel = 'Réessayer';
+const String printInEnglishLabel = 'Imprimer en anglais';
+
+/// « (Français) » après « Langue préférée » dans le menu.
+String preferredLanguageHint(CardLanguage language) => '(${language.label})';
+
+/// Légende du menu : « Langues de FRC 37 ».
+String printLanguagesCaption(String code) => 'Langues de $code';
+
+/// Repère de bande d'une impression absente dans la langue : « pas en FR ».
+String notInLanguage(CardLanguage language) => 'pas en ${language.tag}';
+
+/// Note d'une impression anglaise seulement (maquette D).
+String onlyEnglishNote(
+  String code, {
+  required CardLanguage language,
+  String? alternative,
+}) =>
+    "$code n'existe qu'en anglais : la carte reste en anglais."
+    '${alternative == null ? '' : ' $alternative existe ${language.inLabel} — cliquez-la pour l\'utiliser.'}';
+
+/// Raison d'une carte restée en anglais, avec l'autre impression connue.
+String fallbackReasonWith(String? alternative, CardLanguage language) =>
+    alternative == null
+    ? fallbackReason
+    : '$fallbackReason · $alternative existe ${language.inLabel}.';
+
+/// Encart mobile d'une image basse définition (maquette G3a).
+String lowResMobileInset(CardLanguage language, String code) =>
+    'Image ${language.adjective} de $code en basse définition. Sans upscale '
+    "sur mobile, elle sera floue à l'impression.";
+
 /// Résumé après changement de langue préférée.
 String languageAppliedMessage(PreviewUndo undo) {
   final inLabel = undo.language?.inLabel ?? 'en ${undo.name.toLowerCase()}';

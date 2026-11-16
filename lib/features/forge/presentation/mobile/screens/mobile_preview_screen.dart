@@ -131,6 +131,8 @@ class MobilePreviewScreen extends StatelessWidget {
               onImportDesign: () => _import(context, preview),
               onSelectDesign: context.read<ForgeCubit>().selectDesign,
               onRevert: context.read<ForgeCubit>().revertToScryfall,
+              onLanguage: context.read<ForgeCubit>().setGroupLanguage,
+              onRetryLanguages: context.read<ForgeCubit>().retryLanguages,
             ),
           ),
         ],

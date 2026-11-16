@@ -79,6 +79,18 @@ abstract final class ForgeKeys {
   static Key languageOption(CardLanguage l) =>
       Key('forge.settings.language.${l.code}');
 
+  // FT-080 — langue par carte
+  static const languageSelector = Key('forge.printings.language');
+  static const languageMenuPreferred = Key('forge.printings.language.pref');
+  static Key languageMenuItem(CardLanguage l) =>
+      Key('forge.printings.language.${l.code}');
+  static const languagesRetry = Key('forge.printings.language.retry');
+  static const languageNote = Key('forge.printings.language.note');
+  static Key printingLanguage(CardKey key) =>
+      Key('forge.printing.${key.value}.lang');
+  static Key printingLowRes(CardKey key) =>
+      Key('forge.printing.${key.value}.lowres');
+
   // FT-077 — Mes designs
   static const importDesign = Key('forge.designs.import');
   static Key designTile(String id) => Key('forge.designs.tile.$id');

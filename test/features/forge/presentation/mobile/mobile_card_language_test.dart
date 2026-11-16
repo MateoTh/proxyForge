@@ -91,8 +91,8 @@ ForgeState _state({CardLanguage? explicit}) {
           _print('frc', '37'),
         ],
       },
-      printLanguages: const {
-        CardKey('moc-211'): [
+      printLanguages: {
+        const CardKey('moc-211'): const [
           PrintLanguage(CardLanguage.en, lowRes: false),
           PrintLanguage(CardLanguage.fr, lowRes: true),
           PrintLanguage(CardLanguage.de, lowRes: true),
@@ -152,6 +152,17 @@ void main() {
 
   testWidgets('G3a — prints say whether they exist in French', (tester) async {
     await _pump(tester, _state());
+    // Le carrousel est paresseux : SLD 2167 est hors écran.
+    await tester.scrollUntilVisible(
+      find.byKey(MobileKeys.variantTile(const CardKey('sld-2167'))),
+      120,
+      scrollable: find
+          .descendant(
+            of: find.byKey(MobileKeys.sheet),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
     expect(
       find.descendant(
         of: find.byKey(MobileKeys.variantTile(const CardKey('sld-2167'))),

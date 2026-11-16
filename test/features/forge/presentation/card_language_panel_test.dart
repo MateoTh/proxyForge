@@ -138,8 +138,8 @@ ForgeState _swordsOpen({
     open: card.key,
     printLanguages:
         printLanguages ??
-        const {
-          CardKey('moc-211'): [
+        {
+          const CardKey('moc-211'): const [
             PrintLanguage(CardLanguage.en, lowRes: false),
             PrintLanguage(CardLanguage.fr, lowRes: true),
             PrintLanguage(CardLanguage.de, lowRes: true),
@@ -287,8 +287,8 @@ void main() {
         _state(
           cards: [_slaughter],
           open: _slaughter.key,
-          printLanguages: const {
-            CardKey('pmid-122p'): [
+          printLanguages: {
+            const CardKey('pmid-122p'): const [
               PrintLanguage(CardLanguage.en, lowRes: false),
             ],
           },

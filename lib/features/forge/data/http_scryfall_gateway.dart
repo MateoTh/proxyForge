@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 
 import '../../token_print/domain/ports/token_search_gateway.dart';
 import '../domain/models/card_identifier.dart';
+import '../domain/models/card_language.dart';
 import '../domain/models/printing.dart';
 import '../domain/models/scryfall_error.dart';
 import '../domain/ports/localized_card_gateway.dart';
@@ -75,16 +76,43 @@ class HttpScryfallGateway
   Future<List<Printing>> printings(
     String oracleId, {
     bool multilingual = true,
-  }) async {
-    var next = searchEndpoint.replace(
-      queryParameters: {
-        'q': 'oracleid:$oracleId',
+  }) => _searchPrintings({
+    'q': 'oracleid:$oracleId',
+    'unique': 'prints',
+    'order': 'released',
+    'dir': 'asc',
+    if (multilingual) 'include_multilingual': 'true',
+  });
+
+  @override
+  Future<List<Printing>> printLanguages(String set, String number) async {
+    final all = await _searchPrintings({
+      'q': 'set:${set.toLowerCase()} cn:$number lang:any',
+      'unique': 'prints',
+      'include_multilingual': 'true',
+    });
+    // `cn:122p` rend aussi `122s` : on garde le numéro exact.
+    return [
+      for (final p in all)
+        if (p.number == number && p.set == set.toLowerCase()) p,
+    ];
+  }
+
+  @override
+  Future<List<Printing>> printingsIn(String oracleId, CardLanguage language) =>
+      _searchPrintings({
+        'q': 'oracleid:$oracleId lang:${language.code}',
         'unique': 'prints',
         'order': 'released',
-        'dir': 'asc',
-        if (multilingual) 'include_multilingual': 'true',
-      },
-    );
+        'dir': 'desc',
+      }, firstPageOnly: true);
+
+  /// `/cards/search` paginé ; 404 `not_found` → ce qui a déjà été lu.
+  Future<List<Printing>> _searchPrintings(
+    Map<String, String> query, {
+    bool firstPageOnly = false,
+  }) async {
+    var next = searchEndpoint.replace(queryParameters: query);
     final all = <Printing>[];
     while (true) {
       final response = await _send(() => client.get(next, headers: _headers));
@@ -104,7 +132,7 @@ class HttpScryfallGateway
       }
       final more = json['has_more'] == true;
       final nextPage = json['next_page'];
-      if (!more || nextPage is! String) return all;
+      if (firstPageOnly || !more || nextPage is! String) return all;
       next = Uri.parse(nextPage);
     }
   }

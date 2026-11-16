@@ -133,6 +133,8 @@ class _ForgePageState extends State<ForgePage> {
                               onSelectDesign: cubit.selectDesign,
                               onRevert: cubit.revertToScryfall,
                               onDropImage: cubit.importDesign,
+                              onLanguage: cubit.setGroupLanguage,
+                              onRetryLanguages: cubit.retryLanguages,
                             ),
                           ),
                         // FT-077 : message d'erreur de Mes designs.

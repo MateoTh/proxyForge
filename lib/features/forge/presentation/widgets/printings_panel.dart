@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../domain/models/card_language.dart';
 import '../../domain/models/deck_entry.dart';
 import '../../domain/models/design.dart';
 import '../../domain/models/printing.dart';
@@ -13,6 +14,7 @@ import 'card_tile.dart' show ThumbnailImage;
 import 'design_tiles.dart';
 import 'forge_buttons.dart';
 import 'horizontal_strip.dart';
+import 'language_selector.dart';
 import 'printing_tile.dart';
 import 'skeleton.dart';
 
@@ -32,7 +34,16 @@ class PrintingsPanel extends StatelessWidget {
     this.onSelectDesign,
     this.onRevert,
     this.onDropImage,
+    this.onLanguage,
+    this.onRetryLanguages,
   });
+
+  /// FT-080 : sélecteur « Langue » ; `null` (« Langue préférée ») retire le
+  /// suffixe. `null` : pas de sélecteur.
+  final ValueChanged<CardLanguage?>? onLanguage;
+
+  /// FT-080 : « Réessayer » du menu des langues.
+  final VoidCallback? onRetryLanguages;
 
   /// FT-077 : tuile « Importer une image » ; `null` : pas de Mes designs.
   final VoidCallback? onImportDesign;
@@ -53,6 +64,9 @@ class PrintingsPanel extends StatelessWidget {
       preview.openCard!.oracleId != null;
 
   static const double height = 316;
+
+  /// Largeur gardée au nom avant de compacter le sélecteur « Langue ».
+  static const double _minNameWidth = 120;
 
   final PreviewState preview;
   final ThumbnailImage thumbnailImage;
@@ -116,51 +130,103 @@ class PrintingsPanel extends StatelessWidget {
                 // Nom, groupe et compteur rétrécissent (ellipse) avant les
                 // actions de droite.
                 Expanded(
-                  child: Row(
-                    spacing: 12,
-                    children: [
-                      Flexible(
-                        child: Text(
-                          // FT-079 : le nom imprimé d'une carte localisée.
-                          card?.printedName ?? card?.name ?? '',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: ForgeText.ui(
-                            16,
-                            color: c.fg1,
-                            weight: FontWeight.w600,
-                          ).copyWith(letterSpacing: -.16),
-                        ),
-                      ),
-                      if (_splittable && split)
-                        Flexible(
-                          child: Text(
-                            groupHeader(card!.code),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: ForgeText.ui(13, color: c.fg3),
-                          ),
-                        ),
-                      if (_splittable) ...[
-                        Container(width: 1, height: 20, color: c.hl),
-                        if (card!.qty == 1)
+                  child: LayoutBuilder(
+                    builder: (context, box) {
+                      // FT-080 : le sélecteur « Langue » complet s'il tient à
+                      // côté du compteur et d'un nom lisible, compact sinon.
+                      final language =
+                          onLanguage != null && preview.openLanguage != null;
+                      final counter = _splittable && card!.qty > 1
+                          ? _ApplyCounter.widthOf(
+                              context,
+                              preview.applyTo,
+                              card.qty,
+                            )
+                          : 0.0;
+                      // Fixe hors sélecteur : séparateurs (1) et espacements
+                      // (12) entre nom, groupe, compteur et sélecteur.
+                      final children =
+                          1 +
+                          (_splittable && split ? 1 : 0) +
+                          (_splittable ? 2 : 0) +
+                          2;
+                      final fixed =
+                          counter +
+                          (_splittable ? 1 : 0) +
+                          1 +
+                          12 * (children - 1);
+                      final compact =
+                          language &&
+                          LanguageSelector.fullWidth(context, preview) +
+                                  fixed +
+                                  _minNameWidth >
+                              box.maxWidth;
+                      // Même compact il ne tient pas (en-tête saturé) : pas
+                      // de sélecteur plutôt qu'un débordement.
+                      final room =
+                          !compact ||
+                          LanguageSelector.compactWidth(context, preview) +
+                                  fixed <=
+                              box.maxWidth;
+                      return Row(
+                        spacing: 12,
+                        children: [
                           Flexible(
                             child: Text(
-                              singleCopyLabel,
+                              // FT-079 : le nom imprimé d'une carte localisée.
+                              card?.printedName ?? card?.name ?? '',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: ForgeText.ui(13, color: c.fg3),
+                              style: ForgeText.ui(
+                                16,
+                                color: c.fg1,
+                                weight: FontWeight.w600,
+                              ).copyWith(letterSpacing: -.16),
                             ),
-                          )
-                        else
-                          _ApplyCounter(
-                            value: preview.applyTo,
-                            total: card.qty,
-                            enabled: preview.printings != PrintingsLoad.failed,
-                            onChanged: onApplyCount!,
                           ),
-                      ],
-                    ],
+                          if (_splittable && split)
+                            Flexible(
+                              child: Text(
+                                groupHeader(card!.code),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: ForgeText.ui(13, color: c.fg3),
+                              ),
+                            ),
+                          if (_splittable) ...[
+                            Container(width: 1, height: 20, color: c.hl),
+                            if (card!.qty == 1)
+                              Flexible(
+                                child: Text(
+                                  singleCopyLabel,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: ForgeText.ui(13, color: c.fg3),
+                                ),
+                              )
+                            else
+                              _ApplyCounter(
+                                value: preview.applyTo,
+                                total: card.qty,
+                                enabled:
+                                    preview.printings != PrintingsLoad.failed,
+                                onChanged: onApplyCount!,
+                              ),
+                          ],
+                          if (language && room) ...[
+                            Container(width: 1, height: 20, color: c.hl),
+                            // Taille naturelle : le nom et le groupe (Flexible)
+                            // cèdent la place d'abord.
+                            LanguageSelector(
+                              preview: preview,
+                              compact: compact,
+                              onChanged: onLanguage!,
+                              onRetry: onRetryLanguages ?? () {},
+                            ),
+                          ],
+                        ],
+                      );
+                    },
                   ),
                 ),
                 if (card?.design != null && onRevert != null)
@@ -272,21 +338,49 @@ class PrintingsPanel extends StatelessWidget {
             ? const <PreviewCard>[]
             : preview.groupOf(card.groupId);
         // Pas de `×n` ni de séparateur pour un exemplaire unique (1G).
-        final carried = <CardKey, int>{
+        // FT-080 AC-0 : par impression, toutes langues confondues ; deux
+        // groupes de langues différentes sur une impression : « ×6 FR ».
+        final carriedGroups = <CardKey, List<PreviewCard>>{
           if (_splittable && groups.fold(0, (n, g) => n + g.qty) > 1)
-            for (final g in groups) g.key: g.qty,
+            for (final g in groups) g.variantKey: [],
         };
+        for (final g in groups) {
+          carriedGroups[g.variantKey]?.add(g);
+        }
+        final carried = {
+          for (final MapEntry(:key, :value) in carriedGroups.entries)
+            key: value.fold(0, (n, g) => n + g.qty),
+        };
+        List<String>? carriedLabels(CardKey key) {
+          final on = carriedGroups[key];
+          if (on == null || on.length < 2) return null;
+          return [for (final g in on) '×${g.qty} ${g.lang.tag}'];
+        }
+
+        final current = card?.variantKey;
         // FT-065 : impressions portées d'abord (le groupe ouvert en tête),
         // un séparateur, puis les autres.
         final all = variants ?? const <ArtworkVariant>[];
         final own = [
-          ...all.where((v) => v.key == card?.key),
-          ...all.where((v) => v.key != card?.key && carried.containsKey(v.key)),
+          ...all.where((v) => v.key == current),
+          ...all.where((v) => v.key != current && carried.containsKey(v.key)),
         ];
         final others = [
           for (final v in all)
-            if (!carried.containsKey(v.key) && v.key != card?.key) v,
+            if (!carried.containsKey(v.key) && v.key != current) v,
         ];
+        // FT-080 : langue du groupe, repères et vignettes de la bande.
+        final language = preview.openLanguage;
+        final note =
+            language != null &&
+                language != CardLanguage.en &&
+                preview.openOnlyEnglish
+            ? onlyEnglishNote(
+                card!.code,
+                language: language,
+                alternative: preview.alternativeFor(card),
+              )
+            : null;
         final ordered = <ArtworkVariant?>[
           ...own,
           if (carried.isNotEmpty) null,
@@ -336,9 +430,37 @@ class PrintingsPanel extends StatelessWidget {
             ? applyTooltip(preview.applyTo, total: card.qty)
             : null;
         return HorizontalStrip(
-          itemCount: lead.length + ordered.length,
+          itemCount: lead.length + ordered.length + (note == null ? 0 : 1),
           itemBuilder: (context, i) {
             if (i < lead.length) return lead[i];
+            if (i == lead.length + ordered.length) {
+              return Align(
+                alignment: Alignment.topLeft,
+                child: Container(
+                  key: ForgeKeys.languageNote,
+                  width: 280,
+                  margin: const EdgeInsets.only(left: 8),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: c.bg,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 8,
+                    children: [
+                      Icon(ForgeIcons.info, size: 16, color: c.fg4),
+                      Expanded(
+                        child: Text(
+                          note!,
+                          style: ForgeText.ui(13, color: c.fg3),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
             final v = ordered[i - lead.length];
             if (v == null) {
               return Center(
@@ -358,7 +480,15 @@ class PrintingsPanel extends StatelessWidget {
                 variant: v,
                 thumbnailImage: thumbnailImage,
                 carried: carried[v.key],
-                tooltip: v.key == card?.key ? null : tip,
+                carriedLabels: carriedLabels(v.key),
+                tooltip: v.key == current ? null : tip,
+                language: language == CardLanguage.en ? null : language,
+                inLanguage: preview.inLanguage(v),
+                shownLanguage: v.key == current
+                    ? card!.lang.code
+                    : preview.inLanguage(v) == true
+                    ? language!.code
+                    : null,
                 onTap: () => onSelect(v),
               ),
             );
@@ -372,6 +502,45 @@ class PrintingsPanel extends StatelessWidget {
 /// cases 30, radius 8, bordure `bd` ; − grisé à 1, + grisé à N ; grisé
 /// entier hors connexion.
 class _ApplyCounter extends StatelessWidget {
+  /// Largeur du compteur (textes mesurés, cases de 30) : le panneau en
+  /// tient compte pour le sélecteur « Langue » (FT-080).
+  static double widthOf(BuildContext context, int value, int total) {
+    double text(String t, TextStyle style) {
+      final painter = TextPainter(
+        text: TextSpan(text: t, style: style),
+        textDirection: TextDirection.ltr,
+        textScaler: MediaQuery.textScalerOf(context),
+        maxLines: 1,
+      )..layout();
+      final width = painter.width;
+      painter.dispose();
+      return width;
+    }
+
+    final digits = text(
+      '$value',
+      ForgeText.mono(
+        13,
+        color: const Color(0xFF000000),
+        weight: FontWeight.w500,
+      ),
+    );
+    return text(
+          applyToLabel,
+          ForgeText.ui(13, color: const Color(0xFF000000)),
+        ) +
+        8 +
+        2 + // bordure
+        30 +
+        (digits < 30 ? 30 : digits) +
+        30 +
+        8 +
+        text(
+          applyOfLabel(total),
+          ForgeText.ui(13, color: const Color(0xFF000000)),
+        );
+  }
+
   const _ApplyCounter({
     required this.value,
     required this.total,
