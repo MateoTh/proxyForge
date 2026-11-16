@@ -1,18 +1,18 @@
 ---
 id: FT-081
 title: "Découpe Silhouette : planches aux repères Silhouette Card Maker (A4 / Letter, 4 × 2) ; aucun trait au verso des feuilles de cartes"
-status: in_progress
+status: done
 priority: medium
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
 depends_on: [FT-057, FT-058]
 evolves: "FT-010, FT-013, FT-052 (repères Silhouette, hors scope jusqu'ici) ; FT-010 / FT-052 / FT-057 (traits au verso retirés)"
 created: 2026-11-06
-updated: 2026-11-09
+updated: 2026-11-16
 started: 2026-11-06
-completed:
+completed: 2026-11-16
 sdd_pipeline: proxyforge-sdd
-phase: P6
+phase: P7
 ---
 
 # FT-081 : Découpe Silhouette
@@ -230,7 +230,7 @@ texte, centré à 148,5 mm et long d'environ 80 mm, en reste à plus de 85 mm.
 - [x] AC-9 : mobile : option « Silhouette » dans la feuille Découpe, rangées Fond perdu et Traits aux cartes à opacité 0,5 et inertes, note du groupe du contrat UI.
 - [x] AC-11 : toutes découpes, feuilles de cartes : aucune page verso ne porte de `cutMarks`, `cornerMarks`, `cornerArcs` ni `registrationFills` ; en Massicot / Presse, les rectos portent les traits selon `CutMarks` (`front` / `none`) et les repères FT-057. La planche de calibrage Massicot / Presse garde les repères FT-057 sur ses deux pages, et ses traits de marge au recto selon `CutMarks`.
 - [x] AC-12 : `CutMarks` n'a plus que `front` et `none` ; le codec relit `back` et `both` en `front` ; le segment desktop « Traits de coupe » affiche Recto / Aucun ; `printNote` et `cutMarksHelp` ne parlent plus du verso.
-- [ ] AC-10 (essai réel, utilisateur) : un PDF A3 Silhouette imprimé à 100 % puis coupé en deux par l'imprimeur donne deux A4 qui se découpent sur la Cameo 5 Alpha (machine « Cameo 5 » dans Studio) avec `a4-standard-v5.studio3` : lecture des repères réussie, coupe à moins de 0,5 mm du bord des cartes.
+- [ ] AC-10 (essai réel, utilisateur ; reporté en dette à la clôture du 2026-11-16) : un PDF A3 Silhouette imprimé à 100 % puis coupé en deux par l'imprimeur donne deux A4 qui se découpent sur la Cameo 5 Alpha (machine « Cameo 5 » dans Studio) avec `a4-standard-v5.studio3` : lecture des repères réussie, coupe à moins de 0,5 mm du bord des cartes.
 
 ## Cible de convergence
 
@@ -477,6 +477,7 @@ Feature: Réglages mobile — Silhouette
 | Dette | Preuve de substitution | Plan de retour | Levée le |
 |-------|------------------------|----------------|----------|
 | Conformité aux `.studio3` non vérifiable automatiquement (format fermé) | Cotes reprises du code SCM et figées par tests ; AC-10 essai réel | Spec suivante si l'essai révèle un écart | |
+| AC-10 non attesté : essai réel sur la Cameo 5 Alpha (A3 coupé en deux, `a4-standard-v5.studio3`) | GO AC-1 à AC-9, AC-11, AC-12 ; PDF A3 réel vérifié en rendu | essai utilisateur ; écart éventuel → spec suivante | |
 
 ## Validation finale / preuves
 
@@ -521,6 +522,7 @@ $ flutter test test/features/forge/domain/print_planner_silhouette_test.dart
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
 | 2026-11-09 | GO (AC-1 à AC-9, AC-11, AC-12) | AC-10 : essai réel sur la Cameo 5 Alpha avec `a4-standard-v5.studio3`, à faire par l'utilisateur ; spec laissée dans `active/` jusque-là | `1a1c456` |
+| 2026-11-16 | **Clôture** sur décision utilisateur, AC-10 reporté en dette (essai réel à faire) | aucun ; la langue par carte (FT-080) enchaîne | `bf3b36f` |
 
 ## Hors scope
 
