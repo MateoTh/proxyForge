@@ -272,6 +272,7 @@ Feature: Card language
 | 2026-11-04 | Catalogue multilingue complet | requêtes ciblées (FT-080 pour la bande) ; ici une requête par impression × langue | AC-2 |
 | 2026-11-04 | Localisations une à une (essai réel : 83 requêtes, 49 s de squelettes sur deck-test) | `LanguageLocalizer` en lance 8 à la fois ; `ScryfallThrottle` sert les appels concurrents un par un (120 ms d'écart, débit Scryfall inchangé) : 11 s | AC-2, perf |
 | 2026-11-04 | Recherche des langues sans retour (squelettes muets ~11 s, maquette sans état de chargement) | avancement en texte, motif existant « 17 / 185 » : barre de résumé desktop « · Français 34 / 83 », sous-titre mobile idem ; au chargement et au changement de langue, Aperçu ouvert (demande utilisateur) | AC-6, AC-8 |
+| 2026-11-16 | Choisir une impression d'un groupe non anglais relance toute la localisation (essai réel : « Français 0 → 195 » à chaque clic, les clics s'empilent et le compteur semble tourner en boucle) | `LanguageLocalizer` garde ses réponses pour la session (404 compris, pas les échecs) et partage les requêtes en vol : seule l'impression nouvelle est demandée, l'avancement ne compte qu'elle (`(0, n)`, rien si tout est connu) ; le Cubit numérote ses constructions de cartes, une plus récente rend les autres caduques (résultat et avancement ignorés) | AC-2, AC-6, perf |
 | 2026-11-04 | Un seul chantier langue | FT-079 (préférence, résolution, repères) puis FT-080 (choix par carte) | Contexte |
 
 ## Registre des dettes

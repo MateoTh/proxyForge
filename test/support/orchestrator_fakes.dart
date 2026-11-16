@@ -389,13 +389,22 @@ class FakeLocalized implements LocalizedCardGateway {
   final Map<String, Map<String, Object?>> cards;
   final List<String> requests = [];
 
+  /// Requêtes retenues jusqu'à `complete()` (ordre des réponses maîtrisé).
+  final Map<String, Completer<void>> holds = {};
+
+  /// Requêtes qui échouent une fois (réseau coupé), puis répondent.
+  final Set<String> failOnce = {};
+
   @override
   Future<Map<String, Object?>?> localized(
     String set,
     String number,
     String lang,
   ) async {
-    requests.add('$set/$number/$lang');
-    return cards['$set/$number/$lang'];
+    final key = '$set/$number/$lang';
+    requests.add(key);
+    await holds[key]?.future;
+    if (failOnce.remove(key)) throw StateError('offline: $key');
+    return cards[key];
   }
 }

@@ -959,7 +959,7 @@ class ForgeCubit extends Cubit<ForgeState> {
     if (isClosed || state.phase != ForgePhase.preview) return;
     _lastResolve = result;
     final preferred = state.settings.preferredLanguage;
-    final ({List<PreviewCard> cards, List<LanguageFallback> fallbacks}) built;
+    final ({List<PreviewCard> cards, List<LanguageFallback> fallbacks})? built;
     try {
       built = await _buildCards(
         parsed.entries,
@@ -978,7 +978,9 @@ class ForgeCubit extends Cubit<ForgeState> {
       );
       return;
     }
-    if (isClosed || state.phase != ForgePhase.preview) return;
+    if (built == null || isClosed || state.phase != ForgePhase.preview) {
+      return;
+    }
     final cards = built.cards;
     final preview = state.preview!.copyWith(
       preferredLanguage: preferred,
@@ -1010,29 +1012,42 @@ class ForgeCubit extends Cubit<ForgeState> {
     );
   }
 
+  /// Construction des cartes en cours : une plus récente rend les
+  /// précédentes caduques (leur résultat et leur avancement sont ignorés).
+  int _cardsBuild = 0;
+
   /// Cartes de l'Aperçu (hors jetons) : langue de chaque ligne (FT-079),
-  /// puis designs liés (FT-077), puis groupes (FT-065).
-  Future<({List<PreviewCard> cards, List<LanguageFallback> fallbacks})>
+  /// puis designs liés (FT-077), puis groupes (FT-065). `null` : dépassée
+  /// par une construction plus récente.
+  Future<({List<PreviewCard> cards, List<LanguageFallback> fallbacks})?>
   _buildCards(
     List<DeckEntry> entries,
     ResolveResult result, {
     required DesignLibrary library,
     required CardLanguage preferred,
   }) async {
+    final build = ++_cardsBuild;
+    bool current() => build == _cardsBuild && !isClosed;
+    // L'avancement affiché est celui de la construction la plus récente.
+    final shown = state.preview;
+    if (shown != null && shown.languageProgress != null) {
+      emit(state.copyWith(preview: shown.copyWith(languageProgress: null)));
+    }
     var bound = entries;
     var resolved = result.resolved;
     var fallbacks = const <LanguageFallback>[];
     final localizer = _languageLocalizer;
     final wanted = wantedLocalizations(entries, resolved, preferred: preferred);
     if (localizer != null && wanted.isNotEmpty) {
-      // Une requête par impression × langue : l'avancement s'affiche
-      // (« Français 34 / 83 ») ; la langue des lignes suffixées à défaut.
+      // Une requête par impression × langue encore inconnue : l'avancement
+      // s'affiche (« Français 34 / 83 ») ; la langue des lignes suffixées à
+      // défaut.
       final language = preferred != CardLanguage.en
           ? preferred
           : wanted.first.$2;
       void progress(int done, int total) {
         final p = state.preview;
-        if (isClosed || p == null) return;
+        if (!current() || p == null) return;
         emit(
           state.copyWith(
             preview: p.copyWith(
@@ -1046,7 +1061,6 @@ class ForgeCubit extends Cubit<ForgeState> {
         );
       }
 
-      progress(0, wanted.length);
       try {
         final languages = await localizer.localize(
           entries,
@@ -1059,10 +1073,11 @@ class ForgeCubit extends Cubit<ForgeState> {
         fallbacks = languages.fallbacks;
       } finally {
         final p = state.preview;
-        if (!isClosed && p != null && p.languageProgress != null) {
+        if (current() && p != null && p.languageProgress != null) {
           emit(state.copyWith(preview: p.copyWith(languageProgress: null)));
         }
       }
+      if (!current()) return null;
     }
     final designs = bindDesigns(bound, resolved, library);
     final fallen = {for (final f in fallbacks) f.printKey};
@@ -1093,9 +1108,12 @@ class ForgeCubit extends Cubit<ForgeState> {
     }
     final parsed = _parser.parse(text);
     var result = _lastResolve;
+    final before = _cardsBuild;
     try {
       if (reresolve || result == null) {
         result = await _cardResolver.resolve(parsed.entries);
+        // Une construction partie pendant la résolution prime.
+        if (before != _cardsBuild) return false;
         _lastResolve = result;
       }
       final built = await _buildCards(
@@ -1104,7 +1122,7 @@ class ForgeCubit extends Cubit<ForgeState> {
         library: state.preview?.designs ?? p.designs,
         preferred: preferred,
       );
-      if (isClosed || state.preview == null) return false;
+      if (built == null || isClosed || state.preview == null) return false;
       final q = state.preview!;
       final was = q.openCard;
       CardKey? open;

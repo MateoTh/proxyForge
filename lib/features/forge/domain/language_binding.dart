@@ -122,8 +122,13 @@ LanguageBinding bindLanguages(
 /// langue voulue, puis [bindLanguages]. Rien à demander : aucune requête.
 /// Les requêtes partent [concurrency] à la fois : le débit reste celui du
 /// gateway (throttle Scryfall), seule la latence se recouvre.
+///
+/// Les réponses (404 compris) sont gardées pour la session : changer
+/// d'impression ou de langue ne redemande que ce qui est nouveau, et deux
+/// passes simultanées partagent la requête en vol. Une requête en échec
+/// n'est pas gardée.
 class LanguageLocalizer {
-  const LanguageLocalizer({
+  LanguageLocalizer({
     required this.gateway,
     required this.faces,
     this.concurrency = 8,
@@ -133,6 +138,33 @@ class LanguageLocalizer {
   final FaceExtractor faces;
   final int concurrency;
 
+  final Map<String, Future<Map<String, Object?>?>> _memo = {};
+
+  Future<Map<String, Object?>?> _localized(
+    String set,
+    String number,
+    String lang,
+  ) {
+    final key = '$set/$number/$lang';
+    final known = _memo[key];
+    if (known != null) return known;
+    final request = gateway.localized(set, number, lang);
+    _memo[key] = request;
+    request.then<void>(
+      (_) {},
+      onError: (Object _) {
+        if (identical(_memo[key], request)) _memo.remove(key);
+      },
+    );
+    return request;
+  }
+
+  static String _keyOf(ResolvedCard english, CardLanguage lang) =>
+      '${(english.set ?? '').toLowerCase()}/${english.number ?? ''}/'
+      '${lang.code}';
+
+  /// [onProgress] ne compte que les requêtes à faire : `(0, n)` d'abord,
+  /// rien du tout quand tout est déjà connu.
   Future<LanguageBinding> localize(
     List<DeckEntry> entries,
     Map<CardKey, ResolvedCard> resolved, {
@@ -142,13 +174,18 @@ class LanguageLocalizer {
     final wanted = wantedLocalizations(entries, resolved, preferred: preferred);
     final localized = <(CardKey, CardLanguage), ResolvedCard?>{};
     final queue = wanted.toList();
+    final misses = {
+      for (final (print, lang) in queue)
+        if (!_memo.containsKey(_keyOf(resolved[print]!, lang))) (print, lang),
+    };
+    if (misses.isNotEmpty) onProgress?.call(0, misses.length);
     var next = 0;
     var done = 0;
     Future<void> worker() async {
       while (next < queue.length) {
         final (print, lang) = queue[next++];
         final english = resolved[print]!;
-        final json = await gateway.localized(
+        final json = await _localized(
           (english.set ?? '').toLowerCase(),
           english.number ?? '',
           lang.code,
@@ -161,7 +198,9 @@ class LanguageLocalizer {
                 faces: faces,
                 fallbackName: english.name,
               );
-        onProgress?.call(++done, queue.length);
+        if (misses.contains((print, lang))) {
+          onProgress?.call(++done, misses.length);
+        }
       }
     }
 

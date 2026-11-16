@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -126,6 +128,81 @@ void main() {
       await sub.cancel();
       expect(seen.whereType<LanguageProgress>(), isNotEmpty);
       expect(c.state.preview!.languageProgress, isNull);
+      await c.close();
+    });
+  });
+
+  group('FT-079 — choisir une impression en français ne relance pas tout', () {
+    Future<void> settle() async {
+      for (var i = 0; i < 20; i++) {
+        await Future<void>.delayed(Duration.zero);
+      }
+    }
+
+    test('Picking a print asks Scryfall for that print only', () async {
+      final c = await opened(
+        h.build(),
+        text: '11 Plains (OTJ) 272\n1 Kambal, Profiteering Mayor (OTJ) 211',
+        preferred: CardLanguage.fr,
+      );
+      when(() => h.printings.printings('OP', multilingual: false)).thenAnswer(
+        (_) async => [
+          for (final (s, n) in [('otj', '272'), ('blb', '262')])
+            Printing(
+              set: s,
+              setName: s.toUpperCase(),
+              number: n,
+              lang: 'en',
+              name: 'Plains',
+              printedName: null,
+              artist: 'A',
+              frameEffects: const [],
+              releasedAt: DateTime(2024),
+              paper: true,
+              digital: false,
+              thumbnailUrl: Uri.parse('https://c/normal/$s-$n.jpg'),
+              layout: 'normal',
+            ),
+        ],
+      );
+      await c.openCard(const CardKey('otj-272~fr'));
+      final seen = <LanguageProgress?>[];
+      final sub = c.stream.listen((s) => seen.add(s.preview?.languageProgress));
+      c.selectVariant(
+        c.state.preview!.openVariants!.singleWhere((v) => v.set == 'blb'),
+      );
+      await settle();
+      await sub.cancel();
+      expect(h.localized.requests, ['otj/272/fr', 'otj/211/fr', 'blb/262/fr']);
+      expect(seen.whereType<LanguageProgress>().map((p) => (p.done, p.total)), [
+        (0, 1),
+        (1, 1),
+      ]);
+      expect(tile(c, 'Plains').key, const CardKey('blb-262~fr'));
+      expect(c.state.preview!.languageProgress, isNull);
+      await c.close();
+    });
+
+    test('A rebuild overtaken by a newer one is dropped', () async {
+      final c = await opened(h.build());
+      final hold = Completer<void>();
+      h.localized.holds['otj/211/fr'] = hold;
+      final french = c.setPreferredLanguage(CardLanguage.fr);
+      await settle();
+      expect(c.state.preview!.languageProgress, isNotNull);
+      await c.setPreferredLanguage(CardLanguage.en);
+      hold.complete();
+      await french;
+      await settle();
+      final p = c.state.preview!;
+      expect(c.state.settings.preferredLanguage, CardLanguage.en);
+      expect(p.preferredLanguage, CardLanguage.en);
+      expect(
+        tile(c, 'Kambal, Profiteering Mayor').key,
+        const CardKey('otj-211'),
+      );
+      expect(p.languageProgress, isNull);
+      expect(p.undo, isNull);
       await c.close();
     });
   });
