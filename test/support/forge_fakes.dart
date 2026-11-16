@@ -25,6 +25,7 @@ import 'package:proxyforge/features/forge/domain/ports/pdf_writer.dart';
 import 'package:proxyforge/features/forge/domain/ports/pickers.dart';
 import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/domain/ports/back_image_store.dart';
+import 'package:proxyforge/features/forge/domain/models/card_language.dart';
 import 'package:proxyforge/features/forge/domain/ports/printings_gateway.dart';
 import 'package:proxyforge/features/forge/domain/ports/settings_store.dart';
 import 'package:proxyforge/features/forge/domain/face_extractor.dart';
@@ -150,6 +151,12 @@ class ForgeHarness {
       () =>
           printings.printings(any(), multilingual: any(named: 'multilingual')),
     ).thenAnswer((_) async => const <Printing>[]);
+    // FT-080 : langues d'une impression, impressions d'une langue.
+    registerFallbackValue(CardLanguage.en);
+    when(() => printings.printLanguages(any(), any()))
+        .thenAnswer((_) async => const <Printing>[]);
+    when(() => printings.printingsIn(any(), any()))
+        .thenAnswer((_) async => const <Printing>[]);
     when(
       () => tokens.resolve(
         any(),

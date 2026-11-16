@@ -28,6 +28,9 @@ les jetons stricts portent `component: token`).
 | `parts_frodo_saurons_bane.json` | Frodo, Sauron's Bane — `all_parts` : The Ring (`Emblem // Card`, double face) | normal |
 | `parts_delver_of_secrets.json` | Delver of Secrets — `all_parts` : Innistrad Checklist (`Card`, à exclure) | transform |
 | `collection_tokens.json` | 7 objets jeton (`/cards/collection` par `id`, enregistrés le 2026-09-09, `all_parts` retirés) : Treasure ×2 (même `oracle_id`), Soldier, emblème Elspeth, Dungeon of the Mad Mage, The Ring, Innistrad Checklist | token / emblem / normal / double_faced_token |
+| `languages_moc_211.json` | Swords to Plowshares MOC 211 — `/cards/search?q=set:moc cn:211 lang:any&unique=prints&include_multilingual=true`, 2026-11-16 : 8 langues (en haute déf., de es fr it ja pt zhs `lowres`) | normal |
+| `languages_pmid_122p.json` | Slaughter Specialist — `q=set:pmid cn:122p lang:any`, 2026-11-16 : **renvoie aussi PMID 122s** (`cn:` n'est pas exact), anglais seulement | normal |
+| `printings_swords_fr.json` | Swords to Plowshares — `q=oracleid:… lang:fr&unique=prints&order=released&dir=desc`, 2026-11-16, réduit à 9 des 40 impressions (TRC 429, FRC 37, MSC 143, SOC 179, FIC 256 haute déf. ; LCC 137, CMM 841, MOC 211, DMR 31 `lowres`) | normal |
 
 Aucun test ne doit appeler le réseau : ces fichiers sont la seule source.
 

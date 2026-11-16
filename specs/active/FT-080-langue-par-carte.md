@@ -136,6 +136,7 @@ Hors de ce chantier : approche 2 (puces), écartée le 2026-11-03.
 | | jeton | pas de sélecteur (jetons toujours en anglais, FT-079) | AC-6 |
 | | design lié (FT-077) | sélecteur visible, le suffixe s'écrit, l'image reste le design | AC-4 |
 | Langues d'une impression | réponse `lang:any` | langues de `CardLanguage` seulement (`ph`, `la`… ignorées) ; `en` toujours présent | AC-2 |
+| | `cn:122p` rend aussi `122s` (constat réel, fixture) | filtrage sur `set` + numéro **exacts** | AC-1 |
 | | une seule langue (`en`) | sélecteur désactivé « seule langue » | AC-6 |
 | | erreur réseau | menu « Langues indisponibles · Réessayer », la carte ne change pas | AC-2, AC-6 |
 | Repères de bande | langue du groupe `en` | aucune recherche, aucun repère | AC-3 |
