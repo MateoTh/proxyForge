@@ -279,8 +279,8 @@ Feature: Card language
 
 | Dette | Substitution | Retour |
 |-------|--------------|--------|
-| Choix de la langue par carte dans l'Aperçu | suffixe `[xx]` écrit à la main dans la decklist | FT-080 |
-| « · <autre impression> existe en <langue> » dans la liste des replis | raison seule | FT-080 (recherche `oracleid lang:`) |
+| Choix de la langue par carte dans l'Aperçu | suffixe `[xx]` écrit à la main dans la decklist | FT-080 — **levée le 2026-11-16** |
+| « · <autre impression> existe en <langue> » dans la liste des replis | raison seule | FT-080 (recherche `oracleid lang:`) — **levée le 2026-11-16** |
 | Essai réel sur Scryfall (deck-test en français) | fixture réelle + tests | essai utilisateur |
 
 ## Validation finale

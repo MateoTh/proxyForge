@@ -1,7 +1,7 @@
 ---
 id: FT-080
 title: "Langue par carte : sélecteur « Langue » du panneau d'impressions, repères de langue dans la bande, autre impression dans la langue"
-status: approved
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-079 (choix par carte, liste « Restées en anglais »), FT-009 (ban
 created: 2026-11-16
 updated: 2026-11-16
 started: 2026-11-16
-completed:
+completed: 2026-11-16
 sdd_pipeline: proxyforge-sdd
-phase: P3
+phase: P7
 ---
 
 # FT-080 : Langue par carte
@@ -157,52 +157,52 @@ Hors de ce chantier : approche 2 (puces), écartée le 2026-11-03.
 
 ## Critères d'acceptation
 
-- [ ] AC-0 Correctif : la bande compare les variantes à la **clé
+- [x] AC-0 Correctif : la bande compare les variantes à la **clé
       d'impression** de la carte (`printKey`, sans `~xx`) : impression
       « Sélectionnée » (desktop) / coche (mobile), mise en tête, `×n` des
       groupes portés (par impression, toutes langues confondues) ; re-cliquer
       l'impression courante ne fait rien (`_selectVariant`).
-- [ ] AC-1 Données : `HttpScryfallGateway` gagne `printLanguages(set,
+- [x] AC-1 Données : `HttpScryfallGateway` gagne `printLanguages(set,
       number)` (`/cards/search`, `q=set:<set> cn:<numéro> lang:any`,
       `unique=prints`, `include_multilingual=true`, pagination) et
       `printingsIn(oracle, lang)` (`q=oracleid:<id> lang:<code>`,
       `unique=prints`, `order=released`, `dir=desc`, première page) ; 404
       `not_found` → liste vide ; via le throttle existant. Fixtures réelles
       `moc-211-langs.json`, `swords-fr.json`.
-- [ ] AC-2 Domaine : `PrintLanguage {lang, lowRes}` ; `printLanguages`
+- [x] AC-2 Domaine : `PrintLanguage {lang, lowRes}` ; `printLanguages`
       rend les langues connues de `CardLanguage`, `en` en tête, puis l'ordre
       de `CardLanguage` ; `Printing` rend `lowRes` pour `printingsIn`.
-- [ ] AC-3 Cubit : panneau ouvert sur un groupe de langue ≠ `en`,
+- [x] AC-3 Cubit : panneau ouvert sur un groupe de langue ≠ `en`,
       `printingsIn(oracle, langue)` est demandé une fois par carte × langue
       et par session ; `openVariants` portent `inLanguage` (`true` / `false`
       / `null` tant que rien n'est connu), `languageThumbnail` et
       `languageLowRes` ; langue du groupe `en` : aucune requête, `null`.
-- [ ] AC-4 Cubit : `openLanguages()` charge les langues de l'impression du
+- [x] AC-4 Cubit : `openLanguages()` charge les langues de l'impression du
       groupe ouvert (une fois par impression et par session) ;
       `setGroupLanguage(CardLanguage?)` réécrit les lignes du groupe ouvert
       (`[xx]`, `null` = retrait du suffixe) puis reconstruit les cartes
       (FT-079, une seule localisation nouvelle) ; le groupe reste ouvert sur
       sa nouvelle clé ; fusion FT-065 si un groupe de même impression et même
       langue existe ; pas de résumé « appliqué ».
-- [ ] AC-5 Cubit : `fallbacks` portent `alternative` (code de la plus
+- [x] AC-5 Cubit : `fallbacks` portent `alternative` (code de la plus
       récente autre impression dans la langue, `null` sinon), demandée par
       `printingsIn` à l'ouverture de la liste « Restées en anglais » et à
       l'ouverture d'une carte retombée ; une requête par carte × langue et par
       session (partagée avec AC-3).
-- [ ] AC-6 UI desktop, en-tête : sélecteur « Langue » (code, nom,
+- [x] AC-6 UI desktop, en-tête : sélecteur « Langue » (code, nom,
       « · préférée » / rien / « · seule langue » désactivé), menu
       (« Langue préférée (Français) », coche, « basse déf. », légende
       « Langues de FRC 37 », entrées, chargement, échec + Réessayer) ;
       absent pour un jeton ; note D sous la bande.
-- [ ] AC-7 UI desktop, bande et liste : repère `FR` / « pas en FR »,
+- [x] AC-7 UI desktop, bande et liste : repère `FR` / « pas en FR »,
       vignette localisée, badge basse déf. ; quantités « ×6 FR » / « ×5 EN »
       sur l'impression partagée par deux groupes ; liste « Restées en
       anglais » : « · MID 122 existe en français. ».
-- [ ] AC-8 UI mobile : ligne « Langue » (48 px) dans la feuille,
+- [x] AC-8 UI mobile : ligne « Langue » (48 px) dans la feuille,
       sous-écran des langues (G3b), repères et badge « Basse déf. » dans la
       bande, encart basse déf. + « Imprimer en anglais » (→
       `setGroupLanguage(en)`).
-- [ ] AC-9 Pureté : `domain/` sans `dart:io` ni `http` ; aucune requête
+- [x] AC-9 Pureté : `domain/` sans `dart:io` ni `http` ; aucune requête
       hors `api.scryfall.com` / `cards.scryfall.io`.
 
 ## Cible de convergence
@@ -342,6 +342,9 @@ Feature: Card language in the printings panel
 
 | Date | Décision abandonnée | Nouvelle décision | Impacts |
 |------|---------------------|-------------------|---------|
+| 2026-11-16 | Sélecteur complet partout (maquette 1E le montre à côté du compteur) | **compact** (code + chevron, libellé en infobulle) quand le sélecteur complet + le compteur + 120 px de nom ne tiennent pas, largeurs mesurées (`TextPainter`) ; masqué seulement si même compact il ne tient pas (jamais avec Inter, mesuré à 800 et 960 px) : l'en-tête réel porte aussi « Tout regrouper » / « Revenir à Scryfall », absents de 1E | AC-6 |
+| 2026-11-16 | Fusion « 11 Plains (OTJ) 272 » sans fin de ligne | la fin de ligne de la ligne gabarit est gardée (`rewriteCardLines`, comme « Tout regrouper ») | AC-4, test |
+| 2026-11-16 | Fixture `oracleid lang:fr` complète (40 impressions, 208 Ko) | réduite à 9 impressions représentatives (haute et basse déf.), documentée dans `test/fixtures/scryfall/README.md` | AC-1 |
 | 2026-11-16 | Brouillon | **APPROVED** par l'utilisateur avec les arbitrages : portée = groupe ouvert entier ; langue choisie = `[xx]` même égale à la préférence ; clic sur « pas en FR » permis (repli) ; autre impression cherchée à l'ouverture de la liste / de la carte | Variantes, AC-4, AC-5 |
 | 2026-11-16 | Maquette : choisir la langue préférée explicitement ne laisse pas de trace | « Langue préférée » retire le suffixe ; une langue choisie dans la liste écrit toujours `[xx]`, même égale à la préférence (arbitrage README `refs/langue/`) | Variantes, AC-4 |
 
@@ -349,20 +352,39 @@ Feature: Card language in the printings panel
 
 | Dette | Preuve de substitution | Plan de retour | Levée le |
 |-------|------------------------|----------------|----------|
-| | | | |
+| Essai réel (deck en français, Scryfall réel, desktop et mobile) | fixtures réelles + tests ; en-tête mesuré avec Inter à 800 / 960 px | essai utilisateur | |
 
 ## Validation finale
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
-- [ ] Design canonique figé (`refs/langue/`, approche 1)
-- [ ] QA exécutée
+- [x] `dart format .` — 363 fichiers, 0 modifié
+- [x] `flutter analyze` — No issues found!
+- [x] `flutter test` — `+1161 -0` (y compris `AC-7 - Kill`, intermittent préexistant, passé sur ce passage)
+- [x] Design canonique figé (`refs/langue/`, approche 1)
+- [x] QA exécutée — `flutter build macos --debug` ✓ (`build/macos/Build/Products/Debug/proxyforge.app`)
+
+Preuves du 2026-11-16 :
+
+```text
+$ dart format .
+Formatted 363 files (0 changed) in 1.34 seconds.
+$ flutter analyze
+No issues found! (ran in 4.7s)
+$ flutter test
+00:28 +1161: All tests passed!
+```
+
+- Gateway mesuré sur Scryfall réel (2026-11-16) : `set:moc cn:211 lang:any`
+  → 8 langues ; `cn:122p` rend aussi `122s` (filtré) ; `oracleid lang:fr` de
+  Swords to Plowshares → 40 impressions.
+- En-tête du panneau mesuré avec Inter chargé (test jetable, non commité) :
+  960 px + compteur → sélecteur complet ; carte répartie (800 et 960 px) et
+  800 px + compteur → sélecteur compact.
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
+| 2026-11-16 | **GO** — 10/10 AC (AC-0 à AC-9) | aucun ; essai réel (deck en français, desktop et mobile) à faire | `e69658b` |
 
 ## Hors scope
 
