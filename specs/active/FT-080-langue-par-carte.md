@@ -1,7 +1,7 @@
 ---
 id: FT-080
 title: "Langue par carte : sélecteur « Langue » du panneau d'impressions, repères de langue dans la bande, autre impression dans la langue"
-status: draft
+status: approved
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -12,7 +12,7 @@ updated: 2026-11-16
 started: 2026-11-16
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P3
 ---
 
 # FT-080 : Langue par carte
@@ -341,6 +341,7 @@ Feature: Card language in the printings panel
 
 | Date | Décision abandonnée | Nouvelle décision | Impacts |
 |------|---------------------|-------------------|---------|
+| 2026-11-16 | Brouillon | **APPROVED** par l'utilisateur avec les arbitrages : portée = groupe ouvert entier ; langue choisie = `[xx]` même égale à la préférence ; clic sur « pas en FR » permis (repli) ; autre impression cherchée à l'ouverture de la liste / de la carte | Variantes, AC-4, AC-5 |
 | 2026-11-16 | Maquette : choisir la langue préférée explicitement ne laisse pas de trace | « Langue préférée » retire le suffixe ; une langue choisie dans la liste écrit toujours `[xx]`, même égale à la préférence (arbitrage README `refs/langue/`) | Variantes, AC-4 |
 
 ## Registre des dettes
