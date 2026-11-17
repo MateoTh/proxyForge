@@ -103,8 +103,8 @@ LanguageBinding bindLanguages(
     final bound = DeckEntry(
       qty: e.qty,
       name: e.name,
-      setCode: e.setCode ?? english.set,
-      number: e.number ?? english.number,
+      setCode: e.setCode,
+      number: e.number,
       section: e.section,
       back: e.back,
       design: e.design,

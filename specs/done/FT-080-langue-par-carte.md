@@ -342,6 +342,7 @@ Feature: Card language in the printings panel
 
 | Date | Décision abandonnée | Nouvelle décision | Impacts |
 |------|---------------------|-------------------|---------|
+| 2026-11-17 | `bindLanguages` (FT-079) complétait l'extension et le numéro des lignes localisées | la ligne garde ce qui est écrit : sur une ligne sans extension (`1 Kambal, Profiteering Mayor`) en français, la carte visait la ligne `otj-211` au lieu de `name-…`, la réécriture ne la trouvait pas et la reconstruction remettait l'ancien artwork 1 à 2 s après le choix (essai réel) | FT-079 AC-2, FT-080 AC-4 |
 | 2026-11-16 | Sélecteur complet partout (maquette 1E le montre à côté du compteur) | **compact** (code + chevron, libellé en infobulle) quand le sélecteur complet + le compteur + 120 px de nom ne tiennent pas, largeurs mesurées (`TextPainter`) ; masqué seulement si même compact il ne tient pas (jamais avec Inter, mesuré à 800 et 960 px) : l'en-tête réel porte aussi « Tout regrouper » / « Revenir à Scryfall », absents de 1E | AC-6 |
 | 2026-11-16 | Fusion « 11 Plains (OTJ) 272 » sans fin de ligne | la fin de ligne de la ligne gabarit est gardée (`rewriteCardLines`, comme « Tout regrouper ») | AC-4, test |
 | 2026-11-16 | Fixture `oracleid lang:fr` complète (40 impressions, 208 Ko) | réduite à 9 impressions représentatives (haute et basse déf.), documentée dans `test/fixtures/scryfall/README.md` | AC-1 |

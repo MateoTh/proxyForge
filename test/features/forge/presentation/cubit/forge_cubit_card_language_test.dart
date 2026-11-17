@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:proxyforge/features/forge/domain/decklist_parser.dart';
 import 'package:proxyforge/features/forge/domain/models/card_face.dart';
 import 'package:proxyforge/features/forge/domain/models/card_language.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
@@ -170,6 +171,42 @@ void main() {
       expect(
         tile(c, 'Kambal, Profiteering Mayor').key,
         const CardKey('otj-211~fr'),
+      );
+      await c.close();
+    });
+  });
+
+  group('FT-080 — choisir un artwork d\'une carte en français tient', () {
+    test('A line without set: the new print stays after the rebuild', () async {
+      const line = '1 Kambal, Profiteering Mayor';
+      final nameKey = const DecklistParser().parse(line).entries.single.key;
+      final big = card('big-1', 'Kambal, Profiteering Mayor', 'OK');
+      final c = h.build();
+      await c.start();
+      await c.setPreferredLanguage(CardLanguage.fr);
+      c.pasteText(line);
+      when(
+        () => h.resolver.resolve(any(), onProgress: any(named: 'onProgress')),
+      ).thenAnswer(
+        (_) async => ResolveResult(
+          resolved: {nameKey: kambal, big.key: big},
+          notFound: const [],
+        ),
+      );
+      await c.openPreview();
+      await settle();
+      final opened = tile(c, 'Kambal, Profiteering Mayor');
+      expect(opened.key, const CardKey('otj-211~fr'));
+      await c.openCard(opened.key);
+      await settle();
+      c.selectVariant(
+        c.state.preview!.openVariants!.singleWhere((v) => v.set == 'big'),
+      );
+      await settle();
+      expect(c.state.input.text, '1 Kambal, Profiteering Mayor (BIG) 1');
+      expect(
+        tile(c, 'Kambal, Profiteering Mayor').printKey,
+        const CardKey('big-1'),
       );
       await c.close();
     });
