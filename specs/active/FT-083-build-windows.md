@@ -149,6 +149,9 @@ artefacts, puis lancement sur un PC Windows (Phase 2.3).
 | Date | Décision | Impacts |
 |------|----------|---------|
 | 2026-12-01 | Docker et VM écartés au profit d'un runner GitHub Actions (voir Contexte) | Dépôt GitHub nécessaire (privé possible) |
+| 2026-12-01 | Dépôt `MateoTh/proxyForge` **public** (choix utilisateur : Releases téléchargeables sans compte, minutes illimitées) | `main` poussé avec FT-083 (avance rapide) |
+| 2026-12-01 | Run 1 en échec : `windows-latest` est passé à Visual Studio 2026 (MSVC 14.52), qui refuse `<experimental/coroutine>` (STL1011) dans `permission_handler_windows` 0.2.2 (option `/await`). Correctif amont 0.2.3 (« Fixes the build with Visual Studio 2026 ») → lock monté en **0.2.4** ; le `pub upgrade` aligne aussi les paquets épinglés par le SDK 3.50 (`meta`, `test*`, `vector_math`, `listen`). | `pubspec.lock` |
+| 2026-12-01 | Logs d'un dépôt public illisibles sans connexion → en CI, le script émet les erreurs (compilateur, CMake, Inno Setup) en **annotations** `::error::` ; le workflow se lance aussi à chaque push sur `main` touchant le packaging Windows | `tool/package_windows.ps1`, workflow |
 
 ## Validation finale / preuves
 

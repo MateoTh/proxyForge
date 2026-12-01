@@ -12,6 +12,15 @@ on:
   workflow_dispatch:
   push:
     tags: ['v*']
+    # Rebuild automatique quand le packaging Windows change sur main.
+    branches: [main]
+    paths:
+      - '.github/workflows/windows-release.yml'
+      - 'tool/package_windows.ps1'
+      - 'tool/fetch_engine.sh'
+      - 'windows/**'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
 
 permissions:
   contents: read

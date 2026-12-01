@@ -24,8 +24,16 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
+# En CI, les erreurs remontent aussi en annotations GitHub : lisibles sur la
+# page du run et par l'API sans connexion (les logs, eux, l'exigent).
+$InCi = $env:GITHUB_ACTIONS -eq 'true'
+function Annotate([string]$Message) {
+  if ($InCi) { Write-Host ('::error::' + ($Message -replace '%', '%25' -replace "`r", '' -replace "`n", '%0A')) }
+}
+
 function Fail([string]$Message) {
   [Console]::Error.WriteLine("erreur : $Message")
+  Annotate $Message
   exit 1
 }
 
@@ -47,8 +55,15 @@ $Version = $m.Matches[0].Groups[1].Value
 
 # 3. Build release (l'install() CMake embarque le moteur sous engine\).
 Write-Host "→ flutter build windows --release (version $Version)"
-& flutter build windows --release
-if ($LASTEXITCODE -ne 0) { Fail "flutter build windows a échoué (code $LASTEXITCODE)" }
+& flutter build windows --release 2>&1 | Tee-Object -Variable BuildLog | Out-Host
+$code = $LASTEXITCODE
+if ($code -ne 0) {
+  # Lignes d'erreur du compilateur / de CMake / de Dart, une annotation chacune.
+  $BuildLog | ForEach-Object { "$_" } |
+    Where-Object { $_ -match '(: error |error [A-Z]+\d+:|CMake Error|^Error: |: Error: )' } |
+    Select-Object -Unique -First 10 | ForEach-Object { Annotate $_ }
+  Fail "flutter build windows a échoué (code $code)"
+}
 
 $Release = Join-Path $Root 'build\windows\x64\runner\Release'
 if (-not (Test-Path (Join-Path $Release 'proxyforge.exe'))) { Fail "exe release introuvable ($Release)" }
@@ -112,8 +127,13 @@ if (-not $iscc) {
   Write-Warning 'Inno Setup 6 absent : installeur non produit (le .zip suffit pour tester).'
 } else {
   $Iss = Join-Path $Root 'windows\installer\proxyforge.iss'
-  & $iscc /Q "/DAppVersion=$Version" "/DSourceDir=$Stage" "/DOutputDir=$Dist" $Iss
-  if ($LASTEXITCODE -ne 0) { Fail "Inno Setup a échoué (code $LASTEXITCODE)" }
+  & $iscc /Q "/DAppVersion=$Version" "/DSourceDir=$Stage" "/DOutputDir=$Dist" $Iss 2>&1 |
+    Tee-Object -Variable IssLog | Out-Host
+  $code = $LASTEXITCODE
+  if ($code -ne 0) {
+    Annotate (($IssLog | ForEach-Object { "$_" } | Select-Object -Last 8) -join "`n")
+    Fail "Inno Setup a échoué (code $code)"
+  }
   Write-Host "→ $(Join-Path $Dist "$Name-windows-setup.exe")"
 }
 
