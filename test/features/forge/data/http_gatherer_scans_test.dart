@@ -78,7 +78,7 @@ void main() {
     delay: ticker.delay,
   );
 
-  Future<Uri?> sire(HttpGathererScans s, {String? printedName}) => s.scan(
+  Future<Scan?> sire(HttpGathererScans s, {String? printedName}) => s.scan(
     set: 'fdn',
     number: '1',
     language: CardLanguage.fr,

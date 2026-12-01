@@ -12,7 +12,7 @@ import 'webp_header.dart';
 
 /// Images Gatherer (FT-082) : la page de l'impression dans la langue, puis son
 /// `og:image` (`gatherer-static.wizards.com/Cards/medium/…webp`, la plus
-/// grande taille servie). Site non documenté : tout écart (404, pas de
+/// grande taille servie) et, pour une double face, son `cardBackImage`. Site non documenté : tout écart (404, pas de
 /// balise, autre hôte, titre dans une autre langue, réseau) donne `null`.
 ///
 /// Les réponses sont gardées pour la session, sauf les échecs réseau / 5xx.
@@ -36,15 +36,16 @@ class HttpGathererScans implements ScanSource {
 
   final http.Client client;
   final ScryfallThrottle _throttle;
-  final Map<String, Future<Uri?>> _memo = {};
+  final Map<String, Future<Scan?>> _memo = {};
 
   @override
-  Future<Uri?> scan({
+  Future<Scan?> scan({
     required String set,
     required String number,
     required CardLanguage language,
     required String name,
     String? printedName,
+    bool twoSided = false,
   }) {
     final locale = gathererLocale(language);
     if (locale == null) return Future.value();
@@ -54,16 +55,23 @@ class HttpGathererScans implements ScanSource {
       locale: locale,
       name: name,
     );
-    final key = '$page|$printedName';
+    // Le titre d'une double face peut rester en anglais (MID 47) : contrôle
+    // pour les cartes à une image seulement.
+    final title = twoSided ? null : printedName;
+    final key = '$page|$title|$twoSided';
     final known = _memo[key];
     if (known != null) return known;
-    final request = _fetch(page, printedName);
+    final request = _fetch(key, page, title, twoSided);
     _memo[key] = request;
     return request;
   }
 
-  Future<Uri?> _fetch(Uri page, String? printedName) async {
-    final key = '$page|$printedName';
+  Future<Scan?> _fetch(
+    String key,
+    Uri page,
+    String? printedName,
+    bool twoSided,
+  ) async {
     http.Response response;
     try {
       await _throttle.wait();
@@ -88,15 +96,20 @@ class HttpGathererScans implements ScanSource {
     // UTF-8 quoi que dise l'en-tête : un repli latin-1 casserait les accents
     // du titre comparé au nom imprimé.
     final body = utf8.decode(response.bodyBytes, allowMalformed: true);
-    final image = imageOf(body, printedName: printedName);
-    if (image == null) return null;
-    final size = await _sizeOf(image);
-    if (size == null) {
-      _memo.remove(key);
-      return null;
+    final front = imageOf(body, printedName: printedName);
+    if (front == null) return null;
+    final back = twoSided ? backOf(body) : null;
+    if (twoSided && (back == null || back == front)) return null;
+    for (final image in [front, ?back]) {
+      final size = await _sizeOf(image);
+      if (size == null) {
+        _memo.remove(key);
+        return null;
+      }
+      final (width, _) = size;
+      if (width < minWidth) return null;
     }
-    final (width, _) = size;
-    return width >= minWidth ? image : null;
+    return Scan(front: front, back: back);
   }
 
   /// Taille de l'image d'après ses 64 premiers octets ; `null` si la lecture
@@ -135,6 +148,22 @@ class HttpGathererScans implements ScanSource {
     if (printedName != null) {
       final title = _meta(html, 'og:title') ?? '';
       if (!_letters(title).startsWith(_letters(printedName))) return null;
+    }
+    return url;
+  }
+
+  /// Le verso de la page (`<img data-testid="cardBackImage" … src>`), s'il
+  /// est sur [imageHost]. Une carte à une image (aventure) peut en porter un,
+  /// égal au recto.
+  static Uri? backOf(String html) {
+    final tag = RegExp(r'<img[^>]*data-testid="cardBackImage"[^>]*>')
+        .firstMatch(html)
+        ?.group(0);
+    if (tag == null) return null;
+    final src = RegExp(r'\ssrc="([^"]+)"').firstMatch(tag)?.group(1);
+    final url = src == null ? null : Uri.tryParse(_unescape(src));
+    if (url == null || !url.isScheme('https') || url.host != imageHost) {
+      return null;
     }
     return url;
   }

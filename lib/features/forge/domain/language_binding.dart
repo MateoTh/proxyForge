@@ -166,32 +166,38 @@ class LanguageLocalizer {
     return request;
   }
 
-  /// FT-082 : toute impression localisée à une seule face prend l'image de
-  /// [scans] quand elle existe, que Scryfall l'ait en basse définition ou
-  /// non (arbitrage du 2026-12-01 : seul l'anglais reste sur Scryfall) ;
-  /// sinon (pas de page, erreur), elle reste telle quelle. Les doubles faces
-  /// restent sur Scryfall (POC : verso non traité).
+  /// FT-082 : toute impression localisée prend les images de [scans] quand
+  /// elles existent, que Scryfall l'ait en basse définition ou non
+  /// (arbitrage du 2026-12-01 : seul l'anglais reste sur Scryfall). Une
+  /// double face prend recto **et** verso, ou reste entière sur Scryfall.
+  /// Pas de page, erreur : la carte reste telle quelle.
   Future<ResolvedCard> _sharpen(
     ResolvedCard card,
     ResolvedCard english,
     CardLanguage lang,
   ) async {
     final source = scans;
-    if (source == null || card.faces.length != 1) return card;
-    Uri? url;
+    final twoSided = card.faces.length == 2;
+    if (source == null || (card.faces.length != 1 && !twoSided)) return card;
+    Scan? scan;
     try {
-      url = await source.scan(
+      scan = await source.scan(
         set: (card.set ?? english.set ?? '').toLowerCase(),
         number: card.number ?? english.number ?? '',
         language: lang,
         name: english.name,
         printedName: card.printedName,
+        twoSided: twoSided,
       );
     } on Object {
       return card;
     }
-    if (url == null) return card;
-    return card.withFrontScan(url, source: CardFace.gatherer);
+    if (scan == null || (twoSided && scan.back == null)) return card;
+    return card.withScan(
+      front: scan.front,
+      back: twoSided ? scan.back : null,
+      source: CardFace.gatherer,
+    );
   }
 
   static String _keyOf(ResolvedCard english, CardLanguage lang) =>

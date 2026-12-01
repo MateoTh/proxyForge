@@ -194,7 +194,7 @@ Pièges :
 | 4 | domaine | `lib/features/forge/domain/forge_orchestrator.dart` | Clé de cache par source |
 | 1 | données | `lib/features/forge/data/disk_image_cache.dart` | WebP → PNG |
 | 2 | données | `lib/features/forge/data/webp_header.dart` | Créé : taille d'un WebP par son en-tête |
-| 1 | domaine | `lib/features/forge/domain/models/resolved_card.dart` | `withFrontScan` |
+| 1, 7 | domaine | `lib/features/forge/domain/models/resolved_card.dart` | `withScan(front:, back:)` |
 | — | présentation | `lib/features/forge/presentation/cubit/forge_cubit.dart` | `withScans: false` (Aperçu inchangé) |
 | — | app | `lib/app/composition_root.dart`, `mobile_composition_root.dart` | Câblage |
 
@@ -281,6 +281,14 @@ Langue préférée français ; `PdfCompleted`. Gatherer : FDN 731 en français
 (`highres_scan` sur Scryfall, 744×1039), DOM 1 `[ko]`, WAR 1 `[ru]`,
 MKM 1 `[pt]` (646×902), NEO 1 `[zhs]` (744×1039). Restés sur Scryfall :
 FDN 1 `[en]` et le jeton (anglais).
+
+### Essai réel des doubles faces (2026-12-01)
+
+Langue préférée français ; `PdfCompleted`. Recto + verso Gatherer :
+MID 47 (599×837), NEO 172 et MOM 230 (744×1039 ; verso de la bataille
+« Éveiller le Maelstrom » vérifié à l'œil). Restés sur Scryfall, recto et
+verso : ZNR 90 (Gatherer en 265×370). ELD 115 (aventure, une image) : Scryfall
+(Gatherer en 265×370).
 
 ## Journal de pivot
 
