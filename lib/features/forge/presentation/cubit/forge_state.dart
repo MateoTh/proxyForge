@@ -350,6 +350,31 @@ class PreviewCard extends Equatable {
 
   String get code => '${set.toUpperCase()} $number';
 
+  /// FT-082 : le même groupe, sans « basse déf. » (Gatherer a l'image).
+  PreviewCard sharpened() => PreviewCard(
+    key: key,
+    decklistKey: decklistKey,
+    originalKey: originalKey,
+    name: name,
+    set: set,
+    number: number,
+    qty: qty,
+    dfc: dfc,
+    thumbnailUrl: thumbnailUrl,
+    backThumbnailUrl: backThumbnailUrl,
+    oracleId: oracleId,
+    unknownFrame: unknownFrame,
+    lineKeys: _lineKeys,
+    design: design,
+    missingDesign: missingDesign,
+    printThumbnailUrl: printThumbnailUrl,
+    printBackThumbnailUrl: printBackThumbnailUrl,
+    lang: lang,
+    explicitLang: explicitLang,
+    fallback: fallback,
+    printedName: printedName,
+  );
+
   PreviewCard withQty(int qty) => PreviewCard(
     key: key,
     decklistKey: decklistKey,
@@ -719,6 +744,7 @@ class PreviewState extends Equatable {
     this.printLanguages = const {},
     this.printLanguagesFailed = const {},
     this.languagePrintings = const {},
+    this.sharp = const {},
   });
 
   final RunSummary summary;
@@ -805,6 +831,16 @@ class PreviewState extends Equatable {
   static String languageKey(String oracleId, CardLanguage language) =>
       '$oracleId/${language.code}';
 
+  /// Impressions × langues dont Gatherer a l'image (FT-082), clé
+  /// [sharpKey] : leur « basse déf. » n'est plus montré. Mémo de session.
+  final Set<String> sharp;
+
+  static String sharpKey(String set, String number, String lang) =>
+      '${set.toLowerCase()}-$number~$lang';
+
+  bool isSharp(String set, String number, String lang) =>
+      sharp.contains(sharpKey(set, number, lang));
+
   /// Tuiles retombées en anglais.
   int get fallbackCount => cards.where((c) => c.fallback).length;
 
@@ -824,7 +860,15 @@ class PreviewState extends Equatable {
   /// Langues de l'impression du groupe ouvert ; `null` tant qu'inconnues.
   List<PrintLanguage>? get openPrintLanguages {
     final card = openCard;
-    return card == null ? null : printLanguages[card.printKey];
+    final langs = card == null ? null : printLanguages[card.printKey];
+    if (card == null || langs == null) return langs;
+    // FT-082 : une langue que Gatherer a n'est plus en basse définition.
+    return [
+      for (final l in langs)
+        l.lowRes && isSharp(card.set, card.number, l.language.code)
+            ? PrintLanguage(l.language, lowRes: false)
+            : l,
+    ];
   }
 
   /// La recherche des langues de l'impression ouverte a échoué.
@@ -1011,7 +1055,16 @@ class PreviewState extends Equatable {
       current: card.variantKey,
       localized: lang == null || lang == CardLanguage.en
           ? const []
-          : languagePrintings[languageKey(oracle, lang)] ?? const [],
+          : [
+              // FT-082 : une impression que Gatherer a n'est plus en basse
+              // définition.
+              for (final p
+                  in languagePrintings[languageKey(oracle, lang)] ??
+                      const <Printing>[])
+                p.lowRes && isSharp(p.set, p.number, p.lang)
+                    ? p.sharpened()
+                    : p,
+            ],
     );
   }
 
@@ -1044,6 +1097,7 @@ class PreviewState extends Equatable {
     Map<CardKey, List<PrintLanguage>>? printLanguages,
     Set<CardKey>? printLanguagesFailed,
     Map<String, List<Printing>>? languagePrintings,
+    Set<String>? sharp,
   }) {
     return PreviewState(
       summary: summary ?? this.summary,
@@ -1078,6 +1132,7 @@ class PreviewState extends Equatable {
       printLanguages: printLanguages ?? this.printLanguages,
       printLanguagesFailed: printLanguagesFailed ?? this.printLanguagesFailed,
       languagePrintings: languagePrintings ?? this.languagePrintings,
+      sharp: sharp ?? this.sharp,
     );
   }
 
@@ -1111,6 +1166,7 @@ class PreviewState extends Equatable {
     printLanguages,
     printLanguagesFailed,
     languagePrintings,
+    sharp,
   ];
 }
 

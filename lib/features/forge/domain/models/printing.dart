@@ -117,6 +117,28 @@ class Printing extends Equatable {
 
   CardKey get key => CardKey('$set-$number');
 
+  /// La même impression, sans basse définition (FT-082 : Gatherer a
+  /// l'image).
+  Printing sharpened() => Printing(
+    set: set,
+    setName: setName,
+    number: number,
+    lang: lang,
+    name: name,
+    printedName: printedName,
+    artist: artist,
+    frameEffects: frameEffects,
+    releasedAt: releasedAt,
+    paper: paper,
+    digital: digital,
+    thumbnailUrl: thumbnailUrl,
+    layout: layout,
+    backThumbnailUrl: backThumbnailUrl,
+    borderColor: borderColor,
+    promo: promo,
+    illustration: illustration,
+  );
+
   @override
   List<Object?> get props => [
     set,

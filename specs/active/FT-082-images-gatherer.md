@@ -319,6 +319,21 @@ Langue préférée français ; `PdfCompleted`. Gatherer : FDN 731 en français
 MKM 1 `[pt]` (646×902), NEO 1 `[zhs]` (744×1039). Restés sur Scryfall :
 FDN 1 `[en]` et le jeton (anglais).
 
+### Essai réel de l'Aperçu (2026-12-01, AC-8)
+
+Vrai Cubit de l'Aperçu branché sur Scryfall et Gatherer (ports de fichiers
+factices), langue préférée français, 6 cartes. Aperçu affiché en 1,2 s, tous
+les repères Scryfall présents (sauf TMP 151, déjà nette sur Scryfall). 9 s
+plus tard : « basse déf. » retiré pour 10E 61, VOW 63, MID 47 ; gardé pour
+ZEN 1 et ZNR 90 (Gatherer < 500 px). Carte MID 47 ouverte : aucune langue du
+menu en basse déf. ; bande FR : seule ISD 51 garde le repère.
+
+L'app macOS a été construite et lancée (`flutter build macos --debug`), mais
+macOS refuse à l'agent le pilotage (osascript sans accès d'aide) et la
+capture d'écran : **rendu à vérifier à l'œil par l'utilisateur.** Les widgets
+ne changent pas (ils lisent `PreviewCard.lowRes`, `openPrintLanguages`,
+`openVariants`, déjà couverts par leurs tests FT-079 / FT-080).
+
 ### Essai réel des doubles faces (2026-12-01)
 
 Langue préférée français ; `PdfCompleted`. Recto + verso Gatherer :
@@ -343,6 +358,7 @@ verso : ZNR 90 (Gatherer en 265×370). ELD 115 (aventure, une image) : Scryfall
 |-------|------------------------|----------------|----------|
 | Vignettes de l'Aperçu restées sur Scryfall | arbitrage du 2026-12-01 | — (choix assumé) | |
 | Pas d'essai papier (AC-6) | comparaison zoomée | impression réelle | |
+| Rendu de l'Aperçu non vu par l'agent (permissions macOS) | essai réel du Cubit + tests des widgets FT-079 / FT-080 | coup d'œil de l'utilisateur dans l'app | |
 | `process_upscale_runner_test` « AC-7 - Kill » en échec (délai 30 s) | échoue aussi sur `06f6862`, sans le POC | hors FT-082 | |
 
 ## Validation finale / preuves

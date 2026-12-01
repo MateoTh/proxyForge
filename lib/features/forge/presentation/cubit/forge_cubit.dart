@@ -7,6 +7,7 @@ import '../../domain/crop_frame.dart';
 import '../../domain/design_binding.dart';
 import '../../domain/design_library.dart';
 import '../../domain/language_binding.dart';
+import '../../domain/ports/scan_source.dart';
 import '../../domain/print_languages.dart';
 import '../../domain/models/card_language.dart';
 import '../../domain/models/design.dart';
@@ -1005,6 +1006,8 @@ class ForgeCubit extends Cubit<ForgeState> {
       notice: null,
     );
     emit(state.copyWith(preview: _withFill(preview)));
+    // FT-082 : « basse déf. » retiré au fil des réponses de Gatherer.
+    unawaited(_checkCardScans());
 
     await _loadTokens(
       result,
@@ -1068,7 +1071,8 @@ class ForgeCubit extends Cubit<ForgeState> {
           resolved,
           preferred: preferred,
           onProgress: progress,
-          // FT-082 (POC) : l'Aperçu reste sur Scryfall, Gatherer à l'export.
+          // FT-082 : Gatherer n'est demandé qu'en arrière-plan, une fois
+          // l'Aperçu affiché (_checkCardScans) ; les vignettes restent Scryfall.
           withScans: false,
         );
         bound = languages.entries;
@@ -1094,7 +1098,7 @@ class ForgeCubit extends Cubit<ForgeState> {
         preferred: preferred,
       ),
     );
-    return (cards: cards, fallbacks: fallbacks);
+    return (cards: _sharpCards(cards), fallbacks: fallbacks);
   }
 
   /// Reconstruit les cartes depuis la decklist courante (FT-079) : langue
@@ -1149,6 +1153,7 @@ class ForgeCubit extends Cubit<ForgeState> {
           ),
         ),
       );
+      unawaited(_checkCardScans());
       return true;
     } on ScryfallError {
       return false;
@@ -1694,6 +1699,104 @@ class ForgeCubit extends Cubit<ForgeState> {
     await Future.wait([_loadPrintings(oracle), _loadOpenLanguages()]);
   }
 
+  // --- Images Gatherer dans l'Aperçu (FT-082) -------------------------------
+
+  /// Impressions de la bande vérifiées sur Gatherer à l'ouverture d'une carte.
+  static const int _bandScans = 30;
+
+  /// Impressions × langues en cours de vérification.
+  final Set<String> _scanLoads = {};
+
+  /// [cards] sans « basse déf. » quand leur impression × langue est connue
+  /// nette : une reconstruction ne fait pas clignoter le repère.
+  List<PreviewCard> _sharpCards(List<PreviewCard> cards) {
+    final p = state.preview;
+    if (p == null || p.sharp.isEmpty) return cards;
+    return _sharpIn(p, cards);
+  }
+
+  static _ScanAsk _askOf(Printing p) => (
+    set: p.set,
+    number: p.number,
+    lang: p.lang,
+    name: p.name,
+    printedName: p.printedName,
+    twoSided: p.backThumbnailUrl != null,
+    lowRes: p.lowRes,
+  );
+
+  /// Cartes de l'Aperçu hors anglais en basse définition (hors designs et
+  /// replis).
+  Future<void> _checkCardScans() {
+    final p = state.preview;
+    if (p == null) return Future.value();
+    return _checkScans([
+      for (final c in p.cards)
+        if (c.design == null && !c.fallback)
+          (
+            set: c.set,
+            number: c.number,
+            lang: c.lang.code,
+            name: c.name,
+            printedName: c.printedName,
+            twoSided: c.dfc,
+            lowRes: c.lowRes,
+          ),
+    ]);
+  }
+
+  /// Demande à Gatherer, en arrière-plan, les impressions × langues hors
+  /// anglais en basse définition ; une image trouvée retire leur « basse
+  /// déf. » (tuiles, menu Langue, bande). Rien ne bloque l'Aperçu ; une
+  /// erreur laisse le repère.
+  Future<void> _checkScans(Iterable<_ScanAsk> asks) async {
+    final scans = _languageLocalizer?.scans;
+    if (scans == null) return;
+    await Future.wait([
+      for (final a in asks)
+        if (a.lowRes && a.lang != CardLanguage.en.code) _checkScan(scans, a),
+    ]);
+  }
+
+  Future<void> _checkScan(ScanSource scans, _ScanAsk a) async {
+    final language = CardLanguage.fromCode(a.lang);
+    if (language == null) return;
+    final key = PreviewState.sharpKey(a.set, a.number, a.lang);
+    if (state.preview?.sharp.contains(key) != false) return;
+    if (!_scanLoads.add(key)) return;
+    try {
+      final scan = await scans.scan(
+        set: a.set.toLowerCase(),
+        number: a.number,
+        language: language,
+        name: a.name,
+        printedName: a.printedName,
+        twoSided: a.twoSided,
+      );
+      if (scan == null || (a.twoSided && scan.back == null)) return;
+      final q = state.preview;
+      if (isClosed || q == null) return;
+      final next = q.copyWith(sharp: {...q.sharp, key});
+      emit(
+        state.copyWith(
+          preview: next.copyWith(cards: _sharpIn(next, next.cards)),
+        ),
+      );
+    } on Object {
+      // Le repère reste ; on retentera à la prochaine construction.
+    } finally {
+      _scanLoads.remove(key);
+    }
+  }
+
+  static List<PreviewCard> _sharpIn(
+    PreviewState p,
+    List<PreviewCard> cards,
+  ) => [
+    for (final c in cards)
+      c.lowRes && p.isSharp(c.set, c.number, c.lang.code) ? c.sharpened() : c,
+  ];
+
   // --- Langue par carte (FT-080) -------------------------------------------
 
   /// Recherches en vol (langues d'une impression, impressions d'une langue).
@@ -1734,6 +1837,7 @@ class ForgeCubit extends Cubit<ForgeState> {
           ),
         ),
       );
+      unawaited(_checkScans(printings.map(_askOf)));
     } on ScryfallError {
       final q = state.preview;
       if (isClosed || q == null) return;
@@ -1767,6 +1871,8 @@ class ForgeCubit extends Cubit<ForgeState> {
           ),
         ),
       );
+      // FT-082 : la bande, 30 impressions au plus (Plaines, Forêt…).
+      unawaited(_checkScans(printings.take(_bandScans).map(_askOf)));
     } on ScryfallError {
       // Pas de repère : la bande reste utilisable, on retentera à la
       // prochaine ouverture.
@@ -2615,3 +2721,14 @@ class ForgeCubit extends Cubit<ForgeState> {
 }
 
 enum _Output { zip, pdf }
+
+/// Une impression × langue à vérifier sur Gatherer (FT-082).
+typedef _ScanAsk = ({
+  String set,
+  String number,
+  String lang,
+  String name,
+  String? printedName,
+  bool twoSided,
+  bool lowRes,
+});
