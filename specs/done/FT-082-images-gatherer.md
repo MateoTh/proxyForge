@@ -1,26 +1,24 @@
 ---
 id: FT-082
 title: "Images nettes des cartes hors anglais depuis Gatherer"
-status: draft
+status: done
 priority: high
-assigned_to: ""
+assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
 depends_on: [FT-079, FT-080]
 evolves: "FT-079"
 created: 2026-12-01
 updated: 2026-12-01
 started: 2026-12-01
-completed:
+completed: 2026-12-01
 sdd_pipeline: proxyforge-sdd
-phase: P2 (POC)
 ---
 
 # FT-082 : Images nettes des cartes hors anglais depuis Gatherer
 
-> **Statut : DRAFT + POC.** Le POC (branche `ft/images-gatherer`) prouve la
-> faisabilité côté domaine / données, sans UI. Règle arbitrée par
-> l'utilisateur le 2026-12-01 (§ Arbitrages) ; reste la question 6 avant
-> APPROVED.
+> **Statut : DONE.** Parti d'un POC, arbitré par l'utilisateur le
+> 2026-12-01 (§ Arbitrages), essayé sur papier par l'utilisateur, fusionné
+> sur `main` à sa demande (« ça fonctionne bien, fusionne sur main »).
 
 ## Contexte
 
@@ -209,14 +207,14 @@ reconstruction). Erreur ou absence : le repère reste.
 
 ## Critères d'acceptation
 
-- [ ] AC-1 : une carte hors anglais (`lowres` ou non) dont la page Gatherer existe est exportée avec l'image Gatherer, convertie en PNG.
-- [ ] AC-2 : carte en anglais, page absente (404), sans `og:image`, image < 500 px : image Scryfall, comme avant.
-- [ ] AC-8 : dans l'Aperçu, « basse déf. » (tuile, menu Langue, bande) et l'encart mobile disparaissent pour une impression × langue dont Gatherer a une image ; ils restent sinon ; l'ouverture de l'Aperçu n'attend pas Gatherer.
-- [ ] AC-7 : une carte à deux faces prend recto et verso de Gatherer quand les deux existent, sont distincts et ≥ 500 px ; sinon ses deux faces restent sur Scryfall.
-- [ ] AC-3 : une erreur réseau sur Gatherer ne fait jamais échouer le run.
-- [ ] AC-4 : l'image Gatherer a sa propre clé de cache (brut, upscale, mélange) : un run précédent en basse déf. n'est pas réutilisé.
-- [ ] AC-5 : slug et locale conformes au § Contexte.
-- [ ] AC-6 (essai réel) : un deck en français imprimé est net sur papier.
+- [x] AC-1 : une carte hors anglais (`lowres` ou non) dont la page Gatherer existe est exportée avec l'image Gatherer, convertie en PNG.
+- [x] AC-2 : carte en anglais, page absente (404), sans `og:image`, image < 500 px : image Scryfall, comme avant.
+- [x] AC-8 : dans l'Aperçu, « basse déf. » (tuile, menu Langue, bande) et l'encart mobile disparaissent pour une impression × langue dont Gatherer a une image ; ils restent sinon ; l'ouverture de l'Aperçu n'attend pas Gatherer.
+- [x] AC-7 : une carte à deux faces prend recto et verso de Gatherer quand les deux existent, sont distincts et ≥ 500 px ; sinon ses deux faces restent sur Scryfall.
+- [x] AC-3 : une erreur réseau sur Gatherer ne fait jamais échouer le run.
+- [x] AC-4 : l'image Gatherer a sa propre clé de cache (brut, upscale, mélange) : un run précédent en basse déf. n'est pas réutilisé.
+- [x] AC-5 : slug et locale conformes au § Contexte.
+- [x] AC-6 (essai réel) : un deck en français imprimé est net sur papier — deck LTC du 2026-12-01, sauf les deux cartes que Gatherer n'a qu'en 265×370 (§ Essai papier).
 
 ## Spécification technique
 
@@ -285,8 +283,10 @@ Feature: Image Gatherer pour une carte hors anglais
 4. ~~**Locales pt / ko / ru / zh**~~ : vérifiées, toutes servies (§ Contexte).
 5. ~~**ZEN et le très ancien (200×285)**~~ : tranché dans le POC, largeur
    minimale 500 px lue dans l'en-tête WebP (voir § Journal de pivot).
-6. **Dépendance à un site non documenté** : Wizards peut changer les
-   adresses ; accepter le risque (repli Scryfall automatique) ?
+6. ~~**Dépendance à un site non documenté**~~ : risque accepté de fait —
+   l'utilisateur a demandé la fusion le 2026-12-01 ; si Wizards change les
+   adresses, le repli Scryfall est automatique (AC-2, AC-3). Suivi au
+   registre des dettes.
 7. ~~**Le `lowres` de Scryfall n'est pas uniforme**~~ (essai réel ci-dessous) :
    tranché, règle simple pour toute carte hors anglais (§ Arbitrages).
 
@@ -367,17 +367,36 @@ verso : ZNR 90 (Gatherer en 265×370). ELD 115 (aventure, une image) : Scryfall
 | Dette | Preuve de substitution | Plan de retour | Levée le |
 |-------|------------------------|----------------|----------|
 | Vignettes de l'Aperçu restées sur Scryfall | arbitrage du 2026-12-01 | — (choix assumé) | |
-| Pas d'essai papier (AC-6) | comparaison zoomée | impression réelle | |
-| Rendu de l'Aperçu non vu par l'agent (permissions macOS) | essai réel du Cubit + tests des widgets FT-079 / FT-080 | coup d'œil de l'utilisateur dans l'app | |
+| Pas d'essai papier (AC-6) | comparaison zoomée | impression réelle | 2026-12-01 (deck LTC, § Essai papier) |
+| Rendu de l'Aperçu non vu par l'agent (permissions macOS) | essai réel du Cubit + tests des widgets FT-079 / FT-080 | coup d'œil de l'utilisateur dans l'app | 2026-12-01 (« ça fonctionne bien ») |
+| Site Gatherer non documenté (adresses, hash, `cardBackImage`) | repli Scryfall automatique, tests sur fixtures réelles | nouvelle spec si Wizards change le site | |
+| Trous de Gatherer en petit (265×370) dans une extension couverte (LTC 5, LTC 177) | repli Scryfall `lowres`, autre impression dans la bande | — (pas d'autre source nette sans navigateur) | |
 | `process_upscale_runner_test` « AC-7 - Kill » en échec (délai 30 s) | échoue aussi sur `06f6862`, sans le POC | hors FT-082 | |
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
-- [ ] Design canonique figé ou `N/A`
-- [ ] QA exécutée
+- [x] `dart format` — 372 fichiers, 0 modifié
+- [x] `flutter analyze` — 104 infos `deprecated_member_use`, toutes l'import de `package:flutter/material.dart` / `cupertino.dart` déprécié par le SDK Flutter 3.50 (aucune dans un fichier FT-082) ; 0 erreur, 0 avertissement
+- [x] `flutter test` — `+1211 -1` ; seul échec `process_upscale_runner_test` « AC-7 - Kill » (délai 30 s), préexistant hors FT-082 (registre des dettes)
+- [x] Design canonique : aucune nouvelle UI (repères existants FT-079 / FT-080, `refs/langue/`)
+- [x] QA exécutée — dans un arbre propre détaché sur `e12c538` (sans modifications locales)
+
+Preuves du 2026-12-01 :
+
+```text
+$ dart format --output=none lib test
+Formatted 372 files (0 changed) in 1.53 seconds.
+$ flutter analyze
+104 issues found. (ran in 3.3s)   # infos deprecated_member_use du SDK
+$ flutter test
+00:45 +1211 -1: Some tests failed.   # AC-7 - Kill [E]
+```
+
+### Tableau des verdicts QA
+
+| Date | Verdict | Points bloquants | HEAD attesté |
+|------|---------|------------------|--------------|
+| 2026-12-01 | **GO** — 8/8 AC | aucun ; essai papier fait par l'utilisateur (LTC) | `e12c538` |
 
 ## Hors scope
 
