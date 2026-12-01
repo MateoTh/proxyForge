@@ -334,6 +334,16 @@ capture d'écran : **rendu à vérifier à l'œil par l'utilisateur.** Les widge
 ne changent pas (ils lisent `PreviewCard.lowRes`, `openPrintLanguages`,
 `openVariants`, déjà couverts par leurs tests FT-079 / FT-080).
 
+### Essai papier de l'utilisateur (2026-12-01, deck LTC en français)
+
+Toutes les cartes nettes sauf le commandant : Aragorn, King of Gondor LTC 5
+n'existe sur Gatherer en français qu'en **265×370** (comme Sunset Revelry
+LTC 177) → refusé (< 500 px), repli Scryfall `lowres`, flou. Gatherer a des
+trous **à l'intérieur** d'une extension bien couverte, pas seulement des
+extensions entières en petit (ZEN). Contournement : l'autre impression
+française LTC 85 (illustration étendue) est en 646×902 sur Gatherer, nette ;
+l'Aperçu la montre sans « basse déf. » dans la bande.
+
 ### Essai réel des doubles faces (2026-12-01)
 
 Langue préférée français ; `PdfCompleted`. Recto + verso Gatherer :
