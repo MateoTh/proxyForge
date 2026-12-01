@@ -19,8 +19,8 @@ phase: P2 (POC)
 
 > **Statut : DRAFT + POC.** Le POC (branche `ft/images-gatherer`) prouve la
 > faisabilité côté domaine / données, sans UI. Règle arbitrée par
-> l'utilisateur le 2026-12-01 (§ Arbitrages) ; restent les questions 2 et 6
-> avant APPROVED.
+> l'utilisateur le 2026-12-01 (§ Arbitrages) ; reste la question 6 avant
+> APPROVED.
 
 ## Contexte
 
@@ -143,8 +143,45 @@ Pièges :
 
 ## Référence design canonique (si UI)
 
-`N/A` pour le POC (domaine + données seulement). Toute surface UI
-(réglage, repère « image Gatherer ») exigera une maquette.
+Aucun nouvel écran ni élément : FT-082 ne change que **la condition
+d'affichage** de repères existants, figés par FT-079 / FT-080.
+
+| Flux / écran | Breakpoint | Référence retenue | Usage autorisé |
+|--------------|------------|-------------------|----------------|
+| Aperçu desktop + mobile (repères « basse déf. », encart mobile G3a) | desktop, mobile | `refs/langue/maquette/proxyforge-langue.dc.html` (FT-079 / FT-080) | Repères et copy inchangés ; seule leur condition change |
+
+Un repère « image Gatherer » (nouvel élément) reste hors scope : il
+exigerait une maquette (option écartée par l'utilisateur le 2026-12-01).
+
+## Contrat UI / copy / responsive (si UI)
+
+Arbitrage utilisateur du 2026-12-01 : « Corriger les repères » — l'Aperçu
+interroge Gatherer en arrière-plan et retire « basse déf. » (et l'encart
+mobile « Imprimer en anglais ») quand une image Gatherer existe ; vignettes
+Scryfall inchangées ; aucun nouvel élément visuel.
+
+| Flux / écran | Titres / copy figés | Blocs / ordre | Composants partagés | Variantes responsive | Notes |
+|--------------|---------------------|---------------|---------------------|----------------------|-------|
+| Tuile de carte (desktop `card_tile`, mobile `mobile_card_tile`) | `lowResShort` / `lowResMobileLabel`, `lowResTooltip` inchangés | inchangés | — | desktop + mobile | Repère montré si `lowRes` Scryfall **et** pas d'image Gatherer connue |
+| Encart mobile G3a (`printings_sheet`) | `lowResMobileInset`, `printInEnglishLabel` inchangés | inchangés | — | mobile | Même condition |
+| Menu Langue (desktop `language_selector`, mobile `printings_sheet`) | `lowResShort` inchangé | inchangés | — | desktop + mobile | Par langue de l'impression ouverte |
+| Bande des impressions (`printing_tile`, mobile `printings_sheet`) | `lowResTooltip` inchangé | inchangés | — | desktop + mobile | Par impression dans la langue du groupe ouvert |
+
+Vérification en arrière-plan, jamais bloquante :
+- cartes de l'Aperçu hors anglais en `lowres` (hors designs, hors replis) :
+  dès l'Aperçu affiché ;
+- langues `lowres` de l'impression ouverte, et impressions `lowres` de la
+  bande dans la langue du groupe ouvert (30 au plus) : à l'ouverture d'une
+  carte, une fois chargées.
+Un repère disparaît dès que sa réponse arrive ; une impression × langue
+reconnue nette le reste pour la session (pas de clignotement à la
+reconstruction). Erreur ou absence : le repère reste.
+
+### Copy interdite
+
+| Libellé à proscrire | Pourquoi | Libellé retenu |
+|---------------------|----------|----------------|
+| Toute mention de « Gatherer » dans l'Aperçu | Nouvel élément non maquetté | — (aucun texte ajouté) |
 
 ## Variantes de domaine
 
@@ -174,6 +211,7 @@ Pièges :
 
 - [ ] AC-1 : une carte hors anglais (`lowres` ou non) dont la page Gatherer existe est exportée avec l'image Gatherer, convertie en PNG.
 - [ ] AC-2 : carte en anglais, page absente (404), sans `og:image`, image < 500 px : image Scryfall, comme avant.
+- [ ] AC-8 : dans l'Aperçu, « basse déf. » (tuile, menu Langue, bande) et l'encart mobile disparaissent pour une impression × langue dont Gatherer a une image ; ils restent sinon ; l'ouverture de l'Aperçu n'attend pas Gatherer.
 - [ ] AC-7 : une carte à deux faces prend recto et verso de Gatherer quand les deux existent, sont distincts et ≥ 500 px ; sinon ses deux faces restent sur Scryfall.
 - [ ] AC-3 : une erreur réseau sur Gatherer ne fait jamais échouer le run.
 - [ ] AC-4 : l'image Gatherer a sa propre clé de cache (brut, upscale, mélange) : un run précédent en basse déf. n'est pas réutilisé.
@@ -242,8 +280,7 @@ Feature: Image Gatherer pour une carte hors anglais
 ## Questions ouvertes (à arbitrer avant APPROVED)
 
 1. ~~**Toujours, ou sur réglage ?**~~ : tranché, la langue décide (§ Arbitrages).
-2. **Aperçu** : la vignette et le repère « basse déf. » doivent-ils refléter
-   l'image Gatherer avant l'export ? (UI → maquette nécessaire.)
+2. ~~**Aperçu**~~ : tranché, « Corriger les repères » (§ Contrat UI, AC-8).
 3. ~~**Cartes à deux faces**~~ : traitées (§ Doubles faces, AC-7).
 4. ~~**Locales pt / ko / ru / zh**~~ : vérifiées, toutes servies (§ Contexte).
 5. ~~**ZEN et le très ancien (200×285)**~~ : tranché dans le POC, largeur
@@ -304,8 +341,7 @@ verso : ZNR 90 (Gatherer en 265×370). ELD 115 (aventure, une image) : Scryfall
 
 | Dette | Preuve de substitution | Plan de retour | Levée le |
 |-------|------------------------|----------------|----------|
-| POC sans UI | tests domaine / données | question 2 | |
-| Aperçu inchangé (`localize(withScans: false)` dans le Cubit) | essai réel du pipeline | question 2 | |
+| Vignettes de l'Aperçu restées sur Scryfall | arbitrage du 2026-12-01 | — (choix assumé) | |
 | Pas d'essai papier (AC-6) | comparaison zoomée | impression réelle | |
 | `process_upscale_runner_test` « AC-7 - Kill » en échec (délai 30 s) | échoue aussi sur `06f6862`, sans le POC | hors FT-082 | |
 
