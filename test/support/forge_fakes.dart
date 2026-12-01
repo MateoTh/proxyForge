@@ -39,6 +39,7 @@ import 'orchestrator_fakes.dart'
     show
         FakeDesignStore,
         FakeLocalized,
+        FakeScanSource,
         FakeRunner,
         FakeUpscaleCache,
         FakeWorkspace,
@@ -215,6 +216,9 @@ class ForgeHarness {
   /// FT-079 : impressions localisées scriptées (404 par défaut).
   final localized = FakeLocalized();
 
+  /// FT-082 : images Gatherer scriptées (aucune par défaut).
+  final scans = FakeScanSource();
+
   /// FT-061 : upscale de la carte d'exemple, sur les doublures du pipeline ;
   /// la sortie de `otj-211` existe toujours.
   final upscaleCache = FakeUpscaleCache();
@@ -252,6 +256,7 @@ class ForgeHarness {
     languageLocalizer: LanguageLocalizer(
       gateway: localized,
       faces: const FaceExtractor(),
+      scans: scans,
     ),
     initialSettings: initialSettings,
   );

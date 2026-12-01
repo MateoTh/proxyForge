@@ -14,7 +14,9 @@ import 'package:proxyforge/features/forge/domain/models/zip_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/design.dart';
 import 'package:proxyforge/features/forge/domain/ports/card_resolver.dart';
 import 'package:proxyforge/features/forge/domain/ports/design_store.dart';
+import 'package:proxyforge/features/forge/domain/models/card_language.dart';
 import 'package:proxyforge/features/forge/domain/ports/localized_card_gateway.dart';
+import 'package:proxyforge/features/forge/domain/ports/scan_source.dart';
 import 'package:proxyforge/features/forge/domain/ports/image_cache.dart';
 import 'package:proxyforge/features/forge/domain/ports/pdf_writer.dart';
 import 'package:proxyforge/features/forge/domain/ports/text_writer.dart';
@@ -406,5 +408,34 @@ class FakeLocalized implements LocalizedCardGateway {
     await holds[key]?.future;
     if (failOnce.remove(key)) throw StateError('offline: $key');
     return cards[key];
+  }
+}
+
+/// FT-082 : images Gatherer scriptées par `set/numéro/langue` (rien par
+/// défaut). [requests] note `… (2 faces)` pour une double face.
+class FakeScanSource implements ScanSource {
+  final Map<String, Scan> scans = {};
+  final List<String> requests = [];
+
+  /// Impressions × langues dont la recherche échoue (réseau).
+  final Set<String> fail = {};
+
+  /// Réponses retenues jusqu'à `complete()`.
+  Completer<void>? gate;
+
+  @override
+  Future<Scan?> scan({
+    required String set,
+    required String number,
+    required CardLanguage language,
+    required String name,
+    String? printedName,
+    bool twoSided = false,
+  }) async {
+    final key = '$set/$number/${language.code}';
+    requests.add(twoSided ? '$key (2 faces)' : key);
+    await gate?.future;
+    if (fail.contains(key)) throw StateError('offline: $key');
+    return scans[key];
   }
 }
