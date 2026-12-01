@@ -1,0 +1,170 @@
+---
+id: FT-083
+title: "Build Windows depuis le Mac : pipeline GitHub Actions qui produit un .zip portable et un installeur (non signés), moteur embarqué"
+status: in_progress
+priority: high
+assigned_to: "Thiebault Matéo"
+assigned_agent: "claude"
+depends_on: [FT-031, FT-034, FT-037]
+evolves: ""
+created: 2026-12-01
+updated: 2026-12-01
+started: 2026-12-01
+completed: ""
+sdd_pipeline: proxyforge-sdd
+phase: P5
+---
+
+# FT-083 : Build Windows depuis le Mac (GitHub Actions)
+
+## Contexte
+
+Phases 2.2 (installeur Windows) et préalable de 2.3 (validation Windows réelle)
+de `refs/desktop-release/PLAN.md`. Besoin de l'utilisateur (2026-12-01) :
+envoyer facilement l'exécutable Windows à des amis **sans posséder de PC
+Windows** avec Visual Studio et Flutter.
+
+Pistes écartées (discussion du 2026-12-01) :
+
+- **Docker sur le Mac** : Flutter ne compile pas Windows depuis un autre OS
+  (MSVC + SDK Windows obligatoires), et Docker Desktop macOS ne lance que des
+  conteneurs Linux (les conteneurs Windows exigent un noyau Windows).
+- **VM Windows sur le Mac** (Apple Silicon → Windows 11 ARM) : il faut quand
+  même y installer VS + Flutter, des dizaines de Go, hôte ARM pour une cible
+  x64. Plus lourd et plus fragile.
+
+Retenu : un **runner Windows hébergé par GitHub Actions** (VS déjà installé).
+Le Mac ne fait que pousser un tag ; l'artefact se télécharge depuis GitHub.
+
+Chantier **outillage (niveau 1)** : scripts + workflow + doc, aucune logique
+produit dans `lib/` → pas de tests unitaires ; QA = exécution du workflow et
+inspection de l'artefact (comme FT-037).
+
+Constat fait pendant le cadrage : `upscayl-bin.exe` importe `VCOMP140.DLL`
+(runtime OpenMP de MSVC) en plus de `vulkan-1.dll` (fourni par le pilote
+graphique) ; `proxyforge.exe` (Flutter) dépend de `msvcp140.dll`,
+`vcruntime140.dll`, `vcruntime140_1.dll`. Sur un PC sans « Visual C++
+Redistributable », l'app ou l'upscale ne démarreraient pas → ces DLL sont
+déposées à côté des exécutables (déploiement local, copies redistribuables de
+`VC\Redist` de Visual Studio).
+
+## Objectif
+
+`tool/package_windows.ps1` construit l'app en release sur une machine Windows
+et produit, sous `build/dist/` :
+
+- `proxyforge-<version>-windows.zip` — dossier portable à extraire ;
+- `proxyforge-<version>-windows-setup.exe` — installeur Inno Setup, par
+  utilisateur (sans droits admin), raccourci menu Démarrer, désinstalleur.
+
+`.github/workflows/windows-release.yml` l'exécute sur `windows-latest` :
+lancement manuel → artefacts téléchargeables ; tag `v*` → Release GitHub avec
+les deux fichiers.
+
+## Hiérarchie des sources
+
+| Rang | Source | Référence |
+|------|--------|-----------|
+| 1 | Spec active | `specs/active/FT-083-build-windows.md` |
+| 2 | Plan release | `refs/desktop-release/PLAN.md` (Phases 2.2, 2.3, 3.2) |
+| 3 | Précédent | `specs/done/FT-037-package-macos.md`, `tool/package_macos.sh` |
+
+## Référence design canonique
+
+`N/A` — outillage, aucune UI.
+
+## Critères d'acceptation
+
+- [ ] AC-1 : `tool/package_windows.ps1` (Windows, VS + Flutter installés)
+      lit la version dans `pubspec.yaml`, lance `flutter build windows
+      --release` et produit `build/dist/proxyforge-<version>-windows.zip`,
+      dont la racine est un dossier `proxyforge-<version>/` contenant
+      `proxyforge.exe`, ses DLL, `data/` et `engine/` (`upscayl-bin.exe`,
+      `models/`, `licenses/`, `VERSION`).
+- [ ] AC-2 : runtime MSVC embarqué : `msvcp140.dll`, `vcruntime140.dll`,
+      `vcruntime140_1.dll` à côté de `proxyforge.exe`, `vcomp140.dll` à côté
+      de `engine/upscayl-bin.exe`.
+- [ ] AC-3 : si Inno Setup 6 est présent, le script produit aussi
+      `proxyforge-<version>-windows-setup.exe` (installation par utilisateur
+      sans admin, raccourci menu Démarrer, icône bureau optionnelle,
+      désinstalleur, assistant en français) ; avec `-RequireInstaller`,
+      l'absence d'Inno Setup est une erreur.
+- [ ] AC-4 : le script **échoue proprement** si le moteur est absent (message
+      renvoyant vers `tool/fetch_engine.sh`) ou si le build échoue ;
+      idempotent (réécrit `build/dist/`).
+- [ ] AC-5 : workflow `.github/workflows/windows-release.yml` : moteur
+      récupéré par `tool/fetch_engine.sh` (empreintes SHA-256 figées) sur un
+      job Linux puis transmis au job Windows ; déclenchement manuel → artefact
+      `proxyforge-windows` ; tag `v<version>` → Release GitHub (pré-version)
+      avec le `.zip` et l'installeur, et échec si le tag ne correspond pas à
+      la version de `pubspec.yaml`.
+- [ ] AC-6 : `README.md` documente le build Windows (script local, workflow,
+      tag) et l'alerte SmartScreen.
+
+## Spécification technique
+
+### Fichiers impactés
+
+| AC | Fichier | Action |
+|----|---------|--------|
+| AC-1..4 | `tool/package_windows.ps1` | Créer (UTF-8 avec BOM : lisible par Windows PowerShell 5.1) |
+| AC-3 | `windows/installer/proxyforge.iss` | Créer (Inno Setup 6) |
+| AC-5 | `.github/workflows/windows-release.yml` | Créer |
+| AC-6 | `README.md` | Section « Construire pour Windows » |
+
+### Variantes arbitrées
+
+| Variante | Décision |
+|----------|----------|
+| Format livré | **Les deux** : `.zip` portable (sans installation) + installeur Inno Setup (évite l'erreur classique : lancer l'exe depuis le zip sans l'extraire → DLL introuvables) |
+| Installeur | **Inno Setup** (reco du plan, décision 2026-09-10) plutôt que MSIX (signature obligatoire) |
+| Portée d'installation | **Par utilisateur** (`PrivilegesRequired=lowest`, `{autopf}` → `%LOCALAPPDATA%\Programs`) : pas d'invite UAC |
+| Architecture | **x64** seule (cible Flutter Windows par défaut ; ARM64 Windows l'exécute en émulation) |
+| Récupération du moteur en CI | Job **Linux** (`curl`, `unzip`, `shasum` garantis) puis artefact → évite de dépendre des outils de Git Bash sur le runner Windows |
+| Version Flutter en CI | **3.50.0** (celle du poste de dev) |
+
+## Précédents réutilisés
+
+| Mécanisme | Précédent | Réutilisé |
+|-----------|-----------|-----------|
+| Script d'outillage idempotent, version depuis `pubspec` | `tool/package_macos.sh` (FT-037) | structure et messages repris |
+| Embarquement du moteur Windows | `windows/CMakeLists.txt` `install()` (FT-031) | déclenché par `flutter build windows` |
+| Moteur à empreintes figées | `tool/fetch_engine.sh` (FT-034) | appelé tel quel en CI |
+
+## Tests requis
+
+`N/A` (outillage). QA = exécution réelle du workflow + inspection des
+artefacts, puis lancement sur un PC Windows (Phase 2.3).
+
+## Registre des dettes
+
+| Dette | Substitution | Retour | Levée |
+|-------|--------------|--------|-------|
+| `.exe` et installeur non signés (alerte SmartScreen) | Décision bêta 2026-09-10 | Phase 3.2 (Azure Trusted Signing) | — |
+| Workflow jamais exécuté : le dépôt n'a pas de remote GitHub | Validation locale (syntaxe YAML, analyse PowerShell, garde-fou moteur) | Premier run après création du dépôt et push (autorisation utilisateur) | — |
+| App Windows jamais lancée en vrai (PLAN, point dur 3) | — | Phase 2.3 : un ami lance l'app et forge un deck, image inspectée | — |
+
+## Journal de pivot
+
+| Date | Décision | Impacts |
+|------|----------|---------|
+| 2026-12-01 | Docker et VM écartés au profit d'un runner GitHub Actions (voir Contexte) | Dépôt GitHub nécessaire (privé possible) |
+
+## Validation finale / preuves
+
+- [ ] Workflow exécuté (lancement manuel) : artefact `proxyforge-windows` téléchargé et inspecté
+- [ ] Release sur tag `v<version>` créée avec les deux fichiers
+- [ ] App lancée sur un PC Windows (Phase 2.3)
+
+### Tableau des verdicts QA
+
+| Date | Verdict | Points bloquants | HEAD attesté |
+|------|---------|------------------|--------------|
+| | | | |
+
+## Hors scope
+
+- Signature Windows (Phase 3.2) et notarisation macOS (Phase 3.1).
+- Build macOS en CI (le `.dmg` reste produit en local par `package_macos.sh`).
+- Auto-update (Phase 4).
+- Build Windows ARM64 natif.
