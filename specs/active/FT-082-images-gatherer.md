@@ -19,8 +19,8 @@ phase: P2 (POC)
 
 > **Statut : DRAFT + POC.** Le POC (branche `ft/images-gatherer`) prouve la
 > faisabilité côté domaine / données, sans UI. Règle arbitrée par
-> l'utilisateur le 2026-12-01 (§ Arbitrages) ; restent les questions 2, 3 et
-> 6 avant APPROVED.
+> l'utilisateur le 2026-12-01 (§ Arbitrages) ; restent les questions 2 et 6
+> avant APPROVED.
 
 ## Contexte
 
@@ -101,8 +101,36 @@ inchangé.
 - **Règle simple**, sans comparaison de netteté : même une impression
   Scryfall `highres_scan` passe par Gatherer. Coût connu accepté : MH2
   (599 px) un peu moins net que Scryfall.
-- Les replis restent : pas de page, image < 500 px, double face (POC),
-  erreur → Scryfall.
+- Les replis restent : pas de page, image < 500 px, erreur → Scryfall.
+- **Doubles faces** (demandées le 2026-12-01, règle posée par Claude) : recto
+  **et** verso sur Gatherer, ou la carte entière reste sur Scryfall — jamais
+  un recto Gatherer avec un verso Scryfall. Voir § Doubles faces.
+
+## Doubles faces (relevé du 2026-12-01)
+
+La page Gatherer d'une carte à deux faces porte deux images :
+`<img data-testid="cardFrontImage" … src="…">` (= `og:image`) et
+`<img data-testid="cardBackImage" … src="…">`.
+
+| Carte | Layout Scryfall | Recto / verso Gatherer FR | Décision |
+|-------|-----------------|---------------------------|----------|
+| MID 47 Delver of Secrets | transform | 599×837 / 599×837, les deux en français (vérifié à l'œil) | Gatherer |
+| NEO 172 | transform | 744×1039 / 744×1039 | Gatherer |
+| MOM 230 (bataille) | transform | 744×1039 / 744×1039 | Gatherer |
+| ZNR 90, KHM 40 | modal_dfc | 265×370 / 265×370 | Scryfall (< 500 px) |
+| ELD 115 Bonecrusher Giant | adventure | « verso » **identique** au recto, 265×370 | une seule face : recto seul (refusé ici, < 500 px) |
+
+Pièges :
+
+- Le titre d'une page à deux faces peut rester en **anglais** (MID 47 :
+  « Delver of Secrets … (Français) ») alors que les images sont en français.
+  Scryfall n'a pas de `printed_name` racine pour ces cartes (il est sur
+  `card_faces`) : le contrôle du titre ne s'applique donc pas aux doubles
+  faces.
+- Une carte à une seule image (aventure, split, flip) peut avoir un
+  `cardBackImage` identique au recto : ignoré, seul le recto compte.
+- Un verso égal au recto, absent, illisible ou < 500 px → toute la carte
+  reste sur Scryfall.
 
 ## Hiérarchie des sources
 
@@ -125,7 +153,9 @@ inchangé.
 | ResolvedCard | `lang` | `en` | Jamais Gatherer | localizer |
 | ResolvedCard | `lowRes` | `false` (`highres_scan`) | Gatherer tenté (arbitrage du 2026-12-01) | localizer |
 | ResolvedCard | `lowRes` | `true` | Gatherer tenté | localizer |
-| ResolvedCard | `faces.length` | 2 (transform, MDFC…) | POC : Scryfall gardé (verso non traité) | localizer |
+| ResolvedCard | `faces.length` | 1 (normal, aventure, split, flip…) | recto Gatherer ; `cardBackImage` ignoré | localizer, gateway |
+| ResolvedCard | `faces.length` | 2 (transform, modal_dfc, bataille…) | recto **et** verso Gatherer, sinon tout Scryfall | localizer, gateway |
+| Page Gatherer | `cardBackImage` | égal au recto / absent / < 500 px | double face : tout Scryfall | gateway |
 | CardLanguage | fr, de, es, it, pt, ja, ko, ru, zhs, zht | locale du § Contexte | Gatherer tenté | `gathererLocale` |
 | Page Gatherer | 200 + `og:image` | — | Image retenue | gateway |
 | Page Gatherer | 404 / pas d'`og:image` | — | Repli Scryfall | gateway |
@@ -143,7 +173,8 @@ inchangé.
 ## Critères d'acceptation
 
 - [ ] AC-1 : une carte hors anglais (`lowres` ou non) dont la page Gatherer existe est exportée avec l'image Gatherer, convertie en PNG.
-- [ ] AC-2 : carte en anglais, page absente (404), sans `og:image`, image < 500 px, carte à deux faces : image Scryfall, comme avant.
+- [ ] AC-2 : carte en anglais, page absente (404), sans `og:image`, image < 500 px : image Scryfall, comme avant.
+- [ ] AC-7 : une carte à deux faces prend recto et verso de Gatherer quand les deux existent, sont distincts et ≥ 500 px ; sinon ses deux faces restent sur Scryfall.
 - [ ] AC-3 : une erreur réseau sur Gatherer ne fait jamais échouer le run.
 - [ ] AC-4 : l'image Gatherer a sa propre clé de cache (brut, upscale, mélange) : un run précédent en basse déf. n'est pas réutilisé.
 - [ ] AC-5 : slug et locale conformes au § Contexte.
@@ -213,8 +244,7 @@ Feature: Image Gatherer pour une carte hors anglais
 1. ~~**Toujours, ou sur réglage ?**~~ : tranché, la langue décide (§ Arbitrages).
 2. **Aperçu** : la vignette et le repère « basse déf. » doivent-ils refléter
    l'image Gatherer avant l'export ? (UI → maquette nécessaire.)
-3. **Cartes à deux faces** : Gatherer a `cardFrontImage` / `cardBackImage` ;
-   traiter le verso (et vérifier que l'adventure n'a pas un faux verso).
+3. ~~**Cartes à deux faces**~~ : traitées (§ Doubles faces, AC-7).
 4. ~~**Locales pt / ko / ru / zh**~~ : vérifiées, toutes servies (§ Contexte).
 5. ~~**ZEN et le très ancien (200×285)**~~ : tranché dans le POC, largeur
    minimale 500 px lue dans l'en-tête WebP (voir § Journal de pivot).
@@ -259,6 +289,7 @@ FDN 1 `[en]` et le jeton (anglais).
 | 2026-12-01 | Toute image Gatherer acceptée | Largeur ≥ 500 px, lue dans les 64 premiers octets (`Range: bytes=0-63`, `webpSize` : VP8 / VP8L / VP8X) ; en-tête illisible → Scryfall | Essai réel : ZEN 1 arrivait en 200×285 ; `webp_header.dart`, tests `webp_header_test`, `http_gatherer_scans_test` |
 | 2026-12-01 | Corps de page décodé selon l'en-tête HTTP | Toujours UTF-8 | Un repli latin-1 casse le titre comparé au nom imprimé |
 | 2026-12-01 | Gatherer seulement pour les impressions Scryfall `lowres` | Toute impression hors anglais (arbitrage utilisateur) | `LanguageLocalizer._sharpen`, `gatherer_scan_test` |
+| 2026-12-01 | Doubles faces toujours sur Scryfall (POC) | Recto + verso Gatherer, ou tout Scryfall | `ScanSource.scan(twoSided:)` rend `Scan(front, back)`, `ResolvedCard.withScan`, fixture `mid-47-fr.html` |
 | 2026-12-01 | Locales fr, de, es, it, ja seulement | Les 10 langues hors anglais (`pt-br`, `ko-ko`, `ru-ru`, `zh-cn`, `zh-tw` en plus) | `gathererLocale`, `gatherer_naming_test` |
 
 ## Registre des dettes
@@ -266,7 +297,6 @@ FDN 1 `[en]` et le jeton (anglais).
 | Dette | Preuve de substitution | Plan de retour | Levée le |
 |-------|------------------------|----------------|----------|
 | POC sans UI | tests domaine / données | question 2 | |
-| Verso des doubles faces non traité | AC-2 | question 3 | |
 | Aperçu inchangé (`localize(withScans: false)` dans le Cubit) | essai réel du pipeline | question 2 | |
 | Pas d'essai papier (AC-6) | comparaison zoomée | impression réelle | |
 | `process_upscale_runner_test` « AC-7 - Kill » en échec (délai 30 s) | échoue aussi sur `06f6862`, sans le POC | hors FT-082 | |
