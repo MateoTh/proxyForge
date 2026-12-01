@@ -12,15 +12,21 @@ String gathererSlug(String name) => name
     .trim()
     .replaceAll(RegExp(r'\s+'), '-');
 
-/// Locale Gatherer d'une langue d'impression (FT-082) ; `null` : anglais, ou
-/// locale pas encore vérifiée (pt, ko, ru, zh : 404 sur FDN le 2026-12-01).
+/// Locale Gatherer d'une langue d'impression (FT-082), vérifiée le
+/// 2026-12-01 sur DOM, WAR, NEO, MKM ; `null` pour l'anglais, qui reste sur
+/// Scryfall. Le coréen est `ko-ko` (`ko-kr` donne 404).
 String? gathererLocale(CardLanguage language) => switch (language) {
+  CardLanguage.en => null,
   CardLanguage.fr => 'fr-fr',
   CardLanguage.de => 'de-de',
-  CardLanguage.es => 'es-es',
   CardLanguage.it => 'it-it',
+  CardLanguage.es => 'es-es',
+  CardLanguage.pt => 'pt-br',
   CardLanguage.ja => 'ja-jp',
-  _ => null,
+  CardLanguage.ko => 'ko-ko',
+  CardLanguage.ru => 'ru-ru',
+  CardLanguage.zhs => 'zh-cn',
+  CardLanguage.zht => 'zh-tw',
 };
 
 /// Page Gatherer d'une impression dans une locale :

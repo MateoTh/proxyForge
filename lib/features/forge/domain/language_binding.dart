@@ -141,8 +141,8 @@ class LanguageLocalizer {
   final FaceExtractor faces;
   final int concurrency;
 
-  /// Images nettes hors Scryfall (FT-082, Gatherer) pour les impressions
-  /// localisées en basse définition ; `null` : Scryfall seul.
+  /// Images hors Scryfall (FT-082, Gatherer) pour toute impression
+  /// localisée ; `null` : Scryfall seul.
   final ScanSource? scans;
 
   final Map<String, Future<Map<String, Object?>?>> _memo = {};
@@ -166,17 +166,18 @@ class LanguageLocalizer {
     return request;
   }
 
-  /// FT-082 : une impression localisée en basse définition, à une seule
-  /// face, prend l'image de [scans] quand elle existe ; sinon (pas de page,
-  /// erreur), elle reste telle quelle. Les doubles faces restent sur
-  /// Scryfall (POC : verso non traité).
+  /// FT-082 : toute impression localisée à une seule face prend l'image de
+  /// [scans] quand elle existe, que Scryfall l'ait en basse définition ou
+  /// non (arbitrage du 2026-12-01 : seul l'anglais reste sur Scryfall) ;
+  /// sinon (pas de page, erreur), elle reste telle quelle. Les doubles faces
+  /// restent sur Scryfall (POC : verso non traité).
   Future<ResolvedCard> _sharpen(
     ResolvedCard card,
     ResolvedCard english,
     CardLanguage lang,
   ) async {
     final source = scans;
-    if (source == null || !card.lowRes || card.faces.length != 1) return card;
+    if (source == null || card.faces.length != 1) return card;
     Uri? url;
     try {
       url = await source.scan(

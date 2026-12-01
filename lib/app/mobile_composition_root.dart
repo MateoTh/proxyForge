@@ -74,7 +74,7 @@ Future<ForgeCubit> buildMobileForgeCubit() async {
   );
   final tokenResolver = ScryfallTokenResolver(gateway: gateway, faces: faces);
   // FT-079 : impressions localisées, même gateway (débit Scryfall partagé).
-  // FT-082 (POC) : images Gatherer pour les impressions localisées floues.
+  // FT-082 (POC) : images Gatherer pour toute impression hors anglais.
   final localizer = LanguageLocalizer(
     gateway: gateway,
     faces: faces,

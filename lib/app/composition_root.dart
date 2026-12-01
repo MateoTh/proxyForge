@@ -80,7 +80,7 @@ Future<ForgeCubit> buildForgeCubit() async {
   final localizer = LanguageLocalizer(
     gateway: gateway,
     faces: const FaceExtractor(),
-    // FT-082 (POC) : images Gatherer pour les impressions localisées floues.
+    // FT-082 (POC) : images Gatherer pour toute impression hors anglais.
     scans: HttpGathererScans(client: client),
   );
   return ForgeCubit(

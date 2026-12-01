@@ -245,6 +245,13 @@ Netteté (variance du laplacien sur la zone de texte, les deux images ramenées
 Comparaison zoomée (gauche Scryfall, droite Gatherer ; 10E, VOW, MH2, FDN) :
 `refs/images-gatherer/comparaison-scryfall-gatherer.png`.
 
+### Essai réel après arbitrages (2026-12-01)
+
+Langue préférée français ; `PdfCompleted`. Gatherer : FDN 731 en français
+(`highres_scan` sur Scryfall, 744×1039), DOM 1 `[ko]`, WAR 1 `[ru]`,
+MKM 1 `[pt]` (646×902), NEO 1 `[zhs]` (744×1039). Restés sur Scryfall :
+FDN 1 `[en]` et le jeton (anglais).
+
 ## Journal de pivot
 
 | Date | Décision abandonnée | Nouvelle décision | Impacts resynchronisés |

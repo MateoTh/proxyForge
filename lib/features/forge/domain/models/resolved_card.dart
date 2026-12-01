@@ -65,8 +65,8 @@ class ResolvedCard extends Equatable {
   final String? printedName;
   final bool lowRes;
 
-  /// La carte avec la face avant nette [url] de [source] (FT-082) : plus
-  /// basse définition. Vignettes inchangées (l'Aperçu reste sur Scryfall).
+  /// La carte avec la face avant [url] de [source] (FT-082) : plus basse
+  /// définition. Vignettes inchangées (l'Aperçu reste sur Scryfall).
   ResolvedCard withFrontScan(Uri url, {required String source}) => ResolvedCard(
     key: key,
     name: name,
