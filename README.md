@@ -34,4 +34,22 @@ Construire un `.dmg` distribuable (macOS) : `bash tool/package_macos.sh` →
 `.dmg` est **non signé** (bêta) : au premier lancement, clic droit sur l'app →
 Ouvrir. Signature / notarisation : Phase 3.1 (`refs/desktop-release/PLAN.md`).
 
+Construire pour Windows **sans PC Windows** : le workflow GitHub Actions
+`.github/workflows/windows-release.yml` compile sur un runner Windows (FT-083).
+
+- Lancement manuel (Actions → « Windows release » → Run workflow) → artefact
+  `proxyforge-windows` à télécharger.
+- Tag `v<version>` (= `version` de `pubspec.yaml`, sans `+N`) poussé →
+  pré-version GitHub avec `proxyforge-<version>-windows-setup.exe` (installeur
+  par utilisateur, sans admin) et `proxyforge-<version>-windows.zip` (portable,
+  à extraire avant de lancer).
+
+Sur une machine Windows (VS « Développement Desktop en C++ » + Flutter) :
+`bash tool/fetch_engine.sh` puis `pwsh tool/package_windows.ps1` → mêmes
+fichiers sous `build/dist/` (installeur seulement si Inno Setup 6 est installé).
+Le runtime MSVC (`msvcp140`, `vcruntime140*`, `vcomp140` du moteur) est
+embarqué. **Non signé** (bêta) : SmartScreen affiche « Windows a protégé votre
+ordinateur » → Informations complémentaires → Exécuter quand même (signature :
+Phase 3.2).
+
 Agents : lire [CLAUDE.md](CLAUDE.md) puis [AGENTS.md](AGENTS.md).

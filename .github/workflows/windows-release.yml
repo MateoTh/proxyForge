@@ -1,0 +1,122 @@
+# Build Windows depuis GitHub (FT-083) : aucun PC Windows nécessaire.
+#
+# - Lancement manuel (onglet Actions → « Windows release » → Run workflow) :
+#   artefact « proxyforge-windows » (.zip portable + installeur) à télécharger.
+# - Tag « v<version> » (= version de pubspec.yaml) : en plus, Release GitHub
+#   (pré-version) avec les deux fichiers, lien à envoyer tel quel.
+#
+# Non signé (bêta) : SmartScreen avertira au lancement (Phase 3.2).
+name: Windows release
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  engine:
+    name: Moteur d'upscale
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      # Empreintes SHA-256 figées dans le script ; outils Linux garantis
+      # (curl, unzip, shasum), d'où ce job séparé.
+      - run: bash tool/fetch_engine.sh
+      - uses: actions/upload-artifact@v5
+        with:
+          name: engine
+          path: third_party/engine/
+          retention-days: 1
+          if-no-files-found: error
+
+  windows:
+    name: Build Windows
+    needs: engine
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/download-artifact@v5
+        with:
+          name: engine
+          path: third_party/engine
+
+      - name: Tag = version de pubspec.yaml
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          $v = (Select-String -Path pubspec.yaml -Pattern '^version:\s*([^+\s]+)').Matches[0].Groups[1].Value
+          if ("v$v" -ne $env:GITHUB_REF_NAME) {
+            Write-Error "tag $env:GITHUB_REF_NAME ≠ version pubspec v$v : alignez pubspec.yaml ou le tag"
+            exit 1
+          }
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.50.0'
+          cache: true
+
+      - run: flutter pub get
+
+      - name: Inno Setup
+        shell: pwsh
+        run: |
+          if (-not (Get-Command iscc -ErrorAction SilentlyContinue) -and
+              -not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup -y --no-progress
+          }
+
+      - name: Build + paquet
+        shell: pwsh
+        run: ./tool/package_windows.ps1 -RequireInstaller
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: proxyforge-windows
+          path: |
+            build/dist/*-windows.zip
+            build/dist/*-windows-setup.exe
+          if-no-files-found: error
+
+  release:
+    name: Release GitHub
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: windows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: proxyforge-windows
+          path: dist
+
+      - name: Publier la pré-version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > notes.md <<'NOTES'
+          **Windows (bêta, non signée)**
+
+          - `…-windows-setup.exe` : installeur (sans droits admin), le plus simple.
+          - `…-windows.zip` : version portable — **extraire le dossier** avant de lancer `proxyforge.exe`.
+
+          Au premier lancement, Windows affiche « Windows a protégé votre ordinateur » :
+          cliquer sur **Informations complémentaires**, puis **Exécuter quand même**.
+
+          L'upscale utilise Vulkan : pilotes graphiques à jour recommandés.
+          NOTES
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "proxyforge $GITHUB_REF_NAME" \
+            --notes-file notes.md \
+            --prerelease
