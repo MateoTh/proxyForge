@@ -109,6 +109,13 @@ class _Run {
 
   bool _cancelled = false;
   UpscaleProcess? _process;
+
+  /// FT-082 : clé de cache d'une face d'une autre source que Scryfall
+  /// (`<clé>@<source>`), pour le brut, l'upscale et le mélange.
+  final Map<(CardKey, FaceSide), CardKey> _cacheKeys = {};
+
+  CardKey _cacheKey(CardKey key, FaceSide side) =>
+      _cacheKeys[(key, side)] ?? key;
   Workspace? _workspace;
 
   Stream<ForgeEvent> get stream => _controller.stream;
@@ -324,8 +331,12 @@ class _Run {
         );
         continue;
       }
+      final source = face.source;
+      if (source != null) {
+        _cacheKeys[(key, face.side)] = CardKey('${key.value}@$source');
+      }
       try {
-        final image = await o.cache.fetch(key, face);
+        final image = await o.cache.fetch(_cacheKey(key, face.side), face);
         if (image.fromCache) hits++;
         raw[(key, face.side)] = image.path;
       } on ScryfallError catch (e) {
@@ -525,7 +536,7 @@ class _Run {
     final missing = <(CardKey, FaceSide), String>{};
     for (final MapEntry(key: (key, side), value: path) in raw.entries) {
       final hit = await o.upscaleCache.lookup(
-        key,
+        _cacheKey(key, side),
         side,
         engine: engine.version,
         model: model,
@@ -547,7 +558,7 @@ class _Run {
     final ws = _workspace = await o.workspaces.create();
     if (_cancelled) return null;
     for (final MapEntry(key: (key, side), value: path) in missing.entries) {
-      await ws.copyIn(path, cacheFileName(key, side));
+      await ws.copyIn(path, cacheFileName(_cacheKey(key, side), side));
       if (_cancelled) return null;
     }
 
@@ -585,13 +596,13 @@ class _Run {
     // brutes pour toutes (pas de mélange de résolutions).
     final upscaled = <(CardKey, FaceSide), String>{};
     for (final (key, side) in missing.keys) {
-      final out = ws.upscaledPath(cacheFileName(key, side));
+      final out = ws.upscaledPath(cacheFileName(_cacheKey(key, side), side));
       if (!await ws.exists(out)) {
         _emit(const UpscaleSkipped(reason: UpscaleSkipReason.failed));
         return raw;
       }
       upscaled[(key, side)] = await o.upscaleCache.store(
-        key,
+        _cacheKey(key, side),
         side,
         engine: engine.version,
         model: model,
@@ -640,7 +651,7 @@ class _Run {
         final (key, side, path, box) = jobs[next++];
         try {
           out[(key, side)] = await blender.blend(
-            key: key,
+            key: _cacheKey(key, side),
             side: side,
             rawPath: raw[(key, side)]!,
             upscaledPath: path,

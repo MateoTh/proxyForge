@@ -17,6 +17,7 @@ import '../features/forge/data/composite_cache_inspector.dart';
 import '../features/forge/data/disk_image_cache.dart';
 import '../features/forge/data/disk_upscale_cache.dart';
 import '../features/forge/data/file_picker_pickers.dart';
+import '../features/forge/data/http_gatherer_scans.dart';
 import '../features/forge/data/http_scryfall_gateway.dart';
 import '../features/forge/data/io_text_writer.dart';
 import '../features/forge/data/mobile_path_picker.dart';
@@ -73,7 +74,12 @@ Future<ForgeCubit> buildMobileForgeCubit() async {
   );
   final tokenResolver = ScryfallTokenResolver(gateway: gateway, faces: faces);
   // FT-079 : impressions localisées, même gateway (débit Scryfall partagé).
-  final localizer = LanguageLocalizer(gateway: gateway, faces: faces);
+  // FT-082 (POC) : images Gatherer pour les impressions localisées floues.
+  final localizer = LanguageLocalizer(
+    gateway: gateway,
+    faces: faces,
+    scans: HttpGathererScans(client: client),
+  );
   return ForgeCubit(
     pipeline: ForgeOrchestrator(
       resolver: resolver,

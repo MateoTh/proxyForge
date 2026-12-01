@@ -1068,6 +1068,8 @@ class ForgeCubit extends Cubit<ForgeState> {
           resolved,
           preferred: preferred,
           onProgress: progress,
+          // FT-082 (POC) : l'Aperçu reste sur Scryfall, Gatherer à l'export.
+          withScans: false,
         );
         bound = languages.entries;
         resolved = languages.resolved;

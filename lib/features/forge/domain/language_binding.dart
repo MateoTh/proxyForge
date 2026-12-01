@@ -1,10 +1,12 @@
 import 'package:equatable/equatable.dart';
 
 import 'face_extractor.dart';
+import 'models/card_face.dart';
 import 'models/card_language.dart';
 import 'models/deck_entry.dart';
 import 'models/resolved_card.dart';
 import 'ports/localized_card_gateway.dart';
+import 'ports/scan_source.dart';
 import 'scryfall_card_mapper.dart';
 
 /// Une ligne voulue dans une langue dont l'impression n'existe pas (FT-079) :
@@ -132,11 +134,16 @@ class LanguageLocalizer {
     required this.gateway,
     required this.faces,
     this.concurrency = 8,
+    this.scans,
   });
 
   final LocalizedCardGateway gateway;
   final FaceExtractor faces;
   final int concurrency;
+
+  /// Images nettes hors Scryfall (FT-082, Gatherer) pour les impressions
+  /// localisées en basse définition ; `null` : Scryfall seul.
+  final ScanSource? scans;
 
   final Map<String, Future<Map<String, Object?>?>> _memo = {};
 
@@ -159,6 +166,33 @@ class LanguageLocalizer {
     return request;
   }
 
+  /// FT-082 : une impression localisée en basse définition, à une seule
+  /// face, prend l'image de [scans] quand elle existe ; sinon (pas de page,
+  /// erreur), elle reste telle quelle. Les doubles faces restent sur
+  /// Scryfall (POC : verso non traité).
+  Future<ResolvedCard> _sharpen(
+    ResolvedCard card,
+    ResolvedCard english,
+    CardLanguage lang,
+  ) async {
+    final source = scans;
+    if (source == null || !card.lowRes || card.faces.length != 1) return card;
+    Uri? url;
+    try {
+      url = await source.scan(
+        set: (card.set ?? english.set ?? '').toLowerCase(),
+        number: card.number ?? english.number ?? '',
+        language: lang,
+        name: english.name,
+        printedName: card.printedName,
+      );
+    } on Object {
+      return card;
+    }
+    if (url == null) return card;
+    return card.withFrontScan(url, source: CardFace.gatherer);
+  }
+
   static String _keyOf(ResolvedCard english, CardLanguage lang) =>
       '${(english.set ?? '').toLowerCase()}/${english.number ?? ''}/'
       '${lang.code}';
@@ -170,6 +204,7 @@ class LanguageLocalizer {
     Map<CardKey, ResolvedCard> resolved, {
     required CardLanguage preferred,
     void Function(int done, int total)? onProgress,
+    bool withScans = true,
   }) async {
     final wanted = wantedLocalizations(entries, resolved, preferred: preferred);
     final localized = <(CardKey, CardLanguage), ResolvedCard?>{};
@@ -190,7 +225,7 @@ class LanguageLocalizer {
           english.number ?? '',
           lang.code,
         );
-        localized[(print, lang)] = json == null
+        final card = json == null
             ? null
             : ScryfallCardMapper.toResolved(
                 json,
@@ -198,6 +233,9 @@ class LanguageLocalizer {
                 faces: faces,
                 fallbackName: english.name,
               );
+        localized[(print, lang)] = card == null || !withScans
+            ? card
+            : await _sharpen(card, english, lang);
         if (misses.contains((print, lang))) {
           onProgress?.call(++done, misses.length);
         }

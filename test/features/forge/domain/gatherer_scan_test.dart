@@ -143,7 +143,9 @@ void main() {
         ),
       ),
       cache: FakeCache(),
-      workspaces: FakeWorkspaceFactory(FakeWorkspace()),
+      workspaces: FakeWorkspaceFactory(
+        FakeWorkspace(existing: {'/work/upscaled/otj-211~fr@gatherer.png'}),
+      ),
       runner: FakeRunner(),
       zipWriter: zip,
       pdfWriter: FakePdfWriter(),

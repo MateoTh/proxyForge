@@ -131,6 +131,9 @@ impression dans la même langue. Sinon, rien ne change (image Scryfall, repère
 | 4 | domaine | `lib/features/forge/domain/models/card_face.dart` | `CardFace.source` |
 | 4 | domaine | `lib/features/forge/domain/forge_orchestrator.dart` | Clé de cache par source |
 | 1 | données | `lib/features/forge/data/disk_image_cache.dart` | WebP → PNG |
+| 2 | données | `lib/features/forge/data/webp_header.dart` | Créé : taille d'un WebP par son en-tête |
+| 1 | domaine | `lib/features/forge/domain/models/resolved_card.dart` | `withFrontScan` |
+| — | présentation | `lib/features/forge/presentation/cubit/forge_cubit.dart` | `withScans: false` (Aperçu inchangé) |
 | — | app | `lib/app/composition_root.dart`, `mobile_composition_root.dart` | Câblage |
 
 ## Précédents réutilisés
@@ -178,8 +181,34 @@ Feature: Image Gatherer pour une carte hors anglais
 3. **Cartes à deux faces** : Gatherer a `cardFrontImage` / `cardBackImage` ;
    traiter le verso (et vérifier que l'adventure n'a pas un faux verso).
 4. **Locales pt / ko / ru / zh** : à vérifier sur d'autres extensions.
-5. **ZEN et le très ancien (200×285)** : seuil de taille minimale pour
-   refuser une image Gatherer plus petite que Scryfall ?
+5. ~~**ZEN et le très ancien (200×285)**~~ : tranché dans le POC, largeur
+   minimale 500 px lue dans l'en-tête WebP (voir § Journal de pivot).
+7. **Le `lowres` de Scryfall n'est pas uniforme** (essai réel ci-dessous) :
+   très flou sur 10E / VOW, à peu près égal à Gatherer sur FDN / OTJ / MH2.
+   Garder la règle simple (« `lowres` → Gatherer »), ou mesurer la netteté
+   des deux images et prendre la meilleure ?
+
+### Essai réel du POC (2026-12-01)
+
+Pipeline réel (Scryfall + Gatherer, sans upscale, ZIP + PDF) sur 9 cartes
+préférées en français : `PdfCompleted`, 6 images Gatherer
+(10E 744×1039, FDN / LTR / OTJ 646×902, MH2 / VOW 599×837), 3 restées sur
+Scryfall comme prévu (MID double face, TMP absente de Gatherer en français,
+ZEN refusée car 200×285).
+
+Netteté (variance du laplacien sur la zone de texte, les deux images ramenées
+à 745 px de large ; plus haut = plus net) :
+
+| Carte | Scryfall `lowres` | Gatherer |
+|-------|-------------------|----------|
+| 10E 61 | 111 | 2 250 |
+| VOW 63 | 228 | 1 604 |
+| FDN 1 | 1 680 | 1 741 |
+| OTJ 213 | 5 839 | 6 613 |
+| MH2 138 | 3 471 | 2 669 |
+
+Comparaison zoomée (gauche Scryfall, droite Gatherer ; 10E, VOW, MH2, FDN) :
+`refs/images-gatherer/comparaison-scryfall-gatherer.png`.
 6. **Dépendance à un site non documenté** : Wizards peut changer les
    adresses ; accepter le risque (repli Scryfall automatique) ?
 
@@ -187,7 +216,8 @@ Feature: Image Gatherer pour une carte hors anglais
 
 | Date | Décision abandonnée | Nouvelle décision | Impacts resynchronisés |
 |------|---------------------|-------------------|------------------------|
-| | | | |
+| 2026-12-01 | Toute image Gatherer acceptée | Largeur ≥ 500 px, lue dans les 64 premiers octets (`Range: bytes=0-63`, `webpSize` : VP8 / VP8L / VP8X) ; en-tête illisible → Scryfall | Essai réel : ZEN 1 arrivait en 200×285 ; `webp_header.dart`, tests `webp_header_test`, `http_gatherer_scans_test` |
+| 2026-12-01 | Corps de page décodé selon l'en-tête HTTP | Toujours UTF-8 | Un repli latin-1 casse le titre comparé au nom imprimé |
 
 ## Registre des dettes
 
@@ -195,6 +225,9 @@ Feature: Image Gatherer pour une carte hors anglais
 |-------|------------------------|----------------|----------|
 | POC sans UI ni réglage | tests domaine / données | questions ouvertes 1-2 | |
 | Verso des doubles faces non traité | AC-2 | question 3 | |
+| Aperçu inchangé (`localize(withScans: false)` dans le Cubit) | essai réel du pipeline | question 2 | |
+| Pas d'essai papier (AC-6) | comparaison zoomée | impression réelle | |
+| `process_upscale_runner_test` « AC-7 - Kill » en échec (délai 30 s) | échoue aussi sur `06f6862`, sans le POC | hors FT-082 | |
 
 ## Validation finale / preuves
 

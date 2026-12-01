@@ -1,7 +1,10 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:isolate';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
+import 'package:image/image.dart' as img;
 import 'package:path/path.dart' as p;
 
 import '../domain/image_cache_naming.dart';
@@ -41,7 +44,11 @@ class DiskImageCache implements ImageCache, CacheInspector {
       return CachedImage(path: file.path, fromCache: true);
     }
     await directory.create(recursive: true);
-    final bytes = await _download(face.imageUrl);
+    var bytes = await _download(face.imageUrl);
+    // FT-082 : Gatherer sert du WebP ; la suite du pipeline attend du PNG.
+    if (face.imageUrl.path.toLowerCase().endsWith('.webp')) {
+      bytes = await toPng(bytes);
+    }
     final part = File('${file.path}.part');
     try {
       await part.writeAsBytes(bytes, flush: true);
@@ -90,6 +97,17 @@ class DiskImageCache implements ImageCache, CacheInspector {
       throw ScryfallRejected(status: status, details: null);
     }
     throw _networkError();
+  }
+
+  /// WebP → PNG (FT-082), hors du fil de l'interface. Image illisible :
+  /// rejet, comme une réponse refusée.
+  static Future<List<int>> toPng(List<int> webp) async {
+    final png = await Isolate.run(() {
+      final image = img.decodeWebP(Uint8List.fromList(webp));
+      return image == null ? null : img.encodePng(image);
+    });
+    if (png == null) throw const ScryfallRejected(status: 415, details: null);
+    return png;
   }
 
   static ScryfallNetworkError _networkError() => ScryfallNetworkError(

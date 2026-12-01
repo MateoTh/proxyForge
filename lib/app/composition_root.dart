@@ -19,6 +19,7 @@ import '../features/forge/data/disk_upscale_cache.dart';
 import '../features/forge/data/pdf/native_pdf_writer.dart';
 import '../features/forge/data/disk_image_cache.dart';
 import '../features/forge/data/file_picker_pickers.dart';
+import '../features/forge/data/http_gatherer_scans.dart';
 import '../features/forge/data/http_scryfall_gateway.dart';
 import '../features/forge/data/io_file_probe.dart';
 import '../features/forge/data/io_text_writer.dart';
@@ -79,6 +80,8 @@ Future<ForgeCubit> buildForgeCubit() async {
   final localizer = LanguageLocalizer(
     gateway: gateway,
     faces: const FaceExtractor(),
+    // FT-082 (POC) : images Gatherer pour les impressions localisées floues.
+    scans: HttpGathererScans(client: client),
   );
   return ForgeCubit(
     pipeline: ForgeOrchestrator(

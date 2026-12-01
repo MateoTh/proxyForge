@@ -65,6 +65,30 @@ class ResolvedCard extends Equatable {
   final String? printedName;
   final bool lowRes;
 
+  /// La carte avec la face avant nette [url] de [source] (FT-082) : plus
+  /// basse définition. Vignettes inchangées (l'Aperçu reste sur Scryfall).
+  ResolvedCard withFrontScan(Uri url, {required String source}) => ResolvedCard(
+    key: key,
+    name: name,
+    faces: [
+      for (final f in faces)
+        f.side == FaceSide.front
+            ? CardFace(side: f.side, imageUrl: url, source: source)
+            : f,
+    ],
+    oracleId: oracleId,
+    thumbnailUrl: thumbnailUrl,
+    backThumbnailUrl: backThumbnailUrl,
+    set: set,
+    number: number,
+    borderColor: borderColor,
+    kind: kind,
+    parts: parts,
+    illustration: illustration,
+    lang: lang,
+    printedName: printedName,
+  );
+
   @override
   List<Object?> get props => [
     key,
