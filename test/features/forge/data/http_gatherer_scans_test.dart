@@ -159,7 +159,7 @@ void main() {
       expect(await sire(s), Uri.parse(sireFr));
     });
 
-    test('unverified language: no request', () async {
+    test('English: no request', () async {
       var calls = 0;
       final s = scans(
         gatherer((_) async {
@@ -170,12 +170,31 @@ void main() {
       final url = await s.scan(
         set: 'fdn',
         number: '1',
-        language: CardLanguage.pt,
+        language: CardLanguage.en,
         name: 'Sire of Seven Deaths',
-        printedName: 'Senhor das Sete Mortes',
       );
       expect(url, isNull);
       expect(calls, 0);
+    });
+
+    test('Korean goes to ko-ko', () async {
+      final requests = <http.Request>[];
+      final s = scans(
+        gatherer((r) async {
+          requests.add(r);
+          return html('');
+        }),
+      );
+      await s.scan(
+        set: 'dom',
+        number: '1',
+        language: CardLanguage.ko,
+        name: 'Karn, Scion of Urza',
+      );
+      expect(
+        requests.single.url.toString(),
+        'https://gatherer.wizards.com/DOM/ko-ko/1/karn-scion-of-urza',
+      );
     });
   });
 }

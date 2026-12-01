@@ -96,14 +96,16 @@ void main() {
     });
   });
 
-  group('FT-082 AC-2 Scryfall kept', () {
-    test('high-res scan: Gatherer not asked', () async {
-      final scans = FakeScans(url: gathererUrl);
-      final fr = await localize(kambalFr(status: 'highres_scan'), scans);
-      expect(scans.requests, isEmpty);
-      expect(fr.faces.single.source, isNull);
-    });
+  test('FT-082 AC-1 a high-res Scryfall scan takes Gatherer too '
+      '(user decision of 2026-12-01)', () async {
+    final scans = FakeScans(url: gathererUrl);
+    final fr = await localize(kambalFr(status: 'highres_scan'), scans);
+    expect(scans.requests, hasLength(1));
+    expect(fr.faces.single.source, CardFace.gatherer);
+    expect(fr.faces.single.imageUrl, gathererUrl);
+  });
 
+  group('FT-082 AC-2 Scryfall kept', () {
     test('two-faced card: Gatherer not asked (POC)', () async {
       final scans = FakeScans(url: gathererUrl);
       final fr = await localize(kambalFr(dfc: true), scans);

@@ -18,25 +18,29 @@ void main() {
   });
 
   group('FT-082 AC-5 gathererLocale', () {
-    test('verified locales', () {
-      expect(gathererLocale(CardLanguage.fr), 'fr-fr');
-      expect(gathererLocale(CardLanguage.de), 'de-de');
-      expect(gathererLocale(CardLanguage.es), 'es-es');
-      expect(gathererLocale(CardLanguage.it), 'it-it');
-      expect(gathererLocale(CardLanguage.ja), 'ja-jp');
+    test('every non-English language (verified on 2026-12-01)', () {
+      expect(
+        {
+          for (final l in CardLanguage.values)
+            if (l != CardLanguage.en) l: gathererLocale(l),
+        },
+        {
+          CardLanguage.fr: 'fr-fr',
+          CardLanguage.de: 'de-de',
+          CardLanguage.it: 'it-it',
+          CardLanguage.es: 'es-es',
+          CardLanguage.pt: 'pt-br',
+          CardLanguage.ja: 'ja-jp',
+          CardLanguage.ko: 'ko-ko',
+          CardLanguage.ru: 'ru-ru',
+          CardLanguage.zhs: 'zh-cn',
+          CardLanguage.zht: 'zh-tw',
+        },
+      );
     });
 
-    test('English and unverified locales: none', () {
-      for (final l in [
-        CardLanguage.en,
-        CardLanguage.pt,
-        CardLanguage.ko,
-        CardLanguage.ru,
-        CardLanguage.zhs,
-        CardLanguage.zht,
-      ]) {
-        expect(gathererLocale(l), isNull, reason: l.code);
-      }
+    test('English: none, Scryfall is kept', () {
+      expect(gathererLocale(CardLanguage.en), isNull);
     });
 
     test('page address: upper-case set, accents percent-encoded', () {
