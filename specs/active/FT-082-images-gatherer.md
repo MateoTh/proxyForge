@@ -18,9 +18,9 @@ phase: P2 (POC)
 # FT-082 : Images nettes des cartes hors anglais depuis Gatherer
 
 > **Statut : DRAFT + POC.** Le POC (branche `ft/images-gatherer`) prouve la
-> faisabilité côté domaine / données, sans UI. La spec n'est **pas**
-> APPROVED : les arbitrages du § « Questions ouvertes » sont à trancher par
-> l'utilisateur avant P3.
+> faisabilité côté domaine / données, sans UI. Règle arbitrée par
+> l'utilisateur le 2026-12-01 (§ Arbitrages) ; restent les questions 2, 3 et
+> 6 avant APPROVED.
 
 ## Contexte
 
@@ -51,9 +51,24 @@ Couverture relevée le 2026-12-01 (40 cartes françaises sur 20 extensions,
 | 200×285 | inutilisable | ZEN |
 | 404 en `fr-fr` | — | TMP, USG, 5ED |
 
-Locales vérifiées : `fr-fr`, `de-de`, `es-es`, `it-it`, `ja-jp`.
-En 404 sur FDN : `pt-br`, `ko-kr`, `ru-ru`, `zh-cn`, `zh-tw`, `zh-hans`,
-`zh-hant` (non conclu : peut-être absentes de FDN seulement).
+Locales vérifiées le 2026-12-01 (DOM, WAR, NEO, MKM, FDN) — les 10 langues
+d'impression hors anglais sont servies :
+
+| Langue | Locale Gatherer | Titre de page |
+|--------|-----------------|---------------|
+| fr | `fr-fr` | (Français) |
+| de | `de-de` | (Deutsch) |
+| es | `es-es` | (Español) |
+| it | `it-it` | (Italiano) |
+| pt | `pt-br` | (Português) |
+| ja | `ja-jp` | (日本語) |
+| ko | `ko-ko` (pas `ko-kr`) | (한국어) |
+| ru | `ru-ru` | (русский язык) |
+| zhs | `zh-cn` | (简体中文) |
+| zht | `zh-tw` | (繁體中文) |
+
+FDN n'a que fr, de, es, it, ja sur Scryfall comme sur Gatherer : les 404 du
+premier relevé venaient de l'extension, pas des locales.
 
 Slug vérifié : nom **anglais** de la face avant, en minuscules, accents
 gardés (`lórien-revealed`, `éowyn-fearless-knight`), apostrophes et
@@ -67,10 +82,27 @@ branche et fais moi un poc ») ; à confirmer à l'approbation de la spec.
 
 ## Objectif
 
-À l'export (ZIP / PDF), une carte imprimée hors anglais dont l'image
-Scryfall est `lowres` prend, quand elle existe, l'image Gatherer de la même
-impression dans la même langue. Sinon, rien ne change (image Scryfall, repère
-« basse déf. » inchangé).
+À l'export (ZIP / PDF), **toute carte imprimée hors anglais** prend, quand
+elle existe, l'image Gatherer de la même impression dans la même langue,
+quel que soit l'état de l'image Scryfall (`lowres` ou non). Les cartes en
+anglais restent sur Scryfall. Sinon (pas de page, image trop petite, double
+face, erreur), rien ne change : image Scryfall, repère « basse déf. »
+inchangé.
+
+## Arbitrages (utilisateur, 2026-12-01)
+
+- **Pas de réglage dédié** : c'est la langue qui décide. Anglais → Scryfall ;
+  toute langue servie par Gatherer → Gatherer. Langue **de la carte** (son
+  suffixe `[xx]`, sinon la langue préférée), pas seulement la préférence : un
+  `[en]` dans un deck français reste sur Scryfall.
+  — « Dans les réglages, en français on passe par ce système, en anglais on
+  garde scryfall. » ; « même règle pour toutes les langues servies par
+  Gatherer, on garde scryfall que pour l'anglais ».
+- **Règle simple**, sans comparaison de netteté : même une impression
+  Scryfall `highres_scan` passe par Gatherer. Coût connu accepté : MH2
+  (599 px) un peu moins net que Scryfall.
+- Les replis restent : pas de page, image < 500 px, double face (POC),
+  erreur → Scryfall.
 
 ## Hiérarchie des sources
 
@@ -91,11 +123,10 @@ impression dans la même langue. Sinon, rien ne change (image Scryfall, repère
 | Entité | Champ / enum | Valeur | Comportement décidé | Preuve (test) |
 |--------|--------------|--------|---------------------|---------------|
 | ResolvedCard | `lang` | `en` | Jamais Gatherer | localizer |
-| ResolvedCard | `lowRes` | `false` (`highres_scan`) | Scryfall gardé | localizer |
+| ResolvedCard | `lowRes` | `false` (`highres_scan`) | Gatherer tenté (arbitrage du 2026-12-01) | localizer |
 | ResolvedCard | `lowRes` | `true` | Gatherer tenté | localizer |
 | ResolvedCard | `faces.length` | 2 (transform, MDFC…) | POC : Scryfall gardé (verso non traité) | localizer |
-| CardLanguage | fr, de, es, it, ja | locale connue | Gatherer tenté | `gathererLocale` |
-| CardLanguage | pt, ko, ru, zhs, zht | locale non vérifiée | POC : jamais Gatherer | `gathererLocale` |
+| CardLanguage | fr, de, es, it, pt, ja, ko, ru, zhs, zht | locale du § Contexte | Gatherer tenté | `gathererLocale` |
 | Page Gatherer | 200 + `og:image` | — | Image retenue | gateway |
 | Page Gatherer | 404 / pas d'`og:image` | — | Repli Scryfall | gateway |
 | Page Gatherer | 5xx / réseau | — | Repli Scryfall, jamais un échec du run | gateway |
@@ -111,8 +142,8 @@ impression dans la même langue. Sinon, rien ne change (image Scryfall, repère
 
 ## Critères d'acceptation
 
-- [ ] AC-1 : une carte FR `lowres` dont la page Gatherer existe est exportée avec l'image Gatherer, convertie en PNG.
-- [ ] AC-2 : page absente (404), sans `og:image`, langue non gérée, carte à deux faces, carte non `lowres` : image Scryfall, comme avant.
+- [ ] AC-1 : une carte hors anglais (`lowres` ou non) dont la page Gatherer existe est exportée avec l'image Gatherer, convertie en PNG.
+- [ ] AC-2 : carte en anglais, page absente (404), sans `og:image`, image < 500 px, carte à deux faces : image Scryfall, comme avant.
 - [ ] AC-3 : une erreur réseau sur Gatherer ne fait jamais échouer le run.
 - [ ] AC-4 : l'image Gatherer a sa propre clé de cache (brut, upscale, mélange) : un run précédent en basse déf. n'est pas réutilisé.
 - [ ] AC-5 : slug et locale conformes au § Contexte.
@@ -158,6 +189,11 @@ Feature: Image Gatherer pour une carte hors anglais
     Then la face avant vient de gatherer-static.wizards.com, en PNG
     And la carte n'est plus marquée basse déf.
 
+  Scenario: AC-1 - Impression Scryfall déjà nette
+    Given l'impression française est en highres_scan sur Scryfall
+    When le pipeline télécharge les images
+    Then Gatherer est quand même demandé, son image retenue
+
   Scenario: AC-2 - Page absente
     Given Gatherer répond 404
     Then l'image Scryfall basse déf. est gardée
@@ -174,19 +210,18 @@ Feature: Image Gatherer pour une carte hors anglais
 
 ## Questions ouvertes (à arbitrer avant APPROVED)
 
-1. **Toujours, ou sur réglage ?** Gatherer automatiquement pour toute carte
-   hors anglais `lowres`, ou un interrupteur dans les réglages ?
+1. ~~**Toujours, ou sur réglage ?**~~ : tranché, la langue décide (§ Arbitrages).
 2. **Aperçu** : la vignette et le repère « basse déf. » doivent-ils refléter
    l'image Gatherer avant l'export ? (UI → maquette nécessaire.)
 3. **Cartes à deux faces** : Gatherer a `cardFrontImage` / `cardBackImage` ;
    traiter le verso (et vérifier que l'adventure n'a pas un faux verso).
-4. **Locales pt / ko / ru / zh** : à vérifier sur d'autres extensions.
+4. ~~**Locales pt / ko / ru / zh**~~ : vérifiées, toutes servies (§ Contexte).
 5. ~~**ZEN et le très ancien (200×285)**~~ : tranché dans le POC, largeur
    minimale 500 px lue dans l'en-tête WebP (voir § Journal de pivot).
-7. **Le `lowres` de Scryfall n'est pas uniforme** (essai réel ci-dessous) :
-   très flou sur 10E / VOW, à peu près égal à Gatherer sur FDN / OTJ / MH2.
-   Garder la règle simple (« `lowres` → Gatherer »), ou mesurer la netteté
-   des deux images et prendre la meilleure ?
+6. **Dépendance à un site non documenté** : Wizards peut changer les
+   adresses ; accepter le risque (repli Scryfall automatique) ?
+7. ~~**Le `lowres` de Scryfall n'est pas uniforme**~~ (essai réel ci-dessous) :
+   tranché, règle simple pour toute carte hors anglais (§ Arbitrages).
 
 ### Essai réel du POC (2026-12-01)
 
@@ -209,8 +244,6 @@ Netteté (variance du laplacien sur la zone de texte, les deux images ramenées
 
 Comparaison zoomée (gauche Scryfall, droite Gatherer ; 10E, VOW, MH2, FDN) :
 `refs/images-gatherer/comparaison-scryfall-gatherer.png`.
-6. **Dépendance à un site non documenté** : Wizards peut changer les
-   adresses ; accepter le risque (repli Scryfall automatique) ?
 
 ## Journal de pivot
 
@@ -218,12 +251,14 @@ Comparaison zoomée (gauche Scryfall, droite Gatherer ; 10E, VOW, MH2, FDN) :
 |------|---------------------|-------------------|------------------------|
 | 2026-12-01 | Toute image Gatherer acceptée | Largeur ≥ 500 px, lue dans les 64 premiers octets (`Range: bytes=0-63`, `webpSize` : VP8 / VP8L / VP8X) ; en-tête illisible → Scryfall | Essai réel : ZEN 1 arrivait en 200×285 ; `webp_header.dart`, tests `webp_header_test`, `http_gatherer_scans_test` |
 | 2026-12-01 | Corps de page décodé selon l'en-tête HTTP | Toujours UTF-8 | Un repli latin-1 casse le titre comparé au nom imprimé |
+| 2026-12-01 | Gatherer seulement pour les impressions Scryfall `lowres` | Toute impression hors anglais (arbitrage utilisateur) | `LanguageLocalizer._sharpen`, `gatherer_scan_test` |
+| 2026-12-01 | Locales fr, de, es, it, ja seulement | Les 10 langues hors anglais (`pt-br`, `ko-ko`, `ru-ru`, `zh-cn`, `zh-tw` en plus) | `gathererLocale`, `gatherer_naming_test` |
 
 ## Registre des dettes
 
 | Dette | Preuve de substitution | Plan de retour | Levée le |
 |-------|------------------------|----------------|----------|
-| POC sans UI ni réglage | tests domaine / données | questions ouvertes 1-2 | |
+| POC sans UI | tests domaine / données | question 2 | |
 | Verso des doubles faces non traité | AC-2 | question 3 | |
 | Aperçu inchangé (`localize(withScans: false)` dans le Cubit) | essai réel du pipeline | question 2 | |
 | Pas d'essai papier (AC-6) | comparaison zoomée | impression réelle | |
