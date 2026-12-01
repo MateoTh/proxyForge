@@ -20,25 +20,34 @@ final kambal = card('otj-211', 'Kambal, Profiteering Mayor');
 final gathererUrl = Uri.parse(
   'https://gatherer-static.wizards.com/Cards/medium/ABC.webp',
 );
+final gathererBack = Uri.parse(
+  'https://gatherer-static.wizards.com/Cards/medium/DEF.webp',
+);
 
 class FakeScans implements ScanSource {
-  FakeScans({this.url, this.error});
+  FakeScans({this.url, this.back, this.error});
 
   final Uri? url;
+  final Uri? back;
   final Object? error;
   final List<String> requests = [];
 
   @override
-  Future<Uri?> scan({
+  Future<Scan?> scan({
     required String set,
     required String number,
     required CardLanguage language,
     required String name,
     String? printedName,
+    bool twoSided = false,
   }) async {
-    requests.add('$set/$number/${language.code}/$name/$printedName');
+    requests.add(
+      '$set/$number/${language.code}/$name/$printedName'
+      '${twoSided ? ' (2 faces)' : ''}',
+    );
     if (error != null) throw error!;
-    return url;
+    final front = url;
+    return front == null ? null : Scan(front: front, back: back);
   }
 }
 
@@ -105,14 +114,54 @@ void main() {
     expect(fr.faces.single.imageUrl, gathererUrl);
   });
 
-  group('FT-082 AC-2 Scryfall kept', () {
-    test('two-faced card: Gatherer not asked (POC)', () async {
-      final scans = FakeScans(url: gathererUrl);
+  group('FT-082 AC-7 two-faced cards', () {
+    test('front and back from Gatherer', () async {
+      final scans = FakeScans(url: gathererUrl, back: gathererBack);
       final fr = await localize(kambalFr(dfc: true), scans);
-      expect(scans.requests, isEmpty);
-      expect(fr.faces, hasLength(2));
+      expect(scans.requests, [
+        'otj/211/fr/Kambal, Profiteering Mayor/Kambal, maire profiteur'
+            ' (2 faces)',
+      ]);
+      expect(fr.faces, [
+        CardFace(
+          side: FaceSide.front,
+          imageUrl: gathererUrl,
+          source: CardFace.gatherer,
+        ),
+        CardFace(
+          side: FaceSide.back,
+          imageUrl: gathererBack,
+          source: CardFace.gatherer,
+        ),
+      ]);
+      expect(fr.lowRes, isFalse);
     });
 
+    test('no usable back: both faces stay on Scryfall', () async {
+      final fr = await localize(
+        kambalFr(dfc: true),
+        FakeScans(url: gathererUrl),
+      );
+      expect(fr.faces.map((f) => (f.imageUrl.toString(), f.source)), [
+        ('https://c/png/front.png', null),
+        ('https://c/png/back.png', null),
+      ]);
+    });
+
+    test('no Gatherer page: both faces stay on Scryfall', () async {
+      final fr = await localize(kambalFr(dfc: true), FakeScans());
+      expect(fr.faces.every((f) => f.source == null), isTrue);
+    });
+
+    test('a one-image card ignores a back sent anyway', () async {
+      final scans = FakeScans(url: gathererUrl, back: gathererBack);
+      final fr = await localize(kambalFr(), scans);
+      expect(scans.requests.single, isNot(endsWith('(2 faces)')));
+      expect(fr.faces.single.imageUrl, gathererUrl);
+    });
+  });
+
+  group('FT-082 AC-2 Scryfall kept', () {
     test('no Gatherer page', () async {
       final fr = await localize(kambalFr(), FakeScans());
       expect(fr.faces.single.source, isNull);

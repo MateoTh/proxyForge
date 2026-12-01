@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:proxyforge/features/forge/data/http_gatherer_scans.dart';
 import 'package:proxyforge/features/forge/domain/models/card_language.dart';
+import 'package:proxyforge/features/forge/domain/ports/scan_source.dart';
 
 import '../../../support/ticker.dart';
 
@@ -14,6 +15,17 @@ final page = File('test/fixtures/gatherer/fdn-1-fr.html').readAsStringSync();
 const sireFr =
     'https://gatherer-static.wizards.com/Cards/medium/'
     'C810590C461A32F8AFBAF507CA696AE48F0C0DB9A5D2BB30DC02DEFAEFE26A04.webp';
+
+/// Page réelle d'une carte transformable (MID 47 en français, 2026-12-01) :
+/// en-tête, puis les `<img>` recto / verso du corps. Titre resté en anglais.
+final delverPage = File('test/fixtures/gatherer/mid-47-fr.html')
+    .readAsStringSync();
+const delverFront =
+    'AA59DBD5CC31FA4AA3BDBC884F4F6C8E6C7936A2F5A65241DE0319D9487C3FFD';
+const delverBack =
+    '45F49401A61B4D0B7E9F8DDC7E9019798DC34FD4200BA2E381484ECADD45842B';
+Uri medium(String hash) =>
+    Uri.parse('https://gatherer-static.wizards.com/Cards/medium/$hash.webp');
 
 /// Réponse comme Gatherer : `text/html; charset=utf-8`.
 http.Response html(String body, [int status = 200]) => http.Response.bytes(
@@ -39,11 +51,19 @@ const zenHead = [
 MockClient gatherer(
   Future<http.Response> Function(http.Request r) onPage, {
   List<int>? head,
+  Map<String, List<int>> heads = const {},
   List<http.Request>? images,
 }) => MockClient((r) async {
   if (r.url.host == 'gatherer-static.wizards.com') {
     images?.add(r);
-    return http.Response.bytes(head ?? webpHead, 206);
+    final byHash = [
+      for (final MapEntry(:key, :value) in heads.entries)
+        if (r.url.path.contains(key)) value,
+    ];
+    return http.Response.bytes(
+      byHash.isEmpty ? head ?? webpHead : byHash.first,
+      206,
+    );
   }
   return onPage(r);
 });
@@ -77,7 +97,7 @@ void main() {
         }, images: images),
       );
 
-      expect(await sire(s), Uri.parse(sireFr));
+      expect(await sire(s), Scan(front: Uri.parse(sireFr)));
       expect(
         requests.single.url.toString(),
         'https://gatherer.wizards.com/FDN/fr-fr/1/sire-of-seven-deaths',
@@ -156,7 +176,7 @@ void main() {
       );
       expect(await sire(s), isNull);
       expect(await sire(s), isNull);
-      expect(await sire(s), Uri.parse(sireFr));
+      expect(await sire(s), Scan(front: Uri.parse(sireFr)));
     });
 
     test('English: no request', () async {
@@ -195,6 +215,74 @@ void main() {
         requests.single.url.toString(),
         'https://gatherer.wizards.com/DOM/ko-ko/1/karn-scion-of-urza',
       );
+    });
+  });
+
+  group('FT-082 AC-7 two-faced cards', () {
+    Future<Scan?> delver(HttpGathererScans s, {bool twoSided = true}) => s.scan(
+      set: 'mid',
+      number: '47',
+      language: CardLanguage.fr,
+      name: 'Delver of Secrets // Insectile Aberration',
+      // Le titre de la page est en anglais : le contrôle ne s'applique pas.
+      printedName: 'Sondeur de secrets',
+      twoSided: twoSided,
+    );
+
+    test('front and back of the page', () async {
+      final images = <http.Request>[];
+      final s = scans(gatherer((_) async => html(delverPage), images: images));
+      expect(
+        await delver(s),
+        Scan(front: medium(delverFront), back: medium(delverBack)),
+      );
+      expect(images.map((r) => r.url), [
+        medium(delverFront),
+        medium(delverBack),
+      ]);
+    });
+
+    test('a back narrower than 500 px: nothing', () async {
+      final s = scans(
+        gatherer((_) async => html(delverPage), heads: {delverBack: zenHead}),
+      );
+      expect(await delver(s), isNull);
+    });
+
+    test('a back equal to the front (adventure): nothing', () async {
+      final s = scans(
+        gatherer(
+          (_) async => html(delverPage.replaceAll(delverBack, delverFront)),
+        ),
+      );
+      expect(await delver(s), isNull);
+    });
+
+    test('a page without back image: nothing', () async {
+      final s = scans(gatherer((_) async => html(page)));
+      expect(
+        await s.scan(
+          set: 'fdn',
+          number: '1',
+          language: CardLanguage.fr,
+          name: 'Sire of Seven Deaths',
+          twoSided: true,
+        ),
+        isNull,
+      );
+    });
+
+    test('one-image card: the back of the page is ignored', () async {
+      final images = <http.Request>[];
+      final s = scans(gatherer((_) async => html(delverPage), images: images));
+      final scan = await s.scan(
+        set: 'mid',
+        number: '47',
+        language: CardLanguage.fr,
+        name: 'Delver of Secrets',
+      );
+      expect(scan, Scan(front: medium(delverFront)));
+      expect(images, hasLength(1));
     });
   });
 }
