@@ -75,13 +75,13 @@ les deux fichiers.
 
 ## Critères d'acceptation
 
-- [ ] AC-1 : `tool/package_windows.ps1` (Windows, VS + Flutter installés)
+- [x] AC-1 : `tool/package_windows.ps1` (Windows, VS + Flutter installés)
       lit la version dans `pubspec.yaml`, lance `flutter build windows
       --release` et produit `build/dist/proxyforge-<version>-windows.zip`,
       dont la racine est un dossier `proxyforge-<version>/` contenant
       `proxyforge.exe`, ses DLL, `data/` et `engine/` (`upscayl-bin.exe`,
       `models/`, `licenses/`, `VERSION`).
-- [ ] AC-2 : runtime MSVC embarqué : `msvcp140.dll`, `vcruntime140.dll`,
+- [x] AC-2 : runtime MSVC embarqué : `msvcp140.dll`, `vcruntime140.dll`,
       `vcruntime140_1.dll` à côté de `proxyforge.exe`, `vcomp140.dll` à côté
       de `engine/upscayl-bin.exe`.
 - [ ] AC-3 : si Inno Setup 6 est présent, le script produit aussi
@@ -89,7 +89,7 @@ les deux fichiers.
       sans admin, raccourci menu Démarrer, icône bureau optionnelle,
       désinstalleur, assistant en français) ; avec `-RequireInstaller`,
       l'absence d'Inno Setup est une erreur.
-- [ ] AC-4 : le script **échoue proprement** si le moteur est absent (message
+- [x] AC-4 : le script **échoue proprement** si le moteur est absent (message
       renvoyant vers `tool/fetch_engine.sh`) ou si le build échoue ;
       idempotent (réécrit `build/dist/`).
 - [ ] AC-5 : workflow `.github/workflows/windows-release.yml` : moteur
@@ -98,7 +98,7 @@ les deux fichiers.
       `proxyforge-windows` ; tag `v<version>` → Release GitHub (pré-version)
       avec le `.zip` et l'installeur, et échec si le tag ne correspond pas à
       la version de `pubspec.yaml`.
-- [ ] AC-6 : `README.md` documente le build Windows (script local, workflow,
+- [x] AC-6 : `README.md` documente le build Windows (script local, workflow,
       tag) et l'alerte SmartScreen.
 
 ## Spécification technique
@@ -155,7 +155,7 @@ artefacts, puis lancement sur un PC Windows (Phase 2.3).
 
 ## Validation finale / preuves
 
-- [ ] Workflow exécuté (lancement manuel) : artefact `proxyforge-windows` téléchargé et inspecté
+- [x] Workflow exécuté (run 2, push sur `main`) : artefact `proxyforge-windows` téléchargé et inspecté
 - [ ] Release sur tag `v<version>` créée avec les deux fichiers
 - [ ] App lancée sur un PC Windows (Phase 2.3)
 
@@ -163,7 +163,7 @@ artefacts, puis lancement sur un PC Windows (Phase 2.3).
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-12-01 | **En attente** (pas de GO : installeur jamais exécuté, tag jamais poussé, app jamais lancée sous Windows) | Run 1 (`b989c35`) en échec : STL1011 sur VS 2026 → corrigé. Run 2 [46705138417] **success** (moteur 18 s, build 6 min 52 s), artefact 118 Mo : `proxyforge-0.1.0-windows.zip` (63 Mo, 43 fichiers, racine `proxyforge-0.1.0/`) + `proxyforge-0.1.0-windows-setup.exe` (55 Mo, PE32 Inno Setup). Zip : `proxyforge.exe`, plugins, `data/app.so`, `engine/{upscayl-bin.exe,vcomp140.dll,VERSION,models (10 fichiers),licenses (3)}`, `msvcp140.dll`, `vcruntime140.dll`, `vcruntime140_1.dll`, licences dans `flutter_assets/assets/licenses/`. Imports de chaque binaire inspectés : seules restent des DLL système, `vulkan-1.dll` (pilote GPU) et `jvm.dll` pour `dartjni.dll` (asset natif de `jni`, chargé à la demande, chemin Android seulement — à surveiller au lancement). AC-1, 2, 4, 6 OK ; AC-3 (installeur produit, non exécuté) et AC-5 (volet tag → Release) restent à prouver. Suite sur arbre propre avec le lock mis à jour : seul `AC-7 - Kill` (process_upscale_runner_test) échoue, préexistant (FT-082). | `1f90969` |
 
 ## Hors scope
 
