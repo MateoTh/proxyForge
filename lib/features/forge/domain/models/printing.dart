@@ -1,6 +1,9 @@
 import 'package:equatable/equatable.dart';
 
+import '../face_extractor.dart';
 import '../scryfall_card_mapper.dart';
+import 'card_details.dart';
+import 'card_face.dart';
 import 'deck_entry.dart';
 import 'illustration_box.dart';
 
@@ -26,6 +29,8 @@ class Printing extends Equatable {
     this.promo = false,
     this.illustration,
     this.lowRes = false,
+    this.faces = const [],
+    this.details = const CardDetails(),
   });
 
   /// `null` si `set` ou `collector_number` manquent.
@@ -60,6 +65,8 @@ class Printing extends Equatable {
       promo: json['promo'] == true,
       lowRes: json['image_status'] == 'lowres',
       illustration: IllustrationBox.detect(json),
+      faces: const FaceExtractor().extract(json),
+      details: ScryfallCardMapper.detailsOf(json),
     );
   }
 
@@ -112,6 +119,12 @@ class Printing extends Equatable {
   /// Zone de l'illustration (FT-063), `null` si le cadre n'est pas reconnu.
   final IllustrationBox? illustration;
 
+  /// Images d'impression (png, sinon large) de chaque face (FT-084).
+  final List<CardFace> faces;
+
+  /// Noms et artistes de face, édition, année, cadre (FT-084).
+  final CardDetails details;
+
   /// Imprimable et affichable : papier, pas numérique seulement, avec image.
   bool get printable => paper && !digital && thumbnailUrl != null;
 
@@ -137,6 +150,8 @@ class Printing extends Equatable {
     borderColor: borderColor,
     promo: promo,
     illustration: illustration,
+    faces: faces,
+    details: details,
   );
 
   @override
@@ -159,6 +174,8 @@ class Printing extends Equatable {
     promo,
     illustration,
     lowRes,
+    faces,
+    details,
   ];
 }
 

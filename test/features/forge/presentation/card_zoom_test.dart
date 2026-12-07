@@ -648,14 +648,14 @@ void main() {
       tester,
     ) async {
       await _pump(tester, _state(zoom: _zoomOn(_kambal)));
-      expect(tester.getSize(find.byKey(ForgeKeys.zoomImage)).width, 380);
+      expect(tester.getRect(find.byKey(ForgeKeys.zoomImage)).width, 380);
       await _pump(
         tester,
         _state(zoom: _zoomOn(_kambal)),
         size: const Size(800, 600),
       );
       expect(
-        tester.getSize(find.byKey(ForgeKeys.zoomImage)).width,
+        tester.getRect(find.byKey(ForgeKeys.zoomImage)).width,
         closeTo(380 * (800 - 48) / 888, 1),
       );
     });
@@ -743,7 +743,9 @@ void main() {
           ),
         ),
       );
-      expect(_inView(find.text('Impression 2 / 3')), findsOneWidget);
+      // Ordre de la bande : la courante, puis le catalogue retourné
+      // (PrintingCatalog.build) → who-212, cmr-41, sta-10.
+      expect(_inView(find.text('Impression 3 / 3')), findsOneWidget);
       expect(_inView(find.text('Non appliquée')), findsOneWidget);
       expect(_inView(find.text('Impression voisine')), findsOneWidget);
       expect(_inView(find.text("Changer d'impression")), findsNothing);

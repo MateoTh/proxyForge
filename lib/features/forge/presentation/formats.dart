@@ -609,11 +609,22 @@ String printingsMeta(int count) =>
 String cardCode(String set, String number) => '${set.toUpperCase()} $number';
 
 /// Étiquette de cadre, une seule, par priorité (FT-009 AC-5).
-String? frameLabel(Printing p) {
-  if (p.frameEffects.contains('inverted')) return 'Cadre inversé';
-  if (p.frameEffects.contains('extendedart')) return 'Bordure étendue';
-  if (p.borderColor == 'borderless') return 'Sans bordure';
-  if (p.promo) return 'Promo';
+String? frameLabel(Printing p) => frameLabelOf(
+  frameEffects: p.frameEffects,
+  borderColor: p.borderColor,
+  promo: p.promo,
+);
+
+/// [frameLabel] à partir des champs (FT-084 : aussi pour une tuile).
+String? frameLabelOf({
+  required List<String> frameEffects,
+  required String? borderColor,
+  required bool promo,
+}) {
+  if (frameEffects.contains('inverted')) return 'Cadre inversé';
+  if (frameEffects.contains('extendedart')) return 'Bordure étendue';
+  if (borderColor == 'borderless') return 'Sans bordure';
+  if (promo) return 'Promo';
   return null;
 }
 
@@ -821,3 +832,50 @@ String languageAppliedMessage(PreviewUndo undo) {
   final rest = undo.fallbacks == 0 ? '' : ', ${fallbacksLabel(undo.fallbacks)}';
   return '${undo.name} appliqué : $cards $inLabel$rest';
 }
+
+// --- Voir une carte en grand (FT-084, maquette refs/agrandir, approche 2) ---
+
+const String zoomTooltipLabel = 'Agrandir';
+const String zoomSpaceKey = 'Espace';
+const String zoomSemanticLabel = 'Agrandir (Espace)';
+const String zoomPrintingSemanticLabel =
+    "Agrandir (Espace) — n'applique pas l'impression";
+const String zoomCloseLabel = 'Fermer (Échap)';
+const String zoomChangeLabel = "Changer d'impression";
+const String zoomUseLabel = 'Utiliser cette impression';
+const String zoomReturnLabel = 'Retour aux impressions';
+const String zoomSelectedLabel = 'Sélectionnée';
+const String zoomNotAppliedLabel = 'Non appliquée';
+const String zoomLoadingLabel = "Chargement de l'image HD…";
+const String zoomFailedLabel = 'Image HD indisponible — vignette affichée';
+const String zoomPrintingRow = 'Impression';
+const String zoomLanguageRow = 'Langue';
+const String zoomArtistRow = 'Artiste';
+const String zoomCopiesRow = 'Exemplaires';
+const String zoomImageRow = 'Image';
+const String zoomFrontLabel = 'Recto';
+const String zoomBackLabel = 'Verso';
+const String zoomNeighbourCard = 'Carte voisine';
+const String zoomNeighbourPrinting = 'Impression voisine';
+const String zoomCloseShort = 'Fermer';
+const String zoomEscapeKey = 'Échap';
+const String zoomLowResImage = 'Scryfall · basse définition';
+
+String zoomCardCounter(int i, int n) => 'Carte $i / $n';
+String zoomPrintingCounter(int i, int n) => 'Impression $i / $n';
+String zoomPrevLabel({required bool printings}) =>
+    printings ? 'Impression précédente' : 'Carte précédente';
+String zoomNextLabel({required bool printings}) =>
+    printings ? 'Impression suivante' : 'Carte suivante';
+
+/// « Verso : The Broken Sky » sous le titre du recto, et l'inverse.
+String zoomOtherFace({required bool backShown, required String name}) =>
+    backShown ? 'Recto : $name' : 'Verso : $name';
+
+/// « Perso · Mon Kambal » (ligne Impression d'un design).
+String zoomPersoPrinting(String design) => '$persoLabel · $design';
+
+/// Ligne Image : « Scryfall png · 745 × 1040 », « Gatherer · 672 × 936 »,
+/// « Design perso · 744 × 1039 » ; [size] `null` : sans dimensions.
+String zoomImageLabel(String source, String? size) =>
+    size == null ? source : '$source · $size';

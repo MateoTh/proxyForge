@@ -3,6 +3,8 @@ import 'package:equatable/equatable.dart';
 import '../../domain/crop_frame.dart';
 import '../../domain/design_library.dart';
 import '../../domain/language_binding.dart';
+import '../../domain/models/card_details.dart';
+import '../../domain/models/card_face.dart';
 import '../../domain/models/card_language.dart';
 import '../../domain/models/design.dart';
 import '../../domain/models/pdf_document.dart';
@@ -15,7 +17,9 @@ import '../../domain/models/forge_settings.dart';
 import '../../domain/models/printing.dart';
 import '../../domain/models/render_sample.dart';
 import '../../domain/models/related_part.dart';
+import '../../domain/ports/scan_source.dart';
 import '../../domain/print_languages.dart';
+import '../../domain/printing_strip.dart';
 import '../../domain/printing_catalog.dart';
 import '../../domain/token_pairer.dart';
 import '../../domain/models/engine_status.dart';
@@ -289,9 +293,13 @@ class PreviewCard extends Equatable {
     this.fallback = false,
     this.lowRes = false,
     this.printedName,
+    this.large = const [],
+    List<CardFace>? printLarge,
+    this.details = const CardDetails(),
   }) : decklistKey = decklistKey ?? key,
        printThumbnailUrl = printThumbnailUrl ?? thumbnailUrl,
-       printBackThumbnailUrl = printBackThumbnailUrl ?? backThumbnailUrl;
+       printBackThumbnailUrl = printBackThumbnailUrl ?? backThumbnailUrl,
+       _printLarge = printLarge ?? large;
 
   final CardKey key;
   final CardKey decklistKey;
@@ -329,6 +337,25 @@ class PreviewCard extends Equatable {
   final bool lowRes;
   final String? printedName;
 
+  /// Images d'impression de chaque face, avec leur source (FT-084, vue
+  /// grande carte) : png / large Scryfall, scan Gatherer, design perso.
+  /// Toujours tirées du même objet que la vignette.
+  final List<CardFace> large;
+
+  /// Images Scryfall de l'impression, pour « Revenir à Scryfall ».
+  final List<CardFace> _printLarge;
+
+  /// Noms et artistes de face, édition, année, cadre (FT-084).
+  final CardDetails details;
+
+  /// Image grande de la face [side], `null` si elle n'est pas connue.
+  CardFace? largeOf(FaceSide side) {
+    for (final f in large) {
+      if (f.side == side) return f;
+    }
+    return null;
+  }
+
   /// Clé de l'impression de la ligne, design ou non.
   CardKey get printKey => CardKey('$set-$number');
 
@@ -350,8 +377,9 @@ class PreviewCard extends Equatable {
 
   String get code => '${set.toUpperCase()} $number';
 
-  /// FT-082 : le même groupe, sans « basse déf. » (Gatherer a l'image).
-  PreviewCard sharpened() => PreviewCard(
+  /// FT-082 : le même groupe, sans « basse déf. » (Gatherer a l'image) ;
+  /// FT-084 : avec [scan], l'image grande est celle de Gatherer.
+  PreviewCard sharpened({Scan? scan}) => PreviewCard(
     key: key,
     decklistKey: decklistKey,
     originalKey: originalKey,
@@ -373,6 +401,23 @@ class PreviewCard extends Equatable {
     explicitLang: explicitLang,
     fallback: fallback,
     printedName: printedName,
+    large: scan == null || design != null
+        ? large
+        : [
+            CardFace(
+              side: FaceSide.front,
+              imageUrl: scan.front,
+              source: CardFace.gatherer,
+            ),
+            if (scan.back case final back?)
+              CardFace(
+                side: FaceSide.back,
+                imageUrl: back,
+                source: CardFace.gatherer,
+              ),
+          ],
+    printLarge: _printLarge,
+    details: details,
   );
 
   PreviewCard withQty(int qty) => PreviewCard(
@@ -398,6 +443,9 @@ class PreviewCard extends Equatable {
     fallback: fallback,
     lowRes: lowRes,
     printedName: printedName,
+    large: large,
+    printLarge: _printLarge,
+    details: details,
   );
 
   /// Le même groupe, langue choisie à la main [chosen] (`null` : suit la
@@ -425,6 +473,9 @@ class PreviewCard extends Equatable {
     fallback: fallback,
     lowRes: lowRes,
     printedName: printedName,
+    large: large,
+    printLarge: _printLarge,
+    details: details,
   );
 
   /// Le même groupe sur sa propre ligne `qty Nom (SET) numéro` (FT-065) :
@@ -454,6 +505,9 @@ class PreviewCard extends Equatable {
     fallback: fallback,
     lowRes: lowRes,
     printedName: printedName,
+    large: large,
+    printLarge: _printLarge,
+    details: details,
   );
 
   /// Deux lignes de la même impression : un seul groupe (FT-065).
@@ -480,6 +534,9 @@ class PreviewCard extends Equatable {
     fallback: fallback,
     lowRes: lowRes,
     printedName: printedName,
+    large: large,
+    printLarge: _printLarge,
+    details: details,
   );
 
   /// Le groupe habillé de [d] (FT-077) : clé `perso-<id>`, vignettes du
@@ -507,6 +564,23 @@ class PreviewCard extends Equatable {
     fallback: fallback,
     lowRes: lowRes,
     printedName: printedName,
+    large: [
+      CardFace(
+        side: FaceSide.front,
+        imageUrl: Uri.file(d.frontPath),
+        source: CardFace.design,
+      ),
+      if (d.backPath case final back?)
+        CardFace(
+          side: FaceSide.back,
+          imageUrl: Uri.file(back),
+          source: CardFace.design,
+        )
+      else
+        ..._printLarge.where((f) => f.side == FaceSide.back),
+    ],
+    printLarge: _printLarge,
+    details: details,
   );
 
   /// Le groupe rendu à l'impression Scryfall de sa ligne (FT-077).
@@ -523,6 +597,8 @@ class PreviewCard extends Equatable {
     backThumbnailUrl: printBackThumbnailUrl,
     oracleId: oracleId,
     explicitLang: explicitLang,
+    large: _printLarge,
+    details: details,
   );
 
   PreviewCard withPrinting({
@@ -531,6 +607,8 @@ class PreviewCard extends Equatable {
     required Uri? thumbnailUrl,
     Uri? backThumbnailUrl,
     bool? unknownFrame,
+    List<CardFace> large = const [],
+    CardDetails details = const CardDetails(),
   }) {
     final newKey = CardKey('$set-$number');
     return PreviewCard(
@@ -548,6 +626,8 @@ class PreviewCard extends Equatable {
       unknownFrame: unknownFrame ?? this.unknownFrame,
       missingDesign: missingDesign,
       explicitLang: explicitLang,
+      large: large,
+      details: details,
     );
   }
 
@@ -575,6 +655,9 @@ class PreviewCard extends Equatable {
     fallback,
     lowRes,
     printedName,
+    large,
+    _printLarge,
+    details,
   ];
 }
 
@@ -714,6 +797,37 @@ class PreviewToken extends Equatable {
   List<Object?> get props => [card, kind, enabled, creators];
 }
 
+/// Mode de la vue grande carte (FT-084) : les tuiles de la grille, ou les
+/// impressions de la bande.
+enum ZoomMode { cards, printings }
+
+/// Vue grande carte ouverte (FT-084) : la carte montrée (ou la carte ouverte
+/// en mode impressions), la variante montrée en mode impressions, la face.
+class ZoomSession extends Equatable {
+  const ZoomSession({
+    required this.mode,
+    required this.card,
+    this.variant,
+    this.face = FaceSide.front,
+  });
+
+  final ZoomMode mode;
+  final CardKey card;
+  final CardKey? variant;
+  final FaceSide face;
+
+  ZoomSession copyWith({CardKey? card, CardKey? variant, FaceSide? face}) =>
+      ZoomSession(
+        mode: mode,
+        card: card ?? this.card,
+        variant: variant ?? this.variant,
+        face: face ?? this.face,
+      );
+
+  @override
+  List<Object?> get props => [mode, card, variant, face];
+}
+
 class PreviewState extends Equatable {
   const PreviewState({
     required this.summary,
@@ -745,6 +859,9 @@ class PreviewState extends Equatable {
     this.printLanguagesFailed = const {},
     this.languagePrintings = const {},
     this.sharp = const {},
+    this.scans = const {},
+    this.flipped = const {},
+    this.zoom,
   });
 
   final RunSummary summary;
@@ -840,6 +957,60 @@ class PreviewState extends Equatable {
 
   bool isSharp(String set, String number, String lang) =>
       sharp.contains(sharpKey(set, number, lang));
+
+  /// Scans Gatherer des clés de [sharp] (FT-084) : la vue grande carte
+  /// montre l'image que le PDF imprimera.
+  final Map<String, Scan> scans;
+
+  /// Tuiles retournées sur leur verso (FT-064, partagé avec la vue grande
+  /// carte depuis FT-084) ; sans effet sur la decklist ni le PDF.
+  final Set<CardKey> flipped;
+
+  /// Vue grande carte ouverte (FT-084) ; `null` : fermée.
+  final ZoomSession? zoom;
+
+  /// Tuiles agrandissables, dans l'ordre de la grille : une vignette et pas
+  /// de design manquant (FT-084, ← →).
+  List<CardKey> get zoomStops => [
+    for (final c in cards)
+      if (c.thumbnailUrl != null && c.missingDesign == null) c.key,
+  ];
+
+  /// Carte montrée par la vue en mode cartes, ou carte ouverte en mode
+  /// impressions.
+  PreviewCard? get zoomCard {
+    final z = zoom;
+    return z == null ? null : cardFor(z.card);
+  }
+
+  /// Arrêts de ← → en mode impressions : la bande, dans son ordre, sans
+  /// séparateur ni design (FT-084).
+  List<ArtworkVariant> get zoomPrintings {
+    final card = openCard;
+    final variants = openVariants;
+    if (card == null || variants == null) return const [];
+    final groups = groupOf(card.groupId);
+    final splittable =
+        !_isToken(card) && groups.fold(0, (n, g) => n + g.qty) > 1;
+    return PrintingStrip.stops(
+      variants,
+      current: card.variantKey,
+      carried: {
+        if (splittable)
+          for (final g in groups) g.variantKey,
+      },
+    );
+  }
+
+  /// Variante montrée par la vue en mode impressions.
+  ArtworkVariant? get zoomVariant {
+    final key = zoom?.variant;
+    if (key == null) return null;
+    for (final v in zoomPrintings) {
+      if (v.key == key) return v;
+    }
+    return null;
+  }
 
   /// Tuiles retombées en anglais.
   int get fallbackCount => cards.where((c) => c.fallback).length;
@@ -1098,6 +1269,9 @@ class PreviewState extends Equatable {
     Set<CardKey>? printLanguagesFailed,
     Map<String, List<Printing>>? languagePrintings,
     Set<String>? sharp,
+    Map<String, Scan>? scans,
+    Set<CardKey>? flipped,
+    Object? zoom = _unset,
   }) {
     return PreviewState(
       summary: summary ?? this.summary,
@@ -1133,6 +1307,9 @@ class PreviewState extends Equatable {
       printLanguagesFailed: printLanguagesFailed ?? this.printLanguagesFailed,
       languagePrintings: languagePrintings ?? this.languagePrintings,
       sharp: sharp ?? this.sharp,
+      scans: scans ?? this.scans,
+      flipped: flipped ?? this.flipped,
+      zoom: identical(zoom, _unset) ? this.zoom : zoom as ZoomSession?,
     );
   }
 
@@ -1167,6 +1344,9 @@ class PreviewState extends Equatable {
     printLanguagesFailed,
     languagePrintings,
     sharp,
+    scans,
+    flipped,
+    zoom,
   ];
 }
 

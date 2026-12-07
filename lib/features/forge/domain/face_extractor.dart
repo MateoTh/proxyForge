@@ -17,11 +17,15 @@ class FaceExtractor {
     'reversible_card',
   };
 
+  /// Chaque `card_face` est-elle une image physique (FT-084 : titres et
+  /// verso de la vue grande carte) ?
+  static bool isTwoSided(Map<String, Object?> card) =>
+      card['card_faces'] is List && _twoSided.contains(card['layout']);
+
   List<CardFace> extract(Map<String, Object?> card) {
-    final layout = card['layout'];
     final faces = card['card_faces'];
 
-    if (faces is List && _twoSided.contains(layout)) {
+    if (faces is List && isTwoSided(card)) {
       final out = <CardFace>[];
       for (var i = 0; i < faces.length; i++) {
         final face = faces[i];

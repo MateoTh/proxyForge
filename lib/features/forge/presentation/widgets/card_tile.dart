@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../cubit/forge_state.dart';
 import '../forge_keys.dart';
@@ -9,8 +10,10 @@ import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
 import '../theme/forge_text.dart';
 import '../../domain/models/card_language.dart';
+import '../../domain/models/deck_entry.dart';
 import 'design_tiles.dart';
 import 'skeleton.dart';
+import 'zoom_button.dart';
 
 typedef ThumbnailImage = ImageProvider Function(Uri url);
 
@@ -19,6 +22,29 @@ typedef ThumbnailImage = ImageProvider Function(Uri url);
 ImageProvider cardThumbnail(Uri url) => url.isScheme('file')
     ? FileImage(File(url.toFilePath()))
     : NetworkImage(url.toString());
+
+/// Branchements de la vue grande carte sur les tuiles (FT-084), fournis par
+/// la page : face affichée, ⧉, loupe, survol, nœuds de focus.
+class TileZoomHooks {
+  const TileZoomHooks({
+    required this.flipped,
+    required this.onFlip,
+    required this.onZoom,
+    required this.onHover,
+    required this.focusNodeFor,
+  });
+
+  final Set<CardKey> flipped;
+  final void Function(CardKey key) onFlip;
+  final void Function(CardKey key) onZoom;
+  final void Function(CardKey key, bool hover) onHover;
+  final FocusNode Function(CardKey key) focusNodeFor;
+
+  /// Une vignette et pas de design manquant (même règle que
+  /// `PreviewState.zoomStops`).
+  static bool zoomable(PreviewCard card) =>
+      card.thumbnailUrl != null && card.missingDesign == null;
+}
 
 /// Tuile de carte de l'Aperçu : image 63:88, badges quantité / double face,
 /// nom, code, point « modifiée ». Survol : anneau `pr` + ombre + −2 px.
@@ -34,7 +60,28 @@ class CardTile extends StatefulWidget {
     this.designCount = 0,
     this.onDropImage,
     this.preferredLanguage = CardLanguage.en,
+    this.flipped = false,
+    this.onFlip,
+    this.onZoom,
+    this.onHover,
+    this.focusNode,
   });
+
+  /// Verso affiché (FT-064, état partagé avec la vue grande carte depuis
+  /// FT-084) ; [onFlip] : clic sur le badge ⧉.
+  final bool flipped;
+  final VoidCallback? onFlip;
+
+  /// FT-084 : loupe (survol ou focus) et Espace sur la tuile focalisée ;
+  /// `null` : tuile non agrandissable.
+  final VoidCallback? onZoom;
+
+  /// FT-084 : survol, remonté à la page pour Espace.
+  final ValueChanged<bool>? onHover;
+
+  /// FT-084 : nœud de focus fourni par la page (retour du focus à la
+  /// fermeture de la vue).
+  final FocusNode? focusNode;
 
   /// FT-079 : sous une préférence non anglaise, un anglais choisi à la main
   /// porte « EN ».
@@ -66,17 +113,17 @@ class CardTile extends StatefulWidget {
   State<CardTile> createState() => _CardTileState();
 }
 
+class _ZoomIntent extends Intent {
+  const _ZoomIntent();
+}
+
 class _CardTileState extends State<CardTile> {
   bool _hover = false;
+  bool _focused = false;
 
-  /// Le verso est affiché (FT-064) ; local à la tuile, comme FT-025.
-  bool _flipped = false;
-
-  @override
-  void didUpdateWidget(CardTile old) {
-    super.didUpdateWidget(old);
-    // Une autre impression : on revient au recto.
-    if (old.card.key != widget.card.key) _flipped = false;
+  void _setHover(bool hover) {
+    setState(() => _hover = hover);
+    widget.onHover?.call(hover);
   }
 
   /// FT-079 : code langue après le code — `FR` ; `EN` ambre si la carte est
@@ -113,8 +160,10 @@ class _CardTileState extends State<CardTile> {
     final clickable = widget.onTap != null;
     final ring = widget.open || (_hover && clickable);
     final backUrl = card.backThumbnailUrl;
-    final flipped = _flipped && backUrl != null;
+    final flipped = widget.flipped && backUrl != null;
     final shown = flipped ? backUrl : card.thumbnailUrl;
+    final onZoom = widget.onZoom;
+    final lowResBadge = card.lowRes && card.design == null;
 
     Widget tile = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -130,7 +179,15 @@ class _CardTileState extends State<CardTile> {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(8),
             boxShadow: [
-              BoxShadow(color: ring ? c.pr : c.hl, spreadRadius: ring ? 2 : 1),
+              // FT-084 : focus clavier, anneau `sf` 2 px puis `pr` 2 px.
+              if (_focused) ...[
+                BoxShadow(color: c.pr, spreadRadius: 4),
+                BoxShadow(color: c.sf, spreadRadius: 2),
+              ] else
+                BoxShadow(
+                  color: ring ? c.pr : c.hl,
+                  spreadRadius: ring ? 2 : 1,
+                ),
               if (_hover && clickable && !widget.open)
                 const BoxShadow(
                   color: Color(0x2E191E25),
@@ -159,11 +216,11 @@ class _CardTileState extends State<CardTile> {
                     ),
                   if (card.missingDesign != null) const _MissingDesign(),
                   // FT-079 : image Scryfall basse définition.
-                  if (card.lowRes && card.design == null)
+                  if (lowResBadge)
                     Positioned(
                       right: 6,
                       bottom: 6,
-                      child: _LowResBadge(
+                      child: LowResBadge(
                         key: ForgeKeys.cardLowRes(card.key),
                         language: card.lang,
                       ),
@@ -188,7 +245,18 @@ class _CardTileState extends State<CardTile> {
                       child: _FlipButton(
                         key: ForgeKeys.cardFlip(card.key),
                         flipped: flipped,
-                        onTap: () => setState(() => _flipped = !_flipped),
+                        onTap: widget.onFlip ?? () {},
+                      ),
+                    ),
+                  // FT-084 : loupe au survol ou au focus, à gauche du badge
+                  // basse déf. s'il est là.
+                  if (onZoom != null && (_hover || _focused))
+                    Positioned(
+                      right: lowResBadge ? 34 : 3,
+                      bottom: 3,
+                      child: ZoomButton(
+                        key: ForgeKeys.cardZoom(card.key),
+                        onPressed: onZoom,
                       ),
                     ),
                 ],
@@ -243,9 +311,28 @@ class _CardTileState extends State<CardTile> {
 
     tile = MouseRegion(
       cursor: clickable ? SystemMouseCursors.click : SystemMouseCursors.basic,
-      onEnter: (_) => setState(() => _hover = true),
-      onExit: (_) => setState(() => _hover = false),
+      onEnter: (_) => _setHover(true),
+      onExit: (_) => _setHover(false),
       child: GestureDetector(onTap: widget.onTap, child: tile),
+    );
+    // FT-084 : un arrêt de Tab par tuile ; Entrée = clic, Espace = vue.
+    tile = FocusableActionDetector(
+      focusNode: widget.focusNode,
+      enabled: clickable || onZoom != null,
+      mouseCursor: MouseCursor.defer,
+      onFocusChange: (f) => setState(() => _focused = f),
+      shortcuts: const {
+        SingleActivator(LogicalKeyboardKey.space): _ZoomIntent(),
+      },
+      actions: {
+        ActivateIntent: CallbackAction<ActivateIntent>(
+          onInvoke: (_) => widget.onTap?.call(),
+        ),
+        _ZoomIntent: CallbackAction<_ZoomIntent>(
+          onInvoke: (_) => onZoom?.call(),
+        ),
+      },
+      child: tile,
     );
     if (widget.onDropImage case final onImage?) {
       tile = DesignDropTarget(
@@ -557,9 +644,9 @@ class _LanguageTag extends StatelessWidget {
 }
 
 /// Badge basse définition (FT-079, maquette H) : 22 × 22, contour `wa`,
-/// infobulle ; jamais bloquant.
-class _LowResBadge extends StatelessWidget {
-  const _LowResBadge({super.key, required this.language});
+/// infobulle ; jamais bloquant. Public pour la vue grande carte (FT-084).
+class LowResBadge extends StatelessWidget {
+  const LowResBadge({super.key, required this.language});
 
   final CardLanguage language;
 

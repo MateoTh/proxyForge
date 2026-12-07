@@ -1,7 +1,7 @@
 ---
 id: FT-084
 title: "Aperçu desktop : voir une carte en grand (loupe, Espace, vue grande carte, depuis la grille et la bande des impressions)"
-status: backlog
+status: in_progress
 priority: medium
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -9,10 +9,10 @@ depends_on: [FT-009, FT-060, FT-064, FT-065, FT-077, FT-080, FT-082]
 evolves: "FT-009 (tuile et panneau de l'Aperçu), FT-064 (retournement de la tuile)"
 created: 2026-12-07
 updated: 2026-12-07
-started:
+started: 2026-12-07
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P3
+phase: P5
 ---
 
 # FT-084 : Voir une carte en grand dans l'Aperçu (desktop)
@@ -318,12 +318,20 @@ année, cadre.
   `FocusManager.instance.primaryFocus` est dans un `EditableText`. La tuile
   survolée est remontée par `PreviewGrid` (`onHover(key?)`) dans un état de
   la page, pas dans le Cubit.
-- **Dans la vue** : un `FocusScope` piège le Tab ; ses `Shortcuts` mappent
+- **Dans la vue** : un `FocusScope` piège le Tab et **demande** le focus
+  après la première frame (`autofocus` est ignoré : la page a déjà un nœud
+  focalisé dans la même portée) ; ses `Shortcuts` mappent
   Espace → fermer, ← → → `zoomStep`, ↑ ↓ → `zoomFace`, Entrée → action
   principale, **au-dessus** des boutons, pour qu'Espace ne les active pas.
 - **Tuiles focalisables** : `FocusableActionDetector` (Entrée = clic,
   Espace = vue), un arrêt de Tab par tuile.
 - **Échap** : `_onEscape` (`forge_page.dart:266`) traite `zoom` en premier.
+- **Retour du focus** : à la fermeture, le focus revient à la tuile
+  d'origine (nœud gardé par la page, `TileZoomHooks.focusNodeFor`) ; les
+  vignettes de la bande ne sont pas des arrêts de Tab, une vue ouverte
+  depuis la bande rend le focus à la page.
+- **Infobulle de la loupe** : « Agrandir · » suivi d'un `KeyCap` Espace
+  (`widgets/key_cap.dart`, aussi utilisé par la ligne des raccourcis).
 
 ### Reliquats / dépréciations
 
@@ -605,9 +613,31 @@ fichiers ne compilent pas faute de l'API ci-dessus (`flutter analyze` :
 seules erreurs = noms non définis de l'API FT-084). Aucun fichier de `lib/`
 modifié.
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
+P5 (2026-12-07) : implémentation, les 87 cas verts.
+
+- `flutter test` : `+1298 -1` ; seul échec `process_upscale_runner_test`
+  AC-7 Kill, préexistant (déjà relevé en FT-082).
+- `flutter analyze` : 108 infos, toutes « deprecated_member_use » du SDK
+  3.50 sur `package:flutter/material.dart` / `cupertino.dart` (4 de plus
+  qu'au départ : les 4 fichiers nouveaux qui importent material), aucune
+  erreur ni alerte.
+- `dart format .` : 0 fichier changé.
+- Tests corrigés en P5, sans affaiblir : clé de scan du test Cubit
+  (`PreviewState.sharpKey`, le format `otj/211/fr` était faux) ; mise à
+  l'échelle mesurée par `getRect` (taille peinte, `getSize` rend la taille
+  avant `FittedBox`) ; compteur du mode impressions « 3 / 3 » pour
+  sta-10, ordre réel de la bande (`PrintingCatalog.build` retourne le
+  catalogue : who-212, cmr-41, sta-10) ; tests FT-064 du badge : la face
+  vient d'un ensemble `flipped` que le badge bascule, comme
+  `toggleFace`.
+- Écarts d'implémentation : l'abonnement à l'image grande se fait après la
+  frame (un flux déjà en erreur prévient aussi les `Image` de la grille qui
+  partagent l'image, pendant le build) ; compteur, pastille et textes des
+  bulles passent en ellipse plutôt que de déborder.
+
+- [x] `dart format .`
+- [x] `flutter analyze`
+- [x] `flutter test`
 - [ ] Design canonique figé : `refs/agrandir/` (approche 2, planches 2·A → 2·F2, H)
 - [ ] Essai réel desktop : Kambal, Invasion of Tolvada (verso), Swords to Plowshares (bande), Skyclave Apparition `[fr]` (basse déf. puis Gatherer), un design perso, couleurs d'impression activées, fenêtre 800 × 600
 - [ ] QA exécutée

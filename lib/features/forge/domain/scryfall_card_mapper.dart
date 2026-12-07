@@ -1,6 +1,7 @@
 import 'models/illustration_box.dart';
 import 'face_extractor.dart';
 import 'models/border_color.dart';
+import 'models/card_details.dart';
 import 'models/card_identifier.dart';
 import 'models/deck_entry.dart';
 import 'models/related_part.dart';
@@ -77,6 +78,40 @@ abstract final class ScryfallCardMapper {
     return normal is String ? Uri.parse(normal) : null;
   }
 
+  /// Détails de la vue grande carte (FT-084). Une carte à une image garde
+  /// son nom entier (« Fire // Ice ») ; une double face a un nom et un
+  /// artiste par face.
+  static CardDetails detailsOf(Map<String, Object?> card) {
+    final name = card['name'] as String? ?? '';
+    final faces = card['card_faces'];
+    final perFace = FaceExtractor.isTwoSided(card) && faces is List
+        ? [
+            for (final f in faces)
+              if (f is Map) f,
+          ]
+        : const <Map<Object?, Object?>>[];
+    final released = card['released_at'];
+    final effects = card['frame_effects'];
+    return CardDetails(
+      faceNames: perFace.isEmpty
+          ? [if (name.isNotEmpty) name]
+          : [for (final f in perFace) f['name'] as String? ?? name],
+      faceArtists: [for (final f in perFace) f['artist'] as String?],
+      artist: card['artist'] as String?,
+      setName: card['set_name'] as String?,
+      releaseYear: released is String
+          ? DateTime.tryParse(released)?.year
+          : null,
+      frameEffects: [
+        if (effects is List)
+          for (final e in effects)
+            if (e is String) e,
+      ],
+      promo: card['promo'] == true,
+      borderColor: card['border_color'] as String?,
+    );
+  }
+
   /// Carte résolue sous [key], ou `null` sans aucune face imprimable.
   /// [fallbackName] : nom écrit par l'utilisateur si Scryfall n'en donne pas.
   static ResolvedCard? toResolved(
@@ -103,6 +138,7 @@ abstract final class ScryfallCardMapper {
       lang: card['lang'] as String? ?? 'en',
       printedName: card['printed_name'] as String?,
       lowRes: card['image_status'] == 'lowres',
+      details: detailsOf(card),
     );
   }
 

@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import '../pipeline/forge_event.dart';
 import 'border_color.dart';
+import 'card_details.dart';
 import 'card_face.dart';
 import 'deck_entry.dart';
 import 'illustration_box.dart';
@@ -25,6 +26,7 @@ class ResolvedCard extends Equatable {
     this.lang = 'en',
     this.printedName,
     this.lowRes = false,
+    this.details = const CardDetails(),
   });
 
   final CardKey key;
@@ -65,6 +67,9 @@ class ResolvedCard extends Equatable {
   final String? printedName;
   final bool lowRes;
 
+  /// Noms et artistes de face, édition, année, cadre (FT-084).
+  final CardDetails details;
+
   /// La carte avec les images [front] (et [back] pour le verso) de [source]
   /// (FT-082) : plus basse définition. Vignettes inchangées (l'Aperçu reste
   /// sur Scryfall).
@@ -102,6 +107,7 @@ class ResolvedCard extends Equatable {
     illustration: illustration,
     lang: lang,
     printedName: printedName,
+    details: details,
   );
 
   @override
@@ -121,6 +127,7 @@ class ResolvedCard extends Equatable {
     lang,
     printedName,
     lowRes,
+    details,
   ];
 }
 

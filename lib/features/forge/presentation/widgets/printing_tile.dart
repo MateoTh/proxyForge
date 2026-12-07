@@ -9,6 +9,7 @@ import '../theme/forge_icons.dart';
 import '../theme/forge_text.dart';
 import 'card_tile.dart' show ThumbnailImage;
 import 'skeleton.dart';
+import 'zoom_button.dart';
 
 /// Tuile d'impression (l 136, image h 190) : code + année, artiste +
 /// étiquette de cadre ; sélectionnée = anneau `pr` + badge.
@@ -24,7 +25,13 @@ class PrintingTile extends StatefulWidget {
     this.language,
     this.inLanguage,
     this.shownLanguage,
+    this.onZoom,
+    this.onHover,
   });
+
+  /// FT-084 : loupe au survol (n'applique pas) ; survol remonté pour Espace.
+  final VoidCallback? onZoom;
+  final ValueChanged<bool>? onHover;
 
   /// FT-080 : « ×6 FR », « ×5 EN » quand des groupes de langues
   /// différentes partagent l'impression (remplace `×n`).
@@ -66,10 +73,17 @@ class _PrintingTileState extends State<PrintingTile> {
     final inLang = widget.inLanguage;
     final ring = v.isCurrent || _hover;
     final label = frameLabel(p);
+    final onZoom = widget.onZoom;
     Widget tile = MouseRegion(
       cursor: SystemMouseCursors.click,
-      onEnter: (_) => setState(() => _hover = true),
-      onExit: (_) => setState(() => _hover = false),
+      onEnter: (_) {
+        setState(() => _hover = true);
+        widget.onHover?.call(true);
+      },
+      onExit: (_) {
+        setState(() => _hover = false);
+        widget.onHover?.call(false);
+      },
       child: GestureDetector(
         onTap: widget.onTap,
         child: SizedBox(
@@ -161,6 +175,16 @@ class _PrintingTileState extends State<PrintingTile> {
                                 color: c.wa,
                               ),
                             ),
+                          ),
+                        ),
+                      if (onZoom != null && _hover && p.thumbnailUrl != null)
+                        Positioned(
+                          right: lowRes ? 34 : 3,
+                          bottom: 3,
+                          child: ZoomButton(
+                            key: ForgeKeys.printingZoom(v.key),
+                            onPressed: onZoom,
+                            semanticLabel: zoomPrintingSemanticLabel,
                           ),
                         ),
                       if (v.isCurrent)

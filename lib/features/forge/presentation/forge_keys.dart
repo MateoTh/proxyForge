@@ -109,6 +109,20 @@ abstract final class ForgeKeys {
   /// FT-064 : badge ⧉ d'une tuile de l'Aperçu, qui montre le verso.
   static Key cardFlip(CardKey key) => Key('forge.card.${key.value}.flip');
 
+  // FT-084 : voir une carte en grand.
+  static Key cardZoom(CardKey key) => Key('forge.card.${key.value}.zoom');
+  static Key printingZoom(CardKey key) =>
+      Key('forge.printing.${key.value}.zoom');
+  static const zoomView = Key('forge.zoom');
+  static const zoomScrim = Key('forge.zoom.scrim');
+  static const zoomClose = Key('forge.zoom.close');
+  static const zoomPrev = Key('forge.zoom.prev');
+  static const zoomNext = Key('forge.zoom.next');
+  static const zoomChange = Key('forge.zoom.change');
+  static const zoomUse = Key('forge.zoom.use');
+  static const zoomReturn = Key('forge.zoom.return');
+  static const zoomImage = Key('forge.zoom.image');
+
   /// FT-063 : badge ⓘ d'un cadre non reconnu.
   static Key cardFrameBadge(CardKey key) =>
       Key('forge.card.${key.value}.frame');

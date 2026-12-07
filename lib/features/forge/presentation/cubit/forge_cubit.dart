@@ -149,7 +149,29 @@ class ForgeCubit extends Cubit<ForgeState> {
       _sampleInput = null;
       state = state.copyWith(renderSample: const RenderSampleNone());
     }
-    super.emit(state);
+    super.emit(_withZoomKept(state));
+  }
+
+  /// FT-084 : la vue grande carte et les tuiles retournées ne survivent pas
+  /// à la disparition de leur carte (nouvelle impression, langue, fusion).
+  static ForgeState _withZoomKept(ForgeState state) {
+    final p = state.preview;
+    if (p == null || (p.zoom == null && p.flipped.isEmpty)) return state;
+    final flippable = {
+      for (final c in p.cards)
+        if (c.dfc && c.backThumbnailUrl != null) c.key,
+    };
+    final flipped = p.flipped.intersection(flippable);
+    final z = p.zoom;
+    final keep = switch (z?.mode) {
+      null => true,
+      ZoomMode.cards => p.zoomStops.contains(z!.card),
+      ZoomMode.printings => p.open == z!.card && p.zoomVariant != null,
+    };
+    if (keep && flipped.length == p.flipped.length) return state;
+    return state.copyWith(
+      preview: p.copyWith(flipped: flipped, zoom: keep ? z : null),
+    );
   }
 
   /// Détection du moteur d'upscale + état du cache.
@@ -1318,6 +1340,8 @@ class ForgeCubit extends Cubit<ForgeState> {
       backThumbnailUrl: t.backThumbnailUrl,
       oracleId: t.oracleId,
       unknownFrame: t.illustration == null,
+      large: t.faces,
+      details: t.details,
     );
   }
 
@@ -1620,6 +1644,19 @@ class ForgeCubit extends Cubit<ForgeState> {
         printThumbnailUrl: print?.thumbnailUrl,
         printBackThumbnailUrl: print?.backThumbnailUrl,
         explicitLang: entry.lang,
+        // FT-084 : faces du design, faces Scryfall pour « Revenir ».
+        large: [
+          for (final f in card.faces)
+            f.side == FaceSide.back && design.backPath == null
+                ? f
+                : CardFace(
+                    side: f.side,
+                    imageUrl: f.imageUrl,
+                    source: CardFace.design,
+                  ),
+        ],
+        printLarge: print?.faces ?? const [],
+        details: (print ?? card).details,
       );
     }
     return PreviewCard(
@@ -1641,6 +1678,8 @@ class ForgeCubit extends Cubit<ForgeState> {
       fallback: fallback,
       lowRes: card.lowRes,
       printedName: card.printedName,
+      large: card.faces,
+      details: card.details,
     );
   }
 
@@ -1776,7 +1815,10 @@ class ForgeCubit extends Cubit<ForgeState> {
       if (scan == null || (a.twoSided && scan.back == null)) return;
       final q = state.preview;
       if (isClosed || q == null) return;
-      final next = q.copyWith(sharp: {...q.sharp, key});
+      final next = q.copyWith(
+        sharp: {...q.sharp, key},
+        scans: {...q.scans, key: scan},
+      );
       emit(
         state.copyWith(
           preview: next.copyWith(cards: _sharpIn(next, next.cards)),
@@ -1794,7 +1836,12 @@ class ForgeCubit extends Cubit<ForgeState> {
     List<PreviewCard> cards,
   ) => [
     for (final c in cards)
-      c.lowRes && p.isSharp(c.set, c.number, c.lang.code) ? c.sharpened() : c,
+      c.lowRes && p.isSharp(c.set, c.number, c.lang.code)
+          ? c.sharpened(
+              scan:
+                  p.scans[PreviewState.sharpKey(c.set, c.number, c.lang.code)],
+            )
+          : c,
   ];
 
   // --- Langue par carte (FT-080) -------------------------------------------
@@ -1992,6 +2039,135 @@ class ForgeCubit extends Cubit<ForgeState> {
     );
   }
 
+  // --- Vue grande carte (FT-084, maquette refs/agrandir, approche 2) -------
+
+  /// Ouvre la vue sur la tuile [key], sur la face qu'elle montre ; rien si
+  /// la tuile n'est pas agrandissable.
+  void openZoom(CardKey key) {
+    final p = state.preview;
+    if (p == null || !p.zoomStops.contains(key)) return;
+    _emitPreview(
+      p.copyWith(
+        zoom: ZoomSession(
+          mode: ZoomMode.cards,
+          card: key,
+          face: p.flipped.contains(key) ? FaceSide.back : FaceSide.front,
+        ),
+      ),
+    );
+  }
+
+  /// Ouvre la vue sur l'impression [variant] de la bande ouverte, sans
+  /// l'appliquer.
+  void openZoomPrinting(CardKey variant) {
+    final p = state.preview;
+    final open = p?.open;
+    if (p == null || open == null) return;
+    if (!p.zoomPrintings.any((v) => v.key == variant)) return;
+    _emitPreview(
+      p.copyWith(
+        zoom: ZoomSession(
+          mode: ZoomMode.printings,
+          card: open,
+          variant: variant,
+        ),
+      ),
+    );
+  }
+
+  /// Carte (ou impression) voisine, sans boucle.
+  void zoomStep(int delta) {
+    final p = state.preview;
+    final z = p?.zoom;
+    if (p == null || z == null) return;
+    switch (z.mode) {
+      case ZoomMode.cards:
+        final stops = p.zoomStops;
+        final i = stops.indexOf(z.card) + delta;
+        if (i < 0 || i >= stops.length) return;
+        final next = stops[i];
+        _emitPreview(
+          p.copyWith(
+            zoom: z.copyWith(
+              card: next,
+              face: p.flipped.contains(next) ? FaceSide.back : FaceSide.front,
+            ),
+          ),
+        );
+      case ZoomMode.printings:
+        final stops = p.zoomPrintings;
+        final i = stops.indexWhere((v) => v.key == z.variant) + delta;
+        if (i < 0 || i >= stops.length) return;
+        _emitPreview(
+          p.copyWith(
+            zoom: z.copyWith(variant: stops[i].key, face: FaceSide.front),
+          ),
+        );
+    }
+  }
+
+  /// Face montrée par la vue ; en mode cartes, la tuile suit.
+  void zoomFace(FaceSide side) {
+    final p = state.preview;
+    final z = p?.zoom;
+    if (p == null || z == null || z.face == side) return;
+    final flipped = z.mode == ZoomMode.cards
+        ? (side == FaceSide.back
+              ? {...p.flipped, z.card}
+              : ({...p.flipped}..remove(z.card)))
+        : p.flipped;
+    _emitPreview(
+      p.copyWith(
+        zoom: z.copyWith(face: side),
+        flipped: flipped,
+      ),
+    );
+  }
+
+  void closeZoom() {
+    final p = state.preview;
+    if (p == null || p.zoom == null) return;
+    _emitPreview(p.copyWith(zoom: null));
+  }
+
+  /// Retourne la tuile [key] (FT-064) ; rien pour une carte à une face.
+  void toggleFace(CardKey key) {
+    final p = state.preview;
+    final card = p?.cardFor(key);
+    if (p == null || card == null) return;
+    if (!card.dfc || card.backThumbnailUrl == null) return;
+    final back = !p.flipped.contains(key);
+    final z = p.zoom;
+    _emitPreview(
+      p.copyWith(
+        flipped: back ? {...p.flipped, key} : ({...p.flipped}..remove(key)),
+        zoom: z != null && z.mode == ZoomMode.cards && z.card == key
+            ? z.copyWith(face: back ? FaceSide.back : FaceSide.front)
+            : z,
+      ),
+    );
+  }
+
+  /// « Utiliser cette impression » : ferme la vue, puis comme un clic sur
+  /// la vignette (« Appliquer à n sur N » compris).
+  void useZoomedPrinting() {
+    final variant = state.preview?.zoomVariant;
+    if (variant == null) return;
+    closeZoom();
+    selectVariant(variant);
+  }
+
+  /// « Changer d'impression » : ferme la vue et ouvre le panneau de la carte
+  /// montrée.
+  Future<void> changeZoomedPrinting() async {
+    final key = state.preview?.zoom?.card;
+    if (key == null) return;
+    closeZoom();
+    await openCard(key);
+  }
+
+  void _emitPreview(PreviewState p) => emit(state.copyWith(preview: p));
+
   void closeCard() {
     final p = state.preview;
     if (p == null) return;
@@ -2043,6 +2219,8 @@ class ForgeCubit extends Cubit<ForgeState> {
       thumbnailUrl: variant.primary.thumbnailUrl,
       backThumbnailUrl: variant.primary.backThumbnailUrl,
       unknownFrame: variant.primary.illustration == null,
+      large: variant.primary.faces,
+      details: variant.primary.details,
     );
     if (p.tokens.any((t) => t.key == card.key)) {
       // Un jeton : la section est réécrite avec sa nouvelle impression, les
@@ -2174,6 +2352,7 @@ class ForgeCubit extends Cubit<ForgeState> {
           catalogs: p.catalogs,
           designs: p.designs,
           undo: null,
+          zoom: null,
         ),
       ),
     );

@@ -25,7 +25,11 @@ class CardGroupFrame extends StatelessWidget {
     this.designCount,
     this.onDropImage,
     this.preferredLanguage = CardLanguage.en,
+    this.zoom,
   });
+
+  /// FT-084 : face affichée, loupe, survol, focus.
+  final TileZoomHooks? zoom;
 
   /// FT-077 : nombre de designs proposés pour un groupe, et dépôt d'image.
   final int Function(PreviewCard card)? designCount;
@@ -90,6 +94,15 @@ class CardGroupFrame extends StatelessWidget {
                           ? null
                           : (path) => onDropImage!(g.key, path),
                       onTap: () => onOpen(g.key),
+                      flipped: zoom?.flipped.contains(g.key) ?? false,
+                      onFlip: zoom == null ? null : () => zoom!.onFlip(g.key),
+                      onZoom: zoom == null || !TileZoomHooks.zoomable(g)
+                          ? null
+                          : () => zoom!.onZoom(g.key),
+                      onHover: zoom == null
+                          ? null
+                          : (h) => zoom!.onHover(g.key, h),
+                      focusNode: zoom?.focusNodeFor(g.key),
                     ),
                   ),
               ],

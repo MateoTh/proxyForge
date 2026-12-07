@@ -4,6 +4,7 @@ import '../../domain/models/card_language.dart';
 import '../../domain/models/deck_entry.dart';
 import '../../domain/models/design.dart';
 import '../../domain/models/printing.dart';
+import '../../domain/printing_strip.dart';
 import '../cubit/forge_state.dart';
 import '../forge_keys.dart';
 import '../formats.dart';
@@ -36,7 +37,14 @@ class PrintingsPanel extends StatelessWidget {
     this.onDropImage,
     this.onLanguage,
     this.onRetryLanguages,
+    this.onZoomPrinting,
+    this.onHoverPrinting,
   });
+
+  /// FT-084 : loupe d'une impression (n'applique pas) et survol, pour
+  /// Espace.
+  final ValueChanged<CardKey>? onZoomPrinting;
+  final void Function(CardKey key, bool hover)? onHoverPrinting;
 
   /// FT-080 : sélecteur « Langue » ; `null` (« Langue préférée ») retire le
   /// suffixe. `null` : pas de sélecteur.
@@ -361,14 +369,6 @@ class PrintingsPanel extends StatelessWidget {
         // FT-065 : impressions portées d'abord (le groupe ouvert en tête),
         // un séparateur, puis les autres.
         final all = variants ?? const <ArtworkVariant>[];
-        final own = [
-          ...all.where((v) => v.key == current),
-          ...all.where((v) => v.key != current && carried.containsKey(v.key)),
-        ];
-        final others = [
-          for (final v in all)
-            if (!carried.containsKey(v.key) && v.key != current) v,
-        ];
         // FT-080 : langue du groupe, repères et vignettes de la bande.
         final language = preview.openLanguage;
         final note =
@@ -381,11 +381,12 @@ class PrintingsPanel extends StatelessWidget {
                 alternative: preview.alternativeFor(card),
               )
             : null;
-        final ordered = <ArtworkVariant?>[
-          ...own,
-          if (carried.isNotEmpty) null,
-          ...others,
-        ];
+        // FT-084 : ordre partagé avec la vue grande carte (← →).
+        final ordered = PrintingStrip.order(
+          all,
+          current: current,
+          carried: carried.keys.toSet(),
+        );
         // FT-077 : « Importer », puis les designs de la carte (plus récent
         // d'abord), un séparateur, puis Scryfall.
         final designs = _designable
@@ -484,12 +485,19 @@ class PrintingsPanel extends StatelessWidget {
                 tooltip: v.key == current ? null : tip,
                 language: language == CardLanguage.en ? null : language,
                 inLanguage: preview.inLanguage(v),
-                shownLanguage: v.key == current
-                    ? card!.lang.code
-                    : preview.inLanguage(v) == true
-                    ? language!.code
-                    : null,
+                shownLanguage: PrintingStrip.shownLanguage(
+                  current: v.key == current,
+                  cardLanguage: card!.lang.code,
+                  inLanguage: preview.inLanguage(v),
+                  language: language,
+                ),
                 onTap: () => onSelect(v),
+                onZoom: onZoomPrinting == null
+                    ? null
+                    : () => onZoomPrinting!(v.key),
+                onHover: onHoverPrinting == null
+                    ? null
+                    : (h) => onHoverPrinting!(v.key, h),
               ),
             );
           },

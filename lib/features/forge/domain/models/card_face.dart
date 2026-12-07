@@ -11,6 +11,10 @@ class CardFace extends Equatable {
   /// [source] d'une image Gatherer (FT-082).
   static const String gatherer = 'gatherer';
 
+  /// [source] d'une face de design perso (FT-084, vue grande carte) ; ne
+  /// sert pas au pipeline, qui imprime le design par son propre chemin.
+  static const String design = 'design';
+
   final FaceSide side;
   final Uri imageUrl;
 

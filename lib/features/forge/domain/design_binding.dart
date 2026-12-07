@@ -123,5 +123,6 @@ ResolvedCard designCard(ResolvedCard card, Design design) {
     borderColor: card.borderColor,
     kind: card.kind,
     parts: card.parts,
+    details: card.details,
   );
 }

@@ -20,7 +20,11 @@ class PreviewGrid extends StatelessWidget {
     this.embedded = false,
     this.frameBadges = false,
     this.onDropImage,
+    this.zoom,
   });
+
+  /// FT-084 : face affichée, loupe, survol, focus.
+  final TileZoomHooks? zoom;
 
   /// FT-077 : image déposée sur la tuile d'une carte (desktop).
   final void Function(CardKey key, String path)? onDropImage;
@@ -109,6 +113,17 @@ class PreviewGrid extends StatelessWidget {
                       onTap: card.oracleId == null
                           ? null
                           : () => onOpen(card.key),
+                      flipped: zoom?.flipped.contains(card.key) ?? false,
+                      onFlip: zoom == null
+                          ? null
+                          : () => zoom!.onFlip(card.key),
+                      onZoom: zoom == null || !TileZoomHooks.zoomable(card)
+                          ? null
+                          : () => zoom!.onZoom(card.key),
+                      onHover: zoom == null
+                          ? null
+                          : (h) => zoom!.onHover(card.key, h),
+                      focusNode: zoom?.focusNodeFor(card.key),
                     )
                   : CardGroupFrame(
                       groups: item,
@@ -120,6 +135,7 @@ class PreviewGrid extends StatelessWidget {
                       designCount: preview.designCount,
                       onDropImage: onDropImage,
                       preferredLanguage: preview.preferredLanguage,
+                      zoom: zoom,
                     ),
             );
           }

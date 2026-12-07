@@ -22,22 +22,34 @@ PreviewCard dfc({Uri? backUrl, String number = '250'}) => PreviewCard(
   oracleId: 'O',
 );
 
-Widget _wrap(PreviewCard card, VoidCallback onTap) => MaterialApp(
-  theme: forgeTheme(Brightness.light),
-  home: Scaffold(
-    body: Center(
-      child: SizedBox(
-        width: 180,
-        child: CardTile(
-          card: card,
-          thumbnailImage: (url) => NetworkImage(url.toString()),
-          open: false,
-          onTap: onTap,
+/// FT-084 : la face montrée vient de l'état (`PreviewState.flipped`, clé
+/// de la tuile) ; [flipped] joue ce rôle ici, le badge le bascule comme
+/// `ForgeCubit.toggleFace`.
+Widget _wrap(PreviewCard card, VoidCallback onTap, {Set<CardKey>? flipped}) {
+  final state = flipped ?? <CardKey>{};
+  return MaterialApp(
+    theme: forgeTheme(Brightness.light),
+    home: Scaffold(
+      body: Center(
+        child: SizedBox(
+          width: 180,
+          child: StatefulBuilder(
+            builder: (context, setState) => CardTile(
+              card: card,
+              thumbnailImage: (url) => NetworkImage(url.toString()),
+              open: false,
+              onTap: onTap,
+              flipped: state.contains(card.key),
+              onFlip: () => setState(() {
+                if (!state.remove(card.key)) state.add(card.key);
+              }),
+            ),
+          ),
         ),
       ),
     ),
-  ),
-);
+  );
+}
 
 Finder shows(Uri url) => find.byWidgetPredicate(
   (w) => w is Image && w.image == NetworkImage(url.toString()),
@@ -82,12 +94,20 @@ void main() {
   testWidgets('FT-064 AC-3 - Another printing resets the tile to the front', (
     tester,
   ) async {
-    await tester.pumpWidget(_wrap(dfc(backUrl: back), () {}));
+    final flipped = <CardKey>{};
+    await tester.pumpWidget(_wrap(dfc(backUrl: back), () {}, flipped: flipped));
     await tester.tap(find.byKey(ForgeKeys.cardFlip(const CardKey('mh3-250'))));
     await tester.pump();
     expect(shows(back), findsOneWidget);
 
-    await tester.pumpWidget(_wrap(dfc(backUrl: back, number: '999'), () {}));
+    // Même état retourné, autre impression : sa clé n'y est pas.
+    await tester.pumpWidget(
+      _wrap(
+        dfc(backUrl: back, number: '999'),
+        () {},
+        flipped: flipped,
+      ),
+    );
     expect(shows(front), findsOneWidget);
   });
 

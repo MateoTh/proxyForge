@@ -313,7 +313,7 @@ void main() {
       await settle();
       final tile = p(c).cards.single;
       expect(tile.lowRes, isFalse);
-      expect(p(c).scans['otj/211/fr'], scan);
+      expect(p(c).scans[PreviewState.sharpKey('otj', '211', 'fr')], scan);
       expect(tile.largeOf(FaceSide.front)!.imageUrl, scan.front);
       expect(tile.largeOf(FaceSide.front)!.source, CardFace.gatherer);
       await c.close();

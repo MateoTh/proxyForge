@@ -28,6 +28,12 @@ abstract final class ForgeIcons {
   static const IconData card = Icons.crop_portrait_outlined;
   static const IconData slash = Icons.block;
 
+  // FT-084 : voir une carte en grand.
+  static const IconData max = Icons.open_in_full;
+  static const IconData layers = Icons.layers_outlined;
+  static const IconData chevLeft = Icons.chevron_left;
+  static const IconData chevRight = Icons.chevron_right;
+
   // FT-065 : compteur et regroupement.
   static const IconData minus = Icons.remove;
   static const IconData plus = Icons.add;
