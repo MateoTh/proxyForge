@@ -12,7 +12,7 @@ updated: 2026-12-07
 started:
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P3
 ---
 
 # FT-084 : Voir une carte en grand dans l'Aperçu (desktop)
@@ -279,6 +279,37 @@ presentation/
   formats.dart, forge_keys.dart  copy et clés
 ```
 
+### API figée par les tests rouges (P3)
+
+- Domaine : `CardDetails` (`domain/models/card_details.dart` : `faceNames`,
+  `faceArtists`, `artist`, `setName`, `releaseYear`, `frameEffects`,
+  `promo`, `titleOf(side, fallback:)`, `artistOf(side)`) ;
+  `ScryfallCardMapper.detailsOf(json)` ; `FaceExtractor.isTwoSided(json)` ;
+  `ResolvedCard.details` ; `Printing.details` et `Printing.faces`
+  (`List<CardFace>`, png > large, gardés par `sharpened`) ;
+  `CardFace.design` (source d'une face de design perso) ;
+  `PrintingStrip.order` / `stops` / `shownLanguage`
+  (`domain/printing_strip.dart`).
+- État : `PreviewCard.large` (`List<CardFace>`, avec sa source),
+  `largeOf(side)`, `details` ; `sharpened({Scan? scan})`,
+  `withPrinting(…, large:, details:)` ; `PreviewState.zoom`
+  (`ZoomSession`, constructeur `const` : `mode`, `card`, `variant`, `face`),
+  `flipped`, `scans`, `zoomStops`, `zoomPrintings` ; `ZoomMode.cards` /
+  `printings`.
+- Cubit : `openZoom(key)`, `openZoomPrinting(variantKey)`, `zoomStep(±1)`,
+  `zoomFace(side)`, `closeZoom()`, `toggleFace(key)` (sans effet sur une
+  carte à une face), `useZoomedPrinting()`, `Future changeZoomedPrinting()`.
+- Présentation : `zoomShortcutAllowed()` (`presentation/zoom_shortcuts.dart`,
+  garde d'Espace) ; copy `zoomTooltipLabel`, `zoomLoadingLabel`,
+  `zoomFailedLabel` ; clés `ForgeKeys.cardZoom(key)`, `printingZoom(key)`,
+  `zoomView`, `zoomClose`, `zoomPrev`, `zoomNext`, `zoomChange`, `zoomUse`,
+  `zoomReturn`, `zoomImage`.
+
+Le champ `large` regroupe les quatre champs d'image grande prévus en P2
+(`largeUrl`, `backLargeUrl`, sources) ; `printLarge` (privé) sert
+`withoutDesign`. `details` regroupe noms et artistes de face, édition,
+année, cadre.
+
 ### Mécanisme clavier (décidé)
 
 - **Espace pour ouvrir** : un `Shortcuts` / `Actions` posé autour de la
@@ -523,23 +554,27 @@ Feature: See a card large (desktop)
 
 | Fichier lib impacté | Couche de test | Fichier de test | Cas minimum |
 |---------------------|----------------|-----------------|-------------|
-| `scryfall_card_mapper.dart`, `face_extractor.dart` | domaine | `test/features/forge/domain/scryfall_card_mapper_test.dart`, `face_extractor_test.dart` | AC-1 |
-| `printing.dart` | domaine | `test/features/forge/domain/printing_catalog_test.dart` | AC-1 |
-| `printing_strip.dart` | domaine | `test/features/forge/domain/printing_strip_test.dart` (nouveau) | AC-2 (ordre, langue montrée) |
-| `forge_state.dart` | cubit | `test/features/forge/presentation/cubit/preview_card_test.dart` (nouveau) | AC-2 (huit copieurs) |
-| `forge_cubit.dart` | cubit | `test/features/forge/presentation/cubit/forge_cubit_zoom_test.dart` (nouveau) | AC-2, AC-4 (navigation), AC-7 (`useZoomedPrinting`) |
-| `card_tile.dart`, `zoom_button.dart` | widget | `test/features/forge/presentation/widgets/card_tile_test.dart` | AC-3 |
-| `card_zoom_view.dart`, `forge_page.dart`, `printing_tile.dart` | widget | `test/features/forge/presentation/card_zoom_test.dart` (nouveau) | AC-4, AC-5, AC-6, AC-7 |
-| tests FT-064 du retournement | widget | `card_tile_test.dart` | adaptés à `PreviewState.flipped`, sans affaiblir |
+| `scryfall_card_mapper.dart`, `face_extractor.dart`, `models/card_details.dart`, `models/printing.dart`, `models/resolved_card.dart` | domaine | `test/features/forge/domain/card_details_test.dart` (nouveau, 15 cas) | AC-1 |
+| `printing_strip.dart` | domaine | `test/features/forge/domain/printing_strip_test.dart` (nouveau, 8 cas) | AC-2 (ordre, langue montrée) |
+| `forge_state.dart` (`PreviewCard`) | état | `test/features/forge/presentation/cubit/preview_card_test.dart` (nouveau, 8 cas) | AC-2 (huit copieurs, scan, design) |
+| `forge_cubit.dart` | cubit | `test/features/forge/presentation/cubit/forge_cubit_zoom_test.dart` (nouveau, 17 cas) | AC-2, AC-4 (navigation), AC-6, AC-7 |
+| `card_tile.dart`, `zoom_button.dart`, `card_zoom_view.dart`, `forge_page.dart`, `printing_tile.dart`, `zoom_shortcuts.dart` | widget | `test/features/forge/presentation/card_zoom_test.dart` (nouveau, 39 cas) | AC-3 → AC-7 |
+| tests FT-064 du retournement | widget | `test/features/forge/presentation/widgets/card_tile_test.dart` | adaptés en P5 à `PreviewState.flipped` (le badge appelle `toggleFace`), sans affaiblir |
 | `domain/` | pureté | `test/features/forge/domain/domain_purity_test.dart` | AC-8 |
+
+La garde d'Espace dans un champ de texte (AC-4) est testée sur
+`zoomShortcutAllowed()` : dans l'Aperçu, les seuls champs de texte sont
+dans des surcouches (réglages, recadrage, renommage) qui retirent le survol
+des tuiles, ce qui rend un test de bout en bout sans objet. Essai réel en
+plus.
 
 ## Matrice AC → BDD → unitaires → code → preuves
 
 | AC | Contrat UI | Scénarios BDD | Tests unitaires | Code | Preuves |
 |----|------------|---------------|-----------------|------|---------|
-| 1 | — | Large image and printing details | mapper, printing | domaine | `flutter test` |
+| 1 | — | Large image and printing details | `card_details_test` | domaine | `flutter test` |
 | 2 | — | strip order, Zoom session | `printing_strip_test`, `preview_card_test`, `forge_cubit_zoom_test` | domaine, state, cubit | idem |
-| 3 | Loupe sur la tuile | magnifier opens / moves / absent | `card_tile_test` | `card_tile`, `zoom_button` | idem |
+| 3 | Loupe sur la tuile | magnifier opens / moves / absent | `card_zoom_test` | `card_tile`, `zoom_button` | idem |
 | 4 | Raccourcis, mécanisme clavier | Space / Escape / ends | `forge_cubit_zoom_test`, `card_zoom_test` | `forge_page`, cubit | idem |
 | 5 | Boîte, infos, états, mise à l'échelle | Double-faced / Low def / Gatherer / design / loading / small window | `card_zoom_test` | `card_zoom_view` | idem + essai réel |
 | 6 | Invariants | Nothing changes / Flipping / Change printing | `card_zoom_test` | `card_zoom_view`, cubit | idem |
@@ -563,6 +598,12 @@ Feature: See a card large (desktop)
 | Correction de couleurs (FT-060) faite pixel par pixel dans l'isolate UI (`corrected_image.dart:29-48`) : ≈ 3 Mo par png à chaque ← → | essai réel couleurs activées, mesurer le temps d'affichage | si une image met plus de 150 ms, décoder et corriger hors de l'isolate UI (spec à part) | |
 
 ## Validation finale / preuves
+
+P3 (2026-12-07) : 87 cas dans 5 fichiers nouveaux, **rouges** —
+`flutter test` sur ces fichiers : `+0 -5: Some tests failed.`, les 5
+fichiers ne compilent pas faute de l'API ci-dessus (`flutter analyze` :
+seules erreurs = noms non définis de l'API FT-084). Aucun fichier de `lib/`
+modifié.
 
 - [ ] `dart format .`
 - [ ] `flutter analyze`
