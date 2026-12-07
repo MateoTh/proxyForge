@@ -12,7 +12,7 @@ updated: 2026-12-07
 started: 2026-12-07
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P5
+phase: P6
 ---
 
 # FT-084 : Voir une carte en grand dans l'Aperçu (desktop)
@@ -640,12 +640,59 @@ P5 (2026-12-07) : implémentation, les 87 cas verts.
 - [x] `flutter test`
 - [ ] Design canonique figé : `refs/agrandir/` (approche 2, planches 2·A → 2·F2, H)
 - [ ] Essai réel desktop : Kambal, Invasion of Tolvada (verso), Swords to Plowshares (bande), Skyclave Apparition `[fr]` (basse déf. puis Gatherer), un design perso, couleurs d'impression activées, fenêtre 800 × 600
-- [ ] QA exécutée
+- [x] QA exécutée (2026-12-07, NEEDS_WORK)
+
+P6 (2026-12-07), arbre propre `git worktree --detach` sur `fbd008b` :
+`dart format --set-exit-if-changed .` → 0 changé ; `flutter analyze` →
+108 infos, toutes `deprecated_member_use` du SDK, aucune erreur ;
+`flutter test` → `+1298 -1`, seul échec AC-7 Kill (préexistant). Fichiers de
+la matrice : tous présents ; 87 cas (15 + 8 + 8 + 17 + 39). Relecture
+adversariale indépendante du diff `7a8a6dc..fbd008b`.
+
+Constats :
+
+1. **Bloquant (AC-4), reproduit par un test** : Espace ouvre la tuile
+   **focalisée** avant la tuile **survolée** — le `FocusableActionDetector`
+   de `CardTile` (`card_tile.dart:318-334`) capte Espace avant les
+   `Shortcuts` de la page. Cas courant : ouvrir Kambal, fermer (le focus
+   revient à Kambal), survoler Baron, Espace → Kambal se rouvre. Aucun test
+   ne combine survol et focus.
+2. Mineur : l'anneau de focus et la loupe restent sur la tuile après un
+   usage à la souris seule (`onFocusChange` ignore le mode de surbrillance ;
+   `onShowFocusHighlight` le respecte).
+3. Mineur : clés de survol périmées (`_hoveredTile`, `_hoveredPrinting`) —
+   `MouseRegion.onExit` ne part pas quand la tuile disparaît ; une vignette
+   d'un panneau fermé peut gagner sur la tuile survolée ensuite.
+4. Mineur : ← → montrent une frame floutée + « Chargement… » même quand la
+   voisine est préchargée (`_CardImage` réutilisé, abonnement après la
+   frame).
+5. Mineur : Espace maintenu ouvre / ferme en boucle (répétition de touche
+   non filtrée).
+6. Mineur, écart maquette H : flèches sans état survol (`pr`, icône
+   blanche) ni ombre, désactivée à .4 au lieu de `fg4` à .45 ; loupe
+   pressée sans ombre interne.
+7. Mineur, preuves : le test « Espace ferme même si un bouton a le focus »
+   ne vérifie pas que le Tab a atteint le bouton ; « Tab reste dans la
+   vue » sans test ; l'état chargé (`RawImage`, libellé
+   « Gatherer · W × H », couleurs d'impression sur l'image grande) n'est
+   jamais atteint en test (image factice jamais décodée).
+8. Détails : scénario BDD encore à « Impression 2 / 3 » ; section
+   « Mécanisme clavier » à resynchroniser (Espace posé au niveau de la page,
+   gardé par `zoomShortcutAllowed`) ; invariant « retour sur la vignette »
+   sans objet (vignettes hors Tab) ; `ImageInfo` cloné non libéré quand la
+   vue est démontée ; `_tileNodes` jamais purgé.
+
+Vérifié conforme : pureté du domaine, `zoom` hors annulation, fermeture
+quand la clé disparaît, recto après changement d'impression, Échap en
+premier, facteur 0,847 à 800 × 600, copy du contrat et copy interdite,
+huit copieurs, verso Scryfall d'un design sans verso, ordre de la bande
+partagé.
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
+| 2026-12-07 | **NEEDS_WORK** — 7/8 AC (AC-4 rompu) | constat 1 (Espace : focalisée avant survolée) ; essai réel desktop pas fait | `fbd008b` |
 
 ## Hors scope
 
