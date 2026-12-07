@@ -1,6 +1,6 @@
 ---
 id: FT-084
-title: "Aperçu desktop : voir une carte en grand (loupe, Espace, vue grande carte, depuis la grille et la bande des impressions)"
+title: "Aperçu desktop : voir une carte en grand (loupe, vue grande carte, depuis la grille et la bande des impressions)"
 status: in_progress
 priority: medium
 assigned_to: "Thiebault Matéo"
@@ -51,8 +51,7 @@ listés, mise à l'échelle recalculée.
 
 ## Objectif
 
-1. Une **loupe** sur la tuile survolée ou focalisée, et la touche **Espace**,
-   ouvrent une **vue grande carte** centrée qui montre ce qui sera imprimé,
+1. Une **loupe** sur la tuile survolée ouvre une **vue grande carte** centrée qui montre ce qui sera imprimé,
    avec ses infos, Recto / Verso, ← → vers la carte voisine et « Changer
    d'impression ».
 2. La même vue depuis la **bande des impressions**, en mode « impressions » :
@@ -91,8 +90,7 @@ dimensions, copy), pas un rendu.
 
 | Flux / écran | Titres / copy figés | Blocs / ordre | Composants partagés | Variantes responsive | Notes |
 |--------------|---------------------|---------------|---------------------|----------------------|-------|
-| Loupe sur la tuile (2·A, H) | Infobulle **« Agrandir · Espace »** (« Espace » en pastille de touche), après 600 ms ; libellé d'accessibilité **« Agrandir (Espace) »** | bas-droite de l'image, à 3 px du bord ; à **34 px** du bord droit quand le badge basse déf. est là | `ZoomButton` (nouveau) | — | 28 × 28, radius 6, icône `max` 14. Repos : fond `sf`, bordure `hl`, icône `fg1`, ombre `0 1 3 rgba(25,30,37,.18)` ; survol : fond et bordure `pr`, icône blanche, ombre `0 2 6 rgba(25,30,37,.25)` ; pressé : `pr`, ombre interne, échelle 0,94. Visible seulement sur la tuile survolée ou focalisée. Hors de l'ordre de tabulation (au clavier, c'est Espace) |
-| Tuile focalisée | — | anneau `0 0 0 2px sf, 0 0 0 4px pr` | `CardTile` | — | Tuile atteignable au Tab (un arrêt par tuile, la loupe n'en est pas un) ; Entrée sur la tuile focalisée = clic (ouvre les impressions) ; Espace = vue grande carte |
+| Loupe sur la tuile (2·A, H) | **Pas d'infobulle** (pivot 2026-12-07) ; libellé d'accessibilité **« Agrandir »** | bas-droite de l'image, à 3 px du bord ; à **34 px** du bord droit quand le badge basse déf. est là | `ZoomButton` (nouveau) | — | 28 × 28, radius 6, icône `max` 14. Repos : fond `sf`, bordure `hl`, icône `fg1`, ombre `0 1 3 rgba(25,30,37,.18)` ; survol : fond et bordure `pr`, icône blanche, ombre `0 2 6 rgba(25,30,37,.25)` ; pressé : `pr`, ombre interne, échelle 0,94. Visible seulement sur la tuile survolée. Hors de l'ordre de tabulation |
 | Fond (2·B) | — | `--scrim` sous la barre de 38 px (`BrandBar`), jusqu'en bas | — | — | Clic sur le fond = fermer |
 | Boîte de la vue (2·B) | En-tête **« Carte {i} / {N} »** (mono 12, `fg3`) ; ✕ libellé **« Fermer (Échap) »** | boîte centrée 760 × 571, radius 12, fond `sf`, bordure `hl`, ombre `0 24 60 rgba(25,30,37,.35)`. À gauche une colonne de 420 px, fond `sf2`, bordure droite `hl`, qui centre la carte 380 × 531 radius 18 (anneau 1 px `hl`). À droite la colonne d'infos (marges 16 / 16 / 18 / 24) : en-tête, titre, ligne de l'autre face, ligne code + langue + étiquette de cadre, bascule, tableau d'infos, avertissement ; en bas l'action puis les raccourcis | `CardZoomView` (nouveau) | voir « Mise à l'échelle » | Titre 18 / 600, interlettrage −0,01 em |
 | Flèches (2·B) | libellés **« Carte précédente »** / **« Carte suivante »** ; en mode impressions **« Impression précédente »** / **« Impression suivante »** | cercles 40 px de part et d'autre de la boîte, à 24 px d'elle, sur le fond | — | — | États repos / survol / **désactivée** (H) : désactivée à la première et à la dernière (pas de boucle) |
@@ -103,7 +101,7 @@ dimensions, copy), pas un rendu.
 | Actions, mode impressions (2·E) | **« Utiliser cette impression »** (primaire) ; **« Retour aux impressions »** (secondaire) | bas de la colonne | `ForgePrimaryButton`, `ForgeSecondaryButton` | — | « Utiliser cette impression » absente quand l'impression affichée est déjà la sélectionnée |
 | Pastille d'état, mode impressions (2·E, H) | **« Sélectionnée »** (fond `prbg`, texte `prt`) / **« Non appliquée »** (fond `hl`, texte `fg2`) | à droite de l'en-tête « Impression {i} / {N} » | — | — | — |
 | Raccourcis affichés (2·B, H) | **« ← → Carte voisine »** (mode impressions : **« ← → Impression voisine »**), **« Échap Fermer »** ; double face : **« ↑ ↓ »** à côté de la bascule | sous l'action ; touches en pastille de touche (mono 11, bordure `bd`, fond `sf2`) | `KeyCap` (nouveau) | — | — |
-| Loupe dans la bande (2·E) | Infobulle **« Agrandir · Espace »** ; libellé d'accessibilité **« Agrandir (Espace) — n'applique pas l'impression »** | bas-droite de la vignette (même règle de décalage que la tuile) | `ZoomButton` | — | Le clic sur la vignette applique toujours ; le clic sur la loupe n'applique rien |
+| Loupe dans la bande (2·E) | Pas d'infobulle ; libellé d'accessibilité **« Agrandir — n'applique pas l'impression »** | bas-droite de la vignette (même règle de décalage que la tuile) | `ZoomButton` | — | Le clic sur la vignette applique toujours ; le clic sur la loupe n'applique rien |
 | Chargement (2·F1) | **« Chargement de l'image HD… »** | pastille fond `tip`, texte `tipfg` 12, h 30, radius 6, avec rotor 14, centrée à 18 px du bas de la carte ; la vignette agrandie floutée 8 px derrière ; barre 3 px `pr` en bas de la carte | — | — | Infos et actions utilisables pendant le chargement |
 | Échec du chargement (H) | **« Image HD indisponible — vignette affichée »** | même pastille, sans rotor | — | — | La vignette reste affichée, nette |
 | Basse définition (2·F2) | Image = **« Scryfall · basse définition »** ; avertissement = `lowResTooltip(langue)` (« Image française en basse définition — l'upscale la compense en partie. ») | badge basse déf. `wa` en bas-droite de la carte ; avertissement sous les infos | `LowResBadge` (rendu public) | — | Image montrée telle quelle |
@@ -150,12 +148,10 @@ de baisser sous 800 × 600, sans autre changement.
   changer d'impression remet au recto (comme FT-064).
 - Échap ferme la vue **avant** tout le reste (crop, réglages, dos,
   panneau).
-- Espace n'ouvre rien quand un champ de texte a le focus : il tape une
-  espace.
-- À la fermeture, le focus revient sur la tuile d'où la vue a été ouverte
-  (les vignettes de la bande ne sont pas des arrêts de Tab : une vue
-  ouverte depuis la bande rend le focus à la page) ; tant qu'elle est
-  ouverte, le Tab reste dans la vue.
+- Espace n'ouvre ni ne ferme la vue (pivot 2026-12-07) : il garde son rôle
+  ordinaire (taper une espace, activer le bouton focalisé).
+- Tant que la vue est ouverte, le Tab reste dans la vue ; à la fermeture,
+  le focus revient à la page.
 
 ## Variantes de domaine
 
@@ -210,20 +206,16 @@ de baisser sous 800 × 600, sans autre changement.
       `openZoom`, `openZoomPrinting`, `zoomStep(±1)`, `zoomFace`,
       `closeZoom`, `useZoomedPrinting` ; la vue se ferme si sa clé disparaît ;
       `zoom` n'entre jamais dans l'instantané d'annulation (`PreviewUndo`).
-- [ ] AC-3 Loupe : au survol ou au focus d'une tuile agrandissable, la loupe
-      apparaît (3 px, ou 34 px avec le badge basse déf.) ; clic → vue sur
-      cette carte et la face que montre la tuile, panneau inchangé ;
-      infobulle après 600 ms ; pas de loupe sans vignette ni sur un design
-      manquant.
-- [ ] AC-4 Clavier, focus, navigation : Espace ouvre la vue sur la tuile
-      survolée, sinon la tuile focalisée, sinon rien ; il n'ouvre rien quand
-      le focus est dans un champ de texte. Dans la vue : Espace, Échap, clic
-      sur le fond, ✕ ferment (Espace ferme même si un bouton de la vue a le
-      focus) ; ← → passent à la tuile voisine, flèches désactivées aux bouts ;
-      ↑ ↓ changent de face (double face) ; Entrée = « Changer d'impression ».
+- [ ] AC-3 Loupe : au survol d'une tuile agrandissable, la loupe apparaît
+      (3 px, ou 34 px avec le badge basse déf.) ; clic → vue sur cette carte
+      et la face que montre la tuile, panneau inchangé ; pas d'infobulle ;
+      pas de loupe sans vignette ni sur un design manquant.
+- [ ] AC-4 Clavier, navigation : Espace n'ouvre pas la vue (pivot
+      2026-12-07). Dans la vue : Échap, clic sur le fond, ✕ ferment ; ← →
+      passent à la tuile voisine, flèches désactivées aux bouts ; ↑ ↓
+      changent de face (double face) ; Entrée = « Changer d'impression ».
       Échap ferme la vue avant le crop, les réglages, le dos et le panneau.
-      Tab reste dans la vue ; à la fermeture le focus revient sur la tuile
-      d'origine.
+      Tab reste dans la vue.
 - [ ] AC-5 Contenu : en-tête « Carte i / N », titre, ligne de l'autre face,
       code, langue, étiquette de cadre, infos selon les variantes (Scryfall,
       Gatherer, design perso, basse définition, restée en anglais) ;
@@ -236,7 +228,7 @@ de baisser sous 800 × 600, sans autre changement.
       le panneau de la carte affichée (qui peut être une autre que celle
       d'ouverture).
 - [ ] AC-7 Depuis la bande : loupe sur chaque vignette d'impression
-      survolée, et Espace sur la vignette survolée ; vue en mode impressions
+      survolée ; vue en mode impressions
       (« Impression i / N », pastille « Sélectionnée » / « Non appliquée ») ;
       ← → entre impressions dans l'ordre de la bande, sans rien appliquer ;
       « Utiliser cette impression » (ou Entrée) = fermer la vue puis
@@ -275,8 +267,8 @@ presentation/
   widgets/printing_tile.dart     loupe
   widgets/printings_panel.dart   ordre / langue via printing_strip.dart
   widgets/preview_grid.dart      tuile survolée remontée à la page
-  forge_page.dart                overlay de la vue (comme le crop), Shortcuts
-                                 (Espace, flèches, Entrée), Échap en tête
+  forge_page.dart                overlay de la vue (comme le crop), Échap en
+                                 tête
   theme/forge_icons.dart         + max, layers, chevLeft, chevRight, spin
   formats.dart, forge_keys.dart  copy et clés
 ```
@@ -301,8 +293,7 @@ presentation/
 - Cubit : `openZoom(key)`, `openZoomPrinting(variantKey)`, `zoomStep(±1)`,
   `zoomFace(side)`, `closeZoom()`, `toggleFace(key)` (sans effet sur une
   carte à une face), `useZoomedPrinting()`, `Future changeZoomedPrinting()`.
-- Présentation : `zoomShortcutAllowed()` (`presentation/zoom_shortcuts.dart`,
-  garde d'Espace) ; copy `zoomTooltipLabel`, `zoomLoadingLabel`,
+- Présentation : copy `zoomLoadingLabel`,
   `zoomFailedLabel` ; clés `ForgeKeys.cardZoom(key)`, `printingZoom(key)`,
   `zoomView`, `zoomClose`, `zoomPrev`, `zoomNext`, `zoomChange`, `zoomUse`,
   `zoomReturn`, `zoomImage`.
@@ -314,40 +305,22 @@ année, cadre.
 
 ### Mécanisme clavier (décidé)
 
-- **Espace pour ouvrir** : un `Shortcuts` / `Actions` posé au niveau de la
-  page (il entoure aussi la decklist) ; l'action est désactivée quand
-  `FocusManager.instance.primaryFocus` est dans un `EditableText`
-  (`zoomShortcutAllowed`), hors Aperçu, sous le crop et les réglages. La
-  tuile et l'impression survolées sont remontées par `PreviewGrid` /
-  `PrintingsPanel` (`onHover`) dans un état de la page, pas dans le Cubit,
-  et ne comptent que si elles sont encore agrandissables (`zoomStops`,
-  `zoomPrintings`) ; une tuile ou vignette démontée sous le pointeur efface
-  son survol. **Ordre** : impression survolée, tuile survolée, tuile
-  focalisée.
-- **Espace maintenu** : `zoomSpace` ne réagit qu'à l'appui
-  (`includeRepeats: false`) ; la répétition (`ZoomSpaceRepeat`) est
-  absorbée là où Espace agit (tuile, vue, page quand l'action est active).
+- **Pas d'Espace** (pivot 2026-12-07, arbitrage utilisateur) : ni pour
+  ouvrir, ni pour fermer. Les tuiles ne sont pas des arrêts de Tab (comme
+  avant FT-084) ; la loupe n'apparaît qu'au survol.
 - **Dans la vue** : un `FocusScope` piège le Tab et **demande** le focus
   après la première frame (`autofocus` est ignoré : la page a déjà un nœud
-  focalisé dans la même portée) ; ses `Shortcuts` mappent
-  Espace → fermer, ← → → `zoomStep`, ↑ ↓ → `zoomFace`, Entrée → action
-  principale, **au-dessus** des boutons, pour qu'Espace ne les active pas.
-- **Tuiles focalisables** : `FocusableActionDetector` (Entrée = clic,
-  Espace = `onSpace`, qui laisse la page appliquer l'ordre ci-dessus), un
-  arrêt de Tab par tuile. L'anneau et la loupe suivent le focus **visible**
-  (`onShowFocusHighlight`) : rien après un clic. Les nœuds de focus des
-  tuiles disparues sont libérés après la frame.
+  focalisé dans la même portée) ; ses `CallbackShortcuts` mappent ← → →
+  `zoomStep`, ↑ ↓ → `zoomFace`, Entrée → action principale.
 - **Image grande** : abonnement immédiat, une image en cache (voisine
   préchargée) s'affiche dès la frame sans « Chargement… » ; une erreur déjà
   connue est lue par `addEphemeralErrorListener`, pour ne pas prévenir
   pendant le build les `Image` qui partagent le flux.
 - **Échap** : `_onEscape` (`forge_page.dart:266`) traite `zoom` en premier.
-- **Retour du focus** : à la fermeture, le focus revient à la tuile
-  d'origine (nœud gardé par la page, `TileZoomHooks.focusNodeFor`) ; les
-  vignettes de la bande ne sont pas des arrêts de Tab, une vue ouverte
-  depuis la bande rend le focus à la page.
-- **Infobulle de la loupe** : « Agrandir · » suivi d'un `KeyCap` Espace
-  (`widgets/key_cap.dart`, aussi utilisé par la ligne des raccourcis).
+- **Retour du focus** : à la fermeture, le `FocusScope` de la vue est
+  démonté et le focus revient au nœud de la page.
+- **`KeyCap`** (`widgets/key_cap.dart`) : touches de la ligne des
+  raccourcis (← →, ↑ ↓, Échap).
 
 ### Reliquats / dépréciations
 
@@ -582,15 +555,12 @@ Feature: See a card large (desktop)
 | `printing_strip.dart` | domaine | `test/features/forge/domain/printing_strip_test.dart` (nouveau, 8 cas) | AC-2 (ordre, langue montrée) |
 | `forge_state.dart` (`PreviewCard`) | état | `test/features/forge/presentation/cubit/preview_card_test.dart` (nouveau, 8 cas) | AC-2 (huit copieurs, scan, design) |
 | `forge_cubit.dart` | cubit | `test/features/forge/presentation/cubit/forge_cubit_zoom_test.dart` (nouveau, 17 cas) | AC-2, AC-4 (navigation), AC-6, AC-7 |
-| `card_tile.dart`, `zoom_button.dart`, `card_zoom_view.dart`, `forge_page.dart`, `printing_tile.dart`, `zoom_shortcuts.dart` | widget | `test/features/forge/presentation/card_zoom_test.dart` (nouveau, 39 cas + 11 après la QA du 2026-12-07) | AC-3 → AC-7 |
+| `card_tile.dart`, `zoom_button.dart`, `card_zoom_view.dart`, `forge_page.dart`, `printing_tile.dart` | widget | `test/features/forge/presentation/card_zoom_test.dart` (nouveau, 36 cas après le pivot « sans Espace » du 2026-12-07) | AC-3 → AC-7 |
 | tests FT-064 du retournement | widget | `test/features/forge/presentation/widgets/card_tile_test.dart` | adaptés en P5 à `PreviewState.flipped` (le badge appelle `toggleFace`), sans affaiblir |
 | `domain/` | pureté | `test/features/forge/domain/domain_purity_test.dart` | AC-8 |
 
-La garde d'Espace dans un champ de texte (AC-4) est testée sur
-`zoomShortcutAllowed()` : dans l'Aperçu, les seuls champs de texte sont
-dans des surcouches (réglages, recadrage, renommage) qui retirent le survol
-des tuiles, ce qui rend un test de bout en bout sans objet. Essai réel en
-plus.
+Espace sans effet (AC-4, pivot 2026-12-07) : testé sur une tuile survolée
+et dans la vue.
 
 ## Matrice AC → BDD → unitaires → code → preuves
 
@@ -613,6 +583,7 @@ plus.
 | 2026-12-07 | Desktop et mobile dans une même spec | FT-084 desktop, FT-085 mobile, arbitrage utilisateur | G1 → G5 renvoyées à FT-085 |
 | 2026-12-07 | FT-064 : retournement **local** à la tuile, hors Cubit | Face affichée dans `PreviewState.flipped`, pour que la vue et la tuile restent d'accord (2·C) ; toujours sans effet sur decklist ni PDF | `card_tile.dart`, `card_group_frame.dart`, tests FT-064 |
 | 2026-12-07 | FT-082 : l'Aperçu ne garde que le repère `sharp`, l'URL du scan est jetée | Le `Scan` est gardé (`PreviewState.scans`) pour que la vue montre le scan imprimé | `forge_cubit.dart` `_checkScan`, `forge_state.dart` |
+| 2026-12-07 | Infobulle « Agrandir · Espace » et Espace pour ouvrir / fermer la vue (tuile survolée ou focalisée, bande), tuiles arrêts de Tab | Ni infobulle ni Espace ; loupe au survol seulement, tuiles hors Tab comme avant FT-084 — essai réel de l'utilisateur : infobulle trop grande et inutile, raccourci jugé inutile (arbitrage utilisateur) | contrat UI (loupe, tuile focalisée, bande), invariants, AC-3, AC-4, AC-7, mécanisme clavier ; `zoom_shortcuts.dart` supprimé ; `card_tile`, `printing_tile`, `printings_panel`, `preview_grid`, `card_group_frame`, `forge_page`, `zoom_button`, `key_cap`, `formats` ; tests Espace / focus / survol retirés, remplacés par « Espace sans effet » et « pas d'infobulle » |
 | 2026-12-07 | Vue d'un design perso sans planche | Extrapolée de 2·B + légende « Perso » (arbitrage utilisateur) | contrat UI, ligne « Design perso » |
 
 ## Registre des dettes
@@ -730,6 +701,15 @@ focus » vérifie désormais que le Tab atteint le bouton.
 `flutter test` : `+1309 -1` (AC-7 Kill préexistant) ; `flutter analyze` :
 108 infos SDK, aucune erreur ; `dart format .` : 0 changé. En attente de
 QA.
+
+Pivot « sans Espace ni infobulle » (2026-12-07, après l'essai réel de
+l'utilisateur) : 15 tests retirés (Espace, focus des tuiles, survol suivi
+par la page, infobulle), 2 ajoutés (« pas d'infobulle sur la loupe »,
+« Espace n'ouvre rien sur une tuile survolée ») ; le test des raccourcis de
+la vue vérifie qu'Espace ne ferme pas. Les constats 1, 2, 3 et 5 de la QA
+n'ont plus d'objet (code retiré). `flutter test` : `+1296 -1` (AC-7 Kill
+préexistant) ; `flutter analyze` : 108 infos SDK, aucune erreur ;
+`dart format .` : 0 changé. En attente de QA.
 
 ### Tableau des verdicts QA
 

@@ -120,13 +120,6 @@ class PreviewGrid extends StatelessWidget {
                       onZoom: zoom == null || !TileZoomHooks.zoomable(card)
                           ? null
                           : () => zoom!.onZoom(card.key),
-                      onHover: zoom == null
-                          ? null
-                          : (h) => zoom!.onHover(card.key, h),
-                      onSpace: zoom == null
-                          ? null
-                          : () => zoom!.onSpace(card.key),
-                      focusNode: zoom?.focusNodeFor(card.key),
                     )
                   : CardGroupFrame(
                       groups: item,

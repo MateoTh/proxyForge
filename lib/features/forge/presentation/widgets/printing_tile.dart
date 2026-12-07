@@ -26,12 +26,10 @@ class PrintingTile extends StatefulWidget {
     this.inLanguage,
     this.shownLanguage,
     this.onZoom,
-    this.onHover,
   });
 
-  /// FT-084 : loupe au survol (n'applique pas) ; survol remonté pour Espace.
+  /// FT-084 : loupe au survol (n'applique pas).
   final VoidCallback? onZoom;
-  final ValueChanged<bool>? onHover;
 
   /// FT-080 : « ×6 FR », « ×5 EN » quand des groupes de langues
   /// différentes partagent l'impression (remplace `×n`).
@@ -64,13 +62,6 @@ class _PrintingTileState extends State<PrintingTile> {
   bool _hover = false;
 
   @override
-  void dispose() {
-    // FT-084 : pas de survol périmé quand la bande se ferme sous le pointeur.
-    if (_hover) widget.onHover?.call(false);
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
     final v = widget.variant;
@@ -83,14 +74,8 @@ class _PrintingTileState extends State<PrintingTile> {
     final onZoom = widget.onZoom;
     Widget tile = MouseRegion(
       cursor: SystemMouseCursors.click,
-      onEnter: (_) {
-        setState(() => _hover = true);
-        widget.onHover?.call(true);
-      },
-      onExit: (_) {
-        setState(() => _hover = false);
-        widget.onHover?.call(false);
-      },
+      onEnter: (_) => setState(() => _hover = true),
+      onExit: (_) => setState(() => _hover = false),
       child: GestureDetector(
         onTap: widget.onTap,
         child: SizedBox(

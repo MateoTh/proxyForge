@@ -38,13 +38,10 @@ class PrintingsPanel extends StatelessWidget {
     this.onLanguage,
     this.onRetryLanguages,
     this.onZoomPrinting,
-    this.onHoverPrinting,
   });
 
-  /// FT-084 : loupe d'une impression (n'applique pas) et survol, pour
-  /// Espace.
+  /// FT-084 : loupe d'une impression (n'applique pas).
   final ValueChanged<CardKey>? onZoomPrinting;
-  final void Function(CardKey key, bool hover)? onHoverPrinting;
 
   /// FT-080 : sélecteur « Langue » ; `null` (« Langue préférée ») retire le
   /// suffixe. `null` : pas de sélecteur.
@@ -495,9 +492,6 @@ class PrintingsPanel extends StatelessWidget {
                 onZoom: onZoomPrinting == null
                     ? null
                     : () => onZoomPrinting!(v.key),
-                onHover: onHoverPrinting == null
-                    ? null
-                    : (h) => onHoverPrinting!(v.key, h),
               ),
             );
           },

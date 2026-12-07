@@ -18,7 +18,6 @@ import 'card_tile.dart';
 import 'forge_buttons.dart';
 import 'forge_segmented.dart';
 import 'key_cap.dart';
-import '../zoom_shortcuts.dart';
 
 /// Vue grande carte (FT-084, maquette refs/agrandir, planches 2·B → 2·F2) :
 /// fond `scrim` sous la barre, boîte 760 × 571 centrée entre deux flèches,
@@ -61,8 +60,6 @@ class CardZoomView extends StatelessWidget {
         : (data.canChange ? onChange : null);
     return CallbackShortcuts(
       bindings: {
-        zoomSpace: onClose,
-        const ZoomSpaceRepeat(): () {},
         const SingleActivator(LogicalKeyboardKey.arrowLeft): () => onStep(-1),
         const SingleActivator(LogicalKeyboardKey.arrowRight): () => onStep(1),
         if (data.hasBack) ...{

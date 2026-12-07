@@ -835,11 +835,9 @@ String languageAppliedMessage(PreviewUndo undo) {
 
 // --- Voir une carte en grand (FT-084, maquette refs/agrandir, approche 2) ---
 
-const String zoomTooltipLabel = 'Agrandir';
-const String zoomSpaceKey = 'Espace';
-const String zoomSemanticLabel = 'Agrandir (Espace)';
+const String zoomSemanticLabel = 'Agrandir';
 const String zoomPrintingSemanticLabel =
-    "Agrandir (Espace) — n'applique pas l'impression";
+    "Agrandir — n'applique pas l'impression";
 const String zoomCloseLabel = 'Fermer (Échap)';
 const String zoomChangeLabel = "Changer d'impression";
 const String zoomUseLabel = 'Utiliser cette impression';
