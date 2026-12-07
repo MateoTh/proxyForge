@@ -18,6 +18,7 @@ import 'card_tile.dart';
 import 'forge_buttons.dart';
 import 'forge_segmented.dart';
 import 'key_cap.dart';
+import '../zoom_shortcuts.dart';
 
 /// Vue grande carte (FT-084, maquette refs/agrandir, planches 2·B → 2·F2) :
 /// fond `scrim` sous la barre, boîte 760 × 571 centrée entre deux flèches,
@@ -60,7 +61,8 @@ class CardZoomView extends StatelessWidget {
         : (data.canChange ? onChange : null);
     return CallbackShortcuts(
       bindings: {
-        const SingleActivator(LogicalKeyboardKey.space): onClose,
+        zoomSpace: onClose,
+        const ZoomSpaceRepeat(): () {},
         const SingleActivator(LogicalKeyboardKey.arrowLeft): () => onStep(-1),
         const SingleActivator(LogicalKeyboardKey.arrowRight): () => onStep(1),
         if (data.hasBack) ...{
@@ -744,7 +746,10 @@ class _Note extends StatelessWidget {
   }
 }
 
-class _Arrow extends StatelessWidget {
+/// Flèche ‹ › de 40 px (maquette H) : repos `sf` / `hl` / `fg1`, survol
+/// `pr` avec icône blanche, désactivée `fg4` à 45 %, ombre
+/// `0 4 12 rgba(25,30,37,.18)`.
+class _Arrow extends StatefulWidget {
   const _Arrow({
     super.key,
     required this.icon,
@@ -757,30 +762,55 @@ class _Arrow extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
+  State<_Arrow> createState() => _ArrowState();
+}
+
+class _ArrowState extends State<_Arrow> {
+  bool _hover = false;
+
+  @override
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
-    final enabled = onTap != null;
+    final enabled = widget.onTap != null;
+    final hot = enabled && _hover;
     return Semantics(
       button: true,
       enabled: enabled,
-      label: label,
+      label: widget.label,
       excludeSemantics: true,
       child: MouseRegion(
         cursor: enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,
+        onEnter: (_) => setState(() => _hover = true),
+        onExit: (_) => setState(() => _hover = false),
         child: GestureDetector(
-          onTap: onTap,
+          onTap: widget.onTap,
           child: Opacity(
-            opacity: enabled ? 1 : .4,
+            opacity: enabled ? 1 : .45,
             child: Container(
               width: CardZoomView.arrowSize,
               height: CardZoomView.arrowSize,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: c.sf,
+                color: hot ? c.pr : c.sf,
                 shape: BoxShape.circle,
-                border: Border.all(color: c.hl),
+                border: Border.all(color: hot ? c.pr : c.hl),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x2E191E25),
+                    blurRadius: 12,
+                    offset: Offset(0, 4),
+                  ),
+                ],
               ),
-              child: Icon(icon, size: 20, color: c.fg1),
+              child: Icon(
+                widget.icon,
+                size: 20,
+                color: !enabled
+                    ? c.fg4
+                    : hot
+                    ? Colors.white
+                    : c.fg1,
+              ),
             ),
           ),
         ),
@@ -819,7 +849,6 @@ enum _Load { loading, loaded, failed }
 class _CardImageState extends State<_CardImage> {
   ImageStream? _stream;
   ImageStreamListener? _listener;
-  bool _listening = false;
   ImageInfo? _info;
   _Load _load = _Load.loading;
 
@@ -847,40 +876,56 @@ class _CardImageState extends State<_CardImage> {
         .thumbnailImage(url)
         .resolve(createLocalImageConfiguration(context));
     final listener = ImageStreamListener(
-      (info, _) {
-        if (!mounted) return;
-        setState(() {
+      (info, synchronousCall) {
+        if (!mounted) {
+          info.dispose();
+          return;
+        }
+        final size = Size(
+          info.image.width.toDouble(),
+          info.image.height.toDouble(),
+        );
+        void apply() {
           _info?.dispose();
           _info = info;
           _load = _Load.loaded;
-        });
-        widget.onDecoded(
-          url,
-          Size(info.image.width.toDouble(), info.image.height.toDouble()),
-        );
+        }
+
+        if (synchronousCall) {
+          // Image déjà en cache (voisine préchargée) : montrée dès cette
+          // frame, sans passer par « Chargement… ». Le parent est prévenu
+          // après la frame (on est dans son build).
+          apply();
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) widget.onDecoded(url, size);
+          });
+        } else {
+          setState(apply);
+          widget.onDecoded(url, size);
+        }
       },
       onError: (_, _) {
         if (!mounted) return;
         setState(() => _load = _Load.failed);
       },
     );
+    // Un flux déjà en erreur prévient **tous** ses auditeurs à l'abonnement,
+    // dont les `Image` de la grille qui partagent l'image, qui ne peuvent pas
+    // être reconstruites pendant ce build : l'erreur est lue à part.
+    var failed = false;
+    stream.completer?.addEphemeralErrorListener((_, _) => failed = true);
+    if (failed) {
+      _load = _Load.failed;
+      return;
+    }
     _stream = stream;
     _listener = listener;
-    // Après la frame : un flux déjà en erreur prévient tous ses auditeurs
-    // dès l'abonnement, dont les `Image` de la grille qui partagent la même
-    // image, et ceux-ci ne peuvent pas être reconstruits pendant le build.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && identical(_listener, listener)) {
-        stream.addListener(listener);
-        _listening = true;
-      }
-    });
+    stream.addListener(listener);
   }
 
   void _stop() {
     final listener = _listener;
-    if (listener != null && _listening) _stream?.removeListener(listener);
-    _listening = false;
+    if (listener != null) _stream?.removeListener(listener);
     _stream = null;
     _listener = null;
     _info?.dispose();

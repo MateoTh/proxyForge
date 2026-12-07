@@ -102,6 +102,7 @@ class CardGroupFrame extends StatelessWidget {
                       onHover: zoom == null
                           ? null
                           : (h) => zoom!.onHover(g.key, h),
+                      onSpace: zoom == null ? null : () => zoom!.onSpace(g.key),
                       focusNode: zoom?.focusNodeFor(g.key),
                     ),
                   ),

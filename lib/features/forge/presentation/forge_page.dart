@@ -56,7 +56,10 @@ class ForgePage extends StatefulWidget {
 /// FT-084 : Espace sur la page — ouvre la vue sur la tuile ou l'impression
 /// survolée, ou la ferme.
 class _ZoomKeyIntent extends Intent {
-  const _ZoomKeyIntent();
+  const _ZoomKeyIntent({this.repeat = false});
+
+  /// Répétition d'Espace maintenu : absorbée, sans effet.
+  final bool repeat;
 }
 
 class _ZoomKeyAction extends Action<_ZoomKeyIntent> {
@@ -70,7 +73,7 @@ class _ZoomKeyAction extends Action<_ZoomKeyIntent> {
 
   @override
   Object? invoke(_ZoomKeyIntent intent) {
-    run();
+    if (!intent.repeat) run();
     return null;
   }
 }
@@ -102,27 +105,71 @@ class _ForgePageState extends State<ForgePage> {
     cubit.openZoom(key);
   }
 
-  bool _zoomKeyEnabled(ForgeState state) {
-    if (state.phase != ForgePhase.preview || !zoomShortcutAllowed()) {
-      return false;
-    }
+  /// Aperçu où Espace peut agir : ni crop ni réglages par-dessus.
+  PreviewState? _zoomablePreview(ForgeState state) {
+    if (state.phase != ForgePhase.preview) return null;
     final p = state.preview;
-    if (p == null || p.crop != null || state.settingsOpen) return false;
-    return p.zoom != null ||
-        (_hoveredPrinting != null && p.open != null) ||
-        _hoveredTile != null;
+    if (p == null || p.crop != null || state.settingsOpen) return null;
+    return p;
   }
 
-  void _onZoomKey(ForgeCubit cubit, ForgeState state) {
-    final p = state.preview!;
+  /// Impression survolée encore dans la bande ouverte.
+  CardKey? _hoveredStripPrinting(PreviewState p) {
+    final key = _hoveredPrinting;
+    if (key == null || p.open == null) return null;
+    return p.zoomPrintings.any((v) => v.key == key) ? key : null;
+  }
+
+  /// Tuile survolée encore agrandissable.
+  CardKey? _hoveredZoomTile(PreviewState p) {
+    final key = _hoveredTile;
+    if (key == null) return null;
+    return p.zoomStops.contains(key) ? key : null;
+  }
+
+  bool _zoomKeyEnabled(ForgeState state) {
+    if (!zoomShortcutAllowed()) return false;
+    final p = _zoomablePreview(state);
+    if (p == null) return false;
+    return p.zoom != null ||
+        _hoveredStripPrinting(p) != null ||
+        _hoveredZoomTile(p) != null;
+  }
+
+  /// Espace : ferme la vue ; sinon ouvre l'impression survolée, la tuile
+  /// survolée, enfin la tuile focalisée [focused] (AC-4).
+  void _onZoomKey(ForgeCubit cubit, ForgeState state, {CardKey? focused}) {
+    final p = _zoomablePreview(state);
+    if (p == null) return;
     if (p.zoom != null) {
       cubit.closeZoom();
-    } else if (_hoveredPrinting case final v? when p.open != null) {
+    } else if (_hoveredStripPrinting(p) case final v?) {
       _zoomOrigin = null;
       cubit.openZoomPrinting(v);
-    } else if (_hoveredTile case final key?) {
+    } else if (_hoveredZoomTile(p) case final key?) {
       _openZoom(cubit, key);
+    } else if (focused != null && p.zoomStops.contains(focused)) {
+      _openZoom(cubit, focused);
     }
+  }
+
+  /// Nœuds de focus des tuiles disparues, libérés après la frame (quand plus
+  /// aucun `Focus` ne les porte).
+  bool _pruneScheduled = false;
+  void _schedulePrune() {
+    if (_pruneScheduled) return;
+    _pruneScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _pruneScheduled = false;
+      if (!mounted) return;
+      final gone = [
+        for (final MapEntry(:key, :value) in _tileNodes.entries)
+          if (value.context == null && key != _zoomOrigin) key,
+      ];
+      for (final key in gone) {
+        _tileNodes.remove(key)!.dispose();
+      }
+    });
   }
 
   /// À la fermeture de la vue, le focus revient sur la tuile d'origine.
@@ -152,6 +199,7 @@ class _ForgePageState extends State<ForgePage> {
             _hoveredTile = null;
           }
         },
+        onSpace: (key) => _onZoomKey(cubit, cubit.state, focused: key),
         focusNodeFor: (key) => _tileNodes.putIfAbsent(key, FocusNode.new),
       );
 
@@ -174,6 +222,7 @@ class _ForgePageState extends State<ForgePage> {
       builder: (context, state) {
         final cubit = context.read<ForgeCubit>();
         _trackZoom(state);
+        _schedulePrune();
         // FT-027 : Échap ferme le panneau superposé — Réglages d'abord (ils
         // recouvrent l'écran), puis le choix du dos, puis les impressions.
         // Le raccourci est sur la page : il reçoit la touche même quand le
@@ -185,7 +234,8 @@ class _ForgePageState extends State<ForgePage> {
           },
           child: Shortcuts(
             shortcuts: const {
-              SingleActivator(LogicalKeyboardKey.space): _ZoomKeyIntent(),
+              zoomSpace: _ZoomKeyIntent(),
+              ZoomSpaceRepeat(): _ZoomKeyIntent(repeat: true),
             },
             child: Actions(
               actions: {

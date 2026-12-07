@@ -23,6 +23,7 @@ import 'package:proxyforge/features/forge/presentation/forge_page.dart';
 import 'package:proxyforge/features/forge/presentation/formats.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_theme.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/brand.dart';
+import 'package:proxyforge/features/forge/presentation/widgets/card_zoom_view.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/corrected_image.dart';
 import 'package:proxyforge/features/forge/presentation/zoom_shortcuts.dart';
 
@@ -210,6 +211,40 @@ Future<MockForgeCubit> _pump(
 Finder _tile(PreviewCard c) => find.byKey(ValueKey('tile-${c.key.value}'));
 Finder _inView(Finder f) =>
     find.descendant(of: find.byKey(ForgeKeys.zoomView), matching: f);
+
+/// Le focus primaire est dans [f].
+bool _focusIn(Finder f) {
+  final ctx = FocusManager.instance.primaryFocus?.context;
+  return ctx != null &&
+      find
+          .descendant(
+            of: f,
+            matching: find.byElementPredicate((e) => e == ctx),
+            matchRoot: true,
+          )
+          .evaluate()
+          .isNotEmpty;
+}
+
+/// Tab jusqu'à la tuile de [c].
+Future<void> _tabTo(WidgetTester tester, PreviewCard c) async {
+  for (var i = 0; i < 40 && !_focusIn(_tile(c)); i++) {
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+  }
+  expect(_focusIn(_tile(c)), isTrue, reason: 'tuile ${c.name} focalisée');
+}
+
+/// Décode pour de bon l'image factice (partagée par toutes les URL).
+Future<void> _decodeFake(WidgetTester tester) async {
+  await tester.runAsync(
+    () => precacheImage(
+      fakeThumbnail(Uri()),
+      tester.element(find.byType(ForgePage)),
+    ),
+  );
+  await tester.pump();
+}
 
 Future<TestGesture> _hover(WidgetTester tester, Finder target) async {
   final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
@@ -436,6 +471,11 @@ void main() {
           break;
         }
       }
+      expect(
+        _focusIn(find.byKey(ForgeKeys.zoomChange)),
+        isTrue,
+        reason: 'le Tab doit atteindre « Changer d\'impression »',
+      );
       await tester.sendKeyEvent(LogicalKeyboardKey.space);
       verify(() => cubit.closeZoom()).called(1);
       verifyNever(() => cubit.changeZoomedPrinting());
@@ -789,6 +829,187 @@ void main() {
       expect(_inView(find.text('Impression 1 / 3')), findsOneWidget);
       expect(_inView(find.text('Sélectionnée')), findsOneWidget);
       expect(find.byKey(ForgeKeys.zoomUse), findsNothing);
+    });
+  });
+
+  group('FT-084 QA — corrections de fbd008b', () {
+    testWidgets('Space prefers the hovered tile over the focused one', (
+      tester,
+    ) async {
+      final cubit = await _pump(tester, _state());
+      await _tabTo(tester, _kambal);
+      await _hover(tester, _tile(_baron));
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      verify(() => cubit.openZoom(_baron.key)).called(1);
+      verifyNever(() => cubit.openZoom(_kambal.key));
+    });
+
+    testWidgets('Space on a focused tile with nothing hovered opens it', (
+      tester,
+    ) async {
+      final cubit = await _pump(tester, _state());
+      await _tabTo(tester, _baron);
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      verify(() => cubit.openZoom(_baron.key)).called(1);
+      verifyNever(() => cubit.openCard(any()));
+    });
+
+    testWidgets('a tile gone from under the pointer is not hovered anymore', (
+      tester,
+    ) async {
+      final states = StreamController<ForgeState>();
+      addTearDown(states.close);
+      final cubit = await _pump(tester, _state(), stream: states.stream);
+      // La dernière tuile : rien ne prend sa place sous le pointeur.
+      await _hover(tester, _tile(_swords));
+      final without = _state(
+        cards: [_kambal, _baron, _blind, _tolvada, _skyclave],
+      );
+      when(() => cubit.state).thenReturn(without);
+      states.add(without);
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      verifyNever(() => cubit.openZoom(any()));
+    });
+
+    testWidgets('a printing of a closed strip does not win over a tile', (
+      tester,
+    ) async {
+      final states = StreamController<ForgeState>();
+      addTearDown(states.close);
+      final strip = _state(cards: [_kambal, _swords], open: _swords.key);
+      final cubit = await _pump(tester, strip, stream: states.stream);
+      final mouse = await _hover(
+        tester,
+        find.byKey(const ValueKey('printing-sta-10')),
+      );
+      // Échap sous le pointeur, puis le panneau d'une autre carte.
+      final other = _state(cards: [_kambal, _swords], open: _kambal.key);
+      when(() => cubit.state).thenReturn(other);
+      states.add(_state(cards: [_kambal, _swords]));
+      await tester.pump();
+      states.add(other);
+      await tester.pump();
+      await mouse.moveTo(tester.getCenter(_tile(_kambal)));
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      verify(() => cubit.openZoom(_kambal.key)).called(1);
+      verifyNever(() => cubit.openZoomPrinting(any()));
+    });
+
+    testWidgets('holding Space neither toggles the view nor opens the panel', (
+      tester,
+    ) async {
+      final cubit = await _pump(tester, _state());
+      await _tabTo(tester, _baron);
+      await tester.sendKeyRepeatEvent(LogicalKeyboardKey.space);
+      await tester.sendKeyRepeatEvent(LogicalKeyboardKey.space);
+      verifyNever(() => cubit.openZoom(any()));
+      verifyNever(() => cubit.openCard(any()));
+    });
+
+    testWidgets('holding Space in the view does not close it', (tester) async {
+      final cubit = await _pump(tester, _state(zoom: _zoomOn(_kambal)));
+      await tester.sendKeyRepeatEvent(LogicalKeyboardKey.space);
+      verifyNever(() => cubit.closeZoom());
+    });
+
+    testWidgets('the focus ring and magnifier follow the keyboard only', (
+      tester,
+    ) async {
+      addTearDown(
+        () => FocusManager.instance.highlightStrategy =
+            FocusHighlightStrategy.automatic,
+      );
+      await _pump(tester, _state());
+      await _tabTo(tester, _kambal);
+      final loupe = find.byKey(ForgeKeys.cardZoom(_kambal.key));
+      expect(loupe, findsOneWidget, reason: 'focus clavier visible');
+      FocusManager.instance.highlightStrategy =
+          FocusHighlightStrategy.alwaysTouch;
+      await tester.pump();
+      expect(loupe, findsNothing, reason: 'focus après un clic : invisible');
+    });
+
+    testWidgets('Tab stays inside the view', (tester) async {
+      await _pump(tester, _state(zoom: _zoomOn(_tolvada)));
+      for (var i = 0; i < 25; i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pump();
+        expect(_focusIn(find.byKey(ForgeKeys.zoomView)), isTrue, reason: '$i');
+      }
+    });
+
+    testWidgets('loaded: the large image and the Gatherer size', (
+      tester,
+    ) async {
+      final sharp = _card(
+        'znr-39~fr',
+        'Skyclave Apparition',
+        oracle: 'OS',
+        lang: CardLanguage.fr,
+        large: [
+          CardFace(
+            side: FaceSide.front,
+            imageUrl: Uri.parse('https://gatherer/znr-39-fr.png'),
+            source: CardFace.gatherer,
+          ),
+        ],
+      );
+      await _pump(tester, _state(cards: [sharp], zoom: _zoomOn(sharp)));
+      await _decodeFake(tester);
+      await tester.pump();
+      final image = find.descendant(
+        of: find.byKey(ForgeKeys.zoomImage),
+        matching: find.byType(RawImage),
+      );
+      expect(image, findsOneWidget);
+      expect(_inView(find.text(zoomLoadingLabel)), findsNothing);
+      expect(_inView(find.text('Gatherer · 1 × 1')), findsOneWidget);
+    });
+
+    testWidgets('a preloaded neighbour shows at once, without loading', (
+      tester,
+    ) async {
+      await _pump(tester, _state(zoom: _zoomOn(_kambal)));
+      await _decodeFake(tester);
+      // Même arbre, autre état : la vue et son image sont réutilisées
+      // (didUpdateWidget), comme sur ← →. Une seule frame.
+      final next = MockForgeCubit();
+      whenListen(
+        next,
+        const Stream<ForgeState>.empty(),
+        initialState: _state(zoom: _zoomOn(_baron)),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: forgeTheme(Brightness.light),
+          home: BlocProvider<ForgeCubit>.value(
+            value: next,
+            child: const ForgePage(thumbnailImage: fakeThumbnail),
+          ),
+        ),
+      );
+      expect(_inView(find.text('Baron Bertram Graywater')), findsOneWidget);
+      expect(_inView(find.text(zoomLoadingLabel)), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byKey(ForgeKeys.zoomImage),
+          matching: find.byType(RawImage),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('print colors: the large image itself is corrected', (
+      tester,
+    ) async {
+      await _pump(tester, _state(zoom: _zoomOn(_kambal), printColors: true));
+      final view = tester.widget<CardZoomView>(find.byType(CardZoomView));
+      expect(
+        view.thumbnailImage(_kambal.large.first.imageUrl),
+        isA<CorrectedImage>(),
+      );
     });
   });
 

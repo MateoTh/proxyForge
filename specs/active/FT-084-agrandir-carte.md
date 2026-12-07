@@ -12,7 +12,7 @@ updated: 2026-12-07
 started: 2026-12-07
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P6
+phase: P5
 ---
 
 # FT-084 : Voir une carte en grand dans l'Aperçu (desktop)
@@ -152,8 +152,10 @@ de baisser sous 800 × 600, sans autre changement.
   panneau).
 - Espace n'ouvre rien quand un champ de texte a le focus : il tape une
   espace.
-- À la fermeture, le focus revient sur la tuile (ou la vignette) d'où la
-  vue a été ouverte ; tant qu'elle est ouverte, le Tab reste dans la vue.
+- À la fermeture, le focus revient sur la tuile d'où la vue a été ouverte
+  (les vignettes de la bande ne sont pas des arrêts de Tab : une vue
+  ouverte depuis la bande rend le focus à la page) ; tant qu'elle est
+  ouverte, le Tab reste dans la vue.
 
 ## Variantes de domaine
 
@@ -312,19 +314,33 @@ année, cadre.
 
 ### Mécanisme clavier (décidé)
 
-- **Espace pour ouvrir** : un `Shortcuts` / `Actions` posé autour de la
-  grille et du panneau (pas au niveau de la page, où le `CallbackShortcuts`
-  d'Échap voit aussi la decklist). L'action est désactivée quand
-  `FocusManager.instance.primaryFocus` est dans un `EditableText`. La tuile
-  survolée est remontée par `PreviewGrid` (`onHover(key?)`) dans un état de
-  la page, pas dans le Cubit.
+- **Espace pour ouvrir** : un `Shortcuts` / `Actions` posé au niveau de la
+  page (il entoure aussi la decklist) ; l'action est désactivée quand
+  `FocusManager.instance.primaryFocus` est dans un `EditableText`
+  (`zoomShortcutAllowed`), hors Aperçu, sous le crop et les réglages. La
+  tuile et l'impression survolées sont remontées par `PreviewGrid` /
+  `PrintingsPanel` (`onHover`) dans un état de la page, pas dans le Cubit,
+  et ne comptent que si elles sont encore agrandissables (`zoomStops`,
+  `zoomPrintings`) ; une tuile ou vignette démontée sous le pointeur efface
+  son survol. **Ordre** : impression survolée, tuile survolée, tuile
+  focalisée.
+- **Espace maintenu** : `zoomSpace` ne réagit qu'à l'appui
+  (`includeRepeats: false`) ; la répétition (`ZoomSpaceRepeat`) est
+  absorbée là où Espace agit (tuile, vue, page quand l'action est active).
 - **Dans la vue** : un `FocusScope` piège le Tab et **demande** le focus
   après la première frame (`autofocus` est ignoré : la page a déjà un nœud
   focalisé dans la même portée) ; ses `Shortcuts` mappent
   Espace → fermer, ← → → `zoomStep`, ↑ ↓ → `zoomFace`, Entrée → action
   principale, **au-dessus** des boutons, pour qu'Espace ne les active pas.
 - **Tuiles focalisables** : `FocusableActionDetector` (Entrée = clic,
-  Espace = vue), un arrêt de Tab par tuile.
+  Espace = `onSpace`, qui laisse la page appliquer l'ordre ci-dessus), un
+  arrêt de Tab par tuile. L'anneau et la loupe suivent le focus **visible**
+  (`onShowFocusHighlight`) : rien après un clic. Les nœuds de focus des
+  tuiles disparues sont libérés après la frame.
+- **Image grande** : abonnement immédiat, une image en cache (voisine
+  préchargée) s'affiche dès la frame sans « Chargement… » ; une erreur déjà
+  connue est lue par `addEphemeralErrorListener`, pour ne pas prévenir
+  pendant le build les `Image` qui partagent le flux.
 - **Échap** : `_onEscape` (`forge_page.dart:266`) traite `zoom` en premier.
 - **Retour du focus** : à la fermeture, le focus revient à la tuile
   d'origine (nœud gardé par la page, `TileZoomHooks.focusNodeFor`) ; les
@@ -541,7 +557,7 @@ Feature: See a card large (desktop)
 
   Scenario: AC-7 - Compare printings without applying
     Given the printings panel of Swords to Plowshares, WHO 212 selected
-    When I click the magnifier of STA 10
+    When I click the magnifier of CMR 41
     Then the view shows "Impression 2 / 3" and "Non appliquée"
     When I press the left arrow
     Then it shows "Impression 1 / 3" and "Sélectionnée" and no "Utiliser cette impression"
@@ -566,7 +582,7 @@ Feature: See a card large (desktop)
 | `printing_strip.dart` | domaine | `test/features/forge/domain/printing_strip_test.dart` (nouveau, 8 cas) | AC-2 (ordre, langue montrée) |
 | `forge_state.dart` (`PreviewCard`) | état | `test/features/forge/presentation/cubit/preview_card_test.dart` (nouveau, 8 cas) | AC-2 (huit copieurs, scan, design) |
 | `forge_cubit.dart` | cubit | `test/features/forge/presentation/cubit/forge_cubit_zoom_test.dart` (nouveau, 17 cas) | AC-2, AC-4 (navigation), AC-6, AC-7 |
-| `card_tile.dart`, `zoom_button.dart`, `card_zoom_view.dart`, `forge_page.dart`, `printing_tile.dart`, `zoom_shortcuts.dart` | widget | `test/features/forge/presentation/card_zoom_test.dart` (nouveau, 39 cas) | AC-3 → AC-7 |
+| `card_tile.dart`, `zoom_button.dart`, `card_zoom_view.dart`, `forge_page.dart`, `printing_tile.dart`, `zoom_shortcuts.dart` | widget | `test/features/forge/presentation/card_zoom_test.dart` (nouveau, 39 cas + 11 après la QA du 2026-12-07) | AC-3 → AC-7 |
 | tests FT-064 du retournement | widget | `test/features/forge/presentation/widgets/card_tile_test.dart` | adaptés en P5 à `PreviewState.flipped` (le badge appelle `toggleFace`), sans affaiblir |
 | `domain/` | pureté | `test/features/forge/domain/domain_purity_test.dart` | AC-8 |
 
@@ -687,6 +703,33 @@ quand la clé disparaît, recto après changement d'impression, Échap en
 premier, facteur 0,847 à 800 × 600, copy du contrat et copy interdite,
 huit copieurs, verso Scryfall d'un design sans verso, ordre de la bande
 partagé.
+
+Correctifs après NEEDS_WORK (2026-12-07), 11 tests ajoutés dans
+`card_zoom_test.dart`, groupe « FT-084 QA — corrections de fbd008b ».
+Lancés sur le code de `fbd008b` : **7 rouges** (survolée avant
+focalisée, tuile démontée, vignette d'une bande fermée, Espace maintenu sur
+la tuile et dans la vue, anneau au clavier seulement, voisine préchargée
+sans chargement) ; 4 verts dès `fbd008b` qui comblent des trous de preuve
+(focalisée sans survol, Tab piégé, image chargée + « Gatherer · 1 × 1 »,
+image grande corrigée). Le test « Espace ferme même si un bouton a le
+focus » vérifie désormais que le Tab atteint le bouton.
+
+1. Constat 1 : Espace de la tuile → `onSpace` → ordre de la page.
+2. Constat 2 : `onShowFocusHighlight`.
+3. Constat 3 : survol effacé au démontage + survol validé.
+4. Constat 4 : abonnement immédiat (voir « Image grande »).
+5. Constat 5 : `zoomSpace` / `ZoomSpaceRepeat`.
+6. Constat 6 : flèches repos / survol `pr` + icône blanche / désactivée
+   `fg4` à .45, ombre `0 4 12 rgba(25,30,37,.18)` ; loupe pressée avec
+   ombre interne (`BlurStyle.inner`).
+7. Constat 8 : scénario BDD, mécanisme clavier et invariant resynchronisés ;
+   `ImageInfo` libéré quand la vue est démontée ; nœuds de focus purgés.
+   Reste tel quel : `CardLanguage.fromCode(…) ?? CardLanguage.en` de la vue
+   (même règle que le Cubit, code langue venant de Scryfall).
+
+`flutter test` : `+1309 -1` (AC-7 Kill préexistant) ; `flutter analyze` :
+108 infos SDK, aucune erreur ; `dart format .` : 0 changé. En attente de
+QA.
 
 ### Tableau des verdicts QA
 

@@ -64,6 +64,13 @@ class _PrintingTileState extends State<PrintingTile> {
   bool _hover = false;
 
   @override
+  void dispose() {
+    // FT-084 : pas de survol périmé quand la bande se ferme sous le pointeur.
+    if (_hover) widget.onHover?.call(false);
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
     final v = widget.variant;

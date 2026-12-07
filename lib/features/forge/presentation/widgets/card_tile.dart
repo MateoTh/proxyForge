@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../cubit/forge_state.dart';
 import '../forge_keys.dart';
@@ -14,6 +13,7 @@ import '../../domain/models/deck_entry.dart';
 import 'design_tiles.dart';
 import 'skeleton.dart';
 import 'zoom_button.dart';
+import '../zoom_shortcuts.dart';
 
 typedef ThumbnailImage = ImageProvider Function(Uri url);
 
@@ -31,6 +31,7 @@ class TileZoomHooks {
     required this.onFlip,
     required this.onZoom,
     required this.onHover,
+    required this.onSpace,
     required this.focusNodeFor,
   });
 
@@ -38,6 +39,9 @@ class TileZoomHooks {
   final void Function(CardKey key) onFlip;
   final void Function(CardKey key) onZoom;
   final void Function(CardKey key, bool hover) onHover;
+
+  /// Espace sur la tuile focalisée : la page choisit (survolée d'abord).
+  final void Function(CardKey key) onSpace;
   final FocusNode Function(CardKey key) focusNodeFor;
 
   /// Une vignette et pas de design manquant (même règle que
@@ -64,6 +68,7 @@ class CardTile extends StatefulWidget {
     this.onFlip,
     this.onZoom,
     this.onHover,
+    this.onSpace,
     this.focusNode,
   });
 
@@ -72,9 +77,13 @@ class CardTile extends StatefulWidget {
   final bool flipped;
   final VoidCallback? onFlip;
 
-  /// FT-084 : loupe (survol ou focus) et Espace sur la tuile focalisée ;
-  /// `null` : tuile non agrandissable.
+  /// FT-084 : loupe (survol ou focus clavier) ; `null` : tuile non
+  /// agrandissable.
   final VoidCallback? onZoom;
+
+  /// FT-084 : Espace sur la tuile focalisée. La page ouvre la tuile ou
+  /// l'impression **survolée** d'abord, cette tuile sinon ; `null` : [onZoom].
+  final VoidCallback? onSpace;
 
   /// FT-084 : survol, remonté à la page pour Espace.
   final ValueChanged<bool>? onHover;
@@ -119,11 +128,21 @@ class _ZoomIntent extends Intent {
 
 class _CardTileState extends State<CardTile> {
   bool _hover = false;
+
+  /// Focus visible (clavier) : anneau et loupe ; pas après un clic.
   bool _focused = false;
 
   void _setHover(bool hover) {
     setState(() => _hover = hover);
     widget.onHover?.call(hover);
+  }
+
+  @override
+  void dispose() {
+    // `MouseRegion.onExit` ne part pas quand la tuile disparaît sous le
+    // pointeur : la page ne doit pas garder un survol périmé.
+    if (_hover) widget.onHover?.call(false);
+    super.dispose();
   }
 
   /// FT-079 : code langue après le code — `FR` ; `EN` ambre si la carte est
@@ -320,16 +339,17 @@ class _CardTileState extends State<CardTile> {
       focusNode: widget.focusNode,
       enabled: clickable || onZoom != null,
       mouseCursor: MouseCursor.defer,
-      onFocusChange: (f) => setState(() => _focused = f),
+      onShowFocusHighlight: (f) => setState(() => _focused = f),
       shortcuts: const {
-        SingleActivator(LogicalKeyboardKey.space): _ZoomIntent(),
+        zoomSpace: _ZoomIntent(),
+        ZoomSpaceRepeat(): DoNothingAndStopPropagationIntent(),
       },
       actions: {
         ActivateIntent: CallbackAction<ActivateIntent>(
           onInvoke: (_) => widget.onTap?.call(),
         ),
         _ZoomIntent: CallbackAction<_ZoomIntent>(
-          onInvoke: (_) => onZoom?.call(),
+          onInvoke: (_) => (widget.onSpace ?? onZoom)?.call(),
         ),
       },
       child: tile,
