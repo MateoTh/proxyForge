@@ -1,0 +1,603 @@
+---
+id: FT-084
+title: "Aperçu desktop : voir une carte en grand (loupe, Espace, vue grande carte, depuis la grille et la bande des impressions)"
+status: backlog
+priority: medium
+assigned_to: "Thiebault Matéo"
+assigned_agent: "claude"
+depends_on: [FT-009, FT-060, FT-064, FT-065, FT-077, FT-080, FT-082]
+evolves: "FT-009 (tuile et panneau de l'Aperçu), FT-064 (retournement de la tuile)"
+created: 2026-12-07
+updated: 2026-12-07
+started:
+completed:
+sdd_pipeline: proxyforge-sdd
+phase: P2
+---
+
+# FT-084 : Voir une carte en grand dans l'Aperçu (desktop)
+
+## Contexte
+
+Demande du 2026-12-07 : à 136 px de large, on ne lit pas la carte (texte,
+détails de l'illustration, cadre). Pour choisir entre deux impressions ou
+vérifier un design perso, il faut pouvoir la voir en grand, sans perdre le
+geste actuel (clic sur la tuile = ouvrir les impressions).
+
+Prompt : `refs/proxyforge/PROMPT-CLAUDE-DESIGN-agrandir.md`. Maquette :
+`refs/agrandir/` (export du 2026-12-07).
+
+Arbitrages de l'utilisateur du 2026-12-07 :
+
+- **Approche 2** (loupe + Espace + vue grande carte), recommandée par Claude
+  Design ; l'approche 1 (aperçu au survol) est écartée.
+- **Découpage** : FT-084 = desktop ; le mobile (appui long, plein écran,
+  loupe de la feuille, planches G1 → G5) devient **FT-085**, ouverte après la
+  clôture de FT-084.
+- **Écrans sans planche** : la vue d'un **design perso** est extrapolée de
+  2·B et de la légende « Perso · nom » de la tuile (FT-077) ; le plein écran
+  mobile en mode impressions sera extrapolé de 2·E et G3 dans FT-085.
+- **Coexistence** : FT-083 (build Windows, outillage) reste dans
+  `specs/active/` en attente des essais sous Windows. FT-084 est menée sur la
+  branche `ft/agrandir` (worktree `proxyforge-agrandir`), sans fichier commun
+  avec FT-083.
+
+Relecture adversariale du 2026-12-07 (24 points) intégrée dans cette
+version : scans Gatherer gardés dans l'état, layouts arbitrés, clavier et
+focus décrits, mesures reprises de la maquette, copieurs de `PreviewCard`
+listés, mise à l'échelle recalculée.
+
+Écart avec le script Python : aucun (pas d'Aperçu dans le script).
+
+## Objectif
+
+1. Une **loupe** sur la tuile survolée ou focalisée, et la touche **Espace**,
+   ouvrent une **vue grande carte** centrée qui montre ce qui sera imprimé,
+   avec ses infos, Recto / Verso, ← → vers la carte voisine et « Changer
+   d'impression ».
+2. La même vue depuis la **bande des impressions**, en mode « impressions » :
+   ← → d'une impression à l'autre, rien n'est appliqué avant « Utiliser
+   cette impression ».
+
+## Hiérarchie des sources
+
+| Rang | Source | Référence | Notes d'usage |
+|------|--------|-----------|---------------|
+| 1 | Spec active | `specs/active/FT-084-agrandir-carte.md` | Source de vérité exécutable |
+| 2 | Demande produit | échange du 2026-12-07, prompt `refs/proxyforge/PROMPT-CLAUDE-DESIGN-agrandir.md` | Intention + règles 1 à 6 du prompt |
+| 3 | UX / maquette | `refs/agrandir/maquette/proxyforge-agrandir.dc.html`, planches 2·A → 2·F2 et H | Figée ci-dessous |
+| 4 | Maquettes existantes | `refs/apercu/`, `refs/langue/`, `refs/designs-perso/` | Tuile, bande, légende « Perso », tokens |
+| 5 | Précédents | FT-064 (verso), FT-077 (crop en overlay d'état), FT-080 (langue par carte), FT-082 (scans Gatherer) | Mécanismes réutilisés |
+
+## Référence design canonique (si UI)
+
+Une seule référence : `refs/agrandir/maquette/proxyforge-agrandir.dc.html`,
+**planches 2·A → 2·F2 et H** (desktop). Les planches 1·* (approche 1) ne font
+pas foi ; G1 → G5 relèvent de FT-085. Le source HTML fait foi (tokens,
+dimensions, copy), pas un rendu.
+
+| Flux / écran | Breakpoint | Référence retenue | Usage autorisé |
+|--------------|------------|-------------------|----------------|
+| Grille, tuile survolée / focalisée | 960 × 680 | 2·A clair / sombre | Loupe, position, infobulle, cohabitation avec les badges |
+| Vue grande carte, carte simple | 960 × 680 | 2·B | Mise en page, infos, actions, raccourcis affichés |
+| Vue, double face | 960 × 680 | 2·C | Bascule Recto / Verso, titre de face, ligne de l'autre face |
+| Vue, dernière colonne + panneau ouvert | 960 × 680 | 2·D | Vue centrée au-dessus du panneau ; retour à l'état d'avant |
+| Vue depuis la bande | 960 × 680 | 2·E | Loupe des vignettes, mode « impressions », actions |
+| Chargement / basse définition | 960 × 680 | 2·F1, 2·F2 | États de l'image |
+| Composants | — | H clair / sombre | Dimensions, états, copy |
+| Vue d'un design perso | 960 × 680 | **extrapolée** de 2·B + légende « Perso · nom » (`refs/designs-perso/`) | Arbitrage utilisateur du 2026-12-07 |
+
+## Contrat UI / copy / responsive (si UI)
+
+| Flux / écran | Titres / copy figés | Blocs / ordre | Composants partagés | Variantes responsive | Notes |
+|--------------|---------------------|---------------|---------------------|----------------------|-------|
+| Loupe sur la tuile (2·A, H) | Infobulle **« Agrandir · Espace »** (« Espace » en pastille de touche), après 600 ms ; libellé d'accessibilité **« Agrandir (Espace) »** | bas-droite de l'image, à 3 px du bord ; à **34 px** du bord droit quand le badge basse déf. est là | `ZoomButton` (nouveau) | — | 28 × 28, radius 6, icône `max` 14. Repos : fond `sf`, bordure `hl`, icône `fg1`, ombre `0 1 3 rgba(25,30,37,.18)` ; survol : fond et bordure `pr`, icône blanche, ombre `0 2 6 rgba(25,30,37,.25)` ; pressé : `pr`, ombre interne, échelle 0,94. Visible seulement sur la tuile survolée ou focalisée. Hors de l'ordre de tabulation (au clavier, c'est Espace) |
+| Tuile focalisée | — | anneau `0 0 0 2px sf, 0 0 0 4px pr` | `CardTile` | — | Tuile atteignable au Tab (un arrêt par tuile, la loupe n'en est pas un) ; Entrée sur la tuile focalisée = clic (ouvre les impressions) ; Espace = vue grande carte |
+| Fond (2·B) | — | `--scrim` sous la barre de 38 px (`BrandBar`), jusqu'en bas | — | — | Clic sur le fond = fermer |
+| Boîte de la vue (2·B) | En-tête **« Carte {i} / {N} »** (mono 12, `fg3`) ; ✕ libellé **« Fermer (Échap) »** | boîte centrée 760 × 571, radius 12, fond `sf`, bordure `hl`, ombre `0 24 60 rgba(25,30,37,.35)`. À gauche une colonne de 420 px, fond `sf2`, bordure droite `hl`, qui centre la carte 380 × 531 radius 18 (anneau 1 px `hl`). À droite la colonne d'infos (marges 16 / 16 / 18 / 24) : en-tête, titre, ligne de l'autre face, ligne code + langue + étiquette de cadre, bascule, tableau d'infos, avertissement ; en bas l'action puis les raccourcis | `CardZoomView` (nouveau) | voir « Mise à l'échelle » | Titre 18 / 600, interlettrage −0,01 em |
+| Flèches (2·B) | libellés **« Carte précédente »** / **« Carte suivante »** ; en mode impressions **« Impression précédente »** / **« Impression suivante »** | cercles 40 px de part et d'autre de la boîte, à 24 px d'elle, sur le fond | — | — | États repos / survol / **désactivée** (H) : désactivée à la première et à la dernière (pas de boucle) |
+| Infos (2·B) | Libellés **« Impression »**, **« Langue »**, **« Artiste »**, **« Exemplaires »**, **« Image »** | Impression = nom de l'édition + année ; Langue = `CardLanguage.label` ; Artiste ; Exemplaires = `×{qty}` ; Image = voir Variantes | — | — | Une ligne sans valeur connue est masquée (artiste, année) |
+| Ligne de l'autre face (2·C) | **« Verso : {nom du verso} »** quand le recto est affiché, **« Recto : {nom du recto} »** quand c'est le verso (13, `fg3`) | sous le titre | — | — | Double face avec verso connu seulement |
+| Bascule (2·C, H) | **« Recto »** / **« Verso »** (h 32) | sous la ligne code / langue | `ForgeSegmented` existant | — | Double face avec verso connu seulement |
+| Action, mode cartes (2·B) | **« Changer d'impression »** (h 36, icône `layers`) | bas de la colonne | `ForgeSecondaryButton` existant | — | Ferme la vue et ouvre le panneau de la carte affichée. Absente si la carte n'a pas d'autres impressions connues (`oracleId == null`) |
+| Actions, mode impressions (2·E) | **« Utiliser cette impression »** (primaire) ; **« Retour aux impressions »** (secondaire) | bas de la colonne | `ForgePrimaryButton`, `ForgeSecondaryButton` | — | « Utiliser cette impression » absente quand l'impression affichée est déjà la sélectionnée |
+| Pastille d'état, mode impressions (2·E, H) | **« Sélectionnée »** (fond `prbg`, texte `prt`) / **« Non appliquée »** (fond `hl`, texte `fg2`) | à droite de l'en-tête « Impression {i} / {N} » | — | — | — |
+| Raccourcis affichés (2·B, H) | **« ← → Carte voisine »** (mode impressions : **« ← → Impression voisine »**), **« Échap Fermer »** ; double face : **« ↑ ↓ »** à côté de la bascule | sous l'action ; touches en pastille de touche (mono 11, bordure `bd`, fond `sf2`) | `KeyCap` (nouveau) | — | — |
+| Loupe dans la bande (2·E) | Infobulle **« Agrandir · Espace »** ; libellé d'accessibilité **« Agrandir (Espace) — n'applique pas l'impression »** | bas-droite de la vignette (même règle de décalage que la tuile) | `ZoomButton` | — | Le clic sur la vignette applique toujours ; le clic sur la loupe n'applique rien |
+| Chargement (2·F1) | **« Chargement de l'image HD… »** | pastille fond `tip`, texte `tipfg` 12, h 30, radius 6, avec rotor 14, centrée à 18 px du bas de la carte ; la vignette agrandie floutée 8 px derrière ; barre 3 px `pr` en bas de la carte | — | — | Infos et actions utilisables pendant le chargement |
+| Échec du chargement (H) | **« Image HD indisponible — vignette affichée »** | même pastille, sans rotor | — | — | La vignette reste affichée, nette |
+| Basse définition (2·F2) | Image = **« Scryfall · basse définition »** ; avertissement = `lowResTooltip(langue)` (« Image française en basse définition — l'upscale la compense en partie. ») | badge basse déf. `wa` en bas-droite de la carte ; avertissement sous les infos | `LowResBadge` (rendu public) | — | Image montrée telle quelle |
+| Design perso (extrapolé) | Impression = **« Perso · {nom du design} »** (`persoLabel`) ; Image = **« Design perso · {W} × {H} »** | comme 2·B | — | — | Langue, Artiste masqués ; Exemplaires gardé |
+
+### Mise à l'échelle
+
+L'ensemble flèches + boîte mesure 888 × 571 (760 + 2 × (24 + 40)). Avec 24 px
+de marge et la barre de 38 px, il tient tel quel dans une fenêtre d'au moins
+936 × 657. En dessous, **l'ensemble** est réduit d'un seul facteur
+`min(1, (largeur − 48) / 888, (hauteur − 38 − 48) / 571)`, ratio et
+disposition gardés (à 800 × 600 : facteur 0,85, carte ≈ 322 px de large). Il
+n'y a pas de taille de fenêtre minimale imposée par l'app (ni
+`MainFlutterWindow.swift`, ni `windows/runner/main.cpp`) : le facteur continue
+de baisser sous 800 × 600, sans autre changement.
+
+### Copy interdite
+
+| Libellé à proscrire | Pourquoi | Libellé retenu |
+|---------------------|----------|----------------|
+| Zoom, Loupe (comme libellé) | jargon ; « Zoom » est déjà le curseur du recadrage | Agrandir |
+| Dos | réservé au dos de carte (FT-030) | Verso |
+| Appliquer (dans la vue) | ambigu avec « Appliquer à n sur N » | Utiliser cette impression |
+| Archive mystique (étiquette de cadre) | donnée d'exemple de la maquette, pas une sortie de `frameLabel` | sortie de `frameLabel` uniquement |
+
+### Invariants de cohérence (si UI)
+
+- Le clic sur une tuile ou une vignette garde son rôle (ouvrir les
+  impressions, appliquer une impression). Le clic sur la loupe n'ouvre pas
+  le panneau et n'applique rien.
+- La vue montre **ce qui sera imprimé** : l'image d'impression de la carte
+  (png Scryfall, ou scan Gatherer, FT-082), dans la langue de la tuile, ou
+  le design perso (FT-077). Avec « couleurs d'impression » (FT-060)
+  activées, la même correction que la grille. Pas l'image upscalée (elle
+  n'existe qu'au forgeage).
+- L'image grande vient **toujours du même objet** que la vignette de la
+  tuile (même `ResolvedCard`, même `Printing`, même design) : elles ne
+  peuvent pas montrer deux impressions ou deux langues différentes.
+- Ouvrir, naviguer et fermer ne changent ni la decklist, ni la sélection,
+  ni le panneau ouvert, ni le défilement de la grille. Seule exception : la
+  face affichée (changer de face dans la vue retourne aussi la tuile, 2·C).
+  Seuls « Changer d'impression » et « Utiliser cette impression » agissent.
+- La face affichée est partagée entre la tuile et la vue (pivot de FT-064) ;
+  changer d'impression remet au recto (comme FT-064).
+- Échap ferme la vue **avant** tout le reste (crop, réglages, dos,
+  panneau).
+- Espace n'ouvre rien quand un champ de texte a le focus : il tape une
+  espace.
+- À la fermeture, le focus revient sur la tuile (ou la vignette) d'où la
+  vue a été ouverte ; tant qu'elle est ouverte, le Tab reste dans la vue.
+
+## Variantes de domaine
+
+| Entité | Champ / enum | Valeur | Comportement décidé | Preuve (test) |
+|--------|--------------|--------|---------------------|---------------|
+| Layout Scryfall | une seule image (`normal`, `split`, `flip`, `adventure`, `aftermath`, `saga`, `class`, `meld`, `leveler`…) | `image_uris` à la racine | une image grande (png > large) ; titre = `name` entier (« Fire // Ice » reste entier) ; pas de bascule | AC-1 |
+| Layout Scryfall | deux images (`transform` dont les batailles, `modal_dfc`, `double_faced_token`, `reversible_card`) | `card_faces[0..1].image_uris` (règle `_twoSided` de `FaceExtractor`) | recto = face 0, verso = face 1, png > large ; titres = `card_faces[i].name` | AC-1 |
+| Layout Scryfall | `reversible_card` | `oracle_id` absent à la racine | agrandissable (il a des images) ; « Changer d'impression » absente comme sur la tuile aujourd'hui | AC-1, AC-3 |
+| Objet Scryfall | `artist` | racine, ou par face (`card_faces[i].artist`) | artiste de la face affichée, sinon celui de la racine ; absent → ligne masquée | AC-1 |
+| Objet Scryfall | `set_name`, `released_at` | présents / absents | `set_name` absent → code d'édition en majuscules (règle de `Printing`) ; `released_at` absent → `releaseYear = null`, année masquée (le tri de `Printing` garde son repli 1993) | AC-1 |
+| Objet Scryfall | `frame_effects`, `border_color`, `promo` | — | portés par `ResolvedCard` et `PreviewCard` pour que `frameLabel` serve aussi en mode cartes | AC-1, AC-2 |
+| Nom affiché | carte hors anglais | `printedName` | **titre = `name` anglais**, comme la tuile (2·F2) ; le nom imprimé n'est pas montré | AC-5 |
+| Double face | verso connu ? | `backLargeUrl == null` (faces sans image propre) | pas de bascule ni de ligne de l'autre face (comme le badge inerte de FT-064) | AC-5 |
+| Source de l'image | Scryfall | URL `/png/` ou `/large/` | Image = « Scryfall png · 745 × 1040 » ou « Scryfall large · 672 × 936 » (dimensions **nominales** Scryfall, affichées dès l'ouverture) | AC-5 |
+| Source de l'image | Gatherer (FT-082) | clé dans `PreviewState.sharp` | image = `Scan.front` / `Scan.back`, gardés dans l'état ; Image = « Gatherer » puis « Gatherer · W × H » une fois l'image décodée ; pas de badge ni d'avertissement basse déf. | AC-2, AC-5 |
+| Source de l'image | design perso | `design != null` | recto = `frontPath` ; verso = `backPath`, sinon le verso Scryfall (règle de `withDesign`) ; Image = « Design perso · W × H » (`Design.size`) pour une face du design, ligne Scryfall pour un verso Scryfall ; pas de badge basse déf. (priorité design > Gatherer > Scryfall) | AC-5 |
+| `PreviewCard` | `lowRes` | `true`, source Scryfall | Image = « Scryfall · basse définition » + badge + avertissement | AC-5 |
+| `PreviewCard` | `fallback` (FT-080) | carte restée en anglais | Langue = « Anglais » ; la raison existante `fallbackReason` en note sous les infos | AC-5 |
+| `PreviewCard` | `thumbnailUrl` | `null` (carte introuvable) | pas de loupe, sautée par la navigation | AC-3, AC-4 |
+| `PreviewCard` | `missingDesign` | `true` | pas de loupe, sautée par la navigation | AC-3, AC-4 |
+| Carte répartie (FT-065) | groupes | n ≥ 2 | **un arrêt par tuile** (par groupe) ; Exemplaires = `×n` du groupe ; N = nombre de tuiles agrandissables | AC-4 |
+| Mode de la vue | `ZoomMode` | `cards` | ← → sur les tuiles agrandissables de la grille, dans l'ordre de `PreviewGrid.items` | AC-4 |
+| Mode de la vue | `ZoomMode` | `printings` | ← → sur les impressions de la bande, **dans son ordre** (fonction pure partagée avec la bande), designs exclus ; image dans la langue que montre la bande (règle `shownLanguage` extraite en fonction pure) | AC-7 |
+| Mode impressions | carte sur design perso | aucune variante `isCurrent` | toutes « Non appliquée » ; « Utiliser cette impression » = même effet qu'un clic sur la vignette (le design est retiré) | AC-7 |
+| Mode impressions | carte répartie | `applyTo` < total | « Utiliser cette impression » = même effet qu'un clic sur la vignette, avec le compteur « Appliquer à » réglé dans le panneau | AC-7 |
+| Clés de carte | reconstruction (langue, fusion, `_rebuildCards`) | clé de la vue disparue | la vue se ferme ; `flipped` ne garde que les clés encore présentes | AC-2 |
+| Jetons | `TokenTile`, panneau des dos | — | hors périmètre (aucune loupe) | — |
+
+## Persistance / offline
+
+| Flux | Stockage | Succès | Échec | Notes |
+|------|----------|--------|-------|-------|
+| Image grande | cache image Flutter (comme les vignettes) | — | Scryfall ou Gatherer injoignable → « Image HD indisponible — vignette affichée » | pas de cache disque ; les images voisines (← →) sont préchargées (`precacheImage`) |
+| Scans Gatherer | `PreviewState.scans` (`Map<String, Scan>`, clé `sharpKey`) | gardés avec le repère `sharp` | — | en mémoire seulement, comme `sharp` aujourd'hui |
+
+## Critères d'acceptation
+
+- [ ] AC-1 Domaine : `ResolvedCard` et `Printing` portent l'image grande
+      (recto, et verso pour les layouts à deux images ; png sinon large),
+      les noms de face, l'artiste par face, `setName`, `releaseYear`,
+      `frameEffects`, `promo` (`borderColor` existe déjà) ; fixtures `test/fixtures/scryfall/` :
+      carte simple, `modal_dfc.json`, `transform.json`, `split.json`,
+      `adventure.json` (nom entier, une image), `reversible_card.json`, carte sans `artist` ni `released_at`.
+- [ ] AC-2 Cubit / état : `PreviewCard` porte ces champs dans **ses huit
+      copieurs** (`sharpened`, `withQty`, `withExplicitLang`, `onOwnLine`,
+      `mergedWith`, `withDesign`, `withoutDesign` — qui retrouve l'image
+      Scryfall via `printLargeUrl` —, `withPrinting`), chacun tiré du même
+      objet que la vignette ; `_checkScan` garde `Scan` dans
+      `PreviewState.scans` et la carte nette montre le scan ;
+      `PreviewState.flipped` + `toggleFace(key)`, remis au recto par un
+      changement d'impression ; `PreviewState.zoom` (`ZoomSession`) avec
+      `openZoom`, `openZoomPrinting`, `zoomStep(±1)`, `zoomFace`,
+      `closeZoom`, `useZoomedPrinting` ; la vue se ferme si sa clé disparaît ;
+      `zoom` n'entre jamais dans l'instantané d'annulation (`PreviewUndo`).
+- [ ] AC-3 Loupe : au survol ou au focus d'une tuile agrandissable, la loupe
+      apparaît (3 px, ou 34 px avec le badge basse déf.) ; clic → vue sur
+      cette carte et la face que montre la tuile, panneau inchangé ;
+      infobulle après 600 ms ; pas de loupe sans vignette ni sur un design
+      manquant.
+- [ ] AC-4 Clavier, focus, navigation : Espace ouvre la vue sur la tuile
+      survolée, sinon la tuile focalisée, sinon rien ; il n'ouvre rien quand
+      le focus est dans un champ de texte. Dans la vue : Espace, Échap, clic
+      sur le fond, ✕ ferment (Espace ferme même si un bouton de la vue a le
+      focus) ; ← → passent à la tuile voisine, flèches désactivées aux bouts ;
+      ↑ ↓ changent de face (double face) ; Entrée = « Changer d'impression ».
+      Échap ferme la vue avant le crop, les réglages, le dos et le panneau.
+      Tab reste dans la vue ; à la fermeture le focus revient sur la tuile
+      d'origine.
+- [ ] AC-5 Contenu : en-tête « Carte i / N », titre, ligne de l'autre face,
+      code, langue, étiquette de cadre, infos selon les variantes (Scryfall,
+      Gatherer, design perso, basse définition, restée en anglais) ;
+      chargement (vignette floutée, barre, pastille) puis image ; échec ;
+      correction de couleurs quand elle est active ; mise à l'échelle sous
+      936 × 657.
+- [ ] AC-6 Sans effet de bord : ouvrir, naviguer, fermer laissent decklist,
+      sélection, panneau ouvert et défilement inchangés ; changer de face
+      dans la vue retourne la tuile ; « Changer d'impression » ferme et ouvre
+      le panneau de la carte affichée (qui peut être une autre que celle
+      d'ouverture).
+- [ ] AC-7 Depuis la bande : loupe sur chaque vignette d'impression
+      survolée, et Espace sur la vignette survolée ; vue en mode impressions
+      (« Impression i / N », pastille « Sélectionnée » / « Non appliquée ») ;
+      ← → entre impressions dans l'ordre de la bande, sans rien appliquer ;
+      « Utiliser cette impression » (ou Entrée) = fermer la vue puis
+      `selectVariant` ; « Retour aux impressions » ferme ; le panneau reste
+      ouvert dans tous les cas.
+- [ ] AC-8 Pureté : `domain/` sans Flutter / `dart:io` / `http`.
+
+## Cible de convergence
+
+### Architecture cible
+
+```
+domain/
+  face_extractor.dart            règle png > large et _twoSided exposées
+  scryfall_card_mapper.dart      + noms et artistes de face, setName, releaseYear,
+                                 frameEffects, promo, images grandes
+  models/resolved_card.dart      + les mêmes champs (faces[].imageUrl déjà là)
+  models/printing.dart           + imageUrl, backImageUrl, faceNames, faceArtists,
+                                 releaseYear
+  printing_strip.dart            ordre de la bande + langue montrée — fonctions pures
+                                 extraites de printings_panel.dart (nouveau)
+presentation/
+  cubit/forge_state.dart         PreviewCard + largeUrl, backLargeUrl, printLargeUrl,
+                                 printBackLargeUrl, faceNames, faceArtists, setName,
+                                 releaseYear, frameEffects, promo ;
+                                 PreviewState + scans, flipped, zoom (ZoomSession)
+  cubit/forge_cubit.dart         openZoom, openZoomPrinting, zoomStep, zoomFace,
+                                 closeZoom, useZoomedPrinting, toggleFace ;
+                                 _checkScan garde le Scan
+  widgets/zoom_button.dart       ZoomButton (nouveau)
+  widgets/key_cap.dart           KeyCap, pastille de touche (nouveau)
+  widgets/card_zoom_view.dart    CardZoomView : boîte, infos, actions, états image,
+                                 mise à l'échelle (nouveau)
+  widgets/card_tile.dart         loupe, Focus, face lue dans l'état, LowResBadge public
+  widgets/card_group_frame.dart  idem pour les groupes
+  widgets/printing_tile.dart     loupe
+  widgets/printings_panel.dart   ordre / langue via printing_strip.dart
+  widgets/preview_grid.dart      tuile survolée remontée à la page
+  forge_page.dart                overlay de la vue (comme le crop), Shortcuts
+                                 (Espace, flèches, Entrée), Échap en tête
+  theme/forge_icons.dart         + max, layers, chevLeft, chevRight, spin
+  formats.dart, forge_keys.dart  copy et clés
+```
+
+### Mécanisme clavier (décidé)
+
+- **Espace pour ouvrir** : un `Shortcuts` / `Actions` posé autour de la
+  grille et du panneau (pas au niveau de la page, où le `CallbackShortcuts`
+  d'Échap voit aussi la decklist). L'action est désactivée quand
+  `FocusManager.instance.primaryFocus` est dans un `EditableText`. La tuile
+  survolée est remontée par `PreviewGrid` (`onHover(key?)`) dans un état de
+  la page, pas dans le Cubit.
+- **Dans la vue** : un `FocusScope` piège le Tab ; ses `Shortcuts` mappent
+  Espace → fermer, ← → → `zoomStep`, ↑ ↓ → `zoomFace`, Entrée → action
+  principale, **au-dessus** des boutons, pour qu'Espace ne les active pas.
+- **Tuiles focalisables** : `FocusableActionDetector` (Entrée = clic,
+  Espace = vue), un arrêt de Tab par tuile.
+- **Échap** : `_onEscape` (`forge_page.dart:266`) traite `zoom` en premier.
+
+### Reliquats / dépréciations
+
+- `CardTile._flipped` disparaît au profit de `PreviewState.flipped`
+  (`MobileCardTile` garde son état local jusqu'à FT-085).
+- Ordre de la bande et règle `shownLanguage` sortent de
+  `printings_panel.dart` vers `domain/printing_strip.dart`.
+
+## Spécification technique
+
+### Fichiers impactés
+
+| AC | Couche | Fichier | Action |
+|----|--------|---------|--------|
+| 1 | domaine | `face_extractor.dart`, `scryfall_card_mapper.dart`, `models/resolved_card.dart`, `models/printing.dart` | images grandes, faces, artiste, édition, année, cadre |
+| 2 | domaine + présentation | `printing_strip.dart`, `cubit/forge_state.dart`, `cubit/forge_cubit.dart` | propagation, `scans`, `flipped`, `zoom` |
+| 3, 4, 5, 6 | présentation | `widgets/zoom_button.dart`, `widgets/key_cap.dart`, `widgets/card_zoom_view.dart`, `widgets/card_tile.dart`, `widgets/card_group_frame.dart`, `widgets/preview_grid.dart`, `forge_page.dart`, `theme/forge_icons.dart`, `formats.dart`, `forge_keys.dart` | loupe, vue, clavier |
+| 7 | présentation | `widgets/printing_tile.dart`, `widgets/printings_panel.dart` | loupe de la bande, mode impressions |
+
+## Précédents réutilisés
+
+| Mécanisme | Précédent (fichier:lignes) | Réutilisé tel quel / étendu / aucun |
+|-----------|----------------------------|--------------------------------------|
+| Overlay modal dessiné depuis l'état (scrim + centre) | `forge_page.dart:180-211` (crop FT-077, réglages) | tel quel |
+| Échap par priorité | `forge_page.dart:72-77`, `_onEscape` `:266-276` | étendu (la vue d'abord) |
+| Choix png > large, deux faces | `face_extractor.dart:24-53` | exposé, réutilisé par `Printing` |
+| Lecture des champs d'une impression | `printing.dart:40-113` (`setName`, `artist`, `releasedAt`, `frameEffects`, `promo`) | étendu à `ResolvedCard` |
+| Scans Gatherer de l'Aperçu | `forge_cubit.dart:1760-1789` (`_checkScan`, `sharp`) | étendu (le `Scan` est gardé) |
+| Retournement | `card_tile.dart:73-80` (FT-064) | remplacé par l'état partagé |
+| Ordre de la bande, langue montrée | `printings_panel.dart:358-389`, `:480-491` | extrait en fonctions pures |
+| Badge basse déf. | `card_tile.dart:162-170`, `printing_tile.dart:141-165` | tel quel, rendu public |
+| Correction de couleurs | `corrected_image.dart`, `forge_page.dart:309-318` | même fournisseur que la grille |
+| Segmenté | `widgets/forge_segmented.dart` | tel quel |
+| Script Python | `refs/proxyforge/proxyforge.py` | aucun |
+
+## Scénarios BDD de cadrage
+
+### Couche domaine
+
+```gherkin
+Feature: Large image and printing details
+
+  Scenario: AC-1 - A simple card exposes its large image and details
+    Given the Scryfall object of a simple card
+    Then the large image is the png URL
+    And artist, set name, release year, frame effects and promo are read
+
+  Scenario: AC-1 - A double-faced card exposes both faces
+    Given the Scryfall object modal_dfc.json
+    Then the front and back large images are the png of each face
+    And the face names and artists are read per face
+
+  Scenario: AC-1 - A split card keeps one image and its full name
+    Given the Scryfall object split.json
+    Then there is one large image and no back
+    And the face title is the full "A // B" name
+
+  Scenario: AC-1 - A reversible card is two-sided without root oracle id
+    Given the Scryfall object reversible_card.json
+    Then the front and back large images are read
+
+  Scenario: AC-1 - Missing artist and release date stay unknown
+    Given a Scryfall object without artist nor released_at
+    Then artist is null and release year is null
+
+  Scenario: AC-2 - The printing strip order is shared
+    Given variants with a current one, a carried one and others
+    Then the strip order is current, carried, separator, others
+```
+
+### Couche présentation (Cubit)
+
+```gherkin
+Feature: Zoom session
+
+  Scenario: AC-2 - Copiers keep the large image with the thumbnail
+    Given a preview card with a large image
+    When it goes through each of the eight copiers
+    Then its large image comes from the same object as its thumbnail
+    And withoutDesign restores the Scryfall large image
+
+  Scenario: AC-2 - A sharpened card shows the Gatherer scan
+    Given a French low definition card and a Gatherer scan
+    When the scan is checked
+    Then the card's large image is the scan front and lowRes is false
+
+  Scenario: AC-2 - The zoom closes when its card disappears
+    Given the zoom open on a card
+    When the preferred language changes and the card key changes
+    Then the zoom is closed
+
+  Scenario: AC-2 - Undo never reopens the zoom
+    Given the zoom open in printings mode on a split card
+    When I use a printing that merges two groups and then undo
+    Then the zoom is closed
+
+  Scenario: AC-4 - Navigation skips cards without image and stops at the ends
+    Given cards A, B without thumbnail, C
+    When I open the zoom on A and step forward
+    Then the zoom shows C
+    When I step forward
+    Then it still shows C
+```
+
+### Couche présentation (widgets)
+
+```gherkin
+Feature: See a card large (desktop)
+
+  Scenario: AC-3 - The magnifier opens the large view without opening the panel
+    Given the preview grid with Kambal
+    When I hover the Kambal tile and click its magnifier
+    Then the large view shows "Carte 1 / N" and "Kambal, Profiteering Mayor"
+    And the printings panel is closed
+
+  Scenario: AC-3 - The magnifier moves left of the low definition badge
+    Given a low definition card
+    When I hover its tile
+    Then the magnifier is 34 px from the right edge
+
+  Scenario: AC-3 - No magnifier on a card without image
+    Given a card without thumbnail
+    When I hover its tile
+    Then no magnifier is shown
+
+  Scenario: AC-4 - Space opens on the hovered tile, arrows navigate, Escape closes
+    Given the preview grid
+    When I hover the first tile and press Space
+    Then the large view shows "Carte 1 / N"
+    When I press the right arrow
+    Then it shows "Carte 2 / N"
+    When I press Escape
+    Then the large view is closed and focus is on the first tile
+
+  Scenario: AC-4 - Space opens on the focused tile
+    Given the first tile has keyboard focus and no tile is hovered
+    When I press Space
+    Then the large view shows "Carte 1 / N"
+
+  Scenario: AC-4 - Space in the decklist types a space
+    Given the decklist field has focus
+    When I press Space
+    Then no large view opens
+
+  Scenario: AC-4 - Space closes even when a button of the view has focus
+    Given the large view with focus on "Changer d'impression"
+    When I press Space
+    Then the large view is closed and the printings panel is closed
+
+  Scenario: AC-4 - Escape closes the view before the panel
+    Given the printings panel is open and the large view is open
+    When I press Escape
+    Then the large view is closed and the panel is still open
+
+  Scenario: AC-4 - Arrows are disabled at the ends
+    Given the large view on the last card
+    Then "Carte suivante" is disabled
+
+  Scenario: AC-5 - Double-faced card, back shown
+    Given Invasion of Tolvada, its tile flipped to the back
+    When I open the large view
+    Then the title is "The Broken Sky" and "Recto : Invasion of Tolvada" is shown
+    When I press the up arrow
+    Then "Verso : The Broken Sky" is shown
+
+  Scenario: AC-5 - Low definition image
+    Given Skyclave Apparition in French with a low definition Scryfall image
+    When I open the large view
+    Then Image reads "Scryfall · basse définition" and the low definition warning is shown
+
+  Scenario: AC-5 - Gatherer scan
+    Given Skyclave Apparition in French sharpened by a Gatherer scan
+    When I open the large view
+    Then Image starts with "Gatherer" and no low definition warning is shown
+
+  Scenario: AC-5 - Custom design
+    Given a card on the design "Mon Kambal"
+    When I open the large view
+    Then Impression reads "Perso · Mon Kambal" and Image reads "Design perso · 744 × 1039"
+
+  Scenario: AC-5 - Loading then failure
+    Given the large image never loads
+    When I open the large view
+    Then "Chargement de l'image HD…" is shown
+    When the image fails
+    Then "Image HD indisponible — vignette affichée" is shown
+
+  Scenario: AC-5 - Small window
+    Given a window of 800 × 600
+    When I open the large view
+    Then the view is scaled by 0.85
+
+  Scenario: AC-6 - Nothing changes when browsing
+    Given the printings panel open on Swords to Plowshares and the grid scrolled
+    When I open the large view on another card, step twice and close it
+    Then the decklist, the selection, the open panel and the scroll offset are unchanged
+
+  Scenario: AC-6 - Flipping in the view flips the tile
+    Given the large view on Invasion of Tolvada, front shown
+    When I choose "Verso" and close the view
+    Then the tile shows the back
+
+  Scenario: AC-6 - Change printing from the view
+    Given the large view opened on Kambal and stepped to Baron Bertram Graywater
+    When I click "Changer d'impression"
+    Then the large view is closed and the printings panel is open on Baron Bertram Graywater
+
+  Scenario: AC-7 - Compare printings without applying
+    Given the printings panel of Swords to Plowshares, WHO 212 selected
+    When I click the magnifier of STA 10
+    Then the view shows "Impression 2 / 3" and "Non appliquée"
+    When I press the left arrow
+    Then it shows "Impression 1 / 3" and "Sélectionnée" and no "Utiliser cette impression"
+    And the decklist still reads WHO 212
+
+  Scenario: AC-7 - Use a printing from the view
+    Given the view on STA 10 in printings mode
+    When I click "Utiliser cette impression"
+    Then the view is closed, STA 10 is selected and the panel is still open
+
+  Scenario: AC-7 - Back to the printings
+    Given the view on STA 10 in printings mode
+    When I click "Retour aux impressions"
+    Then the view is closed, WHO 212 is still selected and the panel is still open
+```
+
+## Tests requis
+
+| Fichier lib impacté | Couche de test | Fichier de test | Cas minimum |
+|---------------------|----------------|-----------------|-------------|
+| `scryfall_card_mapper.dart`, `face_extractor.dart` | domaine | `test/features/forge/domain/scryfall_card_mapper_test.dart`, `face_extractor_test.dart` | AC-1 |
+| `printing.dart` | domaine | `test/features/forge/domain/printing_catalog_test.dart` | AC-1 |
+| `printing_strip.dart` | domaine | `test/features/forge/domain/printing_strip_test.dart` (nouveau) | AC-2 (ordre, langue montrée) |
+| `forge_state.dart` | cubit | `test/features/forge/presentation/cubit/preview_card_test.dart` (nouveau) | AC-2 (huit copieurs) |
+| `forge_cubit.dart` | cubit | `test/features/forge/presentation/cubit/forge_cubit_zoom_test.dart` (nouveau) | AC-2, AC-4 (navigation), AC-7 (`useZoomedPrinting`) |
+| `card_tile.dart`, `zoom_button.dart` | widget | `test/features/forge/presentation/widgets/card_tile_test.dart` | AC-3 |
+| `card_zoom_view.dart`, `forge_page.dart`, `printing_tile.dart` | widget | `test/features/forge/presentation/card_zoom_test.dart` (nouveau) | AC-4, AC-5, AC-6, AC-7 |
+| tests FT-064 du retournement | widget | `card_tile_test.dart` | adaptés à `PreviewState.flipped`, sans affaiblir |
+| `domain/` | pureté | `test/features/forge/domain/domain_purity_test.dart` | AC-8 |
+
+## Matrice AC → BDD → unitaires → code → preuves
+
+| AC | Contrat UI | Scénarios BDD | Tests unitaires | Code | Preuves |
+|----|------------|---------------|-----------------|------|---------|
+| 1 | — | Large image and printing details | mapper, printing | domaine | `flutter test` |
+| 2 | — | strip order, Zoom session | `printing_strip_test`, `preview_card_test`, `forge_cubit_zoom_test` | domaine, state, cubit | idem |
+| 3 | Loupe sur la tuile | magnifier opens / moves / absent | `card_tile_test` | `card_tile`, `zoom_button` | idem |
+| 4 | Raccourcis, mécanisme clavier | Space / Escape / ends | `forge_cubit_zoom_test`, `card_zoom_test` | `forge_page`, cubit | idem |
+| 5 | Boîte, infos, états, mise à l'échelle | Double-faced / Low def / Gatherer / design / loading / small window | `card_zoom_test` | `card_zoom_view` | idem + essai réel |
+| 6 | Invariants | Nothing changes / Flipping / Change printing | `card_zoom_test` | `card_zoom_view`, cubit | idem |
+| 7 | Mode impressions | Compare / Use / Back | `forge_cubit_zoom_test`, `card_zoom_test` | `printing_tile`, `printings_panel`, cubit | idem |
+| 8 | — | — | `domain_purity_test` | — | `flutter analyze` |
+
+## Journal de pivot
+
+| Date | Décision abandonnée | Nouvelle décision | Impacts resynchronisés |
+|------|---------------------|-------------------|------------------------|
+| 2026-12-07 | Approche 1 (aperçu au survol) de la maquette | Approche 2 (loupe + Espace + vue), arbitrage utilisateur | planches 1·* sans valeur de référence |
+| 2026-12-07 | Desktop et mobile dans une même spec | FT-084 desktop, FT-085 mobile, arbitrage utilisateur | G1 → G5 renvoyées à FT-085 |
+| 2026-12-07 | FT-064 : retournement **local** à la tuile, hors Cubit | Face affichée dans `PreviewState.flipped`, pour que la vue et la tuile restent d'accord (2·C) ; toujours sans effet sur decklist ni PDF | `card_tile.dart`, `card_group_frame.dart`, tests FT-064 |
+| 2026-12-07 | FT-082 : l'Aperçu ne garde que le repère `sharp`, l'URL du scan est jetée | Le `Scan` est gardé (`PreviewState.scans`) pour que la vue montre le scan imprimé | `forge_cubit.dart` `_checkScan`, `forge_state.dart` |
+| 2026-12-07 | Vue d'un design perso sans planche | Extrapolée de 2·B + légende « Perso » (arbitrage utilisateur) | contrat UI, ligne « Design perso » |
+
+## Registre des dettes
+
+| Dette | Preuve de substitution | Plan de retour | Levée le |
+|-------|------------------------|----------------|----------|
+| Correction de couleurs (FT-060) faite pixel par pixel dans l'isolate UI (`corrected_image.dart:29-48`) : ≈ 3 Mo par png à chaque ← → | essai réel couleurs activées, mesurer le temps d'affichage | si une image met plus de 150 ms, décoder et corriger hors de l'isolate UI (spec à part) | |
+
+## Validation finale / preuves
+
+- [ ] `dart format .`
+- [ ] `flutter analyze`
+- [ ] `flutter test`
+- [ ] Design canonique figé : `refs/agrandir/` (approche 2, planches 2·A → 2·F2, H)
+- [ ] Essai réel desktop : Kambal, Invasion of Tolvada (verso), Swords to Plowshares (bande), Skyclave Apparition `[fr]` (basse déf. puis Gatherer), un design perso, couleurs d'impression activées, fenêtre 800 × 600
+- [ ] QA exécutée
+
+### Tableau des verdicts QA
+
+| Date | Verdict | Points bloquants | HEAD attesté |
+|------|---------|------------------|--------------|
+
+## Hors scope
+
+- **Mobile** (FT-085) : appui long, aide « appui long » persistée, plein
+  écran (balayage, pincer-zoomer, double tap, pagination), loupe de la
+  feuille, mode impressions extrapolé, geste retour. Points relevés pour
+  FT-085 : conflits de gestes (balayage de page / fermeture / déplacement
+  zoomé / tap pour retourner / double tap), indicateur à points pour
+  82 cartes, encart basse déf. sans le lien « Imprimer en anglais »,
+  `PopScope`.
+- Approche 1 (aperçu au survol) et l'option « Espace maintenu = aperçu tant
+  que la touche est enfoncée ».
+- Agrandir un jeton, un dos de carte ou un design dans la bande des
+  impressions.
+- Zoom à l'intérieur de la vue desktop.
+- Navigation au clavier dans la grille avec les flèches (seul le Tab
+  atteint les tuiles).
+- Comparaison côte à côte, aperçu de la planche, image upscalée.
+- Taille minimale de fenêtre (n'existe pas aujourd'hui).
+
+## Artefacts temporaires
+
+- `refs/agrandir/` : maquette canonique, **reste** après la clôture (sert
+  aussi à FT-085).
+- `refs/proxyforge/PROMPT-CLAUDE-DESIGN-agrandir.md` : référence permanente.
+- `plans/agrandir/` : gitignored, jamais source de vérité.
