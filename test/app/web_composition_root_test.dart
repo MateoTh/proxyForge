@@ -81,8 +81,8 @@ void main() {
 
     expect(root.cubit.state.settings.outputDir, '/out');
     expect(root.cubit.state.settings.skipUpscale, isTrue);
-    // FT-087 : A3, sans recto-verso.
-    expect(root.cubit.state.settings.print.paper, PaperSize.a3);
+    // FT-087 : A4, sans recto-verso.
+    expect(root.cubit.state.settings.print.paper, PaperSize.a4);
     expect(root.cubit.state.settings.print.duplex, Duplex.off);
   });
 

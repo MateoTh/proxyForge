@@ -15,7 +15,7 @@ void main() {
         desktopInitialSettings('/out').copyWith(skipUpscale: true),
       );
       expect(webInitialSettings().print.duplex, Duplex.off);
-      expect(webInitialSettings().print.paper, PaperSize.a3);
+      expect(webInitialSettings().print.paper, PaperSize.a4);
     },
   );
 
