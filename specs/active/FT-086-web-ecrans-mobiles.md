@@ -1,7 +1,7 @@
 ---
 id: FT-086
 title: "Web étroit — les écrans mobiles dans le navigateur d'un téléphone"
-status: backlog
+status: in_progress
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -9,10 +9,10 @@ depends_on: [EN-005, FT-044, FT-046, FT-047, FT-049]
 evolves: "EN-005"
 created: 2026-12-08
 updated: 2026-12-08
-started:
+started: 2026-12-08
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P3
 ---
 
 # FT-086 : Web étroit — les écrans mobiles dans le navigateur d'un téléphone
@@ -212,7 +212,7 @@ EN-005 (`/support/`, IndexedDB).
 
 | AC | Couche | Fichier | Action |
 |----|--------|---------|--------|
-| AC-1 | App | `lib/app/web_layout_switch.dart` | Nouveau |
+| AC-1 | App | `lib/app/web_layout_switch.dart`, `lib/app/web_home.dart` | Nouveaux |
 | AC-1, AC-2 | App | `lib/main.dart` | Branche web : `WebLayoutSwitch` |
 | AC-2 | Présentation | `lib/features/forge/presentation/mobile/mobile_forge_page.dart` | Paramètre `isWeb` (défaut `kIsWeb`), transmis au Terminé avec `onDownloadPdf: cubit.downloadPdfs` |
 | AC-3 | Présentation | `lib/features/forge/presentation/mobile/screens/mobile_done_screen.dart` | `isWeb`, `onDownloadPdf`, libellés et icône |
@@ -221,6 +221,65 @@ EN-005 (`/support/`, IndexedDB).
 | AC-4 | Data web | `lib/features/forge/data/web/web_page_renderer.dart` | Nouveau |
 | — | Docs | `agents/architecture/overview.md`, README (section web) | Mention du web étroit |
 | — | Spec | `specs/active/EN-005-socle-web.md` | Hors scope « Navigateurs de téléphone » → renvoi vers FT-086 |
+
+### API figée (P3)
+
+```dart
+// lib/app/web_layout_switch.dart
+const double webNarrowBreakpoint = 720;
+
+class WebLayoutSwitch extends StatelessWidget {
+  const WebLayoutSwitch({
+    super.key,
+    required this.wide,
+    required this.narrow,
+    this.breakpoint = webNarrowBreakpoint,
+  });
+  final Widget wide;
+  final Widget narrow;
+  final double breakpoint; // largeur < breakpoint → narrow
+}
+
+// lib/app/web_home.dart — accueil web, extrait de main.dart pour être testé
+Widget webHome(VirtualFiles files);
+// = WebLayoutSwitch(
+//     wide: DroppedFileScope(
+//       resolve: webDropResolver(files),
+//       child: ForgePage(thumbnailImage: webThumbnail(files)),
+//     ),
+//     narrow: MobileForgePage(
+//       thumbnailImage: webThumbnail(files),
+//       pageRenderer: WebPageRenderer(files),
+//       isWeb: true,
+//     ),
+//   )
+
+// lib/features/forge/data/web/web_page_renderer.dart
+class WebPageRenderer implements PageRenderer {
+  WebPageRenderer(this._files);
+  @override
+  Future<Uint8List> render(PrintPlan plan, int page, {required int widthPx});
+  // PNG ; image absente → VirtualFileNotFound
+}
+
+// MobileForgePage : nouveau paramètre
+final bool isWeb; // défaut kIsWeb ; transmis au Terminé
+
+// MobileDoneScreen : nouveaux paramètres
+final bool isWeb;                  // défaut kIsWeb
+final VoidCallback onDownloadPdf;  // requis ; appelé à la place d'onSharePdf si isWeb
+
+// mobile_formats.dart
+const String downloadPdfLabel = 'Télécharger le PDF';
+const String downloadPdfsLabel = 'Télécharger les PDF';
+
+// ForgeCubit
+Future<void> downloadPdfs(); // FileRevealer.reveal sur chaque PDF à pages, dans l'ordre
+```
+
+- Le bouton du Terminé garde la clé `MobileKeys.sharePdfButton` dans les deux
+  cas : les tests existants de FT-046 la visent.
+- `main.dart`, branche web : `home: webHome(web.files)`.
 
 ## Précédents réutilisés
 
@@ -260,12 +319,13 @@ Feature: WebLayoutSwitch
 Feature: MobileForgePage on the web
 
   Scenario: AC-2 - No way back to a home screen
-    Given MobileForgePage with onHome null
+    Given the web home 400 px wide
     Then the Repos top bar has no back chevron
 
-  Scenario: AC-2 - Preview thumbnails come from the injected provider
-    Given MobileForgePage with a thumbnailImage spy, preview open
-    Then every card tile image comes from the spy
+  Scenario: AC-2 - The narrow page is wired for the web
+    Given the web home 400 px wide and a design image in VirtualFiles
+    Then MobileForgePage has isWeb true, no onHome and a WebPageRenderer
+    And its thumbnail for the design's file: URL is the stored MemoryImage
 
 Feature: MobileDoneScreen on the web
 
@@ -336,18 +396,17 @@ Feature: WebPageRenderer
 
 | Fichier lib impacté | Couche de test | Fichier de test | Cas minimum |
 |---------------------|----------------|-----------------|-------------|
-| `web_layout_switch.dart`, `main.dart` (accueil web extrait en fonction testable) | Widget | `test/app/web_layout_test.dart` | 4 scénarios AC-1 |
-| `mobile_forge_page.dart` | Widget | `test/features/forge/presentation/mobile/mobile_web_test.dart` | 2 scénarios AC-2 |
+| `web_layout_switch.dart`, `web_home.dart`, `main.dart` | Widget | `test/app/web_layout_test.dart` | AC-1 : seuil, 400 / 1200 / 720 / 719 px, accueil étroit et large, redimensionnement ; AC-2 : câblage de la page étroite (vignettes, rendu, `isWeb`, pas d'Accueil) |
 | `mobile_done_screen.dart`, `mobile_formats.dart` | Widget | `test/features/forge/presentation/mobile/mobile_web_test.dart` | 5 scénarios AC-3 |
-| `forge_cubit.dart` | Cubit | `test/features/forge/presentation/cubit/forge_cubit_download_test.dart` | 3 scénarios AC-3 |
-| `web_page_renderer.dart` | Data (VM, `tester.runAsync`) | `test/features/forge/data/web/web_page_renderer_test.dart` | 2 scénarios AC-4 |
+| `forge_cubit.dart` | Cubit | `test/features/forge/presentation/cubit/forge_cubit_download_test.dart` | 3 scénarios AC-3 + partageur jamais appelé |
+| `web_page_renderer.dart` | Data (VM, `tester.runAsync`) | `test/features/forge/data/web/web_page_renderer_test.dart` | 2 scénarios AC-4 (13 points comparés à `renderPageBytes`, tolérance 8 par canal) + type |
 
 ## Matrice AC → BDD → unitaires → code → preuves
 
 | AC | Contrat UI | Scénarios BDD | Tests unitaires | Code | Preuves |
 |----|------------|---------------|-----------------|------|---------|
 | AC-1 | Choix de l'interface | WebLayoutSwitch (4) | — | `web_layout_switch.dart`, `main.dart` | `web_layout_test.dart` |
-| AC-2 | Repos web étroit | MobileForgePage on the web (2) | — | `mobile_forge_page.dart` | `mobile_web_test.dart` |
+| AC-2 | Repos web étroit | MobileForgePage on the web (2) | — | `web_home.dart`, `mobile_forge_page.dart` | `web_layout_test.dart` |
 | AC-3 | Terminé web étroit | MobileDoneScreen on the web (5) | downloadPdfs (3) | `mobile_done_screen.dart`, `mobile_formats.dart`, `forge_cubit.dart` | `mobile_web_test.dart`, `forge_cubit_download_test.dart` |
 | AC-4 | — | WebPageRenderer (2) | — | `web_page_renderer.dart` | `web_page_renderer_test.dart` |
 | AC-5 | — | — | Suites existantes | — | Sorties collées |
