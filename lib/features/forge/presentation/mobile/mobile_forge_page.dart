@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../domain/models/print_settings.dart';
 import '../../domain/ports/page_renderer.dart';
 import '../cubit/forge_cubit.dart';
 import '../cubit/forge_state.dart';
@@ -76,6 +77,8 @@ class MobileForgePage extends StatelessWidget {
         onClearBack: cubit.clearBackImage,
         onClearCache: cubit.clearCache,
         onCalibrate: cubit.buildCalibrationSheet,
+        // FT-087 : sur le web, le recto-verso s'active en bord court.
+        duplexOn: isWeb ? Duplex.shortEdge : Duplex.longEdge,
       );
     }
     switch (state.phase) {

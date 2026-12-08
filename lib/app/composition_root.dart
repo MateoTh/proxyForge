@@ -29,12 +29,12 @@ import '../features/forge/data/temp_workspace.dart';
 import '../features/forge/domain/bundled_engine.dart';
 import '../features/forge/domain/face_extractor.dart';
 import '../features/forge/domain/forge_orchestrator.dart';
-import '../features/forge/domain/models/forge_settings.dart';
 import '../features/forge/domain/models/host_os.dart';
 import '../features/forge/domain/scryfall_resolver.dart';
 import '../features/forge/domain/scryfall_token_resolver.dart';
 import '../features/forge/domain/engine_detector.dart';
 import '../features/forge/presentation/cubit/forge_cubit.dart';
+import 'desktop_defaults.dart';
 
 /// Câblage des ports : tout est réel (FT-001 … FT-007).
 Future<ForgeCubit> buildForgeCubit() async {
@@ -134,8 +134,9 @@ Future<ForgeCubit> buildForgeCubit() async {
       directory: Directory(p.join(cacheRoot.path, 'backs')),
       bundle: rootBundle,
     ),
-    initialSettings: ForgeSettings(
-      outputDir: p.join(documents.path, 'proxyforge'),
+    // FT-087 : A3, sans recto-verso.
+    initialSettings: desktopInitialSettings(
+      p.join(documents.path, 'proxyforge'),
     ),
   );
 }

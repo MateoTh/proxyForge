@@ -36,6 +36,7 @@ class MobileSettingsScreen extends StatefulWidget {
     required this.onClearCache,
     required this.onCalibrate,
     this.onPreferredLanguage,
+    this.duplexOn = Duplex.longEdge,
   });
 
   /// FT-079 : « Langue préférée ».
@@ -55,6 +56,10 @@ class MobileSettingsScreen extends StatefulWidget {
 
   /// FT-057 : écrit puis partage la planche de calibrage.
   final VoidCallback onCalibrate;
+
+  /// Valeur émise quand on active l'interrupteur « Recto-verso » : bord long
+  /// sur mobile (FT-050), bord court sur le web (FT-087).
+  final Duplex duplexOn;
 
   @override
   State<MobileSettingsScreen> createState() => _MobileSettingsScreenState();
@@ -265,7 +270,7 @@ class _MobileSettingsScreenState extends State<MobileSettingsScreen> {
                 label: duplexRowLabel,
                 value: duplexOn,
                 onChanged: (on) =>
-                    widget.onDuplex(on ? Duplex.longEdge : Duplex.off),
+                    widget.onDuplex(on ? widget.duplexOn : Duplex.off),
               ),
               // FT-055 : le sens du retournement n'a de sens qu'en
               // recto-verso ; sans lui, la rangée disparaît.
