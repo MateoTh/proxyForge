@@ -1,7 +1,7 @@
 ---
 id: FT-087
 title: "Défauts d'impression du web et du desktop — A4, sans recto-verso, bord court à l'activation"
-status: in_progress
+status: done
 priority: medium
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-050"
 created: 2026-12-08
 updated: 2026-12-08
 started: 2026-12-08
-completed:
+completed: 2026-12-08
 sdd_pipeline: proxyforge-sdd
-phase: P3
+phase: P7
 ---
 
 # FT-087 : Défauts d'impression du web et du desktop
@@ -132,6 +132,7 @@ Feature: Default print settings
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
+| 2026-12-08 | **GO** — 5/5 AC après correction A4 (`8cd735a`) : format 0 changé (429), analyze 111 infos SDK, `flutter test` +1404 (seul échec : « AC-7 - Kill », instable connu, hors branche), builds web et macOS OK ; essai web en première visite : « PDF · A4 », « Recto-verso : Désactivé » | Aucun | `8cd735a` |
 | 2026-12-08 | **GO** — 5/5 AC (pipeline allégé) | Aucun. Desktop vérifié par le test de `desktopInitialSettings` et la lecture de `composition_root.dart` (pas de premier lancement réel : les réglages du poste existent déjà) | voir le commit [QA] |
 
 ## Hors scope
