@@ -12,7 +12,7 @@ updated: 2026-12-08
 started: 2026-12-08
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P3
 ---
 
 # FT-088 : Web — plus d'avertissement d'upscale

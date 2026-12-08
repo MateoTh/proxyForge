@@ -8,6 +8,12 @@ import 'package:mocktail/mocktail.dart';
 import 'package:proxyforge/app/web_drop_resolver.dart';
 import 'package:proxyforge/app/web_thumbnail.dart';
 import 'package:proxyforge/features/forge/data/web/virtual_files.dart';
+import 'package:proxyforge/features/forge/domain/models/engine_status.dart';
+import 'package:proxyforge/features/forge/domain/models/print_plan.dart';
+import 'package:proxyforge/features/forge/domain/models/decklist_parse_result.dart';
+import 'package:proxyforge/features/forge/domain/pipeline/forge_event.dart';
+import 'package:proxyforge/features/forge/presentation/widgets/engine_indicator.dart';
+import 'package:proxyforge/features/forge/presentation/widgets/warnings_panel.dart';
 import 'package:proxyforge/features/forge/domain/models/pdf_document.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
@@ -363,6 +369,143 @@ void main() {
         () => h.revealer.reveal('/out/deck-test-recto-verso.pdf'),
         () => h.revealer.reveal('/out/deck-test-recto.pdf'),
       ]);
+    });
+  });
+
+  group('FT-088 — plus d\'avertissement d\'upscale sur le web', () {
+    Future<ForgeCubit> pumpPage(
+      WidgetTester tester, {
+      required bool isWeb,
+      ForgeState Function(ForgeState)? state,
+    }) async {
+      tester.view.physicalSize = _windowSize;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final cubit = ForgeHarness().build();
+      addTearDown(cubit.close);
+      await cubit.start();
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: forgeTheme(Brightness.light),
+          home: BlocProvider<ForgeCubit>.value(
+            value: cubit,
+            child: ForgePage(isWeb: isWeb),
+          ),
+        ),
+      );
+      cubit.emit(
+        (state ?? (s) => s)(
+          cubit.state.copyWith(engine: const EngineUnavailable()),
+        ),
+      );
+      await tester.pump();
+      return cubit;
+    }
+
+    testWidgets('AC-1 - The engine indicator is hidden on the web', (
+      tester,
+    ) async {
+      await pumpPage(tester, isWeb: true);
+
+      expect(find.byType(EngineIndicator), findsNothing);
+      expect(find.text(engineUnavailableLabel), findsNothing);
+      expect(find.text('Continuer sans upscale'), findsNothing);
+    });
+
+    testWidgets('AC-1 - The desktop keeps the engine indicator', (
+      tester,
+    ) async {
+      await pumpPage(tester, isWeb: false);
+
+      expect(find.text(engineUnavailableLabel), findsOneWidget);
+    });
+
+    const pdfOnly = ForgeOutcome(
+      pdfs: [
+        PdfOutcome(
+          path: '/out/deck.pdf',
+          pageCount: 2,
+          bytes: 1000,
+          paper: 'A4',
+          duplexPages: 0,
+        ),
+      ],
+    );
+    const notFound = NotFoundCard(name: 'Slaughter Specialist');
+
+    for (final isWeb in [true, false]) {
+      testWidgets('AC-2 - Only the upscale warning (isWeb: $isWeb)', (
+        tester,
+      ) async {
+        await pumpPage(
+          tester,
+          isWeb: isWeb,
+          state: (s) => s.copyWith(
+            phase: ForgePhase.done,
+            outcome: pdfOnly,
+            warnings: const ForgeWarnings(
+              upscaleSkipped: UpscaleSkipReason.skippedByUser,
+            ),
+          ),
+        );
+
+        expect(
+          find.byType(WarningsPanel),
+          isWeb ? findsNothing : findsOneWidget,
+        );
+      });
+    }
+
+    testWidgets('AC-2 - Other warnings stay, without the upscale one', (
+      tester,
+    ) async {
+      await pumpPage(
+        tester,
+        isWeb: true,
+        state: (s) => s.copyWith(
+          phase: ForgePhase.done,
+          outcome: pdfOnly,
+          warnings: const ForgeWarnings(
+            notFound: [notFound],
+            upscaleSkipped: UpscaleSkipReason.skippedByUser,
+          ),
+        ),
+      );
+
+      final panel = tester.widget<WarningsPanel>(find.byType(WarningsPanel));
+      expect(panel.warnings.count, 1);
+      expect(panel.warnings.upscaleSkipped, isNull);
+      expect(find.text('Upscale ignoré'), findsNothing);
+    });
+
+    test('AC-2 - withoutUpscale keeps everything else', () {
+      const w = ForgeWarnings(
+        unrecognized: [UnrecognizedLine(lineNumber: 1, raw: 'Deck')],
+        notFound: [notFound],
+        sheetFill: SheetFill(
+          cards: 17,
+          perSheet: 18,
+          sheets: 1,
+          free: 1,
+          paper: 'A4',
+        ),
+        upscaleSkipped: UpscaleSkipReason.failed,
+      );
+
+      expect(
+        w.withoutUpscale,
+        const ForgeWarnings(
+          unrecognized: [UnrecognizedLine(lineNumber: 1, raw: 'Deck')],
+          notFound: [notFound],
+          sheetFill: SheetFill(
+            cards: 17,
+            perSheet: 18,
+            sheets: 1,
+            free: 1,
+            paper: 'A4',
+          ),
+        ),
+      );
     });
   });
 }
