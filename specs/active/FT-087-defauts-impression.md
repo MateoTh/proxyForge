@@ -1,7 +1,7 @@
 ---
 id: FT-087
-title: "Défauts d'impression du web et du desktop — A3, sans recto-verso, bord court à l'activation"
-status: done
+title: "Défauts d'impression du web et du desktop — A4, sans recto-verso, bord court à l'activation"
+status: in_progress
 priority: medium
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-050"
 created: 2026-12-08
 updated: 2026-12-08
 started: 2026-12-08
-completed: 2026-12-08
+completed:
 sdd_pipeline: proxyforge-sdd
-phase: P7
+phase: P2
 ---
 
 # FT-087 : Défauts d'impression du web et du desktop
@@ -32,19 +32,19 @@ shortEdge }`, FT-055). Arbitrage de l'utilisateur :
 - portée : **web et desktop**. Le mobile natif ne change pas (A4, recto-verso
   désactivé, activation en bord long : FT-050).
 
-A3 est déjà le papier par défaut (`PrintSettings.paper`).
+A3 est le papier par défaut du domaine (`PrintSettings.paper`). **Correction de l'utilisateur (2026-12-08, après la clôture) : le défaut est A4**, pas A3 — voir le journal de pivot.
 
 ## Objectif
 
 Une première visite du web, ou un premier lancement du desktop, part de
-**A3, sans recto-verso**. Les réglages déjà enregistrés ne changent pas.
+**A4, sans recto-verso**. Les réglages déjà enregistrés ne changent pas.
 
 ## Variantes de domaine
 
 | Racine | Papier | Recto-verso par défaut | Interrupteur mobile activé |
 |--------|--------|------------------------|----------------------------|
-| Desktop | A3 | `off` (était `longEdge`) | — (contrôle segmenté à trois valeurs, inchangé) |
-| Web | A3 | `off` (était `longEdge`) | `shortEdge` (était `longEdge`) |
+| Desktop | A4 (était A3) | `off` (était `longEdge`) | — (contrôle segmenté à trois valeurs, inchangé) |
+| Web | A4 (était A3) | `off` (était `longEdge`) | `shortEdge` (était `longEdge`) |
 | Mobile natif | A4 | `off` (inchangé) | `longEdge` (inchangé) |
 
 `PrintSettings()` garde `duplex: Duplex.longEdge` : le défaut du domaine ne
@@ -55,7 +55,7 @@ défauts, comme `mobileInitialSettings` (EN-001).
 
 - [x] **AC-1 — Desktop.** `desktopInitialSettings(String outputDir)`
   (`lib/app/desktop_defaults.dart`) rend `ForgeSettings(outputDir: outputDir,
-  print: PrintSettings(paper: PaperSize.a3, duplex: Duplex.off))`.
+  print: PrintSettings(paper: PaperSize.a4, duplex: Duplex.off))`.
   `composition_root.dart` l'utilise. Le reste reste aux défauts desktop.
 - [x] **AC-2 — Web.** `webInitialSettings()` rend les défauts desktop dans
   `/out`, sans upscale :
@@ -77,10 +77,10 @@ défauts, comme `mobileInitialSettings` (EN-001).
 ```gherkin
 Feature: Default print settings
 
-  Scenario: AC-1 - Desktop starts in A3 without duplex
+  Scenario: AC-1 - Desktop starts in A4 without duplex
     Given desktopInitialSettings("/docs/proxyforge")
     Then the output dir is "/docs/proxyforge"
-    And the paper is A3 and duplex is off
+    And the paper is A4 and duplex is off
     And upscale is not skipped and the output is the PDF
 
   Scenario: AC-2 - Web defaults are the desktop ones, in /out, without upscale
@@ -116,6 +116,7 @@ Feature: Default print settings
 
 | Date | Décision | Impacts |
 |------|----------|---------|
+| 2026-12-08 | Correction de l'utilisateur après la clôture : papier par défaut **A4** au lieu d'A3 (web et desktop) | `desktopInitialSettings` et donc `webInitialSettings` ; tests d'AC-1, AC-2 et de la première visite web mis à jour ; `PrintSettings()` reste en A3 (domaine, calibrage) ; le mobile natif était déjà en A4 |
 | 2026-12-08 | Défauts portés par les racines, pas par `PrintSettings` | Domaine, codec et calibrage inchangés ; un test d'EN-005 AC-6 change d'attente (web = défauts desktop) |
 
 ## Validation finale
