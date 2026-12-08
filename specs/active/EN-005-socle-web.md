@@ -351,7 +351,7 @@ régression desktop ni mobile.
   - Le desktop est inchangé : « Révéler dans l’Explorateur » sous Windows,
     « Révéler dans le Finder » ailleurs, « Révéler » dans le bandeau.
 
-- [ ] **AC-9 — Publication GitHub Pages.**
+- [x] **AC-9 — Publication GitHub Pages.**
   - **Workflow** `.github/workflows/web-pages.yml` :
     - déclencheur `workflow_dispatch` **seul**, lancé depuis `main`
       (l'environnement `github-pages` n'accepte que la branche par défaut) ;
@@ -689,7 +689,7 @@ Types MIME : `.pdf` → `application/pdf`, `.zip` → `application/zip`,
 - [x] `flutter build web --release --no-web-resources-cdn` et `flutter build macos`
 - [x] Essai de bout en bout dans Chrome (AC-10)
 - [x] `agents/architecture/overview.md` : section Web ; README : section web
-- [ ] Publication GitHub Pages (AC-9), après accord
+- [x] Publication GitHub Pages (AC-9), après accord
 
 ### Preuves P5 (2026-12-08, arbre de travail, en attente de QA)
 
@@ -729,6 +729,7 @@ Types MIME : `.pdf` → `application/pdf`, `.zip` → `application/zip`,
 
 | Date | Verdict | Notes |
 |------|---------|-------|
+| 2026-12-08 | **GO** (11/11 AC) — AC-9 prouvé sur `bd48651` | Accord de l'utilisateur (« Oui, publier ») : `en/socle-web` avancé sur `main` (9c680d6 → bd48651) et poussé ; Pages réglé par l'utilisateur sur « GitHub Actions » ; run `workflow_dispatch` 48130821998 sur `main` vert (build 1 min 31 s, deploy 17 s). Site https://mateoth.github.io/proxyForge/ : `index.html`, `main.dart.js`, `canvaskit.wasm`, JetBrains Mono et manifeste en 200, `<base href="/proxyForge/">`, titre et description conformes. Essai sur le site publié (panneau étroit, écrans mobiles) : 2 cartes forgées, `decklist.pdf` 2 pages A3 recto-verso, vignettes rendues, « Télécharger le PDF » ; hôtes contactés : `mateoth.github.io`, `api.scryfall.com`, `cards.scryfall.io` ; aucune requête en erreur |
 | 2026-12-08 | **GO** (10/11 AC) — HEAD `19b7fcb` ; format 0 changé (427 fichiers) ; `flutter analyze` 111 infos, toutes `deprecated_member_use` du SDK ; `flutter test` +1401 (un premier passage : `process_upscale_runner_test` « AC-7 - Kill » en échec, test instable connu, fichier et SUT intouchés par la branche, vert seul et au passage suivant) ; Chrome +1 ; `flutter build web` et `flutter build macos` OK | Constats 1 à 3 et mineurs corrigés (`19b7fcb`, +11 tests) ; essai : Terminé desktop à deux PDF, « Télécharger » → `decklist-recto-verso.pdf` puis `decklist-recto.pdf`. **AC-9 non prouvé** : run du workflow et adresse servie attendent l'accord de publication (fusion dans `main`, push, Pages en « GitHub Actions »). Couverture partielle acceptée : branche web de `main()` et Blob réel prouvés par l'essai seul (AC-2, AC-5) ; branchement de `ClearingPipeline` vérifié à la lecture. Plusieurs onglets et Firefox / Safari : hors scope consigné |
 | 2026-12-08 | **NEEDS_WORK** — HEAD `b42c9fd` ; `dart format` 0 changé, `flutter analyze` 111 infos SDK, `flutter test` +1390, Chrome +1 | Revue adverse indépendante. Bloquants : (1) IndexedDB refusée (données de site bloquées, poste verrouillé) → `VirtualFiles.open` lève, page blanche ; (2) échec de `put` → `storePicked` lève, choix d'image sans effet ni erreur gérée (contredit AC-3 « chaque appelant le traite ») ; (3) Terminé desktop à deux PDF sans ZIP (défaut web) : « Télécharger » ne télécharge que le premier. Mineurs : `onblocked` puis `onsuccess` complète deux fois ; table des fichiers (`data/web/clearing_pipeline.dart`, fichiers absents) et AC-2 non resynchronisés après FT-086 ; pas de section Contrat UI pour la copy « Télécharger ». Notés : plusieurs onglets écrasent `/support/` (dernier écrit gagne) ; Firefox et Safari non essayés |
 
