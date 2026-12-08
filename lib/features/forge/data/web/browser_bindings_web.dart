@@ -75,14 +75,18 @@ class IndexedDbBlobs implements PersistentBlobs {
       if (!db.objectStoreNames.contains(store)) db.createObjectStore(store);
     }).toJS;
     request.onsuccess = ((JSAny _) {
-      completer.complete(request.result! as _IdbDatabase);
+      if (!completer.isCompleted) {
+        completer.complete(request.result! as _IdbDatabase);
+      }
     }).toJS;
     request.onerror = ((JSAny _) {
-      completer.completeError(StateError('IndexedDB : ${request.error}'));
+      if (!completer.isCompleted) {
+        completer.completeError(StateError('IndexedDB : ${request.error}'));
+      }
     }).toJS;
-    request.onblocked = ((JSAny _) {
-      completer.completeError(StateError('IndexedDB bloquée'));
-    }).toJS;
+    // QA EN-005 : `blocked` n'est pas un échec — un autre onglet garde une
+    // ancienne version ouverte ; `success` ou `error` suit. Rien à faire.
+    request.onblocked = ((JSAny _) {}).toJS;
     return completer.future;
   }();
 

@@ -122,4 +122,63 @@ void main() {
       },
     );
   });
+
+  group('QA EN-005 (constat 3) — downloadOutputs', () {
+    blocTest<ForgeCubit, ForgeState>(
+      'QA - The ZIP, then each PDF with pages, are revealed in order',
+      build: () => h.build(),
+      act: (c) async {
+        await c.start();
+        c.pasteText(deck);
+        c.setOutput(OutputKind.both);
+        await c.forge();
+        h.pipeline
+          ..emit(
+            const ZipCompleted(
+              path: '/out/decklist.zip',
+              fileCount: 3,
+              bytes: 3000,
+            ),
+          )
+          ..emit(
+            const PdfCompleted(
+              documents: [
+                PdfResult(
+                  path: '/out/decklist-recto-verso.pdf',
+                  pageCount: 0,
+                  bytes: 0,
+                  duplexPages: 0,
+                  kind: PdfDocumentKind.duplex,
+                ),
+                PdfResult(
+                  path: '/out/decklist-recto.pdf',
+                  pageCount: 2,
+                  bytes: 800,
+                  duplexPages: 0,
+                  kind: PdfDocumentKind.simplex,
+                ),
+              ],
+            ),
+          );
+        await c.downloadOutputs();
+      },
+      verify: (_) {
+        verifyInOrder([
+          () => h.revealer.reveal('/out/decklist.zip'),
+          () => h.revealer.reveal('/out/decklist-recto.pdf'),
+        ]);
+        verifyNever(() => h.revealer.reveal('/out/decklist-recto-verso.pdf'));
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'QA - Nothing produced, nothing revealed',
+      build: () => h.build(),
+      act: (c) async {
+        await c.start();
+        await c.downloadOutputs();
+      },
+      verify: (_) => verifyNever(() => h.revealer.reveal(any())),
+    );
+  });
 }

@@ -5,6 +5,7 @@ import '../features/forge/data/json_settings_store.dart';
 import '../features/forge/data/http_scryfall_gateway.dart';
 import '../features/forge/data/scryfall_image_downloader.dart';
 import '../features/forge/data/unsupported_upscale.dart';
+import '../features/forge/data/web/best_effort_blobs.dart';
 import '../features/forge/data/web/browser_bindings.dart';
 import '../features/forge/data/web/browser_file_revealer.dart';
 import '../features/forge/data/web/clearing_pipeline.dart';
@@ -45,7 +46,9 @@ Future<WebRoot> buildWebForgeCubit({
   http.Client? client,
   AssetBundle? bundle,
 }) async {
-  final files = await VirtualFiles.open(browser.blobs);
+  // QA EN-005 : persistance au mieux — sans IndexedDB, l'app démarre quand
+  // même, le temps de la visite.
+  final files = await VirtualFiles.open(BestEffortBlobs(browser.blobs));
   final http.Client net = client ?? http.Client();
   final settingsStore = EnforcedSettingsStore(
     WebSettingsStore(files),

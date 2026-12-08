@@ -21,6 +21,7 @@ class SuccessBanner extends StatelessWidget {
     required this.outputDir,
     required this.decklist,
     required this.onReveal,
+    this.onDownloadAll,
     required this.onRevealZip,
     required this.onRevealPdf,
     required this.onOpenPdf,
@@ -39,6 +40,10 @@ class SuccessBanner extends StatelessWidget {
   /// (FT-009) : c'est elle que « Copier la decklist actualisée » copie.
   final String decklist;
   final VoidCallback onReveal;
+
+  /// Web (QA EN-005) : le primaire à plusieurs fichiers télécharge tout —
+  /// un seul fichier révélé ne suffirait pas ; `null` : [onReveal].
+  final VoidCallback? onDownloadAll;
   final VoidCallback onRevealZip;
   final VoidCallback onRevealPdf;
   final VoidCallback onOpenPdf;
@@ -277,10 +282,11 @@ class SuccessBanner extends StatelessWidget {
               spacing: 8,
               children: [
                 ForgePrimaryButton(
+                  key: ForgeKeys.revealAll,
                   label: revealLabel(Theme.of(context).platform, isWeb: isWeb),
                   icon: ForgeIcons.folder,
                   horizontalPadding: 16,
-                  onPressed: onReveal,
+                  onPressed: isWeb ? (onDownloadAll ?? onReveal) : onReveal,
                 ),
                 _newDecklistButton(),
               ],

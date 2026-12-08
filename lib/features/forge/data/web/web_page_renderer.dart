@@ -30,7 +30,10 @@ class WebPageRenderer implements PageRenderer {
     final heightPx = (g.pageHeight * scale).round();
     int px(double mm) => (mm * scale).round();
 
+    // L'enregistrement est toujours terminé, même si une image manque
+    // (sinon l'enregistreur CanvasKit fuit).
     final recorder = ui.PictureRecorder();
+    ui.Picture? picture;
     final canvas = ui.Canvas(recorder)
       ..drawRect(
         ui.Rect.fromLTWH(0, 0, widthPx.toDouble(), heightPx.toDouble()),
@@ -96,9 +99,8 @@ class WebPageRenderer implements PageRenderer {
           canvas.drawImageRect(image, src, dst, paint);
         }
       }
-      final picture = recorder.endRecording();
+      picture = recorder.endRecording();
       final out = await picture.toImage(widthPx, heightPx);
-      picture.dispose();
       try {
         final data = await out.toByteData(format: ui.ImageByteFormat.png);
         if (data == null) throw StateError('vignette non encodée');
@@ -107,6 +109,7 @@ class WebPageRenderer implements PageRenderer {
         out.dispose();
       }
     } finally {
+      (picture ?? recorder.endRecording()).dispose();
       for (final image in decoded.values) {
         image.dispose();
       }

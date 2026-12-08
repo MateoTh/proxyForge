@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:proxyforge/app/web_composition_root.dart';
+import 'package:proxyforge/features/forge/data/web/web_pickers.dart';
 import 'package:proxyforge/features/forge/domain/models/engine_status.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
@@ -80,5 +81,40 @@ void main() {
 
     expect(root.cubit.state.settings.outputDir, '/out');
     expect(root.cubit.state.settings.skipUpscale, isTrue);
+  });
+
+  test(
+    'QA - A refused IndexedDB still starts the app with web defaults',
+    () async {
+      final blobs = MemoryBlobs()..failLoad = true;
+
+      final root = await buildWebForgeCubit(
+        browser: fakeBindings(blobs: blobs),
+        client: offline,
+      );
+      addTearDown(root.cubit.close);
+      await root.cubit.start();
+
+      expect(root.cubit.state.settings.outputDir, '/out');
+      expect(root.cubit.state.settings.skipUpscale, isTrue);
+      // Les écritures restent en mémoire pour la visite, sans lever.
+      await root.files.write('/support/settings.json', Uint8List(3));
+      expect(root.files.exists('/support/settings.json'), isTrue);
+      expect(blobs.puts, 0);
+    },
+  );
+
+  test('QA - A failed write does not fail the caller (picked image)', () async {
+    final blobs = MemoryBlobs()..failWrites = true;
+
+    final root = await buildWebForgeCubit(
+      browser: fakeBindings(blobs: blobs),
+      client: offline,
+    );
+    addTearDown(root.cubit.close);
+
+    final path = await storePicked(root.files, 'dos.png', Uint8List(4));
+
+    expect(root.files.exists(path), isTrue);
   });
 }

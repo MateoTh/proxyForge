@@ -419,6 +419,7 @@ Feature: WebPageRenderer
 | 2026-12-08 | EN-005 : navigateurs de téléphone hors scope, interface desktop partout | Écrans mobiles sous 720 px, choix réévalué au redimensionnement | EN-005 Hors scope renvoie vers FT-086 |
 | 2026-12-08 | Retour à la ligne de la rangée « Échelle · Modèle · Réglages… » | Écarté par l'utilisateur : la page desktop reste à l'étroit sur téléphone | — |
 | 2026-12-08 | Feuille de partage du navigateur (Web Share API) au Terminé | Téléchargement, comme le reste du web (EN-005) | Libellés « Télécharger… » ; Web Share possible plus tard |
+| 2026-12-08 | QA : `WebPageRenderer` laissait l'enregistrement ouvert si une image manquait | `endRecording()` et `dispose()` dans un `finally` | — |
 | 2026-12-08 | `ImagePageRenderer` (`dart:io`, isolate) ou `renderPageBytes` sur le fil principal | Rendu `dart:ui` : décodage par le navigateur, pas de saccade de plusieurs secondes par page | Géométrie vérifiée contre `renderPageBytes` |
 
 ## Registre des dettes
@@ -427,6 +428,7 @@ Feature: WebPageRenderer
 |-------|------------------------|----------------|----------|
 | Le ZIP produit (sortie `zip` ou `both` réglée dans l'interface large) n'est pas proposé par le Terminé mobile | Défaut web `pdf` (FT-053) ; l'interface large le télécharge | FT web avec maquette (EN-005 Hors scope) | |
 | Deux PDF : Chrome peut demander d'autoriser les téléchargements multiples | Essai AC-6 | À revoir si gênant (un seul PDF, ou Web Share) | |
+| Une boîte de dialogue ou une feuille ouverte (Mes designs, impressions, options) reste par-dessus l'autre interface quand la largeur passe le seuil (rotation d'un téléphone, fenêtre redimensionnée) : ce sont des routes du `Navigator` | Constat QA ; elles restent utilisables, branchées sur le même `ForgeCubit` | Les fermer au changement d'interface si c'est gênant | |
 
 ## Validation finale / preuves
 

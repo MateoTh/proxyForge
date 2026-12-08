@@ -11,10 +11,17 @@ class MemoryBlobs implements PersistentBlobs {
 
   /// Fait échouer chaque `put` (quota plein, base fermée…).
   bool failWrites = false;
+
+  /// Fait échouer le chargement (IndexedDB refusée : données de site
+  /// bloquées, navigation privée stricte).
+  bool failLoad = false;
   int puts = 0;
 
   @override
-  Future<Map<String, Uint8List>> loadAll() async => {...entries};
+  Future<Map<String, Uint8List>> loadAll() async {
+    if (failLoad) throw StateError('IndexedDB refusée');
+    return {...entries};
+  }
 
   @override
   Future<void> put(String key, Uint8List bytes) async {

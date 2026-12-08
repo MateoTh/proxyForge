@@ -283,5 +283,86 @@ void main() {
         expect(find.text('Télécharger'), findsNWidgets(reveals));
       });
     }
+
+    // QA EN-005 (constat 3) : à plusieurs PDF (C4), le primaire du web
+    // télécharge tous les fichiers ; le desktop révèle toujours le dossier.
+    for (final (name, outcome) in [
+      ('two PDFs', const ForgeOutcome(pdfs: twoPdfs)),
+      ('ZIP + two PDFs', const ForgeOutcome(zip: zip, pdfs: twoPdfs)),
+    ]) {
+      testWidgets('QA - The C4 primary downloads every file on the web '
+          '($name)', (tester) async {
+        tester.view.physicalSize = _windowSize;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        var reveals = 0;
+        var downloads = 0;
+        Future<void> pump({required bool isWeb}) => tester.pumpWidget(
+          MaterialApp(
+            theme: forgeTheme(Brightness.light),
+            home: Scaffold(
+              body: SuccessBanner(
+                outcome: outcome,
+                outputDir: '/out',
+                decklist: '1 Bolt',
+                onReveal: () => reveals++,
+                onDownloadAll: () => downloads++,
+                onRevealZip: () {},
+                onRevealPdf: () {},
+                onOpenPdf: () {},
+                onOpenPdfAt: (_) {},
+                onNewDecklist: () {},
+                isWeb: isWeb,
+              ),
+            ),
+          ),
+        );
+
+        await pump(isWeb: true);
+        await tester.tap(find.byKey(ForgeKeys.revealAll));
+        expect((downloads, reveals), (1, 0));
+
+        await pump(isWeb: false);
+        await tester.tap(find.byKey(ForgeKeys.revealAll));
+        expect((downloads, reveals), (1, 1));
+      });
+    }
+
+    testWidgets('QA - ForgePage wires « tout télécharger » to the cubit', (
+      tester,
+    ) async {
+      tester.view.physicalSize = _windowSize;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final h = ForgeHarness();
+      final cubit = h.build();
+      addTearDown(cubit.close);
+      await cubit.start();
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: forgeTheme(Brightness.light),
+          home: BlocProvider<ForgeCubit>.value(
+            value: cubit,
+            child: const ForgePage(),
+          ),
+        ),
+      );
+      cubit.emit(
+        cubit.state.copyWith(
+          phase: ForgePhase.done,
+          outcome: const ForgeOutcome(zip: zip, pdfs: twoPdfs),
+        ),
+      );
+      await tester.pump();
+
+      tester.widget<SuccessBanner>(find.byType(SuccessBanner)).onDownloadAll!();
+      await tester.pump();
+
+      verifyInOrder([
+        () => h.revealer.reveal('/out/deck-test.zip'),
+        () => h.revealer.reveal('/out/deck-test-recto-verso.pdf'),
+        () => h.revealer.reveal('/out/deck-test-recto.pdf'),
+      ]);
+    });
   });
 }

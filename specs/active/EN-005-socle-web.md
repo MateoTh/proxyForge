@@ -151,8 +151,11 @@ régression desktop ni mobile.
     - sinon `desktop`.
   - `main()` l'appelle avec `kIsWeb`. Sur `web`, elle appelle
     `buildWebForgeCubit(browser: createBrowserBindings())`, puis monte
-    `ProxyforgeApp(cubit: …, home: ForgePage(thumbnailImage: …))` : c'est
-    l'interface desktop (AC-7).
+    `ProxyforgeApp(cubit: …, home: …)` avec l'interface desktop (AC-7) :
+    `DroppedFileScope(resolve: webDropResolver(files), child:
+    ForgePage(thumbnailImage: webThumbnail(files)))`.
+    - Depuis FT-086, `home: webHome(files)` monte cette page à 720 px de
+      large et plus, les écrans mobiles en dessous.
   - Les branches desktop et mobile de `main()` sont inchangées.
 
 - [ ] **AC-3 — Fichiers virtuels.**
@@ -173,10 +176,15 @@ régression desktop ni mobile.
   - **Erreurs.**
     - Un chemin hors de `/support/`, `/cache/` et `/out/` lève `ArgumentError`.
     - Un échec de `PersistentBlobs.put` ne perd pas le fichier en mémoire, et
-      `write` le remonte (`Future` en erreur). Chaque appelant le traite comme
-      il traite aujourd'hui une erreur d'écriture disque : Mes designs
-      l'affichent, la sauvegarde des réglages l'ignore (`forge_cubit.dart`,
-      comme sur desktop).
+      `write` le remonte (`Future` en erreur).
+    - **Persistance au mieux (QA, 2026-12-08).** La racine web enveloppe
+      IndexedDB dans `BestEffortBlobs` (`data/web/best_effort_blobs.dart`) :
+      - un chargement refusé (données de site bloquées, navigation privée
+        stricte) rend un `/support/` vide et passe en mode dégradé, sans
+        plus tenter d'écrire : l'app démarre aux défauts web ;
+      - un `put` ou un `remove` en échec est journalisé, pas remonté : aucun
+        appelant (images choisies, Mes designs, réglages) n'échoue, et le
+        fichier reste pour la visite.
 
 - [ ] **AC-4 — Cœur PDF partagé, sans `dart:io`.**
   - **Code partagé.**
@@ -335,6 +343,11 @@ régression desktop ni mobile.
   - Les trois boutons « Révéler » de `success_banner.dart` (deux fichiers,
     PDF scindé) donnent aussi **`Télécharger`** sur le web.
   - Ce sont les seuls textes changés.
+  - **Comportement (QA, 2026-12-08).** À plusieurs PDF (C4), le primaire
+    « Télécharger » du web (`ForgeKeys.revealAll`) télécharge **toutes** les
+    sorties : le ZIP s'il existe, puis chaque PDF à pages
+    (`ForgeCubit.downloadOutputs`, `SuccessBanner.onDownloadAll`). Le desktop
+    révèle toujours le dossier (`reveal`).
   - Le desktop est inchangé : « Révéler dans l’Explorateur » sous Windows,
     « Révéler dans le Finder » ailleurs, « Révéler » dans le bandeau.
 
@@ -486,6 +499,19 @@ Feature: proxyforge runs in a browser without installation
     Then every reveal button reads "Télécharger"
 ```
 
+## Contrat UI / copy (resynchronisé en QA)
+
+Pas de nouvel écran : l'interface desktop est reprise telle quelle (AC-7).
+Seule copy changée, sur le web :
+
+| Écran | Libellé desktop | Libellé web | Comportement web |
+|-------|-----------------|-------------|------------------|
+| Bandeau de fin, primaire | « Révéler dans le Finder » / « … l’Explorateur » | « Télécharger » | Un fichier : le télécharge. Plusieurs PDF (C4) : télécharge toutes les sorties |
+| Bandeau de fin, lignes ZIP et PDF | « Révéler » | « Télécharger » | Télécharge ce fichier |
+| « Ouvrir le PDF » | inchangé | inchangé | Onglet, repli sur le téléchargement |
+
+Source : AC-8 et le journal de pivot (extrapolation, pas de maquette).
+
 ## Spécification technique
 
 ### Fichiers impactés
@@ -494,18 +520,19 @@ Feature: proxyforge runs in a browser without installation
 |----|------|---------|--------|
 | AC-1 | Plateforme | `web/**`, `.metadata` | Générés ; titre, description, manifeste, icônes |
 | AC-2 | App | `lib/app/platform.dart`, `lib/main.dart` | `AppRoot`, `appRootFor`, branche web |
-| AC-3 | Data web | `data/web/virtual_files.dart` | Nouveau : `VirtualFiles`, `PersistentBlobs`, `VirtualFileNotFound` |
+| AC-3 | Data web | `data/web/virtual_files.dart`, `data/web/best_effort_blobs.dart` | Nouveaux : `VirtualFiles`, `PersistentBlobs`, `VirtualFileNotFound` ; persistance au mieux (QA) |
 | AC-4 | Data | `data/pdf/pdf_file.dart`, `data/pdf/native_pdf_writer.dart`, `data/pdf/pdf_document.dart` | `add` au lieu d'`IOSink` ; extraction de `writePdfDocument` |
 | AC-4 | Data | `data/disk_image_cache.dart`, `data/scryfall_image_downloader.dart` | Extraction du téléchargement |
 | AC-5 | Data | `data/file_design_store.dart`, `data/design_codec.dart` | Extraction de l'index et du recadrage |
 | AC-5 | Data web | `data/web/web_image_cache.dart`, `web_pdf_writer.dart`, `web_zip_writer.dart`, `web_text_writer.dart`, `web_settings_store.dart`, `web_design_store.dart`, `web_back_image_store.dart`, `web_pickers.dart`, `browser_file_revealer.dart` | Nouveaux |
 | AC-6 | Data web | `data/web/browser_bindings.dart`, `browser_bindings_web.dart`, `browser_bindings_stub.dart` | Nouveaux : import conditionnel, IndexedDB, Blob |
-| AC-6 | Data | `data/unsupported_upscale.dart`, `data/clearing_pipeline.dart` | `UnsupportedUpscaleCache` ; nouveau décorateur |
+| AC-6 | Data | `data/unsupported_upscale.dart`, `data/web/clearing_pipeline.dart` | `UnsupportedUpscaleCache` ; nouveau décorateur |
 | AC-6 | Data | `data/http_scryfall_gateway.dart` | `sendUserAgent` |
 | AC-6 | App | `lib/app/web_composition_root.dart`, `lib/app/web_defaults.dart` | Nouveaux |
-| AC-7 | Présentation | `widgets/card_tile.dart`, `widgets/settings_panel.dart`, `widgets/design_tiles.dart`, `forge_page.dart` | Seam `thumbnailImage` étendu ; dépôt par octets |
+| AC-7 | App | `lib/app/web_thumbnail.dart`, `lib/app/web_drop_resolver.dart` | Nouveaux : vignettes `file:` en mémoire, dépôt par octets |
+| AC-7 | Présentation | `widgets/card_tile.dart`, `widgets/local_file_image.dart` (`_io`, `_web`), `widgets/settings_panel.dart`, `widgets/design_tiles.dart` | Seam `thumbnailImage` étendu ; `FileImage` hors des widgets ; dépôt par octets |
 | AC-7 | Thème, assets | `theme/forge_theme.dart`, `assets/fonts/`, `pubspec.yaml` (section `fonts`) | Mono embarquée pour le web ; police de symboles si besoin |
-| AC-8 | Présentation | `formats.dart`, `widgets/success_banner.dart` | Libellés web |
+| AC-8 | Présentation | `formats.dart`, `widgets/success_banner.dart`, `forge_keys.dart`, `forge_page.dart`, `cubit/forge_cubit.dart` | Libellés web ; « Télécharger » tout (QA) |
 | AC-9 | CI | `.github/workflows/web-pages.yml`, `README.md` | Nouveaux / section web |
 
 ### API figée (P3)
@@ -622,12 +649,12 @@ Types MIME : `.pdf` → `application/pdf`, `.zip` → `application/zip`,
 |----|--------|---------------------|
 | AC-1 | Lecture de `web/index.html` et `web/manifest.json` (titre, description, noms) ; icônes web = logo ; build release | `test/app/platform_files_test.dart`, `test/app/app_icon_test.dart` (+ cas web) ; `flutter build web --release --no-web-resources-cdn` collé |
 | AC-2 | `appRootFor` sur 6 plateformes × `isWeb` | `test/app/platform_test.dart` |
-| AC-3 | Scénarios AC-3 ; normalisation, `list`, `deleteUnder`, instance rendue par `read` | `test/features/forge/data/web/virtual_files_test.dart` |
+| AC-3 | Scénarios AC-3 ; normalisation, `list`, `deleteUnder`, instance rendue par `read` ; persistance au mieux (chargement refusé, écriture en échec, racine qui démarre, image choisie gardée) | `test/features/forge/data/web/virtual_files_test.dart`, `best_effort_blobs_test.dart`, `test/app/web_composition_root_test.dart` (+2) |
 | AC-4 | Parité PDF ; reprises et rejets du téléchargement (`MockClient`), toute exception de transport = erreur réseau ; suites existantes de `NativePdfWriter`, `DiskImageCache` et `FileDesignStore` vertes, sans les affaiblir | `test/features/forge/data/pdf/pdf_parity_test.dart`, `test/features/forge/data/scryfall_image_downloader_test.dart` |
 | AC-5 | Sur `VirtualFiles` + `MemoryBlobs` (`test/support/web_fakes.dart`) : cache, stats et vidage ; progression PDF ; entrées ZIP ; réglages illisibles et dos disparu ; designs (ajout, recadrage, renommage, suppression, image disparue) ; dos copié une fois ; pickers avec `file_picker` simulé ; révélateur avec `BrowserFiles` factice | `test/features/forge/data/web/{web_image_cache,web_writers,web_stores,web_io}_test.dart`, `pdf_parity_test.dart` (progression) |
 | AC-6 | `webInitialSettings()` ; racine avec liaisons factices (réglages imposés, purge, premier lancement) ; `/out/` vidé par `ClearingPipeline` (`web_io_test.dart`) ; pas de `User-Agent` ; aller-retour IndexedDB réel | `test/app/web_defaults_test.dart`, `test/app/web_composition_root_test.dart`, `http_scryfall_gateway_test.dart` (+1) ; `flutter test --platform chrome test/web/` collé |
 | AC-7 | Vignette `file:` et dos perso via `thumbnailImage` ; dépôt sans chemin (scope, extension lue sur le nom, défaut desktop) ; résolveur web ; famille mono selon le web | `test/features/forge/presentation/web_seams_test.dart` |
-| AC-8 | `revealLabel` desktop et web ; bandeau de fin sur les cinq cas, autant de « Télécharger » que de « Révéler » sur desktop | `test/features/forge/presentation/web_seams_test.dart` |
+| AC-8 | `revealLabel` desktop et web ; bandeau de fin sur les cinq cas, autant de « Télécharger » que de « Révéler » sur desktop ; primaire C4 : tout télécharger sur le web, révéler sur desktop, branché sur `downloadOutputs` (ZIP puis PDF à pages) | `test/features/forge/presentation/web_seams_test.dart` (+3), `forge_cubit_download_test.dart` (+2) |
 | AC-9 | Relecture du workflow : déclencheur, `base-href`, CDN coupé, permissions, environnement. Run vert et adresse servie, **après accord** | § Verdicts QA |
 | AC-10 | Captures, durées, liste des domaines contactés | § Verdicts QA |
 | AC-11 | Sorties collées | `flutter analyze`, `flutter test`, `dart format --set-exit-if-changed .`, `flutter build macos` |
@@ -649,6 +676,9 @@ Types MIME : `.pdf` → `application/pdf`, `.zip` → `application/zip`,
 | 2026-12-08 | P5 : images choisies rangées sous `/support/picked/<ms>/<nom>` (et non `<ms>-<nom>`) | L'essai réel proposait « 1796744705446-mon-design » comme nom de design ; le nom d'origine reste le dernier segment. API figée et deux tests mis à jour |
 | 2026-12-08 | P5 : deux tests rouges comparaient des records contenant des listes (identité, pas contenu) ; un test de dépôt utilisait `DropItemFile(name:)`, que `XFile` ignore en VM | Comparaisons sur le contenu ; doublure `_BrowserDrop` qui rend le nom et les octets comme un navigateur. Assertions inchangées sur le fond |
 | 2026-12-08 | P5 : `file_picker` 12.3 déprécie `withData` | Octets lus par `PlatformFile.readAsBytes()` |
+| 2026-12-08 | QA : persistance IndexedDB **au mieux** (`BestEffortBlobs`) plutôt qu'un échec remonté à chaque appelant | Sans IndexedDB (poste verrouillé, données de site bloquées), l'app démarre et fonctionne le temps de la visite, sans rien conserver ni prévenir (pas de maquette pour un avertissement). Écritures en échec journalisées |
+| 2026-12-08 | QA : le primaire « Télécharger » à plusieurs PDF télécharge toutes les sorties | Il ne prenait que le ZIP ou le premier PDF (`revealPath`) ; desktop inchangé |
+| 2026-12-08 | QA : `onblocked` d'IndexedDB n'est plus un échec, et chaque rappel vérifie `isCompleted` | Plus de double complétion quand `success` suit `blocked` |
 | 2026-12-08 | Coexiste avec FT-083 dans `specs/active/` | FT-083 attend ses essais Windows (AC-3, lancement) ; même cas que FT-084 |
 
 ## Validation finale
@@ -711,6 +741,11 @@ Types MIME : `.pdf` → `application/pdf`, `.zip` → `application/zip`,
 - Relais Gatherer, images Scryfall conservées d'une visite à l'autre, mode
   hors ligne / PWA, domaine personnalisé.
 - Navigateurs de téléphone : repris par FT-086 (écrans mobiles sous 720 px).
+- Plusieurs onglets ouverts en même temps : chacun charge `/support/` une
+  fois et réécrit ses fichiers en entier (`settings.json`,
+  `designs/index.json`) ; le dernier qui écrit gagne, un design ajouté dans
+  un autre onglet peut disparaître de l'index (constat QA, accepté).
+- Firefox et Safari : visés par l'Objectif, non essayés (QA : Chrome seul).
 - Glisser-déposer de plusieurs fichiers.
 - Upscale dans le navigateur (WebGPU, ONNX) : à étudier à part si demandé.
 - Impression thermique BLE (mobile seul).

@@ -22,6 +22,10 @@ abstract final class ForgeKeys {
   static const backImageClear = Key('forge.backImageClear');
   static const revealZip = Key('forge.revealZip');
   static const revealPdf = Key('forge.revealPdf');
+
+  /// Primaire du Terminé à plusieurs PDF (C4) : révèle le dossier ; sur le
+  /// web, télécharge tous les fichiers (QA EN-005).
+  static const revealAll = Key('forge.revealAll');
   static const openPdf = Key('forge.openPdf');
 
   // FT-052

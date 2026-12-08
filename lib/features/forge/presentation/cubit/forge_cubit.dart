@@ -666,6 +666,14 @@ class ForgeCubit extends Cubit<ForgeState> {
     }
   }
 
+  /// QA EN-005 : toutes les sorties au révélateur — le ZIP, puis chaque PDF
+  /// à pages ([downloadPdfs]). Sur le web, autant de téléchargements.
+  Future<void> downloadOutputs() async {
+    final zip = state.outcome?.zip;
+    if (zip != null) await _fileRevealer.reveal(zip.path);
+    await downloadPdfs();
+  }
+
   /// Partage la decklist courante — celle réécrite par les choix d'impression
   /// de l'Aperçu ; rien à vide ni sans port (desktop).
   Future<void> shareDecklist() async {

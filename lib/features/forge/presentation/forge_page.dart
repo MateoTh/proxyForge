@@ -555,6 +555,7 @@ class _ForgePageState extends State<ForgePage> {
             outputDir: state.settings.outputDir,
             decklist: state.input.text ?? '',
             onReveal: cubit.reveal,
+            onDownloadAll: cubit.downloadOutputs,
             onRevealZip: cubit.revealZip,
             onRevealPdf: cubit.revealPdf,
             onOpenPdf: cubit.openPdf,
