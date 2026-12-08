@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -26,13 +27,22 @@ class MobileDoneScreen extends StatelessWidget {
     required this.pageRenderer,
     required this.onSettings,
     required this.onSharePdf,
+    required this.onDownloadPdf,
     required this.onNewDecklist,
+    this.isWeb = kIsWeb,
   });
 
   final ForgeState state;
   final PageRenderer? pageRenderer;
   final VoidCallback onSettings;
   final VoidCallback onSharePdf;
+
+  /// FT-086 : téléchargement des PDF, appelé à la place de [onSharePdf] sur
+  /// le web.
+  final VoidCallback onDownloadPdf;
+
+  /// FT-086 : libellés « Télécharger… » et icône de téléchargement.
+  final bool isWeb;
   final VoidCallback onNewDecklist;
 
   /// FT-049 : la decklist réécrite (impressions choisies) va dans le
@@ -104,9 +114,18 @@ class MobileDoneScreen extends StatelessWidget {
             children: [
               MobilePrimaryButton(
                 key: MobileKeys.sharePdfButton,
-                label: single ? sharePdfLabel : sharePdfsLabel,
-                icon: Icons.ios_share_outlined,
-                onPressed: hasPages ? onSharePdf : null,
+                label: switch ((isWeb, single)) {
+                  (true, true) => downloadPdfLabel,
+                  (true, false) => downloadPdfsLabel,
+                  (false, true) => sharePdfLabel,
+                  (false, false) => sharePdfsLabel,
+                },
+                icon: isWeb
+                    ? Icons.file_download_outlined
+                    : Icons.ios_share_outlined,
+                onPressed: hasPages
+                    ? (isWeb ? onDownloadPdf : onSharePdf)
+                    : null,
               ),
               Row(
                 spacing: 10,

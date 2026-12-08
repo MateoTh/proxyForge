@@ -95,6 +95,15 @@ l'instance stockée) ; dépôt d'image → `DroppedFileScope` + `webDropResolver
 JetBrains Mono (OFL) sur le web seulement. Calcul d'image sur le fil
 principal, une image à la fois (≈ 0,25 s par carte, interface saccadée).
 
+**Fenêtre étroite (FT-086).** L'accueil web est `webHome(files)`
+(`lib/app/web_home.dart`) : un `WebLayoutSwitch` monte les écrans mobiles
+(`MobileForgePage`, sans Accueil ni impression thermique) sous 720 px de
+large, la page desktop au-delà, réévalué au redimensionnement — même
+`ForgeCubit`, donc rien n'est perdu. Le Terminé mobile y télécharge
+(`isWeb`, `ForgeCubit.downloadPdfs` → `FileRevealer.reveal`) ; vignettes des
+pages par `WebPageRenderer` (`dart:ui`, décodage par le navigateur, même
+géométrie que `renderPageBytes`).
+
 **Publication.** `.github/workflows/web-pages.yml`, déclenchement manuel
 depuis `main`, GitHub Pages (`/proxyForge/`).
 
@@ -280,6 +289,7 @@ polices servis par le site (`--no-web-resources-cdn`, aucune requête
 |------|------|
 | Bootstrap, dépendances arbitrées | EN-000 |
 | Socle web : racine web, fichiers virtuels, adaptateurs `Web*`, cœurs partagés PDF / téléchargement / Mes designs, IndexedDB et Blob, « Télécharger », GitHub Pages | EN-005 |
+| Web étroit : écrans mobiles sous 720 px (`WebLayoutSwitch`, `webHome`), Terminé « Télécharger le PDF » (`downloadPdfs`), vignettes `WebPageRenderer` | FT-086 — maquette `refs/mobile/` |
 | Domaine : parsing decklist, `CardKey`, extraction des faces | FT-001 |
 | Écran unique (5 états + Réglages), tokens, `ForgeCubit`, contrat `ForgeEvent`, ports | FT-002 — maquette `refs/forge-ui/` |
 | Détection Upscayl (`UpscaylResolver` pur + `IoFileProbe`) | FT-005 |

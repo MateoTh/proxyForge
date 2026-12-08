@@ -13,12 +13,9 @@ import 'app/mobile_composition_root.dart';
 import 'app/mobile_shell_page.dart';
 import 'app/platform.dart';
 import 'app/web_composition_root.dart';
-import 'app/web_drop_resolver.dart';
-import 'app/web_thumbnail.dart';
+import 'app/web_home.dart';
 import 'features/forge/data/image_page_renderer.dart';
 import 'features/forge/data/web/browser_bindings.dart';
-import 'features/forge/presentation/forge_page.dart';
-import 'features/forge/presentation/widgets/design_tiles.dart';
 import 'features/token_print/presentation/cubit/token_print_cubit.dart';
 
 Future<void> main() async {
@@ -31,19 +28,11 @@ Future<void> main() async {
   final root = appRootFor(isWeb: kIsWeb, platform: defaultTargetPlatform);
   // EN-005 : dans un navigateur, l'interface desktop sur des fichiers
   // virtuels (sans upscale ; sorties téléchargées), quelle que soit la
-  // plateforme du visiteur.
+  // plateforme du visiteur ; FT-086 : les écrans mobiles en fenêtre étroite.
   if (root == AppRoot.web) {
     final web = await buildWebForgeCubit(browser: createBrowserBindings());
     unawaited(web.cubit.start());
-    runApp(
-      ProxyforgeApp(
-        cubit: web.cubit,
-        home: DroppedFileScope(
-          resolve: webDropResolver(web.files),
-          child: ForgePage(thumbnailImage: webThumbnail(web.files)),
-        ),
-      ),
-    );
+    runApp(ProxyforgeApp(cubit: web.cubit, home: webHome(web.files)));
     return;
   }
   // EN-001 : iOS / Android montent la racine mobile (sans upscale, PDF seul,

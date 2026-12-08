@@ -12,7 +12,7 @@ updated: 2026-12-08
 started: 2026-12-08
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P3
+phase: P5
 ---
 
 # FT-086 : Web étroit — les écrans mobiles dans le navigateur d'un téléphone
@@ -430,13 +430,53 @@ Feature: WebPageRenderer
 
 ## Validation finale / preuves
 
-- [ ] `dart format --set-exit-if-changed .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
-- [ ] `flutter build web --release --no-web-resources-cdn` et `flutter build macos`
+- [x] `dart format --set-exit-if-changed .`
+- [x] `flutter analyze`
+- [x] `flutter test`
+- [x] `flutter build web --release --no-web-resources-cdn` et `flutter build macos`
 - [x] Design canonique figé : `refs/mobile/proxyforge-mobile.html` (existant)
-- [ ] Essai réel (AC-6)
+- [x] Essai réel (AC-6)
+- [x] `agents/architecture/overview.md` (section Web, table des chantiers) et README
 - [ ] QA exécutée
+
+### Preuves P5 (2026-12-08, arbre de travail, en attente de QA)
+
+- `dart format --set-exit-if-changed .` : 425 fichiers, 0 changé.
+- `flutter analyze` : 111 infos, toutes `deprecated_member_use`
+  (`package:flutter/material.dart`, SDK ; +2 = les imports des deux nouveaux
+  fichiers de test), aucune erreur ni avertissement.
+- `flutter test` : **+1390**, aucun échec (dont les 22 cas de FT-086 ; les
+  tests existants de FT-046 sont passés sans modification).
+- `flutter build web --release --no-web-resources-cdn` et
+  `flutter build macos` (65,5 Mo) : OK.
+- **Essai réel (AC-6)**, Chrome du panneau navigateur, préréglage mobile
+  375 × 812, build release servi en local :
+  1. Repos mobile affiché (marque + « proxyforge », pas de chevron) ;
+     l'engrenage ouvre les Réglages plein écran (Deck / Installation), le
+     retour les ferme.
+  2. `deck-test.txt` saisi, « Visualiser les cartes » : 83 cartes uniques,
+     100 au total, images affichées ; Clackbridge Troll passé en PELD 84s
+     (« 1 carte modifiée ») ; « Forger 100 cartes » : écran En cours
+     (étapes, 118 images téléchargées, construction du PDF).
+  3. Terminé (≈ 48 s après le clic, papier A3 recto-verso réglé par
+     l'utilisateur) : `decklist-recto-verso.pdf` (2 pages, 12 Mo) et
+     `decklist-recto.pdf` (6 pages, 29 Mo), vignettes des 8 pages rendues.
+     Rendu des vignettes : tâches longues de 80 à 121 ms ; pire saccade du
+     run 306 ms (construction du PDF, comportement d'EN-005).
+  4. « Télécharger les PDF » (icône téléchargement) : deux téléchargements,
+     `decklist-recto-verso.pdf` puis `decklist-recto.pdf` (relevés en
+     interceptant `HTMLAnchorElement.click` le temps de l'essai, page
+     rechargée ensuite).
+  5. Viewport passé à 1280 × 800 : page desktop, même résultat (deux PDF,
+     « Télécharger ») ; retour à 375 × 812 : Terminé mobile intact.
+  6. Hôtes contactés : `localhost:8772`, `api.scryfall.com` (9),
+     `cards.scryfall.io` (129). Seul 404 : la recherche des langues de
+     PELD 84s, réponse normale de Scryfall sans autre langue (FT-079).
+     Console : aucune erreur de ce chargement (une erreur relevée vient d'un
+     chargement antérieur).
+- Remarque : le Repos mobile affiche « Impression en 745×1040 — l'upscale ×2
+  à ×4 se fait sur proxyforge Desktop » ; texte du mobile, juste sur le web
+  aussi. Non modifié.
 
 ### Tableau des verdicts QA
 

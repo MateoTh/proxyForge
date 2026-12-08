@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -24,6 +25,7 @@ class MobileForgePage extends StatelessWidget {
     this.thumbnailImage = _networkThumbnail,
     this.pageRenderer,
     this.onHome,
+    this.isWeb = kIsWeb,
   });
 
   /// Vignettes de l'Aperçu (CDN Scryfall) ; injectable pour les tests.
@@ -34,6 +36,9 @@ class MobileForgePage extends StatelessWidget {
 
   /// FT-070 : retour du Repos vers l'Accueil ; `null` : pas d'Accueil.
   final VoidCallback? onHome;
+
+  /// FT-086 : dans un navigateur, le Terminé télécharge au lieu de partager.
+  final bool isWeb;
 
   static ImageProvider _networkThumbnail(Uri url) => cardThumbnail(url);
 
@@ -134,7 +139,9 @@ class MobileForgePage extends StatelessWidget {
           pageRenderer: pageRenderer,
           onSettings: cubit.openSettings,
           onSharePdf: cubit.sharePdf,
+          onDownloadPdf: cubit.downloadPdfs,
           onNewDecklist: cubit.newDecklist,
+          isWeb: isWeb,
         );
     }
   }

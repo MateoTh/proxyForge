@@ -657,6 +657,15 @@ class ForgeCubit extends Cubit<ForgeState> {
     await sharer.shareFiles(paths);
   }
 
+  /// FT-086 : remet chaque PDF qui a des pages au révélateur, dans l'ordre du
+  /// résultat (recto-verso puis recto, FT-054) — sur le web, un
+  /// téléchargement. Ne passe jamais par le partageur.
+  Future<void> downloadPdfs() async {
+    for (final pdf in state.outcome?.pdfs ?? const <PdfOutcome>[]) {
+      if (pdf.pageCount > 0) await _fileRevealer.reveal(pdf.path);
+    }
+  }
+
   /// Partage la decklist courante — celle réécrite par les choix d'impression
   /// de l'Aperçu ; rien à vide ni sans port (desktop).
   Future<void> shareDecklist() async {

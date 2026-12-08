@@ -55,7 +55,8 @@ Phase 3.2).
 Version **web**, sans installation (EN-005) : la même interface desktop dans
 le navigateur, **sans upscale**, images Scryfall seulement (Gatherer refuse
 les navigateurs), sorties **téléchargées**, réglages et Mes designs gardés dans
-le navigateur (IndexedDB). Aucun serveur : site statique.
+le navigateur (IndexedDB). Aucun serveur : site statique. Sur un téléphone
+(fenêtre de moins de 720 px), ce sont les écrans de l'app mobile (FT-086).
 
 - En local : `flutter build web --release --no-web-resources-cdn` puis servir
   `build/web/` (par exemple `python3 -m http.server -d build/web 8080`).

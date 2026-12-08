@@ -135,6 +135,10 @@ const String sharePdfLabel = 'Partager le PDF';
 /// FT-054 : deux fichiers partent ensemble dans la feuille de partage.
 const String sharePdfsLabel = 'Partager les PDF';
 const String shareDecklistLabel = 'Partager la decklist';
+
+/// FT-086 : sur le web, le bouton principal du Terminé télécharge.
+const String downloadPdfLabel = 'Télécharger le PDF';
+const String downloadPdfsLabel = 'Télécharger les PDF';
 const String newDecklistLabel = 'Nouvelle decklist';
 const String warningsLabel = 'Avertissements';
 const String unrecognizedSectionTitle = 'Lignes non reconnues';
