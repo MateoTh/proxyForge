@@ -125,7 +125,7 @@ régression desktop ni mobile.
 | Zone d'un chemin virtuel | `/support/` (persistée), `/cache/` (visite), `/out/` (visite, vidée à chaque run) | Seule `/support/` est recopiée dans IndexedDB. Un chemin hors de ces trois racines est refusé (`ArgumentError`). Chemins manipulés avec `p.posix` (dans le navigateur, `package:path` est en style URL) |
 | Compilation | dart2js, dart2wasm | **dart2js seul** : pris par tous les navigateurs récents, et le gain wasm mesuré est faible (≈ 14 %). Wasm hors scope |
 | Source des images localisées | Scryfall, Gatherer | Web : **Scryfall seul** (`scans: null`). Desktop et mobile inchangés |
-| Navigateur de téléphone | — | Hors scope : la racine web monte l'interface desktop telle quelle |
+| Navigateur de téléphone | — | Hors scope : la racine web monte l'interface desktop telle quelle. Repris par FT-086 |
 
 ## Critères d'acceptation
 
@@ -710,6 +710,7 @@ Types MIME : `.pdf` → `application/pdf`, `.zip` → `application/zip`,
 - Calcul en arrière-plan (web workers), wasm, multi-thread (COOP/COEP).
 - Relais Gatherer, images Scryfall conservées d'une visite à l'autre, mode
   hors ligne / PWA, domaine personnalisé.
-- Navigateurs de téléphone, glisser-déposer de plusieurs fichiers.
+- Navigateurs de téléphone : repris par FT-086 (écrans mobiles sous 720 px).
+- Glisser-déposer de plusieurs fichiers.
 - Upscale dans le navigateur (WebGPU, ONNX) : à étudier à part si demandé.
 - Impression thermique BLE (mobile seul).

@@ -1,0 +1,401 @@
+---
+id: FT-086
+title: "Web étroit — les écrans mobiles dans le navigateur d'un téléphone"
+status: backlog
+priority: high
+assigned_to: "Thiebault Matéo"
+assigned_agent: "claude"
+depends_on: [EN-005, FT-044, FT-046, FT-047, FT-049]
+evolves: "EN-005"
+created: 2026-12-08
+updated: 2026-12-08
+started:
+completed:
+sdd_pipeline: proxyforge-sdd
+phase: P2
+---
+
+# FT-086 : Web étroit — les écrans mobiles dans le navigateur d'un téléphone
+
+## Contexte
+
+EN-005 monte l'interface desktop telle quelle dans le navigateur et met les
+navigateurs de téléphone hors scope. Premier essai de l'utilisateur
+(2026-12-08), fenêtre étroite : la rangée « Échelle · Modèle · Réglages… »
+ne passe pas à la ligne. Elle déborde, et le bouton **Réglages… sort de
+l'écran**. Le reste de la page desktop est aussi à l'étroit (Aperçu,
+panneau Réglages superposé).
+
+L'app mobile a déjà ses écrans, maquettés et livrés (FT-044 à FT-050) :
+Repos, Aperçu, Jetons, En cours, Terminé, Réglages plein écran. Ils sont
+branchés sur le **même `ForgeCubit`** que le desktop.
+
+**Arbitrage utilisateur (2026-12-08).** Sous une largeur seuil, le web
+affiche les écrans mobiles. Le retour à la ligne de la rangée desktop est
+écarté.
+
+## Objectif
+
+Dans une fenêtre étroite (téléphone, ou fenêtre réduite), le visiteur
+retrouve l'app mobile :
+- coller une decklist ;
+- ouvrir l'Aperçu, changer une impression, ajouter un design ;
+- ouvrir les Réglages ;
+- forger, voir les vignettes des pages et **télécharger** le PDF.
+
+Au-delà du seuil, la page desktop d'EN-005 reste inchangée. Passer d'une
+largeur à l'autre ne perd rien de ce qui est saisi. Aucune régression
+desktop ni mobile natif.
+
+## Hiérarchie des sources
+
+| Rang | Source | Référence | Notes d'usage |
+|------|--------|-----------|---------------|
+| 1 | Spec active | `specs/active/FT-086-web-ecrans-mobiles.md` | Source de vérité exécutable |
+| 2 | Demande produit | Arbitrage du 2026-12-08 (ci-dessus) | Écrans mobiles, pas de retour à la ligne |
+| 3 | UX / maquette | `refs/mobile/proxyforge-mobile.html` (FT-044 et suivants) | Figée, déjà implémentée ; reprise telle quelle |
+| 4 | Socle | `specs/active/EN-005-socle-web.md` | Racine web, fichiers virtuels, téléchargements |
+
+## Référence design canonique
+
+| Flux / écran | Breakpoint | Référence retenue | Usage autorisé |
+|--------------|------------|-------------------|----------------|
+| Repos, Aperçu, Jetons, En cours, Terminé, Réglages | largeur < 720 px | `refs/mobile/proxyforge-mobile.html`, tel qu'implémenté par `MobileForgePage` | Repris sans changement, sauf le bouton principal du Terminé (copy ci-dessous) |
+| Page desktop | largeur ≥ 720 px | EN-005 (interface desktop) | Inchangée |
+
+Aucune nouvelle maquette : seuls le libellé et l'icône du bouton principal du
+Terminé changent. C'est une extrapolation du « Révéler → Télécharger »
+d'EN-005 (AC-8), consignée au journal de pivot.
+
+## Contrat UI / copy / responsive
+
+| Flux / écran | Titres / copy figés | Blocs / ordre | Composants partagés | Variantes responsive | Notes |
+|--------------|---------------------|---------------|---------------------|----------------------|-------|
+| Choix de l'interface | — | — | `MobileForgePage`, `ForgePage` | Largeur du viewport < **720** px → écrans mobiles ; sinon page desktop. Réévalué à chaque redimensionnement | Même `ForgeCubit` : decklist, Aperçu, réglages et résultat conservés au changement |
+| Repos (web étroit) | Ceux de FT-044 | Ceux de FT-044 | `MobileHomeScreen` | — | **Pas de chevron retour** (pas d'Accueil, `onHome: null`) : la barre montre la marque et « proxyforge » |
+| Terminé (web étroit) | « **Télécharger le PDF** » (un fichier) ; « **Télécharger les PDF** » (deux fichiers, FT-054) | Ceux de FT-046 | `MobileDoneScreen`, `MobilePrimaryButton` | — | Icône `Icons.file_download_outlined` au lieu de `ios_share_outlined`. « Copier la decklist » et « Nouvelle decklist » inchangés |
+| Terminé (mobile natif) | « Partager le PDF » / « Partager les PDF » | — | — | — | Inchangé |
+
+### Copy interdite
+
+| Libellé à proscrire | Pourquoi | Libellé retenu |
+|---------------------|----------|----------------|
+| « Partager le PDF » sur le web | Le web n'a pas de feuille de partage branchée : le bouton télécharge | « Télécharger le PDF » |
+| « Partager les PDF » sur le web | Idem | « Télécharger les PDF » |
+
+## Invariants de cohérence
+
+- Un seul `ForgeCubit` par visite, quelle que soit l'interface affichée.
+- Une interface ne garde aucun état métier qui lui soit propre : le texte de
+  la decklist, l'Aperçu ouvert, les réglages ouverts et le résultat vivent
+  dans `ForgeState`.
+- Le web étroit n'expose ni l'Accueil ni l'impression thermique (BLE, mobile
+  natif seul, FT-070 et suivants).
+- La ligne « Jetons » de FT-048 (jetons en cartes proxy, dans le PDF) reste
+  disponible : elle ne dépend que de Scryfall.
+
+## Variantes de domaine
+
+| Entité | Champ / enum | Valeur | Comportement décidé | Preuve (test) |
+|--------|--------------|--------|---------------------|---------------|
+| Largeur du viewport | `width` | < 720 | Écrans mobiles | `web_layout_test.dart` |
+| Largeur du viewport | `width` | ≥ 720 | Page desktop d'EN-005 | `web_layout_test.dart` |
+| Résultat d'un run | `outcome.pdfs` | 0, 1 ou 2 PDF, pages > 0 ou non | Le bouton télécharge chaque PDF qui a des pages ; désactivé s'il n'y en a aucun (comme FT-046) | `forge_cubit_download_test.dart`, `web_layout_test.dart` |
+| Réglage de sortie | `output` | `zip` ou `both`, choisi dans l'interface large | Le ZIP est produit mais l'écran mobile ne le propose pas (il ne connaît que le PDF) : limite acceptée, le défaut web est `pdf` | Registre des dettes |
+| Orientation d'un téléphone | paysage, > 720 px | — | Page desktop. Accepté : rare pour cet usage | — |
+
+## Persistance / offline
+
+`N/A` : rien de nouveau. Les réglages et Mes designs persistent comme dans
+EN-005 (`/support/`, IndexedDB).
+
+## Critères d'acceptation
+
+- [ ] **AC-1 — Choix de l'interface selon la largeur.**
+  - Sur le web, l'accueil de l'app est un `WebLayoutSwitch` :
+    - sous 720 px de large, il monte `MobileForgePage` ;
+    - à 720 px et plus, il monte la page desktop d'EN-005, c'est-à-dire
+      `DroppedFileScope` + `ForgePage(thumbnailImage: webThumbnail(files))`.
+  - Le choix suit les redimensionnements (`LayoutBuilder`, contraintes de
+    l'accueil).
+  - Les deux interfaces lisent le même `ForgeCubit`. Après un passage
+    étroit → large → étroit, la decklist saisie, l'Aperçu ouvert et le
+    résultat d'un run sont toujours là.
+  - Le desktop natif et le mobile natif ne passent pas par ce widget.
+
+- [ ] **AC-2 — Écrans mobiles sur le web.** `MobileForgePage` est monté avec :
+  - `thumbnailImage: webThumbnail(files)` (EN-005 AC-7) pour les vignettes
+    de l'Aperçu, des Jetons et des feuilles d'impressions et de designs ;
+  - `pageRenderer: WebPageRenderer(files)` (AC-4) ;
+  - `onHome: null` : pas de chevron, pas d'Accueil ni de jetons thermiques ;
+  - `isWeb: true` (AC-3).
+  - Les sélections d'images (design, dos perso) passent par le
+    `WebPathPicker` d'EN-005, sans changement. Le choix « depuis la
+    galerie » et « depuis les fichiers » ouvrent le même sélecteur du
+    navigateur.
+
+- [ ] **AC-3 — Terminé : télécharger le PDF.**
+  - `MobileDoneScreen` reçoit `isWeb` (défaut `kIsWeb`) :
+    - libellés « Télécharger le PDF » / « Télécharger les PDF » ;
+    - icône `Icons.file_download_outlined` ;
+    - `onPressed` appelle `onDownloadPdf` au lieu de `onSharePdf`.
+  - Nouvelle méthode `ForgeCubit.downloadPdfs()` : pour chaque PDF du
+    résultat qui a au moins une page, dans l'ordre du résultat (recto-verso
+    puis recto, FT-054), `FileRevealer.reveal(path)`. Sur le web, `reveal`
+    télécharge (EN-005 AC-5).
+    - Sans PDF utile, elle ne fait rien.
+    - `sharePdf()` est inchangée : elle reste sans effet sans partageur.
+  - Sur mobile natif, `isWeb` vaut `false` : « Partager… » et `sharePdf()`
+    restent inchangés.
+
+- [ ] **AC-4 — Vignettes des pages sur le web.**
+  - `WebPageRenderer implements PageRenderer` compose une page du plan avec
+    `dart:ui` (`instantiateImageCodec` avec `targetWidth`, `Canvas`,
+    `Picture.toImage`, PNG). Il lit les images dans `VirtualFiles`.
+    - Le navigateur décode les images : pas de `package:image` sur le fil
+      principal.
+    - `ImagePageRenderer` (`dart:io`, `Isolate`) n'est pas utilisable sur le
+      web.
+  - Géométrie identique à `renderPageBytes` :
+    - fond blanc ;
+    - tuile de fond perdu à la couleur de bordure quand `bleed > 0` ;
+    - rectangle de la carte rempli de cette couleur, puis l'image
+      redimensionnée dans `card` ;
+    - tournée de 180° si `upsideDown` (FT-056) ;
+    - emplacement sans image non dessiné.
+  - Une image absente lève `VirtualFileNotFound`. La vignette reste alors
+    un squelette (comportement de `PageThumbnail` sur erreur, inchangé).
+
+- [ ] **AC-5 — Zéro régression.**
+  - `flutter analyze` propre, `flutter test` vert,
+    `dart format --set-exit-if-changed .` propre.
+  - `flutter build web --release --no-web-resources-cdn` et
+    `flutter build macos` réussissent.
+  - Les tests existants de `MobileDoneScreen`, `MobileForgePage` et du
+    partage (FT-046 AC-3) passent sans être modifiés, hors ajout du
+    paramètre `onDownloadPdf` requis par le constructeur.
+
+- [ ] **AC-6 — Essai réel.** Build release servi en local, panneau navigateur
+  en préréglage mobile (375 × 812) :
+  1. Le Repos mobile s'affiche ; l'engrenage ouvre les Réglages plein écran,
+     le retour les ferme.
+  2. Coller `refs/proxyforge/deck-test.txt`, « Visualiser les cartes »,
+     changer une impression, revenir, Forger.
+  3. Au Terminé, les vignettes des pages s'affichent ; relever la pire
+     saccade de l'interface pendant leur rendu.
+  4. « Télécharger les PDF » télécharge les deux fichiers (recto-verso par
+     défaut sur le web).
+  5. Passer en préréglage desktop : la page desktop montre le même résultat.
+     Revenir en mobile : le Terminé est toujours là.
+  6. La console ne montre aucune erreur non gérée ; les requêtes vont
+     seulement à l'origine locale et à Scryfall.
+
+## Cible de convergence
+
+### Architecture cible
+
+- `lib/app/web_layout_switch.dart` : `WebLayoutSwitch({required Widget
+  wide, required Widget narrow, double breakpoint = 720})`, un
+  `LayoutBuilder` sans état.
+- `lib/main.dart`, branche web : `home: WebLayoutSwitch(wide: …desktop…,
+  narrow: MobileForgePage(...))`.
+- `lib/features/forge/data/web/web_page_renderer.dart` : le rendu `dart:ui`.
+- `ForgeCubit.downloadPdfs()`.
+
+### Reliquats / dépréciations
+
+- Aucun.
+
+## Spécification technique
+
+### Fichiers impactés
+
+| AC | Couche | Fichier | Action |
+|----|--------|---------|--------|
+| AC-1 | App | `lib/app/web_layout_switch.dart` | Nouveau |
+| AC-1, AC-2 | App | `lib/main.dart` | Branche web : `WebLayoutSwitch` |
+| AC-2 | Présentation | `lib/features/forge/presentation/mobile/mobile_forge_page.dart` | Paramètre `isWeb` (défaut `kIsWeb`), transmis au Terminé avec `onDownloadPdf: cubit.downloadPdfs` |
+| AC-3 | Présentation | `lib/features/forge/presentation/mobile/screens/mobile_done_screen.dart` | `isWeb`, `onDownloadPdf`, libellés et icône |
+| AC-3 | Présentation | `lib/features/forge/presentation/mobile/mobile_formats.dart` | `downloadPdfLabel`, `downloadPdfsLabel` |
+| AC-3 | Cubit | `lib/features/forge/presentation/cubit/forge_cubit.dart` | `downloadPdfs()` |
+| AC-4 | Data web | `lib/features/forge/data/web/web_page_renderer.dart` | Nouveau |
+| — | Docs | `agents/architecture/overview.md`, README (section web) | Mention du web étroit |
+| — | Spec | `specs/active/EN-005-socle-web.md` | Hors scope « Navigateurs de téléphone » → renvoi vers FT-086 |
+
+## Précédents réutilisés
+
+| Mécanisme | Précédent | Réutilisé tel quel / étendu / aucun |
+|-----------|-----------|--------------------------------------|
+| Écrans mobiles | `MobileForgePage` (FT-044 à FT-050) | Tel quel, deux paramètres ajoutés |
+| Vignettes injectées | `ThumbnailImage`, `webThumbnail` (EN-005 AC-7) | Tel quel |
+| Téléchargement | `BrowserFileRevealer.reveal` (EN-005 AC-5) | Tel quel |
+| « Télécharger » au lieu de « Révéler » | `revealLabel(isWeb)`, `SuccessBanner.isWeb` (EN-005 AC-8) | Étendu au Terminé mobile |
+| Composition d'une page | `renderPageBytes` (`image_page_renderer.dart`) | Géométrie reprise, moteur de dessin `dart:ui` |
+
+## Scénarios BDD de cadrage
+
+### Couche présentation
+
+```gherkin
+Feature: WebLayoutSwitch
+
+  Scenario: AC-1 - A narrow viewport shows the mobile screens
+    Given a WebLayoutSwitch 400 px wide
+    Then the narrow child is shown and the wide child is not
+
+  Scenario: AC-1 - A wide viewport shows the desktop page
+    Given a WebLayoutSwitch 1200 px wide
+    Then the wide child is shown and the narrow child is not
+
+  Scenario: AC-1 - The breakpoint itself is wide
+    Given a WebLayoutSwitch exactly 720 px wide
+    Then the wide child is shown
+
+  Scenario: AC-1 - Resizing swaps the interface and keeps the cubit state
+    Given the web home with a pasted decklist, 400 px wide
+    When the viewport grows to 1200 px then shrinks to 400 px
+    Then the desktop page, then the mobile Repos is shown
+    And the decklist text is unchanged in both
+
+Feature: MobileForgePage on the web
+
+  Scenario: AC-2 - No way back to a home screen
+    Given MobileForgePage with onHome null
+    Then the Repos top bar has no back chevron
+
+  Scenario: AC-2 - Preview thumbnails come from the injected provider
+    Given MobileForgePage with a thumbnailImage spy, preview open
+    Then every card tile image comes from the spy
+
+Feature: MobileDoneScreen on the web
+
+  Scenario: AC-3 - One PDF reads "Télécharger le PDF"
+    Given a done state with one PDF of 3 pages and isWeb true
+    Then the main button reads "Télécharger le PDF" with the download icon
+
+  Scenario: AC-3 - Two PDFs read "Télécharger les PDF"
+    Given a done state with a duplex PDF and a front-only PDF and isWeb true
+    Then the main button reads "Télécharger les PDF"
+
+  Scenario: AC-3 - The web button downloads, it does not share
+    Given a done state with one PDF and isWeb true
+    When the main button is tapped
+    Then onDownloadPdf is called once and onSharePdf is not
+
+  Scenario: AC-3 - Native mobile keeps "Partager"
+    Given a done state with one PDF and isWeb false
+    Then the main button reads "Partager le PDF"
+    And tapping it calls onSharePdf
+
+  Scenario: AC-3 - No page, no download
+    Given a done state whose PDFs have 0 pages and isWeb true
+    Then the main button is disabled
+```
+
+### Couche Cubit
+
+```gherkin
+Feature: ForgeCubit.downloadPdfs
+
+  Scenario: AC-3 - Each PDF with pages is revealed, in order
+    Given a result with a duplex PDF (2 pages) then a front PDF (5 pages)
+    When downloadPdfs is called
+    Then the revealer receives the duplex path, then the front path
+
+  Scenario: AC-3 - Empty PDFs are skipped
+    Given a result with a duplex PDF (0 pages) and a front PDF (4 pages)
+    When downloadPdfs is called
+    Then the revealer receives only the front path
+
+  Scenario: AC-3 - Nothing to download
+    Given no result
+    When downloadPdfs is called
+    Then the revealer is not called
+```
+
+### Couche data web
+
+```gherkin
+Feature: WebPageRenderer
+
+  Scenario: AC-4 - Same layout as renderPageBytes
+    Given a one-page plan with two cards, 3 mm of bleed and one upside-down slot
+    And their PNG images in VirtualFiles
+    When the page is rendered 300 px wide
+    Then the PNG is 300 px wide with the paper ratio
+    And the colour at the centre of each bleed tile, each card and an empty
+      slot matches renderPageBytes on the same plan
+
+  Scenario: AC-4 - A missing image fails the page
+    Given a plan whose image is not in VirtualFiles
+    When the page is rendered
+    Then VirtualFileNotFound is thrown
+```
+
+## Tests requis
+
+| Fichier lib impacté | Couche de test | Fichier de test | Cas minimum |
+|---------------------|----------------|-----------------|-------------|
+| `web_layout_switch.dart`, `main.dart` (accueil web extrait en fonction testable) | Widget | `test/app/web_layout_test.dart` | 4 scénarios AC-1 |
+| `mobile_forge_page.dart` | Widget | `test/features/forge/presentation/mobile/mobile_web_test.dart` | 2 scénarios AC-2 |
+| `mobile_done_screen.dart`, `mobile_formats.dart` | Widget | `test/features/forge/presentation/mobile/mobile_web_test.dart` | 5 scénarios AC-3 |
+| `forge_cubit.dart` | Cubit | `test/features/forge/presentation/cubit/forge_cubit_download_test.dart` | 3 scénarios AC-3 |
+| `web_page_renderer.dart` | Data (VM, `tester.runAsync`) | `test/features/forge/data/web/web_page_renderer_test.dart` | 2 scénarios AC-4 |
+
+## Matrice AC → BDD → unitaires → code → preuves
+
+| AC | Contrat UI | Scénarios BDD | Tests unitaires | Code | Preuves |
+|----|------------|---------------|-----------------|------|---------|
+| AC-1 | Choix de l'interface | WebLayoutSwitch (4) | — | `web_layout_switch.dart`, `main.dart` | `web_layout_test.dart` |
+| AC-2 | Repos web étroit | MobileForgePage on the web (2) | — | `mobile_forge_page.dart` | `mobile_web_test.dart` |
+| AC-3 | Terminé web étroit | MobileDoneScreen on the web (5) | downloadPdfs (3) | `mobile_done_screen.dart`, `mobile_formats.dart`, `forge_cubit.dart` | `mobile_web_test.dart`, `forge_cubit_download_test.dart` |
+| AC-4 | — | WebPageRenderer (2) | — | `web_page_renderer.dart` | `web_page_renderer_test.dart` |
+| AC-5 | — | — | Suites existantes | — | Sorties collées |
+| AC-6 | Tous | — | — | — | Captures, saccade relevée, § Verdicts QA |
+
+## Journal de pivot
+
+| Date | Décision abandonnée | Nouvelle décision | Impacts resynchronisés |
+|------|---------------------|-------------------|------------------------|
+| 2026-12-08 | EN-005 : navigateurs de téléphone hors scope, interface desktop partout | Écrans mobiles sous 720 px, choix réévalué au redimensionnement | EN-005 Hors scope renvoie vers FT-086 |
+| 2026-12-08 | Retour à la ligne de la rangée « Échelle · Modèle · Réglages… » | Écarté par l'utilisateur : la page desktop reste à l'étroit sur téléphone | — |
+| 2026-12-08 | Feuille de partage du navigateur (Web Share API) au Terminé | Téléchargement, comme le reste du web (EN-005) | Libellés « Télécharger… » ; Web Share possible plus tard |
+| 2026-12-08 | `ImagePageRenderer` (`dart:io`, isolate) ou `renderPageBytes` sur le fil principal | Rendu `dart:ui` : décodage par le navigateur, pas de saccade de plusieurs secondes par page | Géométrie vérifiée contre `renderPageBytes` |
+
+## Registre des dettes
+
+| Dette | Preuve de substitution | Plan de retour | Levée le |
+|-------|------------------------|----------------|----------|
+| Le ZIP produit (sortie `zip` ou `both` réglée dans l'interface large) n'est pas proposé par le Terminé mobile | Défaut web `pdf` (FT-053) ; l'interface large le télécharge | FT web avec maquette (EN-005 Hors scope) | |
+| Deux PDF : Chrome peut demander d'autoriser les téléchargements multiples | Essai AC-6 | À revoir si gênant (un seul PDF, ou Web Share) | |
+
+## Validation finale / preuves
+
+- [ ] `dart format --set-exit-if-changed .`
+- [ ] `flutter analyze`
+- [ ] `flutter test`
+- [ ] `flutter build web --release --no-web-resources-cdn` et `flutter build macos`
+- [x] Design canonique figé : `refs/mobile/proxyforge-mobile.html` (existant)
+- [ ] Essai réel (AC-6)
+- [ ] QA exécutée
+
+### Tableau des verdicts QA
+
+| Date | Verdict | Points bloquants | HEAD attesté |
+|------|---------|------------------|--------------|
+| | | | |
+
+## Hors scope
+
+- Accueil et impression thermique BLE sur le web.
+- Web Share API, installation en PWA, mode hors ligne.
+- Adapter la page desktop aux largeurs intermédiaires (retour à la ligne de
+  la rangée « Échelle · Modèle · Réglages… »).
+- Écrans web adaptés (upscale masqué, indicateur moteur) : FT web avec
+  maquette, comme EN-005.
+- Collage depuis le presse-papiers sous Firefox, qui ne permet pas à une page
+  de lire le presse-papiers : le visiteur colle dans le champ.
+
+## Artefacts temporaires
+
+- Aucun : la maquette citée est celle de FT-044 (`refs/mobile/`).
