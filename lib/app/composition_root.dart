@@ -134,7 +134,7 @@ Future<ForgeCubit> buildForgeCubit() async {
       directory: Directory(p.join(cacheRoot.path, 'backs')),
       bundle: rootBundle,
     ),
-    // FT-087 : A3, sans recto-verso.
+    // FT-087 : A4, sans recto-verso.
     initialSettings: desktopInitialSettings(
       p.join(documents.path, 'proxyforge'),
     ),
