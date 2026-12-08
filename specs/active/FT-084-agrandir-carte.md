@@ -12,7 +12,7 @@ updated: 2026-12-07
 started: 2026-12-07
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P5
+phase: P6
 ---
 
 # FT-084 : Voir une carte en grand dans l'Aperçu (desktop)
@@ -555,7 +555,7 @@ Feature: See a card large (desktop)
 | `printing_strip.dart` | domaine | `test/features/forge/domain/printing_strip_test.dart` (nouveau, 8 cas) | AC-2 (ordre, langue montrée) |
 | `forge_state.dart` (`PreviewCard`) | état | `test/features/forge/presentation/cubit/preview_card_test.dart` (nouveau, 8 cas) | AC-2 (huit copieurs, scan, design) |
 | `forge_cubit.dart` | cubit | `test/features/forge/presentation/cubit/forge_cubit_zoom_test.dart` (nouveau, 17 cas) | AC-2, AC-4 (navigation), AC-6, AC-7 |
-| `card_tile.dart`, `zoom_button.dart`, `card_zoom_view.dart`, `forge_page.dart`, `printing_tile.dart` | widget | `test/features/forge/presentation/card_zoom_test.dart` (nouveau, 36 cas après le pivot « sans Espace » du 2026-12-07) | AC-3 → AC-7 |
+| `card_tile.dart`, `zoom_button.dart`, `card_zoom_view.dart`, `forge_page.dart`, `printing_tile.dart` | widget | `test/features/forge/presentation/card_zoom_test.dart` (nouveau, 37 cas après le pivot « sans Espace » du 2026-12-07) | AC-3 → AC-7 |
 | tests FT-064 du retournement | widget | `test/features/forge/presentation/widgets/card_tile_test.dart` | adaptés en P5 à `PreviewState.flipped` (le badge appelle `toggleFace`), sans affaiblir |
 | `domain/` | pureté | `test/features/forge/domain/domain_purity_test.dart` | AC-8 |
 
@@ -711,11 +711,60 @@ n'ont plus d'objet (code retiré). `flutter test` : `+1296 -1` (AC-7 Kill
 préexistant) ; `flutter analyze` : 108 infos SDK, aucune erreur ;
 `dart format .` : 0 changé. En attente de QA.
 
+P6 n° 2 (2026-12-08), arbre propre `git worktree --detach` sur `6d087f2` :
+`dart format --set-exit-if-changed .` → 0 changé ; `flutter analyze` →
+108 infos `deprecated_member_use`, aucune erreur ; `flutter test` →
+`+1297: All tests passed!` (AC-7 Kill, instable, est passé cette fois).
+Fichiers de la matrice : tous présents ; 85 cas (15 + 8 + 8 + 17 + 37).
+Pureté du domaine vérifiée. **Essai réel desktop fait par l'utilisateur
+le 2026-12-08 : conforme.** Relecture adversariale indépendante du diff
+`fbd008b..6d087f2`.
+
+Constats :
+
+1. **Bloquant (gate : pivot non resynchronisé)** — la spec décrit encore
+   Espace et le focus des tuiles comme comportement courant : scénarios
+   BDD AC-4 « Space opens on the hovered tile … focus is on the first
+   tile », « Space opens on the focused tile », « Space in the decklist »,
+   « Space closes even when a button has focus » ; tableau des références
+   (« tuile survolée / focalisée … infobulle ») ; architecture cible
+   (`card_tile.dart` « Focus », `preview_grid.dart` « tuile survolée
+   remontée à la page ») ; matrice AC-4 « Space / Escape / ends » ; hors
+   scope « seul le Tab atteint les tuiles » ; `_onEscape` cité à
+   `forge_page.dart:266` (désormais plus bas).
+2. Mineur, reproduit par un test : dans la vue, Entrée déclenche l'action
+   principale **même quand un autre bouton a le focus** — focus sur
+   « Retour aux impressions » + Entrée → `useZoomedPrinting()` (applique au
+   lieu de revenir) ; ✕ focalisé + Entrée → « Changer d'impression ».
+3. Mineur : l'ombre interne de la loupe pressée (`BlurStyle.inner`) est
+   peinte sous le fond `pr` opaque, donc invisible (constat 6 de la QA 1
+   à moitié levé ; flèches conformes à H).
+4. Mineur, preuves : `RawImage` est aussi construit par la vignette floutée
+   ou en échec, donc « findsOneWidget RawImage » ne distingue pas l'état
+   chargé ; « voisine préchargée » passerait si l'image tombait en échec
+   (il faut aussi l'absence de `zoomFailedLabel` et du flou) ; le test des
+   couleurs d'impression ne vérifie que le fournisseur passé à la vue.
+5. Mineur, preuves : plus de test que le focus revient à la page après la
+   fermeture (vérifié à part : Échap atteint bien `closeCard`).
+6. Détails : commentaires « loupe, survol, focus » dans
+   `card_group_frame.dart` / `preview_grid.dart`, en-tête de
+   `card_zoom_test.dart` qui cite Espace ; raison inexacte dans le
+   commentaire de `_CardImage._resolve` (un flux en erreur ne prévient que
+   le nouvel auditeur).
+
+Vérifié conforme : chargement de l'image grande (pas de setState pendant le
+build, `onDecoded` différé, `ImageInfo` libérés, auditeurs retirés avant
+chaque nouvel abonnement, pas d'image périmée au ← → rapide) ; aucun
+reste du code Espace / infobulle / focus ; tuiles revenues à l'état
+d'avant FT-084 ; flèches conformes à H ; constats 4 et 8 de la QA 1
+levés.
+
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
 | 2026-12-07 | **NEEDS_WORK** — 7/8 AC (AC-4 rompu) | constat 1 (Espace : focalisée avant survolée) ; essai réel desktop pas fait | `fbd008b` |
+| 2026-12-08 | **NEEDS_WORK** — 8/8 AC dans le code, essai réel conforme | constat 1 (spec non resynchronisée après le pivot « sans Espace ») | `6d087f2` |
 
 ## Hors scope
 
