@@ -12,7 +12,7 @@ updated: 2026-12-08
 started: 2026-12-08
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P3
+phase: P6
 ---
 
 # FT-087 : Défauts d'impression du web et du desktop
@@ -53,22 +53,22 @@ défauts, comme `mobileInitialSettings` (EN-001).
 
 ## Critères d'acceptation
 
-- [ ] **AC-1 — Desktop.** `desktopInitialSettings(String outputDir)`
+- [x] **AC-1 — Desktop.** `desktopInitialSettings(String outputDir)`
   (`lib/app/desktop_defaults.dart`) rend `ForgeSettings(outputDir: outputDir,
   print: PrintSettings(paper: PaperSize.a3, duplex: Duplex.off))`.
   `composition_root.dart` l'utilise. Le reste reste aux défauts desktop.
-- [ ] **AC-2 — Web.** `webInitialSettings()` rend les défauts desktop dans
+- [x] **AC-2 — Web.** `webInitialSettings()` rend les défauts desktop dans
   `/out`, sans upscale :
   `desktopInitialSettings(VirtualFiles.out).copyWith(skipUpscale: true)`.
   EN-005 AC-6 (« ceux du desktop ») reste vrai.
-- [ ] **AC-3 — Interrupteur des écrans mobiles.** `MobileSettingsScreen`
+- [x] **AC-3 — Interrupteur des écrans mobiles.** `MobileSettingsScreen`
   reçoit `duplexOn` (défaut `Duplex.longEdge`), la valeur émise quand on
   active l'interrupteur. `MobileForgePage` passe `Duplex.shortEdge` si
   `isWeb`, sinon `Duplex.longEdge`.
-- [ ] **AC-4 — Réglages enregistrés.** Un `settings.json` existant garde ses
+- [x] **AC-4 — Réglages enregistrés.** Un `settings.json` existant garde ses
   valeurs (le codec ne remplit que les champs absents, avec les défauts de la
   racine).
-- [ ] **AC-5 — Zéro régression.** `flutter analyze`, `flutter test`,
+- [x] **AC-5 — Zéro régression.** `flutter analyze`, `flutter test`,
   `dart format --set-exit-if-changed .`, `flutter build web` et
   `flutter build macos`. Mobile natif inchangé.
 
@@ -120,17 +120,18 @@ Feature: Default print settings
 
 ## Validation finale
 
-- [ ] `dart format --set-exit-if-changed .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
-- [ ] `flutter build web --release --no-web-resources-cdn` et `flutter build macos`
-- [ ] QA
+- [x] `dart format --set-exit-if-changed .` : 429 fichiers, 0 changé
+- [x] `flutter analyze` : 111 infos, toutes `deprecated_member_use` du SDK
+- [x] `flutter test` : +1404, 1 échec : `process_upscale_runner_test` « AC-7 - Kill » (délai de 30 s dépassé), test instable connu ; fichier et SUT intouchés par la branche, vert seul avec et sans les changements
+- [x] `flutter build web --release --no-web-resources-cdn` et `flutter build macos` (65,5 Mo) : OK
+- [x] Essai web, préréglage mobile, `settings.json` supprimé (première visite) : Repos « PDF · A3 », « Recto-verso : Désactivé » ; Réglages : interrupteur coupé, activé → « Sens de retournement : Bord court » ; recoupé ensuite
+- [x] QA
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-12-08 | **GO** — 5/5 AC (pipeline allégé) | Aucun. Desktop vérifié par le test de `desktopInitialSettings` et la lecture de `composition_root.dart` (pas de premier lancement réel : les réglages du poste existent déjà) | voir le commit [QA] |
 
 ## Hors scope
 
