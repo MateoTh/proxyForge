@@ -8,7 +8,7 @@ assigned_agent: "claude"
 depends_on: [FT-031, FT-034, FT-037]
 evolves: ""
 created: 2026-12-01
-updated: 2026-12-01
+updated: 2026-12-08
 started: 2026-12-01
 completed: ""
 sdd_pipeline: proxyforge-sdd
@@ -92,12 +92,19 @@ les deux fichiers.
 - [x] AC-4 : le script **échoue proprement** si le moteur est absent (message
       renvoyant vers `tool/fetch_engine.sh`) ou si le build échoue ;
       idempotent (réécrit `build/dist/`).
-- [ ] AC-5 : workflow `.github/workflows/windows-release.yml` : moteur
+- [x] AC-5 : workflow `.github/workflows/windows-release.yml` : moteur
       récupéré par `tool/fetch_engine.sh` (empreintes SHA-256 figées) sur un
       job Linux puis transmis au job Windows ; déclenchement manuel → artefact
       `proxyforge-windows` ; tag `v<version>` → Release GitHub (pré-version)
       avec le `.zip` et l'installeur, et échec si le tag ne correspond pas à
       la version de `pubspec.yaml`.
+      *Preuve (2026-12-08)* : tag `v0.1.0` poussé sur `main` (`9c680d6`),
+      run 48042623820 vert, pré-version publique
+      https://github.com/MateoTh/proxyForge/releases/tag/v0.1.0 avec
+      `proxyforge-0.1.0-windows-setup.exe` (55,5 Mo) et
+      `proxyforge-0.1.0-windows.zip` (63,1 Mo). Non exercés : la garde
+      « tag ≠ version » (le tag correspondait ; lue dans le workflow) et le
+      lancement manuel (même job que le run 2 sur `main`).
 - [x] AC-6 : `README.md` documente le build Windows (script local, workflow,
       tag) et l'alerte SmartScreen.
 
@@ -156,7 +163,7 @@ artefacts, puis lancement sur un PC Windows (Phase 2.3).
 ## Validation finale / preuves
 
 - [x] Workflow exécuté (run 2, push sur `main`) : artefact `proxyforge-windows` téléchargé et inspecté
-- [ ] Release sur tag `v<version>` créée avec les deux fichiers
+- [x] Release sur tag `v<version>` créée avec les deux fichiers (`v0.1.0`, 2026-12-08, run 48042623820)
 - [ ] App lancée sur un PC Windows (Phase 2.3)
 
 ### Tableau des verdicts QA
@@ -164,6 +171,7 @@ artefacts, puis lancement sur un PC Windows (Phase 2.3).
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
 | 2026-12-01 | **En attente** (pas de GO : installeur jamais exécuté, tag jamais poussé, app jamais lancée sous Windows) | Run 1 (`b989c35`) en échec : STL1011 sur VS 2026 → corrigé. Run 2 [46705138417] **success** (moteur 18 s, build 6 min 52 s), artefact 118 Mo : `proxyforge-0.1.0-windows.zip` (63 Mo, 43 fichiers, racine `proxyforge-0.1.0/`) + `proxyforge-0.1.0-windows-setup.exe` (55 Mo, PE32 Inno Setup). Zip : `proxyforge.exe`, plugins, `data/app.so`, `engine/{upscayl-bin.exe,vcomp140.dll,VERSION,models (10 fichiers),licenses (3)}`, `msvcp140.dll`, `vcruntime140.dll`, `vcruntime140_1.dll`, licences dans `flutter_assets/assets/licenses/`. Imports de chaque binaire inspectés : seules restent des DLL système, `vulkan-1.dll` (pilote GPU) et `jvm.dll` pour `dartjni.dll` (asset natif de `jni`, chargé à la demande, chemin Android seulement — à surveiller au lancement). AC-1, 2, 4, 6 OK ; AC-3 (installeur produit, non exécuté) et AC-5 (volet tag → Release) restent à prouver. Suite sur arbre propre avec le lock mis à jour : seul `AC-7 - Kill` (process_upscale_runner_test) échoue, préexistant (FT-082). | `1f90969` |
+| 2026-12-08 | **En attente** (pas de GO : installeur jamais exécuté, app jamais lancée sous Windows) | AC-5 prouvé : tag `v0.1.0` sur `main` (`9c680d6`, avec FT-084) → run 48042623820 vert → pré-version publique avec l'installeur et le `.zip`, envoyée pour l'essai sous Windows (AC-3 et Phase 2.3) | `9c680d6` |
 
 ## Hors scope
 
