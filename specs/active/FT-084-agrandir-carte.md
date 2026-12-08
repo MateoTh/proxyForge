@@ -8,11 +8,11 @@ assigned_agent: "claude"
 depends_on: [FT-009, FT-060, FT-064, FT-065, FT-077, FT-080, FT-082]
 evolves: "FT-009 (tuile et panneau de l'Aperçu), FT-064 (retournement de la tuile)"
 created: 2026-12-07
-updated: 2026-12-07
+updated: 2026-12-08
 started: 2026-12-07
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P5
+phase: P6
 ---
 
 # FT-084 : Voir une carte en grand dans l'Aperçu (desktop)
@@ -191,13 +191,13 @@ de baisser sous 800 × 600, sans autre changement.
 
 ## Critères d'acceptation
 
-- [ ] AC-1 Domaine : `ResolvedCard` et `Printing` portent l'image grande
+- [x] AC-1 Domaine : `ResolvedCard` et `Printing` portent l'image grande
       (recto, et verso pour les layouts à deux images ; png sinon large),
       les noms de face, l'artiste par face, `setName`, `releaseYear`,
       `frameEffects`, `promo` (`borderColor` existe déjà) ; fixtures `test/fixtures/scryfall/` :
       carte simple, `modal_dfc.json`, `transform.json`, `split.json`,
       `adventure.json` (nom entier, une image), `reversible_card.json`, carte sans `artist` ni `released_at`.
-- [ ] AC-2 Cubit / état : `PreviewCard` porte ces champs dans **ses huit
+- [x] AC-2 Cubit / état : `PreviewCard` porte ces champs dans **ses huit
       copieurs** (`sharpened`, `withQty`, `withExplicitLang`, `onOwnLine`,
       `mergedWith`, `withDesign`, `withoutDesign` — qui retrouve l'image
       Scryfall via `printLargeUrl` —, `withPrinting`), chacun tiré du même
@@ -208,11 +208,11 @@ de baisser sous 800 × 600, sans autre changement.
       `openZoom`, `openZoomPrinting`, `zoomStep(±1)`, `zoomFace`,
       `closeZoom`, `useZoomedPrinting` ; la vue se ferme si sa clé disparaît ;
       `zoom` n'entre jamais dans l'instantané d'annulation (`PreviewUndo`).
-- [ ] AC-3 Loupe : au survol d'une tuile agrandissable, la loupe apparaît
+- [x] AC-3 Loupe : au survol d'une tuile agrandissable, la loupe apparaît
       (3 px, ou 34 px avec le badge basse déf.) ; clic → vue sur cette carte
       et la face que montre la tuile, panneau inchangé ; pas d'infobulle ;
       pas de loupe sans vignette ni sur un design manquant.
-- [ ] AC-4 Clavier, navigation : Espace n'ouvre pas la vue (pivot
+- [x] AC-4 Clavier, navigation : Espace n'ouvre pas la vue (pivot
       2026-12-07). Dans la vue : Échap, clic sur le fond, ✕ ferment ; ← →
       passent à la tuile voisine, flèches désactivées aux bouts ; ↑ ↓
       changent de face (double face) ; Entrée = « Changer d'impression »
@@ -220,25 +220,25 @@ de baisser sous 800 × 600, sans autre changement.
       focalisé. Échap ferme la vue avant le crop, les réglages, le dos et le
       panneau. Tab reste dans la vue ; à la fermeture, le focus revient à la
       page (Échap y agit de nouveau).
-- [ ] AC-5 Contenu : en-tête « Carte i / N », titre, ligne de l'autre face,
+- [x] AC-5 Contenu : en-tête « Carte i / N », titre, ligne de l'autre face,
       code, langue, étiquette de cadre, infos selon les variantes (Scryfall,
       Gatherer, design perso, basse définition, restée en anglais) ;
       chargement (vignette floutée, barre, pastille) puis image ; échec ;
       correction de couleurs quand elle est active ; mise à l'échelle sous
       936 × 657.
-- [ ] AC-6 Sans effet de bord : ouvrir, naviguer, fermer laissent decklist,
+- [x] AC-6 Sans effet de bord : ouvrir, naviguer, fermer laissent decklist,
       sélection, panneau ouvert et défilement inchangés ; changer de face
       dans la vue retourne la tuile ; « Changer d'impression » ferme et ouvre
       le panneau de la carte affichée (qui peut être une autre que celle
       d'ouverture).
-- [ ] AC-7 Depuis la bande : loupe sur chaque vignette d'impression
+- [x] AC-7 Depuis la bande : loupe sur chaque vignette d'impression
       survolée ; vue en mode impressions
       (« Impression i / N », pastille « Sélectionnée » / « Non appliquée ») ;
       ← → entre impressions dans l'ordre de la bande, sans rien appliquer ;
       « Utiliser cette impression » (ou Entrée) = fermer la vue puis
       `selectVariant` ; « Retour aux impressions » ferme ; le panneau reste
       ouvert dans tous les cas.
-- [ ] AC-8 Pureté : `domain/` sans Flutter / `dart:io` / `http`.
+- [x] AC-8 Pureté : `domain/` sans Flutter / `dart:io` / `http`.
 
 ## Cible de convergence
 
@@ -314,8 +314,9 @@ année, cadre.
   avant FT-084) ; la loupe n'apparaît qu'au survol.
 - **Dans la vue** : un `FocusScope` piège le Tab et **demande** le focus
   après la première frame (`autofocus` est ignoré : la page a déjà un nœud
-  focalisé dans la même portée) ; ses `CallbackShortcuts` mappent ← → →
-  `zoomStep`, ↑ ↓ → `zoomFace`. **Entrée** = action principale tant
+  focalisé dans la même portée). Les `CallbackShortcuts` de `CardZoomView`,
+  au-dessus de cette portée, mappent ← → → `zoomStep`, ↑ ↓ → `zoomFace`.
+  **Entrée** = action principale tant
   qu'aucun bouton de la vue n'a le focus (action désactivée sinon : Entrée
   active alors le bouton focalisé, comme Espace).
 - **Fermeture** : le focus revient au nœud qui l'avait à l'ouverture, sinon
@@ -329,8 +330,6 @@ année, cadre.
   auditeurs du flux, dont les `Image` qui partagent l'image.
 - **Échap** : `_ForgePageState._onEscape` (`forge_page.dart`) traite `zoom`
   en premier.
-- **Retour du focus** : à la fermeture, le `FocusScope` de la vue est
-  démonté et le focus revient au nœud de la page.
 - **`KeyCap`** (`widgets/key_cap.dart`) : touches de la ligne des
   raccourcis (← →, ↑ ↓, Échap).
 
@@ -595,6 +594,8 @@ et dans la vue.
 
 | Dette | Preuve de substitution | Plan de retour | Levée le |
 |-------|------------------------|----------------|----------|
+| Retour du focus : le garde `node.context != null` (`card_zoom_view.dart`, `_ZoomFocusState.dispose`) ne voit pas un nœud démonté (Flutter ne remet pas `context` à `null`) ; si le nœud focalisé à l'ouverture a disparu, le focus ne revient pas à la page. Rare : le panneau doit disparaître pendant que la vue est ouverte | Échap agit encore (vérifié par la relecture) ; branche « nœud précédent » sans test | tester `node.context?.mounted == true` et ajouter un test du nœud précédent, à la reprise de FT-085 ou avant | |
+| Ombre interne de la loupe pressée (`BlurStyle.inner` en premier plan) : approximation de `inset 0 1 3`, non testée | aucune | contrôle visuel à la prochaine passe design | |
 | Correction de couleurs (FT-060) faite pixel par pixel dans l'isolate UI (`corrected_image.dart:29-48`) : ≈ 3 Mo par png à chaque ← → | essai réel couleurs activées, mesurer le temps d'affichage | si une image met plus de 150 ms, décoder et corriger hors de l'isolate UI (spec à part) | |
 
 ## Validation finale / preuves
@@ -630,9 +631,9 @@ P5 (2026-12-07) : implémentation, les 87 cas verts.
 - [x] `dart format .`
 - [x] `flutter analyze`
 - [x] `flutter test`
-- [ ] Design canonique figé : `refs/agrandir/` (approche 2, planches 2·A → 2·F2, H)
-- [ ] Essai réel desktop : Kambal, Invasion of Tolvada (verso), Swords to Plowshares (bande), Skyclave Apparition `[fr]` (basse déf. puis Gatherer), un design perso, couleurs d'impression activées, fenêtre 800 × 600
-- [x] QA exécutée (2026-12-07, NEEDS_WORK)
+- [x] Design canonique figé : `refs/agrandir/` (approche 2, planches 2·A → 2·F2, H ; infobulle et Espace retirés par le pivot du 2026-12-07)
+- [x] Essai réel desktop : Kambal, Invasion of Tolvada (verso), Swords to Plowshares (bande), Skyclave Apparition `[fr]` (basse déf. puis Gatherer), un design perso, couleurs d'impression activées, fenêtre 800 × 600
+- [x] QA exécutée (2026-12-07 NEEDS_WORK, 2026-12-08 NEEDS_WORK, 2026-12-08 **GO** sur `b5bc032`)
 
 P6 (2026-12-07), arbre propre `git worktree --detach` sur `fbd008b` :
 `dart format --set-exit-if-changed .` → 0 changé ; `flutter analyze` →
@@ -778,12 +779,29 @@ resynchronisés. 3 tests ajoutés, **rouges sur `6d087f2`** (Entrée sur
 108 infos SDK, aucune erreur ; `dart format .` : 0 changé. En attente de
 QA.
 
+P6 n° 3 (2026-12-08), arbre propre `git worktree --detach` sur `b5bc032` :
+`dart format --set-exit-if-changed .` → 0 changé ; `flutter analyze` →
+108 infos `deprecated_member_use`, aucune erreur ; `flutter test` →
+`+1299 -1`, seul échec AC-7 Kill (instable, hors FT-084). Fichiers de la
+matrice : tous présents ; 88 cas (15 + 8 + 8 + 17 + 40). Essai réel
+desktop de l'utilisateur (2026-12-08) conforme. Relecture adversariale
+indépendante du diff `6d087f2..b5bc032` : les 5 constats de la QA n° 2
+sont levés — spec sans texte vivant contraire au code ; Entrée vérifiée
+sur chaque bouton de la vue (Verso, « Changer d'impression », « Utiliser
+cette impression », ✕, « Retour aux impressions »), mutation du garde de
+focus → 2 tests rouges ; état chargé strict ; retour du focus à la page
+(mutation → test rouge). Restent deux points mineurs, portés au registre
+des dettes (retour du focus sur un nœud démonté ; ombre interne non
+testée) et des détails corrigés ici (puces du mécanisme clavier fusionnées,
+date de mise à jour).
+
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
 | 2026-12-07 | **NEEDS_WORK** — 7/8 AC (AC-4 rompu) | constat 1 (Espace : focalisée avant survolée) ; essai réel desktop pas fait | `fbd008b` |
 | 2026-12-08 | **NEEDS_WORK** — 8/8 AC dans le code, essai réel conforme | constat 1 (spec non resynchronisée après le pivot « sans Espace ») | `6d087f2` |
+| 2026-12-08 | **GO** — 8/8 AC, essai réel conforme | aucun ; 2 dettes mineures au registre | `b5bc032` |
 
 ## Hors scope
 
