@@ -12,7 +12,7 @@ updated: 2026-12-07
 started: 2026-12-07
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P6
+phase: P5
 ---
 
 # FT-084 : Voir une carte en grand dans l'Aperçu (desktop)
@@ -30,7 +30,8 @@ Prompt : `refs/proxyforge/PROMPT-CLAUDE-DESIGN-agrandir.md`. Maquette :
 Arbitrages de l'utilisateur du 2026-12-07 :
 
 - **Approche 2** (loupe + Espace + vue grande carte), recommandée par Claude
-  Design ; l'approche 1 (aperçu au survol) est écartée.
+  Design ; l'approche 1 (aperçu au survol) est écartée. Espace et
+  l'infobulle de la loupe sont retirés ensuite (pivot 2026-12-07).
 - **Découpage** : FT-084 = desktop ; le mobile (appui long, plein écran,
   loupe de la feuille, planches G1 → G5) devient **FT-085**, ouverte après la
   clôture de FT-084.
@@ -77,7 +78,7 @@ dimensions, copy), pas un rendu.
 
 | Flux / écran | Breakpoint | Référence retenue | Usage autorisé |
 |--------------|------------|-------------------|----------------|
-| Grille, tuile survolée / focalisée | 960 × 680 | 2·A clair / sombre | Loupe, position, infobulle, cohabitation avec les badges |
+| Grille, tuile survolée | 960 × 680 | 2·A clair / sombre | Loupe, position, cohabitation avec les badges (l'infobulle de la planche est retirée, pivot 2026-12-07) |
 | Vue grande carte, carte simple | 960 × 680 | 2·B | Mise en page, infos, actions, raccourcis affichés |
 | Vue, double face | 960 × 680 | 2·C | Bascule Recto / Verso, titre de face, ligne de l'autre face |
 | Vue, dernière colonne + panneau ouvert | 960 × 680 | 2·D | Vue centrée au-dessus du panneau ; retour à l'état d'avant |
@@ -151,7 +152,8 @@ de baisser sous 800 × 600, sans autre changement.
 - Espace n'ouvre ni ne ferme la vue (pivot 2026-12-07) : il garde son rôle
   ordinaire (taper une espace, activer le bouton focalisé).
 - Tant que la vue est ouverte, le Tab reste dans la vue ; à la fermeture,
-  le focus revient à la page.
+  le focus revient à la page. Entrée sur un bouton focalisé active ce
+  bouton, jamais l'action principale à sa place.
 
 ## Variantes de domaine
 
@@ -213,9 +215,11 @@ de baisser sous 800 × 600, sans autre changement.
 - [ ] AC-4 Clavier, navigation : Espace n'ouvre pas la vue (pivot
       2026-12-07). Dans la vue : Échap, clic sur le fond, ✕ ferment ; ← →
       passent à la tuile voisine, flèches désactivées aux bouts ; ↑ ↓
-      changent de face (double face) ; Entrée = « Changer d'impression ».
-      Échap ferme la vue avant le crop, les réglages, le dos et le panneau.
-      Tab reste dans la vue.
+      changent de face (double face) ; Entrée = « Changer d'impression »
+      quand aucun bouton n'a le focus, sinon Entrée active le bouton
+      focalisé. Échap ferme la vue avant le crop, les réglages, le dos et le
+      panneau. Tab reste dans la vue ; à la fermeture, le focus revient à la
+      page (Échap y agit de nouveau).
 - [ ] AC-5 Contenu : en-tête « Carte i / N », titre, ligne de l'autre face,
       code, langue, étiquette de cadre, infos selon les variantes (Scryfall,
       Gatherer, design perso, basse définition, restée en anglais) ;
@@ -262,11 +266,11 @@ presentation/
   widgets/key_cap.dart           KeyCap, pastille de touche (nouveau)
   widgets/card_zoom_view.dart    CardZoomView : boîte, infos, actions, états image,
                                  mise à l'échelle (nouveau)
-  widgets/card_tile.dart         loupe, Focus, face lue dans l'état, LowResBadge public
+  widgets/card_tile.dart         loupe au survol, face lue dans l'état, LowResBadge public
   widgets/card_group_frame.dart  idem pour les groupes
   widgets/printing_tile.dart     loupe
   widgets/printings_panel.dart   ordre / langue via printing_strip.dart
-  widgets/preview_grid.dart      tuile survolée remontée à la page
+  widgets/preview_grid.dart      branchements de la vue (TileZoomHooks)
   forge_page.dart                overlay de la vue (comme le crop), Échap en
                                  tête
   theme/forge_icons.dart         + max, layers, chevLeft, chevRight, spin
@@ -311,12 +315,20 @@ année, cadre.
 - **Dans la vue** : un `FocusScope` piège le Tab et **demande** le focus
   après la première frame (`autofocus` est ignoré : la page a déjà un nœud
   focalisé dans la même portée) ; ses `CallbackShortcuts` mappent ← → →
-  `zoomStep`, ↑ ↓ → `zoomFace`, Entrée → action principale.
+  `zoomStep`, ↑ ↓ → `zoomFace`. **Entrée** = action principale tant
+  qu'aucun bouton de la vue n'a le focus (action désactivée sinon : Entrée
+  active alors le bouton focalisé, comme Espace).
+- **Fermeture** : le focus revient au nœud qui l'avait à l'ouverture, sinon
+  au premier nœud focalisable au-dessus de la vue (le `Focus` de la page) ;
+  sans cela il retombe sur la portée de la route, au-dessus des raccourcis
+  de la page, et Échap ne fait plus rien.
 - **Image grande** : abonnement immédiat, une image en cache (voisine
-  préchargée) s'affiche dès la frame sans « Chargement… » ; une erreur déjà
-  connue est lue par `addEphemeralErrorListener`, pour ne pas prévenir
-  pendant le build les `Image` qui partagent le flux.
-- **Échap** : `_onEscape` (`forge_page.dart:266`) traite `zoom` en premier.
+  préchargée) s'affiche dès la frame sans « Chargement… » ; le parent est
+  prévenu après la frame. L'auditeur ne doit rien lever pendant
+  l'abonnement synchrone : une exception y serait signalée à tous les
+  auditeurs du flux, dont les `Image` qui partagent l'image.
+- **Échap** : `_ForgePageState._onEscape` (`forge_page.dart`) traite `zoom`
+  en premier.
 - **Retour du focus** : à la fermeture, le `FocusScope` de la vue est
   démonté et le focus revient au nœud de la page.
 - **`KeyCap`** (`widgets/key_cap.dart`) : touches de la ligne des
@@ -446,29 +458,22 @@ Feature: See a card large (desktop)
     When I hover its tile
     Then no magnifier is shown
 
-  Scenario: AC-4 - Space opens on the hovered tile, arrows navigate, Escape closes
+  Scenario: AC-4 - Space opens nothing, the magnifier opens, arrows navigate, Escape closes
     Given the preview grid
     When I hover the first tile and press Space
+    Then no large view opens
+    When I click the magnifier of the first tile
     Then the large view shows "Carte 1 / N"
     When I press the right arrow
     Then it shows "Carte 2 / N"
     When I press Escape
-    Then the large view is closed and focus is on the first tile
+    Then the large view is closed
+    And Escape acts on the page again
 
-  Scenario: AC-4 - Space opens on the focused tile
-    Given the first tile has keyboard focus and no tile is hovered
-    When I press Space
-    Then the large view shows "Carte 1 / N"
-
-  Scenario: AC-4 - Space in the decklist types a space
-    Given the decklist field has focus
-    When I press Space
-    Then no large view opens
-
-  Scenario: AC-4 - Space closes even when a button of the view has focus
-    Given the large view with focus on "Changer d'impression"
-    When I press Space
-    Then the large view is closed and the printings panel is closed
+  Scenario: AC-4 - Enter on a focused button activates that button
+    Given the large view in printings mode with focus on "Retour aux impressions"
+    When I press Enter
+    Then the large view is closed and the printing is not applied
 
   Scenario: AC-4 - Escape closes the view before the panel
     Given the printings panel is open and the large view is open
@@ -555,7 +560,7 @@ Feature: See a card large (desktop)
 | `printing_strip.dart` | domaine | `test/features/forge/domain/printing_strip_test.dart` (nouveau, 8 cas) | AC-2 (ordre, langue montrée) |
 | `forge_state.dart` (`PreviewCard`) | état | `test/features/forge/presentation/cubit/preview_card_test.dart` (nouveau, 8 cas) | AC-2 (huit copieurs, scan, design) |
 | `forge_cubit.dart` | cubit | `test/features/forge/presentation/cubit/forge_cubit_zoom_test.dart` (nouveau, 17 cas) | AC-2, AC-4 (navigation), AC-6, AC-7 |
-| `card_tile.dart`, `zoom_button.dart`, `card_zoom_view.dart`, `forge_page.dart`, `printing_tile.dart` | widget | `test/features/forge/presentation/card_zoom_test.dart` (nouveau, 37 cas après le pivot « sans Espace » du 2026-12-07) | AC-3 → AC-7 |
+| `card_tile.dart`, `zoom_button.dart`, `card_zoom_view.dart`, `forge_page.dart`, `printing_tile.dart` | widget | `test/features/forge/presentation/card_zoom_test.dart` (nouveau, 40 cas après le pivot « sans Espace » du 2026-12-07 et la QA n° 2) | AC-3 → AC-7 |
 | tests FT-064 du retournement | widget | `test/features/forge/presentation/widgets/card_tile_test.dart` | adaptés en P5 à `PreviewState.flipped` (le badge appelle `toggleFace`), sans affaiblir |
 | `domain/` | pureté | `test/features/forge/domain/domain_purity_test.dart` | AC-8 |
 
@@ -569,7 +574,7 @@ et dans la vue.
 | 1 | — | Large image and printing details | `card_details_test` | domaine | `flutter test` |
 | 2 | — | strip order, Zoom session | `printing_strip_test`, `preview_card_test`, `forge_cubit_zoom_test` | domaine, state, cubit | idem |
 | 3 | Loupe sur la tuile | magnifier opens / moves / absent | `card_zoom_test` | `card_tile`, `zoom_button` | idem |
-| 4 | Raccourcis, mécanisme clavier | Space / Escape / ends | `forge_cubit_zoom_test`, `card_zoom_test` | `forge_page`, cubit | idem |
+| 4 | Raccourcis, mécanisme clavier | Space does nothing / Escape / ends / Enter on a focused button / focus back to the page | `forge_cubit_zoom_test`, `card_zoom_test` | `forge_page`, cubit | idem |
 | 5 | Boîte, infos, états, mise à l'échelle | Double-faced / Low def / Gatherer / design / loading / small window | `card_zoom_test` | `card_zoom_view` | idem + essai réel |
 | 6 | Invariants | Nothing changes / Flipping / Change printing | `card_zoom_test` | `card_zoom_view`, cubit | idem |
 | 7 | Mode impressions | Compare / Use / Back | `forge_cubit_zoom_test`, `card_zoom_test` | `printing_tile`, `printings_panel`, cubit | idem |
@@ -759,6 +764,20 @@ reste du code Espace / infobulle / focus ; tuiles revenues à l'état
 d'avant FT-084 ; flèches conformes à H ; constats 4 et 8 de la QA 1
 levés.
 
+Correctifs après la QA n° 2 (2026-12-08) : spec resynchronisée (scénarios
+BDD AC-4, références, architecture, matrice, hors scope, mécanisme
+clavier, invariants) ; Entrée n'agit comme action principale que si aucun
+bouton n'a le focus ; le focus revient à la page à la fermeture (trouvé par
+le nouveau test : il retombait sur la portée de la route, Échap ne faisait
+plus rien) ; ombre interne de la loupe pressée peinte au premier plan ;
+état chargé vérifié sans vignette, sans flou, sans pastille ; test des
+couleurs d'impression sur le fournisseur de l'image grande ; commentaires
+resynchronisés. 3 tests ajoutés, **rouges sur `6d087f2`** (Entrée sur
+« Retour aux impressions », Entrée sur ✕, focus rendu à la page).
+`flutter test` : `+1299 -1` (AC-7 Kill instable) ; `flutter analyze` :
+108 infos SDK, aucune erreur ; `dart format .` : 0 changé. En attente de
+QA.
+
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
@@ -780,8 +799,8 @@ levés.
 - Agrandir un jeton, un dos de carte ou un design dans la bande des
   impressions.
 - Zoom à l'intérieur de la vue desktop.
-- Navigation au clavier dans la grille avec les flèches (seul le Tab
-  atteint les tuiles).
+- Navigation au clavier dans la grille (tuiles hors Tab, pivot
+  2026-12-07).
 - Comparaison côte à côte, aperçu de la planche, image upscalée.
 - Taille minimale de fenêtre (n'existe pas aujourd'hui).
 

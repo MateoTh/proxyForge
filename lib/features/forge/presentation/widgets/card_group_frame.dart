@@ -28,7 +28,7 @@ class CardGroupFrame extends StatelessWidget {
     this.zoom,
   });
 
-  /// FT-084 : face affichée, loupe, survol, focus.
+  /// FT-084 : face affichée et loupe.
   final TileZoomHooks? zoom;
 
   /// FT-077 : nombre de designs proposés pour un groupe, et dépôt d'image.

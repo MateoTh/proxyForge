@@ -68,9 +68,9 @@ class CardZoomView extends StatelessWidget {
           const SingleActivator(LogicalKeyboardKey.arrowDown): () =>
               onFace(FaceSide.back),
         },
-        const SingleActivator(LogicalKeyboardKey.enter): ?primary,
       },
       child: _ZoomFocus(
+        onEnter: primary,
         child: Stack(
           key: ForgeKeys.zoomView,
           children: [
@@ -133,9 +133,12 @@ class CardZoomView extends StatelessWidget {
 
 /// Prend le focus à l'ouverture et le garde dans la vue (Tab y tourne).
 /// `autofocus` ne suffit pas : la page a déjà un nœud focalisé.
+/// Entrée = [onEnter] (action principale) tant qu'aucun bouton de la vue
+/// n'a le focus ; sur un bouton focalisé, Entrée active ce bouton.
 class _ZoomFocus extends StatefulWidget {
-  const _ZoomFocus({required this.child});
+  const _ZoomFocus({required this.onEnter, required this.child});
 
+  final VoidCallback? onEnter;
   final Widget child;
 
   @override
@@ -145,9 +148,31 @@ class _ZoomFocus extends StatefulWidget {
 class _ZoomFocusState extends State<_ZoomFocus> {
   final FocusScopeNode _node = FocusScopeNode(debugLabel: 'zoom');
 
+  /// Nœud focalisé à l'ouverture, sinon le nœud de la page qui entoure la
+  /// vue : il retrouve le focus à la fermeture. Sinon le focus retombe sur
+  /// la portée de la route, au-dessus des raccourcis de la page, et Échap ne
+  /// fait plus rien.
+  FocusNode? _previous;
+  FocusNode? _page;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Premier nœud focalisable au-dessus de la vue (le `Focus` de la page).
+    final near = Focus.maybeOf(context);
+    _page = near == null
+        ? null
+        : [
+            near,
+            ...near.ancestors,
+          ].where((n) => n is! FocusScopeNode && n.canRequestFocus).firstOrNull;
+  }
+
   @override
   void initState() {
     super.initState();
+    final now = FocusManager.instance.primaryFocus;
+    _previous = now is FocusScopeNode ? null : now;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _node.requestFocus();
     });
@@ -155,13 +180,58 @@ class _ZoomFocusState extends State<_ZoomFocus> {
 
   @override
   void dispose() {
+    final targets = [?_previous, ?_page];
     _node.dispose();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      for (final node in targets) {
+        if (node.context != null && node.canRequestFocus) {
+          node.requestFocus();
+          return;
+        }
+      }
+    });
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) =>
-      FocusScope(node: _node, child: widget.child);
+  Widget build(BuildContext context) => Shortcuts(
+    shortcuts: const {
+      SingleActivator(LogicalKeyboardKey.enter): _PrimaryIntent(),
+    },
+    child: Actions(
+      actions: {
+        _PrimaryIntent: _PrimaryAction(
+          () =>
+              widget.onEnter != null &&
+              FocusManager.instance.primaryFocus == _node,
+          () => widget.onEnter?.call(),
+        ),
+      },
+      child: FocusScope(node: _node, child: widget.child),
+    ),
+  );
+}
+
+class _PrimaryIntent extends Intent {
+  const _PrimaryIntent();
+}
+
+/// Désactivée quand un bouton a le focus : Entrée retombe alors sur
+/// l'activation ordinaire de ce bouton.
+class _PrimaryAction extends Action<_PrimaryIntent> {
+  _PrimaryAction(this.enabled, this.run);
+
+  final bool Function() enabled;
+  final VoidCallback run;
+
+  @override
+  bool isEnabled(_PrimaryIntent intent) => enabled();
+
+  @override
+  Object? invoke(_PrimaryIntent intent) {
+    run();
+    return null;
+  }
 }
 
 /// Ce que montre la vue, en mode cartes ou impressions.
@@ -906,15 +976,10 @@ class _CardImageState extends State<_CardImage> {
         setState(() => _load = _Load.failed);
       },
     );
-    // Un flux déjà en erreur prévient **tous** ses auditeurs à l'abonnement,
-    // dont les `Image` de la grille qui partagent l'image, qui ne peuvent pas
-    // être reconstruites pendant ce build : l'erreur est lue à part.
-    var failed = false;
-    stream.completer?.addEphemeralErrorListener((_, _) => failed = true);
-    if (failed) {
-      _load = _Load.failed;
-      return;
-    }
+    // Abonnement synchrone : une image ou une erreur déjà connue arrive
+    // tout de suite. L'auditeur ne doit rien lever (le parent est prévenu
+    // après la frame) : une exception ici serait signalée à **tous** les
+    // auditeurs du flux, dont les `Image` qui partagent l'image.
     _stream = stream;
     _listener = listener;
     stream.addListener(listener);

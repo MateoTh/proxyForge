@@ -23,7 +23,7 @@ class PreviewGrid extends StatelessWidget {
     this.zoom,
   });
 
-  /// FT-084 : face affichée, loupe, survol, focus.
+  /// FT-084 : face affichée et loupe.
   final TileZoomHooks? zoom;
 
   /// FT-077 : image déposée sur la tuile d'une carte (desktop).

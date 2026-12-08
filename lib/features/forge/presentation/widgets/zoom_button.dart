@@ -56,15 +56,7 @@ class _ZoomButtonState extends State<ZoomButton> {
                 border: Border.all(color: active ? c.pr : c.hl),
                 borderRadius: BorderRadius.circular(6),
                 boxShadow: [
-                  if (_pressed)
-                    // Ombre interne `inset 0 1 3 rgba(0,0,0,.35)`.
-                    const BoxShadow(
-                      color: Color(0x59000000),
-                      blurRadius: 3,
-                      offset: Offset(0, 1),
-                      blurStyle: BlurStyle.inner,
-                    )
-                  else
+                  if (!_pressed)
                     BoxShadow(
                       color: Color(_hover ? 0x40191E25 : 0x2E191E25),
                       blurRadius: _hover ? 6 : 3,
@@ -72,6 +64,21 @@ class _ZoomButtonState extends State<ZoomButton> {
                     ),
                 ],
               ),
+              // Ombre interne `inset 0 1 3 rgba(0,0,0,.35)`, peinte par-dessus
+              // le fond (une ombre de `decoration` passerait dessous).
+              foregroundDecoration: _pressed
+                  ? BoxDecoration(
+                      borderRadius: BorderRadius.circular(6),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Color(0x59000000),
+                          blurRadius: 3,
+                          offset: Offset(0, 1),
+                          blurStyle: BlurStyle.inner,
+                        ),
+                      ],
+                    )
+                  : null,
               child: Icon(
                 ForgeIcons.max,
                 size: 14,

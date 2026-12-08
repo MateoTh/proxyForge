@@ -23,13 +23,12 @@ import 'package:proxyforge/features/forge/presentation/forge_page.dart';
 import 'package:proxyforge/features/forge/presentation/formats.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_theme.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/brand.dart';
-import 'package:proxyforge/features/forge/presentation/widgets/card_zoom_view.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/corrected_image.dart';
 
 import '../../../support/forge_fakes.dart';
 import '../../../support/images.dart';
 
-/// FT-084 AC-3 → AC-7 (desktop) : loupe de la tuile et de la bande, Espace,
+/// FT-084 AC-3 → AC-7 (desktop) : loupe de la tuile et de la bande,
 /// vue grande carte (infos, faces, états de l'image, mise à l'échelle),
 /// raccourcis, sans effet de bord, mode impressions.
 
@@ -223,6 +222,22 @@ bool _focusIn(Finder f) {
           )
           .evaluate()
           .isNotEmpty;
+}
+
+/// État chargé : l'image grande seule, ni vignette (floutée ou en échec), ni
+/// pastille.
+void _expectLoaded() {
+  final inImage = find.byKey(ForgeKeys.zoomImage);
+  Finder under(Finder f) => find.descendant(of: inImage, matching: f);
+  expect(under(find.byType(RawImage)), findsOneWidget);
+  expect(under(find.byType(Image)), findsNothing, reason: 'pas de vignette');
+  expect(
+    under(find.byType(ImageFiltered)),
+    findsNothing,
+    reason: 'pas de flou',
+  );
+  expect(under(find.text(zoomLoadingLabel)), findsNothing);
+  expect(under(find.text(zoomFailedLabel)), findsNothing);
 }
 
 /// Décode pour de bon l'image factice (partagée par toutes les URL).
@@ -742,12 +757,7 @@ void main() {
       await _pump(tester, _state(cards: [sharp], zoom: _zoomOn(sharp)));
       await _decodeFake(tester);
       await tester.pump();
-      final image = find.descendant(
-        of: find.byKey(ForgeKeys.zoomImage),
-        matching: find.byType(RawImage),
-      );
-      expect(image, findsOneWidget);
-      expect(_inView(find.text(zoomLoadingLabel)), findsNothing);
+      _expectLoaded();
       expect(_inView(find.text('Gatherer · 1 × 1')), findsOneWidget);
     });
 
@@ -774,25 +784,82 @@ void main() {
         ),
       );
       expect(_inView(find.text('Baron Bertram Graywater')), findsOneWidget);
-      expect(_inView(find.text(zoomLoadingLabel)), findsNothing);
-      expect(
-        find.descendant(
-          of: find.byKey(ForgeKeys.zoomImage),
-          matching: find.byType(RawImage),
-        ),
-        findsOneWidget,
-      );
+      _expectLoaded();
     });
 
     testWidgets('print colors: the large image itself is corrected', (
       tester,
     ) async {
       await _pump(tester, _state(zoom: _zoomOn(_kambal), printColors: true));
-      final view = tester.widget<CardZoomView>(find.byType(CardZoomView));
+      // Le fournisseur que l'image grande résout (widget privé de la vue).
+      final large = tester.widget(find.byKey(ForgeKeys.zoomImage)) as dynamic;
       expect(
-        view.thumbnailImage(_kambal.large.first.imageUrl),
+        large.thumbnailImage(_kambal.large.first.imageUrl),
         isA<CorrectedImage>(),
       );
+    });
+  });
+
+  group('FT-084 — Entrée et focus dans la vue', () {
+    Future<void> tabToKey(WidgetTester tester, Key key) async {
+      for (var i = 0; i < 12 && !_focusIn(find.byKey(key)); i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pump();
+      }
+      expect(_focusIn(find.byKey(key)), isTrue, reason: 'focus sur $key');
+    }
+
+    testWidgets(
+      'Enter on « Retour aux impressions » returns, applies nothing',
+      (tester) async {
+        final cubit = await _pump(
+          tester,
+          _state(
+            cards: [_kambal, _swords],
+            open: _swords.key,
+            zoom: const ZoomSession(
+              mode: ZoomMode.printings,
+              card: CardKey('who-212'),
+              variant: CardKey('sta-10'),
+            ),
+          ),
+        );
+        await tabToKey(tester, ForgeKeys.zoomReturn);
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await tester.pump();
+        verify(() => cubit.closeZoom()).called(1);
+        verifyNever(() => cubit.useZoomedPrinting());
+      },
+    );
+
+    testWidgets('Enter on ✕ closes, does not change the printing', (
+      tester,
+    ) async {
+      final cubit = await _pump(tester, _state(zoom: _zoomOn(_kambal)));
+      await tabToKey(tester, ForgeKeys.zoomClose);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+      verify(() => cubit.closeZoom()).called(1);
+      verifyNever(() => cubit.changeZoomedPrinting());
+    });
+
+    testWidgets('after closing, the focus is back on the page (Escape works)', (
+      tester,
+    ) async {
+      final states = StreamController<ForgeState>();
+      addTearDown(states.close);
+      final cubit = await _pump(
+        tester,
+        _state(open: _swords.key, zoom: _zoomOn(_kambal)),
+        stream: states.stream,
+      );
+      await tabToKey(tester, ForgeKeys.zoomChange);
+      states.add(_state(open: _swords.key));
+      await tester.pump();
+      await tester.pump();
+      expect(find.byKey(ForgeKeys.zoomView), findsNothing);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      verify(() => cubit.closeCard()).called(1);
     });
   });
 
