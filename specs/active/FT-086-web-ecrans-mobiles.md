@@ -12,7 +12,7 @@ updated: 2026-12-08
 started: 2026-12-08
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P5
+phase: P6
 ---
 
 # FT-086 : Web étroit — les écrans mobiles dans le navigateur d'un téléphone
@@ -111,7 +111,7 @@ EN-005 (`/support/`, IndexedDB).
 
 ## Critères d'acceptation
 
-- [ ] **AC-1 — Choix de l'interface selon la largeur.**
+- [x] **AC-1 — Choix de l'interface selon la largeur.**
   - Sur le web, l'accueil de l'app est un `WebLayoutSwitch` :
     - sous 720 px de large, il monte `MobileForgePage` ;
     - à 720 px et plus, il monte la page desktop d'EN-005, c'est-à-dire
@@ -123,7 +123,7 @@ EN-005 (`/support/`, IndexedDB).
     résultat d'un run sont toujours là.
   - Le desktop natif et le mobile natif ne passent pas par ce widget.
 
-- [ ] **AC-2 — Écrans mobiles sur le web.** `MobileForgePage` est monté avec :
+- [x] **AC-2 — Écrans mobiles sur le web.** `MobileForgePage` est monté avec :
   - `thumbnailImage: webThumbnail(files)` (EN-005 AC-7) pour les vignettes
     de l'Aperçu, des Jetons et des feuilles d'impressions et de designs ;
   - `pageRenderer: WebPageRenderer(files)` (AC-4) ;
@@ -134,7 +134,7 @@ EN-005 (`/support/`, IndexedDB).
     galerie » et « depuis les fichiers » ouvrent le même sélecteur du
     navigateur.
 
-- [ ] **AC-3 — Terminé : télécharger le PDF.**
+- [x] **AC-3 — Terminé : télécharger le PDF.**
   - `MobileDoneScreen` reçoit `isWeb` (défaut `kIsWeb`) :
     - libellés « Télécharger le PDF » / « Télécharger les PDF » ;
     - icône `Icons.file_download_outlined` ;
@@ -148,7 +148,7 @@ EN-005 (`/support/`, IndexedDB).
   - Sur mobile natif, `isWeb` vaut `false` : « Partager… » et `sharePdf()`
     restent inchangés.
 
-- [ ] **AC-4 — Vignettes des pages sur le web.**
+- [x] **AC-4 — Vignettes des pages sur le web.**
   - `WebPageRenderer implements PageRenderer` compose une page du plan avec
     `dart:ui` (`instantiateImageCodec` avec `targetWidth`, `Canvas`,
     `Picture.toImage`, PNG). Il lit les images dans `VirtualFiles`.
@@ -166,7 +166,7 @@ EN-005 (`/support/`, IndexedDB).
   - Une image absente lève `VirtualFileNotFound`. La vignette reste alors
     un squelette (comportement de `PageThumbnail` sur erreur, inchangé).
 
-- [ ] **AC-5 — Zéro régression.**
+- [x] **AC-5 — Zéro régression.**
   - `flutter analyze` propre, `flutter test` vert,
     `dart format --set-exit-if-changed .` propre.
   - `flutter build web --release --no-web-resources-cdn` et
@@ -175,7 +175,7 @@ EN-005 (`/support/`, IndexedDB).
     partage (FT-046 AC-3) passent sans être modifiés, hors ajout du
     paramètre `onDownloadPdf` requis par le constructeur.
 
-- [ ] **AC-6 — Essai réel.** Build release servi en local, panneau navigateur
+- [x] **AC-6 — Essai réel.** Build release servi en local, panneau navigateur
   en préréglage mobile (375 × 812) :
   1. Le Repos mobile s'affiche ; l'engrenage ouvre les Réglages plein écran,
      le retour les ferme.
@@ -439,7 +439,7 @@ Feature: WebPageRenderer
 - [x] Design canonique figé : `refs/mobile/proxyforge-mobile.html` (existant)
 - [x] Essai réel (AC-6)
 - [x] `agents/architecture/overview.md` (section Web, table des chantiers) et README
-- [ ] QA exécutée
+- [x] QA exécutée (GO, `19b7fcb`)
 
 ### Preuves P5 (2026-12-08, arbre de travail, en attente de QA)
 
@@ -484,6 +484,7 @@ Feature: WebPageRenderer
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
+| 2026-12-08 | **GO** — 6/6 AC, essai réel conforme ; format 0 changé (427 fichiers) ; `flutter analyze` 111 infos, toutes `deprecated_member_use` du SDK ; `flutter test` +1401 (un premier passage : `process_upscale_runner_test` « AC-7 - Kill » en échec, test instable connu, fichier et SUT intouchés par la branche, vert seul et au passage suivant) ; Chrome +1 ; `flutter build web` et `flutter build macos` OK | Aucun ; constats corrigés (`19b7fcb`). Dettes au registre : ZIP non proposé par le Terminé mobile, téléchargements multiples, routes ouvertes au passage du seuil | `19b7fcb` |
 | 2026-12-08 | **NEEDS_WORK** — 6/6 AC dans le code, essai réel conforme ; suite verte (+1390) | Bloquants hérités d'EN-005 (page blanche sans IndexedDB, échec de persistance des images choisies). Propres : `WebPageRenderer` ne termine pas l'enregistrement si une image manque (fuite CanvasKit) ; une boîte de dialogue ou une feuille ouverte reste par-dessus l'autre interface au passage du seuil (à consigner) | `b42c9fd` |
 
 ## Hors scope

@@ -11,7 +11,7 @@ updated: 2026-12-08
 started: 2026-12-08
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P5
+phase: P6
 ---
 
 # EN-005 : Socle web
@@ -129,7 +129,7 @@ régression desktop ni mobile.
 
 ## Critères d'acceptation
 
-- [ ] **AC-1 — Plateforme web.**
+- [x] **AC-1 — Plateforme web.**
   - **Génération.** `web/` est généré par
     `flutter create --platforms=web --project-name proxyforge .`.
     - `web/index.html` porte `<title>proxyforge</title>` et la description
@@ -141,7 +141,7 @@ régression desktop ni mobile.
   - **Build.** `flutter build web --release --no-web-resources-cdn` réussit :
     CanvasKit est servi par le site, pas par `gstatic.com`.
 
-- [ ] **AC-2 — Choix de la racine.**
+- [x] **AC-2 — Choix de la racine.**
   - `enum AppRoot { desktop, mobile, web }` et
     `AppRoot appRootFor({required bool isWeb, required TargetPlatform platform})`
     vivent dans `lib/app/platform.dart`, pur.
@@ -158,7 +158,7 @@ régression desktop ni mobile.
       large et plus, les écrans mobiles en dessous.
   - Les branches desktop et mobile de `main()` sont inchangées.
 
-- [ ] **AC-3 — Fichiers virtuels.**
+- [x] **AC-3 — Fichiers virtuels.**
   - **API.** `VirtualFiles` (`lib/features/forge/data/web/virtual_files.dart`,
     sans `dart:io` ni `dart:js_interop`) range des octets par chemin POSIX
     absolu normalisé (`p.posix.normalize`) :
@@ -186,7 +186,7 @@ régression desktop ni mobile.
         appelant (images choisies, Mes designs, réglages) n'échoue, et le
         fichier reste pour la visite.
 
-- [ ] **AC-4 — Cœur PDF partagé, sans `dart:io`.**
+- [x] **AC-4 — Cœur PDF partagé, sans `dart:io`.**
   - **Code partagé.**
     - `PdfFile` écrit dans un `void Function(List<int>) add`, et non plus dans
       un `IOSink`.
@@ -215,7 +215,7 @@ régression desktop ni mobile.
     est donc inchangée. Il diffuse depuis le disque et écrit date et droits
     des fichiers, que `VirtualFiles` n'a pas. Le ZIP web est décrit en AC-5.
 
-- [ ] **AC-5 — Adaptateurs web.** Ils vivent dans
+- [x] **AC-5 — Adaptateurs web.** Ils vivent dans
   `lib/features/forge/data/web/`, reposent sur `VirtualFiles` et n'utilisent
   pas `dart:io`.
   - **`WebImageCache`** (`ImageCache` + `CacheInspector`) :
@@ -278,7 +278,7 @@ régression desktop ni mobile.
     - un dossier ou un chemin absent → rien.
     - L'URL `blob:` est révoquée 60 s après sa création.
 
-- [ ] **AC-6 — Racine web.**
+- [x] **AC-6 — Racine web.**
   - **Point d'entrée.** `buildWebForgeCubit({required BrowserBindings browser})`
     vit dans `lib/app/web_composition_root.dart`. Elle rend le cubit et les
     `VirtualFiles` qu'utilise `ForgePage(thumbnailImage:)`.
@@ -314,7 +314,7 @@ régression desktop ni mobile.
     acceptent `sendUserAgent: false` sur le web : le navigateur refuse cet
     en-tête et envoie le sien. `Accept` est gardé.
 
-- [ ] **AC-7 — Images locales, polices et glisser-déposer.**
+- [x] **AC-7 — Images locales, polices et glisser-déposer.**
   - **Images locales.** `ForgePage(thumbnailImage:)` existe déjà : vignettes de
     tuile, Mes designs, dialogues de recadrage. Sur le web, la racine passe
     `webThumbnail(files)` : `file:` → `MemoryImage(files.read(path))`, et
@@ -338,7 +338,7 @@ régression desktop ni mobile.
       aujourd'hui.
     - Le dépôt de decklist (`drop_zone.dart`, `readAsString`) marche tel quel.
 
-- [ ] **AC-8 — Textes.**
+- [x] **AC-8 — Textes.**
   - `revealLabel(platform, isWeb:)` donne **`Télécharger`** sur le web.
   - Les trois boutons « Révéler » de `success_banner.dart` (deux fichiers,
     PDF scindé) donnent aussi **`Télécharger`** sur le web.
@@ -371,7 +371,7 @@ régression desktop ni mobile.
   - **Accord** : la fusion dans `main`, le push et le premier lancement
     attendent tous l'accord explicite de l'utilisateur.
 
-- [ ] **AC-10 — Essai de bout en bout local.** Le build release (AC-1) est
+- [x] **AC-10 — Essai de bout en bout local.** Le build release (AC-1) est
   servi en local et ouvert dans Chrome, dans le panneau navigateur.
   1. Coller `refs/proxyforge/deck-test.txt`, lancer, ouvrir l'Aperçu, changer
      une impression, produire le PDF et le ZIP.
@@ -385,7 +385,7 @@ régression desktop ni mobile.
      et à `cards.scryfall.io` (aucun `gstatic.com`).
   7. La console ne montre aucune erreur non gérée.
 
-- [ ] **AC-11 — Zéro régression.**
+- [x] **AC-11 — Zéro régression.**
   - Vérifications vertes :
     - `flutter analyze` propre ;
     - `flutter test` vert ;
@@ -729,6 +729,7 @@ Types MIME : `.pdf` → `application/pdf`, `.zip` → `application/zip`,
 
 | Date | Verdict | Notes |
 |------|---------|-------|
+| 2026-12-08 | **GO** (10/11 AC) — HEAD `19b7fcb` ; format 0 changé (427 fichiers) ; `flutter analyze` 111 infos, toutes `deprecated_member_use` du SDK ; `flutter test` +1401 (un premier passage : `process_upscale_runner_test` « AC-7 - Kill » en échec, test instable connu, fichier et SUT intouchés par la branche, vert seul et au passage suivant) ; Chrome +1 ; `flutter build web` et `flutter build macos` OK | Constats 1 à 3 et mineurs corrigés (`19b7fcb`, +11 tests) ; essai : Terminé desktop à deux PDF, « Télécharger » → `decklist-recto-verso.pdf` puis `decklist-recto.pdf`. **AC-9 non prouvé** : run du workflow et adresse servie attendent l'accord de publication (fusion dans `main`, push, Pages en « GitHub Actions »). Couverture partielle acceptée : branche web de `main()` et Blob réel prouvés par l'essai seul (AC-2, AC-5) ; branchement de `ClearingPipeline` vérifié à la lecture. Plusieurs onglets et Firefox / Safari : hors scope consigné |
 | 2026-12-08 | **NEEDS_WORK** — HEAD `b42c9fd` ; `dart format` 0 changé, `flutter analyze` 111 infos SDK, `flutter test` +1390, Chrome +1 | Revue adverse indépendante. Bloquants : (1) IndexedDB refusée (données de site bloquées, poste verrouillé) → `VirtualFiles.open` lève, page blanche ; (2) échec de `put` → `storePicked` lève, choix d'image sans effet ni erreur gérée (contredit AC-3 « chaque appelant le traite ») ; (3) Terminé desktop à deux PDF sans ZIP (défaut web) : « Télécharger » ne télécharge que le premier. Mineurs : `onblocked` puis `onsuccess` complète deux fois ; table des fichiers (`data/web/clearing_pipeline.dart`, fichiers absents) et AC-2 non resynchronisés après FT-086 ; pas de section Contrat UI pour la copy « Télécharger ». Notés : plusieurs onglets écrasent `/support/` (dernier écrit gagne) ; Firefox et Safari non essayés |
 
 ## Hors scope
