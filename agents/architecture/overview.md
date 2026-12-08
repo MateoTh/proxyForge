@@ -65,7 +65,7 @@ envoie une télémétrie à la compilation). Codé **sans l'appareil** :
 énergie, cadence, ordre des bits et famille sont provisoires
 (`refs/impression-thermique/PROTOCOLE.md` § À vérifier).
 
-## Web (EN-005, branche `en/socle-web`)
+## Web (EN-005, FT-086, FT-087)
 
 **Site statique, sans serveur.** `flutter build web --release
 --no-web-resources-cdn` : l'interface desktop (`ForgePage`) tourne dans le
@@ -290,6 +290,7 @@ polices servis par le site (`--no-web-resources-cdn`, aucune requête
 | Bootstrap, dépendances arbitrées | EN-000 |
 | Socle web : racine web, fichiers virtuels, adaptateurs `Web*`, cœurs partagés PDF / téléchargement / Mes designs, IndexedDB et Blob, « Télécharger », GitHub Pages | EN-005 |
 | Web étroit : écrans mobiles sous 720 px (`WebLayoutSwitch`, `webHome`), Terminé « Télécharger le PDF » (`downloadPdfs`), vignettes `WebPageRenderer` | FT-086 — maquette `refs/mobile/` |
+| Défauts web et desktop : A3 sans recto-verso (`desktopInitialSettings`), interrupteur Recto-verso du web en bord court (`MobileSettingsScreen.duplexOn`) | FT-087 — aucune nouvelle UI |
 | Domaine : parsing decklist, `CardKey`, extraction des faces | FT-001 |
 | Écran unique (5 états + Réglages), tokens, `ForgeCubit`, contrat `ForgeEvent`, ports | FT-002 — maquette `refs/forge-ui/` |
 | Détection Upscayl (`UpscaylResolver` pur + `IoFileProbe`) | FT-005 |

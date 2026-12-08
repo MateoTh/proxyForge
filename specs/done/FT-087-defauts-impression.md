@@ -1,7 +1,7 @@
 ---
 id: FT-087
 title: "Défauts d'impression du web et du desktop — A3, sans recto-verso, bord court à l'activation"
-status: in_progress
+status: done
 priority: medium
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-050"
 created: 2026-12-08
 updated: 2026-12-08
 started: 2026-12-08
-completed:
+completed: 2026-12-08
 sdd_pipeline: proxyforge-sdd
-phase: P6
+phase: P7
 ---
 
 # FT-087 : Défauts d'impression du web et du desktop

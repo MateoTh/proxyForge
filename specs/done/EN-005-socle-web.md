@@ -1,7 +1,7 @@
 ---
 id: EN-005
 title: "Socle web — proxyforge dans le navigateur, sans upscale, fichiers virtuels, publication GitHub Pages"
-status: in_progress
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -9,9 +9,9 @@ depends_on: [EN-001, EN-004, FT-083]
 created: 2026-12-08
 updated: 2026-12-08
 started: 2026-12-08
-completed:
+completed: 2026-12-08
 sdd_pipeline: proxyforge-sdd
-phase: P6
+phase: P7
 ---
 
 # EN-005 : Socle web
@@ -34,7 +34,7 @@ dans le navigateur, servie comme un site statique. Un serveur qui calcule
 En statique, chaque navigateur interroge Scryfall avec sa propre IP, comme
 l'app desktop.
 
-### Spike du 2026-12-08 (worktree `en/socle-web`, code dans `refs/socle-web/spike/`)
+### Spike du 2026-12-08 (worktree `en/socle-web` ; code du spike dans `refs/socle-web/spike/`, purgé à la clôture P7, voir l'historique git avant la clôture)
 
 **Compilation.** `flutter create --platforms=web` puis `flutter build web` :
 - l'app **compile sans modifier le code** ;

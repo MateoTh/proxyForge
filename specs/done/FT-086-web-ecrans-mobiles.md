@@ -1,7 +1,7 @@
 ---
 id: FT-086
 title: "Web étroit — les écrans mobiles dans le navigateur d'un téléphone"
-status: in_progress
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "EN-005"
 created: 2026-12-08
 updated: 2026-12-08
 started: 2026-12-08
-completed:
+completed: 2026-12-08
 sdd_pipeline: proxyforge-sdd
-phase: P6
+phase: P7
 ---
 
 # FT-086 : Web étroit — les écrans mobiles dans le navigateur d'un téléphone
@@ -51,10 +51,10 @@ desktop ni mobile natif.
 
 | Rang | Source | Référence | Notes d'usage |
 |------|--------|-----------|---------------|
-| 1 | Spec active | `specs/active/FT-086-web-ecrans-mobiles.md` | Source de vérité exécutable |
+| 1 | Spec active | `specs/done/FT-086-web-ecrans-mobiles.md` | Source de vérité exécutable |
 | 2 | Demande produit | Arbitrage du 2026-12-08 (ci-dessus) | Écrans mobiles, pas de retour à la ligne |
 | 3 | UX / maquette | `refs/mobile/proxyforge-mobile.html` (FT-044 et suivants) | Figée, déjà implémentée ; reprise telle quelle |
-| 4 | Socle | `specs/active/EN-005-socle-web.md` | Racine web, fichiers virtuels, téléchargements |
+| 4 | Socle | `specs/done/EN-005-socle-web.md` | Racine web, fichiers virtuels, téléchargements |
 
 ## Référence design canonique
 
@@ -220,7 +220,7 @@ EN-005 (`/support/`, IndexedDB).
 | AC-3 | Cubit | `lib/features/forge/presentation/cubit/forge_cubit.dart` | `downloadPdfs()` |
 | AC-4 | Data web | `lib/features/forge/data/web/web_page_renderer.dart` | Nouveau |
 | — | Docs | `agents/architecture/overview.md`, README (section web) | Mention du web étroit |
-| — | Spec | `specs/active/EN-005-socle-web.md` | Hors scope « Navigateurs de téléphone » → renvoi vers FT-086 |
+| — | Spec | `specs/done/EN-005-socle-web.md` | Hors scope « Navigateurs de téléphone » → renvoi vers FT-086 |
 
 ### API figée (P3)
 
