@@ -11,7 +11,7 @@ updated: 2026-12-08
 started:
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P3
 ---
 
 # EN-005 : Socle web
@@ -467,7 +467,7 @@ Feature: proxyforge runs in a browser without installation
 
   Scenario: AC-6 - The browser never sends a User-Agent header
     Given the gateway is built with sendUserAgent false
-    When it searches a card
+    When it looks up a collection of cards
     Then the request has an Accept header and no User-Agent header
 
   Scenario: AC-7 - A local design thumbnail is read from virtual files
@@ -507,6 +507,90 @@ Feature: proxyforge runs in a browser without installation
 | AC-8 | Présentation | `formats.dart`, `widgets/success_banner.dart` | Libellés web |
 | AC-9 | CI | `.github/workflows/web-pages.yml`, `README.md` | Nouveaux / section web |
 
+### API figée (P3)
+
+Elle est figée par les tests rouges du 2026-12-08. P5 l'implémente telle
+quelle ; tout écart passe par le journal de pivot.
+
+```dart
+// lib/app/platform.dart
+enum AppRoot { desktop, mobile, web }
+AppRoot appRootFor({required bool isWeb, required TargetPlatform platform});
+
+// lib/features/forge/data/web/virtual_files.dart
+abstract interface class PersistentBlobs {
+  Future<Map<String, Uint8List>> loadAll();
+  Future<void> put(String key, Uint8List bytes); // clé = chemin complet
+  Future<void> remove(String key);
+}
+class VirtualFileNotFound implements Exception { final String path; }
+class VirtualFiles {
+  static Future<VirtualFiles> open(PersistentBlobs blobs);
+  Uint8List read(String path);          // instance stockée
+  Future<void> write(String path, List<int> bytes);
+  bool exists(String path);
+  int length(String path);
+  Future<void> delete(String path);
+  List<String> list(String dir);        // triés, sous dir/ seulement
+  Future<void> deleteUnder(String dir);
+}
+
+// lib/features/forge/data/web/browser_bindings.dart (import conditionnel)
+abstract interface class BrowserFiles {
+  void download(String name, Uint8List bytes, String mime);
+  bool openInTab(Uint8List bytes, String mime); // false : bloqué
+}
+class BrowserBindings {
+  const BrowserBindings({required PersistentBlobs blobs, required BrowserFiles files});
+}
+BrowserBindings createBrowserBindings(); // IndexedDB + Blob ; stub VM : UnsupportedError
+
+// lib/features/forge/data/scryfall_image_downloader.dart
+ScryfallImageDownloader({required http.Client client, Clock clock, Delay delay,
+    bool sendUserAgent = true});
+Future<List<int>> download(Uri url);
+// HttpScryfallGateway(..., bool sendUserAgent = true)
+
+// lib/features/forge/data/web/
+WebImageCache({required VirtualFiles files, required ScryfallImageDownloader downloader}); // ImageCache + CacheInspector
+WebPdfWriter({required VirtualFiles files, int quality = 92});                            // PdfWriter
+WebZipWriter({required VirtualFiles files, DateTime Function() clock = DateTime.now});    // ZipWriter
+WebTextWriter({required VirtualFiles files});                                             // TextWriter
+WebSettingsStore(VirtualFiles files);                                                     // SettingsStore
+WebDesignStore(VirtualFiles files, {String Function()? newId, DateTime Function()? clock}); // DesignStore
+WebBackImageStore({required VirtualFiles files, required AssetBundle bundle});            // BackImageStore
+class PickedBytes { const PickedBytes({required String name, required Uint8List bytes}); }
+typedef PickBytes = Future<PickedBytes?> Function(List<String> extensions); // défaut : file_picker, withData
+WebDecklistPicker({PickBytes pick});                     // DecklistPicker, extensions ['txt']
+WebPathPicker(VirtualFiles files, {PickBytes pick, DateTime Function() clock}); // ['png', 'jpg', 'jpeg']
+BrowserFileRevealer({required VirtualFiles files, required BrowserFiles browser}); // FileRevealer
+ClearingPipeline({required ForgePipeline inner, required VirtualFiles files});     // ForgePipeline
+
+// lib/app/web_defaults.dart
+ForgeSettings webInitialSettings();
+ForgeSettings enforceWebSettings(ForgeSettings s);
+
+// lib/app/web_composition_root.dart
+class WebRoot { final ForgeCubit cubit; final VirtualFiles files; }
+Future<WebRoot> buildWebForgeCubit({required BrowserBindings browser,
+    http.Client? client, AssetBundle? bundle});
+
+// lib/app/web_thumbnail.dart, lib/app/web_drop_resolver.dart
+ThumbnailImage webThumbnail(VirtualFiles files);
+DroppedFileResolver webDropResolver(VirtualFiles files, {DateTime Function() clock});
+
+// presentation
+typedef DroppedFileResolver = Future<String?> Function(DropItem file); // design_tiles.dart
+class DroppedFileScope extends InheritedWidget { DroppedFileResolver resolve; }
+String revealLabel(TargetPlatform platform, {bool isWeb = false});      // formats.dart
+SuccessBanner(..., bool isWeb = kIsWeb);
+String forgeMonoFamilyFor({required bool isWeb});                       // forge_theme.dart
+```
+
+Noms dans `/support/picked/` : `<millisecondes depuis l'époque>-<nom>`.
+Types MIME : `.pdf` → `application/pdf`, `.zip` → `application/zip`,
+`.txt` → `text/plain`, autre → `application/octet-stream`.
+
 ### Points d'attention
 
 - **Tests et `dart:js_interop`.** Les tests VM ne peuvent pas importer
@@ -534,14 +618,14 @@ Feature: proxyforge runs in a browser without installation
 
 | AC | Preuve | Commande / artefact |
 |----|--------|---------------------|
-| AC-1 | Lecture de `web/index.html` et `web/manifest.json` (titre, description, noms) ; build release | `test/app/platform_files_test.dart` (+ cas web) ; `flutter build web --release --no-web-resources-cdn` collé |
+| AC-1 | Lecture de `web/index.html` et `web/manifest.json` (titre, description, noms) ; icônes web = logo ; build release | `test/app/platform_files_test.dart`, `test/app/app_icon_test.dart` (+ cas web) ; `flutter build web --release --no-web-resources-cdn` collé |
 | AC-2 | `appRootFor` sur 6 plateformes × `isWeb` | `test/app/platform_test.dart` |
 | AC-3 | Scénarios AC-3 ; normalisation, `list`, `deleteUnder`, instance rendue par `read` | `test/features/forge/data/web/virtual_files_test.dart` |
-| AC-4 | Parité PDF ; reprises et rejets du téléchargement (`MockClient`) ; suites existantes de `NativePdfWriter`, `DiskImageCache` et `FileDesignStore` vertes, sans les affaiblir | `test/features/forge/data/pdf/pdf_parity_test.dart`, `test/features/forge/data/scryfall_image_downloader_test.dart` |
-| AC-5 | Un test par adaptateur, sur `VirtualFiles` + `MemoryBlobs` : cache, stats et vidage ; progression PDF ; entrées ZIP ; réglages illisibles et dos disparu ; designs (ajout, recadrage, renommage, suppression, image disparue) ; dos copié une fois ; pickers avec `file_picker` simulé ; révélateur avec `BrowserFiles` factice | `test/features/forge/data/web/*_test.dart` |
-| AC-6 | `webInitialSettings()` ; racine avec liaisons factices (réglages imposés, purge, `/out/` vidé) ; pas de `User-Agent` ; aller-retour IndexedDB réel | `test/app/web_defaults_test.dart`, `test/app/web_composition_root_test.dart`, `http_scryfall_gateway_test.dart` (+1) ; `flutter test --platform chrome test/web/` collé |
-| AC-7 | Vignette `file:` et dos perso via `thumbnailImage` ; dépôt sans chemin ; famille mono selon le web | `card_tile_test.dart`, `settings_panel_test.dart`, `design_tiles_test.dart`, `forge_theme_test.dart` (+ cas) |
-| AC-8 | Libellés desktop et web | `formats_test.dart`, `success_banner_test.dart` |
+| AC-4 | Parité PDF ; reprises et rejets du téléchargement (`MockClient`), toute exception de transport = erreur réseau ; suites existantes de `NativePdfWriter`, `DiskImageCache` et `FileDesignStore` vertes, sans les affaiblir | `test/features/forge/data/pdf/pdf_parity_test.dart`, `test/features/forge/data/scryfall_image_downloader_test.dart` |
+| AC-5 | Sur `VirtualFiles` + `MemoryBlobs` (`test/support/web_fakes.dart`) : cache, stats et vidage ; progression PDF ; entrées ZIP ; réglages illisibles et dos disparu ; designs (ajout, recadrage, renommage, suppression, image disparue) ; dos copié une fois ; pickers avec `file_picker` simulé ; révélateur avec `BrowserFiles` factice | `test/features/forge/data/web/{web_image_cache,web_writers,web_stores,web_io}_test.dart`, `pdf_parity_test.dart` (progression) |
+| AC-6 | `webInitialSettings()` ; racine avec liaisons factices (réglages imposés, purge, premier lancement) ; `/out/` vidé par `ClearingPipeline` (`web_io_test.dart`) ; pas de `User-Agent` ; aller-retour IndexedDB réel | `test/app/web_defaults_test.dart`, `test/app/web_composition_root_test.dart`, `http_scryfall_gateway_test.dart` (+1) ; `flutter test --platform chrome test/web/` collé |
+| AC-7 | Vignette `file:` et dos perso via `thumbnailImage` ; dépôt sans chemin (scope, extension lue sur le nom, défaut desktop) ; résolveur web ; famille mono selon le web | `test/features/forge/presentation/web_seams_test.dart` |
+| AC-8 | `revealLabel` desktop et web ; bandeau de fin sur les cinq cas, autant de « Télécharger » que de « Révéler » sur desktop | `test/features/forge/presentation/web_seams_test.dart` |
 | AC-9 | Relecture du workflow : déclencheur, `base-href`, CDN coupé, permissions, environnement. Run vert et adresse servie, **après accord** | § Verdicts QA |
 | AC-10 | Captures, durées, liste des domaines contactés | § Verdicts QA |
 | AC-11 | Sorties collées | `flutter analyze`, `flutter test`, `dart format --set-exit-if-changed .`, `flutter build macos` |

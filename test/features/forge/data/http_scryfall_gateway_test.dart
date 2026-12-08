@@ -320,4 +320,24 @@ void main() {
       );
     });
   });
+
+  test('EN-005 AC-6 - The browser never sends a User-Agent header', () async {
+    final seen = <http.Request>[];
+    final client = MockClient((request) async {
+      seen.add(request);
+      return okJson();
+    });
+    final web = HttpScryfallGateway(
+      client: client,
+      clock: ticker.clock,
+      delay: ticker.delay,
+      sendUserAgent: false,
+    );
+
+    await web.collection(ids);
+
+    expect(seen.single.headers.containsKey('User-Agent'), isFalse);
+    expect(seen.single.headers['Accept'], 'application/json');
+    expect(seen.single.headers['Content-Type'], startsWith('application/json'));
+  });
 }

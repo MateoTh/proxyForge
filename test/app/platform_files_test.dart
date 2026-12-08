@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -114,6 +115,33 @@ void main() {
           reason: legacy,
         );
       }
+    });
+  });
+
+  group('EN-005 AC-1 — plateforme web', () {
+    test('AC-1 - web/index.html carries the title and description', () {
+      final html = File('web/index.html');
+      expect(html.existsSync(), isTrue, reason: 'web/ must be generated');
+      final text = html.readAsStringSync();
+      expect(text, contains('<title>proxyforge</title>'));
+      expect(
+        text,
+        matches(
+          RegExp(
+            r'<meta name="description"\s+content="Proxies Magic imprimables '
+            r'depuis une decklist">',
+          ),
+        ),
+      );
+    });
+
+    test('AC-1 - web/manifest.json names the app proxyforge', () {
+      final manifest = File('web/manifest.json');
+      expect(manifest.existsSync(), isTrue);
+      final json =
+          jsonDecode(manifest.readAsStringSync()) as Map<String, Object?>;
+      expect(json['name'], 'proxyforge');
+      expect(json['short_name'], 'proxyforge');
     });
   });
 }

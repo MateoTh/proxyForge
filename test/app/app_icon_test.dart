@@ -215,4 +215,28 @@ void main() {
       expect(xml.toUpperCase(), contains('#7C5CF0'));
     });
   });
+
+  group('EN-005 AC-1 — web', () {
+    test('AC-1 - Web icons are the app logo at their size', () {
+      for (final (path, size) in [
+        ('web/icons/Icon-192.png', 192),
+        ('web/icons/Icon-512.png', 512),
+      ]) {
+        _expectSquare(path, size);
+        _expectLogo(path, opaqueBackground: true);
+      }
+      for (final (path, size) in [
+        ('web/icons/Icon-maskable-192.png', 192),
+        ('web/icons/Icon-maskable-512.png', 512),
+      ]) {
+        _expectSquare(path, size);
+        final corner = _decode(path).getPixel(1, 1);
+        expect(
+          (corner.r.toInt(), corner.g.toInt(), corner.b.toInt()),
+          (_violet.r, _violet.g, _violet.b),
+          reason: '$path : le fond doit être le violet de l’app',
+        );
+      }
+    });
+  });
 }
