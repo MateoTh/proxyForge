@@ -12,7 +12,7 @@ updated: 2026-12-08
 started: 2026-12-08
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P3
 ---
 
 # FT-087 : Défauts d'impression du web et du desktop

@@ -81,6 +81,9 @@ void main() {
 
     expect(root.cubit.state.settings.outputDir, '/out');
     expect(root.cubit.state.settings.skipUpscale, isTrue);
+    // FT-087 : A3, sans recto-verso.
+    expect(root.cubit.state.settings.print.paper, PaperSize.a3);
+    expect(root.cubit.state.settings.print.duplex, Duplex.off);
   });
 
   test(
@@ -116,5 +119,26 @@ void main() {
     final path = await storePicked(root.files, 'dos.png', Uint8List(4));
 
     expect(root.files.exists(path), isTrue);
+  });
+
+  test('FT-087 AC-4 - Saved settings keep their paper and duplex', () async {
+    final blobs = MemoryBlobs({
+      '/support/settings.json': settingsJson(
+        const ForgeSettings(
+          outputDir: '/out',
+          print: PrintSettings(paper: PaperSize.a4, duplex: Duplex.longEdge),
+        ),
+      ),
+    });
+
+    final root = await buildWebForgeCubit(
+      browser: fakeBindings(blobs: blobs),
+      client: offline,
+    );
+    addTearDown(root.cubit.close);
+    await root.cubit.start();
+
+    expect(root.cubit.state.settings.print.paper, PaperSize.a4);
+    expect(root.cubit.state.settings.print.duplex, Duplex.longEdge);
   });
 }

@@ -180,4 +180,31 @@ void main() {
       verifyNever(cubit.downloadPdfs);
     });
   });
+
+  group('FT-087 AC-3 — interrupteur Recto-verso', () {
+    final duplexOff = ForgeState(
+      settings: settings.copyWith(
+        print: const PrintSettings(paper: PaperSize.a3, duplex: Duplex.off),
+      ),
+      engine: const EngineUnavailable(),
+      cache: sampleCache,
+      settingsOpen: true,
+      input: const PastedDecklist('1 Sol Ring (C21) 263'),
+    );
+
+    for (final (isWeb, expected) in [
+      (true, Duplex.shortEdge),
+      (false, Duplex.longEdge),
+    ]) {
+      testWidgets('AC-3 - Turning duplex on picks ${expected.name} '
+          '(isWeb: $isWeb)', (tester) async {
+        final cubit = await pump(tester, duplexOff, isWeb: isWeb);
+
+        await tester.tap(find.byKey(MobileKeys.duplexSwitch));
+        await tester.pump();
+
+        verify(() => cubit.setDuplex(expected)).called(1);
+      });
+    }
+  });
 }
