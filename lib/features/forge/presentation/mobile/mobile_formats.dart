@@ -184,11 +184,7 @@ String pageLabel(PrintPlan plan, int index) {
 
 /// Avertissements affichés sur mobile : l'upscale ignoré est l'état normal
 /// (note de Repos), il n'est ni compté ni listé.
-ForgeWarnings mobileWarnings(ForgeWarnings w) => ForgeWarnings(
-  unrecognized: w.unrecognized,
-  notFound: w.notFound,
-  sheetFill: w.sheetFill,
-);
+ForgeWarnings mobileWarnings(ForgeWarnings w) => w.withoutUpscale;
 
 /// « Slaughter Specialist — carte ignorée » (pas de ZIP sur mobile).
 String ignoredCardLabel(String name) => '$name — carte ignorée';

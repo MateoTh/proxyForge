@@ -1,5 +1,6 @@
 import '../domain/color_correction.dart';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -40,10 +41,18 @@ import 'widgets/warnings_panel.dart';
 /// L'écran unique. Un formulaire, pas un assistant : le contenu dépend de
 /// `ForgeState.phase`, le panneau Réglages se superpose.
 class ForgePage extends StatefulWidget {
-  const ForgePage({super.key, this.thumbnailImage = _networkThumbnail});
+  const ForgePage({
+    super.key,
+    this.thumbnailImage = _networkThumbnail,
+    this.isWeb = kIsWeb,
+  });
 
   /// Vignettes de l'Aperçu (CDN Scryfall) ; injectable pour les tests.
   final ThumbnailImage thumbnailImage;
+
+  /// FT-088 : dans un navigateur, ni indicateur moteur ni « Upscale ignoré »
+  /// — le moteur ne peut pas y exister.
+  final bool isWeb;
 
   static ImageProvider _networkThumbnail(Uri url) => cardThumbnail(url);
 
@@ -53,6 +62,10 @@ class ForgePage extends StatefulWidget {
 
 class _ForgePageState extends State<ForgePage> {
   final _decklistFocus = FocusNode();
+
+  /// FT-088 : sur le web, sans l'upscale ignoré.
+  ForgeWarnings _warnings(ForgeState state) =>
+      widget.isWeb ? state.warnings.withoutUpscale : state.warnings;
 
   @override
   void dispose() {
@@ -562,10 +575,10 @@ class _ForgePageState extends State<ForgePage> {
             onOpenPdfAt: cubit.openPdfAt,
             onNewDecklist: cubit.newDecklist,
           ),
-          if (!state.warnings.isEmpty)
+          if (!_warnings(state).isEmpty)
             Flexible(
               child: SingleChildScrollView(
-                child: WarningsPanel(warnings: state.warnings),
+                child: WarningsPanel(warnings: _warnings(state)),
               ),
             ),
         ];
@@ -619,10 +632,11 @@ class _ForgePageState extends State<ForgePage> {
         onModel: cubit.setModel,
         onSettings: cubit.openSettings,
       ),
-      EngineIndicator(
-        status: state.engine,
-        onContinueWithout: cubit.continueWithoutUpscale,
-      ),
+      if (!widget.isWeb)
+        EngineIndicator(
+          status: state.engine,
+          onContinueWithout: cubit.continueWithoutUpscale,
+        ),
     ];
   }
 }

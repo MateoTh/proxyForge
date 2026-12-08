@@ -239,6 +239,14 @@ class ForgeWarnings extends Equatable {
 
   bool get isEmpty => count == 0;
 
+  /// Les mêmes avertissements sans l'upscale ignoré : sur mobile et sur le
+  /// web, le moteur n'existe pas, le signaler ne sert à rien (FT-088).
+  ForgeWarnings get withoutUpscale => ForgeWarnings(
+    unrecognized: unrecognized,
+    notFound: notFound,
+    sheetFill: sheetFill,
+  );
+
   ForgeWarnings copyWith({
     List<UnrecognizedLine>? unrecognized,
     List<NotFoundCard>? notFound,
