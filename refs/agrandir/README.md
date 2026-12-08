@@ -34,3 +34,8 @@ dans FT-084 (planches 2·A → 2·F2, H), mobile dans FT-085 (G1 → G5) ; la vu
 d'un design perso et le plein écran mobile en mode impressions, sans
 planche, sont extrapolés (de 2·B et 2·E / G3). L'option « Espace maintenu »
 reste pour plus tard.
+
+FT-084 (desktop, clos le 2026-12-08) : l'infobulle « Agrandir · Espace » de
+la loupe et le raccourci Espace des planches 2·A / H ont été retirés après
+l'essai réel (pivot du 2026-12-07, `specs/done/FT-084-agrandir-carte.md`).
+Les planches G (mobile) servent à FT-085.

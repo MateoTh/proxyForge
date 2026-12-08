@@ -1,7 +1,7 @@
 ---
 id: FT-084
 title: "Aperçu desktop : voir une carte en grand (loupe, vue grande carte, depuis la grille et la bande des impressions)"
-status: in_progress
+status: done
 priority: medium
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-009 (tuile et panneau de l'Aperçu), FT-064 (retournement de la tui
 created: 2026-12-07
 updated: 2026-12-08
 started: 2026-12-07
-completed:
+completed: 2026-12-08
 sdd_pipeline: proxyforge-sdd
-phase: P6
+phase: P7
 ---
 
 # FT-084 : Voir une carte en grand dans l'Aperçu (desktop)
