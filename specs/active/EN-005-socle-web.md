@@ -699,7 +699,7 @@ Types MIME : `.pdf` → `application/pdf`, `.zip` → `application/zip`,
 
 | Date | Verdict | Notes |
 |------|---------|-------|
-| | | |
+| 2026-12-08 | **NEEDS_WORK** — HEAD `b42c9fd` ; `dart format` 0 changé, `flutter analyze` 111 infos SDK, `flutter test` +1390, Chrome +1 | Revue adverse indépendante. Bloquants : (1) IndexedDB refusée (données de site bloquées, poste verrouillé) → `VirtualFiles.open` lève, page blanche ; (2) échec de `put` → `storePicked` lève, choix d'image sans effet ni erreur gérée (contredit AC-3 « chaque appelant le traite ») ; (3) Terminé desktop à deux PDF sans ZIP (défaut web) : « Télécharger » ne télécharge que le premier. Mineurs : `onblocked` puis `onsuccess` complète deux fois ; table des fichiers (`data/web/clearing_pipeline.dart`, fichiers absents) et AC-2 non resynchronisés après FT-086 ; pas de section Contrat UI pour la copy « Télécharger ». Notés : plusieurs onglets écrasent `/support/` (dernier écrit gagne) ; Firefox et Safari non essayés |
 
 ## Hors scope
 

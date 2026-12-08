@@ -482,7 +482,7 @@ Feature: WebPageRenderer
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-12-08 | **NEEDS_WORK** — 6/6 AC dans le code, essai réel conforme ; suite verte (+1390) | Bloquants hérités d'EN-005 (page blanche sans IndexedDB, échec de persistance des images choisies). Propres : `WebPageRenderer` ne termine pas l'enregistrement si une image manque (fuite CanvasKit) ; une boîte de dialogue ou une feuille ouverte reste par-dessus l'autre interface au passage du seuil (à consigner) | `b42c9fd` |
 
 ## Hors scope
 
