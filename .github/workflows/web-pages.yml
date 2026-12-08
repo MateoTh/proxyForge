@@ -1,0 +1,57 @@
+# EN-005 AC-9 : version web (sans upscale) publiée sur GitHub Pages.
+#
+# Déclenchement manuel seulement (Actions → « Web (GitHub Pages) » → Run
+# workflow), depuis main : l'environnement github-pages n'accepte que la
+# branche par défaut. Prérequis, réglé une fois sur le dépôt : Settings →
+# Pages → Source : GitHub Actions.
+#
+# --no-web-resources-cdn : CanvasKit est servi par le site, pas par
+# gstatic.com (aucun appel hors Scryfall et le site lui-même).
+name: Web (GitHub Pages)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.50.0'
+          cache: true
+
+      - run: flutter pub get
+
+      - name: Build web
+        run: >-
+          flutter build web --release --no-web-resources-cdn
+          --base-href /proxyForge/
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

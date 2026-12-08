@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # gen_mobile_icons.sh — régénère toutes les icônes d'application mobiles
-# (FT-051) à partir de tool/gen_icon.swift. Chaque taille est **rendue**, pas
+# (FT-051) et web (EN-005) à partir de tool/gen_icon.swift. Chaque taille est **rendue**, pas
 # rééchantillonnée : les petites tailles restent nettes.
 #
 # Usage : tool/gen_mobile_icons.sh   (depuis la racine du dépôt, sur macOS)
@@ -49,6 +49,13 @@ for entry in mdpi:1 hdpi:1.5 xhdpi:2 xxhdpi:3 xxxhdpi:4; do
   # Couche thématique (Android 13+) : même dessin, le système la reteinte.
   $GEN "$dir/ic_launcher_monochrome.png" "$adaptive" logo
 done
+
+echo "== Web (EN-005 : carré plein, comme iOS ; maskable = même dessin)"
+for size in 192 512; do
+  $GEN "web/icons/Icon-$size.png" "$size" square
+  $GEN "web/icons/Icon-maskable-$size.png" "$size" square
+done
+$GEN "web/favicon.png" 32 square
 
 echo "== macOS (inchangé, FT-042)"
 for size in 16 32 64 128 256 512 1024; do

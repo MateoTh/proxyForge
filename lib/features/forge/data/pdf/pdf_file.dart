@@ -1,13 +1,15 @@
 import 'dart:convert';
-import 'dart:io';
 
 /// Écriture bas niveau d'un PDF 1.4 en flux : objets numérotés, flux avec
 /// `/Length`, table `xref` classique et `trailer`. Les décalages sont comptés
 /// à l'octet ; tout identifiant réservé doit être écrit avant [trailer].
+///
+/// EN-005 : écrit dans une fonction [add] (un `IOSink.add` en natif, un
+/// tampon en mémoire sur le web), plus dans un `IOSink`.
 class PdfFile {
-  PdfFile(this._sink);
+  PdfFile(this._add);
 
-  final IOSink _sink;
+  final void Function(List<int> bytes) _add;
   int _offset = 0;
   int _nextId = 1;
   final Map<int, int> _offsets = {};
@@ -57,7 +59,7 @@ class PdfFile {
   }
 
   void _write(List<int> bytes) {
-    _sink.add(bytes);
+    _add(bytes);
     _offset += bytes.length;
   }
 }

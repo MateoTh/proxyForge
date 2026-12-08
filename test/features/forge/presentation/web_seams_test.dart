@@ -25,6 +25,24 @@ import '../../../support/web_fakes.dart';
 
 const _windowSize = Size(960, 680 + BrandBar.height);
 
+/// Fichier déposé tel que le donne un navigateur : un nom et des octets,
+/// le chemin n'étant qu'une URL `blob:`. En VM, `XFile` ignore `name` et le
+/// déduit du chemin : la doublure rend le comportement du web.
+class _BrowserDrop extends DropItemFile {
+  _BrowserDrop(this._name, [List<int> bytes = const []])
+    : _bytes = Uint8List.fromList(bytes),
+      super('blob:http://localhost/1234');
+
+  final String _name;
+  final Uint8List _bytes;
+
+  @override
+  String get name => _name;
+
+  @override
+  Future<Uint8List> readAsBytes() async => _bytes;
+}
+
 DropDoneDetails _drop(DropItem file) => DropDoneDetails(
   files: [file],
   localPosition: Offset.zero,
@@ -138,7 +156,7 @@ void main() {
           resolved.add(file);
           return '/support/picked/9-art.jpg';
         },
-        file: DropItemFile('blob:http://localhost/1234', name: 'art.jpg'),
+        file: _BrowserDrop('art.jpg'),
       );
       expect(resolved.single.name, 'art.jpg');
       expect(images, ['/support/picked/9-art.jpg']);
@@ -150,7 +168,7 @@ void main() {
       final images = await pumpTarget(
         tester,
         resolve: (_) async => fail('a .txt is not a design image'),
-        file: DropItemFile('blob:http://localhost/1234', name: 'deck.txt'),
+        file: _BrowserDrop('deck.txt'),
       );
       expect(images, isEmpty);
     });
@@ -171,10 +189,8 @@ void main() {
         files,
         clock: () => DateTime.fromMillisecondsSinceEpoch(1765190000000),
       );
-      final path = await resolve(
-        DropItemFile.fromData(Uint8List.fromList([1, 2, 3]), name: 'art.jpg'),
-      );
-      expect(path, '/support/picked/1765190000000-art.jpg');
+      final path = await resolve(_BrowserDrop('art.jpg', [1, 2, 3]));
+      expect(path, '/support/picked/1765190000000/art.jpg');
       expect(files.read(path!), [1, 2, 3]);
     });
   });

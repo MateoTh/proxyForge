@@ -71,7 +71,7 @@ void main() {
       );
       final path = await picker.pickImage(fromFiles: true);
       expect(asked, ['png', 'jpg', 'jpeg']);
-      expect(path, '/support/picked/1765190000000-dos.jpg');
+      expect(path, '/support/picked/1765190000000/dos.jpg');
       expect(files.read(path!), [1, 2]);
     });
 
@@ -97,10 +97,10 @@ void main() {
       await revealer.reveal('/out/deck.pdf');
       await revealer.reveal('/out/deck.zip');
       expect(
-        [for (final (n, b, m) in browser.downloads) (n, b.toList(), m)],
+        [for (final (n, b, m) in browser.downloads) (n, b.join(','), m)],
         [
-          ('deck.pdf', [1, 2, 3], 'application/pdf'),
-          ('deck.zip', [4, 5], 'application/zip'),
+          ('deck.pdf', '1,2,3', 'application/pdf'),
+          ('deck.zip', '4,5', 'application/zip'),
         ],
       );
       expect(browser.tabs, isEmpty);

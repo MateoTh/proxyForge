@@ -45,7 +45,12 @@ flutter:
 
   # Inter (OFL, assets/fonts/OFL-Inter.txt) : police texte de la maquette.
   # Mono = Menlo / Consolas système (pile de repli de la maquette).
+  # EN-005 : JetBrains Mono (OFL, assets/fonts/OFL-JetBrainsMono.txt) pour le
+  # web seulement, qui n'a pas accès aux polices système.
   fonts:
     - family: Inter
       fonts:
         - asset: assets/fonts/Inter-Variable.ttf
+    - family: JetBrains Mono
+      fonts:
+        - asset: assets/fonts/JetBrainsMono-Variable.ttf

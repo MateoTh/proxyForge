@@ -15,7 +15,7 @@ import '../domain/models/deck_entry.dart';
 import '../domain/models/scryfall_error.dart';
 import '../domain/ports/cache_inspector.dart';
 import '../domain/ports/image_cache.dart';
-import 'http_scryfall_gateway.dart' show HttpScryfallGateway;
+import 'scryfall_image_downloader.dart';
 import 'scryfall_throttle.dart';
 
 /// Cache disque permanent des PNG Scryfall (brief § 4), indexé par clé +
@@ -24,18 +24,19 @@ import 'scryfall_throttle.dart';
 class DiskImageCache implements ImageCache, CacheInspector {
   DiskImageCache({
     required this.directory,
-    required this.client,
+    required http.Client client,
     Clock clock = DateTime.now,
     Delay delay = realDelay,
-  }) : _throttle = ScryfallThrottle(clock: clock, delay: delay);
+  }) : _downloader = ScryfallImageDownloader(
+         client: client,
+         clock: clock,
+         delay: delay,
+       );
 
-  static const Duration timeout = Duration(seconds: 60);
-  static const Duration retryPause = Duration(milliseconds: 500);
-  static const int maxAttempts = 3;
+  static const Duration timeout = ScryfallImageDownloader.timeout;
 
   final Directory directory;
-  final http.Client client;
-  final ScryfallThrottle _throttle;
+  final ScryfallImageDownloader _downloader;
 
   @override
   Future<CachedImage> fetch(CardKey key, CardFace face) async {
@@ -44,7 +45,7 @@ class DiskImageCache implements ImageCache, CacheInspector {
       return CachedImage(path: file.path, fromCache: true);
     }
     await directory.create(recursive: true);
-    var bytes = await _download(face.imageUrl);
+    var bytes = await _downloader.download(face.imageUrl);
     // FT-082 : Gatherer sert du WebP ; la suite du pipeline attend du PNG.
     if (face.imageUrl.path.toLowerCase().endsWith('.webp')) {
       bytes = await toPng(bytes);
@@ -60,45 +61,6 @@ class DiskImageCache implements ImageCache, CacheInspector {
     return CachedImage(path: file.path, fromCache: false);
   }
 
-  Future<List<int>> _download(Uri url) async {
-    for (var attempt = 1; attempt <= maxAttempts; attempt++) {
-      await _throttle.wait();
-      http.Response response;
-      try {
-        response = await client
-            .get(
-              url,
-              headers: const {
-                'User-Agent': HttpScryfallGateway.userAgent,
-                'Accept': 'image/png,*/*',
-              },
-            )
-            .timeout(timeout);
-      } on TimeoutException {
-        if (attempt == maxAttempts) throw _networkError();
-        await _throttle.pause(retryPause);
-        continue;
-      } on SocketException {
-        if (attempt == maxAttempts) throw _networkError();
-        await _throttle.pause(retryPause);
-        continue;
-      } on http.ClientException {
-        if (attempt == maxAttempts) throw _networkError();
-        await _throttle.pause(retryPause);
-        continue;
-      }
-      final status = response.statusCode;
-      if (status >= 200 && status < 300) return response.bodyBytes;
-      if (status >= 500) {
-        if (attempt == maxAttempts) throw _networkError();
-        await _throttle.pause(retryPause);
-        continue;
-      }
-      throw ScryfallRejected(status: status, details: null);
-    }
-    throw _networkError();
-  }
-
   /// WebP → PNG (FT-082), hors du fil de l'interface. Image illisible :
   /// rejet, comme une réponse refusée.
   static Future<List<int>> toPng(List<int> webp) async {
@@ -109,11 +71,6 @@ class DiskImageCache implements ImageCache, CacheInspector {
     if (png == null) throw const ScryfallRejected(status: 415, details: null);
     return png;
   }
-
-  static ScryfallNetworkError _networkError() => ScryfallNetworkError(
-    attempts: maxAttempts,
-    timeoutSeconds: timeout.inSeconds,
-  );
 
   @override
   Future<CacheStats?> stats() async {

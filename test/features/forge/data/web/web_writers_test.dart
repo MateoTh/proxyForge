@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
 import 'package:flutter/services.dart';
@@ -67,9 +66,10 @@ void main() {
           clock: () => DateTime(2026, 12, 8, 12),
         ).write(zipPath: '/out/deck.zip', entries: webEntries);
 
-        List<(String, List<int>)> read(List<int> zip) => [
+        // Records : les listes s'y comparent par identité, d'où le texte.
+        List<(String, String)> read(List<int> zip) => [
           for (final f in ZipDecoder().decodeBytes(zip).files)
-            (f.name, f.content as List<int>),
+            (f.name, (f.content as List<int>).join(',')),
         ];
         expect(
           read(files.read('/out/deck.zip')),

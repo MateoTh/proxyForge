@@ -310,6 +310,30 @@ class _DesignTileState extends State<DesignTile> {
   }
 }
 
+/// Transforme un fichier déposé en chemin utilisable (EN-005 : sur le web,
+/// le navigateur ne donne qu'une URL `blob:` — on range les octets) ;
+/// `null` si le fichier ne peut pas être repris.
+typedef DroppedFileResolver = Future<String?> Function(DropItem file);
+
+/// Fournit, sous la page, la façon de reprendre un fichier déposé (EN-005 :
+/// posé par la racine web). Sans portée, le chemin du fichier sert tel quel.
+class DroppedFileScope extends InheritedWidget {
+  const DroppedFileScope({
+    super.key,
+    required this.resolve,
+    required super.child,
+  });
+
+  final DroppedFileResolver resolve;
+
+  static DroppedFileResolver? maybeOf(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<DroppedFileScope>()?.resolve;
+
+  @override
+  bool updateShouldNotify(DroppedFileScope oldWidget) =>
+      resolve != oldWidget.resolve;
+}
+
 /// Cible de dépôt d'une image (desktop, `desktop_drop`) : le premier fichier
 /// PNG / JPEG va à [onImage] ; pendant le survol, [overlay] recouvre
 /// l'enfant. Les autres fichiers sont ignorés.
@@ -340,13 +364,21 @@ class _DesignDropTargetState extends State<DesignDropTarget> {
     key: widget.dropKey,
     onDragEntered: (_) => setState(() => _over = true),
     onDragExited: (_) => setState(() => _over = false),
-    onDragDone: (details) {
+    onDragDone: (details) async {
       if (mounted) setState(() => _over = false);
+      // EN-005 : l'extension se lit sur le nom (sur le web, le chemin est
+      // une URL `blob:`).
+      final resolve = DroppedFileScope.maybeOf(context);
       for (final file in details.files) {
-        if (isDesignImage(file.path)) {
+        final name = file.name.isEmpty ? file.path : file.name;
+        if (!isDesignImage(name)) continue;
+        if (resolve == null) {
           widget.onImage(file.path);
           return;
         }
+        final path = await resolve(file);
+        if (path != null && mounted) widget.onImage(path);
+        return;
       }
     },
     child: Stack(

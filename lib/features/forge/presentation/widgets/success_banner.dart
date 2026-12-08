@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -25,7 +26,11 @@ class SuccessBanner extends StatelessWidget {
     required this.onOpenPdf,
     required this.onOpenPdfAt,
     required this.onNewDecklist,
+    this.isWeb = kIsWeb,
   });
+
+  /// EN-005 : « Révéler » devient « Télécharger ».
+  final bool isWeb;
 
   final ForgeOutcome outcome;
   final String outputDir;
@@ -71,7 +76,7 @@ class SuccessBanner extends StatelessWidget {
         detail: '— ${z.fileCount} fichiers, ${formatBytes(z.bytes)}',
         path: z.path,
         primary: ForgePrimaryButton(
-          label: revealLabel(Theme.of(context).platform),
+          label: revealLabel(Theme.of(context).platform, isWeb: isWeb),
           icon: ForgeIcons.folder,
           horizontalPadding: 16,
           onPressed: onReveal,
@@ -183,7 +188,7 @@ class SuccessBanner extends StatelessWidget {
           detail: '— ${zip.fileCount} fichiers, ${formatBytes(zip.bytes)}',
           action: ForgeSecondaryButton(
             key: ForgeKeys.revealZip,
-            label: 'Révéler',
+            label: isWeb ? webRevealLabel : 'Révéler',
             onPressed: onRevealZip,
           ),
         ),
@@ -195,7 +200,7 @@ class SuccessBanner extends StatelessWidget {
           detail: pdfOutcomeDetail(pdf),
           action: ForgeSecondaryButton(
             key: ForgeKeys.revealPdf,
-            label: 'Révéler',
+            label: isWeb ? webRevealLabel : 'Révéler',
             onPressed: onRevealPdf,
           ),
         ),
@@ -233,7 +238,7 @@ class SuccessBanner extends StatelessWidget {
           detail: '— ${zip.fileCount} fichiers, ${formatBytes(zip.bytes)}',
           action: ForgeSecondaryButton(
             key: ForgeKeys.revealZip,
-            label: 'Révéler',
+            label: isWeb ? webRevealLabel : 'Révéler',
             onPressed: onRevealZip,
           ),
         ),
@@ -272,7 +277,7 @@ class SuccessBanner extends StatelessWidget {
               spacing: 8,
               children: [
                 ForgePrimaryButton(
-                  label: revealLabel(Theme.of(context).platform),
+                  label: revealLabel(Theme.of(context).platform, isWeb: isWeb),
                   icon: ForgeIcons.folder,
                   horizontalPadding: 16,
                   onPressed: onReveal,

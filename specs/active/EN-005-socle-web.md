@@ -1,17 +1,17 @@
 ---
 id: EN-005
 title: "Socle web — proxyforge dans le navigateur, sans upscale, fichiers virtuels, publication GitHub Pages"
-status: backlog
+status: in_progress
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
 depends_on: [EN-001, EN-004, FT-083]
 created: 2026-12-08
 updated: 2026-12-08
-started:
+started: 2026-12-08
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P3
+phase: P5
 ---
 
 # EN-005 : Socle web
@@ -254,12 +254,13 @@ régression desktop ni mobile.
   - **`WebBackImageStore`** copie le dos intégré depuis `rootBundle` vers
     `/cache/backs/<preset.fileName>` au premier usage, avec la même règle de
     taille que `AssetBackImageStore`.
-  - **`WebDecklistPicker`** : `file_picker` avec `withData: true` → texte
+  - **`WebDecklistPicker`** : `file_picker`, octets lus par
+    `PlatformFile.readAsBytes()` (`withData` est déprécié en 12.3) → texte
     UTF-8, BOM retiré. Une annulation donne `null`.
   - **`WebPathPicker`** :
     - `pickDirectory()` → `null` ;
-    - `pickImage()` → `file_picker` avec `withData: true`, écriture dans
-      `/support/picked/<horodatage>-<nom>`, puis renvoie ce chemin.
+    - `pickImage()` → `file_picker` (octets lus), écriture dans
+      `/support/picked/<horodatage>/<nom>`, puis renvoie ce chemin.
   - **`BrowserFileRevealer`** (`FileRevealer`) repose sur un `BrowserFiles`
     injecté :
     - `reveal(path)` d'un fichier → **téléchargement** sous son nom ;
@@ -560,7 +561,7 @@ WebSettingsStore(VirtualFiles files);                                           
 WebDesignStore(VirtualFiles files, {String Function()? newId, DateTime Function()? clock}); // DesignStore
 WebBackImageStore({required VirtualFiles files, required AssetBundle bundle});            // BackImageStore
 class PickedBytes { const PickedBytes({required String name, required Uint8List bytes}); }
-typedef PickBytes = Future<PickedBytes?> Function(List<String> extensions); // défaut : file_picker, withData
+typedef PickBytes = Future<PickedBytes?> Function(List<String> extensions); // défaut : file_picker, PlatformFile.readAsBytes
 WebDecklistPicker({PickBytes pick});                     // DecklistPicker, extensions ['txt']
 WebPathPicker(VirtualFiles files, {PickBytes pick, DateTime Function() clock}); // ['png', 'jpg', 'jpeg']
 BrowserFileRevealer({required VirtualFiles files, required BrowserFiles browser}); // FileRevealer
@@ -587,7 +588,8 @@ SuccessBanner(..., bool isWeb = kIsWeb);
 String forgeMonoFamilyFor({required bool isWeb});                       // forge_theme.dart
 ```
 
-Noms dans `/support/picked/` : `<millisecondes depuis l'époque>-<nom>`.
+Noms dans `/support/picked/` : `<millisecondes depuis l'époque>/<nom>` (le nom
+d'origine reste le dernier segment : l'import de design le propose comme nom).
 Types MIME : `.pdf` → `application/pdf`, `.zip` → `application/zip`,
 `.txt` → `text/plain`, autre → `application/octet-stream`.
 
@@ -644,17 +646,54 @@ Types MIME : `.pdf` → `application/pdf`, `.zip` → `application/zip`,
 | 2026-12-08 | dart2js seul | Wasm hors scope (gain ≈ 14 % mesuré, compatibilité des plugins non vérifiée) |
 | 2026-12-08 | « Révéler » devient « Télécharger » sur le web ; « Ouvrir » ouvre un onglet | Seuls textes changés du socle (extrapolation, pas de maquette) ; le reste de l'interface desktop est repris tel quel |
 | 2026-12-08 | Bizarreries connues de l'interface sur le web, acceptées pour le socle | Indicateur « Moteur d'upscale indisponible », réglages d'upscale inopérants, ligne « Dossier de sortie » (`/out`, bouton sans effet), chemin du cache, licence d'upscayl-bin listée alors que le web ne l'embarque pas ; à traiter dans un FT web avec maquette |
+| 2026-12-08 | P5 : images choisies rangées sous `/support/picked/<ms>/<nom>` (et non `<ms>-<nom>`) | L'essai réel proposait « 1796744705446-mon-design » comme nom de design ; le nom d'origine reste le dernier segment. API figée et deux tests mis à jour |
+| 2026-12-08 | P5 : deux tests rouges comparaient des records contenant des listes (identité, pas contenu) ; un test de dépôt utilisait `DropItemFile(name:)`, que `XFile` ignore en VM | Comparaisons sur le contenu ; doublure `_BrowserDrop` qui rend le nom et les octets comme un navigateur. Assertions inchangées sur le fond |
+| 2026-12-08 | P5 : `file_picker` 12.3 déprécie `withData` | Octets lus par `PlatformFile.readAsBytes()` |
 | 2026-12-08 | Coexiste avec FT-083 dans `specs/active/` | FT-083 attend ses essais Windows (AC-3, lancement) ; même cas que FT-084 |
 
 ## Validation finale
 
-- [ ] `flutter analyze`
-- [ ] `flutter test` (VM) et `flutter test --platform chrome test/web/`
-- [ ] `dart format --set-exit-if-changed .`
-- [ ] `flutter build web --release --no-web-resources-cdn` et `flutter build macos`
-- [ ] Essai de bout en bout dans Chrome (AC-10)
-- [ ] `agents/architecture/overview.md` : section Web ; README : section web
+- [x] `flutter analyze`
+- [x] `flutter test` (VM) et `flutter test --platform chrome test/web/`
+- [x] `dart format --set-exit-if-changed .`
+- [x] `flutter build web --release --no-web-resources-cdn` et `flutter build macos`
+- [x] Essai de bout en bout dans Chrome (AC-10)
+- [x] `agents/architecture/overview.md` : section Web ; README : section web
 - [ ] Publication GitHub Pages (AC-9), après accord
+
+### Preuves P5 (2026-12-08, arbre de travail, en attente de QA)
+
+- `dart format --set-exit-if-changed .` : 418 fichiers, 0 changé.
+- `flutter analyze` : 109 infos, toutes `deprecated_member_use`
+  (`package:flutter/material.dart`, SDK), aucune erreur ni avertissement.
+- `flutter test` : **+1368**, aucun échec (AC-7 Kill passé ce coup-ci).
+- `flutter test --platform chrome test/web/` : +1 (IndexedDB réelle).
+- `flutter build web --release --no-web-resources-cdn` et
+  `flutter build macos` (65,5 Mo) : OK.
+- **Essai de bout en bout (AC-10)**, Chrome du panneau navigateur, build
+  release servi en local :
+  1. `deck-test.txt` collé, Aperçu : 100 cartes, 32 jetons résolus, images
+     affichées ; Clackbridge Troll passé en ELD 353 ★ (« 1 carte modifiée »).
+  2. Sortie « Les deux », papier A4, Forger : 118 images téléchargées,
+     ZIP de 135 fichiers (139,5 Mo, en-tête `PK`, 135 entrées lues dans le
+     répertoire central), `decklist-recto-verso.pdf` (4 pages = 2 feuilles
+     recto-verso, 12,2 Mo, ouvert en onglet) et `decklist-recto.pdf`
+     (11 pages, 28,6 Mo).
+  3. Durée du clic « Forger » au Terminé : ≈ 55 s (résolution,
+     téléchargement de 118 images, ZIP et PDF) ; 119 tâches longues, pire
+     saccade de l'interface 757 ms.
+  4. Design déposé (PNG 630 × 880) : boîte de recadrage depuis les fichiers
+     virtuels, enregistré et appliqué ; recadrage 278 ms sur le fil
+     principal.
+  5. Rechargement : papier A4, sortie « Les deux » et le design (Mes designs
+     : 1) toujours là.
+  6. Domaines contactés : l'origine locale, `api.scryfall.com`,
+     `cards.scryfall.io` ; aucune requête `gstatic` ni `gatherer`.
+  7. Console : aucune erreur nouvelle (la seule, d'un chargement antérieur
+     au correctif, venait du spike).
+- Libellés « Télécharger » visibles au Terminé.
+- AC-9 (publication) : workflow écrit et relu, **non exécuté** (fusion,
+  push et lancement attendent l'accord).
 
 ### Verdicts QA
 

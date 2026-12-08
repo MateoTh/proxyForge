@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 
 import '../../domain/models/card_language.dart';
@@ -370,6 +368,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
           children: [
             _BackRow(
               print: print,
+              thumbnailImage: widget.thumbnailImage ?? cardThumbnail,
               onNone: widget.onClearBackImage,
               onPreset: widget.onChooseBackPreset,
               onCustom: widget.onChooseBackImage,
@@ -963,6 +962,7 @@ class _SmallX extends StatelessWidget {
 class _BackRow extends StatelessWidget {
   const _BackRow({
     required this.print,
+    required this.thumbnailImage,
     required this.onNone,
     required this.onPreset,
     required this.onCustom,
@@ -970,6 +970,10 @@ class _BackRow extends StatelessWidget {
   });
 
   final PrintSettings print;
+
+  /// EN-005 : le dos perso passe par les vignettes de la page (fichier sur
+  /// desktop, fichiers virtuels sur le web).
+  final ThumbnailImage thumbnailImage;
   final VoidCallback onNone;
   final ValueChanged<BackPreset> onPreset;
   final VoidCallback onCustom;
@@ -1020,8 +1024,8 @@ class _BackRow extends StatelessWidget {
               fit: StackFit.expand,
               children: [
                 ColoredBox(color: c.sf2),
-                Image.file(
-                  File(path),
+                Image(
+                  image: thumbnailImage(Uri.file(path)),
                   fit: BoxFit.cover,
                   errorBuilder: (_, _, _) => Center(
                     child: Icon(ForgeIcons.image, size: 18, color: c.fg4),

@@ -22,7 +22,7 @@ Lancer : `tool/fetch_engine.sh` une fois (moteur d'upscale, 76 Mo, sous
 `-d windows`). Sans le moteur, l'upscale est indisponible (PDF depuis les
 images Scryfall brutes). Tests : `flutter test`.
 
-Régénérer les icônes d'app (macOS, iOS, Android) : `tool/gen_mobile_icons.sh`.
+Régénérer les icônes d'app (macOS, iOS, Android, web) : `tool/gen_mobile_icons.sh`.
 Une seule icône : `swift tool/gen_icon.swift <sortie.png> [taille] [squircle|square|logo]`
 (`squircle` = macOS, `square` = iOS et lanceur Android, `logo` = couches
 adaptatives Android sur fond transparent).
@@ -51,5 +51,17 @@ Le runtime MSVC (`msvcp140`, `vcruntime140*`, `vcomp140` du moteur) est
 embarqué. **Non signé** (bêta) : SmartScreen affiche « Windows a protégé votre
 ordinateur » → Informations complémentaires → Exécuter quand même (signature :
 Phase 3.2).
+
+Version **web**, sans installation (EN-005) : la même interface desktop dans
+le navigateur, **sans upscale**, images Scryfall seulement (Gatherer refuse
+les navigateurs), sorties **téléchargées**, réglages et Mes designs gardés dans
+le navigateur (IndexedDB). Aucun serveur : site statique.
+
+- En local : `flutter build web --release --no-web-resources-cdn` puis servir
+  `build/web/` (par exemple `python3 -m http.server -d build/web 8080`).
+- Publication : workflow `.github/workflows/web-pages.yml`, lancé à la main
+  depuis `main` (Actions → « Web (GitHub Pages) » → Run workflow), une fois
+  réglé Settings → Pages → Source : **GitHub Actions**. Adresse :
+  <https://mateoth.github.io/proxyForge/>.
 
 Agents : lire [CLAUDE.md](CLAUDE.md) puis [AGENTS.md](AGENTS.md).

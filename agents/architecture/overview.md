@@ -23,10 +23,11 @@ L'UI est un formulaire qui lance le pipeline et affiche sa progression.
 
 ```
 lib/
-├── app/                 # bootstrap MaterialApp + theme ; DEUX racines de
-│                        # composition : composition_root.dart (desktop) et
-│                        # mobile_composition_root.dart (iOS / Android, EN-001),
-│                        # choisies dans main.dart par isMobilePlatform()
+├── app/                 # bootstrap MaterialApp + theme ; TROIS racines de
+│                        # composition : composition_root.dart (desktop),
+│                        # mobile_composition_root.dart (iOS / Android, EN-001)
+│                        # et web_composition_root.dart (navigateur, EN-005),
+│                        # choisies dans main.dart par appRootFor() (le web prime)
 ├── core/                # vide — ne pas remplir « pour plus tard »
 └── features/
     └── forge/
@@ -63,6 +64,39 @@ port `PrinterLink`, adaptateur `ReactiveBlePrinterLink`
 envoie une télémétrie à la compilation). Codé **sans l'appareil** :
 énergie, cadence, ordre des bits et famille sont provisoires
 (`refs/impression-thermique/PROTOCOLE.md` § À vérifier).
+
+## Web (EN-005, branche `en/socle-web`)
+
+**Site statique, sans serveur.** `flutter build web --release
+--no-web-resources-cdn` : l'interface desktop (`ForgePage`) tourne dans le
+navigateur, **sans upscale**. Chaque visiteur interroge Scryfall avec sa
+propre IP ; Gatherer est coupé (pas de CORS, `scans: null`).
+
+**Fichiers virtuels.** Les ports parlent en chemins ; sur le web, ils
+pointent dans `VirtualFiles` (`data/web/`), un système de fichiers en
+mémoire à trois zones :
+- `/support/` (réglages, Mes designs, images choisies) recopié dans IndexedDB
+  (`PersistentBlobs`, base `proxyforge`, magasin `support`) ;
+- `/cache/` (images Scryfall, dos intégrés) et `/out/` (sorties, vidées à
+  chaque run par `ClearingPipeline`) : le temps de la visite.
+
+Adaptateurs `Web*` sur ces fichiers ; cœurs partagés sans `dart:io` avec le
+natif : `writePdfDocument` (`data/pdf/pdf_document.dart`, PDF identique à
+l'octet), `ScryfallImageDownloader`, `DesignStoreCore` (`data/design_codec.dart`),
+`readSettingsJson`. Le ZIP n'est pas partagé (le natif diffuse depuis le
+disque avec dates et droits ; le web construit en mémoire).
+
+**Navigateur.** `browser_bindings.dart` (import conditionnel,
+`dart:js_interop`, aucune dépendance) : IndexedDB et Blob. « Révéler »
+télécharge (« Télécharger »), « Ouvrir » ouvre le PDF dans un onglet (repli
+sur le téléchargement). Vignettes `file:` → `webThumbnail` (`MemoryImage` sur
+l'instance stockée) ; dépôt d'image → `DroppedFileScope` + `webDropResolver`
+(octets rangés dans `/support/picked/<ms>/<nom>`). Mono embarquée
+JetBrains Mono (OFL) sur le web seulement. Calcul d'image sur le fil
+principal, une image à la fois (≈ 0,25 s par carte, interface saccadée).
+
+**Publication.** `.github/workflows/web-pages.yml`, déclenchement manuel
+depuis `main`, GitHub Pages (`/proxyForge/`).
 
 ## Mobile (EN-001, branche `ft/mobile`)
 
@@ -235,13 +269,17 @@ Uniquement Scryfall (`api.scryfall.com`, `cards.scryfall.io`). User-Agent
 explicite, 120 ms entre requêtes, timeout 30 s, 3 tentatives sur réseau / 5xx,
 aucune sur 4xx (`HttpScryfallGateway`). L'appariement requête ↔ réponse se
 fait **par identifiant**, jamais par position (`data` omet les `not_found`).
-Entitlement macOS `network.client`. Rien d'autre sans spec.
+Entitlement macOS `network.client`. Rien d'autre sans spec. Web (EN-005) :
+même règle — pas de User-Agent (le navigateur refuse l'en-tête), CanvasKit et
+polices servis par le site (`--no-web-resources-cdn`, aucune requête
+`gstatic.com`), Gatherer coupé.
 
 ## Specs SoT
 
 | Zone | Spec |
 |------|------|
 | Bootstrap, dépendances arbitrées | EN-000 |
+| Socle web : racine web, fichiers virtuels, adaptateurs `Web*`, cœurs partagés PDF / téléchargement / Mes designs, IndexedDB et Blob, « Télécharger », GitHub Pages | EN-005 |
 | Domaine : parsing decklist, `CardKey`, extraction des faces | FT-001 |
 | Écran unique (5 états + Réglages), tokens, `ForgeCubit`, contrat `ForgeEvent`, ports | FT-002 — maquette `refs/forge-ui/` |
 | Détection Upscayl (`UpscaylResolver` pur + `IoFileProbe`) | FT-005 |

@@ -30,8 +30,13 @@ class HttpScryfallGateway
     required this.client,
     Clock clock = DateTime.now,
     Delay delay = realDelay,
+    bool sendUserAgent = true,
   }) : _throttle = ScryfallThrottle(clock: clock, delay: delay),
-       _delay = delay;
+       _delay = delay,
+       // EN-005 : un navigateur refuse l'en-tête User-Agent et envoie le sien.
+       _headers = sendUserAgent
+           ? const {'User-Agent': userAgent, 'Accept': 'application/json'}
+           : const {'Accept': 'application/json'};
 
   static final Uri collectionEndpoint = Uri.parse(
     'https://api.scryfall.com/cards/collection',
@@ -45,10 +50,7 @@ class HttpScryfallGateway
   static const Duration retryPause = Duration(milliseconds: 500);
   static const int maxAttempts = 3;
 
-  static const Map<String, String> _headers = {
-    'User-Agent': userAgent,
-    'Accept': 'application/json',
-  };
+  final Map<String, String> _headers;
 
   final http.Client client;
   final ScryfallThrottle _throttle;
@@ -64,7 +66,7 @@ class HttpScryfallGateway
     final response = await _send(
       () => client.post(
         collectionEndpoint,
-        headers: const {..._headers, 'Content-Type': 'application/json'},
+        headers: {..._headers, 'Content-Type': 'application/json'},
         body: body,
       ),
     );

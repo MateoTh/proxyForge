@@ -1,12 +1,19 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'forge_colors.dart';
 
 /// Texte : Inter (asset). Mono : pile de repli de la maquette, polices
-/// système — décision utilisateur 2026-09-07, pas de JetBrains Mono embarqué.
+/// système — décision utilisateur 2026-09-07, pas de JetBrains Mono embarqué
+/// sur desktop et mobile. EN-005 : un navigateur ne donne pas accès aux
+/// polices système (Flutter irait chercher des polices chez Google) ; le web
+/// prend JetBrains Mono (OFL, assets/fonts/OFL-JetBrainsMono.txt).
 const String forgeFontFamily = 'Inter';
-const String forgeMonoFamily = 'Menlo';
+final String forgeMonoFamily = forgeMonoFamilyFor(isWeb: kIsWeb);
 const List<String> forgeMonoFallback = ['Consolas', 'monospace'];
+
+String forgeMonoFamilyFor({required bool isWeb}) =>
+    isWeb ? 'JetBrains Mono' : 'Menlo';
 
 ThemeData forgeTheme(Brightness brightness) {
   final colors = brightness == Brightness.dark

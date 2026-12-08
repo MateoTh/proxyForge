@@ -410,10 +410,16 @@ String stepTitle(ForgeStep step) => switch (step) {
   ForgeStep.zip => 'Fichiers de sortie',
 };
 
-String revealLabel(TargetPlatform platform) =>
-    platform == TargetPlatform.windows
+/// EN-005 : sur le web, le fichier se télécharge — pas de Finder ni
+/// d'Explorateur.
+String revealLabel(TargetPlatform platform, {bool isWeb = false}) => isWeb
+    ? webRevealLabel
+    : platform == TargetPlatform.windows
     ? 'Révéler dans l’Explorateur'
     : 'Révéler dans le Finder';
+
+/// Libellé des boutons « Révéler » sur le web (EN-005 AC-8).
+const String webRevealLabel = 'Télécharger';
 
 String failureTitle(ForgeFailure failure) => switch (failure) {
   ScryfallUnreachable() => 'Scryfall injoignable',
