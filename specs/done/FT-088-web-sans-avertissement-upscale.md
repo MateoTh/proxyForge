@@ -1,7 +1,7 @@
 ---
 id: FT-088
 title: "Web — plus d'avertissement d'upscale (moteur indisponible, upscale ignoré)"
-status: in_progress
+status: done
 priority: medium
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "EN-005"
 created: 2026-12-08
 updated: 2026-12-08
 started: 2026-12-08
-completed:
+completed: 2026-12-08
 sdd_pipeline: proxyforge-sdd
-phase: P3
+phase: P7
 ---
 
 # FT-088 : Web — plus d'avertissement d'upscale
@@ -38,17 +38,17 @@ Les écrans mobiles (web étroit, FT-086) filtrent déjà l'upscale
 
 ## Critères d'acceptation
 
-- [ ] **AC-1 — Indicateur moteur masqué.** `ForgePage` reçoit `isWeb` (défaut
+- [x] **AC-1 — Indicateur moteur masqué.** `ForgePage` reçoit `isWeb` (défaut
   `kIsWeb`). Sur le web, `EngineIndicator` n'est pas monté, quel que soit
   l'état du moteur. Desktop inchangé.
-- [ ] **AC-2 — Avertissement « Upscale ignoré » retiré au Terminé.** Sur le
+- [x] **AC-2 — Avertissement « Upscale ignoré » retiré au Terminé.** Sur le
   web, le panneau Avertissements reçoit `ForgeWarnings.withoutUpscale` (mêmes
   avertissements, sans `upscaleSkipped`) :
   - aucune entrée « Upscale ignoré » ;
   - le compteur ne le compte pas ;
   - sans autre avertissement, le panneau n'apparaît pas.
   `mobileWarnings` réutilise `withoutUpscale`. Desktop inchangé.
-- [ ] **AC-3 — Zéro régression.** `flutter analyze`, `flutter test`,
+- [x] **AC-3 — Zéro régression.** `flutter analyze`, `flutter test`,
   `dart format --set-exit-if-changed .`, `flutter build web` et
   `flutter build macos`.
 
@@ -94,18 +94,18 @@ Feature: No upscale warning on the web
 
 ## Validation finale
 
-- [ ] `dart format --set-exit-if-changed .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
-- [ ] `flutter build web --release --no-web-resources-cdn` et `flutter build macos`
-- [ ] Essai web (page desktop) : plus d'indicateur, Terminé sans « Upscale ignoré »
-- [ ] QA
+- [x] `dart format --set-exit-if-changed .` : 429 fichiers, 0 changé
+- [x] `flutter analyze` : 111 infos, toutes `deprecated_member_use` du SDK
+- [x] `flutter test` : +1410, 1 échec : « AC-7 - Kill » (`process_upscale_runner_test`, délai de 30 s), test instable connu, fichier et SUT intouchés
+- [x] `flutter build web --release --no-web-resources-cdn` et `flutter build macos` (65,5 Mo) : OK
+- [x] Essai web, page desktop 1280 × 800 : Repos sans indicateur moteur ; forge de 2 cartes, Terminé « Avertissements (1) », seulement « Dernière feuille incomplète »
+- [x] QA
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-12-08 | **GO** — 3/3 AC (pipeline allégé) | Aucun. Relevé pour la maquette : la puce de la decklist au Terminé affiche encore « ×2 · PDF » (échelle d'upscale) | `c5380fd` |
 
 ## Hors scope
 

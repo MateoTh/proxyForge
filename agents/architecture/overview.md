@@ -291,6 +291,7 @@ polices servis par le site (`--no-web-resources-cdn`, aucune requête
 | Socle web : racine web, fichiers virtuels, adaptateurs `Web*`, cœurs partagés PDF / téléchargement / Mes designs, IndexedDB et Blob, « Télécharger », GitHub Pages | EN-005 |
 | Web étroit : écrans mobiles sous 720 px (`WebLayoutSwitch`, `webHome`), Terminé « Télécharger le PDF » (`downloadPdfs`), vignettes `WebPageRenderer` | FT-086 — maquette `refs/mobile/` |
 | Défauts web et desktop : A4 sans recto-verso (`desktopInitialSettings`), interrupteur Recto-verso du web en bord court (`MobileSettingsScreen.duplexOn`) | FT-087 — aucune nouvelle UI |
+| Web sans avertissement d'upscale : `ForgePage(isWeb)` masque l'indicateur moteur, `ForgeWarnings.withoutUpscale` au Terminé | FT-088 — retrait seulement |
 | Domaine : parsing decklist, `CardKey`, extraction des faces | FT-001 |
 | Écran unique (5 états + Réglages), tokens, `ForgeCubit`, contrat `ForgeEvent`, ports | FT-002 — maquette `refs/forge-ui/` |
 | Détection Upscayl (`UpscaylResolver` pur + `IoFileProbe`) | FT-005 |
