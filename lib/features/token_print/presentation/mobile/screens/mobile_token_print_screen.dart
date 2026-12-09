@@ -4,7 +4,6 @@ import '../../../../forge/presentation/mobile/widgets/mobile_buttons.dart';
 import '../../../../forge/presentation/mobile/widgets/mobile_footer.dart';
 import '../../../../forge/presentation/mobile/widgets/mobile_top_bar.dart';
 import '../../../../forge/presentation/theme/forge_colors.dart';
-import '../../../../forge/presentation/theme/forge_icons.dart';
 import '../../../../forge/presentation/theme/forge_radius.dart';
 import '../../../../forge/presentation/theme/forge_text.dart';
 import '../../../../forge/presentation/widgets/card_tile.dart'
@@ -20,9 +19,10 @@ import '../widgets/token_result_tile.dart';
 import '../widgets/token_search_field.dart';
 import '../widgets/token_search_message.dart';
 
-/// Écran « Jetons thermiques » (FT-071, maquette rangées 2, 3 et 5) :
-/// recherche en tête ; une recherche affichée remplace bandeau, série et
-/// pied par les résultats.
+/// Écran « Jetons thermiques » (FT-104, TH1) : bandeau imprimante pleine
+/// largeur, champ de recherche, série en lignes, pied (compte, « Voir la
+/// bande », « Imprimer »). Une recherche affichée remplace série et pied par
+/// les résultats (FT-071, non dessinés sur cette page).
 class MobileTokenPrintScreen extends StatelessWidget {
   const MobileTokenPrintScreen({
     super.key,
@@ -70,20 +70,27 @@ class MobileTokenPrintScreen extends StatelessWidget {
           onBack: onHome,
           title: tokensFlowTitle,
         ),
+        // FT-071 : les résultats d'une recherche remplacent le bandeau.
+        if (!state.isSearching)
+          PrinterBand(onChoose: onChoosePrinter, connectedName: connectedName),
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
           child: TokenSearchField(
             query: state.query,
             onSubmit: onSearch,
             onClear: onClearSearch,
           ),
         ),
-        const SizedBox(height: 12),
         Expanded(
           child: state.isSearching ? _results(context) : _series(context),
         ),
         if (!state.isSearching)
-          PrintSeriesFooter(tickets: state.ticketCount, onPrint: onPrintSeries),
+          PrintSeriesFooter(
+            tokens: state.tokenCount,
+            tickets: state.ticketCount,
+            onPrint: onPrintSeries,
+            onStrip: onOpenStrip,
+          ),
       ],
     );
   }
@@ -106,7 +113,7 @@ class MobileTokenPrintScreen extends StatelessWidget {
         );
       case TokenSearchStatus.loading:
         return ListView(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
           children: [
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 2),
@@ -119,7 +126,7 @@ class MobileTokenPrintScreen extends StatelessWidget {
                   ),
                   Text(
                     searchLoadingLabel,
-                    style: ForgeText.ui(13, color: c.fg3),
+                    style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
                   ),
                 ],
               ),
@@ -134,13 +141,13 @@ class MobileTokenPrintScreen extends StatelessWidget {
       case TokenSearchStatus.done:
       case TokenSearchStatus.idle:
         return ListView(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
           children: [
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 2),
               child: Text(
                 illustrationCountLabel(state.results.length),
-                style: ForgeText.ui(13, color: c.fg3),
+                style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
               ),
             ),
             const SizedBox(height: 12),
@@ -161,123 +168,94 @@ class MobileTokenPrintScreen extends StatelessWidget {
   }
 
   Widget _series(BuildContext context) {
-    final band = PrinterBand(
-      onChoose: onChoosePrinter,
-      connectedName: connectedName,
-    );
-    if (state.series.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            band,
-            const Expanded(child: _EmptySeries()),
-          ],
-        ),
-      );
-    }
-    final c = ForgeColors.of(context);
+    if (state.series.isEmpty) return const _EmptySeries();
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
       children: [
-        band,
-        const SizedBox(height: 12),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(2, 4, 2, 0),
-          child: Row(
-            spacing: 12,
-            children: [
-              Expanded(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
-                  spacing: 8,
-                  children: [
-                    Text(
-                      seriesTitle,
-                      style: ForgeText.ui(
-                        13,
-                        color: c.fg3,
-                        weight: FontWeight.w700,
-                      ).copyWith(letterSpacing: 0.05 * 13),
-                    ),
-                    Flexible(
-                      child: Text(
-                        seriesCountLabel(state.tokenCount, state.ticketCount),
-                        overflow: TextOverflow.ellipsis,
-                        style: ForgeText.ui(13, color: c.fg4),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              MobileChipButton(
-                key: TokenPrintKeys.stripButton,
-                label: showStripLabel,
-                onPressed: onOpenStrip,
-              ),
-            ],
+        for (final (i, item) in state.series.indexed)
+          SeriesRow(
+            index: i,
+            item: item,
+            onQuantity: (n) => onSeriesQuantity(item.art.key, n),
+            onRemove: () => onRemove(item.art.key),
           ),
-        ),
-        const SizedBox(height: 12),
-        Container(
-          clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(
-            color: c.sf,
-            border: Border.all(color: c.bd),
-          ),
-          child: Column(
-            children: [
-              for (final (i, item) in state.series.indexed) ...[
-                if (i > 0) Divider(height: 1, thickness: 1, color: c.bd),
-                SeriesRow(
-                  index: i,
-                  item: item,
-                  onQuantity: (n) => onSeriesQuantity(item.art.key, n),
-                  onRemove: () => onRemove(item.art.key),
-                ),
-              ],
-            ],
-          ),
-        ),
       ],
     );
   }
 }
 
-/// Pied « Imprimer la série — N jetons » + « ≈ N cm de papier » (FT-071).
+/// Pied (FT-104, TH1) : filet haut, fond `bg` ; « 5 jetons · 12 tickets »
+/// gras + « ≈ 84 cm de papier » mono, puis « Voir la bande » et « Imprimer »
+/// à parts égales. Série vide : pas de ligne de compte, boutons inertes.
+/// Sur l'écran Bande ([onStrip] et [tokens] à `null`) : « Imprimer » seul.
 class PrintSeriesFooter extends StatelessWidget {
   const PrintSeriesFooter({
     super.key,
     required this.tickets,
     required this.onPrint,
+    this.tokens,
+    this.onStrip,
   });
 
+  final int? tokens;
   final int tickets;
   final VoidCallback? onPrint;
+  final VoidCallback? onStrip;
 
   @override
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
+    final empty = tickets == 0;
     return MobileFooter(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 8,
+        spacing: 10,
         children: [
-          MobilePrimaryButton(
-            key: TokenPrintKeys.printSeries,
-            label: printSeriesLabel(tickets),
-            icon: ForgeIcons.printer,
-            onPressed: tickets > 0 ? onPrint : null,
-          ),
-          if (tickets > 0)
-            Text(
-              paperEstimateLabel(tickets),
-              key: TokenPrintKeys.paperLine,
-              textAlign: TextAlign.center,
-              style: ForgeText.ui(12.5, color: c.fg3),
+          if (!empty)
+            Row(
+              spacing: 8,
+              children: [
+                Expanded(
+                  child: Text(
+                    tokens == null ? '' : seriesCountLabel(tokens!, tickets),
+                    key: TokenPrintKeys.seriesCount,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: ForgeText.ui(
+                      ForgeSize.body,
+                      color: c.fg1,
+                      weight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                Text(
+                  paperEstimateLabel(tickets),
+                  key: TokenPrintKeys.paperLine,
+                  style: ForgeText.mono(ForgeSize.caption, color: c.fg3),
+                ),
+              ],
             ),
+          Row(
+            spacing: 10,
+            children: [
+              if (onStrip case final strip?)
+                Expanded(
+                  child: MobileSecondaryButton(
+                    key: TokenPrintKeys.stripButton,
+                    label: showStripLabel,
+                    height: 48,
+                    onPressed: empty ? null : strip,
+                  ),
+                ),
+              Expanded(
+                child: MobilePrimaryButton(
+                  key: TokenPrintKeys.printSeries,
+                  label: printLabel,
+                  onPressed: empty ? null : onPrint,
+                ),
+              ),
+            ],
+          ),
         ],
       ),
     );
@@ -312,7 +290,7 @@ class _EmptySeries extends StatelessWidget {
               child: Text(
                 emptySeriesLabel,
                 textAlign: TextAlign.center,
-                style: ForgeText.ui(15, color: c.fg3),
+                style: ForgeText.ui(ForgeSize.body, color: c.fg3),
               ),
             ),
           ],

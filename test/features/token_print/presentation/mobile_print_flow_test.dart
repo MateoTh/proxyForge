@@ -75,7 +75,7 @@ void main() {
       await pump(tester, prefs: const TokenPrintPrefs(printer: _gb03));
 
       expect(find.text('GB03'), findsOneWidget);
-      expect(find.text(' connectée'), findsOneWidget);
+      expect(find.text('connectée'), findsOneWidget);
       expect(find.text('Choisir'), findsNothing);
     });
 
@@ -109,10 +109,11 @@ void main() {
       expect(find.text('MXW01'), findsOneWidget);
       expect(find.text('Modèle non pris en charge'), findsOneWidget);
       expect(find.text('Autres appareils'), findsOneWidget);
-      expect(find.text('(1)'), findsOneWidget);
+      // FT-104 (TH3) : « 1 appareil Bluetooth à proximité ».
+      expect(find.text('1 appareil Bluetooth à proximité'), findsOneWidget);
       expect(find.text('JBL Flip 5'), findsNothing);
       final row = tester.getSize(find.byKey(TokenPrintKeys.deviceRow('aa')));
-      expect(row.height, greaterThanOrEqualTo(64));
+      expect(row.height, greaterThanOrEqualTo(60));
 
       await tester.tap(find.byKey(TokenPrintKeys.otherDevices));
       await tester.pump();
@@ -138,7 +139,7 @@ void main() {
       await run(tester);
 
       expect(find.byKey(TokenPrintKeys.pickerSheet), findsNothing);
-      expect(find.text(' connectée'), findsOneWidget);
+      expect(find.text('connectée'), findsOneWidget);
       expect(h.prefsStore.prefs.printer, _gb03);
     });
 
@@ -246,15 +247,19 @@ void main() {
       await run(tester, 4);
 
       expect(find.text('Impression'), findsOneWidget);
-      expect(find.text('Impression — jeton 1 / 2'), findsOneWidget);
+      // FT-104 (TH4) : compteur géant, sans ticket ni nom d'imprimante.
+      expect(
+        find.descendant(
+          of: find.byKey(TokenPrintKeys.printCounter),
+          matching: find.text('1 / 2'),
+        ),
+        findsOneWidget,
+      );
       expect(find.text('Treasure · 1 sur 2'), findsOneWidget);
-      expect(find.text('GB03'), findsOneWidget);
       expect(
         find.text('Garde l\'application ouverte pendant l\'impression.'),
         findsOneWidget,
       );
-      expect(find.byKey(TokenPrintKeys.printTicket), findsOneWidget);
-      expect(tester.getSize(find.byKey(TokenPrintKeys.printTicket)).width, 132);
       expect(
         find.text(
           'L\'imprimante a demandé une pause... L\'impression reprend '
@@ -265,7 +270,7 @@ void main() {
 
       await tester.tap(find.byKey(TokenPrintKeys.printCancel));
       await run(tester);
-      expect(find.text('SÉRIE'), findsOneWidget);
+      expect(find.byKey(TokenPrintKeys.seriesCount), findsOneWidget);
     });
 
     testWidgets('AC-6 - done: count, distinct, paper, printer, actions', (
@@ -281,7 +286,13 @@ void main() {
       await run(tester, 120);
 
       expect(find.text('2 jetons imprimés'), findsOneWidget);
-      expect(find.text('1 jeton distinct · ≈ 14 cm · '), findsOneWidget);
+      expect(
+        find.textContaining(
+          '1 jeton distinct · ≈ 14 cm · ',
+          findRichText: true,
+        ),
+        findsOneWidget,
+      );
       expect(find.text('Imprimer à nouveau'), findsOneWidget);
       expect(find.text('Nouvelle série'), findsOneWidget);
 
@@ -321,7 +332,7 @@ void main() {
 
       await tester.tap(find.byKey(TokenPrintKeys.printBack));
       await tester.pump();
-      expect(find.text('SÉRIE'), findsOneWidget);
+      expect(find.byKey(TokenPrintKeys.seriesCount), findsOneWidget);
     });
 
     testWidgets('AC-6 - print now from the preview', (tester) async {

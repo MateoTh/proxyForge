@@ -13,6 +13,16 @@ const String noAssociatedPrinter = 'Aucune imprimante associée';
 const String tokenSearchHint = 'Nom du jeton';
 const String noPrinterLabel = 'Aucune imprimante';
 const String choosePrinterLabel = 'Choisir';
+
+/// FT-104 (TH1) : lien du bandeau quand une imprimante est connectée.
+const String changePrinterLabel = 'Changer';
+
+/// FT-104 (TH1) : bouton du pied (le compte passe sur la ligne au-dessus).
+const String printLabel = 'Imprimer';
+
+/// FT-104 (TH2) : légende sous le ticket.
+const String ticketPreviewNote =
+    'Ticket 48 × 67 mm, noir et blanc, affiché tel qu’imprimé.';
 const String emptySeriesLabel = 'Cherche un jeton pour commencer une série.';
 const String searchLoadingLabel = 'Recherche sur Scryfall...';
 
@@ -28,7 +38,6 @@ const String printNowLabel = 'Imprimer maintenant';
 
 /// Écart à la maquette (FT-071, journal) : échec de composition du ticket.
 const String artUnavailableLabel = 'Illustration indisponible';
-const String seriesTitle = 'SÉRIE';
 const String showStripLabel = 'Voir la bande';
 const String removeLabel = 'Supprimer';
 const String stripTitle = 'Bande à imprimer';
@@ -47,11 +56,6 @@ String noTokenNamedLabel(String query) => 'Aucun jeton nommé “$query”';
 /// « 5 jetons · 12 tickets ».
 String seriesCountLabel(int tokens, int tickets) =>
     '${_plural(tokens, 'jeton')} · ${_plural(tickets, 'ticket')}';
-
-/// « Imprimer la série — 12 jetons » ; série vide : « Imprimer la série ».
-String printSeriesLabel(int tickets) => tickets == 0
-    ? 'Imprimer la série'
-    : 'Imprimer la série — ${_plural(tickets, 'jeton')}';
 
 String paperEstimateLabel(int tickets) =>
     '≈ ${tickets * paperCmPerTicket} cm de papier';
@@ -75,6 +79,13 @@ const String connectedSuffix = ' connectée';
 const String pickerTitle = 'Imprimante';
 const String scanningLabel = 'Recherche en cours...';
 const String compatibleLabel = 'Compatible';
+
+/// FT-104 (TH3) : l'imprimante associée et connectée.
+const String connectedDeviceLabel = 'Compatible · connectée';
+
+/// FT-104 (TH3) : « 3 appareils Bluetooth à proximité ».
+String nearbyDevicesLabel(int n) =>
+    '${_plural(n, 'appareil')} Bluetooth à proximité';
 const String unsupportedModelLabel = 'Modèle non pris en charge';
 const String otherDevicesLabel = 'Autres appareils';
 const String bluetoothOffTitle =
@@ -100,9 +111,10 @@ const String printAgainLabel = 'Imprimer à nouveau';
 const String newSeriesLabel = 'Nouvelle série';
 const String backToSeriesLabel = 'Retour à la série';
 
-/// « Impression — jeton 5 / 12 ».
-String printProgressLabel(int current, int total) =>
-    'Impression — jeton $current / $total';
+/// FT-104 (TH4) : compteur géant « 5 / 12 » + « jetons ».
+String printCounterValue(int current, int total) => '$current / $total';
+
+String printCounterUnit(int total) => total == 1 ? 'jeton' : 'jetons';
 
 /// « Treasure · 2 sur 4 ».
 String printCopyLabel(String name, int copy, int copies) =>
@@ -126,8 +138,10 @@ String printedDetailLabel(int distinct, int tickets) =>
 ) => switch (kind) {
   PrintFailureKind.lost => (
     'Connexion perdue avec $printer',
-    'La liaison Bluetooth a été coupée au jeton $current / $total. '
-        'Rapproche le téléphone de l’imprimante.',
+    // FT-104 (TH5) : `retryPrint` reprend au ticket courant.
+    'Impression arrêtée au jeton $current / $total. Rapproche le téléphone '
+        'de l’imprimante. La série est conservée : « Réessayer » reprend au '
+        'premier jeton non imprimé.',
   ),
   PrintFailureKind.stalled => (
     'L’imprimante ne répond plus',

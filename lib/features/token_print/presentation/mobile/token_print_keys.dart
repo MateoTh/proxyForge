@@ -17,6 +17,7 @@ abstract final class TokenPrintKeys {
   static const printerBand = Key('tokenPrint.printerBand');
   static const printSeries = Key('tokenPrint.printSeries');
   static const paperLine = Key('tokenPrint.paperLine');
+  static const seriesCount = Key('tokenPrint.seriesCount');
   static Key resultTile(int i) => Key('tokenPrint.result.$i');
   static Key resultArt(int i) => Key('tokenPrint.result.$i.art');
 
@@ -50,7 +51,7 @@ abstract final class TokenPrintKeys {
   static Key deviceRow(String id) => Key('tokenPrint.picker.device.$id');
 
   static const printScreen = Key('tokenPrint.print');
-  static const printTicket = Key('tokenPrint.print.ticket');
+  static const printCounter = Key('tokenPrint.print.counter');
   static const printCancel = Key('tokenPrint.print.cancel');
   static const printRetry = Key('tokenPrint.print.retry');
   static const printBack = Key('tokenPrint.print.back');

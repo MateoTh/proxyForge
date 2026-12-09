@@ -188,10 +188,13 @@ void main() {
       expect(find.byKey(TokenPrintKeys.seriesRemove(0)), findsOneWidget);
 
       expect(
-        _in(TokenPrintKeys.seriesCount, '5 jetons · 12 tickets'),
-        findsOne,
+        tester.widget<Text>(find.byKey(TokenPrintKeys.seriesCount)).data,
+        '5 jetons · 12 tickets',
       );
-      expect(_in(TokenPrintKeys.paperLine, '≈ 84 cm de papier'), findsOne);
+      expect(
+        tester.widget<Text>(find.byKey(TokenPrintKeys.paperLine)).data,
+        '≈ 84 cm de papier',
+      );
       expect(_in(TokenPrintKeys.printSeries, 'Imprimer'), findsOneWidget);
       expect(_buttonHeight(tester, TokenPrintKeys.printSeries), 48);
       expect(_buttonHeight(tester, TokenPrintKeys.stripButton), 48);

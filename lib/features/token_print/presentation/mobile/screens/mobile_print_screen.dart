@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../forge/presentation/mobile/widgets/mobile_buttons.dart';
 import '../../../../forge/presentation/mobile/widgets/mobile_footer.dart';
+import '../../../../forge/presentation/mobile/widgets/mobile_top_bar.dart';
 import '../../../../forge/presentation/theme/forge_colors.dart';
 import '../../../../forge/presentation/theme/forge_icons.dart';
 import '../../../../forge/presentation/theme/forge_text.dart';
@@ -9,10 +10,11 @@ import '../../../domain/models/print_event.dart';
 import '../../cubit/token_print_state.dart';
 import '../token_print_formats.dart';
 import '../token_print_keys.dart';
-import '../widgets/ticket_paper.dart';
 
-/// Impression (FT-072, maquette rangée 7) : en cours (et en pause),
-/// terminée, ou en échec.
+/// Impression (FT-104, TH4 et TH5) : barre « Impression » ; en cours (et en
+/// pause), compteur géant « 5 / 12 jetons », barre 6, ticket courant, aide,
+/// « Annuler » ; en échec ou terminée, icône, titre `display`, texte et deux
+/// actions.
 class MobilePrintScreen extends StatelessWidget {
   const MobilePrintScreen({
     super.key,
@@ -37,22 +39,10 @@ class MobilePrintScreen extends StatelessWidget {
     return Column(
       key: TokenPrintKeys.printScreen,
       children: [
-        SizedBox(
-          height: 52,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                printTitle,
-                style: ForgeText.ui(
-                  17,
-                  color: c.fg1,
-                  weight: FontWeight.w700,
-                ).copyWith(letterSpacing: -0.02 * 17),
-              ),
-            ),
-          ),
+        const MobileTopBar(
+          onSettings: null,
+          showSettings: false,
+          title: printTitle,
         ),
         ...switch (run.status) {
           PrintRunStatus.running || PrintRunStatus.paused => _running(c),
@@ -68,116 +58,97 @@ class MobilePrintScreen extends StatelessWidget {
     final ticket = run.ticket;
     return [
       Expanded(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 32),
-            child: Column(
-              spacing: 20,
-              children: [
-                TicketPaper(
-                  key: TokenPrintKeys.printTicket,
-                  width: 132,
-                  png: ticket.png,
-                ),
-                Column(
-                  spacing: 4,
-                  children: [
-                    Text(
-                      printProgressLabel(run.current + 1, run.total),
-                      textAlign: TextAlign.center,
-                      style: ForgeText.ui(
-                        20,
-                        color: c.fg1,
-                        weight: FontWeight.w700,
-                      ).copyWith(letterSpacing: -0.01 * 20),
-                    ),
-                    Text(
-                      printCopyLabel(
-                        ticket.art.name,
-                        ticket.copy,
-                        ticket.copies,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(16, 28, 16, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 16,
+            children: [
+              // Jamais coupé (charte) : faute de place, le groupe rétrécit.
+              SizedBox(
+                height: ForgeSize.hero * 0.92,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.bottomLeft,
+                  child: Row(
+                    key: TokenPrintKeys.printCounter,
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    spacing: 10,
+                    children: [
+                      Text(
+                        printCounterValue(run.current + 1, run.total),
+                        softWrap: false,
+                        style: ForgeText.display(ForgeSize.hero, color: c.fg1),
                       ),
-                      style: ForgeText.ui(14, color: c.fg3),
-                    ),
-                  ],
-                ),
-                // FT-091 : barre à rayon 0, peinte par `progressIndicatorTheme`
-                // (pr sur sf2) ; en pause, grisée en fg4.
-                LinearProgressIndicator(
-                  value: run.fraction,
-                  minHeight: 4,
-                  color: paused ? c.fg4 : null,
-                ),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: 6,
-                  children: [
-                    Icon(Icons.bluetooth, size: 16, color: c.fg3),
-                    Text(
-                      run.printerName,
-                      style: ForgeText.mono(
-                        13,
-                        color: c.fg3,
-                        weight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
-                ),
-                if (paused)
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 12,
-                    ),
-                    decoration: BoxDecoration(
-                      color: c.sf,
-                      border: Border.all(color: c.bd),
-                    ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: 10,
-                      children: [
-                        Icon(Icons.pause, size: 18, color: c.fg3),
-                        Expanded(
-                          child: Text(
-                            printPausedLabel,
-                            style: ForgeText.ui(
-                              13.5,
-                              color: c.fg3,
-                              height: 1.5,
-                            ),
-                          ),
+                      Text(
+                        printCounterUnit(run.total),
+                        softWrap: false,
+                        style: ForgeText.display(
+                          ForgeSize.screen,
+                          color: c.fg1,
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-              ],
-            ),
+                ),
+              ),
+              // FT-091 : barre à rayon 0, `pr` sur `sf2` ; en pause, `fg4`.
+              LinearProgressIndicator(
+                value: run.fraction,
+                minHeight: 6,
+                color: paused ? c.fg4 : null,
+              ),
+              Text(
+                printCopyLabel(ticket.art.name, ticket.copy, ticket.copies),
+                style: ForgeText.ui(
+                  ForgeSize.body,
+                  color: c.fg1,
+                  weight: FontWeight.w700,
+                ),
+              ),
+              Text(
+                keepAppOpenLabel,
+                style: ForgeText.ui(ForgeSize.body, color: c.fg3),
+              ),
+              if (paused)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: c.sf2,
+                    border: Border(left: BorderSide(color: c.fg3, width: 3)),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 10,
+                    children: [
+                      Icon(Icons.pause, size: 18, color: c.fg3),
+                      Expanded(
+                        child: Text(
+                          printPausedLabel,
+                          style: ForgeText.ui(ForgeSize.body, color: c.fg3),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
           ),
         ),
       ),
-      Padding(
-        padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 8,
-          children: [
-            Icon(ForgeIcons.info, size: 16, color: c.fg4),
-            Expanded(
-              child: Text(
-                keepAppOpenLabel,
-                style: ForgeText.ui(13, color: c.fg4, height: 1.45),
-              ),
-            ),
-          ],
-        ),
-      ),
       MobileFooter(
-        child: MobileSecondaryButton(
-          key: TokenPrintKeys.printCancel,
-          label: cancelLabel,
-          onPressed: onCancel,
+        child: SizedBox(
+          width: double.infinity,
+          child: MobileSecondaryButton(
+            key: TokenPrintKeys.printCancel,
+            label: cancelLabel,
+            height: 48,
+            onPressed: onCancel,
+          ),
         ),
       ),
     ];
@@ -186,20 +157,20 @@ class MobilePrintScreen extends StatelessWidget {
   List<Widget> _done(ForgeColors c) => [
     Expanded(
       child: _Outcome(
-        badge: c.okbg,
         color: c.ok,
         icon: Icons.check_circle_outline,
         title: printedLabel(run.total),
-        body: Wrap(
-          alignment: WrapAlignment.center,
-          crossAxisAlignment: WrapCrossAlignment.end,
-          children: [
-            Text(
-              printedDetailLabel(run.distinctTokens, run.total),
-              style: ForgeText.ui(14, color: c.fg3),
-            ),
-            Text(run.printerName, style: ForgeText.mono(13, color: c.fg3)),
-          ],
+        body: Text.rich(
+          TextSpan(
+            style: ForgeText.ui(ForgeSize.body, color: c.fg3),
+            children: [
+              TextSpan(text: printedDetailLabel(run.distinctTokens, run.total)),
+              TextSpan(
+                text: run.printerName,
+                style: ForgeText.mono(ForgeSize.body, color: c.fg3),
+              ),
+            ],
+          ),
         ),
       ),
     ),
@@ -228,20 +199,12 @@ class MobilePrintScreen extends StatelessWidget {
     return [
       Expanded(
         child: _Outcome(
-          badge: c.erbg,
           color: c.er,
           icon: kind == PrintFailureKind.lost
               ? Icons.power_off_outlined
               : Icons.highlight_off,
           title: title,
-          body: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 300),
-            child: Text(
-              body,
-              textAlign: TextAlign.center,
-              style: ForgeText.ui(14, color: c.fg3, height: 1.5),
-            ),
-          ),
+          body: Text(body, style: ForgeText.ui(ForgeSize.body, color: c.fg3)),
         ),
       ),
       _Actions(
@@ -256,16 +219,16 @@ class MobilePrintScreen extends StatelessWidget {
   }
 }
 
+/// Corps d'une issue (TH5) : marges 28 / 16, icône 24, titre `display`
+/// `screen`, texte.
 class _Outcome extends StatelessWidget {
   const _Outcome({
-    required this.badge,
     required this.color,
     required this.icon,
     required this.title,
     required this.body,
   });
 
-  final Color badge;
   final Color color;
   final IconData icon;
   final String title;
@@ -274,31 +237,16 @@ class _Outcome extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(32, 0, 32, 48),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 14,
-          children: [
-            Container(
-              width: 64,
-              height: 64,
-              decoration: BoxDecoration(color: badge),
-              child: Icon(icon, size: 28, color: color),
-            ),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: ForgeText.ui(
-                20,
-                color: c.fg1,
-                weight: FontWeight.w700,
-              ).copyWith(letterSpacing: -0.01 * 20),
-            ),
-            body,
-          ],
-        ),
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(16, 28, 16, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 16,
+        children: [
+          Icon(icon, size: 24, color: color),
+          Text(title, style: ForgeText.display(ForgeSize.screen, color: c.fg1)),
+          body,
+        ],
       ),
     );
   }
@@ -330,12 +278,13 @@ class _Actions extends StatelessWidget {
         MobilePrimaryButton(
           key: primaryKey,
           label: primary,
-          icon: Icons.refresh,
+          icon: ForgeIcons.refresh,
           onPressed: onPrimary,
         ),
         MobileSecondaryButton(
           key: secondaryKey,
           label: secondary,
+          height: 48,
           onPressed: onSecondary,
         ),
       ],

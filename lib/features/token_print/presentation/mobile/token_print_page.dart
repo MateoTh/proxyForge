@@ -129,6 +129,7 @@ class TokenPrintPage extends StatelessWidget {
                     onToggleOthers: cubit.toggleOtherDevices,
                     onRescan: cubit.rescan,
                     onOpenSettings: cubit.openBluetoothSettings,
+                    connectedId: connected ? state.prefs.printer?.id : null,
                   ),
                 ),
               ],

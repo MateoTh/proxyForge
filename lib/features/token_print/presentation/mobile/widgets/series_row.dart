@@ -7,13 +7,13 @@ import '../../../../forge/presentation/theme/forge_icons.dart';
 import '../../../../forge/presentation/theme/forge_text.dart';
 import '../../cubit/token_print_cubit.dart';
 import '../../cubit/token_print_state.dart';
-import '../token_print_formats.dart';
+import '../token_print_formats.dart' show removeLabel;
 import '../token_print_keys.dart';
 import 'ticket_paper.dart';
 
-/// Ligne de série (FT-071, maquette rangées 5 et 10) : ticket 40 de large,
-/// nom 15/700 + « ×n », code mono, compteur 36, corbeille 40 × 44 ;
-/// balayage vers la gauche : « Supprimer » sur fond `er`.
+/// Ligne de série (FT-104, TH1) : 72 au moins, filet bas `bd` ; ticket 40
+/// de large, nom `body` gras, compteur 36, corbeille 44 `fg3` (FT-071,
+/// gardée) ; balayage vers la gauche : « Supprimer » sur fond `er`.
 class SeriesRow extends StatelessWidget {
   const SeriesRow({
     super.key,
@@ -51,7 +51,7 @@ class SeriesRow extends StatelessWidget {
                 Text(
                   removeLabel,
                   style: ForgeText.ui(
-                    12.5,
+                    ForgeSize.caption,
                     color: c.onError,
                     weight: FontWeight.w700,
                   ),
@@ -63,9 +63,12 @@ class SeriesRow extends StatelessWidget {
       ),
       child: Container(
         key: TokenPrintKeys.seriesRow(index),
-        color: c.sf,
-        constraints: const BoxConstraints(minHeight: 76),
-        padding: const EdgeInsets.fromLTRB(12, 10, 2, 10),
+        constraints: const BoxConstraints(minHeight: 72),
+        decoration: BoxDecoration(
+          color: c.bg,
+          border: Border(bottom: BorderSide(color: c.bd)),
+        ),
+        padding: const EdgeInsets.symmetric(vertical: 8),
         child: Row(
           spacing: 12,
           children: [
@@ -76,34 +79,15 @@ class SeriesRow extends StatelessWidget {
               subtle: true,
             ),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 2,
-                children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.baseline,
-                    textBaseline: TextBaseline.alphabetic,
-                    spacing: 6,
-                    children: [
-                      Flexible(
-                        child: Text(
-                          item.art.name,
-                          overflow: TextOverflow.ellipsis,
-                          style: ForgeText.ui(
-                            15,
-                            color: c.fg1,
-                            weight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                      Text('×$qty', style: ForgeText.mono(13, color: c.fg3)),
-                    ],
-                  ),
-                  Text(
-                    tokenCodeLabel(item.art.set, item.art.number),
-                    style: ForgeText.mono(12, color: c.fg3),
-                  ),
-                ],
+              child: Text(
+                item.art.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: ForgeText.ui(
+                  ForgeSize.body,
+                  color: c.fg1,
+                  weight: FontWeight.w700,
+                ),
               ),
             ),
             TokenCounter(
@@ -115,14 +99,13 @@ class SeriesRow extends StatelessWidget {
                   ? () => onQuantity(qty + 1)
                   : null,
             ),
-            SizedBox(
-              width: 40,
-              height: 44,
+            SizedBox.square(
+              dimension: 44,
               child: IconButton(
                 key: TokenPrintKeys.seriesRemove(index),
                 padding: EdgeInsets.zero,
                 onPressed: onRemove,
-                icon: Icon(ForgeIcons.trash, size: 18, color: c.fg4),
+                icon: Icon(ForgeIcons.trash, size: 18, color: c.fg3),
               ),
             ),
           ],

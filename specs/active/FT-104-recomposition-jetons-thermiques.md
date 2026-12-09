@@ -11,7 +11,7 @@ created: 2026-12-09
 updated: 2026-12-09
 started: 2026-12-09
 sdd_pipeline: proxyforge-sdd
-phase: P3
+phase: P5
 ---
 
 # FT-104 — Recomposition Forge, lot 7d : jetons thermiques
@@ -227,6 +227,15 @@ Le garde-fou d'échelle, étendu aux huit fichiers du lot, échoue
 
 | Date | Écart | Raison |
 |---|---|---|
+| 2026-12-09 | Le bandeau reste masqué pendant une recherche affichée | FT-071 (règle 1) : les résultats remplacent bandeau, série et pied. |
+| 2026-12-09 | `TokenCounter` prend `size` (36 ; 44 dans l'aperçu) et pose son filet par-dessus (`foregroundDecoration`) | Cases de 44 réelles ; le compteur sert aussi à la section Jetons mobile. |
+| 2026-12-09 | `PrintSeriesFooter` : `tokens` et `onStrip` facultatifs ; l'écran Bande garde « Imprimer » seul | L'écran Bande (non dessiné ici) partage le pied. |
+| 2026-12-09 | `PrinterPickerSheet` prend `connectedId` (imprimante associée et connectée) | « Compatible · connectée ». |
+| 2026-12-09 | La fin d'impression garde son détail en `Text.rich` (nom d'imprimante en mono) | Une seule ligne de texte sous le titre. |
+| 2026-12-09 | La pause passe en encart `sf2` au filet gauche `fg3` | Même forme que l'encart basse définition (FT-102). |
+| 2026-12-09 | Retirés : `printSeriesLabel`, `printProgressLabel`, `seriesTitle`, la clé `printTicket`, le cadre de groupe de la série et des appareils, la pastille Bluetooth et la force du signal | Remplacés par le contrat TH1 à TH5. |
+| 2026-12-09 | Tests FT-071 et FT-072 resynchronisés (champ 44, bandeau pleine largeur, « Imprimer », plus de « ×n », ticket 220, compteur d'impression, « 1 appareil Bluetooth à proximité ») | Nouveau contrat. |
+| 2026-12-09 | Analyse : 149, tout en `deprecated_member_use` | Trois fichiers de plus qui importent `material.dart` (test, banc, écran). |
 
 ## Validation finale / preuves
 

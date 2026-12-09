@@ -3,8 +3,9 @@ import 'package:flutter/material.dart';
 import '../../theme/forge_colors.dart';
 import '../../theme/forge_text.dart';
 
-/// Compteur `−` · valeur · `+` (36 px, bordure `bd`, rayon 0, valeur mono
-/// 14/500 `min-width 28` à chiffres tabulaires).
+/// Compteur `−` · valeur · `+` (36 de haut, cases de 36 ; FT-104 : 44 dans
+/// l'aperçu du ticket), filet `bd`, rayon 0, valeur mono `body` à chiffres
+/// tabulaires.
 class TokenCounter extends StatelessWidget {
   const TokenCounter({
     super.key,
@@ -13,7 +14,11 @@ class TokenCounter extends StatelessWidget {
     required this.onPlus,
     this.minusKey,
     this.plusKey,
+    this.size = 36,
   });
+
+  /// Hauteur et largeur des cases.
+  final double size;
 
   final int value;
 
@@ -27,18 +32,22 @@ class TokenCounter extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
     return Container(
-      height: 36,
+      height: size,
       clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: c.sf,
-        border: Border.all(color: c.bd),
-      ),
+      // Filet posé par-dessus : les cases gardent toute la hauteur.
+      decoration: BoxDecoration(color: c.sf),
+      foregroundDecoration: BoxDecoration(border: Border.all(color: c.bd)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _CounterButton(key: minusKey, icon: Icons.remove, onTap: onMinus),
+          _CounterButton(
+            key: minusKey,
+            icon: Icons.remove,
+            onTap: onMinus,
+            size: size,
+          ),
           Container(
-            constraints: const BoxConstraints(minWidth: 28),
+            constraints: BoxConstraints(minWidth: size),
             alignment: Alignment.center,
             decoration: BoxDecoration(
               border: Border.symmetric(vertical: BorderSide(color: c.bd)),
@@ -46,13 +55,18 @@ class TokenCounter extends StatelessWidget {
             child: Text(
               '$value',
               style: ForgeText.mono(
-                14,
+                ForgeSize.body,
                 color: c.fg1,
                 weight: FontWeight.w500,
               ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
             ),
           ),
-          _CounterButton(key: plusKey, icon: Icons.add, onTap: onPlus),
+          _CounterButton(
+            key: plusKey,
+            icon: Icons.add,
+            onTap: onPlus,
+            size: size,
+          ),
         ],
       ),
     );
@@ -60,10 +74,16 @@ class TokenCounter extends StatelessWidget {
 }
 
 class _CounterButton extends StatelessWidget {
-  const _CounterButton({super.key, required this.icon, required this.onTap});
+  const _CounterButton({
+    super.key,
+    required this.icon,
+    required this.onTap,
+    required this.size,
+  });
 
   final IconData icon;
   final VoidCallback? onTap;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
@@ -72,9 +92,9 @@ class _CounterButton extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: SizedBox.square(
-        dimension: 36,
+        dimension: size,
         child: Center(
-          child: Icon(icon, size: 16, color: onTap == null ? c.fg4 : c.fg3),
+          child: Icon(icon, size: 16, color: onTap == null ? c.fg4 : c.fg1),
         ),
       ),
     );

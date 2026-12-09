@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../../../../forge/presentation/mobile/widgets/mobile_import_sheet.dart'
+    show MobileSheetHeader;
+
 import '../../../../forge/presentation/mobile/widgets/mobile_buttons.dart';
 import '../../../../forge/presentation/mobile/widgets/mobile_token_row.dart'
     show TokenCounter;
 import '../../../../forge/presentation/theme/forge_colors.dart';
 import '../../../../forge/presentation/theme/forge_icons.dart';
-import '../../../../forge/presentation/theme/forge_shadow.dart';
 import '../../../../forge/presentation/theme/forge_text.dart';
 import '../../cubit/token_print_cubit.dart';
 import '../../cubit/token_print_state.dart';
@@ -13,9 +15,9 @@ import '../token_print_formats.dart';
 import '../token_print_keys.dart';
 import 'ticket_paper.dart';
 
-/// Aperçu d'un ticket (FT-071, maquette rangée 4) : poignée, nom + type +
-/// croix, ticket réel 204 de large sur fond `bg`, code · artiste, quantité,
-/// « Ajouter à la série » et « Imprimer maintenant ».
+/// Aperçu d'un ticket (FT-104, TH2) : feuille au filet haut `fg1`, en-tête
+/// 52 au nom, ticket réel de 220 centré, légende, quantité (compteur 44),
+/// « Ajouter à la série » puis « Imprimer maintenant » (FT-071, gardé).
 class TicketPreviewSheet extends StatelessWidget {
   const TicketPreviewSheet({
     super.key,
@@ -39,14 +41,12 @@ class TicketPreviewSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
-    final art = preview.art;
     final qty = preview.quantity;
-    final artist = art.artist;
     return Container(
       key: TokenPrintKeys.previewSheet,
       decoration: BoxDecoration(
         color: c.sf,
-        boxShadow: ForgeShadow.of(Theme.of(context).brightness),
+        border: Border(top: BorderSide(color: c.fg1)),
       ),
       child: SafeArea(
         top: false,
@@ -54,150 +54,76 @@ class TicketPreviewSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Center(
-                child: Container(
-                  width: 36,
-                  height: 5,
-                  decoration: BoxDecoration(color: c.bd),
-                ),
-              ),
-            ),
-            ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 56),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 4, 8, 4),
-                child: Row(
-                  spacing: 12,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        spacing: 1,
-                        children: [
-                          Text(
-                            art.name,
-                            overflow: TextOverflow.ellipsis,
-                            style: ForgeText.ui(
-                              17,
-                              color: c.fg1,
-                              weight: FontWeight.w700,
-                            ).copyWith(letterSpacing: -0.01 * 17),
-                          ),
-                          Text(
-                            art.typeLine,
-                            overflow: TextOverflow.ellipsis,
-                            style: ForgeText.ui(12.5, color: c.fg3),
-                          ),
-                        ],
-                      ),
-                    ),
-                    SizedBox.square(
-                      dimension: 44,
-                      child: IconButton(
-                        key: TokenPrintKeys.previewClose,
-                        padding: EdgeInsets.zero,
-                        onPressed: onClose,
-                        icon: Icon(ForgeIcons.x, size: 20, color: c.fg3),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            Container(
-              margin: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-              padding: const EdgeInsets.symmetric(vertical: 20),
-              decoration: BoxDecoration(color: c.bg),
-              child: Center(
-                // FT-091 : le ticket garde son papier blanc réel, en couleur
-                // littérale dans `TicketPaper` (liste B).
-                child: TicketPaper(
-                  key: TokenPrintKeys.previewTicket,
-                  width: 204,
-                  png: preview.png,
-                  child: switch (preview.status) {
-                    TicketPreviewStatus.ready => null,
-                    TicketPreviewStatus.loading => Center(
-                      child: SizedBox.square(
-                        dimension: 24,
-                        child: CircularProgressIndicator(strokeWidth: 2.5),
-                      ),
-                    ),
-                    TicketPreviewStatus.failed => _Failed(onRetry: onRetry),
-                  },
-                ),
-              ),
+            MobileSheetHeader(
+              title: preview.art.name,
+              onClose: onClose,
+              closeKey: TokenPrintKeys.previewClose,
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-              child: Row(
-                spacing: 6,
-                children: [
-                  Text(
-                    tokenCodeLabel(art.set, art.number),
-                    style: ForgeText.mono(
-                      12.5,
-                      color: c.fg2,
-                      weight: FontWeight.w500,
-                    ),
-                  ),
-                  if (artist != null) ...[
-                    Text('·', style: ForgeText.ui(13, color: c.fg4)),
-                    Flexible(
-                      child: Text(
-                        artist,
-                        overflow: TextOverflow.ellipsis,
-                        style: ForgeText.ui(13, color: c.fg3),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            SizedBox(
-              height: 52,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Row(
-                  spacing: 12,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        quantityLabel,
-                        style: ForgeText.ui(15, color: c.fg1),
-                      ),
-                    ),
-                    TokenCounter(
-                      value: qty,
-                      minusKey: TokenPrintKeys.previewMinus,
-                      plusKey: TokenPrintKeys.previewPlus,
-                      onMinus: qty > 1 ? () => onQuantity(qty - 1) : null,
-                      onPlus: qty < TokenPrintCubit.maxQuantity
-                          ? () => onQuantity(qty + 1)
-                          : null,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+              padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 10,
+                spacing: 14,
                 children: [
+                  Center(
+                    // FT-091 : le ticket garde son papier blanc réel, en
+                    // couleur littérale dans `TicketPaper` (liste B).
+                    child: TicketPaper(
+                      key: TokenPrintKeys.previewTicket,
+                      width: 220,
+                      png: preview.png,
+                      child: switch (preview.status) {
+                        TicketPreviewStatus.ready => null,
+                        TicketPreviewStatus.loading => const Center(
+                          child: SizedBox.square(
+                            dimension: 24,
+                            child: CircularProgressIndicator(strokeWidth: 2.5),
+                          ),
+                        ),
+                        TicketPreviewStatus.failed => _Failed(onRetry: onRetry),
+                      },
+                    ),
+                  ),
+                  Text(
+                    ticketPreviewNote,
+                    textAlign: TextAlign.center,
+                    style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
+                  ),
+                  Row(
+                    spacing: 12,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          quantityLabel,
+                          style: ForgeText.ui(
+                            ForgeSize.body,
+                            color: c.fg1,
+                            weight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      TokenCounter(
+                        value: qty,
+                        size: 44,
+                        minusKey: TokenPrintKeys.previewMinus,
+                        plusKey: TokenPrintKeys.previewPlus,
+                        onMinus: qty > 1 ? () => onQuantity(qty - 1) : null,
+                        onPlus: qty < TokenPrintCubit.maxQuantity
+                            ? () => onQuantity(qty + 1)
+                            : null,
+                      ),
+                    ],
+                  ),
                   MobilePrimaryButton(
                     key: TokenPrintKeys.previewAdd,
                     label: addToSeriesLabel,
-                    icon: Icons.add,
                     onPressed: preview.ready ? onAdd : null,
                   ),
                   MobileSecondaryButton(
                     key: TokenPrintKeys.previewPrintNow,
                     label: printNowLabel,
                     icon: ForgeIcons.printer,
+                    height: 48,
                     onPressed: preview.ready ? onPrintNow : null,
                   ),
                 ],
@@ -226,7 +152,7 @@ class _Failed extends StatelessWidget {
           Text(
             artUnavailableLabel,
             textAlign: TextAlign.center,
-            style: ForgeText.ui(13, color: c.fg3),
+            style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
           ),
           MobileChipButton(
             key: TokenPrintKeys.previewRetry,

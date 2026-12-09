@@ -6,9 +6,10 @@ import '../../../../forge/presentation/theme/forge_text.dart';
 import '../token_print_formats.dart';
 import '../token_print_keys.dart';
 
-/// Bandeau imprimante 52 (maquette rangées 2 et 10) : « GB03 connectée » +
-/// pastille `ok` quand la liaison est établie (FT-072), sinon « Aucune
-/// imprimante · Choisir » (FT-071). Tap → feuille Imprimante.
+/// Bandeau imprimante (FT-104, TH1) : pleine largeur sous la barre, 52 de
+/// haut, fond `sf`, filet bas `bd` ; « GB03 » gras + « connectée » quand la
+/// liaison est établie (FT-072), sinon « Aucune imprimante » ; lien
+/// « Changer » / « Choisir ». Tout le bandeau ouvre la feuille Imprimante.
 class PrinterBand extends StatelessWidget {
   const PrinterBand({super.key, required this.onChoose, this.connectedName});
 
@@ -28,70 +29,51 @@ class PrinterBand extends StatelessWidget {
         height: 52,
         decoration: BoxDecoration(
           color: c.sf,
-          border: Border.all(color: c.bd),
+          border: Border(bottom: BorderSide(color: c.bd)),
         ),
         child: InkWell(
           onTap: onChoose,
           child: Padding(
-            padding: const EdgeInsets.only(left: 16, right: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Row(
-              spacing: 12,
+              spacing: 10,
               children: [
                 Icon(
                   ForgeIcons.printer,
                   size: 18,
-                  color: name == null ? c.fg4 : c.fg3,
+                  color: name == null ? c.fg3 : c.ok,
                 ),
-                if (name == null) ...[
-                  Expanded(
-                    child: Text(
-                      noPrinterLabel,
-                      overflow: TextOverflow.ellipsis,
-                      style: ForgeText.ui(15, color: c.fg3),
-                    ),
-                  ),
+                if (name != null)
                   Text(
-                    choosePrinterLabel,
+                    name,
                     style: ForgeText.ui(
-                      14,
+                      ForgeSize.body,
                       color: c.fg1,
                       weight: FontWeight.w700,
                     ),
                   ),
-                ] else ...[
-                  Expanded(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.baseline,
-                      textBaseline: TextBaseline.alphabetic,
-                      children: [
-                        Flexible(
-                          child: Text(
-                            name,
-                            overflow: TextOverflow.ellipsis,
-                            style: ForgeText.mono(
-                              14,
-                              color: c.fg1,
-                              weight: FontWeight.w500,
-                            ),
+                Expanded(
+                  child: Text(
+                    name == null ? noPrinterLabel : connectedSuffix.trim(),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: ForgeText.ui(ForgeSize.body, color: c.fg3),
+                  ),
+                ),
+                SizedBox(
+                  height: 44,
+                  child: Center(
+                    widthFactor: 1,
+                    child: Text(
+                      name == null ? choosePrinterLabel : changePrinterLabel,
+                      style: ForgeText.ui(ForgeSize.body, color: c.fg1)
+                          .copyWith(
+                            decoration: TextDecoration.underline,
+                            decorationColor: c.fg1,
                           ),
-                        ),
-                        Text(
-                          connectedSuffix,
-                          style: ForgeText.ui(15, color: c.fg1),
-                        ),
-                      ],
                     ),
                   ),
-                  Container(
-                    width: 8,
-                    height: 8,
-                    decoration: BoxDecoration(
-                      color: c.ok,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                ],
-                Icon(Icons.chevron_right, size: 20, color: c.fg4),
+                ),
               ],
             ),
           ),

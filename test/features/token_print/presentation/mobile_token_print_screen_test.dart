@@ -90,7 +90,8 @@ void main() {
         find.text('Cherche un jeton pour commencer une série.'),
         findsOneWidget,
       );
-      expect(find.text('Imprimer la série'), findsOneWidget);
+      // FT-104 (TH1) : « Imprimer », sans compte ni ligne de papier.
+      expect(find.text('Imprimer'), findsOneWidget);
       expect(find.byKey(TokenPrintKeys.paperLine), findsNothing);
       final print = tester.widget<ButtonStyleButton>(
         find.descendant(
@@ -101,12 +102,14 @@ void main() {
       expect(print.onPressed, isNull);
 
       final field = tester.getRect(find.byKey(TokenPrintKeys.searchBox));
-      expect(field.height, 48);
+      // FT-104 (TH1) : bandeau pleine largeur, puis le champ 44 à 12.
+      expect(field.height, 44);
       expect(field.left, 16);
       expect(field.width, 402 - 32);
       final band = tester.getRect(find.byKey(TokenPrintKeys.printerBand));
       expect(band.height, 52);
-      expect(band.top - field.bottom, closeTo(12, 1));
+      expect(band.width, 402);
+      expect(field.top - band.bottom, closeTo(12, 1));
     });
 
     testWidgets('AC-5 - chevron returns to Accueil', (tester) async {
@@ -214,17 +217,24 @@ void main() {
       await tester.pump();
 
       expect(find.byKey(TokenPrintKeys.previewSheet), findsOneWidget);
+      // FT-104 (TH2) : ni type ni « code · artiste », ticket de 220.
       expect(
         find.descendant(
           of: find.byKey(TokenPrintKeys.previewSheet),
           matching: find.text('Token Artifact — Treasure'),
         ),
-        findsOneWidget,
+        findsNothing,
       );
       final ticket = tester.getSize(find.byKey(TokenPrintKeys.previewTicket));
-      expect(ticket.width, 204);
-      expect(ticket.height, closeTo(204 * 536 / 384, 0.5));
-      expect(find.text('THOB 13'), findsWidgets);
+      expect(ticket.width, 220);
+      expect(ticket.height, closeTo(220 * 536 / 384, 0.5));
+      expect(
+        find.descendant(
+          of: find.byKey(TokenPrintKeys.previewSheet),
+          matching: find.text('THOB 13'),
+        ),
+        findsNothing,
+      );
       expect(find.text('Quantité'), findsOneWidget);
       expect(find.text('Ajouter à la série'), findsOneWidget);
       expect(find.text('Imprimer maintenant'), findsOneWidget);
@@ -281,19 +291,21 @@ void main() {
       await addToSeries(tester, 'treasure', quantity: 4);
 
       expect(find.byKey(TokenPrintKeys.previewSheet), findsNothing);
-      expect(find.text('SÉRIE'), findsOneWidget);
+      // FT-104 (TH1) : plus de titre « SÉRIE » ni de « ×n » ; le compte
+      // passe dans le pied.
+      expect(find.text('SÉRIE'), findsNothing);
       expect(find.text('1 jeton · 4 tickets'), findsOneWidget);
       expect(find.text('Voir la bande'), findsOneWidget);
       expect(find.text('Treasure'), findsOneWidget);
-      expect(find.text('×4'), findsOneWidget);
-      expect(find.text('Imprimer la série — 4 jetons'), findsOneWidget);
+      expect(find.text('×4'), findsNothing);
+      expect(find.text('Imprimer'), findsOneWidget);
       expect(find.text('≈ 28 cm de papier'), findsOneWidget);
       expect(
         find.text('Cherche un jeton pour commencer une série.'),
         findsNothing,
       );
       final row = tester.getSize(find.byKey(TokenPrintKeys.seriesRow(0)));
-      expect(row.height, greaterThanOrEqualTo(76));
+      expect(row.height, greaterThanOrEqualTo(72));
       final thumb = tester.getSize(find.byKey(TokenPrintKeys.seriesTicket(0)));
       expect(thumb.width, 40);
     });
@@ -304,7 +316,6 @@ void main() {
       await addToSeries(tester, 'goblin');
 
       expect(find.text('2 jetons · 3 tickets'), findsOneWidget);
-      expect(find.text('Imprimer la série — 3 jetons'), findsOneWidget);
       expect(find.text('≈ 21 cm de papier'), findsOneWidget);
     });
 
@@ -312,12 +323,16 @@ void main() {
       await pump(tester);
       await addToSeries(tester, 'treasure', quantity: 2);
 
+      Finder qty(String n) => find.descendant(
+        of: find.byKey(TokenPrintKeys.seriesRow(0)),
+        matching: find.text(n),
+      );
       await tester.tap(find.byKey(TokenPrintKeys.seriesPlus(0)));
       await tester.pump();
-      expect(find.text('×3'), findsOneWidget);
+      expect(qty('3'), findsOneWidget);
       await tester.tap(find.byKey(TokenPrintKeys.seriesMinus(0)));
       await tester.pump();
-      expect(find.text('×2'), findsOneWidget);
+      expect(qty('2'), findsOneWidget);
 
       await tester.tap(find.byKey(TokenPrintKeys.seriesRemove(0)));
       await tester.pump();
@@ -369,19 +384,19 @@ void main() {
         findsOneWidget,
       );
       expect(tester.getSize(find.byKey(TokenPrintKeys.stripImage)).width, 220);
-      expect(find.text('Imprimer la série — 2 jetons'), findsOneWidget);
+      expect(find.text('Imprimer'), findsOneWidget);
 
       await tester.tap(find.byKey(TokenPrintKeys.stripBack));
       await tester.pump();
-      expect(find.text('SÉRIE'), findsOneWidget);
+      expect(find.byKey(TokenPrintKeys.seriesCount), findsOneWidget);
     });
 
     testWidgets('AC-5 - dark theme renders the ready series', (tester) async {
       await pump(tester, brightness: Brightness.dark);
       await addToSeries(tester, 'treasure');
 
-      expect(find.text('Imprimer la série — 1 jetons'), findsNothing);
-      expect(find.text('Imprimer la série — 1 jeton'), findsOneWidget);
+      expect(find.text('1 jeton · 1 ticket'), findsOneWidget);
+      expect(find.text('Imprimer'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });

@@ -1,18 +1,21 @@
 import 'package:flutter/material.dart';
 
+import '../../../../forge/presentation/mobile/widgets/mobile_import_sheet.dart'
+    show MobileSheetHeader;
+
 import '../../../../forge/presentation/mobile/widgets/mobile_buttons.dart';
 import '../../../../forge/presentation/theme/forge_colors.dart';
 import '../../../../forge/presentation/theme/forge_icons.dart';
-import '../../../../forge/presentation/theme/forge_shadow.dart';
 import '../../../../forge/presentation/theme/forge_text.dart';
 import '../../../domain/ports/printer_link.dart';
 import '../../cubit/token_print_state.dart';
 import '../token_print_formats.dart';
 import '../token_print_keys.dart';
 
-/// Feuille « Imprimante » (FT-072, maquette rangée 6) : appareils
-/// compatibles, non pris en charge, autres ; ou un message (Bluetooth
-/// désactivé, autorisation refusée, aucune imprimante).
+/// Feuille « Imprimante » (FT-104, TH3) : cadre des feuilles mobiles, en-tête
+/// 52 ; appareils compatibles, non pris en charge, puis « Autres appareils »
+/// en lignes de 60 ; ou un message (Bluetooth désactivé, autorisation
+/// refusée, aucune imprimante, FT-072).
 class PrinterPickerSheet extends StatelessWidget {
   const PrinterPickerSheet({
     super.key,
@@ -22,6 +25,7 @@ class PrinterPickerSheet extends StatelessWidget {
     required this.onToggleOthers,
     required this.onRescan,
     required this.onOpenSettings,
+    this.connectedId,
   });
 
   final PrinterPickerState picker;
@@ -31,6 +35,9 @@ class PrinterPickerSheet extends StatelessWidget {
   final VoidCallback onRescan;
   final VoidCallback onOpenSettings;
 
+  /// Imprimante associée et connectée : « Compatible · connectée ».
+  final String? connectedId;
+
   @override
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
@@ -39,7 +46,7 @@ class PrinterPickerSheet extends StatelessWidget {
       key: TokenPrintKeys.pickerSheet,
       decoration: BoxDecoration(
         color: c.sf,
-        boxShadow: ForgeShadow.of(Theme.of(context).brightness),
+        border: Border(top: BorderSide(color: c.fg1)),
       ),
       child: SafeArea(
         top: false,
@@ -47,66 +54,31 @@ class PrinterPickerSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Center(
-                child: Container(
-                  width: 36,
-                  height: 5,
-                  decoration: BoxDecoration(color: c.bd),
-                ),
-              ),
+            MobileSheetHeader(
+              title: pickerTitle,
+              onClose: onClose,
+              closeKey: TokenPrintKeys.pickerClose,
             ),
-            ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 56),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 4, 8, 4),
+            if (scanning)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
                 child: Row(
-                  spacing: 10,
+                  spacing: 8,
                   children: [
-                    Text(
-                      pickerTitle,
-                      style: ForgeText.ui(
-                        17,
-                        color: c.fg1,
-                        weight: FontWeight.w700,
-                      ).copyWith(letterSpacing: -0.01 * 17),
+                    const SizedBox.square(
+                      dimension: 13,
+                      child: CircularProgressIndicator(strokeWidth: 2),
                     ),
-                    Expanded(
-                      child: scanning
-                          ? Row(
-                              spacing: 6,
-                              children: [
-                                SizedBox.square(
-                                  dimension: 13,
-                                  child: const CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                  ),
-                                ),
-                                Flexible(
-                                  child: Text(
-                                    scanningLabel,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: ForgeText.ui(13, color: c.fg3),
-                                  ),
-                                ),
-                              ],
-                            )
-                          : const SizedBox(),
-                    ),
-                    SizedBox.square(
-                      dimension: 44,
-                      child: IconButton(
-                        key: TokenPrintKeys.pickerClose,
-                        padding: EdgeInsets.zero,
-                        onPressed: onClose,
-                        icon: Icon(ForgeIcons.x, size: 20, color: c.fg3),
+                    Flexible(
+                      child: Text(
+                        scanningLabel,
+                        overflow: TextOverflow.ellipsis,
+                        style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
                       ),
                     ),
                   ],
                 ),
               ),
-            ),
             switch (picker.status) {
               PickerStatus.bluetoothOff => const _Message(
                 icon: Icons.bluetooth_disabled,
@@ -141,201 +113,132 @@ class PrinterPickerSheet extends StatelessWidget {
   }
 
   Widget _devices(ForgeColors c) {
-    final known = [...picker.compatible, ...picker.unsupported];
     final others = picker.others;
-    BoxDecoration group() => BoxDecoration(
-      color: c.sf,
-      border: Border.all(color: c.bd),
-    );
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+      padding: const EdgeInsets.only(bottom: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 8,
         children: [
-          if (known.isNotEmpty)
-            Container(
-              clipBehavior: Clip.antiAlias,
-              decoration: group(),
-              child: Column(
-                children: [
-                  for (final (i, d) in known.indexed) ...[
-                    if (i > 0) Divider(height: 1, thickness: 1, color: c.bd),
-                    PrinterDeviceRow(
-                      device: d,
-                      compatible: picker.compatible.contains(d),
-                      onTap: () => onChoose(d),
-                    ),
-                  ],
-                ],
-              ),
+          for (final d in picker.compatible)
+            PrinterDeviceRow(
+              device: d,
+              compatible: true,
+              connected: d.id == connectedId,
+              onTap: () => onChoose(d),
             ),
+          for (final d in picker.unsupported)
+            PrinterDeviceRow(device: d, compatible: false, onTap: () {}),
           if (others.isNotEmpty)
-            Container(
-              clipBehavior: Clip.antiAlias,
-              decoration: group(),
-              child: Column(
-                children: [
-                  InkWell(
-                    key: TokenPrintKeys.otherDevices,
-                    onTap: onToggleOthers,
-                    child: SizedBox(
-                      height: 48,
-                      child: Padding(
-                        padding: const EdgeInsets.only(left: 16, right: 12),
-                        child: Row(
-                          spacing: 8,
-                          children: [
-                            Expanded(
-                              child: Text(
-                                otherDevicesLabel,
-                                style: ForgeText.ui(14, color: c.fg3),
-                              ),
-                            ),
-                            Text(
-                              '(${others.length})',
-                              style: ForgeText.mono(12, color: c.fg4),
-                            ),
-                            Icon(
-                              picker.othersOpen
-                                  ? Icons.expand_more
-                                  : Icons.chevron_right,
-                              size: 20,
-                              color: c.fg4,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  if (picker.othersOpen)
-                    for (final d in others) ...[
-                      Divider(height: 1, thickness: 1, color: c.bd),
-                      Opacity(
-                        opacity: .5,
-                        child: SizedBox(
-                          height: 52,
-                          child: Padding(
-                            padding: const EdgeInsets.only(left: 14, right: 12),
-                            child: Row(
-                              spacing: 12,
-                              children: [
-                                SizedBox.square(
-                                  dimension: 36,
-                                  child: Icon(
-                                    Icons.bluetooth,
-                                    size: 18,
-                                    color: c.fg3,
-                                  ),
-                                ),
-                                Expanded(
-                                  child: Text(
-                                    d.name,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: ForgeText.mono(15, color: c.fg3),
-                                  ),
-                                ),
-                                _Signal(rssi: d.rssi),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                ],
-              ),
+            _SheetRow(
+              key: TokenPrintKeys.otherDevices,
+              title: otherDevicesLabel,
+              detail: nearbyDevicesLabel(others.length),
+              chevron: picker.othersOpen
+                  ? Icons.expand_more
+                  : ForgeIcons.chevRight,
+              onTap: onToggleOthers,
             ),
+          if (picker.othersOpen)
+            for (final d in others)
+              Opacity(opacity: .5, child: _SheetRow(title: d.name)),
         ],
       ),
     );
   }
 }
 
-/// Ligne d'appareil (maquette rangées 6 et 10) : `min-height 64`, pastille
-/// 36 ; compatible : `sf2` / `fg1` (FT-091 : pas d'orange), « Compatible »
-/// `ok`, chevron ; non
-/// pris en charge : opacité .5, inerte.
+/// Ligne d'appareil (FT-104, TH3) : 60 au moins, filet bas ; nom `body` gras
+/// (`fg3` si non pris en charge, ligne inerte), détail `caption` `fg3`,
+/// chevron si on peut la choisir.
 class PrinterDeviceRow extends StatelessWidget {
   const PrinterDeviceRow({
     super.key,
     required this.device,
     required this.compatible,
     required this.onTap,
+    this.connected = false,
   });
 
   final PrinterDevice device;
   final bool compatible;
+  final bool connected;
   final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => _SheetRow(
+    key: TokenPrintKeys.deviceRow(device.id),
+    title: device.name,
+    detail: !compatible
+        ? unsupportedModelLabel
+        : connected
+        ? connectedDeviceLabel
+        : compatibleLabel,
+    muted: !compatible,
+    chevron: compatible ? ForgeIcons.chevRight : null,
+    onTap: compatible ? onTap : null,
+  );
+}
+
+/// Ligne de feuille : 60 au moins, marges 0 / 16, filet bas `bd`.
+class _SheetRow extends StatelessWidget {
+  const _SheetRow({
+    super.key,
+    required this.title,
+    this.detail,
+    this.chevron,
+    this.onTap,
+    this.muted = false,
+  });
+
+  final String title;
+  final String? detail;
+  final IconData? chevron;
+  final VoidCallback? onTap;
+  final bool muted;
 
   @override
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
-    final row = ConstrainedBox(
-      key: TokenPrintKeys.deviceRow(device.id),
-      constraints: const BoxConstraints(minHeight: 64),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 10, 12, 10),
+    final detail = this.detail;
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 60),
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: c.bd)),
+        ),
         child: Row(
           spacing: 12,
           children: [
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(color: c.sf2),
-              child: Icon(
-                Icons.bluetooth,
-                size: 18,
-                color: compatible ? c.fg1 : c.fg3,
-              ),
-            ),
             Expanded(
               child: Column(
+                mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: 2,
                 children: [
                   Text(
-                    device.name,
+                    title,
                     overflow: TextOverflow.ellipsis,
-                    style: ForgeText.mono(
-                      15,
-                      color: compatible ? c.fg1 : c.fg3,
-                      weight: FontWeight.w500,
+                    style: ForgeText.ui(
+                      ForgeSize.body,
+                      color: muted ? c.fg3 : c.fg1,
+                      weight: FontWeight.w700,
                     ),
                   ),
-                  Text(
-                    compatible ? compatibleLabel : unsupportedModelLabel,
-                    style: ForgeText.ui(13, color: compatible ? c.ok : c.fg3),
-                  ),
+                  if (detail != null)
+                    Text(
+                      detail,
+                      style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
+                    ),
                 ],
               ),
             ),
-            _Signal(rssi: device.rssi),
-            if (compatible) Icon(Icons.chevron_right, size: 20, color: c.fg4),
+            if (chevron case final icon?) Icon(icon, size: 18, color: c.fg3),
           ],
         ),
       ),
     );
-    if (!compatible) return Opacity(opacity: .5, child: row);
-    return InkWell(onTap: onTap, child: row);
-  }
-}
-
-/// Force du signal : trois paliers d'icône.
-class _Signal extends StatelessWidget {
-  const _Signal({required this.rssi});
-
-  final int? rssi;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = ForgeColors.of(context);
-    final r = rssi ?? -100;
-    final icon = r >= -65
-        ? Icons.signal_cellular_alt
-        : r >= -80
-        ? Icons.signal_cellular_alt_2_bar
-        : Icons.signal_cellular_alt_1_bar;
-    return Icon(icon, size: 18, color: c.fg3);
   }
 }
 
@@ -372,14 +275,18 @@ class _Message extends StatelessWidget {
           Text(
             title,
             textAlign: TextAlign.center,
-            style: ForgeText.ui(16, color: c.fg1, weight: FontWeight.w700),
+            style: ForgeText.ui(
+              ForgeSize.body,
+              color: c.fg1,
+              weight: FontWeight.w700,
+            ),
           ),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 290),
             child: Text(
               body,
               textAlign: TextAlign.center,
-              style: ForgeText.ui(14, color: c.fg3, height: 1.5),
+              style: ForgeText.ui(ForgeSize.body, color: c.fg3, height: 1.5),
             ),
           ),
           if (action != null)
@@ -393,7 +300,6 @@ class _Message extends StatelessWidget {
                 onPressed: onAction,
                 height: 44,
                 horizontalPadding: 16,
-                fontSize: 15,
               ),
             ),
         ],
