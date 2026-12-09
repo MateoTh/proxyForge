@@ -35,7 +35,6 @@ class WebHomeView extends StatelessWidget {
     required this.onPickFile,
     required this.onPreview,
     required this.onForge,
-    required this.stepsKey,
     this.focusNode,
   });
 
@@ -47,8 +46,6 @@ class WebHomeView extends StatelessWidget {
   final VoidCallback onPreview;
   final VoidCallback onForge;
 
-  /// Bloc des étapes, cible du lien « Comment ça marche » de la barre.
-  final GlobalKey stepsKey;
   final FocusNode? focusNode;
 
   static const _parser = DecklistParser();
@@ -147,8 +144,7 @@ class WebHomeView extends StatelessWidget {
         }
 
         return CustomScrollView(
-          // La page est courte : tout est construit, même sous le pli, pour
-          // que « Comment ça marche » trouve les étapes.
+          // La page est courte : tout est construit, même sous le pli.
           cacheExtent: 4000,
           slivers: [
             SliverPadding(
@@ -173,7 +169,7 @@ class WebHomeView extends StatelessWidget {
                         ? const WebStepTrail(key: ForgeKeys.webStepTrail)
                         : KeyedSubtree(
                             key: ForgeKeys.webSteps,
-                            child: WebSteps(key: stepsKey, width: content),
+                            child: WebSteps(width: content),
                           ),
                   ),
                   WebMention.long(key: ForgeKeys.webMention, padX: padX),

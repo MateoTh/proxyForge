@@ -90,19 +90,6 @@ class _ForgePageState extends State<ForgePage> {
 
   /// FT-089 : bloc des étapes de l'accueil web, cible de « Comment ça
   /// marche ».
-  final _stepsKey = GlobalKey();
-
-  void _scrollToSteps() {
-    final target = _stepsKey.currentContext;
-    if (target == null) return;
-    final still = MediaQuery.disableAnimationsOf(context);
-    Scrollable.ensureVisible(
-      target,
-      duration: still ? Duration.zero : const Duration(milliseconds: 300),
-      curve: Curves.easeInOut,
-    );
-  }
-
   /// FT-089 : Réglages de la barre web, désactivés pendant un run et sous la
   /// vue grande carte ou le cadrage.
   VoidCallback? _webSettings(ForgeState state, ForgeCubit cubit) {
@@ -176,9 +163,6 @@ class _ForgePageState extends State<ForgePage> {
                     WebAppBar(
                       padX: WebAppBar.padFor(MediaQuery.sizeOf(context).width),
                       onSettings: _webSettings(state, cubit),
-                      onHowItWorks: _webHome(state) && !state.hasDecklist
-                          ? _scrollToSteps
-                          : null,
                     )
                   else
                     const BrandBar(),
@@ -191,7 +175,6 @@ class _ForgePageState extends State<ForgePage> {
                               state: state,
                               thumbnailImage: widget.thumbnailImage,
                               focusNode: _decklistFocus,
-                              stepsKey: _stepsKey,
                               onText: cubit.pasteText,
                               onFile: (name, text) =>
                                   cubit.loadFile(name: name, text: text),

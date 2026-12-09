@@ -141,7 +141,6 @@ abstract final class ForgeKeys {
   // FT-089 : accueil web.
   static const webAppBar = Key('forge.web.appBar');
   static const webSettings = Key('forge.web.settings');
-  static const webHowItWorks = Key('forge.web.howItWorks');
   static const webDropTarget = Key('forge.web.dropTarget');
   static const webTryExample = Key('forge.web.tryExample');
   static const webChooseFile = Key('forge.web.chooseFile');
