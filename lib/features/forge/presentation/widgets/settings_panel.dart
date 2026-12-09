@@ -426,8 +426,8 @@ class _SettingsPanelState extends State<SettingsPanel> {
         selected: preset,
         label: colorPresetLabel,
         onChanged: widget.onColorPreset,
+        // Le segment choisi garde sa largeur (coche + « Personnalisé »).
         expand: true,
-        equal: true,
       ),
       if (custom) ...[
         _SliderRow(
@@ -518,10 +518,10 @@ class _SettingsPanelState extends State<SettingsPanel> {
               ),
             ),
           ),
-          if (engineReady && model != null)
-            Text(model, style: ForgeText.mono(ForgeSize.caption, color: c.fg3)),
         ],
       ),
+      if (engineReady && model != null)
+        Text(model, style: ForgeText.mono(ForgeSize.caption, color: c.fg3)),
       // FT-043 : réglage persistant, indépendant du statut du moteur.
       SettingsCheckboxRow(
         key: ForgeKeys.settingsSkipUpscale,
@@ -1093,16 +1093,27 @@ class _BackCell extends StatelessWidget {
                   ),
                 ),
               ),
-              Text(
-                label,
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: ForgeText.ui(
-                  ForgeSize.caption,
-                  color: selected ? c.fg1 : c.fg3,
-                  weight: selected ? FontWeight.w700 : FontWeight.w400,
-                  height: 1.25,
+              // « Personnalisée… » dépasse 72 : le libellé déborde de 14 de
+              // chaque côté plutôt que se couper (voisins courts).
+              SizedBox(
+                width: 72,
+                height: 30,
+                child: OverflowBox(
+                  minWidth: 100,
+                  maxWidth: 100,
+                  alignment: Alignment.topCenter,
+                  child: Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: ForgeText.ui(
+                      ForgeSize.caption,
+                      color: selected ? c.fg1 : c.fg3,
+                      weight: selected ? FontWeight.w700 : FontWeight.w400,
+                      height: 1.25,
+                    ),
+                  ),
                 ),
               ),
             ],

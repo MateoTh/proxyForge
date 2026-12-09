@@ -11,7 +11,7 @@ created: 2026-12-09
 updated: 2026-12-09
 started: 2026-12-09
 sdd_pipeline: proxyforge-sdd
-phase: P5
+phase: P6
 ---
 
 # FT-100 — Recomposition Forge, lot 6 : Réglages desktop
@@ -195,56 +195,56 @@ pas upscaler », « Cache des images », « Vider le cache », « À propos »,
 
 ## Critères d'acceptation
 
-- [ ] AC-1 Commun :
+- [x] AC-1 Commun :
       - en-tête 56, « Réglages » en `title` gras ;
       - titres de groupe en `body` gras, casse normale ;
       - lignes libellé `body` `fg3` ;
       - séparateurs ;
       - `ForgeSize` partout (garde-fou).
-- [ ] AC-2 Deck :
+- [x] AC-2 Deck :
       - ordre Impression (Papier, Découpe, Fond perdu, ligne de grille,
         Recto-verso, Traits de coupe, Traits aux cartes, note), puis Dos de
         carte, Langue des cartes, planche de calibrage ;
       - ligne de grille « A4 portrait · 3 × 3 → 9 cartes par feuille » ;
       - « Bord court » ;
       - copy interdite absente.
-- [ ] AC-3 Notes du Deck :
+- [x] AC-3 Notes du Deck :
       - recto-verso actif → phrase du retournement ;
       - Silhouette → consignes et gabarits, Fond perdu, traits et traits aux
         cartes grisés ;
       - recto-verso désactivé → pas de note.
-- [ ] AC-4 Dos de carte :
+- [x] AC-4 Dos de carte :
       - cases 72, vignettes 48 × 67, libellé dessous, filet 2 du choisi ;
       - « Personnalisée… » en tirets ;
       - les actions sont inchangées (aucun, préréglage, image, croix).
-- [ ] AC-5 Langue des cartes : une ligne, libellé gras, menu de 200 qui
+- [x] AC-5 Langue des cartes : une ligne, libellé gras, menu de 200 qui
       change la langue préférée.
-- [ ] AC-6 Planches : bouton secondaire et phrase sur une ligne, et l'état
+- [x] AC-6 Planches : bouton secondaire et phrase sur une ligne, et l'état
       remplace la phrase (calibrage en écriture et écrit ; planche couleur
       sans deck, en écriture et écrite).
-- [ ] AC-7 Rendu :
+- [x] AC-7 Rendu :
       - illustration : valeur en titre, curseur, bornes, notes ;
       - couleur : résumé toujours affiché ;
       - Personnalisé : libellé et valeur au-dessus de chaque curseur, et le
         curseur appelle son action ;
       - pas de note de couleur en Personnalisé ;
       - paire Avant / Après conservée.
-- [ ] AC-8 Installation :
+- [x] AC-8 Installation :
       - dossier dans un champ + « Modifier… » ;
       - « Intégré à l'application » + modèle ;
       - indisponible ;
       - « Ne pas upscaler » sans aide ;
       - « Cache des images » ;
       - À propos et « Licences » conservés.
-- [ ] AC-9 Non-régressions :
+- [x] AC-9 Non-régressions :
       - mobile (`mobile_settings_test`) ;
       - web (Réglages web) ;
       - FT-055, FT-057, FT-059, FT-060, FT-063, FT-079 et FT-081.
-- [ ] AC-10 Garde-fous et captures :
+- [x] AC-10 Garde-fous et captures :
       - `settings_panel.dart` dans `_recomposed` (journal : le curseur n'a
     plus de texte) ;
       - captures S1 à S5, sombre et clair, dans `refs/maquette/qa/ft100/`.
-- [ ] AC-11 Qualité :
+- [x] AC-11 Qualité :
       - format sans changement ;
       - analyse au niveau de base ;
       - suite verte (hors dette « Kill ») ;
@@ -279,6 +279,11 @@ aux plans S1 à S5 : même structure, mêmes textes, mêmes tailles.
    lieu des quatre choix de la maquette.
 5. **Moteur** : le chemin du binaire n'est plus affiché ; le nom du modèle
    le remplace (S5).
+6. **Le Deck défile** : Papier, Traits aux cartes et la note (décisions)
+   ajoutent trois lignes ; Langue des cartes et la planche de calibrage
+   passent sous le pli à 680 (S1 tient sans défiler).
+7. **Couleur** : le segment choisi garde sa largeur (coche + « Personnalisé »)
+   au lieu de quatre parts égales, sinon « Personnalisé » est coupé.
 
 ## Preuve du rouge (P3, 2026-12-09)
 
@@ -297,8 +302,28 @@ absents (`gridSlug`, `settingsPrintNote`, `calibrationInlineHelp`,
 | 2026-12-09 | `forge_slider.dart` hors de `_recomposed` | le curseur n'a plus de texte (libellé et valeur posés par le panneau) ; le garde-fou exige au moins un texte |
 | 2026-12-09 | Filet du dos choisi en bordure à 2 px (padding 4) plutôt qu'en anneau d'ombre | garde-fou FT-091 : pas d'anneau `BoxShadow` à `spreadRadius` |
 | 2026-12-09 | `ForgeSegmented` inchangé (13 gras, coche sur le choisi) | widget partagé par cinq écrans recomposés ; S1 dessine 14 sans coche — à trancher pour tous les lots ensemble |
+| 2026-12-09 | Libellé des cases du dos jusqu'à 100 de large (déborde de 14 de chaque côté) | « Personnalisée… » ne tient pas en 72 |
+| 2026-12-09 | Segmenté de couleur sans parts égales | coche + « Personnalisé » coupés en quatre parts ; arbitrage 7 |
+| 2026-12-09 | Banc FT-100 : vignette « Après » mise en cache avant de monter la page | `CorrectedImage` se calcule hors de l'horloge factice ; sans ça la capture ne finit pas |
 | 2026-12-09 | Tests resynchronisés : `forge_page_test` (titres en casse normale, ligne de grille, « Bord court », notes du dos et de l'aide « Ne pas upscaler » absentes, modèle au lieu de « Détecté automatiquement »), `language_widgets_test` (ligne « Langue des cartes », sans note), `forge_page_render_test` (résumé en Personnalisé), `forge_page_illustration_test`, `forge_accent_rule_test` (curseur sans libellé) | copy et mise en page figées par la spec |
 
 ## Validation finale / preuves
 
-À remplir.
+- Tests FT-100 : `settings_view_test.dart`, 17 tests verts (3 de copy, 14
+  d'écran).
+- Suite : `flutter test` → « +1728 -1 », le seul échec est la dette connue
+  « AC-7 - Kill » (`process_upscale_runner_test.dart`).
+- Format : « Formatted 467 files (0 changed) ».
+- Analyse : « 145 issues found », toutes `deprecated_member_use` (143 + le
+  test FT-100 et le banc de captures, qui importent material).
+- Builds : `flutter build macos --debug` et `flutter build web` OK.
+- Captures (`tool/qa/ft100_reglages_captures_test.dart`, 960 × 680, polices
+  embarquées) : `refs/maquette/qa/ft100/{s1-deck-massicot,s1b-deck-bas,
+  s2-deck-silhouette-fr,s2b-deck-silhouette-fr-bas,s3-rendu,s4-rendu-perso,
+  s5-installation}-{dark,light}.png`, comparées aux plans S1 à S5 :
+  structure, textes et tailles conformes ; écarts des décisions et des
+  arbitrages seulement.
+
+| Date | Verdict | Par | Réserves |
+|---|---|---|---|
+| 2026-12-09 | **GO** (AC-1 à AC-11) | agent | Fenêtre réelle non vue ; arbitrages 1 à 7 à valider par Matéo |
