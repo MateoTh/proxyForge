@@ -11,7 +11,7 @@ created: 2026-12-09
 updated: 2026-12-09
 started: 2026-12-09
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P3
 ---
 
 # FT-101 — Recomposition Forge, lot 7a : flux mobile
@@ -242,9 +242,15 @@ plans MB1 à MB4 : même structure, mêmes textes, mêmes tailles.
 6. **Phrase de la decklist** : celle du desktop (« … la decklist a été mise
    à jour. »), pas la version courte de MB4.
 
-## Preuve du rouge (P3)
+## Preuve du rouge (P3, 2026-12-09)
 
-À remplir.
+`test/features/forge/presentation/mobile/mobile_flux_test.dart` (1 test de
+copy, 6 d'écran) ne compile pas : `dart analyze` signale neuf symboles
+absents (`mobileUnrecognizedLabel`, `mobileSettingsChips`,
+`mobileUpscaleNote`, `clearDecklistLabel`, `copyShortLabel`,
+`mobileDeckTitle`, `MobileKeys.settingsChips`, `MobileKeys.clearButton`,
+`MobileKeys.runGrid`). Le garde-fou `forge_scale_guard_test.dart`, étendu
+aux cinq fichiers du flux mobile, échoue (« 17 hors échelle »).
 
 ## Journal de pivot
 

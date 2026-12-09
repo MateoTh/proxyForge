@@ -27,6 +27,12 @@ const _recomposed = [
   'lib/features/forge/presentation/widgets/forge_chip.dart',
   // FT-100 : panneau Réglages desktop (le curseur n'a plus de texte).
   'lib/features/forge/presentation/widgets/settings_panel.dart',
+  // FT-101 : flux mobile (le Repos mobile porte encore les branches web).
+  'lib/features/forge/presentation/mobile/widgets/mobile_top_bar.dart',
+  'lib/features/token_print/presentation/mobile/screens/mobile_welcome_screen.dart',
+  'lib/features/token_print/presentation/mobile/widgets/mobile_home_entry.dart',
+  'lib/features/forge/presentation/mobile/screens/mobile_running_screen.dart',
+  'lib/features/forge/presentation/mobile/screens/mobile_done_screen.dart',
 ];
 
 void main() {
