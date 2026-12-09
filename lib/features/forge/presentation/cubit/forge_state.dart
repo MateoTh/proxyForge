@@ -84,6 +84,96 @@ enum ForgeStep { parse, resolve, download, upscale, pdf }
 
 enum StepStatus { todo, active, done, skipped }
 
+/// Une image du run (FT-096) : une face de carte, dans l'ordre du
+/// téléchargement.
+class RunImage extends Equatable {
+  const RunImage({required this.name, this.path, this.ready = false});
+
+  /// Nom de la carte.
+  final String name;
+
+  /// Chemin de l'image téléchargée ; `null` tant qu'elle ne l'est pas.
+  final String? path;
+
+  /// Upscalée (cache ou moteur), ou upscale sauté : l'image est celle qui
+  /// sera imprimée.
+  final bool ready;
+
+  RunImage copyWith({String? path, bool? ready}) =>
+      RunImage(name: name, path: path ?? this.path, ready: ready ?? this.ready);
+
+  @override
+  List<Object?> get props => [name, path, ready];
+}
+
+/// L'avancement d'un run, pour l'écran En cours (FT-096) : le compteur de
+/// l'étape active, sa barre, et les images de la grille.
+class RunProgress extends Equatable {
+  const RunProgress({
+    this.images = const [],
+    this.done,
+    this.total,
+    this.fraction,
+    this.found,
+    this.cacheHits = 0,
+    this.imageCount = 0,
+    this.blendPercent,
+  });
+
+  final List<RunImage> images;
+
+  /// Compteur de l'étape active, en images ; `null` : pas de compteur.
+  final int? done;
+  final int? total;
+
+  /// Barre du compteur, 0..1 ; `null` : indéterminée.
+  final double? fraction;
+
+  /// Cartes résolues ; `null` avant la fin de la résolution.
+  final int? found;
+
+  /// Images reprises du cache pendant le téléchargement.
+  final int cacheHits;
+
+  /// Images à télécharger.
+  final int imageCount;
+
+  /// Part d'upscale de l'illustration (FT-069) ; `null` hors mélange.
+  final int? blendPercent;
+
+  RunProgress copyWith({
+    List<RunImage>? images,
+    Object? done = _unset,
+    Object? total = _unset,
+    Object? fraction = _unset,
+    int? found,
+    int? cacheHits,
+    int? imageCount,
+    int? blendPercent,
+  }) => RunProgress(
+    images: images ?? this.images,
+    done: done == _unset ? this.done : done as int?,
+    total: total == _unset ? this.total : total as int?,
+    fraction: fraction == _unset ? this.fraction : fraction as double?,
+    found: found ?? this.found,
+    cacheHits: cacheHits ?? this.cacheHits,
+    imageCount: imageCount ?? this.imageCount,
+    blendPercent: blendPercent ?? this.blendPercent,
+  );
+
+  @override
+  List<Object?> get props => [
+    images,
+    done,
+    total,
+    fraction,
+    found,
+    cacheHits,
+    imageCount,
+    blendPercent,
+  ];
+}
+
 class StepProgress extends Equatable {
   const StepProgress({
     required this.step,
@@ -1525,7 +1615,11 @@ class ForgeState extends Equatable {
     this.calibration,
     this.renderSample = const RenderSampleNone(),
     this.colorSheet,
+    this.run = const RunProgress(),
   });
+
+  /// Avancement du run en cours (FT-096) ; vide hors run.
+  final RunProgress run;
 
   final ForgePhase phase;
   final DecklistInput input;
@@ -1576,8 +1670,10 @@ class ForgeState extends Equatable {
     Object? calibration = _unset,
     RenderSampleState? renderSample,
     Object? colorSheet = _unset,
+    RunProgress? run,
   }) {
     return ForgeState(
+      run: run ?? this.run,
       phase: phase ?? this.phase,
       input: input ?? this.input,
       settings: settings ?? this.settings,
@@ -1617,5 +1713,6 @@ class ForgeState extends Equatable {
     calibration,
     renderSample,
     colorSheet,
+    run,
   ];
 }

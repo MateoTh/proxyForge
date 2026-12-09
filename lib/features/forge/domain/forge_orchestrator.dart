@@ -133,7 +133,7 @@ class _Run {
   }
 
   Future<void> _steps() async {
-    // 1. Parsing.
+    // 1. Lecture de la decklist.
     final parsed = o.parser.parse(request.text);
     if (parsed.entries.isEmpty) {
       _emit(
@@ -302,6 +302,7 @@ class _Run {
         tokenCount: tokenCount,
         missingDesigns: missingDesigns,
         languageFallbacks: languageFallbacks,
+        found: resolved.length,
       ),
     );
 
@@ -310,6 +311,15 @@ class _Run {
       for (final card in resolved.values)
         for (final face in card.faces) (card.key, face),
     ];
+    // FT-096 : la grille de l'écran En cours, une image par face.
+    _emit(
+      DownloadStarted(
+        names: [
+          for (final card in resolved.values)
+            for (final _ in card.faces) card.name,
+        ],
+      ),
+    );
     final raw = <(CardKey, FaceSide), String>{};
     var done = 0;
     var hits = 0;
@@ -317,10 +327,16 @@ class _Run {
       if (_cancelled) return;
       // FT-077 : une image de Mes designs est déjà sur le disque.
       if (face.imageUrl.isScheme('file')) {
-        raw[(key, face.side)] = face.imageUrl.toFilePath();
+        final path = face.imageUrl.toFilePath();
+        raw[(key, face.side)] = path;
         done++;
         _emit(
-          DownloadProgress(done: done, total: faces.length, cacheHits: hits),
+          DownloadProgress(
+            done: done,
+            total: faces.length,
+            cacheHits: hits,
+            path: path,
+          ),
         );
         continue;
       }
@@ -328,17 +344,26 @@ class _Run {
       if (source != null) {
         _cacheKeys[(key, face.side)] = CardKey('${key.value}@$source');
       }
+      final String path;
       try {
         final image = await o.cache.fetch(_cacheKey(key, face.side), face);
         if (image.fromCache) hits++;
-        raw[(key, face.side)] = image.path;
+        path = image.path;
+        raw[(key, face.side)] = path;
       } on ScryfallError catch (e) {
         _emit(Failed(failure: _mapError(e)));
         return;
       }
       if (_cancelled) return;
       done++;
-      _emit(DownloadProgress(done: done, total: faces.length, cacheHits: hits));
+      _emit(
+        DownloadProgress(
+          done: done,
+          total: faces.length,
+          cacheHits: hits,
+          path: path,
+        ),
+      );
     }
 
     // 4. Upscale, puis mélange de l'illustration (FT-063).
@@ -499,7 +524,17 @@ class _Run {
         missing[(key, side)] = path;
       }
     }
-    _emit(UpscaleStarted(model: model, scale: scale, reused: cached.length));
+    // FT-096 : l'index d'une image est son rang de téléchargement.
+    final order = raw.keys.toList();
+    final ready = {for (final face in cached.keys) order.indexOf(face)};
+    _emit(
+      UpscaleStarted(
+        model: model,
+        scale: scale,
+        reused: cached.length,
+        ready: ready,
+      ),
+    );
     if (missing.isEmpty) {
       _emit(const UpscaleCompleted());
       return cached;
@@ -527,11 +562,39 @@ class _Run {
       return null;
     }
     final total = missing.length;
-    final ticks = process.progress.listen(
-      (t) => _emit(
-        UpscaleProgress(done: t.done, total: total, fraction: t.fraction),
-      ),
-    );
+    // FT-096 : le moteur ne nomme pas l'image qu'il finit. Les sorties se
+    // relèvent sur le disque, tant qu'il en manque pour les images comptées.
+    final pending = {
+      for (final (key, side) in missing.keys)
+        order.indexOf((key, side)): ws.upscaledPath(
+          cacheFileName(_cacheKey(key, side), side),
+        ),
+    };
+    var scanning = false;
+    Future<void> scan() async {
+      if (scanning) return;
+      scanning = true;
+      try {
+        var found = false;
+        for (final MapEntry(key: index, value: out)
+            in pending.entries.toList()) {
+          final exists = await ws.exists(out);
+          if (_cancelled || _process != process) return;
+          if (!exists) continue;
+          pending.remove(index);
+          ready.add(index);
+          found = true;
+        }
+        if (found) _emit(UpscaleImagesReady(indexes: {...ready}));
+      } finally {
+        scanning = false;
+      }
+    }
+
+    final ticks = process.progress.listen((t) {
+      _emit(UpscaleProgress(done: t.done, total: total, fraction: t.fraction));
+      if (total - pending.length < t.done) unawaited(scan());
+    });
     final outcome = await process.done;
     await ticks.cancel();
     _process = null;

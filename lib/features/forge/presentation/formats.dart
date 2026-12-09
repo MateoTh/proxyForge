@@ -75,6 +75,31 @@ String blendDetail(
   return '$base · $current / $total';
 }
 
+// --- Écran En cours desktop (FT-096) ---------------------------------------
+
+/// Unités du compteur géant.
+const counterImages = 'images';
+const counterCards = 'cartes';
+
+/// « 18 trouvées, 1 introuvable » ; sans introuvable : « 19 trouvées ».
+String resolvedDetail(int found, int notFound) {
+  final base = '$found ${found > 1 ? 'trouvées' : 'trouvée'}';
+  if (notFound == 0) return base;
+  return '$base, $notFound ${notFound > 1 ? 'introuvables' : 'introuvable'}';
+}
+
+/// « 7 depuis le cache » : le compteur est dans le héros.
+String cacheHitsDetail(int cacheHits) => '$cacheHits depuis le cache';
+
+/// « 19 / 19 images » : téléchargement terminé.
+String downloadDoneDetail(int total) => '$total / $total images';
+
+/// « ×2 », ou « ×2 · illustration 50 % » pendant le mélange (FT-069).
+String upscaleRunDetail(Scale scale, {int? blendPercent}) =>
+    blendPercent == null
+    ? scale.label
+    : '${scale.label} · illustration $blendPercent %';
+
 /// « ×2 · upscayl-standard-4x » ; sans modèle : « ×2 ».
 String settingsSummary(ForgeSettings settings) {
   final model = settings.model;
@@ -378,7 +403,7 @@ String inputDisplayName(DecklistInput input) => switch (input) {
 String pdfDetail(int done, int total) => 'PDF · $done / $total images';
 
 String stepTitle(ForgeStep step) => switch (step) {
-  ForgeStep.parse => 'Parsing de la decklist',
+  ForgeStep.parse => 'Lecture de la decklist',
   ForgeStep.resolve => 'Résolution Scryfall',
   ForgeStep.download => 'Téléchargement',
   ForgeStep.upscale => 'Upscale',

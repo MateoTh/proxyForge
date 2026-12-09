@@ -178,6 +178,7 @@ void main() {
       ParseCompleted,
       ResolveProgress,
       ResolveCompleted,
+      DownloadStarted,
       DownloadProgress,
       UpscaleStarted,
       UpscaleCompleted,
@@ -186,7 +187,7 @@ void main() {
       PdfCompleted,
     ]);
     expect(
-      events[4],
+      events[5],
       const UpscaleStarted(model: 'upscayl-standard-4x', scale: Scale.x2),
     );
     expect(rig.workspace.copies, [('/cache/2ed-162.png', '2ed-162.png')]);
@@ -483,9 +484,24 @@ void main() {
       );
 
       expect(events.whereType<DownloadProgress>(), const [
-        DownloadProgress(done: 1, total: 3, cacheHits: 0),
-        DownloadProgress(done: 2, total: 3, cacheHits: 1),
-        DownloadProgress(done: 3, total: 3, cacheHits: 1),
+        DownloadProgress(
+          done: 1,
+          total: 3,
+          cacheHits: 0,
+          path: '/cache/2ed-162.png',
+        ),
+        DownloadProgress(
+          done: 2,
+          total: 3,
+          cacheHits: 1,
+          path: '/cache/isd-51.png',
+        ),
+        DownloadProgress(
+          done: 3,
+          total: 3,
+          cacheHits: 1,
+          path: '/cache/isd-51-back.png',
+        ),
       ]);
     });
 
@@ -653,10 +669,14 @@ void main() {
 
         final started = events.indexWhere((e) => e is UpscaleStarted);
         final completed = events.indexWhere((e) => e is UpscaleCompleted);
-        expect(events.sublist(started + 1, completed), const [
-          UpscaleProgress(done: 0, total: 1, fraction: 0.5),
-          UpscaleProgress(done: 1, total: 1, fraction: 0),
-        ]);
+        // FT-096 : les sorties relevées sur le disque s'intercalent.
+        expect(
+          events.sublist(started + 1, completed).whereType<UpscaleProgress>(),
+          const [
+            UpscaleProgress(done: 0, total: 1, fraction: 0.5),
+            UpscaleProgress(done: 1, total: 1, fraction: 0),
+          ],
+        );
       },
     );
   });
@@ -683,6 +703,7 @@ void main() {
             model: 'upscayl-standard-4x',
             scale: Scale.x2,
             reused: 1,
+            ready: {0},
           ),
         );
         expect(events[i + 1], const UpscaleCompleted());
@@ -834,7 +855,7 @@ void main() {
       ]);
       expect(
         events.whereType<ResolveCompleted>().single,
-        const ResolveCompleted(notFound: [], tokenCount: 1),
+        const ResolveCompleted(notFound: [], tokenCount: 1, found: 2),
       );
       expect(events.whereType<DownloadProgress>().last.total, 2);
       expect(rig.pdf.images, [
@@ -896,7 +917,7 @@ void main() {
       expect(rig.tokenResolver.received, isEmpty);
       expect(
         events.whereType<ResolveCompleted>().single,
-        const ResolveCompleted(notFound: []),
+        const ResolveCompleted(notFound: [], found: 1),
       );
       expect(rig.pdf.images, hasLength(4));
     });

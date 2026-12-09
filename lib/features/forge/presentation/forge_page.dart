@@ -33,6 +33,7 @@ import 'widgets/card_tile.dart';
 import 'widgets/card_zoom_view.dart';
 import 'widgets/corrected_image.dart';
 import 'widgets/forge_switch.dart';
+import 'widgets/running_view.dart';
 import 'widgets/warnings_bar.dart';
 import 'widgets/undo_banner.dart';
 import 'widgets/warnings_panel.dart';
@@ -105,6 +106,10 @@ class _ForgePageState extends State<ForgePage> {
   bool _repos(ForgeState state) =>
       !widget.isWeb &&
       (state.phase == ForgePhase.idle || state.phase == ForgePhase.failed);
+
+  /// FT-096 : En cours sur desktop, compteur à gauche et grille à droite.
+  bool _runningDesktop(ForgeState state) =>
+      !widget.isWeb && state.phase == ForgePhase.running;
 
   bool _webHome(ForgeState state) =>
       widget.isWeb && state.phase == ForgePhase.idle;
@@ -204,6 +209,14 @@ class _ForgePageState extends State<ForgePage> {
                               onPreview: cubit.openPreview,
                               onForge: cubit.forge,
                               onRetry: cubit.retry,
+                            ),
+                          )
+                        else if (_runningDesktop(state))
+                          Positioned.fill(
+                            child: RunningView(
+                              state: state,
+                              thumbnailImage: widget.thumbnailImage,
+                              onCancel: cubit.cancel,
                             ),
                           )
                         else

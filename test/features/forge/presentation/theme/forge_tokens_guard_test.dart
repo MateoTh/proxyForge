@@ -18,6 +18,9 @@ const _listA = {
   'lib/features/forge/presentation/widgets/card_tile.dart',
   'lib/features/forge/presentation/mobile/widgets/mobile_card_tile.dart',
   'lib/features/forge/presentation/widgets/brand.dart',
+  // FT-096 : l'étape en cours (`prt`), le contour de l'image en cours de
+  // téléchargement (`pr`).
+  'lib/features/forge/presentation/widgets/running_view.dart',
 };
 
 /// Liste B : couleurs littérales autorisées (supports physiques, voile noir

@@ -371,30 +371,32 @@ void main() {
     expect(find.text('Upscayl détecté'), findsNothing);
   });
 
-  testWidgets('AC-3 - Running screen shows summary, steps and Annuler', (
-    tester,
-  ) async {
-    await setWindow(tester);
-    await _pumpState(tester, _running);
+  testWidgets(
+    'AC-3 (FT-096) - Running screen shows the file, steps and Annuler',
+    (tester) async {
+      await setWindow(tester);
+      await _pumpState(tester, _running);
 
-    for (final copy in [
-      'deck-test.txt',
-      '— 68 lignes, 71 cartes',
-      '×2 · upscayl-standard-4x',
-      'Parsing de la decklist',
-      'Résolution Scryfall',
-      'Téléchargement',
-      'Upscale',
-      'Mise en page du PDF',
-      '41 / 64 images (23 depuis le cache)',
-      'Annuler',
-    ]) {
-      expect(find.text(copy), findsOneWidget, reason: copy);
-    }
-    expect(find.byType(LinearProgressIndicator), findsOneWidget);
-    expect(find.text('Forger'), findsNothing);
-    expect(find.text('Choisir un fichier…'), findsNothing);
-  });
+      // FT-096 : plus de bandeau de résumé sur desktop ; le détail de l'écran
+      // recomposé est dans `running_view_test.dart`.
+      for (final copy in [
+        'deck-test.txt',
+        'Lecture de la decklist',
+        'Résolution Scryfall',
+        'Téléchargement',
+        'Upscale',
+        'Mise en page du PDF',
+        '68 lignes, 71 cartes',
+        'Annuler',
+      ]) {
+        expect(find.text(copy), findsOneWidget, reason: copy);
+      }
+      expect(find.text('×2 · upscayl-standard-4x'), findsNothing);
+      expect(find.byType(LinearProgressIndicator), findsOneWidget);
+      expect(find.text('Forger'), findsNothing);
+      expect(find.text('Choisir un fichier…'), findsNothing);
+    },
+  );
 
   const pdfOnly = ForgeOutcome(
     pdfs: [
@@ -607,9 +609,10 @@ void main() {
       await _pumpState(tester, _running.copyWith(steps: steps));
 
       expect(find.text('Mise en page du PDF'), findsOneWidget);
-      expect(find.text('PDF · 12 / 60 images'), findsOneWidget);
+      // FT-096 : sur desktop le compteur est dans le héros, l'étape 5 n'a
+      // pas de détail.
+      expect(find.text('PDF · 12 / 60 images'), findsNothing);
       expect(find.byType(LinearProgressIndicator), findsOneWidget);
-      expect(find.text('×2 · upscayl-standard-4x'), findsOneWidget);
       expect(find.textContaining('ZIP'), findsNothing);
     },
   );

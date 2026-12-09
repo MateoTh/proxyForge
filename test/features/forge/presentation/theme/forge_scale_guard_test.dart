@@ -10,6 +10,8 @@ const _recomposed = [
   'lib/features/forge/presentation/widgets/repos_view.dart',
   'lib/features/forge/presentation/widgets/sheet_view.dart',
   'lib/features/forge/presentation/widgets/inline_notice.dart',
+  // FT-096 : écran En cours desktop.
+  'lib/features/forge/presentation/widgets/running_view.dart',
 ];
 
 void main() {

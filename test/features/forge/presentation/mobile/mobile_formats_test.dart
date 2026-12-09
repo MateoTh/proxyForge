@@ -24,7 +24,7 @@ void main() {
 
   group('FT-044 AC-4 — mobileStepTitle', () {
     test('AC-4 - the output step is « Mise en page du PDF » (FT-095)', () {
-      expect(mobileStepTitle(ForgeStep.parse), 'Parsing de la decklist');
+      expect(mobileStepTitle(ForgeStep.parse), 'Lecture de la decklist');
       expect(mobileStepTitle(ForgeStep.resolve), 'Résolution Scryfall');
       expect(mobileStepTitle(ForgeStep.download), 'Téléchargement');
       expect(mobileStepTitle(ForgeStep.upscale), 'Upscale');

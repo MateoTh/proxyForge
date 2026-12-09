@@ -15,6 +15,13 @@ abstract final class ForgeKeys {
 
   // FT-092 — Repos desktop recomposé
   static const reposLeft = Key('forge.repos.left');
+
+  // Écran En cours desktop (FT-096).
+  static const runLeft = Key('forge.run.left');
+  static const runCounter = Key('forge.run.counter');
+  static const runBar = Key('forge.run.bar');
+  static const runGrid = Key('forge.run.grid');
+  static Key runStep(Object step) => Key('forge.run.step.$step');
   static const dropZone = Key('forge.dropZone');
   static const scaleSegmented = Key('forge.scaleSegmented');
   static const decklistNotice = Key('forge.repos.decklistNotice');

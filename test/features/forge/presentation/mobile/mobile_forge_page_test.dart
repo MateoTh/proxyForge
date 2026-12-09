@@ -272,7 +272,7 @@ void main() {
         find.text('68 lignes, 71 cartes · PDF A4 recto-verso'),
         findsOneWidget,
       );
-      expect(find.text('Parsing de la decklist'), findsOneWidget);
+      expect(find.text('Lecture de la decklist'), findsOneWidget);
       expect(find.text('Résolution Scryfall'), findsOneWidget);
       expect(find.text('Mise en page du PDF'), findsOneWidget);
       expect(find.text('Upscale'), findsNothing);

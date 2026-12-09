@@ -9,7 +9,6 @@ import 'package:proxyforge/features/forge/domain/models/resolved_card.dart';
 import 'package:proxyforge/features/forge/domain/models/upscale_job.dart';
 import 'package:proxyforge/features/forge/domain/pipeline/forge_event.dart';
 import 'package:proxyforge/features/forge/domain/pipeline/forge_request.dart';
-import 'package:proxyforge/features/forge/domain/ports/card_resolver.dart';
 
 import '../../../support/forge_fakes.dart' show readyEngine;
 import '../../../support/orchestrator_fakes.dart';

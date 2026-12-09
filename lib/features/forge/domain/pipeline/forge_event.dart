@@ -68,9 +68,13 @@ class ResolveCompleted extends ForgeEvent {
     this.tokenCount = 0,
     this.missingDesigns = const [],
     this.languageFallbacks = const [],
+    this.found = 0,
   });
 
   final List<NotFoundCard> notFound;
+
+  /// Cartes résolues, jetons et designs compris (FT-096 : « 18 trouvées »).
+  final int found;
 
   /// Lignes `[perso: <nom>]` sans image (FT-077), imprimées depuis Scryfall.
   final List<MissingDesign> missingDesigns;
@@ -88,7 +92,20 @@ class ResolveCompleted extends ForgeEvent {
     tokenCount,
     missingDesigns,
     languageFallbacks,
+    found,
   ];
+}
+
+/// Les images du run (FT-096) : le nom de la carte de chaque face, dans
+/// l'ordre du téléchargement. L'index d'une image dans [names] l'identifie
+/// jusqu'à la fin de l'upscale.
+class DownloadStarted extends ForgeEvent {
+  const DownloadStarted({required this.names});
+
+  final List<String> names;
+
+  @override
+  List<Object?> get props => [names];
 }
 
 class DownloadProgress extends ForgeEvent {
@@ -96,14 +113,18 @@ class DownloadProgress extends ForgeEvent {
     required this.done,
     required this.total,
     required this.cacheHits,
+    this.path,
   });
 
   final int done;
   final int total;
   final int cacheHits;
 
+  /// Chemin de l'image numéro [done] (FT-096), celle qui vient d'arriver.
+  final String? path;
+
   @override
-  List<Object?> get props => [done, total, cacheHits];
+  List<Object?> get props => [done, total, cacheHits, path];
 }
 
 class UpscaleStarted extends ForgeEvent {
@@ -111,6 +132,7 @@ class UpscaleStarted extends ForgeEvent {
     required this.model,
     required this.scale,
     this.reused = 0,
+    this.ready = const {},
   });
 
   final String model;
@@ -119,8 +141,23 @@ class UpscaleStarted extends ForgeEvent {
   /// Images reprises du cache d'upscale (FT-018), non renvoyées au binaire.
   final int reused;
 
+  /// Index de ces images (FT-096), dans l'ordre de [DownloadStarted.names].
+  final Set<int> ready;
+
   @override
-  List<Object?> get props => [model, scale, reused];
+  List<Object?> get props => [model, scale, reused, ready];
+}
+
+/// Images dont l'upscale est fait (FT-096) : celles du cache, plus celles
+/// dont le fichier de sortie du moteur existe. Cumulatif ; rien d'estimé.
+class UpscaleImagesReady extends ForgeEvent {
+  const UpscaleImagesReady({required this.indexes});
+
+  /// Index dans l'ordre de [DownloadStarted.names].
+  final Set<int> indexes;
+
+  @override
+  List<Object?> get props => [indexes];
 }
 
 /// Progression de l'upscale (FT-014) : [done] images terminées sur [total],

@@ -12,7 +12,7 @@ updated: 2026-12-09
 started: 2026-12-09
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P3
+phase: P5
 ---
 
 # FT-096 — Recomposition Forge, lot 3 : écran En cours desktop
@@ -139,7 +139,7 @@ en hauteur, 5 colonnes dans la maquette (19 images).
 | État de l'image | Rendu |
 |-----------------|-------|
 | à télécharger | vide, contour tireté `bd` de 1 |
-| en cours de téléchargement | fond `sf2`, nom de la carte en mono 10 `fg3` centré, contour `pr` de 2 décalé de 2 |
+| en cours de téléchargement | fond `sf2`, nom de la carte en mono 12 `fg3` centré (masqué sous 56 de large), contour `pr` de 2 décalé de 2 |
 | téléchargée | l'image, opacité 1 |
 | pendant l'upscale, pas encore upscalée | l'image, opacité 0,38, sans contour |
 | pendant l'upscale, upscalée (cache ou moteur) | l'image, opacité 1 |
@@ -181,8 +181,8 @@ colonnes.
 3. Une image n'est dite upscalée que si elle vient du cache d'upscale ou si
    son fichier de sortie existe : pas d'estimation.
 4. Le résultat forgé (PDF, decklist) ne change pas ; l'annulation non plus.
-5. Les tailles de texte sont celles de `ForgeSize` ; l'unique exception est
-   le nom en mono **10** dans la vignette en cours (maquette).
+5. Les tailles de texte sont celles de `ForgeSize`, sans exception (voir le
+   Journal de pivot pour le nom de la vignette en cours).
 
 ## Hors scope
 
@@ -324,8 +324,8 @@ La maquette ne dessine que deux instants (téléchargement à 11 / 19, upscale �
 
 ## Preuve du rouge (P3, 2026-12-09)
 
-Trois fichiers neufs, 46 tests : `forge_run_images_test.dart` (5),
-`forge_run_progress_test.dart` (9), `running_view_test.dart` (32). Avant le
+Trois fichiers neufs, 48 tests : `forge_run_images_test.dart` (5),
+`forge_run_progress_test.dart` (9), `running_view_test.dart` (34). Avant le
 code, aucun ne compile — l'API de la spec n'existe pas encore :
 
 ```text
@@ -351,6 +351,11 @@ Error: The Dart compiler exited unexpectedly.
 |------|-------|------|----|
 | 2026-12-09 | Maquette E4 : contour orange sur l'image en cours d'upscale | Pas de contour pendant l'upscale (décision de Matéo : le moteur ne nomme pas l'image qu'il traite) | Ce lot |
 | 2026-12-09 | FT-091, gel : « grille En cours à 8 colonnes » (ancienne maquette) | 5 colonnes au moins, selon la nouvelle maquette | Ce lot |
+| 2026-12-09 | Spec, invariant 5 : nom de la carte en mono **10** dans la vignette en cours (maquette) | Mono **12** (`ForgeSize.caption`) : la charte n'a que cinq tailles et le garde-fou d'échelle les impose aux écrans recomposés (décision livrée, FT-091 / FT-092). Sous 56 de large (grand deck), le nom est masqué | `running_view.dart` |
+| 2026-12-09 | « Annuler » : bouton secondaire de 32 | Variante `.flat` de la charte (32, fond transparent, texte 14), celle de « Réglages… » au Repos ; l'ancien bouton (36, texte 13) ne sert plus ici | `running_view.dart` |
+| 2026-12-09 | Tests existants de l'orchestrateur comparés par égalité | Resynchronisés : `DownloadStarted` dans la séquence nominale, `path` des `DownloadProgress`, `ready` de `UpscaleStarted`, `found` de `ResolveCompleted` ; le test FT-014 ne lit plus que les `UpscaleProgress` (les sorties relevées s'intercalent) | `forge_orchestrator_test.dart` |
+| 2026-12-09 | Tests de page desktop sur l'ancien écran En cours (bandeau de résumé, détail « PDF · 12 / 60 images ») | Réécrits sur l'écran recomposé ; « Parsing de la decklist » → « Lecture de la decklist » dans deux tests mobiles | `forge_page_test.dart`, `mobile_*_test.dart` |
+| 2026-12-09 | Garde-fou de l'orange (FT-091, liste A) | `running_view.dart` ajouté : `prt` pour l'étape en cours, `pr` pour le contour de l'image en cours de téléchargement | `forge_tokens_guard_test.dart` |
 
 ## Validation finale / preuves
 
