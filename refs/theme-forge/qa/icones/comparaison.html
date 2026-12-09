@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>FT-093 — icônes générées / référence</title>
+<style>
+body{margin:24px;font:14px/1.4 system-ui,sans-serif;background:#E9E3D8;color:#14110D}
+h1{font-size:20px;margin:0 0 4px} p{margin:0 0 16px;color:#5C5347}
+table{border-collapse:collapse} td,th{padding:8px 12px;border-bottom:1px solid #CDC3B3;text-align:left;vertical-align:middle}
+th{font-weight:700} .dark{background:#24211C}
+img{image-rendering:pixelated;display:block}
+.z img{width:96px;height:96px}
+</style></head><body>
+<h1>FT-093 — icônes générées par <code>tool/gen_icons.sh</code>, face à la référence</h1>
+<p>Colonne « Généré » : fichiers de la plateforme. Colonne « Référence » : SVG de <code>refs/theme-forge/logo/icons</code> (les PNG exportés ont perdu la tuile d'encre, voir la spec). Les petites tailles sont aussi montrées agrandies × 6, sans lissage.</p>
+<table>
+<tr><th>Cible</th><th>Généré</th><th>Référence</th><th>Généré × 6</th><th>Référence × 6</th></tr>
+<tr><td>macOS 1024 (à 256)</td><td><img src="../../../../macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_1024.png" width="256"></td><td><img src="../../logo/icons/macos/icone-macos-1024.svg" width="256"></td><td></td><td></td></tr>
+<tr><td>macOS 32</td><td><img src="../../../../macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_32.png"></td><td><img src="../../logo/icons/macos/icone-macos-32.svg" width="32"></td><td class="z"><img src="../../../../macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_32.png"></td><td class="z"><img src="../../logo/icons/macos/icone-macos-32.svg"></td></tr>
+<tr><td>macOS 16</td><td><img src="../../../../macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_16.png"></td><td><img src="../../logo/icons/macos/icone-macos-16.svg" width="16"></td><td class="z"><img src="../../../../macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_16.png"></td><td class="z"><img src="../../logo/icons/macos/icone-macos-16.svg"></td></tr>
+<tr><td>iOS 1024 (à 256)</td><td><img src="../../../../ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-1024x1024@1x.png" width="256"></td><td><img src="../../logo/icons/ios/icone-ios-1024.svg" width="256"></td><td></td><td></td></tr>
+<tr><td>iOS 20 (règle de calage)</td><td><img src="../../../../ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@1x.png"></td><td>—</td><td class="z"><img src="../../../../ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@1x.png"></td><td>—</td></tr>
+<tr><td>Android premier plan (432, à 216) sur le fond</td><td class="dark"><img src="../../../../android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png" width="216"></td><td class="dark"><img src="../../logo/icons/android/premier-plan-108.svg" width="216"></td><td></td><td></td></tr>
+<tr><td>Android monochrome (432, à 216)</td><td class="dark"><img src="../../../../android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_monochrome.png" width="216"></td><td class="dark"><img src="../../logo/icons/android/monochrome-108.svg" width="216"></td><td></td><td></td></tr>
+<tr><td>Android classique 48</td><td><img src="../../../../android/app/src/main/res/mipmap-mdpi/ic_launcher.png"></td><td>—</td><td class="z"><img src="../../../../android/app/src/main/res/mipmap-mdpi/ic_launcher.png"></td><td>—</td></tr>
+<tr><td>PWA any 512 (à 192)</td><td><img src="../../../../web/icons/Icon-512.png" width="192"></td><td><img src="../../logo/icons/web/pwa-any.svg" width="192"></td><td></td><td></td></tr>
+<tr><td>PWA maskable 512 (à 192)</td><td><img src="../../../../web/icons/Icon-maskable-512.png" width="192"></td><td><img src="../../logo/icons/web/pwa-maskable.svg" width="192"></td><td></td><td></td></tr>
+<tr><td>favicon 32</td><td><img src="../../../../web/favicon.png"></td><td><img src="../../logo/icons/web/favicon-32.svg" width="32"></td><td class="z"><img src="../../../../web/favicon.png"></td><td class="z"><img src="../../logo/icons/web/favicon-32.svg"></td></tr>
+</table>
+<p style="margin-top:16px">Windows : les 5 entrées du <code>.ico</code> sont identiques au pixel aux PNG de référence 16, 48 et 256 (écart 0) et conformes aux SVG 16, 24, 48 et 256.</p>
+</body></html>

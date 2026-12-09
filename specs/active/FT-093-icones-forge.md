@@ -12,7 +12,7 @@ updated: 2026-12-09
 started: 2026-12-09
 completed: ""
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P6
 ---
 
 # FT-093 : Icônes d'application Forge
@@ -182,11 +182,11 @@ a donc la même couleur que l'écran de lancement.
 
 ## Critères d'acceptation
 
-- [ ] **AC-1 :** `tool/gen_icon.swift <sortie.png> <taille> <mode>` accepte
+- [x] **AC-1 :** `tool/gen_icon.swift <sortie.png> <taille> <mode>` accepte
   les six modes du § Habillages et refuse les autres. Il applique les tables
   de calage et la règle de calage, et écrit du RVB sans alpha pour `windows`,
   `square` et `maskable`.
-- [ ] **AC-2 :** `tool/gen_icons.sh` remplace `tool/gen_mobile_icons.sh`.
+- [x] **AC-2 :** `tool/gen_icons.sh` remplace `tool/gen_mobile_icons.sh`.
   Exécuté depuis la racine sur macOS, il régénère tous les fichiers d'AC-3 à
   AC-8. Il assemble `windows/runner/resources/app_icon.ico` à partir des cinq
   PNG Windows (entrées PNG, 256 noté 0 dans le répertoire ICO). Il est
@@ -241,7 +241,7 @@ a donc la même couleur que l'écran de lancement.
   - Android : les deux `launch_background.xml` utilisent
     `@color/launch_background`, défini en `#E9E3D8` dans `values` et en
     `#0E0D0B` dans `values-night`.
-- [ ] **AC-10 : Preuves.**
+- [~] **AC-10 : Preuves** (tout sauf la CI Windows, qui attend un push).
   - `flutter analyze` sans nouvelle alerte, `flutter test` vert, `dart
     format` sans diff.
   - `flutter build macos` et `flutter build ios --no-codesign` passent ;
@@ -379,6 +379,8 @@ gouttière commence à 86 et le centre va de 100 à 155. 127 est dedans.
 | 2026-12-09 | Maskable = même dessin que la PWA `any` (EN-005) | Maskable à 52 % (zone sûre de 80 %) | AC-8 |
 | 2026-12-09 | Icône Windows hors scope (dettes FT-042 et FT-051) | Créée : 5 entrées calées au pixel | AC-4 ; dette levée |
 | 2026-12-09 | Écrans de lancement hors scope (FT-051) | Couleur de fond du thème, sans image | AC-9 |
+| 2026-12-09 | Écran Android : seul `launch_background.xml` | `NormalTheme` (fond de la fenêtre derrière Flutter pendant l'initialisation) prend aussi `@color/launch_background`, sinon il flashe en blanc après l'écran de lancement | `values*/styles.xml` |
+| 2026-12-09 | Comparer aux PNG de `refs/theme-forge/logo/icons` | Comparer aux **SVG** : les PNG exportés par Claude Design ont perdu la tuile d'encre (fond transparent, alors que leurs SVG l'ont) | AC-10 |
 | 2026-12-09 | Petites tailles iOS et Android rendues à l'échelle | Règle de calage au pixel, absente de la géométrie Claude Design | § Calage |
 
 ## Registre des dettes
@@ -392,7 +394,63 @@ gouttière commence à 86 et le centre va de 100 à 155. 127 est dedans.
 
 ## Validation finale / preuves
 
-En attente (P6).
+- [x] `dart format .` sans diff
+- [x] `flutter analyze` : aucune erreur ; 2 avertissements et 124 infos, tous
+  antérieurs à la branche (avertissements : `web_home_test.dart:2,38`, fichier
+  inchangé depuis `main`)
+- [x] `flutter test` complet vert
+- [x] Idempotence : deuxième exécution de `tool/gen_icons.sh`, `git diff` vide
+- [x] `flutter build macos` et `flutter build ios --no-codesign`
+- [x] Icônes embarquées : `AppIcon.icns` du `.app` macOS (tuile d'encre, centre
+  orange) ; `Assets.car` iOS (24 `AppIcon`, `LaunchBackground` clair et
+  sombre)
+- [x] Conformité à la référence, sondée rectangle par rectangle contre les SVG
+  de `refs/theme-forge/logo/icons`
+- [x] Planche de comparaison : `refs/theme-forge/qa/icones/comparaison.html`
+  (à servir depuis la racine du dépôt)
+- [ ] CI Windows (FT-083) sur le `.ico` : au prochain push, avec l'accord de
+  Matéo
+
+```
+$ tool/gen_icons.sh
+(7 macOS, 5 Windows + .ico, 15 iOS, 15 Android, 5 web)   7,4 s
+
+$ tool/gen_icons.sh && git diff --exit-code --stat
+IDEMPOTENT
+
+$ flutter test test/app/app_icon_test.dart
+00:00 +23: All tests passed!          (rouge au commit [TEST] : +4 −19)
+
+$ flutter test
+00:48 +1501: All tests passed!
+
+$ flutter build macos
+✓ Built build/macos/Build/Products/Release/proxyforge.app (65.5MB)
+
+$ flutter build ios --no-codesign
+✓ Built build/ios/iphoneos/Runner.app (29.7MB)
+```
+
+**Identité au pixel**
+
+- `.ico` Windows 16, 48 et 256 face aux PNG de référence : écart 0.
+- `favicon.png` face à `favicon-32.png` : écart 0.
+
+**Rectangles des SVG** (centre et 4 points intérieurs de chaque rectangle,
+points recouverts par un carré exclus) : **tous conformes**. Fichiers sondés :
+
+- macOS 16, 32 et 1024 ;
+- Windows 16, 24, 48 et 256 ;
+- iOS 1024 ;
+- Android premier plan et monochrome, en 108 et en 432 ;
+- PWA any et maskable, en 192 et en 512 ;
+- favicon 32.
+
+### Tableau des verdicts QA
+
+| Date | Verdict | Points bloquants | HEAD attesté |
+|------|---------|------------------|--------------|
+| 2026-12-09 | **GO** (AC-1 à AC-9 ; AC-10 sauf la CI Windows) | Aucun. Reste la CI Windows au prochain push, et l'essai de l'icône sur un vrai bureau Windows (dette). | `6c95178` |
 
 ## Hors scope
 
