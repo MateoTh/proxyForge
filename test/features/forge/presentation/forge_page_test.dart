@@ -1631,8 +1631,8 @@ void main() {
         'Tout cocher',
         'Tout décocher',
         // FT-099 (J4) : noms et codes d'une paire « A / B ».
-        'TAFR 15 / TMKC 3',
-        'TAFR 15 / TSOC 27',
+        'TAFR 15\nTMKC 3',
+        'TAFR 15\nTSOC 27',
         'Treasure / Soldier',
         'Treasure / Food',
         "Elspeth, Sun's Champion Emblem",
@@ -1771,7 +1771,7 @@ void main() {
           reason: 'le dos passe en tête',
         );
         expect(
-          find.text('TAFR 15 / TMKC 3'),
+          find.text('TAFR 15\nTMKC 3'),
           findsOneWidget,
           reason: 'codes inchangés',
         );

@@ -11,7 +11,7 @@ created: 2026-12-09
 updated: 2026-12-09
 started: 2026-12-09
 sdd_pipeline: proxyforge-sdd
-phase: P5
+phase: P6
 ---
 
 # FT-099 — Recomposition Forge, lot 5b : designs perso et jetons
@@ -141,7 +141,7 @@ Vide : l'état actuel (icône, « Aucun design pour l'instant », texte), règle
 | Image | pas de filet au repos ; filet orange autour du jeton ouvert (comme la tuile de carte) ; `×n` encre sur papier si n > 1 ; case 18 à 6 / 6 (filet 1,5 `ink`, fond `paper`, cochée : fond `ink`, coche `paper`), cible 32 × 32 (FT-029) ; décoché : image à 40 % |
 | Paire (J4) | vignette du dos en bas à droite, 40 %, débord 8, filet 2 `bg` ; un clic la retourne (FT-025) |
 | Nom | `body` normal, ellipse ; paire : « Treasure / Soldier » |
-| Ligne de code | codes mono `caption` `fg3` (« TAFR 15 / TMKC 3 »), point modifiée, puis à droite le compteur `− n +` (22 de haut, filet `bd`, cases de 22, `−` grisé à 1) ; jeton décoché : compteur grisé, sans action |
+| Ligne de code | codes mono `caption` `fg3` (paire : « TAFR 15 » et « TMKC 3 » l'un sous l'autre, lignes serrées — pivot), point modifiée, puis à droite le compteur `− n +` (22 de haut, filet `bd`, cases de 22, `−` grisé à 1) ; jeton décoché : compteur grisé, sans action |
 | Action | « Changer le dos » / « Ajouter un dos » en lien souligné 22 sous la ligne ; « Déjà recto-verso » `caption` `fg3` (règle 1) |
 | Nature | puce `.chip` « Emblème », etc., dans la ligne de code (règle 1) |
 
@@ -171,8 +171,8 @@ la marge de sécurité. », « Annuler », « Enregistrer et appliquer à N »,
 « Supprimer », « Les images importées restent ici pour tous vos decks. »,
 « Fermer », « Jetons », « N détecté(s) · M à imprimer », « Détection… »,
 « Tout cocher », « Tout décocher », « Changer le dos », « Ajoutez vos
-propres jetons … Les jetons restent en anglais. », « A / B » (noms et
-codes d'une paire), « Au dos de X », « Aucun », « simple face ».
+propres jetons … Les jetons restent en anglais. », « A / B » (noms d'une
+paire), « Au dos de X », « Aucun », « simple face ».
 
 ### Copy interdite (desktop)
 
@@ -193,40 +193,40 @@ gardez-y le texte », « Glisser pour déplacer · molette pour zoomer »,
 
 ## Critères d'acceptation
 
-- [ ] AC-1 Bande : tuile Importer (tirets, texte dedans, aide dessous),
+- [x] AC-1 Bande : tuile Importer (tirets, texte dedans, aide dessous),
       tuile design (image nue, nom mono, taille ou « Sélectionnée », puces
       « Perso » et `×n`), 136 × 190 ; méta « 2 designs · 4 impressions ».
-- [ ] AC-2 Grille : carte perso (« Perso » `inv` + nom), image manquante
+- [x] AC-2 Grille : carte perso (« Perso » `inv` + nom), image manquante
       (tirets `wa`, icône, puce « Image manquante ») ; plus de
       « Déposez-la ici… ».
-- [ ] AC-3 Barre manquante : texte, « Importer l'image… » ouvre la carte et
+- [x] AC-3 Barre manquante : texte, « Importer l'image… » ouvre la carte et
       le sélecteur, « Garder CODE » retire le design de la ligne
       (`input.text` réécrit, la carte n'est plus manquante, panneau
       fermé) ; pied « N cartes modifiées · 1 image manquante ».
-- [ ] AC-4 Cadrage : 700 × 500, deux colonnes, curseur de zoom (glisser →
+- [x] AC-4 Cadrage : 700 × 500, deux colonnes, curseur de zoom (glisser →
       `onChanged` avec un zoom > 1 ; à gauche → 100 %), statut FT-077 en
       encart ; copy retirée absente ; « Enregistrer et appliquer à N » sans
       icône ; recto / verso conservé.
-- [ ] AC-5 Mes designs : 700 × 500, liste plate triée, ligne 76 (vignette,
+- [x] AC-5 Mes designs : 700 × 500, liste plate triée, ligne 76 (vignette,
       nom, « Carte · taille », usage, trois icônes qui renomment,
       remplacent, suppriment), pied « Les images importées… » + « Fermer » ;
       vide inchangé ; la feuille mobile inchangée.
-- [ ] AC-6 Section Jetons : en-tête (méta « détectés · à imprimer » en
+- [x] AC-6 Section Jetons : en-tête (méta « détectés · à imprimer » en
       simple face, recto-verso inchangé), liens sans « · », détection sans
       contrôles, aide en bas ; plus de « · en anglais ».
-- [ ] AC-7 Tuile de jeton : case `ink` / `paper`, `×n` si n > 1, compteur
+- [x] AC-7 Tuile de jeton : case `ink` / `paper`, `×n` si n > 1, compteur
       sous l'image (− + agissent, `−` grisé à 1), décoché grisé ; paire
       « A / B » et codes « A / B », retournement FT-025, « Changer le
       dos » ; filet orange sur le jeton ouvert.
-- [ ] AC-8 Au dos de : 344, en-tête sans « × n carte », tuile « Aucun » +
+- [x] AC-8 Au dos de : 344, en-tête sans « × n carte », tuile « Aucun » +
       « simple face », choix 136 × 190 avec « Sélectionnée ».
-- [ ] AC-9 Non-régressions : mobile (tuiles, feuille Mes designs, cadrage
+- [x] AC-9 Non-régressions : mobile (tuiles, feuille Mes designs, cadrage
       mobile), web (pied « Forger utilisera »), FT-022/024/025 (jetons),
       FT-065 (designs portés), FT-077 (dépôt, revenir à Scryfall, noms).
-- [ ] AC-10 Garde-fous et captures : fichiers recomposés dans
+- [x] AC-10 Garde-fous et captures : fichiers recomposés dans
       `_recomposed` et listes de jetons ; captures M1 à M5 et J1 à J5,
       sombre et clair, dans `refs/maquette/qa/ft099/`.
-- [ ] AC-11 Qualité : format sans changement, analyse au niveau de base,
+- [x] AC-11 Qualité : format sans changement, analyse au niveau de base,
       suite verte (hors dette « Kill »), builds macOS debug et web.
 
 ## Cible de convergence
@@ -249,6 +249,15 @@ de défilement native, données non dessinées, taille des tuiles du panneau
 5. Barre manquante : une seule, pour la première carte manquante ; la
    suivante prend sa place.
 6. Au dos de : hauteur du panneau des impressions (344) au lieu de 330.
+7. Codes d'une paire l'un sous l'autre (« TAFR 15 » / « TMKC 3 ») au lieu
+   de « TAFR 15 / TMKC 3 » sur une ligne : à 960, la ligne de J4 ne tient
+   pas à côté du compteur (la maquette déborde aussi), « Changer le dos »
+   garde sa ligne.
+8. Puces longues (« Image manquante » avec son icône) ellipsées sur une
+   tuile de 960 : notre mono n'est pas condensée comme celle de la maquette
+   (`font-stretch: 75%`).
+9. Bug FT-098 corrigé en passant : la puce `×n` d'une impression portée
+   s'étirait sur toute la tuile ; la tuile d'impression prend `ForgeChip`.
 
 ## Preuve du rouge (P3, 2026-12-09)
 
@@ -280,8 +289,29 @@ clés `missingDesignBar`, `missingDesignImport`, `missingDesignKeep`,
 | 2026-12-09 | `design_tiles.dart` et `design_dialogs.dart` hors de `_recomposed` | ils portent encore les classes du mobile (`ImportDesignTile`, `DesignTile`, `PersoLabel`, feuille Mes designs) en 13 / 11 ; les nouvelles classes desktop n'utilisent que `ForgeSize` |
 | 2026-12-09 | Web large : bande, jetons et « Au dos de » recomposés aussi | widgets partagés (comme FT-098) ; le pied web garde « Forger utilisera … » et n'a pas la barre |
 | 2026-12-09 | Tests resynchronisés : `designs_widgets_test` (image manquante, cadrage, Mes designs à icônes), `forge_page_test` (paire « A / B », « détectés · à imprimer », compteur sous l'image et sous le pli, « Au dos de » sans compteur) ; garde-fous : `token_section` en liste A, trois fichiers dans `_recomposed` | copy et mise en page figées par la spec |
+| 2026-12-09 | Codes d'une paire l'un sous l'autre, lignes serrées, à côté du compteur | à 960 la ligne « TAFR 15 / TMKC 3 » + compteur ne tient pas (la maquette déborde) ; arbitrage 7 |
+| 2026-12-09 | `PrintingTile` : `ForgeChip` au lieu de sa puce privée | la puce `×n` d'une impression portée s'étirait (alignement du conteneur) ; arbitrage 9 |
 | 2026-12-09 | Banc de test FT-099 : `pump` au lieu de `pumpAndSettle` (squelettes animés), repli `CropFrame` pour mocktail, retour à 100 % testé depuis un cadre zoomé | l'état du mock ne bouge pas |
 
 ## Validation finale / preuves
 
-À remplir.
+- Tests FT-099 : `designs_tokens_view_test.dart`, 18 tests verts (3 de
+  copy, 15 d'écran) ; `forge_cubit_designs_test.dart`, groupe « Garder
+  CODE », 2 tests verts.
+- Suite : `flutter test` → « +1712 -1 », le seul échec est la dette connue
+  « AC-7 - Kill » (`process_upscale_runner_test.dart`).
+- Format : « Formatted 465 files (0 changed) ».
+- Analyse : « 143 issues found », toutes `deprecated_member_use` (141 + le
+  test FT-099 et le banc de captures, qui importent material).
+- Builds : `flutter build macos --debug` et `flutter build web` OK.
+- Captures (`tool/qa/ft099_designs_jetons_captures_test.dart`, 960 × 680,
+  polices embarquées) : `refs/maquette/qa/ft099/{m1-bande,m2-cadrage,
+  m3-mes-designs,m4-grille,m5-manquante,j1-jetons,j2-jetons-quantite,
+  j2b-jetons-impressions,j3-detection,j4-recto-verso,j5-dos}-{dark,light}.png`,
+  comparées aux plans M1 à M5 et J1 à J5 : structure, textes et tailles
+  conformes ; écarts du journal et des décisions seulement (tuiles du
+  panneau en 136 × 190, images des fixtures au lieu des hachures).
+
+| Date | Verdict | Par | Réserves |
+|---|---|---|---|
+| 2026-12-09 | **GO** (AC-1 à AC-11) | agent | Fenêtre réelle non vue ; arbitrages 1 à 9 à valider par Matéo |

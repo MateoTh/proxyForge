@@ -211,6 +211,7 @@ void main() {
         'en anglais.',
       );
       expect(tokenPairText('Treasure', 'Soldier'), 'Treasure / Soldier');
+      expect(tokenPairCodes('TAFR 15', 'TMKC 3'), 'TAFR 15\nTMKC 3');
       expect(backPickerNoneLabel, 'Aucun');
       expect(backPickerNoneCaption, 'simple face');
     });
@@ -576,7 +577,7 @@ void main() {
         scrollable: _bodyScroll(),
       );
       expect(find.text(tokenPairText('Treasure', 'Soldier')), findsOneWidget);
-      expect(find.text(tokenPairText('TAFR 15', 'TMKC 3')), findsOneWidget);
+      expect(find.text(tokenPairCodes('TAFR 15', 'TMKC 3')), findsOneWidget);
       expect(find.text(changeBackLabel), findsOneWidget);
     });
   });

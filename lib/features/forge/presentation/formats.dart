@@ -613,8 +613,12 @@ const String tokenHintText =
     '$tokenHintLead$tokenHintSection$tokenHintMiddle$tokenHintExample'
     '$tokenHintTail';
 
-/// Noms ou codes d'une paire : `Treasure / Soldier`.
+/// Noms d'une paire : `Treasure / Soldier`.
 String tokenPairText(String front, String back) => '$front / $back';
+
+/// Codes d'une paire l'un sous l'autre, à côté du compteur : `TAFR 15` puis
+/// `TMKC 3`.
+String tokenPairCodes(String front, String back) => '$front\n$back';
 
 const String backPickerNoneLabel = 'Aucun';
 const String backPickerNoneCaption = 'simple face';

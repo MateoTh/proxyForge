@@ -45,7 +45,7 @@ class TokenSection extends StatelessWidget {
 
   /// Hauteur du texte sous l'image (FT-099) : nom, ligne de code avec le
   /// compteur, lien d'action, et le débord de la vignette verso.
-  static const double captionHeight = 80;
+  static const double captionHeight = 82;
 
   @override
   Widget build(BuildContext context) {
@@ -337,14 +337,65 @@ class _TokenTileState extends State<TokenTile> {
     final name = small == null ? big.name : tokenPairText(big.name, small.name);
     // J4 : la vignette verso déborde de 8 sous l'image.
     final top = small == null ? 0.0 : 6.0;
+    final pair = w.back != null;
     // FT-025 : les codes restent recto / verso quand la carte est retournée.
     final codes = w.back == null
         ? cardCode(w.front.set, w.front.number)
-        : tokenPairText(
+        : tokenPairCodes(
             cardCode(w.front.set, w.front.number),
             cardCode(w.back!.set, w.back!.number),
           );
 
+    // Codes, nature et point modifiée (sans clic : les zones du compteur et
+    // le lien passent).
+    final details = IgnorePointer(
+      child: Row(
+        spacing: 6,
+        children: [
+          // Paire : les deux codes l'un sous l'autre, lignes serrées, à côté
+          // du compteur.
+          Flexible(
+            child: Text(
+              codes,
+              maxLines: pair ? 2 : 1,
+              softWrap: false,
+              overflow: TextOverflow.ellipsis,
+              style: ForgeText.mono(
+                ForgeSize.caption,
+                color: c.fg3,
+              ).copyWith(height: pair ? 1 : null),
+            ),
+          ),
+          ?(chip == null ? null : Flexible(child: ForgeChip(chip))),
+          if (modified) const ModifiedDot(),
+        ],
+      ),
+    );
+    final link = actionLabel == null
+        ? null
+        : MouseRegion(
+            cursor: SystemMouseCursors.click,
+            child: GestureDetector(
+              key: ForgeKeys.tokenBackAction(tile),
+              onTap: w.onBackAction,
+              child: SizedBox(
+                height: 22,
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  widthFactor: 1,
+                  child: Text(
+                    actionLabel,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: ForgeText.ui(ForgeSize.body, color: c.fg1).copyWith(
+                      decoration: TextDecoration.underline,
+                      decorationColor: c.fg1,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 6,
@@ -494,30 +545,7 @@ class _TokenTileState extends State<TokenTile> {
                 ),
               ),
               if (actionLabel != null)
-                Positioned(
-                  top: top + 46,
-                  left: 0,
-                  height: 22,
-                  child: MouseRegion(
-                    cursor: SystemMouseCursors.click,
-                    child: GestureDetector(
-                      key: ForgeKeys.tokenBackAction(tile),
-                      onTap: w.onBackAction,
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        widthFactor: 1,
-                        child: Text(
-                          actionLabel,
-                          style: ForgeText.ui(ForgeSize.body, color: c.fg1)
-                              .copyWith(
-                                decoration: TextDecoration.underline,
-                                decorationColor: c.fg1,
-                              ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
+                Positioned(top: top + 46, left: 0, height: 22, child: link!),
               if (note != null)
                 Positioned(
                   top: top + 48,
@@ -530,7 +558,8 @@ class _TokenTileState extends State<TokenTile> {
                     style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
                   ),
                 ),
-              // Au-dessus : les zones de clic du compteur passent devant le lien.
+              // Au-dessus : les zones de clic du compteur passent devant le
+              // lien.
               Positioned(
                 top: top + 15,
                 left: 0,
@@ -539,26 +568,7 @@ class _TokenTileState extends State<TokenTile> {
                 child: Row(
                   spacing: 6,
                   children: [
-                    Flexible(
-                      child: IgnorePointer(
-                        child: Text(
-                          codes,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: ForgeText.mono(
-                            ForgeSize.caption,
-                            color: c.fg3,
-                          ),
-                        ),
-                      ),
-                    ),
-                    ?(chip == null
-                        ? null
-                        : Flexible(
-                            child: IgnorePointer(child: ForgeChip(chip)),
-                          )),
-                    if (modified) const ModifiedDot(),
-                    const Spacer(),
+                    Expanded(child: details),
                     _Stepper(
                       tile: tile,
                       qty: w.qty,

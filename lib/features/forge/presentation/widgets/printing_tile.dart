@@ -9,6 +9,7 @@ import '../theme/forge_radius.dart';
 import '../theme/forge_text.dart';
 import 'card_tile.dart' show ThumbnailImage;
 import 'skeleton.dart';
+import 'forge_chip.dart';
 import 'zoom_button.dart';
 
 /// Tuile d'impression (l 136, image h 190) : code + année, artiste +
@@ -76,14 +77,14 @@ class _PrintingTileState extends State<PrintingTile> {
     // code + année, artiste ou « Sélectionnée », puis les puces.
     final chips = <Widget>[
       if (widget.carried case final n?)
-        for (final label in widget.carriedLabels ?? ['×$n']) _Chip(label),
+        for (final label in widget.carriedLabels ?? ['×$n']) ForgeChip(label),
       // FT-080 : `FR` / « EN seulement ».
       if (lang != null && inLang != null)
-        _Chip(
+        ForgeChip(
           inLang ? lang.tag : notInLanguageChip,
           key: ForgeKeys.printingLanguage(v.key),
         ),
-      ?(label == null ? null : _Chip(label)),
+      ?(label == null ? null : ForgeChip(label)),
       // FT-080 : image hors anglais en basse définition.
       if (lowRes)
         Tooltip(
@@ -93,10 +94,10 @@ class _PrintingTileState extends State<PrintingTile> {
           decoration: BoxDecoration(color: c.tip),
           textStyle: ForgeText.ui(ForgeSize.caption, color: c.tipFg),
           padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-          child: _Chip(
+          child: ForgeChip(
             lowResChip,
             key: ForgeKeys.printingLowRes(v.key),
-            warn: true,
+            tone: ForgeChipTone.warn,
           ),
         ),
     ];
@@ -236,37 +237,5 @@ class _PrintingTileState extends State<PrintingTile> {
       );
     }
     return tile;
-  }
-}
-
-/// Puce `.chip` de la maquette (FT-098) : mono 12, hauteur 18, fond `sf2` ;
-/// [warn] : `.chip.wa`, filet et texte `wa`.
-class _Chip extends StatelessWidget {
-  const _Chip(this.label, {super.key, this.warn = false});
-
-  final String label;
-  final bool warn;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = ForgeColors.of(context);
-    return Container(
-      height: 18,
-      padding: const EdgeInsets.symmetric(horizontal: 5),
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: warn ? null : c.sf2,
-        border: warn ? Border.all(color: c.wa) : null,
-      ),
-      child: Text(
-        label,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: ForgeText.mono(
-          ForgeSize.caption,
-          color: warn ? c.wa : c.fg1,
-        ).copyWith(height: 1),
-      ),
-    );
   }
 }
