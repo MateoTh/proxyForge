@@ -12,7 +12,7 @@ updated: 2026-12-09
 started: 2026-12-09
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P3
 ---
 
 # FT-095 : Recomposition Forge, lot 2 — retrait de la sortie ZIP
@@ -231,7 +231,34 @@ dans le code.
 
 ## Preuve du rouge (P3)
 
-_À coller._
+Dix échecs, aucun de compilation (les tests n'utilisent que l'API présente
+avant et après). AC-1 se prouve en P5 par la resynchronisation de
+`forge_orchestrator_test`.
+
+```text
+$ flutter test test/features/forge/zip_removed_test.dart \
+    test/features/forge/presentation/forge_page_test.dart --plain-name FT-095
+AC-2 - le fichier écrit ne porte ni output ni backSuffix [E]
+  Expected: not contains 'output'
+AC-2 - un ancien fichier se relit, ses autres réglages gardés [E]
+  Expected: not contains 'output'
+AC-4 - la dernière étape met le PDF en page [E]
+  Expected: 'pdf'   Actual: 'zip'
+AC-6 - upscale ignoré : le PDF contient les images brutes [E]
+  Actual: 'Moteur d’upscale indisponible, le ZIP contient les images brutes '
+AC-6 - échec d'écriture [E]
+  Actual: 'Le ZIP n’a pas pu être écrit dans /out/deck.pdf : Disk full.'
+AC-6 - résumé du run : échelle, puis modèle s'il est connu [E]
+  Expected: '×2'   Actual: '×2 · PDF'
+AC-7 - aucun fichier Dart de lib ne contient « zip » [E]
+AC-7 - pubspec.yaml ne dépend plus d'archive [E]
+  Actual: ['  archive: ^4.2.0']
+AC-3 - Réglages : ni « Sortie » ni suffixe du verso [E]
+  Actual: Found 1 widget with text "SORTIE"
+AC-5 / AC-6 - Terminé : le PDF, sans ZIP nulle part [E]
+  Actual: Found 1 widget with text containing .zip
+00:00 +0 -10: Some tests failed.
+```
 
 ## Journal de pivot
 

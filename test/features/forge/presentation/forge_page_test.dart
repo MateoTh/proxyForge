@@ -2395,6 +2395,53 @@ void main() {
     });
   });
 
+  group('FT-095 — le PDF est la seule sortie', () {
+    const forbidden = [
+      'SORTIE',
+      "ZIP d'images",
+      'PDF imprimable',
+      'Les deux',
+      'FORMAT DE LA FACE ARRIÈRE',
+      'Suffixe',
+    ];
+
+    testWidgets('AC-3 - Réglages : ni « Sortie » ni suffixe du verso', (
+      tester,
+    ) async {
+      await setWindow(tester);
+      await _pumpState(tester, _idle.copyWith(settingsOpen: true));
+      // L'onglet Deck est bien affiché.
+      expect(find.text('IMPRESSION'), findsOneWidget);
+      for (final copy in forbidden) {
+        expect(find.text(copy), findsNothing, reason: copy);
+      }
+      expect(find.textContaining('ZIP'), findsNothing);
+
+      await tester.tap(
+        find.byKey(ForgeKeys.settingsTab(SettingsTab.installation)),
+      );
+      await tester.pump();
+      expect(find.text('À PROPOS'), findsOneWidget);
+      for (final copy in forbidden) {
+        expect(find.text(copy), findsNothing, reason: copy);
+      }
+      expect(find.textContaining('ZIP'), findsNothing);
+    });
+
+    testWidgets('AC-5 / AC-6 - Terminé : le PDF, sans ZIP nulle part', (
+      tester,
+    ) async {
+      await setWindow(tester);
+      await _pumpState(tester, _done);
+
+      expect(find.text('deck-test.pdf'), findsOneWidget);
+      expect(find.byKey(ForgeKeys.openPdf), findsOneWidget);
+      expect(find.textContaining('.zip'), findsNothing);
+      expect(find.textContaining('ZIP'), findsNothing);
+      expect(find.text('Slaughter Specialist — carte ignorée'), findsOneWidget);
+    });
+  });
+
   // FT-091 AC-10 : avec les vraies polices (Archivo 700 est plus large que
   // les métriques de test), rien ne déborde en 960 × 680.
   group('FT-091 AC-10 — polices embarquées, 960 × 680', () {
