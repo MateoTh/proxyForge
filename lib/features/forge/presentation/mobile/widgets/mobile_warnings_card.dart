@@ -39,8 +39,7 @@ class _MobileWarningsCardState extends State<MobileWarningsCard> {
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: c.sf,
-        border: Border.all(color: c.hl),
-        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: c.bd),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -61,7 +60,7 @@ class _MobileWarningsCardState extends State<MobileWarningsCard> {
                       style: ForgeText.ui(
                         15,
                         color: c.fg1,
-                        weight: FontWeight.w500,
+                        weight: FontWeight.w700,
                       ),
                     ),
                     Text(
@@ -163,7 +162,7 @@ class _Section extends StatelessWidget {
                 style: ForgeText.ui(
                   12,
                   color: c.fg3,
-                  weight: FontWeight.w600,
+                  weight: FontWeight.w700,
                 ).copyWith(letterSpacing: 0.05 * 12),
               ),
             ),
@@ -189,8 +188,7 @@ class _Chip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
       decoration: BoxDecoration(
         color: c.sf2,
-        border: Border.all(color: c.hl),
-        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: c.bd),
       ),
       child: Text(label, style: ForgeText.mono(12, color: c.fg1)),
     );

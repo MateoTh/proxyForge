@@ -19,12 +19,11 @@ Future<ImportSource?> showImportSheet(BuildContext context, String cardName) {
   return showModalBottomSheet<ImportSource>(
     context: context,
     backgroundColor: c.sf,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-    ),
+    // FT-091 : feuille à angles droits (coins du haut compris).
+    shape: const RoundedRectangleBorder(),
     builder: (sheet) {
       Widget row(IconData icon, String label, ImportSource? value) => ListTile(
-        leading: Icon(icon, color: value == null ? c.fg3 : c.prt),
+        leading: Icon(icon, color: value == null ? c.fg3 : c.fg1),
         title: Text(
           label,
           style: ForgeText.ui(15, color: value == null ? c.fg3 : c.fg1),
@@ -104,7 +103,7 @@ class _MobileCropSheetState extends State<MobileCropSheet> {
                     onPressed: widget.onCancel,
                     child: Text(
                       cropCancelLabel,
-                      style: ForgeText.ui(16, color: c.prt),
+                      style: ForgeText.ui(16, color: c.fg1),
                     ),
                   ),
                   Expanded(
@@ -114,7 +113,7 @@ class _MobileCropSheetState extends State<MobileCropSheet> {
                       style: ForgeText.ui(
                         17,
                         color: c.fg1,
-                        weight: FontWeight.w600,
+                        weight: FontWeight.w700,
                       ),
                     ),
                   ),
@@ -125,8 +124,8 @@ class _MobileCropSheetState extends State<MobileCropSheet> {
                       cropUseLabel,
                       style: ForgeText.ui(
                         16,
-                        color: c.prt,
-                        weight: FontWeight.w600,
+                        color: c.fg1,
+                        weight: FontWeight.w700,
                       ),
                     ),
                   ),

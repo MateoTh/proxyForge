@@ -13,13 +13,16 @@ void main() {
 
       final entries = await proxyforgeLicenses(load).toList();
 
-      // Une entrée par composant tiers embarqué.
-      expect(entries, hasLength(3));
+      // Une entrée par composant tiers embarqué (FT-091 : + 3 polices OFL).
+      expect(entries, hasLength(6));
       final packages = entries.map((e) => e.packages.toList()).toList();
       expect(packages, [
         ['upscayl-bin (AGPL-3.0)'],
         ['Real-ESRGAN models (BSD-3-Clause)'],
         ['proxyforge'],
+        ['Archivo (OFL-1.1)'],
+        ['Martian Mono (OFL-1.1)'],
+        ['Big Shoulders Display (OFL-1.1)'],
       ]);
 
       // Chaque licence porte du texte (chargé depuis les assets).
@@ -32,6 +35,9 @@ void main() {
         'assets/licenses/upscayl-bin-AGPL-3.0.txt',
         'assets/licenses/Real-ESRGAN-models-BSD-3.txt',
         'assets/licenses/NOTICE.txt',
+        'assets/fonts/OFL-Archivo.txt',
+        'assets/fonts/OFL-MartianMono.txt',
+        'assets/fonts/OFL-BigShoulders.txt',
       ]);
     },
   );

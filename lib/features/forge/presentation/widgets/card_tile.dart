@@ -5,6 +5,8 @@ import '../forge_keys.dart';
 import '../formats.dart';
 import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
+import '../theme/forge_radius.dart';
+import '../theme/forge_shadow.dart';
 import '../theme/forge_text.dart';
 import '../../domain/models/card_language.dart';
 import '../../domain/models/deck_entry.dart';
@@ -41,7 +43,8 @@ class TileZoomHooks {
 }
 
 /// Tuile de carte de l'Aperçu : image 63:88, badges quantité / double face,
-/// nom, code, point « modifiée ». Survol : anneau `pr` + ombre + −2 px.
+/// nom, code, point « modifiée ». Filet `bd` de 1 px ; ouverte dans le
+/// panneau des impressions : filet `pr` de 2 px (FT-091) ; survol : −2 px.
 class CardTile extends StatefulWidget {
   const CardTile({
     super.key,
@@ -134,7 +137,6 @@ class _CardTileState extends State<CardTile> {
     final c = ForgeColors.of(context);
     final card = widget.card;
     final clickable = widget.onTap != null;
-    final ring = widget.open || (_hover && clickable);
     final backUrl = card.backThumbnailUrl;
     final flipped = widget.flipped && backUrl != null;
     final shown = flipped ? backUrl : card.thumbnailUrl;
@@ -152,82 +154,81 @@ class _CardTileState extends State<CardTile> {
             _hover && clickable ? -2 : 0,
             0,
           ),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(8),
-            boxShadow: [
-              BoxShadow(color: ring ? c.pr : c.hl, spreadRadius: ring ? 2 : 1),
-              if (_hover && clickable && !widget.open)
-                const BoxShadow(
-                  color: Color(0x2E191E25),
-                  blurRadius: 14,
-                  offset: Offset(0, 6),
+          // FT-091 : filet en avant-plan (la mise en page ne bouge pas),
+          // hors de l'animation : il suit `open` sans transition.
+          child: DecoratedBox(
+            position: DecorationPosition.foreground,
+            decoration: BoxDecoration(
+              border: widget.open
+                  ? Border.all(color: c.pr, width: 2)
+                  : Border.all(color: c.bd),
+              borderRadius: BorderRadius.circular(ForgeRadius.card),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(ForgeRadius.card),
+              child: AspectRatio(
+                aspectRatio: 63 / 88,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    ColoredBox(color: c.sf2),
+                    if (shown case final url?)
+                      Image(
+                        image: widget.thumbnailImage(url),
+                        fit: BoxFit.cover,
+                        frameBuilder: (context, child, frame, wasSync) =>
+                            frame == null && !wasSync
+                            ? const SkeletonBox(radius: ForgeRadius.none)
+                            : child,
+                        errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                      ),
+                    if (card.missingDesign != null) const _MissingDesign(),
+                    // FT-079 : image Scryfall basse définition.
+                    if (lowResBadge)
+                      Positioned(
+                        right: 6,
+                        bottom: 6,
+                        child: LowResBadge(
+                          key: ForgeKeys.cardLowRes(card.key),
+                          language: card.lang,
+                        ),
+                      ),
+                    if (card.qty > 1 || widget.grouped)
+                      Positioned(top: 6, right: 6, child: _QtyBadge(card.qty)),
+                    if (card.dfc && backUrl == null)
+                      const Positioned(top: 6, left: 6, child: DfcBadge()),
+                    if (widget.frameBadge)
+                      Positioned(
+                        top: 6,
+                        left: card.dfc ? 34 : 6,
+                        child: _FrameBadge(
+                          key: ForgeKeys.cardFrameBadge(card.key),
+                        ),
+                      ),
+                    if (card.dfc && backUrl != null)
+                      // FT-029 : cible élargie jusqu'au coin de la tuile.
+                      Positioned(
+                        top: 0,
+                        left: 0,
+                        child: _FlipButton(
+                          key: ForgeKeys.cardFlip(card.key),
+                          flipped: flipped,
+                          onTap: widget.onFlip ?? () {},
+                        ),
+                      ),
+                    // FT-084 : loupe au survol, à gauche du badge basse déf.
+                    // s'il est là.
+                    if (onZoom != null && _hover)
+                      Positioned(
+                        right: lowResBadge ? 34 : 3,
+                        bottom: 3,
+                        child: ZoomButton(
+                          key: ForgeKeys.cardZoom(card.key),
+                          onPressed: onZoom,
+                        ),
+                      ),
+                  ],
                 ),
-            ],
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: AspectRatio(
-              aspectRatio: 63 / 88,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  ColoredBox(color: c.hl),
-                  if (shown case final url?)
-                    Image(
-                      image: widget.thumbnailImage(url),
-                      fit: BoxFit.cover,
-                      frameBuilder: (context, child, frame, wasSync) =>
-                          frame == null && !wasSync
-                          ? const SkeletonBox(radius: 0)
-                          : child,
-                      errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                    ),
-                  if (card.missingDesign != null) const _MissingDesign(),
-                  // FT-079 : image Scryfall basse définition.
-                  if (lowResBadge)
-                    Positioned(
-                      right: 6,
-                      bottom: 6,
-                      child: LowResBadge(
-                        key: ForgeKeys.cardLowRes(card.key),
-                        language: card.lang,
-                      ),
-                    ),
-                  if (card.qty > 1 || widget.grouped)
-                    Positioned(top: 6, right: 6, child: _QtyBadge(card.qty)),
-                  if (card.dfc && backUrl == null)
-                    const Positioned(top: 6, left: 6, child: DfcBadge()),
-                  if (widget.frameBadge)
-                    Positioned(
-                      top: 6,
-                      left: card.dfc ? 34 : 6,
-                      child: _FrameBadge(
-                        key: ForgeKeys.cardFrameBadge(card.key),
-                      ),
-                    ),
-                  if (card.dfc && backUrl != null)
-                    // FT-029 : cible élargie jusqu'au coin de la tuile.
-                    Positioned(
-                      top: 0,
-                      left: 0,
-                      child: _FlipButton(
-                        key: ForgeKeys.cardFlip(card.key),
-                        flipped: flipped,
-                        onTap: widget.onFlip ?? () {},
-                      ),
-                    ),
-                  // FT-084 : loupe au survol, à gauche du badge basse déf.
-                  // s'il est là.
-                  if (onZoom != null && _hover)
-                    Positioned(
-                      right: lowResBadge ? 34 : 3,
-                      bottom: 3,
-                      child: ZoomButton(
-                        key: ForgeKeys.cardZoom(card.key),
-                        onPressed: onZoom,
-                      ),
-                    ),
-                ],
               ),
             ),
           ),
@@ -237,7 +238,7 @@ class _CardTileState extends State<CardTile> {
             card.name,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: ForgeText.ui(13, color: c.fg1, weight: FontWeight.w500),
+            style: ForgeText.ui(13, color: c.fg1, weight: FontWeight.w700),
           ),
         Transform.translate(
           offset: const Offset(0, -3),
@@ -296,14 +297,7 @@ class _CardTileState extends State<CardTile> {
         message: "Pas d'autres impressions connues",
         decoration: BoxDecoration(
           color: c.tip,
-          borderRadius: BorderRadius.circular(6),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x33191E25),
-              blurRadius: 12,
-              offset: Offset(0, 4),
-            ),
-          ],
+          boxShadow: ForgeShadow.of(Theme.of(context).brightness),
         ),
         textStyle: ForgeText.ui(12, color: c.tipFg),
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
@@ -326,8 +320,8 @@ class _QtyBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
       decoration: BoxDecoration(
         color: c.sf,
-        border: Border.all(color: c.hl),
-        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: c.bd),
+        borderRadius: BorderRadius.circular(ForgeRadius.pill),
       ),
       child: Text(
         '×$qty',
@@ -338,7 +332,7 @@ class _QtyBadge extends StatelessWidget {
 }
 
 /// Badge double face, 22×22, haut-gauche. [flipped] (FT-064) : le verso est
-/// affiché — fond `pr`, icône blanche.
+/// affiché — fond `fg1`, icône `bg` (FT-091 : à l'encre).
 class DfcBadge extends StatelessWidget {
   const DfcBadge({super.key, this.flipped = false});
 
@@ -352,15 +346,10 @@ class DfcBadge extends StatelessWidget {
       height: 22,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: flipped ? c.pr : c.sf,
-        border: Border.all(color: flipped ? c.pr : c.hl),
-        borderRadius: BorderRadius.circular(6),
+        color: flipped ? c.fg1 : c.sf,
+        border: Border.all(color: flipped ? c.fg1 : c.bd),
       ),
-      child: Icon(
-        ForgeIcons.dfc,
-        size: 13,
-        color: flipped ? Colors.white : c.fg1,
-      ),
+      child: Icon(ForgeIcons.dfc, size: 13, color: flipped ? c.bg : c.fg1),
     );
   }
 }
@@ -378,10 +367,7 @@ class _FlipButton extends StatelessWidget {
     final c = ForgeColors.of(context);
     return Tooltip(
       message: dfcFlipLabel(flipped: flipped),
-      decoration: BoxDecoration(
-        color: c.tip,
-        borderRadius: BorderRadius.circular(6),
-      ),
+      decoration: BoxDecoration(color: c.tip),
       textStyle: ForgeText.ui(12, color: c.tipFg),
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
       child: MouseRegion(
@@ -409,10 +395,7 @@ class _FrameBadge extends StatelessWidget {
     final c = ForgeColors.of(context);
     return Tooltip(
       message: unknownFrameTooltip,
-      decoration: BoxDecoration(
-        color: c.tip,
-        borderRadius: BorderRadius.circular(6),
-      ),
+      decoration: BoxDecoration(color: c.tip),
       textStyle: ForgeText.ui(12, color: c.tipFg),
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
       child: Container(
@@ -421,8 +404,7 @@ class _FrameBadge extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: c.sf,
-          border: Border.all(color: c.hl),
-          borderRadius: BorderRadius.circular(6),
+          border: Border.all(color: c.bd),
         ),
         child: Icon(ForgeIcons.info, size: 13, color: c.fg1),
       ),
@@ -430,7 +412,7 @@ class _FrameBadge extends StatelessWidget {
   }
 }
 
-/// Point `pr` 6 px : une autre impression a été choisie.
+/// Point `fg1` 6 px : une autre impression a été choisie.
 class ModifiedDot extends StatelessWidget {
   const ModifiedDot({super.key});
 
@@ -440,7 +422,7 @@ class ModifiedDot extends StatelessWidget {
     return Container(
       width: 6,
       height: 6,
-      decoration: BoxDecoration(color: c.pr, shape: BoxShape.circle),
+      decoration: BoxDecoration(color: c.fg1, shape: BoxShape.circle),
     );
   }
 }
@@ -457,18 +439,15 @@ class _DesignCount extends StatelessWidget {
     final c = ForgeColors.of(context);
     return Tooltip(
       message: designCountTooltip(count),
-      decoration: BoxDecoration(
-        color: c.tip,
-        borderRadius: BorderRadius.circular(6),
-      ),
+      decoration: BoxDecoration(color: c.tip),
       textStyle: ForgeText.ui(12, color: c.tipFg),
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         spacing: 3,
         children: [
-          Icon(ForgeIcons.images, size: 13, color: c.prt),
-          Text('$count', style: ForgeText.mono(12, color: c.prt)),
+          Icon(ForgeIcons.images, size: 13, color: c.fg1),
+          Text('$count', style: ForgeText.mono(12, color: c.fg1)),
         ],
       ),
     );
@@ -495,7 +474,7 @@ class _MissingDesign extends StatelessWidget {
             Text(
               missingDesignTitle,
               textAlign: TextAlign.center,
-              style: ForgeText.ui(13, color: c.fg1, weight: FontWeight.w500),
+              style: ForgeText.ui(13, color: c.fg1, weight: FontWeight.w700),
             ),
             Text(
               missingDesignHint,
@@ -520,9 +499,8 @@ class _DropOverlay extends StatelessWidget {
     final c = ForgeColors.of(context);
     return Container(
       decoration: BoxDecoration(
-        color: c.prbg,
-        border: Border.all(color: c.pr, width: 2),
-        borderRadius: BorderRadius.circular(8),
+        color: c.sf2,
+        border: Border.all(color: c.fg1, width: 2),
       ),
       alignment: Alignment.center,
       padding: const EdgeInsets.all(8),
@@ -530,11 +508,11 @@ class _DropOverlay extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         spacing: 6,
         children: [
-          Icon(ForgeIcons.upload, size: 20, color: c.prt),
+          Icon(ForgeIcons.upload, size: 20, color: c.fg1),
           Text(
             label,
             textAlign: TextAlign.center,
-            style: ForgeText.ui(13, color: c.prt, weight: FontWeight.w500),
+            style: ForgeText.ui(13, color: c.fg1, weight: FontWeight.w700),
           ),
         ],
       ),
@@ -570,10 +548,7 @@ class _LanguageTag extends StatelessWidget {
     final Widget label = warn
         ? Container(
             padding: const EdgeInsets.symmetric(horizontal: 4),
-            decoration: BoxDecoration(
-              color: c.wabg,
-              borderRadius: BorderRadius.circular(4),
-            ),
+            decoration: BoxDecoration(color: c.wabg),
             child: text,
           )
         : text;
@@ -581,10 +556,7 @@ class _LanguageTag extends StatelessWidget {
     if (tip == null) return label;
     return Tooltip(
       message: tip,
-      decoration: BoxDecoration(
-        color: c.tip,
-        borderRadius: BorderRadius.circular(6),
-      ),
+      decoration: BoxDecoration(color: c.tip),
       textStyle: ForgeText.ui(12, color: c.tipFg),
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
       child: label,
@@ -604,10 +576,7 @@ class LowResBadge extends StatelessWidget {
     final c = ForgeColors.of(context);
     return Tooltip(
       message: lowResTooltip(language),
-      decoration: BoxDecoration(
-        color: c.tip,
-        borderRadius: BorderRadius.circular(6),
-      ),
+      decoration: BoxDecoration(color: c.tip),
       textStyle: ForgeText.ui(12, color: c.tipFg),
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
       child: Container(
@@ -617,7 +586,6 @@ class LowResBadge extends StatelessWidget {
         decoration: BoxDecoration(
           color: c.sf,
           border: Border.all(color: c.wa),
-          borderRadius: BorderRadius.circular(6),
         ),
         child: Icon(ForgeIcons.imageOff, size: 13, color: c.wa),
       ),

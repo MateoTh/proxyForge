@@ -80,7 +80,7 @@ class _PrinterStatus extends StatelessWidget {
       height: 40,
       padding: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
-        border: Border(top: BorderSide(color: c.hl)),
+        border: Border(top: BorderSide(color: c.bd)),
       ),
       child: Row(
         spacing: 8,

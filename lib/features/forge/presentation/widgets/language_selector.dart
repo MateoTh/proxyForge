@@ -48,7 +48,7 @@ class LanguageSelector extends StatelessWidget {
         _text(
           context,
           lang.tag,
-          ForgeText.mono(12, color: const Color(0xFF000000)),
+          ForgeText.mono(12, color: Colors.transparent),
         ) +
         6 +
         16;
@@ -64,24 +64,20 @@ class LanguageSelector extends StatelessWidget {
         : preview.openLanguageChosen
         ? null
         : preferredLanguageSuffix;
-    final ui = ForgeText.ui(13, color: const Color(0xFF000000));
+    final ui = ForgeText.ui(13, color: Colors.transparent);
     return _text(context, languageSelectorLabel, ui) +
         8 +
         22 + // bordure et marges du bouton
         _text(
           context,
           lang.tag,
-          ForgeText.mono(12, color: const Color(0xFF000000)),
+          ForgeText.mono(12, color: Colors.transparent),
         ) +
         6 +
         _text(
           context,
           lang.label,
-          ForgeText.ui(
-            13,
-            color: const Color(0xFF000000),
-            weight: FontWeight.w500,
-          ),
+          ForgeText.ui(13, color: Colors.transparent, weight: FontWeight.w700),
         ) +
         (suffix == null ? 0 : 6 + _text(context, suffix, ui)) +
         6 +
@@ -108,7 +104,6 @@ class LanguageSelector extends StatelessWidget {
       decoration: BoxDecoration(
         color: c.sf,
         border: Border.all(color: c.bd),
-        borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -118,7 +113,7 @@ class LanguageSelector extends StatelessWidget {
           if (!compact) ...[
             Text(
               lang.label,
-              style: ForgeText.ui(13, color: c.fg1, weight: FontWeight.w500),
+              style: ForgeText.ui(13, color: c.fg1, weight: FontWeight.w700),
             ),
             if (suffix != null)
               Text(suffix, style: ForgeText.ui(13, color: c.fg4)),
@@ -174,7 +169,7 @@ class LanguageSelector extends StatelessWidget {
     );
     Widget check(bool on) => SizedBox(
       width: 16,
-      child: on ? Icon(ForgeIcons.check, size: 16, color: c.prt) : null,
+      child: on ? Icon(ForgeIcons.check, size: 16, color: c.fg1) : null,
     );
     return [
       PopupMenuItem<_Choice>(
@@ -213,7 +208,7 @@ class LanguageSelector extends StatelessWidget {
         height: 24,
         child: Text(
           printLanguagesCaption(card.code),
-          style: ForgeText.ui(11, color: c.fg4, weight: FontWeight.w600),
+          style: ForgeText.ui(11, color: c.fg4, weight: FontWeight.w700),
         ),
       ),
       if (preview.openLanguagesFailed)
@@ -233,7 +228,7 @@ class LanguageSelector extends StatelessWidget {
                 ),
               ),
               Text('·', style: ForgeText.ui(13, color: c.fg4)),
-              Text(languagesRetryLabel, style: ForgeText.ui(13, color: c.prt)),
+              Text(languagesRetryLabel, style: ForgeText.ui(13, color: c.fg1)),
             ],
           ),
         )

@@ -24,8 +24,7 @@ class FallbacksList extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
       decoration: BoxDecoration(
         color: c.sf,
-        border: Border.all(color: c.hl),
-        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: c.bd),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -33,13 +32,12 @@ class FallbacksList extends StatelessWidget {
         children: [
           Text(
             fallbacksTitle,
-            style: ForgeText.ui(14, color: c.fg1, weight: FontWeight.w600),
+            style: ForgeText.ui(14, color: c.fg1, weight: FontWeight.w700),
           ),
           for (final card in cards)
             InkWell(
               key: ForgeKeys.fallbackRow(card.key),
               onTap: () => onOpen(card.key),
-              borderRadius: BorderRadius.circular(6),
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4),
                 child: Row(
@@ -51,7 +49,7 @@ class FallbacksList extends StatelessWidget {
                       style: ForgeText.ui(
                         13,
                         color: c.fg1,
-                        weight: FontWeight.w500,
+                        weight: FontWeight.w700,
                       ),
                     ),
                     Text(card.code, style: ForgeText.mono(12, color: c.fg3)),

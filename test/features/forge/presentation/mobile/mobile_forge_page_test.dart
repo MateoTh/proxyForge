@@ -16,6 +16,7 @@ import 'package:proxyforge/features/forge/presentation/theme/forge_colors.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_theme.dart';
 
 import '../../../../support/forge_fakes.dart';
+import '../../../../support/web_home_support.dart';
 
 class MockForgeCubit extends MockCubit<ForgeState> implements ForgeCubit {}
 
@@ -456,5 +457,42 @@ void main() {
       await tester.tap(find.byKey(MobileKeys.rowTokens));
       verify(() => cubit.openPreview(tokens: true)).called(1);
     });
+  });
+
+  // FT-091 AC-10 : avec les vraies polices, la barre du haut et les boutons
+  // ne débordent pas en 375 × 812.
+  group('FT-091 AC-10 — polices embarquées, 375 × 812', () {
+    setUpAll(loadBundledFonts);
+
+    final done = _pasted.copyWith(
+      phase: ForgePhase.done,
+      summary: const RunSummary(lineCount: 68, cardCount: 71),
+      outcome: const ForgeOutcome(
+        pdfs: [
+          PdfOutcome(
+            path: '/docs/proxyforge/deck.pdf',
+            pageCount: 8,
+            bytes: 52000000,
+            paper: 'A4',
+            duplexPages: 8,
+          ),
+        ],
+      ),
+    );
+
+    for (final (name, state) in [
+      ('accueil', _idle),
+      ('decklist collée', _pasted),
+      ('En cours', _running),
+      ('Terminé', done),
+      ('échec', _unreachable),
+    ]) {
+      testWidgets('AC-10 - $name : aucun débordement', (tester) async {
+        await _pump(tester, state);
+        tester.view.physicalSize = const Size(375, 812);
+        await tester.pump(const Duration(milliseconds: 50));
+        expect(tester.takeException(), isNull);
+      });
+    }
   });
 }

@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../../theme/forge_colors.dart';
+import '../../theme/forge_radius.dart';
 import '../../theme/forge_text.dart';
 import '../../widgets/skeleton.dart';
 import 'mobile_card_tile.dart' show CheckBadge;
 
-/// Tuile « Image du dos » (maquette Réglages · Deck) : 74 × 103, radius 6 ;
-/// sélectionnée : anneau 2 `bg` + 4 `pr` et coche ; sinon bordure 1 `bd` ;
-/// légende 11 `fg3`.
+/// Tuile « Image du dos » (maquette Réglages · Deck) : 74 × 103, rayon
+/// `ForgeRadius.card` ; choisie (FT-091) : filet `fg1` 2 px et coche ; sinon
+/// bordure 1 `bd` ; légende 11 `fg3`.
 class BackTile extends StatelessWidget {
   const BackTile({
     super.key,
@@ -50,16 +51,18 @@ class BackTile extends StatelessWidget {
               height: height,
               clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(
-                color: fill ?? c.hl,
-                borderRadius: BorderRadius.circular(6),
+                color: fill ?? c.sf2,
+                borderRadius: BorderRadius.circular(ForgeRadius.card),
                 border: selected ? null : Border.all(color: c.bd),
-                boxShadow: selected
-                    ? [
-                        BoxShadow(color: c.pr, spreadRadius: 4),
-                        BoxShadow(color: c.bg, spreadRadius: 2),
-                      ]
-                    : null,
               ),
+              // FT-091 : l'anneau du dos choisi devient un filet `fg1` 2 px
+              // au premier plan (l'image n'est pas décalée).
+              foregroundDecoration: selected
+                  ? BoxDecoration(
+                      borderRadius: BorderRadius.circular(ForgeRadius.card),
+                      border: Border.all(color: c.fg1, width: 2),
+                    )
+                  : null,
               child: Stack(
                 fit: StackFit.expand,
                 children: [
@@ -69,7 +72,7 @@ class BackTile extends StatelessWidget {
                       fit: BoxFit.cover,
                       frameBuilder: (context, child, frame, wasSync) =>
                           frame == null && !wasSync
-                          ? const SkeletonBox(radius: 0)
+                          ? const SkeletonBox(radius: ForgeRadius.none)
                           : child,
                       errorBuilder: (_, _, _) => const SizedBox.shrink(),
                     )
@@ -78,7 +81,7 @@ class BackTile extends StatelessWidget {
                       child: Icon(
                         icon,
                         size: 22,
-                        color: Colors.white.withValues(alpha: .7),
+                        color: c.paper.withValues(alpha: .7),
                       ),
                     ),
                   if (selected)

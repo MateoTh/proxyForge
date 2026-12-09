@@ -91,8 +91,8 @@ disque avec dates et droits ; le web construit en mémoire).
 télécharge (« Télécharger »), « Ouvrir » ouvre le PDF dans un onglet (repli
 sur le téléchargement). Vignettes `file:` → `webThumbnail` (`MemoryImage` sur
 l'instance stockée) ; dépôt d'image → `DroppedFileScope` + `webDropResolver`
-(octets rangés dans `/support/picked/<ms>/<nom>`). Mono embarquée
-JetBrains Mono (OFL) sur le web seulement. Calcul d'image sur le fil
+(octets rangés dans `/support/picked/<ms>/<nom>`). Polices embarquées
+partout depuis FT-091 (Archivo, Martian Mono, Big Shoulders Display). Calcul d'image sur le fil
 principal, une image à la fois (≈ 0,25 s par carte, interface saccadée).
 
 **Fenêtre étroite (FT-086).** L'accueil web est `webHome(files)`
@@ -210,6 +210,27 @@ besoin, pas plus.
   format fini — un seul filet visible, retour utilisateur du 2026-09-12).
   Chantier PDF **complet**.
 
+- **2026-12-09 — identité Forge (FT-091).** Le design system FT-038
+  (Inter, accent violet `#7C5CF0`, neutres gris-bleu, rayons libres) cède la
+  place à la direction Forge (`refs/theme-forge/`) :
+  - polices **embarquées sur toutes les plateformes** : Archivo 400 / 700
+    (interface), Martian Mono en `wdth` 75 (decklist, détails), Big Shoulders
+    Display 800 (`ForgeText.display`), avec leurs OFL dans
+    `proxyforgeLicenses` ;
+  - `ForgeColors` encre / papier / orange `#FF8C1A` dans les deux thèmes
+    (+ `onAccent`, `onError`, `paper`, `ink`, `pln`) ; `ThemeData` explicite,
+    **sans graine** ;
+  - trois rayons, `ForgeRadius` 0 / 4 / 999, une seule ombre
+    (`ForgeShadow`, pour ce qui flotte) ; plus d'anneaux, des filets `bd` ;
+  - **orange réservé** au bouton principal, à l'étape en cours, à la carte
+    ouverte et à la progression ; sélections, liens, focus et contrôles à
+    l'encre (`fg1`). Les fichiers autorisés à référencer `pr` / `prt` /
+    `prbg` (liste A), à poser une couleur littérale (liste B) ou un cercle
+    (liste C) sont figés par `forge_tokens_guard_test` ;
+  - logo 3 × 3 calé au pixel (`ProxyforgeMark`, centre orange), logotype
+    Archivo 700, écran de chargement web et manifeste assortis.
+  Recomposition des écrans : FT-092 ; icônes d'application : FT-093.
+
 ## Faits figés
 
 - **Domaine sans I/O** : `domain/` n'importe ni Flutter, ni `dart:io`, ni
@@ -308,6 +329,7 @@ polices servis par le site (`--no-web-resources-cdn`, aucune requête
 | Défauts web et desktop : A4 sans recto-verso (`desktopInitialSettings`), interrupteur Recto-verso du web en bord court (`MobileSettingsScreen.duplexOn`) | FT-087 — aucune nouvelle UI |
 | Web sans avertissement d'upscale : `ForgePage(isWeb)` masque l'indicateur moteur, `ForgeWarnings.withoutUpscale` au Terminé | FT-088 — retrait seulement |
 | Accueil web : `WebAppBar`, `WebHomeView` (A1 / A3 / A4), `WebShowcase`, `WebYourCards`, `MobileHomeScreen(isWeb)` + `WebHowSheet`, écran de chargement `#pf-boot` + `flutter_bootstrap.js` | FT-089 — maquette `refs/web-accueil/` |
+| Identité Forge : polices embarquées, `ForgeColors`, `forgeTheme` explicite, `ForgeRadius` / `ForgeShadow`, orange réservé (listes A / B / C), logo `ProxyforgeMark` | FT-091 — maquette `refs/theme-forge/` |
 | Domaine : parsing decklist, `CardKey`, extraction des faces | FT-001 |
 | Écran unique (5 états + Réglages), tokens, `ForgeCubit`, contrat `ForgeEvent`, ports | FT-002 — maquette `refs/forge-ui/` |
 | Détection Upscayl (`UpscaylResolver` pur + `IoFileProbe`) | FT-005 |

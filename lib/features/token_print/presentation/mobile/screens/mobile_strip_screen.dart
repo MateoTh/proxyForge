@@ -51,11 +51,9 @@ class MobileStripScreen extends StatelessWidget {
                     onPressed: onBack,
                     padding: EdgeInsets.zero,
                     style: IconButton.styleFrom(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
+                      shape: const RoundedRectangleBorder(),
                     ),
-                    icon: Icon(Icons.chevron_left, size: 26, color: c.prt),
+                    icon: Icon(Icons.chevron_left, size: 26, color: c.fg1),
                   ),
                 ),
                 Column(
@@ -68,7 +66,7 @@ class MobileStripScreen extends StatelessWidget {
                       style: ForgeText.ui(
                         17,
                         color: c.fg1,
-                        weight: FontWeight.w600,
+                        weight: FontWeight.w700,
                         height: 1.2,
                       ).copyWith(letterSpacing: -0.02 * 17),
                     ),
@@ -103,9 +101,8 @@ class MobileStripScreen extends StatelessWidget {
                           alignment: Alignment.topCenter,
                           child: Padding(
                             padding: const EdgeInsets.only(top: 40),
-                            child: CircularProgressIndicator(
+                            child: const CircularProgressIndicator(
                               strokeWidth: 2.5,
-                              color: c.pr,
                             ),
                           ),
                         )

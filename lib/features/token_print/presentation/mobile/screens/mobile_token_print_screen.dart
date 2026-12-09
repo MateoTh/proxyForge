@@ -5,6 +5,7 @@ import '../../../../forge/presentation/mobile/widgets/mobile_footer.dart';
 import '../../../../forge/presentation/mobile/widgets/mobile_top_bar.dart';
 import '../../../../forge/presentation/theme/forge_colors.dart';
 import '../../../../forge/presentation/theme/forge_icons.dart';
+import '../../../../forge/presentation/theme/forge_radius.dart';
 import '../../../../forge/presentation/theme/forge_text.dart';
 import '../../../../forge/presentation/widgets/card_tile.dart'
     show ThumbnailImage;
@@ -114,10 +115,7 @@ class MobileTokenPrintScreen extends StatelessWidget {
                 children: [
                   SizedBox.square(
                     dimension: 14,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: c.prt,
-                    ),
+                    child: const CircularProgressIndicator(strokeWidth: 2),
                   ),
                   Text(
                     searchLoadingLabel,
@@ -201,7 +199,7 @@ class MobileTokenPrintScreen extends StatelessWidget {
                       style: ForgeText.ui(
                         13,
                         color: c.fg3,
-                        weight: FontWeight.w600,
+                        weight: FontWeight.w700,
                       ).copyWith(letterSpacing: 0.05 * 13),
                     ),
                     Flexible(
@@ -227,13 +225,12 @@ class MobileTokenPrintScreen extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
             color: c.sf,
-            border: Border.all(color: c.hl),
-            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: c.bd),
           ),
           child: Column(
             children: [
               for (final (i, item) in state.series.indexed) ...[
-                if (i > 0) Divider(height: 1, thickness: 1, color: c.hl),
+                if (i > 0) Divider(height: 1, thickness: 1, color: c.bd),
                 SeriesRow(
                   index: i,
                   item: item,
@@ -303,7 +300,7 @@ class _EmptySeries extends StatelessWidget {
             Container(
               width: 56,
               height: 56,
-              decoration: BoxDecoration(color: c.hl, shape: BoxShape.circle),
+              decoration: BoxDecoration(color: c.sf2),
               child: Icon(
                 Icons.confirmation_number_outlined,
                 size: 28,
@@ -366,11 +363,23 @@ class _SkeletonTile extends StatelessWidget {
         children: [
           const AspectRatio(
             aspectRatio: 626 / 457,
-            child: SkeletonBox(radius: 10),
+            child: SkeletonBox(radius: ForgeRadius.none),
           ),
-          SkeletonBox(width: box.maxWidth * .7, height: 12, radius: 4),
-          SkeletonBox(width: box.maxWidth * .9, height: 10, radius: 4),
-          SkeletonBox(width: box.maxWidth * .5, height: 10, radius: 4),
+          SkeletonBox(
+            width: box.maxWidth * .7,
+            height: 12,
+            radius: ForgeRadius.none,
+          ),
+          SkeletonBox(
+            width: box.maxWidth * .9,
+            height: 10,
+            radius: ForgeRadius.none,
+          ),
+          SkeletonBox(
+            width: box.maxWidth * .5,
+            height: 10,
+            radius: ForgeRadius.none,
+          ),
         ],
       ),
     );

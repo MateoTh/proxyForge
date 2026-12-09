@@ -61,7 +61,6 @@ class _WebDecklistFieldState extends State<WebDecklistField> {
         expands: true,
         textAlignVertical: TextAlignVertical.top,
         style: ForgeText.mono(13, color: c.fg2, height: 1.6),
-        cursorColor: c.pr,
         decoration: InputDecoration(
           hintText: webDecklistPlaceholder,
           hintMaxLines: 5,

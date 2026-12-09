@@ -12,7 +12,7 @@ import '../token_print_keys.dart';
 import 'ticket_paper.dart';
 
 /// Ligne de série (FT-071, maquette rangées 5 et 10) : ticket 40 de large,
-/// nom 15/500 + « ×n », code mono, compteur 36, corbeille 40 × 44 ;
+/// nom 15/700 + « ×n », code mono, compteur 36, corbeille 40 × 44 ;
 /// balayage vers la gauche : « Supprimer » sur fond `er`.
 class SeriesRow extends StatelessWidget {
   const SeriesRow({
@@ -47,13 +47,13 @@ class SeriesRow extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               spacing: 3,
               children: [
-                const Icon(ForgeIcons.trash, size: 18, color: Colors.white),
+                Icon(ForgeIcons.trash, size: 18, color: c.onError),
                 Text(
                   removeLabel,
                   style: ForgeText.ui(
                     12.5,
-                    color: Colors.white,
-                    weight: FontWeight.w600,
+                    color: c.onError,
+                    weight: FontWeight.w700,
                   ),
                 ),
               ],
@@ -92,7 +92,7 @@ class SeriesRow extends StatelessWidget {
                           style: ForgeText.ui(
                             15,
                             color: c.fg1,
-                            weight: FontWeight.w500,
+                            weight: FontWeight.w700,
                           ),
                         ),
                       ),

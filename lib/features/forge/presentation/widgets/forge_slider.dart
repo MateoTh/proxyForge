@@ -42,11 +42,12 @@ class ForgeSlider extends StatelessWidget {
           child: SliderTheme(
             data: SliderTheme.of(context).copyWith(
               trackHeight: 4,
-              activeTrackColor: c.pr,
-              inactiveTrackColor: c.hl,
-              thumbColor: c.sf,
+              activeTrackColor: c.fg1,
+              inactiveTrackColor: c.bd,
+              thumbColor: c.fg1,
+              trackShape: const RectangularSliderTrackShape(),
               overlayShape: SliderComponentShape.noOverlay,
-              thumbShape: _RingThumb(color: c.pr),
+              thumbShape: const _SquareThumb(),
               tickMarkShape: SliderTickMarkShape.noTickMark,
               showValueIndicator: ShowValueIndicator.never,
             ),
@@ -73,11 +74,10 @@ class ForgeSlider extends StatelessWidget {
   }
 }
 
-/// Pouce de 14 px, fond `sf`, anneau 2 px.
-class _RingThumb extends SliderComponentShape {
-  const _RingThumb({required this.color});
-
-  final Color color;
+/// Pouce carré de 14 px en `thumbColor` (`fg1`) : un contrôle, rayon 0
+/// (FT-091).
+class _SquareThumb extends SliderComponentShape {
+  const _SquareThumb();
 
   @override
   Size getPreferredSize(bool isEnabled, bool isDiscrete) =>
@@ -98,16 +98,9 @@ class _RingThumb extends SliderComponentShape {
     required double textScaleFactor,
     required Size sizeWithOverflow,
   }) {
-    final canvas = context.canvas;
-    canvas
-      ..drawCircle(center, 7, Paint()..color = sliderTheme.thumbColor!)
-      ..drawCircle(
-        center,
-        6,
-        Paint()
-          ..color = color
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2,
-      );
+    context.canvas.drawRect(
+      Rect.fromCenter(center: center, width: 14, height: 14),
+      Paint()..color = sliderTheme.thumbColor!,
+    );
   }
 }

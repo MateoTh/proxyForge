@@ -9,8 +9,9 @@ import 'mobile_buttons.dart';
 import 'mobile_footer.dart';
 
 /// Bandeau de progression persistant (maquette En cours, `padding 14 16 12`,
-/// `gap 14`) : titre de l'étape 14/600, détail mono 12 sans parenthèse,
-/// barre 4 px (indéterminée si `fraction == null`), « Annuler » 40 px.
+/// `gap 14`) : titre de l'étape 14/700, détail mono 12 sans parenthèse,
+/// barre 4 px rayon 0 (indéterminée si `fraction == null`) peinte par
+/// `progressIndicatorTheme` (`pr` sur `sf2`), « Annuler » 40 px.
 class ProgressBand extends StatelessWidget {
   const ProgressBand({super.key, required this.step, required this.onCancel});
 
@@ -45,7 +46,7 @@ class ProgressBand extends StatelessWidget {
                         style: ForgeText.ui(
                           14,
                           color: c.fg1,
-                          weight: FontWeight.w600,
+                          weight: FontWeight.w700,
                         ),
                       ),
                     ),
@@ -59,9 +60,6 @@ class ProgressBand extends StatelessWidget {
                   key: MobileKeys.bandBar,
                   value: step.fraction,
                   minHeight: 4,
-                  backgroundColor: c.hl,
-                  color: c.pr,
-                  borderRadius: BorderRadius.circular(9999),
                 ),
               ],
             ),

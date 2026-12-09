@@ -42,14 +42,14 @@ class WebAppBar extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: padX),
       child: Row(
         children: [
-          ProxyforgeMark(size: 24, cell: c.bg),
+          const ProxyforgeMark(size: 24),
           const SizedBox(width: 10),
           Text(
             'proxyforge',
             style: ForgeText.ui(
               17,
               color: c.fg1,
-              weight: FontWeight.w600,
+              weight: FontWeight.w700,
             ).copyWith(letterSpacing: -0.02 * 17),
           ),
           const Spacer(),
@@ -58,19 +58,17 @@ class WebAppBar extends StatelessWidget {
               key: ForgeKeys.webHowItWorks,
               onPressed: how,
               style: TextButton.styleFrom(
-                foregroundColor: c.fg2,
+                foregroundColor: c.fg1,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 10,
                   vertical: 6,
                 ),
                 minimumSize: Size.zero,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
+                shape: const RoundedRectangleBorder(),
                 textStyle: ForgeText.ui(
                   13,
-                  color: c.fg2,
-                  weight: FontWeight.w500,
+                  color: c.fg1,
+                  weight: FontWeight.w700,
                 ),
               ),
               child: const Text(webHowItWorksLabel),

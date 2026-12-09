@@ -4,7 +4,8 @@ import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
 import '../theme/forge_text.dart';
 
-/// Case 18 × 18 : `pr` + coche blanche 12 cochée, `sf` / `hl` sinon. Visuel
+/// Case 18 × 18, carrée (FT-091) : fond `fg1` + coche `bg` 12 cochée, `sf` /
+/// filet `bd` sinon. Visuel
 /// figé pour les jetons (FT-022) ; réutilisé tel quel dans une ligne de
 /// réglage (FT-043) — seul l'enrobage (zone de clic, position) change selon
 /// le contexte.
@@ -21,13 +22,10 @@ class ForgeCheckboxIndicator extends StatelessWidget {
       height: 18,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: checked ? c.pr : c.sf,
-        border: checked ? null : Border.all(color: c.hl),
-        borderRadius: BorderRadius.circular(4),
+        color: checked ? c.fg1 : c.sf,
+        border: checked ? null : Border.all(color: c.bd),
       ),
-      child: checked
-          ? const Icon(ForgeIcons.check, size: 12, color: Colors.white)
-          : null,
+      child: checked ? Icon(ForgeIcons.check, size: 12, color: c.bg) : null,
     );
   }
 }

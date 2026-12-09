@@ -5,13 +5,15 @@ import 'package:flutter/material.dart';
 import '../../../domain/models/print_plan.dart';
 import '../../../domain/ports/page_renderer.dart';
 import '../../theme/forge_colors.dart';
+import '../../theme/forge_radius.dart';
 import '../../theme/forge_text.dart';
 import '../../widgets/skeleton.dart';
 import '../mobile_formats.dart';
 import '../mobile_keys.dart';
 
 /// Vignette d'une page du plan (maquette Terminé) : feuille 104 × 147
-/// (147 × 104 en paysage), radius 4, fond blanc, bordure `bd`, ombre ;
+/// (147 × 104 en paysage), rayon `ForgeRadius.card`, fond `paper` (FT-091 :
+/// la planche est du papier dans les deux thèmes), bordure `bd`, sans ombre ;
 /// rendue par le [renderer] injecté (squelette en attendant), légende
 /// « Recto n » / « Verso n ».
 class PageThumbnail extends StatefulWidget {
@@ -73,24 +75,19 @@ class _PageThumbnailState extends State<PageThumbnail> {
           height: _height,
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: c.paper,
             border: Border.all(color: c.bd),
-            borderRadius: BorderRadius.circular(4),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x1A191E25),
-                blurRadius: 6,
-                offset: Offset(0, 2),
-              ),
-            ],
+            borderRadius: BorderRadius.circular(ForgeRadius.card),
           ),
           child: _future == null
-              ? const SkeletonBox(radius: 0)
+              ? const SkeletonBox(radius: ForgeRadius.none)
               : FutureBuilder<Uint8List>(
                   future: _future,
                   builder: (context, snapshot) {
                     final bytes = snapshot.data;
-                    if (bytes == null) return const SkeletonBox(radius: 0);
+                    if (bytes == null) {
+                      return const SkeletonBox(radius: ForgeRadius.none);
+                    }
                     return Image.memory(
                       bytes,
                       fit: BoxFit.fill,

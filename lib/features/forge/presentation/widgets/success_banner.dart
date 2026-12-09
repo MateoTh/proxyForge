@@ -93,7 +93,6 @@ class SuccessBanner extends StatelessWidget {
       decoration: BoxDecoration(
         color: c.okbg,
         border: Border.all(color: c.ok),
-        borderRadius: BorderRadius.circular(12),
       ),
       // FT-052 : la copie de la decklist est une action à part, sur sa
       // propre ligne — les rangées maquettées (C1 / C2 / C3) sont intactes et
@@ -197,7 +196,7 @@ class SuccessBanner extends StatelessWidget {
             onPressed: onRevealZip,
           ),
         ),
-        Container(height: 1, color: c.hl),
+        Container(height: 1, color: c.bd),
         _fileLine(
           context,
           icon: ForgeIcons.printer,
@@ -265,7 +264,7 @@ class SuccessBanner extends StatelessWidget {
       spacing: 12,
       children: [
         for (final (index, line) in lines.indexed) ...[
-          if (index > 0) Container(height: 1, color: c.hl),
+          if (index > 0) Container(height: 1, color: c.bd),
           line,
         ],
         Row(

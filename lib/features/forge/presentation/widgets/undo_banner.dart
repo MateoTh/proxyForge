@@ -5,10 +5,11 @@ import 'package:flutter/material.dart';
 import '../cubit/forge_state.dart';
 import '../formats.dart';
 import '../theme/forge_colors.dart';
+import '../theme/forge_shadow.dart';
 import '../theme/forge_text.dart';
 
 /// Message d'une fusion ou d'un regroupement (FT-065, maquette I) : fond
-/// `tip`, h 40, radius 8, « Annuler » ; se retire après [duration], une
+/// `tip`, h 40, rayon 0 et ombre Forge (FT-091), « Annuler » ; se retire après [duration], une
 /// nouvelle action relance le délai. Partagé desktop / mobile.
 class UndoBanner extends StatefulWidget {
   const UndoBanner({
@@ -70,14 +71,7 @@ class _UndoBannerState extends State<UndoBanner> {
       padding: const EdgeInsets.only(left: 16, right: 8),
       decoration: BoxDecoration(
         color: c.tip,
-        borderRadius: BorderRadius.circular(8),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x40191E25),
-            blurRadius: 24,
-            offset: Offset(0, 8),
-          ),
-        ],
+        boxShadow: ForgeShadow.of(Theme.of(context).brightness),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -104,7 +98,7 @@ class _UndoBannerState extends State<UndoBanner> {
                 style: ForgeText.ui(
                   13,
                   color: c.tipFg,
-                  weight: FontWeight.w600,
+                  weight: FontWeight.w700,
                 ),
               ),
             ),
@@ -115,13 +109,11 @@ class _UndoBannerState extends State<UndoBanner> {
               foregroundColor: c.tipFg,
               minimumSize: const Size(0, 28),
               padding: const EdgeInsets.symmetric(horizontal: 10),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(6),
-              ),
+              shape: const RoundedRectangleBorder(),
             ),
             child: Text(
               undoLabel,
-              style: ForgeText.ui(13, color: c.tipFg, weight: FontWeight.w600),
+              style: ForgeText.ui(13, color: c.tipFg, weight: FontWeight.w700),
             ),
           ),
         ],

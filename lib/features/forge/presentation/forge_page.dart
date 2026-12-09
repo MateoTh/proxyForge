@@ -569,8 +569,8 @@ class _ForgePageState extends State<ForgePage> {
                             seeLabel,
                             style: ForgeText.ui(
                               13,
-                              color: ForgeColors.of(context).prt,
-                              weight: FontWeight.w500,
+                              color: ForgeColors.of(context).fg1,
+                              weight: FontWeight.w700,
                             ),
                           ),
                         ),
@@ -738,7 +738,7 @@ class _Footer extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.only(top: 16),
       decoration: BoxDecoration(
-        border: Border(top: BorderSide(color: c.hl)),
+        border: Border(top: BorderSide(color: c.bd)),
       ),
       child: Row(
         spacing: 12,

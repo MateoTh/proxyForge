@@ -10,6 +10,7 @@ import '../forge_keys.dart';
 import '../formats.dart';
 import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
+import '../theme/forge_radius.dart';
 import '../theme/forge_text.dart';
 import 'card_tile.dart' show DfcBadge, ModifiedDot, ThumbnailImage;
 import 'forge_checkbox.dart';
@@ -18,7 +19,7 @@ import 'preview_grid.dart';
 import 'skeleton.dart';
 
 /// Section « Jetons » de l'Aperçu (FT-022, maquette `refs/jetons/`) : trait
-/// `hl`, en-tête (titre, méta, segmenté Simple face · Recto-verso, liens),
+/// `bd`, en-tête (titre, méta, segmenté Simple face · Recto-verso, liens),
 /// grille d'une tuile **par carte à produire** puis une par jeton décoché.
 class TokenSection extends StatelessWidget {
   const TokenSection({
@@ -54,7 +55,7 @@ class TokenSection extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.only(top: 12),
       decoration: BoxDecoration(
-        border: Border(top: BorderSide(color: c.hl)),
+        border: Border(top: BorderSide(color: c.bd)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -77,7 +78,7 @@ class TokenSection extends StatelessWidget {
             style: ForgeText.ui(
               14,
               color: c.fg1,
-              weight: FontWeight.w600,
+              weight: FontWeight.w700,
             ).copyWith(letterSpacing: -.14),
           ),
           Flexible(
@@ -237,7 +238,13 @@ class _Link extends StatelessWidget {
       cursor: SystemMouseCursors.click,
       child: GestureDetector(
         onTap: onTap,
-        child: Text(label, style: ForgeText.ui(13, color: c.prt)),
+        child: Text(
+          label,
+          style: ForgeText.ui(13, color: c.fg1).copyWith(
+            decoration: TextDecoration.underline,
+            decorationColor: c.fg1,
+          ),
+        ),
       ),
     );
   }
@@ -285,7 +292,6 @@ class TokenTile extends StatefulWidget {
 }
 
 class _TokenTileState extends State<TokenTile> {
-  bool _hover = false;
   bool _hoverBack = false;
 
   /// Le dos est affiché en grand (FT-025).
@@ -322,36 +328,24 @@ class _TokenTileState extends State<TokenTile> {
           clipBehavior: Clip.none,
           children: [
             MouseRegion(
-              onEnter: (_) => setState(() => _hover = true),
-              onExit: (_) => setState(() => _hover = false),
               cursor: SystemMouseCursors.click,
               child: GestureDetector(
                 key: ForgeKeys.tokenImage(tile),
                 onTap: () => w.onOpen(big.key),
                 child: Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(8),
-                    boxShadow: [
-                      BoxShadow(
-                        color: _hover ? c.pr : c.hl,
-                        spreadRadius: _hover ? 2 : 1,
-                      ),
-                      if (_hover)
-                        const BoxShadow(
-                          color: Color(0x2E191E25),
-                          blurRadius: 14,
-                          offset: Offset(0, 6),
-                        ),
-                    ],
+                  // FT-091 : filet en avant-plan, la mise en page ne bouge pas.
+                  foregroundDecoration: BoxDecoration(
+                    border: Border.all(color: c.bd),
+                    borderRadius: BorderRadius.circular(ForgeRadius.card),
                   ),
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(ForgeRadius.card),
                     child: AspectRatio(
                       aspectRatio: 63 / 88,
                       child: Stack(
                         fit: StackFit.expand,
                         children: [
-                          ColoredBox(color: c.hl),
+                          ColoredBox(color: c.sf2),
                           _thumb(big, opacity),
                           // FT-029 : cibles de clic élargies depuis les coins.
                           Positioned(
@@ -405,24 +399,21 @@ class _TokenTileState extends State<TokenTile> {
                           onTap: () => setState(() => _flipped = !_flipped),
                           child: Container(
                             decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(6),
+                              borderRadius: BorderRadius.circular(
+                                ForgeRadius.card,
+                              ),
                               border: Border.all(color: c.sf, width: 2),
-                              boxShadow: const [
-                                BoxShadow(
-                                  color: Color(0x3D191E25),
-                                  blurRadius: 12,
-                                  offset: Offset(0, 4),
-                                ),
-                              ],
                             ),
                             child: ClipRRect(
-                              borderRadius: BorderRadius.circular(4),
+                              borderRadius: BorderRadius.circular(
+                                ForgeRadius.card,
+                              ),
                               child: AspectRatio(
                                 aspectRatio: 63 / 88,
                                 child: Stack(
                                   fit: StackFit.expand,
                                   children: [
-                                    ColoredBox(color: c.hl),
+                                    ColoredBox(color: c.sf2),
                                     _thumb(smallCard, opacity),
                                     if (_hoverBack)
                                       Center(
@@ -432,10 +423,7 @@ class _TokenTileState extends State<TokenTile> {
                                           alignment: Alignment.center,
                                           decoration: BoxDecoration(
                                             color: c.sf,
-                                            border: Border.all(color: c.hl),
-                                            borderRadius: BorderRadius.circular(
-                                              6,
-                                            ),
+                                            border: Border.all(color: c.bd),
                                           ),
                                           child: Icon(
                                             ForgeIcons.dfc,
@@ -468,7 +456,7 @@ class _TokenTileState extends State<TokenTile> {
               style: ForgeText.ui(
                 13,
                 color: w.enabled ? c.fg1 : c.fg3,
-                weight: FontWeight.w500,
+                weight: FontWeight.w700,
               ),
             ),
             if (small case final smallCard?)
@@ -489,16 +477,13 @@ class _TokenTileState extends State<TokenTile> {
             if (chip != null)
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                decoration: BoxDecoration(
-                  color: c.prbg,
-                  borderRadius: BorderRadius.circular(4),
-                ),
+                decoration: BoxDecoration(color: c.sf2),
                 child: Text(
                   chip,
                   style: ForgeText.ui(
                     11,
-                    color: c.prt,
-                    weight: FontWeight.w500,
+                    color: c.fg1,
+                    weight: FontWeight.w700,
                   ),
                 ),
               ),
@@ -529,7 +514,10 @@ class _TokenTileState extends State<TokenTile> {
                   onTap: w.onBackAction,
                   child: Text(
                     actionLabel,
-                    style: ForgeText.ui(12, color: c.prt),
+                    style: ForgeText.ui(12, color: c.fg1).copyWith(
+                      decoration: TextDecoration.underline,
+                      decorationColor: c.fg1,
+                    ),
                   ),
                 ),
               ),
@@ -549,14 +537,16 @@ class _TokenTileState extends State<TokenTile> {
         image: widget.thumbnailImage(url),
         fit: BoxFit.cover,
         frameBuilder: (context, child, frame, wasSync) =>
-            frame == null && !wasSync ? const SkeletonBox(radius: 0) : child,
+            frame == null && !wasSync
+            ? const SkeletonBox(radius: ForgeRadius.none)
+            : child,
         errorBuilder: (_, _, _) => const SizedBox.shrink(),
       ),
     );
   }
 }
 
-/// Case 18 × 18 : `pr` + coche blanche 12 cochée, `sf` / `hl` sinon. Posée
+/// Case 18 × 18 ([ForgeCheckboxIndicator] : `fg1` + coche `bg` cochée). Posée
 /// au coin de la tuile : le visuel reste à 6 / 6, la zone de clic couvre
 /// 32 × 32 (FT-029).
 class _Checkbox extends StatelessWidget {
@@ -614,8 +604,7 @@ class _Counter extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: c.sf,
-        border: Border.all(color: c.hl),
-        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: c.bd),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

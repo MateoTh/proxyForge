@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../theme/forge_colors.dart';
+import '../theme/forge_radius.dart';
 import '../theme/forge_text.dart';
 
 /// FT-089 : tuile de carte de l'accueil web (vitrine, mosaïque, décor et
 /// vignettes mobiles). Sans image, ou tant que l'image n'est pas là, ou si
 /// elle échoue : un fond dessiné (dégradé 160° `sf2` → `hl`) avec le nom.
-/// [loading] (mosaïque) : tant que l'image n'est pas là, fond `hl` traversé
+/// [loading] (mosaïque) : tant que l'image n'est pas là, fond `sf2` traversé
 /// d'un reflet (fond seul si les animations sont coupées) ; l'échec garde
 /// le fond dessiné.
 class WebCardTile extends StatelessWidget {
@@ -15,7 +16,7 @@ class WebCardTile extends StatelessWidget {
     required this.name,
     required this.image,
     this.qty = 1,
-    this.radius = 8,
+    this.radius = ForgeRadius.card,
     this.nameSize = 11,
     this.loading = false,
   });
@@ -41,7 +42,7 @@ class WebCardTile extends StatelessWidget {
         position: DecorationPosition.foreground,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(radius),
-          border: Border.all(color: c.hl),
+          border: Border.all(color: c.bd),
         ),
         child: Stack(
           fit: StackFit.expand,
@@ -65,8 +66,8 @@ class WebCardTile extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 5),
                   decoration: BoxDecoration(
                     color: c.sf,
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: c.hl),
+                    borderRadius: BorderRadius.circular(ForgeRadius.pill),
+                    border: Border.all(color: c.bd),
                   ),
                   child: Text(
                     '×$qty',
@@ -119,7 +120,7 @@ class _DrawnTile extends StatelessWidget {
   }
 }
 
-/// Fond `hl` et reflet de 1,6 s ; immobile si les animations sont coupées.
+/// Fond `sf2` et reflet de 1,6 s ; immobile si les animations sont coupées.
 class _LoadingTile extends StatelessWidget {
   const _LoadingTile();
 
@@ -127,10 +128,10 @@ class _LoadingTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
     if (MediaQuery.disableAnimationsOf(context)) {
-      return ColoredBox(color: c.hl);
+      return ColoredBox(color: c.sf2);
     }
     return ColoredBox(
-      color: c.hl,
+      color: c.sf2,
       child: _Shimmer(color: c.shim),
     );
   }

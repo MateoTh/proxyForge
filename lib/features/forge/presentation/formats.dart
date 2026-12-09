@@ -671,7 +671,7 @@ const String cropCancelLabel = 'Annuler';
 const String cropUseLabel = 'Utiliser';
 String cropBackDrop(String cardName) => 'Déposez le verso de $cardName';
 String cropBackNote(String code) =>
-    'Facultatif. Sans verso perso, la 2ᵉ face reste celle de $code.';
+    'Facultatif. Sans verso perso, la 2e face reste celle de $code.';
 
 /// Bouton du cadrage : « Enregistrer et appliquer à 4 » ; sans exemplaire
 /// visé (remplacement d'image), « Enregistrer ».

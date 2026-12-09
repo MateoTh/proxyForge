@@ -4,7 +4,8 @@ import '../theme/forge_colors.dart';
 import '../theme/forge_text.dart';
 
 /// Interrupteur de la maquette Rendu (FT-060, artboard E) : piste 28 × 16
-/// `pr` (actif) ou `bd`, pastille blanche, libellé 13 `fg2` à droite.
+/// `fg1` (actif) ou `bd`, pouce carré `bg` (FT-091 : contrôle, rayon 0),
+/// libellé 13 `fg2` à droite.
 class ForgeSwitch extends StatelessWidget {
   const ForgeSwitch({
     super.key,
@@ -35,24 +36,18 @@ class ForgeSwitch extends StatelessWidget {
               height: 16,
               padding: const EdgeInsets.all(2),
               alignment: value ? Alignment.centerRight : Alignment.centerLeft,
-              decoration: BoxDecoration(
-                color: value ? c.pr : c.bd,
-                borderRadius: BorderRadius.circular(8),
-              ),
+              decoration: BoxDecoration(color: value ? c.fg1 : c.bd),
               child: Container(
                 width: 12,
                 height: 12,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFFFFFFF),
-                  shape: BoxShape.circle,
-                ),
+                decoration: BoxDecoration(color: c.bg),
               ),
             ),
             Flexible(
               child: Text(
                 label,
                 overflow: TextOverflow.ellipsis,
-                style: ForgeText.ui(13, color: c.fg2, weight: FontWeight.w500),
+                style: ForgeText.ui(13, color: c.fg2, weight: FontWeight.w700),
               ),
             ),
           ],

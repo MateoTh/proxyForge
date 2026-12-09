@@ -11,8 +11,9 @@ import 'card_tile.dart';
 
 /// Cadre d'une carte répartie (FT-065, maquette refs/exemplaires I) : ses
 /// groupes côte à côte, puis le nom une seule fois et `11 = 5 + 6`. Bordure
-/// `bd`, fond `sf`, radius 12, débord de 6 px autour des tuiles (8 en bas) ;
-/// contour `pr` quand un de ses groupes est ouvert.
+/// `bd`, fond `sf`, sans arrondi, débord de 6 px autour des tuiles (8 en
+/// bas) ; contour `fg1` de 2 px quand un de ses groupes est ouvert (FT-091 :
+/// l'orange reste sur la tuile ouverte).
 class CardGroupFrame extends StatelessWidget {
   const CardGroupFrame({
     super.key,
@@ -63,9 +64,8 @@ class CardGroupFrame extends StatelessWidget {
           child: DecoratedBox(
             decoration: BoxDecoration(
               color: c.sf,
-              borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: anyOpen ? c.pr : c.bd,
+                color: anyOpen ? c.fg1 : c.bd,
                 width: anyOpen ? 2 : 1,
               ),
             ),
@@ -118,7 +118,7 @@ class CardGroupFrame extends StatelessWidget {
                         style: ForgeText.ui(
                           13,
                           color: c.fg1,
-                          weight: FontWeight.w500,
+                          weight: FontWeight.w700,
                         ),
                       ),
                     ),

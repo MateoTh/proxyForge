@@ -20,8 +20,7 @@ class StepList extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: c.sf,
-        border: Border.all(color: c.hl),
-        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: c.bd),
       ),
       child: Column(
         children: [
@@ -39,21 +38,31 @@ class _StepRow extends StatelessWidget {
   final StepProgress step;
   final bool first;
 
+  /// FT-091 : libellé `prt` en cours, `fg1` fait, `fg4` à venir, `fg3`
+  /// sauté.
+  Color _labelColor(ForgeColors c) => switch (step.status) {
+    StepStatus.active => c.prt,
+    StepStatus.done => c.fg1,
+    StepStatus.todo => c.fg4,
+    StepStatus.skipped => c.fg3,
+  };
+
   @override
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
-    final todo = step.status == StepStatus.todo;
     final active = step.status == StepStatus.active;
+    // FT-091 : l'étape en cours seule porte l'orange ; faite en `ok`, à
+    // venir en `fg4`, sautée en `fg3` avec un tiret.
     final Widget icon = switch (step.status) {
-      StepStatus.done ||
-      StepStatus.skipped => Icon(ForgeIcons.checkCircle, size: 20, color: c.ok),
-      StepStatus.active => SpinningLoader(size: 20, color: c.prt),
-      StepStatus.todo => Icon(ForgeIcons.circle, size: 20, color: c.bd),
+      StepStatus.done => Icon(ForgeIcons.checkCircle, size: 20, color: c.ok),
+      StepStatus.skipped => Icon(ForgeIcons.minus, size: 20, color: c.fg3),
+      StepStatus.active => SpinningLoader(size: 20, color: c.pr),
+      StepStatus.todo => Icon(ForgeIcons.circle, size: 20, color: c.fg4),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
       decoration: BoxDecoration(
-        border: first ? null : Border(top: BorderSide(color: c.hl)),
+        border: first ? null : Border(top: BorderSide(color: c.bd)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -81,8 +90,8 @@ class _StepRow extends StatelessWidget {
                             style:
                                 ForgeText.ui(
                                   14,
-                                  color: c.fg4,
-                                  weight: FontWeight.w500,
+                                  color: c.fg3,
+                                  weight: FontWeight.w700,
                                 ).copyWith(
                                   fontFeatures: const [
                                     FontFeature.tabularFigures(),
@@ -95,8 +104,8 @@ class _StepRow extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                               style: ForgeText.ui(
                                 14,
-                                color: todo ? c.fg4 : c.fg1,
-                                weight: FontWeight.w500,
+                                color: _labelColor(c),
+                                weight: FontWeight.w700,
                               ),
                             ),
                           ),
@@ -114,9 +123,7 @@ class _StepRow extends StatelessWidget {
                   LinearProgressIndicator(
                     value: step.fraction,
                     minHeight: 4,
-                    backgroundColor: c.hl,
-                    color: c.pr,
-                    borderRadius: BorderRadius.circular(9999),
+                    // FT-091 : couleurs et rayon 0 du thème de progression.
                   ),
                 // Sous-ligne « ZIP · 71 fichiers » pendant le PDF (FT-012).
                 if (step.note.isNotEmpty)

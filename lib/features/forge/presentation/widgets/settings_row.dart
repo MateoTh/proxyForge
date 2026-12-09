@@ -80,10 +80,7 @@ class _ScaleSegmented extends StatelessWidget {
     return Container(
       height: 32,
       clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        border: Border.all(color: c.bd),
-        borderRadius: BorderRadius.circular(8),
-      ),
+      decoration: BoxDecoration(border: Border.all(color: c.bd)),
       child: Row(
         children: [
           for (final scale in Scale.values)
@@ -94,7 +91,7 @@ class _ScaleSegmented extends StatelessWidget {
                   horizontal: scale == selected ? 12 : 14,
                 ),
                 decoration: BoxDecoration(
-                  color: scale == selected ? c.prbg : null,
+                  color: scale == selected ? c.fg1 : null,
                   border: scale == Scale.values.first
                       ? null
                       : Border(left: BorderSide(color: c.bd)),
@@ -104,13 +101,13 @@ class _ScaleSegmented extends StatelessWidget {
                   spacing: 6,
                   children: [
                     if (scale == selected)
-                      Icon(ForgeIcons.check, size: 14, color: c.prt),
+                      Icon(ForgeIcons.check, size: 14, color: c.bg),
                     Text(
                       scale.label,
                       style: ForgeText.ui(
                         13,
-                        color: scale == selected ? c.prt : c.fg2,
-                        weight: FontWeight.w500,
+                        color: scale == selected ? c.bg : c.fg3,
+                        weight: FontWeight.w700,
                       ),
                     ),
                   ],
@@ -145,7 +142,6 @@ class _ModelMenu extends StatelessWidget {
       decoration: BoxDecoration(
         color: c.sf,
         border: Border.all(color: c.bd),
-        borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
         spacing: 10,

@@ -2,10 +2,13 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
+import '../../../../forge/presentation/theme/forge_colors.dart';
+
 /// Le ticket thermique tel qu'il sortira (FT-071, maquette rangées 4, 5 et
-/// 10) : papier `#FFFFFF`, ombre légère, image PNG du ticket réel affichée
-/// **sans lissage** ni retouche. [child] remplace l'image (chargement,
-/// échec).
+/// 10) : papier `#FFFFFF`, filet `bd` (FT-091 : l'anneau devient une
+/// bordure, pas d'ombre hors des éléments flottants), image PNG du ticket
+/// réel affichée **sans lissage** ni retouche. [child] remplace l'image
+/// (chargement, échec).
 class TicketPaper extends StatelessWidget {
   const TicketPaper({
     super.key,
@@ -21,7 +24,8 @@ class TicketPaper extends StatelessWidget {
   final double aspectRatio;
   final Widget? child;
 
-  /// Ombre réduite des vignettes de la série.
+  /// Vignette de la série. FT-091 : sans ombre, le rendu est le même que
+  /// le ticket plein ; gardé pour l'API.
   final bool subtle;
 
   @override
@@ -32,41 +36,25 @@ class TicketPaper extends StatelessWidget {
       child: AspectRatio(
         aspectRatio: aspectRatio,
         child: DecoratedBox(
+          position: DecorationPosition.foreground,
           decoration: BoxDecoration(
-            color: Colors.white,
-            boxShadow: subtle
-                ? const [
-                    BoxShadow(color: Color(0x1A191E25), spreadRadius: 1),
-                    BoxShadow(
-                      color: Color(0x1F191E25),
-                      offset: Offset(0, 1),
-                      blurRadius: 3,
-                    ),
-                  ]
-                : const [
-                    BoxShadow(color: Color(0x0F191E25), spreadRadius: 1),
-                    BoxShadow(
-                      color: Color(0x14191E25),
-                      offset: Offset(0, 2),
-                      blurRadius: 4,
-                    ),
-                    BoxShadow(
-                      color: Color(0x1F191E25),
-                      offset: Offset(0, 8),
-                      blurRadius: 20,
-                    ),
-                  ],
+            border: Border.all(color: ForgeColors.of(context).bd),
           ),
-          child:
-              child ??
-              (png == null
-                  ? const SizedBox.expand()
-                  : Image.memory(
-                      png,
-                      fit: BoxFit.fill,
-                      filterQuality: FilterQuality.none,
-                      gaplessPlayback: true,
-                    )),
+          child: ColoredBox(
+            // FT-091 : le ticket thermique est du papier blanc réel
+            // (`#FFFFFF`), distinct du token `paper` de la planche.
+            color: Colors.white,
+            child:
+                child ??
+                (png == null
+                    ? const SizedBox.expand()
+                    : Image.memory(
+                        png,
+                        fit: BoxFit.fill,
+                        filterQuality: FilterQuality.none,
+                        gaplessPlayback: true,
+                      )),
+          ),
         ),
       ),
     );

@@ -7,6 +7,7 @@ import '../../../domain/models/deck_entry.dart';
 import '../../formats.dart';
 import '../../theme/forge_colors.dart';
 import '../../theme/forge_icons.dart';
+import '../../theme/forge_radius.dart';
 import '../../theme/forge_text.dart';
 import '../../widgets/card_tile.dart'
     show DfcBadge, ModifiedDot, ThumbnailImage;
@@ -14,9 +15,10 @@ import '../../widgets/design_tiles.dart' show PersoLabel;
 import '../mobile_keys.dart';
 import '../../widgets/skeleton.dart';
 
-/// Tuile de la grille mobile (maquette rangée 2) : image 63:88 radius 10,
-/// anneau `hl` (ouverte : 2 `bg` + 4 `pr`), badge `×N` haut-droite, coche
-/// « modifiée » haut-gauche, nom 13/500, code mono 12 + point `pr`.
+/// Tuile de la grille mobile (maquette rangée 2) : image 63:88 rayon
+/// `ForgeRadius.card`, filet `bd` 1 px (FT-091 : ouverte dans la feuille,
+/// filet `pr` 2 px — seul orange de la tuile), badge `×N` haut-droite, nom
+/// 13/700, code mono 12 + point « modifiée » `fg1`.
 class MobileCardTile extends StatefulWidget {
   const MobileCardTile({
     super.key,
@@ -76,37 +78,35 @@ class _MobileCardTileState extends State<MobileCardTile> {
         spacing: 6,
         children: [
           Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(10),
-              // CSS : `0 0 0 2px bg, 0 0 0 4px pr` — la première ombre est
-              // au-dessus ; Flutter peint dans l'ordre de la liste.
-              boxShadow: open
-                  ? [
-                      BoxShadow(color: c.pr, spreadRadius: 4),
-                      BoxShadow(color: c.bg, spreadRadius: 2),
-                    ]
-                  : [BoxShadow(color: c.hl, spreadRadius: 1)],
+            // FT-091 : l'anneau devient un filet posé au premier plan (la
+            // mise en page ne bouge pas) — `pr` 2 px pour la carte ouverte
+            // dans la feuille, `bd` 1 px sinon.
+            foregroundDecoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(ForgeRadius.card),
+              border: open
+                  ? Border.all(color: c.pr, width: 2)
+                  : Border.all(color: c.bd),
             ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(ForgeRadius.card),
               child: AspectRatio(
                 aspectRatio: 63 / 88,
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    ColoredBox(color: c.hl),
+                    ColoredBox(color: c.sf2),
                     if (shown case final url?)
                       Image(
                         image: widget.thumbnailImage(url),
                         fit: BoxFit.cover,
                         frameBuilder: (context, child, frame, wasSync) =>
                             frame == null && !wasSync
-                            ? const SkeletonBox(radius: 0)
+                            ? const SkeletonBox(radius: ForgeRadius.none)
                             : child,
                         errorBuilder: (_, _, _) => const SizedBox.shrink(),
                       ),
                     // FT-049 AC-9 : plus de coche sur la tuile modifiée — le
-                    // point `pr` sous l'image suffit ; la coche reste dans la
+                    // point sous l'image suffit ; la coche reste dans la
                     // feuille des impressions.
                     if (card.qty > 1 || widget.grouped)
                       Positioned(top: 8, right: 8, child: _QtyBadge(card.qty)),
@@ -124,14 +124,13 @@ class _MobileCardTileState extends State<MobileCardTile> {
                           decoration: BoxDecoration(
                             color: c.wabg,
                             border: Border.all(color: c.wa),
-                            borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
                             lowResMobileLabel,
                             style: ForgeText.ui(
                               11,
                               color: c.wa,
-                              weight: FontWeight.w600,
+                              weight: FontWeight.w700,
                             ),
                           ),
                         ),
@@ -172,7 +171,7 @@ class _MobileCardTileState extends State<MobileCardTile> {
               card.name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: ForgeText.ui(13, color: c.fg1, weight: FontWeight.w500),
+              style: ForgeText.ui(13, color: c.fg1, weight: FontWeight.w700),
             ),
           Transform.translate(
             offset: const Offset(0, -3),
@@ -208,10 +207,7 @@ class _MobileCardTileState extends State<MobileCardTile> {
                       horizontal: card.fallback ? 4 : 0,
                     ),
                     decoration: card.fallback
-                        ? BoxDecoration(
-                            color: c.wabg,
-                            borderRadius: BorderRadius.circular(4),
-                          )
+                        ? BoxDecoration(color: c.wabg)
                         : null,
                     child: Text(
                       card.fallback ? CardLanguage.en.tag : card.lang.tag,
@@ -229,10 +225,10 @@ class _MobileCardTileState extends State<MobileCardTile> {
                     mainAxisSize: MainAxisSize.min,
                     spacing: 3,
                     children: [
-                      Icon(ForgeIcons.images, size: 13, color: c.prt),
+                      Icon(ForgeIcons.images, size: 13, color: c.fg1),
                       Text(
                         '${widget.designCount}',
-                        style: ForgeText.mono(12, color: c.prt),
+                        style: ForgeText.mono(12, color: c.fg1),
                       ),
                     ],
                   ),
@@ -257,8 +253,8 @@ class _QtyBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
       decoration: BoxDecoration(
         color: c.sf,
-        border: Border.all(color: c.hl),
-        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: c.bd),
+        borderRadius: BorderRadius.circular(ForgeRadius.pill),
       ),
       child: Text(
         '×$qty',
@@ -268,8 +264,9 @@ class _QtyBadge extends StatelessWidget {
   }
 }
 
-/// Coche 24 × 24 radius 7 `pr` : carte modifiée (grille) ou impression
-/// courante (feuille).
+/// Coche 24 × 24 (FT-091 : encre, rayon 0 — un choix n'est pas orange) :
+/// fond `fg1`, coche `bg` ; impression courante (feuille), dos choisi,
+/// jeton choisi.
 class CheckBadge extends StatelessWidget {
   const CheckBadge({super.key});
 
@@ -280,18 +277,16 @@ class CheckBadge extends StatelessWidget {
       width: 24,
       height: 24,
       alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: c.pr,
-        borderRadius: BorderRadius.circular(7),
-      ),
-      child: const Icon(ForgeIcons.check, size: 14, color: Colors.white),
+      decoration: BoxDecoration(color: c.fg1),
+      child: Icon(ForgeIcons.check, size: 14, color: c.bg),
     );
   }
 }
 
 /// Cadre d'une carte répartie sur mobile (FT-065, maquette H2) : pleine
 /// largeur de la grille, groupes côte à côte (gap 14), nom une fois et
-/// `11 = 5 + 6` ; radius 14, débord 6 (8 en bas), contour `pr` si ouvert.
+/// `11 = 5 + 6` ; rayon 0 (FT-091), débord 6 (8 en bas), contour `pr` 2 px
+/// si une de ses cartes est ouverte dans la feuille, `bd` sinon.
 class MobileCardGroupFrame extends StatelessWidget {
   const MobileCardGroupFrame({
     super.key,
@@ -322,7 +317,6 @@ class MobileCardGroupFrame extends StatelessWidget {
           child: DecoratedBox(
             decoration: BoxDecoration(
               color: c.sf,
-              borderRadius: BorderRadius.circular(14),
               border: Border.all(
                 color: anyOpen ? c.pr : c.bd,
                 width: anyOpen ? 2 : 1,
@@ -364,7 +358,7 @@ class MobileCardGroupFrame extends StatelessWidget {
                       style: ForgeText.ui(
                         13,
                         color: c.fg1,
-                        weight: FontWeight.w500,
+                        weight: FontWeight.w700,
                       ),
                     ),
                   ),

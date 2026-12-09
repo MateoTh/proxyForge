@@ -5,8 +5,8 @@ import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
 
 /// Loupe ⤢ de la tuile et de la bande (FT-084, maquette H) : 28 × 28,
-/// radius 6, icône 14. Repos `sf` / `hl` / `fg1` avec ombre légère ;
-/// survol `pr`, icône blanche ; pressé : ombre interne, échelle 0,94.
+/// carré, icône 14. Repos `sf` / `bd` / `fg1`, sans ombre (FT-091) ;
+/// survol à l'encre `fg1`, icône `bg` ; pressé : ombre interne, échelle 0,94.
 /// Sans infobulle ; hors de l'ordre de tabulation.
 class ZoomButton extends StatefulWidget {
   const ZoomButton({
@@ -52,25 +52,17 @@ class _ZoomButtonState extends State<ZoomButton> {
               height: 28,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: active ? c.pr : c.sf,
-                border: Border.all(color: active ? c.pr : c.hl),
-                borderRadius: BorderRadius.circular(6),
-                boxShadow: [
-                  if (!_pressed)
-                    BoxShadow(
-                      color: Color(_hover ? 0x40191E25 : 0x2E191E25),
-                      blurRadius: _hover ? 6 : 3,
-                      offset: Offset(0, _hover ? 2 : 1),
-                    ),
-                ],
+                color: active ? c.fg1 : c.sf,
+                border: Border.all(color: active ? c.fg1 : c.bd),
               ),
               // Ombre interne `inset 0 1 3 rgba(0,0,0,.35)`, peinte par-dessus
               // le fond (une ombre de `decoration` passerait dessous).
               foregroundDecoration: _pressed
-                  ? BoxDecoration(
-                      borderRadius: BorderRadius.circular(6),
-                      boxShadow: const [
+                  ? const BoxDecoration(
+                      boxShadow: [
                         BoxShadow(
+                          // FT-091 : voile noir à 35 % posé sur le bouton,
+                          // au-dessus de l'image (liste B), pas un token.
                           color: Color(0x59000000),
                           blurRadius: 3,
                           offset: Offset(0, 1),
@@ -82,7 +74,7 @@ class _ZoomButtonState extends State<ZoomButton> {
               child: Icon(
                 ForgeIcons.max,
                 size: 14,
-                color: active ? Colors.white : c.fg1,
+                color: active ? c.bg : c.fg1,
               ),
             ),
           ),

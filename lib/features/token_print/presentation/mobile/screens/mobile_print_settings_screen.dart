@@ -44,7 +44,7 @@ class MobilePrintSettingsScreen extends StatelessWidget {
             style: ForgeText.ui(
               13,
               color: c.fg3,
-              weight: FontWeight.w600,
+              weight: FontWeight.w700,
             ).copyWith(letterSpacing: 0.05 * 13),
           ),
         ),
@@ -53,8 +53,7 @@ class MobilePrintSettingsScreen extends StatelessWidget {
     );
     BoxDecoration group() => BoxDecoration(
       color: c.sf,
-      border: Border.all(color: c.hl),
-      borderRadius: BorderRadius.circular(12),
+      border: Border.all(color: c.bd),
     );
     return Column(
       children: [
@@ -71,7 +70,7 @@ class MobilePrintSettingsScreen extends StatelessWidget {
                     key: TokenPrintKeys.settingsBack,
                     onPressed: onBack,
                     padding: EdgeInsets.zero,
-                    icon: Icon(Icons.chevron_left, size: 26, color: c.prt),
+                    icon: Icon(Icons.chevron_left, size: 26, color: c.fg1),
                   ),
                 ),
                 Expanded(
@@ -81,7 +80,7 @@ class MobilePrintSettingsScreen extends StatelessWidget {
                     style: ForgeText.ui(
                       17,
                       color: c.fg1,
-                      weight: FontWeight.w600,
+                      weight: FontWeight.w700,
                     ).copyWith(letterSpacing: -0.02 * 17),
                   ),
                 ),
@@ -100,7 +99,6 @@ class MobilePrintSettingsScreen extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: c.sf,
                     border: Border.all(color: c.bd),
-                    borderRadius: BorderRadius.circular(10),
                   ),
                   child: Row(
                     children: [
@@ -154,8 +152,8 @@ class MobilePrintSettingsScreen extends StatelessWidget {
                                     choosePrinterLabel,
                                     style: ForgeText.ui(
                                       14,
-                                      color: c.prt,
-                                      weight: FontWeight.w500,
+                                      color: c.fg1,
+                                      weight: FontWeight.w700,
                                     ),
                                   ),
                                   Icon(
@@ -234,7 +232,7 @@ class MobilePrintSettingsScreen extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            Divider(height: 1, thickness: 1, color: c.hl),
+                            Divider(height: 1, thickness: 1, color: c.bd),
                             InkWell(
                               key: TokenPrintKeys.forgetPrinter,
                               onTap: onForget,
@@ -325,7 +323,7 @@ class _DensityOption extends StatelessWidget {
       onTap: onTap,
       child: Container(
         decoration: BoxDecoration(
-          color: selected ? c.prbg : null,
+          color: selected ? c.fg1 : null,
           border: index == 0 ? null : Border(left: BorderSide(color: c.bd)),
         ),
         alignment: Alignment.center,
@@ -333,13 +331,13 @@ class _DensityOption extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           spacing: 6,
           children: [
-            if (selected) Icon(Icons.check, size: 16, color: c.prt),
+            if (selected) Icon(Icons.check, size: 16, color: c.bg),
             Text(
               densityLabel(index),
               style: ForgeText.ui(
                 14,
-                color: selected ? c.prt : c.fg2,
-                weight: FontWeight.w500,
+                color: selected ? c.bg : c.fg3,
+                weight: FontWeight.w700,
               ),
             ),
           ],

@@ -6,14 +6,15 @@ import '../theme/forge_icons.dart';
 import '../theme/forge_text.dart';
 import 'web_formats.dart';
 
-/// Pastille numérotée des étapes (28 `prbg`, chiffre mono `prt`).
+/// Numéro des étapes : FT-091, un carré d'encre de 28 (`fg1`, chiffre mono
+/// `bg`), sans arrondi.
 class WebStepNumber extends StatelessWidget {
   const WebStepNumber(this.n, {super.key, this.size = 28, this.muted = false});
 
   final int n;
   final double size;
 
-  /// Étape à venir du fil (pastille `hl`, chiffre `fg2`).
+  /// Étape à venir du fil (carré `sf2`, chiffre `fg3`).
   final bool muted;
 
   @override
@@ -23,16 +24,13 @@ class WebStepNumber extends StatelessWidget {
       width: size,
       height: size,
       alignment: Alignment.center,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: muted ? c.hl : c.prbg,
-      ),
+      decoration: BoxDecoration(color: muted ? c.sf2 : c.fg1),
       child: Text(
         '$n',
         style: ForgeText.mono(
           size >= 28 ? 13 : 11,
-          color: muted ? c.fg2 : c.prt,
-          weight: FontWeight.w600,
+          color: muted ? c.fg3 : c.bg,
+          weight: FontWeight.w500,
           height: 1,
         ),
       ),
@@ -75,7 +73,7 @@ class WebStepItem extends StatelessWidget {
                 style: ForgeText.ui(
                   large ? 15 : 14,
                   color: c.fg1,
-                  weight: FontWeight.w600,
+                  weight: FontWeight.w700,
                 ),
               ),
               Text(
@@ -119,8 +117,7 @@ class WebSteps extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           decoration: BoxDecoration(
             color: c.sf,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: c.hl),
+            border: Border.all(color: c.bd),
           ),
           child: WebStepItem(n: i + 1, title: title, text: text),
         ),
@@ -175,7 +172,7 @@ class WebStepTrail extends StatelessWidget {
             Text.rich(
               TextSpan(
                 text: '$webTrailChoose ',
-                style: ForgeText.ui(13, color: c.fg1, weight: FontWeight.w500),
+                style: ForgeText.ui(13, color: c.fg1, weight: FontWeight.w700),
                 children: [
                   TextSpan(
                     text: webTrailOptional,

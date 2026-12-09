@@ -105,7 +105,7 @@ class MobileTokensScreen extends StatelessWidget {
                           style: ForgeText.ui(
                             13,
                             color: c.fg3,
-                            weight: FontWeight.w600,
+                            weight: FontWeight.w700,
                           ).copyWith(letterSpacing: 0.05 * 13),
                         ),
                         GestureDetector(
@@ -120,8 +120,8 @@ class MobileTokensScreen extends StatelessWidget {
                                   : tokenCheckAllLabel,
                               style: ForgeText.ui(
                                 13,
-                                color: c.prt,
-                                weight: FontWeight.w500,
+                                color: c.fg1,
+                                weight: FontWeight.w700,
                               ),
                             ),
                           ),
@@ -238,11 +238,9 @@ class _Header extends StatelessWidget {
                 onPressed: onBack,
                 padding: EdgeInsets.zero,
                 style: IconButton.styleFrom(
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
+                  shape: const RoundedRectangleBorder(),
                 ),
-                icon: Icon(Icons.chevron_left, size: 26, color: c.prt),
+                icon: Icon(Icons.chevron_left, size: 26, color: c.fg1),
               ),
             ),
             Text(
@@ -250,7 +248,7 @@ class _Header extends StatelessWidget {
               style: ForgeText.ui(
                 17,
                 color: c.fg1,
-                weight: FontWeight.w600,
+                weight: FontWeight.w700,
               ).copyWith(letterSpacing: -0.02 * 17),
             ),
             const Spacer(),

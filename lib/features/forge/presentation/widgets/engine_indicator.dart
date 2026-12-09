@@ -44,9 +44,9 @@ class EngineIndicator extends StatelessWidget {
               onTap: onContinueWithout,
               child: Text(
                 'Continuer sans upscale',
-                style: ForgeText.ui(13, color: c.prt).copyWith(
+                style: ForgeText.ui(13, color: c.fg1).copyWith(
                   decoration: TextDecoration.underline,
-                  decorationColor: c.prt,
+                  decorationColor: c.fg1,
                 ),
               ),
             ),

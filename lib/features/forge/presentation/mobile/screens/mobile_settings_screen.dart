@@ -87,11 +87,9 @@ class _MobileSettingsScreenState extends State<MobileSettingsScreen> {
                     onPressed: widget.onBack,
                     padding: EdgeInsets.zero,
                     style: IconButton.styleFrom(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
+                      shape: const RoundedRectangleBorder(),
                     ),
-                    icon: Icon(Icons.chevron_left, size: 26, color: c.prt),
+                    icon: Icon(Icons.chevron_left, size: 26, color: c.fg1),
                   ),
                 ),
                 Text(
@@ -99,7 +97,7 @@ class _MobileSettingsScreenState extends State<MobileSettingsScreen> {
                   style: ForgeText.ui(
                     17,
                     color: c.fg1,
-                    weight: FontWeight.w600,
+                    weight: FontWeight.w700,
                   ).copyWith(letterSpacing: -0.02 * 17),
                 ),
               ],
@@ -456,8 +454,7 @@ class _MobileSettingsScreenState extends State<MobileSettingsScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
               color: c.sf,
-              border: Border.all(color: c.hl),
-              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: c.bd),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -495,7 +492,7 @@ class _MobileSettingsScreenState extends State<MobileSettingsScreen> {
   }
 }
 
-/// Titre de groupe 13/600 `fg3` capitales, `gap 8`.
+/// Titre de groupe 13/700 `fg3` capitales, `gap 8`.
 class _Group extends StatelessWidget {
   const _Group({required this.title, required this.children});
 
@@ -516,7 +513,7 @@ class _Group extends StatelessWidget {
             style: ForgeText.ui(
               13,
               color: c.fg3,
-              weight: FontWeight.w600,
+              weight: FontWeight.w700,
             ).copyWith(letterSpacing: 0.05 * 13),
           ),
         ),

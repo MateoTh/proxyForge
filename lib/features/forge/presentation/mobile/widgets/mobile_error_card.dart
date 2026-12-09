@@ -10,7 +10,7 @@ import '../mobile_keys.dart';
 import 'mobile_buttons.dart';
 
 /// Carte d'erreur bloquante mobile (maquette rangée 6) : `padding 16`, `gap
-/// 14`, bordure `er`, fond `erbg`, radius 12 ; titre 15/600, corps 13.5 ;
+/// 14`, bordure `er`, fond `erbg`, rayon 0 ; titre 15/700, corps 13.5 ;
 /// « Réessayer » (si la cause le permet) et « Modifier la decklist » à
 /// parts égales, 44 px.
 class MobileErrorCard extends StatelessWidget {
@@ -33,7 +33,6 @@ class MobileErrorCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: c.erbg,
         border: Border.all(color: c.er),
-        borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -57,7 +56,7 @@ class MobileErrorCard extends StatelessWidget {
                       style: ForgeText.ui(
                         15,
                         color: c.fg1,
-                        weight: FontWeight.w600,
+                        weight: FontWeight.w700,
                       ),
                     ),
                     Text(
@@ -78,9 +77,7 @@ class MobileErrorCard extends StatelessWidget {
                     key: MobileKeys.retryButton,
                     label: retryLabel,
                     height: 44,
-                    radius: 10,
                     fontSize: 14,
-                    weight: FontWeight.w500,
                     onPressed: onRetry,
                   ),
                 ),

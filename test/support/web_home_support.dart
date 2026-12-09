@@ -7,14 +7,14 @@ import 'package:flutter/services.dart';
 
 import 'images.dart';
 
-/// Polices embarquées (FT-089 : les contrôles de mise en page n'ont de sens
-/// qu'avec les vraies métriques). Inter sous son nom ; JetBrains Mono sous
-/// « Menlo », la famille mono de `ForgeText` hors web (`forgeMonoFamilyFor`).
+/// Polices embarquées (FT-089, FT-091 : les contrôles de mise en page n'ont
+/// de sens qu'avec les vraies métriques). Archivo, Martian Mono et Big
+/// Shoulders Display, sous leur nom, comme dans `pubspec.yaml`.
 Future<void> loadBundledFonts() async {
   for (final (family, file) in [
-    ('Inter', 'assets/fonts/Inter-Variable.ttf'),
-    ('Menlo', 'assets/fonts/JetBrainsMono-Variable.ttf'),
-    ('JetBrains Mono', 'assets/fonts/JetBrainsMono-Variable.ttf'),
+    ('Archivo', 'assets/fonts/Archivo-Variable.ttf'),
+    ('Martian Mono', 'assets/fonts/MartianMono-Variable.ttf'),
+    ('Big Shoulders Display', 'assets/fonts/BigShouldersDisplay-Variable.ttf'),
   ]) {
     final bytes = File(file).readAsBytesSync();
     await (FontLoader(

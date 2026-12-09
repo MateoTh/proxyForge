@@ -4,7 +4,8 @@ import 'package:flutter/foundation.dart';
 typedef AssetLoader = Future<String> Function(String assetPath);
 
 /// Licences des composants tiers **embarqués** dans le bundle (FT-036) :
-/// upscayl-bin (AGPL-3.0), modèles Real-ESRGAN (BSD-3) et le NOTICE proxyforge.
+/// upscayl-bin (AGPL-3.0), modèles Real-ESRGAN (BSD-3), le NOTICE proxyforge
+/// et les polices OFL (FT-091).
 /// Enregistrées dans `LicenseRegistry` pour apparaître dans `showLicensePage`,
 /// aux côtés des licences des paquets Flutter/Dart (déjà agrégées par Flutter).
 ///
@@ -19,4 +20,14 @@ Stream<LicenseEntry> proxyforgeLicenses(AssetLoader load) async* {
   yield LicenseEntryWithLineBreaks([
     'proxyforge',
   ], await load('assets/licenses/NOTICE.txt'));
+  // FT-091 : polices embarquées (SIL Open Font License 1.1).
+  for (final (name, file) in [
+    ('Archivo', 'OFL-Archivo.txt'),
+    ('Martian Mono', 'OFL-MartianMono.txt'),
+    ('Big Shoulders Display', 'OFL-BigShoulders.txt'),
+  ]) {
+    yield LicenseEntryWithLineBreaks([
+      '$name (OFL-1.1)',
+    ], await load('assets/fonts/$file'));
+  }
 }

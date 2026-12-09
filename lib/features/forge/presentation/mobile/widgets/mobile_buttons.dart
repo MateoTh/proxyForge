@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../../theme/forge_colors.dart';
+import '../../theme/forge_radius.dart';
 import '../../theme/forge_text.dart';
 
-/// Bouton primaire mobile (maquette rangée 10) : fond `pr`, texte blanc,
-/// 48 px / radius 12 / 16-600 par défaut ; variante 44 / radius 10 / 14-500
-/// dans la carte d'erreur. Désactivé : fond `hl`, texte `fg4`.
+/// Bouton principal mobile (maquette rangée 10 ; FT-091 : seule action à
+/// porter l'orange) : fond `pr`, texte `onAccent`, 48 px / rayon 0 / 16-700
+/// par défaut ; variante 44 / 14 dans la carte d'erreur. Désactivé : fond
+/// `sf2`, texte `fg3`, opacité 0,6.
 class MobilePrimaryButton extends StatelessWidget {
   const MobilePrimaryButton({
     super.key,
@@ -13,9 +15,9 @@ class MobilePrimaryButton extends StatelessWidget {
     required this.onPressed,
     this.icon,
     this.height = 48,
-    this.radius = 12,
+    this.radius = ForgeRadius.none,
     this.fontSize = 16,
-    this.weight = FontWeight.w600,
+    this.weight = FontWeight.w700,
   });
 
   final String label;
@@ -31,16 +33,14 @@ class MobilePrimaryButton extends StatelessWidget {
     final c = ForgeColors.of(context);
     final style = ButtonStyle(
       backgroundColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.disabled) ? c.hl : c.pr,
+        (s) => s.contains(WidgetState.disabled) ? c.sf2 : c.pr,
       ),
       foregroundColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.disabled) ? c.fg4 : Colors.white,
+        (s) => s.contains(WidgetState.disabled) ? c.fg3 : c.onAccent,
       ),
-      overlayColor: WidgetStateProperty.all(
-        Colors.white.withValues(alpha: .08),
-      ),
+      overlayColor: WidgetStateProperty.all(c.onAccent.withValues(alpha: .08)),
       textStyle: WidgetStateProperty.all(
-        ForgeText.ui(fontSize, color: Colors.white, weight: weight),
+        ForgeText.ui(fontSize, color: c.onAccent, weight: weight),
       ),
       padding: WidgetStateProperty.all(
         const EdgeInsets.symmetric(horizontal: 16),
@@ -54,24 +54,22 @@ class MobilePrimaryButton extends StatelessWidget {
       elevation: WidgetStateProperty.all(0),
     );
     final icon = this.icon;
-    if (icon == null) {
-      return FilledButton(
-        style: style,
-        onPressed: onPressed,
-        child: Text(label),
-      );
-    }
-    return FilledButton.icon(
-      style: style,
-      onPressed: onPressed,
-      icon: Icon(icon),
-      label: Text(label),
+    return Opacity(
+      opacity: onPressed == null ? .6 : 1,
+      child: icon == null
+          ? FilledButton(style: style, onPressed: onPressed, child: Text(label))
+          : FilledButton.icon(
+              style: style,
+              onPressed: onPressed,
+              icon: Icon(icon),
+              label: Text(label),
+            ),
     );
   }
 }
 
-/// Bouton secondaire mobile : bordure `bd`, fond `sf`, texte `fg1` 14/500,
-/// 44 px / radius 10 par défaut (40 px dans le bandeau de progression).
+/// Bouton secondaire mobile : filet `bd`, fond `sf`, texte `fg1` 14/700,
+/// 44 px / rayon 0 par défaut (40 px dans le bandeau de progression).
 class MobileSecondaryButton extends StatelessWidget {
   const MobileSecondaryButton({
     super.key,
@@ -80,7 +78,7 @@ class MobileSecondaryButton extends StatelessWidget {
     this.icon,
     this.height = 44,
     this.horizontalPadding = 14,
-    this.radius = 10,
+    this.radius = ForgeRadius.none,
     this.fontSize = 14,
     this.singleLine = false,
   });
@@ -91,7 +89,7 @@ class MobileSecondaryButton extends StatelessWidget {
   final double height;
   final double horizontalPadding;
 
-  /// 10 (carte d'erreur, bandeau) ; 12 dans le pied de Terminé (maquette).
+  /// FT-091 : 0 partout (contrôle).
   final double radius;
 
   /// FT-089 : 15 sur le pied de l'accueil web.
@@ -114,12 +112,9 @@ class MobileSecondaryButton extends StatelessWidget {
         (s) => s.contains(WidgetState.disabled) ? c.fg4 : c.fg1,
       ),
       overlayColor: WidgetStateProperty.all(c.hl.withValues(alpha: .5)),
-      side: WidgetStateProperty.resolveWith(
-        (s) =>
-            BorderSide(color: s.contains(WidgetState.disabled) ? c.hl : c.bd),
-      ),
+      side: WidgetStateProperty.all(BorderSide(color: c.bd)),
       textStyle: WidgetStateProperty.all(
-        ForgeText.ui(fontSize, color: c.fg1, weight: FontWeight.w500),
+        ForgeText.ui(fontSize, color: c.fg1, weight: FontWeight.w700),
       ),
       padding: WidgetStateProperty.all(
         EdgeInsets.symmetric(horizontal: horizontalPadding),
@@ -137,7 +132,9 @@ class MobileSecondaryButton extends StatelessWidget {
             fit: BoxFit.scaleDown,
             child: Text(label, maxLines: 1, softWrap: false),
           )
-        : Text(label);
+        // FT-091 : Archivo 700 est plus large qu'Inter 500 ; un libellé qui
+        // passe sur deux lignes reste centré dans le bouton.
+        : Text(label, textAlign: TextAlign.center);
     if (icon == null) {
       return OutlinedButton(style: style, onPressed: onPressed, child: text);
     }
@@ -150,8 +147,8 @@ class MobileSecondaryButton extends StatelessWidget {
   }
 }
 
-/// Chip d'action (« Coller ») : 32 px, `padding 0 12`, radius 8, fond `prbg`,
-/// texte / icône `prt` 13/500, icône 14.
+/// Chip d'action (« Coller ») : 32 px, `padding 0 12`, rayon 0 ; FT-091, pas
+/// l'action principale : fond `sf2`, texte / icône `fg1` 13/700, icône 14.
 class MobileChipButton extends StatelessWidget {
   const MobileChipButton({
     super.key,
@@ -168,12 +165,12 @@ class MobileChipButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
     final style = ButtonStyle(
-      backgroundColor: WidgetStateProperty.all(c.prbg),
-      foregroundColor: WidgetStateProperty.all(c.prt),
-      iconColor: WidgetStateProperty.all(c.prt),
-      overlayColor: WidgetStateProperty.all(c.pr.withValues(alpha: .12)),
+      backgroundColor: WidgetStateProperty.all(c.sf2),
+      foregroundColor: WidgetStateProperty.all(c.fg1),
+      iconColor: WidgetStateProperty.all(c.fg1),
+      overlayColor: WidgetStateProperty.all(c.hl.withValues(alpha: .6)),
       textStyle: WidgetStateProperty.all(
-        ForgeText.ui(13, color: c.prt, weight: FontWeight.w500),
+        ForgeText.ui(13, color: c.fg1, weight: FontWeight.w700),
       ),
       padding: WidgetStateProperty.all(
         const EdgeInsets.symmetric(horizontal: 12),
@@ -181,9 +178,7 @@ class MobileChipButton extends StatelessWidget {
       minimumSize: WidgetStateProperty.all(const Size(0, 32)),
       fixedSize: WidgetStateProperty.all(const Size.fromHeight(32)),
       tapTargetSize: MaterialTapTargetSize.padded,
-      shape: WidgetStateProperty.all(
-        RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-      ),
+      shape: WidgetStateProperty.all(const RoundedRectangleBorder()),
       iconSize: WidgetStateProperty.all(14),
     );
     final icon = this.icon;

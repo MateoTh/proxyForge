@@ -7,7 +7,8 @@ import '../token_print_formats.dart';
 import '../token_print_keys.dart';
 
 /// Message centré de la recherche (FT-071, maquette 3e / 3f) : pastille 56
-/// `hl`, titre 16/600, texte 14 `fg3`, « Réessayer » éventuel.
+/// carrée `sf2`, titre 16/700, texte 14 `fg3`, « Réessayer » éventuel (FT-091 :
+/// à l'encre, seul « Imprimer » porte l'orange).
 class TokenSearchMessage extends StatelessWidget {
   const TokenSearchMessage({
     super.key,
@@ -36,13 +37,13 @@ class TokenSearchMessage extends StatelessWidget {
             Container(
               width: 56,
               height: 56,
-              decoration: BoxDecoration(color: c.hl, shape: BoxShape.circle),
+              decoration: BoxDecoration(color: c.sf2),
               child: Icon(icon, size: 28, color: c.fg3),
             ),
             Text(
               title,
               textAlign: TextAlign.center,
-              style: ForgeText.ui(16, color: c.fg1, weight: FontWeight.w600),
+              style: ForgeText.ui(16, color: c.fg1, weight: FontWeight.w700),
             ),
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 280),
@@ -55,14 +56,14 @@ class TokenSearchMessage extends StatelessWidget {
             if (retry != null)
               Padding(
                 padding: const EdgeInsets.only(top: 4),
-                child: MobilePrimaryButton(
+                child: MobileSecondaryButton(
                   key: TokenPrintKeys.searchRetry,
                   label: retryLabel,
                   icon: Icons.refresh,
                   onPressed: retry,
                   height: 44,
+                  horizontalPadding: 16,
                   fontSize: 15,
-                  weight: FontWeight.w500,
                 ),
               ),
           ],
