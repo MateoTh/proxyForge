@@ -12,7 +12,7 @@ updated: 2026-12-09
 started: 2026-12-09
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P3
 ---
 
 # FT-096 — Recomposition Forge, lot 3 : écran En cours desktop
@@ -321,6 +321,29 @@ La maquette ne dessine que deux instants (téléchargement à 11 / 19, upscale �
    le bandeau de résumé) ; il reste dans les Réglages.
 7. **Images upscalées** : relevées sur le disque, donc la grille peut
    suivre le compteur avec une image de retard pendant un instant.
+
+## Preuve du rouge (P3, 2026-12-09)
+
+Trois fichiers neufs, 46 tests : `forge_run_images_test.dart` (5),
+`forge_run_progress_test.dart` (9), `running_view_test.dart` (32). Avant le
+code, aucun ne compile — l'API de la spec n'existe pas encore :
+
+```text
+$ flutter test test/features/forge/domain/forge_run_images_test.dart \
+    test/features/forge/presentation/cubit/forge_run_progress_test.dart \
+    test/features/forge/presentation/running_view_test.dart
+Error: Method not found: 'RunProgress'.
+Error: No named parameter with the name 'run'.
+Error: Method not found: 'RunImage'.
+Error: Undefined name 'RunningView'.
+Error: Undefined name 'RunTileView'.
+Error: Undefined name 'RunTileLook'.
+Error: Method not found: 'fitRunGrid'.
+Error: Member not found: 'ForgeKeys.runStep'.
+Error: Member not found: 'runBar'.
+Error: Member not found: 'runLeft'.
+Error: The Dart compiler exited unexpectedly.
+```
 
 ## Journal de pivot
 
