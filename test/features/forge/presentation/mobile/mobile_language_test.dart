@@ -141,7 +141,8 @@ void main() {
       tester,
     ) async {
       final cubit = await _pump(tester, _state(settingsOpen: true));
-      expect(find.text('Langue préférée'), findsOneWidget);
+      // FT-103 (MB12) : la ligne s'appelle « Langue des cartes ».
+      expect(find.text('Langue des cartes'), findsOneWidget);
       expect(find.text('Français'), findsOneWidget);
       await tester.tap(find.byKey(MobileKeys.rowLanguage));
       await _settle(tester);

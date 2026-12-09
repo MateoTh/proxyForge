@@ -1,9 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:proxyforge/features/forge/domain/models/card_language.dart';
 import 'package:proxyforge/features/forge/domain/models/cache_stats.dart';
-import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/decklist_parse_result.dart';
-import 'package:proxyforge/features/forge/domain/models/related_part.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/print_plan.dart';
 import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
@@ -63,10 +61,6 @@ void main() {
       );
       expect(backRowValue(base), 'Sans image de dos');
     });
-
-    test('AC-2 - tokens row is the fixed « Détection auto »', () {
-      expect(tokensRowValue, 'Détection auto');
-    });
   });
 
   test('AC-1 - the upscale note is the frozen mobile copy', () {
@@ -96,11 +90,6 @@ void main() {
         ),
         '64 cartes · 71 exemplaires · Français 34 / 83',
       );
-    });
-
-    test('AC-6 - forgeCountLabel (écran Jetons)', () {
-      expect(forgeCountLabel(71), 'Forger 71 cartes');
-      expect(forgeCountLabel(1), 'Forger 1 carte');
     });
 
     test('AC-6 - mobilePreviewFooter with and without modifications', () {
@@ -273,79 +262,6 @@ void main() {
       );
     });
 
-    test('AC-8 (FT-048) - detectedCountLabel', () {
-      expect(detectedCountLabel(5), '5 détectés');
-      expect(detectedCountLabel(1), '1 détecté');
-      expect(detectedCountLabel(0), '0 détecté');
-    });
-
-    test('AC-8 (FT-048) - forgeTokensLabel', () {
-      expect(forgeTokensLabel(71, 12), 'Forger 71 cartes + 12 jetons');
-      expect(forgeTokensLabel(71, 1), 'Forger 71 cartes + 1 jeton');
-      expect(forgeTokensLabel(71, 0), 'Forger 71 cartes');
-      expect(forgeTokensLabel(1, 0), 'Forger 1 carte');
-    });
-
-    test('AC-8 (FT-048) - tokensRowValueFor follows the // Jetons section', () {
-      expect(tokensRowValueFor(null), 'Détection auto');
-      expect(tokensRowValueFor('1 Sol Ring (C21) 263'), 'Détection auto');
-      expect(
-        tokensRowValueFor(
-          '1 Sol Ring (C21) 263\n\n// Jetons\n1 Treasure (TAFR) 15',
-        ),
-        'Depuis la decklist',
-      );
-    });
-
-    test('AC-8 (FT-048) - creatorsLabel: creators, kind, then code', () {
-      const kambal = CardKey('otj-211');
-      const bolt = CardKey('sta-42');
-      const treasureKey = CardKey('tafr-15');
-      const emblemKey = CardKey('tmom-1');
-      const foodKey = CardKey('tmid-3');
-      PreviewCard card(CardKey key, String name, String set, String number) =>
-          PreviewCard(
-            key: key,
-            originalKey: key,
-            name: name,
-            set: set,
-            number: number,
-            qty: 1,
-            dfc: false,
-          );
-      final treasure = PreviewToken(
-        card: card(treasureKey, 'Treasure', 'tafr', '15'),
-        kind: CardKind.token,
-        enabled: true,
-        creators: {kambal, bolt},
-      );
-      final emblem = PreviewToken(
-        card: card(emblemKey, 'Emblem', 'tmom', '1'),
-        kind: CardKind.emblem,
-        enabled: true,
-      );
-      final food = PreviewToken(
-        card: card(foodKey, 'Food', 'tmid', '3'),
-        kind: CardKind.token,
-        enabled: false,
-      );
-      final preview = PreviewState(
-        summary: const RunSummary(lineCount: 2, cardCount: 5),
-        cards: [
-          card(kambal, 'Kambal, Profiteering Mayor', 'otj', '211'),
-          card(bolt, 'Lightning Bolt', 'sta', '42'),
-        ],
-        tokens: [treasure, emblem, food],
-      );
-
-      expect(
-        creatorsLabel(preview, treasure),
-        'Kambal, Profiteering Mayor · Lightning Bolt',
-      );
-      expect(creatorsLabel(preview, emblem), 'Emblème');
-      expect(creatorsLabel(preview, food), 'TMID 3');
-    });
-
     test('AC-7 - cacheSummary', () {
       expect(
         cacheSummary(
@@ -358,54 +274,6 @@ void main() {
         '${formatBytes(0)} · 1 image',
       );
       expect(cacheSummary(null), 'Inconnu');
-    });
-  });
-
-  group('FT-049 AC-8 — tokenBackLabel', () {
-    const treasureKey = CardKey('tafr-15');
-    const foodKey = CardKey('tmid-3');
-    const coinKey = CardKey('tdfc-1');
-    PreviewToken token(CardKey key, String name, {bool dfc = false}) =>
-        PreviewToken(
-          card: PreviewCard(
-            key: key,
-            originalKey: key,
-            name: name,
-            set: key.value.split('-').first,
-            number: key.value.split('-').last,
-            qty: 1,
-            dfc: dfc,
-          ),
-          kind: CardKind.token,
-          enabled: true,
-        );
-    final treasure = token(treasureKey, 'Treasure');
-    final food = token(foodKey, 'Food');
-    final coin = token(coinKey, 'Coin', dfc: true);
-
-    test('AC-8 - no back → « Ajouter un dos »', () {
-      final p = PreviewState(
-        summary: const RunSummary(lineCount: 1, cardCount: 1),
-        tokens: [treasure],
-      );
-      expect(tokenBackLabel(p, treasure), 'Ajouter un dos');
-    });
-
-    test('AC-8 - pinned back → « Dos : Food »', () {
-      final p = PreviewState(
-        summary: const RunSummary(lineCount: 1, cardCount: 1),
-        tokens: [treasure, food],
-        tokenPins: {treasureKey: foodKey},
-      );
-      expect(tokenBackLabel(p, treasure), 'Dos : Food');
-    });
-
-    test('AC-8 - double-faced token → « Déjà recto-verso »', () {
-      final p = PreviewState(
-        summary: const RunSummary(lineCount: 1, cardCount: 1),
-        tokens: [coin],
-      );
-      expect(tokenBackLabel(p, coin), 'Déjà recto-verso');
     });
   });
 }

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../domain/color_correction.dart';
 import '../../../domain/models/card_language.dart';
-
 import '../../../domain/models/print_settings.dart';
 import '../../cubit/forge_state.dart';
 import '../../formats.dart';
@@ -12,15 +12,14 @@ import '../mobile_formats.dart';
 import '../mobile_keys.dart';
 import '../widgets/back_tile.dart';
 import '../widgets/mobile_buttons.dart';
+import '../widgets/mobile_import_sheet.dart' show MobileSheetHeader;
 import '../widgets/mobile_option_sheet.dart';
-import '../widgets/mobile_rows.dart';
-import '../widgets/mobile_switch_row.dart';
-import '../widgets/mobile_tabs.dart';
+import '../widgets/mobile_top_bar.dart';
 
-/// Réglages plein écran (maquette rangées 7 et 8, FT-047) : en-tête retour,
-/// onglets Deck / Installation, groupes Impression, Image du dos, Fichiers,
-/// Cache, Upscale. Sans impression directe.
-class MobileSettingsScreen extends StatefulWidget {
+/// Réglages plein écran (FT-103, MB12) : barre 56, une seule liste en trois
+/// groupes (Impression, Cartes, Fichiers), lignes de 50 qui ouvrent chacune
+/// leur feuille de choix, puis la note d'upscale. Sans impression directe.
+class MobileSettingsScreen extends StatelessWidget {
   const MobileSettingsScreen({
     super.key,
     required this.state,
@@ -29,26 +28,30 @@ class MobileSettingsScreen extends StatefulWidget {
     required this.onBleed,
     required this.onDuplex,
     required this.onCutLayout,
+    required this.onCutMarks,
     required this.onCardMarks,
+    required this.onColorPreset,
     required this.onBackPreset,
     required this.onBackImage,
     required this.onClearBack,
     required this.onClearCache,
     required this.onCalibrate,
     this.onPreferredLanguage,
-    this.duplexOn = Duplex.longEdge,
   });
 
-  /// FT-079 : « Langue préférée ».
+  /// FT-079 : « Langue des cartes » ; `null` (web étroit) : pas de ligne.
   final ValueChanged<CardLanguage>? onPreferredLanguage;
-
   final ForgeState state;
   final VoidCallback onBack;
   final ValueChanged<PaperSize> onPaper;
   final ValueChanged<Bleed> onBleed;
   final ValueChanged<Duplex> onDuplex;
   final ValueChanged<CutLayout> onCutLayout;
+  final ValueChanged<CutMarks> onCutMarks;
   final ValueChanged<CardMarks> onCardMarks;
+
+  /// FT-103 (décision de Matéo) : préréglages seuls, sans curseurs.
+  final ValueChanged<ColorPreset> onColorPreset;
   final ValueChanged<BackPreset> onBackPreset;
   final VoidCallback onBackImage;
   final VoidCallback onClearBack;
@@ -57,74 +60,35 @@ class MobileSettingsScreen extends StatefulWidget {
   /// FT-057 : écrit puis partage la planche de calibrage.
   final VoidCallback onCalibrate;
 
-  /// Valeur émise quand on active l'interrupteur « Recto-verso » : bord long
-  /// sur mobile (FT-050), bord court sur le web (FT-087).
-  final Duplex duplexOn;
-
-  @override
-  State<MobileSettingsScreen> createState() => _MobileSettingsScreenState();
-}
-
-class _MobileSettingsScreenState extends State<MobileSettingsScreen> {
-  SettingsTab _tab = SettingsTab.deck;
-
   @override
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
     return Column(
       children: [
-        SizedBox(
-          height: 52,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6),
-            child: Row(
-              spacing: 4,
-              children: [
-                SizedBox.square(
-                  dimension: 44,
-                  child: IconButton(
-                    key: MobileKeys.settingsBack,
-                    onPressed: widget.onBack,
-                    padding: EdgeInsets.zero,
-                    style: IconButton.styleFrom(
-                      shape: const RoundedRectangleBorder(),
-                    ),
-                    icon: Icon(Icons.chevron_left, size: 26, color: c.fg1),
-                  ),
-                ),
-                Text(
-                  settingsTitle,
-                  style: ForgeText.ui(
-                    17,
-                    color: c.fg1,
-                    weight: FontWeight.w700,
-                  ).copyWith(letterSpacing: -0.02 * 17),
-                ),
-              ],
-            ),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-          child: MobileTabs<SettingsTab>(
-            // FT-060 : pas d'onglet Rendu sur mobile (pas de maquette).
-            values: const [SettingsTab.deck, SettingsTab.installation],
-            selected: _tab,
-            label: settingsTabLabel,
-            keyFor: MobileKeys.settingsTab,
-            onSelect: (t) => setState(() => _tab = t),
-          ),
+        MobileTopBar(
+          onSettings: null,
+          showSettings: false,
+          onBack: onBack,
+          backKey: MobileKeys.settingsBack,
+          title: settingsTitle,
         ),
         Expanded(
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 20,
-              children: switch (_tab) {
-                SettingsTab.deck || SettingsTab.render => _deck(context),
-                SettingsTab.installation => _installation(context),
-              },
+              children: [
+                ..._print(context),
+                ..._cards(context),
+                ..._files(context),
+                Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: Text(
+                    mobileUpscaleLine,
+                    style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -132,431 +96,448 @@ class _MobileSettingsScreenState extends State<MobileSettingsScreen> {
     );
   }
 
-  // --- Deck -----------------------------------------------------------------
+  // --- Impression -----------------------------------------------------------
 
-  List<Widget> _deck(BuildContext context) {
+  List<Widget> _print(BuildContext context) {
     final c = ForgeColors.of(context);
-    final print = widget.state.settings.print;
+    final print = state.settings.print;
     final duplexOn = print.duplex != Duplex.off;
-    // FT-081 : en Silhouette, fond perdu et traits aux cartes ne
-    // s'appliquent pas — rangées atténuées et inertes, comme le dos.
+    // FT-081 : en Silhouette, fond perdu et traits ne s'appliquent pas ;
+    // FT-059 : sans traits de coupe, leur forme non plus.
     final silhouette = print.cutLayout == CutLayout.silhouette;
-    final language = widget.state.settings.preferredLanguage;
+    final noteStyle = ForgeText.ui(ForgeSize.caption, color: c.fg3);
     return [
-      // FT-079 : la langue des cartes, en tête (maquette G1).
-      if (widget.onPreferredLanguage case final onLanguage?)
-        _Group(
-          title: languageGroupTitle,
+      const _Title(printGroupTitle),
+      // Décision de Matéo (FT-100) : le menu Papier reste, en tête.
+      _Row(
+        key: MobileKeys.rowPaper,
+        label: paperRowLabel,
+        value: print.paper.label,
+        onTap: () => showMobileOptionSheet<PaperSize>(
+          context,
+          title: paperRowLabel,
+          selected: print.paper,
+          options: [
+            for (final p in PaperSize.values)
+              SheetOption(p, p.label, key: MobileKeys.paperOption(p)),
+          ],
+          onSelect: onPaper,
+        ),
+      ),
+      _Row(
+        key: MobileKeys.rowCutLayout,
+        label: cutLayoutRowLabel,
+        value: cutLayoutLabel(print.cutLayout),
+        onTap: () => showMobileOptionSheet<CutLayout>(
+          context,
+          title: cutLayoutRowLabel,
+          selected: print.cutLayout,
+          options: [
+            for (final layout in CutLayout.values)
+              SheetOption(
+                layout,
+                cutLayoutLabel(layout),
+                key: MobileKeys.cutLayoutOption(layout),
+              ),
+          ],
+          onSelect: onCutLayout,
+        ),
+      ),
+      _Row(
+        key: MobileKeys.rowBleed,
+        label: bleedRowLabel,
+        value: bleedValueLabel(print.bleed),
+        inert: silhouette,
+        onTap: () => showMobileOptionSheet<Bleed>(
+          context,
+          title: bleedRowLabel,
+          selected: print.bleed,
+          options: [
+            for (final b in Bleed.values)
+              SheetOption(
+                b,
+                bleedValueLabel(b),
+                key: MobileKeys.bleedOption(b),
+              ),
+          ],
+          onSelect: onBleed,
+        ),
+      ),
+      // FT-103 (MB12) : une ligne à trois choix, plus d'interrupteur.
+      _Row(
+        key: MobileKeys.rowDuplex,
+        label: duplexRowLabel,
+        value: duplexValueLabel(print.duplex),
+        onTap: () => showMobileOptionSheet<Duplex>(
+          context,
+          title: duplexRowLabel,
+          selected: print.duplex,
+          options: [
+            for (final d in Duplex.values)
+              SheetOption(
+                d,
+                duplexValueLabel(d),
+                key: MobileKeys.duplexOption(d),
+              ),
+          ],
+          onSelect: onDuplex,
+        ),
+      ),
+      _Row(
+        key: MobileKeys.rowCutMarks,
+        label: cutMarksRowLabel,
+        value: cutMarksLabel(print.cutMarks),
+        inert: silhouette,
+        onTap: () => showMobileOptionSheet<CutMarks>(
+          context,
+          title: cutMarksRowLabel,
+          selected: print.cutMarks,
+          options: [
+            for (final m in CutMarks.values)
+              SheetOption(
+                m,
+                cutMarksLabel(m),
+                key: MobileKeys.cutMarksOption(m),
+              ),
+          ],
+          onSelect: onCutMarks,
+        ),
+      ),
+      _Row(
+        key: MobileKeys.rowCardMarks,
+        label: cardMarksRowLabel,
+        value: cardMarksLabel(print.cardMarks),
+        inert: silhouette || print.cutMarks == CutMarks.none,
+        onTap: () => showMobileOptionSheet<CardMarks>(
+          context,
+          title: cardMarksRowLabel,
+          selected: print.cardMarks,
+          options: [
+            for (final m in CardMarks.values)
+              SheetOption(
+                m,
+                cardMarksLabel(m),
+                key: MobileKeys.cardMarksOption(m),
+              ),
+          ],
+          onSelect: onCardMarks,
+        ),
+      ),
+      // Sans recto-verso, aucun verso n'est imprimé : ligne inerte.
+      _Row(
+        key: MobileKeys.rowBack,
+        label: backRowTitle,
+        value: backDesignValue(print),
+        inert: !duplexOn,
+        onTap: () => _backSheet(context),
+      ),
+      Padding(
+        padding: const EdgeInsets.only(top: 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 2,
           children: [
-            MobileRowGroup(
-              children: [
-                MobileNavRow(
-                  key: MobileKeys.rowLanguage,
-                  icon: ForgeIcons.card,
-                  label: preferredLanguageLabel,
-                  value: language.label,
-                  onTap: () => showMobileOptionSheet<CardLanguage>(
-                    context,
-                    title: preferredLanguageLabel,
-                    selected: language,
-                    note: mobileLanguageSheetNote,
-                    options: [
-                      for (final l in CardLanguage.values)
-                        SheetOption(
-                          l,
-                          l.label,
-                          detail: l.tag,
-                          key: MobileKeys.languageOption(l),
-                        ),
-                    ],
-                    onSelect: onLanguage,
-                  ),
-                ),
-              ],
-            ),
+            Text(cutLayoutTooltip(print.cutLayout), style: noteStyle),
+            Text(duplexNote(print), style: noteStyle),
+            if (silhouette) Text(silhouetteTemplatesNote, style: noteStyle),
           ],
         ),
-      _Group(
-        title: printGroupTitle,
-        children: [
-          MobileRowGroup(
-            children: [
-              MobileNavRow(
-                key: MobileKeys.rowPaper,
-                icon: ForgeIcons.printer,
-                label: paperRowLabel,
-                value: print.paper.label,
-                onTap: () => showMobileOptionSheet<PaperSize>(
-                  context,
-                  title: paperRowLabel,
-                  selected: print.paper,
-                  options: [
-                    for (final p in PaperSize.values)
-                      SheetOption(p, p.label, key: MobileKeys.paperOption(p)),
-                  ],
-                  onSelect: widget.onPaper,
-                ),
-              ),
-              _inert(
-                silhouette,
-                MobileNavRow(
-                  key: MobileKeys.rowBleed,
-                  icon: ForgeIcons.card,
-                  label: bleedRowLabel,
-                  value: bleedValueLabel(print.bleed),
-                  onTap: () => showMobileOptionSheet<Bleed>(
-                    context,
-                    title: bleedRowLabel,
-                    selected: print.bleed,
-                    options: [
-                      for (final b in Bleed.values)
-                        SheetOption(
-                          b,
-                          bleedValueLabel(b),
-                          key: MobileKeys.bleedOption(b),
-                        ),
-                    ],
-                    onSelect: widget.onBleed,
-                  ),
-                ),
-              ),
-              MobileNavRow(
-                key: MobileKeys.rowCutLayout,
-                icon: ForgeIcons.grid,
-                label: cutLayoutRowLabel,
-                value: cutLayoutLabel(print.cutLayout),
-                onTap: () => showMobileOptionSheet<CutLayout>(
-                  context,
-                  title: cutLayoutRowLabel,
-                  selected: print.cutLayout,
-                  options: [
-                    for (final layout in CutLayout.values)
-                      SheetOption(
-                        layout,
-                        cutLayoutLabel(layout),
-                        key: MobileKeys.cutLayoutOption(layout),
-                      ),
-                  ],
-                  onSelect: widget.onCutLayout,
-                ),
-              ),
-              _inert(
-                silhouette,
-                MobileNavRow(
-                  key: MobileKeys.rowCardMarks,
-                  icon: ForgeIcons.card,
-                  label: cardMarksRowLabel,
-                  value: cardMarksLabel(print.cardMarks),
-                  onTap: () => showMobileOptionSheet<CardMarks>(
-                    context,
-                    title: cardMarksRowLabel,
-                    selected: print.cardMarks,
-                    options: [
-                      for (final m in CardMarks.values)
-                        SheetOption(
-                          m,
-                          cardMarksLabel(m),
-                          key: MobileKeys.cardMarksOption(m),
-                        ),
-                    ],
-                    onSelect: widget.onCardMarks,
-                  ),
-                ),
-              ),
-              MobileSwitchRow(
-                switchKey: MobileKeys.duplexSwitch,
-                label: duplexRowLabel,
-                value: duplexOn,
-                onChanged: (on) =>
-                    widget.onDuplex(on ? widget.duplexOn : Duplex.off),
-              ),
-              // FT-055 : le sens du retournement n'a de sens qu'en
-              // recto-verso ; sans lui, la rangée disparaît.
-              if (duplexOn)
-                MobileNavRow(
-                  key: MobileKeys.rowDuplexEdge,
-                  icon: ForgeIcons.dfc,
-                  label: duplexEdgeRowLabel,
-                  value: duplexEdgeLabel(print.duplex),
-                  onTap: () => showMobileOptionSheet<Duplex>(
-                    context,
-                    title: duplexEdgeRowLabel,
-                    selected: print.duplex,
-                    options: [
-                      for (final d in const [Duplex.longEdge, Duplex.shortEdge])
-                        SheetOption(
-                          d,
-                          duplexEdgeLabel(d),
-                          key: MobileKeys.duplexEdgeOption(d),
-                        ),
-                    ],
-                    onSelect: widget.onDuplex,
-                  ),
+      ),
+      // FT-057 : action, pas réglage — donc un bouton, hors des lignes.
+      Padding(
+        padding: const EdgeInsets.only(top: 12),
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: MobileSecondaryButton(
+            key: MobileKeys.calibrationButton,
+            label: calibrationButtonLabel,
+            icon: ForgeIcons.printer,
+            height: 44,
+            onPressed: onCalibrate,
+          ),
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsets.only(top: 6),
+        child: Text(calibrationNote(state.calibration), style: noteStyle),
+      ),
+    ];
+  }
+
+  // --- Cartes ---------------------------------------------------------------
+
+  List<Widget> _cards(BuildContext context) {
+    final print = state.settings.print;
+    final language = state.settings.preferredLanguage;
+    return [
+      const _Title(cardsGroupTitle),
+      if (onPreferredLanguage case final onLanguage?)
+        _Row(
+          key: MobileKeys.rowLanguage,
+          label: languageGroupTitle,
+          value: language.label,
+          onTap: () => showMobileOptionSheet<CardLanguage>(
+            context,
+            title: languageGroupTitle,
+            selected: language,
+            note: mobileLanguageSheetNote,
+            options: [
+              for (final l in CardLanguage.values)
+                SheetOption(
+                  l,
+                  l.label,
+                  detail: l.tag,
+                  key: MobileKeys.languageOption(l),
                 ),
             ],
+            onSelect: onLanguage,
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 2),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  cutLayoutTooltip(print.cutLayout),
-                  style: ForgeText.ui(12.5, color: c.fg4, height: 1.5),
-                ),
-                Text(
-                  duplexNote(print),
-                  style: ForgeText.ui(12.5, color: c.fg4, height: 1.5),
-                ),
-                if (silhouette)
-                  Text(
-                    silhouetteTemplatesNote,
-                    style: ForgeText.ui(12.5, color: c.fg4, height: 1.5),
-                  ),
-              ],
-            ),
-          ),
-          // FT-057 : action, pas réglage — donc un bouton, hors du groupe de
-          // rangées, comme « Vider le cache ».
-          Align(
-            alignment: Alignment.centerLeft,
-            child: MobileSecondaryButton(
-              key: MobileKeys.calibrationButton,
-              label: calibrationButtonLabel,
-              icon: ForgeIcons.printer,
-              height: 36,
-              horizontalPadding: 12,
-              onPressed: widget.onCalibrate,
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 2),
-            child: Text(
-              calibrationNote(widget.state.calibration),
-              style: ForgeText.ui(12.5, color: c.fg4, height: 1.5),
-            ),
-          ),
-        ],
-      ),
-      // Sans recto-verso, aucun verso n'est imprimé : le groupe est atténué
-      // et inerte (maquette : `opacity`).
-      Opacity(
-        opacity: duplexOn ? 1 : .5,
-        child: IgnorePointer(
-          ignoring: !duplexOn,
-          child: _Group(
-            title: backGroupTitle,
-            children: [_backTiles(print, enabled: duplexOn)],
-          ),
+        ),
+      _Row(
+        key: MobileKeys.rowColor,
+        label: colorGroupTitle,
+        value: colorPresetLabel(print.colorPreset),
+        onTap: () => showMobileOptionSheet<ColorPreset>(
+          context,
+          title: colorGroupTitle,
+          selected: print.colorPreset,
+          options: [
+            for (final p in const [
+              ColorPreset.neutral,
+              ColorPreset.bright,
+              ColorPreset.vivid,
+            ])
+              SheetOption(
+                p,
+                colorPresetLabel(p),
+                key: MobileKeys.colorOption(p),
+              ),
+          ],
+          onSelect: onColorPreset,
         ),
       ),
     ];
   }
 
-  Widget _inert(bool inert, Widget child) =>
-      inert ? Opacity(opacity: .5, child: IgnorePointer(child: child)) : child;
+  // --- Fichiers -------------------------------------------------------------
 
-  Widget _backTiles(PrintSettings print, {required bool enabled}) {
-    final c = ForgeColors.of(context);
+  List<Widget> _files(BuildContext context) {
+    return [
+      const _Title(filesGroupTitle),
+      // Ligne informative : rien à ouvrir, donc pas de chevron.
+      _Row(
+        label: outputDirRowLabel,
+        value: outputDirLabel(state.settings.outputDir),
+      ),
+      _Row(
+        key: MobileKeys.rowCache,
+        label: cacheRowLabel,
+        value: cacheSizeValue(state.cache),
+        onTap: () => _cacheSheet(context),
+      ),
+    ];
+  }
+
+  // --- Feuilles -------------------------------------------------------------
+
+  Future<void> _backSheet(BuildContext context) {
+    final print = state.settings.print;
     final preset = print.backPreset;
     final custom = preset == null && print.backImagePath != null;
     final none = preset == null && print.backImagePath == null;
-    return SizedBox(
-      height: BackTile.height + 6 + 16 + 8,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.fromLTRB(4, 4, 4, 4),
-        children: [
-          for (final p in BackPreset.values) ...[
-            BackTile(
-              key: MobileKeys.backTile(p),
-              label: p.label,
-              asset: p.assetPath,
-              selected: preset == p,
-              onTap: enabled ? () => widget.onBackPreset(p) : null,
-            ),
-            const SizedBox(width: 10),
-          ],
-          BackTile(
-            key: MobileKeys.backTileNone,
-            label: backNoneLabel,
-            fill: c.bd,
-            icon: ForgeIcons.slash,
-            selected: none,
-            onTap: enabled ? widget.onClearBack : null,
+    return _sheet(
+      context,
+      title: backRowTitle,
+      builder: (sheet) {
+        final c = ForgeColors.of(sheet);
+        void pick(VoidCallback action) {
+          Navigator.of(sheet).pop();
+          action();
+        }
+
+        return SizedBox(
+          height: BackTile.height + 6 + 16 + 8,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+            children: [
+              for (final p in BackPreset.values) ...[
+                BackTile(
+                  key: MobileKeys.backTile(p),
+                  label: p.label,
+                  asset: p.assetPath,
+                  selected: preset == p,
+                  onTap: () => pick(() => onBackPreset(p)),
+                ),
+                const SizedBox(width: 10),
+              ],
+              BackTile(
+                key: MobileKeys.backTileNone,
+                label: backNoneLabel,
+                fill: c.bd,
+                icon: ForgeIcons.slash,
+                selected: none,
+                onTap: () => pick(onClearBack),
+              ),
+              const SizedBox(width: 10),
+              BackTile(
+                key: MobileKeys.backTileCustom,
+                label: backCustomLabel,
+                fill: c.fg3,
+                icon: ForgeIcons.image,
+                selected: custom,
+                onTap: () => pick(onBackImage),
+              ),
+            ],
           ),
-          const SizedBox(width: 10),
-          BackTile(
-            key: MobileKeys.backTileCustom,
-            label: backCustomLabel,
-            fill: c.fg3,
-            icon: ForgeIcons.image,
-            selected: custom,
-            onTap: enabled ? widget.onBackImage : null,
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 
-  // --- Installation ---------------------------------------------------------
-
-  List<Widget> _installation(BuildContext context) {
-    final c = ForgeColors.of(context);
-    final state = widget.state;
-    return [
-      _Group(
-        title: filesGroupTitle,
-        children: [
-          MobileRowGroup(
-            children: [
-              _InfoRow(
-                label: outputDirRowLabel,
-                detail: Text(
-                  outputDirLabel(state.settings.outputDir),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: ForgeText.mono(12.5, color: c.fg3),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-      _Group(
-        title: cacheGroupTitle,
-        children: [
-          MobileRowGroup(
-            children: [
-              _InfoRow(
-                label: cacheRowLabel,
-                detail: Text(
-                  cacheSummary(state.cache),
-                  style: ForgeText.ui(12.5, color: c.fg3),
-                ),
-                trailing: MobileSecondaryButton(
-                  key: MobileKeys.clearCacheButton,
-                  label: clearCacheLabel,
-                  icon: ForgeIcons.trash,
-                  height: 36,
-                  horizontalPadding: 12,
-                  onPressed: widget.onClearCache,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-      _Group(
-        title: upscaleGroupTitle,
-        children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            decoration: BoxDecoration(
-              color: c.sf,
-              border: Border.all(color: c.bd),
+  Future<void> _cacheSheet(BuildContext context) => _sheet(
+    context,
+    title: cacheRowLabel,
+    builder: (sheet) {
+      final c = ForgeColors.of(sheet);
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 12,
+          children: [
+            Text(
+              cacheSummary(state.cache),
+              style: ForgeText.ui(ForgeSize.body, color: c.fg3),
             ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 12,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(top: 2),
-                  child: Icon(ForgeIcons.info, size: 18, color: c.fg4),
-                ),
-                Expanded(
-                  child: Text.rich(
-                    TextSpan(
-                      style: ForgeText.ui(13.5, color: c.fg3, height: 1.5),
-                      children: [
-                        const TextSpan(text: mobileUpscaleSettingsLead),
-                        TextSpan(
-                          text: mobileUpscaleNoteSize,
-                          style: ForgeText.mono(
-                            12.5,
-                            color: c.fg3,
-                            height: 1.5,
-                          ),
-                        ),
-                        const TextSpan(text: mobileUpscaleSettingsTail),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
+            MobileSecondaryButton(
+              key: MobileKeys.clearCacheButton,
+              label: clearCacheLabel,
+              icon: ForgeIcons.trash,
+              height: 44,
+              onPressed: () {
+                Navigator.of(sheet).pop();
+                onClearCache();
+              },
             ),
-          ),
-        ],
-      ),
-    ];
-  }
-}
+          ],
+        ),
+      );
+    },
+  );
 
-/// Titre de groupe 13/700 `fg3` capitales, `gap 8`.
-class _Group extends StatelessWidget {
-  const _Group({required this.title, required this.children});
-
-  final String title;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
+  /// Feuille des Réglages : cadre des feuilles mobiles (FT-102), en-tête 52.
+  Future<void> _sheet(
+    BuildContext context, {
+    required String title,
+    required WidgetBuilder builder,
+  }) {
     final c = ForgeColors.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 8,
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 2),
-          child: Text(
-            title,
-            style: ForgeText.ui(
-              13,
-              color: c.fg3,
-              weight: FontWeight.w700,
-            ).copyWith(letterSpacing: 0.05 * 13),
+    return showModalBottomSheet<void>(
+      context: context,
+      barrierColor: c.scrim,
+      backgroundColor: c.sf,
+      elevation: 0,
+      isScrollControlled: true,
+      shape: Border(top: BorderSide(color: c.fg1)),
+      builder: (sheet) => SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              MobileSheetHeader(
+                title: title,
+                onClose: () => Navigator.of(sheet).pop(),
+              ),
+              builder(sheet),
+            ],
           ),
         ),
-        ...children,
-      ],
+      ),
     );
   }
 }
 
-/// Ligne `min-height 60`, `padding 10 12 10 16` : libellé + détail, action
-/// optionnelle à droite. Sans chevron (informative).
-class _InfoRow extends StatelessWidget {
-  const _InfoRow({required this.label, required this.detail, this.trailing});
+/// Titre de groupe (MB12) : `body` gras `fg1`, à 16 du groupe précédent.
+class _Title extends StatelessWidget {
+  const _Title(this.text);
 
-  final String label;
-  final Widget detail;
-  final Widget? trailing;
+  final String text;
 
   @override
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 60),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 10, 12, 10),
+    return Padding(
+      padding: const EdgeInsets.only(top: 16, bottom: 4),
+      child: Text(
+        text,
+        style: ForgeText.ui(
+          ForgeSize.body,
+          color: c.fg1,
+          weight: FontWeight.w700,
+        ),
+      ),
+    );
+  }
+}
+
+/// Ligne de réglage (MB12) : 50 au moins, filet bas `bd` ; libellé `body`
+/// `fg1`, valeur `body` `fg3` + chevron `fg3`. Sans [onTap] : pas de
+/// chevron. [inert] : atténuée à 50 % et sans action (FT-081).
+class _Row extends StatelessWidget {
+  const _Row({
+    super.key,
+    required this.label,
+    required this.value,
+    this.onTap,
+    this.inert = false,
+  });
+
+  final String label;
+  final String value;
+  final VoidCallback? onTap;
+  final bool inert;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ForgeColors.of(context);
+    final row = InkWell(
+      onTap: inert ? null : onTap,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 50),
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: c.bd)),
+        ),
         child: Row(
           spacing: 12,
           children: [
+            Text(label, style: ForgeText.ui(ForgeSize.body, color: c.fg1)),
             Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 2,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                spacing: 6,
                 children: [
-                  Text(label, style: ForgeText.ui(15, color: c.fg1)),
-                  detail,
+                  Flexible(
+                    child: Text(
+                      value,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.end,
+                      style: ForgeText.ui(ForgeSize.body, color: c.fg3),
+                    ),
+                  ),
+                  if (onTap != null)
+                    Icon(ForgeIcons.chevRight, size: 18, color: c.fg3),
                 ],
               ),
             ),
-            ?trailing,
           ],
         ),
       ),
     );
+    return inert ? Opacity(opacity: .5, child: IgnorePointer(child: row)) : row;
   }
 }

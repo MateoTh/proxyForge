@@ -191,18 +191,20 @@ void main() {
       input: const PastedDecklist('1 Sol Ring (C21) 263'),
     );
 
-    for (final (isWeb, expected) in [
-      (true, Duplex.shortEdge),
-      (false, Duplex.longEdge),
-    ]) {
-      testWidgets('AC-3 - Turning duplex on picks ${expected.name} '
+    // FT-103 (MB12) : la ligne Recto-verso propose les trois choix ; le
+    // bord court du web (FT-087) se choisit dans la feuille.
+    for (final isWeb in [true, false]) {
+      testWidgets('AC-3 - The duplex sheet offers the short edge '
           '(isWeb: $isWeb)', (tester) async {
         final cubit = await pump(tester, duplexOff, isWeb: isWeb);
 
-        await tester.tap(find.byKey(MobileKeys.duplexSwitch));
+        await tester.tap(find.byKey(MobileKeys.rowDuplex));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
+        await tester.tap(find.byKey(MobileKeys.duplexOption(Duplex.shortEdge)));
         await tester.pump();
 
-        verify(() => cubit.setDuplex(expected)).called(1);
+        verify(() => cubit.setDuplex(Duplex.shortEdge)).called(1);
       });
     }
   });

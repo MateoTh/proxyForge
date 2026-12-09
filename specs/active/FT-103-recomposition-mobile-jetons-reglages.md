@@ -11,7 +11,7 @@ created: 2026-12-09
 updated: 2026-12-09
 started: 2026-12-09
 sdd_pipeline: proxyforge-sdd
-phase: P3
+phase: P5
 ---
 
 # FT-103 — Recomposition Forge, lot 7c : jetons du deck et Réglages mobiles
@@ -271,6 +271,17 @@ Le garde-fou `forge_scale_guard_test.dart`, étendu à
 
 | Date | Écart | Raison |
 |---|---|---|
+| 2026-12-09 | `TokenTile` prend `touch` : compteur 36 à cases de 36, case cliquable 44, lien du dos 40, légende `touchCaptionHeight` | Arbitrage 8 ; le desktop ne change pas. |
+| 2026-12-09 | La section s'ouvre en Recto-verso quand c'est le mode du deck (défaut `tokenDuplex: true`), avec les liens du dos ; MB11 dessine le simple face | Comportement livré (règle 1), et décision de Matéo de garder le mode. |
+| 2026-12-09 | La clé `rowBack` sert à la ligne Dos de carte des Réglages ; elle reste aussi sur la ligne Recto-verso du Repos web | Deux écrans qui ne coexistent jamais. |
+| 2026-12-09 | La ligne Jetons disparaît aussi du Repos web (branche web de `MobileHomeScreen`) | L'écran Jetons n'existe plus ; elle aurait ouvert l'Aperçu. |
+| 2026-12-09 | `MobileSettingsScreen` perd `duplexOn` : le bord court du web (FT-087) se choisit dans la feuille Recto-verso ; `mobile_web_test` resynchronisé | MB12, ligne à trois choix. |
+| 2026-12-09 | `MobileTopBar` prend `backKey` (`settingsBack` dans les Réglages) | Garder la clé existante. |
+| 2026-12-09 | `mobile_token_row.dart` ne garde que `TokenCounter` | Utilisé par les jetons thermiques (FT-104). |
+| 2026-12-09 | Feuilles d'options (`showMobileOptionSheet`) inchangées ; les feuilles Dos de carte et Images Scryfall prennent le cadre de FT-102 | Feuille d'options non dessinée sur cette page. |
+| 2026-12-09 | « Vider » devient « Vider le cache » | Le bouton est seul dans sa feuille. |
+| 2026-12-09 | Retirés : `MobileTokensScreen`, `MobileTokenRow`, `mobile_tokens_test.dart`, les tests FT-050 de la ligne Jetons, `tokenBackLabel`, `creatorsLabel`, `forgeTokensLabel`, `forgeCountLabel`, `detectedCountLabel`, `tokensRowValueFor`, `tokensRowValue`, `rowTokensLabel`, `tokensTitle`, les titres en capitales, la copy de l'encart upscale, et les clés `rowTokens`, `settingsTab`, `duplexSwitch`, `rowDuplexEdge`, `duplexEdgeOption`, `tokensBack`, `tokensForgeButton`, `tokenStyle`, `tokenBack`, `tokenCheck`, `tokenPlus`, `tokenMinus` | Remplacés par la section et la liste ; les comportements sont couverts par `mobile_jetons_reglages_test.dart`. |
+| 2026-12-09 | Analyse : 146, tout en `deprecated_member_use` | Un fichier en moins (écran Jetons) ; aucun avertissement. |
 
 ## Validation finale / preuves
 

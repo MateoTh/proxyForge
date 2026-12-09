@@ -16,7 +16,8 @@ import 'package:proxyforge/features/forge/domain/token_pairer.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
 import 'package:proxyforge/features/forge/presentation/forge_keys.dart';
-import 'package:proxyforge/features/forge/presentation/formats.dart';
+import 'package:proxyforge/features/forge/presentation/formats.dart'
+    show formatBytes;
 import 'package:proxyforge/features/forge/presentation/mobile/mobile_forge_page.dart';
 import 'package:proxyforge/features/forge/presentation/mobile/mobile_formats.dart';
 import 'package:proxyforge/features/forge/presentation/mobile/mobile_keys.dart';
@@ -87,6 +88,8 @@ final _preview = PreviewState(
   summary: const RunSummary(lineCount: 1, cardCount: 1),
   cards: [_card(_kambalKey, 'Kambal, Profiteering Mayor', 'otj', '211')],
   tokens: [_treasure, _soldier, _food],
+  // MB11 : simple face (le mode par défaut est le recto-verso).
+  tokenDuplex: false,
 );
 
 final _previewState = ForgeState(
@@ -98,7 +101,7 @@ final _previewState = ForgeState(
   preview: _preview,
 );
 
-const _cache = CacheStats(path: '/c', bytes: 312 * 1024 * 1024, imageCount: 9);
+const _cache = CacheStats(path: '/c', bytes: 312000000, imageCount: 9);
 
 const _settingsState = ForgeState(
   settings: _settings,
@@ -138,8 +141,16 @@ Future<void> _settle(WidgetTester tester) async {
 }
 
 /// Fait défiler la grille de l'Aperçu jusqu'à [finder].
-Future<void> _scrollTo(WidgetTester tester, Finder finder) => tester
-    .scrollUntilVisible(finder, 200, scrollable: find.byType(Scrollable).first);
+Future<void> _scrollTo(WidgetTester tester, Finder finder) async {
+  await tester.scrollUntilVisible(
+    finder,
+    200,
+    scrollable: find.byType(Scrollable).first,
+  );
+  // Construit dans la zone de cache, pas forcément à l'écran.
+  await tester.ensureVisible(finder);
+  await tester.pump();
+}
 
 String _tile(CardKey front) => ForgeKeys.tokenTile(front, null);
 
@@ -175,7 +186,7 @@ void main() {
       );
       expect(duplexValueLabel(Duplex.off), 'Non');
       expect(duplexValueLabel(Duplex.longEdge), 'Bord long');
-      expect(cacheSizeValue(_cache), '312 Mo');
+      expect(cacheSizeValue(_cache), formatBytes(312000000));
     });
   });
 
@@ -213,7 +224,7 @@ void main() {
         _previewState.copyWith(preview: _preview.copyWith(tokensOpen: true)),
       );
       expect(find.byKey(MobileKeys.previewForgeButton), findsOneWidget);
-      expect(find.byKey(MobileKeys.tokensBack), findsNothing);
+      expect(find.byKey(const Key('mobile.tokens.back')), findsNothing);
     });
 
     testWidgets('The Repos has no Jetons row', (tester) async {
@@ -225,7 +236,7 @@ void main() {
           input: PastedDecklist('1 Sol Ring (C21) 263'),
         ),
       );
-      expect(find.byKey(MobileKeys.rowTokens), findsNothing);
+      expect(find.byKey(const Key('mobile.row.tokens')), findsNothing);
     });
 
     testWidgets('Tout décocher unchecks every token', (tester) async {
@@ -239,6 +250,7 @@ void main() {
   group('FT-103 AC-2 — MB11 tuile', () {
     testWidgets('Touch stepper, checkbox and image', (tester) async {
       final cubit = await _pump(tester, _previewState);
+      when(() => cubit.openCard(any())).thenAnswer((_) async {});
       final tile = _tile(_treasureKey);
       await _scrollTo(tester, find.byKey(ForgeKeys.tokenStepper(tile)));
       expect(
@@ -256,6 +268,7 @@ void main() {
         ..called(1);
       expect(qty.captured.single, 4);
 
+      await _scrollTo(tester, find.byKey(ForgeKeys.tokenCheckbox(tile)));
       await tester.tap(find.byKey(ForgeKeys.tokenCheckbox(tile)));
       verify(() => cubit.toggleTile(any())).called(1);
 
@@ -315,7 +328,7 @@ void main() {
       ]) {
         expect(find.text(banned), findsNothing, reason: banned);
       }
-      expect(find.byKey(MobileKeys.duplexSwitch), findsNothing);
+      expect(find.byType(Switch), findsNothing);
       expect(
         tester.getSize(find.byKey(MobileKeys.rowDuplex)).height,
         greaterThanOrEqualTo(50),
@@ -362,6 +375,7 @@ void main() {
 
     testWidgets('Dos de carte opens the back tiles', (tester) async {
       final cubit = await _pump(tester, _settingsState);
+      when(() => cubit.chooseBackPreset(any())).thenAnswer((_) async {});
       await tester.scrollUntilVisible(
         find.byKey(MobileKeys.rowBack),
         100,
@@ -430,6 +444,7 @@ void main() {
 
     testWidgets('Images Scryfall opens « Vider le cache »', (tester) async {
       final cubit = await _pump(tester, _settingsState);
+      when(cubit.clearCache).thenAnswer((_) async {});
       await tester.scrollUntilVisible(
         find.byKey(MobileKeys.rowCache),
         100,
@@ -438,7 +453,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byKey(MobileKeys.rowCache),
-          matching: find.text('312 Mo'),
+          matching: find.text(formatBytes(312000000)),
         ),
         findsOneWidget,
       );

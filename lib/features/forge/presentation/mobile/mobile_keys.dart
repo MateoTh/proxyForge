@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../../domain/color_correction.dart';
 import '../../domain/models/card_language.dart';
 import '../../domain/models/deck_entry.dart';
 import '../../domain/models/print_settings.dart';
@@ -19,8 +20,9 @@ abstract final class MobileKeys {
   /// FT-070 : chevron retour vers l'Accueil (Repos, coquille Jetons).
   static const homeBack = Key('mobile.homeBack');
   static const rowOutput = Key('mobile.row.output');
+
+  /// Repos web : ligne Recto-verso ; Réglages (FT-103) : ligne Dos de carte.
   static const rowBack = Key('mobile.row.back');
-  static const rowTokens = Key('mobile.row.tokens');
   static const cancelButton = Key('mobile.cancel');
   static const retryButton = Key('mobile.retry');
   static const editButton = Key('mobile.edit');
@@ -88,8 +90,6 @@ abstract final class MobileKeys {
   static const rowBleed = Key('mobile.settings.bleed');
   static const rowCutLayout = Key('mobile.settings.cutLayout');
   static const rowCardMarks = Key('mobile.settings.cardMarks');
-  static const duplexSwitch = Key('mobile.settings.duplex');
-  static const rowDuplexEdge = Key('mobile.settings.duplexEdge');
   static const backTileNone = Key('mobile.settings.back.none');
   static const backTileCustom = Key('mobile.settings.back.custom');
   static const clearCacheButton = Key('mobile.settings.clearCache');
@@ -97,8 +97,6 @@ abstract final class MobileKeys {
   // FT-057 — planche de calibrage
   static const calibrationButton = Key('mobile.settings.calibration');
 
-  static Key settingsTab(SettingsTab tab) =>
-      Key('mobile.settings.tab.${tab.name}');
   static Key backTile(BackPreset preset) =>
       Key('mobile.settings.back.${preset.name}');
   static Key paperOption(PaperSize paper) =>
@@ -112,13 +110,23 @@ abstract final class MobileKeys {
   static Key cardFlip(CardKey key) => Key('mobile.card.${key.value}.flip');
   static Key cardMarksOption(CardMarks marks) =>
       Key('mobile.settings.cardMarks.${marks.name}');
-  static Key duplexEdgeOption(Duplex duplex) =>
-      Key('mobile.settings.duplexEdge.${duplex.name}');
+  // FT-103 (MB12) : lignes et options des Réglages.
+  static const rowDuplex = Key('mobile.settings.duplex');
+  static const rowCutMarks = Key('mobile.settings.cutMarks');
+  static const rowColor = Key('mobile.settings.color');
+  static const rowCache = Key('mobile.settings.cache');
+  static Key duplexOption(Duplex duplex) =>
+      Key('mobile.settings.duplex.${duplex.name}');
+  static Key cutMarksOption(CutMarks marks) =>
+      Key('mobile.settings.cutMarks.${marks.name}');
+  static Key colorOption(ColorPreset preset) =>
+      Key('mobile.settings.color.${preset.name}');
 
-  // FT-048 — Jetons
-  static const tokensBack = Key('mobile.tokens.back');
+  // FT-103 (MB11) — section Jetons de l'Aperçu
+  static const tokenSection = Key('mobile.tokens');
+  static const tokenHeader = Key('mobile.tokens.header');
+  static const tokenHint = Key('mobile.tokens.hint');
   static const tokensCheckAll = Key('mobile.tokens.checkAll');
-  static const tokensForgeButton = Key('mobile.tokens.forge');
 
   // FT-049 — retours v1
   static const previewCardsButton = Key('mobile.previewCards');
@@ -128,15 +136,9 @@ abstract final class MobileKeys {
   static const backSheetClose = Key('mobile.backSheet.close');
   static const backSheetNone = Key('mobile.backSheet.none');
 
-  static Key tokenStyle(CardKey key) => Key('mobile.token.${key.value}.style');
-  static Key tokenBack(CardKey key) => Key('mobile.token.${key.value}.back');
   static Key tokenModeTab(TokenMode mode) =>
       Key('mobile.tokens.mode.${mode.name}');
   static Key backChoice(CardKey key) => Key('mobile.backSheet.${key.value}');
-
-  static Key tokenCheck(CardKey key) => Key('mobile.token.${key.value}.check');
-  static Key tokenPlus(CardKey key) => Key('mobile.token.${key.value}.plus');
-  static Key tokenMinus(CardKey key) => Key('mobile.token.${key.value}.minus');
 
   // FT-089 : accueil sur le web étroit.
   static const webHero = Key('mobile.web.hero');

@@ -18,8 +18,10 @@ import '../mobile_formats.dart';
 import '../mobile_keys.dart';
 import '../widgets/mobile_buttons.dart';
 import '../widgets/mobile_card_tile.dart';
+import '../widgets/back_picker_sheet.dart';
 import '../widgets/mobile_footer.dart';
 import '../widgets/mobile_design_sheets.dart';
+import '../widgets/mobile_token_section.dart';
 import '../widgets/printings_sheet.dart';
 
 /// Aperçu mobile (maquette rangées 2 et 3) : en-tête retour + titre +
@@ -77,6 +79,7 @@ class MobilePreviewScreen extends StatelessWidget {
                 preview.summary.cardCount,
                 language: preview.preferredLanguage,
                 progress: preview.languageProgress,
+                tokens: preview.tokens.where((t) => t.enabled).length,
               ),
               onBack: onBack,
               designCount: preview.designs.designs.length,
@@ -109,7 +112,32 @@ class MobilePreviewScreen extends StatelessWidget {
             ),
           ],
         ),
-        if (preview.open != null) ...[
+        // FT-103 : feuille du dos d'un jeton (recto-verso).
+        if (preview.backPicker case final front?) ...[
+          Positioned.fill(
+            child: GestureDetector(
+              key: MobileKeys.backSheetScrim,
+              behavior: HitTestBehavior.opaque,
+              onTap: context.read<ForgeCubit>().closeBackPicker,
+              child: ColoredBox(color: c.scrim),
+            ),
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: BackPickerSheet(
+              preview: preview,
+              front: front,
+              onClose: context.read<ForgeCubit>().closeBackPicker,
+              onSelect: (back) {
+                final cubit = context.read<ForgeCubit>();
+                cubit.setTokenBack(front, back);
+                cubit.closeBackPicker();
+              },
+            ),
+          ),
+        ] else if (preview.open != null) ...[
           Positioned.fill(
             child: GestureDetector(
               key: MobileKeys.sheetScrim,
@@ -254,6 +282,25 @@ class MobilePreviewScreen extends StatelessWidget {
                 onTap: card.oracleId == null ? null : () => onOpen(card.key),
               ),
             );
+          }
+          // FT-103 (MB11) : les jetons du deck en fin de grille.
+          if (preview.tokens.isNotEmpty || preview.tokensLoading) {
+            final cubit = context.read<ForgeCubit>();
+            rows.add([
+              _Full(
+                MobileTokenSection(
+                  preview: preview,
+                  thumbnailImage: thumbnailImage,
+                  onMode: cubit.setTokenDuplex,
+                  onCheckAll: cubit.setAllTokens,
+                  onToggleTile: cubit.toggleTile,
+                  onToggleToken: cubit.toggleToken,
+                  onPairQty: cubit.setPairQty,
+                  onBackAction: cubit.openBackPicker,
+                  onOpen: onOpen,
+                ),
+              ),
+            ]);
           }
         }
         return ListView.separated(

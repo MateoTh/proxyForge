@@ -38,7 +38,6 @@ class MobileHomeScreen extends StatefulWidget {
     required this.onForge,
     required this.onSettings,
     required this.onRetry,
-    required this.onTokens,
     required this.onPreview,
     this.onHome,
     this.isWeb = false,
@@ -61,9 +60,6 @@ class MobileHomeScreen extends StatefulWidget {
 
   /// « Réessayer » de la carte d'erreur.
   final VoidCallback onRetry;
-
-  /// Ligne « Jetons » (FT-048) : ouvre l'Aperçu sur le sous-écran Jetons.
-  final VoidCallback onTokens;
 
   /// « Visualiser les cartes » (FT-049) : ouvre l'Aperçu.
   final VoidCallback onPreview;
@@ -204,15 +200,6 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
                         value: backRowValue(state.settings.print),
                         onTap: widget.onSettings,
                       ),
-                      // FT-048 : ouvre l'Aperçu sur les jetons (il faut une
-                      // decklist, comme pour Forger).
-                      MobileNavRow(
-                        key: MobileKeys.rowTokens,
-                        icon: ForgeIcons.card,
-                        label: rowTokensLabel,
-                        value: tokensRowValueFor(state.input.text),
-                        onTap: canGo ? widget.onTokens : null,
-                      ),
                     ],
                   ),
                 ],
@@ -279,7 +266,7 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
 
   /// Repos de l'app (FT-101, MB2) : champ qui prend la place libre, ligne
   /// compteur avec « Coller » et « Effacer », ligne non reconnue, puces des
-  /// réglages, ligne Jetons (jusqu'à FT-103), note upscale ; pied
+  /// réglages, note upscale (FT-103 : plus de ligne Jetons) ; pied
   /// « Changer les artworks » / « Forger ». L'erreur bloquante garde sa
   /// carte (règle 1).
   Widget _app(ForgeColors c, ForgeState state, {required bool failed}) {
@@ -356,19 +343,6 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
                           _SettingChips(
                             chips: mobileSettingsChips(state.settings),
                             onTap: widget.onSettings,
-                          ),
-                          // FT-048 : seul chemin vers l'écran Jetons jusqu'à
-                          // FT-103 (décision de Matéo, FT-101).
-                          MobileRowGroup(
-                            children: [
-                              MobileNavRow(
-                                key: MobileKeys.rowTokens,
-                                icon: ForgeIcons.card,
-                                label: rowTokensLabel,
-                                value: tokensRowValueFor(state.input.text),
-                                onTap: canGo ? widget.onTokens : null,
-                              ),
-                            ],
                           ),
                           Text(
                             mobileUpscaleNote,

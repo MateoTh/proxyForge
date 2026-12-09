@@ -1,5 +1,4 @@
 import 'package:bloc_test/bloc_test.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -77,10 +76,18 @@ Future<void> _settle(WidgetTester tester) async {
   await tester.pump(const Duration(milliseconds: 400));
 }
 
-Future<void> _tapInstallation(WidgetTester tester) async {
-  await tester.tap(
-    find.byKey(MobileKeys.settingsTab(SettingsTab.installation)),
-  );
+/// FT-103 : une ligne inerte est atténuée à 50 % (Opacity sous la ligne).
+double _opacityOf(WidgetTester tester, Key row) => tester
+    .widget<Opacity>(
+      find.descendant(of: find.byKey(row), matching: find.byType(Opacity)),
+    )
+    .opacity;
+
+/// FT-103 : le dos se choisit dans une feuille ouverte par sa ligne.
+Future<void> _openBackSheet(WidgetTester tester) async {
+  await tester.ensureVisible(find.byKey(MobileKeys.rowBack));
+  await _settle(tester);
+  await tester.tap(find.byKey(MobileKeys.rowBack));
   await _settle(tester);
 }
 
@@ -95,37 +102,28 @@ void main() {
   });
   setUp(TestWidgetsFlutterBinding.ensureInitialized);
 
-  testWidgets('FT-060 AC-11 - Mobile keeps two tabs, no Rendu', (tester) async {
+  testWidgets('FT-060 AC-11 (FT-103) - One list, no tabs, no Rendu', (
+    tester,
+  ) async {
     await _pump(tester, _open);
-    expect(find.text('Deck'), findsOneWidget);
-    expect(find.text('Installation'), findsOneWidget);
-    expect(find.text('Rendu'), findsNothing);
-    expect(
-      find.byKey(MobileKeys.settingsTab(SettingsTab.render)),
-      findsNothing,
-    );
+    for (final gone in ['Deck', 'Installation', 'Rendu']) {
+      expect(find.text(gone), findsNothing, reason: gone);
+    }
   });
 
-  group('FT-047 AC-1 — page et onglets', () {
-    testWidgets('AC-1 - Settings replace the phase screen and switch tabs', (
+  group('FT-047 AC-1 (FT-103) — page', () {
+    testWidgets('AC-1 - Settings replace the phase screen, three groups', (
       tester,
     ) async {
       final cubit = await _pump(tester, _open);
 
       expect(find.text('Réglages'), findsOneWidget);
-      expect(find.text('Deck'), findsOneWidget);
-      expect(find.text('Installation'), findsOneWidget);
-      expect(find.text('IMPRESSION'), findsOneWidget);
-      expect(find.text('IMAGE DU DOS'), findsOneWidget);
+      expect(find.text('Impression'), findsOneWidget);
+      expect(find.text('Cartes'), findsOneWidget);
       expect(find.text('DECKLIST'), findsNothing);
       expect(find.byKey(MobileKeys.forgeButton), findsNothing);
-
-      await _tapInstallation(tester);
-
-      expect(find.text('FICHIERS'), findsOneWidget);
-      expect(find.text('CACHE'), findsOneWidget);
-      expect(find.text('UPSCALE'), findsOneWidget);
-      expect(find.text('IMPRESSION'), findsNothing);
+      await tester.ensureVisible(find.text('Fichiers'));
+      expect(find.text('Fichiers'), findsOneWidget);
 
       await tester.tap(find.byKey(MobileKeys.settingsBack));
       verify(cubit.closeSettings).called(1);
@@ -210,20 +208,7 @@ void main() {
       expect(find.text(cutLayoutTooltip(CutLayout.silhouette)), findsOneWidget);
       expect(find.text(silhouetteTemplatesNote), findsOneWidget);
       for (final row in [MobileKeys.rowBleed, MobileKeys.rowCardMarks]) {
-        expect(
-          tester
-              .widget<Opacity>(
-                find
-                    .ancestor(
-                      of: find.byKey(row),
-                      matching: find.byType(Opacity),
-                    )
-                    .first,
-              )
-              .opacity,
-          0.5,
-          reason: '$row',
-        );
+        expect(_opacityOf(tester, row), 0.5, reason: '$row');
         await tester.tap(find.byKey(row), warnIfMissed: false);
         await _settle(tester);
       }
@@ -253,65 +238,35 @@ void main() {
       },
     );
 
-    testWidgets('AC-2 - Duplex switch reflects and toggles the setting', (
+    // FT-103 (MB12) : une ligne Recto-verso à trois choix remplace
+    // l'interrupteur et le sens de retournement (FT-055), voir
+    // `mobile_jetons_reglages_test.dart`.
+    testWidgets('AC-2 - The duplex row shows the edge and its note', (
       tester,
     ) async {
-      final cubit = await _pump(tester, _open);
-
+      await _pump(tester, _open);
       expect(
-        tester
-            .widget<CupertinoSwitch>(find.byKey(MobileKeys.duplexSwitch))
-            .value,
-        isTrue,
+        find.descendant(
+          of: find.byKey(MobileKeys.rowDuplex),
+          matching: find.text('Bord long'),
+        ),
+        findsOneWidget,
       );
       expect(find.text(duplexNote(_settings.print)), findsOneWidget);
-
-      await tester.tap(find.byKey(MobileKeys.duplexSwitch));
-      verify(() => cubit.setDuplex(Duplex.off)).called(1);
     });
 
-    testWidgets(
-      'FT-055 AC-4 - The flip-edge row opens a sheet and picks the edge',
-      (tester) async {
-        final cubit = await _pump(tester, _open);
-
-        expect(find.text(duplexEdgeRowLabel), findsOneWidget);
-        expect(find.text('Bord long'), findsOneWidget);
-
-        await tester.tap(find.byKey(MobileKeys.rowDuplexEdge));
-        await _settle(tester);
-        expect(
-          find.byKey(MobileKeys.duplexEdgeOption(Duplex.longEdge)),
-          findsOneWidget,
-        );
-        await tester.tap(
-          find.byKey(MobileKeys.duplexEdgeOption(Duplex.shortEdge)),
-        );
-        await _settle(tester);
-        verify(() => cubit.setDuplex(Duplex.shortEdge)).called(1);
-      },
-    );
-
-    testWidgets('AC-2 - Duplex off: switch off, note, re-enable to long edge', (
+    testWidgets('AC-2 - Duplex off: « Non » and the no-back note', (
       tester,
     ) async {
-      final cubit = await _pump(tester, _duplexOff);
-
+      await _pump(tester, _duplexOff);
       expect(
-        tester
-            .widget<CupertinoSwitch>(find.byKey(MobileKeys.duplexSwitch))
-            .value,
-        isFalse,
+        find.descendant(
+          of: find.byKey(MobileKeys.rowDuplex),
+          matching: find.text('Non'),
+        ),
+        findsOneWidget,
       );
       expect(find.text(backImageHelpNoDuplex), findsOneWidget);
-      expect(
-        find.byKey(MobileKeys.rowDuplexEdge),
-        findsNothing,
-        reason: 'FT-055 : pas de sens de retournement sans recto-verso',
-      );
-
-      await tester.tap(find.byKey(MobileKeys.duplexSwitch));
-      verify(() => cubit.setDuplex(Duplex.longEdge)).called(1);
     });
   });
 
@@ -320,9 +275,16 @@ void main() {
       final cubit = await _pump(tester, _open);
       when(() => cubit.chooseBackPreset(any())).thenAnswer((_) async {});
       when(cubit.chooseBackImage).thenAnswer((_) async {});
+      await _openBackSheet(tester);
 
       for (final p in BackPreset.values) {
-        expect(find.text(p.label), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byKey(MobileKeys.backTile(p)),
+            matching: find.text(p.label),
+          ),
+          findsOneWidget,
+        );
       }
       expect(find.text('Aucune'), findsOneWidget);
       expect(find.text('Personnalisée'), findsOneWidget);
@@ -334,16 +296,15 @@ void main() {
         findsOneWidget,
       );
 
-      // FT-079 : le groupe « Langue des cartes » est en tête ; les dos
-      // passent sous le pli.
-      await tester.ensureVisible(
-        find.byKey(MobileKeys.backTile(BackPreset.proxy)),
-      );
-      await _settle(tester);
+      // Choisir ferme la feuille (FT-103) : on la rouvre à chaque fois.
       await tester.tap(find.byKey(MobileKeys.backTile(BackPreset.proxy)));
+      await _settle(tester);
       verify(() => cubit.chooseBackPreset(BackPreset.proxy)).called(1);
+      await _openBackSheet(tester);
       await tester.tap(find.byKey(MobileKeys.backTileNone));
+      await _settle(tester);
       verify(cubit.clearBackImage).called(1);
+      await _openBackSheet(tester);
       // La tuile Personnalisée dépasse l'écran : on fait défiler la liste.
       await tester.drag(
         find.byKey(MobileKeys.backTile(BackPreset.proxy)),
@@ -351,6 +312,7 @@ void main() {
       );
       await _settle(tester);
       await tester.tap(find.byKey(MobileKeys.backTileCustom));
+      await _settle(tester);
       verify(cubit.chooseBackImage).called(1);
     });
 
@@ -366,6 +328,8 @@ void main() {
           ),
         ),
       );
+      expect(find.text('Personnalisée'), findsOneWidget);
+      await _openBackSheet(tester);
 
       expect(
         find.descendant(
@@ -376,27 +340,15 @@ void main() {
       );
     });
 
-    testWidgets('AC-3 - Duplex off makes the group inert', (tester) async {
+    testWidgets('AC-3 - Duplex off makes the back row inert', (tester) async {
       final cubit = await _pump(tester, _duplexOff);
-
-      await tester.tap(
-        find.byKey(MobileKeys.backTile(BackPreset.proxy)),
-        warnIfMissed: false,
-      );
+      await tester.ensureVisible(find.byKey(MobileKeys.rowBack));
+      await _settle(tester);
+      expect(_opacityOf(tester, MobileKeys.rowBack), 0.5);
+      await tester.tap(find.byKey(MobileKeys.rowBack), warnIfMissed: false);
+      await _settle(tester);
+      expect(find.byKey(MobileKeys.backTile(BackPreset.proxy)), findsNothing);
       verifyNever(() => cubit.chooseBackPreset(any()));
-      expect(
-        tester
-            .widget<Opacity>(
-              find
-                  .ancestor(
-                    of: find.byKey(MobileKeys.backTile(BackPreset.proxy)),
-                    matching: find.byType(Opacity),
-                  )
-                  .first,
-            )
-            .opacity,
-        0.5,
-      );
     });
   });
 
@@ -423,34 +375,43 @@ void main() {
     testWidgets('AC-4 - Files, cache and upscale', (tester) async {
       final cubit = await _pump(tester, _open);
       when(cubit.clearCache).thenAnswer((_) async {});
-      await _tapInstallation(tester);
+      await tester.ensureVisible(find.byKey(MobileKeys.rowCache));
+      await _settle(tester);
 
       expect(find.text('Enregistrer les PDF dans'), findsOneWidget);
       expect(find.text('Documents/proxyforge'), findsOneWidget);
       expect(find.text('Images Scryfall'), findsOneWidget);
+      expect(find.text(formatBytes(1300000000)), findsOneWidget);
+      expect(
+        find.textContaining('Upscale indisponible sur mobile'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('via Upscayl'), findsNothing);
+
+      // FT-103 : le détail et « Vider le cache » sont dans une feuille.
+      await tester.tap(find.byKey(MobileKeys.rowCache));
+      await _settle(tester);
       expect(
         find.text('${formatBytes(1300000000)} · 412 images'),
         findsOneWidget,
       );
-      expect(find.textContaining('Indisponible sur mobile'), findsOneWidget);
-      expect(find.textContaining('via Upscayl'), findsNothing);
-
       await tester.tap(find.byKey(MobileKeys.clearCacheButton));
+      await _settle(tester);
       verify(cubit.clearCache).called(1);
     });
   });
 
   group('FT-047 AC-5 — blocs retirés', () {
-    testWidgets('AC-5 - Removed blocks are absent on both tabs', (
-      tester,
-    ) async {
+    testWidgets('AC-5 - Removed blocks are absent', (tester) async {
       await _pump(tester, _open);
-      for (final tab in [false, true]) {
-        if (tab) await _tapInstallation(tester);
-        expect(find.text('ZIP'), findsNothing);
-        expect(find.text('Suffixe'), findsNothing);
-        expect(find.text("Proposer l'impression à la fin"), findsNothing);
-        expect(find.text('Repères de coupe'), findsNothing);
+      for (final gone in [
+        'ZIP',
+        'Suffixe',
+        "Proposer l'impression à la fin",
+        'Proposer l’impression à la fin',
+        'Repères de coupe',
+      ]) {
+        expect(find.text(gone), findsNothing, reason: gone);
       }
     });
   });

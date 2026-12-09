@@ -21,7 +21,11 @@ class MobileTopBar extends StatelessWidget {
     this.onBack,
     this.title,
     this.showSettings = true,
+    this.backKey = MobileKeys.homeBack,
   });
+
+  /// Clé du chevron retour (FT-103 : `settingsBack` dans les Réglages).
+  final Key backKey;
 
   /// `null` : engrenage affiché mais inerte.
   final VoidCallback? onSettings;
@@ -60,7 +64,7 @@ class MobileTopBar extends StatelessWidget {
             SizedBox.square(
               dimension: 44,
               child: IconButton(
-                key: MobileKeys.homeBack,
+                key: backKey,
                 onPressed: back,
                 padding: EdgeInsets.zero,
                 style: IconButton.styleFrom(

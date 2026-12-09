@@ -267,7 +267,8 @@ void main() {
       }
       expect(find.text(mobileUpscaleNote), findsOneWidget);
       expect(find.text(changeArtworksLabel), findsOneWidget);
-      expect(find.byKey(MobileKeys.rowTokens), findsOneWidget);
+      // FT-103 : plus de ligne Jetons, les jetons sont dans l'Aperçu.
+      expect(find.byKey(const Key('mobile.row.tokens')), findsNothing);
       for (final gone in [
         'DECKLIST',
         'Sortie',

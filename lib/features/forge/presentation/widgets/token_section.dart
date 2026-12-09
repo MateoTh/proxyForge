@@ -281,7 +281,17 @@ class TokenTile extends StatefulWidget {
     this.onQty,
     this.onBackAction,
     required this.onOpen,
+    this.touch = false,
   });
+
+  /// FT-103 (MB11) : variante tactile du mobile, compteur 36 à cases de 36,
+  /// case cliquable sur 44, lien du dos sur 40 de haut.
+  final bool touch;
+
+  /// Hauteur du texte sous l'image en variante tactile : nom, ligne du
+  /// compteur, puis le lien du dos ou la note s'il y en a.
+  static double touchCaptionHeight({required bool withLink}) =>
+      6 + 62 + (withLink ? 40 : 0);
 
   final PreviewCard front;
   final PreviewCard? back;
@@ -337,6 +347,11 @@ class _TokenTileState extends State<TokenTile> {
     final name = small == null ? big.name : tokenPairText(big.name, small.name);
     // J4 : la vignette verso déborde de 8 sous l'image.
     final top = small == null ? 0.0 : 6.0;
+    final touch = w.touch;
+    final rowTop = top + (touch ? 24 : 15);
+    final linkTop = top + (touch ? 62 : 46);
+    final linkHeight = touch ? 40.0 : 22.0;
+    final noteTop = top + (touch ? 66 : 48);
     final pair = w.back != null;
     // FT-025 : les codes restent recto / verso quand la carte est retournée.
     final codes = w.back == null
@@ -378,8 +393,9 @@ class _TokenTileState extends State<TokenTile> {
             child: GestureDetector(
               key: ForgeKeys.tokenBackAction(tile),
               onTap: w.onBackAction,
+              behavior: HitTestBehavior.opaque,
               child: SizedBox(
-                height: 22,
+                height: linkHeight,
                 child: Align(
                   alignment: Alignment.centerLeft,
                   widthFactor: 1,
@@ -448,6 +464,7 @@ class _TokenTileState extends State<TokenTile> {
                             key: ForgeKeys.tokenCheckbox(tile),
                             checked: w.enabled,
                             onTap: w.onToggle,
+                            size: touch ? 44 : 32,
                           ),
                         ),
                         if (w.front.dfc)
@@ -528,7 +545,13 @@ class _TokenTileState extends State<TokenTile> {
         // les zones de clic du compteur (28 × 36, FT-029) débordent de la
         // ligne de 22 sans agrandir la tuile.
         SizedBox(
-          height: TokenSection.captionHeight - 6,
+          height: touch
+              ? TokenTile.touchCaptionHeight(
+                      withLink: actionLabel != null || note != null,
+                    ) -
+                    6 +
+                    top
+              : TokenSection.captionHeight - 6,
           child: Stack(
             clipBehavior: Clip.none,
             children: [
@@ -545,10 +568,15 @@ class _TokenTileState extends State<TokenTile> {
                 ),
               ),
               if (actionLabel != null)
-                Positioned(top: top + 46, left: 0, height: 22, child: link!),
+                Positioned(
+                  top: linkTop,
+                  left: 0,
+                  height: linkHeight,
+                  child: link!,
+                ),
               if (note != null)
                 Positioned(
-                  top: top + 48,
+                  top: noteTop,
                   left: 0,
                   right: 0,
                   child: Text(
@@ -561,7 +589,7 @@ class _TokenTileState extends State<TokenTile> {
               // Au-dessus : les zones de clic du compteur passent devant le
               // lien.
               Positioned(
-                top: top + 15,
+                top: rowTop,
                 left: 0,
                 right: 0,
                 height: _Stepper.hitHeight,
@@ -573,6 +601,7 @@ class _TokenTileState extends State<TokenTile> {
                       tile: tile,
                       qty: w.qty,
                       onQty: w.enabled ? w.onQty : null,
+                      touch: touch,
                     ),
                   ],
                 ),
@@ -606,10 +635,18 @@ class _TokenTileState extends State<TokenTile> {
 /// `paper` ; cochée : fond `ink`, coche `paper`. Le visuel reste à 6 / 6, la
 /// zone de clic couvre 32 × 32 (FT-029).
 class _Checkbox extends StatelessWidget {
-  const _Checkbox({super.key, required this.checked, required this.onTap});
+  const _Checkbox({
+    super.key,
+    required this.checked,
+    required this.onTap,
+    this.size = 32,
+  });
 
   final bool checked;
   final VoidCallback onTap;
+
+  /// Zone de clic (32 ; 44 en tactile, FT-103).
+  final double size;
 
   @override
   Widget build(BuildContext context) {
@@ -618,8 +655,8 @@ class _Checkbox extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: SizedBox(
-        width: 32,
-        height: 32,
+        width: size,
+        height: size,
         child: Padding(
           padding: const EdgeInsets.only(top: 6, left: 6),
           child: Align(
@@ -648,7 +685,12 @@ class _Checkbox extends StatelessWidget {
 /// décoché) : grisé, sans action. FT-029 : zones de clic de 28 × 36 aux deux
 /// bouts, invisibles, débordant de 7 au-dessus et au-dessous.
 class _Stepper extends StatelessWidget {
-  const _Stepper({required this.tile, required this.qty, required this.onQty});
+  const _Stepper({
+    required this.tile,
+    required this.qty,
+    required this.onQty,
+    this.touch = false,
+  });
 
   static const double hitHeight = 36;
   static const double hitWidth = 28;
@@ -657,14 +699,18 @@ class _Stepper extends StatelessWidget {
   final int qty;
   final ValueChanged<int>? onQty;
 
+  /// FT-103 : 36 de haut, cases de 36, zones de clic égales aux cases.
+  final bool touch;
+
   @override
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
     final canMinus = qty > 1 && onQty != null;
     final canPlus = onQty != null;
+    final cell = touch ? hitHeight : 22.0;
     Widget glyph(IconData icon, bool active) => SizedBox(
-      width: 22,
-      child: Icon(icon, size: 12, color: active ? c.fg1 : c.fg3),
+      width: cell,
+      child: Icon(icon, size: touch ? 16 : 12, color: active ? c.fg1 : c.fg3),
     );
     Widget hit(Key key, bool active, VoidCallback onTap) => MouseRegion(
       cursor: active ? SystemMouseCursors.click : MouseCursor.defer,
@@ -672,7 +718,7 @@ class _Stepper extends StatelessWidget {
         key: key,
         behavior: HitTestBehavior.opaque,
         onTap: active ? onTap : null,
-        child: const SizedBox(width: hitWidth, height: hitHeight),
+        child: SizedBox(width: touch ? cell : hitWidth, height: hitHeight),
       ),
     );
     final divider = VerticalDivider(width: 1, thickness: 1, color: c.bd);
@@ -683,7 +729,7 @@ class _Stepper extends StatelessWidget {
         alignment: Alignment.center,
         children: [
           Container(
-            height: 22,
+            height: cell,
             decoration: BoxDecoration(border: Border.all(color: c.bd)),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -691,17 +737,22 @@ class _Stepper extends StatelessWidget {
                 glyph(ForgeIcons.minus, canMinus),
                 divider,
                 ConstrainedBox(
-                  constraints: const BoxConstraints(minWidth: 22),
+                  constraints: BoxConstraints(minWidth: cell),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 6),
                     child: Center(
                       widthFactor: 1,
                       child: Text(
                         '$qty',
-                        style: ForgeText.mono(
-                          ForgeSize.caption,
-                          color: onQty == null ? c.fg3 : c.fg1,
-                        ),
+                        style: touch
+                            ? ForgeText.mono(
+                                ForgeSize.body,
+                                color: onQty == null ? c.fg3 : c.fg1,
+                              )
+                            : ForgeText.mono(
+                                ForgeSize.caption,
+                                color: onQty == null ? c.fg3 : c.fg1,
+                              ),
                       ),
                     ),
                   ),

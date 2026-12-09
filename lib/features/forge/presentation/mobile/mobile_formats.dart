@@ -1,5 +1,4 @@
 import '../../domain/models/card_language.dart';
-import '../../domain/decklist_parser.dart';
 import '../../domain/models/cache_stats.dart';
 import '../../domain/models/decklist_parse_result.dart';
 import '../../domain/models/pdf_document.dart';
@@ -20,11 +19,6 @@ const String retryLabel = 'Réessayer';
 const String editDecklistLabel = 'Modifier la decklist';
 const String rowOutputLabel = 'Sortie';
 const String rowBackLabel = 'Recto-verso';
-const String rowTokensLabel = 'Jetons';
-
-/// Valeur fixe de la ligne « Jetons » tant que l'écran Jetons n'existe pas
-/// (FT-048).
-const String tokensRowValue = 'Détection auto';
 
 // --- Flux mobile (FT-101, refs/maquette page 6 : MB1 à MB4) ----------------
 
@@ -112,12 +106,14 @@ const String printingsLoadingMeta = 'Chargement des impressions…';
 const String printingsFailedMeta = 'Impressions indisponibles';
 
 /// FT-102 (MB5) : « 18 cartes · 22 exemplaires », puis la langue préférée
-/// hors anglais (« · FR ») ou l'avancement de sa recherche (FT-079).
+/// hors anglais (« · FR ») ou l'avancement de sa recherche (FT-079) ;
+/// FT-103 (MB11) : « · 2 jetons », les jetons cochés.
 String mobilePreviewSubtitle(
   int unique,
   int total, {
   CardLanguage language = CardLanguage.en,
   LanguageProgress? progress,
+  int tokens = 0,
 }) {
   final cards = unique == 1 ? '1 carte' : '$unique cartes';
   final copies = total == 1 ? '1 exemplaire' : '$total exemplaires';
@@ -126,7 +122,12 @@ String mobilePreviewSubtitle(
       : language == CardLanguage.en
       ? ''
       : ' · ${language.tag}';
-  return '$cards · $copies$lang';
+  final jetons = switch (tokens) {
+    0 => '',
+    1 => ' · 1 jeton',
+    _ => ' · $tokens jetons',
+  };
+  return '$cards · $copies$lang$jetons';
 }
 
 /// Aide du pied (MB5) : « 1 carte modifiée », sinon la phrase d'usage ;
@@ -137,10 +138,6 @@ String mobilePreviewFooter(int modified, {int fallbacks = 0}) {
       : modifiedLabel(modified);
   return fallbacks == 0 ? base : '$base · ${fallbacksLabel(fallbacks)}';
 }
-
-/// « Forger 71 cartes » (écran Jetons, FT-049).
-String forgeCountLabel(int cards) =>
-    cards == 1 ? 'Forger 1 carte' : 'Forger $cards cartes';
 
 /// Champ Langue de la feuille (MB9) : « Français (préférée) », « Anglais
 /// (seule langue) », ou la langue choisie seule.
@@ -224,23 +221,37 @@ String ignoredCardLabel(String name) => '$name — carte ignorée';
 // --- Réglages (FT-047, maquette refs/mobile rangées 7 et 8) -----------------
 
 const String settingsTitle = 'Réglages';
-const String printGroupTitle = 'IMPRESSION';
-const String backGroupTitle = 'IMAGE DU DOS';
-const String filesGroupTitle = 'FICHIERS';
-const String cacheGroupTitle = 'CACHE';
-const String upscaleGroupTitle = 'UPSCALE';
+// FT-103 (MB12) : une seule liste en trois groupes, titres sans capitales.
+const String printGroupTitle = 'Impression';
+const String cardsGroupTitle = 'Cartes';
+const String filesGroupTitle = 'Fichiers';
 const String paperRowLabel = 'Papier';
 const String bleedRowLabel = 'Fond perdu';
 const String duplexRowLabel = 'Recto-verso';
-const String duplexEdgeRowLabel = 'Sens de retournement';
+const String cutMarksRowLabel = 'Traits de coupe';
+const String backRowTitle = 'Dos de carte';
 const String outputDirRowLabel = 'Enregistrer les PDF dans';
 const String cacheRowLabel = 'Images Scryfall';
-const String clearCacheLabel = 'Vider';
+const String clearCacheLabel = 'Vider le cache';
 const String cacheUnknownLabel = 'Inconnu';
-const String mobileUpscaleSettingsLead =
-    'Indisponible sur mobile. Les images sont imprimées en ';
-const String mobileUpscaleSettingsTail =
-    ' ; l’upscale ×2 à ×4 reste réservé à proxyforge Desktop.';
+const String mobileUpscaleLine =
+    'Upscale indisponible sur mobile : il reste réservé à proxyforge Desktop.';
+
+/// Valeur de la ligne Recto-verso (MB12) : « Non », « Bord long »,
+/// « Bord court ».
+String duplexValueLabel(Duplex duplex) =>
+    duplex == Duplex.off ? 'Non' : duplexEdgeLabel(duplex);
+
+/// Valeur de la ligne Dos de carte (MB12) : le modèle, « Personnalisée » ou
+/// « Aucune ».
+String backDesignValue(PrintSettings print) {
+  if (print.backPreset case final preset?) return preset.label;
+  return print.backImagePath != null ? backCustomLabel : backNoneLabel;
+}
+
+/// Valeur de la ligne Images Scryfall (MB12) : « 312 Mo ».
+String cacheSizeValue(CacheStats? cache) =>
+    cache == null ? cacheUnknownLabel : formatBytes(cache.bytes);
 
 /// « 3 mm », « 0 mm ».
 String bleedValueLabel(Bleed bleed) => '${bleed.mm.toInt()} mm';
@@ -264,58 +275,21 @@ String outputDirLabel(String path) {
       : parts.sublist(parts.length - 2).join('/');
 }
 
-// --- Jetons (FT-048, maquette refs/mobile rangée 9) --------------------------
+// --- Jetons du deck (FT-103, MB11) ----------------------------------------
 
-const String tokensTitle = 'Jetons';
-const String cardsSectionLabel = 'CARTES';
-const String tokensSectionLabel = 'JETONS';
-const String tokensFromDecklistValue = 'Depuis la decklist';
-
-/// « 5 détectés », « 1 détecté », « 0 détecté ».
-String detectedCountLabel(int count) =>
-    count <= 1 ? '$count détecté' : '$count détectés';
-
-/// « Forger 71 cartes + 12 jetons » ; sans jeton coché : « Forger 71 cartes ».
-String forgeTokensLabel(int cards, int tokens) {
-  final base = forgeCountLabel(cards);
-  if (tokens == 0) return base;
-  return '$base + ${tokens == 1 ? '1 jeton' : '$tokens jetons'}';
-}
-
-/// Ligne « Jetons » de Repos : la section `// Jetons` de la decklist est
-/// autoritaire (FT-021), sinon les jetons sont détectés automatiquement.
-String tokensRowValueFor(String? text) {
-  if (text == null || text.trim().isEmpty) return tokensRowValue;
-  return const DecklistParser().parse(text).hasTokenSection
-      ? tokensFromDecklistValue
-      : tokensRowValue;
-}
-
-/// Sous-ligne d'un jeton : ses créateurs (« Kambal · Bolt »), sinon sa nature
-/// (« Emblème »), sinon son code (« TMID 3 »).
-String creatorsLabel(PreviewState preview, PreviewToken token) {
-  final names = [
-    for (final key in token.creators)
-      if (preview.cardFor(key) case final card?) card.name,
-  ];
-  if (names.isNotEmpty) return names.join(' · ');
-  return tokenKindLabel(token.kind) ?? token.card.code;
-}
+/// Aide sous la section Jetons, en trois morceaux (le repère en mono).
+const String mobileTokenHintLead =
+    'Les jetons restent en anglais. Ajoutez les vôtres dans la decklist sous '
+    'une ligne ';
+const String mobileTokenHintTail = '.';
+const String mobileTokenHintText =
+    '$mobileTokenHintLead$tokenHintSection$mobileTokenHintTail';
 
 // --- Retours v1 (FT-049) -----------------------------------------------------
 
 const String visualizeCardsLabel = 'Visualiser les cartes';
 // `copyDecklistLabel` / `decklistCopiedLabel` : dans `formats.dart` depuis
 // FT-052 — les deux plateformes partagent la même copy.
-
-/// Sous-ligne « Dos » d'un jeton en recto-verso : « Déjà recto-verso »
-/// (double face), « Ajouter un dos » (aucune paire), « Dos : Food ».
-String tokenBackLabel(PreviewState preview, PreviewToken token) {
-  if (token.card.dfc) return alreadyDuplexLabel;
-  final back = preview.primaryPairing(token.key)?.back;
-  if (back == null) return addBackLabel;
-  return 'Dos : ${preview.cardFor(back)?.name ?? ''}';
-}
 
 /// « 312 Mo · 412 images » ; « Inconnu » sans état.
 String cacheSummary(CacheStats? cache) {

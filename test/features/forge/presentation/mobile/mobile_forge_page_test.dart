@@ -146,7 +146,8 @@ void main() {
         expect(find.byKey(MobileKeys.decklistField), findsOneWidget);
         expect(find.text('Sortie'), findsNothing);
         expect(find.text('Recto-verso'), findsOneWidget);
-        expect(find.text('Jetons'), findsOneWidget);
+        // FT-103 : plus de ligne Jetons au Repos.
+        expect(find.text('Jetons'), findsNothing);
         expect(find.textContaining('Impression en'), findsOneWidget);
         expect(find.text('Forger'), findsOneWidget);
         expect(_isEnabled(tester, find.text('Forger')), isFalse);
@@ -184,7 +185,7 @@ void main() {
       expect(find.text('Massicot · A4'), findsOneWidget);
       expect(find.text('Dos Classique'), findsOneWidget);
       expect(find.text('EN'), findsOneWidget);
-      expect(find.text('Détection auto'), findsOneWidget);
+      expect(find.text('Détection auto'), findsNothing);
     });
   });
 
@@ -356,68 +357,14 @@ void main() {
   // FT-046, qui rendent ces phases — voir `mobile_preview_test.dart` et
   // `mobile_done_test.dart`.
 
-  group('FT-050 AC-1/AC-2 — ligne de navigation désactivée', () {
-    Color colorOf(WidgetTester tester, Key row, String text) => tester
-        .widget<Text>(
-          find.descendant(of: find.byKey(row), matching: find.text(text)),
-        )
-        .style!
-        .color!;
-
-    Color iconColorOf(WidgetTester tester, Key row) => tester
-        .widget<Icon>(
-          find
-              .descendant(of: find.byKey(row), matching: find.byType(Icon))
-              .first,
-        )
-        .color!;
-
-    testWidgets(
-      'AC-2 - Without a decklist the tokens row is greyed and inert',
-      (tester) async {
-        final cubit = await _pump(tester, _idle);
-
-        expect(
-          colorOf(tester, MobileKeys.rowTokens, 'Jetons'),
-          ForgeColors.light.fg4,
-        );
-        expect(
-          colorOf(tester, MobileKeys.rowTokens, 'Détection auto'),
-          ForgeColors.light.fg4,
-        );
-        expect(
-          iconColorOf(tester, MobileKeys.rowTokens),
-          ForgeColors.light.fg4,
-        );
-
-        await tester.tap(find.byKey(MobileKeys.rowTokens));
-        verifyNever(() => cubit.openPreview(tokens: any(named: 'tokens')));
-
-        // Les Réglages restent accessibles sans decklist (puces, FT-101).
-        await tester.tap(find.byKey(MobileKeys.settingsChips));
-        verify(cubit.openSettings).called(1);
-      },
-    );
-
-    testWidgets('AC-1/AC-2 - With a decklist the tokens row is active', (
-      tester,
-    ) async {
-      final cubit = await _pump(tester, _pasted);
-      when(() => cubit.openPreview(tokens: true)).thenAnswer((_) async {});
-
-      expect(
-        colorOf(tester, MobileKeys.rowTokens, 'Jetons'),
-        ForgeColors.light.fg1,
-      );
-      expect(
-        colorOf(tester, MobileKeys.rowTokens, 'Détection auto'),
-        ForgeColors.light.fg3,
-      );
-      expect(iconColorOf(tester, MobileKeys.rowTokens), ForgeColors.light.fg3);
-
-      await tester.tap(find.byKey(MobileKeys.rowTokens));
-      verify(() => cubit.openPreview(tokens: true)).called(1);
-    });
+  // FT-050 AC-1/AC-2 (ligne Jetons du Repos) : retirée par FT-103, les
+  // jetons sont dans l'Aperçu (`mobile_jetons_reglages_test.dart`).
+  testWidgets('FT-050 - Settings stay reachable without a decklist', (
+    tester,
+  ) async {
+    final cubit = await _pump(tester, _idle);
+    await tester.tap(find.byKey(MobileKeys.settingsChips));
+    verify(cubit.openSettings).called(1);
   });
 
   // FT-091 AC-10 : avec les vraies polices, la barre du haut et les boutons

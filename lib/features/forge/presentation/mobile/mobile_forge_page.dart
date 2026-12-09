@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../domain/models/print_settings.dart';
 import '../../domain/ports/page_renderer.dart';
 import '../cubit/forge_cubit.dart';
 import '../cubit/forge_state.dart';
@@ -13,7 +12,6 @@ import 'screens/mobile_home_screen.dart';
 import 'screens/mobile_preview_screen.dart';
 import 'screens/mobile_running_screen.dart';
 import 'screens/mobile_settings_screen.dart';
-import 'screens/mobile_tokens_screen.dart';
 
 /// Page mobile (FT-044) : une pile d'écrans choisie par `ForgePhase`, le
 /// même `ForgeCubit` que le desktop. Repos : « Visualiser les cartes » ouvre
@@ -72,13 +70,13 @@ class MobileForgePage extends StatelessWidget {
         onDuplex: cubit.setDuplex,
         onCutLayout: cubit.setCutLayout,
         onCardMarks: cubit.setCardMarks,
+        onCutMarks: cubit.setCutMarks,
+        onColorPreset: cubit.setColorPreset,
         onBackPreset: cubit.chooseBackPreset,
         onBackImage: cubit.chooseBackImage,
         onClearBack: cubit.clearBackImage,
         onClearCache: cubit.clearCache,
         onCalibrate: cubit.buildCalibrationSheet,
-        // FT-087 : sur le web, le recto-verso s'active en bord court.
-        duplexOn: isWeb ? Duplex.shortEdge : Duplex.longEdge,
       );
     }
     switch (state.phase) {
@@ -94,8 +92,6 @@ class MobileForgePage extends StatelessWidget {
           onHome: onHome,
           isWeb: isWeb,
           thumbnailImage: thumbnailImage,
-          // FT-048 : la ligne Jetons ouvre l'écran Jetons (autonome, FT-049).
-          onTokens: () => cubit.openPreview(tokens: true),
         );
       case ForgePhase.running:
         return MobileRunningScreen(
@@ -104,26 +100,7 @@ class MobileForgePage extends StatelessWidget {
           thumbnailImage: thumbnailImage,
         );
       case ForgePhase.preview:
-        // FT-049 : l'écran Jetons a son propre écran ; retour → Repos.
-        if (state.preview!.tokensOpen) {
-          return MobileTokensScreen(
-            state: state,
-            thumbnailImage: thumbnailImage,
-            onBack: cubit.closePreview,
-            onToggle: cubit.toggleToken,
-            onQty: cubit.setTokenQty,
-            onCheckAll: cubit.setAllTokens,
-            onForge: cubit.forge,
-            onStyle: cubit.openCard,
-            onPickBack: cubit.openBackPicker,
-            onMode: cubit.setTokenDuplex,
-            onCloseCard: cubit.closeCard,
-            onSelect: cubit.selectVariant,
-            onRetry: cubit.retryPrintings,
-            onCloseBackPicker: cubit.closeBackPicker,
-            onSetBack: cubit.setTokenBack,
-          );
-        }
+        // FT-103 : les jetons sont dans l'Aperçu (MB11), plus d'écran à part.
         return MobilePreviewScreen(
           state: state,
           thumbnailImage: thumbnailImage,
