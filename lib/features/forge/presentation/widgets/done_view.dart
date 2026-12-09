@@ -146,6 +146,7 @@ class _DoneViewState extends State<DoneView> {
               spacing: 6,
               children: [
                 Row(
+                  mainAxisSize: MainAxisSize.min,
                   spacing: 8,
                   children: [
                     Icon(ForgeIcons.checkCircle, size: 16, color: c.ok),
