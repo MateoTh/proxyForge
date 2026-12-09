@@ -1,0 +1,42 @@
+# proxyforge — Géométrie logo (marque A)
+repère        : 64 × 64, origine en haut à gauche, rectangles seulement, aucun arrondi
+cellules      : 3 × 3 carrés de 16 × 16 · x, y ∈ { 4, 24, 44 } · gouttière 4 · marge 4
+couleurs      : encre #0E0D0B · papier #E9E3D8 (fond clair) · papier de planche #F2EDE4 (cellules sur encre) · orange #FF8C1A (cellule centrale x 24, y 24, seule)
+versions      : encre sur papier = cellules #0E0D0B · papier sur encre = cellules #F2EDE4 · monochrome = 8 cellules, centre évidé
+
+# petites tailles (px réels, carrés, cellules x = y)
+marque 16     : côté 4 · positions 1, 6, 11            (= repère 64 × 0,25, exact)
+marque 24     : côté 6 · positions 2, 9, 16            (dessin propre : 64 × 0,375 tomberait sur des demi-pixels)
+marque 32     : côté 8 · positions 2, 12, 22           (= × 0,5, exact)
+marque 48     : côté 12 · positions 3, 18, 33          (= × 0,75, exact)
+
+# macOS (.icns, tuile dessinée par nous)
+1024          : tuile x 100, y 100, 824 × 824, rayon 185,4 (22,5 % de 824), #0E0D0B · marque 70 % de la tuile = 576,8 → échelle 9,0125, décalage 223,6
+512 / 256 / 128 / 64 : même dessin, mis à l’échelle
+32            : tuile x 2, y 2, 28 × 28, rayon 6,3 · cellules 6 · positions 5, 13, 21
+16            : tuile 0, 0, 16 × 16, rayon 3 · cellules 4 · positions 1, 6, 11
+
+# Windows (.ico 16 / 24 / 32 / 48 / 256) — carré plein à bord vif, #0E0D0B, cellules #F2EDE4
+16            : cellules 4 · positions 1, 6, 11
+24            : cellules 6 · positions 2, 9, 16
+32            : cellules 6 · positions 5, 13, 21
+48            : cellules 10 · positions 6, 19, 32
+256           : cellules 56 · positions 30, 100, 170   (marque ≈ 77 %)
+
+# iOS — carré plein #0E0D0B, sans transparence, 1024 × 1024 · marque 70 % (côté 716,8, échelle 11,2, décalage 153,6) · le système applique le masque
+# Android adaptatif — 108 × 108 dp
+fond          : aplat #0E0D0B 108 × 108
+premier plan  : marque côté 44 dp, décalage 32 (échelle 0,6875) — sa diagonale (62,2) tient dans le cercle sûr de 66
+monochrome    : premier plan, centre évidé, une couleur (teinté par le système)
+
+# Web
+favicon 16/32 : = Windows 16 / 32
+PWA 192 / 512 : carré #0E0D0B, marque 70 % (purpose « any »)
+maskable      : carré #0E0D0B, marque 52 % (diagonale 73,5 % < cercle sûr de 80 %)
+chargement    : marque seule, SVG 56 px, cellules #0E0D0B (clair) / #F2EDE4 (sombre), centre #FF8C1A
+
+# Logotype
+texte         : « proxyforge », Archivo 700, minuscules, interlettrage −1 %
+marque        : côté = 1,25 × corps du texte · espace marque → texte = 0,4 × côté de la marque
+alignement    : ligne de base du texte sur le bas de la rangée centrale de cellules (y 40 du repère) ; hauteur d’x centrée sur la cellule centrale
+minimum       : marque 16 px, logotype 12 px de corps

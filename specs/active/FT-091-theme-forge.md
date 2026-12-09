@@ -82,8 +82,8 @@ Android, web. La composition des écrans ne change pas.
   progression. Sélections, liens, curseurs, focus et numéros passent à
   l'encre.
 - **Logo** : grille 3 × 3 de carrés à l'encre, celui du centre en orange
-  (marque provisoire, voir § Logo). Il s'applique à l'app et à l'écran de
-  chargement web.
+  (passe logo figée, § Logo). Il s'applique à la marque de l'app, au logotype
+  et à l'écran de chargement web.
 - **Aucun accès réseau** induit par les polices, web compris.
 
 ## Hiérarchie des sources
@@ -100,7 +100,7 @@ Android, web. La composition des écrans ne change pas.
 | Flux / écran | Breakpoint | Référence retenue | Usage autorisé |
 |--------------|------------|-------------------|----------------|
 | Tokens : couleurs, polices, rayons, ombre, opacité de l'état désactivé (`.dis`) | tous | `refs/theme-forge/maquette/proxyforge-forge.dc.html`, bloc « Tokens Forge — v3 » en fin de page et variables CSS `[data-ds="F"]` | Valeurs, avec les arbitrages du § Contrat UI |
-| Logo | tous | Même fichier, barre de titre (`svg` 64 × 64 : 9 carrés de 17 × 18, centre `--ac`, les autres `--tx`) | Géométrie et couleurs (provisoires, § Logo) |
+| Logo, logotype, icônes | tous | `refs/theme-forge/logo/proxyforge-logo.html` (variante A) et `refs/theme-forge/logo/geometrie-logo.txt` (normatif) | Géométrie et couleurs (§ Logo) ; icônes OS : FT-093 |
 | Règle de l'orange | tous | Même fichier : la règle 6 de chaque écran et `accent.usage` du bloc de tokens | § Règle de l'orange |
 | Rendu des composants partagés : bouton principal (actif et désactivé), bouton secondaire, segmenté, impression sélectionnée, carte ouverte dans le panneau, étape en cours, progression | desktop | Même fichier, écrans R1, R2, E3, A2, S1 | Couleurs, bordures et rayons seulement, **pas** la mise en page (FT-092) |
 
@@ -380,23 +380,49 @@ Deviennent carrés :
 
 ### Logo
 
-> **Marque provisoire.** Une passe Claude Design dédiée au logo et aux icônes
-> d'app est lancée (`refs/theme-forge/prompts/PROMPT-CLAUDE-DESIGN-logo-forge.md`).
-> Si elle change la marque, ce paragraphe et l'AC-7 sont mis à jour, avec une
-> entrée au journal de pivot, **avant le début de P5**. Les icônes
-> d'application OS restent hors de FT-091 (§ Hors scope).
+Marque figée le 2026-12-09 par la passe logo (`refs/theme-forge/logo/`,
+variante A retenue par Matéo). Géométrie normative :
+`refs/theme-forge/logo/geometrie-logo.txt`.
 
-`ProxyforgeMark` (`widgets/brand.dart:10`) dessine une grille 3 × 3 de carrés
-pleins, sans arrondi ni tuile de fond.
-- **Couleurs** : huit carrés en `fg1`, celui du centre en `pr`.
-- **Géométrie** de la maquette, dans un viewBox de 64 : carrés de 17 × 18,
-  colonnes à x = 4, 23,5 et 43, rangées à y = 3, 23 et 43.
+**Marque.** Dans un repère 64 × 64, une grille 3 × 3 de carrés de 16 × 16
+aux positions x, y ∈ {4, 24, 44} (gouttière 4, marge 4). Pas d'arrondi, pas
+de tuile de fond. Huit carrés à l'encre, celui du centre (24, 24) en orange :
+c'est le seul orange du logo.
+
+**`ProxyforgeMark`** (`widgets/brand.dart:10`) :
+- **Couleurs** : huit carrés en `fg1`, le centre en `pr`. Les fichiers du
+  logo utilisent `#0E0D0B` et `#F2EDE4`, l'app utilise `fg1` (`#14110D` en
+  clair, `#F3EEE4` en sombre). L'écart est imperceptible et évite des couleurs
+  littérales (journal de pivot).
+- **Calage au pixel** : aux tailles 16, 24, 32 et 48, le peintre utilise le
+  tableau « petites tailles » de la géométrie, en pixels entiers.
+
+  | Taille | Côté d'un carré | Positions |
+  |--------|-----------------|-----------|
+  | 16 | 4 | 1, 6, 11 |
+  | 24 | 6 | 2, 9, 16 |
+  | 32 | 8 | 2, 12, 22 |
+  | 48 | 12 | 3, 18, 33 |
+
+  Aux autres tailles, il met le repère 64 à l'échelle.
 - **API** : les paramètres `card` / `cell` deviennent `ink` (défaut `fg1`) et
   `accent` (défaut `pr`). L'appelant `web_app_bar.dart:45` (`cell: c.bg`)
   migre.
 
+**Logotype** (`BrandBar`, `brand.dart:74`) :
+- « proxyforge » en Archivo 700, minuscules, interlettrage −1 %, couleur `fg1` ;
+- marque de côté égal à 1,25 × le corps du texte, arrondi à une taille calée :
+  13 px de corps donnent une marque de 16 ;
+- espace entre la marque et le texte = 0,4 × le côté de la marque, soit 6 px
+  pour une marque de 16 (aujourd'hui 7) ;
+- la taille du texte ne change pas (13, invariant 7).
+
+Les barres du haut web et mobile (marque de 24) gardent leur texte.
+
 Écran de chargement web (`web/index.html`) :
-- même logo, en SVG inline ;
+- la marque seule, en SVG inline de 56 px, comme
+  `logo/icons/web/chargement-56-{clair,sombre}.svg` : carrés `#0E0D0B` en
+  clair, `#F2EDE4` en sombre, centre `#FF8C1A` ;
 - fonds `#E9E3D8` / `#0E0D0B` et textes `#14110D` / `#F3EEE4`, selon
   `prefers-color-scheme` ;
 - barre indéterminée en `#FF8C1A` sur `#DED6C8` / `#24211C`, rayons 0 ;
@@ -405,8 +431,13 @@ pleins, sans arrondi ni tuile de fond.
 - deux `<meta name="theme-color">` avec `media="(prefers-color-scheme: light|dark)"`,
   en `#E9E3D8` / `#0E0D0B`.
 
-`web/manifest.json` : `theme_color` et `background_color` en `#E9E3D8` (une
-seule valeur possible ; le thème clair est le défaut du système).
+`web/manifest.json` : `theme_color` et `background_color` en `#0E0D0B`, la
+couleur de la tuile des icônes PWA. Une seule valeur est possible ; elle sert
+d'écran d'ouverture de l'app installée.
+
+Les **icônes d'application** (tuile d'encre `#0E0D0B`, marque papier
+`#F2EDE4` et centre orange, par plateforme) sont décrites dans la même
+géométrie. Elles relèvent de FT-093 (§ Hors scope).
 
 ### Copy
 
@@ -520,9 +551,14 @@ change pas.
     2 px.
   - Hors `theme/`, seuls les fichiers de la liste A référencent `.pr`, `.prt`
     ou `.prbg`.
-- [ ] **AC-7 :** `ProxyforgeMark` dessine 9 rectangles aux positions de la
-  maquette, sans arrondi : huit en `fg1`, le centre en `pr`. L'écran de
-  chargement web et le manifeste suivent le § Logo.
+- [ ] **AC-7 :** Logo.
+  - `ProxyforgeMark` dessine 9 carrés sans arrondi, huit en `fg1` et le centre
+    en `pr`.
+  - En 64 px, ce sont des carrés de 16 aux positions 4, 24 et 44.
+  - En 16 et 24 px, ils suivent le tableau des petites tailles, en pixels
+    entiers.
+  - `BrandBar` respecte le logotype (Archivo 700, `fg1`, espace de 6 px).
+  - L'écran de chargement web et le manifeste suivent le § Logo.
 - [ ] **AC-8 :** Hors `theme/`, la présentation n'a aucune couleur littérale
   (`Color(`, `Color.from`, `Colors.` sauf `transparent`), hors liste B.
 - [ ] **AC-9 :** Couverture des glyphes. Tout caractère non ASCII des chaînes
@@ -687,8 +723,16 @@ Feature: L'orange est réservé
 
   Scenario: AC-7 - logo
     Given ProxyforgeMark dessiné en 64 × 64
-    Then il peint 9 rectangles de 17 × 18 sans arrondi
-    And le rectangle central est pr, les huit autres fg1
+    Then il peint 9 carrés de 16 × 16 aux positions 4, 24 et 44, sans arrondi
+    And le carré central est pr, les huit autres fg1
+
+  Scenario Outline: AC-7 - logo calé au pixel
+    Given ProxyforgeMark dessiné en <taille>
+    Then ses carrés font <côté> px aux positions <positions>
+    Examples:
+      | taille | côté | positions |
+      | 16     | 4    | 1, 6, 11  |
+      | 24     | 6    | 2, 9, 16  |
 
   Scenario: AC-8 - pas de couleur littérale
     Given les sources de lib/features/**/presentation/ hors theme/
@@ -745,6 +789,8 @@ Feature: L'orange est réservé
 | 2026-12-09 | Ombre des fenêtres de la maquette (`0 0 0 1px --ln, 0 20px 30px`) | Ombre `--sh` du bloc de tokens ; l'ombre des fenêtres relève du canevas | § Ombre |
 | 2026-12-09 | Pas de maquette mobile Forge | Tokens Forge (rayon 0 des feuilles compris) appliqués au mobile sans recomposition, comme le prévoit le bloc de tokens | § Référence design canonique |
 | 2026-12-09 | Maquette : « Changer les artworks », grille En cours à 6 colonnes | Non retenus dans FT-091 : copy gardée, grille à trancher dans FT-092 (8 colonnes recommandées) | `refs/theme-forge/README.md` |
+| 2026-12-09 | Marque provisoire de la barre de titre (carrés de 17 × 18) | Passe logo, variante A : carrés de 16, gouttière 4, marge 4, calés au pixel en 16 / 24 / 32 / 48 ; logotype Archivo 700 ; tuile d'icône en encre | § Logo, AC-7 |
+| 2026-12-09 | Couleurs exactes des fichiers du logo (`#0E0D0B`, `#F2EDE4`) dans l'app | `fg1` des tokens (écart imperceptible) | § Logo |
 | 2026-12-09 | Accroche web en Big Shoulders dans FT-091 | Renvoyée à FT-092, avec l'échelle typographique (la maquette met 84 px, le code 38 / 32 et 24 en web étroit) | § Polices |
 
 ## Registre des dettes
@@ -778,10 +824,14 @@ l'invariant 7.
     Shoulders ;
   - deux points à trancher : « Changer les artworks », et la grille à 8
     colonnes.
-- **Icônes d'application (FT-093)**, une fois la passe logo figée : macOS,
-  Windows `.ico`, iOS, Android adaptatif et monochrome, favicon, PWA,
-  `LaunchScreen`. Ce chantier reprend `tool/gen_icon.swift` et
-  `tool/gen_mobile_icons.sh` (FT-042, FT-051, EN-005).
+- **Icônes d'application (FT-093)**, sur la passe logo figée
+  (`refs/theme-forge/logo/`) : macOS, Windows `.ico`, iOS, Android
+  adaptatif et monochrome, favicon, PWA, `LaunchScreen`. Le chantier reprend
+  `tool/gen_icon.swift` et `tool/gen_mobile_icons.sh` (FT-042, FT-051,
+  EN-005).
+  - Les fichiers générés sont comparés aux PNG de la passe logo.
+  - Les PNG de l'export ne sont **pas** copiés tels quels : l'iOS 1024 a un
+    canal alpha, que l'App Store refuse.
 - **Mobile et accueil web recomposés** façon Forge : aucune maquette.
 - Captures des stores, README illustré.
 
@@ -789,4 +839,6 @@ l'invariant 7.
 
 - `refs/theme-forge/prompts/` : historique des passes et prompt de la passe
   logo, gardé tant que la maquette est canonique.
+- `refs/theme-forge/logo/` : **canonique** (marque, logotype, icônes),
+  gardé jusqu'à son remplacement.
 - `refs/theme-forge/qa/` : captures d'AC-11, à garder ou purger en P7.

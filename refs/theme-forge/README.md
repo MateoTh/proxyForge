@@ -18,6 +18,9 @@ Cette maquette est l'aboutissement de quatre passes.
 | `maquette/proxyforge-forge.dc.html` | **Référence design canonique**. Elle contient la liste de contrôle de la passe 4 et les écrans Repos (R1 vide, R2 collée), En cours (E3 téléchargement, E4 upscale), Terminé (T), Aperçu (A1 grille, A2 panneau des impressions), Réglages (S1 Deck, S2 Rendu, S3 Installation) et l'accueil web (1280, 1280 Silhouette, 720). Chaque écran est dessiné en clair et en sombre, avec ses sept règles vérifiées. Le bloc « Tokens Forge — v3 » est en fin de page. Dans l'export, le fichier s'appelait `proxyforge-passe2.dc.html`. |
 | `maquette/support.js` | runtime du canvas Claude Design |
 | `maquette/agrandir-img/` | copies locales des images Scryfall, utilisées en secours |
+| `logo/proxyforge-logo.html` | **Référence canonique du logo** (passe logo du 2026-12-09, prompt `prompts/PROMPT-CLAUDE-DESIGN-logo-forge.md`) : trois variantes et leur critique, **A retenue** par Matéo (neuf carrés, centre orange). On y trouve la marque en trois versions, le logotype, la tuile d'encre et les icônes macOS, Windows, iOS, Android et web, avec leur mise en situation. |
+| `logo/geometrie-logo.txt` | **Géométrie normative** : repère, petites tailles calées au pixel, tuile et échelle par plateforme |
+| `logo/icons/` | SVG et PNG exportés, qui servent de **référence visuelle** pour FT-093 (les icônes y sont régénérées par `tool/gen_icon.swift`, pas copiées : l'iOS 1024 exporté a un canal alpha) |
 
 Pour l'ouvrir, passer par un serveur HTTP local (`.claude/launch.json` →
 `mockup-theme-forge`, port 8775). La page charge `./_runtime/open-from-disk.js`,
@@ -38,7 +41,7 @@ c'est la règle « Scryfall seul ».
     la planche imprimée a ses propres tokens, identiques dans les deux thèmes :
     `paper` `#F2EDE4` et `ink` `#14110D` ;
   - arrondis 0 / 4 / 999 et une seule ombre ;
-  - logo : grille 3 × 3 de carrés à l'encre, celui du centre en orange.
+  - logo (passe logo, variante A) : grille 3 × 3 de carrés de 16 dans un repère 64, à l'encre, celui du centre en orange ; tuile d'icône en encre.
 - **Les sept règles de lisibilité** :
   1. un héros par écran ;
   2. chaque information n'est dite qu'une fois ;
