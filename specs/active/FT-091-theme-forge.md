@@ -12,7 +12,7 @@ updated: 2026-12-09
 started: 2026-12-09
 completed: ""
 sdd_pipeline: proxyforge-sdd
-phase: P5
+phase: P6
 ---
 
 # FT-091 : Identité Forge
@@ -508,10 +508,10 @@ change pas.
 
 ## Critères d'acceptation
 
-- [ ] **AC-1 :** `ForgeColors.light` et `ForgeColors.dark` ont exactement les
+- [x] **AC-1 :** `ForgeColors.light` et `ForgeColors.dark` ont exactement les
   valeurs du § Couleurs, y compris `onAccent`, `onError`, `paper`, `ink` et
   `pln`, et `copyWith` et `lerp` les couvrent. Aucune bordure n'utilise `hl`.
-- [ ] **AC-2 :** Polices.
+- [x] **AC-2 :** Polices.
   - `forgeFontFamily` vaut `Archivo` et `forgeMonoFamily` vaut `Martian Mono`.
   - Les variations attendues sont posées : `ForgeText.mono` porte
     `wdth` 75 et `wght`, `ForgeText.ui` porte `wght`, `ForgeText.display`
@@ -522,18 +522,18 @@ change pas.
   - Inter et JetBrains Mono ont disparu.
   - Un build réel pour **macOS** et pour le **web** affiche Martian Mono
     condensée : capture comparée à la largeur `wdth` 100, collée.
-- [ ] **AC-3 :** `forgeTheme(b)` est entièrement explicite, selon le
+- [x] **AC-3 :** `forgeTheme(b)` est entièrement explicite, selon le
   § `ThemeData`. `colorScheme.primary` vaut `#FF8C1A`, `onError` est défini,
   `surfaceTint` est transparent. La sélection de texte, le curseur, la bordure
   de focus et les `TextButton` sont en `fg1`. Les formes de dialogue, menu,
   infobulle, feuille, snackbar et bouton ont un rayon 0.
-- [ ] **AC-4 :** Rayons.
+- [x] **AC-4 :** Rayons.
   - `ForgeRadius` n'expose que 0, 4 et 999.
   - Aucun nombre littéral en argument de rayon dans `lib/`.
   - `BoxShape.circle` n'apparaît que dans la liste C.
   - Les anneaux (`BoxShadow` à `spreadRadius` seul) sont remplacés par des
     bordures.
-- [ ] **AC-5 :** Règle de l'orange, la part à l'encre.
+- [x] **AC-5 :** Règle de l'orange, la part à l'encre.
   - L'option choisie de `ForgeSegmented` est en inverse (`fg1` / `bg`).
   - `ForgeSwitch` activé, `ForgeCheckbox` cochée et `ForgeSlider` sont en
     `fg1`, avec un rayon 0.
@@ -541,7 +541,7 @@ change pas.
     `fg1`.
   - L'impression sélectionnée porte un filet `fg1` de 2 px.
   - Aucun de ces composants n'utilise `pr`, `prt` ni `prbg`.
-- [ ] **AC-6 :** Règle de l'orange, la part à l'accent.
+- [x] **AC-6 :** Règle de l'orange, la part à l'accent.
   - Le bouton principal de `ForgeButtons` et de `MobileButtons` est en `pr`,
     texte `onAccent` (**plus de `Colors.white`**), rayon 0. Désactivé, il est
     en `sf2` / `fg3` à opacité 0,6.
@@ -551,7 +551,7 @@ change pas.
     2 px.
   - Hors `theme/`, seuls les fichiers de la liste A référencent `.pr`, `.prt`
     ou `.prbg`.
-- [ ] **AC-7 :** Logo.
+- [x] **AC-7 :** Logo.
   - `ProxyforgeMark` dessine 9 carrés sans arrondi, huit en `fg1` et le centre
     en `pr`.
   - En 64 px, ce sont des carrés de 16 aux positions 4, 24 et 44.
@@ -559,17 +559,17 @@ change pas.
     entiers.
   - `BrandBar` respecte le logotype (Archivo 700, `fg1`, espace de 6 px).
   - L'écran de chargement web et le manifeste suivent le § Logo.
-- [ ] **AC-8 :** Hors `theme/`, la présentation n'a aucune couleur littérale
+- [x] **AC-8 :** Hors `theme/`, la présentation n'a aucune couleur littérale
   (`Color(`, `Color.from`, `Colors.` sauf `transparent`), hors liste B.
-- [ ] **AC-9 :** Couverture des glyphes. Tout caractère non ASCII des chaînes
+- [x] **AC-9 :** Couverture des glyphes. Tout caractère non ASCII des chaînes
   littérales de `lib/` existe dans la table `cmap` d'Archivo, et dans celle de
   Martian Mono pour les chaînes affichées en mono.
-- [ ] **AC-10 :** Pas de débordement avec les vraies polices. Les tests qui
+- [x] **AC-10 :** Pas de débordement avec les vraies polices. Les tests qui
   rendent les segmentés des Réglages (Découpe, Fond perdu, Recto-verso, Traits
   de coupe), les boutons de Repos, d'En cours et de Terminé, et la barre du
   haut mobile chargent les polices embarquées (`loadBundledFonts`). Ils ne
   lèvent aucune erreur de débordement, en 960 × 680 et en 375 × 812.
-- [ ] **AC-11 :** Suite verte et preuves. Les éléments suivants sont collés
+- [x] **AC-11 :** Suite verte et preuves. Les éléments suivants sont collés
   dans la spec :
   - `flutter analyze`, sans nouvelle alerte ;
   - `flutter test`, entièrement vert ;
@@ -810,6 +810,9 @@ Feature: L'orange est réservé
 | 2026-12-09 (P5) | Ticket thermique : anneaux et ombres | Filet `bd` de 1 px, sans ombre ; le blanc du papier reste littéral (liste B) | `ticket_paper.dart` |
 | 2026-12-09 (P5) | Tests : `licenses_test` attendait 3 licences ; deux tests des Réglages exigeaient aucune `Opacity` dans toute la page | 6 licences (3 OFL) ; l'absence d'`Opacity` est vérifiée dans le panneau des Réglages, le bouton principal désactivé derrière portant son opacité `.dis` | `licenses_test`, `forge_page_test` |
 | 2026-12-09 (P5) | Garde-fous P3 : lexeur sans interpolations ; liste de caractères de la spec avec `ᵉ` | Lexeurs qui suivent `${…}` ; `ᵉ` retiré de la liste (remplacé dans la copy), un test vérifie qu'il ne revient pas | `forge_glyphs_test`, `forge_tokens_guard_test` |
+| 2026-12-09 (P6) | Thème : `border`, `enabledBorder` et `focusedBorder` posés séparément | Une seule `border` d'état (`WidgetStateInputBorder` : `bd`, `fg1` 2 px au focus, `er` en erreur). Relevé sur le simulateur : `InputDecoration.collapsed` du champ de recherche des jetons héritait de l'`enabledBorder` du thème (double cadre) | `forge_theme_test` AC-3 (commit b7f40ae) |
+| 2026-12-09 (P6) | Libellé de `MobileSecondaryButton` aligné à gauche quand il passe sur deux lignes | Centré : Archivo 700 est plus large qu'Inter 500 et « Copier la decklist actualisée » passe sur deux lignes en 402 pt de large. Seule retouche de mise en page de l'invariant 7, sans changer padding ni taille | `mobile_buttons.dart` (b7f40ae) |
+| 2026-12-09 (P6) | Captures mobiles En cours et `token_print` sur le simulateur iOS | La course réelle (une carte en cache) se termine avant la capture : « En cours » mobile est rendu par le harnais `tool/qa/ft091_desktop_captures_test.dart` (375 × 812, polices embarquées). « `token_print` » = l'écran Jetons thermiques (recherche + imprimante) ; l'aperçu du ticket demande une imprimante BLE | AC-11 |
 
 ## Registre des dettes
 
@@ -823,11 +826,121 @@ Feature: L'orange est réservé
 | Échelle typographique non harmonisée (11 à 16 px, demi-points) | invariant 7 | FT-092 | |
 | Interrupteur mobile natif (`CupertinoSwitch`, `mobile_switch_row.dart`) : piste et pouce restent ronds, couleurs Forge (`fg1`) | `mobile_settings_test` lit un `CupertinoSwitch` | interrupteur carré mobile avec la recomposition mobile | |
 | Icônes d'app OS encore violettes (Windows : icône Flutter par défaut) ; `LaunchScreen` iOS blanc ; `ic_launcher_background` Android `#7C5CF0` ; favicon et icônes PWA | — | FT-093, après la passe logo | |
+| `process_upscale_runner_test` « AC-7 - Kill » : délai de 30 s dépassé dans la suite complète, vert seul ; **même échec sur `main` (cfa9928)**, sans lien avec FT-091 | `main` : 1487 + 1 échec ; branche : 1577 + 1 échec ; le fichier seul : 9 / 9 | rendre le test indépendant de la charge (FT-031 / FT-083) | |
 
 ## Validation finale / preuves
 
-En attente (P6). Y seront listées les retouches de padding autorisées par
-l'invariant 7.
+Relevé le 2026-12-09, branche `ft/theme-forge` à b7f40ae (+ ce commit [QA]).
+
+**Retouches de mise en page (invariant 7).** Aucun padding ni aucune taille
+modifiés. Une seule retouche : libellé de `MobileSecondaryButton` centré
+quand il passe sur deux lignes (journal P6).
+
+**Format.**
+
+```text
+$ dart format --output=none --set-exit-if-changed lib test tool
+Formatted 452 files (0 changed) in 1.09 seconds.
+```
+
+**Analyse.** 127 infos, toutes `deprecated_member_use` du SDK
+(`package:flutter/material.dart` → `material_ui`, `cacheExtent`). `main`
+(cfa9928) en a 124 ; les 3 de plus sont l'import de `material.dart` des trois
+nouveaux fichiers de test (`forge_theme_test`, `forge_accent_rule_test`,
+harnais `tool/qa`). Aucune autre alerte.
+
+```text
+$ flutter analyze
+127 issues found. (ran in 3.7s)
+```
+
+**Tests.**
+
+```text
+$ flutter test
+00:36 +1577 -1: Some tests failed.
+Failing tests:
+  test/features/forge/data/process_upscale_runner_test.dart: AC-7 - Kill
+    TimeoutException after 0:00:30.000000: Test timed out after 30 seconds.
+
+$ flutter test test/features/forge/data/process_upscale_runner_test.dart
+00:00 +9: All tests passed!
+
+# même suite sur main (cfa9928), worktree jetable :
+00:39 +1486 -1: …/process_upscale_runner_test.dart: AC-7 - Kill [E]
+00:39 +1487 -1: Some tests failed.
+```
+
+L'échec « Kill » précède FT-091 (identique sur `main`) : il est inscrit au
+registre des dettes. Tous les tests de FT-091 sont verts (1577).
+
+**Builds** (après b7f40ae) :
+
+```text
+$ flutter build macos --release
+warning: moteur d'upscale absent (…/third_party/engine) — lancez tool/fetch_engine
+✓ Built build/macos/Build/Products/Release/proxyforge.app (65.4MB)
+
+$ flutter build web --no-web-resources-cdn --base-href /
+✓ Built build/web
+
+$ flutter build ios --simulator
+Xcode build done.                                           12,5s
+✓ Built build/ios/iphonesimulator/Runner.app
+```
+
+Le web servi en local ne charge que des ressources locales : les trois TTF
+depuis `assets/assets/fonts/`, aucune requête vers un CDN de polices.
+
+**AC-2, `wdth` 75 sur de vrais builds** :
+[macOS](../../refs/theme-forge/qa/ac2-wdth-macos.png),
+[web](../../refs/theme-forge/qa/ac2-wdth-web.jpg) ; sur iOS, la decklist et
+les détails d'étape s'affichent en Martian Mono condensée
+([accueil](../../refs/theme-forge/qa/ios-accueil-light.png)).
+
+**Captures (AC-11)**, dans `refs/theme-forge/qa/` :
+
+| Écran | Clair | Sombre | Source |
+|-------|-------|--------|--------|
+| Desktop Repos | [clair](../../refs/theme-forge/qa/desktop-repos-light.png) | [sombre](../../refs/theme-forge/qa/desktop-repos-dark.png) | harnais `tool/qa`, 960 × 718 |
+| Desktop En cours | [clair](../../refs/theme-forge/qa/desktop-en-cours-light.png) | [sombre](../../refs/theme-forge/qa/desktop-en-cours-dark.png) | harnais |
+| Desktop Terminé | [clair](../../refs/theme-forge/qa/desktop-termine-light.png) | [sombre](../../refs/theme-forge/qa/desktop-termine-dark.png) | harnais |
+| Desktop Aperçu | [clair](../../refs/theme-forge/qa/desktop-apercu-light.png) | [sombre](../../refs/theme-forge/qa/desktop-apercu-dark.png) | harnais |
+| Desktop Réglages | [clair](../../refs/theme-forge/qa/desktop-reglages-light.png) | [sombre](../../refs/theme-forge/qa/desktop-reglages-dark.png) | harnais, vrai cubit |
+| Mobile lanceur | [clair](../../refs/theme-forge/qa/ios-lanceur-light.png) | [sombre](../../refs/theme-forge/qa/ios-lanceur-dark.png) | simulateur iOS (iPhone 17) |
+| Mobile accueil | [clair](../../refs/theme-forge/qa/ios-accueil-light.png) | [sombre](../../refs/theme-forge/qa/ios-accueil-dark.png) | simulateur iOS |
+| Mobile En cours | [clair](../../refs/theme-forge/qa/mobile-en-cours-light.png) | [sombre](../../refs/theme-forge/qa/mobile-en-cours-dark.png) | harnais, 375 × 812 |
+| Mobile Terminé | [clair](../../refs/theme-forge/qa/ios-termine-light.png) | [sombre](../../refs/theme-forge/qa/ios-termine-dark.png) | simulateur iOS, vraie course Scryfall |
+| Mobile `token_print` | [clair](../../refs/theme-forge/qa/ios-jetons-light.png) | [sombre](../../refs/theme-forge/qa/ios-jetons-dark.png) | simulateur iOS |
+| Web accueil 1280 | [clair](../../refs/theme-forge/qa/web-accueil-1280-light.jpg) | [sombre](../../refs/theme-forge/qa/web-accueil-1280-dark.jpg) | build web, panneau navigateur |
+| Web accueil 720 | [clair](../../refs/theme-forge/qa/web-accueil-720-light.jpg) | [sombre](../../refs/theme-forge/qa/web-accueil-720-dark.jpg) | build web |
+
+**Revue à l'œil des captures.**
+
+- Orange seulement sur Forger / Ouvrir le PDF / Partager le PDF, l'étape en
+  cours (icône, libellé, barre) et la progression ; carré central du logo.
+- Sélections des segmentés en inverse (`fg1` / `bg`), focus du champ en `fg1`
+  2 px, boutons secondaires en filet `bd`, tout est carré.
+- `ok` / `okbg` du bandeau Terminé, `wa` de l'avertissement et `erbg` / `er`
+  du bandeau d'erreur mobile lisibles dans les deux thèmes ; `hl` n'est vu
+  qu'au survol (non capturable).
+- Deux défauts relevés et corrigés (b7f40ae) : double cadre du champ de
+  recherche des jetons, libellé sur deux lignes aligné à gauche.
+- « court » (Recto-verso) est la copy existante (`formats.dart:118`), pas
+  une troncature.
+
+**Non vérifié ici.** Windows et Android (dette) ; le cadre `fg1` 2 px d'un
+groupe ouvert dans le panneau des impressions (`card_group_frame`) n'est
+couvert que par les tests ; l'aperçu du ticket thermique demande une
+imprimante BLE.
+
+**Question ouverte pour Matéo** (journal P5) : dans l'aperçu du ticket,
+« Ajouter à la série » reste orange et « Imprimer maintenant » secondaire.
+
+**Verdict : GO** pour le périmètre FT-091 (AC-1 à AC-11), avec une réserve
+sur la lettre d'AC-11 : la suite n'est pas entièrement verte à cause du seul
+test « Kill », dont l'échec est identique sur `main` et inscrit au registre
+des dettes.
 
 ## Hors scope
 
