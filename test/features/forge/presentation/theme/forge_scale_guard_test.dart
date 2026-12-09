@@ -14,6 +14,13 @@ const _recomposed = [
   'lib/features/forge/presentation/widgets/running_view.dart',
   // FT-097 : écran Terminé desktop.
   'lib/features/forge/presentation/widgets/done_view.dart',
+  // FT-098 : Aperçu desktop (grille, panneau, grande carte).
+  'lib/features/forge/presentation/widgets/preview_view.dart',
+  'lib/features/forge/presentation/widgets/card_tile.dart',
+  'lib/features/forge/presentation/widgets/card_group_frame.dart',
+  'lib/features/forge/presentation/widgets/printings_panel.dart',
+  'lib/features/forge/presentation/widgets/printing_tile.dart',
+  'lib/features/forge/presentation/widgets/card_zoom_view.dart',
 ];
 
 void main() {
