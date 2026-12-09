@@ -11,7 +11,7 @@ created: 2026-12-09
 updated: 2026-12-09
 started: 2026-12-09
 sdd_pipeline: proxyforge-sdd
-phase: P5
+phase: P6
 ---
 
 # FT-102 — Recomposition Forge, lot 7b : Aperçu mobile
@@ -163,31 +163,31 @@ Les plans sont en sombre et en clair, sur un téléphone de 390 × 844.
 
 ## Critères d'acceptation
 
-- [ ] AC-1 MB5 :
+- [x] AC-1 MB5 :
       - barre 56 au titre `title` gras, sous-titre « 18 cartes · 22
         exemplaires » ;
       - tuile : nom `body`, code mono `caption`, `QtyBadge` ;
       - pied sur une ligne, aide + « Forger » 48 ;
       - copy interdite absente.
-- [ ] AC-2 MB6 :
+- [x] AC-2 MB6 :
       - feuille au filet `fg1`, en-tête 52 au nom `title` ;
       - `PrintingTile` de 136 × 190 ;
       - aide « N impressions · balayez… » ;
       - pas de bouton de pied ;
       - toucher une impression appelle `selectVariant` sans fermer.
-- [ ] AC-3 MB8 : compteur « Appliquer à [n] sur N », aide de répartition,
+- [x] AC-3 MB8 : compteur « Appliquer à [n] sur N », aide de répartition,
       « Tout regrouper » inchangé.
-- [ ] AC-4 MB9 :
+- [x] AC-4 MB9 :
       - ligne Langue en champ 44 qui ouvre la liste ;
       - encart au filet `wa` ;
       - « Imprimer en anglais » secondaire 44, qui met la carte en
         anglais.
-- [ ] AC-5 MB10 :
+- [x] AC-5 MB10 :
       - feuille « Importer une image » à trois lignes de 60 ;
       - sous-titres ;
       - nombre de designs de la carte ;
       - chaque ligne rend sa source.
-- [ ] AC-6 Non-régressions :
+- [x] AC-6 Non-régressions :
       - chargement et échec des impressions ;
       - designs (tuile, sélection, retour à Scryfall) ;
       - jetons ouverts dans la feuille ;
@@ -196,11 +196,11 @@ Les plans sont en sombre et en clair, sur un téléphone de 390 × 844.
       - groupes répartis ;
       - recto-verso ;
       - web étroit.
-- [ ] AC-7 Garde-fous et captures :
+- [x] AC-7 Garde-fous et captures :
       - fichiers recomposés dans `_recomposed` ;
       - captures MB5, MB6, MB8, MB9 et MB10, sombre et clair, dans
         `refs/maquette/qa/ft102/`.
-- [ ] AC-8 Qualité :
+- [x] AC-8 Qualité :
       - format sans changement ;
       - analyse au niveau de base ;
       - suite verte (hors dette « Kill ») ;
@@ -261,6 +261,25 @@ l'Aperçu mobile, échoue (`ForgeText.ui(12.5` hors échelle).
 | 2026-12-09 | Retrait de `MobileVariantTile` et de `_QtyBadge` (mobile), de `sheetMeta`, `sheetButtonLabel`, `previewSubtitle`, `previewHint`, `importSheetTitle`, `importFromFiles` | Remplacés par les tuiles desktop et la nouvelle copy. |
 | 2026-12-09 | Analyse : 147, tout en `deprecated_member_use` (144 + 3 nouveaux fichiers qui importent `material.dart`) | Le « 145 » de FT-101 comptait un import inutilisé (`forge_accent_rule_test`), corrigé ici. |
 
-## Validation finale / preuves
+## Validation finale / preuves (QA, 2026-12-09)
 
-À remplir.
+- `mobile_artworks_test.dart` : 6 tests verts (AC-1 à AC-5).
+- Suite :
+  - 1735 verts ;
+  - 1 échec, la dette connue « AC-7 - Kill », qui a aussi passé une fois
+    sur deux pendant ce lot (instable).
+- Format sans changement.
+- Analyse : 147, tout en `deprecated_member_use`, sans avertissement.
+- Garde-fous verts : échelle (quatre fichiers de l'Aperçu ajoutés) et
+  jetons.
+- Builds : macOS debug et web, OK.
+- Captures : `tool/qa/ft102_mobile_artworks_captures_test.dart`, 10
+  captures dans `refs/maquette/qa/ft102/` (MB5, MB6, MB8, MB9, MB10, sombre
+  et clair, 390 × 844 à ×2).
+- Comparaison avec la maquette : même structure et mêmes textes. Écarts :
+  - pas de loupe sur les tuiles (MB7, FT-085) ;
+  - puces de la tuile coupées (« Cadre… », « Basse… ») quand il y en a
+    deux sur 136, comme sur desktop ;
+  - images des fixtures.
+- Restent à vérifier : sur un vrai téléphone (balayage de la bande, glisser
+  pour fermer).
