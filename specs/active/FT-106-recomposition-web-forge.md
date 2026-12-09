@@ -11,7 +11,7 @@ created: 2026-12-10
 updated: 2026-12-10
 started: 2026-12-10
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P3
 ---
 
 # FT-106 — Recomposition Forge, lot 8b : forge, résultat et réglages web
@@ -239,9 +239,14 @@ les images du banc, et les éléments gardés par la règle 2.
 8. **Aperçu web** = Aperçu desktop (note de la maquette), à la place de
    l'ancienne mise en page web.
 
-## Preuve du rouge (P3)
+## Preuve du rouge (P3, 2026-12-10)
 
-À remplir.
+`test/features/forge/presentation/web/web_forge_test.dart` (1 test de copy,
+10 d'écran) ne compile pas : `dart analyze` signale 40 erreurs (la copy
+`webRunNote`, `webDownloadPdfLabel`, `webOpenInTabLabel`,
+`webPrintReminder*`, `webBrowserTabLabel`, `webImages*`, `webCacheLine`,
+`webSettingsKept*`, `webOnWeb*`, et les clés `webRunNote`, `webOpenInTab`,
+`webPrintReminder`).
 
 ## Journal de pivot
 
