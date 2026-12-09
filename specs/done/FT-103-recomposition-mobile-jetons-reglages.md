@@ -1,7 +1,7 @@
 ---
 id: FT-103
 title: "Recomposition Forge, lot 7c — mobile : jetons du deck et Réglages"
-status: in_progress
+status: done
 priority: high
 assigned_to: "Matéo"
 assigned_agent: "Claude"
@@ -10,8 +10,9 @@ evolves: "FT-022, FT-047, FT-048, FT-049, FT-050, FT-055, FT-057, FT-058, FT-060
 created: 2026-12-09
 updated: 2026-12-09
 started: 2026-12-09
+completed: 2026-12-09
 sdd_pipeline: proxyforge-sdd
-phase: P6
+phase: P7
 ---
 
 # FT-103 — Recomposition Forge, lot 7c : jetons du deck et Réglages mobiles
@@ -225,7 +226,7 @@ sont comparées aux plans : même structure, mêmes textes, mêmes tailles.
 - la ligne Papier, les notes et le calibrage (décisions livrées) ;
 - les deux fonctions hors périmètre.
 
-## Arbitrages de l'agent (à valider par Matéo)
+## Arbitrages de l'agent (validés par Matéo le 2026-12-09, « go 7d »)
 
 1. **Papier gardé** en tête du groupe Impression (décision FT-100), et la
    ligne Découpe ne montre que la découpe (« Massicot »), pas

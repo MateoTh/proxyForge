@@ -11,7 +11,7 @@ created: 2026-12-09
 updated: 2026-12-09
 started: 2026-12-09
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P3
 ---
 
 # FT-104 — Recomposition Forge, lot 7d : jetons thermiques
@@ -211,9 +211,17 @@ pointillé, les images des fixtures, les éléments gardés par la règle 2.
 10. **« Imprimer »** sans compte ni icône dans le libellé ; le compte passe
     sur la ligne au-dessus.
 
-## Preuve du rouge (P3)
+## Preuve du rouge (P3, 2026-12-09)
 
-À remplir.
+`test/features/token_print/presentation/jetons_thermiques_test.dart` (1 test
+de copy, 6 d'écran) ne compile pas : `dart analyze` signale 14 erreurs
+(`changePrinterLabel`, `printLabel`, `ticketPreviewNote`,
+`connectedDeviceLabel`, `nearbyDevicesLabel`, `printCounterValue`,
+`printCounterUnit`, `TokenPrintKeys.seriesCount`,
+`TokenPrintKeys.printCounter`).
+
+Le garde-fou d'échelle, étendu aux huit fichiers du lot, échoue
+(`ForgeText.ui(13` dans `mobile_token_print_screen.dart`).
 
 ## Journal de pivot
 

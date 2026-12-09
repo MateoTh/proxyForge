@@ -40,6 +40,15 @@ const _recomposed = [
   // FT-103 : jetons du deck et Réglages mobiles.
   'lib/features/forge/presentation/mobile/screens/mobile_settings_screen.dart',
   'lib/features/forge/presentation/mobile/widgets/mobile_token_section.dart',
+  // FT-104 : jetons thermiques.
+  'lib/features/token_print/presentation/mobile/screens/mobile_token_print_screen.dart',
+  'lib/features/token_print/presentation/mobile/widgets/printer_band.dart',
+  'lib/features/token_print/presentation/mobile/widgets/series_row.dart',
+  'lib/features/token_print/presentation/mobile/widgets/token_search_field.dart',
+  'lib/features/token_print/presentation/mobile/widgets/ticket_preview_sheet.dart',
+  'lib/features/token_print/presentation/mobile/widgets/printer_picker_sheet.dart',
+  'lib/features/token_print/presentation/mobile/screens/mobile_print_screen.dart',
+  'lib/features/forge/presentation/mobile/widgets/mobile_token_row.dart',
   'lib/features/forge/presentation/mobile/widgets/mobile_import_sheet.dart',
 ];
 
