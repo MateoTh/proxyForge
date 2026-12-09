@@ -1,7 +1,7 @@
 ---
 id: FT-092
 title: "Recomposition Forge, lot 1 — socle et écran Repos desktop"
-status: in_progress
+status: done
 priority: high
 assigned_to: "Matéo"
 assigned_agent: "Claude"
@@ -10,9 +10,9 @@ evolves: "FT-002"
 created: 2026-12-09
 updated: 2026-12-09
 started: 2026-12-09
-completed:
+completed: 2026-12-09
 sdd_pipeline: proxyforge-sdd
-phase: P6
+phase: P7
 ---
 
 # FT-092 : Recomposition Forge, lot 1 — socle et écran Repos desktop
@@ -38,9 +38,7 @@ d'écrans à recomposer. Le chantier est découpé en lots, un par spec :
 | 7 | Mobile (page 6) | à ouvrir |
 | 8 | Web (page 7) | à ouvrir |
 
-Trois règles de lecture de la maquette valent pour tous les lots. Elles sont
-**proposées par l'agent et à confirmer par Matéo** ; ce lot n'en dépend que
-par la première.
+Trois règles de lecture de la maquette valent pour tous les lots. Proposées par l'agent, **validées par Matéo le 2026-12-09**.
 
 1. Un état que la maquette ne dessine pas garde son comportement, habillé par
    la charte (`refs/maquette/README.md`).
@@ -576,6 +574,14 @@ Feature: Échelle typographique
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
 | 2026-12-09 | GO sur le rendu du moteur Flutter (AC-1 à AC-11) | Aucun. Réserves : fenêtre macOS réelle et Windows non regardées ; les trois règles de lecture et les interprétations du journal restent à valider par Matéo | `06959a6` |
+
+### Clôture (P7, 2026-12-09)
+
+Matéo a vu l'écran dans l'app réelle (capture de la planche Silhouette A3),
+a fait retirer la cellule orange (`14cb1df`), puis a validé les trois règles
+de lecture du § Contexte et la suite des lots (« oui, enchaîne »). Lot suivant :
+FT-095, retrait de la sortie ZIP. Non fusionné dans main : la branche
+`ft/maquette-forge` porte les lots à la suite.
 
 ## Hors scope
 

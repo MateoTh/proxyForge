@@ -329,6 +329,7 @@ Forge, huit pages) : la table de correspondance est dans
 
 | Zone | Spec |
 |------|------|
+| Recomposition Forge, lot 1 : socle (`ForgeSize` 12 / 14 / 20 / 44 / 96, boutons `.screen` 40 et `.flat` 32, `SheetView` — planche vide des réglages en cours, `SheetDrawing` par découpe —, `InlineNotice`) et Repos desktop (`ReposView` : decklist 452 à gauche, planche à droite ; `decklistDraft` lu à chaque saisie, messages sous le champ, « Changer les artworks » ; phases `idle` et `failed` hors web) ; `SettingsRow`, `EngineIndicator`, `setModel` supprimés ; pas de cellule orange sur la planche (décision du 2026-12-09) | FT-092 — maquette `refs/maquette/` page 2 (R1, R2, X1) et page 1 (F, K, TY) ; captures `refs/maquette/qa/ft092/` |
 | Bootstrap, dépendances arbitrées | EN-000 |
 | Socle web : racine web, fichiers virtuels, adaptateurs `Web*`, cœurs partagés PDF / téléchargement / Mes designs, IndexedDB et Blob, « Télécharger », GitHub Pages | EN-005 |
 | Web étroit : écrans mobiles sous 720 px (`WebLayoutSwitch`, `webHome`), Terminé « Télécharger le PDF » (`downloadPdfs`), vignettes `WebPageRenderer` | FT-086 — maquette `refs/mobile/` |
