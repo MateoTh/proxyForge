@@ -132,7 +132,9 @@ class MobileSecondaryButton extends StatelessWidget {
             fit: BoxFit.scaleDown,
             child: Text(label, maxLines: 1, softWrap: false),
           )
-        : Text(label);
+        // FT-091 : Archivo 700 est plus large qu'Inter 500 ; un libellé qui
+        // passe sur deux lignes reste centré dans le bouton.
+        : Text(label, textAlign: TextAlign.center);
     if (icon == null) {
       return OutlinedButton(style: style, onPressed: onPressed, child: text);
     }

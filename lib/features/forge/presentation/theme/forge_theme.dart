@@ -59,13 +59,16 @@ ThemeData forgeTheme(Brightness brightness) {
       selectionColor: c.fg1.withValues(alpha: .25),
       selectionHandleColor: c.fg1,
     ),
+    // Une seule bordure, selon l'état : `bd` au repos, `fg1` 2 px au focus,
+    // `er` en erreur. Pas d'`enabledBorder` / `focusedBorder` de thème : un
+    // champ qui pose `border: InputBorder.none` (ou `collapsed`) n'en a
+    // aucune, dans aucun état.
     inputDecorationTheme: InputDecorationTheme(
-      border: field(c.bd),
-      enabledBorder: field(c.bd),
-      disabledBorder: field(c.bd),
-      focusedBorder: field(c.fg1, 2),
-      errorBorder: field(c.er),
-      focusedErrorBorder: field(c.er, 2),
+      border: WidgetStateInputBorder.resolveWith((s) {
+        final focused = s.contains(WidgetState.focused);
+        if (s.contains(WidgetState.error)) return field(c.er, focused ? 2 : 1);
+        return focused ? field(c.fg1, 2) : field(c.bd);
+      }),
     ),
     textButtonTheme: TextButtonThemeData(
       style: squareStyle.copyWith(

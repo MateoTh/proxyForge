@@ -169,13 +169,24 @@ void main() {
 
       test('AC-3 - $name : champs, bordure bd, focus fg1 2 px, rayon 0', () {
         final d = t.inputDecorationTheme;
-        for (final border in [d.border, d.enabledBorder]) {
-          expect(border, isA<OutlineInputBorder>());
-          final o = border! as OutlineInputBorder;
-          expect(o.borderSide.color, c.bd);
-          expect(o.borderRadius, BorderRadius.zero);
+        // Une bordure selon l'état : un champ `InputBorder.none` n'hérite
+        // d'aucune bordure de thème.
+        expect(d.enabledBorder, isNull);
+        expect(d.focusedBorder, isNull);
+        expect(d.border, isA<WidgetStateInputBorder>());
+        OutlineInputBorder at(Set<WidgetState> states) {
+          final b = WidgetStateProperty.resolveAs<InputBorder>(
+            d.border!,
+            states,
+          );
+          expect(b, isA<OutlineInputBorder>());
+          return b as OutlineInputBorder;
         }
-        final f = d.focusedBorder! as OutlineInputBorder;
+
+        final rest = at({});
+        expect(rest.borderSide.color, c.bd);
+        expect(rest.borderRadius, BorderRadius.zero);
+        final f = at({WidgetState.focused});
         expect(f.borderSide.color, c.fg1);
         expect(f.borderSide.width, 2);
         expect(f.borderRadius, BorderRadius.zero);
