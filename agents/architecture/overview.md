@@ -105,7 +105,7 @@ pages par `WebPageRenderer` (`dart:ui`, décodage par le navigateur, même
 géométrie que `renderPageBytes`).
 
 **Accueil web (FT-089).** `ForgePage(isWeb: true)` remplace `BrandBar` par
-`WebAppBar` (`presentation/web/`, « Comment ça marche » et « Réglages ») dans
+`WebAppBar` (`presentation/web/`, « Réglages » ; plus de « Comment ça marche » depuis FT-094) dans
 toutes les phases, et délègue la phase idle à `WebHomeView` : accroche, carte
 decklist (dépôt `.txt`, « Essayer avec un exemple »), vitrine (`WebShowcase`,
 URL fixes `cards.scryfall.io`), étapes, mention ; avec une decklist, « Vos
@@ -329,6 +329,7 @@ polices servis par le site (`--no-web-resources-cdn`, aucune requête
 | Défauts web et desktop : A4 sans recto-verso (`desktopInitialSettings`), interrupteur Recto-verso du web en bord court (`MobileSettingsScreen.duplexOn`) | FT-087 — aucune nouvelle UI |
 | Web sans avertissement d'upscale : `ForgePage(isWeb)` masque l'indicateur moteur, `ForgeWarnings.withoutUpscale` au Terminé | FT-088 — retrait seulement |
 | Accueil web : `WebAppBar`, `WebHomeView` (A1 / A3 / A4), `WebShowcase`, `WebYourCards`, `MobileHomeScreen(isWeb)` + `WebHowSheet`, écran de chargement `#pf-boot` + `flutter_bootstrap.js` | FT-089 — maquette `refs/web-accueil/` |
+| Barre web sans « Comment ça marche » (marque + Réglages) ; la ligne de l'accueil téléphone et sa feuille A2b restent | FT-094 — retrait seulement |
 | Identité Forge : polices embarquées, `ForgeColors`, `forgeTheme` explicite, `ForgeRadius` / `ForgeShadow`, orange réservé (listes A / B / C), logo `ProxyforgeMark` | FT-091 — maquette `refs/theme-forge/` |
 | Domaine : parsing decklist, `CardKey`, extraction des faces | FT-001 |
 | Écran unique (5 états + Réglages), tokens, `ForgeCubit`, contrat `ForgeEvent`, ports | FT-002 — maquette `refs/forge-ui/` |

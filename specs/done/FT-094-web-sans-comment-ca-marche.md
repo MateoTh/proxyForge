@@ -1,7 +1,7 @@
 ---
 id: FT-094
 title: "Web — retirer « Comment ça marche » de la barre"
-status: in_progress
+status: done
 priority: medium
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-089"
 created: 2026-12-09
 updated: 2026-12-09
 started: 2026-12-09
-completed: ""
+completed: 2026-12-09
 sdd_pipeline: proxyforge-sdd
-phase: P6
+phase: P7
 ---
 
 # FT-094 : Web — retirer « Comment ça marche » de la barre

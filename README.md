@@ -60,7 +60,8 @@ les navigateurs), sorties **téléchargées**, réglages et Mes designs gardés 
 le navigateur (IndexedDB). Aucun serveur : site statique. Sur un téléphone
 (fenêtre de moins de 720 px), ce sont les écrans de l'app mobile (FT-086).
 L'accueil web (FT-089) guide la première visite : « Essayer avec un exemple »,
-aperçu des cartes de la decklist au fil de la frappe, « Comment ça marche »,
+aperçu des cartes de la decklist au fil de la frappe, les trois étapes
+(« Comment ça marche » sur téléphone),
 et un écran de chargement pendant le démarrage.
 
 - En local : `flutter build web --release --no-web-resources-cdn` puis servir
