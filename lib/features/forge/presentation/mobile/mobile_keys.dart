@@ -4,6 +4,7 @@ import '../../domain/models/card_language.dart';
 import '../../domain/models/deck_entry.dart';
 import '../../domain/models/print_settings.dart';
 import '../cubit/forge_state.dart';
+import 'widgets/mobile_import_sheet.dart' show ImportSource;
 
 /// Clés stables des écrans mobiles (FT-044) pour les tests widget.
 abstract final class MobileKeys {
@@ -61,6 +62,8 @@ abstract final class MobileKeys {
 
   // FT-077 — Mes designs
   static const importDesign = Key('mobile.designs.import');
+  static Key importSource(ImportSource source) =>
+      Key('mobile.import.${source.name}');
   static Key designTile(String id) => Key('mobile.designs.tile.$id');
   static const designsSeparator = Key('mobile.designs.separator');
   static Key designCount(CardKey key) =>

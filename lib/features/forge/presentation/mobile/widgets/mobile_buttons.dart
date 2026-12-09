@@ -18,6 +18,7 @@ class MobilePrimaryButton extends StatelessWidget {
     this.radius = ForgeRadius.none,
     this.fontSize = 16,
     this.weight = FontWeight.w700,
+    this.horizontalPadding = 16,
   });
 
   final String label;
@@ -25,6 +26,9 @@ class MobilePrimaryButton extends StatelessWidget {
   final IconData? icon;
   final double height;
   final double radius;
+
+  /// FT-102 : 22 dans le pied de l'Aperçu (MB5).
+  final double horizontalPadding;
   final double fontSize;
   final FontWeight weight;
 
@@ -43,7 +47,7 @@ class MobilePrimaryButton extends StatelessWidget {
         ForgeText.ui(fontSize, color: c.onAccent, weight: weight),
       ),
       padding: WidgetStateProperty.all(
-        const EdgeInsets.symmetric(horizontal: 16),
+        EdgeInsets.symmetric(horizontal: horizontalPadding),
       ),
       minimumSize: WidgetStateProperty.all(Size(0, height)),
       fixedSize: WidgetStateProperty.all(Size.fromHeight(height)),

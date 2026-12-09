@@ -11,7 +11,7 @@ created: 2026-12-09
 updated: 2026-12-09
 started: 2026-12-09
 sdd_pipeline: proxyforge-sdd
-phase: P3
+phase: P5
 ---
 
 # FT-102 — Recomposition Forge, lot 7b : Aperçu mobile
@@ -250,6 +250,16 @@ l'Aperçu mobile, échoue (`ForgeText.ui(12.5` hors échelle).
 
 | Date | Écart | Raison |
 |---|---|---|
+| 2026-12-09 | Basse définition sur la tuile : puce texte « Basse déf. » (papier, encre), pas `LowResBadge` | MB9 dessine la puce texte ; le badge desktop n'a qu'une icône et une infobulle, inutile au toucher. |
+| 2026-12-09 | Puce de langue de la tuile : `LanguageTag` du desktop, rendu public | Même puce que la grille desktop (FT-098) ; « EN » en `wa` pour le repli. |
+| 2026-12-09 | La tuile courante de la bande dit « Sélectionnée » à la place de l'artiste ; une impression absente dans la langue porte « EN seulement » au lieu de « pas en FR » | Comportement de `PrintingTile` (FT-098), partagé avec le desktop. |
+| 2026-12-09 | Nom imprimé (carte hors anglais) en tête de l'aide sous la bande | L'en-tête de MB6 ne garde que le nom ; FT-080 affiche le nom imprimé. |
+| 2026-12-09 | « 1 exemplaire » masqué pour une carte à un seul exemplaire non répartie | MB6 ne le dessine pas ; c'est déjà le cas sur desktop. |
+| 2026-12-09 | `BandImportTile` prend une aide réglable : « Photos ou fichiers » sur mobile | L'aide desktop parle de glisser-déposer, absent sur téléphone. |
+| 2026-12-09 | Feuille d'import déplacée dans `mobile_import_sheet.dart`, réexportée par `mobile_design_sheets.dart` | Le garde-fou d'échelle vise des fichiers entiers ; la feuille de cadrage (non dessinée) reste hors lot. |
+| 2026-12-09 | `MobilePrimaryButton` prend une marge horizontale réglable (22 dans le pied) | MB5. |
+| 2026-12-09 | Retrait de `MobileVariantTile` et de `_QtyBadge` (mobile), de `sheetMeta`, `sheetButtonLabel`, `previewSubtitle`, `previewHint`, `importSheetTitle`, `importFromFiles` | Remplacés par les tuiles desktop et la nouvelle copy. |
+| 2026-12-09 | Analyse : 147, tout en `deprecated_member_use` (144 + 3 nouveaux fichiers qui importent `material.dart`) | Le « 145 » de FT-101 comptait un import inutilisé (`forge_accent_rule_test`), corrigé ici. |
 
 ## Validation finale / preuves
 

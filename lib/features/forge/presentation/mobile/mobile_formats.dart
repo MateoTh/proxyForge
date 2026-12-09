@@ -110,59 +110,54 @@ String backRowValue(PrintSettings print) {
 const String previewTitle = 'Aperçu des cartes';
 const String printingsLoadingMeta = 'Chargement des impressions…';
 const String printingsFailedMeta = 'Impressions indisponibles';
-const String _previewHintTail =
-    'toucher une carte pour changer son illustration';
 
-/// « 64 cartes uniques · 71 au total ».
-String previewSubtitle(
+/// FT-102 (MB5) : « 18 cartes · 22 exemplaires », puis la langue préférée
+/// hors anglais (« · FR ») ou l'avancement de sa recherche (FT-079).
+String mobilePreviewSubtitle(
   int unique,
   int total, {
   CardLanguage language = CardLanguage.en,
   LanguageProgress? progress,
 }) {
-  final cards = unique == 1 ? '1 carte unique' : '$unique cartes uniques';
-  // FT-079 : la langue préférée quand elle n'est pas l'anglais, ou
-  // l'avancement de sa recherche.
+  final cards = unique == 1 ? '1 carte' : '$unique cartes';
+  final copies = total == 1 ? '1 exemplaire' : '$total exemplaires';
   final lang = progress != null
       ? ' · ${languageProgressLabel(progress.language, progress.done, progress.total)}'
       : language == CardLanguage.en
       ? ''
       : ' · ${language.tag}';
-  return '$cards · $total au total$lang';
+  return '$cards · $copies$lang';
 }
 
-/// « Forger 71 cartes ».
-String forgeCountLabel(int cards) =>
-    cards == 1 ? 'Forger 1 carte' : 'Forger $cards cartes';
-
-/// Aide sous le bouton : « 1 carte modifiée · toucher une carte… » ou la
-/// phrase seule, capitalisée.
-String previewHint(int modified, {int fallbacks = 0}) {
+/// Aide du pied (MB5) : « 1 carte modifiée », sinon la phrase d'usage ;
+/// puis les cartes restées en anglais (FT-079).
+String mobilePreviewFooter(int modified, {int fallbacks = 0}) {
   final base = modified == 0
       ? 'Toucher une carte pour changer son illustration'
-      : '${modifiedLabel(modified)} · $_previewHintTail';
-  // FT-079 : cartes restées en anglais.
+      : modifiedLabel(modified);
   return fallbacks == 0 ? base : '$base · ${fallbacksLabel(fallbacks)}';
 }
 
-/// Méta de la feuille : « 6 impressions · ligne de la decklist » (carte non
-/// modifiée), « 6 impressions · CMM 641 choisie » (modifiée), ou l'état.
-String sheetMeta(
-  PrintingsLoad load,
-  int count, {
-  required bool modified,
-  required String code,
-}) => switch (load) {
-  PrintingsLoad.loading || PrintingsLoad.idle => printingsLoadingMeta,
-  PrintingsLoad.failed => printingsFailedMeta,
-  PrintingsLoad.ready =>
-    '${printingsMeta(count)} · '
-        '${modified ? '$code choisie' : 'ligne de la decklist'}',
-};
+/// « Forger 71 cartes » (écran Jetons, FT-049).
+String forgeCountLabel(int cards) =>
+    cards == 1 ? 'Forger 1 carte' : 'Forger $cards cartes';
 
-/// « Conserver CMR 136 » / « Utiliser CMM 641 » — le bouton ferme la feuille.
-String sheetButtonLabel({required bool modified, required String code}) =>
-    modified ? 'Utiliser $code' : 'Conserver $code';
+/// Champ Langue de la feuille (MB9) : « Français (préférée) », « Anglais
+/// (seule langue) », ou la langue choisie seule.
+String languageFieldLabel(
+  CardLanguage language, {
+  bool only = false,
+  bool preferred = false,
+}) => only
+    ? '${language.label} (seule langue)'
+    : preferred
+    ? '${language.label} (préférée)'
+    : language.label;
+
+/// Aide sous la bande (MB6) : « 6 impressions · balayez pour voir les
+/// autres ».
+String printingsSwipeHint(int count) =>
+    '${printingsMeta(count)} · balayez pour voir les autres';
 
 // --- Terminé (FT-046, maquette refs/mobile rangée 5) -------------------------
 

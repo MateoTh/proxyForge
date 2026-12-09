@@ -306,10 +306,19 @@ class _DesignTileState extends State<DesignTile> {
 /// l'aide « PNG ou JPEG, ou déposez-la ici » sous la tuile. [boxKey] : la
 /// tuile 136 × 190 elle-même.
 class BandImportTile extends StatefulWidget {
-  const BandImportTile({super.key, this.boxKey, required this.onTap});
+  const BandImportTile({
+    super.key,
+    this.boxKey,
+    required this.onTap,
+    this.hint = importDesignHint,
+  });
 
   final Key? boxKey;
   final VoidCallback onTap;
+
+  /// Ligne sous le titre ; mobile (FT-102) : « Photos ou fichiers », sans
+  /// glisser-déposer.
+  final String hint;
 
   @override
   State<BandImportTile> createState() => _BandImportTileState();
@@ -366,7 +375,7 @@ class _BandImportTileState extends State<BandImportTile> {
           Padding(
             padding: const EdgeInsets.only(top: 2),
             child: Text(
-              importDesignHint,
+              widget.hint,
               style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
             ),
           ),

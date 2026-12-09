@@ -894,10 +894,18 @@ String designNameErrorLabel(DesignNameError error) => switch (error) {
 };
 
 /// Feuille d'import mobile.
-String importSheetTitle(String cardName) =>
-    'Image pour $cardName · PNG ou JPEG';
+// FT-102 (MB10) : feuille « Importer une image » (titre `importDesignLabel`).
 const String importFromPhotos = 'Photothèque';
-const String importFromFiles = 'Choisir un fichier';
+const String importPhotosHint = 'Une photo ou une image enregistrée';
+const String importFilesLabel = 'Fichiers';
+const String importFilesHint = 'PNG ou JPEG';
+
+/// « 2 designs pour Lightning Bolt », « Aucun design pour … ».
+String designsForCardLabel(int n, String cardName) => switch (n) {
+  0 => 'Aucun design pour $cardName',
+  1 => '1 design pour $cardName',
+  _ => '$n designs pour $cardName',
+};
 const String importMobileLabel = 'Importer';
 const String importMobileHint = 'Photos ou fichiers';
 

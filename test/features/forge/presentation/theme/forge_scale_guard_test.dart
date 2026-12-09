@@ -37,7 +37,7 @@ const _recomposed = [
   'lib/features/forge/presentation/mobile/screens/mobile_preview_screen.dart',
   'lib/features/forge/presentation/mobile/widgets/mobile_card_tile.dart',
   'lib/features/forge/presentation/mobile/widgets/printings_sheet.dart',
-  'lib/features/forge/presentation/mobile/widgets/mobile_design_sheets.dart',
+  'lib/features/forge/presentation/mobile/widgets/mobile_import_sheet.dart',
 ];
 
 void main() {

@@ -134,7 +134,8 @@ void main() {
         tester,
         _state(open: _m11, library: [_alter, _foil]),
       );
-      expect(find.text('Importer'), findsOneWidget);
+      // FT-102 : la tuile de la bande desktop, avec l'aide mobile.
+      expect(find.text('Importer une image'), findsOneWidget);
       expect(find.text('Photos ou fichiers'), findsOneWidget);
       final import = tester.getTopLeft(find.byKey(MobileKeys.importDesign)).dx;
       final foil = tester
@@ -155,10 +156,9 @@ void main() {
       final cubit = await _pump(tester, _state(open: _m11));
       await tester.tap(find.byKey(MobileKeys.importDesign));
       await settle(tester);
-      expect(
-        find.text('Image pour Lightning Bolt · PNG ou JPEG'),
-        findsOneWidget,
-      );
+      // FT-102 (MB10) : feuille « Importer une image ».
+      expect(find.text('Importer une image'), findsWidgets);
+      expect(find.text('Aucun design pour Lightning Bolt'), findsOneWidget);
       expect(find.text('Mes designs'), findsWidgets);
       await tester.tap(find.text('Photothèque'));
       await settle(tester);
@@ -166,7 +166,7 @@ void main() {
 
       await tester.tap(find.byKey(MobileKeys.importDesign));
       await settle(tester);
-      await tester.tap(find.text('Choisir un fichier'));
+      await tester.tap(find.text('Fichiers'));
       await settle(tester);
       verify(() => cubit.pickDesignImage(fromFiles: true)).called(1);
     });

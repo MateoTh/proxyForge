@@ -10,7 +10,7 @@ import '../../theme/forge_icons.dart';
 import '../../theme/forge_radius.dart';
 import '../../theme/forge_text.dart';
 import '../../widgets/card_tile.dart'
-    show DfcBadge, ModifiedDot, ThumbnailImage;
+    show DfcBadge, LanguageTag, ModifiedDot, QtyBadge, ThumbnailImage;
 import '../../widgets/design_tiles.dart' show PersoLabel;
 import '../mobile_keys.dart';
 import '../../widgets/skeleton.dart';
@@ -109,29 +109,29 @@ class _MobileCardTileState extends State<MobileCardTile> {
                     // point sous l'image suffit ; la coche reste dans la
                     // feuille des impressions.
                     if (card.qty > 1 || widget.grouped)
-                      Positioned(top: 8, right: 8, child: _QtyBadge(card.qty)),
+                      Positioned(
+                        top: 6,
+                        right: 6,
+                        child: QtyBadge(qty: card.qty),
+                      ),
                     // FT-079 : basse définition dite en toutes lettres
                     // (pas d'upscale sur mobile).
                     if (card.lowRes && card.design == null)
+                      // FT-102 (MB9) : puce papier sur l'image.
                       Positioned(
-                        left: 8,
-                        bottom: 8,
+                        left: 6,
+                        bottom: 6,
                         child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: c.wabg,
-                            border: Border.all(color: c.wa),
-                          ),
+                          height: 18,
+                          alignment: Alignment.center,
+                          padding: const EdgeInsets.symmetric(horizontal: 5),
+                          color: c.paper,
                           child: Text(
                             lowResMobileLabel,
-                            style: ForgeText.ui(
-                              11,
-                              color: c.wa,
-                              weight: FontWeight.w700,
-                            ),
+                            style: ForgeText.mono(
+                              ForgeSize.caption,
+                              color: c.ink,
+                            ).copyWith(height: 1),
                           ),
                         ),
                       ),
@@ -171,7 +171,7 @@ class _MobileCardTileState extends State<MobileCardTile> {
               card.name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: ForgeText.ui(13, color: c.fg1, weight: FontWeight.w700),
+              style: ForgeText.ui(ForgeSize.body, color: c.fg1),
             ),
           Transform.translate(
             offset: const Offset(0, -3),
@@ -186,7 +186,7 @@ class _MobileCardTileState extends State<MobileCardTile> {
                       design.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: ForgeText.ui(12, color: c.fg3),
+                      style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
                     ),
                   ),
                 ] else
@@ -195,28 +195,17 @@ class _MobileCardTileState extends State<MobileCardTile> {
                       card.code,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: ForgeText.mono(12, color: c.fg3),
+                      style: ForgeText.mono(ForgeSize.caption, color: c.fg3),
                     ),
                   ),
                 // FT-079 : code langue, ou « EN » ambre (repli).
                 if (card.design == null &&
                     (card.fallback || card.lang != CardLanguage.en))
-                  Container(
-                    key: MobileKeys.cardLanguage(card.key),
-                    padding: EdgeInsets.symmetric(
-                      horizontal: card.fallback ? 4 : 0,
-                    ),
-                    decoration: card.fallback
-                        ? BoxDecoration(color: c.wabg)
-                        : null,
-                    child: Text(
-                      card.fallback ? CardLanguage.en.tag : card.lang.tag,
-                      style: ForgeText.mono(
-                        12,
-                        color: card.fallback ? c.wa : c.fg2,
-                        weight: FontWeight.w500,
-                      ),
-                    ),
+                  // FT-102 (MB9) : la puce du desktop.
+                  LanguageTag(
+                    tagKey: MobileKeys.cardLanguage(card.key),
+                    tag: card.fallback ? CardLanguage.en.tag : card.lang.tag,
+                    warn: card.fallback,
                   ),
                 if (card.modified) const ModifiedDot(),
                 if (widget.designCount > 0)
@@ -228,7 +217,7 @@ class _MobileCardTileState extends State<MobileCardTile> {
                       Icon(ForgeIcons.images, size: 13, color: c.fg1),
                       Text(
                         '${widget.designCount}',
-                        style: ForgeText.mono(12, color: c.fg1),
+                        style: ForgeText.mono(ForgeSize.caption, color: c.fg1),
                       ),
                     ],
                   ),
@@ -236,29 +225,6 @@ class _MobileCardTileState extends State<MobileCardTile> {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _QtyBadge extends StatelessWidget {
-  const _QtyBadge(this.qty);
-
-  final int qty;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = ForgeColors.of(context);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-      decoration: BoxDecoration(
-        color: c.sf,
-        border: Border.all(color: c.bd),
-        borderRadius: BorderRadius.circular(ForgeRadius.pill),
-      ),
-      child: Text(
-        '×$qty',
-        style: ForgeText.mono(12, color: c.fg1, weight: FontWeight.w500),
       ),
     );
   }
@@ -355,16 +321,12 @@ class MobileCardGroupFrame extends StatelessWidget {
                       groups.first.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: ForgeText.ui(
-                        13,
-                        color: c.fg1,
-                        weight: FontWeight.w700,
-                      ),
+                      style: ForgeText.ui(ForgeSize.body, color: c.fg1),
                     ),
                   ),
                   Text(
                     splitLegend([for (final g in groups) g.qty]),
-                    style: ForgeText.mono(12, color: c.fg3),
+                    style: ForgeText.mono(ForgeSize.caption, color: c.fg3),
                   ),
                 ],
               ),

@@ -10,48 +10,7 @@ import '../../widgets/card_tile.dart' show ThumbnailImage;
 import '../../widgets/design_dialogs.dart' show CropCanvas;
 import '../mobile_keys.dart';
 
-/// Choix de la source d'une image (maquette E) : Photothèque, fichier ou Mes
-/// designs. Rend l'action choisie, `null` si annulé.
-enum ImportSource { photos, files, library }
-
-Future<ImportSource?> showImportSheet(BuildContext context, String cardName) {
-  final c = ForgeColors.of(context);
-  return showModalBottomSheet<ImportSource>(
-    context: context,
-    backgroundColor: c.sf,
-    // FT-091 : feuille à angles droits (coins du haut compris).
-    shape: const RoundedRectangleBorder(),
-    builder: (sheet) {
-      Widget row(IconData icon, String label, ImportSource? value) => ListTile(
-        leading: Icon(icon, color: value == null ? c.fg3 : c.fg1),
-        title: Text(
-          label,
-          style: ForgeText.ui(15, color: value == null ? c.fg3 : c.fg1),
-        ),
-        onTap: () => Navigator.of(sheet).pop(value),
-      );
-      return SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
-              child: Text(
-                importSheetTitle(cardName),
-                textAlign: TextAlign.center,
-                style: ForgeText.ui(13, color: c.fg3),
-              ),
-            ),
-            row(ForgeIcons.image, importFromPhotos, ImportSource.photos),
-            row(ForgeIcons.folder, importFromFiles, ImportSource.files),
-            row(ForgeIcons.images, designsTitle, ImportSource.library),
-            row(ForgeIcons.x, cropCancelLabel, null),
-          ],
-        ),
-      );
-    },
-  );
-}
+export 'mobile_import_sheet.dart';
 
 /// Feuille de cadrage plein cadre (maquette E) : Annuler · titre · Utiliser ;
 /// pincer zoome, glisser déplace ; nom et statut sous l'image. Sans upscale,

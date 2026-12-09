@@ -58,7 +58,7 @@ class MobilePreviewScreen extends StatelessWidget {
   final VoidCallback onDismissUndo;
 
   static const double columnGap = 12;
-  static const double rowGap = 16;
+  static const double rowGap = 14;
 
   @override
   Widget build(BuildContext context) {
@@ -72,7 +72,7 @@ class MobilePreviewScreen extends StatelessWidget {
         Column(
           children: [
             _Header(
-              subtitle: previewSubtitle(
+              subtitle: mobilePreviewSubtitle(
                 unique,
                 preview.summary.cardCount,
                 language: preview.preferredLanguage,
@@ -83,24 +83,26 @@ class MobilePreviewScreen extends StatelessWidget {
               onDesigns: () => DesignsDialog.showSheet(context, thumbnailImage),
             ),
             Expanded(child: _grid(preview)),
+            // FT-102 (MB5) : aide et « Forger » sur une ligne.
             MobileFooter(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 8,
+              child: Row(
+                spacing: 10,
                 children: [
+                  Expanded(
+                    child: Text(
+                      mobilePreviewFooter(
+                        preview.modifiedCount,
+                        fallbacks: preview.fallbackCount,
+                      ),
+                      style: ForgeText.ui(ForgeSize.body, color: c.fg3),
+                    ),
+                  ),
                   MobilePrimaryButton(
                     key: MobileKeys.previewForgeButton,
-                    label: forgeCountLabel(preview.summary.cardCount),
+                    label: forgeLabel,
                     icon: ForgeIcons.hammer,
+                    horizontalPadding: 22,
                     onPressed: state.canForge ? onForge : null,
-                  ),
-                  Text(
-                    previewHint(
-                      preview.modifiedCount,
-                      fallbacks: preview.fallbackCount,
-                    ),
-                    textAlign: TextAlign.center,
-                    style: ForgeText.ui(12.5, color: c.fg3),
                   ),
                 ],
               ),
@@ -182,7 +184,12 @@ class MobilePreviewScreen extends StatelessWidget {
   /// Feuille « Importer » : Photothèque, fichier, ou Mes designs.
   Future<void> _import(BuildContext context, PreviewState preview) async {
     final cubit = context.read<ForgeCubit>();
-    final source = await showImportSheet(context, preview.openCard?.name ?? '');
+    final card = preview.openCard;
+    final source = await showImportSheet(
+      context,
+      card?.name ?? '',
+      designCount: preview.designsFor(card?.oracleId).length,
+    );
     if (!context.mounted) return;
     switch (source) {
       case ImportSource.photos:
@@ -250,7 +257,7 @@ class MobilePreviewScreen extends StatelessWidget {
           }
         }
         return ListView.separated(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
           itemCount: rows.length,
           separatorBuilder: (_, _) => const SizedBox(height: rowGap),
           itemBuilder: (context, i) {
@@ -271,7 +278,8 @@ class MobilePreviewScreen extends StatelessWidget {
   }
 }
 
-/// Barre 52 : chevron retour 44 × 44 `prt`, titre 17/600 + sous-titre 12.
+/// Barre (FT-102, MB5) : hauteur 56, filet bas `bd` ; chevron 44 `fg1`,
+/// titre `title` gras + sous-titre `caption` `fg3`, Mes designs 44 `fg1`.
 class _Header extends StatelessWidget {
   const _Header({
     required this.subtitle,
@@ -290,67 +298,77 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
-    return SizedBox(
-      height: 52,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6),
-        child: Row(
-          spacing: 4,
-          children: [
-            SizedBox.square(
-              dimension: 44,
-              child: IconButton(
-                key: MobileKeys.backButton,
-                onPressed: onBack,
-                padding: EdgeInsets.zero,
-                style: IconButton.styleFrom(
-                  shape: const RoundedRectangleBorder(),
+    return Container(
+      height: 56,
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: c.bd)),
+      ),
+      child: Row(
+        spacing: 4,
+        children: [
+          SizedBox.square(
+            dimension: 44,
+            child: IconButton(
+              key: MobileKeys.backButton,
+              onPressed: onBack,
+              padding: EdgeInsets.zero,
+              style: IconButton.styleFrom(
+                shape: const RoundedRectangleBorder(),
+              ),
+              icon: Icon(Icons.chevron_left, size: 26, color: c.fg1),
+            ),
+          ),
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  previewTitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: ForgeText.ui(
+                    ForgeSize.title,
+                    color: c.fg1,
+                    weight: FontWeight.w700,
+                    height: 1.2,
+                  ).copyWith(letterSpacing: -0.01 * ForgeSize.title),
                 ),
-                icon: Icon(Icons.chevron_left, size: 26, color: c.fg1),
-              ),
-            ),
-            Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 1,
-                children: [
-                  Text(
-                    previewTitle,
-                    style: ForgeText.ui(
-                      17,
-                      color: c.fg1,
-                      weight: FontWeight.w700,
-                      height: 1.2,
-                    ).copyWith(letterSpacing: -0.02 * 17),
+                Text(
+                  subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: ForgeText.ui(
+                    ForgeSize.caption,
+                    color: c.fg3,
+                    height: 1.3,
                   ),
-                  Text(
-                    subtitle,
-                    overflow: TextOverflow.ellipsis,
-                    style: ForgeText.ui(12, color: c.fg3, height: 1.2),
-                  ),
-                ],
-              ),
-            ),
-            SizedBox.square(
-              dimension: 44,
-              child: IconButton(
-                key: MobileKeys.designsButton,
-                tooltip: designsTitle,
-                onPressed: onDesigns,
-                padding: EdgeInsets.zero,
-                icon: Badge(
-                  isLabelVisible: designCount > 0,
-                  label: Text('$designCount'),
-                  // FT-091 : compteur à l'encre (pas d'orange).
-                  backgroundColor: c.fg1,
-                  textColor: c.bg,
-                  child: Icon(ForgeIcons.images, size: 22, color: c.fg1),
                 ),
+              ],
+            ),
+          ),
+          SizedBox.square(
+            dimension: 44,
+            child: IconButton(
+              key: MobileKeys.designsButton,
+              tooltip: designsTitle,
+              onPressed: onDesigns,
+              padding: EdgeInsets.zero,
+              style: IconButton.styleFrom(
+                shape: const RoundedRectangleBorder(),
+              ),
+              icon: Badge(
+                isLabelVisible: designCount > 0,
+                label: Text('$designCount'),
+                // FT-091 : compteur à l'encre (pas d'orange).
+                backgroundColor: c.fg1,
+                textColor: c.bg,
+                child: Icon(ForgeIcons.images, size: 22, color: c.fg1),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

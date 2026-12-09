@@ -113,7 +113,7 @@ class _CardTileState extends State<CardTile> {
     if (card.design != null) return null;
     final key = ForgeKeys.cardLanguage(card.key);
     if (card.fallback) {
-      return _LanguageTag(
+      return LanguageTag(
         tagKey: key,
         tag: CardLanguage.en.tag,
         warn: true,
@@ -124,11 +124,11 @@ class _CardTileState extends State<CardTile> {
       );
     }
     if (card.lang != CardLanguage.en) {
-      return _LanguageTag(tagKey: key, tag: card.lang.tag);
+      return LanguageTag(tagKey: key, tag: card.lang.tag);
     }
     if (card.explicitLang == CardLanguage.en &&
         widget.preferredLanguage != CardLanguage.en) {
-      return _LanguageTag(tagKey: key, tag: CardLanguage.en.tag);
+      return LanguageTag(tagKey: key, tag: CardLanguage.en.tag);
     }
     return null;
   }
@@ -550,8 +550,11 @@ class _DropOverlay extends StatelessWidget {
 
 /// Code langue de la tuile (FT-079, maquette H) : mono 12 ; `warn` : fond
 /// `wabg`, texte `wa` (repli en anglais), avec infobulle.
-class _LanguageTag extends StatelessWidget {
-  const _LanguageTag({
+/// Puce de langue (FT-098) : « FR » sur `sf2`, ou « EN » `wa` (repli).
+/// Publique pour la tuile mobile (FT-102).
+class LanguageTag extends StatelessWidget {
+  const LanguageTag({
+    super.key,
     required this.tagKey,
     required this.tag,
     this.warn = false,

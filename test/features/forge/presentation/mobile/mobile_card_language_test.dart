@@ -136,13 +136,10 @@ void main() {
     await _pump(tester, _state());
     final row = find.byKey(MobileKeys.sheetLanguage);
     expect(row, findsOneWidget);
-    expect(tester.getSize(row).height, greaterThanOrEqualTo(48));
+    // FT-102 (MB9) : un champ 44 « Français (préférée) ».
+    expect(tester.getSize(row).height, greaterThanOrEqualTo(44));
     expect(
-      find.descendant(of: row, matching: find.text('Français')),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(of: row, matching: find.text('· préférée')),
+      find.descendant(of: row, matching: find.text('Français (préférée)')),
       findsOneWidget,
     );
     expect(find.textContaining('Retour au pays'), findsWidgets);
@@ -164,7 +161,8 @@ void main() {
     expect(
       find.descendant(
         of: find.byKey(MobileKeys.variantTile(const CardKey('sld-2167'))),
-        matching: find.text('pas en FR'),
+        // FT-102 : la puce de la tuile desktop (FT-098).
+        matching: find.text('EN seulement'),
       ),
       findsOneWidget,
     );

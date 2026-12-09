@@ -178,7 +178,8 @@ void main() {
       await _pump(tester, _base);
 
       expect(find.text('Aperçu des cartes'), findsOneWidget);
-      expect(find.text('3 cartes uniques · 71 au total'), findsOneWidget);
+      // FT-102 (MB5) : cartes et exemplaires, « Forger », aide courte.
+      expect(find.text('3 cartes · 71 exemplaires'), findsOneWidget);
       expect(find.text('Kambal, Profiteering Mayor'), findsOneWidget);
       expect(find.text('Lightning Bolt'), findsOneWidget);
       expect(find.text('Sol Ring'), findsOneWidget);
@@ -186,13 +187,8 @@ void main() {
       expect(find.text('STA 42'), findsOneWidget);
       // FT-049 AC-9 : plus de coche sur la tuile, seul le point la signale.
       expect(find.byKey(MobileKeys.modifiedBadge), findsNothing);
-      expect(find.text('Forger 71 cartes'), findsOneWidget);
-      expect(
-        find.text(
-          '1 carte modifiée · toucher une carte pour changer son illustration',
-        ),
-        findsOneWidget,
-      );
+      expect(find.text('Forger'), findsOneWidget);
+      expect(find.text('1 carte modifiée'), findsOneWidget);
       expect(find.byKey(MobileKeys.sheet), findsNothing);
     });
 
@@ -210,7 +206,7 @@ void main() {
 
       expect(find.byType(SkeletonTile), findsNWidgets(4));
       expect(find.text('Kambal, Profiteering Mayor'), findsNothing);
-      expect(find.text('4 cartes uniques · 4 au total'), findsOneWidget);
+      expect(find.text('4 cartes · 4 exemplaires'), findsOneWidget);
     });
   });
 
@@ -250,25 +246,31 @@ void main() {
         find.descendant(of: sheet, matching: find.text('Lightning Bolt')),
         findsOneWidget,
       );
-      expect(find.text('2 impressions · STA 42 choisie'), findsOneWidget);
+      // FT-102 (MB6) : l'aide sous la bande, plus de méta ni de bouton.
+      expect(
+        find.text('2 impressions · balayez pour voir les autres'),
+        findsOneWidget,
+      );
       expect(find.text('2ED 162'), findsOneWidget);
-      expect(find.text('Anato Finnstark'), findsOneWidget);
+      // FT-102 (MB6) : « Sélectionnée » remplace l'artiste de la courante.
+      expect(find.text('Anato Finnstark'), findsNothing);
       expect(find.text('Christopher Rush'), findsOneWidget);
       expect(find.text('Cadre inversé'), findsOneWidget);
       expect(find.text('2021'), findsNWidgets(2));
-      expect(find.text('Utiliser STA 42'), findsOneWidget);
-      // La courante porte la coche ; l'autre non.
+      expect(find.text('Utiliser STA 42'), findsNothing);
+      expect(find.byKey(MobileKeys.sheetButton), findsNothing);
+      // La courante porte « Sélectionnée » ; l'autre non.
       expect(
         find.descendant(
           of: find.byKey(MobileKeys.variantTile(_boltKey)),
-          matching: find.byIcon(Icons.check),
+          matching: find.text('Sélectionnée'),
         ),
         findsOneWidget,
       );
       expect(
         find.descendant(
           of: find.byKey(MobileKeys.variantTile(_boltOriginal)),
-          matching: find.byIcon(Icons.check),
+          matching: find.text('Sélectionnée'),
         ),
         findsNothing,
       );
@@ -277,15 +279,18 @@ void main() {
       final captured = verify(() => cubit.selectVariant(captureAny())).captured;
       expect((captured.single as ArtworkVariant).key, _boltOriginal);
 
-      await tester.tap(find.byKey(MobileKeys.sheetButton));
+      // Toucher = choisir : la feuille reste ouverte (FT-102).
+      verifyNever(cubit.closeCard);
       await tester.tap(find.byKey(MobileKeys.sheetClose));
       await tester.tapAt(
         const Offset(200, 60),
       ); // scrim, au-dessus de la feuille
-      verify(cubit.closeCard).called(3);
+      verify(cubit.closeCard).called(2);
     });
 
-    testWidgets('AC-3 - Unmodified card reads « Conserver »', (tester) async {
+    testWidgets('AC-3 (FT-102) - Unmodified card: no Conserver button', (
+      tester,
+    ) async {
       await _pump(
         tester,
         _withSheet(
@@ -297,8 +302,11 @@ void main() {
         ),
       );
 
-      expect(find.text('1 impression · ligne de la decklist'), findsOneWidget);
-      expect(find.text('Conserver OTJ 211'), findsOneWidget);
+      expect(
+        find.text('1 impression · balayez pour voir les autres'),
+        findsOneWidget,
+      );
+      expect(find.text('Conserver OTJ 211'), findsNothing);
     });
   });
 
@@ -336,7 +344,7 @@ void main() {
       final cubit = await _pump(tester, _base);
       when(cubit.forge).thenAnswer((_) async {});
 
-      expect(_isEnabled(tester, find.text('Forger 71 cartes')), isTrue);
+      expect(_isEnabled(tester, find.text('Forger')), isTrue);
       await tester.tap(find.byKey(MobileKeys.previewForgeButton));
 
       verify(cubit.forge).called(1);
@@ -345,7 +353,7 @@ void main() {
     testWidgets('AC-5 - Forger is disabled without decklist', (tester) async {
       await _pump(tester, _base.copyWith(input: const NoDecklist()));
 
-      expect(_isEnabled(tester, find.text('Forger 71 cartes')), isFalse);
+      expect(_isEnabled(tester, find.text('Forger')), isFalse);
     });
   });
 

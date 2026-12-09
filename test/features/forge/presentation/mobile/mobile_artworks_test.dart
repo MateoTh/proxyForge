@@ -71,7 +71,7 @@ List<PreviewCard> _cards({int nadierQty = 1, bool french = false}) => [
   ),
 ];
 
-ForgeState _state(PreviewState Function(PreviewState) edit, {int? cards}) =>
+ForgeState _state(PreviewState Function(PreviewState) edit) =>
     const ForgeState(
       settings: ForgeSettings(outputDir: '/out'),
       engine: readyEngine,
@@ -124,6 +124,7 @@ Future<_MockCubit> _pump(WidgetTester tester, ForgeState state) async {
   addTearDown(tester.view.reset);
   final cubit = _MockCubit();
   whenListen(cubit, const Stream<ForgeState>.empty(), initialState: state);
+  when(() => cubit.setGroupLanguage(any())).thenAnswer((_) async {});
   await tester.pumpWidget(
     MaterialApp(
       theme: forgeTheme(Brightness.light),
@@ -146,7 +147,10 @@ TextStyle _style(WidgetTester tester, String text) =>
     tester.widget<Text>(find.text(text).first).style!;
 
 void main() {
-  setUpAll(() => registerFallbackValue(_sheet.preview!.openVariants!.first));
+  setUpAll(() {
+    registerFallbackValue(_sheet.preview!.openVariants!.first);
+    registerFallbackValue(CardLanguage.en);
+  });
 
   group('FT-102 — copy', () {
     test('AC-1 / AC-2 / AC-5 - sous-titre, pied, aide, import', () {
@@ -218,7 +222,10 @@ void main() {
         ForgeSize.title,
       );
       expect(find.byType(PrintingTile), findsWidgets);
-      expect(find.text(printingsSwipeHint(_nadier.length)), findsOneWidget);
+      expect(
+        find.text(printingsSwipeHint(_sheet.preview!.openVariants!.length)),
+        findsOneWidget,
+      );
       expect(find.byKey(MobileKeys.sheetButton), findsNothing);
       for (final gone in ['Conserver', 'Utiliser', 'choisie', 'ligne de la']) {
         expect(find.textContaining(gone), findsNothing, reason: gone);
@@ -244,7 +251,10 @@ void main() {
         find.text(sheetApplyNote(2, total: 4, code: 'CMM 641')),
         findsOneWidget,
       );
-      expect(find.text(printingsSwipeHint(_nadier.length)), findsNothing);
+      expect(
+        find.text(printingsSwipeHint(_sheet.preview!.openVariants!.length)),
+        findsNothing,
+      );
       expect(tester.getSize(find.byKey(MobileKeys.applyPlus)).height, 44);
     });
   });
@@ -258,7 +268,15 @@ void main() {
       expect(find.text('Français (préférée)'), findsOneWidget);
       expect(tester.getSize(find.byKey(MobileKeys.sheetLanguage)).height, 44);
       final english = find.byKey(MobileKeys.printInEnglish);
-      expect(tester.getSize(english).height, 44);
+      // Le bouton visible (la zone tactile Material l'entoure).
+      expect(
+        tester
+            .getSize(
+              find.descendant(of: english, matching: find.byType(Material)),
+            )
+            .height,
+        44,
+      );
       await tester.ensureVisible(english);
       await tester.tap(english);
       verify(() => cubit.setGroupLanguage(CardLanguage.en)).called(1);

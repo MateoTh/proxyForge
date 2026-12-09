@@ -78,12 +78,13 @@ void main() {
     );
   });
 
-  group('FT-045 AC-6 — Aperçu', () {
-    test('AC-6 - previewSubtitle counts unique cards and total', () {
-      expect(previewSubtitle(64, 71), '64 cartes uniques · 71 au total');
-      expect(previewSubtitle(1, 1), '1 carte unique · 1 au total');
+  // FT-102 : copy de l'Aperçu recomposé (MB5, MB6).
+  group('FT-045 AC-6 (FT-102) — Aperçu', () {
+    test('AC-6 - mobilePreviewSubtitle counts cards and copies', () {
+      expect(mobilePreviewSubtitle(64, 71), '64 cartes · 71 exemplaires');
+      expect(mobilePreviewSubtitle(1, 1), '1 carte · 1 exemplaire');
       expect(
-        previewSubtitle(
+        mobilePreviewSubtitle(
           64,
           71,
           language: CardLanguage.fr,
@@ -93,59 +94,34 @@ void main() {
             total: 83,
           ),
         ),
-        '64 cartes uniques · 71 au total · Français 34 / 83',
+        '64 cartes · 71 exemplaires · Français 34 / 83',
       );
     });
 
-    test('AC-6 - forgeCountLabel', () {
+    test('AC-6 - forgeCountLabel (écran Jetons)', () {
       expect(forgeCountLabel(71), 'Forger 71 cartes');
       expect(forgeCountLabel(1), 'Forger 1 carte');
     });
 
-    test('AC-6 - previewHint with and without modifications', () {
-      expect(previewHint(0), 'Toucher une carte pour changer son illustration');
+    test('AC-6 - mobilePreviewFooter with and without modifications', () {
       expect(
-        previewHint(1),
-        '1 carte modifiée · toucher une carte pour changer son illustration',
+        mobilePreviewFooter(0),
+        'Toucher une carte pour changer son illustration',
       );
-      expect(
-        previewHint(3),
-        '3 cartes modifiées · toucher une carte pour changer son illustration',
-      );
+      expect(mobilePreviewFooter(1), '1 carte modifiée');
+      expect(mobilePreviewFooter(3), '3 cartes modifiées');
     });
 
-    test('AC-6 - sheetMeta follows the load state and the modification', () {
+    test('AC-6 - languageFieldLabel', () {
       expect(
-        sheetMeta(PrintingsLoad.ready, 6, modified: false, code: 'CMR 136'),
-        '6 impressions · ligne de la decklist',
+        languageFieldLabel(CardLanguage.fr, preferred: true),
+        'Français (préférée)',
       );
       expect(
-        sheetMeta(PrintingsLoad.ready, 6, modified: true, code: 'CMM 641'),
-        '6 impressions · CMM 641 choisie',
+        languageFieldLabel(CardLanguage.en, only: true),
+        'Anglais (seule langue)',
       );
-      expect(
-        sheetMeta(PrintingsLoad.loading, 0, modified: false, code: 'CMR 136'),
-        'Chargement des impressions…',
-      );
-      expect(
-        sheetMeta(PrintingsLoad.idle, 0, modified: false, code: 'CMR 136'),
-        'Chargement des impressions…',
-      );
-      expect(
-        sheetMeta(PrintingsLoad.failed, 0, modified: false, code: 'CMR 136'),
-        'Impressions indisponibles',
-      );
-    });
-
-    test('AC-6 - sheetButtonLabel: Conserver / Utiliser', () {
-      expect(
-        sheetButtonLabel(modified: false, code: 'CMR 136'),
-        'Conserver CMR 136',
-      );
-      expect(
-        sheetButtonLabel(modified: true, code: 'CMM 641'),
-        'Utiliser CMM 641',
-      );
+      expect(languageFieldLabel(CardLanguage.de), 'Allemand');
     });
   });
 
