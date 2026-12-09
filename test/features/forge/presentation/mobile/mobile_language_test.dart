@@ -8,7 +8,6 @@ import 'package:proxyforge/features/forge/domain/models/card_language.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/engine_status.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
-import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
 import 'package:proxyforge/features/forge/presentation/mobile/mobile_forge_page.dart';
@@ -25,7 +24,6 @@ const _phone = Size(402, 874);
 const _settings = ForgeSettings(
   outputDir: '/docs',
   skipUpscale: true,
-  output: OutputKind.pdf,
   preferredLanguage: CardLanguage.fr,
 );
 

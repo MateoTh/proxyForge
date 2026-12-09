@@ -14,9 +14,7 @@ void main() {
         outputDir: '/Users/me/Proxys',
         scale: Scale.x4,
         model: 'realesrgan-x4plus-anime',
-        backSuffix: ' [dos]',
         skipUpscale: true,
-        output: OutputKind.both,
         illustrationUpscale: 60,
         preferredLanguage: CardLanguage.ja,
         print: PrintSettings(
@@ -62,9 +60,9 @@ void main() {
     test('missing fields keep their initial value', () {
       final s = SettingsCodec.decode({
         'version': 1,
-        'output': 'zip',
+        'scale': 'x3',
       }, initial: initial)!;
-      expect(s.output, OutputKind.zip);
+      expect(s.scale, Scale.x3);
       expect(s.outputDir, initial.outputDir);
       expect(s.print, initial.print);
     });

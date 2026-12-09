@@ -119,32 +119,16 @@ void main() {
   });
 
   group('ForgeSettings (FT-010)', () {
-    test(
-      'AC-7 (FT-053) - Output defaults to the PDF, print to PrintSettings()',
-      () {
-        const s = ForgeSettings(outputDir: '/o');
-        expect(
-          s.output,
-          OutputKind.pdf,
-          reason: 'FT-053 : PDF seul par défaut',
-        );
-        expect(s.print, const PrintSettings());
-        expect(OutputKind.both.wantsZip && OutputKind.both.wantsPdf, isTrue);
-        expect(OutputKind.zip.wantsPdf, isFalse);
-        expect(OutputKind.pdf.wantsZip, isFalse);
-      },
-    );
-
-    test('AC-7 - copyWith propagates output and print', () {
+    test('AC-7 - print defaults to PrintSettings()', () {
       const s = ForgeSettings(outputDir: '/o');
-      final t = s.copyWith(
-        output: OutputKind.pdf,
-        print: const PrintSettings(paper: PaperSize.a4),
-      );
-      expect(t.output, OutputKind.pdf);
+      expect(s.print, const PrintSettings());
+    });
+
+    test('AC-7 - copyWith propagates print', () {
+      const s = ForgeSettings(outputDir: '/o');
+      final t = s.copyWith(print: const PrintSettings(paper: PaperSize.a4));
       expect(t.print.paper, PaperSize.a4);
       expect(t.copyWith(scale: Scale.x4).print.paper, PaperSize.a4);
-      expect(t.copyWith(scale: Scale.x4).output, OutputKind.pdf);
     });
   });
 }

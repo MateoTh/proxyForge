@@ -81,7 +81,7 @@ String settingsSummary(ForgeSettings settings) {
   final base = model == null
       ? settings.scale.label
       : '${settings.scale.label} · $model';
-  return '$base · ${outputLabel(settings.output)}';
+  return base;
 }
 
 // --- Moteur d'upscale embarqué (FT-031) --------------------------------------
@@ -97,18 +97,6 @@ const String skipUpscaleHelp =
     'd’upscale.';
 
 // --- Sortie et impression (FT-012, maquette refs/impression) ----------------
-
-String outputLabel(OutputKind output) => switch (output) {
-  OutputKind.zip => 'ZIP',
-  OutputKind.pdf => 'PDF',
-  OutputKind.both => 'ZIP + PDF',
-};
-
-String outputSegmentLabel(OutputKind output) => switch (output) {
-  OutputKind.zip => "ZIP d'images",
-  OutputKind.pdf => 'PDF imprimable',
-  OutputKind.both => 'Les deux',
-};
 
 String bleedLabel(Bleed bleed) =>
     bleed == Bleed.mm3 ? '3 mm' : '${bleed.mm.toInt()}';
@@ -132,9 +120,6 @@ String cutMarksLabel(CutMarks cutMarks) => switch (cutMarks) {
   CutMarks.none => 'Aucun',
 };
 
-const String outputHelp =
-    'Le ZIP réunit une image par exemplaire ; le PDF s’imprime à 100 % '
-    'sans autre outil.';
 const String cutMarksHelp = 'Recto : on découpe côté image.';
 
 const String cutLayoutRowLabel = 'Découpe';
@@ -189,12 +174,8 @@ String settingsTabLabel(SettingsTab tab) => switch (tab) {
   SettingsTab.installation => 'Installation',
 };
 
-const String zipOnlyBackNote =
-    'Sans PDF, les réglages d’impression ne s’appliquent pas.';
 const String engineAutoLabel = 'Détecté automatiquement';
 const String noPathLabel = 'Aucun chemin';
-const String suffixConventionNote =
-    'Convention de nommage du verso non confirmée.';
 const String backNoneLabel = 'Aucune';
 const String backCustomLabel = 'Personnalisée';
 const String backCustomPickLabel = 'Personnalisée…';
@@ -306,7 +287,6 @@ const String colorActiveNote =
     'Corrige les impressions sombres. N\u2019ajoutez pas de correction de '
     'couleur dans le pilote de l\u2019imprimante : les deux '
     's\u2019additionneraient.';
-const String colorZipNote = 'Le ZIP garde les couleurs d\u2019origine.';
 
 String colorNote(ColorPreset preset) =>
     preset == ColorPreset.neutral ? colorNeutralNote : colorActiveNote;
@@ -343,15 +323,12 @@ const String previewPrintColorsFooter =
 String previewPrintColorsDetail(PrintSettings print) =>
     '${colorPresetLabel(print.colorPreset)} · ${print.colorCorrection.summary}';
 
-/// Note du groupe Dos de carte, par priorité : sortie ZIP seule, recto-verso
-/// désactivé, image personnalisée (aucune note), dos intégré, aucune.
+/// Note du groupe Dos de carte, par priorité : recto-verso désactivé, image personnalisée (aucune note), dos intégré, aucune.
 String? backNote({
-  required bool zipOnly,
   required bool duplexOff,
   required bool custom,
   BackPreset? preset,
 }) {
-  if (zipOnly) return zipOnlyBackNote;
   if (duplexOff) return backImageHelpNoDuplex;
   if (custom) return null;
   if (preset != null) return 'Dos ${preset.label} sur tous les versos vides.';
@@ -389,10 +366,6 @@ String pdfOutcomeDetail(PdfOutcome pdf) {
   return '— $n $sheets · ${pdf.paper}$duplex, ${formatBytes(pdf.bytes)}';
 }
 
-/// Sous-ligne de l'étape 5 pendant le PDF.
-String zipNote(int fileCount) =>
-    'ZIP · $fileCount ${fileCount == 1 ? 'fichier' : 'fichiers'}';
-
 /// Nom affiché dans le résumé de run. « Decklist collée » est une copy
 /// arbitrée (absente de la maquette).
 String inputDisplayName(DecklistInput input) => switch (input) {
@@ -409,7 +382,7 @@ String stepTitle(ForgeStep step) => switch (step) {
   ForgeStep.resolve => 'Résolution Scryfall',
   ForgeStep.download => 'Téléchargement',
   ForgeStep.upscale => 'Upscale',
-  ForgeStep.zip => 'Fichiers de sortie',
+  ForgeStep.pdf => 'Mise en page du PDF',
 };
 
 /// EN-005 : sur le web, le fichier se télécharge — pas de Finder ni
@@ -439,18 +412,18 @@ String failureBody(ForgeFailure failure) => switch (failure) {
         '« 1 Nom de la carte (EXT) 123 ». Rien n’a été envoyé à '
         'Scryfall.',
   OutputWriteFailed(:final path, :final reason) =>
-    'Le ZIP n’a pas pu être écrit dans $path : $reason.',
+    'Le fichier $path n’a pas pu être écrit : $reason.',
 };
 
 /// Corps de la section « Upscale ignoré », selon la raison. La mention
 /// `745×1040` est rendue en mono par le panneau ; ici le texte qui précède.
 String upscaleSkippedLead(UpscaleSkipReason reason) => switch (reason) {
   UpscaleSkipReason.failed =>
-    'le moteur d’upscale a échoué, le ZIP contient les images brutes ',
+    'le moteur d’upscale a échoué, le PDF contient les images brutes ',
   UpscaleSkipReason.notInstalled =>
-    'Moteur d’upscale indisponible, le ZIP contient les images brutes ',
+    'Moteur d’upscale indisponible, le PDF contient les images brutes ',
   UpscaleSkipReason.skippedByUser =>
-    'Upscale désactivé dans les réglages, le ZIP contient les images brutes ',
+    'Upscale désactivé dans les réglages, le PDF contient les images brutes ',
 };
 
 // --- Aperçu (FT-009) --------------------------------------------------------

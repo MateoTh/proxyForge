@@ -6,7 +6,6 @@ import 'package:mocktail/mocktail.dart';
 import 'package:proxyforge/features/forge/domain/color_correction.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
-import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
 import 'package:proxyforge/features/forge/presentation/forge_keys.dart';
@@ -22,11 +21,7 @@ class MockForgeCubit extends MockCubit<ForgeState> implements ForgeCubit {}
 const _windowSize = Size(960, 680 + BrandBar.height);
 
 const _idle = ForgeState(
-  settings: ForgeSettings(
-    outputDir: '/out',
-    model: 'realesrgan-x4plus',
-    output: OutputKind.pdf,
-  ),
+  settings: ForgeSettings(outputDir: '/out', model: 'realesrgan-x4plus'),
   engine: readyEngine,
   cache: sampleCache,
 );

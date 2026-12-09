@@ -19,7 +19,7 @@ import '../widgets/mobile_tabs.dart';
 
 /// Réglages plein écran (maquette rangées 7 et 8, FT-047) : en-tête retour,
 /// onglets Deck / Installation, groupes Impression, Image du dos, Fichiers,
-/// Cache, Upscale. Sans ZIP, sans suffixe, sans impression directe.
+/// Cache, Upscale. Sans impression directe.
 class MobileSettingsScreen extends StatefulWidget {
   const MobileSettingsScreen({
     super.key,

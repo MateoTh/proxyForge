@@ -16,7 +16,6 @@ void main() {
         const ForgeSettings(
           outputDir: '/docs/proxyforge',
           skipUpscale: true,
-          output: OutputKind.pdf,
           print: PrintSettings(paper: PaperSize.a4, duplex: Duplex.off),
         ),
       );
@@ -27,9 +26,7 @@ void main() {
       const desktop = ForgeSettings(outputDir: '/docs/proxyforge');
 
       expect(s.scale, desktop.scale);
-      expect(s.output, desktop.output, reason: 'FT-053 : même défaut');
       expect(s.model, desktop.model);
-      expect(s.backSuffix, desktop.backSuffix);
       expect(s.print.bleed, desktop.print.bleed);
       expect(s.print.cutMarks, desktop.print.cutMarks);
       expect(s.print.backImagePath, isNull);

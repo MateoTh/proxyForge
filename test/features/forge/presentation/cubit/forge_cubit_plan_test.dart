@@ -34,7 +34,6 @@ void main() {
     act: (c) async {
       await c.start();
       c.pasteText('1 Sol Ring (C21) 263');
-      c.setOutput(OutputKind.pdf);
       await c.forge();
       h.pipeline.emit(
         PdfCompleted(

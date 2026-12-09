@@ -34,7 +34,7 @@ sealed class DecklistInput extends Equatable {
   String? get text;
 
   /// `<nom sans .txt>` ou `decklist`.
-  String get zipBaseName;
+  String get baseName;
 }
 
 class NoDecklist extends DecklistInput {
@@ -44,7 +44,7 @@ class NoDecklist extends DecklistInput {
   String? get text => null;
 
   @override
-  String get zipBaseName => 'decklist';
+  String get baseName => 'decklist';
 
   @override
   List<Object?> get props => const [];
@@ -59,7 +59,7 @@ class FileDecklist extends DecklistInput {
   final String text;
 
   @override
-  String get zipBaseName => name.toLowerCase().endsWith('.txt')
+  String get baseName => name.toLowerCase().endsWith('.txt')
       ? name.substring(0, name.length - 4)
       : name;
 
@@ -74,13 +74,13 @@ class PastedDecklist extends DecklistInput {
   final String text;
 
   @override
-  String get zipBaseName => 'decklist';
+  String get baseName => 'decklist';
 
   @override
   List<Object?> get props => [text];
 }
 
-enum ForgeStep { parse, resolve, download, upscale, zip }
+enum ForgeStep { parse, resolve, download, upscale, pdf }
 
 enum StepStatus { todo, active, done, skipped }
 
@@ -90,7 +90,6 @@ class StepProgress extends Equatable {
     required this.status,
     this.detail = '',
     this.fraction,
-    this.note = '',
   });
 
   final ForgeStep step;
@@ -102,26 +101,21 @@ class StepProgress extends Equatable {
   /// `null` = indéterminé.
   final double? fraction;
 
-  /// Sous-ligne sous la barre (FT-012) : `ZIP · 71 fichiers` pendant le PDF.
-  final String note;
-
   int get number => step.index + 1;
 
   StepProgress copyWith({
     StepStatus? status,
     String? detail,
     Object? fraction = _unset,
-    String? note,
   }) => StepProgress(
     step: step,
     status: status ?? this.status,
     detail: detail ?? this.detail,
     fraction: fraction == _unset ? this.fraction : fraction as double?,
-    note: note ?? this.note,
   );
 
   @override
-  List<Object?> get props => [step, status, detail, fraction, note];
+  List<Object?> get props => [step, status, detail, fraction];
 }
 
 class RunSummary extends Equatable {
@@ -132,24 +126,6 @@ class RunSummary extends Equatable {
 
   @override
   List<Object?> get props => [lineCount, cardCount];
-}
-
-/// Le ZIP d'images écrit (FT-002).
-class ZipOutcome extends Equatable {
-  const ZipOutcome({
-    required this.path,
-    required this.fileCount,
-    required this.bytes,
-  });
-
-  final String path;
-  final int fileCount;
-  final int bytes;
-
-  String get name => path.split(RegExp(r'[\\/]')).last;
-
-  @override
-  List<Object?> get props => [path, fileCount, bytes];
 }
 
 /// Le PDF imprimable écrit (FT-011). `pageCount == 0` : aucun fichier.
@@ -192,11 +168,9 @@ class PdfOutcome extends Equatable {
   List<Object?> get props => [path, pageCount, bytes, paper, duplexPages, kind];
 }
 
-/// Sorties du run (FT-011) : l'une au moins est non vide à Terminé.
+/// Sortie du run : le ou les PDF (FT-011, seule sortie depuis FT-095).
 class ForgeOutcome extends Equatable {
-  const ForgeOutcome({this.zip, this.pdfs = const []});
-
-  final ZipOutcome? zip;
+  const ForgeOutcome({this.pdfs = const []});
 
   /// Les PDF écrits (FT-054) : un seul, ou le recto-verso puis le recto.
   final List<PdfOutcome> pdfs;
@@ -204,14 +178,11 @@ class ForgeOutcome extends Equatable {
   /// Premier PDF, quand un seul fichier a du sens (chemin à révéler, plan).
   PdfOutcome? get pdf => pdfs.isEmpty ? null : pdfs.first;
 
-  /// Fichier à révéler : le ZIP, sinon le premier PDF.
-  String? get revealPath => zip?.path ?? pdf?.path;
-
-  ForgeOutcome copyWith({ZipOutcome? zip, List<PdfOutcome>? pdfs}) =>
-      ForgeOutcome(zip: zip ?? this.zip, pdfs: pdfs ?? this.pdfs);
+  /// Fichier à révéler : le premier PDF.
+  String? get revealPath => pdf?.path;
 
   @override
-  List<Object?> get props => [zip, pdfs];
+  List<Object?> get props => [pdfs];
 }
 
 class ForgeWarnings extends Equatable {

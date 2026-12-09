@@ -28,7 +28,6 @@ void main() {
     test('AC-5 - Settings round-trip through /support/settings.json', () async {
       const s = ForgeSettings(
         outputDir: '/out',
-        output: OutputKind.zip,
         print: PrintSettings(paper: PaperSize.letter),
       );
       await WebSettingsStore(files).save(s);

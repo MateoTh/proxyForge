@@ -31,7 +31,6 @@ const _idle = ForgeState(
   settings: ForgeSettings(
     outputDir: '/docs/proxyforge',
     skipUpscale: true,
-    output: OutputKind.pdf,
     print: PrintSettings(paper: PaperSize.a4, backPreset: BackPreset.classic),
   ),
   engine: EngineUnavailable(),

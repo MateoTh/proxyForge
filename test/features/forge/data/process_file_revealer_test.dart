@@ -11,10 +11,10 @@ void main() {
         run: (executable, args) async => calls.add([executable, ...args]),
       );
 
-      await revealer.reveal('/out/deck-test.zip');
+      await revealer.reveal('/out/deck-test.pdf');
 
       expect(calls, [
-        ['open', '-R', '/out/deck-test.zip'],
+        ['open', '-R', '/out/deck-test.pdf'],
       ]);
     });
 
@@ -25,10 +25,10 @@ void main() {
         run: (executable, args) async => calls.add([executable, ...args]),
       );
 
-      await revealer.reveal(r'C:\out\deck-test.zip');
+      await revealer.reveal(r'C:\out\deck-test.pdf');
 
       expect(calls, [
-        ['explorer', r'/select,C:\out\deck-test.zip'],
+        ['explorer', r'/select,C:\out\deck-test.pdf'],
       ]);
     });
 

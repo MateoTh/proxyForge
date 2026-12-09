@@ -7,7 +7,6 @@ import 'package:proxyforge/features/forge/domain/models/card_language.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/engine_status.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
-import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/printing.dart';
 import 'package:proxyforge/features/forge/domain/print_languages.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
@@ -71,7 +70,6 @@ ForgeState _state({CardLanguage? explicit}) {
     settings: const ForgeSettings(
       outputDir: '/docs',
       skipUpscale: true,
-      output: OutputKind.pdf,
       preferredLanguage: CardLanguage.fr,
     ),
     engine: const EngineUnavailable(),

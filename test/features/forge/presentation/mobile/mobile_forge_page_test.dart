@@ -26,7 +26,6 @@ const _phone = Size(402, 874);
 const _settings = ForgeSettings(
   outputDir: '/docs/proxyforge',
   skipUpscale: true,
-  output: OutputKind.pdf,
   print: PrintSettings(paper: PaperSize.a4, backPreset: BackPreset.classic),
 );
 
@@ -61,7 +60,7 @@ final _running = _pasted.copyWith(
       fraction: 41 / 64,
     ),
     StepProgress(step: ForgeStep.upscale, status: StepStatus.skipped),
-    StepProgress(step: ForgeStep.zip, status: StepStatus.todo),
+    StepProgress(step: ForgeStep.pdf, status: StepStatus.todo),
   ],
 );
 
@@ -72,7 +71,7 @@ final _runningIndeterminate = _running.copyWith(
     StepProgress(step: ForgeStep.download, status: StepStatus.done),
     StepProgress(step: ForgeStep.upscale, status: StepStatus.skipped),
     StepProgress(
-      step: ForgeStep.zip,
+      step: ForgeStep.pdf,
       status: StepStatus.active,
       detail: 'page 5 / 8',
     ),
@@ -275,7 +274,7 @@ void main() {
       );
       expect(find.text('Parsing de la decklist'), findsOneWidget);
       expect(find.text('Résolution Scryfall'), findsOneWidget);
-      expect(find.text('Construction du PDF'), findsOneWidget);
+      expect(find.text('Mise en page du PDF'), findsOneWidget);
       expect(find.text('Upscale'), findsNothing);
       expect(find.byKey(MobileKeys.stepRow(ForgeStep.upscale)), findsNothing);
       expect(find.text('64 cartes uniques, lot 1/1'), findsOneWidget);
@@ -331,7 +330,7 @@ void main() {
       expect(
         tester
             .widget<LinearProgressIndicator>(
-              find.byKey(MobileKeys.stepBar(ForgeStep.zip)),
+              find.byKey(MobileKeys.stepBar(ForgeStep.pdf)),
             )
             .value,
         isNull,
@@ -339,7 +338,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byKey(MobileKeys.band),
-          matching: find.text('Construction du PDF'),
+          matching: find.text('Mise en page du PDF'),
         ),
         findsOneWidget,
       );

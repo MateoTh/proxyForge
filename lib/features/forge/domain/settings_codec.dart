@@ -5,7 +5,8 @@ import 'models/print_settings.dart';
 
 /// JSON ↔ `ForgeSettings` (EN-004), pur. Les enums s'écrivent par leur nom ;
 /// à la lecture, un champ absent ou inconnu reprend la valeur initiale, les
-/// nombres sont bornés comme par les setters.
+/// nombres sont bornés comme par les setters. Les clés `output` et
+/// `backSuffix` des fichiers d'avant FT-095 sont ignorées.
 abstract final class SettingsCodec {
   static const int version = 1;
 
@@ -14,9 +15,7 @@ abstract final class SettingsCodec {
     'outputDir': s.outputDir,
     'scale': s.scale.name,
     'model': s.model,
-    'backSuffix': s.backSuffix,
     'skipUpscale': s.skipUpscale,
-    'output': s.output.name,
     'illustrationUpscale': s.illustrationUpscale,
     'preferredLanguage': s.preferredLanguage.code,
     'print': {
@@ -61,11 +60,9 @@ abstract final class SettingsCodec {
       model: json.containsKey('model')
           ? (json['model'] is String ? json['model'] as String : null)
           : initial.model,
-      backSuffix: str(json, 'backSuffix', initial.backSuffix),
       skipUpscale: json['skipUpscale'] is bool
           ? json['skipUpscale'] as bool
           : initial.skipUpscale,
-      output: pick(OutputKind.values, json['output'], initial.output),
       illustrationUpscale: illustration.clamp(0, 100),
       preferredLanguage: json.containsKey('preferredLanguage')
           ? CardLanguage.fromCode(

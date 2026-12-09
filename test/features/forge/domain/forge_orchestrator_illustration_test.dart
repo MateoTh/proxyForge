@@ -4,7 +4,6 @@ import 'package:proxyforge/features/forge/domain/models/card_face.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/illustration_box.dart';
-import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/resolved_card.dart';
 import 'package:proxyforge/features/forge/domain/models/upscale_job.dart';
 import 'package:proxyforge/features/forge/domain/pipeline/forge_event.dart';
@@ -73,14 +72,13 @@ ForgeSettings settings({int illustration = 30, bool skip = false}) =>
     ForgeSettings(
       outputDir: '/out',
       model: 'realesrgan-x4plus',
-      output: OutputKind.both,
       skipUpscale: skip,
       illustrationUpscale: illustration,
     );
 
 final List<ForgeEvent> lastEvents = [];
 
-Future<(FakeZipWriter, FakePdfWriter)> forge(
+Future<FakePdfWriter> forge(
   FakeBlender blender, {
   ForgeSettings? with_,
   List<ResolvedCard>? cards,
@@ -88,7 +86,6 @@ Future<(FakeZipWriter, FakePdfWriter)> forge(
   int? concurrency,
 }) async {
   final all = cards ?? [bolt];
-  final zip = FakeZipWriter();
   final pdf = FakePdfWriter();
   final o = ForgeOrchestrator(
     resolver: FakeResolver(
@@ -104,7 +101,6 @@ Future<(FakeZipWriter, FakePdfWriter)> forge(
       ),
     ),
     runner: runner ?? FakeRunner(),
-    zipWriter: zip,
     pdfWriter: pdf,
     upscaleCache: FakeUpscaleCache(),
     textWriter: FakeTextWriter(),
@@ -120,7 +116,7 @@ Future<(FakeZipWriter, FakePdfWriter)> forge(
               '1 ${c.name} (${c.key.value.split('-')[0]}) ${c.key.value.split('-')[1]}',
           ].join('\n'),
           settings: with_ ?? settings(),
-          zipBaseName: 'deck',
+          baseName: 'deck',
           engine: readyEngine,
         ),
       )
@@ -129,19 +125,14 @@ Future<(FakeZipWriter, FakePdfWriter)> forge(
   lastEvents
     ..clear()
     ..addAll(events);
-  return (zip, pdf);
+  return pdf;
 }
-
-Set<String?> pdfImages(FakePdfWriter pdf) => {
-  for (final page in pdf.plan!.pages)
-    for (final s in page.slots) s.imagePath,
-}..remove(null);
 
 void main() {
   group('FT-063 AC-4 blend step', () {
-    test('Below 100 %: ZIP and PDF get the blended image', () async {
+    test('Below 100 %: the PDF gets the blended image', () async {
       final blender = FakeBlender();
-      final (zip, pdf) = await forge(blender);
+      final pdf = await forge(blender);
       expect(blender.calls, [
         (
           const CardKey('2ed-162'),
@@ -152,17 +143,14 @@ void main() {
           Scale.x2,
         ),
       ]);
-      expect(zip.entries!.map((e) => e.sourcePath).toSet(), {
-        '/blend/2ed-162-30.png',
-      });
-      expect(pdfImages(pdf), {'/blend/2ed-162-30.png'});
+      expect(pdf.images.toSet(), {'/blend/2ed-162-30.png'});
     });
 
     test('Unrecognised frames keep the upscaled image', () async {
       final blender = FakeBlender();
-      final (zip, _) = await forge(blender, cards: [bolt, ring]);
+      final pdf = await forge(blender, cards: [bolt, ring]);
       expect(blender.calls.map((c) => c.$1), [const CardKey('2ed-162')]);
-      expect(zip.entries!.map((e) => e.sourcePath).toSet(), {
+      expect(pdf.images.toSet(), {
         '/blend/2ed-162-30.png',
         '/ucache/realesrgan-x4plus-x2/c21-263.png',
       });
@@ -170,11 +158,9 @@ void main() {
 
     test('100 %: the blender is never called', () async {
       final blender = FakeBlender();
-      final (zip, _) = await forge(blender, with_: settings(illustration: 100));
+      final pdf = await forge(blender, with_: settings(illustration: 100));
       expect(blender.calls, isEmpty);
-      expect(zip.entries!.map((e) => e.sourcePath).toSet(), {
-        '/ucache/realesrgan-x4plus-x2/2ed-162.png',
-      });
+      expect(pdf.images.toSet(), {'/ucache/realesrgan-x4plus-x2/2ed-162.png'});
     });
 
     test('Upscale skipped or failed: no blend, raw images', () async {
@@ -183,11 +169,9 @@ void main() {
         (settings(), FakeRunner(outcome: const UpscaleFailed('boom'))),
       ]) {
         final blender = FakeBlender();
-        final (zip, _) = await forge(blender, with_: s, runner: r);
+        final pdf = await forge(blender, with_: s, runner: r);
         expect(blender.calls, isEmpty);
-        expect(zip.entries!.map((e) => e.sourcePath).toSet(), {
-          '/cache/2ed-162.png',
-        });
+        expect(pdf.images.toSet(), {'/cache/2ed-162.png'});
       }
     });
 
@@ -195,11 +179,10 @@ void main() {
       'A failed blend keeps the upscaled image and the run goes on',
       () async {
         final blender = FakeBlender(error: StateError('illisible'));
-        final (zip, pdf) = await forge(blender);
-        expect(zip.entries!.map((e) => e.sourcePath).toSet(), {
+        final pdf = await forge(blender);
+        expect(pdf.images.toSet(), {
           '/ucache/realesrgan-x4plus-x2/2ed-162.png',
         });
-        expect(pdfImages(pdf), {'/ucache/realesrgan-x4plus-x2/2ed-162.png'});
       },
     );
   });
@@ -214,7 +197,7 @@ void main() {
       illustration: box2015,
     );
 
-    test('Progress from 0 to n, between the upscale and the ZIP', () async {
+    test('Progress from 0 to n, between the upscale and the PDF', () async {
       await forge(FakeBlender(), cards: [bolt, bolt2, ring]);
       final progress = lastEvents.whereType<BlendProgress>().toList();
       expect(progress, const [
@@ -226,7 +209,7 @@ void main() {
       expect(first, greaterThan(lastEvents.indexOf(const UpscaleCompleted())));
       expect(
         lastEvents.indexOf(progress.last),
-        lessThan(lastEvents.indexWhere((e) => e is ZipStarted)),
+        lessThan(lastEvents.indexWhere((e) => e is PdfStarted)),
       );
     });
 

@@ -15,7 +15,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
-import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
 import 'package:proxyforge/features/forge/presentation/forge_page.dart';
@@ -33,11 +32,7 @@ const _imgDir = 'refs/maquette/agrandir-img';
 const _out = 'refs/theme-forge/qa';
 
 const _idle = ForgeState(
-  settings: ForgeSettings(
-    outputDir: '/out',
-    model: 'upscayl-standard-4x',
-    output: OutputKind.both,
-  ),
+  settings: ForgeSettings(outputDir: '/out', model: 'upscayl-standard-4x'),
   engine: readyEngine,
   cache: sampleCache,
 );
@@ -69,7 +64,7 @@ final _running = _pasted.copyWith(
       fraction: 41 / 64,
     ),
     StepProgress(step: ForgeStep.upscale, status: StepStatus.todo),
-    StepProgress(step: ForgeStep.zip, status: StepStatus.todo),
+    StepProgress(step: ForgeStep.pdf, status: StepStatus.todo),
   ],
 );
 
@@ -77,11 +72,6 @@ final _done = _pasted.copyWith(
   phase: ForgePhase.done,
   summary: const RunSummary(lineCount: 68, cardCount: 71),
   outcome: const ForgeOutcome(
-    zip: ZipOutcome(
-      path: '/out/deck-test.zip',
-      fileCount: 71,
-      bytes: 412000000,
-    ),
     pdfs: [
       PdfOutcome(
         path: '/out/deck-test.pdf',

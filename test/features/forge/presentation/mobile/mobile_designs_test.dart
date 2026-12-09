@@ -9,7 +9,6 @@ import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/design.dart';
 import 'package:proxyforge/features/forge/domain/models/engine_status.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
-import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/printing.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
@@ -77,7 +76,6 @@ ForgeState _state({
   settings: const ForgeSettings(
     outputDir: '/docs/proxyforge',
     skipUpscale: true,
-    output: OutputKind.pdf,
   ),
   engine: const EngineUnavailable(),
   cache: sampleCache,

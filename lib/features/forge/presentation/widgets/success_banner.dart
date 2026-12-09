@@ -10,10 +10,9 @@ import '../theme/forge_icons.dart';
 import '../theme/forge_text.dart';
 import 'forge_buttons.dart';
 
-/// Bannière Terminé (FT-002, FT-012) : ZIP + PDF (C1, deux lignes de fichier
-/// + dossier + « Ouvrir le PDF »), ZIP seul (C2, FT-002), PDF seul (C3), ou
-/// plan scindé en deux PDF (C4, FT-054 : une ligne et un « Ouvrir » par
-/// fichier, le dossier révélé par le primaire).
+/// Bannière Terminé (FT-012, FT-095) : le PDF (C3), ou le plan scindé en
+/// deux PDF (C4, FT-054 : une ligne et un « Ouvrir » par fichier, le dossier
+/// révélé par le primaire).
 class SuccessBanner extends StatelessWidget {
   const SuccessBanner({
     super.key,
@@ -22,8 +21,6 @@ class SuccessBanner extends StatelessWidget {
     required this.decklist,
     required this.onReveal,
     this.onDownloadAll,
-    required this.onRevealZip,
-    required this.onRevealPdf,
     required this.onOpenPdf,
     required this.onOpenPdfAt,
     required this.onNewDecklist,
@@ -44,8 +41,6 @@ class SuccessBanner extends StatelessWidget {
   /// Web (QA EN-005) : le primaire à plusieurs fichiers télécharge tout —
   /// un seul fichier révélé ne suffirait pas ; `null` : [onReveal].
   final VoidCallback? onDownloadAll;
-  final VoidCallback onRevealZip;
-  final VoidCallback onRevealPdf;
   final VoidCallback onOpenPdf;
 
   /// Ouvre le PDF de rang donné (FT-054, cas C4).
@@ -55,39 +50,18 @@ class SuccessBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
-    final zip = outcome.zip;
-    final pdf = outcome.pdf;
-    final Widget body;
-    if (outcome.pdfs.length > 1) {
-      // FT-054 : le plan a été scindé — une ligne par fichier (cas C4).
-      body = _files(context, zip, outcome.pdfs);
-    } else if (zip != null && pdf != null) {
-      body = _twoFiles(context, zip, pdf);
-    } else if (pdf != null) {
-      body = _single(
-        context,
-        icon: ForgeIcons.printer,
-        name: pdf.name,
-        detail: pdfOutcomeDetail(pdf),
-        path: pdf.path,
-        primary: _openPdfButton(pdf),
-      );
-    } else {
-      final z = zip!;
-      body = _single(
-        context,
-        icon: ForgeIcons.pkg,
-        name: z.name,
-        detail: '— ${z.fileCount} fichiers, ${formatBytes(z.bytes)}',
-        path: z.path,
-        primary: ForgePrimaryButton(
-          label: revealLabel(Theme.of(context).platform, isWeb: isWeb),
-          icon: ForgeIcons.folder,
-          horizontalPadding: 16,
-          onPressed: onReveal,
-        ),
-      );
-    }
+    final pdf = outcome.pdf!;
+    // FT-054 : le plan a été scindé — une ligne par fichier (cas C4).
+    final body = outcome.pdfs.length > 1
+        ? _files(context, outcome.pdfs)
+        : _single(
+            context,
+            icon: ForgeIcons.printer,
+            name: pdf.name,
+            detail: pdfOutcomeDetail(pdf),
+            path: pdf.path,
+            primary: _openPdfButton(pdf),
+          );
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       decoration: BoxDecoration(
@@ -145,7 +119,7 @@ class SuccessBanner extends StatelessWidget {
     );
   }
 
-  /// C2 / C3 : icône 24, nom + détail, chemin du fichier, primaire + Nouvelle.
+  /// C3 : icône 24, nom + détail, chemin du fichier, primaire + Nouvelle.
   Widget _single(
     BuildContext context, {
     required IconData icon,
@@ -178,74 +152,11 @@ class SuccessBanner extends StatelessWidget {
     );
   }
 
-  /// C1 : deux lignes de fichier, dossier de sortie, « Ouvrir le PDF ».
-  Widget _twoFiles(BuildContext context, ZipOutcome zip, PdfOutcome pdf) {
-    final c = ForgeColors.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 12,
-      children: [
-        _fileLine(
-          context,
-          icon: ForgeIcons.pkg,
-          name: zip.name,
-          detail: '— ${zip.fileCount} fichiers, ${formatBytes(zip.bytes)}',
-          action: ForgeSecondaryButton(
-            key: ForgeKeys.revealZip,
-            label: isWeb ? webRevealLabel : 'Révéler',
-            onPressed: onRevealZip,
-          ),
-        ),
-        Container(height: 1, color: c.bd),
-        _fileLine(
-          context,
-          icon: ForgeIcons.printer,
-          name: pdf.name,
-          detail: pdfOutcomeDetail(pdf),
-          action: ForgeSecondaryButton(
-            key: ForgeKeys.revealPdf,
-            label: isWeb ? webRevealLabel : 'Révéler',
-            onPressed: onRevealPdf,
-          ),
-        ),
-        Row(
-          spacing: 12,
-          children: [
-            Expanded(
-              child: Text(
-                outputDir,
-                overflow: TextOverflow.ellipsis,
-                style: ForgeText.mono(12, color: c.fg3),
-              ),
-            ),
-            Row(
-              spacing: 8,
-              children: [_openPdfButton(pdf), _newDecklistButton()],
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  /// C4 (FT-054) : une ligne par fichier — le ZIP en tête s'il existe, puis
-  /// chaque PDF avec son propre « Ouvrir » —, le dossier de sortie et le
-  /// primaire qui le révèle. Un unique « Ouvrir le PDF » serait ambigu.
-  Widget _files(BuildContext context, ZipOutcome? zip, List<PdfOutcome> pdfs) {
+  /// C4 (FT-054) : une ligne par PDF, chacun avec son propre « Ouvrir », le
+  /// dossier de sortie et le primaire qui le révèle. Un unique « Ouvrir le PDF » serait ambigu.
+  Widget _files(BuildContext context, List<PdfOutcome> pdfs) {
     final c = ForgeColors.of(context);
     final lines = <Widget>[
-      if (zip != null)
-        _fileLine(
-          context,
-          icon: ForgeIcons.pkg,
-          name: zip.name,
-          detail: '— ${zip.fileCount} fichiers, ${formatBytes(zip.bytes)}',
-          action: ForgeSecondaryButton(
-            key: ForgeKeys.revealZip,
-            label: isWeb ? webRevealLabel : 'Révéler',
-            onPressed: onRevealZip,
-          ),
-        ),
       for (final (index, pdf) in pdfs.indexed)
         _fileLine(
           context,

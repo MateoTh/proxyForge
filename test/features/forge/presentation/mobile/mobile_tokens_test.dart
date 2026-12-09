@@ -25,7 +25,6 @@ const _phone = Size(402, 874);
 const _settings = ForgeSettings(
   outputDir: '/docs/proxyforge',
   skipUpscale: true,
-  output: OutputKind.pdf,
   print: PrintSettings(paper: PaperSize.a4),
 );
 

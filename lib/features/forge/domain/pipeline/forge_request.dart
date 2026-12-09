@@ -7,7 +7,7 @@ class ForgeRequest extends Equatable {
   const ForgeRequest({
     required this.text,
     required this.settings,
-    required this.zipBaseName,
+    required this.baseName,
     this.engine = const EngineDetecting(),
   });
 
@@ -16,11 +16,11 @@ class ForgeRequest extends Equatable {
   final ForgeSettings settings;
 
   /// `<nom-du-.txt>` ou `decklist` pour une decklist collée.
-  final String zipBaseName;
+  final String baseName;
 
   /// Moteur d'upscale tel que détecté au lancement (FT-032).
   final EngineStatus engine;
 
   @override
-  List<Object?> get props => [text, settings, zipBaseName, engine];
+  List<Object?> get props => [text, settings, baseName, engine];
 }

@@ -125,15 +125,6 @@ class _StepRow extends StatelessWidget {
                     minHeight: 4,
                     // FT-091 : couleurs et rayon 0 du thème de progression.
                   ),
-                // Sous-ligne « ZIP · 71 fichiers » pendant le PDF (FT-012).
-                if (step.note.isNotEmpty)
-                  Row(
-                    spacing: 8,
-                    children: [
-                      Icon(ForgeIcons.check, size: 14, color: c.ok),
-                      Text(step.note, style: ForgeText.mono(12, color: c.fg3)),
-                    ],
-                  ),
               ],
             ),
           ),

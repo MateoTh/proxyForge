@@ -218,11 +218,6 @@ void main() {
       expect(revealLabel(TargetPlatform.windows), 'Révéler dans l’Explorateur');
     });
 
-    const zip = ZipOutcome(
-      path: '/out/deck-test.zip',
-      fileCount: 71,
-      bytes: 412000000,
-    );
     const pdf = PdfOutcome(
       path: '/out/deck-test.pdf',
       pageCount: 8,
@@ -250,11 +245,8 @@ void main() {
     ];
 
     for (final (name, outcome) in [
-      ('ZIP + PDF', const ForgeOutcome(zip: zip, pdfs: [pdf])),
-      ('ZIP only', const ForgeOutcome(zip: zip)),
       ('PDF only', const ForgeOutcome(pdfs: [pdf])),
       ('two PDFs', const ForgeOutcome(pdfs: twoPdfs)),
-      ('ZIP + two PDFs', const ForgeOutcome(zip: zip, pdfs: twoPdfs)),
     ]) {
       testWidgets('AC-8 - Reveal buttons read « Télécharger » on the web '
           '($name)', (tester) async {
@@ -270,8 +262,6 @@ void main() {
                 outputDir: '/out',
                 decklist: '1 Bolt',
                 onReveal: () {},
-                onRevealZip: () {},
-                onRevealPdf: () {},
                 onOpenPdf: () {},
                 onOpenPdfAt: (_) {},
                 onNewDecklist: () {},
@@ -295,7 +285,6 @@ void main() {
     // télécharge tous les fichiers ; le desktop révèle toujours le dossier.
     for (final (name, outcome) in [
       ('two PDFs', const ForgeOutcome(pdfs: twoPdfs)),
-      ('ZIP + two PDFs', const ForgeOutcome(zip: zip, pdfs: twoPdfs)),
     ]) {
       testWidgets('QA - The C4 primary downloads every file on the web '
           '($name)', (tester) async {
@@ -314,8 +303,6 @@ void main() {
                 decklist: '1 Bolt',
                 onReveal: () => reveals++,
                 onDownloadAll: () => downloads++,
-                onRevealZip: () {},
-                onRevealPdf: () {},
                 onOpenPdf: () {},
                 onOpenPdfAt: (_) {},
                 onNewDecklist: () {},
@@ -357,7 +344,7 @@ void main() {
       cubit.emit(
         cubit.state.copyWith(
           phase: ForgePhase.done,
-          outcome: const ForgeOutcome(zip: zip, pdfs: twoPdfs),
+          outcome: const ForgeOutcome(pdfs: twoPdfs),
         ),
       );
       await tester.pump();
@@ -366,7 +353,6 @@ void main() {
       await tester.pump();
 
       verifyInOrder([
-        () => h.revealer.reveal('/out/deck-test.zip'),
         () => h.revealer.reveal('/out/deck-test-recto-verso.pdf'),
         () => h.revealer.reveal('/out/deck-test-recto.pdf'),
       ]);

@@ -178,29 +178,7 @@ class UpscaleSkipped extends ForgeEvent {
   List<Object?> get props => [reason];
 }
 
-class ZipStarted extends ForgeEvent {
-  const ZipStarted();
-
-  @override
-  List<Object?> get props => const [];
-}
-
-class ZipCompleted extends ForgeEvent {
-  const ZipCompleted({
-    required this.path,
-    required this.fileCount,
-    required this.bytes,
-  });
-
-  final String path;
-  final int fileCount;
-  final int bytes;
-
-  @override
-  List<Object?> get props => [path, fileCount, bytes];
-}
-
-/// Sortie PDF (FT-011) : après le ZIP quand les deux sont demandés.
+/// Sortie PDF (FT-011), la seule depuis FT-095.
 class PdfStarted extends ForgeEvent {
   const PdfStarted();
 

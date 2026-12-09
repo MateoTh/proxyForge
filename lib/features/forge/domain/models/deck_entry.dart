@@ -4,7 +4,7 @@ import '../file_name_slug.dart';
 import 'card_language.dart';
 
 /// Clé d'unicité d'une carte : `<set>-<numéro>` ou `name-<slug>` en repli.
-/// Résolution, cache, upscale et ZIP raisonnent tous sur cette clé.
+/// Résolution, cache, upscale et mise en page raisonnent tous sur cette clé.
 class CardKey extends Equatable {
   const CardKey(this.value);
 
@@ -77,7 +77,7 @@ class DeckEntry extends Equatable {
   final String? design;
 
   /// Design de la bibliothèque lié à la ligne ; il change la [key]
-  /// (`perso-<id>`) : caches, upscale et ZIP voient un fichier distinct.
+  /// (`perso-<id>`) : caches, upscale et mise en page voient un fichier distinct.
   final String? designId;
 
   /// Langue choisie à la main (`[fr]`, FT-079) ; `null` : la ligne suit la

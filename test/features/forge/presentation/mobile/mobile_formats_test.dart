@@ -19,21 +19,17 @@ void main() {
   const mobile = ForgeSettings(
     outputDir: '/docs/proxyforge',
     skipUpscale: true,
-    output: OutputKind.pdf,
     print: PrintSettings(paper: PaperSize.a4),
   );
 
   group('FT-044 AC-4 — mobileStepTitle', () {
-    test(
-      'AC-4 - the output step is « Construction du PDF », others unchanged',
-      () {
-        expect(mobileStepTitle(ForgeStep.parse), 'Parsing de la decklist');
-        expect(mobileStepTitle(ForgeStep.resolve), 'Résolution Scryfall');
-        expect(mobileStepTitle(ForgeStep.download), 'Téléchargement');
-        expect(mobileStepTitle(ForgeStep.upscale), 'Upscale');
-        expect(mobileStepTitle(ForgeStep.zip), 'Construction du PDF');
-      },
-    );
+    test('AC-4 - the output step is « Mise en page du PDF » (FT-095)', () {
+      expect(mobileStepTitle(ForgeStep.parse), 'Parsing de la decklist');
+      expect(mobileStepTitle(ForgeStep.resolve), 'Résolution Scryfall');
+      expect(mobileStepTitle(ForgeStep.download), 'Téléchargement');
+      expect(mobileStepTitle(ForgeStep.upscale), 'Upscale');
+      expect(mobileStepTitle(ForgeStep.pdf), 'Mise en page du PDF');
+    });
   });
 
   group('FT-044 AC-4 — runSummaryDetail', () {

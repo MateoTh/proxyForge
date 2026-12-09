@@ -19,7 +19,6 @@ void main() {
       build: () {
         h.settings.saved = const ForgeSettings(
           outputDir: '/Users/me/Proxys',
-          output: OutputKind.pdf,
           model: 'realesrgan-x4plus-anime',
           print: PrintSettings(
             paper: PaperSize.letter,

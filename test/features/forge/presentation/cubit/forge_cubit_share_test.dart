@@ -1,7 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/pdf_document.dart';
 import 'package:proxyforge/features/forge/domain/models/pdf_result.dart';
 import 'package:proxyforge/features/forge/domain/pipeline/forge_event.dart';
@@ -26,7 +25,6 @@ void main() {
   Future<void> finishWithPdf(ForgeCubit c) async {
     await c.start();
     c.pasteText(deck);
-    c.setOutput(OutputKind.pdf);
     await c.forge();
     h.pipeline.emit(
       const PdfCompleted(
@@ -86,7 +84,6 @@ void main() {
       act: (c) async {
         await c.start();
         c.pasteText(deck);
-        c.setOutput(OutputKind.pdf);
         await c.forge();
         h.pipeline.emit(
           const PdfCompleted(

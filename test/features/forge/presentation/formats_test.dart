@@ -37,11 +37,11 @@ void main() {
   });
 
   test('AC-8 (FT-006) - Output write failure copy', () {
-    const f = OutputWriteFailed(path: '/out/deck.zip', reason: 'Disk full');
+    const f = OutputWriteFailed(path: '/out/deck.pdf', reason: 'Disk full');
     expect(failureTitle(f), 'Écriture impossible');
     expect(
       failureBody(f),
-      'Le ZIP n’a pas pu être écrit dans /out/deck.zip : Disk full.',
+      'Le fichier /out/deck.pdf n’a pas pu être écrit : Disk full.',
     );
     expect(f.retryable, isTrue);
   });
@@ -112,44 +112,11 @@ void main() {
   });
 
   group('formats (FT-012)', () {
-    test('AC-6 - outputLabel and settingsSummary suffix', () {
-      expect(outputLabel(OutputKind.zip), 'ZIP');
-      expect(outputLabel(OutputKind.pdf), 'PDF');
-      expect(outputLabel(OutputKind.both), 'ZIP + PDF');
-      const s = ForgeSettings(
-        outputDir: '/o',
-        model: 'upscayl-standard-4x',
-        output: OutputKind.both,
-      );
-      expect(settingsSummary(s), '×2 · upscayl-standard-4x · ZIP + PDF');
-      expect(
-        settingsSummary(const ForgeSettings(outputDir: '/o')),
-        '×2 · PDF',
-        reason: 'FT-053 : le défaut ne produit que le PDF',
-      );
-      expect(
-        settingsSummary(s.copyWith(output: OutputKind.pdf, model: null)),
-        '×2 · PDF',
-      );
+    test('AC-6 - settingsSummary: scale, then the model when known', () {
+      const s = ForgeSettings(outputDir: '/o', model: 'upscayl-standard-4x');
+      expect(settingsSummary(s), '×2 · upscayl-standard-4x');
+      expect(settingsSummary(s.copyWith(model: null)), '×2');
     });
-
-    test(
-      'AC-2 / AC-3 (FT-053) - Output copy names the content, not a service',
-      () {
-        expect(outputSegmentLabel(OutputKind.zip), "ZIP d'images");
-        expect(outputSegmentLabel(OutputKind.pdf), 'PDF imprimable');
-        expect(outputSegmentLabel(OutputKind.both), 'Les deux');
-        for (final copy in [
-          ...OutputKind.values.map(outputSegmentLabel),
-          ...OutputKind.values.map(outputLabel),
-          outputHelp,
-          suffixConventionNote,
-          zipOnlyBackNote,
-        ]) {
-          expect(copy.toLowerCase(), isNot(contains('proxxied')), reason: copy);
-        }
-      },
-    );
 
     test('AC-6 - gridIndication is computed from PrintPlanner.grid', () {
       expect(
@@ -313,10 +280,8 @@ void main() {
       },
     );
 
-    test('AC-6 - zipNote and step title', () {
-      expect(zipNote(71), 'ZIP · 71 fichiers');
-      expect(zipNote(1), 'ZIP · 1 fichier');
-      expect(stepTitle(ForgeStep.zip), 'Fichiers de sortie');
+    test('AC-6 - step title (FT-095)', () {
+      expect(stepTitle(ForgeStep.pdf), 'Mise en page du PDF');
     });
   });
 
@@ -502,19 +467,14 @@ void main() {
       );
     });
 
-    test('AC-4 - backNote priority: ZIP, duplex off, custom, preset, none', () {
+    test('AC-4 - backNote priority: duplex off, custom, preset, none', () {
       expect(
-        backNote(zipOnly: true, duplexOff: true, custom: false),
-        'Sans PDF, les réglages d’impression ne s’appliquent pas.',
-      );
-      expect(
-        backNote(zipOnly: false, duplexOff: true, custom: true),
+        backNote(duplexOff: true, custom: true),
         'Sans recto-verso, aucun verso n’est imprimé.',
       );
-      expect(backNote(zipOnly: false, duplexOff: false, custom: true), isNull);
+      expect(backNote(duplexOff: false, custom: true), isNull);
       expect(
         backNote(
-          zipOnly: false,
           duplexOff: false,
           custom: false,
           preset: BackPreset.classicPlain,
@@ -523,7 +483,7 @@ void main() {
       );
       // FT-054 : sans dos, les cartes à verso partent dans un fichier à part.
       expect(
-        backNote(zipOnly: false, duplexOff: false, custom: false),
+        backNote(duplexOff: false, custom: false),
         'Aucune — les cartes à verso partent dans un second PDF, recto-verso.',
       );
       expect(settingsTabLabel(SettingsTab.deck), 'Deck');
@@ -535,7 +495,7 @@ void main() {
     test('AC-3 - Deliberate skip has its own copy, distinct from failures', () {
       expect(
         upscaleSkippedLead(UpscaleSkipReason.skippedByUser),
-        'Upscale désactivé dans les réglages, le ZIP contient les images '
+        'Upscale désactivé dans les réglages, le PDF contient les images '
         'brutes ',
       );
       expect(

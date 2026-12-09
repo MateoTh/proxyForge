@@ -8,7 +8,6 @@ import 'package:proxyforge/features/forge/domain/models/border_color.dart';
 import 'package:proxyforge/features/forge/domain/models/card_face.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
-import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/render_sample.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
@@ -26,11 +25,7 @@ class MockForgeCubit extends MockCubit<ForgeState> implements ForgeCubit {}
 const _windowSize = Size(960, 680 + BrandBar.height);
 
 const _idle = ForgeState(
-  settings: ForgeSettings(
-    outputDir: '/out',
-    model: 'realesrgan-x4plus',
-    output: OutputKind.pdf,
-  ),
+  settings: ForgeSettings(outputDir: '/out', model: 'realesrgan-x4plus'),
   engine: readyEngine,
   cache: sampleCache,
 );
@@ -38,12 +33,10 @@ const _idle = ForgeState(
 ForgeState _withColor(
   ForgeState s, {
   ColorPreset preset = ColorPreset.neutral,
-  OutputKind output = OutputKind.pdf,
   int midtones = 0,
   int vibrance = 0,
 }) => s.copyWith(
   settings: s.settings.copyWith(
-    output: output,
     print: s.settings.print.copyWith(
       colorPreset: preset,
       customMidtones: midtones,
@@ -229,27 +222,6 @@ void main() {
         ),
         findsOneWidget,
       );
-    });
-
-    testWidgets('ZIP only greys the group and the button', (tester) async {
-      final cubit = await _openRender(
-        tester,
-        _withColor(
-          _idle.copyWith(input: const PastedDecklist('1 Kambal (OTJ) 211')),
-          preset: ColorPreset.bright,
-          output: OutputKind.zip,
-        ),
-      );
-      expect(find.text('Le ZIP garde les couleurs d’origine.'), findsOneWidget);
-      await tester.tap(find.text('Vif'), warnIfMissed: false);
-      verifyNever(() => cubit.setColorPreset(any()));
-      final button = tester.widget<ButtonStyleButton>(
-        find.ancestor(
-          of: find.text('Planche couleur'),
-          matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
-        ),
-      );
-      expect(button.enabled, isFalse);
     });
 
     testWidgets('FT-061 AC-5 - Legend while the sample is upscaled', (

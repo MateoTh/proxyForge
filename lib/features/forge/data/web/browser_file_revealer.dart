@@ -39,7 +39,6 @@ class BrowserFileRevealer implements FileRevealer {
 
   static String mimeOf(String path) => switch (p.posix.extension(path)) {
     '.pdf' => 'application/pdf',
-    '.zip' => 'application/zip',
     '.txt' => 'text/plain',
     _ => 'application/octet-stream',
   };

@@ -10,7 +10,6 @@ import 'package:proxyforge/features/forge/domain/models/print_plan.dart';
 import 'package:proxyforge/features/forge/domain/models/related_part.dart';
 import 'package:proxyforge/features/forge/domain/models/resolved_card.dart';
 import 'package:proxyforge/features/forge/domain/models/upscale_job.dart';
-import 'package:proxyforge/features/forge/domain/models/zip_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/design.dart';
 import 'package:proxyforge/features/forge/domain/ports/card_resolver.dart';
 import 'package:proxyforge/features/forge/domain/ports/design_store.dart';
@@ -24,7 +23,6 @@ import 'package:proxyforge/features/forge/domain/ports/token_resolver.dart';
 import 'package:proxyforge/features/forge/domain/ports/upscale_cache.dart';
 import 'package:proxyforge/features/forge/domain/ports/upscale_runner.dart';
 import 'package:proxyforge/features/forge/domain/ports/workspace.dart';
-import 'package:proxyforge/features/forge/domain/ports/zip_writer.dart';
 
 class FakeResolver implements CardResolver {
   FakeResolver({this.result, this.error});
@@ -65,27 +63,6 @@ class FakeCache implements ImageCache {
   }
 }
 
-class FakeZipWriter implements ZipWriter {
-  FakeZipWriter({this.error});
-
-  final Object? error;
-  String? zipPath;
-  List<ZipEntry>? entries;
-  int writes = 0;
-
-  @override
-  Future<ZipResult> write({
-    required String zipPath,
-    required List<ZipEntry> entries,
-  }) async {
-    writes++;
-    this.zipPath = zipPath;
-    this.entries = entries;
-    if (error != null) throw error!;
-    return ZipResult(path: zipPath, fileCount: entries.length, bytes: 1234);
-  }
-}
-
 class FakePdfWriter implements PdfWriter {
   FakePdfWriter({this.error});
 
@@ -99,6 +76,15 @@ class FakePdfWriter implements PdfWriter {
   String? get pdfPath => written.isEmpty ? null : written.last.$1;
 
   PrintPlan? get plan => written.isEmpty ? null : written.last.$2;
+
+  /// Images posées, dans l'ordre des emplacements, toutes écritures
+  /// confondues (FT-095 : c'est là que se lit ce que la forge imprime).
+  List<String> get images => [
+    for (final (_, plan) in written)
+      for (final page in plan.pages)
+        for (final slot in page.slots)
+          if (slot.imagePath case final path?) path,
+  ];
 
   @override
   Future<PdfResult> write({

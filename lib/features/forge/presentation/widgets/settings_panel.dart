@@ -7,7 +7,6 @@ import '../../domain/color_correction.dart';
 import '../../domain/models/forge_settings.dart';
 import '../../domain/models/print_settings.dart';
 import '../../domain/models/engine_status.dart';
-import '../../domain/zip_naming.dart';
 import '../cubit/forge_state.dart';
 import '../forge_keys.dart';
 import '../formats.dart';
@@ -34,10 +33,8 @@ class SettingsPanel extends StatefulWidget {
     super.key,
     required this.state,
     required this.onClose,
-    required this.onSuffix,
     required this.onClearCache,
     required this.onChooseOutputDir,
-    required this.onOutput,
     required this.onPaper,
     this.onPreferredLanguage,
     required this.onBleed,
@@ -62,10 +59,8 @@ class SettingsPanel extends StatefulWidget {
 
   final ForgeState state;
   final VoidCallback onClose;
-  final ValueChanged<String> onSuffix;
   final VoidCallback onClearCache;
   final VoidCallback onChooseOutputDir;
-  final ValueChanged<OutputKind> onOutput;
   final ValueChanged<PaperSize> onPaper;
 
   /// FT-079 : « Langue des cartes › Langue préférée ».
@@ -97,7 +92,6 @@ class SettingsPanel extends StatefulWidget {
   /// Vignettes Avant / Après ; `null` : réseau (défaut de l'app).
   final ThumbnailImage? thumbnailImage;
 
-  static const previewName = 'Kambal, Profiteering Mayor';
   static const double width = 480;
   static const double greyedOpacity = .45;
 
@@ -106,16 +100,7 @@ class SettingsPanel extends StatefulWidget {
 }
 
 class _SettingsPanelState extends State<SettingsPanel> {
-  late final TextEditingController _suffix = TextEditingController(
-    text: widget.state.settings.backSuffix,
-  );
   SettingsTab _tab = SettingsTab.deck;
-
-  @override
-  void dispose() {
-    _suffix.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -214,14 +199,12 @@ class _SettingsPanelState extends State<SettingsPanel> {
     final c = ForgeColors.of(context);
     final s = widget.state;
     final print = s.settings.print;
-    final zipOnly = s.settings.output == OutputKind.zip;
     final duplexOff = print.duplex == Duplex.off;
     final custom = print.backImagePath != null && print.backPreset == null;
     // FT-081 : en Silhouette, la machine découpe aux cotes SCM — fond perdu et
     // traits ne s'appliquent pas ; leurs valeurs restent pour les autres.
     final silhouette = print.cutLayout == CutLayout.silhouette;
     final note = backNote(
-      zipOnly: zipOnly,
       duplexOff: duplexOff,
       custom: custom,
       preset: print.backPreset,
@@ -245,114 +228,93 @@ class _SettingsPanelState extends State<SettingsPanel> {
         _Divider(),
       ],
       _Group(
-        title: 'Sortie',
+        title: 'Impression',
         children: [
-          ForgeSegmented<OutputKind>(
-            values: OutputKind.values,
-            selected: s.settings.output,
-            label: outputSegmentLabel,
-            onChanged: widget.onOutput,
-            expand: true,
-            equal: true,
+          _Row(
+            'Papier',
+            _PaperMenu(selected: print.paper, onChanged: widget.onPaper),
           ),
-          _Note(outputHelp),
+          _greyed(
+            silhouette,
+            _Row(
+              'Fond perdu',
+              ForgeSegmented<Bleed>(
+                values: Bleed.values,
+                selected: print.bleed,
+                label: bleedLabel,
+                onChanged: widget.onBleed,
+                horizontalPadding: 12,
+              ),
+            ),
+          ),
+          _Row(
+            cutLayoutRowLabel,
+            ForgeSegmented<CutLayout>(
+              values: CutLayout.values,
+              selected: print.cutLayout,
+              label: cutLayoutLabel,
+              tooltip: cutLayoutTooltip,
+              onChanged: widget.onCutLayout,
+            ),
+          ),
+          Text(gridIndication(print), style: ForgeText.mono(13, color: c.fg3)),
+          _Row(
+            'Recto-verso',
+            ForgeSegmented<Duplex>(
+              values: Duplex.values,
+              selected: print.duplex,
+              label: duplexLabel,
+              onChanged: widget.onDuplex,
+            ),
+          ),
+          _greyed(
+            silhouette,
+            _Row(
+              'Traits de coupe',
+              ForgeSegmented<CutMarks>(
+                values: CutMarks.values,
+                selected: print.cutMarks,
+                label: cutMarksLabel,
+                onChanged: widget.onCutMarks,
+              ),
+            ),
+          ),
+          // FT-059 : sans traits de coupe, la forme n'a plus d'objet.
+          _greyed(
+            silhouette || print.cutMarks == CutMarks.none,
+            _Row(
+              cardMarksRowLabel,
+              ForgeSegmented<CardMarks>(
+                values: CardMarks.values,
+                selected: print.cardMarks,
+                label: cardMarksLabel,
+                onChanged: widget.onCardMarks,
+              ),
+            ),
+          ),
+          // FT-057 : feuille d'essai pour caler le recto-verso de la
+          // machine avant le tirage — même bouton secondaire que « Vider
+          // le cache ».
+          Align(
+            alignment: Alignment.centerLeft,
+            child: ForgeSecondaryButton(
+              key: ForgeKeys.calibrationButton,
+              label: calibrationButtonLabel,
+              icon: ForgeIcons.printer,
+              onPressed: widget.onCalibrate,
+            ),
+          ),
+          Text(
+            calibrationNote(widget.state.calibration),
+            style: ForgeText.mono(13, color: c.fg3),
+          ),
+          _Note(printNote(print)),
+          if (silhouette) _Note(silhouetteTemplatesNote),
         ],
       ),
       _Divider(),
       _greyed(
-        zipOnly,
-        _Group(
-          title: 'Impression',
-          children: [
-            _Row(
-              'Papier',
-              _PaperMenu(selected: print.paper, onChanged: widget.onPaper),
-            ),
-            _greyed(
-              silhouette,
-              _Row(
-                'Fond perdu',
-                ForgeSegmented<Bleed>(
-                  values: Bleed.values,
-                  selected: print.bleed,
-                  label: bleedLabel,
-                  onChanged: widget.onBleed,
-                  horizontalPadding: 12,
-                ),
-              ),
-            ),
-            _Row(
-              cutLayoutRowLabel,
-              ForgeSegmented<CutLayout>(
-                values: CutLayout.values,
-                selected: print.cutLayout,
-                label: cutLayoutLabel,
-                tooltip: cutLayoutTooltip,
-                onChanged: widget.onCutLayout,
-              ),
-            ),
-            Text(
-              gridIndication(print),
-              style: ForgeText.mono(13, color: c.fg3),
-            ),
-            _Row(
-              'Recto-verso',
-              ForgeSegmented<Duplex>(
-                values: Duplex.values,
-                selected: print.duplex,
-                label: duplexLabel,
-                onChanged: widget.onDuplex,
-              ),
-            ),
-            _greyed(
-              silhouette,
-              _Row(
-                'Traits de coupe',
-                ForgeSegmented<CutMarks>(
-                  values: CutMarks.values,
-                  selected: print.cutMarks,
-                  label: cutMarksLabel,
-                  onChanged: widget.onCutMarks,
-                ),
-              ),
-            ),
-            // FT-059 : sans traits de coupe, la forme n'a plus d'objet.
-            _greyed(
-              silhouette || print.cutMarks == CutMarks.none,
-              _Row(
-                cardMarksRowLabel,
-                ForgeSegmented<CardMarks>(
-                  values: CardMarks.values,
-                  selected: print.cardMarks,
-                  label: cardMarksLabel,
-                  onChanged: widget.onCardMarks,
-                ),
-              ),
-            ),
-            // FT-057 : feuille d'essai pour caler le recto-verso de la
-            // machine avant le tirage — même bouton secondaire que « Vider
-            // le cache ».
-            Align(
-              alignment: Alignment.centerLeft,
-              child: ForgeSecondaryButton(
-                key: ForgeKeys.calibrationButton,
-                label: calibrationButtonLabel,
-                icon: ForgeIcons.printer,
-                onPressed: widget.onCalibrate,
-              ),
-            ),
-            Text(
-              calibrationNote(widget.state.calibration),
-              style: ForgeText.mono(13, color: c.fg3),
-            ),
-            _Note(printNote(print)),
-            if (silhouette) _Note(silhouetteTemplatesNote),
-          ],
-        ),
-      ),
-      _Divider(),
-      _greyed(
-        zipOnly || duplexOff,
+        duplexOff,
         _Group(
           title: 'Dos de carte',
           spacing: 10,
@@ -396,7 +358,6 @@ class _SettingsPanelState extends State<SettingsPanel> {
     final c = ForgeColors.of(context);
     final s = widget.state;
     final print = s.settings.print;
-    final zipOnly = !s.settings.output.wantsPdf;
     final preset = print.colorPreset;
     final custom = preset == ColorPreset.custom;
     final hasDeck = s.hasDecklist;
@@ -447,78 +408,70 @@ class _SettingsPanelState extends State<SettingsPanel> {
         ),
       ),
       _Divider(),
-      _greyed(
-        zipOnly,
-        _Group(
-          title: colorGroupTitle,
-          trailing: custom ? null : print.colorCorrection.summary,
-          spacing: 10,
-          children: [
-            ForgeSegmented<ColorPreset>(
-              values: ColorPreset.values,
-              selected: preset,
-              label: colorPresetLabel,
-              onChanged: widget.onColorPreset,
-              // Le segment choisi garde sa largeur (coche + « Personnalisé »).
-              expand: true,
+      _Group(
+        title: colorGroupTitle,
+        trailing: custom ? null : print.colorCorrection.summary,
+        spacing: 10,
+        children: [
+          ForgeSegmented<ColorPreset>(
+            values: ColorPreset.values,
+            selected: preset,
+            label: colorPresetLabel,
+            onChanged: widget.onColorPreset,
+            // Le segment choisi garde sa largeur (coche + « Personnalisé »).
+            expand: true,
+          ),
+          if (custom) ...[
+            ForgeSlider(
+              key: ForgeKeys.colorMidtones,
+              label: colorMidtonesLabel,
+              value: print.customMidtones,
+              max: ColorCorrection.maxMidtones,
+              step: ColorCorrection.step,
+              display: signedValue(print.customMidtones),
+              onChanged: widget.onCustomMidtones,
             ),
-            if (custom) ...[
-              ForgeSlider(
-                key: ForgeKeys.colorMidtones,
-                label: colorMidtonesLabel,
-                value: print.customMidtones,
-                max: ColorCorrection.maxMidtones,
-                step: ColorCorrection.step,
-                display: signedValue(print.customMidtones),
-                onChanged: widget.onCustomMidtones,
-              ),
-              ForgeSlider(
-                key: ForgeKeys.colorVibrance,
-                label: colorVibranceLabel,
-                value: print.customVibrance,
-                max: ColorCorrection.maxVibrance,
-                step: ColorCorrection.step,
-                display: '${signedValue(print.customVibrance)} %',
-                onChanged: widget.onCustomVibrance,
-              ),
-            ],
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 16,
-              children: [
-                _RenderPair(
-                  sample: s.renderSample,
-                  correction: print.colorCorrection,
-                  thumbnailImage: widget.thumbnailImage,
-                ),
-                Expanded(
-                  child: _Note(zipOnly ? colorZipNote : colorNote(preset)),
-                ),
-              ],
+            ForgeSlider(
+              key: ForgeKeys.colorVibrance,
+              label: colorVibranceLabel,
+              value: print.customVibrance,
+              max: ColorCorrection.maxVibrance,
+              step: ColorCorrection.step,
+              display: '${signedValue(print.customVibrance)} %',
+              onChanged: widget.onCustomVibrance,
             ),
           ],
-        ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 16,
+            children: [
+              _RenderPair(
+                sample: s.renderSample,
+                correction: print.colorCorrection,
+                thumbnailImage: widget.thumbnailImage,
+              ),
+              Expanded(child: _Note(colorNote(preset))),
+            ],
+          ),
+        ],
       ),
       _Divider(),
       // FT-060 : même geste que la planche de calibrage (FT-057).
-      _greyed(
-        zipOnly,
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 8,
-          children: [
-            ForgeSecondaryButton(
-              key: ForgeKeys.colorSheetButton,
-              label: colorSheetButtonLabel,
-              icon: ForgeIcons.printer,
-              onPressed: zipOnly || !hasDeck ? null : widget.onColorSheet,
-            ),
-            Text(
-              colorSheetNote(s.colorSheet, hasDeck: hasDeck),
-              style: ForgeText.ui(13, color: c.fg3, height: 1.45),
-            ),
-          ],
-        ),
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 8,
+        children: [
+          ForgeSecondaryButton(
+            key: ForgeKeys.colorSheetButton,
+            label: colorSheetButtonLabel,
+            icon: ForgeIcons.printer,
+            onPressed: !hasDeck ? null : widget.onColorSheet,
+          ),
+          Text(
+            colorSheetNote(s.colorSheet, hasDeck: hasDeck),
+            style: ForgeText.ui(13, color: c.fg3, height: 1.45),
+          ),
+        ],
       ),
     ];
   }
@@ -532,13 +485,6 @@ class _SettingsPanelState extends State<SettingsPanel> {
     // FT-033 : moteur intégré, seule source ; plus de détection d'Upscayl.
     final engineReady = s.engine is EngineReady;
     final enginePath = engineReady ? bundledEnginePath : null;
-    final preview = zipFileName(
-      name: SettingsPanel.previewName,
-      copyIndex: 2,
-      qty: 4,
-      back: true,
-      backSuffix: s.settings.backSuffix,
-    );
     Text path(String? p, {Color? color}) => Text(
       p ?? noPathLabel,
       overflow: TextOverflow.ellipsis,
@@ -611,59 +557,6 @@ class _SettingsPanelState extends State<SettingsPanel> {
                 icon: ForgeIcons.trash,
                 onPressed: widget.onClearCache,
               ),
-            ],
-          ),
-        ],
-      ),
-      _Divider(),
-      _Group(
-        title: 'Format de la face arrière',
-        children: [
-          _Row(
-            'Suffixe',
-            SizedBox(
-              width: 150,
-              height: 32,
-              child: TextField(
-                key: ForgeKeys.suffixField,
-                controller: _suffix,
-                onChanged: widget.onSuffix,
-                textAlignVertical: TextAlignVertical.center,
-                style: ForgeText.mono(12.5, color: c.fg1, height: 1),
-                decoration: InputDecoration(
-                  isDense: true,
-                  filled: true,
-                  fillColor: c.sf,
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.zero,
-                    borderSide: BorderSide(color: c.bd),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.zero,
-                    borderSide: BorderSide(color: c.fg1, width: 2),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          Text(
-            preview,
-            overflow: TextOverflow.ellipsis,
-            style: ForgeText.mono(12, color: c.fg3),
-          ),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 8,
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(top: 2),
-                child: Icon(ForgeIcons.alert, size: 16, color: c.wa),
-              ),
-              Expanded(child: _Note(suffixConventionNote)),
             ],
           ),
         ],

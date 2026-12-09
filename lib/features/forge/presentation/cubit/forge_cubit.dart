@@ -136,8 +136,6 @@ class ForgeCubit extends Cubit<ForgeState> {
   StreamSubscription<ForgeEvent>? _run;
 
   /// Sorties encore attendues du run en cours (FT-011).
-  final Set<_Output> _pendingOutputs = {};
-
   /// Decklist dont la carte d'exemple est chargée ou en cours (FT-060).
   DecklistInput? _sampleInput;
 
@@ -283,7 +281,7 @@ class ForgeCubit extends Cubit<ForgeState> {
     final request = ForgeRequest(
       text: state.input.text!,
       settings: state.settings,
-      zipBaseName: state.input.zipBaseName,
+      baseName: state.input.baseName,
       engine: state.engine,
     );
     emit(
@@ -301,47 +299,23 @@ class ForgeCubit extends Cubit<ForgeState> {
         ],
       ),
     );
-    _pendingOutputs
-      ..clear()
-      ..addAll({
-        if (request.settings.output.wantsZip) _Output.zip,
-        if (request.settings.output.wantsPdf) _Output.pdf,
-      });
     _run = _pipeline.run(request).listen(_onEvent);
   }
 
-  /// Une sortie est arrivée : Terminé quand toutes celles attendues au
-  /// lancement le sont (FT-011) ; sinon l'étape 5 reste active.
-  void _outputArrived(ForgeOutcome outcome, {String? note}) {
-    if (_pendingOutputs.isNotEmpty) {
-      emit(
-        state.copyWith(
-          outcome: outcome,
-          steps: _step(
-            ForgeStep.zip,
-            StepStatus.active,
-            detail: '',
-            note: note,
-          ),
-        ),
-      );
-      return;
-    }
+  /// Le PDF est écrit : Terminé (FT-095, seule sortie).
+  void _outputArrived(ForgeOutcome outcome) {
     _run = null;
     unawaited(_refreshCache());
     emit(
       state.copyWith(
         phase: ForgePhase.done,
         outcome: outcome,
-        steps: _step(ForgeStep.zip, StepStatus.done, detail: '', note: ''),
+        steps: _step(ForgeStep.pdf, StepStatus.done, detail: ''),
       ),
     );
   }
 
   // --- Sortie et impression (FT-012) ----------------------------------------
-
-  void setOutput(OutputKind output) =>
-      _setSettings(state.settings.copyWith(output: output));
 
   void _setPrint(PrintSettings print) =>
       _setSettings(state.settings.copyWith(print: print));
@@ -619,16 +593,6 @@ class ForgeCubit extends Cubit<ForgeState> {
     state.settings.print.copyWith(backImagePath: null, backPreset: null),
   );
 
-  Future<void> revealZip() async {
-    final path = state.outcome?.zip?.path;
-    if (path != null) await _fileRevealer.reveal(path);
-  }
-
-  Future<void> revealPdf() async {
-    final path = state.outcome?.pdf?.path;
-    if (path != null) await _fileRevealer.reveal(path);
-  }
-
   Future<void> openPdf() => openPdfAt(0);
 
   /// Ouvre le PDF de rang [index] (FT-054 : un run peut en écrire deux).
@@ -661,14 +625,6 @@ class ForgeCubit extends Cubit<ForgeState> {
     for (final pdf in state.outcome?.pdfs ?? const <PdfOutcome>[]) {
       if (pdf.pageCount > 0) await _fileRevealer.reveal(pdf.path);
     }
-  }
-
-  /// QA EN-005 : toutes les sorties au révélateur — le ZIP, puis chaque PDF
-  /// à pages ([downloadPdfs]). Sur le web, autant de téléchargements.
-  Future<void> downloadOutputs() async {
-    final zip = state.outcome?.zip;
-    if (zip != null) await _fileRevealer.reveal(zip.path);
-    await downloadPdfs();
   }
 
   /// Partage la decklist courante — celle réécrite par les choix d'impression
@@ -810,27 +766,17 @@ class ForgeCubit extends Cubit<ForgeState> {
             steps: _step(ForgeStep.upscale, StepStatus.skipped, detail: ''),
           ),
         );
-      case ZipStarted():
-        emit(state.copyWith(steps: _step(ForgeStep.zip, StepStatus.active)));
-      case ZipCompleted(:final path, :final fileCount, :final bytes):
-        _pendingOutputs.remove(_Output.zip);
-        _outputArrived(
-          (state.outcome ?? const ForgeOutcome()).copyWith(
-            zip: ZipOutcome(path: path, fileCount: fileCount, bytes: bytes),
-          ),
-          note: zipNote(fileCount),
-        );
       case PdfStarted():
         emit(
           state.copyWith(
-            steps: _step(ForgeStep.zip, StepStatus.active, detail: ''),
+            steps: _step(ForgeStep.pdf, StepStatus.active, detail: ''),
           ),
         );
       case PdfProgress(:final done, :final total):
         emit(
           state.copyWith(
             steps: _step(
-              ForgeStep.zip,
+              ForgeStep.pdf,
               StepStatus.active,
               detail: pdfDetail(done, total),
               fraction: total == 0 ? 1 : done / total,
@@ -838,14 +784,13 @@ class ForgeCubit extends Cubit<ForgeState> {
           ),
         );
       case PdfCompleted(:final documents, :final fill):
-        _pendingOutputs.remove(_Output.pdf);
         if (fill != null && fill.free > 0) {
           emit(
             state.copyWith(warnings: state.warnings.copyWith(sheetFill: fill)),
           );
         }
         _outputArrived(
-          (state.outcome ?? const ForgeOutcome()).copyWith(
+          ForgeOutcome(
             // FT-054 : un fichier, ou le recto-verso puis le recto.
             pdfs: [
               for (final pdf in documents)
@@ -883,7 +828,6 @@ class ForgeCubit extends Cubit<ForgeState> {
     StepStatus status, {
     String? detail,
     double? fraction,
-    String? note,
   }) {
     return [
       for (final s in state.steps)
@@ -893,7 +837,6 @@ class ForgeCubit extends Cubit<ForgeState> {
             status: status,
             detail: detail ?? s.detail,
             fraction: fraction,
-            note: note ?? s.note,
           )
         else
           s,
@@ -1497,9 +1440,8 @@ class ForgeCubit extends Cubit<ForgeState> {
 
   /// Conseil de remplissage (FT-017) : le plan d'impression des cartes et des
   /// jetons cochés, avec des chemins d'image factices (seule la présence des
-  /// faces compte) ; `null` sans PDF ou si la dernière feuille est pleine.
+  /// faces compte) ; `null` si la dernière feuille est pleine.
   SheetFill? _fillFromPreview(PreviewState p, ForgeSettings settings) {
-    if (!settings.output.wantsPdf) return null;
     final entries = <DeckEntry>[];
     final resolved = <CardKey, ResolvedCard>{};
     final images = <(CardKey, FaceSide), String>{};
@@ -2858,10 +2800,6 @@ class ForgeCubit extends Cubit<ForgeState> {
 
   void closeSettings() => emit(state.copyWith(settingsOpen: false));
 
-  void setBackSuffix(String suffix) => emit(
-    state.copyWith(settings: state.settings.copyWith(backSuffix: suffix)),
-  );
-
   /// Planche de calibrage (FT-057) : une feuille recto-verso sans carte, aux
   /// cotes et aux repères du projet, écrite dans le dossier de sortie puis
   /// ouverte (desktop) ou partagée (mobile). L'imprimeur l'imprime, découpe un
@@ -2912,8 +2850,6 @@ class ForgeCubit extends Cubit<ForgeState> {
     return super.close();
   }
 }
-
-enum _Output { zip, pdf }
 
 /// Une impression × langue à vérifier sur Gatherer (FT-082).
 typedef _ScanAsk = ({

@@ -12,7 +12,6 @@ import '../features/forge/domain/sample_upscaler.dart';
 import '../features/forge/data/file_design_store.dart';
 import '../features/forge/data/json_settings_store.dart';
 import '../features/forge/data/illustration_blender.dart';
-import '../features/forge/data/archive_zip_writer.dart';
 import '../features/forge/data/asset_back_image_store.dart';
 import '../features/forge/data/composite_cache_inspector.dart';
 import '../features/forge/data/disk_upscale_cache.dart';
@@ -89,7 +88,6 @@ Future<ForgeCubit> buildForgeCubit() async {
       cache: imageCache,
       workspaces: const TempWorkspaceFactory(),
       runner: ProcessUpscaleRunner(os: _hostOs()),
-      zipWriter: const ArchiveZipWriter(),
       pdfWriter: const NativePdfWriter(),
       upscaleCache: upscaleCache,
       textWriter: const IoTextWriter(),

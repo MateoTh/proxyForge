@@ -24,7 +24,6 @@ void main() {
     test('round trip, no .part left behind', () async {
       const s = ForgeSettings(
         outputDir: '/out',
-        output: OutputKind.zip,
         print: PrintSettings(paper: PaperSize.letter),
       );
       await JsonSettingsStore(file).save(s);
@@ -73,16 +72,14 @@ void main() {
 
   group('EN-004 AC-5 EnforcedSettingsStore', () {
     test('mobile forces no upscale and PDF only after reading', () async {
-      await JsonSettingsStore(
-        file,
-      ).save(const ForgeSettings(outputDir: '/out', output: OutputKind.both));
+      await JsonSettingsStore(file)
+          .save(const ForgeSettings(outputDir: '/out'));
       final store = EnforcedSettingsStore(
         JsonSettingsStore(file),
-        enforce: (s) => s.copyWith(skipUpscale: true, output: OutputKind.pdf),
+        enforce: (s) => s.copyWith(skipUpscale: true),
       );
       final s = (await store.load(initial: initial))!;
       expect(s.skipUpscale, isTrue);
-      expect(s.output, OutputKind.pdf);
     });
   });
 }

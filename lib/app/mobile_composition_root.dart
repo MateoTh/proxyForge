@@ -10,8 +10,6 @@ import '../features/forge/domain/language_binding.dart';
 import '../features/forge/domain/sample_upscaler.dart';
 import '../features/forge/data/file_design_store.dart';
 import '../features/forge/data/json_settings_store.dart';
-import '../features/forge/domain/models/print_settings.dart';
-import '../features/forge/data/archive_zip_writer.dart';
 import '../features/forge/data/asset_back_image_store.dart';
 import '../features/forge/data/composite_cache_inspector.dart';
 import '../features/forge/data/disk_image_cache.dart';
@@ -54,10 +52,10 @@ Future<ForgeCubit> buildMobileForgeCubit() async {
   final support = await getApplicationSupportDirectory();
   final designs = FileDesignStore(Directory(p.join(support.path, 'designs')));
   // EN-004 : réglages retrouvés d'un lancement à l'autre.
-  // Mobile : pas d'upscale ni de ZIP, quoi que dise le fichier (EN-001).
+  // Mobile : pas d'upscale, quoi que dise le fichier (EN-001).
   final settingsStore = EnforcedSettingsStore(
     JsonSettingsStore(File(p.join(support.path, 'settings.json'))),
-    enforce: (s) => s.copyWith(skipUpscale: true, output: OutputKind.pdf),
+    enforce: (s) => s.copyWith(skipUpscale: true),
   );
   final client = http.Client();
   final gateway = HttpScryfallGateway(client: client);
@@ -86,7 +84,6 @@ Future<ForgeCubit> buildMobileForgeCubit() async {
       cache: imageCache,
       workspaces: const UnsupportedWorkspaceFactory(),
       runner: const UnsupportedUpscaleRunner(),
-      zipWriter: const ArchiveZipWriter(),
       pdfWriter: const NativePdfWriter(),
       upscaleCache: upscaleCache,
       textWriter: const IoTextWriter(),

@@ -54,7 +54,7 @@ class _WarningsPanelState extends State<WarningsPanel> {
                   children: [
                     _Chip(notFoundChip(card)),
                     Text(
-                      '${card.name} — carte ignorée dans le ZIP',
+                      '${card.name} — carte ignorée',
                       style: ForgeText.ui(12.5, color: c.fg3),
                     ),
                   ],

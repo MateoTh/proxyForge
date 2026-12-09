@@ -94,17 +94,6 @@ enum CutMarks {
   bool get onFront => this == front;
 }
 
-/// Ce que Forger produit.
-enum OutputKind {
-  zip,
-  pdf,
-  both;
-
-  bool get wantsZip => this != pdf;
-
-  bool get wantsPdf => this != zip;
-}
-
 const Object _unset = Object();
 
 /// Réglages d'impression (FT-010), portés par `ForgeSettings.print`.

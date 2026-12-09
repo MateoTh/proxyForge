@@ -292,7 +292,7 @@ class PrintPlanner {
   }) {
     final g = grid(settings.paper, settings.bleed, layout: settings.cutLayout);
 
-    // Exemplaires physiques, dans l'ordre de la decklist (règle du ZIP) ; les
+    // Exemplaires physiques, dans l'ordre de la decklist (FT-006) ; les
     // jetons, emblèmes et donjons après les cartes (FT-021).
     final cards = <_Copy>[];
     final extras = <_Copy>[];

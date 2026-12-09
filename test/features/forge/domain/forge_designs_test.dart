@@ -8,7 +8,6 @@ import 'package:proxyforge/features/forge/domain/models/card_face.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/design.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
-import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/resolved_card.dart';
 import 'package:proxyforge/features/forge/domain/pipeline/forge_event.dart';
 import 'package:proxyforge/features/forge/domain/pipeline/forge_request.dart';
@@ -174,7 +173,7 @@ void main() {
         RecordingCache,
         FakeWorkspace,
         FakeBlender,
-        FakeZipWriter,
+        FakePdfWriter,
         FakeTextWriter,
       )
     >
@@ -188,7 +187,7 @@ void main() {
       final cache = RecordingCache();
       final workspace = FakeWorkspace(existing: upscaled);
       final blender = FakeBlender();
-      final zip = FakeZipWriter();
+      final pdf = FakePdfWriter();
       final texts = FakeTextWriter();
       final o = ForgeOrchestrator(
         resolver: FakeResolver(
@@ -200,8 +199,7 @@ void main() {
         cache: cache,
         workspaces: FakeWorkspaceFactory(workspace),
         runner: FakeRunner(),
-        zipWriter: zip,
-        pdfWriter: FakePdfWriter(),
+        pdfWriter: pdf,
         upscaleCache: FakeUpscaleCache(),
         textWriter: texts,
         tokenResolver: FakeTokenResolver(),
@@ -215,21 +213,20 @@ void main() {
               settings: const ForgeSettings(
                 outputDir: '/out',
                 model: 'realesrgan-x4plus',
-                output: OutputKind.both,
                 illustrationUpscale: 30,
               ),
-              zipBaseName: 'deck',
+              baseName: 'deck',
               engine: readyEngine,
             ),
           )
           .toList();
-      return (events, cache, workspace, blender, zip, texts);
+      return (events, cache, workspace, blender, pdf, texts);
     }
 
     test(
       'the design is printed instead of Scryfall, upscaled, never blended',
       () async {
-        final (events, cache, workspace, blender, zip, texts) = await forge(
+        final (events, cache, workspace, blender, pdf, texts) = await forge(
           '4 Lightning Bolt (2X2) 117 [perso: Bolt alter]',
           upscaled: {'/work/upscaled/perso-a1.png'},
         );
@@ -237,13 +234,10 @@ void main() {
         expect(cache.fetched, isEmpty);
         expect(workspace.copies, [('/designs/a1-front.png', 'perso-a1.png')]);
         expect(blender.calls, isEmpty);
-        expect(zip.entries!.map((e) => e.arcname), [
-          for (var i = 1; i <= 4; i++)
-            'Lightning Bolt (perso Bolt alter) [$i].png',
-        ]);
-        expect(zip.entries!.map((e) => e.sourcePath).toSet(), {
-          '/ucache/realesrgan-x4plus-x2/perso-a1.png',
-        });
+        expect(
+          pdf.images,
+          List.filled(4, '/ucache/realesrgan-x4plus-x2/perso-a1.png'),
+        );
         expect(
           texts.writes.single.$2,
           '4 Lightning Bolt (2X2) 117 [perso: Bolt alter]\n',
@@ -251,16 +245,17 @@ void main() {
       },
     );
 
-    test('a mixed split prints two distinct sets of files', () async {
-      final (_, cache, _, blender, zip, texts) = await forge(
+    test('a mixed split prints two distinct images', () async {
+      final (_, cache, _, blender, pdf, texts) = await forge(
         '2 Lightning Bolt (2X2) 117 [perso: Bolt alter]\n2 Lightning Bolt (2X2) 117',
         upscaled: {'/work/upscaled/perso-a1.png', '/work/upscaled/2x2-117.png'},
       );
       expect(cache.fetched, [(bolt.key, FaceSide.front)]);
       expect(blender.calls.map((c) => c.$1), [bolt.key]);
-      final names = zip.entries!.map((e) => e.arcname).toList();
-      expect(names.toSet(), hasLength(4));
-      expect(names.where((n) => n.contains('perso Bolt alter')), hasLength(2));
+      final images = pdf.images;
+      expect(images, hasLength(4));
+      expect(images.toSet(), hasLength(2));
+      expect(images.where((path) => path.contains('perso-a1')), hasLength(2));
       expect(
         texts.writes.single.$2,
         '2 Lightning Bolt (2X2) 117 [perso: Bolt alter]\n2 Lightning Bolt (2X2) 117\n',
@@ -282,7 +277,7 @@ void main() {
     });
 
     test('a missing design falls back to Scryfall and is reported', () async {
-      final (events, cache, _, _, zip, _) = await forge(
+      final (events, cache, _, _, pdf, _) = await forge(
         '4 Lightning Bolt (2X2) 117 [perso: Bolt alter]',
         designs: const [],
         upscaled: {'/work/upscaled/2x2-117.png'},
@@ -295,7 +290,8 @@ void main() {
           code: '2X2 117',
         ),
       ]);
-      expect(zip.entries!.first.arcname, 'Lightning Bolt [1].png');
+      expect(pdf.images, hasLength(4));
+      expect(pdf.images.where((path) => path.contains('perso')), isEmpty);
     });
   });
 }

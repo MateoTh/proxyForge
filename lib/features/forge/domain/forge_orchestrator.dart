@@ -15,7 +15,6 @@ import 'models/resolved_card.dart';
 import 'models/scryfall_error.dart';
 import 'models/upscale_job.dart';
 import 'models/engine_status.dart';
-import 'models/zip_entry.dart';
 import 'pipeline/forge_event.dart';
 import 'pipeline/forge_request.dart';
 import 'ports/card_resolver.dart';
@@ -29,15 +28,13 @@ import 'ports/token_resolver.dart';
 import 'ports/upscale_cache.dart';
 import 'ports/upscale_runner.dart';
 import 'ports/workspace.dart';
-import 'ports/zip_writer.dart';
 import 'image_cache_naming.dart';
 import 'print_planner.dart';
 import 'token_detector.dart';
 import 'token_pairer.dart';
-import 'zip_planner.dart';
 
 /// Le pipeline, pur, sur ports : parse → résout → télécharge → upscale (un
-/// appel pour tout le lot, échec en douceur) → zippe. Un `StreamController`
+/// appel pour tout le lot, échec en douceur) → met le PDF en page. Un `StreamController`
 /// plutôt qu'un `async*` : l'annulation doit pouvoir tuer un processus en
 /// cours, ce qu'un générateur suspendu sur un `await` ne peut pas faire.
 class ForgeOrchestrator implements ForgePipeline {
@@ -46,7 +43,6 @@ class ForgeOrchestrator implements ForgePipeline {
     required this.cache,
     required this.workspaces,
     required this.runner,
-    required this.zipWriter,
     required this.pdfWriter,
     required this.upscaleCache,
     required this.textWriter,
@@ -56,7 +52,6 @@ class ForgeOrchestrator implements ForgePipeline {
     this.localizer,
     this.blendConcurrency = 4,
     this.parser = const DecklistParser(),
-    this.planner = const ZipPlanner(),
     this.printPlanner = const PrintPlanner(),
     this.detector = const TokenDetector(),
   });
@@ -65,7 +60,6 @@ class ForgeOrchestrator implements ForgePipeline {
   final ImageCache cache;
   final WorkspaceFactory workspaces;
   final UpscaleRunner runner;
-  final ZipWriter zipWriter;
   final PdfWriter pdfWriter;
   final UpscaleCache upscaleCache;
   final TextWriter textWriter;
@@ -84,7 +78,6 @@ class ForgeOrchestrator implements ForgePipeline {
   /// Mélanges menés en parallèle (FT-069) ; le câblage suit les cœurs.
   final int blendConcurrency;
   final DecklistParser parser;
-  final ZipPlanner planner;
   final PrintPlanner printPlanner;
   final TokenDetector detector;
 
@@ -354,16 +347,9 @@ class _Run {
     final images = await _blend(raw, upscaled, resolved);
     if (_cancelled) return;
 
-    // 5. Decklist imprimée (FT-019), puis sorties : ZIP puis PDF (FT-011).
+    // 5. Decklist imprimée (FT-019), puis le PDF, seule sortie (FT-095).
     if (!await _decklist(entries, resolved)) return;
-    final output = request.settings.output;
-    if (output.wantsZip) {
-      final ok = await _zip(entries, resolved, images);
-      if (!ok || _cancelled) return;
-    }
-    if (output.wantsPdf) {
-      await _pdf(entries, resolved, images);
-    }
+    await _pdf(entries, resolved, images);
   }
 
   /// `<base>.decklist.txt` : les cartes imprimées, impressions définitives.
@@ -376,7 +362,7 @@ class _Run {
     if (text.isEmpty) return true;
     final path = _join(
       request.settings.outputDir,
-      '${request.zipBaseName}.decklist.txt',
+      '${request.baseName}.decklist.txt',
     );
     try {
       await o.textWriter.write(path, text);
@@ -390,42 +376,6 @@ class _Run {
       return false;
     }
     return !_cancelled;
-  }
-
-  /// Faux si le run doit s'arrêter (échec émis ou annulation).
-  Future<bool> _zip(
-    List<DeckEntry> entries,
-    Map<CardKey, ResolvedCard> resolved,
-    Map<(CardKey, FaceSide), String> images,
-  ) async {
-    _emit(const ZipStarted());
-    final plan = o.planner.plan(
-      entries: entries,
-      resolved: resolved,
-      images: images,
-      backSuffix: request.settings.backSuffix,
-    );
-    final zipPath = _join(
-      request.settings.outputDir,
-      '${request.zipBaseName}.zip',
-    );
-    final ZipResult zip;
-    try {
-      zip = await o.zipWriter.write(zipPath: zipPath, entries: plan);
-    } on Exception catch (e) {
-      if (_cancelled) return false;
-      _emit(
-        Failed(
-          failure: OutputWriteFailed(path: zipPath, reason: '$e'),
-        ),
-      );
-      return false;
-    }
-    if (_cancelled) return false;
-    _emit(
-      ZipCompleted(path: zip.path, fileCount: zip.fileCount, bytes: zip.bytes),
-    );
-    return true;
   }
 
   Future<void> _pdf(
@@ -503,7 +453,7 @@ class _Run {
   /// `<dossier>/<base><suffixe>.pdf` (FT-054).
   String _pdfPath(PdfDocumentKind kind) => _join(
     request.settings.outputDir,
-    '${request.zipBaseName}${kind.fileSuffix}.pdf',
+    '${request.baseName}${kind.fileSuffix}.pdf',
   );
 
   /// Rend les images de sortie (upscalées ou brutes), ou `null` si annulé.

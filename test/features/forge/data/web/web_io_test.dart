@@ -90,17 +90,17 @@ void main() {
       browser = FakeBrowserFiles();
       revealer = BrowserFileRevealer(files: files, browser: browser);
       await files.write('/out/deck.pdf', [1, 2, 3]);
-      await files.write('/out/deck.zip', [4, 5]);
+      await files.write('/out/deck.decklist.txt', [4, 5]);
     });
 
     test('AC-5 - Revealing a file downloads it', () async {
       await revealer.reveal('/out/deck.pdf');
-      await revealer.reveal('/out/deck.zip');
+      await revealer.reveal('/out/deck.decklist.txt');
       expect(
         [for (final (n, b, m) in browser.downloads) (n, b.join(','), m)],
         [
           ('deck.pdf', '1,2,3', 'application/pdf'),
-          ('deck.zip', '4,5', 'application/zip'),
+          ('deck.decklist.txt', '4,5', 'text/plain'),
         ],
       );
       expect(browser.tabs, isEmpty);
@@ -139,7 +139,7 @@ void main() {
           const ForgeRequest(
             text: '1 Bolt',
             settings: ForgeSettings(outputDir: '/out'),
-            zipBaseName: 'decklist',
+            baseName: 'decklist',
           ),
         )
         .listen((_) {});

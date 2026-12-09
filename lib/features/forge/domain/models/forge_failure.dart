@@ -38,7 +38,7 @@ class NoCardRecognized extends ForgeFailure {
   List<Object?> get props => [lineCount];
 }
 
-/// Le ZIP n'a pas pu être écrit (disque plein, dossier verrouillé…).
+/// Un fichier de sortie n'a pas pu être écrit (disque plein, dossier verrouillé…).
 class OutputWriteFailed extends ForgeFailure {
   const OutputWriteFailed({required this.path, required this.reason});
 

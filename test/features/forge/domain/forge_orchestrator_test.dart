@@ -107,13 +107,7 @@ final soldier = ResolvedCard(
 ResolveResult only(ResolvedCard c) =>
     ResolveResult(resolved: {c.key: c}, notFound: const []);
 
-// FT-053 : le défaut est le PDF seul ; les scénarios de ce fichier exercent la
-// chaîne complète (ZIP + PDF), ils le demandent donc explicitement.
-const settings = ForgeSettings(
-  outputDir: '/out',
-  model: 'upscayl-standard-4x',
-  output: OutputKind.both,
-);
+const settings = ForgeSettings(outputDir: '/out', model: 'upscayl-standard-4x');
 
 ForgeRequest request({
   String text = '4 Lightning Bolt (2ED) 162',
@@ -122,7 +116,7 @@ ForgeRequest request({
 }) => ForgeRequest(
   text: text,
   settings: settings,
-  zipBaseName: 'deck',
+  baseName: 'deck',
   engine: engine,
 );
 
@@ -131,7 +125,6 @@ class Rig {
     FakeResolver? resolver,
     FakeCache? cache,
     FakeRunner? runner,
-    FakeZipWriter? zip,
     FakePdfWriter? pdf,
     FakeUpscaleCache? upscaleCache,
     FakeTextWriter? text,
@@ -141,7 +134,6 @@ class Rig {
        tokenResolver = tokenResolver ?? FakeTokenResolver(),
        cache = cache ?? FakeCache(),
        runner = runner ?? FakeRunner(),
-       zip = zip ?? FakeZipWriter(),
        pdf = pdf ?? FakePdfWriter(),
        upscaleCache = upscaleCache ?? FakeUpscaleCache(),
        text = text ?? FakeTextWriter(),
@@ -154,7 +146,6 @@ class Rig {
   final FakeResolver resolver;
   final FakeCache cache;
   final FakeRunner runner;
-  final FakeZipWriter zip;
   final FakePdfWriter pdf;
   final FakeUpscaleCache upscaleCache;
   final FakeTextWriter text;
@@ -167,7 +158,6 @@ class Rig {
     cache: cache,
     workspaces: factory,
     runner: runner,
-    zipWriter: zip,
     pdfWriter: pdf,
     upscaleCache: upscaleCache,
     textWriter: text,
@@ -191,8 +181,6 @@ void main() {
       DownloadProgress,
       UpscaleStarted,
       UpscaleCompleted,
-      ZipStarted,
-      ZipCompleted,
       PdfStarted,
       PdfProgress,
       PdfCompleted,
@@ -214,25 +202,19 @@ void main() {
         outputDir: '/work/upscaled',
       ),
     );
-    expect(rig.zip.zipPath, '/out/deck.zip');
-    // FT-018 : la sortie d'upscayl est déposée dans le cache, le ZIP lit le
-    // chemin du cache.
-    expect(rig.zip.entries!.map((z) => z.sourcePath).toSet(), {
-      '/ucache/upscayl-standard-4x-x2/2ed-162.png',
-    });
+    expect(rig.pdf.pdfPath, '/out/deck.pdf');
+    // FT-018 : la sortie d'upscayl est déposée dans le cache, le PDF lit le
+    // chemin du cache — une image par exemplaire.
+    expect(
+      rig.pdf.images,
+      List.filled(4, '/ucache/upscayl-standard-4x-x2/2ed-162.png'),
+    );
     expect(rig.upscaleCache.stores, [
       ('upscayl-standard-4x-x2/2ed-162.png', '/work/upscaled/2ed-162.png'),
     ]);
     // FT-035 : la clé de cache est indexée par la version du moteur détecté.
     expect(rig.upscaleCache.engines, {readyEngine.version});
-    expect(rig.zip.entries!.map((z) => z.arcname), [
-      for (var i = 1; i <= 4; i++) 'Lightning Bolt [$i].png',
-    ]);
     expect(rig.workspace.disposed, 1);
-    expect(
-      events.whereType<ZipCompleted>().single,
-      const ZipCompleted(path: '/out/deck.zip', fileCount: 4, bytes: 1234),
-    );
     expect(
       events.last,
       const PdfCompleted(
@@ -282,10 +264,10 @@ void main() {
         ('/cache/isd-51.png', 'isd-51.png'),
         ('/cache/isd-51-back.png', 'isd-51-back.png'),
       ]);
-      expect(rig.zip.entries!.map((z) => z.sourcePath), [
+      expect(rig.pdf.images.toSet(), {
         '/ucache/upscayl-standard-4x-x2/isd-51.png',
         '/ucache/upscayl-standard-4x-x2/isd-51-back.png',
-      ]);
+      });
     },
   );
 
@@ -323,9 +305,7 @@ void main() {
       );
       expect(rig.runner.jobs, isEmpty, reason: label);
       expect(rig.factory.created, 0, reason: '$label: no workspace needed');
-      expect(rig.zip.entries!.map((z) => z.sourcePath).toSet(), {
-        '/cache/2ed-162.png',
-      }, reason: label);
+      expect(rig.pdf.images.toSet(), {'/cache/2ed-162.png'}, reason: label);
       expect(events.last, isA<PdfCompleted>(), reason: label);
     }
   });
@@ -339,8 +319,6 @@ void main() {
     expect(events.sublist(i), [
       const UpscaleStarted(model: 'upscayl-standard-4x', scale: Scale.x2),
       const UpscaleSkipped(reason: UpscaleSkipReason.failed),
-      const ZipStarted(),
-      const ZipCompleted(path: '/out/deck.zip', fileCount: 4, bytes: 1234),
       const PdfStarted(),
       const PdfProgress(done: 1, total: 1),
       const PdfCompleted(
@@ -361,7 +339,7 @@ void main() {
         ),
       ),
     ]);
-    expect(rig.zip.entries!.first.sourcePath, '/cache/2ed-162.png');
+    expect(rig.pdf.images.first, '/cache/2ed-162.png');
     expect(rig.workspace.disposed, 1);
   });
 
@@ -374,7 +352,7 @@ void main() {
       events.whereType<UpscaleSkipped>().single.reason,
       UpscaleSkipReason.failed,
     );
-    expect(rig.zip.entries!.first.sourcePath, '/cache/2ed-162.png');
+    expect(rig.pdf.images.first, '/cache/2ed-162.png');
     expect(events.last, isA<PdfCompleted>());
   });
 
@@ -393,12 +371,12 @@ void main() {
 
     expect(rig.runner.process!.killed, isTrue);
     expect(events.last, isA<UpscaleStarted>());
-    expect(rig.zip.writes, 0);
+    expect(rig.pdf.writes, 0);
     expect(rig.workspace.disposed, 1);
   });
 
   test(
-    'AC-5 - Cancel between downloads stops before upscale and zip',
+    'AC-5 - Cancel between downloads stops before upscale and PDF',
     () async {
       final gate = Completer<void>();
       final rig = Rig(cache: FakeCache(gate: gate));
@@ -412,7 +390,7 @@ void main() {
 
       expect(events.whereType<UpscaleStarted>(), isEmpty);
       expect(rig.runner.jobs, isEmpty);
-      expect(rig.zip.writes, 0);
+      expect(rig.pdf.writes, 0);
       expect(rig.factory.created, 0);
     },
   );
@@ -515,8 +493,8 @@ void main() {
       'Write failure after a successful upscale still disposes the workspace',
       () async {
         final rig = Rig(
-          zip: FakeZipWriter(
-            error: const FileSystemException('Disk full', '/out/deck.zip'),
+          pdf: FakePdfWriter(
+            error: const FileSystemException('Disk full', '/out/deck.pdf'),
           ),
         );
 
@@ -538,7 +516,7 @@ void main() {
       },
     );
 
-    test('Nothing resolved: empty zip, upscale trivially completed', () async {
+    test('Nothing resolved: no file, upscale trivially completed', () async {
       final rig = Rig(
         resolver: FakeResolver(
           result: const ResolveResult(resolved: {}, notFound: []),
@@ -551,10 +529,6 @@ void main() {
       expect(events.whereType<UpscaleCompleted>(), hasLength(1));
       expect(events.whereType<UpscaleSkipped>(), isEmpty);
       expect(rig.runner.jobs, isEmpty);
-      expect(
-        events.whereType<ZipCompleted>().single,
-        isA<ZipCompleted>().having((e) => e.fileCount, 'files', 0),
-      );
       // FT-011 : rien à imprimer → pas de fichier, writer jamais appelé.
       expect(
         events.last,
@@ -598,10 +572,11 @@ void main() {
           plan.pages.first.slots.first.imagePath,
           '/ucache/upscayl-standard-4x-x2/2ed-162.png',
         );
-        // Le ZIP d'abord, puis le PDF.
-        final zipIndex = events.indexWhere((e) => e is ZipCompleted);
-        final pdfIndex = events.indexWhere((e) => e is PdfStarted);
-        expect(zipIndex, lessThan(pdfIndex));
+        // Le PDF vient après l'upscale.
+        expect(
+          events.indexWhere((e) => e is UpscaleCompleted),
+          lessThan(events.indexWhere((e) => e is PdfStarted)),
+        );
 
         final a4 = await Rig().run(
           request(
@@ -614,37 +589,23 @@ void main() {
       },
     );
 
-    test('AC-1 - PDF only: no Zip event, zip writer never called', () async {
+    test('FT-095 AC-1 - One output: the decklist, then the PDF', () async {
       final rig = Rig();
 
-      final events = await rig.run(
-        request(settings: settings.copyWith(output: OutputKind.pdf)),
-      );
+      final events = await rig.run();
 
-      expect(events.whereType<ZipStarted>(), isEmpty);
-      expect(events.whereType<ZipCompleted>(), isEmpty);
-      expect(rig.zip.writes, 0);
-      expect(events.last, isA<PdfCompleted>());
+      final i = events.indexWhere((e) => e is UpscaleCompleted);
+      expect(events.sublist(i + 1).map((e) => e.runtimeType), [
+        PdfStarted,
+        PdfProgress,
+        PdfCompleted,
+      ]);
+      expect(rig.text.writes.single.$1, '/out/deck.decklist.txt');
+      expect(rig.pdf.written.map((w) => w.$1), ['/out/deck.pdf']);
       expect(rig.workspace.disposed, 1);
     });
 
-    test('AC-1 - ZIP only: no Pdf event, pdf writer never called', () async {
-      final rig = Rig();
-
-      final events = await rig.run(
-        request(settings: settings.copyWith(output: OutputKind.zip)),
-      );
-
-      expect(events.whereType<PdfStarted>(), isEmpty);
-      expect(events.whereType<PdfCompleted>(), isEmpty);
-      expect(rig.pdf.writes, 0);
-      expect(
-        events.last,
-        const ZipCompleted(path: '/out/deck.zip', fileCount: 4, bytes: 1234),
-      );
-    });
-
-    test('AC-1 - PDF writer failure fails the run after the ZIP', () async {
+    test('AC-1 - PDF writer failure fails the run', () async {
       final rig = Rig(
         pdf: FakePdfWriter(
           error: const FileSystemException('Disk full', '/out/deck.pdf'),
@@ -653,7 +614,6 @@ void main() {
 
       final events = await rig.run();
 
-      expect(events.whereType<ZipCompleted>(), hasLength(1));
       expect(
         events.last,
         isA<Failed>().having(
@@ -729,7 +689,7 @@ void main() {
         expect(rig.runner.jobs, isEmpty);
         expect(rig.factory.created, 0);
         expect(rig.upscaleCache.stores, isEmpty);
-        expect(rig.zip.entries!.map((z) => z.sourcePath).toSet(), {
+        expect(rig.pdf.images.toSet(), {
           '/ucache/upscayl-standard-4x-x2/2ed-162.png',
         });
       },
@@ -764,10 +724,10 @@ void main() {
             '/work/upscaled/isd-51-back.png',
           ),
         ]);
-        expect(rig.zip.entries!.map((z) => z.sourcePath), [
+        expect(rig.pdf.images.toSet(), {
           '/ucache/upscayl-standard-4x-x2/isd-51.png',
           '/ucache/upscayl-standard-4x-x2/isd-51-back.png',
-        ]);
+        });
       },
     );
 
@@ -781,7 +741,7 @@ void main() {
         await rig.run();
 
         expect(rig.upscaleCache.stores, isEmpty);
-        expect(rig.zip.entries!.first.sourcePath, '/cache/2ed-162.png');
+        expect(rig.pdf.images.first, '/cache/2ed-162.png');
       },
     );
 
@@ -806,7 +766,7 @@ void main() {
   });
 
   group('Decklist imprimée (FT-019)', () {
-    test('AC-2 - Written once before the ZIP, whatever the output', () async {
+    test('AC-2 - Written once, before the PDF', () async {
       final rig = Rig();
 
       final events = await rig.run();
@@ -814,13 +774,7 @@ void main() {
       expect(rig.text.writes, [
         ('/out/deck.decklist.txt', '4 Lightning Bolt (2ED) 162\n'),
       ]);
-      expect(events.whereType<ZipStarted>(), hasLength(1));
-
-      final pdfOnly = Rig();
-      await pdfOnly.run(
-        request(settings: settings.copyWith(output: OutputKind.pdf)),
-      );
-      expect(pdfOnly.text.writes, hasLength(1));
+      expect(events.whereType<PdfStarted>(), hasLength(1));
     });
 
     test('AC-2 - Nothing resolved: no file', () async {
@@ -855,7 +809,7 @@ void main() {
           '/out/deck.decklist.txt',
         ),
       );
-      expect(rig.zip.writes, 0);
+      expect(rig.pdf.writes, 0);
     });
   });
 
@@ -883,9 +837,10 @@ void main() {
         const ResolveCompleted(notFound: [], tokenCount: 1),
       );
       expect(events.whereType<DownloadProgress>().last.total, 2);
-      expect(rig.zip.entries!.map((z) => z.arcname), [
-        for (var i = 1; i <= 4; i++) 'Lightning Bolt [$i].png',
-        'Treasure.png',
+      expect(rig.pdf.images, [
+        for (var i = 1; i <= 4; i++)
+          '/ucache/upscayl-standard-4x-x2/2ed-162.png',
+        '/ucache/upscayl-standard-4x-x2/tafr-15.png',
       ]);
       expect(rig.text.writes.single, (
         '/out/deck.decklist.txt',
@@ -943,7 +898,7 @@ void main() {
         events.whereType<ResolveCompleted>().single,
         const ResolveCompleted(notFound: []),
       );
-      expect(rig.zip.entries, hasLength(4));
+      expect(rig.pdf.images, hasLength(4));
     });
 
     test(
@@ -965,7 +920,7 @@ void main() {
           ),
         );
         expect(events.whereType<DownloadProgress>(), isEmpty);
-        expect(rig.zip.writes, 0);
+        expect(rig.pdf.writes, 0);
       },
     );
   });
@@ -1010,16 +965,14 @@ void main() {
             '',
           ].join('\n'),
         );
-        final names = rig.zip.entries!.map((z) => z.arcname).toList();
-        expect(names, contains('Treasure.png'));
-        expect(names, contains('Treasure (back).png'));
-        expect(names, isNot(contains('Soldier.png')));
+        // Le Soldier est le dos du Treasure : une seule image de chaque.
         expect(
-          rig.zip.entries!
-              .singleWhere((z) => z.arcname == 'Treasure (back).png')
-              .sourcePath,
-          '/ucache/upscayl-standard-4x-x2/tmkc-3.png',
+          rig.pdf.images.where((p) => p.contains('tafr-15')),
+          hasLength(1),
         );
+        expect(rig.pdf.images.where((p) => p.contains('tmkc-3')), [
+          '/ucache/upscayl-standard-4x-x2/tmkc-3.png',
+        ]);
         final plan = rig.pdf.plan!;
         expect(
           plan.cardCount,
@@ -1051,8 +1004,13 @@ void main() {
         rig.text.writes.single.$2,
         '4 Lightning Bolt (2ED) 162\n\n// Jetons\n1 Treasure (TAFR) 15\n1 Soldier (TMKC) 3\n',
       );
-      final names = rig.zip.entries!.map((z) => z.arcname).toList();
-      expect(names, containsAll(['Treasure.png', 'Soldier.png']));
+      expect(
+        rig.pdf.images,
+        containsAll([
+          '/ucache/upscayl-standard-4x-x2/tafr-15.png',
+          '/ucache/upscayl-standard-4x-x2/tmkc-3.png',
+        ]),
+      );
       expect(rig.pdf.plan!.duplexPageCount, 0);
     });
   });
@@ -1060,11 +1018,7 @@ void main() {
   group('Deux PDF sans dos de carte (FT-054)', () {
     // A3 par défaut : 18 emplacements par feuille. 1 DFC + 18 cartes simples
     // → planche 1 recto-verso (la DFC en tête, FT-015), planche 2 simple face.
-    const mixedSettings = ForgeSettings(
-      outputDir: '/out',
-      output: OutputKind.pdf,
-      skipUpscale: true,
-    );
+    const mixedSettings = ForgeSettings(outputDir: '/out', skipUpscale: true);
 
     ForgeRequest mixed({ForgeSettings settings = mixedSettings}) => request(
       text: '1 Delver of Secrets (ISD) 51\n18 Lightning Bolt (2ED) 162',
@@ -1117,9 +1071,7 @@ void main() {
     test('AC-2 - Un plan non scindé garde le nom historique', () async {
       final rig = Rig();
 
-      await rig.run(
-        request(settings: settings.copyWith(output: OutputKind.pdf)),
-      );
+      await rig.run(request(settings: settings.copyWith()));
 
       expect(rig.pdf.written.map((w) => w.$1), ['/out/deck.pdf']);
     });

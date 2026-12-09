@@ -118,13 +118,7 @@ final Uint8List kTransparentImage = Uint8List.fromList(const [
 const _windowSize = Size(960, 680 + BrandBar.height);
 
 const _idle = ForgeState(
-  // FT-053 : le défaut est le PDF seul ; les scénarios ZIP + PDF (FT-002,
-  // FT-012) le demandent donc explicitement.
-  settings: ForgeSettings(
-    outputDir: '/out',
-    model: 'upscayl-standard-4x',
-    output: OutputKind.both,
-  ),
+  settings: ForgeSettings(outputDir: '/out', model: 'upscayl-standard-4x'),
   engine: readyEngine,
   cache: sampleCache,
 );
@@ -151,7 +145,7 @@ final _running = _idle.copyWith(
       fraction: 41 / 64,
     ),
     StepProgress(step: ForgeStep.upscale, status: StepStatus.todo, detail: ''),
-    StepProgress(step: ForgeStep.zip, status: StepStatus.todo, detail: ''),
+    StepProgress(step: ForgeStep.pdf, status: StepStatus.todo, detail: ''),
   ],
 );
 
@@ -160,11 +154,6 @@ final _done = _idle.copyWith(
   input: const FileDecklist(name: 'deck-test.txt', text: '…'),
   summary: const RunSummary(lineCount: 68, cardCount: 71),
   outcome: const ForgeOutcome(
-    zip: ZipOutcome(
-      path: '/out/deck-test.zip',
-      fileCount: 71,
-      bytes: 412000000,
-    ),
     pdfs: [
       PdfOutcome(
         path: '/out/deck-test.pdf',
@@ -391,12 +380,12 @@ void main() {
     for (final copy in [
       'deck-test.txt',
       '— 68 lignes, 71 cartes',
-      '×2 · upscayl-standard-4x · ZIP + PDF',
+      '×2 · upscayl-standard-4x',
       'Parsing de la decklist',
       'Résolution Scryfall',
       'Téléchargement',
       'Upscale',
-      'Fichiers de sortie',
+      'Mise en page du PDF',
       '41 / 64 images (23 depuis le cache)',
       'Annuler',
     ]) {
@@ -407,13 +396,6 @@ void main() {
     expect(find.text('Choisir un fichier…'), findsNothing);
   });
 
-  const zipOnly = ForgeOutcome(
-    zip: ZipOutcome(
-      path: '/out/deck-test.zip',
-      fileCount: 71,
-      bytes: 412000000,
-    ),
-  );
   const pdfOnly = ForgeOutcome(
     pdfs: [
       PdfOutcome(
@@ -425,69 +407,6 @@ void main() {
       ),
     ],
   );
-
-  testWidgets('AC-3 (FT-012) - Done with two files (artboard C1)', (
-    tester,
-  ) async {
-    await setWindow(tester);
-    final cubit = await _pumpState(
-      tester,
-      _done,
-      platform: TargetPlatform.macOS,
-    );
-    when(cubit.revealZip).thenAnswer((_) async {});
-    when(cubit.revealPdf).thenAnswer((_) async {});
-    when(cubit.openPdf).thenAnswer((_) async {});
-
-    for (final copy in [
-      'deck-test.zip',
-      '— 71 fichiers, 412\u00a0Mo',
-      'deck-test.pdf',
-      '— 4 feuilles · A3 · recto-verso, 52\u00a0Mo',
-      '/out',
-      'Ouvrir le PDF',
-      'Nouvelle decklist',
-    ]) {
-      expect(find.text(copy), findsOneWidget, reason: copy);
-    }
-    expect(find.text('Révéler'), findsNWidgets(2));
-    expect(find.text('Révéler dans le Finder'), findsNothing);
-    expect(find.text('/out/deck-test.zip'), findsNothing);
-
-    await tester.tap(find.byKey(ForgeKeys.revealZip));
-    await tester.tap(find.byKey(ForgeKeys.revealPdf));
-    await tester.tap(find.byKey(ForgeKeys.openPdf));
-    verify(cubit.revealZip).called(1);
-    verify(cubit.revealPdf).called(1);
-    verify(cubit.openPdf).called(1);
-  });
-
-  testWidgets('AC-4 / AC-3 (FT-012) - ZIP only is the FT-002 banner (C2)', (
-    tester,
-  ) async {
-    await setWindow(tester);
-    await _pumpState(
-      tester,
-      _done.copyWith(outcome: zipOnly),
-      platform: TargetPlatform.macOS,
-    );
-
-    expect(find.text('deck-test.zip'), findsOneWidget);
-    expect(find.text('— 71 fichiers, 412\u00a0Mo'), findsOneWidget);
-    expect(find.text('/out/deck-test.zip'), findsOneWidget);
-    expect(find.text('Révéler dans le Finder'), findsOneWidget);
-    expect(find.text('Nouvelle decklist'), findsOneWidget);
-    expect(find.text('Ouvrir le PDF'), findsNothing);
-    expect(find.text('Révéler'), findsNothing);
-
-    await _pumpState(
-      tester,
-      _done.copyWith(outcome: zipOnly),
-      platform: TargetPlatform.windows,
-    );
-    expect(find.text('Révéler dans l\u2019Explorateur'), findsOneWidget);
-    expect(find.text('Révéler dans le Finder'), findsNothing);
-  });
 
   testWidgets('AC-3 (FT-012) - PDF only opens the PDF (C3)', (tester) async {
     await setWindow(tester);
@@ -584,29 +503,6 @@ void main() {
       verify(() => cubit.openPdfAt(1)).called(1);
     });
 
-    testWidgets('AC-5 - Le ZIP garde sa ligne « Révéler » devant les PDF', (
-      tester,
-    ) async {
-      await setWindow(tester);
-      final cubit = await _pumpState(
-        tester,
-        _done.copyWith(
-          outcome: ForgeOutcome(zip: zipOnly.zip, pdfs: twoPdfs.pdfs),
-        ),
-        platform: TargetPlatform.macOS,
-      );
-      when(cubit.revealZip).thenAnswer((_) async {});
-      when(() => cubit.openPdfAt(any())).thenAnswer((_) async {});
-
-      expect(find.text('deck-test.zip'), findsOneWidget);
-      expect(find.text('Révéler'), findsOneWidget);
-      expect(find.text('Ouvrir'), findsNWidgets(2));
-
-      final zipLine = tester.getRect(find.byKey(ForgeKeys.revealZip));
-      final firstPdf = tester.getRect(find.byKey(ForgeKeys.openPdfAt(0)));
-      expect(zipLine.top, lessThan(firstPdf.top));
-    });
-
     testWidgets('AC-5 - Un seul PDF laisse la bannière C3 intacte', (
       tester,
     ) async {
@@ -628,11 +524,9 @@ void main() {
       input: const PastedDecklist('1 Sol Ring (C21) 263\n// Jetons\n'),
     );
 
-    testWidgets('AC-1 - The button sits in the banner in C1, C2 and C3', (
-      tester,
-    ) async {
+    testWidgets('AC-1 - The button sits in the banner (C3)', (tester) async {
       await setWindow(tester);
-      for (final outcome in [_done.outcome!, zipOnly, pdfOnly]) {
+      for (final outcome in [pdfOnly]) {
         await _pumpState(
           tester,
           rewritten.copyWith(outcome: outcome),
@@ -685,7 +579,7 @@ void main() {
   });
 
   testWidgets(
-    'AC-2 (FT-012) - Step 5 « Fichiers de sortie » with the ZIP note (artboard B)',
+    'AC-2 (FT-012, FT-095) - Step 5 « Mise en page du PDF », no sub-line',
     (tester) async {
       await setWindow(tester);
       final steps = [
@@ -700,25 +594,23 @@ void main() {
               status: StepStatus.done,
               detail: 'upscayl-standard-4x, ×2',
             )
-          else if (s.step == ForgeStep.zip)
+          else if (s.step == ForgeStep.pdf)
             const StepProgress(
-              step: ForgeStep.zip,
+              step: ForgeStep.pdf,
               status: StepStatus.active,
               detail: 'PDF · 12 / 60 images',
               fraction: 0.2,
-              note: 'ZIP · 71 fichiers',
             )
           else
             s,
       ];
       await _pumpState(tester, _running.copyWith(steps: steps));
 
-      expect(find.text('Fichiers de sortie'), findsOneWidget);
+      expect(find.text('Mise en page du PDF'), findsOneWidget);
       expect(find.text('PDF · 12 / 60 images'), findsOneWidget);
-      expect(find.text('ZIP · 71 fichiers'), findsOneWidget);
       expect(find.byType(LinearProgressIndicator), findsOneWidget);
-      expect(find.text('×2 · upscayl-standard-4x · ZIP + PDF'), findsOneWidget);
-      expect(find.text('Construction du ZIP'), findsNothing);
+      expect(find.text('×2 · upscayl-standard-4x'), findsOneWidget);
+      expect(find.textContaining('ZIP'), findsNothing);
     },
   );
 
@@ -736,7 +628,7 @@ void main() {
         'Sideboard',
         'Introuvables sur Scryfall',
         '(PMID) 122p',
-        'Slaughter Specialist — carte ignorée dans le ZIP',
+        'Slaughter Specialist — carte ignorée',
         'Upscale ignoré',
       ]) {
         expect(find.text(copy), findsOneWidget, reason: copy);
@@ -875,24 +767,10 @@ void main() {
 
     // Réglages v2 (FT-032, refs/reglages-v2) : panneau 480, onglet Deck.
     expect(tester.getSize(find.byType(SettingsPanel)).width, 480);
-    // FT-053 : sans rien régler, la sortie sélectionnée est le PDF seul.
-    expect(
-      tester
-          .widget<ForgeSegmented<OutputKind>>(
-            find.byType(ForgeSegmented<OutputKind>),
-          )
-          .selected,
-      OutputKind.pdf,
-    );
     for (final copy in [
       'Réglages',
       'Deck',
       'Installation',
-      'SORTIE',
-      "ZIP d'images",
-      'PDF imprimable',
-      'Le ZIP réunit une image par exemplaire ; le PDF s’imprime à 100 % sans '
-          'autre outil.',
       'IMPRESSION',
       'Papier',
       'A3',
@@ -931,9 +809,8 @@ void main() {
     ]) {
       expect(find.text(copy), findsOneWidget, reason: copy);
     }
-    // « Les deux » : segment de Sortie (ZIP + PDF) seulement (FT-081 : plus
-    // de traits au verso).
-    expect(find.text('Les deux'), findsOneWidget);
+    // FT-095 : plus de segment de Sortie ; FT-081 : plus de traits au verso.
+    expect(find.text('Les deux'), findsNothing);
     expect(find.text('Verso'), findsNothing);
     // « Aucun » : Traits de coupe et Traits aux cartes (FT-059).
     expect(find.text('Aucun'), findsNWidgets(2));
@@ -968,10 +845,6 @@ void main() {
       '~/Library/Caches/proxyforge',
       '1,3\u00a0Go · 412 images',
       'Vider le cache',
-      'FORMAT DE LA FACE ARRIÈRE',
-      'Suffixe',
-      'Kambal, Profiteering Mayor [2] (back).png',
-      'Convention de nommage du verso non confirmée.',
     ]) {
       expect(find.text(copy), findsOneWidget, reason: copy);
     }
@@ -980,13 +853,6 @@ void main() {
     expect(find.text('UPSCAYL'), findsNothing);
     expect(find.text('SORTIE'), findsNothing);
     expect(find.text('Aperçu'), findsNothing, reason: 'libellé retiré en v2');
-
-    await tester.enterText(find.byKey(ForgeKeys.suffixField), '_back');
-    await tester.pump();
-    expect(
-      find.text('Kambal, Profiteering Mayor [2]_back.png'),
-      findsOneWidget,
-    );
 
     await tester.tap(find.byKey(ForgeKeys.settingsClose));
     await tester.pumpAndSettle();
@@ -1207,47 +1073,6 @@ void main() {
       expect(opacityOf(tester, 'DOS DE CARTE'), 0.45);
     });
 
-    testWidgets('AC-1 - ZIP only greys the whole Impression section', (
-      tester,
-    ) async {
-      final h = ForgeHarness();
-      final cubit = await openSettings(tester, h);
-
-      await tester.tap(find.byKey(ForgeKeys.segment(OutputKind.zip)));
-      await tester.pump();
-
-      expect(cubit.state.settings.output, OutputKind.zip);
-      expect(opacityOf(tester, 'IMPRESSION'), 0.45);
-      expect(opacityOf(tester, 'DOS DE CARTE'), 0.45);
-      expect(
-        find.text('Sans PDF, les réglages d’impression ne s’appliquent pas.'),
-        findsOneWidget,
-      );
-      await tester.tap(
-        find.byKey(ForgeKeys.segment(Bleed.mm2)),
-        warnIfMissed: false,
-      );
-      await tester.pump();
-      expect(cubit.state.settings.print.bleed, Bleed.mm1, reason: 'inerte');
-
-      await tester.tap(find.byKey(ForgeKeys.segment(OutputKind.pdf)));
-      await tester.pump();
-      // FT-091 : le bouton principal désactivé, derrière le panneau, porte
-      // son opacité `.dis` ; seul le panneau compte ici.
-      expect(
-        find.descendant(
-          of: find.byType(SettingsPanel),
-          matching: find.byType(Opacity),
-        ),
-        findsNothing,
-      );
-      expect(
-        find.text('×2 · upscayl-standard-4x · PDF'),
-        findsNothing,
-        reason: 'le résumé n\'apparaît qu\'en run',
-      );
-    });
-
     testWidgets(
       'AC-1 - A chosen back image shows its name and can be cleared',
       (tester) async {
@@ -1400,12 +1225,12 @@ void main() {
     await setWindow(tester);
     final cases = {
       UpscaleSkipReason.failed:
-          'le moteur d’upscale a échoué, le ZIP contient les images brutes',
+          'le moteur d’upscale a échoué, le PDF contient les images brutes',
       UpscaleSkipReason.notInstalled:
-          'Moteur d’upscale indisponible, le ZIP contient les images brutes',
+          'Moteur d’upscale indisponible, le PDF contient les images brutes',
       // FT-043 : raison distincte quand le skip vient d'un choix utilisateur.
       UpscaleSkipReason.skippedByUser:
-          'Upscale désactivé dans les réglages, le ZIP contient les images '
+          'Upscale désactivé dans les réglages, le PDF contient les images '
           'brutes',
     };
     for (final MapEntry(key: reason, value: copy) in cases.entries) {
@@ -1431,14 +1256,14 @@ void main() {
         phase: ForgePhase.failed,
         input: const PastedDecklist('1 Sol Ring (C21) 263'),
         failure: const OutputWriteFailed(
-          path: '/out/deck.zip',
+          path: '/out/deck.pdf',
           reason: 'Disk full',
         ),
       ),
     );
 
     expect(find.text('Écriture impossible'), findsOneWidget);
-    expect(find.textContaining('/out/deck.zip'), findsOneWidget);
+    expect(find.textContaining('/out/deck.pdf'), findsOneWidget);
     expect(find.textContaining('Disk full'), findsOneWidget);
     expect(find.text('Réessayer'), findsOneWidget);
   });

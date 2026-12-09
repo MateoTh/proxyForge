@@ -5,7 +5,6 @@ import 'package:proxyforge/features/forge/domain/language_binding.dart';
 import 'package:proxyforge/features/forge/domain/models/card_language.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
-import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/resolved_card.dart';
 import 'package:proxyforge/features/forge/domain/pipeline/forge_event.dart';
 import 'package:proxyforge/features/forge/domain/pipeline/forge_request.dart';
@@ -20,9 +19,9 @@ final plains = card('otj-272', 'Plains');
 
 void main() {
   group('FT-079 AC-4 forge in the preferred language', () {
-    Future<(List<ForgeEvent>, FakeZipWriter, FakeTextWriter, FakeLocalized)>
+    Future<(List<ForgeEvent>, FakePdfWriter, FakeTextWriter, FakeLocalized)>
     forge(String text, {CardLanguage preferred = CardLanguage.fr}) async {
-      final zip = FakeZipWriter();
+      final pdf = FakePdfWriter();
       final texts = FakeTextWriter();
       final localized = FakeLocalized({
         'otj/211/fr': scryfall('otj', '211', 'fr'),
@@ -45,8 +44,7 @@ void main() {
         cache: FakeCache(),
         workspaces: FakeWorkspaceFactory(FakeWorkspace()),
         runner: FakeRunner(),
-        zipWriter: zip,
-        pdfWriter: FakePdfWriter(),
+        pdfWriter: pdf,
         upscaleCache: FakeUpscaleCache(),
         textWriter: texts,
         tokenResolver: FakeTokenResolver(),
@@ -61,26 +59,25 @@ void main() {
               text: text,
               settings: ForgeSettings(
                 outputDir: '/out',
-                output: OutputKind.both,
                 skipUpscale: true,
                 preferredLanguage: preferred,
               ),
-              zipBaseName: 'deck',
+              baseName: 'deck',
               engine: readyEngine,
             ),
           )
           .toList();
-      return (events, zip, texts, localized);
+      return (events, pdf, texts, localized);
     }
 
     test('a French print is printed, a missing one falls back', () async {
-      final (events, zip, texts, localized) = await forge(
+      final (events, pdf, texts, localized) = await forge(
         '1 Kambal, Profiteering Mayor (OTJ) 211\n'
         '1 Slaughter Specialist (PMID) 122p',
       );
       expect(events.last, isA<PdfCompleted>());
       expect(localized.requests, ['otj/211/fr', 'pmid/122p/fr']);
-      final sources = zip.entries!.map((e) => e.sourcePath).toList();
+      final sources = pdf.images;
       expect(sources, contains('/cache/otj-211~fr.png'));
       expect(sources, isNot(contains('/cache/otj-211.png')));
       expect(
@@ -102,15 +99,15 @@ void main() {
     });
 
     test(
-      'homonyms of two languages get the language in the ZIP name',
+      'homonyms of two languages are each printed in their language',
       () async {
-        final (_, zip, texts, _) = await forge(
+        final (_, pdf, texts, _) = await forge(
           '5 Plains (OTJ) 272 [en]\n6 Plains (OTJ) 272',
         );
-        final names = zip.entries!.map((e) => e.arcname).toSet();
-        expect(names, contains('Plains (OTJ 272) [1].png'));
-        expect(names, contains('Plains (OTJ 272 FR) [1].png'));
-        expect(names, hasLength(11));
+        final images = pdf.images;
+        expect(images, hasLength(11));
+        expect(images.where((p) => p == '/cache/otj-272.png'), hasLength(5));
+        expect(images.where((p) => p == '/cache/otj-272~fr.png'), hasLength(6));
         expect(
           texts.writes.single.$2,
           '5 Plains (OTJ) 272 [en]\n6 Plains (OTJ) 272 [fr]\n',

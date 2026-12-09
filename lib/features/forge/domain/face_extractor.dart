@@ -5,7 +5,7 @@ import 'models/card_face.dart';
 ///
 /// C'est `layout` qui décide, **pas** la présence de `card_faces` : les
 /// splits / adventures / flips ont deux `card_faces` mais une seule image
-/// physique. Se tromper ici produit des doublons dans le ZIP.
+/// physique. Se tromper ici produit des doublons à l'impression.
 class FaceExtractor {
   const FaceExtractor();
 

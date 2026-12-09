@@ -6,7 +6,6 @@ import 'package:proxyforge/features/forge/domain/models/card_face.dart';
 import 'package:proxyforge/features/forge/domain/models/card_language.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
-import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/resolved_card.dart';
 import 'package:proxyforge/features/forge/domain/pipeline/forge_event.dart';
 import 'package:proxyforge/features/forge/domain/pipeline/forge_request.dart';
@@ -184,7 +183,6 @@ void main() {
   });
 
   test('FT-082 AC-4 the Gatherer image has its own cache keys', () async {
-    final zip = FakeZipWriter();
     final cache = FakeUpscaleCache();
     final o = ForgeOrchestrator(
       resolver: FakeResolver(
@@ -198,7 +196,6 @@ void main() {
         FakeWorkspace(existing: {'/work/upscaled/otj-211~fr@gatherer.png'}),
       ),
       runner: FakeRunner(),
-      zipWriter: zip,
       pdfWriter: FakePdfWriter(),
       upscaleCache: cache,
       textWriter: FakeTextWriter(),
@@ -215,17 +212,16 @@ void main() {
             text: '1 Kambal, Profiteering Mayor (OTJ) 211',
             settings: const ForgeSettings(
               outputDir: '/out',
-              output: OutputKind.zip,
               model: 'upscayl-standard-4x',
               preferredLanguage: CardLanguage.fr,
             ),
-            zipBaseName: 'deck',
+            baseName: 'deck',
             engine: readyEngine,
           ),
         )
         .toList();
 
-    expect(events.last, isA<ZipCompleted>());
+    expect(events.last, isA<PdfCompleted>());
     expect(cache.lookups, [
       FakeUpscaleCache.id(
         const CardKey('otj-211~fr@gatherer'),

@@ -25,9 +25,7 @@ class ForgeSettings extends Equatable {
     required this.outputDir,
     this.scale = Scale.x2,
     this.model,
-    this.backSuffix = ' (back)',
     this.skipUpscale = false,
-    this.output = OutputKind.pdf,
     this.print = const PrintSettings(),
     this.illustrationUpscale = 100,
     this.preferredLanguage = CardLanguage.en,
@@ -42,16 +40,8 @@ class ForgeSettings extends Equatable {
   /// Nom du modèle du moteur (`.param`), `null` tant qu'aucun n'est connu.
   final String? model;
 
-  /// Suffixe du verso dans le ZIP — convention de nommage attendue à l'import
-  /// non confirmée, donc paramétrable (brief § « Point non résolu »).
-  final String backSuffix;
-
   /// L'utilisateur a accepté de continuer sans upscale.
   final bool skipUpscale;
-
-  /// ZIP d'images, PDF imprimable, ou les deux (FT-010). Par défaut le
-  /// **PDF seul** (FT-053) : le ZIP ne sert qu'à un import ailleurs.
-  final OutputKind output;
 
   /// Réglages d'impression du PDF (FT-010).
   final PrintSettings print;
@@ -67,9 +57,7 @@ class ForgeSettings extends Equatable {
     String? outputDir,
     Scale? scale,
     Object? model = _unset,
-    String? backSuffix,
     bool? skipUpscale,
-    OutputKind? output,
     PrintSettings? print,
     int? illustrationUpscale,
     CardLanguage? preferredLanguage,
@@ -78,9 +66,7 @@ class ForgeSettings extends Equatable {
       outputDir: outputDir ?? this.outputDir,
       scale: scale ?? this.scale,
       model: model == _unset ? this.model : model as String?,
-      backSuffix: backSuffix ?? this.backSuffix,
       skipUpscale: skipUpscale ?? this.skipUpscale,
-      output: output ?? this.output,
       print: print ?? this.print,
       illustrationUpscale: illustrationUpscale ?? this.illustrationUpscale,
       preferredLanguage: preferredLanguage ?? this.preferredLanguage,
@@ -92,9 +78,7 @@ class ForgeSettings extends Equatable {
     outputDir,
     scale,
     model,
-    backSuffix,
     skipUpscale,
-    output,
     print,
     illustrationUpscale,
     preferredLanguage,

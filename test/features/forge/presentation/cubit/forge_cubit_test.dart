@@ -157,7 +157,7 @@ void main() {
         expect(s.phase, ForgePhase.running);
         expect(s.summary, const RunSummary(lineCount: 68, cardCount: 71));
         expect(h.pipeline.requests.single.text, _deck);
-        expect(h.pipeline.requests.single.zipBaseName, 'decklist');
+        expect(h.pipeline.requests.single.baseName, 'decklist');
         expect(h.pipeline.requests.single.engine, readyEngine);
 
         expect(s.steps, hasLength(5));
@@ -237,7 +237,7 @@ void main() {
     );
 
     blocTest<ForgeCubit, ForgeState>(
-      'AC-3 - A file decklist names the zip after the file',
+      'AC-3 - A file decklist names the output after the file',
       build: () => h.build(),
       act: (c) async {
         await c.start();
@@ -246,7 +246,7 @@ void main() {
         await c.forge();
       },
       verify: (c) {
-        expect(h.pipeline.requests.single.zipBaseName, 'deck-test');
+        expect(h.pipeline.requests.single.baseName, 'deck-test');
         expect(h.pipeline.requests.single.settings.scale, Scale.x3);
       },
     );
@@ -298,12 +298,6 @@ void main() {
         ResolveCompleted(notFound: notFound),
         DownloadProgress(done: 64, total: 64, cacheHits: 23),
         UpscaleSkipped(reason: UpscaleSkipReason.failed),
-        ZipStarted(),
-        ZipCompleted(
-          path: '/out/deck-test.zip',
-          fileCount: 71,
-          bytes: 412000000,
-        ),
         PdfStarted(),
         PdfProgress(done: 3, total: 60),
         PdfCompleted(
@@ -320,7 +314,7 @@ void main() {
     }
 
     blocTest<ForgeCubit, ForgeState>(
-      'AC-4 - ZipCompleted ends the run with warnings',
+      'AC-4 - PdfCompleted ends the run with warnings',
       build: () => h.build(),
       act: completeRun,
       verify: (c) {
@@ -328,11 +322,6 @@ void main() {
         expect(
           c.state.outcome,
           const ForgeOutcome(
-            zip: ZipOutcome(
-              path: '/out/deck-test.zip',
-              fileCount: 71,
-              bytes: 412000000,
-            ),
             pdfs: [
               PdfOutcome(
                 path: '/out/deck-test.pdf',
@@ -358,14 +347,14 @@ void main() {
     );
 
     blocTest<ForgeCubit, ForgeState>(
-      'AC-4 - Reveal calls the revealer with the zip path',
+      'AC-4 - Reveal calls the revealer with the PDF path',
       build: () => h.build(),
       act: (c) async {
         await completeRun(c);
         await c.reveal();
       },
       verify: (_) =>
-          verify(() => h.revealer.reveal('/out/deck-test.zip')).called(1),
+          verify(() => h.revealer.reveal('/out/deck-test.pdf')).called(1),
     );
 
     blocTest<ForgeCubit, ForgeState>(
@@ -450,13 +439,6 @@ void main() {
     );
 
     blocTest<ForgeCubit, ForgeState>(
-      'AC-6 - Changing the suffix updates settings',
-      build: () => h.build(),
-      act: (c) => c.setBackSuffix('_back'),
-      verify: (c) => expect(c.state.settings.backSuffix, '_back'),
-    );
-
-    blocTest<ForgeCubit, ForgeState>(
       'AC-6 - Clear cache calls the inspector and refreshes stats',
       build: () => h.build(),
       act: (c) async {
@@ -511,7 +493,7 @@ void main() {
         );
         h.pipeline.emit(
           const Failed(
-            failure: OutputWriteFailed(path: '/out/x.zip', reason: 'boom'),
+            failure: OutputWriteFailed(path: '/out/x.pdf', reason: 'boom'),
           ),
         );
         await Future<void>.delayed(Duration.zero);
@@ -867,12 +849,7 @@ void main() {
     );
   });
 
-  group('ForgeCubit — sorties (FT-011)', () {
-    const zipDone = ZipCompleted(
-      path: '/out/deck-test.zip',
-      fileCount: 71,
-      bytes: 412000000,
-    );
+  group('ForgeCubit — sortie (FT-011, FT-095)', () {
     const pdfDone = PdfCompleted(
       documents: [
         PdfResult(
@@ -885,7 +862,7 @@ void main() {
     );
 
     blocTest<ForgeCubit, ForgeState>(
-      'AC-4 - Done only when every expected output arrived',
+      'FT-095 AC-1 - Step 5 follows the PDF, done at PdfCompleted',
       build: () => h.build(),
       act: (c) async {
         await forgeWith(c);
@@ -893,88 +870,24 @@ void main() {
           ParseCompleted(lineCount: 1, cardCount: 1, unrecognized: []),
           ResolveCompleted(notFound: []),
           UpscaleSkipped(reason: UpscaleSkipReason.notInstalled),
-          ZipStarted(),
-          zipDone,
-        ]);
-        expect(c.state.phase, ForgePhase.running);
-        expect(c.state.steps[4].status, StepStatus.active);
-        expect(c.state.steps[4].note, 'ZIP · 71 fichiers');
-        expect(c.state.outcome?.zip, isNotNull);
-        expect(c.state.outcome?.pdf, isNull);
-
-        h.pipeline.emitAll(const [
           PdfStarted(),
           PdfProgress(done: 3, total: 60),
         ]);
         expect(c.state.phase, ForgePhase.running);
+        expect(c.state.steps[4].step, ForgeStep.pdf);
+        expect(c.state.steps[4].status, StepStatus.active);
         expect(c.state.steps[4].detail, 'PDF · 3 / 60 images');
-        expect(c.state.steps[4].note, 'ZIP · 71 fichiers');
         expect(c.state.steps[4].fraction, closeTo(0.05, 1e-9));
+        expect(c.state.outcome, isNull);
 
         h.pipeline.emit(pdfDone);
       },
       verify: (c) {
         expect(c.state.phase, ForgePhase.done);
         expect(c.state.steps[4].status, StepStatus.done);
-        expect(c.state.outcome!.zip!.fileCount, 71);
         expect(c.state.outcome!.pdf!.pageCount, 8);
         expect(c.state.outcome!.pdf!.paper, 'A3');
         expect(c.state.outcome!.pdf!.duplexPages, 8);
-        expect(c.state.outcome!.revealPath, '/out/deck-test.zip');
-      },
-    );
-
-    blocTest<ForgeCubit, ForgeState>(
-      'AC-4 - ZIP only ends at ZipCompleted',
-      build: () => h.build(),
-      act: (c) async {
-        await c.start();
-        c.pasteText(_deck);
-        c.setOutput(OutputKind.zip);
-        await c.forge();
-        h.pipeline.emitAll(const [
-          ParseCompleted(lineCount: 1, cardCount: 1, unrecognized: []),
-          ResolveCompleted(notFound: []),
-          UpscaleSkipped(reason: UpscaleSkipReason.notInstalled),
-          ZipStarted(),
-          zipDone,
-        ]);
-      },
-      verify: (c) {
-        expect(h.pipeline.requests.single.settings.output, OutputKind.zip);
-        expect(c.state.phase, ForgePhase.done);
-        expect(
-          c.state.outcome,
-          const ForgeOutcome(
-            zip: ZipOutcome(
-              path: '/out/deck-test.zip',
-              fileCount: 71,
-              bytes: 412000000,
-            ),
-          ),
-        );
-      },
-    );
-
-    blocTest<ForgeCubit, ForgeState>(
-      'AC-4 - PDF only: revealPath falls back to the PDF',
-      build: () => h.build(),
-      act: (c) async {
-        await c.start();
-        c.pasteText(_deck);
-        c.setOutput(OutputKind.pdf);
-        await c.forge();
-        h.pipeline.emitAll(const [
-          ParseCompleted(lineCount: 1, cardCount: 1, unrecognized: []),
-          ResolveCompleted(notFound: []),
-          UpscaleSkipped(reason: UpscaleSkipReason.notInstalled),
-          PdfStarted(),
-          pdfDone,
-        ]);
-      },
-      verify: (c) {
-        expect(c.state.phase, ForgePhase.done);
-        expect(c.state.outcome!.zip, isNull);
         expect(c.state.outcome!.revealPath, '/out/deck-test.pdf');
       },
     );
@@ -1078,12 +991,11 @@ void main() {
     );
 
     blocTest<ForgeCubit, ForgeState>(
-      'AC-4 - revealZip / revealPdf / openPdf reach the revealer',
+      'AC-4 - reveal / openPdf reach the revealer',
       build: () => h.build(),
       seed: () => h.build().state.copyWith(
         phase: ForgePhase.done,
         outcome: const ForgeOutcome(
-          zip: ZipOutcome(path: '/out/d.zip', fileCount: 1, bytes: 1),
           pdfs: [
             PdfOutcome(
               path: '/out/d.pdf',
@@ -1097,12 +1009,10 @@ void main() {
       ),
       act: (c) async {
         when(() => h.revealer.open(any())).thenAnswer((_) async {});
-        await c.revealZip();
-        await c.revealPdf();
+        await c.reveal();
         await c.openPdf();
       },
       verify: (c) {
-        verify(() => h.revealer.reveal('/out/d.zip')).called(1);
         verify(() => h.revealer.reveal('/out/d.pdf')).called(1);
         verify(() => h.revealer.open('/out/d.pdf')).called(1);
       },
@@ -1113,14 +1023,12 @@ void main() {
       build: () => h.build(),
       seed: () => h.build().state.copyWith(
         phase: ForgePhase.done,
-        outcome: const ForgeOutcome(
-          zip: ZipOutcome(path: '/out/d.zip', fileCount: 1, bytes: 1),
-        ),
+        outcome: const ForgeOutcome(),
       ),
       act: (c) async {
         when(() => h.revealer.open(any())).thenAnswer((_) async {});
         await c.openPdf();
-        await c.revealPdf();
+        await c.reveal();
       },
       verify: (c) {
         verifyNever(() => h.revealer.open(any()));
@@ -1288,29 +1196,6 @@ void main() {
     );
 
     blocTest<ForgeCubit, ForgeState>(
-      'AC-3 - No fill advice when only the ZIP is produced',
-      build: () => h.build(),
-      act: (c) async {
-        await c.start();
-        c.pasteText(text);
-        c.setOutput(OutputKind.zip);
-        when(
-          () => h.resolver.resolve(any(), onProgress: any(named: 'onProgress')),
-        ).thenAnswer(
-          (_) async => ResolveResult(
-            resolved: {bolt.key: bolt, ring.key: ring},
-            notFound: const [],
-          ),
-        );
-        await c.openPreview();
-      },
-      verify: (c) {
-        expect(c.state.preview!.warnings.sheetFill, isNull);
-        expect(c.state.preview!.warnings.isEmpty, isTrue);
-      },
-    );
-
-    blocTest<ForgeCubit, ForgeState>(
       'AC-3 - PdfCompleted carries the fill into the warnings',
       build: () => h.build(),
       act: (c) async {
@@ -1319,8 +1204,6 @@ void main() {
           ParseCompleted(lineCount: 1, cardCount: 1, unrecognized: []),
           ResolveCompleted(notFound: []),
           UpscaleSkipped(reason: UpscaleSkipReason.notInstalled),
-          ZipStarted(),
-          ZipCompleted(path: '/out/d.zip', fileCount: 100, bytes: 1),
           PdfStarted(),
           PdfCompleted(
             documents: [
@@ -1357,8 +1240,6 @@ void main() {
           ParseCompleted(lineCount: 1, cardCount: 1, unrecognized: []),
           ResolveCompleted(notFound: []),
           UpscaleCompleted(),
-          ZipStarted(),
-          ZipCompleted(path: '/out/d.zip', fileCount: 18, bytes: 1),
           PdfStarted(),
           PdfCompleted(
             documents: [
@@ -1497,23 +1378,6 @@ void main() {
         c
           ..setCutLayout(CutLayout.press)
           ..setCutMarks(CutMarks.none);
-      },
-      verify: (c) {
-        expect(c.state.preview!.warnings.sheetFill, pressA3);
-      },
-    );
-
-    blocTest<ForgeCubit, ForgeState>(
-      'AC-3 - ZIP only drops the advice, back to PDF restores it',
-      build: () => h.build(),
-      act: (c) async {
-        await openReported(c);
-        c
-          ..setCutLayout(CutLayout.press)
-          ..setOutput(OutputKind.zip);
-        expect(c.state.preview!.warnings.sheetFill, isNull);
-        expect(c.state.preview!.warnings.isEmpty, isTrue);
-        c.setOutput(OutputKind.pdf);
       },
       verify: (c) {
         expect(c.state.preview!.warnings.sheetFill, pressA3);

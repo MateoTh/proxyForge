@@ -17,7 +17,7 @@ class CopySpec extends Equatable {
 }
 
 /// Exemplaires à produire, fusionnés par `(recto, dos)` dans l'ordre de
-/// première apparition (règle du ZIP, FT-006). Un recto non résolu est
+/// première apparition (FT-006). Un recto non résolu est
 /// ignoré ; un dos non résolu (introuvable) laisse l'exemplaire simple face.
 List<CopySpec> mergedCopies(
   List<DeckEntry> entries,

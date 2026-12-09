@@ -12,7 +12,6 @@ void main() {
     expect(s.print.paper, PaperSize.a4);
     expect(s.print.duplex, Duplex.off);
     expect(s.skipUpscale, isFalse);
-    expect(s.output, OutputKind.pdf);
     expect(
       s,
       const ForgeSettings(

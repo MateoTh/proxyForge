@@ -11,7 +11,6 @@ abstract final class ForgeKeys {
   static const settingsButton = Key('forge.settingsButton');
   static const settingsClose = Key('forge.settingsClose');
   static const settingsScrim = Key('forge.settingsScrim');
-  static const suffixField = Key('forge.suffixField');
   static const previewButton = Key('forge.previewButton');
 
   // FT-092 — Repos desktop recomposé
@@ -30,8 +29,6 @@ abstract final class ForgeKeys {
   static const paperMenu = Key('forge.paperMenu');
   static const backImageButton = Key('forge.backImageButton');
   static const backImageClear = Key('forge.backImageClear');
-  static const revealZip = Key('forge.revealZip');
-  static const revealPdf = Key('forge.revealPdf');
 
   /// Primaire du Terminé à plusieurs PDF (C4) : révèle le dossier ; sur le
   /// web, télécharge tous les fichiers (QA EN-005).

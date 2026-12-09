@@ -30,7 +30,6 @@ void main() {
   const settings = ForgeSettings(
     outputDir: '/out',
     skipUpscale: true,
-    output: OutputKind.pdf,
     print: PrintSettings(paper: PaperSize.a4),
   );
 

@@ -17,7 +17,6 @@ import '../features/forge/data/web/web_pdf_writer.dart';
 import '../features/forge/data/web/web_pickers.dart';
 import '../features/forge/data/web/web_settings_store.dart';
 import '../features/forge/data/web/web_text_writer.dart';
-import '../features/forge/data/web/web_zip_writer.dart';
 import '../features/forge/domain/face_extractor.dart';
 import '../features/forge/domain/forge_orchestrator.dart';
 import '../features/forge/domain/language_binding.dart';
@@ -78,7 +77,6 @@ Future<WebRoot> buildWebForgeCubit({
         cache: imageCache,
         workspaces: const UnsupportedWorkspaceFactory(),
         runner: const UnsupportedUpscaleRunner(),
-        zipWriter: WebZipWriter(files: files),
         pdfWriter: pdfWriter,
         upscaleCache: upscaleCache,
         textWriter: WebTextWriter(files: files),

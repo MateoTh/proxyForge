@@ -25,7 +25,6 @@ const _phone = Size(402, 874);
 const _settings = ForgeSettings(
   outputDir: '/data/user/0/dev.thiebaultmateo.proxyforge/app_flutter/Documents/proxyforge',
   skipUpscale: true,
-  output: OutputKind.pdf,
   print: PrintSettings(
     paper: PaperSize.a4,
     bleed: Bleed.mm1,

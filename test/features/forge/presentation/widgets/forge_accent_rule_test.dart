@@ -427,7 +427,7 @@ void main() {
       StepProgress(step: ForgeStep.parse, status: StepStatus.done),
       StepProgress(step: ForgeStep.resolve, status: StepStatus.skipped),
       StepProgress(step: ForgeStep.download, status: StepStatus.active),
-      StepProgress(step: ForgeStep.zip, status: StepStatus.todo),
+      StepProgress(step: ForgeStep.pdf, status: StepStatus.todo),
     ];
 
     for (final (name, list, title)
@@ -442,7 +442,7 @@ void main() {
 
         expect(_textColor(tester, title(ForgeStep.download)), c.prt);
         expect(_textColor(tester, title(ForgeStep.parse)), c.fg1);
-        expect(_textColor(tester, title(ForgeStep.zip)), c.fg4);
+        expect(_textColor(tester, title(ForgeStep.pdf)), c.fg4);
         expect(_textColor(tester, title(ForgeStep.resolve)), c.fg3);
 
         final loader = tester.widget<SpinningLoader>(

@@ -37,15 +37,14 @@ const String mobileUpscaleNoteTail =
 const String mobileRunningHelp =
     'Gardez l’application ouverte jusqu’à la fin de la forge.';
 
-/// Titres d'étape : seule l'étape de sortie change (un seul PDF sur mobile).
-String mobileStepTitle(ForgeStep step) =>
-    step == ForgeStep.zip ? 'Construction du PDF' : stepTitle(step);
+/// Titres d'étape : les mêmes que sur desktop depuis FT-095.
+String mobileStepTitle(ForgeStep step) => stepTitle(step);
 
 /// « 68 lignes, 71 cartes · PDF A4 recto-verso ».
 String runSummaryDetail(RunSummary summary, ForgeSettings settings) {
   final duplex = settings.print.duplex == Duplex.off ? '' : ' recto-verso';
   return '${parseDetail(summary.lineCount, summary.cardCount)} · '
-      '${outputLabel(settings.output)} ${settings.print.paper.label}$duplex';
+      'PDF ${settings.print.paper.label}$duplex';
 }
 
 /// Détail du bandeau : le détail de l'étape sans sa parenthèse
@@ -57,7 +56,7 @@ String bandDetail(String detail) {
 
 /// « PDF · A4 ».
 String outputRowValue(ForgeSettings settings) =>
-    '${outputLabel(settings.output)} · ${settings.print.paper.label}';
+    'PDF · ${settings.print.paper.label}';
 
 /// Ligne « Recto-verso » : désactivé, dos intégré, image personnalisée, rien.
 String backRowValue(PrintSettings print) {
@@ -186,7 +185,7 @@ String pageLabel(PrintPlan plan, int index) {
 /// (note de Repos), il n'est ni compté ni listé.
 ForgeWarnings mobileWarnings(ForgeWarnings w) => w.withoutUpscale;
 
-/// « Slaughter Specialist — carte ignorée » (pas de ZIP sur mobile).
+/// « Slaughter Specialist — carte ignorée ».
 String ignoredCardLabel(String name) => '$name — carte ignorée';
 
 // --- Réglages (FT-047, maquette refs/mobile rangées 7 et 8) -----------------
