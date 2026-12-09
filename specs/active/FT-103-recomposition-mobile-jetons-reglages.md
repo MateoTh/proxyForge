@@ -11,7 +11,7 @@ created: 2026-12-09
 updated: 2026-12-09
 started: 2026-12-09
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P3
 ---
 
 # FT-103 — Recomposition Forge, lot 7c : jetons du deck et Réglages mobiles
@@ -150,10 +150,14 @@ Les plans sont en sombre et en clair, sur un téléphone de 390 × 844.
   `rowCutLayout`, `rowCardMarks`, `rowLanguage`, `calibrationButton`,
   `clearCacheButton`, `backTile(p)`, `backTileNone`, `backTileCustom` et les
   clés d'options.
-- `rowTokens`, `settingsTab`, `duplexSwitch`, `rowDuplexEdge`, les clés de
-  l'écran Jetons (`tokensBack`, `tokensCheckAll`, `tokensForgeButton`,
-  `tokenModeTab`, `tokenStyle`, `tokenBack`, `tokenCheck`, `tokenPlus`,
-  `tokenMinus`) disparaissent.
+- `tokensCheckAll` (le lien « Tout décocher ») et `tokenModeTab(mode)`
+  restent ; `tokenHeader` et `tokenHint` arrivent.
+- Nouvelles clés de lignes : `rowDuplex`, `rowCutMarks`, `rowBack`,
+  `rowColor`, `rowCache`, et les options `duplexOption`, `cutMarksOption`,
+  `colorOption`.
+- `rowTokens`, `settingsTab`, `duplexSwitch`, `rowDuplexEdge` et les clés de
+  l'écran Jetons (`tokensBack`, `tokensForgeButton`, `tokenStyle`,
+  `tokenBack`, `tokenCheck`, `tokenPlus`, `tokenMinus`) disparaissent.
 - Le web étroit hérite des mêmes écrans. La feuille Recto-verso montre les
   trois choix, ce qui remplace le « bord court à l'activation » du web
   (FT-087).
@@ -248,9 +252,20 @@ sont comparées aux plans : même structure, mêmes textes, mêmes tailles.
     l'impression à la fin », deux fonctions nouvelles (règle 3), à
     proposer en specs.
 
-## Preuve du rouge (P3)
+## Preuve du rouge (P3, 2026-12-09)
 
-À remplir.
+`test/features/forge/presentation/mobile/mobile_jetons_reglages_test.dart`
+(1 test de copy, 15 d'écran) ne compile pas : `dart analyze` signale 30
+erreurs, dont :
+- le paramètre `tokens` de `mobilePreviewSubtitle` ;
+- `mobileTokenHintText`, `mobileUpscaleLine`, `duplexValueLabel`,
+  `cacheSizeValue` ;
+- `MobileKeys.tokenHeader`, `tokenHint`, `rowDuplex`, `rowCutMarks`,
+  `rowColor`, `rowCache`, `duplexOption`, `cutMarksOption`, `colorOption`.
+
+Le garde-fou `forge_scale_guard_test.dart`, étendu à
+`mobile_settings_screen.dart` et à la future `mobile_token_section.dart`,
+échoue (`ForgeText.ui(17` hors échelle).
 
 ## Journal de pivot
 

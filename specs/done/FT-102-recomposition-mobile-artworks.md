@@ -1,7 +1,7 @@
 ---
 id: FT-102
 title: "Recomposition Forge, lot 7b — mobile : Aperçu des cartes et feuilles"
-status: in_progress
+status: done
 priority: high
 assigned_to: "Matéo"
 assigned_agent: "Claude"
@@ -10,8 +10,9 @@ evolves: "FT-045, FT-049, FT-065, FT-077, FT-079, FT-080"
 created: 2026-12-09
 updated: 2026-12-09
 started: 2026-12-09
+completed: 2026-12-09
 sdd_pipeline: proxyforge-sdd
-phase: P6
+phase: P7
 ---
 
 # FT-102 — Recomposition Forge, lot 7b : Aperçu mobile
@@ -216,7 +217,7 @@ comparées aux plans : même structure, mêmes textes, mêmes tailles.
 - la loupe des tuiles (MB7, FT-085) ;
 - les états non dessinés.
 
-## Arbitrages de l'agent (à valider par Matéo)
+## Arbitrages de l'agent (validés par Matéo le 2026-12-09, « Oui, lot 7c »)
 
 1. **Nom sur la tuile** en `body` normal, comme la maquette, et non plus en
    13 gras.

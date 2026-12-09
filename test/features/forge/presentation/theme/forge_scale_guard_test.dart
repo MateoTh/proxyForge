@@ -37,6 +37,9 @@ const _recomposed = [
   'lib/features/forge/presentation/mobile/screens/mobile_preview_screen.dart',
   'lib/features/forge/presentation/mobile/widgets/mobile_card_tile.dart',
   'lib/features/forge/presentation/mobile/widgets/printings_sheet.dart',
+  // FT-103 : jetons du deck et Réglages mobiles.
+  'lib/features/forge/presentation/mobile/screens/mobile_settings_screen.dart',
+  'lib/features/forge/presentation/mobile/widgets/mobile_token_section.dart',
   'lib/features/forge/presentation/mobile/widgets/mobile_import_sheet.dart',
 ];
 
