@@ -12,7 +12,6 @@ const _theme = 'lib/features/forge/presentation/theme/';
 const _listA = {
   'lib/features/forge/presentation/widgets/forge_buttons.dart',
   'lib/features/forge/presentation/mobile/widgets/mobile_buttons.dart',
-  'lib/features/forge/presentation/widgets/step_list.dart',
   'lib/features/forge/presentation/widgets/card_tile.dart',
   'lib/features/forge/presentation/mobile/widgets/mobile_card_tile.dart',
   'lib/features/forge/presentation/widgets/brand.dart',

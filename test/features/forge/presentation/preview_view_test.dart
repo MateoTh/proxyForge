@@ -17,7 +17,6 @@ import 'package:proxyforge/features/forge/presentation/theme/forge_colors.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_theme.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/card_tile.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/preview_grid.dart';
-import 'package:proxyforge/features/forge/presentation/widgets/run_summary.dart';
 
 import '../../../support/fixtures.dart';
 import '../../../support/forge_fakes.dart';
@@ -184,7 +183,6 @@ void main() {
       await _pump(tester, _a1);
 
       expect(find.byKey(ForgeKeys.previewBar), findsOneWidget);
-      expect(find.byType(RunSummaryBar), findsNothing);
       expect(find.textContaining('upscayl'), findsNothing);
       expect(
         _style(tester, find.text('deck-test.txt')).fontFamily,
@@ -203,13 +201,12 @@ void main() {
       );
     });
 
-    testWidgets('AC-1 / AC-9 - le web garde son bandeau et son pied', (
+    // FT-106 : l'Aperçu web est celui du desktop (note de la maquette).
+    testWidgets('AC-1 / AC-9 - le web passe par PreviewView (FT-106)', (
       tester,
     ) async {
       await _pump(tester, _a1, isWeb: true);
-      expect(find.byType(RunSummaryBar), findsOneWidget);
-      expect(find.byKey(ForgeKeys.previewBar), findsNothing);
-      expect(find.byKey(ForgeKeys.copyDecklist), findsNothing);
+      expect(find.byKey(ForgeKeys.previewBar), findsOneWidget);
     });
 
     testWidgets('AC-2 - Tuile : nom, ×n, ⧉, point modifiée, grille', (

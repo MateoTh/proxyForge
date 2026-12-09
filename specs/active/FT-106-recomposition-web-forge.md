@@ -11,7 +11,7 @@ created: 2026-12-10
 updated: 2026-12-10
 started: 2026-12-10
 sdd_pipeline: proxyforge-sdd
-phase: P3
+phase: P5
 ---
 
 # FT-106 — Recomposition Forge, lot 8b : forge, résultat et réglages web
@@ -252,6 +252,12 @@ les images du banc, et les éléments gardés par la règle 2.
 
 | Date | Écart | Raison |
 |---|---|---|
+| 2026-12-10 | En-tête de Terminé web en `Wrap` : les trois boutons passent sous le titre faute de place. Le desktop garde sa ligne. | À 960 de large, la ligne débordait de 94 px. |
+| 2026-12-10 | `SuccessBanner`, `StepList` et `RunSummaryBar` retirées, avec l'ancienne mise en page web de `_content`. | Plus utilisées nulle part. Leurs tests sont retirés : FT-012 C3, FT-054 AC-5 ×2, FT-052 AC-1, EN-005 AC-8 ×2. Ces comportements sont couverts par `done_view_test` et `web_forge_test`. |
+| 2026-12-10 | La barre « design introuvable » s'affiche aussi sur le web : le test FT-099 « Web keeps Forger utilisera » est inversé. | L'Aperçu web est celui du desktop (note de la maquette, arbitrage 8). |
+| 2026-12-10 | Test de la règle de l'orange (FT-091 AC-6) : `StepList` remplacée par `RunStepRow`. Couleurs alignées sur FT-096 : chargeur `prt`, étape à venir `fg3`, cercle `bd`. | Le widget testé n'existe plus. |
+| 2026-12-10 | Tests resynchronisés : FT-096 AC-8, FT-097 AC-8, FT-098 AC-1/AC-9, FT-095 AC-5/AC-6, EN-005 « tout télécharger », FT-088 AC-2. | Le web passe par les vues desktop. |
+| 2026-12-10 | Analyse : 144 au lieu de 146. | Deux `deprecated_member_use` partis avec les fichiers retirés. |
 
 ## Validation finale / preuves
 

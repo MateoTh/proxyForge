@@ -22,6 +22,7 @@ import 'forge_checkbox.dart';
 import 'forge_segmented.dart';
 import 'forge_slider.dart';
 import 'skeleton.dart';
+import '../web/web_formats.dart';
 
 /// Panneau droit 480 px (FT-032, recomposé FT-100 sur la maquette page 5,
 /// S1 à S5) : trois onglets — **Deck** (Impression, Dos de carte, Langue des
@@ -55,7 +56,12 @@ class SettingsPanel extends StatefulWidget {
     required this.onIllustrationUpscale,
     required this.onColorSheet,
     this.thumbnailImage,
+    this.isWeb = false,
   });
+
+  /// FT-106 (W7) : Deck sans calibrage, Rendu sans upscale de
+  /// l'illustration, « Ce navigateur » à la place d'Installation.
+  final bool isWeb;
 
   final ForgeState state;
   final VoidCallback onClose;
@@ -125,7 +131,9 @@ class _SettingsPanelState extends State<SettingsPanel> {
             child: ForgeSegmented<SettingsTab>(
               values: SettingsTab.values,
               selected: _tab,
-              label: settingsTabLabel,
+              label: (t) => widget.isWeb && t == SettingsTab.installation
+                  ? webBrowserTabLabel
+                  : settingsTabLabel(t),
               expand: true,
               equal: true,
               // FT-060 : point sur Rendu dès qu'une valeur diffère du défaut
@@ -152,7 +160,8 @@ class _SettingsPanelState extends State<SettingsPanel> {
                 children: switch (_tab) {
                   SettingsTab.deck => _deck(context),
                   SettingsTab.render => _render(context),
-                  SettingsTab.installation => _installation(context),
+                  SettingsTab.installation =>
+                    widget.isWeb ? _browser(context) : _installation(context),
                 },
               ),
             ),
@@ -346,18 +355,20 @@ class _SettingsPanelState extends State<SettingsPanel> {
           ],
         ),
       ],
-      _Divider(),
-      // FT-057 : feuille d'essai pour caler la machine avant le tirage.
-      _SheetRow(
-        button: ForgeSecondaryButton.flat(
-          key: ForgeKeys.calibrationButton,
-          label: calibrationButtonLabel,
-          onPressed: widget.onCalibrate,
-        ),
-        text: calibrationInlineNote(widget.state.calibration),
-      ),
+      // FT-106 : sur le web, le calibrage passe dans « Ce navigateur ».
+      if (!widget.isWeb) ...[_Divider(), _calibration()],
     ];
   }
+
+  // FT-057 : feuille d'essai pour caler la machine avant le tirage.
+  Widget _calibration() => _SheetRow(
+    button: ForgeSecondaryButton.flat(
+      key: ForgeKeys.calibrationButton,
+      label: calibrationButtonLabel,
+      onPressed: widget.onCalibrate,
+    ),
+    text: calibrationInlineNote(widget.state.calibration),
+  );
 
   // --- Onglet Rendu (S3, S4) -------------------------------------------------
 
@@ -374,47 +385,50 @@ class _SettingsPanelState extends State<SettingsPanel> {
         .where((c) => c.unknownFrame)
         .length;
     return [
-      // FT-063 : texte toujours upscalé, illustration dosée.
-      _greyed(
-        upscaleOff,
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 10,
-          children: [
-            _TitleRow(illustrationGroupTitle, '$illustration %'),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 4,
-              children: [
-                ForgeSlider(
-                  key: ForgeKeys.illustrationUpscale,
-                  value: illustration,
-                  max: 100,
-                  step: ForgeSettings.illustrationStep,
-                  onChanged: widget.onIllustrationUpscale,
-                ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      illustrationMinLabel,
-                      style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
-                    ),
-                    Text(
-                      illustrationMaxLabel,
-                      style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-            _Note(upscaleOff ? illustrationOffNote : illustrationNote),
-            if (!upscaleOff && illustration < 100 && fullCount > 0)
-              _Note(fullUpscaleCount(fullCount)),
-          ],
+      // FT-063 : texte toujours upscalé, illustration dosée. FT-106 : pas
+      // d'upscale sur le web.
+      if (!widget.isWeb) ...[
+        _greyed(
+          upscaleOff,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 10,
+            children: [
+              _TitleRow(illustrationGroupTitle, '$illustration %'),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 4,
+                children: [
+                  ForgeSlider(
+                    key: ForgeKeys.illustrationUpscale,
+                    value: illustration,
+                    max: 100,
+                    step: ForgeSettings.illustrationStep,
+                    onChanged: widget.onIllustrationUpscale,
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        illustrationMinLabel,
+                        style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
+                      ),
+                      Text(
+                        illustrationMaxLabel,
+                        style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              _Note(upscaleOff ? illustrationOffNote : illustrationNote),
+              if (!upscaleOff && illustration < 100 && fullCount > 0)
+                _Note(fullUpscaleCount(fullCount)),
+            ],
+          ),
         ),
-      ),
-      _Divider(),
+        _Divider(),
+      ],
       // FT-100 : le résumé reste affiché en Personnalisé (S4).
       _TitleRow(
         colorGroupTitle,
@@ -472,6 +486,67 @@ class _SettingsPanelState extends State<SettingsPanel> {
           onPressed: !hasDeck ? null : widget.onColorSheet,
         ),
         text: colorSheetNote(s.colorSheet, hasDeck: hasDeck),
+      ),
+    ];
+  }
+
+  // --- Onglet Ce navigateur (FT-106, W7) -------------------------------------
+
+  List<Widget> _browser(BuildContext context) {
+    final c = ForgeColors.of(context);
+    final cache = widget.state.cache;
+    return [
+      _Title(webImagesTitle),
+      Row(
+        spacing: 10,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 2,
+              children: [
+                Text(
+                  webImagesKept,
+                  style: ForgeText.ui(ForgeSize.body, color: c.fg1),
+                ),
+                Text(
+                  cache == null
+                      ? '—'
+                      : webCacheLine(cache.imageCount, cache.bytes),
+                  overflow: TextOverflow.ellipsis,
+                  style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
+                ),
+              ],
+            ),
+          ),
+          ForgeSecondaryButton.flat(
+            label: 'Vider le cache',
+            onPressed: widget.onClearCache,
+          ),
+        ],
+      ),
+      _Divider(),
+      _Title(webSettingsKeptTitle),
+      Text(webSettingsKept, style: ForgeText.ui(ForgeSize.body, color: c.fg3)),
+      _Divider(),
+      _Title(webOnWebTitle),
+      Text(webOnWebNote, style: ForgeText.ui(ForgeSize.body, color: c.fg3)),
+      _Divider(),
+      _calibration(),
+      _Divider(),
+      // FT-036 : attributions légales et licences (règle 2).
+      _Title('À propos'),
+      Text(
+        '$appName $appVersion (build $appBuild)',
+        style: ForgeText.mono(ForgeSize.caption, color: c.fg1),
+      ),
+      _Note(appCopyright),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: ForgeSecondaryButton.flat(
+          label: 'Licences',
+          onPressed: widget.onShowLicenses,
+        ),
       ),
     ];
   }

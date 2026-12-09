@@ -11,6 +11,7 @@ import '../theme/forge_radius.dart';
 import '../theme/forge_text.dart';
 import 'card_tile.dart' show ThumbnailImage;
 import 'forge_buttons.dart';
+import '../web/web_formats.dart' show webRunNote;
 
 /// Le compteur géant : un nombre et son unité.
 typedef RunCounter = ({String value, String unit});
@@ -153,11 +154,30 @@ class RunningView extends StatelessWidget {
     required this.state,
     required this.thumbnailImage,
     required this.onCancel,
+    this.isWeb = false,
   });
 
   final ForgeState state;
   final ThumbnailImage thumbnailImage;
   final VoidCallback onCancel;
+
+  /// FT-106 (W5) : sans ligne de fichier, étapes numérotées par position,
+  /// détail du téléchargement en images, note de l'onglet ; marges 16 / 20
+  /// / 28 (la colonne de 1000 est posée par `ForgePage`).
+  final bool isWeb;
+
+  /// Détail d'une étape ; sur le web, le téléchargement en cours se compte.
+  String _detail(StepProgress step) {
+    final run = state.run;
+    if (isWeb &&
+        step.step == ForgeStep.download &&
+        step.status == StepStatus.active &&
+        run.done != null &&
+        run.total != null) {
+      return '${run.done} / ${run.total} $counterImages';
+    }
+    return runStepDetail(step, state);
+  }
 
   static const double leftWidth = 420;
   static const double columnGap = 36;
@@ -180,21 +200,23 @@ class RunningView extends StatelessWidget {
     final left = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          spacing: 8,
-          children: [
-            Icon(ForgeIcons.fileText, size: 16, color: c.fg3),
-            Flexible(
-              child: Text(
-                inputDisplayName(state.input),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: ForgeText.mono(ForgeSize.caption, color: c.fg3),
+        if (!isWeb) ...[
+          Row(
+            spacing: 8,
+            children: [
+              Icon(ForgeIcons.fileText, size: 16, color: c.fg3),
+              Flexible(
+                child: Text(
+                  inputDisplayName(state.input),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: ForgeText.mono(ForgeSize.caption, color: c.fg3),
+                ),
               ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 18),
+            ],
+          ),
+          const SizedBox(height: 18),
+        ],
         // Jamais coupé ni replié (charte, règle 7) : faute de place, le
         // groupe rétrécit.
         SizedBox(
@@ -244,12 +266,24 @@ class RunningView extends StatelessWidget {
             padding: const EdgeInsets.only(top: 1),
             child: Column(
               children: [
-                for (final step in state.steps)
-                  RunStepRow(step: step, detail: runStepDetail(step, state)),
+                for (final (i, step) in state.steps.indexed)
+                  RunStepRow(
+                    step: step,
+                    detail: _detail(step),
+                    number: isWeb ? i + 1 : null,
+                  ),
               ],
             ),
           ),
         ),
+        if (isWeb) ...[
+          const SizedBox(height: 18),
+          Text(
+            webRunNote,
+            key: ForgeKeys.webRunNote,
+            style: ForgeText.ui(ForgeSize.body, color: c.fg3),
+          ),
+        ],
         const Spacer(),
         const SizedBox(height: 18),
         Align(
@@ -277,7 +311,9 @@ class RunningView extends StatelessWidget {
     );
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(28, 22, 28, 20),
+      padding: isWeb
+          ? const EdgeInsets.fromLTRB(20, 16, 20, 28)
+          : const EdgeInsets.fromLTRB(28, 22, 28, 20),
       child: LayoutBuilder(
         builder: (context, box) {
           final showGrid = box.maxWidth - leftWidth - columnGap >= minGridWidth;

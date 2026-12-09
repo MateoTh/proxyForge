@@ -12,12 +12,12 @@ import 'package:proxyforge/features/forge/presentation/theme/forge_icons.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_theme.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/card_tile.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/forge_buttons.dart';
+import 'package:proxyforge/features/forge/presentation/widgets/running_view.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/forge_checkbox.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/forge_segmented.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/forge_slider.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/forge_switch.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/printing_tile.dart';
-import 'package:proxyforge/features/forge/presentation/widgets/step_list.dart';
 
 import '../../../../support/images.dart';
 
@@ -423,7 +423,16 @@ void main() {
 
     for (final (name, list, title)
         in <(String, Widget, String Function(ForgeStep))>[
-          ('desktop', const StepList(steps: steps), stepTitle),
+          // FT-106 : `StepList` retirée, les étapes passent par `RunStepRow`.
+          (
+            'desktop',
+            Column(
+              children: [
+                for (final s in steps) RunStepRow(step: s, detail: ''),
+              ],
+            ),
+            stepTitle,
+          ),
         ]) {
       testWidgets('AC-6 - $name : les quatre états des étapes', (tester) async {
         final c = _colors(Brightness.light);
@@ -432,13 +441,14 @@ void main() {
 
         expect(_textColor(tester, title(ForgeStep.download)), c.prt);
         expect(_textColor(tester, title(ForgeStep.parse)), c.fg1);
-        expect(_textColor(tester, title(ForgeStep.pdf)), c.fg4);
+        // FT-096 : l'étape à venir en `fg3`, son cercle en `bd`.
+        expect(_textColor(tester, title(ForgeStep.pdf)), c.fg3);
         expect(_textColor(tester, title(ForgeStep.resolve)), c.fg3);
 
         final loader = tester.widget<SpinningLoader>(
           find.byType(SpinningLoader),
         );
-        expect(loader.color, c.pr, reason: 'icône de l\'étape active');
+        expect(loader.color, c.prt, reason: 'icône de l\'étape active');
         final icons = tester.widgetList<Icon>(find.byType(Icon)).toList();
         expect(
           icons.where((i) => i.icon == ForgeIcons.checkCircle).single.color,
@@ -449,8 +459,8 @@ void main() {
         expect(dash.color, c.fg3, reason: 'skipped : tiret fg3');
         expect(
           icons.where((i) => i.icon == ForgeIcons.circle).single.color,
-          c.fg4,
-          reason: 'todo : fg4',
+          c.bd,
+          reason: 'todo : bd',
         );
       });
     }

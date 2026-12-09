@@ -346,7 +346,8 @@ void main() {
       verify(() => cubit.pickDesignImage()).called(1);
     });
 
-    testWidgets('Web keeps « Forger utilisera » and has no bar', (
+    // FT-106 : l'Aperçu web est celui du desktop, barre comprise.
+    testWidgets('Web shows the missing design bar too (FT-106)', (
       tester,
     ) async {
       await _pump(
@@ -359,8 +360,7 @@ void main() {
         ),
         isWeb: true,
       );
-      expect(find.byKey(ForgeKeys.missingDesignBar), findsNothing);
-      expect(find.textContaining('Forger utilisera'), findsOneWidget);
+      expect(find.byKey(ForgeKeys.missingDesignBar), findsOneWidget);
     });
   });
 

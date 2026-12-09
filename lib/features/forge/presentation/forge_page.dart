@@ -25,10 +25,7 @@ import 'widgets/preview_grid.dart';
 import 'widgets/preview_view.dart';
 import 'widgets/printings_panel.dart';
 import 'widgets/repos_view.dart';
-import 'widgets/run_summary.dart';
 import 'widgets/settings_panel.dart';
-import 'widgets/step_list.dart';
-import 'widgets/success_banner.dart';
 import 'widgets/token_section.dart';
 import 'widgets/card_tile.dart';
 import 'widgets/card_zoom_view.dart';
@@ -36,9 +33,7 @@ import 'widgets/corrected_image.dart';
 import 'widgets/forge_switch.dart';
 import 'widgets/done_view.dart';
 import 'widgets/running_view.dart';
-import 'widgets/warnings_bar.dart';
 import 'widgets/undo_banner.dart';
-import 'widgets/warnings_panel.dart';
 import 'web/web_app_bar.dart';
 import 'web/web_strokes.dart';
 import 'web/web_home_view.dart';
@@ -110,21 +105,38 @@ class _ForgePageState extends State<ForgePage> {
       !widget.isWeb &&
       (state.phase == ForgePhase.idle || state.phase == ForgePhase.failed);
 
-  /// FT-096 : En cours sur desktop, compteur à gauche et grille à droite.
-  bool _runningDesktop(ForgeState state) =>
-      !widget.isWeb && state.phase == ForgePhase.running;
+  /// FT-096 : En cours, compteur à gauche et grille à droite (FT-106 : le
+  /// web aussi, dans une colonne de 1000).
+  bool _runningDesktop(ForgeState state) => state.phase == ForgePhase.running;
 
-  /// FT-097 : Terminé sur desktop, les planches produites en héros.
-  bool _doneDesktop(ForgeState state) =>
-      !widget.isWeb && state.phase == ForgePhase.done;
+  /// FT-097 : Terminé, les planches produites en héros (FT-106 : le web
+  /// aussi).
+  bool _doneDesktop(ForgeState state) => state.phase == ForgePhase.done;
 
-  /// FT-098 : Aperçu desktop recomposé.
-  bool _previewDesktop(ForgeState state) =>
-      !widget.isWeb && state.phase == ForgePhase.preview;
+  /// FT-098 : Aperçu recomposé (FT-106 : le web aussi, note de la maquette).
+  bool _previewDesktop(ForgeState state) => state.phase == ForgePhase.preview;
 
   /// Haut du pied de l'Aperçu : le panneau des impressions s'y pose.
-  double get _previewFooter =>
-      widget.isWeb ? 24 + 16 + 36 + 1 : PreviewView.footerHeight;
+  double get _previewFooter => PreviewView.footerHeight;
+
+  /// FT-105, FT-106 : traits de la signature d'accueil — accueil, forge et
+  /// résultat du web.
+  bool _webStrokes(ForgeState state) =>
+      widget.isWeb &&
+      (state.phase == ForgePhase.idle ||
+          state.phase == ForgePhase.running ||
+          state.phase == ForgePhase.done);
+
+  /// FT-106 : la colonne de 1000 centrée des écrans web En cours et Terminé.
+  Widget _webColumn(Widget child) => widget.isWeb
+      ? Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1000),
+            child: SizedBox.expand(child: child),
+          ),
+        )
+      : child;
 
   bool _webHome(ForgeState state) =>
       widget.isWeb && state.phase == ForgePhase.idle;
@@ -185,7 +197,7 @@ class _ForgePageState extends State<ForgePage> {
               body: Stack(
                 children: [
                   // FT-105 : signature de l'accueil web, sous la barre.
-                  if (_webHome(state))
+                  if (_webStrokes(state))
                     const Positioned(
                       left: 660,
                       top: 0,
@@ -242,20 +254,30 @@ class _ForgePageState extends State<ForgePage> {
                                 )
                               else if (_doneDesktop(state))
                                 Positioned.fill(
-                                  child: DoneView(
-                                    state: state,
-                                    thumbnailImage: widget.thumbnailImage,
-                                    onReveal: cubit.reveal,
-                                    onOpenPdfAt: cubit.openPdfAt,
-                                    onNewDecklist: cubit.newDecklist,
-                                    onEditDecklist: () {
-                                      cubit.editDecklist();
-                                      WidgetsBinding.instance
-                                          .addPostFrameCallback(
-                                            (_) =>
-                                                _decklistFocus.requestFocus(),
-                                          );
-                                    },
+                                  child: _webColumn(
+                                    DoneView(
+                                      isWeb: widget.isWeb, // FT-088 : sans l'avertissement d'upscale.
+                                      state: widget.isWeb
+                                          ? state.copyWith(
+                                              warnings: _warnings(state),
+                                            )
+                                          : state,
+                                      thumbnailImage: widget.thumbnailImage,
+                                      // FT-086 : sur le web, chaque PDF se télécharge.
+                                      onReveal: widget.isWeb
+                                          ? cubit.downloadPdfs
+                                          : cubit.reveal,
+                                      onOpenPdfAt: cubit.openPdfAt,
+                                      onNewDecklist: cubit.newDecklist,
+                                      onEditDecklist: () {
+                                        cubit.editDecklist();
+                                        WidgetsBinding.instance
+                                            .addPostFrameCallback(
+                                              (_) =>
+                                                  _decklistFocus.requestFocus(),
+                                            );
+                                      },
+                                    ),
                                   ),
                                 )
                               else if (_previewDesktop(state))
@@ -264,10 +286,13 @@ class _ForgePageState extends State<ForgePage> {
                                 )
                               else if (_runningDesktop(state))
                                 Positioned.fill(
-                                  child: RunningView(
-                                    state: state,
-                                    thumbnailImage: widget.thumbnailImage,
-                                    onCancel: cubit.cancel,
+                                  child: _webColumn(
+                                    RunningView(
+                                      isWeb: widget.isWeb,
+                                      state: state,
+                                      thumbnailImage: widget.thumbnailImage,
+                                      onCancel: cubit.cancel,
+                                    ),
                                   ),
                                 )
                               else
@@ -430,6 +455,7 @@ class _ForgePageState extends State<ForgePage> {
                                   right: 0,
                                   bottom: 0,
                                   child: SettingsPanel(
+                                    isWeb: widget.isWeb,
                                     state: state,
                                     onClose: cubit.closeSettings,
                                     onClearCache: cubit.clearCache,
@@ -695,103 +721,11 @@ class _ForgePageState extends State<ForgePage> {
         // Repos : `ReposView` sur desktop (FT-092), `WebHomeView` sur le web.
         return const [];
       case ForgePhase.preview:
-        final preview = state.preview!;
-        final print = state.settings.print;
-        return [
-          // Web (FT-098 : le desktop passe par `PreviewView`).
-          // FT-077 : « Mes designs » à droite de la barre, qui garde sa mise
-          // en page (FT-060).
-          Row(
-            spacing: 10,
-            children: [
-              Expanded(
-                child: RunSummaryBar(
-                  state: state,
-                  summary: preview.summary,
-                  showChevron: false,
-                  tokenCount: preview.tokenCount,
-                  progress: preview.languageProgress,
-                  trailing: print.colorPreset == ColorPreset.neutral
-                      ? null
-                      : ForgeSwitch(
-                          key: ForgeKeys.previewPrintColors,
-                          label: previewPrintColorsLabel,
-                          value: preview.printColors,
-                          onChanged: (_) => cubit.togglePreviewPrintColors(),
-                        ),
-                ),
-              ),
-              DesignsButton(
-                height: 44,
-                count: preview.designs.designs.length,
-                onPressed: () =>
-                    DesignsDialog.show(context, widget.thumbnailImage),
-              ),
-            ],
-          ),
-          Expanded(child: _previewBody(state, cubit)),
-          // FT-028 : la place de la barre est réservée, sinon le conseil de
-          // remplissage qui va et vient fait sauter les tuiles sous la souris.
-          if (!preview.warnings.isEmpty)
-            WarningsBar(warnings: preview.warnings)
-          else
-            const SizedBox(height: WarningsBar.collapsedHeight),
-          _Footer(
-            leading: _previewLeading(context, state, cubit),
-            children: [
-              ForgeSecondaryButton(
-                label: 'Retour',
-                height: 36,
-                horizontalPadding: 16,
-                onPressed: cubit.closePreview,
-              ),
-              ForgePrimaryButton(
-                key: ForgeKeys.forgeButton,
-                label: 'Forger',
-                icon: ForgeIcons.hammer,
-                onPressed: state.canForge ? cubit.forge : null,
-              ),
-            ],
-          ),
-        ];
       case ForgePhase.running:
-        return [
-          RunSummaryBar(state: state),
-          StepList(steps: state.steps),
-          const Spacer(),
-          _Footer(
-            children: [
-              ForgeSecondaryButton(
-                key: ForgeKeys.cancelButton,
-                label: 'Annuler',
-                height: 36,
-                horizontalPadding: 16,
-                onPressed: cubit.cancel,
-              ),
-            ],
-          ),
-        ];
       case ForgePhase.done:
-        final outcome = state.outcome!;
-        return [
-          RunSummaryBar(state: state),
-          SuccessBanner(
-            outcome: outcome,
-            outputDir: state.settings.outputDir,
-            decklist: state.input.text ?? '',
-            onReveal: cubit.reveal,
-            onDownloadAll: cubit.downloadPdfs,
-            onOpenPdf: cubit.openPdf,
-            onOpenPdfAt: cubit.openPdfAt,
-            onNewDecklist: cubit.newDecklist,
-          ),
-          if (!_warnings(state).isEmpty)
-            Flexible(
-              child: SingleChildScrollView(
-                child: WarningsPanel(warnings: _warnings(state)),
-              ),
-            ),
-        ];
+        // FT-096 à FT-098, FT-106 : `PreviewView`, `RunningView` et
+        // `DoneView`, sur desktop comme sur le web.
+        return const [];
       case ForgePhase.failed:
         // Web seulement : sur desktop, `ReposView` porte la phase Erreur.
         return [
@@ -828,13 +762,11 @@ class _ForgePageState extends State<ForgePage> {
   }
 }
 
-/// Pied collé en bas : trait `hl`, texte optionnel à gauche, boutons à
-/// droite (`gap 12`).
+/// Pied collé en bas : trait `hl`, boutons à droite (`gap 12`).
 class _Footer extends StatelessWidget {
-  const _Footer({required this.children, this.leading});
+  const _Footer({required this.children});
 
   final List<Widget> children;
-  final Widget? leading;
 
   @override
   Widget build(BuildContext context) {
@@ -844,18 +776,7 @@ class _Footer extends StatelessWidget {
       decoration: BoxDecoration(
         border: Border(top: BorderSide(color: c.bd)),
       ),
-      child: Row(
-        spacing: 12,
-        children: [
-          if (leading case final leading?)
-            Expanded(
-              child: Align(alignment: Alignment.centerLeft, child: leading),
-            )
-          else
-            const Spacer(),
-          ...children,
-        ],
-      ),
+      child: Row(spacing: 12, children: [const Spacer(), ...children]),
     );
   }
 }

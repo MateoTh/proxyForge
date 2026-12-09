@@ -19,8 +19,6 @@ import 'package:proxyforge/features/forge/presentation/forge_page.dart';
 import 'package:proxyforge/features/forge/presentation/formats.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_theme.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/done_view.dart';
-import 'package:proxyforge/features/forge/presentation/widgets/run_summary.dart';
-import 'package:proxyforge/features/forge/presentation/widgets/success_banner.dart';
 
 import '../../../support/forge_fakes.dart';
 import '../../../support/web_home_support.dart';
@@ -435,15 +433,15 @@ void main() {
       ]) {
         expect(find.text(text), findsNothing, reason: text);
       }
-      expect(find.byType(RunSummaryBar), findsNothing);
-      expect(find.byType(SuccessBanner), findsNothing);
       expect(find.byType(DoneView), findsOneWidget);
     });
 
-    testWidgets('AC-8 - Le web large garde son écran Terminé', (tester) async {
+    // FT-106 (W6) : le web large passe aussi par `DoneView`.
+    testWidgets('AC-8 - Le web large passe par DoneView (FT-106)', (
+      tester,
+    ) async {
       await _pump(tester, _t1, isWeb: true, size: const Size(1280, 800));
-      expect(find.byType(DoneView), findsNothing);
-      expect(find.byType(SuccessBanner), findsOneWidget);
+      expect(find.byType(DoneView), findsOneWidget);
     });
 
     testWidgets(

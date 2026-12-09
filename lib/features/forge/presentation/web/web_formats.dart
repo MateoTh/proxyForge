@@ -3,7 +3,7 @@ import '../../domain/models/decklist_parse_result.dart';
 import '../../domain/models/print_settings.dart';
 import '../../domain/models/print_plan.dart';
 import '../../domain/print_planner.dart';
-import '../formats.dart' show cutLayoutLabel;
+import '../formats.dart' show cutLayoutLabel, formatBytes;
 
 // FT-089, FT-105 : copie et fonctions pures des accueils web
 // (`refs/maquette/forge-7-web.dc.html`, W1 à W4 et W8).
@@ -168,3 +168,48 @@ Uri? webEntryImageUrl(DeckEntry entry) {
   if (set == null || number == null) return null;
   return webCardImageUrl(set, number, lang: entry.lang?.code);
 }
+
+// FT-106 : forge, résultat et réglages web (W5 à W7).
+
+/// W5 : sous les étapes.
+const String webRunNote =
+    'Gardez cet onglet ouvert : tout se passe dans votre navigateur.';
+
+/// W6 : « Télécharger le PDF » ; deux PDF (FT-054) : « Télécharger les PDF ».
+String webDownloadPdfLabel(int pdfs) =>
+    pdfs > 1 ? 'Télécharger les PDF' : 'Télécharger le PDF';
+
+const String webOpenInTabLabel = 'Ouvrir dans un onglet';
+
+/// W6 : rappel d'impression, « Imprimez à **100 %**, … ».
+const String webPrintReminderLead = 'Imprimez à ';
+const String webPrintReminderStrong = '100 %';
+
+String webPrintReminderTail(Duplex duplex) {
+  final edge = switch (duplex) {
+    Duplex.off => '',
+    Duplex.longEdge => ' ; recto-verso sur le bord long',
+    Duplex.shortEdge => ' ; recto-verso sur le bord court',
+  };
+  return ', sans mise à l’échelle$edge. Premier tirage ? Imprimez d’abord '
+      'la planche de calibrage (Réglages).';
+}
+
+/// W7 : l'onglet Installation sur le web.
+const String webBrowserTabLabel = 'Ce navigateur';
+const String webImagesTitle = 'Images';
+const String webImagesKept = 'Gardées le temps de la visite';
+
+/// « 19 images · 14 Mo ».
+String webCacheLine(int images, int bytes) =>
+    '$images images · ${formatBytes(bytes)}';
+
+const String webSettingsKeptTitle = 'Réglages';
+const String webSettingsKept =
+    'Vos réglages et vos designs perso sont gardés dans ce navigateur. Rien '
+    'n’est envoyé ailleurs : seul Scryfall est contacté.';
+const String webOnWebTitle = 'Sur le web';
+const String webOnWebNote =
+    'Pas d’upscale ni de dossier de sortie : les cartes sont imprimées en '
+    '745 × 1040 et le PDF se télécharge. L’upscale ×2 à ×4 se fait sur '
+    'proxyforge Desktop.';

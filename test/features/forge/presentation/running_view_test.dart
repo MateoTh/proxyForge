@@ -15,9 +15,7 @@ import 'package:proxyforge/features/forge/presentation/formats.dart';
 import 'package:proxyforge/features/forge/presentation/mobile/mobile_formats.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_colors.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_theme.dart';
-import 'package:proxyforge/features/forge/presentation/widgets/run_summary.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/running_view.dart';
-import 'package:proxyforge/features/forge/presentation/widgets/step_list.dart';
 
 import '../../../support/forge_fakes.dart';
 import '../../../support/web_home_support.dart';
@@ -406,8 +404,6 @@ void main() {
       }
       // Une seule barre : celle du compteur.
       expect(find.byType(LinearProgressIndicator), findsOneWidget);
-      expect(find.byType(StepList), findsNothing);
-      expect(find.byType(RunSummaryBar), findsNothing);
     });
 
     testWidgets('AC-5 - L\'étape en cours seule est en gras et en `prt`', (
@@ -539,11 +535,13 @@ void main() {
       verify(cubit.cancel).called(1);
     });
 
-    testWidgets('AC-8 - Le web large garde son écran En cours', (tester) async {
+    // FT-106 (W5) : le web large passe aussi par `RunningView`.
+    testWidgets('AC-8 - Le web large passe par RunningView (FT-106)', (
+      tester,
+    ) async {
       await _pump(tester, _e3, isWeb: true, size: const Size(1280, 800));
 
-      expect(find.byType(RunningView), findsNothing);
-      expect(find.byType(StepList), findsOneWidget);
+      expect(find.byType(RunningView), findsOneWidget);
       expect(find.text('Lecture de la decklist'), findsOneWidget);
     });
   });

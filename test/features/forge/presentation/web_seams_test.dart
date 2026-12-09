@@ -12,7 +12,7 @@ import 'package:proxyforge/features/forge/domain/models/engine_status.dart';
 import 'package:proxyforge/features/forge/domain/models/print_plan.dart';
 import 'package:proxyforge/features/forge/domain/models/decklist_parse_result.dart';
 import 'package:proxyforge/features/forge/domain/pipeline/forge_event.dart';
-import 'package:proxyforge/features/forge/presentation/widgets/warnings_panel.dart';
+import 'package:proxyforge/features/forge/presentation/widgets/done_view.dart';
 import 'package:proxyforge/features/forge/domain/models/pdf_document.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
@@ -22,7 +22,6 @@ import 'package:proxyforge/features/forge/presentation/formats.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_theme.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/brand.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/design_tiles.dart';
-import 'package:proxyforge/features/forge/presentation/widgets/success_banner.dart';
 
 import '../../../support/forge_fakes.dart';
 import '../../../support/images.dart';
@@ -217,14 +216,6 @@ void main() {
       expect(revealLabel(TargetPlatform.macOS), 'Révéler dans le Finder');
       expect(revealLabel(TargetPlatform.windows), 'Révéler dans l’Explorateur');
     });
-
-    const pdf = PdfOutcome(
-      path: '/out/deck-test.pdf',
-      pageCount: 8,
-      bytes: 52000000,
-      paper: 'A3',
-      duplexPages: 8,
-    );
     const twoPdfs = [
       PdfOutcome(
         path: '/out/deck-test-recto-verso.pdf',
@@ -243,84 +234,6 @@ void main() {
         kind: PdfDocumentKind.simplex,
       ),
     ];
-
-    for (final (name, outcome) in [
-      ('PDF only', const ForgeOutcome(pdfs: [pdf])),
-      ('two PDFs', const ForgeOutcome(pdfs: twoPdfs)),
-    ]) {
-      testWidgets('AC-8 - Reveal buttons read « Télécharger » on the web '
-          '($name)', (tester) async {
-        tester.view.physicalSize = _windowSize;
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
-        Future<void> pump({required bool isWeb}) => tester.pumpWidget(
-          MaterialApp(
-            theme: forgeTheme(Brightness.light),
-            home: Scaffold(
-              body: SuccessBanner(
-                outcome: outcome,
-                outputDir: '/out',
-                decklist: '1 Bolt',
-                onReveal: () {},
-                onOpenPdf: () {},
-                onOpenPdfAt: (_) {},
-                onNewDecklist: () {},
-                isWeb: isWeb,
-              ),
-            ),
-          ),
-        );
-
-        await pump(isWeb: false);
-        final reveals = find.textContaining('Révéler').evaluate().length;
-        expect(find.text('Télécharger'), findsNothing);
-
-        await pump(isWeb: true);
-        expect(find.textContaining('Révéler'), findsNothing);
-        expect(find.text('Télécharger'), findsNWidgets(reveals));
-      });
-    }
-
-    // QA EN-005 (constat 3) : à plusieurs PDF (C4), le primaire du web
-    // télécharge tous les fichiers ; le desktop révèle toujours le dossier.
-    for (final (name, outcome) in [
-      ('two PDFs', const ForgeOutcome(pdfs: twoPdfs)),
-    ]) {
-      testWidgets('QA - The C4 primary downloads every file on the web '
-          '($name)', (tester) async {
-        tester.view.physicalSize = _windowSize;
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
-        var reveals = 0;
-        var downloads = 0;
-        Future<void> pump({required bool isWeb}) => tester.pumpWidget(
-          MaterialApp(
-            theme: forgeTheme(Brightness.light),
-            home: Scaffold(
-              body: SuccessBanner(
-                outcome: outcome,
-                outputDir: '/out',
-                decklist: '1 Bolt',
-                onReveal: () => reveals++,
-                onDownloadAll: () => downloads++,
-                onOpenPdf: () {},
-                onOpenPdfAt: (_) {},
-                onNewDecklist: () {},
-                isWeb: isWeb,
-              ),
-            ),
-          ),
-        );
-
-        await pump(isWeb: true);
-        await tester.tap(find.byKey(ForgeKeys.revealAll));
-        expect((downloads, reveals), (1, 0));
-
-        await pump(isWeb: false);
-        await tester.tap(find.byKey(ForgeKeys.revealAll));
-        expect((downloads, reveals), (1, 1));
-      });
-    }
 
     testWidgets('QA - ForgePage wires « tout télécharger » to the cubit', (
       tester,
@@ -349,7 +262,10 @@ void main() {
       );
       await tester.pump();
 
-      tester.widget<SuccessBanner>(find.byType(SuccessBanner)).onDownloadAll!();
+      // FT-106 : le primaire de `DoneView` télécharge chaque PDF (QA EN-005,
+      // constat 3).
+      expect(find.text('Télécharger les PDF'), findsOneWidget);
+      await tester.tap(find.byKey(ForgeKeys.revealAll));
       await tester.pump();
 
       verifyInOrder([
@@ -436,8 +352,8 @@ void main() {
           ),
         );
 
-        // FT-097 : sur desktop, la barre de Terminé.
-        expect(find.byType(WarningsPanel), findsNothing);
+        // FT-097 : sur desktop, la barre de Terminé ; FT-106 : sur le web,
+        // pas de barre pour l'upscale seul (FT-088).
         expect(
           find.byKey(ForgeKeys.doneWarningsBar),
           isWeb ? findsNothing : findsOneWidget,
@@ -461,10 +377,12 @@ void main() {
         ),
       );
 
-      final panel = tester.widget<WarningsPanel>(find.byType(WarningsPanel));
-      expect(panel.warnings.count, 1);
-      expect(panel.warnings.upscaleSkipped, isNull);
-      expect(find.text('Upscale ignoré'), findsNothing);
+      // FT-106 : `DoneView` reçoit les avertissements sans l'upscale.
+      final done = tester.widget<DoneView>(find.byType(DoneView));
+      expect(done.state.warnings.count, 1);
+      expect(done.state.warnings.upscaleSkipped, isNull);
+      expect(find.byKey(ForgeKeys.doneWarningsBar), findsOneWidget);
+      expect(find.textContaining('Upscale ignoré'), findsNothing);
     });
 
     test('AC-2 - withoutUpscale keeps everything else', () {

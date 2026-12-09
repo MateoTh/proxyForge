@@ -18,6 +18,7 @@ import 'card_tile.dart' show ThumbnailImage;
 import 'copied_toast.dart';
 import 'forge_buttons.dart';
 import 'sheet_view.dart';
+import '../web/web_formats.dart';
 
 /// Une planche de Terminé : la page recto d'une feuille d'un des PDF.
 class DoneSheetRef {
@@ -67,7 +68,13 @@ class DoneView extends StatefulWidget {
     required this.onOpenPdfAt,
     required this.onNewDecklist,
     required this.onEditDecklist,
+    this.isWeb = false,
   });
+
+  /// FT-106 (W6) : « Télécharger le PDF » ([onReveal] télécharge sur le
+  /// web) et « Ouvrir dans un onglet » au lieu de « Révéler » ; rappel
+  /// d'impression sous les planches ; marges 16 / 20 / 28.
+  final bool isWeb;
 
   final ForgeState state;
   final ThumbnailImage thumbnailImage;
@@ -116,84 +123,91 @@ class _DoneViewState extends State<DoneView> {
     final state = widget.state;
     final outcome = state.outcome!;
     final pdfs = outcome.pdfs;
-    final written = pdfs.any((p) => p.pageCount > 0);
     final sheets = doneSheets(outcome);
     final sheetCount = pdfs.fold(0, (n, p) => n + p.sheets);
     final warnings = state.warnings;
     final changed = changedArtworksLabel(state.changedArtworks);
 
-    const right = EdgeInsets.only(right: 28);
+    final web = widget.isWeb;
+    final right = EdgeInsets.only(right: web ? 20 : 28);
+    final written = pdfs.where((p) => p.pageCount > 0).length;
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 16,
       children: [
         Padding(
           padding: right,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 16,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 6,
+          child: _Head(
+            // FT-106 : trois boutons sur le web ; faute de place, ils passent
+            // sous le titre.
+            wrap: web,
+            title: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 6,
+              children: [
+                Row(
+                  spacing: 8,
                   children: [
-                    Row(
-                      spacing: 8,
-                      children: [
-                        Icon(ForgeIcons.checkCircle, size: 16, color: c.ok),
-                        Text(
-                          doneStatusLabel,
-                          style: ForgeText.ui(
-                            ForgeSize.body,
-                            color: c.ok,
-                            weight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
-                    ),
+                    Icon(ForgeIcons.checkCircle, size: 16, color: c.ok),
                     Text(
-                      sheetsLabel(sheetCount),
-                      softWrap: false,
-                      style: ForgeText.display(ForgeSize.screen, color: c.fg1),
-                    ),
-                    for (final pdf in pdfs)
-                      Row(
-                        children: [
-                          Flexible(
-                            child: Text(
-                              pdf.name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: ForgeText.mono(
-                                ForgeSize.caption,
-                                color: c.fg1,
-                              ),
-                            ),
-                          ),
-                          Text(
-                            doneFileDetail(
-                              cards: pdf.plan?.cardCount ?? 0,
-                              bytes: pdf.bytes,
-                            ),
-                            softWrap: false,
-                            style: ForgeText.mono(
-                              ForgeSize.caption,
-                              color: c.fg3,
-                            ),
-                          ),
-                        ],
+                      doneStatusLabel,
+                      style: ForgeText.ui(
+                        ForgeSize.body,
+                        color: c.ok,
+                        weight: FontWeight.w700,
                       ),
+                    ),
                   ],
                 ),
-              ),
+                Text(
+                  sheetsLabel(sheetCount),
+                  softWrap: false,
+                  style: ForgeText.display(ForgeSize.screen, color: c.fg1),
+                ),
+                for (final pdf in pdfs)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          pdf.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: ForgeText.mono(
+                            ForgeSize.caption,
+                            color: c.fg1,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        doneFileDetail(
+                          cards: pdf.plan?.cardCount ?? 0,
+                          bytes: pdf.bytes,
+                        ),
+                        softWrap: false,
+                        style: ForgeText.mono(ForgeSize.caption, color: c.fg3),
+                      ),
+                    ],
+                  ),
+              ],
+            ),
+            actions: [
               ForgePrimaryButton.screen(
                 key: ForgeKeys.revealAll,
-                label: revealLabel(Theme.of(context).platform),
-                icon: ForgeIcons.folder,
+                label: web
+                    ? webDownloadPdfLabel(written)
+                    : revealLabel(Theme.of(context).platform),
+                icon: web ? ForgeIcons.download : ForgeIcons.folder,
                 // Sans page, aucun fichier n'a été écrit.
-                onPressed: written ? widget.onReveal : null,
+                onPressed: written > 0 ? widget.onReveal : null,
               ),
+              if (web)
+                ForgeSecondaryButton.screen(
+                  key: ForgeKeys.webOpenInTab,
+                  label: webOpenInTabLabel,
+                  icon: ForgeIcons.openTab,
+                  onPressed: written > 0 ? () => widget.onOpenPdfAt(0) : null,
+                ),
               ForgeSecondaryButton.screen(
                 key: ForgeKeys.newDecklist,
                 label: 'Nouvelle decklist',
@@ -244,6 +258,11 @@ class _DoneViewState extends State<DoneView> {
             ),
           ),
         ),
+        if (web)
+          Padding(
+            padding: right,
+            child: _PrintReminder(duplex: state.settings.print.duplex),
+          ),
         if (!warnings.isEmpty)
           Padding(
             padding: right,
@@ -260,15 +279,17 @@ class _DoneViewState extends State<DoneView> {
       children: [
         Positioned.fill(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(28, 22, 0, 20),
+            padding: web
+                ? const EdgeInsets.fromLTRB(20, 16, 0, 28)
+                : const EdgeInsets.fromLTRB(28, 22, 0, 20),
             child: content,
           ),
         ),
         if (_expanded && !warnings.isEmpty)
           Positioned(
-            left: 28,
-            right: 28,
-            bottom: 20 + DoneView.barHeight,
+            left: web ? 20 : 28,
+            right: web ? 20 : 28,
+            bottom: (web ? 28 : 20) + DoneView.barHeight,
             child: _WarningsPanel(
               warnings: warnings,
               onEditDecklist: widget.onEditDecklist,
@@ -282,6 +303,79 @@ class _DoneViewState extends State<DoneView> {
             child: const Center(child: CopiedToast()),
           ),
       ],
+    );
+  }
+}
+
+/// En-tête de Terminé : le titre à gauche, les actions à droite ; avec
+/// [wrap], les actions passent sous le titre quand la ligne est trop courte.
+class _Head extends StatelessWidget {
+  const _Head({required this.title, required this.actions, this.wrap = false});
+
+  final Widget title;
+  final List<Widget> actions;
+  final bool wrap;
+
+  @override
+  Widget build(BuildContext context) => wrap
+      ? SizedBox(
+          width: double.infinity,
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            spacing: 16,
+            runSpacing: 16,
+            children: [
+              title,
+              Wrap(spacing: 16, runSpacing: 12, children: actions),
+            ],
+          ),
+        )
+      : Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 16,
+          children: [
+            Expanded(child: title),
+            ...actions,
+          ],
+        );
+}
+
+/// Rappel d'impression du web (FT-106, W6) : fond `sf`, filet gauche 3
+/// `fg3`, « Imprimez à **100 %**, … » ; le recto-verso suit les réglages.
+class _PrintReminder extends StatelessWidget {
+  const _PrintReminder({required this.duplex});
+
+  final Duplex duplex;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ForgeColors.of(context);
+    return Container(
+      key: ForgeKeys.webPrintReminder,
+      constraints: const BoxConstraints(minHeight: 42),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      alignment: Alignment.centerLeft,
+      decoration: BoxDecoration(
+        color: c.sf,
+        border: Border(left: BorderSide(color: c.fg3, width: 3)),
+      ),
+      child: Text.rich(
+        TextSpan(
+          style: ForgeText.ui(ForgeSize.body, color: c.fg1),
+          children: [
+            const TextSpan(text: webPrintReminderLead),
+            TextSpan(
+              text: webPrintReminderStrong,
+              style: ForgeText.ui(
+                ForgeSize.body,
+                color: c.fg1,
+                weight: FontWeight.w700,
+              ),
+            ),
+            TextSpan(text: webPrintReminderTail(duplex)),
+          ],
+        ),
+      ),
     );
   }
 }

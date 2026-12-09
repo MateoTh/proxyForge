@@ -209,4 +209,9 @@ abstract final class ForgeKeys {
   static const webSheetSlug = Key('forge.web.sheetSlug');
   static Key webSheetCell(int i) => Key('forge.web.sheetCell.$i');
   static const webDecklistHeader = Key('forge.web.decklistHeader');
+
+  // FT-106 : forge, résultat et réglages web.
+  static const webRunNote = Key('forge.web.runNote');
+  static const webOpenInTab = Key('forge.web.openInTab');
+  static const webPrintReminder = Key('forge.web.printReminder');
 }

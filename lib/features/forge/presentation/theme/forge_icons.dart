@@ -7,6 +7,9 @@ import 'package:flutter/material.dart';
 abstract final class ForgeIcons {
   static const IconData check = Icons.check;
   static const IconData copy = Icons.content_copy_outlined;
+  // FT-106 : Terminé sur le web.
+  static const IconData download = Icons.file_download_outlined;
+  static const IconData openTab = Icons.open_in_new;
   static const IconData checkCircle = Icons.check_circle_outline;
   static const IconData circle = Icons.circle_outlined;
   static const IconData alert = Icons.warning_amber_rounded;
