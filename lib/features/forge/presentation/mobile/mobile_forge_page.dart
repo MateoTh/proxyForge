@@ -101,7 +101,7 @@ class MobileForgePage extends StatelessWidget {
         return MobileRunningScreen(
           state: state,
           onCancel: cubit.cancel,
-          onSettings: cubit.openSettings,
+          thumbnailImage: thumbnailImage,
         );
       case ForgePhase.preview:
         // FT-049 : l'écran Jetons a son propre écran ; retour → Repos.
@@ -141,8 +141,7 @@ class MobileForgePage extends StatelessWidget {
       case ForgePhase.done:
         return MobileDoneScreen(
           state: state,
-          pageRenderer: pageRenderer,
-          onSettings: cubit.openSettings,
+          thumbnailImage: thumbnailImage,
           onSharePdf: cubit.sharePdf,
           onDownloadPdf: cubit.downloadPdfs,
           onNewDecklist: cubit.newDecklist,

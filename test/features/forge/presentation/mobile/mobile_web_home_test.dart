@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_failure.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
+import 'package:proxyforge/features/forge/presentation/formats.dart';
 import 'package:proxyforge/features/forge/presentation/mobile/mobile_formats.dart';
 import 'package:proxyforge/features/forge/presentation/mobile/mobile_forge_page.dart';
 import 'package:proxyforge/features/forge/presentation/mobile/mobile_keys.dart';
@@ -261,11 +262,12 @@ void main() {
     testWidgets('AC-7 - Native mobile is unchanged', (tester) async {
       await pumpPhone(tester, isWeb: false);
 
-      expect(upscaleNote(), findsOneWidget);
+      // FT-101 (MB2) : note d'un seul tenant, « Changer les artworks ».
+      expect(find.text(mobileUpscaleNote), findsOneWidget);
       final preview = tester.getRect(find.byKey(MobileKeys.previewCardsButton));
       final forge = tester.getRect(find.byKey(MobileKeys.forgeButton));
       expect(preview.bottom, lessThanOrEqualTo(forge.top));
-      expect(find.text(visualizeCardsLabel), findsOneWidget);
+      expect(find.text(changeArtworksLabel), findsOneWidget);
 
       for (final key in [
         MobileKeys.webHero,
@@ -289,7 +291,7 @@ void main() {
 
       expect(find.byKey(MobileKeys.webCountLine), findsNothing);
       expect(find.byKey(MobileKeys.webThumbs), findsNothing);
-      expect(find.text(visualizeCardsLabel), findsOneWidget);
+      expect(find.text(changeArtworksLabel), findsOneWidget);
     });
   });
 }

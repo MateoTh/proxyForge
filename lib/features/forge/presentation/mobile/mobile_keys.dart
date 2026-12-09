@@ -9,6 +9,9 @@ import '../cubit/forge_state.dart';
 abstract final class MobileKeys {
   static const decklistField = Key('mobile.decklistField');
   static const pasteButton = Key('mobile.paste');
+  static const clearButton = Key('mobile.clear');
+  static const settingsChips = Key('mobile.settingsChips');
+  static const runGrid = Key('mobile.runGrid');
   static const forgeButton = Key('mobile.forge');
   static const settingsButton = Key('mobile.settings');
 
@@ -20,11 +23,6 @@ abstract final class MobileKeys {
   static const cancelButton = Key('mobile.cancel');
   static const retryButton = Key('mobile.retry');
   static const editButton = Key('mobile.edit');
-  static const band = Key('mobile.band');
-  static const bandBar = Key('mobile.band.bar');
-
-  static Key stepRow(ForgeStep step) => Key('mobile.step.${step.name}');
-  static Key stepBar(ForgeStep step) => Key('mobile.step.${step.name}.bar');
 
   // FT-045 — Aperçu
   static const backButton = Key('mobile.back');

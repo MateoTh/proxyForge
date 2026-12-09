@@ -10,6 +10,7 @@ import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
+import 'package:proxyforge/features/forge/presentation/forge_keys.dart';
 import 'package:proxyforge/features/forge/presentation/mobile/mobile_forge_page.dart';
 import 'package:proxyforge/features/forge/presentation/mobile/mobile_keys.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_colors.dart';
@@ -138,10 +139,12 @@ void main() {
 
         expect(find.text('proxyforge'), findsOneWidget);
         expect(find.byKey(MobileKeys.settingsButton), findsOneWidget);
-        expect(find.text('DECKLIST'), findsOneWidget);
+        // FT-101 (MB2) : puces au lieu des lignes Sortie et Recto-verso.
+        expect(find.text('DECKLIST'), findsNothing);
         expect(find.text('Coller'), findsOneWidget);
+        expect(find.text('Effacer'), findsOneWidget);
         expect(find.byKey(MobileKeys.decklistField), findsOneWidget);
-        expect(find.text('Sortie'), findsOneWidget);
+        expect(find.text('Sortie'), findsNothing);
         expect(find.text('Recto-verso'), findsOneWidget);
         expect(find.text('Jetons'), findsOneWidget);
         expect(find.textContaining('Impression en'), findsOneWidget);
@@ -177,8 +180,10 @@ void main() {
     testWidgets('AC-2 - Rows show the derived values', (tester) async {
       await _pump(tester, _idle);
 
-      expect(find.text('PDF · A4'), findsOneWidget);
+      // FT-101 (MB2) : puces en lecture seule.
+      expect(find.text('Massicot · A4'), findsOneWidget);
       expect(find.text('Dos Classique'), findsOneWidget);
+      expect(find.text('EN'), findsOneWidget);
       expect(find.text('Détection auto'), findsOneWidget);
     });
   });
@@ -227,120 +232,83 @@ void main() {
       verify(cubit.forge).called(1);
     });
 
-    testWidgets('AC-3 (FT-049) - Visualiser les cartes opens the preview', (
-      tester,
-    ) async {
-      final cubit = await _pump(tester, _pasted);
-      when(cubit.openPreview).thenAnswer((_) async {});
+    testWidgets(
+      'AC-3 (FT-049, FT-101) - Changer les artworks opens the preview',
+      (tester) async {
+        final cubit = await _pump(tester, _pasted);
+        when(cubit.openPreview).thenAnswer((_) async {});
 
-      expect(find.text('Visualiser les cartes'), findsOneWidget);
-      await tester.tap(find.byKey(MobileKeys.previewCardsButton));
+        expect(find.text('Changer les artworks'), findsOneWidget);
+        await tester.tap(find.byKey(MobileKeys.previewCardsButton));
 
-      verify(cubit.openPreview).called(1);
-    });
+        verify(cubit.openPreview).called(1);
+      },
+    );
 
     testWidgets('AC-3 (FT-049) - Both buttons are disabled without decklist', (
       tester,
     ) async {
       await _pump(tester, _idle);
 
-      expect(_isEnabled(tester, find.text('Visualiser les cartes')), isFalse);
+      expect(_isEnabled(tester, find.text('Changer les artworks')), isFalse);
       expect(_isEnabled(tester, find.text('Forger')), isFalse);
     });
 
-    testWidgets('AC-3 - Gear, Sortie and Recto-verso open settings', (
+    testWidgets('AC-3 (FT-101) - Gear and the chips open settings', (
       tester,
     ) async {
       final cubit = await _pump(tester, _idle);
 
       await tester.tap(find.byKey(MobileKeys.settingsButton));
-      await tester.tap(find.byKey(MobileKeys.rowOutput));
-      await tester.tap(find.byKey(MobileKeys.rowBack));
+      await tester.tap(find.byKey(MobileKeys.settingsChips));
 
-      verify(cubit.openSettings).called(3);
+      verify(cubit.openSettings).called(2);
     });
   });
 
   group('FT-044 AC-4 — En cours', () {
-    testWidgets('AC-4 - Running shows summary, four steps and the band', (
-      tester,
-    ) async {
-      final cubit = await _pump(tester, _running);
+    // FT-101 (MB3) : compteur héros, quatre étapes numérotées, aide,
+    // « Annuler » au pied ; plus de résumé ni de bandeau.
+    testWidgets(
+      'AC-4 (FT-101) - Running shows the counter, four steps, Annuler',
+      (tester) async {
+        final cubit = await _pump(tester, _running);
 
-      expect(find.text('Decklist collée'), findsOneWidget);
-      expect(
-        find.text('68 lignes, 71 cartes · PDF A4 recto-verso'),
-        findsOneWidget,
-      );
-      expect(find.text('Lecture de la decklist'), findsOneWidget);
-      expect(find.text('Résolution Scryfall'), findsOneWidget);
-      expect(find.text('Mise en page du PDF'), findsOneWidget);
-      expect(find.text('Upscale'), findsNothing);
-      expect(find.byKey(MobileKeys.stepRow(ForgeStep.upscale)), findsNothing);
-      expect(find.text('64 cartes uniques, lot 1/1'), findsOneWidget);
-      expect(
-        // Corrigé : quitter l'app suspend le pipeline (iOS, et Android sans
-        // service au premier plan) — la copy ne promet plus l'arrière-plan.
-        find.text('Gardez l’application ouverte jusqu’à la fin de la forge.'),
-        findsOneWidget,
-      );
+        expect(find.text("Proxies d'un deck"), findsOneWidget);
+        expect(find.byKey(MobileKeys.settingsButton), findsNothing);
+        expect(find.text('71'), findsOneWidget);
+        expect(find.text('cartes'), findsOneWidget);
+        expect(find.text('Lecture de la decklist'), findsOneWidget);
+        expect(find.text('Résolution Scryfall'), findsOneWidget);
+        expect(find.text('Mise en page du PDF'), findsOneWidget);
+        expect(find.text('Upscale'), findsNothing);
+        expect(find.text('04'), findsOneWidget);
+        expect(find.text('05'), findsNothing);
+        expect(find.text('64 cartes uniques, lot 1/1'), findsOneWidget);
+        expect(
+          // Corrigé : quitter l'app suspend le pipeline (iOS, et Android sans
+          // service au premier plan) — la copy ne promet plus l'arrière-plan.
+          find.text('Gardez l’application ouverte jusqu’à la fin de la forge.'),
+          findsOneWidget,
+        );
+        expect(find.byKey(MobileKeys.forgeButton), findsNothing);
 
-      // Bandeau : titre de l'étape active, détail sans parenthèse, barre.
-      final band = find.byKey(MobileKeys.band);
-      expect(
-        find.descendant(of: band, matching: find.text('Téléchargement')),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(of: band, matching: find.text('41 / 64 images')),
-        findsOneWidget,
-      );
-      expect(
-        tester
-            .widget<LinearProgressIndicator>(find.byKey(MobileKeys.bandBar))
-            .value,
-        closeTo(41 / 64, 1e-9),
-      );
-      expect(
-        tester
-            .widget<LinearProgressIndicator>(
-              find.byKey(MobileKeys.stepBar(ForgeStep.download)),
-            )
-            .value,
-        closeTo(41 / 64, 1e-9),
-      );
-      expect(find.byKey(MobileKeys.forgeButton), findsNothing);
+        when(cubit.cancel).thenAnswer((_) async {});
+        await tester.tap(find.byKey(MobileKeys.cancelButton));
+        verify(cubit.cancel).called(1);
+      },
+    );
 
-      when(cubit.cancel).thenAnswer((_) async {});
-      await tester.tap(find.byKey(MobileKeys.cancelButton));
-      verify(cubit.cancel).called(1);
-    });
-
-    testWidgets('AC-4 - An indeterminate step renders indeterminate bars', (
+    testWidgets('AC-4 - An unknown fraction renders an indeterminate bar', (
       tester,
     ) async {
       await _pump(tester, _runningIndeterminate);
 
       expect(
         tester
-            .widget<LinearProgressIndicator>(find.byKey(MobileKeys.bandBar))
+            .widget<LinearProgressIndicator>(find.byKey(ForgeKeys.runBar))
             .value,
         isNull,
-      );
-      expect(
-        tester
-            .widget<LinearProgressIndicator>(
-              find.byKey(MobileKeys.stepBar(ForgeStep.pdf)),
-            )
-            .value,
-        isNull,
-      );
-      expect(
-        find.descendant(
-          of: find.byKey(MobileKeys.band),
-          matching: find.text('Mise en page du PDF'),
-        ),
-        findsOneWidget,
       );
     });
   });
@@ -425,15 +393,9 @@ void main() {
         await tester.tap(find.byKey(MobileKeys.rowTokens));
         verifyNever(() => cubit.openPreview(tokens: any(named: 'tokens')));
 
-        // Les Réglages restent accessibles sans decklist.
-        expect(
-          colorOf(tester, MobileKeys.rowOutput, 'Sortie'),
-          ForgeColors.light.fg1,
-        );
-        expect(
-          colorOf(tester, MobileKeys.rowBack, 'Recto-verso'),
-          ForgeColors.light.fg1,
-        );
+        // Les Réglages restent accessibles sans decklist (puces, FT-101).
+        await tester.tap(find.byKey(MobileKeys.settingsChips));
+        verify(cubit.openSettings).called(1);
       },
     );
 

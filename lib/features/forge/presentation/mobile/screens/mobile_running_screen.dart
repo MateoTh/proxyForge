@@ -1,62 +1,167 @@
 import 'package:flutter/material.dart';
 
 import '../../cubit/forge_state.dart';
+import '../../forge_keys.dart';
 import '../../theme/forge_colors.dart';
 import '../../theme/forge_text.dart';
+import '../../widgets/card_tile.dart';
+import '../../widgets/running_view.dart';
 import '../mobile_formats.dart';
-import '../widgets/mobile_step_list.dart';
+import '../mobile_keys.dart';
+import '../widgets/mobile_buttons.dart';
+import '../widgets/mobile_footer.dart';
 import '../widgets/mobile_top_bar.dart';
-import '../widgets/progress_band.dart';
-import '../widgets/run_summary_card.dart';
 
-/// En cours (maquette rangée 4) : résumé replié, étapes (sans upscale), aide,
-/// bandeau de progression persistant avec « Annuler ».
+/// En cours (FT-101, `refs/maquette` page 6, MB3) : barre au nom du deck,
+/// compteur héros et sa barre, les quatre étapes (sans l'upscale), grille
+/// des images, aide ; pied « Annuler ». Compteur, détails et vignettes sont
+/// ceux du desktop (FT-096).
 class MobileRunningScreen extends StatelessWidget {
   const MobileRunningScreen({
     super.key,
     required this.state,
     required this.onCancel,
-    required this.onSettings,
+    required this.thumbnailImage,
   });
 
   final ForgeState state;
   final VoidCallback onCancel;
-  final VoidCallback? onSettings;
+  final ThumbnailImage thumbnailImage;
 
-  /// Étape du bandeau : celle en cours, sinon la dernière commencée.
-  StepProgress? get _current {
-    final steps = state.steps.where((s) => s.step != ForgeStep.upscale);
-    if (steps.isEmpty) return null;
-    return steps.where((s) => s.status == StepStatus.active).firstOrNull ??
-        steps.where((s) => s.status != StepStatus.todo).lastOrNull ??
-        steps.first;
-  }
+  static const int columns = 5;
+  static const double gap = 8;
 
   @override
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
-    final current = _current;
+    final counter = runCounter(state);
+    final steps = [
+      for (final step in state.steps)
+        if (step.step != ForgeStep.upscale) step,
+    ];
+    final tiles = runTiles(state);
     return Column(
       children: [
-        MobileTopBar(onSettings: onSettings),
+        MobileTopBar(
+          onSettings: null,
+          showSettings: false,
+          title: mobileDeckTitle(state.input),
+        ),
         Expanded(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+            padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 16,
               children: [
-                RunSummaryCard(state: state),
-                MobileStepList(steps: state.steps),
+                // Jamais coupé ni replié (charte, règle 7) : faute de place,
+                // le groupe rétrécit.
+                SizedBox(
+                  height: ForgeSize.hero * 0.92,
+                  child: counter == null
+                      ? null
+                      : FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.bottomLeft,
+                          child: Row(
+                            key: ForgeKeys.runCounter,
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.baseline,
+                            textBaseline: TextBaseline.alphabetic,
+                            spacing: 10,
+                            children: [
+                              Text(
+                                counter.value,
+                                softWrap: false,
+                                style: ForgeText.display(
+                                  ForgeSize.hero,
+                                  color: c.fg1,
+                                ),
+                              ),
+                              Text(
+                                counter.unit,
+                                softWrap: false,
+                                // La maquette dessine 32, hors échelle : `screen`, et le
+                                // groupe rétrécit (journal de pivot).
+                                style: ForgeText.display(
+                                  ForgeSize.screen,
+                                  color: c.fg1,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                ),
+                LinearProgressIndicator(
+                  key: ForgeKeys.runBar,
+                  value: state.run.fraction,
+                  minHeight: 6,
+                ),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    border: Border(top: BorderSide(color: c.bd)),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 1),
+                    child: Column(
+                      children: [
+                        for (final (i, step) in steps.indexed)
+                          RunStepRow(
+                            step: step,
+                            number: i + 1,
+                            detail: runStepDetail(step, state),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+                if (tiles.isNotEmpty)
+                  LayoutBuilder(
+                    builder: (context, box) {
+                      final width =
+                          ((box.maxWidth - gap * (columns - 1)) / columns)
+                              .floorToDouble();
+                      return Wrap(
+                        key: MobileKeys.runGrid,
+                        spacing: gap,
+                        runSpacing: gap,
+                        children: [
+                          for (final tile in tiles)
+                            SizedBox(
+                              width: width,
+                              height: width / RunningView.tileRatio,
+                              child: RunTileView(
+                                tile: tile,
+                                thumbnailImage: thumbnailImage,
+                              ),
+                            ),
+                        ],
+                      );
+                    },
+                  ),
                 Text(
                   mobileRunningHelp,
-                  style: ForgeText.ui(13, color: c.fg4, height: 1.5),
+                  style: ForgeText.ui(
+                    ForgeSize.caption,
+                    color: c.fg3,
+                    height: 1.5,
+                  ),
                 ),
               ],
             ),
           ),
         ),
-        if (current != null) ProgressBand(step: current, onCancel: onCancel),
+        MobileFooter(
+          child: SizedBox(
+            width: double.infinity,
+            child: MobileSecondaryButton(
+              key: MobileKeys.cancelButton,
+              label: cancelLabel,
+              height: 48,
+              onPressed: onCancel,
+            ),
+          ),
+        ),
       ],
     );
   }

@@ -245,7 +245,7 @@ class RunningView extends StatelessWidget {
             child: Column(
               children: [
                 for (final step in state.steps)
-                  _StepRow(step: step, detail: runStepDetail(step, state)),
+                  RunStepRow(step: step, detail: runStepDetail(step, state)),
               ],
             ),
           ),
@@ -302,11 +302,19 @@ class RunningView extends StatelessWidget {
 }
 
 /// Une étape : icône, numéro, titre, détail. Une ligne de 38 sous un filet.
-class _StepRow extends StatelessWidget {
-  const _StepRow({required this.step, required this.detail});
+class RunStepRow extends StatelessWidget {
+  const RunStepRow({
+    super.key,
+    required this.step,
+    required this.detail,
+    this.number,
+  });
 
   final StepProgress step;
   final String detail;
+
+  /// Rang affiché ; `null` : celui de l'étape (mobile : sans l'upscale).
+  final int? number;
 
   @override
   Widget build(BuildContext context) {
@@ -344,10 +352,13 @@ class _StepRow extends StatelessWidget {
               SizedBox(
                 width: 26,
                 child: Text(
-                  step.number.toString().padLeft(2, '0'),
+                  (number ?? step.number).toString().padLeft(2, '0'),
                   style: ForgeText.mono(ForgeSize.caption, color: c.fg3),
                 ),
               ),
+              // Titre et détail se partagent la place ; le détail se coupe
+              // au lieu de déborder (FT-101 : « 64 cartes uniques, lot 1/1 »
+              // sur un téléphone).
               Expanded(
                 child: Text(
                   stepTitle(step.step),
@@ -361,10 +372,14 @@ class _StepRow extends StatelessWidget {
                 ),
               ),
               if (detail.isNotEmpty)
-                Text(
-                  detail,
-                  softWrap: false,
-                  style: ForgeText.mono(ForgeSize.caption, color: c.fg3),
+                Flexible(
+                  child: Text(
+                    detail,
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
+                    style: ForgeText.mono(ForgeSize.caption, color: c.fg3),
+                  ),
                 ),
             ],
           ),

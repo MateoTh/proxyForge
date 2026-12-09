@@ -90,8 +90,8 @@ void main() {
       expect(find.text('Decklist → PDF à imprimer'), findsOneWidget);
       expect(find.text('Jetons thermiques'), findsOneWidget);
       expect(find.text('Mini imprimante Bluetooth'), findsOneWidget);
-      expect(find.text('GB03'), findsOneWidget);
-      expect(find.text('· dernière utilisée'), findsOneWidget);
+      // FT-101 (MB1) : une ligne mono dans l'entrée.
+      expect(find.text('GB03 · dernière utilisée'), findsOneWidget);
       expect(find.text('Aucune imprimante associée'), findsNothing);
       expect(find.byType(MobileHomeScreen), findsNothing);
     });
@@ -100,21 +100,21 @@ void main() {
       await pump(tester);
 
       expect(find.text('Aucune imprimante associée'), findsOneWidget);
-      expect(find.text('· dernière utilisée'), findsNothing);
+      expect(find.textContaining('dernière utilisée'), findsNothing);
     });
 
-    testWidgets('AC-3 - entry geometry (88 min, 44 badge, radius 12)', (
+    // FT-101 (MB1) : entrée sans pastille, imprimante dans l'entrée.
+    testWidgets('AC-3 - entry geometry (FT-101 : printer inside the entry)', (
       tester,
     ) async {
       await pump(tester, prefs: _gb03);
 
       final deck = tester.getSize(find.byKey(TokenPrintKeys.deckEntry));
-      expect(deck.height, greaterThanOrEqualTo(88));
+      expect(deck.height, greaterThanOrEqualTo(44));
       expect(deck.width, 402 - 32);
       final tokens = tester.getRect(find.byKey(TokenPrintKeys.tokensEntry));
       final status = tester.getRect(find.byKey(TokenPrintKeys.printerStatus));
-      expect(status.height, 40);
-      expect(status.top, closeTo(tokens.bottom, 1.5), reason: 'same border');
+      expect(tokens.contains(status.center), isTrue, reason: 'same entry');
       expect(
         tester.getTopLeft(find.byKey(TokenPrintKeys.tokensEntry)).dy -
             tester.getBottomLeft(find.byKey(TokenPrintKeys.deckEntry)).dy,

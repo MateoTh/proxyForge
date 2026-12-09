@@ -11,7 +11,7 @@ created: 2026-12-09
 updated: 2026-12-09
 started: 2026-12-09
 sdd_pipeline: proxyforge-sdd
-phase: P3
+phase: P5
 ---
 
 # FT-101 — Recomposition Forge, lot 7a : flux mobile
@@ -241,6 +241,9 @@ plans MB1 à MB4 : même structure, mêmes textes, mêmes tailles.
    « Dos officiel ». Sans recto-verso : « Recto seul ».
 6. **Phrase de la decklist** : celle du desktop (« … la decklist a été mise
    à jour. »), pas la version courte de MB4.
+7. **Rendu de pages mobile** : il n'est plus utilisé par Terminé. Je propose
+   de le retirer (port, deux implémentations, vignette, tests) dans une spec
+   de nettoyage, plutôt que dans ce lot.
 
 ## Preuve du rouge (P3, 2026-12-09)
 
@@ -256,6 +259,18 @@ aux cinq fichiers du flux mobile, échoue (« 17 hors échelle »).
 
 | Date | Écart | Raison |
 |---|---|---|
+| 2026-12-09 | Pied : les boutons gardent leur icône (« Changer les artworks », « Forger », « Partager le PDF ») | La spec disait « sans icône » à tort : MB2 et MB4 les dessinent. |
+| 2026-12-09 | « images » de MB3 en `screen` (44) au lieu de 32 | 32 est hors de l'échelle de la charte (garde-fou FT-092) ; le groupe rétrécit pour tenir. |
+| 2026-12-09 | Ligne Jetons : `MobileNavRow` tel quel (15 / 14), pas `body` | Widget partagé avec les Réglages mobiles, recomposés en FT-103. |
+| 2026-12-09 | Barre sans Accueil (web étroit, tests) : la marque, pas le titre | Le web garde son en-tête jusqu'au lot 8 ; dans l'app, le Repos a toujours un Accueil. |
+| 2026-12-09 | `RunStepRow` (desktop) rendu public, rang réglable ; le détail se coupe au lieu de déborder | Un détail long (« 64 cartes uniques, lot 1/1 ») débordait sur un téléphone ; titre et détail se partagent la ligne, sur desktop aussi. |
+| 2026-12-09 | `DoneSheet` prend un petit côté réglable (110 sur mobile) | Réutiliser les planches du desktop (arbitrage 4). |
+| 2026-12-09 | Le rendu de pages (`PageRenderer`, `PageThumbnail`, `ImagePageRenderer`, `WebPageRenderer`) n'est plus utilisé par Terminé, mais il reste en place | À trancher par Matéo : on le retire ou on le garde (arbitrage 7). |
+| 2026-12-09 | `MobileShellPage` passe ses vignettes à la page decklist | Elles n'étaient pas transmises (sans effet dans l'app, défaut identique), ce qui bloquait le banc de captures. |
+| 2026-12-09 | Avertissements : filet gauche `wa` de 3, plus de cadre | MB4. |
+| 2026-12-09 | Champ de MB2 : il prend la place libre et ne compte que pour 180 dans la hauteur du contenu | Sinon le texte collé allongeait la page et repoussait les puces sous le pied. |
+| 2026-12-09 | Retrait de `ProgressBand`, `RunSummaryCard`, `MobileStepList`, `bandDetail`, `runSummaryDetail` et des clés `band`, `bandBar`, `stepRow`, `stepBar`, avec leurs tests ; les deux fichiers sortent de la liste A de `forge_tokens_guard_test` | Plus utilisés depuis MB3 (compteur, étapes et vignettes du desktop). |
+| 2026-12-09 | Analyse : niveau de base inchangé, 145 | Les fichiers retirés compensent les deux nouveaux imports de `material.dart`. |
 
 ## Validation finale / preuves
 

@@ -21,7 +21,9 @@ class MobileDecklistField extends StatefulWidget {
   final String text;
   final ValueChanged<String> onChanged;
   final FocusNode? focusNode;
-  final double height;
+
+  /// `null` : prend la hauteur du parent (FT-101).
+  final double? height;
 
   /// FT-089 : decklist présente (web) — bordure 2 px (FT-091 : `fg1`).
   final bool highlighted;
@@ -59,36 +61,33 @@ class _MobileDecklistFieldState extends State<MobileDecklistField> {
       borderRadius: BorderRadius.zero,
       borderSide: BorderSide(color: color, width: width),
     );
-    return SizedBox(
-      height: widget.height,
-      child: TextField(
-        controller: _controller,
-        focusNode: widget.focusNode,
-        onChanged: widget.onChanged,
-        maxLines: null,
-        expands: true,
-        textAlignVertical: TextAlignVertical.top,
-        keyboardType: TextInputType.multiline,
-        autocorrect: false,
-        enableSuggestions: false,
-        style: ForgeText.mono(13, color: c.fg2, height: 1.6),
-        decoration: InputDecoration(
-          isDense: true,
-          filled: true,
-          fillColor: c.sf,
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 14,
-            vertical: 12,
-          ),
-          hintText: DecklistField.placeholder,
-          hintStyle: ForgeText.mono(13, color: c.fg4, height: 1.6),
-          hintMaxLines: 3,
-          enabledBorder: widget.highlighted
-              ? border(c.fg1, 2)
-              : border(c.bd, 1),
-          focusedBorder: border(c.fg1, 2),
+    final field = TextField(
+      controller: _controller,
+      focusNode: widget.focusNode,
+      onChanged: widget.onChanged,
+      maxLines: null,
+      expands: true,
+      textAlignVertical: TextAlignVertical.top,
+      keyboardType: TextInputType.multiline,
+      autocorrect: false,
+      enableSuggestions: false,
+      style: ForgeText.mono(13, color: c.fg2, height: 1.6),
+      decoration: InputDecoration(
+        isDense: true,
+        filled: true,
+        fillColor: c.sf,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 12,
         ),
+        hintText: DecklistField.placeholder,
+        hintStyle: ForgeText.mono(13, color: c.fg4, height: 1.6),
+        hintMaxLines: 3,
+        enabledBorder: widget.highlighted ? border(c.fg1, 2) : border(c.bd, 1),
+        focusedBorder: border(c.fg1, 2),
       ),
     );
+    final height = widget.height;
+    return height == null ? field : SizedBox(height: height, child: field);
   }
 }

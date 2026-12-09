@@ -39,7 +39,8 @@ class _MobileWarningsCardState extends State<MobileWarningsCard> {
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: c.sf,
-        border: Border.all(color: c.bd),
+        // FT-101 (MB4) : barre fermée d'un filet gauche `wa` de 3.
+        border: Border(left: BorderSide(color: c.wa, width: 3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -47,31 +48,31 @@ class _MobileWarningsCardState extends State<MobileWarningsCard> {
           InkWell(
             key: MobileKeys.warningsRow,
             onTap: () => setState(() => _expanded = !_expanded),
-            child: SizedBox(
-              height: 48,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 44),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: Row(
                   spacing: 10,
                   children: [
-                    Icon(ForgeIcons.alert, size: 20, color: c.wa),
+                    Icon(ForgeIcons.alert, size: 16, color: c.wa),
                     Text(
                       warningsLabel,
                       style: ForgeText.ui(
-                        15,
+                        ForgeSize.body,
                         color: c.fg1,
                         weight: FontWeight.w700,
                       ),
                     ),
                     Text(
                       '(${w.count})',
-                      style: ForgeText.mono(12, color: c.fg4),
+                      style: ForgeText.mono(ForgeSize.caption, color: c.fg3),
                     ),
                     const Spacer(),
                     Icon(
                       _expanded ? ForgeIcons.chevUp : ForgeIcons.chevDown,
-                      size: 20,
-                      color: c.fg4,
+                      size: 16,
+                      color: c.fg3,
                     ),
                   ],
                 ),
@@ -80,7 +81,7 @@ class _MobileWarningsCardState extends State<MobileWarningsCard> {
           ),
           if (_expanded)
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: 12,

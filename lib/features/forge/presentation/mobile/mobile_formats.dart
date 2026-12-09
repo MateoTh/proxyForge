@@ -1,6 +1,7 @@
 import '../../domain/models/card_language.dart';
 import '../../domain/decklist_parser.dart';
 import '../../domain/models/cache_stats.dart';
+import '../../domain/models/decklist_parse_result.dart';
 import '../../domain/models/pdf_document.dart';
 import '../../domain/models/forge_settings.dart';
 import '../../domain/models/print_plan.dart';
@@ -25,6 +26,57 @@ const String rowTokensLabel = 'Jetons';
 /// (FT-048).
 const String tokensRowValue = 'Détection auto';
 
+// --- Flux mobile (FT-101, refs/maquette page 6 : MB1 à MB4) ----------------
+
+/// Note du Repos (MB2), d'un seul tenant.
+const String mobileUpscaleNote =
+    'Impression en 745 × 1040. L’upscale ×2 à ×4 se fait sur '
+    'proxyforge Desktop.';
+
+/// Lien de la ligne compteur : vide la decklist.
+const String clearDecklistLabel = 'Effacer';
+
+/// Ligne compteur sans carte reconnue (en `er`).
+const String noCardRecognizedLabel = 'Aucune carte reconnue';
+
+/// Bouton de la ligne decklist de Terminé.
+const String copyShortLabel = 'Copier';
+
+/// « Ligne 20 non reconnue », « 2 lignes non reconnues » ; `null` sans ligne.
+String? mobileUnrecognizedLabel(List<UnrecognizedLine> lines) =>
+    switch (lines.length) {
+      0 => null,
+      1 => 'Ligne ${lines.single.lineNumber} non reconnue',
+      final n => '$n lignes non reconnues',
+    };
+
+/// Puces du Repos (MB2), en lecture seule : découpe et papier, recto-verso,
+/// dos (avec recto-verso), langue préférée.
+List<String> mobileSettingsChips(ForgeSettings settings) {
+  final print = settings.print;
+  final duplex = print.duplex != Duplex.off;
+  final preset = print.backPreset;
+  return [
+    '${cutLayoutLabel(print.cutLayout)} · ${print.paper.label}',
+    duplex ? 'Recto-verso' : 'Recto seul',
+    if (duplex)
+      preset != null
+          ? 'Dos ${preset.label}'
+          : print.backImagePath != null
+          ? 'Dos personnalisé'
+          : 'Sans dos',
+    settings.preferredLanguage.tag,
+  ];
+}
+
+/// Titre de la barre d'En cours et de Terminé : le fichier sans extension,
+/// sinon « Proxies d'un deck ».
+String mobileDeckTitle(DecklistInput input) => switch (input) {
+  FileDecklist(:final name) =>
+    name.contains('.') ? name.substring(0, name.lastIndexOf('.')) : name,
+  _ => deckFlowTitle,
+};
+
 /// Note sous les lignes de réglage : la taille est rendue en mono.
 const String mobileUpscaleNoteLead = 'Impression en ';
 const String mobileUpscaleNoteSize = '745×1040';
@@ -39,20 +91,6 @@ const String mobileRunningHelp =
 
 /// Titres d'étape : les mêmes que sur desktop depuis FT-095.
 String mobileStepTitle(ForgeStep step) => stepTitle(step);
-
-/// « 68 lignes, 71 cartes · PDF A4 recto-verso ».
-String runSummaryDetail(RunSummary summary, ForgeSettings settings) {
-  final duplex = settings.print.duplex == Duplex.off ? '' : ' recto-verso';
-  return '${parseDetail(summary.lineCount, summary.cardCount)} · '
-      'PDF ${settings.print.paper.label}$duplex';
-}
-
-/// Détail du bandeau : le détail de l'étape sans sa parenthèse
-/// (« 41 / 64 images (23 depuis le cache) » → « 41 / 64 images »).
-String bandDetail(String detail) {
-  final i = detail.indexOf(' (');
-  return i < 0 ? detail : detail.substring(0, i);
-}
 
 /// « PDF · A4 ».
 String outputRowValue(ForgeSettings settings) =>

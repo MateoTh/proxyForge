@@ -62,9 +62,8 @@ class MobileWelcomeScreen extends StatelessWidget {
   }
 }
 
-/// Ligne d'état 40 sous l'entrée Jetons : pastille `ok` + nom mono +
-/// « · dernière utilisée », ou pastille creuse + « Aucune imprimante
-/// associée ».
+/// Ligne d'imprimante dans l'entrée Jetons (MB1) : mono `caption` `fg3`
+/// « GB03 · dernière utilisée », ou « Aucune imprimante associée ».
 class _PrinterStatus extends StatelessWidget {
   const _PrinterStatus({required this.printer});
 
@@ -74,52 +73,14 @@ class _PrinterStatus extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
     final printer = this.printer;
-    final text = ForgeText.ui(13, color: c.fg3);
-    return Container(
+    return Text(
+      printer == null
+          ? noAssociatedPrinter
+          : '${printer.name} $lastUsedPrinterSuffix',
       key: TokenPrintKeys.printerStatus,
-      height: 40,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: BoxDecoration(
-        border: Border(top: BorderSide(color: c.bd)),
-      ),
-      child: Row(
-        spacing: 8,
-        children: [
-          Container(
-            width: 8,
-            height: 8,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: printer == null ? null : c.ok,
-              border: printer == null
-                  ? Border.all(color: c.bd, width: 1.5)
-                  : null,
-            ),
-          ),
-          if (printer == null)
-            Flexible(
-              child: Text(
-                noAssociatedPrinter,
-                overflow: TextOverflow.ellipsis,
-                style: text,
-              ),
-            )
-          else ...[
-            Flexible(
-              child: Text(
-                printer.name,
-                overflow: TextOverflow.ellipsis,
-                style: ForgeText.mono(
-                  12.5,
-                  color: c.fg2,
-                  weight: FontWeight.w500,
-                ),
-              ),
-            ),
-            Text(lastUsedPrinterSuffix, style: text),
-          ],
-        ],
-      ),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: ForgeText.mono(ForgeSize.caption, color: c.fg3),
     );
   }
 }

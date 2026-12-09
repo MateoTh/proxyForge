@@ -1,10 +1,12 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 
 import '../../../domain/decklist_parser.dart';
 import '../../cubit/forge_state.dart';
+import '../../formats.dart';
 import '../../theme/forge_colors.dart';
 import '../../theme/forge_icons.dart';
 import '../../theme/forge_text.dart';
@@ -109,13 +111,15 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
     // FT-089 : sur le web, Aperçu et Forger demandent une carte reconnue.
     final canGo = state.canForge && (!web || recognized);
     final thumbs = widget.thumbnailImage;
+    if (!web) return _app(c, state, failed: failed);
 
     final content = Column(
       children: [
         MobileTopBar(
           onSettings: widget.onSettings,
           onBack: widget.onHome,
-          title: deckFlowTitle,
+          // Sans Accueil (web, tests) : la barre marque (FT-070).
+          title: widget.onHome == null ? null : deckFlowTitle,
         ),
         Expanded(
           child: SingleChildScrollView(
@@ -151,7 +155,7 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
                   text: text,
                   focusNode: _focus,
                   onChanged: widget.onText,
-                  height: !web ? 210 : (!filled || example ? 150 : 190),
+                  height: !filled || example ? 150 : 190,
                   highlighted: web && filled,
                 ),
                 if (web && filled)
@@ -211,7 +215,6 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
                       ),
                     ],
                   ),
-                  if (!web) _UpscaleNote(),
                 ],
                 if (welcome)
                   _WebHowRow(
@@ -226,58 +229,36 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
           ),
         ),
         MobileFooter(
-          child: !web
-              // FT-049 : « Visualiser les cartes » (secondaire) au-dessus de
-              // « Forger » (primaire), qui lance la forge comme sur desktop.
-              ? Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 10,
-                  children: [
-                    MobileSecondaryButton(
-                      key: MobileKeys.previewCardsButton,
-                      label: visualizeCardsLabel,
-                      icon: ForgeIcons.grid,
-                      onPressed: state.canForge ? widget.onPreview : null,
-                    ),
-                    MobilePrimaryButton(
-                      key: MobileKeys.forgeButton,
-                      label: forgeLabel,
-                      icon: ForgeIcons.hammer,
-                      onPressed: state.canForge ? widget.onForge : null,
-                    ),
-                  ],
-                )
-              // FT-089 : « Forger » seul sans decklist ; sinon côte à côte.
-              : Row(
-                  spacing: 10,
-                  children: [
-                    if (filled)
-                      Expanded(
-                        child: MobileSecondaryButton(
-                          key: MobileKeys.previewCardsButton,
-                          label: webPreviewCardsLabel,
-                          icon: ForgeIcons.grid,
-                          height: 48,
-                          horizontalPadding: 12,
-                          fontSize: 15,
-                          singleLine: true,
-                          onPressed: canGo ? widget.onPreview : null,
-                        ),
-                      ),
-                    Expanded(
-                      child: MobilePrimaryButton(
-                        key: MobileKeys.forgeButton,
-                        label: forgeLabel,
-                        icon: ForgeIcons.hammer,
-                        onPressed: canGo ? widget.onForge : null,
-                      ),
-                    ),
-                  ],
+          // FT-089 : « Forger » seul sans decklist ; sinon côte à côte.
+          child: Row(
+            spacing: 10,
+            children: [
+              if (filled)
+                Expanded(
+                  child: MobileSecondaryButton(
+                    key: MobileKeys.previewCardsButton,
+                    label: webPreviewCardsLabel,
+                    icon: ForgeIcons.grid,
+                    height: 48,
+                    horizontalPadding: 12,
+                    fontSize: 15,
+                    singleLine: true,
+                    onPressed: canGo ? widget.onPreview : null,
+                  ),
                 ),
+              Expanded(
+                child: MobilePrimaryButton(
+                  key: MobileKeys.forgeButton,
+                  label: forgeLabel,
+                  icon: ForgeIcons.hammer,
+                  onPressed: canGo ? widget.onForge : null,
+                ),
+              ),
+            ],
+          ),
         ),
       ],
     );
-    if (!web) return content;
     // Le décor reste un fond sous tout l'écran, vide avec une decklist : le
     // champ ne change pas de parent, le clavier reste ouvert.
     return Stack(
@@ -292,6 +273,141 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
               : const SizedBox.shrink(),
         ),
         Positioned.fill(child: content),
+      ],
+    );
+  }
+
+  /// Repos de l'app (FT-101, MB2) : champ qui prend la place libre, ligne
+  /// compteur avec « Coller » et « Effacer », ligne non reconnue, puces des
+  /// réglages, ligne Jetons (jusqu'à FT-103), note upscale ; pied
+  /// « Changer les artworks » / « Forger ». L'erreur bloquante garde sa
+  /// carte (règle 1).
+  Widget _app(ForgeColors c, ForgeState state, {required bool failed}) {
+    final text = state.input.text ?? '';
+    final draft = decklistDraft(text);
+    final unrecognized = mobileUnrecognizedLabel(draft.unrecognized);
+    final canGo = state.canForge;
+    return Column(
+      children: [
+        MobileTopBar(
+          onSettings: widget.onSettings,
+          onBack: widget.onHome,
+          // Sans Accueil (web, tests) : la barre marque (FT-070).
+          title: widget.onHome == null ? null : deckFlowTitle,
+        ),
+        Expanded(
+          child: LayoutBuilder(
+            builder: (context, box) => SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: box.maxHeight),
+                child: IntrinsicHeight(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 12,
+                      children: [
+                        Expanded(
+                          // Le champ prend la place libre : il ne compte que
+                          // pour 180 dans la hauteur du contenu, quel que
+                          // soit son texte (qui défile en lui).
+                          child: _IntrinsicHeight(
+                            height: 180,
+                            child: MobileDecklistField(
+                              key: MobileKeys.decklistField,
+                              text: text,
+                              focusNode: _focus,
+                              onChanged: widget.onText,
+                              height: null,
+                              highlighted: true,
+                            ),
+                          ),
+                        ),
+                        _CountRow(
+                          draft: draft,
+                          onPaste: _paste,
+                          onClear: text.isEmpty
+                              ? null
+                              : () => widget.onText(''),
+                        ),
+                        if (failed)
+                          MobileErrorCard(
+                            failure: state.failure!,
+                            onRetry: widget.onRetry,
+                            onEdit: _focus.requestFocus,
+                          )
+                        else ...[
+                          if (unrecognized != null)
+                            Row(
+                              spacing: 8,
+                              children: [
+                                Icon(ForgeIcons.alert, size: 16, color: c.wa),
+                                Expanded(
+                                  child: Text(
+                                    unrecognized,
+                                    style: ForgeText.ui(
+                                      ForgeSize.body,
+                                      color: c.fg1,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          _SettingChips(
+                            chips: mobileSettingsChips(state.settings),
+                            onTap: widget.onSettings,
+                          ),
+                          // FT-048 : seul chemin vers l'écran Jetons jusqu'à
+                          // FT-103 (décision de Matéo, FT-101).
+                          MobileRowGroup(
+                            children: [
+                              MobileNavRow(
+                                key: MobileKeys.rowTokens,
+                                icon: ForgeIcons.card,
+                                label: rowTokensLabel,
+                                value: tokensRowValueFor(state.input.text),
+                                onTap: canGo ? widget.onTokens : null,
+                              ),
+                            ],
+                          ),
+                          Text(
+                            mobileUpscaleNote,
+                            style: ForgeText.ui(
+                              ForgeSize.caption,
+                              color: c.fg3,
+                              height: 1.5,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        MobileFooter(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 10,
+            children: [
+              MobileSecondaryButton(
+                key: MobileKeys.previewCardsButton,
+                label: changeArtworksLabel,
+                icon: ForgeIcons.image,
+                height: 48,
+                onPressed: canGo ? widget.onPreview : null,
+              ),
+              MobilePrimaryButton(
+                key: MobileKeys.forgeButton,
+                label: forgeLabel,
+                icon: ForgeIcons.hammer,
+                onPressed: canGo ? widget.onForge : null,
+              ),
+            ],
+          ),
+        ),
       ],
     );
   }
@@ -481,36 +597,150 @@ class _WebHowRow extends StatelessWidget {
   }
 }
 
-/// « Impression en 745×1040 — l'upscale ×2 à ×4 se fait sur proxyforge
-/// Desktop. » : 13 `fg3`, taille en mono 12.5, icône info 16 `fg4`.
-class _UpscaleNote extends StatelessWidget {
+/// Annonce [height] comme hauteur intrinsèque de son enfant.
+class _IntrinsicHeight extends SingleChildRenderObjectWidget {
+  const _IntrinsicHeight({required this.height, super.child});
+
+  final double height;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderIntrinsicHeight(height);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderIntrinsicHeight renderObject,
+  ) => renderObject.height = height;
+}
+
+class _RenderIntrinsicHeight extends RenderProxyBox {
+  _RenderIntrinsicHeight(this._height);
+
+  double _height;
+  set height(double value) {
+    if (value == _height) return;
+    _height = value;
+    markNeedsLayout();
+  }
+
+  @override
+  double computeMinIntrinsicHeight(double width) => _height;
+
+  @override
+  double computeMaxIntrinsicHeight(double width) => _height;
+}
+
+/// Ligne compteur (MB2) : « 23 cartes reconnues » gras (« Aucune carte
+/// reconnue » en `er`), puis les liens « Coller » et « Effacer ».
+class _CountRow extends StatelessWidget {
+  const _CountRow({
+    required this.draft,
+    required this.onPaste,
+    required this.onClear,
+  });
+
+  final DecklistDraft draft;
+  final VoidCallback onPaste;
+  final VoidCallback? onClear;
+
   @override
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
+    final label = draft.hasCards
+        ? recognizedCardsLabel(draft.cardCount)
+        : draft.noCardRecognized
+        ? noCardRecognizedLabel
+        : null;
+    Widget link(Key key, String text, VoidCallback? onTap) => TextButton(
+      key: key,
+      onPressed: onTap,
+      style: TextButton.styleFrom(
+        minimumSize: const Size(0, 44),
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        shape: const RoundedRectangleBorder(),
+        foregroundColor: c.fg1,
+        disabledForegroundColor: c.fg4,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      ),
+      child: Text(
+        text,
+        style:
+            ForgeText.ui(
+              ForgeSize.body,
+              color: onTap == null ? c.fg4 : c.fg1,
+            ).copyWith(
+              decoration: TextDecoration.underline,
+              decorationColor: onTap == null ? c.fg4 : c.fg1,
+            ),
+      ),
+    );
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 8,
       children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 1),
-          child: Icon(ForgeIcons.info, size: 16, color: c.fg4),
-        ),
         Expanded(
-          child: Text.rich(
-            TextSpan(
-              style: ForgeText.ui(13, color: c.fg3, height: 1.45),
-              children: [
-                const TextSpan(text: mobileUpscaleNoteLead),
-                TextSpan(
-                  text: mobileUpscaleNoteSize,
-                  style: ForgeText.mono(12.5, color: c.fg3, height: 1.45),
+          child: label == null
+              ? const SizedBox.shrink()
+              : Text(
+                  label,
+                  overflow: TextOverflow.ellipsis,
+                  style: ForgeText.ui(
+                    ForgeSize.body,
+                    color: draft.hasCards ? c.fg1 : c.er,
+                    weight: FontWeight.w700,
+                  ),
                 ),
-                const TextSpan(text: mobileUpscaleNoteTail),
+        ),
+        link(MobileKeys.pasteButton, pasteLabel, onPaste),
+        link(MobileKeys.clearButton, clearDecklistLabel, onClear),
+      ],
+    );
+  }
+}
+
+/// Puces des réglages (MB2), en lecture seule : 26 de haut, marges 8, mono
+/// `caption` sur `sf2`. La rangée entière (44 au moins) ouvre les Réglages.
+class _SettingChips extends StatelessWidget {
+  const _SettingChips({required this.chips, required this.onTap});
+
+  final List<String> chips;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ForgeColors.of(context);
+    return Semantics(
+      button: true,
+      child: GestureDetector(
+        key: MobileKeys.settingsChips,
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final chip in chips)
+                  Container(
+                    height: 26,
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    color: c.sf2,
+                    child: Center(
+                      widthFactor: 1,
+                      child: Text(
+                        chip,
+                        style: ForgeText.mono(ForgeSize.caption, color: c.fg1),
+                      ),
+                    ),
+                  ),
               ],
             ),
           ),
         ),
-      ],
+      ),
     );
   }
 }

@@ -142,15 +142,18 @@ Future<_MockCubit> _pump(WidgetTester tester, ForgeState state) async {
   final cubit = _MockCubit();
   whenListen(cubit, const Stream<ForgeState>.empty(), initialState: state);
   when(() => cubit.sharePdf()).thenAnswer((_) async {});
+  when(() => cubit.cancel()).thenAnswer((_) async {});
   await tester.pumpWidget(
     MaterialApp(
       theme: forgeTheme(Brightness.light),
       themeAnimationDuration: Duration.zero,
       home: BlocProvider<ForgeCubit>.value(
         value: cubit,
-        child: const MobileForgePage(
+        // Comme dans l'app : un Accueil derrière le Repos (FT-070).
+        child: MobileForgePage(
           thumbnailImage: fakeThumbnail,
           isWeb: false,
+          onHome: () {},
         ),
       ),
     ),
@@ -328,7 +331,6 @@ void main() {
       expect(find.text(cacheHitsDetail(7)), findsOneWidget);
       expect(find.byKey(MobileKeys.runGrid), findsOneWidget);
       expect(find.text(mobileRunningHelp), findsOneWidget);
-      expect(find.byKey(MobileKeys.band), findsNothing);
       final cancel = find.byKey(MobileKeys.cancelButton);
       expect(tester.getSize(cancel).height, 48);
       await tester.tap(cancel);

@@ -8,7 +8,6 @@ import 'package:proxyforge/features/forge/presentation/forge_keys.dart';
 import 'package:proxyforge/features/forge/presentation/mobile/mobile_formats.dart';
 import 'package:proxyforge/features/forge/presentation/mobile/widgets/mobile_buttons.dart';
 import 'package:proxyforge/features/forge/presentation/mobile/widgets/mobile_card_tile.dart';
-import 'package:proxyforge/features/forge/presentation/mobile/widgets/mobile_step_list.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_colors.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_icons.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_theme.dart';
@@ -426,7 +425,6 @@ void main() {
     for (final (name, list, title)
         in <(String, Widget, String Function(ForgeStep))>[
           ('desktop', const StepList(steps: steps), stepTitle),
-          ('mobile', const MobileStepList(steps: steps), mobileStepTitle),
         ]) {
       testWidgets('AC-6 - $name : les quatre états des étapes', (tester) async {
         final c = _colors(Brightness.light);

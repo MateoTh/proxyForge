@@ -73,6 +73,7 @@ class _MobileShellPageState extends State<MobileShellPage> {
       child: switch (_section) {
         MobileSection.home => _home(context),
         MobileSection.deck => MobileForgePage(
+          thumbnailImage: widget.thumbnailImage,
           pageRenderer: widget.pageRenderer,
           onHome: () => _go(MobileSection.home),
         ),

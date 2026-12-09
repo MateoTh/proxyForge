@@ -21,6 +21,8 @@ import 'package:proxyforge/features/forge/presentation/mobile/mobile_forge_page.
 import 'package:proxyforge/features/forge/presentation/mobile/mobile_keys.dart';
 import 'package:proxyforge/features/forge/presentation/mobile/widgets/page_thumbnail.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_theme.dart';
+import 'package:proxyforge/features/forge/presentation/widgets/done_view.dart';
+import 'package:proxyforge/features/forge/presentation/forge_keys.dart';
 
 import '../../../../support/forge_fakes.dart';
 import '../../../../support/images.dart';
@@ -145,16 +147,16 @@ void main() {
     ) async {
       await _pump(tester, _done);
 
-      expect(find.text('proxyforge'), findsOneWidget);
+      // FT-101 (MB4) : statut, héros, ligne de fichier ; plus d'APERÇU.
+      expect(find.text("Proxies d'un deck"), findsOneWidget);
+      expect(find.text('Terminé'), findsOneWidget);
+      expect(find.text('1 planche'), findsOneWidget);
       expect(find.text('deck-test.pdf'), findsOneWidget);
       expect(
-        find.text(
-          '2 pages A4 recto-verso · 71 cartes · ${formatBytes(24000000)}',
-        ),
+        find.text(' · 71 cartes · ${formatBytes(24000000)}'),
         findsOneWidget,
       );
-      expect(find.text('APERÇU'), findsOneWidget);
-      expect(find.text('2 pages'), findsOneWidget);
+      expect(find.text('APERÇU'), findsNothing);
     });
   });
 
@@ -164,17 +166,13 @@ void main() {
       (tester) async {
         final (_, renderer) = await _pump(tester, _done);
 
-        expect(find.byType(PageThumbnail), findsNWidgets(2));
-        expect(find.text('Recto 1'), findsOneWidget);
-        expect(find.text('Verso 1'), findsOneWidget);
-        expect(renderer.pages, [0, 1]);
-        expect(
-          find.descendant(
-            of: find.byKey(MobileKeys.pageThumb(0)),
-            matching: find.byType(Image),
-          ),
-          findsOneWidget,
-        );
+        // FT-101 (MB4) : les planches sont dessinées depuis le plan, une
+        // par feuille (son recto), sans passer par le rendu de pages.
+        expect(find.byType(PageThumbnail), findsNothing);
+        expect(find.byType(DoneSheet), findsOneWidget);
+        expect(find.text('p. 1'), findsOneWidget);
+        expect(renderer.pages, isEmpty);
+        expect(tester.getSize(find.byKey(ForgeKeys.doneSheet(0))).width, 110);
       },
     );
   });
@@ -214,7 +212,7 @@ void main() {
         );
         await _pump(tester, _done);
 
-        expect(find.text('Copier la decklist actualisée'), findsOneWidget);
+        expect(find.text('Copier'), findsOneWidget);
         await tester.tap(find.byKey(MobileKeys.copyDecklistButton));
         await tester.pump();
 
@@ -294,18 +292,15 @@ void main() {
 
       expect(find.text('deck-test-recto-verso.pdf'), findsOneWidget);
       expect(find.text('deck-test-recto.pdf'), findsOneWidget);
-      expect(find.text('APERÇU'), findsNothing);
-      expect(find.text('RECTO-VERSO'), findsOneWidget);
-      expect(find.text('RECTO'), findsOneWidget);
-      expect(find.text('2 pages'), findsOneWidget);
-      expect(find.text('3 pages'), findsOneWidget);
-      // Numérotées dans leur fichier : le recto seul repart à 1.
-      expect(find.text('Recto 1'), findsNWidgets(2));
-      expect(find.text('Verso 1'), findsOneWidget);
-      expect(find.text('Recto 2'), findsOneWidget);
-      expect(find.text('Recto 3'), findsOneWidget);
-      expect(find.byType(PageThumbnail), findsNWidgets(5));
-      expect(renderer.pages, [0, 1, 0, 1, 2]);
+      // FT-101 (MB4) : une ligne par fichier, les planches à la suite,
+      // numérotées dans leur fichier.
+      expect(find.text('4 planches'), findsOneWidget);
+      expect(find.text('recto-verso · p. 1'), findsOneWidget);
+      expect(find.text('recto · p. 1'), findsOneWidget);
+      expect(find.text('recto · p. 2'), findsOneWidget);
+      expect(find.text('recto · p. 3'), findsOneWidget);
+      expect(find.byType(DoneSheet), findsNWidgets(4));
+      expect(renderer.pages, isEmpty);
     });
 
     testWidgets('AC-6 - Le pied partage les deux fichiers', (tester) async {

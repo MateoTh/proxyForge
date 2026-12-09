@@ -298,6 +298,7 @@ class DoneSheet extends StatelessWidget {
     required this.layout,
     required this.thumbnailImage,
     required this.onOpen,
+    this.shortSide = defaultShortSide,
   });
 
   final int index;
@@ -308,8 +309,12 @@ class DoneSheet extends StatelessWidget {
   final VoidCallback onOpen;
 
   /// Petit côté de la feuille ; le grand suit le papier (A4 : 328).
-  static const double shortSide = 232;
-  static const double longSide = 328.6;
+  static const double defaultShortSide = 232;
+  static const double _longRatio = 328.6 / 232;
+
+  /// Petit côté de la feuille (mobile, FT-101 : 110).
+  final double shortSide;
+  double get longSide => shortSide * _longRatio;
 
   @override
   Widget build(BuildContext context) {

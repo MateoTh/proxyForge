@@ -32,38 +32,6 @@ void main() {
     });
   });
 
-  group('FT-044 AC-4 — runSummaryDetail', () {
-    const summary = RunSummary(lineCount: 68, cardCount: 71);
-
-    test('AC-4 - lines, cards, output, paper and duplex', () {
-      expect(
-        runSummaryDetail(summary, mobile),
-        '68 lignes, 71 cartes · PDF A4 recto-verso',
-      );
-    });
-
-    test('AC-4 - without duplex the suffix disappears', () {
-      final off = mobile.copyWith(
-        print: mobile.print.copyWith(duplex: Duplex.off),
-      );
-      expect(runSummaryDetail(summary, off), '68 lignes, 71 cartes · PDF A4');
-    });
-  });
-
-  group('FT-044 AC-4 — bandDetail', () {
-    test('AC-4 - strips the parenthetical', () {
-      expect(
-        bandDetail('41 / 64 images (23 depuis le cache)'),
-        '41 / 64 images',
-      );
-    });
-
-    test('AC-4 - leaves a detail without parenthesis untouched', () {
-      expect(bandDetail('page 5 / 8'), 'page 5 / 8');
-      expect(bandDetail(''), '');
-    });
-  });
-
   group('FT-044 AC-2 — row values', () {
     test('AC-2 - outputRowValue is « PDF · A4 »', () {
       expect(outputRowValue(mobile), 'PDF · A4');
