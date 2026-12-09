@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-/// Tokens Forge (FT-091) : `refs/theme-forge/maquette/proxyforge-forge.dc.html`,
-/// bloc « Tokens Forge — v3 » et variables `[data-ds="F"]`, avec les arbitrages
+/// Tokens Forge (FT-091) : `refs/maquette/forge-1-charte.dc.html`, bloc
+/// « Tokens » (Forge v3) et variables `[data-ds="F"]`, avec les arbitrages
 /// de la spec (§ Couleurs). Un jeu par thème, exposé en ThemeExtension. Les
 /// noms de FT-038 sont gardés.
 @immutable

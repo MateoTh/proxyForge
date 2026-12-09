@@ -9,7 +9,7 @@ par l'app, avec un écran Aperçu pour choisir les artworks et les jetons
 (étendu) de `refs/proxyforge/proxyforge.py`. Depuis EN-001 (branche
 `ft/mobile`), la **même base de code** cible aussi **iOS et Android** :
 même domaine, même pipeline, **sans upscale**, PDF seul, maquette
-`refs/mobile/` (voir `agents/architecture/overview.md` § Mobile).
+`refs/maquette/` page 6 (voir `agents/architecture/overview.md` § Mobile).
 
 - **Stack** : Flutter, Dart, `flutter_bloc` / Cubit, Equatable
 - **Architecture** : Clean Architecture légère + Feature-First
@@ -59,7 +59,8 @@ Séquence : [RUNBOOK-US.md](RUNBOOK-US.md)
 | `specs/done/` | Specs clôturées (P7) |
 | `specs/_templates/` | Templates feature / enabler |
 | `refs/proxyforge/` | Référence permanente : script Python, brief, decklist de test, prompt design |
-| `refs/<slug>/` | Supports de chantier ; maquettes canoniques **restent** jusqu'à remplacement |
+| `refs/maquette/` | **La** maquette du projet (charte Forge, huit pages, tous les écrans) ; elle remplace les anciennes pages par chantier |
+| `refs/<slug>/` | Supports de chantier hors maquette (briefs, protocoles, preuves de QA) |
 | `plans/<slug>/` | Plans d'exécution (**gitignored**) |
 | `.cursor/rules/` | Règles agent toujours applicables / scopées |
 | `agents/` | Docs durables (archi, tests, qualité) |

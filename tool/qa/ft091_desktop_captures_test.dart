@@ -29,7 +29,7 @@ import '../../test/support/web_home_support.dart';
 class _MockCubit extends MockCubit<ForgeState> implements ForgeCubit {}
 
 const _size = Size(960, 680 + BrandBar.height);
-const _imgDir = 'refs/theme-forge/maquette/agrandir-img';
+const _imgDir = 'refs/maquette/agrandir-img';
 const _out = 'refs/theme-forge/qa';
 
 const _idle = ForgeState(

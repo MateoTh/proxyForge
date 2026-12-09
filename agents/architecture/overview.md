@@ -41,7 +41,7 @@ lib/
         │                #       (Process.start + kill), TempWorkspace (raw/, upscaled/)
         └── presentation/# ForgePage (Repos, En cours, Terminé, Erreur, Aperçu) + widgets
                          # + ForgeCubit (run, réglages, Aperçu) + theme (ForgeColors)
-                         # + mobile/ : pages iPhone / Android (maquette refs/mobile/),
+                         # + mobile/ : pages iPhone / Android (maquette refs/maquette/, page 6),
                          #   même Cubit, même thème
 ```
 
@@ -212,7 +212,8 @@ besoin, pas plus.
 
 - **2026-12-09 — identité Forge (FT-091).** Le design system FT-038
   (Inter, accent violet `#7C5CF0`, neutres gris-bleu, rayons libres) cède la
-  place à la direction Forge (`refs/theme-forge/`) :
+  place à la direction Forge (charte : `refs/maquette/`, page 1 ; logo :
+  `refs/theme-forge/logo/`) :
   - polices **embarquées sur toutes les plateformes** : Archivo 400 / 700
     (interface), Martian Mono en `wdth` 75 (decklist, détails), Big Shoulders
     Display 800 (`ForgeText.display`), avec leurs OFL dans
@@ -320,6 +321,11 @@ polices servis par le site (`--no-web-resources-cdn`, aucune requête
 `gstatic.com`), Gatherer coupé.
 
 ## Specs SoT
+
+Les lignes ci-dessous citent la maquette de chaque chantier à sa date. Depuis
+le 2026-12-09, toutes ces pages sont remplacées par `refs/maquette/` (charte
+Forge, huit pages) : la table de correspondance est dans
+`refs/maquette/README.md`.
 
 | Zone | Spec |
 |------|------|

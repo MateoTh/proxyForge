@@ -1,5 +1,5 @@
 // Copy de l'impression thermique de jetons (maquette
-// refs/impression-thermique/proxyforge-mobile-jetons.html).
+// refs/maquette/forge-6-mobile.dc.html, TH1 à TH5).
 
 // --- Accueil (FT-070, rangée 1) ---------------------------------------------
 

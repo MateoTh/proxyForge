@@ -4,7 +4,7 @@ import '../../domain/models/print_settings.dart';
 import '../../domain/print_planner.dart';
 
 // FT-089 : copie et fonctions pures de l'accueil web
-// (`refs/web-accueil/maquette/proxyforge-web.dc.html`, direction A).
+// (`refs/maquette/forge-7-web.dc.html`).
 
 const String webHeroTitle = 'Vos proxies Magic, prêts à imprimer.';
 const String webHeroLine =
