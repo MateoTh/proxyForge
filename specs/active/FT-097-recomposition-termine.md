@@ -12,7 +12,7 @@ updated: 2026-12-09
 started: 2026-12-09
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P5
+phase: P6
 ---
 
 # FT-097 — Recomposition Forge, lot 4 : écran Terminé desktop
@@ -164,26 +164,26 @@ Archidekt… » pendant 2 s.
 
 ## Critères d'acceptation
 
-- [ ] **AC-1 — En-tête.** Statut, nombre de planches, ligne fichier, primaire
+- [x] **AC-1 — En-tête.** Statut, nombre de planches, ligne fichier, primaire
   « Révéler … » (40) qui révèle le PDF, « Nouvelle decklist » (40).
-- [ ] **AC-2 — Ligne decklist.** Bouton « Copier la decklist » toujours
+- [x] **AC-2 — Ligne decklist.** Bouton « Copier la decklist » toujours
   présent ; phrase seulement si des artworks ont été changés à l'Aperçu d'où
   la forge est partie ; le nombre est celui de l'Aperçu.
-- [ ] **AC-3 — Copie.** Presse-papiers, bouton « Decklist copiée » et toast
+- [x] **AC-3 — Copie.** Presse-papiers, bouton « Decklist copiée » et toast
   pendant 2 s, puis retour à « Copier la decklist ».
-- [ ] **AC-4 — Planches.** Une par feuille (recto), 232 × 328 en A4
+- [x] **AC-4 — Planches.** Une par feuille (recto), 232 × 328 en A4
   portrait, images des emplacements, tireté des vides, légende `p. <n>` ;
   deux PDF : légendes préfixées ; clic : ouvre le bon PDF.
-- [ ] **AC-5 — Barre d'avertissements.** Absente sans avertissement ; 42 de
+- [x] **AC-5 — Barre d'avertissements.** Absente sans avertissement ; 42 de
   haut, compte et résumé ; repliée par défaut.
-- [ ] **AC-6 — Avertissements dépliés.** Une rangée par avertissement selon
+- [x] **AC-6 — Avertissements dépliés.** Une rangée par avertissement selon
   le tableau ; « Modifier la decklist » ramène au Repos avec la decklist ;
   second clic : repli.
-- [ ] **AC-7 — Rien ne déborde** à 960 × 680, ni à 800 × 600 ; zone des
+- [x] **AC-7 — Rien ne déborde** à 960 × 680, ni à 800 × 600 ; zone des
   planches qui défile quand elles ne tiennent pas.
-- [ ] **AC-8 — Périmètre.** Web large inchangé (`SuccessBanner`), mobile
+- [x] **AC-8 — Périmètre.** Web large inchangé (`SuccessBanner`), mobile
   inchangé ; copy interdite absente du desktop.
-- [ ] **AC-9 — Qualité.** `dart format`, `flutter analyze` (aucune alerte
+- [x] **AC-9 — Qualité.** `dart format`, `flutter analyze` (aucune alerte
   nouvelle), `flutter test` (hors dette « Kill »), build macOS debug et build
   web ; garde-fous d'échelle et d'orange étendus ; captures T1, T2, T3,
   sombre et clair.
@@ -253,4 +253,54 @@ Error: The Dart compiler exited unexpectedly.
 
 ## Validation finale / preuves
 
-_À remplir en P6._
+Relevé le 2026-12-09 sur `ft/maquette-forge`, après `2ee1dd5` ([NEW]).
+
+```text
+$ dart format --output=none --set-exit-if-changed lib test tool
+Formatted 458 files (0 changed) in 1.12 seconds.
+
+$ flutter analyze
+137 issues found.      # 137 deprecated_member_use du SDK (import de
+                       # package:flutter/material.dart) : les 134 d'avant le
+                       # lot, plus un par fichier neuf (done_view.dart, son
+                       # test, le banc de captures) ; ni erreur ni alerte
+
+$ flutter test
+00:39 +1679 -1: Some tests failed.
+Failing: test/features/forge/data/process_upscale_runner_test.dart: AC-7 - Kill
+
+$ flutter build macos --debug
+✓ Built build/macos/Build/Products/Debug/proxyforge.app
+
+$ flutter build web --no-web-resources-cdn --base-href /
+✓ Built build/web
+```
+
+« Kill » : dette connue (délai dépassé dans la suite complète, échoue aussi
+sur `main`), sans lien avec ce lot. La suite passe de 1 657 à 1 679 tests :
+les 22 de ce lot.
+
+| AC | Preuve |
+|----|--------|
+| AC-1 | `done_view_test` « En-tête », « Windows », « Planches et ligne fichier » |
+| AC-2 | `done_view_test` « Phrase et bouton », « Phrase des artworks changés » ; `forge_cubit_test` FT-097 AC-2 (deux tests) |
+| AC-3 | `done_view_test` « Copier : presse-papiers, bouton et toast pendant 2 s » ; capture [T3](../../refs/maquette/qa/ft097/t3-copiee-dark.png) |
+| AC-4 | `done_view_test` « Trois planches », « Un clic sur une planche ouvre son PDF », « Légendes », « Une planche par feuille », « Deux PDF » ; capture [T1](../../refs/maquette/qa/ft097/t1-dark.png) |
+| AC-5 | `done_view_test` « Barre de 42, repliée » ; « Résumé » ; `forge_page_test` (Aperçu, résumé) |
+| AC-6 | `done_view_test` « Dépliés », « Modifier la decklist » ; `forge_cubit_test` FT-097 AC-6 ; `forge_page_test` (rangées dépliées) ; capture [T2](../../refs/maquette/qa/ft097/t2-avertissements-light.png) |
+| AC-7 | `done_view_test` « 800 × 600, et douze planches » |
+| AC-8 | `done_view_test` « Copy interdite absente », « Le web large garde son écran Terminé », « Aucun PDF écrit » ; `web_seams_test` |
+| AC-9 | relevé ci-dessus ; `forge_scale_guard_test`, `forge_tokens_guard_test` étendus ; six captures dans `refs/maquette/qa/ft097/` |
+
+Captures : rendu du moteur Flutter par le banc
+`tool/qa/ft097_termine_captures_test.dart` (960 × 680, sombre et clair),
+comparées à T1, T2, T3 : mêmes marges, en-tête, ligne decklist, trois
+planches A4 légendées (la troisième avec cinq places en tireté), barre de 42
+à filet `wa`, panneau déplié au-dessus d'elle, toast centré. La fenêtre
+macOS réelle n'a pas été capturée (pas de droit d'enregistrement d'écran
+pour l'agent) : le build debug se construit, un run réel reste à voir par
+Matéo.
+
+| Date | Verdict | Par | Réserves |
+|------|---------|-----|----------|
+| 2026-12-09 | **GO** (AC-1 à AC-9) | agent | Huit arbitrages du § « Arbitrages de l'agent » à valider par Matéo ; run réel dans la fenêtre non vu |
