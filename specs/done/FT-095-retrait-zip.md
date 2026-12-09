@@ -1,7 +1,7 @@
 ---
 id: FT-095
 title: "Recomposition Forge, lot 2 — retrait de la sortie ZIP"
-status: in_progress
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-002, FT-006, FT-011, FT-012, FT-053"
 created: 2026-12-09
 updated: 2026-12-09
 started: 2026-12-09
-completed:
+completed: 2026-12-09
 sdd_pipeline: proxyforge-sdd
-phase: P6
+phase: P7
 ---
 
 # FT-095 : Recomposition Forge, lot 2 — retrait de la sortie ZIP
@@ -214,7 +214,7 @@ Feature: Le PDF est la seule sortie
   `step_list.dart`, `warnings_panel.dart`, `forge_page.dart`,
   `forge_keys.dart`.
 
-## Arbitrages de l'agent (à valider par Matéo)
+## Arbitrages de l'agent (validés par Matéo le 2026-12-09)
 
 La maquette ne les dessine pas ; ils sont posés ici plutôt qu'improvisés
 dans le code.
@@ -321,4 +321,10 @@ l'agent) : le build debug se construit, son lancement reste à voir par Matéo.
 
 | Date | Verdict | Par | Réserves |
 |------|---------|-----|----------|
-| 2026-12-09 | **GO** (AC-1 à AC-8) | agent | Cinq arbitrages du § « Arbitrages de l'agent » à valider par Matéo ; fenêtre réelle non vue |
+| 2026-12-09 | **GO** (AC-1 à AC-8) | agent | Fenêtre réelle non vue |
+
+### Clôture (P7, 2026-12-09)
+
+Matéo a validé les cinq arbitrages (« Oui, tout valider »). Lot suivant :
+FT-096, En cours desktop. Non fusionné dans main : la branche
+`ft/maquette-forge` porte les lots à la suite.
