@@ -1,7 +1,7 @@
 ---
 id: FT-099
 title: "Recomposition Forge, lot 5b — Aperçu desktop : designs perso et jetons"
-status: in_progress
+status: done
 priority: high
 assigned_to: "Matéo"
 assigned_agent: "Claude"
@@ -10,8 +10,9 @@ evolves: "FT-022, FT-024, FT-025, FT-029, FT-077"
 created: 2026-12-09
 updated: 2026-12-09
 started: 2026-12-09
+completed: 2026-12-09
 sdd_pipeline: proxyforge-sdd
-phase: P6
+phase: P7
 ---
 
 # FT-099 — Recomposition Forge, lot 5b : designs perso et jetons
@@ -237,7 +238,7 @@ plans M1 à M5 et J1 à J5 : même structure, mêmes textes, mêmes tailles ;
 de défilement native, données non dessinées, taille des tuiles du panneau
 (décision).
 
-## Arbitrages de l'agent (à valider par Matéo)
+## Arbitrages de l'agent (validés par Matéo le 2026-12-09)
 
 1. M5 n'a pas « Copier la decklist » dans le pied : gardé (décision FT-098).
 2. M1 n'a pas le sélecteur « Langue » : gardé (FT-080, arbitrage 1 de
@@ -314,4 +315,10 @@ clés `missingDesignBar`, `missingDesignImport`, `missingDesignKeep`,
 
 | Date | Verdict | Par | Réserves |
 |---|---|---|---|
-| 2026-12-09 | **GO** (AC-1 à AC-11) | agent | Fenêtre réelle non vue ; arbitrages 1 à 9 à valider par Matéo |
+| 2026-12-09 | **GO** (AC-1 à AC-11) | agent | Fenêtre réelle non vue |
+
+### Clôture (P7, 2026-12-09)
+
+Matéo a validé les neuf arbitrages (« Oui, lot 6 »). Lot suivant : lot 6,
+Réglages desktop. Non fusionné dans main : la branche `ft/maquette-forge`
+porte les lots à la suite.
