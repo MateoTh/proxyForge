@@ -12,7 +12,7 @@ updated: 2026-12-09
 started: 2026-12-09
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P5
+phase: P6
 ---
 
 # FT-096 — Recomposition Forge, lot 3 : écran En cours desktop
@@ -192,28 +192,28 @@ colonnes.
 
 ## Critères d'acceptation
 
-- [ ] **AC-1 — Titre de l'étape 1.** « Lecture de la decklist » sur desktop,
+- [x] **AC-1 — Titre de l'étape 1.** « Lecture de la decklist » sur desktop,
   web et mobile ; « Parsing » n'apparaît plus dans `lib/`.
-- [ ] **AC-2 — Le pipeline nomme les images.** Après la résolution, un
+- [x] **AC-2 — Le pipeline nomme les images.** Après la résolution, un
   événement donne le nom de chaque image, dans l'ordre du téléchargement ;
   chaque progression de téléchargement porte le chemin de l'image obtenue ;
   la résolution donne le nombre de cartes trouvées.
-- [ ] **AC-3 — Le pipeline dit les images upscalées.** Le début de l'upscale
+- [x] **AC-3 — Le pipeline dit les images upscalées.** Le début de l'upscale
   donne les images reprises du cache ; pendant le run, un événement donne
   les images dont la sortie existe. Rien d'estimé.
-- [ ] **AC-4 — Compteur.** Le compteur et sa barre suivent le tableau
+- [x] **AC-4 — Compteur.** Le compteur et sa barre suivent le tableau
   « Compteur de l'étape active ».
-- [ ] **AC-5 — Étapes.** Cinq lignes de 38 sans cadre ni barre, états et
+- [x] **AC-5 — Étapes.** Cinq lignes de 38 sans cadre ni barre, états et
   détails des tableaux ci-dessus.
-- [ ] **AC-6 — Grille.** Une vignette par image, états du tableau ; contour
+- [x] **AC-6 — Grille.** Une vignette par image, états du tableau ; contour
   orange sur l'image en cours de téléchargement seulement ; aucune vignette
   avant la fin de la résolution.
-- [ ] **AC-7 — Ajustement.** La grille tient dans sa colonne sans défiler ;
+- [x] **AC-7 — Ajustement.** La grille tient dans sa colonne sans défiler ;
   5 colonnes pour 19 images à 960 × 680 ; plus de colonnes pour un grand
   deck ; colonne droite masquée sous 200 de large.
-- [ ] **AC-8 — Périmètre.** Le web large et le mobile gardent leur écran En
+- [x] **AC-8 — Périmètre.** Le web large et le mobile gardent leur écran En
   cours (au titre de l'étape 1 près) ; « Annuler » annule comme avant.
-- [ ] **AC-9 — Qualité.** `dart format`, `flutter analyze` (aucune alerte
+- [x] **AC-9 — Qualité.** `dart format`, `flutter analyze` (aucune alerte
   nouvelle), `flutter test` (hors dette « Kill »), build macOS debug et build
   web ; garde-fou d'échelle étendu au nouvel écran ; captures E3 et E4,
   sombre et clair.
@@ -320,7 +320,9 @@ La maquette ne dessine que deux instants (téléchargement à 11 / 19, upscale �
 6. **Nom du modèle** : il n'apparaît plus pendant le run (la maquette retire
    le bandeau de résumé) ; il reste dans les Réglages.
 7. **Images upscalées** : relevées sur le disque, donc la grille peut
-   suivre le compteur avec une image de retard pendant un instant.
+   suivre le compteur avec une image de retard pendant un instant. Le moteur
+   traite les images dans l'ordre de leurs noms de fichier, pas dans celui
+   de la grille : les vignettes s'éclaircissent dans le désordre.
 
 ## Preuve du rouge (P3, 2026-12-09)
 
@@ -359,4 +361,66 @@ Error: The Dart compiler exited unexpectedly.
 
 ## Validation finale / preuves
 
-_À remplir en P6._
+Relevé le 2026-12-09 sur `ft/maquette-forge`, après `0ed6e3d` ([NEW]).
+
+```text
+$ dart format --output=none --set-exit-if-changed lib test tool
+Formatted 455 files (0 changed) in 2.25 seconds.
+
+$ flutter analyze
+134 issues found.      # 134 deprecated_member_use du SDK (import de
+                       # package:flutter/material.dart) : les 131 d'avant le
+                       # lot, plus un par fichier neuf (running_view.dart,
+                       # son test, le banc de captures) ; ni erreur ni alerte
+
+$ flutter test
+01:41 +1657 -1: Some tests failed.
+Failing: test/features/forge/data/process_upscale_runner_test.dart: AC-7 - Kill
+
+$ flutter test test/features/forge/domain/forge_run_images_test.dart \
+    test/features/forge/presentation/cubit/forge_run_progress_test.dart \
+    test/features/forge/presentation/running_view_test.dart \
+    test/features/forge/presentation/theme
+00:04 +99: All tests passed!
+
+$ flutter build macos --debug
+✓ Built build/macos/Build/Products/Debug/proxyforge.app
+
+$ flutter build web --no-web-resources-cdn --base-href /
+✓ Built build/web
+```
+
+« Kill » : dette connue (délai dépassé dans la suite complète, échoue aussi
+sur `main`), sans lien avec ce lot. La suite passe de 1 609 à 1 657 tests :
+les 48 de ce lot.
+
+**Essai du vrai moteur** (`upscayl-bin`, modèle `realesrgan-x4plus`, ×2,
+quatre images de `refs/maquette/agrandir-img`, dossier temporaire) : une
+sortie `.png` apparaît pour chaque image terminée, au moment où le moteur la
+compte ou juste avant ; quatre images, quatre sorties relevées une à une,
+code de sortie 0. C'est l'hypothèse sur laquelle repose `UpscaleImagesReady`.
+Le moteur a traité les images dans l'ordre de leurs noms de fichier.
+
+| AC | Preuve |
+|----|--------|
+| AC-1 | `running_view_test` AC-1 (deux tests) ; `mobile_formats_test`, `mobile_forge_page_test` |
+| AC-2 | `forge_run_images_test` AC-2 (trois tests) ; `forge_run_progress_test` |
+| AC-3 | `forge_run_images_test` AC-3 (deux tests) ; essai du vrai moteur |
+| AC-4 | `running_view_test` « compteur » (quatre tests purs, deux d'écran) ; `forge_run_progress_test` |
+| AC-5 | `running_view_test` « détail des étapes » (sept tests), « Cinq lignes de 38 », « en gras et en `prt` » |
+| AC-6 | `running_view_test` « vignettes » (quatre tests purs, trois d'écran) ; captures [E3](../../refs/maquette/qa/ft096/e3-telechargement-dark.png), [E4](../../refs/maquette/qa/ft096/e4-upscale-light.png) |
+| AC-7 | `running_view_test` « ajustement » (quatre tests purs, quatre d'écran) ; capture [100 images](../../refs/maquette/qa/ft096/cent-images-dark.png) |
+| AC-8 | `running_view_test` « Annuler annule », « Le web large garde son écran » ; `forge_run_progress_test` « legacy step details » ; `mobile_forge_page_test` |
+| AC-9 | relevé ci-dessus ; `forge_scale_guard_test` et `forge_tokens_guard_test` étendus ; six captures dans `refs/maquette/qa/ft096/` |
+
+Captures : rendu du moteur Flutter par le banc
+`tool/qa/ft096_en_cours_captures_test.dart` (960 × 680, sombre et clair),
+comparées à E3 et E4 de la maquette : mêmes marges, colonne de 420, compteur,
+barre, cinq lignes, grille de 5 colonnes, vignette en cours en orange (E3),
+vignettes atténuées sans contour (E4). La fenêtre macOS réelle n'a pas été
+capturée (pas de droit d'enregistrement d'écran pour l'agent) : le build
+debug se construit, un run réel reste à voir par Matéo.
+
+| Date | Verdict | Par | Réserves |
+|------|---------|-----|----------|
+| 2026-12-09 | **GO** (AC-1 à AC-9) | agent | Sept arbitrages du § « Arbitrages de l'agent » à valider par Matéo ; run réel dans la fenêtre non vu |
