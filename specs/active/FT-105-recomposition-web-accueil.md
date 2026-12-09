@@ -11,7 +11,7 @@ created: 2026-12-09
 updated: 2026-12-09
 started: 2026-12-09
 sdd_pipeline: proxyforge-sdd
-phase: P3
+phase: P5
 ---
 
 # FT-105 — Recomposition Forge, lot 8a : accueils web
@@ -118,7 +118,7 @@ Mesures prises sur la fenêtre de 1280 × 800 (sous la barre du navigateur).
 
 ### W1 à W3 — Accueil, decklist vide
 
-Colonne gauche : x = marge, largeur 552 au plus, 24 sous la barre,
+Colonne gauche : x = marge, largeur 600 au plus, 24 sous la barre,
 espacement 20.
 
 1. **Titre** (clé `webTitle`) : `display` 84, interligne 0,92, deux
@@ -150,7 +150,7 @@ espacement 20.
    Les numéros sont en mono `caption` `fg3`, la dernière phrase en `fg3`.
 
 **Mention** (clé `webMention`) : en bas à gauche, x = marge, 18 du bas,
-largeur 552 au plus, `caption` `fg3`, interligne 1,45, texte long
+largeur 600 au plus, `caption` `fg3`, interligne 1,45, texte long
 inchangé. Si la page défile, elle vient après le contenu.
 
 **Planche** (clé `webSheet`), à droite :
@@ -216,7 +216,7 @@ déborde.
 - Titre `display` `screen` (44), même découpe et même orange.
 - Accroche `body` `fg3`, même texte que l'ordinateur.
 - Carte decklist, filet `fg1` :
-  - champ de 118, mono `body`, interligne 1,7 ; indication « 1 Kambal,
+  - champ de 118, mono `caption`, interligne 1,7 ; indication « 1 Kambal,
     Profiteering Mayor (OTJ) 211 », « 4 Lightning Bolt (2ED) 162 », « … »,
     « Une carte par ligne. » ;
   - la même ligne d'état qu'à l'ordinateur, quand une decklist est là ;
@@ -341,8 +341,9 @@ plans. Écarts tolérés :
    maquette ne la dessine pas en W8.
 7. **Planche Silhouette réduite** pour tenir dans 800 de haut ; la maquette
    la laisse déborder.
-8. **Champ du téléphone en mono `body`** (14), au lieu des 13 de la
-   maquette, hors échelle.
+8. **Champ du téléphone en mono `caption`** (12), au lieu des 13 de la
+   maquette (hors échelle) : en 14, la première ligne d'exemple passe à la
+   ligne.
 9. **Barre à 48 de marge** au-delà de 900 px (28 sinon) ; FT-089 avait 40.
 
 ## Preuve du rouge (P3, 2026-12-09)
@@ -362,6 +363,17 @@ hors échelle, et `web_sheet.dart`, `web_strokes.dart` manquent).
 
 | Date | Écart | Raison |
 |---|---|---|
+| 2026-12-10 | Colonne gauche de 600 (et non 552), marge de 48 en plus ; mention de 600 | Le HTML est en `content-box` : `width:600px; padding-left:48px` donne 600 de contenu. À 552, le titre passait sur trois lignes. |
+| 2026-12-10 | Pied de la carte et liens du téléphone en `Wrap` (les actions passent dessous faute de place) | Débordement avec la police de test et sur les fenêtres étroites ; même rendu à 1280 et 390. |
+| 2026-12-10 | Nouvelle clé `webDecklistHeader` ; `MobileKeys.webStrokes`, `MobileKeys.webSheet`, `MobileKeys.webChooseFile` | Mesures et non-régressions des tests. |
+| 2026-12-10 | Les clés de `WebSheet` et `WebStrokes` sont posées sous `IgnorePointer` et `ExcludeSemantics` | Les tests cherchent ces exclusions parmi les ancêtres. |
+| 2026-12-10 | Aide de test : `hasSpan` teste aussi la racine ; le titre est lu par `Text.textSpan` | `visitChildren` ne visite pas la racine, qui porte la taille 84 (correction du test, pas du contrat). |
+| 2026-12-10 | `ForgePrimaryButton.flat` (32, marges 14, texte `body`) | Le « Forger » de 32 de la carte ; il n'existait qu'en 36 et 40. |
+| 2026-12-10 | Boutons du téléphone posés sur un fond `bg` | Les traits se voyaient à travers les boutons inertes. |
+| 2026-12-10 | Champ du téléphone en mono `caption` (arbitrage 8 mis à jour) | En 14, la première ligne d'exemple passait à la ligne. |
+| 2026-12-10 | Liste A du garde-fou des jetons : `web_home_view.dart`, `web_strokes.dart`, `mobile_home_screen.dart` ; `web_strokes.dart` retiré du garde-fou d'échelle (aucun texte) | Signature d'accueil (charte page 1). |
+| 2026-12-10 | Retirés : `web_showcase.dart`, `web_your_cards.dart`, `web_steps.dart`, `web_how_sheet.dart`, `web_hero.dart`, `web_card_tile.dart`, leur copy (`webReadyTitle`, `webGuarantees`, `webSteps`, `webDeliverables`, `webYourCards*`, `webTrail*`, `webCardsMeta`, `webMosaicEntries`, vitrine et décor téléphone) et leurs clés | Remplacés par `WebSheet` et la nouvelle composition. |
+| 2026-12-10 | Tests FT-089, FT-091 et FT-094 resynchronisés ; tests de la vitrine, de la mosaïque et de « Comment ça marche » supprimés (le rythme 500 / 120 ms est repris par FT-105) | Nouveau contrat. |
 
 ## Validation finale / preuves
 

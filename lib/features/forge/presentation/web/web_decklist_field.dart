@@ -6,8 +6,8 @@ import 'web_formats.dart';
 
 /// FT-089 : champ de la carte decklist web. Même synchronisation que
 /// `DecklistField` (le texte suit le Cubit sans perdre le curseur), sans
-/// bordure propre : la carte la porte. Mono 13 / 1,6, padding 12 × 16,
-/// indication sur 5 lignes.
+/// bordure propre : la carte la porte. FT-105 : mono `body` / 1,7, texte
+/// `fg1`, marges 12 × 14, indication sur 4 lignes.
 class WebDecklistField extends StatefulWidget {
   const WebDecklistField({
     super.key,
@@ -15,7 +15,14 @@ class WebDecklistField extends StatefulWidget {
     required this.height,
     required this.onChanged,
     this.focusNode,
+    this.hint = webDecklistPlaceholder,
+    this.compact = false,
   });
+
+  final String hint;
+
+  /// Téléphone : `caption`, pour que les lignes d'exemple tiennent.
+  final bool compact;
 
   final String text;
   final double height;
@@ -51,6 +58,17 @@ class _WebDecklistFieldState extends State<WebDecklistField> {
   @override
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
+    TextStyle mono(Color color) => widget.compact
+        ? ForgeText.mono(
+            ForgeSize.caption,
+            color: color,
+            height: ForgeSize.fieldLineHeight,
+          )
+        : ForgeText.mono(
+            ForgeSize.body,
+            color: color,
+            height: ForgeSize.fieldLineHeight,
+          );
     return SizedBox(
       height: widget.height,
       child: TextField(
@@ -60,18 +78,18 @@ class _WebDecklistFieldState extends State<WebDecklistField> {
         maxLines: null,
         expands: true,
         textAlignVertical: TextAlignVertical.top,
-        style: ForgeText.mono(13, color: c.fg2, height: 1.6),
+        style: mono(c.fg1),
         decoration: InputDecoration(
-          hintText: webDecklistPlaceholder,
-          hintMaxLines: 5,
-          hintStyle: ForgeText.mono(13, color: c.fg3, height: 1.6),
+          hintText: widget.hint,
+          hintMaxLines: 4,
+          hintStyle: mono(c.fg3),
           border: InputBorder.none,
           enabledBorder: InputBorder.none,
           focusedBorder: InputBorder.none,
           filled: false,
           isCollapsed: true,
           contentPadding: const EdgeInsets.symmetric(
-            horizontal: 16,
+            horizontal: 14,
             vertical: 12,
           ),
         ),

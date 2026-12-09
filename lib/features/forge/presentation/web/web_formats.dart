@@ -1,79 +1,46 @@
 import '../../domain/models/deck_entry.dart';
 import '../../domain/models/decklist_parse_result.dart';
 import '../../domain/models/print_settings.dart';
+import '../../domain/models/print_plan.dart';
 import '../../domain/print_planner.dart';
+import '../formats.dart' show cutLayoutLabel;
 
-// FT-089 : copie et fonctions pures de l'accueil web
-// (`refs/maquette/forge-7-web.dc.html`).
+// FT-089, FT-105 : copie et fonctions pures des accueils web
+// (`refs/maquette/forge-7-web.dc.html`, W1 à W4 et W8).
 
-const String webHeroTitle = 'Vos proxies Magic, prêts à imprimer.';
+/// FT-105 : le titre en deux couleurs (la fin en orange, signature).
+const String webHeroTitleLead = 'Vos proxies Magic, ';
+const String webHeroTitleAccent = 'prêts à imprimer.';
+const String webDecklistTitle = 'Decklist';
+const String webTryExampleShortLabel = 'Essayer un exemple';
+
+/// FT-105 : la ligne d'étapes de l'accueil vide (W1).
+const List<String> webStepsLine = [
+  '01',
+  'Collez votre decklist.',
+  '02',
+  'Choisissez les artworks.',
+  '03',
+  'Imprimez et découpez.',
+  'Gratuit, rien à installer, seul Scryfall est contacté.',
+];
 const String webHeroLine =
     'Collez votre decklist, récupérez un PDF prêt à imprimer et à découper.';
-const String webHeroLineMobile =
-    'Collez votre decklist, récupérez un PDF prêt à découper.';
-const String webReadyTitle = 'Votre decklist';
-const String webReadyLine =
-    'prête — choisissez les impressions ou forgez directement';
-const String webExampleReadyLine = 'exemple — prêt à essayer';
 const String webDropLead = 'ou déposez un ';
 const String webDropExt = '.txt';
 const String webChooseFileLabel = 'Choisir un fichier…';
 const String webDecklistPlaceholder =
-    '1 Kambal, Profiteering Mayor (OTJ) 211\n4 Lightning Bolt (2ED) 162\n…\n\n'
+    '1 Kambal, Profiteering Mayor (OTJ) 211\n4 Lightning Bolt (2ED) 162\n…\n'
     'Une carte par ligne : quantité, nom, (SET) et numéro.';
+const String webDecklistPlaceholderMobile =
+    '1 Kambal, Profiteering Mayor (OTJ) 211\n4 Lightning Bolt (2ED) 162\n…\n'
+    'Une carte par ligne.';
 const String webTryExampleLabel = 'Essayer avec un exemple';
 const String webExampleLoaded =
     'Exemple chargé — remplacez-le par votre decklist quand vous voulez.';
 const String webExampleLoadedMobile =
     'Exemple chargé — remplacez-le quand vous voulez.';
 const String webClearLabel = 'Effacer';
-const List<String> webGuarantees = [
-  'Gratuit, rien à installer',
-  'Vraies impressions Scryfall en HD, en français si vous voulez',
-  'Seul Scryfall est contacté',
-];
-const String webHowItWorksLabel = 'Comment ça marche';
-const String webHowStepsValue = '3 étapes';
-const List<(String, String)> webSteps = [
-  (
-    'Collez votre decklist',
-    'Une carte par ligne : quantité, nom, (SET) et numéro. Un fichier .txt '
-        'marche aussi.',
-  ),
-  (
-    'Choisissez les impressions',
-    'Toutes les versions Scryfall de chaque carte, en HD, en français si '
-        'vous voulez — ou vos propres designs.',
-  ),
-  (
-    'Imprimez et découpez',
-    'Un PDF A4 avec fond perdu et repères de coupe, recto-verso possible. '
-        'Les jetons sont ajoutés.',
-  ),
-];
-const String webDeliverablesTitle = 'CE QUE VOUS OBTENEZ';
-const List<String> webDeliverables = [
-  'Un PDF A4, 9 cartes par page, au format réel (63 × 88 mm).',
-  'Fond perdu et repères de coupe, pour le massicot ou un plotter '
-      '(silhouette).',
-  'Recto-verso possible, avec le dos de carte, retournement par le bord '
-      'court.',
-  'Les jetons de la decklist, détectés et ajoutés.',
-  'Les vraies impressions Scryfall, dans la langue choisie.',
-];
-const String webYourCardsTitle = 'Vos cartes';
-const String webYourCardsMobileTitle = 'VOS CARTES';
-const String webSeeAllLabel = 'Tout voir';
-const String webYourCardsNoteLead =
-    "Chaque carte arrive de Scryfall dans l'impression de votre decklist. "
-    "Pour en changer, ouvrez l'";
-const String webYourCardsNoteStrong = 'Aperçu des cartes';
-const String webYourCardsNoteTail = '.';
-const String webPreviewCardsLabel = 'Aperçu des cartes';
-const String webTrailPasted = 'Decklist collée';
-const String webTrailChoose = 'Choisir les impressions';
-const String webTrailOptional = '— facultatif';
-const String webTrailForge = 'Forger, imprimer, découper';
 const String webNoCardRecognized = 'Aucune carte reconnue';
 const String webMentionLong =
     'Proxies pour un usage personnel — jouer entre amis, tester un deck —, '
@@ -113,10 +80,6 @@ final WebShowcaseCard _tolvada = _cdn(
   'Invasion of Tolvada',
   'front/0/0/00255899-aaaf-46c6-8037-bd0e3c06250c.jpg?1783916950',
 );
-final WebShowcaseCard _brokenSky = _cdn(
-  'The Broken Sky',
-  'back/0/0/00255899-aaaf-46c6-8037-bd0e3c06250c.jpg?1783916950',
-);
 final WebShowcaseCard _skyclave = _cdn(
   'Skyclave Apparition',
   'front/b/8/b83cfbaa-7890-4f6f-878b-4edb45677371.jpg?1783929406',
@@ -151,15 +114,25 @@ final List<WebShowcaseCard> webShowcaseSheet = [
   _swamp,
 ];
 
-/// L'éventail : Skyclave, Swords, Kambal.
-final List<WebShowcaseCard> webShowcaseFan = [_skyclave, _swords, _kambal];
-final WebShowcaseCard webShowcaseFlipFront = _tolvada;
-final WebShowcaseCard webShowcaseFlipBack = _brokenSky;
-
-/// Décor de l'accueil téléphone : Swords, Kambal, Tolvada.
-final List<WebShowcaseCard> webShowcaseMobile = [_swords, _kambal, _tolvada];
-
 String _plural(int n, String one, String many) => n == 1 ? one : many;
+
+/// FT-105 : slug de la planche, « Massicot · A4 portrait · 3 × 3 » (rangées
+/// × colonnes) ; une feuille coupée en deux : « 2 × (2 × 4) ».
+String webSheetSlug(PrintSettings print) {
+  final g = PrintPlanner.grid(
+    print.paper,
+    print.bleed,
+    layout: print.cutLayout,
+  );
+  final orientation = g.orientation == PageOrientation.portrait
+      ? 'portrait'
+      : 'paysage';
+  final grid = g.split == SheetSplit.none
+      ? '${g.rows} × ${g.columns}'
+      : '2 × (${g.blockRows} × ${g.blockColumns})';
+  return '${cutLayoutLabel(print.cutLayout)} · ${print.paper.label} '
+      '$orientation · $grid';
+}
 
 /// « 8 lignes, 25 cartes reconnues » ; « Aucune carte reconnue ».
 String webCountLine(DecklistParseResult result) {
@@ -168,21 +141,6 @@ String webCountLine(DecklistParseResult result) {
   final cards = result.entries.fold(0, (sum, e) => sum + e.qty);
   return '$lines ${_plural(lines, 'ligne', 'lignes')}, '
       '$cards ${_plural(cards, 'carte reconnue', 'cartes reconnues')}';
-}
-
-/// « 71 cartes » ; avec [pages], « 71 cartes · 8 pages A4 » (estimation des
-/// rectos de la decklist). « 0 carte », sans pages.
-String webCardsMeta(int cards, PrintSettings print, {required bool pages}) {
-  final head = '$cards ${_plural(cards, 'carte', 'cartes')}';
-  if (!pages || cards == 0) return cards == 0 ? '0 carte' : head;
-  final grid = PrintPlanner.grid(
-    print.paper,
-    print.bleed,
-    layout: print.cutLayout,
-  );
-  final count = (cards / grid.perPage).ceil();
-  return '$head · $count ${_plural(count, 'page', 'pages')} '
-      '${print.paper.label}';
 }
 
 /// `https://api.scryfall.com/cards/<set>/<numéro>[/<lang>]?format=image&version=normal[&face=back]`.
@@ -209,39 +167,4 @@ Uri? webEntryImageUrl(DeckEntry entry) {
   final number = entry.number;
   if (set == null || number == null) return null;
   return webCardImageUrl(set, number, lang: entry.lang?.code);
-}
-
-String _mosaicKey(DeckEntry e) {
-  final lang = e.lang?.code ?? '';
-  final set = e.setCode;
-  final number = e.number;
-  if (set != null && number != null) return 'p:$set/$number/$lang';
-  return 'n:${e.name.toLowerCase()}/$lang';
-}
-
-/// Au plus [max] entrées, dans l'ordre de la decklist, doublons fusionnés
-/// (quantités additionnées, nom de la première ligne).
-List<DeckEntry> webMosaicEntries(DecklistParseResult result, int max) {
-  final merged = <String, DeckEntry>{};
-  for (final e in result.entries) {
-    final key = _mosaicKey(e);
-    final first = merged[key];
-    if (first == null) {
-      merged[key] = e;
-    } else {
-      merged[key] = DeckEntry(
-        qty: first.qty + e.qty,
-        name: first.name,
-        setCode: first.setCode,
-        number: first.number,
-        section: first.section,
-        back: first.back,
-        design: first.design,
-        designId: first.designId,
-        lang: first.lang,
-        resolvedLang: first.resolvedLang,
-      );
-    }
-  }
-  return merged.values.take(max).toList();
 }

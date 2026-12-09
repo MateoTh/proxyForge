@@ -9,7 +9,9 @@ import '../widgets/forge_buttons.dart';
 
 /// FT-089 : barre de l'app web (≥ 720 px, toutes les phases), à la place de
 /// `BrandBar` : marque à gauche, « Réglages » à droite (FT-094 : plus de
-/// « Comment ça marche »).
+/// « Comment ça marche »). FT-105 : 64 de haut, transparente (les traits de
+/// l'accueil passent dessous), logo 28 et « proxyforge » en `title` gras ;
+/// « Réglages » garde un fond `bg`.
 class WebAppBar extends StatelessWidget {
   const WebAppBar({
     super.key = ForgeKeys.webAppBar,
@@ -17,42 +19,43 @@ class WebAppBar extends StatelessWidget {
     required this.onSettings,
   });
 
-  static const double height = 60;
+  static const double height = 64;
 
   final double padX;
 
   /// `null` → désactivé (run, vue grande carte, cadrage).
   final VoidCallback? onSettings;
 
-  /// Marges de la page : 40 au-delà de 900 px de large, sinon 28.
-  static double padFor(double width) => width > 900 ? 40 : 28;
+  /// Marges de la page : 48 au-delà de 900 px de large, sinon 28.
+  static double padFor(double width) => width > 900 ? 48 : 28;
 
   @override
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
     return Container(
       height: height,
-      color: c.bg,
       padding: EdgeInsets.symmetric(horizontal: padX),
       child: Row(
         children: [
-          const ProxyforgeMark(size: 24),
+          const ProxyforgeMark(size: 28),
           const SizedBox(width: 10),
           Text(
             'proxyforge',
             style: ForgeText.ui(
-              17,
+              ForgeSize.title,
               color: c.fg1,
               weight: FontWeight.w700,
-            ).copyWith(letterSpacing: -0.02 * 17),
+            ).copyWith(letterSpacing: -0.01 * ForgeSize.title),
           ),
           const Spacer(),
-          ForgeSecondaryButton(
-            key: ForgeKeys.webSettings,
-            label: 'Réglages',
-            icon: ForgeIcons.gear,
-            height: 32,
-            onPressed: onSettings,
+          ColoredBox(
+            color: c.bg,
+            child: ForgeSecondaryButton.flat(
+              key: ForgeKeys.webSettings,
+              label: 'Réglages',
+              icon: ForgeIcons.gear,
+              onPressed: onSettings,
+            ),
           ),
         ],
       ),

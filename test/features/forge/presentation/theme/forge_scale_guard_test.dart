@@ -11,7 +11,6 @@ const _recomposed = [
   'lib/features/forge/presentation/web/web_app_bar.dart',
   'lib/features/forge/presentation/web/web_home_view.dart',
   'lib/features/forge/presentation/web/web_sheet.dart',
-  'lib/features/forge/presentation/web/web_strokes.dart',
   'lib/features/forge/presentation/web/web_decklist_field.dart',
   'lib/features/forge/presentation/web/web_mention.dart',
   'lib/features/forge/presentation/mobile/screens/mobile_home_screen.dart',

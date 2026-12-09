@@ -22,10 +22,7 @@ import 'package:proxyforge/features/forge/presentation/forge_page.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_colors.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_theme.dart';
 import 'package:proxyforge/features/forge/presentation/web/web_app_bar.dart';
-import 'package:proxyforge/features/forge/presentation/web/web_card_tile.dart';
 import 'package:proxyforge/features/forge/presentation/web/web_formats.dart';
-import 'package:proxyforge/features/forge/presentation/web/web_showcase.dart';
-import 'package:proxyforge/features/forge/presentation/web/web_your_cards.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/brand.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/card_tile.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/drop_zone.dart';
@@ -154,7 +151,7 @@ void main() {
         final bar = find.byType(WebAppBar);
         expect(bar, findsOneWidget);
         expect(
-          find.descendant(of: bar, matching: find.text(webHowItWorksLabel)),
+          find.descendant(of: bar, matching: find.text('Comment ça marche')),
           findsNothing,
         );
         expect(
@@ -344,28 +341,21 @@ void main() {
     testWidgets('AC-2 - The blocks of the first visit', (tester) async {
       final home = await pumpHome(tester);
 
-      expect(find.text(webHeroTitle), findsOneWidget);
+      // FT-105 : titre en deux couleurs, planche, ligne d'étapes.
+      expect(find.byKey(ForgeKeys.webTitle), findsOneWidget);
       expect(find.text(webHeroLine), findsOneWidget);
       expect(decklistCard(), findsOneWidget);
       expect(find.byKey(ForgeKeys.decklistField), findsOneWidget);
       expect(find.byKey(ForgeKeys.webChooseFile), findsOneWidget);
       expect(find.text(webChooseFileLabel), findsOneWidget);
       expect(find.byKey(ForgeKeys.webTryExample), findsOneWidget);
-      for (final g in webGuarantees) {
-        expect(find.text(g), findsOneWidget, reason: g);
-      }
-      expect(find.byKey(ForgeKeys.webShowcase), findsOneWidget);
+      expect(find.byKey(ForgeKeys.webSheet), findsOneWidget);
       expect(find.byKey(ForgeKeys.webSteps), findsOneWidget);
-      for (final (title, _) in webSteps) {
-        expect(find.text(title), findsOneWidget, reason: title);
-      }
       expect(find.byKey(ForgeKeys.webMention), findsOneWidget);
       expect(find.text(webMentionLong), findsOneWidget);
 
       expect(find.byType(DropZone), findsNothing);
       expect(find.byType(OrDivider), findsNothing);
-      expect(find.byKey(ForgeKeys.webYourCards), findsNothing);
-      expect(find.byKey(ForgeKeys.webStepTrail), findsNothing);
 
       final preview = find.byKey(ForgeKeys.previewButton);
       final forge = find.byKey(ForgeKeys.forgeButton);
@@ -428,45 +418,6 @@ void main() {
       }
     });
 
-    testWidgets('AC-2 - Two columns from 1080 px, one below', (tester) async {
-      await pumpHome(tester, size: const Size(1080, 800));
-      var card = tester.getRect(decklistCard());
-      var showcase = rectOf(tester, ForgeKeys.webShowcase);
-      expect(showcase.left, greaterThan(card.right));
-      expect(showcase.top, lessThan(card.bottom));
-
-      await pumpHome(tester, size: const Size(1079, 800));
-      card = tester.getRect(decklistCard());
-      showcase = rectOf(tester, ForgeKeys.webShowcase);
-      expect(showcase.top, greaterThan(card.bottom));
-    });
-
-    testWidgets('AC-2 - Steps go 3, or 2 then 1', (tester) async {
-      Iterable<Rect> stepRects() => webSteps.map(
-        (s) => tester.getRect(
-          find.ancestor(
-            of: find.text(s.$1, skipOffstage: false),
-            matching: find.byKey(ForgeKeys.webStepCard, skipOffstage: false),
-          ),
-        ),
-      );
-
-      await pumpHome(tester, size: const Size(1280, 800));
-      var rects = stepRects().toList();
-      expect(rects.map((r) => r.top).toSet(), hasLength(1));
-      expect(rects[0].width, moreOrLessEquals(rects[2].width, epsilon: 1));
-
-      await pumpHome(tester, size: const Size(720, 800));
-      rects = stepRects().toList();
-      expect(rects[0].top, moreOrLessEquals(rects[1].top, epsilon: 0.5));
-      expect(rects[2].top, greaterThan(rects[0].bottom));
-      expect(
-        rects[2].width,
-        moreOrLessEquals(rects[1].right - rects[0].left, epsilon: 1),
-        reason: 'la troisième s\'étire sur toute la rangée',
-      );
-    });
-
     testWidgets('AC-2 - « Choisir un fichier… » picks a file', (tester) async {
       final home = await pumpHome(tester);
       when(() => home.h.decklistPicker.pick()).thenAnswer(
@@ -517,8 +468,9 @@ void main() {
       await tester.enterText(field, '1');
       await tester.pump();
 
-      expect(find.text(webHeroTitle), findsNothing, reason: 'accroche repliée');
-      expect(find.text(webReadyTitle), findsOneWidget);
+      // FT-105 : la ligne d'étapes part, la ligne d'état arrive.
+      expect(find.byKey(ForgeKeys.webSteps), findsNothing);
+      expect(find.byKey(ForgeKeys.webCountLine), findsOneWidget);
       expect(
         tester.state<EditableTextState>(field),
         same(editable),
@@ -528,116 +480,19 @@ void main() {
     });
   });
 
-  group('FT-089 AC-3 — vitrine', () {
-    testWidgets(
-      'AC-3 - Images come from the injected thumbnails, at fixed URLs',
-      (tester) async {
-        final home = await pumpHome(tester);
-
-        final asked = home.thumbs.urls.toSet();
-        final expected = {
-          for (final c in [
-            ...webShowcaseSheet,
-            ...webShowcaseFan,
-            webShowcaseFlipFront,
-            webShowcaseFlipBack,
-          ])
-            c.image,
-        };
-        expect(asked, containsAll(expected));
-        expect(
-          home.thumbs.urls.where((u) => u.host == 'api.scryfall.com'),
-          isEmpty,
-        );
-      },
-    );
-
-    testWidgets('AC-3 - A failing image keeps the drawn tile', (tester) async {
-      await pumpHome(tester, thumbs: ThumbLog(fail: true));
-      await tester.pump();
-      await tester.pump();
-
-      expect(tester.takeException(), isNull);
-      expect(
-        find.descendant(
-          of: find.byKey(ForgeKeys.webShowcase),
-          matching: find.text('Skyclave Apparition'),
-        ),
-        findsWidgets,
-      );
-    });
-
-    testWidgets('AC-3 - The showcase is excluded from semantics', (
-      tester,
-    ) async {
-      final handle = tester.ensureSemantics();
-      await pumpHome(tester);
-
-      expect(find.bySemanticsLabel('Skyclave Apparition'), findsNothing);
-      expect(
-        find.bySemanticsLabel('A4 · fond perdu · repères de coupe'),
-        findsNothing,
-      );
-      expect(
-        find.descendant(
-          of: find.byKey(ForgeKeys.webShowcase),
-          matching: find.byType(ExcludeSemantics),
-        ),
-        findsWidgets,
-      );
-      handle.dispose();
-    });
-
-    testWidgets('AC-3 - Animations run, and stop when disabled', (
-      tester,
-    ) async {
-      await pumpHome(tester, animations: true);
-      await tester.pump(const Duration(milliseconds: 450));
-      expect(
-        tester.widget<WebShowcase>(find.byType(WebShowcase)).animate,
-        isTrue,
-      );
-      expect(tester.hasRunningAnimations, isTrue);
-      // La boucle du retournement tourne toujours après la montée.
-      await tester.pump(const Duration(seconds: 3));
-      expect(tester.hasRunningAnimations, isTrue);
-
-      await pumpHome(tester);
-      await tester.pumpAndSettle();
-      expect(tester.hasRunningAnimations, isFalse);
-      expect(
-        tester.widget<WebShowcase>(find.byType(WebShowcase)).animate,
-        isFalse,
-      );
-      // Tolvada au recto : le verso n'est pas peint.
-      expect(
-        find.descendant(
-          of: find.byType(WebShowcase),
-          matching: find.text(webShowcaseFlipBack.name),
-        ),
-        findsNothing,
-      );
-    });
-  });
-
   group('FT-089 AC-4 / AC-5 — decklist collée, exemple (A3, A4)', () {
-    testWidgets('AC-4 - A pasted decklist folds the hero', (tester) async {
+    testWidgets('AC-4 - A pasted decklist keeps the hero, count line', (
+      tester,
+    ) async {
       await pumpHome(tester, text: '1 Sol Ring (C21) 263');
 
-      expect(find.text(webReadyTitle), findsOneWidget);
-      expect(find.text(webReadyLine), findsOneWidget);
-      expect(find.text(webHeroTitle), findsNothing);
-      expect(find.text(webHeroLine), findsNothing);
+      // FT-105 : le titre reste ; plus de « Votre decklist ».
+      expect(find.byKey(ForgeKeys.webTitle), findsOneWidget);
       expect(find.text('1 ligne, 1 carte reconnue'), findsOneWidget);
       expect(find.byKey(ForgeKeys.webCountLine), findsOneWidget);
-      expect(find.byKey(ForgeKeys.webTryExample), findsNothing);
-      expect(find.byKey(ForgeKeys.webChooseFile), findsNothing);
-      expect(find.byKey(ForgeKeys.webShowcase), findsNothing);
-      for (final g in webGuarantees) {
-        expect(find.text(g), findsNothing);
-      }
-      expect(find.byKey(ForgeKeys.webYourCards), findsOneWidget);
-      expect(find.byKey(ForgeKeys.webStepTrail), findsOneWidget);
+      expect(find.byKey(ForgeKeys.webTryExample), findsOneWidget);
+      expect(find.byKey(ForgeKeys.webChooseFile), findsOneWidget);
+      expect(find.byKey(ForgeKeys.webSheet), findsOneWidget);
       expect(find.byKey(ForgeKeys.webSteps), findsNothing);
       expect(find.byKey(ForgeKeys.webMention), findsOneWidget);
       expect(
@@ -667,141 +522,13 @@ void main() {
       final home = await pumpHome(tester, text: 'bonjour');
 
       expect(find.text(webNoCardRecognized), findsOneWidget);
-      expect(find.text(webReadyLine), findsNothing);
-      expect(find.text(webReadyTitle), findsOneWidget);
 
-      for (final key in [
-        ForgeKeys.previewButton,
-        ForgeKeys.forgeButton,
-        ForgeKeys.webSeeAll,
-      ]) {
+      for (final key in [ForgeKeys.previewButton, ForgeKeys.forgeButton]) {
         await tester.tap(find.byKey(key), warnIfMissed: false);
         await tester.pump();
       }
       expect(home.cubit.state.phase, ForgePhase.idle);
       expect(home.h.pipeline.runs, 0);
-      expect(find.text('0 carte'), findsOneWidget);
-    });
-
-    testWidgets('AC-4 - « Tout voir » opens the preview', (tester) async {
-      final home = await pumpHome(tester, text: '1 Sol Ring (C21) 263');
-      await tester.tap(find.byKey(ForgeKeys.webSeeAll));
-      await tester.pump();
-      expect(home.cubit.state.phase, ForgePhase.preview);
-    });
-
-    testWidgets('AC-4 - The mosaic waits 500 ms after typing', (tester) async {
-      final home = await pumpHome(tester, text: '1 Sol Ring (C21) 263');
-      await tester.pump(const Duration(seconds: 1));
-      Finder tiles() => find.descendant(
-        of: find.byKey(ForgeKeys.webYourCards),
-        matching: find.byType(WebCardTile),
-      );
-      expect(tiles(), findsOneWidget);
-
-      home.cubit.pasteText('1 Sol Ring (C21) 263\n1 Arcane Signet (C20) 237');
-      await tester.pump(Duration.zero);
-      await tester.pump(const Duration(milliseconds: 400));
-      expect(tiles(), findsOneWidget);
-
-      await tester.pump(const Duration(milliseconds: 100));
-      expect(tiles(), findsNWidgets(2));
-      expect(WebYourCards.debounce, const Duration(milliseconds: 500));
-    });
-
-    testWidgets('AC-4 - Tiles ask for their image 120 ms apart', (
-      tester,
-    ) async {
-      final home = await pumpHome(tester);
-      home.thumbs.urls.clear();
-
-      home.cubit.pasteText(webExampleDecklist);
-      await tester.pump(Duration.zero);
-      List<Uri> asked() => home.thumbs.urls
-          .where((u) => u.host == 'api.scryfall.com')
-          .toSet()
-          .toList();
-      expect(asked(), hasLength(1));
-
-      await tester.pump(const Duration(milliseconds: 360));
-      expect(asked(), hasLength(4));
-
-      await tester.pump(const Duration(milliseconds: 480));
-      expect(asked(), hasLength(8));
-      expect(WebYourCards.stagger, const Duration(milliseconds: 120));
-    });
-
-    testWidgets('AC-4 - A tile still loading shows the shimmer background', (
-      tester,
-    ) async {
-      await pumpHome(
-        tester,
-        text: '1 Sol Ring (C21) 263',
-        thumbs: ThumbLog(pending: true),
-      );
-      await tester.pump(const Duration(seconds: 1));
-      final tile = find.descendant(
-        of: find.byKey(ForgeKeys.webYourCards),
-        matching: find.byType(WebCardTile),
-      );
-      expect(tile, findsOneWidget);
-      // Fond `hl` (animations coupées : sans reflet), pas le fond dessiné.
-      expect(
-        find.descendant(of: tile, matching: find.text('Sol Ring')),
-        findsNothing,
-      );
-    });
-
-    testWidgets('AC-4 - A name-only line asks for no image', (tester) async {
-      final home = await pumpHome(tester, text: '1 Lightning Bolt');
-      await tester.pump(const Duration(seconds: 1));
-
-      expect(
-        find.descendant(
-          of: find.byKey(ForgeKeys.webYourCards),
-          matching: find.text('Lightning Bolt'),
-        ),
-        findsOneWidget,
-      );
-      expect(
-        home.thumbs.urls.where((u) => u.host == 'api.scryfall.com'),
-        isEmpty,
-      );
-    });
-
-    testWidgets('AC-4 - Quantity badge', (tester) async {
-      await pumpHome(tester, text: '4 Lightning Bolt (2ED) 162');
-      await tester.pump(const Duration(seconds: 1));
-      expect(
-        find.descendant(
-          of: find.byKey(ForgeKeys.webYourCards),
-          matching: find.text('×4'),
-        ),
-        findsOneWidget,
-      );
-      expect(find.text('4 cartes · 1 page A4'), findsOneWidget);
-    });
-
-    testWidgets('AC-4 - No shimmer when animations are disabled', (
-      tester,
-    ) async {
-      await pumpHome(tester, text: webExampleDecklist);
-      await tester.pumpAndSettle();
-      expect(tester.hasRunningAnimations, isFalse);
-    });
-
-    testWidgets('AC-4 - The mosaic timers are cancelled on dispose', (
-      tester,
-    ) async {
-      final home = await pumpHome(tester, text: '1 Sol Ring (C21) 263');
-      home.cubit.pasteText('1 Sol Ring (C21) 263\n1 Plains (OTJ) 272');
-      await tester.pump(Duration.zero);
-      await tester.pump(const Duration(milliseconds: 100));
-
-      // Le délai de 500 ms et la cadence de 120 ms sont en cours. On démonte
-      // sans avancer le temps : une minuterie non annulée au `dispose` ferait
-      // échouer le test (« A Timer is still pending »).
-      await tester.pumpWidget(const SizedBox());
     });
 
     testWidgets('AC-4 - A file-loaded decklist is a ready decklist', (
@@ -817,9 +544,8 @@ void main() {
         ),
       );
 
-      expect(find.text(webReadyTitle), findsOneWidget);
       expect(find.text('1 ligne, 1 carte reconnue'), findsOneWidget);
-      expect(find.byKey(ForgeKeys.webYourCards), findsOneWidget);
+      expect(find.byKey(ForgeKeys.webSheet), findsOneWidget);
     });
 
     testWidgets('AC-5 - « Essayer avec un exemple » loads the example', (
@@ -834,17 +560,9 @@ void main() {
       expect(home.cubit.state.input.text, webExampleDecklist);
       expect(find.byKey(ForgeKeys.webExampleStrip), findsOneWidget);
       expect(find.text(webExampleLoaded), findsOneWidget);
-      expect(find.text('8 lignes, 25 cartes reconnues'), findsOneWidget);
-      expect(find.text(webExampleReadyLine), findsOneWidget);
-      expect(find.text(webReadyLine), findsNothing);
-      expect(find.text('25 cartes · 3 pages A4'), findsOneWidget);
-      final tiles = find.descendant(
-        of: find.byKey(ForgeKeys.webYourCards),
-        matching: find.byType(WebCardTile),
-      );
-      expect(tiles, findsNWidgets(8));
-      expect(find.text('×11'), findsOneWidget);
-      expect(find.text('×8'), findsOneWidget);
+      // FT-105 : la ligne de l'exemple remplace le compte.
+      expect(find.byKey(ForgeKeys.webCountLine), findsNothing);
+      expect(find.byKey(ForgeKeys.webSheet), findsOneWidget);
     });
 
     testWidgets('AC-5 - Editing the example hides the strip', (tester) async {
@@ -855,7 +573,7 @@ void main() {
       await tester.pump(Duration.zero);
 
       expect(find.byKey(ForgeKeys.webExampleStrip), findsNothing);
-      expect(find.text(webReadyLine), findsOneWidget);
+      expect(find.byKey(ForgeKeys.webCountLine), findsOneWidget);
     });
 
     testWidgets('AC-5 - « Effacer » brings back the first visit', (
@@ -867,8 +585,7 @@ void main() {
       await tester.pump();
 
       expect(home.cubit.state.input, isA<NoDecklist>());
-      expect(find.text(webHeroTitle), findsOneWidget);
-      expect(find.byKey(ForgeKeys.webShowcase), findsOneWidget);
+      expect(find.byKey(ForgeKeys.webSteps), findsOneWidget);
     });
   });
 
@@ -899,8 +616,9 @@ void main() {
     expect(t(Uri.parse('https://x/y.jpg')), isA<MemoryImage>());
   });
 
-  // FT-091 AC-5 : la carte decklist remplie est à l'encre (bordure fg1 de
-  // 2 px, sans anneau) ; le bandeau d'exemple passe de prbg / prt à sf2 / fg1.
+  // FT-091 AC-5, FT-105 : la carte decklist est à l'encre dans tous les
+  // états (filet fg1 de 1 px, sans anneau) ; la ligne de l'exemple n'a pas
+  // d'orange.
   group('FT-091 AC-5 — carte decklist remplie', () {
     testWidgets('AC-5 - The filled decklist card is framed in ink', (
       tester,
@@ -920,14 +638,11 @@ void main() {
       final border = card.border! as Border;
       expect(border.isUniform, isTrue);
       expect(border.top.color, c.fg1);
-      expect(border.top.width, 2);
+      expect(border.top.width, 1);
       expect(card.boxShadow ?? const <BoxShadow>[], isEmpty);
       expect(card.borderRadius ?? BorderRadius.zero, BorderRadius.zero);
 
       final strip = find.byKey(ForgeKeys.webExampleStrip);
-      final stripBox =
-          tester.widget<Container>(strip).decoration! as BoxDecoration;
-      expect(stripBox.color, c.sf2);
       final accent = {c.pr, c.prt, c.prbg};
       for (final icon in tester.widgetList<Icon>(
         find.descendant(of: strip, matching: find.byType(Icon)),

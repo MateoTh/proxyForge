@@ -29,6 +29,16 @@ class ForgePrimaryButton extends StatelessWidget {
        horizontalPadding = 20,
        _screen = true;
 
+  /// FT-105 : contrôle de 32 de la charte (carte decklist web), marges 14.
+  const ForgePrimaryButton.flat({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.icon,
+  }) : height = 32,
+       horizontalPadding = 14,
+       _screen = true;
+
   final bool _screen;
 
   final String label;

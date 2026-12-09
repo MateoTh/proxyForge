@@ -199,11 +199,14 @@ abstract final class ForgeKeys {
   static const webExampleStrip = Key('forge.web.exampleStrip');
   static const webClearExample = Key('forge.web.clearExample');
   static const webCountLine = Key('forge.web.countLine');
-  static const webShowcase = Key('forge.web.showcase');
-  static const webYourCards = Key('forge.web.yourCards');
-  static const webSeeAll = Key('forge.web.seeAll');
   static const webSteps = Key('forge.web.steps');
-  static const webStepCard = Key('forge.web.stepCard');
-  static const webStepTrail = Key('forge.web.stepTrail');
   static const webMention = Key('forge.web.mention');
+
+  // FT-105 : accueils web recomposés.
+  static const webTitle = Key('forge.web.title');
+  static const webStrokes = Key('forge.web.strokes');
+  static const webSheet = Key('forge.web.sheet');
+  static const webSheetSlug = Key('forge.web.sheetSlug');
+  static Key webSheetCell(int i) => Key('forge.web.sheetCell.$i');
+  static const webDecklistHeader = Key('forge.web.decklistHeader');
 }

@@ -141,15 +141,15 @@ abstract final class MobileKeys {
   static Key backChoice(CardKey key) => Key('mobile.backSheet.${key.value}');
 
   // FT-089 : accueil sur le web étroit.
-  static const webHero = Key('mobile.web.hero');
   static const webHeroTitle = Key('mobile.web.heroTitle');
   static const webTryExample = Key('mobile.web.tryExample');
   static const webExampleStrip = Key('mobile.web.exampleStrip');
   static const webClearExample = Key('mobile.web.clearExample');
-  static const webHowRow = Key('mobile.web.howRow');
-  static const webHowSheet = Key('mobile.web.howSheet');
-  static const webHowSheetTry = Key('mobile.web.howSheetTry');
-  static const webThumbs = Key('mobile.web.thumbs');
   static const webCountLine = Key('mobile.web.countLine');
   static const webMention = Key('mobile.web.mention');
+
+  // FT-105 : accueil web sur téléphone recomposé.
+  static const webSheet = Key('mobile.web.sheet');
+  static const webChooseFile = Key('mobile.web.chooseFile');
+  static const webStrokes = Key('mobile.web.strokes');
 }

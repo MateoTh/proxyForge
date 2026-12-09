@@ -1,0 +1,275 @@
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+
+import '../../domain/decklist_parser.dart';
+import '../../domain/models/deck_entry.dart';
+import '../../domain/models/print_settings.dart';
+import '../../domain/print_planner.dart';
+import '../forge_keys.dart';
+import '../theme/forge_colors.dart';
+import '../theme/forge_text.dart';
+import '../widgets/card_tile.dart';
+import '../widgets/sheet_view.dart';
+import 'web_formats.dart';
+
+/// La planche de l'accueil web (FT-105, W1 à W4 et W8) : une vraie page du
+/// PDF dans le format de découpe en cours, slug au-dessus. Vide ou avec
+/// l'exemple, elle montre les cartes de `webShowcaseSheet` (CDN) ; sinon les
+/// cartes de la decklist, quantités dépliées, une page au plus.
+///
+/// Rythme des requêtes vers `api.scryfall.com` (FT-089) :
+/// - la planche suit le texte [debounce] après la dernière modification ;
+///   une decklist qui apparaît sur un champ vide est prise aussitôt ;
+/// - les cellules demandent leur image l'une après l'autre, à [stagger]
+///   d'intervalle ; une URL déjà demandée est servie par le cache ;
+/// - une ligne sans extension ne demande rien (place au nom de la carte).
+class WebSheet extends StatefulWidget {
+  const WebSheet({
+    super.key,
+    this.sheetKey = ForgeKeys.webSheet,
+    required this.text,
+    required this.print,
+    required this.thumbnailImage,
+    required this.maxWidth,
+    required this.maxHeight,
+    this.slug = true,
+  });
+
+  /// Clé de la colonne (slug et feuille), sous `ExcludeSemantics`.
+  final Key sheetKey;
+
+  final String text;
+  final PrintSettings print;
+  final ThumbnailImage thumbnailImage;
+
+  /// Place de la feuille (sans le slug).
+  final double maxWidth;
+  final double maxHeight;
+
+  /// Téléphone : la feuille seule, sans slug.
+  final bool slug;
+
+  /// Échelle de la maquette : 380 px pour les 210 mm d'un A4 portrait.
+  static const double maxScale = 380 / 210;
+
+  /// Slug et espacement au-dessus de la feuille.
+  static const double slugRoom = 17 + 10;
+
+  static const Duration debounce = Duration(milliseconds: 500);
+  static const Duration stagger = Duration(milliseconds: 120);
+
+  @override
+  State<WebSheet> createState() => _WebSheetState();
+}
+
+/// Une cellule : le nom (place dessinée) et son image, s'il y en a une.
+typedef _Cell = ({String name, Uri? image, bool paced});
+
+class _WebSheetState extends State<WebSheet> {
+  static const _parser = DecklistParser();
+
+  late String _shown = widget.text;
+  List<_Cell> _cells = const [];
+  final Set<Uri> _allowed = {};
+  Timer? _debounce;
+  Timer? _stagger;
+
+  int get _perPage => PrintPlanner.grid(
+    widget.print.paper,
+    widget.print.bleed,
+    layout: widget.print.cutLayout,
+  ).perPage;
+
+  @override
+  void initState() {
+    super.initState();
+    _apply();
+  }
+
+  @override
+  void didUpdateWidget(WebSheet old) {
+    super.didUpdateWidget(old);
+    if (widget.print != old.print) _apply();
+    if (widget.text != old.text) {
+      _debounce?.cancel();
+      if (old.text.trim().isEmpty) {
+        _shown = widget.text;
+        _apply();
+      } else {
+        _debounce = Timer(WebSheet.debounce, () {
+          if (!mounted) return;
+          setState(() {
+            _shown = widget.text;
+            _apply();
+          });
+        });
+      }
+    }
+  }
+
+  void _apply() {
+    final n = _perPage;
+    final text = _shown.trim();
+    final entries = text.isEmpty || _shown == webExampleDecklist
+        ? const <DeckEntry>[]
+        : _parser.parse(_shown).entries;
+    if (entries.isEmpty) {
+      _cells = [
+        for (var i = 0; i < n; i++)
+          (
+            name: webShowcaseSheet[i % webShowcaseSheet.length].name,
+            image: webShowcaseSheet[i % webShowcaseSheet.length].image,
+            paced: false,
+          ),
+      ];
+      return;
+    }
+    _cells = [
+      for (final e in entries)
+        for (var q = 0; q < e.qty; q++)
+          (name: e.name, image: webEntryImageUrl(e), paced: true),
+    ].take(n).toList();
+    // Une minuterie en cours tient le rythme : la prochaine URL attend son
+    // tour, même si la decklist vient de changer.
+    if (_stagger?.isActive ?? false) return;
+    if (!_grantNext()) return;
+    _stagger = Timer.periodic(WebSheet.stagger, (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+      setState(() {
+        if (!_grantNext()) timer.cancel();
+      });
+    });
+  }
+
+  /// Accorde la prochaine URL pas encore demandée ; faux s'il n'y en a plus.
+  bool _grantNext() {
+    for (final cell in _cells) {
+      final url = cell.image;
+      if (cell.paced && url != null && _allowed.add(url)) return true;
+    }
+    return false;
+  }
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _stagger?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ForgeColors.of(context);
+    final print = widget.print;
+    final grid = PrintPlanner.grid(
+      print.paper,
+      print.bleed,
+      layout: print.cutLayout,
+    );
+    final k = math.min(
+      WebSheet.maxScale,
+      math.min(
+        widget.maxWidth / grid.pageWidth,
+        widget.maxHeight / grid.pageHeight,
+      ),
+    );
+    final size = Size(grid.pageWidth * k, grid.pageHeight * k);
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+
+    Widget cell(int i, _Cell cell, Rect rect) {
+      final url = cell.image;
+      final allowed = url != null && (!cell.paced || _allowed.contains(url));
+      final drawn = ColoredBox(
+        color: c.sf2,
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Text(
+              cell.name,
+              textAlign: TextAlign.center,
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+              style: ForgeText.mono(ForgeSize.caption, color: c.fg3),
+            ),
+          ),
+        ),
+      );
+      return Positioned.fromRect(
+        key: ForgeKeys.webSheetCell(i),
+        rect: rect,
+        child: allowed
+            ? Image(
+                image: ResizeImage.resizeIfNeeded(
+                  (rect.width * dpr).ceil(),
+                  null,
+                  widget.thumbnailImage(url),
+                ),
+                fit: BoxFit.cover,
+                gaplessPlayback: true,
+                frameBuilder: (context, child, frame, sync) =>
+                    frame == null && !sync ? drawn : child,
+                errorBuilder: (context, error, stack) => drawn,
+              )
+            : drawn,
+      );
+    }
+
+    final cells = <Widget>[];
+    var i = 0;
+    for (var row = 0; row < grid.rows; row++) {
+      for (var column = 0; column < grid.columns; column++) {
+        if (i >= _cells.length) break;
+        final r = grid.card(column, row);
+        cells.add(
+          cell(
+            i,
+            _cells[i],
+            Rect.fromLTWH(r.x * k, r.y * k, r.width * k, r.height * k),
+          ),
+        );
+        i++;
+      }
+    }
+
+    final sheet = SizedBox.fromSize(
+      size: size,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: SheetView(
+              print: print,
+              maxWidth: size.width,
+              maxHeight: size.height,
+            ),
+          ),
+          ...cells,
+        ],
+      ),
+    );
+    return IgnorePointer(
+      child: ExcludeSemantics(
+        child: Column(
+          key: widget.sheetKey,
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 10,
+          children: [
+            if (widget.slug)
+              Text(
+                webSheetSlug(print),
+                key: ForgeKeys.webSheetSlug,
+                softWrap: false,
+                style: ForgeText.mono(ForgeSize.caption, color: c.fg3),
+              ),
+            sheet,
+          ],
+        ),
+      ),
+    );
+  }
+}

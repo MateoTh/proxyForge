@@ -11,7 +11,6 @@ import 'package:proxyforge/features/forge/presentation/mobile/mobile_keys.dart';
 import 'package:proxyforge/features/forge/presentation/mobile/screens/mobile_home_screen.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_theme.dart';
 import 'package:proxyforge/features/forge/presentation/mobile/widgets/mobile_buttons.dart';
-import 'package:proxyforge/features/forge/presentation/web/web_card_tile.dart';
 import 'package:proxyforge/features/forge/presentation/web/web_formats.dart';
 
 import '../../../../support/forge_fakes.dart';
@@ -62,6 +61,8 @@ void main() {
   Finder upscaleNote() =>
       find.textContaining(mobileUpscaleNoteSize, findRichText: true);
 
+  // FT-105 (W8) : accroche, carte decklist, boutons 48, planche en décor ;
+  // plus de décor à cartes, de « Comment ça marche » ni de vignettes.
   group('FT-089 AC-7 — accueil téléphone sur le web', () {
     testWidgets('AC-7 - First visit', (tester) async {
       final phone = await pumpPhone(tester);
@@ -72,34 +73,27 @@ void main() {
       expect(screen.isWeb, isTrue);
       expect(screen.thumbnailImage, isNotNull);
 
-      expect(find.byKey(MobileKeys.webHero), findsOneWidget);
-      expect(find.text(webHeroTitle), findsOneWidget);
-      expect(find.text(webHeroLineMobile), findsOneWidget);
+      expect(find.byKey(MobileKeys.webHeroTitle), findsOneWidget);
+      expect(find.text(webHeroLine), findsOneWidget);
       expect(find.byKey(MobileKeys.webTryExample), findsOneWidget);
-      expect(find.byKey(MobileKeys.webHowRow), findsOneWidget);
-      expect(find.text(webHowStepsValue), findsOneWidget);
       expect(find.byKey(MobileKeys.webMention), findsOneWidget);
       expect(find.text(webMentionShort), findsOneWidget);
       expect(upscaleNote(), findsNothing);
-      expect(find.byKey(MobileKeys.webThumbs), findsNothing);
 
-      expect(find.byKey(MobileKeys.forgeButton), findsOneWidget);
-      expect(find.byKey(MobileKeys.previewCardsButton), findsNothing);
-      // QA : désactivé (le Cubit refuserait de toute façon).
       expect(
         tester
             .widget<MobilePrimaryButton>(find.byKey(MobileKeys.forgeButton))
             .onPressed,
         isNull,
       );
-      // QA : le décor ne capte ni les touches ni la sémantique.
-      final hero = find.byKey(MobileKeys.webHero);
+      // QA : les traits ne captent ni les touches ni la sémantique.
+      final strokes = find.byKey(MobileKeys.webStrokes);
       expect(
-        find.ancestor(of: hero, matching: find.byType(IgnorePointer)),
+        find.ancestor(of: strokes, matching: find.byType(IgnorePointer)),
         findsWidgets,
       );
       expect(
-        find.ancestor(of: hero, matching: find.byType(ExcludeSemantics)),
+        find.ancestor(of: strokes, matching: find.byType(ExcludeSemantics)),
         findsWidgets,
       );
       await tester.tap(find.byKey(MobileKeys.forgeButton), warnIfMissed: false);
@@ -109,10 +103,10 @@ void main() {
       expect(fieldInside(tester), isTrue);
       expect(tester.takeException(), isNull);
 
-      // Le décor : images fixes, aucune requête à l'API.
+      // La planche : images fixes de l'exemple, aucune requête à l'API.
       expect(
         phone.thumbs.urls.toSet(),
-        containsAll(webShowcaseMobile.map((c) => c.image)),
+        containsAll(webShowcaseSheet.map((c) => c.image).toSet()),
       );
       expect(
         phone.thumbs.urls.where((u) => u.host == 'api.scryfall.com'),
@@ -120,70 +114,24 @@ void main() {
       );
     });
 
-    testWidgets(
-      'AC-7 - « Comment ça marche » opens the sheet, its button loads the '
-      'example',
-      (tester) async {
-        final phone = await pumpPhone(tester);
-
-        await tester.tap(find.byKey(MobileKeys.webHowRow));
-        await tester.pumpAndSettle();
-
-        expect(find.byKey(MobileKeys.webHowSheet), findsOneWidget);
-        for (final (title, _) in webSteps) {
-          expect(find.text(title), findsOneWidget, reason: title);
-        }
-        expect(find.text(webDeliverablesTitle), findsOneWidget);
-        for (final d in webDeliverables) {
-          expect(find.text(d), findsOneWidget, reason: d);
-        }
-
-        await tester.tap(find.byKey(MobileKeys.webHowSheetTry));
-        await tester.pumpAndSettle();
-
-        expect(find.byKey(MobileKeys.webHowSheet), findsNothing);
-        expect(phone.cubit.state.input.text, webExampleDecklist);
-      },
-    );
-
     testWidgets('AC-7 - Ready', (tester) async {
       await pumpPhone(tester, text: '4 Lightning Bolt (2ED) 162');
       await tester.pump(const Duration(seconds: 1));
 
-      expect(find.byKey(MobileKeys.webHero), findsNothing);
-      expect(find.text(webHeroTitle), findsNothing);
-      expect(find.byKey(MobileKeys.webTryExample), findsNothing);
-      expect(find.byKey(MobileKeys.webHowRow), findsNothing);
+      expect(find.byKey(MobileKeys.webHeroTitle), findsOneWidget);
       expect(find.byKey(MobileKeys.webCountLine), findsOneWidget);
       expect(find.text('1 ligne, 4 cartes reconnues'), findsOneWidget);
-      expect(find.byKey(MobileKeys.webThumbs), findsOneWidget);
-      expect(find.text(webYourCardsMobileTitle), findsOneWidget);
-      expect(find.text('4 cartes'), findsOneWidget);
       expect(find.byKey(MobileKeys.webMention), findsOneWidget);
 
       final preview = tester.getRect(find.byKey(MobileKeys.previewCardsButton));
       final forge = tester.getRect(find.byKey(MobileKeys.forgeButton));
-      expect(preview.top, moreOrLessEquals(forge.top, epsilon: 0.5));
-      expect(preview.right, lessThan(forge.left));
+      expect(preview.bottom, lessThanOrEqualTo(forge.top));
       expect(preview.height, 48);
-      expect(find.text(webPreviewCardsLabel), findsOneWidget);
+      expect(find.text(changeArtworksLabel), findsOneWidget);
       expect(find.text(visualizeCardsLabel), findsNothing);
 
       expect(fieldInside(tester), isTrue);
       expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('AC-7 - At most 5 thumbnails', (tester) async {
-      await pumpPhone(tester, text: webExampleDecklist);
-      await tester.pump(const Duration(seconds: 1));
-      expect(
-        find.descendant(
-          of: find.byKey(MobileKeys.webThumbs),
-          matching: find.byType(WebCardTile),
-        ),
-        findsNWidgets(5),
-        reason: "l'exemple a 8 entrées",
-      );
     });
 
     testWidgets('AC-7 - Ready with the example fits too', (tester) async {
@@ -209,7 +157,7 @@ void main() {
       await tester.enterText(field, '1');
       await tester.pump();
 
-      expect(find.byKey(MobileKeys.webHero), findsNothing);
+      expect(find.byKey(MobileKeys.webCountLine), findsOneWidget);
       expect(tester.state<EditableTextState>(field), same(editable));
       expect(editable.widget.focusNode.hasFocus, isTrue);
     });
@@ -224,7 +172,7 @@ void main() {
       await tester.pump();
 
       expect(phone.cubit.state.input.text, isNull);
-      expect(find.byKey(MobileKeys.webHero), findsOneWidget);
+      expect(find.byKey(MobileKeys.webExampleStrip), findsNothing);
     });
 
     testWidgets('AC-7 - Failed phase', (tester) async {
@@ -238,24 +186,18 @@ void main() {
       );
 
       expect(find.byKey(MobileKeys.editButton), findsOneWidget);
-      expect(find.byKey(MobileKeys.webHero), findsNothing);
-      expect(find.byKey(MobileKeys.webTryExample), findsNothing);
-      expect(find.byKey(MobileKeys.webHowRow), findsNothing);
-      expect(find.byKey(MobileKeys.webThumbs), findsNothing);
       expect(upscaleNote(), findsNothing);
+      await tester.scrollUntilVisible(
+        find.byKey(MobileKeys.webMention),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.byKey(MobileKeys.webMention), findsOneWidget);
     });
 
-    testWidgets('AC-7 - A narrow phone shrinks the title', (tester) async {
+    testWidgets('AC-7 - A narrow phone does not overflow', (tester) async {
       await pumpPhone(tester, width: 360);
-
-      final title = tester.getRect(
-        find.ancestor(
-          of: find.text(webHeroTitle),
-          matching: find.byKey(MobileKeys.webHeroTitle),
-        ),
-      );
-      expect(title.width, 198);
+      expect(find.byKey(MobileKeys.webHeroTitle), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -270,12 +212,12 @@ void main() {
       expect(find.text(changeArtworksLabel), findsOneWidget);
 
       for (final key in [
-        MobileKeys.webHero,
+        MobileKeys.webHeroTitle,
         MobileKeys.webTryExample,
-        MobileKeys.webHowRow,
         MobileKeys.webMention,
-        MobileKeys.webThumbs,
         MobileKeys.webCountLine,
+        MobileKeys.webSheet,
+        MobileKeys.webStrokes,
       ]) {
         expect(find.byKey(key), findsNothing, reason: '$key');
       }
@@ -290,7 +232,6 @@ void main() {
       await pumpPhone(tester, isWeb: false, text: '1 Sol Ring (C21) 263');
 
       expect(find.byKey(MobileKeys.webCountLine), findsNothing);
-      expect(find.byKey(MobileKeys.webThumbs), findsNothing);
       expect(find.text(changeArtworksLabel), findsOneWidget);
     });
   });

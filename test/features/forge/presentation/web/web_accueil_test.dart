@@ -85,20 +85,10 @@ void main() {
   );
 
   TextSpan titleSpan(WidgetTester tester, Key key) =>
-      tester
-              .widget<RichText>(
-                find
-                    .descendant(
-                      of: find.byKey(key),
-                      matching: find.byType(RichText),
-                    )
-                    .first,
-              )
-              .text
-          as TextSpan;
+      tester.widget<Text>(find.byKey(key)).textSpan! as TextSpan;
 
   bool hasSpan(InlineSpan span, bool Function(TextSpan) test) {
-    var found = false;
+    var found = span is TextSpan && test(span);
     span.visitChildren((s) {
       if (s is TextSpan && test(s)) found = true;
       return !found;
@@ -297,9 +287,13 @@ void main() {
       for (var i = 0; i < 9; i++) {
         expect(find.byKey(ForgeKeys.webSheetCell(i)), findsOneWidget);
       }
+      // ignore: avoid_print
+      print(
+        'URLS ${webShowcaseSheet.map((c) => c.image).toSet().difference(home.thumbs.urls.toSet())}',
+      );
       expect(
         home.thumbs.urls.toSet(),
-        containsAll(webShowcaseSheet.map((c) => c.image)),
+        containsAll(webShowcaseSheet.map((c) => c.image).toSet()),
       );
       expect(api(home.thumbs), isEmpty);
       expect(

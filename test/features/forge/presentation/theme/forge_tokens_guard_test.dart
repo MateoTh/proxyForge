@@ -21,6 +21,11 @@ const _listA = {
   'lib/features/forge/presentation/widgets/running_view.dart',
   // FT-099 : le filet du jeton ouvert (`pr`), comme la tuile de carte.
   'lib/features/forge/presentation/widgets/token_section.dart',
+  // FT-105 : la signature d'accueil du web (charte page 1) — la fin du
+  // titre (`prt`) et les traits en diagonale (`pr` / `prt`).
+  'lib/features/forge/presentation/web/web_home_view.dart',
+  'lib/features/forge/presentation/web/web_strokes.dart',
+  'lib/features/forge/presentation/mobile/screens/mobile_home_screen.dart',
 };
 
 /// Liste B : couleurs littérales autorisées (supports physiques, voile noir

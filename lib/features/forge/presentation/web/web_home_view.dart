@@ -2,8 +2,10 @@ import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter/material.dart';
 
 import '../../domain/decklist_parser.dart';
+import '../../domain/print_planner.dart';
 import '../cubit/forge_state.dart';
 import '../forge_keys.dart';
+import '../formats.dart' show changeArtworksLabel;
 import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
 import '../theme/forge_text.dart';
@@ -13,18 +15,16 @@ import 'web_app_bar.dart';
 import 'web_decklist_field.dart';
 import 'web_formats.dart';
 import 'web_mention.dart';
-import 'web_showcase.dart';
-import 'web_steps.dart';
-import 'web_your_cards.dart';
+import 'web_sheet.dart';
 
-/// FT-089 : accueil ordinateur du web (phase idle, ≥ 720 px) — A1 sans
-/// decklist, A3 avec, A4 avec l'exemple. Monté directement sous la barre,
-/// sans l'enveloppe à marges de `ForgePage`.
+/// Accueil ordinateur du web (FT-105, maquette page 7, W1 à W4 ; phase idle,
+/// ≥ 720 px), monté sous la barre : à gauche le titre, l'accroche, la carte
+/// decklist et la ligne d'étapes, la mention en bas ; à droite une vraie
+/// page du PDF ([WebSheet]). Les traits sont posés par `ForgePage`, sous la
+/// barre.
 ///
-/// Un `LayoutBuilder` au-dessus du défilement calcule les marges, le titre,
-/// les colonnes et la largeur des étapes ; rien sous le `SliverFillRemaining`
-/// ne mesure sa propre largeur. La carte decklist et son champ gardent leur
-/// place dans l'arbre d'un état à l'autre (focus et curseur conservés).
+/// La carte decklist et son champ gardent leur place dans l'arbre d'un état
+/// à l'autre (focus et curseur conservés).
 class WebHomeView extends StatelessWidget {
   const WebHomeView({
     super.key,
@@ -50,8 +50,15 @@ class WebHomeView extends StatelessWidget {
 
   static const _parser = DecklistParser();
 
-  /// Largeur utile à partir de laquelle on passe à deux colonnes.
-  static const double twoColumns = 1000;
+  /// Largeur de la colonne gauche, hors marge (maquette : 600, marge de 48
+  /// en plus, `box-sizing: content-box`).
+  static const double leftWidth = 600;
+
+  /// Bord gauche de la planche (maquette : 692).
+  static const double sheetLeft = 692;
+
+  /// Largeur minimale de la feuille pour la montrer.
+  static const double minSheetWidth = 240;
 
   @override
   Widget build(BuildContext context) {
@@ -61,119 +68,108 @@ class WebHomeView extends StatelessWidget {
     final recognized = parsed.entries.isNotEmpty;
     final example = text == webExampleDecklist;
     final canGo = state.canForge && recognized;
-    final animate = !MediaQuery.disableAnimationsOf(context);
+    final print = state.settings.print;
 
     return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = constraints.maxWidth;
+      builder: (context, box) {
+        final width = box.maxWidth;
         final padX = WebAppBar.padFor(width);
-        final content = width - 2 * padX;
-        final h1 = width > 900 ? 38.0 : 32.0;
+        final column = (width - 2 * padX).clamp(0.0, leftWidth);
+        final sheetWidth = width - sheetLeft - 28;
+        final pageHeight = box.maxHeight + WebAppBar.height;
 
-        final left = Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _Hero(
-              open: !filled,
-              size: h1,
-              readyLine: !recognized
-                  ? null
-                  : (example ? webExampleReadyLine : webReadyLine),
-            ),
-            SizedBox(height: filled ? 14 : 22),
-            _DecklistCard(
-              text: text,
-              filled: filled,
-              example: example,
-              countLine: webCountLine(parsed),
-              recognized: recognized,
-              focusNode: focusNode,
-              onText: onText,
-              onFile: onFile,
-              onPickFile: onPickFile,
-              onPreview: canGo ? onPreview : null,
-              onForge: canGo ? onForge : null,
-            ),
-            if (!filled) ...[const SizedBox(height: 14), const _Guarantees()],
-          ],
-        );
-        final right = filled
-            ? ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 540),
-                child: WebYourCards(
-                  key: ForgeKeys.webYourCards,
-                  text: text,
-                  print: state.settings.print,
-                  thumbnailImage: thumbnailImage,
-                  onSeeAll: canGo ? onPreview : null,
-                ),
-              )
-            : WebShowcase(thumbnailImage: thumbnailImage, animate: animate);
-
-        final Widget top;
-        if (content >= twoColumns) {
-          final free = content - 40 - 520 - 440;
-          final leftW = (520 + free / 2).clamp(520.0, 620.0);
-          final rightW = content - 40 - leftW;
-          top = Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(width: leftW, child: left),
-              const SizedBox(width: 40),
-              SizedBox(
-                width: rightW,
-                child: Center(child: right),
-              ),
-            ],
-          );
-        } else {
-          top = Column(
+        final left = SizedBox(
+          width: column,
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 20,
             children: [
-              Align(
-                alignment: Alignment.centerLeft,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 620),
-                  child: left,
+              const _Title(),
+              Builder(
+                builder: (context) => Text(
+                  webHeroLine,
+                  style: ForgeText.ui(
+                    ForgeSize.title,
+                    color: ForgeColors.of(context).fg3,
+                    height: 1.3,
+                  ),
                 ),
               ),
-              const SizedBox(height: 40),
-              Center(child: right),
+              _DecklistCard(
+                text: text,
+                filled: filled,
+                example: example,
+                countLine: webCountLine(parsed),
+                recognized: recognized,
+                focusNode: focusNode,
+                onText: onText,
+                onFile: onFile,
+                onPickFile: onPickFile,
+                onPreview: canGo ? onPreview : null,
+                onForge: canGo ? onForge : null,
+              ),
+              if (!filled) const _StepsLine(),
             ],
-          );
-        }
+          ),
+        );
 
-        return CustomScrollView(
+        final scroll = CustomScrollView(
           // La page est courte : tout est construit, même sous le pli.
           cacheExtent: 4000,
           slivers: [
             SliverPadding(
-              padding: EdgeInsets.fromLTRB(padX, 16, padX, 0),
-              sliver: SliverToBoxAdapter(child: top),
+              padding: EdgeInsets.fromLTRB(padX, 24, padX, 0),
+              sliver: SliverToBoxAdapter(
+                child: Align(alignment: Alignment.centerLeft, child: left),
+              ),
             ),
             SliverFillRemaining(
               hasScrollBody: false,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const SizedBox(height: 18),
-                  const Spacer(),
-                  Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      padX,
-                      0,
-                      padX,
-                      filled ? 18 : 20,
-                    ),
-                    child: filled
-                        ? const WebStepTrail(key: ForgeKeys.webStepTrail)
-                        : KeyedSubtree(
-                            key: ForgeKeys.webSteps,
-                            child: WebSteps(width: content),
-                          ),
+              child: Align(
+                alignment: Alignment.bottomLeft,
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(padX, 24, padX, 18),
+                  child: SizedBox(
+                    width: column,
+                    child: const WebMention.long(key: ForgeKeys.webMention),
                   ),
-                  WebMention.long(key: ForgeKeys.webMention, padX: padX),
-                ],
+                ),
+              ),
+            ),
+          ],
+        );
+
+        if (sheetWidth < minSheetWidth) return scroll;
+
+        // La colonne de la planche est centrée dans la page (barre
+        // comprise), jamais à moins de 80 du haut.
+        final maxSheetHeight =
+            pageHeight - WebAppBar.height - 2 * 28 - WebSheet.slugRoom;
+        final grid = PrintPlanner.grid(
+          print.paper,
+          print.bleed,
+          layout: print.cutLayout,
+        );
+        final k = [
+          WebSheet.maxScale,
+          sheetWidth / grid.pageWidth,
+          maxSheetHeight / grid.pageHeight,
+        ].reduce((a, b) => a < b ? a : b);
+        final columnHeight = WebSheet.slugRoom + grid.pageHeight * k;
+        final top = ((pageHeight - columnHeight) / 2).clamp(80.0, 1e9);
+
+        return Stack(
+          children: [
+            Positioned.fill(child: scroll),
+            Positioned(
+              left: sheetLeft,
+              top: top - WebAppBar.height,
+              child: WebSheet(
+                text: text,
+                print: print,
+                thumbnailImage: thumbnailImage,
+                maxWidth: sheetWidth,
+                maxHeight: maxSheetHeight,
               ),
             ),
           ],
@@ -183,89 +179,157 @@ class WebHomeView extends StatelessWidget {
   }
 }
 
-class _Hero extends StatelessWidget {
-  const _Hero({required this.open, required this.size, this.readyLine});
-
-  final bool open;
-  final double size;
-  final String? readyLine;
+/// Titre (W1) : `display` 84, interligne 0,92 ; la fin en `prt`.
+class _Title extends StatelessWidget {
+  const _Title();
 
   @override
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
-    if (open) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Semantics(
-            header: true,
-            child: Text(
-              webHeroTitle,
-              style: ForgeText.ui(
-                size,
-                color: c.fg1,
-                weight: FontWeight.w700,
-                height: 1.1,
-              ).copyWith(letterSpacing: -0.03 * size),
+    return Semantics(
+      header: true,
+      child: Text.rich(
+        key: ForgeKeys.webTitle,
+        TextSpan(
+          style: ForgeText.display(
+            ForgeSize.webTitle,
+            color: c.fg1,
+          ).copyWith(height: .92),
+          children: [
+            const TextSpan(text: webHeroTitleLead),
+            TextSpan(
+              text: webHeroTitleAccent,
+              style: TextStyle(color: c.prt),
             ),
-          ),
-          const SizedBox(height: 12),
-          Text(webHeroLine, style: ForgeText.ui(16, color: c.fg3, height: 1.5)),
-        ],
-      );
-    }
-    final line = readyLine;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.baseline,
-      textBaseline: TextBaseline.alphabetic,
-      spacing: 10,
-      children: [
-        Semantics(
-          header: true,
-          child: Text(
-            webReadyTitle,
-            style: ForgeText.ui(
-              22,
-              color: c.fg1,
-              weight: FontWeight.w700,
-            ).copyWith(letterSpacing: -0.02 * 22),
-          ),
+          ],
         ),
-        if (line != null)
-          Flexible(
-            child: Text(
-              line,
-              overflow: TextOverflow.ellipsis,
-              style: ForgeText.ui(13, color: c.fg3),
-            ),
-          ),
-      ],
+      ),
     );
   }
 }
 
-class _Guarantees extends StatelessWidget {
-  const _Guarantees();
+/// « 01 Collez votre decklist. 02 … » (W1), numéros en mono `fg3`.
+class _StepsLine extends StatelessWidget {
+  const _StepsLine();
 
   @override
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
-    return Wrap(
-      spacing: 18,
-      runSpacing: 6,
-      children: [
-        for (final g in webGuarantees)
-          Row(
+    final number = ForgeText.mono(ForgeSize.caption, color: c.fg3);
+    const s = webStepsLine;
+    return Text.rich(
+      key: ForgeKeys.webSteps,
+      TextSpan(
+        style: ForgeText.ui(ForgeSize.body, color: c.fg1, height: 1.6),
+        children: [
+          for (var i = 0; i < 3; i++) ...[
+            TextSpan(text: '${s[2 * i]} ', style: number),
+            TextSpan(text: '${s[2 * i + 1]} '),
+          ],
+          TextSpan(
+            text: s[6],
+            style: TextStyle(color: c.fg3),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Lien de la charte : souligné, `body` gras, 32 de haut.
+class WebLink extends StatelessWidget {
+  const WebLink({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.icon,
+    this.height = 32,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+  final IconData? icon;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ForgeColors.of(context);
+    final icon = this.icon;
+    return InkWell(
+      onTap: onPressed,
+      child: SizedBox(
+        height: height,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Row(
             mainAxisSize: MainAxisSize.min,
-            spacing: 6,
+            spacing: 8,
             children: [
-              Icon(ForgeIcons.check, size: 14, color: c.ok),
-              Flexible(
-                child: Text(g, style: ForgeText.ui(13, color: c.fg3)),
+              if (icon != null) Icon(icon, size: 16, color: c.fg1),
+              Text(
+                label,
+                style:
+                    ForgeText.ui(
+                      ForgeSize.body,
+                      color: c.fg1,
+                      weight: FontWeight.w700,
+                    ).copyWith(
+                      decoration: TextDecoration.underline,
+                      decorationColor: c.fg1,
+                    ),
               ),
             ],
           ),
-      ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Ligne d'état de la carte (W4) : l'exemple et « Effacer », ou le compte
+/// d'une decklist collée.
+class WebDecklistStatus extends StatelessWidget {
+  const WebDecklistStatus({
+    super.key,
+    required this.text,
+    required this.ok,
+    this.onClear,
+    this.clearKey,
+  });
+
+  final String text;
+  final bool ok;
+  final VoidCallback? onClear;
+  final Key? clearKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ForgeColors.of(context);
+    final clear = onClear;
+    return Container(
+      constraints: const BoxConstraints(minHeight: 36),
+      padding: EdgeInsets.fromLTRB(14, 2, clear == null ? 14 : 6, 2),
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: c.bd)),
+      ),
+      child: Row(
+        spacing: 8,
+        children: [
+          Icon(
+            ok ? ForgeIcons.checkCircle : ForgeIcons.alert,
+            size: 16,
+            color: ok ? c.ok : c.wa,
+          ),
+          Expanded(
+            child: Text(
+              text,
+              style: ForgeText.ui(ForgeSize.body, color: c.fg1),
+            ),
+          ),
+          if (clear != null)
+            WebLink(key: clearKey, label: webClearLabel, onPressed: clear),
+        ],
+      ),
     );
   }
 }
@@ -307,78 +371,48 @@ class _DecklistCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
     final header = Container(
-      height: 44,
-      padding: const EdgeInsets.fromLTRB(16, 0, 8, 0),
+      key: ForgeKeys.webDecklistHeader,
+      height: 42,
+      padding: const EdgeInsets.fromLTRB(14, 0, 6, 0),
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: c.bd)),
       ),
       child: Row(
+        spacing: 8,
         children: [
           Text(
-            'DECKLIST',
+            webDecklistTitle,
             style: ForgeText.ui(
-              11,
-              color: c.fg3,
+              ForgeSize.body,
+              color: c.fg1,
               weight: FontWeight.w700,
-            ).copyWith(letterSpacing: 0.06 * 11),
+            ),
           ),
-          const SizedBox(width: 10),
-          if (!filled) ...[
-            Expanded(
-              child: Align(
-                alignment: Alignment.centerRight,
-                child: Text.rich(
-                  TextSpan(
-                    text: webDropLead,
-                    children: [
-                      TextSpan(
-                        text: webDropExt,
-                        style: ForgeText.mono(12, color: c.fg3),
-                      ),
-                    ],
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: ForgeText.ui(12.5, color: c.fg3),
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: Text.rich(
+                TextSpan(
+                  text: webDropLead,
+                  children: [
+                    TextSpan(
+                      text: webDropExt,
+                      style: ForgeText.mono(ForgeSize.caption, color: c.fg3),
+                    ),
+                  ],
                 ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
               ),
             ),
-            const SizedBox(width: 4),
-            ForgeGhostButton(
-              key: ForgeKeys.webChooseFile,
-              label: webChooseFileLabel,
-              icon: ForgeIcons.fileUp,
-              onPressed: onPickFile,
-            ),
-          ] else
-            Expanded(
-              child: Align(
-                alignment: Alignment.centerRight,
-                child: Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: Row(
-                    key: ForgeKeys.webCountLine,
-                    mainAxisSize: MainAxisSize.min,
-                    spacing: 6,
-                    children: [
-                      Icon(
-                        recognized ? ForgeIcons.checkCircle : ForgeIcons.alert,
-                        size: 16,
-                        color: recognized ? c.ok : c.wa,
-                      ),
-                      Flexible(
-                        child: Text(
-                          countLine,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: ForgeText.ui(13, color: c.fg2),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
+          ),
+          WebLink(
+            key: ForgeKeys.webChooseFile,
+            label: webChooseFileLabel,
+            icon: ForgeIcons.fileUp,
+            onPressed: onPickFile,
+          ),
         ],
       ),
     );
@@ -388,31 +422,31 @@ class _DecklistCard extends StatelessWidget {
       decoration: BoxDecoration(
         border: Border(top: BorderSide(color: c.bd)),
       ),
+      // Faute de place, les deux actions passent sous « Essayer ».
       child: Wrap(
-        alignment: filled ? WrapAlignment.end : WrapAlignment.spaceBetween,
+        alignment: WrapAlignment.spaceBetween,
         spacing: 10,
         runSpacing: 10,
         children: [
-          if (!filled)
-            ForgeTonalButton(
-              key: ForgeKeys.webTryExample,
-              label: webTryExampleLabel,
-              icon: ForgeIcons.sparkles,
-              onPressed: () => onText(webExampleDecklist),
-            ),
+          ForgeSecondaryButton(
+            key: ForgeKeys.webTryExample,
+            label: webTryExampleLabel,
+            icon: ForgeIcons.sparkles,
+            horizontalPadding: 14,
+            onPressed: () => onText(webExampleDecklist),
+          ),
           Row(
             mainAxisSize: MainAxisSize.min,
             spacing: 10,
             children: [
               ForgeSecondaryButton(
                 key: ForgeKeys.previewButton,
-                label: webPreviewCardsLabel,
-                icon: ForgeIcons.grid,
-                height: 36,
-                horizontalPadding: 16,
+                label: changeArtworksLabel,
+                icon: ForgeIcons.image,
+                horizontalPadding: 14,
                 onPressed: onPreview,
               ),
-              ForgePrimaryButton(
+              ForgePrimaryButton.flat(
                 key: ForgeKeys.forgeButton,
                 label: 'Forger',
                 icon: ForgeIcons.hammer,
@@ -432,53 +466,33 @@ class _DecklistCard extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
             color: c.sf,
-            border: Border.all(color: c.bd),
+            border: Border.all(color: c.fg1),
           ),
-          // FT-091 : remplie, la carte est cadrée à l'encre (filet `fg1` de
-          // 2 px, sans anneau), posé par-dessus pour garder la mise en page.
-          // Toujours présent (vide sinon) : l'arbre ne change pas de forme et
-          // le champ garde le focus à la première frappe.
-          foregroundDecoration: filled
-              ? BoxDecoration(border: Border.all(color: c.fg1, width: 2))
-              : const BoxDecoration(),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               header,
-              if (example)
-                Container(
-                  key: ForgeKeys.webExampleStrip,
-                  padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
-                  decoration: BoxDecoration(
-                    color: c.sf2,
-                    border: Border(bottom: BorderSide(color: c.bd)),
-                  ),
-                  child: Row(
-                    spacing: 10,
-                    children: [
-                      Icon(ForgeIcons.sparkles, size: 16, color: c.fg1),
-                      Expanded(
-                        child: Text(
-                          webExampleLoaded,
-                          style: ForgeText.ui(13, color: c.fg1),
-                        ),
-                      ),
-                      ForgeGhostButton(
-                        key: ForgeKeys.webClearExample,
-                        label: webClearLabel,
-                        color: c.fg1,
-                        onPressed: () => onText(''),
-                      ),
-                    ],
-                  ),
-                ),
               WebDecklistField(
                 key: ForgeKeys.decklistField,
                 text: text,
-                height: filled ? 230 : 196,
+                height: 132,
                 focusNode: focusNode,
                 onChanged: onText,
               ),
+              if (example)
+                WebDecklistStatus(
+                  key: ForgeKeys.webExampleStrip,
+                  text: webExampleLoaded,
+                  ok: true,
+                  clearKey: ForgeKeys.webClearExample,
+                  onClear: () => onText(''),
+                )
+              else if (filled)
+                WebDecklistStatus(
+                  key: ForgeKeys.webCountLine,
+                  text: countLine,
+                  ok: recognized,
+                ),
               footer,
             ],
           ),

@@ -40,6 +40,7 @@ import 'widgets/warnings_bar.dart';
 import 'widgets/undo_banner.dart';
 import 'widgets/warnings_panel.dart';
 import 'web/web_app_bar.dart';
+import 'web/web_strokes.dart';
 import 'web/web_home_view.dart';
 
 /// L'écran unique. Un formulaire, pas un assistant : le contenu dépend de
@@ -181,262 +182,292 @@ class _ForgePageState extends State<ForgePage> {
             child: Scaffold(
               backgroundColor: c.bg,
               // FT-039 : barre de marque en tête, contenu et panneaux dessous.
-              body: Column(
+              body: Stack(
                 children: [
-                  if (widget.isWeb)
-                    WebAppBar(
-                      padX: WebAppBar.padFor(MediaQuery.sizeOf(context).width),
-                      onSettings: _webSettings(state, cubit),
-                    )
-                  else
-                    const BrandBar(),
-                  Expanded(
-                    child: Stack(
+                  // FT-105 : signature de l'accueil web, sous la barre.
+                  if (_webHome(state))
+                    const Positioned(
+                      left: 660,
+                      top: 0,
+                      right: 0,
+                      bottom: 0,
+                      child: WebStrokes(bars: WebStrokes.wide),
+                    ),
+                  Positioned.fill(
+                    child: Column(
                       children: [
-                        if (_webHome(state))
-                          Positioned.fill(
-                            child: WebHomeView(
-                              state: state,
-                              thumbnailImage: widget.thumbnailImage,
-                              focusNode: _decklistFocus,
-                              onText: cubit.pasteText,
-                              onFile: (name, text) =>
-                                  cubit.loadFile(name: name, text: text),
-                              onPickFile: cubit.pickFile,
-                              onPreview: cubit.openPreview,
-                              onForge: cubit.forge,
+                        if (widget.isWeb)
+                          WebAppBar(
+                            padX: WebAppBar.padFor(
+                              MediaQuery.sizeOf(context).width,
                             ),
-                          )
-                        else if (_repos(state))
-                          Positioned.fill(
-                            child: ReposView(
-                              state: state,
-                              focusNode: _decklistFocus,
-                              onText: cubit.pasteText,
-                              onFile: (name, text) =>
-                                  cubit.loadFile(name: name, text: text),
-                              onPickFile: cubit.pickFile,
-                              onScale: cubit.setScale,
-                              onSettings: cubit.openSettings,
-                              onContinueWithoutUpscale:
-                                  cubit.continueWithoutUpscale,
-                              onPreview: cubit.openPreview,
-                              onForge: cubit.forge,
-                              onRetry: cubit.retry,
-                            ),
-                          )
-                        else if (_doneDesktop(state))
-                          Positioned.fill(
-                            child: DoneView(
-                              state: state,
-                              thumbnailImage: widget.thumbnailImage,
-                              onReveal: cubit.reveal,
-                              onOpenPdfAt: cubit.openPdfAt,
-                              onNewDecklist: cubit.newDecklist,
-                              onEditDecklist: () {
-                                cubit.editDecklist();
-                                WidgetsBinding.instance.addPostFrameCallback(
-                                  (_) => _decklistFocus.requestFocus(),
-                                );
-                              },
-                            ),
-                          )
-                        else if (_previewDesktop(state))
-                          Positioned.fill(
-                            child: _previewView(context, state, cubit),
-                          )
-                        else if (_runningDesktop(state))
-                          Positioned.fill(
-                            child: RunningView(
-                              state: state,
-                              thumbnailImage: widget.thumbnailImage,
-                              onCancel: cubit.cancel,
-                            ),
+                            onSettings: _webSettings(state, cubit),
                           )
                         else
-                          Positioned.fill(
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 28,
-                                vertical: 24,
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                spacing: 16,
-                                children: _content(context, state, cubit),
-                              ),
-                            ),
+                          const BrandBar(),
+                        Expanded(
+                          child: Stack(
+                            children: [
+                              if (_webHome(state))
+                                Positioned.fill(
+                                  child: WebHomeView(
+                                    state: state,
+                                    thumbnailImage: widget.thumbnailImage,
+                                    focusNode: _decklistFocus,
+                                    onText: cubit.pasteText,
+                                    onFile: (name, text) =>
+                                        cubit.loadFile(name: name, text: text),
+                                    onPickFile: cubit.pickFile,
+                                    onPreview: cubit.openPreview,
+                                    onForge: cubit.forge,
+                                  ),
+                                )
+                              else if (_repos(state))
+                                Positioned.fill(
+                                  child: ReposView(
+                                    state: state,
+                                    focusNode: _decklistFocus,
+                                    onText: cubit.pasteText,
+                                    onFile: (name, text) =>
+                                        cubit.loadFile(name: name, text: text),
+                                    onPickFile: cubit.pickFile,
+                                    onScale: cubit.setScale,
+                                    onSettings: cubit.openSettings,
+                                    onContinueWithoutUpscale:
+                                        cubit.continueWithoutUpscale,
+                                    onPreview: cubit.openPreview,
+                                    onForge: cubit.forge,
+                                    onRetry: cubit.retry,
+                                  ),
+                                )
+                              else if (_doneDesktop(state))
+                                Positioned.fill(
+                                  child: DoneView(
+                                    state: state,
+                                    thumbnailImage: widget.thumbnailImage,
+                                    onReveal: cubit.reveal,
+                                    onOpenPdfAt: cubit.openPdfAt,
+                                    onNewDecklist: cubit.newDecklist,
+                                    onEditDecklist: () {
+                                      cubit.editDecklist();
+                                      WidgetsBinding.instance
+                                          .addPostFrameCallback(
+                                            (_) =>
+                                                _decklistFocus.requestFocus(),
+                                          );
+                                    },
+                                  ),
+                                )
+                              else if (_previewDesktop(state))
+                                Positioned.fill(
+                                  child: _previewView(context, state, cubit),
+                                )
+                              else if (_runningDesktop(state))
+                                Positioned.fill(
+                                  child: RunningView(
+                                    state: state,
+                                    thumbnailImage: widget.thumbnailImage,
+                                    onCancel: cubit.cancel,
+                                  ),
+                                )
+                              else
+                                Positioned.fill(
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 28,
+                                      vertical: 24,
+                                    ),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
+                                      spacing: 16,
+                                      children: _content(context, state, cubit),
+                                    ),
+                                  ),
+                                ),
+                              if (state.phase == ForgePhase.preview &&
+                                  state.preview?.backPicker != null)
+                                Positioned(
+                                  left: 0,
+                                  right: 0,
+                                  bottom: _previewFooter,
+                                  child: BackPickerPanel(
+                                    preview: state.preview!,
+                                    front: state.preview!.backPicker!,
+                                    thumbnailImage: widget.thumbnailImage,
+                                    onClose: cubit.closeBackPicker,
+                                    onSelect: (back) => cubit.setTokenBack(
+                                      state.preview!.backPicker!,
+                                      back,
+                                    ),
+                                  ),
+                                )
+                              else if (state.phase == ForgePhase.preview &&
+                                  state.preview?.open != null)
+                                Positioned(
+                                  left: 0,
+                                  right: 0,
+                                  bottom: _previewFooter,
+                                  child: PrintingsPanel(
+                                    preview: state.preview!,
+                                    thumbnailImage: widget.thumbnailImage,
+                                    onClose: cubit.closeCard,
+                                    onSelect: cubit.selectVariant,
+                                    onRetry: cubit.retryPrintings,
+                                    onApplyCount: cubit.setApplyCount,
+                                    onRegroup: cubit.regroupOpen,
+                                    onImportDesign: cubit.pickDesignImage,
+                                    onSelectDesign: cubit.selectDesign,
+                                    onRevert: cubit.revertToScryfall,
+                                    onDropImage: cubit.importDesign,
+                                    onLanguage: cubit.setGroupLanguage,
+                                    onRetryLanguages: cubit.retryLanguages,
+                                    onZoomPrinting: cubit.openZoomPrinting,
+                                  ),
+                                ),
+                              // FT-077 : message d'erreur de Mes designs.
+                              if (state.phase == ForgePhase.preview &&
+                                  state.preview?.notice != null)
+                                Positioned(
+                                  left: 0,
+                                  right: 0,
+                                  bottom: state.preview!.open != null
+                                      ? _previewFooter +
+                                            PrintingsPanel.heightOf(
+                                              state.preview!,
+                                            ) +
+                                            16
+                                      : 96,
+                                  child: Center(
+                                    child: NoticeBanner(
+                                      notice: state.preview!.notice!,
+                                      onDismiss: cubit.dismissNotice,
+                                    ),
+                                  ),
+                                ),
+                              // FT-065 : au-dessus du panneau s'il est ouvert.
+                              if (state.phase == ForgePhase.preview &&
+                                  state.preview?.undo != null)
+                                Positioned(
+                                  left: 0,
+                                  right: 0,
+                                  bottom: state.preview!.open != null
+                                      ? _previewFooter +
+                                            PrintingsPanel.heightOf(
+                                              state.preview!,
+                                            ) +
+                                            16
+                                      : 96,
+                                  child: Center(
+                                    child: UndoBanner(
+                                      undo: state.preview!.undo!,
+                                      undoKey: ForgeKeys.undoButton,
+                                      secondaryKey: ForgeKeys.undoSecondary,
+                                      onSecondary:
+                                          state.preview!.undo!.kind ==
+                                                  PreviewUndoKind
+                                                      .languageApplied &&
+                                              state.preview!.undo!.fallbacks > 0
+                                          ? cubit.showFallbacks
+                                          : null,
+                                      onUndo: cubit.undoPreview,
+                                      onDismiss: cubit.dismissUndo,
+                                    ),
+                                  ),
+                                ),
+                              // FT-077 : cadrage d'une image perso, par-dessus tout
+                              // l'Aperçu.
+                              if (state.phase == ForgePhase.preview &&
+                                  state.preview?.crop != null) ...[
+                                Positioned.fill(
+                                  child: ColoredBox(color: c.scrim),
+                                ),
+                                Center(
+                                  child: SingleChildScrollView(
+                                    child: CropDialog(
+                                      key: ValueKey(
+                                        state.preview!.crop!.sourcePath,
+                                      ),
+                                      session: state.preview!.crop!,
+                                      thumbnailImage: widget.thumbnailImage,
+                                      upscale:
+                                          !state.settings.skipUpscale &&
+                                          state.engine is EngineReady,
+                                      onChanged: (f, {back = false}) =>
+                                          cubit.updateCrop(f, back: back),
+                                      onConfirm: cubit.confirmCrop,
+                                      onCancel: cubit.cancelCrop,
+                                      onPickBack: cubit.pickDesignBack,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                              // FT-084 : vue grande carte, au-dessus du panneau.
+                              if (state.phase == ForgePhase.preview &&
+                                  state.preview?.zoom != null)
+                                Positioned.fill(
+                                  child: CardZoomView(
+                                    preview: state.preview!,
+                                    thumbnailImage: _previewThumbnails(state),
+                                    onClose: cubit.closeZoom,
+                                    onStep: cubit.zoomStep,
+                                    onFace: cubit.zoomFace,
+                                    onChange: cubit.changeZoomedPrinting,
+                                    onUse: cubit.useZoomedPrinting,
+                                  ),
+                                ),
+                              if (state.settingsOpen) ...[
+                                Positioned.fill(
+                                  child: GestureDetector(
+                                    key: ForgeKeys.settingsScrim,
+                                    behavior: HitTestBehavior.opaque,
+                                    onTap: cubit.closeSettings,
+                                    child: ColoredBox(color: c.scrim),
+                                  ),
+                                ),
+                                Positioned(
+                                  top: 0,
+                                  right: 0,
+                                  bottom: 0,
+                                  child: SettingsPanel(
+                                    state: state,
+                                    onClose: cubit.closeSettings,
+                                    onClearCache: cubit.clearCache,
+                                    onChooseOutputDir: cubit.chooseOutputDir,
+                                    onPaper: cubit.setPaper,
+                                    onPreferredLanguage:
+                                        cubit.setPreferredLanguage,
+                                    onBleed: cubit.setBleed,
+                                    onDuplex: cubit.setDuplex,
+                                    onCutMarks: cubit.setCutMarks,
+                                    onCutLayout: cubit.setCutLayout,
+                                    onCardMarks: cubit.setCardMarks,
+                                    onCalibrate: cubit.buildCalibrationSheet,
+                                    onChooseBackImage: cubit.chooseBackImage,
+                                    onChooseBackPreset: cubit.chooseBackPreset,
+                                    onClearBackImage: cubit.clearBackImage,
+                                    onSkipUpscale: cubit.setSkipUpscale,
+                                    onRenderTab: cubit.loadRenderSample,
+                                    onColorPreset: cubit.setColorPreset,
+                                    onCustomMidtones: cubit.setCustomMidtones,
+                                    onCustomVibrance: cubit.setCustomVibrance,
+                                    onIllustrationUpscale:
+                                        cubit.setIllustrationUpscale,
+                                    onColorSheet: cubit.buildColorSheet,
+                                    thumbnailImage: widget.thumbnailImage,
+                                    onShowLicenses: () => showLicensePage(
+                                      context: context,
+                                      applicationName: appName,
+                                      applicationVersion:
+                                          '$appVersion (build $appBuild)',
+                                      applicationLegalese: appCopyright,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ],
                           ),
-                        if (state.phase == ForgePhase.preview &&
-                            state.preview?.backPicker != null)
-                          Positioned(
-                            left: 0,
-                            right: 0,
-                            bottom: _previewFooter,
-                            child: BackPickerPanel(
-                              preview: state.preview!,
-                              front: state.preview!.backPicker!,
-                              thumbnailImage: widget.thumbnailImage,
-                              onClose: cubit.closeBackPicker,
-                              onSelect: (back) => cubit.setTokenBack(
-                                state.preview!.backPicker!,
-                                back,
-                              ),
-                            ),
-                          )
-                        else if (state.phase == ForgePhase.preview &&
-                            state.preview?.open != null)
-                          Positioned(
-                            left: 0,
-                            right: 0,
-                            bottom: _previewFooter,
-                            child: PrintingsPanel(
-                              preview: state.preview!,
-                              thumbnailImage: widget.thumbnailImage,
-                              onClose: cubit.closeCard,
-                              onSelect: cubit.selectVariant,
-                              onRetry: cubit.retryPrintings,
-                              onApplyCount: cubit.setApplyCount,
-                              onRegroup: cubit.regroupOpen,
-                              onImportDesign: cubit.pickDesignImage,
-                              onSelectDesign: cubit.selectDesign,
-                              onRevert: cubit.revertToScryfall,
-                              onDropImage: cubit.importDesign,
-                              onLanguage: cubit.setGroupLanguage,
-                              onRetryLanguages: cubit.retryLanguages,
-                              onZoomPrinting: cubit.openZoomPrinting,
-                            ),
-                          ),
-                        // FT-077 : message d'erreur de Mes designs.
-                        if (state.phase == ForgePhase.preview &&
-                            state.preview?.notice != null)
-                          Positioned(
-                            left: 0,
-                            right: 0,
-                            bottom: state.preview!.open != null
-                                ? _previewFooter +
-                                      PrintingsPanel.heightOf(state.preview!) +
-                                      16
-                                : 96,
-                            child: Center(
-                              child: NoticeBanner(
-                                notice: state.preview!.notice!,
-                                onDismiss: cubit.dismissNotice,
-                              ),
-                            ),
-                          ),
-                        // FT-065 : au-dessus du panneau s'il est ouvert.
-                        if (state.phase == ForgePhase.preview &&
-                            state.preview?.undo != null)
-                          Positioned(
-                            left: 0,
-                            right: 0,
-                            bottom: state.preview!.open != null
-                                ? _previewFooter +
-                                      PrintingsPanel.heightOf(state.preview!) +
-                                      16
-                                : 96,
-                            child: Center(
-                              child: UndoBanner(
-                                undo: state.preview!.undo!,
-                                undoKey: ForgeKeys.undoButton,
-                                secondaryKey: ForgeKeys.undoSecondary,
-                                onSecondary:
-                                    state.preview!.undo!.kind ==
-                                            PreviewUndoKind.languageApplied &&
-                                        state.preview!.undo!.fallbacks > 0
-                                    ? cubit.showFallbacks
-                                    : null,
-                                onUndo: cubit.undoPreview,
-                                onDismiss: cubit.dismissUndo,
-                              ),
-                            ),
-                          ),
-                        // FT-077 : cadrage d'une image perso, par-dessus tout
-                        // l'Aperçu.
-                        if (state.phase == ForgePhase.preview &&
-                            state.preview?.crop != null) ...[
-                          Positioned.fill(child: ColoredBox(color: c.scrim)),
-                          Center(
-                            child: SingleChildScrollView(
-                              child: CropDialog(
-                                key: ValueKey(state.preview!.crop!.sourcePath),
-                                session: state.preview!.crop!,
-                                thumbnailImage: widget.thumbnailImage,
-                                upscale:
-                                    !state.settings.skipUpscale &&
-                                    state.engine is EngineReady,
-                                onChanged: (f, {back = false}) =>
-                                    cubit.updateCrop(f, back: back),
-                                onConfirm: cubit.confirmCrop,
-                                onCancel: cubit.cancelCrop,
-                                onPickBack: cubit.pickDesignBack,
-                              ),
-                            ),
-                          ),
-                        ],
-                        // FT-084 : vue grande carte, au-dessus du panneau.
-                        if (state.phase == ForgePhase.preview &&
-                            state.preview?.zoom != null)
-                          Positioned.fill(
-                            child: CardZoomView(
-                              preview: state.preview!,
-                              thumbnailImage: _previewThumbnails(state),
-                              onClose: cubit.closeZoom,
-                              onStep: cubit.zoomStep,
-                              onFace: cubit.zoomFace,
-                              onChange: cubit.changeZoomedPrinting,
-                              onUse: cubit.useZoomedPrinting,
-                            ),
-                          ),
-                        if (state.settingsOpen) ...[
-                          Positioned.fill(
-                            child: GestureDetector(
-                              key: ForgeKeys.settingsScrim,
-                              behavior: HitTestBehavior.opaque,
-                              onTap: cubit.closeSettings,
-                              child: ColoredBox(color: c.scrim),
-                            ),
-                          ),
-                          Positioned(
-                            top: 0,
-                            right: 0,
-                            bottom: 0,
-                            child: SettingsPanel(
-                              state: state,
-                              onClose: cubit.closeSettings,
-                              onClearCache: cubit.clearCache,
-                              onChooseOutputDir: cubit.chooseOutputDir,
-                              onPaper: cubit.setPaper,
-                              onPreferredLanguage: cubit.setPreferredLanguage,
-                              onBleed: cubit.setBleed,
-                              onDuplex: cubit.setDuplex,
-                              onCutMarks: cubit.setCutMarks,
-                              onCutLayout: cubit.setCutLayout,
-                              onCardMarks: cubit.setCardMarks,
-                              onCalibrate: cubit.buildCalibrationSheet,
-                              onChooseBackImage: cubit.chooseBackImage,
-                              onChooseBackPreset: cubit.chooseBackPreset,
-                              onClearBackImage: cubit.clearBackImage,
-                              onSkipUpscale: cubit.setSkipUpscale,
-                              onRenderTab: cubit.loadRenderSample,
-                              onColorPreset: cubit.setColorPreset,
-                              onCustomMidtones: cubit.setCustomMidtones,
-                              onCustomVibrance: cubit.setCustomVibrance,
-                              onIllustrationUpscale:
-                                  cubit.setIllustrationUpscale,
-                              onColorSheet: cubit.buildColorSheet,
-                              thumbnailImage: widget.thumbnailImage,
-                              onShowLicenses: () => showLicensePage(
-                                context: context,
-                                applicationName: appName,
-                                applicationVersion:
-                                    '$appVersion (build $appBuild)',
-                                applicationLegalese: appCopyright,
-                              ),
-                            ),
-                          ),
-                        ],
+                        ),
                       ],
                     ),
                   ),

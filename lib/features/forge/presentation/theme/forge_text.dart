@@ -21,6 +21,10 @@ abstract final class ForgeSize {
   /// Héros : le chiffre géant d'un écran.
   static const double hero = 96;
 
+  /// FT-105 : titre de l'accueil web (W1 à W4), hors de l'échelle de la
+  /// charte ; la maquette le demande (96 le casserait en trois lignes).
+  static const double webTitle = 84;
+
   /// Interligne du texte courant.
   static const double lineHeight = 1.45;
 

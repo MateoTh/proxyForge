@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -16,16 +14,14 @@ import '../widgets/mobile_buttons.dart';
 import '../widgets/mobile_decklist_field.dart';
 import '../widgets/mobile_error_card.dart';
 import '../widgets/mobile_footer.dart';
-import '../widgets/mobile_rows.dart';
 import '../widgets/mobile_top_bar.dart';
-import '../../web/web_card_tile.dart';
+import '../../web/web_decklist_field.dart';
 import '../../web/web_formats.dart';
-import '../../web/web_hero.dart';
-import '../../web/web_how_sheet.dart';
+import '../../web/web_home_view.dart' show WebDecklistStatus, WebLink;
 import '../../web/web_mention.dart';
-import '../../web/web_your_cards.dart';
+import '../../web/web_sheet.dart';
+import '../../web/web_strokes.dart';
 import '../../widgets/card_tile.dart';
-import '../../widgets/forge_buttons.dart';
 
 /// Repos et Erreur bloquante (maquette rangées 1 et 6) : en-tête Decklist +
 /// Coller, champ, puis soit les lignes de réglage et la note upscale, soit
@@ -42,7 +38,11 @@ class MobileHomeScreen extends StatefulWidget {
     this.onHome,
     this.isWeb = false,
     this.thumbnailImage,
+    this.onPickFile,
   }) : assert(!isWeb || thumbnailImage != null);
+
+  /// FT-105 : « Choisir un fichier… » (web).
+  final VoidCallback? onPickFile;
 
   /// FT-089 : dans un navigateur étroit — décor, accroche, exemple,
   /// « Comment ça marche », vignettes, mention ; sans note upscale.
@@ -97,19 +97,86 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
     final state = widget.state;
     final failure = state.failure;
     final failed = state.phase == ForgePhase.failed && failure != null;
-    final web = widget.isWeb;
+    if (!widget.isWeb) return _app(c, state, failed: failed);
+    return _web(c, state, failed: failed);
+  }
+
+  /// Accueil web sur téléphone (FT-105, W8) : titre 44 à la fin orange,
+  /// accroche, carte decklist (champ 118, ligne d'état, liens « Choisir un
+  /// fichier… » et « Essayer un exemple »), « Changer les artworks » et
+  /// « Forger » en 48, la planche en décor, la mention courte ; traits sous
+  /// le contenu à partir de y = 160. L'erreur bloquante garde sa carte
+  /// (règle 1).
+  Widget _web(ForgeColors c, ForgeState state, {required bool failed}) {
     final text = state.input.text ?? '';
     final filled = state.hasDecklist;
-    final welcome = web && !filled && !failed;
-    final example = web && text == webExampleDecklist;
-    final parsed = web ? _parser.parse(text) : null;
-    final recognized = parsed != null && parsed.entries.isNotEmpty;
+    final example = text == webExampleDecklist;
+    final parsed = _parser.parse(text);
+    final recognized = parsed.entries.isNotEmpty;
     // FT-089 : sur le web, Aperçu et Forger demandent une carte reconnue.
-    final canGo = state.canForge && (!web || recognized);
-    final thumbs = widget.thumbnailImage;
-    if (!web) return _app(c, state, failed: failed);
+    final canGo = state.canForge && recognized;
+    final thumbs = widget.thumbnailImage!;
 
-    final content = Column(
+    final card = Container(
+      decoration: BoxDecoration(
+        color: c.sf,
+        border: Border.all(color: c.fg1),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          WebDecklistField(
+            key: MobileKeys.decklistField,
+            text: text,
+            height: 118,
+            hint: webDecklistPlaceholderMobile,
+            compact: true,
+            focusNode: _focus,
+            onChanged: widget.onText,
+          ),
+          if (example)
+            WebDecklistStatus(
+              key: MobileKeys.webExampleStrip,
+              text: webExampleLoadedMobile,
+              ok: true,
+              clearKey: MobileKeys.webClearExample,
+              onClear: () => widget.onText(''),
+            )
+          else if (filled)
+            WebDecklistStatus(
+              key: MobileKeys.webCountLine,
+              text: webCountLine(parsed),
+              ok: recognized,
+            ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+            decoration: BoxDecoration(
+              border: Border(top: BorderSide(color: c.bd)),
+            ),
+            // Faute de place, « Essayer un exemple » passe dessous.
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              children: [
+                WebLink(
+                  key: MobileKeys.webChooseFile,
+                  label: webChooseFileLabel,
+                  height: 44,
+                  onPressed: widget.onPickFile,
+                ),
+                WebLink(
+                  key: MobileKeys.webTryExample,
+                  label: webTryExampleShortLabel,
+                  height: 44,
+                  onPressed: () => widget.onText(webExampleDecklist),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+
+    return Column(
       children: [
         MobileTopBar(
           onSettings: widget.onSettings,
@@ -118,148 +185,96 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
           title: widget.onHome == null ? null : deckFlowTitle,
         ),
         Expanded(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 16,
-              children: [
-                if (welcome) const _WebHeroText(),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  spacing: 12,
-                  children: [
-                    Text(
-                      decklistSectionLabel,
-                      style: ForgeText.ui(
-                        13,
-                        color: c.fg3,
-                        weight: FontWeight.w700,
-                      ).copyWith(letterSpacing: 0.05 * 13),
-                    ),
-                    MobileChipButton(
-                      key: MobileKeys.pasteButton,
-                      label: pasteLabel,
-                      icon: Icons.content_paste_outlined,
-                      onPressed: _paste,
-                    ),
-                  ],
+          child: Stack(
+            children: [
+              const Positioned(
+                left: 0,
+                top: 160,
+                right: 0,
+                bottom: 0,
+                child: WebStrokes(
+                  bars: WebStrokes.phone,
+                  length: 1200,
+                  zoneKey: MobileKeys.webStrokes,
                 ),
-                if (example) _WebExampleStrip(onClear: () => widget.onText('')),
-                MobileDecklistField(
-                  key: MobileKeys.decklistField,
-                  text: text,
-                  focusNode: _focus,
-                  onChanged: widget.onText,
-                  height: !filled || example ? 150 : 190,
-                  highlighted: web && filled,
-                ),
-                if (web && filled)
-                  _WebCountLine(
-                    line: webCountLine(parsed!),
-                    recognized: recognized,
-                  ),
-                if (welcome)
-                  ForgeTonalButton(
-                    key: MobileKeys.webTryExample,
-                    label: webTryExampleLabel,
-                    icon: ForgeIcons.sparkles,
-                    height: 44,
-                    fontSize: 15,
-                    expand: true,
-                    onPressed: () => widget.onText(webExampleDecklist),
-                  ),
-                if (web && filled && !failed && thumbs != null)
-                  WebYourCards(
-                    key: MobileKeys.webThumbs,
-                    text: text,
-                    print: state.settings.print,
-                    thumbnailImage: thumbs,
-                    compact: true,
-                  ),
-                if (failed)
-                  MobileErrorCard(
-                    failure: failure,
-                    onRetry: widget.onRetry,
-                    onEdit: _focus.requestFocus,
-                  )
-                else ...[
-                  MobileRowGroup(
+              ),
+              Positioned.fill(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 14,
                     children: [
-                      MobileNavRow(
-                        key: MobileKeys.rowOutput,
-                        icon: ForgeIcons.fileText,
-                        label: rowOutputLabel,
-                        value: outputRowValue(state.settings),
-                        onTap: widget.onSettings,
+                      Semantics(
+                        header: true,
+                        child: Text.rich(
+                          key: MobileKeys.webHeroTitle,
+                          TextSpan(
+                            style: ForgeText.display(
+                              ForgeSize.screen,
+                              color: c.fg1,
+                            ).copyWith(height: .92),
+                            children: [
+                              const TextSpan(text: webHeroTitleLead),
+                              TextSpan(
+                                text: webHeroTitleAccent,
+                                style: TextStyle(color: c.prt),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
-                      MobileNavRow(
-                        key: MobileKeys.rowBack,
-                        icon: ForgeIcons.dfc,
-                        label: rowBackLabel,
-                        value: backRowValue(state.settings.print),
-                        onTap: widget.onSettings,
+                      Text(
+                        webHeroLine,
+                        style: ForgeText.ui(ForgeSize.body, color: c.fg3),
                       ),
+                      card,
+                      if (failed)
+                        MobileErrorCard(
+                          failure: state.failure!,
+                          onRetry: widget.onRetry,
+                          onEdit: _focus.requestFocus,
+                        ),
+                      // Fond `bg` : les traits passent derrière, pas à
+                      // travers un bouton inerte.
+                      ColoredBox(
+                        color: c.bg,
+                        child: MobileSecondaryButton(
+                          key: MobileKeys.previewCardsButton,
+                          label: changeArtworksLabel,
+                          icon: ForgeIcons.image,
+                          height: 48,
+                          onPressed: canGo ? widget.onPreview : null,
+                        ),
+                      ),
+                      ColoredBox(
+                        color: c.bg,
+                        child: MobilePrimaryButton(
+                          key: MobileKeys.forgeButton,
+                          label: forgeLabel,
+                          icon: ForgeIcons.hammer,
+                          onPressed: canGo ? widget.onForge : null,
+                        ),
+                      ),
+                      Center(
+                        child: WebSheet(
+                          sheetKey: MobileKeys.webSheet,
+                          text: text,
+                          print: state.settings.print,
+                          thumbnailImage: thumbs,
+                          maxWidth: 250,
+                          maxHeight: 1000,
+                          slug: false,
+                        ),
+                      ),
+                      const WebMention.short(key: MobileKeys.webMention),
                     ],
                   ),
-                ],
-                if (welcome)
-                  _WebHowRow(
-                    onTap: () => WebHowSheet.show(
-                      context,
-                      onTryExample: () => widget.onText(webExampleDecklist),
-                    ),
-                  ),
-                if (web) const WebMention.short(key: MobileKeys.webMention),
-              ],
-            ),
-          ),
-        ),
-        MobileFooter(
-          // FT-089 : « Forger » seul sans decklist ; sinon côte à côte.
-          child: Row(
-            spacing: 10,
-            children: [
-              if (filled)
-                Expanded(
-                  child: MobileSecondaryButton(
-                    key: MobileKeys.previewCardsButton,
-                    label: webPreviewCardsLabel,
-                    icon: ForgeIcons.grid,
-                    height: 48,
-                    horizontalPadding: 12,
-                    fontSize: 15,
-                    singleLine: true,
-                    onPressed: canGo ? widget.onPreview : null,
-                  ),
-                ),
-              Expanded(
-                child: MobilePrimaryButton(
-                  key: MobileKeys.forgeButton,
-                  label: forgeLabel,
-                  icon: ForgeIcons.hammer,
-                  onPressed: canGo ? widget.onForge : null,
                 ),
               ),
             ],
           ),
         ),
-      ],
-    );
-    // Le décor reste un fond sous tout l'écran, vide avec une decklist : le
-    // champ ne change pas de parent, le clavier reste ouvert.
-    return Stack(
-      children: [
-        Positioned(
-          top: 0,
-          left: 0,
-          right: 0,
-          height: _WebHeroDecor.height,
-          child: welcome && thumbs != null
-              ? _WebHeroDecor(thumbnailImage: thumbs)
-              : const SizedBox.shrink(),
-        ),
-        Positioned.fill(child: content),
       ],
     );
   }
@@ -383,190 +398,6 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
           ),
         ),
       ],
-    );
-  }
-}
-
-/// FT-089 : décor d'accroche (A2), fixe, hors sémantique et hors touches.
-class _WebHeroDecor extends StatelessWidget {
-  const _WebHeroDecor({required this.thumbnailImage});
-
-  final ThumbnailImage thumbnailImage;
-
-  static const double height = 250;
-
-  @override
-  Widget build(BuildContext context) {
-    Widget card(int i, double right, double top, double degrees) {
-      final c = webShowcaseMobile[i];
-      return Positioned(
-        right: right,
-        top: top,
-        child: Transform.rotate(
-          angle: degrees * math.pi / 180,
-          // FT-091 : pas d'ombre hors des éléments qui flottent ; image de
-          // carte au rayon `ForgeRadius.card` (défaut de `WebCardTile`).
-          child: SizedBox(
-            width: 78,
-            height: 109,
-            child: WebCardTile(
-              name: c.name,
-              image: thumbnailImage(c.image),
-              nameSize: 8,
-            ),
-          ),
-        ),
-      );
-    }
-
-    return ExcludeSemantics(
-      child: IgnorePointer(
-        child: WebHeroBackground(
-          key: MobileKeys.webHero,
-          fadeToBg: true,
-          child: ClipRect(
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                card(0, 66, 58, -14),
-                card(1, 22, 40, -2),
-                card(2, -22, 58, 11),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// FT-089 : accroche, largeur écran − 162 entre 160 et 228 (hors des cartes
-/// du décor).
-class _WebHeroText extends StatelessWidget {
-  const _WebHeroText();
-
-  @override
-  Widget build(BuildContext context) {
-    final c = ForgeColors.of(context);
-    final width = (MediaQuery.sizeOf(context).width - 162).clamp(160.0, 228.0);
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Padding(
-        padding: const EdgeInsets.only(top: 6, bottom: 4),
-        child: SizedBox(
-          key: MobileKeys.webHeroTitle,
-          width: width,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 6,
-            children: [
-              Semantics(
-                header: true,
-                child: Text(
-                  webHeroTitle,
-                  style: ForgeText.ui(
-                    24,
-                    color: c.fg1,
-                    weight: FontWeight.w700,
-                    height: 1.15,
-                  ).copyWith(letterSpacing: -0.02 * 24),
-                ),
-              ),
-              Text(
-                webHeroLineMobile,
-                style: ForgeText.ui(14, color: c.fg2, height: 1.45),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _WebExampleStrip extends StatelessWidget {
-  const _WebExampleStrip({required this.onClear});
-
-  final VoidCallback onClear;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = ForgeColors.of(context);
-    return Container(
-      key: MobileKeys.webExampleStrip,
-      padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
-      // FT-091 : bandeau d'information à l'encre (pas d'orange).
-      decoration: BoxDecoration(color: c.sf2),
-      child: Row(
-        spacing: 8,
-        children: [
-          Icon(ForgeIcons.sparkles, size: 16, color: c.fg1),
-          Expanded(
-            child: Text(
-              webExampleLoadedMobile,
-              style: ForgeText.ui(13.5, color: c.fg1, height: 1.35),
-            ),
-          ),
-          ForgeGhostButton(
-            key: MobileKeys.webClearExample,
-            label: webClearLabel,
-            color: c.fg1,
-            height: 44,
-            fontSize: 14,
-            onPressed: onClear,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _WebCountLine extends StatelessWidget {
-  const _WebCountLine({required this.line, required this.recognized});
-
-  final String line;
-  final bool recognized;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = ForgeColors.of(context);
-    return Row(
-      key: MobileKeys.webCountLine,
-      spacing: 8,
-      children: [
-        Icon(
-          recognized ? ForgeIcons.checkCircle : ForgeIcons.alert,
-          size: 16,
-          color: recognized ? c.ok : c.wa,
-        ),
-        Expanded(
-          child: Text(line, style: ForgeText.ui(13, color: c.fg3)),
-        ),
-      ],
-    );
-  }
-}
-
-/// « Comment ça marche › 3 étapes » : ouvre la feuille A2b.
-class _WebHowRow extends StatelessWidget {
-  const _WebHowRow({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = ForgeColors.of(context);
-    return Material(
-      color: c.sf2,
-      shape: RoundedRectangleBorder(side: BorderSide(color: c.bd)),
-      clipBehavior: Clip.antiAlias,
-      child: MobileNavRow(
-        key: MobileKeys.webHowRow,
-        icon: ForgeIcons.info,
-        label: webHowItWorksLabel,
-        value: webHowStepsValue,
-        onTap: onTap,
-      ),
     );
   }
 }
