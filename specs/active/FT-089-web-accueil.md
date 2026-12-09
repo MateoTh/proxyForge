@@ -12,7 +12,7 @@ updated: 2026-12-09
 started: 2026-12-09
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P3
 ---
 
 # FT-089 : Web — un accueil engageant autour de la decklist, et un écran de chargement
@@ -898,6 +898,13 @@ class WebDecklistField extends StatefulWidget {
       required this.onChanged, this.focusNode});
 }
 
+// web_showcase.dart
+class WebShowcase extends StatefulWidget {
+  const WebShowcase({super.key, required this.thumbnailImage,
+      required this.animate});   // animate = !MediaQuery.disableAnimationsOf
+  final bool animate;
+}
+
 // web_card_tile.dart
 class WebCardTile extends StatelessWidget {
   const WebCardTile({super.key, required this.name, required this.image,
@@ -936,8 +943,9 @@ Clés nouvelles :
 - `ForgeKeys` : `webAppBar`, `webSettings`, `webHowItWorks`, `webDropTarget`,
   `webTryExample`, `webChooseFile`, `webExampleStrip`, `webClearExample`,
   `webCountLine`, `webShowcase`, `webYourCards`, `webSeeAll`, `webSteps`,
-  `webStepTrail`, `webMention`.
-- `MobileKeys` : `webHero`, `webTryExample`, `webExampleStrip`,
+  `webStepTrail`, `webStepCard` (chaque carte des grandes étapes),
+  `webMention`.
+- `MobileKeys` : `webHero`, `webHeroTitle` (bloc de l'accroche), `webTryExample`, `webExampleStrip`,
   `webClearExample`, `webHowRow`, `webHowSheet`, `webHowSheetTry`,
   `webThumbs`, `webCountLine`, `webMention`.
 
@@ -1074,8 +1082,8 @@ Feature: Web home, first visit (A1)
     Then the decklist card is entirely inside the viewport
     And at 1280 × 800 the mention is inside the viewport too
 
-  Scenario: AC-2 - No overflow with the test font
-    Given the web home at 720 × 800 without loading the bundled fonts
+  Scenario: AC-2 - No overflow, whatever the width
+    Given the web home at 720, 900, 1079, 1080 and 1440 px, empty then with the example
     Then no overflow error is reported
 
   Scenario: AC-2 - Two columns from 1080 px, one below
@@ -1284,17 +1292,21 @@ Feature: Loading screen
 
 | Fichier lib impacté | Couche de test | Fichier de test | Cas minimum |
 |---------------------|----------------|-----------------|-------------|
-| `web_formats.dart` | Unitaire | `test/features/forge/presentation/web/web_formats_test.dart` | 13 scénarios AC-6 |
-| `web_app_bar.dart`, `web_home_view.dart`, `web_decklist_field.dart`, `web_showcase.dart`, `web_your_cards.dart`, `web_steps.dart`, `web_mention.dart`, `forge_page.dart` | Widget (vrai `ForgeCubit`, faux services) | `test/features/forge/presentation/web/web_home_test.dart` | AC-1 (7), AC-2 (8), AC-3 (4), AC-4 (10), AC-5 (3), AC-9 (1) |
-| `mobile_home_screen.dart`, `mobile_forge_page.dart`, `mobile_decklist_field.dart`, `web_how_sheet.dart` | Widget | `test/features/forge/presentation/mobile/mobile_web_home_test.dart` | 9 scénarios AC-7 |
-| `web/index.html`, `web/flutter_bootstrap.js` | Fichier | `test/web/loading_screen_test.dart` | 3 scénarios AC-8 |
+| `web_formats.dart` | Unitaire | `test/features/forge/presentation/web/web_formats_test.dart` | 20 cas : AC-6 (17, dont « 1 ligne, 4 cartes », nom seul fusionné, exemple), copie et vitrine figées (3) |
+| `web_app_bar.dart`, `web_home_view.dart`, `web_decklist_field.dart`, `web_showcase.dart`, `web_your_cards.dart`, `web_steps.dart`, `web_mention.dart`, `forge_page.dart` | Widget (vrai `ForgeCubit`, faux services) | `test/features/forge/presentation/web/web_home_test.dart` | 36 cas : AC-1 (7), AC-2 (9, dont « fits once filled »), AC-3 (4), AC-4 (11, dont minuteries annulées), AC-5 (3), AC-9 (1), type de vignette (1) |
+| `mobile_home_screen.dart`, `mobile_forge_page.dart`, `mobile_decklist_field.dart`, `web_how_sheet.dart` | Widget | `test/features/forge/presentation/mobile/mobile_web_home_test.dart` | 10 cas AC-7 (dont l'exemple qui tient, le natif avec decklist) |
+| `web_home.dart` | Widget | `test/app/web_layout_test.dart` | +2 : l'accueil large est la page web (`isWeb`), l'accueil étroit passe ses vignettes à `MobileHomeScreen` |
+| `web/index.html`, `web/flutter_bootstrap.js` | Fichier | `test/web/loading_screen_test.dart` | 4 cas AC-8 (« No external resource » est un garde-fou, déjà vert) |
 
 Notes pour P3 :
 - **Polices.** Les nouveaux fichiers de test chargent Inter et JetBrains Mono
-  depuis `assets/fonts/` avec `FontLoader` dans `setUpAll`. Chaque fichier de
-  test tourne dans son propre isolate, donc les suites existantes gardent leur
-  police de test. Seul le scénario « No overflow with the test font » s'en
-  passe.
+  depuis `assets/fonts/` avec `FontLoader` dans `setUpAll`
+  (`test/support/web_home_support.dart`). JetBrains Mono est aussi chargée
+  sous le nom « Menlo », la famille mono de `ForgeText` hors web. Chaque
+  fichier de test tourne dans son propre isolate, donc les suites existantes
+  gardent leur police de test. L'absence de débordement avec la police de
+  test reste couverte par les tests FT-088 de `web_seams_test.dart`, qui
+  montent l'accueil web en idle à 960 px.
 - **Taille de la fenêtre.** Les tests fixent `tester.view.physicalSize` et
   `devicePixelRatio` = 1.
 - **Animations.** Les tests coupent les animations, sauf ceux qui vérifient
@@ -1338,6 +1350,7 @@ Notes pour P3 :
 | 2026-12-09 | Mosaïque dans la langue préférée | Langue écrite sur la ligne, sinon l'anglais : `/cards/<set>/<n>/<lang>` renvoie 404 quand l'impression n'existe pas dans cette langue, et seul l'Aperçu résout les langues (FT-079) | AC-6 |
 | 2026-12-09 | Relecture adversariale | Intégrée, entre autres : polices embarquées dans les tests ; pied de carte en `Wrap` ; `#pf-boot` retiré sur `flutter-first-frame` ; `--hero` en widget à trois couches ; arbre stable pour le focus ; `WebDecklistField` et `MobileDecklistField` paramétré ; étapes calculées au-dessus du `SliverFillRemaining` ; libellés de papier `paper.label` ; tests existants à adapter nommés | Toute la spec |
 | 2026-12-09 | Feuille A2b posée au-dessus du pied | Feuille modale standard, qui recouvre aussi le pied | Contrat A2b |
+| 2026-12-09 | P3 : `web_layout_test.dart` « Resizing swaps… » tel quel | Animations coupées (`accessibilityFeaturesTestValue`) avant ses `pumpAndSettle` : la vitrine de l'accueil web tourne en boucle. Ce qu'il vérifie ne change pas | AC-10 |
 | 2026-12-09 | Pas de planche pour un démarrage qui échoue | `#pf-boot` reste, la barre s'arrête, message « proxyforge n'a pas pu démarrer dans ce navigateur… » | AC-8 |
 
 ## Registre des dettes

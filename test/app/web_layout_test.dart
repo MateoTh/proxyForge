@@ -12,6 +12,7 @@ import 'package:proxyforge/features/forge/presentation/forge_keys.dart';
 import 'package:proxyforge/features/forge/presentation/forge_page.dart';
 import 'package:proxyforge/features/forge/presentation/mobile/mobile_forge_page.dart';
 import 'package:proxyforge/features/forge/presentation/mobile/mobile_keys.dart';
+import 'package:proxyforge/features/forge/presentation/mobile/screens/mobile_home_screen.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_theme.dart';
 
 import '../support/forge_fakes.dart';
@@ -173,6 +174,13 @@ void main() {
     testWidgets(
       'AC-1 - Resizing swaps the interface and keeps the cubit state',
       (tester) async {
+        // FT-089 : l'accueil web anime sa vitrine ; `pumpAndSettle` demande
+        // des animations coupées (adaptation consignée au journal).
+        tester.platformDispatcher.accessibilityFeaturesTestValue =
+            const FakeAccessibilityFeatures(disableAnimations: true);
+        addTearDown(
+          tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+        );
         await setWidth(tester, 400);
         final cubit = await pumpHome(tester);
         await tester.enterText(find.byKey(MobileKeys.decklistField), deck);
@@ -191,5 +199,28 @@ void main() {
         expect(cubit.state.input.text, deck);
       },
     );
+
+    testWidgets('FT-089 AC-1 - The wide web home is the web page', (
+      tester,
+    ) async {
+      await setWidth(tester, 1200);
+      await pumpHome(tester);
+
+      expect(tester.widget<ForgePage>(find.byType(ForgePage)).isWeb, isTrue);
+    });
+
+    testWidgets('FT-089 AC-7 - The narrow web home wires the thumbnails', (
+      tester,
+    ) async {
+      await setWidth(tester, 400);
+      await pumpHome(tester);
+
+      final page = tester.widget<MobileForgePage>(find.byType(MobileForgePage));
+      final screen = tester.widget<MobileHomeScreen>(
+        find.byType(MobileHomeScreen),
+      );
+      expect(screen.isWeb, isTrue);
+      expect(screen.thumbnailImage, same(page.thumbnailImage));
+    });
   });
 }
