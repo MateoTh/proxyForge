@@ -12,7 +12,7 @@ updated: 2026-12-09
 started: 2026-12-09
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P3
+phase: P6
 ---
 
 # FT-095 : Recomposition Forge, lot 2 — retrait de la sortie ZIP
@@ -119,28 +119,28 @@ pas. », « Le ZIP garde les couleurs d'origine. ».
 
 ## Critères d'acceptation
 
-- [ ] **AC-1 — Une seule sortie.** Un run complet émet, après l'upscale,
+- [x] **AC-1 — Une seule sortie.** Un run complet émet, après l'upscale,
   `PdfStarted`, des `PdfProgress`, `PdfCompleted`, et rien d'autre ; le
   dossier de sortie reçoit `<base>.decklist.txt` et le ou les PDF, aucun
   `.zip`. Le cubit passe à Terminé sur `PdfCompleted`.
-- [ ] **AC-2 — Réglages sans sortie ni suffixe.** `ForgeSettings` n'a plus
+- [x] **AC-2 — Réglages sans sortie ni suffixe.** `ForgeSettings` n'a plus
   `output` ni `backSuffix` ; `SettingsCodec.encode` n'écrit pas ces clés ;
   `decode` d'un fichier qui porte `"output": "zip"` et `"backSuffix": "_b"`
   rend les réglages attendus pour toutes les autres clés.
-- [ ] **AC-3 — Panneau Réglages.** Onglet Deck : pas de groupe « Sortie ».
+- [x] **AC-3 — Panneau Réglages.** Onglet Deck : pas de groupe « Sortie ».
   Onglet Installation : pas de groupe « Format de la face arrière ». Aucun
   texte de la copy interdite.
-- [ ] **AC-4 — Étape 5.** `stepTitle` et `mobileStepTitle` de la dernière
+- [x] **AC-4 — Étape 5.** `stepTitle` et `mobileStepTitle` de la dernière
   étape rendent « Mise en page du PDF » ; l'étape n'a pas de sous-ligne.
-- [ ] **AC-5 — Terminé.** La bannière affiche le PDF (C3) ou les deux PDF
+- [x] **AC-5 — Terminé.** La bannière affiche le PDF (C3) ou les deux PDF
   (C4), sans ligne ni bouton de ZIP ; sur le web, le primaire à plusieurs
   fichiers télécharge chaque PDF.
-- [ ] **AC-6 — Copy.** Les sept lignes du tableau § Copy.
-- [ ] **AC-7 — Aucun résidu.** Invariant 2 ; `pubspec.yaml` sans `archive`
+- [x] **AC-6 — Copy.** Les sept lignes du tableau § Copy.
+- [x] **AC-7 — Aucun résidu.** Invariant 2 ; `pubspec.yaml` sans `archive`
   en dépendance directe ; les fichiers `archive_zip_writer.dart`,
   `web/web_zip_writer.dart`, `ports/zip_writer.dart`, `zip_planner.dart`,
   `zip_naming.dart`, `models/zip_entry.dart` n'existent plus.
-- [ ] **AC-8 — Zéro régression.** `dart format`, `flutter analyze` (pas de
+- [x] **AC-8 — Zéro régression.** `dart format`, `flutter analyze` (pas de
   nouvelle alerte), `flutter test`, `flutter build macos --debug`,
   `flutter build web`.
 
@@ -265,7 +265,60 @@ AC-5 / AC-6 - Terminé : le PDF, sans ZIP nulle part [E]
 | Date | Décision abandonnée | Nouvelle décision | Impacts resynchronisés |
 |------|---------------------|-------------------|------------------------|
 | 2026-12-09 | FT-002 / FT-006 / FT-011 / FT-012 : sortie ZIP d'images pour Proxxied, seule ou avec le PDF ; suffixe du verso paramétrable | Abandonnées (maquette page 0, « Une seule sortie : le PDF ») | Ce lot |
+| 2026-12-09 | Spec : « Révéler » du PDF conservé | `ForgeCubit.revealPdf`, `ForgeKeys.revealPdf` et `SuccessBanner.onRevealPdf` retirés aussi : ils ne servaient qu'à la ligne PDF du cas C1 (ZIP + PDF). Le PDF s'ouvre (C3) ou son dossier se révèle (C4) | `success_banner.dart`, `forge_cubit.dart`, `forge_keys.dart`, tests |
+| 2026-12-09 | Tests de domaine (designs, langue, illustration, Gatherer, orchestrateur) : l'image retenue se lisait dans les entrées du ZIP | Elle se lit dans le plan du PDF (`FakePdfWriter.images`). Les assertions sur les **noms** de fichiers du ZIP (« (perso …) », « (OTJ 272 FR) », « [n] », « (back) ») disparaissent avec le nommage | `test/support/orchestrator_fakes.dart`, cinq fichiers de test |
+| 2026-12-09 | Conseil de remplissage de l'Aperçu absent « sans PDF » ; résumés mobiles composés avec le libellé de la sortie | Le conseil est toujours calculé ; les résumés mobiles écrivent « PDF » en dur (texte inchangé à l'écran) | `forge_cubit.dart`, `mobile_formats.dart` |
+| 2026-12-09 | Invariant 2 lu au sens large (« Proxxied » aussi) | Deux commentaires de code citent encore Proxxied comme origine d'une cote (63 × 88 mm, 1 mm) : laissés, ce n'est pas un texte de l'application | — |
 
 ## Validation finale / preuves
 
-_À remplir en P6._
+Relevé le 2026-12-09 sur `ft/maquette-forge`, après `b769319` ([NEW]).
+
+```text
+$ dart format --output=none --set-exit-if-changed lib test tool
+Formatted 450 files (0 changed) in 1.23 seconds.
+
+$ flutter analyze
+131 issues found.      # 131 deprecated_member_use du SDK, fichier par fichier
+                       # les mêmes qu'avant le lot (579f208) ; ni erreur ni alerte
+
+$ flutter test
+00:39 +1609 -1: Some tests failed.
+Failing: test/features/forge/data/process_upscale_runner_test.dart: AC-7 - Kill
+
+$ flutter test test/features/forge/zip_removed_test.dart \
+    test/features/forge/presentation/forge_page_test.dart --plain-name FT-095
+00:00 +11: All tests passed!
+
+$ flutter build macos --debug
+✓ Built build/macos/Build/Products/Debug/proxyforge.app
+
+$ flutter build web --no-web-resources-cdn --base-href /
+✓ Built build/web
+```
+
+« Kill » : dette connue (délai dépassé dans la suite complète, échoue aussi
+sur `main`), sans lien avec ce lot. La suite passe de 1 635 à 1 609 tests :
+les tests du ZIP sont partis avec lui (`zip_planner_test`, `zip_naming_test`,
+`archive_zip_writer_test`, groupe `WebZipWriter`, cas C1 / C2 de la bannière,
+« ZIP seul » des Réglages et du cubit), onze tests FT-095 sont arrivés.
+
+| AC | Preuve |
+|----|--------|
+| AC-1 | `forge_orchestrator_test` « FT-095 AC-1 - One output » ; `forge_cubit_test` « FT-095 AC-1 - Step 5 follows the PDF » |
+| AC-2 | `zip_removed_test` AC-2 (deux tests) ; `settings_codec_test` |
+| AC-3 | `forge_page_test` « AC-3 - Réglages : ni « Sortie » ni suffixe du verso » ; capture [Réglages](../../refs/maquette/qa/ft095/reglages-light.png) |
+| AC-4 | `zip_removed_test` AC-4 ; `mobile_forge_page_test` ; capture [En cours](../../refs/maquette/qa/ft095/en-cours-light.png) |
+| AC-5 | `forge_page_test` « AC-5 / AC-6 - Terminé » ; `web_seams_test` (C4 sur le web) ; capture [Terminé](../../refs/maquette/qa/ft095/termine-light.png) |
+| AC-6 | `zip_removed_test` AC-6 (trois tests) ; `forge_page_test` |
+| AC-7 | `zip_removed_test` AC-7 (deux tests) |
+| AC-8 | relevé ci-dessus |
+
+Captures : rendu du moteur Flutter par le banc `tool/qa/ft091_desktop_captures_test.dart`
+(sombre et clair), rangées dans `refs/maquette/qa/ft095/`. La fenêtre macOS
+réelle n'a pas été capturée (pas de droit d'enregistrement d'écran pour
+l'agent) : le build debug se construit, son lancement reste à voir par Matéo.
+
+| Date | Verdict | Par | Réserves |
+|------|---------|-----|----------|
+| 2026-12-09 | **GO** (AC-1 à AC-8) | agent | Cinq arbitrages du § « Arbitrages de l'agent » à valider par Matéo ; fenêtre réelle non vue |

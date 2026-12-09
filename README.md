@@ -3,9 +3,7 @@
 Decklist Magic (`.txt`) → images de cartes Scryfall, upscalées par le moteur
 **embarqué** `upscayl-bin` (AGPL-3.0, helper d'upscale à jour ; modèles
 Real-ESRGAN BSD-3), puis
-deux sorties au choix : un **ZIP** prêt à importer dans
-[Proxxied](https://proxxied.com) et/ou un **PDF imprimable** mis en page par
-l'application (A4 / A3 / Letter / Tabloid, fond perdu, recto-verso, traits de
+mises en page par l'application dans un **PDF imprimable** (A4 / A3 / Letter / Tabloid, fond perdu, recto-verso, traits de
 coupe). Avant de forger, un écran **Aperçu** permet de choisir l'artwork de
 chaque carte parmi ses impressions, et de régler les **jetons** que le deck
 crée (détectés via Scryfall, imprimés recto-verso deux par carte, dos au
@@ -13,7 +11,8 @@ choix, section `// Jetons` dans la decklist). Application desktop Flutter,
 macOS + Windows.
 
 Portage du script Python `refs/proxyforge/proxyforge.py` (spécification de
-référence du pipeline decklist → ZIP). Brief : `refs/proxyforge/PORTAGE.md`.
+référence du pipeline decklist → images ; son étape ZIP n'est plus portée,
+FT-095). Brief : `refs/proxyforge/PORTAGE.md`.
 Décisions produit et faits figés : `agents/architecture/overview.md`. Specs
 réalisées : `specs/done/` (EN-000, FT-001 … FT-024).
 

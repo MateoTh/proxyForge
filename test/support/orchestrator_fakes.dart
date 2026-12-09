@@ -82,8 +82,7 @@ class FakePdfWriter implements PdfWriter {
   List<String> get images => [
     for (final (_, plan) in written)
       for (final page in plan.pages)
-        for (final slot in page.slots)
-          if (slot.imagePath case final path?) path,
+        for (final slot in page.slots) ?slot.imagePath,
   ];
 
   @override

@@ -3,7 +3,7 @@
 ## Philosophie high-value
 
 - **Tester** : parsing (formats, ★ †, `x` optionnel, commentaires, lignes
-  rejetées), extraction des faces par `layout`, nommage / dédup ZIP,
+  rejetées), extraction des faces par `layout`, fusion des quantités par clé,
   découpage en lots de 75, réalignement `not_found`, cache hit/miss,
   détection Upscayl par OS, échec Upscayl en douceur, orchestration Cubit,
   copy / gabarit maquette (design freeze)

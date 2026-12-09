@@ -15,7 +15,8 @@ déterministe en cinq étapes, porté depuis `refs/proxyforge/proxyforge.py` :
 2. résout les cartes uniques via Scryfall (`/cards/collection`, lots de 75)
 3. télécharge les PNG avec cache disque permanent
 4. upscale chaque image **unique** une seule fois via `upscayl-bin`
-5. duplique selon les quantités et zippe
+5. duplique selon les quantités et met le PDF en page (le script zippait ;
+   la sortie ZIP est retirée depuis FT-095)
 
 L'UI est un formulaire qui lance le pipeline et affiche sa progression.
 
@@ -37,7 +38,7 @@ lib/
         │                #       IoFileProbe (détection Upscayl),
         │                #       HttpScryfallGateway + DiskImageCache (ScryfallThrottle
         │                #       partagé : UA, 120 ms, reprise) ;
-        │                #       ArchiveZipWriter (store), ProcessUpscaleRunner
+        │                #       NativePdfWriter, ProcessUpscaleRunner
         │                #       (Process.start + kill), TempWorkspace (raw/, upscaled/)
         └── presentation/# ForgePage (Repos, En cours, Terminé, Erreur, Aperçu) + widgets
                          # + ForgeCubit (run, réglages, Aperçu) + theme (ForgeColors)
@@ -83,8 +84,7 @@ mémoire à trois zones :
 Adaptateurs `Web*` sur ces fichiers ; cœurs partagés sans `dart:io` avec le
 natif : `writePdfDocument` (`data/pdf/pdf_document.dart`, PDF identique à
 l'octet), `ScryfallImageDownloader`, `DesignStoreCore` (`data/design_codec.dart`),
-`readSettingsJson`. Le ZIP n'est pas partagé (le natif diffuse depuis le
-disque avec dates et droits ; le web construit en mémoire).
+`readSettingsJson`.
 
 **Navigateur.** `browser_bindings.dart` (import conditionnel,
 `dart:js_interop`, aucune dépendance) : IndexedDB et Blob. « Révéler »
@@ -231,22 +231,28 @@ besoin, pas plus.
   - logo 3 × 3 calé au pixel (`ProxyforgeMark`, centre orange), logotype
     Archivo 700, écran de chargement web et manifeste assortis.
   Recomposition des écrans : FT-092 ; icônes d'application : FT-093.
+- **2026-12-09 — une seule sortie : le PDF (FT-095).** La maquette unique
+  `refs/maquette/` (page 0, « Décisions ») abandonne le ZIP d'images pour
+  Proxxied. Le choix « Sortie » et le suffixe du verso quittent les Réglages ;
+  la cinquième étape s'appelle « Mise en page du PDF ». Les réglages
+  enregistrés par une version précédente se relisent, leurs clés `output` et
+  `backSuffix` sont ignorées.
 
 ## Faits figés
 
 - **Domaine sans I/O** : `domain/` n'importe ni Flutter, ni `dart:io`, ni
   `http`. Testable par `dart test` avec des fixtures JSON.
 - **Clé d'unicité** d'une carte : `set-numero` (ou `name-<slug>` en fallback),
-  cf. `Entry.key` dans le script. Résolution, cache, upscale et ZIP raisonnent
+  cf. `Entry.key` dans le script. Résolution, cache, upscale et mise en page raisonnent
   tous sur cette clé — le cache est indexé par **clé + face**
   (`<clé>[-back].png`), jamais par nom : deux impressions homonymes ne se
   télescopent pas (correction du script).
 - **Cache permanent** sous `getApplicationCacheDirectory()/scryfall`
   (`path_provider`), écriture `.part` puis renommage, fichier vide = miss.
-- **ZIP** : un fichier par exemplaire physique, quantités **fusionnées par
-  clé**, `<Nom Scryfall canonique>[ (SET NUM)] [n]<suffixe verso>.png`, suffixe
-  verso = réglage (` (back)` par défaut, forcé si vide), homonymes qualifiés,
-  assainissement strict Windows sur tous les OS, archive en `store`.
+- **Une seule sortie : le PDF** (FT-095). Un emplacement par exemplaire
+  physique, quantités **fusionnées par clé** ; la decklist imprimée
+  `<base>.decklist.txt` est écrite juste avant. Plus d'archive ni de suffixe
+  de verso.
 - **Le champ `layout` décide** du nombre de faces, pas la présence de
   `card_faces` (cf. `extract_faces`).
 - **L'upscale échoue en douceur** : images brutes + avertissement, jamais un
@@ -298,7 +304,7 @@ besoin, pas plus.
 - **Progression** : l'orchestrateur émet un flux d'événements typés
   (`ForgeEvent`) ; le Cubit les projette en état UI. Le domaine ne dépend
   que de ports (`CardResolver`, `ImageCache`, `WorkspaceFactory`,
-  `UpscaleRunner`, `ZipWriter`) — tout le pipeline est testé sans réseau, sans
+  `UpscaleRunner`, `PdfWriter`) — tout le pipeline est testé sans réseau, sans
   disque et sans GPU.
 
 ## Dépendances
@@ -329,6 +335,7 @@ Forge, huit pages) : la table de correspondance est dans
 
 | Zone | Spec |
 |------|------|
+| Recomposition Forge, lot 2 : **retrait de la sortie ZIP** (`OutputKind`, `backSuffix`, `ZipWriter` / `ZipPlanner` / `zip_naming`, événements `Zip*`, `ArchiveZipWriter`, `WebZipWriter` supprimés ; `ForgeStep.pdf` « Mise en page du PDF » ; Réglages sans « Sortie » ni « Format de la face arrière » ; bannière Terminé C3 / C4 ; `SettingsCodec` ignore `output` et `backSuffix` des anciens fichiers ; `archive` hors dépendances directes). Les lignes FT-006, FT-011, FT-012 et FT-053 ci-dessous décrivent l'état d'avant | FT-095 — maquette `refs/maquette/` page 0 (« Décisions ») ; captures `refs/maquette/qa/ft095/` |
 | Recomposition Forge, lot 1 : socle (`ForgeSize` 12 / 14 / 20 / 44 / 96, boutons `.screen` 40 et `.flat` 32, `SheetView` — planche vide des réglages en cours, `SheetDrawing` par découpe —, `InlineNotice`) et Repos desktop (`ReposView` : decklist 452 à gauche, planche à droite ; `decklistDraft` lu à chaque saisie, messages sous le champ, « Changer les artworks » ; phases `idle` et `failed` hors web) ; `SettingsRow`, `EngineIndicator`, `setModel` supprimés ; pas de cellule orange sur la planche (décision du 2026-12-09) | FT-092 — maquette `refs/maquette/` page 2 (R1, R2, X1) et page 1 (F, K, TY) ; captures `refs/maquette/qa/ft092/` |
 | Bootstrap, dépendances arbitrées | EN-000 |
 | Socle web : racine web, fichiers virtuels, adaptateurs `Web*`, cœurs partagés PDF / téléchargement / Mes designs, IndexedDB et Blob, « Télécharger », GitHub Pages | EN-005 |
