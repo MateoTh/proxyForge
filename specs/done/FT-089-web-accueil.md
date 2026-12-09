@@ -1,7 +1,7 @@
 ---
 id: FT-089
 title: "Web — un accueil engageant autour de la decklist, et un écran de chargement"
-status: active
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "EN-005"
 created: 2026-12-09
 updated: 2026-12-09
 started: 2026-12-09
-completed:
+completed: 2026-12-09
 sdd_pipeline: proxyforge-sdd
-phase: P6
+phase: P7
 ---
 
 # FT-089 : Web — un accueil engageant autour de la decklist, et un écran de chargement
@@ -71,7 +71,7 @@ Le desktop natif et le mobile natif ne changent pas.
 
 | Rang | Source | Référence | Notes d'usage |
 |------|--------|-----------|---------------|
-| 1 | Spec active | `specs/active/FT-089-web-accueil.md` | Source de vérité exécutable |
+| 1 | Spec | `specs/done/FT-089-web-accueil.md` | Source de vérité exécutable |
 | 2 | Demande produit | Constat et arbitrages des 2026-12-08 et 2026-12-09 (ci-dessus) | Direction A, deux FT |
 | 3 | UX / maquette | `refs/web-accueil/maquette/proxyforge-web.dc.html` | Figée ci-dessous |
 | 4 | Prompt de maquette | `refs/proxyforge/PROMPT-CLAUDE-DESIGN-web.md` | Règles fixées (champ au cœur, un clic, 720 px, mention) |
@@ -1396,7 +1396,7 @@ Notes pour P3 :
   - QA, démarrage en échec (`main.dart.js` absent) : message « proxyforge n'a pas pu démarrer dans ce navigateur… », barre arrêtée (après le correctif `e4c2f95` ; avant, l'écran restait indéfiniment) ;
   - QA, Tolvada : The Broken Sky visible dès le premier cycle (après le correctif) ;
   - hors AC, conseillé après publication : un vrai téléphone et la page publiée
-- [ ] `agents/architecture/overview.md` (section Web, table des chantiers) et README
+- [x] `agents/architecture/overview.md` (section Web, table des chantiers) et README
 - [x] QA exécutée (GO, `e4c2f95`)
 
 ### Tableau des verdicts QA

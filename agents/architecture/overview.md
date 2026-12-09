@@ -65,7 +65,7 @@ envoie une télémétrie à la compilation). Codé **sans l'appareil** :
 énergie, cadence, ordre des bits et famille sont provisoires
 (`refs/impression-thermique/PROTOCOLE.md` § À vérifier).
 
-## Web (EN-005, FT-086, FT-087)
+## Web (EN-005, FT-086, FT-087, FT-089)
 
 **Site statique, sans serveur.** `flutter build web --release
 --no-web-resources-cdn` : l'interface desktop (`ForgePage`) tourne dans le
@@ -103,6 +103,21 @@ large, la page desktop au-delà, réévalué au redimensionnement — même
 (`isWeb`, `ForgeCubit.downloadPdfs` → `FileRevealer.reveal`) ; vignettes des
 pages par `WebPageRenderer` (`dart:ui`, décodage par le navigateur, même
 géométrie que `renderPageBytes`).
+
+**Accueil web (FT-089).** `ForgePage(isWeb: true)` remplace `BrandBar` par
+`WebAppBar` (`presentation/web/`, « Comment ça marche » et « Réglages ») dans
+toutes les phases, et délègue la phase idle à `WebHomeView` : accroche, carte
+decklist (dépôt `.txt`, « Essayer avec un exemple »), vitrine (`WebShowcase`,
+URL fixes `cards.scryfall.io`), étapes, mention ; avec une decklist, « Vos
+cartes » (`WebYourCards` : 500 ms après la frappe, puis une image
+`api.scryfall.com` toutes les 120 ms, pas de `/cards/named`). Copie et
+fonctions pures dans `web_formats.dart`. Sous 720 px, `MobileHomeScreen(isWeb)`
+porte le décor, l'exemple, la feuille `WebHowSheet` et les vignettes ; le
+natif ne change pas. Après un changement de phase, la page web reprend le
+focus s'il est tombé sur la portée de la route (raccourci Échap).
+**Chargement** : `#pf-boot` en HTML / CSS pur dans `web/index.html`, retiré
+par `web/flutter_bootstrap.js` à l'événement `flutter-first-frame` ; message
+d'échec si `load` est rejeté ou si un `<script>` ne se charge pas.
 
 **Publication.** `.github/workflows/web-pages.yml`, déclenchement manuel
 depuis `main`, GitHub Pages (`/proxyForge/`).
@@ -292,6 +307,7 @@ polices servis par le site (`--no-web-resources-cdn`, aucune requête
 | Web étroit : écrans mobiles sous 720 px (`WebLayoutSwitch`, `webHome`), Terminé « Télécharger le PDF » (`downloadPdfs`), vignettes `WebPageRenderer` | FT-086 — maquette `refs/mobile/` |
 | Défauts web et desktop : A4 sans recto-verso (`desktopInitialSettings`), interrupteur Recto-verso du web en bord court (`MobileSettingsScreen.duplexOn`) | FT-087 — aucune nouvelle UI |
 | Web sans avertissement d'upscale : `ForgePage(isWeb)` masque l'indicateur moteur, `ForgeWarnings.withoutUpscale` au Terminé | FT-088 — retrait seulement |
+| Accueil web : `WebAppBar`, `WebHomeView` (A1 / A3 / A4), `WebShowcase`, `WebYourCards`, `MobileHomeScreen(isWeb)` + `WebHowSheet`, écran de chargement `#pf-boot` + `flutter_bootstrap.js` | FT-089 — maquette `refs/web-accueil/` |
 | Domaine : parsing decklist, `CardKey`, extraction des faces | FT-001 |
 | Écran unique (5 états + Réglages), tokens, `ForgeCubit`, contrat `ForgeEvent`, ports | FT-002 — maquette `refs/forge-ui/` |
 | Détection Upscayl (`UpscaylResolver` pur + `IoFileProbe`) | FT-005 |
