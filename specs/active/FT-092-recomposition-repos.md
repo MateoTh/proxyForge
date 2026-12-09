@@ -12,7 +12,7 @@ updated: 2026-12-09
 started: 2026-12-09
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P6
 ---
 
 # FT-092 : Recomposition Forge, lot 1 — socle et écran Repos desktop
@@ -112,7 +112,8 @@ message est présente.
 | aucune carte reconnue (X1) | 1 px `er` |
 | focus | 2 px, de la couleur de l'état (`fg1`, ou `er` en X1) — FT-091, non redessiné |
 
-Texte saisi : `fg1`. Texte d'exemple (champ vide) : `fg3`, quatre lignes.
+Texte saisi : `fg1`. Texte d'exemple (champ vide) : `fg3`, quatre lignes ; une
+ligne trop longue passe à la ligne, elle n'est jamais coupée.
 
 ### Segmenté Échelle
 
@@ -152,9 +153,12 @@ planche seulement là où elle montre quelque chose de vrai ».
   |---------|-----------------|------------------|---------|
   | Massicot | un par bloc de grille (un seul sans coupe en deux, FT-016), à 1 mm des tuiles | à chaque bord de colonne en haut et en bas, à chaque bord de rangée à gauche et à droite | deux mires de 6 mm, centrées dans les marges gauche et droite, à mi-hauteur |
   | Presse | aucun autour de la grille | à chaque bord de carte, dans les marges | deux mires, comme Massicot |
-  | Silhouette | aucun | aucun | coin haut-gauche : carré plein de 5 mm ; trois autres coins : équerres de 10 mm, épaisseur 1 mm ; à 8 mm des bords |
+  | Silhouette | aucun | aucun | les repères machine réels de FT-081 (`SilhouetteLayout.registrationFills`), par (demi-)feuille : carré plein en haut à gauche, équerres en bas à gauche et en haut à droite |
 
-- **Barre CMJN** : douze carrés de 4 mm, centrés en largeur, à 4 mm du bas :
+- **Barre CMJN** : douze carrés de 4 mm, centrés en largeur, à 4 mm du bas
+  (si la marge basse ne la contient pas — Presse — elle passe entre les deux
+  bandes de cartes ; sans place libre, elle n'est pas dessinée : elle ne
+  recouvre jamais une carte) :
   `#00A0DC`, `#E2007A`, `#FFE600`, `#111111`, `#7FCFEE`, `#F07FBC`, `#FFF27F`,
   `#888888`, `#2B3990`, `#ED1C24`, `#00A651`, `#BBBBBB`.
 - **Cellule allumée** (R1) : quand le champ est vide, la cellule centrale est
@@ -228,7 +232,7 @@ masqué dès que l'upscale est désactivé.
 |--------|--------------|--------|---------------------|---------------|
 | `CutLayout` | découpe | `guillotine` | cadre unique, traits aux bords de colonnes et de rangées, mires | `sheet_view_test.dart` |
 | `CutLayout` | découpe | `press` | pas de cadre, traits à chaque bord de carte, mires | idem |
-| `CutLayout` | découpe | `silhouette` | ni cadre ni trait, repères de coin | idem |
+| `CutLayout` | découpe | `silhouette` | ni cadre ni trait, repères machine de FT-081 | idem |
 | `PaperSize` | papier | `a4`, `a3`, `letter`, `tabloid` | la grille vient de `PrintPlanner.grid` ; la boîte 416 × 450 fait le reste | `sheet_view_test.dart`, `forge_formats_test.dart` |
 | `EngineStatus` | moteur | `EngineDetecting` | aucun message | `repos_test.dart` |
 | `EngineStatus` | moteur | `EngineReady` | aucun message (retiré) | idem |
@@ -246,39 +250,39 @@ par le cubit (`_defaultModel`).
 
 ## Critères d'acceptation
 
-- [ ] AC-1 : en phase Repos sur desktop, à 960 × 680, la colonne gauche fait
+- [x] AC-1 : en phase Repos sur desktop, à 960 × 680, la colonne gauche fait
   452 de large à 28 du bord gauche ; la zone de dépôt fait 64 de haut ; le
   champ decklist prend la hauteur restante (384) ; « Changer les artworks » et
   « Forger » font 40 de haut et la même largeur ; la planche est à droite de
   la colonne gauche.
-- [ ] AC-2 : la copy de l'écran est celle du § Copy figée ; « Aperçu des
+- [x] AC-2 : la copy de l'écran est celle du § Copy figée ; « Aperçu des
   cartes », « Modèle » et « Moteur d’upscale intégré » n'y figurent plus.
-- [ ] AC-3 : champ vide, les deux boutons sont désactivés ; avec au moins une
+- [x] AC-3 : champ vide, les deux boutons sont désactivés ; avec au moins une
   carte reconnue et le moteur prêt, ils sont actifs ; « Changer les artworks »
   ouvre l'Aperçu, « Forger » lance la forge.
-- [ ] AC-4 : avec une decklist dont une ligne n'est pas reconnue, le message
+- [x] AC-4 : avec une decklist dont une ligne n'est pas reconnue, le message
   « Ligne N non reconnue : » suivi du texte de la ligne s'affiche sous le
   champ ; avec plusieurs, « K lignes non reconnues : » suivi de leurs numéros.
-- [ ] AC-5 : avec un texte dont aucune ligne n'est reconnue, le champ est
+- [x] AC-5 : avec un texte dont aucune ligne n'est reconnue, le champ est
   bordé en `er`, le message « Aucune carte reconnue. … » s'affiche et les deux
   boutons sont désactivés.
-- [ ] AC-6 : la planche suit les réglages d'impression (grille de
+- [x] AC-6 : la planche suit les réglages d'impression (grille de
   `PrintPlanner.grid`, boîte 416 × 450) et sa légende suit le § Copy figée ;
   champ vide, la cellule centrale est allumée en `pr` ; avec N cartes
   reconnues, l'étiquette « N cartes reconnues » la remplace ; en X1, ni l'une
   ni l'autre.
-- [ ] AC-7 : `SheetView` dessine cellules, cadre, traits de coupe, mires ou
+- [x] AC-7 : `SheetView` dessine cellules, cadre, traits de coupe, mires ou
   repères de coin et barre CMJN selon la découpe, comme au § Planche.
-- [ ] AC-8 : moteur indisponible et upscale non désactivé, le message
+- [x] AC-8 : moteur indisponible et upscale non désactivé, le message
   « Moteur d’upscale indisponible · Continuer sans upscale » s'affiche et le
   lien désactive l'upscale ; moteur prêt ou en détection, rien ne s'affiche.
-- [ ] AC-9 : en phase Erreur sur desktop, la carte d'erreur s'affiche entre
+- [x] AC-9 : en phase Erreur sur desktop, la carte d'erreur s'affiche entre
   le champ et la rangée Échelle, « Forger » est seul au pied, et la planche
   reste à droite.
-- [ ] AC-10 : `ForgeSize` expose l'échelle 12 / 14 / 20 / 44 / 96 ; les
+- [x] AC-10 : `ForgeSize` expose l'échelle 12 / 14 / 20 / 44 / 96 ; les
   fichiers de l'écran Repos n'utilisent pas d'autre taille de texte
   (garde-fou sur les sources).
-- [ ] AC-11 : les écrans web et mobile, l'Aperçu, En cours et Terminé ne
+- [x] AC-11 : les écrans web et mobile, l'Aperçu, En cours et Terminé ne
   changent pas (suite existante verte, hors tests de Repos resynchronisés).
 
 ## Cible de convergence
@@ -307,7 +311,8 @@ par le cubit (`_defaultModel`).
 
 - `SettingsRow` (menu « Modèle ») et `EngineIndicator` : supprimés.
 - `ForgeCubit.setModel` : supprimé (plus aucun appelant).
-- `bundledEngineLabel` : gardé s'il sert encore à Réglages, sinon supprimé.
+- `bundledEngineLabel` : supprimé (Réglages › Installation affiche
+  `bundledEnginePath`, inchangé).
 - `DropZone` : la variante en colonne (124) disparaît, remplacée par la
   ligne de 64. La variante compacte (56) et le champ à l'ancienne métrique
   (mono 12,5, hauteur fixe) ne servent plus qu'à la phase Erreur du **web** :
@@ -394,14 +399,14 @@ Feature: SheetView
   Scenario Outline: AC-7 - le dessin par découpe
     Given une planche en <découpe>
     When elle est peinte
-    Then elle a <cadres> cadre autour de la grille, <traits> traits de coupe, <mires> mires et <coins> repères de coin
-    And douze carrés CMJN
+    Then elle a <cadres> cadre autour de la grille, <traits> traits de coupe, <mires> mires et <repères> rectangles de repère machine
+    And douze carrés CMJN, qui ne recouvrent aucune carte
 
     Examples:
-      | découpe          | cadres | traits | mires | coins |
-      | Massicot A4      | 1      | 16     | 2     | 0     |
-      | Presse A4        | 0      | 24     | 2     | 0     |
-      | Silhouette A4    | 0      | 0      | 0     | 4     |
+      | découpe                      | cadres | traits | mires | repères |
+      | Massicot A4, sans fond perdu | 1      | 16     | 2     | 0       |
+      | Presse A4, fond perdu 1 mm   | 0      | 24     | 2     | 0       |
+      | Silhouette A4                | 0      | 0      | 0     | 5       |
 
   Scenario: AC-6 - allumée, étiquetée, ou ni l'un ni l'autre
     Given une planche allumée
@@ -527,6 +532,14 @@ Feature: Échelle typographique
 | 2026-12-09 | Maquette : plus d'état du moteur sur Repos | Le cas « moteur indisponible » garde un message, sinon « Forger » serait désactivé sans explication (`canForge`) | § Messages, AC-8 |
 | 2026-12-09 | Maquette : barre de titre avec logo 14 et « proxyforge » 12 / 700 `fg3` | Non retenu ici : FT-091 AC-7 fige la barre (logo 16, 13 / 700 `fg1`) ; à arbitrer | § Hors scope |
 | 2026-12-09 | Écart avec `proxyforge.py` : aucun | Le pipeline n'est pas touché ; la sortie ZIP reste jusqu'au lot 2 | — |
+| 2026-12-09 | Spec et maquette (page 1, F) : Silhouette avec quatre repères de coin (carré + trois équerres, à 8 mm) | Les **vrais** repères de FT-081 : carré + deux équerres, à 10 mm, par (demi-)feuille — la planche montre ce qui s'imprime (charte, règle 3 ; règle de lecture 2) | § Planche, § Variantes, BDD, `sheet_view_test.dart` |
+| 2026-12-09 | Test rouge « Presse A4 : 24 traits » écrit sans fond perdu | 24 traits avec 1 mm de fond perdu, comme la maquette : sans fond perdu, les bords de cartes voisines se confondent (18 traits) | BDD, `sheet_view_test.dart` |
+| 2026-12-09 | Barre CMJN toujours à 4 mm du bas | En Presse la marge basse fait 4 mm : la barre recouvrait les cartes ; elle passe entre les deux bandes | § Planche, `sheet_view_test.dart` |
+| 2026-12-09 | Maquette : 4ᵉ ligne d'exemple sur une ligne (elle y déborde du champ : 445 px pour 418) | Elle passe à la ligne dans l'app (règle 7 : rien n'est coupé) | § Bordure du champ |
+| 2026-12-09 | Listes A et B de FT-091 figées | `sheet_view.dart` ajouté à la liste A (cellule allumée : la signature d'accueil de la charte) et à la liste B (barre CMJN : encres d'imprimeur, comme les supports physiques déjà listés) | `forge_tokens_guard_test.dart` |
+| 2026-12-09 | Carte d'erreur sur une ligne (texte, puis boutons) | Dans la colonne de 452, variante empilée (`ErrorCard(stacked:)`) : boutons sous le texte | AC-9 |
+| 2026-12-09 | Rangée Échelle et message du moteur à largeur naturelle | Faute de place (fenêtre très étroite), ils rétrécissent au lieu d'être coupés | `repos_view.dart`, `inline_notice.dart` |
+| 2026-12-09 | Tirets de la zone de dépôt peints sous le fond (invisibles, déjà avant ce lot) | Peints par-dessus dans la ligne de 64 ; la variante compacte du web reste telle quelle jusqu'au lot 8 | `drop_zone.dart` |
 
 ## Registre des dettes
 
@@ -539,17 +552,35 @@ Feature: Échelle typographique
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
-- [ ] Design canonique figé
-- [ ] QA exécutée
+- [x] `dart format .`
+- [x] `flutter analyze` — aucune erreur, aucun avertissement (130 infos
+  `deprecated_member_use` sur l'import Material, antérieures au lot)
+- [x] `flutter test` — 1 638 verts ; 1 échec, le test « Kill » de
+  `process_upscale_runner_test.dart`, dette connue (échoue aussi sur main,
+  par intermittence)
+- [x] Design canonique figé (`refs/maquette`, `078e633`)
+- [x] QA exécutée
+
+### Preuves
+
+- Captures du moteur Flutter, polices embarquées, 960 × 680, clair et
+  sombre : `refs/maquette/qa/ft092/` (`r1`, `r2`, `x1`, `defaut-a3`,
+  `presse-a4`, `silhouette-a3`, `moteur-indisponible`, `erreur`, et `r2` en
+  800 × 600, la fenêtre par défaut). Harnais :
+  `tool/qa/ft092_repos_captures_test.dart`.
+- Mesure croisée avec la maquette ouverte dans un navigateur (R1) : planche à
+  565 × 122 dans la fenêtre, 318 × 449,7, légende 10 sous la planche ; l'app
+  donne 565 × 121,5, 318 × 449,7, légende 10 sous la planche.
+- App macOS réelle : construite (`flutter build macos --debug`) et lancée,
+  elle démarre sur le nouvel écran sans erreur. **Non vérifié à l'œil** : la
+  capture de la fenêtre est refusée à l'agent (droit d'enregistrement
+  d'écran). Reste à regarder, de même que Windows.
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-12-09 | GO sur le rendu du moteur Flutter (AC-1 à AC-11) | Aucun. Réserves : fenêtre macOS réelle et Windows non regardées ; les trois règles de lecture et les interprétations du journal restent à valider par Matéo | commit `[NEW]` de ce lot |
 
 ## Hors scope
 

@@ -257,9 +257,6 @@ class ForgeCubit extends Cubit<ForgeState> {
   void setScale(Scale scale) =>
       emit(state.copyWith(settings: state.settings.copyWith(scale: scale)));
 
-  void setModel(String? model) =>
-      emit(state.copyWith(settings: state.settings.copyWith(model: model)));
-
   /// FT-063 : upscale de l'illustration, borné à 0–100 et arrondi au pas.
   void setIllustrationUpscale(int percent) {
     const step = ForgeSettings.illustrationStep;

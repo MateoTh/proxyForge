@@ -29,10 +29,8 @@ import 'package:proxyforge/features/forge/presentation/web/web_your_cards.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/brand.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/card_tile.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/drop_zone.dart';
-import 'package:proxyforge/features/forge/presentation/widgets/engine_indicator.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/error_card.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/forge_buttons.dart';
-import 'package:proxyforge/features/forge/presentation/widgets/settings_row.dart';
 
 import '../../../../support/forge_fakes.dart';
 import '../../../../support/web_home_support.dart';
@@ -366,8 +364,6 @@ void main() {
 
       expect(find.byType(DropZone), findsNothing);
       expect(find.byType(OrDivider), findsNothing);
-      expect(find.byType(SettingsRow), findsNothing);
-      expect(find.byType(EngineIndicator), findsNothing);
       expect(find.byKey(ForgeKeys.webYourCards), findsNothing);
       expect(find.byKey(ForgeKeys.webStepTrail), findsNothing);
 
@@ -890,8 +886,6 @@ void main() {
       );
 
       expect(find.byType(ErrorCard), findsOneWidget);
-      expect(find.byType(SettingsRow), findsNothing);
-      expect(find.byType(EngineIndicator), findsNothing);
       expect(find.byType(WebAppBar), findsOneWidget);
 
       await tester.tap(find.byKey(ForgeKeys.webSettings));

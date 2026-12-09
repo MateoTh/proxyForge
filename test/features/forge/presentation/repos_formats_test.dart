@@ -130,14 +130,11 @@ void main() {
       ' Une carte par ligne : quantité, nom, (SET) et numéro — par exemple ',
     );
     expect(noCardRecognizedExample, '4 Lightning Bolt (2ED) 162');
-    expect(
-      decklistHintLines,
-      const [
-        '1 Kambal, Profiteering Mayor (OTJ) 211',
-        '4 Lightning Bolt (2ED) 162',
-        '…',
-        'Une carte par ligne : quantité, nom, (SET) et numéro.',
-      ],
-    );
+    expect(decklistHintLines, const [
+      '1 Kambal, Profiteering Mayor (OTJ) 211',
+      '4 Lightning Bolt (2ED) 162',
+      '…',
+      'Une carte par ligne : quantité, nom, (SET) et numéro.',
+    ]);
   });
 }

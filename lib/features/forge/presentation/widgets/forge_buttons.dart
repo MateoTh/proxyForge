@@ -7,6 +7,9 @@ import '../theme/forge_text.dart';
 /// Bouton principal (FT-091, l'action principale de l'écran, seule à porter
 /// l'orange) : fond `pr`, texte `onAccent` 13/700, rayon 0 ; désactivé :
 /// fond `sf2`, texte `fg3`, opacité 0,6 (`.dis` de la maquette).
+///
+/// [ForgePrimaryButton.screen] (FT-092, charte K) : l'action d'écran, haute
+/// de 40, marges 20, texte 14/700 ; désactivée sans opacité.
 class ForgePrimaryButton extends StatelessWidget {
   const ForgePrimaryButton({
     super.key,
@@ -15,7 +18,18 @@ class ForgePrimaryButton extends StatelessWidget {
     this.icon,
     this.height = 36,
     this.horizontalPadding = 18,
-  });
+  }) : _screen = false;
+
+  const ForgePrimaryButton.screen({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.icon,
+  }) : height = 40,
+       horizontalPadding = 20,
+       _screen = true;
+
+  final bool _screen;
 
   final String label;
   final VoidCallback? onPressed;
@@ -35,7 +49,11 @@ class ForgePrimaryButton extends StatelessWidget {
       ),
       overlayColor: WidgetStateProperty.all(c.onAccent.withValues(alpha: .08)),
       textStyle: WidgetStateProperty.all(
-        ForgeText.ui(13, color: c.onAccent, weight: FontWeight.w700),
+        ForgeText.ui(
+          _screen ? ForgeSize.body : 13,
+          color: c.onAccent,
+          weight: FontWeight.w700,
+        ),
       ),
       padding: WidgetStateProperty.all(
         EdgeInsets.symmetric(horizontal: horizontalPadding),
@@ -45,19 +63,19 @@ class ForgePrimaryButton extends StatelessWidget {
       shape: WidgetStateProperty.all(const RoundedRectangleBorder()),
       iconSize: WidgetStateProperty.all(16),
       elevation: WidgetStateProperty.all(0),
+      tapTargetSize: _screen ? MaterialTapTargetSize.shrinkWrap : null,
     );
     final icon = this.icon;
-    return Opacity(
-      opacity: onPressed == null ? .6 : 1,
-      child: icon == null
-          ? FilledButton(style: style, onPressed: onPressed, child: Text(label))
-          : FilledButton.icon(
-              style: style,
-              onPressed: onPressed,
-              icon: Icon(icon),
-              label: Text(label),
-            ),
-    );
+    final button = icon == null
+        ? FilledButton(style: style, onPressed: onPressed, child: Text(label))
+        : FilledButton.icon(
+            style: style,
+            onPressed: onPressed,
+            icon: Icon(icon),
+            label: Text(label),
+          );
+    if (_screen) return button;
+    return Opacity(opacity: onPressed == null ? .6 : 1, child: button);
   }
 }
 
@@ -95,6 +113,11 @@ class ForgeDestructiveButton extends StatelessWidget {
 /// Bouton secondaire : filet `bd`, fond `sf`, texte `fg1` 13/700, rayon 0 ;
 /// `active` (panneau Réglages ouvert, FT-091 : un élément choisi, à l'encre) :
 /// filet `fg1` de 2 px, icône `fg1`.
+///
+/// Variantes de la charte (FT-092, K), sur fond transparent, texte et icône
+/// `fg1` 14/700, filet `bd` ; désactivées : fond `sf2`, texte `fg3`, sans
+/// filet. [ForgeSecondaryButton.flat] : contrôle de 32 ;
+/// [ForgeSecondaryButton.screen] : action d'écran de 40, marges 20.
 class ForgeSecondaryButton extends StatelessWidget {
   const ForgeSecondaryButton({
     super.key,
@@ -104,7 +127,29 @@ class ForgeSecondaryButton extends StatelessWidget {
     this.height = 32,
     this.horizontalPadding = 12,
     this.active = false,
-  });
+  }) : _charter = false;
+
+  const ForgeSecondaryButton.flat({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.icon,
+    this.active = false,
+  }) : height = 32,
+       horizontalPadding = 12,
+       _charter = true;
+
+  const ForgeSecondaryButton.screen({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.icon,
+  }) : height = 40,
+       horizontalPadding = 20,
+       active = false,
+       _charter = true;
+
+  final bool _charter;
 
   final String label;
   final VoidCallback? onPressed;
@@ -120,6 +165,7 @@ class ForgeSecondaryButton extends StatelessWidget {
     final side = active
         ? BorderSide(color: c.fg1, width: 2)
         : BorderSide(color: c.bd);
+    if (_charter) return _charterButton(c, side);
     final style = ButtonStyle(
       backgroundColor: WidgetStateProperty.all(c.sf),
       foregroundColor: WidgetStateProperty.resolveWith(
@@ -141,6 +187,48 @@ class ForgeSecondaryButton extends StatelessWidget {
       fixedSize: WidgetStateProperty.all(Size.fromHeight(height)),
       shape: WidgetStateProperty.all(RoundedRectangleBorder(side: side)),
       iconSize: WidgetStateProperty.all(16),
+    );
+    final icon = this.icon;
+    if (icon == null) {
+      return OutlinedButton(
+        style: style,
+        onPressed: onPressed,
+        child: Text(label),
+      );
+    }
+    return OutlinedButton.icon(
+      style: style,
+      onPressed: onPressed,
+      icon: Icon(icon),
+      label: Text(label),
+    );
+  }
+
+  Widget _charterButton(ForgeColors c, BorderSide side) {
+    bool off(Set<WidgetState> s) => s.contains(WidgetState.disabled);
+    final style = ButtonStyle(
+      backgroundColor: WidgetStateProperty.resolveWith(
+        (s) => off(s) ? c.sf2 : Colors.transparent,
+      ),
+      foregroundColor: WidgetStateProperty.resolveWith(
+        (s) => off(s) ? c.fg3 : c.fg1,
+      ),
+      iconColor: WidgetStateProperty.resolveWith((s) => off(s) ? c.fg3 : c.fg1),
+      overlayColor: WidgetStateProperty.all(c.hl.withValues(alpha: .5)),
+      side: WidgetStateProperty.resolveWith(
+        (s) => off(s) ? BorderSide.none : side,
+      ),
+      textStyle: WidgetStateProperty.all(
+        ForgeText.ui(ForgeSize.body, color: c.fg1, weight: FontWeight.w700),
+      ),
+      padding: WidgetStateProperty.all(
+        EdgeInsets.symmetric(horizontal: horizontalPadding),
+      ),
+      minimumSize: WidgetStateProperty.all(Size(0, height)),
+      fixedSize: WidgetStateProperty.all(Size.fromHeight(height)),
+      shape: WidgetStateProperty.all(const RoundedRectangleBorder()),
+      iconSize: WidgetStateProperty.all(16),
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
     );
     final icon = this.icon;
     if (icon == null) {

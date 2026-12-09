@@ -15,7 +15,12 @@ class ErrorCard extends StatelessWidget {
     required this.failure,
     required this.onRetry,
     required this.onEdit,
+    this.stacked = false,
   });
+
+  /// FT-092 : dans la colonne de Repos (452), les boutons passent sous le
+  /// texte au lieu de lui prendre sa largeur.
+  final bool stacked;
 
   final ForgeFailure failure;
   final VoidCallback onRetry;
@@ -24,58 +29,72 @@ class ErrorCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
+    final message = Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 14,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 1),
+          child: Icon(ForgeIcons.circleX, size: 20, color: c.er),
+        ),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 4,
+            children: [
+              Text(
+                failureTitle(failure),
+                style: ForgeText.ui(14, color: c.fg1, weight: FontWeight.w700),
+              ),
+              Text(
+                failureBody(failure),
+                style: ForgeText.ui(13, color: c.fg3, height: 1.5),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+    final actions = Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        if (failure.retryable)
+          ForgePrimaryButton(
+            label: 'Réessayer',
+            height: 32,
+            horizontalPadding: 14,
+            onPressed: onRetry,
+          ),
+        ForgeSecondaryButton(label: 'Modifier la decklist', onPressed: onEdit),
+      ],
+    );
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
         color: c.erbg,
         border: Border.all(color: c.er),
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 14,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 1),
-            child: Icon(ForgeIcons.circleX, size: 20, color: c.er),
-          ),
-          Expanded(
-            child: Column(
+      child: stacked
+          ? Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 4,
+              spacing: 12,
               children: [
-                Text(
-                  failureTitle(failure),
-                  style: ForgeText.ui(
-                    14,
-                    color: c.fg1,
-                    weight: FontWeight.w700,
-                  ),
-                ),
-                Text(
-                  failureBody(failure),
-                  style: ForgeText.ui(13, color: c.fg3, height: 1.5),
+                message,
+                Padding(
+                  padding: const EdgeInsets.only(left: 34),
+                  child: actions,
                 ),
               ],
+            )
+          : Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 14,
+              children: [
+                Expanded(child: message),
+                actions,
+              ],
             ),
-          ),
-          Row(
-            spacing: 8,
-            children: [
-              if (failure.retryable)
-                ForgePrimaryButton(
-                  label: 'Réessayer',
-                  height: 32,
-                  horizontalPadding: 14,
-                  onPressed: onRetry,
-                ),
-              ForgeSecondaryButton(
-                label: 'Modifier la decklist',
-                onPressed: onEdit,
-              ),
-            ],
-          ),
-        ],
-      ),
     );
   }
 }

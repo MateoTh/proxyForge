@@ -255,15 +255,17 @@ void main() {
       '×2',
       '×3',
       '×4',
-      'Modèle',
       'Réglages…',
-      'Moteur d’upscale intégré',
+      'Changer les artworks',
       'Forger',
     ]) {
       expect(find.text(copy), findsOneWidget, reason: copy);
     }
     expect(find.textContaining('Déposez une decklist'), findsOneWidget);
-    expect(find.text('upscayl-standard-4x'), findsOneWidget);
+    // FT-092 : plus de sélecteur de modèle ni d'état du moteur sur Repos.
+    expect(find.text('Modèle'), findsNothing);
+    expect(find.text('upscayl-standard-4x'), findsNothing);
+    expect(find.text('Moteur d’upscale intégré'), findsNothing);
     expect(_isEnabled(tester, find.text('Forger')), isFalse);
     expect(find.text('Annuler'), findsNothing);
   });
@@ -290,7 +292,7 @@ void main() {
   });
 
   testWidgets(
-    'FT-031 AC-5 - Bundled engine copy in the indicator and Settings',
+    'FT-031 AC-5 - Bundled engine copy in Settings (FT-092 : plus sur Repos)',
     (tester) async {
       await setWindow(tester);
       const bundled = EngineReady(
@@ -309,7 +311,7 @@ void main() {
           ),
         ),
       );
-      expect(find.text('Moteur d’upscale intégré'), findsOneWidget);
+      expect(find.text('Moteur d’upscale intégré'), findsNothing);
       expect(find.text('Upscayl détecté'), findsNothing);
       expect(find.textContaining('Contents/Helpers'), findsNothing);
 
@@ -378,7 +380,6 @@ void main() {
     expect(find.text('Moteur d’upscale indisponible'), findsOneWidget);
     expect(find.text('Continuer sans upscale'), findsOneWidget);
     expect(find.text('Upscayl détecté'), findsNothing);
-    expect(find.text('—'), findsWidgets, reason: 'model menu shows a dash');
   });
 
   testWidgets('AC-3 - Running screen shows summary, steps and Annuler', (
@@ -1511,17 +1512,18 @@ void main() {
     ) async {
       await setWindow(tester);
       await _pumpState(tester, _idle);
-      expect(find.text('Aperçu des cartes'), findsOneWidget);
-      expect(_isEnabled(tester, find.text('Aperçu des cartes')), isFalse);
+      // FT-092 : le bouton nomme l'action, « Changer les artworks ».
+      expect(find.text('Changer les artworks'), findsOneWidget);
+      expect(_isEnabled(tester, find.text('Changer les artworks')), isFalse);
 
       await _pumpState(
         tester,
         _idle.copyWith(input: const PastedDecklist('1 Sol Ring (C21) 263')),
       );
-      expect(_isEnabled(tester, find.text('Aperçu des cartes')), isTrue);
+      expect(_isEnabled(tester, find.text('Changer les artworks')), isTrue);
 
       await _pumpState(tester, _running);
-      expect(find.text('Aperçu des cartes'), findsNothing);
+      expect(find.text('Changer les artworks'), findsNothing);
     });
 
     testWidgets('AC-2 - Grid copy', (tester) async {

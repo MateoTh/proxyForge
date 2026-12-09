@@ -13,6 +13,16 @@ abstract final class ForgeKeys {
   static const settingsScrim = Key('forge.settingsScrim');
   static const suffixField = Key('forge.suffixField');
   static const previewButton = Key('forge.previewButton');
+
+  // FT-092 — Repos desktop recomposé
+  static const reposLeft = Key('forge.repos.left');
+  static const dropZone = Key('forge.dropZone');
+  static const scaleSegmented = Key('forge.scaleSegmented');
+  static const decklistNotice = Key('forge.repos.decklistNotice');
+  static const engineNotice = Key('forge.repos.engineNotice');
+  static const sheet = Key('forge.sheet');
+  static const sheetLabel = Key('forge.sheet.label');
+  static const sheetLegend = Key('forge.sheet.legend');
   static const printingsClose = Key('forge.printingsClose');
 
   // FT-012

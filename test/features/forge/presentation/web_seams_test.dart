@@ -12,7 +12,6 @@ import 'package:proxyforge/features/forge/domain/models/engine_status.dart';
 import 'package:proxyforge/features/forge/domain/models/print_plan.dart';
 import 'package:proxyforge/features/forge/domain/models/decklist_parse_result.dart';
 import 'package:proxyforge/features/forge/domain/pipeline/forge_event.dart';
-import 'package:proxyforge/features/forge/presentation/widgets/engine_indicator.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/warnings_panel.dart';
 import 'package:proxyforge/features/forge/domain/models/pdf_document.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
@@ -409,7 +408,7 @@ void main() {
     ) async {
       await pumpPage(tester, isWeb: true);
 
-      expect(find.byType(EngineIndicator), findsNothing);
+      expect(find.byKey(ForgeKeys.engineNotice), findsNothing);
       expect(find.text(engineUnavailableLabel), findsNothing);
       expect(find.text('Continuer sans upscale'), findsNothing);
     });

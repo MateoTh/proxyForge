@@ -1,13 +1,16 @@
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter/material.dart';
 
+import '../formats.dart';
 import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
 import '../theme/forge_text.dart';
 import 'forge_buttons.dart';
 
-/// Zone de dépôt `.txt` : h 124 (ou 56 compacte, écran Erreur), bordure
-/// `bd` en tirets, radius 12, fond `sf`.
+/// Zone de dépôt `.txt`, fond `sf`, bordure en tirets. FT-092 (R1) : une
+/// ligne de 64 — icône, texte, bouton « Choisir un fichier… » à droite,
+/// tirets `fg3`. [compact] : l'ancienne ligne de 56 centrée, tirets `bd`,
+/// gardée pour la phase Erreur du web jusqu'à son lot.
 class DropZone extends StatelessWidget {
   const DropZone({
     super.key,
@@ -29,25 +32,23 @@ class DropZone extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
+    if (!compact) return _line(c);
     final title = Text.rich(
       TextSpan(
         text: 'Déposez une decklist ',
         children: [
           TextSpan(
             text: '.txt',
-            style: ForgeText.mono(compact ? 12.5 : 13, color: c.fg1),
+            style: ForgeText.mono(12.5, color: c.fg1),
           ),
           const TextSpan(text: ' ici'),
         ],
       ),
-      style: compact
-          ? ForgeText.ui(13, color: c.fg3)
-          : ForgeText.ui(14, color: c.fg1, weight: FontWeight.w700),
+      style: ForgeText.ui(13, color: c.fg3),
     );
     final button = ForgeSecondaryButton(
       label: 'Choisir un fichier…',
-      icon: compact ? null : ForgeIcons.folder,
-      height: compact ? 30 : 32,
+      height: 30,
       onPressed: onPick,
     );
 
@@ -56,31 +57,63 @@ class DropZone extends StatelessWidget {
       child: CustomPaint(
         painter: _DashedBorderPainter(color: c.bd),
         child: Container(
-          height: compact ? 56 : 124,
+          height: 56,
           decoration: BoxDecoration(color: c.sf),
-          child: compact
-              ? Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  spacing: 14,
-                  children: [
-                    Icon(ForgeIcons.fileUp, size: 20, color: c.fg4),
-                    title,
-                    button,
-                  ],
-                )
-              : Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  spacing: 10,
-                  children: [
-                    Icon(ForgeIcons.fileUp, size: 28, color: c.fg4),
-                    title,
-                    button,
-                  ],
-                ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            spacing: 14,
+            children: [
+              Icon(ForgeIcons.fileUp, size: 20, color: c.fg4),
+              title,
+              button,
+            ],
+          ),
         ),
       ),
     );
   }
+
+  Widget _line(ForgeColors c) => DropTarget(
+    onDragDone: _onDragDone,
+    child: CustomPaint(
+      // Par-dessus le fond : sous lui, les tirets ne se voient pas.
+      foregroundPainter: _DashedBorderPainter(color: c.fg3),
+      child: Container(
+        height: 64,
+        padding: const EdgeInsets.only(left: 16, right: 10),
+        color: c.sf,
+        child: Row(
+          spacing: 14,
+          children: [
+            Icon(ForgeIcons.fileUp, size: 20, color: c.fg3),
+            Expanded(
+              child: Text.rich(
+                TextSpan(
+                  text: 'Déposez une decklist ',
+                  children: [
+                    TextSpan(
+                      text: '.txt',
+                      style: ForgeText.mono(ForgeSize.caption, color: c.fg1),
+                    ),
+                    const TextSpan(text: ' ici'),
+                  ],
+                ),
+                style: ForgeText.ui(
+                  ForgeSize.body,
+                  color: c.fg1,
+                  height: ForgeSize.lineHeight,
+                ),
+              ),
+            ),
+            ForgeSecondaryButton.flat(
+              label: 'Choisir un fichier…',
+              onPressed: onPick,
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 class _DashedBorderPainter extends CustomPainter {
@@ -109,7 +142,8 @@ class _DashedBorderPainter extends CustomPainter {
   bool shouldRepaint(_DashedBorderPainter old) => old.color != color;
 }
 
-/// Séparateur « ou coller la decklist » : traits `bd`, texte 12 `fg4`.
+/// Séparateur « ou coller la decklist » : traits `bd`, texte 12 `fg3`
+/// (FT-092, R1).
 class OrDivider extends StatelessWidget {
   const OrDivider({super.key});
 
@@ -120,28 +154,56 @@ class OrDivider extends StatelessWidget {
       spacing: 12,
       children: [
         Expanded(child: Container(height: 1, color: c.bd)),
-        Text('ou coller la decklist', style: ForgeText.ui(12, color: c.fg4)),
+        Text(
+          'ou coller la decklist',
+          style: ForgeText.ui(
+            ForgeSize.caption,
+            color: c.fg3,
+            height: ForgeSize.lineHeight,
+          ),
+        ),
         Expanded(child: Container(height: 1, color: c.bd)),
       ],
     );
   }
 }
 
-/// Champ de saisie mono 12.5 / 1.55 ; vide : bordure `bd` + placeholder ;
-/// rempli : bordure `fg1` de 2 px (FT-091, à l'encre) ; focus : `fg1` 2 px.
+/// Champ decklist. [DecklistField.forge] (FT-092, R1 / R2 / X1) : mono
+/// 14 / 1,7, marges 14 / 16, quatre lignes d'exemple, prend la hauteur
+/// qu'on lui donne ; bordure 1 px `bd` (vide), `fg1` (rempli) ou `er`
+/// ([error]), 2 px au focus.
+///
+/// Constructeur par défaut : l'ancienne métrique (mono 12.5 / 1.55, hauteur
+/// fixe, bordure `fg1` de 2 px une fois rempli), gardée pour la phase Erreur
+/// du web jusqu'à son lot.
 class DecklistField extends StatefulWidget {
   const DecklistField({
     super.key,
-    required this.height,
+    required double this.height,
     required this.text,
     required this.onChanged,
     this.focusNode,
-  });
+  }) : forge = false,
+       error = false;
 
-  final double height;
+  const DecklistField.forge({
+    super.key,
+    required this.text,
+    required this.onChanged,
+    this.focusNode,
+    this.error = false,
+  }) : forge = true,
+       height = null;
+
+  /// `null` : toute la hauteur disponible.
+  final double? height;
   final String text;
   final ValueChanged<String> onChanged;
   final FocusNode? focusNode;
+  final bool forge;
+
+  /// X1 : aucune carte reconnue.
+  final bool error;
 
   static const placeholder =
       '1 Kambal, Profiteering Mayor (OTJ) 211\n4 Lightning Bolt (2ED) 162\n…';
@@ -180,6 +242,42 @@ class _DecklistFieldState extends State<DecklistField> {
       borderRadius: BorderRadius.zero,
       borderSide: BorderSide(color: color, width: width),
     );
+    if (widget.forge) {
+      final state = widget.error ? c.er : (filled ? c.fg1 : c.bd);
+      return TextField(
+        controller: _controller,
+        focusNode: widget.focusNode,
+        onChanged: widget.onChanged,
+        maxLines: null,
+        expands: true,
+        textAlignVertical: TextAlignVertical.top,
+        style: ForgeText.mono(
+          ForgeSize.body,
+          color: c.fg1,
+          height: ForgeSize.fieldLineHeight,
+        ),
+        decoration: InputDecoration(
+          isDense: true,
+          filled: true,
+          fillColor: c.sf,
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 14,
+          ),
+          hintText: decklistHintLines.join('\n'),
+          hintStyle: ForgeText.mono(
+            ForgeSize.body,
+            color: c.fg3,
+            height: ForgeSize.fieldLineHeight,
+          ),
+          // La dernière ligne d'exemple ne tient pas toujours sur une ligne :
+          // elle passe à la ligne, jamais coupée (charte, règle 7).
+          hintMaxLines: decklistHintLines.length * 2,
+          enabledBorder: border(state, 1),
+          focusedBorder: border(widget.error ? c.er : c.fg1, 2),
+        ),
+      );
+    }
     return SizedBox(
       height: widget.height,
       child: TextField(

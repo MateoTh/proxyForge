@@ -2,7 +2,6 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mocktail/mocktail.dart';
 import 'package:proxyforge/features/forge/domain/models/engine_status.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_failure.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
@@ -219,7 +218,10 @@ void main() {
         expect(find.text(copy), findsOneWidget, reason: copy);
       }
       expect(
-        find.textContaining('Déposez une decklist .txt ici', findRichText: true),
+        find.textContaining(
+          'Déposez une decklist .txt ici',
+          findRichText: true,
+        ),
         findsOneWidget,
       );
       expect(
@@ -231,17 +233,18 @@ void main() {
       );
     });
 
-    testWidgets('AC-2 - Plus de « Aperçu des cartes », de modèle ni de moteur', (
-      tester,
-    ) async {
-      await _pumpState(tester, _idle);
+    testWidgets(
+      'AC-2 - Plus de « Aperçu des cartes », de modèle ni de moteur',
+      (tester) async {
+        await _pumpState(tester, _idle);
 
-      expect(find.text('Aperçu des cartes'), findsNothing);
-      expect(find.text('Modèle'), findsNothing);
-      expect(find.text('realesrgan-x4plus'), findsNothing);
-      expect(find.text('Moteur d’upscale intégré'), findsNothing);
-      expect(find.byKey(ForgeKeys.engineNotice), findsNothing);
-    });
+        expect(find.text('Aperçu des cartes'), findsNothing);
+        expect(find.text('Modèle'), findsNothing);
+        expect(find.text('realesrgan-x4plus'), findsNothing);
+        expect(find.text('Moteur d’upscale intégré'), findsNothing);
+        expect(find.byKey(ForgeKeys.engineNotice), findsNothing);
+      },
+    );
 
     testWidgets('AC-2 - Segmenté à l\'encre, sans coche ; champ en mono 14', (
       tester,
@@ -382,7 +385,10 @@ void main() {
         findsOneWidget,
       );
       final raw = tester.widget<Text>(
-        find.descendant(of: notice, matching: find.text('SB: 1 Deadly Dispute')),
+        find.descendant(
+          of: notice,
+          matching: find.text('SB: 1 Deadly Dispute'),
+        ),
       );
       expect(raw.style!.fontFamily, forgeMonoFamily);
       expect(raw.style!.fontSize, 12);

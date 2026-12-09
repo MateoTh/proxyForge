@@ -23,9 +23,9 @@ import 'widgets/brand.dart';
 import 'widgets/forge_buttons.dart';
 import 'widgets/preview_grid.dart';
 import 'widgets/printings_panel.dart';
+import 'widgets/repos_view.dart';
 import 'widgets/run_summary.dart';
 import 'widgets/settings_panel.dart';
-import 'widgets/settings_row.dart';
 import 'widgets/step_list.dart';
 import 'widgets/success_banner.dart';
 import 'widgets/token_section.dart';
@@ -33,7 +33,6 @@ import 'widgets/card_tile.dart';
 import 'widgets/card_zoom_view.dart';
 import 'widgets/corrected_image.dart';
 import 'widgets/forge_switch.dart';
-import 'widgets/engine_indicator.dart';
 import 'widgets/warnings_bar.dart';
 import 'widgets/undo_banner.dart';
 import 'widgets/warnings_panel.dart';
@@ -101,6 +100,12 @@ class _ForgePageState extends State<ForgePage> {
   }
 
   /// FT-089 : l'accueil web occupe toute la page sous la barre.
+  /// FT-092 : Repos et Erreur sur desktop, dans la composition à deux
+  /// colonnes de la maquette.
+  bool _repos(ForgeState state) =>
+      !widget.isWeb &&
+      (state.phase == ForgePhase.idle || state.phase == ForgePhase.failed);
+
   bool _webHome(ForgeState state) =>
       widget.isWeb && state.phase == ForgePhase.idle;
 
@@ -181,6 +186,24 @@ class _ForgePageState extends State<ForgePage> {
                               onPickFile: cubit.pickFile,
                               onPreview: cubit.openPreview,
                               onForge: cubit.forge,
+                            ),
+                          )
+                        else if (_repos(state))
+                          Positioned.fill(
+                            child: ReposView(
+                              state: state,
+                              focusNode: _decklistFocus,
+                              onText: cubit.pasteText,
+                              onFile: (name, text) =>
+                                  cubit.loadFile(name: name, text: text),
+                              onPickFile: cubit.pickFile,
+                              onScale: cubit.setScale,
+                              onSettings: cubit.openSettings,
+                              onContinueWithoutUpscale:
+                                  cubit.continueWithoutUpscale,
+                              onPreview: cubit.openPreview,
+                              onForge: cubit.forge,
+                              onRetry: cubit.retry,
                             ),
                           )
                         else
@@ -398,28 +421,8 @@ class _ForgePageState extends State<ForgePage> {
   ) {
     switch (state.phase) {
       case ForgePhase.idle:
-        return [
-          ..._form(state, cubit, compact: false),
-          const Spacer(),
-          _Footer(
-            children: [
-              ForgeSecondaryButton(
-                key: ForgeKeys.previewButton,
-                label: 'Aperçu des cartes',
-                icon: ForgeIcons.grid,
-                height: 36,
-                horizontalPadding: 16,
-                onPressed: state.canForge ? cubit.openPreview : null,
-              ),
-              ForgePrimaryButton(
-                key: ForgeKeys.forgeButton,
-                label: 'Forger',
-                icon: ForgeIcons.hammer,
-                onPressed: state.canForge ? cubit.forge : null,
-              ),
-            ],
-          ),
-        ];
+        // Repos : `ReposView` sur desktop (FT-092), `WebHomeView` sur le web.
+        return const [];
       case ForgePhase.preview:
         final preview = state.preview!;
         // FT-060 : vignettes en couleurs d'impression, sur demande.
@@ -648,8 +651,20 @@ class _ForgePageState extends State<ForgePage> {
             ),
         ];
       case ForgePhase.failed:
+        // Web seulement : sur desktop, `ReposView` porte la phase Erreur.
         return [
-          ..._form(state, cubit, compact: true),
+          DropZone(
+            compact: true,
+            onPick: cubit.pickFile,
+            onDropped: (name, text) => cubit.loadFile(name: name, text: text),
+          ),
+          DecklistField(
+            key: ForgeKeys.decklistField,
+            height: 132,
+            text: state.input.text ?? '',
+            focusNode: _decklistFocus,
+            onChanged: cubit.pasteText,
+          ),
           ErrorCard(
             failure: state.failure!,
             onRetry: cubit.retry,
@@ -668,42 +683,6 @@ class _ForgePageState extends State<ForgePage> {
           ),
         ];
     }
-  }
-
-  List<Widget> _form(
-    ForgeState state,
-    ForgeCubit cubit, {
-    required bool compact,
-  }) {
-    return [
-      DropZone(
-        compact: compact,
-        onPick: cubit.pickFile,
-        onDropped: (name, text) => cubit.loadFile(name: name, text: text),
-      ),
-      if (!compact) const OrDivider(),
-      DecklistField(
-        key: ForgeKeys.decklistField,
-        height: compact ? 132 : 118,
-        text: state.input.text ?? '',
-        focusNode: _decklistFocus,
-        onChanged: cubit.pasteText,
-      ),
-      if (!widget.isWeb)
-        SettingsRow(
-          settings: state.settings,
-          engine: state.engine,
-          settingsOpen: state.settingsOpen,
-          onScale: cubit.setScale,
-          onModel: cubit.setModel,
-          onSettings: cubit.openSettings,
-        ),
-      if (!widget.isWeb)
-        EngineIndicator(
-          status: state.engine,
-          onContinueWithout: cubit.continueWithoutUpscale,
-        ),
-    ];
   }
 }
 

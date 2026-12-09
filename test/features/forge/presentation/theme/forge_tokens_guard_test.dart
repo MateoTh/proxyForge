@@ -18,6 +18,8 @@ const _listA = {
   'lib/features/forge/presentation/widgets/card_tile.dart',
   'lib/features/forge/presentation/mobile/widgets/mobile_card_tile.dart',
   'lib/features/forge/presentation/widgets/brand.dart',
+  // FT-092 : la cellule centrale de la planche vide (signature d'accueil).
+  'lib/features/forge/presentation/widgets/sheet_view.dart',
 };
 
 /// Liste B : couleurs littérales autorisées (supports physiques, voile noir
@@ -27,6 +29,8 @@ const _listB = {
   'lib/features/token_print/presentation/mobile/widgets/ticket_preview_sheet.dart',
   'lib/features/forge/presentation/widgets/card_zoom_view.dart',
   'lib/features/forge/presentation/widgets/zoom_button.dart',
+  // FT-092 : la barre CMJN de la planche, des encres d'imprimeur.
+  'lib/features/forge/presentation/widgets/sheet_view.dart',
 };
 
 /// Liste C : `BoxShape.circle`, points d'état de 12 px ou moins.

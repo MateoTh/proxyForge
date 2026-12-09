@@ -11,6 +11,8 @@ import '../domain/silhouette_layout.dart';
 import '../domain/models/printing.dart';
 import '../domain/pipeline/forge_event.dart';
 import '../domain/crop_frame.dart';
+import '../domain/decklist_parser.dart';
+import '../domain/models/decklist_parse_result.dart';
 import '../domain/design_library.dart';
 import '../domain/models/design.dart';
 import '../domain/models/card_language.dart';
@@ -84,9 +86,9 @@ String settingsSummary(ForgeSettings settings) {
 
 // --- Moteur d'upscale embarqué (FT-031) --------------------------------------
 
-const String bundledEngineLabel = 'Moteur d’upscale intégré';
 const String bundledEnginePath = 'Intégré à l’application';
 const String engineUnavailableLabel = 'Moteur d’upscale indisponible';
+const String continueWithoutUpscaleLabel = 'Continuer sans upscale';
 
 /// FT-043 : réglage persistant, indépendant du statut du moteur ci-dessus.
 const String skipUpscaleLabel = 'Ne pas upscaler';
@@ -883,3 +885,93 @@ String zoomPersoPrinting(String design) => '$persoLabel · $design';
 /// « Design perso · 744 × 1039 » ; [size] `null` : sans dimensions.
 String zoomImageLabel(String source, String? size) =>
     size == null ? source : '$source · $size';
+
+// --- Repos desktop (FT-092) --------------------------------------------------
+
+/// Action de Repos qui ouvre l'Aperçu : la maquette nomme l'action, pas
+/// l'écran.
+const String changeArtworksLabel = 'Changer les artworks';
+
+/// Exemple du champ decklist vide, une entrée par ligne.
+const List<String> decklistHintLines = [
+  '1 Kambal, Profiteering Mayor (OTJ) 211',
+  '4 Lightning Bolt (2ED) 162',
+  '…',
+  'Une carte par ligne : quantité, nom, (SET) et numéro.',
+];
+
+/// Message « aucune carte reconnue » (X1) : début en gras, aide, exemple en
+/// mono, point final.
+const String noCardRecognizedLead = 'Aucune carte reconnue.';
+const String noCardRecognizedHelp =
+    ' Une carte par ligne : quantité, nom, (SET) et numéro — par exemple ';
+const String noCardRecognizedExample = '4 Lightning Bolt (2ED) 162';
+
+/// Ce que le champ decklist contient, lu à chaque saisie : cartes reconnues
+/// (somme des quantités, jetons compris, comme `webCountLine`) et lignes non
+/// reconnues.
+class DecklistDraft {
+  const DecklistDraft({
+    required this.cardCount,
+    required this.unrecognized,
+    required this.hasText,
+  });
+
+  final int cardCount;
+  final List<UnrecognizedLine> unrecognized;
+
+  /// Le champ contient autre chose que des espaces.
+  final bool hasText;
+
+  bool get hasCards => cardCount > 0;
+
+  /// X1 : du texte, mais aucune carte.
+  bool get noCardRecognized => hasText && !hasCards;
+}
+
+DecklistDraft decklistDraft(String text) {
+  if (text.trim().isEmpty) {
+    return const DecklistDraft(cardCount: 0, unrecognized: [], hasText: false);
+  }
+  final result = const DecklistParser().parse(text);
+  return DecklistDraft(
+    cardCount: result.entries.fold(0, (sum, e) => sum + e.qty),
+    unrecognized: result.unrecognized,
+    hasText: true,
+  );
+}
+
+/// « Ligne 20 non reconnue : » + le texte de la ligne ; à plusieurs,
+/// « 3 lignes non reconnues : » + leurs numéros (cinq au plus, puis « … »).
+({String lead, String detail})? unrecognizedNotice(
+  List<UnrecognizedLine> lines,
+) {
+  if (lines.isEmpty) return null;
+  if (lines.length == 1) {
+    return (
+      lead: 'Ligne ${lines.single.lineNumber} non reconnue :',
+      detail: lines.single.raw,
+    );
+  }
+  const shown = 5;
+  final numbers = lines.take(shown).map((l) => l.lineNumber).join(', ');
+  return (
+    lead: '${lines.length} lignes non reconnues :',
+    detail: lines.length > shown ? '$numbers…' : numbers,
+  );
+}
+
+/// Étiquette de la planche : « 23 cartes reconnues ».
+String recognizedCardsLabel(int count) =>
+    count > 1 ? '$count cartes reconnues' : '$count carte reconnue';
+
+/// Légende de la planche : « Massicot · A4 · 9 cartes 63 × 88 mm ».
+String sheetLegend(PrintSettings print) {
+  final n = PrintPlanner.grid(
+    print.paper,
+    print.bleed,
+    layout: print.cutLayout,
+  ).perPage;
+  return '${cutLayoutLabel(print.cutLayout)} · ${print.paper.label} · '
+      '$n ${n > 1 ? 'cartes' : 'carte'} 63 × 88 mm';
+}

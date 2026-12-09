@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/domain/print_planner.dart';
+import 'package:proxyforge/features/forge/domain/silhouette_layout.dart';
 import 'package:proxyforge/features/forge/presentation/forge_keys.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_colors.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_theme.dart';
@@ -56,7 +57,7 @@ void main() {
       expect(d.frames, hasLength(1));
       expect(d.cutMarks, hasLength(16));
       expect(d.targets, hasLength(2));
-      expect(d.corners, isEmpty);
+      expect(d.registration, isEmpty);
       expect(d.cmyk, hasLength(12));
     });
 
@@ -74,23 +75,58 @@ void main() {
       expect(d.frames, hasLength(2));
     });
 
-    test('AC-7 - Presse A4 : pas de cadre, 24 traits, deux mires', () {
-      final d = drawing(a4.copyWith(cutLayout: CutLayout.press));
+    test('AC-7 - Presse A4, fond perdu 1 mm : pas de cadre, 24 traits', () {
+      // Comme la maquette (page 1, F) : chaque carte a son fond perdu, donc
+      // ses deux bords ; sans fond perdu, les bords voisins se confondent.
+      final d = drawing(
+        a4.copyWith(cutLayout: CutLayout.press, bleed: Bleed.mm1),
+      );
       expect(d.cells, hasLength(8));
       expect(d.frames, isEmpty);
       expect(d.cutMarks, hasLength(24));
       expect(d.targets, hasLength(2));
-      expect(d.corners, isEmpty);
+      expect(d.registration, isEmpty);
       expect(d.cmyk, hasLength(12));
     });
 
-    test('AC-7 - Silhouette A4 : ni cadre ni trait, quatre repères de coin', () {
+    test('AC-7 - Presse : la barre CMJN ne recouvre aucune carte', () {
+      // Marge basse de 4 mm : la barre passe entre les deux bandes.
+      for (final bleed in Bleed.values) {
+        final d = drawing(
+          a4.copyWith(cutLayout: CutLayout.press, bleed: bleed),
+        );
+        expect(d.cmyk, hasLength(12), reason: '$bleed');
+        for (final sq in d.cmyk) {
+          for (final cell in d.cells) {
+            final apart =
+                sq.right <= cell.x ||
+                sq.x >= cell.right ||
+                sq.bottom <= cell.y ||
+                sq.y >= cell.bottom;
+            expect(apart, isTrue, reason: '$bleed : $sq sur $cell');
+          }
+        }
+        expect(d.cmyk.first.y + 2, closeTo(105, 1e-9), reason: '$bleed');
+      }
+    });
+
+    test('AC-7 - Silhouette A4 : ni cadre ni trait, les repères machine', () {
       final d = drawing(a4.copyWith(cutLayout: CutLayout.silhouette));
       expect(d.cells, hasLength(8));
       expect(d.frames, isEmpty);
       expect(d.cutMarks, isEmpty);
       expect(d.targets, isEmpty);
-      expect(d.corners, hasLength(4));
+      // Les vrais repères de FT-081 : carré en haut à gauche, L en bas à
+      // gauche et en haut à droite (cinq rectangles pleins).
+      expect(
+        d.registration,
+        SilhouetteLayout.registrationFills(
+          PaperSize.a4,
+          width: 297,
+          height: 210,
+        ),
+      );
+      expect(d.registration, hasLength(5));
       expect(d.cmyk, hasLength(12));
     });
 
@@ -161,18 +197,19 @@ void main() {
       }
     });
 
-    testWidgets('AC-6 - allumée : la cellule centrale en pr, pas d\'étiquette', (
-      tester,
-    ) async {
-      await pump(tester, lit: true);
-      final p = painter(tester);
-      expect(p.lit, (column: 1, row: 1));
-      expect(
-        p.accent,
-        ForgeColors.of(tester.element(find.byKey(ForgeKeys.sheet))).pr,
-      );
-      expect(find.byKey(ForgeKeys.sheetLabel), findsNothing);
-    });
+    testWidgets(
+      'AC-6 - allumée : la cellule centrale en pr, pas d\'étiquette',
+      (tester) async {
+        await pump(tester, lit: true);
+        final p = painter(tester);
+        expect(p.lit, (column: 1, row: 1));
+        expect(
+          p.accent,
+          ForgeColors.of(tester.element(find.byKey(ForgeKeys.sheet))).pr,
+        );
+        expect(find.byKey(ForgeKeys.sheetLabel), findsNothing);
+      },
+    );
 
     testWidgets('AC-6 - étiquetée : Big Shoulders 20, encre sur papier', (
       tester,
