@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head><script src="./_runtime/open-from-disk.js" data-key="aeb03bc7-760e-4a50-bf40-15fee27e91f2"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>proxyforge — passe 3 : Forge, en plus lisible</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&amp;family=Archivo:wght@400;700&amp;family=Martian+Mono:wdth,wght@75..112.5,400..500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#cfccc5;-webkit-font-smoothing:antialiased}
+[data-ds="F"]{--fd:'Big Shoulders Display',sans-serif;--dw:800;--dls:0em;--ft:'Archivo',sans-serif;--fm:'Martian Mono',monospace;--s1:12px;--s2:14px;--s3:20px;--s4:44px;--s5:96px;--rb:0px;--rc:4px;--rp:999px;--paper:#F2EDE4;--ink:#14110D;--inkl:rgba(20,17,13,.38);--pln:rgba(20,17,13,.14)}
+[data-ds="F"][data-theme="dark"]{--bg:#0E0D0B;--sf:#191714;--sf2:#24211C;--tx:#F3EEE4;--tx2:#A89F90;--ln:#34302A;--ac:#FF8C1A;--act:#FF9A33;--acfg:#140A02;--acbg:#3A1E08;--ok:#6FCF8E;--okbg:#14291C;--wa:#F5C451;--er:#F2545B;--inv:#F3EEE4;--invfg:#14110D;--sh:0 10px 30px rgba(0,0,0,.45)}
+[data-ds="F"][data-theme="light"]{--bg:#E9E3D8;--sf:#F6F2EA;--sf2:#DED6C8;--tx:#14110D;--tx2:#5C5347;--ln:#CDC3B3;--ac:#FF8C1A;--act:#A8480A;--acfg:#140A02;--acbg:#FFE1C2;--ok:#2E7D4F;--okbg:#D9EBDF;--wa:#9A6A00;--er:#C0262D;--inv:#14110D;--invfg:#F3EEE4;--sh:0 10px 30px rgba(20,17,13,.18)}
+.x{font-family:var(--ft);font-size:var(--s2);line-height:1.45;color:var(--tx)}
+.m{font-family:var(--fm);font-stretch:75%}
+.d{font-family:var(--fd);font-weight:var(--dw);letter-spacing:var(--dls);line-height:.92}
+.s1{font-size:var(--s1)}.s2{font-size:var(--s2)}.s3{font-size:var(--s3)}.s4{font-size:var(--s4)}.s5{font-size:var(--s5)}
+.t2{color:var(--tx2)}.b7{font-weight:700}
+.ic{stroke-linecap:square;stroke-linejoin:miter;stroke-width:1.75}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:32px;padding:0 14px;box-sizing:border-box;margin:0;border-radius:var(--rb);font-family:var(--ft);font-size:var(--s2);font-weight:700;white-space:nowrap;cursor:pointer;-webkit-appearance:none;appearance:none;border:1px solid transparent}
+.b.big{height:40px;padding:0 20px}
+.pri{background:var(--ac);color:var(--acfg);border-color:var(--ac)}
+.sec{background:transparent;color:var(--tx);border-color:var(--ln)}
+.txt{background:transparent;color:var(--act);padding:0 8px}
+.dis{background:var(--sf2)!important;color:var(--tx2)!important;border-color:transparent!important;opacity:.6;cursor:default}
+.seg{display:inline-flex;height:32px;border:1px solid var(--ln);border-radius:var(--rb);overflow:hidden;font-size:var(--s2)}
+.seg > span{display:flex;align-items:center;padding:0 12px;color:var(--tx2);white-space:nowrap}
+.seg > span + span{border-left:1px solid var(--ln)}
+.seg > span.on{background:var(--tx);color:var(--bg);font-weight:700}
+.fld{box-sizing:border-box;height:32px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 10px 0 12px;background:var(--sf);border:1px solid var(--ln);border-radius:var(--rb)}
+.chip{display:inline-flex;align-items:center;font-family:var(--fm);font-stretch:75%;font-size:var(--s1);line-height:18px;padding:0 5px;background:var(--sf2);color:var(--tx);border-radius:var(--rb)}
+.slug{font-family:var(--fm);font-stretch:75%;font-size:var(--s1);color:var(--tx2);white-space:nowrap}
+.meta{font-family:'Archivo',sans-serif;color:#1d1b18}
+@keyframes pf-indet{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+@keyframes pf-blink{0%,100%{opacity:1}50%{opacity:.55}}
+.anim{animation:pf-blink 1.4s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.anim,.animi{animation:none!important}}
+.note{font-size:13.5px;line-height:1.55;color:#4f4b44;text-wrap:pretty}
+.note b{color:#1d1b18}
+</style>
+
+</helmet>
+<section id="turn-1" class="meta" style="padding:48px;display:flex;flex-direction:column;gap:56px;min-width:max-content">
+
+<div style="display:flex;flex-direction:column;gap:12px;max-width:1240px">
+  <div style="font-family:'Archivo',sans-serif;font-size:30px;font-weight:700;letter-spacing:-.02em">proxyforge — Forge, référence (passes 3 et 4)</div>
+  <div style="font-size:15px;line-height:1.6;color:#4f4b44;text-wrap:pretty">Forge est retenue, Quadri est abandonnée. L'identité ne bouge pas, sauf la mono : <strong style="color:#1d1b18">Martian Mono passe en largeur condensée (axe <span style="font-family:'Martian Mono',monospace;font-stretch:75%">wdth 75</span>)</strong>, ce qui suffit à faire tenir les slugs et les codes sans coupure. Règles de la passe : un seul héros par écran, chaque information une seule fois, la planche seulement là où elle est vraie (vide au repos, remplie au résultat), un slug au plus, un seul chiffre géant avec son unité, l'orange réservé à l'action principale, à la carte en cours et à la progression, aucun texte coupé.</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:8px;max-width:1240px;padding:18px 22px;background:#f2efe8;border:1px solid #a9a59c">
+  <div style="font-size:20px;font-weight:700">Passe 4 — liste de contrôle</div>
+  <sc-for list="{{ checklist }}" as="c" hint-placeholder-count="8"><div class="note" style="display:grid;grid-template-columns:28px 1fr;gap:8px"><b style="font-family:'Martian Mono',monospace;font-stretch:75%">{{ c.n }}</b><span><b>{{ c.t }}</b> — {{ c.d }} <span style="color:#7a756b">({{ c.where }})</span></span></div></sc-for>
+</div>
+
+<sc-for list="{{ screens }}" as="sc" hint-placeholder-count="5">
+<div style="display:flex;flex-direction:column;gap:16px">
+  <div style="display:flex;flex-direction:column;gap:8px;max-width:1960px;padding:18px 22px;background:#f2efe8;border:1px solid #a9a59c">
+    <div style="font-size:20px;font-weight:700;letter-spacing:-.01em">{{ sc.name }}</div>
+    <div class="note"><b>Héros :</b> {{ sc.hero }}</div>
+    <div class="note"><b>Affiché, une seule fois chacun :</b> {{ sc.info }}</div>
+    <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:6px">
+      <sc-for list="{{ sc.rules }}" as="r" hint-placeholder-count="7"><div style="display:flex;flex-direction:column;gap:3px;padding:8px 10px;background:{{ r.bg }};border-left:3px solid {{ r.c }}"><span style="font-size:12px;font-weight:700">{{ r.k }}</span><span style="font-size:12.5px;line-height:1.45;color:#4f4b44;text-wrap:pretty">{{ r.v }}</span></div></sc-for>
+    </div>
+  </div>
+  <sc-for list="{{ sc.rows }}" as="row" hint-placeholder-count="2">
+  <div style="display:flex;gap:40px;align-items:flex-start">
+  <sc-for list="{{ row }}" as="b" hint-placeholder-count="2">
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <div style="display:flex;flex-direction:column;gap:6px;width:{{ b.lw }}"><div style="font-size:14px;color:#4f4b44"><span style="font-family:'Martian Mono',monospace;font-stretch:75%;font-size:11px;background:#1d1b18;color:#f2efe8;padding:2px 6px;margin-right:8px">{{ b.tag }}</span><strong style="color:#1d1b18">{{ b.title }}</strong> · {{ b.tname }}</div></div>
+
+    <!-- ═════ fenêtre desktop ═════ -->
+    <sc-if value="{{ b.desk }}" hint-placeholder-val="{{ true }}">
+    <div data-ds="F" data-theme="{{ b.theme }}" class="x" style="position:relative;width:960px;height:680px;border-radius:10px;overflow:hidden;background:var(--bg);box-shadow:0 0 0 1px var(--ln),0 20px 30px rgba(20,17,13,.18);display:flex;flex-direction:column">
+      <div style="position:relative;height:38px;flex-shrink:0;display:flex;align-items:center;padding:0 14px;gap:8px;background:var(--sf);border-bottom:1px solid var(--ln)"><span style="width:12px;height:12px;border-radius:50%;background:#ff5f57"></span><span style="width:12px;height:12px;border-radius:50%;background:#febc2e"></span><span style="width:12px;height:12px;border-radius:50%;background:#28c840"></span><span class="s1 b7 t2" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:7px;pointer-events:none">{{ logo14 }}proxyforge</span></div>
+
+      <!-- Repos -->
+      <sc-if value="{{ b.repos }}" hint-placeholder-val="{{ true }}">
+      <div style="flex:1;min-height:0;display:flex;gap:36px;padding:22px 28px 20px">
+        <div style="width:452px;flex-shrink:0;display:flex;flex-direction:column;gap:12px">
+          <div style="flex-shrink:0;display:flex;align-items:center;gap:14px;height:64px;padding:0 10px 0 16px;outline:1px dashed var(--tx2);outline-offset:-1px;background:var(--sf)">
+            <span style="display:flex;color:var(--tx2)">{{ icFileUp20 }}</span><span style="flex:1;white-space:nowrap">Déposez une decklist <span class="m s1">.txt</span> ici</span><button type="button" class="b sec">Choisir un fichier…</button>
+          </div>
+          <div class="s1 t2" style="display:flex;align-items:center;gap:12px"><span style="flex:1;height:1px;background:var(--ln)"></span>ou coller la decklist<span style="flex:1;height:1px;background:var(--ln)"></span></div>
+          <div class="m" style="flex:1;min-height:0;box-sizing:border-box;padding:14px 16px;background:var(--sf);border:{{ b.fieldBd }};border-radius:var(--rb);white-space:pre;font-size:var(--s2);line-height:1.7;overflow:hidden;color:{{ b.fieldFg }}">{{ b.deck }}</div>
+          <div style="display:flex;align-items:center;gap:12px"><span class="t2" style="width:62px">Échelle</span><div class="seg"><span class="on">×2</span><span>×3</span><span>×4</span></div><span style="flex:1"></span></div>
+          <div style="display:flex;align-items:center;gap:12px"><span class="t2" style="width:62px">Modèle</span><div class="fld m s1" style="flex:1">realesrgan-x4plus<span style="display:flex;color:var(--tx2)">{{ icChevDown }}</span></div></div>
+          <div style="display:flex;align-items:center;gap:10px"><span style="display:flex;color:var(--ok)">{{ icCheckCircle }}</span><span class="t2">Moteur d'upscale intégré</span><span style="flex:1"></span><button type="button" class="b sec">{{ icGear }}Réglages…</button></div>
+          <div style="display:flex;gap:10px;padding-top:14px;border-top:1px solid var(--ln)"><button type="button" class="b sec big {{ b.disCls }}" style="flex:1">{{ icImage }}Changer les artworks</button><button type="button" class="b pri big {{ b.disCls }}" style="flex:1">{{ icHammer }}Forger</button></div>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px">
+          <sc-for list="{{ b.main }}" as="pl" hint-placeholder-count="1"><div style="position:relative;isolation:isolate;flex-shrink:0;width:{{ pl.w }};height:{{ pl.h }};background:var(--paper);box-shadow:inset 0 0 0 1px var(--pln)">
+  <sc-for list="{{ pl.cells }}" as="c" hint-placeholder-count="9"><div style="position:absolute;left:{{ c.l }};top:{{ c.t }};width:{{ c.w }};height:{{ c.h }};outline:{{ c.ol }};outline-offset:{{ c.oo }};background:{{ c.fb }};display:flex;align-items:center;justify-content:center"><span class="m s1" style="color:var(--ink);opacity:.55">{{ c.lbl }}</span><div style="position:absolute;inset:0;background:{{ c.bg }};background-size:cover;background-position:center"></div></div></sc-for>
+  <sc-for list="{{ pl.bleeds }}" as="bl" hint-placeholder-count="1"><span style="position:absolute;left:{{ bl.l }};top:{{ bl.t }};width:{{ bl.w }};height:{{ bl.h }};outline:1px dashed var(--inkl);pointer-events:none"></span></sc-for>
+  <sc-for list="{{ pl.marks }}" as="k" hint-placeholder-count="16"><span style="position:absolute;left:{{ k.l }};top:{{ k.t }};width:{{ k.w }};height:{{ k.h }};background:var(--ink)"></span></sc-for>
+  <sc-for list="{{ pl.bar }}" as="q" hint-placeholder-count="12"><span style="position:absolute;left:{{ q.l }};top:{{ q.t }};width:{{ q.s }};height:{{ q.s }};background:{{ q.c }}"></span></sc-for>
+  <sc-for list="{{ pl.tg }}" as="g" hint-placeholder-count="2"><span style="position:absolute;left:{{ g.l }};top:{{ g.t }};width:{{ g.s }};height:{{ g.s }};display:flex;color:var(--ink)">{{ tgt }}</span></sc-for>
+  <sc-if value="{{ pl.msg }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--ink);z-index:3;pointer-events:none"><span style="font-family:var(--fd);font-weight:var(--dw);font-size:var(--s3);line-height:1;padding:6px 12px;background:var(--paper)">{{ pl.msg }}</span><sc-if value="{{ pl.msg2 }}" hint-placeholder-val="{{ false }}"><span style="font-size:var(--s2);padding:0 10px;background:var(--paper)">{{ pl.msg2 }}</span></sc-if></div></sc-if>
+</div></sc-for>
+          <span class="slug">A4 · 9 cartes 63 × 88 mm · fond perdu 1 mm</span>
+        </div>
+      </div>
+      </sc-if>
+
+      <!-- En cours -->
+      <sc-if value="{{ b.run }}" hint-placeholder-val="{{ false }}">
+      <div style="flex:1;min-height:0;display:flex;gap:36px;padding:22px 28px 20px">
+        <div style="width:420px;flex-shrink:0;display:flex;flex-direction:column;gap:18px">
+          <div style="display:flex;align-items:center;gap:8px" class="t2"><span style="display:flex">{{ icFileText }}</span><span class="m s1">deck-test.txt</span></div>
+          <div style="display:flex;align-items:baseline;gap:10px;white-space:nowrap"><span class="d s5">{{ b.hero }}</span><sc-if value="{{ b.unit }}" hint-placeholder-val="{{ true }}"><span class="d s4">{{ b.unit }}</span></sc-if></div>
+          <div style="height:6px;background:var(--sf2);overflow:hidden;margin-top:-6px"><div class="{{ b.barCls }}" style="width:{{ b.barW }};height:100%;background:var(--ac);animation:{{ b.barAnim }}"></div></div>
+          <div style="display:flex;flex-direction:column;border-top:1px solid var(--ln)">
+            <sc-for list="{{ b.steps }}" as="s" hint-placeholder-count="5"><div style="display:grid;grid-template-columns:18px 26px 1fr auto;align-items:center;column-gap:8px;height:38px;border-bottom:1px solid var(--ln)"><span style="display:flex;color:{{ s.c }}">{{ s.ic }}</span><span class="m s1 t2">{{ s.n }}</span><span style="font-weight:{{ s.w }};color:{{ s.fg }}">{{ s.t }}</span><span class="m s1 t2" style="white-space:nowrap">{{ s.sub }}</span></div></sc-for>
+          </div>
+          <span style="flex:1"></span>
+          <div><button type="button" class="b sec">Annuler</button></div>
+        </div>
+        <div style="flex:1;display:flex;align-items:center;gap:12px">
+          <div style="flex:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px 8px">
+            <sc-for list="{{ b.cards }}" as="c" hint-placeholder-count="18"><div style="position:relative;aspect-ratio:63/88;border-radius:var(--rc);outline:{{ c.ol }};outline-offset:{{ c.oo }}"><div style="position:absolute;inset:0;border-radius:var(--rc);background:{{ c.bg }};background-size:cover;background-position:center;opacity:{{ c.op }}"></div></div></sc-for>
+          </div>
+          <div aria-hidden="true" style="position:relative;align-self:stretch;width:3px;background:var(--sf2)"><span style="position:absolute;left:0;right:0;top:{{ b.thumbTop }};height:{{ b.thumbH }};background:var(--tx2)"></span></div>
+        </div>
+      </div>
+      </sc-if>
+
+
+      <!-- Aperçu des cartes -->
+      <sc-if value="{{ b.apercu }}" hint-placeholder-val="{{ false }}">
+      <div style="flex:1;min-height:0;display:flex;flex-direction:column;gap:16px;padding:18px 28px 0">
+        <div style="flex-shrink:0;display:flex;align-items:center;gap:10px" class="t2"><span style="display:flex">{{ icFileText }}</span><span class="m s1" style="color:var(--tx)">deck-test.txt</span><span>— 68 lignes, 71 cartes</span><span style="flex:1"></span><span class="s1">Langue préférée</span><span class="chip">EN</span></div>
+        <div style="flex:1;min-height:0;overflow:hidden;padding:3px;margin:-3px">
+          <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px 12px">
+          <sc-for list="{{ b.apTilesX }}" as="g" hint-placeholder-count="18">
+            <div style="display:flex;flex-direction:column;gap:6px">
+              <div style="position:relative;aspect-ratio:63/88;border-radius:var(--rc);background:{{ g.bg }};background-size:cover;background-position:center;outline:{{ g.ol }};outline-offset:2px">
+                <sc-if value="{{ g.qty }}" hint-placeholder-val="{{ false }}"><span class="m" style="position:absolute;top:6px;right:6px;font-size:var(--s1);font-weight:500;line-height:18px;padding:0 7px;border-radius:var(--rp);background:var(--ink);color:var(--paper)">{{ g.qty }}</span></sc-if>
+                <sc-if value="{{ g.dfc }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:6px;left:6px;display:flex;align-items:center;justify-content:center;width:22px;height:22px;background:var(--paper);color:var(--ink)">{{ icDfc }}</span></sc-if>
+              </div>
+              <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ g.name }}</span>
+              <span style="display:flex;align-items:center;gap:6px;margin-top:-4px"><span class="m s1 t2">{{ g.code }}</span><sc-if value="{{ g.mod }}" hint-placeholder-val="{{ false }}"><span style="width:6px;height:6px;background:var(--tx)"></span></sc-if></span>
+            </div>
+          </sc-for>
+          </div>
+        </div>
+        <div style="flex-shrink:0;display:flex;align-items:center;gap:10px;padding:14px 0 18px;border-top:1px solid var(--ln)"><span class="t2">1 carte modifiée</span><span style="flex:1"></span><button type="button" class="b sec big">Retour</button><button type="button" class="b pri big">{{ icHammer }}Forger</button></div>
+      </div>
+      <sc-if value="{{ b.panel }}" hint-placeholder-val="{{ false }}">
+      <div style="position:absolute;left:0;right:0;bottom:73px;height:330px;background:var(--sf);border-top:1px solid var(--tx);display:flex;flex-direction:column">
+        <div style="display:flex;align-items:center;gap:12px;height:54px;flex-shrink:0;padding:0 10px 0 28px;border-bottom:1px solid var(--ln)"><span class="s3 b7">Nadier’s Nightblade</span><span style="flex:1"></span><span class="t2">6 impressions</span><button type="button" class="b sec" aria-label="Fermer" style="width:32px;padding:0;border-color:transparent">{{ icX }}</button></div>
+        <div style="flex:1;display:flex;gap:14px;padding:16px 28px 0;overflow:hidden">
+          <sc-for list="{{ band }}" as="q" hint-placeholder-count="6">
+          <div style="width:136px;flex-shrink:0;display:flex;flex-direction:column;gap:5px">
+            <div style="width:136px;height:190px;border-radius:var(--rc);background:{{ q.bg }};background-size:cover;background-position:center;outline:{{ q.ol }};outline-offset:2px"></div>
+            <span style="display:flex;justify-content:space-between;gap:6px;margin-top:3px"><span class="m s1">{{ q.code }}</span><span class="m s1 t2">{{ q.year }}</span></span>
+            <sc-if value="{{ q.sel }}" hint-placeholder-val="{{ false }}"><span class="s1 b7" style="align-self:flex-start;padding:1px 7px;background:var(--tx);color:var(--bg)">Sélectionnée</span></sc-if>
+            <sc-if value="{{ q.notSel }}" hint-placeholder-val="{{ true }}"><span class="s1 t2" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ q.artist }}</span></sc-if>
+            <sc-if value="{{ q.frame }}" hint-placeholder-val="{{ false }}"><span class="chip" style="align-self:flex-start;white-space:nowrap">{{ q.frame }}</span></sc-if>
+          </div>
+          </sc-for>
+        </div>
+      </div>
+      </sc-if>
+      </sc-if>
+
+      <!-- Terminé -->
+      <sc-if value="{{ b.done }}" hint-placeholder-val="{{ false }}">
+      <div style="flex:1;min-height:0;display:flex;flex-direction:column;gap:20px;padding:22px 0 20px 28px">
+        <div style="display:flex;align-items:flex-start;gap:16px;padding-right:28px">
+          <div style="flex:1;display:flex;flex-direction:column;gap:6px;min-width:0">
+            <span style="display:flex;align-items:center;gap:8px;color:var(--ok)" class="b7">{{ icCheckCircle }}Terminé</span>
+            <span class="d s4">8 planches</span>
+            <span class="m s1 t2"><span style="color:var(--tx)">deck-test.pdf</span> · 71 cartes · PDF 24 Mo</span>
+            <span class="t2 s1"><span class="m">deck-test.zip</span> — 71 fichiers, 412 Mo</span>
+          </div>
+          <button type="button" class="b pri big">{{ icFolder }}Révéler dans le Finder</button>
+          <button type="button" class="b sec big">Nouvelle decklist</button>
+        </div>
+        <div style="flex:1;min-height:0;overflow-y:auto;display:flex;flex-wrap:wrap;align-content:flex-start;gap:14px 16px;padding-right:28px">
+          <sc-for list="{{ b.thumbs }}" as="tp" hint-placeholder-count="8"><div style="display:flex;flex-direction:column;gap:6px"><div style="position:relative;isolation:isolate;flex-shrink:0;width:{{ tp.pl.w }};height:{{ tp.pl.h }};background:var(--paper);box-shadow:inset 0 0 0 1px var(--pln)">
+  <sc-for list="{{ tp.pl.cells }}" as="c" hint-placeholder-count="9"><div style="position:absolute;left:{{ c.l }};top:{{ c.t }};width:{{ c.w }};height:{{ c.h }};outline:{{ c.ol }};outline-offset:{{ c.oo }};background:{{ c.fb }};display:flex;align-items:center;justify-content:center"><span class="m s1" style="color:var(--ink);opacity:.55">{{ c.lbl }}</span><div style="position:absolute;inset:0;background:{{ c.bg }};background-size:cover;background-position:center"></div></div></sc-for>
+  <sc-for list="{{ tp.pl.bleeds }}" as="bl" hint-placeholder-count="1"><span style="position:absolute;left:{{ bl.l }};top:{{ bl.t }};width:{{ bl.w }};height:{{ bl.h }};outline:1px dashed var(--inkl);pointer-events:none"></span></sc-for>
+  <sc-for list="{{ tp.pl.marks }}" as="k" hint-placeholder-count="16"><span style="position:absolute;left:{{ k.l }};top:{{ k.t }};width:{{ k.w }};height:{{ k.h }};background:var(--ink)"></span></sc-for>
+  <sc-for list="{{ tp.pl.bar }}" as="q" hint-placeholder-count="12"><span style="position:absolute;left:{{ q.l }};top:{{ q.t }};width:{{ q.s }};height:{{ q.s }};background:{{ q.c }}"></span></sc-for>
+  <sc-for list="{{ tp.pl.tg }}" as="g" hint-placeholder-count="2"><span style="position:absolute;left:{{ g.l }};top:{{ g.t }};width:{{ g.s }};height:{{ g.s }};display:flex;color:var(--ink)">{{ tgt }}</span></sc-for>
+  
+</div><span class="m s1 t2">{{ tp.label }}</span></div></sc-for>
+        </div>
+        <div style="margin-right:28px;display:flex;align-items:center;gap:10px;height:42px;padding:0 12px;background:var(--sf);border-left:3px solid var(--wa)"><span style="display:flex;color:var(--wa)">{{ icAlert }}</span><span class="b7">Avertissements</span><span class="m s1 t2">(4)</span><span class="t2" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">— 2 lignes non reconnues, 1 introuvable, upscale ignoré</span><span style="flex:1"></span><span style="display:flex;color:var(--tx2)">{{ icChevDown }}</span></div>
+      </div>
+      </sc-if>
+
+      <!-- Réglages -->
+      <sc-if value="{{ b.settings }}" hint-placeholder-val="{{ false }}">
+      <div style="position:absolute;inset:38px 0 0 0;background:rgba(14,13,11,.55)"></div>
+      <div style="position:absolute;top:38px;right:0;bottom:0;width:480px;background:var(--sf);border-left:1px solid var(--tx);display:flex;flex-direction:column">
+        <div style="display:flex;align-items:center;height:56px;flex-shrink:0;padding:0 10px 0 24px;border-bottom:1px solid var(--ln)"><span class="s3 b7" style="flex:1">Réglages</span><button type="button" class="b sec" aria-label="Fermer" style="width:32px;padding:0;border-color:transparent">{{ icX }}</button></div>
+        <div style="padding:14px 24px;border-bottom:1px solid var(--ln)"><div class="seg" style="display:flex"><sc-for list="{{ b.tabs }}" as="t" hint-placeholder-count="3"><span class="{{ t.cls }}" style="flex:1;justify-content:center">{{ t.l }}</span></sc-for></div></div>
+        <div style="flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:12px;padding:18px 24px">
+
+          <sc-if value="{{ b.tabDeck }}" hint-placeholder-val="{{ true }}">
+          <span class="b7">Sortie</span>
+          <div class="seg" style="display:flex"><span style="flex:1;justify-content:center">ZIP Proxxied</span><span style="flex:1;justify-content:center">PDF imprimable</span><span class="on" style="flex:1;justify-content:center">Les deux</span></div>
+          <span class="s1 t2" style="margin-top:-4px">Le ZIP s’importe dans Proxxied ; le PDF s’imprime à 100 % sans autre outil.</span>
+          <div style="height:1px;background:var(--ln);margin:4px 0"></div>
+          <span class="b7">Impression</span>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><span class="t2">Découpe</span><div class="seg"><span class="on" style="padding:0 10px">Massicot</span><span style="padding:0 10px">Presse</span><span style="padding:0 10px">Silhouette</span></div></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><span class="t2">Fond perdu</span><div class="seg"><span>0</span><span class="on">1</span><span>2</span><span>3 mm</span></div></div>
+          <span class="slug" style="margin-top:-4px;align-self:flex-end">A4 portrait · 3 × 3 → 9 cartes par feuille</span>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><span class="t2">Recto-verso</span><div class="seg"><span style="padding:0 10px">Désactivé</span><span class="on" style="padding:0 10px">Bord long</span><span style="padding:0 10px">Bord court</span></div></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><span class="t2">Traits de coupe</span><div class="seg"><span class="on">Recto</span><span>Verso</span><span>Les deux</span><span>Aucun</span></div></div>
+          <div style="height:1px;background:var(--ln);margin:4px 0"></div>
+          <span class="b7">Dos de carte</span>
+          <div style="display:flex;gap:14px"><sc-for list="{{ backs }}" as="k" hint-placeholder-count="4"><div style="display:flex;flex-direction:column;align-items:center;gap:6px;width:72px"><div style="width:60px;height:84px;border-radius:var(--rc);background:{{ k.bg }};outline:{{ k.ol }};outline-offset:2px;display:flex;align-items:center;justify-content:center;text-align:center"><span class="m" style="font-size:10px;line-height:1.2;font-weight:500;color:{{ k.fg }}">{{ k.txt }}</span></div><span class="s1" style="color:{{ k.lfg }};font-weight:{{ k.w }}">{{ k.label }}</span></div></sc-for></div>
+          </sc-if>
+
+          <sc-if value="{{ b.tabRendu }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;align-items:baseline;justify-content:space-between"><span class="b7">Upscale de l’illustration</span><span class="m s1">100 %</span></div>
+          <div style="position:relative;height:20px"><div style="position:absolute;left:0;right:0;top:9px;height:2px;background:var(--ln)"></div><div style="position:absolute;left:0;right:0;top:9px;height:2px;background:var(--tx)"></div><div style="position:absolute;right:-1px;top:2px;width:16px;height:16px;box-sizing:border-box;background:var(--paper);border:2px solid var(--tx)"></div></div>
+          <div class="s1 t2" style="display:flex;justify-content:space-between;margin-top:-6px"><span>Texte seul</span><span>Toute la carte</span></div>
+          <div style="display:flex;gap:14px;align-items:flex-start">
+            <div style="position:relative;width:180px;height:108px;flex-shrink:0;overflow:hidden;background:var(--sf2)"><div style="position:absolute;inset:0;background:url(./agrandir-img/otj_211_png.png) -20px -470px/640px auto"></div><div style="position:absolute;left:0;top:0;bottom:0;width:50%;overflow:hidden"><div style="position:absolute;left:0;top:0;width:180px;height:108px;background:url(./agrandir-img/otj_211_small.jpg) -20px -470px/640px auto;image-rendering:pixelated"></div></div><span style="position:absolute;top:0;bottom:0;left:50%;width:1px;background:var(--paper)"></span><span class="s1" style="position:absolute;left:6px;bottom:6px;padding:0 5px;background:var(--paper);color:var(--ink)">Original</span><span class="s1" style="position:absolute;right:6px;bottom:6px;padding:0 5px;background:var(--paper);color:var(--ink)">Rendu</span></div>
+            <span class="s1 t2" style="line-height:1.5;text-wrap:pretty">Le texte est toujours upscalé. En baissant ce réglage, l’illustration garde le grain de l’image d’origine.</span>
+          </div>
+          <div style="height:1px;background:var(--ln);margin:4px 0"></div>
+          <div style="display:flex;align-items:baseline;justify-content:space-between"><span class="b7">Couleur d’impression</span><span class="m s1 t2">0 · 0 %</span></div>
+          <div class="seg" style="display:flex"><span class="on" style="flex:1;justify-content:center">Neutre</span><span style="flex:1;justify-content:center">Lumineux</span><span style="flex:1;justify-content:center">Vif</span><span style="flex:1;justify-content:center">Personnalisé</span></div>
+          <span class="s1 t2" style="line-height:1.5;text-wrap:pretty">Corrige les impressions sombres. N’ajoutez pas de correction de couleur dans le pilote de l’imprimante : les deux s’additionneraient.</span>
+          <div style="height:1px;background:var(--ln);margin:4px 0"></div>
+          <div style="display:flex;align-items:center;gap:12px"><button type="button" class="b sec">Planche couleur</button><span class="s1 t2" style="text-wrap:pretty">Imprimez, plastifiez, comparez, puis choisissez ci-dessus.</span></div>
+          </sc-if>
+
+          <sc-if value="{{ b.tabInst }}" hint-placeholder-val="{{ false }}">
+          <span class="b7">Dossier de sortie</span>
+          <div style="display:flex;align-items:center;gap:10px"><div class="fld m s1" style="flex:1">~/Documents/proxyforge</div><button type="button" class="b sec">{{ icFolder }}Modifier…</button></div>
+          <div style="height:1px;background:var(--ln);margin:4px 0"></div>
+          <span class="b7">Moteur d’upscale</span>
+          <div style="display:flex;align-items:center;gap:8px"><span style="display:flex;color:var(--ok)">{{ icCheckCircle }}</span><span>Moteur d’upscale intégré</span><span class="m s1 t2">realesrgan-x4plus</span></div>
+          <div style="height:1px;background:var(--ln);margin:4px 0"></div>
+          <span class="b7">Cache</span>
+          <div style="display:flex;align-items:center;gap:10px"><div style="flex:1;display:flex;flex-direction:column;gap:2px;min-width:0"><span class="m s1">~/Library/Caches/proxyforge</span><span class="s1 t2">1,3 Go · 412 images</span></div><button type="button" class="b sec">Vider le cache</button></div>
+          <div style="height:1px;background:var(--ln);margin:4px 0"></div>
+          <span class="b7">Format de la face arrière</span>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><span class="t2">Suffixe</span><div class="fld m s1" style="width:200px">&nbsp;(back)</div></div>
+          <span class="m s1 t2">Kambal, Profiteering Mayor [2] (back).png</span>
+          <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--sf2);border-left:3px solid var(--wa)"><span style="display:flex;color:var(--wa)">{{ icAlert }}</span><span class="s1">Convention attendue par Proxxied non confirmée.</span></div>
+          </sc-if>
+        </div>
+      </div>
+      </sc-if>
+    </div>
+    </sc-if>
+
+
+    <!-- ═════ formats de planche ═════ -->
+    <sc-if value="{{ b.ref }}" hint-placeholder-val="{{ false }}">
+    <div data-ds="F" data-theme="{{ b.theme }}" class="x" style="width:1300px;box-sizing:border-box;padding:28px 32px 32px;background:var(--bg);box-shadow:0 0 0 1px var(--ln);display:flex;gap:36px;align-items:flex-end">
+      <sc-for list="{{ b.fmts }}" as="f" hint-placeholder-count="3">
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div style="position:relative;isolation:isolate;flex-shrink:0;width:{{ f.pl.w }};height:{{ f.pl.h }};background:var(--paper);box-shadow:inset 0 0 0 1px var(--pln)">
+  <sc-for list="{{ f.pl.cells }}" as="c" hint-placeholder-count="9"><div style="position:absolute;left:{{ c.l }};top:{{ c.t }};width:{{ c.w }};height:{{ c.h }};outline:{{ c.ol }};outline-offset:{{ c.oo }};background:{{ c.fb }};display:flex;align-items:center;justify-content:center"><span class="m s1" style="color:var(--ink);opacity:.55">{{ c.lbl }}</span><div style="position:absolute;inset:0;background:{{ c.bg }};background-size:cover;background-position:center"></div></div></sc-for>
+  <sc-for list="{{ f.pl.bleeds }}" as="bl" hint-placeholder-count="1"><span style="position:absolute;left:{{ bl.l }};top:{{ bl.t }};width:{{ bl.w }};height:{{ bl.h }};outline:1px dashed var(--inkl);pointer-events:none"></span></sc-for>
+  <sc-for list="{{ f.pl.marks }}" as="k" hint-placeholder-count="16"><span style="position:absolute;left:{{ k.l }};top:{{ k.t }};width:{{ k.w }};height:{{ k.h }};background:var(--ink)"></span></sc-for>
+  <sc-for list="{{ f.pl.bar }}" as="q" hint-placeholder-count="12"><span style="position:absolute;left:{{ q.l }};top:{{ q.t }};width:{{ q.s }};height:{{ q.s }};background:{{ q.c }}"></span></sc-for>
+  <sc-for list="{{ f.pl.tg }}" as="g" hint-placeholder-count="2"><span style="position:absolute;left:{{ g.l }};top:{{ g.t }};width:{{ g.s }};height:{{ g.s }};display:flex;color:var(--ink)">{{ tgt }}</span></sc-for>
+  
+</div>
+        <div style="display:flex;flex-direction:column;gap:2px"><span class="s3 b7">{{ f.name }}</span><span class="t2">{{ f.use }}</span><span class="slug">{{ f.line }}</span></div>
+      </div>
+      </sc-for>
+    </div>
+    </sc-if>
+
+    <!-- ═════ accueil web ═════ -->
+    <sc-if value="{{ b.web }}" hint-placeholder-val="{{ false }}">
+    <div data-ds="F" data-theme="{{ b.theme }}" class="x" style="width:{{ b.fw }};border-radius:10px;overflow:hidden;background:var(--bg);box-shadow:0 0 0 1px var(--ln),0 20px 30px rgba(20,17,13,.18)">
+      <div style="position:relative;height:44px;display:flex;align-items:center;gap:8px;padding:0 14px;background:var(--sf2)"><span style="width:12px;height:12px;border-radius:50%;background:#ff5f57"></span><span style="width:12px;height:12px;border-radius:50%;background:#febc2e"></span><span style="width:12px;height:12px;border-radius:50%;background:#28c840"></span><div class="m s1 t2" style="position:absolute;left:50%;top:8px;transform:translateX(-50%);display:flex;align-items:center;height:28px;width:{{ b.urlW }};box-sizing:border-box;padding:0 12px;background:var(--sf);border-radius:var(--rb)">mateoth.github.io/proxyForge/</div></div>
+      <div style="position:relative;width:{{ b.vw }};height:800px;overflow:hidden">
+        <sc-if value="{{ b.wide }}" hint-placeholder-val="{{ true }}"><div style="position:absolute;left:{{ b.plX }};top:{{ b.plY }}"><div style="display:flex;flex-direction:column;gap:10px"><span class="slug">{{ b.fmtLine }}</span><div style="position:relative;isolation:isolate;flex-shrink:0;width:{{ b.pl.w }};height:{{ b.pl.h }};background:var(--paper);box-shadow:inset 0 0 0 1px var(--pln)">
+  <sc-for list="{{ b.pl.cells }}" as="c" hint-placeholder-count="9"><div style="position:absolute;left:{{ c.l }};top:{{ c.t }};width:{{ c.w }};height:{{ c.h }};outline:{{ c.ol }};outline-offset:{{ c.oo }};background:{{ c.fb }};display:flex;align-items:center;justify-content:center"><span class="m s1" style="color:var(--ink);opacity:.55">{{ c.lbl }}</span><div style="position:absolute;inset:0;background:{{ c.bg }};background-size:cover;background-position:center"></div></div></sc-for>
+  <sc-for list="{{ b.pl.bleeds }}" as="bl" hint-placeholder-count="1"><span style="position:absolute;left:{{ bl.l }};top:{{ bl.t }};width:{{ bl.w }};height:{{ bl.h }};outline:1px dashed var(--inkl);pointer-events:none"></span></sc-for>
+  <sc-for list="{{ b.pl.marks }}" as="k" hint-placeholder-count="16"><span style="position:absolute;left:{{ k.l }};top:{{ k.t }};width:{{ k.w }};height:{{ k.h }};background:var(--ink)"></span></sc-for>
+  <sc-for list="{{ b.pl.bar }}" as="q" hint-placeholder-count="12"><span style="position:absolute;left:{{ q.l }};top:{{ q.t }};width:{{ q.s }};height:{{ q.s }};background:{{ q.c }}"></span></sc-for>
+  <sc-for list="{{ b.pl.tg }}" as="g" hint-placeholder-count="2"><span style="position:absolute;left:{{ g.l }};top:{{ g.t }};width:{{ g.s }};height:{{ g.s }};display:flex;color:var(--ink)">{{ tgt }}</span></sc-for>
+  
+</div></div></div></sc-if>
+        <div style="position:relative;display:flex;align-items:center;gap:10px;height:64px;padding:0 {{ b.padX }}">{{ logo28 }}<span class="b7 s3" style="letter-spacing:-.01em">proxyforge</span><span style="flex:1"></span><button type="button" class="b sec" style="background:var(--bg)">{{ icGear }}Réglages</button></div>
+        <div style="position:relative;width:{{ b.colW }};padding:24px 0 0 {{ b.padX }};display:flex;flex-direction:column;gap:20px">
+          <h1 class="d" style="margin:0;font-size:84px;text-wrap:balance">Vos proxies Magic, prêts à imprimer.</h1>
+          <p class="s3" style="margin:0;line-height:1.3;color:var(--tx2);text-wrap:pretty">Collez votre decklist, récupérez un PDF prêt à imprimer et à découper.</p>
+          <div style="display:flex;flex-direction:column;background:var(--sf);border:1px solid var(--tx);border-radius:var(--rb)">
+            <div style="display:flex;align-items:center;gap:8px;height:42px;padding:0 6px 0 14px;border-bottom:1px solid var(--ln)"><label class="b7">Decklist</label><span style="flex:1"></span><span class="s1 t2">ou déposez un .txt</span><button type="button" class="b txt" style="color:var(--tx);text-decoration:underline;text-underline-offset:3px">{{ icFileUp }}Choisir un fichier…</button></div>
+            <div class="m t2" style="height:132px;box-sizing:border-box;padding:12px 14px;white-space:pre;font-size:var(--s2);line-height:1.7">1 Kambal, Profiteering Mayor (OTJ) 211
+4 Lightning Bolt (2ED) 162
+…
+Une carte par ligne : quantité, nom, (SET) et numéro.</div>
+            <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--ln);flex-wrap:wrap"><button type="button" class="b sec">{{ icFile }}Essayer avec un exemple</button><span style="flex:1"></span><button type="button" class="b sec dis" disabled="">{{ icImage }}Changer les artworks</button><button type="button" class="b pri dis" disabled="">{{ icHammer }}Forger</button></div>
+          </div>
+          <p style="margin:0;line-height:1.6;text-wrap:pretty"><span class="m s1 t2">01</span> Collez votre decklist. <span class="m s1 t2">02</span> Choisissez les impressions. <span class="m s1 t2">03</span> Imprimez et découpez. <span class="t2">Gratuit, rien à installer, seul Scryfall est contacté.</span></p>
+          <sc-if value="{{ b.narrow }}" hint-placeholder-val="{{ false }}"><div class="s1 t2" style="line-height:1.45;text-wrap:pretty">{{ mention }}</div><div style="display:flex;flex-direction:column;gap:8px"><span class="slug">{{ b.fmtLine }}</span><div style="position:relative;isolation:isolate;flex-shrink:0;width:{{ b.pl.w }};height:{{ b.pl.h }};background:var(--paper);box-shadow:inset 0 0 0 1px var(--pln)">
+  <sc-for list="{{ b.pl.cells }}" as="c" hint-placeholder-count="9"><div style="position:absolute;left:{{ c.l }};top:{{ c.t }};width:{{ c.w }};height:{{ c.h }};outline:{{ c.ol }};outline-offset:{{ c.oo }};background:{{ c.fb }};display:flex;align-items:center;justify-content:center"><span class="m s1" style="color:var(--ink);opacity:.55">{{ c.lbl }}</span><div style="position:absolute;inset:0;background:{{ c.bg }};background-size:cover;background-position:center"></div></div></sc-for>
+  <sc-for list="{{ b.pl.bleeds }}" as="bl" hint-placeholder-count="1"><span style="position:absolute;left:{{ bl.l }};top:{{ bl.t }};width:{{ bl.w }};height:{{ bl.h }};outline:1px dashed var(--inkl);pointer-events:none"></span></sc-for>
+  <sc-for list="{{ b.pl.marks }}" as="k" hint-placeholder-count="16"><span style="position:absolute;left:{{ k.l }};top:{{ k.t }};width:{{ k.w }};height:{{ k.h }};background:var(--ink)"></span></sc-for>
+  <sc-for list="{{ b.pl.bar }}" as="q" hint-placeholder-count="12"><span style="position:absolute;left:{{ q.l }};top:{{ q.t }};width:{{ q.s }};height:{{ q.s }};background:{{ q.c }}"></span></sc-for>
+  <sc-for list="{{ b.pl.tg }}" as="g" hint-placeholder-count="2"><span style="position:absolute;left:{{ g.l }};top:{{ g.t }};width:{{ g.s }};height:{{ g.s }};display:flex;color:var(--ink)">{{ tgt }}</span></sc-for>
+  
+</div></div></sc-if>
+        </div>
+        <sc-if value="{{ b.wide }}" hint-placeholder-val="{{ true }}"><div class="s1 t2" style="position:absolute;left:{{ b.padX }};bottom:18px;width:600px;line-height:1.45">{{ mention }}</div></sc-if>
+      </div>
+    </div>
+    </sc-if>
+  </div>
+  </sc-for>
+  </div>
+  </sc-for>
+</div>
+</sc-for>
+
+<div style="display:flex;flex-direction:column;gap:8px;width:1960px"><span style="font-size:16px;font-weight:700">Tokens Forge — v3</span><div style="font-family:'Martian Mono',monospace;font-stretch:75%;font-size:12.5px;line-height:1.7;white-space:pre;background:#f2efe8;border:1px solid #a9a59c;padding:16px 18px">{{ tokens }}</div></div>
+
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{}'>
+class Component extends DCLogic {
+  icon(name, size) {
+    const P = {
+      hammer: '<path d="m15 12-8.373 8.373a1 1 0 1 1-3-3L12 9"/><path d="m18 15 4-4"/><path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172V7l-2.26-2.26a6 6 0 0 0-4.202-1.756L9 2.96l.92.82A6.18 6.18 0 0 1 12 8.4V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5"/>',
+      grid: '<rect width="7" height="7" x="3" y="3"/><rect width="7" height="7" x="14" y="3"/><rect width="7" height="7" x="14" y="14"/><rect width="7" height="7" x="3" y="14"/>',
+      file: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/>',
+      fileText: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+      fileUp: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M12 12v6"/><path d="m15 15-3-3-3 3"/>',
+      gear: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+      chevDown: '<path d="m6 9 6 6 6-6"/>',
+      checkCircle: '<circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/>',
+      circle: '<circle cx="12" cy="12" r="10"/>',
+      loader: '<path d="M21 12a9 9 0 1 1-6.219-8.56"/>',
+      alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+      x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+      dfc: '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+      image: '<rect width="18" height="18" x="3" y="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
+      folder: '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>'
+    };
+    return React.createElement('svg', { 'aria-hidden': 'true', className: 'ic', width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', style: { display: 'block', flexShrink: 0 }, dangerouslySetInnerHTML: { __html: P[name] } });
+  }
+  logo(size) {
+    // la planche 3 × 3 du logo : 8 cellules d'encre, la cellule centrale allumée
+    let r = '';
+    for (let i = 0; i < 9; i++) { const x = 4 + (i % 3) * 19.5, y = 3 + Math.floor(i / 3) * 20; r += `<rect x="${x}" y="${y}" width="17" height="18" fill="${i === 4 ? 'var(--ac)' : 'var(--tx)'}"></rect>`; }
+    return React.createElement('svg', { 'aria-hidden': 'true', viewBox: '0 0 64 64', width: size, height: size, style: { display: 'block', flexShrink: 0 }, dangerouslySetInnerHTML: { __html: r } });
+  }
+  renderVals() {
+    const I = k => `url(./agrandir-img/${k}.jpg)`;
+    const px = n => (Math.round(n * 10) / 10) + 'px';
+    const CMYK = ['#00A0DC', '#E2007A', '#FFE600', '#111111', '#7FCFEE', '#F07FBC', '#FFF27F', '#888888', '#2B3990', '#ED1C24', '#00A651', '#BBBBBB'];
+    // Formats : Massicot A4 portrait 3 × 3 · Presse A4 paysage 2 × 4 · Silhouette A3 portrait 2 × (2 × 4)
+    const FMT = {
+      massicot:   { pw: 210, ph: 297, cols: 3, rows: 3, gut: 0, blocks: [[10.5, 16.5]], reg: false },
+      presse:     { pw: 297, ph: 210, cols: 4, rows: 2, gut: 4, blocks: [[16.5, 15]], reg: false },
+      silhouette: { pw: 297, ph: 420, cols: 4, rows: 2, gut: 4, blocks: [[16.5, 20], [16.5, 220]], reg: true }
+    };
+    const planche = (w, cards, o) => {
+      o = o || {};
+      const F = FMT[o.fmt || 'massicot'], s = w / F.pw, CW = 63, CH = 88, g = F.gut;
+      const slots = [];
+      F.blocks.forEach(([bx, by]) => { for (let r = 0; r < F.rows; r++) for (let c = 0; c < F.cols; c++) slots.push([bx + c * (CW + g), by + r * (CH + g)]); });
+      const cells = slots.map(([x, y], i) => {
+        const c = cards[i] || { k: 'empty' };
+        const base = { l: px(x * s), t: px(y * s), w: px(CW * s), h: px(CH * s), bg: 'transparent', ol: 'none', oo: '0', fb: 'transparent', lbl: '' };
+        if (c.k === 'img') return Object.assign(base, { bg: I(c.id) });
+        if (c.k === 'sf') return Object.assign(base, { bg: `url(https://api.scryfall.com/cards/${c.set}/${c.num}?format=image&version=normal)`, fb: '#DED6C8', lbl: c.lbl });
+        return Object.assign(base, { ol: '1px dashed var(--inkl)', oo: '-' + Math.max(2, Math.round(1.5 * s)) + 'px' });
+      });
+      const mw = Math.max(1, .25 * s), marks = [];
+      const bw = F.cols * CW + (F.cols - 1) * g, bh = F.rows * CH + (F.rows - 1) * g;
+      if (!F.reg) {
+        F.blocks.forEach(([bx, by]) => {
+          const xs = new Set(), ys = new Set();
+          for (let c = 0; c < F.cols; c++) { xs.add(bx + c * (CW + g)); xs.add(bx + c * (CW + g) + CW); }
+          for (let r = 0; r < F.rows; r++) { ys.add(by + r * (CH + g)); ys.add(by + r * (CH + g) + CH); }
+          const L = Math.min(5, by - 3.5);
+          xs.forEach(x => { marks.push({ l: px(x * s), t: px((by - 1.5 - L) * s), w: px(mw), h: px(L * s) }); marks.push({ l: px(x * s), t: px((by + bh + 1.5) * s), w: px(mw), h: px(L * s) }); });
+          const LL = Math.min(5, bx - 3.5);
+          ys.forEach(y => { marks.push({ l: px((bx - 1.5 - LL) * s), t: px(y * s), w: px(LL * s), h: px(mw) }); marks.push({ l: px((bx + bw + 1.5) * s), t: px(y * s), w: px(LL * s), h: px(mw) }); });
+        });
+      } else {
+        // repères de la machine : carré plein en haut à gauche, équerres aux trois autres coins
+        const m = 8, a = 10, t = 1;
+        marks.push({ l: px(m * s), t: px(m * s), w: px(5 * s), h: px(5 * s) });
+        [[F.pw - m, m, -1, 1], [m, F.ph - m, 1, -1], [F.pw - m, F.ph - m, -1, -1]].forEach(([x, y, dx, dy]) => {
+          marks.push({ l: px((dx > 0 ? x : x - a) * s), t: px((dy > 0 ? y : y - t) * s), w: px(a * s), h: px(Math.max(t * s, 1)) });
+          marks.push({ l: px((dx > 0 ? x : x - t) * s), t: px((dy > 0 ? y : y - a) * s), w: px(Math.max(t * s, 1)), h: px(a * s) });
+        });
+      }
+      const bar = CMYK.map((c, i) => ({ l: px((F.pw / 2 - 24 + i * 4) * s), t: px((F.ph - 8) * s), s: px(4 * s), c }));
+      const tg = F.reg ? [] : [{ l: px((F.blocks[0][0] - 6) / 2 * s), t: px((F.ph / 2 - 3) * s), s: px(6 * s) }, { l: px((F.pw - (F.blocks[0][0] + 6) / 2) * s), t: px((F.ph / 2 - 3) * s), s: px(6 * s) }];
+      const bleeds = g === 0 ? F.blocks.map(([bx, by]) => ({ l: px((bx - 1) * s), t: px((by - 1) * s), w: px((bw + 2) * s), h: px((bh + 2) * s) }))
+                             : slots.map(([x, y]) => ({ l: px((x - 1) * s), t: px((y - 1) * s), w: px((CW + 2) * s), h: px((CH + 2) * s) }));
+      return { w: px(w), h: px(F.ph * s), cells, marks, bar, tg, bleeds, msg: o.msg || false, msg2: false };
+    };
+    const img = id => ({ k: 'img', id }), emp = { k: 'empty' };
+    const T = this.icon.bind(this);
+    const pool = ['otj_211', 'otj_195', '2ed_162', 'clb_758', 'c21_336', 'cmm_641', 'cmr_319', 'cmr_297', 'cmr_350', 'cmr_41', 'avr_86', 'bfz_126', 'khm_114', 'm21_127', 'iko_9', 'war_204', 'rna_185', 'war_94', 'sta_42', 'cmr_136', 'mh3_275', 'blc_184'];
+    const th = { dark: 'Sombre', light: 'Clair' };
+    const D = { desk: true, web: false, ref: false, fmts: [], repos: false, run: false, done: false, apercu: false, panel: false, settings: false, tabDeck: false, tabRendu: false, tabInst: false, tabs: [], lw: '960px', main: [], steps: [], cards: [], thumbs: [] };
+    const bd = (tag, title, theme, o) => Object.assign({}, D, { tag, title, theme, tname: th[theme] }, o);
+
+    // Repos
+    const emptyPl = msg => [planche(318, Array(9).fill(emp), { msg })];
+    const PH = '1 Kambal, Profiteering Mayor (OTJ) 211\n4 Lightning Bolt (2ED) 162\n…';
+    const DECK = '1 Kambal, Profiteering Mayor (OTJ) 211\n1 Baron Bertram Graywater (OTJ) 195\n4 Lightning Bolt (2ED) 162\n1 Slaughter Specialist (PMID) 122p\n1 Hunted Horror (CLB) 758\n2 Adrix and Nev, Twincasters (C21) 336\n1 Nadier’s Nightblade (CMR) 136\n1 Jeweled Lotus (CMR) 319\n1 Arcane Signet (CMR) 297\n1 Command Tower (CMR) 350\n…';
+    const vide = theme => bd('R1', 'Repos — decklist vide', theme, { repos: true, deck: PH, fieldFg: 'var(--tx2)', fieldBd: '1px solid var(--ln)', disCls: 'dis', main: emptyPl(false) });
+    const collee = theme => bd('R2', 'Repos — decklist collée', theme, { repos: true, deck: DECK, fieldFg: 'var(--tx)', fieldBd: '1px solid var(--tx)', disCls: '', main: emptyPl('71 cartes reconnues') });
+
+    // En cours
+    const st = (n, t, sub, state, o) => Object.assign({ n: '0' + n, t, sub, ic: state === 'done' ? T('checkCircle', 16) : state === 'todo' ? T('circle', 16) : T('loader', 16), c: state === 'done' ? 'var(--ok)' : state === 'todo' ? 'var(--ln)' : 'var(--act)', fg: state === 'todo' ? 'var(--tx2)' : state === 'act' ? 'var(--act)' : 'var(--tx)', w: state === 'act' ? 700 : 400 }, o || {});
+    const steps3 = [st(1, 'Parsing de la decklist', '68 lignes, 71 cartes', 'done'), st(2, 'Résolution Scryfall', '64 cartes uniques, lot 1/1', 'done'), st(3, 'Téléchargement', '23 depuis le cache', 'act'), st(4, 'Upscale', 'realesrgan-x4plus, ×2', 'todo'), st(5, 'Fichiers de sortie', '', 'todo')];
+    const steps4 = [st(1, 'Parsing de la decklist', '68 lignes, 71 cartes', 'done'), st(2, 'Résolution Scryfall', '64 cartes uniques, lot 1/1', 'done'), st(3, 'Téléchargement', '64 / 64 images', 'done'), st(4, 'Upscale', 'realesrgan-x4plus, ×2', 'act'), st(5, 'Fichiers de sortie', '', 'todo')];
+    // 18 cartes distinctes du projet, dans l'ordre d'arrivée ; la grille (6 colonnes, 11 rangées) suit la carte en cours
+    const D18 = ['otj_211', 'otj_195', '2ed_162', 'clb_758', 'c21_336', 'cmm_641', 'cmr_319', 'cmr_297', 'cmr_350', 'cmr_41', 'avr_86', 'bfz_126', 'khm_114', 'm21_127', 'iko_9', 'war_204', 'rna_185', 'war_94'];
+    const cell = (k, o) => Object.assign({ bg: k ? I(k) : 'transparent', op: 1, ol: 'none', oo: '0' }, o || {});
+    // E3 : rangées 6 à 8 = cartes 31 à 48 ; 31–41 téléchargées, 42 en cours, 43–48 à venir
+    const cards3 = Array.from({ length: 18 }, (_, i) => i < 11 ? cell(D18[i]) : i === 11 ? cell(D18[11], { op: .45, ol: '2px solid var(--ac)', oo: '2px' }) : cell(null, { ol: '1px dashed var(--ln)', oo: '-1px' }));
+    // E4 : rangées 4 à 6 = cartes 19 à 36 ; 19–24 agrandies, 25 en cours, 26–36 téléchargées, pas encore agrandies
+    const cards4 = Array.from({ length: 18 }, (_, i) => i < 6 ? cell(D18[i]) : i === 6 ? cell(D18[6], { op: .45, ol: '2px solid var(--ac)', oo: '2px' }) : cell(D18[i], { op: .38 }));
+    const e3 = theme => bd('E3', 'En cours — étape 3, téléchargement', theme, { run: true, hero: '41 / 64', unit: 'images', barW: '64%', barCls: '', barAnim: 'none', steps: steps3, cards: cards3, thumbTop: '45%', thumbH: '27%' });
+    const e4 = theme => bd('E4', 'En cours — étape 4, upscale', theme, { run: true, hero: '24 / 64', unit: 'cartes', barW: '37.5%', barCls: '', barAnim: 'none', steps: steps4, cards: cards4, thumbTop: '27%', thumbH: '27%' });
+
+    // Terminé
+    const P = (lbl, set, num) => ({ k: 'sf', set, num, lbl });
+    const PLAINS = P('Plains', 'otj', '272'), SWAMP = P('Swamp', 'otj', '274');
+    const order = ['otj_211', 'otj_195', '2ed_162', '2ed_162', '2ed_162', '2ed_162', 'clb_758', 'c21_336', 'c21_336', 'cmm_641', 'cmr_319', 'cmr_297', 'cmr_350', 'cmr_41', 'avr_86', 'bfz_126', 'khm_114', 'm21_127', 'iko_9', 'war_204', 'rna_185', 'war_94'].map(img);
+    const lands = Array.from({ length: 49 }, (_, i) => i < 25 ? PLAINS : SWAMP);
+    const all71 = order.concat(lands);
+    const thumbs = [0, 1, 2, 3, 4, 5, 6, 7].map(n => ({ label: `p. ${n + 1}`, pl: planche(134, Array.from({ length: 9 }, (_, j) => all71[n * 9 + j] || emp)) }));
+    const done = theme => bd('T', 'Terminé', theme, { done: true, thumbs });
+
+    // Web
+    const webCards = order.slice(0, 9);
+    const web = (w, theme) => bd(w === 1280 ? 'W1280' : 'W720', `Accueil web — ${w} × 800`, theme, { desk: false, web: true, lw: (w + 2) + 'px', fw: (w + 2) + 'px', vw: w + 'px', urlW: w > 900 ? '420px' : '320px',
+      wide: w > 900, narrow: w <= 900, padX: w > 900 ? '48px' : '40px', colW: w > 900 ? '600px' : (w - 80) + 'px', pl: planche(w > 900 ? 540 : 520, webCards), plX: '692px', plY: '96px', fmtLine: 'Massicot · A4 portrait · 3 × 3' });
+    const WFMT = { presse: { line: 'Presse · A4 paysage · 2 × 4', w: 560, y: '150px', n: 8 }, silhouette: { line: 'Silhouette · A3 portrait · 2 × (2 × 4)', w: 540, y: '96px', n: 16 } };
+    const webF = (fmt, theme) => Object.assign(web(1280, theme), { tag: 'W1280·' + fmt.charAt(0).toUpperCase(), title: `Accueil web — 1280 × 800, format ${fmt === 'presse' ? 'Presse' : 'Silhouette'}`, fmtLine: WFMT[fmt].line, plY: WFMT[fmt].y, pl: planche(WFMT[fmt].w, order.slice(0, WFMT[fmt].n), { fmt }) });
+    // référence des trois formats, même échelle (1,3 px/mm)
+    const refB = theme => bd('F', 'Formats de planche', theme, { desk: false, ref: true, lw: '1300px', fmts: [
+      { name: 'Massicot', use: 'massicot ou cutter : cartes jointives, traits de coupe dans les marges', line: 'A4 portrait · 3 × 3 → 9 cartes', pl: planche(273, order.slice(0, 9), { fmt: 'massicot' }) },
+      { name: 'Presse', use: 'emporte-pièce : cartes espacées de 4 mm, traits de coupe à chaque bord', line: 'A4 paysage · 2 × 4 → 8 cartes', pl: planche(386, order.slice(0, 8), { fmt: 'presse' }) },
+      { name: 'Silhouette', use: 'machine de découpe : cartes espacées, repères de la machine aux coins, aucun trait de coupe', line: 'A3 portrait · 2 × (2 × 4) → 16 cartes', pl: planche(386, order.slice(0, 16), { fmt: 'silhouette' }) }
+    ] });
+
+    // Aperçu
+    const G = (name, code, k, o) => Object.assign({ name, code, bg: I(k), qty: false, dfc: false, mod: false, ol: 'none' }, o || {});
+    const apTiles = [
+      G('Kambal, Profiteering Mayor', 'OTJ 211', 'otj_211'), G('Baron Bertram Graywater', 'OTJ 195', 'otj_195'), G('Lightning Bolt', '2ED 162', '2ed_162', { qty: '×4' }),
+      G('Hunted Horror', 'CLB 758', 'clb_758'), G('Adrix and Nev, Twincasters', 'C21 336', 'c21_336', { qty: '×2' }), G('Nadier’s Nightblade', 'CMM 641', 'cmm_641', { mod: true }),
+      G('Jeweled Lotus', 'CMR 319', 'cmr_319'), G('Arcane Signet', 'CMR 297', 'cmr_297'), G('Command Tower', 'CMR 350', 'cmr_350'),
+      G('Raise the Alarm', 'CMR 41', 'cmr_41'), G('Blood Artist', 'AVR 86', 'avr_86'), G('Zulaport Cutthroat', 'BFZ 126', 'bfz_126'),
+      G('Valki, God of Lies', 'KHM 114', 'khm_114', { dfc: true }), G('Vito, Thorn of the Dusk Rose', 'M21 127', 'm21_127'), G('Divine Arrow', 'IKO 9', 'iko_9'),
+      G('Mayhem Devil', 'WAR 204', 'war_204'), G('Judith, the Scourge Diva', 'RNA 185', 'rna_185'), G('Kaya’s Ghostform', 'WAR 94', 'war_94')
+    ];
+    const apOpen = apTiles.map((t, i) => i === 5 ? Object.assign({}, t, { ol: '2px solid var(--ac)' }) : t);
+    const band = [['plst_blc_184', 'PLST BLC-184', 2024, 'Randy Vargas', false], ['blc_184', 'BLC 184', 2024, 'Randy Vargas', false], ['mh3_275', 'MH3 275', 2024, 'Randy Vargas', false],
+      ['cmm_641', 'CMM 641', 2023, 'Douglas Shuler', 'Cadre inversé'], ['cmm_175', 'CMM 175', 2023, 'Randy Vargas', false], ['cmr_136', 'CMR 136', 2020, 'Randy Vargas', false]]
+      .map(([k, code, year, artist, frame], i) => ({ bg: I(k), code, year, artist, frame, sel: i === 3, notSel: i !== 3, ol: i === 3 ? '2px solid var(--tx)' : 'none' }));
+    const ap1 = theme => bd('A1', 'Aperçu des cartes — grille', theme, { apercu: true, apTilesX: apTiles });
+    const ap2 = theme => bd('A2', 'Aperçu des cartes — panneau des impressions', theme, { apercu: true, panel: true, apTilesX: apOpen });
+    // Réglages
+    const tabsOf = n => ['Deck', 'Rendu', 'Installation'].map((l, i) => ({ l, cls: i === n ? 'on' : '' }));
+    const setB = (n, theme) => bd(['S1', 'S2', 'S3'][n], 'Réglages — ' + ['Deck', 'Rendu', 'Installation'][n], theme, { repos: true, deck: DECK, fieldFg: 'var(--tx)', fieldBd: '1px solid var(--tx)', disCls: '', main: emptyPl('71 cartes reconnues'), settings: true, tabs: tabsOf(n), tabDeck: n === 0, tabRendu: n === 1, tabInst: n === 2 });
+    const backs = [
+      { label: 'Officiel', txt: '', bg: '#5b3b22', fg: '#F2EDE4', ol: '2px solid var(--tx)', lfg: 'var(--tx)', w: 700 },
+      { label: 'PROXY', txt: 'PROXY', bg: 'var(--paper)', fg: 'var(--ink)', ol: 'none', lfg: 'var(--tx2)', w: 400 },
+      { label: 'Not for sale', txt: 'NOT FOR SALE', bg: 'var(--paper)', fg: 'var(--ink)', ol: 'none', lfg: 'var(--tx2)', w: 400 },
+      { label: 'Image…', txt: '+', bg: 'transparent', fg: 'var(--tx2)', ol: '1px dashed var(--tx2)', lfg: 'var(--tx2)', w: 400 }
+    ];
+
+    const R = (k, v, ok) => ({ k, v, c: ok ? '#2E7D4F' : '#c2410c', bg: '#fbfaf6' });
+    const screens = [
+      { name: 'Repos — decklist vide, puis collée', hero: 'la decklist : dépôt, séparateur et champ regroupés en haut de la colonne gauche, le champ prend toute la hauteur libre.',
+        info: 'zone de dépôt (« Déposez une decklist .txt ici » + « Choisir un fichier… ») · séparateur · champ · Échelle · Modèle · état du moteur · Réglages… · Changer les artworks · Forger · planche vide (et, une fois collée, « 71 cartes reconnues ») · format de la planche en slug.',
+        rules: [R('1 · Un héros', 'Corrigé : le champ passe en tête et grandit ; le « 71 » géant est retiré.'), R('2 · Une fois', 'Corrigé : « 71 cartes » n’est plus dit qu’une fois, sur la planche (avant : trois fois).'),
+          R('3 · Planche vraie', 'Corrigé : vide en pointillé ; collée, seulement le nombre reconnu — plus d’images ni de « PMID 122p introuvable » avant Scryfall.'), R('4 · Un slug', 'Corrigé : un seul, court, sous la planche ; « planche 1/8 » et les miniatures sont retirés.'),
+          R('5 · Chiffre géant', 'Aucun : le héros est le champ, pas un nombre.', true), R('6 · Orange', 'Forger seulement, grisé tant que le champ est vide.', true),
+          R('7 · Rien de coupé', 'Corrigé : le dépôt tient sur une ligne de 452 px, « Choisir un fichier… » entier ; le séparateur est juste au-dessus du champ.')],
+        rows: [[vide('dark'), vide('light')], [collee('dark'), collee('light')]] },
+      { name: 'En cours — étape 3 (téléchargement) et étape 4 (upscale)', hero: 'le compteur de l’étape active, en Big Shoulders avec son unité sur la même ligne : « 41 / 64 images », puis « 24 / 64 cartes ».',
+        info: 'fichier source · héros + barre · liste des 5 étapes (la ligne active en texte d’accent garde son nom) · grille des cartes, qui suit la carte en cours (6 colonnes, 3 rangées visibles) · Annuler.',
+        rules: [R('1 · Un héros', 'Corrigé (E4) : « Upscale » en héros disparaît ; même construction que E3, 24 / 64 cartes.'), R('2 · Une fois', 'Corrigé (E4) : la ligne 04 reprend son nom « Upscale » ; plus de ligne « en cours ».'),
+          R('3 · Planche vraie', 'Pas de planche : la grille des cartes. Elle défile pour suivre la carte en cours (repère de défilement à droite).', true), R('4 · Un slug', 'Aucun.', true),
+          R('5 · Chiffre géant', 'Corrigé (E4) : 24 / 64 cartes, barre pleine à 24 / 64 (37,5 %), déterminée.'), R('6 · Orange', 'Barre, ligne active, contour de la carte en cours. Rien d’autre.', true),
+          R('7 · Rien de coupé', 'Corrigé : la carte en cours n’est plus un aplat orange (une case vide) : c’est son image, atténuée tant qu’elle n’est pas finie, avec un contour orange de 2 px.')],
+        rows: [[e3('light'), e3('dark')], [e4('dark'), e4('light')]] },
+      { name: 'Terminé', hero: 'les planches produites, sur plusieurs rangées, qui remplissent la hauteur entre l’en-tête et les avertissements ; au-delà, la zone défile verticalement.',
+        info: '« Terminé » · titre « 8 planches » (seul texte en Big Shoulders) · deck-test.pdf · 71 cartes · PDF 24 Mo · deck-test.zip — 71 fichiers, 412 Mo · Révéler dans le Finder · Nouvelle decklist · planches p. 1 à p. 8 · avertissements repliés.',
+        rules: [R('1 · Un héros', 'Corrigé : les planches, en grand et sur plusieurs rangées ; le titre en 44 les annonce.'), R('2 · Une fois', 'Corrigé : « 8 planches » n’est plus répété dans la ligne de stats.'),
+          R('3 · Planche vraie', 'Les 8 pages, dans l’ordre de la decklist (Kambal, Baron, 4 Lightning Bolt…, puis les terrains de base).', true), R('4 · Un slug', 'Aucun.', true),
+          R('5 · Chiffre géant', 'Aucun chiffre géant : le titre est en 44 (screen).', true), R('6 · Orange', 'Révéler dans le Finder seulement.', true),
+          R('7 · Rien de coupé', 'Corrigé : plus de bande coupée au bord droit ; 1 comme 30 planches passent à la ligne puis défilent.')],
+        rows: [[done('dark'), done('light')]] },
+      { name: 'Aperçu des cartes (Visualiser) — grille, puis panneau des impressions', hero: 'la grille des cartes, en grand ; quand le panneau est ouvert, la bande des impressions.',
+        info: 'fichier source et nombre de lignes / cartes · langue préférée · 18 vignettes (nom, code, quantité, double face, point « modifiée ») · « 3 cartes modifiées » · Retour · Forger ; panneau : nom de la carte, « 6 impressions », 6 vignettes (code, année, artiste, cadre), « Sélectionnée ».',
+        rules: [R('1 · Un héros', 'La grille ; le panneau, quand il est ouvert, prend la main (filet d’encre, fond surface).', true), R('2 · Une fois', 'Le nombre de cartes n’est dit qu’une fois (en-tête) ; le compteur de modifications seulement dans le pied.', true),
+          R('3 · Planche vraie', 'Pas de planche : ce sont des cartes, pas des pages. Ni pochettes ni grille de planche.', true), R('4 · Un slug', 'Aucun.', true),
+          R('5 · Chiffre géant', 'Aucun. Données vérifiées : chaque nom correspond à son image, à son code et à la decklist collée.', true), R('6 · Orange', 'Le point « modifiée » et « Sélectionnée » restent à l’encre. Orange : Forger et la carte ouverte dans le panneau.', true),
+          R('7 · Rien de coupé', 'Corrigé : « Cadre inversé » a sa propre ligne sous l’artiste ; « Sélectionnée » sort de l’image (à la place de l’artiste), la carte choisie garde un filet d’encre de 2 px.')],
+        rows: [[ap1('dark'), ap1('light')], [ap2('dark'), ap2('light')]] },
+      { name: 'Réglages — Deck, Rendu, Installation', hero: 'aucun : zone utilitaire, calme et compacte. Le titre du panneau et l’onglet actif suffisent.',
+        info: 'onglets · Deck : Sortie, Papier, Fond perdu (+ calcul de la planche), Recto-verso, Traits de coupe, Dos de carte · Rendu : Upscale de l’illustration (+ comparaison), Couleur d’impression, Planche couleur · Installation : Dossier de sortie, Moteur d’upscale, Cache, Format de la face arrière.',
+        rules: [R('1 · Un héros', 'Pas de héros voulu : libellés 700, valeurs 400, rien de plus gros que 20.', true), R('2 · Une fois', 'Corrigé : l’état du moteur n’est plus répété sous Réglages… quand le panneau est ouvert — il reste dans Installation et sur l’écran Repos, derrière le voile.'),
+          R('3 · Planche vraie', 'Pas de planche dans le panneau ; le calcul « 3 × 3 → 9 cartes par feuille » la décrit en une ligne.', true), R('4 · Un slug', 'Un seul : ce calcul, en mono condensée, aligné à droite.', true),
+          R('5 · Chiffre géant', 'Aucun.', true), R('6 · Orange', 'Corrigé : sélections des segmented, curseur d’upscale et dos choisi passent à l’encre ; le panneau ne contient aucun orange.'),
+          R('7 · Rien de coupé', 'Corrigé : « Bord court » en entier (padding réduit à 10) ; le compteur de la planche reste sous le voile et ne cache plus le « 0 » du fond perdu.')],
+        rows: [[setB(0, 'dark'), setB(0, 'light')], [setB(1, 'dark'), setB(1, 'light')], [setB(2, 'dark'), setB(2, 'light')]] },
+      { name: 'Accueil web — 1280 × 800 et 720 × 800', hero: 'le titre en Big Shoulders 84 (inchangé).',
+        info: 'marque · Réglages · titre · phrase d’explication · champ (dépôt, exemple, Aperçu, Forger) · étapes et garanties en une phrase · mention · planche d’exemple.',
+        rules: [R('1 · Un héros', 'Inchangé : le titre ; la planche est l’illustration.', true), R('2 · Une fois', 'Corrigé : le slug répétait le format et « planche 1/8 » : retiré, la planche parle seule.'),
+          R('3 · Planche vraie', 'Gardée : sur l’accueil, elle montre ce qu’on obtient — c’est sa vérité ici.', true), R('4 · Un slug', 'Corrigé : supprimé (il débordait de la fenêtre).'),
+          R('5 · Chiffre géant', 'Aucun.', true), R('6 · Orange', 'Corrigé : numéros 01 · 02 · 03 en texte 2, et « Choisir un fichier… » en encre soulignée. Forger reste le seul orange.'),
+          R('7 · Rien de coupé', 'À 720 : le titre tient en deux lignes, la planche passe sous le texte en bord perdu, la mention remonte au-dessus d’elle pour rester visible.')],
+        rows: [[web(1280, 'dark'), web(1280, 'light')], [web(720, 'dark'), web(720, 'light')]] },
+      { name: 'Formats de planche — Massicot, Presse, Silhouette', hero: 'la planche du format choisi ; sur l’accueil, elle suit le réglage Découpe gardé par le navigateur (Massicot par défaut).',
+        info: 'référence des trois formats à la même échelle · accueil web en Presse et en Silhouette, avec la ligne de format au-dessus de la planche (seul slug de l’écran) · Réglages › Deck : « Découpe » remplace « Papier », le format fixe le papier.',
+        rules: [R('1 · Un héros', 'Inchangé : le titre de l’accueil.', true), R('2 · Une fois', 'Le papier n’est plus réglé à part : il découle du format (A4 / A4 / A3), dit une fois dans la ligne de format.'),
+          R('3 · Planche vraie', 'La planche montre la disposition réelle du format choisi : 9, 8 ou 16 emplacements.'), R('4 · Un slug', 'Un seul sur l’accueil : « Presse · A4 paysage · 2 × 4 ».', true),
+          R('5 · Chiffre géant', 'Aucun.', true), R('6 · Orange', 'Aucun orange sur les planches.', true),
+          R('7 · Rien de coupé', 'En Silhouette, la planche A3 déborde en bas de la fenêtre comme en Massicot ; en Presse, elle tient entière.', true)],
+        rows: [[refB('dark')], [refB('light')], [webF('presse', 'dark'), webF('presse', 'light')], [webF('silhouette', 'dark'), webF('silhouette', 'light')]] }
+    ];
+
+    const tokens = [
+      '# proxyforge — Forge v3',
+      'font.display : "Big Shoulders Display" 800   (un seul chiffre ou titre héros par écran : 96 / 84 ; unité en 44 sur la même ligne)',
+      'font.text    : "Archivo" 400, 700',
+      'font.mono    : "Martian Mono" wdth 75 (condensée), 400 / 500   — Flutter : FontVariation(\'wdth\', 75) · 12 (slugs, codes, sous-libellés) · 14 (champ decklist)',
+      'font.size    : caption 12 · body 14 · title 20 · screen 44 · hero 96      line-height 1.45 (affichage .92, mono du champ 1.7)',
+      'radius       : none 0 (contrôles, zones, planches) · card 4 · pill 999 (badge de quantité)',
+      'shadow       : 0 10px 30px rgba(0,0,0,.45)  /  clair rgba(20,17,13,.18)',
+      'space        : base 4 · pas 4 · 8 · 12 · 16 · 20 · 28 · 36',
+      'control.h    : desktop 32 · 40 pour Forger / Aperçu / Révéler · mobile 44 / 48',
+      'dark  (phare): bg #0E0D0B · surface #191714 · surface2 #24211C · text #F3EEE4 · text2 #A89F90 · line #34302A · accent #FF8C1A · accentText #FF9A33 · onAccent #140A02 · ok #6FCF8E · warn #F5C451 · error #F2545B',
+      'light        : bg #E9E3D8 · surface #F6F2EA · surface2 #DED6C8 · text #14110D · text2 #5C5347 · line #CDC3B3 · accent #FF8C1A · accentText #A8480A · onAccent #140A02 · ok #276D44 · warn #835900 · error #C0262D',
+      'paper / ink  : #F2EDE4 / #14110D — la planche est du papier dans les deux thèmes',
+      'seed         : #FF8C1A',
+      'accent.usage : action principale · carte ou cellule en cours · progression. Rien d’autre (numéros, sélections, liens : non).',
+      'planche      : seulement vide (repos) ou remplie (résultat, exemple d’accueil) ; jamais pendant le travail — là, la grille des cartes',
+      'slug         : un au plus par écran, ≤ 1 ligne à 960 px, mono condensée 12'
+    ].join('\n');
+    const mention = 'Proxies pour un usage personnel — jouer entre amis, tester un deck —, pas pour la revente. Images et données : Scryfall. Magic: The Gathering est une marque de Wizards of the Coast ; proxyforge n’y est pas affilié.';
+
+    const checklist = [
+      { n: '1', t: 'Compteur de la planche sous le voile', d: 'la planche isole son empilement (isolation), son étiquette « 71 cartes reconnues » reste derrière le voile et ne recouvre plus le panneau ni le « 0 » du fond perdu.', where: 'S1, S2, S3 · clair et sombre' },
+      { n: '2', t: 'Étape 4 déterminée', d: 'E4 refait comme E3 : héros « 24 / 64 cartes », barre pleine à 24 / 64, la ligne 04 garde « Upscale » en texte d’accent avec realesrgan-x4plus, ×2. Plus de héros « Upscale », plus de ligne « en cours ».', where: 'E4 · clair et sombre' },
+      { n: '3', t: 'La carte en cours est une carte', d: 'image réelle atténuée à 45 % avec un contour orange de 2 px, au lieu d’un aplat orange. La grille passe à 6 colonnes et suit la carte en cours (3 rangées visibles, repère de défilement).', where: 'E3, E4 · clair et sombre' },
+      { n: '4', t: 'Terminé avec de la tenue', d: 'titre « 8 planches » en Big Shoulders 44, seul texte en Big Shoulders ; deck-test.pdf en mono 12 avec 71 cartes · PDF 24 Mo. Les planches passent sur plusieurs rangées et remplissent la hauteur ; au-delà, défilement vertical.', where: 'T · clair et sombre' },
+      { n: '5', t: 'Libellés', d: '« Fichiers de sortie » remplace « Construction du ZIP » ; « Désactivé · Bord long · Bord court », padding réduit à 10 px.', where: 'E3, E4, S1 · clair et sombre' },
+      { n: '6', t: 'Panneau des impressions', d: '« Cadre inversé » sur sa propre ligne sous l’artiste ; « Sélectionnée » sous la vignette, à la place de l’artiste, la carte choisie garde son filet d’encre de 2 px.', where: 'A2 · clair et sombre' },
+      { n: '7', t: 'Pas de lien orange', d: '« Choisir un fichier… » passe en encre soulignée, avec son icône.', where: 'accueil web 1280 et 720 · clair et sombre' },
+      { n: '8', t: 'Données de démo', d: 'images vérifiées une à une : CMR 319 est Jeweled Lotus, CMR 41 Raise the Alarm, IKO 9 Divine Arrow — les noms suivent les images ; Lightning Bolt revient en 2ED 162 comme dans la decklist ; Adrix and Nev, Twincasters prend son nom anglais (celui de l’image) dans la decklist et la vignette. La decklist collée liste maintenant les cartes affichées dans l’Aperçu ; une seule carte modifiée (Nadier’s Nightblade CMR 136 → CMM 641), d’où « 1 carte modifiée ». Grilles En cours : 18 cartes distinctes, sans doublon. Planches de Terminé et de l’accueil : l’ordre de la decklist, puis 25 Plains et 24 Swamp (OTJ 272 / 274, images Scryfall, nom affiché si l’image ne charge pas).', where: 'R2, S1–S3, A1, A2, E3, E4, T, accueil web' },
+      { n: '9', t: 'Bouton renommé', d: '« Aperçu des cartes » devient « Changer les artworks », icône image ; l’écran garde son nom « Aperçu des cartes ».', where: 'R1, R2, S1–S3, accueil web 1280 et 720' },
+      { n: '10', t: 'Trois formats de planche', d: 'Massicot (A4 portrait, 3 × 3), Presse (A4 paysage, 2 × 4), Silhouette (A3 portrait, 2 × (2 × 4)) : planche de référence, accueil qui suit le format, Réglages › Deck avec « Découpe » à la place de « Papier ».', where: 'F, accueil web, S1' }
+    ];
+    return {
+      checklist, screens, tokens, mention, band, backs, apTiles,
+      logo14: this.logo(14), logo28: this.logo(28),
+      tgt: React.createElement('svg', { 'aria-hidden': 'true', viewBox: '0 0 24 24', width: '100%', height: '100%', fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, dangerouslySetInnerHTML: { __html: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/><path d="M12 1v22M1 12h22"/>' } }),
+      icHammer: T('hammer', 16), icGrid: T('grid', 16), icImage: T('image', 16), icFile: T('file', 16), icFileText: T('fileText', 16), icFileUp: T('fileUp', 16), icFileUp20: T('fileUp', 20), icGear: T('gear', 16), icChevDown: T('chevDown', 16),
+      icCheckCircle: T('checkCircle', 16), icAlert: T('alert', 16), icFolder: T('folder', 16), icX: T('x', 18), icDfc: T('dfc', 13)
+    };
+  }
+}
+
+</script>
+</body>
+</html>
