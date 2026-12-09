@@ -11,7 +11,7 @@ created: 2026-12-09
 updated: 2026-12-09
 started: 2026-12-09
 sdd_pipeline: proxyforge-sdd
-phase: P5
+phase: P6
 ---
 
 # FT-103 — Recomposition Forge, lot 7c : jetons du deck et Réglages mobiles
@@ -165,50 +165,50 @@ Les plans sont en sombre et en clair, sur un téléphone de 390 × 844.
 
 ## Critères d'acceptation
 
-- [ ] AC-1 MB11 section :
+- [x] AC-1 MB11 section :
       - sous-titre « … · 2 jetons » ;
       - section « Jetons » après les cartes, en-tête 48 avec méta et
         « Tout décocher » ;
       - segmenté Simple face · Recto-verso ;
       - aide `// Jetons` ;
       - pas d'écran Jetons ni de ligne Jetons au Repos.
-- [ ] AC-2 MB11 tuile :
+- [x] AC-2 MB11 tuile :
       - case, `×n`, nom `body`, code mono ;
       - compteur 36 ; `−` et `+` appellent `setPairQty` ;
       - case : `toggleTile` (coché) ou `toggleToken` (décoché) ;
       - image : `openCard`, la feuille des impressions s'ouvre ;
       - en recto-verso, le lien du dos appelle `openBackPicker` et la
         feuille du dos s'affiche.
-- [ ] AC-3 MB12 liste :
+- [x] AC-3 MB12 liste :
       - barre 56, plus d'onglets ;
       - groupes « Impression », « Cartes », « Fichiers » en `body` gras ;
       - lignes de 50 au moins, valeur `fg3` + chevron ;
       - copy interdite absente.
-- [ ] AC-4 MB12 Impression :
+- [x] AC-4 MB12 Impression :
       - ligne Recto-verso à trois choix (`setDuplex`) ;
       - Traits de coupe (`setCutMarks`) ;
       - Dos de carte ouvre la feuille des tuiles, inerte sans recto-verso ;
       - Silhouette rend les rangées concernées inertes ;
       - calibrage présent.
-- [ ] AC-5 MB12 Cartes et Fichiers :
+- [x] AC-5 MB12 Cartes et Fichiers :
       - Langue des cartes (`setPreferredLanguage`), absente sans
         `onPreferredLanguage` ;
       - Couleur d'impression à trois choix (`setColorPreset`) ;
       - Images Scryfall ouvre une feuille « Vider le cache »
         (`clearCache`) ;
       - note d'upscale sur une ligne.
-- [ ] AC-6 Non-régressions :
+- [x] AC-6 Non-régressions :
       - détection en cours ;
       - jeton déjà recto-verso ;
       - feuille des impressions d'un jeton ;
       - papier, fond perdu, découpe, traits aux cartes ;
       - dos personnalisé ;
       - web étroit.
-- [ ] AC-7 Garde-fous et captures :
+- [x] AC-7 Garde-fous et captures :
       - fichiers recomposés dans `_recomposed` ;
       - captures MB11 et MB12, sombre et clair, dans
         `refs/maquette/qa/ft103/`.
-- [ ] AC-8 Qualité :
+- [x] AC-8 Qualité :
       - format sans changement ;
       - analyse au niveau de base, sans avertissement ;
       - suite verte (hors dette « Kill ») ;
@@ -283,6 +283,26 @@ Le garde-fou `forge_scale_guard_test.dart`, étendu à
 | 2026-12-09 | Retirés : `MobileTokensScreen`, `MobileTokenRow`, `mobile_tokens_test.dart`, les tests FT-050 de la ligne Jetons, `tokenBackLabel`, `creatorsLabel`, `forgeTokensLabel`, `forgeCountLabel`, `detectedCountLabel`, `tokensRowValueFor`, `tokensRowValue`, `rowTokensLabel`, `tokensTitle`, les titres en capitales, la copy de l'encart upscale, et les clés `rowTokens`, `settingsTab`, `duplexSwitch`, `rowDuplexEdge`, `duplexEdgeOption`, `tokensBack`, `tokensForgeButton`, `tokenStyle`, `tokenBack`, `tokenCheck`, `tokenPlus`, `tokenMinus` | Remplacés par la section et la liste ; les comportements sont couverts par `mobile_jetons_reglages_test.dart`. |
 | 2026-12-09 | Analyse : 146, tout en `deprecated_member_use` | Un fichier en moins (écran Jetons) ; aucun avertissement. |
 
-## Validation finale / preuves
+## Validation finale / preuves (QA, 2026-12-09)
 
-À remplir.
+- `mobile_jetons_reglages_test.dart` : 16 tests verts (AC-1 à AC-5).
+- Tests mobiles resynchronisés : Réglages, langue, Repos, web étroit,
+  copy.
+- Suite : 1731 verts, 1 échec, la dette connue « AC-7 - Kill » (instable).
+- Format sans changement.
+- Analyse : 146, tout en `deprecated_member_use`, sans avertissement.
+- Garde-fous verts : échelle (Réglages et section Jetons mobiles ajoutés)
+  et jetons.
+- Builds : macOS debug et web, OK.
+- Captures : `tool/qa/ft103_mobile_jetons_reglages_captures_test.dart`, 4
+  captures dans `refs/maquette/qa/ft103/` (MB11, MB12, sombre et clair,
+  390 × 844 à ×2).
+- Comparaison avec la maquette : même structure et mêmes textes. Écarts :
+  - MB11 : le segmenté (décision de Matéo) ; la section ne monte pas en
+    haut de l'écran, c'est la fin de la liste ; images des fixtures (les
+    jetons montrent l'image de repli) ;
+  - MB12 : ligne Papier, notes et calibrage (décisions livrées), qui
+    poussent le groupe Fichiers sous le pli ; « Massicot » seul dans
+    Découpe ; pas de « Proposer l'impression à la fin » (règle 3).
+- Restent à vérifier : sur un vrai téléphone (compteur et cases au doigt,
+  feuilles).
