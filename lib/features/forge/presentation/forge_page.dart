@@ -22,6 +22,7 @@ import 'widgets/back_picker_panel.dart';
 import 'widgets/brand.dart';
 import 'widgets/forge_buttons.dart';
 import 'widgets/preview_grid.dart';
+import 'widgets/preview_view.dart';
 import 'widgets/printings_panel.dart';
 import 'widgets/repos_view.dart';
 import 'widgets/run_summary.dart';
@@ -115,6 +116,14 @@ class _ForgePageState extends State<ForgePage> {
   /// FT-097 : Terminé sur desktop, les planches produites en héros.
   bool _doneDesktop(ForgeState state) =>
       !widget.isWeb && state.phase == ForgePhase.done;
+
+  /// FT-098 : Aperçu desktop recomposé.
+  bool _previewDesktop(ForgeState state) =>
+      !widget.isWeb && state.phase == ForgePhase.preview;
+
+  /// Haut du pied de l'Aperçu : le panneau des impressions s'y pose.
+  double get _previewFooter =>
+      widget.isWeb ? 24 + 16 + 36 + 1 : PreviewView.footerHeight;
 
   bool _webHome(ForgeState state) =>
       widget.isWeb && state.phase == ForgePhase.idle;
@@ -232,6 +241,10 @@ class _ForgePageState extends State<ForgePage> {
                               },
                             ),
                           )
+                        else if (_previewDesktop(state))
+                          Positioned.fill(
+                            child: _previewView(context, state, cubit),
+                          )
                         else if (_runningDesktop(state))
                           Positioned.fill(
                             child: RunningView(
@@ -259,7 +272,7 @@ class _ForgePageState extends State<ForgePage> {
                           Positioned(
                             left: 0,
                             right: 0,
-                            bottom: 24 + 16 + 36 + 1,
+                            bottom: _previewFooter,
                             child: BackPickerPanel(
                               preview: state.preview!,
                               front: state.preview!.backPicker!,
@@ -276,7 +289,7 @@ class _ForgePageState extends State<ForgePage> {
                           Positioned(
                             left: 0,
                             right: 0,
-                            bottom: 24 + 16 + 36 + 1,
+                            bottom: _previewFooter,
                             child: PrintingsPanel(
                               preview: state.preview!,
                               thumbnailImage: widget.thumbnailImage,
@@ -301,7 +314,9 @@ class _ForgePageState extends State<ForgePage> {
                             left: 0,
                             right: 0,
                             bottom: state.preview!.open != null
-                                ? 24 + 16 + 36 + 1 + PrintingsPanel.height + 16
+                                ? _previewFooter +
+                                      PrintingsPanel.heightOf(state.preview!) +
+                                      16
                                 : 96,
                             child: Center(
                               child: NoticeBanner(
@@ -317,7 +332,9 @@ class _ForgePageState extends State<ForgePage> {
                             left: 0,
                             right: 0,
                             bottom: state.preview!.open != null
-                                ? 24 + 16 + 36 + 1 + PrintingsPanel.height + 16
+                                ? _previewFooter +
+                                      PrintingsPanel.heightOf(state.preview!) +
+                                      16
                                 : 96,
                             child: Center(
                               child: UndoBanner(
@@ -446,6 +463,174 @@ class _ForgePageState extends State<ForgePage> {
     }
   }
 
+  /// Le défilement commun de l'Aperçu : cartes, cartes restées en anglais,
+  /// jetons (FT-022).
+  Widget _previewBody(ForgeState state, ForgeCubit cubit) {
+    final preview = state.preview!;
+    final ThumbnailImage thumbnails = _previewThumbnails(state);
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 16,
+        children: [
+          PreviewGrid(
+            preview: preview,
+            thumbnailImage: thumbnails,
+            onOpen: cubit.openCard,
+            embedded: true,
+            frameBadges: state.settings.illustrationUpscale < 100,
+            onDropImage: cubit.dropDesignOn,
+            zoom: _tileHooks(cubit, preview),
+          ),
+          // FT-079 : cartes restées en anglais (« Voir »).
+          if (preview.fallbacksOpen && preview.fallbackCount > 0)
+            FallbacksList(preview: preview, onOpen: cubit.openCard),
+          if (preview.tokens.isNotEmpty || preview.tokensLoading)
+            TokenSection(
+              preview: preview,
+              thumbnailImage: thumbnails,
+              onMode: cubit.setTokenDuplex,
+              onCheckAll: cubit.setAllTokens,
+              onToggleTile: cubit.toggleTile,
+              onToggleToken: cubit.toggleToken,
+              onPairQty: cubit.setPairQty,
+              onBackAction: cubit.openBackPicker,
+              onOpen: cubit.openCard,
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// Gauche du pied de l'Aperçu (FT-060, FT-077, FT-079).
+  Widget _previewLeading(
+    BuildContext context,
+    ForgeState state,
+    ForgeCubit cubit,
+  ) {
+    final preview = state.preview!;
+    final print = state.settings.print;
+    final colorOn =
+        print.colorPreset != ColorPreset.neutral && preview.printColors;
+    return colorOn
+        ? Row(
+            spacing: 16,
+            children: [
+              for (final (text, mono) in [
+                (modifiedLabel(preview.modifiedCount), false),
+                (previewPrintColorsFooter, false),
+                (previewPrintColorsDetail(print), true),
+              ])
+                Flexible(
+                  child: Text(
+                    text,
+                    overflow: TextOverflow.ellipsis,
+                    style: mono
+                        ? ForgeText.mono(12, color: ForgeColors.of(context).fg4)
+                        : ForgeText.ui(13, color: ForgeColors.of(context).fg3),
+                  ),
+                ),
+            ],
+          )
+        : Row(
+            spacing: 12,
+            children: [
+              Flexible(
+                child: Text(
+                  modifiedLabel(preview.modifiedCount),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: ForgeText.ui(
+                    widget.isWeb ? 13 : ForgeSize.body,
+                    color: ForgeColors.of(context).fg3,
+                  ),
+                ),
+              ),
+              // FT-079 : cartes restées en anglais.
+              if (preview.fallbackCount > 0) ...[
+                Flexible(
+                  child: Text(
+                    fallbacksLabel(preview.fallbackCount),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: ForgeText.ui(
+                      widget.isWeb ? 13 : ForgeSize.body,
+                      color: ForgeColors.of(context).fg3,
+                    ),
+                  ),
+                ),
+                TextButton(
+                  key: ForgeKeys.fallbacksButton,
+                  onPressed: cubit.showFallbacks,
+                  child: Text(
+                    seeLabel,
+                    style: ForgeText.ui(
+                      13,
+                      color: ForgeColors.of(context).fg1,
+                      weight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+              // FT-077 : images perso manquantes.
+              if (preview.missingDesignCount > 0)
+                Flexible(
+                  child: Row(
+                    spacing: 6,
+                    children: [
+                      Icon(
+                        ForgeIcons.alert,
+                        size: 14,
+                        color: ForgeColors.of(context).wa,
+                      ),
+                      Flexible(
+                        child: Text(
+                          missingDesignsLabel(
+                            preview.missingDesignCount,
+                            code: preview.cards
+                                .firstWhere((x) => x.missingDesign != null)
+                                .code,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                          style: ForgeText.ui(
+                            13,
+                            color: ForgeColors.of(context).fg3,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          );
+  }
+
+  /// FT-098 : l'Aperçu desktop recomposé.
+  Widget _previewView(
+    BuildContext context,
+    ForgeState state,
+    ForgeCubit cubit,
+  ) {
+    final preview = state.preview!;
+    final print = state.settings.print;
+    return PreviewView(
+      state: state,
+      body: _previewBody(state, cubit),
+      footerLeading: _previewLeading(context, state, cubit),
+      printColors: print.colorPreset == ColorPreset.neutral
+          ? null
+          : ForgeSwitch(
+              key: ForgeKeys.previewPrintColors,
+              label: previewPrintColorsLabel,
+              value: preview.printColors,
+              onChanged: (_) => cubit.togglePreviewPrintColors(),
+            ),
+      onDesigns: () => DesignsDialog.show(context, widget.thumbnailImage),
+      onBack: cubit.closePreview,
+      onForge: state.canForge ? cubit.forge : null,
+    );
+  }
+
   List<Widget> _content(
     BuildContext context,
     ForgeState state,
@@ -457,12 +642,9 @@ class _ForgePageState extends State<ForgePage> {
         return const [];
       case ForgePhase.preview:
         final preview = state.preview!;
-        // FT-060 : vignettes en couleurs d'impression, sur demande.
         final print = state.settings.print;
-        final colorOn =
-            print.colorPreset != ColorPreset.neutral && preview.printColors;
-        final ThumbnailImage thumbnails = _previewThumbnails(state);
         return [
+          // Web (FT-098 : le desktop passe par `PreviewView`).
           // FT-077 : « Mes designs » à droite de la barre, qui garde sa mise
           // en page (FT-060).
           Row(
@@ -493,41 +675,7 @@ class _ForgePageState extends State<ForgePage> {
               ),
             ],
           ),
-          // Cartes puis section Jetons dans le même défilement (FT-022).
-          Expanded(
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 16,
-                children: [
-                  PreviewGrid(
-                    preview: preview,
-                    thumbnailImage: thumbnails,
-                    onOpen: cubit.openCard,
-                    embedded: true,
-                    frameBadges: state.settings.illustrationUpscale < 100,
-                    onDropImage: cubit.dropDesignOn,
-                    zoom: _tileHooks(cubit, preview),
-                  ),
-                  // FT-079 : cartes restées en anglais (« Voir »).
-                  if (preview.fallbacksOpen && preview.fallbackCount > 0)
-                    FallbacksList(preview: preview, onOpen: cubit.openCard),
-                  if (preview.tokens.isNotEmpty || preview.tokensLoading)
-                    TokenSection(
-                      preview: preview,
-                      thumbnailImage: thumbnails,
-                      onMode: cubit.setTokenDuplex,
-                      onCheckAll: cubit.setAllTokens,
-                      onToggleTile: cubit.toggleTile,
-                      onToggleToken: cubit.toggleToken,
-                      onPairQty: cubit.setPairQty,
-                      onBackAction: cubit.openBackPicker,
-                      onOpen: cubit.openCard,
-                    ),
-                ],
-              ),
-            ),
-          ),
+          Expanded(child: _previewBody(state, cubit)),
           // FT-028 : la place de la barre est réservée, sinon le conseil de
           // remplissage qui va et vient fait sauter les tuiles sous la souris.
           if (!preview.warnings.isEmpty)
@@ -535,97 +683,7 @@ class _ForgePageState extends State<ForgePage> {
           else
             const SizedBox(height: WarningsBar.collapsedHeight),
           _Footer(
-            leading: colorOn
-                ? Row(
-                    spacing: 16,
-                    children: [
-                      for (final (text, mono) in [
-                        (modifiedLabel(preview.modifiedCount), false),
-                        (previewPrintColorsFooter, false),
-                        (previewPrintColorsDetail(print), true),
-                      ])
-                        Flexible(
-                          child: Text(
-                            text,
-                            overflow: TextOverflow.ellipsis,
-                            style: mono
-                                ? ForgeText.mono(
-                                    12,
-                                    color: ForgeColors.of(context).fg4,
-                                  )
-                                : ForgeText.ui(
-                                    13,
-                                    color: ForgeColors.of(context).fg3,
-                                  ),
-                          ),
-                        ),
-                    ],
-                  )
-                : Row(
-                    spacing: 12,
-                    children: [
-                      Text(
-                        modifiedLabel(preview.modifiedCount),
-                        style: ForgeText.ui(
-                          13,
-                          color: ForgeColors.of(context).fg3,
-                        ),
-                      ),
-                      // FT-079 : cartes restées en anglais.
-                      if (preview.fallbackCount > 0) ...[
-                        Text(
-                          fallbacksLabel(preview.fallbackCount),
-                          style: ForgeText.ui(
-                            13,
-                            color: ForgeColors.of(context).fg3,
-                          ),
-                        ),
-                        TextButton(
-                          key: ForgeKeys.fallbacksButton,
-                          onPressed: cubit.showFallbacks,
-                          child: Text(
-                            seeLabel,
-                            style: ForgeText.ui(
-                              13,
-                              color: ForgeColors.of(context).fg1,
-                              weight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                      ],
-                      // FT-077 : images perso manquantes.
-                      if (preview.missingDesignCount > 0)
-                        Flexible(
-                          child: Row(
-                            spacing: 6,
-                            children: [
-                              Icon(
-                                ForgeIcons.alert,
-                                size: 14,
-                                color: ForgeColors.of(context).wa,
-                              ),
-                              Flexible(
-                                child: Text(
-                                  missingDesignsLabel(
-                                    preview.missingDesignCount,
-                                    code: preview.cards
-                                        .firstWhere(
-                                          (x) => x.missingDesign != null,
-                                        )
-                                        .code,
-                                  ),
-                                  overflow: TextOverflow.ellipsis,
-                                  style: ForgeText.ui(
-                                    13,
-                                    color: ForgeColors.of(context).fg3,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                    ],
-                  ),
+            leading: _previewLeading(context, state, cubit),
             children: [
               ForgeSecondaryButton(
                 label: 'Retour',

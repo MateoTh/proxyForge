@@ -237,7 +237,8 @@ void main() {
       final cubit = await _pump(tester, _swordsOpen());
       await tester.tap(find.byKey(ForgeKeys.languageSelector));
       await tester.pumpAndSettle();
-      expect(find.text('Langue préférée'), findsOneWidget);
+      // FT-098 : le bandeau de l'Aperçu dit aussi « Langue préférée ».
+      expect(find.text('Langue préférée'), findsNWidgets(2));
       expect(find.text('(Français)'), findsOneWidget);
       expect(find.text('Langues de MOC 211'), findsOneWidget);
       expect(find.text('Allemand'), findsOneWidget);
@@ -308,11 +309,13 @@ void main() {
       );
       await tester.tap(selector, warnIfMissed: false);
       await tester.pumpAndSettle();
-      expect(find.text('Langue préférée'), findsNothing);
+      // Pas de menu : seul le bandeau de l'Aperçu (FT-098) le dit.
+      expect(find.text('Langue préférée'), findsOneWidget);
       expect(
         find.text(
-          "PMID 122p n'existe qu'en anglais : la carte reste en anglais. "
-          'MID 122 existe en français — cliquez-la pour l\'utiliser.',
+          // FT-098 (L2) : la note passe au pied du panneau.
+          "PMID 122p n'existe pas en français : la carte reste en anglais. "
+          'Les impressions marquées FR existent en français.',
         ),
         findsOneWidget,
       );
@@ -323,7 +326,8 @@ void main() {
     testWidgets('Each print says whether it exists in French', (tester) async {
       await _pump(tester, _swordsOpen());
       expect(_inPrint('frc-37', find.text('FR')), findsOneWidget);
-      expect(_inPrint('sld-2167', find.text('pas en FR')), findsOneWidget);
+      // FT-098 (L2) : puce « EN seulement » sur desktop.
+      expect(_inPrint('sld-2167', find.text('EN seulement')), findsOneWidget);
       expect(
         _inPrint(
           'moc-211',

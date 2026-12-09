@@ -21,10 +21,10 @@ import 'forge_buttons.dart';
 import 'forge_segmented.dart';
 import 'key_cap.dart';
 
-/// Vue grande carte (FT-084, maquette refs/agrandir, planches 2·B → 2·F2) :
-/// fond `scrim` sous la barre, boîte 760 × 571 centrée entre deux flèches,
-/// carte 380 × 531 à gauche, infos et actions à droite. Réduite d'un seul
-/// facteur sous 936 × 657 (barre comprise).
+/// Vue grande carte (FT-084, recomposée en FT-098 sur la maquette A3) :
+/// voile `scrim` sous la barre, au centre la flèche ←, la carte 400 × 559,
+/// la colonne d'infos 250 et la flèche →, à 28 l'une de l'autre. Réduite
+/// d'un seul facteur quand la fenêtre est plus petite.
 class CardZoomView extends StatelessWidget {
   const CardZoomView({
     super.key,
@@ -45,11 +45,13 @@ class CardZoomView extends StatelessWidget {
   final VoidCallback onChange;
   final VoidCallback onUse;
 
-  static const double boxWidth = 760;
-  static const double boxHeight = 571;
+  static const double imageWidth = 400;
+  static const double imageHeight = 559;
+  static const double columnWidth = 250;
   static const double arrowSize = 40;
-  static const double arrowGap = 24;
-  static const double groupWidth = boxWidth + 2 * (arrowGap + arrowSize);
+  static const double gap = 28;
+  static const double groupWidth =
+      2 * arrowSize + imageWidth + columnWidth + 4 * gap;
 
   @override
   Widget build(BuildContext context) {
@@ -93,7 +95,7 @@ class CardZoomView extends StatelessWidget {
                     fit: BoxFit.scaleDown,
                     child: SizedBox(
                       width: groupWidth,
-                      height: boxHeight,
+                      height: imageHeight,
                       child: Row(
                         children: [
                           _Arrow(
@@ -102,7 +104,7 @@ class CardZoomView extends StatelessWidget {
                             label: zoomPrevLabel(printings: printings),
                             onTap: data.index > 0 ? () => onStep(-1) : null,
                           ),
-                          const SizedBox(width: arrowGap),
+                          const SizedBox(width: gap),
                           _Box(
                             data: data,
                             thumbnailImage: thumbnailImage,
@@ -111,7 +113,7 @@ class CardZoomView extends StatelessWidget {
                             onChange: onChange,
                             onUse: onUse,
                           ),
-                          const SizedBox(width: arrowGap),
+                          const SizedBox(width: gap),
                           _Arrow(
                             key: ForgeKeys.zoomNext,
                             icon: ForgeIcons.chevRight,
@@ -249,6 +251,7 @@ class _ZoomData {
     required this.title,
     required this.otherFace,
     required this.code,
+    required this.year,
     required this.language,
     required this.frame,
     required this.hasBack,
@@ -270,6 +273,7 @@ class _ZoomData {
   final String title;
   final String? otherFace;
   final String code;
+  final int? year;
   final CardLanguage language;
   final String? frame;
   final bool hasBack;
@@ -344,6 +348,7 @@ class _ZoomData {
       title: t.title,
       otherFace: t.other,
       code: card.code,
+      year: d.releaseYear,
       language: card.lang,
       frame: frameLabelOf(
         frameEffects: d.frameEffects,
@@ -436,6 +441,7 @@ class _ZoomData {
       title: t.title,
       otherFace: t.other,
       code: cardCode(printing.set, printing.number),
+      year: d.releaseYear ?? printing.releasedAt.year,
       language: CardLanguage.fromCode(printing.lang) ?? CardLanguage.en,
       frame: frameLabel(printing),
       hasBack: hasBack,
@@ -484,6 +490,7 @@ class _BoxState extends State<_Box> {
   Size? _decoded;
   Uri? _decodedFor;
 
+  /// FT-098 (A3) : la ligne « Image » ne nomme plus la source.
   String _imageRow() {
     final d = widget.data;
     final image = d.image;
@@ -497,18 +504,7 @@ class _BoxState extends State<_Box> {
         d.face == FaceSide.front ? design.size.toString() : size(decoded),
       );
     }
-    if (image?.source == CardFace.gatherer) {
-      return zoomImageLabel('Gatherer', size(decoded));
-    }
-    if (d.lowRes) return zoomLowResImage;
-    final path = image?.imageUrl.path ?? '';
-    if (path.contains('/png/')) {
-      return zoomImageLabel('Scryfall png', '745 × 1040');
-    }
-    if (path.contains('/large/')) {
-      return zoomImageLabel('Scryfall large', '672 × 936');
-    }
-    return zoomImageLabel('Scryfall', size(decoded));
+    return d.lowRes ? zoomLowRes : zoomHighRes;
   }
 
   @override
@@ -516,262 +512,207 @@ class _BoxState extends State<_Box> {
     final c = ForgeColors.of(context);
     final d = widget.data;
     final printings = d.mode == ZoomMode.printings;
-    final rows = <(String, String)>[
-      (zoomPrintingRow, d.printing),
-      if (!d.design) (zoomLanguageRow, d.language.label),
-      if (d.artist case final a?) (zoomArtistRow, a),
-      (zoomCopiesRow, '×${d.card.qty}'),
-      (zoomImageRow, _imageRow()),
-    ];
-    return Container(
-      width: CardZoomView.boxWidth,
-      height: CardZoomView.boxHeight,
-      clipBehavior: Clip.antiAlias,
+    final hint = ForgeText.ui(ForgeSize.caption, color: c.fg3);
+    final column = Container(
+      key: ForgeKeys.zoomColumn,
+      width: CardZoomView.columnWidth,
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: c.sf,
-        border: Border.all(color: c.bd),
-        boxShadow: ForgeShadow.of(Theme.of(context).brightness),
+        border: Border.all(color: c.fg1),
       ),
-      child: Row(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 10,
         children: [
-          Container(
-            width: 420,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: c.sf2,
-              border: Border(right: BorderSide(color: c.bd)),
-            ),
-            child: _CardImage(
-              key: ForgeKeys.zoomImage,
-              image: d.image?.imageUrl,
-              thumbnail: d.thumbnail,
-              thumbnailImage: widget.thumbnailImage,
-              lowRes: d.lowRes ? d.language : null,
-              onDecoded: (url, size) => setState(() {
-                _decodedFor = url;
-                _decoded = size;
-              }),
-            ),
-          ),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(24, 16, 16, 18),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    spacing: 8,
-                    children: [
-                      Flexible(
-                        child: Text(
-                          printings
-                              ? zoomPrintingCounter(d.index + 1, d.count)
-                              : zoomCardCounter(d.index + 1, d.count),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: ForgeText.mono(12, color: c.fg3),
-                        ),
-                      ),
-                      if (printings)
-                        Flexible(child: _StatusPill(current: d.current)),
-                      const Spacer(),
-                      IconButton(
-                        key: ForgeKeys.zoomClose,
-                        tooltip: zoomCloseLabel,
-                        onPressed: widget.onClose,
-                        iconSize: 16,
-                        visualDensity: VisualDensity.compact,
-                        icon: Icon(ForgeIcons.x, color: c.fg3),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    d.title,
-                    style: ForgeText.ui(
-                      18,
-                      color: c.fg1,
-                      weight: FontWeight.w700,
-                    ).copyWith(letterSpacing: -.18, height: 1.3),
-                  ),
-                  if (d.otherFace case final other?)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 2),
-                      child: Text(other, style: ForgeText.ui(13, color: c.fg3)),
-                    ),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 4,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Text(d.code, style: ForgeText.mono(12, color: c.fg3)),
-                      Text(
-                        d.language.tag,
-                        style: ForgeText.mono(
-                          12,
-                          color: c.fg2,
-                          weight: FontWeight.w500,
-                        ),
-                      ),
-                      if (d.frame case final frame?)
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 1,
-                          ),
-                          decoration: BoxDecoration(color: c.sf2),
-                          child: Text(
-                            frame,
-                            style: ForgeText.ui(
-                              11,
-                              color: c.fg1,
-                              weight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                  if (d.hasBack)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 12),
-                      child: Row(
-                        spacing: 6,
-                        children: [
-                          ForgeSegmented<FaceSide>(
-                            values: FaceSide.values,
-                            selected: d.face,
-                            label: (f) => f == FaceSide.front
-                                ? zoomFrontLabel
-                                : zoomBackLabel,
-                            onChanged: widget.onFace,
-                          ),
-                          const SizedBox(width: 4),
-                          const KeyCap('↑'),
-                          const KeyCap('↓'),
-                        ],
-                      ),
-                    ),
-                  const SizedBox(height: 16),
-                  for (final (label, value) in rows)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          SizedBox(
-                            width: 96,
-                            child: Text(
-                              label,
-                              style: ForgeText.ui(13, color: c.fg3),
-                            ),
-                          ),
-                          Expanded(
-                            child: Text(
-                              value,
-                              style: ForgeText.ui(13, color: c.fg1),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  if (d.lowRes)
-                    _Note(text: lowResTooltip(d.language), warn: true)
-                  else if (d.card.fallback && !printings)
-                    const _Note(text: fallbackReason),
-                  const Spacer(),
-                  if (printings) ...[
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        if (!d.current)
-                          ForgePrimaryButton(
-                            key: ForgeKeys.zoomUse,
-                            label: zoomUseLabel,
-                            onPressed: widget.onUse,
-                          ),
-                        ForgeSecondaryButton(
-                          key: ForgeKeys.zoomReturn,
-                          label: zoomReturnLabel,
-                          height: 36,
-                          onPressed: widget.onClose,
-                        ),
-                      ],
-                    ),
-                  ] else if (d.canChange)
-                    ForgeSecondaryButton(
-                      key: ForgeKeys.zoomChange,
-                      label: zoomChangeLabel,
-                      icon: ForgeIcons.layers,
-                      height: 36,
-                      onPressed: widget.onChange,
-                    ),
-                  const SizedBox(height: 14),
-                  Wrap(
-                    spacing: 16,
-                    runSpacing: 6,
-                    children: [
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        spacing: 6,
-                        children: [
-                          const KeyCap('←'),
-                          const KeyCap('→'),
-                          Text(
-                            printings
-                                ? zoomNeighbourPrinting
-                                : zoomNeighbourCard,
-                            style: ForgeText.ui(12, color: c.fg3),
-                          ),
-                        ],
-                      ),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        spacing: 6,
-                        children: [
-                          const KeyCap(zoomEscapeKey),
-                          Text(
-                            zoomCloseShort,
-                            style: ForgeText.ui(12, color: c.fg3),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ],
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 2,
+            children: [
+              Text(
+                d.title,
+                style: ForgeText.ui(
+                  ForgeSize.title,
+                  color: c.fg1,
+                  weight: FontWeight.w700,
+                ).copyWith(height: 1.2),
               ),
+              if (d.otherFace case final other?)
+                Text(other, style: ForgeText.ui(ForgeSize.body, color: c.fg3)),
+            ],
+          ),
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(
+                d.design
+                    ? d.printing
+                    : zoomCodeLine(
+                        code: d.code,
+                        year: d.year,
+                        language: d.language,
+                      ),
+                style: ForgeText.mono(ForgeSize.caption, color: c.fg1),
+              ),
+              if (d.frame case final frame?)
+                Container(
+                  height: 18,
+                  padding: const EdgeInsets.symmetric(horizontal: 5),
+                  alignment: Alignment.center,
+                  color: c.sf2,
+                  child: Text(
+                    frame,
+                    style: ForgeText.mono(
+                      ForgeSize.caption,
+                      color: c.fg1,
+                    ).copyWith(height: 1),
+                  ),
+                ),
+            ],
+          ),
+          if (d.hasBack)
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                ForgeSegmented<FaceSide>(
+                  values: FaceSide.values,
+                  selected: d.face,
+                  label: (f) =>
+                      f == FaceSide.front ? zoomFrontLabel : zoomBackLabel,
+                  onChanged: widget.onFace,
+                ),
+                const KeyCap('↑'),
+                const KeyCap('↓'),
+              ],
+            ),
+          if (d.artist case final a?)
+            Text(
+              zoomIllustration(a),
+              style: ForgeText.ui(ForgeSize.body, color: c.fg3),
+            ),
+          Text(
+            _imageRow(),
+            style: ForgeText.ui(ForgeSize.body, color: d.lowRes ? c.wa : c.fg3),
+          ),
+          if (d.lowRes)
+            _Note(text: lowResTooltip(d.language), warn: true)
+          else if (d.card.fallback && !printings)
+            const _Note(text: fallbackReason),
+          Container(
+            height: 1,
+            margin: const EdgeInsets.symmetric(vertical: 4),
+            color: c.bd,
+          ),
+          Text(
+            printings
+                ? zoomPrintingCount(d.index + 1, d.count)
+                : zoomCardCount(d.index + 1, d.count),
+            style: ForgeText.mono(ForgeSize.caption, color: c.fg3),
+          ),
+          if (printings) ...[
+            if (d.current)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 1,
+                  ),
+                  color: c.fg1,
+                  child: Text(
+                    zoomSelectedLabel,
+                    style: ForgeText.ui(
+                      ForgeSize.caption,
+                      color: c.bg,
+                      weight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              )
+            else
+              ForgePrimaryButton.screen(
+                key: ForgeKeys.zoomUse,
+                label: zoomUseLabel,
+                onPressed: widget.onUse,
+              ),
+            ForgeSecondaryButton.screen(
+              key: ForgeKeys.zoomReturn,
+              label: zoomReturnLabel,
+              onPressed: widget.onClose,
+            ),
+          ] else if (d.canChange)
+            ForgeSecondaryButton.screen(
+              key: ForgeKeys.zoomChange,
+              label: zoomChangeLabel,
+              icon: ForgeIcons.layers,
+              onPressed: widget.onChange,
+            ),
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 6,
+              children: [
+                Row(
+                  spacing: 6,
+                  children: [
+                    const KeyCap('←'),
+                    const KeyCap('→'),
+                    Flexible(
+                      child: Text(
+                        printings ? zoomStepPrinting : zoomStepCard,
+                        style: hint,
+                      ),
+                    ),
+                  ],
+                ),
+                Row(
+                  spacing: 6,
+                  children: [
+                    const KeyCap(zoomEscapeKey),
+                    Flexible(
+                      child: Text(
+                        printings ? zoomEscapePrinting : zoomEscapeCard,
+                        style: hint,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
         ],
       ),
     );
-  }
-}
-
-class _StatusPill extends StatelessWidget {
-  const _StatusPill({required this.current});
-
-  final bool current;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = ForgeColors.of(context);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-      // FT-091 : « Sélectionnée » à l'encre (`fg1` / `bg`), comme la tuile.
-      decoration: BoxDecoration(color: current ? c.fg1 : c.sf2),
-      child: Text(
-        current ? zoomSelectedLabel : zoomNotAppliedLabel,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: ForgeText.ui(
-          11,
-          color: current ? c.bg : c.fg2,
-          weight: FontWeight.w700,
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: CardZoomView.gap,
+      children: [
+        DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(ForgeRadius.card),
+            boxShadow: ForgeShadow.of(Theme.of(context).brightness),
+          ),
+          child: _CardImage(
+            key: ForgeKeys.zoomImage,
+            image: d.image?.imageUrl,
+            thumbnail: d.thumbnail,
+            thumbnailImage: widget.thumbnailImage,
+            lowRes: d.lowRes ? d.language : null,
+            onDecoded: (url, size) => setState(() {
+              _decodedFor = url;
+              _decoded = size;
+            }),
+          ),
         ),
-      ),
+        // La colonne se centre sur la hauteur de la carte.
+        column,
+      ],
     );
   }
 }
@@ -797,7 +738,10 @@ class _Note extends StatelessWidget {
             color: warn ? c.wa : c.fg3,
           ),
           Expanded(
-            child: Text(text, style: ForgeText.ui(12, color: c.fg2)),
+            child: Text(
+              text,
+              style: ForgeText.ui(ForgeSize.caption, color: c.fg2),
+            ),
           ),
         ],
       ),
@@ -997,13 +941,9 @@ class _CardImageState extends State<_CardImage> {
             errorBuilder: (_, _, _) => ColoredBox(color: c.sf2),
           );
     final info = _info;
-    return Container(
-      width: 380,
-      height: 531,
-      foregroundDecoration: BoxDecoration(
-        border: Border.all(color: c.bd),
-        borderRadius: BorderRadius.circular(ForgeRadius.card),
-      ),
+    return SizedBox(
+      width: CardZoomView.imageWidth,
+      height: CardZoomView.imageHeight,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(ForgeRadius.card),
         child: Stack(
@@ -1088,7 +1028,7 @@ class _Pill extends StatelessWidget {
               text,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: ForgeText.ui(12, color: c.tipFg),
+              style: ForgeText.ui(ForgeSize.caption, color: c.tipFg),
             ),
           ),
         ],

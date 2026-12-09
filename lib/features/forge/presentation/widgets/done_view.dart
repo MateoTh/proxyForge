@@ -15,6 +15,7 @@ import '../theme/forge_icons.dart';
 import '../theme/forge_shadow.dart';
 import '../theme/forge_text.dart';
 import 'card_tile.dart' show ThumbnailImage;
+import 'copied_toast.dart';
 import 'forge_buttons.dart';
 import 'sheet_view.dart';
 
@@ -278,7 +279,7 @@ class _DoneViewState extends State<DoneView> {
             left: 0,
             right: 0,
             bottom: 82,
-            child: Center(child: _CopiedToast()),
+            child: const Center(child: CopiedToast()),
           ),
       ],
     );
@@ -586,30 +587,3 @@ class _Row extends StatelessWidget {
 }
 
 /// T3 : « Decklist copiée — collez-la dans Moxfield, Archidekt… ».
-class _CopiedToast extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final c = ForgeColors.of(context);
-    return Container(
-      key: ForgeKeys.copiedToast,
-      height: 40,
-      padding: const EdgeInsets.symmetric(horizontal: 14),
-      decoration: BoxDecoration(
-        color: c.tip,
-        boxShadow: ForgeShadow.of(Theme.of(context).brightness),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 10,
-        children: [
-          Icon(ForgeIcons.check, size: 16, color: c.tipFg),
-          Text(
-            decklistCopiedToast,
-            softWrap: false,
-            style: ForgeText.ui(ForgeSize.body, color: c.tipFg),
-          ),
-        ],
-      ),
-    );
-  }
-}

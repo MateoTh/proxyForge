@@ -23,6 +23,7 @@ import 'package:proxyforge/features/forge/presentation/forge_page.dart';
 import 'package:proxyforge/features/forge/presentation/formats.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_theme.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/brand.dart';
+import 'package:proxyforge/features/forge/presentation/widgets/card_zoom_view.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/corrected_image.dart';
 
 import '../../../support/forge_fakes.dart';
@@ -420,7 +421,7 @@ void main() {
 
     testWidgets('the arrows are disabled at the ends', (tester) async {
       final cubit = await _pump(tester, _state(zoom: _zoomOn(_swords)));
-      expect(_inView(find.text('Carte 5 / 5')), findsOneWidget);
+      expect(_inView(find.text('carte 5 / 5')), findsOneWidget);
       await tester.tap(find.byKey(ForgeKeys.zoomNext));
       await tester.pump();
       verifyNever(() => cubit.zoomStep(1));
@@ -429,11 +430,13 @@ void main() {
       verify(() => cubit.zoomStep(-1)).called(1);
     });
 
-    testWidgets('a click on the background and ✕ close', (tester) async {
+    // FT-098 (A3) : plus de ✕ ; le voile, Échap et « Retour aux
+    // impressions » ferment.
+    testWidgets('a click on the background closes; no ✕', (tester) async {
       final cubit = await _pump(tester, _state(zoom: _zoomOn(_kambal)));
-      await tester.tap(find.byKey(ForgeKeys.zoomClose));
+      expect(find.byKey(ForgeKeys.zoomClose), findsNothing);
       await tester.tapAt(const Offset(12, BrandBar.height + 12));
-      verify(() => cubit.closeZoom()).called(2);
+      verify(() => cubit.closeZoom()).called(1);
     });
   });
 
@@ -442,38 +445,40 @@ void main() {
       tester,
     ) async {
       await _pump(tester, _state(zoom: _zoomOn(_kambal)));
+      // FT-098 (A3) : code · année · langue, illustration, image, compteur.
       for (final text in [
-        'Carte 1 / 5',
+        'carte 1 / 5',
         'Kambal, Profiteering Mayor',
-        'OTJ 211',
-        'EN',
-        'Impression',
-        'Langue',
-        'Anglais',
-        'Artiste',
-        'Artiste Kambal',
-        'Exemplaires',
-        '×1',
-        'Image',
-        'Scryfall png · 745 × 1040',
+        'OTJ 211 · 2024 · EN',
+        'Illustration : Artiste Kambal',
+        'Image haute définition',
         "Changer d'impression",
-        'Carte voisine',
-        'Fermer',
+        'changer de carte',
+        'fermer',
       ]) {
         expect(_inView(find.text(text)), findsWidgets, reason: text);
       }
+      for (final gone in [
+        'Impression',
+        'Langue',
+        'Artiste',
+        'Exemplaires',
+        'Image',
+        'Carte voisine',
+      ]) {
+        expect(_inView(find.text(gone)), findsNothing, reason: gone);
+      }
       expect(
         _inView(find.textContaining('Outlaws of Thunder Junction')),
-        findsOneWidget,
+        findsNothing,
       );
-      expect(_inView(find.textContaining('2024')), findsOneWidget);
     });
 
     testWidgets('unknown artist and year are hidden', (tester) async {
       await _pump(tester, _state(zoom: _zoomOn(_baron)));
-      expect(_inView(find.text('Artiste')), findsNothing);
-      // set_name absent : le code d'édition, sans année.
-      expect(_inView(find.text('OTJ')), findsOneWidget);
+      expect(_inView(find.textContaining('Illustration')), findsNothing);
+      // Année absente : code et langue seuls (FT-098).
+      expect(_inView(find.text('OTJ 195 · EN')), findsOneWidget);
     });
 
     testWidgets('double face, back shown: face title and other face line', (
@@ -484,7 +489,8 @@ void main() {
       expect(_inView(find.text('Recto : Invasion of Tolvada')), findsOneWidget);
       expect(_inView(find.text('Recto')), findsOneWidget);
       expect(_inView(find.text('Verso')), findsOneWidget);
-      expect(_inView(find.text('×2')), findsOneWidget);
+      // FT-098 : plus de ligne « Exemplaires ».
+      expect(_inView(find.text('×2')), findsNothing);
     });
 
     testWidgets('double face, front shown: « Verso : … »', (tester) async {
@@ -503,12 +509,12 @@ void main() {
 
     testWidgets('low definition: label, badge and warning', (tester) async {
       await _pump(tester, _state(zoom: _zoomOn(_skyclave)));
-      expect(_inView(find.text('Scryfall · basse définition')), findsOneWidget);
+      expect(_inView(find.text('Image basse définition')), findsOneWidget);
       expect(
         _inView(find.text(lowResTooltip(CardLanguage.fr))),
         findsOneWidget,
       );
-      expect(_inView(find.text('Français')), findsOneWidget);
+      expect(_inView(find.textContaining(' · FR')), findsOneWidget);
       expect(_inView(find.text('Skyclave Apparition')), findsOneWidget);
     });
 
@@ -529,7 +535,9 @@ void main() {
         ],
       );
       await _pump(tester, _state(cards: [sharp], zoom: _zoomOn(sharp)));
-      expect(_inView(find.textContaining('Gatherer')), findsOneWidget);
+      // FT-098 : la source n'est plus nommée ; un scan Gatherer est en
+      // haute définition.
+      expect(_inView(find.text('Image haute définition')), findsOneWidget);
       expect(_inView(find.text(lowResTooltip(CardLanguage.fr))), findsNothing);
     });
 
@@ -549,7 +557,7 @@ void main() {
       await _pump(tester, _state(cards: [perso], zoom: _zoomOn(perso)));
       expect(_inView(find.text('Perso · Mon Kambal')), findsOneWidget);
       expect(_inView(find.text('Design perso · 744 × 1039')), findsOneWidget);
-      expect(_inView(find.text('Artiste')), findsNothing);
+      expect(_inView(find.textContaining('Illustration')), findsNothing);
     });
 
     testWidgets('loading: blurred thumbnail and the loading pill', (
@@ -587,19 +595,28 @@ void main() {
       expect(image.image, isA<CorrectedImage>());
     });
 
-    testWidgets('full size at 960 × 680, scaled by 0.85 at 800 × 600', (
+    testWidgets('full size at 960 × 680, scaled down at 800 × 600', (
       tester,
     ) async {
       await _pump(tester, _state(zoom: _zoomOn(_kambal)));
-      expect(tester.getRect(find.byKey(ForgeKeys.zoomImage)).width, 380);
+      // FT-098 (A3) : carte 400 × 559.
+      expect(
+        tester.getSize(find.byKey(ForgeKeys.zoomImage)),
+        const Size(400, 559),
+      );
       await _pump(
         tester,
         _state(zoom: _zoomOn(_kambal)),
         size: const Size(800, 600),
       );
+      // Un seul facteur, le plus petit des deux (largeur, hauteur).
+      final scale = [
+        (800 - 48) / CardZoomView.groupWidth,
+        (600 - BrandBar.height - 48) / CardZoomView.imageHeight,
+      ].reduce((a, b) => a < b ? a : b);
       expect(
         tester.getRect(find.byKey(ForgeKeys.zoomImage)).width,
-        closeTo(380 * (800 - 48) / 888, 1),
+        closeTo(400 * scale, 1),
       );
     });
   });
@@ -681,9 +698,11 @@ void main() {
       );
       // Ordre de la bande : la courante, puis le catalogue retourné
       // (PrintingCatalog.build) → who-212, cmr-41, sta-10.
-      expect(_inView(find.text('Impression 3 / 3')), findsOneWidget);
-      expect(_inView(find.text('Non appliquée')), findsOneWidget);
-      expect(_inView(find.text('Impression voisine')), findsOneWidget);
+      // FT-098 (A3) : compteur en minuscules, plus de pastille.
+      expect(_inView(find.text('impression 3 / 3')), findsOneWidget);
+      expect(_inView(find.text('Non appliquée')), findsNothing);
+      expect(_inView(find.text("changer d'impression")), findsOneWidget);
+      expect(_inView(find.text('fermer, sans rien appliquer')), findsOneWidget);
       expect(_inView(find.text("Changer d'impression")), findsNothing);
       expect(find.bySemanticsLabel('Impression suivante'), findsOneWidget);
       await tester.tap(find.byKey(ForgeKeys.zoomUse));
@@ -722,7 +741,7 @@ void main() {
           ),
         ),
       );
-      expect(_inView(find.text('Impression 1 / 3')), findsOneWidget);
+      expect(_inView(find.text('impression 1 / 3')), findsOneWidget);
       expect(_inView(find.text('Sélectionnée')), findsOneWidget);
       expect(find.byKey(ForgeKeys.zoomUse), findsNothing);
     });
@@ -758,7 +777,7 @@ void main() {
       await _decodeFake(tester);
       await tester.pump();
       _expectLoaded();
-      expect(_inView(find.text('Gatherer · 1 × 1')), findsOneWidget);
+      expect(_inView(find.text('Image haute définition')), findsOneWidget);
     });
 
     testWidgets('a preloaded neighbour shows at once, without loading', (
@@ -832,12 +851,11 @@ void main() {
       },
     );
 
-    testWidgets('Enter on ✕ closes, does not change the printing', (
-      tester,
-    ) async {
+    // FT-098 (A3) : plus de ✕ ; Échap ferme sans changer d'impression.
+    testWidgets('Escape closes, does not change the printing', (tester) async {
       final cubit = await _pump(tester, _state(zoom: _zoomOn(_kambal)));
-      await tabToKey(tester, ForgeKeys.zoomClose);
-      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tabToKey(tester, ForgeKeys.zoomChange);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await tester.pump();
       verify(() => cubit.closeZoom()).called(1);
       verifyNever(() => cubit.changeZoomedPrinting());

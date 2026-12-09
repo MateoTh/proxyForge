@@ -10,7 +10,6 @@ import '../forge_keys.dart';
 import '../formats.dart';
 import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
-import '../theme/forge_shadow.dart';
 import '../theme/forge_text.dart';
 import 'card_tile.dart' show ThumbnailImage;
 import 'design_tiles.dart';
@@ -69,7 +68,32 @@ class PrintingsPanel extends StatelessWidget {
       onImportDesign != null &&
       preview.openCard!.oracleId != null;
 
-  static const double height = 316;
+  /// FT-098 (A2) : 344 (la maquette dit 330, où la 3ᵉ ligne sous l'image
+  /// déborde) ; + 42 avec la note de langue au pied (L2).
+  static const double height = 344;
+  static const double noteHeight = 42;
+
+  /// FT-098 (A2) : la bande, 16 sous l'en-tête, marges 28.
+  static const EdgeInsets _stripPadding = EdgeInsets.fromLTRB(28, 16, 28, 0);
+
+  static double heightOf(PreviewState preview) =>
+      height + (noteOf(preview) == null ? 0 : noteHeight);
+
+  /// FT-080 / FT-098 (L2) : l'impression de la carte ouverte n'existe qu'en
+  /// anglais sous une langue non anglaise.
+  static String? noteOf(PreviewState preview) {
+    final card = preview.openCard;
+    final language = preview.openLanguage;
+    if (card == null ||
+        card.design != null ||
+        language == null ||
+        language == CardLanguage.en ||
+        preview.printings != PrintingsLoad.ready ||
+        !preview.openOnlyEnglish) {
+      return null;
+    }
+    return fallbackPanelNote(card.code, language);
+  }
 
   /// Largeur gardée au nom avant de compacter le sélecteur « Langue ».
   static const double _minNameWidth = 120;
@@ -109,18 +133,20 @@ class PrintingsPanel extends StatelessWidget {
       PrintingsLoad.ready => printingsMeta(variants?.length ?? 0),
       PrintingsLoad.failed || PrintingsLoad.idle => '',
     };
+    final note = noteOf(preview);
     final panel = Container(
-      height: height,
+      key: ForgeKeys.printingsPanel,
+      height: heightOf(preview),
       decoration: BoxDecoration(
         color: c.sf,
-        border: Border(top: BorderSide(color: c.bd)),
-        boxShadow: ForgeShadow.of(Theme.of(context).brightness),
+        border: Border(top: BorderSide(color: c.fg1)),
       ),
       child: Column(
         children: [
           Container(
-            height: 52,
-            padding: const EdgeInsets.only(left: 28, right: 16),
+            key: ForgeKeys.printingsHeader,
+            height: 54,
+            padding: const EdgeInsets.only(left: 28, right: 10),
             decoration: BoxDecoration(
               border: Border(bottom: BorderSide(color: c.bd)),
             ),
@@ -145,16 +171,18 @@ class PrintingsPanel extends StatelessWidget {
                           : 0.0;
                       // Fixe hors sélecteur : séparateurs (1) et espacements
                       // (12) entre nom, groupe, compteur et sélecteur.
+                      final printed =
+                          card?.printedName != null &&
+                          card?.printedName != card?.name;
                       final children =
                           1 +
+                          (printed ? 1 : 0) +
                           (_splittable && split ? 1 : 0) +
-                          (_splittable ? 2 : 0) +
-                          2;
-                      final fixed =
-                          counter +
-                          (_splittable ? 1 : 0) +
-                          1 +
-                          12 * (children - 1);
+                          (counter > 0 ? 1 : 0) +
+                          1;
+                      // + 4 : marge des largeurs mesurées (arrondis, filets
+                      // du sélecteur et du compteur).
+                      final fixed = counter + 12 * (children - 1) + 4;
                       final compact =
                           language &&
                           LanguageSelector.fullWidth(context, preview) +
@@ -173,48 +201,54 @@ class PrintingsPanel extends StatelessWidget {
                         children: [
                           Flexible(
                             child: Text(
-                              // FT-079 : le nom imprimé d'une carte localisée.
-                              card?.printedName ?? card?.name ?? '',
+                              card?.name ?? '',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: ForgeText.ui(
-                                16,
+                                ForgeSize.title,
                                 color: c.fg1,
                                 weight: FontWeight.w700,
-                              ).copyWith(letterSpacing: -.16),
+                              ),
                             ),
                           ),
+                          // FT-079 / FT-098 (L2) : le nom imprimé d'une
+                          // carte localisée, à côté du nom anglais.
+                          if (card?.printedName case final printed?
+                              when printed != card?.name)
+                            Flexible(
+                              child: Text(
+                                printed,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: ForgeText.ui(
+                                  ForgeSize.body,
+                                  color: c.fg3,
+                                ),
+                              ),
+                            ),
                           if (_splittable && split)
                             Flexible(
                               child: Text(
                                 groupHeader(card!.code),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: ForgeText.ui(13, color: c.fg3),
+                                style: ForgeText.ui(
+                                  ForgeSize.body,
+                                  color: c.fg3,
+                                ),
                               ),
                             ),
-                          if (_splittable) ...[
-                            Container(width: 1, height: 20, color: c.bd),
-                            if (card!.qty == 1)
-                              Flexible(
-                                child: Text(
-                                  singleCopyLabel,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: ForgeText.ui(13, color: c.fg3),
-                                ),
-                              )
-                            else
-                              _ApplyCounter(
-                                value: preview.applyTo,
-                                total: card.qty,
-                                enabled:
-                                    preview.printings != PrintingsLoad.failed,
-                                onChanged: onApplyCount!,
-                              ),
-                          ],
+                          // FT-098 : plus de « 1 exemplaire » ni de
+                          // séparateurs.
+                          if (_splittable && card!.qty > 1)
+                            _ApplyCounter(
+                              value: preview.applyTo,
+                              total: card.qty,
+                              enabled:
+                                  preview.printings != PrintingsLoad.failed,
+                              onChanged: onApplyCount!,
+                            ),
                           if (language && room) ...[
-                            Container(width: 1, height: 20, color: c.bd),
                             // Taille naturelle : le nom et le groupe (Flexible)
                             // cèdent la place d'abord.
                             LanguageSelector(
@@ -239,14 +273,17 @@ class PrintingsPanel extends StatelessWidget {
                         icon: ForgeIcons.undo,
                         onPressed: onRevert,
                       ),
-                      Text(card!.code, style: ForgeText.mono(12, color: c.fg3)),
+                      Text(
+                        card!.code,
+                        style: ForgeText.mono(ForgeSize.caption, color: c.fg3),
+                      ),
                     ],
                   ),
                 if (_splittable && split)
                   Tooltip(
                     message: regroupTooltip(total, card!.code),
                     decoration: BoxDecoration(color: c.tip),
-                    textStyle: ForgeText.ui(12, color: c.tipFg),
+                    textStyle: ForgeText.ui(ForgeSize.caption, color: c.tipFg),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 9,
                       vertical: 5,
@@ -260,7 +297,7 @@ class PrintingsPanel extends StatelessWidget {
                   ),
                 // FT-077 : la place va à « Revenir à Scryfall ».
                 if (card?.design == null)
-                  Text(meta, style: ForgeText.ui(13, color: c.fg3)),
+                  Text(meta, style: ForgeText.ui(ForgeSize.body, color: c.fg3)),
                 SizedBox.square(
                   dimension: 32,
                   child: IconButton(
@@ -269,7 +306,7 @@ class PrintingsPanel extends StatelessWidget {
                     style: IconButton.styleFrom(
                       shape: const RoundedRectangleBorder(),
                     ),
-                    icon: Icon(ForgeIcons.x, size: 18, color: c.fg3),
+                    icon: Icon(ForgeIcons.x, size: 18, color: c.fg1),
                     onPressed: onClose,
                   ),
                 ),
@@ -277,6 +314,27 @@ class PrintingsPanel extends StatelessWidget {
             ),
           ),
           Expanded(child: _body(context, variants)),
+          if (note != null)
+            Container(
+              key: ForgeKeys.printingsNote,
+              height: noteHeight,
+              padding: const EdgeInsets.symmetric(horizontal: 28),
+              alignment: Alignment.centerLeft,
+              child: Row(
+                spacing: 8,
+                children: [
+                  Icon(ForgeIcons.alert, size: 16, color: c.wa),
+                  Expanded(
+                    child: Text(
+                      note,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: ForgeText.ui(ForgeSize.body, color: c.fg1),
+                    ),
+                  ),
+                ],
+              ),
+            ),
         ],
       ),
     );
@@ -296,6 +354,7 @@ class PrintingsPanel extends StatelessWidget {
       case PrintingsLoad.loading:
       case PrintingsLoad.idle:
         return HorizontalStrip(
+          padding: _stripPadding,
           itemCount: 4,
           itemBuilder: (_, _) => const SkeletonTile.printing(),
         );
@@ -308,16 +367,16 @@ class PrintingsPanel extends StatelessWidget {
               Icon(ForgeIcons.alert, size: 16, color: c.fg4),
               Text(
                 'Impressions indisponibles',
-                style: ForgeText.ui(13, color: c.fg3),
+                style: ForgeText.ui(ForgeSize.body, color: c.fg3),
               ),
-              Text('·', style: ForgeText.ui(13, color: c.fg4)),
+              Text('·', style: ForgeText.ui(ForgeSize.body, color: c.fg4)),
               MouseRegion(
                 cursor: SystemMouseCursors.click,
                 child: GestureDetector(
                   onTap: onRetry,
                   child: Text(
                     'Réessayer',
-                    style: ForgeText.ui(13, color: c.fg1).copyWith(
+                    style: ForgeText.ui(ForgeSize.body, color: c.fg1).copyWith(
                       decoration: TextDecoration.underline,
                       decorationColor: c.fg1,
                     ),
@@ -358,16 +417,6 @@ class PrintingsPanel extends StatelessWidget {
         final all = variants ?? const <ArtworkVariant>[];
         // FT-080 : langue du groupe, repères et vignettes de la bande.
         final language = preview.openLanguage;
-        final note =
-            language != null &&
-                language != CardLanguage.en &&
-                preview.openOnlyEnglish
-            ? onlyEnglishNote(
-                card!.code,
-                language: language,
-                alternative: preview.alternativeFor(card),
-              )
-            : null;
         // FT-084 : ordre partagé avec la vue grande carte (← →).
         final ordered = PrintingStrip.order(
           all,
@@ -418,34 +467,10 @@ class PrintingsPanel extends StatelessWidget {
             ? applyTooltip(preview.applyTo, total: card.qty)
             : null;
         return HorizontalStrip(
-          itemCount: lead.length + ordered.length + (note == null ? 0 : 1),
+          padding: _stripPadding,
+          itemCount: lead.length + ordered.length,
           itemBuilder: (context, i) {
             if (i < lead.length) return lead[i];
-            if (i == lead.length + ordered.length) {
-              return Align(
-                alignment: Alignment.topLeft,
-                child: Container(
-                  key: ForgeKeys.languageNote,
-                  width: 280,
-                  margin: const EdgeInsets.only(left: 8),
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(color: c.bg),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: 8,
-                    children: [
-                      Icon(ForgeIcons.info, size: 16, color: c.fg4),
-                      Expanded(
-                        child: Text(
-                          note!,
-                          style: ForgeText.ui(13, color: c.fg3),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            }
             final v = ordered[i - lead.length];
             if (v == null) {
               return Center(
@@ -510,16 +535,16 @@ class _ApplyCounter extends StatelessWidget {
     final ink = ForgeColors.of(context).fg1;
     final digits = text(
       '$value',
-      ForgeText.mono(13, color: ink, weight: FontWeight.w500),
+      ForgeText.mono(ForgeSize.body, color: ink, weight: FontWeight.w500),
     );
-    return text(applyToLabel, ForgeText.ui(13, color: ink)) +
+    return text(applyToLabel, ForgeText.ui(ForgeSize.body, color: ink)) +
         8 +
         2 + // bordure
         30 +
         (digits < 30 ? 30 : digits) +
         30 +
         8 +
-        text(applyOfLabel(total), ForgeText.ui(13, color: ink));
+        text(applyOfLabel(total), ForgeText.ui(ForgeSize.body, color: ink));
   }
 
   const _ApplyCounter({
@@ -555,7 +580,7 @@ class _ApplyCounter extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       spacing: 8,
       children: [
-        Text(applyToLabel, style: ForgeText.ui(13, color: c.fg3)),
+        Text(applyToLabel, style: ForgeText.ui(ForgeSize.body, color: c.fg3)),
         Container(
           height: 32,
           decoration: BoxDecoration(
@@ -581,7 +606,7 @@ class _ApplyCounter extends StatelessWidget {
                 child: Text(
                   '$value',
                   style: ForgeText.mono(
-                    13,
+                    ForgeSize.body,
                     color: c.fg1,
                     weight: FontWeight.w500,
                   ),
@@ -596,7 +621,10 @@ class _ApplyCounter extends StatelessWidget {
             ],
           ),
         ),
-        Text(applyOfLabel(total), style: ForgeText.ui(13, color: c.fg3)),
+        Text(
+          applyOfLabel(total),
+          style: ForgeText.ui(ForgeSize.body, color: c.fg3),
+        ),
       ],
     );
     return enabled
@@ -628,9 +656,16 @@ class _PanelDropOverlay extends StatelessWidget {
           Icon(ForgeIcons.upload, size: 22, color: c.fg1),
           Text(
             dropOnPanelLabel(cardName),
-            style: ForgeText.ui(14, color: c.fg1, weight: FontWeight.w700),
+            style: ForgeText.ui(
+              ForgeSize.body,
+              color: c.fg1,
+              weight: FontWeight.w700,
+            ),
           ),
-          Text(dropOnPanelHint, style: ForgeText.ui(12, color: c.fg3)),
+          Text(
+            dropOnPanelHint,
+            style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
+          ),
         ],
       ),
     );

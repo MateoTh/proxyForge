@@ -855,15 +855,6 @@ String printLanguagesCaption(String code) => 'Langues de $code';
 /// Repère de bande d'une impression absente dans la langue : « pas en FR ».
 String notInLanguage(CardLanguage language) => 'pas en ${language.tag}';
 
-/// Note d'une impression anglaise seulement (maquette D).
-String onlyEnglishNote(
-  String code, {
-  required CardLanguage language,
-  String? alternative,
-}) =>
-    "$code n'existe qu'en anglais : la carte reste en anglais."
-    '${alternative == null ? '' : ' $alternative existe ${language.inLabel} — cliquez-la pour l\'utiliser.'}';
-
 /// Raison d'une carte restée en anglais, avec l'autre impression connue.
 String fallbackReasonWith(String? alternative, CardLanguage language) =>
     alternative == null
@@ -888,29 +879,16 @@ String languageAppliedMessage(PreviewUndo undo) {
 const String zoomSemanticLabel = 'Agrandir';
 const String zoomPrintingSemanticLabel =
     "Agrandir — n'applique pas l'impression";
-const String zoomCloseLabel = 'Fermer (Échap)';
 const String zoomChangeLabel = "Changer d'impression";
 const String zoomUseLabel = 'Utiliser cette impression';
 const String zoomReturnLabel = 'Retour aux impressions';
 const String zoomSelectedLabel = 'Sélectionnée';
-const String zoomNotAppliedLabel = 'Non appliquée';
 const String zoomLoadingLabel = "Chargement de l'image HD…";
 const String zoomFailedLabel = 'Image HD indisponible — vignette affichée';
-const String zoomPrintingRow = 'Impression';
-const String zoomLanguageRow = 'Langue';
-const String zoomArtistRow = 'Artiste';
-const String zoomCopiesRow = 'Exemplaires';
-const String zoomImageRow = 'Image';
 const String zoomFrontLabel = 'Recto';
 const String zoomBackLabel = 'Verso';
-const String zoomNeighbourCard = 'Carte voisine';
-const String zoomNeighbourPrinting = 'Impression voisine';
-const String zoomCloseShort = 'Fermer';
 const String zoomEscapeKey = 'Échap';
-const String zoomLowResImage = 'Scryfall · basse définition';
 
-String zoomCardCounter(int i, int n) => 'Carte $i / $n';
-String zoomPrintingCounter(int i, int n) => 'Impression $i / $n';
 String zoomPrevLabel({required bool printings}) =>
     printings ? 'Impression précédente' : 'Carte précédente';
 String zoomNextLabel({required bool printings}) =>
@@ -1017,3 +995,40 @@ String sheetLegend(PrintSettings print) {
   return '${cutLayoutLabel(print.cutLayout)} · ${print.paper.label} · '
       '$n ${n > 1 ? 'cartes' : 'carte'} 63 × 88 mm';
 }
+
+// FT-098 : Aperçu desktop recomposé (maquette page 3).
+
+/// Légende d'une carte répartie (P2) : « 2 × 2ED 162 · 2 × STA 42 ».
+String splitCodesLegend(List<({int qty, String code})> groups) =>
+    groups.map((g) => '${g.qty} × ${g.code}').join(' · ');
+
+/// Puce d'une impression absente de la langue du groupe (L2).
+const String notInLanguageChip = 'EN seulement';
+
+/// Puce d'une impression en basse définition (L2).
+const String lowResChip = 'Basse déf.';
+
+/// Note du panneau quand la carte ouverte est restée en anglais (L2).
+String fallbackPanelNote(String code, CardLanguage language) =>
+    "$code n'existe pas ${language.inLabel} : la carte reste en anglais. "
+    'Les impressions marquées ${language.tag} existent ${language.inLabel}.';
+
+String zoomIllustration(String artist) => 'Illustration : $artist';
+const String zoomHighRes = 'Image haute définition';
+const String zoomLowRes = 'Image basse définition';
+String zoomPrintingCount(int i, int n) => 'impression $i / $n';
+String zoomCardCount(int i, int n) => 'carte $i / $n';
+const String zoomStepPrinting = "changer d'impression";
+const String zoomStepCard = 'changer de carte';
+const String zoomEscapePrinting = 'fermer, sans rien appliquer';
+const String zoomEscapeCard = 'fermer';
+
+/// Ligne de code de la grande carte (A3) : « MH3 275 · 2024 · EN ».
+String zoomCodeLine({
+  required String code,
+  int? year,
+  required CardLanguage language,
+}) => [code, ?year?.toString(), language.tag].join(' · ');
+
+const String previewPreferredLanguage = 'Langue préférée';
+const String designsLabel = 'Mes designs';

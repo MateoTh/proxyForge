@@ -34,7 +34,7 @@ class PreviewGrid extends StatelessWidget {
 
   static const double minTileWidth = 136;
   static const double columnGap = 12;
-  static const double rowGap = 14;
+  static const double rowGap = 16;
 
   /// Hauteur du texte sous l'image : nom 13×1.4 + 6 − 3 + code 12×1.4 + marge.
   static const double captionHeight = 48;

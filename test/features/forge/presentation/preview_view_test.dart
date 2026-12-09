@@ -4,10 +4,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:proxyforge/features/forge/domain/models/card_language.dart';
-import 'package:proxyforge/features/forge/domain/models/decklist_parse_result.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/printing.dart';
+import 'package:proxyforge/features/forge/domain/print_languages.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
 import 'package:proxyforge/features/forge/presentation/forge_keys.dart';
@@ -224,7 +224,12 @@ void main() {
 
       final qty = _box(
         tester,
-        find.byKey(ForgeKeys.cardQty(const CardKey('2ed-162'))),
+        find
+            .descendant(
+              of: find.byKey(ForgeKeys.cardQty(const CardKey('2ed-162'))),
+              matching: find.byType(Container),
+            )
+            .first,
       );
       expect(qty.color, c.ink);
       expect(
@@ -373,7 +378,7 @@ void main() {
     testWidgets('AC-5 - En-tête du panneau', (tester) async {
       await _pump(tester, _state(_open));
 
-      expect(tester.getSize(find.byKey(ForgeKeys.printingsPanel)).height, 330);
+      expect(tester.getSize(find.byKey(ForgeKeys.printingsPanel)).height, 344);
       expect(tester.getSize(find.byKey(ForgeKeys.printingsHeader)).height, 54);
       final title = find.descendant(
         of: find.byKey(ForgeKeys.printingsHeader),
@@ -428,7 +433,7 @@ void main() {
       expect(find.text('Randy Vargas'), findsWidgets);
     });
 
-    testWidgets('AC-7 - Note de langue : 372 avec, 330 sans', (tester) async {
+    testWidgets('AC-7 - Note de langue : 386 avec, 344 sans', (tester) async {
       await _pump(
         tester,
         _state(
@@ -442,6 +447,12 @@ void main() {
                   fallback: true,
                 ),
               ],
+              // FT-080 : l'impression choisie n'existe qu'en anglais.
+              printLanguages: {
+                const CardKey('cmm-641'): const [
+                  PrintLanguage(CardLanguage.en, lowRes: false),
+                ],
+              },
             ),
           ),
           preferred: CardLanguage.fr,
@@ -454,7 +465,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(tester.getSize(find.byKey(ForgeKeys.printingsPanel)).height, 372);
+      expect(tester.getSize(find.byKey(ForgeKeys.printingsPanel)).height, 386);
     });
 
     testWidgets('AC-8 - Grande carte, mode impressions', (tester) async {

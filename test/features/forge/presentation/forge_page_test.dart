@@ -2121,16 +2121,22 @@ void main() {
 
       expect(find.byKey(ForgeKeys.cardGroup('OP')), findsOneWidget);
       expect(find.text('Plains'), findsOneWidget, reason: 'nom une fois');
-      expect(find.text('11 = 5 + 6'), findsOneWidget);
-      expect(find.text('OTJ 272'), findsOneWidget);
-      expect(find.text('BLB 262'), findsOneWidget);
+      // FT-098 (P2) : « qté × code » par groupe.
+      expect(find.text('11 = 5 + 6'), findsNothing);
+      expect(
+        find.textContaining(RegExp(r'^5 × \w+ \d+ · 6 × \w+ \d+$')),
+        findsOneWidget,
+      );
+      // FT-098 (P2) : les tuiles du groupe n'ont plus leur code.
+      expect(find.text('OTJ 272'), findsNothing);
+      expect(find.text('BLB 262'), findsNothing);
       expect(find.text('×5'), findsOneWidget);
       expect(find.text('×6'), findsOneWidget);
       expect(find.text('Sol Ring'), findsOneWidget);
       expect(find.byType(CardTile), findsNWidgets(3));
       expect(find.text('1 carte modifiée'), findsOneWidget);
 
-      await tester.tap(find.text('BLB 262'));
+      await tester.tap(find.byKey(const ValueKey('tile-blb-262')));
       verify(() => cubit.openCard(const CardKey('blb-262'))).called(1);
     });
 
@@ -2196,7 +2202,10 @@ void main() {
       verify(cubit.regroupOpen).called(1);
     });
 
-    testWidgets('AC-5 - A single copy shows « 1 exemplaire »', (tester) async {
+    // FT-098 (A2) : plus de « 1 exemplaire », ni de compteur.
+    testWidgets('AC-5 - A single copy: no counter, no « 1 exemplaire »', (
+      tester,
+    ) async {
       await setWindow(tester);
       await _pumpState(
         tester,
@@ -2209,7 +2218,7 @@ void main() {
           ),
         ),
       );
-      expect(find.text('1 exemplaire'), findsOneWidget);
+      expect(find.text('1 exemplaire'), findsNothing);
       expect(find.text('Appliquer à'), findsNothing);
     });
 

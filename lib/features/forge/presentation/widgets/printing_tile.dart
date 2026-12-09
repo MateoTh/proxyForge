@@ -5,7 +5,6 @@ import '../../domain/models/printing.dart';
 import '../formats.dart';
 import '../forge_keys.dart';
 import '../theme/forge_colors.dart';
-import '../theme/forge_icons.dart';
 import '../theme/forge_radius.dart';
 import '../theme/forge_text.dart';
 import 'card_tile.dart' show ThumbnailImage;
@@ -73,6 +72,34 @@ class _PrintingTileState extends State<PrintingTile> {
     final inLang = widget.inLanguage;
     final label = frameLabel(p);
     final onZoom = widget.onZoom;
+    // FT-098 (A2, P1, L2) : rien sur l'image hors la loupe ; légende
+    // code + année, artiste ou « Sélectionnée », puis les puces.
+    final chips = <Widget>[
+      if (widget.carried case final n?)
+        for (final label in widget.carriedLabels ?? ['×$n']) _Chip(label),
+      // FT-080 : `FR` / « EN seulement ».
+      if (lang != null && inLang != null)
+        _Chip(
+          inLang ? lang.tag : notInLanguageChip,
+          key: ForgeKeys.printingLanguage(v.key),
+        ),
+      ?(label == null ? null : _Chip(label)),
+      // FT-080 : image hors anglais en basse définition.
+      if (lowRes)
+        Tooltip(
+          message: lowResTooltip(
+            CardLanguage.fromCode(p.lang) ?? CardLanguage.en,
+          ),
+          decoration: BoxDecoration(color: c.tip),
+          textStyle: ForgeText.ui(ForgeSize.caption, color: c.tipFg),
+          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+          child: _Chip(
+            lowResChip,
+            key: ForgeKeys.printingLowRes(v.key),
+            warn: true,
+          ),
+        ),
+    ];
     Widget tile = MouseRegion(
       cursor: SystemMouseCursors.click,
       onEnter: (_) => setState(() => _hover = true),
@@ -83,205 +110,116 @@ class _PrintingTileState extends State<PrintingTile> {
           width: 136,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 6,
+            spacing: 4,
             children: [
-              Container(
-                height: 190,
-                // FT-091 : filet en avant-plan, la mise en page ne bouge pas.
-                foregroundDecoration: BoxDecoration(
-                  border: v.isCurrent
-                      ? Border.all(color: c.fg1, width: 2)
-                      : Border.all(color: c.bd),
-                  borderRadius: BorderRadius.circular(ForgeRadius.card),
-                ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(ForgeRadius.card),
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      ColoredBox(color: c.sf2),
-                      if (p.thumbnailUrl case final url?)
-                        Image(
-                          image: widget.thumbnailImage(url),
-                          fit: BoxFit.cover,
-                          frameBuilder: (context, child, frame, wasSync) =>
-                              frame == null && !wasSync
-                              ? const SkeletonBox(radius: ForgeRadius.none)
-                              : child,
-                          errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                        ),
-                      if (widget.carried case final n?)
-                        Positioned(
-                          top: 6,
-                          right: 6,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            spacing: 4,
-                            children: [
-                              for (final label
-                                  in widget.carriedLabels ?? ['×$n'])
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 6,
-                                    vertical: 1,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: c.sf,
-                                    border: Border.all(color: c.bd),
-                                    borderRadius: BorderRadius.circular(
-                                      ForgeRadius.pill,
-                                    ),
-                                  ),
-                                  child: Text(
-                                    label,
-                                    style: ForgeText.mono(
-                                      12,
-                                      color: c.fg1,
-                                      weight: FontWeight.w500,
-                                    ),
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
-                      // FT-080 : image hors anglais en basse définition.
-                      if (lowRes)
-                        Positioned(
-                          right: 6,
-                          bottom: 6,
-                          child: Tooltip(
-                            message: lowResTooltip(
-                              CardLanguage.fromCode(p.lang) ?? CardLanguage.en,
-                            ),
-                            child: Container(
-                              key: ForgeKeys.printingLowRes(v.key),
-                              width: 22,
-                              height: 22,
-                              decoration: BoxDecoration(
-                                color: c.sf,
-                                border: Border.all(color: c.wa),
-                              ),
-                              child: Icon(
-                                ForgeIcons.imageOff,
-                                size: 13,
-                                color: c.wa,
-                              ),
-                            ),
-                          ),
-                        ),
-                      if (onZoom != null && _hover && p.thumbnailUrl != null)
-                        Positioned(
-                          right: lowRes ? 34 : 3,
-                          bottom: 3,
-                          child: ZoomButton(
-                            key: ForgeKeys.printingZoom(v.key),
-                            onPressed: onZoom,
-                            semanticLabel: zoomPrintingSemanticLabel,
-                          ),
-                        ),
-                      if (v.isCurrent)
-                        Positioned(
-                          top: 6,
-                          left: 6,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 7,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(color: c.fg1),
-                            child: Text(
-                              'Sélectionnée',
-                              style: ForgeText.ui(
-                                11,
-                                color: c.bg,
-                                weight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
-                spacing: 6,
+              Stack(
+                clipBehavior: Clip.none,
                 children: [
-                  Expanded(
-                    child: Text(
-                      cardCode(v.set, v.number),
-                      overflow: TextOverflow.ellipsis,
-                      style: ForgeText.mono(12.5, color: c.fg1),
-                    ),
-                  ),
-                  Text(
-                    '${p.releasedAt.year}',
-                    style: ForgeText.mono(12, color: c.fg4),
-                  ),
-                  // FT-080 : `FR` / « pas en FR ».
-                  if (lang != null && inLang != null)
-                    Flexible(
-                      child: Container(
-                        key: ForgeKeys.printingLanguage(v.key),
-                        padding: EdgeInsets.symmetric(
-                          horizontal: inLang ? 5 : 0,
-                          vertical: 1,
-                        ),
-                        decoration: inLang ? BoxDecoration(color: c.sf2) : null,
-                        child: Text(
-                          inLang ? lang.tag : notInLanguage(lang),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: inLang
-                              ? ForgeText.mono(
-                                  11,
-                                  color: c.fg1,
-                                  weight: FontWeight.w500,
-                                )
-                              : ForgeText.ui(11, color: c.fg4),
+                  // Sélectionnée : filet 2 `fg1` à 2 px autour de l'image.
+                  if (v.isCurrent)
+                    Positioned(
+                      left: -4,
+                      top: -4,
+                      right: -4,
+                      bottom: -4,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          border: Border.all(color: c.fg1, width: 2),
+                          borderRadius: BorderRadius.circular(ForgeRadius.card),
                         ),
                       ),
                     ),
+                  ClipRRect(
+                    key: ForgeKeys.printingImage(v.key),
+                    borderRadius: BorderRadius.circular(ForgeRadius.card),
+                    child: SizedBox(
+                      width: 136,
+                      height: 190,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          ColoredBox(color: c.sf2),
+                          if (p.thumbnailUrl case final url?)
+                            Image(
+                              image: widget.thumbnailImage(url),
+                              fit: BoxFit.cover,
+                              frameBuilder: (context, child, frame, wasSync) =>
+                                  frame == null && !wasSync
+                                  ? const SkeletonBox(radius: ForgeRadius.none)
+                                  : child,
+                              errorBuilder: (_, _, _) =>
+                                  const SizedBox.shrink(),
+                            ),
+                          if (onZoom != null &&
+                              _hover &&
+                              p.thumbnailUrl != null)
+                            Positioned(
+                              right: 3,
+                              bottom: 3,
+                              child: ZoomButton(
+                                key: ForgeKeys.printingZoom(v.key),
+                                onPressed: onZoom,
+                                semanticLabel: zoomPrintingSemanticLabel,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ],
               ),
-              Transform.translate(
-                offset: const Offset(0, -2),
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
                 child: Row(
                   spacing: 6,
                   children: [
                     Expanded(
                       child: Text(
-                        p.artist ?? '',
+                        cardCode(v.set, v.number),
+                        maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: ForgeText.ui(13, color: c.fg3),
+                        style: ForgeText.mono(ForgeSize.caption, color: c.fg1),
                       ),
                     ),
-                    if (label != null)
-                      // L'étiquette reste entière (≤ 100 px), c'est l'artiste
-                      // qui s'ellipse — comme la maquette.
-                      ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 100),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 1,
-                          ),
-                          decoration: BoxDecoration(color: c.sf2),
-                          child: Text(
-                            label,
-                            overflow: TextOverflow.ellipsis,
-                            style: ForgeText.ui(
-                              11,
-                              color: c.fg1,
-                              weight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                      ),
+                    Text(
+                      '${p.releasedAt.year}',
+                      style: ForgeText.mono(ForgeSize.caption, color: c.fg3),
+                    ),
                   ],
                 ),
               ),
+              if (v.isCurrent)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 1,
+                  ),
+                  color: c.fg1,
+                  child: Text(
+                    zoomSelectedLabel,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: ForgeText.ui(
+                      ForgeSize.caption,
+                      color: c.bg,
+                      weight: FontWeight.w700,
+                    ),
+                  ),
+                )
+              else
+                Text(
+                  p.artist ?? '',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
+                ),
+              // Une seule ligne : la dernière puce s'ellipse plutôt que d'agrandir
+              // la tuile (la bande a la hauteur de la maquette).
+              if (chips.isNotEmpty)
+                Row(
+                  spacing: 4,
+                  children: [for (final chip in chips) Flexible(child: chip)],
+                ),
             ],
           ),
         ),
@@ -292,11 +230,43 @@ class _PrintingTileState extends State<PrintingTile> {
       tile = Tooltip(
         message: tip,
         decoration: BoxDecoration(color: c.tip),
-        textStyle: ForgeText.ui(12, color: c.tipFg),
+        textStyle: ForgeText.ui(ForgeSize.caption, color: c.tipFg),
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
         child: tile,
       );
     }
     return tile;
+  }
+}
+
+/// Puce `.chip` de la maquette (FT-098) : mono 12, hauteur 18, fond `sf2` ;
+/// [warn] : `.chip.wa`, filet et texte `wa`.
+class _Chip extends StatelessWidget {
+  const _Chip(this.label, {super.key, this.warn = false});
+
+  final String label;
+  final bool warn;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ForgeColors.of(context);
+    return Container(
+      height: 18,
+      padding: const EdgeInsets.symmetric(horizontal: 5),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: warn ? null : c.sf2,
+        border: warn ? Border.all(color: c.wa) : null,
+      ),
+      child: Text(
+        label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: ForgeText.mono(
+          ForgeSize.caption,
+          color: warn ? c.wa : c.fg1,
+        ).copyWith(height: 1),
+      ),
+    );
   }
 }

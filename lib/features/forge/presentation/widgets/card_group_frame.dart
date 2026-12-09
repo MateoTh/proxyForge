@@ -56,16 +56,18 @@ class CardGroupFrame extends StatelessWidget {
       key: ForgeKeys.cardGroup(groups.first.groupId),
       clipBehavior: Clip.none,
       children: [
+        // FT-098 (P2) : filet `fg3` à 5 px autour du groupe, sans fond ;
+        // ouvert : filet 2 `fg1`.
         Positioned(
-          left: -6,
-          top: -6,
-          right: -6,
-          bottom: -8,
+          left: -5,
+          top: -5,
+          right: -5,
+          bottom: -5,
           child: DecoratedBox(
+            key: ForgeKeys.cardGroupOutline(groups.first.groupId),
             decoration: BoxDecoration(
-              color: c.sf,
               border: Border.all(
-                color: anyOpen ? c.fg1 : c.bd,
+                color: anyOpen ? c.fg1 : c.fg3,
                 width: anyOpen ? 2 : 1,
               ),
             ),
@@ -73,7 +75,7 @@ class CardGroupFrame extends StatelessWidget {
         ),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 8,
+          spacing: 6,
           children: [
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -103,29 +105,31 @@ class CardGroupFrame extends StatelessWidget {
                   ),
               ],
             ),
-            ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 24),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 2),
+            // FT-098 (P2) : le nom une fois, puis « 2 × 2ED 162 · 2 × STA 42 ».
+            Text(
+              groups.first.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: ForgeText.ui(ForgeSize.body, color: c.fg1),
+            ),
+            Transform.translate(
+              offset: const Offset(0, -4),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 18),
                 child: Row(
-                  spacing: 8,
+                  spacing: 6,
                   children: [
                     Flexible(
                       child: Text(
-                        groups.first.name,
+                        splitCodesLegend([
+                          for (final g in groups) (qty: g.qty, code: g.code),
+                        ]),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: ForgeText.ui(
-                          13,
-                          color: c.fg1,
-                          weight: FontWeight.w700,
-                        ),
+                        style: ForgeText.mono(ForgeSize.caption, color: c.fg3),
                       ),
                     ),
-                    Text(
-                      splitLegend([for (final g in groups) g.qty]),
-                      style: ForgeText.mono(12, color: c.fg3),
-                    ),
+                    if (groups.any((g) => g.modified)) const ModifiedDot(),
                   ],
                 ),
               ),

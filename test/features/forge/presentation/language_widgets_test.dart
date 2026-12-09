@@ -11,6 +11,7 @@ import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
 import 'package:proxyforge/features/forge/presentation/forge_keys.dart';
 import 'package:proxyforge/features/forge/presentation/forge_page.dart';
+import 'package:proxyforge/features/forge/presentation/widgets/settings_panel.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_theme.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/brand.dart';
 
@@ -230,7 +231,13 @@ void main() {
     testWidgets('Deck tab starts with « Langue des cartes »', (tester) async {
       final cubit = await _pump(tester, _state(settingsOpen: true));
       expect(find.text('LANGUE DES CARTES'), findsOneWidget);
-      expect(find.text('Langue préférée'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(SettingsPanel),
+          matching: find.text('Langue préférée'),
+        ),
+        findsOneWidget,
+      );
       expect(find.text('Français'), findsOneWidget);
       expect(
         find.textContaining("S'applique aux cartes dont la langue"),

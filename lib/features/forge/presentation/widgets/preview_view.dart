@@ -1,0 +1,216 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../cubit/forge_state.dart';
+import '../forge_keys.dart';
+import '../formats.dart';
+import '../theme/forge_colors.dart';
+import '../theme/forge_icons.dart';
+import '../theme/forge_text.dart';
+import 'copied_toast.dart';
+import 'forge_buttons.dart';
+import 'printings_panel.dart';
+import 'warnings_bar.dart';
+
+/// Aperçu desktop recomposé (FT-098, maquette page 3, A1) : bandeau sans
+/// cadre (fichier, résumé, Mes designs, langue préférée), la grille dans
+/// [body], la barre d'avertissements, le pied avec « Copier la decklist »,
+/// « Retour » et « Forger ». Le panneau des impressions et la grande carte
+/// sont posés par la page au-dessus.
+class PreviewView extends StatefulWidget {
+  const PreviewView({
+    super.key,
+    required this.state,
+    required this.body,
+    required this.footerLeading,
+    required this.onDesigns,
+    required this.onBack,
+    required this.onForge,
+    this.printColors,
+  });
+
+  final ForgeState state;
+
+  /// Le défilement commun cartes + jetons (FT-022), construit par la page.
+  final Widget body;
+
+  /// Gauche du pied : « 1 carte modifiée », cartes restées en anglais,
+  /// designs manquants, ou la variante couleurs d'impression (FT-060).
+  final Widget footerLeading;
+
+  /// Interrupteur des couleurs d'impression (FT-060), quand une couleur est
+  /// réglée.
+  final Widget? printColors;
+
+  final VoidCallback onDesigns;
+  final VoidCallback onBack;
+  final VoidCallback? onForge;
+
+  /// Hauteur du pied : filet 1 + 14 + bouton 40 + 18.
+  static const double footerHeight = 73;
+  static const Duration copiedFor = Duration(seconds: 2);
+
+  @override
+  State<PreviewView> createState() => _PreviewViewState();
+}
+
+class _PreviewViewState extends State<PreviewView> {
+  bool _copied = false;
+  Timer? _copiedTimer;
+
+  @override
+  void dispose() {
+    _copiedTimer?.cancel();
+    super.dispose();
+  }
+
+  /// La decklist réécrite au fil des choix (FT-009), celle que Forger lira.
+  Future<void> _copy() async {
+    await Clipboard.setData(ClipboardData(text: widget.state.input.text ?? ''));
+    if (!mounted) return;
+    _copiedTimer?.cancel();
+    setState(() => _copied = true);
+    _copiedTimer = Timer(PreviewView.copiedFor, () {
+      if (mounted) setState(() => _copied = false);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ForgeColors.of(context);
+    final state = widget.state;
+    final preview = state.preview!;
+    final summary = preview.summary;
+    final progress = preview.languageProgress;
+    return Stack(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            28,
+            18,
+            28,
+            PreviewView.footerHeight,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 16,
+            children: [
+              Row(
+                key: ForgeKeys.previewBar,
+                spacing: 10,
+                children: [
+                  Icon(ForgeIcons.fileText, size: 16, color: c.fg3),
+                  Flexible(
+                    child: Text(
+                      inputDisplayName(state.input),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: ForgeText.mono(ForgeSize.caption, color: c.fg1),
+                    ),
+                  ),
+                  Expanded(
+                    child: Text(
+                      '— ${parseDetail(summary.lineCount, summary.cardCount)}'
+                      '${tokenCountSuffix(preview.tokenCount)}'
+                      '${progress == null ? '' : ' · ${languageProgressLabel(progress.language, progress.done, progress.total)}'}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: ForgeText.ui(ForgeSize.body, color: c.fg3),
+                    ),
+                  ),
+                  ?widget.printColors,
+                  ForgeSecondaryButton.bar(
+                    key: ForgeKeys.designsButton,
+                    label: designsLabel,
+                    icon: ForgeIcons.images,
+                    onPressed: widget.onDesigns,
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(left: 6),
+                    child: Text(
+                      previewPreferredLanguage,
+                      style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
+                    ),
+                  ),
+                  Container(
+                    key: ForgeKeys.previewLanguage,
+                    height: 18,
+                    padding: const EdgeInsets.symmetric(horizontal: 5),
+                    alignment: Alignment.center,
+                    color: c.sf2,
+                    child: Text(
+                      preview.preferredLanguage.tag,
+                      style: ForgeText.mono(
+                        ForgeSize.caption,
+                        color: c.fg1,
+                      ).copyWith(height: 1),
+                    ),
+                  ),
+                ],
+              ),
+              Expanded(child: widget.body),
+              // FT-028 : la place de la barre est réservée.
+              if (!preview.warnings.isEmpty)
+                WarningsBar(warnings: preview.warnings)
+              else
+                const SizedBox(height: WarningsBar.collapsedHeight),
+            ],
+          ),
+        ),
+        Positioned(
+          left: 28,
+          right: 28,
+          bottom: 0,
+          height: PreviewView.footerHeight,
+          child: Container(
+            padding: const EdgeInsets.only(top: 14, bottom: 18),
+            decoration: BoxDecoration(
+              border: Border(top: BorderSide(color: c.bd)),
+            ),
+            child: Row(
+              spacing: 10,
+              children: [
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: widget.footerLeading,
+                  ),
+                ),
+                ForgeSecondaryButton.screen(
+                  key: ForgeKeys.copyDecklist,
+                  label: _copied ? decklistCopiedLabel : copyDecklistShortLabel,
+                  icon: _copied ? ForgeIcons.check : ForgeIcons.copy,
+                  onPressed: _copy,
+                ),
+                ForgeSecondaryButton.screen(
+                  key: ForgeKeys.previewBack,
+                  label: 'Retour',
+                  onPressed: widget.onBack,
+                ),
+                ForgePrimaryButton.screen(
+                  key: ForgeKeys.forgeButton,
+                  label: 'Forger',
+                  icon: ForgeIcons.hammer,
+                  onPressed: widget.onForge,
+                ),
+              ],
+            ),
+          ),
+        ),
+        if (_copied)
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: preview.open == null
+                ? PreviewView.footerHeight + 19
+                : PreviewView.footerHeight +
+                      PrintingsPanel.heightOf(preview) +
+                      16,
+            child: const Center(child: CopiedToast()),
+          ),
+      ],
+    );
+  }
+}

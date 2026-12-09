@@ -26,6 +26,19 @@ abstract final class ForgeKeys {
   // Écran Terminé desktop (FT-097).
   static const newDecklist = Key('forge.done.newDecklist');
   static const copiedToast = Key('forge.done.copiedToast');
+  // FT-098 : Aperçu desktop recomposé.
+  static const previewBar = Key('forge.preview.bar');
+  static const previewLanguage = Key('forge.preview.language');
+  static const previewBack = Key('forge.preview.back');
+  static const printingsPanel = Key('forge.printings.panel');
+  static const printingsHeader = Key('forge.printings.header');
+  static const printingsNote = Key('forge.printings.note');
+  static const zoomColumn = Key('forge.zoom.column');
+  static Key cardQty(CardKey key) => Key('forge.card.${key.value}.qty');
+  static Key cardGroupOutline(String groupId) =>
+      Key('forge.cardGroup.$groupId.outline');
+  static Key printingImage(CardKey key) =>
+      Key('forge.printing.${key.value}.image');
   static const doneWarningsBar = Key('forge.done.warningsBar');
   static const doneWarningsPanel = Key('forge.done.warningsPanel');
   static const doneSlotImage = Key('forge.done.slot.image');

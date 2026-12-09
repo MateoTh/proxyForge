@@ -139,6 +139,17 @@ class ForgeSecondaryButton extends StatelessWidget {
        horizontalPadding = 12,
        _charter = true;
 
+  /// FT-098 : bouton de barre de 28, marges 10 (« Mes designs », A1).
+  const ForgeSecondaryButton.bar({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.icon,
+  }) : height = 28,
+       horizontalPadding = 10,
+       active = false,
+       _charter = true;
+
   const ForgeSecondaryButton.screen({
     super.key,
     required this.label,
