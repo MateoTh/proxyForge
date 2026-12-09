@@ -580,7 +580,7 @@ Feature: Échelle typographique
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| 2026-12-09 | GO sur le rendu du moteur Flutter (AC-1 à AC-11) | Aucun. Réserves : fenêtre macOS réelle et Windows non regardées ; les trois règles de lecture et les interprétations du journal restent à valider par Matéo | commit `[NEW]` de ce lot |
+| 2026-12-09 | GO sur le rendu du moteur Flutter (AC-1 à AC-11) | Aucun. Réserves : fenêtre macOS réelle et Windows non regardées ; les trois règles de lecture et les interprétations du journal restent à valider par Matéo | `06959a6` |
 
 ## Hors scope
 
