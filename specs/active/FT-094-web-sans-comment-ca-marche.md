@@ -12,7 +12,7 @@ updated: 2026-12-09
 started: 2026-12-09
 completed: ""
 sdd_pipeline: proxyforge-sdd
-phase: P3
+phase: P6
 ---
 
 # FT-094 : Web — retirer « Comment ça marche » de la barre
@@ -36,14 +36,14 @@ et fonctionne (FT-089 AC-7). Elle reste, avec le libellé
 
 ## Critères d'acceptation
 
-- [ ] **AC-1 — Barre sans lien.** `WebAppBar` n'a plus de lien « Comment ça
+- [x] **AC-1 — Barre sans lien.** `WebAppBar` n'a plus de lien « Comment ça
   marche », dans aucune phase ni largeur : il ne reste que la marque et
   « Réglages ». Le paramètre `onHowItWorks`, `ForgeKeys.webHowItWorks`, le
   défilement `_scrollToSteps` de `ForgePage` et `WebHomeView.stepsKey`
   disparaissent. `ForgeKeys.webSteps` et le bloc des étapes restent.
-- [ ] **AC-2 — Accueil téléphone inchangé.** La ligne « Comment ça marche ›
+- [x] **AC-2 — Accueil téléphone inchangé.** La ligne « Comment ça marche ›
   3 étapes » ouvre toujours la feuille A2b (test FT-089 AC-7 vert, inchangé).
-- [ ] **AC-3 — Zéro régression.** `dart format`, `flutter analyze` (pas de
+- [x] **AC-3 — Zéro régression.** `dart format`, `flutter analyze` (pas de
   nouvelle alerte), `flutter test`, `flutter build web` ; capture de
   l'accueil web 1280 clair.
 
@@ -83,4 +83,30 @@ Expected: no matching candidates
 
 ## Validation finale / preuves
 
-En attente (P6).
+Relevé le 2026-12-09 sur `ft/web-sans-comment` (commit [NEW] suivant 83ca3dc).
+
+```text
+$ dart format --output=none --set-exit-if-changed lib test tool
+Formatted 452 files (0 changed) in 1.27 seconds.
+
+$ flutter analyze
+127 issues found.        # toutes deprecated_member_use du SDK, comme main (838009c)
+
+$ flutter test
+00:42 +1590 -1: Some tests failed.
+Failing tests: test/features/forge/data/process_upscale_runner_test.dart: AC-7 - Kill
+```
+
+« Kill » : délai de 30 s dépassé dans la suite complète, échec identique sur
+`main` (dette FT-091), sans lien avec FT-094. FT-094 AC-1 (1280, 720) et
+FT-089 AC-7 (feuille de l'accueil téléphone) sont verts.
+
+```text
+$ flutter build web --no-web-resources-cdn --base-href /
+✓ Built build/web
+```
+
+Capture du vrai build, accueil 1280 clair : la barre ne porte plus que la
+marque et « Réglages » ([capture](../../refs/web-accueil/qa/ft094-accueil-1280-light.jpg)).
+
+**Verdict : GO.**
