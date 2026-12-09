@@ -148,6 +148,29 @@ void main() {
     await loadBundledFonts();
   });
 
+  group('FT-094 AC-1 — barre web sans « Comment ça marche »', () {
+    for (final size in const [Size(1280, 800), Size(720, 800)]) {
+      testWidgets('AC-1 - The empty web home bar has no « Comment ça marche » '
+          '(${size.width.toInt()})', (tester) async {
+        await pumpHome(tester, size: size);
+        final bar = find.byType(WebAppBar);
+        expect(bar, findsOneWidget);
+        expect(
+          find.descendant(of: bar, matching: find.text(webHowItWorksLabel)),
+          findsNothing,
+        );
+        expect(
+          find.descendant(of: bar, matching: find.byType(TextButton)),
+          findsNothing,
+        );
+        expect(
+          find.descendant(of: bar, matching: find.text('Réglages')),
+          findsOneWidget,
+        );
+      });
+    }
+  });
+
   group('FT-089 AC-1 — barre de l\'app web', () {
     testWidgets('AC-1 - The web page shows the web bar, not the brand bar', (
       tester,
@@ -168,43 +191,6 @@ void main() {
 
       expect(find.byType(BrandBar), findsOneWidget);
       expect(find.byType(WebAppBar), findsNothing);
-      expect(find.byKey(ForgeKeys.webHowItWorks), findsNothing);
-    });
-
-    testWidgets('AC-1 - « Comment ça marche » only on the empty home', (
-      tester,
-    ) async {
-      final home = await pumpHome(tester);
-      expect(find.byKey(ForgeKeys.webHowItWorks), findsOneWidget);
-      expect(find.text(webHowItWorksLabel), findsOneWidget);
-
-      home.cubit.pasteText('1 Sol Ring (C21) 263');
-      await tester.pump(Duration.zero);
-
-      expect(find.byKey(ForgeKeys.webHowItWorks), findsNothing);
-    });
-
-    testWidgets('AC-1 - « Comment ça marche » scrolls to the steps', (
-      tester,
-    ) async {
-      await pumpHome(tester, size: const Size(720, 800));
-      // Sous le pli, le bloc est construit mais « hors scène » pour les
-      // finders (`SliverFillRemaining` ne déclare pas d'étendue de cache).
-      expect(
-        insideViewport(
-          tester,
-          tester.getRect(find.byKey(ForgeKeys.webSteps, skipOffstage: false)),
-        ),
-        isFalse,
-        reason: 'à 720, les étapes viennent au défilement',
-      );
-
-      await tester.tap(find.byKey(ForgeKeys.webHowItWorks));
-      await tester.pumpAndSettle();
-
-      final steps = rectOf(tester, ForgeKeys.webSteps);
-      expect(steps.top, greaterThanOrEqualTo(WebAppBar.height - 0.5));
-      expect(insideViewport(tester, steps), isTrue);
     });
 
     testWidgets('AC-1 - « Réglages » opens the settings, not during a run', (
