@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Violet d'accent de proxyforge (FT-038, `ForgeColors.pr`). -->
+<!-- Tuile d'encre de l'icône Forge (FT-093, refs/theme-forge/logo). -->
 <resources>
-    <color name="ic_launcher_background">#7C5CF0</color>
+    <color name="ic_launcher_background">#0E0D0B</color>
 </resources>

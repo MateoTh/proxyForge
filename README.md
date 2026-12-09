@@ -22,10 +22,12 @@ Lancer : `tool/fetch_engine.sh` une fois (moteur d'upscale, 76 Mo, sous
 `-d windows`). Sans le moteur, l'upscale est indisponible (PDF depuis les
 images Scryfall brutes). Tests : `flutter test`.
 
-Régénérer les icônes d'app (macOS, iOS, Android, web) : `tool/gen_mobile_icons.sh`.
-Une seule icône : `swift tool/gen_icon.swift <sortie.png> [taille] [squircle|square|logo]`
-(`squircle` = macOS, `square` = iOS et lanceur Android, `logo` = couches
-adaptatives Android sur fond transparent).
+Régénérer les icônes d'app (macOS, Windows `.ico`, iOS, Android, web) :
+`tool/gen_icons.sh` (logo Forge, `refs/theme-forge/logo/`, FT-093).
+Une seule icône : `swift tool/gen_icon.swift <sortie.png> <taille> <mode>`, avec
+`macos`, `windows` (16, 24, 32, 48, 256), `square` (iOS, lanceur Android, PWA),
+`maskable`, `foreground` ou `monochrome` (couches adaptatives Android).
+Assembler un `.ico` : `swift tool/gen_icon.swift --ico <sortie.ico> <png>…`.
 produit le master ; les 7 tailles du catalogue
 (`macos/Runner/Assets.xcassets/AppIcon.appiconset/`) se déclinent par `sips -z`.
 

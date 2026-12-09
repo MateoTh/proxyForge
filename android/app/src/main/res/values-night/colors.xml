@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- FT-093 : fond bg du thème sombre Forge (FT-091), écran de lancement. -->
+<resources>
+    <color name="launch_background">#0E0D0B</color>
+</resources>
