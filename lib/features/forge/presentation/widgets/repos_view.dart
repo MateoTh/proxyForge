@@ -196,7 +196,6 @@ class ReposView extends StatelessWidget {
               Expanded(
                 child: _SheetColumn(
                   print: state.settings.print,
-                  lit: !draft.hasText,
                   label: draft.hasCards
                       ? recognizedCardsLabel(draft.cardCount)
                       : null,
@@ -261,14 +260,9 @@ class ReposView extends StatelessWidget {
 
 /// La planche et sa légende, centrées dans la colonne droite.
 class _SheetColumn extends StatelessWidget {
-  const _SheetColumn({
-    required this.print,
-    required this.lit,
-    required this.label,
-  });
+  const _SheetColumn({required this.print, required this.label});
 
   final PrintSettings print;
-  final bool lit;
   final String? label;
 
   static const double _gap = 10;
@@ -287,7 +281,6 @@ class _SheetColumn extends StatelessWidget {
           children: [
             SheetView(
               print: print,
-              lit: lit,
               label: label,
               maxWidth: box.maxWidth.clamp(0, 416),
               maxHeight: (box.maxHeight - _gap - _legendRoom).clamp(0, 450),

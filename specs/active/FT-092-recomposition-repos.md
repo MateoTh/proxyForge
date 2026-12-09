@@ -161,14 +161,13 @@ planche seulement là où elle montre quelque chose de vrai ».
   recouvre jamais une carte) :
   `#00A0DC`, `#E2007A`, `#FFE600`, `#111111`, `#7FCFEE`, `#F07FBC`, `#FFF27F`,
   `#888888`, `#2B3990`, `#ED1C24`, `#00A651`, `#BBBBBB`.
-- **Cellule allumée** (R1) : quand le champ est vide, la cellule centrale est
-  pleine, en `pr`, sans tirets. Centrale = colonne `(colonnes − 1) ÷ 2`,
-  rangée `(rangées − 1) ÷ 2` (division entière).
-- **Étiquette** (R2) : quand au moins une carte est reconnue, plus de cellule
-  allumée ; au centre de la planche, « 23 cartes reconnues » en Big Shoulders
+- **Champ vide** (R1) : la planche est vide, sans cellule pleine. La cellule
+  centrale orange de la maquette est retirée (Matéo, 2026-12-09).
+- **Étiquette** (R2) : quand au moins une carte est reconnue, au centre de la
+  planche, « 23 cartes reconnues » en Big Shoulders
   Display 800, taille 20, interligne 1, `ink` sur un fond `paper` à marges
   6 / 12.
-- **X1** : ni cellule allumée, ni étiquette.
+- **X1** : pas d'étiquette.
 - **Légende**, sous la planche : mono 12 `fg3`, « Massicot · A4 · 9 cartes
   63 × 88 mm ».
 - **Fenêtre étroite** : sous 200 de large disponible pour la colonne droite,
@@ -218,7 +217,7 @@ masqué dès que l'upscale est désactivé.
 
 1. Tailles de texte de l'écran Repos desktop : 12, 14 ou 20 seulement
    (`ForgeSize`), aucune demi-taille.
-2. L'orange n'apparaît que sur « Forger » actif et sur la cellule allumée.
+2. L'orange n'apparaît que sur « Forger » actif ; la planche n'en porte pas.
 3. La sélection (segmenté) se fait à l'encre, jamais en orange.
 4. « Changer les artworks » et « Forger » sont actifs ensemble ou désactivés
    ensemble.
@@ -268,9 +267,8 @@ par le cubit (`_defaultModel`).
   boutons sont désactivés.
 - [x] AC-6 : la planche suit les réglages d'impression (grille de
   `PrintPlanner.grid`, boîte 416 × 450) et sa légende suit le § Copy figée ;
-  champ vide, la cellule centrale est allumée en `pr` ; avec N cartes
-  reconnues, l'étiquette « N cartes reconnues » la remplace ; en X1, ni l'une
-  ni l'autre.
+  aucune cellule n'est pleine ; avec N cartes reconnues, la planche porte
+  l'étiquette « N cartes reconnues » ; champ vide ou en X1, pas d'étiquette.
 - [x] AC-7 : `SheetView` dessine cellules, cadre, traits de coupe, mires ou
   repères de coin et barre CMJN selon la découpe, comme au § Planche.
 - [x] AC-8 : moteur indisponible et upscale non désactivé, le message
@@ -292,8 +290,8 @@ par le cubit (`_defaultModel`).
 - `theme/forge_text.dart` : `ForgeSize` (caption 12, body 14, title 20,
   screen 44, hero 96) et interligne de texte 1,45 pour les écrans recomposés.
 - `widgets/sheet_view.dart` : `SheetView` (planche vide, étiquette
-  facultative, cellule allumée facultative) et son peintre ; cœur pur :
-  `sheetBoxSize`, `litCell` et `SheetDrawing.of(grid, layout)` (cellules,
+  facultative) et son peintre ; cœur pur : `sheetBoxSize` et
+  `SheetDrawing.of(grid, layout)` (cellules,
   cadres, traits, mires, repères, barre CMJN, en millimètres). Réutilisée par
   les lots 3, 4, 7 et 8.
 - `widgets/forge_buttons.dart` : variante « écran » (40) des boutons
@@ -392,10 +390,6 @@ Feature: SheetView
     Then une feuille A4 portrait tient en 318 × 450 (à 0,5 près)
     And une feuille A4 paysage tient en 416 × 294 (à 0,5 près)
 
-  Scenario: AC-6 - la cellule centrale
-    Then la cellule allumée d'une grille 3 × 3 est (1, 1)
-    And celle d'une grille 4 × 2 est (1, 0)
-
   Scenario Outline: AC-7 - le dessin par découpe
     Given une planche en <découpe>
     When elle est peinte
@@ -408,11 +402,11 @@ Feature: SheetView
       | Presse A4, fond perdu 1 mm   | 0      | 24     | 2     | 0       |
       | Silhouette A4                | 0      | 0      | 0     | 5       |
 
-  Scenario: AC-6 - allumée, étiquetée, ou ni l'un ni l'autre
-    Given une planche allumée
-    Then une cellule est pleine en `pr` et aucune étiquette n'est affichée
+  Scenario: AC-6 - vide ou étiquetée
+    Given une planche sans étiquette
+    Then aucune cellule n'est pleine et rien n'est orange
     Given une planche avec l'étiquette « 23 cartes reconnues »
-    Then aucune cellule n'est pleine et l'étiquette est en Big Shoulders 20
+    Then l'étiquette est en Big Shoulders 20, encre sur papier
 ```
 
 ### Couche présentation — écran
@@ -445,14 +439,14 @@ Feature: Repos desktop
     When je colle le deck de démo et sa ligne « SB: 1 Deadly Dispute »
     Then je lis « Ligne 20 non reconnue : » et « SB: 1 Deadly Dispute »
     And le champ decklist fait 352 de haut
-    And la planche porte « 23 cartes reconnues », sans cellule allumée
+    And la planche porte « 23 cartes reconnues »
 
   Scenario: AC-5 - aucune carte reconnue
     When je colle « https://moxfield.com/decks/kambal-aristocrates »
     Then le champ est bordé en `er`
     And je lis « Aucune carte reconnue. »
     And les deux boutons sont désactivés
-    And la planche n'a ni étiquette ni cellule allumée
+    And la planche n'a pas d'étiquette
 
   Scenario: AC-6 - la planche suit les réglages
     Given la découpe Presse sur A4
@@ -532,11 +526,12 @@ Feature: Échelle typographique
 | 2026-12-09 | Maquette : plus d'état du moteur sur Repos | Le cas « moteur indisponible » garde un message, sinon « Forger » serait désactivé sans explication (`canForge`) | § Messages, AC-8 |
 | 2026-12-09 | Maquette : barre de titre avec logo 14 et « proxyforge » 12 / 700 `fg3` | Non retenu ici : FT-091 AC-7 fige la barre (logo 16, 13 / 700 `fg1`) ; à arbitrer | § Hors scope |
 | 2026-12-09 | Écart avec `proxyforge.py` : aucun | Le pipeline n'est pas touché ; la sortie ZIP reste jusqu'au lot 2 | — |
+| 2026-12-09 | Maquette (R1, charte « signature d'accueil ») et spec : cellule centrale de la planche vide allumée en orange | **Retirée à la demande de Matéo** (« pourquoi cette case orange ? si c'est voulu, retire-la ») : la planche vide n'a aucune cellule pleine ; `lit`, `litCell` et l'entrée de `sheet_view.dart` en liste A supprimés. Vaut aussi pour l'accueil web (lot 8), sauf avis contraire | § Planche, invariant 2, AC-6, BDD, tests, captures |
 | 2026-12-09 | Spec et maquette (page 1, F) : Silhouette avec quatre repères de coin (carré + trois équerres, à 8 mm) | Les **vrais** repères de FT-081 : carré + deux équerres, à 10 mm, par (demi-)feuille — la planche montre ce qui s'imprime (charte, règle 3 ; règle de lecture 2) | § Planche, § Variantes, BDD, `sheet_view_test.dart` |
 | 2026-12-09 | Test rouge « Presse A4 : 24 traits » écrit sans fond perdu | 24 traits avec 1 mm de fond perdu, comme la maquette : sans fond perdu, les bords de cartes voisines se confondent (18 traits) | BDD, `sheet_view_test.dart` |
 | 2026-12-09 | Barre CMJN toujours à 4 mm du bas | En Presse la marge basse fait 4 mm : la barre recouvrait les cartes ; elle passe entre les deux bandes | § Planche, `sheet_view_test.dart` |
 | 2026-12-09 | Maquette : 4ᵉ ligne d'exemple sur une ligne (elle y déborde du champ : 445 px pour 418) | Elle passe à la ligne dans l'app (règle 7 : rien n'est coupé) | § Bordure du champ |
-| 2026-12-09 | Listes A et B de FT-091 figées | `sheet_view.dart` ajouté à la liste A (cellule allumée : la signature d'accueil de la charte) et à la liste B (barre CMJN : encres d'imprimeur, comme les supports physiques déjà listés) | `forge_tokens_guard_test.dart` |
+| 2026-12-09 | Listes A et B de FT-091 figées | `sheet_view.dart` ajouté à la liste B (barre CMJN : encres d'imprimeur, comme les supports physiques déjà listés) | `forge_tokens_guard_test.dart` |
 | 2026-12-09 | Carte d'erreur sur une ligne (texte, puis boutons) | Dans la colonne de 452, variante empilée (`ErrorCard(stacked:)`) : boutons sous le texte | AC-9 |
 | 2026-12-09 | Rangée Échelle et message du moteur à largeur naturelle | Faute de place (fenêtre très étroite), ils rétrécissent au lieu d'être coupés | `repos_view.dart`, `inline_notice.dart` |
 | 2026-12-09 | Tirets de la zone de dépôt peints sous le fond (invisibles, déjà avant ce lot) | Peints par-dessus dans la ligne de 64 ; la variante compacte du web reste telle quelle jusqu'au lot 8 | `drop_zone.dart` |
@@ -555,7 +550,7 @@ Feature: Échelle typographique
 - [x] `dart format .`
 - [x] `flutter analyze` — aucune erreur, aucun avertissement (130 infos
   `deprecated_member_use` sur l'import Material, antérieures au lot)
-- [x] `flutter test` — 1 638 verts ; 1 échec, le test « Kill » de
+- [x] `flutter test` — 1 635 verts ; 1 échec, le test « Kill » de
   `process_upscale_runner_test.dart`, dette connue (échoue aussi sur main,
   par intermittence)
 - [x] Design canonique figé (`refs/maquette`, `078e633`)

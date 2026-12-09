@@ -40,10 +40,6 @@ Size sheetBoxSize(
   return Size(pageWidth * scale, pageHeight * scale);
 }
 
-/// Cellule « centrale » d'une grille : `(n − 1) ÷ 2` sur chaque axe.
-({int column, int row}) litCell(PageGrid grid) =>
-    (column: (grid.columns - 1) ~/ 2, row: (grid.rows - 1) ~/ 2);
-
 /// Trait de coupe : part de ([x], [y]), long de [length], vers le bas
 /// ([vertical]) ou vers la droite. En mm.
 class SheetMark {
@@ -287,20 +283,19 @@ class SheetDrawing {
 
 /// La planche : la feuille des réglages en cours, vide (charte, règle 3 :
 /// « une planche seulement là où elle montre quelque chose de vrai »).
-/// [lit] allume la cellule centrale en orange ; [label] pose une étiquette au
-/// centre et l'emporte sur [lit].
+/// [label] pose une étiquette au centre. Aucune cellule n'est jamais pleine :
+/// la cellule orange de la maquette (R1) a été retirée à la demande de Matéo
+/// (2026-12-09).
 class SheetView extends StatelessWidget {
   const SheetView({
     super.key,
     required this.print,
-    this.lit = false,
     this.label,
     this.maxWidth = 416,
     this.maxHeight = 450,
   });
 
   final PrintSettings print;
-  final bool lit;
   final String? label;
   final double maxWidth;
   final double maxHeight;
@@ -330,8 +325,6 @@ class SheetView extends StatelessWidget {
             paper: c.paper,
             ink: c.ink,
             line: c.pln,
-            accent: c.pr,
-            lit: lit && label == null ? litCell(grid) : null,
           ),
         ),
         if (label != null)
@@ -358,8 +351,6 @@ class SheetPainter extends CustomPainter {
     required this.paper,
     required this.ink,
     required this.line,
-    required this.accent,
-    required this.lit,
   });
 
   final SheetDrawing drawing;
@@ -368,10 +359,6 @@ class SheetPainter extends CustomPainter {
 
   /// Liseré intérieur de la feuille.
   final Color line;
-  final Color accent;
-
-  /// Cellule pleine, en [accent] ; `null` : aucune.
-  final ({int column, int row})? lit;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -392,17 +379,8 @@ class SheetPainter extends CustomPainter {
       ..strokeWidth = 1;
     final fill = Paint()..color = ink;
 
-    final litIndex = switch (lit) {
-      final l? => l.row * drawing.columns + l.column,
-      null => -1,
-    };
-    for (var i = 0; i < drawing.cells.length; i++) {
-      final rect = px(drawing.cells[i]);
-      if (i == litIndex) {
-        canvas.drawRect(rect, Paint()..color = accent);
-      } else {
-        _dashedRect(canvas, rect.deflate(2), dashes);
-      }
+    for (final cell in drawing.cells) {
+      _dashedRect(canvas, px(cell).deflate(2), dashes);
     }
     for (final frame in drawing.frames) {
       _dashedRect(canvas, px(frame), dashes);
@@ -481,7 +459,5 @@ class SheetPainter extends CustomPainter {
       old.drawing != drawing ||
       old.paper != paper ||
       old.ink != ink ||
-      old.line != line ||
-      old.accent != accent ||
-      old.lit != lit;
+      old.line != line;
 }

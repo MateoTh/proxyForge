@@ -407,7 +407,7 @@ void main() {
       );
       expect(_button(tester, ForgeKeys.forgeButton).enabled, isTrue);
 
-      // La planche dit combien de cartes sont reconnues, sans cellule allumée.
+      // La planche dit combien de cartes sont reconnues.
       expect(
         find.descendant(
           of: find.byKey(ForgeKeys.sheetLabel),
@@ -415,7 +415,6 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(_sheet(tester).lit, isNull);
       expect(tester.takeException(), isNull);
     });
 
@@ -498,19 +497,19 @@ void main() {
       expect(_button(tester, ForgeKeys.forgeButton).enabled, isFalse);
 
       expect(find.byKey(ForgeKeys.sheetLabel), findsNothing);
-      expect(_sheet(tester).lit, isNull);
       expect(tester.takeException(), isNull);
     });
   });
 
   group('FT-092 AC-6 — la planche suit les réglages', () {
-    testWidgets('AC-6 - R1 : cellule centrale allumée, sans étiquette', (
+    testWidgets('AC-6 - R1 : planche vide, sans étiquette ni orange', (
       tester,
     ) async {
       await _pumpState(tester, _idle);
 
-      expect(_sheet(tester).lit, (column: 1, row: 1));
-      expect(_sheet(tester).accent, _colors(tester).pr);
+      // Aucune cellule pleine : le peintre n'a pas de couleur d'accent, et
+      // `sheet_view.dart` ne lit pas `pr` (garde-fou FT-091, liste A).
+      expect(_sheet(tester).drawing.cells, hasLength(9));
       expect(find.byKey(ForgeKeys.sheetLabel), findsNothing);
       final legend = tester.widget<Text>(
         find.text('Massicot · A4 · 9 cartes 63 × 88 mm'),

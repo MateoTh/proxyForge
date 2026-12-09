@@ -4,7 +4,6 @@ import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/domain/print_planner.dart';
 import 'package:proxyforge/features/forge/domain/silhouette_layout.dart';
 import 'package:proxyforge/features/forge/presentation/forge_keys.dart';
-import 'package:proxyforge/features/forge/presentation/theme/forge_colors.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_theme.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/sheet_view.dart';
 
@@ -22,7 +21,7 @@ void main() {
     print.cutLayout,
   );
 
-  group('FT-092 AC-6 — boîte et cellule centrale', () {
+  group('FT-092 AC-6 — boîte', () {
     test('AC-6 - A4 portrait tient en 318 × 450', () {
       final size = sheetBoxSize(210, 297);
       expect(size.width, closeTo(318, .5));
@@ -33,20 +32,6 @@ void main() {
       final size = sheetBoxSize(297, 210);
       expect(size.width, closeTo(416, .5));
       expect(size.height, closeTo(294, .5));
-    });
-
-    test('AC-6 - cellule centrale : (colonnes − 1) ÷ 2, (rangées − 1) ÷ 2', () {
-      final g3 = PrintPlanner.grid(PaperSize.a4, Bleed.none);
-      expect((g3.columns, g3.rows), (3, 3));
-      expect(litCell(g3), (column: 1, row: 1));
-
-      final press = PrintPlanner.grid(
-        PaperSize.a4,
-        Bleed.none,
-        layout: CutLayout.press,
-      );
-      expect((press.columns, press.rows), (4, 2));
-      expect(litCell(press), (column: 1, row: 0));
     });
   });
 
@@ -166,7 +151,6 @@ void main() {
     Future<void> pump(
       WidgetTester tester, {
       PrintSettings print = a4,
-      bool lit = false,
       String? label,
       Brightness brightness = Brightness.dark,
     }) => tester.pumpWidget(
@@ -174,7 +158,7 @@ void main() {
         theme: forgeTheme(brightness),
         home: Scaffold(
           body: Center(
-            child: SheetView(print: print, lit: lit, label: label),
+            child: SheetView(print: print, label: label),
           ),
         ),
       ),
@@ -197,25 +181,10 @@ void main() {
       }
     });
 
-    testWidgets(
-      'AC-6 - allumée : la cellule centrale en pr, pas d\'étiquette',
-      (tester) async {
-        await pump(tester, lit: true);
-        final p = painter(tester);
-        expect(p.lit, (column: 1, row: 1));
-        expect(
-          p.accent,
-          ForgeColors.of(tester.element(find.byKey(ForgeKeys.sheet))).pr,
-        );
-        expect(find.byKey(ForgeKeys.sheetLabel), findsNothing);
-      },
-    );
-
     testWidgets('AC-6 - étiquetée : Big Shoulders 20, encre sur papier', (
       tester,
     ) async {
       await pump(tester, label: '23 cartes reconnues');
-      expect(painter(tester).lit, isNull);
       final text = tester.widget<Text>(find.text('23 cartes reconnues'));
       expect(text.style!.fontFamily, forgeDisplayFamily);
       expect(text.style!.fontSize, 20);
@@ -224,13 +193,6 @@ void main() {
       final sheet = tester.getRect(find.byKey(ForgeKeys.sheet));
       expect(box.center.dx, closeTo(sheet.center.dx, 1));
       expect(box.center.dy, closeTo(sheet.center.dy, 1));
-    });
-
-    testWidgets('AC-6 - une étiquette l\'emporte sur la cellule allumée', (
-      tester,
-    ) async {
-      await pump(tester, lit: true, label: '1 carte reconnue');
-      expect(painter(tester).lit, isNull);
     });
 
     testWidgets('AC-6 - Presse A4 : la feuille est en paysage', (tester) async {
