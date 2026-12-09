@@ -33,6 +33,11 @@ const _recomposed = [
   'lib/features/token_print/presentation/mobile/widgets/mobile_home_entry.dart',
   'lib/features/forge/presentation/mobile/screens/mobile_running_screen.dart',
   'lib/features/forge/presentation/mobile/screens/mobile_done_screen.dart',
+  // FT-102 : Aperçu mobile.
+  'lib/features/forge/presentation/mobile/screens/mobile_preview_screen.dart',
+  'lib/features/forge/presentation/mobile/widgets/mobile_card_tile.dart',
+  'lib/features/forge/presentation/mobile/widgets/printings_sheet.dart',
+  'lib/features/forge/presentation/mobile/widgets/mobile_design_sheets.dart',
 ];
 
 void main() {

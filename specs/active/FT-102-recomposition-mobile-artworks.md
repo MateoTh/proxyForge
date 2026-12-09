@@ -11,7 +11,7 @@ created: 2026-12-09
 updated: 2026-12-09
 started: 2026-12-09
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P3
 ---
 
 # FT-102 — Recomposition Forge, lot 7b : Aperçu mobile
@@ -232,9 +232,19 @@ comparées aux plans : même structure, mêmes textes, mêmes tailles.
 6. **Tuiles de la bande** : celles du desktop (`PrintingTile`), donc sans
    loupe sur mobile tant que FT-085 n'existe pas.
 
-## Preuve du rouge (P3)
+## Preuve du rouge (P3, 2026-12-09)
 
-À remplir.
+`test/features/forge/presentation/mobile/mobile_artworks_test.dart` (1 test
+de copy, 5 d'écran) ne compile pas : `dart analyze` signale dix symboles
+absents :
+- `mobilePreviewSubtitle`, `mobilePreviewFooter`, `printingsSwipeHint` ;
+- `importPhotosHint`, `importFilesLabel`, `importFilesHint` ;
+- `designsForCardLabel` ;
+- le paramètre `designCount` de `showImportSheet` ;
+- `MobileKeys.importSource`.
+
+Le garde-fou `forge_scale_guard_test.dart`, étendu aux quatre fichiers de
+l'Aperçu mobile, échoue (`ForgeText.ui(12.5` hors échelle).
 
 ## Journal de pivot
 

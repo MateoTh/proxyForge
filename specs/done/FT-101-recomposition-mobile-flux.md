@@ -1,7 +1,7 @@
 ---
 id: FT-101
 title: "Recomposition Forge, lot 7a — mobile : accueil, decklist, en cours, terminé"
-status: in_progress
+status: done
 priority: high
 assigned_to: "Matéo"
 assigned_agent: "Claude"
@@ -10,8 +10,9 @@ evolves: "FT-044, FT-046, FT-049, FT-054, FT-070, FT-086"
 created: 2026-12-09
 updated: 2026-12-09
 started: 2026-12-09
+completed: 2026-12-09
 sdd_pipeline: proxyforge-sdd
-phase: P6
+phase: P7
 ---
 
 # FT-101 — Recomposition Forge, lot 7a : flux mobile
@@ -227,7 +228,7 @@ plans MB1 à MB4 : même structure, mêmes textes, mêmes tailles.
 - l'aide d'En cours (règle 2) ;
 - l'absence d'« Imprimer ».
 
-## Arbitrages de l'agent (à valider par Matéo)
+## Arbitrages de l'agent (validés par Matéo le 2026-12-09, « Oui, lot 7b »)
 
 1. **Engrenage de MB1** : absent, comme livré (FT-073, règle 2). La
    maquette le dessine.
