@@ -12,7 +12,7 @@ updated: 2026-12-09
 started: 2026-12-09
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P3
+phase: P5
 ---
 
 # FT-089 : Web — un accueil engageant autour de la decklist, et un écran de chargement
@@ -499,7 +499,7 @@ Cartes du décor, avec leur écart au bord droit et au haut du décor :
   1280 × 800, 720 × 800 et 390 × 844, vide comme rempli, avec les polices
   embarquées (Inter, JetBrains Mono).
 - **Réseau** : rien de nouveau hors de Scryfall.
-  - La vitrine et le décor mobile demandent 10 images fixes à
+  - La vitrine et le décor mobile demandent 9 images fixes à
     `cards.scryfall.io`, sans limite de débit.
   - La mosaïque demande au plus 8 images par seconde à `api.scryfall.com`
     (`format=image`, redirigé vers `cards.scryfall.io`). Les deux réponses
@@ -793,7 +793,7 @@ la visite. Sans réseau, les tuiles gardent leur fond dessiné avec le nom.
 | AC-1, AC-2, AC-9 | Présentation | `lib/features/forge/presentation/forge_page.dart` | Barre web, idle délégué, `failed` sans `SettingsRow` sur le web |
 | AC-2 | Présentation | `widgets/forge_buttons.dart`, `theme/forge_icons.dart` | Boutons tonal et fantôme, icônes |
 | AC-1 → AC-5 | Présentation | `forge_keys.dart` | Clés `web*` |
-| AC-7 | Présentation | `mobile/screens/mobile_home_screen.dart`, `mobile/mobile_forge_page.dart`, `mobile/widgets/mobile_decklist_field.dart`, `web/web_how_sheet.dart`, `mobile/mobile_keys.dart` | `isWeb`, `thumbnailImage`, blocs web, champ paramétré |
+| AC-7 | Présentation | `mobile/screens/mobile_home_screen.dart`, `mobile/mobile_forge_page.dart`, `mobile/widgets/mobile_decklist_field.dart`, `mobile/widgets/mobile_buttons.dart`, `web/web_how_sheet.dart`, `mobile/mobile_keys.dart` | `isWeb`, `thumbnailImage`, blocs web, champ paramétré ; bouton secondaire : `fontSize`, libellé sur une ligne |
 | AC-1 | App | `lib/app/web_home.dart` | `ForgePage(isWeb: true, …)` |
 | AC-8 | Web | `web/index.html`, `web/flutter_bootstrap.js` (nouveau) | Écran de chargement |
 | AC-10 | Tests | `test/app/web_layout_test.dart`, `test/features/forge/presentation/web_seams_test.dart` | Adaptations consignées |
@@ -1115,7 +1115,7 @@ Feature: Showcase
 
   Scenario: AC-3 - Images come from the injected thumbnails, at fixed URLs
     Given the web home without a decklist
-    Then the thumbnail function was asked for the 10 fixed cards.scryfall.io URLs
+    Then the thumbnail function was asked for the 9 fixed cards.scryfall.io URLs
     And never for api.scryfall.com
 
   Scenario: AC-3 - A failing image keeps the drawn tile
@@ -1293,7 +1293,7 @@ Feature: Loading screen
 | Fichier lib impacté | Couche de test | Fichier de test | Cas minimum |
 |---------------------|----------------|-----------------|-------------|
 | `web_formats.dart` | Unitaire | `test/features/forge/presentation/web/web_formats_test.dart` | 20 cas : AC-6 (17, dont « 1 ligne, 4 cartes », nom seul fusionné, exemple), copie et vitrine figées (3) |
-| `web_app_bar.dart`, `web_home_view.dart`, `web_decklist_field.dart`, `web_showcase.dart`, `web_your_cards.dart`, `web_steps.dart`, `web_mention.dart`, `forge_page.dart` | Widget (vrai `ForgeCubit`, faux services) | `test/features/forge/presentation/web/web_home_test.dart` | 36 cas : AC-1 (7), AC-2 (9, dont « fits once filled »), AC-3 (4), AC-4 (11, dont minuteries annulées), AC-5 (3), AC-9 (1), type de vignette (1) |
+| `web_app_bar.dart`, `web_home_view.dart`, `web_decklist_field.dart`, `web_showcase.dart`, `web_your_cards.dart`, `web_steps.dart`, `web_mention.dart`, `forge_page.dart` | Widget (vrai `ForgeCubit`, faux services) | `test/features/forge/presentation/web/web_home_test.dart` | 37 cas : AC-1 (8, dont Échap après l'accueil quitté, ajouté en P5), AC-2 (9, dont « fits once filled »), AC-3 (4), AC-4 (11, dont minuteries annulées), AC-5 (3), AC-9 (1), type de vignette (1) |
 | `mobile_home_screen.dart`, `mobile_forge_page.dart`, `mobile_decklist_field.dart`, `web_how_sheet.dart` | Widget | `test/features/forge/presentation/mobile/mobile_web_home_test.dart` | 10 cas AC-7 (dont l'exemple qui tient, le natif avec decklist) |
 | `web_home.dart` | Widget | `test/app/web_layout_test.dart` | +2 : l'accueil large est la page web (`isWeb`), l'accueil étroit passe ses vignettes à `MobileHomeScreen` |
 | `web/index.html`, `web/flutter_bootstrap.js` | Fichier | `test/web/loading_screen_test.dart` | 4 cas AC-8 (« No external resource » est un garde-fou, déjà vert) |
@@ -1350,6 +1350,15 @@ Notes pour P3 :
 | 2026-12-09 | Mosaïque dans la langue préférée | Langue écrite sur la ligne, sinon l'anglais : `/cards/<set>/<n>/<lang>` renvoie 404 quand l'impression n'existe pas dans cette langue, et seul l'Aperçu résout les langues (FT-079) | AC-6 |
 | 2026-12-09 | Relecture adversariale | Intégrée, entre autres : polices embarquées dans les tests ; pied de carte en `Wrap` ; `#pf-boot` retiré sur `flutter-first-frame` ; `--hero` en widget à trois couches ; arbre stable pour le focus ; `WebDecklistField` et `MobileDecklistField` paramétré ; étapes calculées au-dessus du `SliverFillRemaining` ; libellés de papier `paper.label` ; tests existants à adapter nommés | Toute la spec |
 | 2026-12-09 | Feuille A2b posée au-dessus du pied | Feuille modale standard, qui recouvre aussi le pied | Contrat A2b |
+| 2026-12-09 | P5 : tests qui appellent le Cubit puis font un seul `pump()` | `pump(Duration.zero)` : le Cubit livre son état dans une micro-tâche, et un `pump()` nu ne dessine que si une frame est déjà demandée. 8 endroits (`pumpHome`, `pumpPhone` et 6 dans `web_home_test`), sans changer ce qui est vérifié | AC-1, AC-4, AC-7 |
+| 2026-12-09 | P5 : étapes cherchées « sur scène » à 720 px | `skipOffstage: false` pour les deux mesures sous le pli : `SliverFillRemaining` ne déclare pas d'étendue de cache, le bloc est construit mais compté hors scène | AC-1, AC-2 |
+| 2026-12-09 | P5 : page construite sur 250 px sous l'écran seulement | `cacheExtent: 4000` sur le `CustomScrollView` : à 720 px les étapes n'étaient pas construites, et « Comment ça marche » n'aurait rien trouvé où défiler | AC-1 |
+| 2026-12-09 | P5 : test sémantique sur le motif « repères de coupe » | Libellé exact de la pastille de la vitrine : le motif attrapait aussi le texte des étapes, qui doit rester lisible | AC-3 |
+| 2026-12-09 | P5 : erreur téléphone cherchée par « Réessayer » | « Modifier la decklist » : `NoCardRecognized` n'est pas `retryable`, la carte d'erreur n'a pas de « Réessayer » (comportement existant) | AC-7 |
+| 2026-12-09 | P5, essai réel : « 25 cartes · 3 pages … » tronqué | Le compte prend toute la place libre de l'en-tête de « Vos cartes » (il la partageait avec un espace vide) | AC-4 |
+| 2026-12-09 | P5, essai réel : « Aperçu des cartes » sur deux lignes dans le demi-pied du téléphone | Libellé sur une ligne (`nowrap` de la maquette), réduit au besoin (`FittedBox`) ; le bouton natif pleine largeur ne change pas | AC-7 |
+| 2026-12-09 | P5, essai réel : Échap ne fermait plus les Réglages ouverts depuis l'Aperçu | Le champ de l'accueil avait le focus et disparaît avec l'accueil ; le focus retombait sur la portée de la route, au-dessus du raccourci. La page reprend le focus après un changement de phase s'il est tombé sur cette portée (principe de FT-084). Une portée `FocusScope` sur la page cassait la vue grande carte (FT-084 cherche le `Focus` de la page hors portées) : écartée. Le test ajouté passe aussi sans le correctif (en VM, la portée revient au focus précédent) : l'essai réel est la preuve | AC-1 |
+| 2026-12-09 | P5 : test « Showcase images » attendait 10 URL distinctes | 9 : 8 cartes et le verso de Tolvada (erreur de compte du test et de la spec, corrigée) | AC-3 |
 | 2026-12-09 | P3 : `web_layout_test.dart` « Resizing swaps… » tel quel | Animations coupées (`accessibilityFeaturesTestValue`) avant ses `pumpAndSettle` : la vitrine de l'accueil web tourne en boucle. Ce qu'il vérifie ne change pas | AC-10 |
 | 2026-12-09 | Pas de planche pour un démarrage qui échoue | `#pf-boot` reste, la barre s'arrête, message « proxyforge n'a pas pu démarrer dans ce navigateur… » | AC-8 |
 
@@ -1366,12 +1375,17 @@ Notes pour P3 :
 
 ## Validation finale / preuves
 
-- [ ] `dart format --set-exit-if-changed .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
-- [ ] `flutter build web --release --no-web-resources-cdn` et `flutter build macos`
-- [ ] Design canonique figé : `refs/web-accueil/maquette/proxyforge-web.dc.html`
-- [ ] Essai réel (AC-11)
+- [x] `dart format --set-exit-if-changed .` : 445 fichiers, 0 changé
+- [x] `flutter analyze` : 124 infos, toutes `deprecated_member_use` du SDK
+- [x] `flutter test` : +1483, 1 échec : « AC-7 - Kill » (`process_upscale_runner_test`), test instable connu (voir FT-088), fichier et SUT intouchés ; vert relancé seul
+- [x] `flutter build web --release --no-web-resources-cdn` (jetons de `flutter_bootstrap.js` remplacés, `#pf-boot` dans `index.html`) et `flutter build macos` : OK
+- [x] Design canonique figé : `refs/web-accueil/maquette/proxyforge-web.dc.html`
+- [ ] Essai réel (AC-11) — essai P5 fait dans le navigateur intégré (build release servi en local, images réelles de Scryfall) :
+  - 1280 × 800 : A1 conforme (vitrine avec planche, repères, éventail, Tolvada qui se retourne) ; exemple → A4 (bandeau, « 8 lignes, 25 cartes reconnues », mosaïque des 8 impressions, fil d'étapes) ; frappe dans le champ vide : l'accroche se replie, le focus reste ; Aperçu puis Réglages par la barre, Échap les ferme, l'Aperçu reste intact ; thème sombre conforme ;
+  - 720 × 800 : une colonne, carte decklist entière dans la fenêtre ;
+  - 390 × 844 : A2 (décor, accroche, exemple, « Comment ça marche ») ; feuille A2b et son bouton qui charge l'exemple ; A4 téléphone (bandeau, compte, 5 vignettes, pied côte à côte) ;
+  - écran de chargement affiché seul (sans Flutter) en sombre : logo, nom, message, barre ;
+  - reste pour la QA : un vrai navigateur de bureau et un vrai téléphone, la page publiée, un échec de démarrage
 - [ ] `agents/architecture/overview.md` (section Web, table des chantiers) et README
 - [ ] QA exécutée
 

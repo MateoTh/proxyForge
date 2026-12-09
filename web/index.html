@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="fr">
 <head>
   <!--
     If you are serving your web app in a path other than the root, change the
@@ -45,14 +45,25 @@
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
-  <!--
-    You can customize the "flutter_bootstrap.js" script.
-    This is useful to provide a custom configuration to the Flutter loader
-    or to give the user feedback during the initialization process.
-
-    For more details:
-    * https://docs.flutter.dev/platform-integration/web/initialization
-  -->
+  <!-- FT-089 : écran de chargement, en HTML et CSS purs (sans image ni
+       police externes). flutter_bootstrap.js le retire au premier rendu. -->
+  <div id="pf-boot" role="status" aria-live="polite">
+    <svg viewBox="0 0 64 64" width="56" height="56" aria-hidden="true"><rect x="6" y="5" width="52" height="54" rx="10" fill="#7c5cf0"/><g class="pf-in"><rect x="14" y="12.5" width="9" height="12" rx="1"/><rect x="27.5" y="12.5" width="9" height="12" rx="1"/><rect x="41" y="12.5" width="9" height="12" rx="1"/><rect x="14" y="26" width="9" height="12" rx="1"/><rect x="41" y="26" width="9" height="12" rx="1"/><rect x="14" y="39.5" width="9" height="12" rx="1"/><rect x="27.5" y="39.5" width="9" height="12" rx="1"/><rect x="41" y="39.5" width="9" height="12" rx="1"/></g></svg>
+    <p class="pf-name">proxyforge</p>
+    <p class="pf-msg">Préparation de l'atelier… La première visite prend quelques secondes.</p>
+    <div class="pf-bar"><span></span></div>
+  </div>
+  <style>
+    body{margin:0;background:#f8f9fc;color:#303441;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+    #pf-boot{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:0 24px;box-sizing:border-box}
+    .pf-in{fill:#f8f9fc} .pf-name{margin:0;font-size:22px;font-weight:600;letter-spacing:-.02em} .pf-msg{margin:0;max-width:360px;color:#57617a}
+    .pf-bar{width:180px;height:3px;border-radius:2px;background:#e1e7f2;overflow:hidden;margin-top:6px}
+    .pf-bar span{display:block;width:40%;height:100%;border-radius:2px;background:#7c5cf0;animation:pf 1.4s ease-in-out infinite}
+    @keyframes pf{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
+    #pf-boot.pf-failed .pf-bar span{animation:none;width:100%;opacity:.35}
+    @media (prefers-color-scheme:dark){body{background:#161a2b;color:#f8f9fc}.pf-in{fill:#161a2b}.pf-msg{color:#aeb9cf}.pf-bar{background:#303441}}
+    @media (prefers-reduced-motion:reduce){.pf-bar span{animation:none;width:100%;opacity:.5}}
+  </style>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

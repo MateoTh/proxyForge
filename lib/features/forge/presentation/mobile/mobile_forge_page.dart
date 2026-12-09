@@ -92,6 +92,8 @@ class MobileForgePage extends StatelessWidget {
           onSettings: cubit.openSettings,
           onRetry: cubit.retry,
           onHome: onHome,
+          isWeb: isWeb,
+          thumbnailImage: thumbnailImage,
           // FT-048 : la ligne Jetons ouvre l'écran Jetons (autonome, FT-049).
           onTokens: () => cubit.openPreview(tokens: true),
         );

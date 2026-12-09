@@ -14,12 +14,16 @@ class MobileDecklistField extends StatefulWidget {
     required this.onChanged,
     this.focusNode,
     this.height = 210,
+    this.highlighted = false,
   });
 
   final String text;
   final ValueChanged<String> onChanged;
   final FocusNode? focusNode;
   final double height;
+
+  /// FT-089 : decklist présente (web) — bordure `pr` et anneau intérieur.
+  final bool highlighted;
 
   @override
   State<MobileDecklistField> createState() => _MobileDecklistFieldState();
@@ -79,8 +83,8 @@ class _MobileDecklistFieldState extends State<MobileDecklistField> {
           hintText: DecklistField.placeholder,
           hintStyle: ForgeText.mono(13, color: c.fg4, height: 1.6),
           hintMaxLines: 3,
-          enabledBorder: border(c.bd, 1),
-          focusedBorder: border(c.pr, 1.5),
+          enabledBorder: widget.highlighted ? border(c.pr, 2) : border(c.bd, 1),
+          focusedBorder: border(c.pr, widget.highlighted ? 2 : 1.5),
         ),
       ),
     );

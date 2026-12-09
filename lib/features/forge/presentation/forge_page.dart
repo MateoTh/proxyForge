@@ -37,6 +37,8 @@ import 'widgets/engine_indicator.dart';
 import 'widgets/warnings_bar.dart';
 import 'widgets/undo_banner.dart';
 import 'widgets/warnings_panel.dart';
+import 'web/web_app_bar.dart';
+import 'web/web_home_view.dart';
 
 /// L'écran unique. Un formulaire, pas un assistant : le contenu dépend de
 /// `ForgeState.phase`, le panneau Réglages se superpose.
@@ -63,6 +65,58 @@ class ForgePage extends StatefulWidget {
 class _ForgePageState extends State<ForgePage> {
   final _decklistFocus = FocusNode();
 
+  /// Nœud de la page, sous le raccourci Échap.
+  final _pageFocus = FocusNode(debugLabel: 'forge page');
+  ForgePhase? _phase;
+
+  /// FT-089 : quitter l'accueil web retire son champ ; s'il avait le focus,
+  /// celui-ci retombe sur la portée de la route, au-dessus du raccourci
+  /// Échap. Après un changement de phase, la page le reprend s'il est sorti
+  /// d'elle (même principe que la vue grande carte, FT-084).
+  void _keepFocusOnPhaseChange(ForgePhase phase) {
+    if (_phase == phase) return;
+    final first = _phase == null;
+    _phase = phase;
+    if (first) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _pageFocus.hasFocus) return;
+      // Seulement si le focus est tombé sur la portée de la route (ou nulle
+      // part) : jamais au détriment d'une fenêtre ouverte par-dessus.
+      final primary = FocusManager.instance.primaryFocus;
+      if (primary != null && primary != FocusScope.of(context)) return;
+      _pageFocus.requestFocus();
+    });
+  }
+
+  /// FT-089 : bloc des étapes de l'accueil web, cible de « Comment ça
+  /// marche ».
+  final _stepsKey = GlobalKey();
+
+  void _scrollToSteps() {
+    final target = _stepsKey.currentContext;
+    if (target == null) return;
+    final still = MediaQuery.disableAnimationsOf(context);
+    Scrollable.ensureVisible(
+      target,
+      duration: still ? Duration.zero : const Duration(milliseconds: 300),
+      curve: Curves.easeInOut,
+    );
+  }
+
+  /// FT-089 : Réglages de la barre web, désactivés pendant un run et sous la
+  /// vue grande carte ou le cadrage.
+  VoidCallback? _webSettings(ForgeState state, ForgeCubit cubit) {
+    if (state.phase == ForgePhase.running) return null;
+    if (state.preview?.zoom != null || state.preview?.crop != null) {
+      return null;
+    }
+    return cubit.openSettings;
+  }
+
+  /// FT-089 : l'accueil web occupe toute la page sous la barre.
+  bool _webHome(ForgeState state) =>
+      widget.isWeb && state.phase == ForgePhase.idle;
+
   /// FT-088 : sur le web, sans l'upscale ignoré.
   ForgeWarnings _warnings(ForgeState state) =>
       widget.isWeb ? state.warnings.withoutUpscale : state.warnings;
@@ -70,6 +124,7 @@ class _ForgePageState extends State<ForgePage> {
   @override
   void dispose() {
     _decklistFocus.dispose();
+    _pageFocus.dispose();
     super.dispose();
   }
 
@@ -99,6 +154,7 @@ class _ForgePageState extends State<ForgePage> {
     return BlocBuilder<ForgeCubit, ForgeState>(
       builder: (context, state) {
         final cubit = context.read<ForgeCubit>();
+        _keepFocusOnPhaseChange(state.phase);
         // FT-027 : Échap ferme le panneau superposé — Réglages d'abord (ils
         // recouvrent l'écran), puis le choix du dos, puis les impressions.
         // Le raccourci est sur la page : il reçoit la touche même quand le
@@ -109,29 +165,55 @@ class _ForgePageState extends State<ForgePage> {
                 _onEscape(cubit, state),
           },
           child: Focus(
+            focusNode: _pageFocus,
             autofocus: true,
             child: Scaffold(
               backgroundColor: c.bg,
               // FT-039 : barre de marque en tête, contenu et panneaux dessous.
               body: Column(
                 children: [
-                  const BrandBar(),
+                  if (widget.isWeb)
+                    WebAppBar(
+                      padX: WebAppBar.padFor(MediaQuery.sizeOf(context).width),
+                      onSettings: _webSettings(state, cubit),
+                      onHowItWorks: _webHome(state) && !state.hasDecklist
+                          ? _scrollToSteps
+                          : null,
+                    )
+                  else
+                    const BrandBar(),
                   Expanded(
                     child: Stack(
                       children: [
-                        Positioned.fill(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 28,
-                              vertical: 24,
+                        if (_webHome(state))
+                          Positioned.fill(
+                            child: WebHomeView(
+                              state: state,
+                              thumbnailImage: widget.thumbnailImage,
+                              focusNode: _decklistFocus,
+                              stepsKey: _stepsKey,
+                              onText: cubit.pasteText,
+                              onFile: (name, text) =>
+                                  cubit.loadFile(name: name, text: text),
+                              onPickFile: cubit.pickFile,
+                              onPreview: cubit.openPreview,
+                              onForge: cubit.forge,
                             ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              spacing: 16,
-                              children: _content(context, state, cubit),
+                          )
+                        else
+                          Positioned.fill(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 28,
+                                vertical: 24,
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                spacing: 16,
+                                children: _content(context, state, cubit),
+                              ),
                             ),
                           ),
-                        ),
                         if (state.phase == ForgePhase.preview &&
                             state.preview?.backPicker != null)
                           Positioned(
@@ -624,14 +706,15 @@ class _ForgePageState extends State<ForgePage> {
         focusNode: _decklistFocus,
         onChanged: cubit.pasteText,
       ),
-      SettingsRow(
-        settings: state.settings,
-        engine: state.engine,
-        settingsOpen: state.settingsOpen,
-        onScale: cubit.setScale,
-        onModel: cubit.setModel,
-        onSettings: cubit.openSettings,
-      ),
+      if (!widget.isWeb)
+        SettingsRow(
+          settings: state.settings,
+          engine: state.engine,
+          settingsOpen: state.settingsOpen,
+          onScale: cubit.setScale,
+          onModel: cubit.setModel,
+          onSettings: cubit.openSettings,
+        ),
       if (!widget.isWeb)
         EngineIndicator(
           status: state.engine,

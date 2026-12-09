@@ -46,6 +46,13 @@ abstract final class ForgeIcons {
   static const IconData pencil = Icons.edit_outlined;
   static const IconData refresh = Icons.refresh;
   static const IconData merge = Icons.call_merge;
+
+  // FT-089 : accueil web.
+  static const IconData sparkles = Icons.auto_awesome_outlined;
+  static const IconData scissors = Icons.content_cut;
+  static const IconData shield = Icons.shield_outlined;
+  static const IconData languages = Icons.translate;
+  static const IconData file = Icons.insert_drive_file_outlined;
 }
 
 /// Arc « loader » de la maquette (3/4 de cercle, trait 1.5), en rotation.

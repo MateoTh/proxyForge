@@ -232,9 +232,9 @@ void main() {
         'Kambal, Profiteering Mayor',
         'Invasion of Tolvada',
       ]);
-      // 10 URL distinctes : 8 cartes, plus le verso de Tolvada, Plains en
-      // double sur la planche.
-      expect(all.map((c) => c.image).toSet(), hasLength(10));
+      // 9 URL distinctes : 8 cartes, plus le verso de Tolvada (Plains est
+      // en double sur la planche).
+      expect(all.map((c) => c.image).toSet(), hasLength(9));
     });
 
     test('Copy - Mentions and hero', () {

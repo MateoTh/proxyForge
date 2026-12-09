@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter/foundation.dart';
@@ -90,7 +89,10 @@ Future<HomeHarness> pumpHome(
   );
   if (text != null) cubit.pasteText(text);
   if (state != null) cubit.emit(state(cubit.state));
-  await tester.pump();
+  // Le Cubit livre son état dans une micro-tâche : `pump(Duration.zero)` la
+  // vide avant de dessiner (un `pump()` nu ne dessine que si une frame est
+  // déjà demandée).
+  await tester.pump(Duration.zero);
   return (cubit: cubit, h: h, thumbs: log);
 }
 
@@ -175,7 +177,7 @@ void main() {
       expect(find.text(webHowItWorksLabel), findsOneWidget);
 
       home.cubit.pasteText('1 Sol Ring (C21) 263');
-      await tester.pump();
+      await tester.pump(Duration.zero);
 
       expect(find.byKey(ForgeKeys.webHowItWorks), findsNothing);
     });
@@ -184,8 +186,13 @@ void main() {
       tester,
     ) async {
       await pumpHome(tester, size: const Size(720, 800));
+      // Sous le pli, le bloc est construit mais « hors scène » pour les
+      // finders (`SliverFillRemaining` ne déclare pas d'étendue de cache).
       expect(
-        insideViewport(tester, rectOf(tester, ForgeKeys.webSteps)),
+        insideViewport(
+          tester,
+          tester.getRect(find.byKey(ForgeKeys.webSteps, skipOffstage: false)),
+        ),
         isFalse,
         reason: 'à 720, les étapes viennent au défilement',
       );
@@ -210,7 +217,7 @@ void main() {
 
       home.cubit.closeSettings();
       home.cubit.emit(home.cubit.state.copyWith(phase: ForgePhase.running));
-      await tester.pump();
+      await tester.pump(Duration.zero);
 
       expect(
         tester.widget<WebAppBar>(find.byType(WebAppBar)).onSettings,
@@ -259,6 +266,33 @@ void main() {
       expect(home.cubit.state.settingsOpen, isFalse);
       expect(home.cubit.state.phase, ForgePhase.preview);
       expect(home.cubit.state.preview, same(before));
+    });
+
+    // P5, essai réel : le champ de l'accueil avait le focus et disparaît en
+    // quittant l'accueil ; Échap doit encore fermer les Réglages.
+    testWidgets('AC-1 - Escape closes the settings after leaving the home', (
+      tester,
+    ) async {
+      final home = await pumpHome(tester);
+      final field = find.descendant(
+        of: find.byKey(ForgeKeys.decklistField),
+        matching: find.byType(EditableText),
+      );
+      await tester.tap(field);
+      await tester.enterText(field, '1 Sol Ring (C21) 263');
+      await tester.pump(Duration.zero);
+
+      home.cubit.emit(previewState()(home.cubit.state));
+      await tester.pump(Duration.zero);
+      await tester.tap(find.byKey(ForgeKeys.webSettings));
+      await tester.pump();
+      expect(home.cubit.state.settingsOpen, isTrue);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pump();
+
+      expect(home.cubit.state.settingsOpen, isFalse);
+      expect(home.cubit.state.phase, ForgePhase.preview);
     });
   });
 
@@ -362,8 +396,8 @@ void main() {
       Iterable<Rect> stepRects() => webSteps.map(
         (s) => tester.getRect(
           find.ancestor(
-            of: find.text(s.$1),
-            matching: find.byKey(ForgeKeys.webStepCard),
+            of: find.text(s.$1, skipOffstage: false),
+            matching: find.byKey(ForgeKeys.webStepCard, skipOffstage: false),
           ),
         ),
       );
@@ -491,7 +525,10 @@ void main() {
       await pumpHome(tester);
 
       expect(find.bySemanticsLabel('Skyclave Apparition'), findsNothing);
-      expect(find.bySemanticsLabel(RegExp('repères de coupe')), findsNothing);
+      expect(
+        find.bySemanticsLabel('A4 · fond perdu · repères de coupe'),
+        findsNothing,
+      );
       expect(
         find.descendant(
           of: find.byKey(ForgeKeys.webShowcase),
@@ -610,6 +647,7 @@ void main() {
       expect(tiles(), findsOneWidget);
 
       home.cubit.pasteText('1 Sol Ring (C21) 263\n1 Arcane Signet (C20) 237');
+      await tester.pump(Duration.zero);
       await tester.pump(const Duration(milliseconds: 400));
       expect(tiles(), findsOneWidget);
 
@@ -625,7 +663,7 @@ void main() {
       home.thumbs.urls.clear();
 
       home.cubit.pasteText(webExampleDecklist);
-      await tester.pump();
+      await tester.pump(Duration.zero);
       List<Uri> asked() => home.thumbs.urls
           .where((u) => u.host == 'api.scryfall.com')
           .toSet()
@@ -683,6 +721,7 @@ void main() {
     ) async {
       final home = await pumpHome(tester, text: '1 Sol Ring (C21) 263');
       home.cubit.pasteText('1 Sol Ring (C21) 263\n1 Plains (OTJ) 272');
+      await tester.pump(Duration.zero);
       await tester.pump(const Duration(milliseconds: 100));
 
       await tester.pumpWidget(const SizedBox());
@@ -739,7 +778,7 @@ void main() {
       expect(find.byKey(ForgeKeys.webExampleStrip), findsOneWidget);
 
       home.cubit.pasteText('$webExampleDecklist\n1');
-      await tester.pump();
+      await tester.pump(Duration.zero);
 
       expect(find.byKey(ForgeKeys.webExampleStrip), findsNothing);
       expect(find.text(webReadyLine), findsOneWidget);

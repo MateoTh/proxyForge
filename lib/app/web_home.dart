@@ -16,7 +16,7 @@ Widget webHome(VirtualFiles files) {
   return WebLayoutSwitch(
     wide: DroppedFileScope(
       resolve: webDropResolver(files),
-      child: ForgePage(thumbnailImage: thumbnail),
+      child: ForgePage(isWeb: true, thumbnailImage: thumbnail),
     ),
     narrow: MobileForgePage(
       thumbnailImage: thumbnail,

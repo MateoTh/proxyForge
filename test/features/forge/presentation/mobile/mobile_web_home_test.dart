@@ -47,7 +47,7 @@ void main() {
     );
     if (text != null) cubit.pasteText(text);
     if (state != null) cubit.emit(state(cubit.state));
-    await tester.pump();
+    await tester.pump(Duration.zero);
     return (cubit: cubit, thumbs: thumbs);
   }
 
@@ -204,7 +204,7 @@ void main() {
         ),
       );
 
-      expect(find.byKey(MobileKeys.retryButton), findsOneWidget);
+      expect(find.byKey(MobileKeys.editButton), findsOneWidget);
       expect(find.byKey(MobileKeys.webHero), findsNothing);
       expect(find.byKey(MobileKeys.webTryExample), findsNothing);
       expect(find.byKey(MobileKeys.webHowRow), findsNothing);

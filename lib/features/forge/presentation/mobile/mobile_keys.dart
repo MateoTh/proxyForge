@@ -136,4 +136,17 @@ abstract final class MobileKeys {
   static Key tokenCheck(CardKey key) => Key('mobile.token.${key.value}.check');
   static Key tokenPlus(CardKey key) => Key('mobile.token.${key.value}.plus');
   static Key tokenMinus(CardKey key) => Key('mobile.token.${key.value}.minus');
+
+  // FT-089 : accueil sur le web étroit.
+  static const webHero = Key('mobile.web.hero');
+  static const webHeroTitle = Key('mobile.web.heroTitle');
+  static const webTryExample = Key('mobile.web.tryExample');
+  static const webExampleStrip = Key('mobile.web.exampleStrip');
+  static const webClearExample = Key('mobile.web.clearExample');
+  static const webHowRow = Key('mobile.web.howRow');
+  static const webHowSheet = Key('mobile.web.howSheet');
+  static const webHowSheetTry = Key('mobile.web.howSheetTry');
+  static const webThumbs = Key('mobile.web.thumbs');
+  static const webCountLine = Key('mobile.web.countLine');
+  static const webMention = Key('mobile.web.mention');
 }

@@ -81,6 +81,7 @@ class MobileSecondaryButton extends StatelessWidget {
     this.height = 44,
     this.horizontalPadding = 14,
     this.radius = 10,
+    this.fontSize = 14,
   });
 
   final String label;
@@ -91,6 +92,9 @@ class MobileSecondaryButton extends StatelessWidget {
 
   /// 10 (carte d'erreur, bandeau) ; 12 dans le pied de Terminé (maquette).
   final double radius;
+
+  /// FT-089 : 15 sur le pied de l'accueil web.
+  final double fontSize;
 
   @override
   Widget build(BuildContext context) {
@@ -109,7 +113,7 @@ class MobileSecondaryButton extends StatelessWidget {
             BorderSide(color: s.contains(WidgetState.disabled) ? c.hl : c.bd),
       ),
       textStyle: WidgetStateProperty.all(
-        ForgeText.ui(14, color: c.fg1, weight: FontWeight.w500),
+        ForgeText.ui(fontSize, color: c.fg1, weight: FontWeight.w500),
       ),
       padding: WidgetStateProperty.all(
         EdgeInsets.symmetric(horizontal: horizontalPadding),
@@ -122,18 +126,20 @@ class MobileSecondaryButton extends StatelessWidget {
       iconSize: WidgetStateProperty.all(18),
     );
     final icon = this.icon;
+    // FT-089 : sur une ligne (`nowrap` de la maquette), réduit au besoin dans
+    // un demi-pied.
+    final text = FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(label, maxLines: 1, softWrap: false),
+    );
     if (icon == null) {
-      return OutlinedButton(
-        style: style,
-        onPressed: onPressed,
-        child: Text(label),
-      );
+      return OutlinedButton(style: style, onPressed: onPressed, child: text);
     }
     return OutlinedButton.icon(
       style: style,
       onPressed: onPressed,
       icon: Icon(icon),
-      label: Text(label),
+      label: text,
     );
   }
 }

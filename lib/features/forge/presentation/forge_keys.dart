@@ -137,4 +137,22 @@ abstract final class ForgeKeys {
   static Key tokenImage(String tile) => Key('forge.token.$tile.image');
   static Key tokenFlip(String tile) => Key('forge.token.$tile.flip');
   static Key backChoice(CardKey key) => Key('forge.backPicker.${key.value}');
+
+  // FT-089 : accueil web.
+  static const webAppBar = Key('forge.web.appBar');
+  static const webSettings = Key('forge.web.settings');
+  static const webHowItWorks = Key('forge.web.howItWorks');
+  static const webDropTarget = Key('forge.web.dropTarget');
+  static const webTryExample = Key('forge.web.tryExample');
+  static const webChooseFile = Key('forge.web.chooseFile');
+  static const webExampleStrip = Key('forge.web.exampleStrip');
+  static const webClearExample = Key('forge.web.clearExample');
+  static const webCountLine = Key('forge.web.countLine');
+  static const webShowcase = Key('forge.web.showcase');
+  static const webYourCards = Key('forge.web.yourCards');
+  static const webSeeAll = Key('forge.web.seeAll');
+  static const webSteps = Key('forge.web.steps');
+  static const webStepCard = Key('forge.web.stepCard');
+  static const webStepTrail = Key('forge.web.stepTrail');
+  static const webMention = Key('forge.web.mention');
 }
