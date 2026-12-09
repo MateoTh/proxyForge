@@ -12,7 +12,7 @@ updated: 2026-12-09
 started: 2026-12-09
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P5
+phase: P6
 ---
 
 # FT-089 : Web — un accueil engageant autour de la decklist, et un écran de chargement
@@ -556,7 +556,7 @@ la visite. Sans réseau, les tuiles gardent leur fond dessiné avec le nom.
 
 ## Critères d'acceptation
 
-- [ ] **AC-1 — Barre de l'app web.**
+- [x] **AC-1 — Barre de l'app web.**
   - Sur le web au-dessus de 720 px, `ForgePage` affiche `WebAppBar` à la
     place de `BrandBar`, **dans toutes les phases**.
   - « Comment ça marche » ne s'affiche qu'en phase idle, sans decklist. Il
@@ -567,7 +567,7 @@ la visite. Sans réseau, les tuiles gardent leur fond dessiné avec le nom.
     phase intacte.
   - Sur le desktop natif, `BrandBar` est inchangée.
 
-- [ ] **AC-2 — Accueil ordinateur, première visite (A1).**
+- [x] **AC-2 — Accueil ordinateur, première visite (A1).**
   - En phase idle sans decklist, `ForgePage(isWeb: true)` affiche, dans
     l'ordre du contrat :
     - le titre et la phrase ;
@@ -588,7 +588,7 @@ la visite. Sans réseau, les tuiles gardent leur fond dessiné avec le nom.
     police de test.
   - Le premier caractère tapé garde le focus dans le champ.
 
-- [ ] **AC-3 — Vitrine.**
+- [x] **AC-3 — Vitrine.**
   - Ses neuf images de la planche, ses trois cartes de l'éventail et les deux
     faces de Tolvada sont demandées au `ThumbnailImage` injecté, aux URL fixes
     du contrat.
@@ -600,7 +600,7 @@ la visite. Sans réseau, les tuiles gardent leur fond dessiné avec le nom.
   - Sans les animations, aucun `Ticker` n'est actif : un `pumpAndSettle` se
     termine.
 
-- [ ] **AC-4 — Accueil ordinateur, decklist collée (A3).**
+- [x] **AC-4 — Accueil ordinateur, decklist collée (A3).**
   - Avec une decklist, l'accroche se replie en « Votre decklist » avec la
     ligne « prête — … ».
   - La carte prend sa bordure `pr` et son champ de 230.
@@ -624,7 +624,7 @@ la visite. Sans réseau, les tuiles gardent leur fond dessiné avec le nom.
     sont annulées au `dispose`.
   - Le fil d'étapes remplace les grandes étapes. La mention reste.
 
-- [ ] **AC-5 — Exemple (A4).**
+- [x] **AC-5 — Exemple (A4).**
   - « Essayer avec un exemple » appelle `pasteText(webExampleDecklist)`.
   - Le bandeau « Exemple chargé » s'affiche si et seulement si le texte vaut
     exactement l'exemple. La ligne devient alors « exemple — prêt à
@@ -636,7 +636,7 @@ la visite. Sans réseau, les tuiles gardent leur fond dessiné avec le nom.
   - Le compte de la mosaïque est « 25 cartes · 3 pages A4 » avec les réglages
     web par défaut (A4, fond perdu 1 mm : 3 × 3, 9 cartes par feuille).
 
-- [ ] **AC-6 — Formats et URL (fonctions pures).** Dans `web_formats.dart` :
+- [x] **AC-6 — Formats et URL (fonctions pures).** Dans `web_formats.dart` :
   - `webCountLine(DecklistParseResult)` :
     - « *L* ligne(s), *C* carte(s) reconnue(s) », où *L* est le nombre
       d'entrées et *C* la somme des quantités, avec singulier et pluriel ;
@@ -661,7 +661,7 @@ la visite. Sans réseau, les tuiles gardent leur fond dessiné avec le nom.
     - avec les quantités additionnées et le nom de la première ligne ;
     - recto seul pour une paire.
 
-- [ ] **AC-7 — Accueil téléphone (A2, A2b, A3 · tél., A4 · tél.).**
+- [x] **AC-7 — Accueil téléphone (A2, A2b, A3 · tél., A4 · tél.).**
   - `MobileHomeScreen(isWeb: true)` reçoit le `thumbnailImage` de
     `MobileForgePage`.
   - Sans decklist, il affiche le décor `--hero` (trois cartes, exclu de
@@ -685,7 +685,7 @@ la visite. Sans réseau, les tuiles gardent leur fond dessiné avec le nom.
   - À 390 × 844, le champ tient entier dans l'écran, vide et rempli, avec les
     polices embarquées.
 
-- [ ] **AC-8 — Écran de chargement.**
+- [x] **AC-8 — Écran de chargement.**
   - `web/index.html` contient `#pf-boot`, avec le logo SVG inline, le nom, le
     message figé et la barre. On y trouve les styles clair et sombre, la
     règle `prefers-reduced-motion` et `lang="fr"`.
@@ -699,13 +699,13 @@ la visite. Sans réseau, les tuiles gardent leur fond dessiné avec le nom.
   - `flutter build web` produit un `index.html` et un `flutter_bootstrap.js`
     qui les contiennent, jetons remplacés.
 
-- [ ] **AC-9 — Erreur bloquante, ordinateur.**
+- [x] **AC-9 — Erreur bloquante, ordinateur.**
   - En phase `failed`, sur le web, on garde l'écran d'erreur actuel : zone de
     dépôt compacte, champ, `ErrorCard` et « Forger ».
   - La rangée `SettingsRow` et `EngineIndicator` n'y sont pas. On atteint les
     Réglages par la barre.
 
-- [ ] **AC-10 — Zéro régression.**
+- [x] **AC-10 — Zéro régression.**
   - `dart format --set-exit-if-changed .` propre, `flutter analyze` sans
     nouvel avertissement, `flutter test` vert.
   - `flutter build web --release --no-web-resources-cdn` et
@@ -722,7 +722,7 @@ la visite. Sans réseau, les tuiles gardent leur fond dessiné avec le nom.
       FT-088 qui montent `ForgePage(isWeb: true)` en idle ;
     - tout autre test que la suite révèle.
 
-- [ ] **AC-11 — Essai réel.** Build release servi en local, dans le panneau
+- [x] **AC-11 — Essai réel.** Build release servi en local, dans le panneau
   navigateur.
   1. À 1280 × 800, en clair puis en sombre : A1 conforme à la maquette, avec
      la planche qui monte et Tolvada qui se retourne. La carte decklist et le
@@ -1384,23 +1384,26 @@ Notes pour P3 :
 
 - [x] `dart format --set-exit-if-changed .` : 445 fichiers, 0 changé
 - [x] `flutter analyze` : 124 infos, toutes `deprecated_member_use` du SDK
-- [x] `flutter test` : +1483, 1 échec : « AC-7 - Kill » (`process_upscale_runner_test`), test instable connu (voir FT-088), fichier et SUT intouchés ; vert relancé seul
+- [x] `flutter test` : +1487 (QA, `e4c2f95`), 1 échec : « AC-7 - Kill » (`process_upscale_runner_test`), test instable connu (voir FT-088), fichier et SUT intouchés ; vert relancé seul
 - [x] `flutter build web --release --no-web-resources-cdn` (jetons de `flutter_bootstrap.js` remplacés, `#pf-boot` dans `index.html`) et `flutter build macos` : OK
 - [x] Design canonique figé : `refs/web-accueil/maquette/proxyforge-web.dc.html`
-- [ ] Essai réel (AC-11) — essai P5 fait dans le navigateur intégré (build release servi en local, images réelles de Scryfall) :
-  - 1280 × 800 : A1 conforme (vitrine avec planche, repères, éventail, Tolvada qui se retourne) ; exemple → A4 (bandeau, « 8 lignes, 25 cartes reconnues », mosaïque des 8 impressions, fil d'étapes) ; frappe dans le champ vide : l'accroche se replie, le focus reste ; Aperçu puis Réglages par la barre, Échap les ferme, l'Aperçu reste intact ; thème sombre conforme ;
-  - 720 × 800 : une colonne, carte decklist entière dans la fenêtre ;
-  - 390 × 844 : A2 (décor, accroche, exemple, « Comment ça marche ») ; feuille A2b et son bouton qui charge l'exemple ; A4 téléphone (bandeau, compte, 5 vignettes, pied côte à côte) ;
-  - écran de chargement affiché seul (sans Flutter) en sombre : logo, nom, message, barre ;
-  - reste pour la QA : un vrai navigateur de bureau et un vrai téléphone, la page publiée, un échec de démarrage
+- [x] Essai réel (AC-11), navigateur intégré, build release servi en local, images réelles de Scryfall :
+  - P5 : essais 1 (A1 clair et sombre, planche, Tolvada), 2 (720 × 800), 5 (390 × 844 : A2, feuille A2b, exemple, A4 · tél.) ; frappe dans le champ vide, focus gardé ; Échap après l'accueil quitté ;
+  - QA, essai 3 : exemple → « Tout voir » ouvre l'Aperçu (8 cartes, 3 jetons) ; Réglages ouverts puis fermés par ✕, l'Aperçu intact ; « Retour » → A4 ; « Effacer » → A1 ;
+  - QA, essai 4 : `deck-test.txt` saisi dans le champ → « 83 lignes, 100 cartes reconnues », « 100 cartes · 12 pages A4 », mosaïque chargée ; « Forger » → En cours (Réglages grisés) → Terminé `decklist.pdf`, 16 feuilles (écart avec l'estimation : dette « pages » consignée) ;
+  - QA, essai 6 : chargement sur une URL neuve, échantillonné toutes les 10 ms : écran de chargement seul (19 ms), avec la vue Flutter vide et transparente (130 ms), puis l'app seule au premier rendu (1 349 ms) ; jamais ni l'un ni l'autre ;
+  - QA, essai 7 : 164 requêtes, uniquement `localhost`, `api.scryfall.com` (20) et `cards.scryfall.io` (130), toutes en 200, aucune 429 ; console sans erreur. Mosaïque : environ 130 ms entre deux requêtes, un écart de 64 ms (gigue de frame, avant le correctif de cadence) ;
+  - QA, démarrage en échec (`main.dart.js` absent) : message « proxyforge n'a pas pu démarrer dans ce navigateur… », barre arrêtée (après le correctif `e4c2f95` ; avant, l'écran restait indéfiniment) ;
+  - QA, Tolvada : The Broken Sky visible dès le premier cycle (après le correctif) ;
+  - hors AC, conseillé après publication : un vrai téléphone et la page publiée
 - [ ] `agents/architecture/overview.md` (section Web, table des chantiers) et README
-- [ ] QA exécutée
+- [x] QA exécutée (GO, `e4c2f95`)
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-12-09 | **GO** — 11/11 AC | Aucun restant. Relecture indépendante : 1 bloquant (libellé sur une ligne appliqué aux boutons mobiles natifs) et 5 à corriger (reprise du focus aussi en natif, verso de Tolvada, reflet de la mosaïque, cadence après modification, tests trop faibles), corrigés ; essai : écran de chargement figé si `main.dart.js` manque, corrigé. Non traités, mineurs : montée de 900 ms et bordure `pr` / champ de 230 non assertés ; 5ᵉ vignette coupée à 360 px (dette) | `e4c2f95` |
 
 ## Hors scope
 
