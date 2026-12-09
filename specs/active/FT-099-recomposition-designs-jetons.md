@@ -11,7 +11,7 @@ created: 2026-12-09
 updated: 2026-12-09
 started: 2026-12-09
 sdd_pipeline: proxyforge-sdd
-phase: P3
+phase: P5
 ---
 
 # FT-099 — Recomposition Forge, lot 5b : designs perso et jetons
@@ -40,6 +40,9 @@ Sombre et clair pour chacun.
   avec ou sans designs (M1 dessine 112 × 156).
 - Zoom du cadrage (M2) : « **Curseur seul** » — plus de « − 100 % + » ni
   d'« Ajuster ».
+- Compteur des jetons (J1, J2) : « **Sous l'image, zones 28 × 36** » — le
+  dessin de la maquette (cases de 22), zones de clic invisibles de 28 × 36
+  autour de − et + (FT-029 tient).
 
 ## Hiérarchie des sources
 
@@ -268,6 +271,16 @@ clés `missingDesignBar`, `missingDesignImport`, `missingDesignKeep`,
 
 | Date | Écart | Raison |
 |---|---|---|
+| 2026-12-09 | Méta du panneau bornée à 240 (ellipse) | « 2 designs · 4 impressions » poussait le compteur hors de l'en-tête avec la police de test ; rien ne change en rendu réel |
+| 2026-12-09 | Cadrage : colonne droite défilante si besoin ; verso sans image en 244 × 322 | la colonne de 376 de haut (500 − en-tête − pied) ne tenait pas l'ancien encart 278 × 380 |
+| 2026-12-09 | Image manquante : la carte vide, sans la vignette Scryfall | M5 ; l'impression gardée reste nommée par « Garder CODE » |
+| 2026-12-09 | Tuile de jeton : légende posée à plat (nom, ligne de code, lien), hauteur 80 ; zones − et + au-dessus du lien | décision Matéo (FT-029) : les zones de 36 débordent de la ligne de 22 sans agrandir la tuile |
+| 2026-12-09 | Paire retournée : le nom suit (« Soldier / Treasure »), les codes restent recto / verso | FT-025 (« codes inchangés »), règle 2 |
+| 2026-12-09 | Mes designs : le `Dialog` est posé par `show()`, le widget fait 700 × 500 ; feuille mobile inchangée | la feuille mobile (lot 7) garde son contenu |
+| 2026-12-09 | `design_tiles.dart` et `design_dialogs.dart` hors de `_recomposed` | ils portent encore les classes du mobile (`ImportDesignTile`, `DesignTile`, `PersoLabel`, feuille Mes designs) en 13 / 11 ; les nouvelles classes desktop n'utilisent que `ForgeSize` |
+| 2026-12-09 | Web large : bande, jetons et « Au dos de » recomposés aussi | widgets partagés (comme FT-098) ; le pied web garde « Forger utilisera … » et n'a pas la barre |
+| 2026-12-09 | Tests resynchronisés : `designs_widgets_test` (image manquante, cadrage, Mes designs à icônes), `forge_page_test` (paire « A / B », « détectés · à imprimer », compteur sous l'image et sous le pli, « Au dos de » sans compteur) ; garde-fous : `token_section` en liste A, trois fichiers dans `_recomposed` | copy et mise en page figées par la spec |
+| 2026-12-09 | Banc de test FT-099 : `pump` au lieu de `pumpAndSettle` (squelettes animés), repli `CropFrame` pour mocktail, retour à 100 % testé depuis un cadre zoomé | l'état du mock ne bouge pas |
 
 ## Validation finale / preuves
 

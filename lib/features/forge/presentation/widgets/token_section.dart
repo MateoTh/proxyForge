@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../domain/models/card_language.dart';
-
 import '../../domain/models/deck_entry.dart';
 import '../../domain/models/related_part.dart';
 import '../../domain/token_pairer.dart';
@@ -12,8 +10,8 @@ import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
 import '../theme/forge_radius.dart';
 import '../theme/forge_text.dart';
-import 'card_tile.dart' show DfcBadge, ModifiedDot, ThumbnailImage;
-import 'forge_checkbox.dart';
+import 'card_tile.dart' show DfcBadge, ModifiedDot, QtyBadge, ThumbnailImage;
+import 'forge_chip.dart';
 import 'forge_segmented.dart';
 import 'preview_grid.dart';
 import 'skeleton.dart';
@@ -45,83 +43,132 @@ class TokenSection extends StatelessWidget {
   final void Function(CardKey front) onBackAction;
   final void Function(CardKey key) onOpen;
 
-  /// Hauteur du texte sous l'image : jusqu'à quatre lignes + le débord de la
-  /// vignette verso.
-  static const double captionHeight = 100;
+  /// Hauteur du texte sous l'image (FT-099) : nom, ligne de code avec le
+  /// compteur, lien d'action, et le débord de la vignette verso.
+  static const double captionHeight = 80;
 
   @override
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
-    return Container(
-      padding: const EdgeInsets.only(top: 12),
-      decoration: BoxDecoration(
-        border: Border(top: BorderSide(color: c.bd)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 8,
-        children: [_header(context), _grid(context)],
-      ),
+    return Column(
+      key: ForgeKeys.tokenSection,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _header(context),
+        const SizedBox(height: 10),
+        _grid(context),
+        // FT-099 (J1) : l'aide, hors détection.
+        if (!preview.tokensLoading)
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: Text.rich(
+              key: ForgeKeys.tokenHint,
+              TextSpan(
+                style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
+                children: [
+                  const TextSpan(text: tokenHintLead),
+                  TextSpan(
+                    text: tokenHintSection,
+                    style: ForgeText.mono(ForgeSize.caption, color: c.fg3),
+                  ),
+                  const TextSpan(text: tokenHintMiddle),
+                  TextSpan(
+                    text: tokenHintExample,
+                    style: ForgeText.mono(ForgeSize.caption, color: c.fg3),
+                  ),
+                  const TextSpan(text: tokenHintTail),
+                ],
+              ),
+            ),
+          ),
+      ],
     );
   }
 
   Widget _header(BuildContext context) {
     final c = ForgeColors.of(context);
     final duplex = preview.tokenDuplex;
-    return SizedBox(
+    final meta = duplex
+        ? tokenSectionMeta(
+            tokens: preview.tokenCount,
+            pairs: preview.tokenPairCount,
+            duplex: true,
+          )
+        : tokenDetectedMeta(
+            preview.tokens.length,
+            preview.tokens.where((t) => t.enabled).length,
+          );
+    final metaStyle = ForgeText.ui(ForgeSize.body, color: c.fg3);
+    // FT-099 (J1, J3) : filet haut `bd`, 36 de haut ; en détection, ni
+    // segmenté ni liens.
+    return Container(
       height: 36,
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: c.bd)),
+      ),
       child: Row(
         spacing: 12,
         children: [
           Text(
             tokenSectionTitle,
             style: ForgeText.ui(
-              14,
+              ForgeSize.body,
               color: c.fg1,
               weight: FontWeight.w700,
-            ).copyWith(letterSpacing: -.14),
+            ),
           ),
-          Flexible(
-            child: preview.tokensLoading
-                ? Text(
-                    tokenDetecting,
-                    overflow: TextOverflow.ellipsis,
-                    style: ForgeText.ui(13, color: c.fg3),
-                  )
-                : _Meta(
-                    tokens: preview.tokenCount,
-                    pairs: preview.tokenPairCount,
-                    duplex: duplex,
+          if (preview.tokensLoading)
+            Flexible(
+              child: Row(
+                spacing: 8,
+                children: [
+                  SpinningLoader(size: 14, color: c.fg3),
+                  Flexible(
+                    child: Text(
+                      tokenDetecting,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: metaStyle,
+                    ),
                   ),
-          ),
-          // FT-079 : Scryfall n'a pas de jetons traduits.
-          if (preview.preferredLanguage != CardLanguage.en)
-            Text(tokensInEnglish, style: ForgeText.ui(13, color: c.fg3)),
-          const Spacer(),
-          ForgeSegmented<TokenMode>(
-            values: TokenMode.values,
-            selected: duplex ? TokenMode.duplex : TokenMode.single,
-            label: tokenModeLabel,
-            height: 28,
-            onChanged: (m) => onMode(m == TokenMode.duplex),
-          ),
-          _Link(
-            key: ForgeKeys.tokenCheckAll,
-            label: tokenCheckAllLabel,
-            onTap: () => onCheckAll(true),
-          ),
-          Text('·', style: ForgeText.ui(13, color: c.fg4)),
-          _Link(
-            key: ForgeKeys.tokenUncheckAll,
-            label: tokenUncheckAllLabel,
-            onTap: () => onCheckAll(false),
-          ),
+                ],
+              ),
+            )
+          else ...[
+            Flexible(
+              child: Text(
+                meta,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: metaStyle,
+              ),
+            ),
+            const Spacer(),
+            ForgeSegmented<TokenMode>(
+              values: TokenMode.values,
+              selected: duplex ? TokenMode.duplex : TokenMode.single,
+              label: tokenModeLabel,
+              height: 28,
+              onChanged: (m) => onMode(m == TokenMode.duplex),
+            ),
+            _Link(
+              key: ForgeKeys.tokenCheckAll,
+              label: tokenCheckAllLabel,
+              onTap: () => onCheckAll(true),
+            ),
+            _Link(
+              key: ForgeKeys.tokenUncheckAll,
+              label: tokenUncheckAllLabel,
+              onTap: () => onCheckAll(false),
+            ),
+          ],
         ],
       ),
     );
   }
 
   Widget _grid(BuildContext context) {
+    final open = preview.open;
     final tiles = <Widget>[
       for (final pairing in preview.tokenPairings)
         if (preview.cardFor(pairing.front) case final front?)
@@ -133,6 +180,8 @@ class TokenSection extends StatelessWidget {
             back: pairing.back == null ? null : preview.cardFor(pairing.back!),
             qty: pairing.qty,
             enabled: true,
+            open:
+                open != null && (open == pairing.front || open == pairing.back),
             kind: preview.tokenFor(pairing.front)?.kind ?? CardKind.token,
             duplex: preview.tokenDuplex,
             thumbnailImage: thumbnailImage,
@@ -148,6 +197,7 @@ class TokenSection extends StatelessWidget {
             front: t.card,
             qty: t.card.qty,
             enabled: false,
+            open: open == t.key,
             kind: t.kind,
             duplex: preview.tokenDuplex,
             thumbnailImage: thumbnailImage,
@@ -186,45 +236,6 @@ class TokenSection extends StatelessWidget {
   }
 }
 
-/// `6 jetons · 3 cartes recto-verso`, nombres en mono 12.
-class _Meta extends StatelessWidget {
-  const _Meta({
-    required this.tokens,
-    required this.pairs,
-    required this.duplex,
-  });
-
-  final int tokens;
-  final int pairs;
-  final bool duplex;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = ForgeColors.of(context);
-    final ui = ForgeText.ui(13, color: c.fg3);
-    final mono = ForgeText.mono(12, color: c.fg3);
-    final showPairs = duplex && pairs > 0;
-    return Text.rich(
-      TextSpan(
-        style: ui,
-        children: [
-          TextSpan(text: '$tokens', style: mono),
-          TextSpan(text: tokens == 1 ? ' jeton' : ' jetons'),
-          if (showPairs) ...[
-            const TextSpan(text: ' · '),
-            TextSpan(text: '$pairs', style: mono),
-            TextSpan(
-              text: pairs == 1 ? ' carte recto-verso' : ' cartes recto-verso',
-            ),
-          ],
-        ],
-      ),
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-    );
-  }
-}
-
 class _Link extends StatelessWidget {
   const _Link({super.key, required this.label, required this.onTap});
 
@@ -240,7 +251,7 @@ class _Link extends StatelessWidget {
         onTap: onTap,
         child: Text(
           label,
-          style: ForgeText.ui(13, color: c.fg1).copyWith(
+          style: ForgeText.ui(ForgeSize.body, color: c.fg1).copyWith(
             decoration: TextDecoration.underline,
             decorationColor: c.fg1,
           ),
@@ -250,11 +261,11 @@ class _Link extends StatelessWidget {
   }
 }
 
-/// Tuile d'une carte de jetons : recto (et vignette verso pour une paire),
-/// case à cocher, compteur de cartes, nature, codes, action sur le dos.
-/// FT-025 : un clic sur la vignette **retourne** la carte (le dos passe en
-/// grand) ; le clic sur la grande image ouvre les impressions de la face
-/// affichée.
+/// Tuile d'une carte de jetons (FT-099, J1, J2, J4) : recto (et vignette
+/// verso pour une paire), case `ink` / `paper`, `×n`, nom, ligne de code avec
+/// le compteur, action sur le dos. FT-025 : un clic sur la vignette
+/// **retourne** la carte ; le clic sur la grande image ouvre les impressions
+/// de la face affichée.
 class TokenTile extends StatefulWidget {
   const TokenTile({
     super.key,
@@ -262,6 +273,7 @@ class TokenTile extends StatefulWidget {
     this.back,
     required this.qty,
     required this.enabled,
+    this.open = false,
     required this.kind,
     required this.duplex,
     required this.thumbnailImage,
@@ -275,6 +287,9 @@ class TokenTile extends StatefulWidget {
   final PreviewCard? back;
   final int qty;
   final bool enabled;
+
+  /// Le jeton ouvert (panneau des impressions) : filet orange.
+  final bool open;
   final CardKind kind;
   final bool duplex;
   final ThumbnailImage thumbnailImage;
@@ -319,6 +334,16 @@ class _TokenTileState extends State<TokenTile> {
     final flipped = _flipped && hasBack;
     final big = flipped ? w.back! : w.front;
     final small = flipped ? w.front : w.back;
+    final name = small == null ? big.name : tokenPairText(big.name, small.name);
+    // J4 : la vignette verso déborde de 8 sous l'image.
+    final top = small == null ? 0.0 : 6.0;
+    // FT-025 : les codes restent recto / verso quand la carte est retournée.
+    final codes = w.back == null
+        ? cardCode(w.front.set, w.front.number)
+        : tokenPairText(
+            cardCode(w.front.set, w.front.number),
+            cardCode(w.back!.set, w.back!.number),
+          );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -327,54 +352,60 @@ class _TokenTileState extends State<TokenTile> {
         Stack(
           clipBehavior: Clip.none,
           children: [
+            // FT-099 : pas de filet au repos ; jeton ouvert : filet 2 `pr`.
+            if (w.open)
+              Positioned(
+                left: -4,
+                top: -4,
+                right: -4,
+                bottom: -4,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    border: Border.all(color: c.pr, width: 2),
+                    borderRadius: BorderRadius.circular(ForgeRadius.card),
+                  ),
+                ),
+              ),
             MouseRegion(
               cursor: SystemMouseCursors.click,
               child: GestureDetector(
                 key: ForgeKeys.tokenImage(tile),
                 onTap: () => w.onOpen(big.key),
-                child: Container(
-                  // FT-091 : filet en avant-plan, la mise en page ne bouge pas.
-                  foregroundDecoration: BoxDecoration(
-                    border: Border.all(color: c.bd),
-                    borderRadius: BorderRadius.circular(ForgeRadius.card),
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(ForgeRadius.card),
-                    child: AspectRatio(
-                      aspectRatio: 63 / 88,
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          ColoredBox(color: c.sf2),
-                          _thumb(big, opacity),
-                          // FT-029 : cibles de clic élargies depuis les coins.
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(ForgeRadius.card),
+                  child: AspectRatio(
+                    aspectRatio: 63 / 88,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        ColoredBox(color: c.sf2),
+                        _thumb(big, opacity),
+                        if (w.enabled && w.qty > 1)
                           Positioned(
-                            top: 0,
-                            left: 0,
-                            child: _Checkbox(
-                              key: ForgeKeys.tokenCheckbox(tile),
-                              checked: w.enabled,
-                              onTap: w.onToggle,
+                            top: 6,
+                            right: 6,
+                            child: QtyBadge(
+                              key: ForgeKeys.tokenQty(tile),
+                              qty: w.qty,
                             ),
                           ),
-                          if (w.enabled)
-                            Positioned(
-                              top: 0,
-                              right: 0,
-                              child: _Counter(
-                                tile: tile,
-                                qty: w.qty,
-                                onQty: w.onQty,
-                              ),
-                            ),
-                          if (w.front.dfc)
-                            const Positioned(
-                              bottom: 6,
-                              left: 6,
-                              child: DfcBadge(),
-                            ),
-                        ],
-                      ),
+                        // FT-029 : cible élargie depuis le coin.
+                        Positioned(
+                          top: 0,
+                          left: 0,
+                          child: _Checkbox(
+                            key: ForgeKeys.tokenCheckbox(tile),
+                            checked: w.enabled,
+                            onTap: w.onToggle,
+                          ),
+                        ),
+                        if (w.front.dfc)
+                          const Positioned(
+                            bottom: 6,
+                            left: 6,
+                            child: DfcBadge(),
+                          ),
+                      ],
                     ),
                   ),
                 ),
@@ -402,7 +433,7 @@ class _TokenTileState extends State<TokenTile> {
                               borderRadius: BorderRadius.circular(
                                 ForgeRadius.card,
                               ),
-                              border: Border.all(color: c.sf, width: 2),
+                              border: Border.all(color: c.bg, width: 2),
                             ),
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(
@@ -421,14 +452,11 @@ class _TokenTileState extends State<TokenTile> {
                                           width: 22,
                                           height: 22,
                                           alignment: Alignment.center,
-                                          decoration: BoxDecoration(
-                                            color: c.sf,
-                                            border: Border.all(color: c.bd),
-                                          ),
+                                          color: c.paper,
                                           child: Icon(
                                             ForgeIcons.dfc,
                                             size: 13,
-                                            color: c.fg1,
+                                            color: c.ink,
                                           ),
                                         ),
                                       ),
@@ -445,84 +473,102 @@ class _TokenTileState extends State<TokenTile> {
               ),
           ],
         ),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 3,
-          children: [
-            Text(
-              big.name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: ForgeText.ui(
-                13,
-                color: w.enabled ? c.fg1 : c.fg3,
-                weight: FontWeight.w700,
-              ),
-            ),
-            if (small case final smallCard?)
-              Row(
-                spacing: 5,
-                children: [
-                  Icon(ForgeIcons.dfc, size: 13, color: c.fg4),
-                  Flexible(
-                    child: Text(
-                      smallCard.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: ForgeText.ui(13, color: c.fg3),
-                    ),
-                  ),
-                ],
-              ),
-            if (chip != null)
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                decoration: BoxDecoration(color: c.sf2),
+        // FT-099 : légende posée à plat (nom, ligne de code, lien) pour que
+        // les zones de clic du compteur (28 × 36, FT-029) débordent de la
+        // ligne de 22 sans agrandir la tuile.
+        SizedBox(
+          height: TokenSection.captionHeight - 6,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned(
+                top: top,
+                left: 0,
+                right: 0,
+                height: 20,
                 child: Text(
-                  chip,
-                  style: ForgeText.ui(
-                    11,
-                    color: c.fg1,
-                    weight: FontWeight.w700,
-                  ),
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: ForgeText.ui(ForgeSize.body, color: c.fg1),
                 ),
               ),
-            Row(
-              spacing: 6,
-              children: [
-                Flexible(
-                  child: Text(
-                    tokenCodes(
-                      w.front.set,
-                      w.front.number,
-                      w.back?.set,
-                      w.back?.number,
+              if (actionLabel != null)
+                Positioned(
+                  top: top + 46,
+                  left: 0,
+                  height: 22,
+                  child: MouseRegion(
+                    cursor: SystemMouseCursors.click,
+                    child: GestureDetector(
+                      key: ForgeKeys.tokenBackAction(tile),
+                      onTap: w.onBackAction,
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        widthFactor: 1,
+                        child: Text(
+                          actionLabel,
+                          style: ForgeText.ui(ForgeSize.body, color: c.fg1)
+                              .copyWith(
+                                decoration: TextDecoration.underline,
+                                decorationColor: c.fg1,
+                              ),
+                        ),
+                      ),
                     ),
+                  ),
+                ),
+              if (note != null)
+                Positioned(
+                  top: top + 48,
+                  left: 0,
+                  right: 0,
+                  child: Text(
+                    note,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: ForgeText.mono(12, color: c.fg3),
+                    style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
                   ),
                 ),
-                if (modified) const ModifiedDot(),
-              ],
-            ),
-            if (actionLabel != null)
-              MouseRegion(
-                cursor: SystemMouseCursors.click,
-                child: GestureDetector(
-                  key: ForgeKeys.tokenBackAction(tile),
-                  onTap: w.onBackAction,
-                  child: Text(
-                    actionLabel,
-                    style: ForgeText.ui(12, color: c.fg1).copyWith(
-                      decoration: TextDecoration.underline,
-                      decorationColor: c.fg1,
+              // Au-dessus : les zones de clic du compteur passent devant le lien.
+              Positioned(
+                top: top + 15,
+                left: 0,
+                right: 0,
+                height: _Stepper.hitHeight,
+                child: Row(
+                  spacing: 6,
+                  children: [
+                    Flexible(
+                      child: IgnorePointer(
+                        child: Text(
+                          codes,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: ForgeText.mono(
+                            ForgeSize.caption,
+                            color: c.fg3,
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
+                    ?(chip == null
+                        ? null
+                        : Flexible(
+                            child: IgnorePointer(child: ForgeChip(chip)),
+                          )),
+                    if (modified) const ModifiedDot(),
+                    const Spacer(),
+                    _Stepper(
+                      tile: tile,
+                      qty: w.qty,
+                      onQty: w.enabled ? w.onQty : null,
+                    ),
+                  ],
                 ),
               ),
-            if (note != null) Text(note, style: ForgeText.ui(12, color: c.fg4)),
-          ],
+            ],
+          ),
         ),
       ],
     );
@@ -546,9 +592,9 @@ class _TokenTileState extends State<TokenTile> {
   }
 }
 
-/// Case 18 × 18 ([ForgeCheckboxIndicator] : `fg1` + coche `bg` cochée). Posée
-/// au coin de la tuile : le visuel reste à 6 / 6, la zone de clic couvre
-/// 32 × 32 (FT-029).
+/// Case 18 × 18 posée sur l'image (FT-099, J1) : filet 1,5 `ink`, fond
+/// `paper` ; cochée : fond `ink`, coche `paper`. Le visuel reste à 6 / 6, la
+/// zone de clic couvre 32 × 32 (FT-029).
 class _Checkbox extends StatelessWidget {
   const _Checkbox({super.key, required this.checked, required this.onTap});
 
@@ -557,6 +603,7 @@ class _Checkbox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = ForgeColors.of(context);
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
@@ -567,7 +614,18 @@ class _Checkbox extends StatelessWidget {
           padding: const EdgeInsets.only(top: 6, left: 6),
           child: Align(
             alignment: Alignment.topLeft,
-            child: ForgeCheckboxIndicator(checked: checked),
+            child: Container(
+              width: 18,
+              height: 18,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: checked ? c.ink : c.paper,
+                border: Border.all(color: c.ink, width: 1.5),
+              ),
+              child: checked
+                  ? Icon(ForgeIcons.check, size: 12, color: c.paper)
+                  : null,
+            ),
           ),
         ),
       ),
@@ -575,11 +633,15 @@ class _Checkbox extends StatelessWidget {
   }
 }
 
-/// `− 2 +`, h 22, `−` grisé à 1. Posé au coin haut-droit de la tuile : la
-/// pastille reste à 6 / 6, les zones de clic du `−` et du `+` s'étendent
-/// jusqu'au bord de la tuile et 8 px au-delà de la pastille (FT-029).
-class _Counter extends StatelessWidget {
-  const _Counter({required this.tile, required this.qty, required this.onQty});
+/// Compteur `− n +` sous l'image (FT-099, J1) : 22 de haut, filet `bd`,
+/// cases de 22 séparées d'un filet ; `−` grisé à 1 ; sans [onQty] (jeton
+/// décoché) : grisé, sans action. FT-029 : zones de clic de 28 × 36 aux deux
+/// bouts, invisibles, débordant de 7 au-dessus et au-dessous.
+class _Stepper extends StatelessWidget {
+  const _Stepper({required this.tile, required this.qty, required this.onQty});
+
+  static const double hitHeight = 36;
+  static const double hitWidth = 28;
 
   final String tile;
   final int qty;
@@ -589,67 +651,76 @@ class _Counter extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
     final canMinus = qty > 1 && onQty != null;
-    Widget glyph(String text, bool active) => SizedBox(
-      width: 20,
-      height: 22,
-      child: Center(
-        child: Text(
-          text,
-          style: ForgeText.mono(13, color: active ? c.fg1 : c.fg4),
-        ),
+    final canPlus = onQty != null;
+    Widget glyph(IconData icon, bool active) => SizedBox(
+      width: 22,
+      child: Icon(icon, size: 12, color: active ? c.fg1 : c.fg3),
+    );
+    Widget hit(Key key, bool active, VoidCallback onTap) => MouseRegion(
+      cursor: active ? SystemMouseCursors.click : MouseCursor.defer,
+      child: GestureDetector(
+        key: key,
+        behavior: HitTestBehavior.opaque,
+        onTap: active ? onTap : null,
+        child: const SizedBox(width: hitWidth, height: hitHeight),
       ),
     );
-    final pill = Container(
-      height: 22,
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: c.sf,
-        border: Border.all(color: c.bd),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
+    final divider = VerticalDivider(width: 1, thickness: 1, color: c.bd);
+    return SizedBox(
+      key: ForgeKeys.tokenStepper(tile),
+      height: hitHeight,
+      child: Stack(
+        alignment: Alignment.center,
         children: [
-          glyph('−', canMinus),
-          ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: 14),
-            child: Text(
-              '$qty',
-              textAlign: TextAlign.center,
-              style: ForgeText.mono(12, color: c.fg1, weight: FontWeight.w500),
+          Container(
+            height: 22,
+            decoration: BoxDecoration(border: Border.all(color: c.bd)),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                glyph(ForgeIcons.minus, canMinus),
+                divider,
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minWidth: 22),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    child: Center(
+                      widthFactor: 1,
+                      child: Text(
+                        '$qty',
+                        style: ForgeText.mono(
+                          ForgeSize.caption,
+                          color: onQty == null ? c.fg3 : c.fg1,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                divider,
+                glyph(ForgeIcons.plus, canPlus),
+              ],
             ),
           ),
-          glyph('+', onQty != null),
+          Positioned(
+            left: 0,
+            top: 0,
+            child: hit(
+              ForgeKeys.tokenMinus(tile),
+              canMinus,
+              () => onQty!(qty - 1),
+            ),
+          ),
+          Positioned(
+            right: 0,
+            top: 0,
+            child: hit(
+              ForgeKeys.tokenPlus(tile),
+              canPlus,
+              () => onQty!(qty + 1),
+            ),
+          ),
         ],
       ),
-    );
-    return Stack(
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 6, right: 6, left: 8, bottom: 8),
-          child: IgnorePointer(child: pill),
-        ),
-        Positioned.fill(
-          child: Row(
-            children: [
-              Expanded(
-                child: GestureDetector(
-                  key: ForgeKeys.tokenMinus(tile),
-                  behavior: HitTestBehavior.opaque,
-                  onTap: canMinus ? () => onQty!(qty - 1) : null,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: GestureDetector(
-                  key: ForgeKeys.tokenPlus(tile),
-                  behavior: HitTestBehavior.opaque,
-                  onTap: onQty == null ? null : () => onQty!(qty + 1),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
     );
   }
 }

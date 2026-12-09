@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -16,6 +18,8 @@ import '../theme/forge_shadow.dart';
 import '../theme/forge_text.dart';
 import 'card_tile.dart' show ThumbnailImage;
 import 'forge_buttons.dart';
+import 'forge_chip.dart';
+import 'forge_segmented.dart';
 
 /// Bouton « Mes designs » de l'Aperçu (maquette C) : icône + nombre mono,
 /// libellé en infobulle — la barre de résumé à sa gauche garde sa largeur
@@ -256,9 +260,9 @@ class _CropPainter extends CustomPainter {
   bool shouldRepaint(_CropPainter old) => old.margin != margin;
 }
 
-/// Dialogue « Cadrer l'image » (maquette A2) : image à gauche, colonne
-/// « Pour » / nom / statut à droite ; onglets Recto · Verso pour une double
-/// face. La confirmation rend l'erreur de nom éventuelle.
+/// Dialogue « Cadrer l'image » (FT-099, M2) : image à gauche, nom, zoom et
+/// statut à droite ; Recto · Verso pour une double face. La confirmation
+/// rend l'erreur de nom éventuelle.
 class CropDialog extends StatefulWidget {
   const CropDialog({
     super.key,
@@ -307,90 +311,81 @@ class _CropDialogState extends State<CropDialog> {
     final s = widget.session;
     final side = _back ? s.back : null;
     final frame = _back ? side?.frame : s.frame;
-    // FT-091 : rayon 0 et l'ombre Forge (le dialogue flotte).
-    return DecoratedBox(
+    final small = s.frame.isSmall;
+    // FT-099 (M2) : 700 × 500, filet `fg1`, ombre Forge ; image à gauche,
+    // nom, zoom et statut à droite.
+    return Container(
+      width: 700,
+      height: 500,
       decoration: BoxDecoration(
+        color: c.sf,
+        border: Border.all(color: c.fg1),
         boxShadow: ForgeShadow.of(Theme.of(context).brightness),
       ),
       child: Material(
-        color: c.sf,
-        clipBehavior: Clip.antiAlias,
-        child: SizedBox(
-          width: 760,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Container(
-                height: 52,
-                padding: const EdgeInsets.only(left: 24, right: 12),
-                decoration: BoxDecoration(
-                  border: Border(bottom: BorderSide(color: c.bd)),
-                ),
-                child: Row(
-                  spacing: 12,
-                  children: [
-                    Text(
+        type: MaterialType.transparency,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(
+              height: 54,
+              padding: const EdgeInsets.only(left: 24, right: 10),
+              decoration: BoxDecoration(
+                border: Border(bottom: BorderSide(color: c.bd)),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
                       cropTitle,
                       style: ForgeText.ui(
-                        16,
+                        ForgeSize.title,
                         color: c.fg1,
                         weight: FontWeight.w700,
                       ),
                     ),
-                    Flexible(
-                      child: Text(
-                        cropSubtitle(
-                          s.fileName,
-                          s.frame.image.width,
-                          s.frame.image.height,
-                        ),
-                        overflow: TextOverflow.ellipsis,
-                        style: ForgeText.mono(12, color: c.fg3),
+                  ),
+                  SizedBox.square(
+                    dimension: 32,
+                    child: IconButton(
+                      padding: EdgeInsets.zero,
+                      style: IconButton.styleFrom(
+                        shape: const RoundedRectangleBorder(),
                       ),
-                    ),
-                    const Spacer(),
-                    IconButton(
-                      iconSize: 18,
-                      color: c.fg3,
-                      icon: const Icon(ForgeIcons.x),
+                      icon: Icon(ForgeIcons.x, size: 18, color: c.fg1),
                       onPressed: widget.onCancel,
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-              Padding(
-                padding: const EdgeInsets.all(20),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 24,
-                  children: [
-                    Column(
+            ),
+            Expanded(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Container(
+                    width: 340,
+                    color: c.bg,
+                    alignment: Alignment.center,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
                       spacing: 10,
                       children: [
+                        // Règle 1 : recto / verso d'une double face.
                         if (s.dfc)
-                          SegmentedButton<bool>(
-                            segments: const [
-                              ButtonSegment(
-                                value: false,
-                                label: Text(cropFrontTab),
-                              ),
-                              ButtonSegment(
-                                value: true,
-                                label: Text(cropBackTab),
-                              ),
-                            ],
-                            selected: {_back},
-                            showSelectedIcon: false,
-                            onSelectionChanged: (v) =>
-                                setState(() => _back = v.first),
+                          ForgeSegmented<bool>(
+                            values: const [false, true],
+                            selected: _back,
+                            label: (b) => b ? cropBackTab : cropFrontTab,
+                            height: 28,
+                            onChanged: (b) => setState(() => _back = b),
                           ),
                         if (frame != null)
                           CropCanvas(
                             sourcePath: side?.sourcePath ?? s.sourcePath,
                             frame: frame,
                             thumbnailImage: widget.thumbnailImage,
-                            width: s.dfc ? 230 : 260,
+                            width: s.dfc ? 196 : 216,
                             onChanged: (f) => widget.onChanged(f, back: _back),
                           )
                         else
@@ -399,212 +394,253 @@ class _CropDialogState extends State<CropDialog> {
                             code: s.code,
                             onPick: widget.onPickBack,
                           ),
-                        if (frame != null)
-                          _ZoomRow(
-                            frame: frame,
-                            onChanged: (f) => widget.onChanged(f, back: _back),
-                          ),
                       ],
                     ),
-                    Expanded(
+                  ),
+                  Expanded(
+                    // Défile si le statut et l'aide prennent plus de place
+                    // que prévu (texte agrandi).
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 24,
+                        vertical: 20,
+                      ),
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        spacing: 8,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: 12,
                         children: [
                           Text(
-                            cropForLabel,
-                            style: ForgeText.ui(12, color: c.fg4),
-                          ),
-                          Text(
-                            s.cardName,
+                            cropNameLabel,
                             style: ForgeText.ui(
-                              14,
+                              ForgeSize.body,
                               color: c.fg1,
                               weight: FontWeight.w700,
                             ),
                           ),
-                          if (s.code.isNotEmpty)
-                            Text(
-                              s.code,
-                              style: ForgeText.mono(12, color: c.fg3),
-                            ),
-                          const SizedBox(height: 8),
-                          Text(
-                            cropNameLabel,
-                            style: ForgeText.ui(12, color: c.fg4),
-                          ),
-                          TextField(
-                            key: ForgeKeys.cropName,
-                            controller: _name,
-                            enabled: s.replacing == null,
-                            style: ForgeText.ui(14, color: c.fg1),
-                            decoration: InputDecoration(
-                              isDense: true,
-                              errorText: _error == null
-                                  ? null
-                                  : designNameErrorLabel(_error!),
+                          Transform.translate(
+                            offset: const Offset(0, -6),
+                            child: TextField(
+                              key: ForgeKeys.cropName,
+                              controller: _name,
+                              enabled: s.replacing == null,
+                              style: ForgeText.ui(ForgeSize.body, color: c.fg1),
+                              decoration: InputDecoration(
+                                isDense: true,
+                                errorText: _error == null
+                                    ? null
+                                    : designNameErrorLabel(_error!),
+                              ),
                             ),
                           ),
-                          const SizedBox(height: 8),
-                          _CropStatusRow(
-                            frame: s.frame,
-                            upscale: widget.upscale,
-                          ),
-                          const SizedBox(height: 8),
-                          _Legend(
-                            solid: true,
-                            text: cropCutLegend,
-                            color: c.fg3,
-                          ),
-                          _Legend(
-                            solid: false,
-                            text: cropSafeLegend,
-                            color: c.fg3,
-                          ),
                           Text(
-                            cropDesktopHint,
-                            style: ForgeText.ui(12, color: c.fg4),
+                            cropFileLine(
+                              s.fileName,
+                              s.frame.image.width,
+                              s.frame.image.height,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: ForgeText.mono(
+                              ForgeSize.caption,
+                              color: c.fg3,
+                            ),
+                          ),
+                          Container(
+                            height: 1,
+                            margin: const EdgeInsets.symmetric(vertical: 4),
+                            color: c.bd,
+                          ),
+                          if (frame != null) ...[
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    cropZoomLabel,
+                                    style: ForgeText.ui(
+                                      ForgeSize.body,
+                                      color: c.fg1,
+                                      weight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                                Text(
+                                  '${(frame.zoom * 100).round()} %',
+                                  style: ForgeText.mono(
+                                    ForgeSize.caption,
+                                    color: c.fg1,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            _ZoomSlider(
+                              frame: frame,
+                              onChanged: (f) =>
+                                  widget.onChanged(f, back: _back),
+                            ),
+                          ],
+                          Text(
+                            cropDragHint,
+                            style: ForgeText.ui(
+                              ForgeSize.caption,
+                              color: c.fg3,
+                              height: 1.5,
+                            ),
+                          ),
+                          // Statut FT-077 (seuils et phrases inchangés).
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              color: c.sf2,
+                              border: Border(
+                                left: BorderSide(
+                                  color: small ? c.wa : c.ok,
+                                  width: 3,
+                                ),
+                              ),
+                            ),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              spacing: 8,
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 2),
+                                  child: Icon(
+                                    small
+                                        ? ForgeIcons.alert
+                                        : ForgeIcons.checkCircle,
+                                    size: 14,
+                                    color: small ? c.wa : c.ok,
+                                  ),
+                                ),
+                                Expanded(
+                                  child: Text(
+                                    cropStatus(
+                                      s.frame,
+                                      upscale: widget.upscale,
+                                    ),
+                                    style: ForgeText.ui(
+                                      ForgeSize.caption,
+                                      color: c.fg1,
+                                      height: 1.5,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ],
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-              Container(
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-                decoration: BoxDecoration(
-                  border: Border(top: BorderSide(color: c.bd)),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  spacing: 10,
-                  children: [
-                    ForgeSecondaryButton(
-                      key: ForgeKeys.cropCancel,
-                      label: cropCancelLabel,
-                      height: 36,
-                      horizontalPadding: 16,
-                      onPressed: widget.onCancel,
-                    ),
-                    ForgePrimaryButton(
-                      key: ForgeKeys.cropConfirm,
-                      label: cropConfirmLabel(s.applyTo),
-                      icon: ForgeIcons.check,
-                      onPressed: _confirm,
-                    ),
-                  ],
-                ),
+            ),
+            Container(
+              height: 68,
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              decoration: BoxDecoration(
+                border: Border(top: BorderSide(color: c.bd)),
               ),
-            ],
-          ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                spacing: 10,
+                children: [
+                  ForgeSecondaryButton.screen(
+                    key: ForgeKeys.cropCancel,
+                    label: cropCancelLabel,
+                    onPressed: widget.onCancel,
+                  ),
+                  ForgePrimaryButton.screen(
+                    key: ForgeKeys.cropConfirm,
+                    label: cropConfirmLabel(s.applyTo),
+                    onPressed: _confirm,
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 }
 
-class _ZoomRow extends StatelessWidget {
-  const _ZoomRow({required this.frame, required this.onChanged});
+/// FT-099 (M2) : curseur de zoom de 100 % à ×[CropFrame.maxZoom], échelle
+/// logarithmique ; piste 2 `bd`, poignée carrée 16 `paper` filet 2 `fg1`.
+class _ZoomSlider extends StatelessWidget {
+  const _ZoomSlider({required this.frame, required this.onChanged});
 
   final CropFrame frame;
   final ValueChanged<CropFrame> onChanged;
 
+  static final double _log = math.log(CropFrame.maxZoom);
+
   @override
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      spacing: 6,
-      children: [
-        Text(cropZoomLabel, style: ForgeText.ui(12, color: c.fg3)),
-        IconButton(
-          iconSize: 16,
-          icon: const Icon(ForgeIcons.minus),
-          onPressed: frame.zoom > 1
-              ? () => onChanged(frame.zoomed(frame.zoom / 1.25))
-              : null,
+    final t = (math.log(frame.zoom) / _log).clamp(0.0, 1.0);
+    return SizedBox(
+      height: 20,
+      child: SliderTheme(
+        data: SliderTheme.of(context).copyWith(
+          trackHeight: 2,
+          activeTrackColor: c.bd,
+          inactiveTrackColor: c.bd,
+          thumbColor: c.paper,
+          trackShape: const RectangularSliderTrackShape(),
+          overlayShape: SliderComponentShape.noOverlay,
+          thumbShape: _SquareThumb(border: c.fg1),
+          showValueIndicator: ShowValueIndicator.never,
         ),
-        Text(
-          '${(frame.zoom * 100).round()} %',
-          style: ForgeText.mono(12, color: c.fg1),
+        child: Slider(
+          key: ForgeKeys.cropZoomSlider,
+          value: t,
+          onChanged: (v) =>
+              onChanged(frame.zoomed(v < .005 ? 1 : math.exp(v * _log))),
         ),
-        IconButton(
-          iconSize: 16,
-          icon: const Icon(ForgeIcons.plus),
-          onPressed: frame.zoom < CropFrame.maxZoom
-              ? () => onChanged(frame.zoomed(frame.zoom * 1.25))
-              : null,
-        ),
-        TextButton(
-          onPressed: () => onChanged(frame.zoomed(1)),
-          child: Text(cropFitLabel, style: ForgeText.ui(12, color: c.fg1)),
-        ),
-      ],
+      ),
     );
   }
 }
 
-/// Statut du cadrage : icône `ok` ou `wa`, puis le texte.
-class _CropStatusRow extends StatelessWidget {
-  const _CropStatusRow({required this.frame, required this.upscale});
+/// Poignée carrée 16 : fond `thumbColor`, filet 2 [border].
+class _SquareThumb extends SliderComponentShape {
+  const _SquareThumb({required this.border});
 
-  final CropFrame frame;
-  final bool upscale;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = ForgeColors.of(context);
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 8,
-      children: [
-        Icon(
-          frame.isSmall ? ForgeIcons.alert : ForgeIcons.checkCircle,
-          size: 16,
-          color: frame.isSmall ? c.wa : c.ok,
-        ),
-        Expanded(
-          child: Text(
-            cropStatus(frame, upscale: upscale),
-            style: ForgeText.ui(12.5, color: c.fg2),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _Legend extends StatelessWidget {
-  const _Legend({required this.solid, required this.text, required this.color});
-
-  final bool solid;
-  final String text;
-  final Color color;
+  final Color border;
 
   @override
-  Widget build(BuildContext context) {
-    final c = ForgeColors.of(context);
-    return Row(
-      spacing: 8,
-      children: [
-        Container(
-          width: 18,
-          height: 0,
-          decoration: BoxDecoration(
-            border: Border(
-              top: BorderSide(
-                color: solid ? c.fg2 : c.fg4,
-                width: solid ? 1.5 : 1,
-              ),
-            ),
-          ),
-        ),
-        Expanded(
-          child: Text(text, style: ForgeText.ui(12, color: color)),
-        ),
-      ],
-    );
+  Size getPreferredSize(bool isEnabled, bool isDiscrete) =>
+      const Size.square(16);
+
+  @override
+  void paint(
+    PaintingContext context,
+    Offset center, {
+    required Animation<double> activationAnimation,
+    required Animation<double> enableAnimation,
+    required bool isDiscrete,
+    required TextPainter labelPainter,
+    required RenderBox parentBox,
+    required SliderThemeData sliderTheme,
+    required TextDirection textDirection,
+    required double value,
+    required double textScaleFactor,
+    required Size sizeWithOverflow,
+  }) {
+    final rect = Rect.fromCenter(center: center, width: 16, height: 16);
+    context.canvas
+      ..drawRect(rect, Paint()..color = sliderTheme.thumbColor!)
+      ..drawRect(
+        rect.deflate(1),
+        Paint()
+          ..color = border
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2,
+      );
   }
 }
 
@@ -623,10 +659,12 @@ class _BackPlaceholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
+    // FT-099 : la place du cadre recto (196 + marges 24) dans la colonne de
+    // 340 × 376.
     return Container(
-      width: 278,
-      height: 380,
-      padding: const EdgeInsets.all(20),
+      width: 244,
+      height: 322,
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: c.sf2,
         border: Border.all(color: c.bd),
@@ -696,9 +734,15 @@ class DesignsDialog extends StatelessWidget {
     final cubit = context.read<ForgeCubit>();
     return showDialog<void>(
       context: context,
+      // FT-099 (M3) : le dialogue fait lui-même 700 × 500.
       builder: (_) => BlocProvider.value(
         value: cubit,
-        child: DesignsDialog(thumbnailImage: thumbnails),
+        child: Dialog(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          shape: const RoundedRectangleBorder(),
+          child: DesignsDialog(thumbnailImage: thumbnails),
+        ),
       ),
     );
   }
@@ -818,12 +862,277 @@ class DesignsDialog extends StatelessWidget {
           ),
         );
         if (sheet) return content;
-        return Dialog(
-          backgroundColor: c.sf,
-          shape: const RoundedRectangleBorder(),
-          child: content,
+        return _DesktopDesigns(
+          designs: designs,
+          preview: preview,
+          thumbnailImage: thumbnailImage,
         );
       },
+    );
+  }
+}
+
+/// FT-099 (M3) : Mes designs sur desktop, 700 × 500 : « Images de cartes »,
+/// une ligne par design (triée par carte puis par nom), pied « Les images
+/// importées restent ici pour tous vos decks. » + « Fermer ».
+class _DesktopDesigns extends StatelessWidget {
+  const _DesktopDesigns({
+    required this.designs,
+    required this.preview,
+    required this.thumbnailImage,
+  });
+
+  final List<Design> designs;
+  final PreviewState? preview;
+  final ThumbnailImage thumbnailImage;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ForgeColors.of(context);
+    final sorted = [...designs]
+      ..sort((a, b) {
+        final byCard = a.cardName.compareTo(b.cardName);
+        return byCard != 0 ? byCard : a.name.compareTo(b.name);
+      });
+    return Container(
+      width: 700,
+      height: 500,
+      decoration: BoxDecoration(
+        color: c.sf,
+        border: Border.all(color: c.fg1),
+        boxShadow: ForgeShadow.of(Theme.of(context).brightness),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            height: 54,
+            padding: const EdgeInsets.only(left: 24, right: 10),
+            decoration: BoxDecoration(
+              border: Border(bottom: BorderSide(color: c.bd)),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    designsTitle,
+                    style: ForgeText.ui(
+                      ForgeSize.title,
+                      color: c.fg1,
+                      weight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                _IconAction(
+                  icon: ForgeIcons.x,
+                  tooltip: designsCloseLabel,
+                  onPressed: () => Navigator.of(context).pop(),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: sorted.isEmpty
+                // Règle 1 : l'état vide actuel.
+                ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(32),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: 10,
+                        children: [
+                          Icon(ForgeIcons.images, size: 28, color: c.fg3),
+                          Text(
+                            designsEmptyTitle,
+                            style: ForgeText.ui(
+                              ForgeSize.body,
+                              color: c.fg1,
+                              weight: FontWeight.w700,
+                            ),
+                          ),
+                          Text(
+                            designsEmptyText,
+                            textAlign: TextAlign.center,
+                            style: ForgeText.ui(ForgeSize.body, color: c.fg3),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                : ListView(
+                    padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
+                    children: [
+                      Text(
+                        designsCardsGroup,
+                        style: ForgeText.ui(
+                          ForgeSize.body,
+                          color: c.fg1,
+                          weight: FontWeight.w700,
+                        ),
+                      ),
+                      for (final d in sorted)
+                        _DesignLine(
+                          design: d,
+                          usage: preview?.designUsage(d) ?? 0,
+                          thumbnailImage: thumbnailImage,
+                        ),
+                    ],
+                  ),
+          ),
+          Container(
+            height: 68,
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            decoration: BoxDecoration(
+              border: Border(top: BorderSide(color: c.bd)),
+            ),
+            child: Row(
+              spacing: 10,
+              children: [
+                Expanded(
+                  child: Text(
+                    designsFooterNote,
+                    style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
+                  ),
+                ),
+                ForgeSecondaryButton.screen(
+                  key: ForgeKeys.designsClose,
+                  label: designsCloseLabel,
+                  onPressed: () => Navigator.of(context).pop(),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Une ligne de Mes designs desktop (M3) : vignette 44 × 61, nom et
+/// « Carte · taille », usage, Renommer · Remplacer · Supprimer.
+class _DesignLine extends StatelessWidget {
+  const _DesignLine({
+    required this.design,
+    required this.usage,
+    required this.thumbnailImage,
+  });
+
+  final Design design;
+  final int usage;
+  final ThumbnailImage thumbnailImage;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ForgeColors.of(context);
+    final cubit = context.read<ForgeCubit>();
+    final id = design.id;
+    return Container(
+      height: 76,
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: c.bd)),
+      ),
+      child: Row(
+        spacing: 14,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(ForgeRadius.card),
+            child: SizedBox(
+              width: 44,
+              height: 61,
+              child: Image(
+                image: thumbnailImage(Uri.file(design.frontPath)),
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => ColoredBox(color: c.sf2),
+              ),
+            ),
+          ),
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 2,
+              children: [
+                Text(
+                  design.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: ForgeText.ui(
+                    ForgeSize.body,
+                    color: c.fg1,
+                    weight: FontWeight.w700,
+                  ),
+                ),
+                Text(
+                  designRowCaption(design),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: ForgeText.mono(ForgeSize.caption, color: c.fg3),
+                ),
+              ],
+            ),
+          ),
+          if (usage > 0)
+            ForgeChip(designUsageLabel(usage), tone: ForgeChipTone.inv)
+          else
+            Text(
+              designUsageLabel(0),
+              style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
+            ),
+          Row(
+            spacing: 2,
+            children: [
+              _IconAction(
+                key: ForgeKeys.designRename(id),
+                icon: ForgeIcons.pencil,
+                tooltip: designRenameLabel,
+                onPressed: () => renameDesignDialog(context, cubit, design),
+              ),
+              _IconAction(
+                key: ForgeKeys.designReplace(id),
+                icon: ForgeIcons.upload,
+                tooltip: designReplaceLabel,
+                onPressed: () => replaceDesignImage(context, cubit, design),
+              ),
+              _IconAction(
+                key: ForgeKeys.designDelete(id),
+                icon: ForgeIcons.trash,
+                tooltip: designDeleteLabel,
+                onPressed: () =>
+                    deleteDesignDialog(context, cubit, design, usage: usage),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Bouton icône 32 × 32 carré, icône `fg1` 16, infobulle.
+class _IconAction extends StatelessWidget {
+  const _IconAction({
+    super.key,
+    required this.icon,
+    required this.tooltip,
+    required this.onPressed,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ForgeColors.of(context);
+    return SizedBox.square(
+      dimension: 32,
+      child: IconButton(
+        tooltip: tooltip,
+        padding: EdgeInsets.zero,
+        style: IconButton.styleFrom(shape: const RoundedRectangleBorder()),
+        icon: Icon(icon, size: 16, color: c.fg1),
+        onPressed: onPressed,
+      ),
     );
   }
 }
@@ -903,76 +1212,101 @@ class DesignRow extends StatelessWidget {
     );
   }
 
-  Future<void> _rename(BuildContext context, ForgeCubit cubit) async {
-    final controller = TextEditingController(text: design.name);
-    await showDialog<void>(
-      context: context,
-      builder: (dialog) {
-        DesignNameError? error;
-        return StatefulBuilder(
-          builder: (dialog, setState) => AlertDialog(
-            title: const Text(designRenameLabel),
-            content: TextField(
-              controller: controller,
-              autofocus: true,
-              decoration: InputDecoration(
-                errorText: error == null ? null : designNameErrorLabel(error!),
-              ),
+  Future<void> _rename(BuildContext context, ForgeCubit cubit) =>
+      renameDesignDialog(context, cubit, design);
+
+  Future<void> _replace(BuildContext context, ForgeCubit cubit) =>
+      replaceDesignImage(context, cubit, design);
+
+  Future<void> _delete(BuildContext context, ForgeCubit cubit) =>
+      deleteDesignDialog(context, cubit, design, usage: usage);
+}
+
+/// « Renommer » (FT-077) : dialogue de nom, erreur de nom en place.
+Future<void> renameDesignDialog(
+  BuildContext context,
+  ForgeCubit cubit,
+  Design design,
+) async {
+  final controller = TextEditingController(text: design.name);
+  await showDialog<void>(
+    context: context,
+    builder: (dialog) {
+      DesignNameError? error;
+      return StatefulBuilder(
+        builder: (dialog, setState) => AlertDialog(
+          title: const Text(designRenameLabel),
+          content: TextField(
+            controller: controller,
+            autofocus: true,
+            decoration: InputDecoration(
+              errorText: error == null ? null : designNameErrorLabel(error!),
             ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(dialog).pop(),
-                child: const Text(cropCancelLabel),
-              ),
-              FilledButton(
-                onPressed: () async {
-                  final e = await cubit.renameDesign(design, controller.text);
-                  if (!dialog.mounted) return;
-                  if (e == null) {
-                    Navigator.of(dialog).pop();
-                  } else {
-                    setState(() => error = e);
-                  }
-                },
-                child: const Text(designRenameLabel),
-              ),
-            ],
           ),
-        );
-      },
-    );
-    controller.dispose();
-  }
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialog).pop(),
+              child: const Text(cropCancelLabel),
+            ),
+            FilledButton(
+              onPressed: () async {
+                final e = await cubit.renameDesign(design, controller.text);
+                if (!dialog.mounted) return;
+                if (e == null) {
+                  Navigator.of(dialog).pop();
+                } else {
+                  setState(() => error = e);
+                }
+              },
+              child: const Text(designRenameLabel),
+            ),
+          ],
+        ),
+      );
+    },
+  );
+  controller.dispose();
+}
 
-  Future<void> _replace(BuildContext context, ForgeCubit cubit) async {
-    Navigator.of(context).pop();
-    await cubit.pickReplacementImage(design);
-  }
+/// « Remplacer l'image… » (FT-077) : ferme Mes designs, puis le sélecteur.
+Future<void> replaceDesignImage(
+  BuildContext context,
+  ForgeCubit cubit,
+  Design design,
+) async {
+  Navigator.of(context).pop();
+  await cubit.pickReplacementImage(design);
+}
 
-  Future<void> _delete(BuildContext context, ForgeCubit cubit) async {
-    final code =
-        cubit.state.preview?.cards
-            .where((c) => c.design?.id == design.id)
-            .firstOrNull
-            ?.code ??
-        '';
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialog) => AlertDialog(
-        title: Text(deleteDesignTitle(design.name)),
-        content: Text(deleteDesignBody(design, usage: usage, code: code)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialog).pop(false),
-            child: const Text(cropCancelLabel),
-          ),
-          ForgeDestructiveButton(
-            label: designDeleteLabel,
-            onPressed: () => Navigator.of(dialog).pop(true),
-          ),
-        ],
-      ),
-    );
-    if (confirmed ?? false) await cubit.deleteDesign(design);
-  }
+/// « Supprimer » (FT-077) : confirmation, puis la suppression.
+Future<void> deleteDesignDialog(
+  BuildContext context,
+  ForgeCubit cubit,
+  Design design, {
+  required int usage,
+}) async {
+  final code =
+      cubit.state.preview?.cards
+          .where((c) => c.design?.id == design.id)
+          .firstOrNull
+          ?.code ??
+      '';
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (dialog) => AlertDialog(
+      title: Text(deleteDesignTitle(design.name)),
+      content: Text(deleteDesignBody(design, usage: usage, code: code)),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(dialog).pop(false),
+          child: const Text(cropCancelLabel),
+        ),
+        ForgeDestructiveButton(
+          label: designDeleteLabel,
+          onPressed: () => Navigator.of(dialog).pop(true),
+        ),
+      ],
+    ),
+  );
+  if (confirmed ?? false) await cubit.deleteDesign(design);
 }

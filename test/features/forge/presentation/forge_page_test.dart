@@ -1630,9 +1630,11 @@ void main() {
         'Recto-verso',
         'Tout cocher',
         'Tout décocher',
-        'TAFR 15 · TMKC 3',
-        'TAFR 15 · TSOC 27',
-        'Food',
+        // FT-099 (J4) : noms et codes d'une paire « A / B ».
+        'TAFR 15 / TMKC 3',
+        'TAFR 15 / TSOC 27',
+        'Treasure / Soldier',
+        'Treasure / Food',
         "Elspeth, Sun's Champion Emblem",
         'Emblème',
         'Donjon',
@@ -1642,8 +1644,6 @@ void main() {
       ]) {
         expect(find.text(copy), findsOneWidget, reason: copy);
       }
-      expect(find.text('Treasure'), findsNWidgets(2));
-      expect(find.text('Soldier'), findsOneWidget, reason: 'verso name only');
       expect(find.text('Changer le dos'), findsNWidgets(2));
       expect(
         find.text('Ajouter un dos'),
@@ -1674,7 +1674,8 @@ void main() {
 
     testWidgets('AC-11 - Simple face mode (C)', (tester) async {
       await pump(tester, preview.copyWith(tokenDuplex: false));
-      expect(find.text('9 jetons'), findsOneWidget);
+      // FT-099 (J1) : « détectés · à imprimer » en simple face.
+      expect(find.text('6 détectés · 6 à imprimer'), findsOneWidget);
       expect(find.text('Changer le dos'), findsNothing);
       expect(find.text('Ajouter un dos'), findsNothing);
       expect(find.text('Déjà recto-verso'), findsNothing);
@@ -1704,6 +1705,9 @@ void main() {
       final tile = ForgeKeys.tokenTile(pair.front, pair.back);
       await tester.tap(find.byKey(ForgeKeys.tokenCheckbox(tile)));
       verify(() => cubit.toggleTile(pair)).called(1);
+      // FT-099 : le compteur est sous l'image, sous le pli.
+      await tester.ensureVisible(find.byKey(ForgeKeys.tokenPlus(tile)));
+      await tester.pump();
       await tester.tap(find.byKey(ForgeKeys.tokenPlus(tile)));
       verify(() => cubit.setPairQty(pair, 3)).called(1);
       await tester.tap(find.byKey(ForgeKeys.tokenMinus(tile)));
@@ -1726,11 +1730,11 @@ void main() {
       );
       final cubit2 = await pump(tester, off);
       final soloTile = ForgeKeys.tokenTile(f, null);
-      expect(
-        find.byKey(ForgeKeys.tokenMinus(soloTile)),
-        findsNothing,
-        reason: 'no counter when unchecked',
-      );
+      // FT-099 (arbitrage 3) : le compteur reste, grisé et inerte.
+      await tester.ensureVisible(find.byKey(ForgeKeys.tokenPlus(soloTile)));
+      await tester.pump();
+      await tester.tap(find.byKey(ForgeKeys.tokenPlus(soloTile)));
+      verifyNever(() => cubit2.setPairQty(any(), any()));
       await tester.ensureVisible(find.byKey(ForgeKeys.tokenCheckbox(soloTile)));
       await tester.pump();
       await tester.tap(find.byKey(ForgeKeys.tokenCheckbox(soloTile)));
@@ -1744,10 +1748,10 @@ void main() {
         final pair = preview.tokenPairings.first;
         final tile = ForgeKeys.tokenTile(pair.front, pair.back);
 
-        // Repos : recto en grand, le dos en ligne 2.
+        // Repos : recto en grand, « recto / verso » (FT-099).
         final firstName = find.descendant(
           of: find.byKey(ValueKey('token-$tile')),
-          matching: find.text('Treasure'),
+          matching: find.text('Treasure / Soldier'),
         );
         expect(firstName, findsOneWidget);
         await tester.tap(find.byKey(ForgeKeys.tokenImage(tile)));
@@ -1758,19 +1762,16 @@ void main() {
         await tester.tap(find.byKey(ForgeKeys.tokenFlip(tile)));
         await tester.pump();
         final tileFinder = find.byKey(ValueKey('token-$tile'));
-        final soldier = tester.getTopLeft(
-          find.descendant(of: tileFinder, matching: find.text('Soldier')),
-        );
-        final treasure = tester.getTopLeft(
-          find.descendant(of: tileFinder, matching: find.text('Treasure')),
-        );
         expect(
-          soldier.dy,
-          lessThan(treasure.dy),
+          find.descendant(
+            of: tileFinder,
+            matching: find.text('Soldier / Treasure'),
+          ),
+          findsOneWidget,
           reason: 'le dos passe en tête',
         );
         expect(
-          find.text('TAFR 15 · TMKC 3'),
+          find.text('TAFR 15 / TMKC 3'),
           findsOneWidget,
           reason: 'codes inchangés',
         );
@@ -1815,12 +1816,17 @@ void main() {
 
       await tester.tapAt(rect.topLeft + const Offset(1, 1));
       verify(() => cubit.toggleTile(pair)).called(1);
-      await tester.tapAt(rect.topRight + const Offset(-1, 1));
+      // FT-099 : le compteur est sous l'image (sous le pli) ; sa zone de
+      // clic déborde de la case de 22.
+      await tester.ensureVisible(find.byKey(ForgeKeys.tokenPlus(tile)));
+      await tester.pump();
+      final plus = tester.getRect(find.byKey(ForgeKeys.tokenPlus(tile)));
+      await tester.tapAt(Offset(plus.right - 1, plus.top + 1));
       verify(() => cubit.setPairQty(pair, 3)).called(1);
       final minus = tester.getRect(find.byKey(ForgeKeys.tokenMinus(tile)));
       await tester.tapAt(Offset(minus.center.dx, minus.bottom - 1));
       verify(() => cubit.setPairQty(pair, 1)).called(1);
-      await tester.tapAt(rect.center);
+      await tester.tapAt(tester.getRect(image).center);
       verify(() => cubit.openCard(t)).called(1);
     });
 
@@ -1828,10 +1834,11 @@ void main() {
       final cubit = await pump(tester, preview.copyWith(backPicker: t));
       expect(find.byType(BackPickerPanel), findsOneWidget);
       for (final copy in [
+        // FT-099 (J5) : plus de « × 2 cartes », « Aucun » + « simple face ».
         'Au dos de Treasure',
-        '× 2 cartes',
-        'Aucun — simple face',
-        'Sélectionné',
+        'Aucun',
+        'simple face',
+        'Sélectionnée',
       ]) {
         expect(find.text(copy), findsOneWidget, reason: copy);
       }

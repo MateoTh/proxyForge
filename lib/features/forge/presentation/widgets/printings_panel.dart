@@ -130,7 +130,11 @@ class PrintingsPanel extends StatelessWidget {
     final total = groups.fold(0, (sum, g) => sum + g.qty);
     final meta = switch (preview.printings) {
       PrintingsLoad.loading => 'Chargement des impressions…',
-      PrintingsLoad.ready => printingsMeta(variants?.length ?? 0),
+      // FT-099 (M1) : « 2 designs · 4 impressions ».
+      PrintingsLoad.ready => designsPrintingsMeta(
+        _designable ? preview.designsFor(card!.oracleId).length : 0,
+        variants?.length ?? 0,
+      ),
       PrintingsLoad.failed || PrintingsLoad.idle => '',
     };
     final note = noteOf(preview);
@@ -297,7 +301,17 @@ class PrintingsPanel extends StatelessWidget {
                   ),
                 // FT-077 : la place va à « Revenir à Scryfall ».
                 if (card?.design == null)
-                  Text(meta, style: ForgeText.ui(ForgeSize.body, color: c.fg3)),
+                  // FT-099 : la méta « 2 designs · 4 impressions » s'ellipse
+                  // au-delà de 240 plutôt que de pousser le compteur.
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 240),
+                    child: Text(
+                      meta,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: ForgeText.ui(ForgeSize.body, color: c.fg3),
+                    ),
+                  ),
                 SizedBox.square(
                   dimension: 32,
                   child: IconButton(
@@ -432,15 +446,15 @@ class PrintingsPanel extends StatelessWidget {
           if (_designable)
             Align(
               alignment: Alignment.topLeft,
-              child: ImportDesignTile(
-                key: ForgeKeys.importDesign,
+              child: BandImportTile(
+                boxKey: ForgeKeys.importDesign,
                 onTap: onImportDesign!,
               ),
             ),
           for (final d in designs)
             Align(
               alignment: Alignment.topLeft,
-              child: DesignTile(
+              child: BandDesignTile(
                 key: ForgeKeys.designTile(d.id),
                 design: d,
                 thumbnailImage: thumbnailImage,

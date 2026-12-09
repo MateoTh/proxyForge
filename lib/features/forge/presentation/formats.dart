@@ -595,6 +595,30 @@ String backPickerCount(int qty) => '× $qty ${qty == 1 ? 'carte' : 'cartes'}';
 
 String busyWithLabel(String frontName) => 'au dos de $frontName';
 
+// --- FT-099 : jetons et « Au dos de » desktop (maquette page 4) -------------
+
+/// Méta de la section en simple face : `2 détectés · 1 à imprimer` (jetons
+/// cochés).
+String tokenDetectedMeta(int detected, int printed) =>
+    '$detected ${detected == 1 ? 'détecté' : 'détectés'} · $printed à imprimer';
+
+/// Aide sous la grille des jetons, en quatre morceaux (passages en mono).
+const String tokenHintLead =
+    'Ajoutez vos propres jetons dans la decklist sous une ligne ';
+const String tokenHintSection = '// Jetons';
+const String tokenHintMiddle = ', par exemple ';
+const String tokenHintExample = '2 Treasure (TAFR) 15';
+const String tokenHintTail = '. Les jetons restent en anglais.';
+const String tokenHintText =
+    '$tokenHintLead$tokenHintSection$tokenHintMiddle$tokenHintExample'
+    '$tokenHintTail';
+
+/// Noms ou codes d'une paire : `Treasure / Soldier`.
+String tokenPairText(String front, String back) => '$front / $back';
+
+const String backPickerNoneLabel = 'Aucun';
+const String backPickerNoneCaption = 'simple face';
+
 String modifiedLabel(int count) => switch (count) {
   0 => '',
   1 => '1 carte modifiée',
@@ -686,6 +710,20 @@ const String importDesignLabel = 'Importer une image';
 const String importDesignHint = 'PNG ou JPEG, ou déposez-la ici';
 const String revertLabel = 'Revenir à Scryfall';
 
+/// FT-099 : méta de l'en-tête du panneau quand la carte a des designs.
+String designsPrintingsMeta(int designs, int printings) => designs == 0
+    ? printingsMeta(printings)
+    : '$designs ${designs == 1 ? 'design' : 'designs'} · '
+          '${printingsMeta(printings)}';
+
+/// FT-099 : barre d'image manquante (M5) et pied.
+String missingDesignBarText(String name) =>
+    "« $name » n'est plus dans Mes designs.";
+const String missingDesignImportLabel = "Importer l'image…";
+String keepPrintingLabel(String code) => 'Garder $code';
+String missingDesignsCount(int n) =>
+    n == 1 ? '1 image manquante' : '$n images manquantes';
+
 String dropOnPanelLabel(String cardName) =>
     "Déposez l'image : elle devient une impression de $cardName";
 const String dropOnPanelHint =
@@ -700,6 +738,18 @@ String designCountTooltip(int n) => n == 1
 const String cropTitle = "Cadrer l'image";
 String cropSubtitle(String fileName, int width, int height) =>
     '$fileName · $width × $height';
+
+/// FT-099 : `bolt-alter.png · 1200 × 900 · paysage`.
+String cropFileLine(String fileName, int width, int height) =>
+    '${cropSubtitle(fileName, width, height)} · '
+    '${width > height
+        ? 'paysage'
+        : width < height
+        ? 'portrait'
+        : 'carré'}';
+const String cropDragHint =
+    "Faites glisser l'image dans le cadre. Trait plein : la coupe. "
+    'Pointillé : la marge de sécurité.';
 const String cropCutLegend = 'Coupe — bord de la carte, 63 × 88 mm';
 const String cropSafeLegend = 'Marge de sécurité — gardez-y le texte';
 const String cropDesktopHint = 'Glisser pour déplacer · molette pour zoomer';
@@ -770,6 +820,12 @@ const String designDeleteLabel = 'Supprimer';
 
 String designUsageLabel(int copies) =>
     copies == 0 ? 'Pas dans ce deck' : 'Dans ce deck · ×$copies';
+
+/// FT-099 : légende d'une ligne de Mes designs, `Lightning Bolt · 1200 × 900`.
+String designRowCaption(Design d) => '${d.cardName} · ${d.size}';
+const String designsFooterNote =
+    'Les images importées restent ici pour tous vos decks.';
+const String designsCloseLabel = 'Fermer';
 
 String deleteDesignTitle(String name) => 'Supprimer « $name » ?';
 

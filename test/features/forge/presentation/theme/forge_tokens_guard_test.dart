@@ -21,6 +21,8 @@ const _listA = {
   // FT-096 : l'étape en cours (`prt`), le contour de l'image en cours de
   // téléchargement (`pr`).
   'lib/features/forge/presentation/widgets/running_view.dart',
+  // FT-099 : le filet du jeton ouvert (`pr`), comme la tuile de carte.
+  'lib/features/forge/presentation/widgets/token_section.dart',
 };
 
 /// Liste B : couleurs littérales autorisées (supports physiques, voile noir

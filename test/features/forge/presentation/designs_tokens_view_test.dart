@@ -22,9 +22,7 @@ import 'package:proxyforge/features/forge/presentation/widgets/back_picker_panel
 import 'package:proxyforge/features/forge/presentation/widgets/design_dialogs.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/design_tiles.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/forge_chip.dart';
-import 'package:proxyforge/features/forge/presentation/widgets/run_summary.dart';
 
-import '../../../support/fixtures.dart';
 import '../../../support/forge_fakes.dart';
 import '../../../support/web_home_support.dart';
 
@@ -146,6 +144,14 @@ ForgeColors _colors(WidgetTester tester) =>
 Finder _in(Finder of, Finder matching) =>
     find.descendant(of: of, matching: matching);
 
+/// Le défilement commun de l'Aperçu (cartes puis jetons).
+Finder _bodyScroll() => find
+    .ancestor(
+      of: find.byKey(ForgeKeys.tokenSection),
+      matching: find.byType(Scrollable),
+    )
+    .first;
+
 /// Texte brut d'un [RichText] trouvé sous [of].
 Iterable<String> _rich(WidgetTester tester, Finder of) => tester
     .widgetList<RichText>(_in(of, find.byType(RichText)))
@@ -154,6 +160,7 @@ Iterable<String> _rich(WidgetTester tester, Finder of) => tester
 void main() {
   setUpAll(() {
     registerFallbackValue(const CardKey('x'));
+    registerFallbackValue(CropFrame.initial(const ImageSize(10, 10)));
     registerFallbackValue(
       const TokenPairing(front: CardKey('x'), back: null, qty: 1),
     );
@@ -357,12 +364,12 @@ void main() {
   });
 
   group('FT-099 AC-4 — cadrage (M2)', () {
-    ForgeState crop() => _state(
+    ForgeState crop({double zoom = 1}) => _state(
       (p) => p.copyWith(
         designs: _library,
         crop: CropSession(
           sourcePath: '/u/bolt-alter.png',
-          frame: CropFrame.initial(const ImageSize(1200, 900)),
+          frame: CropFrame.initial(const ImageSize(1200, 900)).zoomed(zoom),
           cardName: 'Lightning Bolt',
           code: '2ED 162',
           suggestedName: 'Bolt alter',
@@ -408,12 +415,14 @@ void main() {
                   .last
               as CropFrame;
       expect(zoomed.zoom, greaterThan(1));
+      // L'état du mock ne bouge pas : repartir d'un cadre zoomé.
+      final again = await _pump(tester, crop(zoom: 3));
       await tester.tapAt(
         tester.getRect(slider).centerLeft + const Offset(1, 0),
       );
       await tester.pump();
       final reset =
-          verify(() => cubit.updateCrop(captureAny(), back: any(named: 'back')))
+          verify(() => again.updateCrop(captureAny(), back: any(named: 'back')))
                   .captured
                   .last
               as CropFrame;
@@ -435,7 +444,8 @@ void main() {
         ),
       );
       await tester.tap(find.byKey(ForgeKeys.designsButton));
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
       final dialog = find.byType(DesignsDialog);
       expect(tester.getSize(dialog), const Size(700, 500));
       expect(_in(dialog, find.text(designsCardsGroup)), findsOneWidget);
@@ -453,7 +463,8 @@ void main() {
       expect(_in(dialog, find.text('Lightning Bolt')), findsNothing);
 
       await tester.tap(find.byKey(ForgeKeys.designsClose));
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
       expect(find.byType(DesignsDialog), findsNothing);
     });
   });
@@ -473,7 +484,11 @@ void main() {
           preferred: CardLanguage.fr,
         ),
       );
-      await tester.scrollUntilVisible(find.byKey(ForgeKeys.tokenHint), 200);
+      await tester.scrollUntilVisible(
+        find.byKey(ForgeKeys.tokenHint),
+        200,
+        scrollable: _bodyScroll(),
+      );
       expect(
         _in(section(), find.text(tokenDetectedMeta(2, 2))),
         findsOneWidget,
@@ -507,7 +522,11 @@ void main() {
           ),
         ),
       );
-      await tester.scrollUntilVisible(find.byKey(ForgeKeys.tokenHint), 200);
+      await tester.scrollUntilVisible(
+        find.byKey(ForgeKeys.tokenHint),
+        200,
+        scrollable: _bodyScroll(),
+      );
       expect(
         _in(section(), find.text(tokenDetectedMeta(2, 1))),
         findsOneWidget,
@@ -532,7 +551,11 @@ void main() {
 
     testWidgets('J3: detecting, no controls, no hint', (tester) async {
       await _pump(tester, _state((p) => p.copyWith(tokensLoading: true)));
-      await tester.scrollUntilVisible(section(), 200);
+      await tester.scrollUntilVisible(
+        section(),
+        200,
+        scrollable: _bodyScroll(),
+      );
       expect(_in(section(), find.text(tokenDetecting)), findsOneWidget);
       expect(find.byKey(ForgeKeys.tokenCheckAll), findsNothing);
       expect(find.byKey(ForgeKeys.tokenHint), findsNothing);
@@ -547,7 +570,11 @@ void main() {
           (p) => p.copyWith(tokens: _tokens, tokenPins: {_treasure: _soldier}),
         ),
       );
-      await tester.scrollUntilVisible(find.byKey(ForgeKeys.tokenHint), 200);
+      await tester.scrollUntilVisible(
+        find.byKey(ForgeKeys.tokenHint),
+        200,
+        scrollable: _bodyScroll(),
+      );
       expect(find.text(tokenPairText('Treasure', 'Soldier')), findsOneWidget);
       expect(find.text(tokenPairText('TAFR 15', 'TMKC 3')), findsOneWidget);
       expect(find.text(changeBackLabel), findsOneWidget);

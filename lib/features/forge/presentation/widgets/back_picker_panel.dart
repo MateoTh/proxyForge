@@ -7,15 +7,16 @@ import '../formats.dart';
 import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
 import '../theme/forge_radius.dart';
-import '../theme/forge_shadow.dart';
 import '../theme/forge_text.dart';
 import 'card_tile.dart' show ThumbnailImage;
+import 'design_tiles.dart' show DashedBorder;
 import 'horizontal_strip.dart';
+import 'printings_panel.dart' show PrintingsPanel;
 import 'skeleton.dart';
 
-/// Panneau « Choisir le dos » (FT-022, planche B) : même gabarit que le
-/// panneau d'impressions ; « Aucun — simple face » puis les jetons cochés,
-/// sauf le recto ouvert et les jetons déjà double face.
+/// « Au dos de Treasure » (FT-024, FT-099 J5) : panneau de la hauteur du
+/// panneau des impressions, filet haut `fg1` ; « Aucun » puis les jetons
+/// possibles, 136 × 190, le dos choisi cerné de `fg1`.
 class BackPickerPanel extends StatelessWidget {
   const BackPickerPanel({
     super.key,
@@ -26,7 +27,7 @@ class BackPickerPanel extends StatelessWidget {
     required this.onSelect,
   });
 
-  static const double height = 316;
+  static const double height = PrintingsPanel.height;
 
   final PreviewState preview;
   final CardKey front;
@@ -38,20 +39,18 @@ class BackPickerPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
     final card = preview.cardFor(front);
-    final qty = preview.primaryPairing(front)?.qty ?? card?.qty ?? 1;
     final choices = preview.backChoices(front);
     return Container(
       height: height,
       decoration: BoxDecoration(
         color: c.sf,
-        border: Border(top: BorderSide(color: c.bd)),
-        boxShadow: ForgeShadow.of(Theme.of(context).brightness),
+        border: Border(top: BorderSide(color: c.fg1)),
       ),
       child: Column(
         children: [
           Container(
-            height: 52,
-            padding: const EdgeInsets.only(left: 28, right: 16),
+            height: 54,
+            padding: const EdgeInsets.only(left: 28, right: 10),
             decoration: BoxDecoration(
               border: Border(bottom: BorderSide(color: c.bd)),
             ),
@@ -61,24 +60,13 @@ class BackPickerPanel extends StatelessWidget {
                 Expanded(
                   child: Text(
                     backPickerTitle(card?.name ?? ''),
+                    maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: ForgeText.ui(
-                      16,
+                      ForgeSize.title,
                       color: c.fg1,
                       weight: FontWeight.w700,
-                    ).copyWith(letterSpacing: -.16),
-                  ),
-                ),
-                Text.rich(
-                  TextSpan(
-                    style: ForgeText.ui(13, color: c.fg3),
-                    children: [
-                      TextSpan(
-                        text: '× $qty',
-                        style: ForgeText.mono(12, color: c.fg3),
-                      ),
-                      TextSpan(text: qty == 1 ? ' carte' : ' cartes'),
-                    ],
+                    ),
                   ),
                 ),
                 SizedBox.square(
@@ -89,7 +77,7 @@ class BackPickerPanel extends StatelessWidget {
                     style: IconButton.styleFrom(
                       shape: const RoundedRectangleBorder(),
                     ),
-                    icon: Icon(ForgeIcons.x, size: 18, color: c.fg3),
+                    icon: Icon(ForgeIcons.x, size: 18, color: c.fg1),
                     onPressed: onClose,
                   ),
                 ),
@@ -98,17 +86,24 @@ class BackPickerPanel extends StatelessWidget {
           ),
           Expanded(
             child: HorizontalStrip(
+              padding: const EdgeInsets.fromLTRB(28, 16, 28, 0),
               itemCount: choices.length + 1,
               itemBuilder: (context, i) {
                 if (i == 0) {
-                  return _NoneTile(onTap: () => onSelect(null));
+                  return Align(
+                    alignment: Alignment.topLeft,
+                    child: _NoneTile(onTap: () => onSelect(null)),
+                  );
                 }
                 final choice = choices[i - 1];
-                return _ChoiceTile(
-                  key: ForgeKeys.backChoice(choice.token.key),
-                  choice: choice,
-                  thumbnailImage: thumbnailImage,
-                  onTap: () => onSelect(choice.token.key),
+                return Align(
+                  alignment: Alignment.topLeft,
+                  child: _ChoiceTile(
+                    key: ForgeKeys.backChoice(choice.token.key),
+                    choice: choice,
+                    thumbnailImage: thumbnailImage,
+                    onTap: () => onSelect(choice.token.key),
+                  ),
                 );
               },
             ),
@@ -119,6 +114,8 @@ class BackPickerPanel extends StatelessWidget {
   }
 }
 
+/// « Aucun » : tirets 1 `fg3`, libellé gras centré ; « simple face »
+/// dessous.
 class _NoneTile extends StatelessWidget {
   const _NoneTile({required this.onTap});
 
@@ -131,38 +128,37 @@ class _NoneTile extends StatelessWidget {
       cursor: SystemMouseCursors.click,
       child: GestureDetector(
         key: ForgeKeys.backPickerNone,
+        behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: SizedBox(
-          width: 117,
+          width: 136,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 4,
             children: [
-              // Peint au-dessus du fond `sf` du conteneur, sinon les tirets
-              // sont couverts.
               CustomPaint(
-                foregroundPainter: _DashedBorder(
-                  color: c.bd,
-                  radius: ForgeRadius.card,
-                ),
-                child: Container(
-                  height: 164,
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  decoration: BoxDecoration(
-                    color: c.sf,
-                    borderRadius: BorderRadius.circular(ForgeRadius.card),
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    spacing: 10,
-                    children: [
-                      Icon(ForgeIcons.card, size: 22, color: c.fg4),
-                      Text(
-                        noBackLabel,
-                        textAlign: TextAlign.center,
-                        style: ForgeText.ui(13, color: c.fg3, height: 1.35),
+                key: ForgeKeys.backNoneFrame,
+                foregroundPainter: DashedBorder(color: c.fg3),
+                child: SizedBox(
+                  width: 136,
+                  height: 190,
+                  child: Center(
+                    child: Text(
+                      backPickerNoneLabel,
+                      style: ForgeText.ui(
+                        ForgeSize.body,
+                        color: c.fg1,
+                        weight: FontWeight.w700,
                       ),
-                    ],
+                    ),
                   ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Text(
+                  backPickerNoneCaption,
+                  style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
                 ),
               ),
             ],
@@ -173,7 +169,10 @@ class _NoneTile extends StatelessWidget {
   }
 }
 
-class _ChoiceTile extends StatefulWidget {
+/// Un jeton possible au dos, comme une impression (FT-098) : l'image, filet
+/// 2 `fg1` à 4 px si choisi ; dessous le nom mono, « Sélectionnée », le
+/// code, et « au dos de … » s'il est déjà pris.
+class _ChoiceTile extends StatelessWidget {
   const _ChoiceTile({
     super.key,
     required this.choice,
@@ -186,92 +185,98 @@ class _ChoiceTile extends StatefulWidget {
   final VoidCallback onTap;
 
   @override
-  State<_ChoiceTile> createState() => _ChoiceTileState();
-}
-
-class _ChoiceTileState extends State<_ChoiceTile> {
-  @override
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
-    final choice = widget.choice;
     final card = choice.token.card;
     return MouseRegion(
       cursor: SystemMouseCursors.click,
       child: GestureDetector(
-        onTap: widget.onTap,
+        onTap: onTap,
         child: SizedBox(
-          width: 117,
+          width: 136,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 3,
+            spacing: 4,
             children: [
-              Container(
-                height: 164,
-                margin: const EdgeInsets.only(bottom: 3),
-                // FT-091 : filet en avant-plan, la mise en page ne bouge pas ;
-                // dos choisi : `fg1` de 2 px.
-                foregroundDecoration: BoxDecoration(
-                  border: choice.selected
-                      ? Border.all(color: c.fg1, width: 2)
-                      : Border.all(color: c.bd),
-                  borderRadius: BorderRadius.circular(ForgeRadius.card),
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  if (choice.selected)
+                    Positioned(
+                      left: -4,
+                      top: -4,
+                      right: -4,
+                      bottom: -4,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          border: Border.all(color: c.fg1, width: 2),
+                          borderRadius: BorderRadius.circular(ForgeRadius.card),
+                        ),
+                      ),
+                    ),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(ForgeRadius.card),
+                    child: SizedBox(
+                      width: 136,
+                      height: 190,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          ColoredBox(color: c.sf2),
+                          if (card.thumbnailUrl case final url?)
+                            Image(
+                              image: thumbnailImage(url),
+                              fit: BoxFit.cover,
+                              frameBuilder: (context, child, frame, wasSync) =>
+                                  frame == null && !wasSync
+                                  ? const SkeletonBox(radius: ForgeRadius.none)
+                                  : child,
+                              errorBuilder: (_, _, _) =>
+                                  const SizedBox.shrink(),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Text(
+                  card.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: ForgeText.mono(ForgeSize.caption, color: c.fg1),
                 ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(ForgeRadius.card),
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      ColoredBox(color: c.sf2),
-                      if (card.thumbnailUrl case final url?)
-                        Image(
-                          image: widget.thumbnailImage(url),
-                          fit: BoxFit.cover,
-                          frameBuilder: (context, child, frame, wasSync) =>
-                              frame == null && !wasSync
-                              ? const SkeletonBox(radius: ForgeRadius.none)
-                              : child,
-                          errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                        ),
-                      if (choice.selected)
-                        Positioned(
-                          top: 6,
-                          left: 6,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 7,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(color: c.fg1),
-                            child: Text(
-                              backSelectedLabel,
-                              style: ForgeText.ui(
-                                11,
-                                color: c.bg,
-                                weight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                        ),
-                    ],
+              ),
+              if (choice.selected)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 1,
+                  ),
+                  color: c.fg1,
+                  child: Text(
+                    zoomSelectedLabel,
+                    maxLines: 1,
+                    style: ForgeText.ui(
+                      ForgeSize.caption,
+                      color: c.bg,
+                      weight: FontWeight.w700,
+                    ),
                   ),
                 ),
-              ),
-              Text(
-                card.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: ForgeText.ui(13, color: c.fg1, weight: FontWeight.w700),
-              ),
               Text(
                 cardCode(card.set, card.number),
-                style: ForgeText.mono(12, color: c.fg3),
+                maxLines: 1,
+                style: ForgeText.mono(ForgeSize.caption, color: c.fg3),
               ),
               if (choice.busyWith case final busy?)
                 Text(
                   busyWithLabel(busy),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: ForgeText.ui(12, color: c.fg3),
+                  style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
                 ),
             ],
           ),
@@ -279,40 +284,4 @@ class _ChoiceTileState extends State<_ChoiceTile> {
       ),
     );
   }
-}
-
-/// Cadre pointillé `bd` de la tuile « Aucun ».
-class _DashedBorder extends CustomPainter {
-  const _DashedBorder({required this.color, required this.radius});
-
-  final Color color;
-  final double radius;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1;
-    final path = Path()
-      ..addRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromLTWH(.5, .5, size.width - 1, size.height - 1),
-          Radius.circular(radius),
-        ),
-      );
-    const dash = 4.0;
-    const gap = 3.0;
-    for (final metric in path.computeMetrics()) {
-      var d = 0.0;
-      while (d < metric.length) {
-        canvas.drawPath(metric.extractPath(d, d + dash), paint);
-        d += dash + gap;
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_DashedBorder old) =>
-      old.color != color || old.radius != radius;
 }

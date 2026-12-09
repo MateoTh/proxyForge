@@ -253,12 +253,17 @@ void main() {
       tester,
     ) async {
       await _pump(tester, _state(cards: [_bolt(missing: 'Bolt alter')]));
+      // FT-099 (M5) : puce sur la tuile, barre au-dessus du pied, compte
+      // dans le pied (desktop).
       expect(find.text('Image manquante'), findsOneWidget);
-      expect(find.text('Déposez-la ici ou ouvrez la carte'), findsOneWidget);
+      expect(find.text('Déposez-la ici ou ouvrez la carte'), findsNothing);
       expect(
-        find.text('1 image manquante — Forger utilisera M11 149'),
+        find.text("« Bolt alter » n'est plus dans Mes designs."),
         findsOneWidget,
       );
+      expect(find.text('Garder M11 149'), findsOneWidget);
+      expect(find.textContaining('1 image manquante'), findsOneWidget);
+      expect(find.textContaining('Forger utilisera'), findsNothing);
     });
 
     testWidgets('Dropping an image on a tile targets that card', (
@@ -299,14 +304,16 @@ void main() {
     ) async {
       final cubit = await _pump(tester, _state(open: _m11, crop: session()));
       expect(find.text("Cadrer l'image"), findsOneWidget);
-      expect(find.text('bolt-alter.png · 1200 × 900'), findsOneWidget);
-      expect(find.text('Coupe — bord de la carte, 63 × 88 mm'), findsOneWidget);
+      // FT-099 (M2) : ligne du fichier avec l'orientation, une seule aide.
       expect(
-        find.text('Marge de sécurité — gardez-y le texte'),
+        find.text('bolt-alter.png · 1200 × 900 · paysage'),
         findsOneWidget,
       );
       expect(
-        find.text('Glisser pour déplacer · molette pour zoomer'),
+        find.text(
+          "Faites glisser l'image dans le cadre. Trait plein : la coupe. "
+          'Pointillé : la marge de sécurité.',
+        ),
         findsOneWidget,
       );
       expect(find.text('Nom dans Mes designs'), findsOneWidget);
@@ -363,11 +370,10 @@ void main() {
       expect(find.text('Bolt alter'), findsOneWidget);
       expect(find.text('Pas dans ce deck'), findsNWidgets(2));
 
-      await tester.tap(find.byKey(ForgeKeys.designMenu('a1')));
-      await tester.pumpAndSettle();
-      expect(find.text('Renommer'), findsOneWidget);
-      expect(find.text("Remplacer l'image…"), findsOneWidget);
-      await tester.tap(find.text('Supprimer'));
+      // FT-099 (M3) : trois icônes par ligne au lieu du menu.
+      expect(find.byKey(ForgeKeys.designRename('a1')), findsOneWidget);
+      expect(find.byKey(ForgeKeys.designReplace('a1')), findsOneWidget);
+      await tester.tap(find.byKey(ForgeKeys.designDelete('a1')));
       await tester.pumpAndSettle();
       expect(find.text('Supprimer « Bolt alter » ?'), findsOneWidget);
       await tester.tap(find.widgetWithText(FilledButton, 'Supprimer'));

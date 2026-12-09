@@ -29,6 +29,7 @@ class PreviewView extends StatefulWidget {
     required this.onBack,
     required this.onForge,
     this.printColors,
+    this.missingBar,
   });
 
   final ForgeState state;
@@ -43,6 +44,9 @@ class PreviewView extends StatefulWidget {
   /// Interrupteur des couleurs d'impression (FT-060), quand une couleur est
   /// réglée.
   final Widget? printColors;
+
+  /// FT-099 (M5) : barre d'image manquante, juste au-dessus du pied.
+  final Widget? missingBar;
 
   final VoidCallback onDesigns;
   final VoidCallback onBack;
@@ -156,6 +160,7 @@ class _PreviewViewState extends State<PreviewView> {
                 WarningsBar(warnings: preview.warnings)
               else
                 const SizedBox(height: WarningsBar.collapsedHeight),
+              ?widget.missingBar,
             ],
           ),
         ),
@@ -211,6 +216,63 @@ class _PreviewViewState extends State<PreviewView> {
             child: const Center(child: CopiedToast()),
           ),
       ],
+    );
+  }
+}
+
+/// FT-099 (M5) : « « Bolt alter » n'est plus dans Mes designs. », avec
+/// « Importer l'image… » et « Garder 2ED 162 ». Fond `sf`, filet gauche 3
+/// `wa`.
+class MissingDesignBar extends StatelessWidget {
+  const MissingDesignBar({
+    super.key,
+    required this.name,
+    required this.code,
+    required this.onImport,
+    required this.onKeep,
+  });
+
+  final String name;
+  final String code;
+  final VoidCallback onImport;
+  final VoidCallback onKeep;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ForgeColors.of(context);
+    return Container(
+      key: ForgeKeys.missingDesignBar,
+      constraints: const BoxConstraints(minHeight: 48),
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      decoration: BoxDecoration(
+        color: c.sf,
+        border: Border(left: BorderSide(color: c.wa, width: 3)),
+      ),
+      child: Row(
+        spacing: 10,
+        children: [
+          Icon(ForgeIcons.alert, size: 16, color: c.wa),
+          Expanded(
+            child: Text(
+              missingDesignBarText(name),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: ForgeText.ui(ForgeSize.body, color: c.fg1),
+            ),
+          ),
+          ForgeSecondaryButton.flat(
+            key: ForgeKeys.missingDesignImport,
+            label: missingDesignImportLabel,
+            icon: ForgeIcons.upload,
+            onPressed: onImport,
+          ),
+          ForgeSecondaryButton.flat(
+            key: ForgeKeys.missingDesignKeep,
+            label: keepPrintingLabel(code),
+            onPressed: onKeep,
+          ),
+        ],
+      ),
     );
   }
 }

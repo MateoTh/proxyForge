@@ -2738,6 +2738,18 @@ class ForgeCubit extends Cubit<ForgeState> {
     ], open: target.key);
   }
 
+  /// FT-099 « Garder CODE » : la ligne d'une image manquante perd son
+  /// suffixe de design et garde son impression ; le panneau ne s'ouvre pas.
+  void keepPrinting(CardKey key) {
+    final p = state.preview;
+    final card = p?.cardFor(key);
+    if (p == null || card == null || card.missingDesign == null) return;
+    _writeGroups(p, card, [
+      for (final g in p.groupOf(card.groupId))
+        g.onOwnLine(g.qty, dropMissing: g.key == card.key),
+    ], open: p.open);
+  }
+
   /// Renomme un design et ses suffixes dans le deck ouvert ; rend l'erreur
   /// de nom sans rien changer.
   Future<DesignNameError?> renameDesign(Design design, String name) async {
@@ -2858,7 +2870,7 @@ class ForgeCubit extends Cubit<ForgeState> {
     PreviewState p,
     PreviewCard card,
     List<PreviewCard> cards, {
-    required CardKey open,
+    required CardKey? open,
     PreviewUndo? undo,
   }) {
     final old = p.groupOf(card.groupId);

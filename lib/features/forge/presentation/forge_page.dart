@@ -537,7 +537,15 @@ class _ForgePageState extends State<ForgePage> {
             children: [
               Flexible(
                 child: Text(
-                  modifiedLabel(preview.modifiedCount),
+                  // FT-099 (M5) : « 2 cartes modifiées · 1 image manquante »
+                  // sur desktop ; la barre au-dessus du pied dit le reste.
+                  widget.isWeb
+                      ? modifiedLabel(preview.modifiedCount)
+                      : [
+                          modifiedLabel(preview.modifiedCount),
+                          if (preview.missingDesignCount > 0)
+                            missingDesignsCount(preview.missingDesignCount),
+                        ].where((t) => t.isNotEmpty).join(' · '),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: ForgeText.ui(
@@ -572,8 +580,9 @@ class _ForgePageState extends State<ForgePage> {
                   ),
                 ),
               ],
-              // FT-077 : images perso manquantes.
-              if (preview.missingDesignCount > 0)
+              // FT-077 : images perso manquantes (web ; FT-099 : la barre
+              // et le compte du pied sur desktop).
+              if (widget.isWeb && preview.missingDesignCount > 0)
                 Flexible(
                   child: Row(
                     spacing: 6,
@@ -625,6 +634,20 @@ class _ForgePageState extends State<ForgePage> {
               value: preview.printColors,
               onChanged: (_) => cubit.togglePreviewPrintColors(),
             ),
+      missingBar: switch (preview.cards
+          .where((x) => x.missingDesign != null)
+          .firstOrNull) {
+        final missing? => MissingDesignBar(
+          name: missing.missingDesign!,
+          code: missing.code,
+          onImport: () async {
+            await cubit.openCard(missing.key);
+            await cubit.pickDesignImage();
+          },
+          onKeep: () => cubit.keepPrinting(missing.key),
+        ),
+        null => null,
+      },
       onDesigns: () => DesignsDialog.show(context, widget.thumbnailImage),
       onBack: cubit.closePreview,
       onForge: state.canForge ? cubit.forge : null,

@@ -8,7 +8,9 @@ import '../theme/forge_icons.dart';
 import '../theme/forge_radius.dart';
 import '../theme/forge_shadow.dart';
 import '../theme/forge_text.dart';
+import '../forge_keys.dart';
 import 'card_tile.dart' show ThumbnailImage;
+import 'forge_chip.dart';
 import 'skeleton.dart';
 
 /// Extensions acceptées pour un design (FT-077).
@@ -73,7 +75,7 @@ class _ImportDesignTileState extends State<ImportDesignTile> {
       child: GestureDetector(
         onTap: widget.onTap,
         child: CustomPaint(
-          foregroundPainter: _DashedBorder(color: _hover ? c.fg1 : c.bd),
+          foregroundPainter: DashedBorder(color: _hover ? c.fg1 : c.bd),
           child: Container(
             width: widget.width,
             height: widget.height,
@@ -115,8 +117,9 @@ class _ImportDesignTileState extends State<ImportDesignTile> {
   }
 }
 
-class _DashedBorder extends CustomPainter {
-  const _DashedBorder({required this.color});
+/// Filet en tirets 4 / 4 d'un rectangle (FT-077, FT-099).
+class DashedBorder extends CustomPainter {
+  const DashedBorder({required this.color});
 
   final Color color;
 
@@ -135,7 +138,7 @@ class _DashedBorder extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_DashedBorder old) => old.color != color;
+  bool shouldRepaint(DashedBorder old) => old.color != color;
 }
 
 /// Un design de Mes designs dans la bande (maquette A4, F') : vignette,
@@ -290,6 +293,219 @@ class _DesignTileState extends State<DesignTile> {
           boxShadow: ForgeShadow.of(Theme.of(context).brightness),
         ),
         textStyle: ForgeText.ui(12, color: c.tipFg),
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+        child: tile,
+      );
+    }
+    return tile;
+  }
+}
+
+/// FT-099 (M1) : tuile « Importer une image » de la bande desktop. Tirets
+/// 1 px `fg3` (`fg1` au survol), sans fond, icône + libellé gras dedans ;
+/// l'aide « PNG ou JPEG, ou déposez-la ici » sous la tuile. [boxKey] : la
+/// tuile 136 × 190 elle-même.
+class BandImportTile extends StatefulWidget {
+  const BandImportTile({super.key, this.boxKey, required this.onTap});
+
+  final Key? boxKey;
+  final VoidCallback onTap;
+
+  @override
+  State<BandImportTile> createState() => _BandImportTileState();
+}
+
+class _BandImportTileState extends State<BandImportTile> {
+  bool _hover = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ForgeColors.of(context);
+    return SizedBox(
+      width: 136,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 4,
+        children: [
+          MouseRegion(
+            cursor: SystemMouseCursors.click,
+            onEnter: (_) => setState(() => _hover = true),
+            onExit: (_) => setState(() => _hover = false),
+            child: GestureDetector(
+              key: widget.boxKey,
+              behavior: HitTestBehavior.opaque,
+              onTap: widget.onTap,
+              child: CustomPaint(
+                foregroundPainter: DashedBorder(color: _hover ? c.fg1 : c.fg3),
+                child: SizedBox(
+                  width: 136,
+                  height: 190,
+                  child: Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      spacing: 8,
+                      children: [
+                        Icon(ForgeIcons.upload, size: 20, color: c.fg1),
+                        Text(
+                          importDesignLabel,
+                          textAlign: TextAlign.center,
+                          style: ForgeText.ui(
+                            ForgeSize.body,
+                            color: c.fg1,
+                            weight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Text(
+              importDesignHint,
+              style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// FT-099 (M1) : un design de Mes designs dans la bande desktop, comme une
+/// impression (FT-098) : l'image nue, filet 2 `fg1` à 4 px si choisie ;
+/// dessous le nom mono, « Sélectionnée » ou la taille, puis les puces
+/// « Perso » et `×n`.
+class BandDesignTile extends StatelessWidget {
+  const BandDesignTile({
+    super.key,
+    required this.design,
+    required this.thumbnailImage,
+    required this.onTap,
+    this.selected = false,
+    this.carried,
+    this.tooltip,
+  });
+
+  final Design design;
+  final ThumbnailImage thumbnailImage;
+  final VoidCallback onTap;
+  final bool selected;
+  final int? carried;
+  final String? tooltip;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ForgeColors.of(context);
+    final d = design;
+    Widget tile = MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: onTap,
+        child: SizedBox(
+          width: 136,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 4,
+            children: [
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  if (selected)
+                    Positioned(
+                      left: -4,
+                      top: -4,
+                      right: -4,
+                      bottom: -4,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          border: Border.all(color: c.fg1, width: 2),
+                          borderRadius: BorderRadius.circular(ForgeRadius.card),
+                        ),
+                      ),
+                    ),
+                  ClipRRect(
+                    key: ForgeKeys.designImage(d.id),
+                    borderRadius: BorderRadius.circular(ForgeRadius.card),
+                    child: SizedBox(
+                      width: 136,
+                      height: 190,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          ColoredBox(color: c.sf2),
+                          Image(
+                            image: thumbnailImage(Uri.file(d.frontPath)),
+                            fit: BoxFit.cover,
+                            frameBuilder: (context, child, frame, wasSync) =>
+                                frame == null && !wasSync
+                                ? const SkeletonBox(radius: ForgeRadius.none)
+                                : child,
+                            errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Text(
+                  d.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: ForgeText.mono(ForgeSize.caption, color: c.fg1),
+                ),
+              ),
+              if (selected)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 1,
+                  ),
+                  color: c.fg1,
+                  child: Text(
+                    zoomSelectedLabel,
+                    maxLines: 1,
+                    style: ForgeText.ui(
+                      ForgeSize.caption,
+                      color: c.bg,
+                      weight: FontWeight.w700,
+                    ),
+                  ),
+                )
+              else
+                Text(
+                  '${d.size}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
+                ),
+              Row(
+                spacing: 4,
+                children: [
+                  const Flexible(
+                    child: ForgeChip(persoLabel, tone: ForgeChipTone.inv),
+                  ),
+                  if (carried case final n?) Flexible(child: ForgeChip('×$n')),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    final tip = tooltip;
+    if (tip != null) {
+      tile = Tooltip(
+        message: tip,
+        decoration: BoxDecoration(color: c.tip),
+        textStyle: ForgeText.ui(ForgeSize.caption, color: c.tipFg),
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
         child: tile,
       );

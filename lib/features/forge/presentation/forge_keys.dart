@@ -146,6 +146,22 @@ abstract final class ForgeKeys {
   static const cropCancel = Key('forge.crop.cancel');
   static const cropBackPick = Key('forge.crop.backPick');
 
+  // FT-099 — designs perso et jetons desktop
+  static Key designImage(String id) => Key('forge.designs.tile.$id.image');
+  static Key designRename(String id) => Key('forge.designs.$id.rename');
+  static Key designReplace(String id) => Key('forge.designs.$id.replace');
+  static Key designDelete(String id) => Key('forge.designs.$id.delete');
+  static const designsClose = Key('forge.designs.close');
+  static const cropZoomSlider = Key('forge.crop.zoom');
+  static const missingDesignBar = Key('forge.missingDesign.bar');
+  static const missingDesignImport = Key('forge.missingDesign.import');
+  static const missingDesignKeep = Key('forge.missingDesign.keep');
+  static const tokenSection = Key('forge.tokens');
+  static const tokenHint = Key('forge.tokens.hint');
+  static Key tokenQty(String tile) => Key('forge.token.$tile.qty');
+  static Key tokenStepper(String tile) => Key('forge.token.$tile.stepper');
+  static const backNoneFrame = Key('forge.backPicker.none.frame');
+
   /// FT-064 : badge ⧉ d'une tuile de l'Aperçu, qui montre le verso.
   static Key cardFlip(CardKey key) => Key('forge.card.${key.value}.flip');
 

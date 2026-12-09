@@ -549,8 +549,9 @@ class PreviewCard extends Equatable {
 
   /// Le même groupe sur sa propre ligne `qty Nom (SET) numéro` (FT-065) :
   /// après une réécriture par `rewriteCardLines`, la clé de ligne est
-  /// l'impression.
-  PreviewCard onOwnLine(int qty) => PreviewCard(
+  /// l'impression. [dropMissing] : sans le design manquant (FT-099,
+  /// « Garder CODE »).
+  PreviewCard onOwnLine(int qty, {bool dropMissing = false}) => PreviewCard(
     key: key,
     decklistKey: key == printKey || (design == null && lang == CardLanguage.en)
         ? key
@@ -566,7 +567,7 @@ class PreviewCard extends Equatable {
     oracleId: oracleId,
     unknownFrame: unknownFrame,
     design: design,
-    missingDesign: missingDesign,
+    missingDesign: dropMissing ? null : missingDesign,
     printThumbnailUrl: printThumbnailUrl,
     printBackThumbnailUrl: printBackThumbnailUrl,
     lang: lang,

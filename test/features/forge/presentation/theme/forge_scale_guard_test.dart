@@ -21,6 +21,10 @@ const _recomposed = [
   'lib/features/forge/presentation/widgets/printings_panel.dart',
   'lib/features/forge/presentation/widgets/printing_tile.dart',
   'lib/features/forge/presentation/widgets/card_zoom_view.dart',
+  // FT-099 : jetons, « Au dos de », puce de la charte.
+  'lib/features/forge/presentation/widgets/token_section.dart',
+  'lib/features/forge/presentation/widgets/back_picker_panel.dart',
+  'lib/features/forge/presentation/widgets/forge_chip.dart',
 ];
 
 void main() {

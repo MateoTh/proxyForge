@@ -11,6 +11,7 @@ import '../theme/forge_text.dart';
 import '../../domain/models/card_language.dart';
 import '../../domain/models/deck_entry.dart';
 import 'design_tiles.dart';
+import 'forge_chip.dart';
 import 'local_file_image.dart';
 import 'skeleton.dart';
 import 'zoom_button.dart';
@@ -159,6 +160,17 @@ class _CardTileState extends State<CardTile> {
           child: Stack(
             clipBehavior: Clip.none,
             children: [
+              // FT-099 (M5) : image perso manquante, tirets `wa` à 2 px.
+              if (card.missingDesign != null)
+                Positioned(
+                  left: -3,
+                  top: -3,
+                  right: -3,
+                  bottom: -3,
+                  child: CustomPaint(
+                    foregroundPainter: DashedBorder(color: c.wa),
+                  ),
+                ),
               if (widget.open)
                 Positioned(
                   left: -4,
@@ -180,7 +192,7 @@ class _CardTileState extends State<CardTile> {
                     fit: StackFit.expand,
                     children: [
                       ColoredBox(color: c.sf2),
-                      if (shown case final url?)
+                      if (shown case final url? when card.missingDesign == null)
                         Image(
                           image: widget.thumbnailImage(url),
                           fit: BoxFit.cover,
@@ -264,9 +276,18 @@ class _CardTileState extends State<CardTile> {
             child: Row(
               spacing: 6,
               children: [
-                // FT-077 : un design remplace le code par « Perso · nom ».
-                if (card.design case final design?) ...[
-                  const PersoLabel(),
+                // FT-077 : un design remplace le code par « Perso · nom » ;
+                // FT-099 (M4, M5) : puces de la charte.
+                if (card.missingDesign != null)
+                  const Flexible(
+                    child: ForgeChip(
+                      missingDesignTitle,
+                      tone: ForgeChipTone.warn,
+                      icon: ForgeIcons.alert,
+                    ),
+                  )
+                else if (card.design case final design?) ...[
+                  const ForgeChip(persoLabel, tone: ForgeChipTone.inv),
                   Flexible(
                     child: Text(
                       design.name,
@@ -479,41 +500,15 @@ class _DesignCount extends StatelessWidget {
   }
 }
 
-/// Image perso manquante (FT-077, maquette D2) : voile sur la vignette
-/// Scryfall, la tuile redemande son image.
+/// Image perso manquante (FT-099, M5) : la carte vide, icône image barrée
+/// `wa` au centre ; les tirets `wa` et la puce sont posés par la tuile.
 class _MissingDesign extends StatelessWidget {
   const _MissingDesign();
 
   @override
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
-    return Positioned.fill(
-      child: Container(
-        color: c.sf.withValues(alpha: .88),
-        padding: const EdgeInsets.all(10),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          spacing: 6,
-          children: [
-            Icon(ForgeIcons.imageOff, size: 20, color: c.wa),
-            Text(
-              missingDesignTitle,
-              textAlign: TextAlign.center,
-              style: ForgeText.ui(
-                ForgeSize.body,
-                color: c.fg1,
-                weight: FontWeight.w700,
-              ),
-            ),
-            Text(
-              missingDesignHint,
-              textAlign: TextAlign.center,
-              style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
-            ),
-          ],
-        ),
-      ),
-    );
+    return Center(child: Icon(ForgeIcons.imageOff, size: 22, color: c.wa));
   }
 }
 
