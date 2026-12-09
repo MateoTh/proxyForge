@@ -1,7 +1,7 @@
 ---
 id: FT-091
 title: "Identité Forge : polices embarquées (Big Shoulders Display, Archivo, Martian Mono condensée), tokens encre / papier / orange des deux thèmes, arrondis 0 / 4 / 999, logo 3 × 3, orange réservé, sur desktop, mobile et web — sans recomposer les écrans"
-status: in_progress
+status: done
 priority: medium
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-038"
 created: 2026-12-09
 updated: 2026-12-09
 started: 2026-12-09
-completed: ""
+completed: 2026-12-09
 sdd_pipeline: proxyforge-sdd
-phase: P6
+phase: P7
 ---
 
 # FT-091 : Identité Forge
@@ -90,7 +90,7 @@ Android, web. La composition des écrans ne change pas.
 
 | Rang | Source | Référence | Notes d'usage |
 |------|--------|-----------|---------------|
-| 1 | Spec active | `specs/active/FT-091-theme-forge.md` | Source de vérité exécutable |
+| 1 | Spec | `specs/done/FT-091-theme-forge.md` | Source de vérité exécutable |
 | 2 | Demande produit | Matéo, 2026-12-09 : « On abandonne Quadri et on conserve Forge », puis « Oui, on fige » | Intention |
 | 3 | UX / maquette | `refs/theme-forge/maquette/proxyforge-forge.dc.html` : bloc « Tokens Forge — v3 », CSS `[data-ds="F"][data-theme=…]`, logo de la barre de titre | Figée ci-dessous |
 | 4 | Refs temporaires | `refs/theme-forge/prompts/` | Historique des passes, non normatif |
