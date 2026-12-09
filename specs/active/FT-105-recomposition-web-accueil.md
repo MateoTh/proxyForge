@@ -11,7 +11,7 @@ created: 2026-12-09
 updated: 2026-12-09
 started: 2026-12-09
 sdd_pipeline: proxyforge-sdd
-phase: P5
+phase: P6
 ---
 
 # FT-105 — Recomposition Forge, lot 8a : accueils web
@@ -278,41 +278,41 @@ découper », « Coller » (accueil web téléphone), « DECKLIST » en capitale
 
 ## Critères d'acceptation
 
-- [ ] AC-1 Barre : 64 de haut, transparente, « proxyforge » en 20 gras,
+- [x] AC-1 Barre : 64 de haut, transparente, « proxyforge » en 20 gras,
       « Réglages » au fond `bg` ; traits présents au Repos, hors sémantique
       et hors pointeur.
-- [ ] AC-2 W1 :
+- [x] AC-2 W1 :
       - titre 84 en deux couleurs, accroche 20 ;
       - carte au filet `fg1`, en-tête 42 « Decklist », champ 132, pied à
         trois boutons ;
       - « Changer les artworks » et « Forger » inertes à vide ;
       - ligne d'étapes et mention ;
       - copy interdite absente.
-- [ ] AC-3 Planche :
+- [x] AC-3 Planche :
       - à x = 692 et 380 de large en Massicot A4, à 1280 × 800 ;
       - slugs des trois formats ;
       - neuf images de l'exemple à vide ;
       - absente à 900 px.
-- [ ] AC-4 W4 et decklist collée :
+- [x] AC-4 W4 et decklist collée :
       - ligne d'état de l'exemple avec « Effacer » ;
       - compte et alerte pour une autre decklist ;
       - « Essayer avec un exemple » gardé ;
       - plus de ligne d'étapes.
       La planche suit la decklist au rythme de FT-089 (500 ms, 120 ms) ;
       une ligne sans extension ne demande rien.
-- [ ] AC-5 W8 :
+- [x] AC-5 W8 :
       - titre 44, carte au champ 118, liens 44, boutons 48 pleine largeur,
         planche 250, mention courte ;
       - plus de « Coller », « Sortie », « Recto-verso », « Comment ça
         marche ».
-- [ ] AC-6 Non-régressions : dépôt d'un `.txt`, « Choisir un fichier… »,
+- [x] AC-6 Non-régressions : dépôt d'un `.txt`, « Choisir un fichier… »,
       focus à la première frappe, « Effacer », erreur bloquante, barre aux
       autres phases, Réglages ouverts depuis l'accueil.
-- [ ] AC-7 Garde-fous et captures :
+- [x] AC-7 Garde-fous et captures :
       - fichiers recomposés dans `_recomposed` ;
       - captures W1 à W4 et W8, sombre et clair, dans
         `refs/maquette/qa/ft105/`.
-- [ ] AC-8 Qualité : format, analyse au niveau de base sans avertissement,
+- [x] AC-8 Qualité : format, analyse au niveau de base sans avertissement,
       suite verte (hors « Kill »), builds macOS debug et web.
 
 ## Cible de convergence
@@ -375,6 +375,25 @@ hors échelle, et `web_sheet.dart`, `web_strokes.dart` manquent).
 | 2026-12-10 | Retirés : `web_showcase.dart`, `web_your_cards.dart`, `web_steps.dart`, `web_how_sheet.dart`, `web_hero.dart`, `web_card_tile.dart`, leur copy (`webReadyTitle`, `webGuarantees`, `webSteps`, `webDeliverables`, `webYourCards*`, `webTrail*`, `webCardsMeta`, `webMosaicEntries`, vitrine et décor téléphone) et leurs clés | Remplacés par `WebSheet` et la nouvelle composition. |
 | 2026-12-10 | Tests FT-089, FT-091 et FT-094 resynchronisés ; tests de la vitrine, de la mosaïque et de « Comment ça marche » supprimés (le rythme 500 / 120 ms est repris par FT-105) | Nouveau contrat. |
 
-## Validation finale / preuves
+## Validation finale / preuves (QA, 2026-12-10)
 
-À remplir.
+- `web_accueil_test.dart` : 10 tests verts (AC-1 à AC-5).
+- Tests FT-089, FT-091 et FT-094 resynchronisés, verts.
+- Suite : 1724 verts, 1 échec, la dette connue « AC-7 - Kill » (instable).
+- Format sans changement ; analyse 146, tout en `deprecated_member_use`,
+  sans avertissement.
+- Garde-fous verts : échelle (six fichiers ajoutés), jetons (trois fichiers
+  en liste A, signature d'accueil).
+- Builds : macOS debug et web, OK.
+- Captures : `tool/qa/ft105_web_captures_test.dart`, 10 captures dans
+  `refs/maquette/qa/ft105/` (W1 Massicot, W2 Presse, W3 Silhouette A3, W4
+  exemple, W8 téléphone ; sombre et clair) ; avant/après comparé.
+- Comparaison avec la maquette : même structure et mêmes textes. Écarts :
+  - les images du banc (une seule image locale pour toutes les cartes) ;
+  - la planche Presse un peu plus petite (537 × 380 au lieu de 560 × 396 :
+    l'échelle de l'A4 portrait est gardée) et la planche Silhouette réduite
+    pour tenir dans la fenêtre ;
+  - l'accroche passe sur deux lignes à 600 de large ;
+  - « Effacer » sur la ligne de l'exemple, la mention sur téléphone (règle
+    2).
+- Restent à vérifier : dans un vrai navigateur, sur le site publié.
