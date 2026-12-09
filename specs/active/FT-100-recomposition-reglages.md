@@ -11,7 +11,7 @@ created: 2026-12-09
 updated: 2026-12-09
 started: 2026-12-09
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P3
 ---
 
 # FT-100 — Recomposition Forge, lot 6 : Réglages desktop
@@ -279,9 +279,14 @@ aux plans S1 à S5 : même structure, mêmes textes, mêmes tailles.
 5. **Moteur** : le chemin du binaire n'est plus affiché ; le nom du modèle
    le remplace (S5).
 
-## Preuve du rouge (P3)
+## Preuve du rouge (P3, 2026-12-09)
 
-À remplir.
+`test/features/forge/presentation/settings_view_test.dart` (3 tests de
+copy, 14 d'écran) ne compile pas : `dart analyze` signale cinq symboles
+absents (`gridSlug`, `settingsPrintNote`, `calibrationInlineHelp`,
+`calibrationInlineNote`, `cacheGroupTitle`). Le garde-fou
+`forge_scale_guard_test.dart`, étendu à `settings_panel.dart` et
+`forge_slider.dart`, échoue (« 16 hors échelle »).
 
 ## Journal de pivot
 
