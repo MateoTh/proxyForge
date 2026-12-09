@@ -12,7 +12,7 @@ updated: 2026-12-09
 started: 2026-12-09
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P6
 ---
 
 # FT-098 — Recomposition Forge, lot 5a : Aperçu desktop
@@ -111,7 +111,7 @@ impression connue.
 | Élément | Rendu |
 |---|---|
 | Cadre | filet 1 `fg3` à 5 px autour du groupe, **sans fond** ; ouverte : filet 2 `fg1` (inchangé) |
-| Tuiles | gouttière 12, chacune avec son `×n` |
+| Tuiles | gouttière 12, chacune avec son `×n`, sans nom ni code |
 | Nom | ui 14 `fg1`, une fois |
 | Légende | mono 12 `fg3` « **2 × 2ED 162 · 2 × STA 42** » (qté × code par groupe, séparés par « · ») + point « modifiée » si un groupe l'est |
 
@@ -130,11 +130,11 @@ La barre d'avertissements et sa réservation (FT-028) restent au-dessus du pied.
 
 | Élément | Rendu |
 |---|---|
-| Panneau | au-dessus du pied, fond `sf`, **filet haut 1 `fg1`**, sans ombre ; hauteur 330, **372** quand une note est affichée (ci-dessous) |
+| Panneau | au-dessus du pied, fond `sf`, **filet haut 1 `fg1`**, sans ombre ; hauteur **344** (pivot : 330 dans la maquette), **+ 42** quand la note est affichée (ci-dessous) |
 | En-tête | hauteur 54, marges 28 / 10, filet bas `bd`, gap 12, sans séparateurs verticaux |
 | Nom | ui 20 w700 `fg1` (nom anglais) ; nom imprimé d'une carte localisée à droite, ui 14 `fg3` |
 | Compteur (qté > 1) | « **Appliquer à** » ui 14 `fg3`, segment 32 (− n +), « **sur 4** » ui 14 `fg3` |
-| Langue | « **Langue** » ui 14 `fg3` + sélecteur FT-080 en champ 32 (210 de large), « **Français (préférée)** » |
+| Langue | « **Langue** » ui 14 `fg3` + sélecteur FT-080 en champ 32, contenu inchangé (« EN Anglais · préférée ») |
 | Méta | « **6 impressions** » ui 14 `fg3` |
 | Fermer | bouton icône 32, croix 18 `fg1` |
 | Bande | marges 16 / 28, gap 14 ; impressions portées d'abord (FT-065, inchangé) |
@@ -142,7 +142,7 @@ La barre d'avertissements et sa réservation (FT-028) restent au-dessus du pied.
 | Légende | code mono 12 `fg1` et année mono 12 `fg3`, aux deux bouts |
 | 2ᵉ ligne | artiste ui 12 `fg3` (ellipse) ; sélectionnée : étiquette « **Sélectionnée** » ui 12 w700, marge 1 × 7, fond `fg1`, texte `bg`, à la place de l'artiste |
 | Puces | gap 4, à la ligne : `×n` portés (FT-065/080), langue (`FR` / « **EN seulement** »), cadre (« Cadre inversé »…), « **Basse déf.** » (puce `wa`) |
-| Note (L2) | carte ouverte restée en anglais sous une préférence non anglaise : icône alerte `wa` + « **CMM 641 n'existe pas en français : la carte reste en anglais. Les impressions marquées FR existent en français.** » ui 14, au pied du panneau, marge 28 |
+| Note (L2) | condition FT-080 inchangée (l'impression choisie n'existe qu'en anglais, langue du groupe non anglaise) : icône alerte `wa` + « **CMM 641 n'existe pas en français : la carte reste en anglais. Les impressions marquées FR existent en français.** » ui 14, au pied du panneau, marge 28 ; elle quitte la fin de la bande |
 
 Disparaissent : « 1 exemplaire », les séparateurs verticaux, l'étiquette
 « Sélectionnée » posée sur l'image, les `×n` posés sur l'image, le badge
@@ -156,7 +156,7 @@ survol de l'image.
 |---|---|
 | Voile | `scrim` sur toute la page sous la barre de marque ; un clic ferme |
 | Groupe | `Row` centrée, gap 28 : flèche ← (40 × 40, fond `sf`), image, colonne, flèche → ; réduit à la fenêtre (`FittedBox`) |
-| Image | 400 × 559, rayon 18, ombre `ForgeShadow` ; chargement / échec / basse déf. inchangés |
+| Image | 400 × 559, rayon `ForgeRadius.card` (pivot : 18 dans la maquette), ombre `ForgeShadow` ; chargement / échec / basse déf. inchangés |
 | Colonne | 250 de large, marge 18, fond `sf`, filet 1 `fg1`, gap 10 |
 | Titre | ui 20 w700, interligne 1,2 ; autre face ui 14 `fg3` dessous (double face) |
 | Code | mono 12 `fg1` « **MH3 275 · 2024 · EN** » (code · année · langue) ; puce de cadre si cadre spécial |
@@ -207,40 +207,40 @@ voisine », « 4 = 2 + 2 ».
 
 ## Critères d'acceptation
 
-- [ ] AC-1 Bandeau : ligne sans cadre, nom mono, « — 20 lignes, 22
+- [x] AC-1 Bandeau : ligne sans cadre, nom mono, « — 20 lignes, 22
       cartes », « Mes designs » (28, sans compteur), « Langue préférée » +
       puce ; plus de « upscayl-standard-4x » ; l'interrupteur FT-060 reste.
-- [ ] AC-2 Tuile : nom 14 normal, `×n` encre sur papier, ⧉ papier, carré
+- [x] AC-2 Tuile : nom 14 normal, `×n` encre sur papier, ⧉ papier, carré
       modifiée 6 × 6, puce de langue (`FR`, `EN` ambre), pas de filet au
       repos, filet orange autour de la carte ouverte ; grille 16 × 12.
-- [ ] AC-3 Carte répartie : filet `fg3` sans fond, légende « 2 × 2ED 162 ·
+- [x] AC-3 Carte répartie : filet `fg3` sans fond, légende « 2 × 2ED 162 ·
       2 × STA 42 » + point modifiée.
-- [ ] AC-4 Pied : « Copier la decklist », « Retour », « Forger » en 40 ;
+- [x] AC-4 Pied : « Copier la decklist », « Retour », « Forger » en 40 ;
       un clic copie `input.text` (après un changement d'impression, la
       decklist réécrite), libellé « Decklist copiée » et toast 2 s ; web
       inchangé.
-- [ ] AC-5 En-tête du panneau : 54, nom 20 gras, nom imprimé à côté,
+- [x] AC-5 En-tête du panneau : 54, nom 20 gras, nom imprimé à côté,
       compteur « Appliquer à · sur N » si qté > 1, sélecteur de langue en
       champ, « 6 impressions », croix ; plus de « 1 exemplaire » ni de
-      séparateurs ; filet haut `fg1`, hauteur 330.
-- [ ] AC-6 Bande : 136 × 190, légende code + année, artiste ou
+      séparateurs ; filet haut `fg1`, hauteur 344 (pivot).
+- [x] AC-6 Bande : 136 × 190, légende code + année, artiste ou
       « Sélectionnée » sous la légende, puces (`×n`, `FR` / « EN
       seulement », cadre, « Basse déf. ») ; rien posé sur l'image hors
       loupe.
-- [ ] AC-7 Note de langue : carte restée en anglais sous préférence
-      française → note au pied du panneau, panneau en 372 ; sinon pas de
-      note, 330.
-- [ ] AC-8 Grande carte : voile, image 400 × 559, colonne 250 (titre, code
+- [x] AC-7 Note de langue : impression choisie seulement en anglais sous
+      préférence française → note au pied du panneau, panneau en 386 ;
+      sinon pas de note, 344.
+- [x] AC-8 Grande carte : voile, image 400 × 559, colonne 250 (titre, code
       · année · langue, illustration, image, compteur « impression 3 / 6 »,
       actions, touches) ; mode cartes et faces conservés ; pas de croix ni
       de tableau ; ← → Échap Entrée inchangés, Espace n'ouvre rien.
-- [ ] AC-9 Non-régressions : web (bandeau et pied web), mobile, FT-065
+- [x] AC-9 Non-régressions : web (bandeau et pied web), mobile, FT-065
       (portées en tête, regrouper), FT-077 (revenir à Scryfall, dépôt),
       FT-079/080 (langue), FT-084 (loupe), FT-060 (couleurs d'impression).
-- [ ] AC-10 Garde-fous et captures : fichiers recomposés dans
+- [x] AC-10 Garde-fous et captures : fichiers recomposés dans
       `_recomposed` (échelle) et listes de jetons ; captures A1, A2, A3,
       P2, L2 sombre et clair dans `refs/maquette/qa/ft098/`.
-- [ ] AC-11 Qualité : format sans changement, analyse au niveau de base,
+- [x] AC-11 Qualité : format sans changement, analyse au niveau de base,
       suite verte (hors dette « Kill »), builds macOS debug et web.
 
 ## Cible de convergence
@@ -255,8 +255,8 @@ défilement native, données non dessinées.
 1. Le sélecteur de langue reste dans l'en-tête même sous une préférence
    anglaise (A2 ne le dessine pas) : la langue par carte (FT-080) est une
    décision livrée.
-2. Hauteur 372 seulement avec une note (L2) ; P1 dessine 372 sans note
-   visible : 330 suffit à trois lignes sous l'image.
+2. Hauteur + 42 seulement avec la note (L2) ; P1 dessine 372 sans note
+   visible : 344 suffit à trois lignes sous l'image.
 3. Pas de croix dans la grande carte : Échap, clic sur le voile et « Retour
    aux impressions » ferment (en mode cartes : Échap et le voile).
 4. Impression déjà sélectionnée dans la grande carte : étiquette
@@ -267,12 +267,56 @@ défilement native, données non dessinées.
    fait : le pied FT-079 donne déjà le compte et « Voir ».
 7. « Mes designs » perd son compteur (la maquette n'en a pas) ; la
    bibliothèque l'affiche.
+8. Le nom et l'année de l'extension (« Outlaws of Thunder Junction
+   2024 ») quittent la grande carte : seule l'année reste, sur la ligne de
+   code.
+9. Les tuiles d'une carte répartie n'ont plus leur code (P2) : la légende
+   « 2 × 2ED 162 · 2 × STA 42 » les nomme.
 
-## Preuve du rouge (P3)
+## Preuve du rouge (P3, 2026-12-09)
+
+`flutter test test/features/forge/presentation/preview_view_test.dart`
+(commit 66996e0) : compilation en échec, 23 symboles absents —
+`ForgeKeys.previewBar`, `previewLanguage`, `previewBack`, `printingsPanel`,
+`printingsHeader`, `zoomColumn`, `cardQty`, `cardGroupOutline`,
+`printingImage` ; `splitCodesLegend`, `notInLanguageChip`, `lowResChip`,
+`fallbackPanelNote`, `zoomIllustration`, `zoomHighRes`, `zoomLowRes`,
+`zoomPrintingCount`, `zoomCardCount`, `zoomStepPrinting`, `zoomStepCard`,
+`zoomEscapePrinting`, `zoomEscapeCard`, `zoomCodeLine`. Le garde-fou
+d'échelle, étendu aux six fichiers, échoue sur `preview_view.dart` absent.
 
 ## Journal de pivot
 
 | Date | Écart | Raison |
 |---|---|---|
+| 2026-12-09 | Panneau 344 au lieu de 330 (386 avec la note) | à 330, la 3ᵉ ligne sous l'image (puces) est coupée et la barre de défilement la recouvre ; la maquette déborde aussi (259 de place pour 263) |
+| 2026-12-09 | Note de langue : condition FT-080 gardée (impression seulement en anglais), texte de la maquette, au pied du panneau | règle 2 ; l'ancienne note en fin de bande et sa phrase « X existe en français — cliquez-la » disparaissent (`onlyEnglishNote` retiré) |
+| 2026-12-09 | Sélecteur de langue : contenu FT-080 inchangé (« EN Anglais · préférée ») au lieu de « Français (préférée) » | règle 2 ; seul l'habillage (libellé « Langue », champ 32) suit la maquette |
+| 2026-12-09 | Grande carte : rayon `card` (4) au lieu de 18 | la charte FT-091 n'a que trois rayons (0, 4, pilule) ; le garde-fou refuse un rayon littéral |
+| 2026-12-09 | `ForgeSecondaryButton.bar` (28, marges 10) ajouté | « Mes designs » de A1 ; le bouton libre restait à 48 (cible Material) |
+| 2026-12-09 | `CopiedToast` sorti de `done_view.dart` | partagé par Terminé et l'Aperçu |
+| 2026-12-09 | Tuiles d'une carte répartie sans code | P2 ; légende du cadre |
+| 2026-12-09 | Tests resynchronisés : `card_zoom_test` (compteurs en minuscules, plus de ✕ ni de tableau, 400 × 559, réduction au plus petit facteur), `card_language_panel_test` (« Langue préférée » aussi dans le bandeau, « EN seulement », note), `language_widgets_test` (recherche dans `SettingsPanel`), `forge_page_test` (légende répartie, plus de « 1 exemplaire », clic sur la tuile) | copy et mise en page figées par la spec |
+| 2026-12-09 | Lignes souples (`Flexible`) dans le pied, le bandeau, les puces et les faces de la grande carte ; marge de 4 dans le calcul de largeur de l'en-tête | la police de test (Ahem) est plus large ; aucun débordement en rendu réel |
 
 ## Validation finale / preuves
+
+- Tests FT-098 : `preview_view_test.dart`, 14 tests verts (2 de format, 12
+  d'écran).
+- Suite : `flutter test` → « +1693 -1 », le seul échec est la dette connue
+  « AC-7 - Kill » (`process_upscale_runner_test.dart`, échoue aussi sur
+  main).
+- Format : « Formatted 462 files (0 changed) ».
+- Analyse : « 141 issues found », toutes `deprecated_member_use` (base 137
+  + 4 fichiers qui importent material : `preview_view.dart`,
+  `copied_toast.dart`, `preview_view_test.dart`, le banc de captures).
+- Builds : `flutter build macos --debug` et `flutter build web` OK.
+- Captures (`tool/qa/ft098_apercu_captures_test.dart`, 960 × 680, polices
+  embarquées) : `refs/maquette/qa/ft098/{a1-grille,a2-impressions,
+  a3-grande-carte,p2-repartie,l2-langue}-{dark,light}.png`, comparées aux
+  plans A1, A2, A3, P2, L2 : structure, textes et tailles conformes ; écarts
+  du journal seulement.
+
+| Date | Verdict | Par | Réserves |
+|---|---|---|---|
+| 2026-12-09 | **GO** (AC-1 à AC-11) | agent | Neuf arbitrages à valider par Matéo ; fenêtre réelle non vue |
