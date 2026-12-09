@@ -1,7 +1,7 @@
 ---
 id: FT-097
 title: "Recomposition Forge, lot 4 — écran Terminé desktop"
-status: in_progress
+status: done
 priority: high
 assigned_to: "Matéo"
 assigned_agent: "Claude"
@@ -10,9 +10,9 @@ evolves: "FT-012, FT-052, FT-054"
 created: 2026-12-09
 updated: 2026-12-09
 started: 2026-12-09
-completed:
+completed: 2026-12-09
 sdd_pipeline: proxyforge-sdd
-phase: P6
+phase: P7
 ---
 
 # FT-097 — Recomposition Forge, lot 4 : écran Terminé desktop
@@ -199,7 +199,7 @@ Archidekt… » pendant 2 s.
   `changedArtworksLabel`, `doneSheetCaption`, `warningsSummary` mis à jour).
 - `SuccessBanner` et `WarningsPanel` restent pour le web large et l'Aperçu.
 
-## Arbitrages de l'agent (à valider par Matéo)
+## Arbitrages de l'agent (validés par Matéo le 2026-12-09)
 
 1. **Planches recto seulement** : une planche par feuille, les versos ne sont
    pas montrés.
@@ -303,4 +303,10 @@ Matéo.
 
 | Date | Verdict | Par | Réserves |
 |------|---------|-----|----------|
-| 2026-12-09 | **GO** (AC-1 à AC-9) | agent | Huit arbitrages du § « Arbitrages de l'agent » à valider par Matéo ; run réel dans la fenêtre non vu |
+| 2026-12-09 | **GO** (AC-1 à AC-9) | agent | Run réel dans la fenêtre non vu |
+
+### Clôture (P7, 2026-12-09)
+
+Matéo a validé les huit arbitrages (« Oui, lot 5 »). Lot suivant : FT-098,
+artworks et jetons desktop. Non fusionné dans main : la branche
+`ft/maquette-forge` porte les lots à la suite.
