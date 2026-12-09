@@ -718,6 +718,60 @@ void main() {
       },
     );
 
+    test(
+      'FT-097 AC-2 - Forging from a modified Aperçu keeps the count',
+      () async {
+        final c = h.build();
+        await opened(c);
+        when(() => h.printings.printings('O2', multilingual: false)).thenAnswer(
+          (_) async => [Printing.fromJson(scryfallFixture('transform'))!],
+        );
+        await c.openCard(const CardKey('isd-51'));
+        c.selectVariant(
+          c.state.preview!.openVariants!.singleWhere((v) => v.set == 'inr'),
+        );
+        expect(c.state.preview!.modifiedCount, 1);
+        await c.forge();
+        expect(c.state.phase, ForgePhase.running);
+        expect(c.state.changedArtworks, 1);
+
+        c.newDecklist();
+        expect(c.state.changedArtworks, 0);
+        await c.close();
+      },
+    );
+
+    test('FT-097 AC-2 - Forging from Repos: no artwork changed', () async {
+      final c = h.build();
+      await forgeWith(c);
+      expect(c.state.changedArtworks, 0);
+      await c.close();
+    });
+
+    test(
+      'FT-097 AC-6 - editDecklist goes back to Repos with the decklist',
+      () async {
+        final c = h.build();
+        await forgeWith(c);
+        h.pipeline.emitAll(const [
+          ParseCompleted(
+            lineCount: 1,
+            cardCount: 1,
+            unrecognized: [UnrecognizedLine(lineNumber: 2, raw: 'SB: x')],
+          ),
+          PdfCompleted(documents: []),
+        ]);
+        expect(c.state.phase, ForgePhase.done);
+
+        c.editDecklist();
+        expect(c.state.phase, ForgePhase.idle);
+        expect(c.state.input.text, _deck);
+        expect(c.state.outcome, isNull);
+        expect(c.state.warnings, const ForgeWarnings());
+        await c.close();
+      },
+    );
+
     blocTest<ForgeCubit, ForgeState>(
       'AC-3 - Card without oracle id is inert',
       build: () => h.build(),

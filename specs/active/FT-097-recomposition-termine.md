@@ -12,7 +12,7 @@ updated: 2026-12-09
 started: 2026-12-09
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P3
 ---
 
 # FT-097 — Recomposition Forge, lot 4 : écran Terminé desktop
@@ -218,6 +218,27 @@ Archidekt… » pendant 2 s.
 7. **Beaucoup de planches** : la zone défile au lieu de couper (maquette :
    `overflow: hidden`).
 8. **Aucun PDF écrit** (0 page) : « Révéler » inactif, aucune planche.
+
+## Preuve du rouge (P3, 2026-12-09)
+
+Un fichier neuf, `done_view_test.dart` (6 tests purs, 13 d'écran), et trois
+tests du cubit dans `forge_cubit_test.dart`. Avant le code, rien ne
+compile :
+
+```text
+$ flutter test test/features/forge/presentation/done_view_test.dart \
+    test/features/forge/presentation/cubit/forge_cubit_test.dart
+Error: Member not found: 'doneWarningsBar'.
+Error: Member not found: 'ForgeKeys.doneSheet'.
+Error: The getter 'changedArtworks' isn't defined for the type 'ForgeState'.
+Error: Method not found: 'doneSheetCaption'.
+Error: Method not found: 'changedArtworksLabel'.
+Error: Undefined name 'DoneView'.
+Error: Method not found: 'doneSheets'.
+Error: The method 'editDecklist' isn't defined for the type 'ForgeCubit'.
+Error: Error when reading 'lib/features/forge/presentation/widgets/done_view.dart': No such file or directory
+Error: The Dart compiler exited unexpectedly.
+```
 
 ## Journal de pivot
 
