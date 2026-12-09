@@ -45,6 +45,7 @@ Future<_MockCubit> _pump(WidgetTester tester, ForgeState state) async {
   whenListen(cubit, const Stream<ForgeState>.empty(), initialState: state);
   when(() => cubit.loadRenderSample()).thenAnswer((_) async {});
   when(() => cubit.chooseOutputDir()).thenAnswer((_) async {});
+  when(() => cubit.setPreferredLanguage(any())).thenAnswer((_) async {});
   when(() => cubit.chooseBackPreset(any())).thenAnswer((_) async {});
   await tester.pumpWidget(
     MaterialApp(
@@ -129,7 +130,7 @@ void main() {
         calibrationInlineNote(const CalibrationReady('/out/cal.pdf')),
         'Planche écrite : cal.pdf',
       );
-      expect(cacheGroupTitle, 'Cache des images');
+      expect(cacheImagesTitle, 'Cache des images');
     });
   });
 
@@ -367,7 +368,7 @@ void main() {
       await _tab(tester, SettingsTab.installation);
       expect(_inPanel(find.text(bundledEnginePath)), findsOneWidget);
       expect(_inPanel(find.text('realesrgan-x4plus')), findsOneWidget);
-      expect(_inPanel(find.text(cacheGroupTitle)), findsOneWidget);
+      expect(_inPanel(find.text(cacheImagesTitle)), findsOneWidget);
       expect(_inPanel(find.text('Licences')), findsOneWidget);
       expect(_inPanel(find.text(skipUpscaleLabel)), findsOneWidget);
       for (final gone in [engineAutoLabel, skipUpscaleHelp, 'CACHE']) {

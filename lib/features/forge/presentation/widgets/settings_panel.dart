@@ -23,11 +23,11 @@ import 'forge_segmented.dart';
 import 'forge_slider.dart';
 import 'skeleton.dart';
 
-/// Panneau droit 480 px (Réglages v2, FT-032, maquette `refs/reglages-v2`) :
-/// trois onglets — **Deck** (Sortie, Impression, Dos de carte), **Rendu**
-/// (Couleur d'impression, Planche couleur — FT-060, maquette `refs/rendu`) et
-/// **Installation** (Dossier de sortie, moteur d'upscale, Cache, Format de la
-/// face arrière) —, une note par groupe, grisé à 0,45.
+/// Panneau droit 480 px (FT-032, recomposé FT-100 sur la maquette page 5,
+/// S1 à S5) : trois onglets — **Deck** (Impression, Dos de carte, Langue des
+/// cartes, planche de calibrage), **Rendu** (illustration, couleur, planche
+/// couleur) et **Installation** (dossier, moteur, cache, À propos) ; grisé
+/// à 0,45.
 class SettingsPanel extends StatefulWidget {
   const SettingsPanel({
     super.key,
@@ -118,7 +118,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
         children: [
           _header(c),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
             decoration: BoxDecoration(
               border: Border(bottom: BorderSide(color: c.bd)),
             ),
@@ -148,7 +148,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 12,
+                spacing: 10,
                 children: switch (_tab) {
                   SettingsTab.deck => _deck(context),
                   SettingsTab.render => _render(context),
@@ -162,30 +162,32 @@ class _SettingsPanelState extends State<SettingsPanel> {
     );
   }
 
+  // FT-100 (S1) : hauteur 56, titre `title` gras, croix 32 `fg1`.
   Widget _header(ForgeColors c) => Container(
-    height: 52,
-    padding: const EdgeInsets.only(left: 24, right: 16),
+    height: 56,
+    padding: const EdgeInsets.only(left: 24, right: 10),
     decoration: BoxDecoration(
       border: Border(bottom: BorderSide(color: c.bd)),
     ),
     child: Row(
       children: [
-        Text(
-          'Réglages',
-          style: ForgeText.ui(
-            16,
-            color: c.fg1,
-            weight: FontWeight.w700,
-          ).copyWith(letterSpacing: -.16),
+        Expanded(
+          child: Text(
+            'Réglages',
+            style: ForgeText.ui(
+              ForgeSize.title,
+              color: c.fg1,
+              weight: FontWeight.w700,
+            ),
+          ),
         ),
-        const Spacer(),
         SizedBox.square(
           dimension: 32,
           child: IconButton(
             key: ForgeKeys.settingsClose,
             padding: EdgeInsets.zero,
             style: IconButton.styleFrom(shape: const RoundedRectangleBorder()),
-            icon: Icon(ForgeIcons.x, size: 18, color: c.fg3),
+            icon: Icon(ForgeIcons.x, size: 18, color: c.fg1),
             onPressed: widget.onClose,
           ),
         ),
@@ -193,7 +195,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
     ),
   );
 
-  // --- Onglet Deck -----------------------------------------------------------
+  // --- Onglet Deck (S1, S2) --------------------------------------------------
 
   List<Widget> _deck(BuildContext context) {
     final c = ForgeColors.of(context);
@@ -204,121 +206,93 @@ class _SettingsPanelState extends State<SettingsPanel> {
     // FT-081 : en Silhouette, la machine découpe aux cotes SCM — fond perdu et
     // traits ne s'appliquent pas ; leurs valeurs restent pour les autres.
     final silhouette = print.cutLayout == CutLayout.silhouette;
-    final note = backNote(
-      duplexOff: duplexOff,
-      custom: custom,
-      preset: print.backPreset,
-    );
+    final note = settingsPrintNote(print);
     return [
-      // FT-079 : la langue des cartes ouvre l'onglet Deck.
-      if (widget.onPreferredLanguage case final onLanguage?) ...[
-        _Group(
-          title: languageGroupTitle,
-          children: [
-            _Row(
-              preferredLanguageLabel,
-              _LanguageMenu(
-                selected: s.settings.preferredLanguage,
-                onChanged: onLanguage,
-              ),
-            ),
-            _Note(preferredLanguageNote),
-          ],
-        ),
-        _Divider(),
-      ],
-      _Group(
-        title: 'Impression',
-        children: [
-          _Row(
-            'Papier',
-            _PaperMenu(selected: print.paper, onChanged: widget.onPaper),
-          ),
-          _greyed(
-            silhouette,
-            _Row(
-              'Fond perdu',
-              ForgeSegmented<Bleed>(
-                values: Bleed.values,
-                selected: print.bleed,
-                label: bleedLabel,
-                onChanged: widget.onBleed,
-                horizontalPadding: 12,
-              ),
-            ),
-          ),
-          _Row(
-            cutLayoutRowLabel,
-            ForgeSegmented<CutLayout>(
-              values: CutLayout.values,
-              selected: print.cutLayout,
-              label: cutLayoutLabel,
-              tooltip: cutLayoutTooltip,
-              onChanged: widget.onCutLayout,
-            ),
-          ),
-          Text(gridIndication(print), style: ForgeText.mono(13, color: c.fg3)),
-          _Row(
-            'Recto-verso',
-            ForgeSegmented<Duplex>(
-              values: Duplex.values,
-              selected: print.duplex,
-              label: duplexLabel,
-              onChanged: widget.onDuplex,
-            ),
-          ),
-          _greyed(
-            silhouette,
-            _Row(
-              'Traits de coupe',
-              ForgeSegmented<CutMarks>(
-                values: CutMarks.values,
-                selected: print.cutMarks,
-                label: cutMarksLabel,
-                onChanged: widget.onCutMarks,
-              ),
-            ),
-          ),
-          // FT-059 : sans traits de coupe, la forme n'a plus d'objet.
-          _greyed(
-            silhouette || print.cutMarks == CutMarks.none,
-            _Row(
-              cardMarksRowLabel,
-              ForgeSegmented<CardMarks>(
-                values: CardMarks.values,
-                selected: print.cardMarks,
-                label: cardMarksLabel,
-                onChanged: widget.onCardMarks,
-              ),
-            ),
-          ),
-          // FT-057 : feuille d'essai pour caler le recto-verso de la
-          // machine avant le tirage — même bouton secondaire que « Vider
-          // le cache ».
-          Align(
-            alignment: Alignment.centerLeft,
-            child: ForgeSecondaryButton(
-              key: ForgeKeys.calibrationButton,
-              label: calibrationButtonLabel,
-              icon: ForgeIcons.printer,
-              onPressed: widget.onCalibrate,
-            ),
-          ),
-          Text(
-            calibrationNote(widget.state.calibration),
-            style: ForgeText.mono(13, color: c.fg3),
-          ),
-          _Note(printNote(print)),
-          if (silhouette) _Note(silhouetteTemplatesNote),
-        ],
+      _Title('Impression'),
+      // Décision de Matéo : le menu Papier reste, en tête du groupe.
+      _Row(
+        'Papier',
+        _PaperMenu(selected: print.paper, onChanged: widget.onPaper),
       ),
+      _Row(
+        cutLayoutRowLabel,
+        ForgeSegmented<CutLayout>(
+          values: CutLayout.values,
+          selected: print.cutLayout,
+          label: cutLayoutLabel,
+          tooltip: cutLayoutTooltip,
+          onChanged: widget.onCutLayout,
+        ),
+      ),
+      _greyed(
+        silhouette,
+        _Row(
+          'Fond perdu',
+          ForgeSegmented<Bleed>(
+            values: Bleed.values,
+            selected: print.bleed,
+            label: bleedLabel,
+            onChanged: widget.onBleed,
+            horizontalPadding: 12,
+          ),
+        ),
+      ),
+      // La ligne de grille, collée à Fond perdu, alignée à droite.
+      Transform.translate(
+        offset: const Offset(0, -3),
+        child: Text(
+          gridSlug(print),
+          textAlign: TextAlign.right,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: ForgeText.mono(ForgeSize.caption, color: c.fg3),
+        ),
+      ),
+      _Row(
+        'Recto-verso',
+        ForgeSegmented<Duplex>(
+          values: Duplex.values,
+          selected: print.duplex,
+          label: duplexLabel,
+          onChanged: widget.onDuplex,
+        ),
+      ),
+      _greyed(
+        silhouette,
+        _Row(
+          'Traits de coupe',
+          ForgeSegmented<CutMarks>(
+            values: CutMarks.values,
+            selected: print.cutMarks,
+            label: cutMarksLabel,
+            onChanged: widget.onCutMarks,
+            horizontalPadding: 12,
+          ),
+        ),
+      ),
+      // FT-059 : sans traits de coupe, la forme n'a plus d'objet.
+      _greyed(
+        silhouette || print.cutMarks == CutMarks.none,
+        _Row(
+          cardMarksRowLabel,
+          ForgeSegmented<CardMarks>(
+            values: CardMarks.values,
+            selected: print.cardMarks,
+            label: cardMarksLabel,
+            onChanged: widget.onCardMarks,
+          ),
+        ),
+      ),
+      if (note != null) _Note(note),
+      if (silhouette) _Note(silhouetteTemplatesNote),
       _Divider(),
       _greyed(
         duplexOff,
-        _Group(
-          title: 'Dos de carte',
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 10,
           children: [
+            _Title('Dos de carte'),
             _BackRow(
               print: print,
               thumbnailImage: widget.thumbnailImage ?? cardThumbnail,
@@ -333,9 +307,9 @@ class _SettingsPanelState extends State<SettingsPanel> {
                 children: [
                   Flexible(
                     child: Text(
-                      print.backImagePath!.split(RegExp(r'[\\/]')).last,
+                      fileNameOf(print.backImagePath!),
                       overflow: TextOverflow.ellipsis,
-                      style: ForgeText.mono(12, color: c.fg1),
+                      style: ForgeText.mono(ForgeSize.caption, color: c.fg1),
                     ),
                   ),
                   _SmallX(
@@ -345,14 +319,47 @@ class _SettingsPanelState extends State<SettingsPanel> {
                   ),
                 ],
               ),
-            if (note != null) _Note(note),
           ],
         ),
+      ),
+      // FT-079 : la langue des cartes, une ligne (S1).
+      if (widget.onPreferredLanguage case final onLanguage?) ...[
+        _Divider(),
+        Row(
+          spacing: 12,
+          children: [
+            Expanded(
+              child: Text(
+                languageGroupTitle,
+                overflow: TextOverflow.ellipsis,
+                style: ForgeText.ui(
+                  ForgeSize.body,
+                  color: c.fg1,
+                  weight: FontWeight.w700,
+                ),
+              ),
+            ),
+            _LanguageMenu(
+              selected: s.settings.preferredLanguage,
+              onChanged: onLanguage,
+            ),
+          ],
+        ),
+      ],
+      _Divider(),
+      // FT-057 : feuille d'essai pour caler la machine avant le tirage.
+      _SheetRow(
+        button: ForgeSecondaryButton.flat(
+          key: ForgeKeys.calibrationButton,
+          label: calibrationButtonLabel,
+          onPressed: widget.onCalibrate,
+        ),
+        text: calibrationInlineNote(widget.state.calibration),
       ),
     ];
   }
 
-  // --- Onglet Rendu (FT-060) ------------------------------------------------
+  // --- Onglet Rendu (S3, S4) -------------------------------------------------
 
   List<Widget> _render(BuildContext context) {
     final c = ForgeColors.of(context);
@@ -370,113 +377,106 @@ class _SettingsPanelState extends State<SettingsPanel> {
       // FT-063 : texte toujours upscalé, illustration dosée.
       _greyed(
         upscaleOff,
-        _Group(
-          title: illustrationGroupTitle,
-          spacing: 6,
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 10,
           children: [
-            ForgeSlider(
-              key: ForgeKeys.illustrationUpscale,
-              value: illustration,
-              max: 100,
-              step: ForgeSettings.illustrationStep,
-              display: '$illustration %',
-              onChanged: widget.onIllustrationUpscale,
-            ),
-            Padding(
-              padding: const EdgeInsets.only(right: 68),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    illustrationMinLabel,
-                    style: ForgeText.ui(12, color: c.fg3),
-                  ),
-                  Text(
-                    illustrationMaxLabel,
-                    style: ForgeText.ui(12, color: c.fg3),
-                  ),
-                ],
-              ),
+            _TitleRow(illustrationGroupTitle, '$illustration %'),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 4,
+              children: [
+                ForgeSlider(
+                  key: ForgeKeys.illustrationUpscale,
+                  value: illustration,
+                  max: 100,
+                  step: ForgeSettings.illustrationStep,
+                  onChanged: widget.onIllustrationUpscale,
+                ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      illustrationMinLabel,
+                      style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
+                    ),
+                    Text(
+                      illustrationMaxLabel,
+                      style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
+                    ),
+                  ],
+                ),
+              ],
             ),
             _Note(upscaleOff ? illustrationOffNote : illustrationNote),
             if (!upscaleOff && illustration < 100 && fullCount > 0)
-              Text(
-                fullUpscaleCount(fullCount),
-                style: ForgeText.ui(13, color: c.fg2),
-              ),
+              _Note(fullUpscaleCount(fullCount)),
           ],
         ),
       ),
       _Divider(),
-      _Group(
-        title: colorGroupTitle,
-        trailing: custom ? null : print.colorCorrection.summary,
-        spacing: 10,
-        children: [
-          ForgeSegmented<ColorPreset>(
-            values: ColorPreset.values,
-            selected: preset,
-            label: colorPresetLabel,
-            onChanged: widget.onColorPreset,
-            // Le segment choisi garde sa largeur (coche + « Personnalisé »).
-            expand: true,
+      // FT-100 : le résumé reste affiché en Personnalisé (S4).
+      _TitleRow(
+        colorGroupTitle,
+        print.colorCorrection.summary,
+        valueColor: c.fg3,
+      ),
+      ForgeSegmented<ColorPreset>(
+        values: ColorPreset.values,
+        selected: preset,
+        label: colorPresetLabel,
+        onChanged: widget.onColorPreset,
+        expand: true,
+        equal: true,
+      ),
+      if (custom) ...[
+        _SliderRow(
+          label: colorMidtonesLabel,
+          display: signedValue(print.customMidtones),
+          slider: ForgeSlider(
+            key: ForgeKeys.colorMidtones,
+            value: print.customMidtones,
+            max: ColorCorrection.maxMidtones,
+            step: ColorCorrection.step,
+            onChanged: widget.onCustomMidtones,
           ),
-          if (custom) ...[
-            ForgeSlider(
-              key: ForgeKeys.colorMidtones,
-              label: colorMidtonesLabel,
-              value: print.customMidtones,
-              max: ColorCorrection.maxMidtones,
-              step: ColorCorrection.step,
-              display: signedValue(print.customMidtones),
-              onChanged: widget.onCustomMidtones,
-            ),
-            ForgeSlider(
-              key: ForgeKeys.colorVibrance,
-              label: colorVibranceLabel,
-              value: print.customVibrance,
-              max: ColorCorrection.maxVibrance,
-              step: ColorCorrection.step,
-              display: '${signedValue(print.customVibrance)} %',
-              onChanged: widget.onCustomVibrance,
-            ),
-          ],
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 16,
-            children: [
-              _RenderPair(
-                sample: s.renderSample,
-                correction: print.colorCorrection,
-                thumbnailImage: widget.thumbnailImage,
-              ),
-              Expanded(child: _Note(colorNote(preset))),
-            ],
+        ),
+        _SliderRow(
+          label: colorVibranceLabel,
+          display: '${signedValue(print.customVibrance)} %',
+          slider: ForgeSlider(
+            key: ForgeKeys.colorVibrance,
+            value: print.customVibrance,
+            max: ColorCorrection.maxVibrance,
+            step: ColorCorrection.step,
+            onChanged: widget.onCustomVibrance,
           ),
-        ],
+        ),
+      ] else
+        _Note(colorNote(preset)),
+      // Décision de Matéo : la paire Avant / Après reste.
+      Align(
+        alignment: Alignment.centerLeft,
+        child: _RenderPair(
+          sample: s.renderSample,
+          correction: print.colorCorrection,
+          thumbnailImage: widget.thumbnailImage,
+        ),
       ),
       _Divider(),
       // FT-060 : même geste que la planche de calibrage (FT-057).
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 8,
-        children: [
-          ForgeSecondaryButton(
-            key: ForgeKeys.colorSheetButton,
-            label: colorSheetButtonLabel,
-            icon: ForgeIcons.printer,
-            onPressed: !hasDeck ? null : widget.onColorSheet,
-          ),
-          Text(
-            colorSheetNote(s.colorSheet, hasDeck: hasDeck),
-            style: ForgeText.ui(13, color: c.fg3, height: 1.45),
-          ),
-        ],
+      _SheetRow(
+        button: ForgeSecondaryButton.flat(
+          key: ForgeKeys.colorSheetButton,
+          label: colorSheetButtonLabel,
+          onPressed: !hasDeck ? null : widget.onColorSheet,
+        ),
+        text: colorSheetNote(s.colorSheet, hasDeck: hasDeck),
       ),
     ];
   }
 
-  // --- Onglet Installation ---------------------------------------------------
+  // --- Onglet Installation (S5) ---------------------------------------------
 
   List<Widget> _installation(BuildContext context) {
     final c = ForgeColors.of(context);
@@ -484,113 +484,109 @@ class _SettingsPanelState extends State<SettingsPanel> {
     final cache = s.cache;
     // FT-033 : moteur intégré, seule source ; plus de détection d'Upscayl.
     final engineReady = s.engine is EngineReady;
-    final enginePath = engineReady ? bundledEnginePath : null;
-    Text path(String? p, {Color? color}) => Text(
-      p ?? noPathLabel,
-      overflow: TextOverflow.ellipsis,
-      style: ForgeText.mono(12.5, color: color ?? (p == null ? c.fg4 : c.fg1)),
-    );
+    final model = s.settings.model;
     return [
-      _Group(
-        title: 'Dossier de sortie',
+      _Title('Dossier de sortie'),
+      Row(
+        spacing: 10,
         children: [
-          Row(
-            spacing: 10,
-            children: [
-              Expanded(child: path(s.settings.outputDir)),
-              ForgeSecondaryButton(
-                label: 'Modifier…',
-                icon: ForgeIcons.folder,
-                onPressed: widget.onChooseOutputDir,
-              ),
-            ],
+          Expanded(child: _Field(s.settings.outputDir)),
+          ForgeSecondaryButton.flat(
+            label: 'Modifier…',
+            icon: ForgeIcons.folder,
+            onPressed: widget.onChooseOutputDir,
           ),
         ],
       ),
       _Divider(),
-      _Group(
-        title: 'Moteur d’upscale',
+      _Title('Moteur d’upscale'),
+      Row(
+        spacing: 8,
         children: [
-          Row(
-            spacing: 8,
-            children: [
-              Icon(
-                engineReady ? ForgeIcons.checkCircle : ForgeIcons.alert,
-                size: 16,
-                color: engineReady ? c.ok : c.er,
-              ),
-              Text(
-                engineReady ? engineAutoLabel : engineUnavailableLabel,
-                style: ForgeText.ui(13, color: engineReady ? c.fg2 : c.er),
-              ),
-            ],
+          Icon(
+            engineReady ? ForgeIcons.checkCircle : ForgeIcons.alert,
+            size: 16,
+            color: engineReady ? c.ok : c.er,
           ),
-          Row(spacing: 10, children: [Expanded(child: path(enginePath))]),
-          SettingsCheckboxRow(
-            key: ForgeKeys.settingsSkipUpscale,
-            checked: s.settings.skipUpscale,
-            label: skipUpscaleLabel,
-            onChanged: widget.onSkipUpscale,
+          Flexible(
+            child: Text(
+              engineReady ? bundledEnginePath : engineUnavailableLabel,
+              overflow: TextOverflow.ellipsis,
+              style: ForgeText.ui(
+                ForgeSize.body,
+                color: engineReady ? c.fg1 : c.er,
+              ),
+            ),
           ),
-          _Note(skipUpscaleHelp),
+          if (engineReady && model != null)
+            Text(model, style: ForgeText.mono(ForgeSize.caption, color: c.fg3)),
         ],
       ),
+      // FT-043 : réglage persistant, indépendant du statut du moteur.
+      SettingsCheckboxRow(
+        key: ForgeKeys.settingsSkipUpscale,
+        checked: s.settings.skipUpscale,
+        label: skipUpscaleLabel,
+        onChanged: widget.onSkipUpscale,
+      ),
       _Divider(),
-      _Group(
-        title: 'Cache',
+      _Title(cacheImagesTitle),
+      Row(
+        spacing: 10,
         children: [
-          path(cache?.path),
-          Row(
-            spacing: 10,
-            children: [
-              Expanded(
-                child: Text(
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 2,
+              children: [
+                Text(
+                  cache?.path ?? noPathLabel,
+                  overflow: TextOverflow.ellipsis,
+                  style: ForgeText.mono(
+                    ForgeSize.caption,
+                    color: cache == null ? c.fg3 : c.fg1,
+                  ),
+                ),
+                Text(
                   cache == null
                       ? '—'
                       : '${formatBytes(cache.bytes)} · ${cache.imageCount} images',
                   overflow: TextOverflow.ellipsis,
-                  style: ForgeText.mono(12.5, color: c.fg3),
+                  style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
                 ),
-              ),
-              ForgeSecondaryButton(
-                label: 'Vider le cache',
-                icon: ForgeIcons.trash,
-                onPressed: widget.onClearCache,
-              ),
-            ],
+              ],
+            ),
+          ),
+          ForgeSecondaryButton.flat(
+            label: 'Vider le cache',
+            onPressed: widget.onClearCache,
           ),
         ],
       ),
       _Divider(),
       // FT-036 : identité de l'app + attributions légales des composants
       // embarqués (AGPL upscayl-bin, BSD modèles) et accès aux licences.
-      _Group(
-        title: 'À propos',
-        children: [
-          Text(
-            '$appName $appVersion (build $appBuild)',
-            style: ForgeText.mono(12.5, color: c.fg1),
-          ),
-          Text(appCopyright, style: ForgeText.ui(13, color: c.fg3)),
-          _Note(
-            'Moteur d’upscale : upscayl-bin (AGPL-3.0) · '
-            'modèles Real-ESRGAN (BSD-3).',
-          ),
-          Text(
-            'Code source du moteur : $engineSourceUrl',
-            overflow: TextOverflow.ellipsis,
-            style: ForgeText.mono(12, color: c.fg3),
-          ),
-          Row(
-            children: [
-              ForgeSecondaryButton(
-                label: 'Licences',
-                icon: ForgeIcons.folder,
-                onPressed: widget.onShowLicenses,
-              ),
-            ],
-          ),
-        ],
+      _Title('À propos'),
+      Text(
+        '$appName $appVersion (build $appBuild)',
+        style: ForgeText.mono(ForgeSize.caption, color: c.fg1),
+      ),
+      _Note(appCopyright),
+      _Note(
+        'Moteur d’upscale : upscayl-bin (AGPL-3.0) · '
+        'modèles Real-ESRGAN (BSD-3).',
+      ),
+      Text(
+        'Code source du moteur : $engineSourceUrl',
+        overflow: TextOverflow.ellipsis,
+        style: ForgeText.mono(ForgeSize.caption, color: c.fg3),
+      ),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: ForgeSecondaryButton.flat(
+          label: 'Licences',
+          onPressed: widget.onShowLicenses,
+        ),
       ),
     ];
   }
@@ -604,48 +600,134 @@ class _SettingsPanelState extends State<SettingsPanel> {
       : child;
 }
 
-/// Titre 11/700 majuscules `fg4` + contenu, gap 8 (10 pour Dos de carte) ;
-/// [trailing] : valeur mono 12 `fg3` à droite du titre (FT-060).
-class _Group extends StatelessWidget {
-  const _Group({
-    required this.title,
-    required this.children,
-    this.spacing = 8,
-    this.trailing,
-  });
+/// Titre de groupe : `body` gras `fg1`, casse normale (FT-100).
+class _Title extends StatelessWidget {
+  const _Title(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    text,
+    style: ForgeText.ui(
+      ForgeSize.body,
+      color: ForgeColors.of(context).fg1,
+      weight: FontWeight.w700,
+    ),
+  );
+}
+
+/// Titre de groupe et valeur mono `caption` à droite (S3, S4).
+class _TitleRow extends StatelessWidget {
+  const _TitleRow(this.title, this.value, {this.valueColor});
 
   final String title;
-  final List<Widget> children;
-  final double spacing;
-  final String? trailing;
+  final String value;
+  final Color? valueColor;
 
   @override
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
-    final heading = Text(
-      title.toUpperCase(),
-      style: ForgeText.ui(
-        11,
-        color: c.fg4,
-        weight: FontWeight.w700,
-      ).copyWith(letterSpacing: .66),
-    );
-    final value = trailing;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: spacing,
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
+      spacing: 12,
       children: [
-        if (value == null)
-          heading
-        else
-          Row(
-            children: [
-              Expanded(child: heading),
-              Text(value, style: ForgeText.mono(12, color: c.fg3)),
-            ],
-          ),
-        ...children,
+        Expanded(child: _Title(title)),
+        Text(
+          value,
+          style: ForgeText.mono(ForgeSize.caption, color: valueColor ?? c.fg1),
+        ),
       ],
+    );
+  }
+}
+
+/// Libellé `body` `fg3` et valeur mono `caption` `fg1` au-dessus d'un
+/// curseur (S4).
+class _SliderRow extends StatelessWidget {
+  const _SliderRow({
+    required this.label,
+    required this.display,
+    required this.slider,
+  });
+
+  final String label;
+  final String display;
+  final Widget slider;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ForgeColors.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 4,
+      children: [
+        Row(
+          spacing: 12,
+          children: [
+            Expanded(
+              child: Text(
+                label,
+                overflow: TextOverflow.ellipsis,
+                style: ForgeText.ui(ForgeSize.body, color: c.fg3),
+              ),
+            ),
+            Text(
+              display,
+              style: ForgeText.mono(ForgeSize.caption, color: c.fg1),
+            ),
+          ],
+        ),
+        slider,
+      ],
+    );
+  }
+}
+
+/// Bouton de planche et sa phrase sur la même ligne (S1, S3).
+class _SheetRow extends StatelessWidget {
+  const _SheetRow({required this.button, required this.text});
+
+  final Widget button;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    spacing: 12,
+    children: [
+      button,
+      Expanded(child: _Note(text)),
+    ],
+  );
+}
+
+/// Champ `.fld` en lecture : chemin mono `caption`, fond `sf`, filet `bd`.
+class _Field extends StatelessWidget {
+  const _Field(this.path);
+
+  final String? path;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ForgeColors.of(context);
+    return Container(
+      height: 32,
+      alignment: Alignment.centerLeft,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      decoration: BoxDecoration(
+        color: c.sf,
+        border: Border.all(color: c.bd),
+      ),
+      child: Text(
+        path ?? noPathLabel,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: ForgeText.mono(
+          ForgeSize.caption,
+          color: path == null ? c.fg3 : c.fg1,
+        ),
+      ),
     );
   }
 }
@@ -690,7 +772,11 @@ class _RenderPair extends StatelessWidget {
                   textAlign: TextAlign.center,
                   overflow: TextOverflow.ellipsis,
                   maxLines: 4,
-                  style: ForgeText.ui(11, color: c.fg3, height: 1.3),
+                  style: ForgeText.ui(
+                    ForgeSize.caption,
+                    color: c.fg3,
+                    height: 1.3,
+                  ),
                 ),
               ),
             ],
@@ -749,16 +835,19 @@ class _RenderPair extends StatelessWidget {
             ),
           ),
         ),
-        Text(label, style: ForgeText.ui(11, color: c.fg3)),
+        Text(label, style: ForgeText.ui(ForgeSize.caption, color: c.fg3)),
       ],
     );
   }
 }
 
+/// Filet `bd` de 1, 2 de marge (S1).
 class _Divider extends StatelessWidget {
   @override
-  Widget build(BuildContext context) =>
-      Container(height: 1, color: ForgeColors.of(context).bd);
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 2),
+    child: Container(height: 1, color: ForgeColors.of(context).bd),
+  );
 }
 
 class _Note extends StatelessWidget {
@@ -769,7 +858,11 @@ class _Note extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
     text,
-    style: ForgeText.ui(13, color: ForgeColors.of(context).fg3, height: 1.45),
+    style: ForgeText.ui(
+      ForgeSize.caption,
+      color: ForgeColors.of(context).fg3,
+      height: 1.5,
+    ),
   );
 }
 
@@ -793,7 +886,7 @@ class _Row extends StatelessWidget {
             child: Text(
               label,
               overflow: TextOverflow.ellipsis,
-              style: ForgeText.ui(13, color: c.fg3),
+              style: ForgeText.ui(ForgeSize.body, color: c.fg3),
             ),
           ),
           ConstrainedBox(
@@ -839,9 +932,9 @@ class _SmallX extends StatelessWidget {
   }
 }
 
-/// Cinq cases de 78 (gap 10) : Aucune · Classique · Classique uni · Proxy ·
-/// Personnalisée(…) — vignette 44 × 61 au rayon de carte, filet `bd` / `fg1`
-/// de 2 px pour le dos choisi (FT-091), libellé.
+/// Cinq cases de 72 (`spacing` 14, FT-100 S1) : Aucune · Classique ·
+/// Classique uni · Proxy · Personnalisée(…) — vignette 48 × 67 au rayon de
+/// carte, filet 2 `fg1` à 2 px autour du dos choisi, libellé dessous.
 class _BackRow extends StatelessWidget {
   const _BackRow({
     required this.print,
@@ -871,7 +964,7 @@ class _BackRow extends StatelessWidget {
     final none = path == null;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 10,
+      spacing: 14,
       children: [
         _BackCell(
           key: ForgeKeys.backNone,
@@ -931,14 +1024,11 @@ class _BackRow extends StatelessWidget {
             onTap: onCustom,
             child: CustomPaint(
               foregroundPainter: _DashedBorder(
-                color: c.bd,
+                color: c.fg3,
                 radius: ForgeRadius.card,
               ),
-              child: ColoredBox(
-                color: c.sf,
-                child: Center(
-                  child: Icon(ForgeIcons.image, size: 18, color: c.fg4),
-                ),
+              child: Center(
+                child: Icon(ForgeIcons.plus, size: 18, color: c.fg3),
               ),
             ),
           ),
@@ -974,48 +1064,45 @@ class _BackCell extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: SizedBox(
-          width: 78,
+          width: 72,
           child: Column(
             spacing: 6,
             children: [
+              // Filet 2 `fg1` du choisi, à 2 px de la vignette
+              // (outline-offset) : la mise en page ne bouge pas.
               Container(
-                width: 44,
-                height: 61,
-                // FT-091 : filet en avant-plan, la mise en page ne bouge pas.
-                foregroundDecoration: selected || ring
+                padding: const EdgeInsets.all(4),
+                foregroundDecoration: selected
                     ? BoxDecoration(
-                        border: selected
-                            ? Border.all(color: c.fg1, width: 2)
-                            : Border.all(color: c.bd),
+                        border: Border.all(color: c.fg1, width: 2),
                         borderRadius: BorderRadius.circular(ForgeRadius.card),
                       )
                     : null,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(ForgeRadius.card),
-                  child: child,
+                child: Container(
+                  width: 48,
+                  height: 67,
+                  foregroundDecoration: ring && !selected
+                      ? BoxDecoration(
+                          border: Border.all(color: c.bd),
+                          borderRadius: BorderRadius.circular(ForgeRadius.card),
+                        )
+                      : null,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(ForgeRadius.card),
+                    child: child,
+                  ),
                 ),
               ),
-              // « Personnalisée… » dépasse 78 px en Inter 12 : le libellé peut
-              // déborder de 9 px dans chaque gouttière plutôt que se couper.
-              SizedBox(
-                width: 78,
-                height: 30,
-                child: OverflowBox(
-                  minWidth: 96,
-                  maxWidth: 96,
-                  alignment: Alignment.topCenter,
-                  child: Text(
-                    label,
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: ForgeText.ui(
-                      12,
-                      color: selected ? c.fg1 : c.fg3,
-                      weight: selected ? FontWeight.w700 : FontWeight.w400,
-                      height: 1.25,
-                    ),
-                  ),
+              Text(
+                label,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: ForgeText.ui(
+                  ForgeSize.caption,
+                  color: selected ? c.fg1 : c.fg3,
+                  weight: selected ? FontWeight.w700 : FontWeight.w400,
+                  height: 1.25,
                 ),
               ),
             ],
@@ -1091,18 +1178,22 @@ class _LanguageMenu extends StatelessWidget {
                     l == CardLanguage.en
                         ? '${l.label} · $preferredLanguageDefault'
                         : l.label,
-                    style: ForgeText.ui(13, color: c.fg1),
+                    style: ForgeText.ui(ForgeSize.body, color: c.fg1),
                   ),
                 ),
-                Text(l.tag, style: ForgeText.mono(12, color: c.fg4)),
+                Text(
+                  l.tag,
+                  style: ForgeText.mono(ForgeSize.caption, color: c.fg3),
+                ),
               ],
             ),
           ),
       ],
+      // FT-100 (S1) : champ de 200, nom de la langue et chevron.
       child: Container(
         height: 32,
-        width: 170,
-        padding: const EdgeInsets.symmetric(horizontal: 10),
+        width: 200,
+        padding: const EdgeInsets.only(left: 12, right: 10),
         decoration: BoxDecoration(
           color: c.sf,
           border: Border.all(color: c.bd),
@@ -1114,11 +1205,10 @@ class _LanguageMenu extends StatelessWidget {
               child: Text(
                 selected.label,
                 overflow: TextOverflow.ellipsis,
-                style: ForgeText.ui(13, color: c.fg1),
+                style: ForgeText.ui(ForgeSize.body, color: c.fg1),
               ),
             ),
-            Text(selected.tag, style: ForgeText.mono(12, color: c.fg4)),
-            Icon(ForgeIcons.chevDown, size: 16, color: c.fg4),
+            Icon(ForgeIcons.chevDown, size: 16, color: c.fg3),
           ],
         ),
       ),
@@ -1145,13 +1235,16 @@ class _PaperMenu extends StatelessWidget {
           PopupMenuItem(
             value: p,
             height: 32,
-            child: Text(p.label, style: ForgeText.ui(13, color: c.fg1)),
+            child: Text(
+              p.label,
+              style: ForgeText.ui(ForgeSize.body, color: c.fg1),
+            ),
           ),
       ],
       child: Container(
         height: 32,
         width: 130,
-        padding: const EdgeInsets.symmetric(horizontal: 10),
+        padding: const EdgeInsets.only(left: 12, right: 10),
         decoration: BoxDecoration(
           color: c.sf,
           border: Border.all(color: c.bd),
@@ -1160,8 +1253,11 @@ class _PaperMenu extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           spacing: 10,
           children: [
-            Text(selected.label, style: ForgeText.ui(13, color: c.fg1)),
-            Icon(ForgeIcons.chevDown, size: 16, color: c.fg4),
+            Text(
+              selected.label,
+              style: ForgeText.ui(ForgeSize.body, color: c.fg1),
+            ),
+            Icon(ForgeIcons.chevDown, size: 16, color: c.fg3),
           ],
         ),
       ),

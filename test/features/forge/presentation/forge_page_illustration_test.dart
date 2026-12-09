@@ -103,7 +103,7 @@ void main() {
     ) async {
       await _openRender(tester, _idle);
       for (final copy in [
-        'UPSCALE DE L’ILLUSTRATION',
+        'Upscale de l’illustration',
         '100 %',
         'Texte seul',
         'Toute la carte',
@@ -115,8 +115,8 @@ void main() {
       expect(find.byKey(ForgeKeys.illustrationUpscale), findsOneWidget);
       expect(find.byKey(ForgeKeys.settingsTabDot), findsNothing);
       expect(
-        tester.getTopLeft(find.text('UPSCALE DE L’ILLUSTRATION')).dy <
-            tester.getTopLeft(find.text('COULEUR D’IMPRESSION')).dy,
+        tester.getTopLeft(find.text('Upscale de l’illustration')).dy <
+            tester.getTopLeft(find.text('Couleur d’impression')).dy,
         isTrue,
       );
     });

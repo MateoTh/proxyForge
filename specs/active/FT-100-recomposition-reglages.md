@@ -11,7 +11,7 @@ created: 2026-12-09
 updated: 2026-12-09
 started: 2026-12-09
 sdd_pipeline: proxyforge-sdd
-phase: P3
+phase: P5
 ---
 
 # FT-100 — Recomposition Forge, lot 6 : Réglages desktop
@@ -241,7 +241,8 @@ pas upscaler », « Cache des images », « Vider le cache », « À propos »,
       - web (Réglages web) ;
       - FT-055, FT-057, FT-059, FT-060, FT-063, FT-079 et FT-081.
 - [ ] AC-10 Garde-fous et captures :
-      - `settings_panel.dart` et `forge_slider.dart` dans `_recomposed` ;
+      - `settings_panel.dart` dans `_recomposed` (journal : le curseur n'a
+    plus de texte) ;
       - captures S1 à S5, sombre et clair, dans `refs/maquette/qa/ft100/`.
 - [ ] AC-11 Qualité :
       - format sans changement ;
@@ -284,7 +285,7 @@ aux plans S1 à S5 : même structure, mêmes textes, mêmes tailles.
 `test/features/forge/presentation/settings_view_test.dart` (3 tests de
 copy, 14 d'écran) ne compile pas : `dart analyze` signale cinq symboles
 absents (`gridSlug`, `settingsPrintNote`, `calibrationInlineHelp`,
-`calibrationInlineNote`, `cacheGroupTitle`). Le garde-fou
+`calibrationInlineNote`, `cacheGroupTitle`, renommé `cacheImagesTitle` en P5). Le garde-fou
 `forge_scale_guard_test.dart`, étendu à `settings_panel.dart` et
 `forge_slider.dart`, échoue (« 16 hors échelle »).
 
@@ -292,6 +293,11 @@ absents (`gridSlug`, `settingsPrintNote`, `calibrationInlineHelp`,
 
 | Date | Écart | Raison |
 |---|---|---|
+| 2026-12-09 | `cacheImagesTitle` au lieu de `cacheGroupTitle` | le mobile a déjà `cacheGroupTitle` (« CACHE ») : le nom ambigu cassait l'écran mobile |
+| 2026-12-09 | `forge_slider.dart` hors de `_recomposed` | le curseur n'a plus de texte (libellé et valeur posés par le panneau) ; le garde-fou exige au moins un texte |
+| 2026-12-09 | Filet du dos choisi en bordure à 2 px (padding 4) plutôt qu'en anneau d'ombre | garde-fou FT-091 : pas d'anneau `BoxShadow` à `spreadRadius` |
+| 2026-12-09 | `ForgeSegmented` inchangé (13 gras, coche sur le choisi) | widget partagé par cinq écrans recomposés ; S1 dessine 14 sans coche — à trancher pour tous les lots ensemble |
+| 2026-12-09 | Tests resynchronisés : `forge_page_test` (titres en casse normale, ligne de grille, « Bord court », notes du dos et de l'aide « Ne pas upscaler » absentes, modèle au lieu de « Détecté automatiquement »), `language_widgets_test` (ligne « Langue des cartes », sans note), `forge_page_render_test` (résumé en Personnalisé), `forge_page_illustration_test`, `forge_accent_rule_test` (curseur sans libellé) | copy et mise en page figées par la spec |
 
 ## Validation finale / preuves
 

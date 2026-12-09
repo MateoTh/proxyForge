@@ -1,87 +1,91 @@
 import 'package:flutter/material.dart';
 
 import '../theme/forge_colors.dart';
-import '../theme/forge_text.dart';
 
-/// Curseur à pas de la maquette Rendu (FT-060, artboard E) : libellé 13
-/// `fg3` à gauche, piste `pr` / `hl` et pouce blanc cerclé `pr`, valeur mono
-/// 13 `fg1` à droite.
+/// Curseur à pas de la charte (FT-100, maquette S3 et S4) : piste de 2
+/// (`fg1` remplie, `bd` vide), poignée carrée de 16 en `paper` à filet 2
+/// `fg1`, hauteur 20. Le libellé et la valeur vont au-dessus, dans la ligne
+/// posée par l'appelant.
 class ForgeSlider extends StatelessWidget {
   const ForgeSlider({
     super.key,
-    this.label,
     required this.value,
     required this.max,
     required this.step,
-    required this.display,
     required this.onChanged,
   });
 
-  /// `null` : pas de colonne de libellé (FT-063, le titre du groupe suffit).
-  final String? label;
+  static const double height = 20;
+
   final int value;
   final int max;
   final int step;
-
-  /// Valeur affichée à droite (`+20`, `+15 %`).
-  final String display;
   final ValueChanged<int> onChanged;
 
   @override
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
-    return Row(
-      spacing: 12,
-      children: [
-        if (label case final label?)
-          SizedBox(
-            width: 92,
-            child: Text(label, style: ForgeText.ui(13, color: c.fg3)),
-          ),
-        Expanded(
-          child: SliderTheme(
-            data: SliderTheme.of(context).copyWith(
-              trackHeight: 4,
-              activeTrackColor: c.fg1,
-              inactiveTrackColor: c.bd,
-              thumbColor: c.fg1,
-              trackShape: const RectangularSliderTrackShape(),
-              overlayShape: SliderComponentShape.noOverlay,
-              thumbShape: const _SquareThumb(),
-              tickMarkShape: SliderTickMarkShape.noTickMark,
-              showValueIndicator: ShowValueIndicator.never,
-            ),
-            child: Slider(
-              value: value.toDouble(),
-              max: max.toDouble(),
-              divisions: max ~/ step,
-              onChanged: (v) => onChanged(v.round()),
-            ),
-          ),
+    return SizedBox(
+      height: height,
+      child: SliderTheme(
+        data: SliderTheme.of(context).copyWith(
+          trackHeight: 2,
+          activeTrackColor: c.fg1,
+          inactiveTrackColor: c.bd,
+          thumbColor: c.fg1,
+          trackShape: const _EdgeTrack(),
+          overlayShape: SliderComponentShape.noOverlay,
+          thumbShape: _SquareThumb(fill: c.paper, border: c.fg1),
+          tickMarkShape: SliderTickMarkShape.noTickMark,
+          showValueIndicator: ShowValueIndicator.never,
         ),
-        SizedBox(
-          width: 56,
-          child: Text(
-            display,
-            maxLines: 1,
-            softWrap: false,
-            textAlign: TextAlign.right,
-            style: ForgeText.mono(13, color: c.fg1),
-          ),
+        child: Slider(
+          value: value.toDouble(),
+          max: max.toDouble(),
+          divisions: max ~/ step,
+          onChanged: (v) => onChanged(v.round()),
         ),
-      ],
+      ),
     );
   }
 }
 
-/// Pouce carré de 14 px en `thumbColor` (`fg1`) : un contrôle, rayon 0
-/// (FT-091).
+/// Piste d'un bord à l'autre, moins une demi-poignée de chaque côté.
+class _EdgeTrack extends RectangularSliderTrackShape {
+  const _EdgeTrack();
+
+  @override
+  Rect getPreferredRect({
+    required RenderBox parentBox,
+    Offset offset = Offset.zero,
+    required SliderThemeData sliderTheme,
+    bool isEnabled = false,
+    bool isDiscrete = false,
+  }) {
+    const half = _SquareThumb.side / 2;
+    final h = sliderTheme.trackHeight ?? 2;
+    final top = offset.dy + (parentBox.size.height - h) / 2;
+    return Rect.fromLTWH(
+      offset.dx + half,
+      top,
+      parentBox.size.width - 2 * half,
+      h,
+    );
+  }
+}
+
+/// Poignée carrée de 16, rayon 0 (FT-091).
 class _SquareThumb extends SliderComponentShape {
-  const _SquareThumb();
+  const _SquareThumb({required this.fill, required this.border});
+
+  static const double side = 16;
+
+  final Color fill;
+  final Color border;
 
   @override
   Size getPreferredSize(bool isEnabled, bool isDiscrete) =>
-      const Size.square(14);
+      const Size.square(side);
 
   @override
   void paint(
@@ -98,9 +102,15 @@ class _SquareThumb extends SliderComponentShape {
     required double textScaleFactor,
     required Size sizeWithOverflow,
   }) {
-    context.canvas.drawRect(
-      Rect.fromCenter(center: center, width: 14, height: 14),
-      Paint()..color = sliderTheme.thumbColor!,
-    );
+    final rect = Rect.fromCenter(center: center, width: side, height: side);
+    context.canvas
+      ..drawRect(rect, Paint()..color = fill)
+      ..drawRect(
+        rect.deflate(1),
+        Paint()
+          ..color = border
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2,
+      );
   }
 }

@@ -325,7 +325,9 @@ void main() {
       );
       await tester.pump();
       expect(find.text('Intégré à l’application'), findsOneWidget);
-      expect(find.text('Détecté automatiquement'), findsOneWidget);
+      // FT-100 : le modèle remplace « Détecté automatiquement » (S5).
+      expect(find.text('Détecté automatiquement'), findsNothing);
+      expect(find.text('realesrgan-x4plus'), findsOneWidget);
       expect(find.textContaining('Contents/Helpers'), findsNothing);
     },
   );
@@ -340,8 +342,8 @@ void main() {
       );
       await tester.pump();
 
-      // _Group met le titre en majuscules.
-      expect(find.text('À PROPOS'), findsOneWidget);
+      // FT-100 : titres de groupe en casse normale.
+      expect(find.text('À propos'), findsOneWidget);
       expect(find.textContaining(appVersion), findsWidgets);
       expect(find.text(appCopyright), findsOneWidget);
       // Attributions légales visibles.
@@ -789,7 +791,7 @@ void main() {
       'Réglages',
       'Deck',
       'Installation',
-      'IMPRESSION',
+      'Impression',
       'Papier',
       'A3',
       'Fond perdu',
@@ -801,29 +803,27 @@ void main() {
       '1',
       '2',
       '3 mm',
-      '2 × (3 × 3) → 18 cartes par feuille · paysage',
+      'A3 paysage · 2 × (3 × 3) → 18 cartes par feuille',
       'Recto-verso',
       'Désactivé',
       'Bord long',
-      'court',
+      'Bord court',
       'Traits de coupe',
       'Recto',
       'Traits aux cartes',
       'Droits',
       'Arrondis',
+      // FT-100 : seule la phrase du retournement reste.
       'Bord long : retournement par le haut (calendrier), versos en miroir '
-          'haut/bas · Recto : on découpe côté image.'
-          ' · Repères d’angle au recto.',
+          'haut/bas.',
       'Planche de calibrage',
-      'Feuille d’essai recto-verso, sans carte : à imprimer pour caler la '
-          'machine.',
-      'DOS DE CARTE',
+      'Vérifie l’échelle à 100 % et l’alignement recto-verso.',
+      'Dos de carte',
       'Aucune',
       'Classique',
       'Classique uni',
       'Proxy',
       'Personnalisée…',
-      'Aucune — les cartes à verso partent dans un second PDF, recto-verso.',
     ]) {
       expect(find.text(copy), findsOneWidget, reason: copy);
     }
@@ -848,18 +848,16 @@ void main() {
     );
     await tester.pumpAndSettle();
     for (final copy in [
-      'DOSSIER DE SORTIE',
+      'Dossier de sortie',
       '/out',
       'Modifier…',
-      // FT-033 : moteur intégré, seule source.
-      'MOTEUR D’UPSCALE',
-      'Détecté automatiquement',
+      // FT-033 : moteur intégré, seule source ; FT-100 : le modèle.
+      'Moteur d’upscale',
+      'realesrgan-x4plus',
       'Intégré à l’application',
       // FT-043 : réglage persistant, indépendant du statut du moteur.
       'Ne pas upscaler',
-      'Les cartes sont utilisées telles quelles, sans passer par le moteur '
-          'd’upscale.',
-      'CACHE',
+      'Cache des images',
       '~/Library/Caches/proxyforge',
       '1,3\u00a0Go · 412 images',
       'Vider le cache',
@@ -908,7 +906,7 @@ void main() {
       await tester.pump();
       expect(cubit.state.settings.print.bleed, Bleed.mm3);
       expect(
-        find.text('2 × (4 × 2) → 16 cartes par feuille · portrait'),
+        find.text('A3 portrait · 2 × (4 × 2) → 16 cartes par feuille'),
         findsOneWidget,
       );
 
@@ -918,7 +916,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(cubit.state.settings.print.paper, PaperSize.a4);
       expect(
-        find.text('4 × 2 → 8 cartes par feuille · paysage'),
+        find.text('A4 paysage · 4 × 2 → 8 cartes par feuille'),
         findsOneWidget,
       );
     });
@@ -937,7 +935,7 @@ void main() {
       await tester.pump();
       expect(cubit.state.settings.print.cutLayout, CutLayout.press);
       expect(
-        find.text('2 × (4 × 2) → 16 cartes par feuille · portrait'),
+        find.text('A3 portrait · 2 × (4 × 2) → 16 cartes par feuille'),
         findsOneWidget,
       );
     });
@@ -976,7 +974,7 @@ void main() {
         expect(cubit.state.settings.print.cutLayout, CutLayout.silhouette);
         expect(cubit.state.settings.print.paper, PaperSize.a3);
         expect(
-          find.text('2 × (4 × 2) → 16 cartes par feuille · portrait'),
+          find.text('A3 portrait · 2 × (4 × 2) → 16 cartes par feuille'),
           findsOneWidget,
         );
         for (final value in <Object>[
@@ -1078,9 +1076,10 @@ void main() {
       await tester.pump();
 
       expect(cubit.state.settings.print.duplex, Duplex.off);
+      // FT-100 : la note du dos n'est plus affichée.
       expect(
         find.text('Sans recto-verso, aucun verso n’est imprimé.'),
-        findsOneWidget,
+        findsNothing,
       );
       expect(
         find.text(
@@ -1088,7 +1087,7 @@ void main() {
         ),
         findsNothing,
       );
-      expect(opacityOf(tester, 'DOS DE CARTE'), 0.45);
+      expect(opacityOf(tester, 'Dos de carte'), 0.45);
     });
 
     testWidgets(
@@ -1146,7 +1145,8 @@ void main() {
         cubit.state.settings.print.backImagePath,
         '/cache/backs/proxy.jpg',
       );
-      expect(find.text('Dos Proxy sur tous les versos vides.'), findsOneWidget);
+      // FT-100 : la note du dos n'est plus affichée.
+      expect(find.text('Dos Proxy sur tous les versos vides.'), findsNothing);
       expect(
         find.text(
           'Aucune — les cartes à verso partent dans un second PDF, recto-verso.',
@@ -1160,11 +1160,12 @@ void main() {
       await tester.pump();
       expect(cubit.state.settings.print.backPreset, isNull);
       expect(cubit.state.settings.print.backImagePath, isNull);
+      // FT-100 : la note du dos n'est plus affichée.
       expect(
         find.text(
           'Aucune — les cartes à verso partent dans un second PDF, recto-verso.',
         ),
-        findsOneWidget,
+        findsNothing,
       );
     });
 
@@ -2272,7 +2273,7 @@ void main() {
       await setWindow(tester);
       await _pumpState(tester, _idle.copyWith(settingsOpen: true));
       // L'onglet Deck est bien affiché.
-      expect(find.text('IMPRESSION'), findsOneWidget);
+      expect(find.text('Impression'), findsOneWidget);
       for (final copy in forbidden) {
         expect(find.text(copy), findsNothing, reason: copy);
       }
@@ -2282,7 +2283,7 @@ void main() {
         find.byKey(ForgeKeys.settingsTab(SettingsTab.installation)),
       );
       await tester.pump();
-      expect(find.text('À PROPOS'), findsOneWidget);
+      expect(find.text('À propos'), findsOneWidget);
       for (final copy in forbidden) {
         expect(find.text(copy), findsNothing, reason: copy);
       }

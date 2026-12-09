@@ -106,7 +106,7 @@ void main() {
     testWidgets('Neutral defaults, no deck', (tester) async {
       await _openRender(tester, _idle);
       for (final copy in [
-        'COULEUR D’IMPRESSION',
+        'Couleur d’impression',
         '0 · 0 %',
         'Neutre',
         'Lumineux',
@@ -167,7 +167,8 @@ void main() {
       for (final copy in ['Tons moyens', '+20', 'Vibrance', '+15 %']) {
         expect(find.text(copy), findsOneWidget, reason: copy);
       }
-      expect(find.text('+20 · +15 %'), findsNothing);
+      // FT-100 : le résumé reste affiché en Personnalisé (S4).
+      expect(find.text('+20 · +15 %'), findsOneWidget);
       // FT-062 AC-3 : la vibrance va jusqu'à +80 %.
       final vibrance = tester.widget<Slider>(
         find.descendant(

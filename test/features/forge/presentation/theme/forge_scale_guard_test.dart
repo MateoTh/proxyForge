@@ -25,9 +25,8 @@ const _recomposed = [
   'lib/features/forge/presentation/widgets/token_section.dart',
   'lib/features/forge/presentation/widgets/back_picker_panel.dart',
   'lib/features/forge/presentation/widgets/forge_chip.dart',
-  // FT-100 : panneau Réglages desktop et son curseur.
+  // FT-100 : panneau Réglages desktop (le curseur n'a plus de texte).
   'lib/features/forge/presentation/widgets/settings_panel.dart',
-  'lib/features/forge/presentation/widgets/forge_slider.dart',
 ];
 
 void main() {

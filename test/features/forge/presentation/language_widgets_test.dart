@@ -228,21 +228,30 @@ void main() {
   });
 
   group('FT-079 AC-5 — réglage', () {
-    testWidgets('Deck tab starts with « Langue des cartes »', (tester) async {
+    // FT-100 : une ligne « Langue des cartes » sous le dos (S1), sans note.
+    testWidgets('Deck tab carries « Langue des cartes »', (tester) async {
       final cubit = await _pump(tester, _state(settingsOpen: true));
-      expect(find.text('LANGUE DES CARTES'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(SettingsPanel),
+          matching: find.text('Langue des cartes'),
+        ),
+        findsOneWidget,
+      );
       expect(
         find.descendant(
           of: find.byType(SettingsPanel),
           matching: find.text('Langue préférée'),
         ),
-        findsOneWidget,
+        findsNothing,
       );
       expect(find.text('Français'), findsOneWidget);
       expect(
         find.textContaining("S'applique aux cartes dont la langue"),
-        findsOneWidget,
+        findsNothing,
       );
+      await tester.ensureVisible(find.byKey(ForgeKeys.languageMenu));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(ForgeKeys.languageMenu));
       await tester.pumpAndSettle();
       expect(find.text('Chinois traditionnel'), findsOneWidget);

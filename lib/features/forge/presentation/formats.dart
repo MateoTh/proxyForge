@@ -170,11 +170,11 @@ const String skipUpscaleHelp =
 String bleedLabel(Bleed bleed) =>
     bleed == Bleed.mm3 ? '3 mm' : '${bleed.mm.toInt()}';
 
-/// « court » : libellé de la maquette (largeur du segmenté), la note explicite.
+/// FT-100 : « Bord court » (maquette S1), le segmenté tient à 480.
 String duplexLabel(Duplex duplex) => switch (duplex) {
   Duplex.off => 'Désactivé',
   Duplex.longEdge => 'Bord long',
-  Duplex.shortEdge => 'court',
+  Duplex.shortEdge => 'Bord court',
 };
 
 /// Libellé complet du bord (FT-055), là où la largeur n'est pas contrainte :
@@ -244,6 +244,9 @@ String settingsTabLabel(SettingsTab tab) => switch (tab) {
 };
 
 const String engineAutoLabel = 'Détecté automatiquement';
+
+/// FT-100 : titre du groupe Cache des Réglages desktop (maquette S5).
+const String cacheImagesTitle = 'Cache des images';
 const String noPathLabel = 'Aucun chemin';
 const String backNoneLabel = 'Aucune';
 const String backCustomLabel = 'Personnalisée';
@@ -294,6 +297,19 @@ String printNote(PrintSettings print) {
   return '$duplexPart · $cutPart · $registrationMarksNote';
 }
 
+/// FT-100 : note du groupe Impression des Réglages desktop — seulement ce
+/// qui informe : le bord de retournement (FT-055) et, en Silhouette, ce que
+/// demande la machine (FT-081). `null` sans l'un ni l'autre.
+String? settingsPrintNote(PrintSettings print) {
+  final flip = duplexFlipPhrase(print);
+  final silhouette = print.cutLayout == CutLayout.silhouette
+      ? silhouetteNote(print.paper)
+      : null;
+  if (flip == null) return silhouette;
+  if (silhouette != null) return '$flip · $silhouette';
+  return '$flip.';
+}
+
 /// Dernier segment d'un chemin, quel que soit le séparateur.
 String fileNameOf(String path) {
   final parts = path.split(RegExp(r'[\\/]')).where((s) => s.isNotEmpty);
@@ -312,6 +328,14 @@ const String calibrationHelp =
 
 /// Légende sous le bouton, partagée desktop / mobile : ce qu'est la planche,
 /// puis ce qu'est devenue la dernière demandée.
+/// FT-100 : phrase à côté du bouton (maquette S1), remplacée par l'état de
+/// la planche (FT-057).
+const String calibrationInlineHelp =
+    'Vérifie l\u2019échelle à 100 % et l\u2019alignement recto-verso.';
+
+String calibrationInlineNote(CalibrationStatus? status) =>
+    status == null ? calibrationInlineHelp : calibrationNote(status);
+
 String calibrationNote(CalibrationStatus? status) => switch (status) {
   null => calibrationHelp,
   CalibrationRunning() => 'Écriture de la planche…',
@@ -402,6 +426,24 @@ String? backNote({
   if (custom) return null;
   if (preset != null) return 'Dos ${preset.label} sur tous les versos vides.';
   return backImageHelp;
+}
+
+/// FT-100 : ligne de grille des Réglages desktop (maquette S1), papier et
+/// orientation en tête : « A4 portrait · 3 × 3 → 9 cartes par feuille ».
+String gridSlug(PrintSettings print) {
+  final g = PrintPlanner.grid(
+    print.paper,
+    print.bleed,
+    layout: print.cutLayout,
+  );
+  final orientation = g.orientation == PageOrientation.portrait
+      ? 'portrait'
+      : 'paysage';
+  final shape = g.split == SheetSplit.none
+      ? '${g.columns} × ${g.rows}'
+      : '2 × (${g.blockColumns} × ${g.blockRows})';
+  return '${print.paper.label} $orientation · $shape → ${g.perPage} cartes '
+      'par feuille';
 }
 
 /// « 6 × 3 → 18 cartes par feuille · paysage », toujours calculée.

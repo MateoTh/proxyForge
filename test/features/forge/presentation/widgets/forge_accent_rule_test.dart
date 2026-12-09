@@ -230,14 +230,7 @@ void main() {
       final c = _colors(Brightness.dark);
       await _pump(
         tester,
-        ForgeSlider(
-          label: 'Marge',
-          value: 5,
-          max: 10,
-          step: 1,
-          display: '5 mm',
-          onChanged: (_) {},
-        ),
+        ForgeSlider(value: 5, max: 10, step: 1, onChanged: (_) {}),
       );
       final data = tester
           .widget<SliderTheme>(
