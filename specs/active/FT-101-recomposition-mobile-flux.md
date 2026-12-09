@@ -38,8 +38,10 @@ Cette spec porte sur la page `forge-6-mobile.dc.html`, plans **MB1** (accueil
   - Les trois lignes Sortie, Recto-verso et Jetons, avec leurs feuilles,
     laissent la place à des puces en lecture seule.
   - Un toucher sur les puces ouvre la page Réglages.
-  - Les jetons restent joignables depuis l'Aperçu (« Changer les
-    artworks »).
+- Ligne Jetons (MB2) : « **Garder la ligne jusqu'à FT-103** ». C'est
+  aujourd'hui le seul chemin vers l'écran des jetons sur mobile. Elle reste
+  sous les puces, restylée, et FT-103 la retire quand les jetons passent
+  dans la grille (MB11).
 
 ## Hiérarchie des sources
 
@@ -102,6 +104,7 @@ boutons d'écran 48 en bas.
 | Ligne compteur | « 23 cartes reconnues » `body` gras, puis à droite les liens « Coller » et « Effacer » (hauteur 44, `body` souligné) |
 | Ligne non reconnue | icône alerte `wa` + « Ligne 20 non reconnue » (« N lignes non reconnues ») `body` |
 | Puces | `ForgeChip` 26 de haut, marges 8 : « Massicot · A4 », « Recto-verso » (sans recto-verso : « Recto seul »), « Dos Classique » (avec recto-verso), « EN » ; la rangée entière (hauteur ≥ 44) ouvre les Réglages |
+| Ligne Jetons | sous les puces (décision) : fond `sf`, filet `bd`, hauteur 52, icône carte `fg3`, « Jetons » `body`, valeur « Détection auto » `body` `fg3`, chevron ; ouvre l'écran Jetons (inchangé, FT-048) |
 | Note | « Impression en 745 × 1040. L'upscale ×2 à ×4 se fait sur proxyforge Desktop. » `caption` `fg3` |
 | Pied | « Changer les artworks » secondaire 48, « Forger » primaire 48 |
 
@@ -149,7 +152,7 @@ PDF », « Nouvelle decklist ».
 ### Copy interdite (mobile)
 
 - « DECKLIST » ;
-- « Sortie », « Jetons » et « Détection auto » comme lignes du Repos ;
+- « Sortie » comme ligne du Repos, et la ligne « Recto-verso » ;
 - « Visualiser les cartes » ;
 - « APERÇU » ;
 - « Recto 1 » ;
@@ -162,7 +165,7 @@ PDF », « Nouvelle decklist ».
   clés : `forgeButton`, `previewCardsButton`, `pasteButton`,
   `sharePdfButton`, `copyDecklistButton`, `newDecklistButton`,
   `settingsButton`, `homeBack`, `deckEntry`, `tokensEntry`,
-  `printerStatus`.
+  `printerStatus`, `rowTokens`.
 - L'orange (`pr`) ne sert qu'à Forger, à la barre de progression, à l'étape
   active et à l'image en cours.
 - `ink` et `paper` ne sont posés que sur les planches.
@@ -180,6 +183,7 @@ PDF », « Nouvelle decklist ».
       - ligne non reconnue ;
       - puces « Massicot · A4 », « Recto-verso », « Dos Classique »,
         « EN », dont le toucher ouvre les Réglages ;
+      - ligne Jetons gardée, qui ouvre l'écran Jetons ;
       - note upscale ;
       - pied « Changer les artworks » / « Forger » ;
       - copy interdite absente.
