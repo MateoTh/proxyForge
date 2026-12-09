@@ -11,7 +11,7 @@ created: 2026-12-09
 updated: 2026-12-09
 started: 2026-12-09
 sdd_pipeline: proxyforge-sdd
-phase: P5
+phase: P6
 ---
 
 # FT-101 — Recomposition Forge, lot 7a : flux mobile
@@ -173,11 +173,11 @@ PDF », « Nouvelle decklist ».
 
 ## Critères d'acceptation
 
-- [ ] AC-1 Barre du haut : 56, titre `title` gras, boutons 44, filet sous
+- [x] AC-1 Barre du haut : 56, titre `title` gras, boutons 44, filet sous
       les barres à titre ; MB3 et MB4 : nom du deck sans engrenage.
-- [ ] AC-2 MB1 : entrées sans pastille, titre `title`, imprimante dans
+- [x] AC-2 MB1 : entrées sans pastille, titre `title`, imprimante dans
       l'entrée (ou « Aucune imprimante associée »), toucher → section.
-- [ ] AC-3 MB2 :
+- [x] AC-3 MB2 :
       - champ à filet `fg1` ;
       - ligne compteur, et « Effacer » vide la decklist ;
       - ligne non reconnue ;
@@ -187,7 +187,7 @@ PDF », « Nouvelle decklist ».
       - note upscale ;
       - pied « Changer les artworks » / « Forger » ;
       - copy interdite absente.
-- [ ] AC-4 MB3 :
+- [x] AC-4 MB3 :
       - héros « 11 / 19 images » ;
       - barre ;
       - quatre étapes numérotées avec détail ;
@@ -195,21 +195,21 @@ PDF », « Nouvelle decklist ».
       - aide gardée ;
       - « Annuler » 48, qui annule ;
       - plus de bandeau.
-- [ ] AC-5 MB4 :
+- [x] AC-5 MB4 :
       - statut, héros « 3 planches », ligne de fichier ;
       - planches 110 qui partagent ;
       - barre d'avertissements qui déplie ;
       - « Copier » toujours là, phrase seulement si un artwork a changé ;
       - pied « Partager le PDF » / « Nouvelle decklist ».
-- [ ] AC-6 Non-régressions :
+- [x] AC-6 Non-régressions :
       - erreur bloquante, aucune carte reconnue, deux PDF ;
       - web étroit (Repos web, Télécharger) ;
       - retour système (FT-070).
-- [ ] AC-7 Garde-fous et captures :
+- [x] AC-7 Garde-fous et captures :
       - fichiers recomposés dans `_recomposed` ;
       - captures MB1 à MB4, sombre et clair, dans
         `refs/maquette/qa/ft101/`.
-- [ ] AC-8 Qualité :
+- [x] AC-8 Qualité :
       - format sans changement ;
       - analyse au niveau de base ;
       - suite verte (hors dette « Kill ») ;
@@ -272,6 +272,26 @@ aux cinq fichiers du flux mobile, échoue (« 17 hors échelle »).
 | 2026-12-09 | Retrait de `ProgressBand`, `RunSummaryCard`, `MobileStepList`, `bandDetail`, `runSummaryDetail` et des clés `band`, `bandBar`, `stepRow`, `stepBar`, avec leurs tests ; les deux fichiers sortent de la liste A de `forge_tokens_guard_test` | Plus utilisés depuis MB3 (compteur, étapes et vignettes du desktop). |
 | 2026-12-09 | Analyse : niveau de base inchangé, 145 | Les fichiers retirés compensent les deux nouveaux imports de `material.dart`. |
 
-## Validation finale / preuves
+## Validation finale / preuves (QA, 2026-12-09)
 
-À remplir.
+- `mobile_flux_test.dart` : 7 tests verts (AC-1 à AC-5).
+- Suite : 1729 verts, 1 échec, la dette connue « AC-7 - Kill »
+  (`process_upscale_runner_test.dart`).
+- Format sans changement ; analyse au niveau de base, 145, tout en
+  `deprecated_member_use`.
+- Garde-fous : échelle (cinq fichiers du flux ajoutés) et jetons, verts.
+- Builds : macOS debug et web, OK. L'avertissement « moteur d'upscale
+  absent » est connu : ce worktree n'a pas de moteur.
+- Captures : `tool/qa/ft101_mobile_flux_captures_test.dart`, 8 captures
+  dans `refs/maquette/qa/ft101/` (MB1 à MB4, sombre et clair, 390 × 844
+  à ×2).
+- Comparaison avec la maquette : même structure et mêmes textes. Écarts :
+  - pas d'engrenage sur MB1 (arbitrage 1) ;
+  - pas d'« Imprimer » sur MB4 (arbitrage 3) ;
+  - « Gardez l'application ouverte… » au lieu de « Vous pouvez quitter… »
+    (règle 2) ;
+  - puces sur deux lignes : la police mono de l'app est moins condensée que
+    celle de la maquette ;
+  - « images » en 44 au lieu de 32 (journal).
+- Restent à vérifier : sur un vrai téléphone (iOS, Android), et la fenêtre
+  macOS réelle.
