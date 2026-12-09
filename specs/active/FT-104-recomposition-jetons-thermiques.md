@@ -11,7 +11,7 @@ created: 2026-12-09
 updated: 2026-12-09
 started: 2026-12-09
 sdd_pipeline: proxyforge-sdd
-phase: P5
+phase: P6
 ---
 
 # FT-104 — Recomposition Forge, lot 7d : jetons thermiques
@@ -156,32 +156,32 @@ Ses arbitrages sont présentés avec ceux du lot 8, à la fin.
 
 ## Critères d'acceptation
 
-- [ ] AC-1 TH1 :
+- [x] AC-1 TH1 :
       - bandeau pleine largeur 52, « GB03 » gras, « connectée », « Changer » ;
       - champ 44 ;
       - lignes de 72 sans « ×n » ni code ;
       - pied à deux boutons et ligne de compte ;
       - copy interdite absente.
-- [ ] AC-2 TH2 :
+- [x] AC-2 TH2 :
       - feuille au filet `fg1`, en-tête 52 au nom ;
       - ticket 220, légende, compteur 44 ;
       - « Ajouter à la série » et « Imprimer maintenant ».
-- [ ] AC-3 TH3 :
+- [x] AC-3 TH3 :
       - lignes de 60 sans cadre, « Compatible · connectée » pour
         l'imprimante liée ;
       - « Autres appareils » et « N appareils Bluetooth à proximité ».
-- [ ] AC-4 TH4 : compteur « 5 / 12 » + « jetons », barre 6, « Treasure ·
+- [x] AC-4 TH4 : compteur « 5 / 12 » + « jetons », barre 6, « Treasure ·
       2 sur 4 », aide, « Annuler ».
-- [ ] AC-5 TH5 : titre `display`, texte avec la reprise, « Réessayer » et
+- [x] AC-5 TH5 : titre `display`, texte avec la reprise, « Réessayer » et
       « Retour à la série ».
-- [ ] AC-6 Non-régressions : série vide, recherche, balayage, corbeille,
+- [x] AC-6 Non-régressions : série vide, recherche, balayage, corbeille,
       pause, fin d'impression, messages Bluetooth, réglages d'impression,
       bande.
-- [ ] AC-7 Garde-fous et captures :
+- [x] AC-7 Garde-fous et captures :
       - fichiers recomposés dans `_recomposed` ;
       - captures TH1 à TH5, sombre et clair, dans
         `refs/maquette/qa/ft104/`.
-- [ ] AC-8 Qualité : format, analyse au niveau de base sans avertissement,
+- [x] AC-8 Qualité : format, analyse au niveau de base sans avertissement,
       suite verte (hors « Kill »), builds macOS debug et web.
 
 ## Cible de convergence
@@ -235,8 +235,24 @@ Le garde-fou d'échelle, étendu aux huit fichiers du lot, échoue
 | 2026-12-09 | La pause passe en encart `sf2` au filet gauche `fg3` | Même forme que l'encart basse définition (FT-102). |
 | 2026-12-09 | Retirés : `printSeriesLabel`, `printProgressLabel`, `seriesTitle`, la clé `printTicket`, le cadre de groupe de la série et des appareils, la pastille Bluetooth et la force du signal | Remplacés par le contrat TH1 à TH5. |
 | 2026-12-09 | Tests FT-071 et FT-072 resynchronisés (champ 44, bandeau pleine largeur, « Imprimer », plus de « ×n », ticket 220, compteur d'impression, « 1 appareil Bluetooth à proximité ») | Nouveau contrat. |
-| 2026-12-09 | Analyse : 149, tout en `deprecated_member_use` | Trois fichiers de plus qui importent `material.dart` (test, banc, écran). |
+| 2026-12-09 | Analyse : 148, tout en `deprecated_member_use` | Trois fichiers de plus qui importent `material.dart` (test, banc, écran). |
 
-## Validation finale / preuves
+## Validation finale / preuves (QA, 2026-12-09)
 
-À remplir.
+- `jetons_thermiques_test.dart` : 7 tests verts (AC-1 à AC-5).
+- Tests FT-071 et FT-072 resynchronisés, verts.
+- Suite : 1738 verts, 1 échec, la dette connue « AC-7 - Kill » (instable).
+- Format sans changement ; analyse 148, tout en `deprecated_member_use`,
+  sans avertissement.
+- Garde-fous verts : échelle (huit fichiers thermiques ajoutés) et jetons.
+- Builds : macOS debug et web, OK.
+- Captures : `tool/qa/ft104_jetons_thermiques_captures_test.dart`, 10
+  captures dans `refs/maquette/qa/ft104/` (TH1 à TH5, sombre et clair,
+  390 × 844 à ×2) ; avant/après comparé.
+- Comparaison avec la maquette : même structure et mêmes textes. Écarts :
+  - le ticket réel au lieu du cadre en pointillé (images des fixtures) ;
+  - la corbeille des lignes et « Imprimer maintenant » (règle 2) ;
+  - le tutoiement de la copy (règle 2) ;
+  - TH4 montre le ticket courant des fixtures (« Soldier · 1 sur 3 »).
+- Restent à vérifier : sur un vrai téléphone avec l'imprimante (aucun essai
+  Bluetooth réel dans ce lot).
