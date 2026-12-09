@@ -549,6 +549,38 @@ void main() {
     );
   });
 
+  group('FT-099 AC-3 — Garder CODE', () {
+    const missing = '4 Lightning Bolt (2X2) 117 [perso: Bolt alter]';
+
+    blocTest<ForgeCubit, ForgeState>(
+      'Keeping the printing drops the design suffix, panel stays closed',
+      build: () => h.build(),
+      act: (c) async {
+        await opened(c, text: missing, cards: [bolt]);
+        c.keepPrinting(boltKey);
+      },
+      verify: (c) {
+        final p = c.state.preview!;
+        final x = p.cards.single;
+        expect(x.key, boltKey);
+        expect(x.missingDesign, isNull);
+        expect(p.missingDesignCount, 0);
+        expect(c.state.input.text, '4 Lightning Bolt (2X2) 117');
+        expect(p.open, isNull);
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'A card without a missing image is left alone',
+      build: () => h.build(),
+      act: (c) async {
+        await opened(c);
+        c.keepPrinting(boltKey);
+      },
+      verify: (c) => expect(c.state.input.text, deck),
+    );
+  });
+
   group('FT-077 — copy', () {
     test('indicator tooltip', () {
       expect(

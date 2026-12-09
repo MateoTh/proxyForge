@@ -11,7 +11,7 @@ created: 2026-12-09
 updated: 2026-12-09
 started: 2026-12-09
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P3
 ---
 
 # FT-099 — Recomposition Forge, lot 5b : designs perso et jetons
@@ -247,9 +247,22 @@ de défilement native, données non dessinées, taille des tuiles du panneau
    suivante prend sa place.
 6. Au dos de : hauteur du panneau des impressions (344) au lieu de 330.
 
-## Preuve du rouge (P3)
+## Preuve du rouge (P3, 2026-12-09)
 
-À remplir.
+`test/features/forge/presentation/designs_tokens_view_test.dart` (3 tests
+de copy, 15 d'écran) et le groupe « FT-099 AC-3 — Garder CODE » de
+`forge_cubit_designs_test.dart` (2 tests) ne compilent pas :
+`dart analyze` signale 32 symboles absents et un fichier manquant
+(`widgets/forge_chip.dart`) — `ForgeChip`, `ForgeChipTone`,
+`keepPrinting`, `designsPrintingsMeta`, `missingDesignBarText`,
+`missingDesignImportLabel`, `keepPrintingLabel`, `missingDesignsCount`,
+`cropFileLine`, `cropDragHint`, `designRowCaption`, `designsFooterNote`,
+`designsCloseLabel`, `tokenDetectedMeta`, `tokenHintText`,
+`tokenPairText`, `backPickerNoneLabel`, `backPickerNoneCaption`, et les
+clés `missingDesignBar`, `missingDesignImport`, `missingDesignKeep`,
+`cropZoomSlider`, `designImage`, `designRename`, `designReplace`,
+`designDelete`, `designsClose`, `tokenSection`, `tokenHint`, `tokenQty`,
+`tokenStepper`, `backNoneFrame`.
 
 ## Journal de pivot
 
