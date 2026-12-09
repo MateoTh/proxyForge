@@ -11,7 +11,7 @@ created: 2026-12-10
 updated: 2026-12-10
 started: 2026-12-10
 sdd_pipeline: proxyforge-sdd
-phase: P5
+phase: P6
 ---
 
 # FT-106 — Recomposition Forge, lot 8b : forge, résultat et réglages web
@@ -184,13 +184,13 @@ d’upscale ».
 
 ## Critères d'acceptation
 
-- [ ] AC-1 W5 :
+- [x] AC-1 W5 :
       - `RunningView` dans la colonne de 1000 centrée ;
       - pas de nom de fichier ; compteur « 11 / 19 images » ;
       - étapes 01 à 04, détail « 11 / 19 images » ;
       - note de l'onglet, « Annuler » ;
       - traits présents.
-- [ ] AC-2 W6 :
+- [x] AC-2 W6 :
       - `DoneView` centrée, « Terminé », « 3 planches » ;
       - « Télécharger le PDF » appelle le téléchargement, « Ouvrir dans un
         onglet » ouvre le PDF ;
@@ -198,21 +198,21 @@ d’upscale ».
       - rappel d'impression selon le recto-verso ;
       - deux PDF : « Télécharger les PDF » ;
       - traits présents.
-- [ ] AC-3 W7 :
+- [x] AC-3 W7 :
       - onglets « Deck », « Rendu », « Ce navigateur » ;
       - « Ce navigateur » : images et cache, réglages gardés, « Sur le
         web », calibrage, « À propos » ;
       - ni dossier de sortie ni moteur ;
       - Deck sans calibrage, Rendu sans upscale de l'illustration ;
       - desktop inchangé (« Installation »).
-- [ ] AC-4 Aperçu web : `PreviewView`.
-- [ ] AC-5 Non-régressions :
+- [x] AC-4 Aperçu web : `PreviewView`.
+- [x] AC-5 Non-régressions :
       - erreur bloquante du web ;
       - « Réglages » ouverts depuis En cours, Terminé et l'Aperçu (FT-089) ;
       - écrans desktop En cours, Terminé, Aperçu et Réglages.
-- [ ] AC-6 Garde-fous et captures : W5 à W7 et l'Aperçu web, sombre et
+- [x] AC-6 Garde-fous et captures : W5 à W7 et l'Aperçu web, sombre et
       clair, dans `refs/maquette/qa/ft106/`.
-- [ ] AC-7 Qualité : format, analyse au niveau de base sans avertissement,
+- [x] AC-7 Qualité : format, analyse au niveau de base sans avertissement,
       suite verte (hors « Kill »), builds macOS debug et web.
 
 ## Cible de convergence
@@ -258,7 +258,31 @@ les images du banc, et les éléments gardés par la règle 2.
 | 2026-12-10 | Test de la règle de l'orange (FT-091 AC-6) : `StepList` remplacée par `RunStepRow`. Couleurs alignées sur FT-096 : chargeur `prt`, étape à venir `fg3`, cercle `bd`. | Le widget testé n'existe plus. |
 | 2026-12-10 | Tests resynchronisés : FT-096 AC-8, FT-097 AC-8, FT-098 AC-1/AC-9, FT-095 AC-5/AC-6, EN-005 « tout télécharger », FT-088 AC-2. | Le web passe par les vues desktop. |
 | 2026-12-10 | Analyse : 144 au lieu de 146. | Deux `deprecated_member_use` partis avec les fichiers retirés. |
+| 2026-12-10 | « Decklist collée » reste dans la barre de l'Aperçu web : l'interdiction ne vaut que pour En cours et Terminé. | C'est le libellé de l'Aperçu desktop, que le web reprend (arbitrage 8). |
+| 2026-12-10 | Ligne « Terminé » à sa largeur. | Vu sur la capture W6 : les boutons passaient sous le titre alors que la place suffisait. |
 
-## Validation finale / preuves
+## Validation finale / preuves (QA, 2026-12-10)
 
-À remplir.
+- `web_forge_test.dart` : 10 tests verts (AC-1 à AC-4).
+- Tests resynchronisés, verts : FT-088, FT-091 AC-6, FT-095, FT-096, FT-097,
+  FT-098, FT-099 et EN-005.
+- Suite : 1727 verts, 1 échec, la dette connue « AC-7 - Kill ».
+- Format sans changement.
+- Analyse : 145 avertissements, tous `deprecated_member_use` : 144 dans
+  `lib` et `test`, plus le banc ; aucun nouvel avertissement d'un autre type.
+- Builds : web et macOS debug, OK.
+- Captures : `tool/qa/ft106_web_captures_test.dart` produit 12 captures dans
+  `refs/maquette/qa/ft106/`, sombre et clair :
+  - W5 En cours ;
+  - W6 Terminé ;
+  - W7 Réglages, onglets Deck, Rendu et Ce navigateur ;
+  - Aperçu web.
+- Comparaison avec la maquette : même structure et mêmes textes. Écarts :
+  - les images du banc ;
+  - « 15 Mo » au lieu de « 14 Mo » : valeur de la donnée du banc ;
+  - « À propos » en bas de « Ce navigateur » (arbitrage 4) ;
+  - pas de « Télécharger en .txt » ni de « Rétablir les réglages par
+    défaut » (arbitrages 1 et 2).
+- Reste à vérifier dans un vrai navigateur, sur le site publié :
+  - le téléchargement ;
+  - l'onglet ouvert.
