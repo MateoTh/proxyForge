@@ -11,7 +11,7 @@ created: 2026-12-09
 updated: 2026-12-09
 started: 2026-12-09
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P3
 ---
 
 # FT-105 — Recomposition Forge, lot 8a : accueils web
@@ -345,9 +345,18 @@ plans. Écarts tolérés :
    maquette, hors échelle.
 9. **Barre à 48 de marge** au-delà de 900 px (28 sinon) ; FT-089 avait 40.
 
-## Preuve du rouge (P3)
+## Preuve du rouge (P3, 2026-12-09)
 
-À remplir.
+`test/features/forge/presentation/web/web_accueil_test.dart` (1 test de
+copy, 9 d'écran) ne compile pas : `dart analyze` signale 24 erreurs
+(`webHeroTitleLead`, `webHeroTitleAccent`, `webDecklistTitle`,
+`webTryExampleShortLabel`, `webDecklistPlaceholderMobile`, `webSheetSlug`,
+`ForgeSize.webTitle`, les clés `webTitle`, `webStrokes`, `webSheet`,
+`webSheetSlug`, `webSheetCell`, `webDecklistHeader`, `MobileKeys.webSheet`,
+`MobileKeys.webChooseFile`).
+
+Le garde-fou d'échelle, étendu aux sept fichiers du lot, échoue (17 tailles
+hors échelle, et `web_sheet.dart`, `web_strokes.dart` manquent).
 
 ## Journal de pivot
 

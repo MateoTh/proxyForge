@@ -7,6 +7,14 @@ import 'package:proxyforge/features/forge/presentation/theme/forge_text.dart';
 /// (`refs/maquette/forge-1-charte.dc.html`, TY et bloc « Tokens ») et son
 /// garde-fou. La liste grandit à chaque lot de recomposition.
 const _recomposed = [
+  // FT-105 : accueils web.
+  'lib/features/forge/presentation/web/web_app_bar.dart',
+  'lib/features/forge/presentation/web/web_home_view.dart',
+  'lib/features/forge/presentation/web/web_sheet.dart',
+  'lib/features/forge/presentation/web/web_strokes.dart',
+  'lib/features/forge/presentation/web/web_decklist_field.dart',
+  'lib/features/forge/presentation/web/web_mention.dart',
+  'lib/features/forge/presentation/mobile/screens/mobile_home_screen.dart',
   'lib/features/forge/presentation/widgets/repos_view.dart',
   'lib/features/forge/presentation/widgets/sheet_view.dart',
   'lib/features/forge/presentation/widgets/inline_notice.dart',
