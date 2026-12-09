@@ -91,32 +91,30 @@ class _WebYourCardsState extends State<WebYourCards> {
     final parsed = _parser.parse(_shown);
     _cards = parsed.entries.fold(0, (sum, e) => sum + e.qty);
     _entries = webMosaicEntries(parsed, _max);
-    _stagger?.cancel();
-    _stagger = null;
-    if (_allowNext()) {
-      _stagger = Timer.periodic(WebYourCards.stagger, (timer) {
-        if (!mounted) {
-          timer.cancel();
-          return;
-        }
-        setState(() {
-          if (!_allowNext()) timer.cancel();
-        });
+    // Une minuterie en cours tient le rythme : la prochaine URL attend son
+    // tour, même si la decklist vient de changer.
+    if (_stagger?.isActive ?? false) return;
+    if (!_grantNext()) return;
+    // Après chaque URL accordée, 120 ms avant la suivante ; la minuterie
+    // s'arrête au premier tour où il n'y a plus rien à demander.
+    _stagger = Timer.periodic(WebYourCards.stagger, (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+      setState(() {
+        if (!_grantNext()) timer.cancel();
       });
-    }
+    });
   }
 
-  /// Autorise la prochaine URL pas encore demandée ; vrai s'il en reste
-  /// d'autres après elle.
-  bool _allowNext() {
-    final pending = [
-      for (final e in _entries)
-        if (webEntryImageUrl(e) case final url? when !_allowed.contains(url))
-          url,
-    ];
-    if (pending.isEmpty) return false;
-    _allowed.add(pending.first);
-    return pending.length > 1;
+  /// Accorde la prochaine URL pas encore demandée ; faux s'il n'y en a plus.
+  bool _grantNext() {
+    for (final e in _entries) {
+      final url = webEntryImageUrl(e);
+      if (url != null && _allowed.add(url)) return true;
+    }
+    return false;
   }
 
   @override
@@ -132,7 +130,8 @@ class _WebYourCardsState extends State<WebYourCards> {
     return WebCardTile(
       name: e.name,
       image: allowed ? widget.thumbnailImage(url) : null,
-      loading: url != null && !allowed,
+      // Reflet en attendant son tour, puis pendant le téléchargement.
+      loading: url != null,
       qty: e.qty,
       radius: radius,
       nameSize: nameSize,

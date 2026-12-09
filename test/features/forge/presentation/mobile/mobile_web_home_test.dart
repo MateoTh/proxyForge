@@ -9,6 +9,8 @@ import 'package:proxyforge/features/forge/presentation/mobile/mobile_forge_page.
 import 'package:proxyforge/features/forge/presentation/mobile/mobile_keys.dart';
 import 'package:proxyforge/features/forge/presentation/mobile/screens/mobile_home_screen.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_theme.dart';
+import 'package:proxyforge/features/forge/presentation/mobile/widgets/mobile_buttons.dart';
+import 'package:proxyforge/features/forge/presentation/web/web_card_tile.dart';
 import 'package:proxyforge/features/forge/presentation/web/web_formats.dart';
 
 import '../../../../support/forge_fakes.dart';
@@ -82,6 +84,23 @@ void main() {
 
       expect(find.byKey(MobileKeys.forgeButton), findsOneWidget);
       expect(find.byKey(MobileKeys.previewCardsButton), findsNothing);
+      // QA : désactivé (le Cubit refuserait de toute façon).
+      expect(
+        tester
+            .widget<MobilePrimaryButton>(find.byKey(MobileKeys.forgeButton))
+            .onPressed,
+        isNull,
+      );
+      // QA : le décor ne capte ni les touches ni la sémantique.
+      final hero = find.byKey(MobileKeys.webHero);
+      expect(
+        find.ancestor(of: hero, matching: find.byType(IgnorePointer)),
+        findsWidgets,
+      );
+      expect(
+        find.ancestor(of: hero, matching: find.byType(ExcludeSemantics)),
+        findsWidgets,
+      );
       await tester.tap(find.byKey(MobileKeys.forgeButton), warnIfMissed: false);
       await tester.pump();
       expect(phone.cubit.state.phase, ForgePhase.idle);
@@ -151,6 +170,19 @@ void main() {
 
       expect(fieldInside(tester), isTrue);
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('AC-7 - At most 5 thumbnails', (tester) async {
+      await pumpPhone(tester, text: webExampleDecklist);
+      await tester.pump(const Duration(seconds: 1));
+      expect(
+        find.descendant(
+          of: find.byKey(MobileKeys.webThumbs),
+          matching: find.byType(WebCardTile),
+        ),
+        findsNWidgets(5),
+        reason: "l'exemple a 8 entrées",
+      );
     });
 
     testWidgets('AC-7 - Ready with the example fits too', (tester) async {

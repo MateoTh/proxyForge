@@ -77,6 +77,9 @@ void main() {
           ),
         );
         expect(js, contains('.catch('));
+        // QA : un main.dart.js absent ne rejette pas `load` (mode callback).
+        expect(js, contains("addEventListener('error'"));
+        expect(js, contains("tagName === 'SCRIPT'"));
       },
     );
   });

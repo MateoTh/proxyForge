@@ -41,7 +41,7 @@ class MobileHomeScreen extends StatefulWidget {
     this.onHome,
     this.isWeb = false,
     this.thumbnailImage,
-  });
+  }) : assert(!isWeb || thumbnailImage != null);
 
   /// FT-089 : dans un navigateur étroit — décor, accroche, exemple,
   /// « Comment ça marche », vignettes, mention ; sans note upscale.
@@ -218,7 +218,7 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
                   _WebHowRow(
                     onTap: () => WebHowSheet.show(
                       context,
-                      onExample: () => widget.onText(webExampleDecklist),
+                      onTryExample: () => widget.onText(webExampleDecklist),
                     ),
                   ),
                 if (web) const WebMention.short(key: MobileKeys.webMention),
@@ -263,6 +263,7 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
                           horizontalPadding: 12,
                           radius: 12,
                           fontSize: 15,
+                          singleLine: true,
                           onPressed: canGo ? widget.onPreview : null,
                         ),
                       ),

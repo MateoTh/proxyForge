@@ -13,7 +13,7 @@ import 'web_steps.dart';
 abstract final class WebHowSheet {
   static Future<void> show(
     BuildContext context, {
-    required VoidCallback onExample,
+    required VoidCallback onTryExample,
   }) {
     final c = ForgeColors.of(context);
     return showModalBottomSheet<void>(
@@ -26,7 +26,7 @@ abstract final class WebHowSheet {
       builder: (sheetContext) => _Sheet(
         onExample: () {
           Navigator.of(sheetContext).pop();
-          onExample();
+          onTryExample();
         },
       ),
     );
@@ -148,7 +148,11 @@ class _Sheet extends StatelessWidget {
                           Expanded(
                             child: Text(
                               d,
-                              style: ForgeText.ui(13.5, color: c.fg2),
+                              style: ForgeText.ui(
+                                13.5,
+                                color: c.fg2,
+                                height: 1.4,
+                              ),
                             ),
                           ),
                         ],

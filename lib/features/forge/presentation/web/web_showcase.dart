@@ -149,8 +149,6 @@ class _WebShowcaseState extends State<WebShowcase>
           );
 
     final front = fanCard(card(webShowcaseFlipFront));
-    // Le verso est préparé même immobile : son image est prête quand la
-    // carte se retourne.
     final backCard = fanCard(card(webShowcaseFlipBack));
     final flip = _flip;
     final tolvada = flip == null
@@ -165,7 +163,14 @@ class _WebShowcaseState extends State<WebShowcase>
                 transform: Matrix4.identity()
                   ..setEntry(3, 2, 1 / 900)
                   ..rotateY(back ? a - math.pi : a),
-                child: back ? backCard : front,
+                // Les deux faces restent montées (`IndexedStack`) : le verso
+                // se charge dès le départ, et chaque face garde sa propre
+                // image (sinon `gaplessPlayback` montrerait encore le recto
+                // au premier retournement).
+                child: IndexedStack(
+                  index: back ? 1 : 0,
+                  children: [front, backCard],
+                ),
               );
             },
           );

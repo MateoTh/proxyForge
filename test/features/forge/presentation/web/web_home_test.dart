@@ -8,7 +8,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:proxyforge/features/forge/domain/crop_frame.dart';
 import 'package:proxyforge/features/forge/domain/models/card_face.dart';
+import 'package:proxyforge/features/forge/domain/models/design.dart';
 import 'package:proxyforge/features/forge/domain/models/card_language.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_failure.dart';
@@ -29,6 +31,7 @@ import 'package:proxyforge/features/forge/presentation/widgets/card_tile.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/drop_zone.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/engine_indicator.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/error_card.dart';
+import 'package:proxyforge/features/forge/presentation/widgets/forge_buttons.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/settings_row.dart';
 
 import '../../../../support/forge_fakes.dart';
@@ -246,6 +249,64 @@ void main() {
       },
     );
 
+    testWidgets('AC-1 - « Réglages » is disabled while the crop is open', (
+      tester,
+    ) async {
+      await pumpHome(
+        tester,
+        state: (s) => previewState()(s).copyWith(
+          preview: previewState()(s).preview!.copyWith(
+            crop: CropSession(
+              sourcePath: '/u/bolt-alter.png',
+              frame: CropFrame.initial(const ImageSize(1200, 900)),
+              cardName: 'Sol Ring',
+              code: 'C21 263',
+              suggestedName: 'bolt-alter',
+              applyTo: 1,
+              dfc: false,
+            ),
+          ),
+        ),
+      );
+      expect(
+        tester.widget<WebAppBar>(find.byType(WebAppBar)).onSettings,
+        isNull,
+      );
+    });
+
+    testWidgets('AC-1 - Settings opened from Done leave it intact', (
+      tester,
+    ) async {
+      final home = await pumpHome(
+        tester,
+        state: (s) => s.copyWith(
+          phase: ForgePhase.done,
+          outcome: const ForgeOutcome(
+            pdfs: [
+              PdfOutcome(
+                path: '/out/deck.pdf',
+                pageCount: 2,
+                bytes: 1000,
+                paper: 'A4',
+                duplexPages: 0,
+              ),
+            ],
+          ),
+        ),
+      );
+      final before = home.cubit.state.outcome;
+
+      await tester.tap(find.byKey(ForgeKeys.webSettings));
+      await tester.pump();
+      expect(home.cubit.state.settingsOpen, isTrue);
+      await tester.tap(find.byKey(ForgeKeys.settingsClose));
+      await tester.pump();
+
+      expect(home.cubit.state.settingsOpen, isFalse);
+      expect(home.cubit.state.phase, ForgePhase.done);
+      expect(home.cubit.state.outcome, same(before));
+    });
+
     testWidgets('AC-1 - Settings opened from the preview leave it intact', (
       tester,
     ) async {
@@ -329,14 +390,21 @@ void main() {
       final forge = find.byKey(ForgeKeys.forgeButton);
       expect(preview, findsOneWidget);
       expect(forge, findsOneWidget);
+      // QA : le Cubit refuse déjà sans decklist ; on vérifie les boutons.
+      expect(
+        tester.widget<ForgeSecondaryButton>(preview).onPressed,
+        isNull,
+        reason: 'désactivé sans decklist',
+      );
+      expect(
+        tester.widget<ForgePrimaryButton>(forge).onPressed,
+        isNull,
+        reason: 'désactivé sans decklist',
+      );
       await tester.tap(preview, warnIfMissed: false);
       await tester.tap(forge, warnIfMissed: false);
       await tester.pump();
-      expect(
-        home.cubit.state.phase,
-        ForgePhase.idle,
-        reason: 'désactivés sans decklist',
-      );
+      expect(home.cubit.state.phase, ForgePhase.idle);
       expect(home.h.pipeline.runs, 0);
     });
 
@@ -591,7 +659,11 @@ void main() {
       expect(find.byKey(ForgeKeys.webStepTrail), findsOneWidget);
       expect(find.byKey(ForgeKeys.webSteps), findsNothing);
       expect(find.byKey(ForgeKeys.webMention), findsOneWidget);
-      expect(decklistCard(), findsOneWidget, reason: 'le dépôt reste actif');
+      expect(
+        find.descendant(of: decklistCard(), matching: find.byType(DropTarget)),
+        findsOneWidget,
+        reason: 'le dépôt reste actif',
+      );
     });
 
     testWidgets('AC-4 - Preview and forge buttons follow canForge', (
@@ -678,6 +750,27 @@ void main() {
       expect(WebYourCards.stagger, const Duration(milliseconds: 120));
     });
 
+    testWidgets('AC-4 - A tile still loading shows the shimmer background', (
+      tester,
+    ) async {
+      await pumpHome(
+        tester,
+        text: '1 Sol Ring (C21) 263',
+        thumbs: ThumbLog(pending: true),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      final tile = find.descendant(
+        of: find.byKey(ForgeKeys.webYourCards),
+        matching: find.byType(WebCardTile),
+      );
+      expect(tile, findsOneWidget);
+      // Fond `hl` (animations coupées : sans reflet), pas le fond dessiné.
+      expect(
+        find.descendant(of: tile, matching: find.text('Sol Ring')),
+        findsNothing,
+      );
+    });
+
     testWidgets('AC-4 - A name-only line asks for no image', (tester) async {
       final home = await pumpHome(tester, text: '1 Lightning Bolt');
       await tester.pump(const Duration(seconds: 1));
@@ -724,10 +817,10 @@ void main() {
       await tester.pump(Duration.zero);
       await tester.pump(const Duration(milliseconds: 100));
 
+      // Le délai de 500 ms et la cadence de 120 ms sont en cours. On démonte
+      // sans avancer le temps : une minuterie non annulée au `dispose` ferait
+      // échouer le test (« A Timer is still pending »).
       await tester.pumpWidget(const SizedBox());
-      // Pas de minuterie en attente à la fin du test (vérifié par le
-      // framework) ; on avance quand même le temps pour s'en assurer.
-      await tester.pump(const Duration(seconds: 2));
     });
 
     testWidgets('AC-4 - A file-loaded decklist is a ready decklist', (

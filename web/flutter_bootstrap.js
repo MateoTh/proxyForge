@@ -7,10 +7,22 @@
 // main dès le premier `await` de main(), avant la première image.
 (function () {
   var boot = document.getElementById('pf-boot');
+  var started = false;
 
   window.addEventListener('flutter-first-frame', function () {
+    started = true;
     if (boot) boot.remove();
   }, { once: true });
+
+  // En mode « callback », le chargeur de Flutter n'écoute pas l'échec du
+  // <script> de main.dart.js (hors ligne, 404, script bloqué) : la promesse
+  // de load ne serait jamais rejetée. On l'écoute ici, en capture.
+  window.addEventListener('error', function (event) {
+    var target = event.target;
+    if (!started && target && target.tagName === 'SCRIPT') {
+      failed(new Error('Script non chargé : ' + target.src));
+    }
+  }, true);
 
   function failed(error) {
     if (boot) {

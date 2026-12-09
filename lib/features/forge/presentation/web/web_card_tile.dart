@@ -6,8 +6,9 @@ import '../theme/forge_text.dart';
 /// FT-089 : tuile de carte de l'accueil web (vitrine, mosaïque, décor et
 /// vignettes mobiles). Sans image, ou tant que l'image n'est pas là, ou si
 /// elle échoue : un fond dessiné (dégradé 160° `sf2` → `hl`) avec le nom.
-/// [loading] : fond `hl` traversé d'un reflet (fond seul si les animations
-/// sont coupées) au lieu du fond dessiné, le temps que l'image arrive.
+/// [loading] (mosaïque) : tant que l'image n'est pas là, fond `hl` traversé
+/// d'un reflet (fond seul si les animations sont coupées) ; l'échec garde
+/// le fond dessiné.
 class WebCardTile extends StatelessWidget {
   const WebCardTile({
     super.key,

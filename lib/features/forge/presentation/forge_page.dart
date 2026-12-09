@@ -154,7 +154,7 @@ class _ForgePageState extends State<ForgePage> {
     return BlocBuilder<ForgeCubit, ForgeState>(
       builder: (context, state) {
         final cubit = context.read<ForgeCubit>();
-        _keepFocusOnPhaseChange(state.phase);
+        if (widget.isWeb) _keepFocusOnPhaseChange(state.phase);
         // FT-027 : Échap ferme le panneau superposé — Réglages d'abord (ils
         // recouvrent l'écran), puis le choix du dos, puis les impressions.
         // Le raccourci est sur la page : il reçoit la touche même quand le

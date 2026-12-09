@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -24,15 +25,40 @@ Future<void> loadBundledFonts() async {
 
 /// `ThumbnailImage` qui note les URL demandées.
 class ThumbLog {
-  ThumbLog({this.fail = false});
+  ThumbLog({this.fail = false, this.pending = false});
 
   final bool fail;
+
+  /// Images qui n'arrivent jamais (chargement en cours).
+  final bool pending;
   final List<Uri> urls = [];
 
   ImageProvider call(Uri url) {
     urls.add(url);
+    if (pending) return const PendingImage();
     return fail ? const FailingImage() : MemoryImage(kTransparentImage);
   }
+}
+
+/// Image dont le téléchargement ne se termine pas.
+class PendingImage extends ImageProvider<PendingImage> {
+  const PendingImage();
+
+  @override
+  Future<PendingImage> obtainKey(ImageConfiguration configuration) =>
+      SynchronousFuture(this);
+
+  @override
+  ImageStreamCompleter loadImage(
+    PendingImage key,
+    ImageDecoderCallback decode,
+  ) => OneFrameImageStreamCompleter(Completer<ImageInfo>().future);
+
+  @override
+  bool operator ==(Object other) => other is PendingImage;
+
+  @override
+  int get hashCode => 1;
 }
 
 /// Image qui échoue tout de suite (FT-089 : l'`errorBuilder` doit être

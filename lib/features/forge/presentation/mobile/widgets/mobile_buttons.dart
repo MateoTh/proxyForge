@@ -82,6 +82,7 @@ class MobileSecondaryButton extends StatelessWidget {
     this.horizontalPadding = 14,
     this.radius = 10,
     this.fontSize = 14,
+    this.singleLine = false,
   });
 
   final String label;
@@ -95,6 +96,11 @@ class MobileSecondaryButton extends StatelessWidget {
 
   /// FT-089 : 15 sur le pied de l'accueil web.
   final double fontSize;
+
+  /// FT-089 : libellé sur une ligne (`nowrap` de la maquette), réduit au
+  /// besoin — demi-pied de l'accueil web. Défaut : le libellé passe à la
+  /// ligne, comme avant.
+  final bool singleLine;
 
   @override
   Widget build(BuildContext context) {
@@ -126,12 +132,12 @@ class MobileSecondaryButton extends StatelessWidget {
       iconSize: WidgetStateProperty.all(18),
     );
     final icon = this.icon;
-    // FT-089 : sur une ligne (`nowrap` de la maquette), réduit au besoin dans
-    // un demi-pied.
-    final text = FittedBox(
-      fit: BoxFit.scaleDown,
-      child: Text(label, maxLines: 1, softWrap: false),
-    );
+    final Widget text = singleLine
+        ? FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(label, maxLines: 1, softWrap: false),
+          )
+        : Text(label);
     if (icon == null) {
       return OutlinedButton(style: style, onPressed: onPressed, child: text);
     }
