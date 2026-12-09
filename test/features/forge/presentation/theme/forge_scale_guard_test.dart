@@ -1,0 +1,49 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:proxyforge/features/forge/presentation/theme/forge_text.dart';
+
+/// FT-092 AC-10 : l'échelle typographique de la charte
+/// (`refs/maquette/forge-1-charte.dc.html`, TY et bloc « Tokens ») et son
+/// garde-fou. La liste grandit à chaque lot de recomposition.
+const _recomposed = [
+  'lib/features/forge/presentation/widgets/repos_view.dart',
+  'lib/features/forge/presentation/widgets/sheet_view.dart',
+  'lib/features/forge/presentation/widgets/inline_notice.dart',
+];
+
+void main() {
+  test('FT-092 AC-10 - ForgeSize expose 12 / 14 / 20 / 44 / 96', () {
+    expect(ForgeSize.caption, 12);
+    expect(ForgeSize.body, 14);
+    expect(ForgeSize.title, 20);
+    expect(ForgeSize.screen, 44);
+    expect(ForgeSize.hero, 96);
+    expect(ForgeSize.lineHeight, 1.45);
+    expect(ForgeSize.fieldLineHeight, 1.7);
+  });
+
+  test('FT-092 AC-10 - les écrans recomposés ne prennent que ForgeSize', () {
+    final call = RegExp(r'ForgeText\.(ui|mono|display)\(\s*([^,)\s]+)');
+    final literal = RegExp(r'fontSize\s*:');
+    for (final path in _recomposed) {
+      final file = File(path);
+      expect(file.existsSync(), isTrue, reason: '$path manque');
+      final source = file.readAsStringSync();
+      final calls = call.allMatches(source).toList();
+      expect(calls, isNotEmpty, reason: '$path : aucun texte ?');
+      for (final m in calls) {
+        expect(
+          m.group(2),
+          startsWith('ForgeSize.'),
+          reason: '$path : ${m.group(0)} hors échelle',
+        );
+      }
+      expect(
+        literal.hasMatch(source),
+        isFalse,
+        reason: '$path : fontSize posé à la main',
+      );
+    }
+  });
+}
