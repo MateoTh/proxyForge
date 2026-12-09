@@ -34,7 +34,9 @@ c'est la règle « Scryfall seul ».
   - Big Shoulders Display 800 pour un héros par écran ;
   - Archivo 400 / 700 pour le texte ;
   - Martian Mono condensée (`wdth` 75) pour les données ;
-  - encre `#0E0D0B`, papier `#E9E3D8`, orange `#FF8C1A` ;
+  - fonds encre `#0E0D0B` (sombre) et papier `#E9E3D8` (clair), orange `#FF8C1A` ;
+    la planche imprimée a ses propres tokens, identiques dans les deux thèmes :
+    `paper` `#F2EDE4` et `ink` `#14110D` ;
   - arrondis 0 / 4 / 999 et une seule ombre ;
   - logo : grille 3 × 3 de carrés à l'encre, celui du centre en orange.
 - **Les sept règles de lisibilité** :
