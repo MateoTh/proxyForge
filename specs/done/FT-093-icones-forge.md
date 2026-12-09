@@ -1,7 +1,7 @@
 ---
 id: FT-093
 title: "Icônes d'application Forge : tuile d'encre, marque 3 × 3 papier et centre orange sur macOS, Windows (première vraie icône .ico), iOS, Android (adaptatif + monochrome), web (favicon, PWA, maskable), écrans de lancement aux couleurs de fond — générées par script, calées au pixel"
-status: in_progress
+status: done
 priority: medium
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-051 (générateur d'icône), FT-042"
 created: 2026-12-09
 updated: 2026-12-09
 started: 2026-12-09
-completed: ""
+completed: 2026-12-09
 sdd_pipeline: proxyforge-sdd
-phase: P6
+phase: P7
 ---
 
 # FT-093 : Icônes d'application Forge
@@ -450,6 +450,7 @@ points recouverts par un carré exclus) : **tous conformes**. Fichiers sondés :
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
+| 2026-12-09 | **GO** après fusion de `main` (FT-091 clos) dans `ft/icones-forge` (`f8189a3`) : format sans diff, analyze sans erreur ni avertissement (127 infos), `flutter test` +1591 vert ; seul `process_upscale_runner_test` « AC-7 - Kill » échoue par intermittence (instable connu, antérieur, sans lien) ; logo de l'app (`ProxyforgeMark`), écran de chargement et manifeste (FT-091) concordants avec les icônes | Reste la CI Windows au prochain push. | `f8189a3` |
 | 2026-12-09 | **GO** (AC-1 à AC-9 ; AC-10 sauf la CI Windows) | Aucun. Reste la CI Windows au prochain push, et l'essai de l'icône sur un vrai bureau Windows (dette). | `6c95178` |
 
 ## Hors scope
