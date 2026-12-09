@@ -1,7 +1,7 @@
 ---
 id: FT-098
 title: "Recomposition Forge, lot 5a — Aperçu desktop : grille, impressions, grande carte"
-status: in_progress
+status: done
 priority: high
 assigned_to: "Matéo"
 assigned_agent: "Claude"
@@ -10,9 +10,9 @@ evolves: "FT-009, FT-065, FT-079, FT-080, FT-084"
 created: 2026-12-09
 updated: 2026-12-09
 started: 2026-12-09
-completed:
+completed: 2026-12-09
 sdd_pipeline: proxyforge-sdd
-phase: P6
+phase: P7
 ---
 
 # FT-098 — Recomposition Forge, lot 5a : Aperçu desktop
@@ -250,7 +250,7 @@ A1, A2, A3, P2, L2 : même structure, mêmes textes, mêmes tailles de texte et
 d'éléments ; écarts tolérés : images de cartes (fixtures), barre de
 défilement native, données non dessinées.
 
-## Arbitrages de l'agent (à valider par Matéo)
+## Arbitrages de l'agent (validés par Matéo le 2026-12-09)
 
 1. Le sélecteur de langue reste dans l'en-tête même sous une préférence
    anglaise (A2 ne le dessine pas) : la langue par carte (FT-080) est une
@@ -319,4 +319,10 @@ d'échelle, étendu aux six fichiers, échoue sur `preview_view.dart` absent.
 
 | Date | Verdict | Par | Réserves |
 |---|---|---|---|
-| 2026-12-09 | **GO** (AC-1 à AC-11) | agent | Neuf arbitrages à valider par Matéo ; fenêtre réelle non vue |
+| 2026-12-09 | **GO** (AC-1 à AC-11) | agent | Fenêtre réelle non vue |
+
+### Clôture (P7, 2026-12-09)
+
+Matéo a validé les neuf arbitrages (« Yes, FT-099 »). Lot suivant : FT-099,
+designs perso et jetons desktop. Non fusionné dans main : la branche
+`ft/maquette-forge` porte les lots à la suite.
