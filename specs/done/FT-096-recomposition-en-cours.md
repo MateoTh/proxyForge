@@ -1,7 +1,7 @@
 ---
 id: FT-096
 title: "Recomposition Forge, lot 3 — écran En cours desktop"
-status: in_progress
+status: done
 priority: high
 assigned_to: "Matéo"
 assigned_agent: "Claude"
@@ -10,9 +10,9 @@ evolves: "FT-002"
 created: 2026-12-09
 updated: 2026-12-09
 started: 2026-12-09
-completed:
+completed: 2026-12-09
 sdd_pipeline: proxyforge-sdd
-phase: P6
+phase: P7
 ---
 
 # FT-096 — Recomposition Forge, lot 3 : écran En cours desktop
@@ -299,7 +299,7 @@ Scénario: ajustement de la grille
 - `test/features/forge/presentation/formats_test.dart` : AC-1 et textes.
 - Garde-fou `forge_scale_guard_test.dart` : `running_view.dart` ajouté.
 
-## Arbitrages de l'agent (à valider par Matéo)
+## Arbitrages de l'agent (validés par Matéo le 2026-12-09)
 
 La maquette ne dessine que deux instants (téléchargement à 11 / 19, upscale à
 6 / 19). Le reste est arbitré ici :
@@ -423,4 +423,10 @@ debug se construit, un run réel reste à voir par Matéo.
 
 | Date | Verdict | Par | Réserves |
 |------|---------|-----|----------|
-| 2026-12-09 | **GO** (AC-1 à AC-9) | agent | Sept arbitrages du § « Arbitrages de l'agent » à valider par Matéo ; run réel dans la fenêtre non vu |
+| 2026-12-09 | **GO** (AC-1 à AC-9) | agent | Run réel dans la fenêtre non vu |
+
+### Clôture (P7, 2026-12-09)
+
+Matéo a validé les sept arbitrages (« Oui, lot 4 »). Lot suivant : FT-097,
+Terminé desktop. Non fusionné dans main : la branche `ft/maquette-forge`
+porte les lots à la suite.
