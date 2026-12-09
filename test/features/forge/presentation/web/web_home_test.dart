@@ -20,6 +20,7 @@ import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
 import 'package:proxyforge/features/forge/presentation/forge_keys.dart';
 import 'package:proxyforge/features/forge/presentation/forge_page.dart';
+import 'package:proxyforge/features/forge/presentation/theme/forge_colors.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_theme.dart';
 import 'package:proxyforge/features/forge/presentation/web/web_app_bar.dart';
 import 'package:proxyforge/features/forge/presentation/web/web_card_tile.dart';
@@ -918,5 +919,48 @@ void main() {
   test('FT-089 — the thumbnail type is the page one', () {
     final ThumbnailImage t = ThumbLog().call;
     expect(t(Uri.parse('https://x/y.jpg')), isA<MemoryImage>());
+  });
+
+  // FT-091 AC-5 : la carte decklist remplie est à l'encre (bordure fg1 de
+  // 2 px, sans anneau) ; le bandeau d'exemple passe de prbg / prt à sf2 / fg1.
+  group('FT-091 AC-5 — carte decklist remplie', () {
+    testWidgets('AC-5 - The filled decklist card is framed in ink', (
+      tester,
+    ) async {
+      await pumpHome(tester, text: webExampleDecklist);
+      final c = ForgeColors.light;
+      final card = tester
+          .widgetList<DecoratedBox>(
+            find.descendant(
+              of: find.byKey(ForgeKeys.webDropTarget),
+              matching: find.byType(DecoratedBox),
+            ),
+          )
+          .map((d) => d.decoration)
+          .whereType<BoxDecoration>()
+          .first;
+      final border = card.border! as Border;
+      expect(border.isUniform, isTrue);
+      expect(border.top.color, c.fg1);
+      expect(border.top.width, 2);
+      expect(card.boxShadow ?? const <BoxShadow>[], isEmpty);
+      expect(card.borderRadius ?? BorderRadius.zero, BorderRadius.zero);
+
+      final strip = find.byKey(ForgeKeys.webExampleStrip);
+      final stripBox =
+          tester.widget<Container>(strip).decoration! as BoxDecoration;
+      expect(stripBox.color, c.sf2);
+      final accent = {c.pr, c.prt, c.prbg};
+      for (final icon in tester.widgetList<Icon>(
+        find.descendant(of: strip, matching: find.byType(Icon)),
+      )) {
+        expect(accent, isNot(contains(icon.color)));
+      }
+      for (final t in tester.widgetList<RichText>(
+        find.descendant(of: strip, matching: find.byType(RichText)),
+      )) {
+        expect(accent, isNot(contains(t.text.style?.color)));
+      }
+    });
   });
 }

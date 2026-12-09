@@ -12,7 +12,7 @@ updated: 2026-12-09
 started: 2026-12-09
 completed: ""
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P3
 ---
 
 # FT-091 : Identité Forge
@@ -792,6 +792,11 @@ Feature: L'orange est réservé
 | 2026-12-09 | Marque provisoire de la barre de titre (carrés de 17 × 18) | Passe logo, variante A : carrés de 16, gouttière 4, marge 4, calés au pixel en 16 / 24 / 32 / 48 ; logotype Archivo 700 ; tuile d'icône en encre | § Logo, AC-7 |
 | 2026-12-09 | Couleurs exactes des fichiers du logo (`#0E0D0B`, `#F2EDE4`) dans l'app | `fg1` des tokens (écart imperceptible) | § Logo |
 | 2026-12-09 | Accroche web en Big Shoulders dans FT-091 | Renvoyée à FT-092, avec l'échelle typographique (la maquette met 84 px, le code 38 / 32 et 24 en web étroit) | § Polices |
+| 2026-12-09 (P3) | Bouton destructif écrit à la main dans `design_dialogs.dart` (`FilledButton.styleFrom(backgroundColor: er)`) | `ForgeDestructiveButton` (`forge_buttons.dart`, liste A inchangée) : `er` / `onError`, rayon 0, testable seul | `forge_accent_rule_test` AC-6 |
+| 2026-12-09 (P3) | Bouton secondaire `active` (Réglages ouverts) en `prbg` / `prt` ; bouton tonal (« Essayer avec un exemple ») en `prbg` / `prt` | Lecture de « tout le reste passe à l'encre » : secondaire actif = filet `fg1`, texte `fg1` (élément choisi) ; tonal = texte `fg1`, sans accent | `forge_accent_rule_test` AC-5 |
+| 2026-12-09 (P3) | Carte decklist web remplie testée dans `forge_accent_rule_test` | Testée dans `web_home_test` (groupe FT-091 AC-5), qui a déjà le harnais de l'accueil web | — |
+| 2026-12-09 (P3) | AC-9 Martian Mono : « chaînes affichées en mono » | Heuristique : chaînes littérales des `Text` / `TextSpan` dont le style est `ForgeText.mono(…)` ; une valeur calculée ailleurs n'est vue que par le contrôle Archivo | `forge_glyphs_test` |
+| 2026-12-09 (P3) | — | Vérification précoce de `wdth` 75 : rapport de largeur 75 / 100 = 0,857 sous `flutter_tester`, sur un vrai build macOS et sur un vrai build web (`refs/theme-forge/qa/ac2-wdth-macos.png`, `ac2-wdth-web.jpg`) | AC-2 |
 
 ## Registre des dettes
 

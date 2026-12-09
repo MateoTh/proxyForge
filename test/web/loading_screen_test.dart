@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -19,8 +20,6 @@ void main() {
       expect(html, contains('role="status"'));
       expect(html, contains('aria-live="polite"'));
       expect(html, contains('<svg'));
-      expect(html, contains('class="pf-in"'));
-      expect(html, contains('#7c5cf0'));
       expect(html, contains('class="pf-name">proxyforge<'));
       expect(
         html,
@@ -32,9 +31,104 @@ void main() {
       expect(html, contains('class="pf-bar"'));
       expect(html, contains('prefers-color-scheme:dark'));
       expect(html, contains('prefers-reduced-motion'));
-      expect(html, contains('#161a2b'));
-      expect(html, contains('#f8f9fc'));
       expect(html, contains('1.4s'));
+    });
+
+    // FT-091 AC-7 : identité Forge sur l'écran de chargement.
+    test('AC-7 - The loading screen draws the Forge mark', () {
+      final svg = RegExp(
+        r'<svg[^>]*>(.*?)</svg>',
+        dotAll: true,
+      ).firstMatch(html)!.group(1)!;
+      final rects = RegExp(r'<rect([^>]*)/?>').allMatches(svg).toList();
+      expect(rects, hasLength(9), reason: 'grille 3 × 3, sans tuile de fond');
+      String? attr(String tag, String name) =>
+          RegExp('$name="([^"]*)"').firstMatch(tag)?.group(1);
+      const xs = ['4', '23.5', '43'], ys = ['3', '23', '43'];
+      final seen = <String>{};
+      for (final m in rects) {
+        final t = m.group(1)!;
+        expect(attr(t, 'width'), '17');
+        expect(attr(t, 'height'), '18');
+        expect(attr(t, 'rx'), anyOf(isNull, '0'));
+        expect(xs, contains(attr(t, 'x')));
+        expect(ys, contains(attr(t, 'y')));
+        seen.add('${attr(t, 'x')},${attr(t, 'y')}');
+        final centre = attr(t, 'x') == '23.5' && attr(t, 'y') == '23';
+        if (centre) {
+          expect(t, contains('class="pf-ac"'));
+        } else {
+          expect(t, isNot(contains('pf-ac')));
+        }
+      }
+      expect(seen, hasLength(9));
+      // Le centre en orange ; les huit autres à l'encre, selon le thème.
+      expect(html, contains('.pf-ac{fill:#ff8c1a}'));
+    });
+
+    test(
+      'AC-7 - The loading screen uses the Forge colours, square corners',
+      () {
+        final css = RegExp(
+          r'<style>(.*?)</style>',
+          dotAll: true,
+        ).firstMatch(html)!.group(1)!;
+        final dark = RegExp(
+          r'@media \(prefers-color-scheme:dark\)\{(.*?)\}\}',
+          dotAll: true,
+        ).firstMatch(css)!.group(1)!;
+        final light = css.replaceAll(dark, '');
+        // Clair : fond #e9e3d8, texte #14110d ; barre orange sur #ded6c8.
+        expect(light, contains('background:#e9e3d8'));
+        expect(light, contains('color:#14110d'));
+        expect(light, contains('background:#ded6c8'));
+        expect(light, contains('background:#ff8c1a'));
+        // Sombre : fond #0e0d0b, texte #f3eee4 ; piste #24211c.
+        expect(dark, contains('background:#0e0d0b'));
+        expect(dark, contains('color:#f3eee4'));
+        expect(dark, contains('background:#24211c'));
+        // Encre du logo selon le thème.
+        expect(light, contains('fill:#14110d'));
+        expect(dark, contains('fill:#f3eee4'));
+        // Rayons 0 partout.
+        for (final m in RegExp(r'border-radius:([^;}]*)').allMatches(css)) {
+          expect(m.group(1)!.trim(), '0');
+        }
+        for (final m in RegExp(r'rx="([^"]*)"').allMatches(html)) {
+          expect(m.group(1), '0');
+        }
+        // Plus rien de FT-038.
+        for (final old in ['#7c5cf0', '#161a2b', '#f8f9fc', '#303441']) {
+          expect(html.toLowerCase(), isNot(contains(old)), reason: old);
+        }
+        // Texte système : l'écran s'affiche avant les polices de l'app.
+        expect(css, contains('system-ui'));
+      },
+    );
+
+    test('AC-7 - Two theme-color metas follow the colour scheme', () {
+      expect(
+        html,
+        contains(
+          '<meta name="theme-color" media="(prefers-color-scheme: light)" '
+          'content="#E9E3D8">',
+        ),
+      );
+      expect(
+        html,
+        contains(
+          '<meta name="theme-color" media="(prefers-color-scheme: dark)" '
+          'content="#0E0D0B">',
+        ),
+      );
+    });
+
+    test('AC-7 - The manifest uses the Forge paper', () {
+      final manifest = jsonDecode(
+        File('web/manifest.json').readAsStringSync(),
+      ) as Map<String, dynamic>;
+      expect(manifest['theme_color'], '#E9E3D8');
+      expect(manifest['background_color'], '#E9E3D8');
     });
 
     test('AC-8 - No external resource', () {

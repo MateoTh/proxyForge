@@ -38,6 +38,7 @@ import 'package:proxyforge/features/forge/presentation/theme/forge_theme.dart';
 
 import '../../../support/fixtures.dart';
 import '../../../support/forge_fakes.dart';
+import '../../../support/web_home_support.dart';
 
 class MockForgeCubit extends MockCubit<ForgeState> implements ForgeCubit {}
 
@@ -1354,28 +1355,28 @@ void main() {
   });
 
   testWidgets('AC-7 - Theme tokens', (tester) async {
+    // FT-091 : identité Forge (FT-038 violet abandonné).
     final light = forgeTheme(Brightness.light).extension<ForgeColors>()!;
-    expect(light.bg, const Color(0xFFF8F9FC));
-    expect(light.pr, const Color(0xFF7C5CF0)); // FT-038 : accent violet
-    expect(light.prt, const Color(0xFF7C5CF0));
-    expect(light.fg3, const Color(0xFF57617A));
-    expect(light.ok, const Color(0xFF2BA198));
-    expect(light.er, const Color(0xFFFF334C));
+    expect(light.bg, const Color(0xFFE9E3D8));
+    expect(light.pr, const Color(0xFFFF8C1A));
+    expect(light.prt, const Color(0xFFA8480A));
+    expect(light.fg3, const Color(0xFF5C5347));
+    expect(light.ok, const Color(0xFF276D44));
+    expect(light.er, const Color(0xFFC0262D));
 
     final dark = forgeTheme(Brightness.dark).extension<ForgeColors>()!;
-    expect(dark.bg, const Color(0xFF161A2B));
-    expect(dark.sf, const Color(0xFF1C1D24));
-    expect(dark.prt, const Color(0xFFC3B5FB)); // FT-038 : accent violet
-    expect(dark.fg1, const Color(0xFFF8F9FC));
-    expect(dark.ok, const Color(0xFF64D3C5));
-    expect(dark.wa, const Color(0xFFFED173));
+    expect(dark.bg, const Color(0xFF0E0D0B));
+    expect(dark.sf, const Color(0xFF191714));
+    expect(dark.prt, const Color(0xFFFF9A33));
+    expect(dark.fg1, const Color(0xFFF3EEE4));
+    expect(dark.ok, const Color(0xFF6FCF8E));
+    expect(dark.wa, const Color(0xFFF5C451));
 
     expect(
       forgeTheme(Brightness.light).textTheme.bodyMedium?.fontFamily,
-      'Inter',
+      'Archivo',
     );
-    expect(forgeMonoFamily, 'Menlo');
-    expect(forgeMonoFallback, ['Consolas', 'monospace']);
+    expect(forgeMonoFamily, 'Martian Mono');
   });
 
   testWidgets('AC-8 (FT-006) - Upscale skipped copy by reason', (tester) async {
@@ -1659,13 +1660,14 @@ void main() {
     });
 
     testWidgets('AC-7 - Tokens', (tester) async {
+      // FT-091 : infobulle en inverse (--inv / --invfg), squelette inchangé.
       final light = forgeTheme(Brightness.light).extension<ForgeColors>()!;
-      expect(light.tip, const Color(0xFF303441));
-      expect(light.tipFg, const Color(0xFFFFFFFF));
+      expect(light.tip, const Color(0xFF14110D));
+      expect(light.tipFg, const Color(0xFFF3EEE4));
       expect(light.shim, const Color(0x8CFFFFFF));
       final dark = forgeTheme(Brightness.dark).extension<ForgeColors>()!;
-      expect(dark.tip, const Color(0xFFF8F9FC));
-      expect(dark.tipFg, const Color(0xFF161A2B));
+      expect(dark.tip, const Color(0xFFF3EEE4));
+      expect(dark.tipFg, const Color(0xFF14110D));
       expect(dark.shim, const Color(0x24FFFFFF));
     });
   });
@@ -2373,5 +2375,42 @@ void main() {
       await tester.pump(const Duration(seconds: 6));
       verify(cubit.dismissUndo).called(1);
     });
+  });
+
+  // FT-091 AC-10 : avec les vraies polices (Archivo 700 est plus large que
+  // les métriques de test), rien ne déborde en 960 × 680.
+  group('FT-091 AC-10 — polices embarquées, 960 × 680', () {
+    setUpAll(loadBundledFonts);
+
+    for (final (name, state) in [
+      ('Repos', _idle),
+      ('En cours', _running),
+      ('Terminé', _done),
+    ]) {
+      testWidgets('AC-10 - $name : aucun débordement', (tester) async {
+        await setWindow(tester);
+        await _pumpState(tester, state);
+        await tester.pump(const Duration(milliseconds: 50));
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    for (final tab in SettingsTab.values) {
+      testWidgets('AC-10 - Réglages, onglet ${settingsTabLabel(tab)} : '
+          'aucun débordement', (tester) async {
+        await setWindow(tester);
+        final h = ForgeHarness();
+        final cubit = h.build();
+        await cubit.start();
+        await tester.pumpWidget(_app(cubit));
+        await tester.pump();
+        await tester.tap(find.text('Réglages…'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(ForgeKeys.settingsTab(tab)));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        await cubit.close();
+      });
+    }
   });
 }

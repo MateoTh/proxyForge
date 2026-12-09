@@ -203,8 +203,10 @@ void main() {
 
   group('EN-005 AC-7 — polices', () {
     test('AC-7 - The web uses the bundled mono font', () {
-      expect(forgeMonoFamilyFor(isWeb: true), 'JetBrains Mono');
-      expect(forgeMonoFamilyFor(isWeb: false), 'Menlo');
+      // FT-091 : Martian Mono embarquée sur toutes les plateformes
+      // (forgeMonoFamilyFor supprimé).
+      expect(forgeMonoFamily, 'Martian Mono');
+      expect(forgeFontFamily, 'Archivo');
     });
   });
 
