@@ -1,7 +1,7 @@
 ---
 id: FT-100
 title: "Recomposition Forge, lot 6 — Réglages desktop"
-status: in_progress
+status: done
 priority: high
 assigned_to: "Matéo"
 assigned_agent: "Claude"
@@ -10,8 +10,9 @@ evolves: "FT-032, FT-036, FT-043, FT-055, FT-057, FT-059, FT-060, FT-063, FT-079
 created: 2026-12-09
 updated: 2026-12-09
 started: 2026-12-09
+completed: 2026-12-09
 sdd_pipeline: proxyforge-sdd
-phase: P6
+phase: P7
 ---
 
 # FT-100 — Recomposition Forge, lot 6 : Réglages desktop
@@ -263,7 +264,7 @@ aux plans S1 à S5 : même structure, mêmes textes, mêmes tailles.
 - la ligne de grille calculée (S2 dessine une Silhouette « A3 · 2 × (2 ×
   4) » que l'app ne produit pas).
 
-## Arbitrages de l'agent (à valider par Matéo)
+## Arbitrages de l'agent (validés par Matéo le 2026-12-09)
 
 1. **Silhouette** (S2) : la maquette ne grise rien et dessine une grille A3
    en bandes. On garde FT-081 : la grille est calculée, et Fond perdu,
@@ -326,4 +327,10 @@ absents (`gridSlug`, `settingsPrintNote`, `calibrationInlineHelp`,
 
 | Date | Verdict | Par | Réserves |
 |---|---|---|---|
-| 2026-12-09 | **GO** (AC-1 à AC-11) | agent | Fenêtre réelle non vue ; arbitrages 1 à 7 à valider par Matéo |
+| 2026-12-09 | **GO** (AC-1 à AC-11) | agent | Fenêtre réelle non vue |
+
+### Clôture (P7, 2026-12-09)
+
+Matéo a validé les sept arbitrages (« Oui, lot 7 »). Lot suivant : lot 7,
+mobile. Non fusionné dans main : la branche `ft/maquette-forge` porte les
+lots à la suite.
