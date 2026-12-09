@@ -40,21 +40,22 @@ void main() {
         r'<svg[^>]*>(.*?)</svg>',
         dotAll: true,
       ).firstMatch(html)!.group(1)!;
+      expect(html, contains('viewBox="0 0 64 64" width="56" height="56"'));
       final rects = RegExp(r'<rect([^>]*)/?>').allMatches(svg).toList();
       expect(rects, hasLength(9), reason: 'grille 3 × 3, sans tuile de fond');
       String? attr(String tag, String name) =>
           RegExp('$name="([^"]*)"').firstMatch(tag)?.group(1);
-      const xs = ['4', '23.5', '43'], ys = ['3', '23', '43'];
+      const xs = ['4', '24', '44'], ys = ['4', '24', '44'];
       final seen = <String>{};
       for (final m in rects) {
         final t = m.group(1)!;
-        expect(attr(t, 'width'), '17');
-        expect(attr(t, 'height'), '18');
+        expect(attr(t, 'width'), '16');
+        expect(attr(t, 'height'), '16');
         expect(attr(t, 'rx'), anyOf(isNull, '0'));
         expect(xs, contains(attr(t, 'x')));
         expect(ys, contains(attr(t, 'y')));
         seen.add('${attr(t, 'x')},${attr(t, 'y')}');
-        final centre = attr(t, 'x') == '23.5' && attr(t, 'y') == '23';
+        final centre = attr(t, 'x') == '24' && attr(t, 'y') == '24';
         if (centre) {
           expect(t, contains('class="pf-ac"'));
         } else {
@@ -123,12 +124,13 @@ void main() {
       );
     });
 
-    test('AC-7 - The manifest uses the Forge paper', () {
+    test('AC-7 - The manifest uses the Forge ink', () {
       final manifest = jsonDecode(
         File('web/manifest.json').readAsStringSync(),
       ) as Map<String, dynamic>;
-      expect(manifest['theme_color'], '#E9E3D8');
-      expect(manifest['background_color'], '#E9E3D8');
+      // § Logo : la tuile d'encre des icônes PWA sert d'écran d'ouverture.
+      expect(manifest['theme_color'], '#0E0D0B');
+      expect(manifest['background_color'], '#0E0D0B');
     });
 
     test('AC-8 - No external resource', () {
