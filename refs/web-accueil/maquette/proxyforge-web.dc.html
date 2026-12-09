@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head><script src="./_runtime/open-from-disk.js" data-key="05a3d58b-e5e1-41ce-aa38-7f2f09486636"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>proxyforge — Version web</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#e1e7f2;-webkit-font-smoothing:antialiased}
+a{color:#7c5cf0;text-decoration:none}a:hover{color:#6849d6;text-decoration:underline}
+[data-theme="light"]{--bg:#f8f9fc;--sf:#ffffff;--sf2:#f8f9fc;--hl:#e1e7f2;--bd:#c5cddd;--fg1:#303441;--fg2:#303441;--fg3:#57617a;--fg4:#7a879e;--pr:#7c5cf0;--prt:#7c5cf0;--prbg:#f1eefe;--ok:#2ba198;--okbg:#eef7f5;--wa:#f59e0b;--wabg:#fff4dc;--er:#ff334c;--erbg:#fff3f5;--frame:#c5cddd;--scrim:rgba(22,26,43,.4);--tip:#303441;--tipfg:#ffffff;--shim:rgba(255,255,255,.55);
+  --hero:radial-gradient(120% 90% at 85% 10%,rgba(124,92,240,.26) 0%,rgba(124,92,240,0) 60%),radial-gradient(80% 70% at 0% 100%,rgba(124,92,240,.14) 0%,rgba(124,92,240,0) 70%),#f1eefe;--chrome:#eceff5}
+[data-theme="dark"]{--bg:#161a2b;--sf:#1c1d24;--sf2:#303441;--hl:#303441;--bd:#434b5d;--fg1:#f8f9fc;--fg2:#e1e7f2;--fg3:#aeb9cf;--fg4:#96a4c1;--pr:#7c5cf0;--prt:#c3b5fb;--prbg:rgba(124,92,240,.22);--ok:#64d3c5;--okbg:rgba(43,161,152,.14);--wa:#fed173;--wabg:rgba(245,158,11,.18);--er:#ff9da9;--erbg:rgba(255,51,76,.14);--frame:#434b5d;--scrim:rgba(0,0,0,.55);--tip:#f8f9fc;--tipfg:#161a2b;--shim:rgba(255,255,255,.14);
+  --hero:radial-gradient(120% 90% at 85% 10%,rgba(124,92,240,.42) 0%,rgba(124,92,240,0) 60%),radial-gradient(80% 70% at 0% 100%,rgba(124,92,240,.22) 0%,rgba(124,92,240,0) 70%),#1f1d3a;--chrome:#23252f}
+.mono{font-family:'JetBrains Mono',Menlo,Consolas,monospace}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;margin:0;font-family:inherit;font-weight:500;white-space:nowrap;cursor:pointer;-webkit-appearance:none;appearance:none;text-decoration:none}
+.h36{height:36px;padding:0 16px;border-radius:8px;font-size:13px}
+.h32{height:32px;padding:0 12px;border-radius:8px;font-size:13px}
+.h48{height:48px;padding:0 16px;border-radius:12px;font-size:16px;font-weight:600}
+.h44{height:44px;padding:0 14px;border-radius:12px;font-size:15px}
+.pri{background:var(--pr);color:#ffffff;border:1px solid var(--pr)}
+.sec{background:var(--sf);color:var(--fg1);border:1px solid var(--bd)}
+.ton{background:var(--prbg);color:var(--prt);border:1px solid transparent}
+.gho{background:transparent;color:var(--fg2);border:1px solid transparent}
+.dis{background:var(--hl);color:var(--fg3);border:1px solid transparent;cursor:default}
+.secdis{background:var(--sf);color:var(--fg3);border:1px solid var(--hl);cursor:default}
+.lbl{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--fg3)}
+.mlbl{font-size:13px;font-weight:600;color:var(--fg3);text-transform:uppercase;letter-spacing:.05em}
+.seg{display:flex;height:32px;border:1px solid var(--bd);border-radius:8px;overflow:hidden;background:var(--sf);font-size:13px;font-weight:500;flex-shrink:0}
+.seg > span{display:flex;align-items:center;gap:5px;padding:0 11px;color:var(--fg2);white-space:nowrap}
+.seg > span + span{border-left:1px solid var(--bd)}
+.seg > span.on{background:var(--prbg);color:var(--prt)}
+.card{position:relative;overflow:hidden;background:var(--sf2);box-shadow:0 0 0 1px var(--hl)}
+.ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px;text-align:center;color:var(--fg3);font-size:11px;line-height:1.25;background:linear-gradient(160deg,var(--sf2),var(--hl))}
+.bgl{position:absolute;inset:0;background-size:cover;background-position:center}
+.note{font-size:12.5px;line-height:1.5;color:#57617a}
+@keyframes pf-flip{0%,36%{transform:rotateY(0deg)}50%,86%{transform:rotateY(180deg)}100%{transform:rotateY(360deg)}}
+@keyframes pf-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes pf-shimmer{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+@keyframes pf-indet{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+@keyframes pf-spin{to{transform:rotate(360deg)}}
+.anim-flip{animation:pf-flip 8s ease-in-out infinite}
+.anim-rise{animation:pf-rise .9s cubic-bezier(.2,.7,.2,1) both}
+@media (prefers-reduced-motion: reduce){.anim-flip,.anim-rise{animation:none!important}}
+</style>
+</helmet>
+<section id="turn-1" style="padding:48px;display:flex;flex-direction:column;gap:64px;min-width:max-content;font-family:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;color:#303441">
+
+<!-- ═══ En-tête de page ═══ -->
+<div style="display:flex;flex-direction:column;gap:10px;max-width:1100px">
+  <div style="font-size:24px;font-weight:700;letter-spacing:-.02em">proxyforge — Version web : accueil et écrans du navigateur</div>
+  <div style="font-size:14px;line-height:1.6;color:#57617a;text-wrap:pretty">Même app Flutter, servie sur <span class="mono" style="font-size:13px">mateoth.github.io/proxyForge/</span> : fenêtre ≥ 720 px → mise en page ordinateur, &lt; 720 px → écrans mobiles. <strong style="color:#303441">Direction retenue : A, engageante</strong> (la direction B, outil sobre, est abandonnée). États 1 à 4 de l'accueil, puis les écrans du flux (5 Réglages, 6 En cours / Terminé, 7 Chargement), qui gardent leurs écrans actuels, nettoyés. Vouvoiement partout, comme le reste de l'app.</div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px">
+    <a href="#dir-A" style="display:inline-flex;align-items:center;height:32px;padding:0 12px;border:1px solid #7c5cf0;border-radius:8px;background:#f1eefe;color:#7c5cf0;font-size:13px;font-weight:500">1–4 · Accueil</a>
+    <a href="#export" style="display:inline-flex;align-items:center;height:32px;padding:0 12px;border:1px solid #c5cddd;border-radius:8px;background:#fff;color:#303441;font-size:13px;font-weight:500">E · Récupérer la decklist</a>
+    <a href="#flux" style="display:inline-flex;align-items:center;height:32px;padding:0 12px;border:1px solid #c5cddd;border-radius:8px;background:#fff;color:#303441;font-size:13px;font-weight:500">5–7 · Flux web</a>
+    <a href="#composants" style="display:inline-flex;align-items:center;height:32px;padding:0 12px;border:1px solid #c5cddd;border-radius:8px;background:#fff;color:#303441;font-size:13px;font-weight:500">8 · Composants</a>
+    <a href="#note" style="display:inline-flex;align-items:center;height:32px;padding:0 12px;border:1px solid #c5cddd;border-radius:8px;background:#fff;color:#303441;font-size:13px;font-weight:500">Notes</a>
+  </div>
+</div>
+
+<sc-for list="{{ sections }}" as="sec" hint-placeholder-count="3">
+<div id="{{ sec.anchor }}" style="display:flex;flex-direction:column;gap:32px">
+  <div style="display:flex;flex-direction:column;gap:8px;max-width:1300px">
+    <div style="display:flex;align-items:center;gap:10px"><span class="mono" style="font-size:12px;font-weight:500;background:#303441;color:#fff;border-radius:4px;padding:2px 7px">{{ sec.num }}</span><span style="font-size:20px;font-weight:700;letter-spacing:-.02em">{{ sec.title }}</span><sc-if value="{{ sec.reco }}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;font-weight:600;color:#7c5cf0;background:#f1eefe;border-radius:6px;padding:3px 8px">Recommandée</span></sc-if></div>
+    <div style="font-size:14px;line-height:1.55;color:#57617a;text-wrap:pretty">{{ sec.pitch }}</div>
+  </div>
+
+  <!-- Planches ordinateur -->
+  <sc-for list="{{ sec.deskRows }}" as="row" hint-placeholder-count="4">
+  <div style="display:flex;gap:40px;align-items:flex-start">
+  <sc-for list="{{ row }}" as="b" hint-placeholder-count="2">
+  <div id="{{ b.id }}" data-theme="{{ b.theme }}" data-screen-label="{{ b.tag }}" style="display:flex;flex-direction:column;gap:10px;width:{{ b.frameW }}">
+    <div style="display:flex;flex-direction:column;gap:4px;min-height:74px">
+      <div style="display:flex;align-items:center;gap:10px;font-size:13px;color:#57617a"><span class="mono" style="flex-shrink:0;font-size:11px;font-weight:500;background:#303441;color:#fff;border-radius:4px;padding:2px 6px">{{ b.tag }}</span><strong style="color:#303441;font-weight:600">{{ b.title }}</strong></div>
+      <sc-if value="{{ b.hasNew }}" hint-placeholder-val="{{ true }}"><div class="note"><span style="font-weight:600;color:#2ba198">Nouveau</span> — {{ b.newT }}</div></sc-if>
+      <sc-if value="{{ b.hasRem }}" hint-placeholder-val="{{ false }}"><div class="note"><span style="font-weight:600;color:#c2283c">Retiré</span> — {{ b.remT }}</div></sc-if>
+    </div>
+    <div style="width:{{ b.frameW }};border-radius:12px;overflow:hidden;border:1px solid var(--frame);box-shadow:0 25px 30px rgba(25,30,37,.12);background:var(--bg);color:var(--fg1);font-size:14px;line-height:1.4">
+      <!-- chrome du navigateur -->
+      <div style="position:relative;height:44px;display:flex;align-items:center;gap:8px;padding:0 14px;background:var(--chrome);border-bottom:1px solid var(--hl)">
+        <span style="width:12px;height:12px;border-radius:50%;background:#ff5f57"></span><span style="width:12px;height:12px;border-radius:50%;background:#febc2e"></span><span style="width:12px;height:12px;border-radius:50%;background:#28c840"></span>
+        <div style="position:absolute;left:50%;top:8px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;height:28px;width:{{ b.urlW }};box-sizing:border-box;padding:0 12px;border-radius:8px;background:var(--sf);color:var(--fg3);font-size:12.5px"><span style="display:flex">{{ icLock }}</span><span class="mono" style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">mateoth.github.io/proxyForge/</span></div>
+      </div>
+      <!-- fenêtre du site -->
+      <div style="position:relative;width:{{ b.vw }};height:800px;overflow:hidden;display:flex;flex-direction:column;background:var(--bg)">
+
+        <!-- ── Barre de l'app (A et flux) ── -->
+        <sc-if value="{{ b.navA }}" hint-placeholder-val="{{ false }}">
+        <div style="flex-shrink:0;display:flex;align-items:center;gap:10px;height:60px;padding:0 {{ b.padX }}">
+          {{ logo24 }}<span style="font-size:17px;font-weight:600;letter-spacing:-.02em">proxyforge</span>
+          <span style="flex:1"></span>
+          <sc-if value="{{ b.navHow }}" hint-placeholder-val="{{ false }}"><a href="#" style="font-size:13px;font-weight:500;color:var(--fg2);padding:6px 10px;border-radius:8px">Comment ça marche</a></sc-if>
+          <button type="button" class="btn h32 sec"><span style="display:flex;color:var(--fg3)">{{ icGear }}</span>Réglages</button>
+        </div>
+        </sc-if>
+        <!-- ════ Direction A · accueil ════ -->
+        <sc-if value="{{ b.homeA }}" hint-placeholder-val="{{ false }}">
+        <div style="flex-shrink:0;display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start;padding:{{ b.heroPad }} {{ b.padX }} 0">
+          <div style="flex:1 1 520px;min-width:0;max-width:620px;display:flex;flex-direction:column">
+            <sc-if value="{{ b.heroOpen }}" hint-placeholder-val="{{ true }}">
+              <h1 style="margin:0;font-size:{{ b.h1 }};line-height:1.1;font-weight:700;letter-spacing:-.03em;text-wrap:balance">Vos proxies Magic, prêts à imprimer.</h1>
+              <p style="margin:12px 0 0;font-size:16px;line-height:1.5;color:var(--fg3);text-wrap:pretty">Collez votre decklist, récupérez un PDF prêt à imprimer et à découper.</p>
+            </sc-if>
+            <sc-if value="{{ b.heroClosed }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex;align-items:baseline;gap:10px"><h1 style="margin:0;font-size:22px;font-weight:700;letter-spacing:-.02em">Votre decklist</h1><span style="font-size:13px;color:var(--fg3)">{{ b.readyLine }}</span></div>
+            </sc-if>
+            <!-- carte decklist A -->
+            <div style="margin-top:{{ b.cardTop }};display:flex;flex-direction:column;background:var(--sf);border:1px solid {{ b.taBd }};box-shadow:{{ b.taSh }};border-radius:12px;overflow:hidden">
+              <div style="display:flex;align-items:center;gap:10px;height:44px;padding:0 8px 0 16px;border-bottom:1px solid var(--hl)">
+                <span class="lbl">Decklist</span>
+                <span style="flex:1"></span>
+                <sc-if value="{{ b.empty }}" hint-placeholder-val="{{ true }}"><span style="font-size:12.5px;color:var(--fg3)">ou déposez un <span class="mono" style="font-size:12px">.txt</span></span><button type="button" class="btn h32 gho"><span style="display:flex;color:var(--fg3)">{{ icFileUp }}</span>Choisir un fichier…</button></sc-if>
+                <sc-if value="{{ b.countShow }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--fg2);padding-right:8px"><span style="display:flex;color:var(--ok)">{{ icCheckCircle16 }}</span>{{ b.countLine }}</span></sc-if>
+                <sc-if value="{{ b.diff }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border-radius:6px;background:var(--prbg);color:var(--prt);font-size:12.5px;font-weight:500"><span style="width:6px;height:6px;border-radius:50%;background:var(--pr)"></span>3 impressions changées</span><button type="button" class="btn h32 ton">{{ icCopy }}Copier</button><button type="button" class="btn h32 gho"><span style="display:flex;color:var(--fg3)">{{ icDownload }}</span>.txt</button></sc-if>
+              </div>
+              <sc-if value="{{ b.exStrip }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;background:var(--prbg);color:var(--fg1);font-size:13px;border-bottom:1px solid var(--hl)"><span style="display:flex;color:var(--prt)">{{ icSparkles }}</span><span style="flex:1;text-wrap:pretty">Exemple chargé — remplacez-le par votre decklist quand vous voulez.</span><button type="button" class="btn h32 gho" style="color:var(--prt)">Effacer</button></div>
+              </sc-if>
+              <sc-if value="{{ b.noDiff }}" hint-placeholder-val="{{ true }}"><div class="mono" style="height:{{ b.taH }};box-sizing:border-box;padding:12px 16px;font-size:13px;line-height:1.6;white-space:pre;overflow:hidden;color:{{ b.taFg }}">{{ b.deckText }}</div></sc-if>
+              <sc-if value="{{ b.diff }}" hint-placeholder-val="{{ false }}"><div style="height:{{ b.taH }};box-sizing:border-box;padding:10px 0;overflow:hidden">
+                <sc-for list="{{ diffLines }}" as="l" hint-placeholder-count="9"><div class="mono" style="display:flex;align-items:center;gap:10px;height:21px;padding:0 14px 0 13px;border-left:3px solid {{ l.bar }};background:{{ l.bg }};font-size:13px;white-space:pre;color:var(--fg2)"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis">{{ l.t }}</span><sc-if value="{{ l.was }}" hint-placeholder-val="{{ false }}"><span style="flex-shrink:0;font-size:11.5px;color:var(--fg3)">{{ l.was }}</span></sc-if></div></sc-for>
+              </div></sc-if>
+              <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--hl);flex-wrap:wrap">
+                <sc-if value="{{ b.empty }}" hint-placeholder-val="{{ true }}"><button type="button" class="btn h36 ton">{{ icSparkles }}Essayer avec un exemple</button></sc-if>
+                <span style="flex:1"></span>
+                <button type="button" class="btn h36 {{ b.apCls }}"><span style="display:flex">{{ icGrid }}</span>Aperçu des cartes</button>
+                <button type="button" class="btn h36 {{ b.foCls }}">{{ icHammer }}Forger</button>
+              </div>
+            </div>
+            <sc-if value="{{ b.empty }}" hint-placeholder-val="{{ true }}">
+            <div style="display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:14px;font-size:13px;color:var(--fg3)">
+              <span style="display:inline-flex;align-items:center;gap:6px"><span style="display:flex;color:var(--ok)">{{ icCheck }}</span>Gratuit, rien à installer</span>
+              <span style="display:inline-flex;align-items:center;gap:6px"><span style="display:flex;color:var(--ok)">{{ icCheck }}</span>Vraies impressions Scryfall en HD, en français si vous voulez</span>
+              <span style="display:inline-flex;align-items:center;gap:6px"><span style="display:flex;color:var(--ok)">{{ icCheck }}</span>Seul Scryfall est contacté</span>
+            </div>
+            </sc-if>
+          </div>
+          <div style="flex:1 1 440px;min-width:0;display:flex;justify-content:center">
+            <!-- vitrine : planche + éventail -->
+            <sc-if value="{{ b.showcase }}" hint-placeholder-val="{{ true }}">
+            <div aria-hidden="true" style="position:relative;width:540px;max-width:100%;height:440px;border-radius:20px;overflow:hidden;background:var(--hero);box-shadow:inset 0 0 0 1px var(--hl)">
+              <div style="position:absolute;left:34px;top:44px;transform:rotate(-7deg)">
+                <div class="anim-rise" style="position:relative;width:236px;height:334px;background:#ffffff;border-radius:3px;box-shadow:0 18px 40px rgba(25,30,37,.28),0 0 0 1px rgba(25,30,37,.08)">
+                  <div style="position:absolute;left:12px;top:18px;width:212px;height:297px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))">
+                    <sc-for list="{{ sheetCards }}" as="c" hint-placeholder-count="9"><div class="card" style="box-shadow:none;border-radius:0"><div class="ph" style="font-size:7px">{{ c.name }}</div><div class="bgl" style="background-image:{{ c.bg }}"></div></div></sc-for>
+                  </div>
+                  <sc-for list="{{ cropMarks }}" as="m" hint-placeholder-count="16"><span style="position:absolute;left:{{ m.l }};top:{{ m.t }};width:{{ m.w }};height:{{ m.h }};background:#303441"></span></sc-for>
+                  <span class="mono" style="position:absolute;right:10px;bottom:4px;font-size:6.5px;color:#57617a">A4 · 1/3</span>
+                </div>
+              </div>
+              <sc-for list="{{ fan }}" as="f" hint-placeholder-count="3">
+              <div class="card" style="position:absolute;left:{{ f.l }};top:{{ f.t }};width:150px;height:210px;border-radius:9px;transform:rotate({{ f.r }});transform-origin:50% 115%;box-shadow:0 14px 30px rgba(25,30,37,.30),0 0 0 1px rgba(25,30,37,.10)"><div class="ph">{{ f.name }}</div><div class="bgl" style="background-image:{{ f.bg }}"></div></div>
+              </sc-for>
+              <div style="position:absolute;left:372px;top:96px;width:150px;height:210px;transform:rotate(13deg);transform-origin:50% 115%;perspective:900px">
+                <div class="anim-flip" style="position:relative;width:100%;height:100%;transform-style:preserve-3d">
+                  <div class="card" style="position:absolute;inset:0;border-radius:9px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 14px 30px rgba(25,30,37,.30),0 0 0 1px rgba(25,30,37,.10)"><div class="ph">Invasion of Tolvada</div><div class="bgl" style="background-image:{{ tolvadaFront }}"></div></div>
+                  <div class="card" style="position:absolute;inset:0;border-radius:9px;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:rotateY(180deg);box-shadow:0 14px 30px rgba(25,30,37,.30),0 0 0 1px rgba(25,30,37,.10)"><div class="ph">The Broken Sky</div><div class="bgl" style="background-image:{{ tolvadaBack }}"></div></div>
+                </div>
+              </div>
+              <span style="position:absolute;left:22px;bottom:18px;display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:9999px;background:var(--sf);color:var(--fg1);font-size:12px;font-weight:500;box-shadow:0 2px 8px rgba(25,30,37,.15)"><span style="display:flex;color:var(--prt)">{{ icScissors }}</span>A4 · fond perdu · repères de coupe</span>
+              <span style="position:absolute;right:18px;top:18px;display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:9999px;background:var(--sf);color:var(--fg1);font-size:12px;font-weight:500;box-shadow:0 2px 8px rgba(25,30,37,.15)"><span class="mono" style="font-size:11px;color:var(--prt)">MOM 241</span>recto / verso</span>
+            </div>
+            </sc-if>
+            <!-- vos cartes -->
+            <sc-if value="{{ b.yourCards }}" hint-placeholder-val="{{ false }}">
+            <div style="position:relative;width:540px;max-width:100%;box-sizing:border-box;padding:18px 20px 16px;border-radius:20px;background:var(--hero);box-shadow:inset 0 0 0 1px var(--hl);display:flex;flex-direction:column;gap:12px">
+              <div style="display:flex;align-items:baseline;gap:10px"><span style="font-size:15px;font-weight:600">Vos cartes</span><span class="mono" style="font-size:12px;color:var(--fg3)">{{ b.cardsMeta }}</span><span style="flex:1"></span><a href="#" style="font-size:13px;font-weight:500;color:var(--prt)">Tout voir</a></div>
+              <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px">
+                <sc-for list="{{ b.mosaic }}" as="c" hint-placeholder-count="8">
+                <div class="card" style="aspect-ratio:63/88;border-radius:8px">
+                  <div class="ph">{{ c.name }}</div>
+                  <sc-if value="{{ c.ready }}" hint-placeholder-val="{{ true }}"><div class="bgl" style="background-image:{{ c.bg }}"></div></sc-if>
+                  <sc-if value="{{ c.loading }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;inset:0;background:var(--hl)"><div style="position:absolute;inset:0;background:linear-gradient(90deg,transparent,var(--shim),transparent);animation:pf-shimmer 1.6s ease-in-out infinite"></div></div></sc-if>
+                  <sc-if value="{{ c.qty }}" hint-placeholder-val="{{ false }}"><span class="mono" style="position:absolute;top:5px;right:5px;font-size:11px;font-weight:500;color:var(--fg1);background:var(--sf);border:1px solid var(--hl);border-radius:6px;padding:0 5px">{{ c.qty }}</span></sc-if>
+                </div>
+                </sc-for>
+              </div>
+              <div style="font-size:13px;color:var(--fg2);line-height:1.45;text-wrap:pretty">Chaque carte arrive de Scryfall dans l'impression de votre decklist. Pour en changer, ouvrez l'<strong style="font-weight:600">Aperçu des cartes</strong>.</div>
+            </div>
+            </sc-if>
+          </div>
+        </div>
+        <div style="flex:1 1 0;min-height:18px"></div>
+        <sc-if value="{{ b.stepsBig }}" hint-placeholder-val="{{ true }}">
+        <div style="flex-shrink:0;display:flex;flex-wrap:wrap;gap:16px;padding:0 {{ b.padX }} 20px">
+          <sc-for list="{{ stepsA }}" as="s" hint-placeholder-count="3">
+          <div style="flex:1 1 220px;display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:12px;background:var(--sf);border:1px solid var(--hl)">
+            <span class="mono" style="flex-shrink:0;display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--prbg);color:var(--prt);font-size:13px;font-weight:600">{{ s.n }}</span>
+            <div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:600">{{ s.t }}</span><span style="font-size:13px;line-height:1.45;color:var(--fg3);text-wrap:pretty">{{ s.d }}</span></div>
+          </div>
+          </sc-for>
+        </div>
+        </sc-if>
+        <sc-if value="{{ b.stepsSmall }}" hint-placeholder-val="{{ false }}">
+        <div style="flex-shrink:0;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:0 {{ b.padX }} 18px;font-size:13px">
+          <span style="display:inline-flex;align-items:center;gap:6px;color:var(--fg2)"><span style="display:flex;color:var(--ok)">{{ icCheckCircle16 }}</span>Decklist collée</span>
+          <span style="width:24px;height:1px;background:var(--bd)"></span>
+          <span style="display:inline-flex;align-items:center;gap:6px;color:var(--fg1);font-weight:500"><span class="mono" style="display:flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--prbg);color:var(--prt);font-size:11px;font-weight:600">2</span>Choisir les impressions <span style="color:var(--fg3);font-weight:400">— facultatif</span></span>
+          <span style="width:24px;height:1px;background:var(--bd)"></span>
+          <span style="display:inline-flex;align-items:center;gap:6px;color:var(--fg3)"><span class="mono" style="display:flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--hl);color:var(--fg2);font-size:11px;font-weight:600">3</span>Forger, imprimer, découper</span>
+        </div>
+        </sc-if>
+        </sc-if>
+
+        <!-- ════ Aperçu des cartes (web) ════ -->
+        <sc-if value="{{ b.apercu }}" hint-placeholder-val="{{ false }}">
+        <div style="flex:1;min-height:0;display:flex;flex-direction:column;gap:14px;padding:4px 28px 0">
+          <div style="flex-shrink:0;display:flex;align-items:center;gap:10px;height:44px;padding:0 14px;border:1px solid var(--hl);border-radius:8px;background:var(--sf)">
+            <span style="display:flex;color:var(--fg3)">{{ icGrid }}</span><span style="font-size:14px;font-weight:600">Aperçu des cartes</span><span style="font-size:13px;color:var(--fg3)">— 68 lignes, 71 cartes</span><span style="flex:1"></span><span style="font-size:12px;color:var(--fg3)">Langue préférée</span><span class="mono" style="font-size:12px;color:var(--fg2)">EN</span>
+          </div>
+          <div style="flex:1;min-height:0;overflow:hidden;padding:2px 2px 0;margin:-2px -2px 0">
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:16px 12px">
+            <sc-for list="{{ apTiles }}" as="t" hint-placeholder-count="16">
+              <div style="display:flex;flex-direction:column;gap:6px;cursor:pointer">
+                <div class="card" style="aspect-ratio:63/88;border-radius:8px">
+                  <div class="ph"><span style="font-weight:500;color:var(--fg2)">{{ t.name }}</span><span class="mono" style="font-size:10px">{{ t.code }}</span></div>
+                  <div class="bgl" style="background-image:{{ t.bg }};background-size:{{ t.size }};background-position:{{ t.pos }}"></div>
+                  <sc-if value="{{ t.qty }}" hint-placeholder-val="{{ false }}"><span class="mono" style="position:absolute;top:6px;right:6px;font-size:12px;font-weight:500;color:var(--fg1);background:var(--sf);border:1px solid var(--hl);border-radius:6px;padding:1px 6px">{{ t.qty }}</span></sc-if>
+                  <sc-if value="{{ t.perso }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;left:6px;bottom:6px;font-size:11px;font-weight:600;color:#ffffff;background:var(--pr);border-radius:6px;padding:2px 7px">Design perso</span></sc-if>
+                </div>
+                <div style="font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ t.name }}</div>
+                <div style="display:flex;align-items:center;gap:6px;margin-top:-3px"><span class="mono" style="font-size:12px;color:var(--fg3)">{{ t.code }}</span><sc-if value="{{ t.mod }}" hint-placeholder-val="{{ false }}"><span style="width:6px;height:6px;border-radius:50%;background:var(--pr)"></span></sc-if></div>
+              </div>
+            </sc-for>
+            </div>
+          </div>
+        </div>
+        <div style="position:relative;flex-shrink:0;display:flex;align-items:center;gap:12px;padding:14px 28px 16px;border-top:1px solid var(--hl);background:var(--bg)">
+          <span style="font-size:13px;color:var(--fg3);white-space:nowrap">3 impressions changées · 1 design perso</span>
+          <div style="display:flex;height:36px;border-radius:8px;box-shadow:{{ b.copyRing }}">
+            <button type="button" class="btn ton" style="height:36px;padding:0 14px;border-radius:8px 0 0 8px;font-size:13px">{{ icCopy }}Copier la decklist</button>
+            <button type="button" class="btn ton" aria-label="Autres façons de récupérer la decklist" aria-expanded="{{ b.menu }}" style="height:36px;width:34px;padding:0;border-radius:0 8px 8px 0;border-left:1px solid var(--bd);background:{{ b.chevBg }}">{{ icChevDown }}</button>
+          </div>
+          <span style="flex:1"></span>
+          <button type="button" class="btn h36 sec">Retour</button>
+          <button type="button" class="btn h36 pri">{{ icHammer }}Forger</button>
+          <sc-if value="{{ b.menu }}" hint-placeholder-val="{{ false }}">
+          <div role="menu" style="position:absolute;left:236px;bottom:60px;z-index:6;width:360px;box-sizing:border-box;padding:4px;background:var(--sf);border:1px solid var(--hl);border-radius:8px;box-shadow:0 8px 24px rgba(25,30,37,.18)">
+            <div role="menuitem" style="display:flex;align-items:center;gap:10px;height:36px;padding:0 10px;border-radius:6px;background:var(--hl);font-size:13px"><span style="display:flex;color:var(--fg3)">{{ icCopy }}</span><span style="flex:1">Copier la decklist</span><span class="mono" style="font-size:11.5px;color:var(--fg3)">⌘⇧C</span></div>
+            <div role="menuitem" style="display:flex;align-items:center;gap:10px;height:36px;padding:0 10px;border-radius:6px;font-size:13px"><span style="display:flex;color:var(--fg3)">{{ icDownload }}</span><span style="flex:1">Télécharger <span class="mono" style="font-size:12px">decklist.txt</span></span></div>
+            <div style="height:1px;background:var(--hl);margin:4px 6px"></div>
+            <div style="display:flex;align-items:flex-start;gap:8px;padding:6px 10px 8px;font-size:12.5px;line-height:1.45;color:var(--fg3)"><span style="display:flex;margin-top:1px">{{ icInfo }}</span><span style="text-wrap:pretty">Hunted Horror a un design perso : la decklist garde <span class="mono" style="font-size:12px">CLB 758</span>, le design reste dans Mes designs, sur ce navigateur.</span></div>
+          </div>
+          </sc-if>
+        </div>
+        <sc-if value="{{ b.snack }}" hint-placeholder-val="{{ false }}">
+        <div role="status" style="position:absolute;left:50%;bottom:84px;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:12px;height:40px;padding:0 6px 0 16px;border-radius:8px;background:var(--tip);color:var(--tipfg);font-size:13px;white-space:nowrap;box-shadow:0 8px 24px rgba(25,30,37,.25)"><span style="display:flex">{{ icCheck }}</span><span>Decklist copiée — collez-la dans Moxfield, Archidekt…</span><span style="display:flex;align-items:center;height:28px;padding:0 10px;border-radius:6px;font-weight:600">Voir les changements</span></div>
+        </sc-if>
+        </sc-if>
+
+        <!-- ════ Flux · En cours ════ -->
+        <sc-if value="{{ b.run }}" hint-placeholder-val="{{ false }}">
+        <div style="flex-shrink:0;width:100%;max-width:880px;box-sizing:border-box;margin:0 auto;padding:16px 40px 0;display:flex;flex-direction:column;gap:16px">
+          <div style="display:flex;align-items:center;gap:10px;height:44px;padding:0 14px;border:1px solid var(--hl);border-radius:8px;background:var(--sf)">
+            <span style="display:flex;color:var(--fg3)">{{ icFileText }}</span><span style="font-size:13px;font-weight:500">Decklist collée</span><span style="font-size:13px;color:var(--fg3)">— 68 lignes, 71 cartes</span><span style="flex:1"></span><span class="mono" style="font-size:12px;color:var(--fg3)">PDF · A4 · recto-verso bord court</span>
+          </div>
+          <div style="border:1px solid var(--hl);border-radius:12px;background:var(--sf);overflow:hidden">
+            <sc-for list="{{ runSteps }}" as="s" hint-placeholder-count="4">
+            <div style="display:grid;grid-template-columns:20px 1fr;column-gap:14px;padding:14px 18px;border-top:{{ s.bt }}">
+              <span style="display:flex;color:{{ s.c }};margin-top:1px">{{ s.ic }}</span>
+              <div style="display:flex;flex-direction:column;gap:10px">
+                <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px"><span style="font-size:14px;font-weight:500;color:{{ s.fg }}"><span style="color:var(--fg3);margin-right:10px">{{ s.n }}</span>{{ s.t }}</span><span class="mono" style="font-size:12px;color:var(--fg3);white-space:nowrap">{{ s.sub }}</span></div>
+                <sc-if value="{{ s.bar }}" hint-placeholder-val="{{ false }}"><div style="height:4px;border-radius:2px;background:var(--hl);overflow:hidden"><div style="width:64%;height:100%;background:var(--pr)"></div></div></sc-if>
+              </div>
+            </div>
+            </sc-for>
+          </div>
+          <div style="display:flex;align-items:flex-start;gap:8px;font-size:13px;color:var(--fg3);line-height:1.45"><span style="display:flex;color:var(--fg3);margin-top:1px">{{ icInfo }}</span>La forge se fait dans votre navigateur : gardez cet onglet ouvert jusqu'à la fin.</div>
+        </div>
+        <div style="flex:1 1 0"></div>
+        <div style="flex-shrink:0;width:100%;max-width:880px;box-sizing:border-box;margin:0 auto;padding:16px 40px 24px;display:flex;justify-content:flex-end;border-top:1px solid var(--hl)"><button type="button" class="btn h36 sec">Annuler</button></div>
+        </sc-if>
+
+        <!-- ════ Flux · Terminé ════ -->
+        <sc-if value="{{ b.done }}" hint-placeholder-val="{{ false }}">
+        <div style="flex-shrink:0;width:100%;max-width:880px;box-sizing:border-box;margin:0 auto;padding:16px 40px 0;display:flex;flex-direction:column;gap:16px">
+          <div style="display:flex;align-items:center;gap:16px;padding:16px 18px;border:1px solid var(--ok);border-radius:12px;background:var(--okbg);flex-wrap:wrap">
+            <span style="display:flex;color:var(--ok)">{{ icCheckCircle24 }}</span>
+            <div style="flex:1;display:flex;flex-direction:column;gap:3px;min-width:220px"><span class="mono" style="font-size:15px;font-weight:500">deck-test.pdf</span><span style="font-size:13px;color:var(--fg3)">8 pages A4 recto-verso · 71 cartes · 24 Mo</span></div>
+            <button type="button" class="btn h36 pri">{{ icDownload }}Télécharger</button>
+            <button type="button" class="btn h36 sec"><span style="display:flex;color:var(--fg3)">{{ icExternal }}</span>Ouvrir le PDF</button>
+          </div>
+          <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:stretch">
+            <div style="flex:1 1 420px;display:flex;flex-direction:column;gap:10px;padding:14px 16px;border:1px solid var(--hl);border-radius:12px;background:var(--sf)">
+              <div style="display:flex;align-items:baseline;justify-content:space-between"><span class="lbl">Aperçu du PDF</span><span style="font-size:12.5px;color:var(--fg3)">8 pages · recto puis verso</span></div>
+              <div style="display:flex;gap:12px">
+                <sc-for list="{{ pdfPages }}" as="p" hint-placeholder-count="4">
+                <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+                  <div style="width:96px;height:136px;box-sizing:border-box;padding:8px 6px;border-radius:3px;background:#ffffff;box-shadow:0 2px 6px rgba(25,30,37,.12),0 0 0 1px rgba(25,30,37,.10);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:1px">
+                    <sc-for list="{{ p.cells }}" as="c" hint-placeholder-count="9"><div style="position:relative;overflow:hidden;background:{{ c.fill }}"><div class="bgl" style="background-image:{{ c.bg }}"></div></div></sc-for>
+                  </div>
+                  <span style="font-size:11.5px;color:var(--fg3)">{{ p.label }}</span>
+                </div>
+                </sc-for>
+              </div>
+            </div>
+            <div style="flex:1 1 280px;display:flex;flex-direction:column;gap:10px;padding:14px 16px;border:1px solid var(--hl);border-radius:12px;background:var(--prbg)">
+              <div style="display:flex;align-items:center;gap:8px"><span style="display:flex;color:var(--prt)">{{ icPrinter }}</span><span style="font-size:14px;font-weight:600">Avant d'imprimer</span></div>
+              <div style="display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:1.45;color:var(--fg1)">
+                <span>• Taille réelle, <strong style="font-weight:600">100 %</strong> — décochez « Ajuster à la page ».</span>
+                <span>• Recto-verso : retournement par le <strong style="font-weight:600">bord court</strong>.</span>
+                <span>• Un doute sur l'échelle ? Imprimez d'abord la planche de calibrage (Réglages).</span>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;height:46px;padding:0 16px;border:1px solid var(--hl);border-radius:12px;background:var(--sf)"><span style="display:flex;color:var(--wa)">{{ icAlert16 }}</span><span style="font-size:14px;font-weight:500">Avertissements</span><span class="mono" style="font-size:12px;color:var(--fg3)">(2)</span><span style="font-size:13px;color:var(--fg3)">— 2 lignes non reconnues</span><span style="flex:1"></span><span style="display:flex;color:var(--fg3)">{{ icChevDown }}</span></div>
+        </div>
+        <div style="flex:1 1 0"></div>
+        <div style="flex-shrink:0;width:100%;max-width:880px;box-sizing:border-box;margin:0 auto;padding:16px 40px 24px;display:flex;justify-content:flex-end;gap:12px;border-top:1px solid var(--hl)"><button type="button" class="btn h36 sec">Modifier la decklist</button><button type="button" class="btn h36 sec">Nouvelle decklist</button></div>
+        </sc-if>
+
+        <!-- ════ Écran de chargement (HTML/CSS pur) ════ -->
+        <sc-if value="{{ b.loader }}" hint-placeholder-val="{{ false }}">
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:0 24px">
+          {{ logo56 }}
+          <span style="font-size:22px;font-weight:600;letter-spacing:-.02em">proxyforge</span>
+          <span style="font-size:14px;color:var(--fg3);max-width:360px;line-height:1.5;text-wrap:pretty">Préparation de l'atelier… La première visite prend quelques secondes.</span>
+          <div style="width:180px;height:3px;border-radius:2px;background:var(--hl);overflow:hidden;margin-top:6px"><div style="width:40%;height:100%;border-radius:2px;background:var(--pr);animation:pf-indet 1.4s ease-in-out infinite"></div></div>
+        </div>
+        </sc-if>
+
+        <!-- ── Pied avec la mention ── -->
+        <sc-if value="{{ b.foot }}" hint-placeholder-val="{{ false }}">
+        <div style="flex-shrink:0;display:flex;align-items:center;gap:10px;min-height:44px;box-sizing:border-box;padding:8px {{ b.padX }};border-top:1px solid var(--hl);font-size:12px;line-height:1.45;color:var(--fg3)"><span style="display:flex;color:var(--fg3)">{{ icShield }}</span><span style="text-wrap:pretty">{{ mention }}</span></div>
+        </sc-if>
+
+        <!-- ── Réglages web (panneau) ── -->
+        <sc-if value="{{ b.settings }}" hint-placeholder-val="{{ false }}">
+        <div style="position:absolute;inset:0;background:var(--scrim)"></div>
+        <div style="position:absolute;top:0;right:0;bottom:0;width:480px;background:var(--sf);border-left:1px solid var(--hl);box-shadow:0 0 20px rgba(25,30,37,.12),0 25px 30px rgba(25,30,37,.2);display:flex;flex-direction:column">
+          <div style="display:flex;align-items:center;justify-content:space-between;height:52px;flex-shrink:0;padding:0 16px 0 24px;border-bottom:1px solid var(--hl)"><span style="font-size:16px;font-weight:600;letter-spacing:-.01em">Réglages</span><button type="button" class="btn gho" aria-label="Fermer" style="width:32px;height:32px;padding:0;border-radius:8px;color:var(--fg3)">{{ icX }}</button></div>
+          <div style="flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:12px;padding:16px 24px">
+            <span class="lbl">Impression</span>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><span style="font-size:13px;color:var(--fg3)">Papier</span><div class="seg"><span class="on">{{ icCheck }}A4</span><span>A3</span></div></div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><span style="font-size:13px;color:var(--fg3)">Fond perdu</span><div class="seg"><span>0</span><span class="on">{{ icCheck }}1</span><span>2</span><span>3 mm</span></div></div>
+            <div class="mono" style="font-size:12.5px;color:var(--fg3);margin-top:-4px">3 × 3 → 9 cartes par feuille · portrait</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><span style="font-size:13px;color:var(--fg3)">Recto-verso</span><div class="seg"><span>Désactivé</span><span class="on">{{ icCheck }}Bord court</span><span>Bord long</span></div></div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><span style="font-size:13px;color:var(--fg3)">Découpe</span><div class="seg"><span class="on">{{ icCheck }}Massicot</span><span>Silhouette</span></div></div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><span style="font-size:13px;color:var(--fg3)">Traits aux cartes</span><span role="switch" aria-checked="true" style="position:relative;width:36px;height:20px;border-radius:10px;background:var(--pr)"><span style="position:absolute;right:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#ffffff"></span></span></div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><span style="font-size:13px;color:var(--fg3)">Image du dos</span><div style="display:flex;align-items:center;gap:10px"><span style="width:22px;height:31px;border-radius:3px;background:linear-gradient(160deg,#5a3a1e,#2b1a0c);box-shadow:0 0 0 1px var(--bd)"></span><span style="font-size:13px">Dos officiel</span><button type="button" class="btn h32 sec">Changer…</button></div></div>
+            <div style="height:1px;background:var(--hl);margin:2px 0"></div>
+            <span class="lbl">Cartes</span>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><span style="font-size:13px;color:var(--fg3)">Langue préférée</span><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;height:32px;width:200px;box-sizing:border-box;padding:0 10px 0 12px;border:1px solid var(--bd);border-radius:8px;background:var(--sf);font-size:13px">Français<span style="display:flex;color:var(--fg3)">{{ icChevDown }}</span></div></div>
+            <div style="height:1px;background:var(--hl);margin:2px 0"></div>
+            <span class="lbl">Calibrage</span>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><span style="font-size:13px;color:var(--fg3);max-width:250px;line-height:1.4">Une page pour vérifier l'échelle et l'alignement recto-verso.</span><button type="button" class="btn h32 sec"><span style="display:flex;color:var(--fg3)">{{ icTarget }}</span>Planche de calibrage</button></div>
+            <div style="height:1px;background:var(--hl);margin:2px 0"></div>
+            <span class="lbl">Ce navigateur</span>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:13px">Images Scryfall</span><span class="mono" style="font-size:12px;color:var(--fg3)">312 Mo · le temps de la visite</span></div><button type="button" class="btn h32 sec"><span style="display:flex;color:var(--fg3)">{{ icTrash }}</span>Vider le cache</button></div>
+            <div style="display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border-radius:8px;background:var(--sf2);font-size:12.5px;line-height:1.45;color:var(--fg2)"><span style="display:flex;color:var(--fg3);margin-top:1px">{{ icInfo }}</span><span style="text-wrap:pretty">Vos réglages et Mes designs restent dans ce navigateur. Rien n'est installé, rien n'est envoyé ailleurs que chez Scryfall.</span></div>
+          </div>
+        </div>
+        </sc-if>
+
+        <sc-if value="{{ b.scrollHint }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;right:3px;top:6px;width:5px;height:{{ b.thumbH }};border-radius:3px;background:rgba(127,127,127,.45)"></div></sc-if>
+      </div>
+    </div>
+  </div>
+  </sc-for>
+  </div>
+  </sc-for>
+
+  <!-- Planches téléphone -->
+  <sc-if value="{{ sec.hasPhones }}" hint-placeholder-val="{{ true }}">
+  <div style="display:flex;gap:36px;align-items:flex-start;flex-wrap:wrap;max-width:2600px">
+  <sc-for list="{{ sec.phones }}" as="m" hint-placeholder-count="6">
+  <div id="{{ m.id }}" data-theme="{{ m.theme }}" data-screen-label="{{ m.tag }}" style="display:flex;flex-direction:column;gap:10px;width:390px">
+    <div style="display:flex;flex-direction:column;gap:4px;min-height:96px">
+      <div style="display:flex;align-items:center;gap:10px;font-size:13px;color:#57617a"><span class="mono" style="flex-shrink:0;font-size:11px;font-weight:500;background:#303441;color:#fff;border-radius:4px;padding:2px 6px">{{ m.tag }}</span><strong style="color:#303441;font-weight:600">{{ m.title }}</strong></div>
+      <sc-if value="{{ m.hasNew }}" hint-placeholder-val="{{ true }}"><div class="note"><span style="font-weight:600;color:#2ba198">Nouveau</span> — {{ m.newT }}</div></sc-if>
+      <sc-if value="{{ m.hasRem }}" hint-placeholder-val="{{ false }}"><div class="note"><span style="font-weight:600;color:#c2283c">Retiré</span> — {{ m.remT }}</div></sc-if>
+    </div>
+    <div style="position:relative;width:390px;height:844px;border-radius:48px;overflow:hidden;background:var(--bg);color:var(--fg1);box-shadow:0 0 0 8px #161a2b,0 0 0 9px #434b5d,0 25px 40px rgba(25,30,37,.25);display:flex;flex-direction:column;font-size:15px;line-height:1.4">
+      <div style="height:47px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 30px 0 36px;font-size:15px;font-weight:600;background:var(--bg)"><span>9:41</span><span style="display:flex;gap:6px;align-items:center"><span style="width:17px;height:10px;border-radius:2px;background:var(--fg1)"></span><span style="width:24px;height:11px;border-radius:3px;box-shadow:inset 0 0 0 1px var(--fg2)"></span></span></div>
+
+      <!-- décor d'accroche : part de l'en-tête, se fond dans la page -->
+      <sc-if value="{{ m.heroA }}" hint-placeholder-val="{{ false }}">
+      <div aria-hidden="true" style="position:absolute;left:0;right:0;top:47px;height:250px;background:var(--hero);pointer-events:none">
+        <div style="position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(to bottom,rgba(0,0,0,0),var(--bg))"></div>
+        <sc-for list="{{ miniFan }}" as="f" hint-placeholder-count="3"><div class="card" style="position:absolute;left:{{ f.l }};top:{{ f.t }};width:78px;height:109px;border-radius:6px;transform:rotate({{ f.r }});box-shadow:0 10px 20px rgba(25,30,37,.28)"><div class="ph" style="font-size:7px">{{ f.name }}</div><div class="bgl" style="background-image:{{ f.bg }}"></div></div></sc-for>
+      </div>
+      </sc-if>
+
+      <!-- en-tête app -->
+      <sc-if value="{{ m.appHead }}" hint-placeholder-val="{{ true }}">
+      <div style="position:relative;display:flex;align-items:center;gap:9px;height:52px;flex-shrink:0;padding:0 6px 0 16px">
+        {{ logo24b }}<span style="font-size:17px;font-weight:600;letter-spacing:-.02em">proxyforge</span><span style="flex:1"></span>
+        <button type="button" class="btn gho" aria-label="Réglages" style="width:44px;height:44px;padding:0;border-radius:12px;color:var(--fg3)">{{ icGear20 }}</button>
+      </div>
+      </sc-if>
+      <sc-if value="{{ m.setHead }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;align-items:center;gap:4px;height:52px;flex-shrink:0;padding:0 6px">
+        <button type="button" class="btn gho" aria-label="Retour" style="width:44px;height:44px;padding:0;border-radius:12px;color:var(--prt)">{{ icChevLeft20 }}</button><span style="font-size:17px;font-weight:600;letter-spacing:-.02em">Réglages</span>
+      </div>
+      </sc-if>
+
+      <!-- accueil mobile -->
+      <sc-if value="{{ m.home }}" hint-placeholder-val="{{ true }}">
+      <div style="position:relative;flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:14px;padding:4px 16px 16px">
+        <sc-if value="{{ m.heroA }}" hint-placeholder-val="{{ false }}">
+        <div style="flex-shrink:0;width:228px;display:flex;flex-direction:column;gap:6px;padding:6px 0 4px">
+          <h1 style="margin:0;font-size:24px;font-weight:700;line-height:1.15;letter-spacing:-.02em;text-wrap:balance">Vos proxies Magic, prêts à imprimer.</h1>
+          <p style="margin:0;font-size:14px;line-height:1.45;color:var(--fg2);text-wrap:pretty">Collez votre decklist, récupérez un PDF prêt à découper.</p>
+        </div>
+        </sc-if>
+        <div style="display:flex;flex-direction:column;gap:8px;flex-shrink:0">
+          <sc-if value="{{ m.noDiff }}" hint-placeholder-val="{{ true }}"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><span class="mlbl">Decklist</span><button type="button" class="btn h32 ton">{{ icClipboard }}Coller</button></div></sc-if>
+          <sc-if value="{{ m.diff }}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:center;gap:8px"><span class="mlbl">Decklist</span><span style="display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 7px;border-radius:6px;background:var(--prbg);color:var(--prt);font-size:12px;font-weight:500"><span style="width:6px;height:6px;border-radius:50%;background:var(--pr)"></span>3 changées</span><span style="flex:1"></span><button type="button" class="btn h32 gho" style="color:var(--fg3)">Coller</button><button type="button" class="btn h32 ton">{{ icCopy }}Copier</button></div></sc-if>
+          <sc-if value="{{ m.exStrip }}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:center;gap:10px;padding:4px 4px 4px 12px;border-radius:12px;background:var(--prbg);font-size:13.5px"><span style="display:flex;color:var(--prt)">{{ icSparkles }}</span><span style="flex:1;line-height:1.35">Exemple chargé — remplacez-le quand vous voulez.</span><button type="button" class="btn gho" style="height:44px;padding:0 10px;border-radius:10px;font-size:14px;color:var(--prt)">Effacer</button></div></sc-if>
+          <sc-if value="{{ m.noDiff }}" hint-placeholder-val="{{ true }}"><div class="mono" style="height:{{ m.taH }};box-sizing:border-box;border:1px solid {{ m.taBd }};box-shadow:{{ m.taSh }};border-radius:12px;background:var(--sf);padding:12px 14px;font-size:13px;line-height:1.6;white-space:pre;color:{{ m.taFg }};overflow:hidden">{{ m.deckText }}</div></sc-if>
+          <sc-if value="{{ m.diff }}" hint-placeholder-val="{{ false }}"><div style="height:{{ m.taH }};box-sizing:border-box;border:1px solid var(--bd);border-radius:12px;background:var(--sf);padding:8px 0;overflow:hidden"><sc-for list="{{ diffLines }}" as="l" hint-placeholder-count="9"><div class="mono" style="display:flex;align-items:center;height:21px;padding:0 12px 0 11px;border-left:3px solid {{ l.bar }};background:{{ l.bg }};font-size:12.5px;white-space:pre;color:var(--fg2);overflow:hidden;text-overflow:ellipsis">{{ l.t }}</div></sc-for></div></sc-if>
+          <sc-if value="{{ m.filled }}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--fg3)"><span style="display:flex;color:var(--ok)">{{ icCheckCircle16 }}</span>{{ m.countLine }}</div></sc-if>
+          <sc-if value="{{ m.tryA }}" hint-placeholder-val="{{ false }}"><button type="button" class="btn h44 ton" style="width:100%">{{ icSparkles }}Essayer avec un exemple</button></sc-if>
+        </div>
+        <sc-if value="{{ m.thumbs }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:8px;flex-shrink:0">
+          <div style="display:flex;align-items:center;justify-content:space-between"><span class="mlbl">Vos cartes</span><span class="mono" style="font-size:12px;color:var(--fg3)">{{ m.cardsMeta }}</span></div>
+          <div style="display:flex;gap:8px;overflow:hidden"><sc-for list="{{ m.mosaic }}" as="c" hint-placeholder-count="5"><div class="card" style="flex-shrink:0;width:62px;height:87px;border-radius:6px"><div class="ph" style="font-size:7px">{{ c.name }}</div><div class="bgl" style="background-image:{{ c.bg }}"></div></div></sc-for></div>
+        </div>
+        </sc-if>
+        <div style="flex-shrink:0;display:flex;flex-direction:column;border:1px solid var(--hl);border-radius:12px;background:var(--sf);overflow:hidden">
+          <sc-for list="{{ mRows }}" as="r" hint-placeholder-count="3">
+          <div style="display:flex;align-items:center;gap:12px;height:52px;padding:0 12px 0 16px;border-top:{{ r.bt }}"><span style="display:flex;color:var(--fg3)">{{ r.ic }}</span><span style="flex:1;font-size:15px">{{ r.k }}</span><span style="font-size:14px;color:var(--fg3)">{{ r.v }}</span><span style="display:flex;color:var(--fg3)">{{ icChevRight }}</span></div>
+          </sc-for>
+        </div>
+        <sc-if value="{{ m.howRow }}" hint-placeholder-val="{{ false }}"><div style="flex-shrink:0;display:flex;align-items:center;gap:12px;height:52px;padding:0 12px 0 16px;border:1px solid var(--hl);border-radius:12px;background:var(--sf2)"><span style="display:flex;color:var(--fg3)">{{ icInfo }}</span><span style="flex:1;font-size:15px">Comment ça marche</span><span style="font-size:14px;color:var(--fg3)">3 étapes</span><span style="display:flex;color:var(--fg3)">{{ icChevRight }}</span></div></sc-if>
+        <div style="flex-shrink:0;display:flex;align-items:flex-start;gap:8px;font-size:12px;line-height:1.45;color:var(--fg3)"><span style="display:flex;margin-top:1px">{{ icShield }}</span><span style="text-wrap:pretty">{{ mentionShort }}</span></div>
+      </div>
+      <div style="flex-shrink:0;display:flex;gap:10px;padding:12px 16px;background:var(--sf);border-top:1px solid var(--hl)">
+        <sc-if value="{{ m.empty }}" hint-placeholder-val="{{ true }}"><button type="button" class="btn h48 dis" style="flex:1">{{ icHammer }}Forger</button></sc-if>
+        <sc-if value="{{ m.filled }}" hint-placeholder-val="{{ false }}"><button type="button" class="btn h48 sec" style="flex:1;font-size:15px;font-weight:500">{{ icGrid }}Aperçu des cartes</button><button type="button" class="btn h48 pri" style="flex:1">{{ icHammer }}Forger</button></sc-if>
+      </div>
+      </sc-if>
+
+      <!-- Aperçu des cartes, mobile -->
+      <sc-if value="{{ m.apercu }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;align-items:center;gap:4px;height:52px;flex-shrink:0;padding:0 6px">
+        <button type="button" class="btn gho" aria-label="Retour" style="width:44px;height:44px;padding:0;border-radius:12px;color:var(--prt)">{{ icChevLeft20 }}</button>
+        <div style="display:flex;flex-direction:column;gap:1px"><span style="font-size:17px;font-weight:600;letter-spacing:-.02em;line-height:1.2">Aperçu des cartes</span><span style="font-size:12px;color:var(--fg3);line-height:1.2">71 cartes · 3 impressions changées</span></div>
+      </div>
+      <div style="flex:1;min-height:0;overflow:hidden;padding:8px 16px 0">
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px">
+        <sc-for list="{{ apTilesM }}" as="t" hint-placeholder-count="4">
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <div class="card" style="aspect-ratio:63/88;border-radius:10px">
+              <div class="ph"><span style="font-weight:500;color:var(--fg2)">{{ t.name }}</span></div>
+              <div class="bgl" style="background-image:{{ t.bg }};background-size:{{ t.size }};background-position:{{ t.pos }}"></div>
+              <sc-if value="{{ t.qty }}" hint-placeholder-val="{{ false }}"><span class="mono" style="position:absolute;top:8px;right:8px;font-size:12px;font-weight:500;color:var(--fg1);background:var(--sf);border:1px solid var(--hl);border-radius:6px;padding:2px 7px">{{ t.qty }}</span></sc-if>
+            </div>
+            <div style="font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ t.name }}</div>
+            <div style="display:flex;align-items:center;gap:6px;margin-top:-3px"><span class="mono" style="font-size:12px;color:var(--fg3)">{{ t.code }}</span><sc-if value="{{ t.mod }}" hint-placeholder-val="{{ false }}"><span style="width:6px;height:6px;border-radius:50%;background:var(--pr)"></span></sc-if></div>
+          </div>
+        </sc-for>
+        </div>
+      </div>
+      <sc-if value="{{ m.snack }}" hint-placeholder-val="{{ false }}">
+      <div role="status" style="position:absolute;left:12px;right:12px;bottom:{{ m.snackB }};z-index:3;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 16px;border-radius:10px;background:var(--tip);color:var(--tipfg);font-size:14px;line-height:1.35;box-shadow:0 8px 24px rgba(25,30,37,.25)"><span style="display:flex">{{ icCheck }}</span><span style="flex:1">Decklist copiée</span><span style="display:flex;align-items:center;gap:6px;height:44px;padding:0 12px;font-weight:600">{{ icShare }}Partager…</span></div>
+      </sc-if>
+      <div style="flex-shrink:0;display:flex;flex-direction:column;gap:8px;padding:10px 16px 12px;background:var(--sf);border-top:1px solid var(--hl)">
+        <div style="display:flex;gap:10px">
+          <button type="button" class="btn h48 ton" style="flex:1;font-size:15px">{{ icCopy }}Copier la decklist</button>
+          <button type="button" class="btn h48 pri" style="flex:1">{{ icHammer }}Forger</button>
+        </div>
+      </div>
+      </sc-if>
+
+      <!-- feuille « Comment ça marche » -->
+      <sc-if value="{{ m.howSheet }}" hint-placeholder-val="{{ false }}">
+      <div style="position:absolute;left:0;right:0;top:47px;bottom:84px;z-index:4;background:var(--scrim)"></div>
+      <div role="dialog" aria-label="Comment ça marche" style="position:absolute;left:0;right:0;bottom:84px;z-index:5;background:var(--sf);border-radius:20px 20px 0 0;box-shadow:0 -8px 24px rgba(25,30,37,.18);display:flex;flex-direction:column">
+        <div style="display:flex;justify-content:center;padding:8px 0 0"><span style="width:36px;height:5px;border-radius:9999px;background:var(--bd)"></span></div>
+        <div style="display:flex;align-items:center;gap:12px;min-height:52px;padding:2px 8px 2px 20px"><span style="flex:1;font-size:17px;font-weight:600;letter-spacing:-.01em">Comment ça marche</span><button type="button" class="btn gho" aria-label="Fermer" style="width:44px;height:44px;padding:0;border-radius:12px;color:var(--fg3)">{{ icX }}</button></div>
+        <div style="display:flex;flex-direction:column;gap:14px;padding:4px 20px 16px">
+          <sc-for list="{{ stepsA }}" as="s" hint-placeholder-count="3">
+          <div style="display:flex;gap:12px;align-items:flex-start"><span class="mono" style="flex-shrink:0;display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--prbg);color:var(--prt);font-size:13px;font-weight:600">{{ s.n }}</span><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">{{ s.t }}</span><span style="font-size:14px;line-height:1.45;color:var(--fg3);text-wrap:pretty">{{ s.d }}</span></div></div>
+          </sc-for>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:9px;margin:0 16px;padding:14px 16px;border-radius:12px;background:var(--sf2);border:1px solid var(--hl)">
+          <span class="mlbl" style="font-size:12px">Ce que vous obtenez</span>
+          <sc-for list="{{ getList }}" as="g" hint-placeholder-count="5"><div style="display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.4;color:var(--fg2)"><span style="display:flex;color:var(--fg3);margin-top:1px">{{ g.ic }}</span><span style="text-wrap:pretty">{{ g.t }}</span></div></sc-for>
+        </div>
+        <div style="padding:16px 16px 12px"><button type="button" class="btn h48 ton" style="width:100%">{{ icSparkles }}Essayer avec un exemple</button></div>
+      </div>
+      </sc-if>
+
+      <!-- réglages mobile -->
+      <sc-if value="{{ m.set }}" hint-placeholder-val="{{ false }}">
+      <div style="flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:8px;padding:4px 16px 16px">
+        <sc-for list="{{ mSettings }}" as="g" hint-placeholder-count="4">
+        <span class="mlbl" style="margin:8px 0 0 4px">{{ g.h }}</span>
+        <div style="display:flex;flex-direction:column;border:1px solid var(--hl);border-radius:12px;background:var(--sf);overflow:hidden">
+          <sc-for list="{{ g.rows }}" as="r" hint-placeholder-count="3">
+          <div style="display:flex;align-items:center;gap:12px;min-height:52px;padding:0 12px 0 16px;border-top:{{ r.bt }}">
+            <span style="flex:1;font-size:15px">{{ r.k }}</span>
+            <sc-if value="{{ r.v }}" hint-placeholder-val="{{ true }}"><span style="font-size:14px;color:var(--fg3)">{{ r.v }}</span></sc-if>
+            <sc-if value="{{ r.sw }}" hint-placeholder-val="{{ false }}"><span role="switch" aria-checked="true" style="position:relative;width:51px;height:31px;border-radius:16px;background:var(--pr)"><span style="position:absolute;right:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#ffffff;box-shadow:0 2px 4px rgba(0,0,0,.2)"></span></span></sc-if>
+            <sc-if value="{{ r.act }}" hint-placeholder-val="{{ false }}"><span style="font-size:15px;font-weight:500;color:var(--prt)">{{ r.act }}</span></sc-if>
+            <sc-if value="{{ r.chev }}" hint-placeholder-val="{{ true }}"><span style="display:flex;color:var(--fg3)">{{ icChevRight }}</span></sc-if>
+          </div>
+          </sc-for>
+        </div>
+        </sc-for>
+        <div style="display:flex;align-items:flex-start;gap:8px;margin-top:6px;font-size:13px;line-height:1.45;color:var(--fg3)"><span style="display:flex;margin-top:1px">{{ icInfo }}</span><span style="text-wrap:pretty">Vos réglages et Mes designs restent dans ce navigateur. Les images ne sont gardées que le temps de la visite.</span></div>
+      </div>
+      </sc-if>
+
+      <!-- chargement mobile -->
+      <sc-if value="{{ m.loader }}" hint-placeholder-val="{{ false }}">
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:0 32px">
+        {{ logo56 }}
+        <span style="font-size:22px;font-weight:600;letter-spacing:-.02em">proxyforge</span>
+        <span style="font-size:14px;color:var(--fg3);line-height:1.5;text-wrap:pretty">Préparation de l'atelier… La première visite prend quelques secondes.</span>
+        <div style="width:160px;height:3px;border-radius:2px;background:var(--hl);overflow:hidden;margin-top:6px"><div style="width:40%;height:100%;border-radius:2px;background:var(--pr);animation:pf-indet 1.4s ease-in-out infinite"></div></div>
+      </div>
+      </sc-if>
+
+      <!-- barre Safari -->
+      <div style="flex-shrink:0;height:84px;box-sizing:border-box;padding:10px 16px 0;background:var(--chrome);border-top:1px solid var(--hl);display:flex;flex-direction:column;align-items:center;gap:10px">
+        <div style="display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:40px;border-radius:12px;background:var(--sf);color:var(--fg2);font-size:14px;box-shadow:0 1px 3px rgba(25,30,37,.12)"><span style="display:flex;color:var(--fg3)">{{ icLock }}</span>mateoth.github.io</div>
+        <span style="width:134px;height:5px;border-radius:3px;background:var(--fg1);opacity:.85"></span>
+      </div>
+    </div>
+  </div>
+  </sc-for>
+  </div>
+  </sc-if>
+</div>
+</sc-for>
+
+<!-- ═══ 7 · Code de l'écran de chargement ═══ -->
+<div style="display:flex;flex-direction:column;gap:10px;max-width:1300px">
+  <div style="display:flex;align-items:center;gap:10px"><span class="mono" style="font-size:12px;font-weight:500;background:#303441;color:#fff;border-radius:4px;padding:2px 7px">7</span><span style="font-size:16px;font-weight:600">Écran de chargement — à coller dans web/index.html</span></div>
+  <div class="note" style="font-size:13.5px;max-width:980px">Même écran pour A et B. HTML et CSS seuls, sans JavaScript ni image ni police externe : le logo est un SVG en ligne, la police est celle du système (Inter n'est pas encore chargée à ce moment-là), le thème suit <span class="mono">prefers-color-scheme</span> et la barre s'arrête avec <span class="mono">prefers-reduced-motion</span>. Flutter remplace le contenu de <span class="mono">body</span> dès que l'app démarre.</div>
+  <div class="mono" style="white-space:pre;font-size:12px;line-height:1.55;color:#303441;background:#ffffff;border:1px solid #c5cddd;border-radius:8px;padding:16px 18px;max-width:1100px;overflow:hidden">{{ loaderCode }}</div>
+</div>
+
+<!-- ═══ 8 · Composants ═══ -->
+<div id="composants" style="display:flex;flex-direction:column;gap:20px">
+  <div style="display:flex;align-items:center;gap:10px"><span class="mono" style="font-size:12px;font-weight:500;background:#303441;color:#fff;border-radius:4px;padding:2px 7px">8</span><span style="font-size:20px;font-weight:700;letter-spacing:-.02em">Composants</span></div>
+  <div style="display:flex;gap:40px;align-items:flex-start">
+  <sc-for list="{{ themes }}" as="t" hint-placeholder-count="2">
+  <div data-theme="{{ t.id }}" style="width:1000px;box-sizing:border-box;padding:28px;border-radius:12px;border:1px solid var(--frame);background:var(--bg);color:var(--fg1);font-size:14px;line-height:1.4;display:flex;flex-direction:column;gap:28px">
+    <div style="font-size:13px;color:var(--fg3)">{{ t.name }}</div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <span class="lbl">Bouton « Essayer avec un exemple »</span>
+      <div style="display:flex;gap:28px;align-items:flex-end;flex-wrap:wrap">
+        <div style="display:flex;flex-direction:column;gap:8px"><button type="button" class="btn h36 ton">{{ icSparkles }}Essayer avec un exemple</button><span style="font-size:12px;color:var(--fg3)">Tonal, repos</span></div>
+        <div style="display:flex;flex-direction:column;gap:8px"><button type="button" class="btn h36 ton" style="box-shadow:inset 0 0 0 1px var(--pr)">{{ icSparkles }}Essayer avec un exemple</button><span style="font-size:12px;color:var(--fg3)">Survol</span></div>
+        <div style="display:flex;flex-direction:column;gap:8px"><button type="button" class="btn h36 ton" style="box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--pr)">{{ icSparkles }}Essayer avec un exemple</button><span style="font-size:12px;color:var(--fg3)">Focus clavier</span></div>
+        <div style="display:flex;flex-direction:column;gap:8px"><button type="button" class="btn h44 ton" style="width:300px">{{ icSparkles }}Essayer avec un exemple</button><span style="font-size:12px;color:var(--fg3)">Mobile · h 44 pleine largeur</span></div>
+      </div>
+      <div class="note" style="color:var(--fg3)">N'apparaît que si le champ est vide. Un clic remplit le champ avec l'exemple et affiche le bandeau « Exemple chargé » avec « Effacer » ; ⌘Z / Ctrl+Z annule aussi.</div>
+    </div>
+    <div style="display:flex;gap:24px;align-items:flex-start">
+      <div style="flex:1;display:flex;flex-direction:column;gap:12px">
+        <span class="lbl">Comment ça marche — bandeau ordinateur</span>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <sc-for list="{{ stepsA }}" as="s" hint-placeholder-count="3">
+          <div style="display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:12px;background:var(--sf);border:1px solid var(--hl)"><span class="mono" style="flex-shrink:0;display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--prbg);color:var(--prt);font-size:13px;font-weight:600">{{ s.n }}</span><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:600">{{ s.t }}</span><span style="font-size:13px;line-height:1.45;color:var(--fg3)">{{ s.d }}</span></div></div>
+          </sc-for>
+        </div>
+      </div>
+      <div style="width:330px;display:flex;flex-direction:column;gap:12px">
+        <span class="lbl">Ce que vous obtenez — encart (feuille mobile)</span>
+        <div style="display:flex;flex-direction:column;gap:10px;padding:16px;border:1px solid var(--hl);border-radius:8px;background:var(--sf2)">
+          <sc-for list="{{ getList }}" as="g" hint-placeholder-count="5"><div style="display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.45;color:var(--fg2)"><span style="display:flex;color:var(--fg3);margin-top:1px">{{ g.ic }}</span><span>{{ g.t }}</span></div></sc-for>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <span class="lbl">Pied avec la mention</span>
+      <div style="display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:1px solid var(--hl);border-bottom:1px solid var(--hl);font-size:12px;line-height:1.45;color:var(--fg3)"><span style="display:flex">{{ icShield }}</span><span>{{ mention }}</span></div>
+      <div style="display:flex;align-items:flex-start;gap:8px;max-width:358px;font-size:12px;line-height:1.45;color:var(--fg3)"><span style="display:flex;margin-top:1px">{{ icShield }}</span><span>{{ mentionShort }}</span></div>
+      <div class="note" style="color:var(--fg3)">Texte en --fg3 sur --bg (contraste ≥ 4,5:1 dans les deux thèmes). Toujours en pied, jamais en bandeau ni en fenêtre à fermer.</div>
+    </div>
+    <div style="display:flex;gap:28px;align-items:flex-end;flex-wrap:wrap">
+      <div style="display:flex;flex-direction:column;gap:8px"><span class="lbl">Carte de vitrine</span><div style="display:flex;gap:10px"><div class="card" style="width:90px;height:126px;border-radius:6px"><div class="ph">Kambal</div><div class="bgl" style="background-image:{{ kambalBg }}"></div></div><div class="card" style="width:90px;height:126px;border-radius:6px"><div class="ph"><span style="font-weight:500;color:var(--fg2)">Sol Ring</span><span class="mono" style="font-size:9px">C21 263</span></div></div></div><span style="font-size:12px;color:var(--fg3);max-width:200px">Image Scryfall ; tant qu'elle n'est pas là, un fond dessiné avec le nom.</span></div>
+      <div style="display:flex;flex-direction:column;gap:8px"><span class="lbl">Bandeau « exemple chargé »</span><div style="display:flex;align-items:center;gap:10px;width:460px;padding:6px 6px 6px 14px;border-radius:8px;background:var(--prbg);font-size:13px"><span style="display:flex;color:var(--prt)">{{ icSparkles }}</span><span style="flex:1">Exemple chargé — remplacez-le par votre decklist quand vous voulez.</span><button type="button" class="btn h32 gho" style="color:var(--prt)">Effacer</button></div></div>
+      <div style="display:flex;flex-direction:column;gap:8px"><span class="lbl">Fond d'accroche --hero</span><div style="position:relative;width:220px;height:96px;border-radius:12px;overflow:hidden;background:var(--hero)"><div style="position:absolute;left:0;right:0;bottom:0;height:40px;background:linear-gradient(to bottom,rgba(0,0,0,0),var(--bg))"></div><span style="position:absolute;left:14px;top:12px;font-size:14px;font-weight:600">--hero</span></div><span style="font-size:12px;color:var(--fg3);max-width:220px">Sur mobile : pleine largeur, sans bord ni ombre, fondu vers --bg — un décor, pas une carte.</span></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <span class="lbl">Decklist exportée — même format que celle collée</span>
+      <div style="display:flex;gap:16px;align-items:stretch">
+        <div style="flex:1;display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;color:var(--fg3)">Collée</span><div class="mono" style="flex:1;white-space:pre;font-size:12.5px;line-height:1.6;padding:10px 12px;border:1px solid var(--hl);border-radius:8px;background:var(--sf);color:var(--fg2)">{{ fmtBefore }}</div></div>
+        <div style="flex:1;display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;color:var(--fg3)">Copiée après l'Aperçu</span><div class="mono" style="flex:1;white-space:pre;font-size:12.5px;line-height:1.6;padding:10px 12px;border:1px solid var(--pr);border-radius:8px;background:var(--sf);color:var(--fg2)">{{ fmtAfter }}</div></div>
+        <div style="width:300px;display:flex;flex-direction:column;gap:8px;font-size:12.5px;line-height:1.5;color:var(--fg3)">
+          <span><strong style="color:var(--fg1);font-weight:600">Impression changée</strong> : SET et numéro remplacés, quantité et nom gardés.</span>
+          <span><strong style="color:var(--fg1);font-weight:600">Carte répartie</strong> : une ligne par impression, quantités additionnées à l'identique.</span>
+          <span><strong style="color:var(--fg1);font-weight:600">Langue</strong> : notée comme à l'import (ici <span class="mono">[fr]</span>).</span>
+          <span><strong style="color:var(--fg1);font-weight:600">Design perso</strong> : la ligne garde l'impression officielle ; le design reste dans Mes designs.</span>
+          <span><strong style="color:var(--fg1);font-weight:600">Lignes non reconnues, commentaires, sections</strong> (Deck, Sideboard) : recopiés tels quels, à leur place.</span>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <span class="lbl">Libellés</span>
+      <div style="display:grid;grid-template-columns:220px 1fr;border:1px solid var(--hl);border-radius:8px;overflow:hidden;background:var(--sf)">
+        <sc-for list="{{ copy }}" as="c" hint-placeholder-count="10"><div style="padding:8px 12px;border-top:1px solid var(--hl);font-size:12.5px;color:var(--fg3)">{{ c.k }}</div><div style="padding:8px 12px;border-top:1px solid var(--hl);font-size:13px">{{ c.v }}</div></sc-for>
+      </div>
+    </div>
+  </div>
+  </sc-for>
+  </div>
+</div>
+
+<!-- ═══ Note ═══ -->
+<div id="note" style="display:flex;flex-direction:column;gap:14px;max-width:1000px;padding:28px;background:#ffffff;border:1px solid #c5cddd;border-radius:12px">
+  <div style="font-size:20px;font-weight:700;letter-spacing:-.02em">Direction A — ce qui a changé</div>
+  <div style="font-size:14px;line-height:1.6;text-wrap:pretty"><strong>Accroche mobile.</strong> L'ancien bandeau était une carte arrondie, cadrée et ombrée : sur téléphone, c'est exactement la forme d'un élément à toucher, et il ne menait nulle part. Il devient un décor de tête de page : le fond --hero part de l'en-tête de l'app, couvre toute la largeur, sans bord ni ombre, et se fond dans --bg avant le champ ; les trois cartes débordent du bord droit, en <span class="mono" style="font-size:13px">aria-hidden</span> et sans interaction. L'accroche est un titre (h1), pas un bouton.</div>
+  <div style="font-size:14px;line-height:1.6;text-wrap:pretty"><strong>L'explication a un vrai point d'entrée.</strong> Ce que le bandeau semblait promettre existe maintenant : la ligne « Comment ça marche › » (même gabarit que Sortie / Recto-verso / Jetons, donc lisiblement cliquable) ouvre une feuille avec les trois étapes, « Ce que vous obtenez » et « Essayer avec un exemple ». Sur ordinateur, ces trois étapes restent visibles sous le champ.</div>
+  <div style="font-size:14px;line-height:1.6;text-wrap:pretty"><strong>Pourquoi A.</strong> La planche A4 avec ses repères de coupe et l'éventail de vraies cartes Scryfall montrent ce qu'on obtient au lieu de le dire ; après collage, la vitrine devient « Vos cartes » au lieu de disparaître. Le champ reste entier au-dessus de la ligne de flottaison à 1280, à 720 px et sur téléphone.</div>
+  <div style="font-size:12.5px;line-height:1.55;color:#57617a;padding-top:10px;border-top:1px solid #e1e7f2;text-wrap:pretty"><strong style="color:#303441">Toujours à trancher :</strong> la sortie ZIP (pour Proxxied) est-elle proposée sur le web, en téléchargement ? Et « Couleur d'impression » (onglet Rendu) ? Aucun des deux n'est dessiné. · Images servies par Scryfall (<span class="mono">version=normal</span>) ; si Scryfall ne répond pas dans ce canevas, une copie locale prend le relais pour les cartes déjà présentes dans le projet, sinon la case dessinée affiche le nom. · Polices Inter et JetBrains Mono : à embarquer avec l'app sur le site, pas via Google Fonts.</div>
+</div>
+
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{}'>
+class Component extends DCLogic {
+  icon(name, size, sw) {
+    const P = {
+      gear: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+      fileUp: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M12 12v6"/><path d="m15 15-3-3-3 3"/>',
+      fileText: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+      file: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/>',
+      grid: '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',
+      layers: '<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/>',
+      hammer: '<path d="m15 12-8.373 8.373a1 1 0 1 1-3-3L12 9"/><path d="m18 15 4-4"/><path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172V7l-2.26-2.26a6 6 0 0 0-4.202-1.756L9 2.96l.92.82A6.18 6.18 0 0 1 12 8.4V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5"/>',
+      check: '<path d="M20 6 9 17l-5-5"/>',
+      checkCircle: '<path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/>',
+      circle: '<circle cx="12" cy="12" r="10"/>',
+      loader: '<path d="M21 12a9 9 0 1 1-6.219-8.56"/>',
+      sparkles: '<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>',
+      download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+      external: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+      printer: '<path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/>',
+      info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+      lock: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+      clipboard: '<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',
+      coins: '<circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/>',
+      scissors: '<circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12"/><path d="M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/>',
+      x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+      chevDown: '<path d="m6 9 6 6 6-6"/>',
+      chevRight: '<path d="m9 18 6-6-6-6"/>',
+      chevLeft: '<path d="m15 18-6-6 6-6"/>',
+      alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+      trash: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
+      shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
+      target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+      copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+      share: '<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" x2="12" y1="2" y2="15"/>',
+      languages: '<path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/>'
+    };
+    return React.createElement('svg', { 'aria-hidden': 'true', width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: sw || 1.6, strokeLinecap: 'round', strokeLinejoin: 'round', style: { flexShrink: 0, display: 'block' }, dangerouslySetInnerHTML: { __html: P[name] } });
+  }
+  logo(size, inner) {
+    return React.createElement('svg', { 'aria-hidden': 'true', viewBox: '0 0 64 64', width: size, height: size, style: { display: 'block', flexShrink: 0 },
+      dangerouslySetInnerHTML: { __html: '<rect x="6" y="5" width="52" height="54" rx="10" fill="var(--pr)"></rect><g fill="' + (inner || 'var(--bg)') + '"><rect x="14" y="12.5" width="9" height="12" rx="1"></rect><rect x="27.5" y="12.5" width="9" height="12" rx="1"></rect><rect x="41" y="12.5" width="9" height="12" rx="1"></rect><rect x="14" y="26" width="9" height="12" rx="1"></rect><rect x="41" y="26" width="9" height="12" rx="1"></rect><rect x="14" y="39.5" width="9" height="12" rx="1"></rect><rect x="27.5" y="39.5" width="9" height="12" rx="1"></rect><rect x="41" y="39.5" width="9" height="12" rx="1"></rect></g>' } });
+  }
+
+  renderVals() {
+    // ── Images : Scryfall, copie locale du projet en secours ──
+    const LOCAL = ['otj_211','otj_195','2ed_162','clb_758','c21_336','sta_42','cmm_641','cmr_136','cmr_319','cmr_297','cmr_41','khm_114','m21_127','iko_9','war_204','rna_185','war_94'];
+    const img = (set, num, o) => {
+      o = o || {};
+      const L = [`url(https://api.scryfall.com/cards/${set}/${num}?format=image&version=${o.v || 'normal'}${o.back ? '&face=back' : ''})`];
+      const k = `${set}_${num}`;
+      if (!o.back && LOCAL.indexOf(k) >= 0) L.push(`url(./agrandir-img/${k}.jpg)`);
+      return L.join(', ');
+    };
+    const EX = {
+      kambal: { name: 'Kambal', bg: img('otj', '211') },
+      swords: { name: 'Swords to Plowshares', bg: img('who', '212') },
+      tolvada: { name: 'Invasion of Tolvada', bg: img('mom', '241') },
+      skyclave: { name: 'Skyclave Apparition', bg: img('znr', '39') },
+      sol: { name: 'Sol Ring', bg: img('c21', '263') },
+      signet: { name: 'Arcane Signet', bg: img('c20', '237') },
+      plains: { name: 'Plains', bg: img('otj', '272') },
+      swamp: { name: 'Swamp', bg: img('otj', '274') }
+    };
+    const sheetCards = ['kambal','swords','tolvada','skyclave','sol','signet','plains','plains','swamp'].map(k => EX[k]);
+    // repères de coupe de la planche (236 × 334, grille 212 × 297 à 12 / 18)
+    const cropMarks = [];
+    [12, 12 + 212 / 3, 12 + 424 / 3, 224].forEach(x => { cropMarks.push({ l: (x - .5) + 'px', t: '6px', w: '1px', h: '9px' }); cropMarks.push({ l: (x - .5) + 'px', t: '318px', w: '1px', h: '9px' }); });
+    [18, 117, 216, 315].forEach(y => { cropMarks.push({ l: '1px', t: (y - .5) + 'px', w: '8px', h: '1px' }); cropMarks.push({ l: '227px', t: (y - .5) + 'px', w: '8px', h: '1px' }); });
+    const fan = [
+      { name: 'Skyclave Apparition', bg: EX.skyclave.bg, l: '214px', t: '128px', r: '-15deg' },
+      { name: 'Swords to Plowshares', bg: EX.swords.bg, l: '262px', t: '106px', r: '-5deg' },
+      { name: 'Kambal', bg: EX.kambal.bg, l: '318px', t: '100px', r: '5deg' }
+    ];
+    const miniFan = [
+      { name: 'Swords', bg: EX.swords.bg, l: '246px', t: '58px', r: '-14deg' },
+      { name: 'Kambal', bg: EX.kambal.bg, l: '290px', t: '40px', r: '-2deg' },
+      { name: 'Tolvada', bg: EX.tolvada.bg, l: '334px', t: '58px', r: '11deg' }
+    ];
+
+    // ── Textes de decklist ──
+    const PLACEHOLDER_A = '1 Kambal, Profiteering Mayor (OTJ) 211\n4 Lightning Bolt (2ED) 162\n…\n\nUne carte par ligne : quantité, nom, (SET) et numéro.';
+    const PLACEHOLDER_B = 'Collez votre decklist ici, une carte par ligne :\n\n1 Kambal, Profiteering Mayor (OTJ) 211\n4 Lightning Bolt (2ED) 162\n…';
+    const PLACEHOLDER_M = '1 Kambal, Profiteering Mayor (OTJ) 211\n4 Lightning Bolt (2ED) 162\n…';
+    const DECK = '1 Kambal, Profiteering Mayor (OTJ) 211\n1 Baron Bertram Graywater (OTJ) 195\n4 Lightning Bolt (2ED) 162\n1 Slaughter Specialist (PMID) 122p\n1 Hunted Horror (CLB) 758\n2 Adrix et Nev, jumemages (C21) 336\n1 Sol Ring (C21) 263\n1 Arcane Signet (C20) 237';
+    const EXAMPLE = '1 Kambal, Profiteering Mayor (OTJ) 211\n1 Swords to Plowshares (WHO) 212\n1 Invasion of Tolvada (MOM) 241\n1 Skyclave Apparition (ZNR) 39\n1 Sol Ring (C21) 263\n1 Arcane Signet (C20) 237\n11 Plains (OTJ) 272\n8 Swamp (OTJ) 274';
+    const mosaicDeck = [
+      { name: 'Kambal', bg: img('otj', '211'), ready: true, loading: false, qty: false },
+      { name: 'Baron Bertram Graywater', bg: img('otj', '195'), ready: true, loading: false, qty: false },
+      { name: 'Lightning Bolt', bg: img('2ed', '162'), ready: true, loading: false, qty: '×4' },
+      { name: 'Slaughter Specialist', bg: img('pmid', '122p'), ready: true, loading: false, qty: false },
+      { name: 'Hunted Horror', bg: img('clb', '758'), ready: true, loading: false, qty: false },
+      { name: 'Adrix et Nev', bg: img('c21', '336'), ready: true, loading: false, qty: '×2' },
+      { name: 'Sol Ring', bg: 'none', ready: false, loading: true, qty: false },
+      { name: 'Arcane Signet', bg: 'none', ready: false, loading: true, qty: false }
+    ];
+    const mosaicEx = [
+      Object.assign({}, EX.kambal, { ready: true, loading: false, qty: false }), Object.assign({}, EX.swords, { ready: true, loading: false, qty: false }),
+      Object.assign({}, EX.tolvada, { ready: true, loading: false, qty: false }), Object.assign({}, EX.skyclave, { ready: true, loading: false, qty: false }),
+      Object.assign({}, EX.sol, { ready: true, loading: false, qty: false }), Object.assign({}, EX.signet, { ready: true, loading: false, qty: false }),
+      Object.assign({}, EX.plains, { ready: true, loading: false, qty: '×11' }), Object.assign({}, EX.swamp, { ready: true, loading: false, qty: '×8' })
+    ];
+
+    // ── Fabrique de planches ──
+    const D = { navA: false, navHow: false, homeA: false, run: false, done: false, loader: false, settings: false, foot: false,
+      heroOpen: true, heroClosed: false, empty: true, filled: false, exStrip: false, showcase: true, yourCards: false, stepsBig: true, stepsSmall: false,
+      taBd: 'var(--bd)', taSh: 'none', taFg: 'var(--fg3)', apCls: 'secdis', foCls: 'dis', countLine: '', readyLine: '', cardsMeta: '', mosaic: [], summary: [],
+      rvSeg: [], scrollHint: false, apercu: false, menu: false, snack: false, copyRing: 'none', chevBg: 'var(--prbg)', diff: false, noDiff: true, countShow: false, thumbH: '0px', hasRem: false, remT: '' };
+    const rv = (sel) => ['Désactivé', 'Bord court', 'Bord long'].map((t, i) => ({ t, on: i === sel, cls: i === sel ? 'on' : '' }));
+    const desk = (tag, theme, title, newT, remT, o) => {
+      const w = (o && o.w) || 1280;
+      if (o && o.filled && o.countShow === undefined) o.countShow = !o.diff;
+      const b = Object.assign({}, D, {
+        id: 'w-' + tag.replace(/[^a-z0-9]/gi, '-') + '-' + theme, tag, theme, title, newT, hasNew: !!newT, remT: remT || '', hasRem: !!remT,
+        vw: w + 'px', frameW: (w + 2) + 'px', urlW: w > 900 ? '420px' : '340px', padX: w > 900 ? '40px' : '28px',
+        h1: w > 900 ? '38px' : '32px', heroPad: '16px', cardTop: '22px', taH: '196px', rvSeg: rv(0)
+      }, o || {});
+      if (b.scrollHint) b.thumbH = '440px';
+      return b;
+    };
+    const filledA = (deckText, count, extra) => Object.assign({ heroOpen: false, heroClosed: true, empty: false, filled: true, deckText, countLine: count,
+      taBd: 'var(--pr)', taSh: '0 0 0 1px var(--pr)', taFg: 'var(--fg2)', apCls: 'sec', foCls: 'pri', showcase: false, yourCards: true, stepsBig: false, stepsSmall: true, cardTop: '14px', taH: '230px', navHow: false }, extra || {});
+    const pair = (fn) => ['light', 'dark'].map(fn);
+
+    // ════ Direction A ════
+    const aEmpty = (w) => ({ navA: true, navHow: true, homeA: true, foot: true, deckText: PLACEHOLDER_A, w, scrollHint: w < 900 });
+    const A_desk = [
+      pair(th => desk('A1 · 1280', th, 'Accueil, ordinateur, première visite — 1280 × 800', 'accroche, champ decklist au centre avec « Essayer avec un exemple », trois garanties, vitrine (planche A4 avec repères de coupe + éventail de cartes Scryfall, MOM 241 qui se retourne), « Comment ça marche » en trois étapes, pied avec la mention.', 'rangée Échelle ×2/×3/×4 · Modèle, zone de dépôt séparée (fondue dans l’en-tête du champ : « ou déposez un .txt »).', aEmpty(1280))),
+      pair(th => desk('A1 · 720', th, 'Même accueil à 720 × 800 (seuil ordinateur)', 'les deux colonnes passent l’une sous l’autre : le champ reste entier au-dessus de la ligne de flottaison, la vitrine et les étapes viennent au défilement.', '', aEmpty(720))),
+      pair(th => desk('A3', th, 'Decklist collée — état « prêt »', 'l’accroche se replie en « Votre decklist · prête » ; la vitrine devient « Vos cartes » (vos propres cartes, chargées depuis Scryfall au fil de l’eau) ; les trois étapes deviennent un fil d’étapes compact. Aperçu des cartes et Forger actifs.', '', Object.assign(aEmpty(1280), filledA(DECK, '68 lignes, 71 cartes reconnues', { readyLine: 'prête — choisissez les impressions ou forgez directement', cardsMeta: '71 cartes · 8 pages A4', mosaic: mosaicDeck })))),
+      pair(th => desk('A4', th, 'Exemple chargé — après « Essayer avec un exemple »', 'bandeau « Exemple chargé » avec « Effacer » ; la vitrine montre les cartes de l’exemple. Tout le reste est l’état « prêt ».', '', Object.assign(aEmpty(1280), filledA(EXAMPLE, '8 lignes, 25 cartes reconnues', { exStrip: true, readyLine: 'exemple — prêt à essayer', cardsMeta: '25 cartes · 3 pages A4', mosaic: mosaicEx }))))
+    ];
+    // ════ Flux commun ════
+    const F_desk = [
+      pair(th => desk('5 · ordinateur', th, 'Réglages, web — panneau', 'groupe « Ce navigateur » (cache le temps de la visite + « Vider le cache », réglages gardés dans le navigateur), Planche de calibrage en groupe à part.', 'onglets Deck · Rendu · Installation (un seul panneau suffit), section Upscale, Dossier de sortie, Upscayl, chemin du cache, format de la face arrière (suffixe pour Proxxied).', Object.assign(aEmpty(1280), filledA(DECK, '68 lignes, 71 cartes reconnues', { readyLine: 'prête — choisissez les impressions ou forgez directement', cardsMeta: '71 cartes · 8 pages A4', mosaic: mosaicDeck, settings: true })))),
+      pair(th => desk('6 · En cours', th, 'En cours, web', 'rappel « gardez cet onglet ouvert » (la forge se fait dans le navigateur).', 'étape Upscale, puce « ×2 · upscayl » de l’en-tête.', { navA: true, run: true })),
+      pair(th => desk('6 · Terminé', th, 'Terminé, web', '« Télécharger » (principal) et « Ouvrir le PDF » (nouvel onglet), aperçu des pages, rappel d’impression : 100 %, bord court, planche de calibrage.', 'chemin du fichier, « Afficher dans le Finder », puce « ×2 · PDF », avertissement « Upscale ignoré ».', { navA: true, done: true })),
+      pair(th => desk('7 · ordinateur', th, 'Écran de chargement (HTML/CSS pur)', 'logo, nom, une phrase, barre indéterminée ; suit le thème du système.', '', { loader: true }))
+    ];
+
+    // ════ Téléphones ════
+    const MD = { appHead: true, setHead: false, home: true, set: false, loader: false, heroA: false, exStrip: false, filled: false, empty: true,
+      tryA: false, thumbs: false, howRow: false, howSheet: false, apercu: false, snack: false, snackB: '0px', diff: false, noDiff: true, taH: '150px', taBd: 'var(--bd)', taSh: 'none', taFg: 'var(--fg3)', deckText: PLACEHOLDER_M, countLine: '', cardsMeta: '', mosaic: [], hasRem: false, remT: '' };
+    const phone = (tag, theme, title, newT, remT, o) => Object.assign({}, MD, { id: 'm-' + tag.replace(/[^a-z0-9]/gi, '-') + '-' + theme, tag, theme, title, newT, hasNew: !!newT, remT: remT || '', hasRem: !!remT }, o || {});
+    const mFilled = (deckText, count, extra) => Object.assign({ heroA: false, filled: true, empty: false, deckText, countLine: count, taBd: 'var(--pr)', taSh: 'inset 0 0 0 1px var(--pr)', taFg: 'var(--fg2)', tryA: false, taH: '190px' }, extra || {});
+    const A_ph = [
+      ...pair(th => phone('A2', th, 'Accueil, téléphone, première visite — 390 × 844', 'accroche en tête de page, sans cadre : le fond --hero part de l’en-tête et se fond dans la page, les cartes débordent du bord — un décor, pas un bouton. « Essayer avec un exemple » sous le champ, ligne « Comment ça marche › », mention en bas.', 'note « l’upscale ×2 à ×4 se fait sur proxyforge Desktop » ; bandeau d’accroche cadré (il avait l’air cliquable).', { heroA: true, tryA: true, howRow: true })),
+      ...pair(th => phone('A2b', th, 'Comment ça marche — feuille', 'ouverte depuis la ligne « Comment ça marche › » : les trois étapes, « Ce que vous obtenez », « Essayer avec un exemple ». Balayer vers le bas ou ✕ pour fermer.', '', { heroA: true, tryA: true, howRow: true, howSheet: true })),
+      ...pair(th => phone('A3 · tél.', th, 'Decklist collée', 'l’accroche disparaît ; « Vos cartes » en bande de vignettes ; Aperçu des cartes et Forger actifs.', '', mFilled(DECK, '68 lignes, 71 cartes reconnues', { thumbs: true, cardsMeta: '71 cartes', mosaic: mosaicDeck.slice(0, 5) }))),
+      ...pair(th => phone('A4 · tél.', th, 'Exemple chargé', 'bandeau « Exemple chargé » + « Effacer » (cible 44 px).', '', mFilled(EXAMPLE, '8 lignes, 25 cartes reconnues', { exStrip: true, thumbs: true, cardsMeta: '25 cartes', mosaic: mosaicEx.slice(0, 5), taH: '150px' })))
+    ];
+    const F_ph = [
+      ...pair(th => phone('5 · tél.', th, 'Réglages, web — écran mobile', 'groupe « Ce navigateur » avec « Vider le cache ».', 'onglet Installation, « Enregistrer les PDF dans », chemin du cache, section Upscale.', { home: false, appHead: false, setHead: true, set: true })),
+      ...pair(th => phone('7 · tél.', th, 'Écran de chargement', 'même écran qu’à l’ordinateur, centré.', '', { home: false, appHead: false, loader: true }))
+    ];
+
+    // ════ Récupérer la decklist mise à jour ════
+    const tl = (name, set, num, o) => Object.assign({ name, code: `${set.toUpperCase()} ${num}`, bg: img(set, num), size: 'cover', pos: 'center', qty: false, mod: false, perso: false }, o || {});
+    const persoBg = 'url(./agrandir-img/otj_211_png.png)';
+    const apTiles = [
+      tl('Kambal, Profiteering Mayor', 'otj', '211'), tl('Baron Bertram Graywater', 'otj', '195'), tl('Lightning Bolt', 'sta', '42', { qty: '×4', mod: true }),
+      tl('Slaughter Specialist', 'pmid', '122p'), tl('Hunted Horror', 'clb', '758', { bg: persoBg, size: '330%', pos: '52% 22%', perso: true, mod: true }),
+      tl('Adrix et Nev, jumemages', 'c21', '336', { qty: '×2' }), tl('Sol Ring', 'cmr', '319', { mod: true }), tl('Arcane Signet', 'cmr', '297'),
+      tl('Nadier\u2019s Nightblade', 'cmm', '641', { mod: true }), tl('Swords to Plowshares', 'cmr', '41'), tl('Valki, God of Lies', 'khm', '114'),
+      tl('Vito, Thorn of the Dusk Rose', 'm21', '127'), tl('Bastion of Remembrance', 'iko', '9'), tl('Mayhem Devil', 'war', '204'),
+      tl('Judith, the Scourge Diva', 'rna', '185'), tl('Kaya\u2019s Ghostform', 'war', '94')
+    ];
+    const apTilesM = [apTiles[0], apTiles[2], apTiles[4], apTiles[6]];
+    const MODL = { bar: 'var(--pr)', bg: 'var(--prbg)' }, NOL = { bar: 'transparent', bg: 'transparent' };
+    const diffLines = [
+      Object.assign({ t: '1 Kambal, Profiteering Mayor (OTJ) 211', was: false }, NOL),
+      Object.assign({ t: '1 Baron Bertram Graywater (OTJ) 195', was: false }, NOL),
+      Object.assign({ t: '4 Lightning Bolt (STA) 42', was: 'était 2ED 162' }, MODL),
+      Object.assign({ t: '1 Slaughter Specialist (PMID) 122p', was: false }, NOL),
+      Object.assign({ t: '1 Hunted Horror (CLB) 758', was: 'design perso, hors decklist' }, { bar: 'var(--bd)', bg: 'transparent' }),
+      Object.assign({ t: '2 Adrix et Nev, jumemages (C21) 336', was: false }, NOL),
+      Object.assign({ t: '1 Sol Ring (CMR) 319', was: 'était C21 263' }, MODL),
+      Object.assign({ t: '1 Arcane Signet (CMR) 297', was: false }, NOL),
+      Object.assign({ t: '1 Nadier\u2019s Nightblade (CMM) 641', was: 'était CMR 136' }, MODL)
+    ];
+    const mosaicNew = [
+      { name: 'Kambal', bg: img('otj', '211'), ready: true, loading: false, qty: false }, { name: 'Baron', bg: img('otj', '195'), ready: true, loading: false, qty: false },
+      { name: 'Lightning Bolt', bg: img('sta', '42'), ready: true, loading: false, qty: '×4' }, { name: 'Slaughter Specialist', bg: img('pmid', '122p'), ready: true, loading: false, qty: false },
+      { name: 'Hunted Horror', bg: persoBg, ready: true, loading: false, qty: false }, { name: 'Adrix et Nev', bg: img('c21', '336'), ready: true, loading: false, qty: '×2' },
+      { name: 'Sol Ring', bg: img('cmr', '319'), ready: true, loading: false, qty: false }, { name: 'Nadier\u2019s Nightblade', bg: img('cmm', '641'), ready: true, loading: false, qty: false }
+    ];
+    const E_desk = [
+      pair(th => desk('E1', th, 'Aperçu des cartes — « Copier la decklist »', 'dans le pied de l\u2019Aperçu, à côté du compteur de changements : « Copier la decklist » (un clic = presse-papiers) et sa flèche ▾ pour « Télécharger decklist.txt ». Le menu dit franchement ce qui ne voyage pas : le design perso reste dans Mes designs.', '', { navA: true, apercu: true, menu: true, chevBg: 'var(--hl)' })),
+      pair(th => desk('E2', th, 'Après « Copier la decklist »', 'message de confirmation (6 s) qui dit où la coller, avec « Voir les changements » qui ramène à l\u2019accueil, lignes surlignées.', '', { navA: true, apercu: true, snack: true, copyRing: '0 0 0 2px var(--bg),0 0 0 4px var(--pr)' })),
+      pair(th => desk('E3', th, 'Retour à l\u2019accueil — decklist mise à jour', 'le champ affiche la decklist réécrite : lignes changées surlignées avec l\u2019ancienne impression en regard, « 3 impressions changées », « Copier » et « .txt » dans l\u2019en-tête du champ. Plus besoin de tout sélectionner à la main.', '', Object.assign(aEmpty(1280), filledA(DECK, '', { diff: true, noDiff: false, readyLine: 'mise à jour depuis l\u2019Aperçu', cardsMeta: '71 cartes · 3 changées', mosaic: mosaicNew, taH: '212px' }))))
+    ];
+    const E_ph = [
+      ...pair(th => phone('E4', th, 'Aperçu des cartes, mobile', 'barre du bas de l\u2019Aperçu : « Copier la decklist » à côté de « Forger » ; le compteur de changements passe sous le titre.', '', { home: false, appHead: false, apercu: true })),
+      ...pair(th => phone('E5', th, 'Après la copie', 'confirmation « Decklist copiée » avec « Partager… » (feuille de partage du téléphone : Messages, Discord, notes…).', '', { home: false, appHead: false, apercu: true, snack: true, snackB: '166px' })),
+      ...pair(th => phone('E6', th, 'Retour à l\u2019accueil, mobile', 'lignes changées surlignées dans le champ ; « Copier » prend la place de « Coller » comme action principale de l\u2019en-tête.', '', mFilled(DECK, '68 lignes, 71 cartes · 3 impressions changées', { diff: true, noDiff: false, taH: '206px' })))
+    ];
+
+    const sections = [
+      { anchor: 'dir-A', num: '1–4', title: 'Accueil — direction A, engageante', reco: false, pitch: 'Un accueil vivant autour du champ : accroche, vitrine de vraies cartes Scryfall posées sur une planche A4 avec ses repères de coupe, trois étapes, « Essayer avec un exemple ». Animations sobres (la planche qui monte, MOM 241 qui se retourne), coupées par prefers-reduced-motion. Après collage, la vitrine devient « Vos cartes ».', deskRows: A_desk, phones: A_ph, hasPhones: true },
+      { anchor: 'export', num: 'E', title: 'Récupérer la decklist mise à jour', reco: false, pitch: 'Pour ceux qui viennent seulement changer les artworks : coller → Aperçu des cartes → choisir les impressions → « Copier la decklist », sans quitter l\u2019Aperçu. La decklist copiée est celle qu\u2019on a collée, réécrite ligne par ligne avec la nouvelle impression (SET et numéro), dans le même format ; une carte répartie sur plusieurs impressions devient plusieurs lignes. Si on revient à l\u2019accueil, le champ montre ce qui a changé et propose aussi « Copier ».', deskRows: E_desk, phones: E_ph, hasPhones: true },
+      { anchor: 'flux', num: '5–7', title: 'Flux web', reco: false, pitch: 'Réglages, En cours, Terminé et l’écran de chargement gardent leurs écrans actuels, nettoyés de l’upscale et du dossier de sortie, avec l’en-tête de l’accueil.', deskRows: F_desk, phones: F_ph, hasPhones: true }
+    ];
+
+    const mRows = [
+      { ic: this.icon('file', 20), k: 'Sortie', v: 'PDF · A4', bt: 'none' },
+      { ic: this.icon('layers', 20), k: 'Recto-verso', v: 'Désactivé', bt: '1px solid var(--hl)' },
+      { ic: this.icon('coins', 20), k: 'Jetons', v: 'Détection auto', bt: '1px solid var(--hl)' }
+    ];
+    const r = (k, v, o) => Object.assign({ k, v: v || false, sw: false, act: false, chev: true, bt: '1px solid var(--hl)' }, o || {});
+    const mSettings = [
+      { h: 'Impression', rows: [r('Papier', 'A4', { bt: 'none' }), r('Fond perdu', '1 mm'), r('Recto-verso', 'Bord court'), r('Découpe', 'Massicot'), r('Traits aux cartes', false, { sw: true, chev: false }), r('Image du dos', 'Dos officiel')] },
+      { h: 'Cartes', rows: [r('Langue préférée', 'Français', { bt: 'none' })] },
+      { h: 'Calibrage', rows: [r('Planche de calibrage', false, { bt: 'none' })] },
+      { h: 'Ce navigateur', rows: [r('Images Scryfall', '312 Mo', { bt: 'none', chev: false }), r('Vider le cache', false, { act: false, chev: false, v: false, k: 'Vider le cache' })] }
+    ];
+    mSettings[3].rows[1] = { k: '', v: false, sw: false, act: 'Vider le cache', chev: false, bt: '1px solid var(--hl)' };
+
+    const stepsA = [
+      { n: '1', t: 'Collez votre decklist', d: 'Une carte par ligne : quantité, nom, (SET) et numéro. Un fichier .txt marche aussi.' },
+      { n: '2', t: 'Choisissez les impressions', d: 'Toutes les versions Scryfall de chaque carte, en HD, en français si vous voulez — ou vos propres designs.' },
+      { n: '3', t: 'Imprimez et découpez', d: 'Un PDF A4 avec fond perdu et repères de coupe, recto-verso possible. Les jetons sont ajoutés.' }
+    ];
+    const getList = [
+      { ic: this.icon('file', 16), t: 'Un PDF A4, 9 cartes par page, au format réel (63 × 88 mm).' },
+      { ic: this.icon('scissors', 16), t: 'Fond perdu et repères de coupe, pour le massicot ou un plotter (silhouette).' },
+      { ic: this.icon('layers', 16), t: 'Recto-verso possible, avec le dos de carte, retournement par le bord court.' },
+      { ic: this.icon('coins', 16), t: 'Les jetons de la decklist, détectés et ajoutés.' },
+      { ic: this.icon('languages', 16), t: 'Les vraies impressions Scryfall, dans la langue choisie.' }
+    ];
+    const pdfColors = ['#c9a27a', '#e8e1cf', '#7b8fa6', '#b8c7d9', '#a7a19a', '#8a8f7c', '#e3dccb', '#e3dccb', '#5c5f6e'];
+    const pdfPages = [1, 2, 3, 4].map(i => ({ label: i % 2 ? `p. ${i} · recto` : `p. ${i} · verso`,
+      cells: sheetCards.map((c, j) => ({ fill: i % 2 ? pdfColors[j] : '#3a2a1c', bg: i % 2 ? c.bg : 'none' })) }));
+    const runSteps = [
+      { n: '1', t: 'Lecture de la decklist', sub: '68 lignes', ic: this.icon('checkCircle', 20), c: 'var(--ok)', fg: 'var(--fg1)', bar: false, bt: 'none' },
+      { n: '2', t: 'Recherche sur Scryfall', sub: '64 cartes uniques', ic: this.icon('checkCircle', 20), c: 'var(--ok)', fg: 'var(--fg1)', bar: false, bt: '1px solid var(--hl)' },
+      { n: '3', t: 'Téléchargement des images', sub: '41 / 64 images', ic: this.icon('loader', 20), c: 'var(--prt)', fg: 'var(--fg1)', bar: true, bt: '1px solid var(--hl)' },
+      { n: '4', t: 'Construction du PDF', sub: '', ic: this.icon('circle', 20), c: 'var(--bd)', fg: 'var(--fg3)', bar: false, bt: '1px solid var(--hl)' }
+    ];
+    const mention = 'Proxies pour un usage personnel — jouer entre amis, tester un deck —, pas pour la revente. Images et données : Scryfall. Magic: The Gathering est une marque de Wizards of the Coast ; proxyforge n’y est pas affilié.';
+    const mentionShort = 'Usage personnel, pas de revente. Images et données : Scryfall. Magic: The Gathering est une marque de Wizards of the Coast ; proxyforge n’y est pas affilié.';
+    const copy = [
+      { k: 'Accroche (A)', v: 'Vos proxies Magic, prêts à imprimer.' },
+      { k: 'Ligne d’explication', v: 'Collez votre decklist, récupérez un PDF prêt à imprimer et à découper.' },
+      { k: 'Garanties (A)', v: 'Gratuit, rien à installer · Vraies impressions Scryfall en HD, en français si vous voulez · Seul Scryfall est contacté' },
+      { k: 'Mobile · entrée', v: 'Comment ça marche · 3 étapes ›' },
+      { k: 'Étapes', v: '1 Collez votre decklist · 2 Choisissez les impressions · 3 Imprimez et découpez' },
+      { k: 'Exemple', v: 'Essayer avec un exemple → « Exemple chargé — remplacez-le par votre decklist quand vous voulez. » · Effacer' },
+      { k: 'Champ vide', v: 'Une carte par ligne : quantité, nom, (SET) et numéro.' },
+      { k: 'État prêt', v: '68 lignes, 71 cartes reconnues · Votre decklist — prête' },
+      { k: 'Mention', v: mention },
+      { k: 'Chargement', v: 'Préparation de l’atelier… La première visite prend quelques secondes.' },
+      { k: 'En cours', v: 'La forge se fait dans votre navigateur : gardez cet onglet ouvert jusqu’à la fin.' },
+      { k: 'Récupérer la decklist', v: 'Copier la decklist · Télécharger decklist.txt · « Decklist copiée — collez-la dans Moxfield, Archidekt… » · Voir les changements · mobile : Partager…' },
+      { k: 'Rappel d’impression', v: 'Avant d’imprimer : taille réelle, 100 % — décochez « Ajuster à la page ». Recto-verso : retournement par le bord court.' },
+      { k: 'Réglages · navigateur', v: 'Vos réglages et Mes designs restent dans ce navigateur. Rien n’est installé, rien n’est envoyé ailleurs que chez Scryfall.' }
+    ];
+    const loaderCode = [
+      '<body>',
+      '  <div id="pf-boot" role="status" aria-live="polite">',
+      '    <svg viewBox="0 0 64 64" width="56" height="56" aria-hidden="true"><rect x="6" y="5" width="52" height="54" rx="10" fill="#7c5cf0"/><g class="pf-in">…8 rect…</g></svg>',
+      '    <p class="pf-name">proxyforge</p>',
+      '    <p class="pf-msg">Préparation de l’atelier… La première visite prend quelques secondes.</p>',
+      '    <div class="pf-bar"><span></span></div>',
+      '  </div>',
+      '  <style>',
+      '    body{margin:0;background:#f8f9fc;color:#303441;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}',
+      '    #pf-boot{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:0 24px}',
+      '    .pf-in{fill:#f8f9fc} .pf-name{margin:0;font-size:22px;font-weight:600;letter-spacing:-.02em} .pf-msg{margin:0;max-width:360px;color:#57617a}',
+      '    .pf-bar{width:180px;height:3px;border-radius:2px;background:#e1e7f2;overflow:hidden;margin-top:6px}',
+      '    .pf-bar span{display:block;width:40%;height:100%;border-radius:2px;background:#7c5cf0;animation:pf 1.4s ease-in-out infinite}',
+      '    @keyframes pf{from{transform:translateX(-100%)}to{transform:translateX(260%)}}',
+      '    @media (prefers-color-scheme:dark){body{background:#161a2b;color:#f8f9fc}.pf-in{fill:#161a2b}.pf-msg{color:#aeb9cf}.pf-bar{background:#303441}}',
+      '    @media (prefers-reduced-motion:reduce){.pf-bar span{animation:none;width:100%;opacity:.5}}',
+      '  </style>',
+      '  <script src="flutter_bootstrap.js" async></' + 'script>',
+      '</body>'
+    ].join('\n');
+
+    const fmtBefore = 'Deck\n4 Lightning Bolt (2ED) 162\n1 Skyclave Apparition (ZNR) 39\n1 Hunted Horror (CLB) 758\n\nSideboard\n1 Sol Ring (C21) 263';
+    const fmtAfter = 'Deck\n2 Lightning Bolt (STA) 42\n2 Lightning Bolt (2ED) 162\n1 Skyclave Apparition (ZNR) 39 [fr]\n1 Hunted Horror (CLB) 758\n\nSideboard\n1 Sol Ring (CMR) 319';
+    return {
+      fmtBefore, fmtAfter, apTiles, apTilesM, diffLines,
+      sections, sheetCards, cropMarks, fan, miniFan, stepsA, getList, pdfPages, runSteps, mRows, mSettings, mention, mentionShort, copy, loaderCode,
+      tolvadaFront: img('mom', '241'), tolvadaBack: img('mom', '241', { back: true }), kambalBg: img('otj', '211'),
+      themes: [{ id: 'light', name: 'Clair' }, { id: 'dark', name: 'Sombre' }],
+      logo22: this.logo(22, 'var(--sf)'), logo24: this.logo(24), logo24b: this.logo(24), logo56: this.logo(56),
+      icGear: this.icon('gear', 16), icGear20: this.icon('gear', 20), icFileUp: this.icon('fileUp', 16), icFileText: this.icon('fileText', 16), icGrid: this.icon('grid', 16),
+      icHammer: this.icon('hammer', 15), icCheck: this.icon('check', 14), icCheckCircle16: this.icon('checkCircle', 16), icCheckCircle24: this.icon('checkCircle', 24),
+      icSparkles: this.icon('sparkles', 15), icDownload: this.icon('download', 16), icExternal: this.icon('external', 16), icPrinter: this.icon('printer', 16),
+      icInfo: this.icon('info', 15), icLock: this.icon('lock', 12), icClipboard: this.icon('clipboard', 15), icScissors: this.icon('scissors', 13),
+      icX: this.icon('x', 18), icChevDown: this.icon('chevDown', 16), icChevRight: this.icon('chevRight', 18), icChevLeft20: this.icon('chevLeft', 22),
+      icAlert16: this.icon('alert', 16), icTrash: this.icon('trash', 15), icShield: this.icon('shield', 14), icCopy: this.icon('copy', 15), icShare: this.icon('share', 16), icTarget: this.icon('target', 15)
+    };
+  }
+}
+</script>
+</body>
+</html>
