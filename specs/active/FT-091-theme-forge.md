@@ -12,7 +12,7 @@ updated: 2026-12-09
 started: 2026-12-09
 completed: ""
 sdd_pipeline: proxyforge-sdd
-phase: P3
+phase: P5
 ---
 
 # FT-091 : Identité Forge
@@ -797,6 +797,19 @@ Feature: L'orange est réservé
 | 2026-12-09 (P3) | Carte decklist web remplie testée dans `forge_accent_rule_test` | Testée dans `web_home_test` (groupe FT-091 AC-5), qui a déjà le harnais de l'accueil web | — |
 | 2026-12-09 (P3) | AC-9 Martian Mono : « chaînes affichées en mono » | Heuristique : chaînes littérales des `Text` / `TextSpan` dont le style est `ForgeText.mono(…)` ; une valeur calculée ailleurs n'est vue que par le contrôle Archivo | `forge_glyphs_test` |
 | 2026-12-09 (P3) | — | Vérification précoce de `wdth` 75 : rapport de largeur 75 / 100 = 0,857 sous `flutter_tester`, sur un vrai build macOS et sur un vrai build web (`refs/theme-forge/qa/ac2-wdth-macos.png`, `ac2-wdth-web.jpg`) | AC-2 |
+| 2026-12-09 (P5) | Copy « la 2ᵉ face reste celle de … » (`formats.dart:674`) | « la 2e face … » : `ᵉ` (U+1D49) est absent d'Archivo (AC-9) ; seul glyphe manquant | `designs_widgets_test` resynchronisé |
+| 2026-12-09 (P5) | Chip « Coller » mobile (`MobileChipButton`) en `prbg` / `prt` | À l'encre : `sf2` / `fg1`, rayon 0 (pas l'action principale) | `mobile_buttons.dart` |
+| 2026-12-09 (P5) | Numéro d'étape en `fg4` | `fg3` (« numéros : non », § Règle de l'orange) ; libellé selon l'état | `step_list`, `mobile_step_list` |
+| 2026-12-09 (P5) | Pouce de curseur rond à anneau `pr` | Pouce carré plein `fg1`, piste rectangulaire (contrôle, rayon 0) | `forge_slider.dart` |
+| 2026-12-09 (P5) | Fond du héros web (`web_hero.dart`, repris par le décor de l'accueil téléphone) : base violette et halos `pr` | Aplat `sf2`, sans halo (l'orange n'est pas un décor) | `web_hero.dart` |
+| 2026-12-09 (P5) | Ombres floues de la vitrine web, du décor mobile, des miniatures de pages, du bouton loupe | Supprimées (« ailleurs, aucune ombre ») ; `ForgeShadow` sur ce qui flotte : panneaux des impressions, des dos et des réglages, agrandissement et ses flèches, feuilles mobiles, bandeau d'annulation, infobulles. L'ombre des panneaux passe de (0, −8) à (0, 10) | fichiers concernés |
+| 2026-12-09 (P5) | Survol des tuiles (carte, impression, dos, jeton) : anneau `pr` ou `hl` | Filet `bd` de 1 px au repos comme au survol ; la carte garde son soulèvement de 2 px ; seules la carte ouverte (`pr`) et l'élément choisi (`fg1` 2 px) changent de filet | `card_tile`, `printing_tile`, `back_picker_panel`, `token_section` |
+| 2026-12-09 (P5) | Cadre d'un groupe de cartes ouvert (`card_group_frame.dart`) en `pr` | `fg1` 2 px (fichier hors liste A) ; la tuile ouverte du groupe garde son filet `pr`. Le cadre de groupe mobile (`mobile_card_tile.dart`, liste A) garde `pr` | à revoir à l'œil (AC-11) |
+| 2026-12-09 (P5) | Fonds de remplacement des images en `hl` | `sf2` (`hl` = survol seulement) | fichiers concernés |
+| 2026-12-09 (P5) | `token_print` : « Ouvrir les réglages » / « Relancer » (sélecteur d'imprimante) et « Réessayer » (recherche) en bouton principal orange | Boutons secondaires (même hauteur) : ce ne sont pas l'action principale de l'écran. « Ajouter à la série » reste orange dans l'aperçu du ticket, « Imprimer maintenant » reste secondaire : **question ouverte pour Matéo** | `printer_picker_sheet`, `token_search_message` |
+| 2026-12-09 (P5) | Ticket thermique : anneaux et ombres | Filet `bd` de 1 px, sans ombre ; le blanc du papier reste littéral (liste B) | `ticket_paper.dart` |
+| 2026-12-09 (P5) | Tests : `licenses_test` attendait 3 licences ; deux tests des Réglages exigeaient aucune `Opacity` dans toute la page | 6 licences (3 OFL) ; l'absence d'`Opacity` est vérifiée dans le panneau des Réglages, le bouton principal désactivé derrière portant son opacité `.dis` | `licenses_test`, `forge_page_test` |
+| 2026-12-09 (P5) | Garde-fous P3 : lexeur sans interpolations ; liste de caractères de la spec avec `ᵉ` | Lexeurs qui suivent `${…}` ; `ᵉ` retiré de la liste (remplacé dans la copy), un test vérifie qu'il ne revient pas | `forge_glyphs_test`, `forge_tokens_guard_test` |
 
 ## Registre des dettes
 
@@ -808,6 +821,7 @@ Feature: L'orange est réservé
 | Axes variables non vérifiés sur iOS et Android | AC-2 prouve macOS et web | capture iOS en AC-11 ; Android chez Matéo | |
 | Windows et Android non capturés | builds CI (FT-083) | vérification visuelle par Matéo | |
 | Échelle typographique non harmonisée (11 à 16 px, demi-points) | invariant 7 | FT-092 | |
+| Interrupteur mobile natif (`CupertinoSwitch`, `mobile_switch_row.dart`) : piste et pouce restent ronds, couleurs Forge (`fg1`) | `mobile_settings_test` lit un `CupertinoSwitch` | interrupteur carré mobile avec la recomposition mobile | |
 | Icônes d'app OS encore violettes (Windows : icône Flutter par défaut) ; `LaunchScreen` iOS blanc ; `ic_launcher_background` Android `#7C5CF0` ; favicon et icônes PWA | — | FT-093, après la passe logo | |
 
 ## Validation finale / preuves

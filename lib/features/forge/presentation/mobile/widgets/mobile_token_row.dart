@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../cubit/forge_state.dart';
 import '../../theme/forge_colors.dart';
+import '../../theme/forge_radius.dart';
 import '../../theme/forge_text.dart';
 import '../../widgets/card_tile.dart' show ModifiedDot, ThumbnailImage;
 import '../../widgets/skeleton.dart';
@@ -68,7 +69,6 @@ class MobileTokenRow extends StatelessWidget {
                               height: 24,
                               decoration: BoxDecoration(
                                 border: Border.all(color: c.bd, width: 1.5),
-                                borderRadius: BorderRadius.circular(7),
                               ),
                             ),
                     ),
@@ -99,7 +99,7 @@ class MobileTokenRow extends StatelessWidget {
                                       style: ForgeText.ui(
                                         15,
                                         color: c.fg1,
-                                        weight: FontWeight.w500,
+                                        weight: FontWeight.w700,
                                       ),
                                     ),
                                   ),
@@ -143,8 +143,8 @@ class MobileTokenRow extends StatelessWidget {
                     backLabel,
                     style: ForgeText.ui(
                       12.5,
-                      color: onBack == null ? c.fg4 : c.prt,
-                      weight: FontWeight.w500,
+                      color: onBack == null ? c.fg4 : c.fg1,
+                      weight: FontWeight.w700,
                     ),
                   ),
                 ),
@@ -156,7 +156,8 @@ class MobileTokenRow extends StatelessWidget {
   }
 }
 
-/// Vignette 40 × 56 radius 6 (63:88), fond `hl`, squelette au chargement.
+/// Vignette 40 × 56 rayon `ForgeRadius.card` (63:88), fond `sf2`, filet
+/// `bd`, squelette au chargement.
 class _Thumb extends StatelessWidget {
   const _Thumb({required this.token, required this.thumbnailImage});
 
@@ -172,9 +173,9 @@ class _Thumb extends StatelessWidget {
       height: 56,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: c.hl,
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: c.hl),
+        color: c.sf2,
+        borderRadius: BorderRadius.circular(ForgeRadius.card),
+        border: Border.all(color: c.bd),
       ),
       child: url == null
           ? null
@@ -183,7 +184,7 @@ class _Thumb extends StatelessWidget {
               fit: BoxFit.cover,
               frameBuilder: (context, child, frame, wasSync) =>
                   frame == null && !wasSync
-                  ? const SkeletonBox(radius: 0)
+                  ? const SkeletonBox(radius: ForgeRadius.none)
                   : child,
               errorBuilder: (_, _, _) => const SizedBox.shrink(),
             ),
@@ -191,7 +192,7 @@ class _Thumb extends StatelessWidget {
   }
 }
 
-/// Compteur `−` · valeur · `+` (36 px, bordure `bd`, radius 10, valeur mono
+/// Compteur `−` · valeur · `+` (36 px, bordure `bd`, rayon 0, valeur mono
 /// 14/500 `min-width 28` à chiffres tabulaires).
 class TokenCounter extends StatelessWidget {
   const TokenCounter({
@@ -220,7 +221,6 @@ class TokenCounter extends StatelessWidget {
       decoration: BoxDecoration(
         color: c.sf,
         border: Border.all(color: c.bd),
-        borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

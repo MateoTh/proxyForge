@@ -28,12 +28,10 @@ class PrinterBand extends StatelessWidget {
         height: 52,
         decoration: BoxDecoration(
           color: c.sf,
-          border: Border.all(color: c.hl),
-          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: c.bd),
         ),
         child: InkWell(
           onTap: onChoose,
-          borderRadius: BorderRadius.circular(12),
           child: Padding(
             padding: const EdgeInsets.only(left: 16, right: 12),
             child: Row(
@@ -56,8 +54,8 @@ class PrinterBand extends StatelessWidget {
                     choosePrinterLabel,
                     style: ForgeText.ui(
                       14,
-                      color: c.prt,
-                      weight: FontWeight.w500,
+                      color: c.fg1,
+                      weight: FontWeight.w700,
                     ),
                   ),
                 ] else ...[

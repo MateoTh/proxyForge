@@ -29,7 +29,6 @@ class ErrorCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: c.erbg,
         border: Border.all(color: c.er),
-        borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -49,7 +48,7 @@ class ErrorCard extends StatelessWidget {
                   style: ForgeText.ui(
                     14,
                     color: c.fg1,
-                    weight: FontWeight.w600,
+                    weight: FontWeight.w700,
                   ),
                 ),
                 Text(

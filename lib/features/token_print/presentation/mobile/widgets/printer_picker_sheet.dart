@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../forge/presentation/mobile/widgets/mobile_buttons.dart';
 import '../../../../forge/presentation/theme/forge_colors.dart';
 import '../../../../forge/presentation/theme/forge_icons.dart';
+import '../../../../forge/presentation/theme/forge_shadow.dart';
 import '../../../../forge/presentation/theme/forge_text.dart';
 import '../../../domain/ports/printer_link.dart';
 import '../../cubit/token_print_state.dart';
@@ -38,14 +39,7 @@ class PrinterPickerSheet extends StatelessWidget {
       key: TokenPrintKeys.pickerSheet,
       decoration: BoxDecoration(
         color: c.sf,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x2E191E25),
-            offset: Offset(0, -8),
-            blurRadius: 24,
-          ),
-        ],
+        boxShadow: ForgeShadow.of(Theme.of(context).brightness),
       ),
       child: SafeArea(
         top: false,
@@ -59,10 +53,7 @@ class PrinterPickerSheet extends StatelessWidget {
                 child: Container(
                   width: 36,
                   height: 5,
-                  decoration: BoxDecoration(
-                    color: c.bd,
-                    borderRadius: BorderRadius.circular(9999),
-                  ),
+                  decoration: BoxDecoration(color: c.bd),
                 ),
               ),
             ),
@@ -78,7 +69,7 @@ class PrinterPickerSheet extends StatelessWidget {
                       style: ForgeText.ui(
                         17,
                         color: c.fg1,
-                        weight: FontWeight.w600,
+                        weight: FontWeight.w700,
                       ).copyWith(letterSpacing: -0.01 * 17),
                     ),
                     Expanded(
@@ -88,9 +79,8 @@ class PrinterPickerSheet extends StatelessWidget {
                               children: [
                                 SizedBox.square(
                                   dimension: 13,
-                                  child: CircularProgressIndicator(
+                                  child: const CircularProgressIndicator(
                                     strokeWidth: 2,
-                                    color: c.prt,
                                   ),
                                 ),
                                 Flexible(
@@ -155,8 +145,7 @@ class PrinterPickerSheet extends StatelessWidget {
     final others = picker.others;
     BoxDecoration group() => BoxDecoration(
       color: c.sf,
-      border: Border.all(color: c.hl),
-      borderRadius: BorderRadius.circular(12),
+      border: Border.all(color: c.bd),
     );
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
@@ -171,7 +160,7 @@ class PrinterPickerSheet extends StatelessWidget {
               child: Column(
                 children: [
                   for (final (i, d) in known.indexed) ...[
-                    if (i > 0) Divider(height: 1, thickness: 1, color: c.hl),
+                    if (i > 0) Divider(height: 1, thickness: 1, color: c.bd),
                     PrinterDeviceRow(
                       device: d,
                       compatible: picker.compatible.contains(d),
@@ -221,7 +210,7 @@ class PrinterPickerSheet extends StatelessWidget {
                   ),
                   if (picker.othersOpen)
                     for (final d in others) ...[
-                      Divider(height: 1, thickness: 1, color: c.hl),
+                      Divider(height: 1, thickness: 1, color: c.bd),
                       Opacity(
                         opacity: .5,
                         child: SizedBox(
@@ -263,7 +252,8 @@ class PrinterPickerSheet extends StatelessWidget {
 }
 
 /// Ligne d'appareil (maquette rangées 6 et 10) : `min-height 64`, pastille
-/// 36 ; compatible : `prbg` / `prt`, « Compatible » `ok`, chevron ; non
+/// 36 ; compatible : `sf2` / `fg1` (FT-091 : pas d'orange), « Compatible »
+/// `ok`, chevron ; non
 /// pris en charge : opacité .5, inerte.
 class PrinterDeviceRow extends StatelessWidget {
   const PrinterDeviceRow({
@@ -291,14 +281,11 @@ class PrinterDeviceRow extends StatelessWidget {
             Container(
               width: 36,
               height: 36,
-              decoration: BoxDecoration(
-                color: compatible ? c.prbg : c.hl,
-                borderRadius: BorderRadius.circular(10),
-              ),
+              decoration: BoxDecoration(color: c.sf2),
               child: Icon(
                 Icons.bluetooth,
                 size: 18,
-                color: compatible ? c.prt : c.fg3,
+                color: compatible ? c.fg1 : c.fg3,
               ),
             ),
             Expanded(
@@ -379,13 +366,13 @@ class _Message extends StatelessWidget {
           Container(
             width: 56,
             height: 56,
-            decoration: BoxDecoration(color: c.hl, shape: BoxShape.circle),
+            decoration: BoxDecoration(color: c.sf2),
             child: Icon(icon, size: 28, color: c.fg3),
           ),
           Text(
             title,
             textAlign: TextAlign.center,
-            style: ForgeText.ui(16, color: c.fg1, weight: FontWeight.w600),
+            style: ForgeText.ui(16, color: c.fg1, weight: FontWeight.w700),
           ),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 290),
@@ -398,13 +385,15 @@ class _Message extends StatelessWidget {
           if (action != null)
             Padding(
               padding: const EdgeInsets.only(top: 4),
-              child: MobilePrimaryButton(
+              // FT-091 : réglages et choix de l'imprimante passent à l'encre ;
+              // seul « Imprimer » porte l'orange.
+              child: MobileSecondaryButton(
                 key: TokenPrintKeys.pickerAction,
                 label: action,
                 onPressed: onAction,
                 height: 44,
+                horizontalPadding: 16,
                 fontSize: 15,
-                weight: FontWeight.w500,
               ),
             ),
         ],

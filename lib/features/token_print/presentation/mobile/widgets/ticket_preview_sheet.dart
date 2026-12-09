@@ -5,6 +5,7 @@ import '../../../../forge/presentation/mobile/widgets/mobile_token_row.dart'
     show TokenCounter;
 import '../../../../forge/presentation/theme/forge_colors.dart';
 import '../../../../forge/presentation/theme/forge_icons.dart';
+import '../../../../forge/presentation/theme/forge_shadow.dart';
 import '../../../../forge/presentation/theme/forge_text.dart';
 import '../../cubit/token_print_cubit.dart';
 import '../../cubit/token_print_state.dart';
@@ -45,14 +46,7 @@ class TicketPreviewSheet extends StatelessWidget {
       key: TokenPrintKeys.previewSheet,
       decoration: BoxDecoration(
         color: c.sf,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x2E191E25),
-            offset: Offset(0, -8),
-            blurRadius: 24,
-          ),
-        ],
+        boxShadow: ForgeShadow.of(Theme.of(context).brightness),
       ),
       child: SafeArea(
         top: false,
@@ -66,10 +60,7 @@ class TicketPreviewSheet extends StatelessWidget {
                 child: Container(
                   width: 36,
                   height: 5,
-                  decoration: BoxDecoration(
-                    color: c.bd,
-                    borderRadius: BorderRadius.circular(9999),
-                  ),
+                  decoration: BoxDecoration(color: c.bd),
                 ),
               ),
             ),
@@ -91,7 +82,7 @@ class TicketPreviewSheet extends StatelessWidget {
                             style: ForgeText.ui(
                               17,
                               color: c.fg1,
-                              weight: FontWeight.w600,
+                              weight: FontWeight.w700,
                             ).copyWith(letterSpacing: -0.01 * 17),
                           ),
                           Text(
@@ -118,11 +109,10 @@ class TicketPreviewSheet extends StatelessWidget {
             Container(
               margin: const EdgeInsets.fromLTRB(16, 4, 16, 0),
               padding: const EdgeInsets.symmetric(vertical: 20),
-              decoration: BoxDecoration(
-                color: c.bg,
-                borderRadius: BorderRadius.circular(12),
-              ),
+              decoration: BoxDecoration(color: c.bg),
               child: Center(
+                // FT-091 : le ticket garde son papier blanc réel, en couleur
+                // littérale dans `TicketPaper` (liste B).
                 child: TicketPaper(
                   key: TokenPrintKeys.previewTicket,
                   width: 204,
@@ -132,10 +122,7 @@ class TicketPreviewSheet extends StatelessWidget {
                     TicketPreviewStatus.loading => Center(
                       child: SizedBox.square(
                         dimension: 24,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2.5,
-                          color: c.pr,
-                        ),
+                        child: CircularProgressIndicator(strokeWidth: 2.5),
                       ),
                     ),
                     TicketPreviewStatus.failed => _Failed(onRetry: onRetry),
@@ -211,7 +198,6 @@ class TicketPreviewSheet extends StatelessWidget {
                     key: TokenPrintKeys.previewPrintNow,
                     label: printNowLabel,
                     icon: ForgeIcons.printer,
-                    radius: 12,
                     onPressed: preview.ready ? onPrintNow : null,
                   ),
                 ],

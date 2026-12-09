@@ -65,7 +65,6 @@ class _HorizontalStripState extends State<HorizontalStrip> {
           controller: _controller,
           thumbVisibility: true,
           thickness: 5,
-          radius: const Radius.circular(2.5),
           thumbColor: c.bd,
           padding: const EdgeInsets.fromLTRB(28, 0, 28, 3),
           child: ListView.separated(

@@ -330,7 +330,7 @@ void main() {
       await tester.pump();
       expect(find.text('Choisir un fichier…'), findsOneWidget);
       expect(
-        find.textContaining('Sans verso perso, la 2ᵉ face reste celle de'),
+        find.textContaining('Sans verso perso, la 2e face reste celle de'),
         findsOneWidget,
       );
     });

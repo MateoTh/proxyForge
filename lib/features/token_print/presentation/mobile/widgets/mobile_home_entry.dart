@@ -4,10 +4,10 @@ import '../../../../forge/presentation/theme/forge_colors.dart';
 import '../../../../forge/presentation/theme/forge_text.dart';
 
 /// Entrée de l'Accueil (FT-070, maquette rangées 1 et 10) : carte bordure
-/// `hl` radius 12 fond `sf` ; ligne `min-height 88`, `padding 16 10 16 16`,
-/// `gap 14` : pastille 44 `prbg` / icône 22 `prt`, titre 17/600, sous-titre
-/// 13.5 `fg3`, chevron `fg4`. Appuyée : fond `hl`, bordure `bd`. [footer]
-/// s'ajoute sous la ligne, dans la même bordure.
+/// `bd` rayon 0 fond `sf` ; ligne `min-height 88`, `padding 16 10 16 16`,
+/// `gap 14` : pastille 44 `sf2` / icône 22 `fg1` (FT-091 : pas d'orange),
+/// titre 17/700, sous-titre 13.5 `fg3`, chevron `fg4`. Appuyée : fond `hl`.
+/// [footer] s'ajoute sous la ligne, dans la même bordure.
 class MobileHomeEntry extends StatefulWidget {
   const MobileHomeEntry({
     super.key,
@@ -44,13 +44,11 @@ class _MobileHomeEntryState extends State<MobileHomeEntry> {
       child: Ink(
         decoration: BoxDecoration(
           color: _pressed ? c.hl : c.sf,
-          border: Border.all(color: _pressed ? c.bd : c.hl),
-          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: c.bd),
         ),
         child: InkWell(
           onTap: widget.onTap,
           onHighlightChanged: (v) => setState(() => _pressed = v),
-          borderRadius: BorderRadius.circular(12),
           splashFactory: NoSplash.splashFactory,
           highlightColor: Colors.transparent,
           child: Column(
@@ -66,11 +64,8 @@ class _MobileHomeEntryState extends State<MobileHomeEntry> {
                       Container(
                         width: 44,
                         height: 44,
-                        decoration: BoxDecoration(
-                          color: c.prbg,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Icon(widget.icon, size: 22, color: c.prt),
+                        decoration: BoxDecoration(color: c.sf2),
+                        child: Icon(widget.icon, size: 22, color: c.fg1),
                       ),
                       Expanded(
                         child: Column(
@@ -82,7 +77,7 @@ class _MobileHomeEntryState extends State<MobileHomeEntry> {
                               style: ForgeText.ui(
                                 17,
                                 color: c.fg1,
-                                weight: FontWeight.w600,
+                                weight: FontWeight.w700,
                               ).copyWith(letterSpacing: -0.01 * 17),
                             ),
                             Text(

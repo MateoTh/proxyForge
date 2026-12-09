@@ -304,11 +304,9 @@ class _Header extends StatelessWidget {
                 onPressed: onBack,
                 padding: EdgeInsets.zero,
                 style: IconButton.styleFrom(
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
+                  shape: const RoundedRectangleBorder(),
                 ),
-                icon: Icon(Icons.chevron_left, size: 26, color: c.prt),
+                icon: Icon(Icons.chevron_left, size: 26, color: c.fg1),
               ),
             ),
             Expanded(
@@ -322,7 +320,7 @@ class _Header extends StatelessWidget {
                     style: ForgeText.ui(
                       17,
                       color: c.fg1,
-                      weight: FontWeight.w600,
+                      weight: FontWeight.w700,
                       height: 1.2,
                     ).copyWith(letterSpacing: -0.02 * 17),
                   ),
@@ -344,8 +342,10 @@ class _Header extends StatelessWidget {
                 icon: Badge(
                   isLabelVisible: designCount > 0,
                   label: Text('$designCount'),
-                  backgroundColor: c.pr,
-                  child: Icon(ForgeIcons.images, size: 22, color: c.prt),
+                  // FT-091 : compteur à l'encre (pas d'orange).
+                  backgroundColor: c.fg1,
+                  textColor: c.bg,
+                  child: Icon(ForgeIcons.images, size: 22, color: c.fg1),
                 ),
               ),
             ),

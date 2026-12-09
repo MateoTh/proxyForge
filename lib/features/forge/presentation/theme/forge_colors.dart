@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
-/// Tokens de la maquette (`refs/forge-ui/maquette/proxyforge.dc.html`,
-/// `[data-theme=light|dark]`). Un jeu par thème, exposé en ThemeExtension.
+/// Tokens Forge (FT-091) : `refs/theme-forge/maquette/proxyforge-forge.dc.html`,
+/// bloc « Tokens Forge — v3 » et variables `[data-ds="F"]`, avec les arbitrages
+/// de la spec (§ Couleurs). Un jeu par thème, exposé en ThemeExtension. Les
+/// noms de FT-038 sont gardés.
 @immutable
 class ForgeColors extends ThemeExtension<ForgeColors> {
   const ForgeColors({
@@ -17,102 +19,203 @@ class ForgeColors extends ThemeExtension<ForgeColors> {
     required this.pr,
     required this.prt,
     required this.prbg,
+    required this.onAccent,
     required this.ok,
     required this.okbg,
     required this.wa,
     required this.wabg,
     required this.er,
     required this.erbg,
+    required this.onError,
     required this.scrim,
     required this.tip,
     required this.tipFg,
     required this.shim,
+    required this.paper,
+    required this.ink,
+    required this.pln,
   });
 
   static const light = ForgeColors(
-    bg: Color(0xFFF8F9FC),
-    sf: Color(0xFFFFFFFF),
-    sf2: Color(0xFFF8F9FC),
-    hl: Color(0xFFE1E7F2),
-    bd: Color(0xFFC5CDDD),
-    fg1: Color(0xFF303441),
-    fg2: Color(0xFF303441),
-    fg3: Color(0xFF57617A),
-    fg4: Color(0xFF7A879E),
-    // FT-038 : accent violet.
-    pr: Color(0xFF7C5CF0),
-    prt: Color(0xFF7C5CF0),
-    prbg: Color(0xFFF1EEFE),
-    ok: Color(0xFF2BA198),
-    okbg: Color(0xFFEEF7F5),
-    wa: Color(0xFFF59E0B),
-    wabg: Color(0xFFFFFBEB),
-    er: Color(0xFFFF334C),
-    erbg: Color(0xFFFFF3F5),
-    scrim: Color(0x66161A2B),
-    tip: Color(0xFF303441),
-    tipFg: Color(0xFFFFFFFF),
+    bg: Color(0xFFE9E3D8),
+    sf: Color(0xFFF6F2EA),
+    sf2: Color(0xFFDED6C8),
+    // Dérivé : Forge n'a pas de token de survol.
+    hl: Color(0xFFD5CCBC),
+    bd: Color(0xFFCDC3B3),
+    fg1: Color(0xFF14110D),
+    fg2: Color(0xFF14110D),
+    fg3: Color(0xFF5C5347),
+    fg4: Color(0x995C5347),
+    pr: Color(0xFFFF8C1A),
+    prt: Color(0xFFA8480A),
+    prbg: Color(0xFFFFE1C2),
+    onAccent: Color(0xFF140A02),
+    // Bloc de tokens (AA) ; le CSS de la page indique #2E7D4F, sous AA.
+    ok: Color(0xFF276D44),
+    okbg: Color(0xFFD9EBDF),
+    // Bloc de tokens (AA) ; le CSS de la page indique #9A6A00, sous AA.
+    wa: Color(0xFF835900),
+    // Dérivé (absent de la maquette).
+    wabg: Color(0xFFFCEDCB),
+    er: Color(0xFFC0262D),
+    // Dérivé (absent de la maquette).
+    erbg: Color(0xFFF7E4E4),
+    onError: Color(0xFFFFFFFF),
+    scrim: Color(0x8C0E0D0B),
+    tip: Color(0xFF14110D),
+    tipFg: Color(0xFFF3EEE4),
     shim: Color(0x8CFFFFFF),
+    paper: Color(0xFFF2EDE4),
+    ink: Color(0xFF14110D),
+    pln: Color(0x2414110D),
   );
 
   static const dark = ForgeColors(
-    bg: Color(0xFF161A2B),
-    sf: Color(0xFF1C1D24),
-    sf2: Color(0xFF303441),
-    hl: Color(0xFF303441),
-    bd: Color(0xFF434B5D),
-    fg1: Color(0xFFF8F9FC),
-    fg2: Color(0xFFE1E7F2),
-    fg3: Color(0xFFAEB9CF),
-    fg4: Color(0xFF96A4C1),
-    // FT-038 : accent violet.
-    pr: Color(0xFF7C5CF0),
-    prt: Color(0xFFC3B5FB),
-    prbg: Color(0x387C5CF0),
-    ok: Color(0xFF64D3C5),
-    okbg: Color(0x242BA198),
-    wa: Color(0xFFFED173),
-    wabg: Color(0x24F59E0B),
-    er: Color(0xFFFF9DA9),
-    erbg: Color(0x24FF334C),
-    scrim: Color(0x8C000000),
-    tip: Color(0xFFF8F9FC),
-    tipFg: Color(0xFF161A2B),
+    bg: Color(0xFF0E0D0B),
+    sf: Color(0xFF191714),
+    sf2: Color(0xFF24211C),
+    hl: Color(0xFF302C26),
+    bd: Color(0xFF34302A),
+    fg1: Color(0xFFF3EEE4),
+    fg2: Color(0xFFF3EEE4),
+    fg3: Color(0xFFA89F90),
+    fg4: Color(0x99A89F90),
+    pr: Color(0xFFFF8C1A),
+    prt: Color(0xFFFF9A33),
+    prbg: Color(0xFF3A1E08),
+    onAccent: Color(0xFF140A02),
+    ok: Color(0xFF6FCF8E),
+    okbg: Color(0xFF14291C),
+    wa: Color(0xFFF5C451),
+    wabg: Color(0xFF2E2715),
+    er: Color(0xFFF2545B),
+    erbg: Color(0xFF2E1716),
+    onError: Color(0xFF0E0D0B),
+    scrim: Color(0x8C0E0D0B),
+    tip: Color(0xFFF3EEE4),
+    tipFg: Color(0xFF14110D),
     shim: Color(0x24FFFFFF),
+    paper: Color(0xFFF2EDE4),
+    ink: Color(0xFF14110D),
+    pln: Color(0x2414110D),
   );
 
   final Color bg;
   final Color sf;
   final Color sf2;
+
+  /// Survol et ligne active uniquement (FT-091) ; les filets sont en [bd].
   final Color hl;
   final Color bd;
   final Color fg1;
+
+  /// Alias de [fg1] (Forge a deux niveaux de texte ; dette FT-091).
   final Color fg2;
   final Color fg3;
+
+  /// Désactivé, placeholder : `tx2` à 60 % (opacité `.dis`).
   final Color fg4;
+
+  /// Accent en aplat. Réservé (FT-091) : action principale, en cours, progression.
   final Color pr;
+
+  /// Accent en texte.
   final Color prt;
+
+  /// Fond teinté d'accent.
   final Color prbg;
+
+  /// Texte sur [pr] (`--acfg`).
+  final Color onAccent;
   final Color ok;
   final Color okbg;
   final Color wa;
   final Color wabg;
   final Color er;
   final Color erbg;
+
+  /// Texte sur [er] (bouton destructif).
+  final Color onError;
   final Color scrim;
 
-  /// Infobulle (FT-009).
+  /// Infobulle (FT-009), en inverse.
   final Color tip;
   final Color tipFg;
 
   /// Balayage des squelettes (FT-009).
   final Color shim;
 
+  /// Papier de la planche imprimée, identique dans les deux thèmes.
+  final Color paper;
+
+  /// Encre de la planche imprimée.
+  final Color ink;
+
+  /// Traits de la planche (pointillés, cellules).
+  final Color pln;
+
   static ForgeColors of(BuildContext context) =>
       Theme.of(context).extension<ForgeColors>()!;
 
   @override
-  ForgeColors copyWith() => this;
+  ForgeColors copyWith({
+    Color? bg,
+    Color? sf,
+    Color? sf2,
+    Color? hl,
+    Color? bd,
+    Color? fg1,
+    Color? fg2,
+    Color? fg3,
+    Color? fg4,
+    Color? pr,
+    Color? prt,
+    Color? prbg,
+    Color? onAccent,
+    Color? ok,
+    Color? okbg,
+    Color? wa,
+    Color? wabg,
+    Color? er,
+    Color? erbg,
+    Color? onError,
+    Color? scrim,
+    Color? tip,
+    Color? tipFg,
+    Color? shim,
+    Color? paper,
+    Color? ink,
+    Color? pln,
+  }) => ForgeColors(
+    bg: bg ?? this.bg,
+    sf: sf ?? this.sf,
+    sf2: sf2 ?? this.sf2,
+    hl: hl ?? this.hl,
+    bd: bd ?? this.bd,
+    fg1: fg1 ?? this.fg1,
+    fg2: fg2 ?? this.fg2,
+    fg3: fg3 ?? this.fg3,
+    fg4: fg4 ?? this.fg4,
+    pr: pr ?? this.pr,
+    prt: prt ?? this.prt,
+    prbg: prbg ?? this.prbg,
+    onAccent: onAccent ?? this.onAccent,
+    ok: ok ?? this.ok,
+    okbg: okbg ?? this.okbg,
+    wa: wa ?? this.wa,
+    wabg: wabg ?? this.wabg,
+    er: er ?? this.er,
+    erbg: erbg ?? this.erbg,
+    onError: onError ?? this.onError,
+    scrim: scrim ?? this.scrim,
+    tip: tip ?? this.tip,
+    tipFg: tipFg ?? this.tipFg,
+    shim: shim ?? this.shim,
+    paper: paper ?? this.paper,
+    ink: ink ?? this.ink,
+    pln: pln ?? this.pln,
+  );
 
   @override
   ForgeColors lerp(ForgeColors? other, double t) {
@@ -131,16 +234,21 @@ class ForgeColors extends ThemeExtension<ForgeColors> {
       pr: l(pr, other.pr),
       prt: l(prt, other.prt),
       prbg: l(prbg, other.prbg),
+      onAccent: l(onAccent, other.onAccent),
       ok: l(ok, other.ok),
       okbg: l(okbg, other.okbg),
       wa: l(wa, other.wa),
       wabg: l(wabg, other.wabg),
       er: l(er, other.er),
       erbg: l(erbg, other.erbg),
+      onError: l(onError, other.onError),
       scrim: l(scrim, other.scrim),
       tip: l(tip, other.tip),
       tipFg: l(tipFg, other.tipFg),
       shim: l(shim, other.shim),
+      paper: l(paper, other.paper),
+      ink: l(ink, other.ink),
+      pln: l(pln, other.pln),
     );
   }
 }

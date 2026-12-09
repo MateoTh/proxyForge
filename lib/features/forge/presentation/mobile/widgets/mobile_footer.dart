@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../theme/forge_colors.dart';
 
-/// Pied collé en bas (maquette) : fond `sf`, bordure haute `hl`, `padding
+/// Pied collé en bas (maquette) : fond `sf`, bordure haute `bd`, `padding
 /// 12 16` par défaut, puis la zone de l'indicateur home (`SafeArea`).
 class MobileFooter extends StatelessWidget {
   const MobileFooter({
@@ -20,7 +20,7 @@ class MobileFooter extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: c.sf,
-        border: Border(top: BorderSide(color: c.hl)),
+        border: Border(top: BorderSide(color: c.bd)),
       ),
       child: SafeArea(
         top: false,

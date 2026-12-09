@@ -10,6 +10,7 @@ import '../forge_keys.dart';
 import '../formats.dart';
 import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
+import '../theme/forge_shadow.dart';
 import '../theme/forge_text.dart';
 import 'card_tile.dart' show ThumbnailImage;
 import 'design_tiles.dart';
@@ -112,14 +113,8 @@ class PrintingsPanel extends StatelessWidget {
       height: height,
       decoration: BoxDecoration(
         color: c.sf,
-        border: Border(top: BorderSide(color: c.hl)),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x24191E25),
-            blurRadius: 24,
-            offset: Offset(0, -8),
-          ),
-        ],
+        border: Border(top: BorderSide(color: c.bd)),
+        boxShadow: ForgeShadow.of(Theme.of(context).brightness),
       ),
       child: Column(
         children: [
@@ -127,7 +122,7 @@ class PrintingsPanel extends StatelessWidget {
             height: 52,
             padding: const EdgeInsets.only(left: 28, right: 16),
             decoration: BoxDecoration(
-              border: Border(bottom: BorderSide(color: c.hl)),
+              border: Border(bottom: BorderSide(color: c.bd)),
             ),
             child: Row(
               spacing: 12,
@@ -185,7 +180,7 @@ class PrintingsPanel extends StatelessWidget {
                               style: ForgeText.ui(
                                 16,
                                 color: c.fg1,
-                                weight: FontWeight.w600,
+                                weight: FontWeight.w700,
                               ).copyWith(letterSpacing: -.16),
                             ),
                           ),
@@ -199,7 +194,7 @@ class PrintingsPanel extends StatelessWidget {
                               ),
                             ),
                           if (_splittable) ...[
-                            Container(width: 1, height: 20, color: c.hl),
+                            Container(width: 1, height: 20, color: c.bd),
                             if (card!.qty == 1)
                               Flexible(
                                 child: Text(
@@ -219,7 +214,7 @@ class PrintingsPanel extends StatelessWidget {
                               ),
                           ],
                           if (language && room) ...[
-                            Container(width: 1, height: 20, color: c.hl),
+                            Container(width: 1, height: 20, color: c.bd),
                             // Taille naturelle : le nom et le groupe (Flexible)
                             // cèdent la place d'abord.
                             LanguageSelector(
@@ -250,10 +245,7 @@ class PrintingsPanel extends StatelessWidget {
                 if (_splittable && split)
                   Tooltip(
                     message: regroupTooltip(total, card!.code),
-                    decoration: BoxDecoration(
-                      color: c.tip,
-                      borderRadius: BorderRadius.circular(6),
-                    ),
+                    decoration: BoxDecoration(color: c.tip),
                     textStyle: ForgeText.ui(12, color: c.tipFg),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 9,
@@ -275,9 +267,7 @@ class PrintingsPanel extends StatelessWidget {
                     key: ForgeKeys.printingsClose,
                     padding: EdgeInsets.zero,
                     style: IconButton.styleFrom(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
+                      shape: const RoundedRectangleBorder(),
                     ),
                     icon: Icon(ForgeIcons.x, size: 18, color: c.fg3),
                     onPressed: onClose,
@@ -327,9 +317,9 @@ class PrintingsPanel extends StatelessWidget {
                   onTap: onRetry,
                   child: Text(
                     'Réessayer',
-                    style: ForgeText.ui(13, color: c.prt).copyWith(
+                    style: ForgeText.ui(13, color: c.fg1).copyWith(
                       decoration: TextDecoration.underline,
-                      decorationColor: c.prt,
+                      decorationColor: c.fg1,
                     ),
                   ),
                 ),
@@ -439,10 +429,7 @@ class PrintingsPanel extends StatelessWidget {
                   width: 280,
                   margin: const EdgeInsets.only(left: 8),
                   padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: c.bg,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
+                  decoration: BoxDecoration(color: c.bg),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     spacing: 8,
@@ -501,7 +488,7 @@ class PrintingsPanel extends StatelessWidget {
 }
 
 /// Compteur « Appliquer à [− n +] sur N » (FT-065, maquette I) : h 32,
-/// cases 30, radius 8, bordure `bd` ; − grisé à 1, + grisé à N ; grisé
+/// cases 30, sans arrondi, bordure `bd` ; − grisé à 1, + grisé à N ; grisé
 /// entier hors connexion.
 class _ApplyCounter extends StatelessWidget {
   /// Largeur du compteur (textes mesurés, cases de 30) : le panneau en
@@ -519,28 +506,20 @@ class _ApplyCounter extends StatelessWidget {
       return width;
     }
 
+    // Couleur sans effet sur la mesure (FT-091 : un token, pas de littéral).
+    final ink = ForgeColors.of(context).fg1;
     final digits = text(
       '$value',
-      ForgeText.mono(
-        13,
-        color: const Color(0xFF000000),
-        weight: FontWeight.w500,
-      ),
+      ForgeText.mono(13, color: ink, weight: FontWeight.w500),
     );
-    return text(
-          applyToLabel,
-          ForgeText.ui(13, color: const Color(0xFF000000)),
-        ) +
+    return text(applyToLabel, ForgeText.ui(13, color: ink)) +
         8 +
         2 + // bordure
         30 +
         (digits < 30 ? 30 : digits) +
         30 +
         8 +
-        text(
-          applyOfLabel(total),
-          ForgeText.ui(13, color: const Color(0xFF000000)),
-        );
+        text(applyOfLabel(total), ForgeText.ui(13, color: ink));
   }
 
   const _ApplyCounter({
@@ -582,7 +561,6 @@ class _ApplyCounter extends StatelessWidget {
           decoration: BoxDecoration(
             color: c.sf,
             border: Border.all(color: c.bd),
-            borderRadius: BorderRadius.circular(8),
           ),
           clipBehavior: Clip.antiAlias,
           child: Row(
@@ -598,7 +576,7 @@ class _ApplyCounter extends StatelessWidget {
                 constraints: const BoxConstraints(minWidth: 30),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  border: Border.symmetric(vertical: BorderSide(color: c.hl)),
+                  border: Border.symmetric(vertical: BorderSide(color: c.bd)),
                 ),
                 child: Text(
                   '$value',
@@ -639,19 +617,18 @@ class _PanelDropOverlay extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: c.prbg.withValues(alpha: .96),
-        border: Border.all(color: c.pr, width: 2),
-        borderRadius: BorderRadius.circular(12),
+        color: c.sf2.withValues(alpha: .96),
+        border: Border.all(color: c.fg1, width: 2),
       ),
       alignment: Alignment.center,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         spacing: 8,
         children: [
-          Icon(ForgeIcons.upload, size: 22, color: c.prt),
+          Icon(ForgeIcons.upload, size: 22, color: c.fg1),
           Text(
             dropOnPanelLabel(cardName),
-            style: ForgeText.ui(14, color: c.prt, weight: FontWeight.w600),
+            style: ForgeText.ui(14, color: c.fg1, weight: FontWeight.w700),
           ),
           Text(dropOnPanelHint, style: ForgeText.ui(12, color: c.fg3)),
         ],

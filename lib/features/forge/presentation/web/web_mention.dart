@@ -6,7 +6,7 @@ import '../theme/forge_text.dart';
 import 'web_formats.dart';
 
 /// FT-089 : mention « usage personnel · Scryfall · Wizards ». Longue
-/// (ordinateur) : pied pleine largeur, filet haut `hl`, min-h 44, marges
+/// (ordinateur) : pied pleine largeur, filet haut `bd`, min-h 44, marges
 /// [padX]. Courte (téléphone) : en bas du contenu, sans filet.
 class WebMention extends StatelessWidget {
   const WebMention.long({super.key, required double this.padX}) : short = false;
@@ -42,7 +42,7 @@ class WebMention extends StatelessWidget {
       constraints: const BoxConstraints(minHeight: 44),
       padding: EdgeInsets.symmetric(horizontal: padX!, vertical: 8),
       decoration: BoxDecoration(
-        border: Border(top: BorderSide(color: c.hl)),
+        border: Border(top: BorderSide(color: c.bd)),
       ),
       alignment: Alignment.centerLeft,
       child: row,

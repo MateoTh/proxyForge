@@ -42,15 +42,22 @@ flutter:
     - assets/licenses/
     # FT-075 : noms de jetons français → anglais (tool/gen_token_names_fr.py).
     - assets/token_names_fr.json
+    # FT-091 : licences des polices embarquées.
+    - assets/fonts/OFL-Archivo.txt
+    - assets/fonts/OFL-MartianMono.txt
+    - assets/fonts/OFL-BigShoulders.txt
 
-  # Inter (OFL, assets/fonts/OFL-Inter.txt) : police texte de la maquette.
-  # Mono = Menlo / Consolas système (pile de repli de la maquette).
-  # EN-005 : JetBrains Mono (OFL, assets/fonts/OFL-JetBrainsMono.txt) pour le
-  # web seulement, qui n'a pas accès aux polices système.
+  # FT-091 : identité Forge, polices OFL embarquées sur toutes les plateformes
+  # (aucune police système ni Google Fonts : règle « Scryfall seul »).
+  # Archivo 400 / 700 (texte), Martian Mono condensée wdth 75 (données),
+  # Big Shoulders Display 800 (affichage, FT-092). Licences : assets/fonts/OFL-*.txt.
   fonts:
-    - family: Inter
+    - family: Archivo
       fonts:
-        - asset: assets/fonts/Inter-Variable.ttf
-    - family: JetBrains Mono
+        - asset: assets/fonts/Archivo-Variable.ttf
+    - family: Martian Mono
       fonts:
-        - asset: assets/fonts/JetBrainsMono-Variable.ttf
+        - asset: assets/fonts/MartianMono-Variable.ttf
+    - family: Big Shoulders Display
+      fonts:
+        - asset: assets/fonts/BigShouldersDisplay-Variable.ttf

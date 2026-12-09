@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../forge_keys.dart';
 import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
+import '../theme/forge_radius.dart';
 import '../theme/forge_text.dart';
 import '../widgets/card_tile.dart';
 import 'web_card_tile.dart';
@@ -91,29 +92,19 @@ class _WebShowcaseState extends State<WebShowcase>
   @override
   Widget build(BuildContext context) {
     final thumbs = widget.thumbnailImage;
-    Widget card(WebShowcaseCard c, {double radius = 9, double nameSize = 11}) =>
-        WebCardTile(
-          name: c.name,
-          image: thumbs(c.image),
-          radius: radius,
-          nameSize: nameSize,
-        );
-    const shadow = [
-      BoxShadow(
-        color: Color.fromRGBO(25, 30, 37, .30),
-        blurRadius: 30,
-        offset: Offset(0, 14),
-      ),
-    ];
-    Widget fanCard(Widget child) => Container(
-      width: 150,
-      height: 210,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(9),
-        boxShadow: shadow,
-      ),
-      child: child,
+    Widget card(
+      WebShowcaseCard c, {
+      double radius = ForgeRadius.card,
+      double nameSize = 11,
+    }) => WebCardTile(
+      name: c.name,
+      image: thumbs(c.image),
+      radius: radius,
+      nameSize: nameSize,
     );
+    // FT-091 : pas d'ombre hors des éléments qui flottent.
+    Widget fanCard(Widget child) =>
+        SizedBox(width: 150, height: 210, child: child);
     Widget placed(double left, double top, double degrees, Widget child) =>
         Positioned(
           left: left,
@@ -127,7 +118,8 @@ class _WebShowcaseState extends State<WebShowcase>
 
     final sheet = _Sheet(
       cards: [
-        for (final c in webShowcaseSheet) card(c, radius: 0, nameSize: 7),
+        for (final c in webShowcaseSheet)
+          card(c, radius: ForgeRadius.none, nameSize: 7),
       ],
     );
     final rise = _rise;
@@ -182,7 +174,7 @@ class _WebShowcaseState extends State<WebShowcase>
           child: SizedBox.fromSize(
             size: WebShowcase.size,
             child: WebHeroBackground(
-              radius: BorderRadius.circular(20),
+              radius: BorderRadius.zero,
               child: Stack(
                 clipBehavior: Clip.hardEdge,
                 children: [
@@ -214,12 +206,11 @@ class _WebShowcaseState extends State<WebShowcase>
                     top: 18,
                     child: _Pill(code: 'MOM 241', text: 'recto / verso'),
                   ),
-                  // Liseré intérieur `hl`.
+                  // Liseré intérieur `bd`.
                   Positioned.fill(
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: ForgeColors.of(context).hl),
+                        border: Border.all(color: ForgeColors.of(context).bd),
                       ),
                     ),
                   ),
@@ -233,33 +224,31 @@ class _WebShowcaseState extends State<WebShowcase>
   }
 }
 
-/// Planche A4 : papier blanc et repères `#303441` dans les deux thèmes (une
-/// feuille imprimée, pas l'interface).
+/// Planche A4 : `paper` et repères `ink` dans les deux thèmes (FT-091,
+/// invariant 6 : une feuille imprimée, pas l'interface).
 class _Sheet extends StatelessWidget {
   const _Sheet({required this.cards});
 
   final List<Widget> cards;
 
-  static const _mark = Color(0xFF303441);
-
   @override
   Widget build(BuildContext context) {
+    final c = ForgeColors.of(context);
+    final mark = ColoredBox(color: c.ink);
     const cellW = 212 / 3;
     const cellH = 297 / 3;
     return Container(
       width: 236,
       height: 334,
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(3),
-        boxShadow: const [
-          BoxShadow(
-            color: Color.fromRGBO(25, 30, 37, .28),
-            blurRadius: 40,
-            offset: Offset(0, 18),
-          ),
-          BoxShadow(color: Color.fromRGBO(25, 30, 37, .08), spreadRadius: 1),
-        ],
+        color: c.paper,
+        borderRadius: BorderRadius.circular(ForgeRadius.card),
+      ),
+      // FT-091 : l'anneau neutre devient un filet `bd` posé par-dessus (la
+      // mise en page ne bouge pas) ; plus d'ombre portée.
+      foregroundDecoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(ForgeRadius.card),
+        border: Border.all(color: c.bd),
       ),
       child: Stack(
         children: [
@@ -278,7 +267,7 @@ class _Sheet extends StatelessWidget {
                 top: y,
                 width: 1,
                 height: 9,
-                child: const ColoredBox(color: _mark),
+                child: mark,
               ),
           for (final y in const [18.0, 117.0, 216.0, 315.0])
             for (final x in const [1.0, 227.0])
@@ -287,14 +276,14 @@ class _Sheet extends StatelessWidget {
                 top: y - .5,
                 width: 8,
                 height: 1,
-                child: const ColoredBox(color: _mark),
+                child: mark,
               ),
           Positioned(
             right: 10,
             bottom: 4,
             child: Text(
               'A4 · 1/3',
-              style: ForgeText.mono(6.5, color: const Color(0xFF57617A)),
+              style: ForgeText.mono(6.5, color: c.ink.withValues(alpha: .6)),
             ),
           ),
         ],
@@ -317,29 +306,21 @@ class _Pill extends StatelessWidget {
     return Container(
       height: 26,
       padding: const EdgeInsets.symmetric(horizontal: 10),
-      decoration: BoxDecoration(
-        color: c.sf,
-        borderRadius: BorderRadius.circular(9999),
-        boxShadow: const [
-          BoxShadow(
-            color: Color.fromRGBO(25, 30, 37, .15),
-            blurRadius: 8,
-            offset: Offset(0, 2),
-          ),
-        ],
-      ),
+      decoration: BoxDecoration(color: c.sf),
+      // FT-091 : l'ombre devient un filet `bd` posé par-dessus.
+      foregroundDecoration: BoxDecoration(border: Border.all(color: c.bd)),
       child: IconTheme(
-        data: IconThemeData(color: c.prt, size: 14),
+        data: IconThemeData(color: c.fg3, size: 14),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           spacing: 6,
           children: [
             ?leading,
             if (code != null)
-              Text(code, style: ForgeText.mono(11, color: c.prt)),
+              Text(code, style: ForgeText.mono(11, color: c.fg3)),
             Text(
               text,
-              style: ForgeText.ui(12, color: c.fg1, weight: FontWeight.w500),
+              style: ForgeText.ui(12, color: c.fg1, weight: FontWeight.w700),
             ),
           ],
         ),

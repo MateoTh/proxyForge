@@ -14,7 +14,7 @@ Widget _wrap(Widget child, {Brightness brightness = Brightness.light}) =>
 /// grille 3 × 3 de carrés de 16 aux positions 4, 24 et 44 d'un repère de 64,
 /// sans arrondi ni tuile de fond ; huit carrés à l'encre, le centre en orange.
 /// Aux petites tailles, les carrés sont calés au pixel.
-const _snapped = <double, (double, List<double>)>{
+final _snapped = <double, (double, List<double>)>{
   16: (4, [1, 6, 11]),
   24: (6, [2, 9, 16]),
   32: (8, [2, 12, 22]),

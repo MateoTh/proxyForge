@@ -7,8 +7,8 @@ import '../../widgets/brand.dart';
 import '../mobile_keys.dart';
 
 /// Barre de titre mobile (maquette : 52 px, `padding 0 6 0 16`, `gap 9`) :
-/// marque 24, wordmark 17/600, engrenage 44 × 44 radius 12. Avec [onBack]
-/// (FT-070, maquette jetons 1d) : chevron 44 × 44 `prt` puis [title],
+/// marque 24, wordmark 17/700, engrenage 44 × 44 rayon 0. Avec [onBack]
+/// (FT-070, maquette jetons 1d) : chevron 44 × 44 `fg1` puis [title],
 /// `padding 0 6`, `gap 4`.
 class MobileTopBar extends StatelessWidget {
   const MobileTopBar({
@@ -40,7 +40,7 @@ class MobileTopBar extends StatelessWidget {
     final titleStyle = ForgeText.ui(
       17,
       color: c.fg1,
-      weight: FontWeight.w600,
+      weight: FontWeight.w700,
     ).copyWith(letterSpacing: -0.02 * 17);
     return SizedBox(
       height: height,
@@ -60,11 +60,9 @@ class MobileTopBar extends StatelessWidget {
                   onPressed: back,
                   padding: EdgeInsets.zero,
                   style: IconButton.styleFrom(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
+                    shape: const RoundedRectangleBorder(),
                   ),
-                  icon: Icon(Icons.chevron_left, size: 26, color: c.prt),
+                  icon: Icon(Icons.chevron_left, size: 26, color: c.fg1),
                 ),
               ),
               Expanded(
@@ -84,9 +82,7 @@ class MobileTopBar extends StatelessWidget {
                   onPressed: onSettings,
                   padding: EdgeInsets.zero,
                   style: IconButton.styleFrom(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
+                    shape: const RoundedRectangleBorder(),
                     foregroundColor: c.fg3,
                     disabledForegroundColor: c.fg3,
                   ),

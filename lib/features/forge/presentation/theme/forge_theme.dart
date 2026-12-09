@@ -1,37 +1,134 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'forge_colors.dart';
+import 'forge_radius.dart';
+import 'forge_shadow.dart';
 
-/// Texte : Inter (asset). Mono : pile de repli de la maquette, polices
-/// système — décision utilisateur 2026-09-07, pas de JetBrains Mono embarqué
-/// sur desktop et mobile. EN-005 : un navigateur ne donne pas accès aux
-/// polices système (Flutter irait chercher des polices chez Google) ; le web
-/// prend JetBrains Mono (OFL, assets/fonts/OFL-JetBrainsMono.txt).
-const String forgeFontFamily = 'Inter';
-final String forgeMonoFamily = forgeMonoFamilyFor(isWeb: kIsWeb);
-const List<String> forgeMonoFallback = ['Consolas', 'monospace'];
+/// FT-091 : polices OFL embarquées sur toutes les plateformes, web compris
+/// (aucune police système ni Google Fonts). Licences : `assets/fonts/OFL-*`.
+const String forgeFontFamily = 'Archivo';
+const String forgeMonoFamily = 'Martian Mono';
+const String forgeDisplayFamily = 'Big Shoulders Display';
 
-String forgeMonoFamilyFor({required bool isWeb}) =>
-    isWeb ? 'JetBrains Mono' : 'Menlo';
-
+/// Thème Material entièrement explicite (FT-091) : pas de graine, dont les
+/// tons ne sont pas maîtrisés ; l'orange ne sort que pour le bouton rempli
+/// (action principale) et la progression.
 ThemeData forgeTheme(Brightness brightness) {
-  final colors = brightness == Brightness.dark
+  final c = brightness == Brightness.dark
       ? ForgeColors.dark
       : ForgeColors.light;
+  const square = RoundedRectangleBorder();
+  final shadow = ForgeShadow.of(brightness);
+  final scheme = ColorScheme(
+    brightness: brightness,
+    primary: c.pr,
+    onPrimary: c.onAccent,
+    secondary: c.fg1,
+    onSecondary: c.bg,
+    error: c.er,
+    onError: c.onError,
+    surface: c.sf,
+    onSurface: c.fg1,
+    onSurfaceVariant: c.fg3,
+    outline: c.bd,
+    outlineVariant: c.bd,
+    surfaceTint: Colors.transparent,
+    shadow: shadow.single.color,
+    scrim: c.scrim,
+    inverseSurface: c.tip,
+    onInverseSurface: c.tipFg,
+  );
+  OutlineInputBorder field(Color color, [double width = 1]) =>
+      OutlineInputBorder(
+        borderRadius: BorderRadius.zero,
+        borderSide: BorderSide(color: color, width: width),
+      );
+  final squareStyle = ButtonStyle(shape: WidgetStateProperty.all(square));
   final base = ThemeData(
     useMaterial3: true,
     brightness: brightness,
+    colorScheme: scheme,
     fontFamily: forgeFontFamily,
-    colorSchemeSeed: colors.pr,
   );
   return base.copyWith(
-    scaffoldBackgroundColor: colors.bg,
+    scaffoldBackgroundColor: c.bg,
     splashFactory: NoSplash.splashFactory,
-    textTheme: base.textTheme.apply(
-      bodyColor: colors.fg1,
-      displayColor: colors.fg1,
+    textTheme: base.textTheme.apply(bodyColor: c.fg1, displayColor: c.fg1),
+    textSelectionTheme: TextSelectionThemeData(
+      cursorColor: c.fg1,
+      selectionColor: c.fg1.withValues(alpha: .25),
+      selectionHandleColor: c.fg1,
     ),
-    extensions: [colors],
+    inputDecorationTheme: InputDecorationTheme(
+      border: field(c.bd),
+      enabledBorder: field(c.bd),
+      disabledBorder: field(c.bd),
+      focusedBorder: field(c.fg1, 2),
+      errorBorder: field(c.er),
+      focusedErrorBorder: field(c.er, 2),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: squareStyle.copyWith(
+        foregroundColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.disabled) ? c.fg4 : c.fg1,
+        ),
+      ),
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: squareStyle.copyWith(
+        backgroundColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.disabled) ? c.sf2 : c.pr,
+        ),
+        foregroundColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.disabled) ? c.fg3 : c.onAccent,
+        ),
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: squareStyle.copyWith(
+        foregroundColor: WidgetStateProperty.all(c.fg1),
+        side: WidgetStateProperty.all(BorderSide(color: c.bd)),
+      ),
+    ),
+    elevatedButtonTheme: ElevatedButtonThemeData(style: squareStyle),
+    dialogTheme: DialogThemeData(
+      shape: square,
+      backgroundColor: c.sf,
+      surfaceTintColor: Colors.transparent,
+      shadowColor: shadow.single.color,
+    ),
+    popupMenuTheme: PopupMenuThemeData(
+      shape: square,
+      color: c.sf,
+      surfaceTintColor: Colors.transparent,
+      shadowColor: shadow.single.color,
+    ),
+    tooltipTheme: TooltipThemeData(
+      decoration: BoxDecoration(color: c.tip, boxShadow: shadow),
+      textStyle: TextStyle(color: c.tipFg, fontFamily: forgeFontFamily),
+    ),
+    bottomSheetTheme: BottomSheetThemeData(
+      shape: square,
+      backgroundColor: c.sf,
+      modalBackgroundColor: c.sf,
+      surfaceTintColor: Colors.transparent,
+      shadowColor: shadow.single.color,
+    ),
+    snackBarTheme: SnackBarThemeData(
+      shape: square,
+      backgroundColor: c.tip,
+      contentTextStyle: TextStyle(color: c.tipFg, fontFamily: forgeFontFamily),
+    ),
+    progressIndicatorTheme: ProgressIndicatorThemeData(
+      color: c.pr,
+      linearTrackColor: c.sf2,
+      circularTrackColor: Colors.transparent,
+      borderRadius: BorderRadius.circular(ForgeRadius.none),
+    ),
+    scrollbarTheme: ScrollbarThemeData(
+      thumbColor: WidgetStateProperty.all(c.fg3),
+      radius: Radius.zero,
+    ),
+    extensions: [c],
   );
 }

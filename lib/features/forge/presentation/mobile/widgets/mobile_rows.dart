@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../../theme/forge_colors.dart';
 import '../../theme/forge_text.dart';
 
-/// Groupe de lignes de réglage (maquette rangée 10) : bordure `hl`, radius
-/// 12, fond `sf`, séparateur `hl` entre les lignes.
+/// Groupe de lignes de réglage (maquette rangée 10) : bordure `bd`, rayon 0
+/// (FT-091), fond `sf`, séparateur `bd` entre les lignes.
 class MobileRowGroup extends StatelessWidget {
   const MobileRowGroup({super.key, required this.children});
 
@@ -17,13 +17,12 @@ class MobileRowGroup extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: c.sf,
-        border: Border.all(color: c.hl),
-        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: c.bd),
       ),
       child: Column(
         children: [
           for (final (i, child) in children.indexed) ...[
-            if (i > 0) Divider(height: 1, thickness: 1, color: c.hl),
+            if (i > 0) Divider(height: 1, thickness: 1, color: c.bd),
             child,
           ],
         ],

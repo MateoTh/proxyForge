@@ -5,6 +5,8 @@ import '../../domain/models/design.dart';
 import '../formats.dart';
 import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
+import '../theme/forge_radius.dart';
+import '../theme/forge_shadow.dart';
 import '../theme/forge_text.dart';
 import 'card_tile.dart' show ThumbnailImage;
 import 'skeleton.dart';
@@ -17,7 +19,7 @@ bool isDesignImage(String path) {
       lower.endsWith('.jpeg');
 }
 
-/// Étiquette « Perso » (`prbg` / `prt`, maquette F) : à la place de
+/// Étiquette « Perso » (FT-091 : `sf2` / `fg1`, maquette F) : à la place de
 /// l'étiquette de cadre dans la bande, du code d'extension dans la grille.
 class PersoLabel extends StatelessWidget {
   const PersoLabel({super.key});
@@ -27,13 +29,10 @@ class PersoLabel extends StatelessWidget {
     final c = ForgeColors.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-      decoration: BoxDecoration(
-        color: c.prbg,
-        borderRadius: BorderRadius.circular(4),
-      ),
+      decoration: BoxDecoration(color: c.sf2),
       child: Text(
         persoLabel,
-        style: ForgeText.ui(11, color: c.prt, weight: FontWeight.w500),
+        style: ForgeText.ui(11, color: c.fg1, weight: FontWeight.w700),
       ),
     );
   }
@@ -74,14 +73,11 @@ class _ImportDesignTileState extends State<ImportDesignTile> {
       child: GestureDetector(
         onTap: widget.onTap,
         child: CustomPaint(
-          foregroundPainter: _DashedBorder(color: _hover ? c.pr : c.bd),
+          foregroundPainter: _DashedBorder(color: _hover ? c.fg1 : c.bd),
           child: Container(
             width: widget.width,
             height: widget.height,
-            decoration: BoxDecoration(
-              color: _hover ? c.prbg : c.sf2,
-              borderRadius: BorderRadius.circular(8),
-            ),
+            decoration: BoxDecoration(color: _hover ? c.hl : c.sf2),
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -92,10 +88,9 @@ class _ImportDesignTileState extends State<ImportDesignTile> {
                   height: 32,
                   decoration: BoxDecoration(
                     color: c.sf,
-                    border: Border.all(color: c.hl),
-                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: c.bd),
                   ),
-                  child: Icon(ForgeIcons.upload, size: 16, color: c.prt),
+                  child: Icon(ForgeIcons.upload, size: 16, color: c.fg1),
                 ),
                 Text(
                   widget.label,
@@ -103,7 +98,7 @@ class _ImportDesignTileState extends State<ImportDesignTile> {
                   style: ForgeText.ui(
                     13,
                     color: c.fg1,
-                    weight: FontWeight.w500,
+                    weight: FontWeight.w700,
                   ),
                 ),
                 Text(
@@ -131,13 +126,7 @@ class _DashedBorder extends CustomPainter {
       ..color = color
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1;
-    final path = Path()
-      ..addRRect(
-        RRect.fromRectAndRadius(
-          Offset.zero & size,
-          const Radius.circular(8),
-        ).deflate(.5),
-      );
+    final path = Path()..addRect((Offset.zero & size).deflate(.5));
     for (final metric in path.computeMetrics()) {
       for (var d = 0.0; d < metric.length; d += 8) {
         canvas.drawPath(metric.extractPath(d, d + 4), paint);
@@ -199,27 +188,27 @@ class _DesignTileState extends State<DesignTile> {
             children: [
               Container(
                 height: widget.height,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
-                  boxShadow: [
-                    BoxShadow(
-                      color: ring ? c.pr : c.hl,
-                      spreadRadius: ring ? 2 : 1,
-                    ),
-                  ],
+                // FT-091 : l'anneau devient un filet en avant-plan (choisi ou
+                // survolé : `fg1` 2 px ; sinon `bd`), la mise en page ne
+                // bouge pas.
+                foregroundDecoration: BoxDecoration(
+                  border: ring
+                      ? Border.all(color: c.fg1, width: 2)
+                      : Border.all(color: c.bd),
+                  borderRadius: BorderRadius.circular(ForgeRadius.card),
                 ),
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(ForgeRadius.card),
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      ColoredBox(color: c.hl),
+                      ColoredBox(color: c.sf2),
                       Image(
                         image: widget.thumbnailImage(Uri.file(d.frontPath)),
                         fit: BoxFit.cover,
                         frameBuilder: (context, child, frame, wasSync) =>
                             frame == null && !wasSync
-                            ? const SkeletonBox(radius: 0)
+                            ? const SkeletonBox(radius: ForgeRadius.none)
                             : child,
                         errorBuilder: (_, _, _) => const SizedBox.shrink(),
                       ),
@@ -235,8 +224,10 @@ class _DesignTileState extends State<DesignTile> {
                             ),
                             decoration: BoxDecoration(
                               color: c.sf,
-                              border: Border.all(color: c.hl),
-                              borderRadius: BorderRadius.circular(6),
+                              border: Border.all(color: c.bd),
+                              borderRadius: BorderRadius.circular(
+                                ForgeRadius.pill,
+                              ),
                             ),
                             child: Text(
                               '×$n',
@@ -257,16 +248,13 @@ class _DesignTileState extends State<DesignTile> {
                               horizontal: 7,
                               vertical: 2,
                             ),
-                            decoration: BoxDecoration(
-                              color: c.pr,
-                              borderRadius: BorderRadius.circular(6),
-                            ),
+                            decoration: BoxDecoration(color: c.fg1),
                             child: Text(
                               'Sélectionnée',
                               style: ForgeText.ui(
                                 11,
-                                color: Colors.white,
-                                weight: FontWeight.w600,
+                                color: c.bg,
+                                weight: FontWeight.w700,
                               ),
                             ),
                           ),
@@ -299,7 +287,7 @@ class _DesignTileState extends State<DesignTile> {
         message: tip,
         decoration: BoxDecoration(
           color: c.tip,
-          borderRadius: BorderRadius.circular(6),
+          boxShadow: ForgeShadow.of(Theme.of(context).brightness),
         ),
         textStyle: ForgeText.ui(12, color: c.tipFg),
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),

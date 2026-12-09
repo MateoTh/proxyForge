@@ -6,7 +6,7 @@ import '../token_print_formats.dart';
 import '../token_print_keys.dart';
 
 /// Champ « Nom du jeton » (FT-071, maquette rangées 2 et 3) : 48, bordure 1
-/// `bd` (2 `pr` avec le focus), radius 12, fond `sf`, loupe 20, croix 44
+/// `bd` (2 `fg1` avec le focus, FT-091), rayon 0, fond `sf`, loupe 20, croix 44
 /// quand il y a du texte. Recherche à la validation clavier.
 class TokenSearchField extends StatefulWidget {
   const TokenSearchField({
@@ -63,10 +63,9 @@ class _TokenSearchFieldState extends State<TokenSearchField> {
       decoration: BoxDecoration(
         color: c.sf,
         border: Border.all(
-          color: focused ? c.pr : c.bd,
+          color: focused ? c.fg1 : c.bd,
           width: focused ? 2 : 1,
         ),
-        borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         spacing: 10,
@@ -79,7 +78,6 @@ class _TokenSearchFieldState extends State<TokenSearchField> {
               focusNode: _focus,
               textInputAction: TextInputAction.search,
               autocorrect: false,
-              cursorColor: c.pr,
               style: ForgeText.ui(16, color: c.fg1),
               decoration: InputDecoration.collapsed(
                 hintText: tokenSearchHint,

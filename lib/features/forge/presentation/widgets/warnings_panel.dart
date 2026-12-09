@@ -95,8 +95,7 @@ class _WarningsPanelState extends State<WarningsPanel> {
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: c.sf,
-        border: Border.all(color: c.hl),
-        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: c.bd),
       ),
       child: Column(
         children: [
@@ -109,7 +108,7 @@ class _WarningsPanelState extends State<WarningsPanel> {
               padding: const EdgeInsets.symmetric(horizontal: 18),
               decoration: BoxDecoration(
                 border: _expanded
-                    ? Border(bottom: BorderSide(color: c.hl))
+                    ? Border(bottom: BorderSide(color: c.bd))
                     : null,
               ),
               child: Row(
@@ -121,7 +120,7 @@ class _WarningsPanelState extends State<WarningsPanel> {
                     style: ForgeText.ui(
                       14,
                       color: c.fg1,
-                      weight: FontWeight.w500,
+                      weight: FontWeight.w700,
                     ),
                   ),
                   Text('(${w.count})', style: ForgeText.mono(12, color: c.fg4)),
@@ -141,7 +140,7 @@ class _WarningsPanelState extends State<WarningsPanel> {
                 decoration: BoxDecoration(
                   border: i == sections.length - 1
                       ? null
-                      : Border(bottom: BorderSide(color: c.hl)),
+                      : Border(bottom: BorderSide(color: c.bd)),
                 ),
                 child: section,
               ),
@@ -178,7 +177,7 @@ class _Section extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: ForgeText.ui(13, color: c.fg1, weight: FontWeight.w500),
+                style: ForgeText.ui(13, color: c.fg1, weight: FontWeight.w700),
               ),
               if (count != null)
                 Text('($count)', style: ForgeText.mono(13, color: c.fg4)),
@@ -203,8 +202,7 @@ class _Chip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
         color: c.sf2,
-        border: Border.all(color: c.hl),
-        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: c.bd),
       ),
       child: Text(text, style: ForgeText.mono(12.5, color: c.fg2)),
     );

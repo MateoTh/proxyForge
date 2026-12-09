@@ -1177,7 +1177,15 @@ void main() {
       final h = ForgeHarness();
       final cubit = await openSettings(tester, h);
 
-      expect(find.byType(Opacity), findsNothing);
+      // FT-091 : le bouton principal désactivé, derrière le panneau, porte
+      // son opacité `.dis` ; seul le panneau compte ici.
+      expect(
+        find.descendant(
+          of: find.byType(SettingsPanel),
+          matching: find.byType(Opacity),
+        ),
+        findsNothing,
+      );
       // FT-079 : « Langue des cartes » ouvre l'onglet Deck.
       await tester.ensureVisible(find.byKey(ForgeKeys.segment(Duplex.off)));
       await tester.pump();
@@ -1223,7 +1231,15 @@ void main() {
 
       await tester.tap(find.byKey(ForgeKeys.segment(OutputKind.pdf)));
       await tester.pump();
-      expect(find.byType(Opacity), findsNothing);
+      // FT-091 : le bouton principal désactivé, derrière le panneau, porte
+      // son opacité `.dis` ; seul le panneau compte ici.
+      expect(
+        find.descendant(
+          of: find.byType(SettingsPanel),
+          matching: find.byType(Opacity),
+        ),
+        findsNothing,
+      );
       expect(
         find.text('×2 · upscayl-standard-4x · PDF'),
         findsNothing,

@@ -8,6 +8,8 @@ import '../../cubit/forge_state.dart';
 import '../../formats.dart';
 import '../../theme/forge_colors.dart';
 import '../../theme/forge_icons.dart';
+import '../../theme/forge_radius.dart';
+import '../../theme/forge_shadow.dart';
 import '../../theme/forge_text.dart';
 import '../../widgets/card_tile.dart' show ThumbnailImage;
 import '../../widgets/design_tiles.dart';
@@ -87,14 +89,7 @@ class PrintingsSheet extends StatelessWidget {
       key: MobileKeys.sheet,
       decoration: BoxDecoration(
         color: c.sf,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x2E191E25),
-            blurRadius: 24,
-            offset: Offset(0, -8),
-          ),
-        ],
+        boxShadow: ForgeShadow.of(Theme.of(context).brightness),
       ),
       child: SafeArea(
         top: false,
@@ -111,10 +106,7 @@ class PrintingsSheet extends StatelessWidget {
                   child: Container(
                     width: 36,
                     height: 5,
-                    decoration: BoxDecoration(
-                      color: c.bd,
-                      borderRadius: BorderRadius.circular(9999),
-                    ),
+                    decoration: BoxDecoration(color: c.bd),
                   ),
                 ),
               ),
@@ -137,7 +129,7 @@ class PrintingsSheet extends StatelessWidget {
                               style: ForgeText.ui(
                                 17,
                                 color: c.fg1,
-                                weight: FontWeight.w600,
+                                weight: FontWeight.w700,
                               ).copyWith(letterSpacing: -0.01 * 17),
                             ),
                             Text(
@@ -164,9 +156,7 @@ class PrintingsSheet extends StatelessWidget {
                           key: MobileKeys.sheetClose,
                           padding: EdgeInsets.zero,
                           style: IconButton.styleFrom(
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
+                            shape: const RoundedRectangleBorder(),
                           ),
                           icon: Icon(ForgeIcons.x, size: 22, color: c.fg3),
                           onPressed: onClose,
@@ -239,8 +229,8 @@ class PrintingsSheet extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 20),
           decoration: BoxDecoration(
             border: Border(
-              top: BorderSide(color: c.hl),
-              bottom: BorderSide(color: c.hl),
+              top: BorderSide(color: c.bd),
+              bottom: BorderSide(color: c.bd),
             ),
           ),
           child: Row(
@@ -277,10 +267,7 @@ class PrintingsSheet extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: c.wabg,
-        borderRadius: BorderRadius.circular(10),
-      ),
+      decoration: BoxDecoration(color: c.wabg),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 10,
@@ -305,8 +292,8 @@ class PrintingsSheet extends StatelessWidget {
                       printInEnglishLabel,
                       style: ForgeText.ui(
                         13,
-                        color: c.prt,
-                        weight: FontWeight.w600,
+                        color: c.fg1,
+                        weight: FontWeight.w700,
                       ),
                     ),
                   ),
@@ -336,15 +323,12 @@ class PrintingsSheet extends StatelessWidget {
 
     Widget lowChip() => Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(
-        color: c.wabg,
-        borderRadius: BorderRadius.circular(6),
-      ),
+      decoration: BoxDecoration(color: c.wabg),
       child: Text(lowResMobileLabel, style: ForgeText.ui(12, color: c.wa)),
     );
     Widget check(bool on) => SizedBox(
       width: 22,
-      child: on ? Icon(ForgeIcons.check, size: 20, color: c.prt) : null,
+      child: on ? Icon(ForgeIcons.check, size: 20, color: c.fg1) : null,
     );
     Widget row({
       required Key key,
@@ -357,7 +341,7 @@ class PrintingsSheet extends StatelessWidget {
         height: 48,
         padding: const EdgeInsets.symmetric(horizontal: 20),
         decoration: BoxDecoration(
-          border: Border(bottom: BorderSide(color: c.hl)),
+          border: Border(bottom: BorderSide(color: c.bd)),
         ),
         child: Row(spacing: 10, children: children),
       ),
@@ -375,7 +359,7 @@ class PrintingsSheet extends StatelessWidget {
                 child: IconButton(
                   key: MobileKeys.sheetLanguageBack,
                   padding: EdgeInsets.zero,
-                  icon: Icon(Icons.chevron_left, size: 26, color: c.prt),
+                  icon: Icon(Icons.chevron_left, size: 26, color: c.fg1),
                   onPressed: close,
                 ),
               ),
@@ -388,7 +372,7 @@ class PrintingsSheet extends StatelessWidget {
                       style: ForgeText.ui(
                         17,
                         color: c.fg1,
-                        weight: FontWeight.w600,
+                        weight: FontWeight.w700,
                       ),
                     ),
                     Text(
@@ -432,7 +416,7 @@ class PrintingsSheet extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(20, 14, 20, 6),
           child: Text(
             printLanguagesCaption(card.code),
-            style: ForgeText.ui(12, color: c.fg4, weight: FontWeight.w600),
+            style: ForgeText.ui(12, color: c.fg4, weight: FontWeight.w700),
           ),
         ),
         if (preview.openLanguagesFailed)
@@ -449,7 +433,7 @@ class PrintingsSheet extends StatelessWidget {
                 ),
               ),
               Text('·', style: ForgeText.ui(15, color: c.fg4)),
-              Text(languagesRetryLabel, style: ForgeText.ui(15, color: c.prt)),
+              Text(languagesRetryLabel, style: ForgeText.ui(15, color: c.fg1)),
             ],
           )
         else if (langs == null)
@@ -530,7 +514,6 @@ class PrintingsSheet extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: c.sf,
                   border: Border.all(color: c.bd),
-                  borderRadius: BorderRadius.circular(10),
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: Row(
@@ -542,7 +525,7 @@ class PrintingsSheet extends StatelessWidget {
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         border: Border.symmetric(
-                          vertical: BorderSide(color: c.hl),
+                          vertical: BorderSide(color: c.bd),
                         ),
                       ),
                       child: Text(
@@ -642,9 +625,9 @@ class PrintingsSheet extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     child: Text(
                       retryLabel,
-                      style: ForgeText.ui(13, color: c.prt).copyWith(
+                      style: ForgeText.ui(13, color: c.fg1).copyWith(
                         decoration: TextDecoration.underline,
-                        decorationColor: c.prt,
+                        decorationColor: c.fg1,
                       ),
                     ),
                   ),
@@ -794,28 +777,27 @@ class MobileVariantTile extends StatelessWidget {
           children: [
             Container(
               height: 173,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(10),
-                boxShadow: v.isCurrent
-                    ? [
-                        BoxShadow(color: c.pr, spreadRadius: 4),
-                        BoxShadow(color: c.sf, spreadRadius: 2),
-                      ]
-                    : [BoxShadow(color: c.hl, spreadRadius: 1)],
+              // FT-091 : l'anneau devient un filet au premier plan —
+              // impression courante (choisie) `fg1` 2 px, sinon `bd` 1 px.
+              foregroundDecoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(ForgeRadius.card),
+                border: v.isCurrent
+                    ? Border.all(color: c.fg1, width: 2)
+                    : Border.all(color: c.bd),
               ),
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(ForgeRadius.card),
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    ColoredBox(color: c.hl),
+                    ColoredBox(color: c.sf2),
                     if (p.thumbnailUrl case final url?)
                       Image(
                         image: thumbnailImage(url),
                         fit: BoxFit.cover,
                         frameBuilder: (context, child, frame, wasSync) =>
                             frame == null && !wasSync
-                            ? const SkeletonBox(radius: 0)
+                            ? const SkeletonBox(radius: ForgeRadius.none)
                             : child,
                         errorBuilder: (_, _, _) => const SizedBox.shrink(),
                       ),
@@ -831,10 +813,7 @@ class MobileVariantTile extends StatelessWidget {
                             horizontal: 6,
                             vertical: 2,
                           ),
-                          decoration: BoxDecoration(
-                            color: c.wabg,
-                            borderRadius: BorderRadius.circular(6),
-                          ),
+                          decoration: BoxDecoration(color: c.wabg),
                           child: Text(
                             lowResMobileLabel,
                             style: ForgeText.ui(11, color: c.wa),
@@ -852,8 +831,10 @@ class MobileVariantTile extends StatelessWidget {
                           ),
                           decoration: BoxDecoration(
                             color: c.sf,
-                            border: Border.all(color: c.hl),
-                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(color: c.bd),
+                            borderRadius: BorderRadius.circular(
+                              ForgeRadius.pill,
+                            ),
                           ),
                           child: Text(
                             '×$n',
@@ -896,8 +877,8 @@ class MobileVariantTile extends StatelessWidget {
                 style: inLang
                     ? ForgeText.mono(
                         11.5,
-                        color: c.prt,
-                        weight: FontWeight.w600,
+                        color: c.fg1,
+                        weight: FontWeight.w500,
                       )
                     : ForgeText.ui(11.5, color: c.fg4),
               ),
@@ -919,18 +900,15 @@ class MobileVariantTile extends StatelessWidget {
                         horizontal: 6,
                         vertical: 1,
                       ),
-                      decoration: BoxDecoration(
-                        color: c.prbg,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
+                      decoration: BoxDecoration(color: c.sf2),
                       child: Text(
                         label,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: ForgeText.ui(
                           11,
-                          color: c.prt,
-                          weight: FontWeight.w500,
+                          color: c.fg1,
+                          weight: FontWeight.w700,
                         ),
                       ),
                     ),

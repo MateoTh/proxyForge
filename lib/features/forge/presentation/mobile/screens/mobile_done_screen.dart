@@ -134,7 +134,6 @@ class MobileDoneScreen extends StatelessWidget {
                     child: MobileSecondaryButton(
                       key: MobileKeys.copyDecklistButton,
                       label: copyDecklistLabel,
-                      radius: 12,
                       onPressed: () => _copyDecklist(context),
                     ),
                   ),
@@ -142,7 +141,6 @@ class MobileDoneScreen extends StatelessWidget {
                     child: MobileSecondaryButton(
                       key: MobileKeys.newDecklistButton,
                       label: newDecklistLabel,
-                      radius: 12,
                       onPressed: onNewDecklist,
                     ),
                   ),
@@ -171,7 +169,6 @@ class _SuccessCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: c.okbg,
         border: Border.all(color: c.ok),
-        borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         spacing: 14,
@@ -240,7 +237,7 @@ class _PagesSection extends StatelessWidget {
                 style: ForgeText.ui(
                   13,
                   color: c.fg3,
-                  weight: FontWeight.w600,
+                  weight: FontWeight.w700,
                 ).copyWith(letterSpacing: 0.05 * 13),
               ),
               Text(

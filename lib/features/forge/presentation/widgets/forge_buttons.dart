@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../theme/forge_colors.dart';
+import '../theme/forge_radius.dart';
 import '../theme/forge_text.dart';
 
-/// Bouton primaire de la maquette : fond `pr`, texte blanc 13/500, radius 8 ;
-/// désactivé : fond `hl`, texte `fg4`.
+/// Bouton principal (FT-091, l'action principale de l'écran, seule à porter
+/// l'orange) : fond `pr`, texte `onAccent` 13/700, rayon 0 ; désactivé :
+/// fond `sf2`, texte `fg3`, opacité 0,6 (`.dis` de la maquette).
 class ForgePrimaryButton extends StatelessWidget {
   const ForgePrimaryButton({
     super.key,
@@ -26,47 +28,73 @@ class ForgePrimaryButton extends StatelessWidget {
     final c = ForgeColors.of(context);
     final style = ButtonStyle(
       backgroundColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.disabled) ? c.hl : c.pr,
+        (s) => s.contains(WidgetState.disabled) ? c.sf2 : c.pr,
       ),
       foregroundColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.disabled) ? c.fg4 : Colors.white,
+        (s) => s.contains(WidgetState.disabled) ? c.fg3 : c.onAccent,
       ),
-      overlayColor: WidgetStateProperty.all(
-        Colors.white.withValues(alpha: .08),
-      ),
+      overlayColor: WidgetStateProperty.all(c.onAccent.withValues(alpha: .08)),
       textStyle: WidgetStateProperty.all(
-        ForgeText.ui(13, color: Colors.white, weight: FontWeight.w500),
+        ForgeText.ui(13, color: c.onAccent, weight: FontWeight.w700),
       ),
       padding: WidgetStateProperty.all(
         EdgeInsets.symmetric(horizontal: horizontalPadding),
       ),
       minimumSize: WidgetStateProperty.all(Size(0, height)),
       fixedSize: WidgetStateProperty.all(Size.fromHeight(height)),
-      shape: WidgetStateProperty.all(
-        RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-      ),
+      shape: WidgetStateProperty.all(const RoundedRectangleBorder()),
       iconSize: WidgetStateProperty.all(16),
       elevation: WidgetStateProperty.all(0),
     );
     final icon = this.icon;
-    if (icon == null) {
-      return FilledButton(
-        style: style,
-        onPressed: onPressed,
-        child: Text(label),
-      );
-    }
-    return FilledButton.icon(
-      style: style,
-      onPressed: onPressed,
-      icon: Icon(icon),
-      label: Text(label),
+    return Opacity(
+      opacity: onPressed == null ? .6 : 1,
+      child: icon == null
+          ? FilledButton(style: style, onPressed: onPressed, child: Text(label))
+          : FilledButton.icon(
+              style: style,
+              onPressed: onPressed,
+              icon: Icon(icon),
+              label: Text(label),
+            ),
     );
   }
 }
 
-/// Bouton secondaire : bordure `bd`, fond `sf`, texte `fg1` 13/500 ;
-/// `active` (panneau Réglages ouvert) : fond `prbg`, texte / icône `prt`.
+/// Bouton destructif (FT-091) : fond `er`, texte `onError` 13/700, rayon 0.
+class ForgeDestructiveButton extends StatelessWidget {
+  const ForgeDestructiveButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ForgeColors.of(context);
+    return FilledButton(
+      style: ButtonStyle(
+        backgroundColor: WidgetStateProperty.all(c.er),
+        foregroundColor: WidgetStateProperty.all(c.onError),
+        overlayColor: WidgetStateProperty.all(c.onError.withValues(alpha: .08)),
+        textStyle: WidgetStateProperty.all(
+          ForgeText.ui(13, color: c.onError, weight: FontWeight.w700),
+        ),
+        shape: WidgetStateProperty.all(const RoundedRectangleBorder()),
+        elevation: WidgetStateProperty.all(0),
+      ),
+      onPressed: onPressed,
+      child: Text(label),
+    );
+  }
+}
+
+/// Bouton secondaire : filet `bd`, fond `sf`, texte `fg1` 13/700, rayon 0 ;
+/// `active` (panneau Réglages ouvert, FT-091 : un élément choisi, à l'encre) :
+/// filet `fg1` de 2 px, icône `fg1`.
 class ForgeSecondaryButton extends StatelessWidget {
   const ForgeSecondaryButton({
     super.key,
@@ -88,32 +116,30 @@ class ForgeSecondaryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
-    final fg = active ? c.prt : c.fg1;
+    final fg = c.fg1;
+    final side = active
+        ? BorderSide(color: c.fg1, width: 2)
+        : BorderSide(color: c.bd);
     final style = ButtonStyle(
-      backgroundColor: WidgetStateProperty.all(active ? c.prbg : c.sf),
+      backgroundColor: WidgetStateProperty.all(c.sf),
       foregroundColor: WidgetStateProperty.resolveWith(
         (s) => s.contains(WidgetState.disabled) ? c.fg4 : fg,
       ),
       iconColor: WidgetStateProperty.resolveWith(
         (s) =>
-            s.contains(WidgetState.disabled) ? c.fg4 : (active ? c.prt : c.fg3),
+            s.contains(WidgetState.disabled) ? c.fg4 : (active ? c.fg1 : c.fg3),
       ),
       overlayColor: WidgetStateProperty.all(c.hl.withValues(alpha: .5)),
-      side: WidgetStateProperty.resolveWith(
-        (s) =>
-            BorderSide(color: s.contains(WidgetState.disabled) ? c.hl : c.bd),
-      ),
+      side: WidgetStateProperty.all(side),
       textStyle: WidgetStateProperty.all(
-        ForgeText.ui(13, color: fg, weight: FontWeight.w500),
+        ForgeText.ui(13, color: fg, weight: FontWeight.w700),
       ),
       padding: WidgetStateProperty.all(
         EdgeInsets.symmetric(horizontal: horizontalPadding),
       ),
       minimumSize: WidgetStateProperty.all(Size(0, height)),
       fixedSize: WidgetStateProperty.all(Size.fromHeight(height)),
-      shape: WidgetStateProperty.all(
-        RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-      ),
+      shape: WidgetStateProperty.all(RoundedRectangleBorder(side: side)),
       iconSize: WidgetStateProperty.all(16),
     );
     final icon = this.icon;
@@ -133,8 +159,10 @@ class ForgeSecondaryButton extends StatelessWidget {
   }
 }
 
-/// FT-089 : bouton tonal (« Essayer avec un exemple ») : fond `prbg`, texte
-/// et icône `prt` 13/500, radius 8, sans bordure ; désactivé : fond `hl`.
+/// FT-089 : bouton tonal (« Essayer avec un exemple ») : FT-091, ce n'est pas
+/// l'action principale, il passe à l'encre : fond `sf2`, texte et icône `fg1`
+/// 13/700, rayon 0, sans bordure (filet `fg1` au survol) ; désactivé : texte
+/// `fg4`.
 class ForgeTonalButton extends StatelessWidget {
   const ForgeTonalButton({
     super.key,
@@ -143,7 +171,7 @@ class ForgeTonalButton extends StatelessWidget {
     this.icon,
     this.height = 36,
     this.horizontalPadding = 16,
-    this.radius = 8,
+    this.radius = ForgeRadius.none,
     this.fontSize = 13,
     this.expand = false,
   });
@@ -163,20 +191,18 @@ class ForgeTonalButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
     final style = ButtonStyle(
-      backgroundColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.disabled) ? c.hl : c.prbg,
-      ),
+      backgroundColor: WidgetStateProperty.all(c.sf2),
       foregroundColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.disabled) ? c.fg4 : c.prt,
+        (s) => s.contains(WidgetState.disabled) ? c.fg4 : c.fg1,
       ),
-      overlayColor: WidgetStateProperty.all(c.pr.withValues(alpha: .08)),
+      overlayColor: WidgetStateProperty.all(c.hl.withValues(alpha: .6)),
       side: WidgetStateProperty.resolveWith(
         (s) => s.contains(WidgetState.hovered)
-            ? BorderSide(color: c.pr)
+            ? BorderSide(color: c.fg1)
             : BorderSide.none,
       ),
       textStyle: WidgetStateProperty.all(
-        ForgeText.ui(fontSize, color: c.prt, weight: FontWeight.w500),
+        ForgeText.ui(fontSize, color: c.fg1, weight: FontWeight.w700),
       ),
       padding: WidgetStateProperty.all(
         EdgeInsets.symmetric(horizontal: horizontalPadding),
@@ -208,7 +234,7 @@ class ForgeTonalButton extends StatelessWidget {
 }
 
 /// FT-089 : bouton fantôme (« Choisir un fichier… », « Effacer ») : fond
-/// transparent, texte [color] (défaut `fg2`) 13/500, icône `fg3`.
+/// transparent, texte [color] (défaut `fg2`) 13/700, icône `fg3`, rayon 0.
 class ForgeGhostButton extends StatelessWidget {
   const ForgeGhostButton({
     super.key,
@@ -219,7 +245,7 @@ class ForgeGhostButton extends StatelessWidget {
     this.height = 32,
     this.horizontalPadding = 12,
     this.fontSize = 13,
-    this.radius = 8,
+    this.radius = ForgeRadius.none,
   });
 
   final String label;
@@ -243,7 +269,7 @@ class ForgeGhostButton extends StatelessWidget {
       iconColor: WidgetStateProperty.all(color ?? c.fg3),
       overlayColor: WidgetStateProperty.all(c.hl.withValues(alpha: .6)),
       textStyle: WidgetStateProperty.all(
-        ForgeText.ui(fontSize, color: fg, weight: FontWeight.w500),
+        ForgeText.ui(fontSize, color: fg, weight: FontWeight.w700),
       ),
       padding: WidgetStateProperty.all(
         EdgeInsets.symmetric(horizontal: horizontalPadding),

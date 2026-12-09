@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../theme/forge_colors.dart';
 import '../../theme/forge_icons.dart';
+import '../../theme/forge_shadow.dart';
 import '../../theme/forge_text.dart';
 import 'mobile_rows.dart';
 
@@ -18,8 +19,8 @@ class SheetOption<T> {
 }
 
 /// Feuille d'options (FT-047) : cadre de la feuille des impressions (`sf`,
-/// radius 20, poignée 36 × 5, ombre) + titre 17/600 + groupe de lignes 52
-/// avec coche `pr` sur la courante. Choisir appelle [onSelect] et ferme.
+/// rayon 0, poignée 36 × 5, ombre Forge) + titre 17/700 + groupe de lignes 52
+/// avec coche `fg1` sur la courante (FT-091). Choisir appelle [onSelect] et ferme.
 Future<void> showMobileOptionSheet<T>(
   BuildContext context, {
   required String title,
@@ -68,14 +69,7 @@ class _OptionSheet<T> extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: c.sf,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x2E191E25),
-            blurRadius: 24,
-            offset: Offset(0, -8),
-          ),
-        ],
+        boxShadow: ForgeShadow.of(Theme.of(context).brightness),
       ),
       child: SafeArea(
         top: false,
@@ -89,10 +83,7 @@ class _OptionSheet<T> extends StatelessWidget {
                 child: Container(
                   width: 36,
                   height: 5,
-                  decoration: BoxDecoration(
-                    color: c.bd,
-                    borderRadius: BorderRadius.circular(9999),
-                  ),
+                  decoration: BoxDecoration(color: c.bd),
                 ),
               ),
             ),
@@ -103,7 +94,7 @@ class _OptionSheet<T> extends StatelessWidget {
                 style: ForgeText.ui(
                   17,
                   color: c.fg1,
-                  weight: FontWeight.w600,
+                  weight: FontWeight.w700,
                 ).copyWith(letterSpacing: -0.01 * 17),
               ),
             ),
@@ -147,7 +138,7 @@ class _OptionSheet<T> extends StatelessWidget {
                                       Icon(
                                         ForgeIcons.check,
                                         size: 20,
-                                        color: c.pr,
+                                        color: c.fg1,
                                       ),
                                   ],
                                 ),

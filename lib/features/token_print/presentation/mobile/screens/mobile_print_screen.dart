@@ -48,7 +48,7 @@ class MobilePrintScreen extends StatelessWidget {
                 style: ForgeText.ui(
                   17,
                   color: c.fg1,
-                  weight: FontWeight.w600,
+                  weight: FontWeight.w700,
                 ).copyWith(letterSpacing: -0.02 * 17),
               ),
             ),
@@ -88,7 +88,7 @@ class MobilePrintScreen extends StatelessWidget {
                       style: ForgeText.ui(
                         20,
                         color: c.fg1,
-                        weight: FontWeight.w600,
+                        weight: FontWeight.w700,
                       ).copyWith(letterSpacing: -0.01 * 20),
                     ),
                     Text(
@@ -101,14 +101,12 @@ class MobilePrintScreen extends StatelessWidget {
                     ),
                   ],
                 ),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(9999),
-                  child: LinearProgressIndicator(
-                    value: run.fraction,
-                    minHeight: 4,
-                    backgroundColor: c.hl,
-                    color: paused ? c.fg4 : c.pr,
-                  ),
+                // FT-091 : barre à rayon 0, peinte par `progressIndicatorTheme`
+                // (pr sur sf2) ; en pause, grisée en fg4.
+                LinearProgressIndicator(
+                  value: run.fraction,
+                  minHeight: 4,
+                  color: paused ? c.fg4 : null,
                 ),
                 Row(
                   mainAxisSize: MainAxisSize.min,
@@ -134,8 +132,7 @@ class MobilePrintScreen extends StatelessWidget {
                     ),
                     decoration: BoxDecoration(
                       color: c.sf,
-                      border: Border.all(color: c.hl),
-                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: c.bd),
                     ),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -180,7 +177,6 @@ class MobilePrintScreen extends StatelessWidget {
         child: MobileSecondaryButton(
           key: TokenPrintKeys.printCancel,
           label: cancelLabel,
-          radius: 12,
           onPressed: onCancel,
         ),
       ),
@@ -288,7 +284,7 @@ class _Outcome extends StatelessWidget {
             Container(
               width: 64,
               height: 64,
-              decoration: BoxDecoration(color: badge, shape: BoxShape.circle),
+              decoration: BoxDecoration(color: badge),
               child: Icon(icon, size: 28, color: color),
             ),
             Text(
@@ -297,7 +293,7 @@ class _Outcome extends StatelessWidget {
               style: ForgeText.ui(
                 20,
                 color: c.fg1,
-                weight: FontWeight.w600,
+                weight: FontWeight.w700,
               ).copyWith(letterSpacing: -0.01 * 20),
             ),
             body,
@@ -340,7 +336,6 @@ class _Actions extends StatelessWidget {
         MobileSecondaryButton(
           key: secondaryKey,
           label: secondary,
-          radius: 12,
           onPressed: onSecondary,
         ),
       ],

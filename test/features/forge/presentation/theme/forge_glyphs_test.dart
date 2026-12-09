@@ -72,11 +72,19 @@ Set<int> cmapOf(String path) {
 }
 
 /// Contenu des chaînes littérales d'un source Dart (simples, doubles,
-/// triples), échappements `\uXXXX` et `\u{…}` décodés. Les commentaires
+/// triples, brutes), échappements `\uXXXX` et `\u{…}` décodés, chaînes
+/// imbriquées dans les interpolations `${…}` comprises. Les commentaires
 /// sont ignorés.
 List<String> stringLiterals(String s) {
   final out = <String>[];
-  var i = 0;
+  _scanCode(s, 0, out, stopAtBrace: false);
+  return out;
+}
+
+/// Parcourt du code depuis [i] ; avec [stopAtBrace], s'arrête après
+/// l'accolade fermante d'une interpolation et renvoie l'indice suivant.
+int _scanCode(String s, int i, List<String> out, {required bool stopAtBrace}) {
+  var depth = 0;
   while (i < s.length) {
     final ch = s[i];
     final next = i + 1 < s.length ? s[i + 1] : '';
@@ -92,42 +100,54 @@ List<String> stringLiterals(String s) {
       continue;
     }
     if (ch == "'" || ch == '"') {
-      final raw = i > 0 && s[i - 1] == 'r';
-      final quote = s.startsWith(ch * 3, i) ? ch * 3 : ch;
-      i += quote.length;
-      final buf = StringBuffer();
-      while (i < s.length && !s.startsWith(quote, i)) {
-        if (s[i] == r'\' && !raw && i + 1 < s.length) {
-          final e = s[i + 1];
-          if (e == 'u') {
-            if (i + 2 < s.length && s[i + 2] == '{') {
-              final close = s.indexOf('}', i + 3);
-              buf.writeCharCode(
-                int.parse(s.substring(i + 3, close), radix: 16),
-              );
-              i = close + 1;
-            } else {
-              buf.writeCharCode(
-                int.parse(s.substring(i + 2, i + 6), radix: 16),
-              );
-              i += 6;
-            }
-            continue;
-          }
-          buf.write(e);
-          i += 2;
-          continue;
-        }
-        buf.write(s[i]);
-        i++;
-      }
-      out.add(buf.toString());
-      i += quote.length;
+      i = _scanString(s, i, out);
       continue;
+    }
+    if (stopAtBrace) {
+      if (ch == '{') depth++;
+      if (ch == '}') {
+        if (depth == 0) return i + 1;
+        depth--;
+      }
     }
     i++;
   }
-  return out;
+  return i;
+}
+
+int _scanString(String s, int i, List<String> out) {
+  final ch = s[i];
+  final raw = i > 0 && s[i - 1] == 'r';
+  final quote = s.startsWith(ch * 3, i) ? ch * 3 : ch;
+  i += quote.length;
+  final buf = StringBuffer();
+  while (i < s.length && !s.startsWith(quote, i)) {
+    if (!raw && s[i] == r'\' && i + 1 < s.length) {
+      final e = s[i + 1];
+      if (e == 'u') {
+        if (i + 2 < s.length && s[i + 2] == '{') {
+          final close = s.indexOf('}', i + 3);
+          buf.writeCharCode(int.parse(s.substring(i + 3, close), radix: 16));
+          i = close + 1;
+        } else {
+          buf.writeCharCode(int.parse(s.substring(i + 2, i + 6), radix: 16));
+          i += 6;
+        }
+        continue;
+      }
+      buf.write(e);
+      i += 2;
+      continue;
+    }
+    if (!raw && s[i] == r'$' && i + 1 < s.length && s[i + 1] == '{') {
+      i = _scanCode(s, i + 2, out, stopAtBrace: true);
+      continue;
+    }
+    buf.write(s[i]);
+    i++;
+  }
+  out.add(buf.toString());
+  return i + quote.length;
 }
 
 /// Arguments (parenthèses équilibrées) de chaque appel `name(` de [src].
@@ -168,14 +188,23 @@ void main() {
       .where((f) => f.path.endsWith('.dart'))
       .toList();
 
-  /// Les caractères de la copy relevés par la spec (§ Polices).
-  final specChars = '→←↑↓≈−ᵉ×·…«»’éèêàçùôîïÉ'.runes.toSet();
+  /// Les caractères de la copy relevés par la spec (§ Polices), sauf `ᵉ`,
+  /// absent d'Archivo et remplacé dans la copy (« 2e face », journal P5).
+  final specChars = '→←↑↓≈−×·…«»’éèêàçùôîïÉ'.runes.toSet();
 
   test('le lecteur cmap reconnaît l\'ASCII de base', () {
     final cmap = cmapOf('assets/fonts/Archivo-Variable.ttf');
     for (final c in 'Aaz09 ,.'.runes) {
       expect(cmap, contains(c));
     }
+  });
+
+  test('stringLiterals suit les interpolations imbriquées', () {
+    expect(stringLiterals("a('\${b ? 'x' : \"y\"} z') // 'ᵉ'"), [
+      'x',
+      'y',
+      ' z',
+    ]);
   });
 
   test('stringLiterals décode les chaînes et ignore les commentaires', () {

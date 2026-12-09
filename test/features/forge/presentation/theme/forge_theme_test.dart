@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:ui' show FontVariation;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -245,6 +244,8 @@ void main() {
         await tester.pumpWidget(
           app(b, TextButton(onPressed: () {}, child: const Text('Lien'))),
         );
+        // MaterialApp anime le changement de thème entre deux pompes.
+        await tester.pumpAndSettle();
         final text = tester.widget<RichText>(
           find.descendant(
             of: find.text('Lien'),
@@ -327,7 +328,9 @@ void main() {
       await tester.tapAt(Offset.zero);
       await tester.pumpAndSettle();
 
-      final tip = tester.widget<Tooltip>(find.byType(Tooltip));
+      final tip = tester.widget<Tooltip>(
+        find.byWidgetPredicate((w) => w is Tooltip && w.message == 'Bulle'),
+      );
       expect(tip.decoration, isNull, reason: 'le thème fixe la forme');
     });
   });

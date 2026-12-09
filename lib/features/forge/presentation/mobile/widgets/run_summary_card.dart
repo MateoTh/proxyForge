@@ -22,8 +22,7 @@ class RunSummaryCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
         color: c.sf,
-        border: Border.all(color: c.hl),
-        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: c.bd),
       ),
       child: Row(
         spacing: 12,

@@ -49,10 +49,15 @@ List<File> _dart(String dir) =>
 bool _inTheme(File f) => f.path.startsWith(_theme);
 
 /// Le source sans ses commentaires (les chaînes sont gardées telles quelles,
-/// `https://` compris).
+/// `https://` et interpolations `${…}` comprises).
 String stripComments(String s) {
   final out = StringBuffer();
-  var i = 0;
+  _code(s, 0, out, stopAtBrace: false);
+  return out.toString();
+}
+
+int _code(String s, int i, StringBuffer out, {required bool stopAtBrace}) {
+  var depth = 0;
   while (i < s.length) {
     final ch = s[i];
     final next = i + 1 < s.length ? s[i + 1] : '';
@@ -69,28 +74,47 @@ String stripComments(String s) {
       continue;
     }
     if (ch == "'" || ch == '"') {
-      final raw = i > 0 && s[i - 1] == 'r';
-      final triple = s.startsWith(ch * 3, i);
-      final quote = triple ? ch * 3 : ch;
-      out.write(quote);
-      i += quote.length;
-      while (i < s.length && !s.startsWith(quote, i)) {
-        if (s[i] == r'\' && !raw && i + 1 < s.length) {
-          out.write(s.substring(i, i + 2));
-          i += 2;
-          continue;
-        }
-        out.write(s[i]);
-        i++;
-      }
-      out.write(quote);
-      i += quote.length;
+      i = _string(s, i, out);
       continue;
+    }
+    if (stopAtBrace) {
+      if (ch == '{') depth++;
+      if (ch == '}') {
+        if (depth == 0) {
+          out.write('}');
+          return i + 1;
+        }
+        depth--;
+      }
     }
     out.write(ch);
     i++;
   }
-  return out.toString();
+  return i;
+}
+
+int _string(String s, int i, StringBuffer out) {
+  final ch = s[i];
+  final raw = i > 0 && s[i - 1] == 'r';
+  final quote = s.startsWith(ch * 3, i) ? ch * 3 : ch;
+  out.write(quote);
+  i += quote.length;
+  while (i < s.length && !s.startsWith(quote, i)) {
+    if (!raw && s[i] == r'\' && i + 1 < s.length) {
+      out.write(s.substring(i, i + 2));
+      i += 2;
+      continue;
+    }
+    if (!raw && s[i] == r'$' && i + 1 < s.length && s[i + 1] == '{') {
+      out.write(r'${');
+      i = _code(s, i + 2, out, stopAtBrace: true);
+      continue;
+    }
+    out.write(s[i]);
+    i++;
+  }
+  out.write(quote);
+  return i + quote.length;
 }
 
 /// Arguments (parenthèses équilibrées) de chaque appel `name(` de [src].

@@ -4,8 +4,9 @@ import '../../theme/forge_colors.dart';
 import '../../theme/forge_text.dart';
 import '../../widgets/drop_zone.dart' show DecklistField;
 
-/// Champ decklist mobile (maquette : 210 px, bordure `bd`, radius 12, fond
-/// `sf`, `padding 12 14`, mono 13 / 1.6, texte `fg2`, placeholder `fg4`).
+/// Champ decklist mobile (maquette : 210 px, bordure `bd`, rayon 0, fond
+/// `sf`, `padding 12 14`, mono 13 / 1.6, texte `fg2`, placeholder `fg4`) ;
+/// FT-091 : focus `fg1` 2 px, curseur du thème (`fg1`).
 /// Contrôlé par `state.input.text`, comme le champ desktop.
 class MobileDecklistField extends StatefulWidget {
   const MobileDecklistField({
@@ -22,7 +23,7 @@ class MobileDecklistField extends StatefulWidget {
   final FocusNode? focusNode;
   final double height;
 
-  /// FT-089 : decklist présente (web) — bordure `pr` et anneau intérieur.
+  /// FT-089 : decklist présente (web) — bordure 2 px (FT-091 : `fg1`).
   final bool highlighted;
 
   @override
@@ -55,7 +56,7 @@ class _MobileDecklistFieldState extends State<MobileDecklistField> {
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
     OutlineInputBorder border(Color color, double width) => OutlineInputBorder(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.zero,
       borderSide: BorderSide(color: color, width: width),
     );
     return SizedBox(
@@ -71,7 +72,6 @@ class _MobileDecklistFieldState extends State<MobileDecklistField> {
         autocorrect: false,
         enableSuggestions: false,
         style: ForgeText.mono(13, color: c.fg2, height: 1.6),
-        cursorColor: c.pr,
         decoration: InputDecoration(
           isDense: true,
           filled: true,
@@ -83,8 +83,10 @@ class _MobileDecklistFieldState extends State<MobileDecklistField> {
           hintText: DecklistField.placeholder,
           hintStyle: ForgeText.mono(13, color: c.fg4, height: 1.6),
           hintMaxLines: 3,
-          enabledBorder: widget.highlighted ? border(c.pr, 2) : border(c.bd, 1),
-          focusedBorder: border(c.pr, widget.highlighted ? 2 : 1.5),
+          enabledBorder: widget.highlighted
+              ? border(c.fg1, 2)
+              : border(c.bd, 1),
+          focusedBorder: border(c.fg1, 2),
         ),
       ),
     );

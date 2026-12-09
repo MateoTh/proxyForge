@@ -13,6 +13,8 @@ import '../forge_keys.dart';
 import '../formats.dart';
 import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
+import '../theme/forge_radius.dart';
+import '../theme/forge_shadow.dart';
 import '../theme/forge_text.dart';
 import 'card_tile.dart';
 import 'forge_buttons.dart';
@@ -78,6 +80,8 @@ class CardZoomView extends StatelessWidget {
               child: GestureDetector(
                 key: ForgeKeys.zoomScrim,
                 onTap: onClose,
+                // FT-091 : le voile est le token `scrim`, plus de couleur
+                // littérale dans la vue (liste B sans exception restante).
                 child: ColoredBox(color: c.scrim),
               ),
             ),
@@ -525,15 +529,8 @@ class _BoxState extends State<_Box> {
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: c.sf,
-        border: Border.all(color: c.hl),
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x59191E25),
-            blurRadius: 60,
-            offset: Offset(0, 24),
-          ),
-        ],
+        border: Border.all(color: c.bd),
+        boxShadow: ForgeShadow.of(Theme.of(context).brightness),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -543,7 +540,7 @@ class _BoxState extends State<_Box> {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: c.sf2,
-              border: Border(right: BorderSide(color: c.hl)),
+              border: Border(right: BorderSide(color: c.bd)),
             ),
             child: _CardImage(
               key: ForgeKeys.zoomImage,
@@ -595,7 +592,7 @@ class _BoxState extends State<_Box> {
                     style: ForgeText.ui(
                       18,
                       color: c.fg1,
-                      weight: FontWeight.w600,
+                      weight: FontWeight.w700,
                     ).copyWith(letterSpacing: -.18, height: 1.3),
                   ),
                   if (d.otherFace case final other?)
@@ -624,16 +621,13 @@ class _BoxState extends State<_Box> {
                             horizontal: 6,
                             vertical: 1,
                           ),
-                          decoration: BoxDecoration(
-                            color: c.prbg,
-                            borderRadius: BorderRadius.circular(4),
-                          ),
+                          decoration: BoxDecoration(color: c.sf2),
                           child: Text(
                             frame,
                             style: ForgeText.ui(
                               11,
-                              color: c.prt,
-                              weight: FontWeight.w500,
+                              color: c.fg1,
+                              weight: FontWeight.w700,
                             ),
                           ),
                         ),
@@ -766,18 +760,16 @@ class _StatusPill extends StatelessWidget {
     final c = ForgeColors.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-      decoration: BoxDecoration(
-        color: current ? c.prbg : c.hl,
-        borderRadius: BorderRadius.circular(6),
-      ),
+      // FT-091 : « Sélectionnée » à l'encre (`fg1` / `bg`), comme la tuile.
+      decoration: BoxDecoration(color: current ? c.fg1 : c.sf2),
       child: Text(
         current ? zoomSelectedLabel : zoomNotAppliedLabel,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: ForgeText.ui(
           11,
-          color: current ? c.prt : c.fg2,
-          weight: FontWeight.w600,
+          color: current ? c.bg : c.fg2,
+          weight: FontWeight.w700,
         ),
       ),
     );
@@ -813,9 +805,9 @@ class _Note extends StatelessWidget {
   }
 }
 
-/// Flèche ‹ › de 40 px (maquette H) : repos `sf` / `hl` / `fg1`, survol
-/// `pr` avec icône blanche, désactivée `fg4` à 45 %, ombre
-/// `0 4 12 rgba(25,30,37,.18)`.
+/// Flèche ‹ › carrée de 40 px (maquette H) : repos `sf` / `bd` / `fg1`,
+/// survol à l'encre `fg1` avec icône `bg`, désactivée `fg4` à 45 %, ombre
+/// Forge (FT-091).
 class _Arrow extends StatefulWidget {
   const _Arrow({
     super.key,
@@ -858,16 +850,9 @@ class _ArrowState extends State<_Arrow> {
               height: CardZoomView.arrowSize,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: hot ? c.pr : c.sf,
-                shape: BoxShape.circle,
-                border: Border.all(color: hot ? c.pr : c.hl),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color(0x2E191E25),
-                    blurRadius: 12,
-                    offset: Offset(0, 4),
-                  ),
-                ],
+                color: hot ? c.fg1 : c.sf,
+                border: Border.all(color: hot ? c.fg1 : c.bd),
+                boxShadow: ForgeShadow.of(Theme.of(context).brightness),
               ),
               child: Icon(
                 widget.icon,
@@ -875,7 +860,7 @@ class _ArrowState extends State<_Arrow> {
                 color: !enabled
                     ? c.fg4
                     : hot
-                    ? Colors.white
+                    ? c.bg
                     : c.fg1,
               ),
             ),
@@ -886,7 +871,7 @@ class _ArrowState extends State<_Arrow> {
   }
 }
 
-/// Carte 380 × 531, radius 18 : l'image grande, ou en attendant la vignette
+/// Carte 380 × 531, rayon `ForgeRadius.card` : l'image grande, ou en attendant la vignette
 /// agrandie floutée avec la pastille de chargement ; en cas d'échec, la
 /// vignette nette.
 class _CardImage extends StatefulWidget {
@@ -1005,22 +990,22 @@ class _CardImageState extends State<_CardImage> {
     final c = ForgeColors.of(context);
     final thumb = widget.thumbnail;
     Widget thumbnail() => thumb == null
-        ? ColoredBox(color: c.hl)
+        ? ColoredBox(color: c.sf2)
         : Image(
             image: widget.thumbnailImage(thumb),
             fit: BoxFit.cover,
-            errorBuilder: (_, _, _) => ColoredBox(color: c.hl),
+            errorBuilder: (_, _, _) => ColoredBox(color: c.sf2),
           );
     final info = _info;
     return Container(
       width: 380,
       height: 531,
       foregroundDecoration: BoxDecoration(
-        border: Border.all(color: c.hl),
-        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: c.bd),
+        borderRadius: BorderRadius.circular(ForgeRadius.card),
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(ForgeRadius.card),
         child: Stack(
           fit: StackFit.expand,
           children: [
@@ -1083,14 +1068,7 @@ class _Pill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
         color: c.tip,
-        borderRadius: BorderRadius.circular(6),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x40191E25),
-            blurRadius: 12,
-            offset: Offset(0, 4),
-          ),
-        ],
+        boxShadow: ForgeShadow.of(Theme.of(context).brightness),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

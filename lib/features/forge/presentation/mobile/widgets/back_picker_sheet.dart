@@ -5,13 +5,14 @@ import '../../cubit/forge_state.dart';
 import '../../formats.dart';
 import '../../theme/forge_colors.dart';
 import '../../theme/forge_icons.dart';
+import '../../theme/forge_shadow.dart';
 import '../../theme/forge_text.dart';
 import '../mobile_keys.dart';
 import 'mobile_rows.dart';
 
 /// Feuille « Au dos de … » (FT-049, sémantique du panneau desktop
 /// FT-022/024) : « Aucun — simple face » puis les jetons cochés pouvant
-/// servir de dos, coche `pr` sur le dos courant, mention « au dos de … » si
+/// servir de dos, coche `fg1` sur le dos courant (FT-091), mention « au dos de … » si
 /// déjà pris. Choisir applique et ferme.
 class BackPickerSheet extends StatelessWidget {
   const BackPickerSheet({
@@ -39,14 +40,7 @@ class BackPickerSheet extends StatelessWidget {
       key: MobileKeys.backSheet,
       decoration: BoxDecoration(
         color: c.sf,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x2E191E25),
-            blurRadius: 24,
-            offset: Offset(0, -8),
-          ),
-        ],
+        boxShadow: ForgeShadow.of(Theme.of(context).brightness),
       ),
       child: SafeArea(
         top: false,
@@ -60,10 +54,7 @@ class BackPickerSheet extends StatelessWidget {
                 child: Container(
                   width: 36,
                   height: 5,
-                  decoration: BoxDecoration(
-                    color: c.bd,
-                    borderRadius: BorderRadius.circular(9999),
-                  ),
+                  decoration: BoxDecoration(color: c.bd),
                 ),
               ),
             ),
@@ -82,7 +73,7 @@ class BackPickerSheet extends StatelessWidget {
                         style: ForgeText.ui(
                           17,
                           color: c.fg1,
-                          weight: FontWeight.w600,
+                          weight: FontWeight.w700,
                         ).copyWith(letterSpacing: -0.01 * 17),
                       ),
                     ),
@@ -92,9 +83,7 @@ class BackPickerSheet extends StatelessWidget {
                         key: MobileKeys.backSheetClose,
                         padding: EdgeInsets.zero,
                         style: IconButton.styleFrom(
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
+                          shape: const RoundedRectangleBorder(),
                         ),
                         icon: Icon(ForgeIcons.x, size: 22, color: c.fg3),
                         onPressed: onClose,
@@ -190,7 +179,7 @@ class _ChoiceRow extends StatelessWidget {
                   ],
                 ),
               ),
-              if (selected) Icon(ForgeIcons.check, size: 20, color: c.pr),
+              if (selected) Icon(ForgeIcons.check, size: 20, color: c.fg1),
             ],
           ),
         ),

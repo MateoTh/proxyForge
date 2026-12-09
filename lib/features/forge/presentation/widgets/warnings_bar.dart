@@ -42,14 +42,12 @@ class _WarningsBarState extends State<WarningsBar> {
     }
     return InkWell(
       onTap: () => setState(() => _expanded = true),
-      borderRadius: BorderRadius.circular(12),
       child: Container(
         height: WarningsBar.collapsedHeight,
         padding: const EdgeInsets.symmetric(horizontal: 16),
         decoration: BoxDecoration(
           color: c.sf,
-          border: Border.all(color: c.hl),
-          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: c.bd),
         ),
         child: Row(
           spacing: 10,
@@ -57,7 +55,7 @@ class _WarningsBarState extends State<WarningsBar> {
             Icon(ForgeIcons.alert, size: 16, color: c.wa),
             Text(
               'Avertissements',
-              style: ForgeText.ui(13, color: c.fg1, weight: FontWeight.w500),
+              style: ForgeText.ui(13, color: c.fg1, weight: FontWeight.w700),
             ),
             Text('(${w.count})', style: ForgeText.mono(12, color: c.fg4)),
             Flexible(

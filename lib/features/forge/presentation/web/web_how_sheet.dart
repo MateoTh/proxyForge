@@ -20,9 +20,7 @@ abstract final class WebHowSheet {
       context: context,
       isScrollControlled: true,
       backgroundColor: c.sf,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
+      shape: const RoundedRectangleBorder(),
       builder: (sheetContext) => _Sheet(
         onExample: () {
           Navigator.of(sheetContext).pop();
@@ -66,10 +64,7 @@ class _Sheet extends StatelessWidget {
                 child: Container(
                   width: 36,
                   height: 5,
-                  decoration: BoxDecoration(
-                    color: c.bd,
-                    borderRadius: BorderRadius.circular(3),
-                  ),
+                  decoration: BoxDecoration(color: c.bd),
                 ),
               ),
               Padding(
@@ -82,7 +77,7 @@ class _Sheet extends StatelessWidget {
                         style: ForgeText.ui(
                           17,
                           color: c.fg1,
-                          weight: FontWeight.w600,
+                          weight: FontWeight.w700,
                         ),
                       ),
                     ),
@@ -121,8 +116,7 @@ class _Sheet extends StatelessWidget {
                 ),
                 decoration: BoxDecoration(
                   color: c.sf2,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: c.hl),
+                  border: Border.all(color: c.bd),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -133,7 +127,7 @@ class _Sheet extends StatelessWidget {
                       style: ForgeText.ui(
                         12,
                         color: c.fg3,
-                        weight: FontWeight.w600,
+                        weight: FontWeight.w700,
                       ).copyWith(letterSpacing: 0.05 * 12),
                     ),
                     for (final (i, d) in webDeliverables.indexed)
@@ -167,7 +161,6 @@ class _Sheet extends StatelessWidget {
                   label: webTryExampleLabel,
                   icon: ForgeIcons.sparkles,
                   height: 48,
-                  radius: 12,
                   fontSize: 15,
                   expand: true,
                   onPressed: onExample,

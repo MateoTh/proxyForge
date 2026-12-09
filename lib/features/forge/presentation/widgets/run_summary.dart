@@ -45,8 +45,7 @@ class RunSummaryBar extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14),
       decoration: BoxDecoration(
         color: c.sf,
-        border: Border.all(color: c.hl),
-        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: c.bd),
       ),
       child: Row(
         spacing: 10,

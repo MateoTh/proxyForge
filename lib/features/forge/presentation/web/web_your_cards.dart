@@ -7,6 +7,7 @@ import '../../domain/models/deck_entry.dart';
 import '../../domain/models/print_settings.dart';
 import '../forge_keys.dart';
 import '../theme/forge_colors.dart';
+import '../theme/forge_radius.dart';
 import '../theme/forge_text.dart';
 import '../widgets/card_tile.dart';
 import 'web_card_tile.dart';
@@ -124,7 +125,11 @@ class _WebYourCardsState extends State<WebYourCards> {
     super.dispose();
   }
 
-  Widget _tile(DeckEntry e, {double radius = 8, double nameSize = 11}) {
+  Widget _tile(
+    DeckEntry e, {
+    double radius = ForgeRadius.card,
+    double nameSize = 11,
+  }) {
     final url = webEntryImageUrl(e);
     final allowed = url != null && _allowed.contains(url);
     return WebCardTile(
@@ -154,7 +159,7 @@ class _WebYourCardsState extends State<WebYourCards> {
                 style: ForgeText.ui(
                   13,
                   color: c.fg3,
-                  weight: FontWeight.w600,
+                  weight: FontWeight.w700,
                 ).copyWith(letterSpacing: 0.05 * 13),
               ),
               const Spacer(),
@@ -170,10 +175,7 @@ class _WebYourCardsState extends State<WebYourCards> {
                 for (final (i, e) in _entries.indexed)
                   Padding(
                     padding: EdgeInsets.only(left: i == 0 ? 0 : 8),
-                    child: SizedBox(
-                      width: 62,
-                      child: _tile(e, radius: 6, nameSize: 7),
-                    ),
+                    child: SizedBox(width: 62, child: _tile(e, nameSize: 7)),
                   ),
               ],
             ),
@@ -182,12 +184,9 @@ class _WebYourCardsState extends State<WebYourCards> {
       );
     }
     return WebHeroBackground(
-      radius: BorderRadius.circular(20),
+      radius: BorderRadius.zero,
       child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: c.hl),
-        ),
+        decoration: BoxDecoration(border: Border.all(color: c.bd)),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
           child: Column(
@@ -205,7 +204,7 @@ class _WebYourCardsState extends State<WebYourCards> {
                     style: ForgeText.ui(
                       15,
                       color: c.fg1,
-                      weight: FontWeight.w600,
+                      weight: FontWeight.w700,
                     ),
                   ),
                   Expanded(
@@ -220,14 +219,14 @@ class _WebYourCardsState extends State<WebYourCards> {
                     key: ForgeKeys.webSeeAll,
                     onPressed: widget.onSeeAll,
                     style: TextButton.styleFrom(
-                      foregroundColor: c.prt,
+                      foregroundColor: c.fg1,
                       disabledForegroundColor: c.fg4,
                       padding: const EdgeInsets.symmetric(horizontal: 6),
                       minimumSize: const Size(0, 28),
                       textStyle: ForgeText.ui(
                         13,
-                        color: c.prt,
-                        weight: FontWeight.w500,
+                        color: c.fg1,
+                        weight: FontWeight.w700,
                       ),
                     ),
                     child: const Text(webSeeAllLabel),
@@ -253,7 +252,7 @@ class _WebYourCardsState extends State<WebYourCards> {
                       style: ForgeText.ui(
                         13,
                         color: c.fg2,
-                        weight: FontWeight.w600,
+                        weight: FontWeight.w700,
                         height: 1.45,
                       ),
                     ),

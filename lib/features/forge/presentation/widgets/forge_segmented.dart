@@ -5,8 +5,9 @@ import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
 import '../theme/forge_text.dart';
 
-/// Contrôle segmenté de la maquette (FT-012, artboard D) : h 32, radius 8,
-/// séparateurs `bd`, sélection `prbg` / `prt` + coche 14. [expand] occupe
+/// Contrôle segmenté de la maquette (FT-012, artboard D) : h 32, rayon 0
+/// (FT-091), séparateurs `bd` ; l'option choisie en inverse `fg1` / `bg` +
+/// coche 14, les autres en `fg3`. [expand] occupe
 /// toute la largeur (Sortie) : le segment sélectionné garde sa largeur
 /// naturelle, les autres se partagent le reste, comme la maquette ; sinon
 /// largeur au contenu.
@@ -57,7 +58,6 @@ class ForgeSegmented<T> extends StatelessWidget {
       decoration: BoxDecoration(
         color: c.sf,
         border: Border.all(color: c.bd),
-        borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
         mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
@@ -75,7 +75,7 @@ class ForgeSegmented<T> extends StatelessWidget {
                       horizontal: horizontalPadding,
                     ),
                     decoration: BoxDecoration(
-                      color: value == selected ? c.prbg : null,
+                      color: value == selected ? c.fg1 : null,
                       border: i == 0
                           ? null
                           : Border(left: BorderSide(color: c.bd)),
@@ -86,15 +86,15 @@ class ForgeSegmented<T> extends StatelessWidget {
                       spacing: 5,
                       children: [
                         if (value == selected)
-                          Icon(ForgeIcons.check, size: 14, color: c.prt),
+                          Icon(ForgeIcons.check, size: 14, color: c.bg),
                         Flexible(
                           child: Text(
                             label(value),
                             overflow: TextOverflow.ellipsis,
                             style: ForgeText.ui(
                               13,
-                              color: value == selected ? c.prt : c.fg2,
-                              weight: FontWeight.w500,
+                              color: value == selected ? c.bg : c.fg3,
+                              weight: FontWeight.w700,
                             ),
                           ),
                         ),
@@ -104,7 +104,7 @@ class ForgeSegmented<T> extends StatelessWidget {
                             width: 6,
                             height: 6,
                             decoration: BoxDecoration(
-                              color: c.pr,
+                              color: value == selected ? c.bg : c.fg1,
                               shape: BoxShape.circle,
                             ),
                           ),

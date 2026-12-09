@@ -11,6 +11,8 @@ import '../forge_keys.dart';
 import '../formats.dart';
 import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
+import '../theme/forge_radius.dart';
+import '../theme/forge_shadow.dart';
 import '../theme/forge_text.dart';
 import 'card_tile.dart' show ThumbnailImage;
 import 'forge_buttons.dart';
@@ -37,7 +39,7 @@ class DesignsButton extends StatelessWidget {
       message: designsTitle,
       decoration: BoxDecoration(
         color: c.tip,
-        borderRadius: BorderRadius.circular(6),
+        boxShadow: ForgeShadow.of(Theme.of(context).brightness),
       ),
       textStyle: ForgeText.ui(12, color: c.tipFg),
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
@@ -50,10 +52,8 @@ class DesignsButton extends StatelessWidget {
             minimumSize: Size.zero,
             padding: const EdgeInsets.symmetric(horizontal: 12),
             backgroundColor: c.sf,
-            side: BorderSide(color: c.hl),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
-            ),
+            side: BorderSide(color: c.bd),
+            shape: const RoundedRectangleBorder(),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -86,7 +86,6 @@ class NoticeBanner extends StatelessWidget {
     final c = ForgeColors.of(context);
     return Material(
       color: c.tip,
-      borderRadius: BorderRadius.circular(8),
       child: Container(
         height: 40,
         padding: const EdgeInsets.only(left: 14, right: 4),
@@ -181,7 +180,7 @@ class CropCanvas extends StatelessWidget {
                   child: Image(
                     image: thumbnailImage(Uri.file(sourcePath)),
                     fit: BoxFit.fill,
-                    errorBuilder: (_, _, _) => ColoredBox(color: c.hl),
+                    errorBuilder: (_, _, _) => ColoredBox(color: c.sf2),
                   ),
                 ),
                 Positioned.fill(
@@ -189,8 +188,8 @@ class CropCanvas extends StatelessWidget {
                     painter: _CropPainter(
                       margin: margin,
                       scrim: c.scrim,
-                      cut: Colors.white,
-                      safe: Colors.white.withValues(alpha: .8),
+                      cut: c.paper,
+                      safe: c.paper.withValues(alpha: .8),
                     ),
                   ),
                 ),
@@ -308,183 +307,197 @@ class _CropDialogState extends State<CropDialog> {
     final s = widget.session;
     final side = _back ? s.back : null;
     final frame = _back ? side?.frame : s.frame;
-    return Material(
-      color: c.sf,
-      elevation: 12,
-      borderRadius: BorderRadius.circular(12),
-      clipBehavior: Clip.antiAlias,
-      child: SizedBox(
-        width: 760,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Container(
-              height: 52,
-              padding: const EdgeInsets.only(left: 24, right: 12),
-              decoration: BoxDecoration(
-                border: Border(bottom: BorderSide(color: c.hl)),
-              ),
-              child: Row(
-                spacing: 12,
-                children: [
-                  Text(
-                    cropTitle,
-                    style: ForgeText.ui(
-                      16,
-                      color: c.fg1,
-                      weight: FontWeight.w600,
-                    ),
-                  ),
-                  Flexible(
-                    child: Text(
-                      cropSubtitle(
-                        s.fileName,
-                        s.frame.image.width,
-                        s.frame.image.height,
+    // FT-091 : rayon 0 et l'ombre Forge (le dialogue flotte).
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        boxShadow: ForgeShadow.of(Theme.of(context).brightness),
+      ),
+      child: Material(
+        color: c.sf,
+        clipBehavior: Clip.antiAlias,
+        child: SizedBox(
+          width: 760,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(
+                height: 52,
+                padding: const EdgeInsets.only(left: 24, right: 12),
+                decoration: BoxDecoration(
+                  border: Border(bottom: BorderSide(color: c.bd)),
+                ),
+                child: Row(
+                  spacing: 12,
+                  children: [
+                    Text(
+                      cropTitle,
+                      style: ForgeText.ui(
+                        16,
+                        color: c.fg1,
+                        weight: FontWeight.w700,
                       ),
-                      overflow: TextOverflow.ellipsis,
-                      style: ForgeText.mono(12, color: c.fg3),
                     ),
-                  ),
-                  const Spacer(),
-                  IconButton(
-                    iconSize: 18,
-                    color: c.fg3,
-                    icon: const Icon(ForgeIcons.x),
-                    onPressed: widget.onCancel,
-                  ),
-                ],
+                    Flexible(
+                      child: Text(
+                        cropSubtitle(
+                          s.fileName,
+                          s.frame.image.width,
+                          s.frame.image.height,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                        style: ForgeText.mono(12, color: c.fg3),
+                      ),
+                    ),
+                    const Spacer(),
+                    IconButton(
+                      iconSize: 18,
+                      color: c.fg3,
+                      icon: const Icon(ForgeIcons.x),
+                      onPressed: widget.onCancel,
+                    ),
+                  ],
+                ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(20),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 24,
-                children: [
-                  Column(
-                    spacing: 10,
-                    children: [
-                      if (s.dfc)
-                        SegmentedButton<bool>(
-                          segments: const [
-                            ButtonSegment(
-                              value: false,
-                              label: Text(cropFrontTab),
-                            ),
-                            ButtonSegment(
-                              value: true,
-                              label: Text(cropBackTab),
-                            ),
-                          ],
-                          selected: {_back},
-                          showSelectedIcon: false,
-                          onSelectionChanged: (v) =>
-                              setState(() => _back = v.first),
-                        ),
-                      if (frame != null)
-                        CropCanvas(
-                          sourcePath: side?.sourcePath ?? s.sourcePath,
-                          frame: frame,
-                          thumbnailImage: widget.thumbnailImage,
-                          width: s.dfc ? 230 : 260,
-                          onChanged: (f) => widget.onChanged(f, back: _back),
-                        )
-                      else
-                        _BackPlaceholder(
-                          cardName: s.cardName,
-                          code: s.code,
-                          onPick: widget.onPickBack,
-                        ),
-                      if (frame != null)
-                        _ZoomRow(
-                          frame: frame,
-                          onChanged: (f) => widget.onChanged(f, back: _back),
-                        ),
-                    ],
-                  ),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: 8,
+              Padding(
+                padding: const EdgeInsets.all(20),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 24,
+                  children: [
+                    Column(
+                      spacing: 10,
                       children: [
-                        Text(
-                          cropForLabel,
-                          style: ForgeText.ui(12, color: c.fg4),
-                        ),
-                        Text(
-                          s.cardName,
-                          style: ForgeText.ui(
-                            14,
-                            color: c.fg1,
-                            weight: FontWeight.w600,
+                        if (s.dfc)
+                          SegmentedButton<bool>(
+                            segments: const [
+                              ButtonSegment(
+                                value: false,
+                                label: Text(cropFrontTab),
+                              ),
+                              ButtonSegment(
+                                value: true,
+                                label: Text(cropBackTab),
+                              ),
+                            ],
+                            selected: {_back},
+                            showSelectedIcon: false,
+                            onSelectionChanged: (v) =>
+                                setState(() => _back = v.first),
                           ),
-                        ),
-                        if (s.code.isNotEmpty)
-                          Text(s.code, style: ForgeText.mono(12, color: c.fg3)),
-                        const SizedBox(height: 8),
-                        Text(
-                          cropNameLabel,
-                          style: ForgeText.ui(12, color: c.fg4),
-                        ),
-                        TextField(
-                          key: ForgeKeys.cropName,
-                          controller: _name,
-                          enabled: s.replacing == null,
-                          style: ForgeText.ui(14, color: c.fg1),
-                          decoration: InputDecoration(
-                            isDense: true,
-                            errorText: _error == null
-                                ? null
-                                : designNameErrorLabel(_error!),
+                        if (frame != null)
+                          CropCanvas(
+                            sourcePath: side?.sourcePath ?? s.sourcePath,
+                            frame: frame,
+                            thumbnailImage: widget.thumbnailImage,
+                            width: s.dfc ? 230 : 260,
+                            onChanged: (f) => widget.onChanged(f, back: _back),
+                          )
+                        else
+                          _BackPlaceholder(
+                            cardName: s.cardName,
+                            code: s.code,
+                            onPick: widget.onPickBack,
                           ),
-                        ),
-                        const SizedBox(height: 8),
-                        _CropStatusRow(frame: s.frame, upscale: widget.upscale),
-                        const SizedBox(height: 8),
-                        _Legend(solid: true, text: cropCutLegend, color: c.fg3),
-                        _Legend(
-                          solid: false,
-                          text: cropSafeLegend,
-                          color: c.fg3,
-                        ),
-                        Text(
-                          cropDesktopHint,
-                          style: ForgeText.ui(12, color: c.fg4),
-                        ),
+                        if (frame != null)
+                          _ZoomRow(
+                            frame: frame,
+                            onChanged: (f) => widget.onChanged(f, back: _back),
+                          ),
                       ],
                     ),
-                  ),
-                ],
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: 8,
+                        children: [
+                          Text(
+                            cropForLabel,
+                            style: ForgeText.ui(12, color: c.fg4),
+                          ),
+                          Text(
+                            s.cardName,
+                            style: ForgeText.ui(
+                              14,
+                              color: c.fg1,
+                              weight: FontWeight.w700,
+                            ),
+                          ),
+                          if (s.code.isNotEmpty)
+                            Text(
+                              s.code,
+                              style: ForgeText.mono(12, color: c.fg3),
+                            ),
+                          const SizedBox(height: 8),
+                          Text(
+                            cropNameLabel,
+                            style: ForgeText.ui(12, color: c.fg4),
+                          ),
+                          TextField(
+                            key: ForgeKeys.cropName,
+                            controller: _name,
+                            enabled: s.replacing == null,
+                            style: ForgeText.ui(14, color: c.fg1),
+                            decoration: InputDecoration(
+                              isDense: true,
+                              errorText: _error == null
+                                  ? null
+                                  : designNameErrorLabel(_error!),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          _CropStatusRow(
+                            frame: s.frame,
+                            upscale: widget.upscale,
+                          ),
+                          const SizedBox(height: 8),
+                          _Legend(
+                            solid: true,
+                            text: cropCutLegend,
+                            color: c.fg3,
+                          ),
+                          _Legend(
+                            solid: false,
+                            text: cropSafeLegend,
+                            color: c.fg3,
+                          ),
+                          Text(
+                            cropDesktopHint,
+                            style: ForgeText.ui(12, color: c.fg4),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            Container(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-              decoration: BoxDecoration(
-                border: Border(top: BorderSide(color: c.hl)),
+              Container(
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+                decoration: BoxDecoration(
+                  border: Border(top: BorderSide(color: c.bd)),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  spacing: 10,
+                  children: [
+                    ForgeSecondaryButton(
+                      key: ForgeKeys.cropCancel,
+                      label: cropCancelLabel,
+                      height: 36,
+                      horizontalPadding: 16,
+                      onPressed: widget.onCancel,
+                    ),
+                    ForgePrimaryButton(
+                      key: ForgeKeys.cropConfirm,
+                      label: cropConfirmLabel(s.applyTo),
+                      icon: ForgeIcons.check,
+                      onPressed: _confirm,
+                    ),
+                  ],
+                ),
               ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                spacing: 10,
-                children: [
-                  ForgeSecondaryButton(
-                    key: ForgeKeys.cropCancel,
-                    label: cropCancelLabel,
-                    height: 36,
-                    horizontalPadding: 16,
-                    onPressed: widget.onCancel,
-                  ),
-                  ForgePrimaryButton(
-                    key: ForgeKeys.cropConfirm,
-                    label: cropConfirmLabel(s.applyTo),
-                    icon: ForgeIcons.check,
-                    onPressed: _confirm,
-                  ),
-                ],
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -525,7 +538,7 @@ class _ZoomRow extends StatelessWidget {
         ),
         TextButton(
           onPressed: () => onChanged(frame.zoomed(1)),
-          child: Text(cropFitLabel, style: ForgeText.ui(12, color: c.prt)),
+          child: Text(cropFitLabel, style: ForgeText.ui(12, color: c.fg1)),
         ),
       ],
     );
@@ -617,17 +630,16 @@ class _BackPlaceholder extends StatelessWidget {
       decoration: BoxDecoration(
         color: c.sf2,
         border: Border.all(color: c.bd),
-        borderRadius: BorderRadius.circular(10),
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         spacing: 12,
         children: [
-          Icon(ForgeIcons.upload, size: 22, color: c.prt),
+          Icon(ForgeIcons.upload, size: 22, color: c.fg1),
           Text(
             cropBackDrop(cardName),
             textAlign: TextAlign.center,
-            style: ForgeText.ui(13, color: c.fg1, weight: FontWeight.w500),
+            style: ForgeText.ui(13, color: c.fg1, weight: FontWeight.w700),
           ),
           ForgeSecondaryButton(
             key: ForgeKeys.cropBackPick,
@@ -670,9 +682,7 @@ class DesignsDialog extends StatelessWidget {
       context: context,
       isScrollControlled: true,
       backgroundColor: ForgeColors.of(context).sf,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
+      shape: const RoundedRectangleBorder(),
       builder: (_) => BlocProvider.value(
         value: cubit,
         child: SafeArea(
@@ -718,7 +728,7 @@ class DesignsDialog extends StatelessWidget {
                 height: 52,
                 padding: const EdgeInsets.only(left: 24, right: 12),
                 decoration: BoxDecoration(
-                  border: Border(bottom: BorderSide(color: c.hl)),
+                  border: Border(bottom: BorderSide(color: c.bd)),
                 ),
                 child: Row(
                   spacing: 10,
@@ -728,7 +738,7 @@ class DesignsDialog extends StatelessWidget {
                       style: ForgeText.ui(
                         16,
                         color: c.fg1,
-                        weight: FontWeight.w600,
+                        weight: FontWeight.w700,
                       ),
                     ),
                     Text(
@@ -757,7 +767,7 @@ class DesignsDialog extends StatelessWidget {
                         style: ForgeText.ui(
                           14,
                           color: c.fg1,
-                          weight: FontWeight.w600,
+                          weight: FontWeight.w700,
                         ),
                       ),
                       Text(
@@ -779,7 +789,7 @@ class DesignsDialog extends StatelessWidget {
                         style: ForgeText.ui(
                           11,
                           color: c.fg4,
-                          weight: FontWeight.w600,
+                          weight: FontWeight.w700,
                         ),
                       ),
                       for (final card in cards) ...[
@@ -790,7 +800,7 @@ class DesignsDialog extends StatelessWidget {
                             style: ForgeText.ui(
                               13,
                               color: c.fg2,
-                              weight: FontWeight.w500,
+                              weight: FontWeight.w700,
                             ),
                           ),
                         ),
@@ -810,9 +820,7 @@ class DesignsDialog extends StatelessWidget {
         if (sheet) return content;
         return Dialog(
           backgroundColor: c.sf,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
+          shape: const RoundedRectangleBorder(),
           child: content,
         );
       },
@@ -844,14 +852,14 @@ class DesignRow extends StatelessWidget {
         spacing: 12,
         children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.circular(ForgeRadius.card),
             child: SizedBox(
               width: 40,
               height: 56,
               child: Image(
                 image: thumbnailImage(Uri.file(design.frontPath)),
                 fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => ColoredBox(color: c.hl),
+                errorBuilder: (_, _, _) => ColoredBox(color: c.sf2),
               ),
             ),
           ),
@@ -865,7 +873,7 @@ class DesignRow extends StatelessWidget {
                   style: ForgeText.ui(
                     13,
                     color: c.fg1,
-                    weight: FontWeight.w500,
+                    weight: FontWeight.w700,
                   ),
                 ),
                 Text('${design.size}', style: ForgeText.mono(12, color: c.fg4)),
@@ -874,7 +882,7 @@ class DesignRow extends StatelessWidget {
           ),
           Text(
             designUsageLabel(usage),
-            style: ForgeText.ui(12, color: usage > 0 ? c.prt : c.fg3),
+            style: ForgeText.ui(12, color: usage > 0 ? c.fg1 : c.fg3),
           ),
           PopupMenuButton<String>(
             key: ForgeKeys.designMenu(design.id),
@@ -958,12 +966,9 @@ class DesignRow extends StatelessWidget {
             onPressed: () => Navigator.of(dialog).pop(false),
             child: const Text(cropCancelLabel),
           ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: ForgeColors.of(dialog).er,
-            ),
+          ForgeDestructiveButton(
+            label: designDeleteLabel,
             onPressed: () => Navigator.of(dialog).pop(true),
-            child: const Text(designDeleteLabel),
           ),
         ],
       ),

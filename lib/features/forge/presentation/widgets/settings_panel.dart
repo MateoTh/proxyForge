@@ -13,6 +13,8 @@ import '../forge_keys.dart';
 import '../formats.dart';
 import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
+import '../theme/forge_radius.dart';
+import '../theme/forge_shadow.dart';
 import '../theme/forge_text.dart';
 import 'card_tile.dart';
 import 'corrected_image.dart';
@@ -122,16 +124,9 @@ class _SettingsPanelState extends State<SettingsPanel> {
       width: SettingsPanel.width,
       decoration: BoxDecoration(
         color: c.sf,
-        border: Border(left: BorderSide(color: c.hl)),
-        boxShadow: const [
-          BoxShadow(color: Color(0x14191E25), blurRadius: 1, spreadRadius: 1),
-          BoxShadow(color: Color(0x1F191E25), blurRadius: 20),
-          BoxShadow(
-            color: Color(0x33191E25),
-            blurRadius: 30,
-            offset: Offset(0, 25),
-          ),
-        ],
+        border: Border(left: BorderSide(color: c.bd)),
+        // FT-091 : panneau flottant, l'unique ombre Forge.
+        boxShadow: ForgeShadow.of(Theme.of(context).brightness),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -140,7 +135,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
             decoration: BoxDecoration(
-              border: Border(bottom: BorderSide(color: c.hl)),
+              border: Border(bottom: BorderSide(color: c.bd)),
             ),
             child: ForgeSegmented<SettingsTab>(
               values: SettingsTab.values,
@@ -186,7 +181,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
     height: 52,
     padding: const EdgeInsets.only(left: 24, right: 16),
     decoration: BoxDecoration(
-      border: Border(bottom: BorderSide(color: c.hl)),
+      border: Border(bottom: BorderSide(color: c.bd)),
     ),
     child: Row(
       children: [
@@ -195,7 +190,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
           style: ForgeText.ui(
             16,
             color: c.fg1,
-            weight: FontWeight.w600,
+            weight: FontWeight.w700,
           ).copyWith(letterSpacing: -.16),
         ),
         const Spacer(),
@@ -204,11 +199,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
           child: IconButton(
             key: ForgeKeys.settingsClose,
             padding: EdgeInsets.zero,
-            style: IconButton.styleFrom(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
-            ),
+            style: IconButton.styleFrom(shape: const RoundedRectangleBorder()),
             icon: Icon(ForgeIcons.x, size: 18, color: c.fg3),
             onPressed: widget.onClose,
           ),
@@ -639,7 +630,6 @@ class _SettingsPanelState extends State<SettingsPanel> {
                 onChanged: widget.onSuffix,
                 textAlignVertical: TextAlignVertical.center,
                 style: ForgeText.mono(12.5, color: c.fg1, height: 1),
-                cursorColor: c.pr,
                 decoration: InputDecoration(
                   isDense: true,
                   filled: true,
@@ -649,12 +639,12 @@ class _SettingsPanelState extends State<SettingsPanel> {
                     vertical: 8,
                   ),
                   enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.zero,
                     borderSide: BorderSide(color: c.bd),
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                    borderSide: BorderSide(color: c.pr, width: 2),
+                    borderRadius: BorderRadius.zero,
+                    borderSide: BorderSide(color: c.fg1, width: 2),
                   ),
                 ),
               ),
@@ -721,7 +711,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
       : child;
 }
 
-/// Titre 11/600 majuscules `fg4` + contenu, gap 8 (10 pour Dos de carte) ;
+/// Titre 11/700 majuscules `fg4` + contenu, gap 8 (10 pour Dos de carte) ;
 /// [trailing] : valeur mono 12 `fg3` à droite du titre (FT-060).
 class _Group extends StatelessWidget {
   const _Group({
@@ -744,7 +734,7 @@ class _Group extends StatelessWidget {
       style: ForgeText.ui(
         11,
         color: c.fg4,
-        weight: FontWeight.w600,
+        weight: FontWeight.w700,
       ).copyWith(letterSpacing: .66),
     );
     final value = trailing;
@@ -793,7 +783,7 @@ class _RenderPair extends StatelessWidget {
       width: width,
       height: _h + _labelH,
       child: CustomPaint(
-        foregroundPainter: _DashedBorder(color: c.bd, radius: 6),
+        foregroundPainter: _DashedBorder(color: c.bd, radius: ForgeRadius.none),
         child: Padding(
           padding: const EdgeInsets.all(8),
           child: Column(
@@ -821,7 +811,7 @@ class _RenderPair extends StatelessWidget {
       RenderSampleLoading() => const SkeletonBox(
         width: width,
         height: _h + _labelH,
-        radius: 6,
+        radius: ForgeRadius.none,
       ),
       RenderSampleReady(:final sample) => switch (sample.thumbnailUrl) {
         null => empty(renderFailed),
@@ -849,14 +839,14 @@ class _RenderPair extends StatelessWidget {
       spacing: 4,
       children: [
         ClipRRect(
-          borderRadius: BorderRadius.circular(4),
+          borderRadius: BorderRadius.circular(ForgeRadius.card),
           child: SizedBox(
             width: _w,
             height: _h,
             child: Stack(
               fit: StackFit.expand,
               children: [
-                ColoredBox(color: c.hl),
+                ColoredBox(color: c.sf2),
                 Image(
                   image: image,
                   fit: BoxFit.cover,
@@ -875,7 +865,7 @@ class _RenderPair extends StatelessWidget {
 class _Divider extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
-      Container(height: 1, color: ForgeColors.of(context).hl);
+      Container(height: 1, color: ForgeColors.of(context).bd);
 }
 
 class _Note extends StatelessWidget {
@@ -929,7 +919,7 @@ class _Row extends StatelessWidget {
   }
 }
 
-/// Croix carrée `sf` / `hl`, radius 4.
+/// Croix carrée `sf` / `bd`, sans arrondi.
 class _SmallX extends StatelessWidget {
   const _SmallX({super.key, required this.size, required this.onTap});
 
@@ -948,8 +938,7 @@ class _SmallX extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: c.sf,
-          border: Border.all(color: c.hl),
-          borderRadius: BorderRadius.circular(4),
+          border: Border.all(color: c.bd),
         ),
         child: Icon(ForgeIcons.x, size: 11, color: c.fg3),
       ),
@@ -958,7 +947,8 @@ class _SmallX extends StatelessWidget {
 }
 
 /// Cinq cases de 78 (gap 10) : Aucune · Classique · Classique uni · Proxy ·
-/// Personnalisée(…) — vignette 44 × 61 radius 6, anneau `bd` / `pr`, libellé.
+/// Personnalisée(…) — vignette 44 × 61 au rayon de carte, filet `bd` / `fg1`
+/// de 2 px pour le dos choisi (FT-091), libellé.
 class _BackRow extends StatelessWidget {
   const _BackRow({
     required this.print,
@@ -1047,7 +1037,10 @@ class _BackRow extends StatelessWidget {
             ring: false,
             onTap: onCustom,
             child: CustomPaint(
-              foregroundPainter: _DashedBorder(color: c.bd, radius: 6),
+              foregroundPainter: _DashedBorder(
+                color: c.bd,
+                radius: ForgeRadius.card,
+              ),
               child: ColoredBox(
                 color: c.sf,
                 child: Center(
@@ -1076,7 +1069,7 @@ class _BackCell extends StatelessWidget {
   final VoidCallback onTap;
   final Widget child;
 
-  /// Anneau `bd` au repos (la case « Personnalisée… » n'en a pas).
+  /// Filet `bd` au repos (la case « Personnalisée… » n'en a pas).
   final bool ring;
 
   @override
@@ -1095,17 +1088,17 @@ class _BackCell extends StatelessWidget {
               Container(
                 width: 44,
                 height: 61,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(6),
-                  boxShadow: [
-                    if (selected)
-                      BoxShadow(color: c.pr, spreadRadius: 2)
-                    else if (ring)
-                      BoxShadow(color: c.bd, spreadRadius: 1),
-                  ],
-                ),
+                // FT-091 : filet en avant-plan, la mise en page ne bouge pas.
+                foregroundDecoration: selected || ring
+                    ? BoxDecoration(
+                        border: selected
+                            ? Border.all(color: c.fg1, width: 2)
+                            : Border.all(color: c.bd),
+                        borderRadius: BorderRadius.circular(ForgeRadius.card),
+                      )
+                    : null,
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(6),
+                  borderRadius: BorderRadius.circular(ForgeRadius.card),
                   child: child,
                 ),
               ),
@@ -1126,7 +1119,7 @@ class _BackCell extends StatelessWidget {
                     style: ForgeText.ui(
                       12,
                       color: selected ? c.fg1 : c.fg3,
-                      weight: selected ? FontWeight.w500 : FontWeight.w400,
+                      weight: selected ? FontWeight.w700 : FontWeight.w400,
                       height: 1.25,
                     ),
                   ),
@@ -1220,7 +1213,6 @@ class _LanguageMenu extends StatelessWidget {
         decoration: BoxDecoration(
           color: c.sf,
           border: Border.all(color: c.bd),
-          borderRadius: BorderRadius.circular(8),
         ),
         child: Row(
           spacing: 8,
@@ -1229,7 +1221,7 @@ class _LanguageMenu extends StatelessWidget {
               child: Text(
                 selected.label,
                 overflow: TextOverflow.ellipsis,
-                style: ForgeText.ui(13, color: c.fg1, weight: FontWeight.w500),
+                style: ForgeText.ui(13, color: c.fg1),
               ),
             ),
             Text(selected.tag, style: ForgeText.mono(12, color: c.fg4)),
@@ -1270,16 +1262,12 @@ class _PaperMenu extends StatelessWidget {
         decoration: BoxDecoration(
           color: c.sf,
           border: Border.all(color: c.bd),
-          borderRadius: BorderRadius.circular(8),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           spacing: 10,
           children: [
-            Text(
-              selected.label,
-              style: ForgeText.ui(13, color: c.fg1, weight: FontWeight.w500),
-            ),
+            Text(selected.label, style: ForgeText.ui(13, color: c.fg1)),
             Icon(ForgeIcons.chevDown, size: 16, color: c.fg4),
           ],
         ),

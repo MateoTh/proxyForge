@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter/foundation.dart';
@@ -36,7 +35,6 @@ import 'package:proxyforge/features/forge/presentation/widgets/forge_buttons.dar
 import 'package:proxyforge/features/forge/presentation/widgets/settings_row.dart';
 
 import '../../../../support/forge_fakes.dart';
-import '../../../../support/images.dart';
 import '../../../../support/web_home_support.dart';
 
 class _TextDrop extends DropItemFile {

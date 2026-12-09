@@ -5,6 +5,7 @@ import 'package:proxyforge/features/forge/domain/models/printing.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
 import 'package:proxyforge/features/forge/presentation/formats.dart';
 import 'package:proxyforge/features/forge/presentation/forge_keys.dart';
+import 'package:proxyforge/features/forge/presentation/mobile/mobile_formats.dart';
 import 'package:proxyforge/features/forge/presentation/mobile/widgets/mobile_buttons.dart';
 import 'package:proxyforge/features/forge/presentation/mobile/widgets/mobile_card_tile.dart';
 import 'package:proxyforge/features/forge/presentation/mobile/widgets/mobile_step_list.dart';
@@ -45,7 +46,11 @@ Future<void> _pump(
       ),
     ),
   );
-  await tester.pump();
+  // Material anime couleurs et styles quand le même bouton change d'état
+  // entre deux pompes (kThemeChangeDuration, 200 ms).
+  // Un changement de thème (200 ms) puis l'animation du bouton (200 ms).
+  await tester.pump(const Duration(milliseconds: 300));
+  await tester.pump(const Duration(milliseconds: 300));
 }
 
 Iterable<Widget> _below(WidgetTester tester, Finder root) => find
@@ -173,8 +178,8 @@ void main() {
         expect(_textColor(tester, '×4'), c.fg3);
         final seg = find.byType(ForgeSegmented<int>);
         for (final d in _boxes(tester, seg)) {
-          if (d.shape == BoxShape.circle)
-            continue; // point « modifiée », liste C
+          // Le point « modifiée » (liste C) reste rond.
+          if (d.shape == BoxShape.circle) continue;
           expect(_square(d), isTrue, reason: 'rayon 0');
         }
         expect(accentUses(tester, seg, c), isEmpty);
@@ -243,10 +248,17 @@ void main() {
           )
           .data;
       expect(data.activeTrackColor, c.fg1);
-      final slider = tester.renderObject(find.byType(Slider));
-      bool accentPaint(Symbol _, List<dynamic> args) => args
-          .whereType<Paint>()
-          .any((p) => {c.pr, c.prt, c.prbg}.contains(p.color));
+      final slider = tester.allRenderObjects.firstWhere(
+        (r) => r.runtimeType.toString() == '_RenderSlider',
+      );
+      bool accentPaint(Symbol _, List<dynamic> args) =>
+          args.whereType<Paint>().any(
+            (p) => {
+              c.pr,
+              c.prt,
+              c.prbg,
+            }.map((x) => x.toARGB32()).contains(p.color.toARGB32()),
+          );
       expect(slider, isNot(paints..something(accentPaint)));
       expect(slider, isNot(paints..circle()));
       expect(slider, isNot(paints..rrect()));
@@ -255,7 +267,9 @@ void main() {
         paints..something(
           (m, args) =>
               m == #drawRect &&
-              args.whereType<Paint>().any((p) => p.color == c.fg1),
+              args.whereType<Paint>().any(
+                (p) => p.color.toARGB32() == c.fg1.toARGB32(),
+              ),
         ),
       );
     });
@@ -408,26 +422,28 @@ void main() {
       }
     });
 
+    // Le mobile n'affiche pas l'étape upscale : l'étape à venir est le PDF.
     const steps = [
       StepProgress(step: ForgeStep.parse, status: StepStatus.done),
       StepProgress(step: ForgeStep.resolve, status: StepStatus.skipped),
       StepProgress(step: ForgeStep.download, status: StepStatus.active),
-      StepProgress(step: ForgeStep.upscale, status: StepStatus.todo),
+      StepProgress(step: ForgeStep.zip, status: StepStatus.todo),
     ];
 
-    for (final (name, list) in <(String, Widget)>[
-      ('desktop', const StepList(steps: steps)),
-      ('mobile', const MobileStepList(steps: steps)),
-    ]) {
+    for (final (name, list, title)
+        in <(String, Widget, String Function(ForgeStep))>[
+          ('desktop', const StepList(steps: steps), stepTitle),
+          ('mobile', const MobileStepList(steps: steps), mobileStepTitle),
+        ]) {
       testWidgets('AC-6 - $name : les quatre états des étapes', (tester) async {
         final c = _colors(Brightness.light);
         await _pump(tester, list, brightness: Brightness.light);
         await tester.pump(const Duration(milliseconds: 100));
 
-        expect(_textColor(tester, stepTitle(ForgeStep.download)), c.prt);
-        expect(_textColor(tester, stepTitle(ForgeStep.parse)), c.fg1);
-        expect(_textColor(tester, stepTitle(ForgeStep.upscale)), c.fg4);
-        expect(_textColor(tester, stepTitle(ForgeStep.resolve)), c.fg3);
+        expect(_textColor(tester, title(ForgeStep.download)), c.prt);
+        expect(_textColor(tester, title(ForgeStep.parse)), c.fg1);
+        expect(_textColor(tester, title(ForgeStep.zip)), c.fg4);
+        expect(_textColor(tester, title(ForgeStep.resolve)), c.fg3);
 
         final loader = tester.widget<SpinningLoader>(
           find.byType(SpinningLoader),

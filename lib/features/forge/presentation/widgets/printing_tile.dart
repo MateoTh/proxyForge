@@ -6,13 +6,15 @@ import '../formats.dart';
 import '../forge_keys.dart';
 import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
+import '../theme/forge_radius.dart';
 import '../theme/forge_text.dart';
 import 'card_tile.dart' show ThumbnailImage;
 import 'skeleton.dart';
 import 'zoom_button.dart';
 
 /// Tuile d'impression (l 136, image h 190) : code + année, artiste +
-/// étiquette de cadre ; sélectionnée = anneau `pr` + badge.
+/// étiquette de cadre ; filet `bd` de 1 px, sélectionnée = filet `fg1` de
+/// 2 px + badge (FT-091).
 class PrintingTile extends StatefulWidget {
   const PrintingTile({
     super.key,
@@ -69,7 +71,6 @@ class _PrintingTileState extends State<PrintingTile> {
     final lowRes = p.lang != 'en' && p.lowRes;
     final lang = widget.language;
     final inLang = widget.inLanguage;
-    final ring = v.isCurrent || _hover;
     final label = frameLabel(p);
     final onZoom = widget.onZoom;
     Widget tile = MouseRegion(
@@ -86,28 +87,26 @@ class _PrintingTileState extends State<PrintingTile> {
             children: [
               Container(
                 height: 190,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
-                  boxShadow: [
-                    BoxShadow(
-                      color: ring ? c.pr : c.hl,
-                      spreadRadius: ring ? 2 : 1,
-                    ),
-                  ],
+                // FT-091 : filet en avant-plan, la mise en page ne bouge pas.
+                foregroundDecoration: BoxDecoration(
+                  border: v.isCurrent
+                      ? Border.all(color: c.fg1, width: 2)
+                      : Border.all(color: c.bd),
+                  borderRadius: BorderRadius.circular(ForgeRadius.card),
                 ),
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(ForgeRadius.card),
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      ColoredBox(color: c.hl),
+                      ColoredBox(color: c.sf2),
                       if (p.thumbnailUrl case final url?)
                         Image(
                           image: widget.thumbnailImage(url),
                           fit: BoxFit.cover,
                           frameBuilder: (context, child, frame, wasSync) =>
                               frame == null && !wasSync
-                              ? const SkeletonBox(radius: 0)
+                              ? const SkeletonBox(radius: ForgeRadius.none)
                               : child,
                           errorBuilder: (_, _, _) => const SizedBox.shrink(),
                         ),
@@ -128,8 +127,10 @@ class _PrintingTileState extends State<PrintingTile> {
                                   ),
                                   decoration: BoxDecoration(
                                     color: c.sf,
-                                    border: Border.all(color: c.hl),
-                                    borderRadius: BorderRadius.circular(6),
+                                    border: Border.all(color: c.bd),
+                                    borderRadius: BorderRadius.circular(
+                                      ForgeRadius.pill,
+                                    ),
                                   ),
                                   child: Text(
                                     label,
@@ -159,7 +160,6 @@ class _PrintingTileState extends State<PrintingTile> {
                               decoration: BoxDecoration(
                                 color: c.sf,
                                 border: Border.all(color: c.wa),
-                                borderRadius: BorderRadius.circular(6),
                               ),
                               child: Icon(
                                 ForgeIcons.imageOff,
@@ -188,16 +188,13 @@ class _PrintingTileState extends State<PrintingTile> {
                               horizontal: 7,
                               vertical: 2,
                             ),
-                            decoration: BoxDecoration(
-                              color: c.pr,
-                              borderRadius: BorderRadius.circular(6),
-                            ),
+                            decoration: BoxDecoration(color: c.fg1),
                             child: Text(
                               'Sélectionnée',
                               style: ForgeText.ui(
                                 11,
-                                color: Colors.white,
-                                weight: FontWeight.w600,
+                                color: c.bg,
+                                weight: FontWeight.w700,
                               ),
                             ),
                           ),
@@ -231,12 +228,7 @@ class _PrintingTileState extends State<PrintingTile> {
                           horizontal: inLang ? 5 : 0,
                           vertical: 1,
                         ),
-                        decoration: inLang
-                            ? BoxDecoration(
-                                color: c.prbg,
-                                borderRadius: BorderRadius.circular(4),
-                              )
-                            : null,
+                        decoration: inLang ? BoxDecoration(color: c.sf2) : null,
                         child: Text(
                           inLang ? lang.tag : notInLanguage(lang),
                           maxLines: 1,
@@ -244,7 +236,7 @@ class _PrintingTileState extends State<PrintingTile> {
                           style: inLang
                               ? ForgeText.mono(
                                   11,
-                                  color: c.prt,
+                                  color: c.fg1,
                                   weight: FontWeight.w500,
                                 )
                               : ForgeText.ui(11, color: c.fg4),
@@ -275,17 +267,14 @@ class _PrintingTileState extends State<PrintingTile> {
                             horizontal: 6,
                             vertical: 1,
                           ),
-                          decoration: BoxDecoration(
-                            color: c.prbg,
-                            borderRadius: BorderRadius.circular(4),
-                          ),
+                          decoration: BoxDecoration(color: c.sf2),
                           child: Text(
                             label,
                             overflow: TextOverflow.ellipsis,
                             style: ForgeText.ui(
                               11,
-                              color: c.prt,
-                              weight: FontWeight.w500,
+                              color: c.fg1,
+                              weight: FontWeight.w700,
                             ),
                           ),
                         ),
@@ -302,10 +291,7 @@ class _PrintingTileState extends State<PrintingTile> {
     if (tip != null) {
       tile = Tooltip(
         message: tip,
-        decoration: BoxDecoration(
-          color: c.tip,
-          borderRadius: BorderRadius.circular(6),
-        ),
+        decoration: BoxDecoration(color: c.tip),
         textStyle: ForgeText.ui(12, color: c.tipFg),
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
         child: tile,

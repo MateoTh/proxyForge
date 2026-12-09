@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../forge/presentation/theme/forge_colors.dart';
+import '../../../../forge/presentation/theme/forge_radius.dart';
 import '../../../../forge/presentation/theme/forge_text.dart';
 import '../../../../forge/presentation/widgets/card_tile.dart'
     show ThumbnailImage;
@@ -9,7 +10,8 @@ import '../token_print_formats.dart';
 import '../token_print_keys.dart';
 
 /// Vignette de résultat (FT-071, maquette rangées 3 et 10) : illustration
-/// 626:457 radius 10 (`cover`, fond `hl`), nom 13/500 + F/E mono, type sans
+/// 626:457 rayon `ForgeRadius.card` (`cover`, fond `sf2`), nom 13/700 + F/E
+/// mono, type sans
 /// « Token », code mono, artiste.
 class TokenResultTile extends StatelessWidget {
   const TokenResultTile({
@@ -40,11 +42,11 @@ class TokenResultTile extends StatelessWidget {
         children: [
           ClipRRect(
             key: TokenPrintKeys.resultArt(index),
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(ForgeRadius.card),
             child: AspectRatio(
               aspectRatio: 626 / 457,
               child: ColoredBox(
-                color: c.hl,
+                color: c.sf2,
                 child: Image(
                   image: thumbnailImage(art.artCropUrl),
                   fit: BoxFit.cover,
@@ -70,7 +72,7 @@ class TokenResultTile extends StatelessWidget {
                       style: ForgeText.ui(
                         13,
                         color: c.fg1,
-                        weight: FontWeight.w500,
+                        weight: FontWeight.w700,
                       ),
                     ),
                   ),

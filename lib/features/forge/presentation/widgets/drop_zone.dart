@@ -42,7 +42,7 @@ class DropZone extends StatelessWidget {
       ),
       style: compact
           ? ForgeText.ui(13, color: c.fg3)
-          : ForgeText.ui(14, color: c.fg1, weight: FontWeight.w500),
+          : ForgeText.ui(14, color: c.fg1, weight: FontWeight.w700),
     );
     final button = ForgeSecondaryButton(
       label: 'Choisir un fichier…',
@@ -54,13 +54,10 @@ class DropZone extends StatelessWidget {
     return DropTarget(
       onDragDone: _onDragDone,
       child: CustomPaint(
-        painter: _DashedBorderPainter(color: c.bd, radius: 12),
+        painter: _DashedBorderPainter(color: c.bd),
         child: Container(
           height: compact ? 56 : 124,
-          decoration: BoxDecoration(
-            color: c.sf,
-            borderRadius: BorderRadius.circular(12),
-          ),
+          decoration: BoxDecoration(color: c.sf),
           child: compact
               ? Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -87,10 +84,10 @@ class DropZone extends StatelessWidget {
 }
 
 class _DashedBorderPainter extends CustomPainter {
-  const _DashedBorderPainter({required this.color, required this.radius});
+  /// FT-091 : la zone de dépôt est carrée (rayon 0).
+  const _DashedBorderPainter({required this.color});
 
   final Color color;
-  final double radius;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -98,11 +95,7 @@ class _DashedBorderPainter extends CustomPainter {
       ..color = color
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1;
-    final rrect = RRect.fromRectAndRadius(
-      Offset.zero & size,
-      Radius.circular(radius),
-    ).deflate(.5);
-    final path = Path()..addRRect(rrect);
+    final path = Path()..addRect((Offset.zero & size).deflate(.5));
     for (final metric in path.computeMetrics()) {
       var distance = 0.0;
       while (distance < metric.length) {
@@ -113,11 +106,10 @@ class _DashedBorderPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_DashedBorderPainter old) =>
-      old.color != color || old.radius != radius;
+  bool shouldRepaint(_DashedBorderPainter old) => old.color != color;
 }
 
-/// Séparateur « ou coller la decklist » : traits `hl`, texte 12 `fg4`.
+/// Séparateur « ou coller la decklist » : traits `bd`, texte 12 `fg4`.
 class OrDivider extends StatelessWidget {
   const OrDivider({super.key});
 
@@ -127,16 +119,16 @@ class OrDivider extends StatelessWidget {
     return Row(
       spacing: 12,
       children: [
-        Expanded(child: Container(height: 1, color: c.hl)),
+        Expanded(child: Container(height: 1, color: c.bd)),
         Text('ou coller la decklist', style: ForgeText.ui(12, color: c.fg4)),
-        Expanded(child: Container(height: 1, color: c.hl)),
+        Expanded(child: Container(height: 1, color: c.bd)),
       ],
     );
   }
 }
 
 /// Champ de saisie mono 12.5 / 1.55 ; vide : bordure `bd` + placeholder ;
-/// rempli : bordure `pr` + anneau intérieur.
+/// rempli : bordure `fg1` de 2 px (FT-091, à l'encre) ; focus : `fg1` 2 px.
 class DecklistField extends StatefulWidget {
   const DecklistField({
     super.key,
@@ -185,7 +177,7 @@ class _DecklistFieldState extends State<DecklistField> {
     final c = ForgeColors.of(context);
     final filled = widget.text.trim().isNotEmpty;
     OutlineInputBorder border(Color color, double width) => OutlineInputBorder(
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.zero,
       borderSide: BorderSide(color: color, width: width),
     );
     return SizedBox(
@@ -198,7 +190,6 @@ class _DecklistFieldState extends State<DecklistField> {
         expands: true,
         textAlignVertical: TextAlignVertical.top,
         style: ForgeText.mono(12.5, color: c.fg2, height: 1.55),
-        cursorColor: c.pr,
         decoration: InputDecoration(
           isDense: true,
           filled: true,
@@ -210,8 +201,8 @@ class _DecklistFieldState extends State<DecklistField> {
           hintText: DecklistField.placeholder,
           hintStyle: ForgeText.mono(12.5, color: c.fg4, height: 1.55),
           hintMaxLines: 3,
-          enabledBorder: filled ? border(c.pr, 2) : border(c.bd, 1),
-          focusedBorder: border(c.pr, 2),
+          enabledBorder: filled ? border(c.fg1, 2) : border(c.bd, 1),
+          focusedBorder: border(c.fg1, 2),
         ),
       ),
     );

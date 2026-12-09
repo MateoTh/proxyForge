@@ -88,9 +88,10 @@ void main() {
         expect(dark, contains('background:#0e0d0b'));
         expect(dark, contains('color:#f3eee4'));
         expect(dark, contains('background:#24211c'));
-        // Encre du logo selon le thème.
-        expect(light, contains('fill:#14110d'));
-        expect(dark, contains('fill:#f3eee4'));
+        // Carrés de la marque (logo/icons/web/chargement-56-*.svg) : encre
+        // #0e0d0b en clair, papier de planche #f2ede4 en sombre.
+        expect(light, contains('.pf-c{fill:#0e0d0b}'));
+        expect(dark, contains('.pf-c{fill:#f2ede4}'));
         // Rayons 0 partout.
         for (final m in RegExp(r'border-radius:([^;}]*)').allMatches(css)) {
           expect(m.group(1)!.trim(), '0');

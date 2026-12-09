@@ -3,20 +3,22 @@ import 'package:flutter/material.dart';
 import '../theme/forge_colors.dart';
 import '../theme/forge_text.dart';
 
-/// Logo proxyforge (FT-039), **peint** (pas d'asset, pas de dépendance SVG) :
-/// un carré arrondi [card] contenant une grille 3×3 de cellules [cell] **sans
-/// la cellule centrale**. Repère 64×64 de la maquette
-/// (`refs/identity/proxyforge-mark.svg`), mis à l'échelle sur [size].
+/// Logo proxyforge (FT-091, `refs/theme-forge/logo/geometrie-logo.txt`),
+/// **peint** : grille 3 × 3 de carrés pleins, sans arrondi ni tuile de fond,
+/// huit à l'encre [ink], celui du centre en [accent]. Repère 64 : carrés de
+/// 16 aux positions 4, 24 et 44. En 16, 24, 32 et 48 px, les carrés sont
+/// calés au pixel (tableau « petites tailles ») ; ailleurs, le repère est mis
+/// à l'échelle.
 class ProxyforgeMark extends StatelessWidget {
-  const ProxyforgeMark({super.key, this.size = 16, this.card, this.cell});
+  const ProxyforgeMark({super.key, this.size = 16, this.ink, this.accent});
 
   final double size;
 
-  /// Défaut : accent (`pr`).
-  final Color? card;
+  /// Défaut : encre (`fg1`).
+  final Color? ink;
 
-  /// Défaut : surface (`sf`).
-  final Color? cell;
+  /// Défaut : accent (`pr`), le seul orange du logo.
+  final Color? accent;
 
   @override
   Widget build(BuildContext context) {
@@ -24,51 +26,53 @@ class ProxyforgeMark extends StatelessWidget {
     return SizedBox.square(
       dimension: size,
       child: CustomPaint(
-        painter: _MarkPainter(card: card ?? c.pr, cell: cell ?? c.sf),
+        painter: _MarkPainter(ink: ink ?? c.fg1, accent: accent ?? c.pr),
       ),
     );
   }
 }
 
 class _MarkPainter extends CustomPainter {
-  _MarkPainter({required this.card, required this.cell});
+  _MarkPainter({required this.ink, required this.accent});
 
-  final Color card;
-  final Color cell;
+  final Color ink;
+  final Color accent;
 
-  // Cellules dans le repère 64×64 : grille 3×3 sans le centre (27.5, 26).
-  static const _cells = <Offset>[
-    Offset(14, 12.5),
-    Offset(27.5, 12.5),
-    Offset(41, 12.5),
-    Offset(14, 26),
-    Offset(41, 26),
-    Offset(14, 39.5),
-    Offset(27.5, 39.5),
-    Offset(41, 39.5),
-  ];
+  /// Petites tailles, en pixels entiers : côté et positions des carrés.
+  static (double, List<double>)? _snapped(double size) => switch (size) {
+    16 => (4, [1, 6, 11]),
+    24 => (6, [2, 9, 16]),
+    32 => (8, [2, 12, 22]),
+    48 => (12, [3, 18, 33]),
+    _ => null,
+  };
 
   @override
   void paint(Canvas canvas, Size size) {
     final s = size.width / 64.0;
-    RRect rr(double x, double y, double w, double h, double r) =>
-        RRect.fromRectAndRadius(
-          Rect.fromLTWH(x * s, y * s, w * s, h * s),
-          Radius.circular(r * s),
+    final (side, at) =
+        _snapped(size.width) ?? (16 * s, [4 * s, 24 * s, 44 * s]);
+    final inkPaint = Paint()..color = ink;
+    final accentPaint = Paint()..color = accent;
+    for (final (row, y) in at.indexed) {
+      for (final (col, x) in at.indexed) {
+        canvas.drawRect(
+          Rect.fromLTWH(x, y, side, side),
+          row == 1 && col == 1 ? accentPaint : inkPaint,
         );
-    canvas.drawRRect(rr(6, 5, 52, 54, 10), Paint()..color = card);
-    final cellPaint = Paint()..color = cell;
-    for (final o in _cells) {
-      canvas.drawRRect(rr(o.dx, o.dy, 9, 12, 1), cellPaint);
+      }
     }
   }
 
   @override
-  bool shouldRepaint(_MarkPainter old) => old.card != card || old.cell != cell;
+  bool shouldRepaint(_MarkPainter old) =>
+      old.ink != ink || old.accent != accent;
 }
 
-/// Barre de titre / marque (FT-039) : 38 px, fond `sf`, bordure basse `hl`,
-/// logo + wordmark « proxyforge » centrés. Sur macOS la barre de titre native
+/// Barre de titre / marque (FT-039) : 38 px, fond `sf`, filet bas `bd`,
+/// logo + logotype « proxyforge » centrés (FT-091 : Archivo 700 `fg1`,
+/// interlettrage −1 %, marque de 1,25 × le corps, à 0,4 × la marque du
+/// texte). Sur macOS la barre de titre native
 /// est transparente (`MainFlutterWindow`) : les pastilles se posent à gauche,
 /// la bande du haut reste draggable.
 class BrandBar extends StatelessWidget {
@@ -83,17 +87,21 @@ class BrandBar extends StatelessWidget {
       height: height,
       decoration: BoxDecoration(
         color: c.sf,
-        border: Border(bottom: BorderSide(color: c.hl)),
+        border: Border(bottom: BorderSide(color: c.bd)),
       ),
       alignment: Alignment.center,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           const ProxyforgeMark(size: 16),
-          const SizedBox(width: 7),
+          const SizedBox(width: 6),
           Text(
             'proxyforge',
-            style: ForgeText.ui(13, color: c.fg3, weight: FontWeight.w500),
+            style: ForgeText.ui(
+              13,
+              color: c.fg1,
+              weight: FontWeight.w700,
+            ).copyWith(letterSpacing: -0.13),
           ),
         ],
       ),

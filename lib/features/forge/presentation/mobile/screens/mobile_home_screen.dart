@@ -134,7 +134,7 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
                       style: ForgeText.ui(
                         13,
                         color: c.fg3,
-                        weight: FontWeight.w600,
+                        weight: FontWeight.w700,
                       ).copyWith(letterSpacing: 0.05 * 13),
                     ),
                     MobileChipButton(
@@ -165,7 +165,6 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
                     label: webTryExampleLabel,
                     icon: ForgeIcons.sparkles,
                     height: 44,
-                    radius: 12,
                     fontSize: 15,
                     expand: true,
                     onPressed: () => widget.onText(webExampleDecklist),
@@ -238,7 +237,6 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
                       key: MobileKeys.previewCardsButton,
                       label: visualizeCardsLabel,
                       icon: ForgeIcons.grid,
-                      radius: 12,
                       onPressed: state.canForge ? widget.onPreview : null,
                     ),
                     MobilePrimaryButton(
@@ -261,7 +259,6 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
                           icon: ForgeIcons.grid,
                           height: 48,
                           horizontalPadding: 12,
-                          radius: 12,
                           fontSize: 15,
                           singleLine: true,
                           onPressed: canGo ? widget.onPreview : null,
@@ -317,23 +314,14 @@ class _WebHeroDecor extends StatelessWidget {
         top: top,
         child: Transform.rotate(
           angle: degrees * math.pi / 180,
-          child: Container(
+          // FT-091 : pas d'ombre hors des éléments qui flottent ; image de
+          // carte au rayon `ForgeRadius.card` (défaut de `WebCardTile`).
+          child: SizedBox(
             width: 78,
             height: 109,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(6),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color.fromRGBO(25, 30, 37, .28),
-                  blurRadius: 20,
-                  offset: Offset(0, 10),
-                ),
-              ],
-            ),
             child: WebCardTile(
               name: c.name,
               image: thumbnailImage(c.image),
-              radius: 6,
               nameSize: 8,
             ),
           ),
@@ -417,14 +405,12 @@ class _WebExampleStrip extends StatelessWidget {
     return Container(
       key: MobileKeys.webExampleStrip,
       padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
-      decoration: BoxDecoration(
-        color: c.prbg,
-        borderRadius: BorderRadius.circular(12),
-      ),
+      // FT-091 : bandeau d'information à l'encre (pas d'orange).
+      decoration: BoxDecoration(color: c.sf2),
       child: Row(
         spacing: 8,
         children: [
-          Icon(ForgeIcons.sparkles, size: 16, color: c.prt),
+          Icon(ForgeIcons.sparkles, size: 16, color: c.fg1),
           Expanded(
             child: Text(
               webExampleLoadedMobile,
@@ -434,7 +420,7 @@ class _WebExampleStrip extends StatelessWidget {
           ForgeGhostButton(
             key: MobileKeys.webClearExample,
             label: webClearLabel,
-            color: c.prt,
+            color: c.fg1,
             height: 44,
             fontSize: 14,
             onPressed: onClear,
@@ -482,10 +468,7 @@ class _WebHowRow extends StatelessWidget {
     final c = ForgeColors.of(context);
     return Material(
       color: c.sf2,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: c.hl),
-      ),
+      shape: RoundedRectangleBorder(side: BorderSide(color: c.bd)),
       clipBehavior: Clip.antiAlias,
       child: MobileNavRow(
         key: MobileKeys.webHowRow,

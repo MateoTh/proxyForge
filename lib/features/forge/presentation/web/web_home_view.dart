@@ -314,7 +314,7 @@ class _DecklistCard extends StatelessWidget {
       height: 44,
       padding: const EdgeInsets.fromLTRB(16, 0, 8, 0),
       decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: c.hl)),
+        border: Border(bottom: BorderSide(color: c.bd)),
       ),
       child: Row(
         children: [
@@ -323,7 +323,7 @@ class _DecklistCard extends StatelessWidget {
             style: ForgeText.ui(
               11,
               color: c.fg3,
-              weight: FontWeight.w600,
+              weight: FontWeight.w700,
             ).copyWith(letterSpacing: 0.06 * 11),
           ),
           const SizedBox(width: 10),
@@ -390,7 +390,7 @@ class _DecklistCard extends StatelessWidget {
     final footer = Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        border: Border(top: BorderSide(color: c.hl)),
+        border: Border(top: BorderSide(color: c.bd)),
       ),
       child: Wrap(
         alignment: filled ? WrapAlignment.end : WrapAlignment.spaceBetween,
@@ -436,12 +436,15 @@ class _DecklistCard extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
             color: c.sf,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: filled ? c.pr : c.bd),
-            boxShadow: filled
-                ? [BoxShadow(color: c.pr, spreadRadius: 1)]
-                : const [],
+            border: Border.all(color: c.bd),
           ),
+          // FT-091 : remplie, la carte est cadrée à l'encre (filet `fg1` de
+          // 2 px, sans anneau), posé par-dessus pour garder la mise en page.
+          // Toujours présent (vide sinon) : l'arbre ne change pas de forme et
+          // le champ garde le focus à la première frappe.
+          foregroundDecoration: filled
+              ? BoxDecoration(border: Border.all(color: c.fg1, width: 2))
+              : const BoxDecoration(),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -451,13 +454,13 @@ class _DecklistCard extends StatelessWidget {
                   key: ForgeKeys.webExampleStrip,
                   padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
                   decoration: BoxDecoration(
-                    color: c.prbg,
-                    border: Border(bottom: BorderSide(color: c.hl)),
+                    color: c.sf2,
+                    border: Border(bottom: BorderSide(color: c.bd)),
                   ),
                   child: Row(
                     spacing: 10,
                     children: [
-                      Icon(ForgeIcons.sparkles, size: 16, color: c.prt),
+                      Icon(ForgeIcons.sparkles, size: 16, color: c.fg1),
                       Expanded(
                         child: Text(
                           webExampleLoaded,
@@ -467,7 +470,7 @@ class _DecklistCard extends StatelessWidget {
                       ForgeGhostButton(
                         key: ForgeKeys.webClearExample,
                         label: webClearLabel,
-                        color: c.prt,
+                        color: c.fg1,
                         onPressed: () => onText(''),
                       ),
                     ],

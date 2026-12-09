@@ -26,7 +26,6 @@ class KeyCap extends StatelessWidget {
           right: BorderSide(color: c.bd),
           bottom: BorderSide(color: c.bd, width: 2),
         ),
-        borderRadius: BorderRadius.circular(4),
       ),
       child: Text(
         label,

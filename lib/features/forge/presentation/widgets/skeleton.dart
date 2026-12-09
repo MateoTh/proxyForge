@@ -1,10 +1,17 @@
 import 'package:flutter/material.dart';
 
 import '../theme/forge_colors.dart';
+import '../theme/forge_radius.dart';
 
-/// Rectangle `hl` balayé par un dégradé `shim` (1,6 s en boucle).
+/// Rectangle `sf2` balayé par un dégradé `shim` (1,6 s en boucle) ; FT-091 :
+/// rayon 0 par défaut (`hl` est réservé au survol).
 class SkeletonBox extends StatefulWidget {
-  const SkeletonBox({super.key, this.width, this.height, this.radius = 8});
+  const SkeletonBox({
+    super.key,
+    this.width,
+    this.height,
+    this.radius = ForgeRadius.none,
+  });
 
   final double? width;
   final double? height;
@@ -36,7 +43,7 @@ class _SkeletonBoxState extends State<SkeletonBox>
         width: widget.width,
         height: widget.height,
         child: ColoredBox(
-          color: c.hl,
+          color: c.sf2,
           child: AnimatedBuilder(
             animation: _controller,
             builder: (context, _) => FractionalTranslation(
@@ -88,11 +95,11 @@ class SkeletonTile extends StatelessWidget {
           const AspectRatio(aspectRatio: 63 / 88, child: SkeletonBox()),
         FractionallySizedBox(
           widthFactor: _printing ? .6 : .8,
-          child: SkeletonBox(height: _printing ? 12 : 13, radius: 4),
+          child: SkeletonBox(height: _printing ? 12 : 13),
         ),
         FractionallySizedBox(
           widthFactor: _printing ? .8 : .45,
-          child: SkeletonBox(height: _printing ? 12 : 11, radius: 4),
+          child: SkeletonBox(height: _printing ? 12 : 11),
         ),
       ],
     );

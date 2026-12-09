@@ -41,27 +41,33 @@
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
+  <!-- FT-091 : barre du navigateur aux couleurs du fond Forge. -->
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#E9E3D8">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0E0D0B">
+
   <title>proxyforge</title>
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
   <!-- FT-089 : écran de chargement, en HTML et CSS purs (sans image ni
-       police externes). flutter_bootstrap.js le retire au premier rendu. -->
+       police externes). flutter_bootstrap.js le retire au premier rendu.
+       FT-091 : marque Forge (refs/theme-forge/logo/icons/web/chargement-56-*),
+       couleurs Forge, rayons 0 ; texte system-ui, voulu (avant les polices). -->
   <div id="pf-boot" role="status" aria-live="polite">
-    <svg viewBox="0 0 64 64" width="56" height="56" aria-hidden="true"><rect x="6" y="5" width="52" height="54" rx="10" fill="#7c5cf0"/><g class="pf-in"><rect x="14" y="12.5" width="9" height="12" rx="1"/><rect x="27.5" y="12.5" width="9" height="12" rx="1"/><rect x="41" y="12.5" width="9" height="12" rx="1"/><rect x="14" y="26" width="9" height="12" rx="1"/><rect x="41" y="26" width="9" height="12" rx="1"/><rect x="14" y="39.5" width="9" height="12" rx="1"/><rect x="27.5" y="39.5" width="9" height="12" rx="1"/><rect x="41" y="39.5" width="9" height="12" rx="1"/></g></svg>
+    <svg viewBox="0 0 64 64" width="56" height="56" aria-hidden="true"><rect x="4" y="4" width="16" height="16" class="pf-c"/><rect x="24" y="4" width="16" height="16" class="pf-c"/><rect x="44" y="4" width="16" height="16" class="pf-c"/><rect x="4" y="24" width="16" height="16" class="pf-c"/><rect x="24" y="24" width="16" height="16" class="pf-ac"/><rect x="44" y="24" width="16" height="16" class="pf-c"/><rect x="4" y="44" width="16" height="16" class="pf-c"/><rect x="24" y="44" width="16" height="16" class="pf-c"/><rect x="44" y="44" width="16" height="16" class="pf-c"/></svg>
     <p class="pf-name">proxyforge</p>
     <p class="pf-msg">Préparation de l'atelier… La première visite prend quelques secondes.</p>
     <div class="pf-bar"><span></span></div>
   </div>
   <style>
-    body{margin:0;background:#f8f9fc;color:#303441;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+    body{margin:0;background:#e9e3d8;color:#14110d;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
     #pf-boot{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:0 24px;box-sizing:border-box}
-    .pf-in{fill:#f8f9fc} .pf-name{margin:0;font-size:22px;font-weight:600;letter-spacing:-.02em} .pf-msg{margin:0;max-width:360px;color:#57617a}
-    .pf-bar{width:180px;height:3px;border-radius:2px;background:#e1e7f2;overflow:hidden;margin-top:6px}
-    .pf-bar span{display:block;width:40%;height:100%;border-radius:2px;background:#7c5cf0;animation:pf 1.4s ease-in-out infinite}
+    .pf-c{fill:#0e0d0b} .pf-ac{fill:#ff8c1a} .pf-name{margin:0;font-size:22px;font-weight:700;letter-spacing:-.01em} .pf-msg{margin:0;max-width:360px;color:#5c5347}
+    .pf-bar{width:180px;height:3px;border-radius:0;background:#ded6c8;overflow:hidden;margin-top:6px}
+    .pf-bar span{display:block;width:40%;height:100%;border-radius:0;background:#ff8c1a;animation:pf 1.4s ease-in-out infinite}
     @keyframes pf{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
     #pf-boot.pf-failed .pf-bar span{animation:none;width:100%;opacity:.35}
-    @media (prefers-color-scheme:dark){body{background:#161a2b;color:#f8f9fc}.pf-in{fill:#161a2b}.pf-msg{color:#aeb9cf}.pf-bar{background:#303441}}
+    @media (prefers-color-scheme:dark){body{background:#0e0d0b;color:#f3eee4}.pf-c{fill:#f2ede4}.pf-msg{color:#a89f90}.pf-bar{background:#24211c}}
     @media (prefers-reduced-motion:reduce){.pf-bar span{animation:none;width:100%;opacity:.5}}
   </style>
   <script src="flutter_bootstrap.js" async></script>

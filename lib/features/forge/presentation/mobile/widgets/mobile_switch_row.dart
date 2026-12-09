@@ -4,7 +4,7 @@ import '../../theme/forge_colors.dart';
 import '../../theme/forge_text.dart';
 
 /// Ligne 52 avec interrupteur (maquette rangée 10 : `padding 0 16`, piste
-/// 51 × 31 `pr` / `bd`, pouce blanc).
+/// 51 × 31 ; FT-091 : à l'encre, piste `fg1` / `bd`, pouce `bg`).
 class MobileSwitchRow extends StatelessWidget {
   const MobileSwitchRow({
     super.key,
@@ -42,8 +42,9 @@ class MobileSwitchRow extends StatelessWidget {
               key: switchKey,
               value: value,
               onChanged: onChanged,
-              activeTrackColor: c.pr,
+              activeTrackColor: c.fg1,
               inactiveTrackColor: c.bd,
+              thumbColor: c.bg,
             ),
           ],
         ),
