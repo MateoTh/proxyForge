@@ -337,7 +337,7 @@ void main() {
           theme: forgeTheme(Brightness.light),
           home: BlocProvider<ForgeCubit>.value(
             value: cubit,
-            child: const ForgePage(),
+            child: const ForgePage(isWeb: true),
           ),
         ),
       );
@@ -436,8 +436,10 @@ void main() {
           ),
         );
 
+        // FT-097 : sur desktop, la barre de Terminé.
+        expect(find.byType(WarningsPanel), findsNothing);
         expect(
-          find.byType(WarningsPanel),
+          find.byKey(ForgeKeys.doneWarningsBar),
           isWeb ? findsNothing : findsOneWidget,
         );
       });

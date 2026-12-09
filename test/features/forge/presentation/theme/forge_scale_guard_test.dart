@@ -12,6 +12,8 @@ const _recomposed = [
   'lib/features/forge/presentation/widgets/inline_notice.dart',
   // FT-096 : écran En cours desktop.
   'lib/features/forge/presentation/widgets/running_view.dart',
+  // FT-097 : écran Terminé desktop.
+  'lib/features/forge/presentation/widgets/done_view.dart',
 ];
 
 void main() {

@@ -1616,7 +1616,12 @@ class ForgeState extends Equatable {
     this.renderSample = const RenderSampleNone(),
     this.colorSheet,
     this.run = const RunProgress(),
+    this.changedArtworks = 0,
   });
+
+  /// Artworks changés à l'Aperçu d'où la forge est partie (FT-097) ; 0
+  /// depuis le Repos.
+  final int changedArtworks;
 
   /// Avancement du run en cours (FT-096) ; vide hors run.
   final RunProgress run;
@@ -1671,9 +1676,11 @@ class ForgeState extends Equatable {
     RenderSampleState? renderSample,
     Object? colorSheet = _unset,
     RunProgress? run,
+    int? changedArtworks,
   }) {
     return ForgeState(
       run: run ?? this.run,
+      changedArtworks: changedArtworks ?? this.changedArtworks,
       phase: phase ?? this.phase,
       input: input ?? this.input,
       settings: settings ?? this.settings,
@@ -1714,5 +1721,6 @@ class ForgeState extends Equatable {
     renderSample,
     colorSheet,
     run,
+    changedArtworks,
   ];
 }

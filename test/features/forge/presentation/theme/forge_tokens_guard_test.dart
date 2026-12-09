@@ -32,6 +32,8 @@ const _listB = {
   'lib/features/forge/presentation/widgets/zoom_button.dart',
   // FT-092 : la barre CMJN de la planche, des encres d'imprimeur.
   'lib/features/forge/presentation/widgets/sheet_view.dart',
+  // FT-097 : le fond perdu des planches, la couleur de bordure imprimée.
+  'lib/features/forge/presentation/widgets/done_view.dart',
 };
 
 /// Liste C : `BoxShape.circle`, points d'état de 12 px ou moins.

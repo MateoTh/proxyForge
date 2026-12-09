@@ -12,7 +12,7 @@ updated: 2026-12-09
 started: 2026-12-09
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P3
+phase: P5
 ---
 
 # FT-097 — Recomposition Forge, lot 4 : écran Terminé desktop
@@ -247,6 +247,9 @@ Error: The Dart compiler exited unexpectedly.
 | 2026-12-09 | FT-012 : « Ouvrir le PDF » en primaire | « Révéler dans le Finder » en primaire, clic sur une planche pour ouvrir (décision de Matéo) | Ce lot |
 | 2026-12-09 | Maquette : ligne de copie seulement si des artworks ont changé | Bouton toujours là, phrase conditionnelle (décision de Matéo) | Ce lot |
 | 2026-12-09 | Maquette : « Enregistrer en .txt… » | Non livré (fonction nouvelle, règle 3) | — |
+| 2026-12-09 | Garde-fou des couleurs (FT-091, liste B) | `done_view.dart` ajouté : le fond perdu d'une planche est la couleur de bordure imprimée (support physique) | `forge_tokens_guard_test.dart` |
+| 2026-12-09 | Tests desktop de la bannière Terminé (C3, C4, FT-052, FT-095) | Rendus en web large (`_pumpState(isWeb: true)`), seul écran qui garde la bannière ; tests d'avertissements de Terminé réécrits sur les rangées dépliées ; résumé « carte(s) introuvable(s) » dans `formats_test` et l'Aperçu ; `web_seams_test` : le primaire « tout télécharger » est testé avec `isWeb: true`, la barre desktop remplace le panneau | `forge_page_test.dart`, `formats_test.dart`, `web_seams_test.dart` |
+| 2026-12-09 | Libellé « Modifier la decklist » | Constante `doneEditDecklistLabel` (le mobile a déjà `editDecklistLabel`, mêmes mots) | `formats.dart` |
 
 ## Validation finale / preuves
 

@@ -72,13 +72,16 @@ void main() {
     test('AC-7 - warningsSummary pluralizes and joins', () {
       expect(
         warningsSummary(unrecognized: 2, notFound: 1),
-        '2 lignes non reconnues, 1 introuvable',
+        '2 lignes non reconnues, 1 carte introuvable',
       );
       expect(
         warningsSummary(unrecognized: 1, notFound: 0),
         '1 ligne non reconnue',
       );
-      expect(warningsSummary(unrecognized: 0, notFound: 2), '2 introuvables');
+      expect(
+        warningsSummary(unrecognized: 0, notFound: 2),
+        '2 cartes introuvables',
+      );
       expect(warningsSummary(unrecognized: 0, notFound: 0), '');
     });
 
@@ -339,7 +342,7 @@ void main() {
     test('AC-4 - warningsSummary mentions free slots', () {
       expect(
         warningsSummary(unrecognized: 2, notFound: 1, freeSlots: 8),
-        '2 lignes non reconnues, 1 introuvable, 8 places libres',
+        '2 lignes non reconnues, 1 carte introuvable, 8 places libres',
       );
       expect(
         warningsSummary(unrecognized: 0, notFound: 0, freeSlots: 1),

@@ -284,9 +284,12 @@ class ForgeCubit extends Cubit<ForgeState> {
       baseName: state.input.baseName,
       engine: state.engine,
     );
+    // FT-097 : la phrase « N artworks changés » de Terminé.
+    final changed = state.preview?.modifiedCount ?? 0;
     emit(
       state.copyWith(
         phase: ForgePhase.running,
+        changedArtworks: changed,
         settingsOpen: false,
         preview: null,
         summary: null,
@@ -966,6 +969,25 @@ class ForgeCubit extends Cubit<ForgeState> {
         outcome: null,
         warnings: const ForgeWarnings(),
         failure: null,
+        changedArtworks: 0,
+        run: const RunProgress(),
+      ),
+    );
+  }
+
+  /// FT-097 : « Modifier la decklist » à Terminé, retour au Repos avec la
+  /// decklist.
+  void editDecklist() {
+    emit(
+      state.copyWith(
+        phase: ForgePhase.idle,
+        summary: null,
+        steps: const [],
+        outcome: null,
+        warnings: const ForgeWarnings(),
+        failure: null,
+        changedArtworks: 0,
+        run: const RunProgress(),
       ),
     );
   }

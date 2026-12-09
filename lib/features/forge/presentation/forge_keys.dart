@@ -22,6 +22,15 @@ abstract final class ForgeKeys {
   static const runBar = Key('forge.run.bar');
   static const runGrid = Key('forge.run.grid');
   static Key runStep(Object step) => Key('forge.run.step.$step');
+
+  // Écran Terminé desktop (FT-097).
+  static const newDecklist = Key('forge.done.newDecklist');
+  static const copiedToast = Key('forge.done.copiedToast');
+  static const doneWarningsBar = Key('forge.done.warningsBar');
+  static const doneWarningsPanel = Key('forge.done.warningsPanel');
+  static const doneSlotImage = Key('forge.done.slot.image');
+  static const doneSlotEmpty = Key('forge.done.slot.empty');
+  static Key doneSheet(int index) => Key('forge.done.sheet.$index');
   static const dropZone = Key('forge.dropZone');
   static const scaleSegmented = Key('forge.scaleSegmented');
   static const decklistNotice = Key('forge.repos.decklistNotice');

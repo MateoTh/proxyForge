@@ -33,6 +33,7 @@ import 'widgets/card_tile.dart';
 import 'widgets/card_zoom_view.dart';
 import 'widgets/corrected_image.dart';
 import 'widgets/forge_switch.dart';
+import 'widgets/done_view.dart';
 import 'widgets/running_view.dart';
 import 'widgets/warnings_bar.dart';
 import 'widgets/undo_banner.dart';
@@ -110,6 +111,10 @@ class _ForgePageState extends State<ForgePage> {
   /// FT-096 : En cours sur desktop, compteur à gauche et grille à droite.
   bool _runningDesktop(ForgeState state) =>
       !widget.isWeb && state.phase == ForgePhase.running;
+
+  /// FT-097 : Terminé sur desktop, les planches produites en héros.
+  bool _doneDesktop(ForgeState state) =>
+      !widget.isWeb && state.phase == ForgePhase.done;
 
   bool _webHome(ForgeState state) =>
       widget.isWeb && state.phase == ForgePhase.idle;
@@ -209,6 +214,22 @@ class _ForgePageState extends State<ForgePage> {
                               onPreview: cubit.openPreview,
                               onForge: cubit.forge,
                               onRetry: cubit.retry,
+                            ),
+                          )
+                        else if (_doneDesktop(state))
+                          Positioned.fill(
+                            child: DoneView(
+                              state: state,
+                              thumbnailImage: widget.thumbnailImage,
+                              onReveal: cubit.reveal,
+                              onOpenPdfAt: cubit.openPdfAt,
+                              onNewDecklist: cubit.newDecklist,
+                              onEditDecklist: () {
+                                cubit.editDecklist();
+                                WidgetsBinding.instance.addPostFrameCallback(
+                                  (_) => _decklistFocus.requestFocus(),
+                                );
+                              },
                             ),
                           )
                         else if (_runningDesktop(state))

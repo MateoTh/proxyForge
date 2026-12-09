@@ -184,6 +184,7 @@ Widget _app(
   ForgeCubit cubit, {
   TargetPlatform? platform,
   Brightness brightness = Brightness.light,
+  bool isWeb = false,
 }) {
   return MaterialApp(
     theme: forgeTheme(Brightness.light).copyWith(platform: platform),
@@ -194,19 +195,22 @@ Widget _app(
     themeAnimationDuration: Duration.zero,
     home: BlocProvider<ForgeCubit>.value(
       value: cubit,
-      child: const ForgePage(),
+      child: ForgePage(isWeb: isWeb),
     ),
   );
 }
 
+/// [isWeb] : FT-097, la bannière Terminé et le panneau d'avertissements ne
+/// servent plus que le web large ; leurs tests s'y rendent.
 Future<MockForgeCubit> _pumpState(
   WidgetTester tester,
   ForgeState state, {
   TargetPlatform? platform,
+  bool isWeb = false,
 }) async {
   final cubit = MockForgeCubit();
   whenListen(cubit, const Stream<ForgeState>.empty(), initialState: state);
-  await tester.pumpWidget(_app(cubit, platform: platform));
+  await tester.pumpWidget(_app(cubit, platform: platform, isWeb: isWeb));
   return cubit;
 }
 
@@ -413,6 +417,7 @@ void main() {
   testWidgets('AC-3 (FT-012) - PDF only opens the PDF (C3)', (tester) async {
     await setWindow(tester);
     final cubit = await _pumpState(
+      isWeb: true,
       tester,
       _done.copyWith(outcome: pdfOnly),
       platform: TargetPlatform.macOS,
@@ -434,6 +439,7 @@ void main() {
 
     // Simple face : pas de « recto-verso », feuilles = pages.
     await _pumpState(
+      isWeb: true,
       tester,
       _done.copyWith(
         outcome: const ForgeOutcome(
@@ -479,6 +485,7 @@ void main() {
     ) async {
       await setWindow(tester);
       final cubit = await _pumpState(
+        isWeb: true,
         tester,
         _done.copyWith(outcome: twoPdfs),
         platform: TargetPlatform.macOS,
@@ -491,6 +498,7 @@ void main() {
         'deck-test-recto.pdf',
         '— 3 feuilles · A3, 22\u00a0Mo',
         '/out',
+        // La bannière lit `kIsWeb` (faux sous test) pour son libellé.
         'Révéler dans le Finder',
         'Nouvelle decklist',
       ]) {
@@ -510,6 +518,7 @@ void main() {
     ) async {
       await setWindow(tester);
       await _pumpState(
+        isWeb: true,
         tester,
         _done.copyWith(outcome: pdfOnly),
         platform: TargetPlatform.macOS,
@@ -530,6 +539,7 @@ void main() {
       await setWindow(tester);
       for (final outcome in [pdfOnly]) {
         await _pumpState(
+          isWeb: true,
           tester,
           rewritten.copyWith(outcome: outcome),
           platform: TargetPlatform.macOS,
@@ -622,20 +632,23 @@ void main() {
     (tester) async {
       await setWindow(tester);
       await _pumpState(tester, _done);
+      // FT-097 : repliés par défaut, dépliés en rangées.
+      await tester.tap(find.byKey(ForgeKeys.doneWarningsBar));
+      await tester.pump();
 
       for (final copy in [
         'Avertissements',
         '(4)',
-        'Lignes non reconnues',
         'Deck',
         'Sideboard',
-        'Introuvables sur Scryfall',
-        '(PMID) 122p',
-        'Slaughter Specialist — carte ignorée',
+        'Introuvable sur Scryfall',
+        'Slaughter Specialist (PMID) 122p',
+        'absente du PDF',
         'Upscale ignoré',
       ]) {
         expect(find.text(copy), findsOneWidget, reason: copy);
       }
+      expect(find.text('Ligne non reconnue'), findsNWidgets(2));
       expect(find.textContaining('images brutes'), findsOneWidget);
 
       await _pumpState(tester, _done.copyWith(warnings: const ForgeWarnings()));
@@ -658,6 +671,8 @@ void main() {
         tester,
         _done.copyWith(warnings: _done.warnings.copyWith(sheetFill: fill)),
       );
+      await tester.tap(find.byKey(ForgeKeys.doneWarningsBar));
+      await tester.pump();
 
       expect(
         find.text('(5)'),
@@ -1241,6 +1256,8 @@ void main() {
         tester,
         _done.copyWith(warnings: ForgeWarnings(upscaleSkipped: reason)),
       );
+      await tester.tap(find.byKey(ForgeKeys.doneWarningsBar));
+      await tester.pump();
       expect(find.text('Upscale ignoré'), findsOneWidget, reason: '$reason');
       expect(find.textContaining(copy), findsOneWidget, reason: '$reason');
       expect(
@@ -1410,7 +1427,7 @@ void main() {
       expect(find.text('Avertissements'), findsOneWidget);
       expect(find.text('(3)'), findsOneWidget);
       expect(
-        find.text('— 2 lignes non reconnues, 1 introuvable'),
+        find.text('— 2 lignes non reconnues, 1 carte introuvable'),
         findsOneWidget,
       );
       expect(find.text('Lignes non reconnues'), findsNothing);
@@ -2260,7 +2277,7 @@ void main() {
       tester,
     ) async {
       await setWindow(tester);
-      await _pumpState(tester, _done);
+      await _pumpState(isWeb: true, tester, _done);
 
       expect(find.text('deck-test.pdf'), findsOneWidget);
       expect(find.byKey(ForgeKeys.openPdf), findsOneWidget);

@@ -4,6 +4,7 @@ import '../domain/color_correction.dart';
 import '../domain/models/forge_failure.dart';
 import '../domain/models/related_part.dart';
 import '../domain/models/forge_settings.dart';
+import '../domain/models/pdf_document.dart';
 import '../domain/models/print_plan.dart';
 import '../domain/models/print_settings.dart';
 import '../domain/print_planner.dart';
@@ -73,6 +74,49 @@ String blendDetail(
   if (done == null || total == null) return base;
   final current = total == 0 ? 0 : (done + 1).clamp(0, total);
   return '$base · $current / $total';
+}
+
+// --- Écran Terminé desktop (FT-097) ----------------------------------------
+
+const doneStatusLabel = 'Terminé';
+const copyDecklistShortLabel = 'Copier la decklist';
+const decklistCopiedToast =
+    'Decklist copiée — collez-la dans Moxfield, Archidekt…';
+const doneEditDecklistLabel = 'Modifier la decklist';
+
+/// « 3 planches » : le héros de Terminé.
+String sheetsLabel(int n) => n > 1 ? '$n planches' : '$n planche';
+
+/// « · 22 cartes · 8 Mo », après le nom du PDF.
+String doneFileDetail({required int cards, required int bytes}) =>
+    ' · $cards ${cards > 1 ? 'cartes' : 'carte'} · ${formatBytes(bytes)}';
+
+/// Phrase de la ligne decklist ; `null` sans artwork changé.
+String? changedArtworksLabel(int n) => switch (n) {
+  <= 0 => null,
+  1 => '1 artwork changé : la decklist a été mise à jour.',
+  _ => '$n artworks changés : la decklist a été mise à jour.',
+};
+
+/// Légende d'une planche : « p. 3 », ou « recto-verso · p. 3 » quand le plan
+/// est scindé en deux PDF (FT-054).
+String doneSheetCaption(int page, PdfDocumentKind kind) => switch (kind) {
+  PdfDocumentKind.single => 'p. $page',
+  PdfDocumentKind.duplex => 'recto-verso · p. $page',
+  PdfDocumentKind.simplex => 'recto · p. $page',
+};
+
+/// Note d'une ligne non reconnue dans les avertissements dépliés.
+String unrecognizedNote(int line) => 'ligne $line · ignorée';
+
+const notFoundNote = 'absente du PDF';
+
+/// « Slaughter Specialist (PMID) 122p », ou le nom seul.
+String notFoundLine(NotFoundCard card) {
+  final set = card.setCode;
+  final number = card.number;
+  if (set == null || number == null) return card.name;
+  return '${card.name} (${set.toUpperCase()}) $number';
 }
 
 // --- Écran En cours desktop (FT-096) ---------------------------------------
@@ -463,8 +507,8 @@ String warningsSummary({
   final parts = <String>[
     if (unrecognized == 1) '1 ligne non reconnue',
     if (unrecognized > 1) '$unrecognized lignes non reconnues',
-    if (notFound == 1) '1 introuvable',
-    if (notFound > 1) '$notFound introuvables',
+    if (notFound == 1) '1 carte introuvable',
+    if (notFound > 1) '$notFound cartes introuvables',
     if (freeSlots == 1) '1 place libre',
     if (freeSlots > 1) '$freeSlots places libres',
   ];
