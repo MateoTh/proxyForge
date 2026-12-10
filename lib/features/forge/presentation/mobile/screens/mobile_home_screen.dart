@@ -31,6 +31,7 @@ class MobileHomeScreen extends StatefulWidget {
     required this.onSettings,
     required this.onRetry,
     required this.onPreview,
+    this.onEdit,
     this.onHome,
     this.isWeb = false,
     this.thumbnailImage,
@@ -60,6 +61,10 @@ class MobileHomeScreen extends StatefulWidget {
 
   /// « Réessayer » de la carte d'erreur.
   final VoidCallback onRetry;
+
+  /// « Modifier la decklist » de la carte d'erreur (FIX FT-112), avant que
+  /// le champ prenne le focus.
+  final VoidCallback? onEdit;
 
   /// « Visualiser les cartes » (FT-049) : ouvre l'Aperçu.
   final VoidCallback onPreview;
@@ -276,7 +281,10 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
                         MobileErrorCard(
                           failure: state.failure!,
                           onRetry: widget.onRetry,
-                          onEdit: _focus.requestFocus,
+                          onEdit: () {
+                            widget.onEdit?.call();
+                            _focus.requestFocus();
+                          },
                         ),
                       // Fond `bg` : les traits passent derrière, pas à
                       // travers un bouton inerte.

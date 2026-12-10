@@ -644,6 +644,44 @@ void main() {
     );
 
     blocTest<ForgeCubit, ForgeState>(
+      'FIX FT-112 - « Modifier la decklist » after no card recognized '
+      'empties the decklist',
+      build: () => h.build(),
+      act: (c) async {
+        await c.start();
+        c.pasteText('Deck\nSideboard');
+        c.continueWithoutUpscale();
+        await c.openPreview();
+        c.editAfterFailure();
+      },
+      verify: (c) {
+        expect(c.state.phase, ForgePhase.idle);
+        expect(c.state.failure, isNull);
+        expect(c.state.input, const NoDecklist());
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'FIX FT-112 - « Modifier la decklist » after another error keeps it',
+      build: () => h.build(),
+      act: (c) async {
+        await c.start();
+        c.pasteText(deck);
+        c.continueWithoutUpscale();
+        when(
+          () => h.resolver.resolve(any(), onProgress: any(named: 'onProgress')),
+        ).thenThrow(const SourceNetworkError(attempts: 3, timeoutSeconds: 30));
+        await c.openPreview();
+        c.editAfterFailure();
+      },
+      verify: (c) {
+        expect(c.state.phase, ForgePhase.idle);
+        expect(c.state.failure, isNull);
+        expect(c.state.input, PastedDecklist(deck));
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
       'FIX FT-112 - loading a file after an error returns to idle',
       build: () => h.build(),
       act: (c) async {

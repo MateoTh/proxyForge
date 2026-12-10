@@ -162,7 +162,10 @@ class _ForgePageState extends State<ForgePage> {
         failure: state.failure!,
         stacked: true,
         onRetry: cubit.retry,
-        onEdit: _decklistFocus.requestFocus,
+        onEdit: () {
+          cubit.editAfterFailure();
+          _decklistFocus.requestFocus();
+        },
       );
     }
     if (widget.isWeb) return null;

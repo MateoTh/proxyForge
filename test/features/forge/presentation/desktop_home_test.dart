@@ -330,8 +330,40 @@ void main() {
           ),
         );
         expect(field.focusNode.hasFocus, isTrue);
+        // FIX FT-112 : l'erreur se referme ; la decklist, encore bonne,
+        // reste.
+        expect(find.byType(ErrorCard), findsNothing);
+        expect(field.controller.text, '1 Sol Ring (C21) 263');
         expect(tester.takeException(), isNull);
       });
+
+      testWidgets(
+        'FIX FT-112 - « Modifier la decklist » after « Aucune carte reconnue » '
+        'empties the field (isWeb: $isWeb)',
+        (tester) async {
+          await pumpDesktop(
+            tester,
+            isWeb: isWeb,
+            state: (s) => s.copyWith(
+              phase: ForgePhase.failed,
+              input: const PastedDecklist('4 Lightning Bolt (2ED) 162'),
+              failure: const NoCardRecognized(lineCount: 1),
+            ),
+          );
+          await tester.tap(find.text('Modifier la decklist'));
+          await tester.pump(Duration.zero);
+          final field = tester.widget<EditableText>(
+            find.descendant(
+              of: find.byKey(ForgeKeys.decklistField),
+              matching: find.byType(EditableText),
+            ),
+          );
+          expect(find.byType(ErrorCard), findsNothing);
+          expect(field.controller.text, isEmpty);
+          expect(field.focusNode.hasFocus, isTrue);
+          expect(tester.takeException(), isNull);
+        },
+      );
     }
   });
 

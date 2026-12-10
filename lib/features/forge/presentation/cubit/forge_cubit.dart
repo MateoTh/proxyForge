@@ -307,6 +307,21 @@ class ForgeCubit extends Cubit<ForgeState> {
     );
   }
 
+  /// « Modifier la decklist » de la carte d'erreur (FIX FT-112) : retour au
+  /// Repos. Après « Aucune carte reconnue » (decklist d'un autre jeu,
+  /// texte sans carte), le champ est vidé ; après une autre erreur, la
+  /// decklist est gardée.
+  void editAfterFailure() {
+    if (state.phase != ForgePhase.failed) return;
+    emit(
+      state.copyWith(
+        phase: ForgePhase.idle,
+        failure: null,
+        input: state.failure is NoCardRecognized ? const NoDecklist() : null,
+      ),
+    );
+  }
+
   static ForgeState _leavingFailure(ForgeState s) =>
       s.phase == ForgePhase.failed
       ? s.copyWith(phase: ForgePhase.idle, failure: null)

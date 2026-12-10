@@ -89,6 +89,7 @@ class MobileForgePage extends StatelessWidget {
           onPreview: cubit.openPreview,
           onSettings: cubit.openSettings,
           onRetry: cubit.retry,
+          onEdit: cubit.editAfterFailure,
           onHome: onHome,
           isWeb: isWeb,
           thumbnailImage: thumbnailImage,
