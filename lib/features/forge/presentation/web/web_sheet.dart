@@ -58,9 +58,6 @@ class WebSheet extends StatefulWidget {
   /// Téléphone : la feuille seule, sans slug.
   final bool slug;
 
-  /// Échelle de la maquette : 380 px pour les 210 mm d'un A4 portrait.
-  static const double maxScale = 380 / 210;
-
   /// Slug et espacement au-dessus de la feuille.
   static const double slugRoom = 17 + 10;
 
@@ -229,12 +226,10 @@ class _WebSheetState extends State<WebSheet> {
       print.bleed,
       layout: print.cutLayout,
     );
+    // FT-111 : sans plafond d'échelle, la feuille remplit sa place.
     final k = math.min(
-      WebSheet.maxScale,
-      math.min(
-        widget.maxWidth / grid.pageWidth,
-        widget.maxHeight / grid.pageHeight,
-      ),
+      widget.maxWidth / grid.pageWidth,
+      widget.maxHeight / grid.pageHeight,
     );
     final size = Size(grid.pageWidth * k, grid.pageHeight * k);
     final dpr = MediaQuery.devicePixelRatioOf(context);

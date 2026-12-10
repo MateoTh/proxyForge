@@ -88,6 +88,14 @@ class WebHomeView extends StatelessWidget {
   /// Largeur minimale de la feuille pour la montrer.
   static const double minSheetWidth = 240;
 
+  /// FT-111 : largeur maximale de la composition (titre, carte, planche).
+  static const double maxComposition = 1600;
+
+  /// FT-111 : décalage de la composition, centrée dans [maxComposition] au
+  /// plus ; 0 jusqu'à 1600 de large.
+  static double offsetFor(double width) =>
+      width > maxComposition ? (width - maxComposition) / 2 : 0;
+
   @override
   Widget build(BuildContext context) {
     final text = state.input.text ?? '';
@@ -102,8 +110,11 @@ class WebHomeView extends StatelessWidget {
       builder: (context, box) {
         final width = box.maxWidth;
         final padX = WebAppBar.padFor(width);
-        final column = (width - 2 * padX).clamp(0.0, leftWidth);
-        final sheetWidth = width - sheetLeft - 28;
+        // FT-111 : au-delà de 1600, la composition se décale vers le centre.
+        final o = offsetFor(width);
+        final composition = width - 2 * o;
+        final column = (composition - 2 * padX).clamp(0.0, leftWidth);
+        final sheetWidth = composition - sheetLeft - 28;
         final pageHeight = box.maxHeight + WebAppBar.height;
 
         final left = SizedBox(
@@ -153,7 +164,7 @@ class WebHomeView extends StatelessWidget {
           cacheExtent: 4000,
           slivers: [
             SliverPadding(
-              padding: EdgeInsets.fromLTRB(padX, 24, padX, 0),
+              padding: EdgeInsets.fromLTRB(o + padX, 24, o + padX, 0),
               sliver: SliverToBoxAdapter(
                 child: Align(alignment: Alignment.centerLeft, child: left),
               ),
@@ -163,7 +174,7 @@ class WebHomeView extends StatelessWidget {
               child: Align(
                 alignment: Alignment.bottomLeft,
                 child: Padding(
-                  padding: EdgeInsets.fromLTRB(padX, 24, padX, 18),
+                  padding: EdgeInsets.fromLTRB(o + padX, 24, o + padX, 18),
                   child: SizedBox(
                     width: column,
                     child: const WebMention.long(key: ForgeKeys.webMention),
@@ -185,8 +196,8 @@ class WebHomeView extends StatelessWidget {
           print.bleed,
           layout: print.cutLayout,
         );
+        // FT-111 : sans plafond, la planche prend la hauteur disponible.
         final k = [
-          WebSheet.maxScale,
           sheetWidth / grid.pageWidth,
           maxSheetHeight / grid.pageHeight,
         ].reduce((a, b) => a < b ? a : b);
@@ -197,7 +208,7 @@ class WebHomeView extends StatelessWidget {
           children: [
             Positioned.fill(child: scroll),
             Positioned(
-              left: sheetLeft,
+              left: o + sheetLeft,
               top: top - WebAppBar.height,
               child: WebSheet(
                 text: text,

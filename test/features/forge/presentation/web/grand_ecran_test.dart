@@ -14,6 +14,7 @@ import 'package:proxyforge/features/forge/presentation/web/web_home_view.dart';
 import 'package:proxyforge/features/forge/presentation/web/web_strokes.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/brand.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/running_view.dart';
+import 'package:proxyforge/features/forge/presentation/widgets/sheet_view.dart';
 
 import '../../../../support/forge_fakes.dart';
 import '../../../../support/images.dart';
@@ -70,6 +71,15 @@ void main() {
       )
       .dx;
 
+  /// La feuille seule : la colonne compte aussi le slug, plus large en
+  /// police de test à 960.
+  Size sheetSize(WidgetTester tester) => tester.getSize(
+    find.descendant(
+      of: find.byKey(ForgeKeys.webSheet),
+      matching: find.byType(SheetView),
+    ),
+  );
+
   List<Positioned> bars(WidgetTester tester) => tester
       .widgetList<Positioned>(
         find.descendant(
@@ -96,8 +106,8 @@ void main() {
     expect(logoLeft(tester), 48);
     final sheet = tester.getRect(find.byKey(ForgeKeys.webSheet));
     expect(sheet.left, 692);
-    expect(sheet.width, closeTo(sheetWidth(size), .5));
-    expect(sheet.width, closeTo(462, 1));
+    expect(sheetSize(tester).width, closeTo(sheetWidth(size), .5));
+    expect(sheetSize(tester).width, closeTo(462, 1));
     expect(tester.getRect(find.byKey(ForgeKeys.webStrokes)).left, 660);
     final b = bars(tester);
     expect([for (final p in b) (p.left, p.width)], WebStrokes.wide);
@@ -119,7 +129,7 @@ void main() {
     );
     final sheet = tester.getRect(find.byKey(ForgeKeys.webSheet));
     expect(sheet.left, 852);
-    expect(sheet.width, closeTo(660, 1));
+    expect(sheetSize(tester).width, closeTo(660, 1));
 
     final zone = tester.getRect(find.byKey(ForgeKeys.webStrokes));
     expect(zone.left, 820);
@@ -146,7 +156,7 @@ void main() {
     expect(tester.getTopLeft(find.byKey(ForgeKeys.webTitle)).dx, 528);
     final sheet = tester.getRect(find.byKey(ForgeKeys.webSheet));
     expect(sheet.left, 480 + 692);
-    expect(sheet.width, closeTo(880, 1));
+    expect(sheetSize(tester).width, closeTo(880, 1));
     expect(tester.takeException(), isNull);
   });
 
@@ -159,10 +169,7 @@ void main() {
     ) async {
       await pump(tester, size);
       expect(tester.takeException(), isNull);
-      expect(
-        tester.getSize(find.byKey(ForgeKeys.webSheet)).width,
-        closeTo(width, 1),
-      );
+      expect(sheetSize(tester).width, closeTo(width, 1));
       // Les traits ne rétrécissent jamais.
       final b = bars(tester);
       expect(b.first.width, greaterThanOrEqualTo(WebStrokes.wide.first.$2));

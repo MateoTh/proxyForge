@@ -14,7 +14,16 @@ class WebStrokes extends StatelessWidget {
     required this.bars,
     this.length = 1500,
     this.zoneKey = ForgeKeys.webStrokes,
+    this.reference,
   });
+
+  /// FT-111 : largeur de zone de la maquette (620 pour [wide]) ; au-delà,
+  /// les barres grandissent en proportion, jamais en dessous. `null` :
+  /// tailles fixes.
+  final double? reference;
+
+  /// Zone de la maquette à 1280 : de x = 660 au bord droit.
+  static const double wideReference = 620;
 
   /// Clé de la zone rognée, sous `IgnorePointer` et `ExcludeSemantics`.
   final Key zoneKey;
@@ -38,6 +47,8 @@ class WebStrokes extends StatelessWidget {
     (330, 4),
   ];
 
+  static const double _angle = 24 * math.pi / 180;
+
   /// (x, largeur) de chaque barre dans la zone.
   final List<(double, double)> bars;
   final double length;
@@ -52,21 +63,34 @@ class WebStrokes extends StatelessWidget {
       child: ExcludeSemantics(
         child: ClipRect(
           key: zoneKey,
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              for (final (x, width) in bars)
-                Positioned(
-                  left: x,
-                  top: -300,
-                  width: width,
-                  height: length,
-                  child: Transform.rotate(
-                    angle: 24 * math.pi / 180,
-                    child: ColoredBox(color: color),
-                  ),
-                ),
-            ],
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final ref = reference;
+              final s = ref == null || !box.maxWidth.isFinite
+                  ? 1.0
+                  : math.max(1.0, box.maxWidth / ref);
+              // FT-111 : assez longues pour couvrir la zone à 24°.
+              final cover = box.maxHeight.isFinite
+                  ? (box.maxHeight + 300) / math.cos(_angle) + 300
+                  : 0.0;
+              final height = math.max(length, cover);
+              return Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  for (final (x, width) in bars)
+                    Positioned(
+                      left: x * s,
+                      top: -300,
+                      width: width * s,
+                      height: height,
+                      child: Transform.rotate(
+                        angle: _angle,
+                        child: ColoredBox(color: color),
+                      ),
+                    ),
+                ],
+              );
+            },
           ),
         ),
       ),

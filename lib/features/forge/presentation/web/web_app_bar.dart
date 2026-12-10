@@ -19,8 +19,12 @@ class WebAppBar extends StatelessWidget {
     required this.padX,
     required this.onSettings,
     this.padLeft,
+    this.padRight,
     this.onWindowsDownload,
   });
+
+  /// FT-111 : marge droite propre (composition décalée sur grand écran).
+  final double? padRight;
 
   /// FT-110 : « Version Windows » (web large seulement) ; `null` : absent.
   /// Toujours actif, même pendant un run.
@@ -47,7 +51,7 @@ class WebAppBar extends StatelessWidget {
     final c = ForgeColors.of(context);
     return Container(
       height: height,
-      padding: EdgeInsets.only(left: padLeft ?? padX, right: padX),
+      padding: EdgeInsets.only(left: padLeft ?? padX, right: padRight ?? padX),
       child: Row(
         children: [
           const ProxyforgeMark(size: 28),

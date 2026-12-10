@@ -176,9 +176,9 @@ Notations :
 
 ## Preuve du rouge (P3)
 
-`test/features/forge/presentation/web/grand_ecran_test.dart` (10 tests).
+`test/features/forge/presentation/web/grand_ecran_test.dart` (9 tests).
 Sans le code, le fichier ne compile pas : `WebHomeView.offsetFor` manque.
-Avec ce seul ajout, bouchonné à `0`, 9 tests échouent :
+Avec ce seul ajout, bouchonné à `0`, 8 tests échouent :
 - `offsetFor` ;
 - AC-1 (planche plafonnée à 380) ;
 - AC-2 et AC-3 (pas de décalage, planche plafonnée, traits fixes) ;
@@ -192,6 +192,9 @@ AC-5 en 1280 (logo à 80) passe déjà.
 
 | Date | Écart | Raison |
 |---|---|---|
+| 2026-12-10 | `WebSheet.maxScale` est supprimé, aussi dans `WebSheet`. Le téléphone n'est pas touché : sa feuille est limitée par ses 250 de large. | Plus aucun plafond, comme l'a décidé Matéo. |
+| 2026-12-10 | Test FT-105 AC-3 resynchronisé : planche de 462 en 1280 × 800 (au lieu de 380). | Arbitrage 1. |
+| 2026-12-10 | Dans le test FT-111, la largeur se mesure sur `SheetView` et non sur la colonne. | En police de test, le slug dépasse 240 de large en 960. |
 
 ## Validation finale / preuves
 

@@ -280,7 +280,8 @@ void main() {
   });
 
   group('FT-105 AC-3 — planche', () {
-    testWidgets('AC-3 - Real page at 692, 380 wide, nine example cells', (
+    // FT-111 : sans plafond, la planche prend la hauteur (462 en 1280 × 800).
+    testWidgets('AC-3 - Real page at 692, 462 wide, nine example cells', (
       tester,
     ) async {
       final home = await pumpWide(tester);
@@ -293,7 +294,7 @@ void main() {
         of: sheet,
         matching: find.byKey(ForgeKeys.sheet),
       );
-      expect(tester.getSize(paper).width, closeTo(380, 0.5));
+      expect(tester.getSize(paper).width, closeTo(462, 1));
       expect(
         tester.widget<Text>(find.byKey(ForgeKeys.webSheetSlug)).data,
         'Massicot · A4 portrait · 3 × 3',

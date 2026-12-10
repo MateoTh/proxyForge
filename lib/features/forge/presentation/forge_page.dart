@@ -125,6 +125,21 @@ class _ForgePageState extends State<ForgePage> {
     ForgePhase.preview => false,
   };
 
+  /// FT-111 : marge gauche de la barre, sur le titre ; 80 au moins sous
+  /// macOS (pastilles de la fenêtre).
+  double _barPadLeft(BuildContext context) {
+    final pad = _barPadRight(context);
+    final mac =
+        !widget.isWeb && Theme.of(context).platform == TargetPlatform.macOS;
+    return mac && pad < WebAppBar.macPadLeft ? WebAppBar.macPadLeft : pad;
+  }
+
+  /// FT-111 : marge de la composition, décalée au-delà de 1600.
+  double _barPadRight(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    return WebHomeView.offsetFor(width) + WebAppBar.padFor(width);
+  }
+
   /// FT-106, FT-107 : la colonne de 1000 centrée d'En cours et de Terminé.
   Widget _webColumn(Widget child) => Align(
     alignment: Alignment.topCenter,
@@ -217,12 +232,21 @@ class _ForgePageState extends State<ForgePage> {
                 children: [
                   // FT-105 : signature de l'accueil web, sous la barre.
                   if (_webStrokes(state))
-                    const Positioned(
-                      left: 660,
+                    // FT-111 : la zone suit la composition, les barres sa
+                    // largeur.
+                    Positioned(
+                      left:
+                          660 +
+                          WebHomeView.offsetFor(
+                            MediaQuery.sizeOf(context).width,
+                          ),
                       top: 0,
                       right: 0,
                       bottom: 0,
-                      child: WebStrokes(bars: WebStrokes.wide),
+                      child: const WebStrokes(
+                        bars: WebStrokes.wide,
+                        reference: WebStrokes.wideReference,
+                      ),
                     ),
                   Positioned.fill(
                     child: Column(
@@ -233,12 +257,10 @@ class _ForgePageState extends State<ForgePage> {
                           padX: WebAppBar.padFor(
                             MediaQuery.sizeOf(context).width,
                           ),
-                          padLeft:
-                              !widget.isWeb &&
-                                  Theme.of(context).platform ==
-                                      TargetPlatform.macOS
-                              ? WebAppBar.macPadLeft
-                              : null,
+                          // FT-111 : la barre suit la composition (logo sur
+                          // le titre) ; macOS garde la place des pastilles.
+                          padLeft: _barPadLeft(context),
+                          padRight: _barPadRight(context),
                           onSettings: _webSettings(state, cubit),
                           onWindowsDownload: widget.isWeb
                               ? widget.onWindowsDownload
