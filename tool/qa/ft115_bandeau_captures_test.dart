@@ -7,6 +7,7 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -74,10 +75,19 @@ void main() {
     Directory(_out).createSync(recursive: true);
   });
 
-  for (final size in const [Size(1280, 800), Size(960, 680), Size(720, 600)]) {
-    for (final b in Brightness.values) {
-      final tag = '${size.width.toInt()}';
+  final cases = [
+    for (final size in const [Size(1280, 800), Size(960, 680), Size(720, 600)])
+      for (final b in Brightness.values) (size, b, ''),
+    // Retour de Matéo : sous macOS, la place des pastilles de la fenêtre.
+    (const Size(1280, 800), Brightness.light, '-macos'),
+  ];
+  for (final (size, b, os) in cases) {
+    {
+      final tag = '${size.width.toInt()}$os';
       testWidgets('bandeau $tag ${b.name}', (tester) async {
+        if (os == '-macos') {
+          debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+        }
         tester.view.physicalSize = size;
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
@@ -121,6 +131,7 @@ void main() {
         expect(tester.takeException(), isNull);
         await tester.pumpWidget(const SizedBox());
         await tester.pump(const Duration(seconds: 3));
+        debugDefaultTargetPlatformOverride = null;
       });
     }
   }

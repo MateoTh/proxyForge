@@ -90,7 +90,7 @@ charte Forge.
 | Élément | Contrat |
 |---------|---------|
 | Place | Au-dessus de la page desktop, sur toute la largeur de la fenêtre. La page occupe le reste : elle descend de 40 quand le bandeau est là, rien n'est recouvert. |
-| Forme | Hauteur 40, fond `sf`, filet bas de 1 en `bd`, marges horizontales 24. Rayon 0, pas d'ombre. |
+| Forme | Hauteur 40, fond `sf`, filet bas de 1 en `bd`, marges horizontales 24 ; **80 à gauche sous macOS** (la barre de titre est transparente, FT-039 : les pastilles de la fenêtre sont dans le bandeau ; même valeur que `WebAppBar.macPadLeft`). Rayon 0, pas d'ombre. |
 | Message | `InlineNotice` avec action : icône alerte 16 en `wa`, texte « **proxyforge 0.1.3 est disponible** » (le numéro est celui de la version trouvée, sans « v »), « · », lien souligné « **Télécharger** ». |
 | Croix | À droite, icône `ForgeIcons.x` 16 en `fg3`, zone de clic 32 × 32, info-bulle et sémantique « Ignorer cette version ». |
 | Clic sur « Télécharger » | Ouvre le lien de l'installeur dans le navigateur par défaut. Le bandeau reste. |
@@ -375,6 +375,7 @@ Feature: Bandeau de mise à jour
 | Date | Décision abandonnée | Nouvelle décision | Impacts resynchronisés |
 |------|---------------------|-------------------|------------------------|
 | 2026-12-10 | Clé `UpdateKeys.download` sur le lien | `UpdateKeys.notice` sur la ligne : `InlineNotice` ne prend pas de clé pour son lien, réutilisé tel quel ; les tests touchent « Télécharger » par son texte | Contrat UI, `update_keys.dart`, `update_banner_test` |
+| 2026-12-10 | Marge gauche de 24 partout | Retour de Matéo sur l'app 0.1.0 : sous macOS le message passait sous les pastilles de la fenêtre ; marge gauche de 80 sous macOS | Contrat UI, `update_banner.dart`, `update_banner_test`, capture `bandeau-1280-macos-light.png` |
 
 ## Registre des dettes
 

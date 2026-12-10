@@ -1,4 +1,5 @@
 import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,6 +7,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_colors.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_icons.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_theme.dart';
+import 'package:proxyforge/features/forge/presentation/web/web_app_bar.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/inline_notice.dart';
 import 'package:proxyforge/features/update/domain/app_version.dart';
 import 'package:proxyforge/features/update/presentation/update_banner.dart';
@@ -64,6 +66,26 @@ void main() {
       tester.getRect(find.byKey(page)),
       const Rect.fromLTWH(0, 40, 1280, 760),
     );
+  });
+
+  for (final (platform, left) in const [
+    (TargetPlatform.windows, 24.0),
+    (TargetPlatform.macOS, 80.0),
+  ]) {
+    testWidgets('AC-5 - $platform : le message commence à $left '
+        '(macOS : place des pastilles de la fenêtre)', (tester) async {
+      debugDefaultTargetPlatformOverride = platform;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      await pump(tester, const AppVersion(0, 1, 3));
+      final notice = tester.getRect(find.byKey(UpdateKeys.notice));
+      expect(notice.left, left);
+      expect(tester.getRect(find.byKey(UpdateKeys.dismiss)).right, 1280 - 24);
+      debugDefaultTargetPlatformOverride = null;
+    });
+  }
+
+  test('marge macOS = celle de la barre de la page (FT-107)', () {
+    expect(UpdateBanner.macPadLeft, WebAppBar.macPadLeft);
   });
 
   testWidgets('AC-5 - pas de bandeau ni d’espace réservé', (tester) async {

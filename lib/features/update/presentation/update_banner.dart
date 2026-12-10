@@ -9,7 +9,8 @@ import 'update_cubit.dart';
 import 'update_keys.dart';
 
 /// Bandeau de mise à jour au-dessus de [child] (FT-115, contrat UI) :
-/// h 40, fond `sf`, filet bas `bd`, marges 24 ; `InlineNotice` avec le lien
+/// h 40, fond `sf`, filet bas `bd`, marges 24 (80 à gauche sous macOS,
+/// place des pastilles de la fenêtre) ; `InlineNotice` avec le lien
 /// « Télécharger », croix 32 × 32 à droite. Sans version à annoncer, [child]
 /// occupe tout.
 class UpdateBanner extends StatelessWidget {
@@ -18,6 +19,13 @@ class UpdateBanner extends StatelessWidget {
   final Widget child;
 
   static const double height = 40;
+
+  /// Marge gauche sous macOS : la barre de titre est transparente
+  /// (FT-039), les pastilles de la fenêtre sont dans le bandeau. Même valeur
+  /// que `WebAppBar.macPadLeft` (FT-107), égalité testée.
+  static const double macPadLeft = 80;
+
+  static const double padX = 24;
 
   @override
   Widget build(BuildContext context) {
@@ -45,12 +53,16 @@ class _Bar extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
     final cubit = context.read<UpdateCubit>();
+    final mac = Theme.of(context).platform == TargetPlatform.macOS;
     return Material(
       key: UpdateKeys.banner,
       color: c.sf,
       child: Container(
         height: UpdateBanner.height,
-        padding: const EdgeInsets.symmetric(horizontal: 24),
+        padding: EdgeInsets.only(
+          left: mac ? UpdateBanner.macPadLeft : UpdateBanner.padX,
+          right: UpdateBanner.padX,
+        ),
         decoration: BoxDecoration(
           border: Border(bottom: BorderSide(color: c.bd)),
         ),
