@@ -11,6 +11,7 @@ import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
 import 'package:proxyforge/features/forge/presentation/forge_keys.dart';
 import 'package:proxyforge/features/forge/presentation/forge_page.dart';
+import 'package:proxyforge/features/forge/presentation/formats.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_theme.dart';
 import 'package:proxyforge/features/forge/presentation/web/web_app_bar.dart';
 import 'package:proxyforge/features/forge/presentation/web/web_formats.dart';
@@ -255,6 +256,50 @@ void main() {
       );
       await tester.pump(Duration.zero);
       expect(app.cubit.state.settings.skipUpscale, isTrue);
+    });
+  });
+
+  // Retour de Matéo (2026-12-10) : « Continuer sans upscale » coche un
+  // réglage persistant ; l'accueil doit dire que l'upscale est coupé.
+  group('FT-107 — upscale désactivé', () {
+    test('copy', () {
+      expect(upscaleOffLabel, 'Upscale désactivé');
+      expect(upscaleOffDetail, 'les cartes sont imprimées telles quelles.');
+      expect(reactivateUpscaleLabel, 'Réactiver');
+    });
+
+    testWidgets('AC-3 - Upscale off: notice and « Réactiver »', (tester) async {
+      final app = await pumpDesktop(tester);
+      app.cubit.setSkipUpscale(true);
+      await tester.pump(Duration.zero);
+
+      final notice = find.byKey(ForgeKeys.upscaleOffNotice);
+      expect(notice, findsOneWidget);
+      expect(
+        find.descendant(
+          of: notice,
+          matching: find.textContaining(upscaleOffLabel, findRichText: true),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byKey(ForgeKeys.webSteps), findsNothing);
+
+      await tester.tap(
+        find.descendant(
+          of: notice,
+          matching: find.text(reactivateUpscaleLabel, findRichText: true),
+        ),
+      );
+      await tester.pump(Duration.zero);
+      expect(app.cubit.state.settings.skipUpscale, isFalse);
+      expect(find.byKey(ForgeKeys.upscaleOffNotice), findsNothing);
+    });
+
+    testWidgets('AC-3 - The web says nothing', (tester) async {
+      final app = await pumpDesktop(tester, isWeb: true);
+      app.cubit.setSkipUpscale(true);
+      await tester.pump(Duration.zero);
+      expect(find.byKey(ForgeKeys.upscaleOffNotice), findsNothing);
     });
   });
 
