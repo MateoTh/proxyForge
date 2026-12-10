@@ -4,7 +4,6 @@ import '../../domain/models/card_face.dart';
 import '../../domain/models/deck_entry.dart';
 import '../../domain/models/printing.dart';
 import '../../domain/models/resolved_card.dart';
-import 'yugioh_deck_parser.dart';
 import 'yugioh_gateway.dart';
 
 /// Sous cette largeur, une image imprimée à 59 mm est sous 258 ppp : la
@@ -12,9 +11,10 @@ import 'yugioh_gateway.dart';
 const int yugiohLowResWidth = 600;
 
 /// Identité d'une carte à travers ses artworks (FT-118 AC-5) : son nom
-/// anglais, en minuscules, espaces réduits.
+/// anglais, espaces réduits. La casse est gardée : c'est aussi le titre de
+/// sa page Yugipedia, et un titre de wiki y est sensible.
 String yugiohIdentity(String name) =>
-    name.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+    name.trim().replaceAll(RegExp(r'\s+'), ' ');
 
 /// Une réponse de `cardinfo.php` (YGOPRODeck) → cartes. Une carte sans
 /// image est omise ; une réponse illisible ou une erreur : aucune carte.
@@ -67,16 +67,14 @@ ResolvedCard yugiohResolvedCard(
   YugiohCard card,
   YugiohArtwork artwork, {
   required CardKey key,
-  String set = YugiohDeckParser.set,
-  String? number,
 }) => ResolvedCard(
   key: key,
   name: card.name,
   faces: [CardFace(side: FaceSide.front, imageUrl: artwork.image)],
   identity: yugiohIdentity(card.name),
   thumbnailUrl: artwork.thumbnail,
-  set: set,
-  number: number ?? artwork.passcode,
+  set: artwork.set,
+  number: artwork.passcode,
   borderColor: BorderColor.slate,
   lowRes: _lowRes(artwork),
   details: _details(card),
@@ -84,15 +82,10 @@ ResolvedCard yugiohResolvedCard(
 
 /// L'artwork [artwork] de [card] → impression. Un artwork n'a ni extension
 /// ni date : [Printing.undated].
-Printing yugiohPrinting(
-  YugiohCard card,
-  YugiohArtwork artwork, {
-  String set = YugiohDeckParser.set,
-  String? number,
-}) => Printing(
-  set: set,
+Printing yugiohPrinting(YugiohCard card, YugiohArtwork artwork) => Printing(
+  set: artwork.set,
   setName: '',
-  number: number ?? artwork.passcode,
+  number: artwork.passcode,
   lang: 'en',
   name: card.name,
   printedName: null,

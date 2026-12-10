@@ -171,7 +171,7 @@ void main() {
       MockClient((r) async {
         wiki.requests.add(r);
         return http.Response(
-          '{"error":{"code":"thumbsize-blocked","info":"…"}}',
+          '{"error":{"code":"thumbsize-blocked","info":"blocked"}}',
           403,
         );
       }),

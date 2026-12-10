@@ -20,6 +20,10 @@ import 'yugioh_gateway.dart';
 ///   d'un nombre est réessayé nombre compris.
 /// - `?id=<artwork>` ne rend que cet artwork : les autres se demandent par
 ///   nom, à l'ouverture de la carte.
+/// - Sur le web (Yugipedia, un [YugiohArtworkSource]), une carte arrive avec
+///   sa seule image principale ; ses artworks se lisent dans sa page, à la
+///   demande, et `art:<page>.<n>` désigne l'un d'eux. Desktop et mobile
+///   ignorent `art:n`.
 ///
 /// Les réponses (cartes inconnues comprises) sont gardées pour la session,
 /// par passcode et par nom ; une requête en échec ne l'est pas.
@@ -35,8 +39,14 @@ class YugiohSource implements CardResolver, PrintingsGateway {
   final Map<String, YugiohCard?> _byName = {};
   final Map<String, YugiohCard?> _byFrenchName = {};
 
-  /// Cartes complètes (tous les artworks), par identité.
+  /// Cartes complètes (tous les artworks), par identité en minuscules.
   final Map<String, YugiohCard?> _full = {};
+
+  /// Artworks listés par la page d'une carte (web), par identité en
+  /// minuscules.
+  final Map<String, List<YugiohArtwork>> _listed = {};
+
+  static String _id(String name) => yugiohIdentity(name).toLowerCase();
 
   static final RegExp _passcode = RegExp(r'^\d{4,9}$');
 
@@ -103,7 +113,7 @@ class YugiohSource implements CardResolver, PrintingsGateway {
     final resolved = <CardKey, ResolvedCard>{};
     final notFound = <NotFoundCard>[];
     for (final e in ordered) {
-      final found = _find(e);
+      final found = await _find(e);
       if (found == null) {
         notFound.add(
           NotFoundCard(name: e.name, setCode: e.setCode, number: e.number),
@@ -116,26 +126,57 @@ class YugiohSource implements CardResolver, PrintingsGateway {
   }
 
   /// La carte de [e] et son artwork : celui du passcode s'il est connu,
-  /// sinon le premier de la carte trouvée par nom.
-  (YugiohCard, YugiohArtwork)? _find(DeckEntry e) {
+  /// sinon le premier de la carte trouvée par nom ; sur le web, celui que
+  /// désigne `art:n`.
+  Future<(YugiohCard, YugiohArtwork)?> _find(DeckEntry e) async {
     final passcode = _passcodeOf(e);
-    final byPasscode = _byPasscode[passcode];
-    if (byPasscode != null) {
-      return (
-        byPasscode,
-        byPasscode.artworks.firstWhere(
-          (a) => a.passcode == passcode,
-          orElse: () => byPasscode.artworks.first,
-        ),
-      );
+    var card = _byPasscode[passcode];
+    if (card == null) {
+      final name = _nameOf(e);
+      if (name == null) return null;
+      card =
+          _byName[_lower(name)] ??
+          (e.number == null ? null : _byName[_lower('$name ${e.number}')]) ??
+          _byFrenchName[_lower(name)];
     }
-    final name = _nameOf(e);
-    if (name == null) return null;
-    final card =
-        _byName[_lower(name)] ??
-        (e.number == null ? null : _byName[_lower('$name ${e.number}')]) ??
-        _byFrenchName[_lower(name)];
-    return card == null ? null : (card, card.artworks.first);
+    if (card == null) return null;
+    final main = card.artworks.firstWhere(
+      (a) => a.passcode == passcode,
+      orElse: () => card!.artworks.first,
+    );
+    if (gateway is! YugiohArtworkSource ||
+        e.setCode != YugiohDeckParser.artSet) {
+      return (card, main);
+    }
+    // `art:<page>.<n>` ou `art:n` : le numéro est après le dernier point ;
+    // 0 ou un numéro inconnu : l'image principale.
+    final n = e.number!.split('.').last;
+    if (n == '0') return (card, main);
+    final picked = (await _listedOf(card))
+        .where((a) => a.passcode.split('.').last == n)
+        .firstOrNull;
+    return (card, picked == null || picked.image == main.image ? main : picked);
+  }
+
+  /// Les artworks que la page de [card] liste (web), demandés une fois.
+  Future<List<YugiohArtwork>> _listedOf(YugiohCard card) async {
+    final Object source = gateway;
+    if (source is! YugiohArtworkSource) return const [];
+    final id = _id(card.name);
+    return _listed[id] ??= await source.artworksOf(card);
+  }
+
+  /// Tous les artworks de [card], le premier par défaut. Sur le web, l'image
+  /// principale de la page garde sa désignation (`<page>.0`) à la place de
+  /// son numéro : c'est elle que porte une carte résolue sans `art:n`.
+  Future<List<YugiohArtwork>> _artworksOf(YugiohCard card) async {
+    if (gateway is! YugiohArtworkSource) return card.artworks;
+    final main = card.artworks.first;
+    final listed = await _listedOf(card);
+    return [
+      if (!listed.any((a) => a.image == main.image)) main,
+      for (final a in listed) a.image == main.image ? main : a,
+    ];
   }
 
   Future<void> _askPasscodes(Set<String> passcodes) async {
@@ -157,6 +198,8 @@ class YugiohSource implements CardResolver, PrintingsGateway {
       }) {
         if (asked.contains(p)) _byPasscode[p] = card;
       }
+      // Sur le web, une page est la carte entière, d'où qu'elle vienne.
+      if (gateway is YugiohArtworkSource) _full[_id(card.name)] = card;
     }
   }
 
@@ -183,7 +226,7 @@ class YugiohSource implements CardResolver, PrintingsGateway {
       }
       // Une réponse par nom porte tous les artworks de la carte.
       if (!french || card.artworks.length > 1) {
-        _full[yugiohIdentity(card.name)] = card;
+        _full[_id(card.name)] = card;
       }
     }
   }
@@ -192,13 +235,12 @@ class YugiohSource implements CardResolver, PrintingsGateway {
 
   /// La carte entière, par son nom anglais (mémo de session).
   Future<YugiohCard?> _card(String identity) async {
-    if (!_full.containsKey(identity)) {
-      final cards = await gateway.cardsByName([identity]);
-      _full[identity] = cards
-          .where((c) => yugiohIdentity(c.name) == identity)
-          .firstOrNull;
+    final id = _id(identity);
+    if (!_full.containsKey(id)) {
+      final cards = await gateway.cardsByName([yugiohIdentity(identity)]);
+      _full[id] = cards.where((c) => _id(c.name) == id).firstOrNull;
     }
-    return _full[identity];
+    return _full[id];
   }
 
   /// Une impression par artwork. Le catalogue inverse l'ordre reçu (le plus
@@ -210,9 +252,10 @@ class YugiohSource implements CardResolver, PrintingsGateway {
     String identity, {
     bool multilingual = true,
   }) async {
-    final card = await _card(yugiohIdentity(identity));
+    final card = await _card(identity);
     if (card == null) return const [];
-    return [for (final a in card.artworks.reversed) yugiohPrinting(card, a)];
+    final artworks = await _artworksOf(card);
+    return [for (final a in artworks.reversed) yugiohPrinting(card, a)];
   }
 
   /// Pas de bande de langues : une carte n'a que son image anglaise.

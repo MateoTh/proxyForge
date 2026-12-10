@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import '../../domain/decklist_parser.dart';
+import '../../domain/file_name_slug.dart';
 import '../../domain/game/deck_normalizer.dart';
 import '../../domain/game/deck_parser.dart';
 import '../../domain/models/deck_entry.dart';
@@ -20,15 +21,30 @@ import '../../domain/models/decklist_parse_result.dart';
 /// Une carte se désigne par son nom (`3 Dark Magician`), par le passcode de
 /// son artwork (`3 46986415`), ou par les deux (`3 Dark Magician 46986415`,
 /// le passcode l'emporte et le nom sert de repli). Un code d'extension final
-/// (`LOB-EN005`) est toléré et ignoré ; `art:n` (artwork Yugipedia, web)
-/// aussi. Main, Extra et Side Deck vont tous dans la section principale.
+/// (`LOB-EN005`) est toléré et ignoré. Main, Extra et Side Deck vont tous
+/// dans la section principale.
+///
+/// `art:n` désigne l'artwork n° n de la page Yugipedia de la carte (web) ;
+/// l'app l'écrit `art:<page>.<n>`, qui ne dépend pas du nom écrit sur la
+/// ligne. Desktop et mobile l'ignorent : la carte y est lue par son nom ou
+/// son passcode.
 /// `[perso: nom]` comme sur Magic ; un suffixe de langue est retiré, sans
 /// effet (images en anglais seulement).
 class YugiohDeckParser implements DeckParser, DeckNormalizer {
-  const YugiohDeckParser();
+  const YugiohDeckParser({this.yugipedia = false});
+
+  /// Vrai sur le web (Yugipedia) : un passcode y désigne la carte, pas son
+  /// artwork ; il reste donc sur la ligne quand on choisit un artwork.
+  final bool yugipedia;
 
   /// Extension conventionnelle d'une carte désignée par son passcode.
   static const String set = 'ygo';
+
+  /// Extension conventionnelle d'un artwork de Yugipedia.
+  static const String artSet = 'art';
+
+  /// `<page>.<n>`, la forme écrite par l'app.
+  static final RegExp _pageArt = RegExp(r'^\d+\.\d+$');
 
   static const String ydkePrefix = 'ydke://';
 
@@ -219,40 +235,52 @@ class YugiohDeckParser implements DeckParser, DeckNormalizer {
     if (qty == 0) return null;
     var rest = m.group(2)!.trim();
     var signed = false;
+    String? artwork;
     final art = _art.firstMatch(rest);
     if (art != null) {
       rest = art.group(1)!;
+      artwork = art.group(2)!;
       signed = true;
     }
+    String name;
+    String? passcode;
     if (_passcode.hasMatch(rest)) {
-      final passcode = normalizePasscode(rest);
+      name = passcode = normalizePasscode(rest);
+      signed = true;
+    } else {
+      final named = _nameThenPasscode.firstMatch(rest);
+      if (named != null) {
+        rest = named.group(1)!;
+        passcode = normalizePasscode(named.group(2)!);
+        signed = true;
+      }
+      final coded = _setCode.firstMatch(rest);
+      if (coded != null) {
+        rest = coded.group(1)!;
+        signed = true;
+      }
+      name = rest;
+    }
+    if (artwork != null) {
+      // `art:<page>.<n>` se suffit ; un `art:n` écrit à la main n'a de sens
+      // qu'avec sa carte : la clé porte son nom.
       return (
         entry: DeckEntry(
           qty: qty,
-          name: passcode,
-          setCode: set,
-          number: passcode,
+          name: name,
+          setCode: artSet,
+          number: _pageArt.hasMatch(artwork)
+              ? artwork
+              : '${slug(name)}.$artwork',
           design: design,
         ),
         signed: true,
       );
     }
-    String? passcode;
-    final named = _nameThenPasscode.firstMatch(rest);
-    if (named != null) {
-      rest = named.group(1)!;
-      passcode = normalizePasscode(named.group(2)!);
-      signed = true;
-    }
-    final coded = _setCode.firstMatch(rest);
-    if (coded != null) {
-      rest = coded.group(1)!;
-      signed = true;
-    }
     return (
       entry: DeckEntry(
         qty: qty,
-        name: rest,
+        name: name,
         setCode: passcode == null ? null : set,
         number: passcode,
         design: design,
@@ -287,12 +315,14 @@ class YugiohDeckParser implements DeckParser, DeckNormalizer {
 
   /// `3 Dark Magician 46986414` → `3 Dark Magician` ; `3 46986414` → `3` ;
   /// `art:n` et le code d'extension partent aussi : le passcode de l'artwork
-  /// choisi les remplace.
+  /// choisi les remplace. Sur le web ([yugipedia]), seul `art:n` part : le
+  /// passcode y désigne la carte.
   @override
   String withoutPrinting(String body) {
     var head = body;
     final art = _art.firstMatch(head);
     if (art != null) head = art.group(1)!;
+    if (yugipedia) return head;
     final m = _line.firstMatch(head);
     if (m == null) return head;
     final quantity = _quantity.firstMatch(head)!.group(0)!;
@@ -305,7 +335,9 @@ class YugiohDeckParser implements DeckParser, DeckNormalizer {
     return '$quantity $rest';
   }
 
-  /// Un artwork se désigne par son passcode.
+  /// Un artwork se désigne par son passcode ; un artwork de Yugipedia, par
+  /// `art:<page>.<n>`.
   @override
-  String printingSuffix(String set, String number) => ' $number';
+  String printingSuffix(String set, String number) =>
+      set == artSet ? ' art:$number' : ' $number';
 }

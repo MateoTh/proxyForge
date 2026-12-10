@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-/// Un artwork d'une carte Yu-Gi-Oh! (FT-118) : son passcode, son image
+/// Un artwork d'une carte Yu-Gi-Oh! (FT-118) : ce qui le désigne, son image
 /// d'impression et sa vignette. [width] : largeur de l'image en pixels quand
 /// la source la donne (Yugipedia), `null` sinon (YGOPRODeck : 813 partout).
 class YugiohArtwork extends Equatable {
@@ -9,16 +9,23 @@ class YugiohArtwork extends Equatable {
     required this.image,
     required this.thumbnail,
     this.width,
+    this.set = 'ygo',
   });
 
-  /// Ce qui désigne l'artwork dans la decklist, sans zéros de tête.
+  /// Extension conventionnelle de la désignation : `ygo` pour un passcode
+  /// (YGOPRODeck), `art` pour un artwork de Yugipedia.
+  final String set;
+
+  /// Ce qui désigne l'artwork dans la decklist : son passcode, sans zéros de
+  /// tête (YGOPRODeck), ou `<page>.<n>`, l'artwork n° n de la page Yugipedia
+  /// (`<page>.0` : son image principale).
   final String passcode;
   final Uri image;
   final Uri thumbnail;
   final int? width;
 
   @override
-  List<Object?> get props => [passcode, image, thumbnail, width];
+  List<Object?> get props => [set, passcode, image, thumbnail, width];
 }
 
 /// Une carte Yu-Gi-Oh! normalisée, quelle que soit la source.
@@ -76,4 +83,12 @@ abstract interface class YugiohGateway {
     List<String> names, {
     bool french = false,
   });
+}
+
+/// Port facultatif : une source qui ne rend pas tous les artworks avec la
+/// carte (Yugipedia : il faut lire sa page) les donne ici, à la demande.
+abstract interface class YugiohArtworkSource {
+  /// Les artworks de [card], dans l'ordre de la source ; `[]` si la source
+  /// n'en liste aucun.
+  Future<List<YugiohArtwork>> artworksOf(YugiohCard card);
 }

@@ -33,7 +33,10 @@ void main() {
       for (var n = 4; n <= 20; n++) n,
     ]);
     expect(artworks.first.file, 'DarkMagician-TN23-EN-QCScR-LE.png');
-    expect(artworks[16].file, 'DarkMagician-RA05-EN-UR-1E.png');
+    expect(
+      artworks.singleWhere((a) => a.number == 17).file,
+      'DarkMagician-RA05-EN-UR-1E.png',
+    );
     expect(artworks.last.file, 'DarkMagician-YAC1-JP-UR-MangaStyle-Color.png');
   });
 
