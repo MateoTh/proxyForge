@@ -1,7 +1,7 @@
 ---
 id: FT-114
 title: "Choisir son jeu à l'accueil — sélecteur Magic / Pokémon, accent et textes par jeu, decklist d'un autre jeu, dos officiel Pokémon"
-status: backlog
+status: approved
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -9,16 +9,13 @@ depends_on: [EN-006, FT-112]
 evolves: "FT-112"
 created: 2026-12-10
 updated: 2026-12-10
-started:
+started: 2026-12-10
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P3
 ---
 
 # FT-114 : Choisir son jeu à l'accueil
-
-> **Brouillon à valider par Matéo.** Les arbitrages sont listés en
-> § Arbitrages ouverts.
 
 ## Contexte
 
@@ -75,8 +72,11 @@ Décisions de Matéo du 2026-12-10, à la cadrage de FT-112 :
 ### Écarts à la maquette
 
 - **E1 — mobile.** La maquette place « Jetons thermiques » sous les boutons de
-  l'accueil du deck. Dans l'app, l'entrée est sur l'écran d'Accueil mobile
-  (FT-070), à côté de « Proxies d'un deck ». À trancher (arbitrage 2).
+  l'accueil du deck (K12, K13). Dans l'app, l'entrée est sur l'écran
+  d'Accueil mobile (FT-070), à côté de « Proxies d'un deck ». Elle y reste
+  **visible quel que soit le jeu** : c'est l'impression des jetons Magic,
+  indépendante du deck (arbitrage 2). K12 et K13 ne valent donc que pour le
+  titre et l'accent.
 - **E2 — barre.** « Version Windows » n'apparaît que sur le web : déjà le cas
   (FT-110).
 
@@ -110,7 +110,7 @@ Décisions de Matéo du 2026-12-10, à la cadrage de FT-112 :
 | « Essayer avec un exemple » | deck de démo Magic actuel | maquette § 7 (Charizard ex, Pidgeot ex, Arven, Rare Candy, Basic Fire Energy) |
 | Planche d'exemple de l'accueil | 9 cartes Magic | 9 cartes Pokémon, de l'exemple |
 | Ligne d'étapes | … seul Scryfall est contacté. | … seul TCGdex est contacté. |
-| Mention légale | actuelle | voir l'arbitrage 1 |
+| Mention légale | actuelle | Images et données : TCGdex. Pokémon est une marque de The Pokémon Company, Nintendo, Creatures Inc. et GAME FREAK inc. ; proxyforge n'y est pas affilié. (Les versions longue et courte gardent l'amorce de la version Magic.) |
 | Étape 2 de la forge | Résolution Scryfall | Résolution TCGdex |
 | Erreur réseau | Scryfall injoignable (EN-006) | TCGdex injoignable |
 | « Aucune carte reconnue » | … par exemple 4 Lightning Bolt (2ED) 162. | … par exemple 3 Charizard ex OBF 125. |
@@ -196,8 +196,8 @@ jeux. Changez de jeu ici, quand vous voulez. », avec le bouton « Compris ».
   extension et numéro. Elle donne l'avertissement de K5 ou la suggestion de
   K6. Les boutons sont désactivés dans le cas de K5.
 - [ ] **AC-8 — Ce que Pokémon n'a pas.** En Pokémon, ni section Jetons dans
-  l'Aperçu ni compteur de jetons dans le résumé. Pour l'entrée
-  « Jetons thermiques » sur mobile : arbitrage 2.
+  l'Aperçu ni compteur de jetons dans le résumé. L'entrée « Jetons
+  thermiques » de l'Accueil mobile ne change pas (E1).
 - [ ] **AC-9 — Dos officiel par jeu.** Le préréglage « Classique » des
   Réglages devient « Officiel ». C'est le dos du jeu courant : Magic en
   Magic, Pokémon (asset embarqué) en Pokémon.
@@ -218,27 +218,24 @@ jeux. Changez de jeu ici, quand vous voulez. », avec le bouton « Compris ».
 | 7 | domaine | nouveau `domain/game/deck_detection.dart` | détection pure |
 | 9 | domaine, assets | `print_settings.dart` (`BackPreset`), `assets/backs/pokemon.jpg` | dos par jeu |
 
-## Arbitrages ouverts (à valider par Matéo)
+## Arbitrages (Matéo, 2026-12-10)
 
-1. **Mention légale Pokémon.** La maquette propose : « Images et données :
-   TCGdex. Pokémon est une marque de Nintendo, Creatures Inc. et GAME FREAK
-   inc. ; proxyforge n'y est pas affilié. » Faut-il citer aussi The Pokémon
-   Company, comme Limitless ?
-2. **« Jetons thermiques » sur mobile (écart E1).** Faut-il garder l'entrée
-   de l'Accueil mobile quel que soit le jeu (c'est l'impression des jetons
-   Magic, indépendante du deck), ou la masquer en Pokémon comme le veut la
-   maquette ?
-3. **Image du dos officiel Pokémon.** Il faut un fichier au format carte,
-   comme `assets/backs/classic.jpg`. Qui le fournit ?
-4. **Découpage.** Une seule spec, livrée en deux lots de commits :
-   - lot 1 : AC-1 à AC-5 et AC-8 (bascule, sélecteur, accent, textes) ;
+1. **Mention légale** : avec The Pokémon Company (comme Limitless).
+2. **Jetons thermiques sur mobile** : toujours visibles (E1).
+3. **Dos officiel Pokémon** : l'agent cherche une image et montre sa source
+   à Matéo avant tout téléchargement.
+4. **Une spec, deux lots** :
+   - lot 1 : AC-1 à AC-5 et AC-8 ;
    - lot 2 : AC-6, AC-7, AC-9 et AC-10.
+
+   Une seule QA, à la fin.
 
 ## Journal de pivot
 
 | Date | Décision | Impacts |
 |------|----------|---------|
 | 2026-12-10 | Branche `ft/selecteur-jeu` depuis main (1db31fa) ; brouillon de la spec. | — |
+| 2026-12-10 | Matéo tranche les quatre arbitrages. Spec figée. | APPROVED |
 
 ## Validation finale
 
