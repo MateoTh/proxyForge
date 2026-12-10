@@ -1,7 +1,7 @@
 ---
 id: FT-118
 title: "Yu-Gi-Oh! — .ydk, ydke:// et listes texte, YGOPRODeck sur desktop et mobile (images gardées, jamais redemandées), Yugipedia sur le web, carte 59 × 86 mm"
-status: draft
+status: approved
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -565,6 +565,7 @@ Feature: Yu-Gi-Oh! — decklists et images gardées
 
 | Date | Décision | Impacts |
 |------|----------|---------|
+| 2026-12-10 | Matéo valide la spec, ses propositions et ses hôtes. Dos : téléchargement de `Back-EN.png` (img.yugipedia.com) approuvé, intégré par le socle. Web via Yugipedia accepté, à juger à l'essai. Les retouches de fichiers partagés (textes de source, conversion PNG du cache, format de carte dans la planche) sont faites par le socle EN-007 lot 2, pas par cette FT. | APPROVED |
 | 2026-12-10 | Spec rédigée d'après le cadrage et les décisions de Matéo. Deux lots : desktop et mobile, puis web. | Cette spec |
 | 2026-12-10 | Défaut : un `.ydk` ou un `ydke://` est **converti** en lignes « quantité passcode » dès sa lecture. Le réécrivain de decklist (`rewriteDecklist`, `rewriteCardLines`) travaille ligne à ligne avec une quantité en tête ; une ligne « passcode seul » répétée ne s'y prête pas. Conséquence : un passcode seul n'est reconnu que dans un `.ydk`. | AC-1 |
 | 2026-12-10 | Défaut : le champ garde les passcodes après la résolution (`3 14558127`) ; les noms se lisent à l'Aperçu et dans la decklist imprimée. Remplacer les passcodes par les noms dans le champ est une suite possible. | AC-1, AC-5 |

@@ -1,7 +1,7 @@
 ---
 id: FT-119
 title: "Riftbound — export « Text list » de Piltover Archive, catalogue embarqué tiré de la galerie officielle, images Riot (desktop, mobile) et DotGG (web), Battlefields tournés, derrière la notion de jeu (EN-007)"
-status: draft
+status: approved
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -475,6 +475,7 @@ Une seule QA de Matéo pour les deux lots, comme FT-114.
 
 | Date | Décision | Impacts |
 |------|----------|---------|
+| 2026-12-10 | Matéo valide la spec, ses propositions et ses hôtes. Riftbound est exclu des builds destinées à un store (réglage de build). Pas de dos « Officiel ». Les retouches de fichiers partagés (textes de source, conversion PNG du cache, format de carte dans la planche) sont faites par le socle EN-007 lot 2, pas par cette FT. | APPROVED |
 | 2026-12-10 | Spec rédigée d'après le cadrage et les arbitrages de Matéo (images officielles hors web, tiers sur le web, pas de `wsrv.nl`). Aucun écran : pas de maquette. | Cette spec |
 | 2026-12-10 | **Web : DotGG plutôt que Piltover Archive.** Piltover Archive n'a pas les runes normales de VEN et RAD (présentes dans tout deck récent), ni certaines signées, et sert des images agrandies ou réduites. DotGG couvre 1403 cartes sur 1408 à la taille d'origine, et publie un index de ses fichiers. Manquent cinq jetons. Les promos manquent partout : elles ne sont pas dans la galerie officielle. | AC-1, AC-9 |
 | 2026-12-10 | **Repli si DotGG ferme le lien direct** : le nom du fichier web est une colonne du catalogue. Le script peut la remplir depuis un autre CDN sans toucher à l'app ; à défaut, Riftbound est désinscrit de la racine web. | AC-9 |

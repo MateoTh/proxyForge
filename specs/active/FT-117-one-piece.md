@@ -1,7 +1,7 @@
 ---
 id: FT-117
 title: "One Piece — exports Limitless, punk-records pour les données, images anglaises sans filigrane (TCGplayer), français et japonais officiels signalés « SAMPLE », derrière la notion de jeu (EN-007)"
-status: draft
+status: approved
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -544,6 +544,7 @@ Feature: One Piece — exports Limitless
 
 | Date | Décision | Impacts |
 |------|----------|---------|
+| 2026-12-10 | Matéo valide la spec, ses propositions et ses hôtes. Web : anglais seul, sans repli DotGG, à juger à l'essai. Pas de dos « Officiel ». Les retouches de fichiers partagés (textes de source, conversion PNG du cache, format de carte dans la planche) sont faites par le socle EN-007 lot 2, pas par cette FT. | APPROVED |
 | 2026-12-10 | Spec rédigée d'après le cadrage et les décisions de Matéo. Deux lots : anglais, puis langues à filigrane. | Cette spec |
 | 2026-12-10 | Défaut : `raw.githubusercontent.com` seul pour punk-records (un hôte, fraîcheur de 5 min) ; jsDelivr écarté. Index lu une fois par session, pas d'instantané embarqué ni de cache disque. | AC-3 |
 | 2026-12-10 | Défaut : une ligne sans identifiant n'est pas reconnue. Le nom ne désigne pas une carte. | AC-1 |

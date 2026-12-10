@@ -1,7 +1,7 @@
 ---
 id: FT-116
 title: "Lorcana — export dreamborn.ink, LorcanaJSON et images Ravensburger sur desktop et mobile, dreamborn.ink sur le web, langues et autres artworks, sur le socle EN-007"
-status: draft
+status: approved
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -714,6 +714,7 @@ Feature: Lorcana — export dreamborn.ink
 
 | Date | Décision | Impacts |
 |------|----------|---------|
+| 2026-12-10 | Matéo valide la spec, ses propositions et ses hôtes. Pas de dos « Officiel ». Les retouches de fichiers partagés (textes de source, conversion PNG du cache, format de carte dans la planche) sont faites par le socle EN-007 lot 2, pas par cette FT. | APPROVED |
 | 2026-12-10 | Spec rédigée sur le cadrage et les décisions de Matéo (deux passerelles, pas de `wsrv.nl`). En attente d'approbation. | Cette spec |
 | 2026-12-10 | Défaut : le port rend des cartes **normalisées** (`LorcanaCard`), et non du JSON brut comme `TcgdexGateway`. Les deux sources n'ont pas le même format ; la logique commune reste dans `LorcanaSource`. | AC-3 à AC-6 |
 | 2026-12-10 | Défaut : identité = nom complet anglais en lettres et chiffres. Elle réunit les graphies d'une même carte et les écarts entre sources, et accepte `Elsa, Snow Queen`. Vérifié : aucune collision entre deux cartes différentes, dans les quatre langues. | AC-3, AC-4 |
