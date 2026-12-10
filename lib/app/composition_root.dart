@@ -22,6 +22,7 @@ import '../features/forge/data/magic/http_scryfall_gateway.dart';
 import '../features/forge/data/magic/magic_game.dart';
 import '../features/forge/data/pokemon/http_tcgdex_gateway.dart';
 import '../features/forge/data/pokemon/pokemon_game.dart';
+import '../features/forge/data/riftbound/riftbound_game.dart';
 import '../features/forge/data/image_edge_sampler.dart';
 import '../features/forge/domain/game/game_catalog.dart';
 import '../features/forge/domain/game/game_id.dart';
@@ -60,6 +61,11 @@ Future<ForgeCubit> buildForgeCubit() async {
     ),
     GameId.pokemon: () => pokemonGame(
       gateway: HttpTcgdexGateway(client: client),
+      edges: ImageEdgeSampler(read: (path) => File(path).readAsBytes()),
+    ),
+    // FT-119 : Riftbound, sur le catalogue embarqué ; images du CDN de Riot.
+    GameId.riftbound: () => riftboundGame(
+      catalog: () => loadRiftboundCatalog(rootBundle),
       edges: ImageEdgeSampler(read: (path) => File(path).readAsBytes()),
     ),
   });
