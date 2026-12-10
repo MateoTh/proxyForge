@@ -5,7 +5,10 @@ import '../../domain/models/print_plan.dart';
 import '../../domain/print_planner.dart';
 import '../formats.dart' show cutLayoutLabel, formatBytes;
 import '../game_copy.dart';
-import '../../domain/game/game_id.dart';
+import '../showcase_card.dart';
+
+export '../game_presentation.dart' show showcaseFor;
+export '../showcase_card.dart';
 
 // FT-089, FT-105 : copie et fonctions pures des accueils web
 // (`refs/maquette/forge-7-web.dc.html`, W1 à W4 et W8).
@@ -64,11 +67,6 @@ final String webMentionShort = GameCopy.magic.mentionShort;
 
 /// L'exemple de Magic ; FT-114 : `GameCopy.exampleDecklist` du jeu courant.
 final String webExampleDecklist = GameCopy.magic.exampleDecklist;
-
-/// Une carte de la vitrine : nom affiché, URL fixe `normal` de
-/// `cards.scryfall.io` (relevée le 2026-12-09 ; le CDN d'images n'a pas de
-/// limite de débit).
-typedef WebShowcaseCard = ({String name, Uri image});
 
 WebShowcaseCard _cdn(String name, String path) =>
     (name: name, image: Uri.parse('https://cards.scryfall.io/normal/$path'));
@@ -145,12 +143,6 @@ final List<WebShowcaseCard> pokemonShowcaseSheet = [
   _fire,
   _fire,
 ];
-
-/// La planche d'exemple du jeu [game].
-List<WebShowcaseCard> showcaseFor(GameId game) => switch (game) {
-  GameId.magic => webShowcaseSheet,
-  GameId.pokemon => pokemonShowcaseSheet,
-};
 
 String _plural(int n, String one, String many) => n == 1 ? one : many;
 

@@ -68,8 +68,8 @@ void main() {
       expect(() => catalog.of(GameId.pokemon), throwsUnimplementedError);
     });
 
-    test('GameId lists Magic then Pokémon', () {
-      expect(GameId.values, [GameId.magic, GameId.pokemon]);
+    test('GameId lists Magic then Pokémon (EN-007: then the next games)', () {
+      expect(GameId.values.take(2), [GameId.magic, GameId.pokemon]);
     });
 
     test('Game is a plain bundle of the game ports', () {

@@ -1057,19 +1057,21 @@ class _BackRow extends StatelessWidget {
             ),
           ),
         ),
+        // EN-007 : un dos sans asset pour ce jeu n'est pas proposé.
         for (final p in BackPreset.values)
-          _BackCell(
-            key: ForgeKeys.backPreset(p),
-            label: p.label,
-            selected: preset == p,
-            onTap: () => onPreset(p),
-            // FT-114 : « Officiel » montre le dos du jeu courant.
-            child: Image.asset(
-              p.assetFor(GameScope.gameOf(context)),
-              fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => ColoredBox(color: c.sf2),
+          if (p.availableFor(GameScope.gameOf(context)))
+            _BackCell(
+              key: ForgeKeys.backPreset(p),
+              label: p.label,
+              selected: preset == p,
+              onTap: () => onPreset(p),
+              // FT-114 : « Officiel » montre le dos du jeu courant.
+              child: Image.asset(
+                p.assetFor(GameScope.gameOf(context))!,
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => ColoredBox(color: c.sf2),
+              ),
             ),
-          ),
         if (custom)
           _BackCell(
             key: ForgeKeys.backImageButton,

@@ -11,6 +11,13 @@ import '../models/decklist_parse_result.dart';
 abstract interface class DeckParser {
   DecklistParseResult parse(String text);
 
+  /// EN-007 : le nombre de lignes de [text] qui **signent** le format de ce
+  /// jeu, celles qu'aucun autre jeu n'écrirait (extension et numéro,
+  /// identifiant de carte, en-tête de section propre au jeu…). Une ligne
+  /// « quantité + nom » nue ne signe rien. Sert à reconnaître la decklist
+  /// d'un autre jeu (`detectDeckGame`).
+  int signatureCount(String text);
+
   /// Une ligne déjà `trim()`ée → entrée, ou `null` si non reconnue (en-têtes
   /// et commentaires compris).
   DeckEntry? parseLine(String line, {DeckSection section = DeckSection.main});

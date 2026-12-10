@@ -108,6 +108,9 @@ class FakeParser implements DeckParser {
   }
 
   @override
+  int signatureCount(String text) => parse(text).entries.length;
+
+  @override
   String withoutPrinting(String body) {
     final m = _line.firstMatch(body);
     return m == null ? body : '${m[1]} ${m[2]}';
@@ -119,13 +122,14 @@ class FakeParser implements DeckParser {
 
 /// EN-006 AC-9 : un deuxième jeu, sans jetons, sans langues, sans zone
 /// d'illustration, au format 59 × 86 et aux clés de cache préfixées.
-Game fakeGame({required CardResolver resolver}) => Game(
-  id: GameId.pokemon,
-  sourceName: 'Fakedex',
-  sourceHost: 'api.fakedex.test',
-  format: fakeFormat,
-  parser: const FakeParser(),
-  resolver: resolver,
-  printings: const NoPrintings(),
-  cacheNamespace: 'fakedex',
-);
+Game fakeGame({required CardResolver resolver, GameId id = GameId.pokemon}) =>
+    Game(
+      id: id,
+      sourceName: 'Fakedex',
+      sourceHost: 'api.fakedex.test',
+      format: fakeFormat,
+      parser: const FakeParser(),
+      resolver: resolver,
+      printings: const NoPrintings(),
+      cacheNamespace: 'fakedex',
+    );

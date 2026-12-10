@@ -149,8 +149,11 @@ class _WebSheetState extends State<WebSheet> {
       _cells = [
         for (var i = 0; i < n; i++)
           (
-            name: showcase[i % showcase.length].name,
-            image: showcase[i % showcase.length].image,
+            // EN-007 : sans planche d'exemple, des places neutres.
+            name: showcase.isEmpty ? '' : showcase[i % showcase.length].name,
+            image: showcase.isEmpty
+                ? null
+                : showcase[i % showcase.length].image,
             paced: false,
           ),
       ];

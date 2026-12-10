@@ -1,6 +1,5 @@
 import 'package:equatable/equatable.dart';
 
-import '../models/decklist_parse_result.dart';
 import 'deck_parser.dart';
 import 'game_id.dart';
 
@@ -39,11 +38,9 @@ final class DeckSuggestsGame extends DeckDetection {
   List<Object?> get props => [game];
 }
 
-int _complete(DecklistParseResult r) =>
-    r.entries.where((e) => e.setCode != null && e.number != null).length;
-
-/// Compare le jeu [current] aux autres jeux de [parsers] ; à égalité, le
-/// premier dans l'ordre de [GameId].
+/// Compare les signatures du jeu [current] à celles des autres jeux de
+/// [parsers] (EN-007, `DeckParser.signatureCount`) ; à égalité, le premier
+/// dans l'ordre de [GameId].
 DeckDetection detectDeckGame(
   String text, {
   required GameId current,
@@ -51,20 +48,19 @@ DeckDetection detectDeckGame(
 }) {
   final own = parsers[current];
   if (text.trim().isEmpty || own == null) return const DeckFits();
-  final mine = own.parse(text);
   GameId? best;
   var bestCount = 0;
   for (final id in GameId.values) {
     final parser = parsers[id];
     if (id == current || parser == null) continue;
-    final n = _complete(parser.parse(text));
+    final n = parser.signatureCount(text);
     if (n > bestCount) {
       best = id;
       bestCount = n;
     }
   }
   if (best == null) return const DeckFits();
-  if (mine.entries.isEmpty) return DeckOfOtherGame(best);
-  if (bestCount > _complete(mine)) return DeckSuggestsGame(best);
+  if (own.parse(text).entries.isEmpty) return DeckOfOtherGame(best);
+  if (bestCount > own.signatureCount(text)) return DeckSuggestsGame(best);
   return const DeckFits();
 }

@@ -23,8 +23,8 @@ class WebBackImageStore implements BackImageStore {
     BackPreset preset, {
     GameId game = GameId.magic,
   }) async {
-    final path = p.posix.join(directory, preset.fileNameFor(game));
-    final data = await bundle.load(preset.assetFor(game));
+    final path = p.posix.join(directory, preset.fileNameFor(game)!);
+    final data = await bundle.load(preset.assetFor(game)!);
     if (files.exists(path) && files.length(path) == data.lengthInBytes) {
       return path;
     }

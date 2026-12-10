@@ -21,11 +21,11 @@ class AssetBackImageStore implements BackImageStore {
     BackPreset preset, {
     GameId game = GameId.magic,
   }) async {
-    final file = File(p.join(directory.path, preset.fileNameFor(game)));
+    final file = File(p.join(directory.path, preset.fileNameFor(game)!));
     // Correction du 2026-09-10 : la copie faite au premier usage survivait
     // aux mises à jour de l'asset (le PDF gardait l'ancien dos rogné). Une
     // copie n'est réutilisée que si elle a la taille de l'asset courant.
-    final data = await bundle.load(preset.assetFor(game));
+    final data = await bundle.load(preset.assetFor(game)!);
     if (await file.exists() && await file.length() == data.lengthInBytes) {
       return file.path;
     }

@@ -166,6 +166,12 @@ class ForgeCubit extends Cubit<ForgeState> {
   Future<void> _refreshOfficialBack() async {
     if (state.settings.print.backPreset != BackPreset.classic) return;
     final game = _game.id;
+    // EN-007 : pas de dos Officiel dans ce jeu ; le choix reste, sans image,
+    // et revient avec un jeu qui en a un.
+    if (!BackPreset.classic.availableFor(game)) {
+      _setPrint(state.settings.print.copyWith(backImagePath: null));
+      return;
+    }
     final String path;
     try {
       path = await _backImageStore.materialize(BackPreset.classic, game: game);
@@ -316,7 +322,9 @@ class ForgeCubit extends Cubit<ForgeState> {
         final game = _games?.available.contains(saved.game) ?? false
             ? saved.game
             : _game.id;
-        final path = await _backImageStore.materialize(preset, game: game);
+        final path = preset.availableFor(game)
+            ? await _backImageStore.materialize(preset, game: game)
+            : null;
         saved = saved.copyWith(
           print: saved.print.copyWith(backImagePath: path),
         );
@@ -747,6 +755,7 @@ class ForgeCubit extends Cubit<ForgeState> {
   /// Dos intégré (FT-030) : l'asset est copié sur disque, le pipeline lit ce
   /// chemin comme une image personnalisée.
   Future<void> chooseBackPreset(BackPreset preset) async {
+    if (!preset.availableFor(_game.id)) return;
     final path = await _backImageStore.materialize(preset, game: _game.id);
     if (isClosed) return;
     _setPrint(

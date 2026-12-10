@@ -111,6 +111,13 @@ class PokemonDecklistParser implements DeckParser {
   );
 
   /// Quantité, `x`, préfixe `* ` et nom gardés tels qu'écrits.
+  /// EN-007 : une ligne signe ce format quand elle porte extension et numéro.
+  @override
+  int signatureCount(String text) =>
+      parse(text).entries
+          .where((e) => e.setCode != null && e.number != null)
+          .length;
+
   @override
   String withoutPrinting(String body) {
     if (!_full.hasMatch(body.replaceFirst(_star, ''))) return body;

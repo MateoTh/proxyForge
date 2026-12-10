@@ -11,7 +11,7 @@ updated: 2026-12-10
 started: 2026-12-10
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P6
 ---
 
 # EN-007 : Socle des nouveaux jeux
@@ -78,8 +78,11 @@ Tout ce que la présentation sait d'un jeu tient dans **un fichier par jeu**,
 
 - ses textes (`GameCopy` : nom, source, aide du champ, ligne type, mention
   légale, deck d'exemple) ;
-- sa planche d'exemple (cartes et URL d'images) ;
-- ses teintes d'accent.
+- sa planche d'exemple (cartes et URL d'images).
+
+Ses teintes d'accent sont dans `theme/game_accents.dart`, déjà remplies pour
+les six jeux : le garde-fou des couleurs n'admet de littéraux que sous
+`theme/`.
 
 `gameCopy`, `showcaseFor` et `ForgeColors.forGame` lisent un registre unique,
 `gamePresentation(GameId)`. L'agent d'un jeu ne modifie que **son** fichier.
@@ -191,12 +194,13 @@ se réduit pour les noms longs.
 | Date | Décision | Impacts |
 |------|----------|---------|
 | 2026-12-10 | Cadrages par quatre agents (e4a6eaa), arbitrages de Matéo, spec figée. Enabler sans écran : pas de maquette. | APPROVED |
+| 2026-12-10 | Implémenté (fcd5fbf rouge, puis le code). Les teintes vont dans `theme/game_accents.dart` et non dans le fichier de chaque jeu (garde-fou des couleurs). `GameCopy.magic` et `GameCopy.pokemon` restent dans `game_copy.dart` : ce sont des valeurs par défaut `const`. Un dos Officiel sans asset : le choix est gardé, l'image est retirée, et elle revient avec un jeu qui en a un. Trois tests existants énuméraient `GameId.values` ou prenaient « lorcana » pour un jeu inconnu : adaptés. | AC-1 à AC-8 |
 
 ## Validation finale
 
-- [ ] `flutter analyze`
-- [ ] `flutter test`
-- [ ] `flutter build web`
+- [x] `flutter analyze` : ni erreur ni avertissement.
+- [x] `flutter test` : 2050 verts ; seul `process_upscale_runner_test AC-7 Kill` échoue (instable, connu).
+- [x] `flutter build web`.
 
 ### Verdicts QA
 

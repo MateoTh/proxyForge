@@ -172,7 +172,7 @@ void main() {
     });
 
     test('an unknown game: Magic', () {
-      final json = SettingsCodec.encode(initial)..['game'] = 'lorcana';
+      final json = SettingsCodec.encode(initial)..['game'] = 'un-jeu-inconnu';
       expect(SettingsCodec.decode(json, initial: initial)!.game, GameId.magic);
     });
   });

@@ -25,6 +25,32 @@ class CardFormat extends Equatable {
     cornerRadiusMm: 2.5,
   );
 
+  /// EN-007 : les formats des jeux à venir. Les arrondis viennent des
+  /// cadrages (`refs/multi-jeux/CADRAGE-*.md`) ; la FT de chaque jeu les
+  /// mesure sur ses images.
+  static const lorcana = CardFormat(
+    widthMm: 63,
+    heightMm: 88,
+    cornerRadiusMm: 3,
+  );
+  static const onePiece = CardFormat(
+    widthMm: 63,
+    heightMm: 88,
+    cornerRadiusMm: 2.5,
+  );
+
+  /// Yu-Gi-Oh! est plus petite que les autres : 59 × 86 mm.
+  static const yugioh = CardFormat(
+    widthMm: 59,
+    heightMm: 86,
+    cornerRadiusMm: 1,
+  );
+  static const riftbound = CardFormat(
+    widthMm: 63,
+    heightMm: 88,
+    cornerRadiusMm: 2.5,
+  );
+
   final double widthMm;
   final double heightMm;
   final double cornerRadiusMm;

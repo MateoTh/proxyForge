@@ -2,6 +2,8 @@ import '../../domain/game/game_id.dart';
 
 import 'package:flutter/material.dart';
 
+import 'game_accents.dart';
+
 /// Tokens Forge (FT-091) : `refs/maquette/forge-1-charte.dc.html`, bloc
 /// « Tokens » (Forge v3) et variables `[data-ds="F"]`, avec les arbitrages
 /// de la spec (§ Couleurs). Un jeu par thème, exposé en ThemeExtension. Les
@@ -44,19 +46,17 @@ class ForgeColors extends ThemeExtension<ForgeColors> {
   /// Les couleurs du thème [brightness] avec l'accent du jeu [game]
   /// (FT-114, maquette `refs/multi-jeux/maquette` § 5). Magic garde
   /// l'accent Forge ; les couleurs d'état et le texte sur l'accent ne
-  /// changent pas. Le fond teinté d'accent de Pokémon est dérivé (absent de
-  /// la maquette).
+  /// changent pas. Les teintes de chaque jeu : `game_accents.dart`.
   static ForgeColors forGame(Brightness brightness, GameId game) {
     final dark = brightness == Brightness.dark;
     final base = dark ? ForgeColors.dark : ForgeColors.light;
-    return switch (game) {
-      GameId.magic => base,
-      GameId.pokemon => base.copyWith(
-        pr: dark ? const Color(0xFF5AA9FF) : const Color(0xFF3B7BFF),
-        prt: dark ? const Color(0xFF5AA9FF) : const Color(0xFF1F55C8),
-        prbg: dark ? const Color(0xFF0F2238) : const Color(0xFFDDE7FF),
-      ),
-    };
+    final accent = gameAccent(game);
+    if (accent == null) return base;
+    return base.copyWith(
+      pr: dark ? accent.dark : accent.light,
+      prt: dark ? accent.dark : accent.lightText,
+      prbg: dark ? accent.darkBackground : accent.lightBackground,
+    );
   }
 
   static const light = ForgeColors(

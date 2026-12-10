@@ -1,4 +1,5 @@
 import '../domain/game/game_id.dart';
+import 'game_presentation.dart';
 
 // FT-114 : les textes qui changent avec le jeu (maquette
 // `refs/multi-jeux/maquette` § 6). Tout le reste est commun.
@@ -138,7 +139,5 @@ class GameCopy {
   String get notFoundTitleOne => 'Introuvable sur $source';
 }
 
-GameCopy gameCopy(GameId game) => switch (game) {
-  GameId.magic => GameCopy.magic,
-  GameId.pokemon => GameCopy.pokemon,
-};
+/// Les textes du jeu [game], lus au registre de présentation (EN-007).
+GameCopy gameCopy(GameId game) => gamePresentation(game).copy;

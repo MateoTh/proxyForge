@@ -362,16 +362,17 @@ class MobileSettingsScreen extends StatelessWidget {
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
             children: [
-              for (final p in BackPreset.values) ...[
-                BackTile(
-                  key: MobileKeys.backTile(p),
-                  label: p.label,
-                  asset: p.assetFor(GameScope.gameOf(context)),
-                  selected: preset == p,
-                  onTap: () => pick(() => onBackPreset(p)),
-                ),
-                const SizedBox(width: 10),
-              ],
+              for (final p in BackPreset.values)
+                if (p.availableFor(GameScope.gameOf(context))) ...[
+                  BackTile(
+                    key: MobileKeys.backTile(p),
+                    label: p.label,
+                    asset: p.assetFor(GameScope.gameOf(context)),
+                    selected: preset == p,
+                    onTap: () => pick(() => onBackPreset(p)),
+                  ),
+                  const SizedBox(width: 10),
+                ],
               BackTile(
                 key: MobileKeys.backTileNone,
                 label: backNoneLabel,
