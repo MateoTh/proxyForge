@@ -252,4 +252,67 @@ void main() {
       expect(c.state.preview?.tokensLoading, isNot(isTrue));
     });
   });
+
+  group('FT-114 AC-10 first launch', () {
+    const intro =
+        'proxyforge sait maintenant forger d’autres jeux. Changez de jeu ici, '
+        'quand vous voulez.';
+
+    testWidgets('K14: the bubble shows under the picker; « Compris » closes '
+        'it for good', (tester) async {
+      final cubit = await pumpApp(tester);
+      expect(find.text('Nouveau : Pokémon'), findsOneWidget);
+      expect(find.text(intro), findsOneWidget);
+      final picker = tester.getRect(find.byKey(GameTitle.pickerKey));
+      final bubble = tester.getRect(find.byKey(GameTitle.introKey));
+      expect(bubble.top, greaterThan(picker.top));
+      expect(bubble.width, 300);
+
+      await tester.tap(find.text('Compris'));
+      await tester.pumpAndSettle();
+      expect(find.text('Nouveau : Pokémon'), findsNothing);
+      expect(cubit.state.settings.gameIntroSeen, isTrue);
+    });
+
+    testWidgets('once seen, the bubble does not come back', (tester) async {
+      final cubit = await pumpApp(tester);
+      cubit.dismissGameIntro();
+      await tester.pumpAndSettle();
+      expect(find.text('Nouveau : Pokémon'), findsNothing);
+    });
+
+    testWidgets('a build with one game has no bubble', (tester) async {
+      await pumpApp(tester, twoGamesBuild: false);
+      expect(find.text('Nouveau : Pokémon'), findsNothing);
+    });
+
+    testWidgets('K15: on a phone, the bubble fits the screen', (tester) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: forgeTheme(Brightness.light),
+          home: Scaffold(
+            body: Padding(
+              padding: const EdgeInsets.all(16),
+              child: GameScope(
+                game: GameId.magic,
+                games: GameId.values,
+                onSelect: (_) {},
+                showIntro: true,
+                onDismissIntro: () {},
+                child: const GameTitle(size: 44, listWidth: 240),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      final bubble = tester.getRect(find.byKey(GameTitle.introKey));
+      expect(bubble.left, greaterThanOrEqualTo(0));
+      expect(bubble.right, lessThanOrEqualTo(320));
+    });
+  });
 }
