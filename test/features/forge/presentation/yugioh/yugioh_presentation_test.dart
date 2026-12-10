@@ -101,6 +101,33 @@ void main() {
     ]);
   });
 
+  group('FT-118 AC-10 on the web', () {
+    test('the source shown is Yugipedia', () {
+      const web = yugiohWebCopy;
+      expect(web.name, 'Yu-Gi-Oh!');
+      expect(web.source, 'Yugipedia');
+      expect(web.onlySource, 'seul Yugipedia est contacté.');
+      expect(web.mentionShort, contains('Images et données : Yugipedia.'));
+      expect(web.notFoundTitle, 'Introuvables sur Yugipedia');
+    });
+
+    test('same help, example, legal notice and dropped file', () {
+      const web = yugiohWebCopy;
+      expect(web.placeholder, copy.placeholder);
+      expect(web.placeholderShort, copy.placeholderShort);
+      expect(web.exampleDecklist, copy.exampleDecklist);
+      expect(web.trademark, copy.trademark);
+      expect(web.dropExtension, '.ydk');
+    });
+
+    test('the example sheet is empty: Yugipedia serves no thumbnail', () {
+      expect(yugiohPresentationFor(web: true).copy, same(yugiohWebCopy));
+      expect(yugiohPresentationFor(web: true).showcase, isEmpty);
+      expect(yugiohPresentationFor(web: false).copy, same(yugiohCopy));
+      expect(yugiohPresentationFor(web: false).showcase, same(yugiohShowcase));
+    });
+  });
+
   test('the official back is the one of the socle', () {
     expect(
       BackPreset.classic.assetFor(GameId.yugioh),

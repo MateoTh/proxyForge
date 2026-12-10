@@ -77,8 +77,7 @@ void main() {
     });
 
     test('identity: the English name, normalized', () {
-      expect(yugiohIdentity('  Dark  Magician '), 'dark magician');
-      expect(yugiohIdentity('DARK MAGICIAN'), yugiohIdentity('Dark Magician'));
+      expect(yugiohIdentity('  Dark  Magician '), 'Dark Magician');
     });
   });
 
@@ -93,7 +92,7 @@ void main() {
       expect(r.resolved, hasLength(41));
       final ash = r.resolved[const CardKey('ygo-14558127')]!;
       expect(ash.name, 'Ash Blossom & Joyous Spring');
-      expect(ash.identity, 'ash blossom & joyous spring');
+      expect(ash.identity, 'Ash Blossom & Joyous Spring');
       expect(ash.set, 'ygo');
       expect(ash.number, '14558127');
       expect(ash.faces.single.imageUrl, _image('14558127'));

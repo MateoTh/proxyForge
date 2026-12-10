@@ -199,10 +199,14 @@ void main() {
       expect(e.number, '46986415');
     });
 
-    test('« N name art:n » is read by its name on desktop and mobile', () {
+    test('« N name art:n »: an artwork of Yugipedia, keyed by its card', () {
       final e = parser.parseLine('3 Dark Magician art:2')!;
       expect(e.name, 'Dark Magician');
-      expect(e.setCode, isNull);
+      expect(e.setCode, 'art');
+      expect(e.number, 'Dark Magician.2');
+      final written = parser.parseLine('3 Dark Magician art:1132.2')!;
+      expect(written.name, 'Dark Magician');
+      expect((written.setCode, written.number), ('art', '1132.2'));
     });
 
     test('a trailing set code is tolerated and ignored', () {
