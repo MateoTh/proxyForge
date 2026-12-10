@@ -1,5 +1,6 @@
 import 'color_correction.dart';
 import 'deck_copies.dart';
+import 'game/card_format.dart';
 import 'models/border_color.dart';
 import 'models/card_face.dart';
 import 'models/deck_entry.dart';
@@ -14,11 +15,10 @@ import 'silhouette_layout.dart';
 /// pages verso en miroir en recto-verso, traits de coupe dans les marges.
 /// Tout est en mm, origine en haut à gauche, y vers le bas.
 class PrintPlanner {
-  const PrintPlanner();
+  const PrintPlanner({this.format = CardFormat.magic});
 
-  /// Taille officielle d'une carte Magic (celle de Proxxied), en mm.
-  static const double cardWidth = 63;
-  static const double cardHeight = 88;
+  /// Taille des cartes du jeu (EN-006) ; Magic : 63 × 88 mm.
+  final CardFormat format;
 
   /// Marge minimale de chaque côté : ce qui ne tient pas réduit la grille.
   static const double minMargin = 4;
@@ -69,12 +69,13 @@ class PrintPlanner {
     Bleed bleed, {
     PageOrientation? orientation,
     CutLayout layout = CutLayout.guillotine,
+    CardFormat format = CardFormat.magic,
   }) {
     if (layout == CutLayout.press) {
-      return _pressGrid(paper, bleed);
+      return _pressGrid(paper, bleed, format);
     }
     if (layout == CutLayout.silhouette) {
-      return _silhouetteGrid(paper);
+      return _silhouetteGrid(paper, format);
     }
     final half = paper.half;
     final PageGrid portrait;
@@ -86,6 +87,7 @@ class PrintPlanner {
         PageOrientation.portrait,
         paper.widthMm,
         paper.heightMm,
+        format,
       );
       landscape = _grid(
         paper,
@@ -93,10 +95,11 @@ class PrintPlanner {
         PageOrientation.landscape,
         paper.heightMm,
         paper.widthMm,
+        format,
       );
     } else {
-      portrait = _split(paper, half, bleed, PageOrientation.portrait);
-      landscape = _split(paper, half, bleed, PageOrientation.landscape);
+      portrait = _split(paper, half, bleed, PageOrientation.portrait, format);
+      landscape = _split(paper, half, bleed, PageOrientation.landscape, format);
     }
     final best = switch (orientation) {
       PageOrientation.portrait => portrait,
@@ -119,6 +122,7 @@ class PrintPlanner {
     PaperSize half,
     Bleed bleed,
     PageOrientation orientation,
+    CardFormat format,
   ) {
     final sideBySide = orientation == PageOrientation.landscape;
     final block = sideBySide
@@ -128,6 +132,7 @@ class PrintPlanner {
             PageOrientation.portrait,
             half.widthMm,
             half.heightMm,
+            format,
           )
         : _grid(
             half,
@@ -135,6 +140,7 @@ class PrintPlanner {
             PageOrientation.landscape,
             half.heightMm,
             half.widthMm,
+            format,
           );
     return PageGrid(
       paper: paper,
@@ -160,9 +166,10 @@ class PrintPlanner {
     PageOrientation orientation,
     double pageWidth,
     double pageHeight,
+    CardFormat format,
   ) {
-    final tileWidth = cardWidth + 2 * bleed.mm;
-    final tileHeight = cardHeight + 2 * bleed.mm;
+    final tileWidth = format.widthMm + 2 * bleed.mm;
+    final tileHeight = format.heightMm + 2 * bleed.mm;
     final columns = ((pageWidth - 2 * minMargin) / tileWidth).floor();
     final rows = ((pageHeight - 2 * minMargin) / tileHeight).floor();
     return PageGrid(
@@ -187,9 +194,9 @@ class PrintPlanner {
   /// deux de ces feuilles empilées.
   static const double pressGuideMm = 10;
 
-  static PageGrid _pressGrid(PaperSize paper, Bleed bleed) {
+  static PageGrid _pressGrid(PaperSize paper, Bleed bleed, CardFormat format) {
     final half = paper.half;
-    final block = _pressBlock(half ?? paper, bleed);
+    final block = _pressBlock(half ?? paper, bleed, format);
     if (half == null) return block;
     return PageGrid(
       paper: paper,
@@ -210,9 +217,9 @@ class PrintPlanner {
     );
   }
 
-  static PageGrid _pressBlock(PaperSize paper, Bleed bleed) {
-    final tileWidth = cardWidth + 2 * bleed.mm;
-    final tileHeight = cardHeight + 2 * bleed.mm;
+  static PageGrid _pressBlock(PaperSize paper, Bleed bleed, CardFormat format) {
+    final tileWidth = format.widthMm + 2 * bleed.mm;
+    final tileHeight = format.heightMm + 2 * bleed.mm;
     final pageWidth = paper.heightMm;
     final pageHeight = paper.widthMm;
     return PageGrid(
@@ -237,9 +244,9 @@ class PrintPlanner {
   /// les deux axes, cartes à 1,25 mm (cotes SCM) — le fond perdu réglé est
   /// ignoré. A3 / Tabloid = deux de ces feuilles empilées, que l'imprimeur
   /// sépare (FT-016).
-  static PageGrid _silhouetteGrid(PaperSize paper) {
+  static PageGrid _silhouetteGrid(PaperSize paper, CardFormat format) {
     final half = paper.half;
-    final block = _silhouetteBlock(half ?? paper);
+    final block = _silhouetteBlock(half ?? paper, format);
     if (half == null) return block;
     return PageGrid(
       paper: paper,
@@ -259,10 +266,10 @@ class PrintPlanner {
     );
   }
 
-  static PageGrid _silhouetteBlock(PaperSize paper) {
+  static PageGrid _silhouetteBlock(PaperSize paper, CardFormat format) {
     const bleed = SilhouetteLayout.bleed;
-    const tileWidth = cardWidth + 2 * bleed;
-    const tileHeight = cardHeight + 2 * bleed;
+    final tileWidth = format.widthMm + 2 * bleed;
+    final tileHeight = format.heightMm + 2 * bleed;
     const columns = SilhouetteLayout.columns;
     const rows = SilhouetteLayout.rows;
     final pageWidth = paper.heightMm;
@@ -290,7 +297,12 @@ class PrintPlanner {
     required Map<(CardKey, FaceSide), String> images,
     required PrintSettings settings,
   }) {
-    final g = grid(settings.paper, settings.bleed, layout: settings.cutLayout);
+    final g = grid(
+      settings.paper,
+      settings.bleed,
+      layout: settings.cutLayout,
+      format: format,
+    );
 
     // Exemplaires physiques, dans l'ordre de la decklist (FT-006) ; les
     // jetons, emblèmes et donjons après les cartes (FT-021).
@@ -486,8 +498,8 @@ class PrintPlanner {
     ];
     final n = columns.length;
     final m = rows.length;
-    final blockW = n * cardWidth + (n - 1) * _sheetGapX;
-    final blockH = m * cardHeight + (m - 1) * _sheetGapY;
+    final blockW = n * format.widthMm + (n - 1) * _sheetGapX;
+    final blockH = m * format.heightMm + (m - 1) * _sheetGapY;
     final x0 = (w - blockW) / 2;
     // Un peu plus de place en haut, pour l'en-tête et les colonnes.
     final y0 = (h - blockH) / 2 + 2;
@@ -504,7 +516,7 @@ class PrintPlanner {
       final (name, color) = columns[c];
       texts.add(
         PageText(
-          x: x0 + c * (cardWidth + _sheetGapX),
+          x: x0 + c * (format.widthMm + _sheetGapX),
           y: y0 - 1.5,
           size: 8,
           text: '$name  ${color.summary}',
@@ -513,11 +525,11 @@ class PrintPlanner {
     }
     for (var r = 0; r < m; r++) {
       final row = rows[r];
-      final y = y0 + r * (cardHeight + _sheetGapY);
+      final y = y0 + r * (format.heightMm + _sheetGapY);
       texts.add(
         PageText(
           x: x0 - 1.5,
-          y: y + cardHeight / 2,
+          y: y + format.heightMm / 2,
           size: 7,
           text: row.label,
           anchorEnd: true,
@@ -527,7 +539,7 @@ class PrintPlanner {
         texts.add(
           PageText(
             x: x0 + 4,
-            y: y + cardHeight / 2,
+            y: y + format.heightMm / 2,
             size: 8,
             text: '${row.label} : upscale $reason',
           ),
@@ -535,10 +547,10 @@ class PrintPlanner {
       }
       for (var c = 0; c < n; c++) {
         final rect = RectMm(
-          x0 + c * (cardWidth + _sheetGapX),
+          x0 + c * (format.widthMm + _sheetGapX),
           y,
-          cardWidth,
-          cardHeight,
+          format.widthMm,
+          format.heightMm,
         );
         slots.add(
           PrintSlot(
@@ -582,8 +594,8 @@ class PrintPlanner {
         columns: n,
         rows: m,
         bleed: 0,
-        tileWidth: cardWidth,
-        tileHeight: cardHeight,
+        tileWidth: format.widthMm,
+        tileHeight: format.heightMm,
         originX: x0,
         originY: y0,
         blockColumns: n,
@@ -653,8 +665,8 @@ class PrintPlanner {
     final footerUpscale = best.imagePath == null || best.label == 'Sans'
         ? 'sans upscale'
         : 'upscale ${best.label} $model';
-    const blockW = n * cardWidth + (n - 1) * _sheetGapX;
-    const blockH = m * cardHeight + (m - 1) * _largeSheetGapY;
+    final blockW = n * format.widthMm + (n - 1) * _sheetGapX;
+    final blockH = m * format.heightMm + (m - 1) * _largeSheetGapY;
     // De la hauteur de l'en-tête (au-dessus de la grille) au pied (dessous).
     const above = 12.2;
     const below = 27;
@@ -675,7 +687,7 @@ class PrintPlanner {
     for (var c = 0; c < n; c++) {
       texts.add(
         PageText(
-          x: x0 + c * (cardWidth + _sheetGapX),
+          x: x0 + c * (format.widthMm + _sheetGapX),
           y: y0 - 2.5,
           size: 8,
           text: 'Vibrance ${c == 0 ? '0' : '+${20 * c}'} %',
@@ -683,11 +695,11 @@ class PrintPlanner {
       );
     }
     for (var r = 0; r < m; r++) {
-      final y = y0 + r * (cardHeight + _largeSheetGapY);
+      final y = y0 + r * (format.heightMm + _largeSheetGapY);
       texts.add(
         PageText(
           x: x0 - 1.5,
-          y: y + cardHeight / 2,
+          y: y + format.heightMm / 2,
           size: 7,
           text: r == 0 ? '0' : '+${10 * r}',
           anchorEnd: true,
@@ -696,10 +708,10 @@ class PrintPlanner {
       for (var c = 0; c < n; c++) {
         final color = ColorCorrection(midtones: 10 * r, vibrance: 20 * c);
         final rect = RectMm(
-          x0 + c * (cardWidth + _sheetGapX),
+          x0 + c * (format.widthMm + _sheetGapX),
           y,
-          cardWidth,
-          cardHeight,
+          format.widthMm,
+          format.heightMm,
         );
         slots.add(
           PrintSlot(
@@ -773,8 +785,8 @@ class PrintPlanner {
         columns: n,
         rows: m,
         bleed: 0,
-        tileWidth: cardWidth,
-        tileHeight: cardHeight,
+        tileWidth: format.widthMm,
+        tileHeight: format.heightMm,
         originX: x0,
         originY: y0,
         blockColumns: n,
@@ -804,7 +816,12 @@ class PrintPlanner {
   /// (FT-011) et les vignettes (FT-046) ne dessinent alors ni image ni fond
   /// perdu.
   PrintPlan calibrationPlan(PrintSettings settings) {
-    final g = grid(settings.paper, settings.bleed, layout: settings.cutLayout);
+    final g = grid(
+      settings.paper,
+      settings.bleed,
+      layout: settings.cutLayout,
+      format: format,
+    );
     final slots = [
       for (var r = 0; r < g.rows; r++)
         for (var c = 0; c < g.columns; c++)
@@ -913,10 +930,10 @@ class PrintPlanner {
     cornerMarks: switch (markings.corners) {
       CardMarks.none => const [],
       CardMarks.straight => _cornerMarks(g, slots),
-      CardMarks.rounded => _roundedTails(slots),
+      CardMarks.rounded => _roundedTails(slots, format.cornerRadiusMm),
     },
     cornerArcs: markings.corners == CardMarks.rounded
-        ? _roundedArcs(slots)
+        ? _roundedArcs(slots, format.cornerRadiusMm)
         : const [],
     label: label,
   );
@@ -1193,10 +1210,8 @@ class PrintPlanner {
     return marks;
   }
 
-  /// Rayon du coin d'une carte imprimée (FT-059) : mesuré sur un PNG
-  /// Scryfall (31,5 px à 11,81 px/mm ≈ 2,67 mm), plus petit que le 1/8"
-  /// souvent cité.
-  static const double cardCornerRadius = 2.7;
+  // Rayon du coin (FT-059) : `format.cornerRadiusMm` ; Magic : 2,7 mm,
+  // mesuré sur un PNG Scryfall (31,5 px à 11,81 px/mm ≈ 2,67 mm).
 
   /// Amorces droites qui prolongent l'arc le long des deux bords (FT-059) :
   /// elles montrent où l'arrondi commence.
@@ -1206,33 +1221,30 @@ class PrintPlanner {
   static PointMm _vertex(RectMm c, CardCorner corner) =>
       PointMm(corner.sx < 0 ? c.x : c.right, corner.sy < 0 ? c.y : c.bottom);
 
-  /// Centre de l'arc du coin [corner], à [cardCornerRadius] des deux bords.
-  static PointMm _arcCenter(RectMm c, CardCorner corner) {
+  /// Centre de l'arc du coin [corner], à [radius] des deux bords.
+  static PointMm _arcCenter(RectMm c, CardCorner corner, double radius) {
     final v = _vertex(c, corner);
-    return PointMm(
-      v.x - corner.sx * cardCornerRadius,
-      v.y - corner.sy * cardCornerRadius,
-    );
+    return PointMm(v.x - corner.sx * radius, v.y - corner.sy * radius);
   }
 
   /// Arcs des traits arrondis (FT-059) : un par coin de chaque carte. Deux
   /// cartes contiguës n'en partagent aucun (quadrants opposés).
-  static List<CornerArc> _roundedArcs(List<PrintSlot> slots) => [
+  static List<CornerArc> _roundedArcs(List<PrintSlot> slots, double radius) => [
     for (final s in slots)
       for (final corner in CardCorner.values)
-        CornerArc(_arcCenter(s.card, corner), cardCornerRadius, corner),
+        CornerArc(_arcCenter(s.card, corner, radius), radius, corner),
   ];
 
   /// Amorces des traits arrondis (FT-059) : à chaque coin, un trait de
   /// [roundedTailLength] le long de chaque bord, depuis le point où l'arc
   /// rejoint le bord. Normale extérieure et dédoublonnage comme FT-013.
-  static List<CutSegment> _roundedTails(List<PrintSlot> slots) {
+  static List<CutSegment> _roundedTails(List<PrintSlot> slots, double radius) {
     const t = roundedTailLength;
     final marks = <CutSegment>[];
     for (final s in slots) {
       for (final corner in CardCorner.values) {
         final v = _vertex(s.card, corner);
-        final c = _arcCenter(s.card, corner);
+        final c = _arcCenter(s.card, corner, radius);
         _addUniqueSegment(
           marks,
           CutSegment(

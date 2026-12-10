@@ -17,6 +17,7 @@ import '../domain/models/decklist_parse_result.dart';
 import '../domain/design_library.dart';
 import '../domain/models/design.dart';
 import '../domain/models/card_language.dart';
+import '../domain/game/card_format.dart';
 import 'cubit/forge_state.dart';
 
 const String _nbsp = ' ';
@@ -843,7 +844,7 @@ String cropStatus(CropFrame frame, {required bool upscale}) {
   final r = frame.rect;
   final px = '${r.width} × ${r.height} px';
   if (frame.isSmall) {
-    final rec = CropFrame.recommended;
+    final rec = frame.recommended;
     return 'Image petite : $px, environ ${frame.ppi} ppp. Conseillé : '
         '${rec.width} × ${rec.height} px (300 ppp) ou plus. '
         '${upscale ? "L'upscale compense en partie ; vous pouvez l'utiliser quand même." : "Sans upscale sur mobile, elle sera floue à l'impression."}';
@@ -1114,15 +1115,20 @@ DecklistDraft decklistDraft(String text) {
 String recognizedCardsLabel(int count) =>
     count > 1 ? '$count cartes reconnues' : '$count carte reconnue';
 
-/// Légende de la planche : « Massicot · A4 · 9 cartes 63 × 88 mm ».
-String sheetLegend(PrintSettings print) {
+/// Légende de la planche : « Massicot · A4 · 9 cartes 63 × 88 mm » ;
+/// [format] : celui du jeu (EN-006).
+String sheetLegend(
+  PrintSettings print, {
+  CardFormat format = CardFormat.magic,
+}) {
   final n = PrintPlanner.grid(
     print.paper,
     print.bleed,
     layout: print.cutLayout,
+    format: format,
   ).perPage;
   return '${cutLayoutLabel(print.cutLayout)} · ${print.paper.label} · '
-      '$n ${n > 1 ? 'cartes' : 'carte'} 63 × 88 mm';
+      '$n ${n > 1 ? 'cartes' : 'carte'} ${format.label}';
 }
 
 // FT-098 : Aperçu desktop recomposé (maquette page 3).

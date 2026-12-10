@@ -15,6 +15,7 @@ import 'forge_chip.dart';
 import 'local_file_image.dart';
 import 'skeleton.dart';
 import 'zoom_button.dart';
+import 'card_format_scope.dart';
 
 typedef ThumbnailImage = ImageProvider Function(Uri url);
 
@@ -202,7 +203,7 @@ class _CardTileState extends State<CardTile> {
               ClipRRect(
                 borderRadius: BorderRadius.circular(ForgeRadius.card),
                 child: AspectRatio(
-                  aspectRatio: 63 / 88,
+                  aspectRatio: CardFormatScope.of(context).aspectRatio,
                   child: Stack(
                     fit: StackFit.expand,
                     children: [

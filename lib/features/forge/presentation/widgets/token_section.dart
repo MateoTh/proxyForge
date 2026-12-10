@@ -15,6 +15,7 @@ import 'forge_chip.dart';
 import 'forge_segmented.dart';
 import 'preview_grid.dart';
 import 'skeleton.dart';
+import 'card_format_scope.dart';
 
 /// Section « Jetons » de l'Aperçu (FT-022, maquette `refs/jetons/`) : trait
 /// `bd`, en-tête (titre, méta, segmenté Simple face · Recto-verso, liens),
@@ -226,7 +227,9 @@ class TokenSection extends StatelessWidget {
             crossAxisCount: columns,
             mainAxisSpacing: PreviewGrid.rowGap,
             crossAxisSpacing: columnGap,
-            mainAxisExtent: tileWidth * 88 / 63 + captionHeight,
+            mainAxisExtent:
+                tileWidth / CardFormatScope.of(context).aspectRatio +
+                captionHeight,
           ),
           itemCount: tiles.length,
           itemBuilder: (context, i) => tiles[i],
@@ -441,7 +444,7 @@ class _TokenTileState extends State<TokenTile> {
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(ForgeRadius.card),
                   child: AspectRatio(
-                    aspectRatio: 63 / 88,
+                    aspectRatio: CardFormatScope.of(context).aspectRatio,
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
@@ -508,7 +511,8 @@ class _TokenTileState extends State<TokenTile> {
                                 ForgeRadius.card,
                               ),
                               child: AspectRatio(
-                                aspectRatio: 63 / 88,
+                                aspectRatio: CardFormatScope.of(context)
+                                    .aspectRatio,
                                 child: Stack(
                                   fit: StackFit.expand,
                                   children: [

@@ -12,6 +12,7 @@ import '../theme/forge_text.dart';
 import 'card_tile.dart' show ThumbnailImage;
 import 'forge_buttons.dart';
 import '../web/web_formats.dart' show webRunNote;
+import 'card_format_scope.dart';
 
 /// Le compteur géant : un nombre et son unité.
 typedef RunCounter = ({String value, String unit});
@@ -120,8 +121,13 @@ List<RunTile> runTiles(ForgeState state) {
 
 /// Colonnes et largeur de vignette d'une grille de [count] images qui tient
 /// dans [box] sans défiler : au moins 5 colonnes, les vignettes les plus
-/// larges possible ; à largeur égale, le moins de colonnes.
-({int columns, double tileWidth}) fitRunGrid(int count, Size box) {
+/// larges possible ; à largeur égale, le moins de colonnes. [ratio] :
+/// largeur sur hauteur d'une carte du jeu (EN-006).
+({int columns, double tileWidth}) fitRunGrid(
+  int count,
+  Size box, {
+  double ratio = 63 / 88,
+}) {
   final n = math.max(count, 1);
   var best = (columns: RunningView.minColumns, tileWidth: 0.0);
   for (
@@ -134,9 +140,7 @@ List<RunTile> runTiles(ForgeState state) {
     // Plus de colonnes ne feront pas mieux que la meilleure largeur.
     if (byWidth <= best.tileWidth) break;
     final byHeight =
-        (box.height - RunningView.gapY * (rows - 1)) /
-        rows *
-        RunningView.tileRatio;
+        (box.height - RunningView.gapY * (rows - 1)) / rows * ratio;
     final width = math.min(byWidth, byHeight);
     if (width > best.tileWidth + 1e-9) {
       best = (columns: columns, tileWidth: width);
@@ -195,9 +199,6 @@ class RunningView extends StatelessWidget {
   static const int minColumns = 5;
   static const double gapX = 10;
   static const double gapY = 12;
-
-  /// Largeur / hauteur d'une carte.
-  static const double tileRatio = 63 / 88;
 
   @override
   Widget build(BuildContext context) {
@@ -456,9 +457,13 @@ class _Grid extends StatelessWidget {
     if (tiles.isEmpty) return const SizedBox.shrink();
     return LayoutBuilder(
       builder: (context, box) {
-        final fit = fitRunGrid(tiles.length, box.biggest);
+        final fit = fitRunGrid(
+          tiles.length,
+          box.biggest,
+          ratio: CardFormatScope.of(context).aspectRatio,
+        );
         final width = fit.tileWidth;
-        final height = width / RunningView.tileRatio;
+        final height = width / CardFormatScope.of(context).aspectRatio;
         return Align(
           alignment: Alignment.centerLeft,
           child: Column(

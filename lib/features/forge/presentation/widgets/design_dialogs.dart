@@ -141,7 +141,7 @@ class CropCanvas extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
-    final height = width / CropFrame.ratio;
+    final height = width / frame.ratio;
     final r = frame.rect;
     final scale = width / r.width;
     final margin = 24.0;

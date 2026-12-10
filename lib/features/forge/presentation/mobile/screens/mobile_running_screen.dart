@@ -11,6 +11,7 @@ import '../mobile_keys.dart';
 import '../widgets/mobile_buttons.dart';
 import '../widgets/mobile_footer.dart';
 import '../widgets/mobile_top_bar.dart';
+import '../../widgets/card_format_scope.dart';
 
 /// En cours (FT-101, `refs/maquette` page 6, MB3) : barre au nom du deck,
 /// compteur héros et sa barre, les quatre étapes (sans l'upscale), grille
@@ -129,7 +130,9 @@ class MobileRunningScreen extends StatelessWidget {
                           for (final tile in tiles)
                             SizedBox(
                               width: width,
-                              height: width / RunningView.tileRatio,
+                              height:
+                                  width /
+                                  CardFormatScope.of(context).aspectRatio,
                               child: RunTileView(
                                 tile: tile,
                                 thumbnailImage: thumbnailImage,

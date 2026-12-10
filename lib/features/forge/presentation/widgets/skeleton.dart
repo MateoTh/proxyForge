@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/forge_colors.dart';
 import '../theme/forge_radius.dart';
+import 'card_format_scope.dart';
 
 /// Rectangle `sf2` balayé par un dégradé `shim` (1,6 s en boucle) ; FT-091 :
 /// rayon 0 par défaut (`hl` est réservé au survol).
@@ -92,7 +93,10 @@ class SkeletonTile extends StatelessWidget {
         if (_printing)
           SkeletonBox(width: width, height: height)
         else
-          const AspectRatio(aspectRatio: 63 / 88, child: SkeletonBox()),
+          AspectRatio(
+            aspectRatio: CardFormatScope.of(context).aspectRatio,
+            child: const SkeletonBox(),
+          ),
         FractionallySizedBox(
           widthFactor: _printing ? .6 : .8,
           child: SkeletonBox(height: _printing ? 12 : 13),

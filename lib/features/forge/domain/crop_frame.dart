@@ -1,15 +1,14 @@
 import 'package:equatable/equatable.dart';
 
+import 'game/card_format.dart';
 import 'models/design.dart';
 
-/// Cadrage d'une image au format carte 63:88 (FT-077) : le plus grand
-/// rectangle 63:88 centré, que l'on zoome (autour de son centre) et déplace,
-/// toujours borné à l'image.
+/// Cadrage d'une image au format de la carte (FT-077 ; EN-006 : celui du
+/// jeu, 63:88 pour Magic) : le plus grand rectangle à ce format, centré,
+/// que l'on zoome (autour de son centre) et déplace, toujours borné à
+/// l'image.
 class CropFrame extends Equatable {
-  const CropFrame._(this.image, this.rect, this.zoom, this._base);
-
-  /// Rapport largeur / hauteur d'une carte.
-  static const double ratio = 63 / 88;
+  const CropFrame._(this.image, this.rect, this.zoom, this._base, this.format);
 
   /// Écart toléré pour considérer une image déjà au format.
   static const double tolerance = 0.005;
@@ -19,10 +18,18 @@ class CropFrame extends Equatable {
   /// Sous cette largeur utile, l'image est signalée « petite » (≈ 240 ppp).
   static const int smallWidth = 600;
 
-  /// Largeur conseillée (300 ppp) et hauteur correspondante.
-  static const ImageSize recommended = ImageSize(744, 1039);
+  /// Largeur conseillée (300 ppp) et hauteur correspondante, au format de
+  /// la carte ; Magic : 744 × 1039.
+  ImageSize get recommended => ImageSize(
+    (format.widthMm * 300 / 25.4).round(),
+    (format.heightMm * 300 / 25.4).round(),
+  );
 
-  factory CropFrame.initial(ImageSize image) {
+  factory CropFrame.initial(
+    ImageSize image, {
+    CardFormat format = CardFormat.magic,
+  }) {
+    final ratio = format.aspectRatio;
     final w = image.width;
     final h = image.height;
     final CropRect rect;
@@ -45,7 +52,7 @@ class CropFrame extends Equatable {
         height: height,
       );
     }
-    return CropFrame._(image, rect, 1, rect);
+    return CropFrame._(image, rect, 1, rect, format);
   }
 
   final ImageSize image;
@@ -55,13 +62,19 @@ class CropFrame extends Equatable {
   /// Rectangle à zoom 1, référence des zooms.
   final CropRect _base;
 
+  /// Format de la carte à cadrer (EN-006).
+  final CardFormat format;
+
+  /// Largeur sur hauteur du cadre.
+  double get ratio => format.aspectRatio;
+
   /// Faux quand le rectangle est l'image entière.
   bool get needsCrop =>
       rect !=
       CropRect(left: 0, top: 0, width: image.width, height: image.height);
 
-  /// Résolution à l'impression (63 mm de large).
-  int get ppi => (rect.width / (63 / 25.4)).round();
+  /// Résolution à l'impression (largeur de la carte).
+  int get ppi => (rect.width / (format.widthMm / 25.4)).round();
 
   bool get isSmall => rect.width < smallWidth;
 
@@ -81,6 +94,7 @@ class CropFrame extends Equatable {
       ),
       zoom,
       _base,
+      format,
     );
   }
 
@@ -90,6 +104,7 @@ class CropFrame extends Equatable {
     _bounded(rect.left + dx, rect.top + dy, rect.width, rect.height),
     zoom,
     _base,
+    format,
   );
 
   CropRect _bounded(int left, int top, int width, int height) => CropRect(
@@ -100,5 +115,5 @@ class CropFrame extends Equatable {
   );
 
   @override
-  List<Object?> get props => [image, rect, zoom];
+  List<Object?> get props => [image, rect, zoom, format];
 }

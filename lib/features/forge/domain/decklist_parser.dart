@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'game/deck_parser.dart';
 import 'models/card_language.dart';
 import 'models/deck_entry.dart';
 import 'models/decklist_parse_result.dart';
@@ -9,7 +10,7 @@ import 'models/decklist_parse_result.dart';
 /// Transposition de `LINE_RE` / `LINE_RE_SIMPLE` du script. Le groupe numéro
 /// accepte lettres (tout alphabet), chiffres, `_`, `-`, `★` et `†` : les
 /// numéros de collection ne sont **pas** numériques.
-class DecklistParser {
+class DecklistParser implements DeckParser {
   const DecklistParser();
 
   /// `1 Adrix et Nev, jumemages (C21) 336` / `4x Lightning Bolt (2ED) 162`.
@@ -83,6 +84,7 @@ class DecklistParser {
     caseSensitive: false,
   );
 
+  @override
   DecklistParseResult parse(String text) {
     final entries = <DeckEntry>[];
     final unrecognized = <UnrecognizedLine>[];

@@ -14,6 +14,7 @@ import '../../widgets/token_section.dart' show TokenTile;
 import '../mobile_formats.dart';
 import '../mobile_keys.dart';
 import 'mobile_tabs.dart';
+import '../../widgets/card_format_scope.dart';
 
 /// Section « Jetons » en fin de grille de l'Aperçu mobile (FT-103, MB11) :
 /// en-tête 48 au filet bas, segmenté Simple face · Recto-verso (décision de
@@ -214,7 +215,7 @@ class MobileTokenSection extends StatelessWidget {
         // Détection : deux squelettes à la taille d'une tuile.
         final skeleton = SizedBox(
           height:
-              tileWidth * 88 / 63 +
+              tileWidth / CardFormatScope.of(context).aspectRatio +
               TokenTile.touchCaptionHeight(withLink: false),
           child: const SkeletonTile.grid(),
         );

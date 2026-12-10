@@ -5,6 +5,7 @@ import '../cubit/forge_state.dart';
 import 'card_group_frame.dart';
 import 'card_tile.dart';
 import 'skeleton.dart';
+import 'card_format_scope.dart';
 
 /// Grille `auto-fill minmax(136, 1fr)`, `gap 14 × 12`. FT-065 : une carte
 /// répartie occupe autant de cases que de groupes, dans un cadre qui ne se
@@ -88,7 +89,9 @@ class PreviewGrid extends StatelessWidget {
             place(
               1,
               SizedBox(
-                height: tileWidth * 88 / 63 + captionHeight,
+                height:
+                    tileWidth / CardFormatScope.of(context).aspectRatio +
+                    captionHeight,
                 child: const SkeletonTile.grid(),
               ),
             );

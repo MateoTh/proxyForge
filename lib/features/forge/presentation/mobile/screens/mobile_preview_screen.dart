@@ -23,6 +23,7 @@ import '../widgets/mobile_footer.dart';
 import '../widgets/mobile_design_sheets.dart';
 import '../widgets/mobile_token_section.dart';
 import '../widgets/printings_sheet.dart';
+import '../../widgets/card_format_scope.dart';
 
 /// Aperçu mobile (maquette rangées 2 et 3) : en-tête retour + titre +
 /// sous-titre, grille 2 colonnes, pied « Forger N cartes » + aide ; la
@@ -236,7 +237,9 @@ class MobilePreviewScreen extends StatelessWidget {
       builder: (context, constraints) {
         final width = constraints.maxWidth - 32;
         final tileWidth = (width - columnGap) / 2;
-        final tileHeight = tileWidth * 88 / 63 + MobileCardTile.captionHeight;
+        final tileHeight =
+            tileWidth / CardFormatScope.of(context).aspectRatio +
+            MobileCardTile.captionHeight;
         // FT-065 : deux colonnes ; une carte répartie prend la rangée entière
         // (la case voisine reste vide, maquette H2).
         final rows = <List<Widget>>[];

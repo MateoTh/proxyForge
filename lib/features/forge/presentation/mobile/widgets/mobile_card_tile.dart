@@ -14,6 +14,7 @@ import '../../widgets/card_tile.dart'
 import '../../widgets/design_tiles.dart' show PersoLabel;
 import '../mobile_keys.dart';
 import '../../widgets/skeleton.dart';
+import '../../widgets/card_format_scope.dart';
 
 /// Tuile de la grille mobile (maquette rangée 2) : image 63:88 rayon
 /// `ForgeRadius.card`, filet `bd` 1 px (FT-091 : ouverte dans la feuille,
@@ -90,7 +91,7 @@ class _MobileCardTileState extends State<MobileCardTile> {
             child: ClipRRect(
               borderRadius: BorderRadius.circular(ForgeRadius.card),
               child: AspectRatio(
-                aspectRatio: 63 / 88,
+                aspectRatio: CardFormatScope.of(context).aspectRatio,
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
