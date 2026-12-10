@@ -217,6 +217,34 @@ final _t4 = _state(
   ),
 );
 
+// T5 (AC-9) : compteur d'un jeton de trois exemplaires, réglé à 2.
+final _t5 = _state(
+  (p) => p.copyWith(
+    designs: _library,
+    tokens: [
+      _token(_treasure.withQty(3)),
+      _token(_tokenCard('tmkc-3', 'Soldier')),
+    ],
+    tokenDuplex: false,
+    open: const CardKey('tafr-15'),
+    printings: PrintingsLoad.ready,
+    catalogs: _catalog,
+    applyCount: 2,
+  ),
+);
+// T6 (AC-9) : le jeton réparti, deux tuiles.
+final _t6 = _state(
+  (p) => p.copyWith(
+    designs: _library,
+    tokens: [
+      _token(_treasureGold),
+      _token(_treasure.withQty(1)),
+      _token(_tokenCard('tmkc-3', 'Soldier')),
+    ],
+    tokenDuplex: false,
+  ),
+);
+
 final _bytes = <String, Uint8List>{};
 
 /// PNG 1 × 1 transparent : la tuile garde son aplat `sf2`.
@@ -278,6 +306,8 @@ void main() {
       ('t2-jeton-perso-ouvert', _t2, true),
       ('t3-tuiles', _t3, true),
       ('t4-paire', _t4, true),
+      ('t5-compteur-jeton', _t5, true),
+      ('t6-jeton-reparti', _t6, true),
     ]) {
       testWidgets('$name ${b.name}', (tester) async {
         tester.view.physicalSize = _size * 2;

@@ -12,7 +12,7 @@ updated: 2026-12-10
 started: 2026-12-10
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P6
 ---
 
 # FT-113 — Designs perso pour les jetons
@@ -170,7 +170,7 @@ du jeton. Rien de nouveau sur le disque.
       « Appliquer à ») ; la tuile de jeton montre `Perso` + nom ou
       `Image manquante` (une face et paire) ; la barre image manquante vise
       un jeton ; dépôt d'image sur une tuile de jeton (desktop).
-- [ ] AC-9 Compteur d'un jeton : `setApplyCount` borne au nombre
+- [x] AC-9 Compteur d'un jeton : `setApplyCount` borne au nombre
       d'exemplaires du jeton ouvert ; design, impression et « Revenir à
       Scryfall » avec n < N répartissent le jeton (nouveau jeton de n
       exemplaires avant l'original, section réécrite en deux lignes, pins
@@ -326,7 +326,7 @@ Feature: Designs perso des jetons — Aperçu
 | 6 | Mes designs | AC-6 | idem (3) | cubit | vert |
 | 7 | Tuile, panneau, feuille | AC-7 ×2 | `token_designs_view_test` (8) | widgets | vert + captures t1–t4 |
 | 8 | — | — | suite complète | — | +1831 −1 (Kill) |
-| 9 | Panneau, feuille | — | `forge_cubit_token_designs_test`, `token_designs_view_test` | cubit, panneau, feuille | P6 |
+| 9 | Panneau, feuille | — | `forge_cubit_token_designs_test` (7), `token_designs_view_test` (2 + 1) | cubit, panneau, feuille | vert + captures t5, t6 |
 
 ## Arbitrages (à valider en fin de parcours)
 
@@ -373,15 +373,16 @@ Feature: Designs perso des jetons — Aperçu
 
 - [x] `dart format .` (fichiers du chantier)
 - [x] `flutter analyze` — 155 infos (main : 153) ; hors `deprecated_member_use`, 0 des deux côtés ; les 2 de plus = import `material.dart` des deux nouveaux fichiers de test
-- [x] `flutter test` — +1831 −1 (`AC-7 Kill`, instable connu, déjà en échec sur main)
+- [x] `flutter test` — +1839 −1 (`AC-7 Kill`, instable connu, déjà en échec sur main)
 - [x] Design canonique figé (maquette Forge, décision 3)
-- [x] QA exécutée — captures `refs/maquette/qa/ft113/` (banc `tool/qa/ft113_jetons_designs_captures_test.dart`, 960 × 680, sombre et clair) : t1 bande d'un jeton, t2 jeton perso ouvert, t3 tuiles et barre, t4 paire
+- [x] QA exécutée — captures `refs/maquette/qa/ft113/` (banc `tool/qa/ft113_jetons_designs_captures_test.dart`, 960 × 680, sombre et clair) : t1 bande d'un jeton, t2 jeton perso ouvert, t3 tuiles et barre, t4 paire, t5 compteur d'un jeton (2 sur 3), t6 jeton réparti (deux tuiles). Remarque : un jeton réparti compte pour deux dans la méta « N détectés » (deux tuiles) — laissé tel quel
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| 2026-12-10 | **GO** — 8/8 AC, en attente de la validation des arbitrages et de l'essai réel par Matéo | aucun ; essai réel dans l'app (import d'une image pour un Treasure, forge d'une paire) à faire | `311e41c` (+ ce commit) |
+| 2026-12-10 | GO — 8/8 AC, arbitrages soumis à Matéo | arbitrage 1 refusé (compteur voulu) | `aab04df` |
+| 2026-12-10 | **GO** — 9/9 AC ; arbitrages 2 à 6 validés par Matéo, compteur ajouté (AC-9) | aucun ; essai réel dans l'app à faire (Treasure ×3 : design sur 2, forge d'une paire) | `2d9e0f7` (+ ce commit) |
 
 ## Hors scope
 
