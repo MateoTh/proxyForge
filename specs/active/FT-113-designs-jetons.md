@@ -12,7 +12,7 @@ updated: 2026-12-10
 started: 2026-12-10
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P6
+phase: P2
 ---
 
 # FT-113 — Designs perso pour les jetons
@@ -69,8 +69,8 @@ Aucune copy nouvelle : tous les libellés existent (`persoLabel`,
 
 | Flux / écran | Comportement figé |
 |--------------|-------------------|
-| Panneau d'un jeton (desktop, web) | Bande : « Importer », les designs du jeton (même `identity`), séparateur, impressions Scryfall — comme une carte. Méta « N designs · M impressions ». Pas de compteur « Appliquer à n sur N », pas de sélecteur de langue, pas de « Tout regrouper » (inchangé). « Revenir à Scryfall » quand le jeton porte un design. Dépôt d'image sur le panneau : cadrage pour le jeton. |
-| Feuille mobile d'un jeton | Même bande que la carte (tuile Importer qui ouvre MB10, designs, Scryfall) ; « Revenir à Scryfall » si design. |
+| Panneau d'un jeton (desktop, web) | Bande : « Importer », les designs du jeton (même `identity`), séparateur, impressions Scryfall — comme une carte. Méta « N designs · M impressions ». **Compteur « Appliquer à n sur N »** dès deux exemplaires (même widget que la carte, FT-065) ; pas de sélecteur de langue, pas de « Tout regrouper », pas de `×n` sur les impressions portées (inchangé). « Revenir à Scryfall » quand le jeton porte un design. Dépôt d'image sur le panneau : cadrage pour le jeton. |
+| Feuille mobile d'un jeton | Même bande que la carte (tuile Importer qui ouvre MB10, designs, Scryfall) ; rangée « Appliquer à [− n +] sur N » dès deux exemplaires (MB8, sans « Tout regrouper ») ; « Revenir à Scryfall » si design. |
 | Tuile de jeton, une face | Puce `Perso` (inv) posée sur l'image, en bas à gauche (à côté du badge double face) quand la face affichée porte un design ; ligne de code : le **nom du design** à la place du code ; image manquante → le code reste, en `wa`. Compteur, nature et point « modifié » inchangés. |
 | Tuile de jeton, paire | Une ligne par face, l'une sous l'autre (chacune s'ellipse) : nom du design pour une face perso, code en `wa` pour une image manquante, code sinon. Sans design ni image manquante : le texte FT-099 inchangé. |
 | Image d'une face à image manquante | Comme la carte (M5) : pas de vignette, icône `imageOff` `wa` centrée ; tirets `wa` autour de la grande image si la face affichée en grand manque. |
@@ -117,7 +117,11 @@ Aucune copy nouvelle : tous les libellés existent (`persoLabel`,
 | Export (`printedDecklist`) | jeton à design | | `2 Treasure (TAFR) 15 [perso: Or]` ; paire `… 15 [perso: Or] // Soldier (TMKC) 3 [perso: Garde]` | AC-3 |
 | Réécriture (`rewriteDesignName`) | renommer / supprimer un design | suffixe du recto d'une paire (au milieu) | réécrit / retiré comme un suffixe de fin | AC-3 |
 | Section écrite par l'Aperçu (`_pairingLine`) | jeton à design, image manquante | | suffixe `[perso: <nom>]` après le code du jeton (recto avant `//`, dos en fin) | AC-4 |
-| Appliquer un design (Aperçu) | jeton ouvert | | tous ses exemplaires (pas de compteur) ; la clé devient `perso-<id>` ; les dos choisis (pins FT-024) suivent | AC-4 |
+| Appliquer un design (Aperçu) | jeton ouvert, compteur à N (tous) | | la clé devient `perso-<id>` ; les dos choisis (pins FT-024) suivent | AC-4 |
+| Appliquer un design | compteur à n < N | `3 Treasure (TAFR) 15`, n = 2 | le jeton se **répartit** : un jeton `perso-<id>` de n exemplaires placé avant le jeton d'origine, qui garde N − n et ses pins ; deux lignes dans la section (`2 Treasure (TAFR) 15 [perso: Or]` puis `1 Treasure (TAFR) 15`), deux tuiles | AC-9 |
+| Revenir à Scryfall / choisir une impression | compteur à n < N | | même répartition vers l'impression visée ; si un jeton a déjà cette clé, il reçoit les n exemplaires (fusion) | AC-9 |
+| Compteur | jeton à 1 exemplaire | | pas de compteur (comme une carte) | AC-9 |
+| Compteur | ouverture d'un autre jeton, action faite | | remis à N (comme une carte, FT-065) | AC-9 |
 | Appliquer un design | un autre jeton porte déjà ce design (deux impressions du même jeton) | | les deux fusionnent : quantités additionnées, un seul jeton `perso-<id>` (coché si l'un l'était) | AC-4 |
 | Appliquer un design | jeton décoché | | appliqué à l'écran ; écrit dans la section quand il est coché (comme une impression, FT-022) | AC-4 |
 | « Revenir à Scryfall » | jeton à design | | impression de la ligne, suffixe retiré | AC-4 |
@@ -166,7 +170,14 @@ du jeton. Rien de nouveau sur le disque.
       « Appliquer à ») ; la tuile de jeton montre `Perso` + nom ou
       `Image manquante` (une face et paire) ; la barre image manquante vise
       un jeton ; dépôt d'image sur une tuile de jeton (desktop).
-- [x] AC-8 Non-régression : suite verte (hors `AC-7 Kill`, instable connu),
+- [ ] AC-9 Compteur d'un jeton : `setApplyCount` borne au nombre
+      d'exemplaires du jeton ouvert ; design, impression et « Revenir à
+      Scryfall » avec n < N répartissent le jeton (nouveau jeton de n
+      exemplaires avant l'original, section réécrite en deux lignes, pins
+      gardés par l'original) ; vers une clé déjà présente, fusion ; le
+      panneau desktop et la feuille mobile montrent le compteur pour un
+      jeton de deux exemplaires ou plus, sans « Tout regrouper ».
+- [ ] AC-8 Non-régression : suite verte (hors `AC-7 Kill`, instable connu),
       analyse sans nouvel avertissement ; captures de QA du panneau d'un
       jeton et des tuiles (sombre et clair).
 
@@ -315,11 +326,16 @@ Feature: Designs perso des jetons — Aperçu
 | 6 | Mes designs | AC-6 | idem (3) | cubit | vert |
 | 7 | Tuile, panneau, feuille | AC-7 ×2 | `token_designs_view_test` (8) | widgets | vert + captures t1–t4 |
 | 8 | — | — | suite complète | — | +1831 −1 (Kill) |
+| 9 | Panneau, feuille | — | `forge_cubit_token_designs_test`, `token_designs_view_test` | cubit, panneau, feuille | P6 |
 
 ## Arbitrages (à valider en fin de parcours)
 
-1. **Pas de compteur « Appliquer à n sur N »** pour un jeton : le design
-   prend tous ses exemplaires (un jeton n'a jamais été réparti, FT-065).
+1. ~~Pas de compteur pour un jeton~~ — **refusé par Matéo (2026-12-10)** :
+   le compteur « Appliquer à n sur N » existe pour un jeton. Interprétation
+   de l'agent : il vaut, comme pour une carte, pour tout ce qu'on choisit
+   dans la bande (design, impression, « Revenir à Scryfall ») ; un jeton
+   réparti devient deux jetons (deux tuiles, deux lignes), sans « Tout
+   regrouper » (on regroupe en remettant la même impression sur n = N).
 2. **Jeton décoché** : le design s'applique à l'écran mais n'est écrit dans
    la section qu'une fois le jeton coché — même règle qu'une impression
    choisie (FT-022).
@@ -344,6 +360,7 @@ Feature: Designs perso des jetons — Aperçu
 |------|---------------------|-------------------|------------------------|
 | 2026-12-10 | FT-077 : « Les jetons (section Jetons) n'ont ni tuile Importer ni designs » ; « ligne paire `//` : suffixe ignoré » | Designs pour les jetons, un par face de paire (décisions de Matéo) | tests FT-077 qui affirmaient l'exclusion |
 | 2026-12-10 | Légende de la tuile : puces `Perso` / `Image manquante` comme la carte (M4, M5), puis texte `Perso · nom` | Puce `Perso` sur l'image, nom du design à la place du code, code en `wa` si l'image manque, une ligne par face | captures 960 : puce écrasée en carré, « Ima… » coupé, paire repliée ; `token_designs_view_test` resynchronisé (311e41c) |
+| 2026-12-10 | Arbitrage 1 : pas de compteur pour un jeton | Compteur « Appliquer à n sur N » pour un jeton, répartition en deux jetons (décision de Matéo à la revue) | AC-9 ajouté ; `_replaceToken` devient une répartition ; panneau et feuille mobile |
 | 2026-12-10 | `bindDesigns` lancé si une ligne a un design | … ou si le **dos** d'une paire en a un | trou trouvé en P5 : un dos seul était ignoré par la forge ; test ajouté |
 
 ## Registre des dettes
