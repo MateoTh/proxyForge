@@ -11,7 +11,7 @@ created: 2026-12-10
 updated: 2026-12-10
 started: 2026-12-10
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P3
 ---
 
 # FT-111 — Accueil sur grand écran
@@ -176,7 +176,17 @@ Notations :
 
 ## Preuve du rouge (P3)
 
-À remplir.
+`test/features/forge/presentation/web/grand_ecran_test.dart` (10 tests).
+Sans le code, le fichier ne compile pas : `WebHomeView.offsetFor` manque.
+Avec ce seul ajout, bouchonné à `0`, 9 tests échouent :
+- `offsetFor` ;
+- AC-1 (planche plafonnée à 380) ;
+- AC-2 et AC-3 (pas de décalage, planche plafonnée, traits fixes) ;
+- AC-4, en 960 et en 1440 ;
+- AC-5 en 1920 ;
+- AC-6.
+
+AC-5 en 1280 (logo à 80) passe déjà.
 
 ## Journal de pivot
 
