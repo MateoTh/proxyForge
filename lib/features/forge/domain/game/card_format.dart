@@ -17,6 +17,14 @@ class CardFormat extends Equatable {
     cornerRadiusMm: 2.7,
   );
 
+  /// Taille officielle d'une carte Pokémon (FT-112) ; l'arrondi est mesuré
+  /// sur les images TCGdex (24 px sur 600, 2,5 mm).
+  static const pokemon = CardFormat(
+    widthMm: 63,
+    heightMm: 88,
+    cornerRadiusMm: 2.5,
+  );
+
   final double widthMm;
   final double heightMm;
   final double cornerRadiusMm;

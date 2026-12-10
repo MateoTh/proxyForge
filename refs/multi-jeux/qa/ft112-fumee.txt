@@ -1,0 +1,45 @@
+Lignes : 29, non reconnues : 0
+Résolues : 29, introuvables : [] (10354 ms)
+  4 Mega Kangaskhan ex MEG 104 → Mega Kangaskhan ex MEG 104
+  3 Meowth ex POR 62 → Meowth ex POR 62
+  2 Lillie's Clefairy ex JTG 56 → Lillie's Clefairy ex JTG 56
+  2 Latias ex SSP 76 → Latias ex SSP 76
+  2 Teal Mask Ogerpon ex TWM 25 → Teal Mask Ogerpon ex TWM 25
+  1 Iron Leaves ex TEF 25 → Iron Leaves ex TEF 25
+  1 Passimian SSP 111 → Passimian SSP 111
+  1 Chien-Pao SSP 56 → Chien-Pao SSP 56
+  1 Wellspring Mask Ogerpon ex TWM 64 → Wellspring Mask Ogerpon ex TWM 64
+  1 Raging Bolt ex TEF 123 → Raging Bolt ex TEF 123
+  1 Fezandipiti ex ASC 142 → Fezandipiti ex ASC 142
+  1 Talonflame ex DLR 88 → Talonflame ex DLR 88
+  4 Crispin SCR 133 → Crispin SCR 133
+  2 Cyrano SSP 170 → Cyrano SSP 170
+  2 Boss's Orders MEG 114 → Boss's Orders MEG 114
+  1 Ciphermaniac's Codebreaking TEF 145 → Ciphermaniac's Codebreaking TEF 145
+  1 Judge POR 76 → Judge POR 76
+  4 Ultra Ball MEG 131 → Ultra Ball MEG 131
+  4 Energy Switch MEG 115 → Energy Switch MEG 115
+  2 Night Stretcher ASC 196 → Night Stretcher ASC 196
+  1 Glass Trumpet SCR 135 → Glass Trumpet SCR 135
+  1 Unfair Stamp TWM 165 → Unfair Stamp TWM 165
+  1 Lillie's Pearl JTG 151 → Lillie's Pearl JTG 151
+  3 Area Zero Underdepths SCR 131 → Area Zero Underdepths SCR 131
+  6 Grass Energy MEE 9 → Basic Grass Energy PAL 278  (autre impression : sans image)
+  3 Psychic Energy MEE 13 → Basic Psychic Energy MEW 207  (autre impression : sans image)
+  2 Fighting Energy MEE 14 → Basic Fighting Energy SVI 258  (autre impression : sans image)
+  2 Lightning Energy MEE 12 → Basic Lightning Energy SVI 257  (autre impression : sans image)
+  1 Water Energy MEE 11 → Basic Water Energy PAL 279  (autre impression : sans image)
+Français : 29 lignes, repli anglais : [] (4114 ms)
+  Mega Kangaskhan ex → Méga-Kangourex-ex
+  Meowth ex → Miaouss-ex
+  Lillie's Clefairy ex → Mélofée-ex de Lilie
+  Latias ex → Latias-ex
+  Teal Mask Ogerpon ex → Ogerpon Masque Turquoise-ex
+Charizard ex (OBF 125), autres artworks : [SVP 56, SVP 74, OBF 125, OBF 215, OBF 223, OBF 228, PAF 54, PAF 234] (469 ms)
+Langues de OBF 125 : [en Charizard ex, fr Dracaufeu-ex, de Glurak-ex, it Charizard-ex, es Charizard ex, pt Charizard ex]
+Bordure OBF 125 (Écarlate et Violet) : silver
+Bordure FLF 11 (XY, bordure rognée) : black
+Bordure GRI 167 (Soleil et Lune, bordure jaune) : yellow
+Bordure BS 4 (Set de base) : yellow
+Bordure PAL 278 (énergie, full art) : yellow
+Image 600 × 825 px ; premier pixel opaque du bord haut à 24 px = 2.52 mm

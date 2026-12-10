@@ -2,6 +2,7 @@ import '../models/card_language.dart';
 import '../models/deck_entry.dart';
 import '../ports/card_localizer.dart';
 import '../ports/card_resolver.dart';
+import '../ports/edge_color_sampler.dart';
 import '../ports/printings_gateway.dart';
 import '../ports/scan_source.dart';
 import '../ports/token_resolver.dart';
@@ -26,7 +27,9 @@ class TokenSupport {
 ///
 /// La zone d'illustration (upscale partiel, FT-063) et la couleur du fond
 /// perdu arrivent avec chaque carte résolue (`ResolvedCard.illustration`,
-/// `borderColor`) : c'est le résolveur du jeu qui les remplit ou non.
+/// `borderColor`) : c'est le résolveur du jeu qui les remplit ou non. Quand
+/// la source ne connaît pas la couleur de bordure (Pokémon, FT-112),
+/// [edgeSampler] la lit sur l'image téléchargée.
 class Game {
   const Game({
     required this.id,
@@ -41,6 +44,7 @@ class Game {
     this.scans,
     this.languages = const [CardLanguage.en],
     this.cacheNamespace,
+    this.edgeSampler,
   });
 
   final GameId id;
@@ -74,6 +78,10 @@ class Game {
   /// Préfixe des clés de cache ; `null` : clés historiques, celles de Magic
   /// avant EN-006, pour n'invalider aucun cache existant.
   final String? cacheNamespace;
+
+  /// Couleur du fond perdu lue sur chaque image téléchargée (FT-112) ;
+  /// `null` : celle de la carte résolue.
+  final EdgeColorSampler? edgeSampler;
 
   bool get hasTokens => tokens != null;
 

@@ -59,9 +59,7 @@ class FixtureTcgdex implements TcgdexGateway {
 
   @override
   Future<List<Map<String, Object?>>> cardsNamed(String name) async {
-    final json = _read(
-      'graphql_${name.toLowerCase().replaceAll(' ', '-')}',
-    );
+    final json = _read('graphql_${name.toLowerCase().replaceAll(' ', '-')}');
     final cards = _map(json)?['data'] is Map
         ? ((json as Map)['data'] as Map)['cards']
         : null;
@@ -74,7 +72,6 @@ class FixtureTcgdex implements TcgdexGateway {
 }
 
 /// Une carte de fixture, modifiable (`image` retirée…).
-Map<String, Object?> tcgdexCard(String name) =>
-    (jsonDecode(File('${FixtureTcgdex.dir}/$name.json').readAsStringSync())
-            as Map)
-        .cast<String, Object?>();
+Map<String, Object?> tcgdexCard(String name) => (jsonDecode(
+  File('${FixtureTcgdex.dir}/$name.json').readAsStringSync(),
+) as Map).cast<String, Object?>();

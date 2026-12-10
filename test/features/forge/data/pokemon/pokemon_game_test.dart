@@ -70,35 +70,38 @@ void main() {
       pdf = FakePdfWriter();
       upscale = FakeUpscaleCache();
       text = FakeTextWriter();
-      events = await ForgeOrchestrator(
-        game: pokemonGame(gateway: FixtureTcgdex(), edges: sampler),
-        cache: FakeCache(),
-        workspaces: FakeWorkspaceFactory(
-          FakeWorkspace(
-            existing: {
-              '/work/upscaled/tcgdex_obf-125~fr.png',
-              '/work/upscaled/tcgdex_mee-9.png',
-            },
-          ),
-        ),
-        runner: FakeRunner(),
-        pdfWriter: pdf,
-        upscaleCache: upscale,
-        textWriter: text,
-      ).run(
-        const ForgeRequest(
-          text:
-              'Pokémon: 1\n2 Charizard ex OBF 125\n\nEnergy: 1\n'
-              '6 Grass Energy MEE 9\n\nTotal Cards: 8\n',
-          settings: ForgeSettings(
-            outputDir: '/out',
-            model: 'realesrgan-x4plus',
-            preferredLanguage: CardLanguage.fr,
-          ),
-          baseName: 'deck',
-          engine: readyEngine,
-        ),
-      ).toList();
+      events =
+          await ForgeOrchestrator(
+                game: pokemonGame(gateway: FixtureTcgdex(), edges: sampler),
+                cache: FakeCache(),
+                workspaces: FakeWorkspaceFactory(
+                  FakeWorkspace(
+                    existing: {
+                      '/work/upscaled/tcgdex_obf-125~fr.png',
+                      '/work/upscaled/tcgdex_mee-9.png',
+                    },
+                  ),
+                ),
+                runner: FakeRunner(),
+                pdfWriter: pdf,
+                upscaleCache: upscale,
+                textWriter: text,
+              )
+              .run(
+                const ForgeRequest(
+                  text:
+                      'Pokémon: 1\n2 Charizard ex OBF 125\n\nEnergy: 1\n'
+                      '6 Grass Energy MEE 9\n\nTotal Cards: 8\n',
+                  settings: ForgeSettings(
+                    outputDir: '/out',
+                    model: 'realesrgan-x4plus',
+                    preferredLanguage: CardLanguage.fr,
+                  ),
+                  baseName: 'deck',
+                  engine: readyEngine,
+                ),
+              )
+              .toList();
     });
 
     test('the run ends with a PDF of 8 cards, 63 × 88 mm', () {

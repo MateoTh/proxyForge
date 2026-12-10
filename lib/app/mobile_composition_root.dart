@@ -17,6 +17,9 @@ import '../features/forge/data/file_picker_pickers.dart';
 import '../features/forge/data/magic/http_gatherer_scans.dart';
 import '../features/forge/data/magic/http_scryfall_gateway.dart';
 import '../features/forge/data/magic/magic_game.dart';
+import '../features/forge/data/pokemon/http_tcgdex_gateway.dart';
+import '../features/forge/data/pokemon/pokemon_game.dart';
+import '../features/forge/data/image_edge_sampler.dart';
 import '../features/forge/domain/game/game_catalog.dart';
 import '../features/forge/domain/game/game_id.dart';
 import '../features/forge/data/io_text_writer.dart';
@@ -38,7 +41,6 @@ import '../features/token_print/domain/token_search.dart';
 import '../features/token_print/presentation/cubit/token_print_cubit.dart';
 import 'mobile_defaults.dart';
 
-
 /// Câblage mobile (EN-001) : même pipeline que desktop, sans upscale.
 /// Scryfall, cache disque, PDF maison, decklist imprimée et dos intégrés sont
 /// les adaptateurs réels ; le moteur d'upscale est déclaré indisponible et
@@ -59,12 +61,17 @@ Future<ForgeCubit> buildMobileForgeCubit() async {
   );
   final client = http.Client();
   final gateway = HttpScryfallGateway(client: client);
-  // EN-006 : le jeu forgé ; Magic seul jusqu'à FT-112.
+  // EN-006 : le jeu forgé. FT-112 : Pokémon est inscrit, l'accueil reste
+  // sur Magic jusqu'au sélecteur (FT-114).
   final catalog = GameCatalog({
     GameId.magic: () => magicGame(
       gateway: gateway,
       // FT-082 (POC) : images Gatherer pour toute impression hors anglais.
       scans: HttpGathererScans(client: client),
+    ),
+    GameId.pokemon: () => pokemonGame(
+      gateway: HttpTcgdexGateway(client: client),
+      edges: ImageEdgeSampler(read: (path) => File(path).readAsBytes()),
     ),
   });
   final game = catalog.of(GameId.magic);

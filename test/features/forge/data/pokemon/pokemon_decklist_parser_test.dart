@@ -14,9 +14,8 @@ void main() {
   const parser = PokemonDecklistParser();
 
   group('FT-112 AC-1 the Limitless export', () {
-    final text = File(
-      'test/fixtures/pokemon/limitless_32026.txt',
-    ).readAsStringSync();
+    final text = File('test/fixtures/pokemon/limitless_32026.txt')
+        .readAsStringSync();
     final result = parser.parse(text);
 
     test('section headers and the total are not errors', () {
@@ -31,7 +30,12 @@ void main() {
     test('« 6 Grass Energy MEE 9 » is 6 × mee 9', () {
       expect(
         result.entries[24],
-        const DeckEntry(qty: 6, name: 'Grass Energy', setCode: 'mee', number: '9'),
+        const DeckEntry(
+          qty: 6,
+          name: 'Grass Energy',
+          setCode: 'mee',
+          number: '9',
+        ),
       );
     });
 
@@ -69,7 +73,12 @@ void main() {
     test('promo and hyphenated codes, alphanumeric numbers', () {
       expect(
         line('1 Pikachu PR-SV 27'),
-        const DeckEntry(qty: 1, name: 'Pikachu', setCode: 'pr-sv', number: '27'),
+        const DeckEntry(
+          qty: 1,
+          name: 'Pikachu',
+          setCode: 'pr-sv',
+          number: '27',
+        ),
       );
       expect(
         line('1 Charizard ex PAF 234'),
@@ -159,7 +168,7 @@ void main() {
       expect(
         rewriteDecklist(
           '1 Charizard ex\n',
-          key: const CardKey('name-charizard-ex'),
+          key: const CardKey('name-Charizard ex'),
           set: 'obf',
           number: '125',
           parser: parser,
@@ -190,11 +199,21 @@ void main() {
         set: 'obf',
         number: '125',
         faces: [
-          CardFace(side: FaceSide.front, imageUrl: Uri.parse('https://a/b.png')),
+          CardFace(
+            side: FaceSide.front,
+            imageUrl: Uri.parse('https://a/b.png'),
+          ),
         ],
       );
       final text = printedDecklist(
-        [const DeckEntry(qty: 2, name: 'Charizard ex', setCode: 'obf', number: '125')],
+        [
+          const DeckEntry(
+            qty: 2,
+            name: 'Charizard ex',
+            setCode: 'obf',
+            number: '125',
+          ),
+        ],
         {card.key: card},
         parser: parser,
       );

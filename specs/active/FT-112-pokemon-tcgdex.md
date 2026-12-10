@@ -1,7 +1,7 @@
 ---
 id: FT-112
 title: "Pokémon, côté données — export Pokémon TCG Live, TCGdex, langues et autres artworks, derrière la notion de jeu (EN-006)"
-status: approved
+status: in_review
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -12,7 +12,7 @@ updated: 2026-12-10
 started: 2026-12-10
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P5
+phase: P6
 ---
 
 # FT-112 : Pokémon, côté données
@@ -104,7 +104,7 @@ Pré-cadrage : `refs/multi-jeux/CADRAGE-POKEMON.md`.
 
 ## Critères d'acceptation
 
-- [ ] **AC-1 — Lecture de l'export.** `PokemonDecklistParser` lit le format
+- [x] **AC-1 — Lecture de l'export.** `PokemonDecklistParser` lit le format
   Pokémon TCG Live tel que l'exportent Pokémon TCG Live et Limitless :
   - en-têtes ignorés ;
   - `N Nom CODE NUM` et `N Nom` ;
@@ -116,7 +116,7 @@ Pré-cadrage : `refs/multi-jeux/CADRAGE-POKEMON.md`.
   **reconstruite** au format Pokémon TCG Live à partir des données de la page
   (quantité, nom, extension, numéro), et non copiée du presse-papiers. Un vrai
   export collé par Matéo la confirmera ou la corrigera.
-- [ ] **AC-2 — Résolution TCGdex.**
+- [x] **AC-2 — Résolution TCGdex.**
   - Le code d'extension est traduit en identifiant TCGdex (une requête par
     code, mémorisée pour la session), puis la carte est lue par
     `/v2/en/sets/<set>/<numéro>`.
@@ -125,7 +125,7 @@ Pré-cadrage : `refs/multi-jeux/CADRAGE-POKEMON.md`.
   - Réseau, 5xx ou timeout → `SourceNetworkError`, et donc « TCGdex
     injoignable » (EN-006).
   - Débit borné comme Scryfall (une requête toutes les 120 ms, 3 tentatives).
-- [ ] **AC-3 — Identité et autres artworks.**
+- [x] **AC-3 — Identité et autres artworks.**
   - `identity` vaut le nom normalisé, les PV, les attaques et les talents
     (dresseurs et énergies : le nom seul).
   - Le catalogue d'impressions (`PrintingsGateway`) tient en **une** requête
@@ -134,34 +134,35 @@ Pré-cadrage : `refs/multi-jeux/CADRAGE-POKEMON.md`.
 
   Preuve : sur la fixture « Charizard ex », `sv03-125` propose `sv04.5-054`,
   `svp-056` et `svp-074`, et jamais `sv03.5-006`.
-- [ ] **AC-4 — Langues.**
+- [x] **AC-4 — Langues.**
   - Une carte en `fr`, `de`, `it`, `es` ou `pt` est lue à la même extension et
     au même numéro dans cette langue, avec son nom imprimé (« Dracaufeu-ex »).
   - Sans image dans cette langue : repli anglais signalé (`LanguageFallback`),
     comme sur Magic.
   - `printLanguages` et `printingsIn` alimentent la bande des langues de
     l'Aperçu.
-- [ ] **AC-5 — Images et cache.**
+- [x] **AC-5 — Images et cache.**
   - Image `<image>/high.png`, téléchargée dans le cache disque (web : cache
     virtuel).
   - Clés préfixées `tcgdex_` (EN-006) : aucune collision avec Magic.
   - Pas d'en-tête User-Agent sur le web.
-- [ ] **AC-6 — Jeu.** `pokemonGame()` déclare :
+- [x] **AC-6 — Jeu.** `pokemonGame()` déclare :
   - `GameId.pokemon`, source « TCGdex » sur `api.tcgdex.net` ;
-  - format 63 × 88 avec un coin de 3 mm (à mesurer sur une image TCGdex en
-    P5) ;
+  - format 63 × 88 avec un coin de 2,5 mm (mesuré en P5 : 24 px sur une
+    image de 600) ;
   - aucun jeton, aucune zone d'illustration ;
   - les langues de AC-4, l'espace de cache `tcgdex` ;
-  - le fond perdu **échantillonné sur l'image** (arbitrage 4) : la couleur
-    moyenne d'une bande du bord de l'image téléchargée, ramenée à la plus
-    proche d'une palette fermée (noir, blanc, argent, or, et **jaune** ajouté
-    pour les anciennes bordures Pokémon). Port `EdgeColorSampler` porté par
+  - le fond perdu **échantillonné sur l'image** (arbitrage 4) : sur
+    l'anneau le plus extérieur de l'image téléchargée (0,2 % à 1,2 % de la
+    largeur, tiers central de la hauteur), chaque pixel vote pour la couleur
+    la plus proche d'une palette fermée (noir, blanc, argent, or, et
+    **jaune** ajouté pour les anciennes bordures Pokémon). Port `EdgeColorSampler` porté par
     le jeu (nul pour Magic, qui garde `border_color`), appelé par
     l'orchestrateur après le téléchargement.
 
   Les trois racines l'inscrivent dans leur `GameCatalog`, et l'accueil reste
   sur Magic jusqu'à FT-114.
-- [ ] **AC-7 — Bout en bout.**
+- [x] **AC-7 — Bout en bout.**
   - Un test d'orchestrateur forge la fixture Limitless avec une source TCGdex
     simulée (fixtures JSON) et produit un PDF au format 63 × 88.
   - Un script de fumée (`tool/smoke/pokemon_tcgdex.dart`, hors suite) résout
@@ -242,19 +243,43 @@ Feature: Pokémon — export Pokémon TCG Live
 | 2026-12-10 | P3/P4 : le choix d'un artwork réécrit la decklist et la decklist imprimée était écrite au format Magic (` (SET) n`). `DeckParser` gagne `parseLine`, `withoutPrinting` et `printingSuffix` ; `rewriteDecklist`, `rewriteCardLines` et `printedDecklist` écrivent au format du jeu. Magic est inchangé. | AC-1, AC-7 |
 | 2026-12-10 | P3/P4 : TCGdex n'a **aucune image** pour les énergies de base récentes (MEE, SVE : 404 sur `assets.tcgdex.net`). Une carte trouvée sans image prend l'impression papier la plus récente **de la même carte** qui en a une (`6 Grass Energy MEE 9` → `PAL 278`). L'identité d'une énergie de base est son nom sans « Basic », pour que « Grass Energy » et « Basic Grass Energy » soient la même carte. | AC-2, AC-3 |
 | 2026-12-10 | P3/P4 : ensemble, « Pocket » se reconnaît à la série `tcgp` de l'extension, et la date de sortie vient de l'extension (GraphQL ne la rend pas) : une requête par extension, gardée pour la session. Résolution, impressions et localisation tiennent dans une seule classe `TcgdexSource`, sur un port `TcgdexGateway` (au lieu de quatre fichiers). Le code d'une extension sans abréviation officielle est son identifiant TCGdex. | AC-2 à AC-4 |
+| 2026-12-10 | P5 : les images TCGdex sont rognées au ras de la carte, et il ne reste que quelques pixels de bordure (environ 6 sur 600 pour une bordure jaune Soleil et Lune, aucun sur une carte XY). La moyenne d'une bande à 0,5–2,5 % lisait « or » une bordure jaune. On lit donc l'anneau extérieur (0,2–1,2 %) par vote, pixel par pixel. Coin mesuré : 2,5 mm (24 px sur 600) au lieu des 3 mm prévus. | AC-6 |
 | 2026-12-10 | EN-006 avait renvoyé la couleur du fond perdu à la carte résolue. Pour Pokémon, elle n'est connue qu'après le téléchargement : `Game` gagne un `EdgeColorSampler` facultatif, et `BorderColor` gagne la valeur `yellow`. | AC-6 |
 
 ## Validation finale
 
-- [ ] `flutter analyze`
-- [ ] `flutter test`
-- [ ] Script de fumée TCGdex (anglais, français)
+- [x] `flutter analyze` : 155 infos, autant que main (31bc502), toutes des
+  dépréciations de `material.dart` et `cupertino.dart` ; ni erreur ni
+  avertissement.
+- [x] `flutter test` : +1890 −1. Le seul échec, `process_upscale_runner_test
+  AC-7 Kill` (délai dépassé), échoue aussi sur main. Les 56 tests FT-112
+  passent : parser 18, source TCGdex 19, jeu et passage complet 9, fond
+  perdu 5, et le rewriter et la decklist imprimée au format Pokémon.
+- [x] `flutter build web` : OK.
+- [x] Fumée sur le vrai TCGdex
+  (`flutter test tool/smoke/ft112_pokemon_tcgdex_test.dart`, compte rendu
+  dans `refs/multi-jeux/qa/ft112-fumee.txt`) :
+  - le deck Limitless 32026 entier est résolu : 29 lignes sur 29, 60 cartes,
+    en 10 s ;
+  - les 5 énergies MEE sans image prennent PAL 278, MEW 207, SVI 258,
+    SVI 257 et PAL 279 ;
+  - les 29 lignes passent en français sans repli anglais, en 4 s (exemple :
+    Miaouss-ex) ;
+  - autres artworks de Charizard ex OBF 125 : SVP 56, SVP 74, OBF 125,
+    OBF 215, OBF 223, OBF 228, PAF 54 et PAF 234, sans la carte de 151 ni
+    celles de Pocket ;
+  - six langues pour OBF 125 ;
+  - bordures lues : argent (OBF), noir (XY rognée), jaune (Soleil et Lune,
+    Set de base).
+
+Hors de portée de FT-112 : Pokémon ne se choisit pas encore dans l'app, donc
+pas d'essai à la main avant le sélecteur (FT-114).
 
 ### Verdicts QA
 
 | Date | Verdict | Notes |
 |------|---------|-------|
-| | | |
+| 2026-12-10 | En attente du verdict de Matéo | Preuves ci-dessus. Seuls les tests automatiques et la fumée peuvent exercer FT-112 : aucun écran ne choisit Pokémon avant FT-114. |
 
 ## Hors scope
 

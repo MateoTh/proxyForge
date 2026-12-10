@@ -110,6 +110,26 @@ class ResolvedCard extends Equatable {
     details: details,
   );
 
+  /// La même carte, fond perdu [color] (FT-112 : couleur lue sur l'image).
+  ResolvedCard withBorderColor(BorderColor color) => ResolvedCard(
+    key: key,
+    name: name,
+    faces: faces,
+    identity: identity,
+    thumbnailUrl: thumbnailUrl,
+    backThumbnailUrl: backThumbnailUrl,
+    set: set,
+    number: number,
+    borderColor: color,
+    kind: kind,
+    parts: parts,
+    illustration: illustration,
+    lang: lang,
+    printedName: printedName,
+    lowRes: lowRes,
+    details: details,
+  );
+
   @override
   List<Object?> get props => [
     key,

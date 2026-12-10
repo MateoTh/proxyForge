@@ -357,6 +357,18 @@ class _Run {
       );
     }
 
+    // FT-112 : la couleur du fond perdu lue sur l'image, quand la source ne
+    // la donne pas (Pokémon). Une image illisible garde celle de la carte.
+    if (o.game.edgeSampler case final sampler?) {
+      for (final MapEntry(key: key, value: card) in resolved.entries.toList()) {
+        final path = raw[(key, FaceSide.front)];
+        if (path == null) continue;
+        final color = await sampler.sample(path);
+        if (_cancelled) return;
+        if (color != null) resolved[key] = card.withBorderColor(color);
+      }
+    }
+
     // 4. Upscale, puis mélange de l'illustration (FT-063).
     final upscaled = await _upscale(raw);
     if (_cancelled || upscaled == null) return;

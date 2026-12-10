@@ -4,6 +4,9 @@ import 'package:http/http.dart' as http;
 import '../features/forge/data/json_settings_store.dart';
 import '../features/forge/data/magic/http_scryfall_gateway.dart';
 import '../features/forge/data/magic/magic_game.dart';
+import '../features/forge/data/pokemon/http_tcgdex_gateway.dart';
+import '../features/forge/data/pokemon/pokemon_game.dart';
+import '../features/forge/data/image_edge_sampler.dart';
 import '../features/forge/domain/game/game_catalog.dart';
 import '../features/forge/domain/game/game_id.dart';
 import '../features/forge/data/scryfall_image_downloader.dart';
@@ -25,7 +28,6 @@ import '../features/forge/domain/no_engine_locator.dart';
 import '../features/forge/domain/sample_upscaler.dart';
 import '../features/forge/presentation/cubit/forge_cubit.dart';
 import 'web_defaults.dart';
-
 
 /// Ce que `main` monte sur le web : le cubit et les fichiers virtuels que
 /// lisent les vignettes et le dépôt d'images (EN-005).
@@ -56,10 +58,15 @@ Future<WebRoot> buildWebForgeCubit({
   await _purgePicked(files, settingsStore);
 
   final gateway = HttpScryfallGateway(client: net, sendUserAgent: false);
-  // EN-006 : le jeu forgé ; Magic seul jusqu'à FT-112. FT-082 : pas de
-  // Gatherer sur le web.
+  // EN-006 : le jeu forgé. FT-082 : pas de Gatherer sur le web. FT-112 :
+  // Pokémon est inscrit, l'accueil reste sur Magic jusqu'au sélecteur
+  // (FT-114).
   final game = GameCatalog({
     GameId.magic: () => magicGame(gateway: gateway),
+    GameId.pokemon: () => pokemonGame(
+      gateway: HttpTcgdexGateway(client: net, sendUserAgent: false),
+      edges: ImageEdgeSampler(read: (path) async => files.read(path)),
+    ),
   }).of(GameId.magic);
   final imageCache = WebImageCache(
     files: files,

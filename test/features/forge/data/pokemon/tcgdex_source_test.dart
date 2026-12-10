@@ -90,39 +90,53 @@ void main() {
       expect(gateway.requests.where((r) => r == 'sets_OBF'), hasLength(1));
     });
 
-    test('a name alone: the most recent paper printing with an image', () async {
-      final r = await source.resolve([
-        const DeckEntry(qty: 1, name: 'charizard ex'),
-      ]);
-      final card = r.resolved[const CardKey('name-charizard-ex')]!;
-      // Paldean Fates (2024) is newer than 151, OBF and the SVP promos ;
-      // Pocket (A1, A2b) is not paper.
-      expect((card.set, card.number), ('paf', '54'));
-      expect(card.identity, charizard);
-    });
+    test(
+      'a name alone: the most recent paper printing with an image',
+      () async {
+        final r = await source.resolve([
+          const DeckEntry(qty: 1, name: 'charizard ex'),
+        ]);
+        final card = r.resolved[const CardKey('name-charizard ex')]!;
+        // Paldean Fates (2024) is newer than 151, OBF and the SVP promos ;
+        // Pocket (A1, A2b) is not paper.
+        expect((card.set, card.number), ('paf', '54'));
+        expect(card.identity, charizard);
+      },
+    );
 
     test('a card without image takes the newest printing of the same card '
         'that has one (basic energies)', () async {
       final r = await source.resolve([
-        const DeckEntry(qty: 6, name: 'Grass Energy', setCode: 'mee', number: '9'),
+        const DeckEntry(
+          qty: 6,
+          name: 'Grass Energy',
+          setCode: 'mee',
+          number: '9',
+        ),
       ]);
       final card = r.resolved[const CardKey('mee-9')]!;
       expect((card.set, card.number), ('pal', '278'));
       expect(card.faces.single.imageUrl.toString(), contains('/sv02/278/'));
     });
 
-    test('a code with two TCGdex sets: the first that has the number', () async {
-      final source = TcgdexSource(
-        gateway: FixtureTcgdex(
-          overrides: {'en_30th-c-5': tcgdexCard('en_sv03-125')},
-        ),
-      );
-      final r = await source.resolve([
-        const DeckEntry(qty: 1, name: 'x', setCode: '30c', number: '5'),
-      ]);
-      expect(r.resolved.values.single.set, '30c');
-      expect(r.resolved.values.single.details.setName, '30th Classic Collection');
-    });
+    test(
+      'a code with two TCGdex sets: the first that has the number',
+      () async {
+        final source = TcgdexSource(
+          gateway: FixtureTcgdex(
+            overrides: {'en_30th-c-5': tcgdexCard('en_sv03-125')},
+          ),
+        );
+        final r = await source.resolve([
+          const DeckEntry(qty: 1, name: 'x', setCode: '30c', number: '5'),
+        ]);
+        expect(r.resolved.values.single.set, '30c');
+        expect(
+          r.resolved.values.single.details.setName,
+          '30th Classic Collection',
+        );
+      },
+    );
 
     test('unknown code, unknown name: not found', () async {
       final r = await source.resolve([
@@ -147,10 +161,11 @@ void main() {
 
     test('progress: one step per unique card', () async {
       final calls = <(int, int, int)>[];
-      await source.resolve(
-        [obf, obf, const DeckEntry(qty: 1, name: 'Nothing at all')],
-        onProgress: (u, i, n) => calls.add((u, i, n)),
-      );
+      await source.resolve([
+        obf,
+        obf,
+        const DeckEntry(qty: 1, name: 'Nothing at all'),
+      ], onProgress: (u, i, n) => calls.add((u, i, n)));
       expect(calls, [(2, 1, 2), (2, 2, 2)]);
     });
   });
@@ -194,7 +209,14 @@ void main() {
     test('the six TCGdex languages of a printing', () async {
       await prepare();
       final printings = await source.printLanguages('obf', '125');
-      expect(printings.map((p) => p.lang), ['en', 'fr', 'de', 'it', 'es', 'pt']);
+      expect(printings.map((p) => p.lang), [
+        'en',
+        'fr',
+        'de',
+        'it',
+        'es',
+        'pt',
+      ]);
       expect(printings[1].printedName, 'Dracaufeu-ex');
       expect(printings.every((p) => p.key == const CardKey('obf-125')), isTrue);
     });
