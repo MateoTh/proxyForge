@@ -1,7 +1,7 @@
 ---
 id: FT-111
 title: "Accueil sur grand écran : planche, traits et composition qui suivent la fenêtre"
-status: in_progress
+status: done
 priority: medium
 assigned_to: "Matéo"
 assigned_agent: "Claude"
@@ -10,8 +10,8 @@ evolves: "FT-105, FT-106, FT-107"
 created: 2026-12-10
 updated: 2026-12-10
 started: 2026-12-10
+completed: 2026-12-10
 sdd_pipeline: proxyforge-sdd
-phase: P6
 ---
 
 # FT-111 — Accueil sur grand écran
@@ -162,7 +162,7 @@ Notations :
       - suite verte (hors « Kill ») ;
       - builds web et macOS debug.
 
-## Arbitrages de l'agent (à valider par Matéo)
+## Arbitrages de l'agent (validés par Matéo le 2026-12-10, « Oui, clôture et pousse »)
 
 1. **La planche grandit dès 1280** (462 au lieu de 380) : c'est la
    conséquence de « toute la hauteur disponible ». Elle n'est plus à
