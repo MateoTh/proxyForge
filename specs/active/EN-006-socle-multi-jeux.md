@@ -11,7 +11,7 @@ updated: 2026-12-10
 started: 2026-12-10
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P3
+phase: P6
 ---
 
 # EN-006 : Socle multi-jeux
@@ -92,48 +92,48 @@ refactoring à iso-fonctionnalité pour Magic.
 
 ## Critères d'acceptation
 
-- [ ] **AC-1 — Notion de jeu.** Le domaine expose `GameId` et `Game`.
+- [x] **AC-1 — Notion de jeu.** Le domaine expose `GameId` et `Game`.
   `Game` regroupe : `id`, `sourceName` (« Scryfall »), `format`
   (`CardFormat` : largeur, hauteur, rayon de coin), le parser de decklist, le
   résolveur, le catalogue d'impressions, `languages`, `tokens?`,
   `illustration?`, la stratégie de fond perdu et `cacheNamespace`.
   `MagicGame` regroupe les classes existantes, sans réécrire leur logique.
-- [ ] **AC-2 — Pipeline découplé.** `forge_orchestrator.dart`,
+- [x] **AC-2 — Pipeline découplé.** `forge_orchestrator.dart`,
   `forge_cubit.dart` et `forge_state.dart` n'importent plus aucun fichier
   `scryfall_*`, `gatherer_*` ou `http_*`. Un test d'architecture lit leurs
   imports et échoue sinon.
-- [ ] **AC-3 — Ports typés.** Les ports réseau du domaine renvoient des
+- [x] **AC-3 — Ports typés.** Les ports réseau du domaine renvoient des
   types du domaine (`ResolvedCard`, `Printing`, `CardFace`…), plus de `Map`.
   Le parsing du JSON Scryfall part sous `data/magic/` : mapper, extraction
   des faces, `Printing.fromJson`, `IllustrationBox.detect`,
   `BorderColor.fromScryfall`. `LanguageLocalizer` passe derrière un port
   `CardLocalizer`.
-- [ ] **AC-4 — Identité générique.** `oracleId` devient `identity` dans le
+- [x] **AC-4 — Identité générique.** `oracleId` devient `identity` dans le
   domaine et la présentation. Pour Magic, `identity` vaut l'oracle_id. Les
   designs déjà enregistrés se rechargent sans perte : le JSON garde la clé
   `oracleId`, et un champ `game` facultatif vaut `magic` s'il est absent.
-- [ ] **AC-5 — Format porté par le jeu.** `PrintPlanner`, `CropFrame`,
+- [x] **AC-5 — Format porté par le jeu.** `PrintPlanner`, `CropFrame`,
   `SilhouetteLayout` et les ratios d'UI lisent `game.format`. Pour Magic, les
   PDF, les planches et les cadrages restent identiques : les tests existants
   du planificateur et de l'écrivain PDF passent sans modification.
-- [ ] **AC-6 — Erreurs génériques.** `ScryfallUnreachable` devient
+- [x] **AC-6 — Erreurs génériques.** `ScryfallUnreachable` devient
   `SourceUnreachable(sourceName)`. Les textes UI qui citent Scryfall prennent
   `game.sourceName`, et la copy reste identique pour Magic.
-- [ ] **AC-7 — Cache par jeu.** Le répertoire et les clés de cache dépendent
+- [x] **AC-7 — Cache par jeu.** Le répertoire et les clés de cache dépendent
   de `game.cacheNamespace`. Magic garde exactement le répertoire `scryfall/`
   et les clés actuelles : aucun cache existant n'est invalidé.
-- [ ] **AC-8 — Branchement.** Les trois racines de composition (desktop,
+- [x] **AC-8 — Branchement.** Les trois racines de composition (desktop,
   mobile, web) obtiennent `MagicGame` par un `GameCatalog`. Le `ForgeCubit`
   reçoit le jeu au lieu de cinq dépendances Scryfall séparées (résolveur,
   impressions, jetons, localisateur, gateway).
-- [ ] **AC-9 — Jeu factice.** Dans les tests, un `FakeGame` (sans jetons,
+- [x] **AC-9 — Jeu factice.** Dans les tests, un `FakeGame` (sans jetons,
   sans langues, sans zone d'illustration, format 59 × 86 mm) traverse tout
   l'orchestrateur sur des fixtures. On vérifie :
   - les cellules de la planche mesurent 59 × 86 ;
   - aucune étape jetons ou langue n'est émise ;
   - l'upscale se fait sans fondu ;
   - les clés de cache sont préfixées par son espace de noms.
-- [ ] **AC-10 — Non-régression.** La suite existante reste verte. Une
+- [x] **AC-10 — Non-régression.** La suite existante reste verte. Une
   modification de test n'est admise que pour un renommage ou un import, et
   chacune est listée au journal de pivot. Aucune assertion n'est affaiblie.
 
@@ -197,15 +197,15 @@ Chaque étape laisse la suite verte et fait l'objet d'un commit :
 
 ## Validation finale
 
-- [ ] `flutter analyze`
-- [ ] `flutter test`
-- [ ] Docs synchronisées (`agents/architecture/overview.md` § jeux, `AGENTS.md`)
+- [x] `flutter analyze` : 153 remarques, autant que sur `main` (b400543), toutes de dépréciation de `material.dart` ; ni erreur ni warning.
+- [x] `flutter test` : `+1797 -1`. Le seul échec est `process_upscale_runner_test.dart: AC-7 - Kill` (timeout de 30 s), déjà en échec sur `main` (référence : `+1771 -1`, même test). Les 26 tests d'EN-006 sont verts.
+- [x] Docs synchronisées : `agents/architecture/overview.md` (§ Jeux, § Réseau, arborescence) ; `AGENTS.md` § Limites (TCGdex).
 
 ### Verdicts QA
 
 | Date | Verdict | Notes |
 |------|---------|-------|
-| | | |
+| 2026-12-10 | **En attente de validation** | Preuves : analyse identique à `main` ; suite `+1797 -1` (Kill, déjà en échec avant) ; `flutter build web` OK. **Web, en vrai** (`build/web` servi en local, Scryfall réel) : l'exemple de l'accueil ouvre l'Aperçu (8 lignes, 25 cartes, 3 jetons détectés), puis « Forger » donne 4 planches, 27 cartes, un PDF de 4 Mo, sans erreur en console ; captures dans `refs/multi-jeux/qa/`. **macOS** : `flutter build macos --debug` OK, l'app démarre et tourne sans erreur (Impeller, VM Dart). Le parcours dans la fenêtre n'a pas été fait (pas d'outil pour la piloter). Reste à faire par Matéo : forger une decklist dans l'app macOS (upscale et mélange compris), et vérifier qu'un design perso enregistré avant EN-006 se recharge. |
 
 ## Hors scope
 

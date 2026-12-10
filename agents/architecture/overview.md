@@ -32,9 +32,11 @@ lib/
 ├── core/                # vide — ne pas remplir « pour plus tard »
 └── features/
     └── forge/
-        ├── domain/      # pur : modèles, parser, extraction faces, nommage,
-        │                #       ForgeEvent (contrat pipeline → UI), ports abstraits
+        ├── domain/      # pur : modèles, parser, nommage, ForgeEvent (contrat
+        │                #       pipeline → UI), ports abstraits ; game/ : la
+        │                #       notion de jeu (EN-006)
         ├── data/        # I/O : révélation (Process), pickers (file_picker),
+        │                #       magic/ : tout Scryfall et Gatherer (EN-006),
         │                #       IoFileProbe (détection Upscayl),
         │                #       HttpScryfallGateway + DiskImageCache (ScryfallThrottle
         │                #       partagé : UA, 120 ms, reprise) ;
@@ -45,6 +47,39 @@ lib/
                          # + mobile/ : pages iPhone / Android (maquette refs/maquette/, page 6),
                          #   même Cubit, même thème
 ```
+
+## Jeux (EN-006)
+
+Le pipeline ne connaît que l'interface `Game` (`domain/game/game.dart`). Elle
+regroupe :
+- l'identifiant `GameId` (`magic`, `pokemon`) ;
+- le nom et l'hôte de la source, cités dans l'erreur réseau ;
+- le `CardFormat` (largeur, hauteur, coin ; Magic 63 × 88, 2,7 mm) ;
+- le parser (`DeckParser`), le résolveur (`CardResolver`) et les impressions
+  (`PrintingsGateway`) ;
+- les jetons (`TokenSupport`, nul si le jeu n'en a pas) ;
+- les langues (`CardLocalizer`, nul pour l'anglais seul) et les images d'une
+  autre source (`ScanSource`) ;
+- l'espace de noms du cache (nul pour Magic, qui garde ses clés).
+
+La zone d'illustration et la couleur du fond perdu arrivent avec chaque
+carte résolue.
+
+Magic est construit par `magicGame()` (`data/magic/magic_game.dart`). Tout
+ce qui est propre à Scryfall et Gatherer vit sous `data/magic/` : mapper,
+faces, résolveurs, gateways, `LanguageLocalizer`, `ScryfallPrinting`,
+`ScryfallIllustration`. Les trois racines de composition obtiennent le jeu
+par un `GameCatalog`. Les widgets lisent le format par `CardFormatScope`,
+posé au-dessus du navigateur.
+
+Gardes (`test/architecture/pipeline_imports_test.dart`) :
+- l'orchestrateur, le cubit et l'état n'importent rien de `scryfall_*`,
+  `gatherer_*` ou `http_*` ;
+- le domaine n'importe pas la couche data ;
+- aucun port ne rend de `Map` JSON brut.
+
+Un jeu factice au format 59 × 86 traverse tout le pipeline en test.
+Pokémon (TCGdex) vient dans FT-112. `token_print` reste Magic.
 
 ## Impression de jetons, thermique BLE (EN-002, mobile)
 
@@ -317,7 +352,10 @@ besoin, pas plus.
 
 ## Réseau
 
-Uniquement Scryfall (`api.scryfall.com`, `cards.scryfall.io`). User-Agent
+Magic : Scryfall (`api.scryfall.com`, `cards.scryfall.io`), et Gatherer pour
+les images hors anglais (FT-082, desktop et mobile). TCGdex
+(`api.tcgdex.net`, `assets.tcgdex.net`) est accordé pour Pokémon (FT-112),
+pas encore appelé. User-Agent
 explicite, 120 ms entre requêtes, timeout 30 s, 3 tentatives sur réseau / 5xx,
 aucune sur 4xx (`HttpScryfallGateway`). L'appariement requête ↔ réponse se
 fait **par identifiant**, jamais par position (`data` omet les `not_found`).
