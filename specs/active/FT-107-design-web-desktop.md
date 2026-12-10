@@ -11,7 +11,7 @@ created: 2026-12-10
 updated: 2026-12-10
 started: 2026-12-10
 sdd_pipeline: proxyforge-sdd
-phase: P5
+phase: P6
 ---
 
 # FT-107 — Design web sur desktop : accueil, forge et résultat
@@ -177,47 +177,47 @@ decklist ».
 
 ## Critères d'acceptation
 
-- [ ] AC-1 Barre desktop :
+- [x] AC-1 Barre desktop :
       - 64 de haut ; marque et « proxyforge » à gauche, « Réglages » à
         droite ;
       - plus de `BrandBar` ;
       - logo à 80 sur macOS ;
       - « Réglages » ouvre le panneau desktop (onglet « Installation ») ;
         désactivé pendant un run.
-- [ ] AC-2 Accueil desktop vide (1280 × 800) :
+- [x] AC-2 Accueil desktop vide (1280 × 800) :
       - titre, accroche, carte ;
       - pied avec Échelle (×2 choisi, tap → `setScale`), « Changer les
         artworks », « Forger » ;
       - ligne d'étapes avec la phrase desktop ;
       - mention, traits, planche à 692 ;
       - pas de « Réglages… » ni d'« Essayer avec un exemple ».
-- [ ] AC-3 Decklist collée :
+- [x] AC-3 Decklist collée :
       - ligne de compte, planche avec ses cartes ;
       - lignes non reconnues : notice sous la carte ;
       - moteur indisponible : notice et « Continuer sans upscale » ;
       - pas de ligne d'étapes.
-- [ ] AC-4 Erreur :
+- [x] AC-4 Erreur :
       - carte d'erreur sous la carte ;
       - « Réessayer » (si l'erreur le permet) appelle `retry`, « Modifier
         la decklist » donne le focus au champ ;
       - desktop et web.
-- [ ] AC-5 En cours et Terminé desktop, à 1280 :
+- [x] AC-5 En cours et Terminé desktop, à 1280 :
       - colonne de 1000 centrée, traits ;
       - ligne de fichier, étape 05 Upscale ;
       - « Révéler » ;
       - pas de rappel d'impression.
-- [ ] AC-6 960 × 680 : rien ne déborde (accueil, erreur, En cours,
+- [x] AC-6 960 × 680 : rien ne déborde (accueil, erreur, En cours,
       Terminé) ; le pied de la carte passe à la ligne si besoin.
-- [ ] AC-7 Non-régressions :
+- [x] AC-7 Non-régressions :
       - dépôt et « Choisir un fichier… » ;
       - Aperçu ;
       - panneau Réglages ;
       - web (hors Erreur) ;
       - raccourcis du champ (focus de la page).
-- [ ] AC-8 Captures : accueil vide, collé, erreur, En cours, Terminé, en
+- [x] AC-8 Captures : accueil vide, collé, erreur, En cours, Terminé, en
       1280 × 800 et 960 × 680, sombre et clair, dans
       `refs/maquette/qa/ft107/`.
-- [ ] AC-9 Qualité :
+- [x] AC-9 Qualité :
       - format ;
       - analyse au niveau de base, sans nouvel avertissement ;
       - suite verte (hors « Kill ») ;
@@ -261,6 +261,27 @@ pas encore codés.
 | 2026-12-10 | Le segmenté d'échelle passe dans `scale_segmented.dart`, les notices dans `decklist_notice.dart`. | Repris de `ReposView`, retirée. |
 | 2026-12-10 | Tests : `repos_test.dart` (FT-092) retiré, remplacé par `desktop_home_test.dart`. Trois tests `BrandBar` retirés de `brand_test`. Fenêtres `960 × (680 + BrandBar.height)` écrites `960 × 718`. Géométrie d'En cours et de Terminé mise à jour (barre de 64, marges 16 / 20 / 28). Les Réglages s'ouvrent par la barre. Les cubits simulés (24 fichiers) répondent à `firstPrintings`. Le banc `ft091_desktop_captures_test` est adapté. | Tests de l'ancien accueil et de l'ancienne barre. Le détail du texte des notices (numéros de lignes) reste couvert par les tests d'`InlineNotice` et des formats. |
 
-## Validation finale / preuves
+## Validation finale / preuves (QA, 2026-12-10)
 
-À remplir.
+- `desktop_home_test.dart` : 15 tests verts (AC-1 à AC-6).
+- Tests resynchronisés et verts : FT-039, FT-089, FT-091, FT-096, FT-097,
+  FT-012, FT-027, FT-057, EN-005.
+- Suite : 1721 tests verts, 1 échec, la dette connue « AC-7 - Kill ».
+- Format sans changement ; analyse au niveau de base (145, tous
+  `deprecated_member_use`), sans nouvel avertissement.
+- Builds macOS debug et web : OK.
+- Captures (`tool/qa/ft107_desktop_captures_test.dart`) : 20 captures dans
+  `refs/maquette/qa/ft107/`. Cinq écrans (accueil vide, decklist collée,
+  Erreur, En cours, Terminé), en 1280 × 800 et 960 × 680, sombre et clair.
+  Aucun débordement.
+- Comparaison avec W1 à W6 : même composition. Écarts voulus :
+  - l'échelle dans le pied de la carte ;
+  - la notice sous la carte ;
+  - l'étape Upscale et « Révéler ».
+- **Point à regarder par Matéo** : sur macOS, le logo de la barre est à 80
+  (pastilles de la fenêtre) alors que le titre et la carte restent à 48.
+  Les deux ne sont donc pas alignés.
+- Restent à vérifier dans l'app réelle :
+  - glisser la fenêtre par la barre ;
+  - la position des pastilles ;
+  - le rendu sous Windows.
