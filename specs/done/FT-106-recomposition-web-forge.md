@@ -1,7 +1,7 @@
 ---
 id: FT-106
 title: "Recomposition Forge, lot 8b — web : forge, résultat, réglages, Aperçu"
-status: in_progress
+status: done
 priority: high
 assigned_to: "Matéo"
 assigned_agent: "Claude"
@@ -10,8 +10,8 @@ evolves: "EN-005, FT-086, FT-088, FT-096, FT-097, FT-098, FT-100"
 created: 2026-12-10
 updated: 2026-12-10
 started: 2026-12-10
+completed: 2026-12-10
 sdd_pipeline: proxyforge-sdd
-phase: P6
 ---
 
 # FT-106 — Recomposition Forge, lot 8b : forge, résultat et réglages web
@@ -221,7 +221,7 @@ Les captures de `tool/qa/ft105_web_captures_test.dart`, avec
 `OUT=refs/maquette/qa/ft106`, sont comparées aux plans. Écarts tolérés :
 les images du banc, et les éléments gardés par la règle 2.
 
-## Arbitrages de l'agent (à valider par Matéo, en fin de parcours)
+## Arbitrages de l'agent (validés par Matéo le 2026-12-10, « Non, clôture tout »)
 
 1. **« Télécharger en .txt »** (W6) non fait : c'est une fonction nouvelle
    (règle 3), à proposer en spec à part. « Copier la decklist » reste.
