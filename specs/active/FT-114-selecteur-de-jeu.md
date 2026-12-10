@@ -12,7 +12,7 @@ updated: 2026-12-10
 started: 2026-12-10
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P3
+phase: P6
 ---
 
 # FT-114 : Choisir son jeu à l'accueil
@@ -236,11 +236,17 @@ jeux. Changez de jeu ici, quand vous voulez. », avec le bouton « Compris ».
 |------|----------|---------|
 | 2026-12-10 | Branche `ft/selecteur-jeu` depuis main (1db31fa) ; brouillon de la spec. | — |
 | 2026-12-10 | Matéo tranche les quatre arbitrages. Spec figée. | APPROVED |
+| 2026-12-10 | Lot 1 : bascule à chaud, jeu et bulle dans les réglages, accent par jeu, sélecteur, textes par jeu (`GameCopy`, garde-fou : aucun nom de source hors `game_copy.dart`), pas de jetons en Pokémon (fe840c2 → a915a12). « Images Scryfall » des Réglages mobiles devient « Images des cartes ». | AC-1 à AC-5, AC-8 |
+| 2026-12-10 | Dos Pokémon : `Cardback.jpg` de Bulbagarden Archives (745 × 1040, 258 Ko, image du jeu publiée en « fair use »), téléchargement approuvé par Matéo ; coins blancs remplis du bleu du cadre (#014A8D). Seul « Classique » devient « Officiel » ; « Classique uni » et « Proxy » ne changent pas (dc1ad4a, e678fc3). | AC-9 |
+| 2026-12-10 | Exemple Pokémon de la maquette § 7. Vitrine : images `low` du CDN de TCGdex ; SVE 2 n'a pas d'image, l'énergie Feu y est en OBF 230. Correction trouvée en route : l'accueil lisait la decklist avec le parseur Magic quel que soit le jeu ; il lit maintenant avec celui du jeu (`GameScope.parser`). Hors Magic, la planche de l'accueil prend la première impression par nom (163761c, 859084b). | AC-6 |
+| 2026-12-10 | Détection pure `detectDeckGame` ; bandeau entre le champ et le pied, boutons sous le message sur téléphone (187c563, a4b62fe). | AC-7 |
+| 2026-12-10 | Bulle posée au-dessus de la page (`OverlayPortal`), 300 de large, resserrée sur un écran étroit. Les réglages enregistrés avant FT-114 n'ont pas `gameIntroSeen` : la bulle s'affiche une fois aux utilisateurs existants aussi (b216b29, 46d1ab9). | AC-10 |
 
 ## Validation finale
 
-- [ ] `flutter analyze`
-- [ ] `flutter test`
+- [x] `flutter analyze` : rien de nouveau hors dépréciations de `material.dart`.
+- [x] `flutter test` : 1952 verts ; seul `process_upscale_runner_test AC-7 Kill` échoue, comme sur main.
+- [x] `flutter build web`.
 - [ ] Essai de Matéo : changer de jeu sur desktop, web et mobile ; vérifier
   l'accent, les textes, la decklist d'un autre jeu et le premier lancement.
 
