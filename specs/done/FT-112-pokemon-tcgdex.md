@@ -1,7 +1,7 @@
 ---
 id: FT-112
 title: "Pokémon, côté données — export Pokémon TCG Live, TCGdex, langues et autres artworks, derrière la notion de jeu (EN-006)"
-status: in_review
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "EN-006"
 created: 2026-12-10
 updated: 2026-12-10
 started: 2026-12-10
-completed:
+completed: 2026-12-10
 sdd_pipeline: proxyforge-sdd
-phase: P6
+phase: P7
 ---
 
 # FT-112 : Pokémon, côté données
@@ -238,12 +238,13 @@ Feature: Pokémon — export Pokémon TCG Live
 
 | Date | Décision | Impacts |
 |------|----------|---------|
-| 2026-12-10 | Maquette « choix du jeu » importée (125efbe). Découpage FT-112 / FT-114 proposé. | Cette spec |
+| 2026-12-10 | Maquette « choix du jeu » importée (c037aae). Découpage FT-112 / FT-114 proposé. | Cette spec |
 | 2026-12-10 | Matéo tranche les quatre questions posées : deux specs, accent par jeu, dos officiel embarqué, fond perdu lu sur l'image. Spec figée. | APPROVED |
 | 2026-12-10 | P3/P4 : le choix d'un artwork réécrit la decklist et la decklist imprimée était écrite au format Magic (` (SET) n`). `DeckParser` gagne `parseLine`, `withoutPrinting` et `printingSuffix` ; `rewriteDecklist`, `rewriteCardLines` et `printedDecklist` écrivent au format du jeu. Magic est inchangé. | AC-1, AC-7 |
 | 2026-12-10 | P3/P4 : TCGdex n'a **aucune image** pour les énergies de base récentes (MEE, SVE : 404 sur `assets.tcgdex.net`). Une carte trouvée sans image prend l'impression papier la plus récente **de la même carte** qui en a une (`6 Grass Energy MEE 9` → `PAL 278`). L'identité d'une énergie de base est son nom sans « Basic », pour que « Grass Energy » et « Basic Grass Energy » soient la même carte. | AC-2, AC-3 |
 | 2026-12-10 | P3/P4 : ensemble, « Pocket » se reconnaît à la série `tcgp` de l'extension, et la date de sortie vient de l'extension (GraphQL ne la rend pas) : une requête par extension, gardée pour la session. Résolution, impressions et localisation tiennent dans une seule classe `TcgdexSource`, sur un port `TcgdexGateway` (au lieu de quatre fichiers). Le code d'une extension sans abréviation officielle est son identifiant TCGdex. | AC-2 à AC-4 |
 | 2026-12-10 | P5 : les images TCGdex sont rognées au ras de la carte, et il ne reste que quelques pixels de bordure (environ 6 sur 600 pour une bordure jaune Soleil et Lune, aucun sur une carte XY). La moyenne d'une bande à 0,5–2,5 % lisait « or » une bordure jaune. On lit donc l'anneau extérieur (0,2–1,2 %) par vote, pixel par pixel. Coin mesuré : 2,5 mm (24 px sur 600) au lieu des 3 mm prévus. | AC-6 |
+| 2026-12-10 | Essai de Matéo : le jeu de départ se choisit au lancement (`PROXYFORGE_GAME`, Magic par défaut), le temps qu'arrive le sélecteur de FT-114. Correctifs de la carte d'erreur : voir § Verdicts QA. | Racines, `ForgeCubit` |
 | 2026-12-10 | EN-006 avait renvoyé la couleur du fond perdu à la carte résolue. Pour Pokémon, elle n'est connue qu'après le téléchargement : `Game` gagne un `EdgeColorSampler` facultatif, et `BorderColor` gagne la valeur `yellow`. | AC-6 |
 
 ## Validation finale
@@ -280,6 +281,7 @@ pas d'essai à la main avant le sélecteur (FT-114).
 | Date | Verdict | Notes |
 |------|---------|-------|
 | 2026-12-10 | En attente du verdict de Matéo | Preuves ci-dessus. Seuls les tests automatiques et la fumée peuvent exercer FT-112 : aucun écran ne choisit Pokémon avant FT-114. |
+| 2026-12-10 | **GO** (Matéo) | Essai réel sur macOS, lancé en Pokémon (`--dart-define=PROXYFORGE_GAME=pokemon`, 9975c11). Une liste de 16 cartes forgée sur 2 planches : énergies MEE remplacées par PAL 278, fond perdu argent ou jaune. Cartes en français et choix des artworks « parfaits ». L'essai a révélé un blocage après « Aucune carte reconnue », présent aussi en Magic, corrigé en deux temps : modifier la decklist referme l'erreur (9f9eb71) ; « Modifier la decklist » referme l'erreur et vide le champ après « Aucune carte reconnue » (ff91b40). Suite : +1896 −1, avec l'échec connu `AC-7 Kill`. « Clôture et fusionne » (Matéo). |
 
 ## Hors scope
 

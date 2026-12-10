@@ -37,6 +37,7 @@ lib/
         │                #       notion de jeu (EN-006)
         ├── data/        # I/O : révélation (Process), pickers (file_picker),
         │                #       magic/ : tout Scryfall et Gatherer (EN-006),
+        │                #       pokemon/ : export PTCGL et TCGdex (FT-112),
         │                #       IoFileProbe (détection Upscayl),
         │                #       HttpScryfallGateway + DiskImageCache (ScryfallThrottle
         │                #       partagé : UA, 120 ms, reprise) ;
@@ -54,16 +55,22 @@ Le pipeline ne connaît que l'interface `Game` (`domain/game/game.dart`). Elle
 regroupe :
 - l'identifiant `GameId` (`magic`, `pokemon`) ;
 - le nom et l'hôte de la source, cités dans l'erreur réseau ;
-- le `CardFormat` (largeur, hauteur, coin ; Magic 63 × 88, 2,7 mm) ;
+- le `CardFormat` (largeur, hauteur, coin ; Magic 63 × 88, 2,7 mm ;
+  Pokémon 63 × 88, 2,5 mm) ;
 - le parser (`DeckParser`), le résolveur (`CardResolver`) et les impressions
   (`PrintingsGateway`) ;
 - les jetons (`TokenSupport`, nul si le jeu n'en a pas) ;
 - les langues (`CardLocalizer`, nul pour l'anglais seul) et les images d'une
   autre source (`ScanSource`) ;
-- l'espace de noms du cache (nul pour Magic, qui garde ses clés).
+- l'espace de noms du cache (nul pour Magic, qui garde ses clés) ;
+- un `EdgeColorSampler`, qui lit la couleur du fond perdu sur l'image
+  téléchargée quand la source ne la donne pas (FT-112, Pokémon).
 
 La zone d'illustration et la couleur du fond perdu arrivent avec chaque
-carte résolue.
+carte résolue, sauf si le jeu a un `EdgeColorSampler`. `DeckParser` sait
+aussi écrire une impression dans le format du jeu (` (SET) 123` pour Magic,
+` SET 123` pour Pokémon) : le choix d'un artwork et la decklist imprimée en
+dépendent (FT-112).
 
 Magic est construit par `magicGame()` (`data/magic/magic_game.dart`). Tout
 ce qui est propre à Scryfall et Gatherer vit sous `data/magic/` : mapper,
@@ -79,7 +86,22 @@ Gardes (`test/architecture/pipeline_imports_test.dart`) :
 - aucun port ne rend de `Map` JSON brut.
 
 Un jeu factice au format 59 × 86 traverse tout le pipeline en test.
-Pokémon (TCGdex) vient dans FT-112. `token_print` reste Magic.
+`token_print` reste Magic.
+
+Pokémon (FT-112) est construit par `pokemonGame()`
+(`data/pokemon/pokemon_game.dart`) :
+- `PokemonDecklistParser` lit l'export Pokémon TCG Live ;
+- `TcgdexSource` assure résolution, impressions et langues sur un
+  `TcgdexGateway` (`HttpTcgdexGateway`, `api.tcgdex.net`) ;
+- une carte sans image prend la même carte ailleurs ;
+- Pokémon TCG Pocket est exclu ;
+- six langues ;
+- cache `tcgdex` ;
+- fond perdu par `ImageEdgeSampler`.
+
+Le jeu de départ se choisit au lancement
+(`--dart-define=PROXYFORGE_GAME=pokemon`) jusqu'au sélecteur de l'accueil
+(FT-114).
 
 ## Impression de jetons, thermique BLE (EN-002, mobile)
 
