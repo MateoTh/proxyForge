@@ -257,6 +257,13 @@ void main() {
         isTrue,
       );
       expect(
+        ScryfallCardMapper.matches(
+          const NameIdentifier(name: 'fire//ice'),
+          card,
+        ),
+        isTrue,
+      );
+      expect(
         ScryfallCardMapper.matches(const NameIdentifier(name: 'Water'), card),
         isFalse,
       );

@@ -33,6 +33,18 @@ void main() {
       );
     });
 
+    test('A line without quantity keeps none (one copy)', () {
+      expect(
+        rewriteDecklist(
+          'Sol Ring [Ramp]',
+          key: const CardKey('name-Sol Ring'),
+          set: 'c21',
+          number: '263',
+        ),
+        'Sol Ring (C21) 263 [Ramp]',
+      );
+    });
+
     test('AC-5 - Every line of the same key is rewritten, spacing preserved', () {
       const text =
           '  1 Sol Ring (C21) 263  \n2 Sol Ring (C21) 263\n1 Lightning Bolt (2ED) 162';
@@ -117,6 +129,17 @@ void main() {
         rewriteCardLines(text, lineKeys: plains, groups: split),
         '1 Sol Ring (C21) 263\r\n5 Plains (OTJ) 272\r\n6 Plains (BLB) 262\r\n'
         '4 Lightning Bolt (2ED) 162\r\n',
+      );
+    });
+
+    test('a line without quantity gains the group quantities', () {
+      expect(
+        rewriteCardLines(
+          'Plains (OTJ) 272\n1 Sol Ring',
+          lineKeys: plains,
+          groups: split,
+        ),
+        '5 Plains (OTJ) 272\n6 Plains (BLB) 262\n1 Sol Ring',
       );
     });
 

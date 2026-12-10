@@ -167,6 +167,10 @@ abstract final class ScryfallCardMapper {
     }
   }
 
-  static bool _eq(Object? a, String b) =>
-      a is String && a.trim().toLowerCase() == b.trim().toLowerCase();
+  static bool _eq(Object? a, String b) => a is String && _norm(a) == _norm(b);
+
+  /// Sans casse ni espaces de bord, `//` entouré d'un espace : `Fire//Ice`
+  /// est `Fire // Ice`.
+  static String _norm(String s) =>
+      s.trim().toLowerCase().replaceAll(RegExp(r'\s*//\s*'), ' // ');
 }

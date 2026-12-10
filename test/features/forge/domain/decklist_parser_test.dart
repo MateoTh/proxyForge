@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:proxyforge/features/forge/domain/decklist_parser.dart';
+import 'package:proxyforge/features/forge/domain/models/card_language.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/decklist_parse_result.dart';
 
@@ -82,6 +83,49 @@ void main() {
         UnrecognizedLine(lineNumber: 3, raw: 'Sideboard'),
         UnrecognizedLine(lineNumber: 4, raw: 'hello world'),
       ]);
+    });
+
+    test('No quantity means one copy (bug 2026-12-10)', () {
+      final result = parser.parse(
+        'Sol Ring\n'
+        'Lightning Bolt (2ED) 162\n'
+        "Agadeem's Awakening // Agadeem, the Undercrypt\n"
+        'Treasure (TAFR) 15 // Soldier (TMKC) 3\n'
+        'Arcane Signet [Ramp] [fr]\n'
+        '2 Island',
+      );
+
+      expect(result.unrecognized, isEmpty);
+      expect(result.entries.map((e) => (e.qty, e.name, e.setCode, e.number)), [
+        (1, 'Sol Ring', null, null),
+        (1, 'Lightning Bolt', '2ed', '162'),
+        (1, "Agadeem's Awakening // Agadeem, the Undercrypt", null, null),
+        (1, 'Treasure', 'tafr', '15'),
+        (1, 'Arcane Signet', null, null),
+        (2, 'Island', null, null),
+      ]);
+      expect(result.entries[3].back?.name, 'Soldier');
+      expect(result.entries[4].lang, CardLanguage.fr);
+    });
+
+    test('Without a quantity, headers and free text stay unrecognized', () {
+      final lines = [
+        'Deck',
+        'Sideboard',
+        'SIDEBOARD:',
+        'Commander',
+        'Creatures (20)',
+        'Total Cards: 60',
+        'About',
+        'Name Mon deck',
+        'SB: 1 Deadly Dispute',
+        'bonjour',
+      ];
+
+      final result = parser.parse(lines.join('\n'));
+
+      expect(result.entries, isEmpty);
+      expect(result.unrecognized.map((u) => u.raw), lines);
     });
 
     test('AC-4 - Zero quantity is rejected', () {

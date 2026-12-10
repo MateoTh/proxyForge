@@ -149,14 +149,19 @@ String rewriteCardLines(
     for (var i = 0; i < groups.length; i++) {
       final g = groups[i];
       final target = parser.printingSuffix(g.set, g.number);
-      final rewritten = _rewriteLine(
-        line,
-        entry.key,
-        target,
-        parser,
-        design: g.design,
-        lang: g.lang,
-      ).replaceFirstMapped(RegExp(r'^(\s*)\d+'), (q) => '${q[1]}${g.qty}');
+      final rewritten =
+          _rewriteLine(
+            line,
+            entry.key,
+            target,
+            parser,
+            design: g.design,
+            lang: g.lang,
+          ).replaceFirstMapped(
+            // Sans quantité écrite (1 par défaut), elle est ajoutée.
+            RegExp(r'^(\s*)(\d+|(?=\S))'),
+            (q) => q[2]!.isEmpty ? '${q[1]}${g.qty} ' : '${q[1]}${g.qty}',
+          );
       out
         ..write(rewritten)
         ..write(

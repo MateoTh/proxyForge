@@ -79,6 +79,29 @@ void main() {
     ]);
   });
 
+  test('A double-faced name is sent as its front face, which Scryfall '
+      'finds (the full name is not_found, bug 2026-12-10)', () async {
+    http.Request? seen;
+    final client = MockClient((request) async {
+      seen = request;
+      return okJson('{"object":"list","not_found":[],"data":[]}');
+    });
+
+    await gateway(client).collection(const [
+      NameIdentifier(name: 'Delver of Secrets // Insectile Aberration'),
+      NameIdentifier(name: 'Fire//Ice'),
+      NameIdentifier(name: 'Sol Ring'),
+    ]);
+
+    expect(jsonDecode(seen!.body), {
+      'identifiers': [
+        {'name': 'Delver of Secrets'},
+        {'name': 'Fire'},
+        {'name': 'Sol Ring'},
+      ],
+    });
+  });
+
   test('FT-020 AC-3 - IdIdentifier is encoded and decoded', () async {
     http.Request? seen;
     final client = MockClient((request) async {

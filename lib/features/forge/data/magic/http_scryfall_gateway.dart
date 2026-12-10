@@ -229,9 +229,18 @@ class HttpScryfallGateway
       'set': set,
       'collector_number': number,
     },
-    NameIdentifier(:final name) => {'name': name},
+    // `/cards/collection` ne trouve pas une carte double face sous son nom
+    // complet (`Fire // Ice`, `Delver of Secrets // Insectile Aberration`) :
+    // seulement sous celui du recto. La réponse porte le nom complet.
+    NameIdentifier(:final name) => {'name': frontFaceName(name)},
     IdIdentifier(:final id) => {'id': id},
   };
+
+  /// Le nom du recto : ce qui précède le premier `//`.
+  static String frontFaceName(String name) {
+    final i = name.indexOf('//');
+    return i <= 0 ? name : name.substring(0, i).trim();
+  }
 
   static CardIdentifier? _decodeIdentifier(Object? raw) {
     if (raw is! Map) return null;

@@ -14,9 +14,10 @@ class DecklistParser implements DeckParser {
   const DecklistParser();
 
   /// `1 Adrix et Nev, jumemages (C21) 336` / `4x Lightning Bolt (2ED) 162`.
-  /// Groupes : 1 quantité, 2 nom, 3 extension, 4 numéro.
+  /// Groupes : 1 quantité (absente : 1 exemplaire), 2 nom, 3 extension,
+  /// 4 numéro.
   static final RegExp fullLine = RegExp(
-    r'^\s*(\d+)\s*x?\s+(.+?)\s+\((\w{2,6})\)\s+([\p{L}\p{N}_\u2605\u2020-]+)\s*$',
+    r'^\s*(?:(\d+)\s*x?\s+)?(.+?)\s+\((\w{2,6})\)\s+([\p{L}\p{N}_\u2605\u2020-]+)\s*$',
     unicode: true,
   );
 
@@ -27,7 +28,7 @@ class DecklistParser implements DeckParser {
   /// contient `//` (`Wicked // Cursed`). Les suffixes du dos sont en fin de
   /// ligne, retirés avant.
   static final RegExp pairLine = RegExp(
-    r'^\s*(\d+)\s*x?\s+(.+?)\s+\((\w{2,6})\)\s+([\p{L}\p{N}_\u2605\u2020-]+)'
+    r'^\s*(?:(\d+)\s*x?\s+)?(.+?)\s+\((\w{2,6})\)\s+([\p{L}\p{N}_\u2605\u2020-]+)'
     r'((?:\s*(?:\[[^\]]*\]|\*[A-Za-z]\*))*)'
     r'\s*//\s*(.+?)\s+\((\w{2,6})\)\s+([\p{L}\p{N}_\u2605\u2020-]+)\s*$',
     unicode: true,
@@ -78,7 +79,36 @@ class DecklistParser implements DeckParser {
       line.replaceFirst(trailingTags, '').trim();
 
   /// `1 Nom` sans extension ni numéro.
-  static final RegExp _simple = RegExp(r'^\s*(\d+)\s*x?\s+(.+?)\s*$');
+  static final RegExp _simple = RegExp(r'^\s*(?:(\d+)\s*x?\s+)?(.+?)\s*$');
+
+  /// Une ligne sans quantité qui n'est pas une carte : en-tête de section
+  /// d'un export (`Deck`, `Sideboard`, `Commander`, `SIDEBOARD:`,
+  /// `Creatures (20)`, `Total Cards: 60`, `About`, `Name Mon deck` d'Arena,
+  /// `SB: 1 Deadly Dispute` de MTGO).
+  static final RegExp _sectionHeader = RegExp(
+    r'^(about|name\s.*|deck|decklist|main|main\s*deck|mainboard|sideboard|'
+    r'side|commanders?|companions?|maybeboard|considering|tokens?|jetons?|'
+    r'réserve|reserve|lands?|creatures?|instants?|sorcer(y|ies)|artifacts?|'
+    r'enchantments?|planeswalkers?|battles?|spells?|other)$'
+    r'|:\s*\(?\d*\)?$'
+    r'|^\w+:\s*\d'
+    r'|\(\d+\)$',
+    caseSensitive: false,
+  );
+
+  /// Un nom de carte commence par une majuscule.
+  static final RegExp _capital = RegExp(r'^\p{Lu}', unicode: true);
+
+  /// Une ligne sans quantité ni `(SET) numéro` est une carte si elle
+  /// commence par une majuscule et n'est pas un en-tête : `Sol Ring` oui,
+  /// `Sideboard` et du texte libre (`bonjour`) non.
+  static bool _looksLikeCard(String name) {
+    final n = name.trim();
+    return _capital.hasMatch(n) && !_sectionHeader.hasMatch(n);
+  }
+
+  /// Quantité d'une ligne : absente, un exemplaire (bug du 2026-12-10).
+  static int _qty(String? raw) => raw == null ? 1 : int.parse(raw);
 
   /// En-tête de la section des jetons (FT-021) : `// Jetons`, `// Tokens`,
   /// casse libre, deux-points tolérés. Toute autre ligne `//` la ferme.
@@ -148,7 +178,7 @@ class DecklistParser implements DeckParser {
     line = stripTags(line);
     final pair = pairLine.firstMatch(line);
     if (pair != null) {
-      final qty = int.parse(pair.group(1)!);
+      final qty = _qty(pair.group(1));
       if (qty == 0) return null;
       // FT-113 : un design par moitié — celui du recto avant le `//`, celui
       // du dos en fin de ligne.
@@ -170,7 +200,7 @@ class DecklistParser implements DeckParser {
 
     final full = fullLine.firstMatch(line);
     if (full != null) {
-      final qty = int.parse(full.group(1)!);
+      final qty = _qty(full.group(1));
       if (qty == 0) return null;
       return DeckEntry(
         qty: qty,
@@ -185,7 +215,10 @@ class DecklistParser implements DeckParser {
 
     final simple = _simple.firstMatch(line);
     if (simple != null) {
-      final qty = int.parse(simple.group(1)!);
+      if (simple.group(1) == null && !_looksLikeCard(simple.group(2)!)) {
+        return null;
+      }
+      final qty = _qty(simple.group(1));
       if (qty == 0) return null;
       return DeckEntry(
         qty: qty,
