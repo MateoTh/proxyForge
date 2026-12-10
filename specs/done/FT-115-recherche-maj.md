@@ -1,7 +1,7 @@
 ---
 id: FT-115
 title: "Desktop Windows : recherche de mise à jour"
-status: approved
+status: done
 priority: high
 assigned_to: "Matéo"
 assigned_agent: "Claude"
@@ -10,9 +10,9 @@ evolves: "FT-110"
 created: 2026-12-10
 updated: 2026-12-10
 started: 2026-12-10
-completed:
+completed: 2026-12-10
 sdd_pipeline: proxyforge-sdd
-phase: P6
+phase: P7
 ---
 
 # FT-115 — Desktop Windows : recherche de mise à jour
@@ -171,7 +171,7 @@ Lien : `https://github.com/MateoTh/proxyForge/releases/latest/download/proxyforg
       l'option d'essai) ; sur macOS, aucune requête et aucun bandeau.
 - [x] AC-9 Démarrage : `runApp` n'attend pas la recherche ; une source qui
       ne répond jamais ne bloque rien.
-- [ ] AC-10 Essai réel : app construite en version `0.1.0` avec l'option
+- [x] AC-10 Essai réel : app construite en version `0.1.0` avec l'option
       d'essai, bandeau « proxyforge 0.1.2 est disponible » (ou la dernière
       Release du jour), clic qui ouvre le lien, croix qui tient au
       relancement. Capture dans `refs/recherche-maj/qa/`.
@@ -389,8 +389,8 @@ Feature: Bandeau de mise à jour
 - [x] `dart format` (fichiers du chantier)
 - [x] `flutter analyze` : 158 points, aucune erreur ni avertissement ; les fichiers FT-115 n'ont que l'info `material.dart` déprécié, présente dans tout le dépôt
 - [x] `flutter test` : 1974 verts, 1 rouge (`process_upscale_runner_test.dart: AC-7 - Kill`, déjà rouge sur `main`) ; `test/features/update` : 78 verts
-- [ ] Design : interprétation `InlineNotice` validée par Matéo (captures ci-dessous)
-- [x] QA exécutée par l'agent (verdict de Matéo en attente)
+- [x] Design : interprétation `InlineNotice` validée par Matéo sur l'app 0.1.0 (après le correctif des pastilles macOS)
+- [x] QA exécutée ; verdict GO de Matéo le 2026-12-10
 
 ### Preuves
 
@@ -423,7 +423,8 @@ par Matéo, sans toucher l'accueil pendant FT-114.
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-12-10 | NO GO (Matéo) | Sous macOS, le message passait sous les pastilles de la fenêtre | 2a140ca |
+| 2026-12-10 | **GO** (Matéo, « GO, clôture ») | — ; la croix a tenu au relancement de l'app réelle (`update.json` = `{"dismissed":"0.1.2"}`) | e90cdb6 |
 
 ## Hors scope
 
@@ -433,4 +434,4 @@ recherche ; notes de version ; macOS ; fusion, push, tag et mise en ligne
 
 ## Artefacts temporaires
 
-- `refs/recherche-maj/qa/` : captures de l'essai réel.
+- `refs/recherche-maj/qa/` : captures du bandeau, **gardées** — elles tiennent lieu de référence visuelle (pas de maquette).
