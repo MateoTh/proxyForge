@@ -13,6 +13,7 @@ import 'package:proxyforge/features/forge/presentation/formats.dart';
 import 'package:proxyforge/features/forge/presentation/game_copy.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_theme.dart';
 import 'package:proxyforge/features/forge/presentation/web/web_formats.dart';
+import 'package:proxyforge/features/forge/presentation/widgets/forge_buttons.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/game_scope.dart';
 
 import '../../../../support/forge_fakes.dart';
@@ -71,7 +72,7 @@ void main() {
     });
   });
 
-  group('FT-114 AC-6 home', () {
+  group('FT-114 AC-6, AC-7 home', () {
     Future<({ForgeCubit cubit, ThumbLog thumbs})> pumpWeb(
       WidgetTester tester,
     ) async {
@@ -104,6 +105,7 @@ void main() {
               game: cubit.game.id,
               games: cubit.games,
               parser: cubit.game.parser,
+              parsers: cubit.parsers,
               onSelect: cubit.selectGame,
               child: ForgePage(isWeb: true, thumbnailImage: thumbs.call),
             ),
@@ -137,6 +139,60 @@ void main() {
         home.thumbs.urls.where((u) => u.host == 'api.scryfall.com'),
         isEmpty,
       );
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('K5: a Magic list in Pokémon warns, buttons off', (
+      tester,
+    ) async {
+      final home = await pumpWeb(tester);
+      home.cubit.pasteText(
+        '1 Kambal, Profiteering Mayor (OTJ) 211\n4 Lightning Bolt (2ED) 162',
+      );
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(
+        find.text(
+          'Aucune carte reconnue en Pokémon : ces lignes sont au format '
+          'Magic.',
+        ),
+        findsOneWidget,
+      );
+      final forge = tester.widget<ForgePrimaryButton>(
+        find.widgetWithText(ForgePrimaryButton, 'Forger'),
+      );
+      expect(forge.onPressed, isNull);
+
+      await tester.tap(find.text('Revenir à Magic'));
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(home.cubit.game.id, GameId.magic);
+      expect(home.cubit.state.input.text, startsWith('1 Kambal'));
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('K5: « Vider le champ » empties the field', (tester) async {
+      final home = await pumpWeb(tester);
+      home.cubit.pasteText('4 Lightning Bolt (2ED) 162');
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.tap(find.text('Vider le champ'));
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(home.cubit.state.input.text, isNull);
+      expect(home.cubit.game.id, GameId.pokemon);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('K6: a Pokémon list in Magic suggests Pokémon', (tester) async {
+      final home = await pumpWeb(tester);
+      home.cubit.selectGame(GameId.magic);
+      home.cubit.pasteText(pokemonExample);
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(
+        find.text('Cette decklist est au format Pokémon.'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Passer à Pokémon'));
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(home.cubit.game.id, GameId.pokemon);
+      expect(home.cubit.state.input.text, pokemonExample);
       await tester.pumpWidget(const SizedBox());
     });
   });
