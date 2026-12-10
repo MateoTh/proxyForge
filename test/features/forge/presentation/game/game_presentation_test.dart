@@ -123,6 +123,8 @@ void main() {
           ['Lorcana', 'One Piece', 'Yu-Gi-Oh!', 'Riftbound'],
         );
         for (final g in added) {
+          // FT-119 : Riftbound a sa planche d'exemple.
+          if (g == GameId.riftbound) continue;
           expect(gamePresentation(g).showcase, isEmpty, reason: g.name);
         }
       },
