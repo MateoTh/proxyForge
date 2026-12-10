@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'web_formats.dart';
 import '../forge_keys.dart';
 import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
@@ -18,7 +19,12 @@ class WebAppBar extends StatelessWidget {
     required this.padX,
     required this.onSettings,
     this.padLeft,
+    this.onWindowsDownload,
   });
+
+  /// FT-110 : « Version Windows » (web large seulement) ; `null` : absent.
+  /// Toujours actif, même pendant un run.
+  final VoidCallback? onWindowsDownload;
 
   /// FT-107 : marge gauche propre (macOS : 80, place des pastilles).
   final double? padLeft;
@@ -55,6 +61,21 @@ class WebAppBar extends StatelessWidget {
             ).copyWith(letterSpacing: -0.01 * ForgeSize.title),
           ),
           const Spacer(),
+          if (onWindowsDownload case final open?) ...[
+            Tooltip(
+              message: windowsDownloadTooltip,
+              child: ColoredBox(
+                color: c.bg,
+                child: ForgeSecondaryButton.flat(
+                  key: ForgeKeys.webWindowsDownload,
+                  label: windowsDownloadLabel,
+                  icon: ForgeIcons.download,
+                  onPressed: open,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+          ],
           ColoredBox(
             color: c.bg,
             child: ForgeSecondaryButton.flat(

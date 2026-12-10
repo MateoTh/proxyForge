@@ -41,9 +41,11 @@ Construire pour Windows **sans PC Windows** : le workflow GitHub Actions
 - Lancement manuel (Actions → « Windows release » → Run workflow) → artefact
   `proxyforge-windows` à télécharger.
 - Tag `v<version>` (= `version` de `pubspec.yaml`, sans `+N`) poussé →
-  pré-version GitHub avec `proxyforge-<version>-windows-setup.exe` (installeur
-  par utilisateur, sans admin) et `proxyforge-<version>-windows.zip` (portable,
-  à extraire avant de lancer).
+  version GitHub (marquée « latest ») avec `proxyforge-<version>-windows-setup.exe`
+  (installeur par utilisateur, sans admin), `proxyforge-<version>-windows.zip`
+  (portable, à extraire avant de lancer) et `proxyforge-windows-setup.exe`
+  (le même installeur sous un nom fixe : le bouton « Version Windows » du web
+  pointe sur `releases/latest/download/proxyforge-windows-setup.exe`, FT-110).
 
 Sur une machine Windows (VS « Développement Desktop en C++ » + Flutter) :
 `bash tool/fetch_engine.sh` puis `pwsh tool/package_windows.ps1` → mêmes

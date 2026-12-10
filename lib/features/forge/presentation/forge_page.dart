@@ -43,7 +43,11 @@ class ForgePage extends StatefulWidget {
     super.key,
     this.thumbnailImage = _networkThumbnail,
     this.isWeb = kIsWeb,
+    this.onWindowsDownload,
   });
+
+  /// FT-110 : ouvre le lien de la version Windows (web seulement).
+  final VoidCallback? onWindowsDownload;
 
   /// Vignettes de l'Aperçu (CDN Scryfall) ; injectable pour les tests.
   final ThumbnailImage thumbnailImage;
@@ -236,6 +240,9 @@ class _ForgePageState extends State<ForgePage> {
                               ? WebAppBar.macPadLeft
                               : null,
                           onSettings: _webSettings(state, cubit),
+                          onWindowsDownload: widget.isWeb
+                              ? widget.onWindowsDownload
+                              : null,
                         ),
                         Expanded(
                           child: Stack(

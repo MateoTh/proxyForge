@@ -13,6 +13,9 @@ abstract interface class BrowserFiles {
   /// Ouvre [bytes] dans un nouvel onglet ; `false` si le navigateur bloque
   /// la fenêtre.
   bool openInTab(Uint8List bytes, String mime);
+
+  /// FT-110 : ouvre [url] dans un nouvel onglet ; `false` si bloqué.
+  bool openUrl(String url);
 }
 
 /// Ce que la racine web demande au navigateur (EN-005 AC-6).

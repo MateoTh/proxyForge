@@ -208,4 +208,7 @@ class BlobBrowserFiles implements BrowserFiles {
   @override
   bool openInTab(Uint8List bytes, String mime) =>
       _windowOpen(_url(bytes, mime), '_blank') != null;
+
+  @override
+  bool openUrl(String url) => _windowOpen(url, '_blank') != null;
 }

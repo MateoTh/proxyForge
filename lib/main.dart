@@ -30,9 +30,15 @@ Future<void> main() async {
   // virtuels (sans upscale ; sorties téléchargées), quelle que soit la
   // plateforme du visiteur ; FT-086 : les écrans mobiles en fenêtre étroite.
   if (root == AppRoot.web) {
-    final web = await buildWebForgeCubit(browser: createBrowserBindings());
+    final browser = createBrowserBindings();
+    final web = await buildWebForgeCubit(browser: browser);
     unawaited(web.cubit.start());
-    runApp(ProxyforgeApp(cubit: web.cubit, home: webHome(web.files)));
+    runApp(
+      ProxyforgeApp(
+        cubit: web.cubit,
+        home: webHome(web.files, openUrl: browser.files.openUrl),
+      ),
+    );
     return;
   }
   // EN-001 : iOS / Android montent la racine mobile (sans upscale, PDF seul,

@@ -224,3 +224,13 @@ const String webOnWebNote =
     'Pas d’upscale ni de dossier de sortie : les cartes sont imprimées en '
     '745 × 1040 et le PDF se télécharge. L’upscale ×2 à ×4 se fait sur '
     'proxyforge Desktop.';
+
+// --- FT-110 : lien de la version Windows ----------------------------------
+
+/// Dernier installeur Windows publié (version normale, nom fixe).
+const String windowsDownloadUrl =
+    'https://github.com/MateoTh/proxyForge/releases/latest/download/'
+    'proxyforge-windows-setup.exe';
+const String windowsDownloadLabel = 'Version Windows';
+const String windowsDownloadTooltip =
+    'Télécharger proxyforge pour Windows — upscale ×2 à ×4';

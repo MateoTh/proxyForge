@@ -3,7 +3,8 @@
 # - Lancement manuel (onglet Actions → « Windows release » → Run workflow) :
 #   artefact « proxyforge-windows » (.zip portable + installeur) à télécharger.
 # - Tag « v<version> » (= version de pubspec.yaml) : en plus, Release GitHub
-#   (pré-version) avec les deux fichiers, lien à envoyer tel quel.
+#   (version normale, marquée « latest », FT-110) avec les deux fichiers et
+#   l'installeur sous un nom fixe, cible du lien « Version Windows » du web.
 #
 # Non signé (bêta) : SmartScreen avertira au lancement (Phase 3.2).
 name: Windows release
@@ -109,7 +110,7 @@ jobs:
           name: proxyforge-windows
           path: dist
 
-      - name: Publier la pré-version
+      - name: Publier la version
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -117,6 +118,7 @@ jobs:
           **Windows (bêta, non signée)**
 
           - `…-windows-setup.exe` : installeur (sans droits admin), le plus simple.
+          - `proxyforge-windows-setup.exe` : le même installeur, sous un nom fixe (lien stable de la version web).
           - `…-windows.zip` : version portable — **extraire le dossier** avant de lancer `proxyforge.exe`.
 
           Au premier lancement, Windows affiche « Windows a protégé votre ordinateur » :
@@ -124,8 +126,11 @@ jobs:
 
           L'upscale utilise Vulkan : pilotes graphiques à jour recommandés.
           NOTES
+          # FT-110 : nom fixe pour le lien du web
+          # (releases/latest/download/proxyforge-windows-setup.exe).
+          cp dist/*-windows-setup.exe dist/proxyforge-windows-setup.exe
           gh release create "$GITHUB_REF_NAME" dist/* \
             --repo "$GITHUB_REPOSITORY" \
             --title "proxyforge $GITHUB_REF_NAME" \
             --notes-file notes.md \
-            --prerelease
+            --latest
