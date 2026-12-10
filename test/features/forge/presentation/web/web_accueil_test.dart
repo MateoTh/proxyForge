@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:proxyforge/features/forge/domain/models/resolved_card.dart';
+import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
 import 'package:proxyforge/features/forge/presentation/forge_keys.dart';
@@ -15,6 +18,7 @@ import 'package:proxyforge/features/forge/presentation/web/web_formats.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/forge_buttons.dart';
 
 import '../../../../support/forge_fakes.dart';
+import '../../../../support/images.dart';
 import '../../../../support/web_home_support.dart';
 
 /// FT-105 : accueils web recomposés (maquette page 7, W1 à W4 et W8).
@@ -25,6 +29,8 @@ void main() {
     WidgetTester tester, {
     Size size = const Size(1280, 800),
     String? text,
+    ForgeHarness? harness,
+    ImageProvider Function(Uri url)? images,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -32,7 +38,7 @@ void main() {
     tester.platformDispatcher.accessibilityFeaturesTestValue =
         const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
-    final cubit = ForgeHarness().build();
+    final cubit = (harness ?? ForgeHarness()).build();
     addTearDown(cubit.close);
     await cubit.start();
     cubit.setPaper(PaperSize.a4);
@@ -42,7 +48,15 @@ void main() {
         theme: forgeTheme(Brightness.light),
         home: BlocProvider<ForgeCubit>.value(
           value: cubit,
-          child: ForgePage(isWeb: true, thumbnailImage: thumbs.call),
+          child: ForgePage(
+            isWeb: true,
+            thumbnailImage: images == null
+                ? thumbs.call
+                : (url) {
+                    thumbs.urls.add(url);
+                    return images(url);
+                  },
+          ),
         ),
       ),
     );
@@ -386,6 +400,115 @@ void main() {
       expect(api(home.thumbs), hasLength(2));
       await tester.pump(const Duration(milliseconds: 120));
       expect(api(home.thumbs), hasLength(3));
+    });
+  });
+
+  // Retour de Matéo (2026-12-10) : une ligne sans extension montre la
+  // première impression, comme l'Aperçu ; une extension qui ne donne rien
+  // aussi.
+  group('FT-105 AC-4b — première impression sans extension', () {
+    final forest = Uri.parse('https://cards.scryfall.io/normal/forest.jpg');
+    final solRing = Uri.parse('https://cards.scryfall.io/normal/sol-ring.jpg');
+
+    ForgeHarness resolving() {
+      final h = ForgeHarness();
+      when(
+        () => h.resolver.resolve(any(), onProgress: any(named: 'onProgress')),
+      ).thenAnswer((i) async {
+        final entries = i.positionalArguments.first as List<DeckEntry>;
+        final urls = {'Forest': forest, 'Sol Ring': solRing};
+        return ResolveResult(
+          resolved: {
+            for (final e in entries)
+              if (urls[e.name] case final url?)
+                e.key: ResolvedCard(
+                  key: e.key,
+                  name: e.name,
+                  faces: const [],
+                  thumbnailUrl: url,
+                ),
+          },
+          notFound: const [],
+        );
+      });
+      return h;
+    }
+
+    List<List<DeckEntry>> calls(ForgeHarness h) => [
+      for (final c in verify(
+        () => h.resolver.resolve(
+          captureAny(),
+          onProgress: any(named: 'onProgress'),
+        ),
+      ).captured)
+        c as List<DeckEntry>,
+    ];
+
+    testWidgets('AC-4b - A line without set shows its first printing', (
+      tester,
+    ) async {
+      final h = resolving();
+      final home = await pumpWide(
+        tester,
+        harness: h,
+        text: '1 Sol Ring (C21) 263\n2 Forest',
+      );
+      await tester.pump(const Duration(seconds: 1));
+
+      final asked = calls(h);
+      expect(asked, hasLength(1));
+      expect([for (final e in asked.single) e.name], ['Forest']);
+      expect(asked.single.single.setCode, isNull);
+      expect(home.thumbs.urls.where((u) => u == forest), isNotEmpty);
+      expect(
+        tester
+            .widgetList<Image>(
+              find.descendant(
+                of: find.byKey(ForgeKeys.webSheetCell(2)),
+                matching: find.byType(Image),
+              ),
+            )
+            .single
+            .image,
+        isA<ResizeImage>().having(
+          (r) => r.imageProvider,
+          'image',
+          isA<MemoryImage>(),
+        ),
+      );
+    });
+
+    testWidgets('AC-4b - A set that gives nothing falls back to it', (
+      tester,
+    ) async {
+      final h = resolving();
+      final home = await pumpWide(
+        tester,
+        harness: h,
+        text: '1 Sol Ring (C2) 26',
+        images: (url) => url.host == 'api.scryfall.com'
+            ? const FailingImage()
+            : MemoryImage(kTransparentImage),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+
+      final asked = calls(h);
+      expect(asked, hasLength(1));
+      expect([for (final e in asked.single) e.name], ['Sol Ring']);
+      expect(asked.single.single.setCode, isNull);
+      expect(home.thumbs.urls.where((u) => u == solRing), isNotEmpty);
+    });
+
+    testWidgets('AC-4b - Nothing to ask for the example or a full decklist', (
+      tester,
+    ) async {
+      final h = resolving();
+      await pumpWide(tester, harness: h, text: '1 Sol Ring (C21) 263');
+      await tester.pump(const Duration(seconds: 1));
+      verifyNever(
+        () => h.resolver.resolve(any(), onProgress: any(named: 'onProgress')),
+      );
     });
   });
 
