@@ -8,13 +8,15 @@ import '../theme/forge_colors.dart';
 import 'inline_notice.dart';
 
 /// FT-092, FT-107 : message sous la carte decklist de l'accueil desktop. Un
-/// seul à la fois : lignes non reconnues, puis moteur indisponible. « Aucune
+/// seul à la fois : lignes non reconnues, puis upscale désactivé (« Ne pas
+/// upscaler » coché, avec « Réactiver »), puis moteur indisponible. « Aucune
 /// carte reconnue » est sur la ligne d'état de la carte.
 Widget? desktopDecklistNotice({
   required ForgeColors colors,
   required ForgeState state,
   required DecklistDraft draft,
   required VoidCallback onContinueWithoutUpscale,
+  required VoidCallback onReactivateUpscale,
 }) {
   final c = colors;
   if (draft.noCardRecognized) return null;
@@ -27,7 +29,16 @@ Widget? desktopDecklistNotice({
       detail: lines.detail,
     );
   }
-  if (state.engine is EngineUnavailable && !state.settings.skipUpscale) {
+  if (state.settings.skipUpscale) {
+    return InlineNotice(
+      key: ForgeKeys.upscaleOffNotice,
+      color: c.wa,
+      lead: upscaleOffLabel,
+      action: reactivateUpscaleLabel,
+      onAction: onReactivateUpscale,
+    );
+  }
+  if (state.engine is EngineUnavailable) {
     return InlineNotice(
       key: ForgeKeys.engineNotice,
       color: c.wa,

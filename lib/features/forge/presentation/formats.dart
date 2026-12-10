@@ -159,6 +159,11 @@ const String bundledEnginePath = 'Intégré à l’application';
 const String engineUnavailableLabel = 'Moteur d’upscale indisponible';
 const String continueWithoutUpscaleLabel = 'Continuer sans upscale';
 
+/// FT-107 (retour de Matéo) : « Ne pas upscaler » coché, dit sur l'accueil
+/// desktop.
+const String upscaleOffLabel = 'Upscale désactivé';
+const String reactivateUpscaleLabel = 'Réactiver';
+
 /// FT-043 : réglage persistant, indépendant du statut du moteur ci-dessus.
 const String skipUpscaleLabel = 'Ne pas upscaler';
 const String skipUpscaleHelp =

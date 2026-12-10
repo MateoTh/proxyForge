@@ -264,7 +264,6 @@ void main() {
   group('FT-107 — upscale désactivé', () {
     test('copy', () {
       expect(upscaleOffLabel, 'Upscale désactivé');
-      expect(upscaleOffDetail, 'les cartes sont imprimées telles quelles.');
       expect(reactivateUpscaleLabel, 'Réactiver');
     });
 

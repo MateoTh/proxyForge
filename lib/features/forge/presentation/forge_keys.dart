@@ -47,6 +47,7 @@ abstract final class ForgeKeys {
   static const scaleSegmented = Key('forge.scaleSegmented');
   static const decklistNotice = Key('forge.repos.decklistNotice');
   static const engineNotice = Key('forge.repos.engineNotice');
+  static const upscaleOffNotice = Key('forge.repos.upscaleOffNotice');
   static const sheet = Key('forge.sheet');
   static const sheetLabel = Key('forge.sheet.label');
   static const sheetLegend = Key('forge.sheet.legend');

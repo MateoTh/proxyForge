@@ -173,6 +173,11 @@ final _collee = _web().copyWith(
   ),
 );
 
+final _sansUpscale = _web().copyWith(
+  settings: _web().settings.copyWith(skipUpscale: true),
+  input: const PastedDecklist(''),
+);
+
 final _erreur = _web().copyWith(
   phase: ForgePhase.failed,
   input: const PastedDecklist(
@@ -229,6 +234,7 @@ void main() {
   final cases = <(String, ForgeState)>[
     ('accueil-vide', _vide),
     ('accueil-collee', _collee),
+    ('accueil-sans-upscale', _sansUpscale),
     ('erreur', _erreur),
     ('en-cours', _w5),
     ('termine', _w6),

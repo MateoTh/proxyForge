@@ -152,6 +152,7 @@ class _ForgePageState extends State<ForgePage> {
       state: state,
       draft: decklistDraft(state.input.text ?? ''),
       onContinueWithoutUpscale: cubit.continueWithoutUpscale,
+      onReactivateUpscale: () => cubit.setSkipUpscale(false),
     );
   }
 
