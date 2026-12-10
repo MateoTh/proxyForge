@@ -1,7 +1,7 @@
 ---
 id: EN-006
 title: "Socle multi-jeux — Magic derrière une notion de « jeu », sans changement visible, pour accueillir Pokémon (FT-112)"
-status: approved
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -9,9 +9,9 @@ depends_on: [EN-005]
 created: 2026-12-10
 updated: 2026-12-10
 started: 2026-12-10
-completed:
+completed: 2026-12-10
 sdd_pipeline: proxyforge-sdd
-phase: P6
+phase: P7
 ---
 
 # EN-006 : Socle multi-jeux
@@ -179,7 +179,7 @@ Chaque étape laisse la suite verte et fait l'objet d'un commit :
 | 2 | Test d'architecture sur les imports | `flutter test test/architecture/` |
 | 4 | Un design enregistré avant EN-006 (fixture) se recharge | test `design_codec` |
 | 5, 6, 7, 10 | Suite existante verte, sans test affaibli | `flutter analyze`, `flutter test` (collés) |
-| 8 | L'app se lance et forge une decklist Magic sur macOS et sur le web | captures dans `refs/multi-jeux/` |
+| 8 | L'app se lance et forge une decklist Magic sur macOS et sur le web | web : captures (purgées en P7) ; macOS : essai de Matéo |
 
 ## Journal de pivot
 
@@ -193,6 +193,7 @@ Chaque étape laisse la suite verte et fait l'objet d'un commit :
 | 2026-12-10 | P5 AC-6 : `SourceUnreachable` porte `source` et `host` (par défaut Scryfall et api.scryfall.com, donc les tests ne changent que par le renommage). `Game` gagne `sourceHost`, et le test du jeu factice attend `host: 'api.fakedex.test'`. Seuls le titre et le corps de l'erreur réseau suivent le jeu. Les autres textes qui citent Scryfall ou Magic (« Résolution Scryfall », « Revenir à Scryfall », « Introuvables sur Scryfall », mentions légales du web, exemple de ligne dans « Aucune carte reconnue ») restent ceux de Magic : leur version par jeu viendra du contrat UI de FT-112 (design-freeze). | AC-6 |
 | 2026-12-10 | P5 AC-1 : la zone d'illustration et la couleur du fond perdu ne sont pas des champs de `Game`. Elles arrivent avec chaque carte résolue (`ResolvedCard.illustration`, `borderColor`), remplies ou non par le résolveur du jeu. | AC-1 |
 | 2026-12-10 | P5 AC-2, 7, 8 : l'orchestrateur reçoit `game` à la place de `resolver`, `tokenResolver`, `localizer`, `parser`, `detector` et `printPlanner` (planche construite au format du jeu). Le cubit reçoit `game` à la place de `cardResolver`, `printingsGateway`, `tokenResolver`, `languageLocalizer` et `detector`, et les images Gatherer de l'Aperçu viennent de `game.scans`. Les trois racines construisent Magic par `GameCatalog` et `magicGame`. Le format est donné aux widgets par `CardFormatScope`, au-dessus du navigateur (`MaterialApp.builder`). Le répertoire du cache reste unique : les clés d'un autre jeu sont préfixées (`fakedex_…`), celles de Magic ne changent pas. **Écart à AC-10 :** 7 fichiers de test changent aussi par leur construction. Leurs arguments de jeu sont regroupés dans `game: testGame(...)` (`test/support/game_fakes.dart`), sans toucher aux assertions. Le test du jeu factice vérifie le préfixe de la clé, et non le facteur d'upscale (×2 par défaut). | AC-2, 7, 8, 10 |
+| 2026-12-10 | P7 : clôture validée par Matéo. Les captures de QA sont purgées. `refs/multi-jeux/CADRAGE-POKEMON.md` est gardé : c'est l'entrée de FT-112. | P7 |
 | 2026-12-10 | `FT-083-build-windows.md` reste dans `specs/active/`. Il n'est pas clos : il attend l'essai réel sous Windows (AC-3, Phase 2.3) et vit sur sa propre branche. Exception admise à la règle « une seule spec active » : les deux chantiers ne touchent pas les mêmes fichiers. | P0 |
 
 ## Validation finale
@@ -205,7 +206,8 @@ Chaque étape laisse la suite verte et fait l'objet d'un commit :
 
 | Date | Verdict | Notes |
 |------|---------|-------|
-| 2026-12-10 | **En attente de validation** | Preuves : analyse identique à `main` ; suite `+1797 -1` (Kill, déjà en échec avant) ; `flutter build web` OK. **Web, en vrai** (`build/web` servi en local, Scryfall réel) : l'exemple de l'accueil ouvre l'Aperçu (8 lignes, 25 cartes, 3 jetons détectés), puis « Forger » donne 4 planches, 27 cartes, un PDF de 4 Mo, sans erreur en console ; captures dans `refs/multi-jeux/qa/`. **macOS** : `flutter build macos --debug` OK, l'app démarre et tourne sans erreur (Impeller, VM Dart). Le parcours dans la fenêtre n'a pas été fait (pas d'outil pour la piloter). Reste à faire par Matéo : forger une decklist dans l'app macOS (upscale et mélange compris), et vérifier qu'un design perso enregistré avant EN-006 se recharge. |
+| 2026-12-10 | **En attente de validation** | Preuves : analyse identique à `main` ; suite `+1797 -1` (Kill, déjà en échec avant) ; `flutter build web` OK. **Web, en vrai** (`build/web` servi en local, Scryfall réel) : l'exemple de l'accueil ouvre l'Aperçu (8 lignes, 25 cartes, 3 jetons détectés), puis « Forger » donne 4 planches, 27 cartes, un PDF de 4 Mo, sans erreur en console ; captures dans `refs/multi-jeux/qa/` (purgées à la clôture P7, voir l'historique git avant la clôture). **macOS** : `flutter build macos --debug` OK, l'app démarre et tourne sans erreur (Impeller, VM Dart). Le parcours dans la fenêtre n'a pas été fait (pas d'outil pour la piloter). Reste à faire par Matéo : forger une decklist dans l'app macOS (upscale et mélange compris), et vérifier qu'un design perso enregistré avant EN-006 se recharge. |
+| 2026-12-10 | **GO** | Essai de Matéo dans l'app macOS (`flutter run -d macos` depuis le worktree) : « c'est bon tout marche ». La forge Magic avec upscale, Mes designs et une carte en français se comportent comme avant. Clôture demandée par Matéo. |
 
 ## Hors scope
 
