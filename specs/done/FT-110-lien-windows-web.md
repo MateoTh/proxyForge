@@ -1,7 +1,7 @@
 ---
 id: FT-110
 title: "Web : lien de téléchargement de la version Windows"
-status: in_progress
+status: done
 priority: medium
 assigned_to: "Matéo"
 assigned_agent: "Claude"
@@ -10,8 +10,8 @@ evolves: "FT-083, FT-089"
 created: 2026-12-10
 updated: 2026-12-10
 started: 2026-12-10
+completed: 2026-12-10
 sdd_pipeline: proxyforge-sdd
-phase: P6
 ---
 
 # FT-110 — Web : lien de téléchargement de la version Windows
@@ -142,7 +142,7 @@ Le lien ne mène à l'installeur qu'une fois qu'une version normale avec
 Tant que ce n'est pas fait, le lien mène à la liste des versions, pas à
 l'installeur.
 
-## Arbitrages de l'agent (à valider par Matéo)
+## Arbitrages de l'agent (validés par Matéo le 2026-12-10, « Oui, clôture et fusionne »)
 
 1. **Libellé « Version Windows »**, plus court que « Télécharger pour
    Windows » ; l'info-bulle complète.
