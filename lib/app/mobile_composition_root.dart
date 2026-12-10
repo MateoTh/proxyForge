@@ -19,7 +19,12 @@ import '../features/forge/data/magic/http_scryfall_gateway.dart';
 import '../features/forge/data/magic/magic_game.dart';
 import '../features/forge/data/pokemon/http_tcgdex_gateway.dart';
 import '../features/forge/data/pokemon/pokemon_game.dart';
+import '../features/forge/data/lorcana/lorcana_game.dart';
+import '../features/forge/data/lorcana/lorcana_index_store.dart';
+import '../features/forge/data/lorcana/lorcanajson_gateway.dart';
+import '../features/forge/data/riftbound/riftbound_game.dart';
 import '../features/forge/data/image_edge_sampler.dart';
+import 'yugioh_wiring.dart';
 import '../features/forge/domain/game/game_catalog.dart';
 import '../features/forge/domain/game/game_id.dart';
 import '../features/forge/data/io_text_writer.dart';
@@ -60,6 +65,9 @@ Future<ForgeCubit> buildMobileForgeCubit() async {
     enforce: (s) => s.copyWith(skipUpscale: true),
   );
   final client = http.Client();
+  // FT-118 : une image de YGOPRODeck n'est téléchargée qu'une fois ; forge,
+  // vignettes et vue grande carte lisent ce magasin.
+  final yugioh = wireYugioh(client: client, cacheRoot: cacheRoot.path);
   final gateway = HttpScryfallGateway(client: client);
   // EN-006 : le jeu forgé. FT-112 : Pokémon est inscrit, l'accueil reste
   // sur Magic jusqu'au sélecteur (FT-114).
@@ -73,12 +81,34 @@ Future<ForgeCubit> buildMobileForgeCubit() async {
       gateway: HttpTcgdexGateway(client: client),
       edges: ImageEdgeSampler(read: (path) => File(path).readAsBytes()),
     ),
+    // FT-116 : Lorcana sur LorcanaJSON (index gardé hors du cache d'images)
+    // et les images de Ravensburger.
+    GameId.lorcana: () => lorcanaGame(
+      gateway: LorcanaJsonGateway(
+        client: client,
+        store: DiskLorcanaIndexStore(
+          Directory(p.join(support.path, 'lorcana')),
+        ),
+      ),
+    ),
+    // FT-119 : Riftbound, sur le catalogue embarqué ; images du CDN de Riot.
+    // Jamais dans une build destinée à un store (PROXYFORGE_STORE).
+    ...riftboundRegistration(
+      storeBuild: proxyforgeStoreBuild,
+      build: () => riftboundGame(
+        catalog: () => loadRiftboundCatalog(rootBundle),
+        edges: ImageEdgeSampler(read: (path) => File(path).readAsBytes()),
+      ),
+    ),
+    // FT-118 : Yu-Gi-Oh! sur YGOPRODeck, images gardées dans son magasin.
+    GameId.yugioh: yugioh.game,
   });
   // FT-114 : Magic au départ ; le jeu enregistré est repris au lancement.
   final game = catalog.of(GameId.magic);
   final imageCache = DiskImageCache(
     directory: Directory(p.join(cacheRoot.path, 'scryfall')),
     client: client,
+    kept: yugioh.store,
   );
   // Jamais alimenté sur mobile ; présent pour honorer le port et pour que
   // « Vider le cache » couvre le même périmètre que desktop.
@@ -109,7 +139,7 @@ Future<ForgeCubit> buildMobileForgeCubit() async {
     engineLocator: const NoEngineLocator(),
     cacheInspector: CompositeCacheInspector(
       path: cacheRoot.path,
-      inspectors: [imageCache, upscaleCache],
+      inspectors: [imageCache, upscaleCache, yugioh.store],
     ),
     fileRevealer: const NoopFileRevealer(),
     decklistPicker: const FilePickerDecklistPicker(),

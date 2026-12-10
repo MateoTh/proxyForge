@@ -12,6 +12,7 @@ import '../../domain/print_languages.dart';
 import '../../domain/models/card_language.dart';
 import '../../domain/models/design.dart';
 import '../../domain/color_correction.dart';
+import '../../domain/game/deck_normalizer.dart';
 import '../../domain/game/deck_parser.dart';
 import '../../domain/game/game.dart';
 import '../../domain/game/game_catalog.dart';
@@ -151,11 +152,16 @@ class ForgeCubit extends Cubit<ForgeState> {
       return;
     }
     if (id == _game.id || !_switchTo(id)) return;
+    // FT-118 : le nouveau jeu lit le texte gardé (un `.ydk` déposé en Magic
+    // est converti en passant à Yu-Gi-Oh!).
+    final text = state.input.text;
+    final read = text == null ? null : _normalized(text);
     emit(
       state.copyWith(
         phase: ForgePhase.idle,
         failure: null,
         preview: null,
+        input: read == text ? null : _inputWithText(state.input, read!),
         settings: state.settings.copyWith(game: id),
       ),
     );
@@ -166,6 +172,12 @@ class ForgeCubit extends Cubit<ForgeState> {
   Future<void> _refreshOfficialBack() async {
     if (state.settings.print.backPreset != BackPreset.classic) return;
     final game = _game.id;
+    // EN-007 : pas de dos Officiel dans ce jeu ; le choix reste, sans image,
+    // et revient avec un jeu qui en a un.
+    if (!BackPreset.classic.availableFor(game)) {
+      _setPrint(state.settings.print.copyWith(backImagePath: null));
+      return;
+    }
     final String path;
     try {
       path = await _backImageStore.materialize(BackPreset.classic, game: game);
@@ -316,7 +328,9 @@ class ForgeCubit extends Cubit<ForgeState> {
         final game = _games?.available.contains(saved.game) ?? false
             ? saved.game
             : _game.id;
-        final path = await _backImageStore.materialize(preset, game: game);
+        final path = preset.availableFor(game)
+            ? await _backImageStore.materialize(preset, game: game)
+            : null;
         saved = saved.copyWith(
           print: saved.print.copyWith(backImagePath: path),
         );
@@ -362,6 +376,7 @@ class ForgeCubit extends Cubit<ForgeState> {
   /// d'erreur restait et « Modifier la decklist » ne faisait que placer le
   /// curseur.
   void pasteText(String text) {
+    text = _normalized(text);
     emit(
       _leavingFailure(
         state.copyWith(
@@ -374,14 +389,24 @@ class ForgeCubit extends Cubit<ForgeState> {
   }
 
   void loadFile({required String name, required String text}) {
+    // FT-118 : un fichier déposé garde son BOM ; il n'est pas du texte.
+    if (text.startsWith('\uFEFF')) text = text.substring(1);
     emit(
       _leavingFailure(
         state.copyWith(
-          input: FileDecklist(name: name, text: text),
+          input: FileDecklist(name: name, text: _normalized(text)),
         ),
       ),
     );
   }
+
+  /// FT-118 : le texte tel que le jeu courant le lit. Un jeu dont le parseur
+  /// est aussi un [DeckNormalizer] convertit ses fichiers de deck (`.ydk`,
+  /// `ydke://`) en lignes ; les autres ne touchent à rien.
+  String _normalized(String text) => switch (_parser) {
+    final DeckNormalizer normalizer => normalizer.normalize(text),
+    _ => text,
+  };
 
   /// « Modifier la decklist » de la carte d'erreur (FIX FT-112) : retour au
   /// Repos. Après « Aucune carte reconnue » (decklist d'un autre jeu,
@@ -747,6 +772,7 @@ class ForgeCubit extends Cubit<ForgeState> {
   /// Dos intégré (FT-030) : l'asset est copié sur disque, le pipeline lit ce
   /// chemin comme une image personnalisée.
   Future<void> chooseBackPreset(BackPreset preset) async {
+    if (!preset.availableFor(_game.id)) return;
     final path = await _backImageStore.materialize(preset, game: _game.id);
     if (isClosed) return;
     _setPrint(

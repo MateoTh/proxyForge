@@ -10,20 +10,37 @@ enum BorderColor {
   gold(0xD4AF37),
 
   /// Bordure jaune des cartes Pokémon d'avant Écarlate et Violet (FT-112).
-  yellow(0xF4D23C);
+  yellow(0xF4D23C),
+
+  /// Gris-bleu du cadre des cartes Yu-Gi-Oh! (FT-118), posé par le jeu ;
+  /// hors de [cardBorders] : [nearest] ne le propose que si on le demande.
+  slate(0x5C617C);
 
   const BorderColor(this.rgb);
 
   /// `0xRRGGBB`.
   final int rgb;
 
-  /// La couleur de la palette la plus proche de [rgb] (`0xRRGGBB`), en
+  /// Les bordures que [nearest] propose par défaut : celles de Magic et de
+  /// Pokémon.
+  static const List<BorderColor> cardBorders = [
+    black,
+    white,
+    silver,
+    gold,
+    yellow,
+  ];
+
+  /// La couleur de [palette] la plus proche de [rgb] (`0xRRGGBB`), en
   /// distance euclidienne pondérée (« redmean »), assez juste pour séparer
   /// l'argent du blanc et l'or du jaune.
-  static BorderColor nearest(int rgb) {
+  static BorderColor nearest(
+    int rgb, {
+    List<BorderColor> palette = cardBorders,
+  }) {
     BorderColor? best;
     var bestDistance = double.infinity;
-    for (final c in values) {
+    for (final c in palette) {
       final d = _distance(rgb, c.rgb);
       if (d < bestDistance) {
         bestDistance = d;

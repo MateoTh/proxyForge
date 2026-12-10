@@ -1,0 +1,23 @@
+{
+  "batchcomplete": true,
+  "query": {
+    "pages": [
+      {
+        "pageid": 1132,
+        "ns": 0,
+        "title": "Dark Magician",
+        "revisions": [
+          {
+            "slots": {
+              "main": {
+                "contentmodel": "wikitext",
+                "contentformat": "text/x-wiki",
+                "content": "{{About|the card|the character|Dark Magician (character)|the archetype|\"\"Dark Magician\"\" (archetype)|the alternate password card|\"\"Dark Magician\"\" (Arkana)|the sets|Dark Magician pack (disambiguation)}}\n{{Not archetype member|Magician|{{Ruby|魔|ま}}{{Ruby|術|じゅつ}}{{Ruby|師|し}}}}\n{{CardTable2\n| fr_name               = Magicien Sombre\n| de_name               = Dunkler Magier\n| it_name               = Mago Nero\n| pt_name               = Mago Negro\n| es_name               = Mago Oscuro\n| ja_name               = ブラック・マジシャン\n| romaji_name           = Burakku Majishan\n| translated_name       = Black Magician\n| ko_name               = 블랙 매지션\n| ko_rr_name            = Beullaek Maejisyeon\n| sc_name               = 黑魔导\n| tc_name               = 黒魔道士\n| tc_translated_name    = Black Magician\n| image                 = \n1; DarkMagician-TN23-EN-QCScR-LE.png;     DarkMagician-TF05-JP-VG-artwork.png\n2; DarkMagician-RA03-EN-PlScR-1E.png;     DarkMagician-TF05-JP-VG-2-artwork.png\n<!-- artwork 3 is the Arkana artwork -->\n4; DarkMagician-LC01-EN-UR-LE-25thAnniversaryEdition.png; DarkMagician-MADU-EN-VG-artwork.png\n5; DarkMagician-JMPS-EN-UR-LE.png;        DarkMagician-TF05-JP-VG-5-artwork.png\n6; DarkMagician-RA04-EN-PlScR-1E-AA2.png; DarkMagician-MADU-EN-VG-artwork-2.png\n7; DarkMagician-RA04-EN-PlScR-1E-AA.png;  DarkMagician-OW-3.png\n8; DarkMagician-RA04-EN-PlScR-1E-AA3.png; DarkMagician-MADU-EN-VG-artwork-3.png\n9; DarkMagician-RA04-EN-PlScR-1E-AA4.png; DarkMagician-DULI-EN-VG-artwork-6.png\n10; DarkMagician-PPC1-JP-C.png;           DarkMagician-CA-9.png\n11; DarkMagician-CCC1-JP-NPR.png;         DarkMagician-CA-10.png\n12; DarkMagician-711C-JP-NPR.png;         DarkMagician-CA-11.png\n13; DarkMagician-TD01-JP-QCScR.png;       DarkMagician-CA-13.png\n14; DarkMagician-QCUC-JP-QCScR.png;       DarkMagician-CA-14.png\n15; DarkMagician-RA04-EN-QCScR-1E.png;    DarkMagician-OW-5.png\n16; DarkMagician-25HY-KR-UR-UE.png;       DarkMagician-DAR.png\n17; DarkMagician-RA05-EN-UR-1E.png;       DarkMagician-OW-6.png\n18; DarkMagician-2026-JP-UR.png;\n19; DarkMagician-YAC1-JP-UR-MangaStyle-Monochrome.png; DarkMagician-JP-Manga-DM-CA.png\n20; DarkMagician-YAC1-JP-UR-MangaStyle-Color.png\n| current_image         = 17\n| attribute             = DARK\n| types                 = Spellcaster / Normal\n| level                 = 7\n| atk                   = 2500\n| def                   = 2100\n| password              = 46986414\n| text                  = ''The ultimate [[Spellcaster|wizard]] in terms of [[ATK|attack]] and [[DEF|defense]].''\n| fr_text               = ''Mage suprême en termes d'attaque et de défense.''\n| de_text               = ''Der ultimative Hexer im Hinblick auf Angriff und Verteidigung.''\n| it_text               = ''Il più potente tra i maghi per abilità offensive e difensive.''\n| pt_text               = ''O mago definitivo em termos de ataque e defesa.''\n| es_text               = ''El más grande de los magos en cuanto al ataque y la defensa.''\n| ja_text               = 魔法使いとしては、攻撃力・守備力ともに最高クラス。\n| translated_text       = ''Among the Spellcasters, he possesses top-class Attack and Defense Power.''\n| ko_text               = 마법사 중에서 공격력 / 수비력이 동시에 가장 높은 계급.\n| tc_text               = 魔法族中攻撃力、防守力都最彊\n| sc_text               = 作为魔法使，攻击力・守备力均为最高级别。\n| ygo_text              = ''The ultimate wizard in terms of attack and defense.''\n"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

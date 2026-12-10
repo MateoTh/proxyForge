@@ -5,7 +5,8 @@ import '../game/game_id.dart';
 /// `materialize` rend le chemin d'une copie sur disque, créée au premier
 /// appel.
 ///
-/// FT-114 : le dos « Officiel » dépend du [game].
+/// FT-114 : le dos « Officiel » dépend du [game]. EN-007 : à n'appeler que
+/// pour un dos proposé dans ce jeu (`BackPreset.availableFor`).
 abstract interface class BackImageStore {
   Future<String> materialize(BackPreset preset, {GameId game = GameId.magic});
 }

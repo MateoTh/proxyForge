@@ -11,7 +11,13 @@ class PickedDecklist extends Equatable {
   List<Object?> get props => [name, text];
 }
 
-/// Port : sélection d'un fichier `.txt` de decklist. `null` = annulé.
+/// Extensions des fichiers de decklist, quel que soit le jeu : le texte
+/// (`.txt`) et le fichier de deck de Yu-Gi-Oh! (`.ydk`, FT-118), un fichier
+/// texte lui aussi.
+const List<String> decklistExtensions = ['txt', 'ydk'];
+
+/// Port : sélection d'un fichier de decklist ([decklistExtensions]). `null`
+/// = annulé.
 abstract interface class DecklistPicker {
   Future<PickedDecklist?> pick();
 }

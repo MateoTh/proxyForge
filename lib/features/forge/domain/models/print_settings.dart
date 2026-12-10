@@ -242,12 +242,22 @@ enum BackPreset {
   /// Nom du fichier matérialisé dans le cache.
   String get fileName => assetPath.split('/').last;
 
-  /// L'asset de ce dos pour le jeu [game] (FT-114).
-  String assetFor(GameId game) => switch ((this, game)) {
+  /// L'asset de ce dos pour le jeu [game] (FT-114). EN-007 : `null` quand
+  /// le jeu n'a pas de dos « Officiel » embarqué ; la FT du jeu l'ajoute ici
+  /// une fois l'image approuvée.
+  String? assetFor(GameId game) => switch ((this, game)) {
+    (BackPreset.classic, GameId.magic) => assetPath,
     (BackPreset.classic, GameId.pokemon) => 'assets/backs/pokemon.jpg',
+    // EN-007 : `Back-EN.png` de Yugipedia (927 × 1353), coins remplis de la
+    // couleur du bord ; téléchargement approuvé par Matéo le 2026-12-10.
+    (BackPreset.classic, GameId.yugioh) => 'assets/backs/yugioh.jpg',
+    (BackPreset.classic, _) => null,
     _ => assetPath,
   };
 
-  /// Nom du fichier matérialisé pour le jeu [game].
-  String fileNameFor(GameId game) => assetFor(game).split('/').last;
+  /// Ce dos est proposé pour le jeu [game].
+  bool availableFor(GameId game) => assetFor(game) != null;
+
+  /// Nom du fichier matérialisé pour le jeu [game] ; `null` sans asset.
+  String? fileNameFor(GameId game) => assetFor(game)?.split('/').last;
 }

@@ -1,0 +1,32 @@
+{
+  "data": [
+    {
+      "id": 73915052,
+      "name": "Sheep Token",
+      "type": "Token",
+      "frameType": "token",
+      "card_images": [
+        {
+          "id": 73915052,
+          "image_url": "https://images.ygoprodeck.com/images/cards/73915052.jpg",
+          "image_url_small": "https://images.ygoprodeck.com/images/cards_small/73915052.jpg"
+        },
+        {
+          "id": 73915053,
+          "image_url": "https://images.ygoprodeck.com/images/cards/73915053.jpg",
+          "image_url_small": "https://images.ygoprodeck.com/images/cards_small/73915053.jpg"
+        },
+        {
+          "id": 73915054,
+          "image_url": "https://images.ygoprodeck.com/images/cards/73915054.jpg",
+          "image_url_small": "https://images.ygoprodeck.com/images/cards_small/73915054.jpg"
+        },
+        {
+          "id": 73915055,
+          "image_url": "https://images.ygoprodeck.com/images/cards/73915055.jpg",
+          "image_url_small": "https://images.ygoprodeck.com/images/cards_small/73915055.jpg"
+        }
+      ]
+    }
+  ]
+}

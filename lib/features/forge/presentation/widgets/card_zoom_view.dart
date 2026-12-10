@@ -441,7 +441,8 @@ class _ZoomData {
       title: t.title,
       otherFace: t.other,
       code: cardCode(printing.set, printing.number),
-      year: d.releaseYear ?? printing.releasedAt.year,
+      // FT-118 : un artwork sans date n'a pas d'année.
+      year: d.releaseYear ?? (printing.dated ? printing.releasedAt.year : null),
       language: CardLanguage.fromCode(printing.lang) ?? CardLanguage.en,
       frame: frameLabel(printing),
       hasBack: hasBack,

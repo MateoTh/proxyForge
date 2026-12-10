@@ -1,5 +1,8 @@
-/// Les jeux de cartes que proxyforge sait (ou saura) forger (EN-006).
+/// Les jeux de cartes que proxyforge sait (ou saura) forger (EN-006), dans
+/// l'ordre du sélecteur de l'accueil.
 ///
-/// `pokemon` est déclaré dès EN-006 pour que le socle soit pensé avec un
-/// deuxième jeu ; il n'est construit qu'à partir de FT-112.
-enum GameId { magic, pokemon }
+/// Un jeu déclaré ici n'existe pour l'utilisateur que s'il est inscrit au
+/// `GameCatalog` d'une racine de composition. EN-007 déclare `lorcana`,
+/// `onePiece`, `yugioh` et `riftbound` ; chacun est inscrit par sa FT
+/// (FT-116 à FT-119).
+enum GameId { magic, pokemon, lorcana, onePiece, yugioh, riftbound }

@@ -182,10 +182,12 @@ class _PrintingTileState extends State<PrintingTile> {
                         style: ForgeText.mono(ForgeSize.caption, color: c.fg1),
                       ),
                     ),
-                    Text(
-                      '${p.releasedAt.year}',
-                      style: ForgeText.mono(ForgeSize.caption, color: c.fg3),
-                    ),
+                    // FT-118 : un artwork sans date n'affiche pas d'année.
+                    if (p.dated)
+                      Text(
+                        '${p.releasedAt.year}',
+                        style: ForgeText.mono(ForgeSize.caption, color: c.fg3),
+                      ),
                   ],
                 ),
               ),

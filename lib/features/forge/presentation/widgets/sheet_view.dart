@@ -9,6 +9,7 @@ import '../../domain/silhouette_layout.dart';
 import '../forge_keys.dart';
 import '../theme/forge_colors.dart';
 import '../theme/forge_text.dart';
+import 'card_format_scope.dart';
 
 /// Barre CMJN de la planche (`refs/maquette`, page 1, F) : douze carrés.
 /// FT-091, liste B : des encres d'imprimeur, un support physique — les mêmes
@@ -307,6 +308,8 @@ class SheetView extends StatelessWidget {
       print.paper,
       print.bleed,
       layout: print.cutLayout,
+      // FT-118 : la carte du jeu.
+      format: CardFormatScope.of(context),
     );
     final label = this.label;
     return Stack(

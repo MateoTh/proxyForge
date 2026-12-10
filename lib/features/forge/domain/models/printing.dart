@@ -70,6 +70,13 @@ class Printing extends Equatable {
   final CardDetails details;
 
   /// Imprimable et affichable : papier, pas numérique seulement, avec image.
+  /// FT-118 : date d'une impression qui n'en a pas (un artwork Yu-Gi-Oh!
+  /// n'a ni extension ni date) ; l'année n'est alors pas affichée.
+  static final DateTime undated = DateTime.utc(1);
+
+  /// Faux pour une impression sans date ([undated]).
+  bool get dated => releasedAt != undated;
+
   bool get printable => paper && !digital && thumbnailUrl != null;
 
   CardKey get key => CardKey('$set-$number');

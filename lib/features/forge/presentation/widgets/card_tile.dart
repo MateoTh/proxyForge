@@ -26,12 +26,24 @@ typedef ThumbnailImage = ImageProvider Function(Uri url);
 /// planche de l'accueil) envoie `Accept` et le User-Agent de l'app : sans
 /// `Accept`, l'API répond 400 (le navigateur l'envoie, `NetworkImage` natif
 /// non).
+///
+/// FT-118 : un hôte inscrit dans [thumbnailHosts] n'est jamais chargé par le
+/// réseau ; son fournisseur lit un magasin d'images gardées.
 ImageProvider cardThumbnail(Uri url) => url.isScheme('file')
     ? localFileImage(url.toFilePath())
-    : NetworkImage(
-        url.toString(),
-        headers: url.host == 'api.scryfall.com' ? scryfallImageHeaders : null,
-      );
+    : thumbnailHosts[url.host]?.call(url) ??
+          NetworkImage(
+            url.toString(),
+            headers: url.host == 'api.scryfall.com'
+                ? scryfallImageHeaders
+                : null,
+          );
+
+/// FT-118 : les hôtes dont les images ne s'affichent que depuis un magasin
+/// local (YGOPRODeck interdit le chargement direct et demande de ne
+/// télécharger chaque image qu'une fois). Les racines de composition y
+/// inscrivent le fournisseur de chaque hôte gardé ; vide : rien ne change.
+final Map<String, ThumbnailImage> thumbnailHosts = {};
 
 /// En-têtes des images de l'API Scryfall (même User-Agent que
 /// `HttpScryfallGateway`).

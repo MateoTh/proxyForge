@@ -153,6 +153,13 @@ class DecklistParser implements DeckParser {
     );
   }
 
+  /// EN-007 : une ligne signe ce format quand elle porte extension et numéro.
+  @override
+  int signatureCount(String text) =>
+      parse(text).entries
+          .where((e) => e.setCode != null && e.number != null)
+          .length;
+
   @override
   String withoutPrinting(String body) {
     final full = fullLine.firstMatch(body);
