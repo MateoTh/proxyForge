@@ -12,7 +12,7 @@ updated: 2026-12-10
 started: 2026-12-10
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P3
+phase: P6
 ---
 
 # FT-115 — Desktop Windows : recherche de mise à jour
@@ -97,7 +97,7 @@ charte Forge.
 | Clic sur la croix | Le bandeau disparaît ; la version est mémorisée comme ignorée. |
 | Absence | Aucune version plus récente, version ignorée, recherche en échec ou pas encore finie : pas de bandeau, pas d'espace réservé. |
 | Étroitesse | Le texte rétrécit plutôt que d'être coupé (comportement de `InlineNotice`). |
-| Clés | `UpdateKeys.banner`, `UpdateKeys.download`, `UpdateKeys.dismiss`. |
+| Clés | `UpdateKeys.banner`, `UpdateKeys.notice` (la ligne `InlineNotice`), `UpdateKeys.dismiss`. |
 
 Lien : `https://github.com/MateoTh/proxyForge/releases/latest/download/proxyforge-windows-setup.exe`
 (même valeur que `windowsDownloadUrl` de FT-110 ; un test vérifie l'égalité).
@@ -149,33 +149,33 @@ Lien : `https://github.com/MateoTh/proxyForge/releases/latest/download/proxyforg
 
 ## Critères d'acceptation
 
-- [ ] AC-1 Comparaison : `0.1.10` est plus récent que `0.1.9` ; `v` et
+- [x] AC-1 Comparaison : `0.1.10` est plus récent que `0.1.9` ; `v` et
       `+build` sont acceptés ; un tag mal formé ne donne jamais de mise à
       jour.
-- [ ] AC-2 Recherche : version distante plus récente → mise à jour
+- [x] AC-2 Recherche : version distante plus récente → mise à jour
       disponible ; identique ou plus ancienne → rien.
-- [ ] AC-3 Source GitHub : une requête GET sur l'URL `releases/latest`,
+- [x] AC-3 Source GitHub : une requête GET sur l'URL `releases/latest`,
       client HTTP injecté ; pré-version, brouillon, statut ≠ 200, réponse
       inattendue, hors ligne et délai dépassé → rien, sans exception.
-- [ ] AC-4 Fréquence : une recherche au lancement, puis une toutes les
+- [x] AC-4 Fréquence : une recherche au lancement, puis une toutes les
       24 h ; plus aucune après la fermeture.
-- [ ] AC-5 Bandeau : affiché avec « proxyforge X.Y.Z est disponible » et
+- [x] AC-5 Bandeau : affiché avec « proxyforge X.Y.Z est disponible » et
       « Télécharger » quand une mise à jour est disponible ; absent sinon,
       sans espace réservé.
-- [ ] AC-6 « Télécharger » ouvre le lien de l'installeur (lanceur simulé) ;
+- [x] AC-6 « Télécharger » ouvre le lien de l'installeur (lanceur simulé) ;
       le lien est égal à `windowsDownloadUrl`.
-- [ ] AC-7 Croix : le bandeau disparaît, la version est mémorisée ; au
+- [x] AC-7 Croix : le bandeau disparaît, la version est mémorisée ; au
       lancement suivant elle reste ignorée ; une version encore plus
       récente réaffiche le bandeau.
-- [ ] AC-8 Plateformes : recherche active sous Windows seulement (et avec
+- [x] AC-8 Plateformes : recherche active sous Windows seulement (et avec
       l'option d'essai) ; sur macOS, aucune requête et aucun bandeau.
-- [ ] AC-9 Démarrage : `runApp` n'attend pas la recherche ; une source qui
+- [x] AC-9 Démarrage : `runApp` n'attend pas la recherche ; une source qui
       ne répond jamais ne bloque rien.
 - [ ] AC-10 Essai réel : app construite en version `0.1.0` avec l'option
       d'essai, bandeau « proxyforge 0.1.2 est disponible » (ou la dernière
       Release du jour), clic qui ouvre le lien, croix qui tient au
       relancement. Capture dans `refs/recherche-maj/qa/`.
-- [ ] AC-11 Qualité : format ; analyse sans nouvel avertissement ; suite
+- [x] AC-11 Qualité : format ; analyse sans nouvel avertissement ; suite
       verte (hors « AC-7 Kill », déjà rouge sur `main`).
 
 ## Cible de convergence
@@ -374,21 +374,49 @@ Feature: Bandeau de mise à jour
 
 | Date | Décision abandonnée | Nouvelle décision | Impacts resynchronisés |
 |------|---------------------|-------------------|------------------------|
-| | | | |
+| 2026-12-10 | Clé `UpdateKeys.download` sur le lien | `UpdateKeys.notice` sur la ligne : `InlineNotice` ne prend pas de clé pour son lien, réutilisé tel quel ; les tests touchent « Télécharger » par son texte | Contrat UI, `update_keys.dart`, `update_banner_test` |
 
 ## Registre des dettes
 
 | Dette | Preuve de substitution | Plan de retour | Levée le |
 |-------|------------------------|----------------|----------|
 | Essai sous Windows réel (ouverture du lien par `rundll32`) | Test de la commande + essai sur macOS avec l'option d'essai | Essai par un testeur Windows avec la prochaine version | |
+| Capture de la fenêtre de l'app native : refusée (`screencapture -l` : « could not create image from window », pas d'autorisation d'enregistrement d'écran pour le shell) ; pas de contrôle de l'écran dans la session de l'agent | Captures du bandeau au-dessus de la vraie `ForgePage` (`tool/qa/ft115_bandeau_captures_test.dart`) + recherche réelle contre GitHub (`tool/qa/ft115_live_check.dart`) | Matéo regarde l'app 0.1.0 lancée : bandeau, clic « Télécharger », croix, relancement | |
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
-- [ ] Design : interprétation `InlineNotice` validée par Matéo
-- [ ] QA exécutée
+- [x] `dart format` (fichiers du chantier)
+- [x] `flutter analyze` : 158 points, aucune erreur ni avertissement ; les fichiers FT-115 n'ont que l'info `material.dart` déprécié, présente dans tout le dépôt
+- [x] `flutter test` : 1974 verts, 1 rouge (`process_upscale_runner_test.dart: AC-7 - Kill`, déjà rouge sur `main`) ; `test/features/update` : 78 verts
+- [ ] Design : interprétation `InlineNotice` validée par Matéo (captures ci-dessous)
+- [x] QA exécutée par l'agent (verdict de Matéo en attente)
+
+### Preuves
+
+Recherche réelle (`dart run tool/qa/ft115_live_check.dart <version>`, 2026-12-10) :
+
+```
+GET https://api.github.com/repos/MateoTh/proxyForge/releases/latest
+tag publié : v0.1.2
+version locale : 0.1.0
+bandeau : « proxyforge 0.1.2 est disponible »
+
+tag publié : v0.1.2 / version locale : 0.1.2 → pas de bandeau
+tag publié : v0.1.2 / version locale : 0.2.0 → pas de bandeau
+```
+
+App réelle : `flutter build macos --debug --build-name=0.1.0
+--dart-define=PROXYFORGE_FORCE_UPDATE_CHECK=true` → `CFBundleShortVersionString`
+= `0.1.0`, lancée ; capture de fenêtre impossible (voir dettes).
+
+Captures du bandeau au-dessus de la page desktop :
+`refs/recherche-maj/qa/bandeau-{1280,960,720}-{light,dark}.png`.
+
+### Point signalé (hors périmètre, accueil en chantier FT-114)
+
+Sous Windows, la phrase de l'accueil « seul Scryfall est contacté » n'est
+plus tout à fait exacte (GitHub est interrogé pour la version). À trancher
+par Matéo, sans toucher l'accueil pendant FT-114.
 
 ### Tableau des verdicts QA
 
