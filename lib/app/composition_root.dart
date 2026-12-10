@@ -22,6 +22,7 @@ import '../features/forge/data/magic/http_scryfall_gateway.dart';
 import '../features/forge/data/magic/magic_game.dart';
 import '../features/forge/data/pokemon/http_tcgdex_gateway.dart';
 import '../features/forge/data/pokemon/pokemon_game.dart';
+import 'start_game.dart';
 import '../features/forge/data/image_edge_sampler.dart';
 import '../features/forge/domain/game/game_catalog.dart';
 import '../features/forge/domain/game/game_id.dart';
@@ -63,7 +64,7 @@ Future<ForgeCubit> buildForgeCubit() async {
       edges: ImageEdgeSampler(read: (path) => File(path).readAsBytes()),
     ),
   });
-  final game = catalog.of(GameId.magic);
+  final game = catalog.of(startGame());
   final imageCache = DiskImageCache(
     directory: Directory(p.join(cacheRoot.path, 'scryfall')),
     client: client,

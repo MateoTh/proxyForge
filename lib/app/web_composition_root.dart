@@ -6,6 +6,7 @@ import '../features/forge/data/magic/http_scryfall_gateway.dart';
 import '../features/forge/data/magic/magic_game.dart';
 import '../features/forge/data/pokemon/http_tcgdex_gateway.dart';
 import '../features/forge/data/pokemon/pokemon_game.dart';
+import 'start_game.dart';
 import '../features/forge/data/image_edge_sampler.dart';
 import '../features/forge/domain/game/game_catalog.dart';
 import '../features/forge/domain/game/game_id.dart';
@@ -67,7 +68,7 @@ Future<WebRoot> buildWebForgeCubit({
       gateway: HttpTcgdexGateway(client: net, sendUserAgent: false),
       edges: ImageEdgeSampler(read: (path) async => files.read(path)),
     ),
-  }).of(GameId.magic);
+  }).of(startGame());
   final imageCache = WebImageCache(
     files: files,
     downloader: ScryfallImageDownloader(client: net, sendUserAgent: false),
