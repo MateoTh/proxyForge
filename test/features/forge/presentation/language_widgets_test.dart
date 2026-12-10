@@ -13,14 +13,20 @@ import 'package:proxyforge/features/forge/presentation/forge_keys.dart';
 import 'package:proxyforge/features/forge/presentation/forge_page.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/settings_panel.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_theme.dart';
-import 'package:proxyforge/features/forge/presentation/widgets/brand.dart';
 
 import '../../../support/forge_fakes.dart';
 import '../../../support/images.dart';
 
-class MockForgeCubit extends MockCubit<ForgeState> implements ForgeCubit {}
+class MockForgeCubit extends MockCubit<ForgeState> implements ForgeCubit {
+  // FT-105, FT-107 : la planche de l'accueil demande ses premières
+  // impressions ; le cubit simulé n'en trouve aucune.
+  @override
+  Future<Map<String, Uri>> firstPrintings(Set<String> names) async => const {};
+}
 
-const _windowSize = Size(960, 680 + BrandBar.height);
+// Fenêtre de référence (FT-039 : 680 de contenu sous l'ancienne barre de
+// 38 ; FT-107 : la barre fait 64).
+const _windowSize = Size(960, 718);
 
 PreviewCard _card(
   String key,

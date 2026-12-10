@@ -1,0 +1,40 @@
+import 'package:flutter/material.dart';
+
+import '../../domain/models/engine_status.dart';
+import '../cubit/forge_state.dart';
+import '../forge_keys.dart';
+import '../formats.dart';
+import '../theme/forge_colors.dart';
+import 'inline_notice.dart';
+
+/// FT-092, FT-107 : message sous la carte decklist de l'accueil desktop. Un
+/// seul à la fois : lignes non reconnues, puis moteur indisponible. « Aucune
+/// carte reconnue » est sur la ligne d'état de la carte.
+Widget? desktopDecklistNotice({
+  required ForgeColors colors,
+  required ForgeState state,
+  required DecklistDraft draft,
+  required VoidCallback onContinueWithoutUpscale,
+}) {
+  final c = colors;
+  if (draft.noCardRecognized) return null;
+  final lines = unrecognizedNotice(draft.unrecognized);
+  if (lines != null) {
+    return InlineNotice(
+      key: ForgeKeys.decklistNotice,
+      color: c.wa,
+      lead: lines.lead,
+      detail: lines.detail,
+    );
+  }
+  if (state.engine is EngineUnavailable && !state.settings.skipUpscale) {
+    return InlineNotice(
+      key: ForgeKeys.engineNotice,
+      color: c.wa,
+      lead: engineUnavailableLabel,
+      action: continueWithoutUpscaleLabel,
+      onAction: onContinueWithoutUpscale,
+    );
+  }
+  return null;
+}

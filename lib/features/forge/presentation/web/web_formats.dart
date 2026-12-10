@@ -24,6 +24,17 @@ const List<String> webStepsLine = [
   'Imprimez et découpez.',
   'Gratuit, rien à installer, seul Scryfall est contacté.',
 ];
+
+/// FT-107 : la ligne d'étapes de l'accueil desktop, qui s'installe.
+const List<String> desktopStepsLine = [
+  '01',
+  'Collez votre decklist.',
+  '02',
+  'Choisissez les artworks.',
+  '03',
+  'Imprimez et découpez.',
+  'Upscale ×2 à ×4 sur votre machine, seul Scryfall est contacté.',
+];
 const String webHeroLine =
     'Collez votre decklist, récupérez un PDF prêt à imprimer et à découper.';
 const String webDropLead = 'ou déposez un ';

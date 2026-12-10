@@ -28,7 +28,12 @@ import '../../../support/web_home_support.dart';
 
 /// FT-099 : designs perso (maquette page 3, M1 à M5) et jetons (page 4, J1
 /// à J5) de l'Aperçu desktop.
-class _MockCubit extends MockCubit<ForgeState> implements ForgeCubit {}
+class _MockCubit extends MockCubit<ForgeState> implements ForgeCubit {
+  // FT-105, FT-107 : la planche de l'accueil demande ses premières
+  // impressions ; le cubit simulé n'en trouve aucune.
+  @override
+  Future<Map<String, Uri>> firstPrintings(Set<String> names) async => const {};
+}
 
 final _thumb = Uri.parse('https://c/normal/x.jpg');
 

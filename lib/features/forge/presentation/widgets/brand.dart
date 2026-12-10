@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../theme/forge_colors.dart';
-import '../theme/forge_text.dart';
 
 /// Logo proxyforge (FT-091, `refs/theme-forge/logo/geometrie-logo.txt`),
 /// **peint** : grille 3 × 3 de carrés pleins, sans arrondi ni tuile de fond,
@@ -67,44 +66,4 @@ class _MarkPainter extends CustomPainter {
   @override
   bool shouldRepaint(_MarkPainter old) =>
       old.ink != ink || old.accent != accent;
-}
-
-/// Barre de titre / marque (FT-039) : 38 px, fond `sf`, filet bas `bd`,
-/// logo + logotype « proxyforge » centrés (FT-091 : Archivo 700 `fg1`,
-/// interlettrage −1 %, marque de 1,25 × le corps, à 0,4 × la marque du
-/// texte). Sur macOS la barre de titre native
-/// est transparente (`MainFlutterWindow`) : les pastilles se posent à gauche,
-/// la bande du haut reste draggable.
-class BrandBar extends StatelessWidget {
-  const BrandBar({super.key});
-
-  static const double height = 38;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = ForgeColors.of(context);
-    return Container(
-      height: height,
-      decoration: BoxDecoration(
-        color: c.sf,
-        border: Border(bottom: BorderSide(color: c.bd)),
-      ),
-      alignment: Alignment.center,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const ProxyforgeMark(size: 16),
-          const SizedBox(width: 6),
-          Text(
-            'proxyforge',
-            style: ForgeText.ui(
-              13,
-              color: c.fg1,
-              weight: FontWeight.w700,
-            ).copyWith(letterSpacing: -0.13),
-          ),
-        ],
-      ),
-    );
-  }
 }

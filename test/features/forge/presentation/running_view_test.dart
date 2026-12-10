@@ -23,7 +23,12 @@ import '../../../support/web_home_support.dart';
 /// FT-096 : écran En cours desktop (`refs/maquette/forge-2-desktop-flux`,
 /// `#encours`, E3 et E4).
 
-class _MockCubit extends MockCubit<ForgeState> implements ForgeCubit {}
+class _MockCubit extends MockCubit<ForgeState> implements ForgeCubit {
+  // FT-105, FT-107 : la planche de l'accueil demande ses premières
+  // impressions ; le cubit simulé n'en trouve aucune.
+  @override
+  Future<Map<String, Uri>> firstPrintings(Set<String> names) async => const {};
+}
 
 const _idle = ForgeState(
   settings: ForgeSettings(outputDir: '/out', model: 'upscayl-standard-4x'),
@@ -462,8 +467,9 @@ void main() {
     ) async {
       await _pump(tester, _e3);
 
+      // FT-107 : barre de 64, marges du cadre web (16 / 20 / 28).
       final left = tester.getRect(find.byKey(ForgeKeys.runLeft));
-      expect(left.left, 28);
+      expect(left.left, 20);
       expect(left.width, 420);
       final tiles = [
         for (final e in find.byType(RunTileView).evaluate())
@@ -471,17 +477,17 @@ void main() {
       ];
       final firstRow = tiles.where((r) => r.top == tiles.first.top);
       expect(firstRow, hasLength(5));
-      expect(tiles.first.left, closeTo(28 + 420 + 36, .01));
-      expect(tiles.first.width, closeTo(81.6, .01));
-      expect(tiles.first.height, closeTo(81.6 * 88 / 63, .01));
+      expect(tiles.first.left, closeTo(20 + 420 + 36, .01));
+      expect(tiles.first.width, closeTo(84.8, .01));
+      expect(tiles.first.height, closeTo(84.8 * 88 / 63, .01));
       for (final r in tiles) {
-        expect(r.right, lessThanOrEqualTo(960 - 28 + .01));
-        expect(r.bottom, lessThanOrEqualTo(680 - 20 + .01));
-        expect(r.top, greaterThanOrEqualTo(38 + 22 - .01));
+        expect(r.right, lessThanOrEqualTo(960 - 20 + .01));
+        expect(r.bottom, lessThanOrEqualTo(680 - 28 + .01));
+        expect(r.top, greaterThanOrEqualTo(64 + 16 - .01));
       }
       // Centrée en hauteur dans la colonne.
       final mid = (tiles.first.top + tiles.last.bottom) / 2;
-      expect(mid, closeTo((38 + 22 + 680 - 20) / 2, .5));
+      expect(mid, closeTo((64 + 16 + 680 - 28) / 2, .5));
     });
 
     testWidgets('AC-7 - Cent images : tout tient, sans défilement', (

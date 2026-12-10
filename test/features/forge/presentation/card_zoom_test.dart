@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:proxyforge/features/forge/presentation/web/web_app_bar.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:proxyforge/features/forge/domain/color_correction.dart';
 import 'package:proxyforge/features/forge/domain/models/card_details.dart';
@@ -22,7 +23,6 @@ import 'package:proxyforge/features/forge/presentation/forge_keys.dart';
 import 'package:proxyforge/features/forge/presentation/forge_page.dart';
 import 'package:proxyforge/features/forge/presentation/formats.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_theme.dart';
-import 'package:proxyforge/features/forge/presentation/widgets/brand.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/card_zoom_view.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/corrected_image.dart';
 
@@ -33,9 +33,16 @@ import '../../../support/images.dart';
 /// vue grande carte (infos, faces, états de l'image, mise à l'échelle),
 /// raccourcis, sans effet de bord, mode impressions.
 
-class MockForgeCubit extends MockCubit<ForgeState> implements ForgeCubit {}
+class MockForgeCubit extends MockCubit<ForgeState> implements ForgeCubit {
+  // FT-105, FT-107 : la planche de l'accueil demande ses premières
+  // impressions ; le cubit simulé n'en trouve aucune.
+  @override
+  Future<Map<String, Uri>> firstPrintings(Set<String> names) async => const {};
+}
 
-const _windowSize = Size(960, 680 + BrandBar.height);
+// Fenêtre de référence (FT-039 : 680 de contenu sous l'ancienne barre de
+// 38 ; FT-107 : la barre fait 64).
+const _windowSize = Size(960, 718);
 
 CardFace _face(String key, {FaceSide side = FaceSide.front, String? source}) =>
     CardFace(
@@ -435,7 +442,7 @@ void main() {
     testWidgets('a click on the background closes; no ✕', (tester) async {
       final cubit = await _pump(tester, _state(zoom: _zoomOn(_kambal)));
       expect(find.byKey(ForgeKeys.zoomClose), findsNothing);
-      await tester.tapAt(const Offset(12, BrandBar.height + 12));
+      await tester.tapAt(const Offset(12, WebAppBar.height + 12));
       verify(() => cubit.closeZoom()).called(1);
     });
   });
@@ -612,7 +619,7 @@ void main() {
       // Un seul facteur, le plus petit des deux (largeur, hauteur).
       final scale = [
         (800 - 48) / CardZoomView.groupWidth,
-        (600 - BrandBar.height - 48) / CardZoomView.imageHeight,
+        (600 - WebAppBar.height - 48) / CardZoomView.imageHeight,
       ].reduce((a, b) => a < b ? a : b);
       expect(
         tester.getRect(find.byKey(ForgeKeys.zoomImage)).width,

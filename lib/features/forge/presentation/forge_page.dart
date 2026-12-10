@@ -16,15 +16,13 @@ import 'theme/forge_text.dart';
 import '../domain/models/engine_status.dart';
 import 'widgets/design_dialogs.dart';
 import 'widgets/fallbacks_list.dart';
-import 'widgets/drop_zone.dart';
 import 'widgets/error_card.dart';
 import 'widgets/back_picker_panel.dart';
-import 'widgets/brand.dart';
-import 'widgets/forge_buttons.dart';
 import 'widgets/preview_grid.dart';
 import 'widgets/preview_view.dart';
 import 'widgets/printings_panel.dart';
-import 'widgets/repos_view.dart';
+import 'widgets/decklist_notice.dart';
+import 'web/web_formats.dart' show desktopStepsLine, webStepsLine;
 import 'widgets/settings_panel.dart';
 import 'widgets/token_section.dart';
 import 'widgets/card_tile.dart';
@@ -98,13 +96,6 @@ class _ForgePageState extends State<ForgePage> {
     return cubit.openSettings;
   }
 
-  /// FT-089 : l'accueil web occupe toute la page sous la barre.
-  /// FT-092 : Repos et Erreur sur desktop, dans la composition à deux
-  /// colonnes de la maquette.
-  bool _repos(ForgeState state) =>
-      !widget.isWeb &&
-      (state.phase == ForgePhase.idle || state.phase == ForgePhase.failed);
-
   /// FT-096 : En cours, compteur à gauche et grille à droite (FT-106 : le
   /// web aussi, dans une colonne de 1000).
   bool _runningDesktop(ForgeState state) => state.phase == ForgePhase.running;
@@ -121,25 +112,48 @@ class _ForgePageState extends State<ForgePage> {
 
   /// FT-105, FT-106 : traits de la signature d'accueil — accueil, forge et
   /// résultat du web.
-  bool _webStrokes(ForgeState state) =>
-      widget.isWeb &&
-      (state.phase == ForgePhase.idle ||
-          state.phase == ForgePhase.running ||
-          state.phase == ForgePhase.done);
+  /// FT-107 : sur desktop aussi.
+  bool _webStrokes(ForgeState state) => switch (state.phase) {
+    ForgePhase.idle ||
+    ForgePhase.failed ||
+    ForgePhase.running ||
+    ForgePhase.done => true,
+    ForgePhase.preview => false,
+  };
 
-  /// FT-106 : la colonne de 1000 centrée des écrans web En cours et Terminé.
-  Widget _webColumn(Widget child) => widget.isWeb
-      ? Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 1000),
-            child: SizedBox.expand(child: child),
-          ),
-        )
-      : child;
+  /// FT-106, FT-107 : la colonne de 1000 centrée d'En cours et de Terminé.
+  Widget _webColumn(Widget child) => Align(
+    alignment: Alignment.topCenter,
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 1000),
+      child: SizedBox.expand(child: child),
+    ),
+  );
 
+  /// FT-089, FT-107 : l'accueil du web, Repos et Erreur, sur toutes les
+  /// plateformes.
   bool _webHome(ForgeState state) =>
-      widget.isWeb && state.phase == ForgePhase.idle;
+      state.phase == ForgePhase.idle || state.phase == ForgePhase.failed;
+
+  /// FT-107 : sous la carte decklist — carte d'erreur, sinon (desktop) la
+  /// notice.
+  Widget? _homeBelow(BuildContext context, ForgeState state, ForgeCubit cubit) {
+    if (state.phase == ForgePhase.failed) {
+      return ErrorCard(
+        failure: state.failure!,
+        stacked: true,
+        onRetry: cubit.retry,
+        onEdit: _decklistFocus.requestFocus,
+      );
+    }
+    if (widget.isWeb) return null;
+    return desktopDecklistNotice(
+      colors: ForgeColors.of(context),
+      state: state,
+      draft: decklistDraft(state.input.text ?? ''),
+      onContinueWithoutUpscale: cubit.continueWithoutUpscale,
+    );
+  }
 
   /// FT-088 : sur le web, sans l'upscale ignoré.
   ForgeWarnings _warnings(ForgeState state) =>
@@ -208,15 +222,20 @@ class _ForgePageState extends State<ForgePage> {
                   Positioned.fill(
                     child: Column(
                       children: [
-                        if (widget.isWeb)
-                          WebAppBar(
-                            padX: WebAppBar.padFor(
-                              MediaQuery.sizeOf(context).width,
-                            ),
-                            onSettings: _webSettings(state, cubit),
-                          )
-                        else
-                          const BrandBar(),
+                        // FT-107 : la barre du web sur desktop aussi, à la
+                        // place de la barre de titre.
+                        WebAppBar(
+                          padX: WebAppBar.padFor(
+                            MediaQuery.sizeOf(context).width,
+                          ),
+                          padLeft:
+                              !widget.isWeb &&
+                                  Theme.of(context).platform ==
+                                      TargetPlatform.macOS
+                              ? WebAppBar.macPadLeft
+                              : null,
+                          onSettings: _webSettings(state, cubit),
+                        ),
                         Expanded(
                           child: Stack(
                             children: [
@@ -233,24 +252,17 @@ class _ForgePageState extends State<ForgePage> {
                                     onPreview: cubit.openPreview,
                                     onForge: cubit.forge,
                                     firstPrintings: cubit.firstPrintings,
-                                  ),
-                                )
-                              else if (_repos(state))
-                                Positioned.fill(
-                                  child: ReposView(
-                                    state: state,
-                                    focusNode: _decklistFocus,
-                                    onText: cubit.pasteText,
-                                    onFile: (name, text) =>
-                                        cubit.loadFile(name: name, text: text),
-                                    onPickFile: cubit.pickFile,
-                                    onScale: cubit.setScale,
-                                    onSettings: cubit.openSettings,
-                                    onContinueWithoutUpscale:
-                                        cubit.continueWithoutUpscale,
-                                    onPreview: cubit.openPreview,
-                                    onForge: cubit.forge,
-                                    onRetry: cubit.retry,
+                                    onScale: widget.isWeb
+                                        ? null
+                                        : cubit.setScale,
+                                    stepsLine: widget.isWeb
+                                        ? webStepsLine
+                                        : desktopStepsLine,
+                                    below: _homeBelow(context, state, cubit),
+                                    showPreview:
+                                        state.phase != ForgePhase.failed,
+                                    showStatus:
+                                        state.phase != ForgePhase.failed,
                                   ),
                                 )
                               else if (_doneDesktop(state))
@@ -293,21 +305,6 @@ class _ForgePageState extends State<ForgePage> {
                                       state: state,
                                       thumbnailImage: widget.thumbnailImage,
                                       onCancel: cubit.cancel,
-                                    ),
-                                  ),
-                                )
-                              else
-                                Positioned.fill(
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 28,
-                                      vertical: 24,
-                                    ),
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.stretch,
-                                      spacing: 16,
-                                      children: _content(context, state, cubit),
                                     ),
                                   ),
                                 ),
@@ -709,75 +706,6 @@ class _ForgePageState extends State<ForgePage> {
       onDesigns: () => DesignsDialog.show(context, widget.thumbnailImage),
       onBack: cubit.closePreview,
       onForge: state.canForge ? cubit.forge : null,
-    );
-  }
-
-  List<Widget> _content(
-    BuildContext context,
-    ForgeState state,
-    ForgeCubit cubit,
-  ) {
-    switch (state.phase) {
-      case ForgePhase.idle:
-        // Repos : `ReposView` sur desktop (FT-092), `WebHomeView` sur le web.
-        return const [];
-      case ForgePhase.preview:
-      case ForgePhase.running:
-      case ForgePhase.done:
-        // FT-096 à FT-098, FT-106 : `PreviewView`, `RunningView` et
-        // `DoneView`, sur desktop comme sur le web.
-        return const [];
-      case ForgePhase.failed:
-        // Web seulement : sur desktop, `ReposView` porte la phase Erreur.
-        return [
-          DropZone(
-            compact: true,
-            onPick: cubit.pickFile,
-            onDropped: (name, text) => cubit.loadFile(name: name, text: text),
-          ),
-          DecklistField(
-            key: ForgeKeys.decklistField,
-            height: 132,
-            text: state.input.text ?? '',
-            focusNode: _decklistFocus,
-            onChanged: cubit.pasteText,
-          ),
-          ErrorCard(
-            failure: state.failure!,
-            onRetry: cubit.retry,
-            onEdit: _decklistFocus.requestFocus,
-          ),
-          const Spacer(),
-          _Footer(
-            children: [
-              ForgePrimaryButton(
-                key: ForgeKeys.forgeButton,
-                label: 'Forger',
-                icon: ForgeIcons.hammer,
-                onPressed: state.canForge ? cubit.forge : null,
-              ),
-            ],
-          ),
-        ];
-    }
-  }
-}
-
-/// Pied collé en bas : trait `hl`, boutons à droite (`gap 12`).
-class _Footer extends StatelessWidget {
-  const _Footer({required this.children});
-
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = ForgeColors.of(context);
-    return Container(
-      padding: const EdgeInsets.only(top: 16),
-      decoration: BoxDecoration(
-        border: Border(top: BorderSide(color: c.bd)),
-      ),
-      child: Row(spacing: 12, children: [const Spacer(), ...children]),
     );
   }
 }

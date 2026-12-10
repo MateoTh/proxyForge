@@ -129,7 +129,8 @@ class _DoneViewState extends State<DoneView> {
     final changed = changedArtworksLabel(state.changedArtworks);
 
     final web = widget.isWeb;
-    final right = EdgeInsets.only(right: web ? 20 : 28);
+    // FT-107 : les marges du cadre web, sur desktop aussi.
+    const right = EdgeInsets.only(right: 20);
     final written = pdfs.where((p) => p.pageCount > 0).length;
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -280,17 +281,15 @@ class _DoneViewState extends State<DoneView> {
       children: [
         Positioned.fill(
           child: Padding(
-            padding: web
-                ? const EdgeInsets.fromLTRB(20, 16, 0, 28)
-                : const EdgeInsets.fromLTRB(28, 22, 0, 20),
+            padding: const EdgeInsets.fromLTRB(20, 16, 0, 28),
             child: content,
           ),
         ),
         if (_expanded && !warnings.isEmpty)
           Positioned(
-            left: web ? 20 : 28,
-            right: web ? 20 : 28,
-            bottom: (web ? 28 : 20) + DoneView.barHeight,
+            left: 20,
+            right: 20,
+            bottom: 28 + DoneView.barHeight,
             child: _WarningsPanel(
               warnings: warnings,
               onEditDecklist: widget.onEditDecklist,

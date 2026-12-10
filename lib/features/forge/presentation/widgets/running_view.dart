@@ -311,9 +311,8 @@ class RunningView extends StatelessWidget {
     );
 
     return Padding(
-      padding: isWeb
-          ? const EdgeInsets.fromLTRB(20, 16, 20, 28)
-          : const EdgeInsets.fromLTRB(28, 22, 28, 20),
+      // FT-106, FT-107 : les marges du cadre web, sur desktop aussi.
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
       child: LayoutBuilder(
         builder: (context, box) {
           final showGrid = box.maxWidth - leftWidth - columnGap >= minGridWidth;

@@ -30,7 +30,12 @@ import '../../../../support/forge_fakes.dart';
 import '../../../../support/images.dart';
 
 /// FT-101 : flux mobile (maquette page 6, MB1 à MB4).
-class _MockCubit extends MockCubit<ForgeState> implements ForgeCubit {}
+class _MockCubit extends MockCubit<ForgeState> implements ForgeCubit {
+  // FT-105, FT-107 : la planche de l'accueil demande ses premières
+  // impressions ; le cubit simulé n'en trouve aucune.
+  @override
+  Future<Map<String, Uri>> firstPrintings(Set<String> names) async => const {};
+}
 
 const _phone = Size(390, 844);
 

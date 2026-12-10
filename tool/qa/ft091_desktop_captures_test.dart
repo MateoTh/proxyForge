@@ -20,14 +20,14 @@ import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
 import 'package:proxyforge/features/forge/presentation/forge_page.dart';
 import 'package:proxyforge/features/forge/presentation/mobile/mobile_forge_page.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_theme.dart';
-import 'package:proxyforge/features/forge/presentation/widgets/brand.dart';
+import 'package:proxyforge/features/forge/presentation/forge_keys.dart';
 
 import '../../test/support/forge_fakes.dart';
 import '../../test/support/web_home_support.dart';
 
 class _MockCubit extends MockCubit<ForgeState> implements ForgeCubit {}
 
-const _size = Size(960, 680 + BrandBar.height);
+const _size = Size(960, 718);
 const _imgDir = 'refs/maquette/agrandir-img';
 const _out = 'refs/theme-forge/qa';
 
@@ -260,7 +260,7 @@ void main() {
       await cubit.start();
       await tester.pumpWidget(_app(cubit, b));
       await tester.pump();
-      await tester.tap(find.text('Réglages…'));
+      await tester.tap(find.byKey(ForgeKeys.webSettings));
       await tester.pumpAndSettle();
       await _shoot(tester, 'desktop-reglages-${b.name}');
       await cubit.close();

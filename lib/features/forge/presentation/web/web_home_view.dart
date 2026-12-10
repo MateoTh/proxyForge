@@ -5,7 +5,7 @@ import '../../domain/decklist_parser.dart';
 import '../../domain/print_planner.dart';
 import '../cubit/forge_state.dart';
 import '../forge_keys.dart';
-import '../formats.dart' show changeArtworksLabel;
+import '../formats.dart' show changeArtworksLabel, scaleLabel;
 import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
 import '../theme/forge_text.dart';
@@ -16,6 +16,8 @@ import 'web_decklist_field.dart';
 import 'web_formats.dart';
 import 'web_mention.dart';
 import 'web_sheet.dart';
+import '../../domain/models/forge_settings.dart';
+import '../widgets/scale_segmented.dart';
 
 /// Accueil ordinateur du web (FT-105, maquette page 7, W1 à W4 ; phase idle,
 /// ≥ 720 px), monté sous la barre : à gauche le titre, l'accroche, la carte
@@ -37,7 +39,29 @@ class WebHomeView extends StatelessWidget {
     required this.onForge,
     this.firstPrintings,
     this.focusNode,
+    this.onScale,
+    this.stepsLine = webStepsLine,
+    this.below,
+    this.showPreview = true,
+    this.showStatus = true,
   });
+
+  /// Erreur : la carte d'erreur dit déjà ce que dirait la ligne d'état.
+  final bool showStatus;
+
+  /// FT-107 (desktop) : l'échelle dans le pied de la carte, à la place
+  /// d'« Essayer avec un exemple ».
+  final ValueChanged<Scale>? onScale;
+
+  /// Ligne d'étapes (desktop : `desktopStepsLine`).
+  final List<String> stepsLine;
+
+  /// FT-107 : sous la carte, à la place de la ligne d'étapes (notice
+  /// desktop, carte d'erreur).
+  final Widget? below;
+
+  /// Erreur : « Changer les artworks » n'est pas proposé (FT-092).
+  final bool showPreview;
 
   final ForgeState state;
   final ThumbnailImage thumbnailImage;
@@ -104,15 +128,22 @@ class WebHomeView extends StatelessWidget {
                 filled: filled,
                 example: example,
                 countLine: webCountLine(parsed),
+                showStatus: showStatus,
                 recognized: recognized,
                 focusNode: focusNode,
                 onText: onText,
                 onFile: onFile,
                 onPickFile: onPickFile,
-                onPreview: canGo ? onPreview : null,
+                onPreview: !showPreview ? null : (canGo ? onPreview : null),
+                showPreview: showPreview,
                 onForge: canGo ? onForge : null,
+                scale: onScale == null ? null : state.settings.scale,
+                onScale: onScale,
               ),
-              if (!filled) const _StepsLine(),
+              if (below case final below?)
+                below
+              else if (!filled)
+                _StepsLine(steps: stepsLine),
             ],
           ),
         );
@@ -215,13 +246,15 @@ class _Title extends StatelessWidget {
 
 /// « 01 Collez votre decklist. 02 … » (W1), numéros en mono `fg3`.
 class _StepsLine extends StatelessWidget {
-  const _StepsLine();
+  const _StepsLine({required this.steps});
+
+  final List<String> steps;
 
   @override
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
     final number = ForgeText.mono(ForgeSize.caption, color: c.fg3);
-    const s = webStepsLine;
+    final s = steps;
     return Text.rich(
       key: ForgeKeys.webSteps,
       TextSpan(
@@ -352,7 +385,17 @@ class _DecklistCard extends StatelessWidget {
     required this.onPreview,
     required this.onForge,
     this.focusNode,
+    this.scale,
+    this.onScale,
+    this.showPreview = true,
+    this.showStatus = true,
   });
+
+  final bool showStatus;
+
+  final Scale? scale;
+  final ValueChanged<Scale>? onScale;
+  final bool showPreview;
 
   final String text;
   final bool filled;
@@ -427,30 +470,50 @@ class _DecklistCard extends StatelessWidget {
       decoration: BoxDecoration(
         border: Border(top: BorderSide(color: c.bd)),
       ),
-      // Faute de place, les deux actions passent sous « Essayer ».
+      // Faute de place, les deux actions passent sous « Essayer » (desktop :
+      // sous l'échelle).
       child: Wrap(
         alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
         spacing: 10,
         runSpacing: 10,
         children: [
-          ForgeSecondaryButton(
-            key: ForgeKeys.webTryExample,
-            label: webTryExampleLabel,
-            icon: ForgeIcons.sparkles,
-            horizontalPadding: 14,
-            onPressed: () => onText(webExampleDecklist),
-          ),
+          if (scale case final scale?)
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 10,
+              children: [
+                Text(
+                  scaleLabel,
+                  style: ForgeText.ui(ForgeSize.body, color: c.fg3),
+                ),
+                ScaleSegmented(
+                  key: ForgeKeys.scaleSegmented,
+                  selected: scale,
+                  onChanged: onScale!,
+                ),
+              ],
+            )
+          else
+            ForgeSecondaryButton(
+              key: ForgeKeys.webTryExample,
+              label: webTryExampleLabel,
+              icon: ForgeIcons.sparkles,
+              horizontalPadding: 14,
+              onPressed: () => onText(webExampleDecklist),
+            ),
           Row(
             mainAxisSize: MainAxisSize.min,
             spacing: 10,
             children: [
-              ForgeSecondaryButton(
-                key: ForgeKeys.previewButton,
-                label: changeArtworksLabel,
-                icon: ForgeIcons.image,
-                horizontalPadding: 14,
-                onPressed: onPreview,
-              ),
+              if (showPreview)
+                ForgeSecondaryButton(
+                  key: ForgeKeys.previewButton,
+                  label: changeArtworksLabel,
+                  icon: ForgeIcons.image,
+                  horizontalPadding: 14,
+                  onPressed: onPreview,
+                ),
               ForgePrimaryButton.flat(
                 key: ForgeKeys.forgeButton,
                 label: 'Forger',
@@ -484,7 +547,9 @@ class _DecklistCard extends StatelessWidget {
                 focusNode: focusNode,
                 onChanged: onText,
               ),
-              if (example)
+              if (!showStatus)
+                const SizedBox.shrink()
+              else if (example)
                 WebDecklistStatus(
                   key: ForgeKeys.webExampleStrip,
                   text: webExampleLoaded,

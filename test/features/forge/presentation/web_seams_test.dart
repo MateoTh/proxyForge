@@ -20,14 +20,15 @@ import 'package:proxyforge/features/forge/presentation/forge_keys.dart';
 import 'package:proxyforge/features/forge/presentation/forge_page.dart';
 import 'package:proxyforge/features/forge/presentation/formats.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_theme.dart';
-import 'package:proxyforge/features/forge/presentation/widgets/brand.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/design_tiles.dart';
 
 import '../../../support/forge_fakes.dart';
 import '../../../support/images.dart';
 import '../../../support/web_fakes.dart';
 
-const _windowSize = Size(960, 680 + BrandBar.height);
+// Fenêtre de référence (FT-039 : 680 de contenu sous l'ancienne barre de
+// 38 ; FT-107 : la barre fait 64).
+const _windowSize = Size(960, 718);
 
 /// Fichier déposé tel que le donne un navigateur : un nom et des octets,
 /// le chemin n'étant qu'une URL `blob:`. En VM, `XFile` ignore `name` et le
@@ -107,7 +108,7 @@ void main() {
         ),
       );
       await tester.pump();
-      await tester.tap(find.text('Réglages…'));
+      await tester.tap(find.byKey(ForgeKeys.webSettings));
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.byKey(ForgeKeys.backImageButton));
       await tester.pumpAndSettle();

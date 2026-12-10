@@ -27,7 +27,12 @@ import 'package:proxyforge/features/forge/presentation/forge_keys.dart';
 import '../../../../support/forge_fakes.dart';
 import '../../../../support/images.dart';
 
-class MockForgeCubit extends MockCubit<ForgeState> implements ForgeCubit {}
+class MockForgeCubit extends MockCubit<ForgeState> implements ForgeCubit {
+  // FT-105, FT-107 : la planche de l'accueil demande ses premières
+  // impressions ; le cubit simulé n'en trouve aucune.
+  @override
+  Future<Map<String, Uri>> firstPrintings(Set<String> names) async => const {};
+}
 
 /// Rendu factice : mémorise les pages demandées, rend le PNG transparent.
 class FakePageRenderer implements PageRenderer {

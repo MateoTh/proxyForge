@@ -14,7 +14,7 @@ const _recomposed = [
   'lib/features/forge/presentation/web/web_decklist_field.dart',
   'lib/features/forge/presentation/web/web_mention.dart',
   'lib/features/forge/presentation/mobile/screens/mobile_home_screen.dart',
-  'lib/features/forge/presentation/widgets/repos_view.dart',
+  'lib/features/forge/presentation/widgets/scale_segmented.dart',
   'lib/features/forge/presentation/widgets/sheet_view.dart',
   'lib/features/forge/presentation/widgets/inline_notice.dart',
   // FT-096 : écran En cours desktop.

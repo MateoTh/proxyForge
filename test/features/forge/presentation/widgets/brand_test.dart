@@ -41,17 +41,6 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('AC-2 - BrandBar is 38px tall with logo and wordmark', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _wrap(const SizedBox(width: 600, child: BrandBar())),
-    );
-    expect(find.text('proxyforge'), findsOneWidget);
-    expect(find.byType(ProxyforgeMark), findsOneWidget);
-    expect(tester.getSize(find.byType(BrandBar)).height, 38);
-  });
-
   for (final b in Brightness.values) {
     testWidgets('AC-7 - ${b.name} : 9 carrés de 16 aux positions 4, 24 et 44, '
         'sans arrondi, le centre pr, les huit autres fg1', (tester) async {
@@ -115,45 +104,5 @@ void main() {
       _markPaint(tester),
       paints..rect(rect: const Rect.fromLTWH(2.5, 2.5, 10, 10)),
     );
-  });
-
-  testWidgets('AC-7 - logotype : Archivo 700 fg1, interlettrage −1 %, marque '
-      'de 16 à 6 px du texte', (tester) async {
-    final c = ForgeColors.light;
-    await tester.pumpWidget(
-      _wrap(const SizedBox(width: 600, child: BrandBar())),
-    );
-    final style = tester.widget<Text>(find.text('proxyforge')).style!;
-    expect(style.fontFamily, 'Archivo');
-    expect(style.fontWeight, FontWeight.w700);
-    expect(style.fontSize, 13);
-    expect(style.color, c.fg1);
-    expect(style.letterSpacing, closeTo(-0.13, 1e-9));
-    final mark = tester.getRect(find.byType(ProxyforgeMark));
-    expect(mark.size, const Size(16, 16));
-    final text = tester.getRect(find.text('proxyforge'));
-    expect(text.left - mark.right, 6);
-  });
-
-  testWidgets('AC-1 - la barre de marque est soulignée en bd, pas en hl', (
-    tester,
-  ) async {
-    final c = ForgeColors.light;
-    await tester.pumpWidget(
-      _wrap(const SizedBox(width: 600, child: BrandBar())),
-    );
-    final borders = tester
-        .widgetList<DecoratedBox>(
-          find.descendant(
-            of: find.byType(BrandBar),
-            matching: find.byType(DecoratedBox),
-          ),
-        )
-        .map((d) => d.decoration)
-        .whereType<BoxDecoration>()
-        .map((d) => d.border)
-        .whereType<Border>();
-    expect(borders.map((b) => b.bottom.color), contains(c.bd));
-    expect(borders.map((b) => b.bottom.color), isNot(contains(c.hl)));
   });
 }

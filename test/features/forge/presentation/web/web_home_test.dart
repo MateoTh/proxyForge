@@ -23,9 +23,7 @@ import 'package:proxyforge/features/forge/presentation/theme/forge_colors.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_theme.dart';
 import 'package:proxyforge/features/forge/presentation/web/web_app_bar.dart';
 import 'package:proxyforge/features/forge/presentation/web/web_formats.dart';
-import 'package:proxyforge/features/forge/presentation/widgets/brand.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/card_tile.dart';
-import 'package:proxyforge/features/forge/presentation/widgets/drop_zone.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/error_card.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/forge_buttons.dart';
 
@@ -174,18 +172,17 @@ void main() {
 
       expect(find.byType(WebAppBar), findsOneWidget);
       expect(find.byKey(ForgeKeys.webAppBar), findsOneWidget);
-      expect(find.byType(BrandBar), findsNothing);
       expect(tester.getSize(find.byType(WebAppBar)).height, WebAppBar.height);
       expect(find.text('proxyforge'), findsOneWidget);
     });
 
-    testWidgets('AC-1 - The native desktop keeps the brand bar', (
+    // FT-107 : le desktop prend aussi la barre du web.
+    testWidgets('AC-1 - The native desktop has the web bar too (FT-107)', (
       tester,
     ) async {
       await pumpHome(tester, isWeb: false, size: const Size(960, 718));
 
-      expect(find.byType(BrandBar), findsOneWidget);
-      expect(find.byType(WebAppBar), findsNothing);
+      expect(find.byType(WebAppBar), findsOneWidget);
     });
 
     testWidgets('AC-1 - « Réglages » opens the settings, not during a run', (
@@ -353,9 +350,6 @@ void main() {
       expect(find.byKey(ForgeKeys.webSteps), findsOneWidget);
       expect(find.byKey(ForgeKeys.webMention), findsOneWidget);
       expect(find.text(webMentionLong), findsOneWidget);
-
-      expect(find.byType(DropZone), findsNothing);
-      expect(find.byType(OrDivider), findsNothing);
 
       final preview = find.byKey(ForgeKeys.previewButton);
       final forge = find.byKey(ForgeKeys.forgeButton);

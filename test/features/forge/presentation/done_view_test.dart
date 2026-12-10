@@ -26,7 +26,12 @@ import '../../../support/web_home_support.dart';
 /// FT-097 : écran Terminé desktop (`refs/maquette/forge-2-desktop-flux`,
 /// `#termine`, T1, T2, T3).
 
-class _MockCubit extends MockCubit<ForgeState> implements ForgeCubit {}
+class _MockCubit extends MockCubit<ForgeState> implements ForgeCubit {
+  // FT-105, FT-107 : la planche de l'accueil demande ses premières
+  // impressions ; le cubit simulé n'en trouve aucune.
+  @override
+  Future<Map<String, Uri>> firstPrintings(Set<String> names) async => const {};
+}
 
 const _a4 = PrintSettings(paper: PaperSize.a4, bleed: Bleed.none);
 
@@ -302,7 +307,8 @@ void main() {
       expect(find.byKey(ForgeKeys.doneSlotEmpty), findsNWidgets(5));
       // Pas de cellule ni de planche orange : l'orange est au primaire.
       final first = tester.getRect(find.byKey(ForgeKeys.doneSheet(0)));
-      expect(first.left, 28);
+      // FT-107 : barre de 64, marges du cadre web (16 / 20 / 28).
+      expect(first.left, 20);
     });
 
     testWidgets('AC-4 - Un clic sur une planche ouvre son PDF', (tester) async {
@@ -345,7 +351,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Ligne non reconnue'), findsNothing);
-      expect(tester.getRect(bar).bottom, closeTo(680 - 20, .01));
+      expect(tester.getRect(bar).bottom, closeTo(680 - 28, .01));
 
       await _pump(tester, _t1.copyWith(warnings: const ForgeWarnings()));
       expect(find.byKey(ForgeKeys.doneWarningsBar), findsNothing);
@@ -386,9 +392,9 @@ void main() {
         expect(find.text(text), findsOneWidget, reason: text);
       }
       final panel = tester.getRect(find.byKey(ForgeKeys.doneWarningsPanel));
-      expect(panel.left, 28);
-      expect(panel.right, 960 - 28);
-      expect(panel.bottom, closeTo(680 - 62, .01));
+      expect(panel.left, 20);
+      expect(panel.right, 960 - 20);
+      expect(panel.bottom, closeTo(680 - 28 - 42, .01));
       expect(tester.takeException(), isNull);
 
       await tester.tap(find.byKey(ForgeKeys.doneWarningsBar));

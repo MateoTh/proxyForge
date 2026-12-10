@@ -7,9 +7,9 @@ import '../theme/forge_text.dart';
 import '../widgets/brand.dart';
 import '../widgets/forge_buttons.dart';
 
-/// FT-089 : barre de l'app web (≥ 720 px, toutes les phases), à la place de
-/// `BrandBar` : marque à gauche, « Réglages » à droite (FT-094 : plus de
-/// « Comment ça marche »). FT-105 : 64 de haut, transparente (les traits de
+/// FT-089 : barre de l'app web (≥ 720 px, toutes les phases) ; FT-107 : la
+/// barre du desktop aussi, à la place de la barre de titre de 38. Marque à
+/// gauche, « Réglages » à droite (FT-094 : plus de « Comment ça marche »). FT-105 : 64 de haut, transparente (les traits de
 /// l'accueil passent dessous), logo 28 et « proxyforge » en `title` gras ;
 /// « Réglages » garde un fond `bg`.
 class WebAppBar extends StatelessWidget {
@@ -17,7 +17,14 @@ class WebAppBar extends StatelessWidget {
     super.key = ForgeKeys.webAppBar,
     required this.padX,
     required this.onSettings,
+    this.padLeft,
   });
+
+  /// FT-107 : marge gauche propre (macOS : 80, place des pastilles).
+  final double? padLeft;
+
+  /// Marge gauche sous macOS : les pastilles de la fenêtre.
+  static const double macPadLeft = 80;
 
   static const double height = 64;
 
@@ -34,7 +41,7 @@ class WebAppBar extends StatelessWidget {
     final c = ForgeColors.of(context);
     return Container(
       height: height,
-      padding: EdgeInsets.symmetric(horizontal: padX),
+      padding: EdgeInsets.only(left: padLeft ?? padX, right: padX),
       child: Row(
         children: [
           const ProxyforgeMark(size: 28),

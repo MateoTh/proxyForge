@@ -2,12 +2,16 @@ import 'package:flutter/material.dart';
 
 import '../../theme/forge_colors.dart';
 import '../../theme/forge_text.dart';
-import '../../widgets/drop_zone.dart' show DecklistField;
 
 /// Champ decklist mobile (maquette : 210 px, bordure `bd`, rayon 0, fond
 /// `sf`, `padding 12 14`, mono 13 / 1.6, texte `fg2`, placeholder `fg4`) ;
 /// FT-091 : focus `fg1` 2 px, curseur du thème (`fg1`).
 /// Contrôlé par `state.input.text`, comme le champ desktop.
+/// Exemple du champ vide (FT-092, repris du champ desktop retiré par
+/// FT-107).
+const String mobileDecklistPlaceholder =
+    '1 Kambal, Profiteering Mayor (OTJ) 211\n4 Lightning Bolt (2ED) 162\n…';
+
 class MobileDecklistField extends StatefulWidget {
   const MobileDecklistField({
     super.key,
@@ -80,7 +84,7 @@ class _MobileDecklistFieldState extends State<MobileDecklistField> {
           horizontal: 14,
           vertical: 12,
         ),
-        hintText: DecklistField.placeholder,
+        hintText: mobileDecklistPlaceholder,
         hintStyle: ForgeText.mono(13, color: c.fg4, height: 1.6),
         hintMaxLines: 3,
         enabledBorder: widget.highlighted ? border(c.fg1, 2) : border(c.bd, 1),

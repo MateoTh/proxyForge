@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:proxyforge/features/forge/presentation/web/web_app_bar.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/decklist_parse_result.dart';
@@ -39,7 +40,12 @@ import '../../../support/fixtures.dart';
 import '../../../support/forge_fakes.dart';
 import '../../../support/web_home_support.dart';
 
-class MockForgeCubit extends MockCubit<ForgeState> implements ForgeCubit {}
+class MockForgeCubit extends MockCubit<ForgeState> implements ForgeCubit {
+  // FT-105, FT-107 : la planche de l'accueil demande ses premières
+  // impressions ; le cubit simulé n'en trouve aucune.
+  @override
+  Future<Map<String, Uri>> firstPrintings(Set<String> names) async => const {};
+}
 
 /// PNG 1×1 transparent : vignette factice pour ne pas toucher le réseau.
 final Uint8List kTransparentImage = Uint8List.fromList(const [
@@ -114,7 +120,9 @@ final Uint8List kTransparentImage = Uint8List.fromList(const [
 
 // Maquette 960×680 ; FT-039 ajoute la barre de marque de 38px en tête, donc on
 // laisse au contenu sa hauteur d'avant (680) sous la barre.
-const _windowSize = Size(960, 680 + BrandBar.height);
+// Fenêtre de référence (FT-039 : 680 de contenu sous l'ancienne barre de
+// 38 ; FT-107 : la barre fait 64).
+const _windowSize = Size(960, 718);
 
 const _idle = ForgeState(
   settings: ForgeSettings(outputDir: '/out', model: 'upscayl-standard-4x'),
@@ -240,20 +248,21 @@ void main() {
     await setWindow(tester);
     await _pumpState(tester, _idle);
 
+    // FT-107 : l'accueil du web, avec l'échelle dans le pied de la carte.
     for (final copy in [
       'Choisir un fichier…',
-      'ou coller la decklist',
       'Échelle',
       '×2',
       '×3',
       '×4',
-      'Réglages…',
+      'Réglages',
       'Changer les artworks',
       'Forger',
     ]) {
       expect(find.text(copy), findsOneWidget, reason: copy);
     }
-    expect(find.textContaining('Déposez une decklist'), findsOneWidget);
+    expect(find.text('ou coller la decklist'), findsNothing);
+    expect(find.textContaining('Déposez une decklist'), findsNothing);
     // FT-092 : plus de sélecteur de modèle ni d'état du moteur sur Repos.
     expect(find.text('Modèle'), findsNothing);
     expect(find.text('upscayl-standard-4x'), findsNothing);
@@ -262,10 +271,11 @@ void main() {
     expect(find.text('Annuler'), findsNothing);
   });
 
-  testWidgets('FT-039 AC-3 - Brand bar tops the screen', (tester) async {
+  // FT-107 : la barre du web remplace la barre de marque.
+  testWidgets('FT-039 AC-3 - The bar tops the screen (FT-107)', (tester) async {
     await setWindow(tester);
     await _pumpState(tester, _idle);
-    expect(find.byType(BrandBar), findsOneWidget);
+    expect(find.byType(WebAppBar), findsOneWidget);
     expect(find.text('proxyforge'), findsOneWidget);
     // La barre coiffe le contenu : le champ decklist reste présent dessous.
     expect(find.byType(ProxyforgeMark), findsOneWidget);
@@ -595,7 +605,7 @@ void main() {
       await cubit.start();
       await tester.pumpWidget(_app(cubit));
       await tester.pump();
-      await tester.tap(find.text('Réglages…'));
+      await tester.tap(find.byKey(ForgeKeys.webSettings));
       await tester.pumpAndSettle();
 
       final button = find.byKey(ForgeKeys.calibrationButton);
@@ -632,13 +642,20 @@ void main() {
     await tester.pump();
 
     expect(find.text('SORTIE'), findsNothing);
-    await tester.tap(find.text('Réglages…'));
+    await tester.tap(find.byKey(ForgeKeys.webSettings));
     await tester.pumpAndSettle();
 
     // Réglages v2 (FT-032, refs/reglages-v2) : panneau 480, onglet Deck.
     expect(tester.getSize(find.byType(SettingsPanel)).width, 480);
+    // FT-107 : « Réglages » est aussi le bouton de la barre.
+    expect(
+      find.descendant(
+        of: find.byType(SettingsPanel),
+        matching: find.text('Réglages'),
+      ),
+      findsOneWidget,
+    );
     for (final copy in [
-      'Réglages',
       'Deck',
       'Installation',
       'Impression',
@@ -733,7 +750,7 @@ void main() {
       await cubit.start();
       await tester.pumpWidget(_app(cubit));
       await tester.pump();
-      await tester.tap(find.text('Réglages…'));
+      await tester.tap(find.byKey(ForgeKeys.webSettings));
       await tester.pumpAndSettle();
       return cubit;
     }
@@ -2181,7 +2198,7 @@ void main() {
         await cubit.start();
         await tester.pumpWidget(_app(cubit));
         await tester.pump();
-        await tester.tap(find.text('Réglages…'));
+        await tester.tap(find.byKey(ForgeKeys.webSettings));
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(ForgeKeys.settingsTab(tab)));
         await tester.pumpAndSettle();

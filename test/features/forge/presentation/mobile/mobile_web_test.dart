@@ -19,7 +19,12 @@ import 'package:proxyforge/features/forge/presentation/theme/forge_theme.dart';
 import '../../../../support/forge_fakes.dart';
 import '../../../../support/images.dart';
 
-class MockForgeCubit extends MockCubit<ForgeState> implements ForgeCubit {}
+class MockForgeCubit extends MockCubit<ForgeState> implements ForgeCubit {
+  // FT-105, FT-107 : la planche de l'accueil demande ses premières
+  // impressions ; le cubit simulé n'en trouve aucune.
+  @override
+  Future<Map<String, Uri>> firstPrintings(Set<String> names) async => const {};
+}
 
 /// FT-086 AC-3 : sur le web, le Terminé mobile télécharge les PDF
 /// (« Télécharger le PDF » / « Télécharger les PDF ») au lieu de les

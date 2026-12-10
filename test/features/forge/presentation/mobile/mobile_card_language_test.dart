@@ -22,7 +22,12 @@ import '../../../../support/images.dart';
 /// (G3b), repères de bande, encart basse définition + « Imprimer en
 /// anglais ».
 
-class MockForgeCubit extends MockCubit<ForgeState> implements ForgeCubit {}
+class MockForgeCubit extends MockCubit<ForgeState> implements ForgeCubit {
+  // FT-105, FT-107 : la planche de l'accueil demande ses premières
+  // impressions ; le cubit simulé n'en trouve aucune.
+  @override
+  Future<Map<String, Uri>> firstPrintings(Set<String> names) async => const {};
+}
 
 const _phone = Size(402, 874);
 

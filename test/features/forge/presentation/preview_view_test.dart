@@ -24,7 +24,12 @@ import '../../../support/web_home_support.dart';
 
 /// FT-098 : Aperçu desktop recomposé (maquette page 3, plans A1, A2, A3,
 /// P1, P2, L1, L2).
-class _MockCubit extends MockCubit<ForgeState> implements ForgeCubit {}
+class _MockCubit extends MockCubit<ForgeState> implements ForgeCubit {
+  // FT-105, FT-107 : la planche de l'accueil demande ses premières
+  // impressions ; le cubit simulé n'en trouve aucune.
+  @override
+  Future<Map<String, Uri>> firstPrintings(Set<String> names) async => const {};
+}
 
 final _thumb = Uri.parse('https://c/normal/x.jpg');
 

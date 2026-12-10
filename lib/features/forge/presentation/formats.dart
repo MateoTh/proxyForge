@@ -1142,3 +1142,6 @@ String zoomCodeLine({
 
 const String previewPreferredLanguage = 'Langue préférée';
 const String designsLabel = 'Mes designs';
+
+/// FT-092, FT-107 : libellé du segmenté d'échelle.
+const String scaleLabel = 'Échelle';

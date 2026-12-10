@@ -11,7 +11,7 @@ created: 2026-12-10
 updated: 2026-12-10
 started: 2026-12-10
 sdd_pipeline: proxyforge-sdd
-phase: P3
+phase: P5
 ---
 
 # FT-107 — Design web sur desktop : accueil, forge et résultat
@@ -255,6 +255,11 @@ pas encore codés.
 
 | Date | Écart | Raison |
 |---|---|---|
+| 2026-12-10 | En Erreur, la ligne d'état de la carte et « Changer les artworks » ne s'affichent pas. | La carte d'erreur dit déjà « Aucune carte reconnue » ; `ReposView` masquait « Changer les artworks » en Erreur (règle 2). |
+| 2026-12-10 | Sur macOS, seule la barre décale son logo à 80 ; le contenu garde la marge du web (48). | La spec ne parle que de la barre ; le titre reste aligné sur la maquette. |
+| 2026-12-10 | Retirés : `ReposView`, `BrandBar`, `drop_zone.dart` (`DropZone`, `OrDivider`, `DecklistField`), `ForgeKeys.settingsButton`, l'ancienne mise en page web de l'Erreur (`_content`, `_Footer`). Le placeholder mobile passe dans `mobile_decklist_field.dart`. | Code mort après la bascule. |
+| 2026-12-10 | Le segmenté d'échelle passe dans `scale_segmented.dart`, les notices dans `decklist_notice.dart`. | Repris de `ReposView`, retirée. |
+| 2026-12-10 | Tests : `repos_test.dart` (FT-092) retiré, remplacé par `desktop_home_test.dart`. Trois tests `BrandBar` retirés de `brand_test`. Fenêtres `960 × (680 + BrandBar.height)` écrites `960 × 718`. Géométrie d'En cours et de Terminé mise à jour (barre de 64, marges 16 / 20 / 28). Les Réglages s'ouvrent par la barre. Les cubits simulés (24 fichiers) répondent à `firstPrintings`. Le banc `ft091_desktop_captures_test` est adapté. | Tests de l'ancien accueil et de l'ancienne barre. Le détail du texte des notices (numéros de lignes) reste couvert par les tests d'`InlineNotice` et des formats. |
 
 ## Validation finale / preuves
 
