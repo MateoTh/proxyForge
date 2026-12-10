@@ -144,16 +144,18 @@ void main() {
 
         expect(find.text('proxyforge'), findsOneWidget);
         expect(find.byKey(MobileKeys.settingsButton), findsOneWidget);
-        // FT-101 (MB2) : puces au lieu des lignes Sortie et Recto-verso.
+        // FT-108 (W8) : titre, carte avec « Coller » ; ni puces, ni note
+        // upscale, ni « Effacer » sans decklist.
+        expect(find.byKey(MobileKeys.webHeroTitle), findsOneWidget);
         expect(find.text('DECKLIST'), findsNothing);
         expect(find.text('Coller'), findsOneWidget);
-        expect(find.text('Effacer'), findsOneWidget);
+        expect(find.text('Effacer'), findsNothing);
         expect(find.byKey(MobileKeys.decklistField), findsOneWidget);
         expect(find.text('Sortie'), findsNothing);
-        expect(find.text('Recto-verso'), findsOneWidget);
+        expect(find.text('Recto-verso'), findsNothing);
         // FT-103 : plus de ligne Jetons au Repos.
         expect(find.text('Jetons'), findsNothing);
-        expect(find.textContaining('Impression en'), findsOneWidget);
+        expect(find.textContaining('Impression en'), findsNothing);
         expect(find.text('Forger'), findsOneWidget);
         expect(_isEnabled(tester, find.text('Forger')), isFalse);
       },
@@ -183,13 +185,14 @@ void main() {
   });
 
   group('FT-044 AC-2 — row values', () {
-    testWidgets('AC-2 - Rows show the derived values', (tester) async {
+    // FT-108 : les puces de réglages sont retirées (Réglages par la barre).
+    testWidgets('AC-2 - No settings chips on the decklist screen', (
+      tester,
+    ) async {
       await _pump(tester, _idle);
 
-      // FT-101 (MB2) : puces en lecture seule.
-      expect(find.text('Massicot · A4'), findsOneWidget);
-      expect(find.text('Dos Classique'), findsOneWidget);
-      expect(find.text('EN'), findsOneWidget);
+      expect(find.text('Massicot · A4'), findsNothing);
+      expect(find.text('Dos Classique'), findsNothing);
       expect(find.text('Détection auto'), findsNothing);
     });
   });
@@ -260,15 +263,13 @@ void main() {
       expect(_isEnabled(tester, find.text('Forger')), isFalse);
     });
 
-    testWidgets('AC-3 (FT-101) - Gear and the chips open settings', (
-      tester,
-    ) async {
+    // FT-108 : plus de puces, les Réglages s'ouvrent par la barre.
+    testWidgets('AC-3 (FT-101) - The gear opens settings', (tester) async {
       final cubit = await _pump(tester, _idle);
 
       await tester.tap(find.byKey(MobileKeys.settingsButton));
-      await tester.tap(find.byKey(MobileKeys.settingsChips));
 
-      verify(cubit.openSettings).called(2);
+      verify(cubit.openSettings).called(1);
     });
   });
 
@@ -333,6 +334,8 @@ void main() {
       expect(_isEnabled(tester, find.text('Forger')), isTrue);
 
       when(cubit.retry).thenAnswer((_) async {});
+      // FT-108 : la carte d'erreur est dans la page qui défile.
+      await tester.ensureVisible(find.byKey(MobileKeys.retryButton));
       await tester.tap(find.byKey(MobileKeys.retryButton));
       verify(cubit.retry).called(1);
     });
@@ -342,6 +345,7 @@ void main() {
     ) async {
       await _pump(tester, _unreachable);
 
+      await tester.ensureVisible(find.byKey(MobileKeys.editButton));
       await tester.tap(find.byKey(MobileKeys.editButton));
       await tester.pump();
 
@@ -368,7 +372,7 @@ void main() {
     tester,
   ) async {
     final cubit = await _pump(tester, _idle);
-    await tester.tap(find.byKey(MobileKeys.settingsChips));
+    await tester.tap(find.byKey(MobileKeys.settingsButton));
     verify(cubit.openSettings).called(1);
   });
 

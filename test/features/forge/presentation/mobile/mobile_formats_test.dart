@@ -63,14 +63,7 @@ void main() {
     });
   });
 
-  test('AC-1 - the upscale note is the frozen mobile copy', () {
-    expect(mobileUpscaleNoteLead, 'Impression en ');
-    expect(mobileUpscaleNoteSize, '745×1040');
-    expect(
-      mobileUpscaleNoteTail,
-      ' — l’upscale ×2 à ×4 se fait sur proxyforge Desktop.',
-    );
-  });
+  // FT-108 : la note upscale de l'écran decklist est retirée.
 
   // FT-102 : copy de l'Aperçu recomposé (MB5, MB6).
   group('FT-045 AC-6 (FT-102) — Aperçu', () {

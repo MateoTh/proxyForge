@@ -22,17 +22,6 @@ const String rowBackLabel = 'Recto-verso';
 
 // --- Flux mobile (FT-101, refs/maquette page 6 : MB1 à MB4) ----------------
 
-/// Note du Repos (MB2), d'un seul tenant.
-const String mobileUpscaleNote =
-    'Impression en 745 × 1040. L’upscale ×2 à ×4 se fait sur '
-    'proxyforge Desktop.';
-
-/// Lien de la ligne compteur : vide la decklist.
-const String clearDecklistLabel = 'Effacer';
-
-/// Ligne compteur sans carte reconnue (en `er`).
-const String noCardRecognizedLabel = 'Aucune carte reconnue';
-
 /// Bouton de la ligne decklist de Terminé.
 const String copyShortLabel = 'Copier';
 
@@ -44,25 +33,6 @@ String? mobileUnrecognizedLabel(List<UnrecognizedLine> lines) =>
       final n => '$n lignes non reconnues',
     };
 
-/// Puces du Repos (MB2), en lecture seule : découpe et papier, recto-verso,
-/// dos (avec recto-verso), langue préférée.
-List<String> mobileSettingsChips(ForgeSettings settings) {
-  final print = settings.print;
-  final duplex = print.duplex != Duplex.off;
-  final preset = print.backPreset;
-  return [
-    '${cutLayoutLabel(print.cutLayout)} · ${print.paper.label}',
-    duplex ? 'Recto-verso' : 'Recto seul',
-    if (duplex)
-      preset != null
-          ? 'Dos ${preset.label}'
-          : print.backImagePath != null
-          ? 'Dos personnalisé'
-          : 'Sans dos',
-    settings.preferredLanguage.tag,
-  ];
-}
-
 /// Titre de la barre d'En cours et de Terminé : le fichier sans extension,
 /// sinon « Proxies d'un deck ».
 String mobileDeckTitle(DecklistInput input) => switch (input) {
@@ -70,12 +40,6 @@ String mobileDeckTitle(DecklistInput input) => switch (input) {
     name.contains('.') ? name.substring(0, name.lastIndexOf('.')) : name,
   _ => deckFlowTitle,
 };
-
-/// Note sous les lignes de réglage : la taille est rendue en mono.
-const String mobileUpscaleNoteLead = 'Impression en ';
-const String mobileUpscaleNoteSize = '745×1040';
-const String mobileUpscaleNoteTail =
-    ' — l’upscale ×2 à ×4 se fait sur proxyforge Desktop.';
 
 /// Aide de l'écran En cours. La copy d'origine promettait un travail en
 /// arrière-plan : c'est faux (iOS suspend l'app en ~30 s, et Android sans

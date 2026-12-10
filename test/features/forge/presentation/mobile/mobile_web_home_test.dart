@@ -58,8 +58,8 @@ void main() {
     return r.top >= 0 && r.bottom <= 844 + 0.5;
   }
 
-  Finder upscaleNote() =>
-      find.textContaining(mobileUpscaleNoteSize, findRichText: true);
+  // FT-108 : plus de note upscale, ni sur le web ni dans l'app.
+  Finder upscaleNote() => find.textContaining('745', findRichText: true);
 
   // FT-105 (W8) : accroche, carte decklist, boutons 48, planche en décor ;
   // plus de décor à cartes, de « Comment ça marche » ni de vignettes.
@@ -201,37 +201,42 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('AC-7 - Native mobile is unchanged', (tester) async {
+    testWidgets('AC-7 - Native mobile: W8 without upscale note', (
+      tester,
+    ) async {
       await pumpPhone(tester, isWeb: false);
 
-      // FT-101 (MB2) : note d'un seul tenant, « Changer les artworks ».
-      expect(find.text(mobileUpscaleNote), findsOneWidget);
+      // FT-108 : W8 dans l'app, sans note upscale ; « Changer les artworks ».
+      expect(upscaleNote(), findsNothing);
       final preview = tester.getRect(find.byKey(MobileKeys.previewCardsButton));
       final forge = tester.getRect(find.byKey(MobileKeys.forgeButton));
       expect(preview.bottom, lessThanOrEqualTo(forge.top));
       expect(find.text(changeArtworksLabel), findsOneWidget);
 
+      // FT-108 : la composition W8, avec « Coller » au lieu de l'exemple.
       for (final key in [
         MobileKeys.webHeroTitle,
-        MobileKeys.webTryExample,
         MobileKeys.webMention,
-        MobileKeys.webCountLine,
         MobileKeys.webSheet,
         MobileKeys.webStrokes,
+        MobileKeys.pasteButton,
       ]) {
-        expect(find.byKey(key), findsNothing, reason: '$key');
+        expect(find.byKey(key), findsOneWidget, reason: '$key');
       }
+      expect(find.byKey(MobileKeys.webTryExample), findsNothing);
+      expect(find.byKey(MobileKeys.webCountLine), findsNothing);
       expect(
         tester.widget<MobileHomeScreen>(find.byType(MobileHomeScreen)).isWeb,
         isFalse,
       );
     });
 
-    testWidgets('AC-7 - Native mobile keeps its field and footer with a '
+    testWidgets('AC-7 - Native mobile: count line and Effacer with a '
         'decklist', (tester) async {
       await pumpPhone(tester, isWeb: false, text: '1 Sol Ring (C21) 263');
 
-      expect(find.byKey(MobileKeys.webCountLine), findsNothing);
+      expect(find.byKey(MobileKeys.webCountLine), findsOneWidget);
+      expect(find.byKey(MobileKeys.clearButton), findsOneWidget);
       expect(find.text(changeArtworksLabel), findsOneWidget);
     });
   });

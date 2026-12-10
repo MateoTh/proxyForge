@@ -4,7 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:proxyforge/features/forge/domain/models/border_color.dart';
-import 'package:proxyforge/features/forge/domain/models/card_language.dart';
 import 'package:proxyforge/features/forge/domain/models/decklist_parse_result.dart';
 import 'package:proxyforge/features/forge/domain/models/engine_status.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
@@ -187,30 +186,7 @@ void main() {
         '2 lignes non reconnues',
       );
       expect(mobileUnrecognizedLabel(const []), isNull);
-      expect(mobileSettingsChips(_idle.settings), [
-        'Massicot · A4',
-        'Recto-verso',
-        'Dos Classique',
-        'EN',
-      ]);
-      expect(
-        mobileSettingsChips(
-          _idle.settings.copyWith(
-            preferredLanguage: CardLanguage.fr,
-            print: _idle.settings.print.copyWith(
-              duplex: Duplex.off,
-              cutLayout: CutLayout.press,
-            ),
-          ),
-        ),
-        ['Presse · A4', 'Recto seul', 'FR'],
-      );
-      expect(
-        mobileUpscaleNote,
-        'Impression en 745 × 1040. L’upscale ×2 à ×4 se fait sur '
-        'proxyforge Desktop.',
-      );
-      expect(clearDecklistLabel, 'Effacer');
+      // FT-108 : puces, note upscale et ligne compteur retirées (W8).
       expect(copyShortLabel, 'Copier');
       expect(
         mobileDeckTitle(const FileDecklist(name: 'deck-test.txt', text: _deck)),
@@ -260,17 +236,12 @@ void main() {
   });
 
   group('FT-101 — MB2 decklist', () {
-    testWidgets('AC-3 - compteur, non reconnue, puces, note, pied', (
-      tester,
-    ) async {
+    // FT-108 : la ligne compteur devient la ligne d'état W8 ; puces et note
+    // upscale retirées.
+    testWidgets('AC-3 - ligne d’état, non reconnue, pied', (tester) async {
       final cubit = await _pump(tester, _pasted);
-      expect(find.text('2 cartes reconnues'), findsNothing);
-      expect(find.text(recognizedCardsLabel(5)), findsOneWidget);
+      expect(find.byKey(MobileKeys.webCountLine), findsOneWidget);
       expect(find.text('Ligne 3 non reconnue'), findsOneWidget);
-      for (final chip in mobileSettingsChips(_idle.settings)) {
-        expect(find.text(chip), findsOneWidget, reason: chip);
-      }
-      expect(find.text(mobileUpscaleNote), findsOneWidget);
       expect(find.text(changeArtworksLabel), findsOneWidget);
       // FT-103 : plus de ligne Jetons, les jetons sont dans l'Aperçu.
       expect(find.byKey(const Key('mobile.row.tokens')), findsNothing);
@@ -284,13 +255,6 @@ void main() {
       }
       expect(find.byKey(MobileKeys.rowOutput), findsNothing);
       expect(find.byKey(MobileKeys.rowBack), findsNothing);
-      // Les puces ouvrent les Réglages.
-      await tester.tap(find.byKey(MobileKeys.settingsChips));
-      verify(cubit.openSettings).called(1);
-      expect(
-        tester.getSize(find.byKey(MobileKeys.settingsChips)).height,
-        greaterThanOrEqualTo(44),
-      );
       // « Effacer » vide la decklist.
       await tester.tap(find.byKey(MobileKeys.clearButton));
       verify(() => cubit.pasteText('')).called(1);

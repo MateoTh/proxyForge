@@ -27,7 +27,8 @@ const _phone = Size(390, 844);
 const _small = Size(375, 667);
 
 const _idle = ForgeState(
-  settings: ForgeSettings(outputDir: '/docs/proxyforge'),
+  // Le mobile n'upscale jamais (FT-044).
+  settings: ForgeSettings(outputDir: '/docs/proxyforge', skipUpscale: true),
   engine: EngineUnavailable(),
   cache: sampleCache,
 );
@@ -128,7 +129,7 @@ void main() {
           expect(find.byKey(key), findsOneWidget, reason: '$key');
         }
         expect(find.text(pasteLabel), findsOneWidget);
-        expect(find.byKey(MobileKeys.settingsChips), findsNothing);
+        expect(find.text('Recto seul'), findsNothing);
         expect(find.byKey(MobileKeys.webTryExample), findsNothing);
         expect(find.text(webTryExampleShortLabel), findsNothing);
         expect(find.textContaining('proxyforge Desktop'), findsNothing);

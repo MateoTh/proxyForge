@@ -15,7 +15,6 @@ abstract final class MobileKeys {
 
   /// FT-108 : lignes non reconnues sous la carte (app).
   static const unrecognizedLine = Key('mobile.unrecognizedLine');
-  static const settingsChips = Key('mobile.settingsChips');
   static const runGrid = Key('mobile.runGrid');
   static const forgeButton = Key('mobile.forge');
   static const settingsButton = Key('mobile.settings');
