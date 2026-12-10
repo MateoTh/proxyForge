@@ -49,7 +49,8 @@ class DesignBinding extends Equatable {
 /// sinon la 2ᵉ face Scryfall reste), sans zone d'illustration (pas de
 /// mélange FT-063). Un nom inconnu ou d'une autre carte : la ligne garde
 /// Scryfall et l'image est signalée manquante. Une ligne introuvable reste
-/// introuvable.
+/// introuvable. FT-113 : les jetons (section Jetons) et le dos d'une paire
+/// se lient de la même façon.
 DesignBinding bindDesigns(
   List<DeckEntry> entries,
   Map<CardKey, ResolvedCard> resolved,
@@ -58,39 +59,60 @@ DesignBinding bindDesigns(
   final out = <DeckEntry>[];
   final cards = Map.of(resolved);
   final missing = <MissingDesign>[];
+
+  /// Le design [name] de la carte [card], ou `null` (image manquante notée).
+  Design? lookup(String name, ResolvedCard card, String? set, String? num) {
+    final design = library.byName(name);
+    if (design != null && design.identity == card.identity) return design;
+    final m = MissingDesign(
+      name: name,
+      cardName: card.name,
+      code:
+          '${(card.set ?? set ?? '').toUpperCase()} ${card.number ?? num ?? ''}'
+              .trim(),
+    );
+    if (!missing.contains(m)) missing.add(m);
+    return null;
+  }
+
   for (final e in entries) {
+    var entry = e;
     final name = e.design;
     final card = resolved[e.key];
-    if (name == null || card == null || e.section != DeckSection.main) {
-      out.add(e);
-      continue;
+    if (name != null && card != null) {
+      if (lookup(name, card, e.setCode, e.number) case final design?) {
+        entry = DeckEntry(
+          qty: e.qty,
+          name: e.name,
+          setCode: e.setCode ?? card.set,
+          number: e.number ?? card.number,
+          section: e.section,
+          back: e.back,
+          design: design.name,
+          designId: design.id,
+        );
+        cards.putIfAbsent(entry.key, () => designCard(card, design));
+      }
     }
-    final design = library.byName(name);
-    if (design == null || design.identity != card.identity) {
-      final m = MissingDesign(
-        name: name,
-        cardName: card.name,
-        code:
-            '${(card.set ?? e.setCode ?? '').toUpperCase()} '
-                    '${card.number ?? e.number ?? ''}'
-                .trim(),
-      );
-      if (!missing.contains(m)) missing.add(m);
-      out.add(e);
-      continue;
+    // FT-113 : le dos d'une paire porte son propre design.
+    final back = entry.back;
+    final backName = back?.design;
+    final backCard = back == null ? null : resolved[back.key];
+    if (back != null && backName != null && backCard != null) {
+      if (lookup(backName, backCard, back.setCode, back.number)
+          case final design?) {
+        final bound = CardRef(
+          name: back.name,
+          setCode: back.setCode ?? backCard.set,
+          number: back.number ?? backCard.number,
+          design: design.name,
+          designId: design.id,
+        );
+        entry = entry.withBack(bound);
+        cards.putIfAbsent(bound.key, () => designCard(backCard, design));
+      }
     }
-    final bound = DeckEntry(
-      qty: e.qty,
-      name: e.name,
-      setCode: e.setCode ?? card.set,
-      number: e.number ?? card.number,
-      section: e.section,
-      back: e.back,
-      design: design.name,
-      designId: design.id,
-    );
-    out.add(bound);
-    cards.putIfAbsent(bound.key, () => designCard(card, design));
+    out.add(entry);
   }
   return DesignBinding(entries: out, resolved: cards, missing: missing);
 }

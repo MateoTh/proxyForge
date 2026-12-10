@@ -58,6 +58,10 @@ String printedDecklist(
       buffer.write(
         ' // ${designation(back, fallbackSet: ref.setCode, fallbackNum: ref.number)}',
       );
+      // FT-113 : le design du dos, en fin de ligne.
+      if (ref.design case final design? when ref.designId != null) {
+        buffer.write(' [perso: $design]');
+      }
     }
     buffer.write('\n');
   }

@@ -291,6 +291,57 @@ void main() {
       );
     });
 
+    test('a design on a pair back alone is bound by the forge', () async {
+      final cache = RecordingCache();
+      final texts = FakeTextWriter();
+      final o = ForgeOrchestrator(
+        game: testGame(
+          resolver: FakeResolver(
+            result: ResolveResult(
+              resolved: {treasure.key: treasure, soldier.key: soldier},
+              notFound: const [],
+            ),
+          ),
+          tokenResolver: FakeTokenResolver(),
+        ),
+        cache: cache,
+        workspaces: FakeWorkspaceFactory(
+          FakeWorkspace(
+            existing: {
+              '/work/upscaled/tafr-15.png',
+              '/work/upscaled/perso-t2.png',
+            },
+          ),
+        ),
+        runner: FakeRunner(),
+        pdfWriter: FakePdfWriter(),
+        upscaleCache: FakeUpscaleCache(),
+        textWriter: texts,
+        blender: FakeBlender(),
+        designs: FakeDesignStore(designs: [guard]),
+      );
+      await o
+          .run(
+            ForgeRequest(
+              text:
+                  '// Jetons\n'
+                  '1 Treasure (TAFR) 15 // Soldier (TMKC) 3 [perso: Garde]',
+              settings: const ForgeSettings(
+                outputDir: '/out',
+                model: 'realesrgan-x4plus',
+              ),
+              baseName: 'deck',
+              engine: readyEngine,
+            ),
+          )
+          .toList();
+      expect(cache.fetched, [(treasure.key, FaceSide.front)]);
+      expect(
+        texts.writes.single.$2,
+        '// Jetons\n1 Treasure (TAFR) 15 // Soldier (TMKC) 3 [perso: Garde]\n',
+      );
+    });
+
     test('printedDecklist writes a single token design', () {
       final b = bindDesigns(
         parser.parse('// Jetons\n2 Treasure (TAFR) 15 [perso: Or]').entries,

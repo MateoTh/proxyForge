@@ -22,10 +22,13 @@ class DecklistParser implements DeckParser {
 
   /// `2 Treasure (TAFR) 15 // Soldier (TMKC) 3` (FT-023) : deux moitiés
   /// portant chacune `(SET) numéro`. Groupes : 1 quantité, 2–4 recto,
-  /// 5–7 dos. Sans `(SET) numéro` avant le `//`, la ligne est une carte dont
-  /// le nom contient `//` (`Wicked // Cursed`).
+  /// 5 suffixes du recto (FT-113 : `[perso: Or]` avant le `//`), 6–8 dos.
+  /// Sans `(SET) numéro` avant le `//`, la ligne est une carte dont le nom
+  /// contient `//` (`Wicked // Cursed`). Les suffixes du dos sont en fin de
+  /// ligne, retirés avant.
   static final RegExp pairLine = RegExp(
     r'^\s*(\d+)\s*x?\s+(.+?)\s+\((\w{2,6})\)\s+([\p{L}\p{N}_\u2605\u2020-]+)'
+    r'((?:\s*(?:\[[^\]]*\]|\*[A-Za-z]\*))*)'
     r'\s*//\s*(.+?)\s+\((\w{2,6})\)\s+([\p{L}\p{N}_\u2605\u2020-]+)\s*$',
     unicode: true,
   );
@@ -123,23 +126,29 @@ class DecklistParser implements DeckParser {
   /// Une ligne déjà `trim()`ée → entrée, ou `null` si non reconnue
   /// (quantité 0 comprise).
   DeckEntry? parseLine(String line, {DeckSection section = DeckSection.main}) {
-    final design = section == DeckSection.main ? designOf(line) : null;
+    // FT-113 : un design se lit aussi dans la section Jetons ; la langue
+    // non (les jetons restent en anglais).
+    final design = designOf(line);
     final lang = section == DeckSection.main ? languageOf(line) : null;
     line = stripTags(line);
     final pair = pairLine.firstMatch(line);
     if (pair != null) {
       final qty = int.parse(pair.group(1)!);
       if (qty == 0) return null;
+      // FT-113 : un design par moitié — celui du recto avant le `//`, celui
+      // du dos en fin de ligne.
       return DeckEntry(
         qty: qty,
         name: pair.group(2)!.trim(),
         setCode: pair.group(3)!.toLowerCase(),
         number: pair.group(4)!,
         section: section,
+        design: designOf(pair.group(5)!),
         back: CardRef(
-          name: pair.group(5)!.trim(),
-          setCode: pair.group(6)!.toLowerCase(),
-          number: pair.group(7)!,
+          name: pair.group(6)!.trim(),
+          setCode: pair.group(7)!.toLowerCase(),
+          number: pair.group(8)!,
+          design: design,
         ),
       );
     }

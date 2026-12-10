@@ -1172,14 +1172,27 @@ class PreviewState extends Equatable {
   int designCount(PreviewCard card) =>
       card.design == null ? designsFor(card.identity).length : 0;
 
-  /// Tuiles dont l'image perso manque.
-  int get missingDesignCount =>
-      cards.where((c) => c.missingDesign != null).length;
+  /// Tuiles dont l'image perso manque (FT-113 : jetons compris).
+  int get missingDesignCount => [
+    ...cards,
+    for (final t in tokens) t.card,
+  ].where((c) => c.missingDesign != null).length;
 
-  /// Exemplaires du deck ouvert qui portent [design].
-  int designUsage(Design design) => cards
-      .where((c) => c.design?.id == design.id)
-      .fold(0, (sum, c) => sum + c.qty);
+  /// La première carte, sinon le premier jeton (FT-113), dont l'image perso
+  /// manque.
+  PreviewCard? get firstMissingDesign =>
+      cards.where((c) => c.missingDesign != null).firstOrNull ??
+      tokens
+          .map((t) => t.card)
+          .where((c) => c.missingDesign != null)
+          .firstOrNull;
+
+  /// Exemplaires du deck ouvert qui portent [design] (FT-113 : jetons
+  /// compris).
+  int designUsage(Design design) => [
+    ...cards,
+    for (final t in tokens) t.card,
+  ].where((c) => c.design?.id == design.id).fold(0, (sum, c) => sum + c.qty);
 
   /// Exemplaires visés par le prochain choix d'impression : borné à la
   /// quantité du groupe ouvert.

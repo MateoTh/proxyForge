@@ -10,7 +10,9 @@ import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
 import '../theme/forge_radius.dart';
 import '../theme/forge_text.dart';
-import 'card_tile.dart' show DfcBadge, ModifiedDot, QtyBadge, ThumbnailImage;
+import 'card_tile.dart'
+    show DfcBadge, ModifiedDot, QtyBadge, ThumbnailImage, TileDropOverlay;
+import 'design_tiles.dart' show DashedBorder, DesignDropTarget;
 import 'forge_chip.dart';
 import 'forge_segmented.dart';
 import 'preview_grid.dart';
@@ -32,7 +34,12 @@ class TokenSection extends StatelessWidget {
     required this.onPairQty,
     required this.onBackAction,
     required this.onOpen,
+    this.onDropImage,
   });
+
+  /// FT-113 : image déposée sur la tuile d'un jeton (desktop) : il s'ouvre
+  /// et le cadrage le vise.
+  final void Function(CardKey key, String path)? onDropImage;
 
   final PreviewState preview;
   final ThumbnailImage thumbnailImage;
@@ -190,6 +197,7 @@ class TokenSection extends StatelessWidget {
             onQty: (qty) => onPairQty(pairing, qty),
             onBackAction: () => onBackAction(pairing.front),
             onOpen: onOpen,
+            onDropImage: onDropImage,
           ),
       for (final t in preview.tokens)
         if (!t.enabled)
@@ -204,6 +212,7 @@ class TokenSection extends StatelessWidget {
             thumbnailImage: thumbnailImage,
             onToggle: () => onToggleToken(t.key),
             onOpen: onOpen,
+            onDropImage: onDropImage,
           ),
       if (preview.tokensLoading) ...[
         const SkeletonTile.grid(),
@@ -284,8 +293,13 @@ class TokenTile extends StatefulWidget {
     this.onQty,
     this.onBackAction,
     required this.onOpen,
+    this.onDropImage,
     this.touch = false,
   });
+
+  /// FT-113 : dépôt d'une image sur la tuile (desktop) ; vise la face
+  /// affichée en grand.
+  final void Function(CardKey key, String path)? onDropImage;
 
   /// FT-103 (MB11) : variante tactile du mobile, compteur 36 à cases de 36,
   /// case cliquable sur 44, lien du dos sur 40 de haut.
@@ -357,12 +371,16 @@ class _TokenTileState extends State<TokenTile> {
     final noteTop = top + (touch ? 66 : 48);
     final pair = w.back != null;
     // FT-025 : les codes restent recto / verso quand la carte est retournée.
+    // FT-113 : une face perso s'écrit « Perso · nom », une face dont l'image
+    // manque « Image manquante ».
+    String faceCode(PreviewCard f) => switch (f) {
+      PreviewCard(missingDesign: _?) => missingDesignTitle,
+      PreviewCard(design: final d?) => zoomPersoPrinting(d.name),
+      _ => cardCode(f.set, f.number),
+    };
     final codes = w.back == null
         ? cardCode(w.front.set, w.front.number)
-        : tokenPairCodes(
-            cardCode(w.front.set, w.front.number),
-            cardCode(w.back!.set, w.back!.number),
-          );
+        : tokenPairCodes(faceCode(w.front), faceCode(w.back!));
 
     // Codes, nature et point modifiée (sans clic : les zones du compteur et
     // le lien passent).
@@ -370,20 +388,43 @@ class _TokenTileState extends State<TokenTile> {
       child: Row(
         spacing: 6,
         children: [
+          // FT-113 : une face seule prend les puces de la carte (M4, M5).
+          if (!pair && w.front.missingDesign != null)
+            const Flexible(
+              child: ForgeChip(
+                missingDesignTitle,
+                tone: ForgeChipTone.warn,
+                icon: ForgeIcons.alert,
+              ),
+            )
+          else if (!pair && w.front.design != null) ...[
+            const Flexible(
+              child: ForgeChip(persoLabel, tone: ForgeChipTone.inv),
+            ),
+            Flexible(
+              child: Text(
+                w.front.design!.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
+              ),
+            ),
+          ]
           // Paire : les deux codes l'un sous l'autre, lignes serrées, à côté
           // du compteur.
-          Flexible(
-            child: Text(
-              codes,
-              maxLines: pair ? 2 : 1,
-              softWrap: false,
-              overflow: TextOverflow.ellipsis,
-              style: ForgeText.mono(
-                ForgeSize.caption,
-                color: c.fg3,
-              ).copyWith(height: pair ? 1 : null),
+          else
+            Flexible(
+              child: Text(
+                codes,
+                maxLines: pair ? 2 : 1,
+                softWrap: false,
+                overflow: TextOverflow.ellipsis,
+                style: ForgeText.mono(
+                  ForgeSize.caption,
+                  color: c.fg3,
+                ).copyWith(height: pair ? 1 : null),
+              ),
             ),
-          ),
           ?(chip == null ? null : Flexible(child: ForgeChip(chip))),
           if (modified) const ModifiedDot(),
         ],
@@ -415,13 +456,25 @@ class _TokenTileState extends State<TokenTile> {
               ),
             ),
           );
-    return Column(
+    final column = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 6,
       children: [
         Stack(
           clipBehavior: Clip.none,
           children: [
+            // FT-113 (M5) : image perso manquante de la face affichée,
+            // tirets `wa` à 2 px.
+            if (big.missingDesign != null)
+              Positioned(
+                left: -3,
+                top: -3,
+                right: -3,
+                bottom: -3,
+                child: CustomPaint(
+                  foregroundPainter: DashedBorder(color: c.wa),
+                ),
+              ),
             // FT-099 : pas de filet au repos ; jeton ouvert : filet 2 `pr`.
             if (w.open)
               Positioned(
@@ -615,9 +668,28 @@ class _TokenTileState extends State<TokenTile> {
         ),
       ],
     );
+    // FT-113 : dépôt d'une image (desktop), comme la tuile de carte.
+    final onDrop = w.onDropImage;
+    if (onDrop == null || touch) return column;
+    return DesignDropTarget(
+      dropKey: ForgeKeys.tokenDrop(tile),
+      onImage: (path) => onDrop(big.key, path),
+      overlay: (context) => TileDropOverlay(dropOnTileLabel(big.name)),
+      child: column,
+    );
   }
 
   Widget _thumb(PreviewCard card, double opacity) {
+    // FT-113 (M5) : pas de vignette quand l'image perso manque.
+    if (card.missingDesign != null) {
+      return Center(
+        child: Icon(
+          ForgeIcons.imageOff,
+          size: 22,
+          color: ForgeColors.of(context).wa,
+        ),
+      );
+    }
     final url = card.thumbnailUrl;
     if (url == null) return const SizedBox.shrink();
     return Opacity(

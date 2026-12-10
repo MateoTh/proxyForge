@@ -344,7 +344,7 @@ class _CardTileState extends State<CardTile> {
       tile = DesignDropTarget(
         dropKey: ForgeKeys.cardDrop(card.key),
         onImage: onImage,
-        overlay: (context) => _DropOverlay(dropOnTileLabel(card.name)),
+        overlay: (context) => TileDropOverlay(dropOnTileLabel(card.name)),
         child: tile,
       );
     }
@@ -528,9 +528,10 @@ class _MissingDesign extends StatelessWidget {
   }
 }
 
-/// Voile « Déposer pour … » pendant le survol d'un fichier (maquette A1b).
-class _DropOverlay extends StatelessWidget {
-  const _DropOverlay(this.label);
+/// Voile « Déposer pour … » pendant le survol d'un fichier (maquette A1b) ;
+/// FT-113 : aussi sur la tuile de jeton.
+class TileDropOverlay extends StatelessWidget {
+  const TileDropOverlay(this.label, {super.key});
 
   final String label;
 

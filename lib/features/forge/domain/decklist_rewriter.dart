@@ -186,20 +186,14 @@ String rewriteDesignName(String text, {required String from, String? to}) {
     final line = m.group(1)!;
     final ending = m.group(2)!;
     if (line.isEmpty && ending.isEmpty) break;
-    final tags = DecklistParser.trailingTags.firstMatch(line);
-    if (tags == null) {
-      out
-        ..write(line)
-        ..write(ending);
-      continue;
-    }
-    final renamed = tags.group(0)!.replaceAllMapped(_designTagWithSpace, (t) {
+    // FT-113 : toute la ligne, pour le recto d'une paire (`… 15 [perso: Or]
+    // // Soldier …`) ; les noms de cartes n'ont pas de crochets (FT-026).
+    final renamed = line.replaceAllMapped(_designTagWithSpace, (t) {
       final name = DecklistParser.designTag.firstMatch(t.group(0)!)!.group(1)!;
       if (DesignLibrary.normalize(name) != key) return t.group(0)!;
       return to == null ? '' : _designTag(to);
     });
     out
-      ..write(line.substring(0, tags.start))
       ..write(renamed)
       ..write(ending);
   }

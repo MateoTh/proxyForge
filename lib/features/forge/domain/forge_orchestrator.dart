@@ -262,7 +262,9 @@ class _Run {
 
     var missingDesigns = const <MissingDesign>[];
     final store = o.designs;
-    if (store != null && entries.any((e) => e.design != null)) {
+    // FT-113 : le dos d'une paire de jetons peut porter seul un design.
+    if (store != null &&
+        entries.any((e) => e.design != null || e.back?.design != null)) {
       final binding = bindDesigns(
         entries,
         resolved,

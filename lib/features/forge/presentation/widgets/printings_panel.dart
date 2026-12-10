@@ -62,11 +62,15 @@ class PrintingsPanel extends StatelessWidget {
   /// FT-077 : image déposée sur le panneau (desktop).
   final ValueChanged<String>? onDropImage;
 
-  /// La carte ouverte peut recevoir un design (une carte du deck connue).
-  bool get _designable =>
-      _splittable &&
-      onImportDesign != null &&
-      preview.openCard!.identity != null;
+  /// La carte ouverte peut recevoir un design : une carte du deck connue,
+  /// ou un jeton (FT-113, sans compteur).
+  bool get _designable {
+    final card = preview.openCard;
+    if (card == null || onImportDesign == null || card.identity == null) {
+      return false;
+    }
+    return _splittable || preview.tokens.any((t) => t.key == card.key);
+  }
 
   /// FT-098 (A2) : 344 (la maquette dit 330, où la 3ᵉ ligne sous l'image
   /// déborde) ; + 42 avec la note de langue au pied (L2).

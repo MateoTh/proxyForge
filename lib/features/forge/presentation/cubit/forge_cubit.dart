@@ -52,7 +52,6 @@ import '../../domain/token_section.dart';
 import '../formats.dart';
 import 'forge_state.dart';
 
-
 /// Modèles retenus par défaut, dans l'ordre de préférence, s'ils sont
 /// Modèle retenu par défaut s'il est proposé par le moteur (FT-031).
 const String _preferredModel = 'realesrgan-x4plus';
@@ -1125,10 +1124,16 @@ class ForgeCubit extends Cubit<ForgeState> {
     // lignes paires (FT-023) fixent des dos et le mode recto-verso.
     final creators =
         _game.tokens?.detector.creators(result.resolved.values) ?? const {};
-    final section = _sectionTokens(parsed.entries, result, creators);
-    // FT-077 : Mes designs, puis les lignes `[perso: <nom>]` liées.
+    // FT-077 : Mes designs, puis les lignes `[perso: <nom>]` liées ;
+    // FT-113 : les jetons aussi.
     final library = DesignLibrary(await _loadDesigns());
     if (isClosed || state.phase != ForgePhase.preview) return;
+    final section = _sectionTokens(
+      parsed.entries,
+      result,
+      creators,
+      library: library,
+    );
     _lastResolve = result;
     final preferred = state.settings.preferredLanguage;
     final ({List<PreviewCard> cards, List<LanguageFallback> fallbacks})? built;
@@ -1389,13 +1394,28 @@ class ForgeCubit extends Cubit<ForgeState> {
   _sectionTokens(
     List<DeckEntry> entries,
     ResolveResult result,
-    Map<String, Set<CardKey>> creators,
-  ) {
+    Map<String, Set<CardKey>> creators, {
+    DesignLibrary library = const DesignLibrary([]),
+  }) {
     final tokens = <CardKey, PreviewToken>{};
     final pins = <CardKey, CardKey?>{};
     var anyPair = false;
     CardKey add(DeckEntry entry, ResolvedCard card) {
-      final c = _previewCard(entry, card, entry.qty);
+      // FT-113 : un jeton `[perso: <nom>]` connu est habillé de son design.
+      final design = switch (entry.design) {
+        final name? => library.byName(name),
+        null => null,
+      };
+      final bound = design != null && design.identity == card.identity;
+      final c = bound
+          ? _previewCard(
+              entry.withDesignId(design.id),
+              designCard(card, design),
+              entry.qty,
+              print: card,
+              library: library,
+            )
+          : _previewCard(entry, card, entry.qty);
       final existing = tokens[c.key];
       tokens[c.key] = existing == null
           ? PreviewToken(
@@ -1616,14 +1636,36 @@ class ForgeCubit extends Cubit<ForgeState> {
     );
   }
 
-  /// `2 Treasure (TAFR) 15 // Soldier (TMKC) 3` ou `1 Treasure (TAFR) 15`.
+  /// `2 Treasure (TAFR) 15 // Soldier (TMKC) 3` ou `1 Treasure (TAFR) 15` ;
+  /// FT-113 : `[perso: <nom>]` après le jeton qui porte un design (ou dont
+  /// l'image manque).
   static String _pairingLine(PreviewState p, TokenPairing pairing) {
+    String suffix(PreviewCard c) => switch (c.design?.name ?? c.missingDesign) {
+      final name? => ' [perso: $name]',
+      null => '',
+    };
     final front = p.cardFor(pairing.front)!;
-    final line = tokenLine(pairing.qty, front.name, front.set, front.number);
+    final line =
+        tokenLine(pairing.qty, front.name, front.set, front.number) +
+        suffix(front);
     final backKey = pairing.back;
     if (backKey == null) return line;
     final back = p.cardFor(backKey)!;
-    return '$line // ${back.name} (${back.set.toUpperCase()}) ${back.number}';
+    return '$line // ${back.name} (${back.set.toUpperCase()}) ${back.number}'
+        '${suffix(back)}';
+  }
+
+  /// Les pins de jetons avec [from] renommé en [to] (FT-113).
+  static Map<CardKey, CardKey?> _remapPins(
+    Map<CardKey, CardKey?> pins,
+    CardKey from,
+    CardKey to,
+  ) {
+    CardKey? remap(CardKey? k) => k == from ? to : k;
+    return {
+      for (final MapEntry(key: k, value: v) in pins.entries)
+        if (remap(k) != remap(v)) remap(k)!: remap(v),
+    };
   }
 
   PreviewState _withFill(PreviewState p, [ForgeSettings? settings]) =>
@@ -1823,7 +1865,7 @@ class ForgeCubit extends Cubit<ForgeState> {
       backThumbnailUrl: card.backThumbnailUrl,
       identity: card.identity,
       unknownFrame: card.illustration == null,
-      missingDesign: entry.section == DeckSection.main ? entry.design : null,
+      missingDesign: entry.design,
       lang: lang,
       explicitLang: entry.lang,
       fallback: fallback,
@@ -2539,13 +2581,65 @@ class ForgeCubit extends Cubit<ForgeState> {
     emit(state.copyWith(preview: p.copyWith(notice: null)));
   }
 
-  /// La carte ouverte, si elle peut recevoir un design : une carte (pas un
-  /// jeton) dont on connaît l'`oracle_id`.
+  /// La carte ouverte, si elle peut recevoir un design : une carte ou un
+  /// jeton (FT-113) dont on connaît l'`oracle_id`.
   PreviewCard? _designTarget(PreviewState p) {
     final card = p.openCard;
     if (card == null || card.identity == null) return null;
-    if (p.tokens.any((t) => t.key == card.key)) return null;
     return card;
+  }
+
+  bool _isToken(PreviewState p, CardKey key) =>
+      p.tokens.any((t) => t.key == key);
+
+  /// FT-113 : remplace le jeton [from] par [updated] (design appliqué ou
+  /// retiré) et réécrit la section ; les dos choisis suivent la nouvelle
+  /// clé. Un autre jeton qui a déjà cette clé (même design) absorbe ses
+  /// exemplaires.
+  void _replaceToken(
+    PreviewState p,
+    CardKey from,
+    PreviewCard updated, {
+    PreviewUndo? undo,
+  }) {
+    final moved = p.tokenFor(from);
+    if (moved == null) return;
+    final to = updated.key;
+    final target = to == from
+        ? null
+        : p.tokens.where((t) => t.key == to).firstOrNull;
+    final tokens = <PreviewToken>[];
+    for (final t in p.tokens) {
+      if (t.key == from) {
+        if (target == null) tokens.add(t.copyWith(card: updated));
+      } else if (target != null && t.key == to) {
+        tokens.add(
+          t.copyWith(
+            card: t.card.withQty(t.card.qty + moved.card.qty),
+            enabled: t.enabled || moved.enabled,
+          ),
+        );
+      } else {
+        tokens.add(t);
+      }
+    }
+    CardKey? remap(CardKey? k) => k == from ? to : k;
+    final pins = <CardKey, CardKey?>{};
+    for (final MapEntry(key: k, value: v) in p.tokenPins.entries) {
+      final front = remap(k)!;
+      final back = remap(v);
+      if (back == front) continue;
+      pins.putIfAbsent(front, () => back);
+    }
+    _emitTokens(
+      p.copyWith(
+        tokens: tokens,
+        tokenPins: pins,
+        open: p.open == from ? to : p.open,
+        applyCount: null,
+        undo: undo,
+      ),
+    );
   }
 
   /// « Importer une image » : le sélecteur d'images ([fromFiles] : le
@@ -2623,7 +2717,10 @@ class ForgeCubit extends Cubit<ForgeState> {
       state.copyWith(
         preview: state.preview!.copyWith(
           crop: state.preview!.crop!.copyWith(
-            back: CropSide(sourcePath: path, frame: CropFrame.initial(size, format: _game.format)),
+            back: CropSide(
+              sourcePath: path,
+              frame: CropFrame.initial(size, format: _game.format),
+            ),
           ),
         ),
       ),
@@ -2683,6 +2780,18 @@ class ForgeCubit extends Cubit<ForgeState> {
               for (final c in q.cards)
                 c.design?.id == old.id ? c.withDesign(replaced) : c,
             ],
+            // FT-113 : les jetons du deck ouvert suivent.
+            tokens: [
+              for (final t in q.tokens)
+                t.card.design?.id == old.id
+                    ? t.copyWith(card: t.card.withDesign(replaced))
+                    : t,
+            ],
+            tokenPins: _remapPins(
+              q.tokenPins,
+              CardKey('perso-${old.id}'),
+              CardKey('perso-${replaced.id}'),
+            ),
             open: q.open == CardKey('perso-${old.id}')
                 ? CardKey('perso-${replaced.id}')
                 : q.open,
@@ -2758,6 +2867,22 @@ class ForgeCubit extends Cubit<ForgeState> {
     required PreviewState previous,
   }) {
     final updated = card.withDesign(design);
+    // FT-113 : un jeton prend le design pour tous ses exemplaires.
+    if (_isToken(p, card.key)) {
+      return _replaceToken(
+        p,
+        card.key,
+        updated,
+        undo: PreviewUndo(
+          kind: kind,
+          name: design.name,
+          qty: card.qty,
+          code: card.code,
+          previousText: state.input.text ?? '',
+          previous: previous,
+        ),
+      );
+    }
     final groups = p.groupOf(card.groupId);
     final move = CardSplit.move(
       [for (final g in groups) SplitGroup(g.key, g.qty)],
@@ -2800,6 +2925,7 @@ class ForgeCubit extends Cubit<ForgeState> {
     final card = p?.openCard;
     if (p == null || card == null || card.design == null) return;
     final target = card.withoutDesign();
+    if (_isToken(p, card.key)) return _replaceToken(p, card.key, target);
     final groups = p.groupOf(card.groupId);
     final move = CardSplit.move(
       [for (final g in groups) SplitGroup(g.key, g.qty)],
@@ -2821,6 +2947,9 @@ class ForgeCubit extends Cubit<ForgeState> {
     final p = state.preview;
     final card = p?.cardFor(key);
     if (p == null || card == null || card.missingDesign == null) return;
+    if (_isToken(p, key)) {
+      return _replaceToken(p, key, card.onOwnLine(card.qty, dropMissing: true));
+    }
     _writeGroups(p, card, [
       for (final g in p.groupOf(card.groupId))
         g.onOwnLine(g.qty, dropMissing: g.key == card.key),
@@ -2860,6 +2989,12 @@ class ForgeCubit extends Cubit<ForgeState> {
           cards: [
             for (final c in q.cards)
               c.design?.id == design.id ? c.withDesign(renamed) : c,
+          ],
+          tokens: [
+            for (final t in q.tokens)
+              t.card.design?.id == design.id
+                  ? t.copyWith(card: t.card.withDesign(renamed))
+                  : t,
           ],
         ),
       ),
@@ -2920,6 +3055,27 @@ class ForgeCubit extends Cubit<ForgeState> {
       for (final c in q.cards)
         c.design?.id == design.id ? c.withoutDesign() : c,
     ]);
+    // FT-113 : ses jetons reviennent à leur impression (fusionnés s'ils la
+    // partagent avec un autre jeton).
+    final tokenKey = q.tokens
+        .where((t) => t.card.design?.id == design.id)
+        .firstOrNull
+        ?.card
+        .printKey;
+    final tokens = <CardKey, PreviewToken>{};
+    for (final t in q.tokens) {
+      final next = t.card.design?.id == design.id
+          ? t.copyWith(card: t.card.withoutDesign())
+          : t;
+      tokens.update(
+        next.key,
+        (o) => o.copyWith(
+          card: o.card.withQty(o.card.qty + next.card.qty),
+          enabled: o.enabled || next.enabled,
+        ),
+        ifAbsent: () => next,
+      );
+    }
     emit(
       state.copyWith(
         input: _inputWithText(
@@ -2929,11 +3085,17 @@ class ForgeCubit extends Cubit<ForgeState> {
         preview: q.copyWith(
           designs: q.designs.without(design),
           cards: reverted,
+          tokens: tokens.values.toList(),
+          tokenPins: tokenKey == null
+              ? q.tokenPins
+              : _remapPins(q.tokenPins, key, tokenKey),
           open: q.open == key
-              ? reverted
-                    .where((c) => c.groupId == q.openCard?.groupId)
-                    .firstOrNull
-                    ?.key
+              ? (tokenKey != null && _isToken(q, key)
+                    ? tokenKey
+                    : reverted
+                          .where((c) => c.groupId == q.openCard?.groupId)
+                          .firstOrNull
+                          ?.key)
               : q.open,
           undo: null,
         ),
@@ -3029,9 +3191,8 @@ class ForgeCubit extends Cubit<ForgeState> {
     try {
       await _pdfWriter.write(
         pdfPath: path,
-        plan: PrintPlanner(
-          format: _game.format,
-        ).calibrationPlan(state.settings.print),
+        plan: PrintPlanner(format: _game.format)
+            .calibrationPlan(state.settings.print),
       );
     } on Exception catch (e) {
       if (isClosed) return;

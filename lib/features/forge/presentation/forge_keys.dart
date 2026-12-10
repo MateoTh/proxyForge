@@ -191,6 +191,7 @@ abstract final class ForgeKeys {
   static Key tokenBackAction(String tile) => Key('forge.token.$tile.back');
   static Key tokenImage(String tile) => Key('forge.token.$tile.image');
   static Key tokenFlip(String tile) => Key('forge.token.$tile.flip');
+  static Key tokenDrop(String tile) => Key('forge.token.$tile.drop');
   static Key backChoice(CardKey key) => Key('forge.backPicker.${key.value}');
 
   // FT-089 : accueil web.

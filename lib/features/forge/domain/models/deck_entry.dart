@@ -24,21 +24,49 @@ enum DeckSection { main, tokens }
 /// Désignation d'une carte sans quantité : le **dos** d'une paire de jetons
 /// (FT-023, `2 Treasure (TAFR) 15 // Soldier (TMKC) 3`).
 class CardRef extends Equatable {
-  const CardRef({required this.name, this.setCode, this.number});
+  const CardRef({
+    required this.name,
+    this.setCode,
+    this.number,
+    this.design,
+    this.designId,
+  });
 
   final String name;
   final String? setCode;
   final String? number;
 
+  /// Design perso du dos (`… // Soldier (TMKC) 3 [perso: Garde]`, FT-113).
+  final String? design;
+
+  /// Design de la bibliothèque lié au dos ; il change la [key].
+  final String? designId;
+
   CardKey get key {
+    final id = designId;
+    if (id != null) return CardKey('perso-$id');
+    return printKey;
+  }
+
+  /// L'impression du dos, quel que soit son design.
+  CardKey get printKey {
     final set = setCode;
     final num = number;
     if (set != null && num != null) return CardKey('$set-$num');
     return CardKey('name-${slug(name)}');
   }
 
+  /// Le dos lié au design [id].
+  CardRef withDesignId(String id) => CardRef(
+    name: name,
+    setCode: setCode,
+    number: number,
+    design: design,
+    designId: id,
+  );
+
   @override
-  List<Object?> get props => [name, setCode, number];
+  List<Object?> get props => [name, setCode, number, design, designId];
 }
 
 /// Une ligne de decklist reconnue.
@@ -118,7 +146,8 @@ class DeckEntry extends Equatable {
     resolvedLang: resolvedLang,
   );
 
-  /// Le dos comme entrée à résoudre (même quantité, même section).
+  /// Le dos comme entrée à résoudre (même quantité, même section, son
+  /// design FT-113).
   DeckEntry? get backAsEntry {
     final b = back;
     if (b == null) return null;
@@ -128,8 +157,24 @@ class DeckEntry extends Equatable {
       setCode: b.setCode,
       number: b.number,
       section: section,
+      design: b.design,
+      designId: b.designId,
     );
   }
+
+  /// La même ligne avec le dos [back] (FT-113 : dos lié à son design).
+  DeckEntry withBack(CardRef back) => DeckEntry(
+    qty: qty,
+    name: name,
+    setCode: setCode,
+    number: number,
+    section: section,
+    back: back,
+    design: design,
+    designId: designId,
+    lang: lang,
+    resolvedLang: resolvedLang,
+  );
 
   CardKey get key {
     final id = designId;

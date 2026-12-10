@@ -581,6 +581,7 @@ class _ForgePageState extends State<ForgePage> {
               onPairQty: cubit.setPairQty,
               onBackAction: cubit.openBackPicker,
               onOpen: cubit.openCard,
+              onDropImage: cubit.dropDesignOn,
             ),
         ],
       ),
@@ -681,9 +682,7 @@ class _ForgePageState extends State<ForgePage> {
                         child: Text(
                           missingDesignsLabel(
                             preview.missingDesignCount,
-                            code: preview.cards
-                                .firstWhere((x) => x.missingDesign != null)
-                                .code,
+                            code: preview.firstMissingDesign!.code,
                           ),
                           overflow: TextOverflow.ellipsis,
                           style: ForgeText.ui(
@@ -719,9 +718,8 @@ class _ForgePageState extends State<ForgePage> {
               value: preview.printColors,
               onChanged: (_) => cubit.togglePreviewPrintColors(),
             ),
-      missingBar: switch (preview.cards
-          .where((x) => x.missingDesign != null)
-          .firstOrNull) {
+      // FT-113 : la première carte, sinon le premier jeton.
+      missingBar: switch (preview.firstMissingDesign) {
         final missing? => MissingDesignBar(
           name: missing.missingDesign!,
           code: missing.code,
