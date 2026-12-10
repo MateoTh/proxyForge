@@ -72,14 +72,17 @@ void main() {
       );
     });
 
-    test('the token section and pair lines never carry a design', () {
+    // FT-113 : les jetons et les dos de paire portent un design (pivot de
+    // FT-077, qui l'ignorait).
+    test('the token section and pair backs carry a design (FT-113)', () {
       final r = parser.parse(
         '4 Lightning Bolt (2X2) 117 [perso: Bolt alter]\n'
         '// Jetons\n'
         '2 Treasure (TAFR) 15 [perso: Gold]\n'
         '1 Treasure (TAFR) 15 // Soldier (TMKC) 3 [perso: Gold]\n',
       );
-      expect(r.entries.map((e) => e.design), ['Bolt alter', null, null]);
+      expect(r.entries.map((e) => e.design), ['Bolt alter', 'Gold', null]);
+      expect(r.entries.last.back!.design, 'Gold');
     });
 
     test('a bound entry is keyed by its design', () {
