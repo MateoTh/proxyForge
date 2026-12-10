@@ -11,7 +11,7 @@ created: 2026-12-10
 updated: 2026-12-10
 started: 2026-12-10
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P3
 ---
 
 # FT-107 — Design web sur desktop : accueil, forge et résultat
@@ -244,9 +244,12 @@ Les captures desktop comparées aux plans W1 à W6. Écarts tolérés :
 5. **La planche demande ses images à Scryfall dès l'accueil**, comme le
    web. Le desktop ne le faisait qu'à partir de l'Aperçu.
 
-## Preuve du rouge (P3)
+## Preuve du rouge (P3, 2026-12-10)
 
-À remplir.
+`test/features/forge/presentation/desktop_home_test.dart` (1 test de copy,
+15 d'écran) ne compile pas : `desktopStepsLine` n'existe pas (2 erreurs
+`dart analyze`). La barre, l'accueil, l'Erreur et le cadre desktop ne sont
+pas encore codés.
 
 ## Journal de pivot
 
