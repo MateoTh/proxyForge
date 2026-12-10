@@ -1,12 +1,16 @@
 import 'riftbound_catalog.dart';
 
-/// D'où viennent les images d'une carte Riftbound (FT-119 AC-6) : le CDN de
-/// Riot sur desktop et mobile.
+/// D'où viennent les images d'une carte Riftbound (FT-119 AC-6, AC-9) : le
+/// CDN de Riot sur desktop et mobile, celui de DotGG sur le web (le CDN de
+/// Riot n'a pas d'en-tête CORS).
 sealed class RiftboundImages {
   const RiftboundImages();
 
   /// Images officielles (`cmsassets.rgpub.io`).
   static const RiftboundImages riot = _RiotImages();
+
+  /// Images DotGG (`static.dotgg.gg`), lisibles par un navigateur.
+  static const RiftboundImages dotgg = _DotggImages();
 
   /// Source et hôte cités quand une image ne se télécharge pas.
   String get sourceName;
@@ -44,4 +48,25 @@ final class _RiotImages extends RiftboundImages {
   Uri thumbnail(RiftboundCard card) => Uri.parse(
     '$_base${card.image}?${card.landscape ? 'or=270&' : ''}fm=webp',
   );
+}
+
+/// `…/riftbound/cards/<fichier>.webp` : 744 × 1039, Battlefields déjà
+/// tournés. Le nom du fichier vient du catalogue (casse irrégulière).
+final class _DotggImages extends RiftboundImages {
+  const _DotggImages();
+
+  static const String _base = 'https://static.dotgg.gg/riftbound/cards/';
+
+  @override
+  String get sourceName => 'DotGG';
+
+  @override
+  String get sourceHost => 'static.dotgg.gg';
+
+  @override
+  Uri? print(RiftboundCard card) =>
+      card.dotgg == null ? null : Uri.parse('$_base${card.dotgg}');
+
+  @override
+  Uri? thumbnail(RiftboundCard card) => print(card);
 }

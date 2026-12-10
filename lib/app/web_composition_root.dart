@@ -6,6 +6,8 @@ import '../features/forge/data/magic/http_scryfall_gateway.dart';
 import '../features/forge/data/magic/magic_game.dart';
 import '../features/forge/data/pokemon/http_tcgdex_gateway.dart';
 import '../features/forge/data/pokemon/pokemon_game.dart';
+import '../features/forge/data/riftbound/riftbound_game.dart';
+import '../features/forge/data/riftbound/riftbound_images.dart';
 import '../features/forge/data/image_edge_sampler.dart';
 import '../features/forge/domain/game/game_catalog.dart';
 import '../features/forge/domain/game/game_id.dart';
@@ -65,6 +67,13 @@ Future<WebRoot> buildWebForgeCubit({
     GameId.magic: () => magicGame(gateway: gateway),
     GameId.pokemon: () => pokemonGame(
       gateway: HttpTcgdexGateway(client: net, sendUserAgent: false),
+      edges: ImageEdgeSampler(read: (path) async => files.read(path)),
+    ),
+    // FT-119 : Riftbound, sur le catalogue embarqué ; images DotGG (le CDN de
+    // Riot n'a pas d'en-tête CORS).
+    GameId.riftbound: () => riftboundGame(
+      catalog: () => loadRiftboundCatalog(bundle ?? rootBundle),
+      images: RiftboundImages.dotgg,
       edges: ImageEdgeSampler(read: (path) async => files.read(path)),
     ),
   });
