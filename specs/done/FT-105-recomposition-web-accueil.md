@@ -1,17 +1,17 @@
 ---
 id: FT-105
 title: "Recomposition Forge, lot 8a — web : accueils (ordinateur et téléphone)"
-status: in_progress
+status: done
 priority: high
 assigned_to: "Matéo"
 assigned_agent: "Claude"
 depends_on: [FT-104]
 evolves: "FT-089, FT-091, FT-094"
 created: 2026-12-09
-updated: 2026-12-09
+updated: 2026-12-10
 started: 2026-12-09
+completed: 2026-12-10
 sdd_pipeline: proxyforge-sdd
-phase: P6
 ---
 
 # FT-105 — Recomposition Forge, lot 8a : accueils web
@@ -324,7 +324,7 @@ plans. Écarts tolérés :
 - la taille de la planche Silhouette, réduite pour tenir dans la fenêtre ;
 - les éléments gardés par la règle 2.
 
-## Arbitrages de l'agent (à valider par Matéo, en fin de parcours)
+## Arbitrages de l'agent (validés par Matéo le 2026-12-10, « Non, clôture tout »)
 
 1. **Titre en 84**, hors de l'échelle de la charte (12, 14, 20, 44, 96) :
    la maquette le demande ; 96 le casserait en trois lignes. Ajouté comme
