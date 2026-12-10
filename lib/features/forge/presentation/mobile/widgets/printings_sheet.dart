@@ -83,12 +83,21 @@ class PrintingsSheet extends StatelessWidget {
   /// (polices de repli comprises).
   static const double carouselHeight = 284;
 
+  /// FT-113 AC-9 : le compteur vaut aussi pour un jeton (sans « Tout
+  /// regrouper »).
+  bool get _counted {
+    final card = preview.openCard;
+    return card != null &&
+        onApplyCount != null &&
+        (_splittable || preview.tokens.any((t) => t.key == card.key));
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
     final card = preview.openCard;
     final variants = preview.openVariants;
-    final applying = _splittable && card!.qty > 1 && preview.applyTo < card.qty;
+    final applying = _counted && card!.qty > 1 && preview.applyTo < card.qty;
     // FT-102 : l'aide sous la bande (MB6), ou la répartition en cours (MB8).
     final hint = switch (preview.printings) {
       PrintingsLoad.loading || PrintingsLoad.idle => printingsLoadingMeta,
@@ -123,8 +132,9 @@ class PrintingsSheet extends StatelessWidget {
               // FT-102 (MB6) : rien pour une carte à un exemplaire, comme sur
               // desktop ; le compteur dès deux (MB8), « Tout regrouper » si
               // la carte est répartie.
-              if (_splittable &&
-                  (card!.qty > 1 || preview.isSplit(card.groupId)))
+              if (_counted &&
+                  (card!.qty > 1 ||
+                      (_splittable && preview.isSplit(card.groupId))))
                 _splitControls(context, card),
               if (card?.design != null && onRevert != null)
                 Padding(

@@ -2417,21 +2417,9 @@ class ForgeCubit extends Cubit<ForgeState> {
     );
     if (p.tokens.any((t) => t.key == card.key)) {
       // Un jeton : la section est réécrite avec sa nouvelle impression, les
-      // dos choisis suivent la nouvelle clé (FT-024).
-      CardKey? remap(CardKey? k) => k == card.key ? updated.key : k;
-      _emitTokens(
-        p.copyWith(
-          tokens: [
-            for (final t in p.tokens)
-              t.key == card.key ? t.copyWith(card: updated) : t,
-          ],
-          tokenPins: {
-            for (final MapEntry(key: k, value: v) in p.tokenPins.entries)
-              remap(k)!: remap(v),
-          },
-          open: updated.key,
-        ),
-      );
+      // dos choisis suivent la nouvelle clé (FT-024) ; FT-113 AC-9 : le
+      // compteur répartit le jeton.
+      _replaceToken(p, card.key, updated, count: p.applyTo);
       return;
     }
     final groups = p.groupOf(card.groupId);
@@ -2592,15 +2580,18 @@ class ForgeCubit extends Cubit<ForgeState> {
   bool _isToken(PreviewState p, CardKey key) =>
       p.tokens.any((t) => t.key == key);
 
-  /// FT-113 : remplace le jeton [from] par [updated] (design appliqué ou
-  /// retiré) et réécrit la section ; les dos choisis suivent la nouvelle
-  /// clé. Un autre jeton qui a déjà cette clé (même design) absorbe ses
-  /// exemplaires.
+  /// FT-113 : remplace le jeton [from] par [updated] (design, impression ou
+  /// retour à Scryfall) et réécrit la section ; les dos choisis suivent la
+  /// nouvelle clé. Un autre jeton qui a déjà cette clé absorbe ses
+  /// exemplaires. AC-9 : avec [count] < ses exemplaires, seuls [count]
+  /// partent — un nouveau jeton placé avant l'original, qui garde le reste
+  /// et ses dos.
   void _replaceToken(
     PreviewState p,
     CardKey from,
     PreviewCard updated, {
     PreviewUndo? undo,
+    int? count,
   }) {
     final moved = p.tokenFor(from);
     if (moved == null) return;
@@ -2608,6 +2599,33 @@ class ForgeCubit extends Cubit<ForgeState> {
     final target = to == from
         ? null
         : p.tokens.where((t) => t.key == to).firstOrNull;
+    final n = (count ?? moved.card.qty).clamp(1, moved.card.qty);
+    if (n < moved.card.qty && to != from) {
+      final split = <PreviewToken>[];
+      for (final t in p.tokens) {
+        if (t.key == from) {
+          if (target == null) {
+            split.add(
+              PreviewToken(
+                card: updated.withQty(n),
+                kind: moved.kind,
+                enabled: moved.enabled,
+                creators: moved.creators,
+              ),
+            );
+          }
+          split.add(t.copyWith(card: t.card.withQty(t.card.qty - n)));
+        } else if (t.key == to) {
+          split.add(t.copyWith(card: t.card.withQty(t.card.qty + n)));
+        } else {
+          split.add(t);
+        }
+      }
+      _emitTokens(
+        p.copyWith(tokens: split, open: to, applyCount: null, undo: undo),
+      );
+      return;
+    }
     final tokens = <PreviewToken>[];
     for (final t in p.tokens) {
       if (t.key == from) {
@@ -2873,10 +2891,11 @@ class ForgeCubit extends Cubit<ForgeState> {
         p,
         card.key,
         updated,
+        count: count,
         undo: PreviewUndo(
           kind: kind,
           name: design.name,
-          qty: card.qty,
+          qty: count.clamp(1, card.qty),
           code: card.code,
           previousText: state.input.text ?? '',
           previous: previous,
@@ -2925,7 +2944,9 @@ class ForgeCubit extends Cubit<ForgeState> {
     final card = p?.openCard;
     if (p == null || card == null || card.design == null) return;
     final target = card.withoutDesign();
-    if (_isToken(p, card.key)) return _replaceToken(p, card.key, target);
+    if (_isToken(p, card.key)) {
+      return _replaceToken(p, card.key, target, count: p.applyTo);
+    }
     final groups = p.groupOf(card.groupId);
     final move = CardSplit.move(
       [for (final g in groups) SplitGroup(g.key, g.qty)],

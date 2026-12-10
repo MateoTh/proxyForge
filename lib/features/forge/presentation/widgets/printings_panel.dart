@@ -122,6 +122,15 @@ class PrintingsPanel extends StatelessWidget {
         !preview.tokens.any((t) => t.key == card.key);
   }
 
+  /// FT-113 AC-9 : le compteur « Appliquer à » vaut aussi pour un jeton
+  /// (sans « Tout regrouper » ni `×n` sur la bande).
+  bool get _counted {
+    final card = preview.openCard;
+    return card != null &&
+        onApplyCount != null &&
+        (_splittable || preview.tokens.any((t) => t.key == card.key));
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
@@ -170,7 +179,7 @@ class PrintingsPanel extends StatelessWidget {
                       // côté du compteur et d'un nom lisible, compact sinon.
                       final language =
                           onLanguage != null && preview.openLanguage != null;
-                      final counter = _splittable && card!.qty > 1
+                      final counter = _counted && card!.qty > 1
                           ? _ApplyCounter.widthOf(
                               context,
                               preview.applyTo,
@@ -248,7 +257,7 @@ class PrintingsPanel extends StatelessWidget {
                             ),
                           // FT-098 : plus de « 1 exemplaire » ni de
                           // séparateurs.
-                          if (_splittable && card!.qty > 1)
+                          if (_counted && card!.qty > 1)
                             _ApplyCounter(
                               value: preview.applyTo,
                               total: card.qty,
@@ -481,7 +490,7 @@ class PrintingsPanel extends StatelessWidget {
               ),
             ),
         ];
-        final tip = _splittable && card != null && card.qty > 1
+        final tip = _counted && card != null && card.qty > 1
             ? applyTooltip(preview.applyTo, total: card.qty)
             : null;
         return HorizontalStrip(
