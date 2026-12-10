@@ -61,6 +61,7 @@ void main() {
 
     test('a saved Pokémon game restores the Pokémon back', () async {
       h.settings.saved = const ForgeSettings(
+        outputDir: '/out',
         game: GameId.pokemon,
         print: PrintSettings(backPreset: BackPreset.classic),
       );

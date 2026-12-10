@@ -689,7 +689,7 @@ void main() {
       'Vérifie l’échelle à 100 % et l’alignement recto-verso.',
       'Dos de carte',
       'Aucune',
-      'Classique',
+      'Officiel',
       'Classique uni',
       'Proxy',
       'Personnalisée…',

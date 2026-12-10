@@ -1063,8 +1063,9 @@ class _BackRow extends StatelessWidget {
             label: p.label,
             selected: preset == p,
             onTap: () => onPreset(p),
+            // FT-114 : « Officiel » montre le dos du jeu courant.
             child: Image.asset(
-              p.assetPath,
+              p.assetFor(GameScope.gameOf(context)),
               fit: BoxFit.cover,
               errorBuilder: (_, _, _) => ColoredBox(color: c.sf2),
             ),

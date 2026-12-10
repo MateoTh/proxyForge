@@ -53,7 +53,7 @@ void main() {
             backImagePath: '/cache/backs/classic.jpg',
           ),
         ),
-        'Dos Classique',
+        'Dos Officiel',
       );
       expect(
         backRowValue(base.copyWith(backImagePath: '/photos/mine.jpg')),

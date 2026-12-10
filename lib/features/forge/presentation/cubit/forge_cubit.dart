@@ -153,6 +153,25 @@ class ForgeCubit extends Cubit<ForgeState> {
         settings: state.settings.copyWith(game: id),
       ),
     );
+    unawaited(_refreshOfficialBack());
+  }
+
+  /// FT-114 AC-9 : le dos « Officiel » choisi suit le jeu.
+  Future<void> _refreshOfficialBack() async {
+    if (state.settings.print.backPreset != BackPreset.classic) return;
+    final game = _game.id;
+    final String path;
+    try {
+      path = await _backImageStore.materialize(BackPreset.classic, game: game);
+    } on Object {
+      return;
+    }
+    if (isClosed ||
+        _game.id != game ||
+        state.settings.print.backPreset != BackPreset.classic) {
+      return;
+    }
+    _setPrint(state.settings.print.copyWith(backImagePath: path));
   }
 
   /// « Compris » de la bulle « Nouveau : Pokémon » (FT-114, une seule fois).
@@ -288,7 +307,10 @@ class ForgeCubit extends Cubit<ForgeState> {
     // Un dos intégré est recopié : le cache a pu être vidé entre-temps.
     if (saved.print.backPreset case final preset?) {
       try {
-        final path = await _backImageStore.materialize(preset);
+        final game = _games?.available.contains(saved.game) ?? false
+            ? saved.game
+            : _game.id;
+        final path = await _backImageStore.materialize(preset, game: game);
         saved = saved.copyWith(
           print: saved.print.copyWith(backImagePath: path),
         );
@@ -719,7 +741,7 @@ class ForgeCubit extends Cubit<ForgeState> {
   /// Dos intégré (FT-030) : l'asset est copié sur disque, le pipeline lit ce
   /// chemin comme une image personnalisée.
   Future<void> chooseBackPreset(BackPreset preset) async {
-    final path = await _backImageStore.materialize(preset);
+    final path = await _backImageStore.materialize(preset, game: _game.id);
     if (isClosed) return;
     _setPrint(
       state.settings.print.copyWith(backImagePath: path, backPreset: preset),

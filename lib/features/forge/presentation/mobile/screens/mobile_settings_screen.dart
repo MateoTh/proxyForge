@@ -15,6 +15,7 @@ import '../widgets/mobile_buttons.dart';
 import '../widgets/mobile_import_sheet.dart' show MobileSheetHeader;
 import '../widgets/mobile_option_sheet.dart';
 import '../widgets/mobile_top_bar.dart';
+import '../../widgets/game_scope.dart';
 
 /// Réglages plein écran (FT-103, MB12) : barre 56, une seule liste en trois
 /// groupes (Impression, Cartes, Fichiers), lignes de 50 qui ouvrent chacune
@@ -365,7 +366,7 @@ class MobileSettingsScreen extends StatelessWidget {
                 BackTile(
                   key: MobileKeys.backTile(p),
                   label: p.label,
-                  asset: p.assetPath,
+                  asset: p.assetFor(GameScope.gameOf(context)),
                   selected: preset == p,
                   onTap: () => pick(() => onBackPreset(p)),
                 ),
