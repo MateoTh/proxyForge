@@ -12,7 +12,7 @@ updated: 2026-12-10
 started: 2026-12-10
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P6
 ---
 
 # FT-113 — Designs perso pour les jetons
@@ -71,8 +71,8 @@ Aucune copy nouvelle : tous les libellés existent (`persoLabel`,
 |--------------|-------------------|
 | Panneau d'un jeton (desktop, web) | Bande : « Importer », les designs du jeton (même `identity`), séparateur, impressions Scryfall — comme une carte. Méta « N designs · M impressions ». Pas de compteur « Appliquer à n sur N », pas de sélecteur de langue, pas de « Tout regrouper » (inchangé). « Revenir à Scryfall » quand le jeton porte un design. Dépôt d'image sur le panneau : cadrage pour le jeton. |
 | Feuille mobile d'un jeton | Même bande que la carte (tuile Importer qui ouvre MB10, designs, Scryfall) ; « Revenir à Scryfall » si design. |
-| Tuile de jeton, une face | Ligne de code : design → puce `Perso` (inv) + nom du design, à la place du code ; image manquante → puce `Image manquante` (warn, icône alerte) à la place du code. Compteur, nature et point « modifié » inchangés. |
-| Tuile de jeton, paire | Les deux lignes de code restent l'une sous l'autre ; une face à design s'écrit `Perso · <nom>`, une face à image manquante `Image manquante`. |
+| Tuile de jeton, une face | Puce `Perso` (inv) posée sur l'image, en bas à gauche (à côté du badge double face) quand la face affichée porte un design ; ligne de code : le **nom du design** à la place du code ; image manquante → le code reste, en `wa`. Compteur, nature et point « modifié » inchangés. |
+| Tuile de jeton, paire | Une ligne par face, l'une sous l'autre (chacune s'ellipse) : nom du design pour une face perso, code en `wa` pour une image manquante, code sinon. Sans design ni image manquante : le texte FT-099 inchangé. |
 | Image d'une face à image manquante | Comme la carte (M5) : pas de vignette, icône `imageOff` `wa` centrée ; tirets `wa` autour de la grande image si la face affichée en grand manque. |
 | Dépôt sur une tuile de jeton (desktop) | Voile « Déposer pour <nom> » de la carte ; au dépôt le jeton (face affichée) s'ouvre et le cadrage vise le jeton. |
 | Barre « image manquante » (desktop) | La première carte, sinon le premier jeton, dont l'image manque ; « Importer l'image… » ouvre ce jeton et le sélecteur ; « Garder CODE » retire le suffixe du jeton. |
@@ -136,37 +136,37 @@ du jeton. Rien de nouveau sur le disque.
 
 ## Critères d'acceptation
 
-- [ ] AC-1 Parseur : `[perso: X]` capté dans la section Jetons (ligne
+- [x] AC-1 Parseur : `[perso: X]` capté dans la section Jetons (ligne
       simple) ; ligne paire avec suffixes au recto et/ou au dos reconnue,
       design du recto (`DeckEntry.design`) et du dos (`CardRef.design`)
       captés ; `[fr]` toujours ignoré en section Jetons ; une paire sans
       suffixe inchangée ; `CardRef.key` = `perso-<id>` quand le dos est lié.
-- [ ] AC-2 Liaison : `bindDesigns` lie les lignes de la section Jetons et
+- [x] AC-2 Liaison : `bindDesigns` lie les lignes de la section Jetons et
       les dos de paire (re-clé, carte habillée, faces du design) ; nom
       inconnu ou autre `identity` → image manquante signalée ; la forge
       (`ForgeOrchestrator`) imprime les faces du design pour un jeton et un
       dos de paire.
-- [ ] AC-3 Decklist : `printedDecklist` écrit le design du jeton et des deux
+- [x] AC-3 Decklist : `printedDecklist` écrit le design du jeton et des deux
       moitiés d'une paire ; `rewriteDesignName` renomme / retire aussi le
       suffixe du recto d'une paire.
-- [ ] AC-4 Cubit : la decklist ouverte avec `[perso: X]` dans la section
+- [x] AC-4 Cubit : la decklist ouverte avec `[perso: X]` dans la section
       Jetons montre le jeton habillé (clé `perso-<id>`, `design`) ; importer
       / choisir un design pour un jeton ouvert l'applique (section réécrite
       avec le suffixe, pins suivis, toast Annuler) ; « Revenir à Scryfall »
       et choisir une impression retirent le design ; les designs proposés
       pour un jeton sont ceux de son `identity`.
-- [ ] AC-5 Image manquante : un jeton `[perso: inconnu]` porte
+- [x] AC-5 Image manquante : un jeton `[perso: inconnu]` porte
       `missingDesign` ; `missingDesignCount` le compte ; `keepPrinting` sur
       ce jeton retire le suffixe de la section.
-- [ ] AC-6 Mes designs : `designUsage` compte les exemplaires de jetons ;
+- [x] AC-6 Mes designs : `designUsage` compte les exemplaires de jetons ;
       renommer, remplacer l'image et supprimer un design mettent à jour les
       jetons du deck ouvert et leur suffixe.
-- [ ] AC-7 Écrans : le panneau desktop d'un jeton et la feuille mobile
+- [x] AC-7 Écrans : le panneau desktop d'un jeton et la feuille mobile
       montrent la tuile Importer et les designs du jeton (sans compteur
       « Appliquer à ») ; la tuile de jeton montre `Perso` + nom ou
       `Image manquante` (une face et paire) ; la barre image manquante vise
       un jeton ; dépôt d'image sur une tuile de jeton (desktop).
-- [ ] AC-8 Non-régression : suite verte (hors `AC-7 Kill`, instable connu),
+- [x] AC-8 Non-régression : suite verte (hors `AC-7 Kill`, instable connu),
       analyse sans nouvel avertissement ; captures de QA du panneau d'un
       jeton et des tuiles (sombre et clair).
 
@@ -307,14 +307,14 @@ Feature: Designs perso des jetons — Aperçu
 
 | AC | Contrat UI | Scénarios BDD | Tests | Code | Preuves |
 |----|------------|---------------|-------|------|---------|
-| 1 | — | AC-1 ×3 | `token_designs_test` | parseur, `CardRef` | P6 |
-| 2 | — | AC-2 ×2 | `token_designs_test` | `bindDesigns`, orchestrateur | P6 |
-| 3 | — | AC-3 ×2 | `token_designs_test` | export, réécriture | P6 |
-| 4 | Panneau | AC-4 ×4 | `forge_cubit_token_designs_test` | cubit | P6 |
-| 5 | Barre M5 | AC-5 | idem | cubit | P6 |
-| 6 | Mes designs | AC-6 | idem | cubit | P6 |
-| 7 | Tuile, panneau, feuille | AC-7 ×2 | `token_designs_view_test` | widgets | P6 + captures |
-| 8 | — | — | suite complète | — | P6 |
+| 1 | — | AC-1 ×3 | `token_designs_test` (7) | parseur, `CardRef` | vert |
+| 2 | — | AC-2 ×2 | `token_designs_test` (4) | `bindDesigns`, orchestrateur | vert |
+| 3 | — | AC-3 ×2 | `token_designs_test` (3) | export, réécriture | vert |
+| 4 | Panneau | AC-4 ×4 | `forge_cubit_token_designs_test` (7) | cubit | vert |
+| 5 | Barre M5 | AC-5 | idem (1) | cubit | vert |
+| 6 | Mes designs | AC-6 | idem (3) | cubit | vert |
+| 7 | Tuile, panneau, feuille | AC-7 ×2 | `token_designs_view_test` (8) | widgets | vert + captures t1–t4 |
+| 8 | — | — | suite complète | — | +1831 −1 (Kill) |
 
 ## Arbitrages (à valider en fin de parcours)
 
@@ -323,10 +323,11 @@ Feature: Designs perso des jetons — Aperçu
 2. **Jeton décoché** : le design s'applique à l'écran mais n'est écrit dans
    la section qu'une fois le jeton coché — même règle qu'une impression
    choisie (FT-022).
-3. **Tuile en paire** : chaque ligne de code devient `Perso · <nom>` ou
-   `Image manquante` (texte mono `fg3`), sans puce : deux puces ne tiennent
-   pas à côté du compteur (même raison que les codes l'un sous l'autre,
-   FT-099).
+3. **Légende de la tuile de jeton** : la puce `Perso` va **sur l'image**
+   (en bas à gauche), le nom du design remplace le code, et une image
+   manquante garde son code en `wa` (le « Garder CODE » de la barre le
+   reprend). À 960, à côté du compteur, ni la puce `Perso` ni « Image
+   manquante » ne tiennent (constaté sur les captures, journal de pivot).
 4. **Pas d'indicateur « designs disponibles » (A6) sur la tuile de jeton** :
    la légende est déjà pleine (codes, nature, compteur) ; les designs sont
    proposés dans la bande à l'ouverture.
@@ -342,6 +343,8 @@ Feature: Designs perso des jetons — Aperçu
 | Date | Décision abandonnée | Nouvelle décision | Impacts resynchronisés |
 |------|---------------------|-------------------|------------------------|
 | 2026-12-10 | FT-077 : « Les jetons (section Jetons) n'ont ni tuile Importer ni designs » ; « ligne paire `//` : suffixe ignoré » | Designs pour les jetons, un par face de paire (décisions de Matéo) | tests FT-077 qui affirmaient l'exclusion |
+| 2026-12-10 | Légende de la tuile : puces `Perso` / `Image manquante` comme la carte (M4, M5), puis texte `Perso · nom` | Puce `Perso` sur l'image, nom du design à la place du code, code en `wa` si l'image manque, une ligne par face | captures 960 : puce écrasée en carré, « Ima… » coupé, paire repliée ; `token_designs_view_test` resynchronisé (311e41c) |
+| 2026-12-10 | `bindDesigns` lancé si une ligne a un design | … ou si le **dos** d'une paire en a un | trou trouvé en P5 : un dos seul était ignoré par la forge ; test ajouté |
 
 ## Registre des dettes
 
@@ -351,17 +354,17 @@ Feature: Designs perso des jetons — Aperçu
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
+- [x] `dart format .` (fichiers du chantier)
+- [x] `flutter analyze` — 155 infos (main : 153) ; hors `deprecated_member_use`, 0 des deux côtés ; les 2 de plus = import `material.dart` des deux nouveaux fichiers de test
+- [x] `flutter test` — +1831 −1 (`AC-7 Kill`, instable connu, déjà en échec sur main)
 - [x] Design canonique figé (maquette Forge, décision 3)
-- [ ] QA exécutée
+- [x] QA exécutée — captures `refs/maquette/qa/ft113/` (banc `tool/qa/ft113_jetons_designs_captures_test.dart`, 960 × 680, sombre et clair) : t1 bande d'un jeton, t2 jeton perso ouvert, t3 tuiles et barre, t4 paire
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-12-10 | **GO** — 8/8 AC, en attente de la validation des arbitrages et de l'essai réel par Matéo | aucun ; essai réel dans l'app (import d'une image pour un Treasure, forge d'une paire) à faire | `311e41c` (+ ce commit) |
 
 ## Hors scope
 
