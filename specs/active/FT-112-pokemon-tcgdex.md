@@ -1,7 +1,7 @@
 ---
 id: FT-112
 title: "Pokémon, côté données — export Pokémon TCG Live, TCGdex, langues et autres artworks, derrière la notion de jeu (EN-006)"
-status: backlog
+status: approved
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -9,16 +9,13 @@ depends_on: [EN-006]
 evolves: "EN-006"
 created: 2026-12-10
 updated: 2026-12-10
-started:
+started: 2026-12-10
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P3
 ---
 
 # FT-112 : Pokémon, côté données
-
-> **Brouillon à valider par Matéo.** Les arbitrages sont listés en § Arbitrages
-> ouverts.
 
 ## Contexte
 
@@ -52,8 +49,13 @@ Pré-cadrage : `refs/multi-jeux/CADRAGE-POKEMON.md`.
   Vérifié sur un vrai export Limitless : OBF → `sv03`, SVI → `sv01`,
   PAF → `sv04.5`, MEW → `sv03.5`, SVE → `sve`, SVP → `svp`, MEG → `me01`,
   MEE → `mee`, SSP → `sv08`, TWM → `sv06`, PRE → `sv08.5`, JTG → `sv09`,
-  DRI → `sv10`, BLK → `sv10.5b`, WHT → `sv10.5w`. `PR-SV` → aucun résultat :
-  le code des promos reste à confirmer sur un vrai export.
+  DRI → `sv10`, BLK → `sv10.5b`, WHT → `sv10.5w`, POR → `me03`,
+  ASC → `me02.5`, DLR → `me06`, TEF → `sv05`, SCR → `sv07`, PFL → `me02`,
+  CRI → `me04`, PBL → `me05`, SFA → `sv06.5`.
+- **`30C` donne deux extensions** (`30th`, `30th-c`).
+- `PR-SV` → aucun résultat. Aucun des 23 decks du méta Limitless du
+  2026-12-10 ne contient de promo : le code des promos reste à confirmer sur
+  un vrai export.
 - **Une carte** : `/v2/<langue>/sets/<set>/<numéro>` ou
   `/v2/<langue>/cards/<id>`. Image : `<image>/high.png`, en 600 × 825 px.
   Certaines cartes n'ont pas de champ `image` (22 « Dracaufeu » sur 113 en
@@ -93,6 +95,7 @@ Pré-cadrage : `refs/multi-jeux/CADRAGE-POKEMON.md`.
 | Ligne de decklist | suffixes | `[fr]`, `[perso: nom]` | acceptés comme sur Magic (langue par carte FT-080, designs perso FT-077) | parser AC-1 |
 | Ligne de decklist | préfixe | `* ` (ancien Pokémon TCG Online) | toléré | parser AC-1 |
 | Extension | code inconnu de TCGdex | — | carte introuvable (liste « Introuvables ») | résolveur AC-2 |
+| Extension | code à plusieurs extensions TCGdex | `30C` → `30th`, `30th-c` | essayées dans l'ordre rendu ; la première qui a ce numéro gagne | résolveur AC-2 |
 | Impression | série Pokémon TCG Pocket | sets `A…`, `P-A` | exclue des artworks et des résolutions par nom | catalogue AC-3 |
 | Impression | sans image | — | exclue des artworks ; en résolution directe, introuvable si aucune langue n'a d'image | AC-3, AC-4 |
 | Langue | `CardLanguage` | `en`, `fr`, `de`, `it`, `es`, `pt` | proposées ; les autres langues de l'enum ne le sont pas pour Pokémon | AC-4 |
@@ -108,8 +111,11 @@ Pré-cadrage : `refs/multi-jeux/CADRAGE-POKEMON.md`.
   - suffixes `[fr]` et `[perso: …]`, préfixe `* ` toléré ;
   - lignes au format Magic non reconnues.
 
-  Fixtures : de **vrais exports** (Limitless et, si possible, Pokémon TCG Live),
-  copiés dans `test/fixtures/pokemon/`.
+  Fixture : `test/fixtures/pokemon/limitless_32026.txt`, le deck Limitless
+  n° 32026 (60 cartes, 29 lignes, 13 extensions, énergies MEE). Elle est
+  **reconstruite** au format Pokémon TCG Live à partir des données de la page
+  (quantité, nom, extension, numéro), et non copiée du presse-papiers. Un vrai
+  export collé par Matéo la confirmera ou la corrigera.
 - [ ] **AC-2 — Résolution TCGdex.**
   - Le code d'extension est traduit en identifiant TCGdex (une requête par
     code, mémorisée pour la session), puis la carte est lue par
@@ -146,7 +152,12 @@ Pré-cadrage : `refs/multi-jeux/CADRAGE-POKEMON.md`.
     P5) ;
   - aucun jeton, aucune zone d'illustration ;
   - les langues de AC-4, l'espace de cache `tcgdex` ;
-  - le fond perdu selon l'arbitrage 4.
+  - le fond perdu **échantillonné sur l'image** (arbitrage 4) : la couleur
+    moyenne d'une bande du bord de l'image téléchargée, ramenée à la plus
+    proche d'une palette fermée (noir, blanc, argent, or, et **jaune** ajouté
+    pour les anciennes bordures Pokémon). Port `EdgeColorSampler` porté par
+    le jeu (nul pour Magic, qui garde `border_color`), appelé par
+    l'orchestrateur après le téléchargement.
 
   Les trois racines l'inscrivent dans leur `GameCatalog`, et l'accueil reste
   sur Magic jusqu'à FT-114.
@@ -168,6 +179,8 @@ Pré-cadrage : `refs/multi-jeux/CADRAGE-POKEMON.md`.
 | 3 | data | `data/pokemon/tcgdex_printings.dart`, `pokemon_identity.dart` | créer |
 | 4 | data | `data/pokemon/tcgdex_localizer.dart` | créer (implémente `CardLocalizer`) |
 | 6 | data | `data/pokemon/pokemon_game.dart` | créer |
+| 6 | domaine | `domain/game/game.dart` (`edgeSampler`), `domain/ports/edge_color_sampler.dart`, `models/border_color.dart` (`yellow`), `forge_orchestrator.dart` | étendre |
+| 6 | data | `data/image_edge_sampler.dart` (paquet `image`, déjà en dépendance) | créer |
 | 6 | app | `lib/app/{composition_root,mobile_composition_root,web_composition_root}.dart` | inscrire Pokémon |
 | 1–7 | tests | `test/features/forge/data/pokemon/*`, `test/fixtures/pokemon/*` | créer |
 
@@ -207,29 +220,26 @@ Feature: Pokémon — export Pokémon TCG Live
     Then la carte est en anglais et le repli est signalé
 ```
 
-## Arbitrages ouverts (à valider par Matéo)
+## Arbitrages (Matéo, 2026-12-10)
 
-1. **Découpage FT-112 / FT-114**, comme proposé en § Contexte.
-2. **Couleur d'accent par jeu** (maquette § 5 : Pokémon en bleu `#5AA9FF` /
-   `#3B7BFF`, teintes réservées pour d'autres jeux). La maquette rouvre la
-   charte Forge, où l'orange était le seul accent. Concerne FT-114.
-3. **Dos « Officiel » Pokémon** (maquette § 6) : embarquer l'image du dos
-   officiel, comme le dos Magic, ou ne proposer que le dos proxy. Concerne
-   FT-114.
-4. **Couleur du fond perdu Pokémon.** TCGdex ne donne pas la couleur de
-   bordure. Proposé : l'échantillonner sur le bord de l'image téléchargée,
-   plutôt qu'une couleur fixe.
-5. **Mention légale Pokémon** (maquette § 8) : citer aussi « The Pokémon
-   Company », comme Limitless : « Pokémon est une marque de The Pokémon
-   Company, Nintendo, Creatures Inc. et GAME FREAK inc. ». Concerne FT-114.
-6. **Fixtures** : 2 ou 3 vrais exports fournis par Matéo (Pokémon TCG Live,
-   Limitless), dont un avec une carte promo pour trancher `PR-SV`.
+1. **Deux specs** : FT-112 (données), puis FT-114 (sélecteur et écrans).
+2. **Accent par jeu**, comme la maquette (Pokémon en bleu, le logo reste
+   orange). C'est un écart assumé à la charte Forge. → FT-114.
+3. **Dos « Officiel » Pokémon embarqué**, comme le dos Magic. → FT-114.
+4. **Fond perdu lu sur l'image** (AC-6).
+5. **Mention légale Pokémon** : la question reste ouverte pour FT-114.
+   Proposition : citer aussi The Pokémon Company, comme Limitless.
+6. **Fixtures** : le deck Limitless reconstruit sert de fixture. Un vrai
+   export de Pokémon TCG Live, et un deck avec une promo, restent les
+   bienvenus.
 
 ## Journal de pivot
 
 | Date | Décision | Impacts |
 |------|----------|---------|
 | 2026-12-10 | Maquette « choix du jeu » importée (125efbe). Découpage FT-112 / FT-114 proposé. | Cette spec |
+| 2026-12-10 | Matéo tranche les quatre questions posées : deux specs, accent par jeu, dos officiel embarqué, fond perdu lu sur l'image. Spec figée. | APPROVED |
+| 2026-12-10 | EN-006 avait renvoyé la couleur du fond perdu à la carte résolue. Pour Pokémon, elle n'est connue qu'après le téléchargement : `Game` gagne un `EdgeColorSampler` facultatif, et `BorderColor` gagne la valeur `yellow`. | AC-6 |
 
 ## Validation finale
 
