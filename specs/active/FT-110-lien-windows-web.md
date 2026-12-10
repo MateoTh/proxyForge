@@ -11,7 +11,7 @@ created: 2026-12-10
 updated: 2026-12-10
 started: 2026-12-10
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P3
 ---
 
 # FT-110 — Web : lien de téléchargement de la version Windows
@@ -154,7 +154,16 @@ l'installeur.
 
 ## Preuve du rouge (P3)
 
-À remplir.
+`test/features/forge/presentation/web/windows_link_test.dart` (11 tests).
+`FakeBrowserFiles` reçoit `openUrl`. Le fichier ne compile pas avant le
+code. Manquent :
+- `windowsDownloadUrl`, `windowsDownloadLabel`, `windowsDownloadTooltip` ;
+- `ForgeKeys.webWindowsDownload` ;
+- `ForgePage.onWindowsDownload` ;
+- `BrowserFiles.openUrl`.
+
+Les tests du workflow échoueraient aussi : il contient encore
+`--prerelease` et pas de nom fixe.
 
 ## Journal de pivot
 

@@ -39,6 +39,9 @@ class FakeBrowserFiles implements BrowserFiles {
   final downloads = <(String name, Uint8List bytes, String mime)>[];
   final tabs = <(Uint8List bytes, String mime)>[];
 
+  /// FT-110 : liens ouverts dans un nouvel onglet.
+  final urls = <String>[];
+
   /// `false` : le navigateur bloque les nouveaux onglets.
   bool allowTabs = true;
 
@@ -50,6 +53,13 @@ class FakeBrowserFiles implements BrowserFiles {
   bool openInTab(Uint8List bytes, String mime) {
     if (!allowTabs) return false;
     tabs.add((bytes, mime));
+    return true;
+  }
+
+  @override
+  bool openUrl(String url) {
+    if (!allowTabs) return false;
+    urls.add(url);
     return true;
   }
 }
