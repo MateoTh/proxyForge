@@ -5,6 +5,7 @@ import '../formats.dart';
 import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
 import '../theme/forge_text.dart';
+import 'game_scope.dart';
 
 /// « Avertissements (n) », repliable, trois sections.
 class WarningsPanel extends StatefulWidget {
@@ -40,7 +41,7 @@ class _WarningsPanelState extends State<WarningsPanel> {
         ),
       if (w.notFound.isNotEmpty)
         _Section(
-          title: 'Introuvables sur Scryfall',
+          title: GameScope.copyOf(context).notFoundTitle,
           count: w.notFound.length,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

@@ -18,6 +18,8 @@ import 'web_mention.dart';
 import 'web_sheet.dart';
 import '../../domain/models/forge_settings.dart';
 import '../widgets/scale_segmented.dart';
+import '../widgets/game_title.dart';
+import '../widgets/game_scope.dart';
 
 /// Accueil ordinateur du web (FT-105, maquette page 7, W1 à W4 ; phase idle,
 /// ≥ 720 px), monté sous la barre : à gauche le titre, l'accroche, la carte
@@ -40,7 +42,7 @@ class WebHomeView extends StatelessWidget {
     this.firstPrintings,
     this.focusNode,
     this.onScale,
-    this.stepsLine = webStepsLine,
+    this.stepsLine,
     this.below,
     this.showPreview = true,
     this.showStatus = true,
@@ -53,8 +55,9 @@ class WebHomeView extends StatelessWidget {
   /// d'« Essayer avec un exemple ».
   final ValueChanged<Scale>? onScale;
 
-  /// Ligne d'étapes (desktop : `desktopStepsLine`).
-  final List<String> stepsLine;
+  /// Ligne d'étapes (desktop : `desktopStepsLineFor`) ; `null` : celle du
+  /// web pour le jeu courant (FT-114).
+  final List<String>? stepsLine;
 
   /// FT-107 : sous la carte, à la place de la ligne d'étapes (notice
   /// desktop, carte d'erreur).
@@ -154,7 +157,10 @@ class WebHomeView extends StatelessWidget {
               if (below case final below?)
                 below
               else if (!filled)
-                _StepsLine(steps: stepsLine),
+                _StepsLine(
+                  steps:
+                      stepsLine ?? webStepsLineFor(GameScope.copyOf(context)),
+                ),
             ],
           ),
         );
@@ -226,33 +232,14 @@ class WebHomeView extends StatelessWidget {
   }
 }
 
-/// Titre (W1) : `display` 84, interligne 0,92 ; la fin en `prt`.
+/// Titre (W1) : `display` 84, interligne 0,92 ; la fin en `prt`. FT-114 :
+/// trois lignes, le nom du jeu est le sélecteur.
 class _Title extends StatelessWidget {
   const _Title();
 
   @override
-  Widget build(BuildContext context) {
-    final c = ForgeColors.of(context);
-    return Semantics(
-      header: true,
-      child: Text.rich(
-        key: ForgeKeys.webTitle,
-        TextSpan(
-          style: ForgeText.display(
-            ForgeSize.webTitle,
-            color: c.fg1,
-          ).copyWith(height: .92),
-          children: [
-            const TextSpan(text: webHeroTitleLead),
-            TextSpan(
-              text: webHeroTitleAccent,
-              style: TextStyle(color: c.prt),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      const GameTitle(key: ForgeKeys.webTitle, size: ForgeSize.webTitle);
 }
 
 /// « 01 Collez votre decklist. 02 … » (W1), numéros en mono `fg3`.

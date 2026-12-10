@@ -18,6 +18,7 @@ import '../mobile_formats.dart';
 import '../mobile_keys.dart';
 import 'mobile_buttons.dart';
 import 'mobile_import_sheet.dart' show MobileSheetHeader;
+import '../../widgets/game_scope.dart';
 
 /// Feuille des impressions (maquette rangée 3) : poignée, en-tête nom + méta
 /// + croix, carrousel de variantes 124 × 173, bouton « Conserver / Utiliser
@@ -143,7 +144,9 @@ class PrintingsSheet extends StatelessWidget {
                     alignment: Alignment.centerLeft,
                     child: MobileSecondaryButton(
                       key: MobileKeys.revertToScryfall,
-                      label: '$revertLabel · ${card!.code}',
+                      label:
+                          '${GameScope.copyOf(context).revertLabel} · '
+                          '${card!.code}',
                       icon: ForgeIcons.undo,
                       onPressed: onRevert,
                     ),

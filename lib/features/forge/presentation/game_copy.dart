@@ -1,0 +1,102 @@
+import '../domain/game/game_id.dart';
+
+// FT-114 : les textes qui changent avec le jeu (maquette
+// `refs/multi-jeux/maquette` § 6). Tout le reste est commun.
+
+/// Titre de l'accueil, première et dernière ligne ; le nom du jeu est entre
+/// les deux.
+const String gameTitleLead = 'Vos proxies';
+const String gameTitleAccent = 'prêts à imprimer.';
+
+/// Libellé du sélecteur pour les lecteurs d'écran.
+String gamePickerLabel(GameId game) =>
+    'Jeu : ${gameCopy(game).name}. Changer de jeu';
+
+class GameCopy {
+  const GameCopy({
+    required this.name,
+    required this.source,
+    required this.exampleLines,
+    required this.formatHelp,
+    required this.formatHelpShort,
+    required this.lineExample,
+    required this.trademark,
+  });
+
+  static const magic = GameCopy(
+    name: 'Magic',
+    source: 'Scryfall',
+    exampleLines:
+        '1 Kambal, Profiteering Mayor (OTJ) 211\n4 Lightning Bolt (2ED) 162',
+    formatHelp: 'Une carte par ligne : quantité, nom, (SET) et numéro.',
+    formatHelpShort: 'Une carte par ligne.',
+    lineExample: '4 Lightning Bolt (2ED) 162',
+    trademark:
+        "Magic: The Gathering est une marque de Wizards of the Coast ; "
+        "proxyforge n'y est pas affilié.",
+  );
+
+  static const pokemon = GameCopy(
+    name: 'Pokémon',
+    source: 'TCGdex',
+    exampleLines: '3 Charizard ex OBF 125\n4 Arven SVI 166',
+    formatHelp:
+        'Une carte par ligne : quantité, nom, extension, numéro. L’export de '
+        'Pokémon TCG Live se colle tel quel.',
+    formatHelpShort: 'Une carte par ligne.',
+    lineExample: '3 Charizard ex OBF 125',
+    trademark:
+        'Pokémon est une marque de The Pokémon Company, Nintendo, Creatures '
+        "Inc. et GAME FREAK inc. ; proxyforge n'y est pas affilié.",
+  );
+
+  /// Nom du jeu, dans le titre et la liste du sélecteur.
+  final String name;
+
+  /// Source des cartes et des images (« Scryfall », « TCGdex »).
+  final String source;
+
+  /// Deux lignes d'exemple de l'aide du champ.
+  final String exampleLines;
+
+  /// Dernière ligne de l'aide du champ (desktop, web large) et sa forme
+  /// courte (téléphone).
+  final String formatHelp;
+  final String formatHelpShort;
+
+  /// Une ligne bien formée, citée par « Aucune carte reconnue ».
+  final String lineExample;
+
+  /// Fin de la mention légale.
+  final String trademark;
+
+  /// Aide du champ Decklist.
+  String get placeholder => '$exampleLines\n…\n$formatHelp';
+  String get placeholderShort => '$exampleLines\n…\n$formatHelpShort';
+
+  /// « … seul Scryfall est contacté. »
+  String get onlySource => 'seul $source est contacté.';
+
+  String get mentionLong =>
+      'Proxies pour un usage personnel — jouer entre amis, tester un deck —, '
+      'pas pour la revente. Images et données : $source. $trademark';
+
+  String get mentionShort =>
+      'Usage personnel, pas de revente. Images et données : $source. '
+      '$trademark';
+
+  /// Étape 2 de la forge.
+  String get resolveStep => 'Résolution $source';
+
+  /// Retour depuis un design perso.
+  String get revertLabel => 'Revenir à $source';
+
+  /// Section des cartes introuvables.
+  String get notFoundTitle => 'Introuvables sur $source';
+  String get notFoundTitleOne => 'Introuvable sur $source';
+}
+
+GameCopy gameCopy(GameId game) => switch (game) {
+  GameId.magic => GameCopy.magic,
+  GameId.pokemon => GameCopy.pokemon,
+};

@@ -19,6 +19,7 @@ import '../domain/models/design.dart';
 import '../domain/models/card_language.dart';
 import '../domain/game/card_format.dart';
 import 'cubit/forge_state.dart';
+import 'game_copy.dart';
 
 const String _nbsp = ' ';
 
@@ -508,13 +509,14 @@ String inputDisplayName(DecklistInput input) => switch (input) {
 /// Détail de l'étape 5 pendant la conversion des images du PDF (FT-011).
 String pdfDetail(int done, int total) => 'PDF · $done / $total images';
 
-String stepTitle(ForgeStep step) => switch (step) {
-  ForgeStep.parse => 'Lecture de la decklist',
-  ForgeStep.resolve => 'Résolution Scryfall',
-  ForgeStep.download => 'Téléchargement',
-  ForgeStep.upscale => 'Upscale',
-  ForgeStep.pdf => 'Mise en page du PDF',
-};
+String stepTitle(ForgeStep step, {GameCopy copy = GameCopy.magic}) =>
+    switch (step) {
+      ForgeStep.parse => 'Lecture de la decklist',
+      ForgeStep.resolve => copy.resolveStep,
+      ForgeStep.download => 'Téléchargement',
+      ForgeStep.upscale => 'Upscale',
+      ForgeStep.pdf => 'Mise en page du PDF',
+    };
 
 /// EN-005 : sur le web, le fichier se télécharge — pas de Finder ni
 /// d'Explorateur.
@@ -533,15 +535,22 @@ String failureTitle(ForgeFailure failure) => switch (failure) {
   OutputWriteFailed() => 'Écriture impossible',
 };
 
-String failureBody(ForgeFailure failure) => switch (failure) {
+String failureBody(
+  ForgeFailure failure, {
+  GameCopy copy = GameCopy.magic,
+}) => switch (failure) {
   SourceUnreachable(:final host, :final attempts, :final timeoutSeconds) =>
     '$host n’a pas répondu après $attempts tentatives '
         '(délai $timeoutSeconds s). Vérifiez la connexion réseau, puis '
         'relancez.',
   NoCardRecognized(:final lineCount) =>
-    'Aucune des $lineCount lignes lues ne correspond au format attendu '
-        '« 1 Nom de la carte (EXT) 123 ». Rien n’a été envoyé à '
-        'Scryfall.',
+    copy == GameCopy.magic
+        ? 'Aucune des $lineCount lignes lues ne correspond au format attendu '
+              '« 1 Nom de la carte (EXT) 123 ». Rien n’a été envoyé à '
+              '${copy.source}.'
+        : 'Aucune des $lineCount lignes lues ne correspond au format '
+              'attendu, par exemple ${copy.lineExample}. Rien n’a été '
+              'envoyé à ${copy.source}.',
   OutputWriteFailed(:final path, :final reason) =>
     'Le fichier $path n’a pas pu être écrit : $reason.',
 };
@@ -774,7 +783,9 @@ const String designsTitle = 'Mes designs';
 const String persoLabel = 'Perso';
 const String importDesignLabel = 'Importer une image';
 const String importDesignHint = 'PNG ou JPEG, ou déposez-la ici';
-const String revertLabel = 'Revenir à Scryfall';
+
+/// Magic ; FT-114 : `GameCopy.revertLabel` pour le jeu courant.
+final String revertLabel = GameCopy.magic.revertLabel;
 
 /// FT-099 : méta de l'en-tête du panneau quand la carte a des designs.
 String designsPrintingsMeta(int designs, int printings) => designs == 0
@@ -863,9 +874,13 @@ const String missingDesignTitle = 'Image manquante';
 const String missingDesignHint = 'Déposez-la ici ou ouvrez la carte';
 
 /// Pied de l'Aperçu : « 1 image manquante — Forger utilisera 2X2 117 ».
-String missingDesignsLabel(int n, {required String code}) => n == 1
+String missingDesignsLabel(
+  int n, {
+  required String code,
+  GameCopy copy = GameCopy.magic,
+}) => n == 1
     ? '1 image manquante — Forger utilisera $code'
-    : '$n images manquantes — Forger utilisera Scryfall';
+    : '$n images manquantes — Forger utilisera ${copy.source}';
 
 String designNoticeLabel(DesignNotice notice) => switch (notice) {
   DesignNotice.unreadable =>
@@ -900,11 +915,12 @@ String deleteDesignBody(
   Design design, {
   required int usage,
   required String code,
+  GameCopy copy = GameCopy.magic,
 }) {
   const scope = "L'image sera retirée de Mes designs pour tous les decks.";
   if (usage == 0) return scope;
   return 'Elle sert à ${_copies(usage)} de ${design.cardName} dans ce deck. '
-      "Ils reviendront à l'impression Scryfall $code. $scope";
+      "Ils reviendront à l'impression ${copy.source} $code. $scope";
 }
 
 String designNameErrorLabel(DesignNameError error) => switch (error) {
@@ -933,10 +949,10 @@ const String importMobileHint = 'Photos ou fichiers';
 
 const String languageGroupTitle = 'Langue des cartes';
 const String preferredLanguageLabel = 'Langue préférée';
-const String preferredLanguageNote =
+final String preferredLanguageNote =
     "S'applique aux cartes dont la langue n'est pas choisie dans l'Aperçu. "
     'Une impression absente dans cette langue reste en anglais. Les jetons '
-    'restent en anglais : Scryfall ne les traduit pas.';
+    'restent en anglais : ${GameCopy.magic.source} ne les traduit pas.';
 const String preferredLanguageDefault = 'par défaut';
 const String mobileLanguageSheetNote =
     "Les cartes déjà réglées à la main dans l'Aperçu ne changent pas.";

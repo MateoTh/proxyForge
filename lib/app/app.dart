@@ -6,6 +6,7 @@ import '../features/forge/presentation/cubit/forge_state.dart';
 import '../features/forge/presentation/forge_page.dart';
 import '../features/forge/presentation/theme/forge_theme.dart';
 import '../features/forge/presentation/widgets/card_format_scope.dart';
+import '../features/forge/presentation/widgets/game_scope.dart';
 
 class ProxyforgeApp extends StatelessWidget {
   const ProxyforgeApp({super.key, required this.cubit, this.home});
@@ -30,8 +31,15 @@ class ProxyforgeApp extends StatelessWidget {
         themeMode: ThemeMode.system,
         // EN-006 : le format de carte du jeu, pour toutes les routes
         // (dialogues compris).
-        builder: (context, child) =>
-            CardFormatScope(format: cubit.game.format, child: child!),
+        builder: (context, child) => CardFormatScope(
+          format: cubit.game.format,
+          child: GameScope(
+            game: cubit.game.id,
+            games: cubit.games,
+            onSelect: cubit.selectGame,
+            child: child!,
+          ),
+        ),
         home: BlocProvider<ForgeCubit>.value(
           value: cubit,
           child: home ?? const ForgePage(),

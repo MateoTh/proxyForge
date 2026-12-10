@@ -1253,7 +1253,8 @@ class ForgeCubit extends Cubit<ForgeState> {
       tokens: section.tokens,
       tokenPins: section.pins,
       tokenDuplex: parsed.hasTokenSection ? section.anyPair : true,
-      tokensLoading: true,
+      // FT-114 AC-8 : un jeu sans jetons (Pokémon) n'en charge pas.
+      tokensLoading: _game.hasTokens,
       warnings: state.preview!.warnings.copyWith(notFound: result.notFound),
       designs: library,
       crop: null,

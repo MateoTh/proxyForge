@@ -19,6 +19,8 @@ import '../../web/web_mention.dart';
 import '../../web/web_sheet.dart';
 import '../../web/web_strokes.dart';
 import '../../widgets/card_tile.dart';
+import '../../widgets/game_scope.dart';
+import '../../widgets/game_title.dart';
 
 /// Écran decklist et Erreur bloquante, dans l'app et le web étroit : la
 /// composition W8 (FT-105, FT-108).
@@ -138,7 +140,7 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
             key: MobileKeys.decklistField,
             text: text,
             height: 118,
-            hint: webDecklistPlaceholderMobile,
+            hint: GameScope.copyOf(context).placeholderShort,
             compact: true,
             focusNode: _focus,
             onChanged: widget.onText,
@@ -224,24 +226,12 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: 14,
                     children: [
-                      Semantics(
-                        header: true,
-                        child: Text.rich(
-                          key: MobileKeys.webHeroTitle,
-                          TextSpan(
-                            style: ForgeText.display(
-                              ForgeSize.screen,
-                              color: c.fg1,
-                            ).copyWith(height: .92),
-                            children: [
-                              const TextSpan(text: webHeroTitleLead),
-                              TextSpan(
-                                text: webHeroTitleAccent,
-                                style: TextStyle(color: c.prt),
-                              ),
-                            ],
-                          ),
-                        ),
+                      // FT-114 : trois lignes, le nom du jeu est le
+                      // sélecteur (liste de 240).
+                      const GameTitle(
+                        key: MobileKeys.webHeroTitle,
+                        size: ForgeSize.screen,
+                        listWidth: 240,
                       ),
                       Text(
                         webHeroLine,

@@ -25,6 +25,8 @@ const _listA = {
   'lib/features/forge/presentation/web/web_home_view.dart',
   'lib/features/forge/presentation/web/web_strokes.dart',
   'lib/features/forge/presentation/mobile/screens/mobile_home_screen.dart',
+  // FT-114 : la fin du titre (`prt`) et la pastille de chaque jeu (son `pr`).
+  'lib/features/forge/presentation/widgets/game_title.dart',
 };
 
 /// Liste B : couleurs littérales autorisées (supports physiques, voile noir

@@ -18,6 +18,7 @@ import 'horizontal_strip.dart';
 import 'language_selector.dart';
 import 'printing_tile.dart';
 import 'skeleton.dart';
+import 'game_scope.dart';
 
 /// Panneau ancré au-dessus du pied (h 316) : en-tête nom + méta + `x`, bande
 /// horizontale d'impressions, ou squelettes, ou « indisponibles ».
@@ -286,7 +287,7 @@ class PrintingsPanel extends StatelessWidget {
                     children: [
                       ForgeSecondaryButton(
                         key: ForgeKeys.revertToScryfall,
-                        label: revertLabel,
+                        label: GameScope.copyOf(context).revertLabel,
                         icon: ForgeIcons.undo,
                         onPressed: onRevert,
                       ),

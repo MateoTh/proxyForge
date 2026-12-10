@@ -22,7 +22,7 @@ import 'widgets/preview_grid.dart';
 import 'widgets/preview_view.dart';
 import 'widgets/printings_panel.dart';
 import 'widgets/decklist_notice.dart';
-import 'web/web_formats.dart' show desktopStepsLine, webStepsLine;
+import 'web/web_formats.dart' show desktopStepsLineFor, webStepsLineFor;
 import 'widgets/settings_panel.dart';
 import 'widgets/token_section.dart';
 import 'widgets/card_tile.dart';
@@ -35,6 +35,7 @@ import 'widgets/undo_banner.dart';
 import 'web/web_app_bar.dart';
 import 'web/web_strokes.dart';
 import 'web/web_home_view.dart';
+import 'widgets/game_scope.dart';
 
 /// L'écran unique. Un formulaire, pas un assistant : le contenu dépend de
 /// `ForgeState.phase`, le panneau Réglages se superpose.
@@ -289,8 +290,12 @@ class _ForgePageState extends State<ForgePage> {
                                         ? null
                                         : cubit.setScale,
                                     stepsLine: widget.isWeb
-                                        ? webStepsLine
-                                        : desktopStepsLine,
+                                        ? webStepsLineFor(
+                                            GameScope.copyOf(context),
+                                          )
+                                        : desktopStepsLineFor(
+                                            GameScope.copyOf(context),
+                                          ),
                                     below: _homeBelow(context, state, cubit),
                                     showPreview:
                                         state.phase != ForgePhase.failed,
@@ -686,6 +691,7 @@ class _ForgePageState extends State<ForgePage> {
                           missingDesignsLabel(
                             preview.missingDesignCount,
                             code: preview.firstMissingDesign!.code,
+                            copy: GameScope.copyOf(context),
                           ),
                           overflow: TextOverflow.ellipsis,
                           style: ForgeText.ui(

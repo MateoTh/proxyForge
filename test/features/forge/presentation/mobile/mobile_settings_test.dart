@@ -385,7 +385,8 @@ void main() {
 
       expect(find.text('Enregistrer les PDF dans'), findsOneWidget);
       expect(find.text('Documents/proxyforge'), findsOneWidget);
-      expect(find.text('Images Scryfall'), findsOneWidget);
+      // FT-114 : le cache sert à tous les jeux.
+      expect(find.text('Images des cartes'), findsOneWidget);
       expect(find.text(formatBytes(1300000000)), findsOneWidget);
       expect(
         find.textContaining('Upscale indisponible sur mobile'),

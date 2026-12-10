@@ -7,6 +7,7 @@ import '../../theme/forge_icons.dart';
 import '../../theme/forge_text.dart';
 import '../mobile_formats.dart';
 import '../mobile_keys.dart';
+import '../../widgets/game_scope.dart';
 
 /// « Avertissements (n) » replié (maquette Terminé, ligne 48) ; au toucher,
 /// les sections se déplient dans la même carte : lignes non reconnues,
@@ -100,7 +101,7 @@ class _MobileWarningsCardState extends State<MobileWarningsCard> {
                     ),
                   if (w.notFound.isNotEmpty)
                     _Section(
-                      title: notFoundSectionTitle,
+                      title: GameScope.copyOf(context).notFoundTitle,
                       count: w.notFound.length,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,

@@ -6,6 +6,7 @@ import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
 import '../theme/forge_text.dart';
 import 'forge_buttons.dart';
+import 'game_scope.dart';
 
 /// Carte d'erreur bloquante : titre / corps par cause, « Réessayer » si la
 /// cause le permet, « Modifier la decklist ».
@@ -47,7 +48,7 @@ class ErrorCard extends StatelessWidget {
                 style: ForgeText.ui(14, color: c.fg1, weight: FontWeight.w700),
               ),
               Text(
-                failureBody(failure),
+                failureBody(failure, copy: GameScope.copyOf(context)),
                 style: ForgeText.ui(13, color: c.fg3, height: 1.5),
               ),
             ],
