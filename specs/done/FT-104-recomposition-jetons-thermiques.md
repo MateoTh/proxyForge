@@ -1,17 +1,17 @@
 ---
 id: FT-104
 title: "Recomposition Forge, lot 7d — mobile : jetons thermiques"
-status: in_progress
+status: done
 priority: high
 assigned_to: "Matéo"
 assigned_agent: "Claude"
 depends_on: [FT-103]
 evolves: "FT-071, FT-072, FT-091"
 created: 2026-12-09
-updated: 2026-12-09
+updated: 2026-12-10
 started: 2026-12-09
+completed: 2026-12-10
 sdd_pipeline: proxyforge-sdd
-phase: P6
 ---
 
 # FT-104 — Recomposition Forge, lot 7d : jetons thermiques
@@ -190,7 +190,7 @@ Les captures de `tool/qa/ft104_jetons_thermiques_captures_test.dart` sont
 comparées aux plans. Écarts tolérés : le ticket réel au lieu du cadre en
 pointillé, les images des fixtures, les éléments gardés par la règle 2.
 
-## Arbitrages de l'agent (à valider par Matéo, en fin de parcours)
+## Arbitrages de l'agent (validés par Matéo le 2026-12-10, « Non, clôture tout »)
 
 1. **Tutoiement gardé** (« Garde l’application ouverte », « Rapproche le
    téléphone ») : toute la copy thermique livrée tutoie ; la maquette
