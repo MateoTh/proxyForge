@@ -11,7 +11,7 @@ created: 2026-12-10
 updated: 2026-12-10
 started: 2026-12-10
 sdd_pipeline: proxyforge-sdd
-phase: P3
+phase: P6
 ---
 
 # FT-110 — Web : lien de téléchargement de la version Windows
@@ -104,27 +104,27 @@ l'installeur de la dernière version qui n'est pas une pré-version.
 
 ## Critères d'acceptation
 
-- [ ] AC-1 Web large (1280 × 800) :
+- [x] AC-1 Web large (1280 × 800) :
       - « Version Windows » dans la barre, avant « Réglages » ;
       - même hauteur et même style ;
       - info-bulle.
-- [ ] AC-2 Clic : ouvre le lien constant dans un nouvel onglet (port
+- [x] AC-2 Clic : ouvre le lien constant dans un nouvel onglet (port
       simulé dans les tests).
-- [ ] AC-3 Actif pendant un run, alors que « Réglages » est désactivé.
-- [ ] AC-4 Absent :
+- [x] AC-3 Actif pendant un run, alors que « Réglages » est désactivé.
+- [x] AC-4 Absent :
       - sur l'app desktop (barre de FT-107) ;
       - sur le web étroit ;
       - sur l'app mobile.
-- [ ] AC-5 960 × 680 et 900 × 680 (web) : la barre ne déborde pas.
-- [ ] AC-6 Workflow :
+- [x] AC-5 960 × 680 et 900 × 680 (web) : la barre ne déborde pas.
+- [x] AC-6 Workflow :
       - YAML valide ;
       - publication sans `--prerelease`, avec `--latest` ;
       - copie `proxyforge-windows-setup.exe` jointe ;
       - notes à jour.
       Vérifié par lecture et par un test qui lit le fichier.
-- [ ] AC-7 Captures web 1280 × 800 et 960 × 680, sombre et clair, dans
+- [x] AC-7 Captures web 1280 × 800 et 960 × 680, sombre et clair, dans
       `refs/maquette/qa/ft110/`.
-- [ ] AC-8 Qualité :
+- [x] AC-8 Qualité :
       - format ;
       - analyse au niveau de base sans nouvel avertissement ;
       - suite verte (hors « Kill ») ;
@@ -170,6 +170,24 @@ Les tests du workflow échoueraient aussi : il contient encore
 | Date | Écart | Raison |
 |---|---|---|
 
-## Validation finale / preuves
+## Validation finale / preuves (QA, 2026-12-10)
 
-À remplir.
+- `windows_link_test.dart` : 11 tests verts (AC-1 à AC-6).
+- Suite : 1762 tests verts, 1 échec, la dette connue « AC-7 - Kill ».
+- Format sans changement. Analyse : 150, tous `deprecated_member_use`.
+  - Le niveau de base sur `main` est de 149 : la QA de FT-109 a compté
+    avant d'ajouter son banc.
+  - +1 pour le nouveau test, à cause de son import `material.dart`.
+- Build web : OK.
+- Workflow : YAML valide (lu par Ruby). `--prerelease` est remplacé par
+  `--latest`. La copie `proxyforge-windows-setup.exe` est jointe ; notes,
+  en-tête et README sont à jour.
+- Captures (`tool/qa/ft110_web_windows_captures_test.dart`) : 8 dans
+  `refs/maquette/qa/ft110/`, aucun débordement :
+  - accueil vide et En cours ;
+  - en 1280 × 800 et 960 × 680, sombre et clair.
+- Non vérifié :
+  - le clic dans un vrai navigateur. `openUrl` reprend `window.open`,
+    déjà utilisé par `openInTab` ;
+  - le téléchargement réel. Il attend la première version normale avec
+    le nom fixe (voir « À faire par Matéo après la fusion »).
