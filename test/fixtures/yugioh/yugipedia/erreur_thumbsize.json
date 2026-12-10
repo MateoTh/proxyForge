@@ -1,0 +1,1 @@
+{"error":{"code":"thumbsize-blocked","info":"Outside yugipedia.com pages, the API does not create thumbnails (iiurlwidth, iiurlheight, pithumbsize). Request the original image URL instead (iiprop=url without a size)."}}

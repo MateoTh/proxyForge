@@ -115,4 +115,8 @@ Demander avant :
   — Riftbound (FT-119, accordé le 2026-12-10) : `cmsassets.rgpub.io` sur
   desktop et mobile, `static.dotgg.gg` sur le web ; `playriftbound.com` et
   `api.dotgg.gg` pour le seul script `tool/riftbound/gen_catalog.dart`
+  — Yu-Gi-Oh! (FT-118, accordé le 2026-12-10) : `db.ygoprodeck.com` et
+  `images.ygoprodeck.com` sur desktop et mobile (chaque image demandée une
+  seule fois, règle de YGOPRODeck) ; `yugipedia.com` et `img.yugipedia.com`
+  sur le web
 - pousser vers un remote

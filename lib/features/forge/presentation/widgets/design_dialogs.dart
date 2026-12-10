@@ -21,6 +21,7 @@ import 'forge_buttons.dart';
 import 'forge_chip.dart';
 import 'forge_segmented.dart';
 import 'game_scope.dart';
+import 'card_format_scope.dart';
 
 /// Bouton « Mes designs » de l'Aperçu (maquette C) : icône + nombre mono,
 /// libellé en infobulle — la barre de résumé à sa gauche garde sa largeur
@@ -192,6 +193,8 @@ class CropCanvas extends StatelessWidget {
                   child: CustomPaint(
                     painter: _CropPainter(
                       margin: margin,
+                      // FT-118 : 3 mm à l'échelle de la carte du jeu.
+                      safeInset: 3 / CardFormatScope.of(context).widthMm,
                       scrim: c.scrim,
                       cut: c.paper,
                       safe: c.paper.withValues(alpha: .8),
@@ -210,12 +213,16 @@ class CropCanvas extends StatelessWidget {
 class _CropPainter extends CustomPainter {
   const _CropPainter({
     required this.margin,
+    required this.safeInset,
     required this.scrim,
     required this.cut,
     required this.safe,
   });
 
   final double margin;
+
+  /// Marge de sécurité, en fraction de la largeur de la carte.
+  final double safeInset;
   final Color scrim;
   final Color cut;
   final Color safe;
@@ -243,8 +250,7 @@ class _CropPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.5,
     );
-    // 3 mm sur 63 mm de large.
-    final inset = card.width * 3 / 63;
+    final inset = card.width * safeInset;
     final path = Path()..addRect(card.deflate(inset));
     final dash = Paint()
       ..color = safe
@@ -258,7 +264,8 @@ class _CropPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_CropPainter old) => old.margin != margin;
+  bool shouldRepaint(_CropPainter old) =>
+      old.margin != margin || old.safeInset != safeInset;
 }
 
 /// Dialogue « Cadrer l'image » (FT-099, M2) : image à gauche, nom, zoom et
@@ -521,6 +528,7 @@ class _CropDialogState extends State<CropDialog> {
                                     cropStatus(
                                       s.frame,
                                       upscale: widget.upscale,
+                                      format: CardFormatScope.of(context),
                                     ),
                                     style: ForgeText.ui(
                                       ForgeSize.caption,

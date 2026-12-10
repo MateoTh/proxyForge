@@ -24,6 +24,7 @@ import '../features/forge/data/lorcana/lorcana_index_store.dart';
 import '../features/forge/data/lorcana/lorcanajson_gateway.dart';
 import '../features/forge/data/riftbound/riftbound_game.dart';
 import '../features/forge/data/image_edge_sampler.dart';
+import 'yugioh_wiring.dart';
 import '../features/forge/domain/game/game_catalog.dart';
 import '../features/forge/domain/game/game_id.dart';
 import '../features/forge/data/io_text_writer.dart';
@@ -64,6 +65,9 @@ Future<ForgeCubit> buildMobileForgeCubit() async {
     enforce: (s) => s.copyWith(skipUpscale: true),
   );
   final client = http.Client();
+  // FT-118 : une image de YGOPRODeck n'est téléchargée qu'une fois ; forge,
+  // vignettes et vue grande carte lisent ce magasin.
+  final yugioh = wireYugioh(client: client, cacheRoot: cacheRoot.path);
   final gateway = HttpScryfallGateway(client: client);
   // EN-006 : le jeu forgé. FT-112 : Pokémon est inscrit, l'accueil reste
   // sur Magic jusqu'au sélecteur (FT-114).
@@ -96,12 +100,15 @@ Future<ForgeCubit> buildMobileForgeCubit() async {
         edges: ImageEdgeSampler(read: (path) => File(path).readAsBytes()),
       ),
     ),
+    // FT-118 : Yu-Gi-Oh! sur YGOPRODeck, images gardées dans son magasin.
+    GameId.yugioh: yugioh.game,
   });
   // FT-114 : Magic au départ ; le jeu enregistré est repris au lancement.
   final game = catalog.of(GameId.magic);
   final imageCache = DiskImageCache(
     directory: Directory(p.join(cacheRoot.path, 'scryfall')),
     client: client,
+    kept: yugioh.store,
   );
   // Jamais alimenté sur mobile ; présent pour honorer le port et pour que
   // « Vider le cache » couvre le même périmètre que desktop.
@@ -132,7 +139,7 @@ Future<ForgeCubit> buildMobileForgeCubit() async {
     engineLocator: const NoEngineLocator(),
     cacheInspector: CompositeCacheInspector(
       path: cacheRoot.path,
-      inspectors: [imageCache, upscaleCache],
+      inspectors: [imageCache, upscaleCache, yugioh.store],
     ),
     fileRevealer: const NoopFileRevealer(),
     decklistPicker: const FilePickerDecklistPicker(),

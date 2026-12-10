@@ -9,10 +9,10 @@ depends_on: [EN-007]
 evolves: "EN-007"
 created: 2026-12-10
 updated: 2026-12-10
-started:
+started: 2026-12-10
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P6
 ---
 
 # FT-118 : Yu-Gi-Oh!
@@ -147,7 +147,7 @@ ajoutée : l'extension du texte « ou déposez un … » de l'en-tête Decklist
 
 ### Lot 1 — desktop et mobile
 
-- [ ] **AC-1 — Lecture des quatre formes.** `YugiohDeckParser` lit :
+- [x] **AC-1 — Lecture des quatre formes.** `YugiohDeckParser` lit :
   - le fichier `.ydk` et le lien `ydke://` ;
   - la liste « Export to List » de YGOPRODeck (blocs `== MONSTER CARDS (n
     cards) ==`) ;
@@ -178,7 +178,7 @@ ajoutée : l'extension du texte « ou déposez un … » de l'en-tête Decklist
   passcodes et les mêmes quantités ; la liste texte donne les mêmes cartes
   une fois résolue (même identité, AC-5). Elles sont **reconstituées** ; un
   vrai export d'EDOPro ou de Duelingbook collé par Matéo les confirmera.
-- [ ] **AC-2 — Fichiers `.ydk`.**
+- [x] **AC-2 — Fichiers `.ydk`.**
   - Les sélecteurs de fichier (desktop, mobile, web) acceptent `txt` **et**
     `ydk`, quel que soit le jeu.
   - Un `.ydk` déposé sur l'accueil est lu comme un `.txt` (UTF-8, BOM
@@ -189,7 +189,7 @@ ajoutée : l'extension du texte « ou déposez un … » de l'en-tête Decklist
     gagne `dropExtension`, `.txt` par défaut.
   - Un `.ydk` choisi alors qu'un autre jeu est sélectionné : la détection
     propose Yu-Gi-Oh! (AC-3, textes K5 et K6 inchangés).
-- [ ] **AC-3 — Signature.** `signatureCount` compte les lignes qu'aucun
+- [x] **AC-3 — Signature.** `signatureCount` compte les lignes qu'aucun
   autre jeu n'écrirait :
   - la ligne `ydke://…` ;
   - les en-têtes `#main`, `#extra`, `!side` ;
@@ -202,7 +202,7 @@ ajoutée : l'extension du texte « ou déposez un … » de l'en-tête Decklist
   `ydke://` collés en Magic → K5 vers Yu-Gi-Oh! ; la liste « quantité + nom »
   nue → aucune suggestion ; la fixture Limitless (Pokémon) et la decklist
   Magic de test → 0 signature Yu-Gi-Oh!.
-- [ ] **AC-4 — Résolution YGOPRODeck.**
+- [x] **AC-4 — Résolution YGOPRODeck.**
   - Port `YugiohGateway`, réponses normalisées :
     `cardsByPasscode(List<String>)` et
     `cardsByName(List<String>, {bool french})`. Une carte porte son passcode,
@@ -223,7 +223,7 @@ ajoutée : l'extension du texte « ou déposez un … » de l'en-tête Decklist
     tentatives. Autre 4xx → `SourceRejected`, **sans** nouvelle tentative.
   - Débit : une requête toutes les 120 ms au plus. Les cartes lues sont
     gardées pour la session (par passcode et par nom).
-- [ ] **AC-5 — Autres artworks.**
+- [x] **AC-5 — Autres artworks.**
   - Une carte se **désigne** par le passcode de son artwork. Son
     **identité** (ce qui regroupe ses artworks) est son nom anglais,
     normalisé.
@@ -241,7 +241,7 @@ ajoutée : l'extension du texte « ou déposez un … » de l'en-tête Decklist
 
   Preuve : sur la fixture « Dark Magician », 9 artworks, dont `36996508`.
   `?id=46986415` seul → la carte porte cet artwork et propose les 8 autres.
-- [ ] **AC-6 — Une image n'est demandée qu'une fois.** Sur desktop et
+- [x] **AC-6 — Une image n'est demandée qu'une fois.** Sur desktop et
   mobile, **tout** octet de `images.ygoprodeck.com` passe par un magasin
   disque, `KeptImageStore` :
   - une URL présente dans le magasin n'est **jamais** redemandée : ni dans
@@ -273,7 +273,7 @@ ajoutée : l'extension du texte « ou déposez un … » de l'en-tête Decklist
   URL ; horloge injectée → 250 ms entre deux images ; garde-fou : aucune
   occurrence de `images.ygoprodeck.com` dans `lib/` hors `data/yugioh/` et
   `presentation/games/yugioh.dart`.
-- [ ] **AC-7 — Jeu et présentation.** `yugiohGame()` déclare :
+- [x] **AC-7 — Jeu et présentation.** `yugiohGame()` déclare :
   - `GameId.yugioh`, source « YGOPRODeck » sur `db.ygoprodeck.com` ;
   - `CardFormat.yugioh`, 59 × 86 mm, coin de 1 mm (les rendus ont des coins
     carrés : la valeur se mesure sur une vraie carte, à l'essai
@@ -321,7 +321,7 @@ ajoutée : l'extension du texte « ou déposez un … » de l'en-tête Decklist
   (question 1). `BackPreset.assetFor(yugioh)` reste `null` (EN-007).
 
   L'impression thermique de jetons reste masquée, comme pour Pokémon.
-- [ ] **AC-8 — Planche 59 × 86 partout.** La planche du PDF suit déjà
+- [x] **AC-8 — Planche 59 × 86 partout.** La planche du PDF suit déjà
   `CardFormat` (`PrintPlanner(format: game.format)` dans l'orchestrateur et
   le Cubit, repères arrondis sur `cornerRadiusMm`, cadrage des designs,
   vignettes par `CardFormatScope`). Restent en 63 × 88, à corriger :
@@ -366,7 +366,7 @@ ajoutée : l'extension du texte « ou déposez un … » de l'en-tête Decklist
 
 ### Lot 2 — web
 
-- [ ] **AC-10 — Yugipedia sur le web.** `HttpYugipediaGateway` implémente
+- [x] **AC-10 — Yugipedia sur le web.** `HttpYugipediaGateway` implémente
   `YugiohGateway`, et la racine web inscrit Yu-Gi-Oh!.
   - **Résolution** : `api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&prop=pageimages&piprop=original|name&titles=T1|…|T50`.
     Un titre est un passcode (sur huit chiffres) ou un nom : les redirections
@@ -561,10 +561,39 @@ Feature: Yu-Gi-Oh! — decklists et images gardées
    sections s'impriment ; qui n'en veut pas efface ses lignes sous
    « Side Deck ».
 
+### État des critères après implémentation (2026-12-10)
+
+Cochés : prouvés par des tests de la suite. AC-9 reste ouvert : son test
+d'orchestrateur et sa fumée sont faits, l'essai d'impression est à Matéo.
+
+| AC | Preuve | Reste à voir à la main |
+|----|--------|------------------------|
+| 1 | `yugioh_deck_parser_test`, `yugioh_cubit_test` | un vrai `.ydk` d'EDOPro ou de Duelingbook |
+| 2 | `yugioh_cubit_test` (extensions, nom de base, BOM), `web_io_test`, `yugioh_presentation_test` | le sélecteur de fichiers d'iOS et d'Android avec `ydk` ; le dépôt réel sur l'accueil |
+| 3 | `yugioh_deck_parser_test` (signature, K5, K6) | — |
+| 4 | `yugioh_source_test`, `http_ygoprodeck_gateway_test` | — |
+| 5 | `yugioh_source_test`, `yugioh_cubit_test` (choix à l'Aperçu), `yugioh_deck_parser_test` | — |
+| 6 | `kept_image_store_test`, `yugioh_wiring_test` (compteurs de requêtes), garde-fous de `yugioh_presentation_test` | une relance réelle de l'app |
+| 7 | `yugioh_game_test`, `yugioh_presentation_test`, `yugioh_wiring_test` | les racines desktop et mobile elles-mêmes (non testables : `path_provider`) ; l'impression thermique, inchangée |
+| 8 | `yugioh_format_test` ; tests existants de Magic et de Pokémon verts, sans attente modifiée | la marge de sécurité du cadrage et les Réglages, à l'œil |
+| 9 | `yugioh_game_test` (71 cartes, 59 × 86, `#5C617C`) ; fumée `refs/multi-jeux/qa/ft118-fumee.txt` | **essai d'impression** |
+| 10 | `http_yugipedia_gateway_test`, `yugipedia_wikitext_test`, `yugioh_web_test`, `yugioh_web_wiring_test` ; fumée | l'essai dans un navigateur (CORS réel, durée, poids) |
+
 ## Journal de pivot
 
 | Date | Décision | Impacts |
 |------|----------|---------|
+| 2026-12-10 | **Implémenté** (P3 à P5) : lot 1 rouge `0a59a2b`, code `754973d`, fumée `ae4f779` ; lot 2 rouge `9351eaa`, code `33b7ce8`. Le lot 2 a été fait à la suite du lot 1, **sans attendre son GO** : consigne du superviseur pour ce chantier (les deux lots dans la même passe). Chaque lot garde sa QA à faire par Matéo. | AC-1 à AC-10 |
+| 2026-12-10 | **Écart, AC-10 — désignation d'un artwork sur le web.** La spec demandait `set: art`, `number: n` et le suffixe ` art:<n>`. Impossible tel quel : l'Aperçu identifie une impression par la clé `set-number`, la même pour toutes les cartes (`art-2` pour Dark Magician et pour Ash Blossom), d'où des images et des caches croisés. L'app écrit donc ` art:<page>.<n>` (`art:480286.3`), `<page>` étant l'identifiant de la page Yugipedia, toujours présent ; `number` vaut `<page>.<n>`. `<page>.0` désigne l'image principale : c'est le numéro d'une carte résolue sans `art`, et celui de son artwork dans le panneau (il reste ainsi « sélectionné »). Un `art:n` écrit à la main reste lu (sa clé porte le nom de la carte). | AC-10, variantes |
+| 2026-12-10 | **Écart, AC-10 — le passcode reste sur la ligne.** Sur le web un passcode désigne la carte, pas son artwork : choisir un artwork réécrit `3 14558127` en `3 14558127 art:480286.3` (et non `3 art:…`, illisible sur desktop). Le parseur a un drapeau `yugipedia` qui ne change que `withoutPrinting`. Relue sur desktop, la ligne donne la carte du passcode ; `art` y est ignoré. | AC-5, AC-10 |
+| 2026-12-10 | **Écart, AC-5 — identité à la casse du nom.** « Nom anglais, normalisé » : espaces réduits, casse gardée. Le titre d'une page Yugipedia est sensible à la casse ; une identité en minuscules n'y retrouvait pas la carte. La comparaison reste sans casse. | AC-5, AC-10 |
+| 2026-12-10 | **Écart, AC-6 — vignettes.** Plutôt qu'un fournisseur passé par chaque racine à sa page (il fallait modifier `main.dart` et le type de retour des racines), `cardThumbnail` consulte un registre d'hôtes gardés, `thumbnailHosts` (`widgets/card_tile.dart`), que le câblage de Yu-Gi-Oh! remplit (`lib/app/yugioh_wiring.dart`, `yugioh_web_wiring.dart`). Tout affichage par défaut y passe, Réglages compris (`settings_panel.dart` retombait sur `NetworkImage`). Un garde-fou interdit `NetworkImage` hors de `card_tile.dart` et de `web_thumbnail.dart`. | AC-6, AC-10 |
+| 2026-12-10 | **Écart, AC-8.** `SheetView` (le papier et ses traits, sous les cellules) appelait aussi `PrintPlanner.grid` sans format : corrigé, sans quoi les cellules 59 × 86 ne tombaient pas sur les traits. `cropCutLegend` n'est affichée nulle part dans `lib/` : la constante reste (Magic), `cropCutLegendOf(format)` l'accompagne. `printNote`, `settingsPrintNote` et `duplexNote` (mobile) prennent le format, puisqu'ils citent le bord de retournement. | AC-8 |
+| 2026-12-10 | **Année de la tuile d'impression** (laissée à P5) : `Printing.undated` et `Printing.dated` ; la tuile et la vue grande carte n'écrivent pas l'année d'une impression sans date. Magic et Pokémon ont toujours une date. | AC-5, AC-8 |
+| 2026-12-10 | **Ordre de résolution** : le nom « nombre compris » est réessayé en anglais **avant** le passage en français (une requête de moins quand il aboutit). Les cartes inconnues sont gardées pour la session comme les autres (pas de requête répétée pour une faute de frappe). | AC-4 |
+| 2026-12-10 | **Attentes de tests existants adaptées** (trois, toutes voulues par cette spec) : `web_io_test` (le sélecteur web demande `txt` et `ydk`), `image_edge_sampler_test` (la palette par défaut de `BorderColor.nearest` est `cardBorders`, sans `slate`), `game_presentation_test` (la planche d'exemple de Yu-Gi-Oh! n'est plus vide). Aucune attente de planche, de légende ou de rendu de Magic ou de Pokémon n'a changé. | AC-2, AC-7 |
+| 2026-12-10 | **Fixtures** : réponses réelles capturées par `curl` le 2026-12-10, réduites aux champs lus (`id`, `name`, `name_en`, `type`, `frameType`, `card_images`) pour YGOPRODeck ; wikitexte coupé après le champ `password` pour Yugipedia ; `pages_ash.json` est extraite de `pages_ycs.json`. Relevé : `?name=` rend aujourd'hui `59438930` en premier pour Ghost Ogre (la spec disait `59438931`), et `?id=` d'un lot ne rend que l'artwork demandé. | tests |
+| 2026-12-10 | **Relevés de la fumée, à juger par Matéo.** Web : sur le deck du YCS, **34 cartes sur 41** ont une image de moins de 600 px de large chez Yugipedia (badge basse définition). Le vote du fond perdu donne `slate` à un scan sombre moyen (RVB 39, 55, 63) : il n'est noir que pour un bord franchement noir. Un nom tapé sans sa casse (`ash blossom…`) n'est pas trouvé sur le web, sauf redirection du wiki. | AC-10 |
 | 2026-12-10 | Matéo valide la spec, ses propositions et ses hôtes. Dos : téléchargement de `Back-EN.png` (img.yugipedia.com) approuvé, intégré par le socle. Web via Yugipedia accepté, à juger à l'essai. Faits par le socle EN-007 lot 2, pas par cette FT : `GameCopy.dropExtension`, la conversion JPEG → PNG du cache et le dos (`assets/backs/yugioh.jpg`). Le format de carte dans la planche (AC-8) reste dans cette FT. | APPROVED |
 | 2026-12-10 | Spec rédigée d'après le cadrage et les décisions de Matéo. Deux lots : desktop et mobile, puis web. | Cette spec |
 | 2026-12-10 | Défaut : un `.ydk` ou un `ydke://` est **converti** en lignes « quantité passcode » dès sa lecture. Le réécrivain de decklist (`rewriteDecklist`, `rewriteCardLines`) travaille ligne à ligne avec une quantité en tête ; une ligne « passcode seul » répétée ne s'y prête pas. Conséquence : un passcode seul n'est reconnu que dans un `.ydk`. | AC-1 |
@@ -581,10 +610,14 @@ Feature: Yu-Gi-Oh! — decklists et images gardées
 
 Lot 1 :
 
-- [ ] `flutter analyze`
-- [ ] `flutter test`
-- [ ] `flutter build web` (Yu-Gi-Oh! absent du web)
-- [ ] Fumée YGOPRODeck, compte rendu dans `refs/multi-jeux/qa/ft118-fumee.txt`
+- [x] `flutter analyze` : ni erreur ni avertissement (« 171 issues found », des « info » seulement).
+- [x] `flutter test` : 2231 verts ; seul `process_upscale_runner_test`
+  « AC-7 - Kill » échoue (instable, connu).
+- [x] `flutter build web` : « ✓ Built build/web » (fait après le lot 2 :
+  Yu-Gi-Oh! y est inscrit).
+- [x] Fumée YGOPRODeck, exécutée une fois : 41 cartes en 1 requête, 9
+  artworks de Dark Magician, 2 noms français, 3 images (813 × 1185 et
+  268 × 391) redemandées sans requête ; 11 requêtes en tout.
 - [ ] Essai de Matéo sur macOS et sur téléphone : `.ydk` déposé, `ydke://`
   collé, artwork changé, app relancée sans nouvelle requête d'image
 - [ ] Essai d'impression : mention « Replica », netteté, fond perdu, taille
@@ -592,8 +625,10 @@ Lot 1 :
 
 Lot 2 :
 
-- [ ] `flutter analyze`, `flutter test`, `flutter build web`
-- [ ] Fumée Yugipedia
+- [x] `flutter analyze`, `flutter test`, `flutter build web` : comme ci-dessus.
+- [x] Fumée Yugipedia, exécutée une fois : deck d'exemple et `.ydk` résolus
+  en 1 requête chacun, aucun introuvable, 34 basses définitions sur 41,
+  3 artworks d'Ash Blossom, 2 images ; 6 requêtes en 5 s.
 - [ ] Essai de Matéo sur le web : durée et poids d'un deck, cartes en basse
   définition
 
@@ -601,7 +636,7 @@ Lot 2 :
 
 | Date | Verdict | Notes |
 |------|---------|-------|
-| | | |
+| 2026-12-10 | **En attente de l'essai de Matéo** (pas de verdict de l'agent) | Suite, analyse, build web et fumées collés ci-dessus. Restent : l'essai sur macOS, sur téléphone et sur le web, et l'essai d'impression (AC-9). |
 
 ## Hors scope
 

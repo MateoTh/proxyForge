@@ -6,6 +6,7 @@ import '../../domain/print_planner.dart';
 import '../formats.dart' show cutLayoutLabel, formatBytes;
 import '../game_copy.dart';
 import '../showcase_card.dart';
+import '../../domain/game/card_format.dart';
 
 export '../game_presentation.dart' show showcaseFor;
 export '../showcase_card.dart';
@@ -148,11 +149,16 @@ String _plural(int n, String one, String many) => n == 1 ? one : many;
 
 /// FT-105 : slug de la planche, « Massicot · A4 portrait · 3 × 3 » (rangées
 /// × colonnes) ; une feuille coupée en deux : « 2 × (2 × 4) ».
-String webSheetSlug(PrintSettings print) {
+/// [format] (FT-118) : la carte du jeu.
+String webSheetSlug(
+  PrintSettings print, {
+  CardFormat format = CardFormat.magic,
+}) {
   final g = PrintPlanner.grid(
     print.paper,
     print.bleed,
     layout: print.cutLayout,
+    format: format,
   );
   final orientation = g.orientation == PageOrientation.portrait
       ? 'portrait'

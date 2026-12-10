@@ -9,6 +9,7 @@ import '../../theme/forge_text.dart';
 import '../../widgets/card_tile.dart' show ThumbnailImage;
 import '../../widgets/design_dialogs.dart' show CropCanvas;
 import '../mobile_keys.dart';
+import '../../widgets/card_format_scope.dart';
 
 export 'mobile_import_sheet.dart';
 
@@ -133,7 +134,11 @@ class _MobileCropSheetState extends State<MobileCropSheet> {
                       ),
                       Expanded(
                         child: Text(
-                          cropStatus(s.frame, upscale: false),
+                          cropStatus(
+                            s.frame,
+                            upscale: false,
+                            format: CardFormatScope.of(context),
+                          ),
                           style: ForgeText.ui(13, color: c.fg2),
                         ),
                       ),

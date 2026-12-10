@@ -4,7 +4,7 @@ import 'package:flutter/painting.dart';
 
 import '../features/forge/data/web/virtual_files.dart';
 import '../features/forge/presentation/widgets/card_tile.dart'
-    show ThumbnailImage;
+    show ThumbnailImage, thumbnailHosts;
 
 /// Vignettes du web (EN-005 AC-7) : une URL `file:` (Mes designs, dos perso)
 /// est lue dans les fichiers virtuels — `MemoryImage` sur l'instance
@@ -19,7 +19,8 @@ ThumbnailImage webThumbnail(VirtualFiles files) => (Uri url) {
       return MemoryImage(_transparentPng);
     }
   }
-  return NetworkImage(url.toString());
+  // FT-118 : un hôte gardé (Yugipedia) se lit dans le cache de la visite.
+  return thumbnailHosts[url.host]?.call(url) ?? NetworkImage(url.toString());
 };
 
 /// PNG 1×1 transparent : fichier virtuel absent (design supprimé entre-temps).

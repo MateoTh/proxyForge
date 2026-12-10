@@ -7,6 +7,7 @@ import '../../domain/models/print_plan.dart';
 import '../../domain/models/print_settings.dart';
 import '../cubit/forge_state.dart';
 import '../formats.dart';
+import '../../domain/game/card_format.dart';
 
 // Copy et formats propres aux écrans mobiles (FT-044, maquette refs/mobile).
 // Tout ce qui est identique au desktop vient de `formats.dart`.
@@ -223,8 +224,8 @@ String bleedValueLabel(Bleed bleed) => '${bleed.mm.toInt()} mm';
 
 /// Note du groupe Impression : l'axe du miroir appliqué au papier courant
 /// (FT-055), ou l'absence de verso.
-String duplexNote(PrintSettings print) {
-  final phrase = duplexFlipPhrase(print);
+String duplexNote(PrintSettings print, {CardFormat format = CardFormat.magic}) {
+  final phrase = duplexFlipPhrase(print, format: format);
   return phrase == null ? backImageHelpNoDuplex : '$phrase.';
 }
 

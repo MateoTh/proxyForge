@@ -33,7 +33,7 @@ sealed class DecklistInput extends Equatable {
 
   String? get text;
 
-  /// `<nom sans .txt>` ou `decklist`.
+  /// `<nom sans .txt ni .ydk>` ou `decklist`.
   String get baseName;
 }
 
@@ -59,9 +59,13 @@ class FileDecklist extends DecklistInput {
   final String text;
 
   @override
-  String get baseName => name.toLowerCase().endsWith('.txt')
-      ? name.substring(0, name.length - 4)
-      : name;
+  String get baseName {
+    // FT-118 : `.ydk` comme `.txt`.
+    final lower = name.toLowerCase();
+    return lower.endsWith('.txt') || lower.endsWith('.ydk')
+        ? name.substring(0, name.length - 4)
+        : name;
+  }
 
   @override
   List<Object?> get props => [name, text];

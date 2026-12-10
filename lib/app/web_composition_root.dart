@@ -11,6 +11,7 @@ import '../features/forge/data/lorcana/lorcana_game.dart';
 import '../features/forge/data/riftbound/riftbound_game.dart';
 import '../features/forge/data/riftbound/riftbound_images.dart';
 import '../features/forge/data/image_edge_sampler.dart';
+import 'yugioh_web_wiring.dart';
 import '../features/forge/domain/game/game_catalog.dart';
 import '../features/forge/domain/game/game_id.dart';
 import '../features/forge/data/scryfall_image_downloader.dart';
@@ -61,6 +62,9 @@ Future<WebRoot> buildWebForgeCubit({
   );
   await _purgePicked(files, settingsStore);
 
+  // FT-118 : Yu-Gi-Oh! par Yugipedia ; ses images sont gardées le temps de
+  // la visite et partagées par les vignettes et la forge.
+  final yugioh = wireYugiohWeb(client: net, files: files);
   final gateway = HttpScryfallGateway(client: net, sendUserAgent: false);
   // EN-006 : le jeu forgé. FT-082 : pas de Gatherer sur le web. FT-112 :
   // Pokémon est inscrit, l'accueil reste sur Magic jusqu'au sélecteur
@@ -81,12 +85,14 @@ Future<WebRoot> buildWebForgeCubit({
       images: RiftboundImages.dotgg,
       edges: ImageEdgeSampler(read: (path) async => files.read(path)),
     ),
+    GameId.yugioh: yugioh.game,
   });
   // FT-114 : Magic au départ ; le jeu enregistré est repris au lancement.
   final game = catalog.of(GameId.magic);
   final imageCache = WebImageCache(
     files: files,
     downloader: ScryfallImageDownloader(client: net, sendUserAgent: false),
+    kept: yugioh.images,
   );
   const upscaleCache = UnsupportedUpscaleCache();
   final designs = WebDesignStore(files);
