@@ -11,7 +11,7 @@ created: 2026-12-10
 updated: 2026-12-10
 started: 2026-12-10
 sdd_pipeline: proxyforge-sdd
-phase: P3
+phase: P6
 ---
 
 # FT-109 — Temps restant pendant l'upscale (desktop)
@@ -124,7 +124,7 @@ bouge quand le moteur avance.
 
 ## Critères d'acceptation
 
-- [ ] AC-1 `remainingLabel` :
+- [x] AC-1 `remainingLabel` :
       - `null` → « Estimation… » ;
       - 0 s et 59 s → « moins d'une minute » ;
       - 60 s → « environ 1 min » ;
@@ -132,25 +132,25 @@ bouge quand le moteur avance.
       - 12 min 31 s → « environ 13 min » ;
       - 59 min 40 s → « environ 1 h 00 » ;
       - 65 min → « environ 1 h 05 ».
-- [ ] AC-2 Cubit, horloge simulée :
+- [x] AC-2 Cubit, horloge simulée :
       - premier `UpscaleProgress` → estimation inconnue ;
       - `done: 1` après 10 s → toujours inconnue ;
       - `done: 2, fraction: 0, total: 10` après 20 s → 80 s restantes ;
       - `done: 1` après 25 s, `total: 10` → 225 s restantes.
-- [ ] AC-3 Mélange de l'illustration : l'estimation repart de zéro au
+- [x] AC-3 Mélange de l'illustration : l'estimation repart de zéro au
       premier `BlendProgress`, puis suit `done / total`.
-- [ ] AC-4 `RunningView` (desktop) :
+- [x] AC-4 `RunningView` (desktop) :
       - étape 04 active : détail + « · environ 12 min » ;
       - « Estimation… » au début ;
       - rien quand l'étape est terminée ou sautée ;
       - rien sur le web.
-- [ ] AC-5 960 × 680 : le temps restant reste entier, le détail est coupé
+- [x] AC-5 960 × 680 : le temps restant reste entier, le détail est coupé
       par « … » si besoin ; aucun débordement.
-- [ ] AC-6 Non-régressions :
+- [x] AC-6 Non-régressions :
       - FT-014, FT-069, FT-096 ;
       - l'annulation ;
       - le grand compteur.
-- [ ] AC-7 Captures : En cours desktop pendant l'upscale, avec
+- [x] AC-7 Captures : En cours desktop pendant l'upscale, avec
       « Estimation… » puis « environ 12 min », en 1280 × 800 et 960 × 680,
       sombre et clair, dans `refs/maquette/qa/ft109/`.
 - [ ] AC-8 Qualité :
@@ -197,6 +197,20 @@ Couverture :
 | 2026-12-10 | Sur desktop, la ligne de l'étape 04 affiche l'échelle (« ×2 », ou « ×2 · illustration 60 % ») et non « modèle, ×3 · 17 / 98 ». Le temps restant suit donc l'échelle : « ×2 · environ 12 min ». Le détail du cubit (modèle, compteur) ne change pas. | Règle 2 : l'écran En cours desktop de FT-096 remplace le détail par `upscaleRunDetail` ; la spec citait le détail du cubit. |
 | 2026-12-10 | Test FT-014 AC-3 resynchronisé : l'étape Upscale porte `eta: StepEta()` au premier `UpscaleProgress`. | `StepProgress` a un champ de plus. |
 
-## Validation finale / preuves
+## Validation finale / preuves (QA, 2026-12-10)
 
-À remplir.
+- `upscale_eta_test.dart` : 12 tests verts (AC-1 à AC-6). Le test FT-014
+  AC-3 est resynchronisé.
+- Suite : 1751 tests verts, 1 échec, la dette connue « AC-7 - Kill ».
+- Format sans changement. Analyse : 148, tous `deprecated_member_use` ; +1
+  pour le nouveau test, +1 pour le banc, à cause de leur import
+  `material.dart`.
+- Build macOS debug : OK.
+- Captures (`tool/qa/ft109_upscale_eta_captures_test.dart`) : 8 dans
+  `refs/maquette/qa/ft109/`, en 1280 × 800 et 960 × 680, sombre et clair :
+  - « ×3 · Estimation… » ;
+  - « ×3 · environ 12 min ».
+
+  Le temps restant est entier en 960.
+- **AC-8, reste à faire** : l'essai réel d'un upscale dans l'app, par
+  Matéo. L'app est relancée avec le moteur.
