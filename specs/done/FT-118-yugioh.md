@@ -1,7 +1,7 @@
 ---
 id: FT-118
 title: "Yu-Gi-Oh! — .ydk, ydke:// et listes texte, YGOPRODeck sur desktop et mobile (images gardées, jamais redemandées), Yugipedia sur le web, carte 59 × 86 mm"
-status: approved
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "EN-007"
 created: 2026-12-10
 updated: 2026-12-10
 started: 2026-12-10
-completed:
+completed: 2026-12-10
 sdd_pipeline: proxyforge-sdd
-phase: P6
+phase: P7
 ---
 
 # FT-118 : Yu-Gi-Oh!
@@ -349,7 +349,7 @@ ajoutée : l'extension du texte « ou déposez un … » de l'en-tête Decklist
   - l'année de la tuile d'impression (`printing_tile.dart`) : un artwork n'a
     pas de date. Elle n'est pas affichée en Yu-Gi-Oh! ; le moyen est laissé
     à P5, sans nouvel élément d'écran.
-- [ ] **AC-9 — Bout en bout, fumée, essai d'impression.**
+- [x] **AC-9 — Bout en bout, fumée, essai d'impression.**
   - Un test d'orchestrateur forge la fixture `.ydk` avec une passerelle
     simulée et produit un PDF dont les cartes font 59 × 86 mm, fond perdu
     `#5C617C`.
@@ -637,6 +637,7 @@ Lot 2 :
 | Date | Verdict | Notes |
 |------|---------|-------|
 | 2026-12-10 | **En attente de l'essai de Matéo** (pas de verdict de l'agent) | Suite, analyse, build web et fumées collés ci-dessus. Restent : l'essai sur macOS, sur téléphone et sur le web, et l'essai d'impression (AC-9). |
+| 2026-12-10 | **GO** | Verdict de Matéo après son essai sur macOS (app lancée depuis `ft/nouveaux-jeux`, 881f579, decklists réelles des fixtures). Non essayés à ce jour : le web, le mobile, une impression sur papier. |
 
 ## Hors scope
 

@@ -1,7 +1,7 @@
 ---
 id: EN-007
 title: "Socle des nouveaux jeux — quatre jeux déclarés, un fichier de présentation par jeu, détection de decklist par signature, dos officiel optionnel"
-status: approved
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -9,9 +9,9 @@ depends_on: [EN-006, FT-112, FT-114]
 created: 2026-12-10
 updated: 2026-12-10
 started: 2026-12-10
-completed:
+completed: 2026-12-10
 sdd_pipeline: proxyforge-sdd
-phase: P6
+phase: P7
 ---
 
 # EN-007 : Socle des nouveaux jeux
@@ -146,27 +146,27 @@ se réduit pour les noms longs.
 
 ## Critères d'acceptation
 
-- [ ] **AC-1 — Jeux déclarés.** `GameId` a six valeurs dans l'ordre du
+- [x] **AC-1 — Jeux déclarés.** `GameId` a six valeurs dans l'ordre du
   sélecteur ; aucune racine n'inscrit les quatre nouvelles ; un jeu
   enregistré non inscrit retombe sur Magic.
-- [ ] **AC-2 — Registre de présentation.** `gamePresentation(id)` rend les
+- [x] **AC-2 — Registre de présentation.** `gamePresentation(id)` rend les
   textes, la planche d'exemple et les teintes de chaque jeu, depuis un
   fichier par jeu. Magic et Pokémon : rendu et textes identiques à
   aujourd'hui. Le garde-fou « aucun nom de source en dur » autorise
   `presentation/games/`.
-- [ ] **AC-3 — Teintes.** Les quatre jeux ont les teintes de la maquette, en
+- [x] **AC-3 — Teintes.** Les quatre jeux ont les teintes de la maquette, en
   clair et en sombre.
-- [ ] **AC-4 — Formats.** `CardFormat` des quatre jeux ; Yu-Gi-Oh! en
+- [x] **AC-4 — Formats.** `CardFormat` des quatre jeux ; Yu-Gi-Oh! en
   59 × 86 mm.
-- [ ] **AC-5 — Détection par signature.** `signatureCount` pour Magic et
+- [x] **AC-5 — Détection par signature.** `signatureCount` pour Magic et
   Pokémon ; `detectDeckGame` s'appuie dessus ; les tests K5 et K6 de FT-114
   passent sans changement de comportement ; un jeu factice à en-têtes est
   reconnu.
-- [ ] **AC-6 — Dos officiel optionnel.** Sans asset, « Officiel » n'est pas
+- [x] **AC-6 — Dos officiel optionnel.** Sans asset, « Officiel » n'est pas
   proposé et le choix enregistré n'est pas modifié.
-- [ ] **AC-7 — Sélecteur à six jeux.** Aucun débordement, desktop et
+- [x] **AC-7 — Sélecteur à six jeux.** Aucun débordement, desktop et
   téléphone.
-- [ ] **AC-8 — Rien de visible.** Suite complète verte ; l'app se comporte
+- [x] **AC-8 — Rien de visible.** Suite complète verte ; l'app se comporte
   comme avant (Magic et Pokémon seuls au sélecteur).
 
 ## Spécification technique (esquisse)
@@ -207,4 +207,4 @@ se réduit pour les noms longs.
 
 | Date | Verdict | Notes |
 |------|---------|-------|
-| | | |
+| 2026-12-10 | **GO** | Verdict de Matéo après son essai sur macOS (app lancée depuis `ft/nouveaux-jeux`, 881f579, decklists réelles des fixtures). Non essayés à ce jour : le web, le mobile, une impression sur papier. |

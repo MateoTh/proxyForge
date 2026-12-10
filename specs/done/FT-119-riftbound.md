@@ -1,7 +1,7 @@
 ---
 id: FT-119
 title: "Riftbound — export « Text list » de Piltover Archive, catalogue embarqué tiré de la galerie officielle, images Riot (desktop, mobile) et DotGG (web), Battlefields tournés, derrière la notion de jeu (EN-007)"
-status: approved
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "EN-007"
 created: 2026-12-10
 updated: 2026-12-10
 started: 2026-12-10
-completed:
+completed: 2026-12-10
 sdd_pipeline: proxyforge-sdd
-phase: P6
+phase: P7
 ---
 
 # FT-119 : Riftbound
@@ -516,6 +516,7 @@ Une seule QA de Matéo pour les deux lots, comme FT-114.
 | Date | Verdict | Notes |
 |------|---------|-------|
 | 2026-12-10 | En attente de l'essai de Matéo | `flutter analyze` : 0 erreur, 0 avertissement (169 infos, comme avant la FT). `flutter test` : 2176 réussis, 1 échec connu et instable (`process_upscale_runner_test.dart` « AC-7 - Kill »). `flutter build web --release --no-web-resources-cdn` : compilé, `catalog.json` dans le bundle. Fumée : 13 images sur 13 (`refs/multi-jeux/qa/ft119-fumee.txt`), 0 introuvable. Le GO est à prononcer par Matéo après son essai sur macOS puis sur le web. |
+| 2026-12-10 | **GO** | Verdict de Matéo après son essai sur macOS (app lancée depuis `ft/nouveaux-jeux`, 881f579, decklists réelles des fixtures). Non essayés à ce jour : le web, le mobile, une impression sur papier. |
 
 ## Hors scope
 

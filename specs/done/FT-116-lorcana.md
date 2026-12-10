@@ -1,7 +1,7 @@
 ---
 id: FT-116
 title: "Lorcana — export dreamborn.ink, LorcanaJSON et images Ravensburger sur desktop et mobile, dreamborn.ink sur le web, langues et autres artworks, sur le socle EN-007"
-status: approved
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "EN-007"
 created: 2026-12-10
 updated: 2026-12-10
 started: 2026-12-10
-completed:
+completed: 2026-12-10
 sdd_pipeline: proxyforge-sdd
-phase: P6
+phase: P7
 ---
 
 # FT-116 : Lorcana
@@ -763,6 +763,7 @@ Feature: Lorcana — export dreamborn.ink
 | Date | Verdict | Notes |
 |------|---------|-------|
 | 2026-12-10 | En attente de l'essai de Matéo | Preuves automatiques ci-dessus. L'app n'a pas été lancée : rien n'a été vu à l'écran (sélecteur, Aperçu, étiquettes de cadre, planche d'exemple, Lieu couché, coin de 3 mm), sur aucune des trois plateformes. Le vrai export de dreamborn.ink reste à coller (question 5). |
+| 2026-12-10 | **GO** | Verdict de Matéo après son essai sur macOS (app lancée depuis `ft/nouveaux-jeux`, 881f579, decklists réelles des fixtures). Non essayés à ce jour : le web, le mobile, une impression sur papier. |
 
 ## Hors scope
 
