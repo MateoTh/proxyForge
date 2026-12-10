@@ -9,6 +9,8 @@ import '../../domain/ports/cache_inspector.dart';
 import '../../domain/ports/image_cache.dart';
 import '../scryfall_image_downloader.dart';
 import 'virtual_files.dart';
+import '../../domain/models/source_error.dart';
+import '../image_to_png.dart';
 
 /// Cache des PNG Scryfall du web (EN-005 AC-5), dans `/cache/scryfall/` : le
 /// temps de la visite. Un fichier vide compte pour un miss.
@@ -26,7 +28,14 @@ class WebImageCache implements ImageCache, CacheInspector {
     if (files.exists(path) && files.length(path) > 0) {
       return CachedImage(path: path, fromCache: true);
     }
-    await files.write(path, await downloader.download(face.imageUrl));
+    var bytes = await downloader.download(face.imageUrl);
+    // EN-007 : JPEG et WebP sont réécrits en PNG, comme sur disque.
+    if (needsPngConversion(bytes)) {
+      final png = decodeToPng(bytes);
+      if (png == null) throw const SourceRejected(status: 415, details: null);
+      bytes = png;
+    }
+    await files.write(path, bytes);
     return CachedImage(path: path, fromCache: false);
   }
 

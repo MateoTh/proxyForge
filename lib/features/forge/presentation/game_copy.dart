@@ -42,6 +42,9 @@ class GameCopy {
     required this.lineExample,
     required this.trademark,
     required this.exampleDecklist,
+    this.imageSource,
+    this.languageNote,
+    this.dropExtension = '.txt',
   });
 
   static const magic = GameCopy(
@@ -113,20 +116,39 @@ class GameCopy {
   /// Deck de « Essayer avec un exemple » (AC-6).
   final String exampleDecklist;
 
+  /// EN-007 : source des images quand ce n'est pas [source] (« Ravensburger »
+  /// pour Lorcana) ; `null` : la même.
+  final String? imageSource;
+
+  /// EN-007 : une phrase sur les langues du jeu, là où l'app en parle ;
+  /// `null` : rien à dire.
+  final String? languageNote;
+
+  /// EN-007 : extension du fichier de decklist qu'on dépose (« .ydk » pour
+  /// Yu-Gi-Oh!).
+  final String dropExtension;
+
+  /// « Images et données : Scryfall. » ou, à deux sources, « Données :
+  /// LorcanaJSON. Images : Ravensburger. »
+  String get credit => imageSource == null
+      ? 'Images et données : $source.'
+      : 'Données : $source. Images : $imageSource.';
+
   /// Aide du champ Decklist.
   String get placeholder => '$exampleLines\n…\n$formatHelp';
   String get placeholderShort => '$exampleLines\n…\n$formatHelpShort';
 
   /// « … seul Scryfall est contacté. »
-  String get onlySource => 'seul $source est contacté.';
+  String get onlySource => imageSource == null
+      ? 'seul $source est contacté.'
+      : 'seuls $source et $imageSource sont contactés.';
 
   String get mentionLong =>
       'Proxies pour un usage personnel — jouer entre amis, tester un deck —, '
-      'pas pour la revente. Images et données : $source. $trademark';
+      'pas pour la revente. $credit $trademark';
 
   String get mentionShort =>
-      'Usage personnel, pas de revente. Images et données : $source. '
-      '$trademark';
+      'Usage personnel, pas de revente. $credit $trademark';
 
   /// Étape 2 de la forge.
   String get resolveStep => 'Résolution $source';

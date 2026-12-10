@@ -443,7 +443,8 @@ class _DecklistCard extends StatelessWidget {
                   text: webDropLead,
                   children: [
                     TextSpan(
-                      text: webDropExt,
+                      // EN-007 : l'extension du jeu (« .ydk »).
+                      text: GameScope.copyOf(context).dropExtension,
                       style: ForgeText.mono(ForgeSize.caption, color: c.fg3),
                     ),
                   ],

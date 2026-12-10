@@ -1,10 +1,8 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:isolate';
-import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
-import 'package:image/image.dart' as img;
 import 'package:path/path.dart' as p;
 
 import '../domain/image_cache_naming.dart';
@@ -17,6 +15,7 @@ import '../domain/ports/cache_inspector.dart';
 import '../domain/ports/image_cache.dart';
 import 'scryfall_image_downloader.dart';
 import 'scryfall_throttle.dart';
+import 'image_to_png.dart';
 
 /// Cache disque permanent des PNG Scryfall (brief § 4), indexé par clé +
 /// face. Un fichier vide compte pour un miss ; l'écriture passe par `.part`
@@ -47,7 +46,10 @@ class DiskImageCache implements ImageCache, CacheInspector {
     await directory.create(recursive: true);
     var bytes = await _downloader.download(face.imageUrl);
     // FT-082 : Gatherer sert du WebP ; la suite du pipeline attend du PNG.
-    if (face.imageUrl.path.toLowerCase().endsWith('.webp')) {
+    // EN-007 : tout JPEG ou WebP, reconnu à sa signature (l'URL peut ne pas
+    // avoir d'extension).
+    if (face.imageUrl.path.toLowerCase().endsWith('.webp') ||
+        needsPngConversion(bytes)) {
       bytes = await toPng(bytes);
     }
     final part = File('${file.path}.part');
@@ -64,10 +66,7 @@ class DiskImageCache implements ImageCache, CacheInspector {
   /// WebP → PNG (FT-082), hors du fil de l'interface. Image illisible :
   /// rejet, comme une réponse refusée.
   static Future<List<int>> toPng(List<int> webp) async {
-    final png = await Isolate.run(() {
-      final image = img.decodeWebP(Uint8List.fromList(webp));
-      return image == null ? null : img.encodePng(image);
-    });
+    final png = await Isolate.run(() => decodeToPng(webp));
     if (png == null) throw const SourceRejected(status: 415, details: null);
     return png;
   }
