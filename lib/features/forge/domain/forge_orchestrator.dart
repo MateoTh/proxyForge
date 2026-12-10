@@ -374,7 +374,7 @@ class _Run {
     List<DeckEntry> entries,
     Map<CardKey, ResolvedCard> resolved,
   ) async {
-    final text = printedDecklist(entries, resolved);
+    final text = printedDecklist(entries, resolved, parser: o.game.parser);
     if (text.isEmpty) return true;
     final path = _join(
       request.settings.outputDir,

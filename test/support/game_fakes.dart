@@ -84,22 +84,37 @@ class FakeParser implements DeckParser {
     for (var i = 0; i < lines.length; i++) {
       final raw = lines[i].trim();
       if (raw.isEmpty) continue;
-      final m = _line.firstMatch(raw);
-      if (m == null) {
+      final entry = parseLine(raw);
+      if (entry == null) {
         unrecognized.add(UnrecognizedLine(lineNumber: i + 1, raw: raw));
         continue;
       }
-      entries.add(
-        DeckEntry(
-          qty: int.parse(m[1]!),
-          name: m[2]!,
-          setCode: m[3],
-          number: m[4],
-        ),
-      );
+      entries.add(entry);
     }
     return DecklistParseResult(entries: entries, unrecognized: unrecognized);
   }
+
+  @override
+  DeckEntry? parseLine(String line, {DeckSection section = DeckSection.main}) {
+    final m = _line.firstMatch(line);
+    if (m == null) return null;
+    return DeckEntry(
+      qty: int.parse(m[1]!),
+      name: m[2]!,
+      setCode: m[3],
+      number: m[4],
+      section: section,
+    );
+  }
+
+  @override
+  String withoutPrinting(String body) {
+    final m = _line.firstMatch(body);
+    return m == null ? body : '${m[1]} ${m[2]}';
+  }
+
+  @override
+  String printingSuffix(String set, String number) => ' $set-$number';
 }
 
 /// EN-006 AC-9 : un deuxième jeu, sans jetons, sans langues, sans zone

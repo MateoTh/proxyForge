@@ -123,8 +123,23 @@ class DecklistParser implements DeckParser {
     );
   }
 
+  @override
+  String withoutPrinting(String body) {
+    final full = fullLine.firstMatch(body);
+    if (full == null) return body;
+    // La regex ancre `(SET) numéro` en fin de ligne : la dernière occurrence
+    // de `(SET)` est donc la bonne, même si le nom contient des parenthèses.
+    final marker = '(${full.group(3)!})';
+    return body.substring(0, body.lastIndexOf(marker)).trimRight();
+  }
+
+  @override
+  String printingSuffix(String set, String number) =>
+      ' (${set.toUpperCase()}) $number';
+
   /// Une ligne déjà `trim()`ée → entrée, ou `null` si non reconnue
   /// (quantité 0 comprise).
+  @override
   DeckEntry? parseLine(String line, {DeckSection section = DeckSection.main}) {
     // FT-113 : un design se lit aussi dans la section Jetons ; la langue
     // non (les jetons restent en anglais).

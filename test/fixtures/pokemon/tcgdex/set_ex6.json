@@ -1,0 +1,27 @@
+{
+ "cardCount": {
+  "firstEd": 0,
+  "holo": 37,
+  "normal": 113,
+  "official": 112,
+  "reverse": 102,
+  "total": 116
+ },
+ "id": "ex6",
+ "legal": {
+  "expanded": false,
+  "standard": false
+ },
+ "logo": "https://assets.tcgdex.net/en/ex/ex6/logo",
+ "name": "FireRed & LeafGreen",
+ "releaseDate": "2004-09-01",
+ "serie": {
+  "id": "ex",
+  "name": "EX"
+ },
+ "symbol": "https://assets.tcgdex.net/univ/ex/ex6/symbol",
+ "tcgOnline": "RG",
+ "abbreviation": {
+  "official": "RG"
+ }
+}

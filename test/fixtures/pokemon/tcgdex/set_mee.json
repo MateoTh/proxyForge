@@ -1,0 +1,24 @@
+{
+ "cardCount": {
+  "firstEd": 0,
+  "holo": 8,
+  "normal": 8,
+  "official": 16,
+  "reverse": 8,
+  "total": 16
+ },
+ "id": "mee",
+ "legal": {
+  "expanded": true,
+  "standard": false
+ },
+ "name": "Mega Evolution Energy",
+ "releaseDate": "2025-09-25",
+ "serie": {
+  "id": "me",
+  "name": "Mega Evolution"
+ },
+ "abbreviation": {
+  "official": "MEE"
+ }
+}

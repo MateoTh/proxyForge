@@ -1,4 +1,6 @@
 import 'deck_copies.dart';
+import 'decklist_parser.dart';
+import 'game/deck_parser.dart';
 import 'models/card_language.dart';
 import 'models/deck_entry.dart';
 import 'models/resolved_card.dart';
@@ -11,11 +13,13 @@ const String tokenSectionHeader = '// Jetons';
 /// apparition, nom canonique Scryfall, impression définitive (celle résolue,
 /// donc celle choisie à l'Aperçu). Les introuvables n'y sont pas. Les jetons,
 /// emblèmes et donjons (`kind.isExtra`) vont sous `// Jetons` (FT-021) : le
-/// fichier se réimporte tel quel, section autoritaire.
+/// fichier se réimporte tel quel, section autoritaire. FT-112 : l'impression
+/// s'écrit dans le format du [parser].
 String printedDecklist(
   List<DeckEntry> entries,
-  Map<CardKey, ResolvedCard> resolved,
-) {
+  Map<CardKey, ResolvedCard> resolved, {
+  DeckParser parser = const DecklistParser(),
+}) {
   final firstEntry = <CardKey, DeckEntry>{};
   for (final e in entries) {
     firstEntry.putIfAbsent(e.key, () => e);
@@ -25,7 +29,7 @@ String printedDecklist(
     final set = card.set ?? fallbackSet;
     final number = card.number ?? fallbackNum;
     return set != null && number != null
-        ? '${card.name} (${set.toUpperCase()}) $number'
+        ? '${card.name}${parser.printingSuffix(set, number)}'
         : card.name;
   }
 

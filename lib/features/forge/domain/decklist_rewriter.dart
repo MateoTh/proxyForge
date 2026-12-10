@@ -2,21 +2,23 @@ import 'package:equatable/equatable.dart';
 
 import 'decklist_parser.dart';
 import 'design_library.dart';
+import 'game/deck_parser.dart';
 import 'models/card_language.dart';
 import 'models/deck_entry.dart';
 
 /// Remplace l'extension et le numéro de toutes les lignes désignant [key],
 /// sans toucher au reste : quantité, `x`, nom et espaces de bord tels
 /// qu'écrits, autres lignes et fins de ligne octet pour octet. Une ligne
-/// simple (`1 Sol Ring`) gagne `(SET) numéro`.
+/// simple (`1 Sol Ring`) gagne `(SET) numéro`. FT-112 : l'impression s'écrit
+/// dans le format du [parser] (` OBF 125` pour Pokémon).
 String rewriteDecklist(
   String text, {
   required CardKey key,
   required String set,
   required String number,
-  DecklistParser parser = const DecklistParser(),
+  DeckParser parser = const DecklistParser(),
 }) {
-  final target = ' (${set.toUpperCase()}) $number';
+  final target = parser.printingSuffix(set, number);
   final out = StringBuffer();
   for (final m in RegExp(r'([^\r\n]*)(\r\n|\r|\n|$)').allMatches(text)) {
     final line = m.group(1)!;
@@ -49,7 +51,7 @@ String _rewriteLine(
   String line,
   CardKey key,
   String target,
-  DecklistParser parser, {
+  DeckParser parser, {
   Object? design = _keepDesign,
   Object? lang = _keepDesign,
 }) {
@@ -77,16 +79,7 @@ String _rewriteLine(
     tags = tags.replaceAll(_designTagWithSpace, '');
     if (design is String) tags = '$tags${_designTag(design)}';
   }
-  final full = DecklistParser.fullLine.firstMatch(body);
-  String head;
-  if (full == null) {
-    head = body;
-  } else {
-    // La regex ancre `(SET) numéro` en fin de ligne : la dernière occurrence
-    // de `(SET)` est donc la bonne, même si le nom contient des parenthèses.
-    final marker = '(${full.group(3)!})';
-    head = body.substring(0, body.lastIndexOf(marker)).trimRight();
-  }
+  final head = parser.withoutPrinting(body);
   return '$head$target$tags$trailing';
 }
 
@@ -124,7 +117,7 @@ String rewriteCardLines(
   String text, {
   required Set<CardKey> lineKeys,
   required List<CardLine> groups,
-  DecklistParser parser = const DecklistParser(),
+  DeckParser parser = const DecklistParser(),
 }) {
   final out = StringBuffer();
   var inTokens = false;
@@ -155,7 +148,7 @@ String rewriteCardLines(
     written = true;
     for (var i = 0; i < groups.length; i++) {
       final g = groups[i];
-      final target = ' (${g.set.toUpperCase()}) ${g.number}';
+      final target = parser.printingSuffix(g.set, g.number);
       final rewritten = _rewriteLine(
         line,
         entry.key,

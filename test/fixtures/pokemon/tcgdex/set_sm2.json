@@ -1,0 +1,27 @@
+{
+ "cardCount": {
+  "firstEd": 0,
+  "holo": 0,
+  "normal": 0,
+  "official": 145,
+  "reverse": 0,
+  "total": 169
+ },
+ "id": "sm2",
+ "legal": {
+  "expanded": true,
+  "standard": false
+ },
+ "logo": "https://assets.tcgdex.net/en/sm/sm2/logo",
+ "name": "Guardians Rising",
+ "releaseDate": "2017-05-05",
+ "serie": {
+  "id": "sm",
+  "name": "Sun & Moon"
+ },
+ "symbol": "https://assets.tcgdex.net/univ/sm/sm2/symbol",
+ "tcgOnline": "GRI",
+ "abbreviation": {
+  "official": "GRI"
+ }
+}

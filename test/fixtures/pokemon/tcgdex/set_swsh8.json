@@ -1,0 +1,27 @@
+{
+ "cardCount": {
+  "firstEd": 0,
+  "holo": 83,
+  "normal": 205,
+  "official": 264,
+  "reverse": 219,
+  "total": 284
+ },
+ "id": "swsh8",
+ "legal": {
+  "expanded": true,
+  "standard": false
+ },
+ "logo": "https://assets.tcgdex.net/en/swsh/swsh8/logo",
+ "name": "Fusion Strike",
+ "releaseDate": "2021-11-12",
+ "serie": {
+  "id": "swsh",
+  "name": "Sword & Shield"
+ },
+ "symbol": "https://assets.tcgdex.net/univ/swsh/swsh8/symbol",
+ "tcgOnline": "FST",
+ "abbreviation": {
+  "official": "FST"
+ }
+}

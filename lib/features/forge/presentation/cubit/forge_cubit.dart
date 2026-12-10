@@ -2435,6 +2435,7 @@ class ForgeCubit extends Cubit<ForgeState> {
         key: card.decklistKey,
         set: variant.set,
         number: variant.number,
+        parser: _parser,
       );
       emit(
         state.copyWith(
@@ -3136,6 +3137,7 @@ class ForgeCubit extends Cubit<ForgeState> {
     final old = p.groupOf(card.groupId);
     final text = rewriteCardLines(
       state.input.text ?? '',
+      parser: _parser,
       lineKeys: {for (final g in old) ...g.lineKeys},
       groups: [
         for (final c in cards)

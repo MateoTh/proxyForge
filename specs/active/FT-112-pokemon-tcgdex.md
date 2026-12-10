@@ -12,7 +12,7 @@ updated: 2026-12-10
 started: 2026-12-10
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P3
+phase: P5
 ---
 
 # FT-112 : Pokémon, côté données
@@ -239,6 +239,9 @@ Feature: Pokémon — export Pokémon TCG Live
 |------|----------|---------|
 | 2026-12-10 | Maquette « choix du jeu » importée (125efbe). Découpage FT-112 / FT-114 proposé. | Cette spec |
 | 2026-12-10 | Matéo tranche les quatre questions posées : deux specs, accent par jeu, dos officiel embarqué, fond perdu lu sur l'image. Spec figée. | APPROVED |
+| 2026-12-10 | P3/P4 : le choix d'un artwork réécrit la decklist et la decklist imprimée était écrite au format Magic (` (SET) n`). `DeckParser` gagne `parseLine`, `withoutPrinting` et `printingSuffix` ; `rewriteDecklist`, `rewriteCardLines` et `printedDecklist` écrivent au format du jeu. Magic est inchangé. | AC-1, AC-7 |
+| 2026-12-10 | P3/P4 : TCGdex n'a **aucune image** pour les énergies de base récentes (MEE, SVE : 404 sur `assets.tcgdex.net`). Une carte trouvée sans image prend l'impression papier la plus récente **de la même carte** qui en a une (`6 Grass Energy MEE 9` → `PAL 278`). L'identité d'une énergie de base est son nom sans « Basic », pour que « Grass Energy » et « Basic Grass Energy » soient la même carte. | AC-2, AC-3 |
+| 2026-12-10 | P3/P4 : ensemble, « Pocket » se reconnaît à la série `tcgp` de l'extension, et la date de sortie vient de l'extension (GraphQL ne la rend pas) : une requête par extension, gardée pour la session. Résolution, impressions et localisation tiennent dans une seule classe `TcgdexSource`, sur un port `TcgdexGateway` (au lieu de quatre fichiers). Le code d'une extension sans abréviation officielle est son identifiant TCGdex. | AC-2 à AC-4 |
 | 2026-12-10 | EN-006 avait renvoyé la couleur du fond perdu à la carte résolue. Pour Pokémon, elle n'est connue qu'après le téléchargement : `Game` gagne un `EdgeColorSampler` facultatif, et `BorderColor` gagne la valeur `yellow`. | AC-6 |
 
 ## Validation finale

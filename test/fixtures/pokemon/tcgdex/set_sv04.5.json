@@ -1,0 +1,26 @@
+{
+ "cardCount": {
+  "firstEd": 0,
+  "holo": 183,
+  "normal": 65,
+  "official": 91,
+  "reverse": 85,
+  "total": 245
+ },
+ "id": "sv04.5",
+ "legal": {
+  "expanded": true,
+  "standard": false
+ },
+ "logo": "https://assets.tcgdex.net/en/sv/sv04.5/logo",
+ "name": "Paldean Fates",
+ "releaseDate": "2024-01-26",
+ "serie": {
+  "id": "sv",
+  "name": "Scarlet & Violet"
+ },
+ "symbol": "https://assets.tcgdex.net/univ/sv/sv04.5/symbol",
+ "abbreviation": {
+  "official": "PAF"
+ }
+}
