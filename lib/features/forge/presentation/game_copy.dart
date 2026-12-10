@@ -8,6 +8,13 @@ import '../domain/game/game_id.dart';
 const String gameTitleLead = 'Vos proxies';
 const String gameTitleAccent = 'prêts à imprimer.';
 
+/// AC-10 : la bulle du premier lancement (K14, K15).
+const String gameIntroTitle = 'Nouveau : Pokémon';
+const String gameIntroBody =
+    'proxyforge sait maintenant forger d’autres jeux. Changez de jeu ici, '
+    'quand vous voulez.';
+const String gameIntroDismiss = 'Compris';
+
 /// Libellé du sélecteur pour les lecteurs d'écran.
 String gamePickerLabel(GameId game) =>
     'Jeu : ${gameCopy(game).name}. Changer de jeu';

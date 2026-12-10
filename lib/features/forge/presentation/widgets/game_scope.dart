@@ -17,8 +17,14 @@ class GameScope extends InheritedWidget {
     required this.onSelect,
     this.parser = const DecklistParser(),
     this.parsers = const {},
+    this.showIntro = false,
+    this.onDismissIntro,
     required super.child,
   });
+
+  /// AC-10 : la bulle « Nouveau : Pokémon » n'a pas encore été fermée.
+  final bool showIntro;
+  final VoidCallback? onDismissIntro;
 
   /// Les parseurs de tous les jeux, pour reconnaître la liste d'un autre jeu
   /// (AC-7).
@@ -48,5 +54,7 @@ class GameScope extends InheritedWidget {
 
   @override
   bool updateShouldNotify(GameScope old) =>
-      game != old.game || games.length != old.games.length;
+      game != old.game ||
+      games.length != old.games.length ||
+      showIntro != old.showIntro;
 }

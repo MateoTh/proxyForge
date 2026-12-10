@@ -82,6 +82,11 @@ void main() {
         ),
       )
       .map((t) => t.data)
+      // La bulle du premier lancement (AC-10) flotte sous le titre.
+      .where(
+        (d) =>
+            d != gameIntroTitle && d != gameIntroBody && d != gameIntroDismiss,
+      )
       .toList();
 
   group('FT-114 AC-3 selector', () {

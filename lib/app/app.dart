@@ -22,7 +22,9 @@ class ProxyforgeApp extends StatelessWidget {
     // FT-114 : l'accent et le format suivent le jeu choisi à l'accueil.
     return BlocBuilder<ForgeCubit, ForgeState>(
       bloc: cubit,
-      buildWhen: (a, b) => a.settings.game != b.settings.game,
+      buildWhen: (a, b) =>
+          a.settings.game != b.settings.game ||
+          a.settings.gameIntroSeen != b.settings.gameIntroSeen,
       builder: (context, state) => MaterialApp(
         title: 'proxyforge',
         debugShowCheckedModeBanner: false,
@@ -39,6 +41,8 @@ class ProxyforgeApp extends StatelessWidget {
             onSelect: cubit.selectGame,
             parser: cubit.game.parser,
             parsers: cubit.parsers,
+            showIntro: !state.settings.gameIntroSeen,
+            onDismissIntro: cubit.dismissGameIntro,
             child: child!,
           ),
         ),
