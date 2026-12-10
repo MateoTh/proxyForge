@@ -1,6 +1,7 @@
 // FT-115 AC-10 : recherche réelle contre GitHub, hors suite. Lancé à la main :
 // `dart run tool/qa/ft115_live_check.dart [version locale]` (défaut 0.1.0).
 // Imprime le tag publié et le résultat de la comparaison.
+// ignore_for_file: avoid_print
 import 'package:http/http.dart' as http;
 import 'package:proxyforge/features/update/data/github_release_source.dart';
 import 'package:proxyforge/features/update/domain/update_checker.dart';
