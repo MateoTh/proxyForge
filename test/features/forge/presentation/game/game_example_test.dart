@@ -8,11 +8,14 @@ import 'package:proxyforge/features/forge/domain/game/game_catalog.dart';
 import 'package:proxyforge/features/forge/domain/game/game_id.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
+import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
 import 'package:proxyforge/features/forge/presentation/forge_page.dart';
 import 'package:proxyforge/features/forge/presentation/formats.dart';
 import 'package:proxyforge/features/forge/presentation/game_copy.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_theme.dart';
 import 'package:proxyforge/features/forge/presentation/web/web_formats.dart';
+import 'package:proxyforge/features/forge/domain/decklist_parser.dart';
+import 'package:proxyforge/features/forge/presentation/widgets/deck_game_notice.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/forge_buttons.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/game_scope.dart';
 
@@ -101,13 +104,16 @@ void main() {
           theme: forgeTheme(Brightness.light, game: GameId.pokemon),
           home: BlocProvider<ForgeCubit>.value(
             value: cubit,
-            child: GameScope(
-              game: cubit.game.id,
-              games: cubit.games,
-              parser: cubit.game.parser,
-              parsers: cubit.parsers,
-              onSelect: cubit.selectGame,
-              child: ForgePage(isWeb: true, thumbnailImage: thumbs.call),
+            // Comme l'app : le scope suit le jeu du Cubit.
+            child: BlocBuilder<ForgeCubit, ForgeState>(
+              builder: (context, _) => GameScope(
+                game: cubit.game.id,
+                games: cubit.games,
+                parser: cubit.game.parser,
+                parsers: cubit.parsers,
+                onSelect: cubit.selectGame,
+                child: ForgePage(isWeb: true, thumbnailImage: thumbs.call),
+              ),
             ),
           ),
         ),
@@ -194,6 +200,44 @@ void main() {
       expect(home.cubit.game.id, GameId.pokemon);
       expect(home.cubit.state.input.text, pokemonExample);
       await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('K5 on a phone: the buttons go under the message', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      String? selected;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: forgeTheme(Brightness.light),
+          home: Scaffold(
+            body: GameScope(
+              game: GameId.pokemon,
+              games: GameId.values,
+              parser: const PokemonDecklistParser(),
+              parsers: const {
+                GameId.magic: DecklistParser(),
+                GameId.pokemon: PokemonDecklistParser(),
+              },
+              onSelect: (g) => selected = g.name,
+              child: DeckGameNotice(
+                text: '4 Lightning Bolt (2ED) 162',
+                onClear: () {},
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      final line = tester.getRect(
+        find.textContaining('Aucune carte reconnue en Pokémon'),
+      );
+      final button = tester.getRect(find.text('Revenir à Magic'));
+      expect(button.top, greaterThan(line.bottom - 1));
+      await tester.tap(find.text('Revenir à Magic'));
+      expect(selected, 'magic');
     });
   });
 }

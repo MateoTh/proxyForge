@@ -127,6 +127,12 @@ class ForgeCubit extends Cubit<ForgeState> {
   /// Jeux proposés par le sélecteur, dans l'ordre de [GameId].
   List<GameId> get games => _games?.available ?? [_game.id];
 
+  /// Le parseur de chaque jeu (FT-114 AC-7, liste d'un autre jeu).
+  Map<GameId, DeckParser> get parsers => {
+    for (final id in games)
+      id: id == _game.id ? _game.parser : _games!.of(id).parser,
+  };
+
   /// Passe au jeu [id] s'il est au catalogue ; faux sinon.
   bool _switchTo(GameId id) {
     if (id == _game.id) return true;

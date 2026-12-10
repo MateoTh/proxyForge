@@ -19,6 +19,8 @@ import '../../domain/models/forge_settings.dart';
 import '../widgets/scale_segmented.dart';
 import '../widgets/game_title.dart';
 import '../widgets/game_scope.dart';
+import '../../domain/game/deck_detection.dart';
+import '../widgets/deck_game_notice.dart';
 
 /// Accueil ordinateur du web (FT-105, maquette page 7, W1 à W4 ; phase idle,
 /// ≥ 720 px), monté sous la barre : à gauche le titre, l'accroche, la carte
@@ -547,6 +549,9 @@ class _DecklistCard extends StatelessWidget {
               ),
               if (!showStatus)
                 const SizedBox.shrink()
+              else if (filled &&
+                  GameScope.maybeOf(context)?.detect(text) is! DeckFits?)
+                DeckGameNotice(text: text, onClear: () => onText(''))
               else if (example)
                 WebDecklistStatus(
                   key: ForgeKeys.webExampleStrip,

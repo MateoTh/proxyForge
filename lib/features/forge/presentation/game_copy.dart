@@ -12,6 +12,18 @@ const String gameTitleAccent = 'prêts à imprimer.';
 String gamePickerLabel(GameId game) =>
     'Jeu : ${gameCopy(game).name}. Changer de jeu';
 
+/// AC-7, K5 : la liste est d'un autre jeu.
+String wrongGameLine(GameId current, GameId other) =>
+    'Aucune carte reconnue en ${gameCopy(current).name} : ces lignes sont au '
+    'format ${gameCopy(other).name}.';
+String backToGameLabel(GameId game) => 'Revenir à ${gameCopy(game).name}';
+const String clearFieldLabel = 'Vider le champ';
+
+/// AC-7, K6 : un autre jeu lit mieux la liste.
+String otherGameLine(GameId game) =>
+    'Cette decklist est au format ${gameCopy(game).name}.';
+String switchToGameLabel(GameId game) => 'Passer à ${gameCopy(game).name}';
+
 class GameCopy {
   const GameCopy({
     required this.name,

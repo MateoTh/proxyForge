@@ -20,6 +20,8 @@ import '../../web/web_strokes.dart';
 import '../../widgets/card_tile.dart';
 import '../../widgets/game_scope.dart';
 import '../../widgets/game_title.dart';
+import '../../../domain/game/deck_detection.dart';
+import '../../widgets/deck_game_notice.dart';
 
 /// Écran decklist et Erreur bloquante, dans l'app et le web étroit : la
 /// composition W8 (FT-105, FT-108).
@@ -143,7 +145,9 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
             focusNode: _focus,
             onChanged: widget.onText,
           ),
-          if (example)
+          if (filled && GameScope.maybeOf(context)?.detect(text) is! DeckFits?)
+            DeckGameNotice(text: text, onClear: () => widget.onText(''))
+          else if (example)
             WebDecklistStatus(
               key: MobileKeys.webExampleStrip,
               text: webExampleLoadedMobile,

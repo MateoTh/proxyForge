@@ -4,6 +4,7 @@ import '../../domain/game/game_id.dart';
 import '../game_copy.dart';
 import '../../domain/decklist_parser.dart';
 import '../../domain/game/deck_parser.dart';
+import '../../domain/game/deck_detection.dart';
 
 /// Le jeu courant et le sélecteur (FT-114), posés au-dessus du navigateur
 /// comme `CardFormatScope` : tout écran lit le jeu, ses textes et la liste
@@ -15,8 +16,17 @@ class GameScope extends InheritedWidget {
     required this.games,
     required this.onSelect,
     this.parser = const DecklistParser(),
+    this.parsers = const {},
     required super.child,
   });
+
+  /// Les parseurs de tous les jeux, pour reconnaître la liste d'un autre jeu
+  /// (AC-7).
+  final Map<GameId, DeckParser> parsers;
+
+  /// AC-7 : la liste [text] est-elle d'un autre jeu ?
+  DeckDetection detect(String text) =>
+      detectDeckGame(text, current: game, parsers: parsers);
 
   /// Le parseur du jeu, pour lire la decklist à l'accueil (AC-6).
   final DeckParser parser;
