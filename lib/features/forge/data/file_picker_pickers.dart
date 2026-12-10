@@ -4,7 +4,7 @@ import 'package:file_picker/file_picker.dart';
 
 import '../domain/ports/pickers.dart';
 
-/// Adaptateur `file_picker` pour la decklist `.txt`.
+/// Adaptateur `file_picker` pour la decklist (`.txt`, `.ydk`).
 class FilePickerDecklistPicker implements DecklistPicker {
   const FilePickerDecklistPicker();
 
@@ -12,7 +12,7 @@ class FilePickerDecklistPicker implements DecklistPicker {
   Future<PickedDecklist?> pick() async {
     final files = await FilePicker.pickFiles(
       type: FileType.custom,
-      allowedExtensions: const ['txt'],
+      allowedExtensions: decklistExtensions,
     );
     final path = files.singleOrNull?.path;
     if (path == null) return null;

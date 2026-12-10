@@ -35,7 +35,7 @@ Future<PickedBytes?> pickWithFilePicker(List<String> extensions) async {
   return PickedBytes(name: file.name, bytes: await file.readAsBytes());
 }
 
-/// Decklist `.txt` du web : texte UTF-8, BOM retiré.
+/// Decklist du web (`.txt`, `.ydk`) : texte UTF-8, BOM retiré.
 class WebDecklistPicker implements DecklistPicker {
   const WebDecklistPicker({this._pick = pickWithFilePicker});
 
@@ -43,7 +43,7 @@ class WebDecklistPicker implements DecklistPicker {
 
   @override
   Future<PickedDecklist?> pick() async {
-    final picked = await _pick(const ['txt']);
+    final picked = await _pick(decklistExtensions);
     if (picked == null) return null;
     var text = utf8.decode(picked.bytes, allowMalformed: true);
     if (text.startsWith('﻿')) text = text.substring(1);

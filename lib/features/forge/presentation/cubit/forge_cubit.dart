@@ -12,6 +12,7 @@ import '../../domain/print_languages.dart';
 import '../../domain/models/card_language.dart';
 import '../../domain/models/design.dart';
 import '../../domain/color_correction.dart';
+import '../../domain/game/deck_normalizer.dart';
 import '../../domain/game/deck_parser.dart';
 import '../../domain/game/game.dart';
 import '../../domain/game/game_catalog.dart';
@@ -151,11 +152,16 @@ class ForgeCubit extends Cubit<ForgeState> {
       return;
     }
     if (id == _game.id || !_switchTo(id)) return;
+    // FT-118 : le nouveau jeu lit le texte gardé (un `.ydk` déposé en Magic
+    // est converti en passant à Yu-Gi-Oh!).
+    final text = state.input.text;
+    final read = text == null ? null : _normalized(text);
     emit(
       state.copyWith(
         phase: ForgePhase.idle,
         failure: null,
         preview: null,
+        input: read == text ? null : _inputWithText(state.input, read!),
         settings: state.settings.copyWith(game: id),
       ),
     );
@@ -370,6 +376,7 @@ class ForgeCubit extends Cubit<ForgeState> {
   /// d'erreur restait et « Modifier la decklist » ne faisait que placer le
   /// curseur.
   void pasteText(String text) {
+    text = _normalized(text);
     emit(
       _leavingFailure(
         state.copyWith(
@@ -382,14 +389,24 @@ class ForgeCubit extends Cubit<ForgeState> {
   }
 
   void loadFile({required String name, required String text}) {
+    // FT-118 : un fichier déposé garde son BOM ; il n'est pas du texte.
+    if (text.startsWith('\uFEFF')) text = text.substring(1);
     emit(
       _leavingFailure(
         state.copyWith(
-          input: FileDecklist(name: name, text: text),
+          input: FileDecklist(name: name, text: _normalized(text)),
         ),
       ),
     );
   }
+
+  /// FT-118 : le texte tel que le jeu courant le lit. Un jeu dont le parseur
+  /// est aussi un [DeckNormalizer] convertit ses fichiers de deck (`.ydk`,
+  /// `ydke://`) en lignes ; les autres ne touchent à rien.
+  String _normalized(String text) => switch (_parser) {
+    final DeckNormalizer normalizer => normalizer.normalize(text),
+    _ => text,
+  };
 
   /// « Modifier la decklist » de la carte d'erreur (FIX FT-112) : retour au
   /// Repos. Après « Aucune carte reconnue » (decklist d'un autre jeu,

@@ -16,6 +16,7 @@ import '../domain/ports/image_cache.dart';
 import 'scryfall_image_downloader.dart';
 import 'scryfall_throttle.dart';
 import 'image_to_png.dart';
+import 'yugioh/kept_image_store.dart';
 
 /// Cache disque permanent des PNG Scryfall (brief § 4), indexé par clé +
 /// face. Un fichier vide compte pour un miss ; l'écriture passe par `.part`
@@ -26,6 +27,7 @@ class DiskImageCache implements ImageCache, CacheInspector {
     required http.Client client,
     Clock clock = DateTime.now,
     Delay delay = realDelay,
+    this.kept,
   }) : _downloader = ScryfallImageDownloader(
          client: client,
          clock: clock,
@@ -37,6 +39,11 @@ class DiskImageCache implements ImageCache, CacheInspector {
   final Directory directory;
   final ScryfallImageDownloader _downloader;
 
+  /// FT-118 : les images de l'hôte gardé (YGOPRODeck) ne sont jamais
+  /// téléchargées ici ; on lit le JPEG du magasin, qui ne le demande qu'une
+  /// fois par installation. `null` : aucun hôte gardé.
+  final KeptImageStore? kept;
+
   @override
   Future<CachedImage> fetch(CardKey key, CardFace face) async {
     final file = File(p.join(directory.path, cacheFileName(key, face.side)));
@@ -44,7 +51,10 @@ class DiskImageCache implements ImageCache, CacheInspector {
       return CachedImage(path: file.path, fromCache: true);
     }
     await directory.create(recursive: true);
-    var bytes = await _downloader.download(face.imageUrl);
+    final store = kept;
+    List<int> bytes = store != null && KeptImageStore.keeps(face.imageUrl)
+        ? await store.bytes(face.imageUrl)
+        : await _downloader.download(face.imageUrl);
     // FT-082 : Gatherer sert du WebP ; la suite du pipeline attend du PNG.
     // EN-007 : tout JPEG ou WebP, reconnu à sa signature (l'URL peut ne pas
     // avoir d'extension).

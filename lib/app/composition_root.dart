@@ -36,6 +36,7 @@ import '../features/forge/domain/models/host_os.dart';
 import '../features/forge/domain/engine_detector.dart';
 import '../features/forge/presentation/cubit/forge_cubit.dart';
 import 'desktop_defaults.dart';
+import 'yugioh_wiring.dart';
 
 /// Câblage des ports : tout est réel (FT-001 … FT-007).
 Future<ForgeCubit> buildForgeCubit() async {
@@ -49,6 +50,9 @@ Future<ForgeCubit> buildForgeCubit() async {
     File(p.join(support.path, 'settings.json')),
   );
   final client = http.Client();
+  // FT-118 : une image de YGOPRODeck n'est téléchargée qu'une fois ; forge,
+  // vignettes et vue grande carte lisent ce magasin.
+  final yugioh = wireYugioh(client: client, cacheRoot: cacheRoot.path);
   final gateway = HttpScryfallGateway(client: client);
   // EN-006 : le jeu forgé. FT-112 : Pokémon est inscrit, l'accueil reste
   // sur Magic jusqu'au sélecteur (FT-114).
@@ -62,12 +66,15 @@ Future<ForgeCubit> buildForgeCubit() async {
       gateway: HttpTcgdexGateway(client: client),
       edges: ImageEdgeSampler(read: (path) => File(path).readAsBytes()),
     ),
+    // FT-118 : Yu-Gi-Oh! sur YGOPRODeck, images gardées dans son magasin.
+    GameId.yugioh: yugioh.game,
   });
   // FT-114 : Magic au départ ; le jeu enregistré est repris au lancement.
   final game = catalog.of(GameId.magic);
   final imageCache = DiskImageCache(
     directory: Directory(p.join(cacheRoot.path, 'scryfall')),
     client: client,
+    kept: yugioh.store,
   );
   // FT-018 : images upscalées persistantes, par modèle et facteur.
   // FT-035 : indexées aussi par version de moteur ; on purge en tâche de fond
@@ -114,7 +121,7 @@ Future<ForgeCubit> buildForgeCubit() async {
     ),
     cacheInspector: CompositeCacheInspector(
       path: cacheRoot.path,
-      inspectors: [imageCache, upscaleCache],
+      inspectors: [imageCache, upscaleCache, yugioh.store],
     ),
     fileRevealer: ProcessFileRevealer(platform: defaultTargetPlatform),
     decklistPicker: const FilePickerDecklistPicker(),

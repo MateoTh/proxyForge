@@ -21,6 +21,7 @@ import '../widgets/game_title.dart';
 import '../widgets/game_scope.dart';
 import '../../domain/game/deck_detection.dart';
 import '../widgets/deck_game_notice.dart';
+import '../widgets/card_format_scope.dart';
 
 /// Accueil ordinateur du web (FT-105, maquette page 7, W1 à W4 ; phase idle,
 /// ≥ 720 px), monté sous la barre : à gauche le titre, l'accroche, la carte
@@ -202,6 +203,8 @@ class WebHomeView extends StatelessWidget {
           print.paper,
           print.bleed,
           layout: print.cutLayout,
+          // FT-118 : la carte du jeu.
+          format: CardFormatScope.of(context),
         );
         // FT-111 : sans plafond, la planche prend la hauteur disponible.
         final k = [

@@ -24,6 +24,7 @@ import 'forge_slider.dart';
 import 'skeleton.dart';
 import '../web/web_formats.dart';
 import 'game_scope.dart';
+import 'card_format_scope.dart';
 
 /// Panneau droit 480 px (FT-032, recomposé FT-100 sur la maquette page 5,
 /// S1 à S5) : trois onglets — **Deck** (Impression, Dos de carte, Langue des
@@ -216,7 +217,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
     // FT-081 : en Silhouette, la machine découpe aux cotes SCM — fond perdu et
     // traits ne s'appliquent pas ; leurs valeurs restent pour les autres.
     final silhouette = print.cutLayout == CutLayout.silhouette;
-    final note = settingsPrintNote(print);
+    final note = settingsPrintNote(print, format: CardFormatScope.of(context));
     return [
       _Title('Impression'),
       // Décision de Matéo : le menu Papier reste, en tête du groupe.
@@ -251,7 +252,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
       Transform.translate(
         offset: const Offset(0, -3),
         child: Text(
-          gridSlug(print),
+          gridSlug(print, format: CardFormatScope.of(context)),
           textAlign: TextAlign.right,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
@@ -889,7 +890,7 @@ class _RenderPair extends StatelessWidget {
   }
 
   ImageProvider _provider(Uri url) =>
-      thumbnailImage?.call(url) ?? NetworkImage(url.toString());
+      thumbnailImage?.call(url) ?? cardThumbnail(url);
 
   Widget _tile(BuildContext context, ImageProvider image, String label) {
     final c = ForgeColors.of(context);

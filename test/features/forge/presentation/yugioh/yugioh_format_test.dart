@@ -6,6 +6,7 @@ import 'package:proxyforge/features/forge/domain/crop_frame.dart';
 import 'package:proxyforge/features/forge/domain/game/card_format.dart';
 import 'package:proxyforge/features/forge/domain/game/game_catalog.dart';
 import 'package:proxyforge/features/forge/domain/game/game_id.dart';
+import 'package:proxyforge/features/forge/domain/models/design.dart';
 import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/presentation/forge_keys.dart';
 import 'package:proxyforge/features/forge/presentation/formats.dart';

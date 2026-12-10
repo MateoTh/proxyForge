@@ -278,12 +278,19 @@ const String backCustomPickLabel = 'Personnalisée…';
 /// appliqué au papier courant, puisque « bord long » ne tombe pas sur le même
 /// côté en portrait et en paysage. Rend `null` sans recto-verso — chaque
 /// plateforme a sa propre phrase pour ce cas.
-String? duplexFlipPhrase(PrintSettings print) {
+///
+/// [format] (FT-118) : la carte du jeu ; l'orientation de la grille en
+/// dépend.
+String? duplexFlipPhrase(
+  PrintSettings print, {
+  CardFormat format = CardFormat.magic,
+}) {
   final hinge = PrintPlanner.hinge(
     PrintPlanner.grid(
       print.paper,
       print.bleed,
       layout: print.cutLayout,
+      format: format,
     ).orientation,
     print.duplex,
   );
@@ -301,8 +308,8 @@ String? duplexFlipPhrase(PrintSettings print) {
 
 /// Note unique du groupe Impression : recto-verso, puis traits de coupe
 /// (« Désactivé » seul quand il n'y a pas de recto-verso).
-String printNote(PrintSettings print) {
-  final duplexPart = duplexFlipPhrase(print);
+String printNote(PrintSettings print, {CardFormat format = CardFormat.magic}) {
+  final duplexPart = duplexFlipPhrase(print, format: format);
   final silhouette = print.cutLayout == CutLayout.silhouette
       ? silhouetteNote(print.paper)
       : null;
@@ -322,8 +329,11 @@ String printNote(PrintSettings print) {
 /// FT-100 : note du groupe Impression des Réglages desktop — seulement ce
 /// qui informe : le bord de retournement (FT-055) et, en Silhouette, ce que
 /// demande la machine (FT-081). `null` sans l'un ni l'autre.
-String? settingsPrintNote(PrintSettings print) {
-  final flip = duplexFlipPhrase(print);
+String? settingsPrintNote(
+  PrintSettings print, {
+  CardFormat format = CardFormat.magic,
+}) {
+  final flip = duplexFlipPhrase(print, format: format);
   final silhouette = print.cutLayout == CutLayout.silhouette
       ? silhouetteNote(print.paper)
       : null;
@@ -452,11 +462,13 @@ String? backNote({
 
 /// FT-100 : ligne de grille des Réglages desktop (maquette S1), papier et
 /// orientation en tête : « A4 portrait · 3 × 3 → 9 cartes par feuille ».
-String gridSlug(PrintSettings print) {
+/// [format] (FT-118) : la carte du jeu.
+String gridSlug(PrintSettings print, {CardFormat format = CardFormat.magic}) {
   final g = PrintPlanner.grid(
     print.paper,
     print.bleed,
     layout: print.cutLayout,
+    format: format,
   );
   final orientation = g.orientation == PageOrientation.portrait
       ? 'portrait'
@@ -469,11 +481,16 @@ String gridSlug(PrintSettings print) {
 }
 
 /// « 6 × 3 → 18 cartes par feuille · paysage », toujours calculée.
-String gridIndication(PrintSettings print) {
+/// [format] (FT-118) : la carte du jeu.
+String gridIndication(
+  PrintSettings print, {
+  CardFormat format = CardFormat.magic,
+}) {
   final g = PrintPlanner.grid(
     print.paper,
     print.bleed,
     layout: print.cutLayout,
+    format: format,
   );
   final orientation = g.orientation == PageOrientation.portrait
       ? 'portrait'
@@ -829,6 +846,19 @@ const String cropDragHint =
     "Faites glisser l'image dans le cadre. Trait plein : la coupe. "
     'Pointillé : la marge de sécurité.';
 const String cropCutLegend = 'Coupe — bord de la carte, 63 × 88 mm';
+
+/// FT-118 : la même légende, à la taille de la carte du jeu.
+String cropCutLegendOf(CardFormat format) =>
+    'Coupe — bord de la carte, ${format.label}';
+
+/// « 63:88 », « 59:86 » : le rapport de la carte du jeu.
+String cardRatioLabel(CardFormat format) {
+  String mm(double v) => v == v.roundToDouble()
+      ? v.toInt().toString()
+      : v.toString().replaceAll('.', ',');
+  return '${mm(format.widthMm)}:${mm(format.heightMm)}';
+}
+
 const String cropSafeLegend = 'Marge de sécurité — gardez-y le texte';
 const String cropDesktopHint = 'Glisser pour déplacer · molette pour zoomer';
 const String cropMobileHint = 'Pincez pour zoomer · glissez pour déplacer';
@@ -852,7 +882,13 @@ String cropConfirmLabel(int n) =>
 
 /// Statut du cadrage : correct, déjà au format, ou image petite.
 /// [upscale] : l'upscale suivra (desktop).
-String cropStatus(CropFrame frame, {required bool upscale}) {
+/// [format] (FT-118) : la carte du jeu, pour le rapport cité.
+String cropStatus(
+  CropFrame frame, {
+  required bool upscale,
+  CardFormat format = CardFormat.magic,
+}) {
+  final ratio = cardRatioLabel(format);
   final r = frame.rect;
   final px = '${r.width} × ${r.height} px';
   if (frame.isSmall) {
@@ -862,12 +898,12 @@ String cropStatus(CropFrame frame, {required bool upscale}) {
         '${upscale ? "L'upscale compense en partie ; vous pouvez l'utiliser quand même." : "Sans upscale sur mobile, elle sera floue à l'impression."}';
   }
   if (!frame.needsCrop) {
-    return 'Déjà au format 63:88, ${frame.ppi} ppp : rien à cadrer.';
+    return 'Déjà au format $ratio, ${frame.ppi} ppp : rien à cadrer.';
   }
   final what = frame.image.width > frame.image.height
       ? 'Paysage recadré'
       : 'Recadrée';
-  return '$what en 63:88 : $px utiles, environ ${frame.ppi} ppp.'
+  return '$what en $ratio : $px utiles, environ ${frame.ppi} ppp.'
       '${upscale ? " L'upscale ×2 fera le reste." : ''}';
 }
 

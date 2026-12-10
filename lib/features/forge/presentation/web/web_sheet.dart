@@ -17,6 +17,8 @@ import '../../domain/game/deck_parser.dart';
 import '../../domain/game/game_id.dart';
 import '../game_copy.dart';
 import '../widgets/game_scope.dart';
+import '../../domain/game/card_format.dart';
+import '../widgets/card_format_scope.dart';
 
 /// La planche de l'accueil web (FT-105, W1 à W4 et W8) : une vraie page du
 /// PDF dans le format de découpe en cours, slug au-dessus. Vide ou avec
@@ -95,10 +97,14 @@ class _WebSheetState extends State<WebSheet> {
   Timer? _debounce;
   Timer? _stagger;
 
+  /// FT-118 : la carte du jeu ; Magic tant que la portée n'est pas lue.
+  CardFormat _format = CardFormat.magic;
+
   int get _perPage => PrintPlanner.grid(
     widget.print.paper,
     widget.print.bleed,
     layout: widget.print.cutLayout,
+    format: _format,
   ).perPage;
 
   @override
@@ -106,7 +112,14 @@ class _WebSheetState extends State<WebSheet> {
     super.didChangeDependencies();
     final scope = GameScope.maybeOf(context);
     final game = scope?.game ?? GameId.magic;
-    if (game == _game) return;
+    final format = CardFormatScope.of(context);
+    final resized = format != _format;
+    _format = format;
+    if (game == _game) {
+      // FT-118 : même jeu, autre carte : la planche se recompte.
+      if (resized) _apply();
+      return;
+    }
     _game = game;
     _parser = scope?.parser ?? const DecklistParser();
     _example = gameCopy(game).exampleDecklist;
@@ -248,6 +261,7 @@ class _WebSheetState extends State<WebSheet> {
       print.paper,
       print.bleed,
       layout: print.cutLayout,
+      format: _format,
     );
     // FT-111 : sans plafond d'échelle, la feuille remplit sa place.
     final k = math.min(
@@ -340,7 +354,7 @@ class _WebSheetState extends State<WebSheet> {
           children: [
             if (widget.slug)
               Text(
-                webSheetSlug(print),
+                webSheetSlug(print, format: _format),
                 key: ForgeKeys.webSheetSlug,
                 softWrap: false,
                 style: ForgeText.mono(ForgeSize.caption, color: c.fg3),
