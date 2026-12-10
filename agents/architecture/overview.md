@@ -99,9 +99,12 @@ Pokémon (FT-112) est construit par `pokemonGame()`
 - cache `tcgdex` ;
 - fond perdu par `ImageEdgeSampler`.
 
-Le jeu de départ se choisit au lancement
-(`--dart-define=PROXYFORGE_GAME=pokemon`) jusqu'au sélecteur de l'accueil
-(FT-114).
+Le jeu courant (FT-114) est tenu par le Cubit :
+- `ForgeCubit.selectGame` change de jeu à chaud, à partir du `GameCatalog`
+  des racines ;
+- le catalogue construit chaque jeu une seule fois ;
+- le choix est enregistré dans `ForgeSettings.game` ;
+- le run reçoit le jeu courant par `ForgeRequest.game`.
 
 ## Impression de jetons, thermique BLE (EN-002, mobile)
 

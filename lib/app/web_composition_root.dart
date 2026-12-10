@@ -6,7 +6,6 @@ import '../features/forge/data/magic/http_scryfall_gateway.dart';
 import '../features/forge/data/magic/magic_game.dart';
 import '../features/forge/data/pokemon/http_tcgdex_gateway.dart';
 import '../features/forge/data/pokemon/pokemon_game.dart';
-import 'start_game.dart';
 import '../features/forge/data/image_edge_sampler.dart';
 import '../features/forge/domain/game/game_catalog.dart';
 import '../features/forge/domain/game/game_id.dart';
@@ -62,13 +61,15 @@ Future<WebRoot> buildWebForgeCubit({
   // EN-006 : le jeu forgé. FT-082 : pas de Gatherer sur le web. FT-112 :
   // Pokémon est inscrit, l'accueil reste sur Magic jusqu'au sélecteur
   // (FT-114).
-  final game = GameCatalog({
+  final catalog = GameCatalog({
     GameId.magic: () => magicGame(gateway: gateway),
     GameId.pokemon: () => pokemonGame(
       gateway: HttpTcgdexGateway(client: net, sendUserAgent: false),
       edges: ImageEdgeSampler(read: (path) async => files.read(path)),
     ),
-  }).of(startGame());
+  });
+  // FT-114 : Magic au départ ; le jeu enregistré est repris au lancement.
+  final game = catalog.of(GameId.magic);
   final imageCache = WebImageCache(
     files: files,
     downloader: ScryfallImageDownloader(client: net, sendUserAgent: false),
@@ -104,6 +105,7 @@ Future<WebRoot> buildWebForgeCubit({
     decklistPicker: const WebDecklistPicker(),
     pathPicker: WebPathPicker(files),
     game: game,
+    games: catalog,
     designStore: designs,
     settingsStore: settingsStore,
     backImageStore: WebBackImageStore(
