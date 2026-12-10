@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:proxyforge/app/app.dart';
@@ -216,10 +218,16 @@ void main() {
 
   group('EN-007 AC-6 optional official back', () {
     test('no asset for a game without an approved back', () {
-      for (final g in added) {
+      for (final g in [GameId.lorcana, GameId.onePiece, GameId.riftbound]) {
         expect(BackPreset.classic.assetFor(g), isNull, reason: g.name);
         expect(BackPreset.classic.availableFor(g), isFalse);
       }
+      // Yu-Gi-Oh! a son dos (Yugipedia, approuvé par Matéo).
+      expect(
+        BackPreset.classic.assetFor(GameId.yugioh),
+        'assets/backs/yugioh.jpg',
+      );
+      expect(File('assets/backs/yugioh.jpg').existsSync(), isTrue);
       expect(BackPreset.classic.assetFor(GameId.magic), isNotNull);
       expect(BackPreset.classic.availableFor(GameId.pokemon), isTrue);
       expect(BackPreset.proxy.availableFor(GameId.lorcana), isTrue);

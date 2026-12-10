@@ -195,6 +195,7 @@ se réduit pour les noms longs.
 |------|----------|---------|
 | 2026-12-10 | Cadrages par quatre agents (e4a6eaa), arbitrages de Matéo, spec figée. Enabler sans écran : pas de maquette. | APPROVED |
 | 2026-12-10 | Implémenté (fcd5fbf rouge, puis le code). Les teintes vont dans `theme/game_accents.dart` et non dans le fichier de chaque jeu (garde-fou des couleurs). `GameCopy.magic` et `GameCopy.pokemon` restent dans `game_copy.dart` : ce sont des valeurs par défaut `const`. Un dos Officiel sans asset : le choix est gardé, l'image est retirée, et elle revient avec un jeu qui en a un. Trois tests existants énuméraient `GameId.values` ou prenaient « lorcana » pour un jeu inconnu : adaptés. | AC-1 à AC-8 |
+| 2026-12-10 | Lot 2, après la relecture croisée des quatre specs de jeu : le cache écrit du PNG pour tout JPEG ou WebP reconnu à sa signature ; `GameCopy` gagne `imageSource`, `languageNote` et `dropExtension` (88faaa5, a035532). Dos Yu-Gi-Oh! intégré (`assets/backs/yugioh.jpg`, source Yugipedia, approuvé par Matéo). La planche au format du jeu (sept appels de `PrintPlanner.grid` sans format) reste à FT-118, seule à en avoir besoin. | lot 2 |
 
 ## Validation finale
 

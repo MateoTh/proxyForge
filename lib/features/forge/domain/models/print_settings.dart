@@ -248,6 +248,9 @@ enum BackPreset {
   String? assetFor(GameId game) => switch ((this, game)) {
     (BackPreset.classic, GameId.magic) => assetPath,
     (BackPreset.classic, GameId.pokemon) => 'assets/backs/pokemon.jpg',
+    // EN-007 : `Back-EN.png` de Yugipedia (927 × 1353), coins remplis de la
+    // couleur du bord ; téléchargement approuvé par Matéo le 2026-12-10.
+    (BackPreset.classic, GameId.yugioh) => 'assets/backs/yugioh.jpg',
     (BackPreset.classic, _) => null,
     _ => assetPath,
   };
