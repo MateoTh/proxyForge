@@ -16,6 +16,7 @@ import 'package:proxyforge/features/forge/domain/ports/image_cache.dart';
 import '../../../support/forge_fakes.dart' show readyEngine;
 import '../../../support/orchestrator_fakes.dart';
 import 'forge_orchestrator_illustration_test.dart' show FakeBlender, box2015;
+import '../../../support/game_fakes.dart';
 
 final bolt = ResolvedCard(
   key: const CardKey('2x2-117'),
@@ -190,11 +191,14 @@ void main() {
       final pdf = FakePdfWriter();
       final texts = FakeTextWriter();
       final o = ForgeOrchestrator(
-        resolver: FakeResolver(
-          result: ResolveResult(
-            resolved: {for (final c in all) c.key: c},
-            notFound: const [],
+        game: testGame(
+          resolver: FakeResolver(
+            result: ResolveResult(
+              resolved: {for (final c in all) c.key: c},
+              notFound: const [],
+            ),
           ),
+          tokenResolver: FakeTokenResolver(),
         ),
         cache: cache,
         workspaces: FakeWorkspaceFactory(workspace),
@@ -202,7 +206,6 @@ void main() {
         pdfWriter: pdf,
         upscaleCache: FakeUpscaleCache(),
         textWriter: texts,
-        tokenResolver: FakeTokenResolver(),
         blender: blender,
         designs: FakeDesignStore(designs: designs ?? [alter]),
       );

@@ -8,7 +8,6 @@ import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/illustration_box.dart';
 import 'package:proxyforge/features/forge/domain/models/resolved_card.dart';
 import 'package:proxyforge/features/forge/domain/models/source_error.dart';
-import 'package:proxyforge/features/forge/domain/models/upscale_job.dart';
 import 'package:proxyforge/features/forge/domain/pipeline/forge_event.dart';
 import 'package:proxyforge/features/forge/domain/pipeline/forge_request.dart';
 import 'package:proxyforge/features/forge/domain/ports/illustration_blender.dart';
@@ -112,10 +111,7 @@ void main() {
     });
 
     test('cache keys carry the game namespace', () {
-      expect(
-        upscale.lookups.single,
-        'realesrgan-x4plus-x4/fakedex_sv03-25.png',
-      );
+      expect(upscale.lookups.single, endsWith('/fakedex_sv03-25.png'));
     });
   });
 

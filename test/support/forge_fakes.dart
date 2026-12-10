@@ -35,6 +35,8 @@ import 'package:proxyforge/features/forge/domain/ports/token_resolver.dart';
 import 'package:proxyforge/features/forge/domain/ports/engine_locator.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
 
+import 'game_fakes.dart';
+
 import 'orchestrator_fakes.dart'
     show
         FakeDesignStore,
@@ -237,6 +239,16 @@ class ForgeHarness {
     IllustrationBlender? illustrationBlender,
     DateTime Function()? now,
   }) => ForgeCubit(
+    game: testGame(
+      resolver: resolver,
+      printings: printings,
+      tokenResolver: tokens,
+      localizer: LanguageLocalizer(
+        gateway: localized,
+        faces: const FaceExtractor(),
+        scans: scans,
+      ),
+    ),
     now: now ?? DateTime.now,
     sharer: sharer,
     illustrationBlender: illustrationBlender,
@@ -249,17 +261,9 @@ class ForgeHarness {
     fileRevealer: revealer,
     decklistPicker: decklistPicker,
     pathPicker: pathPicker,
-    cardResolver: resolver,
-    printingsGateway: printings,
-    tokenResolver: tokens,
     backImageStore: backs,
     designStore: designs,
     settingsStore: settings,
-    languageLocalizer: LanguageLocalizer(
-      gateway: localized,
-      faces: const FaceExtractor(),
-      scans: scans,
-    ),
     initialSettings: initialSettings,
   );
 }

@@ -1,3 +1,4 @@
+import 'package:proxyforge/features/forge/data/magic/scryfall_localizer.dart';
 import 'package:proxyforge/features/forge/domain/decklist_parser.dart';
 import 'package:proxyforge/features/forge/domain/game/card_format.dart';
 import 'package:proxyforge/features/forge/domain/game/deck_parser.dart';
@@ -39,7 +40,9 @@ Game testGame({
     resolver: tokenResolver ?? FakeTokenResolver(),
   ),
   localizer: localizer,
-  scans: scans,
+  // Comme Magic : les images Gatherer du localisateur servent aussi à
+  // l'Aperçu.
+  scans: scans ?? (localizer is LanguageLocalizer ? localizer.scans : null),
   languages: CardLanguage.values,
 );
 

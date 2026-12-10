@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'decklist_export.dart';
-import 'decklist_parser.dart';
+import 'game/game.dart';
 import 'design_binding.dart';
 import 'design_library.dart';
 import 'language_binding.dart';
@@ -17,21 +17,17 @@ import 'models/upscale_job.dart';
 import 'models/engine_status.dart';
 import 'pipeline/forge_event.dart';
 import 'pipeline/forge_request.dart';
-import 'ports/card_localizer.dart';
-import 'ports/card_resolver.dart';
 import 'ports/design_store.dart';
 import 'ports/forge_pipeline.dart';
 import 'ports/illustration_blender.dart';
 import 'ports/image_cache.dart';
 import 'ports/pdf_writer.dart';
 import 'ports/text_writer.dart';
-import 'ports/token_resolver.dart';
 import 'ports/upscale_cache.dart';
 import 'ports/upscale_runner.dart';
 import 'ports/workspace.dart';
 import 'image_cache_naming.dart';
 import 'print_planner.dart';
-import 'token_detector.dart';
 import 'token_pairer.dart';
 
 /// Le pipeline, pur, sur ports : parse → résout → télécharge → upscale (un
@@ -40,31 +36,26 @@ import 'token_pairer.dart';
 /// cours, ce qu'un générateur suspendu sur un `await` ne peut pas faire.
 class ForgeOrchestrator implements ForgePipeline {
   const ForgeOrchestrator({
-    required this.resolver,
+    required this.game,
     required this.cache,
     required this.workspaces,
     required this.runner,
     required this.pdfWriter,
     required this.upscaleCache,
     required this.textWriter,
-    required this.tokenResolver,
     this.blender,
     this.designs,
-    this.localizer,
     this.blendConcurrency = 4,
-    this.parser = const DecklistParser(),
-    this.printPlanner = const PrintPlanner(),
-    this.detector = const TokenDetector(),
   });
 
-  final CardResolver resolver;
+  /// Le jeu forgé (EN-006) : parser, résolveur, jetons, langues, format.
+  final Game game;
   final ImageCache cache;
   final WorkspaceFactory workspaces;
   final UpscaleRunner runner;
   final PdfWriter pdfWriter;
   final UpscaleCache upscaleCache;
   final TextWriter textWriter;
-  final TokenResolver tokenResolver;
 
   /// Mélange de l'illustration (FT-063) ; `null` : jamais de mélange (mobile).
   final IllustrationBlender? blender;
@@ -74,13 +65,8 @@ class ForgeOrchestrator implements ForgePipeline {
   final DesignStore? designs;
 
   /// Impressions localisées (FT-079) ; `null` : tout en anglais.
-  final CardLocalizer? localizer;
-
   /// Mélanges menés en parallèle (FT-069) ; le câblage suit les cœurs.
   final int blendConcurrency;
-  final DecklistParser parser;
-  final PrintPlanner printPlanner;
-  final TokenDetector detector;
 
   @override
   Stream<ForgeEvent> run(ForgeRequest request) {
@@ -108,8 +94,9 @@ class _Run {
   /// (`<clé>@<source>`), pour le brut, l'upscale et le mélange.
   final Map<(CardKey, FaceSide), CardKey> _cacheKeys = {};
 
+  /// EN-006 : préfixée par l'espace de noms du jeu (rien pour Magic).
   CardKey _cacheKey(CardKey key, FaceSide side) =>
-      _cacheKeys[(key, side)] ?? key;
+      o.game.cacheKey(_cacheKeys[(key, side)] ?? key);
   Workspace? _workspace;
 
   Stream<ForgeEvent> get stream => _controller.stream;
@@ -135,7 +122,7 @@ class _Run {
 
   Future<void> _steps() async {
     // 1. Lecture de la decklist.
-    final parsed = o.parser.parse(request.text);
+    final parsed = o.game.parser.parse(request.text);
     if (parsed.entries.isEmpty) {
       _emit(
         Failed(
@@ -157,7 +144,7 @@ class _Run {
     // 2. Résolution.
     final ResolveResult result;
     try {
-      result = await o.resolver.resolve(
+      result = await o.game.resolver.resolve(
         parsed.entries,
         onProgress: (u, i, n) => _emit(
           ResolveProgress(uniqueCount: u, batchIndex: i, batchCount: n),
@@ -174,12 +161,13 @@ class _Run {
     final entries = List.of(parsed.entries);
     final resolved = Map.of(result.resolved);
     var tokenCount = 0;
-    if (!parsed.hasTokenSection) {
-      final parts = o.detector.detect(resolved.values);
+    final tokenSupport = o.game.tokens;
+    if (tokenSupport != null && !parsed.hasTokenSection) {
+      final parts = tokenSupport.detector.detect(resolved.values);
       if (parts.isNotEmpty) {
         final List<ResolvedCard> tokens;
         try {
-          tokens = await o.tokenResolver.resolve(
+          tokens = await tokenSupport.resolver.resolve(
             parts,
             excludeIdentities: {for (final c in resolved.values) ?c.identity},
           );
@@ -191,7 +179,7 @@ class _Run {
         if (_cancelled) return;
         // FT-023 : recto-verso automatique — un jeton par face, jamais deux
         // jetons d'une même carte créatrice dos à dos.
-        final creators = o.detector.creators(resolved.values);
+        final creators = tokenSupport.detector.creators(resolved.values);
         final added = <CardKey, ResolvedCard>{};
         for (final token in tokens) {
           if (token.set == null || token.number == null) continue;
@@ -241,7 +229,7 @@ class _Run {
     // anglais signalé.
     var languageFallbacks = const <LanguageFallback>[];
     var rebound = false;
-    final localizer = o.localizer;
+    final localizer = o.game.localizer;
     final preferred = request.settings.preferredLanguage;
     if (localizer != null &&
         wantedLocalizations(
@@ -410,7 +398,7 @@ class _Run {
     Map<(CardKey, FaceSide), String> images,
   ) async {
     _emit(const PdfStarted());
-    final plan = o.printPlanner.plan(
+    final plan = PrintPlanner(format: o.game.format).plan(
       entries: entries,
       resolved: resolved,
       images: images,
@@ -691,13 +679,20 @@ class _Run {
     return out;
   }
 
-  static ForgeFailure _mapError(SourceError e) => switch (e) {
+  ForgeFailure _mapError(SourceError e) => switch (e) {
     SourceNetworkError(:final attempts, :final timeoutSeconds) =>
-      SourceUnreachable(attempts: attempts, timeoutSeconds: timeoutSeconds),
+      SourceUnreachable(
+        attempts: attempts,
+        timeoutSeconds: timeoutSeconds,
+        source: o.game.sourceName,
+        host: o.game.sourceHost,
+      ),
     // 4xx = corps malformé = bug : même carte d'erreur (dette FT-003).
-    SourceRejected() => const SourceUnreachable(
+    SourceRejected() => SourceUnreachable(
       attempts: 1,
       timeoutSeconds: 30,
+      source: o.game.sourceName,
+      host: o.game.sourceHost,
     ),
   };
 

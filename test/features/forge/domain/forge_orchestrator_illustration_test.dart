@@ -12,6 +12,7 @@ import 'package:proxyforge/features/forge/domain/ports/illustration_blender.dart
 
 import '../../../support/forge_fakes.dart' show readyEngine;
 import '../../../support/orchestrator_fakes.dart';
+import '../../../support/game_fakes.dart';
 
 const box2015 = IllustrationBox(
   frame: '2015',
@@ -88,11 +89,14 @@ Future<FakePdfWriter> forge(
   final all = cards ?? [bolt];
   final pdf = FakePdfWriter();
   final o = ForgeOrchestrator(
-    resolver: FakeResolver(
-      result: ResolveResult(
-        resolved: {for (final c in all) c.key: c},
-        notFound: const [],
+    game: testGame(
+      resolver: FakeResolver(
+        result: ResolveResult(
+          resolved: {for (final c in all) c.key: c},
+          notFound: const [],
+        ),
       ),
+      tokenResolver: FakeTokenResolver(),
     ),
     cache: FakeCache(),
     workspaces: FakeWorkspaceFactory(
@@ -104,7 +108,6 @@ Future<FakePdfWriter> forge(
     pdfWriter: pdf,
     upscaleCache: FakeUpscaleCache(),
     textWriter: FakeTextWriter(),
-    tokenResolver: FakeTokenResolver(),
     blender: blender,
     blendConcurrency: concurrency ?? 4,
   );

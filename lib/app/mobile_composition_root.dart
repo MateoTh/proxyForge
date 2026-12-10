@@ -16,17 +16,17 @@ import '../features/forge/data/disk_upscale_cache.dart';
 import '../features/forge/data/file_picker_pickers.dart';
 import '../features/forge/data/magic/http_gatherer_scans.dart';
 import '../features/forge/data/magic/http_scryfall_gateway.dart';
+import '../features/forge/data/magic/magic_game.dart';
+import '../features/forge/domain/game/game_catalog.dart';
+import '../features/forge/domain/game/game_id.dart';
 import '../features/forge/data/io_text_writer.dart';
 import '../features/forge/data/mobile_path_picker.dart';
 import '../features/forge/data/noop_file_revealer.dart';
 import '../features/forge/data/pdf/native_pdf_writer.dart';
 import '../features/forge/data/share_plus_sharer.dart';
 import '../features/forge/data/unsupported_upscale.dart';
-import '../features/forge/data/magic/face_extractor.dart';
 import '../features/forge/domain/forge_orchestrator.dart';
 import '../features/forge/domain/no_engine_locator.dart';
-import '../features/forge/data/magic/scryfall_resolver.dart';
-import '../features/forge/data/magic/scryfall_token_resolver.dart';
 import '../features/forge/presentation/cubit/forge_cubit.dart';
 import '../features/token_print/data/asset_token_name_translator.dart';
 import '../features/token_print/data/http_art_fetcher.dart';
@@ -38,7 +38,6 @@ import '../features/token_print/domain/token_search.dart';
 import '../features/token_print/presentation/cubit/token_print_cubit.dart';
 import 'mobile_defaults.dart';
 
-import 'package:proxyforge/features/forge/data/magic/scryfall_localizer.dart';
 
 /// Câblage mobile (EN-001) : même pipeline que desktop, sans upscale.
 /// Scryfall, cache disque, PDF maison, decklist imprimée et dos intégrés sont
@@ -60,8 +59,15 @@ Future<ForgeCubit> buildMobileForgeCubit() async {
   );
   final client = http.Client();
   final gateway = HttpScryfallGateway(client: client);
-  final faces = const FaceExtractor();
-  final resolver = ScryfallResolver(gateway: gateway, faces: faces);
+  // EN-006 : le jeu forgé ; Magic seul jusqu'à FT-112.
+  final catalog = GameCatalog({
+    GameId.magic: () => magicGame(
+      gateway: gateway,
+      // FT-082 (POC) : images Gatherer pour toute impression hors anglais.
+      scans: HttpGathererScans(client: client),
+    ),
+  });
+  final game = catalog.of(GameId.magic);
   final imageCache = DiskImageCache(
     directory: Directory(p.join(cacheRoot.path, 'scryfall')),
     client: client,
@@ -71,26 +77,16 @@ Future<ForgeCubit> buildMobileForgeCubit() async {
   final upscaleCache = DiskUpscaleCache(
     directory: Directory(p.join(cacheRoot.path, 'upscaled')),
   );
-  final tokenResolver = ScryfallTokenResolver(gateway: gateway, faces: faces);
-  // FT-079 : impressions localisées, même gateway (débit Scryfall partagé).
-  // FT-082 (POC) : images Gatherer pour toute impression hors anglais.
-  final localizer = LanguageLocalizer(
-    gateway: gateway,
-    faces: faces,
-    scans: HttpGathererScans(client: client),
-  );
   return ForgeCubit(
     pipeline: ForgeOrchestrator(
-      resolver: resolver,
+      game: game,
       cache: imageCache,
       workspaces: const UnsupportedWorkspaceFactory(),
       runner: const UnsupportedUpscaleRunner(),
       pdfWriter: const NativePdfWriter(),
       upscaleCache: upscaleCache,
       textWriter: const IoTextWriter(),
-      tokenResolver: tokenResolver,
       designs: designs,
-      localizer: localizer,
     ),
     // FT-057 : la planche de calibrage est écrite hors pipeline.
     pdfWriter: const NativePdfWriter(),
@@ -110,12 +106,9 @@ Future<ForgeCubit> buildMobileForgeCubit() async {
     fileRevealer: const NoopFileRevealer(),
     decklistPicker: const FilePickerDecklistPicker(),
     pathPicker: const MobilePathPicker(),
-    cardResolver: resolver,
-    printingsGateway: gateway,
-    tokenResolver: tokenResolver,
+    game: game,
     designStore: designs,
     settingsStore: settingsStore,
-    languageLocalizer: localizer,
     backImageStore: AssetBackImageStore(
       directory: Directory(p.join(cacheRoot.path, 'backs')),
       bundle: rootBundle,

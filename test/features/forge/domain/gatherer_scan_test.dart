@@ -16,6 +16,8 @@ import 'language_binding_test.dart' show card, parse, scryfall;
 
 import 'package:proxyforge/features/forge/data/magic/scryfall_localizer.dart';
 
+import '../../../support/game_fakes.dart';
+
 final kambal = card('otj-211', 'Kambal, Profiteering Mayor');
 final gathererUrl = Uri.parse(
   'https://gatherer-static.wizards.com/Cards/medium/ABC.webp',
@@ -186,10 +188,18 @@ void main() {
   test('FT-082 AC-4 the Gatherer image has its own cache keys', () async {
     final cache = FakeUpscaleCache();
     final o = ForgeOrchestrator(
-      resolver: FakeResolver(
-        result: ResolveResult(
-          resolved: {kambal.key: kambal},
-          notFound: const [],
+      game: testGame(
+        resolver: FakeResolver(
+          result: ResolveResult(
+            resolved: {kambal.key: kambal},
+            notFound: const [],
+          ),
+        ),
+        tokenResolver: FakeTokenResolver(),
+        localizer: LanguageLocalizer(
+          gateway: FakeLocalized({'otj/211/fr': kambalFr()}),
+          faces: const FaceExtractor(),
+          scans: FakeScans(url: gathererUrl),
         ),
       ),
       cache: FakeCache(),
@@ -200,12 +210,6 @@ void main() {
       pdfWriter: FakePdfWriter(),
       upscaleCache: cache,
       textWriter: FakeTextWriter(),
-      tokenResolver: FakeTokenResolver(),
-      localizer: LanguageLocalizer(
-        gateway: FakeLocalized({'otj/211/fr': kambalFr()}),
-        faces: const FaceExtractor(),
-        scans: FakeScans(url: gathererUrl),
-      ),
     );
     final events = await o
         .run(

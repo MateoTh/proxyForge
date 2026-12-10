@@ -19,22 +19,20 @@ import '../features/forge/data/disk_image_cache.dart';
 import '../features/forge/data/file_picker_pickers.dart';
 import '../features/forge/data/magic/http_gatherer_scans.dart';
 import '../features/forge/data/magic/http_scryfall_gateway.dart';
+import '../features/forge/data/magic/magic_game.dart';
+import '../features/forge/domain/game/game_catalog.dart';
+import '../features/forge/domain/game/game_id.dart';
 import '../features/forge/data/io_file_probe.dart';
 import '../features/forge/data/io_text_writer.dart';
 import '../features/forge/data/process_file_revealer.dart';
 import '../features/forge/data/process_upscale_runner.dart';
 import '../features/forge/data/temp_workspace.dart';
 import '../features/forge/domain/bundled_engine.dart';
-import '../features/forge/data/magic/face_extractor.dart';
 import '../features/forge/domain/forge_orchestrator.dart';
 import '../features/forge/domain/models/host_os.dart';
-import '../features/forge/data/magic/scryfall_resolver.dart';
-import '../features/forge/data/magic/scryfall_token_resolver.dart';
 import '../features/forge/domain/engine_detector.dart';
 import '../features/forge/presentation/cubit/forge_cubit.dart';
 import 'desktop_defaults.dart';
-
-import 'package:proxyforge/features/forge/data/magic/scryfall_localizer.dart';
 
 /// Câblage des ports : tout est réel (FT-001 … FT-007).
 Future<ForgeCubit> buildForgeCubit() async {
@@ -49,10 +47,15 @@ Future<ForgeCubit> buildForgeCubit() async {
   );
   final client = http.Client();
   final gateway = HttpScryfallGateway(client: client);
-  final resolver = ScryfallResolver(
-    gateway: gateway,
-    faces: const FaceExtractor(),
-  );
+  // EN-006 : le jeu forgé ; Magic seul jusqu'à FT-112.
+  final catalog = GameCatalog({
+    GameId.magic: () => magicGame(
+      gateway: gateway,
+      // FT-082 (POC) : images Gatherer pour toute impression hors anglais.
+      scans: HttpGathererScans(client: client),
+    ),
+  });
+  final game = catalog.of(GameId.magic);
   final imageCache = DiskImageCache(
     directory: Directory(p.join(cacheRoot.path, 'scryfall')),
     client: client,
@@ -70,31 +73,16 @@ Future<ForgeCubit> buildForgeCubit() async {
   final blender = DiskIllustrationBlender(
     directory: Directory(p.join(cacheRoot.path, 'upscaled')),
   );
-  // FT-020/021/022 : jetons créés par les cartes, résolus sur le même gateway,
-  // partagé par le pipeline et l'Aperçu.
-  final tokenResolver = ScryfallTokenResolver(
-    gateway: gateway,
-    faces: const FaceExtractor(),
-  );
-  // FT-079 : impressions localisées, même gateway (débit Scryfall partagé).
-  final localizer = LanguageLocalizer(
-    gateway: gateway,
-    faces: const FaceExtractor(),
-    // FT-082 (POC) : images Gatherer pour toute impression hors anglais.
-    scans: HttpGathererScans(client: client),
-  );
   return ForgeCubit(
     pipeline: ForgeOrchestrator(
-      resolver: resolver,
+      game: game,
       cache: imageCache,
       workspaces: const TempWorkspaceFactory(),
       runner: ProcessUpscaleRunner(os: _hostOs()),
       pdfWriter: const NativePdfWriter(),
       upscaleCache: upscaleCache,
       textWriter: const IoTextWriter(),
-      tokenResolver: tokenResolver,
       designs: designs,
-      localizer: localizer,
       blender: blender,
       // FT-069 : un cœur laissé à l'interface, 8 au plus (mémoire).
       blendConcurrency: (Platform.numberOfProcessors - 1).clamp(1, 8),
@@ -122,13 +110,10 @@ Future<ForgeCubit> buildForgeCubit() async {
     fileRevealer: ProcessFileRevealer(platform: defaultTargetPlatform),
     decklistPicker: const FilePickerDecklistPicker(),
     pathPicker: const FilePickerPathPicker(),
-    cardResolver: resolver,
-    printingsGateway: gateway,
-    tokenResolver: tokenResolver,
+    game: game,
     // FT-030 : dos intégrés copiés dans le cache au premier usage.
     designStore: designs,
     settingsStore: settingsStore,
-    languageLocalizer: localizer,
     backImageStore: AssetBackImageStore(
       directory: Directory(p.join(cacheRoot.path, 'backs')),
       bundle: rootBundle,

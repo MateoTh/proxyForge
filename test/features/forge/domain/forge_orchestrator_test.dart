@@ -21,6 +21,7 @@ import 'package:proxyforge/features/forge/domain/pipeline/forge_request.dart';
 
 import '../../../support/forge_fakes.dart' show readyEngine;
 import '../../../support/orchestrator_fakes.dart';
+import '../../../support/game_fakes.dart';
 
 final boltFace = CardFace(
   side: FaceSide.front,
@@ -154,14 +155,13 @@ class Rig {
   late final FakeWorkspaceFactory factory;
 
   ForgeOrchestrator build() => ForgeOrchestrator(
-    resolver: resolver,
+    game: testGame(resolver: resolver, tokenResolver: tokenResolver),
     cache: cache,
     workspaces: factory,
     runner: runner,
     pdfWriter: pdf,
     upscaleCache: upscaleCache,
     textWriter: text,
-    tokenResolver: tokenResolver,
   );
 
   Future<List<ForgeEvent>> run([ForgeRequest? req]) =>

@@ -12,7 +12,10 @@ import '../../domain/print_languages.dart';
 import '../../domain/models/card_language.dart';
 import '../../domain/models/design.dart';
 import '../../domain/color_correction.dart';
-import '../../domain/decklist_parser.dart';
+import '../../domain/game/deck_parser.dart';
+import '../../domain/game/game.dart';
+import '../../domain/ports/card_localizer.dart';
+import '../../domain/models/related_part.dart';
 import '../../domain/decklist_rewriter.dart';
 import '../../domain/models/deck_entry.dart';
 import '../../domain/models/forge_failure.dart';
@@ -43,15 +46,12 @@ import '../../domain/ports/pdf_writer.dart';
 import '../../domain/ports/pickers.dart';
 import '../../domain/ports/printings_gateway.dart';
 import '../../domain/ports/sharer.dart';
-import '../../domain/ports/token_resolver.dart';
 import '../../domain/ports/engine_locator.dart';
-import '../../domain/token_detector.dart';
 import '../../domain/token_pairer.dart';
 import '../../domain/token_section.dart';
 import '../formats.dart';
 import 'forge_state.dart';
 
-import 'package:proxyforge/features/forge/data/magic/scryfall_localizer.dart';
 
 /// Modèles retenus par défaut, dans l'ordre de préférence, s'ils sont
 /// Modèle retenu par défaut s'il est proposé par le moteur (FT-031).
@@ -67,9 +67,7 @@ class ForgeCubit extends Cubit<ForgeState> {
     required this._fileRevealer,
     required this._decklistPicker,
     required this._pathPicker,
-    required this._cardResolver,
-    required this._printingsGateway,
-    required this._tokenResolver,
+    required this._game,
     required this._backImageStore,
     required this._pdfWriter,
     required this._imageCache,
@@ -79,8 +77,6 @@ class ForgeCubit extends Cubit<ForgeState> {
     this._illustrationBlender,
     this._designStore,
     this._settingsStore,
-    this._languageLocalizer,
-    this._detector = const TokenDetector(),
     this._now = DateTime.now,
   }) : super(ForgeState(settings: initialSettings));
 
@@ -116,8 +112,18 @@ class ForgeCubit extends Cubit<ForgeState> {
     return StepEta(Duration(microseconds: left.round()));
   }
 
+  /// Le jeu forgé (EN-006) : résolveur, impressions, jetons, langues,
+  /// format. Le Cubit ne connaît que cette interface.
+  final Game _game;
+
+  Game get game => _game;
+
+  CardResolver get _cardResolver => _game.resolver;
+  PrintingsGateway get _printingsGateway => _game.printings;
+  DeckParser get _parser => _game.parser;
+
   /// Impressions localisées (FT-079) ; `null` : l'Aperçu reste en anglais.
-  final LanguageLocalizer? _languageLocalizer;
+  CardLocalizer? get _languageLocalizer => _game.localizer;
 
   /// Dernière résolution anglaise de l'Aperçu (FT-079) : le changement de
   /// langue préférée la réutilise sans refaire `/cards/collection`.
@@ -148,9 +154,6 @@ class ForgeCubit extends Cubit<ForgeState> {
   final FileRevealer _fileRevealer;
   final DecklistPicker _decklistPicker;
   final PathPicker _pathPicker;
-  final CardResolver _cardResolver;
-  final PrintingsGateway _printingsGateway;
-  final TokenResolver _tokenResolver;
   final BackImageStore _backImageStore;
 
   /// FT-057 : la planche de calibrage ne passe pas par le pipeline — pas de
@@ -165,8 +168,6 @@ class ForgeCubit extends Cubit<ForgeState> {
 
   /// FT-063 : mélange de l'illustration de la carte d'exemple (planche).
   final IllustrationBlender? _illustrationBlender;
-  final TokenDetector _detector;
-  final DecklistParser _parser = const DecklistParser();
 
   StreamSubscription<ForgeEvent>? _run;
 
@@ -481,7 +482,10 @@ class ForgeCubit extends Cubit<ForgeState> {
         RenderSampleFailed(:final reason) => throw StateError(reason),
         _ => throw StateError('aucune decklist'),
       };
-      final image = await _imageCache.fetch(sample.key, sample.front);
+      final image = await _imageCache.fetch(
+        _game.cacheKey(sample.key),
+        sample.front,
+      );
       final rows = [
         ColorSheetRow('Sans', imagePath: image.path),
         ...await _sheetUpscales(sample, image.path),
@@ -490,7 +494,7 @@ class ForgeCubit extends Cubit<ForgeState> {
       emit(state.copyWith(colorSheet: const ColorSheetRunning()));
       await _pdfWriter.write(
         pdfPath: path,
-        plan: const PrintPlanner().colorSheetPlan(
+        plan: PrintPlanner(format: _game.format).colorSheetPlan(
           state.settings.print,
           rows: rows,
           border: sample.borderColor,
@@ -552,7 +556,7 @@ class ForgeCubit extends Cubit<ForgeState> {
     return [
       for (final (scale, label) in scales)
         switch (await _sampleUpscaler.upscale(
-          key: sample.key,
+          key: _game.cacheKey(sample.key),
           side: sample.front.side,
           rawPath: rawPath,
           engine: engine,
@@ -592,7 +596,7 @@ class ForgeCubit extends Cubit<ForgeState> {
       return ColorSheetRow(
         label,
         imagePath: await blender.blend(
-          key: sample.key,
+          key: _game.cacheKey(sample.key),
           side: sample.front.side,
           rawPath: rawPath,
           upscaledPath: upscaledPath,
@@ -1108,7 +1112,7 @@ class ForgeCubit extends Cubit<ForgeState> {
       emit(
         state.copyWith(
           phase: ForgePhase.failed,
-          failure: _mapScryfallError(e),
+          failure: _mapSourceError(e),
           preview: null,
         ),
       );
@@ -1119,7 +1123,8 @@ class ForgeCubit extends Cubit<ForgeState> {
     // Cartes d'abord ; les extras écrits dans la decklist (section
     // `// Jetons`, FT-021) sont des jetons cochés avec leur quantité, les
     // lignes paires (FT-023) fixent des dos et le mode recto-verso.
-    final creators = _detector.creators(result.resolved.values);
+    final creators =
+        _game.tokens?.detector.creators(result.resolved.values) ?? const {};
     final section = _sectionTokens(parsed.entries, result, creators);
     // FT-077 : Mes designs, puis les lignes `[perso: <nom>]` liées.
     final library = DesignLibrary(await _loadDesigns());
@@ -1139,7 +1144,7 @@ class ForgeCubit extends Cubit<ForgeState> {
       emit(
         state.copyWith(
           phase: ForgePhase.failed,
-          failure: _mapScryfallError(e),
+          failure: _mapSourceError(e),
           preview: null,
         ),
       );
@@ -1429,11 +1434,15 @@ class ForgeCubit extends Cubit<ForgeState> {
     required bool hasSection,
     required Map<String, Set<CardKey>> creators,
   }) async {
-    final parts = _detector.detect(result.resolved.values);
+    // EN-006 : un jeu sans jetons ne propose rien.
+    final support = _game.tokens;
+    final parts = support == null
+        ? const <RelatedPart>[]
+        : support.detector.detect(result.resolved.values);
     var found = const <ResolvedCard>[];
-    if (parts.isNotEmpty) {
+    if (support != null && parts.isNotEmpty) {
       try {
-        found = await _tokenResolver.resolve(
+        found = await support.resolver.resolve(
           parts,
           excludeIdentities: {
             for (final c in result.resolved.values) ?c.identity,
@@ -1678,7 +1687,7 @@ class ForgeCubit extends Cubit<ForgeState> {
         back: pairing.back == null ? null : p.cardFor(pairing.back!),
       );
     }
-    final fill = const PrintPlanner()
+    final fill = PrintPlanner(format: _game.format)
         .plan(
           entries: entries,
           resolved: resolved,
@@ -1931,7 +1940,7 @@ class ForgeCubit extends Cubit<ForgeState> {
   /// déf. » (tuiles, menu Langue, bande). Rien ne bloque l'Aperçu ; une
   /// erreur laisse le repère.
   Future<void> _checkScans(Iterable<_ScanAsk> asks) async {
-    final scans = _languageLocalizer?.scans;
+    final scans = _game.scans;
     if (scans == null) return;
     await Future.wait([
       for (final a in asks)
@@ -2572,7 +2581,7 @@ class ForgeCubit extends Cubit<ForgeState> {
           undo: null,
           crop: CropSession(
             sourcePath: path,
-            frame: CropFrame.initial(size),
+            frame: CropFrame.initial(size, format: _game.format),
             cardName: card.name,
             code: card.code,
             suggestedName: suggested,
@@ -2614,7 +2623,7 @@ class ForgeCubit extends Cubit<ForgeState> {
       state.copyWith(
         preview: state.preview!.copyWith(
           crop: state.preview!.crop!.copyWith(
-            back: CropSide(sourcePath: path, frame: CropFrame.initial(size)),
+            back: CropSide(sourcePath: path, frame: CropFrame.initial(size, format: _game.format)),
           ),
         ),
       ),
@@ -2697,6 +2706,7 @@ class ForgeCubit extends Cubit<ForgeState> {
         cardName: card.name,
         front: front,
         back: back,
+        game: _game.id,
       );
     } on Object {
       if (!isClosed) _notice(DesignNotice.saveFailed);
@@ -2871,7 +2881,7 @@ class ForgeCubit extends Cubit<ForgeState> {
           notice: null,
           crop: CropSession(
             sourcePath: path,
-            frame: CropFrame.initial(size),
+            frame: CropFrame.initial(size, format: _game.format),
             cardName: design.cardName,
             code: '',
             suggestedName: design.name,
@@ -2980,12 +2990,19 @@ class ForgeCubit extends Cubit<ForgeState> {
       };
 
   /// Même carte d'erreur que le pipeline (FT-003 / FT-007).
-  static ForgeFailure _mapScryfallError(SourceError e) => switch (e) {
+  ForgeFailure _mapSourceError(SourceError e) => switch (e) {
     SourceNetworkError(:final attempts, :final timeoutSeconds) =>
-      SourceUnreachable(attempts: attempts, timeoutSeconds: timeoutSeconds),
-    SourceRejected() => const SourceUnreachable(
+      SourceUnreachable(
+        attempts: attempts,
+        timeoutSeconds: timeoutSeconds,
+        source: _game.sourceName,
+        host: _game.sourceHost,
+      ),
+    SourceRejected() => SourceUnreachable(
       attempts: 1,
       timeoutSeconds: 30,
+      source: _game.sourceName,
+      host: _game.sourceHost,
     ),
   };
 
@@ -3012,7 +3029,9 @@ class ForgeCubit extends Cubit<ForgeState> {
     try {
       await _pdfWriter.write(
         pdfPath: path,
-        plan: const PrintPlanner().calibrationPlan(state.settings.print),
+        plan: PrintPlanner(
+          format: _game.format,
+        ).calibrationPlan(state.settings.print),
       );
     } on Exception catch (e) {
       if (isClosed) return;

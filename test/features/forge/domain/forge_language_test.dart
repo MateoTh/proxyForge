@@ -15,6 +15,8 @@ import 'language_binding_test.dart' show card, scryfall;
 
 import 'package:proxyforge/features/forge/data/magic/scryfall_localizer.dart';
 
+import '../../../support/game_fakes.dart';
+
 final kambal = card('otj-211', 'Kambal, Profiteering Mayor');
 final slaughter = card('pmid-122p', 'Slaughter Specialist');
 final plains = card('otj-272', 'Plains');
@@ -35,12 +37,19 @@ void main() {
         },
       });
       final o = ForgeOrchestrator(
-        resolver: FakeResolver(
-          result: ResolveResult(
-            resolved: {
-              for (final c in [kambal, slaughter, plains]) c.key: c,
-            },
-            notFound: const [],
+        game: testGame(
+          resolver: FakeResolver(
+            result: ResolveResult(
+              resolved: {
+                for (final c in [kambal, slaughter, plains]) c.key: c,
+              },
+              notFound: const [],
+            ),
+          ),
+          tokenResolver: FakeTokenResolver(),
+          localizer: LanguageLocalizer(
+            gateway: localized,
+            faces: const FaceExtractor(),
           ),
         ),
         cache: FakeCache(),
@@ -49,11 +58,6 @@ void main() {
         pdfWriter: pdf,
         upscaleCache: FakeUpscaleCache(),
         textWriter: texts,
-        tokenResolver: FakeTokenResolver(),
-        localizer: LanguageLocalizer(
-          gateway: localized,
-          faces: const FaceExtractor(),
-        ),
       );
       final events = await o
           .run(

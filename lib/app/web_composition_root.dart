@@ -3,6 +3,9 @@ import 'package:http/http.dart' as http;
 
 import '../features/forge/data/json_settings_store.dart';
 import '../features/forge/data/magic/http_scryfall_gateway.dart';
+import '../features/forge/data/magic/magic_game.dart';
+import '../features/forge/domain/game/game_catalog.dart';
+import '../features/forge/domain/game/game_id.dart';
 import '../features/forge/data/scryfall_image_downloader.dart';
 import '../features/forge/data/unsupported_upscale.dart';
 import '../features/forge/data/web/best_effort_blobs.dart';
@@ -17,16 +20,12 @@ import '../features/forge/data/web/web_pdf_writer.dart';
 import '../features/forge/data/web/web_pickers.dart';
 import '../features/forge/data/web/web_settings_store.dart';
 import '../features/forge/data/web/web_text_writer.dart';
-import '../features/forge/data/magic/face_extractor.dart';
 import '../features/forge/domain/forge_orchestrator.dart';
 import '../features/forge/domain/no_engine_locator.dart';
 import '../features/forge/domain/sample_upscaler.dart';
-import '../features/forge/data/magic/scryfall_resolver.dart';
-import '../features/forge/data/magic/scryfall_token_resolver.dart';
 import '../features/forge/presentation/cubit/forge_cubit.dart';
 import 'web_defaults.dart';
 
-import 'package:proxyforge/features/forge/data/magic/scryfall_localizer.dart';
 
 /// Ce que `main` monte sur le web : le cubit et les fichiers virtuels que
 /// lisent les vignettes et le dépôt d'images (EN-005).
@@ -57,16 +56,16 @@ Future<WebRoot> buildWebForgeCubit({
   await _purgePicked(files, settingsStore);
 
   final gateway = HttpScryfallGateway(client: net, sendUserAgent: false);
-  const faces = FaceExtractor();
-  final resolver = ScryfallResolver(gateway: gateway, faces: faces);
+  // EN-006 : le jeu forgé ; Magic seul jusqu'à FT-112. FT-082 : pas de
+  // Gatherer sur le web.
+  final game = GameCatalog({
+    GameId.magic: () => magicGame(gateway: gateway),
+  }).of(GameId.magic);
   final imageCache = WebImageCache(
     files: files,
     downloader: ScryfallImageDownloader(client: net, sendUserAgent: false),
   );
   const upscaleCache = UnsupportedUpscaleCache();
-  final tokenResolver = ScryfallTokenResolver(gateway: gateway, faces: faces);
-  // FT-079 : impressions localisées ; FT-082 : pas de Gatherer sur le web.
-  final localizer = LanguageLocalizer(gateway: gateway, faces: faces);
   final designs = WebDesignStore(files);
   final pdfWriter = WebPdfWriter(files: files);
 
@@ -74,16 +73,14 @@ Future<WebRoot> buildWebForgeCubit({
     pipeline: ClearingPipeline(
       files: files,
       inner: ForgeOrchestrator(
-        resolver: resolver,
+        game: game,
         cache: imageCache,
         workspaces: const UnsupportedWorkspaceFactory(),
         runner: const UnsupportedUpscaleRunner(),
         pdfWriter: pdfWriter,
         upscaleCache: upscaleCache,
         textWriter: WebTextWriter(files: files),
-        tokenResolver: tokenResolver,
         designs: designs,
-        localizer: localizer,
       ),
     ),
     pdfWriter: pdfWriter,
@@ -98,12 +95,9 @@ Future<WebRoot> buildWebForgeCubit({
     fileRevealer: BrowserFileRevealer(files: files, browser: browser.files),
     decklistPicker: const WebDecklistPicker(),
     pathPicker: WebPathPicker(files),
-    cardResolver: resolver,
-    printingsGateway: gateway,
-    tokenResolver: tokenResolver,
+    game: game,
     designStore: designs,
     settingsStore: settingsStore,
-    languageLocalizer: localizer,
     backImageStore: WebBackImageStore(
       files: files,
       bundle: bundle ?? rootBundle,

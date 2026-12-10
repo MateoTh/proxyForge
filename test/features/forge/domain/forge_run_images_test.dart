@@ -12,6 +12,7 @@ import 'package:proxyforge/features/forge/domain/pipeline/forge_request.dart';
 
 import '../../../support/forge_fakes.dart' show readyEngine;
 import '../../../support/orchestrator_fakes.dart';
+import '../../../support/game_fakes.dart';
 
 /// FT-096 AC-2 / AC-3 : le pipeline nomme les images du run et dit
 /// lesquelles sont upscalées (grille de l'écran En cours).
@@ -62,15 +63,18 @@ class _Rig {
 
   Stream<ForgeEvent> run() =>
       ForgeOrchestrator(
-        resolver: FakeResolver(
-          result: ResolveResult(
-            resolved: {
-              _bolt.key: _bolt,
-              _delver.key: _delver,
-              _ring.key: _ring,
-            },
-            notFound: const [],
+        game: testGame(
+          resolver: FakeResolver(
+            result: ResolveResult(
+              resolved: {
+                _bolt.key: _bolt,
+                _delver.key: _delver,
+                _ring.key: _ring,
+              },
+              notFound: const [],
+            ),
           ),
+          tokenResolver: FakeTokenResolver(),
         ),
         cache: FakeCache(),
         workspaces: FakeWorkspaceFactory(workspace),
@@ -78,7 +82,6 @@ class _Rig {
         pdfWriter: FakePdfWriter(),
         upscaleCache: upscaleCache,
         textWriter: FakeTextWriter(),
-        tokenResolver: FakeTokenResolver(),
       ).run(
         const ForgeRequest(
           text: _deck,
