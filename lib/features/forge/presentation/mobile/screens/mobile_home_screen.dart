@@ -243,22 +243,34 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
                         style: ForgeText.ui(ForgeSize.body, color: c.fg3),
                       ),
                       card,
+                      // Fond `bg` à la largeur du texte : les traits ne
+                      // barrent pas la ligne.
                       if (unrecognized != null)
-                        Row(
-                          key: MobileKeys.unrecognizedLine,
-                          spacing: 8,
-                          children: [
-                            Icon(ForgeIcons.alert, size: 16, color: c.wa),
-                            Expanded(
-                              child: Text(
-                                unrecognized,
-                                style: ForgeText.ui(
-                                  ForgeSize.body,
-                                  color: c.fg1,
-                                ),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: ColoredBox(
+                            color: c.bg,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 2),
+                              child: Row(
+                                key: MobileKeys.unrecognizedLine,
+                                mainAxisSize: MainAxisSize.min,
+                                spacing: 8,
+                                children: [
+                                  Icon(ForgeIcons.alert, size: 16, color: c.wa),
+                                  Flexible(
+                                    child: Text(
+                                      unrecognized,
+                                      style: ForgeText.ui(
+                                        ForgeSize.body,
+                                        color: c.fg1,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                          ],
+                          ),
                         ),
                       if (failed)
                         MobileErrorCard(

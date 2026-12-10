@@ -11,7 +11,7 @@ created: 2026-12-10
 updated: 2026-12-10
 started: 2026-12-10
 sdd_pipeline: proxyforge-sdd
-phase: P3
+phase: P6
 ---
 
 # FT-108 — Design web sur l'app mobile : écran decklist
@@ -128,33 +128,33 @@ Desktop », « Impression en 745 × 1040 ».
 
 ## Critères d'acceptation
 
-- [ ] AC-1 Écran decklist de l'app (390 × 844) :
+- [x] AC-1 Écran decklist de l'app (390 × 844) :
       - barre avec chevron et « Proxies d'un deck » ;
       - titre, accroche, carte ;
       - liens « Choisir un fichier… » et « Coller » ;
       - boutons de 48, planche, mention, traits ;
       - pas de puces, de note sur l'upscale, ni d'« Essayer un exemple ».
-- [ ] AC-2 « Coller » :
+- [x] AC-2 « Coller » :
       - le presse-papiers remplace la decklist ;
       - un presse-papiers vide ne fait rien ;
       - « Effacer » vide la decklist ;
       - « Choisir un fichier… » appelle `pickFile`.
-- [ ] AC-3 Decklist collée :
+- [x] AC-3 Decklist collée :
       - compte sur la ligne d'état ;
       - lignes non reconnues sous la carte ;
       - planche avec les cartes (impression indiquée, sinon la première) ;
       - boutons actifs.
-- [ ] AC-4 Erreur : carte d'erreur sous la carte, « Réessayer » et
+- [x] AC-4 Erreur : carte d'erreur sous la carte, « Réessayer » et
       « Modifier la decklist ».
-- [ ] AC-5 375 × 667 : rien ne déborde ; la page défile.
-- [ ] AC-6 Non-régressions :
+- [x] AC-5 375 × 667 : rien ne déborde ; la page défile.
+- [x] AC-6 Non-régressions :
       - web étroit (W8 inchangé) ;
       - retour vers l'Accueil (chevron et retour système) ;
       - Réglages par la barre ;
       - Aperçu.
-- [ ] AC-7 Captures : écran vide, collé, erreur, en 390 × 844 et
+- [x] AC-7 Captures : écran vide, collé, erreur, en 390 × 844 et
       375 × 667, sombre et clair, dans `refs/maquette/qa/ft108/`.
-- [ ] AC-8 Qualité :
+- [x] AC-8 Qualité :
       - format ;
       - analyse au niveau de base sans nouvel avertissement ;
       - suite verte (hors « Kill ») ;
@@ -195,7 +195,29 @@ Passent déjà (comportements gardés) :
 
 | Date | Écart | Raison |
 |---|---|---|
+| 2026-12-10 | La ligne des lignes non reconnues a un fond `bg` à la largeur du texte. | Sur les captures, les traits barraient le texte (les boutons ont déjà ce fond). |
+| 2026-12-10 | Code retiré : `MobileDecklistField`, la ligne compteur, les puces (`mobileSettingsChips`, `MobileKeys.settingsChips`), la note upscale (`mobileUpscaleNote*`), `clearDecklistLabel`, `noCardRecognizedLabel`. | Plus aucun usage après W8 ; tests de copy retirés avec eux. |
+| 2026-12-10 | Tests resynchronisés : FT-044 (Repos, lignes de réglage, Erreur avec `ensureVisible`), FT-101 MB2, FT-089 AC-7 (l'app native a maintenant W8). | La page défile ; la carte d'erreur peut être sous le pli. |
 
-## Validation finale / preuves
+## Validation finale / preuves (QA, 2026-12-10)
 
-À remplir.
+- `mobile_decklist_w8_test.dart` : 15 tests verts (AC-1 à AC-6).
+- Tests mobiles resynchronisés et verts (148 dans `test/.../mobile`).
+- Suite complète : 1739 verts, 1 échec, la dette connue « AC-7 - Kill »
+  (passée à un premier tour).
+- Format sans changement. Analyse : 147, tous `deprecated_member_use` ;
+  le +1 est l'import `material.dart` du nouveau banc, comme les autres
+  bancs.
+- Builds : web OK, iOS simulateur OK.
+- Captures (`tool/qa/ft108_mobile_decklist_captures_test.dart`) : 16 dans
+  `refs/maquette/qa/ft108/`, sans débordement :
+  - vide, collée, collée en bas de page, Erreur ;
+  - en 390 × 844 et 375 × 667, sombre et clair.
+- Comparaison avec W8 : même composition. Écarts voulus :
+  - « Coller » à la place de l'exemple ;
+  - « Effacer » sur la ligne d'état ;
+  - la ligne non reconnue sous la carte.
+- Comme sur le web (W8, FT-105), les traits passent derrière la mention
+  courte en bas de page.
+- Non vérifié : l'app sur un vrai téléphone, et le sélecteur de fichier
+  iOS ou Android.
