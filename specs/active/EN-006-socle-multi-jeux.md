@@ -1,23 +1,20 @@
 ---
 id: EN-006
 title: "Socle multi-jeux — Magic derrière une notion de « jeu », sans changement visible, pour accueillir Pokémon (FT-112)"
-status: backlog
+status: approved
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
 depends_on: [EN-005]
 created: 2026-12-10
 updated: 2026-12-10
-started:
+started: 2026-12-10
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P3
 ---
 
 # EN-006 : Socle multi-jeux
-
-> **Brouillon à valider par Matéo.** Les arbitrages marqués « proposé »
-> attendent son accord avant que la spec soit figée (APPROVED).
 
 ## Contexte
 
@@ -86,7 +83,7 @@ refactoring à iso-fonctionnalité pour Magic.
 
 | Variante | Valeurs | Arbitrage |
 |----------|---------|-----------|
-| `GameId` | `magic`, `pokemon` | **Proposé :** l'enum contient les deux valeurs dès EN-006. Seul `magic` est implémenté ; le cas `pokemon` du catalogue lève `UnimplementedError` jusqu'à FT-112. Aucun chemin produit n'y mène. |
+| `GameId` | `magic`, `pokemon` | L'enum contient les deux valeurs dès EN-006. Seul `magic` est implémenté ; le cas `pokemon` du catalogue lève `UnimplementedError` jusqu'à FT-112. Aucun chemin produit n'y mène. |
 | Capacité jetons | présente / absente | `Game.tokens` peut être nul. Absente, les étapes jetons de l'orchestrateur et la section Jetons de l'Aperçu sont sautées. Magic : présente. |
 | Capacité langues | liste de langues + localisateur / anglais seul | `Game.languages`. Magic garde ses 11 langues et Gatherer (sauf sur le web, comme aujourd'hui). |
 | Zone d'illustration (upscale) | boîte relative / carte entière | `Game.illustration` peut être nul : on upscale alors la carte entière, sans fondu. Magic garde sa table de cadres. |
@@ -190,7 +187,8 @@ Chaque étape laisse la suite verte et fait l'objet d'un commit :
 |------|----------|---------|
 | 2026-12-10 | Images libres écartées par Matéo ; même fonctionnement que Magic pour chaque jeu ; sélecteur à l'accueil façon Cardmarket. | Cet enabler, puis FT-112. |
 | 2026-12-10 | Le socle ne contient ni Pokémon ni UI. Le sélecteur demande une maquette (design-freeze) et passe dans FT-112. | Pas de STOP design pour EN-006. |
-| 2026-12-10 | Point d'attention : `FT-083-build-windows.md` est toujours dans `specs/active/` sur `main`. Il faut le clore ou le déplacer avant de figer EN-006 (une seule spec active). | P0 |
+| 2026-12-10 | Spec validée par Matéo (« Je valide les deux »), arbitrages compris. Il a aussi donné son accord pour appeler TCGdex (`api.tcgdex.net`, `assets.tcgdex.net`) dans FT-112 ; `AGENTS.md` § Limites est mis à jour. | APPROVED |
+| 2026-12-10 | `FT-083-build-windows.md` reste dans `specs/active/`. Il n'est pas clos : il attend l'essai réel sous Windows (AC-3, Phase 2.3) et vit sur sa propre branche. Exception admise à la règle « une seule spec active » : les deux chantiers ne touchent pas les mêmes fichiers. | P0 |
 
 ## Validation finale
 

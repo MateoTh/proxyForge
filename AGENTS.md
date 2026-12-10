@@ -88,5 +88,7 @@ Demander avant :
 - ajouter une dépendance hors de celles arbitrées dans `EN-000`
 - embarquer un binaire tiers autre que le moteur d'upscale MIT de FT-031 (Upscayl lui-même, Chromium, Python) — **interdit** par le brief
 - implémenter un écran sans maquette dans la spec
-- appeler un service réseau autre que Scryfall (`api.scryfall.com`, `cards.scryfall.io`)
+- appeler un service réseau autre que Scryfall (`api.scryfall.com`, `cards.scryfall.io`),
+  Gatherer (FT-082) et TCGdex (`api.tcgdex.net`, `assets.tcgdex.net`, accordé
+  le 2026-12-10 pour Pokémon, FT-112)
 - pousser vers un remote
