@@ -281,21 +281,36 @@ class ForgeCubit extends Cubit<ForgeState> {
     }
   }
 
+  /// Toucher la decklist après une erreur la referme (FIX FT-112) : retour
+  /// au Repos, « Changer les artworks » revient. Sans cela, la carte
+  /// d'erreur restait et « Modifier la decklist » ne faisait que placer le
+  /// curseur.
   void pasteText(String text) {
     emit(
-      state.copyWith(
-        input: text.trim().isEmpty ? const NoDecklist() : PastedDecklist(text),
+      _leavingFailure(
+        state.copyWith(
+          input: text.trim().isEmpty
+              ? const NoDecklist()
+              : PastedDecklist(text),
+        ),
       ),
     );
   }
 
   void loadFile({required String name, required String text}) {
     emit(
-      state.copyWith(
-        input: FileDecklist(name: name, text: text),
+      _leavingFailure(
+        state.copyWith(
+          input: FileDecklist(name: name, text: text),
+        ),
       ),
     );
   }
+
+  static ForgeState _leavingFailure(ForgeState s) =>
+      s.phase == ForgePhase.failed
+      ? s.copyWith(phase: ForgePhase.idle, failure: null)
+      : s;
 
   Future<void> pickFile() async {
     final picked = await _decklistPicker.pick();

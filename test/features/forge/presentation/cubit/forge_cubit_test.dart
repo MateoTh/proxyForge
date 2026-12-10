@@ -628,6 +628,38 @@ void main() {
     );
 
     blocTest<ForgeCubit, ForgeState>(
+      'FIX FT-112 - editing the decklist after an error returns to idle',
+      build: () => h.build(),
+      act: (c) async {
+        await c.start();
+        c.pasteText('Deck\nSideboard');
+        c.continueWithoutUpscale();
+        await c.openPreview();
+        c.pasteText('');
+      },
+      verify: (c) {
+        expect(c.state.phase, ForgePhase.idle);
+        expect(c.state.failure, isNull);
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'FIX FT-112 - loading a file after an error returns to idle',
+      build: () => h.build(),
+      act: (c) async {
+        await c.start();
+        c.pasteText('Deck\nSideboard');
+        c.continueWithoutUpscale();
+        await c.openPreview();
+        c.loadFile(name: 'deck.txt', text: '1 Sol Ring (C21) 263');
+      },
+      verify: (c) {
+        expect(c.state.phase, ForgePhase.idle);
+        expect(c.state.failure, isNull);
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
       'AC-2 - Scryfall down while opening',
       build: () => h.build(),
       act: (c) async {
