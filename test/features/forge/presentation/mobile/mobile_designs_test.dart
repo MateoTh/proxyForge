@@ -32,7 +32,7 @@ const _m11 = CardKey('m11-149');
 Design _design(String id, String name, {int day = 1}) => Design(
   id: id,
   name: name,
-  oracleId: 'OB',
+  identity: 'OB',
   cardName: 'Lightning Bolt',
   createdAt: DateTime.utc(2026, 11, day),
   frontPath: '/designs/$id-front.png',
@@ -52,7 +52,7 @@ PreviewCard _bolt({Design? design}) => PreviewCard(
   qty: 4,
   dfc: false,
   thumbnailUrl: Uri.parse('https://c/normal/m11-149.jpg'),
-  oracleId: 'OB',
+  identity: 'OB',
   design: design,
 );
 

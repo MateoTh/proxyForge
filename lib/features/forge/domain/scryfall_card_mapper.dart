@@ -126,7 +126,7 @@ abstract final class ScryfallCardMapper {
       key: key,
       name: card['name'] as String? ?? fallbackName ?? '',
       faces: cardFaces,
-      oracleId: card['oracle_id'] as String?,
+      identity: card['oracle_id'] as String?,
       thumbnailUrl: thumbnailOf(card),
       backThumbnailUrl: backThumbnailOf(card),
       set: card['set'] as String?,

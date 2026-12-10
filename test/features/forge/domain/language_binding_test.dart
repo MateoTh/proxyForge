@@ -22,7 +22,7 @@ ResolvedCard card(String key, String name, {String lang = 'en'}) =>
           imageUrl: Uri.parse('https://c/$key.png'),
         ),
       ],
-      oracleId: 'O-$name',
+      identity: 'O-$name',
       set: key.split('-').first,
       number: key.split('-')[1].split('~').first,
       lang: lang,

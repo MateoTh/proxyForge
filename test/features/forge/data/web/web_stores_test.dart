@@ -96,7 +96,7 @@ void main() {
     test('AC-5 - A design is kept across visits', () async {
       final d = await store(files).add(
         name: 'Bolt alter',
-        oracleId: 'OB',
+        identity: 'OB',
         cardName: 'Lightning Bolt',
         front: const DesignSource(path: picked, rect: rect),
       );
@@ -132,7 +132,7 @@ void main() {
     test('AC-5 - An entry whose image is gone is ignored', () async {
       final d = await store(files).add(
         name: 'Bolt alter',
-        oracleId: 'OB',
+        identity: 'OB',
         cardName: 'Lightning Bolt',
         front: const DesignSource(path: picked, rect: rect),
       );
@@ -144,7 +144,7 @@ void main() {
       final s = store(files);
       final d = await s.add(
         name: 'Bolt alter',
-        oracleId: 'OB',
+        identity: 'OB',
         cardName: 'Lightning Bolt',
         front: const DesignSource(path: picked, rect: rect),
       );

@@ -29,7 +29,7 @@ ResolvedCard _dfc() => ResolvedCard(
       imageUrl: Uri.parse('https://c/b/mom-241.png'),
     ),
   ],
-  oracleId: 'OT',
+  identity: 'OT',
   thumbnailUrl: Uri.parse('https://c/normal/mom-241.jpg'),
   backThumbnailUrl: Uri.parse('https://c/normal/b/mom-241.jpg'),
   set: 'mom',
@@ -43,7 +43,7 @@ ResolvedCard _blind() => ResolvedCard(
   faces: [
     CardFace(side: FaceSide.front, imageUrl: Uri.parse('https://c/t.png')),
   ],
-  oracleId: 'OB',
+  identity: 'OB',
   set: 'tst',
   number: '1',
 );

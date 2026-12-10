@@ -16,11 +16,11 @@ class DesignLibrary extends Equatable {
       name.trim().replaceAll(RegExp(r'\s+'), ' ').toLowerCase();
 
   /// Designs de la carte, du plus récent au plus ancien.
-  List<Design> forCard(String? oracleId) {
-    if (oracleId == null) return const [];
+  List<Design> forCard(String? identity) {
+    if (identity == null) return const [];
     return [
       for (final d in designs)
-        if (d.oracleId == oracleId) d,
+        if (d.identity == identity) d,
     ]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
   }
 

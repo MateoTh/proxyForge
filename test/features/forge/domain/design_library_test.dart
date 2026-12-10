@@ -11,7 +11,7 @@ Design design(
 }) => Design(
   id: id,
   name: name,
-  oracleId: oracle,
+  identity: oracle,
   cardName: card,
   createdAt: DateTime.utc(2026, 11, day),
   frontPath: '/designs/$id-front.png',

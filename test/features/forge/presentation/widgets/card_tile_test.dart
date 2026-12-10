@@ -20,7 +20,7 @@ PreviewCard dfc({Uri? backUrl, String number = '250'}) => PreviewCard(
   dfc: true,
   thumbnailUrl: front,
   backThumbnailUrl: backUrl,
-  oracleId: 'O',
+  identity: 'O',
 );
 
 /// FT-084 : la face montrée vient de l'état (`PreviewState.flipped`, clé

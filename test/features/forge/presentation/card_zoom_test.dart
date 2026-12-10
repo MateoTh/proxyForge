@@ -76,7 +76,7 @@ PreviewCard _card(
     dfc: dfc,
     thumbnailUrl: thumbnail ? Uri.parse('https://c/normal/$key.jpg') : null,
     backThumbnailUrl: dfc ? Uri.parse('https://c/normal/b/$key.jpg') : null,
-    oracleId: oracle,
+    identity: oracle,
     lang: lang,
     lowRes: lowRes,
     large: large ?? [_face(key), if (dfc) _face(key, side: FaceSide.back)],
@@ -372,7 +372,7 @@ void main() {
         qty: 1,
         dfc: false,
         thumbnailUrl: Uri.parse('https://c/normal/otj-195.jpg'),
-        oracleId: 'OB',
+        identity: 'OB',
         missingDesign: 'Mon Baron',
       );
       await _pump(tester, _state(cards: [_kambal, missing]));
@@ -554,7 +554,7 @@ void main() {
       final design = Design(
         id: 'd1',
         name: 'Mon Kambal',
-        oracleId: 'OK',
+        identity: 'OK',
         cardName: 'Kambal, Profiteering Mayor',
         createdAt: DateTime(2026, 12, 7),
         frontPath: '/designs/d1.png',

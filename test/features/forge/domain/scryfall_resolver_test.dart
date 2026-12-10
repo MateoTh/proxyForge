@@ -293,7 +293,7 @@ void main() {
     final result = await resolver(g).resolve([bolt]);
 
     expect(
-      result.resolved[const CardKey('2ed-162')]!.oracleId,
+      result.resolved[const CardKey('2ed-162')]!.identity,
       boltCard['oracle_id'],
     );
     expect(boltCard['oracle_id'], isNotNull);
@@ -307,7 +307,7 @@ void main() {
 
     final result = await resolver(g).resolve([bolt]);
 
-    expect(result.resolved[const CardKey('2ed-162')]!.oracleId, isNull);
+    expect(result.resolved[const CardKey('2ed-162')]!.identity, isNull);
   });
 
   test('AC-6 (FT-010) - Border colour is decoded, defaults to black', () async {

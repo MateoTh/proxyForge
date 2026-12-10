@@ -7,7 +7,7 @@ import '../models/printing.dart';
 abstract interface class PrintingsGateway {
   /// [multilingual] : toutes les langues (défaut) ou l'anglais seul —
   /// ~6× moins de pages pour un terrain de base (FT-008 QA).
-  Future<List<Printing>> printings(String oracleId, {bool multilingual = true});
+  Future<List<Printing>> printings(String identity, {bool multilingual = true});
 
   /// FT-080 : toutes les langues d'**une** impression (`set:X cn:N lang:any`),
   /// filtrées au numéro exact (`cn:` ne l'est pas sur Scryfall). `[]` si
@@ -17,5 +17,5 @@ abstract interface class PrintingsGateway {
   /// FT-080 : les impressions d'une carte dans une langue
   /// (`oracleid:X lang:xx`), la plus récente d'abord, première page. `[]` si
   /// aucune.
-  Future<List<Printing>> printingsIn(String oracleId, CardLanguage language);
+  Future<List<Printing>> printingsIn(String identity, CardLanguage language);
 }

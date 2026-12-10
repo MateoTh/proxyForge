@@ -522,7 +522,7 @@ void main() {
           imageUrl: Uri.parse('https://c/png/nadier.png'),
         ),
       ],
-      oracleId: 'O1',
+      identity: 'O1',
       thumbnailUrl: t1,
     );
     final delver = ResolvedCard(
@@ -538,7 +538,7 @@ void main() {
           imageUrl: Uri.parse('https://c/png/d2.png'),
         ),
       ],
-      oracleId: 'O2',
+      identity: 'O2',
       thumbnailUrl: t2,
       backThumbnailUrl: t2Back,
     );
@@ -595,7 +595,7 @@ void main() {
         expect(p.cards[0].dfc, isFalse);
         expect(p.cards[0].code, 'CMR 136');
         expect(p.cards[0].thumbnailUrl, t1);
-        expect(p.cards[0].oracleId, 'O1');
+        expect(p.cards[0].identity, 'O1');
         expect(p.cards[1].dfc, isTrue);
         expect(p.cards[1].code, 'ISD 51');
         // FT-064 : le verso suit jusqu'à l'Aperçu.
@@ -1474,7 +1474,7 @@ void main() {
       faces: [
         CardFace(side: FaceSide.front, imageUrl: Uri.parse('https://c/b.png')),
       ],
-      oracleId: 'O-bolt',
+      identity: 'O-bolt',
       thumbnailUrl: Uri.parse('https://c/normal/b.jpg'),
       parts: const [treasurePart, soldierPart],
     );
@@ -1484,7 +1484,7 @@ void main() {
       faces: [
         CardFace(side: FaceSide.front, imageUrl: Uri.parse('https://c/t.png')),
       ],
-      oracleId: 'O-treasure',
+      identity: 'O-treasure',
       thumbnailUrl: Uri.parse('https://c/normal/t.jpg'),
       set: 'tafr',
       number: '15',
@@ -1496,7 +1496,7 @@ void main() {
       faces: [
         CardFace(side: FaceSide.front, imageUrl: Uri.parse('https://c/s.png')),
       ],
-      oracleId: 'O-soldier',
+      identity: 'O-soldier',
       thumbnailUrl: Uri.parse('https://c/normal/s.jpg'),
       set: 'tmkc',
       number: '3',
@@ -1514,7 +1514,7 @@ void main() {
     void tokensTo(List<ResolvedCard> tokens) => when(
       () => h.tokens.resolve(
         any(),
-        excludeOracleIds: any(named: 'excludeOracleIds'),
+        excludeIdentities: any(named: 'excludeIdentities'),
       ),
     ).thenAnswer((_) async => tokens);
 
@@ -1538,7 +1538,7 @@ void main() {
         when(
           () => h.tokens.resolve(
             any(),
-            excludeOracleIds: any(named: 'excludeOracleIds'),
+            excludeIdentities: any(named: 'excludeIdentities'),
           ),
         ).thenAnswer((_) => gate.future);
         final opening = c.openPreview();
@@ -1556,7 +1556,7 @@ void main() {
         verify(
           () => h.tokens.resolve(
             [treasurePart, soldierPart],
-            excludeOracleIds: {'O-bolt'},
+            excludeIdentities: {'O-bolt'},
           ),
         ).called(1);
         expect(p.tokensLoading, isFalse);
@@ -1569,7 +1569,7 @@ void main() {
         expect(t.card.code, 'TAFR 15');
         expect(t.card.key, const CardKey('tafr-15'));
         expect(t.card.dfc, isFalse);
-        expect(t.card.oracleId, 'O-treasure');
+        expect(t.card.identity, 'O-treasure');
         expect(p.tokenCount, 2);
         expect(p.cards, hasLength(1));
         expect(c.state.input.text, deck, reason: 'no action, no rewrite');
@@ -1591,7 +1591,7 @@ void main() {
         verify(
           () => h.tokens.resolve(
             [treasurePart, soldierPart],
-            excludeOracleIds: {'O-bolt', 'O-treasure'},
+            excludeIdentities: {'O-bolt', 'O-treasure'},
           ),
         ).called(1);
         expect(p.cards.map((x) => x.name), ['Lightning Bolt']);
@@ -1701,7 +1701,7 @@ void main() {
         when(
           () => h.tokens.resolve(
             any(),
-            excludeOracleIds: any(named: 'excludeOracleIds'),
+            excludeIdentities: any(named: 'excludeIdentities'),
           ),
         ).thenThrow(
           const ScryfallNetworkError(attempts: 3, timeoutSeconds: 30),
@@ -1796,7 +1796,7 @@ void main() {
           imageUrl: Uri.parse('https://c/$key.png'),
         ),
       ],
-      oracleId: 'O-$key',
+      identity: 'O-$key',
       thumbnailUrl: Uri.parse('https://c/normal/$key.jpg'),
       parts: parts,
       set: set,
@@ -1841,7 +1841,7 @@ void main() {
     void tokensTo(List<ResolvedCard> tokens) => when(
       () => h.tokens.resolve(
         any(),
-        excludeOracleIds: any(named: 'excludeOracleIds'),
+        excludeIdentities: any(named: 'excludeIdentities'),
       ),
     ).thenAnswer((_) async => tokens);
 
@@ -2093,7 +2093,7 @@ void main() {
             imageUrl: Uri.parse('https://c/$key-$i.png'),
           ),
       ],
-      oracleId: 'O-$key',
+      identity: 'O-$key',
       thumbnailUrl: Uri.parse('https://c/n/$key.jpg'),
       parts: parts,
       set: set,
@@ -2153,7 +2153,7 @@ void main() {
       when(
         () => h.tokens.resolve(
           any(),
-          excludeOracleIds: any(named: 'excludeOracleIds'),
+          excludeIdentities: any(named: 'excludeIdentities'),
         ),
       ).thenAnswer((_) async => [treasure, soldier, food, theRing]);
       await c.openPreview();
@@ -2262,7 +2262,7 @@ void main() {
           imageUrl: Uri.parse('https://c/$key.png'),
         ),
       ],
-      oracleId: oracle,
+      identity: oracle,
       thumbnailUrl: Uri.parse('https://c/normal/$key.jpg'),
       set: key.split('-').first,
       number: key.split('-').last,
@@ -2276,7 +2276,7 @@ void main() {
           imageUrl: Uri.parse('https://c/sol.png'),
         ),
       ],
-      oracleId: 'OS',
+      identity: 'OS',
       thumbnailUrl: Uri.parse('https://c/normal/sol.jpg'),
       set: 'c21',
       number: '263',

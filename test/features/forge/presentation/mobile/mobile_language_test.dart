@@ -41,7 +41,7 @@ final _kambal = PreviewCard(
   qty: 1,
   dfc: false,
   thumbnailUrl: Uri.parse('https://c/k.jpg'),
-  oracleId: 'OK',
+  identity: 'OK',
   lang: CardLanguage.fr,
   lowRes: true,
 );
@@ -55,7 +55,7 @@ final _slaughter = PreviewCard(
   qty: 1,
   dfc: false,
   thumbnailUrl: Uri.parse('https://c/s.jpg'),
-  oracleId: 'OS',
+  identity: 'OS',
   fallback: true,
 );
 

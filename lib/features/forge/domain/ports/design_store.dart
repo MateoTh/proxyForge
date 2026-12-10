@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../models/design.dart';
+import '../game/game_id.dart';
 
 /// Une image à cadrer : le fichier choisi et le rectangle retenu.
 class DesignSource extends Equatable {
@@ -26,10 +27,11 @@ abstract interface class DesignStore {
   /// Cadre, enregistre les images et ajoute le design.
   Future<Design> add({
     required String name,
-    required String oracleId,
+    required String identity,
     required String cardName,
     required DesignSource front,
     DesignSource? back,
+    GameId game = GameId.magic,
   });
 
   /// Nouvelles images (nouvel id de fichiers), anciennes supprimées.

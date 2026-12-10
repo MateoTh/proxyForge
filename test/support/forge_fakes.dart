@@ -161,7 +161,7 @@ class ForgeHarness {
     when(
       () => tokens.resolve(
         any(),
-        excludeOracleIds: any(named: 'excludeOracleIds'),
+        excludeIdentities: any(named: 'excludeIdentities'),
       ),
     ).thenAnswer((_) async => const <ResolvedCard>[]);
     when(() => cache.stats()).thenAnswer((_) async => sampleCache);

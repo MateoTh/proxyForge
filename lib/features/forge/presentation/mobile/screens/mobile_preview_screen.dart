@@ -217,7 +217,7 @@ class MobilePreviewScreen extends StatelessWidget {
     final source = await showImportSheet(
       context,
       card?.name ?? '',
-      designCount: preview.designsFor(card?.oracleId).length,
+      designCount: preview.designsFor(card?.identity).length,
     );
     if (!context.mounted) return;
     switch (source) {
@@ -282,7 +282,7 @@ class MobilePreviewScreen extends StatelessWidget {
                 thumbnailImage: thumbnailImage,
                 open: preview.open == card.key,
                 designCount: preview.designCount(card),
-                onTap: card.oracleId == null ? null : () => onOpen(card.key),
+                onTap: card.identity == null ? null : () => onOpen(card.key),
               ),
             );
           }

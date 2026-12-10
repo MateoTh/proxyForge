@@ -25,10 +25,10 @@ class ScryfallTokenResolver implements TokenResolver {
   @override
   Future<List<ResolvedCard>> resolve(
     List<RelatedPart> parts, {
-    Set<String> excludeOracleIds = const {},
+    Set<String> excludeIdentities = const {},
   }) async {
     if (parts.isEmpty) return const [];
-    final seenOracles = {...excludeOracleIds};
+    final seenOracles = {...excludeIdentities};
     final out = <ResolvedCard>[];
     for (var start = 0; start < parts.length; start += batchSize) {
       final batch = parts.sublist(
@@ -58,7 +58,7 @@ class ScryfallTokenResolver implements TokenResolver {
           fallbackName: part.name,
         );
         if (card == null) continue;
-        final oracle = card.oracleId;
+        final oracle = card.identity;
         if (oracle != null && !seenOracles.add(oracle)) continue;
         out.add(card);
       }

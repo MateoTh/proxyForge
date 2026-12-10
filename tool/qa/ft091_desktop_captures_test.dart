@@ -106,7 +106,7 @@ List<PreviewCard> _cards() {
           qty: i % 5 == 0 ? 4 : 1,
           dfc: false,
           thumbnailUrl: Uri.parse('https://c/normal/$name.jpg'),
-          oracleId: 'O-$name',
+          identity: 'O-$name',
         );
       }(),
   ];

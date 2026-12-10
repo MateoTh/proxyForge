@@ -6,6 +6,7 @@ import 'package:image/image.dart' as img;
 
 import '../domain/models/design.dart';
 import '../domain/ports/design_store.dart';
+import '../domain/game/game_id.dart';
 
 /// Cœur de Mes designs (FT-077), sans `dart:io` (EN-005 AC-5) : index JSON,
 /// mesure et recadrage depuis les octets, et le cycle ajout / remplacement /
@@ -72,7 +73,9 @@ abstract class DesignStoreCore implements DesignStore {
     if (d is! Map) return null;
     final id = d['id'];
     final name = d['name'];
+    // EN-006 : la clé JSON reste `oracleId` ; sans `game`, un design Magic.
     final oracle = d['oracleId'];
+    final game = GameId.values.asNameMap()[d['game']] ?? GameId.magic;
     final card = d['cardName'];
     final created = DateTime.tryParse('${d['createdAt']}');
     final front = d['front'];
@@ -92,19 +95,21 @@ abstract class DesignStoreCore implements DesignStore {
     return Design(
       id: id,
       name: name,
-      oracleId: oracle,
+      identity: oracle,
       cardName: card,
       createdAt: created,
       frontPath: pathOf(front),
       backPath: back is String ? pathOf(back) : null,
       size: ImageSize(w, h),
+      game: game,
     );
   }
 
   Map<String, Object?> _encode(Design d) => {
     'id': d.id,
     'name': d.name,
-    'oracleId': d.oracleId,
+    'oracleId': d.identity,
+    'game': d.game.name,
     'cardName': d.cardName,
     'createdAt': d.createdAt.toUtc().toIso8601String(),
     'front': nameOf(d.frontPath),
@@ -145,22 +150,24 @@ abstract class DesignStoreCore implements DesignStore {
   @override
   Future<Design> add({
     required String name,
-    required String oracleId,
+    required String identity,
     required String cardName,
     required DesignSource front,
     DesignSource? back,
+    GameId game = GameId.magic,
   }) async {
     final all = await _all();
     final id = _newId();
     final design = Design(
       id: id,
       name: name,
-      oracleId: oracleId,
+      identity: identity,
       cardName: cardName,
       createdAt: _clock(),
       frontPath: await _write(front, id, 'front'),
       backPath: back == null ? null : await _write(back, id, 'back'),
       size: ImageSize(front.rect.width, front.rect.height),
+      game: game,
     );
     await _save([...all, design]);
     return design;

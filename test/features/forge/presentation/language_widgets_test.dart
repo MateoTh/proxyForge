@@ -46,7 +46,7 @@ PreviewCard _card(
     qty: 1,
     dfc: false,
     thumbnailUrl: Uri.parse('https://c/$key.jpg'),
-    oracleId: 'O-$name',
+    identity: 'O-$name',
     lang: lang,
     explicitLang: explicit,
     fallback: fallback,

@@ -49,7 +49,7 @@ final _kambal = PreviewCard(
   qty: 1,
   dfc: false,
   thumbnailUrl: _thumb,
-  oracleId: 'oracle-kambal',
+  identity: 'oracle-kambal',
 );
 
 final _bolt = PreviewCard(
@@ -61,10 +61,10 @@ final _bolt = PreviewCard(
   qty: 4,
   dfc: false,
   thumbnailUrl: _thumb,
-  oracleId: 'oracle-bolt',
+  identity: 'oracle-bolt',
 );
 
-/// Sans `oracleId` : pas d'autres impressions connues, tuile inerte.
+/// Sans `identity` : pas d'autres impressions connues, tuile inerte.
 final _sol = PreviewCard(
   key: _solKey,
   originalKey: _solKey,
@@ -374,7 +374,7 @@ void main() {
         qty: qty,
         dfc: false,
         thumbnailUrl: _thumb,
-        oracleId: 'OP',
+        identity: 'OP',
       );
     }
 

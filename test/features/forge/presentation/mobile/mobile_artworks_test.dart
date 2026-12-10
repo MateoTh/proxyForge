@@ -57,7 +57,7 @@ PreviewCard _card(
   qty: qty,
   dfc: false,
   thumbnailUrl: Uri.parse('https://c/normal/${set}_$number.jpg'),
-  oracleId: oracle ?? 'O-$set$number',
+  identity: oracle ?? 'O-$set$number',
   lang: lang,
   lowRes: lowRes,
 );

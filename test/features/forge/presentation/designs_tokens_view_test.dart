@@ -48,7 +48,7 @@ PreviewCard _card(String key, String name, {int qty = 1, String? missing}) {
     qty: qty,
     dfc: false,
     thumbnailUrl: _thumb,
-    oracleId: 'O-bolt',
+    identity: 'O-bolt',
     missingDesign: missing,
   );
 }
@@ -56,7 +56,7 @@ PreviewCard _card(String key, String name, {int qty = 1, String? missing}) {
 Design _design(String id, String name, int w, int h) => Design(
   id: id,
   name: name,
-  oracleId: 'O-bolt',
+  identity: 'O-bolt',
   cardName: 'Lightning Bolt',
   createdAt: DateTime(2026, 12, 9),
   frontPath: '/designs/$id.png',
@@ -79,7 +79,7 @@ PreviewToken _token(String key, String name, {int qty = 1, bool on = true}) {
       qty: qty,
       dfc: false,
       thumbnailUrl: _thumb,
-      oracleId: 'O-$key',
+      identity: 'O-$key',
     ),
     kind: CardKind.token,
     enabled: on,

@@ -1364,7 +1364,7 @@ class ForgeCubit extends Cubit<ForgeState> {
     if (p.fallbacksOpen) return;
     // FT-080 : « · MID 122 existe en français. » pour chaque carte.
     for (final c in p.cards) {
-      final oracle = c.oracleId;
+      final oracle = c.identity;
       if (!c.fallback || oracle == null) continue;
       unawaited(
         _loadLanguagePrintings(oracle, c.explicitLang ?? p.preferredLanguage),
@@ -1433,8 +1433,8 @@ class ForgeCubit extends Cubit<ForgeState> {
       try {
         found = await _tokenResolver.resolve(
           parts,
-          excludeOracleIds: {
-            for (final c in result.resolved.values) ?c.oracleId,
+          excludeIdentities: {
+            for (final c in result.resolved.values) ?c.identity,
           },
         );
       } on ScryfallError {
@@ -1479,7 +1479,7 @@ class ForgeCubit extends Cubit<ForgeState> {
       dfc: t.faces.length > 1,
       thumbnailUrl: t.thumbnailUrl,
       backThumbnailUrl: t.backThumbnailUrl,
-      oracleId: t.oracleId,
+      identity: t.identity,
       unknownFrame: t.illustration == null,
       large: t.faces,
       details: t.details,
@@ -1779,7 +1779,7 @@ class ForgeCubit extends Cubit<ForgeState> {
         dfc: card.faces.length > 1,
         thumbnailUrl: card.thumbnailUrl,
         backThumbnailUrl: card.backThumbnailUrl,
-        oracleId: card.oracleId,
+        identity: card.identity,
         design: design,
         printThumbnailUrl: print?.thumbnailUrl,
         printBackThumbnailUrl: print?.backThumbnailUrl,
@@ -1810,7 +1810,7 @@ class ForgeCubit extends Cubit<ForgeState> {
       dfc: card.faces.length > 1,
       thumbnailUrl: card.thumbnailUrl,
       backThumbnailUrl: card.backThumbnailUrl,
-      oracleId: card.oracleId,
+      identity: card.identity,
       unknownFrame: card.illustration == null,
       missingDesign: entry.section == DeckSection.main ? entry.design : null,
       lang: lang,
@@ -1847,7 +1847,7 @@ class ForgeCubit extends Cubit<ForgeState> {
     final preview = state.preview;
     if (preview == null) return;
     final card = preview.cardFor(key);
-    final oracle = card?.oracleId;
+    final oracle = card?.identity;
     if (card == null || oracle == null) return;
     if (preview.catalogs.containsKey(oracle)) {
       emit(
@@ -1997,7 +1997,7 @@ class ForgeCubit extends Cubit<ForgeState> {
     final card = p?.openCard;
     final lang = p?.openLanguage;
     if (p == null || card == null || lang == null) return;
-    final oracle = card.oracleId;
+    final oracle = card.identity;
     await Future.wait([
       _loadPrintLanguages(card.set, card.number),
       if (oracle != null && lang != CardLanguage.en)
@@ -2140,7 +2140,7 @@ class ForgeCubit extends Cubit<ForgeState> {
   }
 
   Future<void> retryPrintings() async {
-    final oracle = state.preview?.openCard?.oracleId;
+    final oracle = state.preview?.openCard?.identity;
     if (oracle == null) return;
     emit(
       state.copyWith(
@@ -2532,7 +2532,7 @@ class ForgeCubit extends Cubit<ForgeState> {
   /// jeton) dont on connaît l'`oracle_id`.
   PreviewCard? _designTarget(PreviewState p) {
     final card = p.openCard;
-    if (card == null || card.oracleId == null) return null;
+    if (card == null || card.identity == null) return null;
     if (p.tokens.any((t) => t.key == card.key)) return null;
     return card;
   }
@@ -2682,7 +2682,7 @@ class ForgeCubit extends Cubit<ForgeState> {
       return null;
     }
     final card = crop.target == null ? null : p.cardFor(crop.target!);
-    final oracle = card?.oracleId;
+    final oracle = card?.identity;
     if (card == null || oracle == null) return null;
     final trimmed = name.trim().replaceAll(RegExp(r'\s+'), ' ');
     final error = p.designs.nameError(trimmed);
@@ -2691,7 +2691,7 @@ class ForgeCubit extends Cubit<ForgeState> {
     try {
       design = await store.add(
         name: trimmed,
-        oracleId: oracle,
+        identity: oracle,
         cardName: card.name,
         front: front,
         back: back,

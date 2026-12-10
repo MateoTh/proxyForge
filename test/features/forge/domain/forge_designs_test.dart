@@ -23,7 +23,7 @@ final bolt = ResolvedCard(
   faces: [
     CardFace(side: FaceSide.front, imageUrl: Uri.parse('https://c/bolt.png')),
   ],
-  oracleId: 'OB',
+  identity: 'OB',
   set: '2x2',
   number: '117',
   illustration: box2015,
@@ -36,7 +36,7 @@ final delver = ResolvedCard(
     CardFace(side: FaceSide.front, imageUrl: Uri.parse('https://c/d.png')),
     CardFace(side: FaceSide.back, imageUrl: Uri.parse('https://c/d-b.png')),
   ],
-  oracleId: 'OD',
+  identity: 'OD',
   set: 'isd',
   number: '51',
 );
@@ -44,7 +44,7 @@ final delver = ResolvedCard(
 final alter = Design(
   id: 'a1',
   name: 'Bolt alter',
-  oracleId: 'OB',
+  identity: 'OB',
   cardName: 'Lightning Bolt',
   createdAt: DateTime.utc(2026, 11, 1),
   frontPath: '/designs/a1-front.png',
@@ -54,7 +54,7 @@ final alter = Design(
 final delverAlter = Design(
   id: 'a2',
   name: 'Delver alter',
-  oracleId: 'OD',
+  identity: 'OD',
   cardName: 'Delver of Secrets',
   createdAt: DateTime.utc(2026, 11, 2),
   frontPath: '/designs/a2-front.png',
@@ -96,7 +96,7 @@ void main() {
       expect(card.name, 'Lightning Bolt');
       expect(card.faces.single.imageUrl, Uri.file('/designs/a1-front.png'));
       expect(card.illustration, isNull);
-      expect(card.oracleId, 'OB');
+      expect(card.identity, 'OB');
       // L'impression Scryfall reste résolue pour les autres lignes.
       expect(b.resolved[bolt.key], bolt);
       expect(b.missing, isEmpty);

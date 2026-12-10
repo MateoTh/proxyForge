@@ -89,7 +89,7 @@ List<PreviewCard> _cards() => [
       qty: qty,
       dfc: dfc,
       thumbnailUrl: Uri.parse('https://c/normal/${set}_$number.jpg'),
-      oracleId: set == 'cmm' ? 'O-nadier' : 'O-$set$number',
+      identity: set == 'cmm' ? 'O-nadier' : 'O-$set$number',
     ),
 ];
 
@@ -133,7 +133,7 @@ final _mb8 = _state(
             qty: 4,
             dfc: false,
             thumbnailUrl: c.thumbnailUrl,
-            oracleId: c.oracleId,
+            identity: c.identity,
           )
         else
           c,
@@ -161,7 +161,7 @@ final _mb9 = _state(
             qty: 1,
             dfc: false,
             thumbnailUrl: c.thumbnailUrl,
-            oracleId: c.oracleId,
+            identity: c.identity,
             lang: CardLanguage.fr,
             lowRes: true,
           )

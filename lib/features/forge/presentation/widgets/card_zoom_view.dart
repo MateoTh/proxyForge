@@ -366,7 +366,7 @@ class _ZoomData {
       artist: design != null ? null : d.artistOf(face),
       lowRes: card.lowRes && design == null && image?.source == null,
       current: true,
-      canChange: card.oracleId != null,
+      canChange: card.identity != null,
       neighbours: [
         for (final i in [index - 1, index + 1])
           if (i >= 0 && i < stops.length)

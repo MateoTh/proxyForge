@@ -58,7 +58,7 @@ final boltWithParts = ResolvedCard(
   key: const CardKey('2ed-162'),
   name: 'Lightning Bolt',
   faces: [boltFace],
-  oracleId: 'bolt-oracle',
+  identity: 'bolt-oracle',
   parts: const [treasurePart],
 );
 
@@ -68,7 +68,7 @@ final treasure = ResolvedCard(
   faces: [
     CardFace(side: FaceSide.front, imageUrl: Uri.parse('https://c/t.png')),
   ],
-  oracleId: 'treasure-oracle',
+  identity: 'treasure-oracle',
   set: 'tafr',
   number: '15',
   kind: CardKind.token,
@@ -88,7 +88,7 @@ final ringWithParts = ResolvedCard(
   faces: [
     CardFace(side: FaceSide.front, imageUrl: Uri.parse('https://c/r.png')),
   ],
-  oracleId: 'ring-oracle',
+  identity: 'ring-oracle',
   parts: const [soldierPart],
 );
 
@@ -98,7 +98,7 @@ final soldier = ResolvedCard(
   faces: [
     CardFace(side: FaceSide.front, imageUrl: Uri.parse('https://c/s.png')),
   ],
-  oracleId: 'soldier-oracle',
+  identity: 'soldier-oracle',
   set: 'tmkc',
   number: '3',
   kind: CardKind.token,
@@ -1009,7 +1009,7 @@ void main() {
         key: boltWithParts.key,
         name: boltWithParts.name,
         faces: boltWithParts.faces,
-        oracleId: 'bolt-oracle',
+        identity: 'bolt-oracle',
         parts: const [treasurePart, soldierPart],
       );
       final rig = Rig(

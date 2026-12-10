@@ -91,7 +91,7 @@ List<PreviewCard> _cards() => [
       qty: qty,
       dfc: dfc,
       thumbnailUrl: Uri.parse('https://c/normal/${set}_$number.jpg'),
-      oracleId: set == 'cmm' ? 'O-nadier' : 'O-$set$number',
+      identity: set == 'cmm' ? 'O-nadier' : 'O-$set$number',
     ),
 ];
 
@@ -124,7 +124,7 @@ PreviewToken _token(String key, String name, {int qty = 1, bool on = true}) {
       dfc: false,
       // Jetons sans image (la maquette les dessine en aplat `sf2`).
       thumbnailUrl: Uri.parse('https://c/tok/${parts[0]}_${parts[1]}.jpg'),
-      oracleId: 'O-$key',
+      identity: 'O-$key',
     ),
     kind: CardKind.token,
     enabled: on,
@@ -173,7 +173,7 @@ final _j5 = _state(
 Design _design(String id, String name, int w, int h) => Design(
   id: id,
   name: name,
-  oracleId: 'O-2ed162',
+  identity: 'O-2ed162',
   cardName: 'Lightning Bolt',
   createdAt: DateTime(2026, 12, 9),
   frontPath: '$_imgDir/2ed_162.jpg',
@@ -239,7 +239,7 @@ final _m5 = _state(
                 qty: c.qty,
                 dfc: false,
                 thumbnailUrl: c.thumbnailUrl,
-                oracleId: c.oracleId,
+                identity: c.identity,
                 missingDesign: 'Bolt alter',
               )
             : c,

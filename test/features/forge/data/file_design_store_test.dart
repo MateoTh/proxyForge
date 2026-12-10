@@ -43,7 +43,7 @@ void main() {
       final s = store();
       final d = await s.add(
         name: 'Bolt alter',
-        oracleId: 'OB',
+        identity: 'OB',
         cardName: 'Lightning Bolt',
         front: DesignSource(path: landscape, rect: rect),
       );
@@ -81,7 +81,7 @@ void main() {
       final s = store();
       final d = await s.add(
         name: 'Bolt alter',
-        oracleId: 'OB',
+        identity: 'OB',
         cardName: 'Lightning Bolt',
         front: DesignSource(path: landscape, rect: rect),
       );
@@ -93,7 +93,7 @@ void main() {
       final s = store();
       final d = await s.add(
         name: 'Bolt alter',
-        oracleId: 'OB',
+        identity: 'OB',
         cardName: 'Lightning Bolt',
         front: DesignSource(path: landscape, rect: rect),
       );

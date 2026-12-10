@@ -180,7 +180,7 @@ class _Run {
         try {
           tokens = await o.tokenResolver.resolve(
             parts,
-            excludeOracleIds: {for (final c in resolved.values) ?c.oracleId},
+            excludeIdentities: {for (final c in resolved.values) ?c.identity},
           );
         } on ScryfallError catch (e) {
           if (_cancelled) return;

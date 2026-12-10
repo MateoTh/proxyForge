@@ -94,7 +94,7 @@ void main() {
           qty: 1,
           dfc: false,
           thumbnailUrl: Uri.parse('https://c/normal/c21-263.jpg'),
-          oracleId: 'O-c21-263',
+          identity: 'O-c21-263',
           lang: CardLanguage.en,
           large: [
             CardFace(

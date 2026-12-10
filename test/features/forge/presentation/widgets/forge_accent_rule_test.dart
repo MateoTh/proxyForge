@@ -144,7 +144,7 @@ PreviewCard _card() => PreviewCard(
   qty: 1,
   dfc: false,
   thumbnailUrl: Uri.parse('https://c/normal/cmm-641.jpg'),
-  oracleId: 'O',
+  identity: 'O',
 );
 
 ImageProvider _image(Uri _) => MemoryImage(kTransparentImage);

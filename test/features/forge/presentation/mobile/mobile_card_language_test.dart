@@ -62,7 +62,7 @@ PreviewCard _swords({CardLanguage? explicit}) => PreviewCard(
   qty: 1,
   dfc: false,
   thumbnailUrl: Uri.parse('https://c/s.jpg'),
-  oracleId: 'OSW',
+  identity: 'OSW',
   lang: explicit ?? CardLanguage.fr,
   explicitLang: explicit,
   lowRes: explicit == null,

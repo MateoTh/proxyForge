@@ -66,7 +66,7 @@ class PrintingsPanel extends StatelessWidget {
   bool get _designable =>
       _splittable &&
       onImportDesign != null &&
-      preview.openCard!.oracleId != null;
+      preview.openCard!.identity != null;
 
   /// FT-098 (A2) : 344 (la maquette dit 330, où la 3ᵉ ligne sous l'image
   /// déborde) ; + 42 avec la note de langue au pied (L2).
@@ -132,7 +132,7 @@ class PrintingsPanel extends StatelessWidget {
       PrintingsLoad.loading => 'Chargement des impressions…',
       // FT-099 (M1) : « 2 designs · 4 impressions ».
       PrintingsLoad.ready => designsPrintingsMeta(
-        _designable ? preview.designsFor(card!.oracleId).length : 0,
+        _designable ? preview.designsFor(card!.identity).length : 0,
         variants?.length ?? 0,
       ),
       PrintingsLoad.failed || PrintingsLoad.idle => '',
@@ -440,7 +440,7 @@ class PrintingsPanel extends StatelessWidget {
         // FT-077 : « Importer », puis les designs de la carte (plus récent
         // d'abord), un séparateur, puis Scryfall.
         final designs = _designable
-            ? preview.designsFor(card!.oracleId)
+            ? preview.designsFor(card!.identity)
             : const <Design>[];
         final lead = <Widget>[
           if (_designable)

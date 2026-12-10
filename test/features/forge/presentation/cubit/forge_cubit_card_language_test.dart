@@ -23,7 +23,7 @@ ResolvedCard card(String key, String name, String oracle) => ResolvedCard(
   faces: [
     CardFace(side: FaceSide.front, imageUrl: Uri.parse('https://c/$key.png')),
   ],
-  oracleId: oracle,
+  identity: oracle,
   thumbnailUrl: Uri.parse('https://c/normal/$key.jpg'),
   set: key.split('-').first,
   number: key.split('-').last,

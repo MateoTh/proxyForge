@@ -66,7 +66,7 @@ DesignBinding bindDesigns(
       continue;
     }
     final design = library.byName(name);
-    if (design == null || design.oracleId != card.oracleId) {
+    if (design == null || design.identity != card.identity) {
       final m = MissingDesign(
         name: name,
         cardName: card.name,
@@ -115,7 +115,7 @@ ResolvedCard designCard(ResolvedCard card, Design design) {
           FaceSide.back => face,
         },
     ],
-    oracleId: card.oracleId,
+    identity: card.identity,
     thumbnailUrl: Uri.file(design.frontPath),
     backThumbnailUrl: back != null ? Uri.file(back) : card.backThumbnailUrl,
     set: card.set,

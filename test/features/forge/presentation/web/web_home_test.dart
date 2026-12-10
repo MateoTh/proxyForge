@@ -114,7 +114,7 @@ PreviewCard _card(String key, String name) {
     qty: 1,
     dfc: false,
     thumbnailUrl: Uri.parse('https://c/normal/$key.jpg'),
-    oracleId: 'O-$key',
+    identity: 'O-$key',
     lang: CardLanguage.en,
     large: [
       CardFace(

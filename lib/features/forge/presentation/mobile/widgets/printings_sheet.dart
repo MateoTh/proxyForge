@@ -55,7 +55,7 @@ class PrintingsSheet extends StatelessWidget {
   bool get _designable =>
       _splittable &&
       onImportDesign != null &&
-      preview.openCard!.oracleId != null;
+      preview.openCard!.identity != null;
 
   final PreviewState preview;
   final ThumbnailImage thumbnailImage;
@@ -642,7 +642,7 @@ class PrintingsSheet extends StatelessWidget {
         // FT-077 : « Importer », les designs de la carte, puis Scryfall ;
         // FT-102 : les tuiles de la bande desktop (136 × 190).
         final designs = _designable
-            ? preview.designsFor(card!.oracleId)
+            ? preview.designsFor(card!.identity)
             : const <Design>[];
         final lead = <Widget>[
           if (_designable)

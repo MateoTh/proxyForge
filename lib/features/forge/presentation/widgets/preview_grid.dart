@@ -110,10 +110,10 @@ class PreviewGrid extends StatelessWidget {
                       frameBadge: frameBadges && card.unknownFrame,
                       designCount: preview.designCount(card),
                       preferredLanguage: preview.preferredLanguage,
-                      onDropImage: onDropImage == null || card.oracleId == null
+                      onDropImage: onDropImage == null || card.identity == null
                           ? null
                           : (path) => onDropImage!(card.key, path),
-                      onTap: card.oracleId == null
+                      onTap: card.identity == null
                           ? null
                           : () => onOpen(card.key),
                       flipped: zoom?.flipped.contains(card.key) ?? false,

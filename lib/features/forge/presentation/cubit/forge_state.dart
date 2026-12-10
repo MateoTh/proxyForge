@@ -366,7 +366,7 @@ class PreviewCard extends Equatable {
     required this.dfc,
     this.thumbnailUrl,
     this.backThumbnailUrl,
-    this.oracleId,
+    this.identity,
     this.unknownFrame = false,
     CardKey? decklistKey,
     this._lineKeys,
@@ -399,7 +399,7 @@ class PreviewCard extends Equatable {
 
   /// Vignette du verso (FT-064) : le badge ⧉ de la tuile la montre.
   final Uri? backThumbnailUrl;
-  final String? oracleId;
+  final String? identity;
 
   /// Cadre non reconnu (FT-063) : upscalée en entier, badge ⓘ sous 100 %.
   final bool unknownFrame;
@@ -457,7 +457,7 @@ class PreviewCard extends Equatable {
 
   /// Identité de la carte (FT-065) : ses groupes partagent l'`oracle_id` ;
   /// sans lui, la ligne est sa propre carte.
-  String get groupId => oracleId ?? decklistKey.value;
+  String get groupId => identity ?? decklistKey.value;
 
   bool get modified => key != originalKey;
 
@@ -476,7 +476,7 @@ class PreviewCard extends Equatable {
     dfc: dfc,
     thumbnailUrl: thumbnailUrl,
     backThumbnailUrl: backThumbnailUrl,
-    oracleId: oracleId,
+    identity: identity,
     unknownFrame: unknownFrame,
     lineKeys: _lineKeys,
     design: design,
@@ -517,7 +517,7 @@ class PreviewCard extends Equatable {
     dfc: dfc,
     thumbnailUrl: thumbnailUrl,
     backThumbnailUrl: backThumbnailUrl,
-    oracleId: oracleId,
+    identity: identity,
     unknownFrame: unknownFrame,
     lineKeys: _lineKeys,
     design: design,
@@ -547,7 +547,7 @@ class PreviewCard extends Equatable {
     dfc: dfc,
     thumbnailUrl: thumbnailUrl,
     backThumbnailUrl: backThumbnailUrl,
-    oracleId: oracleId,
+    identity: identity,
     unknownFrame: unknownFrame,
     lineKeys: _lineKeys,
     design: design,
@@ -581,7 +581,7 @@ class PreviewCard extends Equatable {
     dfc: dfc,
     thumbnailUrl: thumbnailUrl,
     backThumbnailUrl: backThumbnailUrl,
-    oracleId: oracleId,
+    identity: identity,
     unknownFrame: unknownFrame,
     design: design,
     missingDesign: dropMissing ? null : missingDesign,
@@ -609,7 +609,7 @@ class PreviewCard extends Equatable {
     dfc: dfc,
     thumbnailUrl: thumbnailUrl,
     backThumbnailUrl: backThumbnailUrl,
-    oracleId: oracleId,
+    identity: identity,
     unknownFrame: unknownFrame,
     lineKeys: {...lineKeys, ...other.lineKeys},
     design: design,
@@ -642,7 +642,7 @@ class PreviewCard extends Equatable {
       final back? => Uri.file(back),
       null => printBackThumbnailUrl,
     },
-    oracleId: oracleId,
+    identity: identity,
     design: d,
     printThumbnailUrl: printThumbnailUrl,
     printBackThumbnailUrl: printBackThumbnailUrl,
@@ -682,7 +682,7 @@ class PreviewCard extends Equatable {
     dfc: dfc,
     thumbnailUrl: printThumbnailUrl,
     backThumbnailUrl: printBackThumbnailUrl,
-    oracleId: oracleId,
+    identity: identity,
     explicitLang: explicitLang,
     large: _printLarge,
     details: details,
@@ -709,7 +709,7 @@ class PreviewCard extends Equatable {
       dfc: dfc,
       thumbnailUrl: thumbnailUrl,
       backThumbnailUrl: backThumbnailUrl,
-      oracleId: oracleId,
+      identity: identity,
       unknownFrame: unknownFrame ?? this.unknownFrame,
       missingDesign: missingDesign,
       explicitLang: explicitLang,
@@ -730,7 +730,7 @@ class PreviewCard extends Equatable {
     dfc,
     thumbnailUrl,
     backThumbnailUrl,
-    oracleId,
+    identity,
     unknownFrame,
     lineKeys,
     design,
@@ -1032,8 +1032,8 @@ class PreviewState extends Equatable {
   /// [languageKey] ; mémo de session.
   final Map<String, List<Printing>> languagePrintings;
 
-  static String languageKey(String oracleId, CardLanguage language) =>
-      '$oracleId/${language.code}';
+  static String languageKey(String identity, CardLanguage language) =>
+      '$identity/${language.code}';
 
   /// Impressions × langues dont Gatherer a l'image (FT-082), clé
   /// [sharpKey] : leur « basse déf. » n'est plus montré. Mémo de session.
@@ -1145,7 +1145,7 @@ class PreviewState extends Equatable {
   /// anglaise, jeton, ou recherche pas (encore) faite.
   bool? inLanguage(ArtworkVariant v) {
     final lang = openLanguage;
-    final oracle = openCard?.oracleId;
+    final oracle = openCard?.identity;
     if (lang == null || lang == CardLanguage.en || oracle == null) return null;
     final prints = languagePrintings[languageKey(oracle, lang)];
     if (prints == null) return null;
@@ -1156,7 +1156,7 @@ class PreviewState extends Equatable {
   /// voulue (« MID 122 ») ; `null` si aucune ou pas encore cherchée.
   String? alternativeFor(PreviewCard card) {
     final lang = card.explicitLang ?? preferredLanguage;
-    final oracle = card.oracleId;
+    final oracle = card.identity;
     if (lang == CardLanguage.en || oracle == null) return null;
     final prints = languagePrintings[languageKey(oracle, lang)];
     final other = prints
@@ -1166,11 +1166,11 @@ class PreviewState extends Equatable {
   }
 
   /// Designs proposés pour une carte, du plus récent au plus ancien.
-  List<Design> designsFor(String? oracleId) => designs.forCard(oracleId);
+  List<Design> designsFor(String? identity) => designs.forCard(identity);
 
   /// Nombre de l'indicateur de grille : 0 quand le groupe porte un design.
   int designCount(PreviewCard card) =>
-      card.design == null ? designsFor(card.oracleId).length : 0;
+      card.design == null ? designsFor(card.identity).length : 0;
 
   /// Tuiles dont l'image perso manque.
   int get missingDesignCount =>
@@ -1303,7 +1303,7 @@ class PreviewState extends Equatable {
   /// Variantes de la carte ouverte, la courante marquée.
   List<ArtworkVariant>? get openVariants {
     final card = openCard;
-    final oracle = card?.oracleId;
+    final oracle = card?.identity;
     if (card == null || oracle == null) return null;
     final raw = catalogs[oracle];
     if (raw == null) return null;

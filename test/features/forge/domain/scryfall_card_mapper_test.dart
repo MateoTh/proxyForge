@@ -177,7 +177,7 @@ void main() {
       expect(card.kind, CardKind.token);
       expect(card.set, 'tafr');
       expect(card.number, '15');
-      expect(card.oracleId, '3c549374-6c37-42e0-8d88-a8555d46732d');
+      expect(card.identity, '3c549374-6c37-42e0-8d88-a8555d46732d');
       expect(card.thumbnailUrl, isNotNull);
       expect(card.faces, hasLength(1));
       expect(card.borderColor, BorderColor.black);

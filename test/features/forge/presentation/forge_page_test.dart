@@ -1176,7 +1176,7 @@ void main() {
         qty: qty,
         dfc: dfc,
         thumbnailUrl: thumb,
-        oracleId: oracle,
+        identity: oracle,
       );
     }
 
@@ -1425,7 +1425,7 @@ void main() {
           qty: qty,
           dfc: dfc,
           thumbnailUrl: thumb,
-          oracleId: 'O-$key',
+          identity: 'O-$key',
         ),
         kind: kind,
         enabled: enabled,
@@ -1456,7 +1456,7 @@ void main() {
           qty: 4,
           dfc: false,
           thumbnailUrl: thumb,
-          oracleId: 'O',
+          identity: 'O',
         ),
       ],
       tokens: tokens,
@@ -1745,7 +1745,7 @@ void main() {
       qty: 1,
       dfc: false,
       thumbnailUrl: thumb,
-      oracleId: 'O',
+      identity: 'O',
     );
     final token = PreviewToken(
       card: PreviewCard(
@@ -1757,7 +1757,7 @@ void main() {
         qty: 1,
         dfc: false,
         thumbnailUrl: thumb,
-        oracleId: 'O-t',
+        identity: 'O-t',
       ),
       kind: CardKind.token,
       enabled: true,
@@ -1873,7 +1873,7 @@ void main() {
           qty: 1,
           dfc: false,
           thumbnailUrl: Uri.parse('https://c/normal/x.jpg'),
-          oracleId: 'O',
+          identity: 'O',
         );
         ForgeState state(ForgeWarnings warnings) => _idle.copyWith(
           phase: ForgePhase.preview,
@@ -1930,7 +1930,7 @@ void main() {
         qty: qty,
         dfc: false,
         thumbnailUrl: Uri.parse('https://c/normal/$key.jpg'),
-        oracleId: 'OP',
+        identity: 'OP',
       );
     }
 
@@ -1943,7 +1943,7 @@ void main() {
       qty: 1,
       dfc: false,
       thumbnailUrl: Uri.parse('https://c/normal/sol.jpg'),
-      oracleId: 'OS',
+      identity: 'OS',
     );
     Printing printing(String set, String number) => Printing(
       set: set,

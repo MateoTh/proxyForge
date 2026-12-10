@@ -76,10 +76,10 @@ class HttpScryfallGateway
 
   @override
   Future<List<Printing>> printings(
-    String oracleId, {
+    String identity, {
     bool multilingual = true,
   }) => _searchPrintings({
-    'q': 'oracleid:$oracleId',
+    'q': 'oracleid:$identity',
     'unique': 'prints',
     'order': 'released',
     'dir': 'asc',
@@ -101,9 +101,9 @@ class HttpScryfallGateway
   }
 
   @override
-  Future<List<Printing>> printingsIn(String oracleId, CardLanguage language) =>
+  Future<List<Printing>> printingsIn(String identity, CardLanguage language) =>
       _searchPrintings({
-        'q': 'oracleid:$oracleId lang:${language.code}',
+        'q': 'oracleid:$identity lang:${language.code}',
         'unique': 'prints',
         'order': 'released',
         'dir': 'desc',

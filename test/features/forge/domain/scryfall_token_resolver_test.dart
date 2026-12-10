@@ -81,7 +81,7 @@ void main() {
       ]);
       final treasure = cards.first;
       expect(treasure.name, 'Treasure');
-      expect(treasure.oracleId, treasureOracle);
+      expect(treasure.identity, treasureOracle);
       expect(treasure.set, 'tafr');
       expect(treasure.number, '15');
       expect(treasure.thumbnailUrl, isNotNull);
@@ -93,7 +93,7 @@ void main() {
     final g = FakeGateway([all()]);
 
     final cards = await resolver(g)
-        .resolve(parts, excludeOracleIds: {treasureOracle});
+        .resolve(parts, excludeIdentities: {treasureOracle});
 
     expect(cards, hasLength(5));
     expect(cards.map((c) => c.name), isNot(contains('Treasure')));

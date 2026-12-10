@@ -90,7 +90,7 @@ List<PreviewCard> _cards() => [
       qty: qty,
       dfc: dfc,
       thumbnailUrl: Uri.parse('https://c/normal/${set}_$number.jpg'),
-      oracleId: set == 'cmm' ? 'O-nadier' : 'O-$set$number',
+      identity: set == 'cmm' ? 'O-nadier' : 'O-$set$number',
     ),
 ];
 
@@ -121,7 +121,7 @@ PreviewToken _token(String name, String set, String number, int qty) =>
         qty: qty,
         dfc: false,
         thumbnailUrl: Uri.parse('https://c/normal/${set}_$number.jpg'),
-        oracleId: 'O-$set$number',
+        identity: 'O-$set$number',
       ),
       kind: CardKind.token,
       enabled: true,

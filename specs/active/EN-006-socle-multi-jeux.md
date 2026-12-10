@@ -108,8 +108,8 @@ refactoring à iso-fonctionnalité pour Magic.
   des faces, `Printing.fromJson`, `IllustrationBox.detect`,
   `BorderColor.fromScryfall`. `LanguageLocalizer` passe derrière un port
   `CardLocalizer`.
-- [ ] **AC-4 — Identité générique.** `oracleId` devient `groupId` dans le
-  domaine et la présentation. Pour Magic, `groupId` vaut l'oracle_id. Les
+- [ ] **AC-4 — Identité générique.** `oracleId` devient `identity` dans le
+  domaine et la présentation. Pour Magic, `identity` vaut l'oracle_id. Les
   designs déjà enregistrés se rechargent sans perte : le JSON garde la clé
   `oracleId`, et un champ `game` facultatif vaut `magic` s'il est absent.
 - [ ] **AC-5 — Format porté par le jeu.** `PrintPlanner`, `CropFrame`,
@@ -148,7 +148,7 @@ refactoring à iso-fonctionnalité pour Magic.
 | 2, 8 | domaine | `domain/forge_orchestrator.dart` | dépendre de `Game` |
 | 2, 8 | présentation | `presentation/cubit/forge_cubit.dart`, `forge_state.dart` | dépendre de `Game` |
 | 3 | domaine | `domain/ports/*` (`printings_gateway`, `scan_source`, localisateur) | typer |
-| 4 | domaine / data | `models/{resolved_card,design}.dart`, `design_binding.dart`, `design_library.dart`, `data/design_codec.dart` + 10 widgets | renommer `groupId`, garder la compatibilité JSON |
+| 4 | domaine / data | `models/{resolved_card,design}.dart`, `design_binding.dart`, `design_library.dart`, `data/design_codec.dart` + 10 widgets | renommer en `identity`, garder la compatibilité JSON |
 | 5 | domaine / UI | `print_planner.dart`, `crop_frame.dart`, silhouette, ~10 widgets `63/88` | lire `game.format` |
 | 6 | domaine / UI | `models/forge_failure.dart`, `presentation/formats.dart`, `mobile_formats.dart`, `warnings_panel.dart` | générique |
 | 7 | data | `disk_image_cache.dart`, `image_cache_naming.dart`, `web_image_cache` | espace de noms |
@@ -164,7 +164,7 @@ n'est pas Magic.
 Chaque étape laisse la suite verte et fait l'objet d'un commit :
 1. `CardFormat` et `GameId`/`Game`/`MagicGame` en simple façade (AC-1).
 2. Format (AC-5).
-3. Renommage `groupId` (AC-4).
+3. Renommage en `identity` (AC-4).
 4. Ports typés et déplacement des mappers (AC-3).
 5. Erreurs (AC-6).
 6. Cache (AC-7).
@@ -188,6 +188,7 @@ Chaque étape laisse la suite verte et fait l'objet d'un commit :
 | 2026-12-10 | Images libres écartées par Matéo ; même fonctionnement que Magic pour chaque jeu ; sélecteur à l'accueil façon Cardmarket. | Cet enabler, puis FT-112. |
 | 2026-12-10 | Le socle ne contient ni Pokémon ni UI. Le sélecteur demande une maquette (design-freeze) et passe dans FT-112. | Pas de STOP design pour EN-006. |
 | 2026-12-10 | Spec validée par Matéo (« Je valide les deux »), arbitrages compris. Il a aussi donné son accord pour appeler TCGdex (`api.tcgdex.net`, `assets.tcgdex.net`) dans FT-112 ; `AGENTS.md` § Limites est mis à jour. | APPROVED |
+| 2026-12-10 | P5 : `groupId` est déjà pris (`PreviewCard.groupId`, groupes de la répartition FT-065, qui vaut l'oracle_id ou la clé de ligne). Le nouveau nom est donc `identity`, et `excludeOracleIds` devient `excludeIdentities`. Les tests ne changent que par ce renommage (paramètres nommés, matchers mocktail) ; `FakeDesignStore.add` reçoit en plus le paramètre `game`, pour suivre le port. | AC-4 |
 | 2026-12-10 | `FT-083-build-windows.md` reste dans `specs/active/`. Il n'est pas clos : il attend l'essai réel sous Windows (AC-3, Phase 2.3) et vit sur sa propre branche. Exception admise à la règle « une seule spec active » : les deux chantiers ne touchent pas les mêmes fichiers. | P0 |
 
 ## Validation finale

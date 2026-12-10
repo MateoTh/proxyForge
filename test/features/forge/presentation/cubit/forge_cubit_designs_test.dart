@@ -34,7 +34,7 @@ ResolvedCard card(String key, String name, String oracle, {bool dfc = false}) =>
             imageUrl: Uri.parse('https://c/$key-b.png'),
           ),
       ],
-      oracleId: oracle,
+      identity: oracle,
       thumbnailUrl: Uri.parse('https://c/normal/$key.jpg'),
       set: key.split('-').first,
       number: key.split('-').last,
@@ -48,7 +48,7 @@ Design design(String id, String name, {String oracle = 'OB', int day = 1}) =>
     Design(
       id: id,
       name: name,
-      oracleId: oracle,
+      identity: oracle,
       cardName: 'Lightning Bolt',
       createdAt: DateTime.utc(2026, 11, day),
       frontPath: '/designs/$id-front.png',

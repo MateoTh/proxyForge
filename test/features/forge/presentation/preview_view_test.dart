@@ -53,7 +53,7 @@ PreviewCard _card(
     qty: qty,
     dfc: dfc,
     thumbnailUrl: _thumb,
-    oracleId: oracle ?? 'O-$key',
+    identity: oracle ?? 'O-$key',
     lang: lang,
     fallback: fallback,
   );

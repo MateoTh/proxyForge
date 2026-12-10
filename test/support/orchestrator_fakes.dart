@@ -10,6 +10,7 @@ import 'package:proxyforge/features/forge/domain/models/print_plan.dart';
 import 'package:proxyforge/features/forge/domain/models/related_part.dart';
 import 'package:proxyforge/features/forge/domain/models/resolved_card.dart';
 import 'package:proxyforge/features/forge/domain/models/upscale_job.dart';
+import 'package:proxyforge/features/forge/domain/game/game_id.dart';
 import 'package:proxyforge/features/forge/domain/models/design.dart';
 import 'package:proxyforge/features/forge/domain/ports/card_resolver.dart';
 import 'package:proxyforge/features/forge/domain/ports/design_store.dart';
@@ -264,10 +265,10 @@ class FakeTokenResolver implements TokenResolver {
   @override
   Future<List<ResolvedCard>> resolve(
     List<RelatedPart> parts, {
-    Set<String> excludeOracleIds = const {},
+    Set<String> excludeIdentities = const {},
   }) async {
     received.add(List.of(parts));
-    excluded.add(Set.of(excludeOracleIds));
+    excluded.add(Set.of(excludeIdentities));
     if (error != null) throw error!;
     return tokens;
   }
@@ -310,22 +311,24 @@ class FakeDesignStore implements DesignStore {
   @override
   Future<Design> add({
     required String name,
-    required String oracleId,
+    required String identity,
     required String cardName,
     required DesignSource front,
     DesignSource? back,
+    GameId game = GameId.magic,
   }) async {
     if (error != null) throw error!;
     final id = 'd${++_next + designs.length}';
     final design = Design(
       id: id,
       name: name,
-      oracleId: oracleId,
+      identity: identity,
       cardName: cardName,
       createdAt: DateTime.utc(2026, 11, _next + designs.length),
       frontPath: '/designs/$id-front.png',
       backPath: back == null ? null : '/designs/$id-back.png',
       size: ImageSize(front.rect.width, front.rect.height),
+      game: game,
     );
     written.add((front.path, front.rect));
     if (back != null) written.add((back.path, back.rect));

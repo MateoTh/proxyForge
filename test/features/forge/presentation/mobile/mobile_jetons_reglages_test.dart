@@ -68,7 +68,7 @@ PreviewCard _card(
   qty: qty,
   dfc: false,
   thumbnailUrl: _thumb,
-  oracleId: 'o-${key.value}',
+  identity: 'o-${key.value}',
 );
 
 final _treasure = PreviewToken(

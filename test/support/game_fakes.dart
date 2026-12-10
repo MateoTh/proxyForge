@@ -48,7 +48,7 @@ class NoPrintings implements PrintingsGateway {
 
   @override
   Future<List<Printing>> printings(
-    String groupId, {
+    String identity, {
     bool multilingual = true,
   }) async => const [];
 
@@ -58,7 +58,7 @@ class NoPrintings implements PrintingsGateway {
 
   @override
   Future<List<Printing>> printingsIn(
-    String groupId,
+    String identity,
     CardLanguage language,
   ) async => const [];
 }

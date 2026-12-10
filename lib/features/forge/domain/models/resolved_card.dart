@@ -14,7 +14,7 @@ class ResolvedCard extends Equatable {
     required this.key,
     required this.name,
     required this.faces,
-    this.oracleId,
+    this.identity,
     this.thumbnailUrl,
     this.backThumbnailUrl,
     this.set,
@@ -35,7 +35,7 @@ class ResolvedCard extends Equatable {
 
   /// `oracle_id` Scryfall : identifie la carte à travers toutes ses
   /// impressions (FT-008). `null` si absent de la réponse.
-  final String? oracleId;
+  final String? identity;
 
   /// Vignette `normal` (488×680) — racine ou première face (FT-009).
   final Uri? thumbnailUrl;
@@ -96,7 +96,7 @@ class ResolvedCard extends Equatable {
           _ => f,
         },
     ],
-    oracleId: oracleId,
+    identity: identity,
     thumbnailUrl: thumbnailUrl,
     backThumbnailUrl: backThumbnailUrl,
     set: set,
@@ -115,7 +115,7 @@ class ResolvedCard extends Equatable {
     key,
     name,
     faces,
-    oracleId,
+    identity,
     thumbnailUrl,
     backThumbnailUrl,
     set,

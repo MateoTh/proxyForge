@@ -87,7 +87,7 @@ List<PreviewCard> _cards() => [
       qty: qty,
       dfc: dfc,
       thumbnailUrl: Uri.parse('https://c/normal/${set}_$number.jpg'),
-      oracleId: set == 'cmm' ? 'O-nadier' : 'O-$set$number',
+      identity: set == 'cmm' ? 'O-nadier' : 'O-$set$number',
     ),
 ];
 
@@ -143,7 +143,7 @@ final _p2 = _state(
             qty: 2,
             dfc: false,
             thumbnailUrl: c.thumbnailUrl,
-            oracleId: 'O-bolt',
+            identity: 'O-bolt',
           ),
           PreviewCard(
             key: const CardKey('sta-42'),
@@ -154,7 +154,7 @@ final _p2 = _state(
             qty: 2,
             dfc: false,
             thumbnailUrl: Uri.parse('https://c/normal/sta_42.jpg'),
-            oracleId: 'O-bolt',
+            identity: 'O-bolt',
           ),
         ] else
           c,

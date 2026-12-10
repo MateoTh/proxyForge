@@ -37,7 +37,7 @@ final _tolvada = PreviewCard(
   dfc: true,
   thumbnailUrl: Uri.parse('https://c/normal/front/mom-241.jpg'),
   backThumbnailUrl: Uri.parse('https://c/normal/back/mom-241.jpg'),
-  oracleId: 'OT',
+  identity: 'OT',
   large: [_front, _back],
   details: _details,
 );
@@ -45,7 +45,7 @@ final _tolvada = PreviewCard(
 final _design = Design(
   id: 'd1',
   name: 'Mon Tolvada',
-  oracleId: 'OT',
+  identity: 'OT',
   cardName: 'Invasion of Tolvada',
   createdAt: DateTime(2026, 12, 7),
   frontPath: '/designs/d1-front.png',
@@ -104,7 +104,7 @@ void main() {
       final d = Design(
         id: 'd2',
         name: 'Mon Tolvada RV',
-        oracleId: 'OT',
+        identity: 'OT',
         cardName: 'Invasion of Tolvada',
         createdAt: DateTime(2026, 12, 7),
         frontPath: '/designs/d2-front.png',

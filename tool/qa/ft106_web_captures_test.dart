@@ -168,7 +168,7 @@ PreviewCard _card(String file, String name, {int qty = 1, bool dfc = false}) {
     qty: qty,
     dfc: dfc,
     thumbnailUrl: Uri.parse('https://c/normal/$file.jpg'),
-    oracleId: 'O-$file',
+    identity: 'O-$file',
     lang: CardLanguage.en,
   );
 }

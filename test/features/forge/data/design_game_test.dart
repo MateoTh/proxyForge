@@ -9,7 +9,7 @@ import 'package:proxyforge/features/forge/domain/game/game_id.dart';
 import 'package:proxyforge/features/forge/domain/models/design.dart';
 import 'package:proxyforge/features/forge/domain/ports/design_store.dart';
 
-/// EN-006 AC-4 : `oracleId` devient `groupId`, les designs enregistrés avant
+/// EN-006 AC-4 : `oracleId` devient `identity`, les designs enregistrés avant
 /// EN-006 se rechargent, et chaque design sait à quel jeu il appartient.
 void main() {
   late Directory root;
@@ -55,7 +55,7 @@ void main() {
         }),
       );
       final [design] = await store().load();
-      expect(design.groupId, 'OB');
+      expect(design.identity, 'OB');
       expect(design.game, GameId.magic);
     },
   );
@@ -69,7 +69,7 @@ void main() {
       final s = store();
       final d = await s.add(
         name: 'Pika alter',
-        groupId: 'pikachu|60|thunder',
+        identity: 'pikachu|60|thunder',
         cardName: 'Pikachu',
         game: GameId.pokemon,
         front: DesignSource(
