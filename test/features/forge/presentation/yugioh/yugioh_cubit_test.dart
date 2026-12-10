@@ -98,6 +98,59 @@ void main() {
     });
   });
 
+  group('FT-118 AC-5 choosing another artwork at the preview', () {
+    Future<ForgeCubit> previewing(String text) async {
+      final c = await cubit();
+      c.pasteText(text);
+      await c.openPreview();
+      return c;
+    }
+
+    test('a name gains the passcode of the artwork, and reads back', () async {
+      final c = await previewing('3 Dark Magician');
+      final card = c.state.preview!.cards.single;
+      expect(card.name, 'Dark Magician');
+      await c.openCard(card.key);
+      final variants = c.state.preview!.openVariants!;
+      expect(variants, hasLength(9));
+      expect(variants.first.isCurrent, isTrue);
+      c.selectVariant(variants.firstWhere((v) => v.number == '46986415'));
+      expect(c.state.input.text, '3 Dark Magician 46986415');
+      final e = parser.parseLine(c.state.input.text!)!;
+      expect((e.setCode, e.number), ('ygo', '46986415'));
+      expect(
+        c.state.preview!.cards.single.thumbnailUrl.toString(),
+        endsWith('/cards_small/46986415.jpg'),
+      );
+      // Un second choix réécrit la même ligne.
+      c.selectVariant(variants.firstWhere((v) => v.number == '36996508'));
+      expect(c.state.input.text, '3 Dark Magician 36996508');
+    });
+
+    test('a passcode line has its passcode replaced', () async {
+      final c = await previewing('Main Deck\n3 46986414\n');
+      await c.openCard(c.state.preview!.cards.single.key);
+      c.selectVariant(
+        c.state.preview!.openVariants!.firstWhere(
+          (v) => v.number == '46986415',
+        ),
+      );
+      expect(c.state.input.text, 'Main Deck\n3 46986415\n');
+    });
+
+    test(
+      'no tokens, no language strip, a single artwork offers no other',
+      () async {
+        final c = await previewing('1 Accesscode Talker');
+        final p = c.state.preview!;
+        expect(p.tokens, isEmpty);
+        expect(p.tokensLoading, isFalse);
+        await c.openCard(p.cards.single.key);
+        expect(c.state.preview!.openVariants, hasLength(1));
+      },
+    );
+  });
+
   group('FT-118 AC-2 .ydk files', () {
     test('the base name loses .ydk like .txt', () {
       expect(

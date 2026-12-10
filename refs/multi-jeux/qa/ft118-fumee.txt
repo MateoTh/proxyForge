@@ -15,3 +15,20 @@ Noms français : [Ash Blossom & Joyous Spring (14558127), Dark Magician (4698641
 Images : 3 demandées, requêtes : 3 (635 ms)
 Redemandées deux fois (même magasin, puis relance) : 0 requête
 Total : 11 requêtes (API 8, images 3) ; hôtes : [db.ygoprodeck.com, images.ygoprodeck.com]
+
+FT-118, fumée Yugipedia (web), 2026-12-10T19:54:35.150102
+Deck d'exemple (noms) : 8 résolues, introuvables : [], requêtes API : 1 (397 ms)
+.ydk (passcodes) : 41 résolues, introuvables : [], requêtes API : 1 (977 ms)
+Basse définition (moins de 600 px de large) : 34 sur 41
+  Elfnote Lucina → ElfnoteLucina-MAMS-EN-UR-1E.png  (basse définition)
+  Elfnote Regina → ElfnoteRegina-BLZD-EN-ScR-1E.png  (basse définition)
+  Elfnote Fortuna → ElfnoteFortuna-BPRO-EN-SR-1E.png  (basse définition)
+  Elfnote Power Patron → ElfnotePowerPatron-BPRO-EN-SR-1E.png  (basse définition)
+  Medius the Pure → MediusthePure-MAMO-EN-UR-1E.png
+  Theorealized Medius → TheorealizedMedius-BETB-EN-ScR-1E.png  (basse définition)
+Artworks d'Ash Blossom : [art:480286.0 basse définition, art:480286.2 basse définition, art:480286.3] (2385 ms)
+« 1 Ash Blossom & Joyous Spring art:3 » → art:480286.3, AshBlossomJoyousSpring-RA05-EN-UR-1E.png
+  AshBlossomJoyousSpring-LAVD-EN-C-1E.png → 469 × 694 px, 594 Ko
+  AshBlossomJoyousSpring-RA05-EN-UR-1E.png → 687 × 1000 px, 1295 Ko
+Images : 2 demandées deux fois, requêtes : 2 (2152 ms)
+Total : 6 requêtes (API 4, images 2) en 5 s ; hôtes : [yugipedia.com, img.yugipedia.com]

@@ -50,9 +50,23 @@ class FixtureYgoprodeck implements YugiohGateway {
     requests.add('id=${passcodes.join(',')}');
     if (error case final e?) throw e;
     final wanted = passcodes.map(YugiohDeckParser.normalizePasscode).toSet();
-    return [
+    final captured = [
       for (final c in _byId)
-        if (wanted.contains(c.passcode)) c,
+        if (wanted.remove(c.passcode)) c,
+    ];
+    // Un passcode qui n'a pas sa capture `?id=` : comme l'API, la carte
+    // réduite à l'artwork demandé.
+    return [
+      ...captured,
+      for (final c in _byName)
+        for (final a in c.artworks)
+          if (wanted.remove(a.passcode))
+            YugiohCard(
+              passcode: a.passcode,
+              name: c.name,
+              type: c.type,
+              artworks: [a],
+            ),
     ];
   }
 
