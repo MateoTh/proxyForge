@@ -1,7 +1,7 @@
 ---
 id: FT-114
 title: "Choisir son jeu à l'accueil — sélecteur Magic / Pokémon, accent et textes par jeu, decklist d'un autre jeu, dos officiel Pokémon"
-status: approved
+status: done
 priority: high
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-112"
 created: 2026-12-10
 updated: 2026-12-10
 started: 2026-12-10
-completed:
+completed: 2026-12-10
 sdd_pipeline: proxyforge-sdd
-phase: P6
+phase: P7
 ---
 
 # FT-114 : Choisir son jeu à l'accueil
@@ -172,36 +172,36 @@ jeux. Changez de jeu ici, quand vous voulez. », avec le bouton « Compris ».
 
 ## Critères d'acceptation
 
-- [ ] **AC-1 — Bascule.** Le Cubit tient le `GameCatalog` et le jeu courant.
+- [x] **AC-1 — Bascule.** Le Cubit tient le `GameCatalog` et le jeu courant.
   `selectGame(GameId)` change le parser, la source, le format, les jetons et
   les langues, et le pipeline forge avec le jeu courant (`ForgeRequest.game`).
   `--dart-define=PROXYFORGE_GAME` et `startGame()` sont retirés.
-- [ ] **AC-2 — Persistance.** Le jeu choisi et la bulle vue sont gardés dans
+- [x] **AC-2 — Persistance.** Le jeu choisi et la bulle vue sont gardés dans
   `ForgeSettings` et relus au lancement (desktop, mobile et web). Des
   réglages sans ces champs donnent Magic et la bulle non vue.
-- [ ] **AC-3 — Sélecteur (A1–A5).** Le titre est en trois lignes, le
+- [x] **AC-3 — Sélecteur (A1–A5).** Le titre est en trois lignes, le
   sélecteur suit le contrat ci-dessus, et le clavier comme la sémantique
   fonctionnent. Desktop, web large et étroit, mobile.
-- [ ] **AC-4 — Accent par jeu.** `ForgeColors` prend l'accent du jeu courant
+- [x] **AC-4 — Accent par jeu.** `ForgeColors` prend l'accent du jeu courant
   (tableau ci-dessus, clair et sombre) : bouton principal, progression,
   contour de la carte ouverte ou en cours, fin du titre, traits de l'accueil.
   Le logo et les couleurs d'état ne changent pas.
-- [ ] **AC-5 — Textes par jeu.** Tout le tableau « Ce qui change avec le
+- [x] **AC-5 — Textes par jeu.** Tout le tableau « Ce qui change avec le
   jeu », hors dos et exemples. Aucun « Scryfall » ni « Magic » en dur ne
   reste dans un texte affiché en Pokémon (garde de test).
-- [ ] **AC-6 — Exemples.** « Essayer avec un exemple » charge le deck du jeu
+- [x] **AC-6 — Exemples.** « Essayer avec un exemple » charge le deck du jeu
   courant, et la planche d'exemple de l'accueil montre ses cartes.
-- [ ] **AC-7 — Decklist d'un autre jeu (K5, K6).** Une détection pure
+- [x] **AC-7 — Decklist d'un autre jeu (K5, K6).** Une détection pure
   (domaine) compte, pour chaque jeu du catalogue, les lignes reconnues avec
   extension et numéro. Elle donne l'avertissement de K5 ou la suggestion de
   K6. Les boutons sont désactivés dans le cas de K5.
-- [ ] **AC-8 — Ce que Pokémon n'a pas.** En Pokémon, ni section Jetons dans
+- [x] **AC-8 — Ce que Pokémon n'a pas.** En Pokémon, ni section Jetons dans
   l'Aperçu ni compteur de jetons dans le résumé. L'entrée « Jetons
   thermiques » de l'Accueil mobile ne change pas (E1).
-- [ ] **AC-9 — Dos officiel par jeu.** Le préréglage « Classique » des
+- [x] **AC-9 — Dos officiel par jeu.** Le préréglage « Classique » des
   Réglages devient « Officiel ». C'est le dos du jeu courant : Magic en
   Magic, Pokémon (asset embarqué) en Pokémon.
-- [ ] **AC-10 — Premier lancement (K14, K15).** La bulle s'affiche une seule
+- [x] **AC-10 — Premier lancement (K14, K15).** La bulle s'affiche une seule
   fois, et « Compris » la ferme pour de bon.
 
 ## Spécification technique (esquisse, détaillée en P4)
@@ -247,14 +247,14 @@ jeux. Changez de jeu ici, quand vous voulez. », avec le bouton « Compris ».
 - [x] `flutter analyze` : rien de nouveau hors dépréciations de `material.dart`.
 - [x] `flutter test` : 1952 verts ; seul `process_upscale_runner_test AC-7 Kill` échoue, comme sur main.
 - [x] `flutter build web`.
-- [ ] Essai de Matéo : changer de jeu sur desktop, web et mobile ; vérifier
+- [x] Essai de Matéo : changer de jeu sur desktop, web et mobile ; vérifier
   l'accent, les textes, la decklist d'un autre jeu et le premier lancement.
 
 ### Verdicts QA
 
 | Date | Verdict | Notes |
 |------|---------|-------|
-| | | |
+| 2026-12-10 | **GO** | Essai de Matéo sur macOS (app lancée depuis le worktree), une seule QA pour les deux lots. |
 
 ## Hors scope
 
