@@ -12,6 +12,9 @@ abstract final class MobileKeys {
   static const decklistField = Key('mobile.decklistField');
   static const pasteButton = Key('mobile.paste');
   static const clearButton = Key('mobile.clear');
+
+  /// FT-108 : lignes non reconnues sous la carte (app).
+  static const unrecognizedLine = Key('mobile.unrecognizedLine');
   static const settingsChips = Key('mobile.settingsChips');
   static const runGrid = Key('mobile.runGrid');
   static const forgeButton = Key('mobile.forge');

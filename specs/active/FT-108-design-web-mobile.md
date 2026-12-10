@@ -11,7 +11,7 @@ created: 2026-12-10
 updated: 2026-12-10
 started: 2026-12-10
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P3
 ---
 
 # FT-108 — Design web sur l'app mobile : écran decklist
@@ -174,7 +174,22 @@ Desktop », « Impression en 745 × 1040 ».
 
 ## Preuve du rouge (P3)
 
-À remplir.
+`test/features/forge/presentation/mobile/mobile_decklist_w8_test.dart`
+(15 tests ; clé `MobileKeys.unrecognizedLine` ajoutée pour compiler).
+Échouent avant le code :
+- AC-1 (sombre et clair) : pas de titre W8 dans l'app ;
+- AC-2 « Choisir un fichier… » : pas de lien dans l'app ;
+- AC-3 compte et ligne non reconnue ;
+- AC-4 Erreur ;
+- AC-5 vide, collée, erreur (pas de mention à faire défiler).
+
+Passent déjà (comportements gardés) :
+- Coller et presse-papiers vide ;
+- Effacer ;
+- boutons inactifs sans carte reconnue ;
+- le web étroit (AC-6).
+
+`pickFile` est déjà branché sur mobile (`MobileForgePage`).
 
 ## Journal de pivot
 
