@@ -1,0 +1,17 @@
+FT-118, fumée YGOPRODeck, 2026-12-10T19:45:30.054664
+.ydk : 71 cartes, 41 distinctes, non reconnues : 0
+Résolues : 41, introuvables : [], requêtes API : 1 (402 ms)
+  3 13597785 → Elfnote Lucina (https://images.ygoprodeck.com/images/cards/13597785.jpg)
+  2 56651978 → Elfnote Regina (https://images.ygoprodeck.com/images/cards/56651978.jpg)
+  1 85976588 → Elfnote Fortuna (https://images.ygoprodeck.com/images/cards/85976588.jpg)
+  2 12375297 → Elfnote Power Patron (https://images.ygoprodeck.com/images/cards/12375297.jpg)
+  2 97556336 → Medius the Pure (https://images.ygoprodeck.com/images/cards/97556336.jpg)
+Liste texte : 41 résolues, introuvables : [], identités hors du .ydk : {}, requêtes API : 3
+« 3 46986415 » → Dark Magician, artwork 46986415 ; artworks : [46986414, 46986415, 46986416, 46986417, 46986418, 46986419, 36996508, 46986420, 46986421] (299 ms)
+Noms français : [Ash Blossom & Joyous Spring (14558127), Dark Magician (46986414)], introuvables : []
+  https://images.ygoprodeck.com/images/cards/13597785.jpg → 813 × 1185 px, 193 Ko
+  https://images.ygoprodeck.com/images/cards/46986415.jpg → 813 × 1185 px, 145 Ko
+  https://images.ygoprodeck.com/images/cards_small/13597785.jpg → 268 × 391 px, 29 Ko
+Images : 3 demandées, requêtes : 3 (635 ms)
+Redemandées deux fois (même magasin, puis relance) : 0 requête
+Total : 11 requêtes (API 8, images 3) ; hôtes : [db.ygoprodeck.com, images.ygoprodeck.com]
