@@ -1,7 +1,7 @@
 ---
 id: FT-115
 title: "Desktop Windows : recherche de mise à jour"
-status: draft
+status: approved
 priority: high
 assigned_to: "Matéo"
 assigned_agent: "Claude"
@@ -12,7 +12,7 @@ updated: 2026-12-10
 started: 2026-12-10
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P3
 ---
 
 # FT-115 — Desktop Windows : recherche de mise à jour
@@ -351,7 +351,7 @@ Feature: Bandeau de mise à jour
 | 10 | Tout | — | — | — | Capture `refs/recherche-maj/qa/` |
 | 11 | — | — | — | — | Sorties collées |
 
-## Arbitrages de l'agent (à valider avec la spec)
+## Arbitrages de l'agent (validés par Matéo le 2026-12-10, « Oui, valide »)
 
 1. **Bandeau posé dans `home`**, pas dans `MaterialApp.builder` : une seule
    ligne changée dans `main.dart`, `app.dart` (partagé avec le web et le
