@@ -38,6 +38,21 @@ même domaine, même pipeline, **sans upscale**, PDF seul, maquette
    détection d'Upscayl (l'application) reste **supprimée** (FT-033). Ne pas
    les rouvrir.
 
+## Suivi — coffre Obsidian (hors dépôt)
+
+Le suivi des sujets (décisions, attentes, prochaines actions) vit dans le
+coffre `~/Documents/second-cerveau-proxyforge/`, jamais commité.
+
+- **Au début** : lire `Reprise.md` du coffre, puis la fiche du sujet dans
+  `sujets/` s'il y en a une.
+- **À la fin** d'un travail qui change l'état d'un sujet (décision, spec
+  close, fusion, push, version publiée, essai fait, blocage) : mettre à jour
+  la fiche, sa carte dans `Tableau.md`, sa ligne dans `README.md` et la
+  section « En cours » de `Reprise.md`.
+- Retouches ciblées seulement, rien d'inventé (« inconnu »), pas de nouvelle
+  fiche sans accord (carte en « À trier »), `clos` sur décision de Matéo.
+- Coffre absent sur la machine : continuer sans, et le signaler.
+
 ## Commandes rapides
 
 ```bash
