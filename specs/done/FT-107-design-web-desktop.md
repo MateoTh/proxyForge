@@ -1,7 +1,7 @@
 ---
 id: FT-107
 title: "Design web sur desktop : accueil, forge et résultat"
-status: in_progress
+status: done
 priority: high
 assigned_to: "Matéo"
 assigned_agent: "Claude"
@@ -10,8 +10,8 @@ evolves: "FT-039, FT-092, FT-096, FT-097, FT-105, FT-106"
 created: 2026-12-10
 updated: 2026-12-10
 started: 2026-12-10
+completed: 2026-12-10
 sdd_pipeline: proxyforge-sdd
-phase: P6
 ---
 
 # FT-107 — Design web sur desktop : accueil, forge et résultat
@@ -230,7 +230,7 @@ Les captures desktop comparées aux plans W1 à W6. Écarts tolérés :
 - l'échelle dans le pied de la carte ;
 - les notices et le contenu propres au desktop (règle 2).
 
-## Arbitrages de l'agent (à valider par Matéo)
+## Arbitrages de l'agent (validés par Matéo le 2026-12-10, « tu peux clôturer le style pour le desktop »)
 
 1. **Notices desktop** (lignes non reconnues, moteur indisponible) sous la
    carte, à la place de la ligne d'étapes. La maquette web n'en dessine pas.
