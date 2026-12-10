@@ -1,0 +1,2728 @@
+[
+ {
+  "id": "001-012",
+  "name": "Mickey Mouse",
+  "setId": "001",
+  "title": "True Friend",
+  "cost": 3,
+  "type": "character",
+  "number": "12",
+  "colors": [
+   "amber"
+  ],
+  "illustrator": "Dave Beauchene",
+  "lore": 2,
+  "strength": 3,
+  "willpower": 3,
+  "ink": true,
+  "characteristics": [
+   "storyborn",
+   "hero"
+  ],
+  "variants": [
+   "base",
+   "foil"
+  ],
+  "rarity": "uncommon",
+  "language": "en",
+  "path": "/cards/mickey-mouse/true-friend",
+  "franchise": "Mickey & Friends",
+  "ordinal": 12,
+  "formats": [
+   1,
+   2
+  ],
+  "versionId": 457
+ },
+ {
+  "id": "001-041",
+  "name": "Elsa",
+  "setId": "001",
+  "title": "Snow Queen",
+  "cost": 3,
+  "type": "character",
+  "number": "41",
+  "colors": [
+   "amethyst"
+  ],
+  "illustrator": "Nicholas Kole",
+  "lore": 1,
+  "strength": 2,
+  "willpower": 3,
+  "ink": true,
+  "characteristics": [
+   "dreamborn",
+   "hero",
+   "queen",
+   "sorcerer"
+  ],
+  "abilities": [
+   {
+    "name": "Freeze",
+    "exert": true,
+    "description": "{exert} - Exert chosen opposing character."
+   }
+  ],
+  "variants": [
+   "base",
+   "foil"
+  ],
+  "rarity": "uncommon",
+  "language": "en",
+  "path": "/cards/elsa/snow-queen",
+  "franchise": "Frozen",
+  "ordinal": 41,
+  "formats": [
+   1,
+   2
+  ],
+  "versionId": 5
+ },
+ {
+  "id": "001-042",
+  "name": "Elsa",
+  "setId": "001",
+  "title": "Spirit of Winter",
+  "cost": 8,
+  "type": "character",
+  "number": "42",
+  "colors": [
+   "amethyst"
+  ],
+  "illustrator": "Matthew Robert Davies",
+  "keywords": {
+   "shift": 6
+  },
+  "lore": 3,
+  "strength": 4,
+  "willpower": 6,
+  "ink": false,
+  "characteristics": [
+   "floodborn",
+   "hero",
+   "queen",
+   "sorcerer"
+  ],
+  "abilities": [
+   {
+    "name": "Deep Freeze",
+    "description": "When you play this character, exert up to 2 chosen characters. They can't ready at the start of their next turn."
+   }
+  ],
+  "variants": [
+   "base",
+   "foil"
+  ],
+  "rarity": "legendary",
+  "language": "en",
+  "path": "/cards/elsa/spirit-of-winter",
+  "franchise": "Frozen",
+  "ordinal": 42,
+  "formats": [
+   1,
+   2
+  ],
+  "versionId": 620
+ },
+ {
+  "id": "001-147",
+  "name": "Hades",
+  "setId": "001",
+  "title": "Infernal Schemer",
+  "cost": 7,
+  "type": "character",
+  "number": "147",
+  "colors": [
+   "sapphire"
+  ],
+  "illustrator": "Matthew Robert Davies",
+  "lore": 2,
+  "strength": 3,
+  "willpower": 6,
+  "ink": false,
+  "characteristics": [
+   "dreamborn",
+   "villain",
+   "deity"
+  ],
+  "abilities": [
+   {
+    "name": "Is There a Downside to This?",
+    "description": "When you play this character, you may put chosen opposing character into their player's inkwell facedown."
+   }
+  ],
+  "variants": [
+   "base",
+   "foil"
+  ],
+  "rarity": "legendary",
+  "language": "en",
+  "path": "/cards/hades/infernal-schemer",
+  "franchise": "Hercules",
+  "ordinal": 147,
+  "formats": [
+   1,
+   2
+  ],
+  "versionId": 718
+ },
+ {
+  "id": "001-163",
+  "name": "Let It Go",
+  "setId": "001",
+  "cost": 5,
+  "type": "song",
+  "number": "163",
+  "colors": [
+   "sapphire"
+  ],
+  "illustrator": "Milica Celikovic",
+  "ink": true,
+  "characteristics": [
+   "action",
+   "song"
+  ],
+  "abilities": [
+   {
+    "description": "Put chosen character into their player's inkwell facedown and exerted."
+   }
+  ],
+  "variants": [
+   "base",
+   "foil"
+  ],
+  "rarity": "rare",
+  "language": "en",
+  "path": "/cards/let-it-go",
+  "franchise": "Frozen",
+  "ordinal": 163,
+  "formats": [
+   1,
+   2
+  ],
+  "versionId": 734
+ },
+ {
+  "id": "001-193",
+  "name": "Tinker Bell",
+  "setId": "001",
+  "title": "Giant Fairy",
+  "cost": 6,
+  "type": "character",
+  "number": "193",
+  "colors": [
+   "steel"
+  ],
+  "illustrator": "Cookie",
+  "keywords": {
+   "shift": 4
+  },
+  "lore": 2,
+  "strength": 4,
+  "willpower": 5,
+  "ink": true,
+  "characteristics": [
+   "floodborn",
+   "ally",
+   "fairy"
+  ],
+  "abilities": [
+   {
+    "name": "Rock the Boat",
+    "description": "When you play this character, deal 1 damage to each opposing character."
+   },
+   {
+    "name": "Puny Pirate!",
+    "description": "During your turn, whenever this character banishes another character in a challenge, you may deal 2 damage to chosen opposing character."
+   }
+  ],
+  "variants": [
+   "base",
+   "foil"
+  ],
+  "rarity": "super rare",
+  "language": "en",
+  "path": "/cards/tinker-bell/giant-fairy",
+  "franchise": "Peter Pan",
+  "ordinal": 193,
+  "formats": [
+   1,
+   2
+  ],
+  "versionId": 754
+ },
+ {
+  "id": "001-198",
+  "name": "Grab Your Sword",
+  "setId": "001",
+  "cost": 5,
+  "type": "song",
+  "number": "198",
+  "colors": [
+   "steel"
+  ],
+  "illustrator": "Peter Brockhammer",
+  "ink": false,
+  "characteristics": [
+   "action",
+   "song"
+  ],
+  "abilities": [
+   {
+    "description": "Deal 2 damage to each opposing character."
+   }
+  ],
+  "variants": [
+   "base",
+   "foil"
+  ],
+  "rarity": "rare",
+  "language": "en",
+  "path": "/cards/grab-your-sword",
+  "franchise": "Beauty and the Beast",
+  "ordinal": 198,
+  "formats": [
+   1
+  ],
+  "versionId": 311
+ },
+ {
+  "id": "001-207",
+  "name": "Elsa",
+  "setId": "001",
+  "title": "Spirit of Winter",
+  "cost": 8,
+  "type": "character",
+  "number": "207",
+  "colors": [
+   "amethyst"
+  ],
+  "illustrator": "Matthew Robert Davies",
+  "keywords": {
+   "shift": 6
+  },
+  "lore": 3,
+  "strength": 4,
+  "willpower": 6,
+  "ink": false,
+  "characteristics": [
+   "floodborn",
+   "hero",
+   "queen",
+   "sorcerer"
+  ],
+  "abilities": [
+   {
+    "name": "Deep Freeze",
+    "description": "When you play this character, exert up to 2 chosen characters. They can't ready at the start of their next turn."
+   }
+  ],
+  "variants": [
+   "foil"
+  ],
+  "rarity": "enchanted",
+  "language": "en",
+  "path": "/cards/elsa/spirit-of-winter",
+  "franchise": "Frozen",
+  "ordinal": 207,
+  "formats": [
+   1,
+   2
+  ],
+  "versionId": 620
+ },
+ {
+  "id": "001-216",
+  "name": "Tinker Bell",
+  "setId": "001",
+  "title": "Giant Fairy",
+  "cost": 6,
+  "type": "character",
+  "number": "216",
+  "colors": [
+   "steel"
+  ],
+  "illustrator": "Cookie",
+  "keywords": {
+   "shift": 4
+  },
+  "lore": 2,
+  "strength": 4,
+  "willpower": 5,
+  "ink": true,
+  "characteristics": [
+   "floodborn",
+   "ally",
+   "fairy"
+  ],
+  "abilities": [
+   {
+    "name": "Rock the Boat",
+    "description": "When you play this character, deal 1 damage to each opposing character."
+   },
+   {
+    "name": "Puny Pirate!",
+    "description": "During your turn, whenever this character banishes another character in a challenge, you may deal 2 damage to chosen opposing character."
+   }
+  ],
+  "variants": [
+   "foil"
+  ],
+  "rarity": "enchanted",
+  "language": "en",
+  "path": "/cards/tinker-bell/giant-fairy",
+  "franchise": "Peter Pan",
+  "ordinal": 216,
+  "formats": [
+   1,
+   2
+  ],
+  "versionId": 754
+ },
+ {
+  "id": "C1-002",
+  "name": "Let It Go",
+  "setId": "001",
+  "cost": 5,
+  "type": "song",
+  "number": "2/C1",
+  "colors": [
+   "sapphire"
+  ],
+  "illustrator": "Milica Celikovic",
+  "ink": true,
+  "characteristics": [
+   "action",
+   "song"
+  ],
+  "abilities": [
+   {
+    "description": "(A character with cost 5 or more can {exert} to sing this song for free.) Put chosen character into their player's inkwell facedown and exerted."
+   }
+  ],
+  "variants": [
+   "foil"
+  ],
+  "rarity": "promo",
+  "language": "en",
+  "path": "/cards/let-it-go",
+  "franchise": "Frozen",
+  "ordinal": 218,
+  "formats": [
+   1,
+   2
+  ],
+  "versionId": 734
+ },
+ {
+  "id": "C2/3f29cd915f9279219ee7fbe401ed5e6cded2307f",
+  "name": "Let It Go",
+  "setId": "001",
+  "cost": 5,
+  "type": "song",
+  "number": "10/C2",
+  "colors": [
+   "sapphire"
+  ],
+  "illustrator": "Milica Celikovic",
+  "ink": true,
+  "characteristics": [
+   "song",
+   "action"
+  ],
+  "abilities": [
+   {
+    "description": "(A character with cost 5 or more can {E} to sing this song for free.)\nPut chosen character into their player's inkwell facedown and exerted."
+   }
+  ],
+  "variants": [
+   "base"
+  ],
+  "rarity": "promo",
+  "language": "en",
+  "path": "/cards/let-it-go",
+  "franchise": "Frozen",
+  "ordinal": 223,
+  "formats": [
+   1,
+   2
+  ],
+  "versionId": 734
+ },
+ {
+  "id": "001-P1-003",
+  "name": "Elsa",
+  "setId": "001",
+  "title": "Snow Queen",
+  "cost": 3,
+  "type": "character",
+  "number": "3/P1",
+  "colors": [
+   "amethyst"
+  ],
+  "illustrator": "Nicholas Kole",
+  "lore": 1,
+  "strength": 2,
+  "willpower": 3,
+  "ink": true,
+  "characteristics": [
+   "dreamborn",
+   "hero",
+   "queen",
+   "sorcerer"
+  ],
+  "abilities": [
+   {
+    "name": "Freeze",
+    "exert": true,
+    "description": "{exert} - Exert chosen opposing character."
+   }
+  ],
+  "variants": [
+   "foil"
+  ],
+  "rarity": "promo",
+  "language": "en",
+  "path": "/cards/elsa/snow-queen",
+  "franchise": "Frozen",
+  "ordinal": 228,
+  "formats": [
+   1,
+   2
+  ],
+  "versionId": 5
+ },
+ {
+  "id": "P1-025",
+  "name": "Mickey Mouse",
+  "setId": "001",
+  "title": "True Friend",
+  "cost": 3,
+  "type": "character",
+  "number": "25/P1",
+  "colors": [
+   "amber"
+  ],
+  "illustrator": "Dave Beauchene",
+  "lore": 2,
+  "strength": 3,
+  "willpower": 3,
+  "ink": true,
+  "characteristics": [
+   "storyborn",
+   "hero"
+  ],
+  "variants": [
+   "foil"
+  ],
+  "rarity": "promo",
+  "language": "ja",
+  "path": "/cards/mickey-mouse/true-friend",
+  "franchise": "Mickey & Friends",
+  "ordinal": 244,
+  "formats": [
+   1,
+   2
+  ],
+  "versionId": 457
+ },
+ {
+  "id": "P2-015",
+  "name": "Mickey Mouse",
+  "setId": "001",
+  "title": "True Friend",
+  "cost": 3,
+  "type": "character",
+  "number": "15/P2",
+  "colors": [
+   "amber"
+  ],
+  "illustrator": "Dave Beauchene",
+  "lore": 2,
+  "strength": 3,
+  "willpower": 3,
+  "ink": true,
+  "characteristics": [
+   "storyborn",
+   "hero"
+  ],
+  "variants": [
+   "base"
+  ],
+  "rarity": "promo",
+  "language": "en",
+  "path": "/cards/mickey-mouse/true-friend",
+  "franchise": "Mickey & Friends",
+  "ordinal": 245,
+  "formats": [
+   1,
+   2
+  ],
+  "versionId": 457
+ },
+ {
+  "id": "P2/c90c5a5bd71433f8c3866fb2337c59a232b1d167",
+  "name": "Mickey Mouse",
+  "setId": "001",
+  "title": "True Friend",
+  "cost": 3,
+  "type": "character",
+  "number": "36/P2",
+  "colors": [
+   "amber"
+  ],
+  "illustrator": "Dave Beauchene",
+  "lore": 2,
+  "strength": 3,
+  "willpower": 3,
+  "ink": true,
+  "characteristics": [
+   "storyborn",
+   "hero"
+  ],
+  "variants": [
+   "foil"
+  ],
+  "rarity": "promo",
+  "language": "en",
+  "path": "/cards/mickey-mouse/true-friend",
+  "franchise": "Mickey & Friends",
+  "ordinal": 246,
+  "formats": [
+   1,
+   2
+  ],
+  "versionId": 457
+ },
+ {
+  "id": "P3/6ad2016725b3596f10056ff7dbfb7ab58108bd64",
+  "name": "Mickey Mouse",
+  "setId": "001",
+  "title": "True Friend",
+  "cost": 3,
+  "type": "character",
+  "number": "10/P3",
+  "colors": [
+   "amber"
+  ],
+  "illustrator": "Dave Beauchene",
+  "lore": 2,
+  "strength": 3,
+  "willpower": 3,
+  "ink": true,
+  "characteristics": [
+   "storyborn",
+   "hero"
+  ],
+  "abilities": [
+   {
+    "description": "As long as he’s around, newcomers to the Great Illuminary will always get a warm welcome."
+   }
+  ],
+  "variants": [
+   "foil"
+  ],
+  "rarity": "promo",
+  "language": "en",
+  "path": "/cards/mickey-mouse/true-friend",
+  "franchise": "Mickey & Friends",
+  "ordinal": 247,
+  "formats": [
+   1,
+   2
+  ],
+  "versionId": 457
+ },
+ {
+  "id": "002-142",
+  "name": "Cogsworth",
+  "setId": "002",
+  "title": "Grandfather Clock",
+  "cost": 5,
+  "type": "character",
+  "number": "142",
+  "colors": [
+   "sapphire"
+  ],
+  "illustrator": "Isaiah Mesq",
+  "keywords": {
+   "ward": true,
+   "shift": 3
+  },
+  "lore": 2,
+  "strength": 2,
+  "willpower": 5,
+  "ink": true,
+  "characteristics": [
+   "floodborn",
+   "ally"
+  ],
+  "abilities": [
+   {
+    "name": "Unwind",
+    "description": "Your other characters gain {Resist} +1."
+   }
+  ],
+  "variants": [
+   "base",
+   "foil"
+  ],
+  "rarity": "super rare",
+  "language": "en",
+  "path": "/cards/cogsworth/grandfather-clock",
+  "franchise": "Beauty and the Beast",
+  "ordinal": 142,
+  "formats": [
+   1
+  ],
+  "versionId": 838
+ },
+ {
+  "id": "002-177",
+  "name": "Cinderella",
+  "setId": "002",
+  "title": "Stouthearted",
+  "cost": 7,
+  "type": "character",
+  "number": "177",
+  "colors": [
+   "steel"
+  ],
+  "illustrator": "Grace Tran",
+  "keywords": {
+   "shift": 5,
+   "resist": 2
+  },
+  "lore": 3,
+  "strength": 5,
+  "willpower": 5,
+  "ink": true,
+  "characteristics": [
+   "floodborn",
+   "hero",
+   "princess",
+   "knight"
+  ],
+  "abilities": [
+   {
+    "name": "The Singing Sword",
+    "description": "Whenever you play a song, this character may challenge ready characters this turn."
+   }
+  ],
+  "variants": [
+   "base",
+   "foil"
+  ],
+  "rarity": "super rare",
+  "language": "en",
+  "path": "/cards/cinderella/stouthearted",
+  "franchise": "Cinderella",
+  "ordinal": 177,
+  "formats": [
+   1
+  ],
+  "versionId": 377
+ },
+ {
+  "id": "002-201",
+  "name": "Strength of a Raging Fire",
+  "setId": "002",
+  "cost": 3,
+  "type": "song",
+  "number": "201",
+  "colors": [
+   "steel"
+  ],
+  "illustrator": "Jared Nickerl / Alex Accorsi",
+  "ink": true,
+  "characteristics": [
+   "action",
+   "song"
+  ],
+  "abilities": [
+   {
+    "description": "(A character with cost 3 or more can {exert} to sing this song for free.) Deal damage to chosen character equal to the number of characters you have in play."
+   }
+  ],
+  "variants": [
+   "base",
+   "foil"
+  ],
+  "rarity": "rare",
+  "language": "en",
+  "path": "/cards/strength-of-a-raging-fire",
+  "franchise": "Mulan",
+  "ordinal": 201,
+  "formats": [
+   1,
+   2
+  ],
+  "versionId": 139
+ },
+ {
+  "id": "C1-003",
+  "name": "Cinderella",
+  "setId": "002",
+  "title": "Stouthearted",
+  "cost": 7,
+  "type": "character",
+  "number": "3/C1",
+  "colors": [
+   "steel"
+  ],
+  "illustrator": "Alice Pisoni",
+  "keywords": {
+   "shift": 5,
+   "resist": 2
+  },
+  "lore": 3,
+  "strength": 5,
+  "willpower": 5,
+  "ink": true,
+  "characteristics": [
+   "floodborn",
+   "hero",
+   "princess",
+   "knight"
+  ],
+  "abilities": [
+   {
+    "name": "THE SINGING SWORD",
+    "description": "Whenever you play a song, this character may challenge ready characters this turn."
+   }
+  ],
+  "variants": [
+   "base",
+   "foil"
+  ],
+  "rarity": "promo",
+  "language": "en",
+  "path": "/cards/cinderella/stouthearted",
+  "franchise": "Cinderella",
+  "ordinal": 217,
+  "formats": [
+   1
+  ],
+  "versionId": 377
+ },
+ {
+  "id": "D23-002",
+  "name": "Cinderella",
+  "setId": "002",
+  "title": "Stouthearted",
+  "cost": 7,
+  "type": "character",
+  "number": "2/D23",
+  "colors": [
+   "steel"
+  ],
+  "illustrator": "Grace Tran",
+  "keywords": {
+   "shift": 5,
+   "resist": 2
+  },
+  "lore": 3,
+  "strength": 5,
+  "willpower": 5,
+  "ink": true,
+  "characteristics": [
+   "floodborn",
+   "hero",
+   "princess",
+   "knight"
+  ],
+  "abilities": [
+   {
+    "name": "THE SINGING SWORD",
+    "description": "Whenever you play a song, this character can challenge ready characters this turn."
+   }
+  ],
+  "variants": [
+   "foil"
+  ],
+  "rarity": "promo",
+  "language": "en",
+  "path": "/cards/cinderella/stouthearted",
+  "franchise": "Cinderella",
+  "ordinal": 218,
+  "formats": [
+   1
+  ],
+  "versionId": 377
+ },
+ {
+  "id": "003-004a",
+  "name": "Dalmatian Puppy",
+  "setId": "003",
+  "title": "Tail Wagger",
+  "cost": 2,
+  "type": "character",
+  "number": "4a",
+  "colors": [
+   "amber"
+  ],
+  "illustrator": "Kapik",
+  "lore": 1,
+  "strength": 2,
+  "willpower": 3,
+  "ink": true,
+  "characteristics": [
+   "storyborn",
+   "puppy"
+  ],
+  "abilities": [
+   {
+    "name": "WHERE DID THEY ALL COME FROM?",
+    "description": "You may have up to 99 copies of Dalmation Puppy - Tail Wagger in your deck."
+   }
+  ],
+  "variants": [
+   "base",
+   "foil"
+  ],
+  "rarity": "common",
+  "language": "en",
+  "path": "/cards/dalmatian-puppy/tail-wagger",
+  "franchise": "101 Dalmatians",
+  "ordinal": 4,
+  "formats": [
+   1
+  ],
+  "versionId": 155
+ },
+ {
+  "id": "003-004b",
+  "name": "Dalmatian Puppy",
+  "setId": "003",
+  "title": "Tail Wagger",
+  "cost": 2,
+  "type": "character",
+  "number": "4b",
+  "colors": [
+   "amber"
+  ],
+  "illustrator": "Kapik",
+  "lore": 1,
+  "strength": 2,
+  "willpower": 3,
+  "ink": true,
+  "characteristics": [
+   "storyborn",
+   "puppy"
+  ],
+  "abilities": [
+   {
+    "name": "WHERE DID THEY ALL COME FROM?",
+    "description": "You may have up to 99 copies of Dalmation Puppy - Tail Wagger in your deck."
+   }
+  ],
+  "variants": [
+   "base",
+   "foil"
+  ],
+  "rarity": "common",
+  "language": "en",
+  "path": "/cards/dalmatian-puppy/tail-wagger",
+  "franchise": "101 Dalmatians",
+  "ordinal": 5,
+  "formats": [
+   1
+  ],
+  "versionId": 155
+ },
+ {
+  "id": "003-004c",
+  "name": "Dalmatian Puppy",
+  "setId": "003",
+  "title": "Tail Wagger",
+  "cost": 2,
+  "type": "character",
+  "number": "4c",
+  "colors": [
+   "amber"
+  ],
+  "illustrator": "Kapik",
+  "lore": 1,
+  "strength": 2,
+  "willpower": 3,
+  "ink": true,
+  "characteristics": [
+   "storyborn",
+   "puppy"
+  ],
+  "abilities": [
+   {
+    "name": "WHERE DID THEY ALL COME FROM?",
+    "description": "You may have up to 99 copies of Dalmation Puppy - Tail Wagger in your deck."
+   }
+  ],
+  "variants": [
+   "base",
+   "foil"
+  ],
+  "rarity": "common",
+  "language": "en",
+  "path": "/cards/dalmatian-puppy/tail-wagger",
+  "franchise": "101 Dalmatians",
+  "ordinal": 6,
+  "formats": [
+   1
+  ],
+  "versionId": 155
+ },
+ {
+  "id": "003-004d",
+  "name": "Dalmatian Puppy",
+  "setId": "003",
+  "title": "Tail Wagger",
+  "cost": 2,
+  "type": "character",
+  "number": "4d",
+  "colors": [
+   "amber"
+  ],
+  "illustrator": "Kapik",
+  "lore": 1,
+  "strength": 2,
+  "willpower": 3,
+  "ink": true,
+  "characteristics": [
+   "storyborn",
+   "puppy"
+  ],
+  "abilities": [
+   {
+    "name": "WHERE DID THEY ALL COME FROM?",
+    "description": "You may have up to 99 copies of Dalmation Puppy - Tail Wagger in your deck."
+   }
+  ],
+  "variants": [
+   "base",
+   "foil"
+  ],
+  "rarity": "common",
+  "language": "en",
+  "path": "/cards/dalmatian-puppy/tail-wagger",
+  "franchise": "101 Dalmatians",
+  "ordinal": 7,
+  "formats": [
+   1
+  ],
+  "versionId": 155
+ },
+ {
+  "id": "003-004e",
+  "name": "Dalmatian Puppy",
+  "setId": "003",
+  "title": "Tail Wagger",
+  "cost": 2,
+  "type": "character",
+  "number": "4e",
+  "colors": [
+   "amber"
+  ],
+  "illustrator": "Kapik",
+  "lore": 1,
+  "strength": 2,
+  "willpower": 3,
+  "ink": true,
+  "characteristics": [
+   "storyborn",
+   "puppy"
+  ],
+  "abilities": [
+   {
+    "name": "WHERE DID THEY ALL COME FROM?",
+    "description": "You may have up to 99 copies of Dalmation Puppy - Tail Wagger in your deck."
+   }
+  ],
+  "variants": [
+   "base",
+   "foil"
+  ],
+  "rarity": "common",
+  "language": "en",
+  "path": "/cards/dalmatian-puppy/tail-wagger",
+  "franchise": "101 Dalmatians",
+  "ordinal": 8,
+  "formats": [
+   1
+  ],
+  "versionId": 155
+ },
+ {
+  "id": "003-032",
+  "name": "Never Land",
+  "setId": "003",
+  "title": "Mermaid Lagoon",
+  "cost": 1,
+  "type": "location",
+  "number": "32",
+  "colors": [
+   "amber"
+  ],
+  "illustrator": "Cécile Carre",
+  "lore": 1,
+  "willpower": 4,
+  "movement": 1,
+  "ink": true,
+  "characteristics": [
+   "location"
+  ],
+  "variants": [
+   "base",
+   "foil"
+  ],
+  "rarity": "common",
+  "language": "en",
+  "path": "/cards/never-land/mermaid-lagoon",
+  "franchise": "Peter Pan",
+  "ordinal": 36,
+  "formats": [
+   1
+  ],
+  "versionId": 46
+ },
+ {
+  "id": "003-195",
+  "name": "And Then Along Came Zeus",
+  "setId": "003",
+  "cost": 4,
+  "type": "song",
+  "number": "195",
+  "colors": [
+   "steel"
+  ],
+  "illustrator": "Isabella Ceravolo",
+  "ink": false,
+  "characteristics": [
+   "action",
+   "song"
+  ],
+  "abilities": [
+   {
+    "description": "(A character with cost 4 or more can {exert} to sing this song for free.) Deal 5 damage to chosen character or location."
+   }
+  ],
+  "variants": [
+   "base",
+   "foil"
+  ],
+  "rarity": "rare",
+  "language": "en",
+  "path": "/cards/and-then-along-came-zeus",
+  "franchise": "Hercules",
+  "ordinal": 199,
+  "formats": [
+   1
+  ],
+  "versionId": 64
+ },
+ {
+  "id": "003-222",
+  "name": "And Then Along Came Zeus",
+  "setId": "003",
+  "cost": 4,
+  "type": "song",
+  "number": "222",
+  "colors": [
+   "steel"
+  ],
+  "illustrator": "Leonardo Giammichele",
+  "ink": false,
+  "characteristics": [
+   "action",
+   "song"
+  ],
+  "abilities": [
+   {
+    "description": "(A character with cost 4 or more can {exert} to sing this song for free.) Deal 5 damage to chosen character or location."
+   }
+  ],
+  "variants": [
+   "foil"
+  ],
+  "rarity": "enchanted",
+  "language": "en",
+  "path": "/cards/and-then-along-came-zeus",
+  "franchise": "Hercules",
+  "ordinal": 226,
+  "formats": [
+   1
+  ],
+  "versionId": 64
+ },
+ {
+  "id": "004-175",
+  "name": "Ariel",
+  "setId": "004",
+  "title": "Sonic Warrior",
+  "cost": 6,
+  "type": "character",
+  "number": "175",
+  "colors": [
+   "steel"
+  ],
+  "illustrator": "Marcel Berg",
+  "keywords": {
+   "shift": 4
+  },
+  "lore": 2,
+  "strength": 3,
+  "willpower": 8,
+  "ink": true,
+  "characteristics": [
+   "floodborn",
+   "hero",
+   "princess"
+  ],
+  "abilities": [
+   {
+    "name": "AMPLIFIED VOICE",
+    "description": "Whenever you play a song, you may pay 2 {ink} to deal 3 damage to chosen character."
+   }
+  ],
+  "variants": [
+   "base",
+   "foil"
+  ],
+  "rarity": "super rare",
+  "language": "en",
+  "path": "/cards/ariel/sonic-warrior",
+  "franchise": "The Little Mermaid",
+  "ordinal": 175,
+  "formats": [
+   1,
+   2
+  ],
+  "versionId": 1155
+ },
+ {
+  "id": "004-220",
+  "name": "Ariel",
+  "setId": "004",
+  "title": "Sonic Warrior",
+  "cost": 6,
+  "type": "character",
+  "number": "220",
+  "colors": [
+   "steel"
+  ],
+  "illustrator": "noc4urne",
+  "keywords": {
+   "shift": 4
+  },
+  "lore": 2,
+  "strength": 3,
+  "willpower": 8,
+  "ink": true,
+  "characteristics": [
+   "floodborn",
+   "hero",
+   "princess"
+  ],
+  "abilities": [
+   {
+    "name": "AMPLIFIED VOICE",
+    "description": "Whenever you playa song, you may pay 2 {ink} to deal 3 damage to chosen character."
+   }
+  ],
+  "variants": [
+   "foil"
+  ],
+  "rarity": "enchanted",
+  "language": "en",
+  "path": "/cards/ariel/sonic-warrior",
+  "franchise": "The Little Mermaid",
+  "ordinal": 220,
+  "formats": [
+   1,
+   2
+  ],
+  "versionId": 1155
+ },
+ {
+  "id": "005-157",
+  "name": "Tipo",
+  "setId": "005",
+  "title": "Growing Son",
+  "cost": 2,
+  "type": "character",
+  "number": "157",
+  "colors": [
+   "sapphire"
+  ],
+  "illustrator": "Kapik",
+  "lore": 1,
+  "strength": 1,
+  "willpower": 2,
+  "ink": true,
+  "characteristics": [
+   "storyborn",
+   "ally"
+  ],
+  "abilities": [
+   {
+    "name": "MEASURE ME AGAIN",
+    "description": "When you play this character, you may put a card from your hand into your inkwell facedown and exerted."
+   }
+  ],
+  "variants": [
+   "base",
+   "foil"
+  ],
+  "rarity": "uncommon",
+  "language": "en",
+  "path": "/cards/tipo/growing-son",
+  "franchise": "The Emperor's New Groove",
+  "ordinal": 157,
+  "formats": [
+   1
+  ],
+  "versionId": 1370
+ },
+ {
+  "id": "006-163",
+  "name": "Sail the Azurite Sea",
+  "setId": "006",
+  "cost": 2,
+  "type": "action",
+  "number": "163",
+  "colors": [
+   "sapphire"
+  ],
+  "illustrator": "Valerio Buonfantino",
+  "ink": true,
+  "characteristics": [
+   "action"
+  ],
+  "abilities": [
+   {
+    "description": "This turn, you may put an additional card from your hand into your inkwell facedown. Draw a card."
+   }
+  ],
+  "variants": [
+   "base",
+   "foil"
+  ],
+  "rarity": "common",
+  "language": "en",
+  "path": "/cards/sail-the-azurite-sea",
+  "franchise": "Disney Lorcana",
+  "ordinal": 163,
+  "formats": [
+   1
+  ],
+  "versionId": 1546
+ },
+ {
+  "id": "007-103",
+  "name": "Tweedle Dee & Tweedle Dum",
+  "setId": "007",
+  "title": "Strange Storytellers",
+  "cost": 5,
+  "type": "character",
+  "number": "103",
+  "colors": [
+   "emerald",
+   "ruby"
+  ],
+  "illustrator": "Alice Pisoni",
+  "lore": 2,
+  "strength": 4,
+  "willpower": 4,
+  "ink": true,
+  "characteristics": [
+   "storyborn"
+  ],
+  "abilities": [
+   {
+    "name": "ANOTHER RECITATION",
+    "description": "Whenever this character quests, you may return chosen damaged character to their player's hand. "
+   }
+  ],
+  "variants": [
+   "base",
+   "foil"
+  ],
+  "rarity": "uncommon",
+  "language": "en",
+  "path": "/cards/tweedle-dee-tweedle-dum/strange-storytellers",
+  "franchise": "Alice in Wonderland",
+  "ordinal": 103,
+  "formats": [
+   1
+  ],
+  "versionId": 1816
+ },
+ {
+  "id": "007-156",
+  "name": "Moana",
+  "setId": "007",
+  "title": "Adventurer of Land and Sea",
+  "cost": 3,
+  "type": "character",
+  "number": "156",
+  "colors": [
+   "sapphire"
+  ],
+  "illustrator": "Anna Stosik",
+  "lore": 1,
+  "strength": 1,
+  "willpower": 6,
+  "ink": true,
+  "characteristics": [
+   "storyborn",
+   "hero",
+   "princess"
+  ],
+  "variants": [
+   "base",
+   "foil"
+  ],
+  "rarity": "common",
+  "language": "en",
+  "path": "/cards/moana/adventurer-of-land-and-sea",
+  "franchise": "Moana",
+  "ordinal": 156,
+  "formats": [
+   1
+  ],
+  "versionId": 1638
+ },
+ {
+  "id": "007-164",
+  "name": "Kida",
+  "setId": "007",
+  "title": "Creative Thinker",
+  "cost": 4,
+  "type": "character",
+  "number": "164",
+  "colors": [
+   "sapphire"
+  ],
+  "illustrator": "Jennifer Park / Leonardo Giammichele",
+  "keywords": {
+   "ward": true
+  },
+  "lore": 1,
+  "strength": 3,
+  "willpower": 3,
+  "ink": true,
+  "characteristics": [
+   "storyborn",
+   "hero",
+   "princess"
+  ],
+  "abilities": [
+   {
+    "name": "KEY TO THE PUZZLE",
+    "description": "{exert} - Look at the top 2 cards of your deck. Put one into your inkwell facedown and exerted and the other on the top of your deck."
+   }
+  ],
+  "variants": [
+   "base",
+   "foil"
+  ],
+  "rarity": "rare",
+  "language": "en",
+  "path": "/cards/kida/creative-thinker",
+  "franchise": "Atlantis",
+  "ordinal": 164,
+  "formats": [
+   1
+  ],
+  "versionId": 1832
+ },
+ {
+  "id": "007-193",
+  "name": "Mulan",
+  "setId": "007",
+  "title": "Disguised Soldier",
+  "cost": 1,
+  "type": "character",
+  "number": "193",
+  "colors": [
+   "steel"
+  ],
+  "illustrator": "Jochem van Gool",
+  "lore": 1,
+  "strength": 2,
+  "willpower": 1,
+  "ink": true,
+  "characteristics": [
+   "storyborn",
+   "hero",
+   "princess"
+  ],
+  "abilities": [
+   {
+    "name": "WHERE DO I SIGN IN?",
+    "description": "When you play this character, you may draw a card, then choose and discard a card."
+   }
+  ],
+  "variants": [
+   "base",
+   "foil"
+  ],
+  "rarity": "common",
+  "language": "en",
+  "path": "/cards/mulan/disguised-soldier",
+  "franchise": "Mulan",
+  "ordinal": 193,
+  "formats": [
+   1
+  ],
+  "versionId": 1728
+ },
+ {
+  "id": "P2-026",
+  "name": "Moana",
+  "setId": "007",
+  "title": "Adventurer of Land and Sea",
+  "cost": 3,
+  "type": "character",
+  "number": "26/P2",
+  "colors": [
+   "sapphire"
+  ],
+  "illustrator": "Anna Stosik",
+  "lore": 1,
+  "strength": 1,
+  "willpower": 6,
+  "ink": true,
+  "characteristics": [
+   "storyborn",
+   "hero",
+   "princess"
+  ],
+  "variants": [
+   "foil"
+  ],
+  "rarity": "promo",
+  "language": "en",
+  "path": "/cards/moana/adventurer-of-land-and-sea",
+  "franchise": "Moana",
+  "ordinal": 236,
+  "formats": [
+   1
+  ],
+  "versionId": 1638
+ },
+ {
+  "id": "P3/4e8e04a606f1ad2396ce91095ce2cfbeb3603ac6",
+  "name": "Mulan",
+  "setId": "007",
+  "title": "Disguised Soldier",
+  "cost": 1,
+  "type": "character",
+  "number": "38/P3",
+  "colors": [
+   "steel"
+  ],
+  "illustrator": "Jochem van Gool / Rafal Wojtunik",
+  "lore": 1,
+  "strength": 2,
+  "willpower": 1,
+  "ink": true,
+  "characteristics": [
+   "storyborn",
+   "hero",
+   "princess"
+  ],
+  "abilities": [
+   {
+    "name": "WHERE DO I SIGN IN",
+    "description": "? When you play this character, you may draw a card, then choose and discard a card."
+   }
+  ],
+  "variants": [
+   "foil"
+  ],
+  "rarity": "promo",
+  "language": "en",
+  "path": "/cards/mulan/disguised-soldier",
+  "franchise": "Mulan",
+  "ordinal": 238,
+  "formats": [
+   1
+  ],
+  "versionId": 1728
+ },
+ {
+  "id": "008-038",
+  "name": "Dalmatian Puppy",
+  "setId": "008",
+  "title": "Tail Wagger",
+  "cost": 2,
+  "type": "character",
+  "number": "38",
+  "colors": [
+   "amber"
+  ],
+  "illustrator": "Gwawi",
+  "lore": 1,
+  "strength": 2,
+  "willpower": 3,
+  "ink": true,
+  "characteristics": [
+   "storyborn",
+   "puppy"
+  ],
+  "abilities": [
+   {
+    "name": "WHERE DID THEY ALL COME FROM",
+    "description": "? You may have up to 99 copies of Dalmatian Puppy – Tail Wagger in your deck."
+   }
+  ],
+  "variants": [
+   "base",
+   "foil"
+  ],
+  "rarity": "common",
+  "language": "en",
+  "path": "/cards/dalmatian-puppy/tail-wagger",
+  "franchise": "101 Dalmatians",
+  "ordinal": 38,
+  "formats": [
+   1
+  ],
+  "versionId": 155
+ },
+ {
+  "id": "008-198",
+  "name": "Namaari",
+  "setId": "008",
+  "title": "Single-Minded Rival",
+  "cost": 5,
+  "type": "character",
+  "number": "198",
+  "colors": [
+   "steel"
+  ],
+  "illustrator": "Max Ulichney",
+  "lore": 2,
+  "strength": 0,
+  "willpower": 5,
+  "ink": true,
+  "characteristics": [
+   "storyborn",
+   "villain",
+   "princess"
+  ],
+  "abilities": [
+   {
+    "name": "STRATEGIC EDGE",
+    "description": "When you play this character and at the start of your turn, you may draw a card, then choose and discard a card."
+   },
+   {
+    "name": "EXTREME FOCUS",
+    "description": "This character gets +1 {strength} for each card in your discard."
+   }
+  ],
+  "variants": [
+   "base",
+   "foil"
+  ],
+  "rarity": "legendary",
+  "language": "en",
+  "path": "/cards/namaari/single-minded-rival",
+  "franchise": "Raya and the Last Dragon",
+  "ordinal": 198,
+  "formats": [
+   1
+  ],
+  "versionId": 349
+ },
+ {
+  "id": "008-202",
+  "name": "Beyond the Horizon",
+  "setId": "008",
+  "cost": 7,
+  "type": "song",
+  "number": "202",
+  "colors": [
+   "steel"
+  ],
+  "illustrator": "Taraneh",
+  "keywords": {
+   "sing together": 7
+  },
+  "ink": false,
+  "characteristics": [
+   "song",
+   "action"
+  ],
+  "abilities": [
+   {
+    "description": "Sing Together 7 (Any number of your or your teammates’ characters with total cost 7 or more may {exert} to sing this song for free.) Choose any number of players. They discard their hands and draw 3 cards each."
+   }
+  ],
+  "variants": [
+   "base",
+   "foil"
+  ],
+  "rarity": "uncommon",
+  "language": "en",
+  "path": "/cards/beyond-the-horizon",
+  "franchise": "Lilo & Stitch",
+  "ordinal": 202,
+  "formats": [
+   1
+  ],
+  "versionId": 287
+ },
+ {
+  "id": "009-013",
+  "name": "Mickey Mouse",
+  "setId": "009",
+  "title": "True Friend",
+  "cost": 3,
+  "type": "character",
+  "number": "13",
+  "colors": [
+   "amber"
+  ],
+  "illustrator": "Dave Beauchene",
+  "lore": 2,
+  "strength": 3,
+  "willpower": 3,
+  "ink": true,
+  "characteristics": [
+   "storyborn",
+   "hero"
+  ],
+  "variants": [
+   "base",
+   "foil"
+  ],
+  "rarity": "uncommon",
+  "language": "en",
+  "path": "/cards/mickey-mouse/true-friend",
+  "franchise": "Mickey & Friends",
+  "ordinal": 14,
+  "formats": [
+   1,
+   2
+  ],
+  "versionId": 457
+ },
+ {
+  "id": "009-043",
+  "name": "Elsa",
+  "setId": "009",
+  "title": "Spirit of Winter",
+  "cost": 8,
+  "type": "character",
+  "number": "43",
+  "colors": [
+   "amethyst"
+  ],
+  "illustrator": "Matthew Robert Davies",
+  "keywords": {
+   "shift": 6
+  },
+  "lore": 3,
+  "strength": 4,
+  "willpower": 6,
+  "ink": false,
+  "characteristics": [
+   "floodborn",
+   "hero",
+   "queen",
+   "sorcerer"
+  ],
+  "abilities": [
+   {
+    "description": "Shift 6 (You may pay 6 to play this on top of one of your characters named Elsa.)"
+   },
+   {
+    "name": "DEEP FREEZE",
+    "description": "When you play this character, exert up to 2 chosen characters. They can't ready at the start of their next turn."
+   }
+  ],
+  "variants": [
+   "base",
+   "foil"
+  ],
+  "rarity": "legendary",
+  "language": "en",
+  "path": "/cards/elsa/spirit-of-winter",
+  "franchise": "Frozen",
+  "ordinal": 44,
+  "formats": [
+   1,
+   2
+  ],
+  "versionId": 620
+ },
+ {
+  "id": "009-053",
+  "name": "Elsa",
+  "setId": "009",
+  "title": "Snow Queen",
+  "cost": 3,
+  "type": "character",
+  "number": "53",
+  "colors": [
+   "amethyst"
+  ],
+  "illustrator": "Nicholas Kole",
+  "lore": 1,
+  "strength": 2,
+  "willpower": 3,
+  "ink": true,
+  "characteristics": [
+   "dreamborn",
+   "hero",
+   "queen",
+   "sorcerer"
+  ],
+  "abilities": [
+   {
+    "description": "FREEZE — Exert chosen opposing character."
+   }
+  ],
+  "variants": [
+   "base",
+   "foil"
+  ],
+  "rarity": "uncommon",
+  "language": "en",
+  "path": "/cards/elsa/snow-queen",
+  "franchise": "Frozen",
+  "ordinal": 54,
+  "formats": [
+   1,
+   2
+  ],
+  "versionId": 5
+ },
+ {
+  "id": "009-151",
+  "name": "Hades",
+  "setId": "009",
+  "title": "Infernal Schemer",
+  "cost": 7,
+  "type": "character",
+  "number": "151",
+  "colors": [
+   "sapphire"
+  ],
+  "illustrator": "Matthew Robert Davies",
+  "lore": 2,
+  "strength": 3,
+  "willpower": 6,
+  "ink": false,
+  "characteristics": [
+   "dreamborn",
+   "villain",
+   "deity"
+  ],
+  "abilities": [
+   {
+    "name": "IS THERE A DOWNSIDE TO THIS",
+    "description": "? When you play this character, you may put chosen opposing character into their player's inkwell facedown."
+   }
+  ],
+  "variants": [
+   "base",
+   "foil"
+  ],
+  "rarity": "legendary",
+  "language": "en",
+  "path": "/cards/hades/infernal-schemer",
+  "franchise": "Hercules",
+  "ordinal": 152,
+  "formats": [
+   1,
+   2
+  ],
+  "versionId": 718
+ },
+ {
+  "id": "009-188",
+  "name": "Tinker Bell",
+  "setId": "009",
+  "title": "Giant Fairy",
+  "cost": 6,
+  "type": "character",
+  "number": "188",
+  "colors": [
+   "steel"
+  ],
+  "illustrator": "Cookie",
+  "keywords": {
+   "shift": 4
+  },
+  "lore": 2,
+  "strength": 4,
+  "willpower": 5,
+  "ink": true,
+  "characteristics": [
+   "floodborn",
+   "ally",
+   "fairy"
+  ],
+  "abilities": [
+   {
+    "description": "Shift 4 (You may pay 4 to play this on top of one of your characters named Tinker Bell.)"
+   },
+   {
+    "name": "ROCK THE BOAT",
+    "description": "When you play this character, deal 1 damage to each opposing character."
+   },
+   {
+    "name": "PUNY PIRATE!",
+    "description": "During your turn, whenever this character banishes another character in a challenge, you may deal 2 damage to chosen opposing character."
+   }
+  ],
+  "variants": [
+   "base",
+   "foil"
+  ],
+  "rarity": "super rare",
+  "language": "en",
+  "path": "/cards/tinker-bell/giant-fairy",
+  "franchise": "Peter Pan",
+  "ordinal": 189,
+  "formats": [
+   1,
+   2
+  ],
+  "versionId": 754
+ },
+ {
+  "id": "009-195",
+  "name": "Ariel",
+  "setId": "009",
+  "title": "Sonic Warrior",
+  "cost": 6,
+  "type": "character",
+  "number": "195",
+  "colors": [
+   "steel"
+  ],
+  "illustrator": "Marcel Berg",
+  "keywords": {
+   "shift": 4
+  },
+  "lore": 2,
+  "strength": 3,
+  "willpower": 8,
+  "ink": true,
+  "characteristics": [
+   "floodborn",
+   "hero",
+   "princess"
+  ],
+  "abilities": [
+   {
+    "description": "Shift 4 (You may pay 4 to play this on top of one of your characters named Ariel.)"
+   },
+   {
+    "name": "AMPLIFIED VOICE",
+    "description": "Whenever you play a song, you may pay 2 to deal 3 damage to chosen character."
+   }
+  ],
+  "variants": [
+   "base",
+   "foil"
+  ],
+  "rarity": "rare",
+  "language": "en",
+  "path": "/cards/ariel/sonic-warrior",
+  "franchise": "The Little Mermaid",
+  "ordinal": 196,
+  "formats": [
+   1,
+   2
+  ],
+  "versionId": 1155
+ },
+ {
+  "id": "009-201",
+  "name": "Strength of a Raging Fire",
+  "setId": "009",
+  "cost": 3,
+  "type": "song",
+  "number": "201",
+  "colors": [
+   "steel"
+  ],
+  "illustrator": "Jared Nickerl / Alex Accorsi",
+  "ink": true,
+  "characteristics": [
+   "action",
+   "song"
+  ],
+  "abilities": [
+   {
+    "description": "(A character with cost 3 or more can {exert} to sing this song for free.) Deal damage to chosen character equal to the number of characters you have in play."
+   }
+  ],
+  "variants": [
+   "base",
+   "foil"
+  ],
+  "rarity": "rare",
+  "language": "en",
+  "path": "/cards/strength-of-a-raging-fire",
+  "franchise": "Mulan",
+  "ordinal": 202,
+  "formats": [
+   1,
+   2
+  ],
+  "versionId": 139
+ },
+ {
+  "id": "009-210",
+  "name": "Elsa",
+  "setId": "009",
+  "title": "Snow Queen",
+  "cost": 3,
+  "type": "character",
+  "number": "210",
+  "colors": [
+   "amethyst"
+  ],
+  "illustrator": "Nicholas Kole",
+  "lore": 1,
+  "strength": 2,
+  "willpower": 3,
+  "ink": true,
+  "characteristics": [
+   "dreamborn",
+   "hero",
+   "queen",
+   "sorcerer"
+  ],
+  "abilities": [
+   {
+    "description": "FREEZE — Exert chosen opposing character."
+   }
+  ],
+  "variants": [
+   "foil"
+  ],
+  "rarity": "epic",
+  "language": "en",
+  "path": "/cards/elsa/snow-queen",
+  "franchise": "Frozen",
+  "ordinal": 211,
+  "formats": [
+   1,
+   2
+  ],
+  "versionId": 5
+ },
+ {
+  "id": "009-237",
+  "name": "Hades",
+  "setId": "009",
+  "title": "Infernal Schemer",
+  "cost": 7,
+  "type": "character",
+  "number": "237",
+  "colors": [
+   "sapphire"
+  ],
+  "illustrator": "LadyShalirin",
+  "lore": 2,
+  "strength": 3,
+  "willpower": 6,
+  "ink": false,
+  "characteristics": [
+   "dreamborn",
+   "villain",
+   "deity"
+  ],
+  "abilities": [
+   {
+    "name": "IS THERE A DOWNSIDE TO THIS",
+    "description": "? When you play this character, you may put chosen opposing character into their player's inkwell facedown."
+   }
+  ],
+  "variants": [
+   "foil"
+  ],
+  "rarity": "enchanted",
+  "language": "en",
+  "path": "/cards/hades/infernal-schemer",
+  "franchise": "Hercules",
+  "ordinal": 238,
+  "formats": [
+   1,
+   2
+  ],
+  "versionId": 718
+ },
+ {
+  "id": "CC1/b321556f87afd37e2e08c1aea463e3cdb61461e6",
+  "name": "Tinker Bell",
+  "setId": "009",
+  "title": "Giant Fairy",
+  "cost": 6,
+  "type": "character",
+  "number": "6/CC1",
+  "colors": [
+   "steel"
+  ],
+  "illustrator": "Kim Kha",
+  "keywords": {
+   "shift": 4
+  },
+  "lore": 2,
+  "strength": 4,
+  "willpower": 5,
+  "ink": true,
+  "characteristics": [
+   "floodborn",
+   "ally",
+   "fairy"
+  ],
+  "abilities": [
+   {
+    "description": "<Shift> 4 {I} (You may pay 4 {I} to play this on top of one of your characters named Tinker Bell.) \n\n\\Rock the Boat\\ When you play this character, deal 1 damage to each opposing character.\n\n\\Puny Pirate!\\ During your turn, whenever this character banishes another character in a challenge, you may deal 2 damage to chosen opposing character."
+   }
+  ],
+  "variants": [
+   "foil"
+  ],
+  "rarity": "promo",
+  "language": "en",
+  "path": "/cards/tinker-bell/giant-fairy",
+  "franchise": "Peter Pan",
+  "ordinal": 247,
+  "formats": [
+   1,
+   2
+  ],
+  "versionId": 754
+ },
+ {
+  "id": "P3/b04777dd3c4e1b02da01b69a61d0a62212774952",
+  "name": "Strength of a Raging Fire",
+  "setId": "009",
+  "cost": 3,
+  "type": "song",
+  "number": "8/P3",
+  "colors": [
+   "steel"
+  ],
+  "illustrator": "Jared Nickerl / Alex Accorsi",
+  "ink": true,
+  "characteristics": [
+   "song",
+   "action"
+  ],
+  "abilities": [
+   {
+    "description": "(A character with cost 3 or more can to sing this song for free.) Deal damage to chosen character equal to the number of characters you have in play."
+   }
+  ],
+  "variants": [
+   "foil"
+  ],
+  "rarity": "promo",
+  "language": "en",
+  "path": "/cards/strength-of-a-raging-fire",
+  "franchise": "Mulan",
+  "ordinal": 255,
+  "formats": [
+   1,
+   2
+  ],
+  "versionId": 139
+ },
+ {
+  "id": "P3/8b09c23c16c5415d582dde1e619d379c6736d109",
+  "name": "Tinker Bell",
+  "setId": "009",
+  "title": "Giant Fairy",
+  "cost": 6,
+  "type": "character",
+  "number": "11/P3",
+  "colors": [
+   "steel"
+  ],
+  "illustrator": "Cookie",
+  "keywords": {
+   "shift": 4
+  },
+  "lore": 2,
+  "strength": 4,
+  "willpower": 5,
+  "ink": true,
+  "characteristics": [
+   "floodborn",
+   "ally",
+   "fairy"
+  ],
+  "abilities": [
+   {
+    "description": "Shift 4 (You may pay 4 to play this on top of one of your characters named Tinker Bell.)"
+   },
+   {
+    "name": "ROCK THE BOAT",
+    "description": "When you play this character, deal 1 damage to each opposing character."
+   },
+   {
+    "name": "PUNY PIRATE!",
+    "description": "During your turn, whenever this character banishes another character in a challenge, you may deal 2 damage to chosen opposing character."
+   }
+  ],
+  "variants": [
+   "foil"
+  ],
+  "rarity": "promo",
+  "language": "en",
+  "path": "/cards/tinker-bell/giant-fairy",
+  "franchise": "Peter Pan",
+  "ordinal": 257,
+  "formats": [
+   1,
+   2
+  ],
+  "versionId": 754
+ },
+ {
+  "id": "010/cc2a8eec3d007ff60083ce48c2a26394ec7b6253",
+  "name": "Cinderella",
+  "setId": "010",
+  "title": "Dream Come True",
+  "cost": 4,
+  "type": "character",
+  "number": "155",
+  "colors": [
+   "sapphire"
+  ],
+  "illustrator": "Brittney Hackett",
+  "lore": 1,
+  "strength": 2,
+  "willpower": 3,
+  "ink": false,
+  "characteristics": [
+   "storyborn",
+   "hero",
+   "princess"
+  ],
+  "abilities": [
+   {
+    "name": "WHATEVER YOU WISH FOR",
+    "description": "At the end of your turn, if you played a Princess character this turn, you may put a card from your hand into your inkwell facedown to draw a card."
+   }
+  ],
+  "variants": [
+   "base",
+   "foil"
+  ],
+  "rarity": "legendary",
+  "language": "en",
+  "path": "/cards/cinderella/dream-come-true",
+  "franchise": "Cinderella",
+  "ordinal": 155,
+  "formats": [
+   1,
+   2
+  ],
+  "versionId": 1961
+ },
+ {
+  "id": "010/3a5ef78547ed2f6954cb32d88295da8940f8f03e",
+  "name": "Goliath",
+  "setId": "010",
+  "title": "Clan Leader",
+  "cost": 6,
+  "type": "character",
+  "number": "173",
+  "colors": [
+   "steel"
+  ],
+  "illustrator": "Valerio Buonfantino",
+  "lore": 2,
+  "strength": 6,
+  "willpower": 5,
+  "ink": true,
+  "characteristics": [
+   "dreamborn",
+   "hero",
+   "gargoyle"
+  ],
+  "abilities": [
+   {
+    "name": "DUSK TO DAWN",
+    "description": "At the end of each player's turn, if they have more than 2 cards in their hand, they choose and discard cards until they have 2. If they have fewer than 2 cards in their hand, they draw until they have 2."
+   },
+   {
+    "name": "STONE BY DAY",
+    "description": "If you have 3 or more cards in your hand, this character can’t ready."
+   }
+  ],
+  "variants": [
+   "base",
+   "foil"
+  ],
+  "rarity": "legendary",
+  "language": "en",
+  "path": "/cards/goliath/clan-leader",
+  "franchise": "Gargoyles",
+  "ordinal": 173,
+  "formats": [
+   1,
+   2
+  ],
+  "versionId": 2108
+ },
+ {
+  "id": "010/8818aec45b32824102fa465106172318b0076306",
+  "name": "Cinderella",
+  "setId": "010",
+  "title": "Dream Come True",
+  "cost": 4,
+  "type": "character",
+  "number": "236",
+  "colors": [
+   "sapphire"
+  ],
+  "illustrator": "LadyShalirin",
+  "lore": 1,
+  "strength": 2,
+  "willpower": 3,
+  "ink": false,
+  "characteristics": [
+   "storyborn",
+   "hero",
+   "princess"
+  ],
+  "abilities": [
+   {
+    "name": "WHATEVER YOU WISH FOR",
+    "description": "At the end of your turn, if you played a Princess character this turn, you may put a card from your hand into your inkwell facedown to draw a card."
+   }
+  ],
+  "variants": [
+   "foil"
+  ],
+  "rarity": "enchanted",
+  "language": "en",
+  "path": "/cards/cinderella/dream-come-true",
+  "franchise": "Cinderella",
+  "ordinal": 236,
+  "formats": [
+   1,
+   2
+  ],
+  "versionId": 1961
+ },
+ {
+  "id": "010/edd6c2c3a4588bf910fc788c7d3fda6ca71ecbbe",
+  "name": "Goliath",
+  "setId": "010",
+  "title": "Clan Leader",
+  "cost": 6,
+  "type": "character",
+  "number": "238",
+  "colors": [
+   "steel"
+  ],
+  "illustrator": "Mariana \"mu\" Galiano",
+  "lore": 2,
+  "strength": 6,
+  "willpower": 5,
+  "ink": true,
+  "characteristics": [
+   "dreamborn",
+   "hero",
+   "gargoyle"
+  ],
+  "abilities": [
+   {
+    "name": "DUSK TO DAWN",
+    "description": "At the end of each player's turn, if they have more than 2 cards in their hand, they choose and discard cards until they have 2. If they have fewer than 2 cards in their hand, they draw until they have 2."
+   },
+   {
+    "name": "STONE BY DAY",
+    "description": "If you have 3 or more cards in your hand, this character can’t ready."
+   }
+  ],
+  "variants": [
+   "foil"
+  ],
+  "rarity": "enchanted",
+  "language": "en",
+  "path": "/cards/goliath/clan-leader",
+  "franchise": "Gargoyles",
+  "ordinal": 238,
+  "formats": [
+   1,
+   2
+  ],
+  "versionId": 2108
+ },
+ {
+  "id": "011/dc33c922f87171fa94c67b06702841ac9d2cf07f",
+  "name": "Let It Go",
+  "setId": "011",
+  "cost": 5,
+  "type": "song",
+  "number": "163",
+  "colors": [
+   "sapphire"
+  ],
+  "illustrator": "Hyuna Lee",
+  "ink": true,
+  "characteristics": [
+   "song",
+   "action"
+  ],
+  "abilities": [
+   {
+    "description": "(A character with cost 5 or more can to sing this song for free.) Put chosen character into their player's inkwell facedown and exerted."
+   }
+  ],
+  "variants": [
+   "base",
+   "foil"
+  ],
+  "rarity": "rare",
+  "language": "en",
+  "path": "/cards/let-it-go",
+  "franchise": "Frozen",
+  "ordinal": 163,
+  "formats": [
+   1,
+   2
+  ],
+  "versionId": 734
+ },
+ {
+  "id": "011/8a090fcaf5d560d4d616325fc6594765eddf6580",
+  "name": "Angel",
+  "setId": "011",
+  "title": "Experiment 624",
+  "cost": 4,
+  "type": "character",
+  "number": "191",
+  "colors": [
+   "steel"
+  ],
+  "illustrator": "Oggy Christiansson",
+  "lore": 1,
+  "strength": 3,
+  "willpower": 3,
+  "ink": true,
+  "characteristics": [
+   "storyborn",
+   "ally",
+   "alien"
+  ],
+  "abilities": [
+   {
+    "description": "UNTOUCHABLE While you have no cards in your hand, this character gains Resist +2. (Damage dealt to them is reduced by 2.)"
+   },
+   {
+    "name": "GOOD AIM",
+    "description": "Once during your turn, you may choose and discard a card to deal 2 damage to chosen character."
+   }
+  ],
+  "variants": [
+   "base",
+   "foil"
+  ],
+  "rarity": "legendary",
+  "language": "en",
+  "path": "/cards/angel/experiment-624",
+  "franchise": "Lilo & Stitch",
+  "ordinal": 191,
+  "formats": [
+   1,
+   2
+  ],
+  "versionId": 2159
+ },
+ {
+  "id": "011/2fe4732a51952d083337cc0bc4804f46f4dcdb65",
+  "name": "Angel",
+  "setId": "011",
+  "title": "Experiment 624",
+  "cost": 4,
+  "type": "character",
+  "number": "238",
+  "colors": [
+   "steel"
+  ],
+  "illustrator": "Juan Pablo Velázquez",
+  "lore": 1,
+  "strength": 3,
+  "willpower": 3,
+  "ink": true,
+  "characteristics": [
+   "storyborn",
+   "ally",
+   "alien"
+  ],
+  "abilities": [
+   {
+    "description": "UNTOUCHABLE While you have no cards in your hand, this character gains Resist +2."
+   },
+   {
+    "name": "GOOD AIM",
+    "description": "Once during your turn, you may choose and discard a card to deal 2 damage to chosen character."
+   }
+  ],
+  "variants": [
+   "foil"
+  ],
+  "rarity": "enchanted",
+  "language": "en",
+  "path": "/cards/angel/experiment-624",
+  "franchise": "Lilo & Stitch",
+  "ordinal": 238,
+  "formats": [
+   1,
+   2
+  ],
+  "versionId": 2159
+ },
+ {
+  "id": "012/619e1aa62b055e228e66aeb21c414ef3088b4e28",
+  "name": "Merida",
+  "setId": "012",
+  "title": "Formidable Archer",
+  "cost": 5,
+  "type": "character",
+  "number": "191",
+  "colors": [
+   "steel"
+  ],
+  "illustrator": "Max Ulichney",
+  "lore": 2,
+  "strength": 3,
+  "willpower": 5,
+  "ink": false,
+  "characteristics": [
+   "storyborn",
+   "hero",
+   "princess"
+  ],
+  "abilities": [
+   {
+    "description": "\\Full Quiver\\ When you play this character, you may return an action card named Three Arrows from your discard to your hand.\n\n\\Steady Aim\\ Whenever one of your actions deals damage to an opposing character, deal 2 damage to that character."
+   }
+  ],
+  "variants": [
+   "base",
+   "foil"
+  ],
+  "rarity": "legendary",
+  "language": "en",
+  "path": "/cards/merida/formidable-archer",
+  "franchise": "Brave",
+  "ordinal": 191,
+  "formats": [
+   1,
+   2
+  ],
+  "versionId": 2392
+ },
+ {
+  "id": "012/f30bf5297a0fddcd41785444c133a8dd1a06ea46",
+  "name": "Three Arrows",
+  "setId": "012",
+  "cost": 3,
+  "type": "action",
+  "number": "197",
+  "colors": [
+   "steel"
+  ],
+  "illustrator": "Kenneth Anderson",
+  "ink": true,
+  "characteristics": [
+   "action"
+  ],
+  "abilities": [
+   {
+    "description": "Deal 2 damage to chosen character. Then, you may deal 1 damage to another chosen character."
+   }
+  ],
+  "variants": [
+   "base",
+   "foil"
+  ],
+  "rarity": "uncommon",
+  "language": "en",
+  "path": "/cards/three-arrows",
+  "franchise": "Brave",
+  "ordinal": 197,
+  "formats": [
+   1,
+   2
+  ],
+  "versionId": 2395
+ },
+ {
+  "id": "012/68b97675b42d99a171adb1ac88cfeecad4429ce1",
+  "name": "Three Arrows",
+  "setId": "012",
+  "cost": 3,
+  "type": "action",
+  "number": "222",
+  "colors": [
+   "steel"
+  ],
+  "illustrator": "Kenneth Anderson",
+  "ink": true,
+  "characteristics": [
+   "action"
+  ],
+  "abilities": [
+   {
+    "description": "Deal 2 damage to chosen character. Then, you may deal 1 damage to another chosen character."
+   }
+  ],
+  "variants": [
+   "foil"
+  ],
+  "rarity": "epic",
+  "language": "en",
+  "path": "/cards/three-arrows",
+  "franchise": "Brave",
+  "ordinal": 222,
+  "formats": [
+   1,
+   2
+  ],
+  "versionId": 2395
+ },
+ {
+  "id": "012/68a08f3f08c2735d2c9246b9e0018637ccce6ade",
+  "name": "Merida",
+  "setId": "012",
+  "title": "Formidable Archer",
+  "cost": 5,
+  "type": "character",
+  "number": "242",
+  "colors": [
+   "steel"
+  ],
+  "illustrator": "Jared Mathews",
+  "lore": 2,
+  "strength": 3,
+  "willpower": 5,
+  "ink": false,
+  "characteristics": [
+   "storyborn",
+   "hero",
+   "princess"
+  ],
+  "abilities": [
+   {
+    "description": "\\Full Quiver\\ When you play this character, you may return an action card named Three Arrows from your discard to your hand.\n\n\\Steady Aim\\ Whenever one of your actions deals damage to an opposing character, deal 2 damage to that character."
+   }
+  ],
+  "variants": [
+   "foil"
+  ],
+  "rarity": "iconic",
+  "language": "en",
+  "path": "/cards/merida/formidable-archer",
+  "franchise": "Brave",
+  "ordinal": 242,
+  "formats": [
+   1,
+   2
+  ],
+  "versionId": 2392
+ },
+ {
+  "id": "014/8a0c680efa02a36eb408039dcfad75f13daf14d3",
+  "name": "Cinderella",
+  "setId": "014",
+  "title": "Unintentional Icon",
+  "cost": 7,
+  "type": "character",
+  "number": "157",
+  "colors": [
+   "sapphire"
+  ],
+  "illustrator": "Maxine Vee",
+  "keywords": {
+   "shift": 5
+  },
+  "lore": 3,
+  "strength": 4,
+  "willpower": 6,
+  "ink": true,
+  "characteristics": [
+   "dreamborn",
+   "hero",
+   "princess"
+  ],
+  "abilities": [
+   {
+    "name": "Bespoke Design",
+    "description": "At the end of your turn, you may look at the top 2 cards of your deck. Put one on either the top or the bottom of your deck and the other into your inkwell facedown and exerted."
+   }
+  ],
+  "variants": [
+   "base",
+   "foil"
+  ],
+  "rarity": "super rare",
+  "language": "en",
+  "path": "/cards/cinderella/unintentional-icon",
+  "franchise": "Cinderella",
+  "ordinal": 157,
+  "formats": [
+   1,
+   2
+  ],
+  "versionId": 2788
+ },
+ {
+  "id": "014/00903a54678cda61eae22190448add78314e8c14",
+  "name": "Cinderella",
+  "setId": "014",
+  "title": "Unintentional Icon",
+  "cost": 7,
+  "type": "character",
+  "number": "242",
+  "colors": [
+   "sapphire"
+  ],
+  "illustrator": "Clio Schaffner",
+  "keywords": {
+   "shift": 5
+  },
+  "lore": 3,
+  "strength": 4,
+  "willpower": 6,
+  "ink": true,
+  "characteristics": [
+   "dreamborn",
+   "hero",
+   "princess"
+  ],
+  "abilities": [
+   {
+    "name": "Bespoke Design",
+    "description": "At the end of your turn, you may look at the top 2 cards of your deck. Put one on either the top or the bottom of your deck and the other into your inkwell facedown and exerted."
+   }
+  ],
+  "variants": [
+   "foil"
+  ],
+  "rarity": "iconic",
+  "language": "en",
+  "path": "/cards/cinderella/unintentional-icon",
+  "franchise": "Cinderella",
+  "ordinal": 242,
+  "formats": [
+   1,
+   2
+  ],
+  "versionId": 2788
+ }
+]
