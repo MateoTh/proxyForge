@@ -1,7 +1,7 @@
 ---
 id: FT-109
 title: "Temps restant pendant l'upscale (desktop)"
-status: in_progress
+status: done
 priority: medium
 assigned_to: "Matéo"
 assigned_agent: "Claude"
@@ -10,8 +10,8 @@ evolves: "FT-014, FT-069, FT-096"
 created: 2026-12-10
 updated: 2026-12-10
 started: 2026-12-10
+completed: 2026-12-10
 sdd_pipeline: proxyforge-sdd
-phase: P6
 ---
 
 # FT-109 — Temps restant pendant l'upscale (desktop)
@@ -153,14 +153,14 @@ bouge quand le moteur avance.
 - [x] AC-7 Captures : En cours desktop pendant l'upscale, avec
       « Estimation… » puis « environ 12 min », en 1280 × 800 et 960 × 680,
       sombre et clair, dans `refs/maquette/qa/ft109/`.
-- [ ] AC-8 Qualité :
+- [x] AC-8 Qualité :
       - format ;
       - analyse au niveau de base sans nouvel avertissement ;
       - suite verte (hors « Kill ») ;
       - build macOS debug ;
       - un essai réel d'upscale dans l'app.
 
-## Arbitrages de l'agent (à valider par Matéo)
+## Arbitrages de l'agent (validés par Matéo le 2026-12-10, « Oui, clôture »)
 
 1. **Seuils de fiabilité** : 2 images terminées **ou** 20 s. La première
    image est souvent plus lente (le modèle se charge).
@@ -212,5 +212,5 @@ Couverture :
   - « ×3 · environ 12 min ».
 
   Le temps restant est entier en 960.
-- **AC-8, reste à faire** : l'essai réel d'un upscale dans l'app, par
-  Matéo. L'app est relancée avec le moteur.
+- AC-8 : l'essai réel d'un upscale a été fait par Matéo, qui a validé la
+  clôture le 2026-12-10.
