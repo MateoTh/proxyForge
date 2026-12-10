@@ -1,7 +1,7 @@
 ---
 id: FT-113
 title: "Designs perso pour les jetons"
-status: in_progress
+status: done
 priority: medium
 assigned_to: "Matéo"
 assigned_agent: "Claude"
@@ -10,9 +10,9 @@ evolves: "FT-021, FT-022, FT-023, FT-077, FT-099, FT-103"
 created: 2026-12-10
 updated: 2026-12-10
 started: 2026-12-10
-completed:
+completed: 2026-12-10
 sdd_pipeline: proxyforge-sdd
-phase: P6
+phase: P7
 ---
 
 # FT-113 — Designs perso pour les jetons
@@ -46,7 +46,7 @@ Matéo veut pouvoir faire la même chose pour un jeton (Treasure, Soldier…).
 
 | Rang | Source | Référence | Notes d'usage |
 |------|--------|-----------|---------------|
-| 1 | Spec active | `specs/active/FT-113-designs-jetons.md` | Source de vérité exécutable |
+| 1 | Spec active | `specs/done/FT-113-designs-jetons.md` | Source de vérité exécutable |
 | 2 | Décisions de Matéo | ci-dessus | Intention |
 | 3 | Maquette Forge | `refs/maquette/forge-3-desktop-artworks.dc.html` (M1 à M5), `forge-4-desktop-jetons.dc.html` (J1 à J5), `forge-6-mobile.dc.html` (MB10, MB11) | Plans des cartes appliqués aux jetons (décision 3) |
 | 4 | Comportements livrés | FT-077, FT-099, FT-021 à FT-025, FT-103 | Règle 2 : tiennent sauf écart noté ici |
@@ -382,7 +382,8 @@ Feature: Designs perso des jetons — Aperçu
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
 | 2026-12-10 | GO — 8/8 AC, arbitrages soumis à Matéo | arbitrage 1 refusé (compteur voulu) | `aab04df` |
-| 2026-12-10 | **GO** — 9/9 AC ; arbitrages 2 à 6 validés par Matéo, compteur ajouté (AC-9) | aucun ; essai réel dans l'app à faire (Treasure ×3 : design sur 2, forge d'une paire) | `2d9e0f7` (+ ce commit) |
+| 2026-12-10 | GO — 9/9 AC ; arbitrages 2 à 6 validés par Matéo, compteur ajouté (AC-9) | essai réel à faire | `1eb21eb` |
+| 2026-12-10 | **GO, clos** — essai réel dans l'app macOS fait par Matéo (« Essai fait, clôture ») | aucun | P7 (ce commit) |
 
 ## Hors scope
 
