@@ -235,7 +235,9 @@ class ForgeHarness {
   ForgeCubit build({
     Sharer? sharer,
     IllustrationBlender? illustrationBlender,
+    DateTime Function()? now,
   }) => ForgeCubit(
+    now: now ?? DateTime.now,
     sharer: sharer,
     illustrationBlender: illustrationBlender,
     pdfWriter: pdfWriter,

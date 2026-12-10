@@ -11,7 +11,7 @@ created: 2026-12-10
 updated: 2026-12-10
 started: 2026-12-10
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P3
 ---
 
 # FT-109 — Temps restant pendant l'upscale (desktop)
@@ -174,7 +174,21 @@ bouge quand le moteur avance.
 
 ## Preuve du rouge (P3)
 
-À remplir.
+`test/features/forge/presentation/upscale_eta_test.dart` (14 tests).
+`ForgeHarness.build` reçoit `now`. Le fichier ne compile pas avant le
+code. Manquent :
+- `StepEta` et `StepProgress.eta` ;
+- `remainingLabel` et `estimatingLabel` ;
+- `ForgeKeys.stepEta` ;
+- le paramètre `now` de `ForgeCubit`.
+
+Couverture :
+- AC-1 : la mise en mots ;
+- AC-2 : les seuils et le calcul (80 s, 225 s, cache exclu) ;
+- AC-3 : le mélange de l'illustration ;
+- AC-4 : l'affichage, desktop seul et étape active seule ;
+- AC-5 : 960 × 680, le temps restant entier ;
+- AC-6 : les autres étapes sans estimation.
 
 ## Journal de pivot
 
