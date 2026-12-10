@@ -10,6 +10,8 @@ import '../../../../support/forge_fakes.dart';
 import '../../../../support/game_fakes.dart';
 import '../../../../support/orchestrator_fakes.dart';
 
+import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
+
 /// FT-114 AC-1, AC-2 : le jeu se change à chaud et se retrouve au lancement.
 void main() {
   late ForgeHarness h;
@@ -22,6 +24,50 @@ void main() {
     games = GameCatalog({
       GameId.magic: () => h.magic,
       GameId.pokemon: () => pokemon,
+    });
+  });
+
+  group('FT-114 AC-9 official back per game', () {
+    test('Officiel, in Pokémon, is the Pokémon back', () async {
+      final c = h.build(games: games);
+      addTearDown(c.close);
+      c.selectGame(GameId.pokemon);
+      await c.chooseBackPreset(BackPreset.classic);
+      expect(c.state.settings.print.backImagePath, '/cache/backs/pokemon.jpg');
+      expect(c.state.settings.print.backPreset, BackPreset.classic);
+    });
+
+    test('switching game swaps the official back', () async {
+      final c = h.build(games: games);
+      addTearDown(c.close);
+      await c.chooseBackPreset(BackPreset.classic);
+      expect(c.state.settings.print.backImagePath, '/cache/backs/classic.jpg');
+      c.selectGame(GameId.pokemon);
+      await Future<void>.delayed(Duration.zero);
+      expect(c.state.settings.print.backImagePath, '/cache/backs/pokemon.jpg');
+      c.selectGame(GameId.magic);
+      await Future<void>.delayed(Duration.zero);
+      expect(c.state.settings.print.backImagePath, '/cache/backs/classic.jpg');
+    });
+
+    test('the other backs do not change with the game', () async {
+      final c = h.build(games: games);
+      addTearDown(c.close);
+      await c.chooseBackPreset(BackPreset.proxy);
+      c.selectGame(GameId.pokemon);
+      await Future<void>.delayed(Duration.zero);
+      expect(c.state.settings.print.backImagePath, '/cache/backs/proxy.jpg');
+    });
+
+    test('a saved Pokémon game restores the Pokémon back', () async {
+      h.settings.saved = const ForgeSettings(
+        game: GameId.pokemon,
+        print: PrintSettings(backPreset: BackPreset.classic),
+      );
+      final c = h.build(games: games);
+      addTearDown(c.close);
+      await c.start();
+      expect(c.state.settings.print.backImagePath, '/cache/backs/pokemon.jpg');
     });
   });
 

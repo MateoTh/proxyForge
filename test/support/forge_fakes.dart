@@ -39,6 +39,7 @@ import 'game_fakes.dart';
 
 import 'package:proxyforge/features/forge/domain/game/game.dart';
 import 'package:proxyforge/features/forge/domain/game/game_catalog.dart';
+import 'package:proxyforge/features/forge/domain/game/game_id.dart';
 
 import 'orchestrator_fakes.dart'
     show
@@ -145,9 +146,10 @@ class ForgeHarness {
     registerFallbackValue(<DeckEntry>[]);
     registerFallbackValue(<RelatedPart>[]);
     registerFallbackValue(BackPreset.classic);
-    when(() => backs.materialize(any())).thenAnswer(
+    registerFallbackValue(GameId.magic);
+    when(() => backs.materialize(any(), game: any(named: 'game'))).thenAnswer(
       (i) async =>
-          '/cache/backs/${(i.positionalArguments.first as BackPreset).name == 'classicPlain' ? 'classic-plain' : (i.positionalArguments.first as BackPreset).name}.jpg',
+          '/cache/backs/${(i.positionalArguments.first as BackPreset).fileNameFor(i.namedArguments[#game] as GameId)}',
     );
     when(() => locator.detect()).thenAnswer((_) async => engine);
     when(
