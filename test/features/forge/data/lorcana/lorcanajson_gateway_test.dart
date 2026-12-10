@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:proxyforge/features/forge/data/lorcana/lorcana_gateway.dart';
 import 'package:proxyforge/features/forge/data/lorcana/lorcana_index_store.dart';
 import 'package:proxyforge/features/forge/data/lorcana/lorcanajson_card_mapper.dart';
-import 'package:proxyforge/features/forge/data/lorcana/lorcanajson_gateway.dart';
 import 'package:proxyforge/features/forge/data/magic/http_scryfall_gateway.dart';
 import 'package:proxyforge/features/forge/domain/models/card_language.dart';
 import 'package:proxyforge/features/forge/domain/models/source_error.dart';

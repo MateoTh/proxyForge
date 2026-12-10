@@ -774,6 +774,10 @@ String? frameLabelOf({
   if (frameEffects.contains('inverted')) return 'Cadre inversé';
   if (frameEffects.contains('extendedart')) return 'Bordure étendue';
   if (borderColor == 'borderless') return 'Sans bordure';
+  // FT-116 : cadres Lorcana (aucun effet de cadre Scryfall ne porte ces noms).
+  if (frameEffects.contains('enchanted')) return 'Enchantée';
+  if (frameEffects.contains('epic')) return 'Épique';
+  if (frameEffects.contains('iconic')) return 'Iconique';
   if (promo) return 'Promo';
   return null;
 }

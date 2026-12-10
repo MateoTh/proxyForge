@@ -109,4 +109,7 @@ Demander avant :
   Windows (FT-115),
   Gatherer (FT-082) et TCGdex (`api.tcgdex.net`, `assets.tcgdex.net`, accordé
   le 2026-12-10 pour Pokémon, FT-112)
+  — Lorcana (FT-116, accordé le 2026-12-10) : `lorcanajson.org` et
+  `api.lorcana.ravensburger.com` sur desktop et mobile ; `dreamborn.ink` et
+  `cdn.dreamborn.ink` sur le web
 - pousser vers un remote
