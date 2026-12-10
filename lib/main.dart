@@ -16,7 +16,9 @@ import 'app/web_composition_root.dart';
 import 'app/web_home.dart';
 import 'features/forge/data/image_page_renderer.dart';
 import 'features/forge/data/web/browser_bindings.dart';
+import 'features/forge/presentation/forge_page.dart';
 import 'features/token_print/presentation/cubit/token_print_cubit.dart';
+import 'features/update/update_root.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -63,5 +65,11 @@ Future<void> main() async {
   }
   final cubit = await buildForgeCubit();
   unawaited(cubit.start());
-  runApp(ProxyforgeApp(cubit: cubit));
+  // FT-115 : recherche de mise à jour (Windows), sans l'attendre.
+  runApp(
+    ProxyforgeApp(
+      cubit: cubit,
+      home: updateHome(child: const ForgePage()),
+    ),
+  );
 }

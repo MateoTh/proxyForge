@@ -1,11 +1,94 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// Bandeau de mise à jour au-dessus de [child] (FT-115).
+import '../../forge/presentation/theme/forge_colors.dart';
+import '../../forge/presentation/theme/forge_icons.dart';
+import '../../forge/presentation/widgets/inline_notice.dart';
+import '../domain/app_version.dart';
+import 'update_cubit.dart';
+import 'update_keys.dart';
+
+/// Bandeau de mise à jour au-dessus de [child] (FT-115, contrat UI) :
+/// h 40, fond `sf`, filet bas `bd`, marges 24 ; `InlineNotice` avec le lien
+/// « Télécharger », croix 32 × 32 à droite. Sans version à annoncer, [child]
+/// occupe tout.
 class UpdateBanner extends StatelessWidget {
   const UpdateBanner({super.key, required this.child});
 
   final Widget child;
 
+  static const double height = 40;
+
   @override
-  Widget build(BuildContext context) => throw UnimplementedError();
+  Widget build(BuildContext context) {
+    return BlocBuilder<UpdateCubit, AppVersion?>(
+      builder: (context, version) {
+        if (version == null) return child;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _Bar(version: version),
+            Expanded(child: child),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _Bar extends StatelessWidget {
+  const _Bar({required this.version});
+
+  final AppVersion version;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ForgeColors.of(context);
+    final cubit = context.read<UpdateCubit>();
+    return Material(
+      key: UpdateKeys.banner,
+      color: c.sf,
+      child: Container(
+        height: UpdateBanner.height,
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: c.bd)),
+        ),
+        child: Row(
+          spacing: 8,
+          children: [
+            Expanded(
+              child: InlineNotice(
+                key: UpdateKeys.notice,
+                color: c.wa,
+                lead: updateAvailableLabel(version.toString()),
+                action: updateDownloadLabel,
+                onAction: cubit.download,
+              ),
+            ),
+            Tooltip(
+              message: updateDismissLabel,
+              child: Semantics(
+                button: true,
+                label: updateDismissLabel,
+                excludeSemantics: true,
+                child: MouseRegion(
+                  cursor: SystemMouseCursors.click,
+                  child: GestureDetector(
+                    key: UpdateKeys.dismiss,
+                    behavior: HitTestBehavior.opaque,
+                    onTap: cubit.dismiss,
+                    child: SizedBox.square(
+                      dimension: 32,
+                      child: Icon(ForgeIcons.x, size: 16, color: c.fg3),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

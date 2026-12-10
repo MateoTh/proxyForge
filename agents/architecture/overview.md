@@ -47,6 +47,11 @@ lib/
                          # + ForgeCubit (run, réglages, Aperçu) + theme (ForgeColors)
                          # + mobile/ : pages iPhone / Android (maquette refs/maquette/, page 6),
                          #   même Cubit, même thème
+    └── update/          # FT-115 : recherche de mise à jour (desktop Windows) —
+                         # AppVersion, UpdateChecker, GithubReleaseSource,
+                         # update.json (version ignorée), ProcessUrlOpener,
+                         # UpdateCubit (lancement + 24 h), UpdateBanner ;
+                         # branchée par updateHome() dans main.dart
 ```
 
 ## Jeux (EN-006)
@@ -386,6 +391,13 @@ même règle — pas de User-Agent (le navigateur refuse l'en-tête), CanvasKit 
 polices servis par le site (`--no-web-resources-cdn`, aucune requête
 `gstatic.com`), Gatherer coupé.
 
+**Exception FT-115** (validée par Matéo le 2026-12-10) : l'app desktop
+**Windows** envoie un GET anonyme à
+`api.github.com/repos/MateoTh/proxyForge/releases/latest` au lancement puis
+toutes les 24 h (timeout 10 s, échec silencieux), pour la recherche de
+mise à jour et rien d'autre. Ni macOS (sauf l'option d'essai
+`PROXYFORGE_FORCE_UPDATE_CHECK`), ni web, ni mobile.
+
 ## Specs SoT
 
 Les lignes ci-dessous citent la maquette de chaque chantier à sa date. Depuis
@@ -470,4 +482,5 @@ Forge, huit pages) : la table de correspondance est dans
 | **Langue par carte** (port `PrintingsGateway` : `printLanguages` — `set:X cn:N lang:any` filtré au numéro exact — et `printingsIn` — `oracleid:X lang:xx` ; `printLanguagesOf` / `PrintLanguage` ; `PrintingCatalog.build(localized:)`, `ArtworkVariant.shown` ; `PreviewState.printLanguages` / `printLanguagesFailed` / `languagePrintings` (mémos de session), `openLanguage`, `inLanguage`, `alternativeFor` ; `PreviewCard.variantKey` (la bande compare l'impression, toutes langues) ; Cubit `setGroupLanguage` (`[xx]` sur le groupe ouvert, `null` = retrait, fusion FT-065), `retryLanguages` ; desktop `LanguageSelector` (menu, compact selon la largeur mesurée), repères `FR` / « pas en FR » et basse déf. dans `PrintingTile`, note « seule langue » ; mobile : ligne « Langue », liste, encart « Imprimer en anglais ») | FT-080 — maquette `refs/langue/` (1C–1F, G3) |
 | **Images Gatherer** (toute carte hors anglais ; `gatherer_naming` pur : `gathererSlug`, `gathererLocale` (10 langues, `ko-ko`), `gathererPage` ; port `ScanSource.scan(twoSided:)` → `Scan(front, back)` ; `HttpGathererScans` : page `gatherer.wizards.com/{SET}/{locale}/{n}/{slug}`, recto `og:image`, verso `cardBackImage`, titre contrôlé contre le nom imprimé (une face), largeur ≥ 500 px lue par `webpSize` (`Range: bytes=0-63`), mémo de session, `ScryfallThrottle` ; `LanguageLocalizer(scans:)` → `ResolvedCard.withScan`, double face = recto + verso Gatherer ou tout Scryfall ; `CardFace.source` → clé `<clé>@gatherer` (cache brut, upscale, mélange) ; `DiskImageCache` WebP → PNG en isolate ; Aperçu : `localize(withScans: false)` puis vérification en arrière-plan (`PreviewState.sharp`, bande ≤ 30), « basse déf. » retiré, vignettes restées Scryfall ; toute erreur = repli Scryfall) | FT-082 — aucune nouvelle UI |
 | **Voir une carte en grand** (desktop ; `CardDetails` : noms et artistes de face, édition, année, cadre, lus par `ScryfallCardMapper.detailsOf` ; `Printing.faces` / `details`, `FaceExtractor.isTwoSided` ; `PrintingStrip` pur : ordre de la bande et langue montrée, partagés par le panneau et la vue ; `PreviewCard.large` / `largeOf` / `details` dans les huit copieurs, scan Gatherer gardé (`PreviewState.scans`) ; face affichée dans l'état (`PreviewState.flipped`, `toggleFace`, pivot de FT-064) ; `ZoomSession` (`cards` / `printings`), `zoomStops`, `zoomPrintings`, fermée quand sa clé disparaît, hors annulation ; Cubit `openZoom`, `openZoomPrinting`, `zoomStep`, `zoomFace`, `closeZoom`, `useZoomedPrinting`, `changeZoomedPrinting` ; `ZoomButton` au survol (tuile, bande), `CardZoomView` superposée : image png / Gatherer / design, chargement flouté, échec, couleurs d'impression, mise à l'échelle d'un seul facteur, ← → ↑ ↓ Entrée Échap, Tab piégé, focus rendu à la page ; ni Espace ni infobulle) | FT-084 — maquette `refs/agrandir/` (approche 2) |
+| **Recherche de mise à jour** (desktop Windows ; `AppVersion` pur — `v` et `+build` acceptés, comparaison numérique ; `UpdateChecker` ; port `ReleaseSource` → `GithubReleaseSource` (`releases/latest`, pré-version / brouillon / statut ≠ 200 / JSON inattendu / hors ligne / délai → rien) ; port `DismissedVersionStore` → `JsonDismissedVersionStore` `<support>/update.json` ; port `UrlOpener` → `ProcessUrlOpener` (`rundll32 url.dll,FileProtocolHandler`) ; `UpdateCubit` au lancement puis toutes les 24 h ; `UpdateBanner` h 40 avec `InlineNotice` et croix « Ignorer cette version » ; `updateHome()` sur la seule racine desktop) | FT-115 — sans maquette (`InlineNotice`) |
 | **Réglages persistés** (`SettingsCodec` pur, port `SettingsStore` → `JsonSettingsStore` `<support>/settings.json`, `EnforcedSettingsStore` mobile ; lecture au `start` avant le moteur, dos intégré re-matérialisé ; écriture dans `ForgeCubit.onChange`) | EN-004 |

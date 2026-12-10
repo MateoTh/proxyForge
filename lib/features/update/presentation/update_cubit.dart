@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../domain/app_version.dart';
@@ -21,11 +23,48 @@ class UpdateCubit extends Cubit<AppVersion?> {
   final String downloadUrl;
   final Duration interval;
 
-  /// Recherche au lancement, puis toutes les [interval].
-  Future<void> start() => throw UnimplementedError();
+  Timer? _timer;
+  AppVersion? _dismissed;
 
-  Future<void> download() => throw UnimplementedError();
+  /// Recherche au lancement, puis toutes les [interval]. N'est jamais
+  /// attendue par le démarrage (`unawaited`).
+  Future<void> start() async {
+    _timer ??= Timer.periodic(interval, (_) => unawaited(_check()));
+    try {
+      final stored = await store.load();
+      _dismissed = stored == null ? null : AppVersion.tryParse(stored);
+    } on Object {
+      _dismissed = null;
+    }
+    await _check();
+  }
+
+  Future<void> _check() async {
+    final found = await checker.check();
+    if (isClosed || found == null) return;
+    final dismissed = _dismissed;
+    if (dismissed != null && !(found > dismissed)) return;
+    emit(found);
+  }
+
+  Future<void> download() => opener.open(downloadUrl);
 
   /// Ferme le bandeau et mémorise la version.
-  Future<void> dismiss() => throw UnimplementedError();
+  Future<void> dismiss() async {
+    final version = state;
+    if (version == null) return;
+    _dismissed = version;
+    emit(null);
+    try {
+      await store.save(version.toString());
+    } on Object {
+      // Écriture impossible : ignorée pour la session seulement.
+    }
+  }
+
+  @override
+  Future<void> close() {
+    _timer?.cancel();
+    return super.close();
+  }
 }
