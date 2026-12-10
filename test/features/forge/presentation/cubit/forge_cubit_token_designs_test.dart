@@ -364,4 +364,153 @@ void main() {
       },
     );
   });
+
+  group('FT-113 AC-9 — compteur « Appliquer à n sur N » d\'un jeton', () {
+    List<(String, int, String?)> tokens(ForgeCubit c) => [
+      for (final t in c.state.preview!.tokens)
+        if (t.card.name == 'Treasure')
+          (t.key.value, t.card.qty, t.card.design?.name),
+    ];
+
+    blocTest<ForgeCubit, ForgeState>(
+      'The counter is bounded by the copies of the open token',
+      build: () => h.build(),
+      act: (c) async {
+        await opened(c, '$deck\n// Jetons\n3 Treasure (TAFR) 15');
+        await c.openCard(tafr);
+        c.setApplyCount(5);
+        expect(c.state.preview!.applyTo, 3);
+        c.setApplyCount(0);
+      },
+      verify: (c) => expect(c.state.preview!.applyTo, 1),
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'A design on 2 of 3 splits the token in two lines',
+      build: () => h.build(),
+      act: (c) async {
+        await opened(
+          c,
+          '$deck\n// Jetons\n3 Treasure (TAFR) 15',
+          library: [gold],
+        );
+        await c.openCard(tafr);
+        c.setApplyCount(2);
+        c.selectDesign(gold);
+      },
+      verify: (c) {
+        final p = c.state.preview!;
+        expect(tokens(c), [('perso-t1', 2, 'Or'), ('tafr-15', 1, null)]);
+        expect(p.open, perso);
+        expect(p.applyCount, isNull);
+        expect(p.undo?.qty, 2);
+        expect(
+          c.state.input.text,
+          '$deck\n// Jetons\n2 Treasure (TAFR) 15 [perso: Or]\n1 Treasure (TAFR) 15\n',
+        );
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'An imported design honours the counter',
+      build: () => h.build(),
+      act: (c) async {
+        await opened(c, '$deck\n// Jetons\n3 Treasure (TAFR) 15');
+        await c.openCard(tafr);
+        c.setApplyCount(1);
+        await c.importDesign(image);
+        expect(c.state.preview!.crop?.applyTo, 1);
+        await c.confirmCrop('Or');
+      },
+      verify: (c) =>
+          expect(tokens(c), [('perso-d1', 1, 'Or'), ('tafr-15', 2, null)]),
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'Revenir à Scryfall on 1 of 3 copies',
+      build: () => h.build(),
+      act: (c) async {
+        await opened(
+          c,
+          '$deck\n// Jetons\n3 Treasure (TAFR) 15 [perso: Or]',
+          library: [gold],
+        );
+        await c.openCard(perso);
+        c.setApplyCount(1);
+        c.revertToScryfall();
+      },
+      verify: (c) {
+        expect(tokens(c), [('tafr-15', 1, null), ('perso-t1', 2, 'Or')]);
+        expect(
+          c.state.input.text,
+          '$deck\n// Jetons\n1 Treasure (TAFR) 15\n2 Treasure (TAFR) 15 [perso: Or]\n',
+        );
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'A printing on 1 of 3 copies splits the token too',
+      build: () => h.build(),
+      act: (c) async {
+        await opened(c, '$deck\n// Jetons\n3 Treasure (TAFR) 15');
+        await c.openCard(tafr);
+        c.setApplyCount(1);
+        final v = c.state.preview!.openVariants!.firstWhere(
+          (v) => v.key == const CardKey('tclb-2'),
+        );
+        c.selectVariant(v);
+      },
+      verify: (c) {
+        expect(tokens(c), [('tclb-2', 1, null), ('tafr-15', 2, null)]);
+        expect(
+          c.state.input.text,
+          '$deck\n// Jetons\n1 Treasure (TCLB) 2\n2 Treasure (TAFR) 15\n',
+        );
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'Moving n copies to a key already present merges them into it',
+      build: () => h.build(),
+      act: (c) async {
+        await opened(
+          c,
+          '$deck\n// Jetons\n1 Treasure (TAFR) 15 [perso: Or]\n3 Treasure (TCLB) 2',
+          library: [gold],
+        );
+        await c.openCard(const CardKey('tclb-2'));
+        c.setApplyCount(2);
+        c.selectDesign(gold);
+      },
+      verify: (c) {
+        expect(tokens(c), [('perso-t1', 3, 'Or'), ('tclb-2', 1, null)]);
+        expect(
+          c.state.input.text,
+          '$deck\n// Jetons\n3 Treasure (TAFR) 15 [perso: Or]\n1 Treasure (TCLB) 2\n',
+        );
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'A split token keeps its back; the new one is free',
+      build: () => h.build(),
+      act: (c) async {
+        await opened(
+          c,
+          '$deck\n// Jetons\n3 Soldier (TMKC) 3 // Treasure (TAFR) 15',
+          library: [gold],
+        );
+        await c.openCard(tafr);
+        c.setApplyCount(1);
+        c.selectDesign(gold);
+      },
+      verify: (c) {
+        final p = c.state.preview!;
+        expect(p.tokenPins[tmkc], tafr);
+        expect(p.tokenPins.containsKey(perso), isFalse);
+        expect(p.tokenPins.containsValue(perso), isFalse);
+        expect(tokens(c), [('perso-t1', 1, 'Or'), ('tafr-15', 2, null)]);
+      },
+    );
+  });
 }

@@ -50,7 +50,12 @@ final _gold = _design('t1', 'Or', 'O-tafr-15', 'Treasure');
 final _alter = _design('d1', 'Bolt alter', 'O-bolt', 'Lightning Bolt');
 final _library = DesignLibrary([_gold, _alter]);
 
-PreviewCard _tokenCard(String key, String name, {String? missing}) {
+PreviewCard _tokenCard(
+  String key,
+  String name, {
+  String? missing,
+  int qty = 2,
+}) {
   final parts = key.split('-');
   return PreviewCard(
     key: CardKey(key),
@@ -58,7 +63,7 @@ PreviewCard _tokenCard(String key, String name, {String? missing}) {
     name: name,
     set: parts[0],
     number: parts[1],
-    qty: 2,
+    qty: qty,
     dfc: false,
     thumbnailUrl: _thumb,
     identity: 'O-$key',
@@ -176,10 +181,18 @@ void main() {
       expect(find.byKey(ForgeKeys.importDesign), findsOneWidget);
       expect(find.byKey(ForgeKeys.designTile('t1')), findsOneWidget);
       expect(find.byKey(ForgeKeys.designTile('d1')), findsNothing);
-      expect(find.byKey(ForgeKeys.applyMinus), findsNothing);
+      // FT-113 AC-9 : le compteur dès deux exemplaires, sans regrouper.
+      expect(find.byKey(ForgeKeys.applyMinus), findsOneWidget);
+      expect(find.byKey(ForgeKeys.regroupButton), findsNothing);
       expect(find.text(designsPrintingsMeta(1, 0)), findsOneWidget);
       await tester.tap(find.byKey(ForgeKeys.designTile('t1')));
       verify(() => cubit.selectDesign(_gold)).called(1);
+    });
+
+    testWidgets('A token with one copy has no counter', (tester) async {
+      await _pump(tester, open(_tokenCard('tafr-15', 'Treasure', qty: 1)));
+      expect(find.byKey(ForgeKeys.importDesign), findsOneWidget);
+      expect(find.byKey(ForgeKeys.applyMinus), findsNothing);
     });
 
     testWidgets('A token wearing a design offers Revenir à Scryfall', (
@@ -349,7 +362,9 @@ void main() {
       expect(find.byKey(MobileKeys.importDesign), findsOneWidget);
       expect(find.byKey(MobileKeys.designTile('t1')), findsOneWidget);
       expect(find.byKey(MobileKeys.designTile('d1')), findsNothing);
-      expect(find.byKey(MobileKeys.applyMinus), findsNothing);
+      // FT-113 AC-9 : la rangée du compteur, sans « Tout regrouper ».
+      expect(find.byKey(MobileKeys.applyMinus), findsOneWidget);
+      expect(find.byKey(MobileKeys.regroupButton), findsNothing);
     });
   });
 }
