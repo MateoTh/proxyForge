@@ -1,0 +1,123 @@
+{
+  "data": [
+    {
+      "id": 86066372,
+      "name": "Accesscode Talker",
+      "type": "Link Monster",
+      "frameType": "link",
+      "card_images": [
+        {
+          "id": 86066372,
+          "image_url": "https://images.ygoprodeck.com/images/cards/86066372.jpg",
+          "image_url_small": "https://images.ygoprodeck.com/images/cards_small/86066372.jpg"
+        }
+      ]
+    },
+    {
+      "id": 14558127,
+      "name": "Ash Blossom & Joyous Spring",
+      "type": "Tuner Monster",
+      "frameType": "effect",
+      "card_images": [
+        {
+          "id": 14558127,
+          "image_url": "https://images.ygoprodeck.com/images/cards/14558127.jpg",
+          "image_url_small": "https://images.ygoprodeck.com/images/cards_small/14558127.jpg"
+        },
+        {
+          "id": 14558128,
+          "image_url": "https://images.ygoprodeck.com/images/cards/14558128.jpg",
+          "image_url_small": "https://images.ygoprodeck.com/images/cards_small/14558128.jpg"
+        }
+      ]
+    },
+    {
+      "id": 94145021,
+      "name": "Droll & Lock Bird",
+      "type": "Effect Monster",
+      "frameType": "effect",
+      "card_images": [
+        {
+          "id": 94145021,
+          "image_url": "https://images.ygoprodeck.com/images/cards/94145021.jpg",
+          "image_url_small": "https://images.ygoprodeck.com/images/cards_small/94145021.jpg"
+        },
+        {
+          "id": 94145022,
+          "image_url": "https://images.ygoprodeck.com/images/cards/94145022.jpg",
+          "image_url_small": "https://images.ygoprodeck.com/images/cards_small/94145022.jpg"
+        }
+      ]
+    },
+    {
+      "id": 97268402,
+      "name": "Effect Veiler",
+      "type": "Tuner Monster",
+      "frameType": "effect",
+      "card_images": [
+        {
+          "id": 97268402,
+          "image_url": "https://images.ygoprodeck.com/images/cards/97268402.jpg",
+          "image_url_small": "https://images.ygoprodeck.com/images/cards_small/97268402.jpg"
+        }
+      ]
+    },
+    {
+      "id": 13597785,
+      "name": "Elfnote Lucina",
+      "type": "Effect Monster",
+      "frameType": "effect",
+      "card_images": [
+        {
+          "id": 13597785,
+          "image_url": "https://images.ygoprodeck.com/images/cards/13597785.jpg",
+          "image_url_small": "https://images.ygoprodeck.com/images/cards_small/13597785.jpg"
+        }
+      ]
+    },
+    {
+      "id": 59438930,
+      "name": "Ghost Ogre & Snow Rabbit",
+      "type": "Tuner Monster",
+      "frameType": "effect",
+      "card_images": [
+        {
+          "id": 59438930,
+          "image_url": "https://images.ygoprodeck.com/images/cards/59438930.jpg",
+          "image_url_small": "https://images.ygoprodeck.com/images/cards_small/59438930.jpg"
+        },
+        {
+          "id": 59438931,
+          "image_url": "https://images.ygoprodeck.com/images/cards/59438931.jpg",
+          "image_url_small": "https://images.ygoprodeck.com/images/cards_small/59438931.jpg"
+        }
+      ]
+    },
+    {
+      "id": 42141493,
+      "name": "Mulcharmy Fuwalos",
+      "type": "Effect Monster",
+      "frameType": "effect",
+      "card_images": [
+        {
+          "id": 42141493,
+          "image_url": "https://images.ygoprodeck.com/images/cards/42141493.jpg",
+          "image_url_small": "https://images.ygoprodeck.com/images/cards_small/42141493.jpg"
+        }
+      ]
+    },
+    {
+      "id": 29301450,
+      "name": "S:P Little Knight",
+      "type": "Link Monster",
+      "frameType": "link",
+      "card_images": [
+        {
+          "id": 29301450,
+          "image_url": "https://images.ygoprodeck.com/images/cards/29301450.jpg",
+          "image_url_small": "https://images.ygoprodeck.com/images/cards_small/29301450.jpg"
+        }
+      ]
+    }
+  ]
+}

@@ -9,7 +9,8 @@ import 'package:proxyforge/features/forge/domain/models/border_color.dart';
 void main() {
   group('FT-112 AC-6 BorderColor.nearest', () {
     test('each colour of the palette is its own nearest', () {
-      for (final c in BorderColor.values) {
+      // FT-118 : `slate` (Yu-Gi-Oh!) est hors de la palette par défaut.
+      for (final c in BorderColor.cardBorders) {
         expect(BorderColor.nearest(c.rgb), c, reason: c.name);
       }
     });

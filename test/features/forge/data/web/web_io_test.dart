@@ -36,7 +36,8 @@ void main() {
         },
       );
       final picked = await picker.pick();
-      expect(asked, ['txt']);
+      // FT-118 AC-2 : `.ydk` aussi, quel que soit le jeu.
+      expect(asked, ['txt', 'ydk']);
       expect(picked!.name, 'deck.txt');
       expect(picked.text, '1 Éclair');
     });

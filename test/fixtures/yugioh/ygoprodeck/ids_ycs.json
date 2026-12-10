@@ -1,0 +1,537 @@
+{
+  "data": [
+    {
+      "id": 86066372,
+      "name": "Accesscode Talker",
+      "type": "Link Monster",
+      "frameType": "link",
+      "card_images": [
+        {
+          "id": 86066372,
+          "image_url": "https://images.ygoprodeck.com/images/cards/86066372.jpg",
+          "image_url_small": "https://images.ygoprodeck.com/images/cards_small/86066372.jpg"
+        }
+      ]
+    },
+    {
+      "id": 37279096,
+      "name": "Ars Magna \"Citrinitas\"",
+      "type": "Spell Card",
+      "frameType": "spell",
+      "card_images": [
+        {
+          "id": 37279096,
+          "image_url": "https://images.ygoprodeck.com/images/cards/37279096.jpg",
+          "image_url_small": "https://images.ygoprodeck.com/images/cards_small/37279096.jpg"
+        }
+      ]
+    },
+    {
+      "id": 62368221,
+      "name": "Ars Magna the Corruption and the Purification",
+      "type": "Effect Monster",
+      "frameType": "effect",
+      "card_images": [
+        {
+          "id": 62368221,
+          "image_url": "https://images.ygoprodeck.com/images/cards/62368221.jpg",
+          "image_url_small": "https://images.ygoprodeck.com/images/cards_small/62368221.jpg"
+        }
+      ]
+    },
+    {
+      "id": 99753860,
+      "name": "Ars Magna the Division and the Union",
+      "type": "Effect Monster",
+      "frameType": "effect",
+      "card_images": [
+        {
+          "id": 99753860,
+          "image_url": "https://images.ygoprodeck.com/images/cards/99753860.jpg",
+          "image_url_small": "https://images.ygoprodeck.com/images/cards_small/99753860.jpg"
+        }
+      ]
+    },
+    {
+      "id": 36270527,
+      "name": "Ars Magna the Finite and the Infinite",
+      "type": "Effect Monster",
+      "frameType": "effect",
+      "card_images": [
+        {
+          "id": 36270527,
+          "image_url": "https://images.ygoprodeck.com/images/cards/36270527.jpg",
+          "image_url_small": "https://images.ygoprodeck.com/images/cards_small/36270527.jpg"
+        }
+      ]
+    },
+    {
+      "id": 34267821,
+      "name": "Artifact Lancea",
+      "type": "Effect Monster",
+      "frameType": "effect",
+      "card_images": [
+        {
+          "id": 34267821,
+          "image_url": "https://images.ygoprodeck.com/images/cards/34267821.jpg",
+          "image_url_small": "https://images.ygoprodeck.com/images/cards_small/34267821.jpg"
+        }
+      ]
+    },
+    {
+      "id": 27184601,
+      "name": "Artmage Diactorus",
+      "type": "Fusion Monster",
+      "frameType": "fusion",
+      "card_images": [
+        {
+          "id": 27184601,
+          "image_url": "https://images.ygoprodeck.com/images/cards/27184601.jpg",
+          "image_url_small": "https://images.ygoprodeck.com/images/cards_small/27184601.jpg"
+        }
+      ]
+    },
+    {
+      "id": 14558127,
+      "name": "Ash Blossom & Joyous Spring",
+      "type": "Tuner Monster",
+      "frameType": "effect",
+      "card_images": [
+        {
+          "id": 14558127,
+          "image_url": "https://images.ygoprodeck.com/images/cards/14558127.jpg",
+          "image_url_small": "https://images.ygoprodeck.com/images/cards_small/14558127.jpg"
+        }
+      ]
+    },
+    {
+      "id": 59400890,
+      "name": "Dark Magician of Destruction",
+      "type": "Fusion Monster",
+      "frameType": "fusion",
+      "card_images": [
+        {
+          "id": 59400890,
+          "image_url": "https://images.ygoprodeck.com/images/cards/59400890.jpg",
+          "image_url_small": "https://images.ygoprodeck.com/images/cards_small/59400890.jpg"
+        }
+      ]
+    },
+    {
+      "id": 40366667,
+      "name": "Dominus Impulse",
+      "type": "Trap Card",
+      "frameType": "trap",
+      "card_images": [
+        {
+          "id": 40366667,
+          "image_url": "https://images.ygoprodeck.com/images/cards/40366667.jpg",
+          "image_url_small": "https://images.ygoprodeck.com/images/cards_small/40366667.jpg"
+        }
+      ]
+    },
+    {
+      "id": 5041348,
+      "name": "Draco Berserker of the Tenyi",
+      "type": "Synchro Monster",
+      "frameType": "synchro",
+      "card_images": [
+        {
+          "id": 5041348,
+          "image_url": "https://images.ygoprodeck.com/images/cards/5041348.jpg",
+          "image_url_small": "https://images.ygoprodeck.com/images/cards_small/5041348.jpg"
+        }
+      ]
+    },
+    {
+      "id": 94145021,
+      "name": "Droll & Lock Bird",
+      "type": "Effect Monster",
+      "frameType": "effect",
+      "card_images": [
+        {
+          "id": 94145021,
+          "image_url": "https://images.ygoprodeck.com/images/cards/94145021.jpg",
+          "image_url_small": "https://images.ygoprodeck.com/images/cards_small/94145021.jpg"
+        }
+      ]
+    },
+    {
+      "id": 97268402,
+      "name": "Effect Veiler",
+      "type": "Tuner Monster",
+      "frameType": "effect",
+      "card_images": [
+        {
+          "id": 97268402,
+          "image_url": "https://images.ygoprodeck.com/images/cards/97268402.jpg",
+          "image_url_small": "https://images.ygoprodeck.com/images/cards_small/97268402.jpg"
+        }
+      ]
+    },
+    {
+      "id": 85976588,
+      "name": "Elfnote Fortuna",
+      "type": "Effect Monster",
+      "frameType": "effect",
+      "card_images": [
+        {
+          "id": 85976588,
+          "image_url": "https://images.ygoprodeck.com/images/cards/85976588.jpg",
+          "image_url_small": "https://images.ygoprodeck.com/images/cards_small/85976588.jpg"
+        }
+      ]
+    },
+    {
+      "id": 5559570,
+      "name": "Elfnote June Pride",
+      "type": "Synchro Monster",
+      "frameType": "synchro",
+      "card_images": [
+        {
+          "id": 5559570,
+          "image_url": "https://images.ygoprodeck.com/images/cards/5559570.jpg",
+          "image_url_small": "https://images.ygoprodeck.com/images/cards_small/5559570.jpg"
+        }
+      ]
+    },
+    {
+      "id": 13597785,
+      "name": "Elfnote Lucina",
+      "type": "Effect Monster",
+      "frameType": "effect",
+      "card_images": [
+        {
+          "id": 13597785,
+          "image_url": "https://images.ygoprodeck.com/images/cards/13597785.jpg",
+          "image_url_small": "https://images.ygoprodeck.com/images/cards_small/13597785.jpg"
+        }
+      ]
+    },
+    {
+      "id": 12375297,
+      "name": "Elfnote Power Patron",
+      "type": "Tuner Monster",
+      "frameType": "effect",
+      "card_images": [
+        {
+          "id": 12375297,
+          "image_url": "https://images.ygoprodeck.com/images/cards/12375297.jpg",
+          "image_url_small": "https://images.ygoprodeck.com/images/cards_small/12375297.jpg"
+        }
+      ]
+    },
+    {
+      "id": 56651978,
+      "name": "Elfnote Regina",
+      "type": "Effect Monster",
+      "frameType": "effect",
+      "card_images": [
+        {
+          "id": 56651978,
+          "image_url": "https://images.ygoprodeck.com/images/cards/56651978.jpg",
+          "image_url_small": "https://images.ygoprodeck.com/images/cards_small/56651978.jpg"
+        }
+      ]
+    },
+    {
+      "id": 42302563,
+      "name": "Elfnote Seraphim Strelitzia",
+      "type": "Synchro Monster",
+      "frameType": "synchro",
+      "card_images": [
+        {
+          "id": 42302563,
+          "image_url": "https://images.ygoprodeck.com/images/cards/42302563.jpg",
+          "image_url_small": "https://images.ygoprodeck.com/images/cards_small/42302563.jpg"
+        }
+      ]
+    },
+    {
+      "id": 24092792,
+      "name": "Elfnotes: Rhapsodia of Madness",
+      "type": "Trap Card",
+      "frameType": "trap",
+      "card_images": [
+        {
+          "id": 24092792,
+          "image_url": "https://images.ygoprodeck.com/images/cards/24092792.jpg",
+          "image_url_small": "https://images.ygoprodeck.com/images/cards_small/24092792.jpg"
+        }
+      ]
+    },
+    {
+      "id": 35103106,
+      "name": "Evolzar Lars",
+      "type": "XYZ Monster",
+      "frameType": "xyz",
+      "card_images": [
+        {
+          "id": 35103106,
+          "image_url": "https://images.ygoprodeck.com/images/cards/35103106.jpg",
+          "image_url_small": "https://images.ygoprodeck.com/images/cards_small/35103106.jpg"
+        }
+      ]
+    },
+    {
+      "id": 59438930,
+      "name": "Ghost Ogre & Snow Rabbit",
+      "type": "Tuner Monster",
+      "frameType": "effect",
+      "card_images": [
+        {
+          "id": 59438930,
+          "image_url": "https://images.ygoprodeck.com/images/cards/59438930.jpg",
+          "image_url_small": "https://images.ygoprodeck.com/images/cards_small/59438930.jpg"
+        }
+      ]
+    },
+    {
+      "id": 2729965,
+      "name": "Hey, Space Trunade!",
+      "type": "Spell Card",
+      "frameType": "spell",
+      "card_images": [
+        {
+          "id": 2729965,
+          "image_url": "https://images.ygoprodeck.com/images/cards/2729965.jpg",
+          "image_url_small": "https://images.ygoprodeck.com/images/cards_small/2729965.jpg"
+        }
+      ]
+    },
+    {
+      "id": 98978921,
+      "name": "Link Spider",
+      "type": "Link Monster",
+      "frameType": "link",
+      "card_images": [
+        {
+          "id": 98978921,
+          "image_url": "https://images.ygoprodeck.com/images/cards/98978921.jpg",
+          "image_url_small": "https://images.ygoprodeck.com/images/cards_small/98978921.jpg"
+        }
+      ]
+    },
+    {
+      "id": 4063756,
+      "name": "Mediclius the Extraordinary Power Patron",
+      "type": "Link Monster",
+      "frameType": "link",
+      "card_images": [
+        {
+          "id": 4063756,
+          "image_url": "https://images.ygoprodeck.com/images/cards/4063756.jpg",
+          "image_url_small": "https://images.ygoprodeck.com/images/cards_small/4063756.jpg"
+        }
+      ]
+    },
+    {
+      "id": 97556336,
+      "name": "Medius the Pure",
+      "type": "Effect Monster",
+      "frameType": "effect",
+      "card_images": [
+        {
+          "id": 97556336,
+          "image_url": "https://images.ygoprodeck.com/images/cards/97556336.jpg",
+          "image_url_small": "https://images.ygoprodeck.com/images/cards_small/97556336.jpg"
+        }
+      ]
+    },
+    {
+      "id": 42141493,
+      "name": "Mulcharmy Fuwalos",
+      "type": "Effect Monster",
+      "frameType": "effect",
+      "card_images": [
+        {
+          "id": 42141493,
+          "image_url": "https://images.ygoprodeck.com/images/cards/42141493.jpg",
+          "image_url_small": "https://images.ygoprodeck.com/images/cards_small/42141493.jpg"
+        }
+      ]
+    },
+    {
+      "id": 84192580,
+      "name": "Mulcharmy Purulia",
+      "type": "Effect Monster",
+      "frameType": "effect",
+      "card_images": [
+        {
+          "id": 84192580,
+          "image_url": "https://images.ygoprodeck.com/images/cards/84192580.jpg",
+          "image_url_small": "https://images.ygoprodeck.com/images/cards_small/84192580.jpg"
+        }
+      ]
+    },
+    {
+      "id": 8165596,
+      "name": "Number 90: Galaxy-Eyes Photon Lord",
+      "type": "XYZ Monster",
+      "frameType": "xyz",
+      "card_images": [
+        {
+          "id": 8165596,
+          "image_url": "https://images.ygoprodeck.com/images/cards/8165596.jpg",
+          "image_url_small": "https://images.ygoprodeck.com/images/cards_small/8165596.jpg"
+        }
+      ]
+    },
+    {
+      "id": 25661743,
+      "name": "Prohibited Power Patron Portal - Terminus",
+      "type": "Spell Card",
+      "frameType": "spell",
+      "card_images": [
+        {
+          "id": 25661743,
+          "image_url": "https://images.ygoprodeck.com/images/cards/25661743.jpg",
+          "image_url_small": "https://images.ygoprodeck.com/images/cards_small/25661743.jpg"
+        }
+      ]
+    },
+    {
+      "id": 60465049,
+      "name": "Psychic End Punisher",
+      "type": "Synchro Monster",
+      "frameType": "synchro",
+      "card_images": [
+        {
+          "id": 60465049,
+          "image_url": "https://images.ygoprodeck.com/images/cards/60465049.jpg",
+          "image_url_small": "https://images.ygoprodeck.com/images/cards_small/60465049.jpg"
+        }
+      ]
+    },
+    {
+      "id": 31822037,
+      "name": "Purification Power Patron",
+      "type": "Link Monster",
+      "frameType": "link",
+      "card_images": [
+        {
+          "id": 31822037,
+          "image_url": "https://images.ygoprodeck.com/images/cards/31822037.jpg",
+          "image_url_small": "https://images.ygoprodeck.com/images/cards_small/31822037.jpg"
+        }
+      ]
+    },
+    {
+      "id": 29301450,
+      "name": "S:P Little Knight",
+      "type": "Link Monster",
+      "frameType": "link",
+      "card_images": [
+        {
+          "id": 29301450,
+          "image_url": "https://images.ygoprodeck.com/images/cards/29301450.jpg",
+          "image_url_small": "https://images.ygoprodeck.com/images/cards_small/29301450.jpg"
+        }
+      ]
+    },
+    {
+      "id": 67750322,
+      "name": "Skull Meister",
+      "type": "Effect Monster",
+      "frameType": "effect",
+      "card_images": [
+        {
+          "id": 67750322,
+          "image_url": "https://images.ygoprodeck.com/images/cards/67750322.jpg",
+          "image_url_small": "https://images.ygoprodeck.com/images/cards_small/67750322.jpg"
+        }
+      ]
+    },
+    {
+      "id": 37706769,
+      "name": "The Executor of the Underworld - Pluto",
+      "type": "Synchro Tuner Monster",
+      "frameType": "synchro",
+      "card_images": [
+        {
+          "id": 37706769,
+          "image_url": "https://images.ygoprodeck.com/images/cards/37706769.jpg",
+          "image_url_small": "https://images.ygoprodeck.com/images/cards_small/37706769.jpg"
+        }
+      ]
+    },
+    {
+      "id": 24203749,
+      "name": "The Great Gallant Bandit",
+      "type": "Effect Monster",
+      "frameType": "effect",
+      "card_images": [
+        {
+          "id": 24203749,
+          "image_url": "https://images.ygoprodeck.com/images/cards/24203749.jpg",
+          "image_url_small": "https://images.ygoprodeck.com/images/cards_small/24203749.jpg"
+        }
+      ]
+    },
+    {
+      "id": 73082255,
+      "name": "The Zombie Vampire",
+      "type": "XYZ Monster",
+      "frameType": "xyz",
+      "card_images": [
+        {
+          "id": 73082255,
+          "image_url": "https://images.ygoprodeck.com/images/cards/73082255.jpg",
+          "image_url_small": "https://images.ygoprodeck.com/images/cards_small/73082255.jpg"
+        }
+      ]
+    },
+    {
+      "id": 74733322,
+      "name": "Theorealize",
+      "type": "Spell Card",
+      "frameType": "spell",
+      "card_images": [
+        {
+          "id": 74733322,
+          "image_url": "https://images.ygoprodeck.com/images/cards/74733322.jpg",
+          "image_url_small": "https://images.ygoprodeck.com/images/cards_small/74733322.jpg"
+        }
+      ]
+    },
+    {
+      "id": 90875418,
+      "name": "Theorealized Medius",
+      "type": "Effect Monster",
+      "frameType": "effect",
+      "card_images": [
+        {
+          "id": 90875418,
+          "image_url": "https://images.ygoprodeck.com/images/cards/90875418.jpg",
+          "image_url_small": "https://images.ygoprodeck.com/images/cards_small/90875418.jpg"
+        }
+      ]
+    },
+    {
+      "id": 14883228,
+      "name": "Typhoon",
+      "type": "Trap Card",
+      "frameType": "trap",
+      "card_images": [
+        {
+          "id": 14883228,
+          "image_url": "https://images.ygoprodeck.com/images/cards/14883228.jpg",
+          "image_url_small": "https://images.ygoprodeck.com/images/cards_small/14883228.jpg"
+        }
+      ]
+    },
+    {
+      "id": 70488851,
+      "name": "Vidolium the Unstable Power Patron of Unity",
+      "type": "Pendulum Effect Monster",
+      "frameType": "effect_pendulum",
+      "card_images": [
+        {
+          "id": 70488851,
+          "image_url": "https://images.ygoprodeck.com/images/cards/70488851.jpg",
+          "image_url_small": "https://images.ygoprodeck.com/images/cards_small/70488851.jpg"
+        }
+      ]
+    }
+  ]
+}

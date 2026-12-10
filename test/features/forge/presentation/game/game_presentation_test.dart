@@ -122,7 +122,8 @@ void main() {
           [for (final g in added) gameCopy(g).name],
           ['Lorcana', 'One Piece', 'Yu-Gi-Oh!', 'Riftbound'],
         );
-        for (final g in added) {
+        // FT-118 : Yu-Gi-Oh! a sa planche d'exemple.
+        for (final g in added.where((g) => g != GameId.yugioh)) {
           expect(gamePresentation(g).showcase, isEmpty, reason: g.name);
         }
       },
