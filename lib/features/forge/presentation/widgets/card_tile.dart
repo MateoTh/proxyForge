@@ -20,9 +20,24 @@ typedef ThumbnailImage = ImageProvider Function(Uri url);
 
 /// Vignettes de l'app : CDN Scryfall, ou fichier local pour un design de
 /// Mes designs (FT-077, `file:`).
+///
+/// Une image de l'API (`api.scryfall.com/cards/<set>/<n>?format=image`, la
+/// planche de l'accueil) envoie `Accept` et le User-Agent de l'app : sans
+/// `Accept`, l'API répond 400 (le navigateur l'envoie, `NetworkImage` natif
+/// non).
 ImageProvider cardThumbnail(Uri url) => url.isScheme('file')
     ? localFileImage(url.toFilePath())
-    : NetworkImage(url.toString());
+    : NetworkImage(
+        url.toString(),
+        headers: url.host == 'api.scryfall.com' ? scryfallImageHeaders : null,
+      );
+
+/// En-têtes des images de l'API Scryfall (même User-Agent que
+/// `HttpScryfallGateway`).
+const Map<String, String> scryfallImageHeaders = {
+  'Accept': 'image/*',
+  'User-Agent': 'proxyforge/0.1 (usage perso, impression proxy)',
+};
 
 /// Branchements de la vue grande carte sur les tuiles (FT-084), fournis par
 /// la page : face affichée, ⧉, loupe.

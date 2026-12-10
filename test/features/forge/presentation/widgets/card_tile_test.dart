@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:proxyforge/features/forge/data/http_scryfall_gateway.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
 import 'package:proxyforge/features/forge/presentation/forge_keys.dart';
@@ -125,6 +126,10 @@ void main() {
       ) as NetworkImage;
       expect(image.headers?['Accept'], 'image/*');
       expect(image.headers?['User-Agent'], startsWith('proxyforge/'));
+    });
+
+    test('Same User-Agent as the Scryfall gateway', () {
+      expect(scryfallImageHeaders['User-Agent'], HttpScryfallGateway.userAgent);
     });
 
     test('A CDN image sends nothing more', () {
