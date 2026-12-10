@@ -1,7 +1,7 @@
 ---
 id: FT-108
 title: "Design web sur l'app mobile : écran decklist (W8)"
-status: in_progress
+status: done
 priority: high
 assigned_to: "Matéo"
 assigned_agent: "Claude"
@@ -10,8 +10,8 @@ evolves: "FT-070, FT-101, FT-105"
 created: 2026-12-10
 updated: 2026-12-10
 started: 2026-12-10
+completed: 2026-12-10
 sdd_pipeline: proxyforge-sdd
-phase: P6
 ---
 
 # FT-108 — Design web sur l'app mobile : écran decklist
@@ -161,7 +161,7 @@ Desktop », « Impression en 745 × 1040 ».
       - build iOS simulateur ou Android si l'outil est là, sinon macOS
         debug et web.
 
-## Arbitrages de l'agent (à valider par Matéo)
+## Arbitrages de l'agent (validés par Matéo le 2026-12-10, « Oui, clôture et spec »)
 
 1. **« Effacer »** gardé sur la ligne d'état d'une decklist collée (règle
    2) ; W8 ne le montre qu'avec l'exemple.
