@@ -111,6 +111,30 @@ void main() {
     expect(shows(front), findsOneWidget);
   });
 
+  // Retour de Matéo (2026-12-10) : sur desktop, la planche de l'accueil
+  // montrait la première impression au lieu de celle indiquée. L'image
+  // `api.scryfall.com/cards/<set>/<n>?format=image` répond 400 sans
+  // `Accept` (que `NetworkImage` natif n'envoie pas) ; le repli prenait la
+  // main.
+  group('FT-105 — images de l\'API Scryfall', () {
+    test('An api.scryfall.com image sends Accept and the User-Agent', () {
+      final image = cardThumbnail(
+        Uri.parse(
+          'https://api.scryfall.com/cards/c21/263?format=image&version=normal',
+        ),
+      ) as NetworkImage;
+      expect(image.headers?['Accept'], 'image/*');
+      expect(image.headers?['User-Agent'], startsWith('proxyforge/'));
+    });
+
+    test('A CDN image sends nothing more', () {
+      final image = cardThumbnail(
+        Uri.parse('https://cards.scryfall.io/normal/front/a/b.jpg'),
+      ) as NetworkImage;
+      expect(image.headers, isNull);
+    });
+  });
+
   group('FT-077 — vignettes locales', () {
     test('a file URI is read from disk, a Scryfall URL from the network', () {
       final local = cardThumbnail(Uri.file('/designs/a1-front.png'));
