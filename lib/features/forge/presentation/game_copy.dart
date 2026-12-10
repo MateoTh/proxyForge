@@ -21,6 +21,7 @@ class GameCopy {
     required this.formatHelpShort,
     required this.lineExample,
     required this.trademark,
+    required this.exampleDecklist,
   });
 
   static const magic = GameCopy(
@@ -34,6 +35,15 @@ class GameCopy {
     trademark:
         "Magic: The Gathering est une marque de Wizards of the Coast ; "
         "proxyforge n'y est pas affilié.",
+    exampleDecklist:
+        '1 Kambal, Profiteering Mayor (OTJ) 211\n'
+        '1 Swords to Plowshares (WHO) 212\n'
+        '1 Invasion of Tolvada (MOM) 241\n'
+        '1 Skyclave Apparition (ZNR) 39\n'
+        '1 Sol Ring (C21) 263\n'
+        '1 Arcane Signet (C20) 237\n'
+        '11 Plains (OTJ) 272\n'
+        '8 Swamp (OTJ) 274',
   );
 
   static const pokemon = GameCopy(
@@ -48,6 +58,16 @@ class GameCopy {
     trademark:
         'Pokémon est une marque de The Pokémon Company, Nintendo, Creatures '
         "Inc. et GAME FREAK inc. ; proxyforge n'y est pas affilié.",
+    // Maquette § 7 : un export de Pokémon TCG Live.
+    exampleDecklist:
+        'Pokémon: 5\n'
+        '3 Charizard ex OBF 125\n'
+        '2 Pidgeot ex OBF 164\n'
+        'Trainer: 8\n'
+        '4 Arven SVI 166\n'
+        '4 Rare Candy SVI 191\n'
+        'Energy: 6\n'
+        '6 Basic Fire Energy SVE 2',
   );
 
   /// Nom du jeu, dans le titre et la liste du sélecteur.
@@ -69,6 +89,9 @@ class GameCopy {
 
   /// Fin de la mention légale.
   final String trademark;
+
+  /// Deck de « Essayer avec un exemple » (AC-6).
+  final String exampleDecklist;
 
   /// Aide du champ Decklist.
   String get placeholder => '$exampleLines\n…\n$formatHelp';

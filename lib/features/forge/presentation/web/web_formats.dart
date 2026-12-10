@@ -5,6 +5,7 @@ import '../../domain/models/print_plan.dart';
 import '../../domain/print_planner.dart';
 import '../formats.dart' show cutLayoutLabel, formatBytes;
 import '../game_copy.dart';
+import '../../domain/game/game_id.dart';
 
 // FT-089, FT-105 : copie et fonctions pures des accueils web
 // (`refs/maquette/forge-7-web.dc.html`, W1 à W4 et W8).
@@ -60,15 +61,9 @@ const String webNoCardRecognized = 'Aucune carte reconnue';
 /// Mention légale de Magic ; FT-114 : `GameCopy.mention*` du jeu courant.
 final String webMentionLong = GameCopy.magic.mentionLong;
 final String webMentionShort = GameCopy.magic.mentionShort;
-const String webExampleDecklist =
-    '1 Kambal, Profiteering Mayor (OTJ) 211\n'
-    '1 Swords to Plowshares (WHO) 212\n'
-    '1 Invasion of Tolvada (MOM) 241\n'
-    '1 Skyclave Apparition (ZNR) 39\n'
-    '1 Sol Ring (C21) 263\n'
-    '1 Arcane Signet (C20) 237\n'
-    '11 Plains (OTJ) 272\n'
-    '8 Swamp (OTJ) 274';
+
+/// L'exemple de Magic ; FT-114 : `GameCopy.exampleDecklist` du jeu courant.
+final String webExampleDecklist = GameCopy.magic.exampleDecklist;
 
 /// Une carte de la vitrine : nom affiché, URL fixe `normal` de
 /// `cards.scryfall.io` (relevée le 2026-12-09 ; le CDN d'images n'a pas de
@@ -123,6 +118,39 @@ final List<WebShowcaseCard> webShowcaseSheet = [
   _plains,
   _swamp,
 ];
+
+/// Image `low` d'une carte sur le CDN de TCGdex (relevée le 2026-12-10).
+WebShowcaseCard _tcgdex(String name, String path) => (
+  name: name,
+  image: Uri.parse('https://assets.tcgdex.net/en/sv/$path/low.png'),
+);
+
+final WebShowcaseCard _charizard = _tcgdex('Charizard ex', 'sv03/125');
+final WebShowcaseCard _pidgeot = _tcgdex('Pidgeot ex', 'sv03/164');
+final WebShowcaseCard _arven = _tcgdex('Arven', 'sv01/166');
+final WebShowcaseCard _rareCandy = _tcgdex('Rare Candy', 'sv01/191');
+
+/// SVE 2 n'a pas d'image chez TCGdex : la même énergie en OBF 230.
+final WebShowcaseCard _fire = _tcgdex('Basic Fire Energy', 'sv03/230');
+
+/// FT-114 AC-6 : la planche d'exemple de Pokémon, les cartes de son exemple.
+final List<WebShowcaseCard> pokemonShowcaseSheet = [
+  _charizard,
+  _charizard,
+  _pidgeot,
+  _arven,
+  _arven,
+  _rareCandy,
+  _rareCandy,
+  _fire,
+  _fire,
+];
+
+/// La planche d'exemple du jeu [game].
+List<WebShowcaseCard> showcaseFor(GameId game) => switch (game) {
+  GameId.magic => webShowcaseSheet,
+  GameId.pokemon => pokemonShowcaseSheet,
+};
 
 String _plural(int n, String one, String many) => n == 1 ? one : many;
 

@@ -56,7 +56,7 @@ ForgeState _web() {
         duplex: Duplex.longEdge,
       ),
     ),
-    input: const PastedDecklist(webExampleDecklist),
+    input: PastedDecklist(webExampleDecklist),
   );
 }
 

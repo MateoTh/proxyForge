@@ -2,6 +2,8 @@ import 'package:flutter/widgets.dart';
 
 import '../../domain/game/game_id.dart';
 import '../game_copy.dart';
+import '../../domain/decklist_parser.dart';
+import '../../domain/game/deck_parser.dart';
 
 /// Le jeu courant et le sélecteur (FT-114), posés au-dessus du navigateur
 /// comme `CardFormatScope` : tout écran lit le jeu, ses textes et la liste
@@ -12,8 +14,15 @@ class GameScope extends InheritedWidget {
     required this.game,
     required this.games,
     required this.onSelect,
+    this.parser = const DecklistParser(),
     required super.child,
   });
+
+  /// Le parseur du jeu, pour lire la decklist à l'accueil (AC-6).
+  final DeckParser parser;
+
+  static DeckParser parserOf(BuildContext context) =>
+      maybeOf(context)?.parser ?? const DecklistParser();
 
   final GameId game;
   final List<GameId> games;

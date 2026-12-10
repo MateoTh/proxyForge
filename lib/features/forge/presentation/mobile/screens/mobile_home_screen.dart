@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../../domain/decklist_parser.dart';
 import '../../cubit/forge_state.dart';
 import '../../formats.dart';
 import '../../theme/forge_colors.dart';
@@ -96,8 +95,6 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
     widget.onText(text);
   }
 
-  static const _parser = DecklistParser();
-
   @override
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
@@ -118,8 +115,9 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
     final web = widget.isWeb;
     final text = state.input.text ?? '';
     final filled = state.hasDecklist;
-    final example = web && text == webExampleDecklist;
-    final parsed = _parser.parse(text);
+    final copy = GameScope.copyOf(context);
+    final example = web && text == copy.exampleDecklist;
+    final parsed = GameScope.parserOf(context).parse(text);
     final recognized = parsed.entries.isNotEmpty;
     // FT-089 : sur le web, Aperçu et Forger demandent une carte reconnue.
     final canGo = state.canForge && recognized;
@@ -181,7 +179,7 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
                     key: MobileKeys.webTryExample,
                     label: webTryExampleShortLabel,
                     height: 44,
-                    onPressed: () => widget.onText(webExampleDecklist),
+                    onPressed: () => widget.onText(copy.exampleDecklist),
                   )
                 else
                   WebLink(

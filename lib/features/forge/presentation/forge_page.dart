@@ -173,7 +173,10 @@ class _ForgePageState extends State<ForgePage> {
     return desktopDecklistNotice(
       colors: ForgeColors.of(context),
       state: state,
-      draft: decklistDraft(state.input.text ?? ''),
+      draft: decklistDraft(
+        state.input.text ?? '',
+        parser: GameScope.parserOf(context),
+      ),
       onContinueWithoutUpscale: cubit.continueWithoutUpscale,
       onReactivateUpscale: () => cubit.setSkipUpscale(false),
     );

@@ -37,6 +37,7 @@ class ProxyforgeApp extends StatelessWidget {
             game: cubit.game.id,
             games: cubit.games,
             onSelect: cubit.selectGame,
+            parser: cubit.game.parser,
             child: child!,
           ),
         ),

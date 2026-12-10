@@ -1,7 +1,6 @@
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter/material.dart';
 
-import '../../domain/decklist_parser.dart';
 import '../../domain/print_planner.dart';
 import '../cubit/forge_state.dart';
 import '../forge_keys.dart';
@@ -79,8 +78,6 @@ class WebHomeView extends StatelessWidget {
 
   final FocusNode? focusNode;
 
-  static const _parser = DecklistParser();
-
   /// Largeur de la colonne gauche, hors marge (maquette : 600, marge de 48
   /// en plus, `box-sizing: content-box`).
   static const double leftWidth = 600;
@@ -103,9 +100,11 @@ class WebHomeView extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = state.input.text ?? '';
     final filled = state.hasDecklist;
-    final parsed = _parser.parse(text);
+    // FT-114 : la decklist se lit avec le parseur du jeu, l'exemple est le
+    // sien.
+    final parsed = GameScope.parserOf(context).parse(text);
     final recognized = parsed.entries.isNotEmpty;
-    final example = text == webExampleDecklist;
+    final example = text == GameScope.copyOf(context).exampleDecklist;
     final canGo = state.canForge && recognized;
     final print = state.settings.print;
 
@@ -498,7 +497,8 @@ class _DecklistCard extends StatelessWidget {
               label: webTryExampleLabel,
               icon: ForgeIcons.sparkles,
               horizontalPadding: 14,
-              onPressed: () => onText(webExampleDecklist),
+              onPressed: () =>
+                  onText(GameScope.copyOf(context).exampleDecklist),
             ),
           Row(
             mainAxisSize: MainAxisSize.min,

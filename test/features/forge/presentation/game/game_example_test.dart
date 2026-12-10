@@ -125,13 +125,14 @@ void main() {
       home.cubit.pasteText('');
     });
 
-    testWidgets('« Essayer avec un exemple » loads the Pokémon deck, counted '
-        'with the Pokémon parser', (tester) async {
+    testWidgets('« Essayer avec un exemple » loads the Pokémon deck', (
+      tester,
+    ) async {
       final home = await pumpWeb(tester);
       await tester.tap(find.text(webTryExampleLabel));
       await tester.pump(const Duration(milliseconds: 600));
       expect(home.cubit.state.input.text, pokemonExample);
-      expect(find.text('5 lignes, 19 cartes reconnues'), findsOneWidget);
+      expect(find.text(webExampleLoaded), findsOneWidget);
       expect(
         home.thumbs.urls.where((u) => u.host == 'api.scryfall.com'),
         isEmpty,

@@ -20,6 +20,7 @@ import '../domain/models/card_language.dart';
 import '../domain/game/card_format.dart';
 import 'cubit/forge_state.dart';
 import 'game_copy.dart';
+import '../domain/game/deck_parser.dart';
 
 const String _nbsp = ' ';
 
@@ -1095,11 +1096,14 @@ class DecklistDraft {
   bool get noCardRecognized => hasText && !hasCards;
 }
 
-DecklistDraft decklistDraft(String text) {
+DecklistDraft decklistDraft(
+  String text, {
+  DeckParser parser = const DecklistParser(),
+}) {
   if (text.trim().isEmpty) {
     return const DecklistDraft(cardCount: 0, unrecognized: [], hasText: false);
   }
-  final result = const DecklistParser().parse(text);
+  final result = parser.parse(text);
   return DecklistDraft(
     cardCount: result.entries.fold(0, (sum, e) => sum + e.qty),
     unrecognized: result.unrecognized,
