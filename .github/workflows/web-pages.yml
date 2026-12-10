@@ -1,9 +1,14 @@
 # EN-005 AC-9 : version web (sans upscale) publiée sur GitHub Pages.
 #
-# Déclenchement manuel seulement (Actions → « Web (GitHub Pages) » → Run
-# workflow), depuis main : l'environnement github-pages n'accepte que la
-# branche par défaut. Prérequis, réglé une fois sur le dépôt : Settings →
-# Pages → Source : GitHub Actions.
+# Deux déclenchements :
+# - manuel (Actions → « Web (GitHub Pages) » → Run workflow), depuis main ;
+# - automatique après une version : quand « Windows release » réussit sur un
+#   tag v<version>, le site est reconstruit depuis le commit du tag. Un
+#   workflow_run tourne toujours sur la branche par défaut, seule acceptée
+#   par l'environnement github-pages. Un build Windows de main (sans tag) ou
+#   en échec ne publie rien.
+# Prérequis, réglé une fois sur le dépôt : Settings → Pages → Source :
+# GitHub Actions.
 #
 # --no-web-resources-cdn : CanvasKit est servi par le site, pas par
 # gstatic.com (aucun appel hors Scryfall et le site lui-même).
@@ -11,6 +16,9 @@ name: Web (GitHub Pages)
 
 on:
   workflow_dispatch:
+  workflow_run:
+    workflows: ['Windows release']
+    types: [completed]
 
 permissions:
   contents: read
@@ -23,9 +31,17 @@ concurrency:
 
 jobs:
   build:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      startsWith(github.event.workflow_run.head_branch, 'v'))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          # Après une version : le commit du tag ; à la main : main.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - uses: subosito/flutter-action@v2
         with:
