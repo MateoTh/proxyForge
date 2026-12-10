@@ -1,0 +1,91 @@
+FT-116 — fumée du 2026-12-10T19:38
+Deck de la fixture : 21 lignes, 60 cartes, non reconnues : 0
+
+=== LorcanaJSON + Ravensburger (desktop, mobile) ===
+Index anglais : HTTP 200, 1683 Ko transférés (compressé)
+Premier chargement : 3555 cartes en 627 ms
+Second chargement (disque, après metadata.json) : 203 ms
+Deck résolu : 21 lignes sur 21, 60 cartes, introuvables : [] (14 ms)
+  3 Mulan - Disguised Soldier → 7-193
+  4 Tipo - Growing Son → 5-157
+  4 Cinderella - Dream Come True → 10-155
+  2 Kida - Creative Thinker → 7-164
+  2 Angel - Experiment 624 → 11-191
+  2 Cogsworth - Grandfather Clock → 2-142
+  3 Merida - Formidable Archer → 12-191
+  2 Namaari - Single-Minded Rival → 8-198
+  4 Goliath - Clan Leader → 10-173
+  4 Tinker Bell - Giant Fairy → 9-188
+  4 Ariel - Sonic Warrior → 9-195
+  2 Cinderella - Unintentional Icon → 14-157
+  2 Hades - Infernal Schemer → 9-151
+  2 Cinderella - Stouthearted → 2-177
+  4 Sail the Azurite Sea → 6-163
+  2 Three Arrows → 12-197
+  3 Strength of a Raging Fire → 9-201
+  4 And Then Along Came Zeus → 3-195
+  3 Let It Go → 11-163
+  2 Grab Your Sword → 1-198
+  2 Beyond the Horizon → 8-202
+En français : 21 lignes, replis anglais : 0 [] (247 ms)
+  Mulan - Disguised Soldier → Mulan - Soldat déguisé
+  Tipo - Growing Son → Tipo - Fils en croissance
+  Cinderella - Dream Come True → Cendrillon - Rêve qui se réalise
+Nom français « Elsa - Reine des Neiges » → [Elsa - Snow Queen 9-53]
+Autres artworks de Elsa - Snow Queen : [9-53, 9-210 epic, 1-41, p1-3 promo]
+Autres artworks de Tinker Bell - Giant Fairy : [9-188, cc1-6 promo, p3-11 promo, 1-193, 1-216 enchanted]
+Langues de 9-53 : [en Elsa - Snow Queen, fr Elsa - Reine des Neiges, de Elsa - Eiskönigin, it Elsa - Regina delle Nevi]
+Clé p2-26 : [Moana - Adventurer of Land and Sea, Vaiana - Adventurer of Land and Sea] ; clés en double : 1 [p2-26]
+Noms de l'index relus par le parser : 3555 sur 3555
+Cadres : normal 2877, enchanted 240, promo 215, quest 103, epic 108, iconic 12 ; Lieux : 124
+Image normale 9-53 (Elsa - Snow Queen) : HTTP 200, JPEG 277 Ko en 723 ms ; 1468 × 2048 px ; PNG 2194 Ko en 374 ms ; bord : black
+Image enchantée 1-207 (Elsa - Spirit of Winter) : HTTP 200, JPEG 304 Ko en 68 ms ; 1468 × 2048 px ; PNG 2425 Ko en 341 ms ; bord : silver
+Image Lieu 3-32 (Never Land - Mermaid Lagoon) : HTTP 200, JPEG 294 Ko en 102 ms ; 1468 × 2048 px ; PNG 2400 Ko en 344 ms ; bord : black
+Hôtes contactés : [api.lorcana.ravensburger.com, lorcanajson.org]
+CORS (access-control-allow-origin) : [api.lorcana.ravensburger.com → aucun, lorcanajson.org → aucun]
+Index anglais sur disque : 9.2 Mo
+
+=== dreamborn.ink (web, Origin: https://mateoth.github.io) ===
+Index anglais : HTTP 200, 350 Ko transférés (compressé)
+Premier chargement : 3453 cartes en 673 ms
+Second chargement (mémoire) : 0 ms
+Deck résolu : 21 lignes sur 21, 60 cartes, introuvables : [] (13 ms)
+  3 Mulan - Disguised Soldier → 7-193
+  4 Tipo - Growing Son → 5-157
+  4 Cinderella - Dream Come True → 10-155
+  2 Kida - Creative Thinker → 7-164
+  2 Angel - Experiment 624 → 11-191
+  2 Cogsworth - Grandfather Clock → 2-142
+  3 Merida - Formidable Archer → 12-191
+  2 Namaari - Single-Minded Rival → 8-198
+  4 Goliath - Clan Leader → 10-173
+  4 Tinker Bell - Giant Fairy → 9-188
+  4 Ariel - Sonic Warrior → 9-195
+  2 Cinderella - Unintentional Icon → 14-157
+  2 Hades - Infernal Schemer → 9-151
+  2 Cinderella - Stouthearted → 2-177
+  4 Sail the Azurite Sea → 6-163
+  2 Three Arrows → 12-197
+  3 Strength of a Raging Fire → 9-201
+  4 And Then Along Came Zeus → 3-195
+  3 Let It Go → 11-163
+  2 Grab Your Sword → 1-198
+  2 Beyond the Horizon → 8-202
+En français : 21 lignes, replis anglais : 0 [] (436 ms)
+  Mulan - Disguised Soldier → Mulan - Soldat déguisé
+  Tipo - Growing Son → Tipo - Fils en croissance
+  Cinderella - Dream Come True → Cendrillon - Rêve qui se réalise
+Nom français « Elsa - Reine des Neiges » → [Elsa - Snow Queen 9-53]
+Autres artworks de Elsa - Snow Queen : [9-53, 9-210 epic, 1-41, p1-3 promo]
+Autres artworks de Tinker Bell - Giant Fairy : [9-188, cc1-6 promo, p3-11 promo, 1-193, 1-216 enchanted]
+Langues de 9-53 : [en Elsa - Snow Queen, fr Elsa - Reine des Neiges, de Elsa - Eiskönigin, it Elsa - Regina delle Nevi]
+Clé p2-26 : [Moana - Adventurer of Land and Sea] ; clés en double : 0 []
+Noms de l'index relus par le parser : 3453 sur 3453
+Cadres : normal 2877, enchanted 240, promo 216, epic 108, iconic 12 ; Lieux : 116
+Image normale 9-53 (Elsa - Snow Queen) : HTTP 200, WebP 64 Ko en 434 ms ; 734 × 1024 px ; PNG 836 Ko en 288 ms ; bord : black
+Image enchantée 1-207 (Elsa - Spirit of Winter) : HTTP 200, WebP 72 Ko en 95 ms ; 734 × 1024 px ; PNG 928 Ko en 144 ms ; bord : silver
+Image Lieu 3-32 (Never Land - Mermaid Lagoon) : HTTP 200, WebP 68 Ko en 116 ms ; 734 × 1024 px ; PNG 881 Ko en 144 ms ; bord : black
+Hôtes contactés : [cdn.dreamborn.ink, dreamborn.ink]
+CORS (access-control-allow-origin) : [cdn.dreamborn.ink → *, dreamborn.ink → *]
+
+Résultat : OK
