@@ -1,0 +1,4870 @@
+{
+ "metadata": {
+  "formatVersion": "2.4.1",
+  "generatedOn": "2026-11-08T19:41:47",
+  "language": "de"
+ },
+ "sets": {
+  "1": {
+   "prereleaseDate": "2023-08-18",
+   "releaseDate": "2023-09-01",
+   "hasAllCards": true,
+   "type": "expansion",
+   "number": 1,
+   "allowedInFormats": {
+    "Core": {
+     "allowed": false,
+     "allowedUntilDate": "2025-09-05",
+     "rotationGroup": 1
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2023-09-08",
+   "name": "Das Erste Kapitel",
+   "cardCounts": {
+    "base": 204,
+    "nonBase": 12,
+    "promo": 4,
+    "total": 220
+   }
+  },
+  "2": {
+   "prereleaseDate": "2023-11-17",
+   "releaseDate": "2023-12-01",
+   "hasAllCards": true,
+   "type": "expansion",
+   "number": 2,
+   "allowedInFormats": {
+    "Core": {
+     "allowed": false,
+     "allowedUntilDate": "2025-09-05",
+     "rotationGroup": 1
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2023-12-08",
+   "name": "Aufstieg der Flutgestalten",
+   "cardCounts": {
+    "base": 204,
+    "nonBase": 12,
+    "promo": 2,
+    "total": 218
+   }
+  },
+  "3": {
+   "prereleaseDate": "2024-02-23",
+   "releaseDate": "2024-03-08",
+   "hasAllCards": true,
+   "type": "expansion",
+   "number": 3,
+   "allowedInFormats": {
+    "Core": {
+     "allowed": false,
+     "allowedUntilDate": "2025-09-05",
+     "rotationGroup": 1
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2024-03-15",
+   "name": "Die Tintenlande",
+   "cardCounts": {
+    "base": 208,
+    "nonBase": 19,
+    "promo": 5,
+    "total": 232
+   }
+  },
+  "4": {
+   "prereleaseDate": "2024-05-17",
+   "releaseDate": "2024-05-31",
+   "hasAllCards": true,
+   "type": "expansion",
+   "number": 4,
+   "allowedInFormats": {
+    "Core": {
+     "allowed": false,
+     "allowedUntilDate": "2025-09-05",
+     "rotationGroup": 1
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2024-06-07",
+   "name": "Ursulas Rückkehr",
+   "cardCounts": {
+    "base": 204,
+    "nonBase": 21,
+    "promo": 5,
+    "total": 230
+   }
+  },
+  "5": {
+   "prereleaseDate": "2024-08-09",
+   "releaseDate": "2024-08-23",
+   "hasAllCards": true,
+   "type": "expansion",
+   "number": 5,
+   "allowedInFormats": {
+    "Core": {
+     "allowed": false,
+     "allowedUntilDate": "2026-07-17",
+     "rotationGroup": 2
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2024-08-30",
+   "name": "Himmelsleuchten",
+   "cardCounts": {
+    "base": 204,
+    "nonBase": 19,
+    "promo": 8,
+    "total": 231
+   }
+  },
+  "6": {
+   "prereleaseDate": "2024-11-15",
+   "releaseDate": "2024-11-25",
+   "hasAllCards": true,
+   "type": "expansion",
+   "number": 6,
+   "allowedInFormats": {
+    "Core": {
+     "allowed": false,
+     "allowedUntilDate": "2026-07-17",
+     "rotationGroup": 2
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2024-12-06",
+   "name": "Azurblaues Meer",
+   "cardCounts": {
+    "base": 204,
+    "nonBase": 18,
+    "promo": 8,
+    "total": 230
+   }
+  },
+  "7": {
+   "prereleaseDate": "2025-03-07",
+   "releaseDate": "2025-03-21",
+   "hasAllCards": true,
+   "type": "expansion",
+   "number": 7,
+   "allowedInFormats": {
+    "Core": {
+     "allowed": false,
+     "allowedUntilDate": "2026-07-17",
+     "rotationGroup": 2
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2025-03-28",
+   "name": "Archazias Insel",
+   "cardCounts": {
+    "base": 204,
+    "nonBase": 20,
+    "promo": 8,
+    "total": 232
+   }
+  },
+  "8": {
+   "prereleaseDate": "2025-05-30",
+   "releaseDate": "2025-06-06",
+   "hasAllCards": true,
+   "type": "expansion",
+   "number": 8,
+   "allowedInFormats": {
+    "Core": {
+     "allowed": false,
+     "allowedUntilDate": "2026-07-17",
+     "rotationGroup": 2
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2025-06-20",
+   "name": "Domäne von Dschafar",
+   "cardCounts": {
+    "base": 204,
+    "nonBase": 20,
+    "promo": 9,
+    "total": 233
+   }
+  },
+  "9": {
+   "prereleaseDate": "2025-08-29",
+   "releaseDate": "2025-09-05",
+   "hasAllCards": true,
+   "type": "expansion",
+   "number": 9,
+   "allowedInFormats": {
+    "Core": {
+     "allowed": true,
+     "rotationGroup": 3
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2025-09-19",
+   "name": "Mythen",
+   "cardCounts": {
+    "base": 205,
+    "nonBase": 38,
+    "promo": 9,
+    "total": 252
+   }
+  },
+  "10": {
+   "prereleaseDate": "2025-11-07",
+   "releaseDate": "2025-11-14",
+   "hasAllCards": true,
+   "type": "expansion",
+   "number": 10,
+   "allowedInFormats": {
+    "Core": {
+     "allowed": true,
+     "rotationGroup": 3
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2025-11-07",
+   "name": "Geflüster aus der Tiefe",
+   "cardCounts": {
+    "base": 204,
+    "nonBase": 38,
+    "promo": 10,
+    "total": 252
+   }
+  },
+  "11": {
+   "prereleaseDate": "2026-02-13",
+   "releaseDate": "2026-02-20",
+   "hasAllCards": true,
+   "type": "expansion",
+   "number": 11,
+   "allowedInFormats": {
+    "Core": {
+     "allowed": true,
+     "rotationGroup": 3
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2026-02-13",
+   "name": "Winterzauber",
+   "cardCounts": {
+    "base": 204,
+    "nonBase": 39,
+    "promo": 11,
+    "total": 254
+   }
+  },
+  "12": {
+   "prereleaseDate": "2026-05-08",
+   "releaseDate": "2026-05-15",
+   "hasAllCards": true,
+   "type": "expansion",
+   "number": 12,
+   "allowedInFormats": {
+    "Core": {
+     "allowed": true,
+     "rotationGroup": 3
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2026-05-08",
+   "name": "Unbekannte Wildnis",
+   "cardCounts": {
+    "base": 204,
+    "nonBase": 39,
+    "promo": 9,
+    "total": 252
+   }
+  },
+  "13": {
+   "prereleaseDate": "2026-07-17",
+   "releaseDate": "2026-07-24",
+   "hasAllCards": true,
+   "type": "expansion",
+   "number": 13,
+   "allowedInFormats": {
+    "Core": {
+     "allowed": true,
+     "rotationGroup": 4
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2026-07-17",
+   "name": "Angriff der Ranke!",
+   "cardCounts": {
+    "base": 207,
+    "nonBase": 40,
+    "promo": 17,
+    "total": 264
+   }
+  },
+  "14": {
+   "prereleaseDate": "2026-10-16",
+   "releaseDate": "2026-10-23",
+   "hasAllCards": true,
+   "type": "expansion",
+   "number": 14,
+   "allowedInFormats": {
+    "Core": {
+     "allowed": true,
+     "rotationGroup": 4
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2026-10-16",
+   "name": "Die Stadt Hyperia",
+   "cardCounts": {
+    "base": 204,
+    "nonBase": 38,
+    "promo": 14,
+    "total": 256
+   }
+  },
+  "15": {
+   "prereleaseDate": "2027-02-05",
+   "releaseDate": "2027-02-12",
+   "hasAllCards": false,
+   "type": "expansion",
+   "number": 15,
+   "allowedInFormats": {
+    "Core": {
+     "allowed": false,
+     "rotationGroup": 4
+    },
+    "Infinity": {
+     "allowed": false
+    }
+   },
+   "allowedInTournamentsFromDate": null,
+   "name": "In die Dunkeltinte",
+   "cardCounts": {
+    "base": 0,
+    "nonBase": 0,
+    "promo": 0
+   }
+  },
+  "16": {
+   "prereleaseDate": null,
+   "releaseDate": null,
+   "hasAllCards": false,
+   "type": "expansion",
+   "number": 16,
+   "allowedInFormats": {
+    "Core": {
+     "allowed": false,
+     "rotationGroup": 4
+    },
+    "Infinity": {
+     "allowed": false
+    }
+   },
+   "allowedInTournamentsFromDate": null,
+   "name": "Kosmische Reise",
+   "cardCounts": {
+    "base": 0,
+    "nonBase": 0,
+    "promo": 0
+   }
+  },
+  "Q1": {
+   "prereleaseDate": "2024-05-17",
+   "releaseDate": "2024-05-31",
+   "hasAllCards": true,
+   "type": "quest",
+   "number": 1,
+   "allowedInFormats": {
+    "Core": {
+     "allowed": false
+    },
+    "Infinity": {
+     "allowed": false
+    }
+   },
+   "allowedInTournamentsFromDate": null,
+   "name": "Die Luminari Chroniken: Gefahr aus der Tiefe",
+   "cardCounts": {
+    "base": 31,
+    "nonBase": 0,
+    "promo": 0,
+    "total": 31
+   }
+  },
+  "Q2": {
+   "prereleaseDate": "2025-05-30",
+   "releaseDate": "2025-06-06",
+   "hasAllCards": true,
+   "type": "quest",
+   "number": 2,
+   "allowedInFormats": {
+    "Core": {
+     "allowed": false
+    },
+    "Infinity": {
+     "allowed": false
+    }
+   },
+   "allowedInTournamentsFromDate": null,
+   "name": "Die Luminari Chroniken: Überfall auf den Palast",
+   "cardCounts": {
+    "base": 35,
+    "nonBase": 0,
+    "promo": 0,
+    "total": 35
+   }
+  },
+  "Q3": {
+   "prereleaseDate": "2026-10-02",
+   "releaseDate": "2026-10-02",
+   "hasAllCards": false,
+   "type": "quest",
+   "number": 3,
+   "allowedInFormats": {
+    "Core": {
+     "allowed": false
+    },
+    "Infinity": {
+     "allowed": false
+    }
+   },
+   "allowedInTournamentsFromDate": null,
+   "name": "Die Luminari Chroniken: Die große Honigrettung",
+   "cardCounts": {
+    "base": 37,
+    "nonBase": 0,
+    "promo": 1,
+    "total": 38
+   }
+  }
+ },
+ "cards": [
+  {
+   "allowedInFormats": {
+    "Core": {
+     "allowed": true
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2023-09-08",
+   "artists": [
+    "Dave Beauchene"
+   ],
+   "artistsText": "Dave Beauchene",
+   "code": "0c",
+   "color": "Bernstein",
+   "cost": 3,
+   "externalLinks": {
+    "cardTraderId": 258991,
+    "cardTraderUrl": "https://www.cardtrader.com/cards/258991",
+    "cardmarketId": 727092,
+    "cardmarketUrl": "https://www.cardmarket.com/de/Lorcana/Products/Singles/The-First-Chapter/Mickey-Mouse-True-Friend?language=3",
+    "tcgPlayerId": 493476,
+    "tcgPlayerUrl": "https://www.tcgplayer.com/product/493476"
+   },
+   "flavorText": "Solange er da ist, werden Neuankömmlinge im\nGroßen Illuminarium immer herzlich willkommen\nsein.",
+   "foilTypes": [
+    "None",
+    "Silver"
+   ],
+   "fullIdentifier": "12/204 • DE • 1",
+   "fullName": "Micky Maus - Wahrer Freund",
+   "fullText": "",
+   "fullTextSections": [],
+   "id": 12,
+   "images": {
+    "foilMask": "https://api.lorcana.ravensburger.com/images/de/set1/12_84f5265ec8a327ffe41a5e600672279fe08c9c2d.jpg",
+    "full": "https://api.lorcana.ravensburger.com/images/de/set1/12_e22da346c4a695bfb6f03fcf2dbf8ee28a03c41d.jpg",
+    "thumbnail": "https://api.lorcana.ravensburger.com/images/de/set1/12_139eab53fa42a0165101e6025a8c4789f1e95682.jpg"
+   },
+   "inkwell": true,
+   "lore": 2,
+   "name": "Micky Maus",
+   "number": 12,
+   "promoIds": [
+    2432,
+    3595
+   ],
+   "rarity": "Ungewöhnlich",
+   "reprintedAsIds": [
+    1949
+   ],
+   "setCode": "1",
+   "simpleName": "micky maus wahrer freund",
+   "story": "Mickey Maus und Freunde",
+   "strength": 3,
+   "subtypes": [
+    "Sagengestalt",
+    "Held"
+   ],
+   "subtypesText": "Sagengestalt • Held",
+   "type": "Charakter",
+   "version": "Wahrer Freund",
+   "willpower": 3
+  },
+  {
+   "abilities": [
+    {
+     "costs": [
+      "⟳"
+     ],
+     "costsText": "⟳",
+     "effect": "Erschöpfe einen gegnerischen Charakter deiner Wahl.",
+     "fullText": "EINFRIEREN ⟳ – Erschöpfe einen gegnerischen\nCharakter deiner Wahl.",
+     "name": "EINFRIEREN",
+     "type": "activated"
+    }
+   ],
+   "allowedInFormats": {
+    "Core": {
+     "allowed": true
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2023-09-08",
+   "artists": [
+    "Nicholas Kole"
+   ],
+   "artistsText": "Nicholas Kole",
+   "code": "0F",
+   "color": "Amethyst",
+   "cost": 3,
+   "externalLinks": {
+    "cardTraderId": 258977,
+    "cardTraderUrl": "https://www.cardtrader.com/cards/258977",
+    "cardmarketId": 729217,
+    "cardmarketUrl": "https://www.cardmarket.com/de/Lorcana/Products/Singles/The-First-Chapter/Elsa-Snow-Queen?language=3",
+    "tcgPlayerId": 492705,
+    "tcgPlayerUrl": "https://www.tcgplayer.com/product/492705"
+   },
+   "flavorText": "Durch magische Tinte erschaffen, fand sich Elsa in\neiner völlig neuen Welt. Zum Glück funktioniert Eis\nüberall gleich.",
+   "foilTypes": [
+    "None",
+    "Silver"
+   ],
+   "fullIdentifier": "41/204 • DE • 1",
+   "fullName": "Elsa - Eiskönigin",
+   "fullText": "EINFRIEREN ⟳ – Erschöpfe einen gegnerischen\nCharakter deiner Wahl.",
+   "fullTextSections": [
+    "EINFRIEREN ⟳ – Erschöpfe einen gegnerischen\nCharakter deiner Wahl."
+   ],
+   "id": 41,
+   "images": {
+    "foilMask": "https://api.lorcana.ravensburger.com/images/de/set1/41_27c3ea04dd6bb894e1d21a62bcc5a8f2f3e3c034.jpg",
+    "full": "https://api.lorcana.ravensburger.com/images/de/set1/41_42c59d2cc1234f854b3f15edc37d8e5c3f09f8fa.jpg",
+    "thumbnail": "https://api.lorcana.ravensburger.com/images/de/set1/41_7520fd061b76353f9ae5ea7b4a8cac06bea86bd8.jpg"
+   },
+   "inkwell": true,
+   "lore": 1,
+   "name": "Elsa",
+   "number": 41,
+   "promoIds": [
+    661
+   ],
+   "rarity": "Ungewöhnlich",
+   "reprintedAsIds": [
+    1989
+   ],
+   "setCode": "1",
+   "simpleName": "elsa eiskonigin",
+   "story": "Die Eiskönigin",
+   "strength": 2,
+   "subtypes": [
+    "Traumgestalt",
+    "Heldin",
+    "Königin",
+    "Magierin"
+   ],
+   "subtypesText": "Traumgestalt • Heldin • Königin • Magierin",
+   "type": "Charakter",
+   "version": "Eiskönigin",
+   "willpower": 3
+  },
+  {
+   "abilities": [
+    {
+     "fullText": "Gestaltwandel 6 (Du kannst 6 ⬡ zahlen, um diesen\nCharakter auf einen deiner Elsa-Charaktere auszuspielen.)",
+     "keyword": "Gestaltwandel",
+     "keywordValue": "6",
+     "keywordValueNumber": 6,
+     "reminderText": "Du kannst 6 ⬡ zahlen, um diesen Charakter auf einen deiner Elsa-Charaktere auszuspielen.",
+     "type": "keyword"
+    },
+    {
+     "effect": "Wenn du diesen Charakter ausspielst, erschöpfe bis zu 2 Charaktere deiner Wahl. Sie werden zu Beginn ihres nächsten Zugs nicht bereit gemacht.",
+     "fullText": "EISESKÄLTE Wenn du diesen Charakter ausspielst,\nerschöpfe bis zu 2 Charaktere deiner Wahl. Sie werden zu\nBeginn ihres nächsten Zugs nicht bereit gemacht.",
+     "name": "EISESKÄLTE",
+     "type": "triggered"
+    }
+   ],
+   "allowedInFormats": {
+    "Core": {
+     "allowed": true
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2023-09-08",
+   "artists": [
+    "Matthew Robert Davies"
+   ],
+   "artistsText": "Matthew Robert Davies",
+   "clarifications": [
+    "F: Wenn ich die Fähigkeit \"Eiseskälte\" von „Elsa - Magie des Winters\" einsetze, um 2 Charaktere zu erschöpfen, können diese Charaktere in ihrem nächsten Zug mit einer Fähigkeit oder einem Effekt wie „Entfacht das Feuer!\" wieder bereit gemacht werden?\nA: Charaktere, die von der Fähigkeit \"Eiseskälte\" betroffen sind, können durch „Entfacht das Feuer!\" und ähnliche Fähigkeiten wieder bereit gemacht werden."
+   ],
+   "code": "0G",
+   "color": "Amethyst",
+   "cost": 8,
+   "enchantedId": 207,
+   "externalLinks": {
+    "cardTraderId": 258467,
+    "cardTraderUrl": "https://www.cardtrader.com/cards/258467",
+    "cardmarketId": 729218,
+    "cardmarketUrl": "https://www.cardmarket.com/de/Lorcana/Products/Singles/The-First-Chapter/Elsa-Spirit-of-Winter-V1?language=3",
+    "tcgPlayerId": 507512,
+    "tcgPlayerUrl": "https://www.tcgplayer.com/product/507512"
+   },
+   "flavorText": "Eis ist stärker, als du denkst.",
+   "foilTypes": [
+    "None",
+    "Silver"
+   ],
+   "fullIdentifier": "42/204 • DE • 1",
+   "fullName": "Elsa - Magie des Winters",
+   "fullText": "Gestaltwandel 6 (Du kannst 6 ⬡ zahlen, um diesen\nCharakter auf einen deiner Elsa-Charaktere auszuspielen.)\nEISESKÄLTE Wenn du diesen Charakter ausspielst,\nerschöpfe bis zu 2 Charaktere deiner Wahl. Sie werden zu\nBeginn ihres nächsten Zugs nicht bereit gemacht.",
+   "fullTextSections": [
+    "Gestaltwandel 6 (Du kannst 6 ⬡ zahlen, um diesen\nCharakter auf einen deiner Elsa-Charaktere auszuspielen.)",
+    "EISESKÄLTE Wenn du diesen Charakter ausspielst,\nerschöpfe bis zu 2 Charaktere deiner Wahl. Sie werden zu\nBeginn ihres nächsten Zugs nicht bereit gemacht."
+   ],
+   "id": 42,
+   "images": {
+    "foilMask": "https://api.lorcana.ravensburger.com/images/de/set1/42_c43210606cb823780d4b69b029670822a882359a.jpg",
+    "full": "https://api.lorcana.ravensburger.com/images/de/set1/42_46c01a5c75c5dcdba2654de80c38c2b52f111e2a.jpg",
+    "thumbnail": "https://api.lorcana.ravensburger.com/images/de/set1/42_ce5cd7a1ca75f34e301006fc62118074c3271f88.jpg"
+   },
+   "inkwell": false,
+   "keywordAbilities": [
+    "Gestaltwandel"
+   ],
+   "lore": 3,
+   "name": "Elsa",
+   "number": 42,
+   "rarity": "Legendär",
+   "reprintedAsIds": [
+    1979
+   ],
+   "setCode": "1",
+   "simpleName": "elsa magie des winters",
+   "story": "Die Eiskönigin",
+   "strength": 4,
+   "subtypes": [
+    "Flutgestalt",
+    "Heldin",
+    "Königin",
+    "Magierin"
+   ],
+   "subtypesText": "Flutgestalt • Heldin • Königin • Magierin",
+   "type": "Charakter",
+   "version": "Magie des Winters",
+   "willpower": 6
+  },
+  {
+   "abilities": [
+    {
+     "effect": "Wenn du diesen Charakter ausspielst, darfst du einen gegnerischen Charakter deiner Wahl verdeckt in den zugehörigen Tintenvorrat legen.",
+     "fullText": "KÖNNTE DA EIN HAKEN SEIN? Wenn du\ndiesen Charakter ausspielst, darfst du einen\ngegnerischen Charakter deiner Wahl verdeckt in\nden zugehörigen Tintenvorrat legen.",
+     "name": "KÖNNTE DA EIN HAKEN SEIN?",
+     "type": "triggered"
+    }
+   ],
+   "allowedInFormats": {
+    "Core": {
+     "allowed": true
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2023-09-08",
+   "artists": [
+    "Matthew Robert Davies"
+   ],
+   "artistsText": "Matthew Robert Davies",
+   "code": "2n",
+   "color": "Saphir",
+   "cost": 7,
+   "externalLinks": {
+    "cardTraderId": 259275,
+    "cardTraderUrl": "https://www.cardtrader.com/cards/259275",
+    "cardmarketId": 729335,
+    "cardmarketUrl": "https://www.cardmarket.com/de/Lorcana/Products/Singles/The-First-Chapter/Hades-Infernal-Schemer?language=3",
+    "tcgPlayerId": 508848,
+    "tcgPlayerUrl": "https://www.tcgplayer.com/product/508848"
+   },
+   "flavorText": "„Sieh mal, der muss doch eine Schwäche haben,\nweil, wie wir wissen, jeder eine Schwäche hat.“",
+   "foilTypes": [
+    "None",
+    "Silver"
+   ],
+   "fullIdentifier": "147/204 • DE • 1",
+   "fullName": "Hades - Höllischer Intrigant",
+   "fullText": "KÖNNTE DA EIN HAKEN SEIN? Wenn du\ndiesen Charakter ausspielst, darfst du einen\ngegnerischen Charakter deiner Wahl verdeckt in\nden zugehörigen Tintenvorrat legen.",
+   "fullTextSections": [
+    "KÖNNTE DA EIN HAKEN SEIN? Wenn du\ndiesen Charakter ausspielst, darfst du einen\ngegnerischen Charakter deiner Wahl verdeckt in\nden zugehörigen Tintenvorrat legen."
+   ],
+   "id": 147,
+   "images": {
+    "foilMask": "https://api.lorcana.ravensburger.com/images/de/set1/147_515b61df419e6affc1952f0de0becab908fe66ef.jpg",
+    "full": "https://api.lorcana.ravensburger.com/images/de/set1/147_550b6c4bf8e930b50fa8087f01c9ceaf5032f6b9.jpg",
+    "thumbnail": "https://api.lorcana.ravensburger.com/images/de/set1/147_a6729771b32793226600bc9ba23c92956cfefd1d.jpg"
+   },
+   "inkwell": false,
+   "lore": 2,
+   "name": "Hades",
+   "number": 147,
+   "rarity": "Legendär",
+   "reprintedAsIds": [
+    2087
+   ],
+   "setCode": "1",
+   "simpleName": "hades hollischer intrigant",
+   "story": "Hercules",
+   "strength": 3,
+   "subtypes": [
+    "Traumgestalt",
+    "Schurke",
+    "Gottheit"
+   ],
+   "subtypesText": "Traumgestalt • Schurke • Gottheit",
+   "type": "Charakter",
+   "version": "Höllischer Intrigant",
+   "willpower": 6
+  },
+  {
+   "abilities": [
+    {
+     "effect": "Du kannst einen Charakter, der 5 oder mehr kostet, ⟳, damit er dieses Lied kostenlos singt.",
+     "fullText": "(Du kannst einen Charakter, der 5 oder mehr kostet, ⟳, damit er\ndieses Lied kostenlos singt.)",
+     "type": "static"
+    }
+   ],
+   "allowedInFormats": {
+    "Core": {
+     "allowed": true
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2023-09-08",
+   "artists": [
+    "Milica Celikovic"
+   ],
+   "artistsText": "Milica Celikovic",
+   "code": "2D",
+   "color": "Saphir",
+   "cost": 5,
+   "effects": [
+    "Lege einen Charakter deiner Wahl verdeckt und erschöpft in den\nzugehörigen Tintenvorrat."
+   ],
+   "externalLinks": {
+    "cardTraderId": 259385,
+    "cardTraderUrl": "https://www.cardtrader.com/cards/259385",
+    "cardmarketId": 729351,
+    "cardmarketUrl": "https://www.cardmarket.com/de/Lorcana/Products/Singles/The-First-Chapter/Let-It-Go?language=3",
+    "tcgPlayerId": 492997,
+    "tcgPlayerUrl": "https://www.tcgplayer.com/product/492997"
+   },
+   "flavorText": "Was ich wohl alles machen kann,\ndie Kraft in mir treibt mich voran.",
+   "foilTypes": [
+    "None",
+    "Silver"
+   ],
+   "fullIdentifier": "163/204 • DE • 1",
+   "fullName": "Lass jetzt los",
+   "fullText": "(Du kannst einen Charakter, der 5 oder mehr kostet, ⟳, damit er\ndieses Lied kostenlos singt.)\nLege einen Charakter deiner Wahl verdeckt und erschöpft in den\nzugehörigen Tintenvorrat.",
+   "fullTextSections": [
+    "(Du kannst einen Charakter, der 5 oder mehr kostet, ⟳, damit er\ndieses Lied kostenlos singt.)",
+    "Lege einen Charakter deiner Wahl verdeckt und erschöpft in den\nzugehörigen Tintenvorrat."
+   ],
+   "id": 163,
+   "images": {
+    "foilMask": "https://api.lorcana.ravensburger.com/images/de/set1/163_0d183f7e37b9293a5f54570f41780a591872f387.jpg",
+    "full": "https://api.lorcana.ravensburger.com/images/de/set1/163_d80cf0110ce6897876633f7385fc790c76bd35ef.jpg",
+    "thumbnail": "https://api.lorcana.ravensburger.com/images/de/set1/163_5b4a6832b30192def319f67f86c1cb5547d6ca6f.jpg"
+   },
+   "inkwell": true,
+   "name": "Lass jetzt los",
+   "number": 163,
+   "promoIds": [
+    1188,
+    2460
+   ],
+   "rarity": "Selten",
+   "reprintedAsIds": [
+    2626
+   ],
+   "setCode": "1",
+   "simpleName": "lass jetzt los",
+   "story": "Die Eiskönigin",
+   "subtypes": [
+    "Lied"
+   ],
+   "subtypesText": "Lied",
+   "type": "Aktion"
+  },
+  {
+   "abilities": [
+    {
+     "fullText": "Gestaltwandel 4 (Du kannst 4 ⬡ zahlen, um diesen Charakter\nauf einen deiner Naseweis-Charaktere auszuspielen.)",
+     "keyword": "Gestaltwandel",
+     "keywordValue": "4",
+     "keywordValueNumber": 4,
+     "reminderText": "Du kannst 4 ⬡ zahlen, um diesen Charakter auf einen deiner Naseweis-Charaktere auszuspielen.",
+     "type": "keyword"
+    },
+    {
+     "effect": "Wenn du diesen Charakter ausspielst, füge jedem gegnerischen Charakter 1 Schaden zu.",
+     "fullText": "FLUTWELLE Wenn du diesen Charakter ausspielst, füge\njedem gegnerischen Charakter 1 Schaden zu.",
+     "name": "FLUTWELLE",
+     "type": "triggered"
+    },
+    {
+     "effect": "Jedes Mal, wenn dieser Charakter in deinem Zug einen anderen Charakter durch eine Herausforderung verbannt, darfst du einem gegnerischen Charakter deiner Wahl 2 Schaden zufügen.",
+     "fullText": "MICKRIGER PIRAT! Jedes Mal, wenn dieser Charakter\nin deinem Zug einen anderen Charakter durch eine\nHerausforderung verbannt, darfst du einem gegnerischen\nCharakter deiner Wahl 2 Schaden zufügen.",
+     "name": "MICKRIGER PIRAT!",
+     "type": "triggered"
+    }
+   ],
+   "allowedInFormats": {
+    "Core": {
+     "allowed": true
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2023-09-08",
+   "artists": [
+    "Cookie"
+   ],
+   "artistsText": "Cookie",
+   "code": "37",
+   "color": "Stahl",
+   "cost": 6,
+   "enchantedId": 216,
+   "externalLinks": {
+    "cardTraderId": 258935,
+    "cardTraderUrl": "https://www.cardtrader.com/cards/258935",
+    "cardmarketId": 729381,
+    "cardmarketUrl": "https://www.cardmarket.com/de/Lorcana/Products/Singles/The-First-Chapter/Tinker-Bell-Giant-Fairy-V1?language=3",
+    "tcgPlayerId": 503357,
+    "tcgPlayerUrl": "https://www.tcgplayer.com/product/503357"
+   },
+   "foilTypes": [
+    "None",
+    "Silver"
+   ],
+   "fullIdentifier": "193/204 • DE • 1",
+   "fullName": "Naseweis - Gigantische Fee",
+   "fullText": "Gestaltwandel 4 (Du kannst 4 ⬡ zahlen, um diesen Charakter\nauf einen deiner Naseweis-Charaktere auszuspielen.)\nFLUTWELLE Wenn du diesen Charakter ausspielst, füge\njedem gegnerischen Charakter 1 Schaden zu.\nMICKRIGER PIRAT! Jedes Mal, wenn dieser Charakter\nin deinem Zug einen anderen Charakter durch eine\nHerausforderung verbannt, darfst du einem gegnerischen\nCharakter deiner Wahl 2 Schaden zufügen.",
+   "fullTextSections": [
+    "Gestaltwandel 4 (Du kannst 4 ⬡ zahlen, um diesen Charakter\nauf einen deiner Naseweis-Charaktere auszuspielen.)",
+    "FLUTWELLE Wenn du diesen Charakter ausspielst, füge\njedem gegnerischen Charakter 1 Schaden zu.",
+    "MICKRIGER PIRAT! Jedes Mal, wenn dieser Charakter\nin deinem Zug einen anderen Charakter durch eine\nHerausforderung verbannt, darfst du einem gegnerischen\nCharakter deiner Wahl 2 Schaden zufügen."
+   ],
+   "id": 193,
+   "images": {
+    "foilMask": "https://api.lorcana.ravensburger.com/images/de/set1/193_180220ae3b834a2df916125d6ebd7734844616ec.jpg",
+    "full": "https://api.lorcana.ravensburger.com/images/de/set1/193_809ee62623f86777dd05ae285403c32c108c5c21.jpg",
+    "thumbnail": "https://api.lorcana.ravensburger.com/images/de/set1/193_f15d8fb9c97714d778c11ad44f1cc679d5c8da3f.jpg"
+   },
+   "inkwell": true,
+   "keywordAbilities": [
+    "Gestaltwandel"
+   ],
+   "lore": 2,
+   "name": "Naseweis",
+   "number": 193,
+   "promoIds": [
+    2188,
+    3242
+   ],
+   "rarity": "Episch",
+   "reprintedAsIds": [
+    2124
+   ],
+   "setCode": "1",
+   "simpleName": "naseweis gigantische fee",
+   "story": "Peter Pan",
+   "strength": 4,
+   "subtypes": [
+    "Flutgestalt",
+    "Verbündete",
+    "Fee"
+   ],
+   "subtypesText": "Flutgestalt • Verbündete • Fee",
+   "type": "Charakter",
+   "version": "Gigantische Fee",
+   "willpower": 5
+  },
+  {
+   "abilities": [
+    {
+     "effect": "Du kannst einen Charakter, der 5 oder mehr kostet, ⟳, damit er dieses Lied kostenlos singt.",
+     "fullText": "(Du kannst einen Charakter, der 5 oder mehr kostet, ⟳,\ndamit er dieses Lied kostenlos singt.)",
+     "type": "static"
+    }
+   ],
+   "allowedInFormats": {
+    "Core": {
+     "allowed": false,
+     "allowedUntilDate": "2025-09-05"
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2023-09-08",
+   "artists": [
+    "Peter Brockhammer"
+   ],
+   "artistsText": "Peter Brockhammer",
+   "code": "3c",
+   "color": "Stahl",
+   "cost": 5,
+   "effects": [
+    "Füge jedem gegnerischen Charakter 2 Schaden zu."
+   ],
+   "externalLinks": {
+    "cardTraderId": 258948,
+    "cardTraderUrl": "https://www.cardtrader.com/cards/258948",
+    "cardmarketId": 729386,
+    "cardmarketUrl": "https://www.cardmarket.com/de/Lorcana/Products/Singles/The-First-Chapter/Grab-Your-Sword?language=3",
+    "tcgPlayerId": 503469,
+    "tcgPlayerUrl": "https://www.tcgplayer.com/product/503469"
+   },
+   "flavorText": "Wir versteh'n das zwar nicht, doch dies Monster ist so\nschrecklich, dass das Blut in unseren Adern kaum noch fließt.",
+   "foilTypes": [
+    "None",
+    "Silver"
+   ],
+   "fullIdentifier": "198/204 • DE • 1",
+   "fullName": "Nehmt das Schwert",
+   "fullText": "(Du kannst einen Charakter, der 5 oder mehr kostet, ⟳,\ndamit er dieses Lied kostenlos singt.)\nFüge jedem gegnerischen Charakter 2 Schaden zu.",
+   "fullTextSections": [
+    "(Du kannst einen Charakter, der 5 oder mehr kostet, ⟳,\ndamit er dieses Lied kostenlos singt.)",
+    "Füge jedem gegnerischen Charakter 2 Schaden zu."
+   ],
+   "id": 198,
+   "images": {
+    "foilMask": "https://api.lorcana.ravensburger.com/images/de/set1/198_d0ccc4c3cc65f1d51a50cbf964eb326fe7c2c06b.jpg",
+    "full": "https://api.lorcana.ravensburger.com/images/de/set1/198_ef78776ad6d465123b491ebb972fe0ee9f36cd9b.jpg",
+    "thumbnail": "https://api.lorcana.ravensburger.com/images/de/set1/198_f56e3869969c62623d4d575cd66a2585d9ee7ca8.jpg"
+   },
+   "inkwell": false,
+   "name": "Nehmt das Schwert",
+   "number": 198,
+   "rarity": "Selten",
+   "setCode": "1",
+   "simpleName": "nehmt das schwert",
+   "story": "Die Schöne und das Biest",
+   "subtypes": [
+    "Lied"
+   ],
+   "subtypesText": "Lied",
+   "type": "Aktion"
+  },
+  {
+   "abilities": [
+    {
+     "fullText": "Gestaltwandel 6 (Du kannst 6 ⬡ zahlen, um diesen Charakter\nauf einen deiner Elsa-Charaktere auszuspielen.)",
+     "keyword": "Gestaltwandel",
+     "keywordValue": "6",
+     "keywordValueNumber": 6,
+     "reminderText": "Du kannst 6 ⬡ zahlen, um diesen Charakter auf einen deiner Elsa-Charaktere auszuspielen.",
+     "type": "keyword"
+    },
+    {
+     "effect": "Wenn du diesen Charakter ausspielst, erschöpfe bis zu 2 Charaktere deiner Wahl. Sie werden zu Beginn ihres nächsten Zugs nicht bereit gemacht.",
+     "fullText": "EISESKÄLTE Wenn du diesen Charakter ausspielst, erschöpfe\nbis zu 2 Charaktere deiner Wahl. Sie werden zu Beginn ihres\nnächsten Zugs nicht bereit gemacht.",
+     "name": "EISESKÄLTE",
+     "type": "triggered"
+    }
+   ],
+   "allowedInFormats": {
+    "Core": {
+     "allowed": true
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2023-09-08",
+   "artists": [
+    "Matthew Robert Davies"
+   ],
+   "artistsText": "Matthew Robert Davies",
+   "baseId": 42,
+   "code": "3l",
+   "color": "Amethyst",
+   "cost": 8,
+   "externalLinks": {
+    "cardTraderId": 258457,
+    "cardTraderUrl": "https://www.cardtrader.com/cards/258457",
+    "cardmarketId": 729395,
+    "cardmarketUrl": "https://www.cardmarket.com/de/Lorcana/Products/Singles/The-First-Chapter/Elsa-Spirit-of-Winter-V2?language=3",
+    "tcgPlayerId": 510153,
+    "tcgPlayerUrl": "https://www.tcgplayer.com/product/510153"
+   },
+   "foilTypes": [
+    "Lava"
+   ],
+   "fullIdentifier": "207/204 • DE • 1",
+   "fullName": "Elsa - Magie des Winters",
+   "fullText": "Gestaltwandel 6 (Du kannst 6 ⬡ zahlen, um diesen Charakter\nauf einen deiner Elsa-Charaktere auszuspielen.)\nEISESKÄLTE Wenn du diesen Charakter ausspielst, erschöpfe\nbis zu 2 Charaktere deiner Wahl. Sie werden zu Beginn ihres\nnächsten Zugs nicht bereit gemacht.",
+   "fullTextSections": [
+    "Gestaltwandel 6 (Du kannst 6 ⬡ zahlen, um diesen Charakter\nauf einen deiner Elsa-Charaktere auszuspielen.)",
+    "EISESKÄLTE Wenn du diesen Charakter ausspielst, erschöpfe\nbis zu 2 Charaktere deiner Wahl. Sie werden zu Beginn ihres\nnächsten Zugs nicht bereit gemacht."
+   ],
+   "id": 207,
+   "images": {
+    "foilMask": "https://api.lorcana.ravensburger.com/images/de/set1/207_4659c5d3afc1177b2ef645c16a33b3d539de3078.jpg",
+    "full": "https://api.lorcana.ravensburger.com/images/de/set1/207_41dd7b168df7c78ebb576b109f433b0afeaae357.jpg",
+    "thumbnail": "https://api.lorcana.ravensburger.com/images/de/set1/207_2ac13c97c5376fb522da047bbca16e0c7804cbd9.jpg"
+   },
+   "inkwell": false,
+   "keywordAbilities": [
+    "Gestaltwandel"
+   ],
+   "lore": 3,
+   "name": "Elsa",
+   "number": 207,
+   "rarity": "Verzaubert",
+   "setCode": "1",
+   "simpleName": "elsa magie des winters",
+   "story": "Die Eiskönigin",
+   "strength": 4,
+   "subtypes": [
+    "Flutgestalt",
+    "Heldin",
+    "Königin",
+    "Magierin"
+   ],
+   "subtypesText": "Flutgestalt • Heldin • Königin • Magierin",
+   "type": "Charakter",
+   "version": "Magie des Winters",
+   "willpower": 6
+  },
+  {
+   "abilities": [
+    {
+     "fullText": "Gestaltwandel 4 (Du kannst 4 ⬡ zahlen, um diesen Charakter\nauf einen deiner Naseweis-Charaktere auszuspielen.)",
+     "keyword": "Gestaltwandel",
+     "keywordValue": "4",
+     "keywordValueNumber": 4,
+     "reminderText": "Du kannst 4 ⬡ zahlen, um diesen Charakter auf einen deiner Naseweis-Charaktere auszuspielen.",
+     "type": "keyword"
+    },
+    {
+     "effect": "Wenn du diesen Charakter ausspielst, füge jedem gegnerischen Charakter 1 Schaden zu.",
+     "fullText": "FLUTWELLE Wenn du diesen Charakter ausspielst, füge jedem\ngegnerischen Charakter 1 Schaden zu.",
+     "name": "FLUTWELLE",
+     "type": "triggered"
+    },
+    {
+     "effect": "Jedes Mal, wenn dieser Charakter in deinem Zug einen anderen Charakter durch eine Herausforderung verbannt, darfst du einem gegnerischen Charakter deiner Wahl 2 Schaden zufügen.",
+     "fullText": "MICKRIGER PIRAT! Jedes Mal, wenn dieser Charakter\nin deinem Zug einen anderen Charakter durch eine\nHerausforderung verbannt, darfst du einem gegnerischen\nCharakter deiner Wahl 2 Schaden zufügen.",
+     "name": "MICKRIGER PIRAT!",
+     "type": "triggered"
+    }
+   ],
+   "allowedInFormats": {
+    "Core": {
+     "allowed": true
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2023-09-08",
+   "artists": [
+    "Cookie"
+   ],
+   "artistsText": "Cookie",
+   "baseId": 193,
+   "code": "3u",
+   "color": "Stahl",
+   "cost": 6,
+   "externalLinks": {
+    "cardTraderId": 258464,
+    "cardTraderUrl": "https://www.cardtrader.com/cards/258464",
+    "cardmarketId": 729404,
+    "cardmarketUrl": "https://www.cardmarket.com/de/Lorcana/Products/Singles/The-First-Chapter/Tinker-Bell-Giant-Fairy-V2?language=3",
+    "tcgPlayerId": 510163,
+    "tcgPlayerUrl": "https://www.tcgplayer.com/product/510163"
+   },
+   "foilTypes": [
+    "Lava"
+   ],
+   "fullIdentifier": "216/204 • DE • 1",
+   "fullName": "Naseweis - Gigantische Fee",
+   "fullText": "Gestaltwandel 4 (Du kannst 4 ⬡ zahlen, um diesen Charakter\nauf einen deiner Naseweis-Charaktere auszuspielen.)\nFLUTWELLE Wenn du diesen Charakter ausspielst, füge jedem\ngegnerischen Charakter 1 Schaden zu.\nMICKRIGER PIRAT! Jedes Mal, wenn dieser Charakter\nin deinem Zug einen anderen Charakter durch eine\nHerausforderung verbannt, darfst du einem gegnerischen\nCharakter deiner Wahl 2 Schaden zufügen.",
+   "fullTextSections": [
+    "Gestaltwandel 4 (Du kannst 4 ⬡ zahlen, um diesen Charakter\nauf einen deiner Naseweis-Charaktere auszuspielen.)",
+    "FLUTWELLE Wenn du diesen Charakter ausspielst, füge jedem\ngegnerischen Charakter 1 Schaden zu.",
+    "MICKRIGER PIRAT! Jedes Mal, wenn dieser Charakter\nin deinem Zug einen anderen Charakter durch eine\nHerausforderung verbannt, darfst du einem gegnerischen\nCharakter deiner Wahl 2 Schaden zufügen."
+   ],
+   "id": 216,
+   "images": {
+    "foilMask": "https://api.lorcana.ravensburger.com/images/de/set1/216_2b8427b8eb21ab7f1edd079fac5476617c6e869c.jpg",
+    "full": "https://api.lorcana.ravensburger.com/images/de/set1/216_24960443b1e4b142468f04e6f1d0588010d8315f.jpg",
+    "thumbnail": "https://api.lorcana.ravensburger.com/images/de/set1/216_fdf25363944c875af639f54c620030caece26965.jpg"
+   },
+   "inkwell": true,
+   "keywordAbilities": [
+    "Gestaltwandel"
+   ],
+   "lore": 2,
+   "name": "Naseweis",
+   "number": 216,
+   "promoIds": [
+    2188,
+    3242
+   ],
+   "rarity": "Verzaubert",
+   "setCode": "1",
+   "simpleName": "naseweis gigantische fee",
+   "story": "Peter Pan",
+   "strength": 4,
+   "subtypes": [
+    "Flutgestalt",
+    "Verbündete",
+    "Fee"
+   ],
+   "subtypesText": "Flutgestalt • Verbündete • Fee",
+   "type": "Charakter",
+   "version": "Gigantische Fee",
+   "willpower": 5
+  },
+  {
+   "abilities": [
+    {
+     "fullText": "Gestaltwandel 3 (Du kannst 3 ⬡ zahlen, um diesen Charakter\nauf einen deiner Von-Unruh-Charaktere auszuspielen.)",
+     "keyword": "Gestaltwandel",
+     "keywordValue": "3",
+     "keywordValueNumber": 3,
+     "reminderText": "Du kannst 3 ⬡ zahlen, um diesen Charakter auf einen deiner Von-Unruh-Charaktere auszuspielen.",
+     "type": "keyword"
+    },
+    {
+     "fullText": "Behütet (Gegnerische Karten können diesen Charakter nicht\nauswählen, außer um ihn herauszufordern.)",
+     "keyword": "Behütet",
+     "reminderText": "Gegnerische Karten können diesen Charakter nicht auswählen, außer um ihn herauszufordern.",
+     "type": "keyword"
+    },
+    {
+     "effect": "Deine anderen Charaktere erhalten Robust +1 (Reduziere jeglichen Schaden, der ihnen zugefügt wird, um 1.)",
+     "fullText": "ENTSCHLEUNIGEN Deine anderen Charaktere erhalten\nRobust +1 (Reduziere jeglichen Schaden, der ihnen zugefügt\nwird, um 1.)",
+     "name": "ENTSCHLEUNIGEN",
+     "type": "static"
+    }
+   ],
+   "allowedInFormats": {
+    "Core": {
+     "allowed": false,
+     "allowedUntilDate": "2025-09-05"
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2023-12-08",
+   "artists": [
+    "Isaiah Mesq"
+   ],
+   "artistsText": "Isaiah Mesq",
+   "clarifications": [
+    "F: Wenn ich 2 Kopien von „Von Unruh - Standuhr\" im Spiel habe, wie viel Robust haben meine Charaktere jeweils?\nA: Robust ist eine additive Fähigkeit. Das bedeutet, dass jede Kopie von Von Unruh durch ihre „Entschleunigen\" Fähigkeiten der anderen Robust +1 verleiht. Alle deine anderen Charaktere erhält insgesamt Robust +2."
+   ],
+   "code": "5M",
+   "color": "Saphir",
+   "cost": 5,
+   "externalLinks": {
+    "cardTraderId": 268093,
+    "cardTraderUrl": "https://www.cardtrader.com/cards/268093",
+    "cardmarketId": 737817,
+    "cardmarketUrl": "https://www.cardmarket.com/de/Lorcana/Products/Singles/Rise-of-the-Floodborn/Cogsworth-Grandfather-Clock?language=3",
+    "tcgPlayerId": 517595,
+    "tcgPlayerUrl": "https://www.tcgplayer.com/product/517595"
+   },
+   "foilTypes": [
+    "None",
+    "Silver"
+   ],
+   "fullIdentifier": "142/204 • DE • 2",
+   "fullName": "Von Unruh - Standuhr",
+   "fullText": "Gestaltwandel 3 (Du kannst 3 ⬡ zahlen, um diesen Charakter\nauf einen deiner Von-Unruh-Charaktere auszuspielen.)\nBehütet (Gegnerische Karten können diesen Charakter nicht\nauswählen, außer um ihn herauszufordern.)\nENTSCHLEUNIGEN Deine anderen Charaktere erhalten\nRobust +1 (Reduziere jeglichen Schaden, der ihnen zugefügt\nwird, um 1.)",
+   "fullTextSections": [
+    "Gestaltwandel 3 (Du kannst 3 ⬡ zahlen, um diesen Charakter\nauf einen deiner Von-Unruh-Charaktere auszuspielen.)",
+    "Behütet (Gegnerische Karten können diesen Charakter nicht\nauswählen, außer um ihn herauszufordern.)",
+    "ENTSCHLEUNIGEN Deine anderen Charaktere erhalten\nRobust +1 (Reduziere jeglichen Schaden, der ihnen zugefügt\nwird, um 1.)"
+   ],
+   "id": 358,
+   "images": {
+    "foilMask": "https://api.lorcana.ravensburger.com/images/de/set2/142_c08908514bdbdecf8c5ecd5cda7f8a2bd56da5ec.jpg",
+    "full": "https://api.lorcana.ravensburger.com/images/de/set2/142_01d3f4008ef31664cb3a760caa5a5cff0032f3b1.jpg",
+    "thumbnail": "https://api.lorcana.ravensburger.com/images/de/set2/142_5b46ee4263fca769b989c9f5d760c2c031af899f.jpg"
+   },
+   "inkwell": true,
+   "keywordAbilities": [
+    "Gestaltwandel",
+    "Behütet"
+   ],
+   "lore": 2,
+   "name": "Von Unruh",
+   "number": 142,
+   "rarity": "Episch",
+   "setCode": "2",
+   "simpleName": "von unruh standuhr",
+   "story": "Die Schöne und das Biest",
+   "strength": 2,
+   "subtypes": [
+    "Flutgestalt",
+    "Verbündeter"
+   ],
+   "subtypesText": "Flutgestalt • Verbündeter",
+   "type": "Charakter",
+   "version": "Standuhr",
+   "willpower": 5
+  },
+  {
+   "abilities": [
+    {
+     "fullText": "Gestaltwandel 5 (Du kannst 5 ⬡ zahlen, um diesen Charakter\nauf einen deiner Cinderella-Charaktere auszuspielen.)",
+     "keyword": "Gestaltwandel",
+     "keywordValue": "5",
+     "keywordValueNumber": 5,
+     "reminderText": "Du kannst 5 ⬡ zahlen, um diesen Charakter auf einen deiner Cinderella-Charaktere auszuspielen.",
+     "type": "keyword"
+    },
+    {
+     "fullText": "Robust +2 (Reduziere jeglichen Schaden, der diesem\nCharakter zugefügt wird, um 2.)",
+     "keyword": "Robust",
+     "keywordValue": "+2",
+     "keywordValueNumber": 2,
+     "reminderText": "Reduziere jeglichen Schaden, der diesem Charakter zugefügt wird, um 2.",
+     "type": "keyword"
+    },
+    {
+     "effect": "Jedes Mal, wenn du ein Lied ausspielst, kann dieser Charakter in diesem Zug bereite Charaktere herausfordern.",
+     "fullText": "DAS SINGENDE SCHWERT Jedes Mal, wenn du ein Lied\nausspielst, kann dieser Charakter in diesem Zug bereite\nCharaktere herausfordern.",
+     "name": "DAS SINGENDE SCHWERT",
+     "type": "triggered"
+    }
+   ],
+   "allowedInFormats": {
+    "Core": {
+     "allowed": false,
+     "allowedUntilDate": "2025-09-05"
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2023-12-08",
+   "artists": [
+    "Grace Tran"
+   ],
+   "artistsText": "Grace Tran",
+   "clarifications": [
+    "F: Ich kontrolliere eine Kopie von „Cinderella - Ritterin in Ausbildung\", die einen Zug im Spiel war. Wenn ich ein „In Sekunden auf Hundert\" spiele und dann mit Gestaltwandel eine „Cinderella - Beherzt\" auf meine „Cinderella - Ritterin in Ausbildung spiele\", kann diese „Cinderella - Beherzt\" in diesem Zug bereite Charaktere herausfordern?\nA: Nein. Die Fähigkeit von „Cinderella - Beherzt\" Fähigkeit wird nur dann ausgelöst, wenn du ein Lied spielst. „Wenn Cinderella - Beherzt\" nicht zu dem Zeitpunkt im Spiel ist, wo du eine Liedkarte spielst, kann sie keine bereiten Charaktere herausfordern, wenn sie später im Zug gespielt wird."
+   ],
+   "code": "6l",
+   "color": "Stahl",
+   "cost": 7,
+   "externalLinks": {
+    "cardTraderId": 268092,
+    "cardTraderUrl": "https://www.cardtrader.com/cards/268092",
+    "cardmarketId": 737821,
+    "cardmarketUrl": "https://www.cardmarket.com/de/Lorcana/Products/Singles/Rise-of-the-Floodborn/Cinderella-Stouthearted?language=3",
+    "tcgPlayerId": 516391,
+    "tcgPlayerUrl": "https://www.tcgplayer.com/product/516391"
+   },
+   "foilTypes": [
+    "None",
+    "Silver"
+   ],
+   "fullIdentifier": "177/204 • DE • 2",
+   "fullName": "Cinderella - Beherzt",
+   "fullText": "Gestaltwandel 5 (Du kannst 5 ⬡ zahlen, um diesen Charakter\nauf einen deiner Cinderella-Charaktere auszuspielen.)\nRobust +2 (Reduziere jeglichen Schaden, der diesem\nCharakter zugefügt wird, um 2.)\nDAS SINGENDE SCHWERT Jedes Mal, wenn du ein Lied\nausspielst, kann dieser Charakter in diesem Zug bereite\nCharaktere herausfordern.",
+   "fullTextSections": [
+    "Gestaltwandel 5 (Du kannst 5 ⬡ zahlen, um diesen Charakter\nauf einen deiner Cinderella-Charaktere auszuspielen.)",
+    "Robust +2 (Reduziere jeglichen Schaden, der diesem\nCharakter zugefügt wird, um 2.)",
+    "DAS SINGENDE SCHWERT Jedes Mal, wenn du ein Lied\nausspielst, kann dieser Charakter in diesem Zug bereite\nCharaktere herausfordern."
+   ],
+   "historicData": [
+    {
+     "artists": [
+      "Matthew Robert Davies",
+      "Grace Tran"
+     ],
+     "artistsText": "Matthew Robert Davies / Grace Tran",
+     "usedUntil": "2023-10-06"
+    }
+   ],
+   "id": 393,
+   "images": {
+    "foilMask": "https://api.lorcana.ravensburger.com/images/de/set2/177_2d78dd68d298845bc2ace87ad11c487f66922470.jpg",
+    "full": "https://api.lorcana.ravensburger.com/images/de/set2/177_870ba9e2551243c45f3c2eb526e132c712ca4eac.jpg",
+    "thumbnail": "https://api.lorcana.ravensburger.com/images/de/set2/177_49f00db28dd124a444804c08ccc31394f4d109ef.jpg"
+   },
+   "inkwell": true,
+   "keywordAbilities": [
+    "Gestaltwandel",
+    "Robust"
+   ],
+   "lore": 3,
+   "name": "Cinderella",
+   "number": 177,
+   "promoIds": [
+    1189,
+    1192
+   ],
+   "rarity": "Episch",
+   "setCode": "2",
+   "simpleName": "cinderella beherzt",
+   "story": "Cinderella",
+   "strength": 5,
+   "subtypes": [
+    "Flutgestalt",
+    "Heldin",
+    "Prinzessin",
+    "Ritterin"
+   ],
+   "subtypesText": "Flutgestalt • Heldin • Prinzessin • Ritterin",
+   "type": "Charakter",
+   "version": "Beherzt",
+   "willpower": 5
+  },
+  {
+   "abilities": [
+    {
+     "effect": "Du kannst einen Charakter, der 3 oder mehr kostet, ⟳, damit er dieses Lied kostenlos singt.",
+     "fullText": "(Du kannst einen Charakter, der 3 oder mehr kostet, ⟳, damit\ner dieses Lied kostenlos singt.)",
+     "type": "static"
+    }
+   ],
+   "allowedInFormats": {
+    "Core": {
+     "allowed": true
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2023-12-08",
+   "artists": [
+    "Jared Nickerl",
+    "Alex Accorsi"
+   ],
+   "artistsText": "Jared Nickerl / Alex Accorsi",
+   "code": "6J",
+   "color": "Stahl",
+   "cost": 3,
+   "effects": [
+    "Zähle deine Charaktere im Spiel. Füge einem Charakter\ndeiner Wahl dieselbe Anzahl Schaden zu."
+   ],
+   "externalLinks": {
+    "cardTraderId": 268417,
+    "cardTraderUrl": "https://www.cardtrader.com/cards/268417",
+    "cardmarketId": 745119,
+    "cardmarketUrl": "https://www.cardmarket.com/de/Lorcana/Products/Singles/Rise-of-the-Floodborn/Strength-of-a-Raging-Fire?language=3",
+    "tcgPlayerId": 527238,
+    "tcgPlayerUrl": "https://www.tcgplayer.com/product/527238"
+   },
+   "flavorText": "Augen wie ein Adler\nund ein Herz aus Stahl",
+   "foilTypes": [
+    "None",
+    "Silver"
+   ],
+   "fullIdentifier": "201/204 • DE • 2",
+   "fullName": "Herz aus Stahl",
+   "fullText": "(Du kannst einen Charakter, der 3 oder mehr kostet, ⟳, damit\ner dieses Lied kostenlos singt.)\nZähle deine Charaktere im Spiel. Füge einem Charakter\ndeiner Wahl dieselbe Anzahl Schaden zu.",
+   "fullTextSections": [
+    "(Du kannst einen Charakter, der 3 oder mehr kostet, ⟳, damit\ner dieses Lied kostenlos singt.)",
+    "Zähle deine Charaktere im Spiel. Füge einem Charakter\ndeiner Wahl dieselbe Anzahl Schaden zu."
+   ],
+   "id": 417,
+   "images": {
+    "foilMask": "https://api.lorcana.ravensburger.com/images/de/set2/201_864f128488be428add4d1b2b1c92d2c43126c8b0.jpg",
+    "full": "https://api.lorcana.ravensburger.com/images/de/set2/201_1248570f0f9a79061482b97e0b4f39f2b22502f5.jpg",
+    "thumbnail": "https://api.lorcana.ravensburger.com/images/de/set2/201_f9f5b1f55051457f11e7b93323fc78f2aadf7a22.jpg"
+   },
+   "inkwell": true,
+   "name": "Herz aus Stahl",
+   "number": 201,
+   "promoIds": [
+    2186
+   ],
+   "rarity": "Selten",
+   "reprintedAsIds": [
+    2137
+   ],
+   "setCode": "2",
+   "simpleName": "herz aus stahl",
+   "story": "Mulan",
+   "subtypes": [
+    "Lied"
+   ],
+   "subtypesText": "Lied",
+   "type": "Aktion"
+  },
+  {
+   "abilities": [
+    {
+     "effect": "Dein Deck darf Dalmatiner Welpe - Schwanzwedler bis zu 99-mal enthalten.",
+     "fullText": "WO KOMMEN DIE DENN ALLE HER? Dein Deck darf\nDalmatiner Welpe - Schwanzwedler bis zu 99-mal\nenthalten.",
+     "name": "WO KOMMEN DIE DENN ALLE HER?",
+     "type": "static"
+    }
+   ],
+   "allowedInFormats": {
+    "Core": {
+     "allowed": false,
+     "allowedUntilDate": "2026-07-17"
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2024-03-15",
+   "artists": [
+    "Kapik"
+   ],
+   "artistsText": "Kapik",
+   "code": "72",
+   "color": "Bernstein",
+   "cost": 2,
+   "externalLinks": {
+    "cardTraderId": 274521,
+    "cardTraderUrl": "https://www.cardtrader.com/cards/274521",
+    "cardmarketId": 755566,
+    "cardmarketUrl": "https://www.cardmarket.com/de/Lorcana/Products/Singles/Into-the-Inklands/Dalmatian-Puppy-Tail-Wagger-V1?language=3",
+    "tcgPlayerId": 532867,
+    "tcgPlayerUrl": "https://www.tcgplayer.com/product/532867"
+   },
+   "flavorText": "Erst stehlen sie dein Herz. Und dann deinen Stuhl.",
+   "foilTypes": [
+    "None",
+    "Silver"
+   ],
+   "fullIdentifier": "4a/204 • DE • 3",
+   "fullName": "Dalmatiner Welpe - Schwanzwedler",
+   "fullText": "WO KOMMEN DIE DENN ALLE HER? Dein Deck darf\nDalmatiner Welpe - Schwanzwedler bis zu 99-mal\nenthalten.",
+   "fullTextSections": [
+    "WO KOMMEN DIE DENN ALLE HER? Dein Deck darf\nDalmatiner Welpe - Schwanzwedler bis zu 99-mal\nenthalten."
+   ],
+   "id": 436,
+   "images": {
+    "foilMask": "https://api.lorcana.ravensburger.com/images/de/set3/4a_21fa8f26c7eb3728cd93ac994425277d46ef1e47.jpg",
+    "full": "https://api.lorcana.ravensburger.com/images/de/set3/4a_9fb36fe151ce90c7c7d557b6725903ee3491ab3d.jpg",
+    "thumbnail": "https://api.lorcana.ravensburger.com/images/de/set3/4a_2c619dd66f0bc215ff62fb89d75b8134fed3023f.jpg"
+   },
+   "inkwell": true,
+   "lore": 1,
+   "maxCopiesInDeck": 99,
+   "name": "Dalmatiner Welpe",
+   "number": 4,
+   "rarity": "Gewöhnlich",
+   "reprintedAsIds": [
+    1702
+   ],
+   "setCode": "3",
+   "simpleName": "dalmatiner welpe schwanzwedler",
+   "story": "101 Dalmatiner",
+   "strength": 2,
+   "subtypes": [
+    "Sagengestalt",
+    "Welpe"
+   ],
+   "subtypesText": "Sagengestalt • Welpe",
+   "type": "Charakter",
+   "variant": "a",
+   "variantIds": [
+    437,
+    438,
+    439,
+    440
+   ],
+   "version": "Schwanzwedler",
+   "willpower": 3
+  },
+  {
+   "abilities": [
+    {
+     "effect": "Dein Deck darf Dalmatiner Welpe - Schwanzwedler bis zu 99-mal enthalten.",
+     "fullText": "WO KOMMEN DIE DENN ALLE HER? Dein Deck darf\nDalmatiner Welpe - Schwanzwedler bis zu 99-mal\nenthalten.",
+     "name": "WO KOMMEN DIE DENN ALLE HER?",
+     "type": "static"
+    }
+   ],
+   "allowedInFormats": {
+    "Core": {
+     "allowed": false,
+     "allowedUntilDate": "2026-07-17"
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2024-03-15",
+   "artists": [
+    "Kapik"
+   ],
+   "artistsText": "Kapik",
+   "code": "73",
+   "color": "Bernstein",
+   "cost": 2,
+   "externalLinks": {
+    "cardTraderId": 274518,
+    "cardTraderUrl": "https://www.cardtrader.com/cards/274518",
+    "cardmarketId": 757261,
+    "cardmarketUrl": "https://www.cardmarket.com/de/Lorcana/Products/Singles/Into-the-Inklands/Dalmatian-Puppy-Tail-Wagger-V2?language=3",
+    "tcgPlayerId": 532868,
+    "tcgPlayerUrl": "https://www.tcgplayer.com/product/532868"
+   },
+   "flavorText": "Erst stehlen sie dein Herz. Und dann deinen Stuhl.",
+   "foilTypes": [
+    "None",
+    "Silver"
+   ],
+   "fullIdentifier": "4b/204 • DE • 3",
+   "fullName": "Dalmatiner Welpe - Schwanzwedler",
+   "fullText": "WO KOMMEN DIE DENN ALLE HER? Dein Deck darf\nDalmatiner Welpe - Schwanzwedler bis zu 99-mal\nenthalten.",
+   "fullTextSections": [
+    "WO KOMMEN DIE DENN ALLE HER? Dein Deck darf\nDalmatiner Welpe - Schwanzwedler bis zu 99-mal\nenthalten."
+   ],
+   "id": 437,
+   "images": {
+    "foilMask": "https://api.lorcana.ravensburger.com/images/de/set3/4b_e05db42417c6105a9ee5a58f4eb9e450731efdde.jpg",
+    "full": "https://api.lorcana.ravensburger.com/images/de/set3/4b_00417bcaa4259fa50fb44df27e6ddfda422cd151.jpg",
+    "thumbnail": "https://api.lorcana.ravensburger.com/images/de/set3/4b_e47ba8f0c18464bcfa2d2f1cf6926dea8ad34d99.jpg"
+   },
+   "inkwell": true,
+   "lore": 1,
+   "maxCopiesInDeck": 99,
+   "name": "Dalmatiner Welpe",
+   "number": 4,
+   "rarity": "Gewöhnlich",
+   "setCode": "3",
+   "simpleName": "dalmatiner welpe schwanzwedler",
+   "story": "101 Dalmatiner",
+   "strength": 2,
+   "subtypes": [
+    "Sagengestalt",
+    "Welpe"
+   ],
+   "subtypesText": "Sagengestalt • Welpe",
+   "type": "Charakter",
+   "variant": "b",
+   "variantIds": [
+    436,
+    438,
+    439,
+    440
+   ],
+   "version": "Schwanzwedler",
+   "willpower": 3
+  },
+  {
+   "abilities": [
+    {
+     "effect": "Dein Deck darf Dalmatiner Welpe - Schwanzwedler bis zu 99-mal enthalten.",
+     "fullText": "WO KOMMEN DIE DENN ALLE HER? Dein Deck darf\nDalmatiner Welpe - Schwanzwedler bis zu 99-mal\nenthalten.",
+     "name": "WO KOMMEN DIE DENN ALLE HER?",
+     "type": "static"
+    }
+   ],
+   "allowedInFormats": {
+    "Core": {
+     "allowed": false,
+     "allowedUntilDate": "2026-07-17"
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2024-03-15",
+   "artists": [
+    "Kapik"
+   ],
+   "artistsText": "Kapik",
+   "code": "74",
+   "color": "Bernstein",
+   "cost": 2,
+   "externalLinks": {
+    "cardTraderId": 274516,
+    "cardTraderUrl": "https://www.cardtrader.com/cards/274516",
+    "cardmarketId": 757262,
+    "cardmarketUrl": "https://www.cardmarket.com/de/Lorcana/Products/Singles/Into-the-Inklands/Dalmatian-Puppy-Tail-Wagger-V3?language=3",
+    "tcgPlayerId": 532869,
+    "tcgPlayerUrl": "https://www.tcgplayer.com/product/532869"
+   },
+   "flavorText": "Erst stehlen sie dein Herz. Und dann deinen Stuhl.",
+   "foilTypes": [
+    "None",
+    "Silver"
+   ],
+   "fullIdentifier": "4c/204 • DE • 3",
+   "fullName": "Dalmatiner Welpe - Schwanzwedler",
+   "fullText": "WO KOMMEN DIE DENN ALLE HER? Dein Deck darf\nDalmatiner Welpe - Schwanzwedler bis zu 99-mal\nenthalten.",
+   "fullTextSections": [
+    "WO KOMMEN DIE DENN ALLE HER? Dein Deck darf\nDalmatiner Welpe - Schwanzwedler bis zu 99-mal\nenthalten."
+   ],
+   "id": 438,
+   "images": {
+    "foilMask": "https://api.lorcana.ravensburger.com/images/de/set3/4c_52af5e1b343888e8129e7c963cd90da3da400eb1.jpg",
+    "full": "https://api.lorcana.ravensburger.com/images/de/set3/4c_425c53c45e5a698e5fd9504e9526475169c44f91.jpg",
+    "thumbnail": "https://api.lorcana.ravensburger.com/images/de/set3/4c_e4a863bbeb2eabada1a6a08ccfd7f1c6ece3a65f.jpg"
+   },
+   "inkwell": true,
+   "lore": 1,
+   "maxCopiesInDeck": 99,
+   "name": "Dalmatiner Welpe",
+   "number": 4,
+   "rarity": "Gewöhnlich",
+   "setCode": "3",
+   "simpleName": "dalmatiner welpe schwanzwedler",
+   "story": "101 Dalmatiner",
+   "strength": 2,
+   "subtypes": [
+    "Sagengestalt",
+    "Welpe"
+   ],
+   "subtypesText": "Sagengestalt • Welpe",
+   "type": "Charakter",
+   "variant": "c",
+   "variantIds": [
+    436,
+    437,
+    439,
+    440
+   ],
+   "version": "Schwanzwedler",
+   "willpower": 3
+  },
+  {
+   "abilities": [
+    {
+     "effect": "Dein Deck darf Dalmatiner Welpe - Schwanzwedler bis zu 99-mal enthalten.",
+     "fullText": "WO KOMMEN DIE DENN ALLE HER? Dein Deck darf\nDalmatiner Welpe - Schwanzwedler bis zu 99-mal\nenthalten.",
+     "name": "WO KOMMEN DIE DENN ALLE HER?",
+     "type": "static"
+    }
+   ],
+   "allowedInFormats": {
+    "Core": {
+     "allowed": false,
+     "allowedUntilDate": "2026-07-17"
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2024-03-15",
+   "artists": [
+    "Kapik"
+   ],
+   "artistsText": "Kapik",
+   "code": "75",
+   "color": "Bernstein",
+   "cost": 2,
+   "externalLinks": {
+    "cardTraderId": 274515,
+    "cardTraderUrl": "https://www.cardtrader.com/cards/274515",
+    "cardmarketId": 757263,
+    "cardmarketUrl": "https://www.cardmarket.com/de/Lorcana/Products/Singles/Into-the-Inklands/Dalmatian-Puppy-Tail-Wagger-V4?language=3",
+    "tcgPlayerId": 532870,
+    "tcgPlayerUrl": "https://www.tcgplayer.com/product/532870"
+   },
+   "flavorText": "Erst stehlen sie dein Herz. Und dann deinen Stuhl.",
+   "foilTypes": [
+    "None",
+    "Silver"
+   ],
+   "fullIdentifier": "4d/204 • DE • 3",
+   "fullName": "Dalmatiner Welpe - Schwanzwedler",
+   "fullText": "WO KOMMEN DIE DENN ALLE HER? Dein Deck darf\nDalmatiner Welpe - Schwanzwedler bis zu 99-mal\nenthalten.",
+   "fullTextSections": [
+    "WO KOMMEN DIE DENN ALLE HER? Dein Deck darf\nDalmatiner Welpe - Schwanzwedler bis zu 99-mal\nenthalten."
+   ],
+   "id": 439,
+   "images": {
+    "foilMask": "https://api.lorcana.ravensburger.com/images/de/set3/4d_2d5b862f7fd5d05e0331eb0d752cd52a952d7492.jpg",
+    "full": "https://api.lorcana.ravensburger.com/images/de/set3/4d_56b6f6c7602cef5ae8c8f0cae77d977c1e90678a.jpg",
+    "thumbnail": "https://api.lorcana.ravensburger.com/images/de/set3/4d_c36be45fccd31c0b3944d8cb8399a2ff2cc347cf.jpg"
+   },
+   "inkwell": true,
+   "lore": 1,
+   "maxCopiesInDeck": 99,
+   "name": "Dalmatiner Welpe",
+   "number": 4,
+   "rarity": "Gewöhnlich",
+   "setCode": "3",
+   "simpleName": "dalmatiner welpe schwanzwedler",
+   "story": "101 Dalmatiner",
+   "strength": 2,
+   "subtypes": [
+    "Sagengestalt",
+    "Welpe"
+   ],
+   "subtypesText": "Sagengestalt • Welpe",
+   "type": "Charakter",
+   "variant": "d",
+   "variantIds": [
+    436,
+    437,
+    438,
+    440
+   ],
+   "version": "Schwanzwedler",
+   "willpower": 3
+  },
+  {
+   "abilities": [
+    {
+     "effect": "Dein Deck darf Dalmatiner Welpe - Schwanzwedler bis zu 99-mal enthalten.",
+     "fullText": "WO KOMMEN DIE DENN ALLE HER? Dein Deck darf\nDalmatiner Welpe - Schwanzwedler bis zu 99-mal\nenthalten.",
+     "name": "WO KOMMEN DIE DENN ALLE HER?",
+     "type": "static"
+    }
+   ],
+   "allowedInFormats": {
+    "Core": {
+     "allowed": false,
+     "allowedUntilDate": "2026-07-17"
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2024-03-15",
+   "artists": [
+    "Kapik"
+   ],
+   "artistsText": "Kapik",
+   "code": "76",
+   "color": "Bernstein",
+   "cost": 2,
+   "externalLinks": {
+    "cardTraderId": 274513,
+    "cardTraderUrl": "https://www.cardtrader.com/cards/274513",
+    "cardmarketId": 757264,
+    "cardmarketUrl": "https://www.cardmarket.com/de/Lorcana/Products/Singles/Into-the-Inklands/Dalmatian-Puppy-Tail-Wagger-V5?language=3",
+    "tcgPlayerId": 532871,
+    "tcgPlayerUrl": "https://www.tcgplayer.com/product/532871"
+   },
+   "flavorText": "Erst stehlen sie dein Herz. Und dann deinen Stuhl.",
+   "foilTypes": [
+    "None",
+    "Silver"
+   ],
+   "fullIdentifier": "4e/204 • DE • 3",
+   "fullName": "Dalmatiner Welpe - Schwanzwedler",
+   "fullText": "WO KOMMEN DIE DENN ALLE HER? Dein Deck darf\nDalmatiner Welpe - Schwanzwedler bis zu 99-mal\nenthalten.",
+   "fullTextSections": [
+    "WO KOMMEN DIE DENN ALLE HER? Dein Deck darf\nDalmatiner Welpe - Schwanzwedler bis zu 99-mal\nenthalten."
+   ],
+   "id": 440,
+   "images": {
+    "foilMask": "https://api.lorcana.ravensburger.com/images/de/set3/4e_19a6abca453263fa10b60c14dc0b2965140f99b5.jpg",
+    "full": "https://api.lorcana.ravensburger.com/images/de/set3/4e_2b14367ef858be71a07758f3830e03a8925872a6.jpg",
+    "thumbnail": "https://api.lorcana.ravensburger.com/images/de/set3/4e_5807e25401fdb987a4a1932da52e528e4bccb051.jpg"
+   },
+   "inkwell": true,
+   "lore": 1,
+   "maxCopiesInDeck": 99,
+   "name": "Dalmatiner Welpe",
+   "number": 4,
+   "rarity": "Gewöhnlich",
+   "setCode": "3",
+   "simpleName": "dalmatiner welpe schwanzwedler",
+   "story": "101 Dalmatiner",
+   "strength": 2,
+   "subtypes": [
+    "Sagengestalt",
+    "Welpe"
+   ],
+   "subtypesText": "Sagengestalt • Welpe",
+   "type": "Charakter",
+   "variant": "e",
+   "variantIds": [
+    436,
+    437,
+    438,
+    439
+   ],
+   "version": "Schwanzwedler",
+   "willpower": 3
+  },
+  {
+   "allowedInFormats": {
+    "Core": {
+     "allowed": false,
+     "allowedUntilDate": "2025-09-05"
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2024-03-15",
+   "artists": [
+    "Cécile Carre"
+   ],
+   "artistsText": "Cécile Carre",
+   "code": "7y",
+   "color": "Bernstein",
+   "cost": 1,
+   "externalLinks": {
+    "cardTraderId": 274547,
+    "cardTraderUrl": "https://www.cardtrader.com/cards/274547",
+    "cardmarketId": 757281,
+    "cardmarketUrl": "https://www.cardmarket.com/de/Lorcana/Products/Singles/Into-the-Inklands/Never-Land-Mermaid-Lagoon?language=3",
+    "tcgPlayerId": 534089,
+    "tcgPlayerUrl": "https://www.tcgplayer.com/product/534089"
+   },
+   "flavorText": "Die Meerjungfrauen erzählten Peter, dass sie vor einigen Tagen\nirgendwelche Gegenstände vorbeischwimmen sahen, aber sie waren viel\nbesorgter darüber, dass eine ihrer Schwestern verschwunden war.",
+   "foilTypes": [
+    "None",
+    "Silver"
+   ],
+   "fullIdentifier": "32/204 • DE • 3",
+   "fullName": "Nimmerland - Meermädchenlagune",
+   "fullText": "",
+   "fullTextSections": [],
+   "id": 468,
+   "images": {
+    "foilMask": "https://api.lorcana.ravensburger.com/images/de/set3/32_227fa68929406b6fbc22afd242d23a3692b5c684.jpg",
+    "full": "https://api.lorcana.ravensburger.com/images/de/set3/32_0a7967a79649bcc12adb1ab85bb3b9c37bc9a5ea.jpg",
+    "thumbnail": "https://api.lorcana.ravensburger.com/images/de/set3/32_91829c51e9beb5a7c21f10465bcbc98366b4f7b8.jpg"
+   },
+   "inkwell": true,
+   "lore": 1,
+   "moveCost": 1,
+   "name": "Nimmerland",
+   "number": 32,
+   "rarity": "Gewöhnlich",
+   "setCode": "3",
+   "simpleName": "nimmerland meermadchenlagune",
+   "story": "Peter Pan",
+   "type": "Ort",
+   "version": "Meermädchenlagune",
+   "willpower": 4
+  },
+  {
+   "abilities": [
+    {
+     "effect": "Du kannst einen Charakter, der 4 oder mehr kostet, ⟳, damit er dieses Lied kostenlos singt.",
+     "fullText": "(Du kannst einen Charakter, der 4 oder mehr kostet, ⟳, damit\ner dieses Lied kostenlos singt.)",
+     "type": "static"
+    }
+   ],
+   "allowedInFormats": {
+    "Core": {
+     "allowed": false,
+     "allowedUntilDate": "2025-09-05"
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2024-03-15",
+   "artists": [
+    "Isabella Ceravolo"
+   ],
+   "artistsText": "Isabella Ceravolo",
+   "code": "ab",
+   "color": "Stahl",
+   "cost": 4,
+   "effects": [
+    "Füge einem Charakter oder Ort deiner Wahl 5 Schaden zu."
+   ],
+   "enchantedId": 658,
+   "externalLinks": {
+    "cardTraderId": 274523,
+    "cardTraderUrl": "https://www.cardtrader.com/cards/274523",
+    "cardmarketId": 755639,
+    "cardmarketUrl": "https://www.cardmarket.com/de/Lorcana/Products/Singles/Into-the-Inklands/And-Then-Along-Came-Zeus-V1?language=3",
+    "tcgPlayerId": 534601,
+    "tcgPlayerUrl": "https://www.tcgplayer.com/product/534601"
+   },
+   "flavorText": "Mit einem Blitz allein—Ein Knall\nSperrte er die Rowdys ein—Total\nUnd alles Böse biss dabei ins Gras",
+   "foilTypes": [
+    "None",
+    "Silver"
+   ],
+   "fullIdentifier": "195/204 • DE • 3",
+   "fullName": "Dann kam der große Zeus",
+   "fullText": "(Du kannst einen Charakter, der 4 oder mehr kostet, ⟳, damit\ner dieses Lied kostenlos singt.)\nFüge einem Charakter oder Ort deiner Wahl 5 Schaden zu.",
+   "fullTextSections": [
+    "(Du kannst einen Charakter, der 4 oder mehr kostet, ⟳, damit\ner dieses Lied kostenlos singt.)",
+    "Füge einem Charakter oder Ort deiner Wahl 5 Schaden zu."
+   ],
+   "id": 631,
+   "images": {
+    "foilMask": "https://api.lorcana.ravensburger.com/images/de/set3/195_9bb458aa5a1f31f98be7125266e41d2d30b5ca98.jpg",
+    "full": "https://api.lorcana.ravensburger.com/images/de/set3/195_066f945995070e96c242ee096fa37bc9e985cb43.jpg",
+    "thumbnail": "https://api.lorcana.ravensburger.com/images/de/set3/195_520231c4b58835a0e30a1fa2e2c5643a828e1f87.jpg"
+   },
+   "inkwell": false,
+   "name": "Dann kam der große Zeus",
+   "number": 195,
+   "rarity": "Selten",
+   "setCode": "3",
+   "simpleName": "dann kam der grosse zeus",
+   "story": "Hercules",
+   "subtypes": [
+    "Lied"
+   ],
+   "subtypesText": "Lied",
+   "type": "Aktion"
+  },
+  {
+   "abilities": [
+    {
+     "effect": "Du kannst einen Charakter, der 4 oder mehr kostet, ⟳, damit er dieses Lied kostenlos singt.",
+     "fullText": "(Du kannst einen Charakter, der 4 oder mehr kostet, ⟳,\ndamit er dieses Lied kostenlos singt.)",
+     "type": "static"
+    }
+   ],
+   "allowedInFormats": {
+    "Core": {
+     "allowed": false,
+     "allowedUntilDate": "2025-09-05"
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2024-03-15",
+   "artists": [
+    "Leonardo Giammichele"
+   ],
+   "artistsText": "Leonardo Giammichele",
+   "baseId": 631,
+   "code": "aC",
+   "color": "Stahl",
+   "cost": 4,
+   "effects": [
+    "Füge einem Charakter oder Ort deiner Wahl 5 Schaden zu."
+   ],
+   "externalLinks": {
+    "cardTraderId": 278053,
+    "cardTraderUrl": "https://www.cardtrader.com/cards/278053",
+    "cardmarketId": 757417,
+    "cardmarketUrl": "https://www.cardmarket.com/de/Lorcana/Products/Singles/Into-the-Inklands/And-Then-Along-Came-Zeus-V2?language=3",
+    "tcgPlayerId": 539173,
+    "tcgPlayerUrl": "https://www.tcgplayer.com/product/539173"
+   },
+   "foilTypes": [
+    "Lava"
+   ],
+   "fullIdentifier": "222/204 • DE • 3",
+   "fullName": "Dann kam der große Zeus",
+   "fullText": "(Du kannst einen Charakter, der 4 oder mehr kostet, ⟳,\ndamit er dieses Lied kostenlos singt.)\nFüge einem Charakter oder Ort deiner Wahl 5 Schaden zu.",
+   "fullTextSections": [
+    "(Du kannst einen Charakter, der 4 oder mehr kostet, ⟳,\ndamit er dieses Lied kostenlos singt.)",
+    "Füge einem Charakter oder Ort deiner Wahl 5 Schaden zu."
+   ],
+   "id": 658,
+   "images": {
+    "foilMask": "https://api.lorcana.ravensburger.com/images/de/set3/222_49deff3de9f6f639dfb377099ec357ce2860e34b.jpg",
+    "full": "https://api.lorcana.ravensburger.com/images/de/set3/222_b5421ab2620d8fe1ef178d2ebd6c4e0c9408e081.jpg",
+    "thumbnail": "https://api.lorcana.ravensburger.com/images/de/set3/222_c577704a9e8550281ae78231f574834dd32c9906.jpg"
+   },
+   "inkwell": false,
+   "name": "Dann kam der große Zeus",
+   "number": 222,
+   "rarity": "Verzaubert",
+   "setCode": "3",
+   "simpleName": "dann kam der grosse zeus",
+   "story": "Hercules",
+   "subtypes": [
+    "Lied"
+   ],
+   "subtypesText": "Lied",
+   "type": "Aktion"
+  },
+  {
+   "abilities": [
+    {
+     "fullText": "Gestaltwandel 4 (Du kannst 4 ⬡ zahlen, um diesen\nCharakter auf einen deiner Arielle-Charaktere\nauszuspielen.)",
+     "keyword": "Gestaltwandel",
+     "keywordValue": "4",
+     "keywordValueNumber": 4,
+     "reminderText": "Du kannst 4 ⬡ zahlen, um diesen Charakter auf einen deiner Arielle-Charaktere auszuspielen.",
+     "type": "keyword"
+    },
+    {
+     "effect": "Jedes Mal, wenn du ein Lied ausspielst, darfst du 2 ⬡ bezahlen, um einem Charakter deiner Wahl 3 Schaden zuzufügen.",
+     "fullText": "VERSTÄRKTE STIMME Jedes Mal, wenn du ein Lied\nausspielst, darfst du 2 ⬡ bezahlen, um einem\nCharakter deiner Wahl 3 Schaden zuzufügen.",
+     "name": "VERSTÄRKTE STIMME",
+     "type": "triggered"
+    }
+   ],
+   "allowedInFormats": {
+    "Core": {
+     "allowed": true
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2024-06-07",
+   "artists": [
+    "Marcel Berg"
+   ],
+   "artistsText": "Marcel Berg",
+   "code": "dY",
+   "color": "Stahl",
+   "cost": 6,
+   "enchantedId": 911,
+   "externalLinks": {
+    "cardTraderId": 282828,
+    "cardTraderUrl": "https://www.cardtrader.com/cards/282828",
+    "cardmarketId": 767833,
+    "cardmarketUrl": "https://www.cardmarket.com/de/Lorcana/Products/Singles/Ursulas-Return/Ariel-Sonic-Warrior-V1?language=3",
+    "tcgPlayerId": 543908,
+    "tcgPlayerUrl": "https://www.tcgplayer.com/product/543908"
+   },
+   "foilTypes": [
+    "None",
+    "Silver"
+   ],
+   "fullIdentifier": "175/204 • DE • 4",
+   "fullName": "Arielle - Schall-Kriegerin",
+   "fullText": "Gestaltwandel 4 (Du kannst 4 ⬡ zahlen, um diesen\nCharakter auf einen deiner Arielle-Charaktere\nauszuspielen.)\nVERSTÄRKTE STIMME Jedes Mal, wenn du ein Lied\nausspielst, darfst du 2 ⬡ bezahlen, um einem\nCharakter deiner Wahl 3 Schaden zuzufügen.",
+   "fullTextSections": [
+    "Gestaltwandel 4 (Du kannst 4 ⬡ zahlen, um diesen\nCharakter auf einen deiner Arielle-Charaktere\nauszuspielen.)",
+    "VERSTÄRKTE STIMME Jedes Mal, wenn du ein Lied\nausspielst, darfst du 2 ⬡ bezahlen, um einem\nCharakter deiner Wahl 3 Schaden zuzufügen."
+   ],
+   "id": 866,
+   "images": {
+    "foilMask": "https://api.lorcana.ravensburger.com/images/de/set4/175_8507bd8ad55c16de24c4ce515e123a2bb88f960a.jpg",
+    "full": "https://api.lorcana.ravensburger.com/images/de/set4/175_d601ee9fc2923ea79d537c38e0a85cf116ba9a50.jpg",
+    "thumbnail": "https://api.lorcana.ravensburger.com/images/de/set4/175_fae7d476472efa05de42f088fa8569df03a5b748.jpg"
+   },
+   "inkwell": true,
+   "keywordAbilities": [
+    "Gestaltwandel"
+   ],
+   "lore": 2,
+   "name": "Arielle",
+   "number": 175,
+   "rarity": "Episch",
+   "reprintedAsIds": [
+    2131
+   ],
+   "setCode": "4",
+   "simpleName": "arielle schall-kriegerin",
+   "story": "Arielle, die Meerjungfrau",
+   "strength": 3,
+   "subtypes": [
+    "Flutgestalt",
+    "Heldin",
+    "Prinzessin"
+   ],
+   "subtypesText": "Flutgestalt • Heldin • Prinzessin",
+   "type": "Charakter",
+   "version": "Schall-Kriegerin",
+   "willpower": 8
+  },
+  {
+   "abilities": [
+    {
+     "fullText": "Gestaltwandel 4 (Du kannst 4 ⬡ zahlen, um diesen\nCharakter auf einen deiner Arielle-Charaktere\nauszuspielen.)",
+     "keyword": "Gestaltwandel",
+     "keywordValue": "4",
+     "keywordValueNumber": 4,
+     "reminderText": "Du kannst 4 ⬡ zahlen, um diesen Charakter auf einen deiner Arielle-Charaktere auszuspielen.",
+     "type": "keyword"
+    },
+    {
+     "effect": "Jedes Mal, wenn du ein Lied ausspielst, darfst du 2 ⬡ bezahlen, um einem Charakter deiner Wahl 3 Schaden zuzufügen.",
+     "fullText": "VERSTÄRKTE STIMME Jedes Mal, wenn du ein Lied\nausspielst, darfst du 2 ⬡ bezahlen, um einem\nCharakter deiner Wahl 3 Schaden zuzufügen.",
+     "name": "VERSTÄRKTE STIMME",
+     "type": "triggered"
+    }
+   ],
+   "allowedInFormats": {
+    "Core": {
+     "allowed": true
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2024-06-07",
+   "artists": [
+    "noc4urne"
+   ],
+   "artistsText": "noc4urne",
+   "baseId": 866,
+   "code": "eH",
+   "color": "Stahl",
+   "cost": 6,
+   "externalLinks": {
+    "cardTraderId": 287251,
+    "cardTraderUrl": "https://www.cardtrader.com/cards/287251",
+    "cardmarketId": 770411,
+    "cardmarketUrl": "https://www.cardmarket.com/de/Lorcana/Products/Singles/Ursulas-Return/Ariel-Sonic-Warrior-V2?language=3",
+    "tcgPlayerId": 550549,
+    "tcgPlayerUrl": "https://www.tcgplayer.com/product/550549"
+   },
+   "foilTypes": [
+    "Lava"
+   ],
+   "fullIdentifier": "220/204 • DE • 4",
+   "fullName": "Arielle - Schall-Kriegerin",
+   "fullText": "Gestaltwandel 4 (Du kannst 4 ⬡ zahlen, um diesen\nCharakter auf einen deiner Arielle-Charaktere\nauszuspielen.)\nVERSTÄRKTE STIMME Jedes Mal, wenn du ein Lied\nausspielst, darfst du 2 ⬡ bezahlen, um einem\nCharakter deiner Wahl 3 Schaden zuzufügen.",
+   "fullTextSections": [
+    "Gestaltwandel 4 (Du kannst 4 ⬡ zahlen, um diesen\nCharakter auf einen deiner Arielle-Charaktere\nauszuspielen.)",
+    "VERSTÄRKTE STIMME Jedes Mal, wenn du ein Lied\nausspielst, darfst du 2 ⬡ bezahlen, um einem\nCharakter deiner Wahl 3 Schaden zuzufügen."
+   ],
+   "id": 911,
+   "images": {
+    "foilMask": "https://api.lorcana.ravensburger.com/images/de/set4/220_b8a3e51a4f14a35583c3c479954bb5354a83e643.jpg",
+    "full": "https://api.lorcana.ravensburger.com/images/de/set4/220_842f5b6c08c635709e1bff454075d47f937ce86c.jpg",
+    "thumbnail": "https://api.lorcana.ravensburger.com/images/de/set4/220_a1aaae3f7b5c0976ebb30c2b1541bb70f797b7c4.jpg"
+   },
+   "inkwell": true,
+   "keywordAbilities": [
+    "Gestaltwandel"
+   ],
+   "lore": 2,
+   "name": "Arielle",
+   "number": 220,
+   "rarity": "Verzaubert",
+   "setCode": "4",
+   "simpleName": "arielle schall-kriegerin",
+   "story": "Arielle, die Meerjungfrau",
+   "strength": 3,
+   "subtypes": [
+    "Flutgestalt",
+    "Heldin",
+    "Prinzessin"
+   ],
+   "subtypesText": "Flutgestalt • Heldin • Prinzessin",
+   "type": "Charakter",
+   "version": "Schall-Kriegerin",
+   "willpower": 8
+  },
+  {
+   "abilities": [
+    {
+     "fullText": "Wendig (Nur Charaktere mit Wendig können\ndiesen Charakter herausfordern.)",
+     "keyword": "Wendig",
+     "reminderText": "Nur Charaktere mit Wendig können diesen Charakter herausfordern.",
+     "type": "keyword"
+    }
+   ],
+   "allowedInFormats": {
+    "Core": {
+     "allowed": false
+    },
+    "Infinity": {
+     "allowed": false
+    }
+   },
+   "allowedInTournamentsFromDate": null,
+   "artists": [
+    "Dustin Panzino"
+   ],
+   "artistsText": "Dustin Panzino",
+   "code": "eK",
+   "color": "",
+   "cost": 6,
+   "externalLinks": {
+    "cardTraderId": 291166,
+    "cardTraderUrl": "https://www.cardtrader.com/cards/291166",
+    "cardmarketId": 771365,
+    "cardmarketUrl": "https://www.cardmarket.com/de/Lorcana/Products/Singles/Ursulas-Deck/Anna-Ensnared-Sister?language=3",
+    "tcgPlayerId": 552746,
+    "tcgPlayerUrl": "https://www.tcgplayer.com/product/552746"
+   },
+   "flavorText": "„Ah, königlich! So hübsch. So naiv. So unendlich\nbeeinflussbar.“\n—Ursula",
+   "foilTypes": [
+    "None"
+   ],
+   "fullIdentifier": "1/31 • DE • Q1",
+   "fullName": "Anna - Gefangene Schwester",
+   "fullText": "Wendig (Nur Charaktere mit Wendig können\ndiesen Charakter herausfordern.)",
+   "fullTextSections": [
+    "Wendig (Nur Charaktere mit Wendig können\ndiesen Charakter herausfordern.)"
+   ],
+   "id": 914,
+   "images": {
+    "full": "https://api.lorcana.ravensburger.com/images/de/quest1/1_b8ebe0d2c1d050f497aaac0317eff15ffc6a294f.jpg",
+    "thumbnail": "https://api.lorcana.ravensburger.com/images/de/quest1/1_0dea726832f756ed2c65cd63a2be850477d123fa.jpg"
+   },
+   "inkwell": true,
+   "keywordAbilities": [
+    "Wendig"
+   ],
+   "lore": 2,
+   "name": "Anna",
+   "number": 1,
+   "promoSourceCategory": "Die Luminari Chroniken",
+   "rarity": "Speziell",
+   "setCode": "Q1",
+   "simpleName": "anna gefangene schwester",
+   "story": "Die Eiskönigin",
+   "strength": 5,
+   "subtypes": [
+    "Verstrickt",
+    "Heldin",
+    "Königin"
+   ],
+   "subtypesText": "Verstrickt • Heldin • Königin",
+   "type": "Charakter",
+   "version": "Gefangene Schwester",
+   "willpower": 6
+  },
+  {
+   "abilities": [
+    {
+     "effect": "Wenn du diesen Charakter ausspielst, darfst du 1 beliebige Karte aus deiner Hand verdeckt und erschöpft in deinen Tintenvorrat legen.",
+     "fullText": "WIE GROSS BIN ICH JETZT? Wenn du diesen\nCharakter ausspielst, darfst du 1 beliebige Karte\naus deiner Hand verdeckt und erschöpft in\ndeinen Tintenvorrat legen.",
+     "name": "WIE GROSS BIN ICH JETZT?",
+     "type": "triggered"
+    }
+   ],
+   "allowedInFormats": {
+    "Core": {
+     "allowed": false,
+     "allowedUntilDate": "2026-07-17"
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2024-08-30",
+   "artists": [
+    "Kapik"
+   ],
+   "artistsText": "Kapik",
+   "code": "hX",
+   "color": "Saphir",
+   "cost": 2,
+   "externalLinks": {
+    "cardTraderId": 294346,
+    "cardTraderUrl": "https://www.cardtrader.com/cards/294346",
+    "cardmarketId": 781480,
+    "cardmarketUrl": "https://www.cardmarket.com/de/Lorcana/Products/Singles/Shimmering-Skies/Tipo-Growing-Son?language=3",
+    "tcgPlayerId": 560584,
+    "tcgPlayerUrl": "https://www.tcgplayer.com/product/560584"
+   },
+   "flavorText": "„Mama, Mama! Ich bin schon wieder gewachsen!“",
+   "foilTypes": [
+    "None",
+    "Silver"
+   ],
+   "fullIdentifier": "157/204 • DE • 5",
+   "fullName": "Tipo - Wachsender Sohn",
+   "fullText": "WIE GROSS BIN ICH JETZT? Wenn du diesen\nCharakter ausspielst, darfst du 1 beliebige Karte\naus deiner Hand verdeckt und erschöpft in\ndeinen Tintenvorrat legen.",
+   "fullTextSections": [
+    "WIE GROSS BIN ICH JETZT? Wenn du diesen\nCharakter ausspielst, darfst du 1 beliebige Karte\naus deiner Hand verdeckt und erschöpft in\ndeinen Tintenvorrat legen."
+   ],
+   "id": 1113,
+   "images": {
+    "foilMask": "https://api.lorcana.ravensburger.com/images/de/set5/157_115edbc187c15ef06c406630be05a2c5cc61fc4d.jpg",
+    "full": "https://api.lorcana.ravensburger.com/images/de/set5/157_447d60bc92967e3830fb9fd38aaa28534d3e4366.jpg",
+    "thumbnail": "https://api.lorcana.ravensburger.com/images/de/set5/157_a36598cfa10447bc1e49d5240d224a65e83e7632.jpg"
+   },
+   "inkwell": true,
+   "lore": 1,
+   "name": "Tipo",
+   "number": 157,
+   "rarity": "Ungewöhnlich",
+   "setCode": "5",
+   "simpleName": "tipo wachsender sohn",
+   "story": "Ein Königreich für ein Lama",
+   "strength": 1,
+   "subtypes": [
+    "Sagengestalt",
+    "Verbündeter"
+   ],
+   "subtypesText": "Sagengestalt • Verbündeter",
+   "type": "Charakter",
+   "version": "Wachsender Sohn",
+   "willpower": 2
+  },
+  {
+   "allowedInFormats": {
+    "Core": {
+     "allowed": false,
+     "allowedUntilDate": "2026-07-17"
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2024-12-06",
+   "artists": [
+    "Valerio Buonfantino"
+   ],
+   "artistsText": "Valerio Buonfantino",
+   "code": "lY",
+   "color": "Saphir",
+   "cost": 2,
+   "effects": [
+    "Du darfst in diesem Zug 1 weitere Karte tinten. Ziehe 1 Karte."
+   ],
+   "externalLinks": {
+    "cardTraderId": 310024,
+    "cardTraderUrl": "https://www.cardtrader.com/cards/310024",
+    "cardmarketId": 799118,
+    "cardmarketUrl": "https://www.cardmarket.com/de/Lorcana/Products/Singles/Azurite-Sea/Sail-the-Azurite-Sea?language=3",
+    "tcgPlayerId": 592008,
+    "tcgPlayerUrl": "https://www.tcgplayer.com/product/592008"
+   },
+   "flavorText": "Du brauchst große Pläne und noch größeres Glück, um es\ndurch diese tückischen Gewässer zu schaffen.",
+   "foilTypes": [
+    "None",
+    "Silver"
+   ],
+   "fullIdentifier": "163/204 • DE • 6",
+   "fullName": "Azurblaues Meer befahren",
+   "fullText": "Du darfst in diesem Zug 1 weitere Karte tinten. Ziehe 1 Karte.",
+   "fullTextSections": [
+    "Du darfst in diesem Zug 1 weitere Karte tinten. Ziehe 1 Karte."
+   ],
+   "historicData": [
+    {
+     "effects": [
+      "Du darfst in diesem Zug 1 weitere Karte aus deiner Hand\nverdeckt in deinen Tintenvorrat legen. Ziehe 1 Karte."
+     ],
+     "fullText": "Du darfst in diesem Zug 1 weitere Karte aus deiner Hand\nverdeckt in deinen Tintenvorrat legen. Ziehe 1 Karte.",
+     "fullTextSections": [
+      "Du darfst in diesem Zug 1 weitere Karte aus deiner Hand\nverdeckt in deinen Tintenvorrat legen. Ziehe 1 Karte."
+     ],
+     "usedUntil": "2026-02-05"
+    }
+   ],
+   "id": 1362,
+   "images": {
+    "foilMask": "https://api.lorcana.ravensburger.com/images/de/set6/163_f17dd199438a799a8c5a8b4f734ed21686237b24.jpg",
+    "full": "https://api.lorcana.ravensburger.com/images/de/set6/163_13f63721e6120f9e22439f0b499bfa74dbf831e2.jpg",
+    "thumbnail": "https://api.lorcana.ravensburger.com/images/de/set6/163_1521b373130a121bed34db59069d7de491541c7f.jpg"
+   },
+   "inkwell": true,
+   "name": "Azurblaues Meer befahren",
+   "number": 163,
+   "rarity": "Gewöhnlich",
+   "setCode": "6",
+   "simpleName": "azurblaues meer befahren",
+   "story": "Lorcana",
+   "type": "Aktion"
+  },
+  {
+   "allowedInFormats": {
+    "Core": {
+     "allowed": false,
+     "allowedUntilDate": "2026-07-17"
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2025-03-28",
+   "artists": [
+    "Anna Stosik"
+   ],
+   "artistsText": "Anna Stosik",
+   "baseId": 1589,
+   "code": "n7",
+   "color": "Saphir",
+   "cost": 3,
+   "externalLinks": {
+    "cardTraderId": 311906,
+    "cardTraderUrl": "https://www.cardtrader.com/cards/311906",
+    "cardmarketId": 801862,
+    "cardmarketUrl": "https://www.cardmarket.com/de/Lorcana/Products/Singles/Promos-Year-2/Moana-Adventurer-of-Land-and-Sea?language=3",
+    "tcgPlayerId": 601112,
+    "tcgPlayerUrl": "https://www.tcgplayer.com/product/601112"
+   },
+   "flavorText": "Vaiana erhält einen Ruf von den Ahnen, zu neuen\nUfern zu segeln und die Menschen auf dem\ngesamten Ozean wieder miteinander zu verbinden.",
+   "foilTypes": [
+    "Silver"
+   ],
+   "fullIdentifier": "26/P2 • DE • 7",
+   "fullName": "Vaiana - Abenteurerin zu Land und See",
+   "fullText": "",
+   "fullTextSections": [],
+   "id": 1433,
+   "images": {
+    "foilMask": "https://api.lorcana.ravensburger.com/images/de/promo2/26_4d17f44268d392b7852fc98293c2bf7e42f9db16.jpg",
+    "full": "https://api.lorcana.ravensburger.com/images/de/promo2/26_7be6b11c185e38fa12b3ea7666c66bbbdb550f6a.jpg",
+    "thumbnail": "https://api.lorcana.ravensburger.com/images/de/promo2/26_ce4cf7ffb13911f0488f9d9fb144bb782ef36764.jpg"
+   },
+   "inkwell": true,
+   "lore": 1,
+   "name": "Vaiana",
+   "number": 26,
+   "promoGrouping": "P2",
+   "promoSource": "'Vaiana 2' Veröffentlichung",
+   "promoSourceCategory": "Promo",
+   "rarity": "Speziell",
+   "setCode": "7",
+   "simpleName": "vaiana abenteurerin zu land und see",
+   "story": "Vaiana",
+   "strength": 1,
+   "subtypes": [
+    "Sagengestalt",
+    "Held",
+    "Prinzessin"
+   ],
+   "subtypesText": "Sagengestalt • Held • Prinzessin",
+   "type": "Charakter",
+   "version": "Abenteurerin zu Land und See",
+   "willpower": 6
+  },
+  {
+   "abilities": [
+    {
+     "effect": "Jedes Mal, wenn dieser Charakter erkundet, darfst du einen beschädigten Charakter deiner Wahl zurück auf die zugehörige Hand schicken.",
+     "fullText": "NOCH EINE GESCHICHTE Jedes Mal, wenn dieser Charakter\nerkundet, darfst du einen beschädigten Charakter deiner\nWahl zurück auf die zugehörige Hand schicken.",
+     "name": "NOCH EINE GESCHICHTE",
+     "type": "triggered"
+    }
+   ],
+   "allowedInFormats": {
+    "Core": {
+     "allowed": false,
+     "allowedUntilDate": "2026-07-17"
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2025-03-28",
+   "artists": [
+    "Alice Pisoni"
+   ],
+   "artistsText": "Alice Pisoni",
+   "code": "oM",
+   "color": "Smaragd-Rubin",
+   "colors": [
+    "Smaragd",
+    "Rubin"
+   ],
+   "cost": 5,
+   "externalLinks": {
+    "cardTraderId": 322756,
+    "cardTraderUrl": "https://www.cardtrader.com/cards/322756",
+    "cardmarketId": 814137,
+    "cardmarketUrl": "https://www.cardmarket.com/de/Lorcana/Products/Singles/Archazias-Island/Tweedledee-Tweedledum-Strange-Storytellers?language=3",
+    "tcgPlayerId": 619461,
+    "tcgPlayerUrl": "https://www.tcgplayer.com/product/619461"
+   },
+   "flavorText": "„Du kannst noch nicht gehen! Willst du nicht noch das Ende\nhören?“\n—Dideldei",
+   "foilTypes": [
+    "None",
+    "Silver"
+   ],
+   "fullIdentifier": "103/204 • DE • 7",
+   "fullName": "Dideldei und Dideldum - Seltsame Geschichtenerzähler",
+   "fullText": "NOCH EINE GESCHICHTE Jedes Mal, wenn dieser Charakter\nerkundet, darfst du einen beschädigten Charakter deiner\nWahl zurück auf die zugehörige Hand schicken.",
+   "fullTextSections": [
+    "NOCH EINE GESCHICHTE Jedes Mal, wenn dieser Charakter\nerkundet, darfst du einen beschädigten Charakter deiner\nWahl zurück auf die zugehörige Hand schicken."
+   ],
+   "id": 1536,
+   "images": {
+    "foilMask": "https://api.lorcana.ravensburger.com/images/de/set7/103_f242c38cac3bff6bb18e085919b007491cb7150f.jpg",
+    "full": "https://api.lorcana.ravensburger.com/images/de/set7/103_f6a9ebb21e191f32179a2e0af81b8b113e53765b.jpg",
+    "thumbnail": "https://api.lorcana.ravensburger.com/images/de/set7/103_02e557f1199dd02ccc8b59c6c9e4ee9e231c265e.jpg"
+   },
+   "inkwell": true,
+   "lore": 2,
+   "name": "Dideldei und Dideldum",
+   "names": [
+    "Dideldei",
+    "Dideldum"
+   ],
+   "number": 103,
+   "rarity": "Ungewöhnlich",
+   "setCode": "7",
+   "simpleName": "dideldei und dideldum seltsame geschichtenerzahler",
+   "story": "Alice im Wunderland",
+   "strength": 4,
+   "subtypes": [
+    "Sagengestalt"
+   ],
+   "subtypesText": "Sagengestalt",
+   "type": "Charakter",
+   "version": "Seltsame Geschichtenerzähler",
+   "willpower": 4
+  },
+  {
+   "allowedInFormats": {
+    "Core": {
+     "allowed": false,
+     "allowedUntilDate": "2026-07-17"
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2025-03-28",
+   "artists": [
+    "Anna Stosik"
+   ],
+   "artistsText": "Anna Stosik",
+   "code": "pD",
+   "color": "Saphir",
+   "cost": 3,
+   "externalLinks": {
+    "cardTraderId": 321888,
+    "cardTraderUrl": "https://www.cardtrader.com/cards/321888",
+    "cardmarketId": 814190,
+    "cardmarketUrl": "https://www.cardmarket.com/de/Lorcana/Products/Singles/Archazias-Island/Moana-Adventurer-of-Land-and-Sea?language=3",
+    "tcgPlayerId": 618357,
+    "tcgPlayerUrl": "https://www.tcgplayer.com/product/618357"
+   },
+   "flavorText": "Vaiana erhält einen Ruf von den Ahnen, zu neuen\nUfern zu segeln und die Menschen auf dem\ngesamten Ozean wieder miteinander zu verbinden.",
+   "foilTypes": [
+    "None",
+    "Silver"
+   ],
+   "fullIdentifier": "156/204 • DE • 7",
+   "fullName": "Vaiana - Abenteurerin zu Land und See",
+   "fullText": "",
+   "fullTextSections": [],
+   "id": 1589,
+   "images": {
+    "foilMask": "https://api.lorcana.ravensburger.com/images/de/set7/156_a0a1b5a16c463d7b4cfe67d57ea0a054a973a4a2.jpg",
+    "full": "https://api.lorcana.ravensburger.com/images/de/set7/156_6f917f3bfeaed123fd906c93c220ebd17e9f342b.jpg",
+    "thumbnail": "https://api.lorcana.ravensburger.com/images/de/set7/156_e4659e6c5b626ddd6afbcf6d9ecbdc43b6da6884.jpg"
+   },
+   "inkwell": true,
+   "lore": 1,
+   "name": "Vaiana",
+   "number": 156,
+   "promoIds": [
+    1433
+   ],
+   "rarity": "Gewöhnlich",
+   "setCode": "7",
+   "simpleName": "vaiana abenteurerin zu land und see",
+   "story": "Vaiana",
+   "strength": 1,
+   "subtypes": [
+    "Sagengestalt",
+    "Held",
+    "Prinzessin"
+   ],
+   "subtypesText": "Sagengestalt • Held • Prinzessin",
+   "type": "Charakter",
+   "version": "Abenteurerin zu Land und See",
+   "willpower": 6
+  },
+  {
+   "abilities": [
+    {
+     "fullText": "Behütet (Gegnerische Mitspielende können diesen\nCharakter nicht auswählen, außer um ihn herauszufordern.)",
+     "keyword": "Behütet",
+     "reminderText": "Gegnerische Mitspielende können diesen Charakter nicht auswählen, außer um ihn herauszufordern.",
+     "type": "keyword"
+    },
+    {
+     "costs": [
+      "⟳"
+     ],
+     "costsText": "⟳",
+     "effect": "Schaue dir die obersten 2 Karten deines Decks an. Lege eine davon verdeckt und erschöpft in deinen Tintenvorrat und die andere zurück auf dein Deck.",
+     "fullText": "DER SCHLÜSSEL ZUM RÄTSEL ⟳ — Schaue dir die\nobersten 2 Karten deines Decks an. Lege eine davon\nverdeckt und erschöpft in deinen Tintenvorrat und die\nandere zurück auf dein Deck.",
+     "name": "DER SCHLÜSSEL ZUM RÄTSEL",
+     "type": "activated"
+    }
+   ],
+   "allowedInFormats": {
+    "Core": {
+     "allowed": false,
+     "allowedUntilDate": "2026-07-17"
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2025-03-28",
+   "artists": [
+    "Jennifer Park",
+    "Leonardo Giammichele"
+   ],
+   "artistsText": "Jennifer Park / Leonardo Giammichele",
+   "code": "pL",
+   "color": "Saphir",
+   "cost": 4,
+   "externalLinks": {
+    "cardTraderId": 322622,
+    "cardTraderUrl": "https://www.cardtrader.com/cards/322622",
+    "cardmarketId": 814198,
+    "cardmarketUrl": "https://www.cardmarket.com/de/Lorcana/Products/Singles/Archazias-Island/Kida-Creative-Thinker?language=3",
+    "tcgPlayerId": 619501,
+    "tcgPlayerUrl": "https://www.tcgplayer.com/product/619501"
+   },
+   "foilTypes": [
+    "None",
+    "Silver"
+   ],
+   "fullIdentifier": "164/204 • DE • 7",
+   "fullName": "Kida - Kreative Denkerin",
+   "fullText": "Behütet (Gegnerische Mitspielende können diesen\nCharakter nicht auswählen, außer um ihn herauszufordern.)\nDER SCHLÜSSEL ZUM RÄTSEL ⟳ — Schaue dir die\nobersten 2 Karten deines Decks an. Lege eine davon\nverdeckt und erschöpft in deinen Tintenvorrat und die\nandere zurück auf dein Deck.",
+   "fullTextSections": [
+    "Behütet (Gegnerische Mitspielende können diesen\nCharakter nicht auswählen, außer um ihn herauszufordern.)",
+    "DER SCHLÜSSEL ZUM RÄTSEL ⟳ — Schaue dir die\nobersten 2 Karten deines Decks an. Lege eine davon\nverdeckt und erschöpft in deinen Tintenvorrat und die\nandere zurück auf dein Deck."
+   ],
+   "id": 1597,
+   "images": {
+    "foilMask": "https://api.lorcana.ravensburger.com/images/de/set7/164_c5c2409dbef4cad06271595eb7f82ec3284d201d.jpg",
+    "full": "https://api.lorcana.ravensburger.com/images/de/set7/164_d785cf4b29607c82c5e0881c4ec0bd7695b3be88.jpg",
+    "thumbnail": "https://api.lorcana.ravensburger.com/images/de/set7/164_2857e4278bee3d7eb9cdc5c95173f4a1e976f261.jpg"
+   },
+   "inkwell": true,
+   "keywordAbilities": [
+    "Behütet"
+   ],
+   "lore": 1,
+   "name": "Kida",
+   "number": 164,
+   "rarity": "Selten",
+   "setCode": "7",
+   "simpleName": "kida kreative denkerin",
+   "story": "Atlantis – Das Geheimnis der verlorenen Stadt",
+   "strength": 3,
+   "subtypes": [
+    "Sagengestalt",
+    "Held",
+    "Prinzessin"
+   ],
+   "subtypesText": "Sagengestalt • Held • Prinzessin",
+   "type": "Charakter",
+   "version": "Kreative Denkerin",
+   "willpower": 3
+  },
+  {
+   "abilities": [
+    {
+     "effect": "Wenn du diesen Charakter ausspielst, darfst du 1 Karte ziehen. Wähle danach 1 Karte aus deiner Hand und wirf sie ab.",
+     "fullText": "WO KANN MAN SICH HIER EINSCHREIBEN? Wenn du\ndiesen Charakter ausspielst, darfst du 1 Karte ziehen.\nWähle danach 1 Karte aus deiner Hand und wirf sie ab.",
+     "name": "WO KANN MAN SICH HIER EINSCHREIBEN?",
+     "type": "triggered"
+    }
+   ],
+   "allowedInFormats": {
+    "Core": {
+     "allowed": false,
+     "allowedUntilDate": "2026-07-17"
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2025-03-28",
+   "artists": [
+    "Jochem Van Gool"
+   ],
+   "artistsText": "Jochem Van Gool",
+   "code": "qe",
+   "color": "Stahl",
+   "cost": 1,
+   "externalLinks": {
+    "cardTraderId": 322719,
+    "cardTraderUrl": "https://www.cardtrader.com/cards/322719",
+    "cardmarketId": 814227,
+    "cardmarketUrl": "https://www.cardmarket.com/de/Lorcana/Products/Singles/Archazias-Island/Mulan-Disguised-Soldier?language=3",
+    "tcgPlayerId": 619519,
+    "tcgPlayerUrl": "https://www.tcgplayer.com/product/619519"
+   },
+   "flavorText": "„Okay, es geht los. Beweg dich wie ein richtiger Mann.“\n—Mushu",
+   "foilTypes": [
+    "None",
+    "Silver"
+   ],
+   "fullIdentifier": "193/204 • DE • 7",
+   "fullName": "Mulan - Verkleidete Soldatin",
+   "fullText": "WO KANN MAN SICH HIER EINSCHREIBEN? Wenn du\ndiesen Charakter ausspielst, darfst du 1 Karte ziehen.\nWähle danach 1 Karte aus deiner Hand und wirf sie ab.",
+   "fullTextSections": [
+    "WO KANN MAN SICH HIER EINSCHREIBEN? Wenn du\ndiesen Charakter ausspielst, darfst du 1 Karte ziehen.\nWähle danach 1 Karte aus deiner Hand und wirf sie ab."
+   ],
+   "historicData": [
+    {
+     "artists": [
+      "Jochem van Gool"
+     ],
+     "artistsText": "Jochem van Gool",
+     "usedUntil": "2026-09-22"
+    }
+   ],
+   "id": 1626,
+   "images": {
+    "foilMask": "https://api.lorcana.ravensburger.com/images/de/set7/193_27e5d2024ea914cfae036c5c9c416a205cbaca8e.jpg",
+    "full": "https://api.lorcana.ravensburger.com/images/de/set7/193_34d403a39f9d94c610a69c66ef3177363875f627.jpg",
+    "thumbnail": "https://api.lorcana.ravensburger.com/images/de/set7/193_43d0e763e3ad3d16b2ce024bf7ca24643f318674.jpg"
+   },
+   "inkwell": true,
+   "lore": 1,
+   "name": "Mulan",
+   "number": 193,
+   "promoIds": [
+    2449
+   ],
+   "rarity": "Gewöhnlich",
+   "setCode": "7",
+   "simpleName": "mulan verkleidete soldatin",
+   "story": "Mulan",
+   "strength": 2,
+   "subtypes": [
+    "Sagengestalt",
+    "Held",
+    "Prinzessin"
+   ],
+   "subtypesText": "Sagengestalt • Held • Prinzessin",
+   "type": "Charakter",
+   "version": "Verkleidete Soldatin",
+   "willpower": 1
+  },
+  {
+   "abilities": [
+    {
+     "effect": "Dein Deck darf Dalmatiner Welpe - Schwanzwedler bis zu 99-mal enthalten.",
+     "fullText": "WO KOMMEN DIE DENN ALLE HER? Dein Deck darf\nDalmatiner Welpe - Schwanzwedler bis zu 99-mal\nenthalten.",
+     "name": "WO KOMMEN DIE DENN ALLE HER?",
+     "type": "static"
+    }
+   ],
+   "allowedInFormats": {
+    "Core": {
+     "allowed": false,
+     "allowedUntilDate": "2026-07-17"
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2024-03-15",
+   "artists": [
+    "Gwawi"
+   ],
+   "artistsText": "Gwawi",
+   "code": "rs",
+   "color": "Bernstein",
+   "cost": 2,
+   "externalLinks": {
+    "cardTraderId": 333037,
+    "cardTraderUrl": "https://www.cardtrader.com/cards/333037",
+    "cardmarketId": 826374,
+    "cardmarketUrl": "https://www.cardmarket.com/de/Lorcana/Products/Singles/Reign-of-Jafar/Dalmatian-Puppy-Tail-Wagger?language=3",
+    "tcgPlayerId": 631649,
+    "tcgPlayerUrl": "https://www.tcgplayer.com/product/631649"
+   },
+   "flavorText": "„Oh Junge! Ein neuer Freund zum Spielen!“",
+   "foilTypes": [
+    "None",
+    "Silver"
+   ],
+   "fullIdentifier": "38/204 • DE • 8",
+   "fullName": "Dalmatiner Welpe - Schwanzwedler",
+   "fullText": "WO KOMMEN DIE DENN ALLE HER? Dein Deck darf\nDalmatiner Welpe - Schwanzwedler bis zu 99-mal\nenthalten.",
+   "fullTextSections": [
+    "WO KOMMEN DIE DENN ALLE HER? Dein Deck darf\nDalmatiner Welpe - Schwanzwedler bis zu 99-mal\nenthalten."
+   ],
+   "id": 1702,
+   "images": {
+    "foilMask": "https://api.lorcana.ravensburger.com/images/de/set8/38_276ab6d51d4115e10dcf06ca35083c3ebe260862.jpg",
+    "full": "https://api.lorcana.ravensburger.com/images/de/set8/38_aba3fc75812f1676938a4cf12f5a8e7988cfe190.jpg",
+    "thumbnail": "https://api.lorcana.ravensburger.com/images/de/set8/38_208c3fc93b8372fc96916570f70ad799eecc7fac.jpg"
+   },
+   "inkwell": true,
+   "lore": 1,
+   "maxCopiesInDeck": 99,
+   "name": "Dalmatiner Welpe",
+   "number": 38,
+   "rarity": "Gewöhnlich",
+   "reprintOfId": 436,
+   "setCode": "8",
+   "simpleName": "dalmatiner welpe schwanzwedler",
+   "story": "101 Dalmatiner",
+   "strength": 2,
+   "subtypes": [
+    "Sagengestalt",
+    "Welpe"
+   ],
+   "subtypesText": "Sagengestalt • Welpe",
+   "type": "Charakter",
+   "version": "Schwanzwedler",
+   "willpower": 3
+  },
+  {
+   "abilities": [
+    {
+     "effect": "Wenn du diesen Charakter ausspielst, und zu Beginn deines Zuges, darfst du 1 Karte ziehen. Wähle danach 1 Karte aus deiner Hand und wirf sie ab.",
+     "fullText": "STRATEGISCHER VORTEIL Wenn du diesen\nCharakter ausspielst, und zu Beginn deines\nZuges, darfst du 1 Karte ziehen. Wähle danach 1\nKarte aus deiner Hand und wirf sie ab.",
+     "name": "STRATEGISCHER VORTEIL",
+     "type": "triggered"
+    },
+    {
+     "effect": "Dieser Charakter erhält +1 ¤ für jede Karte in deinem Ablagestapel.",
+     "fullText": "EXTREMER FOKUS Dieser Charakter erhält +1 ¤\nfür jede Karte in deinem Ablagestapel.",
+     "name": "EXTREMER FOKUS",
+     "type": "static"
+    }
+   ],
+   "allowedInFormats": {
+    "Core": {
+     "allowed": false,
+     "allowedUntilDate": "2026-07-17"
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2025-06-20",
+   "artists": [
+    "Max Ulichney"
+   ],
+   "artistsText": "Max Ulichney",
+   "code": "u2",
+   "color": "Stahl",
+   "cost": 5,
+   "externalLinks": {
+    "cardTraderId": 333053,
+    "cardTraderUrl": "https://www.cardtrader.com/cards/333053",
+    "cardmarketId": 826536,
+    "cardmarketUrl": "https://www.cardmarket.com/de/Lorcana/Products/Singles/Reign-of-Jafar/Namaari-Single-Minded-Rival?language=3",
+    "tcgPlayerId": 631849,
+    "tcgPlayerUrl": "https://www.tcgplayer.com/product/631849"
+   },
+   "foilTypes": [
+    "None",
+    "Silver"
+   ],
+   "fullIdentifier": "198/204 • DE • 8",
+   "fullName": "Namaari - Zielstrebige Rivalin",
+   "fullText": "STRATEGISCHER VORTEIL Wenn du diesen\nCharakter ausspielst, und zu Beginn deines\nZuges, darfst du 1 Karte ziehen. Wähle danach 1\nKarte aus deiner Hand und wirf sie ab.\nEXTREMER FOKUS Dieser Charakter erhält +1 ¤\nfür jede Karte in deinem Ablagestapel.",
+   "fullTextSections": [
+    "STRATEGISCHER VORTEIL Wenn du diesen\nCharakter ausspielst, und zu Beginn deines\nZuges, darfst du 1 Karte ziehen. Wähle danach 1\nKarte aus deiner Hand und wirf sie ab.",
+    "EXTREMER FOKUS Dieser Charakter erhält +1 ¤\nfür jede Karte in deinem Ablagestapel."
+   ],
+   "id": 1862,
+   "images": {
+    "foilMask": "https://api.lorcana.ravensburger.com/images/de/set8/198_fc1c3b149774c663a6b4037f46843be088553736.jpg",
+    "full": "https://api.lorcana.ravensburger.com/images/de/set8/198_103a9d49487800d373232dc29f4525e120e4890b.jpg",
+    "thumbnail": "https://api.lorcana.ravensburger.com/images/de/set8/198_bb6f098b9484764aace230148e9d266e79c6c4d8.jpg",
+    "varnishMask": "https://api.lorcana.ravensburger.com/images/de/set8/198_a460975531efa55ebd9c3137a50f57d28b29fe23.jpg"
+   },
+   "inkwell": true,
+   "lore": 2,
+   "name": "Namaari",
+   "number": 198,
+   "rarity": "Legendär",
+   "setCode": "8",
+   "simpleName": "namaari zielstrebige rivalin",
+   "story": "Raya und der letzte Drache",
+   "strength": 0,
+   "subtypes": [
+    "Sagengestalt",
+    "Schurke",
+    "Prinzessin"
+   ],
+   "subtypesText": "Sagengestalt • Schurke • Prinzessin",
+   "type": "Charakter",
+   "varnishType": "HighGloss",
+   "version": "Zielstrebige Rivalin",
+   "willpower": 5
+  },
+  {
+   "abilities": [
+    {
+     "fullText": "Gemeinsam singen 7 (Du kannst beliebig viele deiner\nCharaktere oder Charaktere deiner Teammitglieder,\ndie zusammen 7 oder mehr kosten, ⟳, damit sie dieses\nLied kostenlos singen.)",
+     "keyword": "Gemeinsam singen",
+     "keywordValue": "7",
+     "keywordValueNumber": 7,
+     "reminderText": "Du kannst beliebig viele deiner Charaktere oder Charaktere deiner Teammitglieder, die zusammen 7 oder mehr kosten, ⟳, damit sie dieses Lied kostenlos singen.",
+     "type": "keyword"
+    }
+   ],
+   "allowedInFormats": {
+    "Core": {
+     "allowed": false,
+     "allowedUntilDate": "2026-07-17"
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2025-06-20",
+   "artists": [
+    "Taraneh"
+   ],
+   "artistsText": "Taraneh",
+   "code": "u6",
+   "color": "Stahl",
+   "cost": 7,
+   "effects": [
+    "Wähle beliebig viele Personen aus. Sie werfen die\nKarten aus ihrer Hand ab und ziehen je 3 Karten."
+   ],
+   "externalLinks": {
+    "cardTraderId": 333023,
+    "cardTraderUrl": "https://www.cardtrader.com/cards/333023",
+    "cardmarketId": 826540,
+    "cardmarketUrl": "https://www.cardmarket.com/de/Lorcana/Products/Singles/Reign-of-Jafar/Beyond-the-Horizon?language=3",
+    "tcgPlayerId": 631483,
+    "tcgPlayerUrl": "https://www.tcgplayer.com/product/631483"
+   },
+   "foilTypes": [
+    "None",
+    "Silver"
+   ],
+   "fullIdentifier": "202/204 • DE • 8",
+   "fullName": "Beyond the Horizon",
+   "fullText": "Gemeinsam singen 7 (Du kannst beliebig viele deiner\nCharaktere oder Charaktere deiner Teammitglieder,\ndie zusammen 7 oder mehr kosten, ⟳, damit sie dieses\nLied kostenlos singen.)\nWähle beliebig viele Personen aus. Sie werfen die\nKarten aus ihrer Hand ab und ziehen je 3 Karten.",
+   "fullTextSections": [
+    "Gemeinsam singen 7 (Du kannst beliebig viele deiner\nCharaktere oder Charaktere deiner Teammitglieder,\ndie zusammen 7 oder mehr kosten, ⟳, damit sie dieses\nLied kostenlos singen.)",
+    "Wähle beliebig viele Personen aus. Sie werfen die\nKarten aus ihrer Hand ab und ziehen je 3 Karten."
+   ],
+   "id": 1866,
+   "images": {
+    "foilMask": "https://api.lorcana.ravensburger.com/images/de/set8/202_e53f62ff9fff43710ca0fe5a118d71913ed77e38.jpg",
+    "full": "https://api.lorcana.ravensburger.com/images/de/set8/202_469606ab8ef43be23d63b24bc9c92ab9215cc5de.jpg",
+    "thumbnail": "https://api.lorcana.ravensburger.com/images/de/set8/202_67097808c69e305b3962e86f3839b728dceb17f8.jpg"
+   },
+   "inkwell": false,
+   "keywordAbilities": [
+    "Gemeinsam singen"
+   ],
+   "name": "Beyond the Horizon",
+   "number": 202,
+   "rarity": "Ungewöhnlich",
+   "setCode": "8",
+   "simpleName": "beyond the horizon",
+   "story": "Lilo & Stitch",
+   "subtypes": [
+    "Lied"
+   ],
+   "subtypesText": "Lied",
+   "type": "Aktion"
+  },
+  {
+   "allowedInFormats": {
+    "Core": {
+     "allowed": true
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2023-09-08",
+   "artists": [
+    "Dave Beauchene"
+   ],
+   "artistsText": "Dave Beauchene",
+   "code": "vr",
+   "color": "Bernstein",
+   "cost": 3,
+   "externalLinks": {
+    "cardTraderId": 347411,
+    "cardTraderUrl": "https://www.cardtrader.com/cards/347411",
+    "cardmarketId": 843968,
+    "cardmarketUrl": "https://www.cardmarket.com/de/Lorcana/Products/Singles/Fabled/Mickey-Mouse-True-Friend?language=3",
+    "tcgPlayerId": 649962,
+    "tcgPlayerUrl": "https://www.tcgplayer.com/product/649962"
+   },
+   "flavorText": "Solange er da ist, werden Neuankömmlinge im\nGroßen Illuminarium immer herzlich willkommen sein.",
+   "foilTypes": [
+    "None",
+    "Silver"
+   ],
+   "fullIdentifier": "13/204 • DE • 9",
+   "fullName": "Micky Maus - Wahrer Freund",
+   "fullText": "",
+   "fullTextSections": [],
+   "id": 1949,
+   "images": {
+    "foilMask": "https://api.lorcana.ravensburger.com/images/de/set9/13_32fc48b46143122dac55177103e3be70e3d4f453.jpg",
+    "full": "https://api.lorcana.ravensburger.com/images/de/set9/13_1cec6558a183efff31fbda0dcb43b5ae435a30f8.jpg",
+    "thumbnail": "https://api.lorcana.ravensburger.com/images/de/set9/13_1e3af177424038cf0bcc14c3536fde86ec247989.jpg"
+   },
+   "inkwell": true,
+   "lore": 2,
+   "name": "Micky Maus",
+   "number": 13,
+   "promoIds": [
+    2432,
+    3595
+   ],
+   "rarity": "Ungewöhnlich",
+   "reprintOfId": 12,
+   "setCode": "9",
+   "simpleName": "micky maus wahrer freund",
+   "story": "Mickey Maus und Freunde",
+   "strength": 3,
+   "subtypes": [
+    "Sagengestalt",
+    "Held"
+   ],
+   "subtypesText": "Sagengestalt • Held",
+   "type": "Charakter",
+   "version": "Wahrer Freund",
+   "willpower": 3
+  },
+  {
+   "abilities": [
+    {
+     "fullText": "Gestaltwandel 6 ⬡ (Du kannst 6 ⬡ zahlen, um diesen\nCharakter auf einen deiner Elsa-Charaktere auszuspielen.)",
+     "keyword": "Gestaltwandel",
+     "keywordValue": "6",
+     "keywordValueNumber": 6,
+     "reminderText": "Du kannst 6 ⬡ zahlen, um diesen Charakter auf einen deiner Elsa-Charaktere auszuspielen.",
+     "type": "keyword"
+    },
+    {
+     "effect": "Wenn du diesen Charakter ausspielst, erschöpfe bis zu 2 Charaktere deiner Wahl. Sie werden zu Beginn ihres nächsten Zugs nicht bereit gemacht.",
+     "fullText": "EISESKÄLTE Wenn du diesen Charakter ausspielst,\nerschöpfe bis zu 2 Charaktere deiner Wahl. Sie werden zu\nBeginn ihres nächsten Zugs nicht bereit gemacht.",
+     "name": "EISESKÄLTE",
+     "type": "triggered"
+    }
+   ],
+   "allowedInFormats": {
+    "Core": {
+     "allowed": true
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2023-09-08",
+   "artists": [
+    "Matthew Robert Davies"
+   ],
+   "artistsText": "Matthew Robert Davies",
+   "clarifications": [
+    "F: Wenn ich Elsa - Magie des Winters Fähigkeit „Eiseskälte\" benutze, um 2 Charaktere zu\nerschöpfen, können sie im nächsten Zug mit „Entfacht das Feuer!\" bereit gemacht werden?\nA: Ja. „Eiseskälte\" verhindert nur, dass Charaktere während der Bereit Machen Phase ihres\nnächsten Zuges bereit gemacht werden. Es verhindert nicht, dass sie durch „Entfacht das Feuer!\"\noder ähnliche Fähigkeiten bereit gemacht werden."
+   ],
+   "code": "vV",
+   "color": "Amethyst",
+   "cost": 8,
+   "externalLinks": {
+    "cardTraderId": 347218,
+    "cardTraderUrl": "https://www.cardtrader.com/cards/347218",
+    "cardmarketId": 843999,
+    "cardmarketUrl": "https://www.cardmarket.com/de/Lorcana/Products/Singles/Fabled/Elsa-Spirit-of-Winter?language=3",
+    "tcgPlayerId": 649990,
+    "tcgPlayerUrl": "https://www.tcgplayer.com/product/649990"
+   },
+   "flavorText": "Eis ist stärker, als du denkst.",
+   "foilTypes": [
+    "None",
+    "Silver"
+   ],
+   "fullIdentifier": "43/204 • DE • 9",
+   "fullName": "Elsa - Magie des Winters",
+   "fullText": "Gestaltwandel 6 ⬡ (Du kannst 6 ⬡ zahlen, um diesen\nCharakter auf einen deiner Elsa-Charaktere auszuspielen.)\nEISESKÄLTE Wenn du diesen Charakter ausspielst,\nerschöpfe bis zu 2 Charaktere deiner Wahl. Sie werden zu\nBeginn ihres nächsten Zugs nicht bereit gemacht.",
+   "fullTextSections": [
+    "Gestaltwandel 6 ⬡ (Du kannst 6 ⬡ zahlen, um diesen\nCharakter auf einen deiner Elsa-Charaktere auszuspielen.)",
+    "EISESKÄLTE Wenn du diesen Charakter ausspielst,\nerschöpfe bis zu 2 Charaktere deiner Wahl. Sie werden zu\nBeginn ihres nächsten Zugs nicht bereit gemacht."
+   ],
+   "id": 1979,
+   "images": {
+    "foilMask": "https://api.lorcana.ravensburger.com/images/de/set9/43_22e7ca77d2ed4b4a47bb8c6f6695ce9acd32cdb1.jpg",
+    "full": "https://api.lorcana.ravensburger.com/images/de/set9/43_70fed315bdf88037d9cbeca769e2f79f5a1f6b8c.jpg",
+    "thumbnail": "https://api.lorcana.ravensburger.com/images/de/set9/43_34728ed04b6b331f6c52ea4a4991345a376bb922.jpg",
+    "varnishMask": "https://api.lorcana.ravensburger.com/images/de/set9/43_4b1edecbe942ba4643f71fbf78cac8153fd51ed0.jpg"
+   },
+   "inkwell": false,
+   "keywordAbilities": [
+    "Gestaltwandel"
+   ],
+   "lore": 3,
+   "name": "Elsa",
+   "number": 43,
+   "rarity": "Legendär",
+   "reprintOfId": 42,
+   "setCode": "9",
+   "simpleName": "elsa magie des winters",
+   "story": "Die Eiskönigin",
+   "strength": 4,
+   "subtypes": [
+    "Flutgestalt",
+    "Held",
+    "Königin",
+    "Magier"
+   ],
+   "subtypesText": "Flutgestalt • Held • Königin • Magier",
+   "type": "Charakter",
+   "varnishType": "HighGloss",
+   "version": "Magie des Winters",
+   "willpower": 6
+  },
+  {
+   "abilities": [
+    {
+     "costs": [
+      "⟳"
+     ],
+     "costsText": "⟳",
+     "effect": "Erschöpfe einen gegnerischen Charakter deiner Wahl.",
+     "fullText": "EINFRIEREN ⟳ – Erschöpfe einen gegnerischen\nCharakter deiner Wahl.",
+     "name": "EINFRIEREN",
+     "type": "activated"
+    }
+   ],
+   "allowedInFormats": {
+    "Core": {
+     "allowed": true
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2023-09-08",
+   "artists": [
+    "Nicholas Kole"
+   ],
+   "artistsText": "Nicholas Kole",
+   "code": "w5",
+   "color": "Amethyst",
+   "cost": 3,
+   "epicId": 2164,
+   "externalLinks": {
+    "cardTraderId": 347078,
+    "cardTraderUrl": "https://www.cardtrader.com/cards/347078",
+    "cardmarketId": 844007,
+    "cardmarketUrl": "https://www.cardmarket.com/de/Lorcana/Products/Singles/Fabled/Elsa-Snow-Queen-V1?language=3",
+    "tcgPlayerId": 649997,
+    "tcgPlayerUrl": "https://www.tcgplayer.com/product/649997"
+   },
+   "flavorText": "Durch magische Tinte erschaffen, fand sich Elsa in\neiner völlig neuen Welt. Zum Glück funktioniert Eis\nüberall gleich.",
+   "foilTypes": [
+    "None",
+    "Silver"
+   ],
+   "fullIdentifier": "53/204 • DE • 9",
+   "fullName": "Elsa - Eiskönigin",
+   "fullText": "EINFRIEREN ⟳ – Erschöpfe einen gegnerischen\nCharakter deiner Wahl.",
+   "fullTextSections": [
+    "EINFRIEREN ⟳ – Erschöpfe einen gegnerischen\nCharakter deiner Wahl."
+   ],
+   "id": 1989,
+   "images": {
+    "foilMask": "https://api.lorcana.ravensburger.com/images/de/set9/53_3125b7ff046e59bdb111a1f8070f73916f4c1fa9.jpg",
+    "full": "https://api.lorcana.ravensburger.com/images/de/set9/53_ffde808eb3d7c0fed9a0cd2281e26a937081f535.jpg",
+    "thumbnail": "https://api.lorcana.ravensburger.com/images/de/set9/53_1eaf8d6ae99f00ad45318468046b2269317077d4.jpg"
+   },
+   "inkwell": true,
+   "lore": 1,
+   "name": "Elsa",
+   "number": 53,
+   "promoIds": [
+    661
+   ],
+   "rarity": "Ungewöhnlich",
+   "reprintOfId": 41,
+   "setCode": "9",
+   "simpleName": "elsa eiskonigin",
+   "story": "Die Eiskönigin",
+   "strength": 2,
+   "subtypes": [
+    "Traumgestalt",
+    "Held",
+    "Königin",
+    "Magier"
+   ],
+   "subtypesText": "Traumgestalt • Held • Königin • Magier",
+   "type": "Charakter",
+   "version": "Eiskönigin",
+   "willpower": 3
+  },
+  {
+   "abilities": [
+    {
+     "effect": "Wenn du diesen Charakter ausspielst, darfst du einen gegnerischen Charakter deiner Wahl verdeckt in den zugehörigen Tintenvorrat legen.",
+     "fullText": "KÖNNTE DA EIN HAKEN SEIN? Wenn du diesen\nCharakter ausspielst, darfst du einen gegnerischen\nCharakter deiner Wahl verdeckt in den zugehörigen\nTintenvorrat legen.",
+     "name": "KÖNNTE DA EIN HAKEN SEIN?",
+     "type": "triggered"
+    }
+   ],
+   "allowedInFormats": {
+    "Core": {
+     "allowed": true
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2023-09-08",
+   "artists": [
+    "Matthew Robert Davies"
+   ],
+   "artistsText": "Matthew Robert Davies",
+   "code": "xF",
+   "color": "Saphir",
+   "cost": 7,
+   "enchantedId": 2155,
+   "externalLinks": {
+    "cardTraderId": 347219,
+    "cardTraderUrl": "https://www.cardtrader.com/cards/347219",
+    "cardmarketId": 844101,
+    "cardmarketUrl": "https://www.cardmarket.com/de/Lorcana/Products/Singles/Fabled/Hades-Infernal-Schemer-V1?language=3",
+    "tcgPlayerId": 650086,
+    "tcgPlayerUrl": "https://www.tcgplayer.com/product/650086"
+   },
+   "flavorText": "„Sieh mal, der muss doch eine Schwäche haben, weil,\nwie wir wissen, jeder eine Schwäche hat.“",
+   "foilTypes": [
+    "None",
+    "Silver"
+   ],
+   "fullIdentifier": "151/204 • DE • 9",
+   "fullName": "Hades - Höllischer Intrigant",
+   "fullText": "KÖNNTE DA EIN HAKEN SEIN? Wenn du diesen\nCharakter ausspielst, darfst du einen gegnerischen\nCharakter deiner Wahl verdeckt in den zugehörigen\nTintenvorrat legen.",
+   "fullTextSections": [
+    "KÖNNTE DA EIN HAKEN SEIN? Wenn du diesen\nCharakter ausspielst, darfst du einen gegnerischen\nCharakter deiner Wahl verdeckt in den zugehörigen\nTintenvorrat legen."
+   ],
+   "id": 2087,
+   "images": {
+    "foilMask": "https://api.lorcana.ravensburger.com/images/de/set9/151_c57109e4e067e360dfeb7a3164bc908db82f4fc9.jpg",
+    "full": "https://api.lorcana.ravensburger.com/images/de/set9/151_58947acd161ac62dd360fcb23932fda91166647f.jpg",
+    "thumbnail": "https://api.lorcana.ravensburger.com/images/de/set9/151_43450f7e872af06709da7541c024061f93212cc8.jpg",
+    "varnishMask": "https://api.lorcana.ravensburger.com/images/de/set9/151_21ed082ba5543f330f2b5cee10007af5c04c2c95.jpg"
+   },
+   "inkwell": false,
+   "lore": 2,
+   "name": "Hades",
+   "number": 151,
+   "rarity": "Legendär",
+   "reprintOfId": 147,
+   "setCode": "9",
+   "simpleName": "hades hollischer intrigant",
+   "story": "Hercules",
+   "strength": 3,
+   "subtypes": [
+    "Traumgestalt",
+    "Schurke",
+    "Gottheit"
+   ],
+   "subtypesText": "Traumgestalt • Schurke • Gottheit",
+   "type": "Charakter",
+   "varnishType": "HighGloss",
+   "version": "Höllischer Intrigant",
+   "willpower": 6
+  },
+  {
+   "abilities": [
+    {
+     "fullText": "Gestaltwandel 4 ⬡ (Du kannst 4 ⬡ zahlen, um diesen Charakter\nauf einen deiner Naseweis-Charaktere auszuspielen.)",
+     "keyword": "Gestaltwandel",
+     "keywordValue": "4",
+     "keywordValueNumber": 4,
+     "reminderText": "Du kannst 4 ⬡ zahlen, um diesen Charakter auf einen deiner Naseweis-Charaktere auszuspielen.",
+     "type": "keyword"
+    },
+    {
+     "effect": "Wenn du diesen Charakter ausspielst, füge jedem gegnerischen Charakter 1 Schaden zu.",
+     "fullText": "FLUTWELLE Wenn du diesen Charakter ausspielst, füge jedem\ngegnerischen Charakter 1 Schaden zu.",
+     "name": "FLUTWELLE",
+     "type": "triggered"
+    },
+    {
+     "effect": "Jedes Mal, wenn dieser Charakter in deinem Zug einen anderen Charakter durch eine Herausforderung verbannt, darfst du einem gegnerischen Charakter deiner Wahl 2 Schaden zufügen.",
+     "fullText": "MICKRIGER PIRAT! Jedes Mal, wenn dieser Charakter in deinem\nZug einen anderen Charakter durch eine Herausforderung\nverbannt, darfst du einem gegnerischen Charakter deiner Wahl\n2 Schaden zufügen.",
+     "name": "MICKRIGER PIRAT!",
+     "type": "triggered"
+    }
+   ],
+   "allowedInFormats": {
+    "Core": {
+     "allowed": true
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2023-09-08",
+   "artists": [
+    "Cookie"
+   ],
+   "artistsText": "Cookie",
+   "code": "yg",
+   "color": "Stahl",
+   "cost": 6,
+   "externalLinks": {
+    "cardTraderId": 332055,
+    "cardTraderUrl": "https://www.cardtrader.com/cards/332055",
+    "cardmarketId": 844141,
+    "cardmarketUrl": "https://www.cardmarket.com/de/Lorcana/Products/Singles/Fabled/Tinker-Bell-Giant-Fairy?language=3",
+    "tcgPlayerId": 650121,
+    "tcgPlayerUrl": "https://www.tcgplayer.com/product/650121"
+   },
+   "foilTypes": [
+    "None",
+    "Silver"
+   ],
+   "fullIdentifier": "188/204 • DE • 9",
+   "fullName": "Naseweis - Gigantische Fee",
+   "fullText": "Gestaltwandel 4 ⬡ (Du kannst 4 ⬡ zahlen, um diesen Charakter\nauf einen deiner Naseweis-Charaktere auszuspielen.)\nFLUTWELLE Wenn du diesen Charakter ausspielst, füge jedem\ngegnerischen Charakter 1 Schaden zu.\nMICKRIGER PIRAT! Jedes Mal, wenn dieser Charakter in deinem\nZug einen anderen Charakter durch eine Herausforderung\nverbannt, darfst du einem gegnerischen Charakter deiner Wahl\n2 Schaden zufügen.",
+   "fullTextSections": [
+    "Gestaltwandel 4 ⬡ (Du kannst 4 ⬡ zahlen, um diesen Charakter\nauf einen deiner Naseweis-Charaktere auszuspielen.)",
+    "FLUTWELLE Wenn du diesen Charakter ausspielst, füge jedem\ngegnerischen Charakter 1 Schaden zu.",
+    "MICKRIGER PIRAT! Jedes Mal, wenn dieser Charakter in deinem\nZug einen anderen Charakter durch eine Herausforderung\nverbannt, darfst du einem gegnerischen Charakter deiner Wahl\n2 Schaden zufügen."
+   ],
+   "id": 2124,
+   "images": {
+    "foilMask": "https://api.lorcana.ravensburger.com/images/de/set9/188_482983d275dd748a6fcb0707362c2dc976bfb181.jpg",
+    "full": "https://api.lorcana.ravensburger.com/images/de/set9/188_b6413c638ed487cd299ad2c181234bafc0ca3f97.jpg",
+    "thumbnail": "https://api.lorcana.ravensburger.com/images/de/set9/188_c72d48b653669deeff0ceda6ca0691b257054415.jpg"
+   },
+   "inkwell": true,
+   "keywordAbilities": [
+    "Gestaltwandel"
+   ],
+   "lore": 2,
+   "name": "Naseweis",
+   "number": 188,
+   "promoIds": [
+    2188,
+    3242
+   ],
+   "rarity": "Episch",
+   "reprintOfId": 193,
+   "setCode": "9",
+   "simpleName": "naseweis gigantische fee",
+   "story": "Peter Pan",
+   "strength": 4,
+   "subtypes": [
+    "Flutgestalt",
+    "Verbündeter",
+    "Fee"
+   ],
+   "subtypesText": "Flutgestalt • Verbündeter • Fee",
+   "type": "Charakter",
+   "version": "Gigantische Fee",
+   "willpower": 5
+  },
+  {
+   "abilities": [
+    {
+     "fullText": "Gestaltwandel 4 ⬡ (Du kannst 4 ⬡ zahlen, um\ndiesen Charakter auf einen deiner Arielle-Charaktere\nauszuspielen.)",
+     "keyword": "Gestaltwandel",
+     "keywordValue": "4",
+     "keywordValueNumber": 4,
+     "reminderText": "Du kannst 4 ⬡ zahlen, um diesen Charakter auf einen deiner Arielle-Charaktere auszuspielen.",
+     "type": "keyword"
+    },
+    {
+     "effect": "Jedes Mal, wenn du ein Lied ausspielst, darfst du 2 ⬡ bezahlen, um einem Charakter deiner Wahl 3 Schaden zuzufügen.",
+     "fullText": "VERSTÄRKTE STIMME Jedes Mal, wenn du ein Lied\nausspielst, darfst du 2 ⬡ bezahlen, um einem\nCharakter deiner Wahl 3 Schaden zuzufügen.",
+     "name": "VERSTÄRKTE STIMME",
+     "type": "triggered"
+    }
+   ],
+   "allowedInFormats": {
+    "Core": {
+     "allowed": true
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2024-06-07",
+   "artists": [
+    "Marcel Berg"
+   ],
+   "artistsText": "Marcel Berg",
+   "code": "yn",
+   "color": "Stahl",
+   "cost": 6,
+   "externalLinks": {
+    "cardTraderId": 347101,
+    "cardTraderUrl": "https://www.cardtrader.com/cards/347101",
+    "cardmarketId": 844148,
+    "cardmarketUrl": "https://www.cardmarket.com/de/Lorcana/Products/Singles/Fabled/Ariel-Sonic-Warrior?language=3",
+    "tcgPlayerId": 650128,
+    "tcgPlayerUrl": "https://www.tcgplayer.com/product/650128"
+   },
+   "foilTypes": [
+    "None",
+    "Silver"
+   ],
+   "fullIdentifier": "195/204 • DE • 9",
+   "fullName": "Arielle - Schall-Kriegerin",
+   "fullText": "Gestaltwandel 4 ⬡ (Du kannst 4 ⬡ zahlen, um\ndiesen Charakter auf einen deiner Arielle-Charaktere\nauszuspielen.)\nVERSTÄRKTE STIMME Jedes Mal, wenn du ein Lied\nausspielst, darfst du 2 ⬡ bezahlen, um einem\nCharakter deiner Wahl 3 Schaden zuzufügen.",
+   "fullTextSections": [
+    "Gestaltwandel 4 ⬡ (Du kannst 4 ⬡ zahlen, um\ndiesen Charakter auf einen deiner Arielle-Charaktere\nauszuspielen.)",
+    "VERSTÄRKTE STIMME Jedes Mal, wenn du ein Lied\nausspielst, darfst du 2 ⬡ bezahlen, um einem\nCharakter deiner Wahl 3 Schaden zuzufügen."
+   ],
+   "id": 2131,
+   "images": {
+    "foilMask": "https://api.lorcana.ravensburger.com/images/de/set9/195_954adc5fdb74d79e1b5feb318ae34b9e5b53826e.jpg",
+    "full": "https://api.lorcana.ravensburger.com/images/de/set9/195_26898d905d9143ed13e575ed52ccffb718f19634.jpg",
+    "thumbnail": "https://api.lorcana.ravensburger.com/images/de/set9/195_52a6962b4864ee13ed56f7dad4d7d9b8f3c2c431.jpg"
+   },
+   "inkwell": true,
+   "keywordAbilities": [
+    "Gestaltwandel"
+   ],
+   "lore": 2,
+   "name": "Arielle",
+   "number": 195,
+   "rarity": "Selten",
+   "reprintOfId": 866,
+   "setCode": "9",
+   "simpleName": "arielle schall-kriegerin",
+   "story": "Arielle, die Meerjungfrau",
+   "strength": 3,
+   "subtypes": [
+    "Flutgestalt",
+    "Held",
+    "Prinzessin"
+   ],
+   "subtypesText": "Flutgestalt • Held • Prinzessin",
+   "type": "Charakter",
+   "version": "Schall-Kriegerin",
+   "willpower": 8
+  },
+  {
+   "abilities": [
+    {
+     "effect": "Du kannst einen Charakter, der 3 oder mehr kostet, ⟳, damit er dieses Lied kostenlos singt.",
+     "fullText": "(Du kannst einen Charakter, der 3 oder mehr kostet, ⟳,\ndamit er dieses Lied kostenlos singt.)",
+     "type": "static"
+    }
+   ],
+   "allowedInFormats": {
+    "Core": {
+     "allowed": true
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2023-12-08",
+   "artists": [
+    "Jared Nickerl",
+    "Alex Accorsi"
+   ],
+   "artistsText": "Jared Nickerl / Alex Accorsi",
+   "code": "yt",
+   "color": "Stahl",
+   "cost": 3,
+   "effects": [
+    "Zähle deine Charaktere im Spiel. Füge einem Charakter\ndeiner Wahl dieselbe Anzahl Schaden zu."
+   ],
+   "externalLinks": {
+    "cardTraderId": 346473,
+    "cardTraderUrl": "https://www.cardtrader.com/cards/346473",
+    "cardmarketId": 844154,
+    "cardmarketUrl": "https://www.cardmarket.com/de/Lorcana/Products/Singles/Fabled/Strength-of-a-Raging-Fire?language=3",
+    "tcgPlayerId": 647674,
+    "tcgPlayerUrl": "https://www.tcgplayer.com/product/647674"
+   },
+   "flavorText": "Augen wie ein Adler\nund ein Herz aus Stahl",
+   "foilTypes": [
+    "None",
+    "Silver"
+   ],
+   "fullIdentifier": "201/204 • DE • 9",
+   "fullName": "Herz aus Stahl",
+   "fullText": "(Du kannst einen Charakter, der 3 oder mehr kostet, ⟳,\ndamit er dieses Lied kostenlos singt.)\nZähle deine Charaktere im Spiel. Füge einem Charakter\ndeiner Wahl dieselbe Anzahl Schaden zu.",
+   "fullTextSections": [
+    "(Du kannst einen Charakter, der 3 oder mehr kostet, ⟳,\ndamit er dieses Lied kostenlos singt.)",
+    "Zähle deine Charaktere im Spiel. Füge einem Charakter\ndeiner Wahl dieselbe Anzahl Schaden zu."
+   ],
+   "id": 2137,
+   "images": {
+    "foilMask": "https://api.lorcana.ravensburger.com/images/de/set9/201_f3aad3cc4bc007aa5e2da8a5c954a81749f490a9.jpg",
+    "full": "https://api.lorcana.ravensburger.com/images/de/set9/201_bc057f7b1d552bcb4e9d475592f937f12345d71b.jpg",
+    "thumbnail": "https://api.lorcana.ravensburger.com/images/de/set9/201_978e49663df882bc71897a9276e3cb2f7c19ed82.jpg"
+   },
+   "inkwell": true,
+   "name": "Herz aus Stahl",
+   "number": 201,
+   "promoIds": [
+    2186
+   ],
+   "rarity": "Selten",
+   "reprintOfId": 417,
+   "setCode": "9",
+   "simpleName": "herz aus stahl",
+   "story": "Mulan",
+   "subtypes": [
+    "Lied"
+   ],
+   "subtypesText": "Lied",
+   "type": "Aktion"
+  },
+  {
+   "abilities": [
+    {
+     "effect": "Wenn du diesen Charakter ausspielst, darfst du einen gegnerischen Charakter deiner Wahl verdeckt in den zugehörigen Tintenvorrat legen.",
+     "fullText": "KÖNNTE DA EIN HAKEN SEIN? Wenn du\ndiesen Charakter ausspielst, darfst du einen\ngegnerischen Charakter deiner Wahl verdeckt\nin den zugehörigen Tintenvorrat legen.",
+     "name": "KÖNNTE DA EIN HAKEN SEIN?",
+     "type": "triggered"
+    }
+   ],
+   "allowedInFormats": {
+    "Core": {
+     "allowed": true
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2023-09-08",
+   "artists": [
+    "LadyShalirin"
+   ],
+   "artistsText": "LadyShalirin",
+   "baseId": 2087,
+   "code": "yL",
+   "color": "Saphir",
+   "cost": 7,
+   "externalLinks": {
+    "cardTraderId": 347413,
+    "cardTraderUrl": "https://www.cardtrader.com/cards/347413",
+    "cardmarketId": 844187,
+    "cardmarketUrl": "https://www.cardmarket.com/de/Lorcana/Products/Singles/Fabled/Hades-Infernal-Schemer-V2?language=3",
+    "tcgPlayerId": 651117,
+    "tcgPlayerUrl": "https://www.tcgplayer.com/product/651117"
+   },
+   "foilEffectColors": [
+    "#D9A36D"
+   ],
+   "foilTypes": [
+    "Magma"
+   ],
+   "fullIdentifier": "237/204 • DE • 9",
+   "fullName": "Hades - Höllischer Intrigant",
+   "fullText": "KÖNNTE DA EIN HAKEN SEIN? Wenn du\ndiesen Charakter ausspielst, darfst du einen\ngegnerischen Charakter deiner Wahl verdeckt\nin den zugehörigen Tintenvorrat legen.",
+   "fullTextSections": [
+    "KÖNNTE DA EIN HAKEN SEIN? Wenn du\ndiesen Charakter ausspielst, darfst du einen\ngegnerischen Charakter deiner Wahl verdeckt\nin den zugehörigen Tintenvorrat legen."
+   ],
+   "id": 2155,
+   "images": {
+    "foilMask": "https://api.lorcana.ravensburger.com/images/de/set9/237_1d61e250f44b31c7b59becbabb4ef3c87e70fd65.jpg",
+    "full": "https://api.lorcana.ravensburger.com/images/de/set9/237_cce94468893e7391c325bfebf49afd7a4cdf4776.jpg",
+    "thumbnail": "https://api.lorcana.ravensburger.com/images/de/set9/237_49c198cd1ded5f3fc1e7073157f5938dbef62bac.jpg",
+    "varnishMask": "https://api.lorcana.ravensburger.com/images/de/set9/237_907e4efdc79fe079c5ee97d01cb8ea63bbdfe3a2.jpg"
+   },
+   "inkwell": false,
+   "lore": 2,
+   "name": "Hades",
+   "number": 237,
+   "rarity": "Verzaubert",
+   "setCode": "9",
+   "simpleName": "hades hollischer intrigant",
+   "story": "Hercules",
+   "strength": 3,
+   "subtypes": [
+    "Traumgestalt",
+    "Schurke",
+    "Gottheit"
+   ],
+   "subtypesText": "Traumgestalt • Schurke • Gottheit",
+   "type": "Charakter",
+   "varnishType": "MetallicHotFoil",
+   "version": "Höllischer Intrigant",
+   "willpower": 6
+  },
+  {
+   "abilities": [
+    {
+     "costs": [
+      "⟳"
+     ],
+     "costsText": "⟳",
+     "effect": "Erschöpfe einen gegnerischen Charakter deiner Wahl.",
+     "fullText": "EINFRIEREN ⟳ – Erschöpfe einen gegnerischen\nCharakter deiner Wahl.",
+     "name": "EINFRIEREN",
+     "type": "activated"
+    }
+   ],
+   "allowedInFormats": {
+    "Core": {
+     "allowed": true
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2023-09-08",
+   "artists": [
+    "Nicholas Kole"
+   ],
+   "artistsText": "Nicholas Kole",
+   "baseId": 1989,
+   "code": "yU",
+   "color": "Amethyst",
+   "cost": 3,
+   "externalLinks": {
+    "cardTraderId": 332052,
+    "cardTraderUrl": "https://www.cardtrader.com/cards/332052",
+    "cardmarketId": 844163,
+    "cardmarketUrl": "https://www.cardmarket.com/de/Lorcana/Products/Singles/Fabled/Elsa-Snow-Queen-V2?language=3",
+    "tcgPlayerId": 647660,
+    "tcgPlayerUrl": "https://www.tcgplayer.com/product/647660"
+   },
+   "flavorText": "Durch magische Tinte erschaffen, fand sich Elsa in\neiner völlig neuen Welt. Zum Glück funktioniert Eis\nüberall gleich.",
+   "foilTypes": [
+    "Satin"
+   ],
+   "fullIdentifier": "210/204 • DE • 9",
+   "fullName": "Elsa - Eiskönigin",
+   "fullText": "EINFRIEREN ⟳ – Erschöpfe einen gegnerischen\nCharakter deiner Wahl.",
+   "fullTextSections": [
+    "EINFRIEREN ⟳ – Erschöpfe einen gegnerischen\nCharakter deiner Wahl."
+   ],
+   "id": 2164,
+   "images": {
+    "foilMask": "https://api.lorcana.ravensburger.com/images/de/set9/210_9cdcce63b053cfccb5ecdb2e256d78bdd3c526e5.jpg",
+    "full": "https://api.lorcana.ravensburger.com/images/de/set9/210_6b61c0bbd7d7d4d48827ba052f3c7e8e7f179ee2.jpg",
+    "thumbnail": "https://api.lorcana.ravensburger.com/images/de/set9/210_623217356d876762034753fb9663b087597bd031.jpg",
+    "varnishMask": "https://api.lorcana.ravensburger.com/images/de/set9/210_4b5a3993c01d5a839ce3c94eb60c51becd62b35c.jpg"
+   },
+   "inkwell": true,
+   "lore": 1,
+   "name": "Elsa",
+   "number": 210,
+   "promoIds": [
+    661
+   ],
+   "rarity": "Mythisch",
+   "setCode": "9",
+   "simpleName": "elsa eiskonigin",
+   "story": "Die Eiskönigin",
+   "strength": 2,
+   "subtypes": [
+    "Traumgestalt",
+    "Held",
+    "Königin",
+    "Magier"
+   ],
+   "subtypesText": "Traumgestalt • Held • Königin • Magier",
+   "type": "Charakter",
+   "varnishType": "HighGloss",
+   "version": "Eiskönigin",
+   "willpower": 3
+  },
+  {
+   "abilities": [
+    {
+     "effect": "Du kannst einen Charakter, der 3 oder mehr kostet, ⟳, damit er dieses Lied kostenlos singt.",
+     "fullText": "(Du kannst einen Charakter, der 3 oder mehr kostet, ⟳,\ndamit er dieses Lied kostenlos singt.)",
+     "type": "static"
+    }
+   ],
+   "allowedInFormats": {
+    "Core": {
+     "allowed": true
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2023-12-08",
+   "artists": [
+    "Jared Nickerl",
+    "Alex Accorsi"
+   ],
+   "artistsText": "Jared Nickerl / Alex Accorsi",
+   "baseId": 2137,
+   "code": "zg",
+   "color": "Stahl",
+   "cost": 3,
+   "effects": [
+    "Zähle deine Charaktere im Spiel. Füge einem Charakter\ndeiner Wahl dieselbe Anzahl Schaden zu."
+   ],
+   "externalLinks": {
+    "cardTraderId": 347366,
+    "cardTraderUrl": "https://www.cardtrader.com/cards/347366",
+    "cardmarketId": 844556,
+    "cardmarketUrl": "https://www.cardmarket.com/de/Lorcana/Products/Singles/Promos-Year-3/Strength-of-a-Raging-Fire?language=3",
+    "tcgPlayerId": 650195,
+    "tcgPlayerUrl": "https://www.tcgplayer.com/product/650195"
+   },
+   "flavorText": "Augen wie ein Adler\nund ein Herz aus Stahl",
+   "foilTypes": [
+    "Silver"
+   ],
+   "fullIdentifier": "8/P3 • DE • 9",
+   "fullName": "Herz aus Stahl",
+   "fullText": "(Du kannst einen Charakter, der 3 oder mehr kostet, ⟳,\ndamit er dieses Lied kostenlos singt.)\nZähle deine Charaktere im Spiel. Füge einem Charakter\ndeiner Wahl dieselbe Anzahl Schaden zu.",
+   "fullTextSections": [
+    "(Du kannst einen Charakter, der 3 oder mehr kostet, ⟳,\ndamit er dieses Lied kostenlos singt.)",
+    "Zähle deine Charaktere im Spiel. Füge einem Charakter\ndeiner Wahl dieselbe Anzahl Schaden zu."
+   ],
+   "id": 2186,
+   "images": {
+    "foilMask": "https://api.lorcana.ravensburger.com/images/de/promo3/8_2ae2361704472fe41130d1781086928a5f9c4642.jpg",
+    "full": "https://api.lorcana.ravensburger.com/images/de/promo3/8_6d5406a3a9f04c7ed01b2c7e838ad45585507512.jpg",
+    "thumbnail": "https://api.lorcana.ravensburger.com/images/de/promo3/8_06e45955024ec4bdb849bdcb62139740a6e43410.jpg"
+   },
+   "inkwell": true,
+   "name": "Herz aus Stahl",
+   "number": 8,
+   "promoGrouping": "P3",
+   "promoSourceCategory": "Organized Play",
+   "rarity": "Speziell",
+   "setCode": "9",
+   "simpleName": "herz aus stahl",
+   "story": "Mulan",
+   "subtypes": [
+    "Lied"
+   ],
+   "subtypesText": "Lied",
+   "type": "Aktion"
+  },
+  {
+   "abilities": [
+    {
+     "fullText": "Gestaltwandel 4 ⬡ (Du kannst 4 ⬡ zahlen, um diesen Charakter\nauf einen deiner Naseweis-Charaktere auszuspielen.)",
+     "keyword": "Gestaltwandel",
+     "keywordValue": "4",
+     "keywordValueNumber": 4,
+     "reminderText": "Du kannst 4 ⬡ zahlen, um diesen Charakter auf einen deiner Naseweis-Charaktere auszuspielen.",
+     "type": "keyword"
+    },
+    {
+     "effect": "Wenn du diesen Charakter ausspielst, füge jedem gegnerischen Charakter 1 Schaden zu.",
+     "fullText": "FLUTWELLE Wenn du diesen Charakter ausspielst, füge jedem\ngegnerischen Charakter 1 Schaden zu.",
+     "name": "FLUTWELLE",
+     "type": "triggered"
+    },
+    {
+     "effect": "Jedes Mal, wenn dieser Charakter in deinem Zug einen anderen Charakter durch eine Herausforderung verbannt, darfst du einem gegnerischen Charakter deiner Wahl 2 Schaden zufügen.",
+     "fullText": "MICKRIGER PIRAT! Jedes Mal, wenn dieser Charakter in deinem\nZug einen anderen Charakter durch eine Herausforderung\nverbannt, darfst du einem gegnerischen Charakter deiner Wahl\n2 Schaden zufügen.",
+     "name": "MICKRIGER PIRAT!",
+     "type": "triggered"
+    }
+   ],
+   "allowedInFormats": {
+    "Core": {
+     "allowed": true
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2023-09-08",
+   "artists": [
+    "Cookie"
+   ],
+   "artistsText": "Cookie",
+   "baseId": 2124,
+   "code": "zi",
+   "color": "Stahl",
+   "cost": 6,
+   "externalLinks": {
+    "cardTraderId": 332059,
+    "cardTraderUrl": "https://www.cardtrader.com/cards/332059",
+    "cardmarketId": 844566,
+    "cardmarketUrl": "https://www.cardmarket.com/de/Lorcana/Products/Singles/Promos-Year-3/Tinker-Bell-Giant-Fairy?language=3",
+    "tcgPlayerId": 650204,
+    "tcgPlayerUrl": "https://www.tcgplayer.com/product/650204"
+   },
+   "foilTypes": [
+    "Glitter"
+   ],
+   "fullIdentifier": "11/P3 • DE • 9",
+   "fullName": "Naseweis - Gigantische Fee",
+   "fullText": "Gestaltwandel 4 ⬡ (Du kannst 4 ⬡ zahlen, um diesen Charakter\nauf einen deiner Naseweis-Charaktere auszuspielen.)\nFLUTWELLE Wenn du diesen Charakter ausspielst, füge jedem\ngegnerischen Charakter 1 Schaden zu.\nMICKRIGER PIRAT! Jedes Mal, wenn dieser Charakter in deinem\nZug einen anderen Charakter durch eine Herausforderung\nverbannt, darfst du einem gegnerischen Charakter deiner Wahl\n2 Schaden zufügen.",
+   "fullTextSections": [
+    "Gestaltwandel 4 ⬡ (Du kannst 4 ⬡ zahlen, um diesen Charakter\nauf einen deiner Naseweis-Charaktere auszuspielen.)",
+    "FLUTWELLE Wenn du diesen Charakter ausspielst, füge jedem\ngegnerischen Charakter 1 Schaden zu.",
+    "MICKRIGER PIRAT! Jedes Mal, wenn dieser Charakter in deinem\nZug einen anderen Charakter durch eine Herausforderung\nverbannt, darfst du einem gegnerischen Charakter deiner Wahl\n2 Schaden zufügen."
+   ],
+   "id": 2188,
+   "images": {
+    "foilMask": "https://api.lorcana.ravensburger.com/images/de/promo3/11_e3f038607948b5d4b13605bf1ca2073895c29429.jpg",
+    "full": "https://api.lorcana.ravensburger.com/images/de/promo3/11_c53eadbb344829108b6e3dc6f51e87a7338a11a5.jpg",
+    "thumbnail": "https://api.lorcana.ravensburger.com/images/de/promo3/11_cdda291c6502931dbc8c8de50e319da3dd9f52cd.jpg"
+   },
+   "inkwell": true,
+   "keywordAbilities": [
+    "Gestaltwandel"
+   ],
+   "lore": 2,
+   "name": "Naseweis",
+   "number": 11,
+   "promoGrouping": "P3",
+   "promoSource": "'Mythen' Starterset Für Sammler",
+   "promoSourceCategory": "Promo",
+   "rarity": "Speziell",
+   "setCode": "9",
+   "simpleName": "naseweis gigantische fee",
+   "story": "Peter Pan",
+   "strength": 4,
+   "subtypes": [
+    "Flutgestalt",
+    "Verbündeter",
+    "Fee"
+   ],
+   "subtypesText": "Flutgestalt • Verbündeter • Fee",
+   "type": "Charakter",
+   "version": "Gigantische Fee",
+   "willpower": 5
+  },
+  {
+   "abilities": [
+    {
+     "effect": "Am Ende deines Zuges, falls du in diesem Zug mindestens 1 Prinzessin ausgespielt hast, darfst du 1 beliebige Karte aus deiner Hand verdeckt in deinen Tintenvorrat legen, um 1 Karte zu ziehen.",
+     "fullText": "DAS LEBEN, ES LACHT MIR DANN ZU Am Ende\ndeines Zuges, falls du in diesem Zug mindestens 1\nPrinzessin ausgespielt hast, darfst du 1 beliebige\nKarte aus deiner Hand verdeckt in deinen\nTintenvorrat legen, um 1 Karte zu ziehen.",
+     "name": "DAS LEBEN, ES LACHT MIR DANN ZU",
+     "type": "triggered"
+    }
+   ],
+   "allowedInFormats": {
+    "Core": {
+     "allowed": true
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2025-11-07",
+   "artists": [
+    "Brittney Hackett"
+   ],
+   "artistsText": "Brittney Hackett",
+   "code": "BO",
+   "color": "Saphir",
+   "cost": 4,
+   "enchantedId": 2425,
+   "externalLinks": {
+    "cardTraderId": 356584,
+    "cardTraderUrl": "https://www.cardtrader.com/cards/356584",
+    "cardmarketId": 856178,
+    "cardmarketUrl": "https://www.cardmarket.com/de/Lorcana/Products/Singles/Whispers-in-the-Well/Cinderella-Dream-Come-True-V1?language=3",
+    "tcgPlayerId": 658344,
+    "tcgPlayerUrl": "https://www.tcgplayer.com/product/658344"
+   },
+   "foilTypes": [
+    "None",
+    "Silver"
+   ],
+   "fullIdentifier": "155/204 • DE • 10",
+   "fullName": "Cinderella - Ein Traum ist wahr geworden",
+   "fullText": "DAS LEBEN, ES LACHT MIR DANN ZU Am Ende\ndeines Zuges, falls du in diesem Zug mindestens 1\nPrinzessin ausgespielt hast, darfst du 1 beliebige\nKarte aus deiner Hand verdeckt in deinen\nTintenvorrat legen, um 1 Karte zu ziehen.",
+   "fullTextSections": [
+    "DAS LEBEN, ES LACHT MIR DANN ZU Am Ende\ndeines Zuges, falls du in diesem Zug mindestens 1\nPrinzessin ausgespielt hast, darfst du 1 beliebige\nKarte aus deiner Hand verdeckt in deinen\nTintenvorrat legen, um 1 Karte zu ziehen."
+   ],
+   "id": 2344,
+   "images": {
+    "foilMask": "https://api.lorcana.ravensburger.com/images/de/set10/155_308014c43b966a099753cb6ceeddfae20e13f9ff.jpg",
+    "full": "https://api.lorcana.ravensburger.com/images/de/set10/155_cdb89c95eee0cbb142c2cb8d0989ef54724d16f9.jpg",
+    "thumbnail": "https://api.lorcana.ravensburger.com/images/de/set10/155_61f53d3cc733b05e67285f7ce0944b4a269c055b.jpg",
+    "varnishMask": "https://api.lorcana.ravensburger.com/images/de/set10/155_51e96736f39332e24bbeed088e0ace57e91b674c.jpg"
+   },
+   "inkwell": false,
+   "lore": 1,
+   "name": "Cinderella",
+   "number": 155,
+   "rarity": "Legendär",
+   "setCode": "10",
+   "simpleName": "cinderella ein traum ist wahr geworden",
+   "story": "Cinderella",
+   "strength": 2,
+   "subtypes": [
+    "Sagengestalt",
+    "Held",
+    "Prinzessin"
+   ],
+   "subtypesText": "Sagengestalt • Held • Prinzessin",
+   "type": "Charakter",
+   "varnishType": "HighGloss",
+   "version": "Ein Traum ist wahr geworden",
+   "willpower": 3
+  },
+  {
+   "abilities": [
+    {
+     "effect": "Am Ende des Zuges jeder Person, falls diese mehr als 2 Karten auf der Hand hat, muss sie so lange Karten von der Hand auswählen und abwerfen, bis sie 2 Karten auf der Hand hat. Falls die Person weniger als 2 Karten auf der Hand hat, muss sie so lange Karten ziehen, bis sie 2 Karten auf der Hand hat.",
+     "fullText": "DÄMMERUNG BIS MORGENGRAUEN Am Ende des Zuges jeder\nPerson, falls diese mehr als 2 Karten auf der Hand hat, muss sie\nso lange Karten von der Hand auswählen und abwerfen, bis sie\n2 Karten auf der Hand hat. Falls die Person weniger als 2 Karten\nauf der Hand hat, muss sie so lange Karten ziehen, bis sie 2\nKarten auf der Hand hat.",
+     "name": "DÄMMERUNG BIS MORGENGRAUEN",
+     "type": "triggered"
+    },
+    {
+     "effect": "Solange du 3 oder mehr Karten auf der Hand hast, kann dieser Charakter nicht bereit gemacht werden.",
+     "fullText": "AM TAGE AUS STEIN Solange du 3 oder mehr Karten auf der\nHand hast, kann dieser Charakter nicht bereit gemacht werden.",
+     "name": "AM TAGE AUS STEIN",
+     "type": "static"
+    }
+   ],
+   "allowedInFormats": {
+    "Core": {
+     "allowed": true
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2025-11-07",
+   "artists": [
+    "Valerio Buonfantino"
+   ],
+   "artistsText": "Valerio Buonfantino",
+   "code": "C6",
+   "color": "Stahl",
+   "cost": 6,
+   "enchantedId": 2427,
+   "externalLinks": {
+    "cardTraderId": 356599,
+    "cardTraderUrl": "https://www.cardtrader.com/cards/356599",
+    "cardmarketId": 856196,
+    "cardmarketUrl": "https://www.cardmarket.com/de/Lorcana/Products/Singles/Whispers-in-the-Well/Goliath-Clan-Leader-V1?language=3",
+    "tcgPlayerId": 658496,
+    "tcgPlayerUrl": "https://www.tcgplayer.com/product/658496"
+   },
+   "foilTypes": [
+    "None",
+    "Silver"
+   ],
+   "fullIdentifier": "173/204 • DE • 10",
+   "fullName": "Goliath - Clananführer",
+   "fullText": "DÄMMERUNG BIS MORGENGRAUEN Am Ende des Zuges jeder\nPerson, falls diese mehr als 2 Karten auf der Hand hat, muss sie\nso lange Karten von der Hand auswählen und abwerfen, bis sie\n2 Karten auf der Hand hat. Falls die Person weniger als 2 Karten\nauf der Hand hat, muss sie so lange Karten ziehen, bis sie 2\nKarten auf der Hand hat.\nAM TAGE AUS STEIN Solange du 3 oder mehr Karten auf der\nHand hast, kann dieser Charakter nicht bereit gemacht werden.",
+   "fullTextSections": [
+    "DÄMMERUNG BIS MORGENGRAUEN Am Ende des Zuges jeder\nPerson, falls diese mehr als 2 Karten auf der Hand hat, muss sie\nso lange Karten von der Hand auswählen und abwerfen, bis sie\n2 Karten auf der Hand hat. Falls die Person weniger als 2 Karten\nauf der Hand hat, muss sie so lange Karten ziehen, bis sie 2\nKarten auf der Hand hat.",
+    "AM TAGE AUS STEIN Solange du 3 oder mehr Karten auf der\nHand hast, kann dieser Charakter nicht bereit gemacht werden."
+   ],
+   "id": 2362,
+   "images": {
+    "foilMask": "https://api.lorcana.ravensburger.com/images/de/set10/173_56ca4b11ab89f1d5d8d4c882f123ace4850b1df6.jpg",
+    "full": "https://api.lorcana.ravensburger.com/images/de/set10/173_748ae4b5812012c8fc9f7b4992923d1489d33f65.jpg",
+    "thumbnail": "https://api.lorcana.ravensburger.com/images/de/set10/173_32e266cdc16f10df0239470e62e7c2d784590898.jpg",
+    "varnishMask": "https://api.lorcana.ravensburger.com/images/de/set10/173_4343925f7d9541eb60b981793eeeb1988665947b.jpg"
+   },
+   "inkwell": true,
+   "lore": 2,
+   "name": "Goliath",
+   "number": 173,
+   "rarity": "Legendär",
+   "setCode": "10",
+   "simpleName": "goliath clananfuhrer",
+   "story": "Gargoyles",
+   "strength": 6,
+   "subtypes": [
+    "Traumgestalt",
+    "Held",
+    "Gargoyle"
+   ],
+   "subtypesText": "Traumgestalt • Held • Gargoyle",
+   "type": "Charakter",
+   "varnishType": "HighGloss",
+   "version": "Clananführer",
+   "willpower": 5
+  },
+  {
+   "abilities": [
+    {
+     "effect": "Am Ende deines Zuges, falls du in diesem Zug mindestens 1 Prinzessin ausgespielt hast, darfst du 1 beliebige Karte aus deiner Hand verdeckt in deinen Tintenvorrat legen, um 1 Karte zu ziehen.",
+     "fullText": "DAS LEBEN, ES LACHT MIR DANN ZU Am\nEnde deines Zuges, falls du in diesem Zug\nmindestens 1 Prinzessin ausgespielt hast,\ndarfst du 1 beliebige Karte aus deiner Hand\nverdeckt in deinen Tintenvorrat legen, um 1\nKarte zu ziehen.",
+     "name": "DAS LEBEN, ES LACHT MIR DANN ZU",
+     "type": "triggered"
+    }
+   ],
+   "allowedInFormats": {
+    "Core": {
+     "allowed": true
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2025-11-07",
+   "artists": [
+    "LadyShalirin"
+   ],
+   "artistsText": "LadyShalirin",
+   "baseId": 2344,
+   "code": "D7",
+   "color": "Saphir",
+   "cost": 4,
+   "externalLinks": {
+    "cardTraderId": 356656,
+    "cardTraderUrl": "https://www.cardtrader.com/cards/356656",
+    "cardmarketId": 856275,
+    "cardmarketUrl": "https://www.cardmarket.com/de/Lorcana/Products/Singles/Whispers-in-the-Well/Cinderella-Dream-Come-True-V2?language=3",
+    "tcgPlayerId": 660029,
+    "tcgPlayerUrl": "https://www.tcgplayer.com/product/660029"
+   },
+   "foilEffectColors": [
+    "#D9A36D"
+   ],
+   "foilTypes": [
+    "Magma"
+   ],
+   "fullIdentifier": "236/204 • DE • 10",
+   "fullName": "Cinderella - Ein Traum ist wahr geworden",
+   "fullText": "DAS LEBEN, ES LACHT MIR DANN ZU Am\nEnde deines Zuges, falls du in diesem Zug\nmindestens 1 Prinzessin ausgespielt hast,\ndarfst du 1 beliebige Karte aus deiner Hand\nverdeckt in deinen Tintenvorrat legen, um 1\nKarte zu ziehen.",
+   "fullTextSections": [
+    "DAS LEBEN, ES LACHT MIR DANN ZU Am\nEnde deines Zuges, falls du in diesem Zug\nmindestens 1 Prinzessin ausgespielt hast,\ndarfst du 1 beliebige Karte aus deiner Hand\nverdeckt in deinen Tintenvorrat legen, um 1\nKarte zu ziehen."
+   ],
+   "id": 2425,
+   "images": {
+    "foilMask": "https://api.lorcana.ravensburger.com/images/de/set10/236_a078dfc02b3500b6df7694dc790d9e4bf50f5cca.jpg",
+    "full": "https://api.lorcana.ravensburger.com/images/de/set10/236_5b13c43b26cb44624509544acc1856a9b3787180.jpg",
+    "thumbnail": "https://api.lorcana.ravensburger.com/images/de/set10/236_6b2ef51451647a162e990f7272fe2cefc2391213.jpg",
+    "varnishMask": "https://api.lorcana.ravensburger.com/images/de/set10/236_4a63c8ea90144d72c65360f9197d27054fc854dc.jpg"
+   },
+   "inkwell": false,
+   "lore": 1,
+   "name": "Cinderella",
+   "number": 236,
+   "rarity": "Verzaubert",
+   "setCode": "10",
+   "simpleName": "cinderella ein traum ist wahr geworden",
+   "story": "Cinderella",
+   "strength": 2,
+   "subtypes": [
+    "Sagengestalt",
+    "Held",
+    "Prinzessin"
+   ],
+   "subtypesText": "Sagengestalt • Held • Prinzessin",
+   "type": "Charakter",
+   "varnishType": "MetallicHotFoil",
+   "version": "Ein Traum ist wahr geworden",
+   "willpower": 3
+  },
+  {
+   "abilities": [
+    {
+     "effect": "Am Ende des Zuges jeder Person, falls diese mehr als 2 Karten auf der Hand hat, muss sie so lange Karten von der Hand auswählen und abwerfen, bis sie 2 Karten auf der Hand hat. Falls die Person weniger als 2 Karten auf der Hand hat, muss sie so lange Karten ziehen, bis sie 2 Karten auf der Hand hat.",
+     "fullText": "DÄMMERUNG BIS MORGENGRAUEN Am Ende des Zuges jeder\nPerson, falls diese mehr als 2 Karten auf der Hand hat, muss\nsie so lange Karten von der Hand auswählen und abwerfen,\nbis sie 2 Karten auf der Hand hat. Falls die Person weniger als\n2 Karten auf der Hand hat, muss sie so lange Karten ziehen,\nbis sie 2 Karten auf der Hand hat.",
+     "name": "DÄMMERUNG BIS MORGENGRAUEN",
+     "type": "triggered"
+    },
+    {
+     "effect": "Solange du 3 oder mehr Karten auf der Hand hast, kann dieser Charakter nicht bereit gemacht werden.",
+     "fullText": "AM TAGE AUS STEIN Solange du 3 oder mehr Karten auf der\nHand hast, kann dieser Charakter nicht bereit gemacht werden.",
+     "name": "AM TAGE AUS STEIN",
+     "type": "static"
+    }
+   ],
+   "allowedInFormats": {
+    "Core": {
+     "allowed": true
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2025-11-07",
+   "artists": [
+    "Mariana \"mu\" Galiano"
+   ],
+   "artistsText": "Mariana \"mu\" Galiano",
+   "baseId": 2362,
+   "code": "D9",
+   "color": "Stahl",
+   "cost": 6,
+   "externalLinks": {
+    "cardTraderId": 356658,
+    "cardTraderUrl": "https://www.cardtrader.com/cards/356658",
+    "cardmarketId": 856277,
+    "cardmarketUrl": "https://www.cardmarket.com/de/Lorcana/Products/Singles/Whispers-in-the-Well/Goliath-Clan-Leader-V2?language=3",
+    "tcgPlayerId": 660035,
+    "tcgPlayerUrl": "https://www.tcgplayer.com/product/660035"
+   },
+   "foilEffectColors": [
+    "#D9A36D"
+   ],
+   "foilTypes": [
+    "Magma"
+   ],
+   "fullIdentifier": "238/204 • DE • 10",
+   "fullName": "Goliath - Clananführer",
+   "fullText": "DÄMMERUNG BIS MORGENGRAUEN Am Ende des Zuges jeder\nPerson, falls diese mehr als 2 Karten auf der Hand hat, muss\nsie so lange Karten von der Hand auswählen und abwerfen,\nbis sie 2 Karten auf der Hand hat. Falls die Person weniger als\n2 Karten auf der Hand hat, muss sie so lange Karten ziehen,\nbis sie 2 Karten auf der Hand hat.\nAM TAGE AUS STEIN Solange du 3 oder mehr Karten auf der\nHand hast, kann dieser Charakter nicht bereit gemacht werden.",
+   "fullTextSections": [
+    "DÄMMERUNG BIS MORGENGRAUEN Am Ende des Zuges jeder\nPerson, falls diese mehr als 2 Karten auf der Hand hat, muss\nsie so lange Karten von der Hand auswählen und abwerfen,\nbis sie 2 Karten auf der Hand hat. Falls die Person weniger als\n2 Karten auf der Hand hat, muss sie so lange Karten ziehen,\nbis sie 2 Karten auf der Hand hat.",
+    "AM TAGE AUS STEIN Solange du 3 oder mehr Karten auf der\nHand hast, kann dieser Charakter nicht bereit gemacht werden."
+   ],
+   "id": 2427,
+   "images": {
+    "foilMask": "https://api.lorcana.ravensburger.com/images/de/set10/238_0eeceebbe48249a0d3ed07812f6ae4611aaf6bf6.jpg",
+    "full": "https://api.lorcana.ravensburger.com/images/de/set10/238_dde3eb47f9f10bc23c724a280729c44564af1dec.jpg",
+    "thumbnail": "https://api.lorcana.ravensburger.com/images/de/set10/238_acd1f1b0bbbfa16094012724715a60ac06c14203.jpg",
+    "varnishMask": "https://api.lorcana.ravensburger.com/images/de/set10/238_73875c5df4f2afa00fbfc9d81de307c6b2e62cb3.jpg"
+   },
+   "inkwell": true,
+   "lore": 2,
+   "name": "Goliath",
+   "number": 238,
+   "rarity": "Verzaubert",
+   "setCode": "10",
+   "simpleName": "goliath clananfuhrer",
+   "story": "Gargoyles",
+   "strength": 6,
+   "subtypes": [
+    "Traumgestalt",
+    "Held",
+    "Gargoyle"
+   ],
+   "subtypesText": "Traumgestalt • Held • Gargoyle",
+   "type": "Charakter",
+   "varnishType": "MetallicHotFoil",
+   "version": "Clananführer",
+   "willpower": 5
+  },
+  {
+   "abilities": [
+    {
+     "effect": "Du kannst einen Charakter, der 5 oder mehr kostet, ⟳, damit er dieses Lied kostenlos singt.",
+     "fullText": "(Du kannst einen Charakter, der 5 oder mehr kostet, ⟳,\ndamit er dieses Lied kostenlos singt.)",
+     "type": "static"
+    }
+   ],
+   "allowedInFormats": {
+    "Core": {
+     "allowed": true
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2023-09-08",
+   "artists": [
+    "Hyuna Lee"
+   ],
+   "artistsText": "Hyuna Lee",
+   "code": "Gm",
+   "color": "Saphir",
+   "cost": 5,
+   "effects": [
+    "Lege einen Charakter deiner Wahl verdeckt und\nerschöpft in den zugehörigen Tintenvorrat."
+   ],
+   "externalLinks": {
+    "cardTraderId": 371774,
+    "cardTraderUrl": "https://www.cardtrader.com/cards/371774",
+    "cardmarketId": 871361,
+    "cardmarketUrl": "https://www.cardmarket.com/de/Lorcana/Products/Singles/Winterspell/Let-It-Go?language=3",
+    "tcgPlayerId": 674692,
+    "tcgPlayerUrl": "https://www.tcgplayer.com/product/674692"
+   },
+   "foilTypes": [
+    "None",
+    "Silver"
+   ],
+   "fullIdentifier": "163/204 • DE • 11",
+   "fullName": "Lass jetzt los",
+   "fullText": "(Du kannst einen Charakter, der 5 oder mehr kostet, ⟳,\ndamit er dieses Lied kostenlos singt.)\nLege einen Charakter deiner Wahl verdeckt und\nerschöpft in den zugehörigen Tintenvorrat.",
+   "fullTextSections": [
+    "(Du kannst einen Charakter, der 5 oder mehr kostet, ⟳,\ndamit er dieses Lied kostenlos singt.)",
+    "Lege einen Charakter deiner Wahl verdeckt und\nerschöpft in den zugehörigen Tintenvorrat."
+   ],
+   "id": 2626,
+   "images": {
+    "foilMask": "https://api.lorcana.ravensburger.com/images/de/set11/163_e83ad9c0dbc7e32797ad8fcc05a806f4ab5d8ff2.jpg",
+    "full": "https://api.lorcana.ravensburger.com/images/de/set11/163_6f7879fe3896125e4180e418c24996c0ddff1987.jpg",
+    "thumbnail": "https://api.lorcana.ravensburger.com/images/de/set11/163_1b1e1bbd4ff9f64b3d93a933302512628cc780b5.jpg"
+   },
+   "inkwell": true,
+   "name": "Lass jetzt los",
+   "number": 163,
+   "promoIds": [
+    1188,
+    2460
+   ],
+   "rarity": "Selten",
+   "reprintOfId": 163,
+   "setCode": "11",
+   "simpleName": "lass jetzt los",
+   "story": "Die Eiskönigin",
+   "subtypes": [
+    "Lied"
+   ],
+   "subtypesText": "Lied",
+   "type": "Aktion"
+  },
+  {
+   "abilities": [
+    {
+     "effect": "Solange du keine Karten auf der Hand hast, erhält dieser Charakter Robust +2. (Reduziere jeglichen Schaden, der diesem Charakter zugefügt wird, um 2.)",
+     "fullText": "UNANTASTBAR Solange du keine Karten auf der Hand\nhast, erhält dieser Charakter Robust +2. (Reduziere\njeglichen Schaden, der diesem Charakter zugefügt\nwird, um 2.)",
+     "name": "UNANTASTBAR",
+     "type": "static"
+    },
+    {
+     "effect": "Einmal während deines Zuges darfst du eine Karte von deiner Hand auswählen und abwerfen, um einem Charakter deiner Wahl 2 Schaden zuzufügen.",
+     "fullText": "GUT GEZIELT Einmal während deines Zuges darfst du\neine Karte von deiner Hand auswählen und abwerfen,\num einem Charakter deiner Wahl 2 Schaden zuzufügen.",
+     "name": "GUT GEZIELT",
+     "type": "activated"
+    }
+   ],
+   "allowedInFormats": {
+    "Core": {
+     "allowed": true
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2026-02-13",
+   "artists": [
+    "Oggy Christiansson"
+   ],
+   "artistsText": "Oggy Christiansson",
+   "code": "GO",
+   "color": "Stahl",
+   "cost": 4,
+   "enchantedId": 2701,
+   "externalLinks": {
+    "cardTraderId": 371801,
+    "cardTraderUrl": "https://www.cardtrader.com/cards/371801",
+    "cardmarketId": 871390,
+    "cardmarketUrl": "https://www.cardmarket.com/de/Lorcana/Products/Singles/Winterspell/Angel-Experiment-624-V1?language=3",
+    "tcgPlayerId": 673311,
+    "tcgPlayerUrl": "https://www.tcgplayer.com/product/673311"
+   },
+   "foilTypes": [
+    "None",
+    "Silver"
+   ],
+   "fullIdentifier": "191/204 • DE • 11",
+   "fullName": "Engel - Experiment 624",
+   "fullText": "UNANTASTBAR Solange du keine Karten auf der Hand\nhast, erhält dieser Charakter Robust +2. (Reduziere\njeglichen Schaden, der diesem Charakter zugefügt\nwird, um 2.)\nGUT GEZIELT Einmal während deines Zuges darfst du\neine Karte von deiner Hand auswählen und abwerfen,\num einem Charakter deiner Wahl 2 Schaden zuzufügen.",
+   "fullTextSections": [
+    "UNANTASTBAR Solange du keine Karten auf der Hand\nhast, erhält dieser Charakter Robust +2. (Reduziere\njeglichen Schaden, der diesem Charakter zugefügt\nwird, um 2.)",
+    "GUT GEZIELT Einmal während deines Zuges darfst du\neine Karte von deiner Hand auswählen und abwerfen,\num einem Charakter deiner Wahl 2 Schaden zuzufügen."
+   ],
+   "id": 2654,
+   "images": {
+    "foilMask": "https://api.lorcana.ravensburger.com/images/de/set11/191_669cf8d6c9cabf479de5fc5a704d0922532ab99b.jpg",
+    "full": "https://api.lorcana.ravensburger.com/images/de/set11/191_c3d35d31446911c4ff043e565fe7d549eb180bd0.jpg",
+    "thumbnail": "https://api.lorcana.ravensburger.com/images/de/set11/191_ab2fd12c5f2adf47c3920e4c5277bf7efc40b453.jpg",
+    "varnishMask": "https://api.lorcana.ravensburger.com/images/de/set11/191_51002ca19b6141457c913f51b57a5d47889a5c21.jpg"
+   },
+   "inkwell": true,
+   "lore": 1,
+   "name": "Engel",
+   "number": 191,
+   "rarity": "Legendär",
+   "setCode": "11",
+   "simpleName": "engel experiment 624",
+   "story": "Lilo & Stitch",
+   "strength": 3,
+   "subtypes": [
+    "Sagengestalt",
+    "Verbündeter",
+    "Alien"
+   ],
+   "subtypesText": "Sagengestalt • Verbündeter • Alien",
+   "type": "Charakter",
+   "varnishType": "HighGloss",
+   "version": "Experiment 624",
+   "willpower": 3
+  },
+  {
+   "abilities": [
+    {
+     "effect": "Solange du keine Karten auf der Hand hast, erhält dieser Charakter Robust +2.",
+     "fullText": "UNANTASTBAR Solange du keine Karten auf der\nHand hast, erhält dieser Charakter Robust +2.",
+     "name": "UNANTASTBAR",
+     "type": "static"
+    },
+    {
+     "effect": "Einmal während deines Zuges darfst du eine Karte von deiner Hand auswählen und abwerfen, um einem Charakter deiner Wahl 2 Schaden zuzufügen.",
+     "fullText": "GUT GEZIELT Einmal während deines Zuges darfst\ndu eine Karte von deiner Hand auswählen und\nabwerfen, um einem Charakter deiner Wahl 2\nSchaden zuzufügen.",
+     "name": "GUT GEZIELT",
+     "type": "activated"
+    }
+   ],
+   "allowedInFormats": {
+    "Core": {
+     "allowed": true
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2026-02-13",
+   "artists": [
+    "Juan Pablo Velázquez López"
+   ],
+   "artistsText": "Juan Pablo Velázquez López",
+   "baseId": 2654,
+   "code": "Hz",
+   "color": "Stahl",
+   "cost": 4,
+   "externalLinks": {
+    "cardTraderId": 371848,
+    "cardTraderUrl": "https://www.cardtrader.com/cards/371848",
+    "cardmarketId": 871442,
+    "cardmarketUrl": "https://www.cardmarket.com/de/Lorcana/Products/Singles/Winterspell/Angel-Experiment-624-V2?language=3",
+    "tcgPlayerId": 677169,
+    "tcgPlayerUrl": "https://www.tcgplayer.com/product/677169"
+   },
+   "foilTypes": [
+    "Magma"
+   ],
+   "fullIdentifier": "238/204 • DE • 11",
+   "fullName": "Engel - Experiment 624",
+   "fullText": "UNANTASTBAR Solange du keine Karten auf der\nHand hast, erhält dieser Charakter Robust +2.\nGUT GEZIELT Einmal während deines Zuges darfst\ndu eine Karte von deiner Hand auswählen und\nabwerfen, um einem Charakter deiner Wahl 2\nSchaden zuzufügen.",
+   "fullTextSections": [
+    "UNANTASTBAR Solange du keine Karten auf der\nHand hast, erhält dieser Charakter Robust +2.",
+    "GUT GEZIELT Einmal während deines Zuges darfst\ndu eine Karte von deiner Hand auswählen und\nabwerfen, um einem Charakter deiner Wahl 2\nSchaden zuzufügen."
+   ],
+   "id": 2701,
+   "images": {
+    "foilMask": "https://api.lorcana.ravensburger.com/images/de/set11/238_12608c1f4fbcda6a115ba5eb00f315326991e95c.jpg",
+    "full": "https://api.lorcana.ravensburger.com/images/de/set11/238_e3d7cd97dcae9615374f66044859cf236e051076.jpg",
+    "thumbnail": "https://api.lorcana.ravensburger.com/images/de/set11/238_b025c85f6c87b9755a915a4050c8caef46a6fc9e.jpg",
+    "varnishMask": "https://api.lorcana.ravensburger.com/images/de/set11/238_4168a88821f61c857c070b7ebbfa51983ed86920.jpg"
+   },
+   "inkwell": true,
+   "lore": 1,
+   "name": "Engel",
+   "number": 238,
+   "rarity": "Verzaubert",
+   "setCode": "11",
+   "simpleName": "engel experiment 624",
+   "story": "Lilo & Stitch",
+   "strength": 3,
+   "subtypes": [
+    "Sagengestalt",
+    "Verbündeter",
+    "Alien"
+   ],
+   "subtypesText": "Sagengestalt • Verbündeter • Alien",
+   "type": "Charakter",
+   "varnishType": "SnowHotFoil",
+   "version": "Experiment 624",
+   "willpower": 3
+  },
+  {
+   "abilities": [
+    {
+     "effect": "Wenn du diesen Charakter ausspielst, darfst du 1 Drei-Pfeile-Aktionskarte aus deinem Ablagestapel zurück auf deine Hand nehmen.",
+     "fullText": "VOLLER KÖCHER Wenn du diesen Charakter ausspielst,\ndarfst du 1 Drei-Pfeile-Aktionskarte aus deinem\nAblagestapel zurück auf deine Hand nehmen.",
+     "name": "VOLLER KÖCHER",
+     "type": "triggered"
+    },
+    {
+     "effect": "Jedes Mal, wenn eine deiner Aktionen einem gegnerischen Charakter Schaden zufügt, füge jenem Charakter 2 Schaden zu.",
+     "fullText": "ZIELSICHER Jedes Mal, wenn eine deiner Aktionen\neinem gegnerischen Charakter Schaden zufügt, füge\njenem Charakter 2 Schaden zu.",
+     "name": "ZIELSICHER",
+     "type": "triggered"
+    }
+   ],
+   "allowedInFormats": {
+    "Core": {
+     "allowed": true
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2026-05-08",
+   "artists": [
+    "Max Ulichney"
+   ],
+   "artistsText": "Max Ulichney",
+   "code": "KS",
+   "color": "Stahl",
+   "cost": 5,
+   "externalLinks": {
+    "cardTraderId": 388719,
+    "cardTraderUrl": "https://www.cardtrader.com/cards/388719",
+    "cardmarketId": 885772,
+    "cardmarketUrl": "https://www.cardmarket.com/de/Lorcana/Products/Singles/Wilds-Unknown/Merida-Formidable-Archer-V1?language=3",
+    "tcgPlayerId": 690213,
+    "tcgPlayerUrl": "https://www.tcgplayer.com/product/690213"
+   },
+   "foilTypes": [
+    "None",
+    "Silver"
+   ],
+   "fullIdentifier": "191/204 • DE • 12",
+   "fullName": "Merida - Beeindruckende Bogenschützin",
+   "fullText": "VOLLER KÖCHER Wenn du diesen Charakter ausspielst,\ndarfst du 1 Drei-Pfeile-Aktionskarte aus deinem\nAblagestapel zurück auf deine Hand nehmen.\nZIELSICHER Jedes Mal, wenn eine deiner Aktionen\neinem gegnerischen Charakter Schaden zufügt, füge\njenem Charakter 2 Schaden zu.",
+   "fullTextSections": [
+    "VOLLER KÖCHER Wenn du diesen Charakter ausspielst,\ndarfst du 1 Drei-Pfeile-Aktionskarte aus deinem\nAblagestapel zurück auf deine Hand nehmen.",
+    "ZIELSICHER Jedes Mal, wenn eine deiner Aktionen\neinem gegnerischen Charakter Schaden zufügt, füge\njenem Charakter 2 Schaden zu."
+   ],
+   "iconicId": 2957,
+   "id": 2906,
+   "images": {
+    "foilMask": "https://api.lorcana.ravensburger.com/images/de/set12/191_d5801be60b5382336d86b3d8f35253195bbf898d.jpg",
+    "full": "https://api.lorcana.ravensburger.com/images/de/set12/191_7fdfb7fb2656d28268a5856d9f335d8ead5b972a.jpg",
+    "thumbnail": "https://api.lorcana.ravensburger.com/images/de/set12/191_abb1a107bcb144a71ec50d7260bdea71c754a6cf.jpg",
+    "varnishMask": "https://api.lorcana.ravensburger.com/images/de/set12/191_93124383117d9dda9a0b7b5c29050f1e6f4311fa.jpg"
+   },
+   "inkwell": false,
+   "lore": 2,
+   "name": "Merida",
+   "number": 191,
+   "rarity": "Legendär",
+   "setCode": "12",
+   "simpleName": "merida beeindruckende bogenschutzin",
+   "story": "Merida – Legende der Highlands",
+   "strength": 3,
+   "subtypes": [
+    "Sagengestalt",
+    "Held",
+    "Prinzessin"
+   ],
+   "subtypesText": "Sagengestalt • Held • Prinzessin",
+   "type": "Charakter",
+   "varnishType": "HighGloss",
+   "version": "Beeindruckende Bogenschützin",
+   "willpower": 5
+  },
+  {
+   "allowedInFormats": {
+    "Core": {
+     "allowed": true
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2026-05-08",
+   "artists": [
+    "Kenneth Anderson"
+   ],
+   "artistsText": "Kenneth Anderson",
+   "code": "KY",
+   "color": "Stahl",
+   "cost": 3,
+   "effects": [
+    "Füge einem Charakter deiner Wahl 2 Schaden zu.\nDann darfst du einem anderen Charakter deiner Wahl 1\nSchaden zufügen."
+   ],
+   "epicId": 2937,
+   "externalLinks": {
+    "cardTraderId": 388725,
+    "cardTraderUrl": "https://www.cardtrader.com/cards/388725",
+    "cardmarketId": 885778,
+    "cardmarketUrl": "https://www.cardmarket.com/de/Lorcana/Products/Singles/Wilds-Unknown/Three-Arrows-V1?language=3",
+    "tcgPlayerId": 690214,
+    "tcgPlayerUrl": "https://www.tcgplayer.com/product/690214"
+   },
+   "flavorText": "„Ich bin Merida. Erstgeborene Nachkommin vom Clan\nDunBroch. Und ich schieße jetzt um meine eigene Hand.“\n—Merida",
+   "foilTypes": [
+    "None",
+    "Silver"
+   ],
+   "fullIdentifier": "197/204 • DE • 12",
+   "fullName": "Drei Pfeile",
+   "fullText": "Füge einem Charakter deiner Wahl 2 Schaden zu.\nDann darfst du einem anderen Charakter deiner Wahl 1\nSchaden zufügen.",
+   "fullTextSections": [
+    "Füge einem Charakter deiner Wahl 2 Schaden zu.\nDann darfst du einem anderen Charakter deiner Wahl 1\nSchaden zufügen."
+   ],
+   "id": 2912,
+   "images": {
+    "foilMask": "https://api.lorcana.ravensburger.com/images/de/set12/197_9531104e74520f947063c899e4f85b73e7ce0868.jpg",
+    "full": "https://api.lorcana.ravensburger.com/images/de/set12/197_c20b093d9d29520b4348c9e8bae571dc17038ab1.jpg",
+    "thumbnail": "https://api.lorcana.ravensburger.com/images/de/set12/197_cac139b3fd6aff93b982e82d310c8a981438e23d.jpg"
+   },
+   "inkwell": true,
+   "name": "Drei Pfeile",
+   "number": 197,
+   "rarity": "Ungewöhnlich",
+   "setCode": "12",
+   "simpleName": "drei pfeile",
+   "story": "Merida – Legende der Highlands",
+   "type": "Aktion"
+  },
+  {
+   "allowedInFormats": {
+    "Core": {
+     "allowed": true
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2026-05-08",
+   "artists": [
+    "Kenneth Anderson"
+   ],
+   "artistsText": "Kenneth Anderson",
+   "baseId": 2912,
+   "code": "Ln",
+   "color": "Stahl",
+   "cost": 3,
+   "effects": [
+    "Füge einem Charakter deiner Wahl 2 Schaden zu. Dann\ndarfst du einem anderen Charakter deiner Wahl 1\nSchaden zufügen."
+   ],
+   "externalLinks": {
+    "cardTraderId": 388751,
+    "cardTraderUrl": "https://www.cardtrader.com/cards/388751",
+    "cardmarketId": 885803,
+    "cardmarketUrl": "https://www.cardmarket.com/de/Lorcana/Products/Singles/Wilds-Unknown/Three-Arrows-V2?language=3",
+    "tcgPlayerId": 690215,
+    "tcgPlayerUrl": "https://www.tcgplayer.com/product/690215"
+   },
+   "flavorText": "„Ich bin Merida. Erstgeborene Nachkommin vom Clan\nDunBroch. Und ich schieße jetzt um meine eigene Hand.“\n—Merida",
+   "foilTypes": [
+    "Satin"
+   ],
+   "fullIdentifier": "222/204 • DE • 12",
+   "fullName": "Drei Pfeile",
+   "fullText": "Füge einem Charakter deiner Wahl 2 Schaden zu. Dann\ndarfst du einem anderen Charakter deiner Wahl 1\nSchaden zufügen.",
+   "fullTextSections": [
+    "Füge einem Charakter deiner Wahl 2 Schaden zu. Dann\ndarfst du einem anderen Charakter deiner Wahl 1\nSchaden zufügen."
+   ],
+   "id": 2937,
+   "images": {
+    "foilMask": "https://api.lorcana.ravensburger.com/images/de/set12/222_f22965a9c3b386afc22c2247e0c9eeecca58bc9f.jpg",
+    "full": "https://api.lorcana.ravensburger.com/images/de/set12/222_104c25c5c59cc2d187a3003479919dc72f7e1aef.jpg",
+    "thumbnail": "https://api.lorcana.ravensburger.com/images/de/set12/222_9d7049c20b3abe23c44464f18f461d324dde87ad.jpg",
+    "varnishMask": "https://api.lorcana.ravensburger.com/images/de/set12/222_ce9b2407d9d9ed7409a0a27165d86b939b5b3cd3.jpg"
+   },
+   "inkwell": true,
+   "name": "Drei Pfeile",
+   "number": 222,
+   "rarity": "Mythisch",
+   "setCode": "12",
+   "simpleName": "drei pfeile",
+   "story": "Merida – Legende der Highlands",
+   "type": "Aktion",
+   "varnishType": "HighGloss"
+  },
+  {
+   "abilities": [
+    {
+     "effect": "Wenn du diesen Charakter ausspielst, darfst du 1 Drei-Pfeile-Aktionskarte aus deinem Ablagestapel zurück auf deine Hand nehmen.",
+     "fullText": "VOLLER KÖCHER Wenn du diesen Charakter ausspielst,\ndarfst du 1 Drei-Pfeile-Aktionskarte aus deinem\nAblagestapel zurück auf deine Hand nehmen.",
+     "name": "VOLLER KÖCHER",
+     "type": "triggered"
+    },
+    {
+     "effect": "Jedes Mal, wenn eine deiner Aktionen einem gegnerischen Charakter Schaden zufügt, füge jenem Charakter 2 Schaden zu.",
+     "fullText": "ZIELSICHER Jedes Mal, wenn eine deiner Aktionen\neinem gegnerischen Charakter Schaden zufügt, füge\njenem Charakter 2 Schaden zu.",
+     "name": "ZIELSICHER",
+     "type": "triggered"
+    }
+   ],
+   "allowedInFormats": {
+    "Core": {
+     "allowed": true
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2026-05-08",
+   "artists": [
+    "Jared Mathews"
+   ],
+   "artistsText": "Jared Mathews",
+   "baseId": 2906,
+   "code": "LH",
+   "color": "Stahl",
+   "cost": 5,
+   "externalLinks": {
+    "cardTraderId": 388771,
+    "cardTraderUrl": "https://www.cardtrader.com/cards/388771",
+    "cardmarketId": 885823,
+    "cardmarketUrl": "https://www.cardmarket.com/de/Lorcana/Products/Singles/Wilds-Unknown/Merida-Formidable-Archer-V2?language=3",
+    "tcgPlayerId": 690217,
+    "tcgPlayerUrl": "https://www.tcgplayer.com/product/690217"
+   },
+   "foilEffectColors": [
+    "#B2B2B2"
+   ],
+   "foilTypes": [
+    "Lore"
+   ],
+   "fullIdentifier": "242/204 • DE • 12",
+   "fullName": "Merida - Beeindruckende Bogenschützin",
+   "fullText": "VOLLER KÖCHER Wenn du diesen Charakter ausspielst,\ndarfst du 1 Drei-Pfeile-Aktionskarte aus deinem\nAblagestapel zurück auf deine Hand nehmen.\nZIELSICHER Jedes Mal, wenn eine deiner Aktionen\neinem gegnerischen Charakter Schaden zufügt, füge\njenem Charakter 2 Schaden zu.",
+   "fullTextSections": [
+    "VOLLER KÖCHER Wenn du diesen Charakter ausspielst,\ndarfst du 1 Drei-Pfeile-Aktionskarte aus deinem\nAblagestapel zurück auf deine Hand nehmen.",
+    "ZIELSICHER Jedes Mal, wenn eine deiner Aktionen\neinem gegnerischen Charakter Schaden zufügt, füge\njenem Charakter 2 Schaden zu."
+   ],
+   "id": 2957,
+   "images": {
+    "foilMask": "https://api.lorcana.ravensburger.com/images/de/set12/242_da30f378032e5c1032ab9fdf075f76b3f719860d.jpg",
+    "full": "https://api.lorcana.ravensburger.com/images/de/set12/242_4ed59f6c0252447b12c46d5def11bded37d6bb7f.jpg",
+    "thumbnail": "https://api.lorcana.ravensburger.com/images/de/set12/242_cb943810d74e383e79ce3a2452478f633d704a5a.jpg",
+    "varnishMask": "https://api.lorcana.ravensburger.com/images/de/set12/242_5f5eaf56529ec78f2a9802c49cba9623d4f468a9.jpg"
+   },
+   "inkwell": false,
+   "lore": 2,
+   "name": "Merida",
+   "number": 242,
+   "rarity": "Ikonisch",
+   "setCode": "12",
+   "simpleName": "merida beeindruckende bogenschutzin",
+   "story": "Merida – Legende der Highlands",
+   "strength": 3,
+   "subtypes": [
+    "Sagengestalt",
+    "Held",
+    "Prinzessin"
+   ],
+   "subtypesText": "Sagengestalt • Held • Prinzessin",
+   "type": "Charakter",
+   "varnishType": "MetallicHotFoil",
+   "version": "Beeindruckende Bogenschützin",
+   "willpower": 5
+  },
+  {
+   "abilities": [
+    {
+     "fullText": "Gestaltwandel 5 ⬡ (Du kannst 5 ⬡ zahlen, um\ndiesen Charakter auf einen deiner Charaktere namens\nCinderella auszuspielen.)",
+     "keyword": "Gestaltwandel",
+     "keywordValue": "5",
+     "keywordValueNumber": 5,
+     "reminderText": "Du kannst 5 ⬡ zahlen, um diesen Charakter auf einen deiner Charaktere namens Cinderella auszuspielen.",
+     "type": "keyword"
+    },
+    {
+     "effect": "Am Ende deines Zuges darfst du dir die obersten 2 Karten deines Decks anschauen. Lege 1 davon entweder auf dein Deck oder darunter und die andere verdeckt und erschöpft in deinen Tintenvorrat.",
+     "fullText": "DESIGN NACH MASS Am Ende deines Zuges darfst du\ndir die obersten 2 Karten deines Decks anschauen. Lege\n1 davon entweder auf dein Deck oder darunter und die\nandere verdeckt und erschöpft in deinen Tintenvorrat.",
+     "name": "DESIGN NACH MASS",
+     "type": "triggered"
+    }
+   ],
+   "allowedInFormats": {
+    "Core": {
+     "allowed": true
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2026-10-16",
+   "artists": [
+    "Maxine Vee"
+   ],
+   "artistsText": "Maxine Vee",
+   "code": "Tc",
+   "color": "Saphir",
+   "cost": 7,
+   "externalLinks": {
+    "cardTraderId": 410588,
+    "cardTraderUrl": "https://www.cardtrader.com/cards/410588",
+    "cardmarketId": 917071,
+    "cardmarketUrl": "https://www.cardmarket.com/de/Lorcana/Products/Singles/Hyperia-City/Cinderella-Unintentional-Icon-V1?language=3",
+    "tcgPlayerId": 722507,
+    "tcgPlayerUrl": "https://www.tcgplayer.com/product/722507"
+   },
+   "foilTypes": [
+    "None",
+    "Silver"
+   ],
+   "fullIdentifier": "157/204 • DE • 14",
+   "fullName": "Cinderella - Unbeabsichtigtes Idol",
+   "fullText": "Gestaltwandel 5 ⬡ (Du kannst 5 ⬡ zahlen, um\ndiesen Charakter auf einen deiner Charaktere namens\nCinderella auszuspielen.)\nDESIGN NACH MASS Am Ende deines Zuges darfst du\ndir die obersten 2 Karten deines Decks anschauen. Lege\n1 davon entweder auf dein Deck oder darunter und die\nandere verdeckt und erschöpft in deinen Tintenvorrat.",
+   "fullTextSections": [
+    "Gestaltwandel 5 ⬡ (Du kannst 5 ⬡ zahlen, um\ndiesen Charakter auf einen deiner Charaktere namens\nCinderella auszuspielen.)",
+    "DESIGN NACH MASS Am Ende deines Zuges darfst du\ndir die obersten 2 Karten deines Decks anschauen. Lege\n1 davon entweder auf dein Deck oder darunter und die\nandere verdeckt und erschöpft in deinen Tintenvorrat."
+   ],
+   "iconicId": 3507,
+   "id": 3422,
+   "images": {
+    "foilMask": "https://api.lorcana.ravensburger.com/images/de/set14/157_0878109312efd12e845847af6cde7dda8d2dab26.jpg",
+    "full": "https://api.lorcana.ravensburger.com/images/de/set14/157_32778a7ecf39866e06399ae425bc65d9c578580d.jpg",
+    "thumbnail": "https://api.lorcana.ravensburger.com/images/de/set14/157_6cbf46f30030c21a7ff771398657e6fb40ce7ead.jpg"
+   },
+   "inkwell": true,
+   "keywordAbilities": [
+    "Gestaltwandel"
+   ],
+   "lore": 3,
+   "name": "Cinderella",
+   "number": 157,
+   "rarity": "Episch",
+   "setCode": "14",
+   "simpleName": "cinderella unbeabsichtigtes idol",
+   "story": "Cinderella",
+   "strength": 4,
+   "subtypes": [
+    "Traumgestalt",
+    "Held",
+    "Prinzessin"
+   ],
+   "subtypesText": "Traumgestalt • Held • Prinzessin",
+   "type": "Charakter",
+   "version": "Unbeabsichtigtes Idol",
+   "willpower": 6
+  },
+  {
+   "abilities": [
+    {
+     "fullText": "Gestaltwandel 5 ⬡",
+     "keyword": "Gestaltwandel",
+     "keywordValue": "5",
+     "keywordValueNumber": 5,
+     "type": "keyword"
+    },
+    {
+     "effect": "Am Ende deines Zuges darfst du dir die obersten 2 Karten deines Decks anschauen. Lege 1 davon entweder auf dein Deck oder darunter und die andere verdeckt und erschöpft in deinen Tintenvorrat.",
+     "fullText": "DESIGN NACH MAẞ Am Ende deines Zuges darfst\ndu dir die obersten 2 Karten deines Decks anschauen.\nLege 1 davon entweder auf dein Deck oder darunter\nund die andere verdeckt und erschöpft in deinen\nTintenvorrat.",
+     "name": "DESIGN NACH MAẞ",
+     "type": "triggered"
+    }
+   ],
+   "allowedInFormats": {
+    "Core": {
+     "allowed": true
+    },
+    "Infinity": {
+     "allowed": true
+    }
+   },
+   "allowedInTournamentsFromDate": "2026-10-16",
+   "artists": [
+    "Clio Schaffner"
+   ],
+   "artistsText": "Clio Schaffner",
+   "baseId": 3422,
+   "code": "Uz",
+   "color": "Saphir",
+   "cost": 7,
+   "externalLinks": {
+    "cardTraderId": 414799,
+    "cardTraderUrl": "https://www.cardtrader.com/cards/414799",
+    "cardmarketId": 917162,
+    "cardmarketUrl": "https://www.cardmarket.com/de/Lorcana/Products/Singles/Hyperia-City/Cinderella-Unintentional-Icon-V2?language=3",
+    "tcgPlayerId": 722592,
+    "tcgPlayerUrl": "https://www.tcgplayer.com/product/722592"
+   },
+   "foilEffectColors": [
+    "#20BACB"
+   ],
+   "foilTypes": [
+    "Lore"
+   ],
+   "fullIdentifier": "242/204 • DE • 14",
+   "fullName": "Cinderella - Unbeabsichtigtes Idol",
+   "fullText": "Gestaltwandel 5 ⬡\nDESIGN NACH MAẞ Am Ende deines Zuges darfst\ndu dir die obersten 2 Karten deines Decks anschauen.\nLege 1 davon entweder auf dein Deck oder darunter\nund die andere verdeckt und erschöpft in deinen\nTintenvorrat.",
+   "fullTextSections": [
+    "Gestaltwandel 5 ⬡",
+    "DESIGN NACH MAẞ Am Ende deines Zuges darfst\ndu dir die obersten 2 Karten deines Decks anschauen.\nLege 1 davon entweder auf dein Deck oder darunter\nund die andere verdeckt und erschöpft in deinen\nTintenvorrat."
+   ],
+   "id": 3507,
+   "images": {
+    "foilMask": "https://api.lorcana.ravensburger.com/images/de/set14/242_2fedb665c5990bf9caea6984bbbc88407ce0229a.jpg",
+    "full": "https://api.lorcana.ravensburger.com/images/de/set14/242_81e286ff2c5b3ae392461af7091926b4d39b8b98.jpg",
+    "thumbnail": "https://api.lorcana.ravensburger.com/images/de/set14/242_2117e411f1609c3119cb970c2eb61218d2fe1fd7.jpg",
+    "varnishMask": "https://api.lorcana.ravensburger.com/images/de/set14/242_0bf24d721e54fe1de44b16217d25e632c1ca32a9.jpg"
+   },
+   "inkwell": true,
+   "keywordAbilities": [
+    "Gestaltwandel"
+   ],
+   "lore": 3,
+   "name": "Cinderella",
+   "number": 242,
+   "rarity": "Ikonisch",
+   "setCode": "14",
+   "simpleName": "cinderella unbeabsichtigtes idol",
+   "story": "Cinderella",
+   "strength": 4,
+   "subtypes": [
+    "Traumgestalt",
+    "Held",
+    "Prinzessin"
+   ],
+   "subtypesText": "Traumgestalt • Held • Prinzessin",
+   "type": "Charakter",
+   "varnishType": "MetallicHotFoil",
+   "version": "Unbeabsichtigtes Idol",
+   "willpower": 6
+  },
+  {
+   "abilities": [
+    {
+     "effect": "Dieser Charakter kommt erschöpft ins Spiel.",
+     "fullText": "WURZELN SCHLAGEN Dieser Charakter kommt\nerschöpft ins Spiel.",
+     "name": "WURZELN SCHLAGEN",
+     "type": "static"
+    }
+   ],
+   "allowedInFormats": {
+    "Core": {
+     "allowed": false
+    },
+    "Infinity": {
+     "allowed": false
+    }
+   },
+   "allowedInTournamentsFromDate": null,
+   "artists": [
+    "Leonardo Giammichele"
+   ],
+   "artistsText": "Leonardo Giammichele",
+   "code": "Vh",
+   "color": "",
+   "cost": 0,
+   "externalLinks": {},
+   "flavorText": "Es ist nur ein einzelner kleiner Arm … für's erste.",
+   "foilTypes": [
+    "None"
+   ],
+   "fullIdentifier": "DE • Q3",
+   "fullName": "Rankenarm",
+   "fullText": "WURZELN SCHLAGEN Dieser Charakter kommt\nerschöpft ins Spiel.",
+   "fullTextSections": [
+    "WURZELN SCHLAGEN Dieser Charakter kommt\nerschöpft ins Spiel."
+   ],
+   "id": 3551,
+   "images": {
+    "full": "https://api.lorcana.ravensburger.com/images/de/quest3/99_897a5a9ca81a61ebff394acc3accbd08ecc94764.jpg",
+    "thumbnail": "https://api.lorcana.ravensburger.com/images/de/quest3/99_f6908370b75c379c8248e364fb51d1add2aa2020.jpg"
+   },
+   "inkwell": true,
+   "lore": 1,
+   "name": "Rankenarm",
+   "number": null,
+   "promoGrouping": "",
+   "promoSourceCategory": "Die Luminari Chroniken",
+   "rarity": "Speziell",
+   "setCode": "Q3",
+   "simpleName": "rankenarm",
+   "story": "Lorcana",
+   "strength": 1,
+   "subtypes": [
+    "Rankenbrut"
+   ],
+   "subtypesText": "Rankenbrut",
+   "type": "Charakter",
+   "willpower": 1
+  }
+ ]
+}

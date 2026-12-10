@@ -104,6 +104,18 @@ Pokémon (FT-112) est construit par `pokemonGame()`
 - cache `tcgdex` ;
 - fond perdu par `ImageEdgeSampler`.
 
+Lorcana (FT-116) est construit par `lorcanaGame()`
+(`data/lorcana/lorcana_game.dart`) :
+- `LorcanaDecklistParser` lit l'export texte de dreamborn.ink ; une
+  impression choisie s'écrit ` #9-53` ;
+- `LorcanaSource` assure résolution, impressions et langues sur un
+  `LorcanaGateway`, qui rend **toutes les cartes d'une langue** : aucune
+  requête par carte ;
+- deux passerelles, choisies par la racine : `LorcanaJsonGateway` sur desktop
+  et mobile (index gardé sur disque hors du cache d'images, revalidé par
+  `metadata.json` ; images Ravensburger), `DreambornGateway` sur le web ;
+- quatre langues (en, fr, de, it) ; cache `lorcana` ; fond perdu noir.
+
 Le jeu courant (FT-114) est tenu par le Cubit :
 - `ForgeCubit.selectGame` change de jeu à chaud, à partir du `GameCatalog`
   des racines ;
@@ -385,7 +397,9 @@ besoin, pas plus.
 Magic : Scryfall (`api.scryfall.com`, `cards.scryfall.io`), et Gatherer pour
 les images hors anglais (FT-082, desktop et mobile). TCGdex
 (`api.tcgdex.net`, `assets.tcgdex.net`) est accordé pour Pokémon (FT-112),
-pas encore appelé. User-Agent
+pas encore appelé. Lorcana (FT-116) : `lorcanajson.org` et
+`api.lorcana.ravensburger.com` sur desktop et mobile, `dreamborn.ink` et
+`cdn.dreamborn.ink` sur le web, jamais l'inverse. User-Agent
 explicite, 120 ms entre requêtes, timeout 30 s, 3 tentatives sur réseau / 5xx,
 aucune sur 4xx (`HttpScryfallGateway`). L'appariement requête ↔ réponse se
 fait **par identifiant**, jamais par position (`data` omet les `not_found`).

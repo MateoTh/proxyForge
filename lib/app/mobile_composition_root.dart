@@ -19,6 +19,9 @@ import '../features/forge/data/magic/http_scryfall_gateway.dart';
 import '../features/forge/data/magic/magic_game.dart';
 import '../features/forge/data/pokemon/http_tcgdex_gateway.dart';
 import '../features/forge/data/pokemon/pokemon_game.dart';
+import '../features/forge/data/lorcana/lorcana_game.dart';
+import '../features/forge/data/lorcana/lorcana_index_store.dart';
+import '../features/forge/data/lorcana/lorcanajson_gateway.dart';
 import '../features/forge/data/image_edge_sampler.dart';
 import '../features/forge/domain/game/game_catalog.dart';
 import '../features/forge/domain/game/game_id.dart';
@@ -72,6 +75,16 @@ Future<ForgeCubit> buildMobileForgeCubit() async {
     GameId.pokemon: () => pokemonGame(
       gateway: HttpTcgdexGateway(client: client),
       edges: ImageEdgeSampler(read: (path) => File(path).readAsBytes()),
+    ),
+    // FT-116 : Lorcana sur LorcanaJSON (index gardé hors du cache d'images)
+    // et les images de Ravensburger.
+    GameId.lorcana: () => lorcanaGame(
+      gateway: LorcanaJsonGateway(
+        client: client,
+        store: DiskLorcanaIndexStore(
+          Directory(p.join(support.path, 'lorcana')),
+        ),
+      ),
     ),
   });
   // FT-114 : Magic au départ ; le jeu enregistré est repris au lancement.

@@ -9,10 +9,10 @@ depends_on: [EN-007]
 evolves: "EN-007"
 created: 2026-12-10
 updated: 2026-12-10
-started:
+started: 2026-12-10
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P6
 ---
 
 # FT-116 : Lorcana
@@ -420,7 +420,7 @@ neutre (EN-007).
 
 ## Critères d'acceptation
 
-- [ ] **AC-1 — Lecture de l'export.** `LorcanaDecklistParser` lit :
+- [x] **AC-1 — Lecture de l'export.** `LorcanaDecklistParser` lit :
   - `N Nom - Version`, `N Nom`, `Nx Nom`, avec ou sans ` #G-NUM` ;
   - suffixes `[fr]` et `[perso: …]` ;
   - commentaires et lignes vides ignorés ; ligne sans quantité, `0 Nom`,
@@ -432,7 +432,7 @@ neutre (EN-007).
   « Sonic Boom Infinity » (60 cartes, 21 lignes), **reconstruit** depuis la
   page publique. Un vrai export collé par Matéo le confirmera ou le
   corrigera.
-- [ ] **AC-2 — Signature et détection.**
+- [x] **AC-2 — Signature et détection.**
   - `signatureCount` compte les lignes à ` - ` et celles à ` #G-NUM` : 14
     sur les 21 de la fixture.
   - Le deck collé en Magic ou en Pokémon : « Cette decklist est au format
@@ -442,7 +442,7 @@ neutre (EN-007).
   - Une liste faite seulement d'actions ne propose rien.
   - Les signatures de Magic et de Pokémon valent 0 sur la fixture Lorcana,
     et celle de Lorcana vaut 0 sur les fixtures Magic et Pokémon.
-- [ ] **AC-3 — Résolution.** `LorcanaSource` (sur un `LorcanaGateway`) :
+- [x] **AC-3 — Résolution.** `LorcanaSource` (sur un `LorcanaGateway`) :
   - par nom : la normale la plus récente (`Elsa - Snow Queen` → `9` n° 53,
     pas l'épique `9` n° 210) ; à défaut la plus récente ;
   - par impression : ` #P1-3` → la promo ; ` #3-4b` → la variante ;
@@ -454,7 +454,7 @@ neutre (EN-007).
     remonté tel quel ;
   - aucune requête par carte : un seul appel `cards(en)` pour toute la
     fixture.
-- [ ] **AC-4 — Identité et autres artworks.**
+- [x] **AC-4 — Identité et autres artworks.**
   - `identity` = nom complet anglais en lettres et chiffres.
   - `printings(identity)` rend toutes les impressions du groupe, la plus
     récente d'abord. Preuve : « Elsa - Snow Queen » → `9` n° 53, `9`
@@ -464,7 +464,7 @@ neutre (EN-007).
     « Iconique », « Promo ».
   - Choisir un artwork réécrit la ligne avec ` #G-NUM`, et la decklist
     imprimée se relit avec le même parser.
-- [ ] **AC-5 — Passerelle LorcanaJSON.** `LorcanaJsonGateway` (client HTTP
+- [x] **AC-5 — Passerelle LorcanaJSON.** `LorcanaJsonGateway` (client HTTP
   et stockage injectés) :
   - premier appel : `metadata.json` puis `allCards.json`, écrit sur disque ;
   - session suivante, même `generatedOn` : `metadata.json` seul, puis
@@ -478,7 +478,7 @@ neutre (EN-007).
     nom d'extension (« Promo P1 » pour une promo), date, image et
     vignette ; il écarte une carte sans numéro ou sans image ; il rend les
     cartes de Quête.
-- [ ] **AC-6 — Passerelle dreamborn.** `DreambornGateway` :
+- [x] **AC-6 — Passerelle dreamborn.** `DreambornGateway` :
   - `cards.json` une fois par langue et par session, `sets.json` une fois ;
   - pas d'en-tête `User-Agent` ;
   - le mapper lit `"3/P1"` → groupe `p1`, numéro `3` ; `"4a"` → numéro
@@ -490,7 +490,7 @@ neutre (EN-007).
     numéro ; `cards.json` en échec : `SourceNetworkError`.
   - **Parité** : sur les fixtures, les deux passerelles donnent pour le
     deck de la fixture les mêmes clés d'impression et les mêmes identités.
-- [ ] **AC-7 — Langues.**
+- [x] **AC-7 — Langues.**
   - Une carte en `fr`, `de` ou `it` : même groupe, même numéro, image et
     nom imprimé de la langue (« Elsa - Reine des Neiges »).
   - Absente de la langue (promo `P1` n° 3 en français) : image anglaise,
@@ -498,7 +498,7 @@ neutre (EN-007).
   - `printLanguages('9', '53')` rend les quatre langues ;
     `printingsIn(identity, fr)` rend les impressions françaises.
   - `Game.languages` vaut `en`, `fr`, `de`, `it`.
-- [ ] **AC-8 — Images, cache et jeu.**
+- [x] **AC-8 — Images, cache et jeu.**
   - Un JPEG ou un WebP téléchargé est écrit en PNG dans le cache, sur disque
     et sur le web, même si l'URL n'a pas d'extension. Un PNG est écrit tel
     quel. Les tests de Gatherer et de TCGdex ne changent pas.
@@ -508,7 +508,7 @@ neutre (EN-007).
     `edgeSampler`, l'espace de cache `lorcana`.
   - Toute carte résolue a un fond perdu noir. Un Lieu est une carte comme
     une autre.
-- [ ] **AC-9 — Inscription et textes.**
+- [x] **AC-9 — Inscription et textes.**
   - Desktop et mobile inscrivent Lorcana avec `LorcanaJsonGateway`, le web
     avec `DreambornGateway`. Lorcana apparaît au sélecteur, à sa place
     (troisième).
@@ -522,7 +522,7 @@ neutre (EN-007).
     `cdn.dreamborn.ink` sur le web, sur `api.lorcana.ravensburger.com`
     ailleurs.
   - Le dos « Officiel » n'est pas proposé en Lorcana.
-- [ ] **AC-10 — Bout en bout.**
+- [x] **AC-10 — Bout en bout.**
   - Un test d'orchestrateur forge la fixture avec chaque passerelle
     simulée (fixtures JSON) et produit un PDF au format 63 × 88.
   - Un essai de fumée (`tool/smoke/ft116_lorcana_test.dart`, hors suite)
@@ -714,6 +714,16 @@ Feature: Lorcana — export dreamborn.ink
 
 | Date | Décision | Impacts |
 |------|----------|---------|
+| 2026-12-10 | Implémenté (62d7d43 rouge, d32afa4 code, fumée ensuite). Les deux lots sont dans un seul commit de code : les tests de parité et le support de test importent les deux passerelles, un lot 1 seul n'aurait pas été vert. | AC-1 à AC-10 |
+| 2026-12-10 | Écart : `printings(identity)` rend la plus **ancienne** d'abord, et non la plus récente. C'est le contrat du port (`PrintingsGateway`, comme Scryfall et TCGdex) : `PrintingCatalog.build` inverse la liste. À l'écran l'ordre est bien celui de la spec (9 n° 53, 9 n° 210, 1 n° 41, P1 n° 3) ; le test le prouve à travers le catalogue. `printingsIn` rend la plus récente d'abord, comme son port le demande. | AC-4 |
+| 2026-12-10 | Écart : la clé d'une carte résolue par son nom reste celle de la ligne (`name-…`), comme pour Magic et Pokémon ; `set` et `number` portent `9` et `53`, et la decklist imprimée écrit ` #9-53`. La clé `9-53` (et le cache `lorcana_9-53`) vaut pour une ligne qui porte son impression. | AC-3, AC-8 |
+| 2026-12-10 | Précision : le numéro est rangé en minuscules (`24a` pour `P2` n° 24A), comme le groupe. Le parser lit sans casse. | AC-1, AC-5, AC-6 |
+| 2026-12-10 | Précision : une extension LorcanaJSON sans date de sortie (`16`) sort « aujourd'hui » (horloge injectée), comme une extension inconnue chez dreamborn. | AC-5 |
+| 2026-12-10 | Ajout : si le téléchargement d'`allCards.json` échoue alors qu'un index plus ancien est sur disque, cet index sert (la spec ne couvrait que `metadata.json` injoignable). Un fichier illisible sur disque est retéléchargé. Un 4xx sur `metadata.json` avec un index sur disque : le disque sert aussi. | AC-5 |
+| 2026-12-10 | Ajout : `data/lorcana/lorcana_http.dart`, la reprise réseau (60 s, 3 tentatives) et le mémo de session, communs aux deux passerelles, pour ne pas les écrire deux fois. Pas de débit imposé : un fichier par langue et par session. | AC-5, AC-6 |
+| 2026-12-10 | `presentation/games/lorcana.dart` expose `lorcanaCopyFor(web:)` et `lorcanaShowcaseFor(web:)` pour tester les deux colonnes ; `lorcanaCopy` n'est plus `const` (`kIsWeb`). `game_copy.dart` et les caches n'ont pas été touchés : le socle les avait déjà étendus. | AC-9 |
+| 2026-12-10 | Test du socle adapté : `game_presentation_test.dart` n'attend plus une planche d'exemple vide pour Lorcana. | AC-9 |
+| 2026-12-10 | Limites connues, non corrigées. (1) « Vaiana - Adventurer of Land and Sea » se résout par son nom, mais la decklist imprimée écrit ` #P2-26`, qui se relit comme Moana (clé en double, première carte du fichier) ; en français, c'est aussi l'image de Moana. (2) AC-2 est prouvé au niveau du domaine (`detectDeckGame` et les textes K5/K6), sans test d'écran propre à Lorcana. (3) L'inscription desktop et mobile est prouvée par lecture du source des racines (elles ont besoin de `path_provider`) ; la racine web est montée en test. (4) La fumée lit un bord « silver » sur l'enchantée 1 n° 207 : le fond perdu reste noir, comme décidé. (5) Un PNG converti pèse 2,2 à 2,4 Mo (Ravensburger) ou 0,8 à 0,9 Mo (dreamborn), 150 à 370 ms par carte sur le Mac. | AC-2, AC-3, AC-8, AC-9 |
 | 2026-12-10 | Matéo valide la spec, ses propositions et ses hôtes. Pas de dos « Officiel ». Les retouches de fichiers partagés (textes de source, conversion PNG du cache, format de carte dans la planche) sont faites par le socle EN-007 lot 2, pas par cette FT. | APPROVED |
 | 2026-12-10 | Spec rédigée sur le cadrage et les décisions de Matéo (deux passerelles, pas de `wsrv.nl`). En attente d'approbation. | Cette spec |
 | 2026-12-10 | Défaut : le port rend des cartes **normalisées** (`LorcanaCard`), et non du JSON brut comme `TcgdexGateway`. Les deux sources n'ont pas le même format ; la logique commune reste dans `LorcanaSource`. | AC-3 à AC-6 |
@@ -731,12 +741,19 @@ Feature: Lorcana — export dreamborn.ink
 
 ## Validation finale
 
-- [ ] `flutter analyze`
-- [ ] `flutter test`
-- [ ] `flutter build web`
-- [ ] Fumée sur les vraies sources
+- [x] `flutter analyze` : ni erreur ni avertissement (173 infos, toutes
+  antérieures : `deprecated_member_use`, `avoid_print` sous `tool/`).
+- [x] `flutter test` : 2170 verts ; seul `process_upscale_runner_test`
+  « AC-7 - Kill » échoue (instable, connu).
+- [x] `flutter build web` : `✓ Built build/web`.
+- [x] Fumée sur les vraies sources
   (`flutter test tool/smoke/ft116_lorcana_test.dart`, compte rendu dans
-  `refs/multi-jeux/qa/ft116-fumee.txt`)
+  `refs/multi-jeux/qa/ft116-fumee.txt`) : OK sur les deux passerelles.
+  21 lignes sur 21, 60 cartes ; 0 repli en français ; index LorcanaJSON
+  1 683 Ko transférés, 627 ms au premier chargement, 203 ms depuis le
+  disque ; dreamborn 350 Ko, CORS `*` sur les données et les images ;
+  images 1468 × 2048 (JPEG) et 734 × 1024 (WebP) ; une seule clé en double
+  (`P2` n° 26).
 - [ ] Essai de Matéo : un deck forgé sur macOS, sur téléphone et sur le
   web ; une enchantée choisie ; un Lieu sur la planche ; une carte en
   français ; coin de 3 mm comparé à une vraie carte.
@@ -745,7 +762,7 @@ Feature: Lorcana — export dreamborn.ink
 
 | Date | Verdict | Notes |
 |------|---------|-------|
-| | | |
+| 2026-12-10 | En attente de l'essai de Matéo | Preuves automatiques ci-dessus. L'app n'a pas été lancée : rien n'a été vu à l'écran (sélecteur, Aperçu, étiquettes de cadre, planche d'exemple, Lieu couché, coin de 3 mm), sur aucune des trois plateformes. Le vrai export de dreamborn.ink reste à coller (question 5). |
 
 ## Hors scope
 
