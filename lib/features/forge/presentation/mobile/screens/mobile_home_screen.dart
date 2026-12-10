@@ -39,10 +39,14 @@ class MobileHomeScreen extends StatefulWidget {
     this.isWeb = false,
     this.thumbnailImage,
     this.onPickFile,
+    this.firstPrintings,
   }) : assert(!isWeb || thumbnailImage != null);
 
   /// FT-105 : « Choisir un fichier… » (web).
   final VoidCallback? onPickFile;
+
+  /// Web : première impression des lignes sans extension (planche).
+  final Future<Map<String, Uri>> Function(Set<String> names)? firstPrintings;
 
   /// FT-089 : dans un navigateur étroit — décor, accroche, exemple,
   /// « Comment ça marche », vignettes, mention ; sans note upscale.
@@ -262,6 +266,7 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
                           text: text,
                           print: state.settings.print,
                           thumbnailImage: thumbs,
+                          firstPrintings: widget.firstPrintings,
                           maxWidth: 250,
                           maxHeight: 1000,
                           slug: false,

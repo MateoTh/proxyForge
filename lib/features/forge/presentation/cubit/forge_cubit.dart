@@ -230,6 +230,22 @@ class ForgeCubit extends Cubit<ForgeState> {
 
   // --- Saisie -------------------------------------------------------------
 
+  /// FT-105 (retour de Matéo) : image de la première impression de chaque
+  /// nom, celle que l'Aperçu prend pour une ligne sans extension. Un nom
+  /// introuvable ou un échec réseau ne donne rien.
+  Future<Map<String, Uri>> firstPrintings(Set<String> names) async {
+    final entries = [for (final n in names) DeckEntry(qty: 1, name: n)];
+    if (entries.isEmpty) return const {};
+    try {
+      final result = await _cardResolver.resolve(entries);
+      return {
+        for (final e in entries) e.name: ?result.resolved[e.key]?.thumbnailUrl,
+      };
+    } on Object {
+      return const {};
+    }
+  }
+
   void pasteText(String text) {
     emit(
       state.copyWith(

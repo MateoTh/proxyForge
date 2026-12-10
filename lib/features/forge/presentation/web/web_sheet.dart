@@ -24,7 +24,10 @@ import 'web_formats.dart';
 ///   une decklist qui apparaît sur un champ vide est prise aussitôt ;
 /// - les cellules demandent leur image l'une après l'autre, à [stagger]
 ///   d'intervalle ; une URL déjà demandée est servie par le cache ;
-/// - une ligne sans extension ne demande rien (place au nom de la carte).
+/// - une ligne sans extension, ou dont l'extension ne donne pas d'image,
+///   prend la première impression de la carte, comme l'Aperçu
+///   ([firstPrintings], un appel par lot de noms nouveaux) ; en attendant, la
+///   place porte le nom de la carte.
 class WebSheet extends StatefulWidget {
   const WebSheet({
     super.key,
@@ -35,7 +38,11 @@ class WebSheet extends StatefulWidget {
     required this.maxWidth,
     required this.maxHeight,
     this.slug = true,
+    this.firstPrintings,
   });
+
+  /// Image de la première impression de chaque nom (`ForgeCubit`).
+  final Future<Map<String, Uri>> Function(Set<String> names)? firstPrintings;
 
   /// Clé de la colonne (slug et feuille), sous `ExcludeSemantics`.
   final Key sheetKey;
@@ -71,8 +78,15 @@ class _WebSheetState extends State<WebSheet> {
   static const _parser = DecklistParser();
 
   late String _shown = widget.text;
+  List<DeckEntry> _entries = const [];
   List<_Cell> _cells = const [];
   final Set<Uri> _allowed = {};
+
+  /// Premières impressions déjà reçues, noms déjà demandés, URL d'extension
+  /// qui n'ont rien donné.
+  final Map<String, Uri> _byName = {};
+  final Set<String> _asked = {};
+  final Set<Uri> _broken = {};
   Timer? _debounce;
   Timer? _stagger;
 
@@ -115,6 +129,7 @@ class _WebSheetState extends State<WebSheet> {
     final entries = text.isEmpty || _shown == webExampleDecklist
         ? const <DeckEntry>[]
         : _parser.parse(_shown).entries;
+    _entries = entries;
     if (entries.isEmpty) {
       _cells = [
         for (var i = 0; i < n; i++)
@@ -126,11 +141,8 @@ class _WebSheetState extends State<WebSheet> {
       ];
       return;
     }
-    _cells = [
-      for (final e in entries)
-        for (var q = 0; q < e.qty; q++)
-          (name: e.name, image: webEntryImageUrl(e), paced: true),
-    ].take(n).toList();
+    _cells = _build();
+    _ask();
     // Une minuterie en cours tient le rythme : la prochaine URL attend son
     // tour, même si la decklist vient de changer.
     if (_stagger?.isActive ?? false) return;
@@ -143,6 +155,52 @@ class _WebSheetState extends State<WebSheet> {
       setState(() {
         if (!_grantNext()) timer.cancel();
       });
+    });
+  }
+
+  List<_Cell> _build() => [
+    for (final e in _entries)
+      for (var q = 0; q < e.qty; q++) _cellFor(e),
+  ].take(_perPage).toList();
+
+  _Cell _cellFor(DeckEntry e) {
+    final url = webEntryImageUrl(e);
+    if (url != null && !_broken.contains(url)) {
+      return (name: e.name, image: url, paced: true);
+    }
+    // Image du CDN de Scryfall : pas de rythme à tenir.
+    return (name: e.name, image: _byName[e.name], paced: false);
+  }
+
+  /// Demande, en un appel, la première impression des noms qui n'ont pas
+  /// d'image et n'ont pas encore été demandés.
+  void _ask() {
+    final load = widget.firstPrintings;
+    if (load == null) return;
+    final names = {
+      for (final cell in _cells)
+        if (!cell.paced && cell.image == null && !_asked.contains(cell.name))
+          cell.name,
+    };
+    if (names.isEmpty) return;
+    _asked.addAll(names);
+    load(names).then((found) {
+      if (!mounted || found.isEmpty) return;
+      setState(() {
+        _byName.addAll(found);
+        if (_entries.isNotEmpty) _cells = _build();
+      });
+    });
+  }
+
+  /// Une image d'extension qui n'a rien donné : la cellule passe à la
+  /// première impression.
+  void _brokenUrl(Uri url) {
+    if (!_broken.add(url)) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _entries.isEmpty) return;
+      setState(() => _cells = _build());
+      _ask();
     });
   }
 
@@ -213,7 +271,10 @@ class _WebSheetState extends State<WebSheet> {
                 gaplessPlayback: true,
                 frameBuilder: (context, child, frame, sync) =>
                     frame == null && !sync ? drawn : child,
-                errorBuilder: (context, error, stack) => drawn,
+                errorBuilder: (context, error, stack) {
+                  if (cell.paced) _brokenUrl(url);
+                  return drawn;
+                },
               )
             : drawn,
       );

@@ -35,6 +35,7 @@ class WebHomeView extends StatelessWidget {
     required this.onPickFile,
     required this.onPreview,
     required this.onForge,
+    this.firstPrintings,
     this.focusNode,
   });
 
@@ -45,6 +46,9 @@ class WebHomeView extends StatelessWidget {
   final VoidCallback onPickFile;
   final VoidCallback onPreview;
   final VoidCallback onForge;
+
+  /// Première impression des lignes sans extension (planche).
+  final Future<Map<String, Uri>> Function(Set<String> names)? firstPrintings;
 
   final FocusNode? focusNode;
 
@@ -168,6 +172,7 @@ class WebHomeView extends StatelessWidget {
                 text: text,
                 print: print,
                 thumbnailImage: thumbnailImage,
+                firstPrintings: firstPrintings,
                 maxWidth: sheetWidth,
                 maxHeight: maxSheetHeight,
               ),

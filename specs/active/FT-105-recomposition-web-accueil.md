@@ -374,6 +374,7 @@ hors échelle, et `web_sheet.dart`, `web_strokes.dart` manquent).
 | 2026-12-10 | Liste A du garde-fou des jetons : `web_home_view.dart`, `web_strokes.dart`, `mobile_home_screen.dart` ; `web_strokes.dart` retiré du garde-fou d'échelle (aucun texte) | Signature d'accueil (charte page 1). |
 | 2026-12-10 | Retirés : `web_showcase.dart`, `web_your_cards.dart`, `web_steps.dart`, `web_how_sheet.dart`, `web_hero.dart`, `web_card_tile.dart`, leur copy (`webReadyTitle`, `webGuarantees`, `webSteps`, `webDeliverables`, `webYourCards*`, `webTrail*`, `webCardsMeta`, `webMosaicEntries`, vitrine et décor téléphone) et leurs clés | Remplacés par `WebSheet` et la nouvelle composition. |
 | 2026-12-10 | Tests FT-089, FT-091 et FT-094 resynchronisés ; tests de la vitrine, de la mosaïque et de « Comment ça marche » supprimés (le rythme 500 / 120 ms est repris par FT-105) | Nouveau contrat. |
+| 2026-12-10 | Retour de Matéo après essai : une ligne sans extension, ou dont l'extension ne donne pas d'image, montre la première impression de la carte, comme l'Aperçu (`ForgeCubit.firstPrintings`, le même résolveur `/cards/collection`, un appel par lot de noms nouveaux). Avant, la place ne portait que le nom. Tests AC-4b. | La planche restait vide tant que l'extension n'était pas tapée. |
 
 ## Validation finale / preuves (QA, 2026-12-10)
 

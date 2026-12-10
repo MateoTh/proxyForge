@@ -93,6 +93,7 @@ class MobileForgePage extends StatelessWidget {
           isWeb: isWeb,
           thumbnailImage: thumbnailImage,
           onPickFile: cubit.pickFile,
+          firstPrintings: cubit.firstPrintings,
         );
       case ForgePhase.running:
         return MobileRunningScreen(

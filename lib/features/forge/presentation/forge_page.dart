@@ -232,6 +232,7 @@ class _ForgePageState extends State<ForgePage> {
                                     onPickFile: cubit.pickFile,
                                     onPreview: cubit.openPreview,
                                     onForge: cubit.forge,
+                                    firstPrintings: cubit.firstPrintings,
                                   ),
                                 )
                               else if (_repos(state))
