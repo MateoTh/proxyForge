@@ -26,7 +26,7 @@ import '../../domain/sample_upscaler.dart';
 import '../../domain/models/print_settings.dart';
 import '../../domain/models/printing.dart';
 import '../../domain/models/resolved_card.dart';
-import '../../domain/models/scryfall_error.dart';
+import '../../domain/models/source_error.dart';
 import '../../domain/models/engine_status.dart';
 import '../../domain/pipeline/forge_event.dart';
 import '../../domain/pipeline/forge_request.dart';
@@ -50,6 +50,8 @@ import '../../domain/token_pairer.dart';
 import '../../domain/token_section.dart';
 import '../formats.dart';
 import 'forge_state.dart';
+
+import 'package:proxyforge/features/forge/data/magic/scryfall_localizer.dart';
 
 /// Modèles retenus par défaut, dans l'ordre de préférence, s'ils sont
 /// Modèle retenu par défaut s'il est proposé par le moteur (FT-031).
@@ -455,7 +457,7 @@ class ForgeCubit extends Cubit<ForgeState> {
         );
         break;
       }
-    } on ScryfallError catch (e) {
+    } on SourceError catch (e) {
       next = RenderSampleFailed('$e');
     }
     if (isClosed || _sampleInput != input) return;
@@ -1101,7 +1103,7 @@ class ForgeCubit extends Cubit<ForgeState> {
     final ResolveResult result;
     try {
       result = await _cardResolver.resolve(parsed.entries);
-    } on ScryfallError catch (e) {
+    } on SourceError catch (e) {
       if (isClosed) return;
       emit(
         state.copyWith(
@@ -1132,7 +1134,7 @@ class ForgeCubit extends Cubit<ForgeState> {
         library: library,
         preferred: preferred,
       );
-    } on ScryfallError catch (e) {
+    } on SourceError catch (e) {
       if (isClosed) return;
       emit(
         state.copyWith(
@@ -1318,7 +1320,7 @@ class ForgeCubit extends Cubit<ForgeState> {
       );
       unawaited(_checkCardScans());
       return true;
-    } on ScryfallError {
+    } on SourceError {
       return false;
     }
   }
@@ -1437,7 +1439,7 @@ class ForgeCubit extends Cubit<ForgeState> {
             for (final c in result.resolved.values) ?c.identity,
           },
         );
-      } on ScryfallError {
+      } on SourceError {
         found = const [];
       }
     }
@@ -2025,7 +2027,7 @@ class ForgeCubit extends Cubit<ForgeState> {
         ),
       );
       unawaited(_checkScans(printings.map(_askOf)));
-    } on ScryfallError {
+    } on SourceError {
       final q = state.preview;
       if (isClosed || q == null) return;
       emit(
@@ -2060,7 +2062,7 @@ class ForgeCubit extends Cubit<ForgeState> {
       );
       // FT-082 : la bande, 30 impressions au plus (Plaines, Forêt…).
       unawaited(_checkScans(printings.take(_bandScans).map(_askOf)));
-    } on ScryfallError {
+    } on SourceError {
       // Pas de repère : la bande reste utilisable, on retentera à la
       // prochaine ouverture.
     } finally {
@@ -2157,7 +2159,7 @@ class ForgeCubit extends Cubit<ForgeState> {
         oracle,
         multilingual: false,
       );
-    } on ScryfallError {
+    } on SourceError {
       if (isClosed || state.preview == null) return;
       emit(
         state.copyWith(
@@ -2978,10 +2980,10 @@ class ForgeCubit extends Cubit<ForgeState> {
       };
 
   /// Même carte d'erreur que le pipeline (FT-003 / FT-007).
-  static ForgeFailure _mapScryfallError(ScryfallError e) => switch (e) {
-    ScryfallNetworkError(:final attempts, :final timeoutSeconds) =>
-      ScryfallUnreachable(attempts: attempts, timeoutSeconds: timeoutSeconds),
-    ScryfallRejected() => const ScryfallUnreachable(
+  static ForgeFailure _mapScryfallError(SourceError e) => switch (e) {
+    SourceNetworkError(:final attempts, :final timeoutSeconds) =>
+      SourceUnreachable(attempts: attempts, timeoutSeconds: timeoutSeconds),
+    SourceRejected() => const SourceUnreachable(
       attempts: 1,
       timeoutSeconds: 30,
     ),

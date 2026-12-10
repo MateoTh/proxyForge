@@ -40,6 +40,8 @@ import '../../../support/fixtures.dart';
 import '../../../support/forge_fakes.dart';
 import '../../../support/web_home_support.dart';
 
+import 'package:proxyforge/features/forge/data/magic/scryfall_printing.dart';
+
 class MockForgeCubit extends MockCubit<ForgeState> implements ForgeCubit {
   // FT-105, FT-107 : la planche de l'accueil demande ses premières
   // impressions ; le cubit simulé n'en trouve aucune.
@@ -571,7 +573,7 @@ void main() {
       _idle.copyWith(
         phase: ForgePhase.failed,
         input: const PastedDecklist('1 Sol Ring (C21) 263'),
-        failure: const ScryfallUnreachable(attempts: 3, timeoutSeconds: 30),
+        failure: const SourceUnreachable(attempts: 3, timeoutSeconds: 30),
       ),
     );
 
@@ -1183,7 +1185,7 @@ void main() {
     List<Printing> nadier() => [
       for (final c
           in scryfallFixture('printings_nadiers_nightblade')['data'] as List)
-        Printing.fromJson((c as Map).cast<String, Object?>())!,
+        ScryfallPrinting.fromJson((c as Map).cast<String, Object?>())!,
     ];
     final cards = [
       card('cmm-641', 'Lightning Bolt', original: '2ed-162', qty: 4),

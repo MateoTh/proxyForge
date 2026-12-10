@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:proxyforge/features/forge/domain/models/scryfall_error.dart';
+import 'package:proxyforge/features/forge/domain/models/source_error.dart';
 import 'package:proxyforge/features/token_print/domain/models/mono_bitmap.dart';
 import 'package:proxyforge/features/token_print/domain/models/token_art.dart';
 import 'package:proxyforge/features/token_print/domain/models/token_print_prefs.dart';
@@ -93,7 +93,7 @@ List<Map<String, Object?>> tokenFixture(String name) => [
     (c as Map).cast<String, Object?>(),
 ];
 
-const scryfallDown = ScryfallNetworkError(attempts: 3, timeoutSeconds: 30);
+const scryfallDown = SourceNetworkError(attempts: 3, timeoutSeconds: 30);
 
 /// Accès Bluetooth : disponibilité choisie par le test, changements poussés.
 class FakeBluetoothAccess implements BluetoothAccess {

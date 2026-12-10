@@ -56,4 +56,24 @@ void main() {
         .toList();
     expect(offenders, isEmpty);
   });
+
+  test('EN-006 AC-3 the domain never imports the data layer', () {
+    final dataImport = RegExp(
+      r'''^\s*import\s+['"]([^'"]*/)?data/''',
+      multiLine: true,
+    );
+    final offenders = Directory('lib/features')
+        .listSync(recursive: true)
+        .whereType<File>()
+        .where(
+          (f) => f.path.contains(
+            '${Platform.pathSeparator}domain${Platform.pathSeparator}',
+          ),
+        )
+        .where((f) => f.path.endsWith('.dart'))
+        .where((f) => dataImport.hasMatch(f.readAsStringSync()))
+        .map((f) => f.path)
+        .toList();
+    expect(offenders, isEmpty);
+  });
 }

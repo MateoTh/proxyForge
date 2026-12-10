@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:proxyforge/features/forge/domain/face_extractor.dart';
+import 'package:proxyforge/features/forge/data/magic/face_extractor.dart';
 import 'package:proxyforge/features/forge/domain/models/border_color.dart';
 import 'package:proxyforge/features/forge/domain/models/card_identifier.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/related_part.dart';
-import 'package:proxyforge/features/forge/domain/scryfall_card_mapper.dart';
+import 'package:proxyforge/features/forge/data/magic/scryfall_card_mapper.dart';
 
 import '../../../support/fixtures.dart';
 

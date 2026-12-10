@@ -86,7 +86,7 @@ final _runningIndeterminate = _running.copyWith(
 
 final _unreachable = _pasted.copyWith(
   phase: ForgePhase.failed,
-  failure: const ScryfallUnreachable(attempts: 3, timeoutSeconds: 30),
+  failure: const SourceUnreachable(attempts: 3, timeoutSeconds: 30),
 );
 
 final _noCard = _pasted.copyWith(

@@ -3,12 +3,12 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
-import '../domain/gatherer_naming.dart';
-import '../domain/models/card_language.dart';
-import '../domain/ports/scan_source.dart';
+import 'gatherer_naming.dart';
+import '../../domain/models/card_language.dart';
+import '../../domain/ports/scan_source.dart';
 import 'http_scryfall_gateway.dart' show HttpScryfallGateway;
-import 'scryfall_throttle.dart';
-import 'webp_header.dart';
+import '../scryfall_throttle.dart';
+import '../webp_header.dart';
 
 /// Images Gatherer (FT-082) : la page de l'impression dans la langue, puis son
 /// `og:image` (`gatherer-static.wizards.com/Cards/medium/…webp`, la plus

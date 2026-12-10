@@ -1,13 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:proxyforge/features/forge/domain/face_extractor.dart';
+import 'package:proxyforge/features/forge/data/magic/face_extractor.dart';
 import 'package:proxyforge/features/forge/domain/models/border_color.dart';
 import 'package:proxyforge/features/forge/domain/models/card_identifier.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/related_part.dart';
-import 'package:proxyforge/features/forge/domain/models/scryfall_error.dart';
+import 'package:proxyforge/features/forge/domain/models/source_error.dart';
 import 'package:proxyforge/features/forge/domain/pipeline/forge_event.dart';
-import 'package:proxyforge/features/forge/domain/ports/scryfall_gateway.dart';
-import 'package:proxyforge/features/forge/domain/scryfall_resolver.dart';
+import 'package:proxyforge/features/forge/data/magic/scryfall_gateway.dart';
+import 'package:proxyforge/features/forge/data/magic/scryfall_resolver.dart';
 
 import '../../../support/fixtures.dart';
 
@@ -276,12 +276,12 @@ void main() {
   test('AC-8 - Gateway errors propagate untouched', () async {
     final g = FakeGateway(
       const [],
-      error: const ScryfallNetworkError(attempts: 3, timeoutSeconds: 30),
+      error: const SourceNetworkError(attempts: 3, timeoutSeconds: 30),
     );
 
     expect(
       () => resolver(g).resolve([bolt]),
-      throwsA(const ScryfallNetworkError(attempts: 3, timeoutSeconds: 30)),
+      throwsA(const SourceNetworkError(attempts: 3, timeoutSeconds: 30)),
     );
   });
 

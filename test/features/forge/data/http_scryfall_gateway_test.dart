@@ -6,10 +6,10 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:proxyforge/features/forge/data/http_scryfall_gateway.dart';
+import 'package:proxyforge/features/forge/data/magic/http_scryfall_gateway.dart';
 import 'package:proxyforge/features/forge/domain/models/card_identifier.dart';
-import 'package:proxyforge/features/forge/domain/models/scryfall_error.dart';
-import 'package:proxyforge/features/forge/domain/ports/scryfall_gateway.dart';
+import 'package:proxyforge/features/forge/domain/models/source_error.dart';
+import 'package:proxyforge/features/forge/data/magic/scryfall_gateway.dart';
 
 import '../../../support/ticker.dart';
 
@@ -128,7 +128,7 @@ void main() {
   });
 
   test(
-    'AC-8 - Three failures give up with ScryfallNetworkError(3, 30)',
+    'AC-8 - Three failures give up with SourceNetworkError(3, 30)',
     () async {
       var calls = 0;
       final client = MockClient((_) async {
@@ -138,7 +138,7 @@ void main() {
 
       await expectLater(
         gateway(client).collection(ids),
-        throwsA(const ScryfallNetworkError(attempts: 3, timeoutSeconds: 30)),
+        throwsA(const SourceNetworkError(attempts: 3, timeoutSeconds: 30)),
       );
       expect(calls, 3);
     },
@@ -174,7 +174,7 @@ void main() {
     await expectLater(
       gateway(client).collection(ids),
       throwsA(
-        const ScryfallRejected(status: 400, details: 'Malformed identifiers'),
+        const SourceRejected(status: 400, details: 'Malformed identifiers'),
       ),
     );
     expect(calls, 1);
@@ -202,10 +202,7 @@ void main() {
       async.elapse(const Duration(seconds: 29));
       expect(error, isNull);
       async.elapse(const Duration(seconds: 100));
-      expect(
-        error,
-        const ScryfallNetworkError(attempts: 3, timeoutSeconds: 30),
-      );
+      expect(error, const SourceNetworkError(attempts: 3, timeoutSeconds: 30));
       expect(calls, 3);
     });
   });
@@ -316,7 +313,7 @@ void main() {
 
       await expectLater(
         gateway(client).printings(oracle),
-        throwsA(const ScryfallRejected(status: 400, details: 'bad')),
+        throwsA(const SourceRejected(status: 400, details: 'bad')),
       );
     });
   });

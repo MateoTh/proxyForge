@@ -13,7 +13,7 @@ import 'package:proxyforge/features/forge/domain/models/forge_failure.dart';
 import 'package:proxyforge/features/forge/domain/models/printing.dart';
 import 'package:proxyforge/features/forge/domain/models/related_part.dart';
 import 'package:proxyforge/features/forge/domain/models/resolved_card.dart';
-import 'package:proxyforge/features/forge/domain/models/scryfall_error.dart';
+import 'package:proxyforge/features/forge/domain/models/source_error.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/print_plan.dart';
 import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
@@ -26,6 +26,8 @@ import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
 
 import '../../../../support/fixtures.dart';
 import '../../../../support/forge_fakes.dart';
+
+import 'package:proxyforge/features/forge/data/magic/scryfall_printing.dart';
 
 const _deck = '1 Sol Ring (C21) 263';
 
@@ -384,7 +386,7 @@ void main() {
         await forgeWith(c);
         h.pipeline.emit(
           const Failed(
-            failure: ScryfallUnreachable(attempts: 3, timeoutSeconds: 30),
+            failure: SourceUnreachable(attempts: 3, timeoutSeconds: 30),
           ),
         );
       },
@@ -392,7 +394,7 @@ void main() {
         expect(c.state.phase, ForgePhase.failed);
         expect(
           c.state.failure,
-          const ScryfallUnreachable(attempts: 3, timeoutSeconds: 30),
+          const SourceUnreachable(attempts: 3, timeoutSeconds: 30),
         );
         expect(
           c.state.input,
@@ -409,7 +411,7 @@ void main() {
         await forgeWith(c);
         h.pipeline.emit(
           const Failed(
-            failure: ScryfallUnreachable(attempts: 3, timeoutSeconds: 30),
+            failure: SourceUnreachable(attempts: 3, timeoutSeconds: 30),
           ),
         );
         await c.retry();
@@ -549,7 +551,7 @@ void main() {
     List<Printing> nadier() => [
       for (final c
           in scryfallFixture('printings_nadiers_nightblade')['data'] as List)
-        Printing.fromJson((c as Map).cast<String, Object?>())!,
+        ScryfallPrinting.fromJson((c as Map).cast<String, Object?>())!,
     ];
 
     Future<ForgeCubit> opened(ForgeCubit c) async {
@@ -633,16 +635,14 @@ void main() {
         c.pasteText(deck);
         when(
           () => h.resolver.resolve(any(), onProgress: any(named: 'onProgress')),
-        ).thenThrow(
-          const ScryfallNetworkError(attempts: 3, timeoutSeconds: 30),
-        );
+        ).thenThrow(const SourceNetworkError(attempts: 3, timeoutSeconds: 30));
         await c.openPreview();
       },
       verify: (c) {
         expect(c.state.phase, ForgePhase.failed);
         expect(
           c.state.failure,
-          const ScryfallUnreachable(attempts: 3, timeoutSeconds: 30),
+          const SourceUnreachable(attempts: 3, timeoutSeconds: 30),
         );
         expect(c.state.preview, isNull);
       },
@@ -680,9 +680,9 @@ void main() {
       build: () => h.build(),
       act: (c) async {
         await opened(c);
-        when(() => h.printings.printings('O1', multilingual: false)).thenThrow(
-          const ScryfallNetworkError(attempts: 3, timeoutSeconds: 30),
-        );
+        when(
+          () => h.printings.printings('O1', multilingual: false),
+        ).thenThrow(const SourceNetworkError(attempts: 3, timeoutSeconds: 30));
         await c.openCard(const CardKey('cmr-136'));
         expect(c.state.preview!.printings, PrintingsLoad.failed);
         when(() => h.printings.printings('O1', multilingual: false))
@@ -702,7 +702,9 @@ void main() {
       act: (c) async {
         await opened(c);
         when(() => h.printings.printings('O2', multilingual: false)).thenAnswer(
-          (_) async => [Printing.fromJson(scryfallFixture('transform'))!],
+          (_) async => [
+            ScryfallPrinting.fromJson(scryfallFixture('transform'))!,
+          ],
         );
         await c.openCard(const CardKey('isd-51'));
         final inr = c.state.preview!.openVariants!.singleWhere(
@@ -726,7 +728,9 @@ void main() {
         final c = h.build();
         await opened(c);
         when(() => h.printings.printings('O2', multilingual: false)).thenAnswer(
-          (_) async => [Printing.fromJson(scryfallFixture('transform'))!],
+          (_) async => [
+            ScryfallPrinting.fromJson(scryfallFixture('transform'))!,
+          ],
         );
         await c.openCard(const CardKey('isd-51'));
         c.selectVariant(
@@ -1643,7 +1647,7 @@ void main() {
       build: () => h.build(),
       act: (c) async {
         await opened(c);
-        final txln = Printing.fromJson({
+        final txln = ScryfallPrinting.fromJson({
           'set': 'txln',
           'set_name': 'Ixalan Tokens',
           'collector_number': '7',
@@ -1655,7 +1659,7 @@ void main() {
           'layout': 'token',
           'image_uris': {'normal': 'https://c/normal/txln7.jpg'},
         })!;
-        final tafr = Printing.fromJson({
+        final tafr = ScryfallPrinting.fromJson({
           'set': 'tafr',
           'collector_number': '15',
           'lang': 'en',
@@ -1703,9 +1707,7 @@ void main() {
             any(),
             excludeIdentities: any(named: 'excludeIdentities'),
           ),
-        ).thenThrow(
-          const ScryfallNetworkError(attempts: 3, timeoutSeconds: 30),
-        );
+        ).thenThrow(const SourceNetworkError(attempts: 3, timeoutSeconds: 30));
         await c.openPreview();
       },
       verify: (c) {
@@ -2018,7 +2020,7 @@ void main() {
           },
           tokens: const [],
         );
-        final txln = Printing.fromJson({
+        final txln = ScryfallPrinting.fromJson({
           'set': 'txln',
           'collector_number': '7',
           'lang': 'en',

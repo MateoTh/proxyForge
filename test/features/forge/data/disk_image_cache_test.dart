@@ -8,7 +8,7 @@ import 'package:proxyforge/features/forge/data/disk_image_cache.dart';
 import 'package:proxyforge/features/forge/domain/models/cache_stats.dart';
 import 'package:proxyforge/features/forge/domain/models/card_face.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
-import 'package:proxyforge/features/forge/domain/models/scryfall_error.dart';
+import 'package:proxyforge/features/forge/domain/models/source_error.dart';
 
 import '../../../support/ticker.dart';
 
@@ -128,7 +128,7 @@ void main() {
 
     await expectLater(
       c.fetch(bolt2ed, front),
-      throwsA(const ScryfallNetworkError(attempts: 3, timeoutSeconds: 60)),
+      throwsA(const SourceNetworkError(attempts: 3, timeoutSeconds: 60)),
     );
     expect(calls, 3);
     expect(dir.listSync(), isEmpty, reason: 'no .png nor .part left behind');
@@ -145,7 +145,7 @@ void main() {
 
     await expectLater(
       c.fetch(bolt2ed, front),
-      throwsA(const ScryfallRejected(status: 404, details: null)),
+      throwsA(const SourceRejected(status: 404, details: null)),
     );
     expect(calls, 1);
     expect(dir.listSync(), isEmpty);

@@ -6,7 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:proxyforge/features/forge/domain/models/card_language.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
-import 'package:proxyforge/features/forge/domain/models/printing.dart';
 import 'package:proxyforge/features/forge/domain/print_languages.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
@@ -21,6 +20,8 @@ import 'package:proxyforge/features/forge/presentation/widgets/preview_grid.dart
 import '../../../support/fixtures.dart';
 import '../../../support/forge_fakes.dart';
 import '../../../support/web_home_support.dart';
+
+import 'package:proxyforge/features/forge/data/magic/scryfall_printing.dart';
 
 /// FT-098 : Aperçu desktop recomposé (maquette page 3, plans A1, A2, A3,
 /// P1, P2, L1, L2).
@@ -62,7 +63,7 @@ PreviewCard _card(
 final _nadier = [
   for (final c
       in scryfallFixture('printings_nadiers_nightblade')['data'] as List)
-    Printing.fromJson((c as Map).cast<String, Object?>())!,
+    ScryfallPrinting.fromJson((c as Map).cast<String, Object?>())!,
 ];
 
 final _cards = [

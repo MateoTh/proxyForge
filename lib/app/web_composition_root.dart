@@ -2,7 +2,7 @@ import 'package:flutter/services.dart' show AssetBundle, rootBundle;
 import 'package:http/http.dart' as http;
 
 import '../features/forge/data/json_settings_store.dart';
-import '../features/forge/data/http_scryfall_gateway.dart';
+import '../features/forge/data/magic/http_scryfall_gateway.dart';
 import '../features/forge/data/scryfall_image_downloader.dart';
 import '../features/forge/data/unsupported_upscale.dart';
 import '../features/forge/data/web/best_effort_blobs.dart';
@@ -17,15 +17,16 @@ import '../features/forge/data/web/web_pdf_writer.dart';
 import '../features/forge/data/web/web_pickers.dart';
 import '../features/forge/data/web/web_settings_store.dart';
 import '../features/forge/data/web/web_text_writer.dart';
-import '../features/forge/domain/face_extractor.dart';
+import '../features/forge/data/magic/face_extractor.dart';
 import '../features/forge/domain/forge_orchestrator.dart';
-import '../features/forge/domain/language_binding.dart';
 import '../features/forge/domain/no_engine_locator.dart';
 import '../features/forge/domain/sample_upscaler.dart';
-import '../features/forge/domain/scryfall_resolver.dart';
-import '../features/forge/domain/scryfall_token_resolver.dart';
+import '../features/forge/data/magic/scryfall_resolver.dart';
+import '../features/forge/data/magic/scryfall_token_resolver.dart';
 import '../features/forge/presentation/cubit/forge_cubit.dart';
 import 'web_defaults.dart';
+
+import 'package:proxyforge/features/forge/data/magic/scryfall_localizer.dart';
 
 /// Ce que `main` monte sur le web : le cubit et les fichiers virtuels que
 /// lisent les vignettes et le dépôt d'images (EN-005).

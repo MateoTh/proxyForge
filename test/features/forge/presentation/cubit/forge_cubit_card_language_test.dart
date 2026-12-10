@@ -6,7 +6,7 @@ import 'package:proxyforge/features/forge/domain/models/card_language.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/printing.dart';
 import 'package:proxyforge/features/forge/domain/models/resolved_card.dart';
-import 'package:proxyforge/features/forge/domain/models/scryfall_error.dart';
+import 'package:proxyforge/features/forge/domain/models/source_error.dart';
 import 'package:proxyforge/features/forge/domain/print_languages.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
@@ -249,9 +249,8 @@ void main() {
     });
 
     test('A failed search leaves the band without markers', () async {
-      when(
-        () => h.printings.printingsIn('OK', CardLanguage.fr),
-      ).thenThrow(const ScryfallNetworkError(attempts: 3, timeoutSeconds: 10));
+      when(() => h.printings.printingsIn('OK', CardLanguage.fr))
+          .thenThrow(const SourceNetworkError(attempts: 3, timeoutSeconds: 10));
       final c = await opened();
       await c.openCard(const CardKey('otj-211~fr'));
       await settle();
@@ -284,7 +283,7 @@ void main() {
       when(() => h.printings.printLanguages('otj', '211'))
           .thenAnswer((_) async {
             if (fail) {
-              throw const ScryfallNetworkError(attempts: 3, timeoutSeconds: 10);
+              throw const SourceNetworkError(attempts: 3, timeoutSeconds: 10);
             }
             return [printing('otj', '211')];
           });

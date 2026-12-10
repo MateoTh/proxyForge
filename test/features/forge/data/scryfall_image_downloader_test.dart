@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:proxyforge/features/forge/data/scryfall_image_downloader.dart';
-import 'package:proxyforge/features/forge/domain/models/scryfall_error.dart';
+import 'package:proxyforge/features/forge/domain/models/source_error.dart';
 
 import '../../../support/ticker.dart';
 
@@ -51,7 +51,7 @@ void main() {
 
     await expectLater(
       d.download(url),
-      throwsA(const ScryfallNetworkError(attempts: 3, timeoutSeconds: 60)),
+      throwsA(const SourceNetworkError(attempts: 3, timeoutSeconds: 60)),
     );
     expect(calls, 3);
   });
@@ -60,7 +60,7 @@ void main() {
     'AC-4 - Any transport exception is a network error, not a crash',
     () async {
       final d = downloader(MockClient((_) async => throw StateError('xhr')));
-      await expectLater(d.download(url), throwsA(isA<ScryfallNetworkError>()));
+      await expectLater(d.download(url), throwsA(isA<SourceNetworkError>()));
     },
   );
 
@@ -75,7 +75,7 @@ void main() {
 
     await expectLater(
       d.download(url),
-      throwsA(const ScryfallRejected(status: 404, details: null)),
+      throwsA(const SourceRejected(status: 404, details: null)),
     );
     expect(calls, 1);
   });

@@ -4,14 +4,15 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:proxyforge/features/forge/data/http_scryfall_gateway.dart';
-import 'package:proxyforge/features/forge/domain/face_extractor.dart';
+import 'package:proxyforge/features/forge/data/magic/http_scryfall_gateway.dart';
+import 'package:proxyforge/features/forge/data/magic/face_extractor.dart';
 import 'package:proxyforge/features/forge/domain/models/card_language.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
-import 'package:proxyforge/features/forge/domain/models/printing.dart';
-import 'package:proxyforge/features/forge/domain/scryfall_card_mapper.dart';
+import 'package:proxyforge/features/forge/data/magic/scryfall_card_mapper.dart';
 
 import '../../../support/ticker.dart';
+
+import 'package:proxyforge/features/forge/data/magic/scryfall_printing.dart';
 
 /// FT-079 AC-3 : `/cards/{set}/{num}/{lang}` (fixture réelle du 2026-11-04).
 Map<String, Object?> jsonDecodeMap(String s) =>
@@ -70,7 +71,7 @@ void main() {
     expect(card.lang, 'fr');
     expect(card.printedName, 'Kambal, maire profiteur');
     expect(card.lowRes, isTrue);
-    expect(Printing.fromJson(jsonDecodeMap(body))!.lowRes, isTrue);
+    expect(ScryfallPrinting.fromJson(jsonDecodeMap(body))!.lowRes, isTrue);
   });
 
   group(

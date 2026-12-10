@@ -6,7 +6,6 @@ import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
-import '../features/forge/domain/language_binding.dart';
 import '../features/forge/domain/sample_upscaler.dart';
 import '../features/forge/data/file_design_store.dart';
 import '../features/forge/data/json_settings_store.dart';
@@ -15,19 +14,19 @@ import '../features/forge/data/composite_cache_inspector.dart';
 import '../features/forge/data/disk_image_cache.dart';
 import '../features/forge/data/disk_upscale_cache.dart';
 import '../features/forge/data/file_picker_pickers.dart';
-import '../features/forge/data/http_gatherer_scans.dart';
-import '../features/forge/data/http_scryfall_gateway.dart';
+import '../features/forge/data/magic/http_gatherer_scans.dart';
+import '../features/forge/data/magic/http_scryfall_gateway.dart';
 import '../features/forge/data/io_text_writer.dart';
 import '../features/forge/data/mobile_path_picker.dart';
 import '../features/forge/data/noop_file_revealer.dart';
 import '../features/forge/data/pdf/native_pdf_writer.dart';
 import '../features/forge/data/share_plus_sharer.dart';
 import '../features/forge/data/unsupported_upscale.dart';
-import '../features/forge/domain/face_extractor.dart';
+import '../features/forge/data/magic/face_extractor.dart';
 import '../features/forge/domain/forge_orchestrator.dart';
 import '../features/forge/domain/no_engine_locator.dart';
-import '../features/forge/domain/scryfall_resolver.dart';
-import '../features/forge/domain/scryfall_token_resolver.dart';
+import '../features/forge/data/magic/scryfall_resolver.dart';
+import '../features/forge/data/magic/scryfall_token_resolver.dart';
 import '../features/forge/presentation/cubit/forge_cubit.dart';
 import '../features/token_print/data/asset_token_name_translator.dart';
 import '../features/token_print/data/http_art_fetcher.dart';
@@ -38,6 +37,8 @@ import '../features/token_print/data/reactive_ble_printer_link.dart';
 import '../features/token_print/domain/token_search.dart';
 import '../features/token_print/presentation/cubit/token_print_cubit.dart';
 import 'mobile_defaults.dart';
+
+import 'package:proxyforge/features/forge/data/magic/scryfall_localizer.dart';
 
 /// Câblage mobile (EN-001) : même pipeline que desktop, sans upscale.
 /// Scryfall, cache disque, PDF maison, decklist imprimée et dos intégrés sont

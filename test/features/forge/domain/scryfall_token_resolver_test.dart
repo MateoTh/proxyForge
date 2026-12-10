@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:proxyforge/features/forge/domain/face_extractor.dart';
+import 'package:proxyforge/features/forge/data/magic/face_extractor.dart';
 import 'package:proxyforge/features/forge/domain/models/card_identifier.dart';
 import 'package:proxyforge/features/forge/domain/models/related_part.dart';
-import 'package:proxyforge/features/forge/domain/models/scryfall_error.dart';
-import 'package:proxyforge/features/forge/domain/ports/scryfall_gateway.dart';
-import 'package:proxyforge/features/forge/domain/scryfall_token_resolver.dart';
+import 'package:proxyforge/features/forge/domain/models/source_error.dart';
+import 'package:proxyforge/features/forge/data/magic/scryfall_gateway.dart';
+import 'package:proxyforge/features/forge/data/magic/scryfall_token_resolver.dart';
 
 import '../../../support/fixtures.dart';
 
@@ -131,11 +131,11 @@ void main() {
   test('FT-020 AC-4 - gateway errors propagate', () async {
     final g = FakeGateway(
       const [],
-      error: const ScryfallNetworkError(attempts: 3, timeoutSeconds: 30),
+      error: const SourceNetworkError(attempts: 3, timeoutSeconds: 30),
     );
     await expectLater(
       resolver(g).resolve(parts),
-      throwsA(isA<ScryfallNetworkError>()),
+      throwsA(isA<SourceNetworkError>()),
     );
   });
 

@@ -6,7 +6,6 @@ import 'package:mocktail/mocktail.dart';
 import 'package:proxyforge/features/forge/domain/models/card_language.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
-import 'package:proxyforge/features/forge/domain/models/printing.dart';
 import 'package:proxyforge/features/forge/domain/print_languages.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
@@ -24,6 +23,8 @@ import '../../../../support/fixtures.dart';
 import '../../../../support/forge_fakes.dart';
 import '../../../../support/images.dart';
 
+import 'package:proxyforge/features/forge/data/magic/scryfall_printing.dart';
+
 /// FT-102 : Aperçu mobile (maquette page 6, MB5, MB6, MB8, MB9, MB10).
 class _MockCubit extends MockCubit<ForgeState> implements ForgeCubit {
   // FT-105, FT-107 : la planche de l'accueil demande ses premières
@@ -37,7 +38,7 @@ const _phone = Size(390, 844);
 final _nadier = [
   for (final c
       in scryfallFixture('printings_nadiers_nightblade')['data'] as List)
-    Printing.fromJson((c as Map).cast<String, Object?>())!,
+    ScryfallPrinting.fromJson((c as Map).cast<String, Object?>())!,
 ];
 
 PreviewCard _card(

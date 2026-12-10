@@ -130,6 +130,7 @@ void main() {
       (events.last as Failed).failure,
       const SourceUnreachable(
         source: 'Fakedex',
+        host: 'api.fakedex.test',
         attempts: 3,
         timeoutSeconds: 30,
       ),

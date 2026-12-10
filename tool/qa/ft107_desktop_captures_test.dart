@@ -183,7 +183,7 @@ final _erreur = _web().copyWith(
   input: const PastedDecklist(
     '1 Sol Ring (C21) 263\n4 Lightning Bolt (2ED) 162',
   ),
-  failure: const ScryfallUnreachable(attempts: 3, timeoutSeconds: 30),
+  failure: const SourceUnreachable(attempts: 3, timeoutSeconds: 30),
 );
 
 final _bytes = <String, Uint8List>{};

@@ -1,10 +1,10 @@
 import 'face_extractor.dart';
-import 'models/card_identifier.dart';
-import 'models/deck_entry.dart';
-import 'models/resolved_card.dart';
-import 'pipeline/forge_event.dart';
-import 'ports/card_resolver.dart';
-import 'ports/scryfall_gateway.dart';
+import '../../domain/models/card_identifier.dart';
+import '../../domain/models/deck_entry.dart';
+import '../../domain/models/resolved_card.dart';
+import '../../domain/pipeline/forge_event.dart';
+import '../../domain/ports/card_resolver.dart';
+import 'scryfall_gateway.dart';
 import 'scryfall_card_mapper.dart';
 
 /// Résolution Scryfall, pure. Transposition de `resolve` du script **sauf**

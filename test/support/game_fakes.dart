@@ -29,6 +29,7 @@ Game testGame({
 }) => Game(
   id: GameId.magic,
   sourceName: 'Scryfall',
+  sourceHost: 'api.scryfall.com',
   format: CardFormat.magic,
   parser: const DecklistParser(),
   resolver: resolver ?? FakeResolver(),
@@ -103,6 +104,7 @@ class FakeParser implements DeckParser {
 Game fakeGame({required CardResolver resolver}) => Game(
   id: GameId.pokemon,
   sourceName: 'Fakedex',
+  sourceHost: 'api.fakedex.test',
   format: fakeFormat,
   parser: const FakeParser(),
   resolver: resolver,

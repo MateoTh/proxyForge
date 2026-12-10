@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:proxyforge/features/forge/domain/face_extractor.dart';
+import 'package:proxyforge/features/forge/data/magic/face_extractor.dart';
 import 'package:proxyforge/features/forge/domain/forge_orchestrator.dart';
-import 'package:proxyforge/features/forge/domain/language_binding.dart';
 import 'package:proxyforge/features/forge/domain/models/card_face.dart';
 import 'package:proxyforge/features/forge/domain/models/card_language.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
@@ -14,6 +13,8 @@ import 'package:proxyforge/features/forge/domain/ports/scan_source.dart';
 import '../../../support/forge_fakes.dart' show readyEngine;
 import '../../../support/orchestrator_fakes.dart';
 import 'language_binding_test.dart' show card, parse, scryfall;
+
+import 'package:proxyforge/features/forge/data/magic/scryfall_localizer.dart';
 
 final kambal = card('otj-211', 'Kambal, Profiteering Mayor');
 final gathererUrl = Uri.parse(

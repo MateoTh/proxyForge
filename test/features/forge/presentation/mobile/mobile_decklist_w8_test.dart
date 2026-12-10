@@ -43,7 +43,7 @@ final _unrecognizedOnly = _idle.copyWith(
 
 final _failed = _pasted.copyWith(
   phase: ForgePhase.failed,
-  failure: const ScryfallUnreachable(attempts: 3, timeoutSeconds: 30),
+  failure: const SourceUnreachable(attempts: 3, timeoutSeconds: 30),
 );
 
 Future<_MockCubit> _pump(

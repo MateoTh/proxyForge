@@ -5,11 +5,13 @@ import 'package:proxyforge/features/forge/domain/printing_catalog.dart';
 
 import '../../../support/fixtures.dart';
 
+import 'package:proxyforge/features/forge/data/magic/scryfall_printing.dart';
+
 List<Printing> fixturePrintings() {
   final json = scryfallFixture('printings_nadiers_nightblade');
   return [
     for (final c in json['data'] as List)
-      Printing.fromJson((c as Map).cast<String, Object?>())!,
+      ScryfallPrinting.fromJson((c as Map).cast<String, Object?>())!,
   ];
 }
 
@@ -104,7 +106,7 @@ void main() {
     test('AC-2 - DFC thumbnail comes from the first face', () {
       final transform = scryfallFixture('transform');
 
-      final p = Printing.fromJson(transform)!;
+      final p = ScryfallPrinting.fromJson(transform)!;
 
       expect(p.layout, 'transform');
       expect(
@@ -115,19 +117,19 @@ void main() {
 
     test('FT-064 AC-1 - DFC back thumbnail comes from the second face', () {
       final transform = scryfallFixture('transform');
-      final p = Printing.fromJson(transform)!;
+      final p = ScryfallPrinting.fromJson(transform)!;
       expect(
         p.backThumbnailUrl.toString(),
         ((transform['card_faces'] as List)[1] as Map)['image_uris']['normal'],
       );
       expect(
-        Printing.fromJson(scryfallFixture('normal'))!.backThumbnailUrl,
+        ScryfallPrinting.fromJson(scryfallFixture('normal'))!.backThumbnailUrl,
         isNull,
       );
     });
 
     test('AC-2 - Missing set or number yields null', () {
-      expect(Printing.fromJson({'name': 'x'}), isNull);
+      expect(ScryfallPrinting.fromJson({'name': 'x'}), isNull);
     });
   });
 }

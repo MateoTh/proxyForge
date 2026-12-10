@@ -1,10 +1,10 @@
 import 'face_extractor.dart';
-import 'models/card_identifier.dart';
-import 'models/deck_entry.dart';
-import 'models/related_part.dart';
-import 'models/resolved_card.dart';
-import 'ports/scryfall_gateway.dart';
-import 'ports/token_resolver.dart';
+import '../../domain/models/card_identifier.dart';
+import '../../domain/models/deck_entry.dart';
+import '../../domain/models/related_part.dart';
+import '../../domain/models/resolved_card.dart';
+import 'scryfall_gateway.dart';
+import '../../domain/ports/token_resolver.dart';
 import 'scryfall_card_mapper.dart';
 
 /// Résolution des jetons, pure : `/cards/collection` par `id`, lots de 75,

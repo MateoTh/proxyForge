@@ -7,6 +7,7 @@ import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/related_part.dart';
 import 'package:proxyforge/features/forge/domain/models/resolved_card.dart';
 import 'package:proxyforge/features/forge/domain/print_planner.dart';
+import 'package:proxyforge/features/forge/data/magic/scryfall_card_mapper.dart';
 
 CardFace face(FaceSide side) =>
     CardFace(side: side, imageUrl: Uri.parse('https://c/${side.name}.png'));
@@ -863,12 +864,12 @@ void main() {
 
   group('Bleed colour', () {
     test('AC-6 - Border colour comes from Scryfall, defaults to black', () {
-      expect(BorderColor.fromScryfall('white'), BorderColor.white);
-      expect(BorderColor.fromScryfall('black'), BorderColor.black);
-      expect(BorderColor.fromScryfall('silver'), BorderColor.silver);
-      expect(BorderColor.fromScryfall('gold'), BorderColor.gold);
-      expect(BorderColor.fromScryfall('borderless'), BorderColor.black);
-      expect(BorderColor.fromScryfall(null), BorderColor.black);
+      expect(ScryfallCardMapper.borderColorOf('white'), BorderColor.white);
+      expect(ScryfallCardMapper.borderColorOf('black'), BorderColor.black);
+      expect(ScryfallCardMapper.borderColorOf('silver'), BorderColor.silver);
+      expect(ScryfallCardMapper.borderColorOf('gold'), BorderColor.gold);
+      expect(ScryfallCardMapper.borderColorOf('borderless'), BorderColor.black);
+      expect(ScryfallCardMapper.borderColorOf(null), BorderColor.black);
       expect(BorderColor.white.rgb, 0xFFFFFF);
     });
 

@@ -1,4 +1,4 @@
-import 'models/card_language.dart';
+import '../../domain/models/card_language.dart';
 
 /// Slug Gatherer d'une carte (FT-082), relevé le 2026-12-01 : nom **anglais**
 /// de la face avant, en minuscules, accents gardés, ponctuation retirée,

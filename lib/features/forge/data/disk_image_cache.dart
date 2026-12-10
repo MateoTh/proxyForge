@@ -12,7 +12,7 @@ import '../domain/models/cache_stats.dart';
 import '../domain/models/cached_image.dart';
 import '../domain/models/card_face.dart';
 import '../domain/models/deck_entry.dart';
-import '../domain/models/scryfall_error.dart';
+import '../domain/models/source_error.dart';
 import '../domain/ports/cache_inspector.dart';
 import '../domain/ports/image_cache.dart';
 import 'scryfall_image_downloader.dart';
@@ -68,7 +68,7 @@ class DiskImageCache implements ImageCache, CacheInspector {
       final image = img.decodeWebP(Uint8List.fromList(webp));
       return image == null ? null : img.encodePng(image);
     });
-    if (png == null) throw const ScryfallRejected(status: 415, details: null);
+    if (png == null) throw const SourceRejected(status: 415, details: null);
     return png;
   }
 

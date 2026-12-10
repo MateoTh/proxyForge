@@ -1,11 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:proxyforge/features/forge/domain/face_extractor.dart';
+import 'package:proxyforge/features/forge/data/magic/face_extractor.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/illustration_box.dart';
-import 'package:proxyforge/features/forge/domain/models/printing.dart';
-import 'package:proxyforge/features/forge/domain/scryfall_card_mapper.dart';
+import 'package:proxyforge/features/forge/data/magic/scryfall_card_mapper.dart';
 
 import '../../../support/fixtures.dart';
+
+import 'package:proxyforge/features/forge/data/magic/scryfall_printing.dart';
+import 'package:proxyforge/features/forge/data/magic/scryfall_illustration.dart';
 
 Map<String, Object?> card({
   String? frame = '2015',
@@ -29,7 +31,7 @@ void main() {
   group('FT-063 AC-1 IllustrationBox.detect', () {
     test('The three measured frames have their box', () {
       expect(
-        IllustrationBox.detect(card()),
+        ScryfallIllustration.detect(card()),
         const IllustrationBox(
           frame: '2015',
           x: 0.0767,
@@ -39,7 +41,7 @@ void main() {
         ),
       );
       expect(
-        IllustrationBox.detect(card(frame: '2003')),
+        ScryfallIllustration.detect(card(frame: '2003')),
         const IllustrationBox(
           frame: '2003',
           x: 0.088,
@@ -49,7 +51,7 @@ void main() {
         ),
       );
       expect(
-        IllustrationBox.detect(card(frame: '1993')),
+        ScryfallIllustration.detect(card(frame: '1993')),
         const IllustrationBox(
           frame: '1993',
           x: 0.127,
@@ -62,13 +64,13 @@ void main() {
 
     test('Frames not measured are not recognised', () {
       for (final f in ['1997', 'future', null, 'x']) {
-        expect(IllustrationBox.detect(card(frame: f)), isNull, reason: f);
+        expect(ScryfallIllustration.detect(card(frame: f)), isNull, reason: f);
       }
     });
 
     test('Art outside the box is not recognised', () {
-      expect(IllustrationBox.detect(card(fullArt: true)), isNull);
-      expect(IllustrationBox.detect(card(border: 'borderless')), isNull);
+      expect(ScryfallIllustration.detect(card(fullArt: true)), isNull);
+      expect(ScryfallIllustration.detect(card(border: 'borderless')), isNull);
       for (final e in [
         'extendedart',
         'showcase',
@@ -77,7 +79,7 @@ void main() {
         'fullart',
       ]) {
         expect(
-          IllustrationBox.detect(card(effects: ['legendary', e])),
+          ScryfallIllustration.detect(card(effects: ['legendary', e])),
           isNull,
           reason: e,
         );
@@ -87,7 +89,7 @@ void main() {
     test('Harmless frame effects keep the box', () {
       for (final e in ['legendary', 'snow', 'nyxtouched', 'sunmoondfc']) {
         expect(
-          IllustrationBox.detect(card(effects: [e])),
+          ScryfallIllustration.detect(card(effects: [e])),
           isNotNull,
           reason: e,
         );
@@ -96,7 +98,11 @@ void main() {
 
     test('Only normal, transform and modal DFC layouts are recognised', () {
       for (final l in ['normal', 'transform', 'modal_dfc']) {
-        expect(IllustrationBox.detect(card(layout: l)), isNotNull, reason: l);
+        expect(
+          ScryfallIllustration.detect(card(layout: l)),
+          isNotNull,
+          reason: l,
+        );
       }
       for (final l in [
         'split',
@@ -111,17 +117,19 @@ void main() {
         'emblem',
         'art_series',
       ]) {
-        expect(IllustrationBox.detect(card(layout: l)), isNull, reason: l);
+        expect(ScryfallIllustration.detect(card(layout: l)), isNull, reason: l);
       }
     });
 
     test('Planeswalkers and battles are not recognised, on any face', () {
       expect(
-        IllustrationBox.detect(card(typeLine: 'Legendary Planeswalker — Jace')),
+        ScryfallIllustration.detect(
+          card(typeLine: 'Legendary Planeswalker — Jace'),
+        ),
         isNull,
       );
       expect(
-        IllustrationBox.detect(
+        ScryfallIllustration.detect(
           card(
             layout: 'transform',
             typeLine: 'Legendary Creature — Human // Legendary Planeswalker',
@@ -134,7 +142,7 @@ void main() {
         isNull,
       );
       expect(
-        IllustrationBox.detect(
+        ScryfallIllustration.detect(
           card(layout: 'transform', typeLine: 'Battle — Siege // Creature'),
         ),
         isNull,
@@ -150,7 +158,11 @@ void main() {
           faces: const FaceExtractor(),
         )!;
         expect(resolved.illustration?.frame, '2015', reason: f);
-        expect(Printing.fromJson(json)!.illustration?.frame, '2015', reason: f);
+        expect(
+          ScryfallPrinting.fromJson(json)!.illustration?.frame,
+          '2015',
+          reason: f,
+        );
       }
       final flip = ScryfallCardMapper.toResolved(
         scryfallFixture('flip'),

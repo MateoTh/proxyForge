@@ -103,7 +103,7 @@ void main() {
       'erreur',
       _state(text: _demo).copyWith(
         phase: ForgePhase.failed,
-        failure: const ScryfallUnreachable(attempts: 3, timeoutSeconds: 30),
+        failure: const SourceUnreachable(attempts: 3, timeoutSeconds: 30),
       ),
     ),
   ];

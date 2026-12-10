@@ -4,8 +4,8 @@ import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
-import '../../forge/data/http_scryfall_gateway.dart';
-import '../../forge/domain/models/scryfall_error.dart';
+import '../../forge/data/magic/http_scryfall_gateway.dart';
+import '../../forge/domain/models/source_error.dart';
 import '../domain/ports/art_fetcher.dart';
 
 /// `art_crop` depuis cards.scryfall.io (CDN, sans cadence imposée) : même
@@ -35,12 +35,12 @@ class HttpArtFetcher implements ArtFetcher {
     }
     if (response.statusCode >= 500) throw _network;
     if (response.statusCode >= 400) {
-      throw ScryfallRejected(status: response.statusCode, details: null);
+      throw SourceRejected(status: response.statusCode, details: null);
     }
     return response.bodyBytes;
   }
 
-  static final ScryfallNetworkError _network = ScryfallNetworkError(
+  static final SourceNetworkError _network = SourceNetworkError(
     attempts: 1,
     timeoutSeconds: HttpScryfallGateway.timeout.inSeconds,
   );

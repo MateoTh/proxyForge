@@ -4,15 +4,16 @@ import 'dart:io';
 
 import 'package:http/http.dart' as http;
 
-import '../../token_print/domain/ports/token_search_gateway.dart';
-import '../domain/models/card_identifier.dart';
-import '../domain/models/card_language.dart';
-import '../domain/models/printing.dart';
-import '../domain/models/scryfall_error.dart';
-import '../domain/ports/localized_card_gateway.dart';
-import '../domain/ports/printings_gateway.dart';
-import '../domain/ports/scryfall_gateway.dart';
-import 'scryfall_throttle.dart';
+import '../../../token_print/domain/ports/token_search_gateway.dart';
+import '../../domain/models/card_identifier.dart';
+import '../../domain/models/card_language.dart';
+import '../../domain/models/printing.dart';
+import '../../domain/models/source_error.dart';
+import 'localized_card_gateway.dart';
+import '../../domain/ports/printings_gateway.dart';
+import 'scryfall_gateway.dart';
+import '../scryfall_throttle.dart';
+import 'scryfall_printing.dart';
 
 /// `api.scryfall.com` : User-Agent explicite, ~100 ms entre requêtes,
 /// timeout 30 s, 3 tentatives sur réseau / 5xx / timeout, aucune sur 4xx
@@ -127,7 +128,7 @@ class HttpScryfallGateway
       if (data is List) {
         for (final c in data) {
           if (c is Map) {
-            final p = Printing.fromJson(c.cast<String, Object?>());
+            final p = ScryfallPrinting.fromJson(c.cast<String, Object?>());
             if (p != null) all.add(p);
           }
         }
@@ -213,12 +214,12 @@ class HttpScryfallGateway
     throw _networkError();
   }
 
-  static ScryfallNetworkError _networkError() => ScryfallNetworkError(
+  static SourceNetworkError _networkError() => SourceNetworkError(
     attempts: maxAttempts,
     timeoutSeconds: timeout.inSeconds,
   );
 
-  static ScryfallRejected _rejected(http.Response response) => ScryfallRejected(
+  static SourceRejected _rejected(http.Response response) => SourceRejected(
     status: response.statusCode,
     details: _details(response.body),
   );

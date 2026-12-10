@@ -7,7 +7,6 @@ import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
-import '../features/forge/domain/language_binding.dart';
 import '../features/forge/domain/sample_upscaler.dart';
 import '../features/forge/data/file_design_store.dart';
 import '../features/forge/data/json_settings_store.dart';
@@ -18,22 +17,24 @@ import '../features/forge/data/disk_upscale_cache.dart';
 import '../features/forge/data/pdf/native_pdf_writer.dart';
 import '../features/forge/data/disk_image_cache.dart';
 import '../features/forge/data/file_picker_pickers.dart';
-import '../features/forge/data/http_gatherer_scans.dart';
-import '../features/forge/data/http_scryfall_gateway.dart';
+import '../features/forge/data/magic/http_gatherer_scans.dart';
+import '../features/forge/data/magic/http_scryfall_gateway.dart';
 import '../features/forge/data/io_file_probe.dart';
 import '../features/forge/data/io_text_writer.dart';
 import '../features/forge/data/process_file_revealer.dart';
 import '../features/forge/data/process_upscale_runner.dart';
 import '../features/forge/data/temp_workspace.dart';
 import '../features/forge/domain/bundled_engine.dart';
-import '../features/forge/domain/face_extractor.dart';
+import '../features/forge/data/magic/face_extractor.dart';
 import '../features/forge/domain/forge_orchestrator.dart';
 import '../features/forge/domain/models/host_os.dart';
-import '../features/forge/domain/scryfall_resolver.dart';
-import '../features/forge/domain/scryfall_token_resolver.dart';
+import '../features/forge/data/magic/scryfall_resolver.dart';
+import '../features/forge/data/magic/scryfall_token_resolver.dart';
 import '../features/forge/domain/engine_detector.dart';
 import '../features/forge/presentation/cubit/forge_cubit.dart';
 import 'desktop_defaults.dart';
+
+import 'package:proxyforge/features/forge/data/magic/scryfall_localizer.dart';
 
 /// Câblage des ports : tout est réel (FT-001 … FT-007).
 Future<ForgeCubit> buildForgeCubit() async {

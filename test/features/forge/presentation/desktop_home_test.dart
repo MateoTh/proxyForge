@@ -79,7 +79,7 @@ void main() {
   ForgeState failed(ForgeState s) => s.copyWith(
     phase: ForgePhase.failed,
     input: const PastedDecklist('1 Sol Ring (C21) 263'),
-    failure: const ScryfallUnreachable(attempts: 3, timeoutSeconds: 30),
+    failure: const SourceUnreachable(attempts: 3, timeoutSeconds: 30),
   );
 
   ForgeState running(ForgeState s) => s.copyWith(

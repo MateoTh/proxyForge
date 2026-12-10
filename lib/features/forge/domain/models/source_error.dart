@@ -1,14 +1,15 @@
 import 'package:equatable/equatable.dart';
 
-/// Erreurs remontées par le gateway Scryfall. Le pipeline les mappe en
+/// Erreurs remontées par la source des cartes d'un jeu (Scryfall pour Magic ;
+/// EN-006). Le pipeline les mappe en
 /// `ForgeFailure` ; le résolveur ne les avale pas.
-sealed class ScryfallError extends Equatable implements Exception {
-  const ScryfallError();
+sealed class SourceError extends Equatable implements Exception {
+  const SourceError();
 }
 
 /// Réseau, 5xx ou timeout, après épuisement des tentatives.
-class ScryfallNetworkError extends ScryfallError {
-  const ScryfallNetworkError({
+class SourceNetworkError extends SourceError {
+  const SourceNetworkError({
     required this.attempts,
     required this.timeoutSeconds,
   });
@@ -21,8 +22,8 @@ class ScryfallNetworkError extends ScryfallError {
 }
 
 /// 4xx : requête refusée, pas de reprise.
-class ScryfallRejected extends ScryfallError {
-  const ScryfallRejected({required this.status, required this.details});
+class SourceRejected extends SourceError {
+  const SourceRejected({required this.status, required this.details});
 
   final int status;
   final String? details;

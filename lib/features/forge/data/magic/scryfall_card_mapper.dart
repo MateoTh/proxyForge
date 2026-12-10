@@ -1,15 +1,24 @@
-import 'models/illustration_box.dart';
 import 'face_extractor.dart';
-import 'models/border_color.dart';
-import 'models/card_details.dart';
-import 'models/card_identifier.dart';
-import 'models/deck_entry.dart';
-import 'models/related_part.dart';
-import 'models/resolved_card.dart';
+import 'scryfall_illustration.dart';
+import '../../domain/models/border_color.dart';
+import '../../domain/models/card_details.dart';
+import '../../domain/models/card_identifier.dart';
+import '../../domain/models/deck_entry.dart';
+import '../../domain/models/related_part.dart';
+import '../../domain/models/resolved_card.dart';
 
 /// Objet carte Scryfall (JSON décodé) → modèles du domaine. Partagé par la
 /// résolution des cartes (FT-003) et celle des jetons (FT-020).
 abstract final class ScryfallCardMapper {
+  /// `border_color` Scryfall → couleur du fond perdu (FT-010 AC-6) :
+  /// `borderless`, absent ou inconnu → noir.
+  static BorderColor borderColorOf(String? value) => switch (value) {
+    'white' => BorderColor.white,
+    'silver' => BorderColor.silver,
+    'gold' => BorderColor.gold,
+    _ => BorderColor.black,
+  };
+
   /// Layouts de jeton, même hors d'une extension de jetons (`Human // Wolf`
   /// est un `double_faced_token` promo).
   static const Set<String> _extraLayouts = {
@@ -131,10 +140,10 @@ abstract final class ScryfallCardMapper {
       backThumbnailUrl: backThumbnailOf(card),
       set: card['set'] as String?,
       number: card['collector_number'] as String?,
-      borderColor: BorderColor.fromScryfall(card['border_color'] as String?),
+      borderColor: borderColorOf(card['border_color'] as String?),
       kind: kindOf(card),
       parts: partsOf(card),
-      illustration: IllustrationBox.detect(card),
+      illustration: ScryfallIllustration.detect(card),
       lang: card['lang'] as String? ?? 'en',
       printedName: card['printed_name'] as String?,
       lowRes: card['image_status'] == 'lowres',

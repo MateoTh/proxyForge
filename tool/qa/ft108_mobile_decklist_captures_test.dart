@@ -81,7 +81,7 @@ final _collee = _base.copyWith(input: const PastedDecklist(_decklist));
 
 final _erreur = _collee.copyWith(
   phase: ForgePhase.failed,
-  failure: const ScryfallUnreachable(attempts: 3, timeoutSeconds: 30),
+  failure: const SourceUnreachable(attempts: 3, timeoutSeconds: 30),
 );
 
 final _bytes = <String, Uint8List>{};

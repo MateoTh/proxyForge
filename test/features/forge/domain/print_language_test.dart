@@ -7,9 +7,11 @@ import 'package:proxyforge/features/forge/domain/printing_catalog.dart';
 
 import '../../../support/fixtures.dart';
 
+import 'package:proxyforge/features/forge/data/magic/scryfall_printing.dart';
+
 List<Printing> fixture(String name) => [
   for (final c in scryfallFixture(name)['data'] as List)
-    Printing.fromJson((c as Map).cast<String, Object?>())!,
+    ScryfallPrinting.fromJson((c as Map).cast<String, Object?>())!,
 ];
 
 Printing printing(String set, String number, String lang, {bool low = false}) =>

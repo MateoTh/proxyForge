@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:proxyforge/features/forge/data/http_gatherer_scans.dart';
+import 'package:proxyforge/features/forge/data/magic/http_gatherer_scans.dart';
 import 'package:proxyforge/features/forge/domain/models/card_language.dart';
 import 'package:proxyforge/features/forge/domain/ports/scan_source.dart';
 

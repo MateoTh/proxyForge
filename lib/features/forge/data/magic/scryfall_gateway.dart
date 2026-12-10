@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-import '../models/card_identifier.dart';
+import '../../domain/models/card_identifier.dart';
 
 /// Réponse décodée de `/cards/collection`.
 class CollectionResponse extends Equatable {
@@ -16,7 +16,7 @@ class CollectionResponse extends Equatable {
 }
 
 /// Port : un appel `/cards/collection` (≤ 75 identifiants). Lève un
-/// `ScryfallError` en cas d'échec.
+/// `SourceError` en cas d'échec.
 abstract interface class ScryfallGateway {
   Future<CollectionResponse> collection(List<CardIdentifier> identifiers);
 }

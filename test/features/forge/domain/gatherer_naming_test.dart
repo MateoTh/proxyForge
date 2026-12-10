@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:proxyforge/features/forge/domain/gatherer_naming.dart';
+import 'package:proxyforge/features/forge/data/magic/gatherer_naming.dart';
 import 'package:proxyforge/features/forge/domain/models/card_language.dart';
 
 void main() {

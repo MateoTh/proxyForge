@@ -3,8 +3,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:proxyforge/features/forge/data/http_scryfall_gateway.dart';
-import 'package:proxyforge/features/forge/domain/models/scryfall_error.dart';
+import 'package:proxyforge/features/forge/data/magic/http_scryfall_gateway.dart';
+import 'package:proxyforge/features/forge/domain/models/source_error.dart';
 
 import '../../../support/ticker.dart';
 
@@ -95,7 +95,7 @@ void main() {
 
       expect(
         gateway(client).searchTokens('goblin'),
-        throwsA(const ScryfallRejected(status: 400, details: 'bad')),
+        throwsA(const SourceRejected(status: 400, details: 'bad')),
       );
     });
   });

@@ -1,4 +1,4 @@
-import 'models/card_face.dart';
+import '../../domain/models/card_face.dart';
 
 /// Étape 3 du pipeline : objet carte Scryfall (JSON décodé) → faces
 /// imprimables.

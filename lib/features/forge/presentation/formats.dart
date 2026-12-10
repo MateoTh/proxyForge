@@ -528,14 +528,14 @@ String revealLabel(TargetPlatform platform, {bool isWeb = false}) => isWeb
 const String webRevealLabel = 'Télécharger';
 
 String failureTitle(ForgeFailure failure) => switch (failure) {
-  ScryfallUnreachable() => 'Scryfall injoignable',
+  SourceUnreachable(:final source) => '$source injoignable',
   NoCardRecognized() => 'Aucune carte reconnue',
   OutputWriteFailed() => 'Écriture impossible',
 };
 
 String failureBody(ForgeFailure failure) => switch (failure) {
-  ScryfallUnreachable(:final attempts, :final timeoutSeconds) =>
-    'api.scryfall.com n’a pas répondu après $attempts tentatives '
+  SourceUnreachable(:final host, :final attempts, :final timeoutSeconds) =>
+    '$host n’a pas répondu après $attempts tentatives '
         '(délai $timeoutSeconds s). Vérifiez la connexion réseau, puis '
         'relancez.',
   NoCardRecognized(:final lineCount) =>

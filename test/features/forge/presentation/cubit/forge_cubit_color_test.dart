@@ -14,7 +14,7 @@ import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/related_part.dart';
 import 'package:proxyforge/features/forge/domain/models/render_sample.dart';
 import 'package:proxyforge/features/forge/domain/models/resolved_card.dart';
-import 'package:proxyforge/features/forge/domain/models/scryfall_error.dart';
+import 'package:proxyforge/features/forge/domain/models/source_error.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
 
@@ -180,9 +180,7 @@ void main() {
       build: () {
         when(
           () => h.resolver.resolve(any(), onProgress: any(named: 'onProgress')),
-        ).thenThrow(
-          const ScryfallNetworkError(attempts: 3, timeoutSeconds: 30),
-        );
+        ).thenThrow(const SourceNetworkError(attempts: 3, timeoutSeconds: 30));
         return h.build();
       },
       act: (c) async {

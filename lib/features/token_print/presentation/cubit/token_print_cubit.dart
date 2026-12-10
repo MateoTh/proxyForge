@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../forge/domain/models/scryfall_error.dart';
+import '../../../forge/domain/models/source_error.dart';
 import '../../domain/cat_printer_protocol.dart';
 import '../../domain/models/print_event.dart';
 import '../../domain/models/thermal_settings.dart';
@@ -76,7 +76,7 @@ class TokenPrintCubit extends Cubit<TokenPrintState> {
       emit(
         state.copyWith(searchStatus: TokenSearchStatus.done, results: results),
       );
-    } on ScryfallError {
+    } on SourceError {
       if (!_stillLoading(q)) return;
       emit(state.copyWith(searchStatus: TokenSearchStatus.failed));
     }

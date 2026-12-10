@@ -29,6 +29,8 @@ import '../../test/support/fixtures.dart';
 import '../../test/support/forge_fakes.dart';
 import '../../test/support/web_home_support.dart';
 
+import 'package:proxyforge/features/forge/data/magic/scryfall_printing.dart';
+
 class _MockCubit extends MockCubit<ForgeState> implements ForgeCubit {}
 
 const _size = Size(390, 844);
@@ -63,7 +65,7 @@ const _deck = [
 final _nadier = [
   for (final c
       in scryfallFixture('printings_nadiers_nightblade')['data'] as List)
-    Printing.fromJson((c as Map).cast<String, Object?>())!,
+    ScryfallPrinting.fromJson((c as Map).cast<String, Object?>())!,
 ];
 
 /// Vignette d'impression Scryfall → image locale de la maquette.

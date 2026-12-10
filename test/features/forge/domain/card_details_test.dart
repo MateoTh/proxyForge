@@ -1,12 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:proxyforge/features/forge/domain/face_extractor.dart';
+import 'package:proxyforge/features/forge/data/magic/face_extractor.dart';
 import 'package:proxyforge/features/forge/domain/models/card_details.dart';
 import 'package:proxyforge/features/forge/domain/models/card_face.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
-import 'package:proxyforge/features/forge/domain/models/printing.dart';
-import 'package:proxyforge/features/forge/domain/scryfall_card_mapper.dart';
+import 'package:proxyforge/features/forge/data/magic/scryfall_card_mapper.dart';
 
 import '../../../support/fixtures.dart';
+
+import 'package:proxyforge/features/forge/data/magic/scryfall_printing.dart';
 
 /// FT-084 AC-1 : image grande, noms et artistes de face, édition, année,
 /// cadre — lus sur l'objet Scryfall pour la carte résolue et l'impression.
@@ -92,7 +93,7 @@ void main() {
 
     test('the printing carries both png faces and the details', () {
       final json = scryfallFixture('modal_dfc');
-      final p = Printing.fromJson(json)!;
+      final p = ScryfallPrinting.fromJson(json)!;
       expect(p.faces.map((f) => f.imageUrl.toString()), [_png, _pngBack]);
       expect(p.faces.map((f) => f.side), [FaceSide.front, FaceSide.back]);
       expect(p.details, ScryfallCardMapper.detailsOf(json));
@@ -100,7 +101,7 @@ void main() {
 
     test('a reversible card has two faces without a root oracle id', () {
       final json = scryfallFixture('reversible_card');
-      final p = Printing.fromJson(json)!;
+      final p = ScryfallPrinting.fromJson(json)!;
       expect(p.faces, hasLength(2));
       final d = ScryfallCardMapper.detailsOf(json);
       expect(d.frameEffects, contains('inverted'));
@@ -116,7 +117,7 @@ void main() {
       final d = _details('split');
       expect(d.titleOf(FaceSide.front, fallback: '?'), 'Fire // Ice');
       expect(d.artistOf(FaceSide.front), 'David Martin & Franz Vohwinkel');
-      final p = Printing.fromJson(scryfallFixture('split'))!;
+      final p = ScryfallPrinting.fromJson(scryfallFixture('split'))!;
       expect(p.faces, hasLength(1));
     });
 
@@ -147,11 +148,11 @@ void main() {
       expect(d.artistOf(FaceSide.front), isNull);
       expect(d.releaseYear, isNull);
       expect(d.setName, isNull);
-      expect(Printing.fromJson(bare)!.details.releaseYear, isNull);
+      expect(ScryfallPrinting.fromJson(bare)!.details.releaseYear, isNull);
     });
 
     test('without png the large image falls back to large', () {
-      final p = Printing.fromJson(bare)!;
+      final p = ScryfallPrinting.fromJson(bare)!;
       expect(p.faces.single.imageUrl.toString(), 'https://c/large/tst-1.jpg');
     });
 
@@ -173,7 +174,7 @@ void main() {
 
   group('FT-084 AC-1 — Printing.sharpened garde les détails', () {
     test('sharpened keeps faces and details', () {
-      final p = Printing.fromJson(scryfallFixture('modal_dfc'))!;
+      final p = ScryfallPrinting.fromJson(scryfallFixture('modal_dfc'))!;
       final s = p.sharpened();
       expect(s.faces, p.faces);
       expect(s.details, p.details);

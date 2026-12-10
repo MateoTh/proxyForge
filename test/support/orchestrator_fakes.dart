@@ -15,7 +15,7 @@ import 'package:proxyforge/features/forge/domain/models/design.dart';
 import 'package:proxyforge/features/forge/domain/ports/card_resolver.dart';
 import 'package:proxyforge/features/forge/domain/ports/design_store.dart';
 import 'package:proxyforge/features/forge/domain/models/card_language.dart';
-import 'package:proxyforge/features/forge/domain/ports/localized_card_gateway.dart';
+import 'package:proxyforge/features/forge/data/magic/localized_card_gateway.dart';
 import 'package:proxyforge/features/forge/domain/ports/scan_source.dart';
 import 'package:proxyforge/features/forge/domain/ports/image_cache.dart';
 import 'package:proxyforge/features/forge/domain/ports/pdf_writer.dart';

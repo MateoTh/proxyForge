@@ -13,7 +13,7 @@ import 'package:proxyforge/features/forge/domain/models/print_plan.dart';
 import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/related_part.dart';
 import 'package:proxyforge/features/forge/domain/models/resolved_card.dart';
-import 'package:proxyforge/features/forge/domain/models/scryfall_error.dart';
+import 'package:proxyforge/features/forge/domain/models/source_error.dart';
 import 'package:proxyforge/features/forge/domain/models/upscale_job.dart';
 import 'package:proxyforge/features/forge/domain/models/engine_status.dart';
 import 'package:proxyforge/features/forge/domain/pipeline/forge_event.dart';
@@ -406,7 +406,7 @@ void main() {
     test('Scryfall network error', () async {
       final rig = Rig(
         resolver: FakeResolver(
-          error: const ScryfallNetworkError(attempts: 3, timeoutSeconds: 30),
+          error: const SourceNetworkError(attempts: 3, timeoutSeconds: 30),
         ),
       );
 
@@ -415,7 +415,7 @@ void main() {
       expect(
         events.last,
         const Failed(
-          failure: ScryfallUnreachable(attempts: 3, timeoutSeconds: 30),
+          failure: SourceUnreachable(attempts: 3, timeoutSeconds: 30),
         ),
       );
       expect(
@@ -428,7 +428,7 @@ void main() {
     test('Scryfall rejection shares the unreachable card', () async {
       final rig = Rig(
         resolver: FakeResolver(
-          error: const ScryfallRejected(status: 400, details: 'bad'),
+          error: const SourceRejected(status: 400, details: 'bad'),
         ),
       );
 
@@ -439,7 +439,7 @@ void main() {
         isA<Failed>().having(
           (e) => e.failure,
           'failure',
-          isA<ScryfallUnreachable>(),
+          isA<SourceUnreachable>(),
         ),
       );
     });
@@ -447,7 +447,7 @@ void main() {
     test('Download error', () async {
       final rig = Rig(
         cache: FakeCache(
-          error: const ScryfallNetworkError(attempts: 3, timeoutSeconds: 60),
+          error: const SourceNetworkError(attempts: 3, timeoutSeconds: 60),
         ),
       );
 
@@ -456,7 +456,7 @@ void main() {
       expect(
         events.last,
         const Failed(
-          failure: ScryfallUnreachable(attempts: 3, timeoutSeconds: 60),
+          failure: SourceUnreachable(attempts: 3, timeoutSeconds: 60),
         ),
       );
       expect(rig.runner.jobs, isEmpty);
@@ -928,7 +928,7 @@ void main() {
         final rig = Rig(
           resolver: FakeResolver(result: only(boltWithParts)),
           tokenResolver: FakeTokenResolver(
-            error: const ScryfallNetworkError(attempts: 3, timeoutSeconds: 30),
+            error: const SourceNetworkError(attempts: 3, timeoutSeconds: 30),
           ),
         );
 
@@ -937,7 +937,7 @@ void main() {
         expect(
           events.last,
           const Failed(
-            failure: ScryfallUnreachable(attempts: 3, timeoutSeconds: 30),
+            failure: SourceUnreachable(attempts: 3, timeoutSeconds: 30),
           ),
         );
         expect(events.whereType<DownloadProgress>(), isEmpty);

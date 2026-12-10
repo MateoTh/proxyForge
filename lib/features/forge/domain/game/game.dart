@@ -31,6 +31,7 @@ class Game {
   const Game({
     required this.id,
     required this.sourceName,
+    required this.sourceHost,
     required this.format,
     required this.parser,
     required this.resolver,
@@ -46,6 +47,10 @@ class Game {
 
   /// Nom de la source des cartes, tel qu'il s'affiche (« Scryfall »).
   final String sourceName;
+
+  /// Hôte interrogé, cité quand la source ne répond pas
+  /// (« api.scryfall.com »).
+  final String sourceHost;
   final CardFormat format;
   final DeckParser parser;
   final CardResolver resolver;

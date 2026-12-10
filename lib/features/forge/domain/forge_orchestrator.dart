@@ -12,11 +12,12 @@ import 'models/forge_failure.dart';
 import 'models/pdf_document.dart';
 import 'models/pdf_result.dart';
 import 'models/resolved_card.dart';
-import 'models/scryfall_error.dart';
+import 'models/source_error.dart';
 import 'models/upscale_job.dart';
 import 'models/engine_status.dart';
 import 'pipeline/forge_event.dart';
 import 'pipeline/forge_request.dart';
+import 'ports/card_localizer.dart';
 import 'ports/card_resolver.dart';
 import 'ports/design_store.dart';
 import 'ports/forge_pipeline.dart';
@@ -73,7 +74,7 @@ class ForgeOrchestrator implements ForgePipeline {
   final DesignStore? designs;
 
   /// Impressions localisées (FT-079) ; `null` : tout en anglais.
-  final LanguageLocalizer? localizer;
+  final CardLocalizer? localizer;
 
   /// Mélanges menés en parallèle (FT-069) ; le câblage suit les cœurs.
   final int blendConcurrency;
@@ -162,7 +163,7 @@ class _Run {
           ResolveProgress(uniqueCount: u, batchIndex: i, batchCount: n),
         ),
       );
-    } on ScryfallError catch (e) {
+    } on SourceError catch (e) {
       _emit(Failed(failure: _mapError(e)));
       return;
     }
@@ -182,7 +183,7 @@ class _Run {
             parts,
             excludeIdentities: {for (final c in resolved.values) ?c.identity},
           );
-        } on ScryfallError catch (e) {
+        } on SourceError catch (e) {
           if (_cancelled) return;
           _emit(Failed(failure: _mapError(e)));
           return;
@@ -255,7 +256,7 @@ class _Run {
           resolved,
           preferred: preferred,
         );
-      } on ScryfallError catch (e) {
+      } on SourceError catch (e) {
         if (_cancelled) return;
         _emit(Failed(failure: _mapError(e)));
         return;
@@ -350,7 +351,7 @@ class _Run {
         if (image.fromCache) hits++;
         path = image.path;
         raw[(key, face.side)] = path;
-      } on ScryfallError catch (e) {
+      } on SourceError catch (e) {
         _emit(Failed(failure: _mapError(e)));
         return;
       }
@@ -690,11 +691,11 @@ class _Run {
     return out;
   }
 
-  static ForgeFailure _mapError(ScryfallError e) => switch (e) {
-    ScryfallNetworkError(:final attempts, :final timeoutSeconds) =>
-      ScryfallUnreachable(attempts: attempts, timeoutSeconds: timeoutSeconds),
+  static ForgeFailure _mapError(SourceError e) => switch (e) {
+    SourceNetworkError(:final attempts, :final timeoutSeconds) =>
+      SourceUnreachable(attempts: attempts, timeoutSeconds: timeoutSeconds),
     // 4xx = corps malformé = bug : même carte d'erreur (dette FT-003).
-    ScryfallRejected() => const ScryfallUnreachable(
+    SourceRejected() => const SourceUnreachable(
       attempts: 1,
       timeoutSeconds: 30,
     ),

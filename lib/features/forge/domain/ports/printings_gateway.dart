@@ -2,7 +2,7 @@ import '../models/card_language.dart';
 import '../models/printing.dart';
 
 /// Port : toutes les impressions (toutes langues) d'une carte, par
-/// `oracle_id`. `[]` si Scryfall n'en connaît aucune. Lève un `ScryfallError`
+/// `oracle_id`. `[]` si Scryfall n'en connaît aucune. Lève un `SourceError`
 /// sinon.
 abstract interface class PrintingsGateway {
   /// [multilingual] : toutes les langues (défaut) ou l'anglais seul —

@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:http/http.dart' as http;
 
-import '../domain/models/scryfall_error.dart';
-import 'http_scryfall_gateway.dart' show HttpScryfallGateway;
+import '../domain/models/source_error.dart';
+import 'magic/http_scryfall_gateway.dart' show HttpScryfallGateway;
 import 'scryfall_throttle.dart';
 
 /// Téléchargement d'une image Scryfall (brief § 4), partagé par le cache
@@ -57,12 +57,12 @@ class ScryfallImageDownloader {
         await _throttle.pause(retryPause);
         continue;
       }
-      throw ScryfallRejected(status: status, details: null);
+      throw SourceRejected(status: status, details: null);
     }
     throw _networkError();
   }
 
-  static ScryfallNetworkError _networkError() => ScryfallNetworkError(
+  static SourceNetworkError _networkError() => SourceNetworkError(
     attempts: maxAttempts,
     timeoutSeconds: timeout.inSeconds,
   );

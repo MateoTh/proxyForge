@@ -9,20 +9,30 @@ sealed class ForgeFailure extends Equatable {
   bool get retryable;
 }
 
-class ScryfallUnreachable extends ForgeFailure {
-  const ScryfallUnreachable({
+/// La source des cartes du jeu ne répond pas (EN-006 : Scryfall pour Magic,
+/// valeurs par défaut).
+class SourceUnreachable extends ForgeFailure {
+  const SourceUnreachable({
     required this.attempts,
     required this.timeoutSeconds,
+    this.source = 'Scryfall',
+    this.host = 'api.scryfall.com',
   });
 
   final int attempts;
   final int timeoutSeconds;
 
+  /// Nom affiché de la source (« Scryfall »).
+  final String source;
+
+  /// Hôte interrogé (« api.scryfall.com »).
+  final String host;
+
   @override
   bool get retryable => true;
 
   @override
-  List<Object?> get props => [attempts, timeoutSeconds];
+  List<Object?> get props => [attempts, timeoutSeconds, source, host];
 }
 
 class NoCardRecognized extends ForgeFailure {
