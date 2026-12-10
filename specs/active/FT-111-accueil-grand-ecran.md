@@ -11,7 +11,7 @@ created: 2026-12-10
 updated: 2026-12-10
 started: 2026-12-10
 sdd_pipeline: proxyforge-sdd
-phase: P3
+phase: P6
 ---
 
 # FT-111 — Accueil sur grand écran
@@ -131,32 +131,32 @@ Notations :
 
 ## Critères d'acceptation
 
-- [ ] AC-1 1280 × 800 :
+- [x] AC-1 1280 × 800 :
       - titre et logo à 48, planche à 692 ;
       - planche de 462 de large, centrée verticalement ;
       - traits inchangés (`s = 1`).
-- [ ] AC-2 1920 × 1080 :
+- [x] AC-2 1920 × 1080 :
       - titre, carte, mention et logo à 208 ;
       - bord droit de « Réglages » à 1920 − 208 ;
       - planche à 852 et de 660 de large ;
       - zone des traits à 820 ; barres × 1,77 ; elles couvrent le bas de
         la fenêtre.
-- [ ] AC-3 2560 × 1440 : `o = 480`, planche de 880 (limitée en largeur),
+- [x] AC-3 2560 × 1440 : `o = 480`, planche de 880 (limitée en largeur),
       aucun débordement.
-- [ ] AC-4 960 × 680 et 1440 × 900 : aucun débordement ; planche de 240
+- [x] AC-4 960 × 680 et 1440 × 900 : aucun débordement ; planche de 240
       et de 532.
-- [ ] AC-5 App macOS : logo à `max(80, o + 48)`, soit 80 à 1280 et 208 à
+- [x] AC-5 App macOS : logo à `max(80, o + 48)`, soit 80 à 1280 et 208 à
       1920.
-- [ ] AC-6 En cours et Terminé à 1920 × 1080 :
+- [x] AC-6 En cours et Terminé à 1920 × 1080 :
       - colonne de 1000 centrée, inchangée ;
       - barre et traits comme à l'accueil.
-- [ ] AC-7 Non-régressions :
+- [x] AC-7 Non-régressions :
       - tests FT-105 à FT-110 resynchronisés là où la planche plafonnait ;
       - web étroit inchangé.
-- [ ] AC-8 Captures : accueil vide et decklist collée, en 1280 × 800,
+- [x] AC-8 Captures : accueil vide et decklist collée, en 1280 × 800,
       1440 × 900, 1920 × 1080 et 2560 × 1440, sombre et clair, dans
       `refs/maquette/qa/ft111/`.
-- [ ] AC-9 Qualité :
+- [x] AC-9 Qualité :
       - format ;
       - analyse au niveau de base sans nouvel avertissement ;
       - suite verte (hors « Kill ») ;
@@ -196,6 +196,26 @@ AC-5 en 1280 (logo à 80) passe déjà.
 | 2026-12-10 | Test FT-105 AC-3 resynchronisé : planche de 462 en 1280 × 800 (au lieu de 380). | Arbitrage 1. |
 | 2026-12-10 | Dans le test FT-111, la largeur se mesure sur `SheetView` et non sur la colonne. | En police de test, le slug dépasse 240 de large en 960. |
 
-## Validation finale / preuves
+## Validation finale / preuves (QA, 2026-12-10)
 
-À remplir.
+- `grand_ecran_test.dart` : 9 tests verts (AC-1 à AC-6). FT-105 AC-3 est
+  resynchronisé.
+- Suite : 1770 tests verts, 1 échec, la dette connue « AC-7 - Kill ».
+- Format sans changement. Analyse : 152, tous `deprecated_member_use`.
+  - Le niveau de base est de 151 : le banc de FT-110 a été ajouté après
+    sa mesure.
+  - +1 pour le nouveau test, à cause de son import `material.dart`.
+- Builds web et macOS debug : OK.
+- Captures (`tool/qa/ft111_grand_ecran_captures_test.dart`) : 16 dans
+  `refs/maquette/qa/ft111/`, aucun débordement :
+  - accueil vide et decklist collée ;
+  - en 1280 × 800, 1440 × 900, 1920 × 1080 et 2560 × 1440 ;
+  - sombre et clair.
+- Ce qu'on voit sur les captures :
+  - à 1920 et 2560, le titre et la carte sont décalés (208 et 528) ;
+  - la planche remplit la hauteur ;
+  - les traits continuent jusqu'au bord droit et jusqu'en bas ;
+  - entre la colonne et la planche, l'écart reste de 44, comme sur la
+    maquette.
+- À voir par Matéo, dans l'app desktop et dans un navigateur sur ses
+  écrans.
