@@ -135,7 +135,6 @@ const String downloadPdfsLabel = 'Télécharger les PDF';
 const String newDecklistLabel = 'Nouvelle decklist';
 const String warningsLabel = 'Avertissements';
 const String unrecognizedSectionTitle = 'Lignes non reconnues';
-const String notFoundSectionTitle = 'Introuvables sur Scryfall';
 const String sheetFillSectionTitle = 'Dernière feuille incomplète';
 
 /// « 8 pages A4 recto-verso · 71 cartes · 24 Mo » ; recto-verso partiel :
@@ -195,7 +194,9 @@ const String duplexRowLabel = 'Recto-verso';
 const String cutMarksRowLabel = 'Traits de coupe';
 const String backRowTitle = 'Dos de carte';
 const String outputDirRowLabel = 'Enregistrer les PDF dans';
-const String cacheRowLabel = 'Images Scryfall';
+
+/// FT-114 : le cache sert à tous les jeux.
+const String cacheRowLabel = 'Images des cartes';
 const String clearCacheLabel = 'Vider le cache';
 const String cacheUnknownLabel = 'Inconnu';
 const String mobileUpscaleLine =

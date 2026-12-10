@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 
+import '../game/game.dart';
 import '../models/forge_settings.dart';
 import '../models/engine_status.dart';
 
@@ -9,7 +10,12 @@ class ForgeRequest extends Equatable {
     required this.settings,
     required this.baseName,
     this.engine = const EngineDetecting(),
+    this.game,
   });
+
+  /// Jeu du run (FT-114, choisi à l'accueil) ; `null` : celui de
+  /// l'orchestrateur.
+  final Game? game;
 
   /// Texte brut de la decklist.
   final String text;
@@ -22,5 +28,5 @@ class ForgeRequest extends Equatable {
   final EngineStatus engine;
 
   @override
-  List<Object?> get props => [text, settings, baseName, engine];
+  List<Object?> get props => [text, settings, baseName, engine, game];
 }

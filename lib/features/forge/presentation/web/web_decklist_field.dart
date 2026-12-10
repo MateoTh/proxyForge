@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/forge_colors.dart';
 import '../theme/forge_text.dart';
-import 'web_formats.dart';
+import '../widgets/game_scope.dart';
 
 /// FT-089 : champ de la carte decklist web. Même synchronisation que
 /// `DecklistField` (le texte suit le Cubit sans perdre le curseur), sans
@@ -15,11 +15,12 @@ class WebDecklistField extends StatefulWidget {
     required this.height,
     required this.onChanged,
     this.focusNode,
-    this.hint = webDecklistPlaceholder,
+    this.hint,
     this.compact = false,
   });
 
-  final String hint;
+  /// `null` : l'aide du jeu courant (FT-114).
+  final String? hint;
 
   /// Téléphone : `caption`, pour que les lignes d'exemple tiennent.
   final bool compact;
@@ -80,7 +81,7 @@ class _WebDecklistFieldState extends State<WebDecklistField> {
         textAlignVertical: TextAlignVertical.top,
         style: mono(c.fg1),
         decoration: InputDecoration(
-          hintText: widget.hint,
+          hintText: widget.hint ?? GameScope.copyOf(context).placeholder,
           hintMaxLines: 4,
           hintStyle: mono(c.fg3),
           border: InputBorder.none,

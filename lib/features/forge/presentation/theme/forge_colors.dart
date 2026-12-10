@@ -1,3 +1,5 @@
+import '../../domain/game/game_id.dart';
+
 import 'package:flutter/material.dart';
 
 /// Tokens Forge (FT-091) : `refs/maquette/forge-1-charte.dc.html`, bloc
@@ -35,6 +37,27 @@ class ForgeColors extends ThemeExtension<ForgeColors> {
     required this.ink,
     required this.pln,
   });
+
+  /// L'orange du logo (FT-114) : il ne suit pas l'accent du jeu.
+  static const Color brand = Color(0xFFFF8C1A);
+
+  /// Les couleurs du thème [brightness] avec l'accent du jeu [game]
+  /// (FT-114, maquette `refs/multi-jeux/maquette` § 5). Magic garde
+  /// l'accent Forge ; les couleurs d'état et le texte sur l'accent ne
+  /// changent pas. Le fond teinté d'accent de Pokémon est dérivé (absent de
+  /// la maquette).
+  static ForgeColors forGame(Brightness brightness, GameId game) {
+    final dark = brightness == Brightness.dark;
+    final base = dark ? ForgeColors.dark : ForgeColors.light;
+    return switch (game) {
+      GameId.magic => base,
+      GameId.pokemon => base.copyWith(
+        pr: dark ? const Color(0xFF5AA9FF) : const Color(0xFF3B7BFF),
+        prt: dark ? const Color(0xFF5AA9FF) : const Color(0xFF1F55C8),
+        prbg: dark ? const Color(0xFF0F2238) : const Color(0xFFDDE7FF),
+      ),
+    };
+  }
 
   static const light = ForgeColors(
     bg: Color(0xFFE9E3D8),

@@ -23,6 +23,7 @@ import 'forge_segmented.dart';
 import 'forge_slider.dart';
 import 'skeleton.dart';
 import '../web/web_formats.dart';
+import 'game_scope.dart';
 
 /// Panneau droit 480 px (FT-032, recomposé FT-100 sur la maquette page 5,
 /// S1 à S5) : trois onglets — **Deck** (Impression, Dos de carte, Langue des
@@ -527,7 +528,10 @@ class _SettingsPanelState extends State<SettingsPanel> {
       ),
       _Divider(),
       _Title(webSettingsKeptTitle),
-      Text(webSettingsKept, style: ForgeText.ui(ForgeSize.body, color: c.fg3)),
+      Text(
+        webSettingsKeptFor(GameScope.copyOf(context)),
+        style: ForgeText.ui(ForgeSize.body, color: c.fg3),
+      ),
       _Divider(),
       _Title(webOnWebTitle),
       Text(webOnWebNote, style: ForgeText.ui(ForgeSize.body, color: c.fg3)),
@@ -1059,8 +1063,9 @@ class _BackRow extends StatelessWidget {
             label: p.label,
             selected: preset == p,
             onTap: () => onPreset(p),
+            // FT-114 : « Officiel » montre le dos du jeu courant.
             child: Image.asset(
-              p.assetPath,
+              p.assetFor(GameScope.gameOf(context)),
               fit: BoxFit.cover,
               errorBuilder: (_, _, _) => ColoredBox(color: c.sf2),
             ),

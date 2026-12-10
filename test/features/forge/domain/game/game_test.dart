@@ -78,4 +78,19 @@ void main() {
       expect(game.format, CardFormat.magic);
     });
   });
+
+  test(
+    'FT-114 AC-1 a game is built once: its session memo survives a switch',
+    () {
+      var built = 0;
+      final catalog = GameCatalog({
+        GameId.pokemon: () {
+          built++;
+          return fakeGame(resolver: FakeResolver());
+        },
+      });
+      expect(catalog.of(GameId.pokemon), same(catalog.of(GameId.pokemon)));
+      expect(built, 1);
+    },
+  );
 }

@@ -104,9 +104,12 @@ Pokémon (FT-112) est construit par `pokemonGame()`
 - cache `tcgdex` ;
 - fond perdu par `ImageEdgeSampler`.
 
-Le jeu de départ se choisit au lancement
-(`--dart-define=PROXYFORGE_GAME=pokemon`) jusqu'au sélecteur de l'accueil
-(FT-114).
+Le jeu courant (FT-114) est tenu par le Cubit :
+- `ForgeCubit.selectGame` change de jeu à chaud, à partir du `GameCatalog`
+  des racines ;
+- le catalogue construit chaque jeu une seule fois ;
+- le choix est enregistré dans `ForgeSettings.game` ;
+- le run reçoit le jeu courant par `ForgeRequest.game`.
 
 ## Impression de jetons, thermique BLE (EN-002, mobile)
 
@@ -455,7 +458,7 @@ Forge, huit pages) : la table de correspondance est dans
 | Jetons à l'Aperçu (`writeTokenSection`, `PreviewToken`, `PreviewState.tokens`, détection après les cartes, actions qui réécrivent la section, remplissage ; UI : `TokenSection` / `TokenTile` / `BackPickerPanel`, résumé « · N jetons ») | FT-022 — maquette `refs/jetons/` |
 | Jetons recto-verso (`CardRef`, `DeckEntry.back`, ligne paire `A (SET) n // B (SET) n`, `mergedCopies`, `pairTokens` auto + pins, `TokenDetector.creators`, dos d'une paire au PDF / ZIP / export, appariement automatique à Forger) | FT-023 — prompt `refs/proxyforge/PROMPT-CLAUDE-DESIGN-jetons-recto-verso.md` |
 | Réglages v2 (`SettingsPanel` 480, onglets `SettingsTab` Deck · Installation, `_Group` en capitales, `printNote` / `backNote`, ligne Dos de carte avec `BackPreset` et image personnalisée, `ForgeSegmented(equal)`) | FT-032 — maquette `refs/reglages-v2/` |
-| Dos de carte intégrés (`BackPreset`, `PrintSettings.backPreset`, port `BackImageStore` / `AssetBackImageStore` → `<cache>/backs/`, `chooseBackPreset` ; `assets/backs/*.jpg` 1490 × 2080) — UI à venir avec Réglages v2 | FT-030 — prompt `refs/proxyforge/PROMPT-CLAUDE-DESIGN-reglages-v2.md` |
+| Dos de carte intégrés (`BackPreset`, `PrintSettings.backPreset`, port `BackImageStore` / `AssetBackImageStore` → `<cache>/backs/`, `chooseBackPreset` ; `assets/backs/*.jpg` 1490 × 2080 ; FT-114 : `classic` = « Officiel », le dos du jeu courant via `assetFor(game)`, `pokemon.jpg` 745 × 1040 de Bulbagarden Archives, coins remplis du bleu du cadre, remplacé par le Cubit au changement de jeu) — UI à venir avec Réglages v2 | FT-030 — prompt `refs/proxyforge/PROMPT-CLAUDE-DESIGN-reglages-v2.md` |
 | Moteur d'upscale embarqué (`bundledEngine`, comptage sur pourcentage descendant, phase Xcode « Embed upscale engine », install CMake, `tool/fetch_engine.sh`) | FT-031 |
 | Binaire du moteur : `upscayl-bin` (AGPL, ncnn récent) au lieu du Real-ESRGAN MIT 2022 qui corrompait les images | FT-034 |
 | Retrait de la détection d'Upscayl (`EngineStatus`/`EngineDetector`/`EngineLocator`, suppression override/PATH/installations, `EngineIndicator`, champ `engine`) | FT-033 |

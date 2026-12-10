@@ -14,6 +14,8 @@ import '../../domain/models/design.dart';
 import '../../domain/color_correction.dart';
 import '../../domain/game/deck_parser.dart';
 import '../../domain/game/game.dart';
+import '../../domain/game/game_catalog.dart';
+import '../../domain/game/game_id.dart';
 import '../../domain/ports/card_localizer.dart';
 import '../../domain/models/related_part.dart';
 import '../../domain/decklist_rewriter.dart';
@@ -67,6 +69,7 @@ class ForgeCubit extends Cubit<ForgeState> {
     required this._decklistPicker,
     required this._pathPicker,
     required this._game,
+    this._games,
     required this._backImageStore,
     required this._pdfWriter,
     required this._imageCache,
@@ -112,10 +115,75 @@ class ForgeCubit extends Cubit<ForgeState> {
   }
 
   /// Le jeu forgé (EN-006) : résolveur, impressions, jetons, langues,
-  /// format. Le Cubit ne connaît que cette interface.
-  final Game _game;
+  /// format. Le Cubit ne connaît que cette interface. FT-114 : il change
+  /// avec le sélecteur de l'accueil ([selectGame]).
+  Game _game;
+
+  /// Les jeux du sélecteur (FT-114) ; `null` : le seul [_game].
+  final GameCatalog? _games;
 
   Game get game => _game;
+
+  /// Jeux proposés par le sélecteur, dans l'ordre de [GameId].
+  List<GameId> get games => _games?.available ?? [_game.id];
+
+  /// Le parseur de chaque jeu (FT-114 AC-7, liste d'un autre jeu).
+  Map<GameId, DeckParser> get parsers => {
+    for (final id in games)
+      id: id == _game.id ? _game.parser : _games!.of(id).parser,
+  };
+
+  /// Passe au jeu [id] s'il est au catalogue ; faux sinon.
+  bool _switchTo(GameId id) {
+    if (id == _game.id) return true;
+    final catalog = _games;
+    if (catalog == null || !catalog.available.contains(id)) return false;
+    _game = catalog.of(id);
+    _lastResolve = null;
+    return true;
+  }
+
+  /// Le sélecteur de l'accueil (FT-114), au Repos ou en Erreur seulement : le
+  /// texte collé est gardé, l'erreur refermée, le choix enregistré avec les
+  /// réglages.
+  void selectGame(GameId id) {
+    if (state.phase != ForgePhase.idle && state.phase != ForgePhase.failed) {
+      return;
+    }
+    if (id == _game.id || !_switchTo(id)) return;
+    emit(
+      state.copyWith(
+        phase: ForgePhase.idle,
+        failure: null,
+        preview: null,
+        settings: state.settings.copyWith(game: id),
+      ),
+    );
+    unawaited(_refreshOfficialBack());
+  }
+
+  /// FT-114 AC-9 : le dos « Officiel » choisi suit le jeu.
+  Future<void> _refreshOfficialBack() async {
+    if (state.settings.print.backPreset != BackPreset.classic) return;
+    final game = _game.id;
+    final String path;
+    try {
+      path = await _backImageStore.materialize(BackPreset.classic, game: game);
+    } on Object {
+      return;
+    }
+    if (isClosed ||
+        _game.id != game ||
+        state.settings.print.backPreset != BackPreset.classic) {
+      return;
+    }
+    _setPrint(state.settings.print.copyWith(backImagePath: path));
+  }
+
+  /// « Compris » de la bulle « Nouveau : Pokémon » (FT-114, une seule fois).
+  void dismissGameIntro() => emit(
+    state.copyWith(settings: state.settings.copyWith(gameIntroSeen: true)),
+  );
 
   CardResolver get _cardResolver => _game.resolver;
   PrintingsGateway get _printingsGateway => _game.printings;
@@ -214,6 +282,11 @@ class ForgeCubit extends Cubit<ForgeState> {
     final saved = await _loadSettings();
     if (isClosed) return;
     if (saved != null) emit(state.copyWith(settings: saved));
+    // FT-114 : le jeu enregistré, s'il est dans cette build ; sinon le jeu
+    // construit (Magic).
+    if (!_switchTo(state.settings.game)) {
+      emit(state.copyWith(settings: state.settings.copyWith(game: _game.id)));
+    }
     final engine = await _engineLocator.detect();
     final cache = await _cacheInspector.stats();
     if (isClosed) return;
@@ -240,7 +313,10 @@ class ForgeCubit extends Cubit<ForgeState> {
     // Un dos intégré est recopié : le cache a pu être vidé entre-temps.
     if (saved.print.backPreset case final preset?) {
       try {
-        final path = await _backImageStore.materialize(preset);
+        final game = _games?.available.contains(saved.game) ?? false
+            ? saved.game
+            : _game.id;
+        final path = await _backImageStore.materialize(preset, game: game);
         saved = saved.copyWith(
           print: saved.print.copyWith(backImagePath: path),
         );
@@ -364,6 +440,7 @@ class ForgeCubit extends Cubit<ForgeState> {
       settings: state.settings,
       baseName: state.input.baseName,
       engine: state.engine,
+      game: _game,
     );
     // FT-097 : la phrase « N artworks changés » de Terminé.
     final changed = state.preview?.modifiedCount ?? 0;
@@ -670,7 +747,7 @@ class ForgeCubit extends Cubit<ForgeState> {
   /// Dos intégré (FT-030) : l'asset est copié sur disque, le pipeline lit ce
   /// chemin comme une image personnalisée.
   Future<void> chooseBackPreset(BackPreset preset) async {
-    final path = await _backImageStore.materialize(preset);
+    final path = await _backImageStore.materialize(preset, game: _game.id);
     if (isClosed) return;
     _setPrint(
       state.settings.print.copyWith(backImagePath: path, backPreset: preset),
@@ -1204,7 +1281,8 @@ class ForgeCubit extends Cubit<ForgeState> {
       tokens: section.tokens,
       tokenPins: section.pins,
       tokenDuplex: parsed.hasTokenSection ? section.anyPair : true,
-      tokensLoading: true,
+      // FT-114 AC-8 : un jeu sans jetons (Pokémon) n'en charge pas.
+      tokensLoading: _game.hasTokens,
       warnings: state.preview!.warnings.copyWith(notFound: result.notFound),
       designs: library,
       crop: null,

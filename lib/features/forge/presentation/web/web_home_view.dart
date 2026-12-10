@@ -1,7 +1,6 @@
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter/material.dart';
 
-import '../../domain/decklist_parser.dart';
 import '../../domain/print_planner.dart';
 import '../cubit/forge_state.dart';
 import '../forge_keys.dart';
@@ -18,6 +17,10 @@ import 'web_mention.dart';
 import 'web_sheet.dart';
 import '../../domain/models/forge_settings.dart';
 import '../widgets/scale_segmented.dart';
+import '../widgets/game_title.dart';
+import '../widgets/game_scope.dart';
+import '../../domain/game/deck_detection.dart';
+import '../widgets/deck_game_notice.dart';
 
 /// Accueil ordinateur du web (FT-105, maquette page 7, W1 à W4 ; phase idle,
 /// ≥ 720 px), monté sous la barre : à gauche le titre, l'accroche, la carte
@@ -40,7 +43,7 @@ class WebHomeView extends StatelessWidget {
     this.firstPrintings,
     this.focusNode,
     this.onScale,
-    this.stepsLine = webStepsLine,
+    this.stepsLine,
     this.below,
     this.showPreview = true,
     this.showStatus = true,
@@ -53,8 +56,9 @@ class WebHomeView extends StatelessWidget {
   /// d'« Essayer avec un exemple ».
   final ValueChanged<Scale>? onScale;
 
-  /// Ligne d'étapes (desktop : `desktopStepsLine`).
-  final List<String> stepsLine;
+  /// Ligne d'étapes (desktop : `desktopStepsLineFor`) ; `null` : celle du
+  /// web pour le jeu courant (FT-114).
+  final List<String>? stepsLine;
 
   /// FT-107 : sous la carte, à la place de la ligne d'étapes (notice
   /// desktop, carte d'erreur).
@@ -75,8 +79,6 @@ class WebHomeView extends StatelessWidget {
   final Future<Map<String, Uri>> Function(Set<String> names)? firstPrintings;
 
   final FocusNode? focusNode;
-
-  static const _parser = DecklistParser();
 
   /// Largeur de la colonne gauche, hors marge (maquette : 600, marge de 48
   /// en plus, `box-sizing: content-box`).
@@ -100,9 +102,11 @@ class WebHomeView extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = state.input.text ?? '';
     final filled = state.hasDecklist;
-    final parsed = _parser.parse(text);
+    // FT-114 : la decklist se lit avec le parseur du jeu, l'exemple est le
+    // sien.
+    final parsed = GameScope.parserOf(context).parse(text);
     final recognized = parsed.entries.isNotEmpty;
-    final example = text == webExampleDecklist;
+    final example = text == GameScope.copyOf(context).exampleDecklist;
     final canGo = state.canForge && recognized;
     final print = state.settings.print;
 
@@ -154,7 +158,10 @@ class WebHomeView extends StatelessWidget {
               if (below case final below?)
                 below
               else if (!filled)
-                _StepsLine(steps: stepsLine),
+                _StepsLine(
+                  steps:
+                      stepsLine ?? webStepsLineFor(GameScope.copyOf(context)),
+                ),
             ],
           ),
         );
@@ -226,33 +233,14 @@ class WebHomeView extends StatelessWidget {
   }
 }
 
-/// Titre (W1) : `display` 84, interligne 0,92 ; la fin en `prt`.
+/// Titre (W1) : `display` 84, interligne 0,92 ; la fin en `prt`. FT-114 :
+/// trois lignes, le nom du jeu est le sélecteur.
 class _Title extends StatelessWidget {
   const _Title();
 
   @override
-  Widget build(BuildContext context) {
-    final c = ForgeColors.of(context);
-    return Semantics(
-      header: true,
-      child: Text.rich(
-        key: ForgeKeys.webTitle,
-        TextSpan(
-          style: ForgeText.display(
-            ForgeSize.webTitle,
-            color: c.fg1,
-          ).copyWith(height: .92),
-          children: [
-            const TextSpan(text: webHeroTitleLead),
-            TextSpan(
-              text: webHeroTitleAccent,
-              style: TextStyle(color: c.prt),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      const GameTitle(key: ForgeKeys.webTitle, size: ForgeSize.webTitle);
 }
 
 /// « 01 Collez votre decklist. 02 … » (W1), numéros en mono `fg3`.
@@ -511,7 +499,8 @@ class _DecklistCard extends StatelessWidget {
               label: webTryExampleLabel,
               icon: ForgeIcons.sparkles,
               horizontalPadding: 14,
-              onPressed: () => onText(webExampleDecklist),
+              onPressed: () =>
+                  onText(GameScope.copyOf(context).exampleDecklist),
             ),
           Row(
             mainAxisSize: MainAxisSize.min,
@@ -560,6 +549,9 @@ class _DecklistCard extends StatelessWidget {
               ),
               if (!showStatus)
                 const SizedBox.shrink()
+              else if (filled &&
+                  GameScope.maybeOf(context)?.detect(text) is! DeckFits?)
+                DeckGameNotice(text: text, onClear: () => onText(''))
               else if (example)
                 WebDecklistStatus(
                   key: ForgeKeys.webExampleStrip,

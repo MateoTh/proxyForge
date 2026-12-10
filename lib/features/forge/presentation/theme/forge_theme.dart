@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../domain/game/game_id.dart';
 import 'forge_colors.dart';
 import 'forge_radius.dart';
 import 'forge_shadow.dart';
@@ -13,10 +14,10 @@ const String forgeDisplayFamily = 'Big Shoulders Display';
 /// Thème Material entièrement explicite (FT-091) : pas de graine, dont les
 /// tons ne sont pas maîtrisés ; l'orange ne sort que pour le bouton rempli
 /// (action principale) et la progression.
-ThemeData forgeTheme(Brightness brightness) {
-  final c = brightness == Brightness.dark
-      ? ForgeColors.dark
-      : ForgeColors.light;
+///
+/// FT-114 : l'accent est celui du jeu [game].
+ThemeData forgeTheme(Brightness brightness, {GameId game = GameId.magic}) {
+  final c = ForgeColors.forGame(brightness, game);
   const square = RoundedRectangleBorder();
   final shadow = ForgeShadow.of(brightness);
   final scheme = ColorScheme(

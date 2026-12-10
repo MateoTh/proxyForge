@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:proxyforge/features/forge/domain/game/game_id.dart';
 import 'package:proxyforge/features/forge/domain/color_correction.dart';
 import 'package:proxyforge/features/forge/domain/models/card_language.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
@@ -138,6 +139,41 @@ void main() {
         }, initial: initial)!;
         expect(s.print.cutMarks, CutMarks.front, reason: former);
       }
+    });
+  });
+
+  group('FT-114 AC-2 game and intro bubble', () {
+    const initial = ForgeSettings(outputDir: '/out');
+
+    test('written by name', () {
+      final json = SettingsCodec.encode(
+        initial.copyWith(game: GameId.pokemon, gameIntroSeen: true),
+      );
+      expect(json['game'], 'pokemon');
+      expect(json['gameIntroSeen'], isTrue);
+    });
+
+    test('read back', () {
+      final json = SettingsCodec.encode(
+        initial.copyWith(game: GameId.pokemon, gameIntroSeen: true),
+      );
+      final back = SettingsCodec.decode(json, initial: initial)!;
+      expect(back.game, GameId.pokemon);
+      expect(back.gameIntroSeen, isTrue);
+    });
+
+    test('older settings: Magic, bubble not seen', () {
+      final json = SettingsCodec.encode(initial)
+        ..remove('game')
+        ..remove('gameIntroSeen');
+      final back = SettingsCodec.decode(json, initial: initial)!;
+      expect(back.game, GameId.magic);
+      expect(back.gameIntroSeen, isFalse);
+    });
+
+    test('an unknown game: Magic', () {
+      final json = SettingsCodec.encode(initial)..['game'] = 'lorcana';
+      expect(SettingsCodec.decode(json, initial: initial)!.game, GameId.magic);
     });
   });
 }

@@ -447,7 +447,7 @@ void main() {
       verify(() => cubit.setColorPreset(ColorPreset.vivid)).called(1);
     });
 
-    testWidgets('Images Scryfall opens « Vider le cache »', (tester) async {
+    testWidgets('Images des cartes opens « Vider le cache »', (tester) async {
       final cubit = await _pump(tester, _settingsState);
       when(cubit.clearCache).thenAnswer((_) async {});
       await tester.scrollUntilVisible(

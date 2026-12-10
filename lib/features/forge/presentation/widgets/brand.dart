@@ -16,7 +16,8 @@ class ProxyforgeMark extends StatelessWidget {
   /// Défaut : encre (`fg1`).
   final Color? ink;
 
-  /// Défaut : accent (`pr`), le seul orange du logo.
+  /// Défaut : l'orange du logo ([ForgeColors.brand]), quel que soit l'accent
+  /// du jeu (FT-114).
   final Color? accent;
 
   @override
@@ -25,14 +26,17 @@ class ProxyforgeMark extends StatelessWidget {
     return SizedBox.square(
       dimension: size,
       child: CustomPaint(
-        painter: _MarkPainter(ink: ink ?? c.fg1, accent: accent ?? c.pr),
+        painter: ProxyforgeMarkPainter(
+          ink: ink ?? c.fg1,
+          accent: accent ?? ForgeColors.brand,
+        ),
       ),
     );
   }
 }
 
-class _MarkPainter extends CustomPainter {
-  _MarkPainter({required this.ink, required this.accent});
+class ProxyforgeMarkPainter extends CustomPainter {
+  ProxyforgeMarkPainter({required this.ink, required this.accent});
 
   final Color ink;
   final Color accent;
@@ -64,6 +68,6 @@ class _MarkPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_MarkPainter old) =>
+  bool shouldRepaint(ProxyforgeMarkPainter old) =>
       old.ink != ink || old.accent != accent;
 }

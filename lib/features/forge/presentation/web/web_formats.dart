@@ -4,48 +4,52 @@ import '../../domain/models/print_settings.dart';
 import '../../domain/models/print_plan.dart';
 import '../../domain/print_planner.dart';
 import '../formats.dart' show cutLayoutLabel, formatBytes;
+import '../game_copy.dart';
+import '../../domain/game/game_id.dart';
 
 // FT-089, FT-105 : copie et fonctions pures des accueils web
 // (`refs/maquette/forge-7-web.dc.html`, W1 à W4 et W8).
 
-/// FT-105 : le titre en deux couleurs (la fin en orange, signature).
-const String webHeroTitleLead = 'Vos proxies Magic, ';
-const String webHeroTitleAccent = 'prêts à imprimer.';
+// FT-114 : le titre de l'accueil est dans `game_copy.dart` (trois lignes,
+// le nom du jeu au milieu).
 const String webDecklistTitle = 'Decklist';
 const String webTryExampleShortLabel = 'Essayer un exemple';
 
-/// FT-105 : la ligne d'étapes de l'accueil vide (W1).
-const List<String> webStepsLine = [
+const List<String> _steps = [
   '01',
   'Collez votre decklist.',
   '02',
   'Choisissez les artworks.',
   '03',
   'Imprimez et découpez.',
-  'Gratuit, rien à installer, seul Scryfall est contacté.',
 ];
 
-/// FT-107 : la ligne d'étapes de l'accueil desktop, qui s'installe.
-const List<String> desktopStepsLine = [
-  '01',
-  'Collez votre decklist.',
-  '02',
-  'Choisissez les artworks.',
-  '03',
-  'Imprimez et découpez.',
-  'Upscale ×2 à ×4 sur votre machine, seul Scryfall est contacté.',
+/// FT-105 : la ligne d'étapes de l'accueil vide (W1) ; FT-114 : la source
+/// du jeu [copy].
+List<String> webStepsLineFor(GameCopy copy) => [
+  ..._steps,
+  'Gratuit, rien à installer, ${copy.onlySource}',
 ];
+
+/// FT-107 : la ligne d'étapes de l'accueil desktop, qui s'installe ;
+/// FT-114 : la source du jeu [copy].
+List<String> desktopStepsLineFor(GameCopy copy) => [
+  ..._steps,
+  'Upscale ×2 à ×4 sur votre machine, ${copy.onlySource}',
+];
+
+/// Les lignes d'étapes de Magic.
+final List<String> webStepsLine = webStepsLineFor(GameCopy.magic);
+final List<String> desktopStepsLine = desktopStepsLineFor(GameCopy.magic);
 const String webHeroLine =
     'Collez votre decklist, récupérez un PDF prêt à imprimer et à découper.';
 const String webDropLead = 'ou déposez un ';
 const String webDropExt = '.txt';
 const String webChooseFileLabel = 'Choisir un fichier…';
-const String webDecklistPlaceholder =
-    '1 Kambal, Profiteering Mayor (OTJ) 211\n4 Lightning Bolt (2ED) 162\n…\n'
-    'Une carte par ligne : quantité, nom, (SET) et numéro.';
-const String webDecklistPlaceholderMobile =
-    '1 Kambal, Profiteering Mayor (OTJ) 211\n4 Lightning Bolt (2ED) 162\n…\n'
-    'Une carte par ligne.';
+
+/// Aide du champ en Magic ; FT-114 : `GameCopy.placeholder` du jeu courant.
+final String webDecklistPlaceholder = GameCopy.magic.placeholder;
+final String webDecklistPlaceholderMobile = GameCopy.magic.placeholderShort;
 const String webTryExampleLabel = 'Essayer avec un exemple';
 const String webExampleLoaded =
     'Exemple chargé — remplacez-le par votre decklist quand vous voulez.';
@@ -53,23 +57,13 @@ const String webExampleLoadedMobile =
     'Exemple chargé — remplacez-le quand vous voulez.';
 const String webClearLabel = 'Effacer';
 const String webNoCardRecognized = 'Aucune carte reconnue';
-const String webMentionLong =
-    'Proxies pour un usage personnel — jouer entre amis, tester un deck —, '
-    'pas pour la revente. Images et données : Scryfall. Magic: The Gathering '
-    "est une marque de Wizards of the Coast ; proxyforge n'y est pas affilié.";
-const String webMentionShort =
-    'Usage personnel, pas de revente. Images et données : Scryfall. Magic: '
-    'The Gathering est une marque de Wizards of the Coast ; proxyforge n\'y '
-    'est pas affilié.';
-const String webExampleDecklist =
-    '1 Kambal, Profiteering Mayor (OTJ) 211\n'
-    '1 Swords to Plowshares (WHO) 212\n'
-    '1 Invasion of Tolvada (MOM) 241\n'
-    '1 Skyclave Apparition (ZNR) 39\n'
-    '1 Sol Ring (C21) 263\n'
-    '1 Arcane Signet (C20) 237\n'
-    '11 Plains (OTJ) 272\n'
-    '8 Swamp (OTJ) 274';
+
+/// Mention légale de Magic ; FT-114 : `GameCopy.mention*` du jeu courant.
+final String webMentionLong = GameCopy.magic.mentionLong;
+final String webMentionShort = GameCopy.magic.mentionShort;
+
+/// L'exemple de Magic ; FT-114 : `GameCopy.exampleDecklist` du jeu courant.
+final String webExampleDecklist = GameCopy.magic.exampleDecklist;
 
 /// Une carte de la vitrine : nom affiché, URL fixe `normal` de
 /// `cards.scryfall.io` (relevée le 2026-12-09 ; le CDN d'images n'a pas de
@@ -124,6 +118,39 @@ final List<WebShowcaseCard> webShowcaseSheet = [
   _plains,
   _swamp,
 ];
+
+/// Image `low` d'une carte sur le CDN de TCGdex (relevée le 2026-12-10).
+WebShowcaseCard _tcgdex(String name, String path) => (
+  name: name,
+  image: Uri.parse('https://assets.tcgdex.net/en/sv/$path/low.png'),
+);
+
+final WebShowcaseCard _charizard = _tcgdex('Charizard ex', 'sv03/125');
+final WebShowcaseCard _pidgeot = _tcgdex('Pidgeot ex', 'sv03/164');
+final WebShowcaseCard _arven = _tcgdex('Arven', 'sv01/166');
+final WebShowcaseCard _rareCandy = _tcgdex('Rare Candy', 'sv01/191');
+
+/// SVE 2 n'a pas d'image chez TCGdex : la même énergie en OBF 230.
+final WebShowcaseCard _fire = _tcgdex('Basic Fire Energy', 'sv03/230');
+
+/// FT-114 AC-6 : la planche d'exemple de Pokémon, les cartes de son exemple.
+final List<WebShowcaseCard> pokemonShowcaseSheet = [
+  _charizard,
+  _charizard,
+  _pidgeot,
+  _arven,
+  _arven,
+  _rareCandy,
+  _rareCandy,
+  _fire,
+  _fire,
+];
+
+/// La planche d'exemple du jeu [game].
+List<WebShowcaseCard> showcaseFor(GameId game) => switch (game) {
+  GameId.magic => webShowcaseSheet,
+  GameId.pokemon => pokemonShowcaseSheet,
+};
 
 String _plural(int n, String one, String many) => n == 1 ? one : many;
 
@@ -216,9 +243,12 @@ String webCacheLine(int images, int bytes) =>
     '$images images · ${formatBytes(bytes)}';
 
 const String webSettingsKeptTitle = 'Réglages';
-const String webSettingsKept =
+final String webSettingsKept = webSettingsKeptFor(GameCopy.magic);
+
+/// FT-114 : [webSettingsKept] pour la source du jeu [copy].
+String webSettingsKeptFor(GameCopy copy) =>
     'Vos réglages et vos designs perso sont gardés dans ce navigateur. Rien '
-    'n’est envoyé ailleurs : seul Scryfall est contacté.';
+    'n’est envoyé ailleurs : ${copy.onlySource}';
 const String webOnWebTitle = 'Sur le web';
 const String webOnWebNote =
     'Pas d’upscale ni de dossier de sortie : les cartes sont imprimées en '

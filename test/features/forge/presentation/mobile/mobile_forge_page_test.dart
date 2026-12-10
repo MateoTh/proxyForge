@@ -192,7 +192,7 @@ void main() {
       await _pump(tester, _idle);
 
       expect(find.text('Massicot · A4'), findsNothing);
-      expect(find.text('Dos Classique'), findsNothing);
+      expect(find.text('Dos Officiel'), findsNothing);
       expect(find.text('Détection auto'), findsNothing);
     });
   });

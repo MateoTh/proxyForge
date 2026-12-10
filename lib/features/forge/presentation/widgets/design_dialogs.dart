@@ -20,6 +20,7 @@ import 'card_tile.dart' show ThumbnailImage;
 import 'forge_buttons.dart';
 import 'forge_chip.dart';
 import 'forge_segmented.dart';
+import 'game_scope.dart';
 
 /// Bouton « Mes designs » de l'Aperçu (maquette C) : icône + nombre mono,
 /// libellé en infobulle — la barre de résumé à sa gauche garde sa largeur
@@ -1295,7 +1296,14 @@ Future<void> deleteDesignDialog(
     context: context,
     builder: (dialog) => AlertDialog(
       title: Text(deleteDesignTitle(design.name)),
-      content: Text(deleteDesignBody(design, usage: usage, code: code)),
+      content: Text(
+        deleteDesignBody(
+          design,
+          usage: usage,
+          code: code,
+          copy: GameScope.copyOf(context),
+        ),
+      ),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(dialog).pop(false),

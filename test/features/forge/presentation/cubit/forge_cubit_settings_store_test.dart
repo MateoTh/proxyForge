@@ -8,6 +8,8 @@ import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
 
 import '../../../../support/forge_fakes.dart';
 
+import 'package:proxyforge/features/forge/domain/game/game_id.dart';
+
 void main() {
   late ForgeHarness h;
 
@@ -36,7 +38,9 @@ void main() {
         expect(s.model, 'realesrgan-x4plus-anime');
         expect(s.print.backPreset, BackPreset.classic);
         expect(s.print.backImagePath, '/cache/backs/classic.jpg');
-        verify(() => h.backs.materialize(BackPreset.classic)).called(1);
+        verify(
+          () => h.backs.materialize(BackPreset.classic, game: GameId.magic),
+        ).called(1);
       },
     );
 

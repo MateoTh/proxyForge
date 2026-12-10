@@ -5,6 +5,7 @@ import 'package:path/path.dart' as p;
 
 import '../domain/models/print_settings.dart';
 import '../domain/ports/back_image_store.dart';
+import '../domain/game/game_id.dart';
 
 /// Copie l'asset d'un dos intégré dans `<directory>/<id>.jpg` au premier
 /// appel (`.part` puis renommage) ; un fichier non vide existant est réutilisé
@@ -16,12 +17,15 @@ class AssetBackImageStore implements BackImageStore {
   final AssetBundle bundle;
 
   @override
-  Future<String> materialize(BackPreset preset) async {
-    final file = File(p.join(directory.path, preset.fileName));
+  Future<String> materialize(
+    BackPreset preset, {
+    GameId game = GameId.magic,
+  }) async {
+    final file = File(p.join(directory.path, preset.fileNameFor(game)));
     // Correction du 2026-09-10 : la copie faite au premier usage survivait
     // aux mises à jour de l'asset (le PDF gardait l'ancien dos rogné). Une
     // copie n'est réutilisée que si elle a la taille de l'asset courant.
-    final data = await bundle.load(preset.assetPath);
+    final data = await bundle.load(preset.assetFor(game));
     if (await file.exists() && await file.length() == data.lengthInBytes) {
       return file.path;
     }

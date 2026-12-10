@@ -22,7 +22,6 @@ import '../features/forge/data/magic/http_scryfall_gateway.dart';
 import '../features/forge/data/magic/magic_game.dart';
 import '../features/forge/data/pokemon/http_tcgdex_gateway.dart';
 import '../features/forge/data/pokemon/pokemon_game.dart';
-import 'start_game.dart';
 import '../features/forge/data/image_edge_sampler.dart';
 import '../features/forge/domain/game/game_catalog.dart';
 import '../features/forge/domain/game/game_id.dart';
@@ -64,7 +63,8 @@ Future<ForgeCubit> buildForgeCubit() async {
       edges: ImageEdgeSampler(read: (path) => File(path).readAsBytes()),
     ),
   });
-  final game = catalog.of(startGame());
+  // FT-114 : Magic au départ ; le jeu enregistré est repris au lancement.
+  final game = catalog.of(GameId.magic);
   final imageCache = DiskImageCache(
     directory: Directory(p.join(cacheRoot.path, 'scryfall')),
     client: client,
@@ -120,6 +120,7 @@ Future<ForgeCubit> buildForgeCubit() async {
     decklistPicker: const FilePickerDecklistPicker(),
     pathPicker: const FilePickerPathPicker(),
     game: game,
+    games: catalog,
     // FT-030 : dos intégrés copiés dans le cache au premier usage.
     designStore: designs,
     settingsStore: settingsStore,

@@ -19,6 +19,7 @@ import 'copied_toast.dart';
 import 'forge_buttons.dart';
 import 'sheet_view.dart';
 import '../web/web_formats.dart';
+import 'game_scope.dart';
 
 /// Une planche de Terminé : la page recto d'une feuille d'un des PDF.
 class DoneSheetRef {
@@ -580,7 +581,7 @@ class _WarningsPanel extends StatelessWidget {
         ),
       for (final card in w.notFound)
         _Row(
-          title: 'Introuvable sur Scryfall',
+          title: GameScope.copyOf(context).notFoundTitleOne,
           middle: notFoundLine(card),
           note: notFoundNote,
         ),

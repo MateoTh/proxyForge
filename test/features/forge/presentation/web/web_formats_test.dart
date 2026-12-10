@@ -123,10 +123,6 @@ void main() {
 
     test('Copy - Mentions and hero', () {
       expect(
-        webHeroTitleLead + webHeroTitleAccent,
-        'Vos proxies Magic, prêts à imprimer.',
-      );
-      expect(
         webMentionLong,
         'Proxies pour un usage personnel — jouer entre amis, tester un '
         'deck —, pas pour la revente. Images et données : Scryfall. '

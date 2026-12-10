@@ -1,4 +1,5 @@
 import 'color_correction.dart';
+import 'game/game_id.dart';
 import 'models/card_language.dart';
 import 'models/forge_settings.dart';
 import 'models/print_settings.dart';
@@ -18,6 +19,8 @@ abstract final class SettingsCodec {
     'skipUpscale': s.skipUpscale,
     'illustrationUpscale': s.illustrationUpscale,
     'preferredLanguage': s.preferredLanguage.code,
+    'game': s.game.name,
+    'gameIntroSeen': s.gameIntroSeen,
     'print': {
       'paper': s.print.paper.name,
       'bleed': s.print.bleed.name,
@@ -72,6 +75,13 @@ abstract final class SettingsCodec {
                 ) ??
                 CardLanguage.en
           : initial.preferredLanguage,
+      // FT-114 : absent (réglages d'avant) ou inconnu → Magic.
+      game: json.containsKey('game')
+          ? GameId.values.asNameMap()[json['game']] ?? GameId.magic
+          : initial.game,
+      gameIntroSeen: json['gameIntroSeen'] is bool
+          ? json['gameIntroSeen'] as bool
+          : initial.gameIntroSeen,
       print: PrintSettings(
         paper: pick(PaperSize.values, p['paper'], i.paper),
         bleed: pick(Bleed.values, p['bleed'], i.bleed),

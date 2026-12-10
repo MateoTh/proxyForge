@@ -75,7 +75,8 @@ void main() {
       );
       expect(chosen.copyWith().backPreset, BackPreset.proxy);
       expect(chosen.copyWith(backPreset: null).backPreset, isNull);
-      expect(BackPreset.classic.label, 'Classique');
+      // FT-114 AC-9 : « Classique » devient « Officiel », le dos du jeu.
+      expect(BackPreset.classic.label, 'Officiel');
       expect(BackPreset.classicPlain.label, 'Classique uni');
       expect(BackPreset.proxy.label, 'Proxy');
       expect(BackPreset.classic.assetPath, 'assets/backs/classic.jpg');

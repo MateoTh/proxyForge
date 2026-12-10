@@ -8,6 +8,7 @@ import '../../theme/forge_text.dart';
 import '../mobile_formats.dart';
 import '../mobile_keys.dart';
 import 'mobile_buttons.dart';
+import '../../widgets/game_scope.dart';
 
 /// Carte d'erreur bloquante mobile (maquette rangée 6) : `padding 16`, `gap
 /// 14`, bordure `er`, fond `erbg`, rayon 0 ; titre 15/700, corps 13.5 ;
@@ -60,7 +61,7 @@ class MobileErrorCard extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      failureBody(failure),
+                      failureBody(failure, copy: GameScope.copyOf(context)),
                       style: ForgeText.ui(13.5, color: c.fg3, height: 1.5),
                     ),
                   ],

@@ -21,6 +21,8 @@ import '../../../../support/forge_fakes.dart';
 import '../../../../support/images.dart';
 import '../../../../support/web_home_support.dart';
 
+import 'package:proxyforge/features/forge/presentation/game_copy.dart';
+
 /// FT-105 : accueils web recomposés (maquette page 7, W1 à W4 et W8).
 void main() {
   setUpAll(loadBundledFonts);
@@ -98,24 +100,19 @@ void main() {
     matching: find.text(text, findRichText: true),
   );
 
-  TextSpan titleSpan(WidgetTester tester, Key key) =>
-      tester.widget<Text>(find.byKey(key)).textSpan! as TextSpan;
-
-  bool hasSpan(InlineSpan span, bool Function(TextSpan) test) {
-    var found = span is TextSpan && test(span);
-    span.visitChildren((s) {
-      if (s is TextSpan && test(s)) found = true;
-      return !found;
-    });
-    return found;
-  }
+  /// FT-114 : le titre est en trois lignes, chacune son `Text`.
+  List<Text> titleTexts(WidgetTester tester, Key key) => tester
+      .widgetList<Text>(
+        find.descendant(of: find.byKey(key), matching: find.byType(Text)),
+      )
+      .toList();
 
   List<Uri> api(ThumbLog log) =>
       log.urls.where((u) => u.host == 'api.scryfall.com').toSet().toList();
 
   test('FT-105 — copy', () {
-    expect(webHeroTitleLead, 'Vos proxies Magic, ');
-    expect(webHeroTitleAccent, 'prêts à imprimer.');
+    expect(gameTitleLead, 'Vos proxies');
+    expect(gameTitleAccent, 'prêts à imprimer.');
     expect(webDecklistTitle, 'Decklist');
     expect(webTryExampleShortLabel, 'Essayer un exemple');
     expect(
@@ -188,19 +185,16 @@ void main() {
     testWidgets('AC-2 - Title, line, card, steps, mention', (tester) async {
       await pumpWide(tester);
 
-      final title = titleSpan(tester, ForgeKeys.webTitle);
-      expect(title.toPlainText(), 'Vos proxies Magic, prêts à imprimer.');
+      final title = titleTexts(tester, ForgeKeys.webTitle);
+      expect(title.map((t) => t.data), [
+        'Vos proxies',
+        'Magic',
+        ',',
+        'prêts à imprimer.',
+      ]);
+      expect(title.last.style?.color, ForgeColors.light.prt);
       expect(
-        hasSpan(
-          title,
-          (s) =>
-              s.text == webHeroTitleAccent &&
-              s.style?.color == ForgeColors.light.prt,
-        ),
-        isTrue,
-      );
-      expect(
-        hasSpan(title, (s) => s.style?.fontSize == ForgeSize.webTitle),
+        title.every((t) => t.style?.fontSize == ForgeSize.webTitle),
         isTrue,
       );
       expect(ForgeSize.webTitle, 84);
@@ -519,12 +513,9 @@ void main() {
     ) async {
       final phone = await pumpPhone(tester);
 
-      final title = titleSpan(tester, MobileKeys.webHeroTitle);
-      expect(title.toPlainText(), 'Vos proxies Magic, prêts à imprimer.');
-      expect(
-        hasSpan(title, (s) => s.style?.fontSize == ForgeSize.screen),
-        isTrue,
-      );
+      final title = titleTexts(tester, MobileKeys.webHeroTitle);
+      expect(title.map((t) => t.data).join(' '), contains('Magic'));
+      expect(title.every((t) => t.style?.fontSize == ForgeSize.screen), isTrue);
       expect(tester.getRect(find.byKey(MobileKeys.decklistField)).height, 118);
       expect(tester.getRect(find.byKey(MobileKeys.webChooseFile)).height, 44);
       expect(

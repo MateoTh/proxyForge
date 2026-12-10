@@ -28,6 +28,7 @@ import '../../../../support/fixtures.dart';
 import '../../../../support/forge_fakes.dart';
 
 import 'package:proxyforge/features/forge/data/magic/scryfall_printing.dart';
+import 'package:proxyforge/features/forge/domain/game/game_id.dart';
 
 const _deck = '1 Sol Ring (C21) 263';
 
@@ -1115,8 +1116,11 @@ void main() {
       verify: (c) {
         expect(c.state.settings.print.backImagePath, isNull);
         expect(c.state.settings.print.backPreset, isNull);
-        verify(() => h.backs.materialize(BackPreset.proxy)).called(1);
-        verify(() => h.backs.materialize(BackPreset.classic)).called(1);
+        verify(() => h.backs.materialize(BackPreset.proxy, game: GameId.magic))
+            .called(1);
+        verify(
+          () => h.backs.materialize(BackPreset.classic, game: GameId.magic),
+        ).called(1);
       },
     );
 

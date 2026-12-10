@@ -13,6 +13,10 @@ import '../theme/forge_text.dart';
 import '../widgets/card_tile.dart';
 import '../widgets/sheet_view.dart';
 import 'web_formats.dart';
+import '../../domain/game/deck_parser.dart';
+import '../../domain/game/game_id.dart';
+import '../game_copy.dart';
+import '../widgets/game_scope.dart';
 
 /// La planche de l'accueil web (FT-105, W1 à W4 et W8) : une vraie page du
 /// PDF dans le format de découpe en cours, slug au-dessus. Vide ou avec
@@ -72,7 +76,11 @@ class WebSheet extends StatefulWidget {
 typedef _Cell = ({String name, Uri? image, bool paced});
 
 class _WebSheetState extends State<WebSheet> {
-  static const _parser = DecklistParser();
+  /// FT-114 : le jeu, son parseur, son exemple et sa vitrine, lus dans
+  /// [GameScope] ; un changement de jeu repart de zéro.
+  GameId? _game;
+  DeckParser _parser = const DecklistParser();
+  String _example = webExampleDecklist;
 
   late String _shown = widget.text;
   List<DeckEntry> _entries = const [];
@@ -94,8 +102,17 @@ class _WebSheetState extends State<WebSheet> {
   ).perPage;
 
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final scope = GameScope.maybeOf(context);
+    final game = scope?.game ?? GameId.magic;
+    if (game == _game) return;
+    _game = game;
+    _parser = scope?.parser ?? const DecklistParser();
+    _example = gameCopy(game).exampleDecklist;
+    _byName.clear();
+    _asked.clear();
+    _broken.clear();
     _apply();
   }
 
@@ -123,16 +140,17 @@ class _WebSheetState extends State<WebSheet> {
   void _apply() {
     final n = _perPage;
     final text = _shown.trim();
-    final entries = text.isEmpty || _shown == webExampleDecklist
+    final entries = text.isEmpty || _shown == _example
         ? const <DeckEntry>[]
         : _parser.parse(_shown).entries;
     _entries = entries;
     if (entries.isEmpty) {
+      final showcase = showcaseFor(_game ?? GameId.magic);
       _cells = [
         for (var i = 0; i < n; i++)
           (
-            name: webShowcaseSheet[i % webShowcaseSheet.length].name,
-            image: webShowcaseSheet[i % webShowcaseSheet.length].image,
+            name: showcase[i % showcase.length].name,
+            image: showcase[i % showcase.length].image,
             paced: false,
           ),
       ];
@@ -161,7 +179,9 @@ class _WebSheetState extends State<WebSheet> {
   ].take(_perPage).toList();
 
   _Cell _cellFor(DeckEntry e) {
-    final url = webEntryImageUrl(e);
+    // Les URL par extension et numéro sont celles de Scryfall (Magic) ;
+    // ailleurs, la première impression du nom.
+    final url = _game == GameId.magic ? webEntryImageUrl(e) : null;
     if (url != null && !_broken.contains(url)) {
       return (name: e.name, image: url, paced: true);
     }

@@ -37,6 +37,10 @@ import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
 
 import 'game_fakes.dart';
 
+import 'package:proxyforge/features/forge/domain/game/game.dart';
+import 'package:proxyforge/features/forge/domain/game/game_catalog.dart';
+import 'package:proxyforge/features/forge/domain/game/game_id.dart';
+
 import 'orchestrator_fakes.dart'
     show
         FakeDesignStore,
@@ -142,9 +146,10 @@ class ForgeHarness {
     registerFallbackValue(<DeckEntry>[]);
     registerFallbackValue(<RelatedPart>[]);
     registerFallbackValue(BackPreset.classic);
-    when(() => backs.materialize(any())).thenAnswer(
+    registerFallbackValue(GameId.magic);
+    when(() => backs.materialize(any(), game: any(named: 'game'))).thenAnswer(
       (i) async =>
-          '/cache/backs/${(i.positionalArguments.first as BackPreset).name == 'classicPlain' ? 'classic-plain' : (i.positionalArguments.first as BackPreset).name}.jpg',
+          '/cache/backs/${(i.positionalArguments.first as BackPreset).fileNameFor(i.namedArguments[#game] as GameId)}',
     );
     when(() => locator.detect()).thenAnswer((_) async => engine);
     when(
@@ -234,21 +239,27 @@ class ForgeHarness {
 
   /// [sharer] : `null` par défaut (desktop) ; passer `h.sharer` pour le
   /// câblage mobile (EN-001).
+  /// Magic sur les doublures du harnais.
+  late final Game magic = testGame(
+    resolver: resolver,
+    printings: printings,
+    tokenResolver: tokens,
+    localizer: LanguageLocalizer(
+      gateway: localized,
+      faces: const FaceExtractor(),
+      scans: scans,
+    ),
+  );
+
+  /// FT-114 : [games] — le catalogue du sélecteur ; `null` : Magic seul.
   ForgeCubit build({
     Sharer? sharer,
     IllustrationBlender? illustrationBlender,
     DateTime Function()? now,
+    GameCatalog? games,
   }) => ForgeCubit(
-    game: testGame(
-      resolver: resolver,
-      printings: printings,
-      tokenResolver: tokens,
-      localizer: LanguageLocalizer(
-        gateway: localized,
-        faces: const FaceExtractor(),
-        scans: scans,
-      ),
-    ),
+    game: magic,
+    games: games,
     now: now ?? DateTime.now,
     sharer: sharer,
     illustrationBlender: illustrationBlender,

@@ -85,6 +85,9 @@ class _Run {
 
   final ForgeOrchestrator o;
   final ForgeRequest request;
+
+  /// FT-114 : le jeu choisi à l'accueil, sinon celui de l'orchestrateur.
+  Game get game => request.game ?? o.game;
   late final StreamController<ForgeEvent> _controller;
 
   bool _cancelled = false;
@@ -96,7 +99,7 @@ class _Run {
 
   /// EN-006 : préfixée par l'espace de noms du jeu (rien pour Magic).
   CardKey _cacheKey(CardKey key, FaceSide side) =>
-      o.game.cacheKey(_cacheKeys[(key, side)] ?? key);
+      game.cacheKey(_cacheKeys[(key, side)] ?? key);
   Workspace? _workspace;
 
   Stream<ForgeEvent> get stream => _controller.stream;
@@ -122,7 +125,7 @@ class _Run {
 
   Future<void> _steps() async {
     // 1. Lecture de la decklist.
-    final parsed = o.game.parser.parse(request.text);
+    final parsed = game.parser.parse(request.text);
     if (parsed.entries.isEmpty) {
       _emit(
         Failed(
@@ -144,7 +147,7 @@ class _Run {
     // 2. Résolution.
     final ResolveResult result;
     try {
-      result = await o.game.resolver.resolve(
+      result = await game.resolver.resolve(
         parsed.entries,
         onProgress: (u, i, n) => _emit(
           ResolveProgress(uniqueCount: u, batchIndex: i, batchCount: n),
@@ -161,7 +164,7 @@ class _Run {
     final entries = List.of(parsed.entries);
     final resolved = Map.of(result.resolved);
     var tokenCount = 0;
-    final tokenSupport = o.game.tokens;
+    final tokenSupport = game.tokens;
     if (tokenSupport != null && !parsed.hasTokenSection) {
       final parts = tokenSupport.detector.detect(resolved.values);
       if (parts.isNotEmpty) {
@@ -229,7 +232,7 @@ class _Run {
     // anglais signalé.
     var languageFallbacks = const <LanguageFallback>[];
     var rebound = false;
-    final localizer = o.game.localizer;
+    final localizer = game.localizer;
     final preferred = request.settings.preferredLanguage;
     if (localizer != null &&
         wantedLocalizations(
@@ -359,7 +362,7 @@ class _Run {
 
     // FT-112 : la couleur du fond perdu lue sur l'image, quand la source ne
     // la donne pas (Pokémon). Une image illisible garde celle de la carte.
-    if (o.game.edgeSampler case final sampler?) {
+    if (game.edgeSampler case final sampler?) {
       for (final MapEntry(key: key, value: card) in resolved.entries.toList()) {
         final path = raw[(key, FaceSide.front)];
         if (path == null) continue;
@@ -386,7 +389,7 @@ class _Run {
     List<DeckEntry> entries,
     Map<CardKey, ResolvedCard> resolved,
   ) async {
-    final text = printedDecklist(entries, resolved, parser: o.game.parser);
+    final text = printedDecklist(entries, resolved, parser: game.parser);
     if (text.isEmpty) return true;
     final path = _join(
       request.settings.outputDir,
@@ -412,7 +415,7 @@ class _Run {
     Map<(CardKey, FaceSide), String> images,
   ) async {
     _emit(const PdfStarted());
-    final plan = PrintPlanner(format: o.game.format).plan(
+    final plan = PrintPlanner(format: game.format).plan(
       entries: entries,
       resolved: resolved,
       images: images,
@@ -698,15 +701,15 @@ class _Run {
       SourceUnreachable(
         attempts: attempts,
         timeoutSeconds: timeoutSeconds,
-        source: o.game.sourceName,
-        host: o.game.sourceHost,
+        source: game.sourceName,
+        host: game.sourceHost,
       ),
     // 4xx = corps malformé = bug : même carte d'erreur (dette FT-003).
     SourceRejected() => SourceUnreachable(
       attempts: 1,
       timeoutSeconds: 30,
-      source: o.game.sourceName,
-      host: o.game.sourceHost,
+      source: game.sourceName,
+      host: game.sourceHost,
     ),
   };
 

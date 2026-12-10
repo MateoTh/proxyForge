@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
 import '../theme/forge_text.dart';
-import 'web_formats.dart';
+import '../widgets/game_scope.dart';
 
 /// FT-089 : mention « usage personnel · Scryfall · Wizards ». FT-105 :
 /// longue (ordinateur), le texte seul en `caption` `fg3` ; courte
@@ -19,7 +19,10 @@ class WebMention extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
     final text = Text(
-      short ? webMentionShort : webMentionLong,
+      // FT-114 : la source et la marque du jeu courant.
+      short
+          ? GameScope.copyOf(context).mentionShort
+          : GameScope.copyOf(context).mentionLong,
       style: ForgeText.ui(
         ForgeSize.caption,
         color: c.fg3,

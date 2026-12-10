@@ -13,6 +13,7 @@ import 'card_tile.dart' show ThumbnailImage;
 import 'forge_buttons.dart';
 import '../web/web_formats.dart' show webRunNote;
 import 'card_format_scope.dart';
+import 'game_scope.dart';
 
 /// Le compteur géant : un nombre et son unité.
 typedef RunCounter = ({String value, String unit});
@@ -409,7 +410,7 @@ class RunStepRow extends StatelessWidget {
               // sur un téléphone).
               Expanded(
                 child: Text(
-                  stepTitle(step.step),
+                  stepTitle(step.step, copy: GameScope.copyOf(context)),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: ForgeText.ui(

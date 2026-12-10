@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../color_correction.dart';
+import '../game/game_id.dart';
 
 /// Papiers proposés (FT-010) ; dimensions **portrait** en mm. L'orientation
 /// est choisie par le planificateur, pas par l'utilisateur.
@@ -224,8 +225,12 @@ class PrintSettings extends Equatable {
 
 /// Dos de carte livrés avec l'app (FT-030) : images fournies par l'utilisateur
 /// le 2026-09-09, rognées au bord de la carte, 1490 × 2080, JPEG.
+///
+/// FT-114 AC-9 : [classic] est le dos « Officiel » du jeu courant ; celui de
+/// Pokémon est `assets/backs/pokemon.jpg` (745 × 1040, Bulbagarden
+/// Archives, coins remplis du bleu du cadre).
 enum BackPreset {
-  classic('Classique', 'assets/backs/classic.jpg'),
+  classic('Officiel', 'assets/backs/classic.jpg'),
   classicPlain('Classique uni', 'assets/backs/classic-plain.jpg'),
   proxy('Proxy', 'assets/backs/proxy.jpg');
 
@@ -236,4 +241,13 @@ enum BackPreset {
 
   /// Nom du fichier matérialisé dans le cache.
   String get fileName => assetPath.split('/').last;
+
+  /// L'asset de ce dos pour le jeu [game] (FT-114).
+  String assetFor(GameId game) => switch ((this, game)) {
+    (BackPreset.classic, GameId.pokemon) => 'assets/backs/pokemon.jpg',
+    _ => assetPath,
+  };
+
+  /// Nom du fichier matérialisé pour le jeu [game].
+  String fileNameFor(GameId game) => assetFor(game).split('/').last;
 }
