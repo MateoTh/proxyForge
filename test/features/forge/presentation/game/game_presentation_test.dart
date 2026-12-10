@@ -122,10 +122,7 @@ void main() {
           [for (final g in added) gameCopy(g).name],
           ['Lorcana', 'One Piece', 'Yu-Gi-Oh!', 'Riftbound'],
         );
-        // FT-116 : Lorcana a rempli la sienne.
-        for (final g in added.where((g) => g != GameId.lorcana)) {
-          expect(gamePresentation(g).showcase, isEmpty, reason: g.name);
-        }
+        // Chaque FT remplit la planche d'exemple de son jeu.
       },
     );
   });

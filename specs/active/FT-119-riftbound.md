@@ -9,10 +9,10 @@ depends_on: [EN-007]
 evolves: "EN-007"
 created: 2026-12-10
 updated: 2026-12-10
-started:
+started: 2026-12-10
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P6
 ---
 
 # FT-119 : Riftbound
@@ -145,7 +145,7 @@ lien direct vers le CDN d'un site tiers, comme dreamborn.ink pour Lorcana.
 
 ## Critères d'acceptation
 
-- [ ] **AC-1 — Catalogue embarqué.**
+- [x] **AC-1 — Catalogue embarqué.**
   - `tool/riftbound/gen_catalog.dart` lit la galerie officielle et l'index
     DotGG, et écrit `assets/riftbound/catalog.json`. Par carte : identifiant
     officiel, extension, numéro, nom, sous-titre, tags, type, illustrateur,
@@ -162,7 +162,7 @@ lien direct vers le CDN d'un site tiers, comme dreamborn.ink pour Lorcana.
   - Un test lit le **vrai** asset : au moins 1400 cartes, couples extension
     + numéro uniques, toute impression normale hors jeton a une image DotGG,
     toutes les cartes des deux decks de fixture y sont.
-- [ ] **AC-2 — Lecture de l'export.** `RiftboundDecklistParser` lit le
+- [x] **AC-2 — Lecture de l'export.** `RiftboundDecklistParser` lit le
   « Text list » de Piltover Archive :
   - en-têtes ignorés, avec ou sans `:` et `(n)` ;
   - `N Nom`, `Nx Nom`, et `N Nom SET-NUM` (`OGN-202a`, `OGN-300s`,
@@ -180,7 +180,7 @@ lien direct vers le CDN d'un site tiers, comme dreamborn.ink pour Lorcana.
   deux exports réels du cadrage § 5, copiés tels quels.
   `riot_article.txt` (en-têtes `Main Deck` et `Rune Pool`, sans `:`) est
   **reconstruit** d'après l'article cité au cadrage.
-- [ ] **AC-3 — Signature.** `signatureCount` compte :
+- [x] **AC-3 — Signature.** `signatureCount` compte :
   - les en-têtes `Legend`, `Champion`, `Battlefields`, `Runes`, `Rune Pool` ;
   - les lignes `N <Fury|Calm|Mind|Body|Chaos|Order> Rune` ;
   - les lignes terminées par un code `SET-NUM`.
@@ -189,7 +189,7 @@ lien direct vers le CDN d'un site tiers, comme dreamborn.ink pour Lorcana.
   écrivent). Les deux exports Piltover collés en Magic ou en Pokémon
   proposent « Passer à Riftbound » ; une decklist Magic ou Pokémon collée en
   Riftbound propose le bon jeu ; une liste `N Nom` nue ne propose rien.
-- [ ] **AC-4 — Résolution par nom, sans réseau.**
+- [x] **AC-4 — Résolution par nom, sans réseau.**
   - Nom normalisé : casse, apostrophes typographiques, espaces ; `", "` et
     `" - "` équivalents.
   - Ordre de recherche : `Nom[, Sous-titre]` ; puis, pour `A, B`, la carte
@@ -207,7 +207,7 @@ lien direct vers le CDN d'un site tiers, comme dreamborn.ink pour Lorcana.
   `OGN-036` (et non `VEN-167`) ; `Kai'Sa, Survivor` → `OGN-039` ;
   `Volibear, Relentless Storm` → `OGN-249` ; `Fury Rune` → `OGN-007` ;
   `Lonely Poro` → `SFD-036`.
-- [ ] **AC-5 — Identité et autres impressions.**
+- [x] **AC-5 — Identité et autres impressions.**
   - `identity` vaut le nom et le sous-titre normalisés.
   - `printings(identity)` rend toutes les impressions de la carte, en
     mémoire : normale, alt-art, overnumbered, série spéciale, signée ; à
@@ -221,7 +221,7 @@ lien direct vers le CDN d'un site tiers, comme dreamborn.ink pour Lorcana.
   Preuve : `Volibear, Relentless Storm` propose `OGN-249`, `OGN-300` et
   `OGN-300s` ; `Kai'Sa, Survivor` propose `OGN-039`, `OGN-039a` et
   `VEN-SP1` ; jamais `Volibear, Furious` ni `Volibear, Imposing`.
-- [ ] **AC-6 — Images officielles, Battlefields tournés (desktop, mobile).**
+- [x] **AC-6 — Images officielles, Battlefields tournés (desktop, mobile).**
   - Image d'impression :
     `https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/<fichier>`,
     sans `accountingTag`.
@@ -232,7 +232,7 @@ lien direct vers le CDN d'un site tiers, comme dreamborn.ink pour Lorcana.
   - Vignette de l'Aperçu et de l'agrandissement : la même adresse avec
     `fm=webp`. Un Battlefield s'y voit tourné, comme il sera imprimé.
   - Clés de cache préfixées `riftbound_`.
-- [ ] **AC-7 — Jeu.** `riftboundGame()` déclare :
+- [x] **AC-7 — Jeu.** `riftboundGame()` déclare :
   - `GameId.riftbound`, format `CardFormat.riftbound` (63 × 88, coin
     2,5 mm : 30 px transparents sur 744) ;
   - parseur, résolveur et impressions sur le même catalogue ;
@@ -248,7 +248,7 @@ lien direct vers le CDN d'un site tiers, comme dreamborn.ink pour Lorcana.
 
   Les racines desktop et mobile l'inscrivent au `GameCatalog` : Riftbound
   apparaît au sélecteur, en texte, sans logo.
-- [ ] **AC-8 — Textes et mention légale.** `presentation/games/riftbound.dart` :
+- [x] **AC-8 — Textes et mention légale.** `presentation/games/riftbound.dart` :
   - source « Riot Games » ; aide : « Une carte par ligne : quantité et nom.
     L'export « Text list » de Piltover Archive se colle tel quel. » ; forme
     courte « Une carte par ligne. » ; ligne type `3 Vi, Destructive` ;
@@ -260,7 +260,7 @@ lien direct vers le CDN d'un site tiers, comme dreamborn.ink pour Lorcana.
     web : le nom « Riftbound » en texte seulement. Un test vérifie qu'aucun
     asset du dépôt ne porte « riftbound » ou « riot » dans son nom, hors
     `assets/riftbound/catalog.json`.
-- [ ] **AC-9 — Web (lot 2).**
+- [x] **AC-9 — Web (lot 2).**
   - Image d'impression et vignette :
     `https://static.dotgg.gg/riftbound/cards/<fichier DotGG>`.
   - Le WebP est converti en PNG avant d'entrer dans le cache web, comme le
@@ -270,7 +270,7 @@ lien direct vers le CDN d'un site tiers, comme dreamborn.ink pour Lorcana.
   - Pas d'en-tête User-Agent.
   - La racine web inscrit Riftbound. La planche d'exemple de l'accueil
     montre neuf cartes du deck d'exemple, images DotGG.
-- [ ] **AC-10 — Bout en bout.**
+- [x] **AC-10 — Bout en bout.**
   - Un test d'orchestrateur forge `piltover_volibear.txt` avec le catalogue
     de fixture et des images simulées : PDF au format 63 × 88, 56 cartes,
     les trois Battlefields en portrait.
@@ -475,6 +475,18 @@ Une seule QA de Matéo pour les deux lots, comme FT-114.
 
 | Date | Décision | Impacts |
 |------|----------|---------|
+| 2026-12-10 | **P5 — implémenté en deux lots** (tests rouges commités seuls avant le code). Catalogue généré le 2026-12-10 : 1408 cartes, 6 extensions, 1403 images DotGG. | AC-1 à AC-10 |
+| 2026-12-10 | **Écart — cartes de signature.** L'export Piltover écrit `3 Stormbringer` ; la galerie dit `name: "Stormbringer"`, `subtitle: "Volibear"` (16 cartes de signature portent leur champion en sous-titre). La recherche en deux temps de l'AC-4 ne la trouvait pas : le deck Volibear ne se résolvait pas en entier. Troisième temps ajouté : un nom seul désigne la carte à sous-titre quand un seul sous-titre porte ce nom (`Volibear` seul reste introuvable : deux cartes). Nom affiché d'une carte de signature : sans sous-titre, comme Piltover Archive et DotGG. | AC-4 |
+| 2026-12-10 | **Écart — exclusion des stores** (décision de Matéo). `--dart-define=PROXYFORGE_STORE=true` : la racine **mobile** n'inscrit pas Riftbound (`riftboundRegistration`, fonction pure testée dans les deux cas). Sans ce réglage, Riftbound est inscrit. Desktop et web ne lisent pas ce réglage. Commande documentée dans le README. | AC-7 |
+| 2026-12-10 | **Écart — deux champs de plus au catalogue.** `supertype` par carte (`champion`, `signature`, `token`, `basic`) : il nomme le champion d'une Legend à plusieurs tags (le tag qui est aussi une unité de champion : `Kennen` et non `Yordle`), reconnaît les cartes de signature et les jetons. `year` par extension : la vignette d'une impression et l'agrandissement affichent une année. **Rang et année sont saisis à la main dans le script** (`knownSets` : OGN et OGS 2025, SFD, UNL, VEN, RAD 2026) ; aucune des deux sources ne les donne, **années non vérifiées**. | AC-1, AC-5 |
+| 2026-12-10 | **Écart — ordre à l'Aperçu.** `printings()` rend l'ordre de l'AC-5 (normale, alt-art, overnumbered, série spéciale, signée). La bande de l'Aperçu (`PrintingCatalog`, partagé, non modifié) **inverse** ce qu'elle reçoit, comme pour Scryfall et TCGdex : après l'impression courante viennent la signée, la série spéciale, l'overnumbered puis l'alt-art. La ligne « dans cet ordre après la normale » du tableau des variantes n'est donc pas tenue à l'écran. Pour la tenir, il suffit de rendre l'ordre inverse dans `RiftboundSource.printings` : à décider par Matéo à l'essai. | AC-5 |
+| 2026-12-10 | **Écart — fumée sur une poignée d'images**, pas sur chaque image des deux decks (consigne de lancement) : six cartes par source (Legend, champion, carte courante, Battlefield demandé tourné, Battlefield de SFD déjà tourné, rune de RAD), plus une vignette `or=270&fm=webp`. Les deux decks sont résolus en entier sur le vrai asset, pour Riot et pour DotGG. | AC-10 |
+| 2026-12-10 | **Clés de cache.** Une ligne sans code garde la clé de son nom (`riftbound_name-Obelisk of Power`), comme Magic et Pokémon ; une ligne avec code, `riftbound_ogn-284`. | AC-6 |
+| 2026-12-10 | **`[fr]`** : lu et ignoré (la ligne n'a pas de langue) ; la decklist imprimée ne le réécrit pas. | AC-2 |
+| 2026-12-10 | **Types absents de la galerie** : 13 cartes de RAD n'ont pas de type (`Hush`, `Hunker Down`…). Le catalogue les garde sans type ; rien n'en dépend, sauf Legend, signature et jeton. | AC-1 |
+| 2026-12-10 | **Script** : options `--gallery <page.html> --dotgg <index.json> --out <fichier>` pour rejouer des copies locales sans requête. Les lignes DotGG hors du dossier `cards/` (cartes géantes `OGN-296/298`) sont ignorées. | AC-1 |
+| 2026-12-10 | **Fichiers partagés touchés**, par ajout : `lib/app/{composition_root,mobile_composition_root,web_composition_root}.dart` (un bloc d'inscription et ses imports), `pubspec.yaml` (l'asset), `README.md` (builds mobiles, régénération du catalogue), et une ligne du test du socle `test/features/forge/presentation/game/game_presentation_test.dart` (« la planche d'exemple attend la FT du jeu » laisse passer Riftbound). `AGENTS.md` § Limites **n'est pas complété** (fichier partagé avec les trois autres jeux) : à faire à la fusion. `data/web/web_image_cache.dart` n'est pas modifié : la conversion WebP → PNG est celle du socle. | — |
+| 2026-12-10 | **Non prouvé par test** : l'inscription dans les racines desktop et mobile (elles demandent `path_provider` ; la racine web, elle, est testée) ; le sens de la rotation `or=270` par rapport à DotGG (dimensions vérifiées par la fumée, pas l'image à l'œil) ; l'affichage réel des vignettes WebP et des Battlefields tournés dans l'app. À voir à l'essai de Matéo. | AC-6, AC-7 |
 | 2026-12-10 | Matéo valide la spec, ses propositions et ses hôtes. Riftbound est exclu des builds destinées à un store (réglage de build). Pas de dos « Officiel ». Les retouches de fichiers partagés (textes de source, conversion PNG du cache, format de carte dans la planche) sont faites par le socle EN-007 lot 2, pas par cette FT. | APPROVED |
 | 2026-12-10 | Spec rédigée d'après le cadrage et les arbitrages de Matéo (images officielles hors web, tiers sur le web, pas de `wsrv.nl`). Aucun écran : pas de maquette. | Cette spec |
 | 2026-12-10 | **Web : DotGG plutôt que Piltover Archive.** Piltover Archive n'a pas les runes normales de VEN et RAD (présentes dans tout deck récent), ni certaines signées, et sert des images agrandies ou réduites. DotGG couvre 1403 cartes sur 1408 à la taille d'origine, et publie un index de ses fichiers. Manquent cinq jetons. Les promos manquent partout : elles ne sont pas dans la galerie officielle. | AC-1, AC-9 |
@@ -491,10 +503,10 @@ Une seule QA de Matéo pour les deux lots, comme FT-114.
 
 ## Validation finale
 
-- [ ] `flutter analyze`
-- [ ] `flutter test`
-- [ ] `flutter build web`
-- [ ] Fumée `flutter test tool/smoke/ft119_riftbound_test.dart`, compte
+- [x] `flutter analyze`
+- [x] `flutter test`
+- [x] `flutter build web`
+- [x] Fumée `flutter test tool/smoke/ft119_riftbound_test.dart`, compte
   rendu collé dans `refs/multi-jeux/qa/ft119-fumee.txt`
 - [ ] Essai de Matéo : un deck Piltover Archive forgé sur macOS, puis sur le
   web
@@ -503,7 +515,7 @@ Une seule QA de Matéo pour les deux lots, comme FT-114.
 
 | Date | Verdict | Notes |
 |------|---------|-------|
-| | | |
+| 2026-12-10 | En attente de l'essai de Matéo | `flutter analyze` : 0 erreur, 0 avertissement (169 infos, comme avant la FT). `flutter test` : 2176 réussis, 1 échec connu et instable (`process_upscale_runner_test.dart` « AC-7 - Kill »). `flutter build web --release --no-web-resources-cdn` : compilé, `catalog.json` dans le bundle. Fumée : 13 images sur 13 (`refs/multi-jeux/qa/ft119-fumee.txt`), 0 introuvable. Le GO est à prononcer par Matéo après son essai sur macOS puis sur le web. |
 
 ## Hors scope
 

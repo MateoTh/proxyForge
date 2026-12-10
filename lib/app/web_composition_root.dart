@@ -8,6 +8,8 @@ import '../features/forge/data/pokemon/http_tcgdex_gateway.dart';
 import '../features/forge/data/pokemon/pokemon_game.dart';
 import '../features/forge/data/lorcana/dreamborn_gateway.dart';
 import '../features/forge/data/lorcana/lorcana_game.dart';
+import '../features/forge/data/riftbound/riftbound_game.dart';
+import '../features/forge/data/riftbound/riftbound_images.dart';
 import '../features/forge/data/image_edge_sampler.dart';
 import '../features/forge/domain/game/game_catalog.dart';
 import '../features/forge/domain/game/game_id.dart';
@@ -72,6 +74,13 @@ Future<WebRoot> buildWebForgeCubit({
     // FT-116 : Lorcana sur dreamborn.ink, données et images (seule source
     // qu'un navigateur peut charger).
     GameId.lorcana: () => lorcanaGame(gateway: DreambornGateway(client: net)),
+    // FT-119 : Riftbound, sur le catalogue embarqué ; images DotGG (le CDN de
+    // Riot n'a pas d'en-tête CORS).
+    GameId.riftbound: () => riftboundGame(
+      catalog: () => loadRiftboundCatalog(bundle ?? rootBundle),
+      images: RiftboundImages.dotgg,
+      edges: ImageEdgeSampler(read: (path) async => files.read(path)),
+    ),
   });
   // FT-114 : Magic au départ ; le jeu enregistré est repris au lancement.
   final game = catalog.of(GameId.magic);

@@ -112,4 +112,7 @@ Demander avant :
   — Lorcana (FT-116, accordé le 2026-12-10) : `lorcanajson.org` et
   `api.lorcana.ravensburger.com` sur desktop et mobile ; `dreamborn.ink` et
   `cdn.dreamborn.ink` sur le web
+  — Riftbound (FT-119, accordé le 2026-12-10) : `cmsassets.rgpub.io` sur
+  desktop et mobile, `static.dotgg.gg` sur le web ; `playriftbound.com` et
+  `api.dotgg.gg` pour le seul script `tool/riftbound/gen_catalog.dart`
 - pousser vers un remote

@@ -55,6 +55,18 @@ embarqué. **Non signé** (bêta) : SmartScreen affiche « Windows a protégé v
 ordinateur » → Informations complémentaires → Exécuter quand même (signature :
 Phase 3.2).
 
+Builds **mobiles** (iOS, Android) : `flutter build ipa` ou `flutter build apk`
+pour une app installée à la main. Pour une build **destinée à un store**
+(App Store, Google Play), ajouter `--dart-define=PROXYFORGE_STORE=true`
+(`flutter build ipa --dart-define=PROXYFORGE_STORE=true`,
+`flutter build appbundle --dart-define=PROXYFORGE_STORE=true`) : Riftbound n'y
+est pas inscrit (FT-119 — Riot n'autorise pas son contenu dans une app publiée
+sur un store sans licence écrite). Sans ce réglage, Riftbound est inscrit.
+
+Catalogue Riftbound embarqué (`assets/riftbound/catalog.json`, FT-119) : à
+régénérer à chaque extension par `dart run tool/riftbound/gen_catalog.dart`
+(une requête à la galerie officielle, une à l'index DotGG), puis `flutter test`.
+
 Version **web**, sans installation (EN-005) : la même interface desktop dans
 le navigateur, **sans upscale**, images Scryfall seulement (Gatherer refuse
 les navigateurs), sorties **téléchargées**, réglages et Mes designs gardés dans

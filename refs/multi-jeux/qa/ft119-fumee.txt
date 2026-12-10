@@ -1,0 +1,26 @@
+Catalogue embarqué : 1408 cartes, 6 extensions, 1403 images DotGG.
+piltover_volibear.txt (Riot) : 21 lignes, non reconnues : 0, résolues : 21, introuvables : []
+piltover_volibear.txt (DotGG) : 21 lignes, non reconnues : 0, résolues : 21, introuvables : []
+piltover_akali_sideboard.txt (Riot) : 33 lignes, non reconnues : 0, résolues : 32, introuvables : []
+piltover_akali_sideboard.txt (DotGG) : 33 lignes, non reconnues : 0, résolues : 32, introuvables : []
+Images officielles (cmsassets.rgpub.io) :
+  OK  OGN-249 Volibear, Relentless Storm (legend, catalogue 744 × 1039) : 200, PNG, 744 × 1039, 1277 Ko
+  OK  OGN-036 Vi, Destructive (unit, catalogue 744 × 1039) : 200, PNG, 744 × 1039, 835 Ko
+  OK  OGN-001 Blazing Scorcher (unit, catalogue 744 × 1039) : 200, PNG, 744 × 1039, 760 Ko
+  OK  OGN-284 Obelisk of Power (battlefield, catalogue 1038 × 744, ?or=270) : 200, PNG, 744 × 1038, 1087 Ko
+  OK  SFD-207 Emperor's Dais (battlefield, catalogue 744 × 1039) : 200, PNG, 744 × 1039, 911 Ko
+  OK  RAD-r04 Body Rune (rune, catalogue 744 × 1039) : 200, PNG, 744 × 1039, 202 Ko
+  OK  vignette OGN-284 (?or=270&fm=webp) : 200, WebP, 744 × 1038, 76 Ko, converti en PNG : true
+Images DotGG (static.dotgg.gg), en-tête Origin :
+  OK  OGN-249 OGN-249.webp : 200, WebP, 744 × 1039, 136 Ko, Access-Control-Allow-Origin: *, converti en PNG : true
+  OK  OGN-036 OGN-036.webp : 200, WebP, 744 × 1039, 77 Ko, Access-Control-Allow-Origin: *, converti en PNG : true
+  OK  OGN-001 OGN-001.webp : 200, WebP, 744 × 1039, 80 Ko, Access-Control-Allow-Origin: *, converti en PNG : true
+  OK  OGN-284 OGN-284.webp : 200, WebP, 744 × 1038, 88 Ko, Access-Control-Allow-Origin: *, converti en PNG : true
+  OK  SFD-207 SFD-207.webp : 200, WebP, 744 × 1039, 97 Ko, Access-Control-Allow-Origin: *, converti en PNG : true
+  OK  RAD-r04 RAD-R04.webp : 200, WebP, 744 × 1039, 81 Ko, Access-Control-Allow-Origin: *, converti en PNG : true
+Legend Volibear, impressions : [OGN-249, OGN-300, OGN-300s]
+Bord carte courante OGN-001 : black
+Bord champion OGN-036 : black
+Bord Battlefield OGN-284 (tourné) : black
+OGN-001 : 744 × 1039 px ; premier pixel opaque du bord haut à 30 px = 2.54 mm
+Échecs : 0 ; introuvables : 0

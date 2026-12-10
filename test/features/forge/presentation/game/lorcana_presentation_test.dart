@@ -157,7 +157,12 @@ void main() {
       );
       addTearDown(root.cubit.close);
       await root.cubit.start();
-      expect(root.cubit.games, [GameId.magic, GameId.pokemon, GameId.lorcana]);
+      // D'autres jeux suivent Lorcana (FT-117 à FT-119).
+      expect(root.cubit.games.take(3), [
+        GameId.magic,
+        GameId.pokemon,
+        GameId.lorcana,
+      ]);
       root.cubit.selectGame(GameId.lorcana);
       expect(root.cubit.game.id, GameId.lorcana);
       expect(root.cubit.game.sourceName, 'dreamborn.ink');

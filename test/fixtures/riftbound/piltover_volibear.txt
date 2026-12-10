@@ -1,0 +1,30 @@
+Legend:
+1 Volibear, Relentless Storm
+
+Champion:
+1 Volibear, Furious
+
+MainDeck:
+3 Blazing Scorcher
+3 Brazen Buccaneer
+3 Disintegrate
+3 Challenge
+3 Stormclaw Ursine
+3 Catalyst of Aeons
+3 Carnivorous Snapvine
+3 Deadbloom Predator
+3 Stormbringer
+2 Legion Rearguard
+3 Vi, Destructive
+3 Warwick, Hunter
+3 Miss Fortune, Captain
+1 Volibear, Imposing
+
+Battlefields:
+1 Obelisk of Power
+1 Sigil of the Storm
+1 Windswept Hillock
+
+Runes:
+8 Body Rune
+4 Fury Rune

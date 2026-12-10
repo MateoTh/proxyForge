@@ -45,6 +45,8 @@ flutter:
     - assets/fonts/OFL-Archivo.txt
     - assets/fonts/OFL-MartianMono.txt
     - assets/fonts/OFL-BigShoulders.txt
+    # FT-119 : catalogue Riftbound embarqué (tool/riftbound/gen_catalog.dart).
+    - assets/riftbound/catalog.json
 
   # FT-091 : identité Forge, polices OFL embarquées sur toutes les plateformes
   # (aucune police système ni Google Fonts : règle « Scryfall seul »).
