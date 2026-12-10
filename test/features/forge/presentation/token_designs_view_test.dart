@@ -18,9 +18,9 @@ import 'package:proxyforge/features/forge/presentation/forge_page.dart';
 import 'package:proxyforge/features/forge/presentation/formats.dart';
 import 'package:proxyforge/features/forge/presentation/mobile/mobile_forge_page.dart';
 import 'package:proxyforge/features/forge/presentation/mobile/mobile_keys.dart';
+import 'package:proxyforge/features/forge/presentation/theme/forge_colors.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_theme.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/design_tiles.dart';
-import 'package:proxyforge/features/forge/presentation/widgets/forge_chip.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/token_section.dart';
 
 import '../../../support/forge_fakes.dart';
@@ -210,18 +210,18 @@ void main() {
       await _scrollToTokens(tester);
       final tile = _tile(_perso);
       expect(tile, findsOneWidget);
-      final chips = tester.widgetList<ForgeChip>(
-        _in(tile, find.byType(ForgeChip)),
+      // La puce Perso sur l'image ; le nom du design à la place du code
+      // (une puce ne tient pas à côté du compteur).
+      final chip = find.byKey(
+        ForgeKeys.tokenPerso(ForgeKeys.tokenTile(_perso, null)),
       );
-      expect(
-        chips.any((c) => c.label == persoLabel && c.tone == ForgeChipTone.inv),
-        isTrue,
-      );
+      expect(_in(tile, chip), findsOneWidget);
+      expect(_in(chip, find.text(persoLabel)), findsOneWidget);
       expect(_in(tile, find.text('Or')), findsOneWidget);
       expect(_in(tile, find.text('TAFR 15')), findsNothing);
     });
 
-    testWidgets('A token with a missing image: warn chip, no thumbnail', (
+    testWidgets('A token with a missing image: code in wa, no thumbnail', (
       tester,
     ) async {
       await _pump(
@@ -234,46 +234,39 @@ void main() {
       );
       await _scrollToTokens(tester);
       final tile = _tile(_tafr);
-      final chips = tester.widgetList<ForgeChip>(
-        _in(tile, find.byType(ForgeChip)),
-      );
+      // Le code reste, en `wa` : « Garder TAFR 15 » le reprend.
+      final code = _in(tile, find.text('TAFR 15'));
+      expect(code, findsOneWidget);
       expect(
-        chips.any(
-          (c) => c.label == missingDesignTitle && c.tone == ForgeChipTone.warn,
-        ),
-        isTrue,
+        tester.widget<Text>(code).style?.color,
+        ForgeColors.of(tester.element(tile)).wa,
       );
       expect(_in(tile, find.byType(Image)), findsNothing);
     });
 
-    testWidgets('A pair writes Perso · name and Image manquante per face', (
-      tester,
-    ) async {
-      await _pump(
-        tester,
-        _state(
-          (p) => p.copyWith(
-            tokenDuplex: true,
-            tokens: [
-              _token(_tokenCard('tafr-15', 'Treasure').withDesign(_gold)),
-              _token(_tokenCard('tmkc-3', 'Soldier', missing: 'X')),
-            ],
-            tokenPins: {_perso: _tmkc},
+    testWidgets(
+      'A pair shows the design name and the missing code, one line each',
+      (tester) async {
+        await _pump(
+          tester,
+          _state(
+            (p) => p.copyWith(
+              tokenDuplex: true,
+              tokens: [
+                _token(_tokenCard('tafr-15', 'Treasure').withDesign(_gold)),
+                _token(_tokenCard('tmkc-3', 'Soldier', missing: 'X')),
+              ],
+              tokenPins: {_perso: _tmkc},
+            ),
           ),
-        ),
-      );
-      await _scrollToTokens(tester);
-      final tile = _tile(_perso, _tmkc);
-      expect(
-        _in(
-          tile,
-          find.text(
-            tokenPairCodes(zoomPersoPrinting('Or'), missingDesignTitle),
-          ),
-        ),
-        findsOneWidget,
-      );
-    });
+        );
+        await _scrollToTokens(tester);
+        final tile = _tile(_perso, _tmkc);
+        expect(_in(tile, find.text('Or')), findsOneWidget);
+        expect(_in(tile, find.text('TMKC 3')), findsOneWidget);
+        expect(_in(tile, find.text('TAFR 15')), findsNothing);
+      },
+    );
 
     testWidgets('A token tile accepts a dropped image (desktop)', (
       tester,

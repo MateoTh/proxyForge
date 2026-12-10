@@ -371,16 +371,33 @@ class _TokenTileState extends State<TokenTile> {
     final noteTop = top + (touch ? 66 : 48);
     final pair = w.back != null;
     // FT-025 : les codes restent recto / verso quand la carte est retournée.
-    // FT-113 : une face perso s'écrit « Perso · nom », une face dont l'image
-    // manque « Image manquante ».
-    String faceCode(PreviewCard f) => switch (f) {
-      PreviewCard(missingDesign: _?) => missingDesignTitle,
-      PreviewCard(design: final d?) => zoomPersoPrinting(d.name),
-      _ => cardCode(f.set, f.number),
-    };
     final codes = w.back == null
         ? cardCode(w.front.set, w.front.number)
-        : tokenPairCodes(faceCode(w.front), faceCode(w.back!));
+        : tokenPairCodes(
+            cardCode(w.front.set, w.front.number),
+            cardCode(w.back!.set, w.back!.number),
+          );
+    final codeStyle = ForgeText.mono(
+      ForgeSize.caption,
+      color: c.fg3,
+    ).copyWith(height: pair ? 1 : null);
+    // FT-113 : une face perso montre le nom de son design à la place du
+    // code (la puce Perso est sur l'image) ; une face dont l'image manque
+    // garde son code, en `wa`. Une ligne par face : un nom long s'ellipse
+    // sans replier la paire.
+    final faces = [w.front, ?w.back];
+    final dressed = faces.any(
+      (f) => f.design != null || f.missingDesign != null,
+    );
+    Widget faceLine(PreviewCard f) => Text(
+      f.design?.name ?? cardCode(f.set, f.number),
+      maxLines: 1,
+      softWrap: false,
+      overflow: TextOverflow.ellipsis,
+      style: f.missingDesign == null
+          ? codeStyle
+          : codeStyle.copyWith(color: c.wa),
+    );
 
     // Codes, nature et point modifiée (sans clic : les zones du compteur et
     // le lien passent).
@@ -388,43 +405,25 @@ class _TokenTileState extends State<TokenTile> {
       child: Row(
         spacing: 6,
         children: [
-          // FT-113 : une face seule prend les puces de la carte (M4, M5).
-          if (!pair && w.front.missingDesign != null)
-            const Flexible(
-              child: ForgeChip(
-                missingDesignTitle,
-                tone: ForgeChipTone.warn,
-                icon: ForgeIcons.alert,
-              ),
-            )
-          else if (!pair && w.front.design != null) ...[
-            const Flexible(
-              child: ForgeChip(persoLabel, tone: ForgeChipTone.inv),
-            ),
-            Flexible(
-              child: Text(
-                w.front.design!.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
-              ),
-            ),
-          ]
           // Paire : les deux codes l'un sous l'autre, lignes serrées, à côté
           // du compteur.
-          else
-            Flexible(
-              child: Text(
-                codes,
-                maxLines: pair ? 2 : 1,
-                softWrap: false,
-                overflow: TextOverflow.ellipsis,
-                style: ForgeText.mono(
-                  ForgeSize.caption,
-                  color: c.fg3,
-                ).copyWith(height: pair ? 1 : null),
-              ),
-            ),
+          Flexible(
+            child: dressed
+                ? Column(
+                    key: ForgeKeys.tokenCodes(tile),
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [for (final f in faces) faceLine(f)],
+                  )
+                : Text(
+                    codes,
+                    key: ForgeKeys.tokenCodes(tile),
+                    maxLines: pair ? 2 : 1,
+                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
+                    style: codeStyle,
+                  ),
+          ),
           ?(chip == null ? null : Flexible(child: ForgeChip(chip))),
           if (modified) const ModifiedDot(),
         ],
@@ -523,11 +522,23 @@ class _TokenTileState extends State<TokenTile> {
                             size: touch ? 44 : 32,
                           ),
                         ),
-                        if (w.front.dfc)
-                          const Positioned(
+                        // FT-113 (M4) : la face affichée porte un design.
+                        if (w.front.dfc || big.design != null)
+                          Positioned(
                             bottom: 6,
                             left: 6,
-                            child: DfcBadge(),
+                            child: Row(
+                              spacing: 4,
+                              children: [
+                                if (w.front.dfc) const DfcBadge(),
+                                if (big.design != null)
+                                  ForgeChip(
+                                    persoLabel,
+                                    key: ForgeKeys.tokenPerso(tile),
+                                    tone: ForgeChipTone.inv,
+                                  ),
+                              ],
+                            ),
                           ),
                       ],
                     ),
