@@ -70,13 +70,18 @@ void main() {
     await cubit.start();
     await tester.pump();
 
-    Color primary() => Theme.of(
-      tester.element(find.byType(ProxyforgeMark).first),
-    ).colorScheme.primary;
+    Color primary() =>
+        Theme.of(tester.element(find.byType(ProxyforgeMark).first))
+            .colorScheme
+            .primary;
     expect(primary(), ForgeColors.light.pr);
 
     cubit.selectGame(GameId.pokemon);
-    await tester.pump();
+    expect(cubit.game.id, GameId.pokemon);
+    // Le thème de MaterialApp s'anime (200 ms).
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
     expect(primary(), const Color(0xFF3B7BFF));
     expect(ForgeColors.brand, const Color(0xFFFF8C1A));
     final mark = tester.widget<CustomPaint>(

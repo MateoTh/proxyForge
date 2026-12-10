@@ -117,37 +117,43 @@ void main() {
 
   test('FT-114 AC-1 the run uses the game of the request', () async {
     final upscale = FakeUpscaleCache();
-    final events = await ForgeOrchestrator(
-      // Le jeu du constructeur ne répond pas : seul celui de la requête sert.
-      game: testGame(
-        resolver: FakeResolver(
-          error: const SourceNetworkError(attempts: 3, timeoutSeconds: 30),
-        ),
-      ),
-      cache: FakeCache(),
-      workspaces: FakeWorkspaceFactory(
-        FakeWorkspace(existing: {'/work/upscaled/fakedex_sv03-25.png'}),
-      ),
-      runner: FakeRunner(),
-      pdfWriter: FakePdfWriter(),
-      upscaleCache: upscale,
-      textWriter: FakeTextWriter(),
-    ).run(
-      ForgeRequest(
-        text: request.text,
-        settings: request.settings,
-        baseName: request.baseName,
-        engine: request.engine,
-        game: fakeGame(
-          resolver: FakeResolver(
-            result: ResolveResult(
-              resolved: {pikachu.key: pikachu},
-              notFound: const [],
-            ),
-          ),
-        ),
-      ),
-    ).toList();
+    final events =
+        await ForgeOrchestrator(
+              // Le jeu du constructeur ne répond pas : seul celui de la requête sert.
+              game: testGame(
+                resolver: FakeResolver(
+                  error: const SourceNetworkError(
+                    attempts: 3,
+                    timeoutSeconds: 30,
+                  ),
+                ),
+              ),
+              cache: FakeCache(),
+              workspaces: FakeWorkspaceFactory(
+                FakeWorkspace(existing: {'/work/upscaled/fakedex_sv03-25.png'}),
+              ),
+              runner: FakeRunner(),
+              pdfWriter: FakePdfWriter(),
+              upscaleCache: upscale,
+              textWriter: FakeTextWriter(),
+            )
+            .run(
+              ForgeRequest(
+                text: request.text,
+                settings: request.settings,
+                baseName: request.baseName,
+                engine: request.engine,
+                game: fakeGame(
+                  resolver: FakeResolver(
+                    result: ResolveResult(
+                      resolved: {pikachu.key: pikachu},
+                      notFound: const [],
+                    ),
+                  ),
+                ),
+              ),
+            )
+            .toList();
     expect(events.last, isA<PdfCompleted>());
     expect(upscale.lookups.single, endsWith('/fakedex_sv03-25.png'));
   });

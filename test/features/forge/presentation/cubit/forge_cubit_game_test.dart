@@ -33,17 +33,20 @@ void main() {
       expect(c.game.id, GameId.magic);
     });
 
-    test('switching changes the game, the settings and keeps the text', () async {
-      final c = h.build(games: games);
-      addTearDown(c.close);
-      await c.start();
-      c.pasteText('4 Lightning Bolt (2ED) 162');
-      c.selectGame(GameId.pokemon);
-      expect(c.game, same(pokemon));
-      expect(c.state.settings.game, GameId.pokemon);
-      expect(c.state.input.text, '4 Lightning Bolt (2ED) 162');
-      expect(c.state.phase, ForgePhase.idle);
-    });
+    test(
+      'switching changes the game, the settings and keeps the text',
+      () async {
+        final c = h.build(games: games);
+        addTearDown(c.close);
+        await c.start();
+        c.pasteText('4 Lightning Bolt (2ED) 162');
+        c.selectGame(GameId.pokemon);
+        expect(c.game, same(pokemon));
+        expect(c.state.settings.game, GameId.pokemon);
+        expect(c.state.input.text, '4 Lightning Bolt (2ED) 162');
+        expect(c.state.phase, ForgePhase.idle);
+      },
+    );
 
     test('switching closes an error', () async {
       final c = h.build(games: games);

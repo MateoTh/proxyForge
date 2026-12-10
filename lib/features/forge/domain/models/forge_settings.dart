@@ -1,4 +1,5 @@
 import '../game/game_id.dart';
+
 import 'package:equatable/equatable.dart';
 
 import 'card_language.dart';

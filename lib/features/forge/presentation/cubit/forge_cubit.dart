@@ -260,9 +260,7 @@ class ForgeCubit extends Cubit<ForgeState> {
     // FT-114 : le jeu enregistré, s'il est dans cette build ; sinon le jeu
     // construit (Magic).
     if (!_switchTo(state.settings.game)) {
-      emit(
-        state.copyWith(settings: state.settings.copyWith(game: _game.id)),
-      );
+      emit(state.copyWith(settings: state.settings.copyWith(game: _game.id)));
     }
     final engine = await _engineLocator.detect();
     final cache = await _cacheInspector.stats();
