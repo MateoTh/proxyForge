@@ -36,6 +36,8 @@ import 'package:proxyforge/features/forge/domain/ports/engine_locator.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
 
 import 'game_fakes.dart';
+import 'package:proxyforge/features/forge/domain/game/game.dart';
+import 'package:proxyforge/features/forge/domain/game/game_catalog.dart';
 
 import 'orchestrator_fakes.dart'
     show
@@ -234,21 +236,27 @@ class ForgeHarness {
 
   /// [sharer] : `null` par défaut (desktop) ; passer `h.sharer` pour le
   /// câblage mobile (EN-001).
+  /// Magic sur les doublures du harnais.
+  late final Game magic = testGame(
+    resolver: resolver,
+    printings: printings,
+    tokenResolver: tokens,
+    localizer: LanguageLocalizer(
+      gateway: localized,
+      faces: const FaceExtractor(),
+      scans: scans,
+    ),
+  );
+
+  /// FT-114 : [games] — le catalogue du sélecteur ; `null` : Magic seul.
   ForgeCubit build({
     Sharer? sharer,
     IllustrationBlender? illustrationBlender,
     DateTime Function()? now,
+    GameCatalog? games,
   }) => ForgeCubit(
-    game: testGame(
-      resolver: resolver,
-      printings: printings,
-      tokenResolver: tokens,
-      localizer: LanguageLocalizer(
-        gateway: localized,
-        faces: const FaceExtractor(),
-        scans: scans,
-      ),
-    ),
+    game: magic,
+    games: games,
     now: now ?? DateTime.now,
     sharer: sharer,
     illustrationBlender: illustrationBlender,
