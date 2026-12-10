@@ -166,6 +166,13 @@ class RunningView extends StatelessWidget {
   /// / 28 (la colonne de 1000 est posée par `ForgePage`).
   final bool isWeb;
 
+  /// FT-109 : temps restant de l'étape en cours (desktop seul).
+  String? _eta(StepProgress step) {
+    final eta = step.eta;
+    if (isWeb || eta == null || step.status != StepStatus.active) return null;
+    return remainingLabel(eta.remaining);
+  }
+
   /// Détail d'une étape ; sur le web, le téléchargement en cours se compte.
   String _detail(StepProgress step) {
     final run = state.run;
@@ -271,6 +278,7 @@ class RunningView extends StatelessWidget {
                     step: step,
                     detail: _detail(step),
                     number: isWeb ? i + 1 : null,
+                    eta: _eta(step),
                   ),
               ],
             ),
@@ -343,10 +351,14 @@ class RunStepRow extends StatelessWidget {
     required this.step,
     required this.detail,
     this.number,
+    this.eta,
   });
 
   final StepProgress step;
   final String detail;
+
+  /// FT-109 : temps restant, après le détail, jamais coupé.
+  final String? eta;
 
   /// Rang affiché ; `null` : celui de l'étape (mobile : sans l'upscale).
   final int? number;
@@ -415,6 +427,14 @@ class RunStepRow extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: ForgeText.mono(ForgeSize.caption, color: c.fg3),
                   ),
+                ),
+              if (eta case final eta?)
+                Text(
+                  detail.isEmpty ? eta : '· $eta',
+                  key: ForgeKeys.stepEta,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: ForgeText.mono(ForgeSize.caption, color: c.fg3),
                 ),
             ],
           ),

@@ -79,7 +79,40 @@ class ForgeCubit extends Cubit<ForgeState> {
     this._settingsStore,
     this._languageLocalizer,
     this._detector = const TokenDetector(),
+    this._now = DateTime.now,
   }) : super(ForgeState(settings: initialSettings));
+
+  /// Horloge du temps restant (FT-109), injectable pour les tests.
+  final DateTime Function() _now;
+
+  /// FT-109 : début de la phase estimée (premier événement d'upscale ou de
+  /// mélange) ; [_etaBlend] dit laquelle.
+  DateTime? _etaStart;
+  bool _etaBlend = false;
+
+  /// FT-109 : temps restant par moyenne cumulée depuis [_etaStart] ;
+  /// « Estimation… » tant que moins de 2 images sont faites et que 20 s ne
+  /// sont pas passées.
+  StepEta _eta({
+    required bool blend,
+    required int done,
+    required double work,
+    required int total,
+  }) {
+    final t = _now();
+    if (_etaStart == null || _etaBlend != blend) {
+      _etaStart = t;
+      _etaBlend = blend;
+    }
+    final elapsed = t.difference(_etaStart!);
+    if ((done < 2 && elapsed < const Duration(seconds: 20)) ||
+        work <= 0 ||
+        elapsed <= Duration.zero) {
+      return const StepEta();
+    }
+    final left = (total - work).clamp(0, total) * elapsed.inMicroseconds / work;
+    return StepEta(Duration(microseconds: left.round()));
+  }
 
   /// Impressions localisées (FT-079) ; `null` : l'Aperçu reste en anglais.
   final LanguageLocalizer? _languageLocalizer;
@@ -761,6 +794,8 @@ class ForgeCubit extends Cubit<ForgeState> {
         :final ready,
       ):
         _reused = reused;
+        _etaStart = null;
+        _etaBlend = false;
         final count = _imageTotal;
         emit(
           state.copyWith(
@@ -803,6 +838,12 @@ class ForgeCubit extends Cubit<ForgeState> {
                 total,
               ),
               fraction: fraction,
+              eta: _eta(
+                blend: false,
+                done: done,
+                work: done + fraction,
+                total: total,
+              ),
             ),
           ),
         );
@@ -844,6 +885,12 @@ class ForgeCubit extends Cubit<ForgeState> {
                       total: total,
                     ),
                     fraction: total == 0 ? 1 : done / total,
+                    eta: _eta(
+                      blend: true,
+                      done: done,
+                      work: done.toDouble(),
+                      total: total,
+                    ),
                   ),
           ),
         );
@@ -944,6 +991,7 @@ class ForgeCubit extends Cubit<ForgeState> {
     StepStatus status, {
     String? detail,
     double? fraction,
+    StepEta? eta,
   }) {
     return [
       for (final s in state.steps)
@@ -953,6 +1001,7 @@ class ForgeCubit extends Cubit<ForgeState> {
             status: status,
             detail: detail ?? s.detail,
             fraction: fraction,
+            eta: eta,
           )
         else
           s,

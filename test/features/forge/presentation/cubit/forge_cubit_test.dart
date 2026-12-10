@@ -231,6 +231,8 @@ void main() {
             status: StepStatus.active,
             detail: 'realesrgan-x4plus, ×2 · 17 / 185',
             fraction: 0.42,
+            // FT-109 : premier événement, l'estimation commence.
+            eta: StepEta(),
           ),
         );
       },

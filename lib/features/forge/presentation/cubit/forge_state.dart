@@ -174,12 +174,24 @@ class RunProgress extends Equatable {
   ];
 }
 
+/// FT-109 : temps restant de l'étape Upscale (desktop). [remaining] `null` :
+/// l'estimation n'est pas encore fiable (« Estimation… »).
+class StepEta extends Equatable {
+  const StepEta([this.remaining]);
+
+  final Duration? remaining;
+
+  @override
+  List<Object?> get props => [remaining];
+}
+
 class StepProgress extends Equatable {
   const StepProgress({
     required this.step,
     required this.status,
     this.detail = '',
     this.fraction,
+    this.eta,
   });
 
   final ForgeStep step;
@@ -191,21 +203,26 @@ class StepProgress extends Equatable {
   /// `null` = indéterminé.
   final double? fraction;
 
+  /// FT-109 : temps restant (étape Upscale en cours) ; `null` : rien.
+  final StepEta? eta;
+
   int get number => step.index + 1;
 
   StepProgress copyWith({
     StepStatus? status,
     String? detail,
     Object? fraction = _unset,
+    Object? eta = _unset,
   }) => StepProgress(
     step: step,
     status: status ?? this.status,
     detail: detail ?? this.detail,
     fraction: fraction == _unset ? this.fraction : fraction as double?,
+    eta: eta == _unset ? this.eta : eta as StepEta?,
   );
 
   @override
-  List<Object?> get props => [step, status, detail, fraction];
+  List<Object?> get props => [step, status, detail, fraction, eta];
 }
 
 class RunSummary extends Equatable {

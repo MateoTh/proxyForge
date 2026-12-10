@@ -48,6 +48,9 @@ abstract final class ForgeKeys {
   static const decklistNotice = Key('forge.repos.decklistNotice');
   static const engineNotice = Key('forge.repos.engineNotice');
   static const upscaleOffNotice = Key('forge.repos.upscaleOffNotice');
+
+  /// FT-109 : temps restant sur la ligne Upscale.
+  static const stepEta = Key('forge.running.stepEta');
   static const sheet = Key('forge.sheet');
   static const sheetLabel = Key('forge.sheet.label');
   static const sheetLegend = Key('forge.sheet.legend');

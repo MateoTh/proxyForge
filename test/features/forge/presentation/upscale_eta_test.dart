@@ -173,7 +173,8 @@ void main() {
         tester,
         running(StepStatus.active, eta: const StepEta(Duration(minutes: 12))),
       );
-      expect(find.text(detail), findsOneWidget);
+      // FT-096 : sur desktop, la ligne montre l'échelle (« ×2 »).
+      expect(find.text(Scale.x2.label), findsOneWidget);
       expect(etaText(tester), '· environ 12 min');
     });
 

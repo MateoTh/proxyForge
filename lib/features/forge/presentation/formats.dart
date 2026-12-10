@@ -55,6 +55,20 @@ String downloadDetail(int done, int total, int cacheHits) =>
 
 String upscaleDetail(String model, Scale scale) => '$model, ${scale.label}';
 
+/// FT-109 : temps restant pas encore fiable.
+const String estimatingLabel = 'Estimation…';
+
+/// FT-109 : « moins d'une minute », « environ 12 min », « environ 1 h 05 »
+/// (arrondi à la minute) ; `null` : « Estimation… ».
+String remainingLabel(Duration? remaining) {
+  if (remaining == null) return estimatingLabel;
+  if (remaining < const Duration(minutes: 1)) return "moins d'une minute";
+  final minutes = (remaining.inSeconds / 60).round();
+  if (minutes < 60) return 'environ $minutes min';
+  final m = (minutes % 60).toString().padLeft(2, '0');
+  return 'environ ${minutes ~/ 60} h $m';
+}
+
 /// « upscayl-standard-4x, ×2 · 17 / 185 » : la carte **en cours** (FT-014).
 String upscaleProgressDetail(String model, Scale scale, int done, int total) {
   final current = total == 0 ? 0 : (done + 1).clamp(0, total);

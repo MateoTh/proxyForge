@@ -174,7 +174,7 @@ bouge quand le moteur avance.
 
 ## Preuve du rouge (P3)
 
-`test/features/forge/presentation/upscale_eta_test.dart` (14 tests).
+`test/features/forge/presentation/upscale_eta_test.dart` (12 tests).
 `ForgeHarness.build` reçoit `now`. Le fichier ne compile pas avant le
 code. Manquent :
 - `StepEta` et `StepProgress.eta` ;
@@ -194,6 +194,8 @@ Couverture :
 
 | Date | Écart | Raison |
 |---|---|---|
+| 2026-12-10 | Sur desktop, la ligne de l'étape 04 affiche l'échelle (« ×2 », ou « ×2 · illustration 60 % ») et non « modèle, ×3 · 17 / 98 ». Le temps restant suit donc l'échelle : « ×2 · environ 12 min ». Le détail du cubit (modèle, compteur) ne change pas. | Règle 2 : l'écran En cours desktop de FT-096 remplace le détail par `upscaleRunDetail` ; la spec citait le détail du cubit. |
+| 2026-12-10 | Test FT-014 AC-3 resynchronisé : l'étape Upscale porte `eta: StepEta()` au premier `UpscaleProgress`. | `StepProgress` a un champ de plus. |
 
 ## Validation finale / preuves
 
