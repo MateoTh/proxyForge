@@ -98,8 +98,8 @@ côté de « Copier la decklist » ; « Choisir un fichier… » accepte `.txt` 
 ├── manifest.json
 ├── decklist.txt
 └── designs/
-    ├── <id>-front.png
-    └── <id>-back.png      (verso perso seulement)
+    ├── <n>-front.png
+    └── <n>-back.png       (verso perso seulement ; n = rang du design, 1, 2…)
 ```
 
 `manifest.json` (UTF-8) :
@@ -117,7 +117,7 @@ côté de « Copier la decklist » ; « Choisir un fichier… » accepte `.txt` 
       "name": "Sol Ring doré",
       "identity": "<oracle_id ou identité du jeu>",
       "cardName": "Sol Ring",
-      "front": "designs/3f2a9c1b7d4e-front.png",
+      "front": "designs/1-front.png",
       "back": null,
       "width": 744,
       "height": 1039
@@ -143,7 +143,7 @@ Règles de format :
 - `designs` : seulement les designs **utilisés** par la decklist (recto
   d'une ligne, dos d'une paire FT-113), chacun une fois. Images = les PNG
   cadrés de Mes designs, tels quels. Les chemins de fichiers du ZIP sont
-  générés par l'export (`designs/<id>-front.png`), jamais un nom choisi par
+  générés par l'export (`designs/<n>-front.png`, n = rang), jamais un nom choisi par
   l'utilisateur.
 - `app`, `createdAt` : informatifs, jamais utilisés pour décider.
 - Deck sans design perso : `designs: []`, ZIP = manifeste + decklist.
@@ -190,8 +190,8 @@ Les images acceptées sont **décodées puis réencodées en PNG** par l'app
    - sinon → **conflit** (dialogue E6).
 3. **Résoudre** chaque conflit (choix de Matéo) :
    - **Renommer** : nouveau nom non vide, sans crochets, libre dans Mes
-     designs et parmi les autres designs importés ; proposé « Nom (2) »,
-     « Nom (3) »… ; la decklist est réécrite (`[perso: ancien]` →
+     designs et parmi les autres designs importés ; proposé « Nom 2 »,
+     « Nom 3 »… (convention de `DesignLibrary.uniqueName`) ; la decklist est réécrite (`[perso: ancien]` →
      `[perso: nouveau]`, `rewriteDesignName` de `decklist_rewriter.dart`) ;
    - **Remplacer** : mon design garde son nom, prend l'identité, la carte et
      les images du ZIP ;
@@ -369,6 +369,9 @@ Feature: Export / import d'un deck en ZIP
 | Date | Décision abandonnée | Nouvelle décision | Impacts resynchronisés |
 |------|---------------------|-------------------|------------------------|
 | 2026-12-11 | Conflit de noms résolu automatiquement (recommandation) | Dialogue Renommer / Remplacer / Garder le mien (Matéo) | spec, prompt de maquette |
+| 2026-12-11 (P3) | Nom proposé « Nom (2) » | « Nom 2 », convention existante de `DesignLibrary.uniqueName` (précédent) | spec, prompt de maquette |
+| 2026-12-11 (P3) | Images nommées `designs/<id>-…` | `designs/<n>-…` (rang dans le manifeste) : l'id interne de Mes designs ne sort pas de la machine | spec, tests AC-1 |
+| 2026-12-11 (P3) | Garde FT-095 AC-7 : aucun « zip » dans `lib/`, pas d'`archive` dans `pubspec.yaml` | Garde resserrée (`test/features/forge/zip_removed_test.dart`) : « zip » et `package:archive/` permis seulement dans `domain/deck_archive/` et `data/deck_archive_codec.dart` ; la sortie ZIP d'images ne revient toujours pas. Conséquence directe de l'accord de Matéo pour `archive`. Les fichiers d'interface FT-121 (libellés « .zip », dépôt) devront être ajoutés à la liste au P5 de l'UI. | test FT-095, spec |
 
 ## Registre des dettes
 

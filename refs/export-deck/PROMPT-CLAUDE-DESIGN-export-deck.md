@@ -61,8 +61,8 @@ le deck tel que le client l'a construit, directement dans l'**Aperçu**.
 6. **Conflit de nom** : si « Mes designs » contient déjà un design du même nom
    **avec une image différente**, un **dialogue** demande quoi faire, design
    par design :
-   - **Renommer** le design importé (nom proposé « Nom (2) », modifiable ; la
-     decklist suit) ;
+   - **Renommer** le design importé (nom proposé « Nom 2 », comme ailleurs dans
+     l'app, modifiable ; la decklist suit) ;
    - **Remplacer** le mien par celui du client (attention : mes autres decks
      qui utilisent ce nom verront la nouvelle image) ;
    - **Garder le mien** (le deck utilisera mon design ; impossible si le mien

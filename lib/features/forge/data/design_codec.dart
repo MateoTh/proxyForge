@@ -44,6 +44,34 @@ abstract class DesignStoreCore implements DesignStore {
 
   Future<void> deleteFile(String path);
 
+  /// Écrit [bytes] dans [path] (FT-121).
+  Future<void> writeFile(String path, Uint8List bytes);
+
+  @override
+  Future<Uint8List> readImage(String path) => throw UnimplementedError();
+
+  @override
+  Future<Design> addPng({
+    required String name,
+    required String identity,
+    required String cardName,
+    required GameId game,
+    required Uint8List front,
+    required ImageSize size,
+    Uint8List? back,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<Design> replaceWithPng(
+    Design design, {
+    required String identity,
+    required String cardName,
+    required GameId game,
+    required Uint8List front,
+    required ImageSize size,
+    Uint8List? back,
+  }) => throw UnimplementedError();
+
   static String _randomId() {
     final r = Random.secure();
     return List.generate(12, (_) => r.nextInt(16).toRadixString(16)).join();

@@ -61,4 +61,8 @@ class FileDesignStore extends DesignStoreCore {
 
   @override
   Future<void> deleteFile(String path) => File(path).delete();
+
+  @override
+  Future<void> writeFile(String path, Uint8List bytes) =>
+      throw UnimplementedError();
 }

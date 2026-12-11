@@ -86,11 +86,21 @@ void main() {
   });
 
   group('FT-095 AC-7 — aucun résidu', () {
+    // FT-121 (2026-12-11, accord de Matéo pour `archive`) : le deck complet
+    // en ZIP (decklist + designs perso) est un autre besoin. Seuls ses
+    // fichiers peuvent parler de ZIP ; la sortie ZIP d'images ne revient pas.
+    bool isDeckArchive(String path) {
+      final f = path.replaceAll(r'\', '/');
+      return f.contains('/domain/deck_archive/') ||
+          f.endsWith('/data/deck_archive_codec.dart');
+    }
+
     test('AC-7 - aucun fichier Dart de lib ne contient « zip »', () {
       final hits = [
         for (final f in Directory('lib').listSync(recursive: true))
           if (f is File &&
               f.path.endsWith('.dart') &&
+              !isDeckArchive(f.path) &&
               (f.path.toLowerCase().contains('zip') ||
                   f.readAsStringSync().toLowerCase().contains('zip')))
             f.path,
@@ -98,9 +108,16 @@ void main() {
       expect(hits, isEmpty);
     });
 
-    test('AC-7 - pubspec.yaml ne dépend plus d\'archive', () {
-      final lines = File('pubspec.yaml').readAsLinesSync();
-      expect(lines.where((l) => l.trimLeft().startsWith('archive:')), isEmpty);
+    test('AC-7 - archive n\'est importé que par le deck en ZIP (FT-121)', () {
+      final hits = [
+        for (final f in Directory('lib').listSync(recursive: true))
+          if (f is File &&
+              f.path.endsWith('.dart') &&
+              !isDeckArchive(f.path) &&
+              f.readAsStringSync().contains('package:archive/'))
+            f.path,
+      ]..sort();
+      expect(hits, isEmpty);
     });
   });
 }
