@@ -12,16 +12,17 @@ updated: 2026-12-11
 started: 2026-12-11
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P5
+phase: P2
 ---
 
 # FT-121 : Exporter un deck complet en ZIP et le réimporter d'un geste
 
 > **Domaine figé (P2), validé par Matéo le 2026-12-11** (« Oui, valide
 > tout ») : format, lecture / écriture, validation, plan d'import. La partie
-> écran (AC-8) attend la maquette Claude Design (prompt :
-> `refs/export-deck/PROMPT-CLAUDE-DESIGN-export-deck.md`) et sera figée par
-> un second commit `[SPEC]`.
+> écran est **figée le 2026-12-11** sur la maquette Claude Design rendue par
+> Matéo (`refs/export-deck/maquette/`), avec trois arbitrages de Matéo
+> (menu « Exporter » comme dessiné, export refusé avec « Retirer le design »
+> seulement, date de création au lieu de « utilisé dans N decks »).
 >
 > **Exception accordée par Matéo (2026-12-11)** à « une seule spec dans
 > `active/` » : FT-083, FT-117 (reporté) et FT-120 y sont encore ; FT-121
@@ -69,27 +70,129 @@ Pas d'écart avec `proxyforge.py` : le script n'a ni designs perso ni import.
 |------|--------|-----------|---------------|
 | 1 | Spec active | `specs/active/FT-121-export-deck.md` | Source de vérité exécutable |
 | 2 | Demande produit | Matéo, 2026-12-11 (tableau ci-dessus) | Intention |
-| 3 | UX / maquette | `refs/export-deck/` (à recevoir) + `refs/maquette/` (charte Forge) | Uniquement une fois figée ci-dessous |
+| 3 | UX / maquette | `refs/export-deck/maquette/` (figée le 2026-12-11) + `refs/maquette/` (charte Forge) | Selon le contrat UI ci-dessous |
 | 4 | Refs temporaires | `refs/export-deck/PROMPT-CLAUDE-DESIGN-export-deck.md` | Support de chantier |
 
 ## Référence design canonique (si UI)
 
-**En attente** de l'export Claude Design (écrans E1 à E8 du prompt). Aucun
-code d'interface avant qu'elle soit rangée dans `refs/export-deck/` et figée
-ici.
+Export Claude Design du 2026-12-11 (`~/Downloads/proxyforge-export-deck.zip`),
+rangé dans `refs/export-deck/maquette/` : `proxyforge-export-deck.html`
+(écrans E1a à E8, sombre et clair), `proxyforge-export-deck.md` (sa
+spécification d'interface) et `agrandir-img/` (copies identiques à celles de
+`refs/maquette/`). Charte : `refs/maquette/forge-1-charte.dc.html`, inchangée.
+Ce qui fait foi : le `.md` et le source HTML (copy, dimensions), corrigés par
+le contrat ci-dessous ; la note « non contrôlée par capture d'écran » de la
+maquette rend la position exacte des menus et dialogues indicative.
 
 | Flux / écran | Breakpoint | Référence retenue | Usage autorisé |
 |--------------|------------|-------------------|----------------|
-| Bouton d'export (Aperçu, Terminé) | desktop 960 × 680, web 1280 | à venir (E1, E2) | — |
-| Dépôt d'un ZIP | desktop, web 1280 / 375 | à venir (E3–E5) | — |
-| Dialogue de conflit | desktop, web | à venir (E6) | — |
-| Erreurs | desktop, web | à venir (E7) | — |
+| Menu « Exporter » | desktop 960 × 680 (Aperçu E1a, Terminé E1b), web 1280 (Terminé E1c) | E1a–E1c, E8 | structure, copy, états |
+| Export en cours / fait | desktop, web | E2a–E2c | copy, états |
+| Export refusé | desktop (le web reprend) | E7d, **sans** « Importer l'image… » | copy, bandeau |
+| Dépôt d'un fichier | desktop et web : carte Decklist de l'accueil | E4a (cible = carte entière), E3a/E3b pour la copy | copy, survol |
+| Téléphone (web 375) | web étroit | E4b, E4c | « Choisir un fichier… » seul |
+| Lecture du ZIP | desktop, web | E5a, E5d, E4c | copy, barre 3 px |
+| Arrivée dans l'Aperçu | desktop, web | E5b, E5c | bandeau vert |
+| Conflit de noms | desktop (le web reprend) | E6a–E6d, sous-ligne « créé le … » | structure, copy, validation |
+| Erreurs d'import | desktop E7a, web E7b | E7a–E7c | copy |
+
+**Écart assumé avec la maquette (E3a) :** depuis FT-107, l'accueil desktop
+est la même carte « Decklist » que le web (`WebHomeView`). Le dépôt suit
+donc le traitement web (E4a) sur les deux plateformes : en-tête « ou
+déposez un .txt ou un deck .zip », la carte entière comme cible.
 
 ## Contrat UI / copy / responsive (si UI)
 
-À écrire depuis la maquette. Déjà fixé par les arbitrages : emplacement à
-côté de « Copier la decklist » ; « Choisir un fichier… » accepte `.txt` et
-`.zip` ; arrivée dans l'Aperçu avec un avis d'import.
+Vouvoiement, apostrophes typographiques comme le reste de l'app. `N` suit
+le deck (`1 design perso`, `3 designs perso` ; `1 carte`, `24 cartes`).
+
+### Menu « Exporter » (E1, E2, E8)
+
+| Élément | Copy figée | Notes |
+|---------|------------|-------|
+| Bouton | « Exporter » + chevron | remplace « Copier la decklist » au même endroit : pied de l'Aperçu desktop (h 40), ligne de la decklist de Terminé desktop et web (h 32). États : repos, survol, ouvert (inversé encre / papier), en cours, désactivé (aucun deck). Pas sur mobile. |
+| Infobulle | « Copier la decklist, l’enregistrer en .txt ou exporter le deck complet (.zip). » | |
+| Entrée 1 | « Copier la decklist » / « Dans le presse-papiers, avec vos choix d’artworks. » | même effet qu'aujourd'hui, y compris « Copié » |
+| Entrée 2 | desktop « Enregistrer la decklist (.txt)… », web « Télécharger la decklist (.txt) » / « Le texte seul, sans les images. » | desktop : **nouveau** (fenêtre d'enregistrement) ; web : l'ancien « Télécharger en .txt » rentre dans le menu |
+| Entrée 3 | desktop « Exporter le deck (.zip)… », web « Exporter le deck (.zip) » / « La decklist et les images de vos N designs perso, en un seul fichier à déposer dans proxyforge. » ; sans design perso : « La decklist, en un seul fichier à déposer dans proxyforge. » | largeur du menu 340, titre en 700 + ligne d'explication |
+| En cours | « Export en cours… » + indicateur, bouton désactivé | |
+| Fait, desktop | « Deck exporté : <nom>.zip · N cartes · N designs perso · 4,2 Mo » + `revealLabel` (« Révéler dans le Finder » / « Révéler dans l’Explorateur ») | segment « designs perso » omis s'il n'y en a pas ; fenêtre d'enregistrement annulée : rien |
+| Fait, web | « Deck téléchargé : <nom>.zip · N cartes · N designs perso · 4,2 Mo » | |
+| Nom du fichier | `<nom de base>.zip`, même nom de base que le PDF | `deck.zip` pour une decklist collée |
+
+### Export refusé (E7d)
+
+Bandeau d'erreur dans l'Aperçu : « Export impossible. Le design « Sol Ring
+doré » n’est plus dans Mes designs : réimportez son image ou retirez-le de la
+carte, puis exportez à nouveau. » ; plusieurs : « Les designs « A » et « B »
+ne sont plus dans Mes designs : … ». Une seule action, **« Retirer le
+design »** (« Retirer les designs » s'il y en a plusieurs) : retire les
+suffixes `[perso: …]` concernés de la decklist (`rewriteDesignName`, `to:
+null`). « Importer l’image… » n'est **pas** fait (arbitrage de Matéo) : le
+geste habituel de l'Aperçu (déposer l'image sur la tuile) suffit.
+
+### Dépôt et lecture (E3–E5)
+
+| Élément | Copy figée | Notes |
+|---------|------------|-------|
+| En-tête de la carte Decklist | « ou déposez un .txt ou un deck .zip » (Yu-Gi-Oh! : « ou déposez un .ydk ou un deck .zip ») | desktop et web |
+| Aide du champ, téléphone | « Une carte par ligne, ou un deck .zip. » | web étroit ; pas de glisser-déposer |
+| Survol avec un fichier | « Déposez le fichier pour l’ouvrir » / « .txt : une decklist · .zip : un deck complet, avec ses designs perso » | fond `sf2`, filet 2 px couleur texte, pas d'accent |
+| « Choisir un fichier… » | accepte `.txt`, `.ydk` et `.zip` | |
+| Lecture | « Lecture de <fichier>.zip… » / « Vérification des images · N designs perso » + « Annuler » | barre 3 px en accent en bas de la carte ; « Annuler » abandonne sans rien écrire |
+| Arrivée (E5b) | « Deck importé : N designs perso ajoutés à Mes designs. » + « Voir Mes designs » + fermer | bandeau vert au-dessus du pied de l'Aperçu ; avec remplacements : « … ajoutés à Mes designs, N remplacés. » ; rien d'ajouté ni de remplacé : « Deck importé. » |
+| Bascule de jeu (E5c) | « Deck importé. Jeu : Pokémon (vous étiez sur Magic). N design perso ajouté à Mes designs. » | accent du nouveau jeu |
+
+### Conflit de noms (E6)
+
+| Élément | Copy figée |
+|---------|------------|
+| Titre, un conflit | « Ce nom de design existe déjà » |
+| Texte, un conflit | « Le deck importé contient un design « X », et Mes designs en a déjà un du même nom, avec une autre image. » |
+| Vignettes | « Le mien » / « Mes designs · créé le 04/11/2026 » (**date de création**, arbitrage de Matéo) — « Celui du deck importé » / la carte (« Sol Ring (C17) 223 ») |
+| Choix 1 (présélectionné) | « Renommer le design importé » / « Les deux designs restent dans Mes designs. » ; champ prérempli par `proposedName` ; dessous « La decklist importée suivra : [perso: X 2] » |
+| Choix 2 | « Remplacer le mien » / « Vos autres decks qui utilisent « X » afficheront la nouvelle image. » |
+| Choix 3 | « Garder le mien » / « Le deck importé utilisera votre design ; l’image du ZIP n’est pas ajoutée. » ; autre carte : désactivé, barré, « Impossible : votre design est sur une autre carte (Island). » |
+| Validation | vide : « Donnez un nom au design. » ; pris : « « X » existe déjà dans Mes designs. » (champ en erreur, « Importer le deck » désactivé) ; crochet : « Un nom de design ne peut pas contenir [ ni ]. » |
+| Plusieurs conflits | titre « N noms de designs existent déjà » ; texte « Ces designs existent déjà dans Mes designs, avec une autre image. À gauche le vôtre, à droite celui du deck importé. » ; ligne « Appliquer à tous » (Renommer, Remplacer, Garder le mien) ; une ligne par design avec segmenté à trois positions ; pied « N conflits · rien n’est écrit avant « Importer le deck ». » |
+| Boutons | « Annuler l’import » (secondaire, n'écrit rien) — « Importer le deck » (principal) |
+
+### Erreurs d'import (E7a–E7c)
+
+Desktop : bloc d'erreur sous le champ, nom du fichier dans le titre ; web :
+ligne d'erreur dans la carte Decklist. Chaque message finit par « Rien n’a
+été modifié. ». Sur le web, « mettez l’app à jour » devient « rechargez la
+page pour la mettre à jour ».
+
+| `DeckArchiveError` | Titre | Message |
+|--------------------|-------|---------|
+| `notZip`, `notProxyforge`, `invalidManifest` | Fichier non reconnu | Ce fichier n’est pas un deck proxyforge. Déposez un .zip exporté depuis proxyforge, ou une decklist .txt. |
+| `tooRecent` | Version trop récente | Ce deck vient d’une version plus récente de proxyforge : mettez l’app à jour, puis déposez-le à nouveau. |
+| `missingImage`, `badImage`, `missingDesign` | Image manquante | L’image du design « Tolvada nuit » (verso) est absente ou illisible dans le ZIP. Demandez un nouvel export à l’auteur du deck. (« (verso) » seulement pour la 2ᵉ face) |
+| `tooLarge`, `tooManyFiles`, `unsafePath` | ZIP refusé | Ce ZIP est trop volumineux ou contient des fichiers inattendus : il n’a pas été ouvert. Demandez un nouvel export à l’auteur du deck. |
+| `unknownGame` | Jeu inconnu | Ce deck est pour un jeu que cette version de proxyforge ne connaît pas. Mettez l’app à jour, puis déposez-le à nouveau. |
+
+### Copy interdite
+
+| Libellé à proscrire | Pourquoi | Libellé retenu |
+|---------------------|----------|----------------|
+| « utilisé dans N decks » | l'app ne garde pas la liste des decks | « créé le JJ/MM/AAAA » |
+| « Importer l’image… » (export refusé) | arbitrage de Matéo | « Retirer le design » seul |
+| « Télécharger en .txt » (bouton à part, web) | rentre dans le menu | « Télécharger la decklist (.txt) » |
+| tout texte de `DeckArchiveException.detail` | technique | messages du tableau ci-dessus |
+
+## Invariants de cohérence (si UI)
+
+- Aucune écriture dans Mes designs avant « Importer le deck » ou, sans
+  conflit, avant la fin de la lecture ; « Annuler » et toute erreur laissent
+  l'accueil (texte, jeu) et Mes designs intacts.
+- Le décodage (`decodeDeckArchive`) tourne hors du fil de l'interface sur
+  desktop (`Isolate.run`) ; sur le web, comme le recadrage des designs, sur
+  le fil principal (accepté, EN-005).
+- Après l'import, la decklist chargée est `DeckImportResult.decklist` ; elle
+  est traitée comme une decklist déposée (nom de base = nom du ZIP).
+- L'export lit la decklist que copie « Copier la decklist » et le jeu
+  courant ; le menu est désactivé s'il n'y a pas de deck.
 
 ## Format du ZIP (version 1)
 
@@ -252,10 +355,21 @@ après l'import (Scryfall, TCGdex, …) suit le flux normal.
 - [ ] AC-7 : Les quatre résolutions de conflit (renommer avec réécriture de
   la decklist, remplacer, garder le mien, annuler) donnent l'état attendu ;
   « garder le mien » refusé sur une autre identité.
-- [ ] AC-8 (UI, après maquette) : bouton d'export (web, desktop), dépôt et
-  « Choisir un fichier… » d'un `.zip` (desktop, web), dialogue de conflit,
-  erreurs, arrivée dans l'Aperçu avec avis — conformes au contrat UI.
-- [ ] AC-9 : Essai réel par Matéo : deck avec designs perso exporté depuis
+- [ ] AC-8 : Menu « Exporter » (Aperçu desktop, Terminé desktop et web) :
+  trois entrées, « Copier la decklist » inchangée, `.txt` enregistré
+  (desktop) ou téléchargé (web), `.zip` enregistré ou téléchargé, états en
+  cours / fait / désactivé — conformes au contrat UI.
+- [ ] AC-9 : Export refusé : bandeau qui nomme les designs absents,
+  « Retirer le design » retire leurs suffixes de la decklist.
+- [ ] AC-10 : Dépôt d'un `.zip` sur la carte Decklist et « Choisir un
+  fichier… » (desktop, web) : lecture, puis Aperçu ouvert sur le jeu du
+  ZIP avec le bandeau d'import (et la bascule de jeu le cas échéant) ; un
+  `.txt` déposé garde son comportement.
+- [ ] AC-11 : Dialogue de conflit (un, plusieurs, autre carte, validation
+  du nom, « Appliquer à tous », « Annuler l'import » sans écriture).
+- [ ] AC-12 : Les cinq erreurs d'import, avec leurs variantes web, et
+  « Rien n'a été modifié. ».
+- [ ] AC-13 : Essai réel par Matéo : deck avec designs perso exporté depuis
   le site web, importé dans l'app desktop macOS → même decklist, mêmes
   images, impression OK.
 
@@ -271,7 +385,14 @@ après l'import (Scryfall, TCGdex, …) suit le flux normal.
 | 7 | domain port | `lib/features/forge/domain/ports/design_store.dart` | Étendu : ajout d'un design depuis des octets PNG déjà cadrés (`addImported`) et remplacement depuis octets |
 | 7 | data | `lib/features/forge/data/design_codec.dart`, `file_design_store.dart`, `web/web_design_store.dart` | `readImage`, `addPng`, `replaceWithPng` (PNG déjà vérifiés et réencodés par le codec) ; `writeFile` en `.part` puis renommé sur disque |
 | — | build | `pubspec.yaml` | `archive: ^4.2.0` en dépendance directe (accordé) |
-| 8 | presentation | à définir après la maquette | — |
+| 1, 12 | domain | `domain/deck_archive/deck_archive.dart` | `DeckArchiveException.back` : l'image en défaut est le verso (« (verso) ») |
+| 8–12 | presentation | `presentation/cubit/forge_cubit.dart`, `forge_state.dart` | export (collecte, encodage, enregistrement / téléchargement), import (lecture, plan, conflits, application, chargement et Aperçu), bandeaux |
+| 8 | presentation | `presentation/widgets/export_menu.dart` (nouveau), `preview_view.dart`, `done_view.dart` | menu « Exporter » à la place de « Copier la decklist » |
+| 10 | presentation | `presentation/web/web_home_view.dart`, `presentation/game_copy.dart`, `presentation/web/web_formats.dart` | dépôt d'un `.zip` (octets, pas texte), survol, lecture, erreurs |
+| 11 | presentation | `presentation/widgets/deck_conflict_dialog.dart` (nouveau) | dialogue de conflit |
+| 8–12 | presentation | `presentation/formats.dart` | copy du contrat |
+| 8, 10 | data | `data/file_picker_pickers.dart`, `data/web/web_pickers.dart`, `domain/ports/pickers.dart` | `.zip` accepté ; enregistrement d'un fichier binaire (desktop) ; téléchargement (web) |
+| — | test | `test/features/forge/zip_removed_test.dart` | fichiers d'interface FT-121 ajoutés à la liste permise |
 
 ## Précédents réutilisés
 
@@ -344,6 +465,43 @@ Feature: Export / import d'un deck en ZIP
     And la decklist importée porte [perso: Argent (2)]
 ```
 
+### Couche présentation
+
+```gherkin
+Feature: Menu Exporter, dépôt d'un deck, conflits
+
+  Scenario: AC-8 - Le menu remplace « Copier la decklist »
+    Given l'Aperçu desktop d'un deck avec 3 designs perso
+    When j'ouvre « Exporter »
+    Then je vois « Copier la decklist », « Enregistrer la decklist (.txt)… » et « Exporter le deck (.zip)… »
+    And l'explication de la 3ᵉ entrée cite « vos 3 designs perso »
+    When je choisis « Exporter le deck (.zip)… » et un emplacement
+    Then « Export en cours… » s'affiche puis « Deck exporté : deck-test.zip · … · 3 designs perso · … »
+
+  Scenario: AC-9 - Export refusé
+    Given une decklist qui cite [perso: Sol Ring doré] absent de Mes designs
+    When je choisis « Exporter le deck (.zip)… »
+    Then un bandeau « Export impossible. » nomme « Sol Ring doré » et aucun fichier n'est demandé
+    When je clique « Retirer le design »
+    Then la decklist ne contient plus [perso: Sol Ring doré]
+
+  Scenario: AC-10 - Déposer un deck .zip
+    Given l'accueil en Magic
+    When je dépose un deck .zip Pokémon avec 1 design perso nouveau
+    Then l'Aperçu s'ouvre en Pokémon avec « Deck importé. Jeu : Pokémon (vous étiez sur Magic). 1 design perso ajouté à Mes designs. »
+
+  Scenario: AC-11 - Conflit, puis annulation
+    Given Mes designs contient « Sol Ring doré » avec une autre image
+    When je dépose un deck qui contient « Sol Ring doré »
+    Then le dialogue « Ce nom de design existe déjà » propose « Sol Ring doré 2 »
+    When je clique « Annuler l’import »
+    Then Mes designs et l'accueil sont inchangés
+
+  Scenario: AC-12 - ZIP d'une version future
+    When je dépose un deck de format version 2
+    Then je lis « Version trop récente » et « Rien n’a été modifié. »
+```
+
 ## Tests requis
 
 | Fichier lib impacté | Couche de test | Fichier de test | Cas minimum |
@@ -369,6 +527,10 @@ Feature: Export / import d'un deck en ZIP
 | Date | Décision abandonnée | Nouvelle décision | Impacts resynchronisés |
 |------|---------------------|-------------------|------------------------|
 | 2026-12-11 | Conflit de noms résolu automatiquement (recommandation) | Dialogue Renommer / Remplacer / Garder le mien (Matéo) | spec, prompt de maquette |
+| 2026-12-11 (UI) | « Copier la decklist » bouton à part ; export à côté | Menu « Exporter » à trois entrées à sa place (maquette, validé par Matéo) ; ajoute l'enregistrement `.txt` sur desktop | contrat UI, AC-8 |
+| 2026-12-11 (UI) | « Importer l’image… » dans l'export refusé | Retiré (Matéo) : « Retirer le design » seul | contrat UI, AC-9 |
+| 2026-12-11 (UI) | « utilisé dans N decks » | Date de création du design (Matéo) : l'app ne garde pas la liste des decks | contrat UI, AC-11 |
+| 2026-12-11 (UI) | Zone de dépôt desktop de la maquette (E3a) | Carte Decklist partagée desktop / web (FT-107), traitement E4a | contrat UI |
 | 2026-12-11 (P3) | Nom proposé « Nom (2) » | « Nom 2 », convention existante de `DesignLibrary.uniqueName` (précédent) | spec, prompt de maquette |
 | 2026-12-11 (P3) | Images nommées `designs/<id>-…` | `designs/<n>-…` (rang dans le manifeste) : l'id interne de Mes designs ne sort pas de la machine | spec, tests AC-1 |
 | 2026-12-11 (P3) | Garde FT-095 AC-7 : aucun « zip » dans `lib/`, pas d'`archive` dans `pubspec.yaml` | Garde resserrée (`test/features/forge/zip_removed_test.dart`) : « zip » et `package:archive/` permis seulement dans `domain/deck_archive/` et `data/deck_archive_codec.dart` ; la sortie ZIP d'images ne revient toujours pas. Conséquence directe de l'accord de Matéo pour `archive`. Les fichiers d'interface FT-121 (libellés « .zip », dépôt) devront être ajoutés à la liste au P5 de l'UI. | test FT-095, spec |
@@ -378,7 +540,8 @@ Feature: Export / import d'un deck en ZIP
 | Date | Étape | Preuve |
 |------|-------|--------|
 | 2026-12-11 | P3/P4 : 47 tests rouges (1b6bd15) | `flutter test` : `+2510 -50`, dont les tests FT-121 et les 2 gardes FT-095 AC-7 (resserrées dans le même commit) |
-| 2026-12-11 | P5 domaine : AC-1 à AC-7 verts | voir « Validation finale » ; UI (AC-8) et essai réel (AC-9) restent |
+| 2026-12-11 | P5 domaine : AC-1 à AC-7 verts | voir « Validation finale » ; UI et essai réel restaient |
+| 2026-12-11 | P2 UI : maquette rangée et figée (contrat UI, AC-8 à AC-12) | `refs/export-deck/maquette/` |
 
 Remarque P5 : la décompression passe par `ZipDirectory` + `Inflate.stream` vers
 une sortie bornée, jamais par `ZipDecoder` (qui décompresse sans limite les
