@@ -83,6 +83,7 @@ Captures avant (corps 84 et 44, cinq jeux) : `refs/retouches-accueil/qa/avant/`.
 | 2026-12-11 | **À 1280 × 800, l'accueil large dépasse un peu** (titre plus haut de 26) : la page vide défile de 5 px et la mention légale suit la colonne, 24 plus bas, au lieu d'être posée à 18 du bas ; avec une carte d'erreur, « Modifier la decklist » passe juste sous le pli (775–791 → 801–817). Tests FT-105 AC-2 et FT-107 AC-4 resynchronisés (mention à 24 sous la colonne ; lien amené à l'écran avant le tap). | Accepté par Matéo le 2026-12-11 (« On accepte »). À 1280 × 720, le lien était déjà sous le pli avant FT-120. |
 | 2026-12-11 | `grand_ecran_test` (FT-111) charge les vraies polices. | En police de test, chaque glyphe fait la largeur du corps : le titre de 84 passe sur six lignes (489 de haut) et poussait la mention hors de la page à 1920 × 1080. |
 | 2026-12-11 | **macOS : restauration d'état coupée** (`isRestorable = false`). | Essai réel : la fenêtre s'ouvrait bien en 1280 × 720 centrée, puis macOS la remplaçait, 3 s plus tard, par le cadre restauré de l'app installée (même identifiant, 1236 × 780). La sauvegarde automatique du cadre suffit pour retenir la fenêtre. |
+| 2026-12-11 | **Windows : zone client de 1280 × 720** (au lieu d'une taille extérieure de 1280 × 720) ; place appliquée en deux passes ; contrôle « encore sur un écran » en coordonnées écran, avec 120 × 32 px visibles au moins ; clé effacée à la désinstallation. | Vérification indépendante du 2026-12-11 ; corrections demandées par Matéo (« Oui, corrige tout »). Avant : contenu d'environ 1264 × 681 (estimé) ; taille changée en passant sur un écran d'une autre échelle ; le contrôle d'écran confondait coordonnées d'espace de travail et coordonnées écran. |
 | 2026-12-11 | La fenêtre macOS fait **1280 × 720 en tout** : avec la barre de titre transparente, le contenu Flutter occupe toute la fenêtre. | Constat à l'essai (cadre relevé : 1280 × 720). |
 
 ## Hiérarchie des sources
@@ -147,13 +148,21 @@ chargement web), qui ne changent pas.
   principal. Si l'écran est plus petit, la fenêtre est réduite à sa zone
   visible. À la fermeture, macOS retient la taille et la place (sauvegarde
   automatique du cadre de la fenêtre) ; à la réouverture, il les reprend.
-- **Windows** : 1280 × 720 (unités logiques, mises à l'échelle du
-  moniteur comme aujourd'hui), centrée dans la zone de travail du moniteur
-  principal, réduite si elle est plus petite. À la fermeture, la place et
-  la taille sont écrites dans le registre de l'utilisateur
-  (`HKEY_CURRENT_USER\Software\proxyforge`, valeur `WindowPlacement`) ; à
-  l'ouverture suivante, elles sont reprises si elles tombent encore sur un
-  écran, sinon la fenêtre est centrée.
+- **Windows** : zone client de 1280 × 720 (unités logiques, mises à
+  l'échelle du moniteur), comme le contenu sous macOS ; la fenêtre, barre
+  de titre et bords compris, est donc un peu plus grande (jusqu'ici,
+  1280 × 720 était sa taille extérieure). Elle est centrée dans la zone de
+  travail du moniteur principal, réduite si elle est plus petite.
+  - À la fermeture, la place et la taille sont écrites dans le registre de
+    l'utilisateur (`HKEY_CURRENT_USER\Software\proxyforge`, valeur
+    `WindowPlacement`).
+  - À l'ouverture suivante, elles sont reprises si au moins 120 × 32 px de
+    la fenêtre tombent encore dans la zone de travail d'un écran (de quoi
+    saisir la barre de titre) ; sinon, la fenêtre est centrée.
+  - Sur un écran d'une autre échelle que l'écran principal, la place est
+    appliquée deux fois, pour que la mise à l'échelle de Windows ne change
+    pas la taille retenue.
+  - La désinstallation efface cette clé ; une mise à jour la garde.
 - Fenêtre agrandie (plein écran) : pas retenue sous Windows (seule la
   taille normale l'est) ; sous macOS, comportement natif de la sauvegarde.
 
@@ -185,11 +194,14 @@ chargement web), qui ne changent pas.
 - [x] AC-5 Accueil desktop à 1280 × 720 : pour chaque jeu, le titre, la
       carte decklist et la planche d'exemple sont visibles en entier, sans
       débordement.
-- [x] AC-6 macOS : à la première ouverture (sans cadre retenu), contenu
+- [ ] AC-6 macOS : à la première ouverture (sans cadre retenu), contenu
       de 1280 × 720, centré ; après redimensionnement, déplacement et
       réouverture, même taille et même place. Preuve : lancement réel sur
-      le Mac.
-- [ ] AC-7 Windows : à la première ouverture, 1280 × 720 centrée ;
+      le Mac. **Partiel** : première ouverture et reprise d'un cadre
+      retenu vérifiées par l'agent ; redimensionner, déplacer et rouvrir à
+      la main reste à faire par Matéo.
+- [ ] AC-7 Windows : à la première ouverture, zone client de 1280 × 720,
+      centrée ;
       après redimensionnement, déplacement et réouverture, même taille et
       même place. Preuve : build CI vert, puis essai de Matéo sous Windows.
 - [x] AC-8 Qualité : format ; analyse sans nouvel avertissement ; suite
@@ -209,15 +221,26 @@ chargement web), qui ne changent pas.
 - `lib/features/forge/presentation/theme/forge_colors.dart` : commentaire
   de `brand` (orange des icônes).
 - `macos/Runner/Base.lproj/MainMenu.xib` : `contentRect` 1280 × 720.
-- `macos/Runner/MainFlutterWindow.swift` : centrage, réduction à l'écran,
-  `setFrameAutosaveName`.
-- `windows/runner/main.cpp`, `windows/runner/win32_window.{h,cpp}` ou
-  `flutter_window.{h,cpp}` : centrage, réduction, sauvegarde et reprise
-  du placement (registre).
-- Tests : `test/features/forge/presentation/widgets/game_title_spacing_test.dart`
-  (AC-1, AC-2), `brand_test.dart` / `game_accent_test.dart` (AC-3, le test
-  FT-114 « the logo stays orange » est réécrit), test d'accueil 1280 × 720
-  (AC-5).
+- `macos/Runner/MainFlutterWindow.swift` : réduction à l'écran,
+  centrage, restauration d'état coupée, `setFrameAutosaveName` et
+  `setFrameUsingName`.
+- `windows/runner/window_placement.{h,cpp}` (nouveaux) : zone client,
+  centrage, réduction, sauvegarde et reprise du placement (registre).
+- `windows/runner/main.cpp` (taille et origine), `flutter_window.cpp`
+  (sauvegarde sur `WM_DESTROY`), `windows/runner/CMakeLists.txt` (source
+  et `advapi32.lib`).
+- `windows/installer/proxyforge.iss` : clé du registre effacée à la
+  désinstallation.
+- Tests :
+  - `test/features/forge/presentation/widgets/game_title_spacing_test.dart`
+    (AC-1, AC-2) ;
+  - `test/features/forge/presentation/retouches_accueil_test.dart` (AC-3,
+    AC-5) ;
+  - `test/features/forge/presentation/theme/game_accent_test.dart` (le
+    test FT-114 « the logo stays orange » est réécrit) ;
+  - resynchronisés : `web/web_accueil_test.dart`, `desktop_home_test.dart`,
+    `web/grand_ecran_test.dart` (voir le journal de pivot).
+- Outil : `tool/qa/ft120_retouches_captures_test.dart` (captures AC-9).
 
 ### Ce qui n'est pas testable par `flutter test`
 
@@ -291,9 +314,21 @@ sur un push (accord de Matéo requis), puis essayé par Matéo.
     `tool/qa/ft120_retouches_captures_test.dart`) ;
   - `avant/title-*` et `essai/title-*` : le titre seul, corps 84 et 44.
 
+### Vérification indépendante (2026-12-11)
+
+Un agent de vérification, en lecture seule, a relancé l'analyse (175) et
+la suite (2513 verts) et relu le diff, le code natif et les captures.
+Rien de bloquant. Ses remarques ont été corrigées : risque Windows sur
+deux écrans d'échelles différentes, contrôle d'écran approximatif, taille
+Windows extérieure au lieu de la zone client, clé non effacée à la
+désinstallation, liste des fichiers de la spec périmée, AC-6 cochée trop
+tôt, soulignement non testé (ajouté à AC-2). Le code Windows corrigé n'est
+toujours pas compilé.
+
 ### Verdict
 
 En attente : toutes les preuves automatiques sont vertes ; restent
-AC-7 (compilation et essai Windows) et l'essai réel de Matéo (macOS :
-première ouverture, redimensionner, quitter, rouvrir ; titre et logo sur
-desktop, web et mobile).
+AC-6 en partie et AC-7 (compilation et essai Windows), et l'essai réel de
+Matéo (macOS : première ouverture, redimensionner, quitter, rouvrir ;
+titre et logo sur desktop, web et mobile ; Windows : idem, et sur deux
+écrans d'échelles différentes s'il en a).
