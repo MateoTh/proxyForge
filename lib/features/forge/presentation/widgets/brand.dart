@@ -16,8 +16,8 @@ class ProxyforgeMark extends StatelessWidget {
   /// Défaut : encre (`fg1`).
   final Color? ink;
 
-  /// Défaut : l'orange du logo ([ForgeColors.brand]), quel que soit l'accent
-  /// du jeu (FT-114).
+  /// Défaut : l'accent `pr` du jeu courant (FT-120, pivot sur FT-114) ;
+  /// en Magic, l'orange Forge.
   final Color? accent;
 
   @override
@@ -28,7 +28,7 @@ class ProxyforgeMark extends StatelessWidget {
       child: CustomPaint(
         painter: ProxyforgeMarkPainter(
           ink: ink ?? c.fg1,
-          accent: accent ?? ForgeColors.brand,
+          accent: accent ?? c.pr,
         ),
       ),
     );

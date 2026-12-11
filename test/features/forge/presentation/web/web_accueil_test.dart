@@ -255,7 +255,10 @@ void main() {
       );
 
       final mention = tester.getRect(find.byKey(ForgeKeys.webMention));
-      expect(mention.bottom, closeTo(800 - 18, 1));
+      // FT-120 : le titre espacé (+26) rend la colonne trop haute pour 800 ;
+      // la mention suit alors la colonne, 24 plus bas (au lieu d'être posée
+      // à 18 du bas de la page).
+      expect(mention.top, closeTo(tester.getRect(steps).bottom + 24, 1));
       expect(mention.left, 48);
 
       for (final gone in [

@@ -18,9 +18,14 @@ import 'package:proxyforge/features/forge/presentation/widgets/sheet_view.dart';
 
 import '../../../../support/forge_fakes.dart';
 import '../../../../support/images.dart';
+import '../../../../support/web_home_support.dart';
 
 /// FT-111 : accueil sur grand écran (web large et app desktop).
 void main() {
+  // FT-120 : vraies métriques ; en police de test, le titre de 84 passe sur
+  // six lignes et pousse la mention hors de la page.
+  setUpAll(loadBundledFonts);
+
   Future<ForgeCubit> pump(
     WidgetTester tester,
     Size size, {

@@ -321,6 +321,9 @@ void main() {
         expect(find.byKey(ForgeKeys.webSteps), findsNothing);
         expect(find.text('Scryfall injoignable'), findsOneWidget);
 
+        // FT-120 : à 1280 × 800, le lien est juste sous le pli.
+        await tester.ensureVisible(find.text('Modifier la decklist'));
+        await tester.pump();
         await tester.tap(find.text('Modifier la decklist'));
         await tester.pump(Duration.zero);
         final field = tester.widget<EditableText>(
@@ -350,6 +353,9 @@ void main() {
               failure: const NoCardRecognized(lineCount: 1),
             ),
           );
+          // FT-120 : à 1280 × 800, le lien est juste sous le pli.
+          await tester.ensureVisible(find.text('Modifier la decklist'));
+          await tester.pump();
           await tester.tap(find.text('Modifier la decklist'));
           await tester.pump(Duration.zero);
           final field = tester.widget<EditableText>(

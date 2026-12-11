@@ -14,6 +14,10 @@ import 'game_scope.dart';
 /// il ouvre sous lui la liste des jeux (une ligne de 44 par jeu, pastille
 /// de sa couleur, jeu courant inversé et coché). Un seul jeu : ni chevron ni
 /// liste. Le jeu et la liste viennent de [GameScope].
+///
+/// FT-120 : un espace de [lineGap] × le corps sépare les lignes ;
+/// l'interligne de 0,92 ne change pas, mais les jambages (« p », « g ») et
+/// les accents (« é ») ne se touchent plus d'une ligne à l'autre.
 class GameTitle extends StatelessWidget {
   const GameTitle({super.key, required this.size, this.listWidth = 260});
 
@@ -22,6 +26,9 @@ class GameTitle extends StatelessWidget {
 
   /// 260 ; 240 sur téléphone.
   final double listWidth;
+
+  /// FT-120 : espace entre deux lignes, en fraction du corps.
+  static const double lineGap = .16;
 
   static const Key pickerKey = Key('forge.gameTitle.picker');
 
@@ -45,6 +52,8 @@ class GameTitle extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
+        // Arrondi au pixel : 13 à 84, 7 à 44 ; les lignes restent nettes.
+        spacing: (size * lineGap).roundToDouble(),
         children: [
           Text(gameTitleLead, style: style),
           // Jamais de débordement : le nom long d'un jeu, dans une fenêtre

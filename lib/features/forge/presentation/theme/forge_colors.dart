@@ -40,7 +40,9 @@ class ForgeColors extends ThemeExtension<ForgeColors> {
     required this.pln,
   });
 
-  /// L'orange du logo (FT-114) : il ne suit pas l'accent du jeu.
+  /// L'orange des icônes (application, favicon, chargement web), qui ne
+  /// suivent pas le jeu. Le logo affiché dans l'app prend l'accent du jeu
+  /// (FT-120).
   static const Color brand = Color(0xFFFF8C1A);
 
   /// Les couleurs du thème [brightness] avec l'accent du jeu [game]
