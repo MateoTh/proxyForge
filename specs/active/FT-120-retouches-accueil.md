@@ -337,3 +337,11 @@ Reste **AC-7 (Windows)** : compilation par le workflow « Windows
 release » au premier push autorisé, puis essai de Matéo (première
 ouverture, redimensionner, quitter, rouvrir ; deux écrans d'échelles
 différentes s'il en a). La spec reste dans `specs/active/` d'ici là.
+
+Fusion dans `main` (5f6c382, `--no-ff`) et push sur `origin/main` le
+2026-12-11, sur le mot de Matéo (« Fusionne et pousse »). Le push a
+lancé « Windows release » sur `main` (exécution 48801023673, sans
+Release ; le site web ne se republie que sur un tag `v…`) : **succès**
+(moteur, puis build Windows ; Release sautée). Le code Windows compile
+donc en `/W4 /WX`. Artefact `proxyforge-windows` (121,1 Mo) sur la page
+de l'exécution. AC-7 : reste l'essai de Matéo sous Windows.
