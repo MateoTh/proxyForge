@@ -194,12 +194,13 @@ chargement web), qui ne changent pas.
 - [x] AC-5 Accueil desktop à 1280 × 720 : pour chaque jeu, le titre, la
       carte decklist et la planche d'exemple sont visibles en entier, sans
       débordement.
-- [ ] AC-6 macOS : à la première ouverture (sans cadre retenu), contenu
+- [x] AC-6 macOS : à la première ouverture (sans cadre retenu), contenu
       de 1280 × 720, centré ; après redimensionnement, déplacement et
       réouverture, même taille et même place. Preuve : lancement réel sur
-      le Mac. **Partiel** : première ouverture et reprise d'un cadre
-      retenu vérifiées par l'agent ; redimensionner, déplacer et rouvrir à
-      la main reste à faire par Matéo.
+      le Mac. Première ouverture et reprise d'un cadre retenu vérifiées
+      par l'agent ; **essai de Matéo sur macOS validé le 2026-12-11**
+      (« je valide pour mac » ; il a redimensionné la fenêtre à 1132 × 747,
+      taille retenue).
 - [ ] AC-7 Windows : à la première ouverture, zone client de 1280 × 720,
       centrée ;
       après redimensionnement, déplacement et réouverture, même taille et
