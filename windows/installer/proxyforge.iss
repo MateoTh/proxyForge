@@ -49,6 +49,11 @@ Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs 
 Type: filesandordirs; Name: "{app}\data\flutter_assets"
 Type: filesandordirs; Name: "{app}\engine"
 
+[Registry]
+; FT-120 : la place de la fenetre, retenue par l'app dans cette cle,
+; s'efface a la desinstallation (une mise a jour la garde).
+Root: HKCU; Subkey: "Software\proxyforge"; Flags: uninsdeletekey
+
 [Icons]
 Name: "{autoprograms}\proxyforge"; Filename: "{app}\proxyforge.exe"
 Name: "{autodesktop}\proxyforge"; Filename: "{app}\proxyforge.exe"; Tasks: desktopicon

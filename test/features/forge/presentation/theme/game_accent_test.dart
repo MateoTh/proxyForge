@@ -53,8 +53,8 @@ void main() {
     });
   });
 
-  testWidgets('FT-114 AC-4 the app follows the selected game; the logo stays '
-      'orange', (tester) async {
+  testWidgets('FT-114 AC-4 the app follows the selected game; FT-120 : '
+      'the logo too', (tester) async {
     tester.view.physicalSize = const Size(1280, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -83,13 +83,16 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
     expect(primary(), const Color(0xFF3B7BFF));
-    expect(ForgeColors.brand, const Color(0xFFFF8C1A));
     final mark = tester.widget<CustomPaint>(
       find.descendant(
         of: find.byType(ProxyforgeMark).first,
         matching: find.byType(CustomPaint),
       ),
     );
-    expect((mark.painter! as ProxyforgeMarkPainter).accent, ForgeColors.brand);
+    // FT-120 (pivot sur FT-114) : le logo suit l'accent du jeu.
+    expect(
+      (mark.painter! as ProxyforgeMarkPainter).accent,
+      const Color(0xFF3B7BFF),
+    );
   });
 }
