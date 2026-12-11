@@ -1259,7 +1259,8 @@ class _LanguageMenu extends StatelessWidget {
       position: PopupMenuPosition.under,
       onSelected: onChanged,
       itemBuilder: (_) => [
-        for (final l in CardLanguage.values)
+        // Les langues du jeu courant seulement.
+        for (final l in GameScope.languagesOf(context))
           PopupMenuItem(
             key: ForgeKeys.languageOption(l),
             value: l,
@@ -1297,7 +1298,7 @@ class _LanguageMenu extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                selected.label,
+                shownLanguage(GameScope.languagesOf(context), selected).label,
                 overflow: TextOverflow.ellipsis,
                 style: ForgeText.ui(ForgeSize.body, color: c.fg1),
               ),

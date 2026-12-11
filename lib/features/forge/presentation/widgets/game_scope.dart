@@ -5,6 +5,7 @@ import '../game_copy.dart';
 import '../../domain/decklist_parser.dart';
 import '../../domain/game/deck_parser.dart';
 import '../../domain/game/deck_detection.dart';
+import '../../domain/models/card_language.dart';
 
 /// Le jeu courant et le sélecteur (FT-114), posés au-dessus du navigateur
 /// comme `CardFormatScope` : tout écran lit le jeu, ses textes et la liste
@@ -17,6 +18,7 @@ class GameScope extends InheritedWidget {
     required this.onSelect,
     this.parser = const DecklistParser(),
     this.parsers = const {},
+    this.languages = CardLanguage.values,
     this.showIntro = false,
     this.onDismissIntro,
     required super.child,
@@ -25,6 +27,14 @@ class GameScope extends InheritedWidget {
   /// AC-10 : la bulle « Nouveau : Pokémon » n'a pas encore été fermée.
   final bool showIntro;
   final VoidCallback? onDismissIntro;
+
+  /// Les langues que le jeu courant propose (FIX du 2026-12-11) : les
+  /// Réglages n'en montrent pas d'autres. Yu-Gi-Oh! et Riftbound n'ont que
+  /// l'anglais.
+  final List<CardLanguage> languages;
+
+  static List<CardLanguage> languagesOf(BuildContext context) =>
+      maybeOf(context)?.languages ?? CardLanguage.values;
 
   /// Les parseurs de tous les jeux, pour reconnaître la liste d'un autre jeu
   /// (AC-7).
@@ -56,5 +66,6 @@ class GameScope extends InheritedWidget {
   bool updateShouldNotify(GameScope old) =>
       game != old.game ||
       games.length != old.games.length ||
+      languages.length != old.languages.length ||
       showIntro != old.showIntro;
 }
