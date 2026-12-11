@@ -550,7 +550,7 @@ Feature: Menu Exporter, dépôt d'un deck, conflits
 | 2026-12-11 | P5 domaine : AC-1 à AC-7 verts | voir « Validation finale » ; UI et essai réel restaient |
 | 2026-12-11 | P2 UI : maquette rangée et figée (contrat UI, AC-8 à AC-12) | `refs/export-deck/maquette/` |
 | 2026-12-11 | P3/P4 UI : 36 tests rouges (fa25a20) — cubit 19, interface 17 | `+0 -19` (cubit), `+1 -17` (interface, le dépôt d'un `.txt` passait déjà) |
-| 2026-12-11 | P5 UI : AC-8 à AC-12 verts | voir « Validation finale » |
+| 2026-12-11 | P5 UI : AC-8 à AC-12 verts (commit [NEW] P5 UI) | voir « Validation finale » |
 
 Remarque P5 : la décompression passe par `ZipDirectory` + `Inflate.stream` vers
 une sortie bornée, jamais par `ZipDecoder` (qui décompresse sans limite les
@@ -573,14 +573,17 @@ d'échec, seuls les ajouts de l'import sont retirés (un remplacement déjà
 - [x] `dart format .` — domaine, 2026-12-11 : `dart format --set-exit-if-changed lib test` → 0
 - [x] `flutter analyze` — domaine, 2026-12-11 : `175 issues found`, toutes `info`, autant que `main` (ff0d64c) ; aucune dans les fichiers FT-121
 - [x] `flutter test` — domaine, 2026-12-11 : `00:52 +2561: All tests passed!` (dont 48 FT-121 ; « AC-7 Kill » de `process_upscale_runner_test.dart`, signalé rouge sur main, est passé sur ce run)
-- [ ] Design canonique figé
-- [ ] QA exécutée
+- [x] `dart format .` — UI, 2026-12-11 : `dart format --set-exit-if-changed lib test` → 0
+- [x] `flutter analyze` — UI, 2026-12-11 : `178 issues found`, toutes `info` ; +3 par rapport à `main` : l'import `material.dart` déprécié des trois nouveaux widgets (`export_menu.dart`, `deck_conflict_dialog.dart`) et du test d'interface, comme dans tous les widgets existants
+- [x] `flutter test` — UI, 2026-12-11 : `00:51 +2599: All tests passed!` (dont 36 tests UI FT-121 : cubit 19, interface 17 ; « AC-7 Kill » est passé sur ce run)
+- [x] Design canonique figé (f85f69b, `refs/export-deck/maquette/`)
+- [x] QA exécutée (automatique) ; reste AC-13, l'essai réel de Matéo
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-12-11 | GO automatique (format, analyse, suite complète) ; AC-13 à faire par Matéo : deck exporté depuis le web, importé dans l'app macOS → même decklist et mêmes images | aucun | voir le commit [QA] |
 
 ## Hors scope
 
