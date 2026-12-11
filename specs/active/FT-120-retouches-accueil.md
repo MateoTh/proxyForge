@@ -246,9 +246,9 @@ sur un push (accord de Matéo requis), puis essayé par Matéo.
 
 ## Preuve du rouge (P3, commit 72708f0)
 
-- `game_title_spacing_test.dart` : 20 tests, 15 rouges sans le code
-  (AC-1 : les 10 ; AC-2 : la pastille, 10 rouges sur 10 ; le chevron
-  passe déjà).
+- `game_title_spacing_test.dart` : 20 tests, tous rouges sans le code
+  (AC-1 : les 10 ; AC-2 : les 10, par la pastille ; la vérification du
+  chevron, elle, passe déjà).
 - `retouches_accueil_test.dart` : AC-3, 10 rouges (les 8 couples jeu ×
   thème hors Magic, la barre mobile, la barre desktop) ; Magic et l'orange
   des icônes verts ; AC-5 vert (garde-fou, 5 jeux).
