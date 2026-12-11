@@ -1,0 +1,244 @@
+---
+id: FT-120
+title: "Retouches de l'accueil : titre espacé, logo à l'accent du jeu, fenêtre desktop plus grande"
+status: approved
+priority: medium
+assigned_to: "Matéo"
+assigned_agent: "Claude"
+depends_on: [FT-114, FT-111]
+evolves: "FT-114, FT-091"
+created: 2026-12-11
+updated: 2026-12-11
+started: 2026-12-11
+completed:
+sdd_pipeline: proxyforge-sdd
+phase: P3
+---
+
+# FT-120 — Retouches de l'accueil
+
+## Contexte
+
+Trois retouches d'affichage demandées par Matéo le 2026-12-11, traitées
+dans une seule spec.
+
+- **A. Titre de l'accueil.** Le titre tient sur trois lignes : « Vos
+  proxies » / nom du jeu / « prêts à imprimer. ». Le haut des lettres du
+  nom du jeu touche la ligne du dessus : le « é » de Pokémon contre le
+  « p » de proxies, le point du i de Magic, le G de Yu-Gi-Oh!.
+- **B. Logo.** Quand on change de jeu, le carré central du logo reste
+  orange. Matéo veut qu'il prenne la couleur d'accent du jeu (bleu en
+  Pokémon).
+- **C. Fenêtre desktop.** Sous macOS, la fenêtre s'ouvre en 800 × 600 :
+  la planche d'exemple, à droite de l'accueil, n'apparaît qu'à partir de
+  960 de large (`WebHomeView` : `800 − 692 − 28 < 240`). Windows s'ouvre
+  déjà en 1280 × 720, mais à (10, 10).
+
+Exception de pipeline, accordée par Matéo le 2026-12-11 : FT-120 est la
+troisième spec de `specs/active/`, à côté de FT-083 (build Windows) et de
+FT-117 (One Piece, reporté).
+
+### Constat chiffré (A, avant)
+
+Mesure avec les vraies polices (`Big Shoulders Display` 800, interligne
+0,92), sur la bande d'encre de chaque ligne, quelle que soit la position
+horizontale. Écart = haut de l'encre de la ligne suivante − bas de
+l'encre de la ligne courante ; négatif = les lignes se recouvrent.
+
+| Corps | Jeu | Ligne 1 → 2 | Ligne 2 → 3 |
+|---|---|---|---|
+| 84 | Magic | −8 | −7 (le « g » descend dans « prêts ») |
+| 84 | Pokémon, Lorcana | −8 | +5 |
+| 84 | Yu-Gi-Oh!, Riftbound | −9 | +5 |
+| 44 | Magic | −5 | −5 |
+| 44 | les quatre autres | −5 | +2 |
+
+Captures avant (corps 84 et 44, cinq jeux) : `refs/retouches-accueil/qa/avant/`.
+
+## Décisions de Matéo (2026-12-11)
+
+1. **FT-120 en troisième spec active** : exception accordée.
+2. **Logo : dans l'app seulement.** Le carré central du logo affiché dans
+   l'app (barre desktop et web, barre mobile) prend l'accent du jeu.
+   L'icône d'application, le favicon et l'écran de chargement web restent
+   orange.
+3. **Fenêtre : 1280 × 720 à la première ouverture**, comme Windows
+   (sa capture de référence, environ 1000 × 660, n'est plus la cible).
+4. **Centrée à l'ouverture** et **elle retient sa dernière taille et sa
+   place**, sous macOS et sous Windows.
+5. **Pas de taille minimale** : la mise en page étroite reste accessible
+   sur desktop.
+6. **Windows codé à l'aveugle** : le code natif Windows est écrit sans
+   être compilé sur le Mac ; il le sera au premier push autorisé par Matéo
+   (workflow « Windows release »). AC-7 reste ouvert d'ici là.
+7. **Spec validée** le 2026-12-11 (« Validée, vas-y »).
+
+## Journal de pivot
+
+| Date | Écart | Raison |
+|---|---|---|
+| 2026-12-11 | **Le logo suit l'accent du jeu.** Revient sur FT-114 (décision du 2026-12-10, « le logo reste orange `#FF8C1A` ») et sur la maquette `refs/multi-jeux/maquette` § 4 et § 6, qui disent la même chose. | Demande de Matéo du 2026-12-11. Portée limitée au logo affiché dans l'app (décision 2). |
+| 2026-12-11 | **Espace entre les lignes du titre.** La maquette (A1–A5) et FT-114 gardent l'interligne `display` de 0,92 sans espace ; FT-120 ajoute 0,16 × le corps entre les lignes. | Demande de Matéo du 2026-12-11 : plus aucun chevauchement. |
+
+## Hiérarchie des sources
+
+1. Les décisions de Matéo ci-dessus.
+2. La maquette `refs/multi-jeux/maquette` (écrans A1 à A5) et le code
+   livré (FT-111, FT-114), pour tout ce qui n'est pas cité ici.
+
+## Référence design canonique
+
+Pas de nouvelle maquette. La référence reste
+`refs/multi-jeux/maquette/proxyforge-choix-du-jeu.html` (A1 à A5), avec
+l'interprétation suivante, validée par Matéo le 2026-12-11 (« Oui, 0,16 ») :
+
+- **A.** Même titre, mêmes corps (84 desktop et web large, 44 téléphone
+  et web étroit), même interligne de 0,92 sur chaque ligne. Seul ajout :
+  un espace de `0,16 × corps` entre deux lignes (13,4 à 84 ; 7 à 44).
+  Le nom du jeu, son soulignement, son chevron et sa pastille de survol
+  restent ensemble, à la même place les uns par rapport aux autres.
+- **B.** Le logo garde sa géométrie (FT-091) : huit carrés à l'encre,
+  celui du centre à l'accent `pr` du jeu et du thème. En Magic, c'est
+  l'orange Forge `#FF8C1A` dans les deux thèmes : rien ne change.
+- **C.** Aucun changement d'écran : la fenêtre est plus grande, la mise en
+  page est celle de FT-111 à 1280 × 720.
+
+Captures « essai » de l'interprétation A (avant le code) :
+`refs/retouches-accueil/qa/essai/`.
+
+## Contrat UI
+
+### A. Titre
+
+- Colonne de trois lignes, `spacing = 0,16 × size`.
+- Style inchangé : `ForgeText.display(size)`, interligne 0,92 ; la
+  troisième ligne en `prt`.
+- Hauteur du titre : 231 → 258 à 84 ; 120 → 134 à 44.
+- Inchangés : le soulignement du nom, le chevron (son bas reste à
+  0,049 × corps au-dessus de la ligne de base), la liste des jeux, la
+  bulle du premier lancement (ancrée sous le nom).
+- Le style `ForgeText.display` n'est pas modifié : les autres titres de
+  l'app ne bougent pas.
+
+### B. Logo
+
+| Jeu | Clair | Sombre |
+|---|---|---|
+| Magic | `#FF8C1A` | `#FF8C1A` |
+| Pokémon | `#3B7BFF` | `#5AA9FF` |
+| Lorcana | `#3FD6C6` | `#3FD6C6` |
+| Yu-Gi-Oh! | `#B58CFF` | `#B58CFF` |
+| Riftbound | `#FF7AC0` | `#FF7AC0` |
+
+C'est le token `pr` du thème du jeu (`ForgeColors.forGame`). Le logo
+change en même temps que le reste de l'app quand on change de jeu.
+`ForgeColors.brand` reste l'orange des icônes (application, favicon,
+chargement web), qui ne changent pas.
+
+### C. Fenêtre
+
+- **macOS** : zone de contenu de 1280 × 720 (la barre de titre est
+  transparente, le contenu prend toute la fenêtre), centrée sur l'écran
+  principal. Si l'écran est plus petit, la fenêtre est réduite à sa zone
+  visible. À la fermeture, macOS retient la taille et la place (sauvegarde
+  automatique du cadre de la fenêtre) ; à la réouverture, il les reprend.
+- **Windows** : 1280 × 720 (unités logiques, mises à l'échelle du
+  moniteur comme aujourd'hui), centrée dans la zone de travail du moniteur
+  principal, réduite si elle est plus petite. À la fermeture, la place et
+  la taille sont écrites dans le registre de l'utilisateur
+  (`HKEY_CURRENT_USER\Software\proxyforge`, valeur `WindowPlacement`) ; à
+  l'ouverture suivante, elles sont reprises si elles tombent encore sur un
+  écran, sinon la fenêtre est centrée.
+- Fenêtre agrandie (plein écran) : pas retenue sous Windows (seule la
+  taille normale l'est) ; sous macOS, comportement natif de la sauvegarde.
+
+## Invariants
+
+- Rien ne change sur les écrans autres que l'accueil, hormis la couleur du
+  carré central du logo dans les barres.
+- Les icônes d'application, le favicon et l'écran de chargement web ne
+  changent pas.
+- Aucune nouvelle dépendance.
+
+## Critères d'acceptation
+
+- [ ] AC-1 Titre : pour chacun des cinq jeux du catalogue (Magic,
+      Pokémon, Lorcana, Yu-Gi-Oh!, Riftbound), en corps 84 et 44, la
+      bande d'encre de chaque ligne finit au moins 1 px au-dessus de
+      celle de la ligne suivante (vraies polices).
+- [ ] AC-2 Titre : le chevron et le soulignement restent à la même place
+      par rapport au nom du jeu (bas du chevron à 0,049 × corps au-dessus
+      de la ligne de base, ± 0,5) ; la pastille de survol du nom ne
+      recouvre pas l'encre des lignes 1 et 3.
+- [ ] AC-3 Logo : le carré central du logo de la barre desktop/web et de
+      la barre mobile est l'accent `pr` du jeu courant, en clair et en
+      sombre (tableau B) ; il change quand on change de jeu ; Magic reste
+      `#FF8C1A`.
+- [ ] AC-4 Icônes : icône d'application, favicon et écran de chargement
+      web inchangés (tests d'icônes existants verts, fichiers non
+      modifiés).
+- [ ] AC-5 Accueil desktop à 1280 × 720 : pour chaque jeu, le titre, la
+      carte decklist et la planche d'exemple sont visibles en entier, sans
+      débordement.
+- [ ] AC-6 macOS : à la première ouverture (sans cadre retenu), contenu
+      de 1280 × 720, centré ; après redimensionnement, déplacement et
+      réouverture, même taille et même place. Preuve : lancement réel sur
+      le Mac.
+- [ ] AC-7 Windows : à la première ouverture, 1280 × 720 centrée ;
+      après redimensionnement, déplacement et réouverture, même taille et
+      même place. Preuve : build CI vert, puis essai de Matéo sous Windows.
+- [ ] AC-8 Qualité : format ; analyse sans nouvel avertissement ; suite
+      verte (hors la dette connue « AC-7 - Kill ») ; build macOS debug.
+- [ ] AC-9 Captures avant / après, pour chaque jeu, desktop (84) et
+      téléphone / web étroit (44), clair et sombre pour le logo, dans
+      `refs/retouches-accueil/qa/`.
+
+## Spécification technique
+
+### Fichiers impactés
+
+- `lib/features/forge/presentation/widgets/game_title.dart` : `spacing`
+  de la colonne.
+- `lib/features/forge/presentation/widgets/brand.dart` : accent par
+  défaut = `ForgeColors.of(context).pr`.
+- `lib/features/forge/presentation/theme/forge_colors.dart` : commentaire
+  de `brand` (orange des icônes).
+- `macos/Runner/Base.lproj/MainMenu.xib` : `contentRect` 1280 × 720.
+- `macos/Runner/MainFlutterWindow.swift` : centrage, réduction à l'écran,
+  `setFrameAutosaveName`.
+- `windows/runner/main.cpp`, `windows/runner/win32_window.{h,cpp}` ou
+  `flutter_window.{h,cpp}` : centrage, réduction, sauvegarde et reprise
+  du placement (registre).
+- Tests : `test/features/forge/presentation/widgets/game_title_spacing_test.dart`
+  (AC-1, AC-2), `brand_test.dart` / `game_accent_test.dart` (AC-3, le test
+  FT-114 « the logo stays orange » est réécrit), test d'accueil 1280 × 720
+  (AC-5).
+
+### Ce qui n'est pas testable par `flutter test`
+
+AC-6 et AC-7 touchent le code natif. AC-6 se prouve par un lancement réel
+sur le Mac (taille et place relevées). AC-7 ne peut pas être compilé sur
+le Mac : il le sera par le workflow « Windows release », qui ne part que
+sur un push (accord de Matéo requis), puis essayé par Matéo.
+
+## Scénarios BDD de cadrage
+
+- **A** : Étant donné l'accueil en Pokémon, quand le titre s'affiche, le
+  « é » de Pokémon ne touche plus le « p » de proxies (AC-1).
+- **A** : Étant donné l'accueil en Magic, le « g » de Magic ne touche plus
+  « prêts » (AC-1).
+- **B** : Étant donné l'app en Magic, quand je choisis Pokémon, le carré
+  central du logo passe de `#FF8C1A` à `#3B7BFF` (clair) (AC-3).
+- **C** : Étant donné une première ouverture sur un Mac 13 pouces, la
+  fenêtre fait 1280 × 720, centrée, et la planche 3 × 3 est visible
+  (AC-5, AC-6).
+
+## Hors scope
+
+- Icône d'application, favicon, écran de chargement web (décision 2).
+- Taille minimale de fenêtre (décision 5).
+- Autres titres de l'app (`ForgeText.display` inchangé).
+
+## Validation finale / preuves
+
+À remplir en P6.
