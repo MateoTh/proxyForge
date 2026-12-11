@@ -92,8 +92,22 @@ void main() {
     bool isDeckArchive(String path) {
       final f = path.replaceAll(r'\', '/');
       return f.contains('/domain/deck_archive/') ||
-          f.endsWith('/data/deck_archive_codec.dart');
+          const [
+            '/data/deck_archive_codec.dart',
+            '/data/isolate_deck_codec.dart',
+            '/data/file_deck_saver.dart',
+            '/data/web/browser_deck_saver.dart',
+            '/domain/ports/deck_transfer.dart',
+            '/presentation/cubit/deck_transfer_state.dart',
+            '/presentation/deck_transfer_formats.dart',
+            '/presentation/widgets/export_menu.dart',
+            '/presentation/widgets/deck_conflict_dialog.dart',
+          ].any(f.endsWith);
     }
+
+    // Ailleurs, une ligne qui parle de ZIP parle du deck (FT-121) : jamais
+    // d'une sortie d'images.
+    final aboutDeck = RegExp('deck|archive|export', caseSensitive: false);
 
     test('AC-7 - aucun fichier Dart de lib ne contient « zip »', () {
       final hits = [
@@ -102,7 +116,11 @@ void main() {
               f.path.endsWith('.dart') &&
               !isDeckArchive(f.path) &&
               (f.path.toLowerCase().contains('zip') ||
-                  f.readAsStringSync().toLowerCase().contains('zip')))
+                  f.readAsLinesSync().any(
+                    (l) =>
+                        l.toLowerCase().contains('zip') &&
+                        !aboutDeck.hasMatch(l),
+                  )))
             f.path,
       ]..sort();
       expect(hits, isEmpty);

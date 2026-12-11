@@ -7,8 +7,11 @@ import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import 'app_info.dart';
 import '../features/forge/domain/sample_upscaler.dart';
+import '../features/forge/data/file_deck_saver.dart';
 import '../features/forge/data/file_design_store.dart';
+import '../features/forge/data/isolate_deck_codec.dart';
 import '../features/forge/data/json_settings_store.dart';
 import '../features/forge/data/illustration_blender.dart';
 import '../features/forge/data/asset_back_image_store.dart';
@@ -150,6 +153,10 @@ Future<ForgeCubit> buildForgeCubit() async {
     // FT-030 : dos intégrés copiés dans le cache au premier usage.
     designStore: designs,
     settingsStore: settingsStore,
+    // FT-121 : deck complet en ZIP, lu hors du fil de l'interface.
+    deckCodec: const IsolateDeckCodec(),
+    deckSaver: const FilePickerDeckSaver(),
+    appVersion: appVersion,
     backImageStore: AssetBackImageStore(
       directory: Directory(p.join(cacheRoot.path, 'backs')),
       bundle: rootBundle,

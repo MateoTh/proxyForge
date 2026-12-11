@@ -69,6 +69,9 @@ String removeDesignsLabel(int n) =>
 
 // --- Dépôt et lecture (E3–E5) --------------------------------------------
 
+/// L'extension d'un deck complet, à la suite de « ou un deck ».
+const String deckDropExtension = '.zip';
+
 /// Fin de l'en-tête de la carte Decklist, après « ou déposez un ».
 String dropExtensions(String decklistExtension) =>
     '$decklistExtension ou un deck .zip';
@@ -143,8 +146,7 @@ String importErrorMessage(DeckImportFailed failed, {required bool isWeb}) {
       ? 'rechargez la page pour la mettre à jour'
       : 'mettez l’app à jour';
   return switch (failed.error) {
-    null =>
-      'Les designs n’ont pas pu être enregistrés dans Mes designs.',
+    null => 'Les designs n’ont pas pu être enregistrés dans Mes designs.',
     DeckArchiveError.notZip ||
     DeckArchiveError.notProxyforge ||
     DeckArchiveError.invalidManifest ||

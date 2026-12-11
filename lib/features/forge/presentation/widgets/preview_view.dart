@@ -10,6 +10,7 @@ import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
 import '../theme/forge_text.dart';
 import 'copied_toast.dart';
+import 'export_menu.dart';
 import 'forge_buttons.dart';
 import 'printings_panel.dart';
 import 'warnings_bar.dart';
@@ -30,7 +31,18 @@ class PreviewView extends StatefulWidget {
     required this.onForge,
     this.printColors,
     this.missingBar,
+    this.export,
+    this.importBar,
+    this.isWeb = false,
   });
+
+  /// FT-121 : le menu « Exporter » à la place de « Copier la decklist ».
+  final DeckExportActions? export;
+
+  /// FT-121 (E5b) : « Deck importé : … », au-dessus du pied.
+  final Widget? importBar;
+
+  final bool isWeb;
 
   final ForgeState state;
 
@@ -161,6 +173,12 @@ class _PreviewViewState extends State<PreviewView> {
               else
                 const SizedBox(height: WarningsBar.collapsedHeight),
               ?widget.missingBar,
+              if (widget.export?.status case DeckExportRefused(:final names))
+                ExportRefusedBar(
+                  names: names,
+                  onRemove: widget.export!.onRemoveDesigns,
+                ),
+              ?widget.importBar,
             ],
           ),
         ),
@@ -183,12 +201,23 @@ class _PreviewViewState extends State<PreviewView> {
                     child: widget.footerLeading,
                   ),
                 ),
-                ForgeSecondaryButton.screen(
-                  key: ForgeKeys.copyDecklist,
-                  label: _copied ? decklistCopiedLabel : copyDecklistShortLabel,
-                  icon: _copied ? ForgeIcons.check : ForgeIcons.copy,
-                  onPressed: _copy,
-                ),
+                if (widget.export case final export?)
+                  ExportMenu(
+                    actions: export,
+                    isWeb: widget.isWeb,
+                    copied: _copied,
+                    onCopy: _copy,
+                    enabled: state.hasDecklist,
+                  )
+                else
+                  ForgeSecondaryButton.screen(
+                    key: ForgeKeys.copyDecklist,
+                    label: _copied
+                        ? decklistCopiedLabel
+                        : copyDecklistShortLabel,
+                    icon: _copied ? ForgeIcons.check : ForgeIcons.copy,
+                    onPressed: _copy,
+                  ),
                 ForgeSecondaryButton.screen(
                   key: ForgeKeys.previewBack,
                   label: 'Retour',
@@ -214,6 +243,20 @@ class _PreviewViewState extends State<PreviewView> {
                       PrintingsPanel.heightOf(preview) +
                       16,
             child: const Center(child: CopiedToast()),
+          ),
+        if (widget.export?.status case final DeckExportDone done)
+          Positioned(
+            left: 28,
+            right: 28,
+            bottom: PreviewView.footerHeight + 19,
+            child: Center(
+              child: ExportDoneToast(
+                done: done,
+                isWeb: widget.isWeb,
+                onReveal: widget.export!.onReveal,
+                onDismiss: widget.export!.onDismiss,
+              ),
+            ),
           ),
       ],
     );

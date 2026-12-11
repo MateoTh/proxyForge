@@ -6,6 +6,9 @@ import '../game/game_id.dart';
 /// Port : écriture et lecture d'un deck complet en ZIP (FT-121). La lecture
 /// lève `DeckArchiveException` ; sur desktop elle tourne hors du fil de
 /// l'interface.
+/// Type MIME d'un deck complet exporté (FT-121).
+const String deckArchiveMimeType = 'application/zip';
+
 abstract interface class DeckArchiveCodec {
   Future<Uint8List> encode(DeckArchive deck);
 

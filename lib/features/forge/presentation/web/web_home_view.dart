@@ -1,7 +1,11 @@
+import 'dart:typed_data';
+
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter/material.dart';
 
+import '../../domain/ports/pickers.dart' show isDeckArchiveName;
 import '../../domain/print_planner.dart';
+import '../deck_transfer_formats.dart';
 import '../cubit/forge_state.dart';
 import '../forge_keys.dart';
 import '../formats.dart' show changeArtworksLabel, scaleLabel;
@@ -48,7 +52,19 @@ class WebHomeView extends StatelessWidget {
     this.below,
     this.showPreview = true,
     this.showStatus = true,
+    this.onArchive,
+    this.onCancelImport,
+    this.isWeb = true,
   });
+
+  /// FT-121 : un deck `.zip` déposé ; `null` : la carte n'en prend pas.
+  final void Function(String name, Uint8List bytes)? onArchive;
+
+  /// FT-121 : « Annuler » de la lecture d'un deck.
+  final VoidCallback? onCancelImport;
+
+  /// FT-121 : « rechargez la page » au lieu de « mettez l'app à jour ».
+  final bool isWeb;
 
   /// Erreur : la carte d'erreur dit déjà ce que dirait la ligne d'état.
   final bool showStatus;
@@ -155,6 +171,10 @@ class WebHomeView extends StatelessWidget {
                 onForge: canGo ? onForge : null,
                 scale: onScale == null ? null : state.settings.scale,
                 onScale: onScale,
+                onArchive: onArchive,
+                onCancelImport: onCancelImport,
+                deckImport: state.deckImport,
+                isWeb: isWeb,
               ),
               if (below case final below?)
                 below
@@ -374,7 +394,7 @@ class WebDecklistStatus extends StatelessWidget {
   }
 }
 
-class _DecklistCard extends StatelessWidget {
+class _DecklistCard extends StatefulWidget {
   const _DecklistCard({
     required this.text,
     required this.filled,
@@ -391,7 +411,16 @@ class _DecklistCard extends StatelessWidget {
     this.onScale,
     this.showPreview = true,
     this.showStatus = true,
+    this.onArchive,
+    this.onCancelImport,
+    this.deckImport,
+    this.isWeb = true,
   });
+
+  final void Function(String name, Uint8List bytes)? onArchive;
+  final VoidCallback? onCancelImport;
+  final DeckImportStatus? deckImport;
+  final bool isWeb;
 
   final bool showStatus;
 
@@ -411,15 +440,48 @@ class _DecklistCard extends StatelessWidget {
   final VoidCallback? onPreview;
   final VoidCallback? onForge;
 
+  @override
+  State<_DecklistCard> createState() => _DecklistCardState();
+}
+
+class _DecklistCardState extends State<_DecklistCard> {
+  /// FT-121 (E3b) : un fichier survole la carte.
+  bool _hover = false;
+
   Future<void> _onDragDone(DropDoneDetails details) async {
+    setState(() => _hover = false);
     final file = details.files.firstOrNull;
     if (file == null) return;
-    onFile(file.name, await file.readAsString());
+    // FT-121 : un deck `.zip` se lit en octets, jamais en texte.
+    if (widget.onArchive case final onArchive?
+        when isDeckArchiveName(file.name)) {
+      onArchive(file.name, await file.readAsBytes());
+      return;
+    }
+    widget.onFile(file.name, await file.readAsString());
   }
 
   @override
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
+    final widget = this.widget;
+    final text = widget.text;
+    final filled = widget.filled;
+    final example = widget.example;
+    final countLine = widget.countLine;
+    final recognized = widget.recognized;
+    final focusNode = widget.focusNode;
+    final onText = widget.onText;
+    final onPickFile = widget.onPickFile;
+    final onPreview = widget.onPreview;
+    final onForge = widget.onForge;
+    final scale = widget.scale;
+    final onScale = widget.onScale;
+    final showPreview = widget.showPreview;
+    final showStatus = widget.showStatus;
+    final takesDecks = widget.onArchive != null;
+    final ext = GameScope.copyOf(context).dropExtension;
+    final mono = ForgeText.mono(ForgeSize.caption, color: c.fg3);
     final header = Container(
       key: ForgeKeys.webDecklistHeader,
       height: 42,
@@ -445,11 +507,13 @@ class _DecklistCard extends StatelessWidget {
                 TextSpan(
                   text: webDropLead,
                   children: [
-                    TextSpan(
-                      // EN-007 : l'extension du jeu (« .ydk »).
-                      text: GameScope.copyOf(context).dropExtension,
-                      style: ForgeText.mono(ForgeSize.caption, color: c.fg3),
-                    ),
+                    // EN-007 : l'extension du jeu (« .ydk »).
+                    TextSpan(text: ext, style: mono),
+                    // FT-121 : « ou un deck .zip ».
+                    if (takesDecks) ...[
+                      const TextSpan(text: ' ou un deck '),
+                      TextSpan(text: deckDropExtension, style: mono),
+                    ],
                   ],
                 ),
                 maxLines: 1,
@@ -530,10 +594,13 @@ class _DecklistCard extends StatelessWidget {
       ),
     );
 
-    return KeyedSubtree(
+    final deckImport = widget.deckImport;
+    final card = KeyedSubtree(
       key: ForgeKeys.webDropTarget,
       child: DropTarget(
         onDragDone: _onDragDone,
+        onDragEntered: (_) => setState(() => _hover = true),
+        onDragExited: (_) => setState(() => _hover = false),
         child: Container(
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
@@ -551,7 +618,14 @@ class _DecklistCard extends StatelessWidget {
                 focusNode: focusNode,
                 onChanged: onText,
               ),
-              if (!showStatus)
+              if (deckImport case DeckImportReading(:final fileName))
+                _ImportReading(
+                  fileName: fileName,
+                  onCancel: widget.onCancelImport,
+                )
+              else if (deckImport case final DeckImportFailed failed)
+                _ImportError(failed: failed, isWeb: widget.isWeb)
+              else if (!showStatus)
                 const SizedBox.shrink()
               else if (filled &&
                   GameScope.maybeOf(context)?.detect(text) is! DeckFits?)
@@ -574,6 +648,199 @@ class _DecklistCard extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+    if (!_hover) return card;
+    return Stack(
+      children: [
+        card,
+        Positioned.fill(
+          child: IgnorePointer(
+            child: _DropHover(extension: ext, takesDecks: takesDecks),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// FT-121 (E3b) : « Déposez le fichier pour l'ouvrir », fond `sf2`, filet de
+/// 2 à l'encre, pas d'accent.
+class _DropHover extends StatelessWidget {
+  const _DropHover({required this.extension, required this.takesDecks});
+
+  final String extension;
+  final bool takesDecks;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ForgeColors.of(context);
+    return Container(
+      key: ForgeKeys.importDropHover,
+      decoration: BoxDecoration(
+        color: c.sf2,
+        border: Border.all(color: c.fg1, width: 2),
+      ),
+      alignment: Alignment.center,
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 8,
+        children: [
+          Icon(ForgeIcons.upload, size: 24, color: c.fg1),
+          Text(
+            dropHoverTitle,
+            style: ForgeText.ui(
+              ForgeSize.title,
+              color: c.fg1,
+              weight: FontWeight.w700,
+            ),
+          ),
+          if (takesDecks)
+            Text(
+              dropHoverHint(extension),
+              textAlign: TextAlign.center,
+              style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// FT-121 (E5a) : « Lecture de deck.zip… », « Annuler », barre d'accent de
+/// 3 en bas.
+class _ImportReading extends StatelessWidget {
+  const _ImportReading({required this.fileName, required this.onCancel});
+
+  final String fileName;
+  final VoidCallback? onCancel;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ForgeColors.of(context);
+    return Container(
+      key: ForgeKeys.importReading,
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: c.bd)),
+      ),
+      child: Stack(
+        children: [
+          Container(
+            constraints: const BoxConstraints(minHeight: 52),
+            padding: const EdgeInsets.fromLTRB(12, 6, 6, 6),
+            child: Row(
+              spacing: 10,
+              children: [
+                Icon(ForgeIcons.pkg, size: 16, color: c.pr),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        importReadingTitle(fileName),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: ForgeText.ui(
+                          ForgeSize.body,
+                          color: c.fg1,
+                          weight: FontWeight.w700,
+                        ),
+                      ),
+                      Text(
+                        importReadingDetail,
+                        style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
+                      ),
+                    ],
+                  ),
+                ),
+                WebLink(
+                  key: ForgeKeys.importCancel,
+                  label: importCancelLabel,
+                  onPressed: onCancel ?? () {},
+                ),
+              ],
+            ),
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: 3,
+            child: LinearProgressIndicator(
+              minHeight: 3,
+              color: c.pr,
+              backgroundColor: Colors.transparent,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// FT-121 (E7a–E7c) : titre (desktop : avec le fichier), message, « Rien
+/// n'a été modifié. » ; filet gauche 3 `er`.
+class _ImportError extends StatelessWidget {
+  const _ImportError({required this.failed, required this.isWeb});
+
+  final DeckImportFailed failed;
+  final bool isWeb;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ForgeColors.of(context);
+    final title = importErrorTitle(failed);
+    final message =
+        '${importErrorMessage(failed, isWeb: isWeb)} '
+        '$nothingChanged';
+    final body = ForgeText.ui(ForgeSize.body, color: c.fg1);
+    return Container(
+      key: ForgeKeys.importError,
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      decoration: BoxDecoration(
+        color: c.sf,
+        border: Border(
+          top: BorderSide(color: c.bd),
+          left: BorderSide(color: c.er, width: 3),
+        ),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 8,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Icon(ForgeIcons.alert, size: 16, color: c.er),
+          ),
+          Expanded(
+            child: isWeb
+                ? Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(
+                          text: '$title. ',
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        TextSpan(text: message),
+                      ],
+                    ),
+                    style: body,
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 6,
+                    children: [
+                      Text(
+                        '$title — ${failed.fileName}',
+                        style: body.copyWith(fontWeight: FontWeight.w700),
+                      ),
+                      Text(message, style: body),
+                    ],
+                  ),
+          ),
+        ],
       ),
     );
   }

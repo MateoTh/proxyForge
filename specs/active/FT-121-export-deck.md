@@ -536,6 +536,11 @@ Feature: Menu Exporter, dépôt d'un deck, conflits
 | 2026-12-11 (P3) | Nom proposé « Nom (2) » | « Nom 2 », convention existante de `DesignLibrary.uniqueName` (précédent) | spec, prompt de maquette |
 | 2026-12-11 (P3) | Images nommées `designs/<id>-…` | `designs/<n>-…` (rang dans le manifeste) : l'id interne de Mes designs ne sort pas de la machine | spec, tests AC-1 |
 | 2026-12-11 (P3) | Garde FT-095 AC-7 : aucun « zip » dans `lib/`, pas d'`archive` dans `pubspec.yaml` | Garde resserrée (`test/features/forge/zip_removed_test.dart`) : « zip » et `package:archive/` permis seulement dans `domain/deck_archive/` et `data/deck_archive_codec.dart` ; la sortie ZIP d'images ne revient toujours pas. Conséquence directe de l'accord de Matéo pour `archive`. Les fichiers d'interface FT-121 (libellés « .zip », dépôt) devront être ajoutés à la liste au P5 de l'UI. | test FT-095, spec |
+| 2026-12-11 (P5 UI) | Garde FT-095 : liste de fichiers à étendre aux fichiers d'interface | Règle par ligne : hors des fichiers propres à FT-121 (`domain/deck_archive/`, codec, adaptateurs, port `deck_transfer.dart`, état, copy, menu, dialogue), toute ligne qui parle de ZIP doit parler du deck (`deck`, `archive`, `export`). Vérifié : un fichier sonde « un .zip des images upscalées » fait échouer la garde | test FT-095 |
+| 2026-12-11 (P5 UI) | Lecture : « Vérification des images · N designs perso » | « Vérification des images » seul : N n'est connu qu'une fois le ZIP lu, et la lecture n'a pas d'étape intermédiaire visible | contrat UI |
+| 2026-12-11 (P5 UI) | Erreur d'import : bloc sous le champ (desktop), ligne dans la carte (web) | Dans la carte Decklist sur les deux, à la place de la ligne d'état : desktop en deux lignes (titre « — fichier », message), web en une (titre en 700, message). La carte est partagée desktop / web (FT-107) | contrat UI |
+| 2026-12-11 (P5 UI) | Menu « Exporter » partout | Drapeau `ForgeState.deckTransfer` (codec et enregistrement injectés) : desktop et web ont le menu ; sans eux (mobile, tests à cubit simulé), « Copier la decklist » reste un bouton | cubit, composition roots |
+| 2026-12-11 (P5 UI) | Export refusé dans l'Aperçu seulement | Aussi dans Terminé, sous la ligne decklist (même menu, même refus possible) | UI |
 
 ## Avancement
 
@@ -544,6 +549,8 @@ Feature: Menu Exporter, dépôt d'un deck, conflits
 | 2026-12-11 | P3/P4 : 47 tests rouges (1b6bd15) | `flutter test` : `+2510 -50`, dont les tests FT-121 et les 2 gardes FT-095 AC-7 (resserrées dans le même commit) |
 | 2026-12-11 | P5 domaine : AC-1 à AC-7 verts | voir « Validation finale » ; UI et essai réel restaient |
 | 2026-12-11 | P2 UI : maquette rangée et figée (contrat UI, AC-8 à AC-12) | `refs/export-deck/maquette/` |
+| 2026-12-11 | P3/P4 UI : 36 tests rouges (fa25a20) — cubit 19, interface 17 | `+0 -19` (cubit), `+1 -17` (interface, le dépôt d'un `.txt` passait déjà) |
+| 2026-12-11 | P5 UI : AC-8 à AC-12 verts | voir « Validation finale » |
 
 Remarque P5 : la décompression passe par `ZipDirectory` + `Inflate.stream` vers
 une sortie bornée, jamais par `ZipDecoder` (qui décompresse sans limite les

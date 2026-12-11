@@ -16,6 +16,7 @@ import '../theme/forge_shadow.dart';
 import '../theme/forge_text.dart';
 import 'card_tile.dart' show ThumbnailImage;
 import 'copied_toast.dart';
+import 'export_menu.dart';
 import 'forge_buttons.dart';
 import 'sheet_view.dart';
 import '../web/web_formats.dart';
@@ -70,7 +71,11 @@ class DoneView extends StatefulWidget {
     required this.onNewDecklist,
     required this.onEditDecklist,
     this.isWeb = false,
+    this.export,
   });
+
+  /// FT-121 : le menu « Exporter » à la place de « Copier la decklist ».
+  final DeckExportActions? export;
 
   /// FT-106 (W6) : « Télécharger le PDF » ([onReveal] télécharge sur le
   /// web) et « Ouvrir dans un onglet » au lieu de « Révéler » ; rappel
@@ -231,15 +236,33 @@ class _DoneViewState extends State<DoneView> {
                     style: ForgeText.ui(ForgeSize.body, color: c.fg3),
                   ),
                 ),
-              ForgeSecondaryButton.flat(
-                key: ForgeKeys.copyDecklist,
-                label: _copied ? decklistCopiedLabel : copyDecklistShortLabel,
-                icon: _copied ? ForgeIcons.check : ForgeIcons.copy,
-                onPressed: _copy,
-              ),
+              if (widget.export case final export?)
+                ExportMenu(
+                  actions: export,
+                  isWeb: widget.isWeb,
+                  copied: _copied,
+                  onCopy: _copy,
+                  enabled: state.hasDecklist,
+                  height: 32,
+                )
+              else
+                ForgeSecondaryButton.flat(
+                  key: ForgeKeys.copyDecklist,
+                  label: _copied ? decklistCopiedLabel : copyDecklistShortLabel,
+                  icon: _copied ? ForgeIcons.check : ForgeIcons.copy,
+                  onPressed: _copy,
+                ),
             ],
           ),
         ),
+        if (widget.export?.status case DeckExportRefused(:final names))
+          Padding(
+            padding: right,
+            child: ExportRefusedBar(
+              names: names,
+              onRemove: widget.export!.onRemoveDesigns,
+            ),
+          ),
         Expanded(
           child: SingleChildScrollView(
             padding: right,
@@ -302,6 +325,20 @@ class _DoneViewState extends State<DoneView> {
             right: 0,
             bottom: 82,
             child: const Center(child: CopiedToast()),
+          ),
+        if (widget.export?.status case final DeckExportDone done)
+          Positioned(
+            left: 20,
+            right: 20,
+            bottom: 82,
+            child: Center(
+              child: ExportDoneToast(
+                done: done,
+                isWeb: widget.isWeb,
+                onReveal: widget.export!.onReveal,
+                onDismiss: widget.export!.onDismiss,
+              ),
+            ),
           ),
       ],
     );

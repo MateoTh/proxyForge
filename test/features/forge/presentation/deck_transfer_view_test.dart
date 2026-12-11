@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter/material.dart';
@@ -234,12 +233,24 @@ void main() {
         },
       );
       await tester.tap(find.byKey(ForgeKeys.exportMenu));
-      await tester.pumpAndSettle();
+      // Un design à l'Aperçu anime sa vignette : pas de pumpAndSettle.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
       await tester.runAsync(() async {
         await tester.tap(find.byKey(ForgeKeys.exportZip));
-        await Future<void>.delayed(const Duration(milliseconds: 50));
+        // Le vrai codec ré-encode les images : on attend la fin de l'export.
+        for (
+          var i = 0;
+          i < 100 && page.cubit.state.deckExport is DeckExportRunning?;
+          i++
+        ) {
+          await Future<void>.delayed(const Duration(milliseconds: 20));
+        }
       });
-      await tester.pumpAndSettle();
+      // Un design à l'Aperçu anime sa vignette : pas de pumpAndSettle.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(page.cubit.state.deckExport, isA<DeckExportDone>());
       expect(page.h.deckSaver.saved.single.$1, 'deck-test.zip');
       expect(find.byKey(ForgeKeys.exportDoneBar), findsOneWidget);
       expect(
@@ -259,7 +270,7 @@ void main() {
       page.cubit.emit(
         page.cubit.state.copyWith(deckExport: const DeckExportRunning()),
       );
-      await tester.pump();
+      await tester.pump(Duration.zero);
       expect(find.text('Export en cours…'), findsOneWidget);
     });
   });
@@ -341,7 +352,7 @@ void main() {
           deckImport: const DeckImportReading('deck-client.zip'),
         ),
       );
-      await tester.pump();
+      await tester.pump(Duration.zero);
       expect(find.byKey(ForgeKeys.importReading), findsOneWidget);
       expect(find.text('Lecture de deck-client.zip…'), findsOneWidget);
       expect(find.text('Vérification des images'), findsOneWidget);
@@ -485,7 +496,7 @@ void main() {
           ),
         ),
       );
-      await tester.pump();
+      await tester.pump(Duration.zero);
       expect(find.byKey(ForgeKeys.importError), findsOneWidget);
       expect(find.text('Image manquante — deck-client.zip'), findsOneWidget);
       expect(
@@ -508,7 +519,7 @@ void main() {
           ),
         ),
       );
-      await tester.pump();
+      await tester.pump(Duration.zero);
       expect(
         find.textContaining(
           'Ce deck vient d’une version plus récente de proxyforge : rechargez '

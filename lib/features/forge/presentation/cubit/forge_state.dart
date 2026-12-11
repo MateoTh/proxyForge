@@ -17,6 +17,7 @@ import '../../domain/models/forge_settings.dart';
 import '../../domain/models/printing.dart';
 import '../../domain/models/render_sample.dart';
 import '../../domain/models/related_part.dart';
+import '../../domain/ports/pickers.dart' show deckArchiveExtension;
 import '../../domain/ports/scan_source.dart';
 import '../../domain/print_languages.dart';
 import '../../domain/printing_strip.dart';
@@ -65,7 +66,10 @@ class FileDecklist extends DecklistInput {
   String get baseName {
     // FT-118 : `.ydk` comme `.txt`.
     final lower = name.toLowerCase();
-    return lower.endsWith('.txt') || lower.endsWith('.ydk')
+    // FT-121 : un deck importé garde le nom de son ZIP.
+    return lower.endsWith('.txt') ||
+            lower.endsWith('.ydk') ||
+            lower.endsWith('.$deckArchiveExtension')
         ? name.substring(0, name.length - 4)
         : name;
   }
@@ -1658,7 +1662,12 @@ class ForgeState extends Equatable {
     this.deckImport,
     this.importNotice,
     this.deckExport,
+    this.deckTransfer = false,
   });
+
+  /// FT-121 : export et import d'un deck `.zip` disponibles (desktop, web) ;
+  /// sans eux (mobile), « Copier la decklist » reste un bouton.
+  final bool deckTransfer;
 
   /// FT-121 : import d'un deck `.zip` en cours ou refusé, à l'accueil.
   final DeckImportStatus? deckImport;
@@ -1741,6 +1750,7 @@ class ForgeState extends Equatable {
       deckExport: deckExport == _unset
           ? this.deckExport
           : deckExport as DeckExportStatus?,
+      deckTransfer: deckTransfer,
       run: run ?? this.run,
       changedArtworks: changedArtworks ?? this.changedArtworks,
       phase: phase ?? this.phase,
@@ -1787,5 +1797,6 @@ class ForgeState extends Equatable {
     deckImport,
     importNotice,
     deckExport,
+    deckTransfer,
   ];
 }
