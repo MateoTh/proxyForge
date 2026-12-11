@@ -26,8 +26,8 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   project.set_dart_entrypoint_arguments(std::move(command_line_arguments));
 
   FlutterWindow window(project);
-  // FT-120 : 1280 × 720, centrée sur le moniteur principal ; ensuite, la
-  // place retenue à la dernière fermeture.
+  // FT-120 : zone client de 1280 × 720, centrée sur le moniteur principal ;
+  // ensuite, la place retenue à la dernière fermeture.
   Win32Window::Size size(1280, 720);
   Win32Window::Point origin = CenteredOrigin(size);
   if (!window.Create(L"proxyforge", origin, size)) {

@@ -7,14 +7,17 @@
 
 // FT-120 : place de la fenêtre principale.
 //
-// - Première ouverture : |size| (unités logiques), réduite à la zone de
+// - Première ouverture : une zone client de |size| (unités logiques), comme
+//   le contenu de 1280 × 720 de macOS ; la fenêtre est réduite à la zone de
 //   travail du moniteur principal si elle est plus petite, et centrée dedans.
 // - Ouvertures suivantes : la place et la taille « normales » retenues à la
 //   dernière fermeture (registre de l'utilisateur), si elles tombent encore
 //   sur un écran.
 
-// Origine (unités logiques) qui centre |size| dans la zone de travail du
-// moniteur principal ; |size| est réduite à cette zone si besoin.
+// |size| : zone client voulue (unités logiques). Elle devient la taille
+// extérieure de la fenêtre (barre de titre et bords compris), réduite à la
+// zone de travail du moniteur principal si besoin. Renvoie l'origine
+// (unités logiques) qui centre la fenêtre dans cette zone.
 Win32Window::Point CenteredOrigin(Win32Window::Size& size);
 
 // Reprend la place retenue, sans montrer la fenêtre (elle l'est au premier

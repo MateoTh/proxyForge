@@ -132,6 +132,12 @@ void main() {
           expect(chevron.bottom - baseline, closeTo(-.049 * size, .5));
 
           final pill = tester.getRect(find.byKey(GameTitle.pickerKey));
+          // Le soulignement reste celui du nom (FT-114), dans la pastille.
+          expect(style.decoration, TextDecoration.underline);
+          expect(style.decorationThickness, 1);
+          final nameRect = tester.getRect(nameFinder);
+          expect(pill.top, lessThanOrEqualTo(nameRect.top));
+          expect(pill.bottom, greaterThanOrEqualTo(nameRect.bottom));
           final b = await bands(tester, game);
           expect(pill.top, greaterThanOrEqualTo(b[0].$2), reason: 'ligne 1');
           expect(pill.bottom, lessThanOrEqualTo(b[2].$1), reason: 'ligne 3');
