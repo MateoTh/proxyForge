@@ -328,8 +328,12 @@ toujours pas compilé.
 
 ### Verdict
 
-En attente : toutes les preuves automatiques sont vertes ; restent
-AC-6 en partie et AC-7 (compilation et essai Windows), et l'essai réel de
-Matéo (macOS : première ouverture, redimensionner, quitter, rouvrir ;
-titre et logo sur desktop, web et mobile ; Windows : idem, et sur deux
-écrans d'échelles différentes s'il en a).
+**GO de Matéo sur macOS, web et mobile** (2026-12-11, « je valide
+pour mac » puis « je valide tout ») : fenêtre macOS, titre et logo des
+cinq jeux sur l'app macOS, le web (build release servi en local, large et
+étroit, clair et sombre) et l'app iPhone (simulateur).
+
+Reste **AC-7 (Windows)** : compilation par le workflow « Windows
+release » au premier push autorisé, puis essai de Matéo (première
+ouverture, redimensionner, quitter, rouvrir ; deux écrans d'échelles
+différentes s'il en a). La spec reste dans `specs/active/` d'ici là.
