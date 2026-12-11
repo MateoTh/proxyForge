@@ -80,9 +80,20 @@ class RiftboundDecklistParser implements DeckParser {
     return DecklistParseResult(entries: entries, unrecognized: unrecognized);
   }
 
+  /// Une ligne faite seulement de codes : `OGN-249-1 VEN-139-2 …` (Tabletop
+  /// Simulator) ou un code de deck d'un seul bloc (`CIAAAAAA…`).
+  static final RegExp _codesOnly = RegExp(
+    r'^[A-Z]{2,4}-[A-Za-z0-9-]+(\s+[A-Z]{2,4}-[A-Za-z0-9-]+)*$'
+    r'|^[A-Z0-9]{16,}$',
+  );
+
   @override
   DeckEntry? parseLine(String line, {DeckSection section = DeckSection.main}) {
     if (_header.hasMatch(line)) return null;
+    // Sans quantité : un exemplaire, comme en Magic. Un code Tabletop
+    // Simulator ou un code de deck n'est pas un nom de carte.
+    if (_codesOnly.hasMatch(line)) return null;
+    line = DecklistParser.withImpliedQuantity(line);
     final design = DecklistParser.designOf(line);
     final body = DecklistParser.stripTags(line);
     // Une ligne Magic n'est pas une carte Riftbound au nom étrange.

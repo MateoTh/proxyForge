@@ -225,6 +225,8 @@ class YugiohDeckParser implements DeckParser, DeckNormalizer {
   /// d'extension) ; `null` : pas une carte.
   ({DeckEntry entry, bool signed})? _read(String line) {
     if (_ignored(line)) return null;
+    // Sans quantité : un exemplaire, comme en Magic.
+    line = DecklistParser.withImpliedQuantity(line);
     final design = DecklistParser.designOf(line);
     final body = DecklistParser.stripTags(line);
     // Une ligne Magic n'est pas une carte Yu-Gi-Oh! au nom étrange.
