@@ -80,11 +80,13 @@ Never _fail(
   List<String> names = const [],
   int? version,
   String? detail,
+  bool back = false,
 }) => throw DeckArchiveException(
   error,
   names: names,
   version: version,
   detail: detail,
+  back: back,
 );
 
 /// Un nom d'entrée ou un chemin du manifeste acceptable : relatif, sans
@@ -341,7 +343,7 @@ class _Reader {
 
   ArchivedDesign _design(_Declared d) {
     final (front, size) = _image(d.name, d.front);
-    final back = d.back == null ? null : _image(d.name, d.back!).$1;
+    final back = d.back == null ? null : _image(d.name, d.back!, back: true).$1;
     return ArchivedDesign(
       name: d.name,
       identity: d.identity,
@@ -353,13 +355,21 @@ class _Reader {
   }
 
   /// Image vérifiée (PNG / JPEG, taille, format carte) et réencodée en PNG.
-  (Uint8List, ImageSize) _image(String design, String path) {
+  (Uint8List, ImageSize) _image(
+    String design,
+    String path, {
+    bool back = false,
+  }) {
     if (!_entries.containsKey(path)) {
-      _fail(DeckArchiveError.missingImage, names: [design]);
+      _fail(DeckArchiveError.missingImage, names: [design], back: back);
     }
     final data = _bytes(path, limits.maxImageBytes);
-    Never bad() =>
-        _fail(DeckArchiveError.badImage, names: [design], detail: path);
+    Never bad() => _fail(
+      DeckArchiveError.badImage,
+      names: [design],
+      detail: path,
+      back: back,
+    );
     final size = measureImageBytes(data);
     if (size == null ||
         size.width > limits.maxSide ||

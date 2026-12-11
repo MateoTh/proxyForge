@@ -161,6 +161,7 @@ class DeckArchiveException implements Exception {
     this.names = const [],
     this.version,
     this.detail,
+    this.back = false,
   });
 
   final DeckArchiveError error;
@@ -170,6 +171,9 @@ class DeckArchiveException implements Exception {
 
   /// Version lue, pour [DeckArchiveError.tooRecent].
   final int? version;
+
+  /// L'image en défaut est le verso (« (verso) » dans le message).
+  final bool back;
 
   /// Précision technique (nom d'entrée, jeu inconnu…), jamais montrée telle
   /// quelle.

@@ -597,7 +597,8 @@ void main() {
         throwsA(
           isA<DeckArchiveException>()
               .having((e) => e.error, 'error', DeckArchiveError.missingImage)
-              .having((e) => e.names, 'names', ['Or']),
+              .having((e) => e.names, 'names', ['Or'])
+              .having((e) => e.back, 'back', isFalse),
         ),
       );
       expect(
@@ -609,7 +610,31 @@ void main() {
             ),
           }),
         ),
-        fails(DeckArchiveError.missingImage),
+        throwsA(
+          isA<DeckArchiveException>()
+              .having((e) => e.error, 'error', DeckArchiveError.missingImage)
+              .having((e) => e.back, 'back (verso)', isTrue),
+        ),
+      );
+    });
+
+    test('AC-12 - an unreadable back image names the back face', () {
+      expect(
+        () => decode(
+          zipOf({
+            ...validEntries(),
+            'designs/1-back.png': utf8.encode('not an image'),
+            'manifest.json': manifestOf(
+              designs: [designJson('Or', back: 'designs/1-back.png')],
+            ),
+          }),
+        ),
+        throwsA(
+          isA<DeckArchiveException>()
+              .having((e) => e.error, 'error', DeckArchiveError.badImage)
+              .having((e) => e.names, 'names', ['Or'])
+              .having((e) => e.back, 'back (verso)', isTrue),
+        ),
       );
     });
 
