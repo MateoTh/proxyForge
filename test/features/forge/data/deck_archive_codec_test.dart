@@ -376,7 +376,6 @@ void main() {
         'designs/../../evil.png',
         '/etc/evil.png',
         'C:/evil.png',
-        r'designs\evil.png',
         'designs/ev\u0000il.png',
         'designs/ev\nil.png',
       ]) {
@@ -386,6 +385,19 @@ void main() {
           reason: name,
         );
       }
+    });
+
+    test('AC-5 - a backslash path, written raw in the ZIP', () {
+      // L'encodeur d'archive change `\` en `/` : on patche les octets.
+      final zip = zipOf({...validEntries(), 'designs_.._.._evil.png': card()});
+      final patched = Uint8List.fromList(zip);
+      final text = latin1.decode(patched);
+      for (final m in RegExp(
+        r'designs_\.\._\.\._evil',
+      ).allMatches(text).toList()) {
+        patched.setRange(m.start, m.end, latin1.encode(r'designs\..\..\evil'));
+      }
+      expect(() => decode(patched), fails(DeckArchiveError.unsafePath));
     });
 
     test('AC-5 - a manifest path that leaves the archive is refused', () {

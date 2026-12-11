@@ -12,7 +12,7 @@ updated: 2026-12-11
 started: 2026-12-11
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P5
 ---
 
 # FT-121 : Exporter un deck complet en ZIP et le réimporter d'un geste
@@ -267,9 +267,9 @@ après l'import (Scryfall, TCGdex, …) suit le flux normal.
 |----|--------|---------|--------|
 | 1–5 | domain | `lib/features/forge/domain/deck_archive/deck_archive.dart` | Nouveau : modèle `DeckArchive`, `DeckArchiveError`, limites |
 | 1 | data (pur, sans `dart:io`) | `lib/features/forge/data/deck_archive_codec.dart` | Nouveau : `encodeDeckArchive` / `decodeDeckArchive` (paquet `archive`) |
-| 6–7 | domain | `lib/features/forge/domain/deck_archive/deck_import_plan.dart` | Nouveau : `planDeckImport`, résolutions, réécriture de la decklist |
+| 1, 6–7 | domain | `lib/features/forge/domain/deck_archive/deck_import.dart` | Nouveau : `collectDeckArchive` (export), `planDeckImport`, `proposedName`, `resolutionErrors`, `applyDeckImport` (compensation par retrait des ajouts) |
 | 7 | domain port | `lib/features/forge/domain/ports/design_store.dart` | Étendu : ajout d'un design depuis des octets PNG déjà cadrés (`addImported`) et remplacement depuis octets |
-| 7 | data | `lib/features/forge/data/design_codec.dart` | Implémente l'ajout depuis octets (réencodage PNG) |
+| 7 | data | `lib/features/forge/data/design_codec.dart`, `file_design_store.dart`, `web/web_design_store.dart` | `readImage`, `addPng`, `replaceWithPng` (PNG déjà vérifiés et réencodés par le codec) ; `writeFile` en `.part` puis renommé sur disque |
 | — | build | `pubspec.yaml` | `archive: ^4.2.0` en dépendance directe (accordé) |
 | 8 | presentation | à définir après la maquette | — |
 
@@ -373,6 +373,22 @@ Feature: Export / import d'un deck en ZIP
 | 2026-12-11 (P3) | Images nommées `designs/<id>-…` | `designs/<n>-…` (rang dans le manifeste) : l'id interne de Mes designs ne sort pas de la machine | spec, tests AC-1 |
 | 2026-12-11 (P3) | Garde FT-095 AC-7 : aucun « zip » dans `lib/`, pas d'`archive` dans `pubspec.yaml` | Garde resserrée (`test/features/forge/zip_removed_test.dart`) : « zip » et `package:archive/` permis seulement dans `domain/deck_archive/` et `data/deck_archive_codec.dart` ; la sortie ZIP d'images ne revient toujours pas. Conséquence directe de l'accord de Matéo pour `archive`. Les fichiers d'interface FT-121 (libellés « .zip », dépôt) devront être ajoutés à la liste au P5 de l'UI. | test FT-095, spec |
 
+## Avancement
+
+| Date | Étape | Preuve |
+|------|-------|--------|
+| 2026-12-11 | P3/P4 : 47 tests rouges (1b6bd15) | `flutter test` : `+2510 -50` (47 FT-121 + 2 gardes FT-095 avant resserrement + 1) |
+| 2026-12-11 | P5 domaine : AC-1 à AC-7 verts | voir « Validation finale » ; UI (AC-8) et essai réel (AC-9) restent |
+
+Remarque P5 : la décompression passe par `ZipDirectory` + `Inflate.stream` vers
+une sortie bornée, jamais par `ZipDecoder` (qui décompresse sans limite les
+entrées marquées lien symbolique) ni par le décodeur zlib natif (qui
+accumule tout avant d'écrire). Un ZIP vide est `notZip`. Le chiffrement et
+les compressions autres que « stocké » et « deflate » sont refusés
+(`notZip`). Les remplacements sont écrits après tous les ajouts ; en cas
+d'échec, seuls les ajouts de l'import sont retirés (un remplacement déjà
+écrit reste : `DesignStore` n'a pas de transaction).
+
 ## Registre des dettes
 
 | Dette | Preuve de substitution | Plan de retour | Levée le |
@@ -381,9 +397,9 @@ Feature: Export / import d'un deck en ZIP
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test` (AC-7 Kill déjà rouge sur main, hors chantier)
+- [x] `dart format .` — domaine, 2026-12-11 : `dart format --set-exit-if-changed lib test` → 0
+- [x] `flutter analyze` — domaine, 2026-12-11 : `175 issues found`, toutes `info`, autant que `main` (ff0d64c) ; aucune dans les fichiers FT-121
+- [x] `flutter test` — domaine, 2026-12-11 : `00:52 +2561: All tests passed!` (dont 48 FT-121 ; « AC-7 Kill » de `process_upscale_runner_test.dart`, signalé rouge sur main, est passé sur ce run)
 - [ ] Design canonique figé
 - [ ] QA exécutée
 

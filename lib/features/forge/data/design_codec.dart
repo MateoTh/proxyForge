@@ -48,7 +48,21 @@ abstract class DesignStoreCore implements DesignStore {
   Future<void> writeFile(String path, Uint8List bytes);
 
   @override
-  Future<Uint8List> readImage(String path) => throw UnimplementedError();
+  Future<Uint8List> readImage(String path) => readBytes(path);
+
+  /// Écrit les PNG d'un design sous l'id [id] ; rend (recto, verso).
+  Future<(String, String?)> _writePng(
+    String id,
+    Uint8List front,
+    Uint8List? back,
+  ) async {
+    final frontPath = pathOf('$id-front.png');
+    await writeFile(frontPath, front);
+    if (back == null) return (frontPath, null);
+    final backPath = pathOf('$id-back.png');
+    await writeFile(backPath, back);
+    return (frontPath, backPath);
+  }
 
   @override
   Future<Design> addPng({
@@ -59,7 +73,24 @@ abstract class DesignStoreCore implements DesignStore {
     required Uint8List front,
     required ImageSize size,
     Uint8List? back,
-  }) => throw UnimplementedError();
+  }) async {
+    final all = await _all();
+    final id = _newId();
+    final (frontPath, backPath) = await _writePng(id, front, back);
+    final design = Design(
+      id: id,
+      name: name,
+      identity: identity,
+      cardName: cardName,
+      createdAt: _clock(),
+      frontPath: frontPath,
+      backPath: backPath,
+      size: size,
+      game: game,
+    );
+    await _save([...all, design]);
+    return design;
+  }
 
   @override
   Future<Design> replaceWithPng(
@@ -70,7 +101,25 @@ abstract class DesignStoreCore implements DesignStore {
     required Uint8List front,
     required ImageSize size,
     Uint8List? back,
-  }) => throw UnimplementedError();
+  }) async {
+    final all = await _all();
+    final id = _newId();
+    final (frontPath, backPath) = await _writePng(id, front, back);
+    final replaced = Design(
+      id: id,
+      name: design.name,
+      identity: identity,
+      cardName: cardName,
+      createdAt: design.createdAt,
+      frontPath: frontPath,
+      backPath: backPath,
+      size: size,
+      game: game,
+    );
+    await _save([for (final d in all) d.id == design.id ? replaced : d]);
+    await _deleteFiles(design);
+    return replaced;
+  }
 
   static String _randomId() {
     final r = Random.secure();

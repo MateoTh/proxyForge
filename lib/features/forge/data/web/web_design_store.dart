@@ -54,5 +54,5 @@ class WebDesignStore extends DesignStoreCore {
 
   @override
   Future<void> writeFile(String path, Uint8List bytes) =>
-      throw UnimplementedError();
+      files.write(path, bytes);
 }
