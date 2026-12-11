@@ -90,7 +90,7 @@ maquette rend la position exacte des menus et dialogues indicative.
 | Export en cours / fait | desktop, web | E2a–E2c | copy, états |
 | Export refusé | desktop (le web reprend) | E7d, **sans** « Importer l'image… » | copy, bandeau |
 | Dépôt d'un fichier | desktop et web : carte Decklist de l'accueil | E4a (cible = carte entière), E3a/E3b pour la copy | copy, survol |
-| Téléphone (web 375) | web étroit | E4b, E4c | « Choisir un fichier… » seul |
+| Téléphone (web 375) | web étroit | E4b, E4c — **non fait dans FT-121** | sous 720 px le web affiche les écrans mobiles (`WebLayoutSwitch`), hors chantier ; voir Registre des dettes |
 | Lecture du ZIP | desktop, web | E5a, E5d, E4c | copy, barre 3 px |
 | Arrivée dans l'Aperçu | desktop, web | E5b, E5c | bandeau vert |
 | Conflit de noms | desktop (le web reprend) | E6a–E6d, sous-ligne « créé le … » | structure, copy, validation |
@@ -113,12 +113,12 @@ le deck (`1 design perso`, `3 designs perso` ; `1 carte`, `24 cartes`).
 | Bouton | « Exporter » + chevron | remplace « Copier la decklist » au même endroit : pied de l'Aperçu desktop (h 40), ligne de la decklist de Terminé desktop et web (h 32). États : repos, survol, ouvert (inversé encre / papier), en cours, désactivé (aucun deck). Pas sur mobile. |
 | Infobulle | « Copier la decklist, l’enregistrer en .txt ou exporter le deck complet (.zip). » | |
 | Entrée 1 | « Copier la decklist » / « Dans le presse-papiers, avec vos choix d’artworks. » | même effet qu'aujourd'hui, y compris « Copié » |
-| Entrée 2 | desktop « Enregistrer la decklist (.txt)… », web « Télécharger la decklist (.txt) » / « Le texte seul, sans les images. » | desktop : **nouveau** (fenêtre d'enregistrement) ; web : l'ancien « Télécharger en .txt » rentre dans le menu |
+| Entrée 2 | desktop « Enregistrer la decklist (.txt)… », web « Télécharger la decklist (.txt) » / « Le texte seul, sans les images. » | **nouveau** sur les deux : desktop, fenêtre d'enregistrement ; web, téléchargement. (Le bouton web « Télécharger en .txt » de la maquette Forge n'a jamais été codé.) Pas de message après coup. |
 | Entrée 3 | desktop « Exporter le deck (.zip)… », web « Exporter le deck (.zip) » / « La decklist et les images de vos N designs perso, en un seul fichier à déposer dans proxyforge. » ; sans design perso : « La decklist, en un seul fichier à déposer dans proxyforge. » | largeur du menu 340, titre en 700 + ligne d'explication |
 | En cours | « Export en cours… » + indicateur, bouton désactivé | |
 | Fait, desktop | « Deck exporté : <nom>.zip · N cartes · N designs perso · 4,2 Mo » + `revealLabel` (« Révéler dans le Finder » / « Révéler dans l’Explorateur ») | segment « designs perso » omis s'il n'y en a pas ; fenêtre d'enregistrement annulée : rien |
 | Fait, web | « Deck téléchargé : <nom>.zip · N cartes · N designs perso · 4,2 Mo » | |
-| Nom du fichier | `<nom de base>.zip`, même nom de base que le PDF | `deck.zip` pour une decklist collée |
+| Nom du fichier | `<nom de base>.zip` / `.txt`, même nom de base que le PDF | `decklist.zip` pour une decklist collée (nom de base existant) ; un deck importé garde le nom de son ZIP |
 
 ### Export refusé (E7d)
 
@@ -171,6 +171,7 @@ page pour la mettre à jour ».
 | `missingImage`, `badImage`, `missingDesign` | Image manquante | L’image du design « Tolvada nuit » (verso) est absente ou illisible dans le ZIP. Demandez un nouvel export à l’auteur du deck. (« (verso) » seulement pour la 2ᵉ face) |
 | `tooLarge`, `tooManyFiles`, `unsafePath` | ZIP refusé | Ce ZIP est trop volumineux ou contient des fichiers inattendus : il n’a pas été ouvert. Demandez un nouvel export à l’auteur du deck. |
 | `unknownGame` | Jeu inconnu | Ce deck est pour un jeu que cette version de proxyforge ne connaît pas. Mettez l’app à jour, puis déposez-le à nouveau. |
+| écriture dans Mes designs impossible (disque, quota du navigateur) — **ajout**, absent de la maquette | Import impossible | Les designs n’ont pas pu être enregistrés dans Mes designs. Rien n’a été modifié. |
 
 ### Copy interdite
 
@@ -178,7 +179,6 @@ page pour la mettre à jour ».
 |---------------------|----------|----------------|
 | « utilisé dans N decks » | l'app ne garde pas la liste des decks | « créé le JJ/MM/AAAA » |
 | « Importer l’image… » (export refusé) | arbitrage de Matéo | « Retirer le design » seul |
-| « Télécharger en .txt » (bouton à part, web) | rentre dans le menu | « Télécharger la decklist (.txt) » |
 | tout texte de `DeckArchiveException.detail` | technique | messages du tableau ci-dessus |
 
 ## Invariants de cohérence (si UI)
@@ -531,6 +531,8 @@ Feature: Menu Exporter, dépôt d'un deck, conflits
 | 2026-12-11 (UI) | « Importer l’image… » dans l'export refusé | Retiré (Matéo) : « Retirer le design » seul | contrat UI, AC-9 |
 | 2026-12-11 (UI) | « utilisé dans N decks » | Date de création du design (Matéo) : l'app ne garde pas la liste des decks | contrat UI, AC-11 |
 | 2026-12-11 (UI) | Zone de dépôt desktop de la maquette (E3a) | Carte Decklist partagée desktop / web (FT-107), traitement E4a | contrat UI |
+| 2026-12-11 (UI, P1) | Web : « Télécharger en .txt » existant rentré dans le menu | Ce bouton n'existe pas dans le code : l'entrée .txt est nouvelle sur le web aussi | contrat UI |
+| 2026-12-11 (UI, P1) | Téléphone web (E4b, E4c) dans FT-121 | Hors chantier : sous 720 px, le web est l'interface mobile | dette ci-dessous |
 | 2026-12-11 (P3) | Nom proposé « Nom (2) » | « Nom 2 », convention existante de `DesignLibrary.uniqueName` (précédent) | spec, prompt de maquette |
 | 2026-12-11 (P3) | Images nommées `designs/<id>-…` | `designs/<n>-…` (rang dans le manifeste) : l'id interne de Mes designs ne sort pas de la machine | spec, tests AC-1 |
 | 2026-12-11 (P3) | Garde FT-095 AC-7 : aucun « zip » dans `lib/`, pas d'`archive` dans `pubspec.yaml` | Garde resserrée (`test/features/forge/zip_removed_test.dart`) : « zip » et `package:archive/` permis seulement dans `domain/deck_archive/` et `data/deck_archive_codec.dart` ; la sortie ZIP d'images ne revient toujours pas. Conséquence directe de l'accord de Matéo pour `archive`. Les fichiers d'interface FT-121 (libellés « .zip », dépôt) devront être ajoutés à la liste au P5 de l'UI. | test FT-095, spec |
@@ -556,6 +558,7 @@ d'échec, seuls les ajouts de l'import sont retirés (un remplacement déjà
 
 | Dette | Preuve de substitution | Plan de retour | Levée le |
 |-------|------------------------|----------------|----------|
+| Web étroit (< 720 px, écrans mobiles) : ni menu « Exporter », ni import d'un `.zip` (E4b, E4c) | le web étroit garde « Copier la decklist » et le `.txt` ; le web large et le desktop ont tout | avec le chantier mobile (export / import sur mobile) | |
 | | | | |
 
 ## Validation finale / preuves
