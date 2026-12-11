@@ -55,7 +55,7 @@ le deck tel que le client l'a construit, directement dans l'**Aperçu**.
 3. Un deck **sans** design perso reste exportable (le ZIP ne contient alors
    que la decklist) et importable.
 4. Le ZIP porte son **jeu**. À l'import, l'app **bascule sur le jeu du ZIP**
-   si ce n'est pas le jeu courant (avec un avis discret), charge la decklist
+   si ce n'est pas le jeu courant (signalé dans l'avis d'import), charge la decklist
    et **ouvre l'Aperçu** comme si on avait cliqué « Changer les artworks ».
 5. Les designs du client sont **ajoutés pour de bon** à « Mes designs ».
 6. **Conflit de nom** : si « Mes designs » contient déjà un design du même nom
@@ -106,6 +106,9 @@ le deck tel que le client l'a construit, directement dans l'**Aperçu**.
   - **image manquante** ou illisible dans le ZIP (nommer le design) ;
   - ZIP **trop gros** ou suspect (trop de fichiers, chemin interdit) ;
   - **jeu inconnu** de cette version de l'app.
+- **E7 bis. Erreur à l'export** : la decklist cite un design perso qui
+  n'existe plus dans Mes designs (« image manquante » dans l'Aperçu) :
+  l'export est refusé et nomme les designs à recréer ou à retirer.
 - **E8. Composants** : bouton / menu d'export (repos, survol, en cours,
   désactivé), zone de dépôt (repos, survol avec fichier, lecture, erreur),
   ligne de conflit, en clair et sombre.

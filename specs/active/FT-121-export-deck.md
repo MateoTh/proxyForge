@@ -1,7 +1,7 @@
 ---
 id: FT-121
 title: "Exporter un deck complet en ZIP (decklist + designs perso) et le réimporter d'un geste"
-status: draft
+status: approved
 priority: high
 assigned_to: "Matéo"
 assigned_agent: "claude"
@@ -12,14 +12,16 @@ updated: 2026-12-11
 started: 2026-12-11
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P1
+phase: P2
 ---
 
 # FT-121 : Exporter un deck complet en ZIP et le réimporter d'un geste
 
-> **Brouillon (P1).** Le domaine (format, lecture / écriture, validation,
-> plan d'import) est rédigé et soumis à Matéo. La partie écran attend la
-> maquette Claude Design (prompt : `refs/export-deck/PROMPT-CLAUDE-DESIGN-export-deck.md`).
+> **Domaine figé (P2), validé par Matéo le 2026-12-11** (« Oui, valide
+> tout ») : format, lecture / écriture, validation, plan d'import. La partie
+> écran (AC-8) attend la maquette Claude Design (prompt :
+> `refs/export-deck/PROMPT-CLAUDE-DESIGN-export-deck.md`) et sera figée par
+> un second commit `[SPEC]`.
 >
 > **Exception accordée par Matéo (2026-12-11)** à « une seule spec dans
 > `active/` » : FT-083, FT-117 (reporté) et FT-120 y sont encore ; FT-121
@@ -213,7 +215,7 @@ transaction ; on compense par suppression.)*
 | `GameId` | jeu du manifeste | inconnu (jeu futur, faute de frappe) | refus `unknownGame` | AC-5 |
 | Design | `backPath` | `null` / verso perso | `back: null` / `designs/<id>-back.png` | AC-3 |
 | Ligne de decklist | recto `[perso:]` / dos d'une paire `[perso:]` (FT-113) / section `// Jetons` | | les trois exportés et réimportés | AC-3 |
-| Ligne de decklist | `[perso: nom]` sans design lié (manquant chez l'exportateur) | | gardée telle quelle dans la decklist, pas dans le manifeste → **refus `missingDesign` à l'import** *(à trancher : voir Points ouverts)* | AC-5 |
+| Ligne de decklist | `[perso: nom]` sans design lié (manquant chez l'exportateur) | | gardée telle quelle dans la decklist, pas dans le manifeste → **refus `missingDesign` à l'import** ; à l'export, refus `missingDesigns(noms)` (on ne produit pas un ZIP inimportable) | AC-5 |
 | Image | PNG / JPEG / autre | | PNG, JPEG acceptés ; autre refusé | AC-5 |
 | Conflit | renommer / remplacer / garder le mien / annuler | | voir « Import » | AC-7 |
 | Version | `< 1`, `1`, `> 1`, absente | | `1` lue ; `> 1` → `tooRecent` ; absente ou `< 1` → `notProxyforge` | AC-5 |
@@ -351,15 +353,16 @@ Feature: Export / import d'un deck en ZIP
 | `data/design_codec.dart` | domaine | `test/features/forge/data/design_codec_test.dart` (existant) | ajout depuis octets, réencodage |
 | bout en bout domaine | domaine | `test/features/forge/deck_archive_roundtrip_test.dart` | AC-2, AC-3 (web → desktop, 5 jeux) |
 
-## Points ouverts (à trancher par Matéo avant de figer)
+## Points tranchés (Matéo, 2026-12-11, propositions validées)
 
-1. **Jeu différent du jeu courant** : bascule automatique avec avis
-   (proposé, conforme à « Aperçu direct »), ou question avant de basculer ?
-2. **`[perso: nom]` sans image chez le client** (design supprimé côté
-   client) : refuser tout le ZIP (proposé, `missingDesign`), ou importer
-   quand même et laisser l'avertissement « image manquante » habituel de
-   l'Aperçu ?
-3. **Limites** : 200 Mo par ZIP, 500 fichiers, 25 Mo par image — à ajuster ?
+1. **Jeu différent du jeu courant** : bascule automatique, signalée dans
+   l'avis d'import.
+2. **`[perso: nom]` sans design** : l'import refuse tout le ZIP
+   (`missingDesign`) ; l'export refuse aussi (`missingDesigns`), avec la
+   liste des noms, pour ne jamais produire un ZIP inimportable.
+3. **Limites** : 200 Mo par ZIP, 500 entrées, 25 Mo décompressés par image,
+   1 Mo pour manifeste et decklist, 400 Mo décompressés au total, 6000 px de
+   côté.
 
 ## Journal de pivot
 
