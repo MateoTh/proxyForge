@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -36,6 +37,8 @@ import '../../domain/models/source_error.dart';
 import '../../domain/models/engine_status.dart';
 import '../../domain/pipeline/forge_event.dart';
 import '../../domain/pipeline/forge_request.dart';
+import '../../domain/deck_archive/deck_import.dart';
+import '../../domain/ports/deck_transfer.dart';
 import '../../domain/ports/design_store.dart';
 import '../../domain/ports/settings_store.dart';
 import '../../domain/ports/back_image_store.dart';
@@ -81,7 +84,20 @@ class ForgeCubit extends Cubit<ForgeState> {
     this._designStore,
     this._settingsStore,
     this._now = DateTime.now,
+    this._deckCodec,
+    this._deckSaver,
+    this._appVersion = '',
   }) : super(ForgeState(settings: initialSettings));
+
+  /// FT-121 : écriture / lecture d'un deck en ZIP ; `null` : pas d'export
+  /// ni d'import (mobile, anciens tests).
+  final DeckArchiveCodec? _deckCodec;
+
+  /// FT-121 : enregistrement (desktop) ou téléchargement (web).
+  final DeckFileSaver? _deckSaver;
+
+  /// FT-121 : version de l'app écrite dans le manifeste.
+  final String _appVersion;
 
   /// Horloge du temps restant (FT-109), injectable pour les tests.
   final DateTime Function() _now;
@@ -428,9 +444,15 @@ class ForgeCubit extends Cubit<ForgeState> {
       ? s.copyWith(phase: ForgePhase.idle, failure: null)
       : s;
 
-  Future<void> pickFile() async {
-    final picked = await _decklistPicker.pick();
+  /// FT-121 : [archives] (desktop, web large) accepte aussi un deck `.zip`.
+  Future<void> pickFile({bool archives = false}) async {
+    final picked = archives
+        ? await _decklistPicker.pick(archives: true)
+        : await _decklistPicker.pick();
     if (picked == null || isClosed) return;
+    if (picked.archive case final bytes?) {
+      return loadArchive(name: picked.name, bytes: bytes);
+    }
     loadFile(name: picked.name, text: picked.text);
   }
 
@@ -3384,6 +3406,44 @@ class ForgeCubit extends Cubit<ForgeState> {
     await _run?.cancel();
     return super.close();
   }
+
+  // ---------------------------------------------------------------------
+  // FT-121 : deck complet en ZIP (export, import).
+
+  /// Export et import disponibles (codec et enregistrement injectés).
+  bool get deckTransfer => _deckCodec != null && _deckSaver != null;
+
+  /// Dépôt ou choix d'un deck `.zip` à l'accueil (E5) : lecture, plan, puis
+  /// conflits (E6) ou application et Aperçu.
+  Future<void> loadArchive({
+    required String name,
+    required Uint8List bytes,
+  }) async => throw UnimplementedError();
+
+  /// « Importer le deck » du dialogue de conflit.
+  Future<void> resolveImport(Map<String, ConflictResolution> resolutions) async =>
+      throw UnimplementedError();
+
+  /// « Annuler » de la lecture ou « Annuler l'import » du dialogue : rien
+  /// n'est écrit.
+  void cancelImport() => throw UnimplementedError();
+
+  void dismissImportNotice() => throw UnimplementedError();
+
+  /// « Exporter le deck (.zip) » (E1, E2) ; refusé si un design manque (E7d).
+  Future<void> exportDeck() async => throw UnimplementedError();
+
+  /// « Enregistrer / Télécharger la decklist (.txt) ».
+  Future<void> saveDecklistText() async => throw UnimplementedError();
+
+  /// « Retirer le design » de l'export refusé : retire les suffixes des
+  /// designs absents.
+  void removeMissingDesigns() => throw UnimplementedError();
+
+  /// « Révéler dans le Finder » du ZIP exporté (desktop).
+  Future<void> revealExport() async => throw UnimplementedError();
+
+  void dismissExport() => throw UnimplementedError();
 }
 
 /// Une impression × langue à vérifier sur Gatherer (FT-082).

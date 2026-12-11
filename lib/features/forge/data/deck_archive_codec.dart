@@ -9,6 +9,7 @@ import '../domain/deck_archive/deck_archive.dart';
 import '../domain/design_library.dart';
 import '../domain/game/game_id.dart';
 import '../domain/models/design.dart';
+import '../domain/ports/deck_transfer.dart';
 import 'design_codec.dart';
 
 /// Écrit [deck] en ZIP v1 (FT-121), sans `dart:io` (web compris) :
@@ -415,4 +416,18 @@ class _Declared {
   final String cardName;
   final String front;
   final String? back;
+}
+
+/// [DeckArchiveCodec] en Dart pur (web) : sur le fil courant.
+class ArchiveDeckCodec implements DeckArchiveCodec {
+  const ArchiveDeckCodec();
+
+  @override
+  Future<Uint8List> encode(DeckArchive deck) async => encodeDeckArchive(deck);
+
+  @override
+  Future<DeckArchive> decode(
+    Uint8List bytes, {
+    required Set<GameId> games,
+  }) async => decodeDeckArchive(bytes, games: games);
 }

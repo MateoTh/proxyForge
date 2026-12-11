@@ -42,9 +42,16 @@ class WebDecklistPicker implements DecklistPicker {
   final PickBytes _pick;
 
   @override
-  Future<PickedDecklist?> pick() async {
-    final picked = await _pick(decklistExtensions);
+  Future<PickedDecklist?> pick({bool archives = false}) async {
+    final picked = await _pick([
+      ...decklistExtensions,
+      if (archives) deckArchiveExtension,
+    ]);
     if (picked == null) return null;
+    // FT-121 : un deck `.zip` garde ses octets.
+    if (archives && isDeckArchiveName(picked.name)) {
+      return PickedDecklist(name: picked.name, text: '', archive: picked.bytes);
+    }
     var text = utf8.decode(picked.bytes, allowMalformed: true);
     if (text.startsWith('﻿')) text = text.substring(1);
     return PickedDecklist(name: picked.name, text: text);

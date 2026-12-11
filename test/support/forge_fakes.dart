@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'dart:async';
 
 import 'package:mocktail/mocktail.dart';
@@ -40,6 +42,8 @@ import 'game_fakes.dart';
 import 'package:proxyforge/features/forge/domain/game/game.dart';
 import 'package:proxyforge/features/forge/domain/game/game_catalog.dart';
 import 'package:proxyforge/features/forge/domain/game/game_id.dart';
+import 'package:proxyforge/features/forge/data/deck_archive_codec.dart';
+import 'package:proxyforge/features/forge/domain/ports/deck_transfer.dart';
 
 import 'orchestrator_fakes.dart'
     show
@@ -217,6 +221,9 @@ class ForgeHarness {
   /// FT-077 : Mes designs en mémoire, vide par défaut.
   final designs = FakeDesignStore();
 
+  /// FT-121 : enregistrement des fichiers exportés.
+  final deckSaver = FakeDeckSaver();
+
   /// EN-004 : rien d'enregistré par défaut.
   final settings = FakeSettingsStore();
 
@@ -276,7 +283,29 @@ class ForgeHarness {
     designStore: designs,
     settingsStore: settings,
     initialSettings: initialSettings,
+    deckCodec: const ArchiveDeckCodec(),
+    deckSaver: deckSaver,
+    appVersion: '0.1.5',
   );
+}
+
+/// FT-121 : enregistrement simulé ; `/saved/<nom>` ou `null` si [cancel].
+class FakeDeckSaver implements DeckFileSaver {
+  final List<(String, Uint8List, String)> saved = [];
+  bool cancel = false;
+  Object? error;
+
+  @override
+  Future<String?> save({
+    required String name,
+    required Uint8List bytes,
+    required String mimeType,
+  }) async {
+    if (error != null) throw error!;
+    if (cancel) return null;
+    saved.add((name, bytes, mimeType));
+    return '/saved/$name';
+  }
 }
 
 extension AlsoX<T> on T {
