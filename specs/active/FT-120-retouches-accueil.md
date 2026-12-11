@@ -1,7 +1,7 @@
 ---
 id: FT-120
 title: "Retouches de l'accueil : titre espacé, logo à l'accent du jeu, fenêtre desktop plus grande"
-status: approved
+status: in-qa
 priority: medium
 assigned_to: "Matéo"
 assigned_agent: "Claude"
@@ -12,7 +12,7 @@ updated: 2026-12-11
 started: 2026-12-11
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P3
+phase: P6
 ---
 
 # FT-120 — Retouches de l'accueil
@@ -79,6 +79,11 @@ Captures avant (corps 84 et 44, cinq jeux) : `refs/retouches-accueil/qa/avant/`.
 |---|---|---|
 | 2026-12-11 | **Le logo suit l'accent du jeu.** Revient sur FT-114 (décision du 2026-12-10, « le logo reste orange `#FF8C1A` ») et sur la maquette `refs/multi-jeux/maquette` § 4 et § 6, qui disent la même chose. | Demande de Matéo du 2026-12-11. Portée limitée au logo affiché dans l'app (décision 2). |
 | 2026-12-11 | **Espace entre les lignes du titre.** La maquette (A1–A5) et FT-114 gardent l'interligne `display` de 0,92 sans espace ; FT-120 ajoute 0,16 × le corps entre les lignes. | Demande de Matéo du 2026-12-11 : plus aucun chevauchement. |
+| 2026-12-11 | L'espace est **arrondi au pixel** : 13 à 84, 7 à 44 (au lieu de 13,44 et 7,04). | Sinon, les positions de l'accueil téléphone tombent entre deux pixels (FT-089 AC-7 : bouton de 47,99999 au lieu de 48). |
+| 2026-12-11 | **À 1280 × 800, l'accueil large dépasse un peu** (titre plus haut de 26) : la page vide défile de 5 px et la mention légale suit la colonne, 24 plus bas, au lieu d'être posée à 18 du bas ; avec une carte d'erreur, « Modifier la decklist » passe juste sous le pli (775–791 → 801–817). Tests FT-105 AC-2 et FT-107 AC-4 resynchronisés (mention à 24 sous la colonne ; lien amené à l'écran avant le tap). | Accepté par Matéo le 2026-12-11 (« On accepte »). À 1280 × 720, le lien était déjà sous le pli avant FT-120. |
+| 2026-12-11 | `grand_ecran_test` (FT-111) charge les vraies polices. | En police de test, chaque glyphe fait la largeur du corps : le titre de 84 passe sur six lignes (489 de haut) et poussait la mention hors de la page à 1920 × 1080. |
+| 2026-12-11 | **macOS : restauration d'état coupée** (`isRestorable = false`). | Essai réel : la fenêtre s'ouvrait bien en 1280 × 720 centrée, puis macOS la remplaçait, 3 s plus tard, par le cadre restauré de l'app installée (même identifiant, 1236 × 780). La sauvegarde automatique du cadre suffit pour retenir la fenêtre. |
+| 2026-12-11 | La fenêtre macOS fait **1280 × 720 en tout** : avec la barre de titre transparente, le contenu Flutter occupe toute la fenêtre. | Constat à l'essai (cadre relevé : 1280 × 720). |
 
 ## Hiérarchie des sources
 
@@ -162,34 +167,34 @@ chargement web), qui ne changent pas.
 
 ## Critères d'acceptation
 
-- [ ] AC-1 Titre : pour chacun des cinq jeux du catalogue (Magic,
+- [x] AC-1 Titre : pour chacun des cinq jeux du catalogue (Magic,
       Pokémon, Lorcana, Yu-Gi-Oh!, Riftbound), en corps 84 et 44, la
       bande d'encre de chaque ligne finit au moins 1 px au-dessus de
       celle de la ligne suivante (vraies polices).
-- [ ] AC-2 Titre : le chevron et le soulignement restent à la même place
+- [x] AC-2 Titre : le chevron et le soulignement restent à la même place
       par rapport au nom du jeu (bas du chevron à 0,049 × corps au-dessus
       de la ligne de base, ± 0,5) ; la pastille de survol du nom ne
       recouvre pas l'encre des lignes 1 et 3.
-- [ ] AC-3 Logo : le carré central du logo de la barre desktop/web et de
+- [x] AC-3 Logo : le carré central du logo de la barre desktop/web et de
       la barre mobile est l'accent `pr` du jeu courant, en clair et en
       sombre (tableau B) ; il change quand on change de jeu ; Magic reste
       `#FF8C1A`.
-- [ ] AC-4 Icônes : icône d'application, favicon et écran de chargement
+- [x] AC-4 Icônes : icône d'application, favicon et écran de chargement
       web inchangés (tests d'icônes existants verts, fichiers non
       modifiés).
-- [ ] AC-5 Accueil desktop à 1280 × 720 : pour chaque jeu, le titre, la
+- [x] AC-5 Accueil desktop à 1280 × 720 : pour chaque jeu, le titre, la
       carte decklist et la planche d'exemple sont visibles en entier, sans
       débordement.
-- [ ] AC-6 macOS : à la première ouverture (sans cadre retenu), contenu
+- [x] AC-6 macOS : à la première ouverture (sans cadre retenu), contenu
       de 1280 × 720, centré ; après redimensionnement, déplacement et
       réouverture, même taille et même place. Preuve : lancement réel sur
       le Mac.
 - [ ] AC-7 Windows : à la première ouverture, 1280 × 720 centrée ;
       après redimensionnement, déplacement et réouverture, même taille et
       même place. Preuve : build CI vert, puis essai de Matéo sous Windows.
-- [ ] AC-8 Qualité : format ; analyse sans nouvel avertissement ; suite
+- [x] AC-8 Qualité : format ; analyse sans nouvel avertissement ; suite
       verte (hors la dette connue « AC-7 - Kill ») ; build macOS debug.
-- [ ] AC-9 Captures avant / après, pour chaque jeu, desktop (84) et
+- [x] AC-9 Captures avant / après, pour chaque jeu, desktop (84) et
       téléphone / web étroit (44), clair et sombre pour le logo, dans
       `refs/retouches-accueil/qa/`.
 
@@ -239,6 +244,56 @@ sur un push (accord de Matéo requis), puis essayé par Matéo.
 - Taille minimale de fenêtre (décision 5).
 - Autres titres de l'app (`ForgeText.display` inchangé).
 
-## Validation finale / preuves
+## Preuve du rouge (P3, commit 72708f0)
 
-À remplir en P6.
+- `game_title_spacing_test.dart` : 20 tests, 15 rouges sans le code
+  (AC-1 : les 10 ; AC-2 : la pastille, 10 rouges sur 10 ; le chevron
+  passe déjà).
+- `retouches_accueil_test.dart` : AC-3, 10 rouges (les 8 couples jeu ×
+  thème hors Magic, la barre mobile, la barre desktop) ; Magic et l'orange
+  des icônes verts ; AC-5 vert (garde-fou, 5 jeux).
+- `game_accent_test.dart` : le test FT-114 « the logo stays orange » est
+  réécrit (le logo suit le jeu) : rouge.
+- Total sur les trois fichiers : 13 verts, 31 rouges.
+
+## Validation finale / preuves (QA, 2026-12-11)
+
+- `dart format lib test tool` : 0 fichier changé.
+- `flutter analyze` : 175 remarques, toutes de niveau info ; 172 sur
+  `main` (a31c4ed). Les 3 en plus sont `deprecated_member_use` sur
+  l'import `material.dart` des trois nouveaux fichiers de test (même cas
+  que FT-111).
+- `flutter test` : `01:05 +2513: All tests passed!` (le test « AC-7 -
+  Kill », en échec connu sur `main`, passe aussi cette fois).
+- `flutter build macos --debug` : `✓ Built build/macos/Build/Products/Debug/proxyforge.app`.
+- Titre, mesure après (vraies polices) : écart d'encre ≥ 4 px à 84 et
+  ≥ 2 px à 44 pour les cinq jeux ; chevron et soulignement inchangés.
+- AC-4 : aucun fichier de `web/`, `assets/`, `macos/Runner/Assets.xcassets`
+  ni `windows/runner/resources` modifié ; `app_icon_test` vert.
+- AC-6, essai réel sur le Mac de Matéo (écran 1512 × 982, zone visible
+  1512 × 949), build debug lancé par son binaire, l'app installée restant
+  ouverte :
+  - sans cadre retenu : fenêtre de 1280 × 720 en (116, 91), centrée
+    horizontalement ((1512 − 1280) / 2 = 116), stable après 3 s ;
+  - cadre retenu écrit dans les préférences du conteneur dès l'ouverture
+    (`NSWindow Frame ProxyforgeMainWindow = "116 171 1280 720 …"`) ;
+  - cadre retenu de 1100 × 700 en (200, 150) : repris au lancement ;
+  - non fait : redimensionner à la main (pas d'accès d'aide pour piloter
+    la fenêtre) ni capture réelle (pas de droit d'enregistrement d'écran).
+  - Les clés écrites par ces essais ont été effacées : le premier
+    lancement de Matéo sera une vraie première ouverture.
+- AC-7 : **ouvert**. Code Windows écrit sans compilation (le runner
+  compile en `/W4 /WX`) ; à compiler par le workflow « Windows release »
+  au premier push autorisé, puis à essayer par Matéo.
+- AC-9 : captures dans `refs/retouches-accueil/qa/` :
+  - `avant/` et `apres/` : `desktop-1280x720`, `desktop-800x600` et
+    `etroit-390x844`, cinq jeux, clair et sombre (outil
+    `tool/qa/ft120_retouches_captures_test.dart`) ;
+  - `avant/title-*` et `essai/title-*` : le titre seul, corps 84 et 44.
+
+### Verdict
+
+En attente : toutes les preuves automatiques sont vertes ; restent
+AC-7 (compilation et essai Windows) et l'essai réel de Matéo (macOS :
+première ouverture, redimensionner, quitter, rouvrir ; titre et logo sur
+desktop, web et mobile).
