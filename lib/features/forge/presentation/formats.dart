@@ -989,6 +989,14 @@ const String importMobileHint = 'Photos ou fichiers';
 // --- Langue des cartes (FT-079, maquette refs/langue) ------------------------
 
 const String languageGroupTitle = 'Langue des cartes';
+
+/// La langue à afficher dans les Réglages : la préférée si le jeu courant la
+/// propose, sinon l'anglais. Le choix enregistré n'est pas touché, il vaut
+/// pour les autres jeux.
+CardLanguage shownLanguage(
+  List<CardLanguage> offered,
+  CardLanguage preferred,
+) => offered.contains(preferred) ? preferred : CardLanguage.en;
 const String preferredLanguageLabel = 'Langue préférée';
 final String preferredLanguageNote =
     "S'applique aux cartes dont la langue n'est pas choisie dans l'Aperçu. "

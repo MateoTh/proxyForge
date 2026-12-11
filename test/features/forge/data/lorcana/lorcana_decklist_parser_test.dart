@@ -104,11 +104,13 @@ void main() {
       expect(r.unrecognized, isEmpty);
     });
 
-    test('no quantity, zero copies: not recognized', () {
+    // FIX du 2026-12-11 : sans quantité, un exemplaire (comme en Magic).
+    test('no quantity: one copy; zero copies and headers: not recognized', () {
       final r = parser.parse('Elsa - Snow Queen\n0 Let It Go\nDeck:\n');
-      expect(r.entries, isEmpty);
-      expect(r.unrecognized.map((u) => u.lineNumber), [1, 2, 3]);
-      expect(parser.parseLine('Elsa - Snow Queen'), isNull);
+      expect(r.entries.map((e) => '${e.qty} ${e.name}'), [
+        '1 Elsa - Snow Queen',
+      ]);
+      expect(r.unrecognized.map((u) => u.lineNumber), [2, 3]);
     });
 
     test('a line signed by Magic or Pokémon is not a Lorcana card', () {

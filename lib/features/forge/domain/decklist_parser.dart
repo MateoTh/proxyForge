@@ -107,6 +107,17 @@ class DecklistParser implements DeckParser {
     return _capital.hasMatch(n) && !_sectionHeader.hasMatch(n);
   }
 
+  static final RegExp _startsWithDigit = RegExp(r'^\d');
+
+  /// La même règle pour les autres jeux (FIX du 2026-12-11) : une ligne sans
+  /// quantité qui ressemble à une carte reçoit `1 ` ; toute autre ligne est
+  /// rendue telle quelle. Chaque parseur écarte d'abord ses propres en-têtes.
+  static String withImpliedQuantity(String line) {
+    final t = line.trimLeft();
+    if (_startsWithDigit.hasMatch(t)) return line;
+    return _looksLikeCard(stripTags(t)) ? '1 $t' : line;
+  }
+
   /// Quantité d'une ligne : absente, un exemplaire (bug du 2026-12-10).
   static int _qty(String? raw) => raw == null ? 1 : int.parse(raw);
 

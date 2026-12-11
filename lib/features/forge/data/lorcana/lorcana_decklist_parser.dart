@@ -51,6 +51,8 @@ class LorcanaDecklistParser implements DeckParser {
 
   @override
   DeckEntry? parseLine(String line, {DeckSection section = DeckSection.main}) {
+    // Sans quantité : un exemplaire, comme en Magic.
+    line = DecklistParser.withImpliedQuantity(line);
     final design = DecklistParser.designOf(line);
     final lang = DecklistParser.languageOf(line);
     final body = DecklistParser.stripTags(line);

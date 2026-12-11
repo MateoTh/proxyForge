@@ -273,7 +273,10 @@ class MobileSettingsScreen extends StatelessWidget {
 
   List<Widget> _cards(BuildContext context) {
     final print = state.settings.print;
-    final language = state.settings.preferredLanguage;
+    // Les langues du jeu courant seulement ; la préférée reste enregistrée
+    // pour les autres jeux.
+    final languages = GameScope.languagesOf(context);
+    final language = shownLanguage(languages, state.settings.preferredLanguage);
     return [
       const _Title(cardsGroupTitle),
       if (onPreferredLanguage case final onLanguage?)
@@ -287,7 +290,7 @@ class MobileSettingsScreen extends StatelessWidget {
             selected: language,
             note: mobileLanguageSheetNote,
             options: [
-              for (final l in CardLanguage.values)
+              for (final l in languages)
                 SheetOption(
                   l,
                   l.label,

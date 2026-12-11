@@ -75,6 +75,8 @@ class PokemonDecklistParser implements DeckParser {
   @override
   DeckEntry? parseLine(String line, {DeckSection section = DeckSection.main}) {
     if (_header.hasMatch(line)) return null;
+    // Sans quantité : un exemplaire, comme en Magic.
+    line = DecklistParser.withImpliedQuantity(line);
     final design = DecklistParser.designOf(line);
     final lang = DecklistParser.languageOf(line);
     final body = DecklistParser.stripTags(line).replaceFirst(_star, '');
