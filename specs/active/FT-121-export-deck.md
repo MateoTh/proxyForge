@@ -377,7 +377,7 @@ Feature: Export / import d'un deck en ZIP
 
 | Date | Étape | Preuve |
 |------|-------|--------|
-| 2026-12-11 | P3/P4 : 47 tests rouges (1b6bd15) | `flutter test` : `+2510 -50` (47 FT-121 + 2 gardes FT-095 avant resserrement + 1) |
+| 2026-12-11 | P3/P4 : 47 tests rouges (1b6bd15) | `flutter test` : `+2510 -50`, dont les tests FT-121 et les 2 gardes FT-095 AC-7 (resserrées dans le même commit) |
 | 2026-12-11 | P5 domaine : AC-1 à AC-7 verts | voir « Validation finale » ; UI (AC-8) et essai réel (AC-9) restent |
 
 Remarque P5 : la décompression passe par `ZipDirectory` + `Inflate.stream` vers
