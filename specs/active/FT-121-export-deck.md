@@ -8,7 +8,7 @@ assigned_agent: "claude"
 depends_on: [FT-077, FT-113, EN-005, EN-006]
 evolves: "FT-077"
 created: 2026-12-11
-updated: 2026-12-11
+updated: 2026-12-13
 started: 2026-12-11
 completed:
 sdd_pipeline: proxyforge-sdd
@@ -337,39 +337,39 @@ après l'import (Scryfall, TCGdex, …) suit le flux normal.
 
 ## Critères d'acceptation
 
-- [ ] AC-1 : `encodeDeckArchive` produit un ZIP v1 conforme (manifeste,
+- [x] AC-1 : `encodeDeckArchive` produit un ZIP v1 conforme (manifeste,
   decklist identique au texte de « Copier la decklist », une image par face
   perso utilisée, aucun design non utilisé).
-- [ ] AC-2 : Aller-retour domaine : un deck exporté depuis le stockage
+- [x] AC-2 : Aller-retour domaine : un deck exporté depuis le stockage
   **web** (`WebDesignStore`) et importé dans le stockage **desktop**
   (`FileDesignStore`) donne la même decklist et les mêmes pixels pour chaque
   image, dans les cinq jeux.
-- [ ] AC-3 : Couvre la carte simple, la double face recto + verso perso, le
+- [x] AC-3 : Couvre la carte simple, la double face recto + verso perso, le
   dos perso d'une paire de jetons (FT-113) et un jeton sous `// Jetons`.
-- [ ] AC-4 : Un deck sans design perso s'exporte (manifeste + decklist) et
+- [x] AC-4 : Un deck sans design perso s'exporte (manifeste + decklist) et
   s'importe.
-- [ ] AC-5 : Chaque contrôle du tableau « donnée non fiable » rejette son cas
+- [x] AC-5 : Chaque contrôle du tableau « donnée non fiable » rejette son cas
   avec l'erreur typée, et **aucune écriture** n'a lieu (store espion).
-- [ ] AC-6 : Le plan d'import classe ajout / réutilisation / conflit ; jeu
+- [x] AC-6 : Le plan d'import classe ajout / réutilisation / conflit ; jeu
   du ZIP renvoyé.
-- [ ] AC-7 : Les quatre résolutions de conflit (renommer avec réécriture de
+- [x] AC-7 : Les quatre résolutions de conflit (renommer avec réécriture de
   la decklist, remplacer, garder le mien, annuler) donnent l'état attendu ;
   « garder le mien » refusé sur une autre identité.
-- [ ] AC-8 : Menu « Exporter » (Aperçu desktop, Terminé desktop et web) :
+- [x] AC-8 : Menu « Exporter » (Aperçu desktop, Terminé desktop et web) :
   trois entrées, « Copier la decklist » inchangée, `.txt` enregistré
   (desktop) ou téléchargé (web), `.zip` enregistré ou téléchargé, états en
   cours / fait / désactivé — conformes au contrat UI.
-- [ ] AC-9 : Export refusé : bandeau qui nomme les designs absents,
+- [x] AC-9 : Export refusé : bandeau qui nomme les designs absents,
   « Retirer le design » retire leurs suffixes de la decklist.
-- [ ] AC-10 : Dépôt d'un `.zip` sur la carte Decklist et « Choisir un
+- [x] AC-10 : Dépôt d'un `.zip` sur la carte Decklist et « Choisir un
   fichier… » (desktop, web) : lecture, puis Aperçu ouvert sur le jeu du
   ZIP avec le bandeau d'import (et la bascule de jeu le cas échéant) ; un
   `.txt` déposé garde son comportement.
-- [ ] AC-11 : Dialogue de conflit (un, plusieurs, autre carte, validation
+- [x] AC-11 : Dialogue de conflit (un, plusieurs, autre carte, validation
   du nom, « Appliquer à tous », « Annuler l'import » sans écriture).
-- [ ] AC-12 : Les cinq erreurs d'import, avec leurs variantes web, et
+- [x] AC-12 : Les cinq erreurs d'import, avec leurs variantes web, et
   « Rien n'a été modifié. ».
-- [ ] AC-13 : Essai réel par Matéo : deck avec designs perso exporté depuis
+- [x] AC-13 : Essai réel par Matéo : deck avec designs perso exporté depuis
   le site web, importé dans l'app desktop macOS → même decklist, mêmes
   images, impression OK.
 
@@ -551,6 +551,7 @@ Feature: Menu Exporter, dépôt d'un deck, conflits
 | 2026-12-11 | P2 UI : maquette rangée et figée (contrat UI, AC-8 à AC-12) | `refs/export-deck/maquette/` |
 | 2026-12-11 | P3/P4 UI : 36 tests rouges (fa25a20) — cubit 19, interface 17 | `+0 -19` (cubit), `+1 -17` (interface, le dépôt d'un `.txt` passait déjà) |
 | 2026-12-11 | P5 UI : AC-8 à AC-12 verts (commit [NEW] P5 UI) | voir « Validation finale » |
+| 2026-12-13 | AC-13 : essai réel web → macOS validé par Matéo | « je valide », 22 h 04 ; non fusionné, non poussé |
 
 Remarque P5 : la décompression passe par `ZipDirectory` + `Inflate.stream` vers
 une sortie bornée, jamais par `ZipDecoder` (qui décompresse sans limite les
@@ -577,13 +578,15 @@ d'échec, seuls les ajouts de l'import sont retirés (un remplacement déjà
 - [x] `flutter analyze` — UI, 2026-12-11 : `178 issues found`, toutes `info` ; +3 par rapport à `main` : l'import `material.dart` déprécié des trois nouveaux widgets (`export_menu.dart`, `deck_conflict_dialog.dart`) et du test d'interface, comme dans tous les widgets existants
 - [x] `flutter test` — UI, 2026-12-11 : `00:51 +2599: All tests passed!` (dont 36 tests UI FT-121 : cubit 19, interface 17 ; « AC-7 Kill » est passé sur ce run)
 - [x] Design canonique figé (f85f69b, `refs/export-deck/maquette/`)
-- [x] QA exécutée (automatique) ; reste AC-13, l'essai réel de Matéo
+- [x] QA exécutée (automatique)
+- [x] Essai réel (AC-13) : validé par Matéo le 2026-12-13, 22 h 04 (« je valide »), version web de la branche (build local, http://localhost:8783) → app macOS de la branche
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
 | 2026-12-11 | GO automatique (format, analyse, suite complète) ; AC-13 à faire par Matéo : deck exporté depuis le web, importé dans l'app macOS → même decklist et mêmes images | aucun | voir le commit [QA] |
+| 2026-12-13 | GO de Matéo sur l'essai réel (AC-13, « je valide ») | aucun | 2259f4c |
 
 ## Hors scope
 
