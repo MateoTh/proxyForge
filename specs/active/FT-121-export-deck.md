@@ -552,6 +552,7 @@ Feature: Menu Exporter, dépôt d'un deck, conflits
 | 2026-12-11 | P3/P4 UI : 36 tests rouges (fa25a20) — cubit 19, interface 17 | `+0 -19` (cubit), `+1 -17` (interface, le dépôt d'un `.txt` passait déjà) |
 | 2026-12-11 | P5 UI : AC-8 à AC-12 verts (commit [NEW] P5 UI) | voir « Validation finale » |
 | 2026-12-13 | AC-13 : essai réel web → macOS validé par Matéo | « je valide », 22 h 04 ; non fusionné, non poussé |
+| 2026-12-13 | Fusion dans `main` sur le mot de Matéo (« Oui, fusionne ») : merge ff7b057 | sur `main` : format 0, `178 issues found` (infos), `01:00 +2599: All tests passed!` ; non poussé, pas en ligne |
 
 Remarque P5 : la décompression passe par `ZipDirectory` + `Inflate.stream` vers
 une sortie bornée, jamais par `ZipDecoder` (qui décompresse sans limite les
