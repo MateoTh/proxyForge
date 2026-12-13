@@ -414,14 +414,15 @@ void main() {
 
     testWidgets('AC-2 - « Choisir un fichier… » picks a file', (tester) async {
       final home = await pumpHome(tester);
-      when(() => home.h.decklistPicker.pick()).thenAnswer(
+      // FT-121 : l'accueil accepte aussi un deck complet.
+      when(() => home.h.decklistPicker.pick(archives: true)).thenAnswer(
         (_) async => const PickedDecklist(name: 'deck.txt', text: '1 Sol Ring'),
       );
 
       await tester.tap(find.byKey(ForgeKeys.webChooseFile));
       await tester.pump();
 
-      verify(() => home.h.decklistPicker.pick()).called(1);
+      verify(() => home.h.decklistPicker.pick(archives: true)).called(1);
       expect(home.cubit.state.input.text, '1 Sol Ring');
     });
 

@@ -9,18 +9,27 @@ class FilePickerDecklistPicker implements DecklistPicker {
   const FilePickerDecklistPicker();
 
   @override
-  Future<PickedDecklist?> pick() async {
+  Future<PickedDecklist?> pick({bool archives = false}) async {
     final files = await FilePicker.pickFiles(
       type: FileType.custom,
-      allowedExtensions: decklistExtensions,
+      allowedExtensions: [
+        ...decklistExtensions,
+        if (archives) deckArchiveExtension,
+      ],
     );
     final path = files.singleOrNull?.path;
     if (path == null) return null;
     final file = File(path);
-    return PickedDecklist(
-      name: file.uri.pathSegments.last,
-      text: await file.readAsString(),
-    );
+    final name = file.uri.pathSegments.last;
+    // FT-121 : un deck `.zip` se lit en octets.
+    if (archives && isDeckArchiveName(name)) {
+      return PickedDecklist(
+        name: name,
+        text: '',
+        archive: await file.readAsBytes(),
+      );
+    }
+    return PickedDecklist(name: name, text: await file.readAsString());
   }
 }
 

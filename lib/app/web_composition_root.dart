@@ -1,7 +1,9 @@
 import 'package:flutter/services.dart' show AssetBundle, rootBundle;
 import 'package:http/http.dart' as http;
 
+import '../features/forge/data/deck_archive_codec.dart';
 import '../features/forge/data/json_settings_store.dart';
+import '../features/forge/data/web/browser_deck_saver.dart';
 import '../features/forge/data/magic/http_scryfall_gateway.dart';
 import '../features/forge/data/magic/magic_game.dart';
 import '../features/forge/data/pokemon/http_tcgdex_gateway.dart';
@@ -32,6 +34,7 @@ import '../features/forge/domain/forge_orchestrator.dart';
 import '../features/forge/domain/no_engine_locator.dart';
 import '../features/forge/domain/sample_upscaler.dart';
 import '../features/forge/presentation/cubit/forge_cubit.dart';
+import 'app_info.dart';
 import 'web_defaults.dart';
 
 /// Ce que `main` monte sur le web : le cubit et les fichiers virtuels que
@@ -128,6 +131,10 @@ Future<WebRoot> buildWebForgeCubit({
     games: catalog,
     designStore: designs,
     settingsStore: settingsStore,
+    // FT-121 : deck complet en ZIP, sur le fil principal (comme les designs).
+    deckCodec: const ArchiveDeckCodec(),
+    deckSaver: BrowserDeckSaver(browser.files),
+    appVersion: appVersion,
     backImageStore: WebBackImageStore(
       files: files,
       bundle: bundle ?? rootBundle,

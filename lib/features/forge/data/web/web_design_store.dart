@@ -51,4 +51,8 @@ class WebDesignStore extends DesignStoreCore {
 
   @override
   Future<void> deleteFile(String path) => files.delete(path);
+
+  @override
+  Future<void> writeFile(String path, Uint8List bytes) =>
+      files.write(path, bytes);
 }

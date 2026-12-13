@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:proxyforge/features/forge/domain/models/cached_image.dart';
 import 'package:proxyforge/features/forge/domain/models/card_face.dart';
@@ -368,6 +369,72 @@ class FakeDesignStore implements DesignStore {
     if (error != null) throw error!;
     removed.add(design.id);
     designs.removeWhere((d) => d.id == design.id);
+  }
+
+  /// Octets des images (FT-121) ; un chemin absent lève.
+  final Map<String, Uint8List> images = {};
+
+  @override
+  Future<Uint8List> readImage(String path) async =>
+      images[path] ?? (throw StateError('no image at $path'));
+
+  @override
+  Future<Design> addPng({
+    required String name,
+    required String identity,
+    required String cardName,
+    required GameId game,
+    required Uint8List front,
+    required ImageSize size,
+    Uint8List? back,
+  }) async {
+    if (error != null) throw error!;
+    final id = 'd${++_next + designs.length}';
+    final design = Design(
+      id: id,
+      name: name,
+      identity: identity,
+      cardName: cardName,
+      createdAt: DateTime.utc(2026, 12, _next),
+      frontPath: '/designs/$id-front.png',
+      backPath: back == null ? null : '/designs/$id-back.png',
+      size: size,
+      game: game,
+    );
+    images[design.frontPath] = front;
+    if (back != null) images[design.backPath!] = back;
+    designs.add(design);
+    return design;
+  }
+
+  @override
+  Future<Design> replaceWithPng(
+    Design design, {
+    required String identity,
+    required String cardName,
+    required GameId game,
+    required Uint8List front,
+    required ImageSize size,
+    Uint8List? back,
+  }) async {
+    if (error != null) throw error!;
+    final id = 'd${++_next + designs.length}';
+    final replaced = Design(
+      id: id,
+      name: design.name,
+      identity: identity,
+      cardName: cardName,
+      createdAt: design.createdAt,
+      frontPath: '/designs/$id-front.png',
+      backPath: back == null ? null : '/designs/$id-back.png',
+      size: size,
+      game: game,
+    );
+    images[replaced.frontPath] = front;
+    if (back != null) images[replaced.backPath!] = back;
+    final at = designs.indexWhere((d) => d.id == design.id);
+    designs[at] = replaced;
+    return replaced;
   }
 }
 

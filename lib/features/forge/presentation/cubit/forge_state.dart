@@ -17,6 +17,7 @@ import '../../domain/models/forge_settings.dart';
 import '../../domain/models/printing.dart';
 import '../../domain/models/render_sample.dart';
 import '../../domain/models/related_part.dart';
+import '../../domain/ports/pickers.dart' show deckArchiveExtension;
 import '../../domain/ports/scan_source.dart';
 import '../../domain/print_languages.dart';
 import '../../domain/printing_strip.dart';
@@ -24,6 +25,9 @@ import '../../domain/printing_catalog.dart';
 import '../../domain/token_pairer.dart';
 import '../../domain/models/engine_status.dart';
 import '../../domain/pipeline/forge_event.dart';
+import 'deck_transfer_state.dart';
+
+export 'deck_transfer_state.dart';
 
 enum ForgePhase { idle, running, done, failed, preview }
 
@@ -62,7 +66,10 @@ class FileDecklist extends DecklistInput {
   String get baseName {
     // FT-118 : `.ydk` comme `.txt`.
     final lower = name.toLowerCase();
-    return lower.endsWith('.txt') || lower.endsWith('.ydk')
+    // FT-121 : un deck importé garde le nom de son ZIP.
+    return lower.endsWith('.txt') ||
+            lower.endsWith('.ydk') ||
+            lower.endsWith('.$deckArchiveExtension')
         ? name.substring(0, name.length - 4)
         : name;
   }
@@ -1652,7 +1659,24 @@ class ForgeState extends Equatable {
     this.colorSheet,
     this.run = const RunProgress(),
     this.changedArtworks = 0,
+    this.deckImport,
+    this.importNotice,
+    this.deckExport,
+    this.deckTransfer = false,
   });
+
+  /// FT-121 : export et import d'un deck `.zip` disponibles (desktop, web) ;
+  /// sans eux (mobile), « Copier la decklist » reste un bouton.
+  final bool deckTransfer;
+
+  /// FT-121 : import d'un deck `.zip` en cours ou refusé, à l'accueil.
+  final DeckImportStatus? deckImport;
+
+  /// FT-121 : bandeau de l'Aperçu après un import réussi.
+  final DeckImportNotice? importNotice;
+
+  /// FT-121 : export du deck (en cours, fait, refusé).
+  final DeckExportStatus? deckExport;
 
   /// Artworks changés à l'Aperçu d'où la forge est partie (FT-097) ; 0
   /// depuis le Repos.
@@ -1712,8 +1736,21 @@ class ForgeState extends Equatable {
     Object? colorSheet = _unset,
     RunProgress? run,
     int? changedArtworks,
+    Object? deckImport = _unset,
+    Object? importNotice = _unset,
+    Object? deckExport = _unset,
   }) {
     return ForgeState(
+      deckImport: deckImport == _unset
+          ? this.deckImport
+          : deckImport as DeckImportStatus?,
+      importNotice: importNotice == _unset
+          ? this.importNotice
+          : importNotice as DeckImportNotice?,
+      deckExport: deckExport == _unset
+          ? this.deckExport
+          : deckExport as DeckExportStatus?,
+      deckTransfer: deckTransfer,
       run: run ?? this.run,
       changedArtworks: changedArtworks ?? this.changedArtworks,
       phase: phase ?? this.phase,
@@ -1757,5 +1794,9 @@ class ForgeState extends Equatable {
     colorSheet,
     run,
     changedArtworks,
+    deckImport,
+    importNotice,
+    deckExport,
+    deckTransfer,
   ];
 }

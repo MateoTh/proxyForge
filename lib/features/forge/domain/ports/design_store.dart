@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:equatable/equatable.dart';
 
 import '../models/design.dart';
@@ -42,6 +44,35 @@ abstract interface class DesignStore {
   });
 
   Future<Design> rename(Design design, String name);
+
+  /// Octets d'une image de design ([Design.frontPath], [Design.backPath]),
+  /// pour l'export d'un deck (FT-121).
+  Future<Uint8List> readImage(String path);
+
+  /// Ajoute un design depuis des PNG déjà cadrés et vérifiés (import d'un
+  /// deck, FT-121), sans recadrage.
+  Future<Design> addPng({
+    required String name,
+    required String identity,
+    required String cardName,
+    required GameId game,
+    required Uint8List front,
+    required ImageSize size,
+    Uint8List? back,
+  });
+
+  /// « Remplacer » à l'import (FT-121) : [design] garde son nom et sa date,
+  /// prend la carte et les images données (nouvel id de fichiers, anciens
+  /// fichiers supprimés).
+  Future<Design> replaceWithPng(
+    Design design, {
+    required String identity,
+    required String cardName,
+    required GameId game,
+    required Uint8List front,
+    required ImageSize size,
+    Uint8List? back,
+  });
 
   Future<void> remove(Design design);
 }

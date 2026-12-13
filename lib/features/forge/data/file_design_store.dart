@@ -61,4 +61,13 @@ class FileDesignStore extends DesignStoreCore {
 
   @override
   Future<void> deleteFile(String path) => File(path).delete();
+
+  /// Écrit en `.part` puis renomme, comme l'index.
+  @override
+  Future<void> writeFile(String path, Uint8List bytes) async {
+    await directory.create(recursive: true);
+    final part = File('$path.part');
+    await part.writeAsBytes(bytes, flush: true);
+    await part.rename(path);
+  }
 }

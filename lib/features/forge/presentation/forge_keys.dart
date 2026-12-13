@@ -223,4 +223,30 @@ abstract final class ForgeKeys {
   static const webRunNote = Key('forge.web.runNote');
   static const webOpenInTab = Key('forge.web.openInTab');
   static const webPrintReminder = Key('forge.web.printReminder');
+
+  // FT-121 : deck complet en ZIP.
+  static const exportMenu = Key('forge.export.menu');
+  static const exportCopy = Key('forge.export.copy');
+  static const exportText = Key('forge.export.text');
+  static const exportZip = Key('forge.export.zip');
+  static const exportDoneBar = Key('forge.export.doneBar');
+  static const exportReveal = Key('forge.export.reveal');
+  static const exportDismiss = Key('forge.export.dismiss');
+  static const exportRefusedBar = Key('forge.export.refusedBar');
+  static const exportRemoveDesigns = Key('forge.export.removeDesigns');
+  static const importNoticeBar = Key('forge.import.noticeBar');
+  static const importSeeDesigns = Key('forge.import.seeDesigns');
+  static const importNoticeDismiss = Key('forge.import.noticeDismiss');
+  static const importDropHover = Key('forge.import.dropHover');
+  static const importReading = Key('forge.import.reading');
+  static const importCancel = Key('forge.import.cancel');
+  static const importError = Key('forge.import.error');
+  static const conflictDialog = Key('forge.conflict.dialog');
+  static const conflictConfirm = Key('forge.conflict.confirm');
+  static const conflictCancel = Key('forge.conflict.cancel');
+  static Key conflictName(String design) => Key('forge.conflict.name.$design');
+  static Key conflictChoice(String design, String choice) =>
+      Key('forge.conflict.choice.$design.$choice');
+  static Key conflictApplyAll(String choice) =>
+      Key('forge.conflict.applyAll.$choice');
 }

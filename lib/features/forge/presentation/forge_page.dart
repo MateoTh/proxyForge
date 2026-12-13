@@ -15,6 +15,11 @@ import 'theme/forge_icons.dart';
 import 'theme/forge_text.dart';
 import '../domain/models/engine_status.dart';
 import 'widgets/design_dialogs.dart';
+import 'widgets/deck_conflict_dialog.dart';
+import 'widgets/export_menu.dart';
+import 'deck_transfer_formats.dart';
+import 'game_copy.dart';
+import '../domain/deck_archive/deck_archive.dart' show persoNames;
 import 'widgets/fallbacks_list.dart';
 import 'widgets/error_card.dart';
 import 'widgets/back_picker_panel.dart';
@@ -213,10 +218,66 @@ class _ForgePageState extends State<ForgePage> {
         : widget.thumbnailImage;
   }
 
+  /// FT-121 : les gestes d'export, sans eux (mobile) le bouton de copie.
+  DeckExportActions? _exportActions(ForgeState state, ForgeCubit cubit) =>
+      !state.deckTransfer
+      ? null
+      : DeckExportActions(
+          status: state.deckExport,
+          designs: persoNames(state.input.text ?? '').length,
+          onSaveText: cubit.saveDecklistText,
+          onExportZip: cubit.exportDeck,
+          onReveal: cubit.revealExport,
+          onDismiss: cubit.dismissExport,
+          onRemoveDesigns: cubit.removeMissingDesigns,
+        );
+
+  /// FT-121 (E6) : le dialogue de conflit, une fois par plan.
+  Future<void> _onDeckImport(BuildContext context, ForgeState state) async {
+    final conflicts = state.deckImport;
+    if (conflicts is! DeckImportConflicts) return;
+    final cubit = context.read<ForgeCubit>();
+    final resolutions = await DeckConflictDialog.show(
+      context,
+      conflicts,
+      widget.thumbnailImage,
+    );
+    if (!mounted || cubit.state.deckImport != conflicts) return;
+    if (resolutions == null) {
+      cubit.cancelImport();
+    } else {
+      await cubit.resolveImport(resolutions);
+    }
+  }
+
+  /// FT-121 (E5b, E5c) : « Deck importé : … ».
+  Widget? _importBar(BuildContext context, ForgeState state, ForgeCubit cubit) {
+    final notice = state.importNotice;
+    if (notice == null) return null;
+    return ImportNoticeBar(
+      text: importNoticeText(
+        notice,
+        gameName: switch (notice.game) {
+          final id? => gameCopy(id).name,
+          null => null,
+        },
+        fromName: switch (notice.switchedFrom) {
+          final id? => gameCopy(id).name,
+          null => null,
+        },
+      ),
+      onSeeDesigns: () => DesignsDialog.show(context, widget.thumbnailImage),
+      onDismiss: cubit.dismissImportNotice,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
-    return BlocBuilder<ForgeCubit, ForgeState>(
+    return BlocConsumer<ForgeCubit, ForgeState>(
+      listenWhen: (a, b) =>
+          b.deckImport is DeckImportConflicts && a.deckImport != b.deckImport,
+      listener: _onDeckImport,
       builder: (context, state) {
         final cubit = context.read<ForgeCubit>();
         if (widget.isWeb) _keepFocusOnPhaseChange(state.phase);
@@ -285,7 +346,18 @@ class _ForgePageState extends State<ForgePage> {
                                     onText: cubit.pasteText,
                                     onFile: (name, text) =>
                                         cubit.loadFile(name: name, text: text),
-                                    onPickFile: cubit.pickFile,
+                                    onPickFile: () => cubit.pickFile(
+                                      archives: state.deckTransfer,
+                                    ),
+                                    // FT-121 : un deck `.zip` déposé.
+                                    onArchive: state.deckTransfer
+                                        ? (name, bytes) => cubit.loadArchive(
+                                            name: name,
+                                            bytes: bytes,
+                                          )
+                                        : null,
+                                    onCancelImport: cubit.cancelImport,
+                                    isWeb: widget.isWeb,
                                     onPreview: cubit.openPreview,
                                     onForge: cubit.forge,
                                     firstPrintings: cubit.firstPrintings,
@@ -310,6 +382,7 @@ class _ForgePageState extends State<ForgePage> {
                                 Positioned.fill(
                                   child: _webColumn(
                                     DoneView(
+                                      export: _exportActions(state, cubit),
                                       isWeb: widget.isWeb, // FT-088 : sans l'avertissement d'upscale.
                                       state: widget.isWeb
                                           ? state.copyWith(
@@ -743,6 +816,9 @@ class _ForgePageState extends State<ForgePage> {
         ),
         null => null,
       },
+      export: _exportActions(state, cubit),
+      importBar: _importBar(context, state, cubit),
+      isWeb: widget.isWeb,
       onDesigns: () => DesignsDialog.show(context, widget.thumbnailImage),
       onBack: cubit.closePreview,
       onForge: state.canForge ? cubit.forge : null,
