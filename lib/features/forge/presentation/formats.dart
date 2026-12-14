@@ -755,6 +755,7 @@ String undoMessage(PreviewUndo undo) => switch (undo.kind) {
   PreviewUndoKind.designApplied =>
     '${undo.name} appliquée à ${_copies(undo.qty)}',
   PreviewUndoKind.languageApplied => languageAppliedMessage(undo),
+  PreviewUndoKind.appliedToAll => '',
 };
 
 /// Note sous la bande de la feuille mobile, quand n < N.

@@ -110,6 +110,21 @@ abstract final class ForgeKeys {
   static const applyPlus = Key('forge.apply.plus');
   static const regroupButton = Key('forge.regroup');
   static const undoButton = Key('forge.undo');
+
+  // FT-122 : l'éventail et l'en-tête des exemplaires.
+  static Key copyFan(String groupId) => Key('forge.copies.$groupId');
+  static Key copyTile(String groupId, int index) =>
+      Key('forge.copies.$groupId.$index');
+  static Key copyFlip(String groupId, int index) =>
+      Key('forge.copies.$groupId.$index.flip');
+  static Key copyModified(String groupId) =>
+      Key('forge.copies.$groupId.modified');
+  static Key copyFlash(String groupId) => Key('forge.copies.$groupId.flash');
+  static const copyPrev = Key('forge.copies.prev');
+  static const copyNext = Key('forge.copies.next');
+  static const applyAll = Key('forge.copies.applyAll');
+  static Key applyAllOn(CardKey printing) =>
+      Key('forge.copies.applyAll.${printing.value}');
   static const printingsSeparator = Key('forge.printings.separator');
 
   // FT-079 — langue des cartes

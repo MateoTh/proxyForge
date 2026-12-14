@@ -2661,6 +2661,26 @@ class ForgeCubit extends Cubit<ForgeState> {
     );
   }
 
+  // --- Exemplaires (FT-122) -------------------------------------------------
+
+  /// Ouvre l'exemplaire [index] de la carte [groupId] : le panneau montre
+  /// son art ; un clic sur une impression ne change que lui.
+  Future<void> openCopy(String groupId, int index) async {}
+
+  /// Exemplaire précédent (−1) ou suivant (+1) de la carte ouverte, en
+  /// boucle.
+  Future<void> stepCopy(int delta) async {}
+
+  /// « Appliquer aux N exemplaires » : l'art de l'exemplaire ouvert pour
+  /// tous.
+  void applyToAllCopies() {}
+
+  /// « Aux N » : [variant] pour tous les exemplaires de la carte ouverte.
+  void applyVariantToAll(ArtworkVariant variant) {}
+
+  /// Retourne l'exemplaire [ref] sur son verso (ou son recto).
+  void toggleCopyFace(CopyRef ref) {}
+
   /// Compteur « Appliquer à [n] sur N » (FT-065), borné à `[1, N]`.
   void setApplyCount(int n) {
     final p = state.preview;

@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+// ignore: unused_import (FT-122 P3 : utilisé en P5)
+import '../../domain/copy_slots.dart';
 import '../../domain/crop_frame.dart';
 import '../../domain/design_library.dart';
 import '../../domain/language_binding.dart';
@@ -895,6 +897,46 @@ class PreviewToken extends Equatable {
   List<Object?> get props => [card, kind, enabled, creators];
 }
 
+/// Un exemplaire d'une carte (FT-122) : la carte ([PreviewCard.groupId])
+/// et sa place dans l'éventail, à partir de 0.
+class CopyRef extends Equatable {
+  const CopyRef(this.groupId, this.index);
+
+  final String groupId;
+  final int index;
+
+  @override
+  List<Object?> get props => [groupId, index];
+}
+
+/// Art d'un exemplaire (FT-122) : la signature d'un groupe, stable quand
+/// l'Aperçu est reconstruit — impression et langue choisie, ou design.
+class CopyArt extends Equatable {
+  const CopyArt({this.print, this.lang, this.design, this.missing});
+
+  /// Impression `set-numéro` (sans langue) ; `null` pour un design.
+  final CardKey? print;
+
+  /// Langue choisie à la main (`[xx]`) ; `null` : la préférence.
+  final CardLanguage? lang;
+
+  /// Id du design perso porté.
+  final String? design;
+
+  /// Nom d'un design manquant (`[perso: nom]` sans image).
+  final String? missing;
+
+  /// L'art du groupe [card].
+  factory CopyArt.of(PreviewCard card) => throw UnimplementedError();
+
+  /// Libellé de test et de débogage : `OTJ 272`, `OTJ 272 [fr]`,
+  /// `perso:<id>`, `manquant:<nom>`.
+  String get label => throw UnimplementedError();
+
+  @override
+  List<Object?> get props => [print, lang, design, missing];
+}
+
 /// Mode de la vue grande carte (FT-084) : les tuiles de la grille, ou les
 /// impressions de la bande.
 enum ZoomMode { cards, printings }
@@ -960,6 +1002,9 @@ class PreviewState extends Equatable {
     this.scans = const {},
     this.flipped = const {},
     this.zoom,
+    this.copySlots = const {},
+    this.openCopy,
+    this.flippedCopies = const {},
   });
 
   final RunSummary summary;
@@ -1066,6 +1111,30 @@ class PreviewState extends Equatable {
 
   /// Vue grande carte ouverte (FT-084) ; `null` : fermée.
   final ZoomSession? zoom;
+
+  /// Places des exemplaires (FT-122), par [PreviewCard.groupId] : l'art de
+  /// chaque exemplaire dans l'ordre de l'éventail. Lues par [slotsOf], qui
+  /// les réconcilie avec les groupes.
+  final Map<String, List<CopyArt>> copySlots;
+
+  /// Exemplaire ouvert (FT-122) ; `null` : aucun, ou une carte ouverte en
+  /// entier (jeton, mobile).
+  final CopyRef? openCopy;
+
+  /// Exemplaires retournés sur leur verso (FT-122).
+  final Set<CopyRef> flippedCopies;
+
+  /// Arts des exemplaires de [groupId] dans l'ordre de l'éventail ; vide
+  /// pour une carte à 1 exemplaire ou un jeton (FT-122).
+  List<CopyArt> slotsOf(String groupId) => throw UnimplementedError();
+
+  /// Nombre d'exemplaires de la carte [groupId].
+  int copyTotal(String groupId) => throw UnimplementedError();
+
+  /// Tous les exemplaires de [groupId] portent le même art.
+  bool allCopiesSame(String groupId) => throw UnimplementedError();
+
+  bool isCopyFlipped(CopyRef ref) => throw UnimplementedError();
 
   /// Tuiles agrandissables, dans l'ordre de la grille : une vignette et pas
   /// de design manquant (FT-084, ← →).
@@ -1383,6 +1452,9 @@ class PreviewState extends Equatable {
     Map<String, Scan>? scans,
     Set<CardKey>? flipped,
     Object? zoom = _unset,
+    Map<String, List<CopyArt>>? copySlots,
+    Object? openCopy = _unset,
+    Set<CopyRef>? flippedCopies,
   }) {
     return PreviewState(
       summary: summary ?? this.summary,
@@ -1421,6 +1493,11 @@ class PreviewState extends Equatable {
       scans: scans ?? this.scans,
       flipped: flipped ?? this.flipped,
       zoom: identical(zoom, _unset) ? this.zoom : zoom as ZoomSession?,
+      copySlots: copySlots ?? this.copySlots,
+      openCopy: identical(openCopy, _unset)
+          ? this.openCopy
+          : openCopy as CopyRef?,
+      flippedCopies: flippedCopies ?? this.flippedCopies,
     );
   }
 
@@ -1458,6 +1535,9 @@ class PreviewState extends Equatable {
     scans,
     flipped,
     zoom,
+    copySlots,
+    openCopy,
+    flippedCopies,
   ];
 }
 
@@ -1484,6 +1564,9 @@ enum PreviewUndoKind {
   designImported,
   designApplied,
   languageApplied,
+
+  /// FT-122 : « Appliquer aux N exemplaires » ou « Aux N ».
+  appliedToAll,
 }
 
 /// Fusion ou regroupement annulable (FT-065) : de quoi écrire le message

@@ -1,0 +1,515 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
+import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
+import 'package:proxyforge/features/forge/domain/models/printing.dart';
+import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
+import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
+import 'package:proxyforge/features/forge/presentation/forge_keys.dart';
+import 'package:proxyforge/features/forge/presentation/forge_page.dart';
+import 'package:proxyforge/features/forge/presentation/theme/forge_theme.dart';
+
+import '../../../support/forge_fakes.dart';
+import '../../../support/web_home_support.dart';
+
+/// FT-122 : l'éventail dans la grille, l'en-tête du panneau, « Aux N »,
+/// le message, le clavier et le défilement (AC-8 à AC-13).
+class _MockCubit extends MockCubit<ForgeState> implements ForgeCubit {
+  @override
+  Future<Map<String, Uri>> firstPrintings(Set<String> names) async => const {};
+}
+
+class _FakeVariant extends Fake implements ArtworkVariant {}
+
+PreviewCard _card(
+  String key,
+  String name, {
+  int qty = 1,
+  String? oracle,
+  String? original,
+  bool dfc = false,
+}) {
+  final parts = key.split('-');
+  return PreviewCard(
+    key: CardKey(key),
+    originalKey: CardKey(original ?? key),
+    name: name,
+    set: parts[0],
+    number: parts[1],
+    qty: qty,
+    dfc: dfc,
+    thumbnailUrl: Uri.parse('https://c/normal/$key.jpg'),
+    backThumbnailUrl: dfc ? Uri.parse('https://c/normal/$key-b.jpg') : null,
+    identity: oracle ?? 'O-$key',
+  );
+}
+
+PreviewCard _plains(String key, int qty) =>
+    _card(key, 'Plains', qty: qty, oracle: 'OP', original: 'otj-272');
+
+final _sol = _card('c21-263', 'Sol Ring');
+
+Printing _printing(String set, String number) => Printing(
+  set: set,
+  setName: set.toUpperCase(),
+  number: number,
+  lang: 'en',
+  name: 'Plains',
+  printedName: null,
+  artist: 'A',
+  frameEffects: const [],
+  releasedAt: DateTime(2024),
+  paper: true,
+  digital: false,
+  thumbnailUrl: Uri.parse('https://c/normal/$set-$number.jpg'),
+  layout: 'normal',
+);
+
+final _catalog = {
+  'OP': [
+    _printing('otj', '272'),
+    _printing('blb', '262'),
+    _printing('dsk', '272'),
+    _printing('dsk', '277'),
+  ],
+};
+
+ForgeState _state(PreviewState preview) =>
+    const ForgeState(
+      settings: ForgeSettings(outputDir: '/out', model: 'upscayl-standard-4x'),
+      engine: readyEngine,
+      cache: sampleCache,
+    ).copyWith(
+      phase: ForgePhase.preview,
+      input: const FileDecklist(name: 'deck-test.txt', text: '…'),
+      preview: preview,
+    );
+
+PreviewState _preview(
+  List<PreviewCard> cards, {
+  CopyRef? openCopy,
+  CardKey? open,
+  PreviewUndo? undo,
+}) => PreviewState(
+  summary: const RunSummary(lineCount: 2, cardCount: 12),
+  cards: cards,
+  open: open,
+  openCopy: openCopy,
+  catalogs: _catalog,
+  printings: open == null ? PrintingsLoad.idle : PrintingsLoad.ready,
+  undo: undo,
+);
+
+Future<_MockCubit> _pump(
+  WidgetTester tester,
+  ForgeState state, {
+  Size size = const Size(1280, 720),
+  Stream<ForgeState>? stream,
+}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final cubit = _MockCubit();
+  whenListen(
+    cubit,
+    stream ?? const Stream<ForgeState>.empty(),
+    initialState: state,
+  );
+  when(() => cubit.openCopy(any(), any())).thenAnswer((_) async {});
+  when(() => cubit.stepCopy(any())).thenAnswer((_) async {});
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: forgeTheme(Brightness.dark)
+          .copyWith(platform: TargetPlatform.macOS),
+      home: BlocProvider<ForgeCubit>.value(
+        value: cubit,
+        child: ForgePage(thumbnailImage: ThumbLog().call),
+      ),
+    ),
+  );
+  await tester.pump();
+  return cubit;
+}
+
+void main() {
+  setUpAll(() => registerFallbackValue(_FakeVariant()));
+
+  group('FT-122 AC-8 — l’éventail', () {
+    testWidgets('Eleven copies: one tile each, 30 px apart, ×11, legend', (
+      tester,
+    ) async {
+      await _pump(tester, _state(_preview([_plains('otj-272', 11), _sol])));
+      for (var i = 0; i < 11; i++) {
+        expect(find.byKey(ForgeKeys.copyTile('OP', i)), findsOneWidget);
+        expect(find.bySemanticsLabel('Plains, exemplaire ${i + 1}'), findsOne);
+      }
+      final x0 = tester.getTopLeft(find.byKey(ForgeKeys.copyTile('OP', 0)));
+      final x1 = tester.getTopLeft(find.byKey(ForgeKeys.copyTile('OP', 1)));
+      expect(x1.dx - x0.dx, 30);
+      expect(x1.dy, x0.dy);
+      expect(find.text('×11'), findsOneWidget);
+      expect(find.text('Plains'), findsOneWidget, reason: 'nom une fois');
+      expect(find.text('11 exemplaires · OTJ 272'), findsOneWidget);
+      expect(find.byKey(ForgeKeys.copyModified('OP')), findsNothing);
+      expect(find.byKey(ForgeKeys.cardGroupOutline('OP')), findsNothing);
+      expect(
+        find.byKey(ForgeKeys.copyTile('c21-263', 0)),
+        findsNothing,
+        reason: 'une carte à 1 exemplaire reste une tuile simple',
+      );
+      expect(find.text('Sol Ring'), findsOneWidget);
+    });
+
+    testWidgets('At 1280 × 720, eleven copies fit in three cells', (
+      tester,
+    ) async {
+      await _pump(tester, _state(_preview([_plains('otj-272', 11), _sol])));
+      final fan = tester.getSize(find.byKey(ForgeKeys.copyFan('OP')));
+      final tile = tester.getSize(find.byKey(ForgeKeys.copyTile('OP', 0)));
+      expect(fan.width, closeTo(tile.width + 300, 1));
+      final sol = tester.getTopLeft(find.text('Sol Ring'));
+      final fanLeft = tester.getTopLeft(find.byKey(ForgeKeys.copyFan('OP')));
+      expect(sol.dy, lessThan(fanLeft.dy + fan.height), reason: 'même rangée');
+      expect(sol.dx - fanLeft.dx, closeTo(3 * (tile.width + 12), 2));
+    });
+
+    testWidgets('Three arts: legend in order, modified dot', (tester) async {
+      await _pump(
+        tester,
+        _state(
+          _preview([
+            _plains('blb-262', 4),
+            _plains('dsk-272', 3),
+            _plains('otj-272', 4),
+            _sol,
+          ]),
+        ),
+      );
+      expect(find.text('4 × BLB 262 · 3 × DSK 272 · 4 × OTJ 272'), findsOne);
+      expect(find.byKey(ForgeKeys.copyModified('OP')), findsOneWidget);
+      expect(find.byKey(ForgeKeys.copyTile('OP', 10)), findsOneWidget);
+      expect(find.text('1 carte modifiée'), findsOneWidget);
+    });
+
+    testWidgets('The open copy is lifted 10 px; a tap opens a copy', (
+      tester,
+    ) async {
+      final cubit = await _pump(
+        tester,
+        _state(
+          _preview(
+            [_plains('otj-272', 11), _sol],
+            openCopy: const CopyRef('OP', 2),
+            open: const CardKey('otj-272'),
+          ),
+        ),
+      );
+      final open = tester.getTopLeft(find.byKey(ForgeKeys.copyTile('OP', 2)));
+      final rest = tester.getTopLeft(find.byKey(ForgeKeys.copyTile('OP', 1)));
+      expect(rest.dy - open.dy, 10);
+      await tester.tap(find.byKey(ForgeKeys.copyTile('OP', 10)));
+      verify(() => cubit.openCopy('OP', 10)).called(1);
+    });
+
+    testWidgets('Double face: a badge on every copy, flipping one', (
+      tester,
+    ) async {
+      final cubit = await _pump(
+        tester,
+        _state(
+          _preview([
+            _card(
+              'khm-114',
+              'Valki, God of Lies',
+              qty: 2,
+              oracle: 'OV',
+              dfc: true,
+            ),
+          ]),
+        ),
+      );
+      expect(find.byKey(ForgeKeys.copyFlip('OV', 0)), findsOneWidget);
+      expect(find.byKey(ForgeKeys.copyFlip('OV', 1)), findsOneWidget);
+      await tester.tap(find.byKey(ForgeKeys.copyFlip('OV', 0)));
+      verify(() => cubit.toggleCopyFace(const CopyRef('OV', 0))).called(1);
+    });
+  });
+
+  group('FT-122 AC-9 — resserrement et passage à la ligne', () {
+    testWidgets('Thirty copies at 800 × 600 tighten on one row', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        _state(_preview([_plains('otj-272', 30)])),
+        size: const Size(800, 600),
+      );
+      final first = tester.getTopLeft(find.byKey(ForgeKeys.copyTile('OP', 0)));
+      final last = tester.getTopLeft(find.byKey(ForgeKeys.copyTile('OP', 29)));
+      expect(last.dy, first.dy, reason: 'une seule rangée');
+      final step = tester.getTopLeft(find.byKey(ForgeKeys.copyTile('OP', 1)));
+      expect(step.dx - first.dx, lessThan(30));
+      expect(step.dx - first.dx, greaterThanOrEqualTo(12));
+    });
+
+    testWidgets('Ninety copies at 800 × 600 go to the next row', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        _state(_preview([_plains('otj-272', 90)])),
+        size: const Size(800, 600),
+      );
+      final first = tester.getTopLeft(find.byKey(ForgeKeys.copyTile('OP', 0)));
+      final last = tester.getTopLeft(
+        find.byKey(ForgeKeys.copyTile('OP', 89), skipOffstage: false),
+      );
+      expect(last.dy, greaterThan(first.dy));
+      for (var i = 1; i < 90; i++) {
+        final a = tester.getTopLeft(
+          find.byKey(ForgeKeys.copyTile('OP', i - 1), skipOffstage: false),
+        );
+        final b = tester.getTopLeft(
+          find.byKey(ForgeKeys.copyTile('OP', i), skipOffstage: false),
+        );
+        if (a.dy == b.dy) expect(b.dx - a.dx, greaterThanOrEqualTo(12));
+      }
+      expect(find.text('×90'), findsOneWidget);
+    });
+  });
+
+  group('FT-122 AC-10 — en-tête du panneau', () {
+    testWidgets('Navigation, « Appliquer aux 11 exemplaires », no counter', (
+      tester,
+    ) async {
+      final cubit = await _pump(
+        tester,
+        _state(
+          _preview(
+            [_plains('blb-262', 1), _plains('otj-272', 10), _sol],
+            openCopy: const CopyRef('OP', 2),
+            open: const CardKey('otj-272'),
+          ),
+        ),
+      );
+      expect(
+        find.text('Exemplaire 3 sur 11', findRichText: true),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(ForgeKeys.copyNext));
+      verify(() => cubit.stepCopy(1)).called(1);
+      await tester.tap(find.byKey(ForgeKeys.copyPrev));
+      verify(() => cubit.stepCopy(-1)).called(1);
+      expect(find.text('Appliquer aux 11 exemplaires'), findsOneWidget);
+      await tester.tap(find.byKey(ForgeKeys.applyAll));
+      verify(cubit.applyToAllCopies).called(1);
+      expect(find.text('Appliquer à'), findsNothing);
+      expect(find.text('Tout regrouper'), findsNothing);
+      expect(find.textContaining('· groupe'), findsNothing);
+      expect(find.byKey(ForgeKeys.applyMinus), findsNothing);
+    });
+
+    testWidgets('Disabled when every copy carries the art', (tester) async {
+      final cubit = await _pump(
+        tester,
+        _state(
+          _preview(
+            [_plains('otj-272', 11), _sol],
+            openCopy: const CopyRef('OP', 0),
+            open: const CardKey('otj-272'),
+          ),
+        ),
+      );
+      await tester.tap(find.byKey(ForgeKeys.applyAll), warnIfMissed: false);
+      verifyNever(cubit.applyToAllCopies);
+    });
+
+    testWidgets('A card in one copy: no navigation, no « Appliquer aux »', (
+      tester,
+    ) async {
+      await _pump(tester, _state(_preview([_sol], open: _sol.key)));
+      expect(
+        find.textContaining('Exemplaire', findRichText: true),
+        findsNothing,
+      );
+      expect(find.textContaining('Appliquer aux'), findsNothing);
+    });
+
+    testWidgets('« Aux 11 » on a hovered printing applies it to all', (
+      tester,
+    ) async {
+      final cubit = await _pump(
+        tester,
+        _state(
+          _preview(
+            [_plains('blb-262', 1), _plains('otj-272', 10), _sol],
+            openCopy: const CopyRef('OP', 0),
+            open: const CardKey('blb-262'),
+          ),
+        ),
+      );
+      expect(find.text('Aux 11'), findsNothing);
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer();
+      addTearDown(mouse.removePointer);
+      await mouse.moveTo(
+        tester.getCenter(find.byKey(const ValueKey('printing-dsk-277'))),
+      );
+      await tester.pump();
+      expect(find.text('Aux 11'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel('Appliquer à tous les exemplaires'),
+        findsOneWidget,
+      );
+      await tester.tap(
+        find.byKey(ForgeKeys.applyAllOn(const CardKey('dsk-277'))),
+      );
+      verify(() => cubit.applyVariantToAll(any())).called(1);
+    });
+  });
+
+  group('FT-122 AC-11 — retour visuel et message', () {
+    testWidgets('Message with Annuler, gone after 6 s', (tester) async {
+      final before = _preview([
+        _plains('blb-262', 4),
+        _plains('dsk-272', 3),
+        _plains('otj-272', 4),
+      ]);
+      final cubit = await _pump(
+        tester,
+        _state(
+          _preview(
+            [_plains('blb-262', 11)],
+            undo: PreviewUndo(
+              kind: PreviewUndoKind.appliedToAll,
+              name: 'Plains',
+              qty: 11,
+              code: 'BLB 262',
+              previousText: '',
+              previous: before,
+            ),
+          ),
+        ),
+      );
+      expect(
+        find.text('BLB 262 appliquée aux 11 exemplaires de Plains'),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(ForgeKeys.undoButton));
+      verify(cubit.undoPreview).called(1);
+      await tester.pump(const Duration(seconds: 6));
+      verify(cubit.dismissUndo).called(1);
+    });
+
+    testWidgets('Every copy is outlined for 300 ms after applying to all', (
+      tester,
+    ) async {
+      final before = _state(
+        _preview(
+          [_plains('blb-262', 4), _plains('otj-272', 7)],
+          openCopy: const CopyRef('OP', 0),
+          open: const CardKey('blb-262'),
+        ),
+      );
+      final after = _state(
+        _preview(
+          [_plains('blb-262', 11)],
+          openCopy: const CopyRef('OP', 0),
+          open: const CardKey('blb-262'),
+          undo: PreviewUndo(
+            kind: PreviewUndoKind.appliedToAll,
+            name: 'Plains',
+            qty: 11,
+            code: 'BLB 262',
+            previousText: '',
+            previous: before.preview!,
+          ),
+        ),
+      );
+      await _pump(tester, before, stream: Stream.value(after));
+      await tester.pump();
+      expect(find.byKey(ForgeKeys.copyFlash('OP')), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump();
+      expect(find.byKey(ForgeKeys.copyFlash('OP')), findsNothing);
+    });
+  });
+
+  group('FT-122 AC-12 — clavier', () {
+    testWidgets('→ and ← step through the copies; Échap closes', (
+      tester,
+    ) async {
+      final cubit = await _pump(
+        tester,
+        _state(
+          _preview(
+            [_plains('otj-272', 11), _sol],
+            openCopy: const CopyRef('OP', 10),
+            open: const CardKey('otj-272'),
+          ),
+        ),
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      verify(() => cubit.stepCopy(1)).called(1);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+      verify(() => cubit.stepCopy(-1)).called(1);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      verify(cubit.closeCard).called(1);
+    });
+
+    testWidgets('No effect while the large card view is open', (tester) async {
+      final cubit = await _pump(
+        tester,
+        _state(
+          _preview(
+            [_plains('otj-272', 11), _sol],
+            openCopy: const CopyRef('OP', 3),
+            open: const CardKey('otj-272'),
+          ).copyWith(
+            zoom: const ZoomSession(
+              mode: ZoomMode.cards,
+              card: CardKey('otj-272'),
+            ),
+          ),
+        ),
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      verifyNever(() => cubit.stepCopy(any()));
+    });
+  });
+
+  group('FT-122 AC-13 — défilement', () {
+    testWidgets('The open fan is scrolled above the panel at 800 × 600', (
+      tester,
+    ) async {
+      final cards = [
+        for (var i = 1; i <= 15; i++) _card('aaa-$i', 'Card $i'),
+        _plains('otj-272', 11),
+      ];
+      final closed = _state(_preview(cards));
+      final opened = _state(
+        _preview(
+          cards,
+          openCopy: const CopyRef('OP', 5),
+          open: const CardKey('otj-272'),
+        ),
+      );
+      await _pump(
+        tester,
+        closed,
+        size: const Size(800, 600),
+        stream: Stream.value(opened),
+      );
+      await tester.pumpAndSettle();
+      final panel = tester.getTopLeft(find.byKey(ForgeKeys.printingsPanel));
+      final fan = tester.getRect(find.byKey(ForgeKeys.copyFan('OP')));
+      expect(fan.bottom, lessThanOrEqualTo(panel.dy));
+      expect(fan.top - 10, greaterThanOrEqualTo(0));
+    });
+  });
+}
