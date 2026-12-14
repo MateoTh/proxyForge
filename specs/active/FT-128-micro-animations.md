@@ -583,6 +583,49 @@ l'accessibilité dès la première image), `FadingArt` (MA1), `TileHover`
   après la montée de 200 ms, assertion inchangée). Aucun test de FT-121 ne
   lisait la couleur du filet de dépôt.
 
+### L3 (2026-12-14)
+
+- **MA10 / MA14** (`theme_motion.dart`, `ThemeFade`) : posé dans
+  `MaterialApp.builder` sous `MotionScope`, au-dessus du navigateur (les
+  dialogues suivent) ; `MaterialApp` en `themeAnimationStyle:
+  AnimationStyle.noAnimation` (son `AnimatedTheme` tombe à 5 ms sous
+  « supprimer les animations », contraire à R1). Durées R3 : 250 ms (jeu),
+  200 ms (luminosité), 250 ms (les deux), 100 ms en réduit. Q5 :
+  `ForgeColors` gagne `strokes`, `shadow`, `hoverShadow` (valeurs au repos
+  identiques), `ForgeShadow.ofColors` / `hoverOfColors` ; les quinze
+  lecteurs d'ombre lisent `ForgeColors`. `WebStrokes` s'anime seul au
+  changement de jeu (aussi sur le téléphone, P8) : anciens traits effacés
+  par le bas de 0 à 300 ms, nouveaux redessinés de bas en haut de 100 à
+  400 ms. Valeurs claires de la page 16 = couleurs des jeux de l'app.
+  Écart restant : la pastille de chaque jeu du menu (`game_title.dart`) lit
+  encore la luminosité (couleur d'un autre jeu, hors thème).
+- **MA12** (`press_motion.dart`) : appui lu par un `Listener` (hors de
+  l'arène des gestes : le clic part au relâchement comme avant) ; appui
+  très court : l'enfoncement va jusqu'à 0,96 puis revient ; réduit : fond
+  mêlé à 20 % de `paper`, fondu 100 ms. `FilledButton` de
+  `design_dialogs.dart` inchangé (R12).
+- **MA13** (`phase_motion.dart`) : sens par rang de phase (accueil 0,
+  Aperçu 1, En cours 2, Terminé 3) ; l'écran sortant est gardé (état,
+  défilement), sans pointeur, sans focus, hors de la sémantique, et
+  **ignoré des `find` usuels** (élément qui ne parcourt pas ses enfants,
+  comme `Offstage`) tout en restant dessiné : les tests existants ne sont
+  pas réécrits. Desktop : barre fixe ; Aperçu : en-tête et pied fixes, le
+  corps glisse ; ses panneaux s'effacent avec lui. Téléphone (P15) : barre
+  du haut et pied fixes, le corps glisse. Contenu de la page sous une clé
+  stable (`PhaseMotion.hostKey`).
+- Test existant adapté : `grand_ecran_test` « AC-6 - En cours à 1920 »
+  (mesure après les 300 ms du glissement ; assertions inchangées).
+
+**Écarts MA13 à valider par Matéo** (rien n'est tranché à sa place) :
+
+| # | Écart | Fait aujourd'hui | Variante |
+|---|-------|------------------|----------|
+| E1 | En-tête de l'Aperçu (desktop) | traité comme une barre : fixe | il glisse avec le corps |
+| E2 | Traits du fond à l'entrée et à la sortie de l'Aperçu (desktop) | apparaissent / disparaissent sans transition, comme avant | fondu |
+| E3 | Échec d'une forge (En cours → accueil en erreur) | compté « en arrière » | « en avant » |
+| E4 | Nouvelle phase pendant une transition | l'écran courant sort en repartant d'une opacité de 1 | reprendre là où il en était |
+| E5 | Réglages du téléphone | pas de MA13 (ce n'est pas une phase), comme avant | — |
+
 ## Validation finale / preuves
 
 ### Preuves L2 (2026-12-14, HEAD 231a16b)
