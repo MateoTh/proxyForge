@@ -243,16 +243,16 @@ action, et sans nouvelle dépendance.
 
 ### L0 — socle
 
-- [ ] AC-1 `ForgeMotion` : courbe `Cubic(0.2, 0.8, 0.2, 1)` ; les durées du
+- [x] AC-1 `ForgeMotion` : courbe `Cubic(0.2, 0.8, 0.2, 1)` ; les durées du
       `.md` ; aucune courbe des quatorze ne dépasse 1.
-- [ ] AC-2 Moins de mouvement : vrai si `reduceMotion`, `disableAnimations`
+- [x] AC-2 Moins de mouvement : vrai si `reduceMotion`, `disableAnimations`
       ou le natif ; faux sinon ; changement à chaud pris en compte ; canal
       absent ou en erreur → faux, sans exception ; sans `MotionScope` →
       `MediaQuery` (R2) ; web vérifié sur Chrome (R10).
 - [ ] AC-3 Natif macOS et Windows : le canal `proxyforge/motion` répond
       `reduced` ; macOS et Windows poussent `changed` (essai réel, pas de
       test automatique du code natif).
-- [ ] AC-4 Durées réelles : sous `disableAnimations`, les quatorze gardent
+- [x] AC-4 Durées réelles : sous `disableAnimations`, les quatorze gardent
       leurs durées (version réduite 100 ms, filet de MA8 6 s, barre de MA5)
       (R1).
 
@@ -508,7 +508,26 @@ clés (début, milieu, fin, fin + 1 image).
 
 | Date | Lot | Verdict | Points bloquants | HEAD attesté |
 |------|-----|---------|------------------|--------------|
-| | | | | |
+| 2026-12-14 | L0 | **en attente de l'essai réel** (AC-3) : AC-1, AC-2, AC-4 verts | AC-3 : bascule du réglage sur macOS par Matéo ; Windows non compilé (workflow après push autorisé) | 68b1553 |
+
+Preuves L0 (2026-12-14, `68b1553`) :
+
+```
+$ dart format .
+Formatted 674 files (0 changed)
+$ flutter analyze
+193 issues found.   # 0 error, 0 warning ; main (3f5459d) : 191 info
+$ flutter test
+01:33 +2759: All tests passed!
+$ flutter test test/features/forge/presentation/theme/forge_motion_test.dart test/app/motion_channel_test.dart test/app_smoke_test.dart
+00:01 +28: All tests passed!
+$ flutter build macos --debug
+✓ Built build/macos/Build/Products/Debug/proxyforge.app   # lancée 8 s, sans erreur
+```
+
+Le test `process_upscale_runner` AC-7 (Kill), rouge sur `main` aux
+dernières QA, passe dans ce run (non touché par L0 : à surveiller).
+L0 ne change rien de visible : pas d'enregistrement pour ce lot.
 
 ## Hors scope
 
