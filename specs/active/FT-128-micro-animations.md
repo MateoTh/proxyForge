@@ -296,15 +296,15 @@ action, et sans nouvelle dépendance.
 
 ### L3 — le caractère
 
-- [ ] AC-16 MA10 : accent 250 ms ; traits effacés 300 ms puis redessinés
+- [x] AC-16 MA10 : accent 250 ms ; traits effacés 300 ms puis redessinés
       300 ms, chevauchement 200 ms ; valeurs claires ; P8 ; réduit.
-- [ ] AC-17 MA12 : 0,96 en 80 ms, retour 200 ms sans dépassement ; réduit
+- [x] AC-17 MA12 : 0,96 en 80 ms, retour 200 ms sans dépassement ; réduit
       (éclaircissement 100 ms).
-- [ ] AC-18 MA13 : 16 px, sortie 200 ms, entrée 200 ms décalée de 100 ms ;
+- [x] AC-18 MA13 : 16 px, sortie 200 ms, entrée 200 ms décalée de 100 ms ;
       sens P6 ; barre et pied fixes ; écran sortant figé et sans pointeur
       (R4) ; un second « Forger » pendant la transition ne lance rien de
       plus ; réduit (fondu enchaîné 100 ms).
-- [ ] AC-19 MA14 : fondu de thème 200 ms, courbe commune ; 100 ms réduit ;
+- [x] AC-19 MA14 : fondu de thème 200 ms, courbe commune ; 100 ms réduit ;
       changement de jeu 250 ms, les deux ensemble 250 ms (R3) ; traits et
       ombres sans saut à mi-fondu (Q5).
 
@@ -616,17 +616,40 @@ l'accessibilité dès la première image), `FadingArt` (MA1), `TileHover`
 - Test existant adapté : `grand_ecran_test` « AC-6 - En cours à 1920 »
   (mesure après les 300 ms du glissement ; assertions inchangées).
 
+- **MA12, correctif** (e6deeb8) : en moins de mouvement, le voile d'appui
+  et l'encre de `FilledButton` assombrissaient le bouton (vu sur les
+  vidéos) ; ils sont coupés en moins de mouvement seulement.
+- **MA10, remarque** : à mi-fondu, l'accent passe par une teinte délavée
+  (grise en sombre, violet terne en clair, environ deux images), car le
+  fondu mélange les couleurs composante par composante, comme le fait la
+  transition CSS de la page 16. Laissé tel quel ; un fondu dans un autre
+  espace de couleur serait un écart à la maquette.
+
 **Écarts MA13 à valider par Matéo** (rien n'est tranché à sa place) :
 
 | # | Écart | Fait aujourd'hui | Variante |
 |---|-------|------------------|----------|
 | E1 | En-tête de l'Aperçu (desktop) | traité comme une barre : fixe | il glisse avec le corps |
-| E2 | Traits du fond à l'entrée et à la sortie de l'Aperçu (desktop) | apparaissent / disparaissent sans transition, comme avant | fondu |
+| E2 | Traits du fond à l'entrée et à la sortie de l'Aperçu (desktop) | apparaissent / disparaissent sans transition, comme avant ; **vu sur les vidéos de L3** : à la sortie de l'Aperçu, ils se voient d'un coup à travers l'Aperçu qui s'efface (par-dessus les cartes et « Forger ») | **recommandé** : fondu des traits synchronisé avec MA13 (sortie 200 ms, entrée décalée de 100 ms) |
 | E3 | Échec d'une forge (En cours → accueil en erreur) | compté « en arrière » | « en avant » |
 | E4 | Nouvelle phase pendant une transition | l'écran courant sort en repartant d'une opacité de 1 | reprendre là où il en était |
 | E5 | Réglages du téléphone | pas de MA13 (ce n'est pas une phase), comme avant | — |
 
 ## Validation finale / preuves
+
+### Preuves L3 (2026-12-14, HEAD e6deeb8)
+
+```
+$ flutter analyze           → 0 error, 0 warning (infos de dépréciation seules)
+$ flutter test              → 01:37 +2949 -1 (AC-7 Kill, instable, sans lien)
+$ flutter test test/features/forge/presentation/motion/press_motion_test.dart test/features/forge/presentation/theme → +107: All tests passed! (+31 −6 sans le correctif e6deeb8)
+$ flutter build macos --debug → ✓ Built ; app lancée 10 s, aucune erreur
+$ flutter test tool/qa/ft128_l3_frames_test.dart → 8 variantes refilmées après e6deeb8
+```
+
+Vidéos : `refs/micro-animations/qa/l3/` (8 MP4) — changement de jeu
+(MA10), bascule de luminosité (MA14), appui sur « Forger » (MA12), Accueil
+→ Aperçu → Accueil → Aperçu → En cours (MA13).
 
 ### Preuves L2 (2026-12-14, HEAD 231a16b)
 
@@ -671,6 +694,7 @@ survoler, « Appliquer aux 4 », exemplaire suivant, replier
 | 2026-12-14 | L0 | **en attente de l'essai réel** (AC-3) : AC-1, AC-2, AC-4 verts | AC-3 : bascule du réglage sur macOS par Matéo ; Windows non compilé (workflow après push autorisé) | 68b1553 |
 | 2026-12-14 | L1 | **en attente de l'essai réel** : AC-5 à AC-9 verts (48 tests d'animation, chaque « moins de mouvement » sous les deux drapeaux) ; AC-10 vert en test pour MA1, MA2, MA3, à confirmer à la main | essai réel desktop, web et téléphone par Matéo ; mesure de fluidité : téléphone de mesure inconnu | 93fbd55 |
 | 2026-12-14 | L2 | **en attente de l'essai réel** : AC-11 à AC-15 verts (tests d'animation de MA5 à MA9, chaque « moins de mouvement » sous les deux drapeaux) ; filet de MA8 à 0 px de haut vu sur les vidéos, corrigé (231a16b) et désormais mesuré par le test | essai réel desktop, web et téléphone par Matéo ; mesure de fluidité : téléphone inconnu | 231a16b |
+| 2026-12-14 | L3 | **en attente de Matéo** : AC-16 à AC-19 verts en test ; écarts E1 à E5 de MA13 à trancher (E2 recommandé : fondu des traits) ; MA12 réduit corrigé après les vidéos (e6deeb8) | décision E1–E5 ; essai réel desktop, web, téléphone ; Windows non compilé ; fluidité non mesurée | e6deeb8 |
 
 Preuves L0 (2026-12-14, `68b1553`) :
 
