@@ -497,7 +497,10 @@ void main() {
       verify(cubit.dismissUndo).called(1);
     });
 
-    testWidgets('Every copy is outlined for 300 ms after applying to all', (
+    // FT-128 (pivot annoncé) : le contour de 300 ms de FT-122 AC-11 est
+    // remplacé par la vague MA1 (fan_motion_test) ; ici, dans la vraie
+    // page, plus aucun contour ni marqueur après « Appliquer aux N ».
+    testWidgets('After applying to all: no outline, the wave runs (FT-128)', (
       tester,
     ) async {
       final before = _state(
@@ -524,10 +527,12 @@ void main() {
       );
       await _pump(tester, before, stream: Stream.value(after));
       await tester.pump();
-      expect(find.byKey(ForgeKeys.copyFlash('OP')), findsOneWidget);
-      await tester.pump(const Duration(milliseconds: 300));
-      await tester.pump();
       expect(find.byKey(ForgeKeys.copyFlash('OP')), findsNothing);
+      for (var i = 1; i < 11; i++) {
+        expect(find.byKey(ForgeKeys.copyOutline('OP', i)), findsNothing);
+      }
+      expect(find.byKey(ForgeKeys.copyArt('OP', 10)), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 600));
     });
   });
 
