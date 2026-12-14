@@ -12,7 +12,7 @@ updated: 2026-12-14
 started: 2026-12-14
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P3
+phase: P6
 ---
 
 # FT-123 : Le panneau du bas en catégories
@@ -164,7 +164,7 @@ vignette de « Impressions » d'une carte.
 | `ArtCategory` | `presentation/cubit/forge_state.dart` | `designs`, `applied`, `printings` |
 | `ForgeState.collapsed` | état du Cubit (pas `PreviewState`) | `Set<ArtCategory>`, vide au lancement, jamais enregistré |
 | `PreviewState.appliedArts` | dérivé | `[(CopyArt, qty)]` de l'exemplaire ouvert |
-| Ordre des impressions | `PrintingStrip.order` | catalogue, sans « courante d'abord » ni « portées » ni séparateur ; `stops` idem (FT-084) |
+| Ordre des impressions | `PreviewState.openVariants` | catalogue (le tri de l'app), sans « courante d'abord » ni « portées » ni séparateur ; `zoomPrintings` idem pour une carte (FT-084). `PrintingStrip.order` reste tel quel pour un jeton (FT-125). |
 
 Cubit :
 
@@ -177,43 +177,43 @@ Cubit :
 
 ## Critères d'acceptation
 
-- [ ] AC-1 Ordre : impressions dans l'ordre du catalogue, sans séparateur ni
+- [x] AC-1 Ordre : impressions dans l'ordre du catalogue, sans séparateur ni
       « courante d'abord » ; `stops` identique (vue grande carte).
-- [ ] AC-2 Déjà appliqués (état) : exemplaire 1 de `BLB×4 DSK×3 OTJ×4`
+- [x] AC-2 Déjà appliqués (état) : exemplaire 1 de `BLB×4 DSK×3 OTJ×4`
       ouvert → `[(DSK, 3), (OTJ, 4)]` ; avec un design perso porté par un
       exemplaire → le design y figure ; tous identiques ou N = 1 → vide.
-- [ ] AC-3 Art exact : depuis l'exemplaire 1 (BLB, anglais), cliquer
+- [x] AC-3 Art exact : depuis l'exemplaire 1 (BLB, anglais), cliquer
       « OTJ 272 · FR » → l'exemplaire 1 porte OTJ 272 en français, les autres
       ne bougent pas, la decklist garde le total ; un design → l'exemplaire
       porte le design ; l'art déjà porté → rien.
-- [ ] AC-4 « Aux N » sur un design : les N exemplaires portent le design ;
+- [x] AC-4 « Aux N » sur un design : les N exemplaires portent le design ;
       message, contour, « Annuler » rétablit tout.
-- [ ] AC-5 Repli : `toggleCategory` ; l'état reste en changeant
+- [x] AC-5 Repli : `toggleCategory` ; l'état reste en changeant
       d'exemplaire, de carte et de deck (nouvelle decklist) ; vide au
       démarrage du Cubit.
-- [ ] AC-6 Bande : titres et ordre (Cet exemplaire, Importer, Designs
+- [x] AC-6 Bande : titres et ordre (Cet exemplaire, Importer, Designs
       perso, Déjà appliqués, Impressions) ; catégories vides absentes ;
       « Sélectionnée » dans « Cet exemplaire » et sur la vignette de
       « Impressions » ; pas de `×n` sur « Impressions ».
-- [ ] AC-7 « Déjà appliqués » (vue) : « 4 exemplaires », « 3 exemplaires »,
+- [x] AC-7 « Déjà appliqués » (vue) : « 4 exemplaires », « 3 exemplaires »,
       la langue explicite ; pas de « Aux N » ; un clic appelle
       `applyArtToCopy` avec l'art exact.
-- [ ] AC-8 Repli (vue) : bande de 36, titre à la verticale, nombre ; deux
+- [x] AC-8 Repli (vue) : bande de 36, titre à la verticale, nombre ; deux
       repliées voisines se touchent (filet de 1) ; « Replier … » /
       « Déplier … » appellent `toggleCategory`.
-- [ ] AC-9 Chargement et indisponible : « Cet exemplaire » et « Déjà
+- [x] AC-9 Chargement et indisponible : « Cet exemplaire » et « Déjà
       appliqués » visibles ; « chargement… » et squelettes, ou message +
       « Réessayer » dans « Impressions ».
-- [ ] AC-10 Hauteur : 360 (402 avec la note de langue) ; rien ne déborde à
+- [x] AC-10 Hauteur : 360 (402 avec la note de langue) ; rien ne déborde à
       1280 × 720, 960 × 680 et 800 × 600 ; la grille garde sa marge du bas
       égale à la hauteur du panneau (FT-122).
-- [ ] AC-11 Construction à la demande : une carte à 400 impressions ne
+- [x] AC-11 Construction à la demande : une carte à 400 impressions ne
       construit que les vignettes visibles (+ marge du défilement).
-- [ ] AC-12 Jetons, mobile et web étroit : inchangés (tests existants verts).
-- [ ] AC-13 Captures (QA) : cinq jeux × deux thèmes à 1280 × 720 (B, E2, R2,
+- [x] AC-12 Jetons, mobile et web étroit : inchangés (tests existants verts).
+- [x] AC-13 Captures (QA) : cinq jeux × deux thèmes à 1280 × 720 (B, E2, R2,
       G1, H5), plus 800 × 600 et 960 × 680 en Magic sombre.
 - [ ] AC-14 Essai réel par Matéo : macOS et web.
-- [ ] AC-15 Pureté : `domain/` sans Flutter, `dart:io` ni `http`.
+- [x] AC-15 Pureté : `domain/` sans Flutter, `dart:io` ni `http`.
 
 ## Cible de convergence
 
@@ -233,8 +233,27 @@ presentation/widgets/design_tiles, printing_tile  « Aux N » sur un
 ### Reliquats
 
 - Ancienne bande (`×n`, séparateurs `printingsSeparator`,
-  `designsSeparator`, `carriedLabels`) : gardée pour les **jetons** jusqu'à
-  FT-125, plus utilisée pour une carte.
+  `designsSeparator`, `carriedLabels`, `PrintingStrip.order` « courante
+  d'abord ») : gardée pour les **jetons** jusqu'à FT-125, plus utilisée pour
+  une carte.
+- Hauteur : `PrintingsPanel.height` = 360 pour une carte ;
+  `PrintingsPanel.tokenHeight` = 344 pour un jeton et « Au dos de »
+  (`BackPickerPanel`) jusqu'à FT-125.
+
+### Réalisation (P5)
+
+- Bande en slivers (`HorizontalStrip.slivers`, même défilement à la
+  souris) : « Cet exemplaire », « Designs perso » et « Déjà appliqués » sont
+  des blocs ; « Impressions » est un `SliverMainAxisGroup` (titre au-dessus
+  des deux premières vignettes, les suivantes en `SliverList.builder`).
+- `CopyArtTile` (`art_category.dart`) : vignette d'un art porté, tirée du
+  groupe du deck ; `CategoryTitle`, `CollapsedCategory`,
+  `PrintingsUnavailable`.
+- `ApplyAllButton` rendu public (`printing_tile.dart`) et repris par
+  `BandDesignTile` (devenu `StatefulWidget` pour le survol).
+- `applyArtToCopy` déplace un exemplaire vers le groupe qui porte déjà
+  l'art (`CardSplit.move`, `_writeGroups`) ; `applyDesignToAll` passe par
+  `_applyToAll` (FT-122).
 
 ## Fichiers impactés (prévision)
 
@@ -326,21 +345,31 @@ Scénario: le repli suit d'une carte à l'autre
 | Dette | Preuve de substitution | Plan de retour | Levée le |
 |-------|------------------------|----------------|----------|
 | Jetons, mobile et web étroit sans catégories | tests existants verts | FT-125, FT-126 | |
+| À 800 × 600, le panneau de 360 ne laisse que ~35 px de grille au-dessus de lui ; avec la ligne de filtres de FT-124 (+ 44), il couvrirait toute la grille | `copies_view_test` (FT-122 AC-13 adapté), captures 800 × 600 | à trancher dans FT-124 (par exemple une hauteur réduite sous 720 de haut, comme la maquette : 310 à 800 × 600) | |
+| Une carte dont le catalogue est vide montre « Impressions 0 » sans message | capture H3 (jeu de données sans catalogue pour Lightning Bolt) | à reprendre avec l'état vide de FT-124 | |
 | Le test « AC-7 Kill » échoue déjà sur `main` | constat avant FT-122 | hors chantier | |
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
+- [x] `dart format .` : `Formatted 652 files (0 changed)`
+- [x] `flutter analyze` : `182 issues found`, 0 erreur, 0 avertissement
+      (180 avant FT-123, +1 `art_category.dart`, +1
+      `categories_view_test.dart` : import `material.dart` déprécié)
+- [x] `flutter test` : `+2678 -1`, seul échec
+      `process_upscale_runner_test.dart: AC-7 - Kill`, déjà rouge sur `main`
+      ; dont `forge_cubit_categories_test` 12, `categories_view_test` 16
 - [x] Design canonique figé (`refs/choix-des-arts/`)
-- [ ] QA exécutée
+- [x] QA exécutée : 52 captures `refs/choix-des-arts/qa/ft123/` (cinq jeux ×
+      deux thèmes × B / E2 « Déjà appliqués », R2 deux repliées, G1
+      chargement, H5 indisponibles, H3 designs perso, en 1280 × 720 ; B en
+      800 × 600 et 960 × 680, Magic sombre) ; aucune exception de rendu.
+- [ ] AC-14 : essai réel par Matéo (macOS et web)
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-12-14 | en attente de l'essai réel de Matéo (AC-14) | aucun côté code ; limite 800 × 600 notée pour FT-124 | `0d8edf8` (P5) |
 
 ## Hors scope
 
