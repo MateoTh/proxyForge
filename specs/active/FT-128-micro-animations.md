@@ -277,21 +277,21 @@ action, et sans nouvelle dépendance.
 
 ### L2 — les retours de l'app
 
-- [ ] AC-11 MA5 : apparition 200 ms, 0,94 → 1 ; images arrivées ensemble
+- [x] AC-11 MA5 : apparition 200 ms, 0,94 → 1 ; images arrivées ensemble
       animées ensemble ; P1, P2 ; pas de contour ni de cellule orange
       pendant l'upscale ; réduit.
-- [ ] AC-12 MA6 : planches 250 ms, cascade 120 ms, coche tracée 350 ms
+- [x] AC-12 MA6 : planches 250 ms, cascade 120 ms, coche tracée 350 ms
       (dessin final identique au glyphe actuel), boutons 250 ms après la coche (Q1) ;
       boutons cliquables dès la première image ; P3, P10 ; réduit.
-- [ ] AC-13 MA7 : roulement des chiffres en `min(1 s, 400 ms + 20 ms × valeur)`
+- [x] AC-13 MA7 : roulement des chiffres en `min(1 s, 400 ms + 20 ms × valeur)`
       après collage ou fichier ; pas pendant la frappe ; texte final dans l'arbre tout de suite ; « Forger »
       actif tout de suite ; tremblement une fois ; réduit (filet, pas de
       tremblement).
-- [ ] AC-14 MA8 : entrée et sortie 200 ms ; filet linéaire 6 s ; réduit ;
+- [x] AC-14 MA8 : entrée et sortie 200 ms ; filet linéaire 6 s ; réduit ;
       clair inversé ; nouvelle action pendant le décompte → filet plein et
       6 s de nouveau ; « Annuler » cliqué → sortie de 200 ms, bandeau sans
       pointeur dès le clic ; téléphone : largeur actuelle (Q3).
-- [ ] AC-15 MA9 : respiration 1,2 s par cycle tant que le fichier survole,
+- [x] AC-15 MA9 : respiration 1,2 s par cycle tant que le fichier survole,
       arrêtée à la sortie ; apparition du texte 200 ms ; P4 ; réduit.
 
 ### L3 — le caractère
@@ -585,6 +585,21 @@ l'accessibilité dès la première image), `FadingArt` (MA1), `TileHover`
 
 ## Validation finale / preuves
 
+### Preuves L2 (2026-12-14, HEAD 231a16b)
+
+```
+$ flutter analyze           → 0 error, 0 warning (infos de dépréciation seules)
+$ flutter test              → 04:17 +2875: All tests passed! (avant le correctif du filet)
+$ flutter test test/features/forge/presentation/motion/undo_motion_test.dart → +7: All tests passed! (rouge sans le correctif)
+$ flutter test tool/qa/ft128_l2_frames_test.dart → 8 variantes filmées
+```
+
+Vidéos : `refs/micro-animations/qa/l2/` (8 MP4) — collage (MA7, roulement
+puis tremblement ou filet), survol d'un fichier (MA9, desktop), En cours
+(MA5), Terminé (MA6), bandeau « Annuler » (MA8). Hors FT-128, vu au
+passage : sur Terminé à 1280 × 720, une bande diagonale du fond passe sur
+« Nouvelle decklist » (les traits ne sont pas touchés par FT-128).
+
 ### Preuves L1 (2026-12-14, HEAD 93fbd55)
 
 ```
@@ -612,6 +627,7 @@ survoler, « Appliquer aux 4 », exemplaire suivant, replier
 |------|-----|---------|------------------|--------------|
 | 2026-12-14 | L0 | **en attente de l'essai réel** (AC-3) : AC-1, AC-2, AC-4 verts | AC-3 : bascule du réglage sur macOS par Matéo ; Windows non compilé (workflow après push autorisé) | 68b1553 |
 | 2026-12-14 | L1 | **en attente de l'essai réel** : AC-5 à AC-9 verts (48 tests d'animation, chaque « moins de mouvement » sous les deux drapeaux) ; AC-10 vert en test pour MA1, MA2, MA3, à confirmer à la main | essai réel desktop, web et téléphone par Matéo ; mesure de fluidité : téléphone de mesure inconnu | 93fbd55 |
+| 2026-12-14 | L2 | **en attente de l'essai réel** : AC-11 à AC-15 verts (tests d'animation de MA5 à MA9, chaque « moins de mouvement » sous les deux drapeaux) ; filet de MA8 à 0 px de haut vu sur les vidéos, corrigé (231a16b) et désormais mesuré par le test | essai réel desktop, web et téléphone par Matéo ; mesure de fluidité : téléphone inconnu | 231a16b |
 
 Preuves L0 (2026-12-14, `68b1553`) :
 
