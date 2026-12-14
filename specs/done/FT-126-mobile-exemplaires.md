@@ -1,7 +1,7 @@
 ---
 id: FT-126
 title: "Aperçu mobile et web étroit : exemplaires en éventail, feuille du choix des arts refaite (rangée des exemplaires, filtres, catégories empilées, « Appliquer aux N exemplaires »), jetons en éventail ; retrait du compteur « Appliquer à n sur N » et de « Tout regrouper »"
-status: in_progress
+status: done
 priority: high
 assigned_to: "Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-102 (feuille des impressions mobile), FT-103 (jetons mobiles), FT-0
 created: 2026-12-14
 updated: 2026-12-14
 started: 2026-12-14
-completed:
+completed: 2026-12-14
 sdd_pipeline: proxyforge-sdd
-phase: P6
+phase: P7
 ---
 
 # FT-126 : Le choix des arts sur téléphone
@@ -319,6 +319,7 @@ Scénario: carte seule avant un éventail
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
 | 2026-12-14 | En attente de l'essai réel (AC-13) | aucun | bded72d (code), QA ensuite |
+| 2026-12-14 | **GO** — essai réel validé par Matéo (« Je valide FT-126 », simulateur iPhone 17 et web étroit) | aucun | 32f4e6d |
 
 ## Réalisation (P5)
 
