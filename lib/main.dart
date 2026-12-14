@@ -11,6 +11,7 @@ import 'app/composition_root.dart';
 import 'app/licenses.dart';
 import 'app/mobile_composition_root.dart';
 import 'app/mobile_shell_page.dart';
+import 'app/motion_channel.dart';
 import 'app/platform.dart';
 import 'app/web_composition_root.dart';
 import 'app/web_home.dart';
@@ -65,11 +66,20 @@ Future<void> main() async {
   }
   final cubit = await buildForgeCubit();
   unawaited(cubit.start());
+  // FT-128 : « moins de mouvement » de macOS et de Windows, lu par le runner.
+  final motion = SystemMotion(
+    enabled: SystemMotion.readsRunner(
+      isWeb: kIsWeb,
+      platform: defaultTargetPlatform,
+    ),
+  );
+  unawaited(motion.start());
   // FT-115 : recherche de mise à jour (Windows), sans l'attendre.
   runApp(
     ProxyforgeApp(
       cubit: cubit,
       home: updateHome(child: const ForgePage()),
+      systemReducedMotion: motion.reduced,
     ),
   );
 }

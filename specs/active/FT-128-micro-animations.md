@@ -347,7 +347,7 @@ MA10) et les boucles (MA9).
 | Lot | Fichier | Action |
 |-----|---------|--------|
 | L0 | `P/theme/forge_motion.dart` (nouveau) | `ForgeMotion`, `MotionScope` |
-| L0 | `lib/app/motion_channel.dart` (nouveau), `lib/app/app.dart` | canal natif, `MotionScope` dans `builder:`, `themeAnimationStyle` (R2, R3) |
+| L0 | `lib/app/motion_channel.dart` (nouveau), `lib/app/app.dart`, `lib/main.dart` | canal natif (`SystemMotion`, desktop macOS / Windows seulement), `MotionScope` dans `builder:` (R2) ; `themeAnimationStyle` (R3) **reporté en L3** avec MA10 et MA14 |
 | L0 | `macos/Runner/MainFlutterWindow.swift`, `windows/runner/flutter_window.cpp` | lecture du réglage système, `changed` |
 | L0 | `test/support/motion.dart` (nouveau) | outils de test |
 | L1 | `P/widgets/card_fan.dart` | MA1 (fondu d'image, vague ; retrait de `flash`), MA2 (fin de `_reveal`), MA4 (levée) |
@@ -468,6 +468,33 @@ clés (début, milieu, fin, fin + 1 image).
 |-------|------------------------|----------------|----------|
 | Code natif macOS / Windows non testé automatiquement | essai réel (AC-3) | — | |
 | Code natif Windows (`windows/runner/flutter_window.cpp`, `WM_SETTINGCHANGE`) **ni compilé ni lancé sur le Mac** : seul le workflow « Windows release » le compile, après un push que seul Matéo autorise | relecture ; repli « mouvement normal » si le canal manque | compilation au premier push autorisé, puis essai Windows de Matéo | |
+
+## Réalisation
+
+### L0 (2026-12-14)
+
+- `ForgeMotion` (`P/theme/forge_motion.dart`) : courbe, durées des
+  quatorze, `reducedFrom`, `reducedOf` (scope, puis `MediaQuery`, puis
+  normal), `pick` (100 ms au plus en réduit), `controller`
+  (`AnimationBehavior.preserve`, R1).
+- `MotionScope` posé par `ProxyforgeApp` dans `MaterialApp.builder` :
+  drapeaux de Flutter lus dans le `MediaQuery` du builder, plus
+  `systemReducedMotion` (paramètre nouveau, `null` par défaut).
+- `SystemMotion` (`lib/app/motion_channel.dart`) : canal
+  `proxyforge/motion`, appelé seulement sur macOS et Windows desktop
+  (`readsRunner`) ; branché dans `main.dart` sur la racine desktop.
+- Runners : macOS (`MainFlutterWindow.swift`,
+  `accessibilityDisplayShouldReduceMotion`, notification
+  `accessibilityDisplayOptionsDidChangeNotification`) ; Windows
+  (`flutter_window.cpp`, `SPI_GETCLIENTAREAANIMATION`, `WM_SETTINGCHANGE`).
+- R10 vérifié dans le source du moteur web 3.50
+  (`platform_dispatcher.dart`, `_updateReducedMotion`) :
+  `prefers-reduced-motion` est lu au lancement puis à chaque changement,
+  et pose `reduceMotion` **et** `disableAnimations` ; pas de
+  `dart:js_interop` nécessaire. Essai Chrome réel : avec les
+  enregistrements de L1.
+- Écart : `themeAnimationStyle` (R3) passe en L3, où MA10 et MA14 le
+  testent ; L0 ne change aucun comportement visible.
 
 ## Validation finale / preuves
 

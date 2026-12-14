@@ -2,6 +2,35 @@ import Cocoa
 import FlutterMacOS
 
 class MainFlutterWindow: NSWindow {
+  // FT-128 : « moins de mouvement » de macOS (Réglages › Accessibilité ›
+  // Écran › Réduire les animations), que Flutter ne lit pas sur macOS.
+  // Canal `proxyforge/motion` : `reduced` à la demande, `changed` poussé.
+  private var motionChannel: FlutterMethodChannel?
+  private var motionObserver: NSObjectProtocol?
+
+  private func setUpMotionChannel(_ controller: FlutterViewController) {
+    let channel = FlutterMethodChannel(
+      name: "proxyforge/motion",
+      binaryMessenger: controller.engine.binaryMessenger)
+    channel.setMethodCallHandler { call, result in
+      if call.method == "reduced" {
+        result(NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
+      } else {
+        result(FlutterMethodNotImplemented)
+      }
+    }
+    motionObserver = NSWorkspace.shared.notificationCenter.addObserver(
+      forName: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification,
+      object: nil,
+      queue: .main
+    ) { [weak channel] _ in
+      channel?.invokeMethod(
+        "changed",
+        arguments: NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
+    }
+    motionChannel = channel
+  }
+
   override func awakeFromNib() {
     let flutterViewController = FlutterViewController()
     let windowFrame = self.frame
@@ -33,6 +62,7 @@ class MainFlutterWindow: NSWindow {
     _ = self.setFrameUsingName("ProxyforgeMainWindow")
 
     RegisterGeneratedPlugins(registry: flutterViewController)
+    setUpMotionChannel(flutterViewController)
 
     super.awakeFromNib()
   }

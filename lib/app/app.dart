@@ -1,21 +1,51 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../features/forge/presentation/cubit/forge_cubit.dart';
 import '../features/forge/presentation/cubit/forge_state.dart';
 import '../features/forge/presentation/forge_page.dart';
+import '../features/forge/presentation/theme/forge_motion.dart';
 import '../features/forge/presentation/theme/forge_theme.dart';
 import '../features/forge/presentation/widgets/card_format_scope.dart';
 import '../features/forge/presentation/widgets/game_scope.dart';
 
 class ProxyforgeApp extends StatelessWidget {
-  const ProxyforgeApp({super.key, required this.cubit, this.home});
+  const ProxyforgeApp({
+    super.key,
+    required this.cubit,
+    this.home,
+    this.systemReducedMotion,
+  });
 
   final ForgeCubit cubit;
 
   /// Page montée sous le `BlocProvider` ; `null` : la page desktop.
   /// La racine mobile (EN-001) passe la sienne.
   final Widget? home;
+
+  /// FT-128 : « moins de mouvement » lu par le runner de macOS et de
+  /// Windows (`SystemMotion`) ; `null` : seuls les drapeaux de Flutter.
+  final ValueListenable<bool>? systemReducedMotion;
+
+  /// FT-128 (R2) : l'état « moins de mouvement » de l'app, posé sous
+  /// `MaterialApp` pour toutes les routes, dialogues compris.
+  Widget _motion(BuildContext context, Widget child) {
+    bool reduced(bool system) =>
+        (MediaQuery.maybeReduceMotionOf(context) ?? false) ||
+        (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ||
+        system;
+    final system = systemReducedMotion;
+    if (system == null) {
+      return MotionScope(reduced: reduced(false), child: child);
+    }
+    return ValueListenableBuilder<bool>(
+      valueListenable: system,
+      builder: (context, value, child) =>
+          MotionScope(reduced: reduced(value), child: child!),
+      child: child,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -33,18 +63,21 @@ class ProxyforgeApp extends StatelessWidget {
         themeMode: ThemeMode.system,
         // EN-006 : le format de carte du jeu, pour toutes les routes
         // (dialogues compris).
-        builder: (context, child) => CardFormatScope(
-          format: cubit.game.format,
-          child: GameScope(
-            game: cubit.game.id,
-            games: cubit.games,
-            onSelect: cubit.selectGame,
-            parser: cubit.game.parser,
-            parsers: cubit.parsers,
-            languages: cubit.game.languages,
-            showIntro: !state.settings.gameIntroSeen,
-            onDismissIntro: cubit.dismissGameIntro,
-            child: child!,
+        builder: (context, child) => _motion(
+          context,
+          CardFormatScope(
+            format: cubit.game.format,
+            child: GameScope(
+              game: cubit.game.id,
+              games: cubit.games,
+              onSelect: cubit.selectGame,
+              parser: cubit.game.parser,
+              parsers: cubit.parsers,
+              languages: cubit.game.languages,
+              showIntro: !state.settings.gameIntroSeen,
+              onDismissIntro: cubit.dismissGameIntro,
+              child: child!,
+            ),
           ),
         ),
         home: BlocProvider<ForgeCubit>.value(

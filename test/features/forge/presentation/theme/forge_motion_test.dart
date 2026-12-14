@@ -1,4 +1,3 @@
-import 'package:flutter/animation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_motion.dart';
@@ -92,7 +91,7 @@ void main() {
     test('every normal duration stays between 50 ms and 1 s, except the '
         'countdown and the breathing (loops and information)', () {
       for (final d in ForgeMotion.all) {
-        expect(d, inInclusiveRange(ms(50), const Duration(seconds: 1)));
+        expect(d.inMilliseconds, inInclusiveRange(50, 1000));
       }
     });
   });
@@ -203,13 +202,13 @@ void main() {
         vsync: tester,
         duration: ms(100),
       );
-      addTearDown(controller.dispose);
       controller.forward();
       await tester.pump();
       await tester.pump(ms(50));
       expect(controller.value, closeTo(0.5, 0.02));
       await tester.pump(ms(50));
       expect(controller.value, 1.0);
+      controller.dispose();
     });
 
     testWidgets('a 6 s countdown lasts 6 s under disableAnimations', (
@@ -221,12 +220,12 @@ void main() {
         vsync: tester,
         duration: ForgeMotion.undoCountdown,
       );
-      addTearDown(controller.dispose);
       controller.forward();
       await tester.pump();
       await tester.pump(const Duration(seconds: 3));
       expect(controller.value, closeTo(0.5, 0.01));
       expect(controller.isAnimating, isTrue);
+      controller.dispose();
     });
 
     test('the fade duration is the reduced one when reduced', () {

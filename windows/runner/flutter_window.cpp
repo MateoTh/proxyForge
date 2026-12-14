@@ -2,8 +2,25 @@
 
 #include <optional>
 
+#include <flutter/standard_method_codec.h>
+
 #include "flutter/generated_plugin_registrant.h"
 #include "window_placement.h"
+
+namespace {
+
+// FT-128 : Paramètres › Accessibilité › Effets visuels › Effets d'animation.
+// Désactivés → l'app demande « moins de mouvement ». Lecture impossible →
+// mouvement normal.
+bool SystemReducesMotion() {
+  BOOL animations = TRUE;
+  if (!SystemParametersInfo(SPI_GETCLIENTAREAANIMATION, 0, &animations, 0)) {
+    return false;
+  }
+  return animations == FALSE;
+}
+
+}  // namespace
 
 FlutterWindow::FlutterWindow(const flutter::DartProject& project)
     : project_(project) {}
@@ -26,6 +43,22 @@ bool FlutterWindow::OnCreate() {
     return false;
   }
   RegisterPlugins(flutter_controller_->engine());
+
+  // FT-128 : canal `proxyforge/motion`, `reduced` à la demande.
+  motion_channel_ =
+      std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
+          flutter_controller_->engine()->messenger(), "proxyforge/motion",
+          &flutter::StandardMethodCodec::GetInstance());
+  motion_channel_->SetMethodCallHandler(
+      [](const flutter::MethodCall<flutter::EncodableValue>& call,
+         std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>>
+             result) {
+        if (call.method_name() == "reduced") {
+          result->Success(flutter::EncodableValue(SystemReducesMotion()));
+        } else {
+          result->NotImplemented();
+        }
+      });
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
 
   flutter_controller_->engine()->SetNextFrameCallback([&]() {
@@ -41,6 +74,7 @@ bool FlutterWindow::OnCreate() {
 }
 
 void FlutterWindow::OnDestroy() {
+  motion_channel_ = nullptr;
   if (flutter_controller_) {
     flutter_controller_ = nullptr;
   }
@@ -69,6 +103,15 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
       break;
     case WM_FONTCHANGE:
       flutter_controller_->engine()->ReloadSystemFonts();
+      break;
+    // FT-128 : un réglage système a changé ; on repousse « moins de
+    // mouvement » (Flutter ne garde que la dernière valeur).
+    case WM_SETTINGCHANGE:
+      if (motion_channel_) {
+        motion_channel_->InvokeMethod(
+            "changed", std::make_unique<flutter::EncodableValue>(
+                           SystemReducesMotion()));
+      }
       break;
   }
 
