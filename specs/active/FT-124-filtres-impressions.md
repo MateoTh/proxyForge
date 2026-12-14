@@ -1,7 +1,7 @@
 ---
 id: FT-124
 title: "Aperçu : filtres des impressions (Pleine illustration, Extension, Artiste / Illustrateur), recherche dans les listes, état vide ; vignettes réduites sous 720 px de haut"
-status: proposed
+status: approved
 priority: high
 assigned_to: "Matéo"
 assigned_agent: "claude"
@@ -12,12 +12,12 @@ updated: 2026-12-14
 started: 2026-12-14
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P3
 ---
 
 # FT-124 : Filtrer les impressions
 
-> **Spec proposée le 2026-12-14**, à valider par Matéo. Arbitrages du
+> **Spec validée par Matéo le 2026-12-14**, avec ses six écarts. Arbitrages du
 > 2026-12-14 (petites fenêtres, « Pleine illustration » pour Magic et
 > Lorcana) déjà pris : voir « Décisions ».
 >
@@ -294,7 +294,7 @@ Scénario: Yu-Gi-Oh! sans filtre
 | 12 | `tool/qa/ft124_filtres_captures_test.dart` | `refs/choix-des-arts/qa/ft124/` |
 | 13 | — | mot de Matéo |
 
-## Écarts à la maquette (à valider avec la spec)
+## Écarts à la maquette (validés par Matéo le 2026-12-14)
 
 1. **Vignettes 136 × 190** à partir de 720 px de haut, **100 × 140** en
    dessous (maquette : 100 × 140 partout) — décision du 2026-12-14 ; panneau

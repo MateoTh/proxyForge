@@ -1,7 +1,7 @@
 ---
 id: FT-123
 title: "Aperçu : panneau du bas en catégories (Cet exemplaire, Importer une image, Designs perso, Déjà appliqués, Impressions), repli pendant la session"
-status: approved
+status: done
 priority: high
 assigned_to: "Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-065 (impressions portées en tête, ×n), FT-077 (designs avant le 
 created: 2026-12-14
 updated: 2026-12-14
 started: 2026-12-14
-completed:
+completed: 2026-12-14
 sdd_pipeline: proxyforge-sdd
-phase: P6
+phase: P7
 ---
 
 # FT-123 : Le panneau du bas en catégories
@@ -212,7 +212,7 @@ Cubit :
 - [x] AC-12 Jetons, mobile et web étroit : inchangés (tests existants verts).
 - [x] AC-13 Captures (QA) : cinq jeux × deux thèmes à 1280 × 720 (B, E2, R2,
       G1, H5), plus 800 × 600 et 960 × 680 en Magic sombre.
-- [ ] AC-14 Essai réel par Matéo : macOS et web.
+- [x] AC-14 Essai réel par Matéo : macOS et web.
 - [x] AC-15 Pureté : `domain/` sans Flutter, `dart:io` ni `http`.
 
 ## Cible de convergence
@@ -363,13 +363,14 @@ Scénario: le repli suit d'une carte à l'autre
       deux thèmes × B / E2 « Déjà appliqués », R2 deux repliées, G1
       chargement, H5 indisponibles, H3 designs perso, en 1280 × 720 ; B en
       800 × 600 et 960 × 680, Magic sombre) ; aucune exception de rendu.
-- [ ] AC-14 : essai réel par Matéo (macOS et web)
+- [x] AC-14 : essai réel par Matéo le 2026-12-14 (« ça fonctionne », puis « Oui, clos FT-123 ») ; app macOS en debug et web local lancés par l'agent sur `3029735` ; parcours déclarés, non observés. Lenteur ressentie sur 30 Forêts : mesurée, sans lien avec FT-123 (mêmes appels Scryfall, +40 ms de rendu dus à l'éventail de FT-122, app en mode debug) ; amélioration notée pour plus tard (affichage progressif des impressions, carte « À trier » du coffre)
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
 | 2026-12-14 | en attente de l'essai réel de Matéo (AC-14) | aucun côté code ; limite 800 × 600 notée pour FT-124 | `0d8edf8` (P5) |
+| 2026-12-14 | **GO** de Matéo après l'essai réel (macOS debug, web local) | aucun ; limite 800 × 600 à trancher dans FT-124 | `3029735` |
 
 ## Hors scope
 
