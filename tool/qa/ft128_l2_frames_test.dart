@@ -302,6 +302,8 @@ Future<void> _record(
   required Brightness brightness,
   required bool reduced,
 }) async {
+  // Outil de QA hors suite (comme un test) : la séquence de Terminé rejouée.
+  // ignore: invalid_use_of_visible_for_testing_member
   DoneSequence.forgetShown();
   final size = phone ? const Size(390, 844) : const Size(1280, 720);
   tester.view.physicalSize = size;
