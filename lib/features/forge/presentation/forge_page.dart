@@ -14,6 +14,8 @@ import 'theme/forge_colors.dart';
 import 'theme/forge_icons.dart';
 import 'theme/forge_text.dart';
 import '../domain/models/engine_status.dart';
+import 'motion/panel_presence.dart';
+import 'theme/forge_motion.dart';
 import 'widgets/design_dialogs.dart';
 import 'widgets/deck_conflict_dialog.dart';
 import 'widgets/export_menu.dart';
@@ -444,37 +446,51 @@ class _ForgePageState extends State<ForgePage> {
                                     ),
                                   ),
                                 )
-                              else if (state.phase == ForgePhase.preview &&
-                                  state.preview?.open != null)
+                              else if (state.phase == ForgePhase.preview)
+                                // FT-128 (MA2) : le panneau monte et descend.
                                 Positioned(
                                   left: 0,
                                   right: 0,
                                   bottom: _previewFooter,
-                                  child: PrintingsPanel(
-                                    preview: state.preview!,
-                                    thumbnailImage: widget.thumbnailImage,
-                                    onClose: cubit.closeCard,
-                                    onSelect: cubit.selectVariant,
-                                    onRetry: cubit.retryPrintings,
-                                    onImportDesign: cubit.pickDesignImage,
-                                    onSelectDesign: cubit.selectDesign,
-                                    onRevert: cubit.revertToScryfall,
-                                    onDropImage: cubit.importDesign,
-                                    onLanguage: cubit.setGroupLanguage,
-                                    onRetryLanguages: cubit.retryLanguages,
-                                    onZoomPrinting: cubit.openZoomPrinting,
-                                    onStepCopy: cubit.stepCopy,
-                                    onApplyAll: cubit.applyToAllCopies,
-                                    onApplyVariantToAll:
-                                        cubit.applyVariantToAll,
-                                    collapsed: state.collapsed,
-                                    onToggleCategory: cubit.toggleCategory,
-                                    onApplyArt: cubit.applyArtToCopy,
-                                    onApplyDesignToAll: cubit.applyDesignToAll,
-                                    onFullArtFilter: cubit.setFullArtFilter,
-                                    onSetFilter: cubit.setSetFilter,
-                                    onArtistFilter: cubit.setArtistFilter,
-                                    onClearFilters: cubit.clearFilters,
+                                  child: PanelPresence(
+                                    duration: ForgeMotion.panel,
+                                    lead: ForgeMotion.panelOutlineLead,
+                                    panel: state.preview?.open == null
+                                        ? null
+                                        : PrintingsPanel(
+                                            preview: state.preview!,
+                                            thumbnailImage:
+                                                widget.thumbnailImage,
+                                            onClose: cubit.closeCard,
+                                            onSelect: cubit.selectVariant,
+                                            onRetry: cubit.retryPrintings,
+                                            onImportDesign:
+                                                cubit.pickDesignImage,
+                                            onSelectDesign: cubit.selectDesign,
+                                            onRevert: cubit.revertToScryfall,
+                                            onDropImage: cubit.importDesign,
+                                            onLanguage: cubit.setGroupLanguage,
+                                            onRetryLanguages:
+                                                cubit.retryLanguages,
+                                            onZoomPrinting:
+                                                cubit.openZoomPrinting,
+                                            onStepCopy: cubit.stepCopy,
+                                            onApplyAll: cubit.applyToAllCopies,
+                                            onApplyVariantToAll:
+                                                cubit.applyVariantToAll,
+                                            collapsed: state.collapsed,
+                                            onToggleCategory:
+                                                cubit.toggleCategory,
+                                            onApplyArt: cubit.applyArtToCopy,
+                                            onApplyDesignToAll:
+                                                cubit.applyDesignToAll,
+                                            onFullArtFilter:
+                                                cubit.setFullArtFilter,
+                                            onSetFilter: cubit.setSetFilter,
+                                            onArtistFilter:
+                                                cubit.setArtistFilter,
+                                            onClearFilters: cubit.clearFilters,
+                                          ),
                                   ),
                                 ),
                               // FT-077 : message d'erreur de Mes designs.

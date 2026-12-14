@@ -140,7 +140,10 @@ class _CardFanState extends State<CardFan> {
       index >= widget.start &&
       index < widget.start + widget.copies.length;
 
-  void _reveal() {
+  /// FT-128 (MA2) : la grille remonte en même temps que le panneau (de 50
+  /// à 250 ms à l'ouverture, après le contour) ; d'un exemplaire à l'autre,
+  /// en 200 ms ; en moins de mouvement, elle saute à sa place.
+  void _reveal({required bool opening}) {
     if (!mounted) return;
     final scrollable = Scrollable.maybeOf(context);
     final box = context.findRenderObject();
@@ -159,10 +162,28 @@ class _CardFanState extends State<CardFan> {
       position.maxScrollExtent,
     );
     if (target == position.pixels) return;
+    if (ForgeMotion.reducedOf(context)) {
+      position.jumpTo(target);
+      return;
+    }
+    if (!opening) {
+      position.animateTo(
+        target,
+        duration: ForgeMotion.panel,
+        curve: ForgeMotion.curve,
+      );
+      return;
+    }
+    final lead = ForgeMotion.panelOutlineLead;
+    final total = lead + ForgeMotion.panel;
     position.animateTo(
       target,
-      duration: const Duration(milliseconds: 200),
-      curve: Curves.easeOut,
+      duration: total,
+      curve: Interval(
+        lead.inMicroseconds / total.inMicroseconds,
+        1,
+        curve: ForgeMotion.curve,
+      ),
     );
   }
 
@@ -170,7 +191,10 @@ class _CardFanState extends State<CardFan> {
   void didUpdateWidget(CardFan old) {
     super.didUpdateWidget(old);
     if (_holds(widget.openIndex) && widget.openIndex != old.openIndex) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _reveal());
+      final opening = old.openIndex == null;
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _reveal(opening: opening),
+      );
     }
     final token = widget.flashToken;
     _wave = token != null && !identical(token, old.flashToken);

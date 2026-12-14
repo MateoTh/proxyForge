@@ -26,6 +26,8 @@ import '../widgets/mobile_footer.dart';
 import '../widgets/mobile_design_sheets.dart';
 import '../widgets/mobile_token_section.dart';
 import '../widgets/printings_sheet.dart';
+import '../../motion/panel_presence.dart';
+import '../../theme/forge_motion.dart';
 import '../../widgets/card_format_scope.dart';
 
 /// Aperçu mobile (maquette rangées 2 et 3) : en-tête retour + titre +
@@ -137,43 +139,52 @@ class MobilePreviewScreen extends StatelessWidget {
               },
             ),
           ),
-        ] else if (preview.open != null) ...[
+        ] else
+          // FT-128 (MA2) : la feuille monte en 250 ms ; le voile ne bouge pas.
           Positioned.fill(
-            child: GestureDetector(
-              key: MobileKeys.sheetScrim,
-              behavior: HitTestBehavior.opaque,
-              onTap: onCloseCard,
-              child: ColoredBox(color: c.scrim),
+            child: PanelPresence(
+              duration: ForgeMotion.sheet,
+              lead: ForgeMotion.panelOutlineLead,
+              scrim: GestureDetector(
+                key: MobileKeys.sheetScrim,
+                behavior: HitTestBehavior.opaque,
+                onTap: onCloseCard,
+                child: ColoredBox(color: c.scrim),
+              ),
+              panel: preview.open == null
+                  ? null
+                  : PrintingsSheet(
+                      preview: preview,
+                      thumbnailImage: thumbnailImage,
+                      onClose: onCloseCard,
+                      onSelect: onSelect,
+                      onRetry: onRetry,
+                      // FT-126 : exemplaire par exemplaire, comme sur desktop.
+                      collapsed: state.collapsed,
+                      onOpenCopy: context.read<ForgeCubit>().openCopy,
+                      onApplyAll: context.read<ForgeCubit>().applyToAllCopies,
+                      onApplyArt: context.read<ForgeCubit>().applyArtToCopy,
+                      onToggleCategory: context
+                          .read<ForgeCubit>()
+                          .toggleCategory,
+                      onFullArtFilter: context
+                          .read<ForgeCubit>()
+                          .setFullArtFilter,
+                      onSetFilter: context.read<ForgeCubit>().setSetFilter,
+                      onArtistFilter: context
+                          .read<ForgeCubit>()
+                          .setArtistFilter,
+                      onClearFilters: context.read<ForgeCubit>().clearFilters,
+                      onImportDesign: () => _import(context, preview),
+                      onSelectDesign: context.read<ForgeCubit>().selectDesign,
+                      onRevert: context.read<ForgeCubit>().revertToScryfall,
+                      onLanguage: context.read<ForgeCubit>().setGroupLanguage,
+                      onRetryLanguages: context
+                          .read<ForgeCubit>()
+                          .retryLanguages,
+                    ),
             ),
           ),
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: PrintingsSheet(
-              preview: preview,
-              thumbnailImage: thumbnailImage,
-              onClose: onCloseCard,
-              onSelect: onSelect,
-              onRetry: onRetry,
-              // FT-126 : exemplaire par exemplaire, comme sur desktop.
-              collapsed: state.collapsed,
-              onOpenCopy: context.read<ForgeCubit>().openCopy,
-              onApplyAll: context.read<ForgeCubit>().applyToAllCopies,
-              onApplyArt: context.read<ForgeCubit>().applyArtToCopy,
-              onToggleCategory: context.read<ForgeCubit>().toggleCategory,
-              onFullArtFilter: context.read<ForgeCubit>().setFullArtFilter,
-              onSetFilter: context.read<ForgeCubit>().setSetFilter,
-              onArtistFilter: context.read<ForgeCubit>().setArtistFilter,
-              onClearFilters: context.read<ForgeCubit>().clearFilters,
-              onImportDesign: () => _import(context, preview),
-              onSelectDesign: context.read<ForgeCubit>().selectDesign,
-              onRevert: context.read<ForgeCubit>().revertToScryfall,
-              onLanguage: context.read<ForgeCubit>().setGroupLanguage,
-              onRetryLanguages: context.read<ForgeCubit>().retryLanguages,
-            ),
-          ),
-        ],
         if (preview.notice case final notice?)
           Positioned(
             left: 16,
@@ -331,6 +342,8 @@ class MobilePreviewScreen extends StatelessWidget {
                       badge: start == 0,
                       caption: last,
                       flashToken: flash,
+                      // FT-128 (MA2) : le haut de la feuille du bas.
+                      revealLimit: () => PrintingsSheet.top,
                       isFlipped: (i) =>
                           preview.isCopyFlipped(CopyRef(groupId, i)),
                       onOpen: card.identity == null
