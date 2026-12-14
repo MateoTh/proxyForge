@@ -1,7 +1,7 @@
 ---
 id: FT-123
 title: "Aperçu : panneau du bas en catégories (Cet exemplaire, Importer une image, Designs perso, Déjà appliqués, Impressions), repli pendant la session"
-status: proposed
+status: approved
 priority: high
 assigned_to: "Matéo"
 assigned_agent: "claude"
@@ -12,14 +12,15 @@ updated: 2026-12-14
 started: 2026-12-14
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P3
 ---
 
 # FT-123 : Le panneau du bas en catégories
 
-> **Spec proposée le 2026-12-14**, à valider par Matéo. Arbitrages du
-> 2026-12-14 (hauteur, clic dans « Déjà appliqués », « Aux N » sur les
-> designs, ordre des impressions) déjà pris : voir « Décisions ».
+> **Spec validée par Matéo le 2026-12-14**, avec ses cinq écarts à la
+> maquette. Arbitrages du 2026-12-14 (hauteur, clic dans « Déjà
+> appliqués », « Aux N » sur les designs, ordre des impressions) : voir
+> « Décisions ».
 >
 > Deuxième des cinq specs du chantier « choix des arts », sur
 > `ft/choix-des-arts` (exception « une seule spec active » accordée le
@@ -295,7 +296,7 @@ Scénario: le repli suit d'une carte à l'autre
 | 14 | — | mot de Matéo |
 | 15 | pureté | P6 |
 
-## Écarts à la maquette (à valider avec la spec)
+## Écarts à la maquette (validés par Matéo le 2026-12-14)
 
 1. **Vignettes 136 × 190** et panneau de **360** (maquette : 100 × 140,
    344) — décisions du 2026-12-14.

@@ -1,7 +1,7 @@
 ---
 id: FT-122
 title: "Aperçu : choisir l'art exemplaire par exemplaire (éventail, « Appliquer aux N exemplaires », Annuler)"
-status: approved
+status: done
 priority: high
 assigned_to: "Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-065 (répartition par compteur), FT-080 (langue par groupe), FT-064
 created: 2026-12-14
 updated: 2026-12-14
 started: 2026-12-14
-completed:
+completed: 2026-12-14
 sdd_pipeline: proxyforge-sdd
-phase: P6
+phase: P7
 ---
 
 # FT-122 : Choisir l'art exemplaire par exemplaire
@@ -320,7 +320,7 @@ annuler restent possibles.
       thèmes** à 1280 × 720, plus 800 × 600 et 960 × 680 en Magic sombre ;
       comparées à A, B, C, D3, H1, H2 et IB (H1, H2 et IB couverts par
       les tests de vue, pas capturés : voir la QA).
-- [ ] AC-15 Essai réel par Matéo : macOS et web (deck réel avec des terrains
+- [x] AC-15 Essai réel par Matéo : macOS et web (deck réel avec des terrains
       de base), parcours du prototype (un exemplaire, trois arts, appliquer à
       tous, annuler).
 - [x] AC-16 Pureté : `domain/` sans Flutter, `dart:io` ni `http`.
@@ -491,7 +491,7 @@ maquette ne prend pas. **Tous validés par Matéo le 2026-12-14.**
 8. Pendant FT-122 à FT-125, les **jetons** gardent leur compteur sur
    desktop (FT-125 le retire).
 
-## Écarts de réalisation (P5, à valider par Matéo à l'essai réel)
+## Écarts de réalisation (P5, validés par Matéo le 2026-12-14 après l'essai réel)
 
 9. **Défilement** : haut de l'éventail en haut de la zone visible, et non
    l'éventail entier au-dessus du panneau (impossible avec un panneau de
@@ -546,13 +546,14 @@ maquette ne prend pas. **Tous validés par Matéo le 2026-12-14.**
       dans l'éventail) couverts par `copies_view_test` (« états
       conservés »), pas capturés. Retour visuel de 300 ms non capturable
       (déclenché par un changement d'état), couvert par `copies_view_test`.
-- [ ] AC-15 : essai réel par Matéo (macOS et web)
+- [x] AC-15 : essai réel par Matéo le 2026-12-14, validé (« je valide ») ; web local observé (build release et serveur lancés par Matéo à 12 h 31) ; scénarios parcourus et essai macOS déclarés, non observés
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
 | 2026-12-14 | en attente de l'essai réel de Matéo (AC-15) | aucun côté code ; écarts 9 à 13 à valider | `6021994` (P5) |
+| 2026-12-14 | **GO** de Matéo après l'essai réel (web local observé, macOS déclaré) ; écarts 9 à 13 validés | aucun | `1789db1` |
 
 ## Hors scope
 
