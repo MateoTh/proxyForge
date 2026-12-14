@@ -1,7 +1,7 @@
 ---
 id: FT-127
 title: "Web : la planche d'exemple de l'accueil en Yu-Gi-Oh! montre ses huit cartes (vignettes 300 px de Yugipedia)"
-status: draft
+status: approved
 priority: medium
 assigned_to: "Matéo"
 assigned_agent: "Claude"
@@ -12,7 +12,7 @@ updated: 2026-12-14
 started: 2026-12-14
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P3
 ---
 
 # FT-127 — Web : la planche d'exemple de l'accueil en Yu-Gi-Oh!
@@ -265,4 +265,5 @@ Feature: Planche d'exemple de Yu-Gi-Oh! sur le web
 
 | Date | Fait | Concerne |
 |------|------|----------|
+| 2026-12-14 | Matéo valide la spec, avec le chargement par le cadenceur partagé (limite connue acceptée). | APPROVED |
 | 2026-12-14 | Spec rédigée d'après les relevés du jour et le choix de Matéo (piste C). En attente de sa validation. | Cette spec |

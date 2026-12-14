@@ -120,9 +120,31 @@ void main() {
       expect(web.dropExtension, '.ydk');
     });
 
-    test('the example sheet is empty: Yugipedia serves no thumbnail', () {
-      expect(yugiohPresentationFor(web: true).copy, same(yugiohWebCopy));
-      expect(yugiohPresentationFor(web: true).showcase, isEmpty);
+    // FT-127 (pivot de FT-118 AC-10) : la planche web n'est plus vide.
+    test('FT-127 AC-1 - the example sheet: 300 px thumbnails of Yugipedia', () {
+      final web = yugiohPresentationFor(web: true);
+      expect(web.copy, same(yugiohWebCopy));
+      expect(
+        web.showcase.map((c) => c.name),
+        yugiohShowcase.map((c) => c.name),
+      );
+      expect(web.showcase.map((c) => '${c.image}'), [
+        for (final f in [
+          '4/43/ElfnoteLucina-MAMS-EN-UR-1E.png',
+          '6/66/AshBlossomJoyousSpring-LAVD-EN-C-1E.png',
+          '0/0f/GhostOgreSnowRabbit-RA05-EN-UR-1E.png',
+          'e/eb/EffectVeiler-LAVD-EN-C-1E.png',
+          '1/1f/MulcharmyFuwalos-LAVD-EN-C-1E.png',
+          'b/b0/DrollLockBird-LAVD-EN-C-1E.png',
+          '2/23/AccesscodeTalker-LAVD-EN-UR-1E.png',
+          'e/e6/SPLittleKnight-MAMO-EN-UR-1E.png',
+        ])
+          'https://img.yugipedia.com/thumb/$f/300px-${f.split('/').last}',
+      ]);
+      expect(web.showcase, same(yugiohWebShowcase));
+    });
+
+    test('FT-127 AC-4 - desktop and mobile keep YGOPRODeck', () {
       expect(yugiohPresentationFor(web: false).copy, same(yugiohCopy));
       expect(yugiohPresentationFor(web: false).showcase, same(yugiohShowcase));
     });
