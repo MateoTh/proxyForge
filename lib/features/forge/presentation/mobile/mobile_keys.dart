@@ -49,6 +49,17 @@ abstract final class MobileKeys {
   static const sheetThisCopy = Key('mobile.sheet.thisCopy');
   static Key sheetCategory(ArtCategory c) => Key('mobile.sheet.cat.${c.name}');
   static Key sheetApplied(int index) => Key('mobile.sheet.applied.$index');
+
+  /// FT-128 (MA3) : repli vertical d'une catégorie — son contenu qui se
+  /// réduit jusqu'à la ligne de titre, le fondu de ses vignettes, le
+  /// chevron (quart de tour) et le fondu de la grille des impressions.
+  static Key sheetCategoryBody(ArtCategory c) =>
+      Key('mobile.sheet.cat.${c.name}.body');
+  static Key sheetCategoryTiles(ArtCategory c) =>
+      Key('mobile.sheet.cat.${c.name}.tiles');
+  static Key sheetCategoryChevron(ArtCategory c) =>
+      Key('mobile.sheet.cat.${c.name}.chevron');
+  static const sheetGridFade = Key('mobile.sheet.grid.fade');
   static const sheetApplyAll = Key('mobile.sheet.applyAll');
 
   // FT-065 — répartition des exemplaires

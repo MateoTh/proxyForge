@@ -161,6 +161,18 @@ abstract final class ForgeKeys {
       Key('forge.category.${c.name}.toggle');
   static Key appliedArt(int i) => Key('forge.category.applied.$i');
 
+  /// FT-128 (MA3) : repli d'une catégorie — la boîte qui se réduit à la
+  /// bande de 36, le fondu de ses vignettes, celui de la bande repliée et
+  /// le chevron qui fait son demi-tour.
+  static Key categoryFold(ArtCategory c) =>
+      Key('forge.category.${c.name}.fold');
+  static Key categoryTiles(ArtCategory c) =>
+      Key('forge.category.${c.name}.tiles');
+  static Key categoryStrip(ArtCategory c) =>
+      Key('forge.category.${c.name}.strip');
+  static Key categoryChevron(ArtCategory c) =>
+      Key('forge.category.${c.name}.chevron');
+
   /// FT-124 : ligne de filtres.
   static const filterBar = Key('forge.filters');
   static const filterFullArt = Key('forge.filters.fullArt');
