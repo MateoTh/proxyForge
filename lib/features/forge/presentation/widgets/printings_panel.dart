@@ -157,9 +157,6 @@ class PrintingsPanel extends StatelessWidget {
   static const double compactHeight = 354;
   static const double noteHeight = 42;
 
-  /// FT-098 (A2) : la bande, 16 sous l'en-tête, marges 28.
-  static const EdgeInsets _stripPadding = EdgeInsets.fromLTRB(28, 16, 28, 0);
-
   /// FT-123 : la bande en catégories, 4 sous l'en-tête (maquette B).
   static const EdgeInsets _categoriesPadding = EdgeInsets.fromLTRB(
     28,
@@ -168,21 +165,16 @@ class PrintingsPanel extends StatelessWidget {
     0,
   );
 
-  /// FT-123 : une carte du deck a sa bande en catégories ; un jeton garde
-  /// la bande d'avant jusqu'à FT-125.
-  bool get _categoryMode => onToggleCategory != null && _splittable;
+  /// FT-123 : la bande en catégories ; FT-125 : un jeton aussi.
+  bool get _categoryMode => onToggleCategory != null && preview.open != null;
 
-  /// Hauteur d'avant FT-123, gardée pour un jeton jusqu'à FT-125 (bande
-  /// sans catégories) et pour « Au dos de ».
+  /// Hauteur d'avant FT-123, gardée pour « Au dos de » (FT-125).
   static const double tokenHeight = 344;
 
   /// [screen] : la fenêtre (FT-124 : panneau réduit sous 720 px de haut).
   static double heightOf(PreviewState preview, Size screen) {
-    final card = preview.openCard;
-    final token = card != null && preview.tokens.any((t) => t.key == card.key);
-    final base = token
-        ? tokenHeight
-        : (compactFor(screen) ? compactHeight : height);
+    // FT-125 : un jeton comme une carte.
+    final base = compactFor(screen) ? compactHeight : height;
     return base + (noteOf(preview) == null ? 0 : noteHeight);
   }
 
@@ -223,15 +215,6 @@ class PrintingsPanel extends StatelessWidget {
     return card != null &&
         onApplyCount != null &&
         !preview.tokens.any((t) => t.key == card.key);
-  }
-
-  /// FT-113 AC-9 : le compteur « Appliquer à » vaut aussi pour un jeton
-  /// (sans « Tout regrouper » ni `×n` sur la bande).
-  bool get _counted {
-    final card = preview.openCard;
-    return card != null &&
-        onApplyCount != null &&
-        (_splittable || preview.tokens.any((t) => t.key == card.key));
   }
 
   @override
@@ -293,13 +276,8 @@ class PrintingsPanel extends StatelessWidget {
                               _copies,
                             )
                           : 0.0;
-                      final counter = _counted && !_copyMode && card!.qty > 1
-                          ? _ApplyCounter.widthOf(
-                              context,
-                              preview.applyTo,
-                              card.qty,
-                            )
-                          : 0.0;
+                      // FT-125 : plus de compteur « Appliquer à n sur N ».
+                      const counter = 0.0;
                       // Fixe hors sélecteur : séparateurs (1) et espacements
                       // (12) entre nom, groupe, compteur et sélecteur.
                       final printed =
@@ -381,14 +359,6 @@ class PrintingsPanel extends StatelessWidget {
                             ),
                           // FT-098 : plus de « 1 exemplaire » ni de
                           // séparateurs.
-                          if (_counted && !_copyMode && card!.qty > 1)
-                            _ApplyCounter(
-                              value: preview.applyTo,
-                              total: card.qty,
-                              enabled:
-                                  preview.printings != PrintingsLoad.failed,
-                              onChanged: onApplyCount!,
-                            ),
                           if (language && room) ...[
                             // Taille naturelle : le nom et le groupe (Flexible)
                             // cèdent la place d'abord.
@@ -521,181 +491,10 @@ class PrintingsPanel extends StatelessWidget {
     );
   }
 
-  Widget _body(BuildContext context, List<ArtworkVariant>? variants) {
-    final c = ForgeColors.of(context);
-    if (_categoryMode) return _categories(context, variants);
-    switch (preview.printings) {
-      case PrintingsLoad.loading:
-      case PrintingsLoad.idle:
-        return HorizontalStrip(
-          padding: _stripPadding,
-          itemCount: 4,
-          itemBuilder: (_, _) => const SkeletonTile.printing(),
-        );
-      case PrintingsLoad.failed:
-        return Center(
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            spacing: 6,
-            children: [
-              Icon(ForgeIcons.alert, size: 16, color: c.fg4),
-              Text(
-                'Impressions indisponibles',
-                style: ForgeText.ui(ForgeSize.body, color: c.fg3),
-              ),
-              Text('·', style: ForgeText.ui(ForgeSize.body, color: c.fg4)),
-              MouseRegion(
-                cursor: SystemMouseCursors.click,
-                child: GestureDetector(
-                  onTap: onRetry,
-                  child: Text(
-                    'Réessayer',
-                    style: ForgeText.ui(ForgeSize.body, color: c.fg1).copyWith(
-                      decoration: TextDecoration.underline,
-                      decorationColor: c.fg1,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
-      case PrintingsLoad.ready:
-        final card = preview.openCard;
-        final groups = card == null
-            ? const <PreviewCard>[]
-            : preview.groupOf(card.groupId);
-        // Pas de `×n` ni de séparateur pour un exemplaire unique (1G).
-        // FT-080 AC-0 : par impression, toutes langues confondues ; deux
-        // groupes de langues différentes sur une impression : « ×6 FR ».
-        final carriedGroups = <CardKey, List<PreviewCard>>{
-          if (_splittable && groups.fold(0, (n, g) => n + g.qty) > 1)
-            for (final g in groups) g.variantKey: [],
-        };
-        for (final g in groups) {
-          carriedGroups[g.variantKey]?.add(g);
-        }
-        final carried = {
-          for (final MapEntry(:key, :value) in carriedGroups.entries)
-            key: value.fold(0, (n, g) => n + g.qty),
-        };
-        List<String>? carriedLabels(CardKey key) {
-          final on = carriedGroups[key];
-          if (on == null || on.length < 2) return null;
-          return [for (final g in on) '×${g.qty} ${g.lang.tag}'];
-        }
-
-        final current = card?.variantKey;
-        // FT-065 : impressions portées d'abord (le groupe ouvert en tête),
-        // un séparateur, puis les autres.
-        final all = variants ?? const <ArtworkVariant>[];
-        // FT-080 : langue du groupe, repères et vignettes de la bande.
-        final language = preview.openLanguage;
-        // FT-084 : ordre partagé avec la vue grande carte (← →).
-        final ordered = PrintingStrip.order(
-          all,
-          current: current,
-          carried: carried.keys.toSet(),
-        );
-        // FT-077 : « Importer », puis les designs de la carte (plus récent
-        // d'abord), un séparateur, puis Scryfall.
-        final designs = _designable
-            ? preview.designsFor(card!.identity)
-            : const <Design>[];
-        final lead = <Widget>[
-          if (_designable)
-            Align(
-              alignment: Alignment.topLeft,
-              child: BandImportTile(
-                boxKey: ForgeKeys.importDesign,
-                onTap: onImportDesign!,
-              ),
-            ),
-          for (final d in designs)
-            Align(
-              alignment: Alignment.topLeft,
-              child: BandDesignTile(
-                key: ForgeKeys.designTile(d.id),
-                design: d,
-                thumbnailImage: thumbnailImage,
-                selected: card?.design?.id == d.id,
-                carried: carried[CardKey('perso-${d.id}')],
-                tooltip: card?.design?.id == d.id || _copyMode
-                    ? null
-                    : applyTooltip(preview.applyTo, total: card!.qty),
-                onTap: () => onSelectDesign?.call(d),
-              ),
-            ),
-          if (designs.isNotEmpty)
-            Center(
-              key: ForgeKeys.designsSeparator,
-              child: Container(
-                width: 1,
-                height: 190,
-                margin: const EdgeInsets.symmetric(horizontal: 4),
-                color: c.bd,
-              ),
-            ),
-        ];
-        final tip = _counted && !_copyMode && card != null && card.qty > 1
-            ? applyTooltip(preview.applyTo, total: card.qty)
-            : null;
-        final allSame = card != null && preview.allCopiesSame(card.groupId);
-        return HorizontalStrip(
-          padding: _stripPadding,
-          itemCount: lead.length + ordered.length,
-          itemBuilder: (context, i) {
-            if (i < lead.length) return lead[i];
-            final v = ordered[i - lead.length];
-            if (v == null) {
-              return Center(
-                key: ForgeKeys.printingsSeparator,
-                child: Container(
-                  width: 1,
-                  height: 190,
-                  margin: const EdgeInsets.symmetric(horizontal: 4),
-                  color: c.bd,
-                ),
-              );
-            }
-            return Align(
-              alignment: Alignment.topLeft,
-              child: PrintingTile(
-                key: ValueKey('printing-${v.key.value}'),
-                variant: v,
-                thumbnailImage: thumbnailImage,
-                carried: carried[v.key],
-                carriedLabels: carriedLabels(v.key),
-                tooltip: v.key == current ? null : tip,
-                language: language == CardLanguage.en ? null : language,
-                inLanguage: preview.inLanguage(v),
-                shownLanguage: PrintingStrip.shownLanguage(
-                  current: v.key == current,
-                  cardLanguage: card!.lang.code,
-                  inLanguage: preview.inLanguage(v),
-                  language: language,
-                ),
-                onTap: () => onSelect(v),
-                // FT-122 : « Aux N » au survol, sauf sur l'art que tous
-                // portent déjà.
-                applyAllLabel:
-                    _copyMode &&
-                        onApplyVariantToAll != null &&
-                        !(allSame && v.key == current)
-                    ? applyAllShort(_copies)
-                    : null,
-                onApplyAll: onApplyVariantToAll == null
-                    ? null
-                    : () => onApplyVariantToAll!(v),
-                onZoom: onZoomPrinting == null
-                    ? null
-                    : () => onZoomPrinting!(v.key),
-              ),
-            );
-          },
-        );
-    }
-  }
+  /// FT-125 : la bande en catégories pour une carte comme pour un jeton
+  /// (l'ancienne bande est retirée).
+  Widget _body(BuildContext context, List<ArtworkVariant>? variants) =>
+      _categoryMode ? _categories(context, variants) : const SizedBox.shrink();
 
   /// FT-123 (maquette B, E1, R2, G1, H5) : « Cet exemplaire » et
   /// « Importer une image » (fixes), puis « Designs perso », « Déjà
@@ -1046,127 +845,6 @@ class _CopyNav extends StatelessWidget {
         arrow(ForgeKeys.copyNext, ForgeIcons.chevRight, copyNextLabel, 1),
       ],
     );
-  }
-}
-
-/// Compteur « Appliquer à [− n +] sur N » (FT-065, maquette I) : h 32,
-/// cases 30, sans arrondi, bordure `bd` ; − grisé à 1, + grisé à N ; grisé
-/// entier hors connexion.
-class _ApplyCounter extends StatelessWidget {
-  /// Largeur du compteur (textes mesurés, cases de 30) : le panneau en
-  /// tient compte pour le sélecteur « Langue » (FT-080).
-  static double widthOf(BuildContext context, int value, int total) {
-    double text(String t, TextStyle style) {
-      final painter = TextPainter(
-        text: TextSpan(text: t, style: style),
-        textDirection: TextDirection.ltr,
-        textScaler: MediaQuery.textScalerOf(context),
-        maxLines: 1,
-      )..layout();
-      final width = painter.width;
-      painter.dispose();
-      return width;
-    }
-
-    // Couleur sans effet sur la mesure (FT-091 : un token, pas de littéral).
-    final ink = ForgeColors.of(context).fg1;
-    final digits = text(
-      '$value',
-      ForgeText.mono(ForgeSize.body, color: ink, weight: FontWeight.w500),
-    );
-    return text(applyToLabel, ForgeText.ui(ForgeSize.body, color: ink)) +
-        8 +
-        2 + // bordure
-        30 +
-        (digits < 30 ? 30 : digits) +
-        30 +
-        8 +
-        text(applyOfLabel(total), ForgeText.ui(ForgeSize.body, color: ink));
-  }
-
-  const _ApplyCounter({
-    required this.value,
-    required this.total,
-    required this.enabled,
-    required this.onChanged,
-  });
-
-  final int value;
-  final int total;
-  final bool enabled;
-  final ValueChanged<int> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = ForgeColors.of(context);
-    Widget step(Key key, IconData icon, int to, bool active) => SizedBox(
-      width: 30,
-      height: 30,
-      child: IconButton(
-        key: key,
-        padding: EdgeInsets.zero,
-        iconSize: 16,
-        style: IconButton.styleFrom(shape: const RoundedRectangleBorder()),
-        color: c.fg2,
-        disabledColor: c.fg2.withValues(alpha: .45),
-        icon: Icon(icon),
-        onPressed: active ? () => onChanged(to) : null,
-      ),
-    );
-    final counter = Row(
-      mainAxisSize: MainAxisSize.min,
-      spacing: 8,
-      children: [
-        Text(applyToLabel, style: ForgeText.ui(ForgeSize.body, color: c.fg3)),
-        Container(
-          height: 32,
-          decoration: BoxDecoration(
-            color: c.sf,
-            border: Border.all(color: c.bd),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              step(
-                ForgeKeys.applyMinus,
-                ForgeIcons.minus,
-                value - 1,
-                value > 1,
-              ),
-              Container(
-                constraints: const BoxConstraints(minWidth: 30),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  border: Border.symmetric(vertical: BorderSide(color: c.bd)),
-                ),
-                child: Text(
-                  '$value',
-                  style: ForgeText.mono(
-                    ForgeSize.body,
-                    color: c.fg1,
-                    weight: FontWeight.w500,
-                  ),
-                ),
-              ),
-              step(
-                ForgeKeys.applyPlus,
-                ForgeIcons.plus,
-                value + 1,
-                value < total,
-              ),
-            ],
-          ),
-        ),
-        Text(
-          applyOfLabel(total),
-          style: ForgeText.ui(ForgeSize.body, color: c.fg3),
-        ),
-      ],
-    );
-    return enabled
-        ? counter
-        : Opacity(opacity: .45, child: IgnorePointer(child: counter));
   }
 }
 

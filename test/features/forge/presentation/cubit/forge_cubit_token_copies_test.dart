@@ -43,7 +43,7 @@ void main() {
     when(() => h.printings.printings('OS', multilingual: false))
         .thenAnswer((_) async => [printing('tmkc', '3')]);
     await c.openPreview();
-    if (!duplex) c.setTokenDuplex(false);
+    c.setTokenDuplex(duplex);
     return c;
   }
 

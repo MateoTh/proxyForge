@@ -181,10 +181,17 @@ void main() {
       expect(find.byKey(ForgeKeys.importDesign), findsOneWidget);
       expect(find.byKey(ForgeKeys.designTile('t1')), findsOneWidget);
       expect(find.byKey(ForgeKeys.designTile('d1')), findsNothing);
-      // FT-113 AC-9 : le compteur dès deux exemplaires, sans regrouper.
-      expect(find.byKey(ForgeKeys.applyMinus), findsOneWidget);
+      // FT-125 (pivot de FT-113 AC-9) : plus de compteur ; la bande est en
+      // catégories, le nombre de designs est celui de « Designs perso ».
+      expect(find.byKey(ForgeKeys.applyMinus), findsNothing);
       expect(find.byKey(ForgeKeys.regroupButton), findsNothing);
-      expect(find.text(designsPrintingsMeta(1, 0)), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(ForgeKeys.categoryToggle(ArtCategory.designs)),
+          matching: find.text('1'),
+        ),
+        findsOneWidget,
+      );
       await tester.tap(find.byKey(ForgeKeys.designTile('t1')));
       verify(() => cubit.selectDesign(_gold)).called(1);
     });
@@ -214,8 +221,11 @@ void main() {
         tester,
         _state(
           (p) => p.copyWith(
+            // FT-125 : un exemplaire, une tuile (deux font un éventail).
             tokens: [
-              _token(_tokenCard('tafr-15', 'Treasure').withDesign(_gold)),
+              _token(
+                _tokenCard('tafr-15', 'Treasure', qty: 1).withDesign(_gold),
+              ),
             ],
           ),
         ),
@@ -241,7 +251,10 @@ void main() {
         tester,
         _state(
           (p) => p.copyWith(
-            tokens: [_token(_tokenCard('tafr-15', 'Treasure', missing: 'X'))],
+            // FT-125 : un exemplaire, une tuile.
+            tokens: [
+              _token(_tokenCard('tafr-15', 'Treasure', missing: 'X', qty: 1)),
+            ],
           ),
         ),
       );
@@ -287,8 +300,10 @@ void main() {
       await _pump(
         tester,
         _state(
-          (p) =>
-              p.copyWith(tokens: [_token(_tokenCard('tafr-15', 'Treasure'))]),
+          // FT-125 : un exemplaire, une tuile.
+          (p) => p.copyWith(
+            tokens: [_token(_tokenCard('tafr-15', 'Treasure', qty: 1))],
+          ),
         ),
       );
       await _scrollToTokens(tester);

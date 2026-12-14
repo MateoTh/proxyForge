@@ -710,8 +710,14 @@ class _ForgePageState extends State<ForgePage> {
               onToggleToken: cubit.toggleToken,
               onPairQty: cubit.setPairQty,
               onBackAction: cubit.openBackPicker,
-              onOpen: cubit.openCard,
+              // FT-125 : une tuile s'ouvre sur le premier exemplaire de son
+              // art ; en simple face, un éventail par jeton.
+              onOpen: cubit.openFirstCopy,
               onDropImage: cubit.dropDesignOn,
+              onOpenCopy: cubit.openCopy,
+              onToggleGroup: cubit.setTokenGroupEnabled,
+              onStepGroup: cubit.stepTokenGroup,
+              onDropCopy: cubit.dropDesignOnCopy,
             ),
           // FT-122 : la dernière rangée peut remonter au-dessus du panneau.
           if (preview.open != null)

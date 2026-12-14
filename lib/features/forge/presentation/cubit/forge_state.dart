@@ -22,7 +22,6 @@ import '../../domain/models/related_part.dart';
 import '../../domain/ports/pickers.dart' show deckArchiveExtension;
 import '../../domain/ports/scan_source.dart';
 import '../../domain/print_languages.dart';
-import '../../domain/printing_strip.dart';
 import '../../domain/printing_catalog.dart';
 import '../../domain/token_pairer.dart';
 import '../../domain/models/engine_status.dart';
@@ -1150,16 +1149,16 @@ class PreviewState extends Equatable {
   /// FT-124 : les impressions affichées (filtrées) de la carte ouverte.
   List<ArtworkVariant>? get shownPrintings {
     final variants = openVariants;
-    final card = openCard;
-    if (variants == null || card == null || _isToken(card)) return variants;
+    if (variants == null || openCard == null) return variants;
+    // FT-125 : un jeton est filtré comme une carte.
     return filters.apply(variants);
   }
 
   /// Arts des exemplaires de [groupId] dans l'ordre de l'éventail ; vide
-  /// pour une carte à 1 exemplaire ou un jeton (FT-122).
+  /// pour une carte à 1 exemplaire (FT-122 ; FT-125 : jetons compris).
   List<CopyArt> slotsOf(String groupId) {
     final groups = groupOf(groupId);
-    if (groups.isEmpty || groups.any((g) => _isToken(g))) return const [];
+    if (groups.isEmpty) return const [];
     final lines = copyArts(groups);
     if (lines.fold(0, (sum, l) => sum + l.qty) < 2) return const [];
     return CopySlots.reconcile(copySlots[groupId] ?? const [], lines);
@@ -1226,20 +1225,9 @@ class PreviewState extends Equatable {
     final card = openCard;
     final variants = openVariants;
     if (card == null || variants == null) return const [];
-    // FT-123 : une carte suit l'ordre du catalogue (« Impressions ») ; un
-    // jeton garde la bande d'avant jusqu'à FT-125.
-    if (!_isToken(card)) return filters.apply(variants);
-    final groups = groupOf(card.groupId);
-    final splittable =
-        !_isToken(card) && groups.fold(0, (n, g) => n + g.qty) > 1;
-    return PrintingStrip.stops(
-      variants,
-      current: card.variantKey,
-      carried: {
-        if (splittable)
-          for (final g in groups) g.variantKey,
-      },
-    );
+    // FT-123 : l'ordre du catalogue (« Impressions ») ; FT-124 : filtré ;
+    // FT-125 : un jeton aussi.
+    return filters.apply(variants);
   }
 
   /// Variante montrée par la vue en mode impressions.
@@ -1356,10 +1344,13 @@ class PreviewState extends Equatable {
     return (applyCount ?? total).clamp(1, total);
   }
 
-  /// Groupes de la carte [groupId], dans l'ordre de la grille.
+  /// Groupes de la carte [groupId], dans l'ordre de la grille ; FT-125 : ou
+  /// les arts du jeton [groupId], dans l'ordre de la section.
   List<PreviewCard> groupOf(String groupId) => [
     for (final c in cards)
       if (c.groupId == groupId) c,
+    for (final t in tokens)
+      if (t.card.groupId == groupId) t.card,
   ];
 
   bool isSplit(String groupId) => groupOf(groupId).length > 1;

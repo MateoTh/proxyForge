@@ -261,13 +261,12 @@ void main() {
       final pair = find.byWidgetPredicate(
         (w) =>
             w.key is ValueKey<String> &&
-            (w.key! as ValueKey<String>).value.startsWith('token-') &&
-            (w.key! as ValueKey<String>).value.contains('tafr-15'),
+            (w.key! as ValueKey<String>).value.startsWith('token-tafr-15'),
       );
-      expect(pair, findsOneWidget);
-      final id = (tester.widget(pair).key! as ValueKey<String>).value.substring(
-        'token-'.length,
-      );
+      // Treasure TAFR 15 fait le recto d'une ou deux paires.
+      expect(pair, findsWidgets);
+      final id = (tester.widget(pair.first).key! as ValueKey<String>).value
+          .substring('token-'.length);
       await tester.tap(find.byKey(ForgeKeys.tokenImage(id)));
       verify(() => cubit.openFirstCopy(_tafr)).called(1);
     });

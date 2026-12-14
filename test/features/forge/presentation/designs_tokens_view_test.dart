@@ -549,16 +549,20 @@ void main() {
         _in(section(), find.text(tokenDetectedMeta(2, 1))),
         findsOneWidget,
       );
-      final badge = find.byKey(ForgeKeys.tokenQty(tile(_treasure)));
+      // FT-125 (pivot annoncé) : Treasure ×3 est un éventail ; son badge
+      // ×3, puis une case et un compteur pour tous ses exemplaires.
+      const id = 'O-tafr-15';
+      final fan = ForgeKeys.tokenFanTile(id);
+      final badge = find.byKey(ForgeKeys.cardQty(_treasure));
       expect(_in(badge, find.text('×3')), findsOneWidget);
-      final image = find.byKey(ForgeKeys.tokenImage(tile(_treasure)));
-      final stepper = find.byKey(ForgeKeys.tokenStepper(tile(_treasure)));
+      final image = find.byKey(ForgeKeys.copyFan(id));
+      final stepper = find.byKey(ForgeKeys.tokenStepper(fan));
       expect(
         tester.getTopLeft(stepper).dy,
         greaterThan(tester.getBottomLeft(image).dy),
       );
-      await tester.tap(find.byKey(ForgeKeys.tokenPlus(tile(_treasure))));
-      verify(() => cubit.setPairQty(any(), 4)).called(1);
+      await tester.tap(find.byKey(ForgeKeys.tokenPlus(fan)));
+      verify(() => cubit.stepTokenGroup(id, 1)).called(1);
 
       final off = tile(_soldier);
       expect(find.byKey(ForgeKeys.tokenStepper(off)), findsOneWidget);

@@ -18,6 +18,8 @@ import 'forge_segmented.dart';
 import 'preview_grid.dart';
 import 'skeleton.dart';
 import 'card_format_scope.dart';
+import 'card_fan.dart';
+import '../../domain/copy_slots.dart';
 
 /// Section « Jetons » de l'Aperçu (FT-022, maquette `refs/jetons/`) : trait
 /// `bd`, en-tête (titre, méta, segmenté Simple face · Recto-verso, liens),
@@ -38,7 +40,11 @@ class TokenSection extends StatelessWidget {
     this.onOpenCopy,
     this.onToggleGroup,
     this.onStepGroup,
+    this.onDropCopy,
   });
+
+  /// FT-125 : image déposée sur une tranche d'un éventail.
+  final void Function(CopyRef ref, String path)? onDropCopy;
 
   /// FT-125 : tranche d'un éventail (simple face) ; `null` : pas d'éventail.
   final void Function(String groupId, int index)? onOpenCopy;
@@ -187,7 +193,156 @@ class TokenSection extends StatelessWidget {
     );
   }
 
+  /// FT-125 : en simple face, un éventail par jeton dès 2 exemplaires (une
+  /// case et un compteur), une tuile pour un exemplaire ; les jetons
+  /// décochés après les cochés.
+  Widget _fans(BuildContext context) {
+    final ids = <String>[];
+    for (final t in preview.tokens) {
+      if (!ids.contains(t.card.groupId)) ids.add(t.card.groupId);
+    }
+    bool on(String id) =>
+        preview.tokens.any((t) => t.card.groupId == id && t.enabled);
+    final ordered = [...ids.where(on), ...ids.where((id) => !on(id))];
+    final open = preview.open;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const columnGap = PreviewGrid.columnGap;
+        final inner = constraints.maxWidth - 12;
+        final columns =
+            ((inner + columnGap) / (PreviewGrid.minTileWidth + columnGap))
+                .floor()
+                .clamp(1, 12);
+        final tileWidth = (inner - columnGap * (columns - 1)) / columns;
+        final tileHeight = tileWidth / CardFormatScope.of(context).aspectRatio;
+        double span(int k) => tileWidth * k + columnGap * (k - 1);
+        int cellsFor(double w) {
+          var k = 1;
+          while (k < columns && span(k) < w - 0.5) {
+            k++;
+          }
+          return k;
+        }
+
+        final items = <Widget>[];
+        for (final id in ordered) {
+          final enabled = on(id);
+          final slots = preview.slotsOf(id);
+          if (slots.isEmpty) {
+            final t = preview.tokens.firstWhere((t) => t.card.groupId == id);
+            final pairing = TokenPairing(front: t.key, back: null, qty: 1);
+            items.add(
+              SizedBox(
+                width: tileWidth,
+                height: tileHeight + captionHeight,
+                child: TokenTile(
+                  key: ValueKey('token-${ForgeKeys.tokenTile(t.key, null)}'),
+                  front: t.card,
+                  qty: t.card.qty,
+                  enabled: t.enabled,
+                  open: open == t.key,
+                  kind: t.kind,
+                  duplex: false,
+                  thumbnailImage: thumbnailImage,
+                  onToggle: t.enabled
+                      ? () => onToggleTile(pairing)
+                      : () => onToggleToken(t.key),
+                  onQty: t.enabled
+                      ? (qty) => onPairQty(
+                          TokenPairing(
+                            front: t.key,
+                            back: null,
+                            qty: t.card.qty,
+                          ),
+                          qty,
+                        )
+                      : null,
+                  onOpen: onOpen,
+                  onDropImage: onDropImage,
+                ),
+              ),
+            );
+            continue;
+          }
+          final copies = [for (final a in slots) preview.groupForArt(id, a)!];
+          final n = copies.length;
+          final natural = tileWidth + PreviewGrid.fanStep * (n - 1);
+          final step = natural <= inner + 0.5
+              ? PreviewGrid.fanStep
+              : ((inner - tileWidth) / (n - 1)).clamp(2.0, PreviewGrid.fanStep);
+          final width = tileWidth + step * (n - 1);
+          final lines = CopySlots.lines(slots);
+          final legend = lines.length == 1
+              ? copiesLegend(n, _artCode(copies.first))
+              : splitCodesLegend([
+                  for (final l in lines)
+                    (
+                      qty: l.qty,
+                      code: _artCode(preview.groupForArt(id, l.art)!),
+                    ),
+                ]);
+          final ref = preview.openCopyRef;
+          final undo = preview.undo;
+          items.add(
+            SizedBox(
+              width: span(cellsFor(width)),
+              height: tileHeight + captionHeight,
+              child: _TokenFan(
+                groupId: id,
+                name: copies.first.name,
+                copies: copies,
+                width: width,
+                tileWidth: tileWidth,
+                tileHeight: tileHeight,
+                step: step,
+                legend: legend,
+                enabled: enabled,
+                openIndex: ref?.groupId == id ? ref!.index : null,
+                modified: preview.cardModified(id),
+                flashToken:
+                    undo != null &&
+                        undo.kind == PreviewUndoKind.appliedToAll &&
+                        ref?.groupId == id
+                    ? undo
+                    : null,
+                thumbnailImage: thumbnailImage,
+                onOpen: onOpenCopy == null ? null : (i) => onOpenCopy!(id, i),
+                onToggle: () => onToggleGroup?.call(id, !enabled),
+                onStep: enabled && onStepGroup != null
+                    ? (delta) => onStepGroup!(id, delta)
+                    : null,
+                onDrop: onDropCopy == null
+                    ? null
+                    : (i, path) => onDropCopy!(CopyRef(id, i), path),
+              ),
+            ),
+          );
+        }
+        if (preview.tokensLoading) {
+          for (var i = 0; i < 2; i++) {
+            items.add(
+              SizedBox(
+                width: tileWidth,
+                height: tileHeight + captionHeight,
+                child: const SkeletonTile.grid(),
+              ),
+            );
+          }
+        }
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+          child: Wrap(
+            spacing: columnGap,
+            runSpacing: PreviewGrid.rowGap,
+            children: items,
+          ),
+        );
+      },
+    );
+  }
+
   Widget _grid(BuildContext context) {
+    if (!preview.tokenDuplex && onOpenCopy != null) return _fans(context);
     final open = preview.open;
     final tiles = <Widget>[
       for (final pairing in preview.tokenPairings)
@@ -881,6 +1036,154 @@ class _Stepper extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Code d'un art dans la légende d'un éventail (FT-122) : le design, ou le
+/// code de l'impression.
+String _artCode(PreviewCard card) => card.design?.name ?? card.code;
+
+/// FT-125 : l'éventail d'un jeton en simple face (maquette H6), avec une
+/// case et un compteur pour tous ses exemplaires.
+class _TokenFan extends StatelessWidget {
+  const _TokenFan({
+    required this.groupId,
+    required this.name,
+    required this.copies,
+    required this.width,
+    required this.tileWidth,
+    required this.tileHeight,
+    required this.step,
+    required this.legend,
+    required this.enabled,
+    required this.openIndex,
+    required this.modified,
+    required this.flashToken,
+    required this.thumbnailImage,
+    required this.onOpen,
+    required this.onToggle,
+    required this.onStep,
+    required this.onDrop,
+  });
+
+  final String groupId;
+  final String name;
+  final List<PreviewCard> copies;
+  final double width;
+  final double tileWidth;
+  final double tileHeight;
+  final double step;
+  final String legend;
+  final bool enabled;
+  final int? openIndex;
+  final bool modified;
+  final Object? flashToken;
+  final ThumbnailImage thumbnailImage;
+  final void Function(int index)? onOpen;
+  final VoidCallback onToggle;
+  final ValueChanged<int>? onStep;
+  final void Function(int index, String path)? onDrop;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ForgeColors.of(context);
+    final tile = ForgeKeys.tokenFanTile(groupId);
+    final n = copies.length;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 6,
+      children: [
+        SizedBox(
+          width: width,
+          height: tileHeight,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Opacity(
+                opacity: enabled ? 1 : .4,
+                child: CardFan(
+                  groupId: groupId,
+                  name: name,
+                  copies: copies,
+                  start: 0,
+                  total: n,
+                  tileWidth: tileWidth,
+                  offset: step,
+                  thumbnailImage: thumbnailImage,
+                  legend: legend,
+                  openIndex: openIndex,
+                  modified: modified,
+                  caption: false,
+                  flashToken: flashToken,
+                  onOpen: onOpen,
+                  onDropImage: onDrop,
+                ),
+              ),
+              Positioned(
+                top: 0,
+                left: 0,
+                child: _Checkbox(
+                  key: ForgeKeys.tokenCheckbox(tile),
+                  checked: enabled,
+                  onTap: onToggle,
+                ),
+              ),
+            ],
+          ),
+        ),
+        SizedBox(
+          width: width,
+          height: TokenSection.captionHeight - 6,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                height: 20,
+                child: Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: ForgeText.ui(ForgeSize.body, color: c.fg1),
+                ),
+              ),
+              Positioned(
+                top: 15,
+                left: 0,
+                right: 0,
+                height: _Stepper.hitHeight,
+                child: Row(
+                  spacing: 6,
+                  children: [
+                    Expanded(
+                      child: IgnorePointer(
+                        child: Text(
+                          legend,
+                          key: ForgeKeys.tokenCodes(tile),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: ForgeText.mono(
+                            ForgeSize.caption,
+                            color: c.fg3,
+                          ),
+                        ),
+                      ),
+                    ),
+                    _Stepper(
+                      tile: tile,
+                      qty: n,
+                      onQty: onStep == null ? null : (q) => onStep!(q - n),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

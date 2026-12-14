@@ -368,7 +368,10 @@ void main() {
       expect(find.byKey(ForgeKeys.printingsClose), findsOneWidget);
     });
 
-    testWidgets('AC-5 - Compteur « Appliquer à · sur 4 »', (tester) async {
+    // FT-125 (pivot annoncé) : le compteur quitte le panneau desktop.
+    testWidgets('AC-5 - Plus de compteur « Appliquer à · sur 4 »', (
+      tester,
+    ) async {
       await _pump(
         tester,
         _state(
@@ -386,8 +389,8 @@ void main() {
           ),
         ),
       );
-      expect(find.text('Appliquer à'), findsOneWidget);
-      expect(find.text('sur 4'), findsOneWidget);
+      expect(find.text('Appliquer à'), findsNothing);
+      expect(find.text('sur 4'), findsNothing);
     });
 
     testWidgets('AC-6 - Bande : légende, Sélectionnée sous l\'image, puces', (
