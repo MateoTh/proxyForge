@@ -215,15 +215,6 @@ class TokenSection extends StatelessWidget {
                 .clamp(1, 12);
         final tileWidth = (inner - columnGap * (columns - 1)) / columns;
         final tileHeight = tileWidth / CardFormatScope.of(context).aspectRatio;
-        double span(int k) => tileWidth * k + columnGap * (k - 1);
-        int cellsFor(double w) {
-          var k = 1;
-          while (k < columns && span(k) < w - 0.5) {
-            k++;
-          }
-          return k;
-        }
-
         final items = <Widget>[];
         for (final id in ordered) {
           final enabled = on(id);
@@ -272,8 +263,9 @@ class TokenSection extends StatelessWidget {
               : ((inner - tileWidth) / (n - 1)).clamp(2.0, PreviewGrid.fanStep);
           final width = tileWidth + step * (n - 1);
           final lines = CopySlots.lines(slots);
+          // FT-125 (retour d'essai) : le badge ×N dit le nombre.
           final legend = lines.length == 1
-              ? copiesLegend(n, _artCode(copies.first))
+              ? _artCode(copies.first)
               : splitCodesLegend([
                   for (final l in lines)
                     (
@@ -284,8 +276,9 @@ class TokenSection extends StatelessWidget {
           final ref = preview.openCopyRef;
           final undo = preview.undo;
           items.add(
+            // FT-125 (retour d'essai) : l'éventail prend sa largeur réelle.
             SizedBox(
-              width: span(cellsFor(width)),
+              width: width,
               height: tileHeight + captionHeight,
               child: _TokenFan(
                 groupId: id,

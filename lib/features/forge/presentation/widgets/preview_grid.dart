@@ -99,22 +99,25 @@ class PreviewGrid extends StatelessWidget {
         final tileWidth = (width - columnGap * (columns - 1)) / columns;
         double span(int k) => tileWidth * k + columnGap * (k - 1);
 
+        // FT-125 (retour d'essai, pivot de FT-122 AC-9) : la grille est en
+        // flux ; un éventail prend sa largeur réelle et la tuile suivante le
+        // suit, sans case laissée vide.
+        final rowWidth = span(columns);
         final rows = <List<(double, Widget)>>[[]];
-        var used = 0;
-        void place(int k, Widget child) {
-          final cells = k.clamp(1, columns);
-          if (used > 0 && used + cells > columns) {
+        var used = 0.0;
+        void place(double w, Widget child) {
+          if (used > 0 && used + columnGap + w > rowWidth + 0.5) {
             rows.add([]);
             used = 0;
           }
-          rows.last.add((span(cells), child));
-          used += cells;
+          rows.last.add((w, child));
+          used += (used > 0 ? columnGap : 0) + w;
         }
 
         if (preview.loading) {
           for (var i = 0; i < preview.skeletonCount; i++) {
             place(
-              1,
+              tileWidth,
               SizedBox(
                 height:
                     tileWidth / CardFormatScope.of(context).aspectRatio +
@@ -124,15 +127,6 @@ class PreviewGrid extends StatelessWidget {
             );
           }
         } else {
-          final rowWidth = span(columns);
-          int cellsFor(double w) {
-            var k = 1;
-            while (k < columns && span(k) < w - 0.5) {
-              k++;
-            }
-            return k;
-          }
-
           double fanWidth(int m, double step) => tileWidth + step * (m - 1);
 
           for (final item in items(preview.cards)) {
@@ -144,12 +138,12 @@ class PreviewGrid extends StatelessWidget {
                 for (final a in slots) preview.groupForArt(groupId, a)!,
               ];
               final n = copies.length;
-              // (début, nombre, décalage, cases) de chaque segment.
-              final segments = <(int, int, double, int)>[];
+              // (début, nombre, décalage) de chaque segment.
+              final segments = <(int, int, double)>[];
               if (fanWidth(n, fanStep) <= rowWidth + 0.5) {
-                segments.add((0, n, fanStep, cellsFor(fanWidth(n, fanStep))));
+                segments.add((0, n, fanStep));
               } else if ((rowWidth - tileWidth) / (n - 1) >= fanMinStep) {
-                segments.add((0, n, (rowWidth - tileWidth) / (n - 1), columns));
+                segments.add((0, n, (rowWidth - tileWidth) / (n - 1)));
               } else {
                 final per = math.max(
                   2,
@@ -157,20 +151,20 @@ class PreviewGrid extends StatelessWidget {
                 );
                 for (var start = 0; start < n; start += per) {
                   final count = math.min(per, n - start);
-                  if (count == 1) {
-                    segments.add((start, 1, fanStep, 1));
-                  } else if (fanWidth(count, fanStep) <= rowWidth + 0.5) {
-                    final w = fanWidth(count, fanStep);
-                    segments.add((start, count, fanStep, cellsFor(w)));
+                  if (count == 1 ||
+                      fanWidth(count, fanStep) <= rowWidth + 0.5) {
+                    segments.add((start, count, fanStep));
                   } else {
                     final step = (rowWidth - tileWidth) / (count - 1);
-                    segments.add((start, count, step, columns));
+                    segments.add((start, count, step));
                   }
                 }
               }
               final lines = CopySlots.lines(slots);
               final legend = lines.length == 1
-                  ? copiesLegend(n, _artCode(copies.first))
+                  // FT-125 (retour d'essai) : le badge ×N dit le nombre ;
+                  // un seul art, son code seul.
+                  ? _artCode(copies.first)
                   : splitCodesLegend([
                       for (final l in lines)
                         (
@@ -186,10 +180,10 @@ class PreviewGrid extends StatelessWidget {
                       ref?.groupId == groupId
                   ? undo
                   : null;
-              for (final (start, count, step, cells) in segments) {
+              for (final (start, count, step) in segments) {
                 final last = start + count == n;
                 place(
-                  cells,
+                  fanWidth(count, step),
                   CardFan(
                     key: ValueKey('fan-$groupId-$start'),
                     groupId: groupId,
@@ -231,7 +225,7 @@ class PreviewGrid extends StatelessWidget {
               continue;
             }
             place(
-              item.length,
+              span(item.length),
               item.length == 1
                   ? CardTile(
                       key: ValueKey('tile-${card.key.value}'),

@@ -1207,11 +1207,6 @@ String sheetLegend(
 
 // FT-098 : Aperçu desktop recomposé (maquette page 3).
 
-/// Légende d'une carte répartie (P2) : « 2 × 2ED 162 · 2 × STA 42 ».
-/// FT-122 : légende d'un éventail dont tous les exemplaires portent le même
-/// art (« 11 exemplaires · OTJ 272 »).
-String copiesLegend(int total, String code) => '$total exemplaires · $code';
-
 /// FT-122 : libellé accessible d'une tranche de l'éventail.
 String copyTileLabel(String name, int index) =>
     '$name, exemplaire ${index + 1}';

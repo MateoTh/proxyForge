@@ -308,6 +308,25 @@ automatique (FT-023) peut mettre deux arts d'un même jeton dos à dos
 |------|---------|------------------|--------------|
 | 2026-12-14 | En attente de l'essai réel (AC-13) | aucun | 0485b8e (code) |
 
+## Retour d'essai (Matéo, 2026-12-14)
+
+Sur une vraie decklist, un éventail de 2 exemplaires occupait deux cases et
+laissait un grand trou. Trois grilles capturées sur la même decklist
+(cases, flux, éventail tenu dans une case) ; Matéo retient :
+
+- **Grille en flux** (pivot de FT-122 AC-9, « k cases calé à gauche ») : un
+  éventail prend sa largeur réelle (`tuile + 30 × (N − 1)`), la tuile
+  suivante le suit à 12 px ; une rangée passe à la ligne quand la suivante
+  ne tient plus. Les colonnes ne sont plus alignées d'une rangée à l'autre.
+  Vaut pour les cartes et les jetons (desktop et web large).
+- **Légende en code seul** pour un éventail d'un seul art : « OTJ 272 » au
+  lieu de « 11 exemplaires · OTJ 272 » (le badge ×N dit le nombre). Arts
+  mélangés : « 4 × BLB 262 · 3 × DSK 272 », coupé s'il ne tient pas.
+
+Tests adaptés, commentés « FT-125 (retour d'essai) » : FT-122 AC-8 / AC-9
+(`copies_view_test`), FT-009 AC-2, FT-022 AC-11. Suite : `+2730 -1` (AC-7
+Kill) ; analyze 0 erreur, 0 avertissement ; captures refaites.
+
 ## Réalisation (P5)
 
 - `groupOf` couvre les jetons ; `slotsOf`, `appliedArts`, `copyTotal`,

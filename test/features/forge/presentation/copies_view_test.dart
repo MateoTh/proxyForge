@@ -161,7 +161,10 @@ void main() {
       expect(x1.dy, x0.dy);
       expect(find.text('×11'), findsOneWidget);
       expect(find.text('Plains'), findsOneWidget, reason: 'nom une fois');
-      expect(find.text('11 exemplaires · OTJ 272'), findsOneWidget);
+      // FT-125 (retour d'essai) : le badge ×11 dit le nombre ; un seul art,
+      // son code seul.
+      expect(find.text('OTJ 272'), findsOneWidget);
+      expect(find.text('11 exemplaires · OTJ 272'), findsNothing);
       expect(find.byKey(ForgeKeys.copyModified('OP')), findsNothing);
       expect(find.byType(CardFan), findsOneWidget, reason: 'plus de cadre');
       expect(
@@ -172,9 +175,9 @@ void main() {
       expect(find.text('Sol Ring'), findsOneWidget);
     });
 
-    testWidgets('At 1280 × 720, eleven copies fit in three cells', (
-      tester,
-    ) async {
+    // FT-125 (retour d'essai, pivot de FT-122 AC-9) : la grille est en flux,
+    // la tuile suivante suit l'éventail à 12 px.
+    testWidgets('At 1280 × 720, the next tile follows the fan', (tester) async {
       await _pump(tester, _state(_preview([_plains('otj-272', 11), _sol])));
       final fan = tester.getSize(find.byKey(ForgeKeys.copyFan('OP')));
       final tile = tester.getSize(find.byKey(ForgeKeys.copyTile('OP', 0)));
@@ -182,7 +185,7 @@ void main() {
       final sol = tester.getTopLeft(find.byKey(const ValueKey('tile-c21-263')));
       final fanLeft = tester.getTopLeft(find.byKey(ForgeKeys.copyFan('OP')));
       expect(sol.dy, closeTo(fanLeft.dy, 1), reason: 'même rangée');
-      expect(sol.dx - fanLeft.dx, closeTo(3 * (tile.width + 12), 2));
+      expect(sol.dx - fanLeft.dx, closeTo(fan.width + 12, 2));
     });
 
     testWidgets('Three arts: legend in order, modified dot', (tester) async {

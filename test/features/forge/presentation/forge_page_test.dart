@@ -1250,8 +1250,9 @@ void main() {
         'deck-test.txt',
         '— 68 lignes, 71 cartes',
         'Lightning Bolt',
-        // FT-122 : la légende de l'éventail.
-        '4 exemplaires · CMM 641',
+        // FT-122, FT-125 (retour d'essai) : la légende de l'éventail, code
+        // seul (le badge ×4 dit le nombre).
+        'CMM 641',
         '×4',
         'Delver of Secrets // Insectile Aberration',
         'ISD 51',
@@ -1572,8 +1573,9 @@ void main() {
         ),
         findsNWidgets(2),
       );
-      expect(find.text('3 exemplaires · TAFR 15'), findsOneWidget);
-      expect(find.text('2 exemplaires · TMKC 3'), findsOneWidget);
+      // Légende : le code seul (retour d'essai).
+      expect(find.text('TAFR 15'), findsOneWidget);
+      expect(find.text('TMKC 3'), findsOneWidget);
       expect(find.text('3'), findsOneWidget, reason: 'Treasure ×3');
       expect(
         find
