@@ -28,7 +28,13 @@ class PrintingTile extends StatefulWidget {
     this.inLanguage,
     this.shownLanguage,
     this.onZoom,
+    this.applyAllLabel,
+    this.onApplyAll,
   });
+
+  /// FT-122 : « Aux 11 » au survol, en bas de la vignette ; `null` : rien.
+  final String? applyAllLabel;
+  final VoidCallback? onApplyAll;
 
   /// FT-084 : loupe au survol (n'applique pas).
   final VoidCallback? onZoom;
@@ -151,6 +157,17 @@ class _PrintingTileState extends State<PrintingTile> {
                               errorBuilder: (_, _, _) =>
                                   const SizedBox.shrink(),
                             ),
+                          if (widget.applyAllLabel case final label?
+                              when _hover && widget.onApplyAll != null)
+                            Positioned(
+                              left: 6,
+                              bottom: 6,
+                              child: _ApplyAllButton(
+                                key: ForgeKeys.applyAllOn(v.key),
+                                label: label,
+                                onPressed: widget.onApplyAll!,
+                              ),
+                            ),
                           if (onZoom != null &&
                               _hover &&
                               p.thumbnailUrl != null)
@@ -239,5 +256,50 @@ class _PrintingTileState extends State<PrintingTile> {
       );
     }
     return tile;
+  }
+}
+
+/// « Aux 11 » (FT-122, maquette D1, K) : bouton accent de 26 en bas de la
+/// vignette survolée ; libellé accessible « Appliquer à tous les
+/// exemplaires ».
+class _ApplyAllButton extends StatelessWidget {
+  const _ApplyAllButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+  });
+
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ForgeColors.of(context);
+    return Semantics(
+      button: true,
+      label: applyAllSemantics,
+      excludeSemantics: true,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onPressed,
+          child: Container(
+            height: 26,
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            alignment: Alignment.center,
+            color: c.pr,
+            child: Text(
+              label,
+              style: ForgeText.ui(
+                ForgeSize.caption,
+                color: c.onAccent,
+                weight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

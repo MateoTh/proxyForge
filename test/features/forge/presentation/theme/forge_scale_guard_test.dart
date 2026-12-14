@@ -24,7 +24,8 @@ const _recomposed = [
   // FT-098 : Aperçu desktop (grille, panneau, grande carte).
   'lib/features/forge/presentation/widgets/preview_view.dart',
   'lib/features/forge/presentation/widgets/card_tile.dart',
-  'lib/features/forge/presentation/widgets/card_group_frame.dart',
+  // FT-122 : l'éventail remplace le cadre de carte répartie.
+  'lib/features/forge/presentation/widgets/card_fan.dart',
   'lib/features/forge/presentation/widgets/printings_panel.dart',
   'lib/features/forge/presentation/widgets/printing_tile.dart',
   'lib/features/forge/presentation/widgets/card_zoom_view.dart',

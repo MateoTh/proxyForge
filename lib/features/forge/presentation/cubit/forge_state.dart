@@ -1,6 +1,5 @@
 import 'package:equatable/equatable.dart';
 
-// ignore: unused_import (FT-122 P3 : utilisé en P5)
 import '../../domain/copy_slots.dart';
 import '../../domain/crop_frame.dart';
 import '../../domain/design_library.dart';
@@ -927,11 +926,26 @@ class CopyArt extends Equatable {
   final String? missing;
 
   /// L'art du groupe [card].
-  factory CopyArt.of(PreviewCard card) => throw UnimplementedError();
+  factory CopyArt.of(PreviewCard card) {
+    if (card.design case final d?) return CopyArt(design: d.id);
+    if (card.missingDesign case final name?) {
+      return CopyArt(print: card.printKey, missing: name);
+    }
+    return CopyArt(print: card.printKey, lang: card.explicitLang);
+  }
 
   /// Libellé de test et de débogage : `OTJ 272`, `OTJ 272 [fr]`,
   /// `perso:<id>`, `manquant:<nom>`.
-  String get label => throw UnimplementedError();
+  String get label {
+    if (design case final id?) return 'perso:$id';
+    if (missing case final name?) return 'manquant:$name';
+    final value = print?.value ?? '';
+    final dash = value.indexOf('-');
+    final code = dash < 0
+        ? value.toUpperCase()
+        : '${value.substring(0, dash).toUpperCase()} ${value.substring(dash + 1)}';
+    return lang == null ? code : '$code [${lang!.code}]';
+  }
 
   @override
   List<Object?> get props => [print, lang, design, missing];
@@ -1126,15 +1140,44 @@ class PreviewState extends Equatable {
 
   /// Arts des exemplaires de [groupId] dans l'ordre de l'éventail ; vide
   /// pour une carte à 1 exemplaire ou un jeton (FT-122).
-  List<CopyArt> slotsOf(String groupId) => throw UnimplementedError();
+  List<CopyArt> slotsOf(String groupId) {
+    final groups = groupOf(groupId);
+    if (groups.isEmpty || groups.any((g) => _isToken(g))) return const [];
+    final lines = copyArts(groups);
+    if (lines.fold(0, (sum, l) => sum + l.qty) < 2) return const [];
+    return CopySlots.reconcile(copySlots[groupId] ?? const [], lines);
+  }
+
+  /// Les arts des groupes [groups] et leur nombre d'exemplaires, dans
+  /// l'ordre des groupes (deux groupes du même art s'additionnent).
+  static List<CopyCount<CopyArt>> copyArts(List<PreviewCard> groups) {
+    final counts = <CopyArt, int>{};
+    for (final g in groups) {
+      final art = CopyArt.of(g);
+      counts[art] = (counts[art] ?? 0) + g.qty;
+    }
+    return [for (final e in counts.entries) CopyCount(e.key, e.value)];
+  }
+
+  /// Le groupe de [groupId] qui porte [art].
+  PreviewCard? groupForArt(String groupId, CopyArt art) {
+    for (final g in groupOf(groupId)) {
+      if (CopyArt.of(g) == art) return g;
+    }
+    return null;
+  }
 
   /// Nombre d'exemplaires de la carte [groupId].
-  int copyTotal(String groupId) => throw UnimplementedError();
+  int copyTotal(String groupId) =>
+      groupOf(groupId).fold(0, (sum, g) => sum + g.qty);
 
   /// Tous les exemplaires de [groupId] portent le même art.
-  bool allCopiesSame(String groupId) => throw UnimplementedError();
+  bool allCopiesSame(String groupId) => copyArts(groupOf(groupId)).length <= 1;
 
-  bool isCopyFlipped(CopyRef ref) => throw UnimplementedError();
+  bool isCopyFlipped(CopyRef ref) => flippedCopies.contains(ref);
+
+  /// Exemplaire ouvert, si le panneau est ouvert sur l'un d'eux.
+  CopyRef? get openCopyRef => open == null ? null : openCopy;
 
   /// Tuiles agrandissables, dans l'ordre de la grille : une vignette et pas
   /// de design manquant (FT-084, ← →).
@@ -1277,6 +1320,8 @@ class PreviewState extends Equatable {
   /// Exemplaires visés par le prochain choix d'impression : borné à la
   /// quantité du groupe ouvert.
   int get applyTo {
+    // FT-122 : un exemplaire ouvert, un clic ne change que lui.
+    if (openCopyRef != null) return 1;
     final total = openCard?.qty ?? 1;
     return (applyCount ?? total).clamp(1, total);
   }
@@ -1294,14 +1339,19 @@ class PreviewState extends Equatable {
     var count = 0;
     for (final c in cards) {
       if (!seen.add(c.groupId)) continue;
-      final original = originals[c.groupId];
-      final groups = groupOf(c.groupId);
-      final changed = original == null
-          ? groups.any((g) => g.modified)
-          : !_sameComposition(original, groups);
-      if (changed) count++;
+      if (cardModified(c.groupId)) count++;
     }
     return count + tokens.where((t) => t.card.modified).length;
+  }
+
+  /// La carte [groupId] diffère de la decklist d'origine (FT-065 ; FT-122 :
+  /// point « modifiée » de l'éventail).
+  bool cardModified(String groupId) {
+    final original = originals[groupId];
+    final groups = groupOf(groupId);
+    return original == null
+        ? groups.any((g) => g.modified)
+        : !_sameComposition(original, groups);
   }
 
   static bool _sameComposition(

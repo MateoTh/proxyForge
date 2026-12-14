@@ -23,6 +23,7 @@ import 'package:proxyforge/features/forge/presentation/widgets/token_section.dar
 import 'package:proxyforge/features/forge/presentation/widgets/back_picker_panel.dart';
 import 'package:proxyforge/features/forge/domain/pipeline/forge_event.dart'
     show NotFoundCard, UpscaleSkipReason;
+import 'package:proxyforge/features/forge/presentation/widgets/card_fan.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/card_tile.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/skeleton.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/warnings_bar.dart';
@@ -1249,7 +1250,8 @@ void main() {
         'deck-test.txt',
         '— 68 lignes, 71 cartes',
         'Lightning Bolt',
-        'CMM 641',
+        // FT-122 : la légende de l'éventail.
+        '4 exemplaires · CMM 641',
         '×4',
         'Delver of Secrets // Insectile Aberration',
         'ISD 51',
@@ -1263,7 +1265,10 @@ void main() {
       }
       expect(find.byType(DfcBadge), findsOneWidget);
       expect(find.byType(ModifiedDot), findsOneWidget);
-      expect(find.byType(CardTile), findsNWidgets(3));
+      // FT-122 : Lightning Bolt ×4 est un éventail, les deux autres des
+      // tuiles simples.
+      expect(find.byType(CardTile), findsNWidgets(2));
+      expect(find.byType(CardFan), findsOneWidget);
       expect(find.text('Réglages…'), findsNothing);
       expect(
         find.byTooltip("Pas d'autres impressions connues"),
@@ -1988,34 +1993,8 @@ void main() {
           printings: open == null ? PrintingsLoad.idle : PrintingsLoad.ready,
         );
 
-    testWidgets('AC-4 - A split card is one frame with one name', (
-      tester,
-    ) async {
-      await setWindow(tester);
-      final cubit = await _pumpState(tester, stateWith(preview(split)));
-      when(() => cubit.openCard(const CardKey('blb-262')))
-          .thenAnswer((_) async {});
-
-      expect(find.byKey(ForgeKeys.cardGroup('OP')), findsOneWidget);
-      expect(find.text('Plains'), findsOneWidget, reason: 'nom une fois');
-      // FT-098 (P2) : « qté × code » par groupe.
-      expect(find.text('11 = 5 + 6'), findsNothing);
-      expect(
-        find.textContaining(RegExp(r'^5 × \w+ \d+ · 6 × \w+ \d+$')),
-        findsOneWidget,
-      );
-      // FT-098 (P2) : les tuiles du groupe n'ont plus leur code.
-      expect(find.text('OTJ 272'), findsNothing);
-      expect(find.text('BLB 262'), findsNothing);
-      expect(find.text('×5'), findsOneWidget);
-      expect(find.text('×6'), findsOneWidget);
-      expect(find.text('Sol Ring'), findsOneWidget);
-      expect(find.byType(CardTile), findsNWidgets(3));
-      expect(find.text('1 carte modifiée'), findsOneWidget);
-
-      await tester.tap(find.byKey(const ValueKey('tile-blb-262')));
-      verify(() => cubit.openCard(const CardKey('blb-262'))).called(1);
-    });
+    // FT-122 (pivot de FT-065 AC-4) : plus de cadre de carte répartie ;
+    // l'éventail est couvert par copies_view_test (AC-8).
 
     testWidgets('AC-5 - Counter, tooltip, no regroup on an unsplit card', (
       tester,

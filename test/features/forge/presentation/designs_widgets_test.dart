@@ -45,22 +45,23 @@ Design _design(String id, String name, {int day = 1}) => Design(
 final _alter = _design('a1', 'Bolt alter', day: 1);
 final _foil = _design('a2', 'Bolt foil-look', day: 2);
 
-PreviewCard _bolt({Design? design, String? missing}) => PreviewCard(
-  key: design == null ? _m11 : CardKey('perso-${design.id}'),
-  originalKey: _m11,
-  decklistKey: _m11,
-  name: 'Lightning Bolt',
-  set: 'm11',
-  number: '149',
-  qty: 4,
-  dfc: false,
-  thumbnailUrl: design == null
-      ? Uri.parse('https://c/normal/m11-149.jpg')
-      : Uri.file(design.frontPath),
-  identity: 'OB',
-  design: design,
-  missingDesign: missing,
-);
+PreviewCard _bolt({Design? design, String? missing, int qty = 4}) =>
+    PreviewCard(
+      key: design == null ? _m11 : CardKey('perso-${design.id}'),
+      originalKey: _m11,
+      decklistKey: _m11,
+      name: 'Lightning Bolt',
+      set: 'm11',
+      number: '149',
+      qty: qty,
+      dfc: false,
+      thumbnailUrl: design == null
+          ? Uri.parse('https://c/normal/m11-149.jpg')
+          : Uri.file(design.frontPath),
+      identity: 'OB',
+      design: design,
+      missingDesign: missing,
+    );
 
 Printing _printing(String set, String number) => Printing(
   set: set,
@@ -221,7 +222,12 @@ void main() {
     testWidgets('A card with saved designs shows the indicator', (
       tester,
     ) async {
-      await _pump(tester, _state(library: [_alter, _foil]));
+      // FT-122 : tuile simple (1 exemplaire) ; l'éventail porte le même
+      // indicateur (copies_view_test).
+      await _pump(
+        tester,
+        _state(cards: [_bolt(qty: 1)], library: [_alter, _foil]),
+      );
       final indicator = find.byKey(ForgeKeys.designCount(_m11));
       expect(indicator, findsOneWidget);
       expect(
@@ -242,7 +248,7 @@ void main() {
       await _pump(
         tester,
         _state(
-          cards: [_bolt(design: _alter)],
+          cards: [_bolt(design: _alter, qty: 1)],
           library: [_alter, _foil],
         ),
       );
@@ -258,7 +264,10 @@ void main() {
     testWidgets('A missing image is flagged on the tile and in the footer', (
       tester,
     ) async {
-      await _pump(tester, _state(cards: [_bolt(missing: 'Bolt alter')]));
+      await _pump(
+        tester,
+        _state(cards: [_bolt(missing: 'Bolt alter', qty: 1)]),
+      );
       // FT-099 (M5) : puce sur la tuile, barre au-dessus du pied, compte
       // dans le pied (desktop).
       expect(find.text('Image manquante'), findsOneWidget);
@@ -275,7 +284,7 @@ void main() {
     testWidgets('Dropping an image on a tile targets that card', (
       tester,
     ) async {
-      final cubit = await _pump(tester, _state());
+      final cubit = await _pump(tester, _state(cards: [_bolt(qty: 1)]));
       tester
           .widget<DropTarget>(find.byKey(ForgeKeys.cardDrop(_m11)))
           .onDragDone!(_drop('/u/bolt-alter.png'));

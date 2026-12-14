@@ -304,37 +304,9 @@ void main() {
       );
     });
 
-    testWidgets('AC-3 - Carte répartie : filet sans fond, légende', (
-      tester,
-    ) async {
-      await _pump(
-        tester,
-        _state(
-          (p) => p.copyWith(
-            cards: [
-              _card('otj-211', 'Kambal'),
-              _card('2ed-162', 'Lightning Bolt', qty: 2, oracle: 'O-bolt'),
-              _card(
-                'sta-42',
-                'Lightning Bolt',
-                qty: 2,
-                oracle: 'O-bolt',
-                original: '2ed-162',
-              ),
-            ],
-          ),
-        ),
-      );
-      expect(find.text('2 × 2ED 162 · 2 × STA 42'), findsOneWidget);
-      expect(find.text('4 = 2 + 2'), findsNothing);
-      expect(find.text('Lightning Bolt'), findsOneWidget);
-      final frame = _box(
-        tester,
-        find.byKey(ForgeKeys.cardGroupOutline('O-bolt')),
-      );
-      expect(frame.color, isNull);
-      expect((frame.border! as Border).top.color, _colors(tester).fg3);
-    });
+    // FT-122 (pivot de FT-098 AC-3) : le cadre de carte répartie est
+    // remplacé par l'éventail ; sa légende (« 2 × 2ED 162 · 2 × STA 42 »)
+    // est couverte par copies_view_test (AC-8).
 
     testWidgets('AC-4 - Pied : Copier, Retour, Forger en 40 ; copie', (
       tester,

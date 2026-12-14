@@ -34,8 +34,6 @@ abstract final class ForgeKeys {
   static const printingsNote = Key('forge.printings.note');
   static const zoomColumn = Key('forge.zoom.column');
   static Key cardQty(CardKey key) => Key('forge.card.${key.value}.qty');
-  static Key cardGroupOutline(String groupId) =>
-      Key('forge.cardGroup.$groupId.outline');
   static Key printingImage(CardKey key) =>
       Key('forge.printing.${key.value}.image');
   static const doneWarningsBar = Key('forge.done.warningsBar');
@@ -105,7 +103,6 @@ abstract final class ForgeKeys {
       '${front.value}.${back?.value ?? 'solo'}';
 
   // FT-065 — répartition des exemplaires
-  static Key cardGroup(String groupId) => Key('forge.cardGroup.$groupId');
   static const applyMinus = Key('forge.apply.minus');
   static const applyPlus = Key('forge.apply.plus');
   static const regroupButton = Key('forge.regroup');
@@ -120,6 +117,8 @@ abstract final class ForgeKeys {
   static Key copyModified(String groupId) =>
       Key('forge.copies.$groupId.modified');
   static Key copyFlash(String groupId) => Key('forge.copies.$groupId.flash');
+  static Key copyDrop(String groupId, int index) =>
+      Key('forge.copies.$groupId.$index.drop');
   static const copyPrev = Key('forge.copies.prev');
   static const copyNext = Key('forge.copies.next');
   static const applyAll = Key('forge.copies.applyAll');

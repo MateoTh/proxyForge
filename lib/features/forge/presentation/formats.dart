@@ -755,7 +755,8 @@ String undoMessage(PreviewUndo undo) => switch (undo.kind) {
   PreviewUndoKind.designApplied =>
     '${undo.name} appliquée à ${_copies(undo.qty)}',
   PreviewUndoKind.languageApplied => languageAppliedMessage(undo),
-  PreviewUndoKind.appliedToAll => '',
+  PreviewUndoKind.appliedToAll =>
+    '${undo.code} appliquée aux ${undo.qty} exemplaires de ${undo.name}',
 };
 
 /// Note sous la bande de la feuille mobile, quand n < N.
@@ -1203,6 +1204,25 @@ String sheetLegend(
 // FT-098 : Aperçu desktop recomposé (maquette page 3).
 
 /// Légende d'une carte répartie (P2) : « 2 × 2ED 162 · 2 × STA 42 ».
+/// FT-122 : légende d'un éventail dont tous les exemplaires portent le même
+/// art (« 11 exemplaires · OTJ 272 »).
+String copiesLegend(int total, String code) => '$total exemplaires · $code';
+
+/// FT-122 : libellé accessible d'une tranche de l'éventail.
+String copyTileLabel(String name, int index) =>
+    '$name, exemplaire ${index + 1}';
+
+/// FT-122 : en-tête du panneau (le numéro est en gras).
+const String copyNavPrefix = 'Exemplaire ';
+String copyNavSuffix(int total) => ' sur $total';
+const String copyPrevLabel = 'Exemplaire précédent';
+const String copyNextLabel = 'Exemplaire suivant';
+
+/// FT-122 : « Appliquer aux 11 exemplaires » et « Aux 11 ».
+String applyAllLabel(int total) => 'Appliquer aux $total exemplaires';
+String applyAllShort(int total) => 'Aux $total';
+const String applyAllSemantics = 'Appliquer à tous les exemplaires';
+
 String splitCodesLegend(List<({int qty, String code})> groups) =>
     groups.map((g) => '${g.qty} × ${g.code}').join(' · ');
 

@@ -1,11 +1,14 @@
 import 'package:bloc_test/bloc_test.dart';
+import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:proxyforge/features/forge/domain/design_library.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
+import 'package:proxyforge/features/forge/domain/models/design.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/printing.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
@@ -13,6 +16,7 @@ import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
 import 'package:proxyforge/features/forge/presentation/forge_keys.dart';
 import 'package:proxyforge/features/forge/presentation/forge_page.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_theme.dart';
+import 'package:proxyforge/features/forge/presentation/widgets/card_fan.dart';
 
 import '../../../support/forge_fakes.dart';
 import '../../../support/web_home_support.dart';
@@ -137,7 +141,10 @@ Future<_MockCubit> _pump(
 }
 
 void main() {
-  setUpAll(() => registerFallbackValue(_FakeVariant()));
+  setUpAll(() {
+    registerFallbackValue(_FakeVariant());
+    registerFallbackValue(const CopyRef('x', 0));
+  });
 
   group('FT-122 AC-8 — l’éventail', () {
     testWidgets('Eleven copies: one tile each, 30 px apart, ×11, legend', (
@@ -156,7 +163,7 @@ void main() {
       expect(find.text('Plains'), findsOneWidget, reason: 'nom une fois');
       expect(find.text('11 exemplaires · OTJ 272'), findsOneWidget);
       expect(find.byKey(ForgeKeys.copyModified('OP')), findsNothing);
-      expect(find.byKey(ForgeKeys.cardGroupOutline('OP')), findsNothing);
+      expect(find.byType(CardFan), findsOneWidget, reason: 'plus de cadre');
       expect(
         find.byKey(ForgeKeys.copyTile('c21-263', 0)),
         findsNothing,
@@ -172,9 +179,9 @@ void main() {
       final fan = tester.getSize(find.byKey(ForgeKeys.copyFan('OP')));
       final tile = tester.getSize(find.byKey(ForgeKeys.copyTile('OP', 0)));
       expect(fan.width, closeTo(tile.width + 300, 1));
-      final sol = tester.getTopLeft(find.text('Sol Ring'));
+      final sol = tester.getTopLeft(find.byKey(const ValueKey('tile-c21-263')));
       final fanLeft = tester.getTopLeft(find.byKey(ForgeKeys.copyFan('OP')));
-      expect(sol.dy, lessThan(fanLeft.dy + fan.height), reason: 'même rangée');
+      expect(sol.dy, closeTo(fanLeft.dy, 1), reason: 'même rangée');
       expect(sol.dx - fanLeft.dx, closeTo(3 * (tile.width + 12), 2));
     });
 
@@ -237,6 +244,88 @@ void main() {
       expect(find.byKey(ForgeKeys.copyFlip('OV', 1)), findsOneWidget);
       await tester.tap(find.byKey(ForgeKeys.copyFlip('OV', 0)));
       verify(() => cubit.toggleCopyFace(const CopyRef('OV', 0))).called(1);
+    });
+  });
+
+  group('FT-122 AC-8 — états conservés dans l’éventail', () {
+    final alter = Design(
+      id: 'a1',
+      name: 'Bolt alter',
+      identity: 'OB',
+      cardName: 'Lightning Bolt',
+      createdAt: DateTime.utc(2026, 11, 1),
+      frontPath: '/designs/a1-front.png',
+      size: const ImageSize(644, 900),
+    );
+    PreviewCard bolt({int qty = 3, Design? design, String? missing}) {
+      final c = _card('2ed-162', 'Lightning Bolt', qty: qty, oracle: 'OB');
+      final withDesign = design == null ? c : c.withDesign(design);
+      return missing == null
+          ? withDesign
+          : PreviewCard(
+              key: c.key,
+              originalKey: c.originalKey,
+              name: c.name,
+              set: c.set,
+              number: c.number,
+              qty: qty,
+              dfc: false,
+              thumbnailUrl: c.thumbnailUrl,
+              identity: 'OB',
+              missingDesign: missing,
+            );
+    }
+
+    testWidgets('H3 : un exemplaire en design perso, légende et Perso', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        _state(
+          _preview([bolt(), bolt(qty: 1, design: alter)])
+              .copyWith(designs: DesignLibrary([alter])),
+        ),
+      );
+      expect(find.text('3 × 2ED 162 · 1 × Bolt alter'), findsOneWidget);
+      expect(find.text('Perso'), findsOneWidget);
+    });
+
+    testWidgets('FT-099 : une image manquante garde sa puce', (tester) async {
+      await _pump(
+        tester,
+        _state(_preview([bolt(qty: 4, missing: 'Bolt alter')])),
+      );
+      expect(find.text('Image manquante'), findsOneWidget);
+      expect(find.byKey(ForgeKeys.copyTile('OB', 3)), findsOneWidget);
+    });
+
+    testWidgets('FT-077 : indicateur des designs ; dépôt sur une tranche', (
+      tester,
+    ) async {
+      final cubit = await _pump(
+        tester,
+        _state(
+          _preview([bolt(qty: 4)]).copyWith(designs: DesignLibrary([alter])),
+        ),
+      );
+      expect(
+        find.byKey(ForgeKeys.designCount(const CardKey('2ed-162'))),
+        findsOneWidget,
+      );
+      when(() => cubit.dropDesignOnCopy(any(), any())).thenAnswer((_) async {});
+      tester
+          .widget<DropTarget>(find.byKey(ForgeKeys.copyDrop('OB', 2)))
+          .onDragDone!(
+        DropDoneDetails(
+          files: [DropItemFile('/u/bolt-alter.png')],
+          localPosition: Offset.zero,
+          globalPosition: Offset.zero,
+        ),
+      );
+      verify(
+        () =>
+            cubit.dropDesignOnCopy(const CopyRef('OB', 2), '/u/bolt-alter.png'),
+      ).called(1);
     });
   });
 
@@ -505,11 +594,17 @@ void main() {
         size: const Size(800, 600),
         stream: Stream.value(opened),
       );
+      final before = tester.getRect(find.byKey(ForgeKeys.copyFan('OP')));
       await tester.pumpAndSettle();
       final panel = tester.getTopLeft(find.byKey(ForgeKeys.printingsPanel));
+      final bar = tester.getRect(find.byKey(ForgeKeys.previewBar));
       final fan = tester.getRect(find.byKey(ForgeKeys.copyFan('OP')));
-      expect(fan.bottom, lessThanOrEqualTo(panel.dy));
-      expect(fan.top - 10, greaterThanOrEqualTo(0));
+      expect(before.top, greaterThan(panel.dy), reason: 'caché au départ');
+      // Le haut de l'éventail (exemplaire soulevé compris) en haut de la
+      // zone visible : le panneau n'en cache que le bas (limite de la
+      // maquette à 800 × 600).
+      expect(fan.top - 10, greaterThanOrEqualTo(bar.bottom));
+      expect(fan.top + 40, lessThan(panel.dy));
     });
   });
 }

@@ -39,7 +39,48 @@ class PrintingsPanel extends StatelessWidget {
     this.onLanguage,
     this.onRetryLanguages,
     this.onZoomPrinting,
+    this.onStepCopy,
+    this.onApplyAll,
+    this.onApplyVariantToAll,
   });
+
+  /// FT-122 : « ‹ Exemplaire k sur N › » ; `null` : pas de navigation.
+  final ValueChanged<int>? onStepCopy;
+
+  /// FT-122 : « Appliquer aux N exemplaires ».
+  final VoidCallback? onApplyAll;
+
+  /// FT-122 : « Aux N » au survol d'une impression.
+  final ValueChanged<ArtworkVariant>? onApplyVariantToAll;
+
+  /// FT-122 : le panneau est ouvert sur un exemplaire d'une carte à
+  /// plusieurs exemplaires (plus de compteur ni de « Tout regrouper »).
+  bool get _copyMode => onStepCopy != null && _copies > 1;
+
+  int get _copies {
+    final ref = preview.openCopyRef;
+    return ref == null ? 0 : preview.slotsOf(ref.groupId).length;
+  }
+
+  /// Largeur de la navigation « ‹ Exemplaire 3 sur 11 › ».
+  static double _copyNavWidth(BuildContext context, int index, int total) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: '$copyNavPrefix${index + 1}${copyNavSuffix(total)}',
+        style: ForgeText.ui(
+          ForgeSize.body,
+          color: ForgeColors.of(context).fg1,
+          weight: FontWeight.w700,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final width = painter.width;
+    painter.dispose();
+    return width + 2 * 28 + 4;
+  }
 
   /// FT-084 : loupe d'une impression (n'applique pas).
   final ValueChanged<CardKey>? onZoomPrinting;
@@ -180,7 +221,14 @@ class PrintingsPanel extends StatelessWidget {
                       // côté du compteur et d'un nom lisible, compact sinon.
                       final language =
                           onLanguage != null && preview.openLanguage != null;
-                      final counter = _counted && card!.qty > 1
+                      final copyNav = _copyMode
+                          ? _copyNavWidth(
+                              context,
+                              preview.openCopyRef!.index,
+                              _copies,
+                            )
+                          : 0.0;
+                      final counter = _counted && !_copyMode && card!.qty > 1
                           ? _ApplyCounter.widthOf(
                               context,
                               preview.applyTo,
@@ -195,12 +243,13 @@ class PrintingsPanel extends StatelessWidget {
                       final children =
                           1 +
                           (printed ? 1 : 0) +
-                          (_splittable && split ? 1 : 0) +
+                          (_splittable && split && !_copyMode ? 1 : 0) +
                           (counter > 0 ? 1 : 0) +
+                          (copyNav > 0 ? 1 : 0) +
                           1;
                       // + 4 : marge des largeurs mesurées (arrondis, filets
                       // du sélecteur et du compteur).
-                      final fixed = counter + 12 * (children - 1) + 4;
+                      final fixed = counter + copyNav + 12 * (children - 1) + 4;
                       final compact =
                           language &&
                           LanguageSelector.fullWidth(context, preview) +
@@ -244,7 +293,16 @@ class PrintingsPanel extends StatelessWidget {
                                 ),
                               ),
                             ),
-                          if (_splittable && split)
+                          if (_copyMode)
+                            Flexible(
+                              flex: 2,
+                              child: _CopyNav(
+                                index: preview.openCopyRef!.index,
+                                total: _copies,
+                                onStep: onStepCopy!,
+                              ),
+                            ),
+                          if (_splittable && split && !_copyMode)
                             Flexible(
                               child: Text(
                                 groupHeader(card!.code),
@@ -258,7 +316,7 @@ class PrintingsPanel extends StatelessWidget {
                             ),
                           // FT-098 : plus de « 1 exemplaire » ni de
                           // séparateurs.
-                          if (_counted && card!.qty > 1)
+                          if (_counted && !_copyMode && card!.qty > 1)
                             _ApplyCounter(
                               value: preview.applyTo,
                               total: card.qty,
@@ -297,7 +355,17 @@ class PrintingsPanel extends StatelessWidget {
                       ),
                     ],
                   ),
-                if (_splittable && split)
+                // FT-122 : « Appliquer aux N exemplaires », grisé quand
+                // tous portent déjà l'art.
+                if (_copyMode)
+                  ForgeSecondaryButton(
+                    key: ForgeKeys.applyAll,
+                    label: applyAllLabel(_copies),
+                    onPressed: preview.allCopiesSame(card!.groupId)
+                        ? null
+                        : onApplyAll,
+                  ),
+                if (_splittable && split && !_copyMode)
                   Tooltip(
                     message: regroupTooltip(total, card!.code),
                     decoration: BoxDecoration(color: c.tip),
@@ -313,8 +381,10 @@ class PrintingsPanel extends StatelessWidget {
                       onPressed: onRegroup,
                     ),
                   ),
-                // FT-077 : la place va à « Revenir à Scryfall ».
-                if (card?.design == null)
+                // FT-077 : la place va à « Revenir à Scryfall ». FT-122 : la
+                // maquette met le compte dans la ligne de filtres (FT-124),
+                // pas dans l'en-tête d'un exemplaire.
+                if (card?.design == null && !_copyMode)
                   // FT-099 : la méta « 2 designs · 4 impressions » s'ellipse
                   // au-delà de 240 plutôt que de pousser le compteur.
                   ConstrainedBox(
@@ -474,7 +544,7 @@ class PrintingsPanel extends StatelessWidget {
                 thumbnailImage: thumbnailImage,
                 selected: card?.design?.id == d.id,
                 carried: carried[CardKey('perso-${d.id}')],
-                tooltip: card?.design?.id == d.id
+                tooltip: card?.design?.id == d.id || _copyMode
                     ? null
                     : applyTooltip(preview.applyTo, total: card!.qty),
                 onTap: () => onSelectDesign?.call(d),
@@ -491,9 +561,10 @@ class PrintingsPanel extends StatelessWidget {
               ),
             ),
         ];
-        final tip = _counted && card != null && card.qty > 1
+        final tip = _counted && !_copyMode && card != null && card.qty > 1
             ? applyTooltip(preview.applyTo, total: card.qty)
             : null;
+        final allSame = card != null && preview.allCopiesSame(card.groupId);
         return HorizontalStrip(
           padding: _stripPadding,
           itemCount: lead.length + ordered.length,
@@ -529,6 +600,17 @@ class PrintingsPanel extends StatelessWidget {
                   language: language,
                 ),
                 onTap: () => onSelect(v),
+                // FT-122 : « Aux N » au survol, sauf sur l'art que tous
+                // portent déjà.
+                applyAllLabel:
+                    _copyMode &&
+                        onApplyVariantToAll != null &&
+                        !(allSame && v.key == current)
+                    ? applyAllShort(_copies)
+                    : null,
+                onApplyAll: onApplyVariantToAll == null
+                    ? null
+                    : () => onApplyVariantToAll!(v),
                 onZoom: onZoomPrinting == null
                     ? null
                     : () => onZoomPrinting!(v.key),
@@ -537,6 +619,68 @@ class PrintingsPanel extends StatelessWidget {
           },
         );
     }
+  }
+}
+
+/// « ‹ Exemplaire 3 sur 11 › » (FT-122, maquette B, K) : deux boutons de
+/// 28, le numéro en gras.
+class _CopyNav extends StatelessWidget {
+  const _CopyNav({
+    required this.index,
+    required this.total,
+    required this.onStep,
+  });
+
+  final int index;
+  final int total;
+  final ValueChanged<int> onStep;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ForgeColors.of(context);
+    Widget arrow(Key key, IconData icon, String label, int delta) =>
+        SizedBox.square(
+          dimension: 28,
+          child: Semantics(
+            button: true,
+            label: label,
+            excludeSemantics: true,
+            child: IconButton(
+              key: key,
+              padding: EdgeInsets.zero,
+              style: IconButton.styleFrom(
+                shape: const RoundedRectangleBorder(),
+              ),
+              icon: Icon(icon, size: 16, color: c.fg1),
+              onPressed: () => onStep(delta),
+            ),
+          ),
+        );
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 2,
+      children: [
+        arrow(ForgeKeys.copyPrev, ForgeIcons.chevLeft, copyPrevLabel, -1),
+        Flexible(
+          child: Text.rich(
+            TextSpan(
+              text: copyNavPrefix,
+              children: [
+                TextSpan(
+                  text: '${index + 1}',
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                TextSpan(text: copyNavSuffix(total)),
+              ],
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: ForgeText.ui(ForgeSize.body, color: c.fg1),
+          ),
+        ),
+        arrow(ForgeKeys.copyNext, ForgeIcons.chevRight, copyNextLabel, 1),
+      ],
+    );
   }
 }
 

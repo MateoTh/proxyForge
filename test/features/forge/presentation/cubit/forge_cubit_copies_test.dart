@@ -326,7 +326,9 @@ void main() {
       },
       verify: (c) {
         expect(places(c, 'OB'), times('2X2 117', 4));
-        expect(c.state.input.text, '4 Lightning Bolt (2X2) 117');
+        // Fin de ligne du gabarit gardée par rewriteCardLines (comme FT-080,
+        // « Two groups of the same print and language merge »).
+        expect(c.state.input.text, '4 Lightning Bolt (2X2) 117\n');
       },
     );
   });

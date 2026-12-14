@@ -651,9 +651,11 @@ void main() {
 
     testWidgets('the tile shows the face kept in the state', (tester) async {
       final asked = <Uri>[];
+      // FT-122 : tuile simple ; le verso d'un exemplaire d'éventail :
+      // copies_view_test.
       await _pump(
         tester,
-        _state(flipped: {_tolvada.key}),
+        _state(cards: [_kambal, _tolvada.withQty(1)], flipped: {_tolvada.key}),
         images: (url) {
           asked.add(url);
           return fakeThumbnail(url);
@@ -664,7 +666,10 @@ void main() {
     });
 
     testWidgets('the ⧉ badge asks the Cubit to flip', (tester) async {
-      final cubit = await _pump(tester, _state());
+      final cubit = await _pump(
+        tester,
+        _state(cards: [_kambal, _tolvada.withQty(1)]),
+      );
       await tester.tap(find.byKey(ForgeKeys.cardFlip(_tolvada.key)));
       await tester.pump();
       verify(() => cubit.toggleFace(_tolvada.key)).called(1);

@@ -127,6 +127,7 @@ Future<_MockCubit> _pump(
   final cubit = _MockCubit();
   whenListen(cubit, const Stream<ForgeState>.empty(), initialState: state);
   when(() => cubit.openCard(any())).thenAnswer((_) async {});
+  when(() => cubit.openFirstCopy(any())).thenAnswer((_) async {});
   when(() => cubit.pickDesignImage(fromFiles: any(named: 'fromFiles')))
       .thenAnswer((_) async {});
   await tester.pumpWidget(
@@ -293,7 +294,8 @@ void main() {
         _state(
           (p) => p.copyWith(designs: _library),
           cards: [
-            _card('2ed-162', 'Lightning Bolt', qty: 4).withDesign(_alter),
+            // FT-122 : tuile simple ; l'éventail : copies_view_test.
+            _card('2ed-162', 'Lightning Bolt').withDesign(_alter),
           ],
         ),
       );
@@ -314,7 +316,8 @@ void main() {
         _state(
           (p) => p,
           cards: [
-            _card('2ed-162', 'Lightning Bolt', qty: 4, missing: 'Bolt alter'),
+            // FT-122 : tuile simple ; l'éventail : copies_view_test.
+            _card('2ed-162', 'Lightning Bolt', missing: 'Bolt alter'),
           ],
         ),
       );
@@ -347,7 +350,8 @@ void main() {
 
       await tester.tap(find.byKey(ForgeKeys.missingDesignImport));
       await tester.pump();
-      verify(() => cubit.openCard(const CardKey('2ed-162'))).called(1);
+      // FT-122 : desktop, le premier exemplaire qui porte l'image.
+      verify(() => cubit.openFirstCopy(const CardKey('2ed-162'))).called(1);
       verify(() => cubit.pickDesignImage()).called(1);
     });
 

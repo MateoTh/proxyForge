@@ -27,6 +27,10 @@ const _listA = {
   'lib/features/forge/presentation/mobile/screens/mobile_home_screen.dart',
   // FT-114 : la fin du titre (`prt`) et la pastille de chaque jeu (son `pr`).
   'lib/features/forge/presentation/widgets/game_title.dart',
+  // FT-122 (maquette refs/choix-des-arts, K) : le contour de l'exemplaire
+  // ouvert et de « Appliquer aux N » (`pr`), le bouton « Aux N » (`pr`).
+  'lib/features/forge/presentation/widgets/card_fan.dart',
+  'lib/features/forge/presentation/widgets/printing_tile.dart',
 };
 
 /// Liste B : couleurs littérales autorisées (supports physiques, voile noir

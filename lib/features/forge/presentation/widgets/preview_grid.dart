@@ -1,17 +1,20 @@
 import 'package:flutter/material.dart';
 
+import 'dart:math' as math;
+
+import '../../domain/copy_slots.dart';
 import '../../domain/models/deck_entry.dart';
 import '../cubit/forge_state.dart';
-import 'card_group_frame.dart';
+import '../formats.dart';
+import 'card_fan.dart';
 import 'card_tile.dart';
 import 'skeleton.dart';
 import 'card_format_scope.dart';
 
-/// Grille `auto-fill minmax(136, 1fr)`, `gap 14 × 12`. FT-065 : une carte
-/// répartie occupe autant de cases que de groupes, dans un cadre qui ne se
-/// coupe jamais entre deux rangées — il passe à la suivante s'il manque de
-/// place, et remplit une rangée entière (tuiles rétrécies) s'il a plus de
-/// groupes que de colonnes.
+/// Grille `auto-fill minmax(136, 1fr)`, `gap 14 × 12`. FT-122 : une carte
+/// en plusieurs exemplaires est un éventail (décalage 30) qui occupe les
+/// cases qu'il couvre ; trop large, il se resserre sur la rangée (jamais
+/// sous 12 px par tranche), puis passe à la ligne en segments.
 class PreviewGrid extends StatelessWidget {
   const PreviewGrid({
     super.key,
@@ -22,7 +25,31 @@ class PreviewGrid extends StatelessWidget {
     this.frameBadges = false,
     this.onDropImage,
     this.zoom,
+    this.onOpenCopy,
+    this.onFlipCopy,
+    this.onDropCopy,
+    this.revealLimit,
   });
+
+  /// FT-122 : ordonnée (globale) du haut du panneau ; l'éventail ouvert
+  /// défile au-dessus.
+  final double Function()? revealLimit;
+
+  /// FT-122 : clic sur un exemplaire de l'éventail.
+  final void Function(String groupId, int index)? onOpenCopy;
+
+  /// FT-122 : badge ⧉ d'un exemplaire.
+  final ValueChanged<CopyRef>? onFlipCopy;
+
+  /// FT-122 : image déposée sur un exemplaire (desktop).
+  final void Function(CopyRef ref, String path)? onDropCopy;
+
+  /// Décalage des tranches d'un éventail, et décalage minimal (FT-122).
+  static const double fanStep = 30;
+  static const double fanMinStep = 12;
+
+  /// Haut de la grille : l'exemplaire ouvert de la 1ʳᵉ rangée est soulevé.
+  static const double topPadding = 2 + CardFan.lift;
 
   /// FT-084 : face affichée et loupe.
   final TileZoomHooks? zoom;
@@ -97,8 +124,112 @@ class PreviewGrid extends StatelessWidget {
             );
           }
         } else {
+          final rowWidth = span(columns);
+          int cellsFor(double w) {
+            var k = 1;
+            while (k < columns && span(k) < w - 0.5) {
+              k++;
+            }
+            return k;
+          }
+
+          double fanWidth(int m, double step) => tileWidth + step * (m - 1);
+
           for (final item in items(preview.cards)) {
             final card = item.first;
+            final slots = preview.slotsOf(card.groupId);
+            if (slots.isNotEmpty) {
+              final groupId = card.groupId;
+              final copies = [
+                for (final a in slots) preview.groupForArt(groupId, a)!,
+              ];
+              final n = copies.length;
+              // (début, nombre, décalage, cases) de chaque segment.
+              final segments = <(int, int, double, int)>[];
+              if (fanWidth(n, fanStep) <= rowWidth + 0.5) {
+                segments.add((0, n, fanStep, cellsFor(fanWidth(n, fanStep))));
+              } else if ((rowWidth - tileWidth) / (n - 1) >= fanMinStep) {
+                segments.add((0, n, (rowWidth - tileWidth) / (n - 1), columns));
+              } else {
+                final per = math.max(
+                  2,
+                  ((rowWidth - tileWidth) / fanMinStep).floor() + 1,
+                );
+                for (var start = 0; start < n; start += per) {
+                  final count = math.min(per, n - start);
+                  if (count == 1) {
+                    segments.add((start, 1, fanStep, 1));
+                  } else if (fanWidth(count, fanStep) <= rowWidth + 0.5) {
+                    final w = fanWidth(count, fanStep);
+                    segments.add((start, count, fanStep, cellsFor(w)));
+                  } else {
+                    final step = (rowWidth - tileWidth) / (count - 1);
+                    segments.add((start, count, step, columns));
+                  }
+                }
+              }
+              final lines = CopySlots.lines(slots);
+              final legend = lines.length == 1
+                  ? copiesLegend(n, _artCode(copies.first))
+                  : splitCodesLegend([
+                      for (final l in lines)
+                        (
+                          qty: l.qty,
+                          code: _artCode(preview.groupForArt(groupId, l.art)!),
+                        ),
+                    ]);
+              final ref = preview.openCopyRef;
+              final undo = preview.undo;
+              final flash =
+                  undo != null &&
+                      undo.kind == PreviewUndoKind.appliedToAll &&
+                      ref?.groupId == groupId
+                  ? undo
+                  : null;
+              for (final (start, count, step, cells) in segments) {
+                final last = start + count == n;
+                place(
+                  cells,
+                  CardFan(
+                    key: ValueKey('fan-$groupId-$start'),
+                    groupId: groupId,
+                    name: card.name,
+                    copies: copies.sublist(start, start + count),
+                    start: start,
+                    total: n,
+                    tileWidth: tileWidth,
+                    offset: step,
+                    thumbnailImage: thumbnailImage,
+                    legend: legend,
+                    openIndex: ref?.groupId == groupId ? ref!.index : null,
+                    modified: preview.cardModified(groupId),
+                    badge: start == 0,
+                    caption: last,
+                    flashToken: flash,
+                    isFlipped: (i) =>
+                        preview.isCopyFlipped(CopyRef(groupId, i)),
+                    onOpen: card.identity == null || onOpenCopy == null
+                        ? null
+                        : (i) => onOpenCopy!(groupId, i),
+                    onFlip: onFlipCopy == null
+                        ? null
+                        : (i) => onFlipCopy!(CopyRef(groupId, i)),
+                    onZoom:
+                        !last ||
+                            zoom == null ||
+                            !TileZoomHooks.zoomable(copies.last)
+                        ? null
+                        : () => zoom!.onZoom(copies.last.key),
+                    revealLimit: revealLimit,
+                    designCount: preview.designCount(copies.first),
+                    onDropImage: onDropCopy == null || card.identity == null
+                        ? null
+                        : (i, path) => onDropCopy!(CopyRef(groupId, i), path),
+                  ),
+                );
+              }
+              continue;
+            }
             place(
               item.length,
               item.length == 1
@@ -124,23 +255,12 @@ class PreviewGrid extends StatelessWidget {
                           ? null
                           : () => zoom!.onZoom(card.key),
                     )
-                  : CardGroupFrame(
-                      groups: item,
-                      thumbnailImage: thumbnailImage,
-                      open: preview.open,
-                      onOpen: onOpen,
-                      gap: columnGap,
-                      frameBadges: frameBadges,
-                      designCount: preview.designCount,
-                      onDropImage: onDropImage,
-                      preferredLanguage: preview.preferredLanguage,
-                      zoom: zoom,
-                    ),
+                  : const SizedBox.shrink(),
             );
           }
         }
         return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+          padding: const EdgeInsets.fromLTRB(6, topPadding, 6, 2),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: rowGap,
@@ -162,4 +282,12 @@ class PreviewGrid extends StatelessWidget {
     );
     return embedded ? grid : SingleChildScrollView(child: grid);
   }
+}
+
+/// Code d'un art dans la légende : le design, ou l'impression et la langue
+/// choisie (FT-122).
+String _artCode(PreviewCard card) {
+  if (card.design case final d?) return d.name;
+  final lang = card.explicitLang;
+  return lang == null ? card.code : '${card.code} ${lang.tag}';
 }
