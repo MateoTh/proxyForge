@@ -625,7 +625,7 @@ l'accessibilité dès la première image), `FadingArt` (MA1), `TileHover`
   transition CSS de la page 16. Laissé tel quel ; un fondu dans un autre
   espace de couleur serait un écart à la maquette.
 
-**Écarts MA13 à valider par Matéo** (rien n'est tranché à sa place) :
+**Écarts MA13 — décision de Matéo du 2026-12-14** (« Oui, fais ça ») : **E2 en fondu** (fait : `PhaseFade`, traits du fond effacés en 200 ms avec l'écran qui sort, apparus de 100 à 300 ms avec l'écran qui entre, 100 ms en réduit) ; **E1, E3, E4, E5 gardés tels quels**.
 
 | # | Écart | Fait aujourd'hui | Variante |
 |---|-------|------------------|----------|
@@ -695,6 +695,7 @@ survoler, « Appliquer aux 4 », exemplaire suivant, replier
 | 2026-12-14 | L1 | **en attente de l'essai réel** : AC-5 à AC-9 verts (48 tests d'animation, chaque « moins de mouvement » sous les deux drapeaux) ; AC-10 vert en test pour MA1, MA2, MA3, à confirmer à la main | essai réel desktop, web et téléphone par Matéo ; mesure de fluidité : téléphone de mesure inconnu | 93fbd55 |
 | 2026-12-14 | L2 | **en attente de l'essai réel** : AC-11 à AC-15 verts (tests d'animation de MA5 à MA9, chaque « moins de mouvement » sous les deux drapeaux) ; filet de MA8 à 0 px de haut vu sur les vidéos, corrigé (231a16b) et désormais mesuré par le test | essai réel desktop, web et téléphone par Matéo ; mesure de fluidité : téléphone inconnu | 231a16b |
 | 2026-12-14 | L3 | **en attente de Matéo** : AC-16 à AC-19 verts en test ; écarts E1 à E5 de MA13 à trancher (E2 recommandé : fondu des traits) ; MA12 réduit corrigé après les vidéos (e6deeb8) | décision E1–E5 ; essai réel desktop, web, téléphone ; Windows non compilé ; fluidité non mesurée | e6deeb8 |
+| 2026-12-14 | L3 | **en attente de l'essai réel** : écarts tranchés par Matéo (E2 fait, E1, E3–E5 gardés) ; suite +2955, analyze 0 erreur 0 avertissement | essai réel desktop, web, téléphone ; Windows non compilé ; fluidité non mesurée | (ce commit) |
 
 Preuves L0 (2026-12-14, `68b1553`) :
 

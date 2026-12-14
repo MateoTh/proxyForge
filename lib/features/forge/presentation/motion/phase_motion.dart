@@ -237,3 +237,100 @@ class PhaseSlide extends StatelessWidget {
     );
   }
 }
+
+/// FT-128, E2 (décision de Matéo) : ce qui apparaît ou disparaît avec une
+/// phase sans glisser (les traits du fond de la page) suit le rythme de
+/// MA13 — il s'efface en 200 ms avec l'écran qui sort, apparaît de 100 à
+/// 300 ms avec l'écran qui entre ; fondu de 100 ms en moins de mouvement.
+/// Premier affichage : tel quel.
+class PhaseFade extends StatefulWidget {
+  const PhaseFade({super.key, required this.shown, required this.child});
+
+  final bool shown;
+  final Widget child;
+
+  static const Key fadeKey = Key('forge.phase.strokes.fade');
+
+  @override
+  State<PhaseFade> createState() => _PhaseFadeState();
+}
+
+class _PhaseFadeState extends State<PhaseFade>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = ForgeMotion.controller(
+    vsync: this,
+    duration: ForgeMotion.stepOut,
+    value: widget.shown ? 1 : 0,
+  );
+  late Animation<double> _opacity = _curve(Duration.zero, ForgeMotion.stepOut);
+
+  /// Encore dessiné (montré, ou en train de s'effacer).
+  late bool _present = widget.shown;
+
+  Animation<double> _curve(Duration delay, Duration length) {
+    final total = delay + length;
+    return CurvedAnimation(
+      parent: _controller,
+      curve: Interval(
+        delay.inMicroseconds / total.inMicroseconds,
+        1,
+        curve: ForgeMotion.curve,
+      ),
+      reverseCurve: ForgeMotion.curve.flipped,
+    );
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    // Effacé (valeur 0, sans attendre l'image d'après) : hors de l'arbre.
+    _controller.addListener(() {
+      if (_controller.value == 0 && !widget.shown && _present) {
+        setState(() => _present = false);
+      }
+    });
+  }
+
+  @override
+  void didUpdateWidget(PhaseFade old) {
+    super.didUpdateWidget(old);
+    if (old.shown == widget.shown) return;
+    final reduced = ForgeMotion.reducedOf(context);
+    if (widget.shown) {
+      _present = true;
+      if (reduced) {
+        _controller.duration = ForgeMotion.reduced;
+        _opacity = _curve(Duration.zero, ForgeMotion.reduced);
+      } else {
+        _controller.duration = ForgeMotion.stepInDelay + ForgeMotion.stepIn;
+        _opacity = _curve(ForgeMotion.stepInDelay, ForgeMotion.stepIn);
+      }
+      _controller.forward(from: 0);
+      return;
+    }
+    final length = reduced ? ForgeMotion.reduced : ForgeMotion.stepOut;
+    _controller.reverseDuration = length;
+    _opacity = _curve(Duration.zero, length);
+    _controller.reverse(from: 1);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_present) return const SizedBox.shrink();
+    return AnimatedBuilder(
+      animation: _opacity,
+      builder: (context, child) => Opacity(
+        key: PhaseFade.fadeKey,
+        opacity: _opacity.value.clamp(0.0, 1.0),
+        child: child,
+      ),
+      child: widget.child,
+    );
+  }
+}

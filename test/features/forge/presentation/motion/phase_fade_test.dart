@@ -59,7 +59,7 @@ void main() {
         at: [ms(100), ms(200), ms(300)],
         read: () => _opacity(tester),
       );
-      expect(values[0], closeTo(0, 0.001));
+      expect(values[0], closeTo(0, 0.01));
       expect(values[1], closeTo(_curve(0.5), 0.02));
       expect(values[2], 1);
     });

@@ -308,23 +308,24 @@ class _ForgePageState extends State<ForgePage> {
               body: Stack(
                 children: [
                   // FT-105 : signature de l'accueil web, sous la barre.
-                  if (_webStrokes(state))
-                    // FT-111 : la zone suit la composition, les barres sa
-                    // largeur.
-                    Positioned(
-                      left:
-                          660 +
-                          WebHomeView.offsetFor(
-                            MediaQuery.sizeOf(context).width,
-                          ),
-                      top: 0,
-                      right: 0,
-                      bottom: 0,
+                  // FT-111 : la zone suit la composition, les barres sa
+                  // largeur. FT-128 (E2) : ils s'effacent et apparaissent au
+                  // rythme du changement d'étape (MA13).
+                  Positioned(
+                    left:
+                        660 +
+                        WebHomeView.offsetFor(MediaQuery.sizeOf(context).width),
+                    top: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: PhaseFade(
+                      shown: _webStrokes(state),
                       child: const WebStrokes(
                         bars: WebStrokes.wide,
                         reference: WebStrokes.wideReference,
                       ),
                     ),
+                  ),
                   // FT-128 (MA13) : clé stable — les traits qui apparaissent ou
                   // disparaissent avec l'Aperçu ne doivent pas reconstruire la page
                   // (l'écran sortant serait perdu).
