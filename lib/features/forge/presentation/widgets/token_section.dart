@@ -1132,8 +1132,9 @@ class _TokenFan extends StatelessWidget {
             ],
           ),
         ),
+        // La légende prend toute la largeur des cases de l'éventail.
         SizedBox(
-          width: width,
+          width: double.infinity,
           height: TokenSection.captionHeight - 6,
           child: Stack(
             clipBehavior: Clip.none,

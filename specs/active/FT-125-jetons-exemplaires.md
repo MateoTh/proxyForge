@@ -1,7 +1,7 @@
 ---
 id: FT-125
 title: "Aperçu : les jetons dans la logique des exemplaires — éventail en simple face, panneau en catégories avec filtres, « Appliquer aux N exemplaires » ; retrait du compteur « Appliquer à n sur N » des jetons"
-status: approved
+status: in_progress
 priority: high
 assigned_to: "Matéo"
 assigned_agent: "claude"
@@ -12,7 +12,7 @@ updated: 2026-12-14
 started: 2026-12-14
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P3
+phase: P6
 ---
 
 # FT-125 : Les jetons, exemplaire par exemplaire
@@ -140,34 +140,34 @@ Aucun texte nouveau : textes de FT-122 à FT-124 (« Exemplaire 2 sur 3 »,
 
 ## Critères d'acceptation
 
-- [ ] AC-1 État : un jeton en 3 exemplaires a 3 places ; `appliedArts`,
+- [x] AC-1 État : un jeton en 3 exemplaires a 3 places ; `appliedArts`,
       `allCopiesSame`, « Exemplaire k sur N » comme une carte ; 1
       exemplaire : pas de places.
-- [ ] AC-2 Choix : une impression ou un design donné à un exemplaire de
+- [x] AC-2 Choix : une impression ou un design donné à un exemplaire de
       jeton ne change que lui (le jeton se scinde en deux arts, case et
       créateurs gardés) ; « Appliquer aux N » et « Aux N » les changent
       tous ; « Annuler » rétablit ; la section `// Jetons` suit.
-- [ ] AC-3 Recto-verso : après un changement d'art, l'appariement se
+- [x] AC-3 Recto-verso : après un changement d'art, l'appariement se
       recalcule ; les dos choisis restent à l'art qui garde des
       exemplaires.
-- [ ] AC-4 Éventail (simple face) : un éventail par jeton dès 2
+- [x] AC-4 Éventail (simple face) : un éventail par jeton dès 2
       exemplaires ; tranche → `openCopy` ; ouvert cerné ; 1 exemplaire :
       tuile simple ; recto-verso : tuiles de paires inchangées.
-- [ ] AC-5 Case : cochée si un exemplaire l'est ; un clic coche ou décoche
+- [x] AC-5 Case : cochée si un exemplaire l'est ; un clic coche ou décoche
       tous ; décoché grisé et placé après.
-- [ ] AC-6 Compteur : « + » ajoute un exemplaire de l'art du dernier ;
+- [x] AC-6 Compteur : « + » ajoute un exemplaire de l'art du dernier ;
       « − » retire le dernier, désactivé à 1.
-- [ ] AC-7 Panneau : catégories, filtres, « Exemplaire k sur N »,
+- [x] AC-7 Panneau : catégories, filtres, « Exemplaire k sur N »,
       « Appliquer aux N exemplaires », pas de « Appliquer à n sur N » ;
       hauteur 404 / 354 ; ← → et Échap.
-- [ ] AC-8 Ouverture depuis une paire : jeton du recto, premier
+- [x] AC-8 Ouverture depuis une paire : jeton du recto, premier
       exemplaire de cet art.
-- [ ] AC-9 « Au dos de » : inchangé (344, liste actuelle).
-- [ ] AC-10 Vue grande carte depuis le panneau d'un jeton : impressions
+- [x] AC-9 « Au dos de » : inchangé (344, liste actuelle).
+- [x] AC-10 Vue grande carte depuis le panneau d'un jeton : impressions
       affichées (filtrées).
-- [ ] AC-11 Mobile et web étroit : inchangés (tests existants), jusqu'à
+- [x] AC-11 Mobile et web étroit : inchangés (tests existants), jusqu'à
       FT-126.
-- [ ] AC-12 Captures (QA) : cinq jeux × deux thèmes à 1280 × 720 (H6 :
+- [x] AC-12 Captures (QA) : cinq jeux × deux thèmes à 1280 × 720 (H6 :
       éventail + panneau ouvert ; recto-verso avec paires) ; 800 × 600
       (Magic sombre).
 - [ ] AC-13 Essai réel par Matéo : macOS et web.
@@ -280,17 +280,54 @@ Scénario: recto-verso
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
+- [x] `dart format .` — `Formatted 664 files (0 changed)`
+- [x] `flutter analyze` — `188 issues found`, toutes des infos (import
+      `material.dart` déprécié), 0 erreur, 0 avertissement
+- [x] `flutter test` — `+2730 -1: Some tests failed` ; le seul échec est
+      « AC-7 - Kill » (`process_upscale_runner_test`), déjà rouge sur `main`
 - [x] Design canonique figé (`refs/choix-des-arts/`)
-- [ ] QA exécutée
+- [x] QA exécutée — 32 captures (`tool/qa/ft125_jetons_captures_test.dart`,
+      `+32: All tests passed!`, aucune exception de rendu)
+
+### Captures (`refs/choix-des-arts/qa/ft125/`)
+
+| Écran | Jeux × thèmes | Constat |
+|-------|---------------|---------|
+| H6 éventail (simple face) | 5 × 2 | Treasure : éventail de 3 (×3, deux arts), case, « 2 × TAFR 15 · 1 × TCLB 2 », compteur 3 ; Soldier : tuile simple ; Food décoché : éventail grisé, après |
+| H6 panneau ouvert | 5 × 2 | « Treasure ‹ Exemplaire 3 sur 3 › », « Appliquer aux 3 exemplaires », filtres Extension / Artiste (pas de case : aucune pleine illustration), Cet exemplaire TCLB 2, Déjà appliqués TAFR 15 · 2 exemplaires, Impressions 3 ; l'exemplaire ouvert cerné dans l'éventail |
+| Recto-verso | 5 × 2 | tuiles de paires inchangées (« Treasure / Soldier », « Changer le dos »), Food décoché |
+| 800 × 600, 960 × 680 | Magic sombre | panneau 354, vignettes 100 × 140, rien ne déborde |
+
+Observation (comportement existant, inchangé) : en recto-verso, l'appariement
+automatique (FT-023) peut mettre deux arts d'un même jeton dos à dos
+(« Treasure / Treasure »), comme après une répartition FT-113 AC-9.
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-12-14 | En attente de l'essai réel (AC-13) | aucun | 0485b8e (code) |
+
+## Réalisation (P5)
+
+- `groupOf` couvre les jetons ; `slotsOf`, `appliedArts`, `copyTotal`,
+  `groupForArt` valent pour eux. `zoomPrintings` / `shownPrintings` filtrés
+  pour un jeton.
+- `_writeGroups` délègue à `_writeTokenGroups` pour un jeton : liste
+  `tokens` réécrite à la place du jeton (case, nature, créateurs gardés ; un
+  nouvel art les prend du jeton ouvert), dos choisis gardés ou suivis
+  quand un art disparaît au profit d'un seul nouveau, section `// Jetons`
+  réécrite.
+- Un jeton ouvert **en entier** (mobile : `openCard`, compteur) garde
+  `_replaceToken` jusqu'à FT-126 ; un exemplaire ouvert suit le chemin des
+  cartes.
+- Section Jetons en simple face : `Wrap` de cases (un éventail occupe les
+  cases de sa largeur, comme dans la grille), `CardFan` sans légende, case
+  et compteur posés par `_TokenFan`, légende sur toute la largeur.
+- Panneau : la bande en catégories dès qu'une carte ou un jeton est ouvert ;
+  l'ancienne bande et le compteur « Appliquer à n sur N » sont retirés du
+  panneau desktop ; `PrintingStrip.order` / `stops` retirés (plus
+  d'usage).
 
 ## Hors scope
 
