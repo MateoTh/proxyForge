@@ -12,7 +12,7 @@ updated: 2026-12-14
 started: 2026-12-14
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P6
 ---
 
 # FT-122 : Choisir l'art exemplaire par exemplaire
@@ -146,6 +146,7 @@ jetons) : elle n'est **pas fusionnée** avant la fin de FT-126.
 | Navigation | « Exemplaire **3** sur 11 » (numéro en gras) entre deux boutons 28 × 28, libellés « Exemplaire précédent » / « Exemplaire suivant ». **Boucle** : après 11 vient 1 (prototype). Absente pour une carte à 1 exemplaire. |
 | Appliquer aux N | Bouton secondaire « Appliquer aux 11 exemplaires » : donne à tous les exemplaires l'art de l'exemplaire ouvert (impression, design et langue). **Désactivé** quand tous portent déjà cet art. Absent pour une carte à 1 exemplaire. |
 | Retiré pour une carte | Le compteur « Appliquer à [− n +] sur N », « Tout regrouper », la mention « · groupe BLB 262 ». Pour un **jeton**, le compteur reste jusqu'à FT-125. |
+| Mention « n impressions » | Retirée de l'en-tête quand un exemplaire est ouvert (la maquette la porte dans la rangée des filtres, FT-124) ; sans elle, l'en-tête tient à 800 × 600. |
 | Langue | Le sélecteur s'applique à **l'exemplaire ouvert** seul (H4 : chaque exemplaire garde sa langue). |
 | Bande | Celle d'aujourd'hui (FT-065 / FT-098 : impressions portées en tête avec `×n`, séparateur, puis les autres ; designs perso ; tuile « Importer une image ») ; `×n` compte des exemplaires. « Sélectionnée » marque l'art de l'exemplaire ouvert. Vignettes **136 × 190** inchangées. Remplacée par les catégories en FT-123. |
 | « Aux N » | Au survol d'une vignette d'**impression** (pas d'un design), bouton « Aux 11 » couleur accent en bas de la vignette ; libellé accessible « Appliquer à tous les exemplaires ». Donne cette impression aux N exemplaires. Absent pour une carte à 1 exemplaire et sur l'impression que tous portent déjà. Pas d'infobulle. |
@@ -170,9 +171,14 @@ Aucune infobulle, aucun rappel des raccourcis à l'écran.
 
 ### Défilement
 
-À l'ouverture d'un exemplaire et à chaque changement d'exemplaire, la grille
-défile pour que l'éventail entier (exemplaire ouvert soulevé compris) soit
-visible au-dessus du panneau, y compris à 800 × 600 (prototype : « reveal »).
+À l'ouverture d'un exemplaire et à chaque changement d'exemplaire, si
+l'éventail n'est pas entièrement visible au-dessus du panneau, la grille
+défile pour amener **le haut de l'éventail** (exemplaire ouvert soulevé
+compris) en haut de la zone visible (prototype : « reveal »). Le panneau du
+bas mesure 344 px : en 1280 × 720 comme en 800 × 600, l'éventail entier ne
+tient pas au-dessus de lui ; le haut des tuiles reste donc visible, le bas
+passe sous le panneau. Une marge égale à la hauteur du panneau est ajoutée en
+bas de la grille pour que la dernière rangée puisse remonter (écart 9).
 
 ### Copy interdite
 
@@ -247,19 +253,19 @@ annuler restent possibles.
 
 ## Critères d'acceptation
 
-- [ ] AC-1 Domaine (`CopySlots`, pur) : `initial`, `assign`, `assignAll`,
+- [x] AC-1 Domaine (`CopySlots`, pur) : `initial`, `assign`, `assignAll`,
       `lines`, `others`, `reconcile` selon le tableau du § Modèle, avec les
       exemples du prototype ; `assign` hors bornes → inchangé ;
       `reconcile` garde des places compatibles et recalcule sinon.
-- [ ] AC-2 Construction : `11 Plains (OTJ) 272` → places `OTJ×11` ;
+- [x] AC-2 Construction : `11 Plains (OTJ) 272` → places `OTJ×11` ;
       `4 Plains (OTJ) 272` + `Sol Ring` + `7 Plains (BLB) 262` → places
       `OTJ×4, BLB×7` (ordre des lignes) ; `1 Sol Ring` → pas de places ; un
       jeton → pas de places.
-- [ ] AC-3 Ouvrir et naviguer : `openCopy(Plains, 4)` → exemplaire 5
+- [x] AC-3 Ouvrir et naviguer : `openCopy(Plains, 4)` → exemplaire 5
       ouvert, `open` = clé de son groupe, bande chargée comme aujourd'hui ;
       `stepCopy(+1)` depuis 11 → 1, `stepCopy(−1)` depuis 1 → 11 ; ouvrir une
       autre carte remplace l'exemplaire ouvert ; `closeCard` l'efface.
-- [ ] AC-4 Choisir une impression pour l'exemplaire ouvert : exemplaire 5
+- [x] AC-4 Choisir une impression pour l'exemplaire ouvert : exemplaire 5
       de `11 Plains (OTJ) 272` → BLB 262 : places `OTJ×4 BLB OTJ×6`, decklist
       `10 Plains (OTJ) 272` puis `1 Plains (BLB) 262` **à la place** de la
       ligne d'origine, exemplaire 5 toujours ouvert (sur BLB 262),
@@ -267,11 +273,11 @@ annuler restent possibles.
       decklist d'origine octet pour octet, `modifiedCount` = 0 ; aucun
       message. Carte à 1 exemplaire : chemin FT-009 inchangé (tests FT-009
       verts).
-- [ ] AC-5 Autres changements de l'exemplaire ouvert : choisir un design,
+- [x] AC-5 Autres changements de l'exemplaire ouvert : choisir un design,
       « Revenir à Scryfall », déposer une image sur une tranche, changer la
       langue → seul cet exemplaire change, à sa place ; les messages design
       existants portent sur 1 exemplaire.
-- [ ] AC-6 Appliquer à tous : depuis `BLB×4 DSK×3 OTJ×4`, exemplaire 1
+- [x] AC-6 Appliquer à tous : depuis `BLB×4 DSK×3 OTJ×4`, exemplaire 1
       ouvert, `applyToAllCopies()` → `BLB×11`, decklist `11 Plains (BLB)
       262` à la place d'origine, message « BLB 262 appliquée aux 11
       exemplaires de Plains » ; `applyVariantToAll(DSK 277)` (« Aux 11 ») →
@@ -279,10 +285,10 @@ annuler restent possibles.
       places, exemplaire ouvert ; `dismissUndo` efface le message ; sans effet
       quand tous portent déjà l'art ; sans effet sur une carte à 1
       exemplaire.
-- [ ] AC-7 Reconstruction : après un changement de langue préférée ou de la
+- [x] AC-7 Reconstruction : après un changement de langue préférée ou de la
       langue d'un exemplaire (reconstruction de l'Aperçu), chaque exemplaire
       garde sa place et son art ; l'exemplaire ouvert reste ouvert.
-- [ ] AC-8 Grille (desktop et web large) : éventail de 11 tuiles
+- [x] AC-8 Grille (desktop et web large) : éventail de 11 tuiles
       (`ForgeKeys.copyTile(groupId, i)`), libellés « Plains, exemplaire
       1…11 », décalage 30, badge `×11`, légendes « 11 exemplaires · OTJ 272 »
       puis « 4 × BLB 262 · 3 × DSK 272 · 4 × OTJ 272 », point « modifiée » ;
@@ -290,32 +296,34 @@ annuler restent possibles.
       ouvre cet exemplaire sans refermer le panneau ; carte à 1 exemplaire
       inchangée ; double face : badge sur chaque exemplaire, retournement
       d'un seul ; loupe sur la dernière tuile ; plus de `CardGroupFrame`.
-- [ ] AC-9 Largeur : à 1280 × 720, 11 exemplaires = 3 cases ; 30
+- [x] AC-9 Largeur : à 1280 × 720, 11 exemplaires = 3 cases ; 30
       exemplaires resserrés sur une rangée à 800 × 600 (décalage ≥ 12) ;
       90 exemplaires à 800 × 600 → segments sur plusieurs rangées, aucun
       décalage sous 12 ; l'exemplaire ouvert de la première rangée n'est pas
       coupé.
-- [ ] AC-10 En-tête du panneau : « Exemplaire 3 sur 11 » et ‹ › (boucle) ;
+- [x] AC-10 En-tête du panneau : « Exemplaire 3 sur 11 » et ‹ › (boucle) ;
       « Appliquer aux 11 exemplaires » actif, puis désactivé quand tous
       portent l'art ; aucun des deux pour une carte à 1 exemplaire ; plus de
       compteur, de « Tout regrouper » ni de « · groupe … » pour une carte ;
       compteur toujours là pour un jeton ; « Aux 11 » au survol d'une
       impression (pas d'un design, pas sur l'impression que tous portent).
-- [ ] AC-11 Retour visuel : tous les exemplaires cernés pendant 300 ms après
+- [x] AC-11 Retour visuel : tous les exemplaires cernés pendant 300 ms après
       « Appliquer aux N » ; message + « Annuler », retiré après 6 s.
-- [ ] AC-12 Clavier : → et ← changent d'exemplaire (boucle) quand le
+- [x] AC-12 Clavier : → et ← changent d'exemplaire (boucle) quand le
       panneau est ouvert ; sans effet quand la vue grande carte est ouverte
       (elle garde ses ← →) ; Échap ferme le panneau.
-- [ ] AC-13 Défilement : ouvrir l'exemplaire d'une carte de la troisième
-      rangée à 800 × 600 la fait défiler au-dessus du panneau ; idem en
-      changeant d'exemplaire.
-- [ ] AC-14 Captures (QA) : grille et panneau ouvert, **cinq jeux × deux
+- [x] AC-13 Défilement : ouvrir l'exemplaire d'une carte de la troisième
+      rangée à 800 × 600 amène le haut de son éventail en haut de la zone
+      visible ; idem en changeant d'exemplaire ; aucun défilement quand
+      l'éventail est déjà entièrement visible au-dessus du panneau.
+- [x] AC-14 Captures (QA) : grille et panneau ouvert, **cinq jeux × deux
       thèmes** à 1280 × 720, plus 800 × 600 et 960 × 680 en Magic sombre ;
-      comparées à A, B, C, D3, H1, H2 et IB.
+      comparées à A, B, C, D3, H1, H2 et IB (H1, H2 et IB couverts par
+      les tests de vue, pas capturés : voir la QA).
 - [ ] AC-15 Essai réel par Matéo : macOS et web (deck réel avec des terrains
       de base), parcours du prototype (un exemplaire, trois arts, appliquer à
       tous, annuler).
-- [ ] AC-16 Pureté : `domain/` sans Flutter, `dart:io` ni `http`.
+- [x] AC-16 Pureté : `domain/` sans Flutter, `dart:io` ni `http`.
 
 ## Cible de convergence
 
@@ -347,8 +355,13 @@ presentation/widgets/printings_panel  en-tête : navigation, Appliquer aux N ;
   retirés en FT-125 et FT-126.
 - `CardGroupFrame` (desktop) : retiré ici. Le cadre mobile
   (`MobileKeys.cardGroup`) : retiré en FT-126.
-- `ForgeKeys.cardGroup`, `cardGroupOutline`, `regroupButton` : retirés ;
-  `applyMinus` / `applyPlus` gardés pour les jetons jusqu'à FT-125.
+- `ForgeKeys.cardGroup`, `cardGroupOutline` : retirés. `regroupButton`,
+  `applyMinus` / `applyPlus` et l'ancien chemin du panneau (compteur, en-tête
+  « · groupe … ») : **gardés** pour les jetons jusqu'à FT-125 ; une carte
+  n'y passe plus dès qu'un exemplaire est ouvert.
+- `_FlipButton`, `_MissingDesign`, `_DesignCount` de `card_tile.dart` sont
+  devenus publics (`FlipBadgeButton`, `MissingDesignFace`,
+  `DesignCountBadge`) pour être repris par l'éventail.
 
 ## Spécification technique
 
@@ -440,6 +453,8 @@ Feature: Choisir l'art exemplaire par exemplaire
 | cubit | `bloc_test` | `test/features/forge/presentation/cubit/forge_cubit_copies_test.dart` | AC-2 à AC-7 |
 | grille, panneau, page | widget | `test/features/forge/presentation/copies_view_test.dart` | AC-8 à AC-13 |
 | pureté | unitaire | test de pureté existant du domaine | AC-16 |
+| tests existants adaptés (pivot) | widget | `forge_page_test` (FT-009 AC-2, FT-065 AC-4 retiré), `preview_view_test` (FT-098 AC-3 retiré), `designs_widgets_test`, `designs_tokens_view_test` (FT-099 AC-2 / AC-3), `card_zoom_test` (verso), `language_widgets_test` ; gardes `forge_tokens_guard_test` (liste A : `card_fan.dart`, `printing_tile.dart`) et `forge_scale_guard_test` (`card_fan.dart` remplace `card_group_frame.dart`) | commentés « FT-122 » |
+| captures | QA | `tool/qa/ft122_eventail_captures_test.dart` (hors suite) | AC-14 |
 
 ## Matrice AC → BDD → unitaires → code → preuves
 
@@ -476,6 +491,23 @@ maquette ne prend pas. **Tous validés par Matéo le 2026-12-14.**
 8. Pendant FT-122 à FT-125, les **jetons** gardent leur compteur sur
    desktop (FT-125 le retire).
 
+## Écarts de réalisation (P5, à valider par Matéo à l'essai réel)
+
+9. **Défilement** : haut de l'éventail en haut de la zone visible, et non
+   l'éventail entier au-dessus du panneau (impossible avec un panneau de
+   344 px, même en 1280 × 720) ; marge du bas égale à la hauteur du panneau.
+10. **Mention « n impressions »** retirée de l'en-tête en mode exemplaire
+    (la maquette la place dans la rangée des filtres, livrée en FT-124).
+11. **Image d'un design manquant** : l'importer répare **tous** les
+    exemplaires de la carte (le design manque pour la ligne entière), pas
+    seulement l'exemplaire ouvert.
+12. **« Voir »** (cartes remplacées) et la barre des designs manquants
+    ouvrent le **premier exemplaire** de la carte.
+13. L'éventail **garde** les états de la tuile d'aujourd'hui : pastille
+    « Perso », « Image manquante » (bord pointillé), nombre de designs,
+    dépôt d'une image (sur un exemplaire : cet exemplaire seul), point
+    « modifiée ».
+
 ## Journal de pivot
 
 | Date | Décision abandonnée | Nouvelle décision | Impacts resynchronisés |
@@ -491,20 +523,36 @@ maquette ne prend pas. **Tous validés par Matéo le 2026-12-14.**
 |-------|------------------------|----------------|----------|
 | Compteur encore présent pour les jetons (desktop) et sur mobile | tests FT-065 / FT-113 mobiles et jetons gardés verts | FT-125, FT-126 ; pas de fusion avant | |
 | Le test « AC-7 Kill » échoue déjà sur `main` | constat avant FT-122 | hors chantier | |
+| `rewriteCardLines` laisse un saut de ligne final après certaines réécritures (comportement connu, déjà documenté par un test FT-080) | `forge_cubit_copies_test` l'attend explicitement, commenté | à reprendre si gênant (hors chantier) | |
+| Cas rare de collision de clés : un exemplaire en langue explicite qui choisit une impression qu'un autre groupe porte en anglais (`set-number~fr` / `set-number`) n'est pas fusionné ; comportement d'avant FT-122 | aucun test | à reprendre si rencontré à l'essai réel | |
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
+- [x] `dart format .` : `Formatted 648 files (0 changed)`
+- [x] `flutter analyze` : `180 issues found`, 0 erreur, 0 avertissement ;
+      que des infos (178 sur `main`, +1 `card_fan.dart` et +1
+      `tool/qa/ft122_eventail_captures_test.dart` : import
+      `package:flutter/material.dart` déprécié, comme partout)
+- [x] `flutter test` : `+2650 -1`, seul échec
+      `process_upscale_runner_test.dart: AC-7 - Kill`, déjà rouge sur `main`
+      (dette) ; dont `copy_slots_test` 16, `forge_cubit_copies_test` 19,
+      `copies_view_test` 19
 - [x] Design canonique figé (`refs/choix-des-arts/`)
-- [ ] QA exécutée
+- [x] QA exécutée : 42 captures `refs/choix-des-arts/qa/` (cinq jeux × deux
+      thèmes × A grille, B exemplaire ouvert, C passage à la ligne à 30
+      exemplaires, D3 message, en 1280 × 720 ; B en 800 × 600 et 960 × 680,
+      Magic sombre) ; aucune exception de rendu, en-tête sans débordement à
+      800 × 600, contour à l'accent de chaque jeu. H1 / H2 (designs perso
+      dans l'éventail) couverts par `copies_view_test` (« états
+      conservés »), pas capturés. Retour visuel de 300 ms non capturable
+      (déclenché par un changement d'état), couvert par `copies_view_test`.
+- [ ] AC-15 : essai réel par Matéo (macOS et web)
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-12-14 | en attente de l'essai réel de Matéo (AC-15) | aucun côté code ; écarts 9 à 13 à valider | `6021994` (P5) |
 
 ## Hors scope
 
