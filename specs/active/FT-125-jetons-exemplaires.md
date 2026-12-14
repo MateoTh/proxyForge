@@ -1,7 +1,7 @@
 ---
 id: FT-125
 title: "Aperçu : les jetons dans la logique des exemplaires — éventail en simple face, panneau en catégories avec filtres, « Appliquer aux N exemplaires » ; retrait du compteur « Appliquer à n sur N » des jetons"
-status: proposed
+status: approved
 priority: high
 assigned_to: "Matéo"
 assigned_agent: "claude"
@@ -12,12 +12,12 @@ updated: 2026-12-14
 started: 2026-12-14
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P3
 ---
 
 # FT-125 : Les jetons, exemplaire par exemplaire
 
-> **Spec proposée le 2026-12-14**, à valider par Matéo. Arbitrages du
+> **Spec validée par Matéo le 2026-12-14**, avec ses quatre écarts. Arbitrages du
 > 2026-12-14 (éventail en simple face seulement, un compteur et une case
 > par éventail, « Au dos de » inchangé) déjà pris : voir « Décisions ».
 >
@@ -252,7 +252,7 @@ Scénario: recto-verso
 | 12 | `tool/qa/ft125_jetons_captures_test.dart` | `refs/choix-des-arts/qa/ft125/` |
 | 13 | — | mot de Matéo |
 
-## Écarts à la maquette (à valider avec la spec)
+## Écarts à la maquette (validés par Matéo le 2026-12-14)
 
 1. **Recto-verso sans éventail** : les paires restent des tuiles `×n`
    (décision du 2026-12-14) ; la maquette ne montre que la simple face.

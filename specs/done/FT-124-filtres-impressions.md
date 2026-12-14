@@ -1,7 +1,7 @@
 ---
 id: FT-124
 title: "Aperçu : filtres des impressions (Pleine illustration, Extension, Artiste / Illustrateur), recherche dans les listes, état vide ; vignettes réduites sous 720 px de haut"
-status: in_progress
+status: done
 priority: high
 assigned_to: "Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-123 (hauteur du panneau, catégorie « Impressions »), FT-084 (arr
 created: 2026-12-14
 updated: 2026-12-14
 started: 2026-12-14
-completed:
+completed: 2026-12-14
 sdd_pipeline: proxyforge-sdd
-phase: P6
+phase: P7
 ---
 
 # FT-124 : Filtrer les impressions
@@ -204,7 +204,7 @@ Cubit : `setFullArtFilter(bool)`, `setSetFilter(String?)`,
 - [x] AC-12 Captures (QA) : cinq jeux × deux thèmes à 1280 × 720 (F1, F2,
       F5, F6, et la ligne propre à chaque jeu), plus 960 × 680 et 800 × 600
       (Magic sombre).
-- [ ] AC-13 Essai réel par Matéo : macOS et web.
+- [x] AC-13 Essai réel par Matéo : macOS et web.
 - [x] AC-14 Pureté : `domain/` sans Flutter, `dart:io` ni `http`.
 
 ## Cible de convergence
@@ -358,6 +358,7 @@ Scénario: Yu-Gi-Oh! sans filtre
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
 | 2026-12-14 | En attente de l'essai réel (AC-13) | aucun | 6d44dd4 (code) |
+| 2026-12-14 | **GO** — essai réel macOS et web par Matéo (« je valide ») ; écart 7 accepté | aucun | c8965b6 |
 
 ## Réalisation (P5)
 
@@ -376,7 +377,7 @@ Scénario: Yu-Gi-Oh! sans filtre
 - Écart 7 (ajouté en réalisation, conforme à la maquette F1) : une fois les
   impressions chargées, la méta « n designs · n impressions » quitte
   l'en-tête (le nombre est dans la ligne de filtres, celui des designs dans
-  « Designs perso »). À valider par Matéo avec l'essai.
+  « Designs perso »). **Validé par Matéo le 2026-12-14** avec l'essai.
 
 ## Hors scope
 
