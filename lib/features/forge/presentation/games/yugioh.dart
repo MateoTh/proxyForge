@@ -82,11 +82,40 @@ final List<WebShowcaseCard> yugiohShowcase = [
   _card('S:P Little Knight', '29301450'),
 ];
 
-/// Sur le web, la planche d'exemple est vide (places neutres) : Yugipedia
-/// ne sert pas de vignettes, et huit originaux d'un mégaoctet à l'ouverture
-/// de l'accueil seraient de trop.
+/// Vignette 300 px d'un fichier de Yugipedia ([file] : `a/ab/Nom.png`).
+/// Le wiki ne fabrique aucune vignette à la demande : celle-ci existe parce
+/// que ses pages de cartes l'affichent (relevé du 2026-12-14). Elle passe
+/// par le cache de la visite comme toute image de `img.yugipedia.com`.
+WebShowcaseCard _yugipedia(String name, String file) => (
+  name: name,
+  image: Uri.parse(
+    'https://img.yugipedia.com/thumb/$file/300px-${file.split('/').last}',
+  ),
+);
+
+/// FT-127 : la planche d'exemple du web, les mêmes huit cartes en vignettes
+/// 300 px de Yugipedia (2,4 Mo en tout ; les originaux en font 6,7).
+final List<WebShowcaseCard> yugiohWebShowcase = [
+  _yugipedia('Elfnote Lucina', '4/43/ElfnoteLucina-MAMS-EN-UR-1E.png'),
+  _yugipedia(
+    'Ash Blossom & Joyous Spring',
+    '6/66/AshBlossomJoyousSpring-LAVD-EN-C-1E.png',
+  ),
+  _yugipedia(
+    'Ghost Ogre & Snow Rabbit',
+    '0/0f/GhostOgreSnowRabbit-RA05-EN-UR-1E.png',
+  ),
+  _yugipedia('Effect Veiler', 'e/eb/EffectVeiler-LAVD-EN-C-1E.png'),
+  _yugipedia('Mulcharmy Fuwalos', '1/1f/MulcharmyFuwalos-LAVD-EN-C-1E.png'),
+  _yugipedia('Droll & Lock Bird', 'b/b0/DrollLockBird-LAVD-EN-C-1E.png'),
+  _yugipedia('Accesscode Talker', '2/23/AccesscodeTalker-LAVD-EN-UR-1E.png'),
+  _yugipedia('S:P Little Knight', 'e/e6/SPLittleKnight-MAMO-EN-UR-1E.png'),
+];
+
+/// Desktop et mobile : YGOPRODeck, lu dans le magasin. Web : Yugipedia
+/// (FT-127, qui remplace la planche vide de FT-118 AC-10).
 GamePresentation yugiohPresentationFor({required bool web}) => web
-    ? const GamePresentation(copy: yugiohWebCopy, showcase: [])
+    ? GamePresentation(copy: yugiohWebCopy, showcase: yugiohWebShowcase)
     : GamePresentation(copy: yugiohCopy, showcase: yugiohShowcase);
 
 final GamePresentation yugiohPresentation = yugiohPresentationFor(web: kIsWeb);
