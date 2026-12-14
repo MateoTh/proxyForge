@@ -41,6 +41,16 @@ abstract final class MobileKeys {
 
   static Key cardTile(CardKey key) => Key('mobile.card.${key.value}');
 
+  // FT-126 — feuille du choix des arts, exemplaire par exemplaire
+  static const sheetCopyLabel = Key('mobile.sheet.copyLabel');
+  static const sheetCopies = Key('mobile.sheet.copies');
+  static Key sheetCopy(int index) => Key('mobile.sheet.copy.$index');
+  static const sheetBody = Key('mobile.sheet.body');
+  static const sheetThisCopy = Key('mobile.sheet.thisCopy');
+  static Key sheetCategory(ArtCategory c) => Key('mobile.sheet.cat.${c.name}');
+  static Key sheetApplied(int index) => Key('mobile.sheet.applied.$index');
+  static const sheetApplyAll = Key('mobile.sheet.applyAll');
+
   // FT-065 — répartition des exemplaires
   static Key cardGroup(String groupId) => Key('mobile.cardGroup.$groupId');
   static const applyMinus = Key('mobile.apply.minus');
