@@ -1,7 +1,7 @@
 ---
 id: FT-125
 title: "Aperçu : les jetons dans la logique des exemplaires — éventail en simple face, panneau en catégories avec filtres, « Appliquer aux N exemplaires » ; retrait du compteur « Appliquer à n sur N » des jetons"
-status: in_progress
+status: done
 priority: high
 assigned_to: "Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-113 (AC-9 compteur des jetons), FT-099 (tuiles de jetons), FT-123 /
 created: 2026-12-14
 updated: 2026-12-14
 started: 2026-12-14
-completed:
+completed: 2026-12-14
 sdd_pipeline: proxyforge-sdd
-phase: P6
+phase: P7
 ---
 
 # FT-125 : Les jetons, exemplaire par exemplaire
@@ -170,7 +170,7 @@ Aucun texte nouveau : textes de FT-122 à FT-124 (« Exemplaire 2 sur 3 »,
 - [x] AC-12 Captures (QA) : cinq jeux × deux thèmes à 1280 × 720 (H6 :
       éventail + panneau ouvert ; recto-verso avec paires) ; 800 × 600
       (Magic sombre).
-- [ ] AC-13 Essai réel par Matéo : macOS et web.
+- [x] AC-13 Essai réel par Matéo : macOS et web.
 
 ## Cible de convergence
 
@@ -307,6 +307,7 @@ automatique (FT-023) peut mettre deux arts d'un même jeton dos à dos
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
 | 2026-12-14 | En attente de l'essai réel (AC-13) | aucun | 0485b8e (code) |
+| 2026-12-14 | **GO** — essai réel validé par Matéo (macOS et web), après le retour d'essai (grille en flux, légende en code seul) | aucun | 3eb5454 |
 
 ## Retour d'essai (Matéo, 2026-12-14)
 

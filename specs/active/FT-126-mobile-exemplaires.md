@@ -1,7 +1,7 @@
 ---
 id: FT-126
 title: "Aperçu mobile et web étroit : exemplaires en éventail, feuille du choix des arts refaite (rangée des exemplaires, filtres, catégories empilées, « Appliquer aux N exemplaires »), jetons en éventail ; retrait du compteur « Appliquer à n sur N » et de « Tout regrouper »"
-status: proposed
+status: approved
 priority: high
 assigned_to: "Matéo"
 assigned_agent: "claude"
@@ -12,13 +12,14 @@ updated: 2026-12-14
 started: 2026-12-14
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P3
 ---
 
 # FT-126 : Le choix des arts sur téléphone
 
-> **Spec proposée, en attente de la validation de Matéo.** Arbitrages du
-> 2026-12-14 déjà pris : voir « Décisions ».
+> **Spec validée par Matéo le 2026-12-14**, avec ses cinq écarts. Arbitrages
+> du 2026-12-14 (feuille à 83 %, Langue en tête de la partie qui défile,
+> case vide gardée) : voir « Décisions ».
 >
 > Cinquième et dernière spec du chantier « choix des arts », sur
 > `ft/choix-des-arts` (FT-122 à FT-125 clos). La fusion dans `main` vient
@@ -262,7 +263,7 @@ Scénario: carte seule avant un éventail
 | 12 | `tool/qa/ft126_mobile_captures_test.dart` | `refs/choix-des-arts/qa/ft126/` |
 | 13 | — | mot de Matéo |
 
-## Écarts à la maquette (à valider par Matéo)
+## Écarts à la maquette (validés par Matéo le 2026-12-14)
 
 1. **Légende en code seul** (« OTJ 272 ») au lieu de « 11 exemplaires ·
    OTJ 272 », comme sur desktop depuis le retour d'essai de FT-125.
