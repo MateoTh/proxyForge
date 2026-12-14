@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../motion/press_motion.dart';
 import '../theme/forge_colors.dart';
 import '../theme/forge_radius.dart';
 import '../theme/forge_text.dart';
@@ -49,10 +50,20 @@ class ForgePrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // FT-128 (MA12) : s'enfonce à l'appui ; en moins de mouvement, le fond
+    // s'éclaircit le temps de l'appui.
+    final button = PressMotion(enabled: onPressed != null, builder: _button);
+    if (_screen) return button;
+    return Opacity(opacity: onPressed == null ? .6 : 1, child: button);
+  }
+
+  Widget _button(BuildContext context, double light) {
     final c = ForgeColors.of(context);
     final style = ButtonStyle(
       backgroundColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.disabled) ? c.sf2 : c.pr,
+        (s) => s.contains(WidgetState.disabled)
+            ? c.sf2
+            : PressMotion.lighten(c.pr, c.paper, light),
       ),
       foregroundColor: WidgetStateProperty.resolveWith(
         (s) => s.contains(WidgetState.disabled) ? c.fg3 : c.onAccent,
@@ -76,7 +87,7 @@ class ForgePrimaryButton extends StatelessWidget {
       tapTargetSize: _screen ? MaterialTapTargetSize.shrinkWrap : null,
     );
     final icon = this.icon;
-    final button = icon == null
+    return icon == null
         ? FilledButton(style: style, onPressed: onPressed, child: Text(label))
         : FilledButton.icon(
             style: style,
@@ -84,8 +95,6 @@ class ForgePrimaryButton extends StatelessWidget {
             icon: Icon(icon),
             label: Text(label),
           );
-    if (_screen) return button;
-    return Opacity(opacity: onPressed == null ? .6 : 1, child: button);
   }
 }
 

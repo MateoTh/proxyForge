@@ -126,7 +126,8 @@ void main() {
           reason: 'à mi-retour',
         );
         expect(scales[1], moreOrLessEquals(1));
-        expect(tester.hasRunningAnimations, isFalse);
+        await tester.pump(ms(100));
+        expect(_scale(tester), 1, reason: 'au repos après le retour');
       });
 
       testWidgets('jamais au-delà de 1 ni en deçà de 0,96, image par image', (

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../motion/press_motion.dart';
 import '../../theme/forge_colors.dart';
 import '../../theme/forge_radius.dart';
 import '../../theme/forge_text.dart';
@@ -33,11 +34,20 @@ class MobilePrimaryButton extends StatelessWidget {
   final FontWeight weight;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Opacity(
+    opacity: onPressed == null ? .6 : 1,
+    // FT-128 (MA12) : s'enfonce à l'appui du doigt, comme au desktop ; en
+    // moins de mouvement, le fond s'éclaircit le temps de l'appui.
+    child: PressMotion(enabled: onPressed != null, builder: _button),
+  );
+
+  Widget _button(BuildContext context, double light) {
     final c = ForgeColors.of(context);
     final style = ButtonStyle(
       backgroundColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.disabled) ? c.sf2 : c.pr,
+        (s) => s.contains(WidgetState.disabled)
+            ? c.sf2
+            : PressMotion.lighten(c.pr, c.paper, light),
       ),
       foregroundColor: WidgetStateProperty.resolveWith(
         (s) => s.contains(WidgetState.disabled) ? c.fg3 : c.onAccent,
@@ -58,17 +68,14 @@ class MobilePrimaryButton extends StatelessWidget {
       elevation: WidgetStateProperty.all(0),
     );
     final icon = this.icon;
-    return Opacity(
-      opacity: onPressed == null ? .6 : 1,
-      child: icon == null
-          ? FilledButton(style: style, onPressed: onPressed, child: Text(label))
-          : FilledButton.icon(
-              style: style,
-              onPressed: onPressed,
-              icon: Icon(icon),
-              label: Text(label),
-            ),
-    );
+    return icon == null
+        ? FilledButton(style: style, onPressed: onPressed, child: Text(label))
+        : FilledButton.icon(
+            style: style,
+            onPressed: onPressed,
+            icon: Icon(icon),
+            label: Text(label),
+          );
   }
 }
 
