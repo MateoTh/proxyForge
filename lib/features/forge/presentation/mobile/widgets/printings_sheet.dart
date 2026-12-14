@@ -498,7 +498,8 @@ class PrintingsSheet extends StatelessWidget {
                             group: g,
                             variant: variantOf(g),
                             thumbnailImage: thumbnailImage,
-                            note: copiesCount(a.qty),
+                            // Spec FT-126 : « ×n » sous la vignette de 64.
+                            note: '×${a.qty}',
                             onTap: onApplyArt == null
                                 ? null
                                 : () => onApplyArt!(a.art),

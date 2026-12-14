@@ -263,12 +263,13 @@ void main() {
       expect(
         find.descendant(
           of: find.byKey(MobileKeys.sheetThisCopy),
-          matching: find.text('Cadre inversé'),
+          matching: find.text('STA 42'),
         ),
         findsOneWidget,
       );
-      expect(find.text('Cadre inversé'), findsNWidgets(2));
-      expect(find.text('2021'), findsNWidgets(3));
+      // La vignette de 64 garde le code seul (ni cadre, ni année).
+      expect(find.text('Cadre inversé'), findsOneWidget);
+      expect(find.text('2021'), findsNWidgets(2));
       expect(find.text('Utiliser STA 42'), findsNothing);
       expect(find.byKey(MobileKeys.sheetButton), findsNothing);
       // La courante porte « Sélectionnée » ; l'autre non.

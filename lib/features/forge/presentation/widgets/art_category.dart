@@ -191,11 +191,14 @@ class _CopyArtTileState extends State<CopyArtTile> {
     final primary = widget.variant?.primary;
     final frame = primary == null ? null : frameLabel(primary);
     final url = g.thumbnailUrl;
+    // FT-126 : une vignette de téléphone (64 de large) n'a pas la place du
+    // cadre ; la langue et « Perso » restent.
+    final roomy = BandTileSize.of(context).width >= 90;
     final chips = <Widget>[
       if (g.explicitLang case final lang?) ForgeChip(lang.tag),
       if (g.design != null)
         const ForgeChip(persoLabel, tone: ForgeChipTone.inv)
-      else if (frame != null)
+      else if (frame != null && roomy)
         ForgeChip(frame),
     ];
     return MouseRegion(
@@ -276,7 +279,12 @@ class _CopyArtTileState extends State<CopyArtTile> {
                         style: ForgeText.mono(ForgeSize.caption, color: c.fg1),
                       ),
                     ),
-                    if (primary != null && primary.dated && g.design == null)
+                    // FT-126 : une vignette de téléphone (64 de large) garde
+                    // le code seul (maquette JB).
+                    if (primary != null &&
+                        primary.dated &&
+                        g.design == null &&
+                        roomy)
                       Text(
                         '${primary.releasedAt.year}',
                         style: ForgeText.mono(ForgeSize.caption, color: c.fg3),

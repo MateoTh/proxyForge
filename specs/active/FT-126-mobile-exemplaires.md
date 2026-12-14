@@ -1,7 +1,7 @@
 ---
 id: FT-126
 title: "Aperçu mobile et web étroit : exemplaires en éventail, feuille du choix des arts refaite (rangée des exemplaires, filtres, catégories empilées, « Appliquer aux N exemplaires »), jetons en éventail ; retrait du compteur « Appliquer à n sur N » et de « Tout regrouper »"
-status: approved
+status: in_progress
 priority: high
 assigned_to: "Matéo"
 assigned_agent: "claude"
@@ -12,7 +12,7 @@ updated: 2026-12-14
 started: 2026-12-14
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P3
+phase: P6
 ---
 
 # FT-126 : Le choix des arts sur téléphone
@@ -294,17 +294,67 @@ Scénario: carte seule avant un éventail
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
-- [ ] Design canonique figé (`refs/choix-des-arts/`)
-- [ ] QA exécutée
+- [x] `dart format .` — `Formatted 667 files (0 changed)`
+- [x] `flutter analyze` — `191 issues found`, toutes des infos (import
+      `material.dart` déprécié), 0 erreur, 0 avertissement
+- [x] `flutter test` — `+2729 -1: Some tests failed` ; le seul échec est
+      « AC-7 - Kill » (`process_upscale_runner_test`), déjà rouge sur `main`
+- [x] Design canonique figé (`refs/choix-des-arts/`)
+- [x] QA exécutée — 51 captures (`tool/qa/ft126_mobile_captures_test.dart`,
+      `+51: All tests passed!`, aucune exception de rendu)
+
+### Captures (`refs/choix-des-arts/qa/ft126/`)
+
+| Écran | Jeux × thèmes | Constat |
+|-------|---------------|---------|
+| JA grille | 5 × 2 | Kambal seul sur sa rangée ; Nadier ×11 en éventail sur toute la largeur (trois arts), badge ×11, « 4 × CMM 641 · 3 × MH3 275 · 4 × CMR 136 » |
+| JB exemplaire ouvert | 5 × 2 | feuille 701 de haut ; « Exemplaire 8 / 11 » et sa vignette cernée de l'accent du jeu ; filtres (case, Extension, Artiste ou son nom selon le jeu), « 6 impressions » dessous ; Langue en tête ; Cet exemplaire CMR 136 + Importer une image ; « Appliquer aux 11 exemplaires » fixe en bas |
+| JE Déjà appliqués | 5 × 2 | CMM 641 ×4, MH3 275 ×3 (vignettes 64 × 89, code et ×n) ; Impressions en grille de 3 (code, année, artiste) |
+| JF filtre | 5 × 2 | artiste actif (« Randy Vargas » sur le bouton), « 5 impressions sur 6 » |
+| Jetons | 5 × 2 | simple face : Treasure ×3 en éventail pleine largeur, case, « 2 × TAFR 15 · 1 × TCLB 2 », compteur tactile 3 ; Soldier en tuile simple |
+| 360 × 640 | Magic sombre | feuille 497 ; la rangée des exemplaires et celle des filtres défilent à l'horizontale ; rien ne déborde |
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-12-14 | En attente de l'essai réel (AC-13) | aucun | bded72d (code), QA ensuite |
+
+## Réalisation (P5)
+
+- Grille : un éventail (`CardFan`) occupe sa rangée, étalé sur toute la
+  largeur (pas `(largeur − tuile) / (N − 1)`) ; sous 12 px les exemplaires
+  passent en segments (`PreviewGrid.fanMinStep`). Légende partagée avec le
+  desktop (`PreviewGrid.legendOf`). Toucher une tranche ouvre cet
+  exemplaire ; une tuile simple s'ouvre sur son premier exemplaire
+  (`openFirstCopy`).
+- Feuille : `CustomScrollView` ; la grille des impressions est construite
+  rangée par rangée (une carte de base en a des centaines). Vignettes de
+  64 de large : code seul, ni année ni cadre (`BandTileSize` < 90) ;
+  « Déjà appliqués » note « ×n ».
+- La rangée des filtres défile à l'horizontale quand elle ne tient pas
+  (bouton d'artiste actif long, 360 de large), comme sur desktop.
+- Jetons : `TokenFan` (public, option tactile : case 44, compteur
+  tactile) ; un jeton d'un exemplaire garde sa tuile tactile. En
+  recto-verso, les paires restent des tuiles ; l'image ouvre le premier
+  exemplaire du recto.
+- Plus de clignotement de 300 ms dans la rangée des exemplaires de la
+  feuille ; l'éventail de la grille le garde (FT-122).
+- `_replaceToken` ne sert plus que de repli pour un jeton sans
+  exemplaire (aucun chemin du téléphone ne l'atteint).
+- Retraits : `setApplyCount`, `regroupOpen`, `applyCount`,
+  `PreviewUndoKind.regrouped`, `MobileCardGroupFrame`, textes et clés du
+  compteur, de « Tout regrouper » et de l'aide « balayez … ».
+- Tests retirés ou adaptés, commentés « FT-126 (pivot annoncé) » :
+  `forge_cubit_test` (5), `forge_cubit_designs_test` (3),
+  `forge_cubit_language_test` (1), `forge_cubit_token_designs_test` (groupe
+  FT-113 AC-9, 7), `mobile_preview_test` (groupe FT-065 mobile et 3 tests),
+  `forge_page_test` (1), `mobile_artworks_test` (1), `formats_test`
+  (textes du compteur) ; `mobile_designs_test`,
+  `mobile_jetons_reglages_test`, `token_designs_view_test`,
+  `token_copies_view_test`, `copies_view_test` adaptés ;
+  `forge_tokens_guard_test` : `printings_sheet.dart` ajouté à la liste A
+  (contour de l'exemplaire ouvert).
 
 ## Hors scope
 
