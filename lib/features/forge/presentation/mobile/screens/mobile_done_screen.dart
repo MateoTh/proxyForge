@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 
 import '../../cubit/forge_state.dart';
 import '../../formats.dart';
+import '../../motion/phase_motion.dart';
 import '../../motion/done_motion.dart';
 import '../../theme/forge_colors.dart';
 import '../../theme/forge_icons.dart';
@@ -115,107 +116,116 @@ class _MobileDoneScreenState extends State<MobileDoneScreen> {
           showSettings: false,
           title: mobileDeckTitle(state.input),
         ),
+        // FT-128 (MA13) : le corps glisse, barre et pied restent.
         Expanded(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 12,
-              children: [
-                Row(
-                  spacing: 8,
-                  children: [
-                    motion.check(
-                      Icon(ForgeIcons.checkCircle, size: 16, color: c.ok),
-                    ),
-                    Text(
-                      doneStatusLabel,
-                      style: ForgeText.ui(
-                        ForgeSize.body,
-                        color: c.ok,
-                        weight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
-                ),
-                Text(
-                  sheetsLabel(sheetCount),
-                  softWrap: false,
-                  style: ForgeText.display(ForgeSize.screen, color: c.fg1),
-                ),
-                for (final pdf in pdfs)
+          child: PhaseSlide(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 12,
+                children: [
                   Row(
+                    spacing: 8,
                     children: [
-                      Flexible(
-                        child: Text(
-                          pdf.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: ForgeText.mono(
-                            ForgeSize.caption,
-                            color: c.fg1,
-                          ),
-                        ),
+                      motion.check(
+                        Icon(ForgeIcons.checkCircle, size: 16, color: c.ok),
                       ),
                       Text(
-                        doneFileDetail(
-                          cards: pdf.plan?.cardCount ?? 0,
-                          bytes: pdf.bytes,
+                        doneStatusLabel,
+                        style: ForgeText.ui(
+                          ForgeSize.body,
+                          color: c.ok,
+                          weight: FontWeight.w700,
                         ),
-                        softWrap: false,
-                        style: ForgeText.mono(ForgeSize.caption, color: c.fg3),
                       ),
                     ],
                   ),
-                if (sheets.isNotEmpty)
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    clipBehavior: Clip.none,
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: 9,
+                  Text(
+                    sheetsLabel(sheetCount),
+                    softWrap: false,
+                    style: ForgeText.display(ForgeSize.screen, color: c.fg1),
+                  ),
+                  for (final pdf in pdfs)
+                    Row(
                       children: [
-                        for (final (i, sheet) in sheets.indexed)
-                          motion.sheet(
-                            i,
-                            DoneSheet(
-                              key: ValueKey('done-sheet-$i'),
-                              index: i,
-                              sheet: sheet,
-                              caption: doneSheetCaption(
-                                sheet.pageNumber,
-                                sheet.kind,
-                              ),
-                              layout: state.settings.print.cutLayout,
-                              thumbnailImage: widget.thumbnailImage,
-                              shortSide: MobileDoneScreen.sheetShortSide,
-                              onOpen: share,
+                        Flexible(
+                          child: Text(
+                            pdf.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: ForgeText.mono(
+                              ForgeSize.caption,
+                              color: c.fg1,
                             ),
                           ),
+                        ),
+                        Text(
+                          doneFileDetail(
+                            cards: pdf.plan?.cardCount ?? 0,
+                            bytes: pdf.bytes,
+                          ),
+                          softWrap: false,
+                          style: ForgeText.mono(
+                            ForgeSize.caption,
+                            color: c.fg3,
+                          ),
+                        ),
                       ],
                     ),
-                  ),
-                if (!warnings.isEmpty) MobileWarningsCard(warnings: warnings),
-                Row(
-                  spacing: 8,
-                  children: [
-                    Expanded(
-                      child: changed == null
-                          ? const SizedBox.shrink()
-                          : Text(
-                              changed,
-                              style: ForgeText.ui(ForgeSize.body, color: c.fg3),
+                  if (sheets.isNotEmpty)
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      clipBehavior: Clip.none,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: 9,
+                        children: [
+                          for (final (i, sheet) in sheets.indexed)
+                            motion.sheet(
+                              i,
+                              DoneSheet(
+                                key: ValueKey('done-sheet-$i'),
+                                index: i,
+                                sheet: sheet,
+                                caption: doneSheetCaption(
+                                  sheet.pageNumber,
+                                  sheet.kind,
+                                ),
+                                layout: state.settings.print.cutLayout,
+                                thumbnailImage: widget.thumbnailImage,
+                                shortSide: MobileDoneScreen.sheetShortSide,
+                                onOpen: share,
+                              ),
                             ),
+                        ],
+                      ),
                     ),
-                    MobileSecondaryButton(
-                      key: MobileKeys.copyDecklistButton,
-                      label: _copied ? decklistCopiedLabel : copyShortLabel,
-                      icon: _copied ? ForgeIcons.check : ForgeIcons.copy,
-                      onPressed: _copy,
-                    ),
-                  ],
-                ),
-              ],
+                  if (!warnings.isEmpty) MobileWarningsCard(warnings: warnings),
+                  Row(
+                    spacing: 8,
+                    children: [
+                      Expanded(
+                        child: changed == null
+                            ? const SizedBox.shrink()
+                            : Text(
+                                changed,
+                                style: ForgeText.ui(
+                                  ForgeSize.body,
+                                  color: c.fg3,
+                                ),
+                              ),
+                      ),
+                      MobileSecondaryButton(
+                        key: MobileKeys.copyDecklistButton,
+                        label: _copied ? decklistCopiedLabel : copyShortLabel,
+                        icon: _copied ? ForgeIcons.check : ForgeIcons.copy,
+                        onPressed: _copy,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         ),

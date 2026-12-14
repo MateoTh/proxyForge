@@ -414,16 +414,19 @@ void main() {
     ) async {
       final page = await _pump(tester, _idle, phone: true);
       await _go(tester, page, _running);
-      final inBar = _in(_layer(exiting: false), find.byType(MobileTopBar));
-      final outBar = _in(_layer(exiting: true), find.byType(MobileTopBar));
-      final inFoot = _in(_layer(exiting: false), find.byType(MobileFooter));
+      Finder of(Type type, {required bool exiting}) =>
+          _in(_layer(exiting: exiting), find.byType(type, skipOffstage: false));
+      final inBar = of(MobileTopBar, exiting: false);
+      final outBar = of(MobileTopBar, exiting: true);
+      final inFoot = of(MobileFooter, exiting: false);
+      // Le corps, lui, glisse.
+      expect(_dx(tester, exiting: false), closeTo(16, 0.01));
       for (var i = 0; i < 3; i++) {
         expect(tester.getRect(inBar).left, 0);
         expect(tester.getRect(outBar).left, 0);
         expect(tester.getRect(inFoot).left, 0);
         await tester.pump(ms(100));
       }
-      expect(_dx(tester, exiting: false), isNot(0));
     });
 
     testWidgets('the outgoing screen ignores the pointer: a second '

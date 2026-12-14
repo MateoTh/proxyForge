@@ -15,6 +15,7 @@ import 'theme/forge_icons.dart';
 import 'theme/forge_text.dart';
 import '../domain/models/engine_status.dart';
 import 'motion/panel_presence.dart';
+import 'motion/phase_motion.dart';
 import 'motion/toast_presence.dart';
 import 'theme/forge_motion.dart';
 import 'widgets/design_dialogs.dart';
@@ -324,7 +325,11 @@ class _ForgePageState extends State<ForgePage> {
                         reference: WebStrokes.wideReference,
                       ),
                     ),
+                  // FT-128 (MA13) : clé stable — les traits qui apparaissent ou
+                  // disparaissent avec l'Aperçu ne doivent pas reconstruire la page
+                  // (l'écran sortant serait perdu).
                   Positioned.fill(
+                    key: PhaseMotion.hostKey,
                     child: Column(
                       children: [
                         // FT-107 : la barre du web sur desktop aussi, à la
@@ -345,258 +350,332 @@ class _ForgePageState extends State<ForgePage> {
                         Expanded(
                           child: Stack(
                             children: [
-                              if (_webHome(state))
-                                Positioned.fill(
-                                  child: WebHomeView(
-                                    state: state,
-                                    thumbnailImage: widget.thumbnailImage,
-                                    focusNode: _decklistFocus,
-                                    onText: cubit.pasteText,
-                                    onFile: (name, text) =>
-                                        cubit.loadFile(name: name, text: text),
-                                    onPickFile: () => cubit.pickFile(
-                                      archives: state.deckTransfer,
-                                    ),
-                                    // FT-121 : un deck `.zip` déposé.
-                                    onArchive: state.deckTransfer
-                                        ? (name, bytes) => cubit.loadArchive(
-                                            name: name,
-                                            bytes: bytes,
-                                          )
-                                        : null,
-                                    onCancelImport: cubit.cancelImport,
-                                    isWeb: widget.isWeb,
-                                    onPreview: cubit.openPreview,
-                                    onForge: cubit.forge,
-                                    firstPrintings: cubit.firstPrintings,
-                                    onScale: widget.isWeb
-                                        ? null
-                                        : cubit.setScale,
-                                    stepsLine: widget.isWeb
-                                        ? webStepsLineFor(
-                                            GameScope.copyOf(context),
-                                          )
-                                        : desktopStepsLineFor(
-                                            GameScope.copyOf(context),
-                                          ),
-                                    below: _homeBelow(context, state, cubit),
-                                    showPreview:
-                                        state.phase != ForgePhase.failed,
-                                    showStatus:
-                                        state.phase != ForgePhase.failed,
-                                  ),
-                                )
-                              else if (_doneDesktop(state))
-                                Positioned.fill(
-                                  child: _webColumn(
-                                    DoneView(
-                                      export: _exportActions(state, cubit),
-                                      isWeb: widget.isWeb, // FT-088 : sans l'avertissement d'upscale.
-                                      state: widget.isWeb
-                                          ? state.copyWith(
-                                              warnings: _warnings(state),
-                                            )
-                                          : state,
-                                      thumbnailImage: widget.thumbnailImage,
-                                      // FT-086 : sur le web, chaque PDF se télécharge.
-                                      onReveal: widget.isWeb
-                                          ? cubit.downloadPdfs
-                                          : cubit.reveal,
-                                      onOpenPdfAt: cubit.openPdfAt,
-                                      onNewDecklist: cubit.newDecklist,
-                                      onEditDecklist: () {
-                                        cubit.editDecklist();
-                                        WidgetsBinding.instance
-                                            .addPostFrameCallback(
-                                              (_) =>
-                                                  _decklistFocus.requestFocus(),
-                                            );
-                                      },
-                                    ),
-                                  ),
-                                )
-                              else if (_previewDesktop(state))
-                                Positioned.fill(
-                                  child: _previewView(context, state, cubit),
-                                )
-                              else if (_runningDesktop(state))
-                                Positioned.fill(
-                                  child: _webColumn(
-                                    RunningView(
-                                      isWeb: widget.isWeb,
-                                      state: state,
-                                      thumbnailImage: widget.thumbnailImage,
-                                      onCancel: cubit.cancel,
-                                    ),
-                                  ),
-                                ),
-                              if (state.phase == ForgePhase.preview &&
-                                  state.preview?.backPicker != null)
-                                Positioned(
-                                  left: 0,
-                                  right: 0,
-                                  bottom: _previewFooter,
-                                  child: BackPickerPanel(
-                                    preview: state.preview!,
-                                    front: state.preview!.backPicker!,
-                                    thumbnailImage: widget.thumbnailImage,
-                                    onClose: cubit.closeBackPicker,
-                                    onSelect: (back) => cubit.setTokenBack(
-                                      state.preview!.backPicker!,
-                                      back,
-                                    ),
-                                  ),
-                                )
-                              else if (state.phase == ForgePhase.preview)
-                                // FT-128 (MA2) : le panneau monte et descend.
-                                Positioned(
-                                  left: 0,
-                                  right: 0,
-                                  bottom: _previewFooter,
-                                  child: PanelPresence(
-                                    duration: ForgeMotion.panel,
-                                    lead: ForgeMotion.panelOutlineLead,
-                                    panel: state.preview?.open == null
-                                        ? null
-                                        : PrintingsPanel(
-                                            preview: state.preview!,
-                                            thumbnailImage:
-                                                widget.thumbnailImage,
-                                            onClose: cubit.closeCard,
-                                            onSelect: cubit.selectVariant,
-                                            onRetry: cubit.retryPrintings,
-                                            onImportDesign:
-                                                cubit.pickDesignImage,
-                                            onSelectDesign: cubit.selectDesign,
-                                            onRevert: cubit.revertToScryfall,
-                                            onDropImage: cubit.importDesign,
-                                            onLanguage: cubit.setGroupLanguage,
-                                            onRetryLanguages:
-                                                cubit.retryLanguages,
-                                            onZoomPrinting:
-                                                cubit.openZoomPrinting,
-                                            onStepCopy: cubit.stepCopy,
-                                            onApplyAll: cubit.applyToAllCopies,
-                                            onApplyVariantToAll:
-                                                cubit.applyVariantToAll,
-                                            collapsed: state.collapsed,
-                                            onToggleCategory:
-                                                cubit.toggleCategory,
-                                            onApplyArt: cubit.applyArtToCopy,
-                                            onApplyDesignToAll:
-                                                cubit.applyDesignToAll,
-                                            onFullArtFilter:
-                                                cubit.setFullArtFilter,
-                                            onSetFilter: cubit.setSetFilter,
-                                            onArtistFilter:
-                                                cubit.setArtistFilter,
-                                            onClearFilters: cubit.clearFilters,
-                                          ),
-                                  ),
-                                ),
-                              // FT-077 : message d'erreur de Mes designs.
-                              if (state.phase == ForgePhase.preview &&
-                                  state.preview?.notice != null)
-                                Positioned(
-                                  left: 0,
-                                  right: 0,
-                                  bottom: state.preview!.open != null
-                                      ? _previewFooter +
-                                            PrintingsPanel.heightOf(
-                                              state.preview!,
-                                              MediaQuery.sizeOf(context),
-                                            ) +
-                                            16
-                                      : 96,
-                                  child: Center(
-                                    child: NoticeBanner(
-                                      notice: state.preview!.notice!,
-                                      onDismiss: cubit.dismissNotice,
-                                    ),
-                                  ),
-                                ),
-                              // FT-065 : au-dessus du panneau s'il est ouvert.
-                              // FT-128 (MA8) : le bandeau monte et redescend.
-                              if (state.phase == ForgePhase.preview &&
-                                  state.preview != null)
-                                Positioned(
-                                  left: 0,
-                                  right: 0,
-                                  bottom: state.preview!.open != null
-                                      ? _previewFooter +
-                                            PrintingsPanel.heightOf(
-                                              state.preview!,
-                                              MediaQuery.sizeOf(context),
-                                            ) +
-                                            16
-                                      : 96,
-                                  child: ToastPresence(
-                                    toast: state.preview!.undo == null
-                                        ? null
-                                        : Center(
-                                            child: UndoBanner(
-                                              undo: state.preview!.undo!,
-                                              undoKey: ForgeKeys.undoButton,
-                                              secondaryKey:
-                                                  ForgeKeys.undoSecondary,
-                                              onSecondary:
-                                                  state.preview!.undo!.kind ==
-                                                          PreviewUndoKind
-                                                              .languageApplied &&
-                                                      state
-                                                              .preview!
-                                                              .undo!
-                                                              .fallbacks >
-                                                          0
-                                                  ? cubit.showFallbacks
+                              // FT-128 (MA13) : l'écran de la phase et ses
+                              // panneaux glissent d'une phase à l'autre ; la
+                              // barre, au-dessus, et les Réglages, par-dessus,
+                              // ne bougent pas.
+                              Positioned.fill(
+                                child: PhaseMotion(
+                                  phase: state.phase,
+                                  child: Stack(
+                                    children: [
+                                      if (_webHome(state))
+                                        Positioned.fill(
+                                          child: PhaseSlide(
+                                            child: WebHomeView(
+                                              state: state,
+                                              thumbnailImage:
+                                                  widget.thumbnailImage,
+                                              focusNode: _decklistFocus,
+                                              onText: cubit.pasteText,
+                                              onFile: (name, text) =>
+                                                  cubit.loadFile(
+                                                    name: name,
+                                                    text: text,
+                                                  ),
+                                              onPickFile: () => cubit.pickFile(
+                                                archives: state.deckTransfer,
+                                              ),
+                                              // FT-121 : un deck `.zip` déposé.
+                                              onArchive: state.deckTransfer
+                                                  ? (name, bytes) =>
+                                                        cubit.loadArchive(
+                                                          name: name,
+                                                          bytes: bytes,
+                                                        )
                                                   : null,
-                                              onUndo: cubit.undoPreview,
-                                              onDismiss: cubit.dismissUndo,
+                                              onCancelImport:
+                                                  cubit.cancelImport,
+                                              isWeb: widget.isWeb,
+                                              onPreview: cubit.openPreview,
+                                              onForge: cubit.forge,
+                                              firstPrintings:
+                                                  cubit.firstPrintings,
+                                              onScale: widget.isWeb
+                                                  ? null
+                                                  : cubit.setScale,
+                                              stepsLine: widget.isWeb
+                                                  ? webStepsLineFor(
+                                                      GameScope.copyOf(context),
+                                                    )
+                                                  : desktopStepsLineFor(
+                                                      GameScope.copyOf(context),
+                                                    ),
+                                              below: _homeBelow(
+                                                context,
+                                                state,
+                                                cubit,
+                                              ),
+                                              showPreview:
+                                                  state.phase !=
+                                                  ForgePhase.failed,
+                                              showStatus:
+                                                  state.phase !=
+                                                  ForgePhase.failed,
                                             ),
                                           ),
+                                        )
+                                      else if (_doneDesktop(state))
+                                        Positioned.fill(
+                                          child: PhaseSlide(
+                                            child: _webColumn(
+                                              DoneView(
+                                                export: _exportActions(
+                                                  state,
+                                                  cubit,
+                                                ),
+                                                isWeb: widget.isWeb, // FT-088 : sans l'avertissement d'upscale.
+                                                state: widget.isWeb
+                                                    ? state.copyWith(
+                                                        warnings: _warnings(
+                                                          state,
+                                                        ),
+                                                      )
+                                                    : state,
+                                                thumbnailImage:
+                                                    widget.thumbnailImage,
+                                                // FT-086 : sur le web, chaque PDF se télécharge.
+                                                onReveal: widget.isWeb
+                                                    ? cubit.downloadPdfs
+                                                    : cubit.reveal,
+                                                onOpenPdfAt: cubit.openPdfAt,
+                                                onNewDecklist:
+                                                    cubit.newDecklist,
+                                                onEditDecklist: () {
+                                                  cubit.editDecklist();
+                                                  WidgetsBinding.instance
+                                                      .addPostFrameCallback(
+                                                        (_) => _decklistFocus
+                                                            .requestFocus(),
+                                                      );
+                                                },
+                                              ),
+                                            ),
+                                          ),
+                                        )
+                                      else if (_previewDesktop(state))
+                                        Positioned.fill(
+                                          child: _previewView(
+                                            context,
+                                            state,
+                                            cubit,
+                                          ),
+                                        )
+                                      else if (_runningDesktop(state))
+                                        Positioned.fill(
+                                          child: PhaseSlide(
+                                            child: _webColumn(
+                                              RunningView(
+                                                isWeb: widget.isWeb,
+                                                state: state,
+                                                thumbnailImage:
+                                                    widget.thumbnailImage,
+                                                onCancel: cubit.cancel,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      if (state.phase == ForgePhase.preview &&
+                                          state.preview?.backPicker != null)
+                                        Positioned(
+                                          left: 0,
+                                          right: 0,
+                                          bottom: _previewFooter,
+                                          child: BackPickerPanel(
+                                            preview: state.preview!,
+                                            front: state.preview!.backPicker!,
+                                            thumbnailImage:
+                                                widget.thumbnailImage,
+                                            onClose: cubit.closeBackPicker,
+                                            onSelect: (back) =>
+                                                cubit.setTokenBack(
+                                                  state.preview!.backPicker!,
+                                                  back,
+                                                ),
+                                          ),
+                                        )
+                                      else if (state.phase ==
+                                          ForgePhase.preview)
+                                        // FT-128 (MA2) : le panneau monte et descend.
+                                        Positioned(
+                                          left: 0,
+                                          right: 0,
+                                          bottom: _previewFooter,
+                                          child: PanelPresence(
+                                            duration: ForgeMotion.panel,
+                                            lead: ForgeMotion.panelOutlineLead,
+                                            panel: state.preview?.open == null
+                                                ? null
+                                                : PrintingsPanel(
+                                                    preview: state.preview!,
+                                                    thumbnailImage:
+                                                        widget.thumbnailImage,
+                                                    onClose: cubit.closeCard,
+                                                    onSelect:
+                                                        cubit.selectVariant,
+                                                    onRetry:
+                                                        cubit.retryPrintings,
+                                                    onImportDesign:
+                                                        cubit.pickDesignImage,
+                                                    onSelectDesign:
+                                                        cubit.selectDesign,
+                                                    onRevert:
+                                                        cubit.revertToScryfall,
+                                                    onDropImage:
+                                                        cubit.importDesign,
+                                                    onLanguage:
+                                                        cubit.setGroupLanguage,
+                                                    onRetryLanguages:
+                                                        cubit.retryLanguages,
+                                                    onZoomPrinting:
+                                                        cubit.openZoomPrinting,
+                                                    onStepCopy: cubit.stepCopy,
+                                                    onApplyAll:
+                                                        cubit.applyToAllCopies,
+                                                    onApplyVariantToAll:
+                                                        cubit.applyVariantToAll,
+                                                    collapsed: state.collapsed,
+                                                    onToggleCategory:
+                                                        cubit.toggleCategory,
+                                                    onApplyArt:
+                                                        cubit.applyArtToCopy,
+                                                    onApplyDesignToAll:
+                                                        cubit.applyDesignToAll,
+                                                    onFullArtFilter:
+                                                        cubit.setFullArtFilter,
+                                                    onSetFilter:
+                                                        cubit.setSetFilter,
+                                                    onArtistFilter:
+                                                        cubit.setArtistFilter,
+                                                    onClearFilters:
+                                                        cubit.clearFilters,
+                                                  ),
+                                          ),
+                                        ),
+                                      // FT-077 : message d'erreur de Mes designs.
+                                      if (state.phase == ForgePhase.preview &&
+                                          state.preview?.notice != null)
+                                        Positioned(
+                                          left: 0,
+                                          right: 0,
+                                          bottom: state.preview!.open != null
+                                              ? _previewFooter +
+                                                    PrintingsPanel.heightOf(
+                                                      state.preview!,
+                                                      MediaQuery.sizeOf(
+                                                        context,
+                                                      ),
+                                                    ) +
+                                                    16
+                                              : 96,
+                                          child: Center(
+                                            child: NoticeBanner(
+                                              notice: state.preview!.notice!,
+                                              onDismiss: cubit.dismissNotice,
+                                            ),
+                                          ),
+                                        ),
+                                      // FT-065 : au-dessus du panneau s'il est ouvert.
+                                      // FT-128 (MA8) : le bandeau monte et redescend.
+                                      if (state.phase == ForgePhase.preview &&
+                                          state.preview != null)
+                                        Positioned(
+                                          left: 0,
+                                          right: 0,
+                                          bottom: state.preview!.open != null
+                                              ? _previewFooter +
+                                                    PrintingsPanel.heightOf(
+                                                      state.preview!,
+                                                      MediaQuery.sizeOf(
+                                                        context,
+                                                      ),
+                                                    ) +
+                                                    16
+                                              : 96,
+                                          child: ToastPresence(
+                                            toast: state.preview!.undo == null
+                                                ? null
+                                                : Center(
+                                                    child: UndoBanner(
+                                                      undo:
+                                                          state.preview!.undo!,
+                                                      undoKey:
+                                                          ForgeKeys.undoButton,
+                                                      secondaryKey: ForgeKeys
+                                                          .undoSecondary,
+                                                      onSecondary:
+                                                          state
+                                                                      .preview!
+                                                                      .undo!
+                                                                      .kind ==
+                                                                  PreviewUndoKind
+                                                                      .languageApplied &&
+                                                              state
+                                                                      .preview!
+                                                                      .undo!
+                                                                      .fallbacks >
+                                                                  0
+                                                          ? cubit.showFallbacks
+                                                          : null,
+                                                      onUndo: cubit.undoPreview,
+                                                      onDismiss:
+                                                          cubit.dismissUndo,
+                                                    ),
+                                                  ),
+                                          ),
+                                        ),
+                                      // FT-077 : cadrage d'une image perso, par-dessus tout
+                                      // l'Aperçu.
+                                      if (state.phase == ForgePhase.preview &&
+                                          state.preview?.crop != null) ...[
+                                        Positioned.fill(
+                                          child: ColoredBox(color: c.scrim),
+                                        ),
+                                        Center(
+                                          child: SingleChildScrollView(
+                                            child: CropDialog(
+                                              key: ValueKey(
+                                                state.preview!.crop!.sourcePath,
+                                              ),
+                                              session: state.preview!.crop!,
+                                              thumbnailImage:
+                                                  widget.thumbnailImage,
+                                              upscale:
+                                                  !state.settings.skipUpscale &&
+                                                  state.engine is EngineReady,
+                                              onChanged: (f, {back = false}) =>
+                                                  cubit.updateCrop(
+                                                    f,
+                                                    back: back,
+                                                  ),
+                                              onConfirm: cubit.confirmCrop,
+                                              onCancel: cubit.cancelCrop,
+                                              onPickBack: cubit.pickDesignBack,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                      // FT-084 : vue grande carte, au-dessus du panneau.
+                                      if (state.phase == ForgePhase.preview &&
+                                          state.preview?.zoom != null)
+                                        Positioned.fill(
+                                          child: CardZoomView(
+                                            preview: state.preview!,
+                                            thumbnailImage: _previewThumbnails(
+                                              state,
+                                            ),
+                                            onClose: cubit.closeZoom,
+                                            onStep: cubit.zoomStep,
+                                            onFace: cubit.zoomFace,
+                                            onChange:
+                                                cubit.changeZoomedPrinting,
+                                            onUse: cubit.useZoomedPrinting,
+                                          ),
+                                        ),
+                                    ],
                                   ),
                                 ),
-                              // FT-077 : cadrage d'une image perso, par-dessus tout
-                              // l'Aperçu.
-                              if (state.phase == ForgePhase.preview &&
-                                  state.preview?.crop != null) ...[
-                                Positioned.fill(
-                                  child: ColoredBox(color: c.scrim),
-                                ),
-                                Center(
-                                  child: SingleChildScrollView(
-                                    child: CropDialog(
-                                      key: ValueKey(
-                                        state.preview!.crop!.sourcePath,
-                                      ),
-                                      session: state.preview!.crop!,
-                                      thumbnailImage: widget.thumbnailImage,
-                                      upscale:
-                                          !state.settings.skipUpscale &&
-                                          state.engine is EngineReady,
-                                      onChanged: (f, {back = false}) =>
-                                          cubit.updateCrop(f, back: back),
-                                      onConfirm: cubit.confirmCrop,
-                                      onCancel: cubit.cancelCrop,
-                                      onPickBack: cubit.pickDesignBack,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                              // FT-084 : vue grande carte, au-dessus du panneau.
-                              if (state.phase == ForgePhase.preview &&
-                                  state.preview?.zoom != null)
-                                Positioned.fill(
-                                  child: CardZoomView(
-                                    preview: state.preview!,
-                                    thumbnailImage: _previewThumbnails(state),
-                                    onClose: cubit.closeZoom,
-                                    onStep: cubit.zoomStep,
-                                    onFace: cubit.zoomFace,
-                                    onChange: cubit.changeZoomedPrinting,
-                                    onUse: cubit.useZoomedPrinting,
-                                  ),
-                                ),
+                              ),
                               if (state.settingsOpen) ...[
                                 Positioned.fill(
                                   child: GestureDetector(
@@ -878,7 +957,8 @@ class _ForgePageState extends State<ForgePage> {
     final print = state.settings.print;
     return PreviewView(
       state: state,
-      body: _previewBody(state, cubit),
+      // FT-128 (MA13) : seul le corps glisse ; l'en-tête et le pied restent.
+      body: PhaseSlide(child: _previewBody(state, cubit)),
       footerLeading: _previewLeading(context, state, cubit),
       printColors: print.colorPreset == ColorPreset.neutral
           ? null

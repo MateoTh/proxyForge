@@ -26,6 +26,7 @@ import '../widgets/mobile_footer.dart';
 import '../widgets/mobile_design_sheets.dart';
 import '../widgets/mobile_token_section.dart';
 import '../widgets/printings_sheet.dart';
+import '../../motion/phase_motion.dart';
 import '../../motion/panel_presence.dart';
 import '../../motion/toast_presence.dart';
 import '../../theme/forge_motion.dart';
@@ -88,7 +89,8 @@ class MobilePreviewScreen extends StatelessWidget {
               designCount: preview.designs.designs.length,
               onDesigns: () => DesignsDialog.showSheet(context, thumbnailImage),
             ),
-            Expanded(child: _grid(preview)),
+            // FT-128 (MA13) : le corps glisse, en-tête et pied restent.
+            Expanded(child: PhaseSlide(child: _grid(preview))),
             // FT-102 (MB5) : aide et « Forger » sur une ligne.
             MobileFooter(
               child: Row(

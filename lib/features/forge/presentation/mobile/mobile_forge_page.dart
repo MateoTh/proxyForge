@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../domain/ports/page_renderer.dart';
 import '../cubit/forge_cubit.dart';
 import '../cubit/forge_state.dart';
+import '../motion/phase_motion.dart';
 import '../theme/forge_colors.dart';
 import '../widgets/card_tile.dart' show ThumbnailImage, cardThumbnail;
 import 'screens/mobile_done_screen.dart';
@@ -79,6 +80,12 @@ class MobileForgePage extends StatelessWidget {
         onCalibrate: cubit.buildCalibrationSheet,
       );
     }
+    // FT-128 (MA13) : le corps de l'écran glisse d'une phase à l'autre ;
+    // barre et pied de chaque écran restent en place (P15).
+    return PhaseMotion(phase: state.phase, child: _phaseScreen(state, cubit));
+  }
+
+  Widget _phaseScreen(ForgeState state, ForgeCubit cubit) {
     switch (state.phase) {
       case ForgePhase.idle:
       case ForgePhase.failed:

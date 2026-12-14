@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../cubit/forge_state.dart';
 import '../../formats.dart';
+import '../../motion/phase_motion.dart';
 import '../../motion/home_motion.dart';
 import '../../theme/forge_colors.dart';
 import '../../theme/forge_icons.dart';
@@ -237,109 +238,113 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
                   zoneKey: MobileKeys.webStrokes,
                 ),
               ),
+              // FT-128 (MA13) : le contenu glisse ; la barre et les traits
+              // du fond restent en place.
               Positioned.fill(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 14,
-                    children: [
-                      // FT-114 : trois lignes, le nom du jeu est le
-                      // sélecteur (liste de 240).
-                      const GameTitle(
-                        key: MobileKeys.webHeroTitle,
-                        size: ForgeSize.screen,
-                        listWidth: 240,
-                      ),
-                      Text(
-                        webHeroLine,
-                        style: ForgeText.ui(ForgeSize.body, color: c.fg3),
-                      ),
-                      card,
-                      // Fond `bg` à la largeur du texte : les traits ne
-                      // barrent pas la ligne.
-                      if (unrecognized != null)
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          // FT-128 MA7 : nouvelle ligne fautive.
-                          child: NoticeShake(
-                            color: c.wa,
-                            cue: shake,
-                            child: ColoredBox(
-                              color: c.bg,
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 2,
-                                ),
-                                child: Row(
-                                  key: MobileKeys.unrecognizedLine,
-                                  mainAxisSize: MainAxisSize.min,
-                                  spacing: 8,
-                                  children: [
-                                    Icon(
-                                      ForgeIcons.alert,
-                                      size: 16,
-                                      color: c.wa,
-                                    ),
-                                    Flexible(
-                                      child: Text(
-                                        unrecognized,
-                                        style: ForgeText.ui(
-                                          ForgeSize.body,
-                                          color: c.fg1,
+                child: PhaseSlide(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 14,
+                      children: [
+                        // FT-114 : trois lignes, le nom du jeu est le
+                        // sélecteur (liste de 240).
+                        const GameTitle(
+                          key: MobileKeys.webHeroTitle,
+                          size: ForgeSize.screen,
+                          listWidth: 240,
+                        ),
+                        Text(
+                          webHeroLine,
+                          style: ForgeText.ui(ForgeSize.body, color: c.fg3),
+                        ),
+                        card,
+                        // Fond `bg` à la largeur du texte : les traits ne
+                        // barrent pas la ligne.
+                        if (unrecognized != null)
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            // FT-128 MA7 : nouvelle ligne fautive.
+                            child: NoticeShake(
+                              color: c.wa,
+                              cue: shake,
+                              child: ColoredBox(
+                                color: c.bg,
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 2,
+                                  ),
+                                  child: Row(
+                                    key: MobileKeys.unrecognizedLine,
+                                    mainAxisSize: MainAxisSize.min,
+                                    spacing: 8,
+                                    children: [
+                                      Icon(
+                                        ForgeIcons.alert,
+                                        size: 16,
+                                        color: c.wa,
+                                      ),
+                                      Flexible(
+                                        child: Text(
+                                          unrecognized,
+                                          style: ForgeText.ui(
+                                            ForgeSize.body,
+                                            color: c.fg1,
+                                          ),
                                         ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),
                           ),
+                        if (failed)
+                          MobileErrorCard(
+                            failure: state.failure!,
+                            onRetry: widget.onRetry,
+                            onEdit: () {
+                              widget.onEdit?.call();
+                              _focus.requestFocus();
+                            },
+                          ),
+                        // Fond `bg` : les traits passent derrière, pas à
+                        // travers un bouton inerte.
+                        ColoredBox(
+                          color: c.bg,
+                          child: MobileSecondaryButton(
+                            key: MobileKeys.previewCardsButton,
+                            label: changeArtworksLabel,
+                            icon: ForgeIcons.image,
+                            height: 48,
+                            onPressed: canGo ? widget.onPreview : null,
+                          ),
                         ),
-                      if (failed)
-                        MobileErrorCard(
-                          failure: state.failure!,
-                          onRetry: widget.onRetry,
-                          onEdit: () {
-                            widget.onEdit?.call();
-                            _focus.requestFocus();
-                          },
+                        ColoredBox(
+                          color: c.bg,
+                          child: MobilePrimaryButton(
+                            key: MobileKeys.forgeButton,
+                            label: forgeLabel,
+                            icon: ForgeIcons.hammer,
+                            onPressed: canGo ? widget.onForge : null,
+                          ),
                         ),
-                      // Fond `bg` : les traits passent derrière, pas à
-                      // travers un bouton inerte.
-                      ColoredBox(
-                        color: c.bg,
-                        child: MobileSecondaryButton(
-                          key: MobileKeys.previewCardsButton,
-                          label: changeArtworksLabel,
-                          icon: ForgeIcons.image,
-                          height: 48,
-                          onPressed: canGo ? widget.onPreview : null,
+                        Center(
+                          child: WebSheet(
+                            sheetKey: MobileKeys.webSheet,
+                            text: text,
+                            print: state.settings.print,
+                            thumbnailImage: thumbs,
+                            firstPrintings: widget.firstPrintings,
+                            maxWidth: 250,
+                            maxHeight: 1000,
+                            slug: false,
+                          ),
                         ),
-                      ),
-                      ColoredBox(
-                        color: c.bg,
-                        child: MobilePrimaryButton(
-                          key: MobileKeys.forgeButton,
-                          label: forgeLabel,
-                          icon: ForgeIcons.hammer,
-                          onPressed: canGo ? widget.onForge : null,
-                        ),
-                      ),
-                      Center(
-                        child: WebSheet(
-                          sheetKey: MobileKeys.webSheet,
-                          text: text,
-                          print: state.settings.print,
-                          thumbnailImage: thumbs,
-                          firstPrintings: widget.firstPrintings,
-                          maxWidth: 250,
-                          maxHeight: 1000,
-                          slug: false,
-                        ),
-                      ),
-                      const WebMention.short(key: MobileKeys.webMention),
-                    ],
+                        const WebMention.short(key: MobileKeys.webMention),
+                      ],
+                    ),
                   ),
                 ),
               ),

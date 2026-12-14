@@ -208,6 +208,8 @@ void main() {
         ],
       ),
     );
+    // FT-128 (MA13) : l'accueil passe à En cours ; l'écran glisse 300 ms.
+    await tester.pump(const Duration(milliseconds: 300));
 
     final run = tester.getRect(find.byType(RunningView));
     expect(run.left, 460);

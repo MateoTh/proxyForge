@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../cubit/forge_state.dart';
 import '../../forge_keys.dart';
+import '../../motion/phase_motion.dart';
 import '../../motion/running_motion.dart';
 import '../../theme/forge_colors.dart';
 import '../../theme/forge_text.dart';
@@ -49,116 +50,119 @@ class MobileRunningScreen extends StatelessWidget {
           showSettings: false,
           title: mobileDeckTitle(state.input),
         ),
+        // FT-128 (MA13) : le corps glisse, barre et pied restent.
         Expanded(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 16,
-              children: [
-                // Jamais coupé ni replié (charte, règle 7) : faute de place,
-                // le groupe rétrécit.
-                SizedBox(
-                  height: ForgeSize.hero * 0.92,
-                  child: counter == null
-                      ? null
-                      : FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.bottomLeft,
-                          child: Row(
-                            key: ForgeKeys.runCounter,
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.baseline,
-                            textBaseline: TextBaseline.alphabetic,
-                            spacing: 10,
-                            children: [
-                              Text(
-                                counter.value,
-                                softWrap: false,
-                                style: ForgeText.display(
-                                  ForgeSize.hero,
-                                  color: c.fg1,
+          child: PhaseSlide(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 16,
+                children: [
+                  // Jamais coupé ni replié (charte, règle 7) : faute de place,
+                  // le groupe rétrécit.
+                  SizedBox(
+                    height: ForgeSize.hero * 0.92,
+                    child: counter == null
+                        ? null
+                        : FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.bottomLeft,
+                            child: Row(
+                              key: ForgeKeys.runCounter,
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.baseline,
+                              textBaseline: TextBaseline.alphabetic,
+                              spacing: 10,
+                              children: [
+                                Text(
+                                  counter.value,
+                                  softWrap: false,
+                                  style: ForgeText.display(
+                                    ForgeSize.hero,
+                                    color: c.fg1,
+                                  ),
                                 ),
-                              ),
-                              Text(
-                                counter.unit,
-                                softWrap: false,
-                                // La maquette dessine 32, hors échelle : `screen`, et le
-                                // groupe rétrécit (journal de pivot).
-                                style: ForgeText.display(
-                                  ForgeSize.screen,
-                                  color: c.fg1,
+                                Text(
+                                  counter.unit,
+                                  softWrap: false,
+                                  // La maquette dessine 32, hors échelle : `screen`, et le
+                                  // groupe rétrécit (journal de pivot).
+                                  style: ForgeText.display(
+                                    ForgeSize.screen,
+                                    color: c.fg1,
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
-                        ),
-                ),
-                // FT-128 (MA5, P2) : la barre glisse au sein d'une étape.
-                RunProgressBar(
-                  barKey: ForgeKeys.runBar,
-                  fraction: state.run.fraction,
-                  step: runActiveStep(state),
-                ),
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    border: Border(top: BorderSide(color: c.bd)),
                   ),
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 1),
-                    child: Column(
-                      children: [
-                        for (final (i, step) in steps.indexed)
-                          RunStepRow(
-                            step: step,
-                            number: i + 1,
-                            detail: runStepDetail(step, state),
-                          ),
-                      ],
+                  // FT-128 (MA5, P2) : la barre glisse au sein d'une étape.
+                  RunProgressBar(
+                    barKey: ForgeKeys.runBar,
+                    fraction: state.run.fraction,
+                    step: runActiveStep(state),
+                  ),
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      border: Border(top: BorderSide(color: c.bd)),
                     ),
-                  ),
-                ),
-                if (tiles.isNotEmpty)
-                  LayoutBuilder(
-                    builder: (context, box) {
-                      final width =
-                          ((box.maxWidth - gap * (columns - 1)) / columns)
-                              .floorToDouble();
-                      return Wrap(
-                        key: MobileKeys.runGrid,
-                        spacing: gap,
-                        runSpacing: gap,
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 1),
+                      child: Column(
                         children: [
-                          for (final (i, tile) in tiles.indexed)
-                            SizedBox(
-                              width: width,
-                              height:
-                                  width /
-                                  CardFormatScope.of(context).aspectRatio,
-                              // FT-128 (MA5) : apparition quand l'image
-                              // arrive.
-                              child: RunTileMotion(
-                                index: i,
-                                look: tile.look,
-                                child: RunTileView(
-                                  tile: tile,
-                                  thumbnailImage: thumbnailImage,
-                                ),
-                              ),
+                          for (final (i, step) in steps.indexed)
+                            RunStepRow(
+                              step: step,
+                              number: i + 1,
+                              detail: runStepDetail(step, state),
                             ),
                         ],
-                      );
-                    },
+                      ),
+                    ),
                   ),
-                Text(
-                  mobileRunningHelp,
-                  style: ForgeText.ui(
-                    ForgeSize.caption,
-                    color: c.fg3,
-                    height: 1.5,
+                  if (tiles.isNotEmpty)
+                    LayoutBuilder(
+                      builder: (context, box) {
+                        final width =
+                            ((box.maxWidth - gap * (columns - 1)) / columns)
+                                .floorToDouble();
+                        return Wrap(
+                          key: MobileKeys.runGrid,
+                          spacing: gap,
+                          runSpacing: gap,
+                          children: [
+                            for (final (i, tile) in tiles.indexed)
+                              SizedBox(
+                                width: width,
+                                height:
+                                    width /
+                                    CardFormatScope.of(context).aspectRatio,
+                                // FT-128 (MA5) : apparition quand l'image
+                                // arrive.
+                                child: RunTileMotion(
+                                  index: i,
+                                  look: tile.look,
+                                  child: RunTileView(
+                                    tile: tile,
+                                    thumbnailImage: thumbnailImage,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        );
+                      },
+                    ),
+                  Text(
+                    mobileRunningHelp,
+                    style: ForgeText.ui(
+                      ForgeSize.caption,
+                      color: c.fg3,
+                      height: 1.5,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
