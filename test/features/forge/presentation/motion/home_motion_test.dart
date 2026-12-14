@@ -252,7 +252,9 @@ void main() {
           closeTo(_curve(0.5), 0.02),
         );
         await tester.pump(ms(50));
-        expect(_opacityOf(tester, HomeMotion.countFade), 1);
+        // Au repos : le texte d'avant, sans fondu.
+        expect(find.byKey(HomeMotion.countFade), findsNothing);
+        expect(find.text(_threeLine), findsOneWidget);
       });
     }
   });
@@ -300,7 +302,10 @@ void main() {
 
     testWidgets('web: « Essayer un exemple » does not roll', (tester) async {
       await _pumpPage(tester, isWeb: true);
-      await tester.tap(find.byKey(ForgeKeys.webTryExample));
+      // Le geste du bouton (sous le pli sans les polices embarquées).
+      tester
+          .widget<ForgeSecondaryButton>(find.byKey(ForgeKeys.webTryExample))
+          .onPressed!();
       await _settleState(tester);
       await tester.pump(ms(10));
       expect(_rolling, findsNothing);

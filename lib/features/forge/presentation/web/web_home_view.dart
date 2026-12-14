@@ -9,6 +9,7 @@ import '../deck_transfer_formats.dart';
 import '../cubit/forge_state.dart';
 import '../forge_keys.dart';
 import '../formats.dart' show changeArtworksLabel, scaleLabel;
+import '../motion/home_motion.dart';
 import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
 import '../theme/forge_text.dart';
@@ -127,131 +128,145 @@ class WebHomeView extends StatelessWidget {
     final canGo = state.canForge && recognized;
     final print = state.settings.print;
 
-    return LayoutBuilder(
-      builder: (context, box) {
-        final width = box.maxWidth;
-        final padX = WebAppBar.padFor(width);
-        // FT-111 : au-delà de 1600, la composition se décale vers le centre.
-        final o = offsetFor(width);
-        final composition = width - 2 * o;
-        final column = (composition - 2 * padX).clamp(0.0, leftWidth);
-        final sheetWidth = composition - sheetLeft - 28;
-        final pageHeight = box.maxHeight + WebAppBar.height;
+    // FT-128 MA7 : signaux du roulement et du tremblement, d'un état à
+    // l'autre.
+    return HomeCues(
+      input: state.input,
+      example: GameScope.copyOf(context).exampleDecklist,
+      builder: (context, roll, shake) => LayoutBuilder(
+        builder: (context, box) {
+          final width = box.maxWidth;
+          final padX = WebAppBar.padFor(width);
+          // FT-111 : au-delà de 1600, la composition se décale vers le centre.
+          final o = offsetFor(width);
+          final composition = width - 2 * o;
+          final column = (composition - 2 * padX).clamp(0.0, leftWidth);
+          final sheetWidth = composition - sheetLeft - 28;
+          final pageHeight = box.maxHeight + WebAppBar.height;
 
-        final left = SizedBox(
-          width: column,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 20,
-            children: [
-              const _Title(),
-              Builder(
-                builder: (context) => Text(
-                  webHeroLine,
-                  style: ForgeText.ui(
-                    ForgeSize.title,
-                    color: ForgeColors.of(context).fg3,
-                    height: 1.3,
+          final left = SizedBox(
+            width: column,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 20,
+              children: [
+                const _Title(),
+                Builder(
+                  builder: (context) => Text(
+                    webHeroLine,
+                    style: ForgeText.ui(
+                      ForgeSize.title,
+                      color: ForgeColors.of(context).fg3,
+                      height: 1.3,
+                    ),
+                  ),
+                ),
+                _DecklistCard(
+                  text: text,
+                  filled: filled,
+                  example: example,
+                  countLine: webCountLine(parsed),
+                  roll: roll,
+                  showStatus: showStatus,
+                  recognized: recognized,
+                  focusNode: focusNode,
+                  onText: onText,
+                  onFile: onFile,
+                  onPickFile: onPickFile,
+                  onPreview: !showPreview ? null : (canGo ? onPreview : null),
+                  showPreview: showPreview,
+                  onForge: canGo ? onForge : null,
+                  scale: onScale == null ? null : state.settings.scale,
+                  onScale: onScale,
+                  onArchive: onArchive,
+                  onCancelImport: onCancelImport,
+                  deckImport: state.deckImport,
+                  isWeb: isWeb,
+                ),
+                if (below case final below?)
+                  // FT-128 MA7 : l'avis des lignes non reconnues tremble.
+                  below.key == ForgeKeys.decklistNotice
+                      ? NoticeShake(
+                          color: ForgeColors.of(context).wa,
+                          cue: shake,
+                          child: below,
+                        )
+                      : below
+                else if (!filled)
+                  _StepsLine(
+                    steps:
+                        stepsLine ?? webStepsLineFor(GameScope.copyOf(context)),
+                  ),
+              ],
+            ),
+          );
+
+          final scroll = CustomScrollView(
+            // La page est courte : tout est construit, même sous le pli.
+            cacheExtent: 4000,
+            slivers: [
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(o + padX, 24, o + padX, 0),
+                sliver: SliverToBoxAdapter(
+                  child: Align(alignment: Alignment.centerLeft, child: left),
+                ),
+              ),
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: Align(
+                  alignment: Alignment.bottomLeft,
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(o + padX, 24, o + padX, 18),
+                    child: SizedBox(
+                      width: column,
+                      child: const WebMention.long(key: ForgeKeys.webMention),
+                    ),
                   ),
                 ),
               ),
-              _DecklistCard(
-                text: text,
-                filled: filled,
-                example: example,
-                countLine: webCountLine(parsed),
-                showStatus: showStatus,
-                recognized: recognized,
-                focusNode: focusNode,
-                onText: onText,
-                onFile: onFile,
-                onPickFile: onPickFile,
-                onPreview: !showPreview ? null : (canGo ? onPreview : null),
-                showPreview: showPreview,
-                onForge: canGo ? onForge : null,
-                scale: onScale == null ? null : state.settings.scale,
-                onScale: onScale,
-                onArchive: onArchive,
-                onCancelImport: onCancelImport,
-                deckImport: state.deckImport,
-                isWeb: isWeb,
-              ),
-              if (below case final below?)
-                below
-              else if (!filled)
-                _StepsLine(
-                  steps:
-                      stepsLine ?? webStepsLineFor(GameScope.copyOf(context)),
-                ),
             ],
-          ),
-        );
+          );
 
-        final scroll = CustomScrollView(
-          // La page est courte : tout est construit, même sous le pli.
-          cacheExtent: 4000,
-          slivers: [
-            SliverPadding(
-              padding: EdgeInsets.fromLTRB(o + padX, 24, o + padX, 0),
-              sliver: SliverToBoxAdapter(
-                child: Align(alignment: Alignment.centerLeft, child: left),
-              ),
-            ),
-            SliverFillRemaining(
-              hasScrollBody: false,
-              child: Align(
-                alignment: Alignment.bottomLeft,
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(o + padX, 24, o + padX, 18),
-                  child: SizedBox(
-                    width: column,
-                    child: const WebMention.long(key: ForgeKeys.webMention),
-                  ),
+          if (sheetWidth < minSheetWidth) return scroll;
+
+          // La colonne de la planche est centrée dans la page (barre
+          // comprise), jamais à moins de 80 du haut.
+          final maxSheetHeight =
+              pageHeight - WebAppBar.height - 2 * 28 - WebSheet.slugRoom;
+          final grid = PrintPlanner.grid(
+            print.paper,
+            print.bleed,
+            layout: print.cutLayout,
+            // FT-118 : la carte du jeu.
+            format: CardFormatScope.of(context),
+          );
+          // FT-111 : sans plafond, la planche prend la hauteur disponible.
+          final k = [
+            sheetWidth / grid.pageWidth,
+            maxSheetHeight / grid.pageHeight,
+          ].reduce((a, b) => a < b ? a : b);
+          final columnHeight = WebSheet.slugRoom + grid.pageHeight * k;
+          final top = ((pageHeight - columnHeight) / 2).clamp(80.0, 1e9);
+
+          return Stack(
+            children: [
+              Positioned.fill(child: scroll),
+              Positioned(
+                left: o + sheetLeft,
+                top: top - WebAppBar.height,
+                child: WebSheet(
+                  text: text,
+                  print: print,
+                  thumbnailImage: thumbnailImage,
+                  firstPrintings: firstPrintings,
+                  maxWidth: sheetWidth,
+                  maxHeight: maxSheetHeight,
                 ),
               ),
-            ),
-          ],
-        );
-
-        if (sheetWidth < minSheetWidth) return scroll;
-
-        // La colonne de la planche est centrée dans la page (barre
-        // comprise), jamais à moins de 80 du haut.
-        final maxSheetHeight =
-            pageHeight - WebAppBar.height - 2 * 28 - WebSheet.slugRoom;
-        final grid = PrintPlanner.grid(
-          print.paper,
-          print.bleed,
-          layout: print.cutLayout,
-          // FT-118 : la carte du jeu.
-          format: CardFormatScope.of(context),
-        );
-        // FT-111 : sans plafond, la planche prend la hauteur disponible.
-        final k = [
-          sheetWidth / grid.pageWidth,
-          maxSheetHeight / grid.pageHeight,
-        ].reduce((a, b) => a < b ? a : b);
-        final columnHeight = WebSheet.slugRoom + grid.pageHeight * k;
-        final top = ((pageHeight - columnHeight) / 2).clamp(80.0, 1e9);
-
-        return Stack(
-          children: [
-            Positioned.fill(child: scroll),
-            Positioned(
-              left: o + sheetLeft,
-              top: top - WebAppBar.height,
-              child: WebSheet(
-                text: text,
-                print: print,
-                thumbnailImage: thumbnailImage,
-                firstPrintings: firstPrintings,
-                maxWidth: sheetWidth,
-                maxHeight: maxSheetHeight,
-              ),
-            ),
-          ],
-        );
-      },
+            ],
+          );
+        },
+      ),
     );
   }
 }
@@ -355,10 +370,17 @@ class WebDecklistStatus extends StatelessWidget {
     required this.ok,
     this.onClear,
     this.clearKey,
+    this.counts = false,
+    this.roll,
   });
 
   final String text;
   final bool ok;
+
+  /// FT-128 MA7 : une ligne de compte, dont les chiffres roulent quand
+  /// [roll] est neuf.
+  final bool counts;
+  final MotionCue? roll;
   final VoidCallback? onClear;
   final Key? clearKey;
 
@@ -381,10 +403,13 @@ class WebDecklistStatus extends StatelessWidget {
             color: ok ? c.ok : c.wa,
           ),
           Expanded(
-            child: Text(
-              text,
-              style: ForgeText.ui(ForgeSize.body, color: c.fg1),
-            ),
+            child: counts
+                ? CountRoll(
+                    text: text,
+                    style: ForgeText.ui(ForgeSize.body, color: c.fg1),
+                    cue: roll,
+                  )
+                : Text(text, style: ForgeText.ui(ForgeSize.body, color: c.fg1)),
           ),
           if (clear != null)
             WebLink(key: clearKey, label: webClearLabel, onPressed: clear),
@@ -415,7 +440,11 @@ class _DecklistCard extends StatefulWidget {
     this.onCancelImport,
     this.deckImport,
     this.isWeb = true,
+    this.roll,
   });
+
+  /// FT-128 MA7 : roulement des chiffres du compte.
+  final MotionCue? roll;
 
   final void Function(String name, Uint8List bytes)? onArchive;
   final VoidCallback? onCancelImport;
@@ -448,6 +477,9 @@ class _DecklistCardState extends State<_DecklistCard> {
   /// FT-121 (E3b) : un fichier survole la carte.
   bool _hover = false;
 
+  /// FT-128 MA9 : le texte déposé apparaît dans le champ (P4).
+  MotionCue? _dropped;
+
   Future<void> _onDragDone(DropDoneDetails details) async {
     setState(() => _hover = false);
     final file = details.files.firstOrNull;
@@ -459,6 +491,7 @@ class _DecklistCardState extends State<_DecklistCard> {
       return;
     }
     widget.onFile(file.name, await file.readAsString());
+    if (mounted) setState(() => _dropped = MotionCue());
   }
 
   @override
@@ -611,12 +644,15 @@ class _DecklistCardState extends State<_DecklistCard> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               header,
-              WebDecklistField(
-                key: ForgeKeys.decklistField,
-                text: text,
-                height: 132,
-                focusNode: focusNode,
-                onChanged: onText,
+              CueFade(
+                cue: _dropped,
+                child: WebDecklistField(
+                  key: ForgeKeys.decklistField,
+                  text: text,
+                  height: 132,
+                  focusNode: focusNode,
+                  onChanged: onText,
+                ),
               ),
               if (deckImport case DeckImportReading(:final fileName))
                 _ImportReading(
@@ -643,6 +679,8 @@ class _DecklistCardState extends State<_DecklistCard> {
                   key: ForgeKeys.webCountLine,
                   text: countLine,
                   ok: recognized,
+                  counts: true,
+                  roll: widget.roll,
                 ),
               footer,
             ],
@@ -650,13 +688,22 @@ class _DecklistCardState extends State<_DecklistCard> {
         ),
       ),
     );
-    if (!_hover) return card;
+    // FT-128 MA9 : le calque reste dans la pile pour pouvoir partir en
+    // fondu ; hors survol, il n'y a rien dedans.
     return Stack(
+      fit: StackFit.passthrough,
       children: [
         card,
         Positioned.fill(
           child: IgnorePointer(
-            child: _DropHover(extension: ext, takesDecks: takesDecks),
+            child: DropBreathe(
+              hovering: _hover,
+              builder: (context, contour) => _DropHover(
+                extension: ext,
+                takesDecks: takesDecks,
+                contour: contour,
+              ),
+            ),
           ),
         ),
       ],
@@ -665,45 +712,65 @@ class _DecklistCardState extends State<_DecklistCard> {
 }
 
 /// FT-121 (E3b) : « Déposez le fichier pour l'ouvrir », fond `sf2`, filet de
-/// 2 à l'encre, pas d'accent.
+/// 2. FT-128 MA9 (pivot E3b, Q4) : le filet passe à l'accent (« en
+/// cours ») et respire en opacité ([contour]).
 class _DropHover extends StatelessWidget {
-  const _DropHover({required this.extension, required this.takesDecks});
+  const _DropHover({
+    required this.extension,
+    required this.takesDecks,
+    required this.contour,
+  });
 
   final String extension;
   final bool takesDecks;
 
+  /// Opacité du filet d'accent (respiration de MA9).
+  final double contour;
+
   @override
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
-    return Container(
-      key: ForgeKeys.importDropHover,
-      decoration: BoxDecoration(
-        color: c.sf2,
-        border: Border.all(color: c.fg1, width: 2),
-      ),
-      alignment: Alignment.center,
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 8,
-        children: [
-          Icon(ForgeIcons.upload, size: 24, color: c.fg1),
-          Text(
-            dropHoverTitle,
-            style: ForgeText.ui(
-              ForgeSize.title,
-              color: c.fg1,
-              weight: FontWeight.w700,
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Container(
+          key: ForgeKeys.importDropHover,
+          color: c.sf2,
+          alignment: Alignment.center,
+          // 16 + le filet de 2, posé par-dessus : même place qu'avant.
+          padding: const EdgeInsets.all(18),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 8,
+            children: [
+              Icon(ForgeIcons.upload, size: 24, color: c.fg1),
+              Text(
+                dropHoverTitle,
+                style: ForgeText.ui(
+                  ForgeSize.title,
+                  color: c.fg1,
+                  weight: FontWeight.w700,
+                ),
+              ),
+              if (takesDecks)
+                Text(
+                  dropHoverHint(extension),
+                  textAlign: TextAlign.center,
+                  style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
+                ),
+            ],
+          ),
+        ),
+        Opacity(
+          key: HomeMotion.dropContour,
+          opacity: contour,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              border: Border.all(color: c.pr, width: 2),
             ),
           ),
-          if (takesDecks)
-            Text(
-              dropHoverHint(extension),
-              textAlign: TextAlign.center,
-              style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
-            ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

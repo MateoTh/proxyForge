@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../cubit/forge_state.dart';
 import '../../formats.dart';
+import '../../motion/home_motion.dart';
 import '../../theme/forge_colors.dart';
 import '../../theme/forge_icons.dart';
 import '../../theme/forge_text.dart';
@@ -103,7 +104,14 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
     final state = widget.state;
     final failure = state.failure;
     final failed = state.phase == ForgePhase.failed && failure != null;
-    return _page(c, state, failed: failed);
+    // FT-128 MA7 : signaux du roulement et du tremblement, d'un état à
+    // l'autre ; l'exemple n'existe que sur le web.
+    return HomeCues(
+      input: state.input,
+      example: widget.isWeb ? GameScope.copyOf(context).exampleDecklist : null,
+      builder: (context, roll, shake) =>
+          _page(c, state, failed: failed, roll: roll, shake: shake),
+    );
   }
 
   /// Écran decklist (FT-105 W8 sur le web étroit, FT-108 dans l'app) : titre
@@ -113,7 +121,13 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
   /// la planche en décor, la mention courte ; traits sous le contenu à partir
   /// de y = 160. L'erreur bloquante garde sa carte (règle 1). Dans l'app :
   /// « Effacer » sur la ligne d'état, lignes non reconnues sous la carte.
-  Widget _page(ForgeColors c, ForgeState state, {required bool failed}) {
+  Widget _page(
+    ForgeColors c,
+    ForgeState state, {
+    required bool failed,
+    MotionCue? roll,
+    MotionCue? shake,
+  }) {
     final web = widget.isWeb;
     final text = state.input.text ?? '';
     final filled = state.hasDecklist;
@@ -160,6 +174,8 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
               key: MobileKeys.webCountLine,
               text: webCountLine(parsed),
               ok: recognized,
+              counts: true,
+              roll: roll,
               clearKey: web ? null : MobileKeys.clearButton,
               onClear: web ? null : () => widget.onText(''),
             ),
@@ -245,26 +261,37 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
                       if (unrecognized != null)
                         Align(
                           alignment: Alignment.centerLeft,
-                          child: ColoredBox(
-                            color: c.bg,
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 2),
-                              child: Row(
-                                key: MobileKeys.unrecognizedLine,
-                                mainAxisSize: MainAxisSize.min,
-                                spacing: 8,
-                                children: [
-                                  Icon(ForgeIcons.alert, size: 16, color: c.wa),
-                                  Flexible(
-                                    child: Text(
-                                      unrecognized,
-                                      style: ForgeText.ui(
-                                        ForgeSize.body,
-                                        color: c.fg1,
+                          // FT-128 MA7 : nouvelle ligne fautive.
+                          child: NoticeShake(
+                            color: c.wa,
+                            cue: shake,
+                            child: ColoredBox(
+                              color: c.bg,
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 2,
+                                ),
+                                child: Row(
+                                  key: MobileKeys.unrecognizedLine,
+                                  mainAxisSize: MainAxisSize.min,
+                                  spacing: 8,
+                                  children: [
+                                    Icon(
+                                      ForgeIcons.alert,
+                                      size: 16,
+                                      color: c.wa,
+                                    ),
+                                    Flexible(
+                                      child: Text(
+                                        unrecognized,
+                                        style: ForgeText.ui(
+                                          ForgeSize.body,
+                                          color: c.fg1,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
                             ),
                           ),
