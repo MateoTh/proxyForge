@@ -141,6 +141,11 @@ abstract final class ForgeKeys {
   static const stripSlide = Key('forge.strip.slide');
   static const stripFade = Key('forge.strip.fade');
 
+  /// FT-128 (MA8) : montée, fondu et filet du bandeau « Annuler ».
+  static const toastSlide = Key('forge.toast.slide');
+  static const toastFade = Key('forge.toast.fade');
+  static const undoFilet = Key('forge.undo.filet');
+
   /// FT-128 (MA11) : levée, ombre et appui d'une vignette de la bande.
   static Key tileLift(CardKey key) => Key('forge.tile.${key.value}.lift');
   static Key tileShadow(CardKey key) => Key('forge.tile.${key.value}.shadow');

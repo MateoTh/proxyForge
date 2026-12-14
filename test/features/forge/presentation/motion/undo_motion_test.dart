@@ -45,17 +45,17 @@ Future<void> _pump(
               left: 0,
               right: 0,
               bottom: 96,
-              child: Center(
-                child: ToastPresence(
-                  toast: undo == null
-                      ? null
-                      : UndoBanner(
+              child: ToastPresence(
+                toast: undo == null
+                    ? null
+                    : Center(
+                        child: UndoBanner(
                           undo: undo,
                           undoKey: ForgeKeys.undoButton,
                           onUndo: () => _undone++,
                           onDismiss: () => _dismissed++,
                         ),
-                ),
+                      ),
               ),
             ),
           ],
@@ -104,6 +104,7 @@ void main() {
       expect(_opacity(tester), 0);
       await tester.tap(find.byKey(ForgeKeys.undoButton));
       expect(_undone, 1);
+      await tester.pump();
       final k = _curve(0.5);
       await tester.pump(ms(100));
       expect(_dy(tester), closeTo(80 * (1 - k), 0.5));
@@ -117,6 +118,7 @@ void main() {
       tester,
     ) async {
       await _pump(tester, _undo(7));
+      await tester.pump();
       expect(_filet(tester), 1);
       await tester.pump(const Duration(seconds: 3));
       expect(_filet(tester), closeTo(0.5, 0.01));
@@ -146,6 +148,7 @@ void main() {
       await _pump(tester, _undo(7));
       await tester.pump(const Duration(seconds: 3));
       await _pump(tester, _undo(8));
+      await tester.pump();
       await tester.pump();
       expect(_filet(tester), closeTo(1, 0.01));
       await tester.pump(const Duration(seconds: 5));
@@ -179,6 +182,7 @@ void main() {
         );
         await _pump(tester, null);
         await _pump(tester, _undo(7));
+        await tester.pump();
         await tester.pump(ms(50));
         expect(_dy(tester), 0);
         expect(_opacity(tester), closeTo(_curve(0.5), 0.02));

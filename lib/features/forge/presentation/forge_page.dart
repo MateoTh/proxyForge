@@ -15,6 +15,7 @@ import 'theme/forge_icons.dart';
 import 'theme/forge_text.dart';
 import '../domain/models/engine_status.dart';
 import 'motion/panel_presence.dart';
+import 'motion/toast_presence.dart';
 import 'theme/forge_motion.dart';
 import 'widgets/design_dialogs.dart';
 import 'widgets/deck_conflict_dialog.dart';
@@ -515,8 +516,9 @@ class _ForgePageState extends State<ForgePage> {
                                   ),
                                 ),
                               // FT-065 : au-dessus du panneau s'il est ouvert.
+                              // FT-128 (MA8) : le bandeau monte et redescend.
                               if (state.phase == ForgePhase.preview &&
-                                  state.preview?.undo != null)
+                                  state.preview != null)
                                 Positioned(
                                   left: 0,
                                   right: 0,
@@ -528,21 +530,30 @@ class _ForgePageState extends State<ForgePage> {
                                             ) +
                                             16
                                       : 96,
-                                  child: Center(
-                                    child: UndoBanner(
-                                      undo: state.preview!.undo!,
-                                      undoKey: ForgeKeys.undoButton,
-                                      secondaryKey: ForgeKeys.undoSecondary,
-                                      onSecondary:
-                                          state.preview!.undo!.kind ==
-                                                  PreviewUndoKind
-                                                      .languageApplied &&
-                                              state.preview!.undo!.fallbacks > 0
-                                          ? cubit.showFallbacks
-                                          : null,
-                                      onUndo: cubit.undoPreview,
-                                      onDismiss: cubit.dismissUndo,
-                                    ),
+                                  child: ToastPresence(
+                                    toast: state.preview!.undo == null
+                                        ? null
+                                        : Center(
+                                            child: UndoBanner(
+                                              undo: state.preview!.undo!,
+                                              undoKey: ForgeKeys.undoButton,
+                                              secondaryKey:
+                                                  ForgeKeys.undoSecondary,
+                                              onSecondary:
+                                                  state.preview!.undo!.kind ==
+                                                          PreviewUndoKind
+                                                              .languageApplied &&
+                                                      state
+                                                              .preview!
+                                                              .undo!
+                                                              .fallbacks >
+                                                          0
+                                                  ? cubit.showFallbacks
+                                                  : null,
+                                              onUndo: cubit.undoPreview,
+                                              onDismiss: cubit.dismissUndo,
+                                            ),
+                                          ),
                                   ),
                                 ),
                               // FT-077 : cadrage d'une image perso, par-dessus tout

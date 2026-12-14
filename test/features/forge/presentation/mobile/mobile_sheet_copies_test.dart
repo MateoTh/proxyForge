@@ -317,6 +317,9 @@ void main() {
           ),
         ),
       );
+      // FT-128 (MA8) : la place du bandeau, une fois monté (200 ms).
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
       final undo = tester.getRect(find.byKey(MobileKeys.undoButton));
       final button = tester.getRect(find.byKey(MobileKeys.sheetApplyAll));
       expect(undo.bottom, lessThanOrEqualTo(button.top));

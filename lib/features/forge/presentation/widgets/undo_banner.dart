@@ -3,14 +3,19 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../cubit/forge_state.dart';
+import '../forge_keys.dart';
 import '../formats.dart';
 import '../theme/forge_colors.dart';
+import '../theme/forge_motion.dart';
 import '../theme/forge_shadow.dart';
 import '../theme/forge_text.dart';
 
 /// Message d'une fusion ou d'un regroupement (FT-065, maquette I) : fond
 /// `tip`, h 40, rayon 0 et ombre Forge (FT-091), « Annuler » ; se retire après [duration], une
 /// nouvelle action relance le délai. Partagé desktop / mobile.
+/// FT-128 (MA8) : un filet d'accent de 3 px, en bas, se vide de droite à
+/// gauche pendant le délai (linéaire, à durée réelle même quand le système
+/// coupe les animations) ; l'entrée et la sortie sont dans `ToastPresence`.
 class UndoBanner extends StatefulWidget {
   const UndoBanner({
     super.key,
@@ -37,8 +42,13 @@ class UndoBanner extends StatefulWidget {
   State<UndoBanner> createState() => _UndoBannerState();
 }
 
-class _UndoBannerState extends State<UndoBanner> {
+class _UndoBannerState extends State<UndoBanner>
+    with SingleTickerProviderStateMixin {
   Timer? _timer;
+  late final AnimationController _countdown = ForgeMotion.controller(
+    vsync: this,
+    duration: widget.duration,
+  );
 
   @override
   void initState() {
@@ -55,18 +65,21 @@ class _UndoBannerState extends State<UndoBanner> {
   void _arm() {
     _timer?.cancel();
     _timer = Timer(widget.duration, widget.onDismiss);
+    _countdown.duration = widget.duration;
+    _countdown.forward(from: 0);
   }
 
   @override
   void dispose() {
     _timer?.cancel();
+    _countdown.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
-    return Container(
+    final banner = Container(
       height: 40,
       padding: const EdgeInsets.only(left: 16, right: 8),
       decoration: BoxDecoration(
@@ -118,6 +131,29 @@ class _UndoBannerState extends State<UndoBanner> {
           ),
         ],
       ),
+    );
+    return Stack(
+      children: [
+        banner,
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: 3,
+          child: AnimatedBuilder(
+            animation: _countdown,
+            builder: (context, child) => Align(
+              alignment: Alignment.centerLeft,
+              child: FractionallySizedBox(
+                key: ForgeKeys.undoFilet,
+                widthFactor: 1 - _countdown.value,
+                child: child,
+              ),
+            ),
+            child: ColoredBox(color: c.pr),
+          ),
+        ),
+      ],
     );
   }
 }

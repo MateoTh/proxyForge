@@ -34,6 +34,9 @@ const _listA = {
   // FT-126 (maquette refs/choix-des-arts, JB) : la vignette de l'exemplaire
   // ouvert, cernée de l'accent, dans la rangée des exemplaires.
   'lib/features/forge/presentation/mobile/widgets/printings_sheet.dart',
+  // FT-128 (MA8, maquette refs/micro-animations) : le filet de décompte du
+  // bandeau « Annuler » (`pr`).
+  'lib/features/forge/presentation/widgets/undo_banner.dart',
 };
 
 /// Liste B : couleurs littérales autorisées (supports physiques, voile noir

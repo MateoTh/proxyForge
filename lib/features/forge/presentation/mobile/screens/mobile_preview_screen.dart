@@ -27,6 +27,7 @@ import '../widgets/mobile_design_sheets.dart';
 import '../widgets/mobile_token_section.dart';
 import '../widgets/printings_sheet.dart';
 import '../../motion/panel_presence.dart';
+import '../../motion/toast_presence.dart';
 import '../../theme/forge_motion.dart';
 import '../../widgets/card_format_scope.dart';
 
@@ -209,21 +210,26 @@ class MobilePreviewScreen extends StatelessWidget {
               onCancel: context.read<ForgeCubit>().cancelCrop,
             ),
           ),
-        if (preview.undo case final undo?)
-          Positioned(
-            left: 16,
-            right: 16,
-            // Au-dessus de la feuille si elle est ouverte, sinon du pied.
-            bottom: _bannerBottom(preview),
-            child: Center(
-              child: UndoBanner(
-                undo: undo,
-                undoKey: MobileKeys.undoButton,
-                onUndo: onUndo,
-                onDismiss: onDismissUndo,
+        // FT-128 (MA8) : le bandeau monte et redescend.
+        Positioned(
+          left: 16,
+          right: 16,
+          // Au-dessus de la feuille si elle est ouverte, sinon du pied.
+          bottom: _bannerBottom(preview),
+          child: ToastPresence(
+            toast: switch (preview.undo) {
+              final undo? => Center(
+                child: UndoBanner(
+                  undo: undo,
+                  undoKey: MobileKeys.undoButton,
+                  onUndo: onUndo,
+                  onDismiss: onDismissUndo,
+                ),
               ),
-            ),
+              null => null,
+            },
           ),
+        ),
       ],
     );
   }
