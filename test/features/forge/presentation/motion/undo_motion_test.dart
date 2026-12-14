@@ -123,6 +123,13 @@ void main() {
       await tester.pump(const Duration(seconds: 3));
       expect(_filet(tester), closeTo(0.5, 0.01));
       expect(_dismissed, 0);
+      // Visible : 3 px de haut, la moitié de la largeur du bandeau.
+      final line = tester.getRect(find.byKey(ForgeKeys.undoFilet));
+      final banner = tester.getRect(find.byType(UndoBanner));
+      expect(line.height, 3);
+      expect(line.bottom, banner.bottom);
+      expect(line.left, banner.left);
+      expect(line.width, closeTo(banner.width / 2, 1));
       await tester.pump(const Duration(seconds: 3));
       expect(_filet(tester), closeTo(0, 0.01));
       expect(_dismissed, 1);

@@ -147,6 +147,8 @@ class _UndoBannerState extends State<UndoBanner>
               child: FractionallySizedBox(
                 key: ForgeKeys.undoFilet,
                 widthFactor: 1 - _countdown.value,
+                // Toute la hauteur du filet (3 px) : l'Align la relâche.
+                heightFactor: 1,
                 child: child,
               ),
             ),
