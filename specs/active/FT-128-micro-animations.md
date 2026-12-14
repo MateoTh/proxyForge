@@ -258,18 +258,18 @@ action, et sans nouvelle dépendance.
 
 ### L1 — le choix des arts
 
-- [ ] AC-5 MA1 : fondu 150 ms d'un exemplaire, après décodage de la
+- [x] AC-5 MA1 : fondu 150 ms d'un exemplaire, après décodage de la
       nouvelle image ; « Aux N » : vague 60 ms, plafond 600 ms (N = 4, 11,
       30, rangées multiples) ; plus de contour de 300 ms ; recto / verso et
       langue inchangés (R5) ; réduit : tous ensemble en 100 ms.
-- [ ] AC-6 MA2 : contour à t = 0, panneau et grille de 50 à 250 ms
+- [x] AC-6 MA2 : contour à t = 0, panneau et grille de 50 à 250 ms
       (desktop), feuille 250 ms (téléphone, R9) ; carte ouverte entièrement
       visible à la fin ; réduit : fondu 100 ms, grille directe ; P5.
-- [ ] AC-7 MA3 : séquence et durées desktop, dans les deux sens (R6) ;
+- [x] AC-7 MA3 : séquence et durées desktop, dans les deux sens (R6) ;
       téléphone : hauteur → 36 (P9) et quart de tour ; réduit.
-- [ ] AC-8 MA4 : levée 10 px, 200 ms ; bande 14 px, 0,3 → 1, 250 ms, dans
+- [x] AC-8 MA4 : levée 10 px, 200 ms ; bande 14 px, 0,3 → 1, 250 ms, dans
       le sens de la flèche ; réduit.
-- [ ] AC-9 MA11 : levée 3 px, ombre, 150 ms ; ombre claire ; tactile 0,85 ;
+- [x] AC-9 MA11 : levée 3 px, ombre, 150 ms ; ombre claire ; tactile 0,85 ;
       réduit.
 - [ ] AC-10 Règles communes L1 : second clic pendant chaque animation
       traité tout de suite ; état final dans l'arbre dès la première image ;
@@ -496,7 +496,65 @@ clés (début, milieu, fin, fin + 1 image).
 - Écart : `themeAnimationStyle` (R3) passe en L3, où MA10 et MA14 le
   testent ; L0 ne change aucun comportement visible.
 
+### L1 (2026-12-14)
+
+Briques (`P/motion/`) : `MotionValue` (nombre qui glisse, repart de la
+valeur affichée), `FadeInOnMount` (fondu au montage, lisible par
+l'accessibilité dès la première image), `FadingArt` (MA1), `TileHover`
+(MA11), `PanelPresence` (MA2), `CopyShift` (MA4) ; toutes sur
+`ForgeMotion.controller` (durée réelle, R1).
+
+- **MA1** : « l'art » d'un exemplaire = son impression (`set-number`) ou
+  son design ; un changement de langue ou de face ne se fond pas (R5).
+  Tout changement d'art se fond (clic d'un art, « Aux N », « Annuler »).
+  La vague part à la même image pour tous les exemplaires, chacun avec son
+  retard **dans** l'animation (intervalle en tête) : ainsi chaque
+  exemplaire part à l'heure exacte, quelle que soit la cadence. Écart :
+  `min(60, 450 / (N − 1))` ms. L'ancienne image reste dessous jusqu'au
+  décodage de la nouvelle ; elle est retirée dès que le fondu atteint 1.
+- **MA4** : levée et contour en 200 ms d'un exemplaire à l'autre ; à
+  l'ouverture, le contour apparaît en 50 ms (le « contour 50 ms avant »
+  de MA2) et la levée en 200 ms.
+- **MA2** : panneau et feuille dans l'arbre dès l'ouverture (premier
+  affichage déjà ouvert : sans animation, ce qui garde les tests
+  existants) ; la grille remonte avec `animateTo` sur
+  `Interval(0,2 ; 1)` de 250 ms ; d'un exemplaire à l'autre, 200 ms sans
+  attente. Le panneau « Au dos de » (jetons recto-verso) n'est pas dans la
+  maquette : inchangé.
+- **MA11** : « Aux N » **apparaît** en fondu ; il disparaît sans fondu
+  quand la souris quitte la vignette (la page 16 ne dessine que
+  l'apparition ; R8 sans objet). Ombre `ForgeShadow.hoverOf` (dans
+  `theme/`, garde-fou AC-8 de FT-091). Aussi sur les designs perso
+  (`BandDesignTile`).
+- **MA3** (agent, 93fbd55) : `CategoryFolds` ; desktop : largeur rognée
+  exactement `W − (W − 36) × courbe` ; « Impressions » (liste à la demande,
+  en dernier) : vignettes effacées, puis la ligne de titre seule se replie
+  comme les autres ; téléphone : hauteur jusqu'à la ligne de 36 px, quart
+  de tour ; la grille des impressions du téléphone se fond sans réduction
+  de hauteur. Pendant l'animation, titre et bande coexistent : leurs clés
+  sont alors deux fois dans l'arbre (une seule au repos).
+- **Flutter** : une animation n'est déclarée « terminée » qu'à l'image qui
+  suit sa durée exacte ; ce qui doit disparaître à la fin réagit à la
+  valeur (1 ou 0), pas au statut.
+- Enregistrements : `tool/qa/ft128_l1_frames_test.dart` (vraie page,
+  60 i/s, horloge des tests) et `tool/qa/ft128_encode.sh` (`ffmpeg`).
+
 ## Validation finale / preuves
+
+### Preuves L1 (2026-12-14, HEAD 93fbd55)
+
+```
+$ flutter analyze           → 199 issues found (infos seules ; 0 error, 0 warning)
+$ flutter test test/features/forge/presentation/motion → 00:03 +48: All tests passed!
+$ flutter test              → 01:22 +2806 -1 (AC-7 Kill de process_upscale_runner, déjà rouge sur main, sans lien)
+$ flutter test tool/qa/ft128_l1_frames_test.dart → 01:21 +8: All tests passed!
+```
+
+Vidéos (60 i/s, horloge des tests, vraie page) :
+`refs/micro-animations/qa/l1/` — 1280x720 et 390x844, sombre et clair,
+normal et `-moins-de-mouvement` (8 MP4, 165 à 421 Ko). Scénario : ouvrir,
+survoler, « Appliquer aux 4 », exemplaire suivant, replier
+« Impressions », fermer.
 
 - [ ] `dart format .`
 - [ ] `flutter analyze`
@@ -509,6 +567,7 @@ clés (début, milieu, fin, fin + 1 image).
 | Date | Lot | Verdict | Points bloquants | HEAD attesté |
 |------|-----|---------|------------------|--------------|
 | 2026-12-14 | L0 | **en attente de l'essai réel** (AC-3) : AC-1, AC-2, AC-4 verts | AC-3 : bascule du réglage sur macOS par Matéo ; Windows non compilé (workflow après push autorisé) | 68b1553 |
+| 2026-12-14 | L1 | **en attente de l'essai réel** : AC-5 à AC-9 verts (48 tests d'animation, chaque « moins de mouvement » sous les deux drapeaux) ; AC-10 vert en test pour MA1, MA2, MA3, à confirmer à la main | essai réel desktop, web et téléphone par Matéo ; mesure de fluidité : téléphone de mesure inconnu | 93fbd55 |
 
 Preuves L0 (2026-12-14, `68b1553`) :
 
