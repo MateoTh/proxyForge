@@ -87,6 +87,7 @@ var _toggles = 0;
 /// tout de suite (comme le Cubit).
 class _Harness extends StatefulWidget {
   const _Harness({
+    super.key,
     required this.phone,
     required this.collapsed,
     required this.thumbs,
@@ -157,7 +158,13 @@ Future<void> _pump(
     MaterialApp(
       theme: forgeTheme(Brightness.dark),
       home: Scaffold(
-        body: _Harness(phone: phone, collapsed: collapsed, thumbs: thumbs),
+        body: _Harness(
+          // Un nouvel état à chaque montage.
+          key: UniqueKey(),
+          phone: phone,
+          collapsed: collapsed,
+          thumbs: thumbs,
+        ),
       ),
     ),
   );

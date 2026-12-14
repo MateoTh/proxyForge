@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../../domain/models/card_language.dart';
@@ -23,6 +25,7 @@ import '../mobile_keys.dart';
 import 'mobile_buttons.dart';
 import 'mobile_import_sheet.dart' show MobileSheetHeader;
 import '../../widgets/game_scope.dart';
+import '../../motion/category_motion.dart';
 import '../../motion/copy_shift.dart';
 
 /// Feuille du choix des arts (FT-126, maquette JB à JF2) : haut fixe (nom,
@@ -139,54 +142,60 @@ class PrintingsSheet extends StatelessWidget {
                 // FT-128 (MA4) : la bande glisse d'un exemplaire à l'autre.
                 child: CopyShift(
                   copy: preview.openCopyRef,
-                  child: CustomScrollView(
-                    key: MobileKeys.sheetBody,
-                    slivers: [
-                      SliverPadding(
-                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                        sliver: SliverList.list(
-                          children: [
-                            if (card?.printedName case final printed?)
-                              Padding(
-                                padding: const EdgeInsets.only(bottom: 8),
-                                child: Text(
-                                  printed,
-                                  style: ForgeText.ui(
-                                    ForgeSize.caption,
-                                    color: c.fg3,
+                  // FT-128 (MA3) : le repli des catégories, image par image.
+                  child: CategoryFolds(
+                    collapsed: collapsed,
+                    builder: (context, foldOf) => CustomScrollView(
+                      key: MobileKeys.sheetBody,
+                      slivers: [
+                        SliverPadding(
+                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                          sliver: SliverList.list(
+                            children: [
+                              if (card?.printedName case final printed?)
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 8),
+                                  child: Text(
+                                    printed,
+                                    style: ForgeText.ui(
+                                      ForgeSize.caption,
+                                      color: c.fg3,
+                                    ),
                                   ),
                                 ),
-                              ),
-                            // Décision du 2026-12-14 : la langue en tête de la
-                            // partie qui défile.
-                            if (_languageable)
-                              _languageRow(context, openList, padded: false),
-                            if (_languageable &&
-                                card!.lang != CardLanguage.en &&
-                                card.lowRes)
-                              _lowResInset(context, card, padded: false),
-                            if (card?.design != null && onRevert != null)
-                              Padding(
-                                padding: const EdgeInsets.only(top: 12),
-                                child: Align(
-                                  alignment: Alignment.centerLeft,
-                                  child: MobileSecondaryButton(
-                                    key: MobileKeys.revertToScryfall,
-                                    label:
-                                        '${GameScope.copyOf(context).revertLabel} · '
-                                        '${card!.code}',
-                                    icon: ForgeIcons.undo,
-                                    onPressed: onRevert,
+                              // Décision du 2026-12-14 : la langue en tête de la
+                              // partie qui défile.
+                              if (_languageable)
+                                _languageRow(context, openList, padded: false),
+                              if (_languageable &&
+                                  card!.lang != CardLanguage.en &&
+                                  card.lowRes)
+                                _lowResInset(context, card, padded: false),
+                              if (card?.design != null && onRevert != null)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 12),
+                                  child: Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: MobileSecondaryButton(
+                                      key: MobileKeys.revertToScryfall,
+                                      label:
+                                          '${GameScope.copyOf(context).revertLabel} · '
+                                          '${card!.code}',
+                                      icon: ForgeIcons.undo,
+                                      onPressed: onRevert,
+                                    ),
                                   ),
                                 ),
-                              ),
-                            if (card != null) ..._categories(context, card),
-                          ],
+                              if (card != null)
+                                ..._categories(context, card, foldOf),
+                            ],
+                          ),
                         ),
-                      ),
-                      if (card != null) ?_printingsGrid(context, card),
-                      const SliverToBoxAdapter(child: SizedBox(height: 16)),
-                    ],
+                        if (card != null)
+                          ?_printingsGrid(context, card, foldOf),
+                        const SliverToBoxAdapter(child: SizedBox(height: 16)),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -322,7 +331,8 @@ class PrintingsSheet extends StatelessWidget {
     BuildContext context,
     ArtCategory cat,
     String title,
-    String count, {
+    String count,
+    CategoryFold fold, {
     String? note,
   }) {
     final c = ForgeColors.of(context);
@@ -339,10 +349,17 @@ class PrintingsSheet extends StatelessWidget {
           child: Row(
             spacing: 8,
             children: [
-              Icon(
-                folded ? ForgeIcons.chevRight : ForgeIcons.chevDown,
-                size: 16,
-                color: c.fg1,
+              // FT-128 (MA3) : quart de tour, du bas vers la droite.
+              Transform.rotate(
+                key: MobileKeys.sheetCategoryChevron(cat),
+                angle: fold.moving ? -math.pi / 2 * fold.chevron : 0,
+                child: Icon(
+                  folded && !fold.moving
+                      ? ForgeIcons.chevRight
+                      : ForgeIcons.chevDown,
+                  size: 16,
+                  color: c.fg1,
+                ),
               ),
               Text(
                 title,
@@ -369,24 +386,43 @@ class PrintingsSheet extends StatelessWidget {
     );
   }
 
-  List<Widget> _categories(BuildContext context, PreviewCard card) {
+  List<Widget> _categories(
+    BuildContext context,
+    PreviewCard card,
+    CategoryFold Function(ArtCategory cat) foldOf,
+  ) {
     final c = ForgeColors.of(context);
     final variants = preview.openVariants;
     ArtworkVariant? variantOf(PreviewCard g) => g.design != null
         ? null
         : variants?.where((v) => v.key == g.printKey).firstOrNull;
-    Widget section(Widget head, Widget? body) => Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Divider(height: 1, thickness: 1, color: c.bd),
-          const SizedBox(height: 4),
-          head,
-          if (body != null) ...[const SizedBox(height: 4), body],
-        ],
-      ),
-    );
+    // FT-128 (MA3) : le contenu se réduit jusqu'à la ligne de titre ; au
+    // repos replié, il n'est pas construit.
+    Widget section(ArtCategory cat, Widget head, Widget Function()? body) {
+      final fold = foldOf(cat);
+      return Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Divider(height: 1, thickness: 1, color: c.bd),
+            const SizedBox(height: 4),
+            head,
+            if (body != null && fold.showsOpen)
+              CategoryFoldBody(
+                key: MobileKeys.sheetCategoryBody(cat),
+                fold: fold,
+                fadeKey: MobileKeys.sheetCategoryTiles(cat),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [const SizedBox(height: 4), body()],
+                ),
+              ),
+          ],
+        ),
+      );
+    }
 
     final out = <Widget>[];
     // Cet exemplaire + Importer une image (fixes).
@@ -450,26 +486,31 @@ class PrintingsSheet extends StatelessWidget {
       const cat = ArtCategory.designs;
       out.add(
         section(
-          _categoryHead(context, cat, categoryDesigns, '${designs.length}'),
-          collapsed.contains(cat)
-              ? null
-              : BandTileSize(
-                  size: smallTile,
-                  child: Wrap(
-                    spacing: 10,
-                    runSpacing: 10,
-                    children: [
-                      for (final d in designs)
-                        BandDesignTile(
-                          key: MobileKeys.designTile(d.id),
-                          design: d,
-                          thumbnailImage: thumbnailImage,
-                          selected: card.design?.id == d.id,
-                          onTap: () => onSelectDesign?.call(d),
-                        ),
-                    ],
+          cat,
+          _categoryHead(
+            context,
+            cat,
+            categoryDesigns,
+            '${designs.length}',
+            foldOf(cat),
+          ),
+          () => BandTileSize(
+            size: smallTile,
+            child: Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: [
+                for (final d in designs)
+                  BandDesignTile(
+                    key: MobileKeys.designTile(d.id),
+                    design: d,
+                    thumbnailImage: thumbnailImage,
+                    selected: card.design?.id == d.id,
+                    onTap: () => onSelectDesign?.call(d),
                   ),
-                ),
+              ],
+            ),
+          ),
         ),
       );
     }
@@ -480,38 +521,37 @@ class PrintingsSheet extends StatelessWidget {
       const cat = ArtCategory.applied;
       out.add(
         section(
+          cat,
           _categoryHead(
             context,
             cat,
             categoryApplied,
             '${applied.length}',
+            foldOf(cat),
             note: categoryAppliedNote,
           ),
-          collapsed.contains(cat)
-              ? null
-              : BandTileSize(
-                  size: smallTile,
-                  child: Wrap(
-                    spacing: 10,
-                    runSpacing: 10,
-                    children: [
-                      for (final (i, a) in applied.indexed)
-                        if (preview.groupForArt(card.groupId, a.art)
-                            case final g?)
-                          CopyArtTile(
-                            key: MobileKeys.sheetApplied(i),
-                            group: g,
-                            variant: variantOf(g),
-                            thumbnailImage: thumbnailImage,
-                            // Spec FT-126 : « ×n » sous la vignette de 64.
-                            note: '×${a.qty}',
-                            onTap: onApplyArt == null
-                                ? null
-                                : () => onApplyArt!(a.art),
-                          ),
-                    ],
-                  ),
-                ),
+          () => BandTileSize(
+            size: smallTile,
+            child: Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: [
+                for (final (i, a) in applied.indexed)
+                  if (preview.groupForArt(card.groupId, a.art) case final g?)
+                    CopyArtTile(
+                      key: MobileKeys.sheetApplied(i),
+                      group: g,
+                      variant: variantOf(g),
+                      thumbnailImage: thumbnailImage,
+                      // Spec FT-126 : « ×n » sous la vignette de 64.
+                      note: '×${a.qty}',
+                      onTap: onApplyArt == null
+                          ? null
+                          : () => onApplyArt!(a.art),
+                    ),
+              ],
+            ),
+          ),
         ),
       );
     }
@@ -528,15 +568,17 @@ class PrintingsSheet extends StatelessWidget {
         : const <ArtworkVariant>[];
     out.add(
       section(
+        cat,
         _categoryHead(
           context,
           cat,
           categoryPrintings,
           ready ? '${shown.length}' : '',
+          foldOf(cat),
         ),
-        collapsed.contains(cat) || (ready && shown.isNotEmpty)
+        ready && shown.isNotEmpty
             ? null
-            : _printings(context, card, shown),
+            : () => _printings(context, card, shown),
       ),
     );
     return out;
@@ -616,16 +658,23 @@ class PrintingsSheet extends StatelessWidget {
   /// Impressions en grille de 3 (maquette JB : 111 × 155 sur 390), rangée
   /// par rangée à la demande (une carte de base en a des centaines) ;
   /// `null` si la catégorie est repliée, absente ou sans vignette.
-  Widget? _printingsGrid(BuildContext context, PreviewCard card) {
+  /// FT-128 (MA3) : la grille, construite à la demande, s'efface puis sort
+  /// (aucune hauteur à réduire derrière elle) ; elle revient en fondu.
+  Widget? _printingsGrid(
+    BuildContext context,
+    PreviewCard card,
+    CategoryFold Function(ArtCategory cat) foldOf,
+  ) {
     if (preview.printings != PrintingsLoad.ready) return null;
-    if (collapsed.contains(ArtCategory.printings)) return null;
+    final fold = foldOf(ArtCategory.printings);
+    if (!fold.showsList) return null;
     final shown = preview.filters.apply(
       preview.openVariants ?? const <ArtworkVariant>[],
     );
     if (shown.isEmpty) return null;
     final language = preview.openLanguage;
     final rows = (shown.length + 2) ~/ 3;
-    return SliverPadding(
+    final grid = SliverPadding(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
       sliver: SliverLayoutBuilder(
         builder: (context, constraints) {
@@ -667,6 +716,11 @@ class PrintingsSheet extends StatelessWidget {
           );
         },
       ),
+    );
+    return SliverOpacity(
+      key: MobileKeys.sheetGridFade,
+      opacity: fold.tilesOpacity,
+      sliver: grid,
     );
   }
 

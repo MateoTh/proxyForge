@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'band_tile_size.dart';
 
 import 'package:flutter/material.dart';
@@ -29,6 +31,9 @@ class CategoryTitle extends StatelessWidget {
     this.note,
     this.onToggle,
     this.toggleKey,
+    this.showChevron = true,
+    this.chevronTurns = 0,
+    this.chevronKey,
   });
 
   final String title;
@@ -36,6 +41,14 @@ class CategoryTitle extends StatelessWidget {
   final String? note;
   final VoidCallback? onToggle;
   final Key? toggleKey;
+
+  /// FT-128 (MA3) : pendant le repli, le chevron est dessiné par-dessus
+  /// (il passe de la ligne de titre à la bande) : sa place reste vide.
+  final bool showChevron;
+
+  /// FT-128 (MA3) : demi-tour du chevron (0,5 : vers la droite).
+  final double chevronTurns;
+  final Key? chevronKey;
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +60,14 @@ class CategoryTitle extends StatelessWidget {
         spacing: 8,
         children: [
           if (onToggle != null)
-            Icon(ForgeIcons.chevLeft, size: 16, color: c.fg1),
+            Opacity(
+              opacity: showChevron ? 1 : 0,
+              child: Transform.rotate(
+                key: chevronKey,
+                angle: chevronTurns * 2 * math.pi,
+                child: Icon(ForgeIcons.chevLeft, size: 16, color: c.fg1),
+              ),
+            ),
           Text(
             title,
             maxLines: 1,
@@ -97,6 +117,7 @@ class CollapsedCategory extends StatelessWidget {
     required this.count,
     required this.onToggle,
     this.toggleKey,
+    this.showChevron = true,
   });
 
   static const double width = 36;
@@ -105,6 +126,9 @@ class CollapsedCategory extends StatelessWidget {
   final String count;
   final VoidCallback onToggle;
   final Key? toggleKey;
+
+  /// FT-128 (MA3) : pendant le repli, le chevron est dessiné par-dessus.
+  final bool showChevron;
 
   @override
   Widget build(BuildContext context) {
@@ -127,7 +151,10 @@ class CollapsedCategory extends StatelessWidget {
             child: Column(
               spacing: 10,
               children: [
-                Icon(ForgeIcons.chevRight, size: 16, color: c.fg1),
+                Opacity(
+                  opacity: showChevron ? 1 : 0,
+                  child: Icon(ForgeIcons.chevRight, size: 16, color: c.fg1),
+                ),
                 RotatedBox(
                   quarterTurns: 3,
                   child: Text(

@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
@@ -14,6 +15,7 @@ import '../formats.dart';
 import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
 import '../theme/forge_text.dart';
+import '../motion/category_motion.dart';
 import '../motion/copy_shift.dart';
 import 'card_tile.dart' show ThumbnailImage;
 import 'art_category.dart';
@@ -449,8 +451,14 @@ class PrintingsPanel extends StatelessWidget {
 
   /// FT-125 : la bande en catégories pour une carte comme pour un jeton
   /// (l'ancienne bande est retirée).
+  /// FT-128 (MA3) : le repli des catégories, image par image.
   Widget _body(BuildContext context, List<ArtworkVariant>? variants) =>
-      _categoryMode ? _categories(context, variants) : const SizedBox.shrink();
+      _categoryMode
+      ? CategoryFolds(
+          collapsed: collapsed,
+          builder: (context, fold) => _categories(context, variants, fold),
+        )
+      : const SizedBox.shrink();
 
   /// FT-123 (maquette B, E1, R2, G1, H5) : « Cet exemplaire » et
   /// « Importer une image » (fixes), puis « Designs perso », « Déjà
@@ -476,7 +484,11 @@ class PrintingsPanel extends StatelessWidget {
     );
   }
 
-  Widget _categories(BuildContext context, List<ArtworkVariant>? variants) {
+  Widget _categories(
+    BuildContext context,
+    List<ArtworkVariant>? variants,
+    CategoryFold Function(ArtCategory cat) foldOf,
+  ) {
     final card = preview.openCard!;
     final copies = _copies;
     final allSame = preview.allCopiesSame(card.groupId);
@@ -484,9 +496,11 @@ class PrintingsPanel extends StatelessWidget {
         ? null
         : variants?.where((v) => v.key == g.printKey).firstOrNull;
     final slivers = <Widget>[];
-    var lastCollapsed = false;
-    void add(Widget box, {required bool collapsed, double? gap}) {
-      final before = gap ?? (lastCollapsed && collapsed ? 1.0 : 16.0);
+    // FT-128 (MA3) : part repliée de la boîte précédente ; deux bandes
+    // repliées voisines se touchent (1), l'écart suit la largeur.
+    var lastFolded = 0.0;
+    void add(Widget box, {required double folded}) {
+      final before = 16.0 - 15 * math.min(lastFolded, folded);
       if (slivers.isNotEmpty) {
         slivers.add(SliverToBoxAdapter(child: SizedBox(width: before)));
       }
@@ -495,37 +509,61 @@ class PrintingsPanel extends StatelessWidget {
           child: Align(alignment: Alignment.topLeft, child: box),
         ),
       );
-      lastCollapsed = collapsed;
+      lastFolded = folded;
     }
 
-    Widget block(Key key, Widget title, List<Widget> tiles) => Column(
+    /// [fold] : le titre s'efface quand la bande repliée apparaît, les
+    /// vignettes selon le repli (FT-128, MA3).
+    Widget block(
+      Key key,
+      Widget title,
+      List<Widget> tiles, {
+      CategoryFold? fold,
+      Key? tilesKey,
+    }) => Column(
       key: key,
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        title,
+        Opacity(opacity: fold == null ? 1 : 1 - fold.strip, child: title),
         const SizedBox(height: categoryTitleHeight - 20),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 14,
-          children: tiles,
+        Opacity(
+          key: tilesKey,
+          opacity: fold?.tilesOpacity ?? 1,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 14,
+            children: tiles,
+          ),
         ),
       ],
     );
 
+    /// [inList] : « Impressions » dans sa liste (le chevron pivote dans la
+    /// ligne de titre) ; sinon, pendant le repli, il est dessiné par-dessus
+    /// par [CategoryFoldBox].
     CategoryTitle title(
       ArtCategory cat,
       String text,
       String count, {
       String? note,
-    }) => CategoryTitle(
-      title: text,
-      count: count,
-      note: note,
-      toggleKey: ForgeKeys.categoryToggle(cat),
-      onToggle: () => onToggleCategory!(cat),
-    );
+      bool inList = false,
+    }) {
+      final fold = foldOf(cat);
+      return CategoryTitle(
+        title: text,
+        count: count,
+        note: note,
+        toggleKey: ForgeKeys.categoryToggle(cat),
+        onToggle: () => onToggleCategory!(cat),
+        showChevron: !fold.moving || inList,
+        chevronTurns: inList && fold.moving ? fold.chevron / 2 : 0,
+        chevronKey: inList && fold.moving
+            ? ForgeKeys.categoryChevron(cat)
+            : null,
+      );
+    }
 
     Widget collapsedStrip(ArtCategory cat, String text, String count) =>
         CollapsedCategory(
@@ -534,7 +572,30 @@ class PrintingsPanel extends StatelessWidget {
           count: count,
           toggleKey: ForgeKeys.categoryToggle(cat),
           onToggle: () => onToggleCategory!(cat),
+          showChevron: !foldOf(cat).moving,
         );
+
+    /// Une catégorie repliable posée en boîte : dépliée, repliée, ou entre
+    /// les deux (FT-128, MA3).
+    void addFold(
+      ArtCategory cat,
+      String text,
+      String count,
+      Widget Function(CategoryFold fold) open,
+    ) {
+      final fold = foldOf(cat);
+      add(
+        CategoryFoldBox(
+          key: ForgeKeys.categoryFold(cat),
+          fold: fold,
+          stripFadeKey: ForgeKeys.categoryStrip(cat),
+          chevronKey: ForgeKeys.categoryChevron(cat),
+          open: () => open(fold),
+          strip: () => collapsedStrip(cat, text, count),
+        ),
+        folded: fold.size,
+      );
+    }
 
     // Cet exemplaire + Importer une image.
     final own = variantOf(card);
@@ -563,7 +624,7 @@ class PrintingsPanel extends StatelessWidget {
             onTap: onImportDesign!,
           ),
       ]),
-      collapsed: false,
+      folded: 0,
     );
 
     // Designs perso.
@@ -573,11 +634,16 @@ class PrintingsPanel extends StatelessWidget {
     if (designs.isNotEmpty) {
       const cat = ArtCategory.designs;
       final count = '${designs.length}';
-      if (collapsed.contains(cat)) {
-        add(collapsedStrip(cat, categoryDesigns, count), collapsed: true);
-      } else {
-        add(
-          block(ForgeKeys.category(cat), title(cat, categoryDesigns, count), [
+      addFold(
+        cat,
+        categoryDesigns,
+        count,
+        (fold) => block(
+          ForgeKeys.category(cat),
+          title(cat, categoryDesigns, count),
+          fold: fold,
+          tilesKey: ForgeKeys.categoryTiles(cat),
+          [
             for (final d in designs)
               BandDesignTile(
                 key: ForgeKeys.designTile(d.id),
@@ -595,10 +661,9 @@ class PrintingsPanel extends StatelessWidget {
                     ? null
                     : () => onApplyDesignToAll!(d),
               ),
-          ]),
-          collapsed: false,
-        );
-      }
+          ],
+        ),
+      );
     }
 
     // Déjà appliqués.
@@ -606,29 +671,29 @@ class PrintingsPanel extends StatelessWidget {
     if (applied.isNotEmpty) {
       const cat = ArtCategory.applied;
       final count = '${applied.length}';
-      if (collapsed.contains(cat)) {
-        add(collapsedStrip(cat, categoryApplied, count), collapsed: true);
-      } else {
-        add(
-          block(
-            ForgeKeys.category(cat),
-            title(cat, categoryApplied, count, note: categoryAppliedNote),
-            [
-              for (final (i, a) in applied.indexed)
-                if (preview.groupForArt(card.groupId, a.art) case final g?)
-                  CopyArtTile(
-                    key: ForgeKeys.appliedArt(i),
-                    group: g,
-                    variant: variantOf(g),
-                    thumbnailImage: thumbnailImage,
-                    note: copiesCount(a.qty),
-                    onTap: onApplyArt == null ? null : () => onApplyArt!(a.art),
-                  ),
-            ],
-          ),
-          collapsed: false,
-        );
-      }
+      addFold(
+        cat,
+        categoryApplied,
+        count,
+        (fold) => block(
+          ForgeKeys.category(cat),
+          title(cat, categoryApplied, count, note: categoryAppliedNote),
+          fold: fold,
+          tilesKey: ForgeKeys.categoryTiles(cat),
+          [
+            for (final (i, a) in applied.indexed)
+              if (preview.groupForArt(card.groupId, a.art) case final g?)
+                CopyArtTile(
+                  key: ForgeKeys.appliedArt(i),
+                  group: g,
+                  variant: variantOf(g),
+                  thumbnailImage: thumbnailImage,
+                  note: copiesCount(a.qty),
+                  onTap: onApplyArt == null ? null : () => onApplyArt!(a.art),
+                ),
+          ],
+        ),
+      );
     }
 
     // Impressions (FT-124 : filtrées ; absente si le catalogue est vide).
@@ -646,21 +711,31 @@ class PrintingsPanel extends StatelessWidget {
         : const <ArtworkVariant>[];
     final count = ready ? '${all.length}' : '';
     final tileSize = BandTileSize.of(context);
-    if (collapsed.contains(cat)) {
-      add(collapsedStrip(cat, categoryPrintings, count), collapsed: true);
+    final note = ready || preview.printings == PrintingsLoad.failed
+        ? null
+        : categoryLoading;
+    // FT-128 (MA3) : la liste (construite à la demande) tant que ses
+    // vignettes se voient ; ensuite, sa ligne de titre seule se replie en
+    // boîte, comme les autres catégories.
+    final fold = foldOf(cat);
+    if (!fold.showsList) {
+      addFold(
+        cat,
+        categoryPrintings,
+        count,
+        (fold) => block(
+          const ValueKey('printings-head'),
+          title(cat, categoryPrintings, count, note: note),
+          fold: fold,
+          const [],
+        ),
+      );
       return HorizontalStrip.slivers(
         padding: _categoriesPadding,
         slivers: slivers,
       );
     }
-    final head = title(
-      cat,
-      categoryPrintings,
-      count,
-      note: ready || preview.printings == PrintingsLoad.failed
-          ? null
-          : categoryLoading,
-    );
+    final head = title(cat, categoryPrintings, count, note: note, inList: true);
     final language = preview.openLanguage;
     Widget tile(ArtworkVariant v) => PrintingTile(
       key: ValueKey('printing-${v.key.value}'),
@@ -716,19 +791,28 @@ class PrintingsPanel extends StatelessWidget {
           SliverToBoxAdapter(
             child: Align(
               alignment: Alignment.topLeft,
-              child: block(const ValueKey('printings-head'), head, first),
+              child: block(
+                const ValueKey('printings-head'),
+                head,
+                first,
+                fold: fold,
+                tilesKey: ForgeKeys.categoryTiles(cat),
+              ),
             ),
           ),
-          SliverList.builder(
-            itemCount: rest.length,
-            itemBuilder: (context, i) => Align(
-              alignment: Alignment.topLeft,
-              child: Padding(
-                padding: const EdgeInsets.only(
-                  left: 14,
-                  top: categoryTitleHeight,
+          SliverOpacity(
+            opacity: fold.tilesOpacity,
+            sliver: SliverList.builder(
+              itemCount: rest.length,
+              itemBuilder: (context, i) => Align(
+                alignment: Alignment.topLeft,
+                child: Padding(
+                  padding: const EdgeInsets.only(
+                    left: 14,
+                    top: categoryTitleHeight,
+                  ),
+                  child: tile(rest[i]),
                 ),
-                child: tile(rest[i]),
               ),
             ),
           ),
