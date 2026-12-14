@@ -1,18 +1,18 @@
 ---
 id: FT-121
 title: "Exporter un deck complet en ZIP (decklist + designs perso) et le réimporter d'un geste"
-status: approved
+status: done
 priority: high
 assigned_to: "Matéo"
 assigned_agent: "claude"
 depends_on: [FT-077, FT-113, EN-005, EN-006]
 evolves: "FT-077"
 created: 2026-12-11
-updated: 2026-12-13
+updated: 2026-12-14
 started: 2026-12-11
-completed:
+completed: 2026-12-13
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P7
 ---
 
 # FT-121 : Exporter un deck complet en ZIP et le réimporter d'un geste
@@ -588,6 +588,17 @@ d'échec, seuls les ajouts de l'import sont retirés (un remplacement déjà
 |------|---------|------------------|--------------|
 | 2026-12-11 | GO automatique (format, analyse, suite complète) ; AC-13 à faire par Matéo : deck exporté depuis le web, importé dans l'app macOS → même decklist et mêmes images | aucun | voir le commit [QA] |
 | 2026-12-13 | GO de Matéo sur l'essai réel (AC-13, « je valide ») | aucun | 2259f4c |
+
+### Clôture (P7, 2026-12-14)
+
+Spec rangée dans `specs/done/` sur la foi du GO du 2026-12-13 ci-dessus.
+Fusionnée dans `main` (ff7b057) et mise en ligne en v0.1.6 (7a063b3, tag
+`v0.1.6`). **Non essayés à ce jour** (rien ne les prouve, ils ne sont pas
+présentés comme vérifiés) :
+
+- l'export / import sur le site en ligne (https://mateoth.github.io/proxyForge/) :
+  l'essai AC-13 a porté sur un build web local de la branche ;
+- l'import d'un deck `.zip` dans l'app Windows.
 
 ## Hors scope
 
