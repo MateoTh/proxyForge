@@ -223,6 +223,9 @@ abstract final class ForgeKeys {
   static Key cardFrameBadge(CardKey key) =>
       Key('forge.card.${key.value}.frame');
   static Key tokenCheckbox(String tile) => Key('forge.token.$tile.check');
+
+  /// FT-125 : identifiant de l'éventail du jeton [groupId] (case, compteur).
+  static String tokenFanTile(String groupId) => 'fan-$groupId';
   static Key tokenPlus(String tile) => Key('forge.token.$tile.plus');
   static Key tokenMinus(String tile) => Key('forge.token.$tile.minus');
   static Key tokenBackAction(String tile) => Key('forge.token.$tile.back');

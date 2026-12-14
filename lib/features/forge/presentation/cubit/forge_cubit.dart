@@ -1772,6 +1772,14 @@ class ForgeCubit extends Cubit<ForgeState> {
     );
   }
 
+  /// FT-125 : case d'un éventail de jetons — coche ou décoche tous les
+  /// exemplaires du jeton [groupId].
+  void setTokenGroupEnabled(String groupId, bool enabled) {}
+
+  /// FT-125 : compteur d'un éventail de jetons — « + » ajoute un exemplaire
+  /// avec l'art du dernier, « − » retire le dernier (jamais sous 1).
+  void stepTokenGroup(String groupId, int delta) {}
+
   /// Case d'une tuile : coche ou décoche tous ses jetons.
   void toggleTile(TokenPairing pairing) {
     final p = state.preview;

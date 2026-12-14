@@ -35,7 +35,19 @@ class TokenSection extends StatelessWidget {
     required this.onBackAction,
     required this.onOpen,
     this.onDropImage,
+    this.onOpenCopy,
+    this.onToggleGroup,
+    this.onStepGroup,
   });
+
+  /// FT-125 : tranche d'un éventail (simple face) ; `null` : pas d'éventail.
+  final void Function(String groupId, int index)? onOpenCopy;
+
+  /// FT-125 : case d'un éventail.
+  final void Function(String groupId, bool enabled)? onToggleGroup;
+
+  /// FT-125 : compteur d'un éventail (+1 / −1).
+  final void Function(String groupId, int delta)? onStepGroup;
 
   /// FT-113 : image déposée sur la tuile d'un jeton (desktop) : il s'ouvre
   /// et le cadrage le vise.
