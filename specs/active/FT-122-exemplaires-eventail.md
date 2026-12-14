@@ -1,7 +1,7 @@
 ---
 id: FT-122
 title: "Aperçu : choisir l'art exemplaire par exemplaire (éventail, « Appliquer aux N exemplaires », Annuler)"
-status: proposed
+status: approved
 priority: high
 assigned_to: "Matéo"
 assigned_agent: "claude"
@@ -17,10 +17,10 @@ phase: P2
 
 # FT-122 : Choisir l'art exemplaire par exemplaire
 
-> **Spec proposée le 2026-12-14, à valider par Matéo** avant les tests
-> rouges (P3). Les arbitrages des points 1 à 8 sont déjà ceux de Matéo
-> (2026-12-14, ci-dessous) ; restent à valider les **écarts** listés en
-> § « Écarts à valider ».
+> **Spec validée par Matéo le 2026-12-14** : arbitrages des points 1 à 8
+> (ci-dessous) et **écarts 1 à 8** du § « Écarts validés » (langue à
+> l'exemplaire ouvert, loupe sur la dernière tuile, 300 ms, pas de message
+> à l'unité, hors connexion, compteur des jetons jusqu'à FT-125).
 >
 > **Exception accordée par Matéo (2026-12-14)** à « une seule spec dans
 > `active/` » : FT-083, FT-117 (reporté), FT-120 et FT-121 y sont encore ;
@@ -452,10 +452,10 @@ Feature: Choisir l'art exemplaire par exemplaire
 | 15 | tout | — | — | — | mot de Matéo |
 | 16 | — | — | pureté | `domain/` | P6 |
 
-## Écarts à valider (Matéo)
+## Écarts validés (Matéo, 2026-12-14)
 
 Écarts entre cette spec et la maquette, ou décisions de détail que la
-maquette ne prend pas. Chacun attend un oui de Matéo.
+maquette ne prend pas. **Tous validés par Matéo le 2026-12-14.**
 
 1. **Vignettes 136 × 190** au lieu de 100 × 140 (décision de Matéo du
    2026-12-14, notée pour mémoire).
