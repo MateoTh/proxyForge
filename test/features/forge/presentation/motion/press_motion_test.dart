@@ -257,6 +257,15 @@ void main() {
           );
           await tester.pump(ms(200));
           expect(_fill(tester), light, reason: 'tant que l\'appui dure');
+          // Rien n'assombrit l'éclaircissement : ni voile d'appui ni encre
+          // (vu sur les vidéos de L3, le bouton s'assombrissait).
+          final style = tester
+              .widget<ButtonStyleButton>(
+                find.byWidgetPredicate((w) => w is ButtonStyleButton),
+              )
+              .style!;
+          expect(style.overlayColor!.resolve({WidgetState.pressed})!.a, 0);
+          expect(style.splashFactory, NoSplash.splashFactory);
           await gesture.up();
           expect(taps, 1, reason: 'clic tout de suite');
           await tester.pump();

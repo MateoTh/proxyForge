@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../motion/press_motion.dart';
 import '../theme/forge_colors.dart';
+import '../theme/forge_motion.dart';
 import '../theme/forge_radius.dart';
 import '../theme/forge_text.dart';
 
@@ -59,6 +60,7 @@ class ForgePrimaryButton extends StatelessWidget {
 
   Widget _button(BuildContext context, double light) {
     final c = ForgeColors.of(context);
+    final reduced = ForgeMotion.reducedOf(context);
     final style = ButtonStyle(
       backgroundColor: WidgetStateProperty.resolveWith(
         (s) => s.contains(WidgetState.disabled)
@@ -68,7 +70,14 @@ class ForgePrimaryButton extends StatelessWidget {
       foregroundColor: WidgetStateProperty.resolveWith(
         (s) => s.contains(WidgetState.disabled) ? c.fg3 : c.onAccent,
       ),
-      overlayColor: WidgetStateProperty.all(c.onAccent.withValues(alpha: .08)),
+      // FT-128 (MA12) : en moins de mouvement, l'éclaircissement est le seul
+      // retour d'appui (le voile et l'encre l'assombriraient).
+      overlayColor: WidgetStateProperty.resolveWith(
+        (s) => reduced && s.contains(WidgetState.pressed)
+            ? c.onAccent.withValues(alpha: 0)
+            : c.onAccent.withValues(alpha: .08),
+      ),
+      splashFactory: reduced ? NoSplash.splashFactory : null,
       textStyle: WidgetStateProperty.all(
         ForgeText.ui(
           _screen ? ForgeSize.body : 13,
