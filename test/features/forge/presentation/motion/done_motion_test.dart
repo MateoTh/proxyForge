@@ -3,7 +3,6 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:proxyforge/features/forge/domain/models/border_color.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
-import 'package:proxyforge/features/forge/domain/models/pdf_document.dart';
 import 'package:proxyforge/features/forge/domain/models/print_plan.dart';
 import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/domain/print_planner.dart';
@@ -228,12 +227,17 @@ void main() {
       ) async {
         final taps = await _pump(tester, screen, _done(_outcome(3)));
         expect(_buttons(tester), 0);
+        // Rien n'ignore le pointeur au-dessus du bouton (Opacity seule).
         expect(
-          find.ancestor(
-            of: find.byKey(_primary(screen)),
-            matching: find.byType(IgnorePointer),
-          ),
-          findsNothing,
+          tester
+              .widgetList<IgnorePointer>(
+                find.ancestor(
+                  of: find.byKey(_primary(screen)),
+                  matching: find.byType(IgnorePointer),
+                ),
+              )
+              .where((w) => w.ignoring),
+          isEmpty,
         );
         await tester.tap(find.byKey(_primary(screen)));
         expect(taps.reveal, 1);

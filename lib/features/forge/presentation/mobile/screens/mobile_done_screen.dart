@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 
 import '../../cubit/forge_state.dart';
 import '../../formats.dart';
+import '../../motion/done_motion.dart';
 import '../../theme/forge_colors.dart';
 import '../../theme/forge_icons.dart';
 import '../../theme/forge_text.dart';
@@ -78,17 +79,31 @@ class _MobileDoneScreenState extends State<MobileDoneScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final outcome = widget.state.outcome;
+    final sheets = outcome == null
+        ? const <DoneSheetRef>[]
+        : doneSheets(outcome);
+    // FT-128 (MA6) : planches, puis coche, puis boutons.
+    return DoneSequence(
+      outcome: outcome,
+      sheetCount: sheets.length,
+      builder: (context, motion) => _build(context, motion, outcome, sheets),
+    );
+  }
+
+  Widget _build(
+    BuildContext context,
+    DoneMotion motion,
+    ForgeOutcome? outcome,
+    List<DoneSheetRef> sheets,
+  ) {
     final c = ForgeColors.of(context);
     final state = widget.state;
     final web = widget.isWeb;
     // FT-054 : un fichier, ou le recto-verso puis le recto.
-    final outcome = state.outcome;
     final pdfs = outcome?.pdfs ?? const <PdfOutcome>[];
     final single = pdfs.length <= 1;
     final written = pdfs.any((pdf) => pdf.pageCount > 0);
-    final sheets = outcome == null
-        ? const <DoneSheetRef>[]
-        : doneSheets(outcome);
     final sheetCount = pdfs.fold(0, (n, p) => n + p.sheets);
     final warnings = mobileWarnings(state.warnings);
     final changed = changedArtworksLabel(state.changedArtworks);
@@ -110,7 +125,9 @@ class _MobileDoneScreenState extends State<MobileDoneScreen> {
                 Row(
                   spacing: 8,
                   children: [
-                    Icon(ForgeIcons.checkCircle, size: 16, color: c.ok),
+                    motion.check(
+                      Icon(ForgeIcons.checkCircle, size: 16, color: c.ok),
+                    ),
                     Text(
                       doneStatusLabel,
                       style: ForgeText.ui(
@@ -159,18 +176,21 @@ class _MobileDoneScreenState extends State<MobileDoneScreen> {
                       spacing: 9,
                       children: [
                         for (final (i, sheet) in sheets.indexed)
-                          DoneSheet(
-                            key: ValueKey('done-sheet-$i'),
-                            index: i,
-                            sheet: sheet,
-                            caption: doneSheetCaption(
-                              sheet.pageNumber,
-                              sheet.kind,
+                          motion.sheet(
+                            i,
+                            DoneSheet(
+                              key: ValueKey('done-sheet-$i'),
+                              index: i,
+                              sheet: sheet,
+                              caption: doneSheetCaption(
+                                sheet.pageNumber,
+                                sheet.kind,
+                              ),
+                              layout: state.settings.print.cutLayout,
+                              thumbnailImage: widget.thumbnailImage,
+                              shortSide: MobileDoneScreen.sheetShortSide,
+                              onOpen: share,
                             ),
-                            layout: state.settings.print.cutLayout,
-                            thumbnailImage: widget.thumbnailImage,
-                            shortSide: MobileDoneScreen.sheetShortSide,
-                            onOpen: share,
                           ),
                       ],
                     ),
@@ -200,30 +220,32 @@ class _MobileDoneScreenState extends State<MobileDoneScreen> {
           ),
         ),
         MobileFooter(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 10,
-            children: [
-              MobilePrimaryButton(
-                key: MobileKeys.sharePdfButton,
-                label: switch ((web, single)) {
-                  (true, true) => downloadPdfLabel,
-                  (true, false) => downloadPdfsLabel,
-                  (false, true) => sharePdfLabel,
-                  (false, false) => sharePdfsLabel,
-                },
-                icon: web
-                    ? Icons.file_download_outlined
-                    : Icons.ios_share_outlined,
-                onPressed: written ? share : null,
-              ),
-              MobileSecondaryButton(
-                key: MobileKeys.newDecklistButton,
-                label: newDecklistLabel,
-                height: 48,
-                onPressed: widget.onNewDecklist,
-              ),
-            ],
+          child: motion.buttons(
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 10,
+              children: [
+                MobilePrimaryButton(
+                  key: MobileKeys.sharePdfButton,
+                  label: switch ((web, single)) {
+                    (true, true) => downloadPdfLabel,
+                    (true, false) => downloadPdfsLabel,
+                    (false, true) => sharePdfLabel,
+                    (false, false) => sharePdfsLabel,
+                  },
+                  icon: web
+                      ? Icons.file_download_outlined
+                      : Icons.ios_share_outlined,
+                  onPressed: written ? share : null,
+                ),
+                MobileSecondaryButton(
+                  key: MobileKeys.newDecklistButton,
+                  label: newDecklistLabel,
+                  height: 48,
+                  onPressed: widget.onNewDecklist,
+                ),
+              ],
+            ),
           ),
         ),
       ],

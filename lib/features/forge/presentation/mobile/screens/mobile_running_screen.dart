@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../cubit/forge_state.dart';
 import '../../forge_keys.dart';
+import '../../motion/running_motion.dart';
 import '../../theme/forge_colors.dart';
 import '../../theme/forge_text.dart';
 import '../../widgets/card_tile.dart';
@@ -93,10 +94,11 @@ class MobileRunningScreen extends StatelessWidget {
                           ),
                         ),
                 ),
-                LinearProgressIndicator(
-                  key: ForgeKeys.runBar,
-                  value: state.run.fraction,
-                  minHeight: 6,
+                // FT-128 (MA5, P2) : la barre glisse au sein d'une étape.
+                RunProgressBar(
+                  barKey: ForgeKeys.runBar,
+                  fraction: state.run.fraction,
+                  step: runActiveStep(state),
                 ),
                 DecoratedBox(
                   decoration: BoxDecoration(
@@ -127,15 +129,21 @@ class MobileRunningScreen extends StatelessWidget {
                         spacing: gap,
                         runSpacing: gap,
                         children: [
-                          for (final tile in tiles)
+                          for (final (i, tile) in tiles.indexed)
                             SizedBox(
                               width: width,
                               height:
                                   width /
                                   CardFormatScope.of(context).aspectRatio,
-                              child: RunTileView(
-                                tile: tile,
-                                thumbnailImage: thumbnailImage,
+                              // FT-128 (MA5) : apparition quand l'image
+                              // arrive.
+                              child: RunTileMotion(
+                                index: i,
+                                look: tile.look,
+                                child: RunTileView(
+                                  tile: tile,
+                                  thumbnailImage: thumbnailImage,
+                                ),
                               ),
                             ),
                         ],

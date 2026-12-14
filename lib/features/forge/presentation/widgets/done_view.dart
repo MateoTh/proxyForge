@@ -10,6 +10,7 @@ import '../../domain/models/print_settings.dart';
 import '../cubit/forge_state.dart';
 import '../forge_keys.dart';
 import '../formats.dart';
+import '../motion/done_motion.dart';
 import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
 import '../theme/forge_shadow.dart';
@@ -125,11 +126,25 @@ class _DoneViewState extends State<DoneView> {
 
   @override
   Widget build(BuildContext context) {
+    final outcome = widget.state.outcome!;
+    final sheets = doneSheets(outcome);
+    // FT-128 (MA6) : planches, puis coche, puis boutons.
+    return DoneSequence(
+      outcome: outcome,
+      sheetCount: sheets.length,
+      builder: (context, motion) => _build(context, motion, outcome, sheets),
+    );
+  }
+
+  Widget _build(
+    BuildContext context,
+    DoneMotion motion,
+    ForgeOutcome outcome,
+    List<DoneSheetRef> sheets,
+  ) {
     final c = ForgeColors.of(context);
     final state = widget.state;
-    final outcome = state.outcome!;
     final pdfs = outcome.pdfs;
-    final sheets = doneSheets(outcome);
     final sheetCount = pdfs.fold(0, (n, p) => n + p.sheets);
     final warnings = state.warnings;
     final changed = changedArtworksLabel(state.changedArtworks);
@@ -148,6 +163,7 @@ class _DoneViewState extends State<DoneView> {
             // FT-106 : trois boutons sur le web ; faute de place, ils passent
             // sous le titre.
             wrap: web,
+            wrapActions: motion.buttons,
             title: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 6,
@@ -156,7 +172,9 @@ class _DoneViewState extends State<DoneView> {
                   mainAxisSize: MainAxisSize.min,
                   spacing: 8,
                   children: [
-                    Icon(ForgeIcons.checkCircle, size: 16, color: c.ok),
+                    motion.check(
+                      Icon(ForgeIcons.checkCircle, size: 16, color: c.ok),
+                    ),
                     Text(
                       doneStatusLabel,
                       style: ForgeText.ui(
@@ -271,14 +289,17 @@ class _DoneViewState extends State<DoneView> {
               runSpacing: 14,
               children: [
                 for (final (i, sheet) in sheets.indexed)
-                  DoneSheet(
-                    key: ValueKey('done-sheet-$i'),
-                    index: i,
-                    sheet: sheet,
-                    caption: doneSheetCaption(sheet.pageNumber, sheet.kind),
-                    layout: state.settings.print.cutLayout,
-                    thumbnailImage: widget.thumbnailImage,
-                    onOpen: () => widget.onOpenPdfAt(sheet.pdfIndex),
+                  motion.sheet(
+                    i,
+                    DoneSheet(
+                      key: ValueKey('done-sheet-$i'),
+                      index: i,
+                      sheet: sheet,
+                      caption: doneSheetCaption(sheet.pageNumber, sheet.kind),
+                      layout: state.settings.print.cutLayout,
+                      thumbnailImage: widget.thumbnailImage,
+                      onOpen: () => widget.onOpenPdfAt(sheet.pdfIndex),
+                    ),
                   ),
               ],
             ),
@@ -348,11 +369,19 @@ class _DoneViewState extends State<DoneView> {
 /// En-tête de Terminé : le titre à gauche, les actions à droite ; avec
 /// [wrap], les actions passent sous le titre quand la ligne est trop courte.
 class _Head extends StatelessWidget {
-  const _Head({required this.title, required this.actions, this.wrap = false});
+  const _Head({
+    required this.title,
+    required this.actions,
+    required this.wrapActions,
+    this.wrap = false,
+  });
 
   final Widget title;
   final List<Widget> actions;
   final bool wrap;
+
+  /// FT-128 (MA6) : le groupe des actions, en fondu après la coche.
+  final Widget Function(Widget actions) wrapActions;
 
   @override
   Widget build(BuildContext context) => wrap
@@ -364,7 +393,7 @@ class _Head extends StatelessWidget {
             runSpacing: 16,
             children: [
               title,
-              Wrap(spacing: 16, runSpacing: 12, children: actions),
+              wrapActions(Wrap(spacing: 16, runSpacing: 12, children: actions)),
             ],
           ),
         )
@@ -373,7 +402,15 @@ class _Head extends StatelessWidget {
           spacing: 16,
           children: [
             Expanded(child: title),
-            ...actions,
+            // Même rangée qu'avant : 16 entre le titre et chaque action.
+            wrapActions(
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 16,
+                children: actions,
+              ),
+            ),
           ],
         );
 }

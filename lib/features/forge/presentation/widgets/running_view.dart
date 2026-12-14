@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../cubit/forge_state.dart';
 import '../forge_keys.dart';
 import '../formats.dart';
+import '../motion/running_motion.dart';
 import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
 import '../theme/forge_radius.dart';
@@ -64,6 +65,15 @@ String runStepDetail(StepProgress step, ForgeState state) {
     case ForgeStep.pdf:
       return '';
   }
+}
+
+/// L'étape active, `null` entre deux étapes (FT-128, P2 : la barre ne glisse
+/// pas d'une étape à l'autre).
+ForgeStep? runActiveStep(ForgeState state) {
+  for (final step in state.steps) {
+    if (step.status == StepStatus.active) return step.step;
+  }
+  return null;
 }
 
 /// Rendu d'une vignette de la grille.
@@ -261,10 +271,11 @@ class RunningView extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         // Couleurs (`pr` sur `sf2`) et angles droits : thème de progression.
-        LinearProgressIndicator(
-          key: ForgeKeys.runBar,
-          value: state.run.fraction,
-          minHeight: 6,
+        // FT-128 (MA5, P2) : la barre glisse au sein d'une étape.
+        RunProgressBar(
+          barKey: ForgeKeys.runBar,
+          fraction: state.run.fraction,
+          step: runActiveStep(state),
         ),
         const SizedBox(height: 18),
         DecoratedBox(
@@ -478,13 +489,22 @@ class _Grid extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   spacing: RunningView.gapX,
                   children: [
-                    for (final tile in tiles.skip(i).take(fit.columns))
+                    for (
+                      var j = i;
+                      j < math.min(i + fit.columns, tiles.length);
+                      j++
+                    )
                       SizedBox(
                         width: width,
                         height: height,
-                        child: RunTileView(
-                          tile: tile,
-                          thumbnailImage: thumbnailImage,
+                        // FT-128 (MA5) : apparition quand l'image arrive.
+                        child: RunTileMotion(
+                          index: j,
+                          look: tiles[j].look,
+                          child: RunTileView(
+                            tile: tiles[j],
+                            thumbnailImage: thumbnailImage,
+                          ),
                         ),
                       ),
                   ],
