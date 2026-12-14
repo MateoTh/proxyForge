@@ -353,7 +353,8 @@ void main() {
     testWidgets('AC-5 - En-tête du panneau', (tester) async {
       await _pump(tester, _state(_open));
 
-      expect(tester.getSize(find.byKey(ForgeKeys.printingsPanel)).height, 344);
+      // FT-123 (pivot annoncé) : 360 avec la ligne de titre des catégories.
+      expect(tester.getSize(find.byKey(ForgeKeys.printingsPanel)).height, 360);
       expect(tester.getSize(find.byKey(ForgeKeys.printingsHeader)).height, 54);
       final title = find.descendant(
         of: find.byKey(ForgeKeys.printingsHeader),
@@ -392,7 +393,13 @@ void main() {
     ) async {
       await _pump(tester, _state(_open));
 
-      final selected = find.text('Sélectionnée');
+      // FT-123 : « Sélectionnée » aussi dans « Cet exemplaire » ; on lit la
+      // vignette de « Impressions ».
+      final tile = find.byKey(const ValueKey('printing-cmm-641'));
+      final selected = find.descendant(
+        of: tile,
+        matching: find.text('Sélectionnée'),
+      );
       expect(selected, findsOneWidget);
       final image = find.byKey(
         ForgeKeys.printingImage(const CardKey('cmm-641')),
@@ -402,13 +409,17 @@ void main() {
         tester.getTopLeft(selected).dy,
         greaterThan(tester.getBottomLeft(image).dy),
       );
-      expect(find.text('Cadre inversé'), findsOneWidget);
+      expect(
+        find.descendant(of: tile, matching: find.text('Cadre inversé')),
+        findsOneWidget,
+      );
       // Artiste remplacé par l'étiquette sur la sélectionnée.
       expect(find.text('Douglas Shuler'), findsNothing);
       expect(find.text('Randy Vargas'), findsWidgets);
     });
 
-    testWidgets('AC-7 - Note de langue : 386 avec, 344 sans', (tester) async {
+    // FT-123 : 402 avec, 360 sans.
+    testWidgets('AC-7 - Note de langue : 402 avec, 360 sans', (tester) async {
       await _pump(
         tester,
         _state(
@@ -440,7 +451,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(tester.getSize(find.byKey(ForgeKeys.printingsPanel)).height, 386);
+      expect(tester.getSize(find.byKey(ForgeKeys.printingsPanel)).height, 402);
     });
 
     testWidgets('AC-8 - Grande carte, mode impressions', (tester) async {

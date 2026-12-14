@@ -469,6 +469,10 @@ class _ForgePageState extends State<ForgePage> {
                                     onApplyAll: cubit.applyToAllCopies,
                                     onApplyVariantToAll:
                                         cubit.applyVariantToAll,
+                                    collapsed: state.collapsed,
+                                    onToggleCategory: cubit.toggleCategory,
+                                    onApplyArt: cubit.applyArtToCopy,
+                                    onApplyDesignToAll: cubit.applyDesignToAll,
                                   ),
                                 ),
                               // FT-077 : message d'erreur de Mes designs.

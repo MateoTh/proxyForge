@@ -2014,7 +2014,9 @@ void main() {
       expect(find.text('sur 11'), findsOneWidget);
       expect(find.text('Tout regrouper'), findsNothing);
       expect(find.textContaining('· groupe'), findsNothing);
-      expect(find.byTooltip('Appliquer à 6 exemplaires'), findsWidgets);
+      // FT-123 (pivot annoncé) : la bande d'une carte est en catégories,
+      // sans l'infobulle du compteur sur les vignettes.
+      expect(find.byTooltip('Appliquer à 6 exemplaires'), findsNothing);
 
       await tester.tap(find.byKey(ForgeKeys.applyPlus));
       verify(() => cubit.setApplyCount(7)).called(1);
@@ -2022,7 +2024,7 @@ void main() {
       verify(() => cubit.setApplyCount(5)).called(1);
     });
 
-    testWidgets('AC-5 - Split card: group header, carried printings first', (
+    testWidgets('AC-5 - Split card: group header, no carried printings first', (
       tester,
     ) async {
       await setWindow(tester);
@@ -2036,22 +2038,16 @@ void main() {
         find.byTooltip('Remettre les 11 exemplaires sur BLB 262'),
         findsOneWidget,
       );
-      expect(find.byKey(ForgeKeys.printingsSeparator), findsOneWidget);
-
-      final order = [
-        for (final key in ['blb-262', 'otj-272', 'dsk-272', 'otj-277'])
-          tester.getTopLeft(find.byKey(ValueKey('printing-$key'))).dx,
-      ];
-      expect(order, List.of(order)..sort(), reason: 'ouvert, porté, autres');
-      final sep = tester.getTopLeft(find.byKey(ForgeKeys.printingsSeparator));
-      expect(sep.dx, greaterThan(order[1]));
-      expect(sep.dx, lessThan(order[2]));
+      // FT-123 (pivot annoncé) : plus d'impressions portées en tête, de
+      // séparateur ni de `×5` ; « Impressions » suit l'ordre du catalogue
+      // (categories_view_test, AC-6).
+      expect(find.byKey(ForgeKeys.printingsSeparator), findsNothing);
       expect(
         find.descendant(
           of: find.byKey(const ValueKey('printing-otj-272')),
           matching: find.text('×5'),
         ),
-        findsOneWidget,
+        findsNothing,
       );
 
       await tester.tap(find.byKey(ForgeKeys.regroupButton));

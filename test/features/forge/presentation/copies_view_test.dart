@@ -604,7 +604,9 @@ void main() {
       // zone visible : le panneau n'en cache que le bas (limite de la
       // maquette à 800 × 600).
       expect(fan.top - 10, greaterThanOrEqualTo(bar.bottom));
-      expect(fan.top + 40, lessThan(panel.dy));
+      // FT-123 : panneau de 360 ; à 800 × 600 il reste ~35 px de grille
+      // au-dessus de lui (40 avant), le haut de l'éventail reste visible.
+      expect(fan.top + 20, lessThan(panel.dy));
     });
   });
 }

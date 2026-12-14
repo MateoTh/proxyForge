@@ -2827,14 +2827,46 @@ class ForgeCubit extends Cubit<ForgeState> {
 
   /// FT-123 : replie ou déplie [category] (toutes les cartes, jusqu'à la
   /// fermeture de l'app).
-  void toggleCategory(ArtCategory category) {}
+  void toggleCategory(ArtCategory category) {
+    final collapsed = Set.of(state.collapsed);
+    if (!collapsed.remove(category)) collapsed.add(category);
+    emit(state.copyWith(collapsed: collapsed));
+  }
 
   /// FT-123 : « Déjà appliqués » — l'art exact [art] (impression et langue,
   /// ou design) pour l'exemplaire ouvert seul.
-  void applyArtToCopy(CopyArt art) {}
+  void applyArtToCopy(CopyArt art) {
+    final p = state.preview;
+    final card = p?.openCard;
+    if (p == null || card == null || p.openCopyRef == null) return;
+    if (CopyArt.of(card) == art) return;
+    // Un art déjà porté : son groupe existe, un exemplaire le rejoint.
+    final target = p.groupForArt(card.groupId, art);
+    if (target == null) return;
+    final groups = p.groupOf(card.groupId);
+    final move = CardSplit.move(
+      [for (final g in groups) SplitGroup(g.key, g.qty)],
+      from: card.key,
+      to: target.key,
+      count: 1,
+    );
+    _writeGroups(p, card, [
+      for (final g in move.groups)
+        groups.firstWhere((c) => c.key == g.key).onOwnLine(g.qty),
+    ], open: target.key);
+    unawaited(_loadOpenLanguages());
+  }
 
   /// FT-123 : « Aux N » sur un design perso.
-  void applyDesignToAll(Design design) {}
+  void applyDesignToAll(Design design) {
+    final p = state.preview;
+    final card = p?.openCard;
+    if (p == null || card == null || p.openCopyRef == null) return;
+    final target =
+        p.groupForArt(card.groupId, CopyArt(design: design.id)) ??
+        card.withDesign(design);
+    _applyToAll(p, card, target, code: design.name);
+  }
 
   /// Retourne l'exemplaire [ref] sur son verso (ou son recto).
   void toggleCopyFace(CopyRef ref) {

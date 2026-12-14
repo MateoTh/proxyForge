@@ -12,6 +12,7 @@ import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
 import '../theme/forge_text.dart';
 import 'card_tile.dart' show ThumbnailImage;
+import 'art_category.dart';
 import 'design_tiles.dart';
 import 'forge_buttons.dart';
 import 'horizontal_strip.dart';
@@ -131,15 +132,36 @@ class PrintingsPanel extends StatelessWidget {
   }
 
   /// FT-098 (A2) : 344 (la maquette dit 330, où la 3ᵉ ligne sous l'image
-  /// déborde) ; + 42 avec la note de langue au pied (L2).
-  static const double height = 344;
+  /// déborde) ; FT-123 : 360 (+ 16 pour la ligne de titre des catégories,
+  /// vignettes gardées en 136 × 190) ; + 42 avec la note de langue (L2).
+  static const double height = 360;
   static const double noteHeight = 42;
 
   /// FT-098 (A2) : la bande, 16 sous l'en-tête, marges 28.
   static const EdgeInsets _stripPadding = EdgeInsets.fromLTRB(28, 16, 28, 0);
 
-  static double heightOf(PreviewState preview) =>
-      height + (noteOf(preview) == null ? 0 : noteHeight);
+  /// FT-123 : la bande en catégories, 4 sous l'en-tête (maquette B).
+  static const EdgeInsets _categoriesPadding = EdgeInsets.fromLTRB(
+    28,
+    4,
+    28,
+    0,
+  );
+
+  /// FT-123 : une carte du deck a sa bande en catégories ; un jeton garde
+  /// la bande d'avant jusqu'à FT-125.
+  bool get _categoryMode => onToggleCategory != null && _splittable;
+
+  /// Hauteur d'avant FT-123, gardée pour un jeton jusqu'à FT-125 (bande
+  /// sans catégories) et pour « Au dos de ».
+  static const double tokenHeight = 344;
+
+  static double heightOf(PreviewState preview) {
+    final card = preview.openCard;
+    final token = card != null && preview.tokens.any((t) => t.key == card.key);
+    return (token ? tokenHeight : height) +
+        (noteOf(preview) == null ? 0 : noteHeight);
+  }
 
   /// FT-080 / FT-098 (L2) : l'impression de la carte ouverte n'existe qu'en
   /// anglais sous une langue non anglaise.
@@ -464,6 +486,7 @@ class PrintingsPanel extends StatelessWidget {
 
   Widget _body(BuildContext context, List<ArtworkVariant>? variants) {
     final c = ForgeColors.of(context);
+    if (_categoryMode) return _categories(context, variants);
     switch (preview.printings) {
       case PrintingsLoad.loading:
       case PrintingsLoad.idle:
@@ -635,6 +658,257 @@ class PrintingsPanel extends StatelessWidget {
           },
         );
     }
+  }
+
+  /// FT-123 (maquette B, E1, R2, G1, H5) : « Cet exemplaire » et
+  /// « Importer une image » (fixes), puis « Designs perso », « Déjà
+  /// appliqués », « Impressions » (repliables) ; une catégorie vide
+  /// n'apparaît pas. « Impressions » est construite à la demande.
+  Widget _categories(BuildContext context, List<ArtworkVariant>? variants) {
+    final card = preview.openCard!;
+    final copies = _copies;
+    final allSame = preview.allCopiesSame(card.groupId);
+    ArtworkVariant? variantOf(PreviewCard g) => g.design != null
+        ? null
+        : variants?.where((v) => v.key == g.printKey).firstOrNull;
+    final slivers = <Widget>[];
+    var lastCollapsed = false;
+    void add(Widget box, {required bool collapsed, double? gap}) {
+      final before = gap ?? (lastCollapsed && collapsed ? 1.0 : 16.0);
+      if (slivers.isNotEmpty) {
+        slivers.add(SliverToBoxAdapter(child: SizedBox(width: before)));
+      }
+      slivers.add(
+        SliverToBoxAdapter(
+          child: Align(alignment: Alignment.topLeft, child: box),
+        ),
+      );
+      lastCollapsed = collapsed;
+    }
+
+    Widget block(Key key, Widget title, List<Widget> tiles) => Column(
+      key: key,
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        title,
+        const SizedBox(height: categoryTitleHeight - 20),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 14,
+          children: tiles,
+        ),
+      ],
+    );
+
+    CategoryTitle title(
+      ArtCategory cat,
+      String text,
+      String count, {
+      String? note,
+    }) => CategoryTitle(
+      title: text,
+      count: count,
+      note: note,
+      toggleKey: ForgeKeys.categoryToggle(cat),
+      onToggle: () => onToggleCategory!(cat),
+    );
+
+    Widget collapsedStrip(ArtCategory cat, String text, String count) =>
+        CollapsedCategory(
+          key: ForgeKeys.category(cat),
+          title: text,
+          count: count,
+          toggleKey: ForgeKeys.categoryToggle(cat),
+          onToggle: () => onToggleCategory!(cat),
+        );
+
+    // Cet exemplaire + Importer une image.
+    final own = variantOf(card);
+    add(
+      block(ForgeKeys.thisCopy, const CategoryTitle(title: categoryThisCopy), [
+        if (card.design case final d?)
+          BandDesignTile(
+            design: d,
+            thumbnailImage: thumbnailImage,
+            selected: true,
+            onTap: () {},
+          )
+        else
+          CopyArtTile(
+            group: card,
+            variant: own,
+            thumbnailImage: thumbnailImage,
+            selected: true,
+            onZoom: own == null || onZoomPrinting == null
+                ? null
+                : () => onZoomPrinting!(own.key),
+          ),
+        if (_designable)
+          BandImportTile(
+            boxKey: ForgeKeys.importDesign,
+            onTap: onImportDesign!,
+          ),
+      ]),
+      collapsed: false,
+    );
+
+    // Designs perso.
+    final designs = _designable
+        ? preview.designsFor(card.identity)
+        : const <Design>[];
+    if (designs.isNotEmpty) {
+      const cat = ArtCategory.designs;
+      final count = '${designs.length}';
+      if (collapsed.contains(cat)) {
+        add(collapsedStrip(cat, categoryDesigns, count), collapsed: true);
+      } else {
+        add(
+          block(ForgeKeys.category(cat), title(cat, categoryDesigns, count), [
+            for (final d in designs)
+              BandDesignTile(
+                key: ForgeKeys.designTile(d.id),
+                design: d,
+                thumbnailImage: thumbnailImage,
+                selected: card.design?.id == d.id,
+                onTap: () => onSelectDesign?.call(d),
+                applyAllLabel:
+                    _copyMode &&
+                        onApplyDesignToAll != null &&
+                        !(allSame && card.design?.id == d.id)
+                    ? applyAllShort(copies)
+                    : null,
+                onApplyAll: onApplyDesignToAll == null
+                    ? null
+                    : () => onApplyDesignToAll!(d),
+              ),
+          ]),
+          collapsed: false,
+        );
+      }
+    }
+
+    // Déjà appliqués.
+    final applied = preview.appliedArts;
+    if (applied.isNotEmpty) {
+      const cat = ArtCategory.applied;
+      final count = '${applied.length}';
+      if (collapsed.contains(cat)) {
+        add(collapsedStrip(cat, categoryApplied, count), collapsed: true);
+      } else {
+        add(
+          block(
+            ForgeKeys.category(cat),
+            title(cat, categoryApplied, count, note: categoryAppliedNote),
+            [
+              for (final (i, a) in applied.indexed)
+                if (preview.groupForArt(card.groupId, a.art) case final g?)
+                  CopyArtTile(
+                    key: ForgeKeys.appliedArt(i),
+                    group: g,
+                    variant: variantOf(g),
+                    thumbnailImage: thumbnailImage,
+                    note: copiesCount(a.qty),
+                    onTap: onApplyArt == null ? null : () => onApplyArt!(a.art),
+                  ),
+            ],
+          ),
+          collapsed: false,
+        );
+      }
+    }
+
+    // Impressions.
+    const cat = ArtCategory.printings;
+    final ready = preview.printings == PrintingsLoad.ready;
+    final all = ready
+        ? (variants ?? const <ArtworkVariant>[])
+        : const <ArtworkVariant>[];
+    final count = ready ? '${all.length}' : '';
+    if (collapsed.contains(cat)) {
+      add(collapsedStrip(cat, categoryPrintings, count), collapsed: true);
+      return HorizontalStrip.slivers(
+        padding: _categoriesPadding,
+        slivers: slivers,
+      );
+    }
+    final head = title(
+      cat,
+      categoryPrintings,
+      count,
+      note: ready || preview.printings == PrintingsLoad.failed
+          ? null
+          : categoryLoading,
+    );
+    final language = preview.openLanguage;
+    Widget tile(ArtworkVariant v) => PrintingTile(
+      key: ValueKey('printing-${v.key.value}'),
+      variant: v,
+      thumbnailImage: thumbnailImage,
+      language: language == CardLanguage.en ? null : language,
+      inLanguage: preview.inLanguage(v),
+      shownLanguage: PrintingStrip.shownLanguage(
+        current: v.key == card.variantKey,
+        cardLanguage: card.lang.code,
+        inLanguage: preview.inLanguage(v),
+        language: language,
+      ),
+      onTap: () => onSelect(v),
+      applyAllLabel:
+          _copyMode &&
+              onApplyVariantToAll != null &&
+              !(allSame && v.key == card.variantKey)
+          ? applyAllShort(copies)
+          : null,
+      onApplyAll: onApplyVariantToAll == null
+          ? null
+          : () => onApplyVariantToAll!(v),
+      onZoom: onZoomPrinting == null ? null : () => onZoomPrinting!(v.key),
+    );
+    // Le titre au-dessus des deux premières vignettes ; les suivantes,
+    // construites à la demande, gardent sa hauteur au-dessus d'elles.
+    final first = switch (preview.printings) {
+      PrintingsLoad.ready => [for (final v in all.take(2)) tile(v)],
+      PrintingsLoad.failed => [PrintingsUnavailable(onRetry: onRetry)],
+      _ => [for (var i = 0; i < 4; i++) const SkeletonTile.printing()],
+    };
+    final rest = ready && all.length > 2
+        ? all.sublist(2)
+        : const <ArtworkVariant>[];
+    if (slivers.isNotEmpty) {
+      slivers.add(SliverToBoxAdapter(child: SizedBox(width: 16)));
+    }
+    slivers.add(
+      SliverMainAxisGroup(
+        key: ForgeKeys.category(cat),
+        slivers: [
+          SliverToBoxAdapter(
+            child: Align(
+              alignment: Alignment.topLeft,
+              child: block(const ValueKey('printings-head'), head, first),
+            ),
+          ),
+          SliverList.builder(
+            itemCount: rest.length,
+            itemBuilder: (context, i) => Align(
+              alignment: Alignment.topLeft,
+              child: Padding(
+                padding: const EdgeInsets.only(
+                  left: 14,
+                  top: categoryTitleHeight,
+                ),
+                child: tile(rest[i]),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+    return HorizontalStrip.slivers(
+      padding: _categoriesPadding,
+      slivers: slivers,
+    );
   }
 }
 

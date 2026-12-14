@@ -144,9 +144,9 @@ void main() {
   setUp(TestWidgetsFlutterBinding.ensureInitialized);
 
   group('FT-077 AC-9 — bande des impressions', () {
-    testWidgets('Importer, designs of the card, separator, then Scryfall', (
-      tester,
-    ) async {
+    // FT-123 (pivot annoncé) : « Designs perso » est une catégorie, sans
+    // séparateur ni infobulle du compteur.
+    testWidgets('Importer, designs of the card, then Scryfall', (tester) async {
       final cubit = await _pump(
         tester,
         _state(open: _m11, library: [_alter, _foil]),
@@ -160,16 +160,14 @@ void main() {
       final import = _x(tester, find.byKey(ForgeKeys.importDesign));
       final foil = _x(tester, find.byKey(ForgeKeys.designTile('a2')));
       final alter = _x(tester, find.byKey(ForgeKeys.designTile('a1')));
-      final sep = _x(tester, find.byKey(ForgeKeys.designsSeparator));
+      expect(find.byKey(ForgeKeys.designsSeparator), findsNothing);
       final m11 = _x(tester, find.text('M11 149').last);
-      expect([
-        import < foil,
-        foil < alter,
-        alter < sep,
-        sep < m11,
-      ], everyElement(isTrue));
-      // n = N : copy FT-065.
-      expect(find.byTooltip('Appliquer à tous les exemplaires'), findsWidgets);
+      expect([import < foil, foil < alter, alter < m11], everyElement(isTrue));
+      expect(
+        find.byKey(ForgeKeys.category(ArtCategory.designs)),
+        findsOneWidget,
+      );
+      expect(find.byTooltip('Appliquer à tous les exemplaires'), findsNothing);
 
       await tester.tap(find.byKey(ForgeKeys.designTile('a1')));
       verify(() => cubit.selectDesign(_alter)).called(1);
@@ -199,7 +197,14 @@ void main() {
         ),
       );
       expect(find.text('Revenir à Scryfall'), findsOneWidget);
-      expect(find.text('Sélectionnée'), findsOneWidget);
+      // FT-123 : aussi dans « Cet exemplaire ».
+      expect(
+        find.descendant(
+          of: find.byKey(ForgeKeys.designTile('a1')),
+          matching: find.text('Sélectionnée'),
+        ),
+        findsOneWidget,
+      );
       await tester.tap(find.byKey(ForgeKeys.revertToScryfall));
       verify(() => cubit.revertToScryfall()).called(1);
     });

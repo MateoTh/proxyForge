@@ -11,6 +11,7 @@ import '../theme/forge_text.dart';
 import '../forge_keys.dart';
 import 'card_tile.dart' show ThumbnailImage;
 import 'forge_chip.dart';
+import 'printing_tile.dart' show ApplyAllButton;
 import 'skeleton.dart';
 
 /// Extensions acceptées pour un design (FT-077).
@@ -389,7 +390,7 @@ class _BandImportTileState extends State<BandImportTile> {
 /// impression (FT-098) : l'image nue, filet 2 `fg1` à 4 px si choisie ;
 /// dessous le nom mono, « Sélectionnée » ou la taille, puis les puces
 /// « Perso » et `×n`.
-class BandDesignTile extends StatelessWidget {
+class BandDesignTile extends StatefulWidget {
   const BandDesignTile({
     super.key,
     required this.design,
@@ -398,6 +399,8 @@ class BandDesignTile extends StatelessWidget {
     this.selected = false,
     this.carried,
     this.tooltip,
+    this.applyAllLabel,
+    this.onApplyAll,
   });
 
   final Design design;
@@ -407,14 +410,30 @@ class BandDesignTile extends StatelessWidget {
   final int? carried;
   final String? tooltip;
 
+  /// FT-123 : « Aux 4 » au survol ; `null` : rien.
+  final String? applyAllLabel;
+  final VoidCallback? onApplyAll;
+
+  @override
+  State<BandDesignTile> createState() => _BandDesignTileState();
+}
+
+class _BandDesignTileState extends State<BandDesignTile> {
+  bool _hover = false;
+
   @override
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
-    final d = design;
+    final d = widget.design;
+    final selected = widget.selected;
+    final carried = widget.carried;
+    final thumbnailImage = widget.thumbnailImage;
     Widget tile = MouseRegion(
       cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hover = true),
+      onExit: (_) => setState(() => _hover = false),
       child: GestureDetector(
-        onTap: onTap,
+        onTap: widget.onTap,
         child: SizedBox(
           width: 136,
           child: Column(
@@ -456,6 +475,16 @@ class BandDesignTile extends StatelessWidget {
                                 : child,
                             errorBuilder: (_, _, _) => const SizedBox.shrink(),
                           ),
+                          if (widget.applyAllLabel case final label?
+                              when _hover && widget.onApplyAll != null)
+                            Positioned(
+                              left: 6,
+                              bottom: 6,
+                              child: ApplyAllButton(
+                                label: label,
+                                onPressed: widget.onApplyAll!,
+                              ),
+                            ),
                         ],
                       ),
                     ),
@@ -509,7 +538,7 @@ class BandDesignTile extends StatelessWidget {
         ),
       ),
     );
-    final tip = tooltip;
+    final tip = widget.tooltip;
     if (tip != null) {
       tile = Tooltip(
         message: tip,

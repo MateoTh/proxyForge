@@ -680,6 +680,14 @@ void main() {
     ForgeState strip({ZoomSession? zoom}) =>
         _state(cards: [_kambal, _swords], open: _swords.key, zoom: zoom);
 
+    /// FT-123 (pivot annoncé) : les arrêts suivent l'ordre du catalogue,
+    /// la courante n'est plus mise en tête.
+    String counterOf(String key) {
+      final stops = strip().preview!.zoomPrintings;
+      final i = stops.indexWhere((v) => v.key.value == key);
+      return 'impression ${i + 1} / ${stops.length}';
+    }
+
     Finder vignette(String key) => find.byKey(ValueKey('printing-$key'));
 
     testWidgets('a magnifier on the hovered printing opens without applying', (
@@ -708,10 +716,8 @@ void main() {
           ),
         ),
       );
-      // Ordre de la bande : la courante, puis le catalogue retourné
-      // (PrintingCatalog.build) → who-212, cmr-41, sta-10.
       // FT-098 (A3) : compteur en minuscules, plus de pastille.
-      expect(_inView(find.text('impression 3 / 3')), findsOneWidget);
+      expect(_inView(find.text(counterOf('sta-10'))), findsOneWidget);
       expect(_inView(find.text('Non appliquée')), findsNothing);
       expect(_inView(find.text("changer d'impression")), findsOneWidget);
       expect(_inView(find.text('fermer, sans rien appliquer')), findsOneWidget);
@@ -753,7 +759,7 @@ void main() {
           ),
         ),
       );
-      expect(_inView(find.text('impression 1 / 3')), findsOneWidget);
+      expect(_inView(find.text(counterOf('who-212'))), findsOneWidget);
       expect(_inView(find.text('Sélectionnée')), findsOneWidget);
       expect(find.byKey(ForgeKeys.zoomUse), findsNothing);
     });

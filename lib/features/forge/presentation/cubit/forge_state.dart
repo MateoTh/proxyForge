@@ -1185,7 +1185,12 @@ class PreviewState extends Equatable {
   /// FT-123 : « Déjà appliqués » — les arts des autres exemplaires de la
   /// carte ouverte, différents de celui de l'exemplaire ouvert, avec leur
   /// nombre, dans l'ordre des places.
-  List<CopyCount<CopyArt>> get appliedArts => const [];
+  List<CopyCount<CopyArt>> get appliedArts {
+    final ref = openCopyRef;
+    final card = openCard;
+    if (ref == null || card == null) return const [];
+    return CopySlots.others(slotsOf(card.groupId), ref.index);
+  }
 
   /// Tuiles agrandissables, dans l'ordre de la grille : une vignette et pas
   /// de design manquant (FT-084, ← →).
@@ -1207,6 +1212,9 @@ class PreviewState extends Equatable {
     final card = openCard;
     final variants = openVariants;
     if (card == null || variants == null) return const [];
+    // FT-123 : une carte suit l'ordre du catalogue (« Impressions ») ; un
+    // jeton garde la bande d'avant jusqu'à FT-125.
+    if (!_isToken(card)) return variants;
     final groups = groupOf(card.groupId);
     final splittable =
         !_isToken(card) && groups.fold(0, (n, g) => n + g.qty) > 1;

@@ -1230,8 +1230,13 @@ const String categoryApplied = 'Déjà appliqués';
 const String categoryAppliedNote = 'aux autres exemplaires';
 const String categoryPrintings = 'Impressions';
 const String categoryLoading = 'chargement…';
-String copiesCount(int n) => '';
-String categoryToggleLabel(String title, {required bool collapsed}) => '';
+String copiesCount(int n) => n > 1 ? '$n exemplaires' : '$n exemplaire';
+String categoryToggleLabel(String title, {required bool collapsed}) =>
+    '${collapsed ? 'Déplier' : 'Replier'} $title';
+const String printingsUnavailableTitle = 'Impressions indisponibles';
+const String printingsUnavailableBody =
+    'Vérifiez la connexion. La carte garde son impression actuelle.';
+const String printingsRetry = 'Réessayer';
 
 String splitCodesLegend(List<({int qty, String code})> groups) =>
     groups.map((g) => '${g.qty} × ${g.code}').join(' · ');

@@ -164,14 +164,16 @@ void main() {
     blocTest<ForgeCubit, ForgeState>(
       'The zoom stops of a card follow the catalogue, carried or not',
       build: () => h.build(),
-      act: (c) async {
-        await threeArts(c);
-        await c.openCopy('OP', 4);
+      act: threeArts,
+      verify: (c) {
+        final p = c.state.preview!;
+        // L'ordre du catalogue est celui de `openVariants` (FT-065 : tri
+        // de l'app) ; l'impression de l'exemplaire ouvert (BLB 262) n'est
+        // plus mise en tête, ni les impressions portées.
+        final catalogue = [for (final v in p.openVariants!) v.key.value];
+        expect(catalogue.first, isNot('blb-262'));
+        expect([for (final v in p.zoomPrintings) v.key.value], catalogue);
       },
-      verify: (c) => expect(
-        [for (final v in c.state.preview!.zoomPrintings) v.key.value],
-        ['otj-272', 'blb-262', 'dsk-272', 'dsk-277'],
-      ),
     );
   });
 

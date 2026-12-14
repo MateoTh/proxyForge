@@ -193,18 +193,21 @@ void main() {
   setUp(TestWidgetsFlutterBinding.ensureInitialized);
 
   group('FT-080 AC-0 — impression courante d\'une carte localisée', () {
-    testWidgets('MOC 211 is « Sélectionnée » and first for a French card', (
+    // FT-123 (pivot annoncé) : « Impressions » suit l'ordre du catalogue,
+    // l'impression courante n'est plus mise en tête ; « Cet exemplaire »
+    // la montre en premier.
+    testWidgets('MOC 211 is « Sélectionnée » for a French card', (
       tester,
     ) async {
       await _pump(tester, _swordsOpen());
       expect(_inPrint('moc-211', find.text('Sélectionnée')), findsOneWidget);
-      final first = tester.getTopLeft(
-        find.byKey(const ValueKey('printing-moc-211')),
+      expect(
+        find.descendant(
+          of: find.byKey(ForgeKeys.thisCopy),
+          matching: find.text('MOC 211'),
+        ),
+        findsOneWidget,
       );
-      final other = tester.getTopLeft(
-        find.byKey(const ValueKey('printing-frc-37')),
-      );
-      expect(first.dx, lessThan(other.dx));
     });
   });
 
@@ -372,9 +375,25 @@ void main() {
         explicit: CardLanguage.en,
         qty: 5,
       );
-      await _pump(tester, _state(cards: [fr, en], open: fr.key));
-      expect(_inPrint('otj-272', find.text('×6 FR')), findsOneWidget);
-      expect(_inPrint('otj-272', find.text('×5 EN')), findsOneWidget);
+      final state = _state(cards: [fr, en], open: fr.key);
+      await _pump(
+        tester,
+        state.copyWith(
+          preview: state.preview!.copyWith(openCopy: const CopyRef('OP', 0)),
+        ),
+      );
+      // FT-123 (pivot annoncé) : plus de « ×6 FR » / « ×5 EN » sur la
+      // vignette ; « Déjà appliqués » montre l'autre groupe avec sa langue.
+      expect(_inPrint('otj-272', find.text('×6 FR')), findsNothing);
+      final applied = find.byKey(ForgeKeys.appliedArt(0));
+      expect(
+        find.descendant(of: applied, matching: find.text('5 exemplaires')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: applied, matching: find.text('EN')),
+        findsOneWidget,
+      );
     });
 
     testWidgets('The fallback list names another French print', (tester) async {

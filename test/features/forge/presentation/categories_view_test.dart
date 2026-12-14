@@ -1,7 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -235,9 +234,17 @@ void main() {
 
     testWidgets('Printings in catalogue order', (tester) async {
       await _pump(tester, _state(_three()), size: const Size(1600, 720));
+      // L'ordre du catalogue est celui de `openVariants` ; l'impression de
+      // l'exemplaire ouvert (BLB 262) n'est pas mise en tête.
+      final catalogue = [for (final v in _three().openVariants!) v.key.value];
+      expect(catalogue.first, isNot('blb-262'));
       final xs = [
-        for (final k in ['otj-272', 'blb-262', 'dsk-272', 'dsk-277'])
-          tester.getTopLeft(find.byKey(ValueKey('printing-$k'))).dx,
+        for (final k in catalogue)
+          tester
+              .getTopLeft(
+                find.byKey(ValueKey('printing-$k'), skipOffstage: false),
+              )
+              .dx,
       ];
       expect(xs, orderedEquals([...xs]..sort()));
     });

@@ -162,7 +162,7 @@ class _PrintingTileState extends State<PrintingTile> {
                             Positioned(
                               left: 6,
                               bottom: 6,
-                              child: _ApplyAllButton(
+                              child: ApplyAllButton(
                                 key: ForgeKeys.applyAllOn(v.key),
                                 label: label,
                                 onPressed: widget.onApplyAll!,
@@ -262,8 +262,8 @@ class _PrintingTileState extends State<PrintingTile> {
 /// « Aux 11 » (FT-122, maquette D1, K) : bouton accent de 26 en bas de la
 /// vignette survolée ; libellé accessible « Appliquer à tous les
 /// exemplaires ».
-class _ApplyAllButton extends StatelessWidget {
-  const _ApplyAllButton({
+class ApplyAllButton extends StatelessWidget {
+  const ApplyAllButton({
     super.key,
     required this.label,
     required this.onPressed,
