@@ -1,0 +1,354 @@
+---
+id: FT-123
+title: "Aperçu : panneau du bas en catégories (Cet exemplaire, Importer une image, Designs perso, Déjà appliqués, Impressions), repli pendant la session"
+status: proposed
+priority: high
+assigned_to: "Matéo"
+assigned_agent: "claude"
+depends_on: [FT-122, FT-077, FT-080, FT-084, FT-098]
+evolves: "FT-065 (impressions portées en tête, ×n), FT-077 (designs avant le séparateur), FT-084 (ordre des arrêts), FT-098 (hauteur du panneau), FT-122 (« Aux N » sur les impressions seules)"
+created: 2026-12-14
+updated: 2026-12-14
+started: 2026-12-14
+completed:
+sdd_pipeline: proxyforge-sdd
+phase: P2
+---
+
+# FT-123 : Le panneau du bas en catégories
+
+> **Spec proposée le 2026-12-14**, à valider par Matéo. Arbitrages du
+> 2026-12-14 (hauteur, clic dans « Déjà appliqués », « Aux N » sur les
+> designs, ordre des impressions) déjà pris : voir « Décisions ».
+>
+> Deuxième des cinq specs du chantier « choix des arts », sur
+> `ft/choix-des-arts` (exception « une seule spec active » accordée le
+> 2026-12-14 pour le chantier ; FT-122 est clos). Pas de fusion dans `main`
+> avant FT-126.
+
+## Contexte
+
+Demande n° 3 de Matéo (2026-12-12) : quand un exemplaire a reçu un art
+différent, ouvrir un autre exemplaire montre **en tête** les arts déjà donnés
+aux autres, pour ne pas avoir à défiler. La maquette
+(`refs/choix-des-arts/`) range pour cela le panneau du bas en catégories.
+
+FT-122 a livré l'éventail, le choix par exemplaire et « Appliquer aux N
+exemplaires » ; la bande du panneau est restée celle de FT-065 / FT-098
+(impressions portées en tête avec `×n`, séparateur, puis les autres).
+
+Écart avec le script Python : aucun (pas d'Aperçu dans le script).
+
+## Décisions de Matéo (à ne pas rouvrir)
+
+Celles de FT-122 restent (éventail, un exemplaire = une tuile, clic =
+exemplaire ouvert, vignettes **136 × 190**, repli **pendant la session**,
+découpage). S'y ajoutent :
+
+| Date | Décision |
+|------|----------|
+| 2026-12-14 | **Hauteur** : on garde 136 × 190 ; le panneau grandit (≈ 360 px en FT-123, ≈ 404 px avec la ligne de filtres de FT-124). |
+| 2026-12-14 | **Clic dans « Déjà appliqués »** : donne **l'art exact** à l'exemplaire ouvert (impression **et** langue, ou le design). |
+| 2026-12-14 | **« Aux N » sur les designs perso**, comme la maquette (FT-122 le limitait aux impressions). |
+| 2026-12-14 | **Impressions** dans l'ordre du catalogue, « Sélectionnée » sur l'art de l'exemplaire ouvert, plus de `×n` ni de séparateur ; la vue grande carte suit le même ordre. |
+
+## Objectif
+
+1. Panneau desktop et web large d'une **carte** : bande en catégories, dans
+   l'ordre « Cet exemplaire » (fixe), « Importer une image » (fixe),
+   « Designs perso », « Déjà appliqués », « Impressions » (repliables) ; une
+   catégorie vide n'apparaît pas.
+2. « Déjà appliqués » : les arts des autres exemplaires, différents de celui
+   de l'exemplaire ouvert, avec leur nombre ; un clic donne l'art exact.
+3. Repli des trois catégories, retenu d'une carte à l'autre et d'un deck à
+   l'autre, oublié au lancement suivant.
+4. Chargement et indisponibilité **dans** la catégorie « Impressions » ;
+   « Cet exemplaire » et « Déjà appliqués » restent.
+
+## Hiérarchie des sources
+
+| Rang | Source | Référence |
+|------|--------|-----------|
+| 1 | Spec active | ce fichier |
+| 2 | Demande produit | carte « Refonte du choix des arts » du coffre, décisions ci-dessus |
+| 3 | UX / maquette | `refs/choix-des-arts/proxyforge-refonte-arts.html` + `.md` ; prototype pour le comportement |
+| 4 | Charte | `refs/maquette/forge-1-charte.dc.html` |
+| 5 | Spec précédente | `specs/done/FT-122-exemplaires-eventail.md` |
+
+## Référence design canonique
+
+| Flux / écran | Référence retenue | Usage |
+|--------------|-------------------|-------|
+| Panneau, un exemplaire ouvert, catégories | B ; K « Panneau » | ordre, titres, copy |
+| « Déjà appliqués » | E1 (deuxième exemplaire), E2 (trois arts 4 + 3 + 4) | contenu, comptes |
+| Repli | R2 (deux catégories repliées qui se touchent), R3 (carte avec designs perso, trois catégories), R4 | bande de 36 px |
+| Chargement | G1 (« Impressions · chargement… ») | |
+| Indisponible | H5 (message dans « Impressions ») | copy |
+| Un exemplaire | H1 (pas de « Déjà appliqués ») | |
+| Design perso | H3 (dans « Designs perso », et dans « Déjà appliqués » depuis un autre exemplaire) | |
+| Autre jeu | IB | accent du jeu |
+| Ligne de filtres | **hors FT-123** (FT-124) | — |
+
+## Contrat UI / copy / responsive
+
+### Panneau
+
+| Élément | Contrat |
+|---------|---------|
+| Hauteur | **360** (344 + 16 pour la ligne de titre des catégories), + 42 avec la note de langue (FT-098 L2), inchangée. Même hauteur à 800 × 600. |
+| En-tête | Inchangé (FT-122) : nom, « ‹ Exemplaire k sur N › », Langue, « Appliquer aux N exemplaires », fermeture ; « Revenir à Scryfall » reste où il est (FT-077). |
+| Ligne de filtres | Absente (FT-124). Le nombre d'impressions est dans le titre de « Impressions ». |
+| Bande | Défilement horizontal, marges 28, **4** sous l'en-tête (au lieu de 16) ; 16 entre deux catégories ; 14 entre deux vignettes (comme aujourd'hui). Construite à la demande : seules les vignettes visibles sont construites, même avec des centaines d'impressions. |
+
+### Catégories
+
+| Catégorie | Contenu | Repliable | Absente quand |
+|-----------|---------|-----------|---------------|
+| Cet exemplaire | titre en gras (pas de chevron) ; la vignette de l'art de l'exemplaire ouvert, marquée « Sélectionnée » ; clic sans effet, loupe gardée | non | jamais |
+| Importer une image | tuile « Importer une image » + « PNG ou JPEG, ou déposez-la ici » (FT-077), à droite de la vignette, sous le même titre | non | pas de « Mes designs » (comme aujourd'hui) |
+| Designs perso | les designs de la carte (plus récent d'abord, FT-077) ; « Sélectionnée » sur celui de l'exemplaire ouvert ; « Aux N » au survol (sauf sur l'art que tous portent) | oui | la carte n'a aucun design |
+| Déjà appliqués | les arts portés par les **autres** exemplaires, différents de celui de l'exemplaire ouvert, dans l'ordre des places ; titre + nombre d'arts + « aux autres exemplaires » ; sous la vignette : code et année, puis « 1 exemplaire » / « 4 exemplaires » (à la place de l'artiste), puis la langue si elle est explicite (« FR ») ; pas de « Aux N » | oui | carte à 1 exemplaire, ou tous les exemplaires portent l'art de l'ouvert |
+| Impressions | toutes les impressions, **ordre du catalogue** ; « Sélectionnée » sur l'art de l'exemplaire ouvert ; « Aux N » au survol (FT-122) ; titre + nombre d'impressions | oui | jamais |
+
+| État | Contrat |
+|------|---------|
+| Dépliée | En tête : chevron vers la gauche (16), titre en gras, nombre en mono `s1` `fg2`, précision éventuelle en `s1` `fg2` ; 8 au-dessus des vignettes. Le titre est un bouton « Replier Déjà appliqués ». |
+| Repliée | Bande verticale de **36** de large, fond `sf2`, toute la hauteur de la bande moins 12 : chevron vers la droite en haut (16), titre à la verticale (lu de bas en haut), nombre. Bouton « Déplier Impressions ». Le chevron garde la même place que déplié. |
+| Repliées voisines | Se touchent, séparées par un filet de 1. |
+| Retenu | L'état replié vaut pour toutes les cartes et tous les decks **jusqu'à la fermeture de l'app** ; rien n'est enregistré. |
+| Chargement | « Cet exemplaire » et « Déjà appliqués » s'affichent tout de suite (image et code tirés du deck ; année et cadre quand le catalogue arrive) ; « Impressions » montre son titre, « chargement… » et quatre squelettes. |
+| Indisponible | Dans « Impressions » : « Impressions indisponibles » (gras), « Vérifiez la connexion. La carte garde son impression actuelle. », bouton « Réessayer ». |
+
+### Comportement
+
+| Action | Effet |
+|--------|-------|
+| Clic sur une vignette de « Déjà appliqués » | L'exemplaire ouvert reçoit **l'art exact** (impression et langue, ou design). Pas de message (comme un clic d'impression, FT-122). |
+| Clic sur une impression ou un design | Inchangé (FT-122) : l'exemplaire ouvert seul. |
+| « Aux N » sur un design perso | Le design passe aux N exemplaires ; contour 300 ms et message « Bolt alter appliquée aux 4 exemplaires de Lightning Bolt » + « Annuler » (FT-122). |
+| Repli / dépli | Immédiat, sans animation. |
+| Vue grande carte (loupe d'une impression) | ← → parcourent les impressions dans l'ordre de « Impressions » (catalogue). |
+| Jeton | **Inchangé** jusqu'à FT-125 : bande actuelle, compteur, `×n`. |
+| Mobile, web étroit | **Inchangés** jusqu'à FT-126. |
+
+### Copy
+
+| Élément | Texte |
+|---------|-------|
+| Titres | Cet exemplaire · Designs perso · Déjà appliqués · Impressions |
+| Précision | aux autres exemplaires |
+| Compte d'un art déjà appliqué | 1 exemplaire · 4 exemplaires |
+| Chargement | chargement… |
+| Indisponible | Impressions indisponibles · Vérifiez la connexion. La carte garde son impression actuelle. · Réessayer |
+| Accessibilité | Replier <titre> · Déplier <titre> |
+
+Copy interdite : « Impressions portées », « Arts utilisés », « ×4 » sur une
+vignette de « Impressions » d'une carte.
+
+## Invariants de cohérence
+
+- Une catégorie vide n'apparaît pas ; « Cet exemplaire » et « Impressions »
+  sont toujours là pour une carte.
+- « Déjà appliqués » ne contient jamais l'art de l'exemplaire ouvert, et son
+  total d'exemplaires = N − (exemplaires qui portent l'art de l'ouvert).
+- Le repli ne change ni la decklist ni l'Aperçu.
+- Aucune catégorie ne disparaît à cause du repli : repliée, elle garde sa
+  bande et son nombre.
+
+## Domaine et état
+
+| Élément | Où | Contrat |
+|---------|----|---------|
+| « Déjà appliqués » | `CopySlots.others(i)` (FT-122, pur) | arts ≠ place i avec leur nombre, ordre des places : réutilisé tel quel |
+| `ArtCategory` | `presentation/cubit/forge_state.dart` | `designs`, `applied`, `printings` |
+| `ForgeState.collapsed` | état du Cubit (pas `PreviewState`) | `Set<ArtCategory>`, vide au lancement, jamais enregistré |
+| `PreviewState.appliedArts` | dérivé | `[(CopyArt, qty)]` de l'exemplaire ouvert |
+| Ordre des impressions | `PrintingStrip.order` | catalogue, sans « courante d'abord » ni « portées » ni séparateur ; `stops` idem (FT-084) |
+
+Cubit :
+
+- `toggleCategory(ArtCategory)` : ajoute / retire de `collapsed`.
+- `applyArtToCopy(CopyArt)` : donne l'art exact à l'exemplaire ouvert
+  (impression + langue explicite, ou design) ; une seule écriture de la
+  decklist ; pas de message ; sans effet si l'exemplaire le porte déjà.
+- `applyDesignToAll(Design)` : comme `applyVariantToAll` (FT-122) pour un
+  design ; message `appliedToAll`.
+
+## Critères d'acceptation
+
+- [ ] AC-1 Ordre : impressions dans l'ordre du catalogue, sans séparateur ni
+      « courante d'abord » ; `stops` identique (vue grande carte).
+- [ ] AC-2 Déjà appliqués (état) : exemplaire 1 de `BLB×4 DSK×3 OTJ×4`
+      ouvert → `[(DSK, 3), (OTJ, 4)]` ; avec un design perso porté par un
+      exemplaire → le design y figure ; tous identiques ou N = 1 → vide.
+- [ ] AC-3 Art exact : depuis l'exemplaire 1 (BLB, anglais), cliquer
+      « OTJ 272 · FR » → l'exemplaire 1 porte OTJ 272 en français, les autres
+      ne bougent pas, la decklist garde le total ; un design → l'exemplaire
+      porte le design ; l'art déjà porté → rien.
+- [ ] AC-4 « Aux N » sur un design : les N exemplaires portent le design ;
+      message, contour, « Annuler » rétablit tout.
+- [ ] AC-5 Repli : `toggleCategory` ; l'état reste en changeant
+      d'exemplaire, de carte et de deck (nouvelle decklist) ; vide au
+      démarrage du Cubit.
+- [ ] AC-6 Bande : titres et ordre (Cet exemplaire, Importer, Designs
+      perso, Déjà appliqués, Impressions) ; catégories vides absentes ;
+      « Sélectionnée » dans « Cet exemplaire » et sur la vignette de
+      « Impressions » ; pas de `×n` sur « Impressions ».
+- [ ] AC-7 « Déjà appliqués » (vue) : « 4 exemplaires », « 3 exemplaires »,
+      la langue explicite ; pas de « Aux N » ; un clic appelle
+      `applyArtToCopy` avec l'art exact.
+- [ ] AC-8 Repli (vue) : bande de 36, titre à la verticale, nombre ; deux
+      repliées voisines se touchent (filet de 1) ; « Replier … » /
+      « Déplier … » appellent `toggleCategory`.
+- [ ] AC-9 Chargement et indisponible : « Cet exemplaire » et « Déjà
+      appliqués » visibles ; « chargement… » et squelettes, ou message +
+      « Réessayer » dans « Impressions ».
+- [ ] AC-10 Hauteur : 360 (402 avec la note de langue) ; rien ne déborde à
+      1280 × 720, 960 × 680 et 800 × 600 ; la grille garde sa marge du bas
+      égale à la hauteur du panneau (FT-122).
+- [ ] AC-11 Construction à la demande : une carte à 400 impressions ne
+      construit que les vignettes visibles (+ marge du défilement).
+- [ ] AC-12 Jetons, mobile et web étroit : inchangés (tests existants verts).
+- [ ] AC-13 Captures (QA) : cinq jeux × deux thèmes à 1280 × 720 (B, E2, R2,
+      G1, H5), plus 800 × 600 et 960 × 680 en Magic sombre.
+- [ ] AC-14 Essai réel par Matéo : macOS et web.
+- [ ] AC-15 Pureté : `domain/` sans Flutter, `dart:io` ni `http`.
+
+## Cible de convergence
+
+```
+domain/printing_strip.dart        order / stops : ordre du catalogue
+presentation/cubit/forge_state    ArtCategory, ForgeState.collapsed,
+                                  PreviewState.appliedArts, zoomPrintings
+presentation/cubit/forge_cubit    toggleCategory, applyArtToCopy,
+                                  applyDesignToAll
+presentation/widgets/art_category  titre déplié, bande repliée (nouveau)
+presentation/widgets/printings_panel  bande en catégories (cartes) ;
+                                  ancienne bande gardée pour les jetons
+presentation/widgets/design_tiles, printing_tile  « Aux N » sur un
+                                  design ; compte « n exemplaires »
+```
+
+### Reliquats
+
+- Ancienne bande (`×n`, séparateurs `printingsSeparator`,
+  `designsSeparator`, `carriedLabels`) : gardée pour les **jetons** jusqu'à
+  FT-125, plus utilisée pour une carte.
+
+## Fichiers impactés (prévision)
+
+| AC | Fichier | Action |
+|----|---------|--------|
+| 1 | `lib/features/forge/domain/printing_strip.dart` | ordre du catalogue |
+| 2, 5 | `presentation/cubit/forge_state.dart` | `ArtCategory`, `collapsed`, `appliedArts`, `zoomPrintings` |
+| 3, 4, 5 | `presentation/cubit/forge_cubit.dart` | méthodes ci-dessus |
+| 6–11 | `presentation/widgets/printings_panel.dart`, `art_category.dart` (créer), `printing_tile.dart`, `design_tiles.dart`, `formats.dart` | bande, repli, copy |
+| 6–8 | `presentation/forge_keys.dart` | `category(k)`, `categoryToggle(k)`, `appliedArt(i)` |
+| 10 | `presentation/forge_page.dart` | hauteur via `PrintingsPanel.heightOf` (inchangé) |
+
+## Précédents réutilisés
+
+`HorizontalStrip` (bande paresseuse), `PrintingTile`, `BandDesignTile`,
+`BandImportTile`, `SkeletonTile.printing` (FT-098) ; `CopySlots.others`,
+`CopyArt`, `applyVariantToAll`, message `appliedToAll` (FT-122) ;
+`PrintingStrip.shownLanguage` (FT-080).
+
+## Scénarios BDD de cadrage
+
+```gherkin
+Scénario: les arts des autres exemplaires en tête
+  Étant donné « 11 Plains » répartis en 4 × BLB 262, 3 × DSK 272, 4 × OTJ 272
+  Quand j'ouvre l'exemplaire 1 (BLB 262)
+  Alors « Déjà appliqués » montre DSK 272 « 3 exemplaires » et OTJ 272 « 4 exemplaires »
+  Et « Impressions » suit l'ordre du catalogue, BLB 262 marquée « Sélectionnée »
+
+Scénario: reprendre l'art exact d'un autre exemplaire
+  Étant donné l'exemplaire 5 en OTJ 272 français
+  Quand j'ouvre l'exemplaire 1 et clique OTJ 272 · FR dans « Déjà appliqués »
+  Alors l'exemplaire 1 porte OTJ 272 en français et les autres ne bougent pas
+
+Scénario: le repli suit d'une carte à l'autre
+  Étant donné « Impressions » repliée sur Plains
+  Quand j'ouvre Lightning Bolt
+  Alors « Impressions » est repliée
+  Et après un redémarrage de l'app, elle est dépliée
+```
+
+## Tests requis
+
+| Fichier lib | Fichier de test | Cas |
+|-------------|-----------------|-----|
+| `printing_strip.dart` | `test/features/forge/domain/printing_strip_test.dart` (adapté) | AC-1 |
+| état, Cubit | `test/features/forge/presentation/cubit/forge_cubit_categories_test.dart` | AC-2 à AC-5 |
+| panneau | `test/features/forge/presentation/categories_view_test.dart` | AC-6 à AC-11 |
+| jetons, mobile | tests existants | AC-12 |
+
+## Matrice AC → tests → preuves
+
+| AC | Tests | Preuves |
+|----|-------|---------|
+| 1 | `printing_strip_test`, `forge_cubit_zoom_test` | P6 |
+| 2–5 | `forge_cubit_categories_test` | P6 |
+| 6–11 | `categories_view_test` | P6 |
+| 12 | suite existante | P6 |
+| 13 | `tool/qa/ft123_categories_captures_test.dart` | `refs/choix-des-arts/qa/ft123/` |
+| 14 | — | mot de Matéo |
+| 15 | pureté | P6 |
+
+## Écarts à la maquette (à valider avec la spec)
+
+1. **Vignettes 136 × 190** et panneau de **360** (maquette : 100 × 140,
+   344) — décisions du 2026-12-14.
+2. **Pas de ligne de filtres** avant FT-124 ; le nombre d'impressions est
+   dans le titre de « Impressions » (la maquette le met aussi à droite des
+   filtres).
+3. « Revenir à Scryfall » (FT-077) reste dans l'en-tête quand l'exemplaire
+   porte un design (la maquette ne le dessine pas).
+4. Jetons inchangés jusqu'à FT-125 (la maquette H6 les montre déjà en
+   catégories).
+5. Pendant le chargement, « Cet exemplaire » et « Déjà appliqués » montrent
+   image et code sans année ni cadre tant que le catalogue n'est pas là (la
+   maquette G1 les montre complets).
+
+## Journal de pivot
+
+| Date | Décision abandonnée | Nouvelle décision | Impacts annoncés |
+|------|---------------------|-------------------|------------------|
+| 2026-12-14 | FT-065 : impressions portées en tête de bande avec `×n`, séparateur | catégorie « Déjà appliqués », « Impressions » dans l'ordre du catalogue | `forge_page_test` (séparateur), `card_language_panel_test` (« ×6 FR »), `printing_strip_test` (« carried », « current first ») : adaptés et commentés « FT-123 » |
+| 2026-12-14 | FT-084 : ← → de la vue grande carte, courante d'abord | ordre du catalogue | `forge_cubit_zoom_test` adapté |
+| 2026-12-14 | FT-077 : designs, séparateur, puis Scryfall | catégorie « Designs perso » | `designs_widgets_test` (séparateur) adapté |
+| 2026-12-14 | FT-098 A2 : panneau de 344, bande à 16 sous l'en-tête | 360, bande à 4 | tests de hauteur adaptés |
+| 2026-12-14 | FT-122 : « Aux N » sur les impressions seules | aussi sur les designs perso | `copies_view_test` adapté |
+
+## Registre des dettes
+
+| Dette | Preuve de substitution | Plan de retour | Levée le |
+|-------|------------------------|----------------|----------|
+| Jetons, mobile et web étroit sans catégories | tests existants verts | FT-125, FT-126 | |
+| Le test « AC-7 Kill » échoue déjà sur `main` | constat avant FT-122 | hors chantier | |
+
+## Validation finale / preuves
+
+- [ ] `dart format .`
+- [ ] `flutter analyze`
+- [ ] `flutter test`
+- [x] Design canonique figé (`refs/choix-des-arts/`)
+- [ ] QA exécutée
+
+### Tableau des verdicts QA
+
+| Date | Verdict | Points bloquants | HEAD attesté |
+|------|---------|------------------|--------------|
+| | | | |
+
+## Hors scope
+
+Filtres, recherche dans les listes, « Pleine illustration », état « aucune
+impression ne correspond » (FT-124) ; jetons (FT-125) ; mobile et web étroit
+(FT-126) ; animation du repli ; tri ; enregistrement du repli entre deux
+lancements.
+
+## Artefacts temporaires
+
+- `refs/choix-des-arts/` : maquette canonique, reste jusqu'à la fin du
+  chantier ; captures sous `refs/choix-des-arts/qa/ft123/`.
