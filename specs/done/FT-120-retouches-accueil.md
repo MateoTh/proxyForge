@@ -1,18 +1,18 @@
 ---
 id: FT-120
 title: "Retouches de l'accueil : titre espacé, logo à l'accent du jeu, fenêtre desktop plus grande"
-status: in-qa
+status: done
 priority: medium
 assigned_to: "Matéo"
 assigned_agent: "Claude"
 depends_on: [FT-114, FT-111]
 evolves: "FT-114, FT-091"
 created: 2026-12-11
-updated: 2026-12-11
+updated: 2026-12-14
 started: 2026-12-11
-completed:
+completed: 2026-12-14
 sdd_pipeline: proxyforge-sdd
-phase: P6
+phase: P7
 ---
 
 # FT-120 — Retouches de l'accueil
@@ -205,6 +205,8 @@ chargement web), qui ne changent pas.
       centrée ;
       après redimensionnement, déplacement et réouverture, même taille et
       même place. Preuve : build CI vert, puis essai de Matéo sous Windows.
+      *État à la clôture (2026-12-14), non coché* : build CI vert
+      (exécution 48801023673) ; **non essayé sous Windows réel**.
 - [x] AC-8 Qualité : format ; analyse sans nouvel avertissement ; suite
       verte (hors la dette connue « AC-7 - Kill ») ; build macOS debug.
 - [x] AC-9 Captures avant / après, pour chaque jeu, desktop (84) et
@@ -345,3 +347,11 @@ Release ; le site web ne se republie que sur un tag `v…`) : **succès**
 (moteur, puis build Windows ; Release sautée). Le code Windows compile
 donc en `/W4 /WX`. Artefact `proxyforge-windows` (121,1 Mo) sur la page
 de l'exécution. AC-7 : reste l'essai de Matéo sous Windows.
+
+### Clôture (P7, 2026-12-14)
+
+Spec rangée dans `specs/done/` sur décision de Matéo (2026-12-14) : le GO
+du 2026-12-11 sur macOS, web et iPhone tient, et **AC-7 reste non coché,
+non essayé sous Windows réel** (le code Windows compile, rien de plus n'est
+prouvé). La retouche est en ligne depuis la v0.1.6 (la v0.1.5 ne la contient pas) ; l'essai de la fenêtre
+sous Windows reste à faire par Matéo, hors de cette spec.
