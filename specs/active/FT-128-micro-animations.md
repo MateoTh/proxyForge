@@ -696,6 +696,7 @@ survoler, « Appliquer aux 4 », exemplaire suivant, replier
 | 2026-12-14 | L2 | **en attente de l'essai réel** : AC-11 à AC-15 verts (tests d'animation de MA5 à MA9, chaque « moins de mouvement » sous les deux drapeaux) ; filet de MA8 à 0 px de haut vu sur les vidéos, corrigé (231a16b) et désormais mesuré par le test | essai réel desktop, web et téléphone par Matéo ; mesure de fluidité : téléphone inconnu | 231a16b |
 | 2026-12-14 | L3 | **en attente de Matéo** : AC-16 à AC-19 verts en test ; écarts E1 à E5 de MA13 à trancher (E2 recommandé : fondu des traits) ; MA12 réduit corrigé après les vidéos (e6deeb8) | décision E1–E5 ; essai réel desktop, web, téléphone ; Windows non compilé ; fluidité non mesurée | e6deeb8 |
 | 2026-12-14 | L3 | **en attente de l'essai réel** : écarts tranchés par Matéo (E2 fait, E1, E3–E5 gardés) ; suite +2955, analyze 0 erreur 0 avertissement | essai réel desktop, web, téléphone ; Windows non compilé ; fluidité non mesurée | (ce commit) |
+| 2026-12-14 | L0–L3 | **GO de Matéo** (« validé, on envoie ») après son essai de l'app macOS (build debug de e9d431f) ; mis en ligne en v0.1.8 | web, téléphone et Windows non essayés par Matéo ; fluidité non mesurée | 0d2fa06 |
 
 Preuves L0 (2026-12-14, `68b1553`) :
 
