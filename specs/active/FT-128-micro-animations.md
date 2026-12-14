@@ -460,6 +460,7 @@ clés (début, milieu, fin, fin + 1 image).
 | 2026-12-14 | FT-122 AC-11 et FT-126 : tous les exemplaires cernés de 2 px accent pendant 300 ms après « Appliquer aux N » | vague MA1 (fondu 150 ms, 60 ms d'écart, plafond 600 ms), sans contour (Matéo) ; vaut aussi pour les **jetons en éventail** (FT-125, `token_section`, `mobile_token_section`) qui partagent `CardFan` | `CardFan.flash`, `flashToken`, `ForgeKeys.copyFlash` : remplacés ; `copies_view_test` (FT-122 AC-11, contour présent puis absent à 300 ms) **remplacé** par le test de la vague, annoncé au commit `[TEST]` de L1 |
 | 2026-12-14 | FT-122 : la grille défile après l'ouverture d'un exemplaire (`_reveal`, 200 ms, `easeOut`) | MA2 : la grille remonte **pendant** la montée du panneau, juste assez (Matéo) | `_reveal` remplacé en L1 |
 | 2026-12-14 | FT-121 E3b : calque de dépôt avec un filet de 2 **à l'encre**, pas d'accent | MA9 : contour d'accent qui respire (Q4) | `_DropHover` ; tests de FT-121 sur la couleur du filet adaptés et annoncés |
+| 2026-12-14 | FT-091 AC-6 : liste A figée des fichiers qui lisent l'accent | MA8 : le filet de décompte du bandeau « Annuler » est dans l'accent (page 16) | `undo_banner.dart` ajouté à la liste A de `forge_tokens_guard_test`, avec son commentaire |
 | 2026-12-14 | page 16, MA3 téléphone : demi-tour haut / bas | quart de tour bas / droite (sens de la refonte, Matéo) | — |
 
 ## Registre des dettes
@@ -538,6 +539,49 @@ l'accessibilité dès la première image), `FadingArt` (MA1), `TileHover`
   valeur (1 ou 0), pas au statut.
 - Enregistrements : `tool/qa/ft128_l1_frames_test.dart` (vraie page,
   60 i/s, horloge des tests) et `tool/qa/ft128_encode.sh` (`ffmpeg`).
+
+### L2 (2026-12-14)
+
+- **MA5** (`running_motion.dart`) : chaque vignette s'anime quand elle
+  passe du tireté (ou de la carte en cours) à l'image ; les images d'un
+  même état partent à la même image (pas de file). Barre : glisse en
+  200 ms dans une étape ; saute au changement d'étape, quand la fraction
+  **recule** (fin du téléchargement à 1, l'upscale repart de la part déjà
+  prête), vaut 0 ou devient nulle. Rien d'orange ajouté.
+- **MA6** (`done_motion.dart`) : un contrôleur pour tout l'écran ; écart
+  `240 / (N − 1)` ms au-delà de trois planches ; boutons à 840 ms avec
+  trois planches, cliquables dès la première image. **Coche** : l'icône
+  actuelle (`check_circle_outline`) est **révélée de gauche à droite**
+  (`ClipRect`) plutôt que redessinée : le vrai glyphe pendant toute
+  l'animation, identique à la fin. La séquence ne se rejoue que pour un
+  **nouveau résultat** (identité de l'objet) : revenir sur un Terminé déjà
+  vu l'affiche directement.
+- **MA7** (`home_motion.dart`) : durée `min(1 s, 400 ms + 20 ms × le plus
+  grand des deux nombres)` ; les chiffres partent de la valeur affichée
+  (0 si la ligne n'était pas là). Collage = un ajout d'un coup qui contient
+  un saut de ligne et autre chose que des espaces, ou un fichier ; jamais
+  une frappe, Entrée, une suppression, l'exemple du jeu. Le texte final
+  est dans l'arbre (chiffres transparents), les bandes qui roulent sont
+  posées dessus, hors de la sémantique. Tremblement quand le nombre de
+  lignes non reconnues augmente : 0, −5, +5, −4, +3, 0 px sur 300 ms
+  (forme de la page 16). Réduit : filet de 2 px en `wa` à 6 px à gauche de
+  l'avis, hors de sa boîte (aucune taille ne change).
+- **MA8** (`toast_presence.dart`, `undo_banner.dart`) : montée de **80 px**
+  avec fondu (course de la page 16) ; filet d'accent de **3 px** en bas,
+  qui se vide de droite à gauche. Le bandeau prend le clic **là où il est
+  dessiné**, même pendant la montée. `onDismiss` reste à 6 s et le bandeau
+  quitte l'arbre à 6,2 s (P14) : les deux tests « gone after 6 s »
+  passent **sans changement**.
+- **MA9** : respiration de l'**opacité** du contour (0,3 ↔ 1, 0,6 s
+  chaque sens, ease-in-out de la page 16), contour en accent `pr` de 2 px
+  (pivot FT-121 E3b) ; le calque apparaît sans transition en mouvement
+  normal (la page n'en donne pas), en fondu de 100 ms en réduit ; le texte
+  déposé apparaît en 200 ms ; rien pour un `.zip` ni un échec de lecture.
+- Tests existants adaptés : `forge_tokens_guard_test` (liste A :
+  `undo_banner.dart`, filet de MA8 en accent ; voir le journal de pivot) ;
+  `mobile_sheet_copies_test` « Annuler sits above the button » (mesure
+  après la montée de 200 ms, assertion inchangée). Aucun test de FT-121 ne
+  lisait la couleur du filet de dépôt.
 
 ## Validation finale / preuves
 
