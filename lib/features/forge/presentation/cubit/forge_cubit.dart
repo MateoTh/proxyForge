@@ -4,7 +4,9 @@ import 'dart:typed_data';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../domain/art_filters.dart';
 import '../../domain/card_split.dart';
+import '../../domain/copy_slots.dart';
 import '../../domain/crop_frame.dart';
 import '../../domain/design_binding.dart';
 import '../../domain/design_library.dart';
@@ -1341,7 +1343,6 @@ class ForgeCubit extends Cubit<ForgeState> {
         for (final id in {for (final c in cards) c.groupId})
           id: _composition(cards, id),
       },
-      applyCount: null,
       undo: null,
       tokens: section.tokens,
       tokenPins: section.pins,
@@ -1770,6 +1771,59 @@ class ForgeCubit extends Cubit<ForgeState> {
     );
   }
 
+  /// FT-125 : case d'un éventail de jetons — coche ou décoche tous les
+  /// exemplaires du jeton [groupId].
+  void setTokenGroupEnabled(String groupId, bool enabled) => _updateTokens(
+    (ts) => [
+      for (final t in ts)
+        t.card.groupId == groupId ? t.copyWith(enabled: enabled) : t,
+    ],
+  );
+
+  /// FT-125 : compteur d'un éventail de jetons — « + » ajoute un exemplaire
+  /// avec l'art du dernier, « − » retire le dernier (jamais sous 1).
+  void stepTokenGroup(String groupId, int delta) {
+    final p = state.preview;
+    if (p == null || delta == 0) return;
+    final groups = p.groupOf(groupId);
+    if (groups.isEmpty || groups.any((g) => !_isToken(p, g.key))) return;
+    final total = p.copyTotal(groupId);
+    final next = total + delta.sign;
+    if (next < 1) return;
+    final slots = total >= 2
+        ? p.slotsOf(groupId)
+        : List.filled(total, CopyArt.of(groups.single));
+    final last = slots.last;
+    final owner = groups.firstWhere((g) => CopyArt.of(g) == last);
+    final updated = [
+      for (final g in groups)
+        if (g.key != owner.key)
+          g
+        else if (g.qty + delta.sign > 0)
+          g.withQty(g.qty + delta.sign),
+    ];
+    final nextSlots = delta > 0
+        ? [...slots, last]
+        : slots.sublist(0, slots.length - 1);
+    // L'exemplaire ouvert retiré : le panneau passe au nouveau dernier.
+    final ref = p.openCopyRef;
+    CopyRef? copy = p.openCopy;
+    var open = p.open;
+    if (ref != null && ref.groupId == groupId) {
+      final index = ref.index.clamp(0, next - 1);
+      final art = nextSlots[index];
+      open = updated.firstWhere((g) => CopyArt.of(g) == art).key;
+      copy = next >= 2 ? CopyRef(groupId, index) : null;
+    }
+    _writeTokenGroups(
+      p.copyWith(openCopy: copy),
+      groups.first,
+      updated,
+      open: open,
+      slots: nextSlots,
+    );
+  }
+
   /// Case d'une tuile : coche ou décoche tous ses jetons.
   void toggleTile(TokenPairing pairing) {
     final p = state.preview;
@@ -2076,21 +2130,35 @@ class ForgeCubit extends Cubit<ForgeState> {
 
   /// Ouvre le panneau d'impressions d'une carte ; charge le catalogue à la
   /// demande (anglais d'abord), une fois par `oracle_id` et par session.
-  Future<void> openCard(CardKey key) async {
+  Future<void> openCard(CardKey key) => _openGroup(key);
+
+  /// Ouvre le groupe [key] ; [copy] : l'exemplaire ouvert (FT-122), dont le
+  /// message « Annuler » survit à la navigation dans la même carte.
+  Future<void> _openGroup(
+    CardKey key, {
+    CopyRef? copy,
+    bool keepUndo = false,
+  }) async {
     final preview = state.preview;
     if (preview == null) return;
     final card = preview.cardFor(key);
     final oracle = card?.identity;
     if (card == null || oracle == null) return;
+    // FT-124 : les filtres suivent les exemplaires d'une même carte.
+    final filters =
+        preview.open != null && preview.openCard?.groupId == card.groupId
+        ? preview.filters
+        : ArtFilters.none;
     if (preview.catalogs.containsKey(oracle)) {
       emit(
         state.copyWith(
           preview: preview.copyWith(
             open: key,
+            openCopy: copy,
             printings: PrintingsLoad.ready,
             backPicker: null,
-            applyCount: null,
-            undo: null,
+            undo: keepUndo ? preview.undo : null,
+            filters: filters,
           ),
         ),
       );
@@ -2101,10 +2169,11 @@ class ForgeCubit extends Cubit<ForgeState> {
       state.copyWith(
         preview: preview.copyWith(
           open: key,
+          openCopy: copy,
           printings: PrintingsLoad.loading,
           backPicker: null,
-          applyCount: null,
-          undo: null,
+          undo: keepUndo ? preview.undo : null,
+          filters: filters,
         ),
       ),
     );
@@ -2328,29 +2397,56 @@ class ForgeCubit extends Cubit<ForgeState> {
       return;
     }
     if (p.openLanguage == null || card.explicitLang == language) return;
-    final groups = [
-      for (final g in p.groupOf(card.groupId))
-        g.key == card.key ? g.withExplicitLang(language) : g,
-    ];
-    final merged = <PreviewCard>[];
-    var target = card.key;
-    for (final g in groups) {
-      final i = merged.indexWhere(
-        (m) =>
-            m.design == null &&
-            g.design == null &&
-            m.missingDesign == g.missingDesign &&
-            m.printKey == g.printKey &&
-            m.explicitLang == g.explicitLang,
-      );
-      if (i < 0) {
-        merged.add(g);
-      } else {
-        if (g.key == card.key) target = merged[i].key;
-        merged[i] = merged[i].withQty(merged[i].qty + g.qty);
+    final ref = p.openCopyRef;
+    final slots = p.slotsOf(card.groupId);
+    if (ref != null && ref.groupId == card.groupId && slots.length > 1) {
+      // FT-122 : la langue de l'exemplaire ouvert seul ; il garde sa place.
+      final moved = card.withExplicitLang(language);
+      final art = CopyArt.of(moved);
+      final existing = p.groupForArt(card.groupId, art);
+      final groups = <PreviewCard>[];
+      for (final g in p.groupOf(card.groupId)) {
+        if (g.key == card.key) {
+          if (g.qty > 1) groups.add(g.withQty(g.qty - 1));
+        } else if (existing != null && g.key == existing.key) {
+          groups.add(g.withQty(g.qty + 1));
+        } else {
+          groups.add(g);
+        }
       }
+      if (existing == null) groups.add(moved.withQty(1));
+      _writeGroups(
+        p,
+        card,
+        groups,
+        open: existing?.key ?? card.key,
+        slots: CopySlots.assign(slots, ref.index, art),
+      );
+    } else {
+      final groups = [
+        for (final g in p.groupOf(card.groupId))
+          g.key == card.key ? g.withExplicitLang(language) : g,
+      ];
+      final merged = <PreviewCard>[];
+      var target = card.key;
+      for (final g in groups) {
+        final i = merged.indexWhere(
+          (m) =>
+              m.design == null &&
+              g.design == null &&
+              m.missingDesign == g.missingDesign &&
+              m.printKey == g.printKey &&
+              m.explicitLang == g.explicitLang,
+        );
+        if (i < 0) {
+          merged.add(g);
+        } else {
+          if (g.key == card.key) target = merged[i].key;
+          merged[i] = merged[i].withQty(merged[i].qty + g.qty);
+        }
+      }
+      _writeGroups(p, card, merged, open: target);
     }
-    _writeGroups(p, card, merged, open: target);
     final ok = await _rebuildCards(
       preferred: state.settings.preferredLanguage,
       reresolve: true,
@@ -2548,8 +2644,10 @@ class ForgeCubit extends Cubit<ForgeState> {
       state.copyWith(
         preview: p.copyWith(
           open: null,
+          openCopy: null,
           printings: PrintingsLoad.idle,
-          applyCount: null,
+          // FT-124 : fermer le panneau retire les filtres.
+          filters: ArtFilters.none,
         ),
       ),
     );
@@ -2595,16 +2693,18 @@ class ForgeCubit extends Cubit<ForgeState> {
       large: variant.primary.faces,
       details: variant.primary.details,
     );
-    if (p.tokens.any((t) => t.key == card.key)) {
-      // Un jeton : la section est réécrite avec sa nouvelle impression, les
-      // dos choisis suivent la nouvelle clé (FT-024) ; FT-113 AC-9 : le
-      // compteur répartit le jeton.
+    if (p.tokens.any((t) => t.key == card.key) && p.openCopyRef == null) {
+      // Un jeton ouvert en entier (mobile) : la section est réécrite avec sa
+      // nouvelle impression, les dos choisis suivent la nouvelle clé
+      // (FT-024) ; FT-113 AC-9 : le compteur répartit le jeton. FT-125 : un
+      // exemplaire ouvert suit le chemin des cartes.
       _replaceToken(p, card.key, updated, count: p.applyTo);
       return;
     }
     final groups = p.groupOf(card.groupId);
     final n = p.applyTo;
-    if (groups.length == 1 &&
+    if (!_isToken(p, card.key) &&
+        groups.length == 1 &&
         n == card.qty &&
         card.lineKeys.length == 1 &&
         card.design == null &&
@@ -2623,7 +2723,6 @@ class ForgeCubit extends Cubit<ForgeState> {
           preview: p.copyWith(
             cards: [for (final c in p.cards) c.key == card.key ? updated : c],
             open: updated.key,
-            applyCount: null,
             undo: null,
           ),
         ),
@@ -2648,7 +2747,8 @@ class ForgeCubit extends Cubit<ForgeState> {
       card,
       [for (final g in move.groups) build(g)],
       open: variant.key,
-      undo: move.merged
+      // FT-122 : pas de message pour un exemplaire.
+      undo: move.merged && p.openCopyRef == null
           ? PreviewUndo(
               kind: PreviewUndoKind.merged,
               name: card.name,
@@ -2661,40 +2761,208 @@ class ForgeCubit extends Cubit<ForgeState> {
     );
   }
 
-  /// Compteur « Appliquer à [n] sur N » (FT-065), borné à `[1, N]`.
-  void setApplyCount(int n) {
+  // --- Exemplaires (FT-122) -------------------------------------------------
+
+  /// Ouvre l'exemplaire [index] de la carte [groupId] : le panneau montre
+  /// son art ; un clic sur une impression ne change que lui.
+  Future<void> openCopy(String groupId, int index) async {
     final p = state.preview;
-    final card = p?.openCard;
-    if (p == null || card == null) return;
+    if (p == null) return;
+    final slots = p.slotsOf(groupId);
+    if (index < 0 || index >= slots.length) return;
+    final group = p.groupForArt(groupId, slots[index]);
+    if (group == null) return;
+    final same = p.openCopyRef?.groupId == groupId;
+    // Les places réconciliées deviennent celles de la session.
     emit(
       state.copyWith(
-        preview: p.copyWith(applyCount: n.clamp(1, card.qty), undo: null),
+        preview: p.copyWith(copySlots: {...p.copySlots, groupId: slots}),
       ),
     );
+    await _openGroup(group.key, copy: CopyRef(groupId, index), keepUndo: same);
   }
 
-  /// « Tout regrouper » (FT-065) : tous les exemplaires de la carte ouverte
-  /// sur l'impression de son groupe ouvert.
-  void regroupOpen() {
+  /// Desktop (FT-122) : ouvre le premier exemplaire qui porte le groupe
+  /// [key] ; une carte à 1 exemplaire ou un jeton s'ouvre en entier.
+  Future<void> openFirstCopy(CardKey key) async {
+    final p = state.preview;
+    final card = p?.cardFor(key);
+    if (p == null || card == null) return;
+    final slots = p.slotsOf(card.groupId);
+    final index = slots.indexOf(CopyArt.of(card));
+    if (index < 0) return openCard(key);
+    await openCopy(card.groupId, index);
+  }
+
+  /// Exemplaire précédent (−1) ou suivant (+1) de la carte ouverte, en
+  /// boucle.
+  Future<void> stepCopy(int delta) async {
+    final ref = state.preview?.openCopyRef;
+    if (ref == null) return;
+    final n = state.preview!.slotsOf(ref.groupId).length;
+    if (n < 2) return;
+    await openCopy(ref.groupId, (ref.index + delta) % n);
+  }
+
+  /// « Appliquer aux N exemplaires » : l'art de l'exemplaire ouvert pour
+  /// tous.
+  void applyToAllCopies() {
     final p = state.preview;
     final card = p?.openCard;
-    if (p == null || card == null || !p.isSplit(card.groupId)) return;
-    if (p.tokens.any((t) => t.key == card.key)) return;
-    final total = p.groupOf(card.groupId).fold(0, (sum, c) => sum + c.qty);
+    if (p == null || card == null || p.openCopyRef == null) return;
+    _applyToAll(p, card, card, code: card.design?.name ?? card.code);
+  }
+
+  /// « Aux N » : [variant] pour tous les exemplaires de la carte ouverte.
+  void applyVariantToAll(ArtworkVariant variant) {
+    final p = state.preview;
+    final card = p?.openCard;
+    if (p == null || card == null || p.openCopyRef == null) return;
+    final art = CopyArt(
+      print: CardKey('${variant.set}-${variant.number}'),
+      lang: card.explicitLang,
+    );
+    final target =
+        p.groupForArt(card.groupId, art) ??
+        card.withPrinting(
+          set: variant.set,
+          number: variant.number,
+          thumbnailUrl: variant.primary.thumbnailUrl,
+          backThumbnailUrl: variant.primary.backThumbnailUrl,
+          unknownFrame: variant.primary.illustration == null,
+          large: variant.primary.faces,
+          details: variant.primary.details,
+        );
+    if (!_applyToAll(
+      p,
+      card,
+      target,
+      code: cardCode(variant.set, variant.number),
+    )) {
+      return;
+    }
+    unawaited(_loadOpenLanguages());
+    final wanted = card.explicitLang ?? state.settings.preferredLanguage;
+    if (wanted != CardLanguage.en && _languageLocalizer != null) {
+      unawaited(
+        _rebuildCards(
+          preferred: state.settings.preferredLanguage,
+          reresolve: true,
+        ),
+      );
+    }
+  }
+
+  /// Tous les exemplaires de la carte de [card] sur l'art de [target] ;
+  /// faux si rien ne change.
+  bool _applyToAll(
+    PreviewState p,
+    PreviewCard card,
+    PreviewCard target, {
+    required String code,
+  }) {
+    final groupId = card.groupId;
+    final slots = p.slotsOf(groupId);
+    if (slots.length < 2) return false;
+    final art = CopyArt.of(target);
+    if (slots.every((a) => a == art)) return false;
     _writeGroups(
       p,
       card,
-      [card.onOwnLine(total)],
-      open: card.key,
+      [target.onOwnLine(slots.length)],
+      open: target.key,
+      slots: CopySlots.assignAll(slots, art),
       undo: PreviewUndo(
-        kind: PreviewUndoKind.regrouped,
+        kind: PreviewUndoKind.appliedToAll,
         name: card.name,
-        qty: total,
-        code: card.code,
+        qty: slots.length,
+        code: code,
         previousText: state.input.text ?? '',
         previous: p.copyWith(undo: null),
       ),
     );
+    return true;
+  }
+
+  /// FT-124 : « Pleine illustration ».
+  void setFullArtFilter(bool on) => _setFilters((f) => f.copyWith(fullArt: on));
+
+  /// FT-124 : extension [code] ; `null` retire le filtre.
+  void setSetFilter(String? code) => _setFilters((f) => f.copyWith(set: code));
+
+  /// FT-124 : artiste [name] ; `null` retire le filtre.
+  void setArtistFilter(String? name) =>
+      _setFilters((f) => f.copyWith(artist: name));
+
+  /// FT-124 : « Tout retirer », « Retirer les filtres ».
+  void clearFilters() => _setFilters((_) => ArtFilters.none);
+
+  void _setFilters(ArtFilters Function(ArtFilters) change) {
+    final p = state.preview;
+    if (p == null || p.open == null) return;
+    final next = change(p.filters);
+    if (next == p.filters) return;
+    emit(state.copyWith(preview: p.copyWith(filters: next)));
+  }
+
+  /// FT-123 : replie ou déplie [category] (toutes les cartes, jusqu'à la
+  /// fermeture de l'app).
+  void toggleCategory(ArtCategory category) {
+    final collapsed = Set.of(state.collapsed);
+    if (!collapsed.remove(category)) collapsed.add(category);
+    emit(state.copyWith(collapsed: collapsed));
+  }
+
+  /// FT-123 : « Déjà appliqués » — l'art exact [art] (impression et langue,
+  /// ou design) pour l'exemplaire ouvert seul.
+  void applyArtToCopy(CopyArt art) {
+    final p = state.preview;
+    final card = p?.openCard;
+    if (p == null || card == null || p.openCopyRef == null) return;
+    if (CopyArt.of(card) == art) return;
+    // Un art déjà porté : son groupe existe, un exemplaire le rejoint.
+    final target = p.groupForArt(card.groupId, art);
+    if (target == null) return;
+    final groups = p.groupOf(card.groupId);
+    final move = CardSplit.move(
+      [for (final g in groups) SplitGroup(g.key, g.qty)],
+      from: card.key,
+      to: target.key,
+      count: 1,
+    );
+    _writeGroups(p, card, [
+      for (final g in move.groups)
+        groups.firstWhere((c) => c.key == g.key).onOwnLine(g.qty),
+    ], open: target.key);
+    unawaited(_loadOpenLanguages());
+  }
+
+  /// FT-123 : « Aux N » sur un design perso.
+  void applyDesignToAll(Design design) {
+    final p = state.preview;
+    final card = p?.openCard;
+    if (p == null || card == null || p.openCopyRef == null) return;
+    final target =
+        p.groupForArt(card.groupId, CopyArt(design: design.id)) ??
+        card.withDesign(design);
+    _applyToAll(p, card, target, code: design.name);
+  }
+
+  /// Retourne l'exemplaire [ref] sur son verso (ou son recto).
+  void toggleCopyFace(CopyRef ref) {
+    final p = state.preview;
+    if (p == null) return;
+    final flipped = Set.of(p.flippedCopies);
+    if (!flipped.remove(ref)) flipped.add(ref);
+    emit(state.copyWith(preview: p.copyWith(flippedCopies: flipped)));
+  }
+
+  /// Dépôt d'une image sur un exemplaire de l'éventail (FT-122) : le
+  /// cadrage vise cet exemplaire.
+  Future<void> dropDesignOnCopy(CopyRef ref, String path) async {
+    await openCopy(ref.groupId, ref.index);
+    if (isClosed || state.preview?.openCopyRef != ref) return;
+    await importDesign(path);
   }
 
   /// « Annuler » (FT-065) : la decklist et l'Aperçu d'avant la dernière
@@ -2802,9 +3070,7 @@ class ForgeCubit extends Cubit<ForgeState> {
           split.add(t);
         }
       }
-      _emitTokens(
-        p.copyWith(tokens: split, open: to, applyCount: null, undo: undo),
-      );
+      _emitTokens(p.copyWith(tokens: split, open: to, undo: undo));
       return;
     }
     final tokens = <PreviewToken>[];
@@ -2835,7 +3101,6 @@ class ForgeCubit extends Cubit<ForgeState> {
         tokens: tokens,
         tokenPins: pins,
         open: p.open == from ? to : p.open,
-        applyCount: null,
         undo: undo,
       ),
     );
@@ -2878,7 +3143,9 @@ class ForgeCubit extends Cubit<ForgeState> {
             cardName: card.name,
             code: card.code,
             suggestedName: suggested,
-            applyTo: p.applyTo,
+            // FT-122 : une image manquante se répare pour tous les
+            // exemplaires qui l'attendent ; sinon l'exemplaire ouvert.
+            applyTo: card.missingDesign != null ? card.qty : p.applyTo,
             dfc: card.dfc,
             target: card.key,
           ),
@@ -3066,8 +3333,9 @@ class ForgeCubit extends Cubit<ForgeState> {
     required PreviewState previous,
   }) {
     final updated = card.withDesign(design);
-    // FT-113 : un jeton prend le design pour tous ses exemplaires.
-    if (_isToken(p, card.key)) {
+    // FT-113 : un jeton ouvert en entier prend le design pour ses
+    // exemplaires du compteur ; FT-125 : un exemplaire suit les cartes.
+    if (_isToken(p, card.key) && p.openCopyRef == null) {
       return _replaceToken(
         p,
         card.key,
@@ -3125,7 +3393,7 @@ class ForgeCubit extends Cubit<ForgeState> {
     final card = p?.openCard;
     if (p == null || card == null || card.design == null) return;
     final target = card.withoutDesign();
-    if (_isToken(p, card.key)) {
+    if (_isToken(p, card.key) && p.openCopyRef == null) {
       return _replaceToken(p, card.key, target, count: p.applyTo);
     }
     final groups = p.groupOf(card.groupId);
@@ -3310,11 +3578,26 @@ class ForgeCubit extends Cubit<ForgeState> {
   void _writeGroups(
     PreviewState p,
     PreviewCard card,
-    List<PreviewCard> cards, {
+    List<PreviewCard> groups, {
     required CardKey? open,
     PreviewUndo? undo,
+    List<CopyArt>? slots,
   }) {
+    if (_isToken(p, card.key)) {
+      return _writeTokenGroups(
+        p,
+        card,
+        groups,
+        open: open,
+        undo: undo,
+        slots: slots,
+      );
+    }
     final old = p.groupOf(card.groupId);
+    // FT-122 : les places des exemplaires suivent, et les lignes s'écrivent
+    // dans l'ordre d'apparition des arts dans l'éventail.
+    final placed = _placeCopies(p, card, groups, open: open, slots: slots);
+    final cards = placed.$1;
     final text = rewriteCardLines(
       state.input.text ?? '',
       parser: _parser,
@@ -3341,11 +3624,125 @@ class ForgeCubit extends Cubit<ForgeState> {
         preview: p.copyWith(
           cards: [...rest.sublist(0, first), ...cards, ...rest.sublist(first)],
           open: open,
-          applyCount: null,
           undo: undo,
+          copySlots: placed.$2,
         ),
       ),
     );
+  }
+
+  /// FT-125 : [_writeGroups] pour un jeton — les arts [groups] du jeton de
+  /// [card] remplacent les siens dans la liste des jetons (case, nature et
+  /// créateurs gardés ; un nouvel art prend ceux de [card]), à sa place ;
+  /// un dos choisi suit un art qui disparaît au profit d'un seul nouveau.
+  void _writeTokenGroups(
+    PreviewState p,
+    PreviewCard card,
+    List<PreviewCard> groups, {
+    required CardKey? open,
+    PreviewUndo? undo,
+    List<CopyArt>? slots,
+  }) {
+    final groupId = card.groupId;
+    final source = p.tokenFor(card.key)!;
+    final placed = _placeCopies(p, card, groups, open: open, slots: slots);
+    final own = [
+      for (final c in placed.$1)
+        switch (p.tokenFor(c.key)) {
+          final t? when t.card.groupId == groupId => t.copyWith(card: c),
+          _ => PreviewToken(
+            card: c,
+            kind: source.kind,
+            enabled: source.enabled,
+            creators: source.creators,
+          ),
+        },
+    ];
+    final first = p.tokens.indexWhere((t) => t.card.groupId == groupId);
+    final rest = [
+      for (final t in p.tokens)
+        if (t.card.groupId != groupId) t,
+    ];
+    final tokens = [...rest.sublist(0, first), ...own, ...rest.sublist(first)];
+    final before = {
+      for (final t in p.tokens)
+        if (t.card.groupId == groupId) t.key,
+    };
+    final after = {for (final t in own) t.key};
+    final gone = before.difference(after);
+    final created = after.difference(before);
+    final keys = {for (final t in tokens) t.key};
+    CardKey? remap(CardKey? k) =>
+        k != null && gone.contains(k) && created.length == 1
+        ? created.single
+        : k;
+    final pins = <CardKey, CardKey?>{};
+    for (final MapEntry(key: k, value: v) in p.tokenPins.entries) {
+      final front = remap(k)!;
+      final back = remap(v);
+      if (back == front || !keys.contains(front)) continue;
+      if (back != null && !keys.contains(back)) continue;
+      pins.putIfAbsent(front, () => back);
+    }
+    _emitTokens(
+      p.copyWith(
+        tokens: tokens,
+        tokenPins: pins,
+        open: open,
+        undo: undo,
+        copySlots: placed.$2,
+      ),
+    );
+  }
+
+  /// Les groupes [groups] de la carte de [card] rangés dans l'ordre des
+  /// places, et les places de la session (FT-122). Sans [slots], un
+  /// exemplaire ouvert qui a changé d'art (un exemplaire de moins sur son
+  /// art, un de plus sur celui de [open]) prend sa nouvelle place.
+  (List<PreviewCard>, Map<String, List<CopyArt>>) _placeCopies(
+    PreviewState p,
+    PreviewCard card,
+    List<PreviewCard> groups, {
+    required CardKey? open,
+    List<CopyArt>? slots,
+  }) {
+    final groupId = card.groupId;
+    final lines = PreviewState.copyArts(groups);
+    final total = lines.fold(0, (sum, l) => sum + l.qty);
+    if (total < 2) {
+      return (groups, {...p.copySlots}..remove(groupId));
+    }
+    var next = slots;
+    if (next == null) {
+      next = p.slotsOf(groupId);
+      final ref = p.openCopyRef;
+      final target = open == null
+          ? null
+          : groups.where((g) => g.key == open).firstOrNull;
+      if (ref != null && ref.groupId == groupId && target != null) {
+        if (ref.index < next.length) {
+          final from = next[ref.index];
+          final to = CopyArt.of(target);
+          int count(List<CopyCount<CopyArt>> l, CopyArt a) =>
+              l.where((x) => x.art == a).fold(0, (s, x) => s + x.qty);
+          final before = CopySlots.lines(next);
+          if (from != to &&
+              count(lines, to) == count(before, to) + 1 &&
+              count(lines, from) == count(before, from) - 1) {
+            next = CopySlots.assign(next, ref.index, to);
+          }
+        }
+      }
+    }
+    next = CopySlots.reconcile(next, lines);
+    final order = [for (final l in CopySlots.lines(next)) l.art];
+    final ordered = List.of(groups)
+      ..sort(
+        (a, b) => order
+            .indexOf(CopyArt.of(a))
+            .compareTo(order.indexOf(CopyArt.of(b))),
+      );
+    return (ordered, {...p.copySlots, groupId: next});
   }
 
   static DecklistInput _inputWithText(DecklistInput input, String text) =>

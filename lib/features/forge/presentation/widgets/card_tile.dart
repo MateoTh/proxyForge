@@ -230,7 +230,7 @@ class _CardTileState extends State<CardTile> {
                               : child,
                           errorBuilder: (_, _, _) => const SizedBox.shrink(),
                         ),
-                      if (card.missingDesign != null) const _MissingDesign(),
+                      if (card.missingDesign != null) const MissingDesignFace(),
                       // FT-079 : image Scryfall basse définition.
                       if (lowResBadge)
                         Positioned(
@@ -265,7 +265,7 @@ class _CardTileState extends State<CardTile> {
                         Positioned(
                           top: 0,
                           left: 0,
-                          child: _FlipButton(
+                          child: FlipBadgeButton(
                             key: ForgeKeys.cardFlip(card.key),
                             flipped: flipped,
                             onTap: widget.onFlip ?? () {},
@@ -336,7 +336,7 @@ class _CardTileState extends State<CardTile> {
                 ?_languageMarker(card),
                 if (card.modified) const ModifiedDot(),
                 if (widget.designCount > 0)
-                  _DesignCount(
+                  DesignCountBadge(
                     key: ForgeKeys.designCount(card.key),
                     count: widget.designCount,
                   ),
@@ -427,8 +427,14 @@ class DfcBadge extends StatelessWidget {
 
 /// Badge ⧉ cliquable de la tuile (FT-064), avec son infobulle ; la marge de
 /// 6 px fait partie de la cible.
-class _FlipButton extends StatelessWidget {
-  const _FlipButton({super.key, required this.flipped, required this.onTap});
+/// Badge ⧉ cliquable (FT-064), cible élargie de 6 px ; FT-122 : aussi sur
+/// chaque exemplaire de l’éventail.
+class FlipBadgeButton extends StatelessWidget {
+  const FlipBadgeButton({
+    super.key,
+    required this.flipped,
+    required this.onTap,
+  });
 
   final bool flipped;
   final VoidCallback onTap;
@@ -500,8 +506,8 @@ class ModifiedDot extends StatelessWidget {
 
 /// Indicateur de designs disponibles (FT-077, maquette A6) : icône Mes
 /// designs + nombre mono, infobulle.
-class _DesignCount extends StatelessWidget {
-  const _DesignCount({super.key, required this.count});
+class DesignCountBadge extends StatelessWidget {
+  const DesignCountBadge({super.key, required this.count});
 
   final int count;
 
@@ -530,8 +536,8 @@ class _DesignCount extends StatelessWidget {
 
 /// Image perso manquante (FT-099, M5) : la carte vide, icône image barrée
 /// `wa` au centre ; les tirets `wa` et la puce sont posés par la tuile.
-class _MissingDesign extends StatelessWidget {
-  const _MissingDesign();
+class MissingDesignFace extends StatelessWidget {
+  const MissingDesignFace({super.key});
 
   @override
   Widget build(BuildContext context) {

@@ -13,6 +13,7 @@ class HorizontalStrip extends StatefulWidget {
     required this.itemCount,
     required this.itemBuilder,
     this.separatorWidth = 14,
+    this.slivers,
     // 14 / 10 au lieu de 16 / 8 : l'ascenseur (5 px, à 3 px du bas) loge
     // dans la marge basse sans rogner les tuiles d'impression (238 px).
     this.padding = const EdgeInsets.fromLTRB(28, 14, 28, 10),
@@ -22,6 +23,22 @@ class HorizontalStrip extends StatefulWidget {
   final IndexedWidgetBuilder itemBuilder;
   final double separatorWidth;
   final EdgeInsets padding;
+
+  /// FT-123 : la bande en slivers (catégories du panneau) au lieu des
+  /// éléments ; [itemCount] et [itemBuilder] sont alors ignorés.
+  final List<Widget>? slivers;
+
+  /// FT-123 : la bande en slivers, même défilement à la souris.
+  const HorizontalStrip.slivers({
+    super.key,
+    required List<Widget> this.slivers,
+    this.padding = const EdgeInsets.fromLTRB(28, 14, 28, 10),
+  }) : itemCount = 0,
+       itemBuilder = _none,
+       separatorWidth = 0;
+
+  static Widget _none(BuildContext context, int index) =>
+      const SizedBox.shrink();
 
   @override
   State<HorizontalStrip> createState() => _HorizontalStripState();
@@ -67,14 +84,27 @@ class _HorizontalStripState extends State<HorizontalStrip> {
           thickness: 5,
           thumbColor: c.bd,
           padding: const EdgeInsets.fromLTRB(28, 0, 28, 3),
-          child: ListView.separated(
-            controller: _controller,
-            scrollDirection: Axis.horizontal,
-            padding: widget.padding,
-            itemCount: widget.itemCount,
-            separatorBuilder: (_, _) => SizedBox(width: widget.separatorWidth),
-            itemBuilder: widget.itemBuilder,
-          ),
+          child: switch (widget.slivers) {
+            final slivers? => CustomScrollView(
+              controller: _controller,
+              scrollDirection: Axis.horizontal,
+              slivers: [
+                SliverPadding(
+                  padding: widget.padding,
+                  sliver: SliverMainAxisGroup(slivers: slivers),
+                ),
+              ],
+            ),
+            null => ListView.separated(
+              controller: _controller,
+              scrollDirection: Axis.horizontal,
+              padding: widget.padding,
+              itemCount: widget.itemCount,
+              separatorBuilder: (_, _) =>
+                  SizedBox(width: widget.separatorWidth),
+              itemBuilder: widget.itemBuilder,
+            ),
+          },
         ),
       ),
     );

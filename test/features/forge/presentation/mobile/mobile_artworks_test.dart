@@ -103,10 +103,6 @@ PreviewState _open(PreviewState p) => p.copyWith(
 
 final _sheet = _state(_open);
 
-final _split = _state(
-  (p) => _open(p.copyWith(cards: _cards(nadierQty: 4))).copyWith(applyCount: 2),
-);
-
 final _french = _state(
   (p) =>
       _open(
@@ -175,10 +171,7 @@ void main() {
         mobilePreviewFooter(0),
         'Toucher une carte pour changer son illustration',
       );
-      expect(
-        printingsSwipeHint(6),
-        '6 impressions · balayez pour voir les autres',
-      );
+      // FT-126 (pivot annoncé) : plus d'aide sous la bande.
       expect(importPhotosHint, 'Une photo ou une image enregistrée');
       expect(importFilesLabel, 'Fichiers');
       expect(importFilesHint, 'PNG ou JPEG');
@@ -228,10 +221,9 @@ void main() {
         ForgeSize.title,
       );
       expect(find.byType(PrintingTile), findsWidgets);
-      expect(
-        find.text(printingsSwipeHint(_sheet.preview!.openVariants!.length)),
-        findsOneWidget,
-      );
+      // FT-126 (pivot annoncé) : plus d'aide « balayez … » ; le nombre est
+      // sous les filtres.
+      expect(find.textContaining('balayez'), findsNothing);
       expect(find.byKey(MobileKeys.sheetButton), findsNothing);
       for (final gone in ['Conserver', 'Utiliser', 'choisie', 'ligne de la']) {
         expect(find.textContaining(gone), findsNothing, reason: gone);
@@ -249,20 +241,9 @@ void main() {
   });
 
   group('FT-102 — MB8 répartition', () {
-    testWidgets('AC-3 - compteur et aide de répartition', (tester) async {
-      await _pump(tester, _split);
-      expect(find.text(applyToLabel), findsOneWidget);
-      expect(find.text(applyOfLabel(4)), findsOneWidget);
-      expect(
-        find.text(sheetApplyNote(2, total: 4, code: 'CMM 641')),
-        findsOneWidget,
-      );
-      expect(
-        find.text(printingsSwipeHint(_sheet.preview!.openVariants!.length)),
-        findsNothing,
-      );
-      expect(tester.getSize(find.byKey(MobileKeys.applyPlus)).height, 44);
-    });
+    // FT-126 (pivot annoncé) : compteur « Appliquer à n sur N » et « Tout
+    // regrouper » retirés partout ; choix par exemplaire couvert par FT-122 à
+    // FT-126. Test retiré : « AC-3 - compteur et aide de répartition ».
   });
 
   group('FT-102 — MB9 langue', () {

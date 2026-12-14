@@ -101,6 +101,7 @@ Future<MockForgeCubit> _pump(WidgetTester tester, ForgeState state) async {
   final cubit = MockForgeCubit();
   whenListen(cubit, const Stream<ForgeState>.empty(), initialState: state);
   when(() => cubit.openCard(any())).thenAnswer((_) async {});
+  when(() => cubit.openFirstCopy(any())).thenAnswer((_) async {});
   when(() => cubit.setPreferredLanguage(any())).thenAnswer((_) async {});
   await tester.pumpWidget(
     MaterialApp(
@@ -201,7 +202,8 @@ void main() {
         findsOneWidget,
       );
       await tester.tap(find.byKey(ForgeKeys.fallbackRow(_slaughter.key)));
-      verify(() => cubit.openCard(_slaughter.key)).called(1);
+      // FT-122 : « Voir » ouvre le premier exemplaire (desktop).
+      verify(() => cubit.openFirstCopy(_slaughter.key)).called(1);
     });
 
     testWidgets('The summary offers Voir and Annuler', (tester) async {

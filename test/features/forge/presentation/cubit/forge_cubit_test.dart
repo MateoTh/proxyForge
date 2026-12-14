@@ -2472,22 +2472,10 @@ void main() {
         expect(p.cards[1].groupId, isNot(p.cards[2].groupId));
       },
     );
-
-    blocTest<ForgeCubit, ForgeState>(
-      'AC-3 - The counter starts at N and is clamped to [1, N]',
-      build: () => h.build(),
-      act: (c) async {
-        await opened(c);
-        await c.openCard(const CardKey('otj-272'));
-        expect(c.state.preview!.applyTo, 11);
-        c.setApplyCount(0);
-        expect(c.state.preview!.applyTo, 1);
-        c.setApplyCount(99);
-        expect(c.state.preview!.applyTo, 11);
-        c.setApplyCount(6);
-      },
-      verify: (c) => expect(c.state.preview!.applyTo, 6),
-    );
+    // FT-126 (pivot annoncé) : compteur « Appliquer à n sur N » et « Tout
+    // regrouper » retirés partout ; choix par exemplaire couvert par FT-122 à
+    // FT-126. Test retiré : « AC-3 - The counter starts at N and is clamped to
+    // [1, N] ».
 
     blocTest<ForgeCubit, ForgeState>(
       'AC-3 - n = N keeps the FT-009 gesture',
@@ -2505,106 +2493,11 @@ void main() {
         expect(c.state.preview!.undo, isNull);
       },
     );
-
-    blocTest<ForgeCubit, ForgeState>(
-      'AC-3 - n < N splits, rewrites the decklist and opens the new group',
-      build: () => h.build(),
-      act: (c) async {
-        await opened(c);
-        await c.openCard(const CardKey('otj-272'));
-        c.setApplyCount(6);
-        c.selectVariant(variant(c, 'blb'));
-      },
-      verify: (c) {
-        final p = c.state.preview!;
-        expect(groups(c), [('otj-272', 5), ('blb-262', 6)]);
-        expect(
-          c.state.input.text,
-          '5 Plains (OTJ) 272\n6 Plains (BLB) 262\n1 Sol Ring (C21) 263',
-        );
-        expect(p.open, const CardKey('blb-262'));
-        expect(p.applyTo, 6);
-        expect(
-          p.modifiedCount,
-          1,
-          reason: 'une carte répartie compte pour une',
-        );
-        expect(p.cardFor(const CardKey('otj-272'))!.modified, isFalse);
-        expect(p.cardFor(const CardKey('blb-262'))!.modified, isTrue);
-        expect(p.undo, isNull, reason: 'pas de fusion');
-      },
-    );
-
-    blocTest<ForgeCubit, ForgeState>(
-      'AC-3 - A merge can be undone',
-      build: () => h.build(),
-      act: (c) async {
-        await opened(c);
-        await c.openCard(const CardKey('otj-272'));
-        c.setApplyCount(6);
-        c.selectVariant(variant(c, 'blb'));
-        c.setApplyCount(2);
-        c.selectVariant(variant(c, 'dsk'));
-        // 5 OTJ, 4 BLB, 2 DSK : les 2 DSK repartent sur BLB.
-        c.selectVariant(variant(c, 'blb'));
-        expect(groups(c), [('otj-272', 5), ('blb-262', 6)]);
-        final undo = c.state.preview!.undo!;
-        expect(undo.kind, PreviewUndoKind.merged);
-        expect(undo.qty, 6);
-        expect(undo.code, 'BLB 262');
-        c.undoPreview();
-      },
-      verify: (c) {
-        expect(groups(c), [('otj-272', 5), ('blb-262', 4), ('dsk-272', 2)]);
-        expect(
-          c.state.input.text,
-          '5 Plains (OTJ) 272\n4 Plains (BLB) 262\n2 Plains (DSK) 272\n'
-          '1 Sol Ring (C21) 263',
-        );
-        expect(c.state.preview!.open, const CardKey('dsk-272'));
-        expect(c.state.preview!.undo, isNull);
-      },
-    );
-
-    blocTest<ForgeCubit, ForgeState>(
-      'AC-3 - Regroup puts every copy on the open printing',
-      build: () => h.build(),
-      act: (c) async {
-        await opened(c);
-        await c.openCard(const CardKey('otj-272'));
-        c.setApplyCount(6);
-        c.selectVariant(variant(c, 'blb'));
-        await c.openCard(const CardKey('otj-272'));
-        c.regroupOpen();
-      },
-      verify: (c) {
-        final p = c.state.preview!;
-        expect(groups(c), [('otj-272', 11)]);
-        expect(c.state.input.text, deck);
-        expect(p.modifiedCount, 0);
-        expect(p.undo!.kind, PreviewUndoKind.regrouped);
-        expect(p.undo!.qty, 11);
-        expect(p.undo!.code, 'OTJ 272');
-        expect(p.open, const CardKey('otj-272'));
-      },
-    );
-
-    blocTest<ForgeCubit, ForgeState>(
-      'AC-3 - The undo message is dropped by the next action or on dismiss',
-      build: () => h.build(),
-      act: (c) async {
-        await opened(c);
-        await c.openCard(const CardKey('otj-272'));
-        c.setApplyCount(6);
-        c.selectVariant(variant(c, 'blb'));
-        c.regroupOpen();
-        expect(c.state.preview!.undo, isNotNull);
-        c.setApplyCount(3);
-        expect(c.state.preview!.undo, isNull);
-        c.regroupOpen();
-        c.dismissUndo();
-      },
-      verify: (c) => expect(c.state.preview!.undo, isNull),
-    );
+    // FT-126 (pivot annoncé) : compteur « Appliquer à n sur N » et « Tout
+    // regrouper » retirés partout ; choix par exemplaire couvert par FT-122 à
+    // FT-126. Tests retirés : « AC-3 - n < N splits, rewrites the decklist and
+    // opens the new group », « AC-3 - A merge can be undone », « AC-3 - Regroup
+    // puts every copy on the open printing », « AC-3 - The undo message is
+    // dropped by the next action or on dismiss ».
   });
 }

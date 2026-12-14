@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../../domain/models/card_language.dart';
-import '../../../domain/models/deck_entry.dart';
 import '../../../domain/models/design.dart';
 import '../../../domain/models/printing.dart';
 import '../../../domain/printing_strip.dart';
@@ -14,15 +13,22 @@ import '../../widgets/card_tile.dart' show ThumbnailImage;
 import '../../widgets/design_tiles.dart';
 import '../../widgets/printing_tile.dart';
 import '../../widgets/skeleton.dart';
+import '../../widgets/art_category.dart';
+import '../../widgets/art_filters_bar.dart';
+import '../../widgets/band_tile_size.dart';
+import '../../../domain/art_filters.dart';
+import '../../../domain/game/game_id.dart';
 import '../mobile_formats.dart';
 import '../mobile_keys.dart';
 import 'mobile_buttons.dart';
 import 'mobile_import_sheet.dart' show MobileSheetHeader;
 import '../../widgets/game_scope.dart';
 
-/// Feuille des impressions (maquette rangée 3) : poignée, en-tête nom + méta
-/// + croix, carrousel de variantes 124 × 173, bouton « Conserver / Utiliser
-/// <code> » qui ferme. Le choix est immédiat (`selectVariant`, FT-009).
+/// Feuille du choix des arts (FT-126, maquette JB à JF2) : haut fixe (nom,
+/// rangée des exemplaires, filtres), milieu qui défile (Langue, Cet
+/// exemplaire + Importer une image, Designs perso, Déjà appliqués,
+/// Impressions en grille de 3), « Appliquer aux N exemplaires » fixe en bas.
+/// Le choix est immédiat et ne touche que l'exemplaire ouvert.
 class PrintingsSheet extends StatelessWidget {
   const PrintingsSheet({
     super.key,
@@ -31,8 +37,15 @@ class PrintingsSheet extends StatelessWidget {
     required this.onClose,
     required this.onSelect,
     required this.onRetry,
-    this.onApplyCount,
-    this.onRegroup,
+    this.collapsed = const {},
+    this.onOpenCopy,
+    this.onApplyAll,
+    this.onApplyArt,
+    this.onToggleCategory,
+    this.onFullArtFilter,
+    this.onSetFilter,
+    this.onArtistFilter,
+    this.onClearFilters,
     this.onImportDesign,
     this.onSelectDesign,
     this.onRevert,
@@ -53,14 +66,11 @@ class PrintingsSheet extends StatelessWidget {
   final ValueChanged<Design>? onSelectDesign;
   final VoidCallback? onRevert;
 
-  /// La carte ouverte peut recevoir un design : une carte du deck connue,
-  /// ou un jeton (FT-113, sans compteur).
+  /// La carte ouverte peut recevoir un design : une carte connue ou un
+  /// jeton.
   bool get _designable {
     final card = preview.openCard;
-    if (card == null || onImportDesign == null || card.identity == null) {
-      return false;
-    }
-    return _splittable || preview.tokens.any((t) => t.key == card.key);
+    return card != null && onImportDesign != null && card.identity != null;
   }
 
   final PreviewState preview;
@@ -69,47 +79,41 @@ class PrintingsSheet extends StatelessWidget {
   final void Function(ArtworkVariant variant) onSelect;
   final VoidCallback onRetry;
 
-  /// FT-065 : compteur « Appliquer à [n] sur N » et « Tout regrouper ».
-  final ValueChanged<int>? onApplyCount;
-  final VoidCallback? onRegroup;
+  /// FT-126 : catégories repliées (état partagé avec le desktop).
+  final Set<ArtCategory> collapsed;
+  final void Function(String groupId, int index)? onOpenCopy;
+  final VoidCallback? onApplyAll;
+  final ValueChanged<CopyArt>? onApplyArt;
+  final ValueChanged<ArtCategory>? onToggleCategory;
+  final ValueChanged<bool>? onFullArtFilter;
+  final ValueChanged<String?>? onSetFilter;
+  final ValueChanged<String?>? onArtistFilter;
+  final VoidCallback? onClearFilters;
 
-  bool get _splittable {
+  /// Haut de la feuille depuis le haut de l'écran (maquette : 143 sur 844).
+  static const double top = 143;
+
+  /// Zone du bouton « Appliquer aux N exemplaires » (marges comprises).
+  static const double applyBarHeight = 80;
+
+  /// Vignettes de « Cet exemplaire », des designs et des arts déjà appliqués.
+  static const Size smallTile = Size(64, 89);
+
+  /// Nombre d'exemplaires de la carte ouverte (0 si aucune).
+  int get _copies {
     final card = preview.openCard;
-    return card != null &&
-        onApplyCount != null &&
-        !preview.tokens.any((t) => t.key == card.key);
-  }
-
-  /// Hauteur de la bande : marge 14 + image 190 + code, artiste et puces
-  /// (polices de repli comprises).
-  static const double carouselHeight = 284;
-
-  /// FT-113 AC-9 : le compteur vaut aussi pour un jeton (sans « Tout
-  /// regrouper »).
-  bool get _counted {
-    final card = preview.openCard;
-    return card != null &&
-        onApplyCount != null &&
-        (_splittable || preview.tokens.any((t) => t.key == card.key));
+    return card == null ? 0 : preview.copyTotal(card.groupId);
   }
 
   @override
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
     final card = preview.openCard;
-    final variants = preview.openVariants;
-    final applying = _counted && card!.qty > 1 && preview.applyTo < card.qty;
-    // FT-102 : l'aide sous la bande (MB6), ou la répartition en cours (MB8).
-    final hint = switch (preview.printings) {
-      PrintingsLoad.loading || PrintingsLoad.idle => printingsLoadingMeta,
-      PrintingsLoad.failed => null,
-      PrintingsLoad.ready =>
-        applying
-            ? sheetApplyNote(preview.applyTo, total: card.qty, code: card.code)
-            : printingsSwipeHint(variants?.length ?? 0),
-    };
+    final copies = _copies;
+    final height = MediaQuery.sizeOf(context).height - top;
     return Container(
       key: MobileKeys.sheet,
+      height: height,
       // FT-102 (MB6) : filet haut `fg1`, sans ombre, angles droits.
       decoration: BoxDecoration(
         color: c.sf,
@@ -121,7 +125,6 @@ class PrintingsSheet extends StatelessWidget {
           enabled: _languageable,
           list: (close) => _languageList(context, card!, close),
           main: (openList) => Column(
-            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               MobileSheetHeader(
@@ -129,46 +132,60 @@ class PrintingsSheet extends StatelessWidget {
                 closeKey: MobileKeys.sheetClose,
                 onClose: onClose,
               ),
-              if (_languageable) _languageRow(context, openList),
-              // FT-102 (MB6) : rien pour une carte à un exemplaire, comme sur
-              // desktop ; le compteur dès deux (MB8), « Tout regrouper » si
-              // la carte est répartie.
-              if (_counted &&
-                  (card!.qty > 1 ||
-                      (_splittable && preview.isSplit(card.groupId))))
-                _splitControls(context, card),
-              if (card?.design != null && onRevert != null)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: MobileSecondaryButton(
-                      key: MobileKeys.revertToScryfall,
-                      label:
-                          '${GameScope.copyOf(context).revertLabel} · '
-                          '${card!.code}',
-                      icon: ForgeIcons.undo,
-                      onPressed: onRevert,
+              if (card != null && copies > 1) _copiesRow(context, card),
+              if (card?.identity != null) _filters(context),
+              Expanded(
+                child: CustomScrollView(
+                  key: MobileKeys.sheetBody,
+                  slivers: [
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                      sliver: SliverList.list(
+                        children: [
+                          if (card?.printedName case final printed?)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 8),
+                              child: Text(
+                                printed,
+                                style: ForgeText.ui(
+                                  ForgeSize.caption,
+                                  color: c.fg3,
+                                ),
+                              ),
+                            ),
+                          // Décision du 2026-12-14 : la langue en tête de la
+                          // partie qui défile.
+                          if (_languageable)
+                            _languageRow(context, openList, padded: false),
+                          if (_languageable &&
+                              card!.lang != CardLanguage.en &&
+                              card.lowRes)
+                            _lowResInset(context, card, padded: false),
+                          if (card?.design != null && onRevert != null)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 12),
+                              child: Align(
+                                alignment: Alignment.centerLeft,
+                                child: MobileSecondaryButton(
+                                  key: MobileKeys.revertToScryfall,
+                                  label:
+                                      '${GameScope.copyOf(context).revertLabel} · '
+                                      '${card!.code}',
+                                  icon: ForgeIcons.undo,
+                                  onPressed: onRevert,
+                                ),
+                              ),
+                            ),
+                          if (card != null) ..._categories(context, card),
+                        ],
+                      ),
                     ),
-                  ),
+                    if (card != null) ?_printingsGrid(context, card),
+                    const SliverToBoxAdapter(child: SizedBox(height: 16)),
+                  ],
                 ),
-              _body(context, variants),
-              if (hint != null)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                  child: Text(
-                    // FT-080 : le nom imprimé d'abord (carte hors anglais).
-                    [?card?.printedName, hint].join(' · '),
-                    style: ForgeText.ui(
-                      ForgeSize.caption,
-                      color: c.fg3,
-                      height: 1.5,
-                    ),
-                  ),
-                ),
-              if (_languageable && card!.lang != CardLanguage.en && card.lowRes)
-                _lowResInset(context, card),
-              const SizedBox(height: 16),
+              ),
+              if (card != null && copies > 1) _applyBar(context, card),
             ],
           ),
         ),
@@ -176,15 +193,511 @@ class PrintingsSheet extends StatelessWidget {
     );
   }
 
+  /// « Exemplaire 8 / 11 · touchez un exemplaire pour le choisir » et la
+  /// rangée des vignettes 28 × 39 (maquette JB).
+  Widget _copiesRow(BuildContext context, PreviewCard card) {
+    final c = ForgeColors.of(context);
+    final groupId = card.groupId;
+    final slots = preview.slotsOf(groupId);
+    final arts = [
+      for (final a in slots) preview.groupForArt(groupId, a) ?? card,
+    ];
+    final total = arts.isEmpty ? _copies : arts.length;
+    final ref = preview.openCopyRef;
+    final open = ref?.groupId == groupId ? ref!.index : 0;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 8,
+        children: [
+          Row(
+            spacing: 10,
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Text.rich(
+                key: MobileKeys.sheetCopyLabel,
+                TextSpan(
+                  style: ForgeText.ui(ForgeSize.body, color: c.fg1),
+                  children: [
+                    const TextSpan(text: 'Exemplaire '),
+                    TextSpan(
+                      text: '${open + 1}',
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    TextSpan(text: ' / $total'),
+                  ],
+                ),
+                semanticsLabel: mobileCopyNav(open + 1, total),
+              ),
+              Flexible(
+                child: Text(
+                  mobileCopyHint,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
+                ),
+              ),
+            ],
+          ),
+          SingleChildScrollView(
+            key: MobileKeys.sheetCopies,
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              spacing: 4,
+              children: [
+                for (final (i, art) in arts.indexed)
+                  Semantics(
+                    button: true,
+                    label: copyTileLabel(card.name, i),
+                    excludeSemantics: true,
+                    child: GestureDetector(
+                      key: MobileKeys.sheetCopy(i),
+                      behavior: HitTestBehavior.opaque,
+                      onTap: onOpenCopy == null
+                          ? null
+                          : () => onOpenCopy!(groupId, i),
+                      child: Container(
+                        width: 28,
+                        height: 39,
+                        decoration: BoxDecoration(
+                          color: c.sf2,
+                          border: Border.all(
+                            color: i == open ? c.pr : c.bd,
+                            width: i == open ? 2 : 1,
+                          ),
+                        ),
+                        child: art.thumbnailUrl == null
+                            ? null
+                            : Image(
+                                image: thumbnailImage(art.thumbnailUrl!),
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, _, _) =>
+                                    const SizedBox.shrink(),
+                              ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Barre de filtres de FT-124, en version téléphone (nombre dessous).
+  Widget _filters(BuildContext context) {
+    final all = preview.printings == PrintingsLoad.ready
+        ? preview.openVariants
+        : null;
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: ArtFiltersBar(
+        compact: true,
+        options: all == null
+            ? const ArtFilterOptions()
+            : ArtFilterOptions.of(all),
+        filters: preview.filters,
+        shown: all == null ? null : preview.filters.apply(all).length,
+        total: all?.length,
+        illustrator: GameScope.gameOf(context) == GameId.pokemon,
+        onFullArt: onFullArtFilter ?? (_) {},
+        onSet: onSetFilter ?? (_) {},
+        onArtist: onArtistFilter ?? (_) {},
+        onClear: onClearFilters ?? () {},
+      ),
+    );
+  }
+
+  /// En-tête de catégorie (36) : chevron (bas déplié, droite replié), titre
+  /// gras, nombre, précision.
+  Widget _categoryHead(
+    BuildContext context,
+    ArtCategory cat,
+    String title,
+    String count, {
+    String? note,
+  }) {
+    final c = ForgeColors.of(context);
+    final folded = collapsed.contains(cat);
+    return Semantics(
+      button: true,
+      expanded: !folded,
+      child: GestureDetector(
+        key: MobileKeys.sheetCategory(cat),
+        behavior: HitTestBehavior.opaque,
+        onTap: onToggleCategory == null ? null : () => onToggleCategory!(cat),
+        child: SizedBox(
+          height: 36,
+          child: Row(
+            spacing: 8,
+            children: [
+              Icon(
+                folded ? ForgeIcons.chevRight : ForgeIcons.chevDown,
+                size: 16,
+                color: c.fg1,
+              ),
+              Text(
+                title,
+                style: ForgeText.ui(
+                  ForgeSize.body,
+                  color: c.fg1,
+                  weight: FontWeight.w700,
+                ),
+              ),
+              Text(count, style: ForgeText.ui(ForgeSize.caption, color: c.fg3)),
+              if (note != null)
+                Flexible(
+                  child: Text(
+                    note,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _categories(BuildContext context, PreviewCard card) {
+    final c = ForgeColors.of(context);
+    final variants = preview.openVariants;
+    ArtworkVariant? variantOf(PreviewCard g) => g.design != null
+        ? null
+        : variants?.where((v) => v.key == g.printKey).firstOrNull;
+    Widget section(Widget head, Widget? body) => Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Divider(height: 1, thickness: 1, color: c.bd),
+          const SizedBox(height: 4),
+          head,
+          if (body != null) ...[const SizedBox(height: 4), body],
+        ],
+      ),
+    );
+
+    final out = <Widget>[];
+    // Cet exemplaire + Importer une image (fixes).
+    out.add(
+      Padding(
+        padding: const EdgeInsets.only(top: 12),
+        child: Column(
+          key: MobileKeys.sheetThisCopy,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 6,
+          children: [
+            Text(
+              categoryThisCopy,
+              style: ForgeText.ui(
+                ForgeSize.body,
+                color: c.fg1,
+                weight: FontWeight.w700,
+              ),
+            ),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 12,
+              children: [
+                BandTileSize(
+                  size: smallTile,
+                  child: card.design != null
+                      ? BandDesignTile(
+                          design: card.design!,
+                          thumbnailImage: thumbnailImage,
+                          selected: true,
+                          onTap: () {},
+                        )
+                      : CopyArtTile(
+                          group: card,
+                          variant: variantOf(card),
+                          thumbnailImage: thumbnailImage,
+                        ),
+                ),
+                if (_designable)
+                  Flexible(
+                    child: MobileSecondaryButton(
+                      key: MobileKeys.importDesign,
+                      label: importDesignLabel,
+                      icon: ForgeIcons.upload,
+                      singleLine: true,
+                      onPressed: onImportDesign,
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+
+    // Designs perso.
+    final designs = _designable
+        ? preview.designsFor(card.identity)
+        : const <Design>[];
+    if (designs.isNotEmpty) {
+      const cat = ArtCategory.designs;
+      out.add(
+        section(
+          _categoryHead(context, cat, categoryDesigns, '${designs.length}'),
+          collapsed.contains(cat)
+              ? null
+              : BandTileSize(
+                  size: smallTile,
+                  child: Wrap(
+                    spacing: 10,
+                    runSpacing: 10,
+                    children: [
+                      for (final d in designs)
+                        BandDesignTile(
+                          key: MobileKeys.designTile(d.id),
+                          design: d,
+                          thumbnailImage: thumbnailImage,
+                          selected: card.design?.id == d.id,
+                          onTap: () => onSelectDesign?.call(d),
+                        ),
+                    ],
+                  ),
+                ),
+        ),
+      );
+    }
+
+    // Déjà appliqués.
+    final applied = preview.appliedArts;
+    if (_copies > 1 && applied.isNotEmpty) {
+      const cat = ArtCategory.applied;
+      out.add(
+        section(
+          _categoryHead(
+            context,
+            cat,
+            categoryApplied,
+            '${applied.length}',
+            note: categoryAppliedNote,
+          ),
+          collapsed.contains(cat)
+              ? null
+              : BandTileSize(
+                  size: smallTile,
+                  child: Wrap(
+                    spacing: 10,
+                    runSpacing: 10,
+                    children: [
+                      for (final (i, a) in applied.indexed)
+                        if (preview.groupForArt(card.groupId, a.art)
+                            case final g?)
+                          CopyArtTile(
+                            key: MobileKeys.sheetApplied(i),
+                            group: g,
+                            variant: variantOf(g),
+                            thumbnailImage: thumbnailImage,
+                            // Spec FT-126 : « ×n » sous la vignette de 64.
+                            note: '×${a.qty}',
+                            onTap: onApplyArt == null
+                                ? null
+                                : () => onApplyArt!(a.art),
+                          ),
+                    ],
+                  ),
+                ),
+        ),
+      );
+    }
+
+    // Impressions (filtrées ; absente si le catalogue est vide).
+    const cat = ArtCategory.printings;
+    final ready = preview.printings == PrintingsLoad.ready;
+    final filters = preview.filters;
+    if (ready && (variants ?? const []).isEmpty && filters.isEmpty) {
+      return out;
+    }
+    final shown = ready
+        ? filters.apply(variants ?? const <ArtworkVariant>[])
+        : const <ArtworkVariant>[];
+    out.add(
+      section(
+        _categoryHead(
+          context,
+          cat,
+          categoryPrintings,
+          ready ? '${shown.length}' : '',
+        ),
+        collapsed.contains(cat) || (ready && shown.isNotEmpty)
+            ? null
+            : _printings(context, card, shown),
+      ),
+    );
+    return out;
+  }
+
+  /// Impressions en grille de 3 (maquette JB : 111 × 155 sur 390).
+  Widget _printings(
+    BuildContext context,
+    PreviewCard card,
+    List<ArtworkVariant> shown,
+  ) {
+    final c = ForgeColors.of(context);
+    switch (preview.printings) {
+      case PrintingsLoad.loading:
+      case PrintingsLoad.idle:
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            final width = (constraints.maxWidth - 2 * _gridGap) / 3;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 8,
+              children: [
+                Text(
+                  printingsLoadingMeta,
+                  style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
+                ),
+                Row(
+                  spacing: _gridGap,
+                  children: [
+                    for (var i = 0; i < 3; i++)
+                      SkeletonTile.printing(width: width, height: width * 1.4),
+                  ],
+                ),
+              ],
+            );
+          },
+        );
+      case PrintingsLoad.failed:
+        return Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 6,
+          children: [
+            Icon(ForgeIcons.alert, size: 16, color: c.fg3),
+            Text(
+              printingsFailedMeta,
+              style: ForgeText.ui(ForgeSize.body, color: c.fg3),
+            ),
+            Text('·', style: ForgeText.ui(ForgeSize.body, color: c.fg3)),
+            GestureDetector(
+              key: MobileKeys.sheetRetry,
+              onTap: onRetry,
+              behavior: HitTestBehavior.opaque,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Text(
+                  retryLabel,
+                  style: ForgeText.ui(ForgeSize.body, color: c.fg1).copyWith(
+                    decoration: TextDecoration.underline,
+                    decorationColor: c.fg1,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      case PrintingsLoad.ready:
+        return FiltersEmpty(
+          cardName: card.name,
+          active: preview.filters.active,
+          onClear: onClearFilters ?? () {},
+        );
+    }
+  }
+
+  static const double _gridGap = 12;
+
+  /// Impressions en grille de 3 (maquette JB : 111 × 155 sur 390), rangée
+  /// par rangée à la demande (une carte de base en a des centaines) ;
+  /// `null` si la catégorie est repliée, absente ou sans vignette.
+  Widget? _printingsGrid(BuildContext context, PreviewCard card) {
+    if (preview.printings != PrintingsLoad.ready) return null;
+    if (collapsed.contains(ArtCategory.printings)) return null;
+    final shown = preview.filters.apply(
+      preview.openVariants ?? const <ArtworkVariant>[],
+    );
+    if (shown.isEmpty) return null;
+    final language = preview.openLanguage;
+    final rows = (shown.length + 2) ~/ 3;
+    return SliverPadding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+      sliver: SliverLayoutBuilder(
+        builder: (context, constraints) {
+          final width = (constraints.crossAxisExtent - 2 * _gridGap) / 3;
+          return BandTileSize(
+            size: Size(width, width * 1.4),
+            child: SliverList.builder(
+              itemCount: rows,
+              itemBuilder: (context, r) => Padding(
+                padding: EdgeInsets.only(top: r == 0 ? 0 : 14),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: _gridGap,
+                  children: [
+                    for (final v in shown.skip(r * 3).take(3))
+                      SizedBox(
+                        width: width,
+                        child: PrintingTile(
+                          key: MobileKeys.variantTile(v.key),
+                          variant: v,
+                          thumbnailImage: thumbnailImage,
+                          language: language == CardLanguage.en
+                              ? null
+                              : language,
+                          inLanguage: preview.inLanguage(v),
+                          shownLanguage: PrintingStrip.shownLanguage(
+                            current: v.key == card.variantKey,
+                            cardLanguage: card.lang.code,
+                            inLanguage: preview.inLanguage(v),
+                            language: language,
+                          ),
+                          onTap: () => onSelect(v),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  /// « Appliquer aux N exemplaires », fixe en bas (maquette JB) ; désactivé
+  /// si tous portent déjà l'art de l'exemplaire ouvert.
+  Widget _applyBar(BuildContext context, PreviewCard card) {
+    final c = ForgeColors.of(context);
+    final same = preview.allCopiesSame(card.groupId);
+    return Container(
+      height: applyBarHeight,
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: c.bd)),
+      ),
+      child: MobileSecondaryButton(
+        key: MobileKeys.sheetApplyAll,
+        label: applyAllLabel(_copies),
+        height: 48,
+        onPressed: same || onApplyAll == null ? null : onApplyAll,
+      ),
+    );
+  }
+
   /// Ligne « Langue » (FT-102, MB9) : « Langue » `body` `fg3`, puis un
   /// champ 44 « Français (préférée) » + chevron, qui ouvre la liste ;
   /// langue unique : grisée, inerte.
-  Widget _languageRow(BuildContext context, VoidCallback openList) {
+  Widget _languageRow(
+    BuildContext context,
+    VoidCallback openList, {
+    bool padded = true,
+  }) {
     final c = ForgeColors.of(context);
     final only = preview.openOnlyEnglish;
     final lang = only ? CardLanguage.en : preview.openLanguage!;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      padding: EdgeInsets.fromLTRB(padded ? 16 : 0, 12, padded ? 16 : 0, 0),
       child: Opacity(
         opacity: only ? .5 : 1,
         child: Row(
@@ -235,10 +748,14 @@ class PrintingsSheet extends StatelessWidget {
 
   /// Encart basse définition (FT-102, MB9) : fond `sf2`, filet gauche 3
   /// `wa`, alerte + texte, puis « Imprimer en anglais » secondaire 44.
-  Widget _lowResInset(BuildContext context, PreviewCard card) {
+  Widget _lowResInset(
+    BuildContext context,
+    PreviewCard card, {
+    bool padded = true,
+  }) {
     final c = ForgeColors.of(context);
     return Container(
-      margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      margin: EdgeInsets.fromLTRB(padded ? 16 : 0, 12, padded ? 16 : 0, 0),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
         color: c.sf2,
@@ -458,274 +975,6 @@ class PrintingsSheet extends StatelessWidget {
 
   /// Rangée « Appliquer à [− n +] sur N » (boutons 44, maquette H1), ou
   /// « 1 exemplaire » ; « Tout regrouper » dessous si la carte est répartie.
-  Widget _splitControls(BuildContext context, PreviewCard card) {
-    final c = ForgeColors.of(context);
-    final split = preview.isSplit(card.groupId);
-    final total = preview
-        .groupOf(card.groupId)
-        .fold(0, (sum, g) => sum + g.qty);
-    final n = preview.applyTo;
-    Widget step(Key key, IconData icon, int to, bool active) => SizedBox(
-      width: 44,
-      height: 44,
-      child: IconButton(
-        key: key,
-        padding: EdgeInsets.zero,
-        iconSize: 20,
-        style: IconButton.styleFrom(shape: const RoundedRectangleBorder()),
-        color: c.fg2,
-        disabledColor: c.fg2.withValues(alpha: .45),
-        icon: Icon(icon),
-        onPressed: active ? () => onApplyCount!(to) : null,
-      ),
-    );
-    final counter = card.qty == 1
-        ? Text(
-            singleCopyLabel,
-            style: ForgeText.ui(ForgeSize.body, color: c.fg3),
-          )
-        : Row(
-            spacing: 10,
-            children: [
-              Flexible(
-                child: Text(
-                  applyToLabel,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: ForgeText.ui(ForgeSize.body, color: c.fg3),
-                ),
-              ),
-              Container(
-                decoration: BoxDecoration(
-                  color: c.sf,
-                  border: Border.all(color: c.bd),
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    step(MobileKeys.applyMinus, ForgeIcons.minus, n - 1, n > 1),
-                    Container(
-                      constraints: const BoxConstraints(minWidth: 44),
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        border: Border.symmetric(
-                          vertical: BorderSide(color: c.bd),
-                        ),
-                      ),
-                      child: Text(
-                        '$n',
-                        style: ForgeText.mono(
-                          ForgeSize.body,
-                          color: c.fg1,
-                          weight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                    step(
-                      MobileKeys.applyPlus,
-                      ForgeIcons.plus,
-                      n + 1,
-                      n < card.qty,
-                    ),
-                  ],
-                ),
-              ),
-              Flexible(
-                child: Text(
-                  applyOfLabel(card.qty),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: ForgeText.ui(ForgeSize.body, color: c.fg3),
-                ),
-              ),
-            ],
-          );
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 8,
-        children: [
-          if (preview.printings == PrintingsLoad.failed)
-            Opacity(opacity: .45, child: IgnorePointer(child: counter))
-          else
-            counter,
-          if (split)
-            MobileSecondaryButton(
-              key: MobileKeys.regroupButton,
-              label: regroupLabel,
-              icon: ForgeIcons.merge,
-              onPressed: onRegroup,
-            ),
-          if (split)
-            Text(
-              regroupTooltip(total, card.code),
-              style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _body(BuildContext context, List<ArtworkVariant>? variants) {
-    final c = ForgeColors.of(context);
-    const padding = EdgeInsets.fromLTRB(16, 14, 16, 0);
-    switch (preview.printings) {
-      case PrintingsLoad.loading:
-      case PrintingsLoad.idle:
-        return SizedBox(
-          height: carouselHeight,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            padding: padding,
-            itemCount: 3,
-            separatorBuilder: (_, _) => const SizedBox(width: 12),
-            itemBuilder: (_, _) => const Align(
-              alignment: Alignment.topLeft,
-              child: SkeletonTile.printing(width: 136, height: 190),
-            ),
-          ),
-        );
-      case PrintingsLoad.failed:
-        return SizedBox(
-          height: 120,
-          child: Center(
-            // `Wrap` : le message et le lien passent à la ligne plutôt que de
-            // déborder sur un écran étroit.
-            child: Wrap(
-              alignment: WrapAlignment.center,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 6,
-              children: [
-                Icon(ForgeIcons.alert, size: 16, color: c.fg3),
-                Text(
-                  printingsFailedMeta,
-                  style: ForgeText.ui(ForgeSize.body, color: c.fg3),
-                ),
-                Text('·', style: ForgeText.ui(ForgeSize.body, color: c.fg3)),
-                GestureDetector(
-                  key: MobileKeys.sheetRetry,
-                  onTap: onRetry,
-                  behavior: HitTestBehavior.opaque,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    child: Text(
-                      retryLabel,
-                      style: ForgeText.ui(ForgeSize.body, color: c.fg1)
-                          .copyWith(
-                            decoration: TextDecoration.underline,
-                            decorationColor: c.fg1,
-                          ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      case PrintingsLoad.ready:
-        final card = preview.openCard;
-        final groups = card == null
-            ? const <PreviewCard>[]
-            : preview.groupOf(card.groupId);
-        // FT-080 AC-0 : par impression, toutes langues confondues.
-        final carried = <CardKey, int>{};
-        final carriedGroups = <CardKey, List<PreviewCard>>{};
-        if (_splittable && groups.fold(0, (n, g) => n + g.qty) > 1) {
-          for (final g in groups) {
-            carried.update(
-              g.variantKey,
-              (n) => n + g.qty,
-              ifAbsent: () => g.qty,
-            );
-            carriedGroups.putIfAbsent(g.variantKey, () => []).add(g);
-          }
-        }
-        List<String>? carriedLabels(CardKey key) {
-          final on = carriedGroups[key];
-          if (on == null || on.length < 2) return null;
-          return [for (final g in on) '×${g.qty} ${g.lang.tag}'];
-        }
-
-        final current = card?.variantKey;
-        final language = preview.openLanguage;
-        // FT-065 : impressions portées d'abord, le groupe ouvert en tête.
-        final all = variants ?? const <ArtworkVariant>[];
-        final ordered = [
-          ...all.where((v) => v.key == current),
-          ...all.where((v) => v.key != current && carried.containsKey(v.key)),
-          ...all.where((v) => v.key != current && !carried.containsKey(v.key)),
-        ];
-        // FT-077 : « Importer », les designs de la carte, puis Scryfall ;
-        // FT-102 : les tuiles de la bande desktop (136 × 190).
-        final designs = _designable
-            ? preview.designsFor(card!.identity)
-            : const <Design>[];
-        final lead = <Widget>[
-          if (_designable)
-            Align(
-              alignment: Alignment.topLeft,
-              child: BandImportTile(
-                boxKey: MobileKeys.importDesign,
-                hint: importMobileHint,
-                onTap: onImportDesign!,
-              ),
-            ),
-          for (final d in designs)
-            Align(
-              alignment: Alignment.topLeft,
-              child: BandDesignTile(
-                key: MobileKeys.designTile(d.id),
-                design: d,
-                thumbnailImage: thumbnailImage,
-                selected: card?.design?.id == d.id,
-                carried: carried[CardKey('perso-${d.id}')],
-                onTap: () => onSelectDesign?.call(d),
-              ),
-            ),
-          if (designs.isNotEmpty)
-            Align(
-              key: MobileKeys.designsSeparator,
-              alignment: Alignment.topCenter,
-              child: Container(width: 1, height: 190, color: c.bd),
-            ),
-        ];
-        return SizedBox(
-          height: carouselHeight,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            padding: padding,
-            itemCount: lead.length + ordered.length,
-            separatorBuilder: (_, _) => const SizedBox(width: 12),
-            itemBuilder: (context, i) {
-              if (i < lead.length) return lead[i];
-              final v = ordered[i - lead.length];
-              final inLanguage = preview.inLanguage(v);
-              return Align(
-                alignment: Alignment.topLeft,
-                child: PrintingTile(
-                  key: MobileKeys.variantTile(v.key),
-                  variant: v,
-                  thumbnailImage: thumbnailImage,
-                  carried: carried[v.key],
-                  carriedLabels: carriedLabels(v.key),
-                  language: language == CardLanguage.en ? null : language,
-                  inLanguage: inLanguage,
-                  shownLanguage: PrintingStrip.shownLanguage(
-                    current: v.key == current,
-                    cardLanguage: card!.lang.code,
-                    inLanguage: inLanguage,
-                    language: language,
-                  ),
-                  onTap: () => onSelect(v),
-                ),
-              );
-            },
-          ),
-        );
-    }
-  }
 }
 
 /// Bascule la feuille entre son contenu et la liste des langues (FT-080,

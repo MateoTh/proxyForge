@@ -127,6 +127,7 @@ Future<_MockCubit> _pump(
   final cubit = _MockCubit();
   whenListen(cubit, const Stream<ForgeState>.empty(), initialState: state);
   when(() => cubit.openCard(any())).thenAnswer((_) async {});
+  when(() => cubit.openFirstCopy(any())).thenAnswer((_) async {});
   when(() => cubit.pickDesignImage(fromFiles: any(named: 'fromFiles')))
       .thenAnswer((_) async {});
   await tester.pumpWidget(
@@ -237,7 +238,9 @@ void main() {
       await _pump(tester, open());
       final tile = find.byKey(ForgeKeys.importDesign);
       expect(tile, findsOneWidget);
-      expect(tester.getSize(tile), const Size(136, 190));
+      // FT-124 : fenêtre de test 800 × 600 (< 720 de haut) : vignettes
+      // réduites à 100 × 140.
+      expect(tester.getSize(tile), const Size(100, 140));
       final hint = find.text(importDesignHint);
       expect(hint, findsOneWidget);
       expect(_in(tile, hint), findsNothing);
@@ -261,10 +264,16 @@ void main() {
       expect(tester.widget<ForgeChip>(chip).tone, ForgeChipTone.inv);
       expect(
         tester.getSize(find.byKey(ForgeKeys.designImage('d1'))),
-        const Size(136, 190),
+        // FT-124 : 800 × 600, vignettes réduites.
+        const Size(100, 140),
       );
+      // FT-124 : impressions chargées, l'en-tête n'a plus la méta ; le nombre
+      // de designs est celui de la catégorie « Designs perso ».
       expect(
-        find.textContaining(designsPrintingsMeta(2, 0).split(' ·').first),
+        find.descendant(
+          of: find.byKey(ForgeKeys.categoryToggle(ArtCategory.designs)),
+          matching: find.text('2'),
+        ),
         findsOneWidget,
       );
     });
@@ -293,7 +302,8 @@ void main() {
         _state(
           (p) => p.copyWith(designs: _library),
           cards: [
-            _card('2ed-162', 'Lightning Bolt', qty: 4).withDesign(_alter),
+            // FT-122 : tuile simple ; l'éventail : copies_view_test.
+            _card('2ed-162', 'Lightning Bolt').withDesign(_alter),
           ],
         ),
       );
@@ -314,7 +324,8 @@ void main() {
         _state(
           (p) => p,
           cards: [
-            _card('2ed-162', 'Lightning Bolt', qty: 4, missing: 'Bolt alter'),
+            // FT-122 : tuile simple ; l'éventail : copies_view_test.
+            _card('2ed-162', 'Lightning Bolt', missing: 'Bolt alter'),
           ],
         ),
       );
@@ -347,7 +358,8 @@ void main() {
 
       await tester.tap(find.byKey(ForgeKeys.missingDesignImport));
       await tester.pump();
-      verify(() => cubit.openCard(const CardKey('2ed-162'))).called(1);
+      // FT-122 : desktop, le premier exemplaire qui porte l'image.
+      verify(() => cubit.openFirstCopy(const CardKey('2ed-162'))).called(1);
       verify(() => cubit.pickDesignImage()).called(1);
     });
 
@@ -537,16 +549,20 @@ void main() {
         _in(section(), find.text(tokenDetectedMeta(2, 1))),
         findsOneWidget,
       );
-      final badge = find.byKey(ForgeKeys.tokenQty(tile(_treasure)));
+      // FT-125 (pivot annoncé) : Treasure ×3 est un éventail ; son badge
+      // ×3, puis une case et un compteur pour tous ses exemplaires.
+      const id = 'O-tafr-15';
+      final fan = ForgeKeys.tokenFanTile(id);
+      final badge = find.byKey(ForgeKeys.cardQty(_treasure));
       expect(_in(badge, find.text('×3')), findsOneWidget);
-      final image = find.byKey(ForgeKeys.tokenImage(tile(_treasure)));
-      final stepper = find.byKey(ForgeKeys.tokenStepper(tile(_treasure)));
+      final image = find.byKey(ForgeKeys.copyFan(id));
+      final stepper = find.byKey(ForgeKeys.tokenStepper(fan));
       expect(
         tester.getTopLeft(stepper).dy,
         greaterThan(tester.getBottomLeft(image).dy),
       );
-      await tester.tap(find.byKey(ForgeKeys.tokenPlus(tile(_treasure))));
-      verify(() => cubit.setPairQty(any(), 4)).called(1);
+      await tester.tap(find.byKey(ForgeKeys.tokenPlus(fan)));
+      verify(() => cubit.stepTokenGroup(id, 1)).called(1);
 
       final off = tile(_soldier);
       expect(find.byKey(ForgeKeys.tokenStepper(off)), findsOneWidget);

@@ -13,6 +13,7 @@ import 'package:proxyforge/features/forge/domain/models/printing.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
 import 'package:proxyforge/features/forge/presentation/mobile/mobile_forge_page.dart';
+import 'package:proxyforge/features/forge/presentation/forge_keys.dart';
 import 'package:proxyforge/features/forge/presentation/mobile/mobile_keys.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_theme.dart';
 
@@ -139,17 +140,14 @@ void main() {
         tester,
         _state(open: _m11, library: [_alter, _foil]),
       );
-      // FT-102 : la tuile de la bande desktop, avec l'aide mobile.
+      // FT-126 (maquette JB) : le bouton « Importer une image » à côté de
+      // « Cet exemplaire », puis la catégorie Designs perso dessous.
       expect(find.text('Importer une image'), findsOneWidget);
-      expect(find.text('Photos ou fichiers'), findsOneWidget);
-      final import = tester.getTopLeft(find.byKey(MobileKeys.importDesign)).dx;
-      final foil = tester
-          .getTopLeft(find.byKey(MobileKeys.designTile('a2')))
-          .dx;
-      final alter = tester
-          .getTopLeft(find.byKey(MobileKeys.designTile('a1')))
-          .dx;
-      expect(import < foil && foil < alter, isTrue);
+      expect(find.text('Photos ou fichiers'), findsNothing);
+      final import = tester.getTopLeft(find.byKey(MobileKeys.importDesign));
+      final foil = tester.getTopLeft(find.byKey(MobileKeys.designTile('a2')));
+      final alter = tester.getTopLeft(find.byKey(MobileKeys.designTile('a1')));
+      expect(import.dy < foil.dy && foil.dx < alter.dx, isTrue);
 
       await tester.tap(find.byKey(MobileKeys.designTile('a1')));
       verify(() => cubit.selectDesign(_alter)).called(1);
@@ -210,7 +208,8 @@ void main() {
       tester,
     ) async {
       await _pump(tester, _state(library: [_alter, _foil]));
-      expect(find.byKey(MobileKeys.designCount(_m11)), findsOneWidget);
+      // FT-126 : Lightning Bolt ×4 est un éventail ; l'indicateur est le sien.
+      expect(find.byKey(ForgeKeys.designCount(_m11)), findsOneWidget);
 
       await _pump(
         tester,

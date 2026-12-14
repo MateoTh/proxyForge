@@ -70,6 +70,10 @@ const String previewTitle = 'Aperçu des cartes';
 const String printingsLoadingMeta = 'Chargement des impressions…';
 const String printingsFailedMeta = 'Impressions indisponibles';
 
+/// FT-126 : « Exemplaire 8 / 11 » en tête de la feuille, et l'aide.
+String mobileCopyNav(int index, int total) => 'Exemplaire $index / $total';
+const String mobileCopyHint = 'touchez un exemplaire pour le choisir';
+
 /// FT-102 (MB5) : « 18 cartes · 22 exemplaires », puis la langue préférée
 /// hors anglais (« · FR ») ou l'avancement de sa recherche (FT-079) ;
 /// FT-103 (MB11) : « · 2 jetons », les jetons cochés.
@@ -115,11 +119,6 @@ String languageFieldLabel(
     : preferred
     ? '${language.label} (préférée)'
     : language.label;
-
-/// Aide sous la bande (MB6) : « 6 impressions · balayez pour voir les
-/// autres ».
-String printingsSwipeHint(int count) =>
-    '${printingsMeta(count)} · balayez pour voir les autres';
 
 // --- Terminé (FT-046, maquette refs/mobile rangée 5) -------------------------
 

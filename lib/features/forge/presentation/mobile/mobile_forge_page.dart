@@ -108,13 +108,12 @@ class MobileForgePage extends StatelessWidget {
           state: state,
           thumbnailImage: thumbnailImage,
           onBack: cubit.closePreview,
-          onOpen: cubit.openCard,
+          // FT-126 : une tuile s'ouvre sur son premier exemplaire.
+          onOpen: cubit.openFirstCopy,
           onForge: cubit.forge,
           onCloseCard: cubit.closeCard,
           onSelect: cubit.selectVariant,
           onRetry: cubit.retryPrintings,
-          onApplyCount: cubit.setApplyCount,
-          onRegroup: cubit.regroupOpen,
           onUndo: cubit.undoPreview,
           onDismissUndo: cubit.dismissUndo,
         );

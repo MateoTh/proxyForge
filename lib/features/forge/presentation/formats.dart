@@ -720,51 +720,18 @@ String modifiedLabel(int count) => switch (count) {
 
 // --- Répartition des exemplaires (FT-065, maquette refs/exemplaires) --------
 
-/// Légende d'une carte répartie : `11 = 5 + 6`.
-String splitLegend(List<int> quantities) =>
-    '${quantities.fold(0, (a, b) => a + b)} = ${quantities.join(' + ')}';
-
-const String applyToLabel = 'Appliquer à';
-
-String applyOfLabel(int total) => 'sur $total';
-
-/// À la place du compteur, pour un groupe d'un seul exemplaire.
-const String singleCopyLabel = '1 exemplaire';
-
-/// En-tête du panneau d'une carte répartie : `· groupe BLB 262`.
-String groupHeader(String code) => '· groupe $code';
-
-/// Infobulle d'une impression selon le compteur.
-String applyTooltip(int n, {required int total}) => n >= total
-    ? 'Appliquer à tous les exemplaires'
-    : 'Appliquer à ${_copies(n)}';
-
-const String regroupLabel = 'Tout regrouper';
-
-String regroupTooltip(int total, String code) =>
-    'Remettre les $total exemplaires sur $code';
-
 const String undoLabel = 'Annuler';
 
 String undoMessage(PreviewUndo undo) => switch (undo.kind) {
   PreviewUndoKind.merged => 'Groupes fusionnés : ${undo.qty} × ${undo.code}',
-  PreviewUndoKind.regrouped =>
-    '${undo.name} regroupé : ${undo.qty} × ${undo.code}',
   PreviewUndoKind.designImported =>
     '${undo.name} appliquée à ${_copies(undo.qty)} · ajoutée à Mes designs',
   PreviewUndoKind.designApplied =>
     '${undo.name} appliquée à ${_copies(undo.qty)}',
   PreviewUndoKind.languageApplied => languageAppliedMessage(undo),
+  PreviewUndoKind.appliedToAll =>
+    '${undo.code} appliquée aux ${undo.qty} exemplaires de ${undo.name}',
 };
-
-/// Note sous la bande de la feuille mobile, quand n < N.
-String sheetApplyNote(int n, {required int total, required String code}) {
-  final rest = total - n;
-  final others = rest == 1
-      ? "l'autre garde $code"
-      : 'les $rest autres gardent $code';
-  return 'Touchez une impression pour y placer ${_copies(n)} ; $others.';
-}
 
 String _copies(int n) => n == 1 ? '1 exemplaire' : '$n exemplaires';
 
@@ -780,6 +747,7 @@ String? frameLabel(Printing p) => frameLabelOf(
   frameEffects: p.frameEffects,
   borderColor: p.borderColor,
   promo: p.promo,
+  fullArt: p.fullArt,
 );
 
 /// [frameLabel] à partir des champs (FT-084 : aussi pour une tuile).
@@ -787,6 +755,7 @@ String? frameLabelOf({
   required List<String> frameEffects,
   required String? borderColor,
   required bool promo,
+  bool fullArt = false,
 }) {
   if (frameEffects.contains('inverted')) return 'Cadre inversé';
   if (frameEffects.contains('extendedart')) return 'Bordure étendue';
@@ -795,6 +764,8 @@ String? frameLabelOf({
   if (frameEffects.contains('enchanted')) return 'Enchantée';
   if (frameEffects.contains('epic')) return 'Épique';
   if (frameEffects.contains('iconic')) return 'Iconique';
+  // FT-124 : `full_art` de Scryfall (maquette : « Pleine illustration »).
+  if (fullArt) return filterFullArtLabel;
   if (promo) return 'Promo';
   return null;
 }
@@ -1201,7 +1172,61 @@ String sheetLegend(
 
 // FT-098 : Aperçu desktop recomposé (maquette page 3).
 
-/// Légende d'une carte répartie (P2) : « 2 × 2ED 162 · 2 × STA 42 ».
+/// FT-122 : libellé accessible d'une tranche de l'éventail.
+String copyTileLabel(String name, int index) =>
+    '$name, exemplaire ${index + 1}';
+
+/// FT-122 : en-tête du panneau (le numéro est en gras).
+const String copyNavPrefix = 'Exemplaire ';
+String copyNavSuffix(int total) => ' sur $total';
+const String copyPrevLabel = 'Exemplaire précédent';
+const String copyNextLabel = 'Exemplaire suivant';
+
+/// FT-122 : « Appliquer aux 11 exemplaires » et « Aux 11 ».
+String applyAllLabel(int total) => 'Appliquer aux $total exemplaires';
+String applyAllShort(int total) => 'Aux $total';
+const String applyAllSemantics = 'Appliquer à tous les exemplaires';
+
+/// FT-123 : titres et copy des catégories du panneau.
+const String categoryThisCopy = 'Cet exemplaire';
+const String categoryDesigns = 'Designs perso';
+const String categoryApplied = 'Déjà appliqués';
+const String categoryAppliedNote = 'aux autres exemplaires';
+const String categoryPrintings = 'Impressions';
+const String categoryLoading = 'chargement…';
+String copiesCount(int n) => n > 1 ? '$n exemplaires' : '$n exemplaire';
+String categoryToggleLabel(String title, {required bool collapsed}) =>
+    '${collapsed ? 'Déplier' : 'Replier'} $title';
+const String printingsUnavailableTitle = 'Impressions indisponibles';
+const String printingsUnavailableBody =
+    'Vérifiez la connexion. La carte garde son impression actuelle.';
+const String printingsRetry = 'Réessayer';
+
+/// FT-124 : filtres des impressions.
+const String filterFullArtLabel = 'Pleine illustration';
+const String filterSetLabel = 'Extension';
+String filterArtistLabel({required bool illustrator}) =>
+    illustrator ? 'Illustrateur' : 'Artiste';
+String filterSetActive(String code) => 'Extension : ${code.toUpperCase()}';
+String filterSetOption(String code, String name) =>
+    '${code.toUpperCase()} · $name';
+
+/// [kind] : `extension`, `artiste`, `illustrateur`.
+String filterSearchHint(String kind) =>
+    kind == 'extension' ? 'Rechercher une extension' : 'Rechercher un $kind';
+const String filterClearAllLabel = 'Tout retirer';
+const String filterClearLabel = 'Retirer ce filtre';
+String filterCount(int shown, int total, {required bool filtered}) {
+  String n(int x) => x > 1 ? '$x impressions' : '$x impression';
+  return filtered ? '${n(shown)} sur $total' : n(total);
+}
+
+const String filtersEmptyTitle = 'Aucune impression ne correspond';
+String filtersEmptyBody(String name, int active) => active > 1
+    ? 'Aucune impression de $name ne réunit ces $active filtres.'
+    : 'Aucune impression de $name ne correspond à ce filtre.';
+const String filtersEmptyAction = 'Retirer les filtres';
+
 String splitCodesLegend(List<({int qty, String code})> groups) =>
     groups.map((g) => '${g.qty} × ${g.code}').join(' · ');
 

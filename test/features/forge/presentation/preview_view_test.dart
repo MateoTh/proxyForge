@@ -304,37 +304,9 @@ void main() {
       );
     });
 
-    testWidgets('AC-3 - Carte répartie : filet sans fond, légende', (
-      tester,
-    ) async {
-      await _pump(
-        tester,
-        _state(
-          (p) => p.copyWith(
-            cards: [
-              _card('otj-211', 'Kambal'),
-              _card('2ed-162', 'Lightning Bolt', qty: 2, oracle: 'O-bolt'),
-              _card(
-                'sta-42',
-                'Lightning Bolt',
-                qty: 2,
-                oracle: 'O-bolt',
-                original: '2ed-162',
-              ),
-            ],
-          ),
-        ),
-      );
-      expect(find.text('2 × 2ED 162 · 2 × STA 42'), findsOneWidget);
-      expect(find.text('4 = 2 + 2'), findsNothing);
-      expect(find.text('Lightning Bolt'), findsOneWidget);
-      final frame = _box(
-        tester,
-        find.byKey(ForgeKeys.cardGroupOutline('O-bolt')),
-      );
-      expect(frame.color, isNull);
-      expect((frame.border! as Border).top.color, _colors(tester).fg3);
-    });
+    // FT-122 (pivot de FT-098 AC-3) : le cadre de carte répartie est
+    // remplacé par l'éventail ; sa légende (« 2 × 2ED 162 · 2 × STA 42 »)
+    // est couverte par copies_view_test (AC-8).
 
     testWidgets('AC-4 - Pied : Copier, Retour, Forger en 40 ; copie', (
       tester,
@@ -381,7 +353,10 @@ void main() {
     testWidgets('AC-5 - En-tête du panneau', (tester) async {
       await _pump(tester, _state(_open));
 
-      expect(tester.getSize(find.byKey(ForgeKeys.printingsPanel)).height, 344);
+      // FT-123 (pivot annoncé) : 360 avec la ligne de titre des catégories ;
+      // FT-124 (pivot annoncé) : 404 avec la ligne de filtres, 354 sous 720
+      // de haut (fenêtre de test 960 × 680).
+      expect(tester.getSize(find.byKey(ForgeKeys.printingsPanel)).height, 354);
       expect(tester.getSize(find.byKey(ForgeKeys.printingsHeader)).height, 54);
       final title = find.descendant(
         of: find.byKey(ForgeKeys.printingsHeader),
@@ -393,7 +368,10 @@ void main() {
       expect(find.byKey(ForgeKeys.printingsClose), findsOneWidget);
     });
 
-    testWidgets('AC-5 - Compteur « Appliquer à · sur 4 »', (tester) async {
+    // FT-125 (pivot annoncé) : le compteur quitte le panneau desktop.
+    testWidgets('AC-5 - Plus de compteur « Appliquer à · sur 4 »', (
+      tester,
+    ) async {
       await _pump(
         tester,
         _state(
@@ -411,8 +389,8 @@ void main() {
           ),
         ),
       );
-      expect(find.text('Appliquer à'), findsOneWidget);
-      expect(find.text('sur 4'), findsOneWidget);
+      expect(find.text('Appliquer à'), findsNothing);
+      expect(find.text('sur 4'), findsNothing);
     });
 
     testWidgets('AC-6 - Bande : légende, Sélectionnée sous l\'image, puces', (
@@ -420,23 +398,34 @@ void main() {
     ) async {
       await _pump(tester, _state(_open));
 
-      final selected = find.text('Sélectionnée');
+      // FT-123 : « Sélectionnée » aussi dans « Cet exemplaire » ; on lit la
+      // vignette de « Impressions ».
+      final tile = find.byKey(const ValueKey('printing-cmm-641'));
+      final selected = find.descendant(
+        of: tile,
+        matching: find.text('Sélectionnée'),
+      );
       expect(selected, findsOneWidget);
       final image = find.byKey(
         ForgeKeys.printingImage(const CardKey('cmm-641')),
       );
-      expect(tester.getSize(image), const Size(136, 190));
+      // FT-124 : 960 × 680 (< 720 de haut), vignettes 100 × 140.
+      expect(tester.getSize(image), const Size(100, 140));
       expect(
         tester.getTopLeft(selected).dy,
         greaterThan(tester.getBottomLeft(image).dy),
       );
-      expect(find.text('Cadre inversé'), findsOneWidget);
+      expect(
+        find.descendant(of: tile, matching: find.text('Cadre inversé')),
+        findsOneWidget,
+      );
       // Artiste remplacé par l'étiquette sur la sélectionnée.
       expect(find.text('Douglas Shuler'), findsNothing);
       expect(find.text('Randy Vargas'), findsWidgets);
     });
 
-    testWidgets('AC-7 - Note de langue : 386 avec, 344 sans', (tester) async {
+    // FT-123 : 402 avec, 360 sans.
+    testWidgets('AC-7 - Note de langue : 402 avec, 360 sans', (tester) async {
       await _pump(
         tester,
         _state(
@@ -468,7 +457,8 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(tester.getSize(find.byKey(ForgeKeys.printingsPanel)).height, 386);
+      // FT-124 : 354 + 42 à 960 × 680.
+      expect(tester.getSize(find.byKey(ForgeKeys.printingsPanel)).height, 396);
     });
 
     testWidgets('AC-8 - Grande carte, mode impressions', (tester) async {
@@ -507,7 +497,15 @@ void main() {
         'Artiste',
         'Impression voisine',
       ]) {
-        expect(find.text(gone), findsNothing, reason: gone);
+        // FT-124 : « Artiste » est aussi un filtre du panneau, sous la vue.
+        expect(
+          find.descendant(
+            of: find.byKey(ForgeKeys.zoomView),
+            matching: find.text(gone),
+          ),
+          findsNothing,
+          reason: gone,
+        );
       }
       expect(find.byKey(ForgeKeys.zoomClose), findsNothing);
       expect(tester.getSize(find.byKey(ForgeKeys.zoomUse)).height, 40);

@@ -229,7 +229,7 @@ final _t5 = _state(
     open: const CardKey('tafr-15'),
     printings: PrintingsLoad.ready,
     catalogs: _catalog,
-    applyCount: 2,
+    // FT-126 : plus de compteur (applyCount retiré).
   ),
 );
 // T6 (AC-9) : le jeton réparti, deux tuiles.

@@ -289,6 +289,11 @@ class _ForgePageState extends State<ForgePage> {
           bindings: {
             const SingleActivator(LogicalKeyboardKey.escape): () =>
                 _onEscape(cubit, state),
+            // FT-122 : ← → changent d'exemplaire, panneau ouvert.
+            const SingleActivator(LogicalKeyboardKey.arrowLeft): () =>
+                _onArrow(cubit, state, -1),
+            const SingleActivator(LogicalKeyboardKey.arrowRight): () =>
+                _onArrow(cubit, state, 1),
           },
           child: Focus(
             focusNode: _pageFocus,
@@ -451,8 +456,6 @@ class _ForgePageState extends State<ForgePage> {
                                     onClose: cubit.closeCard,
                                     onSelect: cubit.selectVariant,
                                     onRetry: cubit.retryPrintings,
-                                    onApplyCount: cubit.setApplyCount,
-                                    onRegroup: cubit.regroupOpen,
                                     onImportDesign: cubit.pickDesignImage,
                                     onSelectDesign: cubit.selectDesign,
                                     onRevert: cubit.revertToScryfall,
@@ -460,6 +463,18 @@ class _ForgePageState extends State<ForgePage> {
                                     onLanguage: cubit.setGroupLanguage,
                                     onRetryLanguages: cubit.retryLanguages,
                                     onZoomPrinting: cubit.openZoomPrinting,
+                                    onStepCopy: cubit.stepCopy,
+                                    onApplyAll: cubit.applyToAllCopies,
+                                    onApplyVariantToAll:
+                                        cubit.applyVariantToAll,
+                                    collapsed: state.collapsed,
+                                    onToggleCategory: cubit.toggleCategory,
+                                    onApplyArt: cubit.applyArtToCopy,
+                                    onApplyDesignToAll: cubit.applyDesignToAll,
+                                    onFullArtFilter: cubit.setFullArtFilter,
+                                    onSetFilter: cubit.setSetFilter,
+                                    onArtistFilter: cubit.setArtistFilter,
+                                    onClearFilters: cubit.clearFilters,
                                   ),
                                 ),
                               // FT-077 : message d'erreur de Mes designs.
@@ -472,6 +487,7 @@ class _ForgePageState extends State<ForgePage> {
                                       ? _previewFooter +
                                             PrintingsPanel.heightOf(
                                               state.preview!,
+                                              MediaQuery.sizeOf(context),
                                             ) +
                                             16
                                       : 96,
@@ -492,6 +508,7 @@ class _ForgePageState extends State<ForgePage> {
                                       ? _previewFooter +
                                             PrintingsPanel.heightOf(
                                               state.preview!,
+                                              MediaQuery.sizeOf(context),
                                             ) +
                                             16
                                       : 96,
@@ -618,6 +635,26 @@ class _ForgePageState extends State<ForgePage> {
     );
   }
 
+  /// FT-122 : exemplaire précédent / suivant, sauf vue grande carte
+  /// ouverte ou champ de saisie en focus.
+  void _onArrow(ForgeCubit cubit, ForgeState state, int delta) {
+    final preview = state.preview;
+    if (state.phase != ForgePhase.preview ||
+        preview == null ||
+        preview.zoom != null ||
+        preview.crop != null ||
+        preview.openCopyRef == null) {
+      return;
+    }
+    final focus = FocusManager.instance.primaryFocus?.context;
+    if (focus != null &&
+        (focus.widget is EditableText ||
+            focus.findAncestorWidgetOfExactType<EditableText>() != null)) {
+      return;
+    }
+    cubit.stepCopy(delta);
+  }
+
   void _onEscape(ForgeCubit cubit, ForgeState state) {
     if (state.preview?.zoom != null) {
       cubit.closeZoom();
@@ -650,10 +687,17 @@ class _ForgePageState extends State<ForgePage> {
             frameBadges: state.settings.illustrationUpscale < 100,
             onDropImage: cubit.dropDesignOn,
             zoom: _tileHooks(cubit, preview),
+            onOpenCopy: cubit.openCopy,
+            onFlipCopy: cubit.toggleCopyFace,
+            onDropCopy: cubit.dropDesignOnCopy,
+            revealLimit: () =>
+                MediaQuery.sizeOf(context).height -
+                PreviewView.footerHeight -
+                PrintingsPanel.heightOf(preview, MediaQuery.sizeOf(context)),
           ),
           // FT-079 : cartes restées en anglais (« Voir »).
           if (preview.fallbacksOpen && preview.fallbackCount > 0)
-            FallbacksList(preview: preview, onOpen: cubit.openCard),
+            FallbacksList(preview: preview, onOpen: cubit.openFirstCopy),
           if (preview.tokens.isNotEmpty || preview.tokensLoading)
             TokenSection(
               preview: preview,
@@ -664,8 +708,22 @@ class _ForgePageState extends State<ForgePage> {
               onToggleToken: cubit.toggleToken,
               onPairQty: cubit.setPairQty,
               onBackAction: cubit.openBackPicker,
-              onOpen: cubit.openCard,
+              // FT-125 : une tuile s'ouvre sur le premier exemplaire de son
+              // art ; en simple face, un éventail par jeton.
+              onOpen: cubit.openFirstCopy,
               onDropImage: cubit.dropDesignOn,
+              onOpenCopy: cubit.openCopy,
+              onToggleGroup: cubit.setTokenGroupEnabled,
+              onStepGroup: cubit.stepTokenGroup,
+              onDropCopy: cubit.dropDesignOnCopy,
+            ),
+          // FT-122 : la dernière rangée peut remonter au-dessus du panneau.
+          if (preview.open != null)
+            SizedBox(
+              height: PrintingsPanel.heightOf(
+                preview,
+                MediaQuery.sizeOf(context),
+              ),
             ),
         ],
       ),
@@ -809,7 +867,7 @@ class _ForgePageState extends State<ForgePage> {
           name: missing.missingDesign!,
           code: missing.code,
           onImport: () async {
-            await cubit.openCard(missing.key);
+            await cubit.openFirstCopy(missing.key);
             await cubit.pickDesignImage();
           },
           onKeep: () => cubit.keepPrinting(missing.key),

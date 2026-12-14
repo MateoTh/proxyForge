@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import '../../domain/art_filters.dart';
+import '../../domain/copy_slots.dart';
 import '../../domain/crop_frame.dart';
 import '../../domain/design_library.dart';
 import '../../domain/language_binding.dart';
@@ -20,7 +22,6 @@ import '../../domain/models/related_part.dart';
 import '../../domain/ports/pickers.dart' show deckArchiveExtension;
 import '../../domain/ports/scan_source.dart';
 import '../../domain/print_languages.dart';
-import '../../domain/printing_strip.dart';
 import '../../domain/printing_catalog.dart';
 import '../../domain/token_pairer.dart';
 import '../../domain/models/engine_status.dart';
@@ -895,6 +896,64 @@ class PreviewToken extends Equatable {
   List<Object?> get props => [card, kind, enabled, creators];
 }
 
+/// Un exemplaire d'une carte (FT-122) : la carte ([PreviewCard.groupId])
+/// et sa place dans l'éventail, à partir de 0.
+class CopyRef extends Equatable {
+  const CopyRef(this.groupId, this.index);
+
+  final String groupId;
+  final int index;
+
+  @override
+  List<Object?> get props => [groupId, index];
+}
+
+/// Art d'un exemplaire (FT-122) : la signature d'un groupe, stable quand
+/// l'Aperçu est reconstruit — impression et langue choisie, ou design.
+class CopyArt extends Equatable {
+  const CopyArt({this.print, this.lang, this.design, this.missing});
+
+  /// Impression `set-numéro` (sans langue) ; `null` pour un design.
+  final CardKey? print;
+
+  /// Langue choisie à la main (`[xx]`) ; `null` : la préférence.
+  final CardLanguage? lang;
+
+  /// Id du design perso porté.
+  final String? design;
+
+  /// Nom d'un design manquant (`[perso: nom]` sans image).
+  final String? missing;
+
+  /// L'art du groupe [card].
+  factory CopyArt.of(PreviewCard card) {
+    if (card.design case final d?) return CopyArt(design: d.id);
+    if (card.missingDesign case final name?) {
+      return CopyArt(print: card.printKey, missing: name);
+    }
+    return CopyArt(print: card.printKey, lang: card.explicitLang);
+  }
+
+  /// Libellé de test et de débogage : `OTJ 272`, `OTJ 272 [fr]`,
+  /// `perso:<id>`, `manquant:<nom>`.
+  String get label {
+    if (design case final id?) return 'perso:$id';
+    if (missing case final name?) return 'manquant:$name';
+    final value = print?.value ?? '';
+    final dash = value.indexOf('-');
+    final code = dash < 0
+        ? value.toUpperCase()
+        : '${value.substring(0, dash).toUpperCase()} ${value.substring(dash + 1)}';
+    return lang == null ? code : '$code [${lang!.code}]';
+  }
+
+  @override
+  List<Object?> get props => [print, lang, design, missing];
+}
+
+/// Catégories repliables du panneau du bas (FT-123).
+enum ArtCategory { designs, applied, printings }
+
 /// Mode de la vue grande carte (FT-084) : les tuiles de la grille, ou les
 /// impressions de la bande.
 enum ZoomMode { cards, printings }
@@ -943,7 +1002,6 @@ class PreviewState extends Equatable {
     this.catalogs = const {},
     this.printings = PrintingsLoad.idle,
     this.printColors = false,
-    this.applyCount,
     this.originals = const {},
     this.undo,
     this.designs = const DesignLibrary([]),
@@ -960,6 +1018,10 @@ class PreviewState extends Equatable {
     this.scans = const {},
     this.flipped = const {},
     this.zoom,
+    this.copySlots = const {},
+    this.openCopy,
+    this.flippedCopies = const {},
+    this.filters = ArtFilters.none,
   });
 
   final RunSummary summary;
@@ -999,9 +1061,6 @@ class PreviewState extends Equatable {
 
   /// Vignettes en couleurs d'impression (FT-060) ; désactivé par défaut.
   final bool printColors;
-
-  /// Compteur « Appliquer à [n] sur N » du panneau (FT-065) ; `null` : N.
-  final int? applyCount;
 
   /// Composition `{impression → qté}` de chaque carte au chargement
   /// (FT-065), par [PreviewCard.groupId] : une carte est modifiée quand la
@@ -1067,6 +1126,81 @@ class PreviewState extends Equatable {
   /// Vue grande carte ouverte (FT-084) ; `null` : fermée.
   final ZoomSession? zoom;
 
+  /// Places des exemplaires (FT-122), par [PreviewCard.groupId] : l'art de
+  /// chaque exemplaire dans l'ordre de l'éventail. Lues par [slotsOf], qui
+  /// les réconcilie avec les groupes.
+  final Map<String, List<CopyArt>> copySlots;
+
+  /// Exemplaire ouvert (FT-122) ; `null` : aucun, ou une carte ouverte en
+  /// entier (jeton, mobile).
+  final CopyRef? openCopy;
+
+  /// Exemplaires retournés sur leur verso (FT-122).
+  final Set<CopyRef> flippedCopies;
+
+  /// FT-124 : filtres de « Impressions » ; gardés pour les exemplaires de la
+  /// carte ouverte, remis à zéro pour une autre carte.
+  final ArtFilters filters;
+
+  /// FT-124 : les impressions affichées (filtrées) de la carte ouverte.
+  List<ArtworkVariant>? get shownPrintings {
+    final variants = openVariants;
+    if (variants == null || openCard == null) return variants;
+    // FT-125 : un jeton est filtré comme une carte.
+    return filters.apply(variants);
+  }
+
+  /// Arts des exemplaires de [groupId] dans l'ordre de l'éventail ; vide
+  /// pour une carte à 1 exemplaire (FT-122 ; FT-125 : jetons compris).
+  List<CopyArt> slotsOf(String groupId) {
+    final groups = groupOf(groupId);
+    if (groups.isEmpty) return const [];
+    final lines = copyArts(groups);
+    if (lines.fold(0, (sum, l) => sum + l.qty) < 2) return const [];
+    return CopySlots.reconcile(copySlots[groupId] ?? const [], lines);
+  }
+
+  /// Les arts des groupes [groups] et leur nombre d'exemplaires, dans
+  /// l'ordre des groupes (deux groupes du même art s'additionnent).
+  static List<CopyCount<CopyArt>> copyArts(List<PreviewCard> groups) {
+    final counts = <CopyArt, int>{};
+    for (final g in groups) {
+      final art = CopyArt.of(g);
+      counts[art] = (counts[art] ?? 0) + g.qty;
+    }
+    return [for (final e in counts.entries) CopyCount(e.key, e.value)];
+  }
+
+  /// Le groupe de [groupId] qui porte [art].
+  PreviewCard? groupForArt(String groupId, CopyArt art) {
+    for (final g in groupOf(groupId)) {
+      if (CopyArt.of(g) == art) return g;
+    }
+    return null;
+  }
+
+  /// Nombre d'exemplaires de la carte [groupId].
+  int copyTotal(String groupId) =>
+      groupOf(groupId).fold(0, (sum, g) => sum + g.qty);
+
+  /// Tous les exemplaires de [groupId] portent le même art.
+  bool allCopiesSame(String groupId) => copyArts(groupOf(groupId)).length <= 1;
+
+  bool isCopyFlipped(CopyRef ref) => flippedCopies.contains(ref);
+
+  /// Exemplaire ouvert, si le panneau est ouvert sur l'un d'eux.
+  CopyRef? get openCopyRef => open == null ? null : openCopy;
+
+  /// FT-123 : « Déjà appliqués » — les arts des autres exemplaires de la
+  /// carte ouverte, différents de celui de l'exemplaire ouvert, avec leur
+  /// nombre, dans l'ordre des places.
+  List<CopyCount<CopyArt>> get appliedArts {
+    final ref = openCopyRef;
+    final card = openCard;
+    if (ref == null || card == null) return const [];
+    return CopySlots.others(slotsOf(card.groupId), ref.index);
+  }
+
   /// Tuiles agrandissables, dans l'ordre de la grille : une vignette et pas
   /// de design manquant (FT-084, ← →).
   List<CardKey> get zoomStops => [
@@ -1087,17 +1221,9 @@ class PreviewState extends Equatable {
     final card = openCard;
     final variants = openVariants;
     if (card == null || variants == null) return const [];
-    final groups = groupOf(card.groupId);
-    final splittable =
-        !_isToken(card) && groups.fold(0, (n, g) => n + g.qty) > 1;
-    return PrintingStrip.stops(
-      variants,
-      current: card.variantKey,
-      carried: {
-        if (splittable)
-          for (final g in groups) g.variantKey,
-      },
-    );
+    // FT-123 : l'ordre du catalogue (« Impressions ») ; FT-124 : filtré ;
+    // FT-125 : un jeton aussi.
+    return filters.apply(variants);
   }
 
   /// Variante montrée par la vue en mode impressions.
@@ -1205,17 +1331,18 @@ class PreviewState extends Equatable {
     for (final t in tokens) t.card,
   ].where((c) => c.design?.id == design.id).fold(0, (sum, c) => sum + c.qty);
 
-  /// Exemplaires visés par le prochain choix d'impression : borné à la
-  /// quantité du groupe ouvert.
-  int get applyTo {
-    final total = openCard?.qty ?? 1;
-    return (applyCount ?? total).clamp(1, total);
-  }
+  /// Exemplaires visés par le prochain choix d'impression : FT-122, un
+  /// exemplaire ouvert ne change que lui ; une carte ouverte en entier (un
+  /// seul exemplaire), tout son groupe. FT-126 : plus de compteur.
+  int get applyTo => openCopyRef != null ? 1 : (openCard?.qty ?? 1);
 
-  /// Groupes de la carte [groupId], dans l'ordre de la grille.
+  /// Groupes de la carte [groupId], dans l'ordre de la grille ; FT-125 : ou
+  /// les arts du jeton [groupId], dans l'ordre de la section.
   List<PreviewCard> groupOf(String groupId) => [
     for (final c in cards)
       if (c.groupId == groupId) c,
+    for (final t in tokens)
+      if (t.card.groupId == groupId) t.card,
   ];
 
   bool isSplit(String groupId) => groupOf(groupId).length > 1;
@@ -1225,14 +1352,19 @@ class PreviewState extends Equatable {
     var count = 0;
     for (final c in cards) {
       if (!seen.add(c.groupId)) continue;
-      final original = originals[c.groupId];
-      final groups = groupOf(c.groupId);
-      final changed = original == null
-          ? groups.any((g) => g.modified)
-          : !_sameComposition(original, groups);
-      if (changed) count++;
+      if (cardModified(c.groupId)) count++;
     }
     return count + tokens.where((t) => t.card.modified).length;
+  }
+
+  /// La carte [groupId] diffère de la decklist d'origine (FT-065 ; FT-122 :
+  /// point « modifiée » de l'éventail).
+  bool cardModified(String groupId) {
+    final original = originals[groupId];
+    final groups = groupOf(groupId);
+    return original == null
+        ? groups.any((g) => g.modified)
+        : !_sameComposition(original, groups);
   }
 
   static bool _sameComposition(
@@ -1366,7 +1498,6 @@ class PreviewState extends Equatable {
     Map<String, List<Printing>>? catalogs,
     PrintingsLoad? printings,
     bool? printColors,
-    Object? applyCount = _unset,
     Map<String, Map<CardKey, int>>? originals,
     Object? undo = _unset,
     DesignLibrary? designs,
@@ -1383,6 +1514,10 @@ class PreviewState extends Equatable {
     Map<String, Scan>? scans,
     Set<CardKey>? flipped,
     Object? zoom = _unset,
+    Map<String, List<CopyArt>>? copySlots,
+    Object? openCopy = _unset,
+    Set<CopyRef>? flippedCopies,
+    ArtFilters? filters,
   }) {
     return PreviewState(
       summary: summary ?? this.summary,
@@ -1402,7 +1537,6 @@ class PreviewState extends Equatable {
       catalogs: catalogs ?? this.catalogs,
       printings: printings ?? this.printings,
       printColors: printColors ?? this.printColors,
-      applyCount: applyCount == _unset ? this.applyCount : applyCount as int?,
       originals: originals ?? this.originals,
       undo: undo == _unset ? this.undo : undo as PreviewUndo?,
       designs: designs ?? this.designs,
@@ -1421,6 +1555,12 @@ class PreviewState extends Equatable {
       scans: scans ?? this.scans,
       flipped: flipped ?? this.flipped,
       zoom: identical(zoom, _unset) ? this.zoom : zoom as ZoomSession?,
+      copySlots: copySlots ?? this.copySlots,
+      openCopy: identical(openCopy, _unset)
+          ? this.openCopy
+          : openCopy as CopyRef?,
+      flippedCopies: flippedCopies ?? this.flippedCopies,
+      filters: filters ?? this.filters,
     );
   }
 
@@ -1441,7 +1581,6 @@ class PreviewState extends Equatable {
     catalogs,
     printings,
     printColors,
-    applyCount,
     originals,
     undo,
     designs,
@@ -1458,6 +1597,10 @@ class PreviewState extends Equatable {
     scans,
     flipped,
     zoom,
+    copySlots,
+    openCopy,
+    flippedCopies,
+    filters,
   ];
 }
 
@@ -1480,10 +1623,12 @@ class LanguageProgress extends Equatable {
 
 enum PreviewUndoKind {
   merged,
-  regrouped,
   designImported,
   designApplied,
   languageApplied,
+
+  /// FT-122 : « Appliquer aux N exemplaires » ou « Aux N ».
+  appliedToAll,
 }
 
 /// Fusion ou regroupement annulable (FT-065) : de quoi écrire le message
@@ -1663,7 +1808,12 @@ class ForgeState extends Equatable {
     this.importNotice,
     this.deckExport,
     this.deckTransfer = false,
+    this.collapsed = const {},
   });
+
+  /// FT-123 : catégories repliées du panneau ; retenues jusqu'à la
+  /// fermeture de l'app, jamais enregistrées.
+  final Set<ArtCategory> collapsed;
 
   /// FT-121 : export et import d'un deck `.zip` disponibles (desktop, web) ;
   /// sans eux (mobile), « Copier la decklist » reste un bouton.
@@ -1739,8 +1889,10 @@ class ForgeState extends Equatable {
     Object? deckImport = _unset,
     Object? importNotice = _unset,
     Object? deckExport = _unset,
+    Set<ArtCategory>? collapsed,
   }) {
     return ForgeState(
+      collapsed: collapsed ?? this.collapsed,
       deckImport: deckImport == _unset
           ? this.deckImport
           : deckImport as DeckImportStatus?,
@@ -1798,5 +1950,6 @@ class ForgeState extends Equatable {
     importNotice,
     deckExport,
     deckTransfer,
+    collapsed,
   ];
 }

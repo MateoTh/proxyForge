@@ -253,10 +253,13 @@ void main() {
   });
 
   group('FT-103 AC-2 — MB11 tuile', () {
-    testWidgets('Touch stepper, checkbox and image', (tester) async {
+    // FT-126 (pivot annoncé) : Treasure ×3 est un éventail en simple face,
+    // avec une case et un compteur tactiles pour tous ses exemplaires.
+    testWidgets('Touch stepper, checkbox and slices of a fan', (tester) async {
       final cubit = await _pump(tester, _previewState);
-      when(() => cubit.openCard(any())).thenAnswer((_) async {});
-      final tile = _tile(_treasureKey);
+      when(() => cubit.openCopy(any(), any())).thenAnswer((_) async {});
+      final id = 'o-${_treasureKey.value}';
+      final tile = ForgeKeys.tokenFanTile(id);
       await _scrollTo(tester, find.byKey(ForgeKeys.tokenStepper(tile)));
       expect(
         tester.getSize(find.byKey(ForgeKeys.tokenStepper(tile))).height,
@@ -266,19 +269,17 @@ void main() {
         tester.getSize(find.byKey(ForgeKeys.tokenCheckbox(tile))).height,
         greaterThanOrEqualTo(44),
       );
-      expect(find.byKey(ForgeKeys.tokenQty(tile)), findsOneWidget);
+      expect(find.byKey(ForgeKeys.copyFan(id)), findsOneWidget);
 
       await tester.tap(find.byKey(ForgeKeys.tokenPlus(tile)));
-      final qty = verify(() => cubit.setPairQty(any(), captureAny()))
-        ..called(1);
-      expect(qty.captured.single, 4);
+      verify(() => cubit.stepTokenGroup(id, 1)).called(1);
 
       await _scrollTo(tester, find.byKey(ForgeKeys.tokenCheckbox(tile)));
       await tester.tap(find.byKey(ForgeKeys.tokenCheckbox(tile)));
-      verify(() => cubit.toggleTile(any())).called(1);
+      verify(() => cubit.setTokenGroupEnabled(id, false)).called(1);
 
-      await tester.tap(find.byKey(ForgeKeys.tokenImage(tile)));
-      verify(() => cubit.openCard(_treasureKey)).called(1);
+      await tester.tap(find.byKey(ForgeKeys.copyTile(id, 2)));
+      verify(() => cubit.openCopy(id, 2)).called(1);
     });
 
     testWidgets('An unchecked token toggles back on', (tester) async {

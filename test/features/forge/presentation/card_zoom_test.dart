@@ -651,9 +651,11 @@ void main() {
 
     testWidgets('the tile shows the face kept in the state', (tester) async {
       final asked = <Uri>[];
+      // FT-122 : tuile simple ; le verso d'un exemplaire d'éventail :
+      // copies_view_test.
       await _pump(
         tester,
-        _state(flipped: {_tolvada.key}),
+        _state(cards: [_kambal, _tolvada.withQty(1)], flipped: {_tolvada.key}),
         images: (url) {
           asked.add(url);
           return fakeThumbnail(url);
@@ -664,7 +666,10 @@ void main() {
     });
 
     testWidgets('the ⧉ badge asks the Cubit to flip', (tester) async {
-      final cubit = await _pump(tester, _state());
+      final cubit = await _pump(
+        tester,
+        _state(cards: [_kambal, _tolvada.withQty(1)]),
+      );
       await tester.tap(find.byKey(ForgeKeys.cardFlip(_tolvada.key)));
       await tester.pump();
       verify(() => cubit.toggleFace(_tolvada.key)).called(1);
@@ -674,6 +679,14 @@ void main() {
   group('FT-084 AC-7 — depuis la bande des impressions', () {
     ForgeState strip({ZoomSession? zoom}) =>
         _state(cards: [_kambal, _swords], open: _swords.key, zoom: zoom);
+
+    /// FT-123 (pivot annoncé) : les arrêts suivent l'ordre du catalogue,
+    /// la courante n'est plus mise en tête.
+    String counterOf(String key) {
+      final stops = strip().preview!.zoomPrintings;
+      final i = stops.indexWhere((v) => v.key.value == key);
+      return 'impression ${i + 1} / ${stops.length}';
+    }
 
     Finder vignette(String key) => find.byKey(ValueKey('printing-$key'));
 
@@ -703,10 +716,8 @@ void main() {
           ),
         ),
       );
-      // Ordre de la bande : la courante, puis le catalogue retourné
-      // (PrintingCatalog.build) → who-212, cmr-41, sta-10.
       // FT-098 (A3) : compteur en minuscules, plus de pastille.
-      expect(_inView(find.text('impression 3 / 3')), findsOneWidget);
+      expect(_inView(find.text(counterOf('sta-10'))), findsOneWidget);
       expect(_inView(find.text('Non appliquée')), findsNothing);
       expect(_inView(find.text("changer d'impression")), findsOneWidget);
       expect(_inView(find.text('fermer, sans rien appliquer')), findsOneWidget);
@@ -748,7 +759,7 @@ void main() {
           ),
         ),
       );
-      expect(_inView(find.text('impression 1 / 3')), findsOneWidget);
+      expect(_inView(find.text(counterOf('who-212'))), findsOneWidget);
       expect(_inView(find.text('Sélectionnée')), findsOneWidget);
       expect(find.byKey(ForgeKeys.zoomUse), findsNothing);
     });

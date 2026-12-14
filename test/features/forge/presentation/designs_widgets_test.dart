@@ -45,22 +45,23 @@ Design _design(String id, String name, {int day = 1}) => Design(
 final _alter = _design('a1', 'Bolt alter', day: 1);
 final _foil = _design('a2', 'Bolt foil-look', day: 2);
 
-PreviewCard _bolt({Design? design, String? missing}) => PreviewCard(
-  key: design == null ? _m11 : CardKey('perso-${design.id}'),
-  originalKey: _m11,
-  decklistKey: _m11,
-  name: 'Lightning Bolt',
-  set: 'm11',
-  number: '149',
-  qty: 4,
-  dfc: false,
-  thumbnailUrl: design == null
-      ? Uri.parse('https://c/normal/m11-149.jpg')
-      : Uri.file(design.frontPath),
-  identity: 'OB',
-  design: design,
-  missingDesign: missing,
-);
+PreviewCard _bolt({Design? design, String? missing, int qty = 4}) =>
+    PreviewCard(
+      key: design == null ? _m11 : CardKey('perso-${design.id}'),
+      originalKey: _m11,
+      decklistKey: _m11,
+      name: 'Lightning Bolt',
+      set: 'm11',
+      number: '149',
+      qty: qty,
+      dfc: false,
+      thumbnailUrl: design == null
+          ? Uri.parse('https://c/normal/m11-149.jpg')
+          : Uri.file(design.frontPath),
+      identity: 'OB',
+      design: design,
+      missingDesign: missing,
+    );
 
 Printing _printing(String set, String number) => Printing(
   set: set,
@@ -143,9 +144,9 @@ void main() {
   setUp(TestWidgetsFlutterBinding.ensureInitialized);
 
   group('FT-077 AC-9 — bande des impressions', () {
-    testWidgets('Importer, designs of the card, separator, then Scryfall', (
-      tester,
-    ) async {
+    // FT-123 (pivot annoncé) : « Designs perso » est une catégorie, sans
+    // séparateur ni infobulle du compteur.
+    testWidgets('Importer, designs of the card, then Scryfall', (tester) async {
       final cubit = await _pump(
         tester,
         _state(open: _m11, library: [_alter, _foil]),
@@ -159,16 +160,14 @@ void main() {
       final import = _x(tester, find.byKey(ForgeKeys.importDesign));
       final foil = _x(tester, find.byKey(ForgeKeys.designTile('a2')));
       final alter = _x(tester, find.byKey(ForgeKeys.designTile('a1')));
-      final sep = _x(tester, find.byKey(ForgeKeys.designsSeparator));
+      expect(find.byKey(ForgeKeys.designsSeparator), findsNothing);
       final m11 = _x(tester, find.text('M11 149').last);
-      expect([
-        import < foil,
-        foil < alter,
-        alter < sep,
-        sep < m11,
-      ], everyElement(isTrue));
-      // n = N : copy FT-065.
-      expect(find.byTooltip('Appliquer à tous les exemplaires'), findsWidgets);
+      expect([import < foil, foil < alter, alter < m11], everyElement(isTrue));
+      expect(
+        find.byKey(ForgeKeys.category(ArtCategory.designs)),
+        findsOneWidget,
+      );
+      expect(find.byTooltip('Appliquer à tous les exemplaires'), findsNothing);
 
       await tester.tap(find.byKey(ForgeKeys.designTile('a1')));
       verify(() => cubit.selectDesign(_alter)).called(1);
@@ -198,7 +197,14 @@ void main() {
         ),
       );
       expect(find.text('Revenir à Scryfall'), findsOneWidget);
-      expect(find.text('Sélectionnée'), findsOneWidget);
+      // FT-123 : aussi dans « Cet exemplaire ».
+      expect(
+        find.descendant(
+          of: find.byKey(ForgeKeys.designTile('a1')),
+          matching: find.text('Sélectionnée'),
+        ),
+        findsOneWidget,
+      );
       await tester.tap(find.byKey(ForgeKeys.revertToScryfall));
       verify(() => cubit.revertToScryfall()).called(1);
     });
@@ -221,7 +227,12 @@ void main() {
     testWidgets('A card with saved designs shows the indicator', (
       tester,
     ) async {
-      await _pump(tester, _state(library: [_alter, _foil]));
+      // FT-122 : tuile simple (1 exemplaire) ; l'éventail porte le même
+      // indicateur (copies_view_test).
+      await _pump(
+        tester,
+        _state(cards: [_bolt(qty: 1)], library: [_alter, _foil]),
+      );
       final indicator = find.byKey(ForgeKeys.designCount(_m11));
       expect(indicator, findsOneWidget);
       expect(
@@ -242,7 +253,7 @@ void main() {
       await _pump(
         tester,
         _state(
-          cards: [_bolt(design: _alter)],
+          cards: [_bolt(design: _alter, qty: 1)],
           library: [_alter, _foil],
         ),
       );
@@ -258,7 +269,10 @@ void main() {
     testWidgets('A missing image is flagged on the tile and in the footer', (
       tester,
     ) async {
-      await _pump(tester, _state(cards: [_bolt(missing: 'Bolt alter')]));
+      await _pump(
+        tester,
+        _state(cards: [_bolt(missing: 'Bolt alter', qty: 1)]),
+      );
       // FT-099 (M5) : puce sur la tuile, barre au-dessus du pied, compte
       // dans le pied (desktop).
       expect(find.text('Image manquante'), findsOneWidget);
@@ -275,7 +289,7 @@ void main() {
     testWidgets('Dropping an image on a tile targets that card', (
       tester,
     ) async {
-      final cubit = await _pump(tester, _state());
+      final cubit = await _pump(tester, _state(cards: [_bolt(qty: 1)]));
       tester
           .widget<DropTarget>(find.byKey(ForgeKeys.cardDrop(_m11)))
           .onDragDone!(_drop('/u/bolt-alter.png'));

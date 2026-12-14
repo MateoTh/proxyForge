@@ -10,7 +10,8 @@ import '../../theme/forge_text.dart';
 import '../../widgets/card_tile.dart' show ThumbnailImage;
 import '../../widgets/skeleton.dart';
 import '../../theme/forge_icons.dart' show SpinningLoader;
-import '../../widgets/token_section.dart' show TokenTile;
+import '../../widgets/preview_grid.dart' show PreviewGrid;
+import '../../widgets/token_section.dart' show TokenFan, TokenTile;
 import '../mobile_formats.dart';
 import '../mobile_keys.dart';
 import 'mobile_tabs.dart';
@@ -31,7 +32,15 @@ class MobileTokenSection extends StatelessWidget {
     required this.onPairQty,
     required this.onBackAction,
     required this.onOpen,
+    this.onOpenCopy,
+    this.onToggleGroup,
+    this.onStepGroup,
   });
+
+  /// FT-126 : en simple face, un éventail par jeton (règles de FT-125).
+  final void Function(String groupId, int index)? onOpenCopy;
+  final void Function(String groupId, bool enabled)? onToggleGroup;
+  final void Function(String groupId, int delta)? onStepGroup;
 
   final PreviewState preview;
   final ThumbnailImage thumbnailImage;
@@ -169,7 +178,122 @@ class MobileTokenSection extends StatelessWidget {
     );
   }
 
+  /// FT-126 : simple face — un éventail par jeton dès 2 exemplaires, sur
+  /// sa rangée et étalé sur toute la largeur, avec une case et un compteur ;
+  /// une tuile pour un exemplaire ; les jetons décochés après.
+  Widget _fans() {
+    final ids = <String>[];
+    for (final t in preview.tokens) {
+      if (!ids.contains(t.card.groupId)) ids.add(t.card.groupId);
+    }
+    bool on(String id) =>
+        preview.tokens.any((t) => t.card.groupId == id && t.enabled);
+    final ordered = [...ids.where(on), ...ids.where((id) => !on(id))];
+    final open = preview.open;
+    final ref = preview.openCopyRef;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final tileWidth = (width - columnGap) / 2;
+        final tileHeight = tileWidth / CardFormatScope.of(context).aspectRatio;
+        final items = <Widget>[];
+        for (final id in ordered) {
+          final enabled = on(id);
+          final slots = preview.slotsOf(id);
+          if (slots.isEmpty) {
+            final t = preview.tokens.firstWhere((t) => t.card.groupId == id);
+            final pairing = TokenPairing(front: t.key, back: null, qty: 1);
+            items.add(
+              SizedBox(
+                width: tileWidth,
+                child: TokenTile(
+                  key: ValueKey(
+                    t.enabled
+                        ? 'mobile-token-${t.key.value}-null'
+                        : 'mobile-token-${t.key.value}-off',
+                  ),
+                  front: t.card,
+                  qty: t.card.qty,
+                  enabled: t.enabled,
+                  open: open == t.key,
+                  kind: t.kind,
+                  duplex: false,
+                  thumbnailImage: thumbnailImage,
+                  onToggle: t.enabled
+                      ? () => onToggleTile(pairing)
+                      : () => onToggleToken(t.key),
+                  onQty: t.enabled
+                      ? (qty) => onPairQty(
+                          TokenPairing(
+                            front: t.key,
+                            back: null,
+                            qty: t.card.qty,
+                          ),
+                          qty,
+                        )
+                      : null,
+                  onOpen: onOpen,
+                  touch: true,
+                ),
+              ),
+            );
+            continue;
+          }
+          final copies = [for (final a in slots) preview.groupForArt(id, a)!];
+          final n = copies.length;
+          final step = ((width - tileWidth) / (n - 1)).clamp(
+            2.0,
+            tileWidth + columnGap,
+          );
+          final undo = preview.undo;
+          items.add(
+            SizedBox(
+              width: width,
+              child: TokenFan(
+                touch: true,
+                groupId: id,
+                name: copies.first.name,
+                copies: copies,
+                width: tileWidth + step * (n - 1),
+                tileWidth: tileWidth,
+                tileHeight: tileHeight,
+                step: step,
+                legend: PreviewGrid.legendOf(preview, id),
+                enabled: enabled,
+                openIndex: ref?.groupId == id ? ref!.index : null,
+                modified: preview.cardModified(id),
+                flashToken:
+                    undo != null &&
+                        undo.kind == PreviewUndoKind.appliedToAll &&
+                        ref?.groupId == id
+                    ? undo
+                    : null,
+                thumbnailImage: thumbnailImage,
+                onOpen: onOpenCopy == null ? null : (i) => onOpenCopy!(id, i),
+                onToggle: () => onToggleGroup?.call(id, !enabled),
+                onStep: enabled && onStepGroup != null
+                    ? (delta) => onStepGroup!(id, delta)
+                    : null,
+                onDrop: null,
+              ),
+            ),
+          );
+        }
+        if (preview.tokensLoading) {
+          final skeleton = SizedBox(
+            width: tileWidth,
+            height: tileHeight + TokenTile.touchCaptionHeight(withLink: false),
+            child: const SkeletonTile.grid(),
+          );
+          items.addAll([skeleton, skeleton]);
+        }
+        return Wrap(spacing: columnGap, runSpacing: rowGap, children: items);
+      },
+    );
+  }
+
   Widget _grid() {
+    if (!preview.tokenDuplex && onOpenCopy != null) return _fans();
     final open = preview.open;
     final tiles = <Widget>[
       for (final pairing in preview.tokenPairings)

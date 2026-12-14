@@ -29,7 +29,12 @@ class Printing extends Equatable {
     this.lowRes = false,
     this.faces = const [],
     this.details = const CardDetails(),
+    this.fullArt = false,
   });
+
+  /// FT-124 : `full_art` de Scryfall (illustration agrandie) ; faux pour les
+  /// autres sources.
+  final bool fullArt;
 
   final String set;
   final String setName;
@@ -103,6 +108,7 @@ class Printing extends Equatable {
     illustration: illustration,
     faces: faces,
     details: details,
+    fullArt: fullArt,
   );
 
   @override
@@ -127,6 +133,7 @@ class Printing extends Equatable {
     lowRes,
     faces,
     details,
+    fullArt,
   ];
 }
 

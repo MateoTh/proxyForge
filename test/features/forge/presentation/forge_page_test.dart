@@ -23,6 +23,7 @@ import 'package:proxyforge/features/forge/presentation/widgets/token_section.dar
 import 'package:proxyforge/features/forge/presentation/widgets/back_picker_panel.dart';
 import 'package:proxyforge/features/forge/domain/pipeline/forge_event.dart'
     show NotFoundCard, UpscaleSkipReason;
+import 'package:proxyforge/features/forge/presentation/widgets/card_fan.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/card_tile.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/skeleton.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/warnings_bar.dart';
@@ -1249,6 +1250,8 @@ void main() {
         'deck-test.txt',
         '— 68 lignes, 71 cartes',
         'Lightning Bolt',
+        // FT-122, FT-125 (retour d'essai) : la légende de l'éventail, code
+        // seul (le badge ×4 dit le nombre).
         'CMM 641',
         '×4',
         'Delver of Secrets // Insectile Aberration',
@@ -1263,7 +1266,10 @@ void main() {
       }
       expect(find.byType(DfcBadge), findsOneWidget);
       expect(find.byType(ModifiedDot), findsOneWidget);
-      expect(find.byType(CardTile), findsNWidgets(3));
+      // FT-122 : Lightning Bolt ×4 est un éventail, les deux autres des
+      // tuiles simples.
+      expect(find.byType(CardTile), findsNWidgets(2));
+      expect(find.byType(CardFan), findsOneWidget);
       expect(find.text('Réglages…'), findsNothing);
       expect(
         find.byTooltip("Pas d'autres impressions connues"),
@@ -1371,12 +1377,17 @@ void main() {
       // prompt de maquette disait 2024 — c'est la donnée qui fait foi.
       expect(find.text('2024'), findsNWidgets(2));
       expect(find.text('2026'), findsOneWidget);
-      expect(find.text('2020'), findsOneWidget);
-      expect(find.text('Sélectionnée'), findsOneWidget);
+      // FT-124 : à 960 × 718 (< 720 de haut), vignettes 100 × 140 : une
+      // impression de 2020 de plus entre dans la bande — CMR 136, l'impression
+      // de l'exemplaire, « Sélectionnée » comme la tuile « Cet exemplaire ».
+      expect(find.text('2020'), findsNWidgets(2));
+      expect(find.text('Sélectionnée'), findsNWidgets(2));
+      // FT-124 : à 960 × 718, la tuile d'impression CMR 136 entre aussi dans
+      // la bande (vignettes 100 × 140).
       expect(
         find.text('CMR 136'),
-        findsNWidgets(2),
-        reason: 'tuile de grille + tuile d\'impression',
+        findsNWidgets(3),
+        reason: 'grille + « Cet exemplaire » + tuile d\'impression',
       );
 
       await _pumpState(
@@ -1477,6 +1488,8 @@ void main() {
       );
       final cubit = await _pumpState(tester, state(p));
       when(() => cubit.openCard(any())).thenAnswer((_) async {});
+      // FT-125 : une tuile de jeton ouvre le premier exemplaire de son art.
+      when(() => cubit.openFirstCopy(any())).thenAnswer((_) async {});
       return cubit;
     }
 
@@ -1549,8 +1562,20 @@ void main() {
       expect(find.text('Changer le dos'), findsNothing);
       expect(find.text('Ajouter un dos'), findsNothing);
       expect(find.text('Déjà recto-verso'), findsNothing);
-      expect(find.byType(TokenTile), findsNWidgets(6));
+      // FT-125 (pivot annoncé) : Treasure ×3 et Soldier ×2 sont des
+      // éventails, avec une case et un compteur ; les autres jetons restent
+      // des tuiles.
+      expect(find.byType(TokenTile), findsNWidgets(4));
+      expect(
+        find.descendant(
+          of: find.byKey(ForgeKeys.tokenSection),
+          matching: find.byType(CardFan),
+        ),
+        findsNWidgets(2),
+      );
+      // Légende : le code seul (retour d'essai).
       expect(find.text('TAFR 15'), findsOneWidget);
+      expect(find.text('TMKC 3'), findsOneWidget);
       expect(find.text('3'), findsOneWidget, reason: 'Treasure ×3');
       expect(
         find
@@ -1590,7 +1615,8 @@ void main() {
       await tester.ensureVisible(find.byKey(ForgeKeys.tokenImage(tile)));
       await tester.pump();
       await tester.tap(find.byKey(ForgeKeys.tokenImage(tile)));
-      verify(() => cubit.openCard(t)).called(1);
+      // FT-125 : le premier exemplaire de l'art.
+      verify(() => cubit.openFirstCopy(t)).called(1);
 
       // Une tuile décochée : sa case rappelle toggleToken.
       final off = preview.copyWith(
@@ -1625,7 +1651,8 @@ void main() {
         );
         expect(firstName, findsOneWidget);
         await tester.tap(find.byKey(ForgeKeys.tokenImage(tile)));
-        verify(() => cubit.openCard(t)).called(1);
+        // FT-125 : le premier exemplaire de l'art.
+        verify(() => cubit.openFirstCopy(t)).called(1);
 
         await tester.ensureVisible(find.byKey(ForgeKeys.tokenFlip(tile)));
         await tester.pump();
@@ -1646,14 +1673,15 @@ void main() {
           reason: 'codes inchangés',
         );
         await tester.tap(find.byKey(ForgeKeys.tokenImage(tile)));
-        verify(() => cubit.openCard(const CardKey('tmkc-3'))).called(1);
+        verify(() => cubit.openFirstCopy(const CardKey('tmkc-3'))).called(1);
         await tester.tap(find.byKey(ForgeKeys.tokenBackAction(tile)));
         verify(() => cubit.openBackPicker(t)).called(1);
 
         await tester.tap(find.byKey(ForgeKeys.tokenFlip(tile)));
         await tester.pump();
         await tester.tap(find.byKey(ForgeKeys.tokenImage(tile)));
-        verify(() => cubit.openCard(t)).called(1);
+        // FT-125 : le premier exemplaire de l'art.
+        verify(() => cubit.openFirstCopy(t)).called(1);
 
         // Tuile seule : pas de retournement.
         final solo = ForgeKeys.tokenTile(const CardKey('tcmm-80'), null);
@@ -1697,7 +1725,8 @@ void main() {
       await tester.tapAt(Offset(minus.center.dx, minus.bottom - 1));
       verify(() => cubit.setPairQty(pair, 1)).called(1);
       await tester.tapAt(tester.getRect(image).center);
-      verify(() => cubit.openCard(t)).called(1);
+      // FT-125 : le premier exemplaire de l'art.
+      verify(() => cubit.openFirstCopy(t)).called(1);
     });
 
     testWidgets('AC-13 - Back picker panel (B)', (tester) async {
@@ -1978,106 +2007,42 @@ void main() {
       input: const FileDecklist(name: 'deck-test.txt', text: '…'),
       preview: p,
     );
-    PreviewState preview(List<PreviewCard> cards, {CardKey? open, int? n}) =>
+    PreviewState preview(List<PreviewCard> cards, {CardKey? open}) =>
         PreviewState(
           summary: const RunSummary(lineCount: 2, cardCount: 12),
           cards: cards,
           open: open,
-          applyCount: n,
           catalogs: catalog,
           printings: open == null ? PrintingsLoad.idle : PrintingsLoad.ready,
         );
 
-    testWidgets('AC-4 - A split card is one frame with one name', (
+    // FT-122 (pivot de FT-065 AC-4) : plus de cadre de carte répartie ;
+    // l'éventail est couvert par copies_view_test (AC-8).
+
+    // FT-125 (pivot annoncé) : le compteur « Appliquer à n sur N » quitte
+    // le panneau desktop, même pour une carte ouverte en entier.
+    testWidgets('AC-5 - No counter, no regroup on an unsplit card', (
       tester,
     ) async {
       await setWindow(tester);
-      final cubit = await _pumpState(tester, stateWith(preview(split)));
-      when(() => cubit.openCard(const CardKey('blb-262')))
-          .thenAnswer((_) async {});
-
-      expect(find.byKey(ForgeKeys.cardGroup('OP')), findsOneWidget);
-      expect(find.text('Plains'), findsOneWidget, reason: 'nom une fois');
-      // FT-098 (P2) : « qté × code » par groupe.
-      expect(find.text('11 = 5 + 6'), findsNothing);
-      expect(
-        find.textContaining(RegExp(r'^5 × \w+ \d+ · 6 × \w+ \d+$')),
-        findsOneWidget,
-      );
-      // FT-098 (P2) : les tuiles du groupe n'ont plus leur code.
-      expect(find.text('OTJ 272'), findsNothing);
-      expect(find.text('BLB 262'), findsNothing);
-      expect(find.text('×5'), findsOneWidget);
-      expect(find.text('×6'), findsOneWidget);
-      expect(find.text('Sol Ring'), findsOneWidget);
-      expect(find.byType(CardTile), findsNWidgets(3));
-      expect(find.text('1 carte modifiée'), findsOneWidget);
-
-      await tester.tap(find.byKey(const ValueKey('tile-blb-262')));
-      verify(() => cubit.openCard(const CardKey('blb-262'))).called(1);
-    });
-
-    testWidgets('AC-5 - Counter, tooltip, no regroup on an unsplit card', (
-      tester,
-    ) async {
-      await setWindow(tester);
-      final cubit = await _pumpState(
+      await _pumpState(
         tester,
         stateWith(
-          preview(
-            [plains('otj-272', 11), sol],
-            open: const CardKey('otj-272'),
-            n: 6,
-          ),
+          preview([plains('otj-272', 11), sol], open: const CardKey('otj-272')),
         ),
       );
-      expect(find.text('Appliquer à'), findsOneWidget);
-      expect(find.text('sur 11'), findsOneWidget);
+      expect(find.text('Appliquer à'), findsNothing);
+      expect(find.text('sur 11'), findsNothing);
       expect(find.text('Tout regrouper'), findsNothing);
       expect(find.textContaining('· groupe'), findsNothing);
-      expect(find.byTooltip('Appliquer à 6 exemplaires'), findsWidgets);
-
-      await tester.tap(find.byKey(ForgeKeys.applyPlus));
-      verify(() => cubit.setApplyCount(7)).called(1);
-      await tester.tap(find.byKey(ForgeKeys.applyMinus));
-      verify(() => cubit.setApplyCount(5)).called(1);
+      // FT-123 (pivot annoncé) : la bande d'une carte est en catégories,
+      // sans l'infobulle du compteur sur les vignettes.
+      expect(find.byTooltip('Appliquer à 6 exemplaires'), findsNothing);
     });
-
-    testWidgets('AC-5 - Split card: group header, carried printings first', (
-      tester,
-    ) async {
-      await setWindow(tester);
-      final cubit = await _pumpState(
-        tester,
-        stateWith(preview(split, open: const CardKey('blb-262'))),
-      );
-      expect(find.text('· groupe BLB 262'), findsOneWidget);
-      expect(find.text('sur 6'), findsOneWidget);
-      expect(
-        find.byTooltip('Remettre les 11 exemplaires sur BLB 262'),
-        findsOneWidget,
-      );
-      expect(find.byKey(ForgeKeys.printingsSeparator), findsOneWidget);
-
-      final order = [
-        for (final key in ['blb-262', 'otj-272', 'dsk-272', 'otj-277'])
-          tester.getTopLeft(find.byKey(ValueKey('printing-$key'))).dx,
-      ];
-      expect(order, List.of(order)..sort(), reason: 'ouvert, porté, autres');
-      final sep = tester.getTopLeft(find.byKey(ForgeKeys.printingsSeparator));
-      expect(sep.dx, greaterThan(order[1]));
-      expect(sep.dx, lessThan(order[2]));
-      expect(
-        find.descendant(
-          of: find.byKey(const ValueKey('printing-otj-272')),
-          matching: find.text('×5'),
-        ),
-        findsOneWidget,
-      );
-
-      await tester.tap(find.byKey(ForgeKeys.regroupButton));
-      verify(cubit.regroupOpen).called(1);
-    });
+    // FT-126 (pivot annoncé) : compteur « Appliquer à n sur N » et « Tout
+    // regrouper » retirés partout ; choix par exemplaire couvert par FT-122 à
+    // FT-126. Test retiré : « AC-5 - Split card: group header, no carried
+    // printings first ».
 
     // FT-098 (A2) : plus de « 1 exemplaire », ni de compteur.
     testWidgets('AC-5 - A single copy: no counter, no « 1 exemplaire »', (

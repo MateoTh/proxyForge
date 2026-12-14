@@ -296,50 +296,9 @@ void main() {
       },
       verify: (c) => expect(c.state.preview!.fallbacksOpen, isTrue),
     );
-
-    blocTest<ForgeCubit, ForgeState>(
-      'A split keeps the [fr] suffix of its line',
-      build: () => h.build(),
-      act: (c) async {
-        await opened(c, text: '11 Plains (OTJ) 272 [fr]');
-        when(() => h.printings.printings('OP', multilingual: false)).thenAnswer(
-          (_) async => [
-            for (final (s, n) in [('otj', '272'), ('blb', '262')])
-              Printing(
-                set: s,
-                setName: s.toUpperCase(),
-                number: n,
-                lang: 'en',
-                name: 'Plains',
-                printedName: null,
-                artist: 'A',
-                frameEffects: const [],
-                releasedAt: DateTime(2024),
-                paper: true,
-                digital: false,
-                thumbnailUrl: Uri.parse('https://c/normal/$s-$n.jpg'),
-                layout: 'normal',
-              ),
-          ],
-        );
-        await c.openCard(const CardKey('otj-272~fr'));
-        c.setApplyCount(5);
-        c.selectVariant(
-          c.state.preview!.openVariants!.singleWhere((v) => v.set == 'blb'),
-        );
-        await Future<void>.delayed(Duration.zero);
-      },
-      verify: (c) {
-        expect(
-          c.state.input.text,
-          '6 Plains (OTJ) 272 [fr]\n5 Plains (BLB) 262 [fr]',
-        );
-        expect(c.state.preview!.cards.map((x) => (x.key.value, x.qty)), [
-          ('otj-272~fr', 6),
-          ('blb-262~fr', 5),
-        ]);
-      },
-    );
+    // FT-126 (pivot annoncé) : compteur « Appliquer à n sur N » et « Tout
+    // regrouper » retirés partout ; choix par exemplaire couvert par FT-122 à
+    // FT-126. Test retiré : « A split keeps the [fr] suffix of its line ».
   });
 
   group('FT-079 AC-6 — copy', () {

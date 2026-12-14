@@ -27,7 +27,8 @@ class BackPickerPanel extends StatelessWidget {
     required this.onSelect,
   });
 
-  static const double height = PrintingsPanel.height;
+  // FT-123 : la hauteur d'avant, comme la bande d'un jeton (FT-125).
+  static const double height = PrintingsPanel.tokenHeight;
 
   final PreviewState preview;
   final CardKey front;
