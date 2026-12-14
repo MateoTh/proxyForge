@@ -19,7 +19,7 @@ const String forgeDisplayFamily = 'Big Shoulders Display';
 ThemeData forgeTheme(Brightness brightness, {GameId game = GameId.magic}) {
   final c = ForgeColors.forGame(brightness, game);
   const square = RoundedRectangleBorder();
-  final shadow = ForgeShadow.of(brightness);
+  final shadow = ForgeShadow.ofColors(c);
   final scheme = ColorScheme(
     brightness: brightness,
     primary: c.pr,

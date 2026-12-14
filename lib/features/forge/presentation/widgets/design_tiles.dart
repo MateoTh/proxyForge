@@ -298,7 +298,7 @@ class _DesignTileState extends State<DesignTile> {
         message: tip,
         decoration: BoxDecoration(
           color: c.tip,
-          boxShadow: ForgeShadow.of(Theme.of(context).brightness),
+          boxShadow: ForgeShadow.ofColors(ForgeColors.of(context)),
         ),
         textStyle: ForgeText.ui(12, color: c.tipFg),
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),

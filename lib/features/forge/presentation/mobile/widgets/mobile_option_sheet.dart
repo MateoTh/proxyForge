@@ -69,7 +69,7 @@ class _OptionSheet<T> extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: c.sf,
-        boxShadow: ForgeShadow.of(Theme.of(context).brightness),
+        boxShadow: ForgeShadow.ofColors(ForgeColors.of(context)),
       ),
       child: SafeArea(
         top: false,

@@ -84,7 +84,7 @@ class _UndoBannerState extends State<UndoBanner>
       padding: const EdgeInsets.only(left: 16, right: 8),
       decoration: BoxDecoration(
         color: c.tip,
-        boxShadow: ForgeShadow.of(Theme.of(context).brightness),
+        boxShadow: ForgeShadow.ofColors(ForgeColors.of(context)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

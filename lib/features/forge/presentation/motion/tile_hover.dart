@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme/forge_colors.dart';
 import '../theme/forge_motion.dart';
 import '../theme/forge_shadow.dart';
 import 'motion_value.dart';
@@ -31,7 +32,7 @@ class TileHover extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final reduced = ForgeMotion.reducedOf(context);
-    final shadow = ForgeShadow.hoverOf(Theme.of(context).brightness);
+    final shadow = ForgeShadow.hoverOfColors(ForgeColors.of(context));
     return MotionValue(
       value: pressed ? 1 : 0,
       duration: pressed ? ForgeMotion.pressIn : ForgeMotion.pressOut,

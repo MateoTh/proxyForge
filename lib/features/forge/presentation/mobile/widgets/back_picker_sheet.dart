@@ -40,7 +40,7 @@ class BackPickerSheet extends StatelessWidget {
       key: MobileKeys.backSheet,
       decoration: BoxDecoration(
         color: c.sf,
-        boxShadow: ForgeShadow.of(Theme.of(context).brightness),
+        boxShadow: ForgeShadow.ofColors(ForgeColors.of(context)),
       ),
       child: SafeArea(
         top: false,

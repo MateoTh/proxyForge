@@ -119,7 +119,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
         color: c.sf,
         border: Border(left: BorderSide(color: c.bd)),
         // FT-091 : panneau flottant, l'unique ombre Forge.
-        boxShadow: ForgeShadow.of(Theme.of(context).brightness),
+        boxShadow: ForgeShadow.ofColors(ForgeColors.of(context)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -274,7 +274,7 @@ class ExportDoneToast extends StatelessWidget {
     return DecoratedBox(
       key: ForgeKeys.exportDoneBar,
       decoration: BoxDecoration(
-        boxShadow: ForgeShadow.of(Theme.of(context).brightness),
+        boxShadow: ForgeShadow.ofColors(ForgeColors.of(context)),
       ),
       child: Material(
         color: c.fg1,

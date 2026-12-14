@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../features/forge/presentation/cubit/forge_cubit.dart';
 import '../features/forge/presentation/cubit/forge_state.dart';
 import '../features/forge/presentation/forge_page.dart';
+import '../features/forge/presentation/motion/theme_motion.dart';
 import '../features/forge/presentation/theme/forge_motion.dart';
 import '../features/forge/presentation/theme/forge_theme.dart';
 import '../features/forge/presentation/widgets/card_format_scope.dart';
@@ -61,22 +62,30 @@ class ProxyforgeApp extends StatelessWidget {
         theme: forgeTheme(Brightness.light, game: cubit.game.id),
         darkTheme: forgeTheme(Brightness.dark, game: cubit.game.id),
         themeMode: ThemeMode.system,
+        // FT-128 (R3, R1) : le fondu de thème (MA10, MA14) est ThemeFade,
+        // dans builder: — 250 ms au changement de jeu, 200 ms à celui de la
+        // luminosité, 100 ms en moins de mouvement, à durée réelle même
+        // sous disableAnimations ; celui de MaterialApp est coupé.
+        themeAnimationStyle: AnimationStyle.noAnimation,
         // EN-006 : le format de carte du jeu, pour toutes les routes
         // (dialogues compris).
         builder: (context, child) => _motion(
           context,
-          CardFormatScope(
-            format: cubit.game.format,
-            child: GameScope(
-              game: cubit.game.id,
-              games: cubit.games,
-              onSelect: cubit.selectGame,
-              parser: cubit.game.parser,
-              parsers: cubit.parsers,
-              languages: cubit.game.languages,
-              showIntro: !state.settings.gameIntroSeen,
-              onDismissIntro: cubit.dismissGameIntro,
-              child: child!,
+          ThemeFade(
+            game: cubit.game.id,
+            child: CardFormatScope(
+              format: cubit.game.format,
+              child: GameScope(
+                game: cubit.game.id,
+                games: cubit.games,
+                onSelect: cubit.selectGame,
+                parser: cubit.game.parser,
+                parsers: cubit.parsers,
+                languages: cubit.game.languages,
+                showIntro: !state.settings.gameIntroSeen,
+                onDismissIntro: cubit.dismissGameIntro,
+                child: child!,
+              ),
             ),
           ),
         ),

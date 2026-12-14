@@ -697,7 +697,7 @@ class _BoxState extends State<_Box> {
         DecoratedBox(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(ForgeRadius.card),
-            boxShadow: ForgeShadow.of(Theme.of(context).brightness),
+            boxShadow: ForgeShadow.ofColors(ForgeColors.of(context)),
           ),
           child: _CardImage(
             key: ForgeKeys.zoomImage,
@@ -797,7 +797,7 @@ class _ArrowState extends State<_Arrow> {
               decoration: BoxDecoration(
                 color: hot ? c.fg1 : c.sf,
                 border: Border.all(color: hot ? c.fg1 : c.bd),
-                boxShadow: ForgeShadow.of(Theme.of(context).brightness),
+                boxShadow: ForgeShadow.ofColors(ForgeColors.of(context)),
               ),
               child: Icon(
                 widget.icon,
@@ -1009,7 +1009,7 @@ class _Pill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
         color: c.tip,
-        boxShadow: ForgeShadow.of(Theme.of(context).brightness),
+        boxShadow: ForgeShadow.ofColors(ForgeColors.of(context)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

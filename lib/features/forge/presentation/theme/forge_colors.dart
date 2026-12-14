@@ -38,6 +38,9 @@ class ForgeColors extends ThemeExtension<ForgeColors> {
     required this.paper,
     required this.ink,
     required this.pln,
+    required this.strokes,
+    required this.shadow,
+    required this.hoverShadow,
   });
 
   /// L'orange des icônes (application, favicon, chargement web), qui ne
@@ -58,6 +61,7 @@ class ForgeColors extends ThemeExtension<ForgeColors> {
       pr: dark ? accent.dark : accent.light,
       prt: dark ? accent.dark : accent.lightText,
       prbg: dark ? accent.darkBackground : accent.lightBackground,
+      strokes: dark ? accent.dark : accent.lightText,
     );
   }
 
@@ -94,6 +98,9 @@ class ForgeColors extends ThemeExtension<ForgeColors> {
     paper: Color(0xFFF2EDE4),
     ink: Color(0xFF14110D),
     pln: Color(0x2414110D),
+    strokes: Color(0xFFA8480A),
+    shadow: Color.fromRGBO(20, 17, 13, .18),
+    hoverShadow: Color.fromRGBO(20, 17, 13, .18),
   );
 
   static const dark = ForgeColors(
@@ -124,6 +131,9 @@ class ForgeColors extends ThemeExtension<ForgeColors> {
     paper: Color(0xFFF2EDE4),
     ink: Color(0xFF14110D),
     pln: Color(0x2414110D),
+    strokes: Color(0xFFFF8C1A),
+    shadow: Color.fromRGBO(0, 0, 0, .45),
+    hoverShadow: Color.fromRGBO(0, 0, 0, .55),
   );
 
   final Color bg;
@@ -180,6 +190,17 @@ class ForgeColors extends ThemeExtension<ForgeColors> {
   /// Traits de la planche (pointillés, cellules).
   final Color pln;
 
+  /// FT-128 (Q5) : traits de l'accueil (`WebStrokes`) — `pr` en sombre,
+  /// `prt` en clair. Dans l'extension pour se fondre avec le thème (MA14) :
+  /// `Theme.of(context).brightness` bascule à mi-fondu.
+  final Color strokes;
+
+  /// FT-128 (Q5) : couleur de l'unique ombre (`--sh`, `ForgeShadow`).
+  final Color shadow;
+
+  /// FT-128 (Q5) : couleur de l'ombre courte de survol (MA11).
+  final Color hoverShadow;
+
   static ForgeColors of(BuildContext context) =>
       Theme.of(context).extension<ForgeColors>()!;
 
@@ -212,6 +233,9 @@ class ForgeColors extends ThemeExtension<ForgeColors> {
     Color? paper,
     Color? ink,
     Color? pln,
+    Color? strokes,
+    Color? shadow,
+    Color? hoverShadow,
   }) => ForgeColors(
     bg: bg ?? this.bg,
     sf: sf ?? this.sf,
@@ -240,6 +264,9 @@ class ForgeColors extends ThemeExtension<ForgeColors> {
     paper: paper ?? this.paper,
     ink: ink ?? this.ink,
     pln: pln ?? this.pln,
+    strokes: strokes ?? this.strokes,
+    shadow: shadow ?? this.shadow,
+    hoverShadow: hoverShadow ?? this.hoverShadow,
   );
 
   @override
@@ -274,6 +301,9 @@ class ForgeColors extends ThemeExtension<ForgeColors> {
       paper: l(paper, other.paper),
       ink: l(ink, other.ink),
       pln: l(pln, other.pln),
+      strokes: l(strokes, other.strokes),
+      shadow: l(shadow, other.shadow),
+      hoverShadow: l(hoverShadow, other.hoverShadow),
     );
   }
 }

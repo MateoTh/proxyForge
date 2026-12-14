@@ -365,7 +365,7 @@ class _CardTileState extends State<CardTile> {
         message: "Pas d'autres impressions connues",
         decoration: BoxDecoration(
           color: c.tip,
-          boxShadow: ForgeShadow.of(Theme.of(context).brightness),
+          boxShadow: ForgeShadow.ofColors(ForgeColors.of(context)),
         ),
         textStyle: ForgeText.ui(ForgeSize.caption, color: c.tipFg),
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),

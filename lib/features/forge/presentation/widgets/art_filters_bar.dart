@@ -492,7 +492,7 @@ class _FilterListState extends State<_FilterList> {
           decoration: BoxDecoration(
             color: c.sf,
             border: Border.all(color: c.fg1),
-            boxShadow: ForgeShadow.of(Theme.of(context).brightness),
+            boxShadow: ForgeShadow.ofColors(ForgeColors.of(context)),
           ),
           child: Material(
             type: MaterialType.transparency,

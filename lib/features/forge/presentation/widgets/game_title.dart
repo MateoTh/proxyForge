@@ -307,7 +307,7 @@ class _IntroBubble extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
             decoration: BoxDecoration(
               color: c.fg1,
-              boxShadow: ForgeShadow.of(Theme.of(context).brightness),
+              boxShadow: ForgeShadow.ofColors(ForgeColors.of(context)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

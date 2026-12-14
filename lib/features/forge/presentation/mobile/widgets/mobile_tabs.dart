@@ -43,7 +43,7 @@ class MobileTabs<T> extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: v == selected ? c.sf : Colors.transparent,
                     boxShadow: v == selected
-                        ? ForgeShadow.of(Theme.of(context).brightness)
+                        ? ForgeShadow.ofColors(ForgeColors.of(context))
                         : null,
                   ),
                   child: Text(

@@ -674,7 +674,7 @@ class _WarningsPanel extends StatelessWidget {
       decoration: BoxDecoration(
         color: c.sf,
         border: Border(left: BorderSide(color: c.wa, width: 3)),
-        boxShadow: ForgeShadow.of(Theme.of(context).brightness),
+        boxShadow: ForgeShadow.ofColors(ForgeColors.of(context)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,

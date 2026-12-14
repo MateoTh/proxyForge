@@ -45,7 +45,7 @@ class DesignsButton extends StatelessWidget {
       message: designsTitle,
       decoration: BoxDecoration(
         color: c.tip,
-        boxShadow: ForgeShadow.of(Theme.of(context).brightness),
+        boxShadow: ForgeShadow.ofColors(ForgeColors.of(context)),
       ),
       textStyle: ForgeText.ui(12, color: c.tipFg),
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
@@ -328,7 +328,7 @@ class _CropDialogState extends State<CropDialog> {
       decoration: BoxDecoration(
         color: c.sf,
         border: Border.all(color: c.fg1),
-        boxShadow: ForgeShadow.of(Theme.of(context).brightness),
+        boxShadow: ForgeShadow.ofColors(ForgeColors.of(context)),
       ),
       child: Material(
         type: MaterialType.transparency,
@@ -909,7 +909,7 @@ class _DesktopDesigns extends StatelessWidget {
       decoration: BoxDecoration(
         color: c.sf,
         border: Border.all(color: c.fg1),
-        boxShadow: ForgeShadow.of(Theme.of(context).brightness),
+        boxShadow: ForgeShadow.ofColors(ForgeColors.of(context)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

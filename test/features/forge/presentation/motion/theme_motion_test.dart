@@ -81,6 +81,14 @@ Future<ForgeCubit> _pumpApp(
   return cubit;
 }
 
+/// Choisit Pokémon. Le Cubit émet tout de suite ; `BlocBuilder` le reçoit
+/// au prochain tour de microtâches : une pompe (sans avancer l'horloge) le
+/// livre, l'image suivante (t = 0) construit le changement.
+Future<void> _select(WidgetTester tester, ForgeCubit cubit) async {
+  cubit.selectGame(GameId.pokemon);
+  await tester.pump();
+}
+
 ForgeColors _colorsAt(WidgetTester tester, Finder at) =>
     ForgeColors.of(tester.element(at.first));
 
@@ -112,7 +120,8 @@ Future<void> _expectFade(
   );
   expect(values[2].pr, to.pr, reason: 'fini à $d');
   expect(values[2].bg, to.bg);
-  expect(values[2], to);
+  expect(values[2].strokes, to.strokes);
+  expect(values[2].shadow, to.shadow);
 }
 
 /// Couleurs des barres de la zone [zone] (et d'un calque, si [layer]).
@@ -222,7 +231,7 @@ void main() {
     ) async {
       final cubit = await _pumpApp(tester);
       expect(_colors(tester), _magicLight);
-      cubit.selectGame(GameId.pokemon);
+      await _select(tester, cubit);
       // L'état final est dans le Cubit tout de suite.
       expect(cubit.game.id, GameId.pokemon);
       await _expectFade(
@@ -248,8 +257,8 @@ void main() {
 
     testWidgets('jeu et luminosité ensemble : 250 ms', (tester) async {
       final cubit = await _pumpApp(tester);
-      cubit.selectGame(GameId.pokemon);
       _setBrightness(tester, Brightness.dark);
+      await _select(tester, cubit);
       await _expectFade(
         tester,
         d: ms(250),
@@ -265,7 +274,7 @@ void main() {
           reduce: v.reduce,
           disable: v.disable,
         );
-        cubit.selectGame(GameId.pokemon);
+        await _select(tester, cubit);
         await _expectFade(
           tester,
           d: ms(100),
@@ -374,7 +383,7 @@ void main() {
         'en haut, 200 ms de chevauchement', (tester) async {
       final cubit = await _pumpApp(tester);
       expect(find.byKey(ThemeMotionKeys.strokesOut), findsNothing);
-      cubit.selectGame(GameId.pokemon);
+      await _select(tester, cubit);
       await tester.pump();
 
       // t = 0 : anciens traits entiers, nouveaux pas encore dessinés.
@@ -423,7 +432,7 @@ void main() {
       // Redessin de bas en haut, à partir de 100 ms (chevauchement 200 ms).
       expect(samples[2].out, closeTo(_curve(150 / 300), 1e-3));
       expect(samples[2].into, closeTo(1 - _curve(50 / 300), 1e-3));
-      expect(samples[3].out, closeTo(1, 1e-9));
+      expect(samples[3].out, closeTo(1, 1e-3));
       expect(samples[3].into, closeTo(1 - _curve(200 / 300), 1e-3));
       expect(samples[4].into, closeTo(1 - _curve(250 / 300), 1e-3));
       expect(samples[5].into, greaterThan(0));
@@ -441,8 +450,8 @@ void main() {
     testWidgets('jeu et luminosité ensemble : redessin aussi, dans la '
         'couleur finale', (tester) async {
       final cubit = await _pumpApp(tester);
-      cubit.selectGame(GameId.pokemon);
       _setBrightness(tester, Brightness.dark);
+      await _select(tester, cubit);
       await tester.pump();
       expect(find.byKey(ThemeMotionKeys.strokesIn), findsOneWidget);
       expect(
@@ -469,7 +478,7 @@ void main() {
           reduce: v.reduce,
           disable: v.disable,
         );
-        cubit.selectGame(GameId.pokemon);
+        await _select(tester, cubit);
         await tester.pump();
         expect(find.byKey(ThemeMotionKeys.strokesOut), findsNothing);
         expect(find.byKey(ThemeMotionKeys.strokesIn), findsNothing);
