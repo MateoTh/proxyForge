@@ -114,7 +114,33 @@ abstract final class ForgeKeys {
       Key('forge.copies.$groupId.$index.flip');
   static Key copyModified(String groupId) =>
       Key('forge.copies.$groupId.modified');
+
+  /// FT-122 ; FT-128 : plus de contour de 300 ms, la clé ne sert qu'aux
+  /// tests qui vérifient son absence.
   static Key copyFlash(String groupId) => Key('forge.copies.$groupId.flash');
+
+  /// FT-128 (MA1) : image d'un exemplaire, dans son fondu, et l'image
+  /// qu'elle remplace (présente le temps du fondu).
+  static Key copyArt(String groupId, int index) =>
+      Key('forge.copies.$groupId.$index.art');
+  static Key copyArtPrevious(String groupId, int index) =>
+      Key('forge.copies.$groupId.$index.art.previous');
+
+  /// FT-128 (MA4) : contour d'accent d'un exemplaire, présent tant qu'il se
+  /// voit.
+  static Key copyOutline(String groupId, int index) =>
+      Key('forge.copies.$groupId.$index.outline');
+
+  /// FT-128 (MA2) : montée du panneau (desktop) ou de la feuille
+  /// (téléphone), son fondu en moins de mouvement, et le voile.
+  static const panelSlide = Key('forge.panel.slide');
+  static const panelFade = Key('forge.panel.fade');
+  static const panelScrim = Key('forge.panel.scrim');
+
+  /// FT-128 (MA11) : levée, ombre et appui d'une vignette de la bande.
+  static Key tileLift(CardKey key) => Key('forge.tile.${key.value}.lift');
+  static Key tileShadow(CardKey key) => Key('forge.tile.${key.value}.shadow');
+  static Key tilePress(CardKey key) => Key('forge.tile.${key.value}.press');
   static Key copyDrop(String groupId, int index) =>
       Key('forge.copies.$groupId.$index.drop');
   static const copyPrev = Key('forge.copies.prev');

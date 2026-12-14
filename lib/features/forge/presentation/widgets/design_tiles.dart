@@ -1,12 +1,17 @@
 import 'band_tile_size.dart';
 
 import 'package:desktop_drop/desktop_drop.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/material.dart';
 
+import '../../domain/models/deck_entry.dart' show CardKey;
 import '../../domain/models/design.dart';
 import '../formats.dart';
 import '../theme/forge_colors.dart';
+import '../motion/motion_value.dart';
+import '../motion/tile_hover.dart';
 import '../theme/forge_icons.dart';
+import '../theme/forge_motion.dart';
 import '../theme/forge_radius.dart';
 import '../theme/forge_shadow.dart';
 import '../theme/forge_text.dart';
@@ -423,10 +428,20 @@ class BandDesignTile extends StatefulWidget {
 class _BandDesignTileState extends State<BandDesignTile> {
   bool _hover = false;
 
+  /// FT-128 (MA11) : appui au toucher en cours.
+  bool _pressed = false;
+
+  void _press(PointerEvent e, bool down) {
+    if (e.kind != PointerDeviceKind.touch || _pressed == down) return;
+    setState(() => _pressed = down);
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
+    final reduced = ForgeMotion.reducedOf(context);
     final d = widget.design;
+    final tileKey = CardKey('perso-${d.id}');
     final selected = widget.selected;
     final carried = widget.carried;
     final thumbnailImage = widget.thumbnailImage;
@@ -434,108 +449,135 @@ class _BandDesignTileState extends State<BandDesignTile> {
       cursor: SystemMouseCursors.click,
       onEnter: (_) => setState(() => _hover = true),
       onExit: (_) => setState(() => _hover = false),
-      child: GestureDetector(
-        onTap: widget.onTap,
-        child: SizedBox(
-          width: BandTileSize.of(context).width,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 4,
-            children: [
-              Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  if (selected)
-                    Positioned(
-                      left: -4,
-                      top: -4,
-                      right: -4,
-                      bottom: -4,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          border: Border.all(color: c.fg1, width: 2),
-                          borderRadius: BorderRadius.circular(ForgeRadius.card),
-                        ),
-                      ),
-                    ),
-                  ClipRRect(
-                    key: ForgeKeys.designImage(d.id),
-                    borderRadius: BorderRadius.circular(ForgeRadius.card),
-                    child: SizedBox(
-                      width: BandTileSize.of(context).width,
-                      height: BandTileSize.of(context).height,
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          ColoredBox(color: c.sf2),
-                          Image(
-                            image: thumbnailImage(Uri.file(d.frontPath)),
-                            fit: BoxFit.cover,
-                            frameBuilder: (context, child, frame, wasSync) =>
-                                frame == null && !wasSync
-                                ? const SkeletonBox(radius: ForgeRadius.none)
-                                : child,
-                            errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                          ),
-                          if (widget.applyAllLabel case final label?
-                              when _hover && widget.onApplyAll != null)
-                            Positioned(
-                              left: 6,
-                              bottom: 6,
-                              child: ApplyAllButton(
-                                label: label,
-                                onPressed: widget.onApplyAll!,
+      child: Listener(
+        onPointerDown: (e) => _press(e, true),
+        onPointerUp: (e) => _press(e, false),
+        onPointerCancel: (e) => _press(e, false),
+        child: GestureDetector(
+          onTap: widget.onTap,
+          child: SizedBox(
+            width: BandTileSize.of(context).width,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 4,
+              children: [
+                TileHover(
+                  hover: _hover,
+                  pressed: _pressed,
+                  radius: BorderRadius.circular(ForgeRadius.card),
+                  liftKey: ForgeKeys.tileLift(tileKey),
+                  shadowKey: ForgeKeys.tileShadow(tileKey),
+                  pressKey: ForgeKeys.tilePress(tileKey),
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      if (selected)
+                        Positioned(
+                          left: -4,
+                          top: -4,
+                          right: -4,
+                          bottom: -4,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              border: Border.all(color: c.fg1, width: 2),
+                              borderRadius: BorderRadius.circular(
+                                ForgeRadius.card,
                               ),
                             ),
-                        ],
+                          ),
+                        ),
+                      ClipRRect(
+                        key: ForgeKeys.designImage(d.id),
+                        borderRadius: BorderRadius.circular(ForgeRadius.card),
+                        child: SizedBox(
+                          width: BandTileSize.of(context).width,
+                          height: BandTileSize.of(context).height,
+                          child: Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              ColoredBox(color: c.sf2),
+                              Image(
+                                image: thumbnailImage(Uri.file(d.frontPath)),
+                                fit: BoxFit.cover,
+                                frameBuilder:
+                                    (context, child, frame, wasSync) =>
+                                        frame == null && !wasSync
+                                        ? const SkeletonBox(
+                                            radius: ForgeRadius.none,
+                                          )
+                                        : child,
+                                errorBuilder: (_, _, _) =>
+                                    const SizedBox.shrink(),
+                              ),
+                              if (widget.applyAllLabel case final label?
+                                  when _hover && widget.onApplyAll != null)
+                                Positioned(
+                                  left: 6,
+                                  bottom: 6,
+                                  // FT-128 (MA11) : « Aux N » en fondu.
+                                  child: FadeInOnMount(
+                                    duration: ForgeMotion.pick(
+                                      ForgeMotion.hover,
+                                      reduced: reduced,
+                                    ),
+                                    child: ApplyAllButton(
+                                      label: label,
+                                      onPressed: widget.onApplyAll!,
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: Text(
+                    d.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: ForgeText.mono(ForgeSize.caption, color: c.fg1),
+                  ),
+                ),
+                if (selected)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 7,
+                      vertical: 1,
+                    ),
+                    color: c.fg1,
+                    child: Text(
+                      zoomSelectedLabel,
+                      maxLines: 1,
+                      style: ForgeText.ui(
+                        ForgeSize.caption,
+                        color: c.bg,
+                        weight: FontWeight.w700,
                       ),
                     ),
-                  ),
-                ],
-              ),
-              Padding(
-                padding: const EdgeInsets.only(top: 2),
-                child: Text(
-                  d.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: ForgeText.mono(ForgeSize.caption, color: c.fg1),
-                ),
-              ),
-              if (selected)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 7,
-                    vertical: 1,
-                  ),
-                  color: c.fg1,
-                  child: Text(
-                    zoomSelectedLabel,
+                  )
+                else
+                  Text(
+                    '${d.size}',
                     maxLines: 1,
-                    style: ForgeText.ui(
-                      ForgeSize.caption,
-                      color: c.bg,
-                      weight: FontWeight.w700,
+                    overflow: TextOverflow.ellipsis,
+                    style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
+                  ),
+                Row(
+                  spacing: 4,
+                  children: [
+                    const Flexible(
+                      child: ForgeChip(persoLabel, tone: ForgeChipTone.inv),
                     ),
-                  ),
-                )
-              else
-                Text(
-                  '${d.size}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
+                    if (carried case final n?)
+                      Flexible(child: ForgeChip('×$n')),
+                  ],
                 ),
-              Row(
-                spacing: 4,
-                children: [
-                  const Flexible(
-                    child: ForgeChip(persoLabel, tone: ForgeChipTone.inv),
-                  ),
-                  if (carried case final n?) Flexible(child: ForgeChip('×$n')),
-                ],
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

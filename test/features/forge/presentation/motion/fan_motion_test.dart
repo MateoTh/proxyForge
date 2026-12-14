@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/printing.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
 import 'package:proxyforge/features/forge/presentation/forge_keys.dart';
@@ -270,7 +271,10 @@ void main() {
         of: find.byWidget(incoming),
         matching: find.byType(Image),
       );
-      expect(tester.widget<Image>(image).image.toString(), contains('dsk-277'));
+      expect(
+        tester.widget<Image>(image).image,
+        thumbs.call(Uri.parse('https://c/en/dsk-277.jpg')),
+      );
       await tester.pump(ms(150));
       expect(_fade(tester, ForgeKeys.copyArt('OP', 0)), 1);
     });

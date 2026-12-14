@@ -1,12 +1,16 @@
 import 'band_tile_size.dart';
 
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/material.dart';
 
 import '../../domain/models/card_language.dart';
 import '../../domain/models/printing.dart';
 import '../formats.dart';
 import '../forge_keys.dart';
+import '../motion/motion_value.dart';
+import '../motion/tile_hover.dart';
 import '../theme/forge_colors.dart';
+import '../theme/forge_motion.dart';
 import '../theme/forge_radius.dart';
 import '../theme/forge_text.dart';
 import 'card_tile.dart' show ThumbnailImage;
@@ -71,6 +75,14 @@ class PrintingTile extends StatefulWidget {
 class _PrintingTileState extends State<PrintingTile> {
   bool _hover = false;
 
+  /// FT-128 (MA11) : appui au toucher en cours.
+  bool _pressed = false;
+
+  void _press(PointerEvent e, bool down) {
+    if (e.kind != PointerDeviceKind.touch || _pressed == down) return;
+    setState(() => _pressed = down);
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
@@ -109,140 +121,172 @@ class _PrintingTileState extends State<PrintingTile> {
           ),
         ),
     ];
+    final reduced = ForgeMotion.reducedOf(context);
     Widget tile = MouseRegion(
       cursor: SystemMouseCursors.click,
       onEnter: (_) => setState(() => _hover = true),
       onExit: (_) => setState(() => _hover = false),
-      child: GestureDetector(
-        onTap: widget.onTap,
-        child: SizedBox(
-          width: BandTileSize.of(context).width,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 4,
-            children: [
-              Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  // Sélectionnée : filet 2 `fg1` à 2 px autour de l'image.
-                  if (v.isCurrent)
-                    Positioned(
-                      left: -4,
-                      top: -4,
-                      right: -4,
-                      bottom: -4,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          border: Border.all(color: c.fg1, width: 2),
-                          borderRadius: BorderRadius.circular(ForgeRadius.card),
+      child: Listener(
+        onPointerDown: (e) => _press(e, true),
+        onPointerUp: (e) => _press(e, false),
+        onPointerCancel: (e) => _press(e, false),
+        child: GestureDetector(
+          onTap: widget.onTap,
+          child: SizedBox(
+            width: BandTileSize.of(context).width,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 4,
+              children: [
+                TileHover(
+                  hover: _hover,
+                  pressed: _pressed,
+                  radius: BorderRadius.circular(ForgeRadius.card),
+                  liftKey: ForgeKeys.tileLift(v.key),
+                  shadowKey: ForgeKeys.tileShadow(v.key),
+                  pressKey: ForgeKeys.tilePress(v.key),
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      // Sélectionnée : filet 2 `fg1` à 2 px autour de l'image.
+                      if (v.isCurrent)
+                        Positioned(
+                          left: -4,
+                          top: -4,
+                          right: -4,
+                          bottom: -4,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              border: Border.all(color: c.fg1, width: 2),
+                              borderRadius: BorderRadius.circular(
+                                ForgeRadius.card,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ClipRRect(
+                        key: ForgeKeys.printingImage(v.key),
+                        borderRadius: BorderRadius.circular(ForgeRadius.card),
+                        child: SizedBox(
+                          width: BandTileSize.of(context).width,
+                          height: BandTileSize.of(context).height,
+                          child: Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              ColoredBox(color: c.sf2),
+                              if (p.thumbnailUrl case final url?)
+                                Image(
+                                  image: widget.thumbnailImage(url),
+                                  fit: BoxFit.cover,
+                                  frameBuilder:
+                                      (context, child, frame, wasSync) =>
+                                          frame == null && !wasSync
+                                          ? const SkeletonBox(
+                                              radius: ForgeRadius.none,
+                                            )
+                                          : child,
+                                  errorBuilder: (_, _, _) =>
+                                      const SizedBox.shrink(),
+                                ),
+                              if (widget.applyAllLabel case final label?
+                                  when _hover && widget.onApplyAll != null)
+                                Positioned(
+                                  left: 6,
+                                  bottom: 6,
+                                  // FT-128 (MA11) : « Aux N » en fondu.
+                                  child: FadeInOnMount(
+                                    duration: ForgeMotion.pick(
+                                      ForgeMotion.hover,
+                                      reduced: reduced,
+                                    ),
+                                    child: ApplyAllButton(
+                                      key: ForgeKeys.applyAllOn(v.key),
+                                      label: label,
+                                      onPressed: widget.onApplyAll!,
+                                    ),
+                                  ),
+                                ),
+                              if (onZoom != null &&
+                                  _hover &&
+                                  p.thumbnailUrl != null)
+                                Positioned(
+                                  right: 3,
+                                  bottom: 3,
+                                  child: ZoomButton(
+                                    key: ForgeKeys.printingZoom(v.key),
+                                    onPressed: onZoom,
+                                    semanticLabel: zoomPrintingSemanticLabel,
+                                  ),
+                                ),
+                            ],
+                          ),
                         ),
                       ),
-                    ),
-                  ClipRRect(
-                    key: ForgeKeys.printingImage(v.key),
-                    borderRadius: BorderRadius.circular(ForgeRadius.card),
-                    child: SizedBox(
-                      width: BandTileSize.of(context).width,
-                      height: BandTileSize.of(context).height,
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          ColoredBox(color: c.sf2),
-                          if (p.thumbnailUrl case final url?)
-                            Image(
-                              image: widget.thumbnailImage(url),
-                              fit: BoxFit.cover,
-                              frameBuilder: (context, child, frame, wasSync) =>
-                                  frame == null && !wasSync
-                                  ? const SkeletonBox(radius: ForgeRadius.none)
-                                  : child,
-                              errorBuilder: (_, _, _) =>
-                                  const SizedBox.shrink(),
-                            ),
-                          if (widget.applyAllLabel case final label?
-                              when _hover && widget.onApplyAll != null)
-                            Positioned(
-                              left: 6,
-                              bottom: 6,
-                              child: ApplyAllButton(
-                                key: ForgeKeys.applyAllOn(v.key),
-                                label: label,
-                                onPressed: widget.onApplyAll!,
-                              ),
-                            ),
-                          if (onZoom != null &&
-                              _hover &&
-                              p.thumbnailUrl != null)
-                            Positioned(
-                              right: 3,
-                              bottom: 3,
-                              child: ZoomButton(
-                                key: ForgeKeys.printingZoom(v.key),
-                                onPressed: onZoom,
-                                semanticLabel: zoomPrintingSemanticLabel,
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
+                    ],
                   ),
-                ],
-              ),
-              Padding(
-                padding: const EdgeInsets.only(top: 2),
-                child: Row(
-                  spacing: 6,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        cardCode(v.set, v.number),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: ForgeText.mono(ForgeSize.caption, color: c.fg1),
-                      ),
-                    ),
-                    // FT-118 : un artwork sans date n'affiche pas d'année.
-                    if (p.dated)
-                      Text(
-                        '${p.releasedAt.year}',
-                        style: ForgeText.mono(ForgeSize.caption, color: c.fg3),
-                      ),
-                  ],
                 ),
-              ),
-              if (v.isCurrent)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 7,
-                    vertical: 1,
+                Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: Row(
+                    spacing: 6,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          cardCode(v.set, v.number),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: ForgeText.mono(
+                            ForgeSize.caption,
+                            color: c.fg1,
+                          ),
+                        ),
+                      ),
+                      // FT-118 : un artwork sans date n'affiche pas d'année.
+                      if (p.dated)
+                        Text(
+                          '${p.releasedAt.year}',
+                          style: ForgeText.mono(
+                            ForgeSize.caption,
+                            color: c.fg3,
+                          ),
+                        ),
+                    ],
                   ),
-                  color: c.fg1,
-                  child: Text(
-                    zoomSelectedLabel,
+                ),
+                if (v.isCurrent)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 7,
+                      vertical: 1,
+                    ),
+                    color: c.fg1,
+                    child: Text(
+                      zoomSelectedLabel,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: ForgeText.ui(
+                        ForgeSize.caption,
+                        color: c.bg,
+                        weight: FontWeight.w700,
+                      ),
+                    ),
+                  )
+                else
+                  Text(
+                    p.artist ?? '',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: ForgeText.ui(
-                      ForgeSize.caption,
-                      color: c.bg,
-                      weight: FontWeight.w700,
-                    ),
+                    style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
                   ),
-                )
-              else
-                Text(
-                  p.artist ?? '',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
-                ),
-              // Une seule ligne : la dernière puce s'ellipse plutôt que d'agrandir
-              // la tuile (la bande a la hauteur de la maquette).
-              if (chips.isNotEmpty)
-                Row(
-                  spacing: 4,
-                  children: [for (final chip in chips) Flexible(child: chip)],
-                ),
-            ],
+                // Une seule ligne : la dernière puce s'ellipse plutôt que d'agrandir
+                // la tuile (la bande a la hauteur de la maquette).
+                if (chips.isNotEmpty)
+                  Row(
+                    spacing: 4,
+                    children: [for (final chip in chips) Flexible(child: chip)],
+                  ),
+              ],
+            ),
           ),
         ),
       ),

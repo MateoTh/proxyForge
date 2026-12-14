@@ -1,11 +1,14 @@
-import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
 import '../cubit/forge_state.dart';
 import '../forge_keys.dart';
 import '../formats.dart';
+import '../motion/fading_art.dart';
+import '../motion/motion_value.dart';
 import '../theme/forge_colors.dart';
+import '../theme/forge_motion.dart';
 import '../theme/forge_radius.dart';
 import '../theme/forge_text.dart';
 import 'card_format_scope.dart';
@@ -13,7 +16,6 @@ import 'card_tile.dart';
 import 'design_tiles.dart';
 import 'forge_chip.dart';
 import '../theme/forge_icons.dart';
-import 'skeleton.dart';
 import 'zoom_button.dart';
 
 /// Éventail des exemplaires d'une carte (FT-122, maquette
@@ -83,8 +85,9 @@ class CardFan extends StatefulWidget {
   final bool badge;
   final bool caption;
 
-  /// Change à chaque « Appliquer aux N » sur cette carte : tous les
-  /// exemplaires sont cernés 300 ms.
+  /// Change à chaque « Appliquer aux N » sur cette carte : la vague MA1
+  /// parcourt les exemplaires de gauche à droite (FT-128, à la place du
+  /// contour de 300 ms de FT-122).
   final Object? flashToken;
 
   final bool Function(int index)? isFlipped;
@@ -95,9 +98,6 @@ class CardFan extends StatefulWidget {
   final VoidCallback? onZoom;
   final void Function(int index, String path)? onDropImage;
 
-  /// Durée du contour après « Appliquer aux N ».
-  static const Duration flash = Duration(milliseconds: 300);
-
   /// Soulèvement de l'exemplaire ouvert.
   static const double lift = 10;
 
@@ -106,9 +106,34 @@ class CardFan extends StatefulWidget {
 }
 
 class _CardFanState extends State<CardFan> {
-  bool _flash = false;
   bool _hover = false;
-  Timer? _timer;
+
+  /// Cette mise à jour est un « Appliquer aux N » : la vague part.
+  bool _wave = false;
+
+  /// L'exemplaire ouvert vient d'apparaître dans ce segment (MA2 : contour
+  /// en 50 ms) ; sinon il passe d'un exemplaire à l'autre (MA4 : 200 ms).
+  bool _opening = false;
+
+  /// FT-128 (MA1) : l'art d'un exemplaire — l'impression ou le design ; la
+  /// langue et la face montrée n'en font pas partie (R5).
+  static Object _artOf(PreviewCard card) => switch (card.design) {
+    final d? => 'perso-${d.id}',
+    null => '${card.set}-${card.number}',
+  };
+
+  /// FT-128 (MA1) : départ de l'exemplaire [index] dans la vague ; 60 ms
+  /// d'écart, la vague entière tenant en 600 ms (fondu du dernier compris).
+  Duration _waveDelay(int index) {
+    final n = widget.total;
+    if (n <= 1) return Duration.zero;
+    final last = ForgeMotion.waveCap - ForgeMotion.artFade;
+    final step = math.min(
+      ForgeMotion.waveStep.inMicroseconds,
+      last.inMicroseconds / (n - 1),
+    );
+    return Duration(microseconds: (step * index).round());
+  }
 
   bool _holds(int? index) =>
       index != null &&
@@ -148,19 +173,8 @@ class _CardFanState extends State<CardFan> {
       WidgetsBinding.instance.addPostFrameCallback((_) => _reveal());
     }
     final token = widget.flashToken;
-    if (token != null && !identical(token, old.flashToken)) {
-      _timer?.cancel();
-      setState(() => _flash = true);
-      _timer = Timer(CardFan.flash, () {
-        if (mounted) setState(() => _flash = false);
-      });
-    }
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
+    _wave = token != null && !identical(token, old.flashToken);
+    _opening = old.openIndex == null && widget.openIndex != null;
   }
 
   @override
@@ -172,6 +186,7 @@ class _CardFanState extends State<CardFan> {
     final n = w.copies.length;
     final width = w.tileWidth + w.offset * (n - 1);
     final last = n - 1;
+    final reduced = ForgeMotion.reducedOf(context);
 
     Widget tile(int i) {
       final card = w.copies[i];
@@ -180,7 +195,6 @@ class _CardFanState extends State<CardFan> {
       final backUrl = card.backThumbnailUrl;
       final flipped = backUrl != null && (w.isFlipped?.call(index) ?? false);
       final shown = flipped ? backUrl : card.thumbnailUrl;
-      final outline = open || _flash;
       Widget image = ClipRRect(
         borderRadius: BorderRadius.circular(ForgeRadius.card),
         child: Stack(
@@ -188,15 +202,17 @@ class _CardFanState extends State<CardFan> {
           children: [
             ColoredBox(color: c.sf2),
             if (card.missingDesign != null) const MissingDesignFace(),
-            if (shown case final url? when card.missingDesign == null)
-              Image(
-                image: w.thumbnailImage(url),
-                fit: BoxFit.cover,
-                frameBuilder: (context, child, frame, wasSync) =>
-                    frame == null && !wasSync
-                    ? const SkeletonBox(radius: ForgeRadius.none)
-                    : child,
-                errorBuilder: (_, _, _) => const SizedBox.shrink(),
+            if (card.missingDesign == null)
+              FadingArt(
+                fadeKey: ForgeKeys.copyArt(w.groupId, index),
+                previousKey: ForgeKeys.copyArtPrevious(w.groupId, index),
+                artId: _artOf(card),
+                image: shown == null ? null : w.thumbnailImage(shown),
+                duration: ForgeMotion.pick(
+                  ForgeMotion.artFade,
+                  reduced: reduced,
+                ),
+                delay: _wave && !reduced ? _waveDelay(index) : Duration.zero,
               ),
             if (card.dfc && backUrl == null)
               const Positioned(top: 6, left: 6, child: DfcBadge()),
@@ -250,12 +266,26 @@ class _CardFanState extends State<CardFan> {
           child: body,
         );
       }
-      return Positioned(
-        key: ForgeKeys.copyTile(w.groupId, index),
-        left: w.offset * i,
-        top: open ? -CardFan.lift : 0,
-        width: w.tileWidth,
-        height: tileHeight,
+      // FT-128 (MA4) : levée de 10 px en 200 ms d'un exemplaire à l'autre ;
+      // le contour d'accent suit (50 ms à l'ouverture, MA2) ; sans
+      // transition en moins de mouvement.
+      final liftDuration = reduced ? Duration.zero : ForgeMotion.copyLift;
+      final outlineDuration = reduced
+          ? Duration.zero
+          : _opening
+          ? ForgeMotion.panelOutlineLead
+          : ForgeMotion.copyLift;
+      return MotionValue(
+        value: open ? 1 : 0,
+        duration: liftDuration,
+        builder: (context, lift, child) => Positioned(
+          key: ForgeKeys.copyTile(w.groupId, index),
+          left: w.offset * i,
+          top: -CardFan.lift * lift,
+          width: w.tileWidth,
+          height: tileHeight,
+          child: child!,
+        ),
         child: Stack(
           clipBehavior: Clip.none,
           children: [
@@ -282,13 +312,22 @@ class _CardFanState extends State<CardFan> {
               ),
             ),
             Positioned.fill(child: body),
-            if (outline)
-              Positioned(
-                left: -3,
-                top: -3,
-                right: -3,
-                bottom: -3,
-                child: IgnorePointer(
+            Positioned(
+              left: -3,
+              top: -3,
+              right: -3,
+              bottom: -3,
+              child: IgnorePointer(
+                child: MotionValue(
+                  value: open ? 1 : 0,
+                  duration: outlineDuration,
+                  builder: (context, v, child) => v == 0
+                      ? const SizedBox.shrink()
+                      : Opacity(
+                          key: ForgeKeys.copyOutline(w.groupId, index),
+                          opacity: v.clamp(0.0, 1.0),
+                          child: child,
+                        ),
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       border: Border.all(color: c.pr, width: 2),
@@ -297,6 +336,7 @@ class _CardFanState extends State<CardFan> {
                   ),
                 ),
               ),
+            ),
           ],
         ),
       );
@@ -311,15 +351,7 @@ class _CardFanState extends State<CardFan> {
         height: tileHeight,
         child: Stack(
           clipBehavior: Clip.none,
-          children: [
-            for (var i = 0; i < n; i++) tile(i),
-            if (_flash)
-              Positioned.fill(
-                child: IgnorePointer(
-                  child: SizedBox.shrink(key: ForgeKeys.copyFlash(w.groupId)),
-                ),
-              ),
-          ],
+          children: [for (var i = 0; i < n; i++) tile(i)],
         ),
       ),
     );
