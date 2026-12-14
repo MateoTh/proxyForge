@@ -195,7 +195,7 @@ cadence.
   - Les tests existants de ces jeux passent sans retouche. La seule
     exception est l'attente de FT-118 « la planche web est vide », que
     cette spec remplace.
-- [ ] **AC-5 — QA visuelle.**
+- [x] **AC-5 — QA visuelle.**
   - Captures de l'accueil web en Yu-Gi-Oh! (build local) en sombre et en
     clair, large et étroit.
   - Une capture de chacun des quatre autres jeux sur le web.
@@ -263,8 +263,9 @@ Feature: Planche d'exemple de Yu-Gi-Oh! sur le web
 
 ## QA (2026-12-14)
 
-Verdict : **en attente de l'essai réel de Matéo.** Tout ce qui se vérifie
-sur le Mac est vert, et aucun écart n'est dû à FT-127.
+Verdict : **GO** — essai réel de Matéo le 2026-12-14 (« j'ai testé, ça
+fonctionne »). Tout ce qui se vérifie sur le Mac est vert, et aucun écart
+n'est dû à FT-127.
 
 **`flutter analyze`** : `178 issues found.`
 
@@ -322,6 +323,7 @@ vert). L'app macOS et l'app mobile n'ont pas été lancées.
 
 | Date | Fait | Concerne |
 |------|------|----------|
+| 2026-12-14 | **GO de Matéo** après son essai réel (« j'ai testé, ça fonctionne »). Pas encore rangée dans `specs/done`, ni fusionnée, ni poussée. | AC-5 |
 | 2026-12-14 | **Implémenté** : rouge `ddb565e`, code `a35b9a7`. QA ci-dessus. | AC-1 à AC-5 |
 | 2026-12-14 | Matéo valide la spec, avec le chargement par le cadenceur partagé (limite connue acceptée). | APPROVED |
 | 2026-12-14 | Spec rédigée d'après les relevés du jour et le choix de Matéo (piste C). En attente de sa validation. | Cette spec |
