@@ -1,7 +1,7 @@
 ---
 id: FT-124
 title: "Aperçu : filtres des impressions (Pleine illustration, Extension, Artiste / Illustrateur), recherche dans les listes, état vide ; vignettes réduites sous 720 px de haut"
-status: approved
+status: in_progress
 priority: high
 assigned_to: "Matéo"
 assigned_agent: "claude"
@@ -12,7 +12,7 @@ updated: 2026-12-14
 started: 2026-12-14
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P3
+phase: P6
 ---
 
 # FT-124 : Filtrer les impressions
@@ -171,41 +171,41 @@ Cubit : `setFullArtFilter(bool)`, `setSetFilter(String?)`,
 
 ## Critères d'acceptation
 
-- [ ] AC-1 Domaine : `isFullArt` (full_art, sans bordure, Enchantée) ;
+- [x] AC-1 Domaine : `isFullArt` (full_art, sans bordure, Enchantée) ;
       `ArtFilterOptions` (extensions nommées par date décroissante, artistes
       triés, listes vides sous 2 valeurs, Yu-Gi-Oh! sans extension ni
       artiste) ; `apply` (ET des trois).
-- [ ] AC-2 Données : Scryfall `full_art: true` → `Printing.fullArt` ; les
+- [x] AC-2 Données : Scryfall `full_art: true` → `Printing.fullArt` ; les
       autres sources laissent `false`.
-- [ ] AC-3 État : les trois filtres se posent et se retirent ; gardés en
+- [x] AC-3 État : les trois filtres se posent et se retirent ; gardés en
       changeant d'exemplaire de la même carte ; retirés en ouvrant une autre
       carte et en fermant le panneau ; `shownPrintings` et `zoomPrintings`
       suivent.
-- [ ] AC-4 Ligne : case et listes présentes ou absentes selon les données ;
+- [x] AC-4 Ligne : case et listes présentes ou absentes selon les données ;
       « Illustrateur » pour Pokémon ; rien de tout cela sous 2 impressions ;
       nombre « 12 impressions » / « 6 impressions sur 12 ».
-- [ ] AC-5 Filtres actifs : « Extension : DSK » inversée avec croix ;
+- [x] AC-5 Filtres actifs : « Extension : DSK » inversée avec croix ;
       croix → `setSetFilter(null)` ; « Tout retirer » → `clearFilters`.
-- [ ] AC-6 Listes : ouverture, ordre, valeur active marquée, recherche
+- [x] AC-6 Listes : ouverture, ordre, valeur active marquée, recherche
       au-delà de 10 valeurs, clic → filtre posé et liste fermée ; Échap
       ferme la liste sans fermer le panneau.
-- [ ] AC-7 Catégories : « Cet exemplaire », « Designs perso » et « Déjà
+- [x] AC-7 Catégories : « Cet exemplaire », « Designs perso » et « Déjà
       appliqués » inchangés par les filtres ; titre de « Impressions » =
       résultats.
-- [ ] AC-8 État vide : message (1 filtre / n filtres) et « Retirer les
+- [x] AC-8 État vide : message (1 filtre / n filtres) et « Retirer les
       filtres » → `clearFilters` ; catalogue vide sans filtre : catégorie
       absente.
-- [ ] AC-9 Hauteurs : 404 à 1280 × 720 et 960 × 720 ; 354 avec vignettes
+- [x] AC-9 Hauteurs : 404 à 1280 × 720 et 960 × 720 ; 354 avec vignettes
       100 × 140 à 960 × 680 et 800 × 600 ; +42 avec la note ; jeton 344 ;
       rien ne déborde.
-- [ ] AC-10 Étiquette : une impression `full_art` sans autre cadre affiche
+- [x] AC-10 Étiquette : une impression `full_art` sans autre cadre affiche
       « Pleine illustration ».
-- [ ] AC-11 Jetons, mobile et web étroit : inchangés (tests existants).
-- [ ] AC-12 Captures (QA) : cinq jeux × deux thèmes à 1280 × 720 (F1, F2,
+- [x] AC-11 Jetons, mobile et web étroit : inchangés (tests existants).
+- [x] AC-12 Captures (QA) : cinq jeux × deux thèmes à 1280 × 720 (F1, F2,
       F5, F6, et la ligne propre à chaque jeu), plus 960 × 680 et 800 × 600
       (Magic sombre).
 - [ ] AC-13 Essai réel par Matéo : macOS et web.
-- [ ] AC-14 Pureté : `domain/` sans Flutter, `dart:io` ni `http`.
+- [x] AC-14 Pureté : `domain/` sans Flutter, `dart:io` ni `http`.
 
 ## Cible de convergence
 
@@ -317,6 +317,8 @@ Scénario: Yu-Gi-Oh! sans filtre
 |------|---------------------|-------------------|------------------|
 | 2026-12-14 | FT-123 : panneau d'une carte de 360 à toutes les tailles, « Impressions » toujours présente | 404 / 354 selon la hauteur de la fenêtre ; catégorie absente si le catalogue est vide | tests de hauteur de FT-123 (`categories_view_test` AC-10, `preview_view_test` FT-098 AC-5 / AC-7, `copies_view_test` FT-122 AC-13) adaptés et commentés « FT-124 » |
 | 2026-12-14 | FT-084 : ← → sur toutes les impressions | sur les impressions affichées (filtrées) | tests de la vue grande carte gardés (sans filtre, inchangés) |
+| 2026-12-14 | FT-099 : méta « 2 designs · 4 impressions » dans l'en-tête | une fois les impressions chargées, le nombre est dans la ligne de filtres (maquette F1) ; la méta reste pendant le chargement | `designs_tokens_view_test` FT-099 AC-1 lit le nombre de « Designs perso » ; commenté « FT-124 » |
+| 2026-12-14 | Vignettes 136 × 190 à toutes les tailles | 100 × 140 sous 720 px de haut | tests aux fenêtres de test sous 720 (`designs_tokens_view_test` 800 × 600, `forge_page_test` FT-009 AC-3 à 960 × 718, `preview_view_test` à 960 × 680) adaptés et commentés « FT-124 » |
 
 ## Registre des dettes
 
@@ -325,20 +327,56 @@ Scénario: Yu-Gi-Oh! sans filtre
 | Jetons, mobile et web étroit sans filtres | tests existants verts | FT-125, FT-126 | |
 | Affichage progressif des impressions (idée de Matéo du 2026-12-14) | carte « À trier » du coffre | hors chantier | |
 | Le test « AC-7 Kill » échoue déjà sur `main` | constat avant FT-122 | hors chantier | |
+| FT-123 : ~35 px de grille à 800 × 600 | panneau 354 et vignettes 100 × 140 : ~45 px (capture `800x600-f1-repos-magic-dark`) | — | 2026-12-14 |
+| FT-123 : « Impressions 0 » sans message | catégorie absente sans filtre, état vide avec filtres (AC-8) | — | 2026-12-14 |
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
+- [x] `dart format .` — `Formatted 660 files (0 changed)`
+- [x] `flutter analyze` — `185 issues found`, toutes des infos (import
+      `material.dart` déprécié, comme le reste du code), 0 erreur, 0
+      avertissement
+- [x] `flutter test` — `+2711 -1: Some tests failed` ; le seul échec est
+      « AC-7 - Kill » (`process_upscale_runner_test`), déjà rouge sur `main`
 - [x] Design canonique figé (`refs/choix-des-arts/`)
-- [ ] QA exécutée
+- [x] QA exécutée — 40 captures (`tool/qa/ft124_filtres_captures_test.dart`,
+      `+40: All tests passed!`, aucune exception de rendu)
+
+### Captures (`refs/choix-des-arts/qa/ft124/`)
+
+| Écran | Jeux × thèmes | Constat |
+|-------|---------------|---------|
+| F1 au repos | 5 × 2 | Magic et Lorcana : case + Extension + Artiste ; Pokémon : Extension + « Illustrateur », sans case ; Riftbound : Extension + Artiste, sans case ; Yu-Gi-Oh! : icône et « 6 impressions » seuls |
+| F2 liste des extensions | 4 × 2 (sans Yu-Gi-Oh!) | « PLST · The List » … « CMR · Commander Legends », récentes d'abord, sous le bouton |
+| F3 artistes + recherche | Magic × 2 | 12 artistes : champ « Rechercher un artiste », ordre alphabétique |
+| F5 filtres combinés | 4 × 2 | « Extension : CMM », « Douglas Shuler » inversés avec croix, case cochée (Magic, Lorcana), « Tout retirer », « 1 impression sur 6 » ; Déjà appliqués intact ; Lorcana : étiquette « Enchantée » |
+| F6 aucun résultat | 4 × 2 | « Aucune impression de Nadier’s Nightblade ne réunit ces 2 filtres. », « Retirer les filtres », « 0 impression sur 6 », « Impressions 0 » |
+| 960 × 680, 800 × 600 | Magic sombre (F1, F5) | panneau 354, vignettes 100 × 140, ~45 px de grille à 800 × 600 ; légendes ellipsées, rien ne déborde |
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-12-14 | En attente de l'essai réel (AC-13) | aucun | 6d44dd4 (code) |
+
+## Réalisation (P5)
+
+- `domain/art_filters.dart` pur ; la date d'une extension est celle de sa
+  plus ancienne impression ; artistes triés sans tenir compte de la casse.
+- `BandTileSize` (InheritedWidget) porte la taille des vignettes de la
+  bande ; mobile et jetons gardent 136 × 190 (aucun ancêtre, ou valeur
+  explicite pour un jeton).
+- `PrintingsPanel.heightOf(preview, screen)` prend la fenêtre (cinq
+  appels mis à jour).
+- Listes en `OverlayPortal`, ouvertes et fermées depuis un geste (jamais
+  pendant un build) ; la liste prend le focus pour recevoir Échap avant la
+  page ; `DefaultTextEditingShortcuts` garde ← → au champ de recherche.
+- La rangée des filtres défile si la fenêtre est étroite ; le nombre reste
+  à droite.
+- Écart 7 (ajouté en réalisation, conforme à la maquette F1) : une fois les
+  impressions chargées, la méta « n designs · n impressions » quitte
+  l'en-tête (le nombre est dans la ligne de filtres, celui des designs dans
+  « Designs perso »). À valider par Matéo avec l'essai.
 
 ## Hors scope
 
