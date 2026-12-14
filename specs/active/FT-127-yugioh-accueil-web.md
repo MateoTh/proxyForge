@@ -12,7 +12,7 @@ updated: 2026-12-14
 started: 2026-12-14
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P3
+phase: P6
 ---
 
 # FT-127 — Web : la planche d'exemple de l'accueil en Yu-Gi-Oh!
@@ -159,7 +159,7 @@ cadence.
 
 ## Critères d'acceptation
 
-- [ ] **AC-1 — La liste web.** `yugiohPresentationFor(web: true).showcase`
+- [x] **AC-1 — La liste web.** `yugiohPresentationFor(web: true).showcase`
   compte les huit cartes de `yugiohShowcase`, mêmes noms, même ordre. Leurs
   images sont les vignettes 300 px suivantes :
 
@@ -177,7 +177,7 @@ cadence.
   Chaque URL a la forme
   `https://img.yugipedia.com/thumb/<a>/<ab>/<F>/300px-<F>`. Ces fichiers
   sont les images principales relevées par l'API le 2026-12-14.
-- [ ] **AC-2 — Par le cache de la visite.** Sur la racine web :
+- [x] **AC-2 — Par le cache de la visite.** Sur la racine web :
   - `webThumbnail` rend un `KeptImage` pour ces URL ;
   - l'accueil en Yu-Gi-Oh! affiche les huit vignettes en ne demandant que
     ces huit URL, une fois chacune, et rien à `yugipedia.com/api.php` ;
@@ -185,10 +185,10 @@ cadence.
 
   Les vignettes passent par le cadenceur partagé : les huit sont là en
   environ 9 s, une par une.
-- [ ] **AC-3 — Vignette refusée.** Une vignette en 404 laisse la place
+- [x] **AC-3 — Vignette refusée.** Une vignette en 404 laisse la place
   dessinée avec le nom de sa carte. Les autres cases s'affichent, et rien
   ne casse.
-- [ ] **AC-4 — Rien d'autre ne bouge.**
+- [x] **AC-4 — Rien d'autre ne bouge.**
   - `yugiohPresentationFor(web: false)` rend toujours `yugiohShowcase`
     (YGOPRODeck).
   - Les planches de Magic, Pokémon, Lorcana et Riftbound sont inchangées.
@@ -261,9 +261,67 @@ Feature: Planche d'exemple de Yu-Gi-Oh! sur le web
     Then la planche d'exemple reste celle de YGOPRODeck
 ```
 
+## QA (2026-12-14)
+
+Verdict : **en attente de l'essai réel de Matéo.** Tout ce qui se vérifie
+sur le Mac est vert, et aucun écart n'est dû à FT-127.
+
+**`flutter analyze`** : `178 issues found.`
+
+- Ce sont toutes des `info` (`deprecated_member_use` : l'import de
+  `package:flutter/material.dart`).
+- Il n'y a ni erreur ni avertissement.
+- `main` (8505a06) en donne exactement autant.
+
+**`flutter test`** (suite complète) : `01:02 +2601 -1: Some tests failed.`
+
+- Le seul échec est
+  `test/features/forge/data/process_upscale_runner_test.dart: AC-7 - Kill`
+  (`TimeoutException after 0:00:30`).
+- Il échoue de même sur `main` (8505a06), dans le worktree
+  `proxyforge-theme-forge`. Il est donc antérieur à FT-127 et sans lien
+  avec elle (moteur d'upscale).
+- Les tests de FT-127 passent :
+  - `yugioh_presentation_test` (AC-1, AC-4) ;
+  - `yugioh_web_showcase_test` (AC-2, AC-3).
+
+**Fumée réseau** (`tool/smoke/ft127_yugipedia_showcase_test.dart`) : huit
+réponses `200 image/png`, 2 362 544 octets, `All tests passed!`.
+
+**Web local** (`flutter build web --release --no-web-resources-cdn`, servi
+sur `localhost:8785`) :
+
+- Accueil en Yu-Gi-Oh! : les huit vignettes s'affichent. Les noms des cartes
+  tiennent les places en attendant. La neuvième case reprend Elfnote Lucina.
+- Requêtes relevées dans le navigateur (`performance`) :
+  - seulement les huit `…/thumb/…/300px-…` ;
+  - une toutes les 1,1 s, la dernière à environ 7,7 s de la première ;
+  - aucun appel à `api.php`, aucun original.
+- Captures dans `refs/yugioh-accueil-web/qa/` :
+  - `yugioh-large-sombre.jpg`, `yugioh-large-clair.jpg` (1440 × 900) ;
+  - `yugioh-etroit-sombre.jpg`, `yugioh-etroit-clair.jpg` (390 × 844) ;
+  - `yugioh-large-sombre-en-cours.jpg` et `yugioh-etroit-clair-en-cours.jpg`,
+    planche en train de se remplir ;
+  - `magic-`, `pokemon-`, `lorcana-`, `riftbound-large-sombre.jpg` : les
+    quatre autres jeux montrent toujours leur planche.
+- Mise en page inchangée par rapport aux captures de FT-118 et FT-120 :
+  seul le contenu des cases change.
+
+**Desktop et mobile** : le code hors web n'a pas changé
+(`yugiohPresentationFor(web: false)` rend toujours `yugiohShowcase`, AC-4
+vert). L'app macOS et l'app mobile n'ont pas été lancées.
+
+**Reste à faire** :
+
+- l'essai réel par Matéo, sur le site après mise en ligne ou sur le build
+  local ;
+- son jugement sur l'attente d'environ 9 s et sur la limite du cadenceur
+  partagé.
+
 ## Journal
 
 | Date | Fait | Concerne |
 |------|------|----------|
+| 2026-12-14 | **Implémenté** : rouge `ddb565e`, code `a35b9a7`. QA ci-dessus. | AC-1 à AC-5 |
 | 2026-12-14 | Matéo valide la spec, avec le chargement par le cadenceur partagé (limite connue acceptée). | APPROVED |
 | 2026-12-14 | Spec rédigée d'après les relevés du jour et le choix de Matéo (piste C). En attente de sa validation. | Cette spec |
