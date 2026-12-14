@@ -2825,6 +2825,17 @@ class ForgeCubit extends Cubit<ForgeState> {
     return true;
   }
 
+  /// FT-123 : replie ou déplie [category] (toutes les cartes, jusqu'à la
+  /// fermeture de l'app).
+  void toggleCategory(ArtCategory category) {}
+
+  /// FT-123 : « Déjà appliqués » — l'art exact [art] (impression et langue,
+  /// ou design) pour l'exemplaire ouvert seul.
+  void applyArtToCopy(CopyArt art) {}
+
+  /// FT-123 : « Aux N » sur un design perso.
+  void applyDesignToAll(Design design) {}
+
   /// Retourne l'exemplaire [ref] sur son verso (ou son recto).
   void toggleCopyFace(CopyRef ref) {
     final p = state.preview;

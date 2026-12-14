@@ -1223,6 +1223,16 @@ String applyAllLabel(int total) => 'Appliquer aux $total exemplaires';
 String applyAllShort(int total) => 'Aux $total';
 const String applyAllSemantics = 'Appliquer à tous les exemplaires';
 
+/// FT-123 : titres et copy des catégories du panneau.
+const String categoryThisCopy = 'Cet exemplaire';
+const String categoryDesigns = 'Designs perso';
+const String categoryApplied = 'Déjà appliqués';
+const String categoryAppliedNote = 'aux autres exemplaires';
+const String categoryPrintings = 'Impressions';
+const String categoryLoading = 'chargement…';
+String copiesCount(int n) => '';
+String categoryToggleLabel(String title, {required bool collapsed}) => '';
+
 String splitCodesLegend(List<({int qty, String code})> groups) =>
     groups.map((g) => '${g.qty} × ${g.code}').join(' · ');
 

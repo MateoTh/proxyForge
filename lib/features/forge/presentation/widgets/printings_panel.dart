@@ -42,7 +42,23 @@ class PrintingsPanel extends StatelessWidget {
     this.onStepCopy,
     this.onApplyAll,
     this.onApplyVariantToAll,
+    this.collapsed = const {},
+    this.onToggleCategory,
+    this.onApplyArt,
+    this.onApplyDesignToAll,
   });
+
+  /// FT-123 : catégories repliées.
+  final Set<ArtCategory> collapsed;
+
+  /// FT-123 : repli d'une catégorie ; `null` : bande d'avant (jetons).
+  final ValueChanged<ArtCategory>? onToggleCategory;
+
+  /// FT-123 : clic dans « Déjà appliqués ».
+  final ValueChanged<CopyArt>? onApplyArt;
+
+  /// FT-123 : « Aux N » au survol d'un design perso.
+  final ValueChanged<Design>? onApplyDesignToAll;
 
   /// FT-122 : « ‹ Exemplaire k sur N › » ; `null` : pas de navigation.
   final ValueChanged<int>? onStepCopy;

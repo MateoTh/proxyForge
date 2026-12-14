@@ -951,6 +951,9 @@ class CopyArt extends Equatable {
   List<Object?> get props => [print, lang, design, missing];
 }
 
+/// Catégories repliables du panneau du bas (FT-123).
+enum ArtCategory { designs, applied, printings }
+
 /// Mode de la vue grande carte (FT-084) : les tuiles de la grille, ou les
 /// impressions de la bande.
 enum ZoomMode { cards, printings }
@@ -1178,6 +1181,11 @@ class PreviewState extends Equatable {
 
   /// Exemplaire ouvert, si le panneau est ouvert sur l'un d'eux.
   CopyRef? get openCopyRef => open == null ? null : openCopy;
+
+  /// FT-123 : « Déjà appliqués » — les arts des autres exemplaires de la
+  /// carte ouverte, différents de celui de l'exemplaire ouvert, avec leur
+  /// nombre, dans l'ordre des places.
+  List<CopyCount<CopyArt>> get appliedArts => const [];
 
   /// Tuiles agrandissables, dans l'ordre de la grille : une vignette et pas
   /// de design manquant (FT-084, ← →).
@@ -1796,7 +1804,12 @@ class ForgeState extends Equatable {
     this.importNotice,
     this.deckExport,
     this.deckTransfer = false,
+    this.collapsed = const {},
   });
+
+  /// FT-123 : catégories repliées du panneau ; retenues jusqu'à la
+  /// fermeture de l'app, jamais enregistrées.
+  final Set<ArtCategory> collapsed;
 
   /// FT-121 : export et import d'un deck `.zip` disponibles (desktop, web) ;
   /// sans eux (mobile), « Copier la decklist » reste un bouton.
@@ -1872,8 +1885,10 @@ class ForgeState extends Equatable {
     Object? deckImport = _unset,
     Object? importNotice = _unset,
     Object? deckExport = _unset,
+    Set<ArtCategory>? collapsed,
   }) {
     return ForgeState(
+      collapsed: collapsed ?? this.collapsed,
       deckImport: deckImport == _unset
           ? this.deckImport
           : deckImport as DeckImportStatus?,
@@ -1931,5 +1946,6 @@ class ForgeState extends Equatable {
     importNotice,
     deckExport,
     deckTransfer,
+    collapsed,
   ];
 }

@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../domain/models/card_language.dart';
 import '../domain/models/deck_entry.dart';
+import 'cubit/forge_state.dart' show ArtCategory;
 
 /// Clés stables pour les tests widget.
 abstract final class ForgeKeys {
@@ -125,6 +126,13 @@ abstract final class ForgeKeys {
   static Key applyAllOn(CardKey printing) =>
       Key('forge.copies.applyAll.${printing.value}');
   static const printingsSeparator = Key('forge.printings.separator');
+
+  /// FT-123 : catégories du panneau.
+  static const thisCopy = Key('forge.category.thisCopy');
+  static Key category(ArtCategory c) => Key('forge.category.${c.name}');
+  static Key categoryToggle(ArtCategory c) =>
+      Key('forge.category.${c.name}.toggle');
+  static Key appliedArt(int i) => Key('forge.category.applied.$i');
 
   // FT-079 — langue des cartes
   static Key cardLanguage(CardKey key) => Key('forge.card.${key.value}.lang');
