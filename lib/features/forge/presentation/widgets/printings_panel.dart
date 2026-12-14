@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 
 import '../../domain/art_filters.dart';
@@ -13,6 +14,7 @@ import '../formats.dart';
 import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
 import '../theme/forge_text.dart';
+import '../motion/copy_shift.dart';
 import 'card_tile.dart' show ThumbnailImage;
 import 'art_category.dart';
 import 'art_filters_bar.dart';
@@ -404,7 +406,11 @@ class PrintingsPanel extends StatelessWidget {
           Expanded(
             child: BandTileSize(
               size: _categoryMode ? tileSize : BandTileSize.regular,
-              child: Builder(builder: (context) => _body(context, variants)),
+              // FT-128 (MA4) : la bande glisse d'un exemplaire à l'autre.
+              child: CopyShift(
+                copy: preview.openCopyRef,
+                child: Builder(builder: (context) => _body(context, variants)),
+              ),
             ),
           ),
           if (note != null)

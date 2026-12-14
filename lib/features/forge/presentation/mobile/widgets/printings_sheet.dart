@@ -23,6 +23,7 @@ import '../mobile_keys.dart';
 import 'mobile_buttons.dart';
 import 'mobile_import_sheet.dart' show MobileSheetHeader;
 import '../../widgets/game_scope.dart';
+import '../../motion/copy_shift.dart';
 
 /// Feuille du choix des arts (FT-126, maquette JB à JF2) : haut fixe (nom,
 /// rangée des exemplaires, filtres), milieu qui défile (Langue, Cet
@@ -135,54 +136,58 @@ class PrintingsSheet extends StatelessWidget {
               if (card != null && copies > 1) _copiesRow(context, card),
               if (card?.identity != null) _filters(context),
               Expanded(
-                child: CustomScrollView(
-                  key: MobileKeys.sheetBody,
-                  slivers: [
-                    SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                      sliver: SliverList.list(
-                        children: [
-                          if (card?.printedName case final printed?)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 8),
-                              child: Text(
-                                printed,
-                                style: ForgeText.ui(
-                                  ForgeSize.caption,
-                                  color: c.fg3,
+                // FT-128 (MA4) : la bande glisse d'un exemplaire à l'autre.
+                child: CopyShift(
+                  copy: preview.openCopyRef,
+                  child: CustomScrollView(
+                    key: MobileKeys.sheetBody,
+                    slivers: [
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                        sliver: SliverList.list(
+                          children: [
+                            if (card?.printedName case final printed?)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 8),
+                                child: Text(
+                                  printed,
+                                  style: ForgeText.ui(
+                                    ForgeSize.caption,
+                                    color: c.fg3,
+                                  ),
                                 ),
                               ),
-                            ),
-                          // Décision du 2026-12-14 : la langue en tête de la
-                          // partie qui défile.
-                          if (_languageable)
-                            _languageRow(context, openList, padded: false),
-                          if (_languageable &&
-                              card!.lang != CardLanguage.en &&
-                              card.lowRes)
-                            _lowResInset(context, card, padded: false),
-                          if (card?.design != null && onRevert != null)
-                            Padding(
-                              padding: const EdgeInsets.only(top: 12),
-                              child: Align(
-                                alignment: Alignment.centerLeft,
-                                child: MobileSecondaryButton(
-                                  key: MobileKeys.revertToScryfall,
-                                  label:
-                                      '${GameScope.copyOf(context).revertLabel} · '
-                                      '${card!.code}',
-                                  icon: ForgeIcons.undo,
-                                  onPressed: onRevert,
+                            // Décision du 2026-12-14 : la langue en tête de la
+                            // partie qui défile.
+                            if (_languageable)
+                              _languageRow(context, openList, padded: false),
+                            if (_languageable &&
+                                card!.lang != CardLanguage.en &&
+                                card.lowRes)
+                              _lowResInset(context, card, padded: false),
+                            if (card?.design != null && onRevert != null)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 12),
+                                child: Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: MobileSecondaryButton(
+                                    key: MobileKeys.revertToScryfall,
+                                    label:
+                                        '${GameScope.copyOf(context).revertLabel} · '
+                                        '${card!.code}',
+                                    icon: ForgeIcons.undo,
+                                    onPressed: onRevert,
+                                  ),
                                 ),
                               ),
-                            ),
-                          if (card != null) ..._categories(context, card),
-                        ],
+                            if (card != null) ..._categories(context, card),
+                          ],
+                        ),
                       ),
-                    ),
-                    if (card != null) ?_printingsGrid(context, card),
-                    const SliverToBoxAdapter(child: SizedBox(height: 16)),
-                  ],
+                      if (card != null) ?_printingsGrid(context, card),
+                      const SliverToBoxAdapter(child: SizedBox(height: 16)),
+                    ],
+                  ),
                 ),
               ),
               if (card != null && copies > 1) _applyBar(context, card),
