@@ -71,7 +71,7 @@ Pas d'écart avec `proxyforge.py` : le script n'a ni designs perso ni import.
 | 1 | Spec active | `specs/active/FT-121-export-deck.md` | Source de vérité exécutable |
 | 2 | Demande produit | Matéo, 2026-12-11 (tableau ci-dessus) | Intention |
 | 3 | UX / maquette | `refs/export-deck/maquette/` (figée le 2026-12-11) + `refs/maquette/` (charte Forge) | Selon le contrat UI ci-dessous |
-| 4 | Refs temporaires | `refs/export-deck/PROMPT-CLAUDE-DESIGN-export-deck.md` | Support de chantier |
+| 4 | Refs temporaires | `refs/export-deck/PROMPT-CLAUDE-DESIGN-export-deck.md` (supprimé à la clôture, 2026-12-14 ; dans l'historique git) | Support de chantier |
 
 ## Référence design canonique (si UI)
 
@@ -609,4 +609,6 @@ ou par lien ; recadrage à l'import ; mention légale de l'accueil.
 ## Artefacts temporaires
 
 - `refs/export-deck/` : prompt de maquette, maquette reçue, preuves de QA.
+  Purge P7 (2026-12-14) : prompt supprimé ; la maquette (`maquette/`,
+  design canonique) est gardée. Aucune preuve de QA n'y était rangée.
 - `plans/export-deck/` : gitignored.
