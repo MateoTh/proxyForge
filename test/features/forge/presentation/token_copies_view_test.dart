@@ -232,7 +232,7 @@ void main() {
       expect(find.byKey(ForgeKeys.appliedArt(0)), findsOneWidget);
       expect(find.byKey(ForgeKeys.copyNext), findsOneWidget);
       expect(find.byKey(ForgeKeys.applyAll), findsOneWidget);
-      expect(find.byKey(ForgeKeys.applyPlus), findsNothing);
+      expect(find.text('Appliquer à'), findsNothing);
       expect(
         tester.getSize(find.byKey(ForgeKeys.printingsPanel)).height,
         PrintingsPanel.height,

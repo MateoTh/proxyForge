@@ -183,8 +183,8 @@ void main() {
       expect(find.byKey(ForgeKeys.designTile('d1')), findsNothing);
       // FT-125 (pivot de FT-113 AC-9) : plus de compteur ; la bande est en
       // catégories, le nombre de designs est celui de « Designs perso ».
-      expect(find.byKey(ForgeKeys.applyMinus), findsNothing);
-      expect(find.byKey(ForgeKeys.regroupButton), findsNothing);
+      expect(find.text('Appliquer à'), findsNothing);
+      expect(find.text('Tout regrouper'), findsNothing);
       expect(
         find.descendant(
           of: find.byKey(ForgeKeys.categoryToggle(ArtCategory.designs)),
@@ -199,7 +199,7 @@ void main() {
     testWidgets('A token with one copy has no counter', (tester) async {
       await _pump(tester, open(_tokenCard('tafr-15', 'Treasure', qty: 1)));
       expect(find.byKey(ForgeKeys.importDesign), findsOneWidget);
-      expect(find.byKey(ForgeKeys.applyMinus), findsNothing);
+      expect(find.text('Appliquer à'), findsNothing);
     });
 
     testWidgets('A token wearing a design offers Revenir à Scryfall', (
@@ -377,9 +377,10 @@ void main() {
       expect(find.byKey(MobileKeys.importDesign), findsOneWidget);
       expect(find.byKey(MobileKeys.designTile('t1')), findsOneWidget);
       expect(find.byKey(MobileKeys.designTile('d1')), findsNothing);
-      // FT-113 AC-9 : la rangée du compteur, sans « Tout regrouper ».
-      expect(find.byKey(MobileKeys.applyMinus), findsOneWidget);
-      expect(find.byKey(MobileKeys.regroupButton), findsNothing);
+      // FT-126 (pivot de FT-113 AC-9) : plus de compteur ni de « Tout
+      // regrouper » dans la feuille.
+      expect(find.text('Appliquer à'), findsNothing);
+      expect(find.text('Tout regrouper'), findsNothing);
     });
   });
 }

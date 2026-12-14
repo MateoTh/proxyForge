@@ -2007,12 +2007,11 @@ void main() {
       input: const FileDecklist(name: 'deck-test.txt', text: '…'),
       preview: p,
     );
-    PreviewState preview(List<PreviewCard> cards, {CardKey? open, int? n}) =>
+    PreviewState preview(List<PreviewCard> cards, {CardKey? open}) =>
         PreviewState(
           summary: const RunSummary(lineCount: 2, cardCount: 12),
           cards: cards,
           open: open,
-          applyCount: n,
           catalogs: catalog,
           printings: open == null ? PrintingsLoad.idle : PrintingsLoad.ready,
         );
@@ -2029,53 +2028,21 @@ void main() {
       await _pumpState(
         tester,
         stateWith(
-          preview(
-            [plains('otj-272', 11), sol],
-            open: const CardKey('otj-272'),
-            n: 6,
-          ),
+          preview([plains('otj-272', 11), sol], open: const CardKey('otj-272')),
         ),
       );
       expect(find.text('Appliquer à'), findsNothing);
       expect(find.text('sur 11'), findsNothing);
-      expect(find.byKey(ForgeKeys.applyPlus), findsNothing);
       expect(find.text('Tout regrouper'), findsNothing);
       expect(find.textContaining('· groupe'), findsNothing);
       // FT-123 (pivot annoncé) : la bande d'une carte est en catégories,
       // sans l'infobulle du compteur sur les vignettes.
       expect(find.byTooltip('Appliquer à 6 exemplaires'), findsNothing);
     });
-
-    testWidgets('AC-5 - Split card: group header, no carried printings first', (
-      tester,
-    ) async {
-      await setWindow(tester);
-      final cubit = await _pumpState(
-        tester,
-        stateWith(preview(split, open: const CardKey('blb-262'))),
-      );
-      expect(find.text('· groupe BLB 262'), findsOneWidget);
-      // FT-125 (pivot annoncé) : plus de compteur.
-      expect(find.text('sur 6'), findsNothing);
-      expect(
-        find.byTooltip('Remettre les 11 exemplaires sur BLB 262'),
-        findsOneWidget,
-      );
-      // FT-123 (pivot annoncé) : plus d'impressions portées en tête, de
-      // séparateur ni de `×5` ; « Impressions » suit l'ordre du catalogue
-      // (categories_view_test, AC-6).
-      expect(find.byKey(ForgeKeys.printingsSeparator), findsNothing);
-      expect(
-        find.descendant(
-          of: find.byKey(const ValueKey('printing-otj-272')),
-          matching: find.text('×5'),
-        ),
-        findsNothing,
-      );
-
-      await tester.tap(find.byKey(ForgeKeys.regroupButton));
-      verify(cubit.regroupOpen).called(1);
-    });
+    // FT-126 (pivot annoncé) : compteur « Appliquer à n sur N » et « Tout
+    // regrouper » retirés partout ; choix par exemplaire couvert par FT-122 à
+    // FT-126. Test retiré : « AC-5 - Split card: group header, no carried
+    // printings first ».
 
     // FT-098 (A2) : plus de « 1 exemplaire », ni de compteur.
     testWidgets('AC-5 - A single copy: no counter, no « 1 exemplaire »', (

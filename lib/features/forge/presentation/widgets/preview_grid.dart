@@ -88,6 +88,18 @@ class PreviewGrid extends StatelessWidget {
     return out;
   }
 
+  /// Légende d'un éventail (FT-122) : FT-125 (retour d'essai), le badge
+  /// ×N dit le nombre — un seul art, son code seul (« OTJ 272 ») ;
+  /// plusieurs, « 4 × BLB 262 · 3 × DSK 272 ».
+  static String legendOf(PreviewState preview, String groupId) {
+    final lines = CopySlots.lines(preview.slotsOf(groupId));
+    String code(CopyArt art) => _artCode(preview.groupForArt(groupId, art)!);
+    if (lines.length == 1) return code(lines.first.art);
+    return splitCodesLegend([
+      for (final l in lines) (qty: l.qty, code: code(l.art)),
+    ]);
+  }
+
   @override
   Widget build(BuildContext context) {
     final grid = LayoutBuilder(
@@ -160,18 +172,7 @@ class PreviewGrid extends StatelessWidget {
                   }
                 }
               }
-              final lines = CopySlots.lines(slots);
-              final legend = lines.length == 1
-                  // FT-125 (retour d'essai) : le badge ×N dit le nombre ;
-                  // un seul art, son code seul.
-                  ? _artCode(copies.first)
-                  : splitCodesLegend([
-                      for (final l in lines)
-                        (
-                          qty: l.qty,
-                          code: _artCode(preview.groupForArt(groupId, l.art)!),
-                        ),
-                    ]);
+              final legend = legendOf(preview, groupId);
               final ref = preview.openCopyRef;
               final undo = preview.undo;
               final flash =

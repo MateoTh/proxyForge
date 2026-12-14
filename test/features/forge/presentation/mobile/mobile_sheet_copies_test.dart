@@ -111,6 +111,7 @@ Future<_MockCubit> _pump(
   whenListen(cubit, const Stream<ForgeState>.empty(), initialState: state);
   when(() => cubit.openCopy(any(), any())).thenAnswer((_) async {});
   when(() => cubit.setGroupLanguage(any())).thenAnswer((_) async {});
+  when(cubit.retryPrintings).thenAnswer((_) async {});
   await tester.pumpWidget(
     MaterialApp(
       theme: forgeTheme(Brightness.light),
@@ -132,8 +133,19 @@ Future<_MockCubit> _pump(
 Finder _inBody(Finder f) =>
     find.descendant(of: find.byKey(MobileKeys.sheetBody), matching: f);
 
+/// La partie qui défile construit ses rangées à la demande : on la fait
+/// défiler jusqu'à [f].
 Future<void> _show(WidgetTester tester, Finder f) async {
-  await tester.ensureVisible(f);
+  await tester.scrollUntilVisible(
+    f,
+    120,
+    scrollable: find
+        .descendant(
+          of: find.byKey(MobileKeys.sheetBody),
+          matching: find.byType(Scrollable),
+        )
+        .first,
+  );
   await tester.pump();
 }
 

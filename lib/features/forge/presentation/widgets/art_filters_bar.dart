@@ -25,9 +25,14 @@ class ArtFiltersBar extends StatefulWidget {
     required this.onSet,
     required this.onArtist,
     required this.onClear,
+    this.compact = false,
   });
 
   static const double height = 44;
+
+  /// FT-126 : version téléphone (maquette JB) — marges de 16, sans icône,
+  /// le nombre d'impressions sur une ligne sous les filtres.
+  final bool compact;
 
   /// Au-delà, une liste a un champ de recherche.
   static const int searchThreshold = 10;
@@ -98,6 +103,93 @@ class _ArtFiltersBarState extends State<ArtFiltersBar> {
     final total = widget.total;
     final filtering = (total ?? 0) >= 2;
     final artistLabel = filterArtistLabel(illustrator: widget.illustrator);
+    final countText = total == null
+        ? null
+        : Text(
+            filterCount(widget.shown ?? total, total, filtered: !f.isEmpty),
+            key: ForgeKeys.filterCount,
+            maxLines: 1,
+            style: widget.compact
+                ? ForgeText.ui(ForgeSize.caption, color: c.fg3)
+                : ForgeText.ui(ForgeSize.body, color: c.fg2),
+          );
+    final chips = SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        spacing: 8,
+        children: [
+          if (filtering && o.fullArt)
+            _FullArtBox(
+              checked: f.fullArt,
+              onTap: () => widget.onFullArt(!f.fullArt),
+            ),
+          if (filtering && o.sets.isNotEmpty)
+            _FilterDropdown(
+              portal: _portals[_List.set]!,
+              buttonKey: ForgeKeys.filterSet,
+              clearKey: ForgeKeys.filterSetClear,
+              label: filterSetLabel,
+              active: f.set == null ? null : filterSetActive(f.set!),
+              open: _open == _List.set,
+              onToggle: () => _toggle(_List.set),
+              onClose: _close,
+              onClear: () => widget.onSet(null),
+              searchHint: filterSearchHint('extension'),
+              options: [
+                for (final s in o.sets)
+                  (value: s.code, label: filterSetOption(s.code, s.name)),
+              ],
+              selected: f.set,
+              onPick: (v) {
+                _close();
+                widget.onSet(v);
+              },
+            ),
+          if (filtering && o.artists.isNotEmpty)
+            _FilterDropdown(
+              portal: _portals[_List.artist]!,
+              buttonKey: ForgeKeys.filterArtist,
+              clearKey: ForgeKeys.filterArtistClear,
+              label: artistLabel,
+              active: f.artist,
+              open: _open == _List.artist,
+              onToggle: () => _toggle(_List.artist),
+              onClose: _close,
+              onClear: () => widget.onArtist(null),
+              searchHint: filterSearchHint(
+                widget.illustrator ? 'illustrateur' : 'artiste',
+              ),
+              options: [for (final a in o.artists) (value: a, label: a)],
+              selected: f.artist,
+              onPick: (v) {
+                _close();
+                widget.onArtist(v);
+              },
+            ),
+          if (!f.isEmpty)
+            _Link(
+              key: ForgeKeys.filterClearAll,
+              label: filterClearAllLabel,
+              onTap: widget.onClear,
+            ),
+        ],
+      ),
+    );
+    if (widget.compact) {
+      return Padding(
+        key: ForgeKeys.filterBar,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          spacing: 4,
+          children: [
+            SizedBox(height: 36, child: chips),
+            ?countText,
+          ],
+        ),
+      );
+    }
     return Container(
       key: ForgeKeys.filterBar,
       height: ArtFiltersBar.height,
@@ -107,82 +199,8 @@ class _ArtFiltersBarState extends State<ArtFiltersBar> {
         children: [
           Icon(ForgeIcons.filter, size: 16, color: c.fg2),
           // Une fenêtre étroite fait défiler les filtres, le nombre reste.
-          Expanded(
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                spacing: 8,
-                children: [
-                  if (filtering && o.fullArt)
-                    _FullArtBox(
-                      checked: f.fullArt,
-                      onTap: () => widget.onFullArt(!f.fullArt),
-                    ),
-                  if (filtering && o.sets.isNotEmpty)
-                    _FilterDropdown(
-                      portal: _portals[_List.set]!,
-                      buttonKey: ForgeKeys.filterSet,
-                      clearKey: ForgeKeys.filterSetClear,
-                      label: filterSetLabel,
-                      active: f.set == null ? null : filterSetActive(f.set!),
-                      open: _open == _List.set,
-                      onToggle: () => _toggle(_List.set),
-                      onClose: _close,
-                      onClear: () => widget.onSet(null),
-                      searchHint: filterSearchHint('extension'),
-                      options: [
-                        for (final s in o.sets)
-                          (
-                            value: s.code,
-                            label: filterSetOption(s.code, s.name),
-                          ),
-                      ],
-                      selected: f.set,
-                      onPick: (v) {
-                        _close();
-                        widget.onSet(v);
-                      },
-                    ),
-                  if (filtering && o.artists.isNotEmpty)
-                    _FilterDropdown(
-                      portal: _portals[_List.artist]!,
-                      buttonKey: ForgeKeys.filterArtist,
-                      clearKey: ForgeKeys.filterArtistClear,
-                      label: artistLabel,
-                      active: f.artist,
-                      open: _open == _List.artist,
-                      onToggle: () => _toggle(_List.artist),
-                      onClose: _close,
-                      onClear: () => widget.onArtist(null),
-                      searchHint: filterSearchHint(
-                        widget.illustrator ? 'illustrateur' : 'artiste',
-                      ),
-                      options: [
-                        for (final a in o.artists) (value: a, label: a),
-                      ],
-                      selected: f.artist,
-                      onPick: (v) {
-                        _close();
-                        widget.onArtist(v);
-                      },
-                    ),
-                  if (!f.isEmpty)
-                    _Link(
-                      key: ForgeKeys.filterClearAll,
-                      label: filterClearAllLabel,
-                      onTap: widget.onClear,
-                    ),
-                ],
-              ),
-            ),
-          ),
-          if (total != null)
-            Text(
-              filterCount(widget.shown ?? total, total, filtered: !f.isEmpty),
-              key: ForgeKeys.filterCount,
-              maxLines: 1,
-              style: ForgeText.ui(ForgeSize.body, color: c.fg2),
-            ),
+          Expanded(child: chips),
+          ?countText,
         ],
       ),
     );

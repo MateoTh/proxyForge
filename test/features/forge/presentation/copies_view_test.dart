@@ -403,7 +403,6 @@ void main() {
       expect(find.text('Appliquer à'), findsNothing);
       expect(find.text('Tout regrouper'), findsNothing);
       expect(find.textContaining('· groupe'), findsNothing);
-      expect(find.byKey(ForgeKeys.applyMinus), findsNothing);
     });
 
     testWidgets('Disabled when every copy carries the art', (tester) async {

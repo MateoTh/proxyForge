@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -8,6 +10,7 @@ import '../../cubit/forge_state.dart';
 import '../../theme/forge_colors.dart';
 import '../../theme/forge_icons.dart';
 import '../../theme/forge_text.dart';
+import '../../widgets/card_fan.dart';
 import '../../widgets/card_tile.dart' show ThumbnailImage;
 import '../../widgets/design_dialogs.dart' show DesignsDialog, NoticeBanner;
 import '../../widgets/preview_grid.dart' show PreviewGrid;
@@ -39,8 +42,6 @@ class MobilePreviewScreen extends StatelessWidget {
     required this.onCloseCard,
     required this.onSelect,
     required this.onRetry,
-    required this.onApplyCount,
-    required this.onRegroup,
     required this.onUndo,
     required this.onDismissUndo,
   });
@@ -54,9 +55,7 @@ class MobilePreviewScreen extends StatelessWidget {
   final void Function(ArtworkVariant variant) onSelect;
   final VoidCallback onRetry;
 
-  /// FT-065 : compteur, « Tout regrouper », message d'annulation.
-  final ValueChanged<int> onApplyCount;
-  final VoidCallback onRegroup;
+  /// Message d'annulation (FT-065, FT-122).
   final VoidCallback onUndo;
   final VoidCallback onDismissUndo;
 
@@ -157,8 +156,16 @@ class MobilePreviewScreen extends StatelessWidget {
               onClose: onCloseCard,
               onSelect: onSelect,
               onRetry: onRetry,
-              onApplyCount: onApplyCount,
-              onRegroup: onRegroup,
+              // FT-126 : exemplaire par exemplaire, comme sur desktop.
+              collapsed: state.collapsed,
+              onOpenCopy: context.read<ForgeCubit>().openCopy,
+              onApplyAll: context.read<ForgeCubit>().applyToAllCopies,
+              onApplyArt: context.read<ForgeCubit>().applyArtToCopy,
+              onToggleCategory: context.read<ForgeCubit>().toggleCategory,
+              onFullArtFilter: context.read<ForgeCubit>().setFullArtFilter,
+              onSetFilter: context.read<ForgeCubit>().setSetFilter,
+              onArtistFilter: context.read<ForgeCubit>().setArtistFilter,
+              onClearFilters: context.read<ForgeCubit>().clearFilters,
               onImportDesign: () => _import(context, preview),
               onSelectDesign: context.read<ForgeCubit>().selectDesign,
               onRevert: context.read<ForgeCubit>().revertToScryfall,
@@ -171,7 +178,7 @@ class MobilePreviewScreen extends StatelessWidget {
           Positioned(
             left: 16,
             right: 16,
-            bottom: preview.open != null ? 480 : 140,
+            bottom: _bannerBottom(preview),
             child: Center(
               child: NoticeBanner(
                 notice: notice,
@@ -196,7 +203,7 @@ class MobilePreviewScreen extends StatelessWidget {
             left: 16,
             right: 16,
             // Au-dessus de la feuille si elle est ouverte, sinon du pied.
-            bottom: preview.open != null ? 480 : 140,
+            bottom: _bannerBottom(preview),
             child: Center(
               child: UndoBanner(
                 undo: undo,
@@ -208,6 +215,16 @@ class MobilePreviewScreen extends StatelessWidget {
           ),
       ],
     );
+  }
+
+  /// FT-126 : au-dessus du bouton « Appliquer aux N exemplaires » quand
+  /// la feuille est ouverte (bas de la feuille s'il n'y en a pas), sinon
+  /// au-dessus du pied.
+  double _bannerBottom(PreviewState preview) {
+    final card = preview.openCard;
+    if (preview.open == null || card == null) return 140;
+    final copies = preview.copyTotal(card.groupId);
+    return (copies > 1 ? PrintingsSheet.applyBarHeight : 0) + 12;
   }
 
   /// Feuille « Importer » : Photothèque, fichier, ou Mes designs.
@@ -260,19 +277,71 @@ class MobilePreviewScreen extends StatelessWidget {
             );
           }
         } else {
+          final cubit = context.read<ForgeCubit>();
+          final rowWidth = width;
           for (final item in PreviewGrid.items(preview.cards)) {
             final card = item.first;
-            if (item.length > 1) {
-              rows.add([
-                _Full(
-                  MobileCardGroupFrame(
-                    groups: item,
-                    thumbnailImage: thumbnailImage,
-                    open: preview.open,
-                    onOpen: onOpen,
+            final groupId = card.groupId;
+            final slots = preview.slotsOf(groupId);
+            // FT-126 (maquette JA) : un éventail sur sa rangée, étalé sur
+            // toute la largeur ; une carte seule avant lui reste seule.
+            if (slots.isNotEmpty) {
+              final copies = [
+                for (final a in slots) preview.groupForArt(groupId, a)!,
+              ];
+              final n = copies.length;
+              final per =
+                  (rowWidth - tileWidth) / (n - 1) >= PreviewGrid.fanMinStep
+                  ? n
+                  : math.max(
+                      2,
+                      ((rowWidth - tileWidth) / PreviewGrid.fanMinStep)
+                              .floor() +
+                          1,
+                    );
+              final ref = preview.openCopyRef;
+              final undo = preview.undo;
+              final flash =
+                  undo != null &&
+                      undo.kind == PreviewUndoKind.appliedToAll &&
+                      ref?.groupId == groupId
+                  ? undo
+                  : null;
+              final legend = PreviewGrid.legendOf(preview, groupId);
+              for (var start = 0; start < n; start += per) {
+                final count = math.min(per, n - start);
+                final last = start + count == n;
+                rows.add([
+                  _Full(
+                    CardFan(
+                      key: ValueKey('fan-$groupId-$start'),
+                      groupId: groupId,
+                      name: card.name,
+                      copies: copies.sublist(start, start + count),
+                      start: start,
+                      total: n,
+                      tileWidth: tileWidth,
+                      offset: count > 1
+                          ? (rowWidth - tileWidth) / (count - 1)
+                          : 0,
+                      thumbnailImage: thumbnailImage,
+                      legend: legend,
+                      openIndex: ref?.groupId == groupId ? ref!.index : null,
+                      modified: preview.cardModified(groupId),
+                      badge: start == 0,
+                      caption: last,
+                      flashToken: flash,
+                      isFlipped: (i) =>
+                          preview.isCopyFlipped(CopyRef(groupId, i)),
+                      onOpen: card.identity == null
+                          ? null
+                          : (i) => cubit.openCopy(groupId, i),
+                      onFlip: (i) => cubit.toggleCopyFace(CopyRef(groupId, i)),
+                      designCount: preview.designCount(copies.first),
+                    ),
                   ),
-                ),
-              ]);
+                ]);
+              }
               continue;
             }
             single(
@@ -288,7 +357,6 @@ class MobilePreviewScreen extends StatelessWidget {
           }
           // FT-103 (MB11) : les jetons du deck en fin de grille.
           if (preview.tokens.isNotEmpty || preview.tokensLoading) {
-            final cubit = context.read<ForgeCubit>();
             rows.add([
               _Full(
                 MobileTokenSection(
@@ -301,6 +369,9 @@ class MobilePreviewScreen extends StatelessWidget {
                   onPairQty: cubit.setPairQty,
                   onBackAction: cubit.openBackPicker,
                   onOpen: onOpen,
+                  onOpenCopy: cubit.openCopy,
+                  onToggleGroup: cubit.setTokenGroupEnabled,
+                  onStepGroup: cubit.stepTokenGroup,
                 ),
               ),
             ]);

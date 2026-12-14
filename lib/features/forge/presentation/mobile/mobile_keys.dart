@@ -52,10 +52,6 @@ abstract final class MobileKeys {
   static const sheetApplyAll = Key('mobile.sheet.applyAll');
 
   // FT-065 — répartition des exemplaires
-  static Key cardGroup(String groupId) => Key('mobile.cardGroup.$groupId');
-  static const applyMinus = Key('mobile.apply.minus');
-  static const applyPlus = Key('mobile.apply.plus');
-  static const regroupButton = Key('mobile.regroup');
   static const undoButton = Key('mobile.undo');
   static Key variantTile(CardKey key) => Key('mobile.variant.${key.value}');
 
@@ -79,7 +75,6 @@ abstract final class MobileKeys {
   static Key importSource(ImportSource source) =>
       Key('mobile.import.${source.name}');
   static Key designTile(String id) => Key('mobile.designs.tile.$id');
-  static const designsSeparator = Key('mobile.designs.separator');
   static Key designCount(CardKey key) =>
       Key('mobile.card.${key.value}.designs');
   static const designsButton = Key('mobile.designs.button');

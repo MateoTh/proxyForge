@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../../domain/models/card_language.dart';
 
 import '../../cubit/forge_state.dart';
-import '../../../domain/models/deck_entry.dart';
 import '../../formats.dart';
 import '../../theme/forge_colors.dart';
 import '../../theme/forge_icons.dart';
@@ -246,95 +245,6 @@ class CheckBadge extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(color: c.fg1),
       child: Icon(ForgeIcons.check, size: 14, color: c.bg),
-    );
-  }
-}
-
-/// Cadre d'une carte répartie sur mobile (FT-065, maquette H2) : pleine
-/// largeur de la grille, groupes côte à côte (gap 14), nom une fois et
-/// `11 = 5 + 6` ; rayon 0 (FT-091), débord 6 (8 en bas), contour `pr` 2 px
-/// si une de ses cartes est ouverte dans la feuille, `bd` sinon.
-class MobileCardGroupFrame extends StatelessWidget {
-  const MobileCardGroupFrame({
-    super.key,
-    required this.groups,
-    required this.thumbnailImage,
-    required this.open,
-    required this.onOpen,
-  });
-
-  final List<PreviewCard> groups;
-  final ThumbnailImage thumbnailImage;
-  final CardKey? open;
-  final void Function(CardKey key) onOpen;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = ForgeColors.of(context);
-    final anyOpen = groups.any((g) => g.key == open);
-    return Stack(
-      key: MobileKeys.cardGroup(groups.first.groupId),
-      clipBehavior: Clip.none,
-      children: [
-        Positioned(
-          left: -6,
-          top: -6,
-          right: -6,
-          bottom: -8,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: c.sf,
-              border: Border.all(
-                color: anyOpen ? c.pr : c.bd,
-                width: anyOpen ? 2 : 1,
-              ),
-            ),
-          ),
-        ),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 8,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 14,
-              children: [
-                for (final g in groups)
-                  Expanded(
-                    child: MobileCardTile(
-                      key: MobileKeys.cardTile(g.key),
-                      card: g,
-                      thumbnailImage: thumbnailImage,
-                      open: g.key == open,
-                      grouped: true,
-                      onTap: () => onOpen(g.key),
-                    ),
-                  ),
-              ],
-            ),
-            ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 24),
-              child: Row(
-                spacing: 8,
-                children: [
-                  Flexible(
-                    child: Text(
-                      groups.first.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: ForgeText.ui(ForgeSize.body, color: c.fg1),
-                    ),
-                  ),
-                  Text(
-                    splitLegend([for (final g in groups) g.qty]),
-                    style: ForgeText.mono(ForgeSize.caption, color: c.fg3),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ],
     );
   }
 }

@@ -120,11 +120,6 @@ String languageFieldLabel(
     ? '${language.label} (préférée)'
     : language.label;
 
-/// Aide sous la bande (MB6) : « 6 impressions · balayez pour voir les
-/// autres ».
-String printingsSwipeHint(int count) =>
-    '${printingsMeta(count)} · balayez pour voir les autres';
-
 // --- Terminé (FT-046, maquette refs/mobile rangée 5) -------------------------
 
 const String previewSectionLabel = 'APERÇU';

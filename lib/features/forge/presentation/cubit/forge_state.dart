@@ -1002,7 +1002,6 @@ class PreviewState extends Equatable {
     this.catalogs = const {},
     this.printings = PrintingsLoad.idle,
     this.printColors = false,
-    this.applyCount,
     this.originals = const {},
     this.undo,
     this.designs = const DesignLibrary([]),
@@ -1062,9 +1061,6 @@ class PreviewState extends Equatable {
 
   /// Vignettes en couleurs d'impression (FT-060) ; désactivé par défaut.
   final bool printColors;
-
-  /// Compteur « Appliquer à [n] sur N » du panneau (FT-065) ; `null` : N.
-  final int? applyCount;
 
   /// Composition `{impression → qté}` de chaque carte au chargement
   /// (FT-065), par [PreviewCard.groupId] : une carte est modifiée quand la
@@ -1335,14 +1331,10 @@ class PreviewState extends Equatable {
     for (final t in tokens) t.card,
   ].where((c) => c.design?.id == design.id).fold(0, (sum, c) => sum + c.qty);
 
-  /// Exemplaires visés par le prochain choix d'impression : borné à la
-  /// quantité du groupe ouvert.
-  int get applyTo {
-    // FT-122 : un exemplaire ouvert, un clic ne change que lui.
-    if (openCopyRef != null) return 1;
-    final total = openCard?.qty ?? 1;
-    return (applyCount ?? total).clamp(1, total);
-  }
+  /// Exemplaires visés par le prochain choix d'impression : FT-122, un
+  /// exemplaire ouvert ne change que lui ; une carte ouverte en entier (un
+  /// seul exemplaire), tout son groupe. FT-126 : plus de compteur.
+  int get applyTo => openCopyRef != null ? 1 : (openCard?.qty ?? 1);
 
   /// Groupes de la carte [groupId], dans l'ordre de la grille ; FT-125 : ou
   /// les arts du jeton [groupId], dans l'ordre de la section.
@@ -1506,7 +1498,6 @@ class PreviewState extends Equatable {
     Map<String, List<Printing>>? catalogs,
     PrintingsLoad? printings,
     bool? printColors,
-    Object? applyCount = _unset,
     Map<String, Map<CardKey, int>>? originals,
     Object? undo = _unset,
     DesignLibrary? designs,
@@ -1546,7 +1537,6 @@ class PreviewState extends Equatable {
       catalogs: catalogs ?? this.catalogs,
       printings: printings ?? this.printings,
       printColors: printColors ?? this.printColors,
-      applyCount: applyCount == _unset ? this.applyCount : applyCount as int?,
       originals: originals ?? this.originals,
       undo: undo == _unset ? this.undo : undo as PreviewUndo?,
       designs: designs ?? this.designs,
@@ -1591,7 +1581,6 @@ class PreviewState extends Equatable {
     catalogs,
     printings,
     printColors,
-    applyCount,
     originals,
     undo,
     designs,
@@ -1634,7 +1623,6 @@ class LanguageProgress extends Equatable {
 
 enum PreviewUndoKind {
   merged,
-  regrouped,
   designImported,
   designApplied,
   languageApplied,

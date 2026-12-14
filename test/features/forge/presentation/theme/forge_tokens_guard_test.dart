@@ -31,6 +31,9 @@ const _listA = {
   // ouvert et de « Appliquer aux N » (`pr`), le bouton « Aux N » (`pr`).
   'lib/features/forge/presentation/widgets/card_fan.dart',
   'lib/features/forge/presentation/widgets/printing_tile.dart',
+  // FT-126 (maquette refs/choix-des-arts, JB) : la vignette de l'exemplaire
+  // ouvert, cernée de l'accent, dans la rangée des exemplaires.
+  'lib/features/forge/presentation/mobile/widgets/printings_sheet.dart',
 };
 
 /// Liste B : couleurs littérales autorisées (supports physiques, voile noir

@@ -280,7 +280,7 @@ class TokenSection extends StatelessWidget {
             SizedBox(
               width: width,
               height: tileHeight + captionHeight,
-              child: _TokenFan(
+              child: TokenFan(
                 groupId: id,
                 name: copies.first.name,
                 copies: copies,
@@ -1038,9 +1038,12 @@ class _Stepper extends StatelessWidget {
 String _artCode(PreviewCard card) => card.design?.name ?? card.code;
 
 /// FT-125 : l'éventail d'un jeton en simple face (maquette H6), avec une
-/// case et un compteur pour tous ses exemplaires.
-class _TokenFan extends StatelessWidget {
-  const _TokenFan({
+/// case et un compteur pour tous ses exemplaires ; FT-126 : [touch] pour le
+/// téléphone (case de 44, compteur tactile).
+class TokenFan extends StatelessWidget {
+  const TokenFan({
+    super.key,
+    this.touch = false,
     required this.groupId,
     required this.name,
     required this.copies,
@@ -1077,6 +1080,7 @@ class _TokenFan extends StatelessWidget {
   final VoidCallback onToggle;
   final ValueChanged<int>? onStep;
   final void Function(int index, String path)? onDrop;
+  final bool touch;
 
   @override
   Widget build(BuildContext context) {
@@ -1120,6 +1124,7 @@ class _TokenFan extends StatelessWidget {
                   key: ForgeKeys.tokenCheckbox(tile),
                   checked: enabled,
                   onTap: onToggle,
+                  size: touch ? 44 : 32,
                 ),
               ),
             ],
@@ -1170,6 +1175,7 @@ class _TokenFan extends StatelessWidget {
                       tile: tile,
                       qty: n,
                       onQty: onStep == null ? null : (q) => onStep!(q - n),
+                      touch: touch,
                     ),
                   ],
                 ),

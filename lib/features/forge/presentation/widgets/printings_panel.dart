@@ -35,8 +35,6 @@ class PrintingsPanel extends StatelessWidget {
     required this.onClose,
     required this.onSelect,
     required this.onRetry,
-    this.onApplyCount,
-    this.onRegroup,
     this.onImportDesign,
     this.onSelectDesign,
     this.onRevert,
@@ -145,7 +143,7 @@ class PrintingsPanel extends StatelessWidget {
     if (card == null || onImportDesign == null || card.identity == null) {
       return false;
     }
-    return _splittable || preview.tokens.any((t) => t.key == card.key);
+    return true;
   }
 
   /// FT-098 (A2) : 344 (la maquette dit 330, où la 3ᵉ ligne sous l'image
@@ -203,30 +201,11 @@ class PrintingsPanel extends StatelessWidget {
   final void Function(ArtworkVariant variant) onSelect;
   final VoidCallback onRetry;
 
-  /// FT-065 : compteur « Appliquer à [n] sur N » ; `null` : pas de compteur.
-  final ValueChanged<int>? onApplyCount;
-
-  /// FT-065 : « Tout regrouper », affiché si la carte est répartie.
-  final VoidCallback? onRegroup;
-
-  /// Une carte du deck (pas un jeton) : elle a un compteur (FT-065).
-  bool get _splittable {
-    final card = preview.openCard;
-    return card != null &&
-        onApplyCount != null &&
-        !preview.tokens.any((t) => t.key == card.key);
-  }
-
   @override
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
     final card = preview.openCard;
     final variants = preview.openVariants;
-    final groups = card == null
-        ? const <PreviewCard>[]
-        : preview.groupOf(card.groupId);
-    final split = groups.length > 1;
-    final total = groups.fold(0, (sum, g) => sum + g.qty);
     final meta = switch (preview.printings) {
       PrintingsLoad.loading => 'Chargement des impressions…',
       // FT-099 (M1) : « 2 designs · 4 impressions ».
@@ -286,7 +265,6 @@ class PrintingsPanel extends StatelessWidget {
                       final children =
                           1 +
                           (printed ? 1 : 0) +
-                          (_splittable && split && !_copyMode ? 1 : 0) +
                           (counter > 0 ? 1 : 0) +
                           (copyNav > 0 ? 1 : 0) +
                           1;
@@ -345,18 +323,6 @@ class PrintingsPanel extends StatelessWidget {
                                 onStep: onStepCopy!,
                               ),
                             ),
-                          if (_splittable && split && !_copyMode)
-                            Flexible(
-                              child: Text(
-                                groupHeader(card!.code),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: ForgeText.ui(
-                                  ForgeSize.body,
-                                  color: c.fg3,
-                                ),
-                              ),
-                            ),
                           // FT-098 : plus de « 1 exemplaire » ni de
                           // séparateurs.
                           if (language && room) ...[
@@ -399,22 +365,6 @@ class PrintingsPanel extends StatelessWidget {
                     onPressed: preview.allCopiesSame(card!.groupId)
                         ? null
                         : onApplyAll,
-                  ),
-                if (_splittable && split && !_copyMode)
-                  Tooltip(
-                    message: regroupTooltip(total, card!.code),
-                    decoration: BoxDecoration(color: c.tip),
-                    textStyle: ForgeText.ui(ForgeSize.caption, color: c.tipFg),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 9,
-                      vertical: 5,
-                    ),
-                    child: ForgeSecondaryButton(
-                      key: ForgeKeys.regroupButton,
-                      label: regroupLabel,
-                      icon: ForgeIcons.merge,
-                      onPressed: onRegroup,
-                    ),
                   ),
                 // FT-077 : la place va à « Revenir à Scryfall ». FT-122 : la
                 // maquette met le compte dans la ligne de filtres (FT-124),

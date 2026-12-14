@@ -201,53 +201,10 @@ void main() {
         );
       },
     );
-
-    blocTest<ForgeCubit, ForgeState>(
-      'With the counter at 2, the card is split perso / Scryfall',
-      build: () => h.build(),
-      act: (c) async {
-        await opened(c);
-        await c.openCard(boltKey);
-        c.setApplyCount(2);
-        await c.importDesign(landscape);
-        await c.confirmCrop('Bolt alter');
-      },
-      verify: (c) {
-        expect(groups(c), [
-          ('perso-d1', 2, 'Bolt alter'),
-          ('2x2-117', 2, null),
-        ]);
-        expect(
-          c.state.input.text,
-          '2 Lightning Bolt (2X2) 117 [perso: Bolt alter]\n'
-          '2 Lightning Bolt (2X2) 117\n1 Sol Ring (C21) 263',
-        );
-        expect(c.state.preview!.modifiedCount, 1);
-      },
-    );
-
-    blocTest<ForgeCubit, ForgeState>(
-      'Choosing a proposed design applies it to n copies',
-      build: () => h.build(),
-      act: (c) async {
-        await opened(c, library: [alter]);
-        await c.openCard(boltKey);
-        c.setApplyCount(2);
-        c.selectDesign(alter);
-      },
-      verify: (c) {
-        expect(groups(c), [
-          ('perso-a1', 2, 'Bolt alter'),
-          ('2x2-117', 2, null),
-        ]);
-        expect(h.designs.written, isEmpty);
-        expect(c.state.preview!.open, const CardKey('perso-a1'));
-        expect(
-          undoMessage(c.state.preview!.undo!),
-          'Bolt alter appliquée à 2 exemplaires',
-        );
-      },
-    );
+    // FT-126 (pivot annoncé) : compteur « Appliquer à n sur N » et « Tout
+    // regrouper » retirés partout ; choix par exemplaire couvert par FT-122 à
+    // FT-126. Tests retirés : « With the counter at 2, the card is split perso
+    // / Scryfall », « Choosing a proposed design applies it to n copies ».
 
     blocTest<ForgeCubit, ForgeState>(
       'Undo after applying restores the decklist',
@@ -263,25 +220,10 @@ void main() {
         expect(c.state.input.text, deck);
       },
     );
-
-    blocTest<ForgeCubit, ForgeState>(
-      'Back to Scryfall merges with the Scryfall group; round trip = unmodified',
-      build: () => h.build(),
-      act: (c) async {
-        await opened(c, library: [alter]);
-        await c.openCard(boltKey);
-        c.setApplyCount(2);
-        c.selectDesign(alter);
-        expect(c.state.preview!.applyTo, 2);
-        c.revertToScryfall();
-      },
-      verify: (c) {
-        expect(groups(c), [('2x2-117', 4, null)]);
-        expect(c.state.input.text, deck);
-        expect(c.state.preview!.modifiedCount, 0);
-        expect(c.state.preview!.open, boltKey);
-      },
-    );
+    // FT-126 (pivot annoncé) : compteur « Appliquer à n sur N » et « Tout
+    // regrouper » retirés partout ; choix par exemplaire couvert par FT-122 à
+    // FT-126. Test retiré : « Back to Scryfall merges with the Scryfall group;
+    // round trip = unmodified ».
 
     blocTest<ForgeCubit, ForgeState>(
       'Cancelling the crop changes nothing',

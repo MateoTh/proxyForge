@@ -128,10 +128,7 @@ void main() {
       expect(first.left, closeTo(16, 1));
       expect(last.right, closeTo(374, 1));
       // Légende en code seul (écart 1).
-      expect(
-        find.descendant(of: fan, matching: find.text('OTJ 272')),
-        findsOneWidget,
-      );
+      expect(find.text('OTJ 272'), findsOneWidget);
       expect(find.text('11 exemplaires · OTJ 272'), findsNothing);
       expect(find.byType(CardFan), findsOneWidget);
     });
@@ -172,7 +169,6 @@ void main() {
         _state(_preview([_plains('otj-272', 4), _plains('blb-262', 3)])),
       );
       expect(find.text('4 × OTJ 272 · 3 × BLB 262'), findsOneWidget);
-      expect(find.byKey(MobileKeys.cardGroup('OP')), findsNothing);
       expect(find.byType(CardFan), findsOneWidget);
     });
   });
@@ -207,7 +203,9 @@ void main() {
     ) async {
       final cubit = await _pump(
         tester,
-        _state(_preview([_kambal], tokens: _tokens)),
+        _state(
+          _preview([_kambal], tokens: _tokens).copyWith(tokenDuplex: false),
+        ),
       );
       when(() => cubit.setTokenGroupEnabled(any(), any())).thenReturn(null);
       when(() => cubit.stepTokenGroup(any(), any())).thenReturn(null);

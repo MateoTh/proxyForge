@@ -456,8 +456,6 @@ class _ForgePageState extends State<ForgePage> {
                                     onClose: cubit.closeCard,
                                     onSelect: cubit.selectVariant,
                                     onRetry: cubit.retryPrintings,
-                                    onApplyCount: cubit.setApplyCount,
-                                    onRegroup: cubit.regroupOpen,
                                     onImportDesign: cubit.pickDesignImage,
                                     onSelectDesign: cubit.selectDesign,
                                     onRevert: cubit.revertToScryfall,

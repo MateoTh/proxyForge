@@ -104,9 +104,6 @@ abstract final class ForgeKeys {
       '${front.value}.${back?.value ?? 'solo'}';
 
   // FT-065 — répartition des exemplaires
-  static const applyMinus = Key('forge.apply.minus');
-  static const applyPlus = Key('forge.apply.plus');
-  static const regroupButton = Key('forge.regroup');
   static const undoButton = Key('forge.undo');
 
   // FT-122 : l'éventail et l'en-tête des exemplaires.

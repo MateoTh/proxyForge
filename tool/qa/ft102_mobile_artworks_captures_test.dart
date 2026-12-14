@@ -143,7 +143,7 @@ final _mb8 = _state(
     open: const CardKey('cmm-641'),
     printings: PrintingsLoad.ready,
     catalogs: {'O-nadier': _nadier},
-    applyCount: 2,
+    // FT-126 : plus de compteur (applyCount retiré).
   ),
 );
 

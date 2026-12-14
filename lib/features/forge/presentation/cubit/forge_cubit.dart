@@ -1343,7 +1343,6 @@ class ForgeCubit extends Cubit<ForgeState> {
         for (final id in {for (final c in cards) c.groupId})
           id: _composition(cards, id),
       },
-      applyCount: null,
       undo: null,
       tokens: section.tokens,
       tokenPins: section.pins,
@@ -2158,7 +2157,6 @@ class ForgeCubit extends Cubit<ForgeState> {
             openCopy: copy,
             printings: PrintingsLoad.ready,
             backPicker: null,
-            applyCount: null,
             undo: keepUndo ? preview.undo : null,
             filters: filters,
           ),
@@ -2174,7 +2172,6 @@ class ForgeCubit extends Cubit<ForgeState> {
           openCopy: copy,
           printings: PrintingsLoad.loading,
           backPicker: null,
-          applyCount: null,
           undo: keepUndo ? preview.undo : null,
           filters: filters,
         ),
@@ -2649,7 +2646,6 @@ class ForgeCubit extends Cubit<ForgeState> {
           open: null,
           openCopy: null,
           printings: PrintingsLoad.idle,
-          applyCount: null,
           // FT-124 : fermer le panneau retire les filtres.
           filters: ArtFilters.none,
         ),
@@ -2727,7 +2723,6 @@ class ForgeCubit extends Cubit<ForgeState> {
           preview: p.copyWith(
             cards: [for (final c in p.cards) c.key == card.key ? updated : c],
             open: updated.key,
-            applyCount: null,
             undo: null,
           ),
         ),
@@ -2970,42 +2965,6 @@ class ForgeCubit extends Cubit<ForgeState> {
     await importDesign(path);
   }
 
-  /// Compteur « Appliquer à [n] sur N » (FT-065), borné à `[1, N]`.
-  void setApplyCount(int n) {
-    final p = state.preview;
-    final card = p?.openCard;
-    if (p == null || card == null) return;
-    emit(
-      state.copyWith(
-        preview: p.copyWith(applyCount: n.clamp(1, card.qty), undo: null),
-      ),
-    );
-  }
-
-  /// « Tout regrouper » (FT-065) : tous les exemplaires de la carte ouverte
-  /// sur l'impression de son groupe ouvert.
-  void regroupOpen() {
-    final p = state.preview;
-    final card = p?.openCard;
-    if (p == null || card == null || !p.isSplit(card.groupId)) return;
-    if (p.tokens.any((t) => t.key == card.key)) return;
-    final total = p.groupOf(card.groupId).fold(0, (sum, c) => sum + c.qty);
-    _writeGroups(
-      p,
-      card,
-      [card.onOwnLine(total)],
-      open: card.key,
-      undo: PreviewUndo(
-        kind: PreviewUndoKind.regrouped,
-        name: card.name,
-        qty: total,
-        code: card.code,
-        previousText: state.input.text ?? '',
-        previous: p.copyWith(undo: null),
-      ),
-    );
-  }
-
   /// « Annuler » (FT-065) : la decklist et l'Aperçu d'avant la dernière
   /// fusion ou le dernier regroupement ; les catalogues chargés entre-temps
   /// restent.
@@ -3111,9 +3070,7 @@ class ForgeCubit extends Cubit<ForgeState> {
           split.add(t);
         }
       }
-      _emitTokens(
-        p.copyWith(tokens: split, open: to, applyCount: null, undo: undo),
-      );
+      _emitTokens(p.copyWith(tokens: split, open: to, undo: undo));
       return;
     }
     final tokens = <PreviewToken>[];
@@ -3144,7 +3101,6 @@ class ForgeCubit extends Cubit<ForgeState> {
         tokens: tokens,
         tokenPins: pins,
         open: p.open == from ? to : p.open,
-        applyCount: null,
         undo: undo,
       ),
     );
@@ -3668,7 +3624,6 @@ class ForgeCubit extends Cubit<ForgeState> {
         preview: p.copyWith(
           cards: [...rest.sublist(0, first), ...cards, ...rest.sublist(first)],
           open: open,
-          applyCount: null,
           undo: undo,
           copySlots: placed.$2,
         ),
@@ -3734,7 +3689,6 @@ class ForgeCubit extends Cubit<ForgeState> {
         tokens: tokens,
         tokenPins: pins,
         open: open,
-        applyCount: null,
         undo: undo,
         copySlots: placed.$2,
       ),

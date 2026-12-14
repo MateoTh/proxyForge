@@ -218,13 +218,14 @@ void main() {
   group('FT-045 AC-2 — navigation', () {
     testWidgets('AC-2 - Tapping a card opens its printings', (tester) async {
       final cubit = await _pump(tester, _base);
-      when(() => cubit.openCard(any())).thenAnswer((_) async {});
+      when(() => cubit.openFirstCopy(any())).thenAnswer((_) async {});
 
+      // FT-126 : une tuile s'ouvre sur son premier exemplaire.
       await tester.tap(find.byKey(MobileKeys.cardTile(_kambalKey)));
-      verify(() => cubit.openCard(_kambalKey)).called(1);
+      verify(() => cubit.openFirstCopy(_kambalKey)).called(1);
 
       await tester.tap(find.byKey(MobileKeys.cardTile(_solKey)));
-      verifyNever(() => cubit.openCard(_solKey));
+      verifyNever(() => cubit.openFirstCopy(_solKey));
     });
 
     testWidgets('AC-2 - The back chevron closes the preview', (tester) async {
@@ -251,17 +252,23 @@ void main() {
         find.descendant(of: sheet, matching: find.text('Lightning Bolt')),
         findsOneWidget,
       );
-      // FT-102 (MB6) : l'aide sous la bande, plus de méta ni de bouton.
-      expect(
-        find.text('2 impressions · balayez pour voir les autres'),
-        findsOneWidget,
-      );
+      // FT-126 (pivot annoncé) : plus d'aide sous la bande ; le nombre est
+      // sous les filtres (maquette JB).
+      expect(find.text('2 impressions'), findsOneWidget);
       expect(find.text('2ED 162'), findsOneWidget);
       // FT-102 (MB6) : « Sélectionnée » remplace l'artiste de la courante.
       expect(find.text('Anato Finnstark'), findsNothing);
       expect(find.text('Christopher Rush'), findsOneWidget);
-      expect(find.text('Cadre inversé'), findsOneWidget);
-      expect(find.text('2021'), findsNWidgets(2));
+      // FT-126 : l'art porté figure aussi dans « Cet exemplaire ».
+      expect(
+        find.descendant(
+          of: find.byKey(MobileKeys.sheetThisCopy),
+          matching: find.text('Cadre inversé'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Cadre inversé'), findsNWidgets(2));
+      expect(find.text('2021'), findsNWidgets(3));
       expect(find.text('Utiliser STA 42'), findsNothing);
       expect(find.byKey(MobileKeys.sheetButton), findsNothing);
       // La courante porte « Sélectionnée » ; l'autre non.
@@ -307,10 +314,8 @@ void main() {
         ),
       );
 
-      expect(
-        find.text('1 impression · balayez pour voir les autres'),
-        findsOneWidget,
-      );
+      // FT-126 (pivot annoncé) : plus d'aide « balayez … ».
+      expect(find.textContaining('balayez'), findsNothing);
       expect(find.text('Conserver OTJ 211'), findsNothing);
     });
   });
@@ -362,113 +367,8 @@ void main() {
     });
   });
 
-  group('Répartition des exemplaires (FT-065)', () {
-    PreviewCard plains(String key, int qty) {
-      final parts = key.split('-');
-      return PreviewCard(
-        key: CardKey(key),
-        originalKey: const CardKey('otj-272'),
-        name: 'Plains',
-        set: parts[0],
-        number: parts[1],
-        qty: qty,
-        dfc: false,
-        thumbnailUrl: _thumb,
-        identity: 'OP',
-      );
-    }
-
-    final catalog = {
-      'OP': [
-        _printing('otj', '272'),
-        _printing('blb', '262'),
-        _printing('dsk', '272'),
-      ],
-    };
-    ForgeState withCards(
-      List<PreviewCard> cards, {
-      CardKey? open,
-      int? n,
-      PreviewUndo? undo,
-    }) => _base.copyWith(
-      preview: _preview.copyWith(
-        cards: cards,
-        open: open,
-        applyCount: n,
-        catalogs: catalog,
-        printings: PrintingsLoad.ready,
-        undo: undo,
-      ),
-    );
-
-    testWidgets('AC-6 - A split card is one full-width frame', (tester) async {
-      final cubit = await _pump(
-        tester,
-        withCards([_kambal, plains('otj-272', 5), plains('blb-262', 6)]),
-      );
-      when(() => cubit.openCard(const CardKey('blb-262')))
-          .thenAnswer((_) async {});
-      final frame = find.byKey(MobileKeys.cardGroup('OP'));
-      expect(frame, findsOneWidget);
-      expect(find.text('11 = 5 + 6'), findsOneWidget);
-      expect(find.text('Plains'), findsOneWidget);
-      expect(
-        tester.getSize(frame).width,
-        greaterThan(_phone.width - 40),
-        reason: 'pleine largeur',
-      );
-      await tester.tap(find.text('BLB 262'));
-      verify(() => cubit.openCard(const CardKey('blb-262'))).called(1);
-    });
-
-    testWidgets('AC-6 - The sheet has the counter and its note', (
-      tester,
-    ) async {
-      final cubit = await _pump(
-        tester,
-        withCards(
-          [_kambal, plains('otj-272', 11)],
-          open: const CardKey('otj-272'),
-          n: 6,
-        ),
-      );
-      expect(find.text('Appliquer à'), findsOneWidget);
-      expect(find.text('sur 11'), findsOneWidget);
-      expect(
-        find.text(
-          'Touchez une impression pour y placer 6 exemplaires ; '
-          'les 5 autres gardent OTJ 272.',
-        ),
-        findsOneWidget,
-      );
-      expect(find.byKey(MobileKeys.regroupButton), findsNothing);
-      await tester.tap(find.byKey(MobileKeys.applyPlus));
-      verify(() => cubit.setApplyCount(7)).called(1);
-    });
-
-    testWidgets('AC-6 - Split card: regroup, then undo message', (
-      tester,
-    ) async {
-      final cubit = await _pump(
-        tester,
-        withCards(
-          [_kambal, plains('otj-272', 5), plains('blb-262', 6)],
-          open: const CardKey('otj-272'),
-          undo: PreviewUndo(
-            kind: PreviewUndoKind.regrouped,
-            name: 'Plains',
-            qty: 11,
-            code: 'OTJ 272',
-            previousText: '',
-            previous: _preview,
-          ),
-        ),
-      );
-      expect(find.text('Plains regroupé : 11 × OTJ 272'), findsOneWidget);
-      await tester.tap(find.byKey(MobileKeys.regroupButton));
-      verify(cubit.regroupOpen).called(1);
-      await tester.tap(find.byKey(MobileKeys.undoButton));
-      verify(cubit.undoPreview).called(1);
-    });
-  });
+  // FT-126 (pivot annoncé) : la répartition mobile de FT-065 (cadre de
+  // carte répartie, compteur, « Tout regrouper ») est retirée ; l'éventail
+  // et la feuille par exemplaire sont couverts par mobile_copies_test et
+  // mobile_sheet_copies_test.
 }
