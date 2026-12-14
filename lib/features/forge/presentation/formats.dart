@@ -782,6 +782,7 @@ String? frameLabel(Printing p) => frameLabelOf(
   frameEffects: p.frameEffects,
   borderColor: p.borderColor,
   promo: p.promo,
+  fullArt: p.fullArt,
 );
 
 /// [frameLabel] à partir des champs (FT-084 : aussi pour une tuile).
@@ -789,6 +790,7 @@ String? frameLabelOf({
   required List<String> frameEffects,
   required String? borderColor,
   required bool promo,
+  bool fullArt = false,
 }) {
   if (frameEffects.contains('inverted')) return 'Cadre inversé';
   if (frameEffects.contains('extendedart')) return 'Bordure étendue';
@@ -797,6 +799,8 @@ String? frameLabelOf({
   if (frameEffects.contains('enchanted')) return 'Enchantée';
   if (frameEffects.contains('epic')) return 'Épique';
   if (frameEffects.contains('iconic')) return 'Iconique';
+  // FT-124 : `full_art` de Scryfall (maquette : « Pleine illustration »).
+  if (fullArt) return filterFullArtLabel;
   if (promo) return 'Promo';
   return null;
 }
@@ -1241,15 +1245,26 @@ const String printingsRetry = 'Réessayer';
 /// FT-124 : filtres des impressions.
 const String filterFullArtLabel = 'Pleine illustration';
 const String filterSetLabel = 'Extension';
-String filterArtistLabel({required bool illustrator}) => '';
-String filterSetActive(String code) => '';
-String filterSetOption(String code, String name) => '';
-String filterSearchHint(String kind) => '';
+String filterArtistLabel({required bool illustrator}) =>
+    illustrator ? 'Illustrateur' : 'Artiste';
+String filterSetActive(String code) => 'Extension : ${code.toUpperCase()}';
+String filterSetOption(String code, String name) =>
+    '${code.toUpperCase()} · $name';
+
+/// [kind] : `extension`, `artiste`, `illustrateur`.
+String filterSearchHint(String kind) =>
+    kind == 'extension' ? 'Rechercher une extension' : 'Rechercher un $kind';
 const String filterClearAllLabel = 'Tout retirer';
 const String filterClearLabel = 'Retirer ce filtre';
-String filterCount(int shown, int total, {required bool filtered}) => '';
+String filterCount(int shown, int total, {required bool filtered}) {
+  String n(int x) => x > 1 ? '$x impressions' : '$x impression';
+  return filtered ? '${n(shown)} sur $total' : n(total);
+}
+
 const String filtersEmptyTitle = 'Aucune impression ne correspond';
-String filtersEmptyBody(String name, int active) => '';
+String filtersEmptyBody(String name, int active) => active > 1
+    ? 'Aucune impression de $name ne réunit ces $active filtres.'
+    : 'Aucune impression de $name ne correspond à ce filtre.';
 const String filtersEmptyAction = 'Retirer les filtres';
 
 String splitCodesLegend(List<({int qty, String code})> groups) =>

@@ -434,15 +434,17 @@ void main() {
   });
 
   group('FT-123 AC-10 — hauteur', () {
-    test('360, 402 with the language note', () {
-      expect(PrintingsPanel.height, 360);
-      expect(PrintingsPanel.height + PrintingsPanel.noteHeight, 402);
+    // FT-124 (pivot annoncé) : 404 avec la ligne de filtres, 354 sous 720
+    // de haut ; + 42 avec la note.
+    test('404, 446 with the language note', () {
+      expect(PrintingsPanel.height, 404);
+      expect(PrintingsPanel.height + PrintingsPanel.noteHeight, 446);
     });
 
-    for (final size in const [
-      Size(1280, 720),
-      Size(960, 680),
-      Size(800, 600),
+    for (final (size, height) in const [
+      (Size(1280, 720), 404.0),
+      (Size(960, 680), 354.0),
+      (Size(800, 600), 354.0),
     ]) {
       testWidgets(
         'No overflow at ${size.width.toInt()}×${size.height.toInt()}',
@@ -450,7 +452,7 @@ void main() {
           await _pump(tester, _state(_three()), size: size);
           expect(tester.takeException(), isNull);
           final panel = tester.getRect(find.byType(PrintingsPanel));
-          expect(panel.height, 360);
+          expect(panel.height, height);
         },
       );
     }

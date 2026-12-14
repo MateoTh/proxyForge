@@ -473,6 +473,10 @@ class _ForgePageState extends State<ForgePage> {
                                     onToggleCategory: cubit.toggleCategory,
                                     onApplyArt: cubit.applyArtToCopy,
                                     onApplyDesignToAll: cubit.applyDesignToAll,
+                                    onFullArtFilter: cubit.setFullArtFilter,
+                                    onSetFilter: cubit.setSetFilter,
+                                    onArtistFilter: cubit.setArtistFilter,
+                                    onClearFilters: cubit.clearFilters,
                                   ),
                                 ),
                               // FT-077 : message d'erreur de Mes designs.
@@ -485,6 +489,7 @@ class _ForgePageState extends State<ForgePage> {
                                       ? _previewFooter +
                                             PrintingsPanel.heightOf(
                                               state.preview!,
+                                              MediaQuery.sizeOf(context),
                                             ) +
                                             16
                                       : 96,
@@ -505,6 +510,7 @@ class _ForgePageState extends State<ForgePage> {
                                       ? _previewFooter +
                                             PrintingsPanel.heightOf(
                                               state.preview!,
+                                              MediaQuery.sizeOf(context),
                                             ) +
                                             16
                                       : 96,
@@ -689,7 +695,7 @@ class _ForgePageState extends State<ForgePage> {
             revealLimit: () =>
                 MediaQuery.sizeOf(context).height -
                 PreviewView.footerHeight -
-                PrintingsPanel.heightOf(preview),
+                PrintingsPanel.heightOf(preview, MediaQuery.sizeOf(context)),
           ),
           // FT-079 : cartes restées en anglais (« Voir »).
           if (preview.fallbacksOpen && preview.fallbackCount > 0)
@@ -709,7 +715,12 @@ class _ForgePageState extends State<ForgePage> {
             ),
           // FT-122 : la dernière rangée peut remonter au-dessus du panneau.
           if (preview.open != null)
-            SizedBox(height: PrintingsPanel.heightOf(preview)),
+            SizedBox(
+              height: PrintingsPanel.heightOf(
+                preview,
+                MediaQuery.sizeOf(context),
+              ),
+            ),
         ],
       ),
     );

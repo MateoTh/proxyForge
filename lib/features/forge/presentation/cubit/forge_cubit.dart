@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../domain/art_filters.dart';
 import '../../domain/card_split.dart';
 import '../../domain/copy_slots.dart';
 import '../../domain/crop_frame.dart';
@@ -2091,6 +2092,11 @@ class ForgeCubit extends Cubit<ForgeState> {
     final card = preview.cardFor(key);
     final oracle = card?.identity;
     if (card == null || oracle == null) return;
+    // FT-124 : les filtres suivent les exemplaires d'une même carte.
+    final filters =
+        preview.open != null && preview.openCard?.groupId == card.groupId
+        ? preview.filters
+        : ArtFilters.none;
     if (preview.catalogs.containsKey(oracle)) {
       emit(
         state.copyWith(
@@ -2101,6 +2107,7 @@ class ForgeCubit extends Cubit<ForgeState> {
             backPicker: null,
             applyCount: null,
             undo: keepUndo ? preview.undo : null,
+            filters: filters,
           ),
         ),
       );
@@ -2116,6 +2123,7 @@ class ForgeCubit extends Cubit<ForgeState> {
           backPicker: null,
           applyCount: null,
           undo: keepUndo ? preview.undo : null,
+          filters: filters,
         ),
       ),
     );
@@ -2589,6 +2597,8 @@ class ForgeCubit extends Cubit<ForgeState> {
           openCopy: null,
           printings: PrintingsLoad.idle,
           applyCount: null,
+          // FT-124 : fermer le panneau retire les filtres.
+          filters: ArtFilters.none,
         ),
       ),
     );
@@ -2826,16 +2836,25 @@ class ForgeCubit extends Cubit<ForgeState> {
   }
 
   /// FT-124 : « Pleine illustration ».
-  void setFullArtFilter(bool on) {}
+  void setFullArtFilter(bool on) => _setFilters((f) => f.copyWith(fullArt: on));
 
   /// FT-124 : extension [code] ; `null` retire le filtre.
-  void setSetFilter(String? code) {}
+  void setSetFilter(String? code) => _setFilters((f) => f.copyWith(set: code));
 
   /// FT-124 : artiste [name] ; `null` retire le filtre.
-  void setArtistFilter(String? name) {}
+  void setArtistFilter(String? name) =>
+      _setFilters((f) => f.copyWith(artist: name));
 
   /// FT-124 : « Tout retirer », « Retirer les filtres ».
-  void clearFilters() {}
+  void clearFilters() => _setFilters((_) => ArtFilters.none);
+
+  void _setFilters(ArtFilters Function(ArtFilters) change) {
+    final p = state.preview;
+    if (p == null || p.open == null) return;
+    final next = change(p.filters);
+    if (next == p.filters) return;
+    emit(state.copyWith(preview: p.copyWith(filters: next)));
+  }
 
   /// FT-123 : replie ou déplie [category] (toutes les cartes, jusqu'à la
   /// fermeture de l'app).

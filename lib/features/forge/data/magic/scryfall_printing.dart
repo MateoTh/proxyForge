@@ -35,6 +35,7 @@ abstract final class ScryfallPrinting {
       backThumbnailUrl: ScryfallCardMapper.backThumbnailOf(json),
       layout: json['layout'] as String? ?? 'normal',
       borderColor: json['border_color'] as String?,
+      fullArt: json['full_art'] == true,
       promo: json['promo'] == true,
       lowRes: json['image_status'] == 'lowres',
       illustration: ScryfallIllustration.detect(json),

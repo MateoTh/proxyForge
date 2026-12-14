@@ -1148,7 +1148,12 @@ class PreviewState extends Equatable {
   final ArtFilters filters;
 
   /// FT-124 : les impressions affichées (filtrées) de la carte ouverte.
-  List<ArtworkVariant>? get shownPrintings => openVariants;
+  List<ArtworkVariant>? get shownPrintings {
+    final variants = openVariants;
+    final card = openCard;
+    if (variants == null || card == null || _isToken(card)) return variants;
+    return filters.apply(variants);
+  }
 
   /// Arts des exemplaires de [groupId] dans l'ordre de l'éventail ; vide
   /// pour une carte à 1 exemplaire ou un jeton (FT-122).
@@ -1223,7 +1228,7 @@ class PreviewState extends Equatable {
     if (card == null || variants == null) return const [];
     // FT-123 : une carte suit l'ordre du catalogue (« Impressions ») ; un
     // jeton garde la bande d'avant jusqu'à FT-125.
-    if (!_isToken(card)) return variants;
+    if (!_isToken(card)) return filters.apply(variants);
     final groups = groupOf(card.groupId);
     final splittable =
         !_isToken(card) && groups.fold(0, (n, g) => n + g.qty) > 1;

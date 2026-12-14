@@ -353,8 +353,10 @@ void main() {
     testWidgets('AC-5 - En-tête du panneau', (tester) async {
       await _pump(tester, _state(_open));
 
-      // FT-123 (pivot annoncé) : 360 avec la ligne de titre des catégories.
-      expect(tester.getSize(find.byKey(ForgeKeys.printingsPanel)).height, 360);
+      // FT-123 (pivot annoncé) : 360 avec la ligne de titre des catégories ;
+      // FT-124 (pivot annoncé) : 404 avec la ligne de filtres, 354 sous 720
+      // de haut (fenêtre de test 960 × 680).
+      expect(tester.getSize(find.byKey(ForgeKeys.printingsPanel)).height, 354);
       expect(tester.getSize(find.byKey(ForgeKeys.printingsHeader)).height, 54);
       final title = find.descendant(
         of: find.byKey(ForgeKeys.printingsHeader),
@@ -404,7 +406,8 @@ void main() {
       final image = find.byKey(
         ForgeKeys.printingImage(const CardKey('cmm-641')),
       );
-      expect(tester.getSize(image), const Size(136, 190));
+      // FT-124 : 960 × 680 (< 720 de haut), vignettes 100 × 140.
+      expect(tester.getSize(image), const Size(100, 140));
       expect(
         tester.getTopLeft(selected).dy,
         greaterThan(tester.getBottomLeft(image).dy),
@@ -451,7 +454,8 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(tester.getSize(find.byKey(ForgeKeys.printingsPanel)).height, 402);
+      // FT-124 : 354 + 42 à 960 × 680.
+      expect(tester.getSize(find.byKey(ForgeKeys.printingsPanel)).height, 396);
     });
 
     testWidgets('AC-8 - Grande carte, mode impressions', (tester) async {
@@ -490,7 +494,15 @@ void main() {
         'Artiste',
         'Impression voisine',
       ]) {
-        expect(find.text(gone), findsNothing, reason: gone);
+        // FT-124 : « Artiste » est aussi un filtre du panneau, sous la vue.
+        expect(
+          find.descendant(
+            of: find.byKey(ForgeKeys.zoomView),
+            matching: find.text(gone),
+          ),
+          findsNothing,
+          reason: gone,
+        );
       }
       expect(find.byKey(ForgeKeys.zoomClose), findsNothing);
       expect(tester.getSize(find.byKey(ForgeKeys.zoomUse)).height, 40);

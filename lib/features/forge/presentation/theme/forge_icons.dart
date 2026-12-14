@@ -57,6 +57,10 @@ abstract final class ForgeIcons {
   static const IconData shield = Icons.shield_outlined;
   static const IconData languages = Icons.translate;
   static const IconData file = Icons.insert_drive_file_outlined;
+
+  /// FT-124 : ligne de filtres, recherche dans une liste.
+  static const IconData filter = Icons.filter_list;
+  static const IconData search = Icons.search;
 }
 
 /// Arc « loader » de la maquette (3/4 de cercle, trait 1.5), en rotation.

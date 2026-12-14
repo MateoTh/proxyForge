@@ -1,3 +1,5 @@
+import 'band_tile_size.dart';
+
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter/material.dart';
 
@@ -332,7 +334,7 @@ class _BandImportTileState extends State<BandImportTile> {
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
     return SizedBox(
-      width: 136,
+      width: BandTileSize.of(context).width,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 4,
@@ -348,8 +350,8 @@ class _BandImportTileState extends State<BandImportTile> {
               child: CustomPaint(
                 foregroundPainter: DashedBorder(color: _hover ? c.fg1 : c.fg3),
                 child: SizedBox(
-                  width: 136,
-                  height: 190,
+                  width: BandTileSize.of(context).width,
+                  height: BandTileSize.of(context).height,
                   child: Padding(
                     padding: const EdgeInsets.all(8),
                     child: Column(
@@ -435,7 +437,7 @@ class _BandDesignTileState extends State<BandDesignTile> {
       child: GestureDetector(
         onTap: widget.onTap,
         child: SizedBox(
-          width: 136,
+          width: BandTileSize.of(context).width,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 4,
@@ -460,8 +462,8 @@ class _BandDesignTileState extends State<BandDesignTile> {
                     key: ForgeKeys.designImage(d.id),
                     borderRadius: BorderRadius.circular(ForgeRadius.card),
                     child: SizedBox(
-                      width: 136,
-                      height: 190,
+                      width: BandTileSize.of(context).width,
+                      height: BandTileSize.of(context).height,
                       child: Stack(
                         fit: StackFit.expand,
                         children: [

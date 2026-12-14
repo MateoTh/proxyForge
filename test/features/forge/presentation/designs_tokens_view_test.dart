@@ -238,7 +238,9 @@ void main() {
       await _pump(tester, open());
       final tile = find.byKey(ForgeKeys.importDesign);
       expect(tile, findsOneWidget);
-      expect(tester.getSize(tile), const Size(136, 190));
+      // FT-124 : fenêtre de test 800 × 600 (< 720 de haut) : vignettes
+      // réduites à 100 × 140.
+      expect(tester.getSize(tile), const Size(100, 140));
       final hint = find.text(importDesignHint);
       expect(hint, findsOneWidget);
       expect(_in(tile, hint), findsNothing);
@@ -262,10 +264,16 @@ void main() {
       expect(tester.widget<ForgeChip>(chip).tone, ForgeChipTone.inv);
       expect(
         tester.getSize(find.byKey(ForgeKeys.designImage('d1'))),
-        const Size(136, 190),
+        // FT-124 : 800 × 600, vignettes réduites.
+        const Size(100, 140),
       );
+      // FT-124 : impressions chargées, l'en-tête n'a plus la méta ; le nombre
+      // de designs est celui de la catégorie « Designs perso ».
       expect(
-        find.textContaining(designsPrintingsMeta(2, 0).split(' ·').first),
+        find.descendant(
+          of: find.byKey(ForgeKeys.categoryToggle(ArtCategory.designs)),
+          matching: find.text('2'),
+        ),
         findsOneWidget,
       );
     });

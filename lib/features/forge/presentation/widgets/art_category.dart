@@ -1,3 +1,5 @@
+import 'band_tile_size.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../domain/models/printing.dart';
@@ -205,7 +207,7 @@ class _CopyArtTileState extends State<CopyArtTile> {
       child: GestureDetector(
         onTap: widget.onTap,
         child: SizedBox(
-          width: 136,
+          width: BandTileSize.of(context).width,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 4,
@@ -229,8 +231,8 @@ class _CopyArtTileState extends State<CopyArtTile> {
                   ClipRRect(
                     borderRadius: BorderRadius.circular(ForgeRadius.card),
                     child: SizedBox(
-                      width: 136,
-                      height: 190,
+                      width: BandTileSize.of(context).width,
+                      height: BandTileSize.of(context).height,
                       child: Stack(
                         fit: StackFit.expand,
                         children: [

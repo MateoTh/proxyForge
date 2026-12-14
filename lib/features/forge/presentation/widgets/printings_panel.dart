@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../domain/art_filters.dart';
+import '../../domain/game/game_id.dart';
 import '../../domain/models/card_language.dart';
 import '../../domain/models/deck_entry.dart';
 import '../../domain/models/design.dart';
@@ -13,6 +15,8 @@ import '../theme/forge_icons.dart';
 import '../theme/forge_text.dart';
 import 'card_tile.dart' show ThumbnailImage;
 import 'art_category.dart';
+import 'art_filters_bar.dart';
+import 'band_tile_size.dart';
 import 'design_tiles.dart';
 import 'forge_buttons.dart';
 import 'horizontal_strip.dart';
@@ -60,7 +64,7 @@ class PrintingsPanel extends StatelessWidget {
   final VoidCallback? onClearFilters;
 
   /// FT-124 : sous 720 px de haut, vignettes 100 × 140.
-  static bool compactFor(Size screen) => false;
+  static bool compactFor(Size screen) => screen.height < 720;
 
   /// FT-123 : catégories repliées.
   final Set<ArtCategory> collapsed;
@@ -146,8 +150,11 @@ class PrintingsPanel extends StatelessWidget {
 
   /// FT-098 (A2) : 344 (la maquette dit 330, où la 3ᵉ ligne sous l'image
   /// déborde) ; FT-123 : 360 (+ 16 pour la ligne de titre des catégories,
-  /// vignettes gardées en 136 × 190) ; + 42 avec la note de langue (L2).
-  static const double height = 360;
+  /// vignettes gardées en 136 × 190) ; FT-124 : 404 (+ 44 pour la ligne de
+  /// filtres), 354 sous 720 px de haut (vignettes 100 × 140) ; + 42 avec
+  /// la note de langue (L2).
+  static const double height = 404;
+  static const double compactHeight = 354;
   static const double noteHeight = 42;
 
   /// FT-098 (A2) : la bande, 16 sous l'en-tête, marges 28.
@@ -169,11 +176,14 @@ class PrintingsPanel extends StatelessWidget {
   /// sans catégories) et pour « Au dos de ».
   static const double tokenHeight = 344;
 
-  static double heightOf(PreviewState preview) {
+  /// [screen] : la fenêtre (FT-124 : panneau réduit sous 720 px de haut).
+  static double heightOf(PreviewState preview, Size screen) {
     final card = preview.openCard;
     final token = card != null && preview.tokens.any((t) => t.key == card.key);
-    return (token ? tokenHeight : height) +
-        (noteOf(preview) == null ? 0 : noteHeight);
+    final base = token
+        ? tokenHeight
+        : (compactFor(screen) ? compactHeight : height);
+    return base + (noteOf(preview) == null ? 0 : noteHeight);
   }
 
   /// FT-080 / FT-098 (L2) : l'impression de la carte ouverte n'existe qu'en
@@ -244,9 +254,13 @@ class PrintingsPanel extends StatelessWidget {
       PrintingsLoad.failed || PrintingsLoad.idle => '',
     };
     final note = noteOf(preview);
+    final screen = MediaQuery.sizeOf(context);
+    final tileSize = compactFor(screen)
+        ? BandTileSize.compact
+        : BandTileSize.regular;
     final panel = Container(
       key: ForgeKeys.printingsPanel,
-      height: heightOf(preview),
+      height: heightOf(preview, screen),
       decoration: BoxDecoration(
         color: c.sf,
         border: Border(top: BorderSide(color: c.fg1)),
@@ -434,8 +448,12 @@ class PrintingsPanel extends StatelessWidget {
                   ),
                 // FT-077 : la place va à « Revenir à Scryfall ». FT-122 : la
                 // maquette met le compte dans la ligne de filtres (FT-124),
-                // pas dans l'en-tête d'un exemplaire.
-                if (card?.design == null && !_copyMode)
+                // pas dans l'en-tête d'un exemplaire. FT-124 : une fois les
+                // impressions chargées, le nombre est dans la ligne de filtres.
+                if (card?.design == null &&
+                    !_copyMode &&
+                    !(_categoryMode &&
+                        preview.printings == PrintingsLoad.ready))
                   // FT-099 : la méta « 2 designs · 4 impressions » s'ellipse
                   // au-delà de 240 plutôt que de pousser le compteur.
                   ConstrainedBox(
@@ -462,7 +480,13 @@ class PrintingsPanel extends StatelessWidget {
               ],
             ),
           ),
-          Expanded(child: _body(context, variants)),
+          if (_categoryMode) _filtersBar(context, variants),
+          Expanded(
+            child: BandTileSize(
+              size: _categoryMode ? tileSize : BandTileSize.regular,
+              child: Builder(builder: (context) => _body(context, variants)),
+            ),
+          ),
           if (note != null)
             Container(
               key: ForgeKeys.printingsNote,
@@ -677,6 +701,26 @@ class PrintingsPanel extends StatelessWidget {
   /// « Importer une image » (fixes), puis « Designs perso », « Déjà
   /// appliqués », « Impressions » (repliables) ; une catégorie vide
   /// n'apparaît pas. « Impressions » est construite à la demande.
+  /// FT-124 : la ligne de filtres (valeurs tirées des impressions de la
+  /// carte ; nombre absent pendant le chargement).
+  Widget _filtersBar(BuildContext context, List<ArtworkVariant>? variants) {
+    final ready = preview.printings == PrintingsLoad.ready;
+    final all = ready ? (variants ?? const <ArtworkVariant>[]) : null;
+    return ArtFiltersBar(
+      options: all == null
+          ? const ArtFilterOptions()
+          : ArtFilterOptions.of(all),
+      filters: preview.filters,
+      shown: all == null ? null : preview.filters.apply(all).length,
+      total: all?.length,
+      illustrator: GameScope.gameOf(context) == GameId.pokemon,
+      onFullArt: onFullArtFilter ?? (_) {},
+      onSet: onSetFilter ?? (_) {},
+      onArtist: onArtistFilter ?? (_) {},
+      onClear: onClearFilters ?? () {},
+    );
+  }
+
   Widget _categories(BuildContext context, List<ArtworkVariant>? variants) {
     final card = preview.openCard!;
     final copies = _copies;
@@ -832,13 +876,21 @@ class PrintingsPanel extends StatelessWidget {
       }
     }
 
-    // Impressions.
+    // Impressions (FT-124 : filtrées ; absente si le catalogue est vide).
     const cat = ArtCategory.printings;
     final ready = preview.printings == PrintingsLoad.ready;
+    final filters = preview.filters;
+    if (ready && (variants ?? const []).isEmpty && filters.isEmpty) {
+      return HorizontalStrip.slivers(
+        padding: _categoriesPadding,
+        slivers: slivers,
+      );
+    }
     final all = ready
-        ? (variants ?? const <ArtworkVariant>[])
+        ? filters.apply(variants ?? const <ArtworkVariant>[])
         : const <ArtworkVariant>[];
     final count = ready ? '${all.length}' : '';
+    final tileSize = BandTileSize.of(context);
     if (collapsed.contains(cat)) {
       add(collapsedStrip(cat, categoryPrintings, count), collapsed: true);
       return HorizontalStrip.slivers(
@@ -882,9 +934,19 @@ class PrintingsPanel extends StatelessWidget {
     // Le titre au-dessus des deux premières vignettes ; les suivantes,
     // construites à la demande, gardent sa hauteur au-dessus d'elles.
     final first = switch (preview.printings) {
+      PrintingsLoad.ready when all.isEmpty => [
+        FiltersEmpty(
+          cardName: card.name,
+          active: filters.active,
+          onClear: onClearFilters ?? () {},
+        ),
+      ],
       PrintingsLoad.ready => [for (final v in all.take(2)) tile(v)],
       PrintingsLoad.failed => [PrintingsUnavailable(onRetry: onRetry)],
-      _ => [for (var i = 0; i < 4; i++) const SkeletonTile.printing()],
+      _ => [
+        for (var i = 0; i < 4; i++)
+          SkeletonTile.printing(width: tileSize.width, height: tileSize.height),
+      ],
     };
     final rest = ready && all.length > 2
         ? all.sublist(2)

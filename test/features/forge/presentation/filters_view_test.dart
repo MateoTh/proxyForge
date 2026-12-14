@@ -201,7 +201,8 @@ ForgeState _plainsOpen({
     ],
     open: const CardKey('otj-272'),
     openCopy: const CopyRef('OP', 7),
-    catalogs: {'OP': catalog ?? _twelve},
+    // Scryfall rend les impressions de la plus ancienne à la plus récente.
+    catalogs: {'OP': (catalog ?? _twelve).reversed.toList()},
     printings: PrintingsLoad.ready,
     filters: filters,
   ),

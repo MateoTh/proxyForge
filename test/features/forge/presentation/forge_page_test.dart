@@ -1376,12 +1376,17 @@ void main() {
       // prompt de maquette disait 2024 — c'est la donnée qui fait foi.
       expect(find.text('2024'), findsNWidgets(2));
       expect(find.text('2026'), findsOneWidget);
-      expect(find.text('2020'), findsOneWidget);
-      expect(find.text('Sélectionnée'), findsOneWidget);
+      // FT-124 : à 960 × 718 (< 720 de haut), vignettes 100 × 140 : une
+      // impression de 2020 de plus entre dans la bande — CMR 136, l'impression
+      // de l'exemplaire, « Sélectionnée » comme la tuile « Cet exemplaire ».
+      expect(find.text('2020'), findsNWidgets(2));
+      expect(find.text('Sélectionnée'), findsNWidgets(2));
+      // FT-124 : à 960 × 718, la tuile d'impression CMR 136 entre aussi dans
+      // la bande (vignettes 100 × 140).
       expect(
         find.text('CMR 136'),
-        findsNWidgets(2),
-        reason: 'tuile de grille + tuile d\'impression',
+        findsNWidgets(3),
+        reason: 'grille + « Cet exemplaire » + tuile d\'impression',
       );
 
       await _pumpState(

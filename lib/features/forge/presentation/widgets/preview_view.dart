@@ -240,7 +240,10 @@ class _PreviewViewState extends State<PreviewView> {
             bottom: preview.open == null
                 ? PreviewView.footerHeight + 19
                 : PreviewView.footerHeight +
-                      PrintingsPanel.heightOf(preview) +
+                      PrintingsPanel.heightOf(
+                        preview,
+                        MediaQuery.sizeOf(context),
+                      ) +
                       16,
             child: const Center(child: CopiedToast()),
           ),
