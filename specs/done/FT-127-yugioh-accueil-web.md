@@ -1,7 +1,7 @@
 ---
 id: FT-127
 title: "Web : la planche d'exemple de l'accueil en Yu-Gi-Oh! montre ses huit cartes (vignettes 300 px de Yugipedia)"
-status: approved
+status: done
 priority: medium
 assigned_to: "Matéo"
 assigned_agent: "Claude"
@@ -10,9 +10,9 @@ evolves: "FT-118 (AC-10)"
 created: 2026-12-14
 updated: 2026-12-14
 started: 2026-12-14
-completed:
+completed: 2026-12-14
 sdd_pipeline: proxyforge-sdd
-phase: P6
+phase: P7
 ---
 
 # FT-127 — Web : la planche d'exemple de l'accueil en Yu-Gi-Oh!
@@ -323,6 +323,7 @@ vert). L'app macOS et l'app mobile n'ont pas été lancées.
 
 | Date | Fait | Concerne |
 |------|------|----------|
+| 2026-12-14 | **Clôture (P7)** sur le mot de Matéo (« range et pousse ») : spec rangée dans `specs/done`, captures de QA gardées dans `refs/yugioh-accueil-web/qa/`, rien d'autre à purger. Fusion dans `main` et push ; pas de tag, pas de mise en ligne. | P7 |
 | 2026-12-14 | **GO de Matéo** après son essai réel (« j'ai testé, ça fonctionne »). Pas encore rangée dans `specs/done`, ni fusionnée, ni poussée. | AC-5 |
 | 2026-12-14 | **Implémenté** : rouge `ddb565e`, code `a35b9a7`. QA ci-dessus. | AC-1 à AC-5 |
 | 2026-12-14 | Matéo valide la spec, avec le chargement par le cadenceur partagé (limite connue acceptée). | APPROVED |
