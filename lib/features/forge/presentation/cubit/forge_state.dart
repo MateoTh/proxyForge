@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 
+import '../../domain/art_filters.dart';
 import '../../domain/copy_slots.dart';
 import '../../domain/crop_frame.dart';
 import '../../domain/design_library.dart';
@@ -1022,6 +1023,7 @@ class PreviewState extends Equatable {
     this.copySlots = const {},
     this.openCopy,
     this.flippedCopies = const {},
+    this.filters = ArtFilters.none,
   });
 
   final RunSummary summary;
@@ -1140,6 +1142,13 @@ class PreviewState extends Equatable {
 
   /// Exemplaires retournés sur leur verso (FT-122).
   final Set<CopyRef> flippedCopies;
+
+  /// FT-124 : filtres de « Impressions » ; gardés pour les exemplaires de la
+  /// carte ouverte, remis à zéro pour une autre carte.
+  final ArtFilters filters;
+
+  /// FT-124 : les impressions affichées (filtrées) de la carte ouverte.
+  List<ArtworkVariant>? get shownPrintings => openVariants;
 
   /// Arts des exemplaires de [groupId] dans l'ordre de l'éventail ; vide
   /// pour une carte à 1 exemplaire ou un jeton (FT-122).
@@ -1521,6 +1530,7 @@ class PreviewState extends Equatable {
     Map<String, List<CopyArt>>? copySlots,
     Object? openCopy = _unset,
     Set<CopyRef>? flippedCopies,
+    ArtFilters? filters,
   }) {
     return PreviewState(
       summary: summary ?? this.summary,
@@ -1564,6 +1574,7 @@ class PreviewState extends Equatable {
           ? this.openCopy
           : openCopy as CopyRef?,
       flippedCopies: flippedCopies ?? this.flippedCopies,
+      filters: filters ?? this.filters,
     );
   }
 
@@ -1604,6 +1615,7 @@ class PreviewState extends Equatable {
     copySlots,
     openCopy,
     flippedCopies,
+    filters,
   ];
 }
 

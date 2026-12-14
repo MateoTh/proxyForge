@@ -134,6 +134,21 @@ abstract final class ForgeKeys {
       Key('forge.category.${c.name}.toggle');
   static Key appliedArt(int i) => Key('forge.category.applied.$i');
 
+  /// FT-124 : ligne de filtres.
+  static const filterBar = Key('forge.filters');
+  static const filterFullArt = Key('forge.filters.fullArt');
+  static const filterSet = Key('forge.filters.set');
+  static const filterArtist = Key('forge.filters.artist');
+  static const filterSetClear = Key('forge.filters.set.clear');
+  static const filterArtistClear = Key('forge.filters.artist.clear');
+  static const filterClearAll = Key('forge.filters.clearAll');
+  static const filterCount = Key('forge.filters.count');
+  static const filterList = Key('forge.filters.list');
+  static const filterSearch = Key('forge.filters.search');
+  static Key filterOption(String value) => Key('forge.filters.option.$value');
+  static const filtersEmpty = Key('forge.filters.empty');
+  static const filtersEmptyClear = Key('forge.filters.empty.clear');
+
   // FT-079 — langue des cartes
   static Key cardLanguage(CardKey key) => Key('forge.card.${key.value}.lang');
   static Key cardLowRes(CardKey key) => Key('forge.card.${key.value}.lowres');

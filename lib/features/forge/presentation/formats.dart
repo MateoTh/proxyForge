@@ -1238,6 +1238,20 @@ const String printingsUnavailableBody =
     'Vérifiez la connexion. La carte garde son impression actuelle.';
 const String printingsRetry = 'Réessayer';
 
+/// FT-124 : filtres des impressions.
+const String filterFullArtLabel = 'Pleine illustration';
+const String filterSetLabel = 'Extension';
+String filterArtistLabel({required bool illustrator}) => '';
+String filterSetActive(String code) => '';
+String filterSetOption(String code, String name) => '';
+String filterSearchHint(String kind) => '';
+const String filterClearAllLabel = 'Tout retirer';
+const String filterClearLabel = 'Retirer ce filtre';
+String filterCount(int shown, int total, {required bool filtered}) => '';
+const String filtersEmptyTitle = 'Aucune impression ne correspond';
+String filtersEmptyBody(String name, int active) => '';
+const String filtersEmptyAction = 'Retirer les filtres';
+
 String splitCodesLegend(List<({int qty, String code})> groups) =>
     groups.map((g) => '${g.qty} × ${g.code}').join(' · ');
 

@@ -2825,6 +2825,18 @@ class ForgeCubit extends Cubit<ForgeState> {
     return true;
   }
 
+  /// FT-124 : « Pleine illustration ».
+  void setFullArtFilter(bool on) {}
+
+  /// FT-124 : extension [code] ; `null` retire le filtre.
+  void setSetFilter(String? code) {}
+
+  /// FT-124 : artiste [name] ; `null` retire le filtre.
+  void setArtistFilter(String? name) {}
+
+  /// FT-124 : « Tout retirer », « Retirer les filtres ».
+  void clearFilters() {}
+
   /// FT-123 : replie ou déplie [category] (toutes les cartes, jusqu'à la
   /// fermeture de l'app).
   void toggleCategory(ArtCategory category) {

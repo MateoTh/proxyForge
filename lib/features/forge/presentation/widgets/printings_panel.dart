@@ -47,7 +47,20 @@ class PrintingsPanel extends StatelessWidget {
     this.onToggleCategory,
     this.onApplyArt,
     this.onApplyDesignToAll,
+    this.onFullArtFilter,
+    this.onSetFilter,
+    this.onArtistFilter,
+    this.onClearFilters,
   });
+
+  /// FT-124 : filtres de « Impressions » ; `null` : pas de ligne.
+  final ValueChanged<bool>? onFullArtFilter;
+  final ValueChanged<String?>? onSetFilter;
+  final ValueChanged<String?>? onArtistFilter;
+  final VoidCallback? onClearFilters;
+
+  /// FT-124 : sous 720 px de haut, vignettes 100 × 140.
+  static bool compactFor(Size screen) => false;
 
   /// FT-123 : catégories repliées.
   final Set<ArtCategory> collapsed;
