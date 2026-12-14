@@ -8,7 +8,7 @@ assigned_agent: "claude"
 depends_on: [EN-007]
 evolves: "EN-007"
 created: 2026-12-10
-updated: 2026-12-10
+updated: 2026-12-14
 started:
 completed:
 sdd_pipeline: proxyforge-sdd
@@ -545,6 +545,7 @@ Feature: One Piece — exports Limitless
 | Date | Décision | Impacts |
 |------|----------|---------|
 | 2026-12-10 | **Reporté par Matéo.** Les images TCGplayer portent « SAMPLE » elles aussi (43 sur 48 regardées ; le cadrage n'en avait vu que 3), comme toutes les sources officielles et communautaires contrôlées (`refs/multi-jeux/RECHERCHE-IMAGES-ONEPIECE.md`). DotGG efface le filigrane par traitement d'image, avec des restes sur 26 cartes sur 62 : écarté. Les deux lots sont écrits et commités sur `ft/one-piece` (2215 tests verts d'après l'agent), non fusionnés ; One Piece n'est inscrit dans aucune racine de `ft/nouveaux-jeux`. À reprendre si une source propre apparaît. Voir `refs/multi-jeux/BLOCKED-FT-117.md`. | BLOCKED |
+| 2026-12-14 | Spec sortie de `specs/active/` vers `specs/blocked/` sur décision de Matéo : toujours reportée, **non terminée** ; branche `ft/one-piece` gardée, non fusionnée. | rangement |
 | 2026-12-10 | Matéo valide la spec, ses propositions et ses hôtes. Web : anglais seul, sans repli DotGG, à juger à l'essai. Pas de dos « Officiel ». Les retouches de fichiers partagés (textes de source, conversion PNG du cache, format de carte dans la planche) sont faites par le socle EN-007 lot 2, pas par cette FT. | APPROVED |
 | 2026-12-10 | Spec rédigée d'après le cadrage et les décisions de Matéo. Deux lots : anglais, puis langues à filigrane. | Cette spec |
 | 2026-12-10 | Défaut : `raw.githubusercontent.com` seul pour punk-records (un hôte, fraîcheur de 5 min) ; jsDelivr écarté. Index lu une fois par session, pas d'instantané embarqué ni de cache disque. | AC-3 |

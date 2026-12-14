@@ -71,6 +71,7 @@ Séquence : [RUNBOOK-US.md](RUNBOOK-US.md)
 |---------|------|
 | `specs/active/` | **Une** spec exécutable du chantier en cours (vide = pas de chantier) |
 | `specs/done/` | Specs clôturées (P7) |
+| `specs/blocked/` | Specs reportées (`status: blocked`), ni en cours ni finies ; la raison est dans `refs/<slug>/BLOCKED*.md` |
 | `specs/_templates/` | Templates feature / enabler |
 | `refs/proxyforge/` | Référence permanente : script Python, brief, decklist de test, prompt design |
 | `refs/maquette/` | **La** maquette du projet (charte Forge, huit pages, tous les écrans) ; elle remplace les anciennes pages par chantier |
