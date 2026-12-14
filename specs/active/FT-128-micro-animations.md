@@ -1,7 +1,7 @@
 ---
 id: FT-128
 title: "Quatorze micro-animations (MA1 à MA14) et « moins de mouvement », en quatre lots"
-status: proposed
+status: approved
 priority: medium
 assigned_to: "Matéo"
 assigned_agent: "claude"
@@ -12,17 +12,15 @@ updated: 2026-12-14
 started: 2026-12-14
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P3
 ---
 
 # FT-128 : Quatorze micro-animations
 
-> **Spec proposée, pas encore validée.** Les arbitrages de Matéo du
-> 2026-12-14 sont repris dans « Décisions ». Les interprétations de la
-> section « Points que la maquette ne tranche pas » sont des
-> **propositions** : elles attendent son accord avec la spec. La
-> relecture adversariale du 2026-12-14 a ajouté les règles R1 à R12 et
-> cinq questions (Q1 à Q5), chacune avec une recommandation.
+> **Spec validée par Matéo le 2026-12-14**, avec les propositions P1 à
+> P15, les règles R1 à R12 de la relecture adversariale et ses réponses
+> aux questions Q1 à Q5 (voir « Décisions »). Téléphone de mesure des
+> performances : **inconnu**, à donner par Matéo avant la QA de L1.
 >
 > Branche `ft/micro-animations` (worktree `../proxyforge-micro-animations`,
 > depuis `main` 3f5459d). Une seule spec pour quatre lots (L0 à L3), livrés
@@ -66,6 +64,8 @@ dans `main`, bcc841b).
 | 2026-12-14 | **MA7** : les compteurs défilent seulement après un import, un collage ou « Essayer un exemple », **jamais pendant la frappe** ; le tremblement se joue une fois sur l'avis, quand une nouvelle ligne fautive apparaît ; le texte final est dans l'arbre dès la première image. |
 | 2026-12-14 | **MA13** : glissement entre les phases de l'écran ; barre et pied fixes ; **pas d'indicateur « 01 · Accueil »** (ce serait une mise en page nouvelle). |
 | 2026-12-14 | **MA14** : l'app suit toujours le thème du système, **pas de choix Clair / Sombre** dans Réglages ; le fondu de thème existant est réglé (courbe commune, 200 ms ; 100 ms en « moins de mouvement »). Le même fondu sert au changement de jeu (MA10), à 250 ms. |
+| 2026-12-14 | **Q1, MA6** : « moins d'une seconde, pas de problème » : la séquence de la maquette est **gardée** (planches, puis coche, puis boutons vers 840 ms) ; les boutons restent cliquables dès la première image (AC-12). |
+| 2026-12-14 | **Q2** : filet de 2 px à gauche dans la couleur de l'avis (`wa`), en « moins de mouvement » seulement. **Q3** : le bandeau du téléphone garde sa largeur actuelle. **Q4** : contour de dépôt en accent (pivot FT-121 E3b), zone = la carte decklist, `.zip` sans apparition de texte. **Q5** : traits de l'accueil et ombres passent dans `ForgeColors` en L3 pour suivre le fondu de thème. |
 | 2026-12-14 | **Performances** mesurées en mode profile (DevTools, temps d'image) sur Chrome et sur un téléphone ; pas de `integration_test` ajouté au `pubspec.yaml`. Téléphone « modeste » : **inconnu**, à donner par Matéo. |
 
 ## Objectif
@@ -162,8 +162,8 @@ action, et sans nouvelle dépendance.
 |-------|--------|--------------------|-------------------|
 | MA5 | vignette de la grille En cours : apparition 200 ms, opacité 0 → 1 et échelle 0,94 → 1, quand son image arrive ; les images arrivées ensemble apparaissent ensemble ; barre continue ; **aucun contour orange** pendant l'upscale (inchangé), **aucune cellule orange** | fondu 100 ms sans échelle ; barre continue | clair : barre dans l'accent |
 | MA6 | Terminé : les planches arrivent à leur place (250 ms chacune, cascade 120 ms ; pas de pile : P10), puis coche tracée 350 ms, puis boutons 250 ms | planches ensemble, à leur place (P10), fondu 100 ms ; coche entière ; boutons en fondu | |
-| MA7 | après un collage ou un import de fichier (P13) : les **chiffres** de « N lignes, N cartes reconnues » roulent jusqu'à leur valeur (translation verticale des chiffres ; mots, pluriel et sémantique finaux dès la première image) en `min(1 s, 400 ms + 20 ms × valeur)` (R7), fin amortie ; nouvelle ligne fautive : l'avis tremble une fois, 300 ms, ±5 px (desktop et téléphone ; pas d'avis sur le web) | valeur directe en fondu 100 ms ; pas de tremblement : l'avis garde sa couleur (`wa`) et reçoit un filet à gauche (**Q2**) | « Essayer un exemple » : sans objet, la ligne est remplacée par « Exemple chargé » |
-| MA8 | `UndoBanner` : entrée et sortie 200 ms (monte) ; filet d'accent qui se vide en 6 s, linéaire | fondu 100 ms sans monter ; filet toujours sur 6 s | clair : toast inversé (déjà le cas : `tip` / `tipFg`), filet dans l'accent ; téléphone : au-dessus de la zone de geste ; largeur « écran − 2 × 16 » de la page 16 : **Q3** |
+| MA7 | après un collage ou un import de fichier (P13) : les **chiffres** de « N lignes, N cartes reconnues » roulent jusqu'à leur valeur (translation verticale des chiffres ; mots, pluriel et sémantique finaux dès la première image) en `min(1 s, 400 ms + 20 ms × valeur)` (R7), fin amortie ; nouvelle ligne fautive : l'avis tremble une fois, 300 ms, ±5 px (desktop et téléphone ; pas d'avis sur le web) | valeur directe en fondu 100 ms ; pas de tremblement : l'avis garde sa couleur (`wa`) et reçoit un filet de 2 px à gauche (Q2) | « Essayer un exemple » : sans objet, la ligne est remplacée par « Exemple chargé » |
+| MA8 | `UndoBanner` : entrée et sortie 200 ms (monte) ; filet d'accent qui se vide en 6 s, linéaire | fondu 100 ms sans monter ; filet toujours sur 6 s | clair : toast inversé (déjà le cas : `tip` / `tipFg`), filet dans l'accent ; téléphone : au-dessus de la zone de geste ; largeur actuelle gardée (Q3) |
 | MA9 | fichier qui survole la fenêtre : le calque de dépôt existant (`_DropHover`, « Déposez le fichier… ») apparaît, son contour respire dans l'accent (0,6 s aller, 0,6 s retour) ; au dépôt, le texte apparaît en 200 ms (P4, P12) | contour d'accent et calque fixes, apparition et disparition en fondu 100 ms | téléphone : sans objet |
 
 ### Lot L3 — le caractère
@@ -216,7 +216,7 @@ action, et sans nouvelle dépendance.
 
 | # | Question | Recommandation |
 |---|----------|----------------|
-| Q1 | **MA6** : dans la séquence planches → coche → boutons, les boutons n'apparaissent que vers 840 ms. Cliquables mais invisibles près d'une seconde, c'est retarder l'action. | Les boutons commencent leur fondu de 250 ms **dès t = 0**, en même temps que la première planche ; planches et coche gardent leur séquence. |
+| Q1 (tranchée : séquence gardée) | **MA6** : dans la séquence planches → coche → boutons, les boutons n'apparaissent que vers 840 ms. Cliquables mais invisibles près d'une seconde, c'est retarder l'action. | ~~Boutons dès t = 0~~ — Matéo garde la séquence de la maquette. |
 | Q2 | **MA7 réduit** : « couleur d'erreur et filet à gauche » ajoute un filet qui n'existe pas (l'avis est en `wa`, sans filet). | Filet de 2 px à gauche dans la couleur de l'avis (`wa`), **en « moins de mouvement » seulement** ; pas de changement de couleur. |
 | Q3 | **MA8 téléphone** : « largeur moins 16 px de chaque côté » étirerait le bandeau, aujourd'hui centré à sa largeur propre. | Garder la largeur actuelle (pas de mise en page nouvelle). |
 | Q4 | **MA9** : le contour en accent renverse FT-121 E3b (« filet de 2 à l'encre, pas d'accent ») ; la zone de dépôt est la carte decklist, pas toute la fenêtre ; un `.zip` de deck n'a pas de « texte qui apparaît ». | Accent, comme la maquette validée (pivot FT-121 noté) ; zone inchangée (la carte) ; `.zip` : le deck se charge comme aujourd'hui, sans apparition de texte. |
@@ -281,7 +281,7 @@ action, et sans nouvelle dépendance.
       animées ensemble ; P1, P2 ; pas de contour ni de cellule orange
       pendant l'upscale ; réduit.
 - [ ] AC-12 MA6 : planches 250 ms, cascade 120 ms, coche tracée 350 ms
-      (dessin final identique au glyphe actuel), boutons 250 ms selon Q1 ;
+      (dessin final identique au glyphe actuel), boutons 250 ms après la coche (Q1) ;
       boutons cliquables dès la première image ; P3, P10 ; réduit.
 - [ ] AC-13 MA7 : roulement des chiffres en `min(1 s, 400 ms + 20 ms × valeur)`
       après collage ou fichier ; pas pendant la frappe ; texte final dans l'arbre tout de suite ; « Forger »
@@ -290,7 +290,7 @@ action, et sans nouvelle dépendance.
 - [ ] AC-14 MA8 : entrée et sortie 200 ms ; filet linéaire 6 s ; réduit ;
       clair inversé ; nouvelle action pendant le décompte → filet plein et
       6 s de nouveau ; « Annuler » cliqué → sortie de 200 ms, bandeau sans
-      pointeur dès le clic ; téléphone selon Q3.
+      pointeur dès le clic ; téléphone : largeur actuelle (Q3).
 - [ ] AC-15 MA9 : respiration 1,2 s par cycle tant que le fichier survole,
       arrêtée à la sortie ; apparition du texte 200 ms ; P4 ; réduit.
 
@@ -459,7 +459,7 @@ clés (début, milieu, fin, fin + 1 image).
 |------|---------------------|-------------------|------------------|
 | 2026-12-14 | FT-122 AC-11 et FT-126 : tous les exemplaires cernés de 2 px accent pendant 300 ms après « Appliquer aux N » | vague MA1 (fondu 150 ms, 60 ms d'écart, plafond 600 ms), sans contour (Matéo) ; vaut aussi pour les **jetons en éventail** (FT-125, `token_section`, `mobile_token_section`) qui partagent `CardFan` | `CardFan.flash`, `flashToken`, `ForgeKeys.copyFlash` : remplacés ; `copies_view_test` (FT-122 AC-11, contour présent puis absent à 300 ms) **remplacé** par le test de la vague, annoncé au commit `[TEST]` de L1 |
 | 2026-12-14 | FT-122 : la grille défile après l'ouverture d'un exemplaire (`_reveal`, 200 ms, `easeOut`) | MA2 : la grille remonte **pendant** la montée du panneau, juste assez (Matéo) | `_reveal` remplacé en L1 |
-| 2026-12-14 | FT-121 E3b : calque de dépôt avec un filet de 2 **à l'encre**, pas d'accent | MA9 : contour d'accent qui respire (si Q4 validée) | `_DropHover` ; tests de FT-121 sur la couleur du filet adaptés et annoncés |
+| 2026-12-14 | FT-121 E3b : calque de dépôt avec un filet de 2 **à l'encre**, pas d'accent | MA9 : contour d'accent qui respire (Q4) | `_DropHover` ; tests de FT-121 sur la couleur du filet adaptés et annoncés |
 | 2026-12-14 | page 16, MA3 téléphone : demi-tour haut / bas | quart de tour bas / droite (sens de la refonte, Matéo) | — |
 
 ## Registre des dettes
