@@ -1,9 +1,9 @@
-// FT-129 : captures du réglage « Langue de l'app » — onglet Installation
+// FT-130 : captures du réglage « Langue de l'app » — onglet Installation
 // (desktop), onglet Ce navigateur (web large), Réglages du téléphone et du
 // web étroit (bas de la liste, puis la feuille de choix), sombre et clair,
 // rendues par le moteur Flutter avec les polices embarquées. Hors suite :
 // lancé à la main
-// (`flutter test tool/qa/ft129_reglage_langue_captures_test.dart [--dart-define=OUT=…]`),
+// (`flutter test tool/qa/ft130_reglage_langue_captures_test.dart [--dart-define=OUT=…]`),
 // il écrit dans refs/langue-affichage/qa/ (ou dans OUT).
 import 'dart:io';
 import 'dart:ui' as ui;

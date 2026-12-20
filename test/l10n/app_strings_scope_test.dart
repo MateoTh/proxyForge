@@ -24,7 +24,7 @@ class _ProbeState extends State<_Probe> {
 }
 
 void main() {
-  group('FT-129 AppStringsScope', () {
+  group('FT-130 AppStringsScope', () {
     test('forLanguage gives each language its strings', () {
       expect(
         AppStrings.forLanguage(DisplayLanguage.fr).language,

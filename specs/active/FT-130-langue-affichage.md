@@ -1,5 +1,5 @@
 ---
-id: FT-129
+id: FT-130
 title: "Langue d'affichage : l'anglais en plus du français, sur toutes les plateformes, en cinq lots"
 status: approved
 priority: high
@@ -15,7 +15,7 @@ sdd_pipeline: proxyforge-sdd
 phase: P3
 ---
 
-# FT-129 : Langue d'affichage (français et anglais)
+# FT-130 : Langue d'affichage (français et anglais)
 
 > **Spec validée par Matéo le 2026-12-20** (« Je valide tout »), avec les
 > huit arbitrages A1 à A8 et les propositions des questions Q1 à Q3
@@ -112,7 +112,7 @@ Android) s'affiche en français ou en anglais :
 
 | Rang | Source | Référence | Notes d'usage |
 |------|--------|-----------|---------------|
-| 1 | Spec active | `specs/active/FT-129-langue-affichage.md` | Source de vérité exécutable |
+| 1 | Spec active | `specs/active/FT-130-langue-affichage.md` | Source de vérité exécutable |
 | 2 | Demande produit | Décisions de Matéo ci-dessus | Intention |
 | 3 | Maquette | `refs/langue-affichage/maquette/` | Captures avant / après du réglage, figées ici |
 | 4 | Écrans existants | Code de `main` d5085b1 et maquettes canoniques déjà en place (`refs/maquette/`, `refs/web-accueil/`, etc.) | Mise en page inchangée |
@@ -121,7 +121,7 @@ Android) s'affiche en français ou en anglais :
 ## Référence design canonique
 
 Seul élément nouveau : la ligne du réglage. Captures rendues par le
-moteur Flutter (`tool/qa/ft129_reglage_langue_captures_test.dart`,
+moteur Flutter (`tool/qa/ft130_reglage_langue_captures_test.dart`,
 polices embarquées). Les captures « après » viennent d'un **prototype
 jetable** posé dans `lib/`, capturé puis effacé (`git checkout -- lib`) :
 rien de ce prototype n'est commité, le code est réécrit en TDD en L0.
@@ -444,7 +444,7 @@ fuirait d'un test à l'autre.
 | Ligne libellé + sélecteur | « Recto-verso » (`settings_panel.dart`, `_Row` + `ForgeSegmented`) | tel quel |
 | Ligne + feuille d'options | « Papier », « Langue des cartes » (`mobile_settings_screen.dart`, `showMobileOptionSheet`) | tel quel |
 | Lecture d'un réglage du système suivie en direct | « moins de mouvement » (FT-128, `SystemMotion`, `didChange…`) | même principe |
-| Captures hors suite | `tool/qa/ft100_*`, `ft103_*` | repris dans `ft129_*` |
+| Captures hors suite | `tool/qa/ft100_*`, `ft103_*` | repris dans `ft130_*` |
 
 ## Scénarios BDD de cadrage
 
@@ -551,7 +551,7 @@ Les tests n'utilisent ni réseau ni disque réel (fakes de `test/support/`).
 | 13 | Typographie | AC-13 | `formats_by_language_test` | `AppStrings*` | idem |
 | 14 | — | AC-9…12 | `screens_in_english_test`, `fixed_width_fit_test` | — | idem + captures |
 | 15 | — | AC-15 | `out_of_scope_test` | — | idem |
-| 16 | — | — | `tool/qa/ft129_*` | — | captures |
+| 16 | — | — | `tool/qa/ft130_*` | — | captures |
 | 17 | — | — | — | — | format, analyze, test collés |
 | 18 | — | — | — | — | GO de Matéo |
 
@@ -576,6 +576,7 @@ Les tests n'utilisent ni réseau ni disque réel (fakes de `test/support/`).
 
 | Date | Décision abandonnée | Nouvelle décision | Impacts resynchronisés |
 |------|---------------------|-------------------|------------------------|
+| 2026-12-20 | Numéro FT-129 (pris le même jour par l'icône cliquable, `ft/icone-accueil`, spec commitée à 15 h 41, avant celle-ci à 15 h 52) | **FT-130**, décision de Matéo (« Langue passe en FT-130 »), transmise par la session de l'icône à 16 h 02 ; les commits c6d4509, 774aaaa et e6f9d16 disent encore FT-129 | spec, tests, `tool/qa/ft130_*` renommés |
 | 2026-12-20 | « Le PDF ne contient pas de texte » (présentation d'A5) | Les planches couleur et de calibrage en ont : Q1 | A5, AC-11 |
 
 ## Registre des dettes
@@ -623,4 +624,4 @@ Les tests n'utilisent ni réseau ni disque réel (fakes de `test/support/`).
   gardée à la clôture.
 - `refs/langue-affichage/qa/` : captures de QA, purgées ou gardées à la
   clôture sur décision de Matéo.
-- `tool/qa/ft129_*` : outils de capture hors suite.
+- `tool/qa/ft130_*` : outils de capture hors suite.

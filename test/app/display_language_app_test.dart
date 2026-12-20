@@ -34,7 +34,7 @@ String _shown(WidgetTester tester) =>
     AppStrings.of(tester.element(find.byType(ForgePage))).settingsTitle;
 
 void main() {
-  group('FT-129 AC-1 language shown at launch, without a choice', () {
+  group('FT-130 AC-1 language shown at launch, without a choice', () {
     for (final (system, expected) in [
       (const [Locale('fr', 'FR')], 'Réglages'),
       (const [Locale('fr', 'CA')], 'Réglages'),
@@ -51,7 +51,7 @@ void main() {
     }
   });
 
-  testWidgets('FT-129 AC-2 a stored choice wins over the system', (
+  testWidgets('FT-130 AC-2 a stored choice wins over the system', (
     tester,
   ) async {
     await _boot(
@@ -62,7 +62,7 @@ void main() {
     expect(_shown(tester), 'Réglages');
   });
 
-  testWidgets('FT-129 R6 without a choice, the app follows a system change', (
+  testWidgets('FT-130 R6 without a choice, the app follows a system change', (
     tester,
   ) async {
     await _boot(tester, system: const [Locale('fr', 'FR')]);
@@ -74,7 +74,7 @@ void main() {
     expect(_shown(tester), 'Settings');
   });
 
-  testWidgets('FT-129 R6 once chosen, a system change does not move it', (
+  testWidgets('FT-130 R6 once chosen, a system change does not move it', (
     tester,
   ) async {
     await _boot(
@@ -87,7 +87,7 @@ void main() {
     expect(_shown(tester), 'Réglages');
   });
 
-  testWidgets('FT-129 AC-5 switching from the Settings keeps the state, '
+  testWidgets('FT-130 AC-5 switching from the Settings keeps the state, '
       'dialogs follow', (tester) async {
     final cubit = await _boot(tester);
     cubit.pasteText('1 Sol Ring (C21) 263');
@@ -119,7 +119,7 @@ void main() {
     expect(find.text('dialog: Settings'), findsOneWidget);
   });
 
-  testWidgets('FT-129 AC-5 the web page language follows (lang of <html>)', (
+  testWidgets('FT-130 AC-5 the web page language follows (lang of <html>)', (
     tester,
   ) async {
     final langs = <String>[];

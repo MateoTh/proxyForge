@@ -1,4 +1,4 @@
-/// FT-129 AC-6 / AC-7 : repérage des textes français dans une source Dart.
+/// FT-130 AC-6 / AC-7 : repérage des textes français dans une source Dart.
 ///
 /// Une chaîne compte comme française si elle a une lettre accentuée du
 /// français, des guillemets « », un mot-outil français entre deux espaces

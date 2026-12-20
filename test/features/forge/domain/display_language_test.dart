@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:proxyforge/features/forge/domain/models/display_language.dart';
 
 void main() {
-  group('FT-129 AC-1 resolveDisplayLanguage', () {
+  group('FT-130 AC-1 resolveDisplayLanguage', () {
     test('French system → fr (the region is dropped by the caller)', () {
       expect(resolveDisplayLanguage(['fr']), DisplayLanguage.fr);
     });
@@ -27,7 +27,7 @@ void main() {
     });
   });
 
-  group('FT-129 DisplayLanguage', () {
+  group('FT-130 DisplayLanguage', () {
     test('each language is named in its own language', () {
       expect(DisplayLanguage.fr.nativeName, 'Français');
       expect(DisplayLanguage.en.nativeName, 'English');

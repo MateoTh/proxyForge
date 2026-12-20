@@ -4,7 +4,7 @@ import 'package:proxyforge/features/forge/domain/models/display_language.dart';
 import '../../../../support/forge_fakes.dart';
 
 void main() {
-  group('FT-129 AC-3/AC-4 ForgeCubit.setDisplayLanguage', () {
+  group('FT-130 AC-3/AC-4 ForgeCubit.setDisplayLanguage', () {
     test('stores the choice in the settings and saves it', () async {
       final h = ForgeHarness();
       final cubit = h.build();

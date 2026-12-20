@@ -78,7 +78,7 @@ Future<void> _scrollToBottom(WidgetTester tester) async {
 void main() {
   setUpAll(() => registerFallbackValue(DisplayLanguage.en));
 
-  group('FT-129 AC-3 desktop and wide web', () {
+  group('FT-130 AC-3 desktop and wide web', () {
     for (final (web, next) in [
       (false, 'Dossier de sortie'),
       (true, 'Images'),
@@ -154,7 +154,7 @@ void main() {
     });
   });
 
-  group('FT-129 AC-4 phone and narrow web', () {
+  group('FT-130 AC-4 phone and narrow web', () {
     for (final web in [false, true]) {
       final where = web ? 'narrow web' : 'phone';
       testWidgets('$where: last group « Application », sheet with two '
@@ -225,7 +225,7 @@ void main() {
     }
   });
 
-  group('FT-129 AC-14 the setting fits in English', () {
+  group('FT-130 AC-14 the setting fits in English', () {
     for (final size in const [Size(360, 780), Size(390, 844)]) {
       testWidgets('phone ${size.width.toInt()}: row and sheet, no overflow', (
         tester,

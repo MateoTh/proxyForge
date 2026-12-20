@@ -6,7 +6,7 @@ import 'package:proxyforge/features/forge/domain/settings_codec.dart';
 const initial = ForgeSettings(outputDir: '/docs/proxyforge');
 
 void main() {
-  group('FT-129 AC-2 displayLanguage in SettingsCodec', () {
+  group('FT-130 AC-2 displayLanguage in SettingsCodec', () {
     test('defaults to null: follow the system', () {
       expect(initial.displayLanguage, isNull);
     });

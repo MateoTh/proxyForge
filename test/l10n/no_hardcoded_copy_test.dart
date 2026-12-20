@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'copy_scan.dart';
 
-/// FT-129 AC-7 : aucun texte d'interface français hors de `lib/l10n/`.
+/// FT-130 AC-7 : aucun texte d'interface français hors de `lib/l10n/`.
 ///
 /// [pending] : fichiers encore à traduire. La liste se vide lot après lot
 /// (L1 à L4) ; un fichier traduit doit en sortir (le second test le
@@ -77,7 +77,7 @@ List<String> _french(File f) =>
         .toList();
 
 void main() {
-  test('FT-129 AC-7 no French UI text outside lib/l10n/', () {
+  test('FT-130 AC-7 no French UI text outside lib/l10n/', () {
     final offenders = <String, List<String>>{};
     for (final f in _sources()) {
       if (pending.contains(f.path) || exceptions.containsKey(f.path)) {
@@ -89,7 +89,7 @@ void main() {
     expect(offenders, isEmpty);
   });
 
-  test('FT-129 AC-7 the pending list only holds files still in French', () {
+  test('FT-130 AC-7 the pending list only holds files still in French', () {
     final translated = [
       for (final path in pending)
         if (!File(path).existsSync() || _french(File(path)).isEmpty) path,
@@ -97,7 +97,7 @@ void main() {
     expect(translated, isEmpty, reason: 'remove them from pending');
   });
 
-  test('FT-129 AC-7 lib/l10n/ exists', () {
+  test('FT-130 AC-7 lib/l10n/ exists', () {
     expect(File('lib/l10n/app_strings_fr.dart').existsSync(), isTrue);
     expect(File('lib/l10n/app_strings_en.dart').existsSync(), isTrue);
   });
