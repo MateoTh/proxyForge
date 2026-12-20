@@ -12,7 +12,7 @@ updated: 2026-12-20
 started: 2026-12-20
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P6
 ---
 
 # FT-129 : Le logo ramène à l'accueil
@@ -143,29 +143,29 @@ de l'eau.
 
 ## Critères d'acceptation
 
-- [ ] AC-1 : En Aperçu et à Terminé (desktop et web large), la marque est
+- [x] AC-1 : En Aperçu et à Terminé (desktop et web large), la marque est
   un bouton `ForgeKeys.webHome` : lu « Revenir à l'accueil » (bouton,
   activé), curseur main au survol, focusable au clavier, activé par
   Entrée et Espace ; zone de 44 de haut au moins.
-- [ ] AC-2 : I1 et I2 — mise en page de la marque inchangée à toutes les
+- [x] AC-2 : I1 et I2 — mise en page de la marque inchangée à toutes les
   phases ; aucun effet au survol ; le focus clavier montre le surlignage
   `hl` à 50 %.
-- [ ] AC-3 : Depuis l'Aperçu, le clic ramène au Repos avec la decklist
+- [x] AC-3 : Depuis l'Aperçu, le clic ramène au Repos avec la decklist
   réécrite (mêmes champs que `closePreview`), l'accueil s'affiche.
-- [ ] AC-4 : Depuis Terminé, le clic ramène au Repos avec la decklist
+- [x] AC-4 : Depuis Terminé, le clic ramène au Repos avec la decklist
   (mêmes champs que `editDecklist`), le champ decklist reçoit le focus.
-- [ ] AC-5 : Au Repos et en Erreur, la marque n'est pas un bouton (aucun
+- [x] AC-5 : Au Repos et en Erreur, la marque n'est pas un bouton (aucun
   `webHome`, aucun nœud bouton « Revenir à l'accueil »), même Réglages
   ouverts ; `goHome` n'émet rien.
-- [ ] AC-6 : En cours, le bouton est désactivé ; un clic ne change rien
+- [x] AC-6 : En cours, le bouton est désactivé ; un clic ne change rien
   (le run continue) ; `goHome` n'émet rien.
-- [ ] AC-7 : Réglages ouverts en Aperçu ou à Terminé, le clic ferme les
+- [x] AC-7 : Réglages ouverts en Aperçu ou à Terminé, le clic ferme les
   Réglages et ramène au Repos.
-- [ ] AC-8 : En Aperçu sous la grande carte ou le cadrage, le bouton est
+- [x] AC-8 : En Aperçu sous la grande carte ou le cadrage, le bouton est
   désactivé et `goHome` n'émet rien.
-- [ ] AC-9 : Téléphone et web étroit : aucun bouton `webHome`, barres
+- [x] AC-9 : Téléphone et web étroit : aucun bouton `webHome`, barres
   inchangées.
-- [ ] AC-10 : Copy : `homeButtonLabel == 'Revenir à l'accueil'`, seul
+- [x] AC-10 : Copy : `homeButtonLabel == 'Revenir à l'accueil'`, seul
   texte nouveau.
 
 ## Cible de convergence
@@ -298,18 +298,42 @@ Feature: La marque de la barre
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
+- [x] `dart format .`
+- [x] `flutter analyze`
+- [x] `flutter test`
 - [x] Design canonique : inchangé (`refs/maquette/forge-7-web.dc.html`)
-- [ ] QA exécutée
+- [x] QA exécutée
 - [ ] Essai réel de Matéo (macOS, web large ; Windows au prochain build)
+
+### Preuves (2026-12-20, HEAD a40ea02)
+
+```
+$ dart format .
+Formatted 704 files (2 changed)   # tool/qa/ft128_l2|l3_frames_test.dart, hors FT-129 : remis tels quels
+$ flutter analyze
+211 issues found.   # 0 error, 0 warning ; main d5085b1 : 210 (+1 : import material.dart déprécié du nouveau test, comme tous les tests de widgets)
+$ flutter test test/features/forge/presentation/web/logo_accueil_test.dart test/features/forge/presentation/cubit/forge_cubit_go_home_test.dart
+00:06 +37: All tests passed!
+$ flutter test
+02:00 +2991 -1: Some tests failed.   # AC-7 Kill de process_upscale_runner, rouge aussi sur main d5085b1 (vérifié ce jour), sans lien
+$ flutter build web
+✓ Built build/web
+```
+
+Essai dans le navigateur intégré (build web servi en local, 1280 × 800,
+decklist d'exemple, Scryfall réel) : Aperçu ouvert, marque à la même
+place, aucun effet au survol, curseur `pointer` ; clic → accueil, decklist
+gardée ; Tab → surlignage de focus sur la marque, Entrée → accueil.
+L'app macOS n'a pas été lancée (essai de Matéo).
+
+Écart technique relevé : le curseur par défaut d'`InkWell` reste la
+flèche sur desktop ; le curseur main est posé explicitement (AC-1).
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-12-20 | **en attente de l'essai réel** : AC-1 à AC-10 verts en test, web large essayé dans le navigateur | essai de Matéo sur macOS et web large ; Windows au prochain build ; relecture du texte de la spec | a40ea02 |
 
 ## Hors scope
 
