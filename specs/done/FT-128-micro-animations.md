@@ -1,18 +1,18 @@
 ---
 id: FT-128
 title: "Quatorze micro-animations (MA1 à MA14) et « moins de mouvement », en quatre lots"
-status: approved
+status: done
 priority: medium
 assigned_to: "Matéo"
 assigned_agent: "claude"
 depends_on: [FT-091, FT-096, FT-097, FT-105, FT-107, FT-114, FT-122, FT-123, FT-125, FT-126]
 evolves: "FT-122 AC-11 et FT-126 (contour de 300 ms après « Appliquer aux N » → vague MA1), FT-122 (remontée de la grille à l'ouverture → MA2)"
 created: 2026-12-14
-updated: 2026-12-14
+updated: 2026-12-20
 started: 2026-12-14
-completed:
+completed: 2026-12-20
 sdd_pipeline: proxyforge-sdd
-phase: P3
+phase: P7
 ---
 
 # FT-128 : Quatorze micro-animations
@@ -697,6 +697,7 @@ survoler, « Appliquer aux 4 », exemplaire suivant, replier
 | 2026-12-14 | L3 | **en attente de Matéo** : AC-16 à AC-19 verts en test ; écarts E1 à E5 de MA13 à trancher (E2 recommandé : fondu des traits) ; MA12 réduit corrigé après les vidéos (e6deeb8) | décision E1–E5 ; essai réel desktop, web, téléphone ; Windows non compilé ; fluidité non mesurée | e6deeb8 |
 | 2026-12-14 | L3 | **en attente de l'essai réel** : écarts tranchés par Matéo (E2 fait, E1, E3–E5 gardés) ; suite +2955, analyze 0 erreur 0 avertissement | essai réel desktop, web, téléphone ; Windows non compilé ; fluidité non mesurée | (ce commit) |
 | 2026-12-14 | L0–L3 | **GO de Matéo** (« validé, on envoie ») après son essai de l'app macOS (build debug de e9d431f) ; mis en ligne en v0.1.8 | web, téléphone et Windows non essayés par Matéo ; fluidité non mesurée | 0d2fa06 |
+| 2026-12-20 | L0–L3 | **Clos (P7)** sur le mot de Matéo : spec rangée dans `specs/done` ; enregistrements `refs/micro-animations/qa/` gardés (aucune décision de purge) | restent : essais web, téléphone et Windows ; fluidité non mesurée | d5085b1 |
 
 Preuves L0 (2026-12-14, `68b1553`) :
 
