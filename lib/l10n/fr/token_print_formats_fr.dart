@@ -8,3 +8,7 @@ const String tokensFlowSubtitle = 'Mini imprimante Bluetooth';
 const String lastUsedPrinterSuffix = '· dernière utilisée';
 
 const String noAssociatedPrinter = 'Aucune imprimante associée';
+
+const String cancelLabel = 'Annuler';
+
+const String retryLabel = 'Réessayer';

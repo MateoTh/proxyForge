@@ -1,3 +1,5 @@
+import '../../../../../l10n/app_strings.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../cubit/forge_state.dart';
@@ -5,7 +7,6 @@ import '../../formats.dart';
 import '../../theme/forge_colors.dart';
 import '../../theme/forge_icons.dart';
 import '../../theme/forge_text.dart';
-import '../mobile_formats.dart';
 import '../mobile_keys.dart';
 import '../../widgets/game_scope.dart';
 
@@ -58,7 +59,7 @@ class _MobileWarningsCardState extends State<MobileWarningsCard> {
                   children: [
                     Icon(ForgeIcons.alert, size: 16, color: c.wa),
                     Text(
-                      warningsLabel,
+                      AppStrings.of(context).warningsLabel,
                       style: ForgeText.ui(
                         ForgeSize.body,
                         color: c.fg1,
@@ -89,7 +90,7 @@ class _MobileWarningsCardState extends State<MobileWarningsCard> {
                 children: [
                   if (w.unrecognized.isNotEmpty)
                     _Section(
-                      title: unrecognizedSectionTitle,
+                      title: AppStrings.of(context).unrecognizedSectionTitle,
                       count: w.unrecognized.length,
                       child: Wrap(
                         spacing: 6,
@@ -115,7 +116,8 @@ class _MobileWarningsCardState extends State<MobileWarningsCard> {
                               children: [
                                 _Chip(notFoundChip(card)),
                                 Text(
-                                  ignoredCardLabel(card.name),
+                                  AppStrings.of(context)
+                                      .ignoredCardLabel(card.name),
                                   style: ForgeText.ui(12.5, color: c.fg3),
                                 ),
                               ],
@@ -125,9 +127,9 @@ class _MobileWarningsCardState extends State<MobileWarningsCard> {
                     ),
                   if (w.sheetFill case final fill?)
                     _Section(
-                      title: sheetFillSectionTitle,
+                      title: AppStrings.of(context).sheetFillSectionTitle,
                       child: Text(
-                        sheetFillText(fill),
+                        AppStrings.of(context).sheetFillText(fill),
                         style: ForgeText.ui(13, color: c.fg3, height: 1.5),
                       ),
                     ),

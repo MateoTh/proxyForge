@@ -1,3 +1,5 @@
+import '../../../../l10n/app_strings.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../domain/models/deck_entry.dart';
@@ -92,17 +94,17 @@ class TokenSection extends StatelessWidget {
               TextSpan(
                 style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
                 children: [
-                  const TextSpan(text: tokenHintLead),
+                  TextSpan(text: AppStrings.of(context).tokenHintLead),
                   TextSpan(
-                    text: tokenHintSection,
+                    text: AppStrings.of(context).tokenHintSection,
                     style: ForgeText.mono(ForgeSize.caption, color: c.fg3),
                   ),
-                  const TextSpan(text: tokenHintMiddle),
+                  TextSpan(text: AppStrings.of(context).tokenHintMiddle),
                   TextSpan(
-                    text: tokenHintExample,
+                    text: AppStrings.of(context).tokenHintExample,
                     style: ForgeText.mono(ForgeSize.caption, color: c.fg3),
                   ),
-                  const TextSpan(text: tokenHintTail),
+                  TextSpan(text: AppStrings.of(context).tokenHintTail),
                 ],
               ),
             ),
@@ -115,12 +117,12 @@ class TokenSection extends StatelessWidget {
     final c = ForgeColors.of(context);
     final duplex = preview.tokenDuplex;
     final meta = duplex
-        ? tokenSectionMeta(
+        ? AppStrings.of(context).tokenSectionMeta(
             tokens: preview.tokenCount,
             pairs: preview.tokenPairCount,
             duplex: true,
           )
-        : tokenDetectedMeta(
+        : AppStrings.of(context).tokenDetectedMeta(
             preview.tokens.length,
             preview.tokens.where((t) => t.enabled).length,
           );
@@ -136,7 +138,7 @@ class TokenSection extends StatelessWidget {
         spacing: 12,
         children: [
           Text(
-            tokenSectionTitle,
+            AppStrings.of(context).tokenSectionTitle,
             style: ForgeText.ui(
               ForgeSize.body,
               color: c.fg1,
@@ -151,7 +153,7 @@ class TokenSection extends StatelessWidget {
                   SpinningLoader(size: 14, color: c.fg3),
                   Flexible(
                     child: Text(
-                      tokenDetecting,
+                      AppStrings.of(context).tokenDetecting,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: metaStyle,
@@ -173,18 +175,18 @@ class TokenSection extends StatelessWidget {
             ForgeSegmented<TokenMode>(
               values: TokenMode.values,
               selected: duplex ? TokenMode.duplex : TokenMode.single,
-              label: tokenModeLabel,
+              label: AppStrings.of(context).tokenModeLabel,
               height: 28,
               onChanged: (m) => onMode(m == TokenMode.duplex),
             ),
             _Link(
               key: ForgeKeys.tokenCheckAll,
-              label: tokenCheckAllLabel,
+              label: AppStrings.of(context).tokenCheckAllLabel,
               onTap: () => onCheckAll(true),
             ),
             _Link(
               key: ForgeKeys.tokenUncheckAll,
-              label: tokenUncheckAllLabel,
+              label: AppStrings.of(context).tokenUncheckAllLabel,
               onTap: () => onCheckAll(false),
             ),
           ],
@@ -509,14 +511,14 @@ class _TokenTileState extends State<TokenTile> {
     final actionLabel = !w.duplex || !w.enabled
         ? null
         : hasBack
-        ? changeBackLabel
+        ? AppStrings.of(context).changeBackLabel
         : w.front.dfc
         ? null
-        : addBackLabel;
+        : AppStrings.of(context).addBackLabel;
     final note = w.duplex && w.enabled && !hasBack && w.front.dfc
-        ? alreadyDuplexLabel
+        ? AppStrings.of(context).alreadyDuplexLabel
         : null;
-    final chip = tokenKindLabel(w.kind);
+    final chip = AppStrings.of(context).tokenKindLabel(w.kind);
     final modified = w.front.modified || (w.back?.modified ?? false);
     final flipped = _flipped && hasBack;
     final big = flipped ? w.back! : w.front;
@@ -693,7 +695,7 @@ class _TokenTileState extends State<TokenTile> {
                                 if (w.front.dfc) const DfcBadge(),
                                 if (big.design != null)
                                   ForgeChip(
-                                    persoLabel,
+                                    AppStrings.of(context).persoLabel,
                                     key: ForgeKeys.tokenPerso(tile),
                                     tone: ForgeChipTone.inv,
                                   ),
@@ -845,7 +847,8 @@ class _TokenTileState extends State<TokenTile> {
     return DesignDropTarget(
       dropKey: ForgeKeys.tokenDrop(tile),
       onImage: (path) => onDrop(big.key, path),
-      overlay: (context) => TileDropOverlay(dropOnTileLabel(big.name)),
+      overlay: (context) =>
+          TileDropOverlay(AppStrings.of(context).dropOnTileLabel(big.name)),
       child: column,
     );
   }

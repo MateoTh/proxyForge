@@ -1,8 +1,9 @@
+import '../../../../../l10n/app_strings.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../domain/crop_frame.dart';
 import '../../cubit/forge_state.dart';
-import '../../formats.dart';
 import '../../theme/forge_colors.dart';
 import '../../theme/forge_icons.dart';
 import '../../theme/forge_text.dart';
@@ -62,13 +63,13 @@ class _MobileCropSheetState extends State<MobileCropSheet> {
                     key: MobileKeys.cropCancel,
                     onPressed: widget.onCancel,
                     child: Text(
-                      cropCancelLabel,
+                      AppStrings.of(context).cropCancelLabel,
                       style: ForgeText.ui(16, color: c.fg1),
                     ),
                   ),
                   Expanded(
                     child: Text(
-                      cropTitle,
+                      AppStrings.of(context).cropTitle,
                       textAlign: TextAlign.center,
                       style: ForgeText.ui(
                         17,
@@ -81,7 +82,7 @@ class _MobileCropSheetState extends State<MobileCropSheet> {
                     key: MobileKeys.cropConfirm,
                     onPressed: () => widget.onConfirm(_name.text),
                     child: Text(
-                      cropUseLabel,
+                      AppStrings.of(context).cropUseLabel,
                       style: ForgeText.ui(
                         16,
                         color: c.fg1,
@@ -108,12 +109,15 @@ class _MobileCropSheetState extends State<MobileCropSheet> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    cropMobileHint,
+                    AppStrings.of(context).cropMobileHint,
                     textAlign: TextAlign.center,
                     style: ForgeText.ui(12.5, color: c.fg3),
                   ),
                   const SizedBox(height: 16),
-                  Text(cropNameLabel, style: ForgeText.ui(12.5, color: c.fg4)),
+                  Text(
+                    AppStrings.of(context).cropNameLabel,
+                    style: ForgeText.ui(12.5, color: c.fg4),
+                  ),
                   TextField(
                     key: MobileKeys.cropName,
                     controller: _name,
@@ -134,7 +138,7 @@ class _MobileCropSheetState extends State<MobileCropSheet> {
                       ),
                       Expanded(
                         child: Text(
-                          cropStatus(
+                          AppStrings.of(context).cropStatus(
                             s.frame,
                             upscale: false,
                             format: CardFormatScope.of(context),

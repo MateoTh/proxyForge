@@ -7,9 +7,13 @@ import '../features/forge/domain/models/print_settings.dart';
 import '../features/forge/domain/print_planner.dart';
 import '../features/forge/presentation/game_copy.dart';
 import 'app_strings.dart';
+import 'en/deck_transfer_strings_en.dart';
+import 'en/flow_strings_en.dart';
 
 /// The app in English (FT-130). Glossary: specs/active/FT-130 § Glossaire.
-class AppStringsEn implements AppStrings {
+class AppStringsEn
+    with FlowStringsEn, DeckTransferStringsEn
+    implements AppStrings {
   const AppStringsEn();
 
   @override

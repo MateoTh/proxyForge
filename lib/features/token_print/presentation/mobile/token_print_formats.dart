@@ -28,7 +28,6 @@ const String noTokenHelp = 'Cherche en français ou en anglais.';
 const String scryfallDownTitle = 'Scryfall injoignable';
 const String scryfallDownBody =
     'api.scryfall.com ne répond pas. Vérifie la connexion.';
-const String retryLabel = 'Réessayer';
 const String quantityLabel = 'Quantité';
 const String addToSeriesLabel = 'Ajouter à la série';
 const String printNowLabel = 'Imprimer maintenant';
@@ -103,7 +102,6 @@ const String keepAppOpenLabel =
 const String printPausedLabel =
     'L\'imprimante a demandé une pause... L\'impression reprend '
     'automatiquement.';
-const String cancelLabel = 'Annuler';
 const String printAgainLabel = 'Imprimer à nouveau';
 const String newSeriesLabel = 'Nouvelle série';
 const String backToSeriesLabel = 'Retour à la série';

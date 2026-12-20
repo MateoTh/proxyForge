@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import 'flow_strings.dart';
 import '../features/forge/domain/game/card_format.dart';
 import '../features/forge/domain/game/game_id.dart';
 import '../features/forge/domain/models/decklist_parse_result.dart';
@@ -16,7 +17,7 @@ import 'app_strings_scope.dart';
 /// `AppStringsEn` en est la traduction. L'interface est abstraite : un texte
 /// absent d'une langue empêche la compilation (AC-6). Elle grandit lot
 /// après lot (L0 à L4).
-abstract interface class AppStrings {
+abstract interface class AppStrings implements FlowStrings {
   /// La langue de ces textes.
   DisplayLanguage get language;
 

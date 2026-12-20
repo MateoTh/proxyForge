@@ -1,10 +1,12 @@
+import '../../../../l10n/app_strings_fr.dart';
+import '../../../../l10n/app_strings.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
 import '../cubit/forge_state.dart';
 import '../forge_keys.dart';
-import '../formats.dart';
 import '../motion/running_motion.dart';
 import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
@@ -12,7 +14,6 @@ import '../theme/forge_radius.dart';
 import '../theme/forge_text.dart';
 import 'card_tile.dart' show ThumbnailImage;
 import 'forge_buttons.dart';
-import '../web/web_formats.dart' show webRunNote;
 import 'card_format_scope.dart';
 import 'game_scope.dart';
 
@@ -21,21 +22,32 @@ typedef RunCounter = ({String value, String unit});
 
 /// Compteur de l'étape active (FT-096) : les images dès qu'elles sont
 /// comptées, sinon les cartes de la decklist lue, sinon rien.
-RunCounter? runCounter(ForgeState state) {
+///
+/// [strings] : la langue de l'unité.
+RunCounter? runCounter(
+  ForgeState state, {
+  AppStrings strings = const AppStringsFr(),
+}) {
   final run = state.run;
   final done = run.done;
   final total = run.total;
   if (done != null && total != null) {
-    return (value: '$done / $total', unit: counterImages);
+    return (value: '$done / $total', unit: strings.counterImages);
   }
   final summary = state.summary;
   if (summary == null) return null;
-  return (value: '${summary.cardCount}', unit: counterCards);
+  return (value: '${summary.cardCount}', unit: strings.counterCards);
 }
 
 /// Détail d'une étape sur l'écran En cours desktop : le compteur est dans le
 /// héros, la ligne ne garde que ce qu'il ne dit pas.
-String runStepDetail(StepProgress step, ForgeState state) {
+///
+/// [strings] : la langue du détail.
+String runStepDetail(
+  StepProgress step,
+  ForgeState state, {
+  AppStrings strings = const AppStringsFr(),
+}) {
   final run = state.run;
   switch (step.step) {
     case ForgeStep.parse:
@@ -43,13 +55,13 @@ String runStepDetail(StepProgress step, ForgeState state) {
     case ForgeStep.resolve:
       final found = run.found;
       return step.status == StepStatus.done && found != null
-          ? resolvedDetail(found, state.warnings.notFound.length)
+          ? strings.resolvedDetail(found, state.warnings.notFound.length)
           : step.detail;
     case ForgeStep.download:
       return switch (step.status) {
         StepStatus.active =>
-          run.cacheHits > 0 ? cacheHitsDetail(run.cacheHits) : '',
-        StepStatus.done => downloadDoneDetail(run.imageCount),
+          run.cacheHits > 0 ? strings.cacheHitsDetail(run.cacheHits) : '',
+        StepStatus.done => strings.downloadDoneDetail(run.imageCount),
         _ => '',
       };
     case ForgeStep.upscale:
@@ -58,7 +70,7 @@ String runStepDetail(StepProgress step, ForgeState state) {
           (step.status == StepStatus.todo && state.settings.skipUpscale);
       return off
           ? ''
-          : upscaleRunDetail(
+          : strings.upscaleRunDetail(
               state.settings.scale,
               blendPercent: run.blendPercent,
             );
@@ -182,23 +194,23 @@ class RunningView extends StatelessWidget {
   final bool isWeb;
 
   /// FT-109 : temps restant de l'étape en cours (desktop seul).
-  String? _eta(StepProgress step) {
+  String? _eta(StepProgress step, AppStrings strings) {
     final eta = step.eta;
     if (isWeb || eta == null || step.status != StepStatus.active) return null;
-    return remainingLabel(eta.remaining);
+    return strings.remainingLabel(eta.remaining);
   }
 
   /// Détail d'une étape ; sur le web, le téléchargement en cours se compte.
-  String _detail(StepProgress step) {
+  String _detail(StepProgress step, AppStrings strings) {
     final run = state.run;
     if (isWeb &&
         step.step == ForgeStep.download &&
         step.status == StepStatus.active &&
         run.done != null &&
         run.total != null) {
-      return '${run.done} / ${run.total} $counterImages';
+      return '${run.done} / ${run.total} ${strings.counterImages}';
     }
-    return runStepDetail(step, state);
+    return runStepDetail(step, state, strings: strings);
   }
 
   static const double leftWidth = 420;
@@ -214,7 +226,7 @@ class RunningView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
-    final counter = runCounter(state);
+    final counter = runCounter(state, strings: AppStrings.of(context));
 
     final left = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -226,7 +238,7 @@ class RunningView extends StatelessWidget {
               Icon(ForgeIcons.fileText, size: 16, color: c.fg3),
               Flexible(
                 child: Text(
-                  inputDisplayName(state.input),
+                  AppStrings.of(context).inputDisplayName(state.input),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: ForgeText.mono(ForgeSize.caption, color: c.fg3),
@@ -289,9 +301,9 @@ class RunningView extends StatelessWidget {
                 for (final (i, step) in state.steps.indexed)
                   RunStepRow(
                     step: step,
-                    detail: _detail(step),
+                    detail: _detail(step, AppStrings.of(context)),
                     number: isWeb ? i + 1 : null,
-                    eta: _eta(step),
+                    eta: _eta(step, AppStrings.of(context)),
                   ),
               ],
             ),
@@ -300,7 +312,7 @@ class RunningView extends StatelessWidget {
         if (isWeb) ...[
           const SizedBox(height: 18),
           Text(
-            webRunNote,
+            AppStrings.of(context).webRunNote,
             key: ForgeKeys.webRunNote,
             style: ForgeText.ui(ForgeSize.body, color: c.fg3),
           ),
@@ -311,7 +323,7 @@ class RunningView extends StatelessWidget {
           alignment: Alignment.centerLeft,
           child: ForgeSecondaryButton.flat(
             key: ForgeKeys.cancelButton,
-            label: 'Annuler',
+            label: AppStrings.of(context).cancelLabel,
             onPressed: onCancel,
           ),
         ),
@@ -421,7 +433,8 @@ class RunStepRow extends StatelessWidget {
               // sur un téléphone).
               Expanded(
                 child: Text(
-                  stepTitle(step.step, copy: GameScope.copyOf(context)),
+                  AppStrings.of(context)
+                      .stepTitle(step.step, copy: GameScope.copyOf(context)),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: ForgeText.ui(

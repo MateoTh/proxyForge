@@ -1,5 +1,4 @@
 import '../../domain/models/deck_entry.dart';
-import '../../domain/models/print_settings.dart';
 import '../formats.dart' show formatBytes;
 import '../game_copy.dart';
 import '../showcase_card.dart';
@@ -14,7 +13,6 @@ export '../../../../l10n/fr/web_formats_fr.dart';
 
 // FT-114 : le titre de l'accueil est dans `game_copy.dart` (trois lignes,
 // le nom du jeu au milieu).
-const String webDecklistTitle = 'Decklist';
 
 /// Les lignes d'étapes de Magic.
 final List<String> webStepsLine = webStepsLineFor(GameCopy.magic);
@@ -135,30 +133,6 @@ Uri? webEntryImageUrl(DeckEntry entry) {
 }
 
 // FT-106 : forge, résultat et réglages web (W5 à W7).
-
-/// W5 : sous les étapes.
-const String webRunNote =
-    'Gardez cet onglet ouvert : tout se passe dans votre navigateur.';
-
-/// W6 : « Télécharger le PDF » ; deux PDF (FT-054) : « Télécharger les PDF ».
-String webDownloadPdfLabel(int pdfs) =>
-    pdfs > 1 ? 'Télécharger les PDF' : 'Télécharger le PDF';
-
-const String webOpenInTabLabel = 'Ouvrir dans un onglet';
-
-/// W6 : rappel d'impression, « Imprimez à **100 %**, … ».
-const String webPrintReminderLead = 'Imprimez à ';
-const String webPrintReminderStrong = '100 %';
-
-String webPrintReminderTail(Duplex duplex) {
-  final edge = switch (duplex) {
-    Duplex.off => '',
-    Duplex.longEdge => ' ; recto-verso sur le bord long',
-    Duplex.shortEdge => ' ; recto-verso sur le bord court',
-  };
-  return ', sans mise à l’échelle$edge. Premier tirage ? Imprimez d’abord '
-      'la planche de calibrage (Réglages).';
-}
 
 /// W7 : l'onglet Installation sur le web.
 const String webBrowserTabLabel = 'Ce navigateur';

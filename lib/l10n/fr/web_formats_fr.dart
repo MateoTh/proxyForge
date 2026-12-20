@@ -94,3 +94,30 @@ const String windowsDownloadTooltip =
 /// FT-129 : libellé lu de la marque de la barre (lecteurs d'écran), seul
 /// texte de FT-129 ; aucune infobulle.
 const String homeButtonLabel = 'Revenir à l\'accueil';
+
+const String webDecklistTitle = 'Decklist';
+
+/// W5 : sous les étapes.
+const String webRunNote =
+    'Gardez cet onglet ouvert : tout se passe dans votre navigateur.';
+
+/// W6 : « Télécharger le PDF » ; deux PDF (FT-054) : « Télécharger les PDF ».
+String webDownloadPdfLabel(int pdfs) =>
+    pdfs > 1 ? 'Télécharger les PDF' : 'Télécharger le PDF';
+
+const String webOpenInTabLabel = 'Ouvrir dans un onglet';
+
+/// W6 : rappel d'impression, « Imprimez à **100 %**, … ».
+const String webPrintReminderLead = 'Imprimez à ';
+
+const String webPrintReminderStrong = '100 %';
+
+String webPrintReminderTail(Duplex duplex) {
+  final edge = switch (duplex) {
+    Duplex.off => '',
+    Duplex.longEdge => ' ; recto-verso sur le bord long',
+    Duplex.shortEdge => ' ; recto-verso sur le bord court',
+  };
+  return ', sans mise à l’échelle$edge. Premier tirage ? Imprimez d’abord '
+      'la planche de calibrage (Réglages).';
+}

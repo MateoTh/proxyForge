@@ -1,3 +1,5 @@
+import '../../../../../l10n/app_strings.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -7,7 +9,6 @@ import '../../../domain/models/design.dart';
 import '../../../domain/models/printing.dart';
 import '../../../domain/printing_strip.dart';
 import '../../cubit/forge_state.dart';
-import '../../formats.dart';
 import '../../theme/forge_colors.dart';
 import '../../theme/forge_icons.dart';
 import '../../theme/forge_text.dart';
@@ -20,7 +21,6 @@ import '../../widgets/art_filters_bar.dart';
 import '../../widgets/band_tile_size.dart';
 import '../../../domain/art_filters.dart';
 import '../../../domain/game/game_id.dart';
-import '../mobile_formats.dart';
 import '../mobile_keys.dart';
 import 'mobile_buttons.dart';
 import 'mobile_import_sheet.dart' show MobileSheetHeader;
@@ -235,7 +235,7 @@ class PrintingsSheet extends StatelessWidget {
                 TextSpan(
                   style: ForgeText.ui(ForgeSize.body, color: c.fg1),
                   children: [
-                    const TextSpan(text: 'Exemplaire '),
+                    TextSpan(text: AppStrings.of(context).copyNavPrefix),
                     TextSpan(
                       text: '${open + 1}',
                       style: const TextStyle(fontWeight: FontWeight.w700),
@@ -243,11 +243,12 @@ class PrintingsSheet extends StatelessWidget {
                     TextSpan(text: ' / $total'),
                   ],
                 ),
-                semanticsLabel: mobileCopyNav(open + 1, total),
+                semanticsLabel: AppStrings.of(context)
+                    .mobileCopyNav(open + 1, total),
               ),
               Flexible(
                 child: Text(
-                  mobileCopyHint,
+                  AppStrings.of(context).mobileCopyHint,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
@@ -264,7 +265,7 @@ class PrintingsSheet extends StatelessWidget {
                 for (final (i, art) in arts.indexed)
                   Semantics(
                     button: true,
-                    label: copyTileLabel(card.name, i),
+                    label: AppStrings.of(context).copyTileLabel(card.name, i),
                     excludeSemantics: true,
                     child: GestureDetector(
                       key: MobileKeys.sheetCopy(i),
@@ -435,7 +436,7 @@ class PrintingsSheet extends StatelessWidget {
           spacing: 6,
           children: [
             Text(
-              categoryThisCopy,
+              AppStrings.of(context).categoryThisCopy,
               style: ForgeText.ui(
                 ForgeSize.body,
                 color: c.fg1,
@@ -465,7 +466,7 @@ class PrintingsSheet extends StatelessWidget {
                   Flexible(
                     child: MobileSecondaryButton(
                       key: MobileKeys.importDesign,
-                      label: importDesignLabel,
+                      label: AppStrings.of(context).importDesignLabel,
                       icon: ForgeIcons.upload,
                       singleLine: true,
                       onPressed: onImportDesign,
@@ -490,7 +491,7 @@ class PrintingsSheet extends StatelessWidget {
           _categoryHead(
             context,
             cat,
-            categoryDesigns,
+            AppStrings.of(context).categoryDesigns,
             '${designs.length}',
             foldOf(cat),
           ),
@@ -525,10 +526,10 @@ class PrintingsSheet extends StatelessWidget {
           _categoryHead(
             context,
             cat,
-            categoryApplied,
+            AppStrings.of(context).categoryApplied,
             '${applied.length}',
             foldOf(cat),
-            note: categoryAppliedNote,
+            note: AppStrings.of(context).categoryAppliedNote,
           ),
           () => BandTileSize(
             size: smallTile,
@@ -572,7 +573,7 @@ class PrintingsSheet extends StatelessWidget {
         _categoryHead(
           context,
           cat,
-          categoryPrintings,
+          AppStrings.of(context).categoryPrintings,
           ready ? '${shown.length}' : '',
           foldOf(cat),
         ),
@@ -602,7 +603,7 @@ class PrintingsSheet extends StatelessWidget {
               spacing: 8,
               children: [
                 Text(
-                  printingsLoadingMeta,
+                  AppStrings.of(context).printingsLoadingMeta,
                   style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
                 ),
                 Row(
@@ -623,7 +624,7 @@ class PrintingsSheet extends StatelessWidget {
           children: [
             Icon(ForgeIcons.alert, size: 16, color: c.fg3),
             Text(
-              printingsFailedMeta,
+              AppStrings.of(context).printingsFailedMeta,
               style: ForgeText.ui(ForgeSize.body, color: c.fg3),
             ),
             Text('·', style: ForgeText.ui(ForgeSize.body, color: c.fg3)),
@@ -634,7 +635,7 @@ class PrintingsSheet extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 child: Text(
-                  retryLabel,
+                  AppStrings.of(context).retryLabel,
                   style: ForgeText.ui(ForgeSize.body, color: c.fg1).copyWith(
                     decoration: TextDecoration.underline,
                     decorationColor: c.fg1,
@@ -737,7 +738,7 @@ class PrintingsSheet extends StatelessWidget {
       ),
       child: MobileSecondaryButton(
         key: MobileKeys.sheetApplyAll,
-        label: applyAllLabel(_copies),
+        label: AppStrings.of(context).applyAllLabel(_copies),
         height: 48,
         onPressed: same || onApplyAll == null ? null : onApplyAll,
       ),
@@ -763,7 +764,7 @@ class PrintingsSheet extends StatelessWidget {
           spacing: 10,
           children: [
             Text(
-              languageSelectorLabel,
+              AppStrings.of(context).languageSelectorLabel,
               style: ForgeText.ui(ForgeSize.body, color: c.fg3),
             ),
             Expanded(
@@ -782,7 +783,7 @@ class PrintingsSheet extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          languageFieldLabel(
+                          AppStrings.of(context).languageFieldLabel(
                             lang,
                             only: only,
                             preferred: !preview.openLanguageChosen,
@@ -834,7 +835,8 @@ class PrintingsSheet extends StatelessWidget {
               ),
               Expanded(
                 child: Text(
-                  lowResMobileInset(card.lang, card.code),
+                  AppStrings.of(context)
+                      .lowResMobileInset(card.lang, card.code),
                   style: ForgeText.ui(
                     ForgeSize.body,
                     color: c.fg1,
@@ -846,7 +848,7 @@ class PrintingsSheet extends StatelessWidget {
           ),
           MobileSecondaryButton(
             key: MobileKeys.printInEnglish,
-            label: printInEnglishLabel,
+            label: AppStrings.of(context).printInEnglishLabel,
             onPressed: () => onLanguage!(CardLanguage.en),
           ),
         ],
@@ -873,7 +875,7 @@ class PrintingsSheet extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(color: c.wabg),
       child: Text(
-        lowResMobileLabel,
+        AppStrings.of(context).lowResMobileLabel,
         style: ForgeText.ui(ForgeSize.caption, color: c.wa),
       ),
     );
@@ -919,7 +921,7 @@ class PrintingsSheet extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      languageSelectorLabel,
+                      AppStrings.of(context).languageSelectorLabel,
                       style: ForgeText.ui(
                         ForgeSize.title,
                         color: c.fg1,
@@ -945,7 +947,7 @@ class PrintingsSheet extends StatelessWidget {
             Icon(ForgeIcons.undo, size: 16, color: c.fg3),
             Flexible(
               child: Text(
-                preferredLanguageLabel,
+                AppStrings.of(context).preferredLanguageLabel,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: ForgeText.ui(ForgeSize.body, color: c.fg1),
@@ -953,7 +955,7 @@ class PrintingsSheet extends StatelessWidget {
             ),
             Flexible(
               child: Text(
-                preferredLanguageHint(preferred),
+                AppStrings.of(context).preferredLanguageHint(preferred),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: ForgeText.ui(ForgeSize.body, color: c.fg4),
@@ -966,7 +968,7 @@ class PrintingsSheet extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 14, 20, 6),
           child: Text(
-            printLanguagesCaption(card.code),
+            AppStrings.of(context).printLanguagesCaption(card.code),
             style: ForgeText.ui(
               ForgeSize.caption,
               color: c.fg4,
@@ -981,7 +983,7 @@ class PrintingsSheet extends StatelessWidget {
             children: [
               Flexible(
                 child: Text(
-                  languagesFailed,
+                  AppStrings.of(context).languagesFailed,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: ForgeText.ui(ForgeSize.body, color: c.fg3),
@@ -989,7 +991,7 @@ class PrintingsSheet extends StatelessWidget {
               ),
               Text('·', style: ForgeText.ui(ForgeSize.body, color: c.fg4)),
               Text(
-                languagesRetryLabel,
+                AppStrings.of(context).languagesRetryLabel,
                 style: ForgeText.ui(ForgeSize.body, color: c.fg1),
               ),
             ],
@@ -998,7 +1000,7 @@ class PrintingsSheet extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
             child: Text(
-              languagesLoading,
+              AppStrings.of(context).languagesLoading,
               style: ForgeText.ui(ForgeSize.body, color: c.fg4),
             ),
           )
@@ -1017,7 +1019,7 @@ class PrintingsSheet extends StatelessWidget {
                 ),
                 Expanded(
                   child: Text(
-                    l.language.label,
+                    AppStrings.of(context).cardLanguageLabel(l.language),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: ForgeText.ui(ForgeSize.body, color: c.fg1),

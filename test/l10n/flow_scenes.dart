@@ -27,7 +27,6 @@ import 'package:proxyforge/features/forge/domain/models/printing.dart';
 import 'package:proxyforge/features/forge/domain/models/related_part.dart';
 import 'package:proxyforge/features/forge/domain/print_languages.dart';
 import 'package:proxyforge/features/forge/domain/print_planner.dart';
-import 'package:proxyforge/features/forge/presentation/cubit/deck_transfer_state.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
 import 'package:proxyforge/features/forge/presentation/forge_keys.dart';
 import 'package:proxyforge/features/forge/presentation/forge_page.dart';
@@ -75,7 +74,7 @@ final ForgeState runningDownload = _base.copyWith(
   summary: const RunSummary(lineCount: 19, cardCount: 23),
   warnings: const ForgeWarnings(notFound: [NotFoundCard(name: 'Missing')]),
   steps: [
-    _step(ForgeStep.parse, StepStatus.done, '19 lignes, 23 cartes'),
+    _step(ForgeStep.parse, StepStatus.done, '19 · 23'),
     _step(ForgeStep.resolve, StepStatus.done),
     _step(ForgeStep.download, StepStatus.active),
     _step(ForgeStep.upscale, StepStatus.todo),

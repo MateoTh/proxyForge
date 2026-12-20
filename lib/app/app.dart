@@ -113,6 +113,8 @@ class _ProxyforgeAppState extends State<ProxyforgeApp>
       builder: (context, state) {
         final language = _language(state);
         _syncDocumentLanguage(language);
+        // FT-130 : les détails d'étape d'En cours, écrits par le cubit.
+        cubit.strings = AppStrings.forLanguage(language);
         return MaterialApp(
           title: 'proxyforge',
           debugShowCheckedModeBanner: false,

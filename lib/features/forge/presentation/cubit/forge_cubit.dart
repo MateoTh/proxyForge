@@ -60,6 +60,8 @@ import '../../domain/ports/sharer.dart';
 import '../../domain/ports/engine_locator.dart';
 import '../../domain/token_pairer.dart';
 import '../../domain/token_section.dart';
+import '../../../../l10n/app_strings.dart';
+import '../../../../l10n/app_strings_fr.dart';
 import '../formats.dart';
 import 'forge_state.dart';
 
@@ -70,6 +72,10 @@ const String _preferredModel = 'realesrgan-x4plus';
 /// Pilote l'écran unique. Délègue tout le travail aux ports ; ne contient
 /// aucune règle de pipeline — il **projette** les `ForgeEvent` en état UI.
 class ForgeCubit extends Cubit<ForgeState> {
+  /// FT-130 : textes des détails d'étape (« 19 lignes, 23 cartes »), dans
+  /// la langue affichée ; la racine de l'app la pose, français par défaut.
+  AppStrings strings = const AppStringsFr();
+
   ForgeCubit({
     required this._pipeline,
     required this._engineLocator,
@@ -897,7 +903,7 @@ class ForgeCubit extends Cubit<ForgeState> {
             steps: _step(
               ForgeStep.parse,
               StepStatus.done,
-              detail: parseDetail(lineCount, cardCount),
+              detail: strings.parseDetail(lineCount, cardCount),
             ),
           ),
         );
@@ -911,7 +917,11 @@ class ForgeCubit extends Cubit<ForgeState> {
             steps: _step(
               ForgeStep.resolve,
               StepStatus.active,
-              detail: resolveDetail(uniqueCount, batchIndex, batchCount),
+              detail: strings.resolveDetail(
+                uniqueCount,
+                batchIndex,
+                batchCount,
+              ),
               fraction: batchIndex / batchCount,
             ),
             run: state.run.copyWith(fraction: batchIndex / batchCount),
@@ -949,7 +959,7 @@ class ForgeCubit extends Cubit<ForgeState> {
             steps: _step(
               ForgeStep.download,
               done >= total ? StepStatus.done : StepStatus.active,
-              detail: downloadDetail(done, total, cacheHits),
+              detail: strings.downloadDetail(done, total, cacheHits),
               fraction: total == 0 ? 1 : done / total,
             ),
             run: state.run.copyWith(
@@ -1049,13 +1059,13 @@ class ForgeCubit extends Cubit<ForgeState> {
                 ? _step(
                     ForgeStep.upscale,
                     StepStatus.done,
-                    detail: blendDetail(model, scale, percent),
+                    detail: strings.blendDetail(model, scale, percent),
                     fraction: 1,
                   )
                 : _step(
                     ForgeStep.upscale,
                     StepStatus.active,
-                    detail: blendDetail(
+                    detail: strings.blendDetail(
                       model,
                       scale,
                       percent,
@@ -1098,7 +1108,7 @@ class ForgeCubit extends Cubit<ForgeState> {
             steps: _step(
               ForgeStep.pdf,
               StepStatus.active,
-              detail: pdfDetail(done, total),
+              detail: strings.pdfDetail(done, total),
               fraction: total == 0 ? 1 : done / total,
             ),
           ),
@@ -1542,7 +1552,7 @@ class ForgeCubit extends Cubit<ForgeState> {
         preview: q.copyWith(
           undo: PreviewUndo(
             kind: PreviewUndoKind.languageApplied,
-            name: language.label,
+            name: strings.cardLanguageLabel(language),
             qty: q.cards.where((c) => c.lang == language).length,
             code: '',
             fallbacks: q.fallbackCount,

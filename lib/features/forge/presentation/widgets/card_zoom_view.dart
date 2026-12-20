@@ -1,3 +1,5 @@
+import '../../../../l10n/app_strings.dart';
+
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -55,7 +57,7 @@ class CardZoomView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final data = _ZoomData.of(preview);
+    final data = _ZoomData.of(preview, AppStrings.of(context));
     if (data == null) return const SizedBox.shrink();
     final c = ForgeColors.of(context);
     final printings = data.mode == ZoomMode.printings;
@@ -101,7 +103,8 @@ class CardZoomView extends StatelessWidget {
                           _Arrow(
                             key: ForgeKeys.zoomPrev,
                             icon: ForgeIcons.chevLeft,
-                            label: zoomPrevLabel(printings: printings),
+                            label: AppStrings.of(context)
+                                .zoomPrevLabel(printings: printings),
                             onTap: data.index > 0 ? () => onStep(-1) : null,
                           ),
                           const SizedBox(width: gap),
@@ -117,7 +120,8 @@ class CardZoomView extends StatelessWidget {
                           _Arrow(
                             key: ForgeKeys.zoomNext,
                             icon: ForgeIcons.chevRight,
-                            label: zoomNextLabel(printings: printings),
+                            label: AppStrings.of(context)
+                                .zoomNextLabel(printings: printings),
                             onTap: data.index < data.count - 1
                                 ? () => onStep(1)
                                 : null,
@@ -294,13 +298,13 @@ class _ZoomData {
 
   bool get design => card.design != null && mode == ZoomMode.cards;
 
-  static _ZoomData? of(PreviewState p) {
+  static _ZoomData? of(PreviewState p, AppStrings strings) {
     final z = p.zoom;
     final card = p.zoomCard;
     if (z == null || card == null) return null;
     return switch (z.mode) {
-      ZoomMode.cards => _cards(p, z, card),
-      ZoomMode.printings => _printings(p, z, card),
+      ZoomMode.cards => _cards(p, z, card, strings),
+      ZoomMode.printings => _printings(p, z, card, strings),
     };
   }
 
@@ -314,20 +318,26 @@ class _ZoomData {
     FaceSide face,
     bool hasBack,
     String fallback,
+    AppStrings strings,
   ) {
     final title = d.titleOf(face, fallback: fallback);
     if (!hasBack || d.faceNames.length < 2) return (title: title, other: null);
     final back = face == FaceSide.back;
     return (
       title: title,
-      other: zoomOtherFace(
+      other: strings.zoomOtherFace(
         backShown: back,
         name: d.titleOf(back ? FaceSide.front : FaceSide.back, fallback: ''),
       ),
     );
   }
 
-  static _ZoomData _cards(PreviewState p, ZoomSession z, PreviewCard card) {
+  static _ZoomData _cards(
+    PreviewState p,
+    ZoomSession z,
+    PreviewCard card,
+    AppStrings strings,
+  ) {
     final stops = p.zoomStops;
     final index = stops.indexOf(z.card);
     final hasBack =
@@ -336,7 +346,7 @@ class _ZoomData {
         card.largeOf(FaceSide.back) != null;
     final face = hasBack ? z.face : FaceSide.front;
     final d = card.details;
-    final t = _titles(d, face, hasBack, card.name);
+    final t = _titles(d, face, hasBack, card.name, strings);
     final design = card.design;
     final image = card.largeOf(face);
     return _ZoomData(
@@ -350,7 +360,7 @@ class _ZoomData {
       code: card.code,
       year: d.releaseYear,
       language: card.lang,
-      frame: frameLabelOf(
+      frame: strings.frameLabelOf(
         frameEffects: d.frameEffects,
         borderColor: d.borderColor,
         promo: d.promo,
@@ -361,7 +371,7 @@ class _ZoomData {
           ? card.backThumbnailUrl
           : card.thumbnailUrl,
       printing: design != null
-          ? zoomPersoPrinting(design.name)
+          ? strings.zoomPersoPrinting(design.name)
           : _printingValue(d, card.set),
       artist: design != null ? null : d.artistOf(face),
       lowRes: card.lowRes && design == null && image?.source == null,
@@ -403,6 +413,7 @@ class _ZoomData {
     PreviewState p,
     ZoomSession z,
     PreviewCard card,
+    AppStrings strings,
   ) {
     final stops = p.zoomPrintings;
     final index = stops.indexWhere((v) => v.key == z.variant);
@@ -430,7 +441,7 @@ class _ZoomData {
         printing.backThumbnailUrl != null && faceOf(FaceSide.back) != null;
     final face = hasBack ? z.face : FaceSide.front;
     final d = printing.details;
-    final t = _titles(d, face, hasBack, card.name);
+    final t = _titles(d, face, hasBack, card.name, strings);
     final image = faceOf(face);
     return _ZoomData(
       mode: ZoomMode.printings,
@@ -444,7 +455,7 @@ class _ZoomData {
       // FT-118 : un artwork sans date n'a pas d'année.
       year: d.releaseYear ?? (printing.dated ? printing.releasedAt.year : null),
       language: CardLanguage.fromCode(printing.lang) ?? CardLanguage.en,
-      frame: frameLabel(printing),
+      frame: strings.frameLabel(printing),
       hasBack: hasBack,
       image: image,
       thumbnail: face == FaceSide.back
@@ -505,7 +516,9 @@ class _BoxState extends State<_Box> {
         d.face == FaceSide.front ? design.size.toString() : size(decoded),
       );
     }
-    return d.lowRes ? zoomLowRes : zoomHighRes;
+    return d.lowRes
+        ? AppStrings.of(context).zoomLowRes
+        : AppStrings.of(context).zoomHighRes;
   }
 
   @override
@@ -583,8 +596,9 @@ class _BoxState extends State<_Box> {
                 ForgeSegmented<FaceSide>(
                   values: FaceSide.values,
                   selected: d.face,
-                  label: (f) =>
-                      f == FaceSide.front ? zoomFrontLabel : zoomBackLabel,
+                  label: (f) => f == FaceSide.front
+                      ? AppStrings.of(context).zoomFrontLabel
+                      : AppStrings.of(context).zoomBackLabel,
                   onChanged: widget.onFace,
                 ),
                 const KeyCap('↑'),
@@ -593,7 +607,7 @@ class _BoxState extends State<_Box> {
             ),
           if (d.artist case final a?)
             Text(
-              zoomIllustration(a),
+              AppStrings.of(context).zoomIllustration(a),
               style: ForgeText.ui(ForgeSize.body, color: c.fg3),
             ),
           Text(
@@ -601,9 +615,12 @@ class _BoxState extends State<_Box> {
             style: ForgeText.ui(ForgeSize.body, color: d.lowRes ? c.wa : c.fg3),
           ),
           if (d.lowRes)
-            _Note(text: lowResTooltip(d.language), warn: true)
+            _Note(
+              text: AppStrings.of(context).lowResTooltip(d.language),
+              warn: true,
+            )
           else if (d.card.fallback && !printings)
-            const _Note(text: fallbackReason),
+            _Note(text: AppStrings.of(context).fallbackReason),
           Container(
             height: 1,
             margin: const EdgeInsets.symmetric(vertical: 4),
@@ -611,8 +628,8 @@ class _BoxState extends State<_Box> {
           ),
           Text(
             printings
-                ? zoomPrintingCount(d.index + 1, d.count)
-                : zoomCardCount(d.index + 1, d.count),
+                ? AppStrings.of(context).zoomPrintingCount(d.index + 1, d.count)
+                : AppStrings.of(context).zoomCardCount(d.index + 1, d.count),
             style: ForgeText.mono(ForgeSize.caption, color: c.fg3),
           ),
           if (printings) ...[
@@ -626,7 +643,7 @@ class _BoxState extends State<_Box> {
                   ),
                   color: c.fg1,
                   child: Text(
-                    zoomSelectedLabel,
+                    AppStrings.of(context).zoomSelectedLabel,
                     style: ForgeText.ui(
                       ForgeSize.caption,
                       color: c.bg,
@@ -638,18 +655,18 @@ class _BoxState extends State<_Box> {
             else
               ForgePrimaryButton.screen(
                 key: ForgeKeys.zoomUse,
-                label: zoomUseLabel,
+                label: AppStrings.of(context).zoomUseLabel,
                 onPressed: widget.onUse,
               ),
             ForgeSecondaryButton.screen(
               key: ForgeKeys.zoomReturn,
-              label: zoomReturnLabel,
+              label: AppStrings.of(context).zoomReturnLabel,
               onPressed: widget.onClose,
             ),
           ] else if (d.canChange)
             ForgeSecondaryButton.screen(
               key: ForgeKeys.zoomChange,
-              label: zoomChangeLabel,
+              label: AppStrings.of(context).zoomChangeLabel,
               icon: ForgeIcons.layers,
               onPressed: widget.onChange,
             ),
@@ -666,7 +683,9 @@ class _BoxState extends State<_Box> {
                     const KeyCap('→'),
                     Flexible(
                       child: Text(
-                        printings ? zoomStepPrinting : zoomStepCard,
+                        printings
+                            ? AppStrings.of(context).zoomStepPrinting
+                            : AppStrings.of(context).zoomStepCard,
                         style: hint,
                       ),
                     ),
@@ -675,10 +694,12 @@ class _BoxState extends State<_Box> {
                 Row(
                   spacing: 6,
                   children: [
-                    const KeyCap(zoomEscapeKey),
+                    KeyCap(AppStrings.of(context).zoomEscapeKey),
                     Flexible(
                       child: Text(
-                        printings ? zoomEscapePrinting : zoomEscapeCard,
+                        printings
+                            ? AppStrings.of(context).zoomEscapePrinting
+                            : AppStrings.of(context).zoomEscapeCard,
                         style: hint,
                       ),
                     ),
@@ -968,19 +989,26 @@ class _CardImageState extends State<_CardImage> {
                 bottom: 0,
                 child: LinearProgressIndicator(minHeight: 3),
               ),
-              const Positioned(
+              Positioned(
                 left: 0,
                 right: 0,
                 bottom: 18,
-                child: Center(child: _Pill(text: zoomLoadingLabel, spin: true)),
+                child: Center(
+                  child: _Pill(
+                    text: AppStrings.of(context).zoomLoadingLabel,
+                    spin: true,
+                  ),
+                ),
               ),
             ],
             if (_load == _Load.failed && widget.image != null)
-              const Positioned(
+              Positioned(
                 left: 0,
                 right: 0,
                 bottom: 18,
-                child: Center(child: _Pill(text: zoomFailedLabel)),
+                child: Center(
+                  child: _Pill(text: AppStrings.of(context).zoomFailedLabel),
+                ),
               ),
             if (widget.lowRes case final lang?)
               Positioned(

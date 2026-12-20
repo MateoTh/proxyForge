@@ -159,7 +159,7 @@ const List<String> _names = [
 
 final RegExp _code = RegExp(
   r'\b[A-Z0-9]{2,5}[ -][0-9]+[a-z]?\b|\b[a-z][\w-]*\.(pdf|txt|zip|png|ydk)\b|'
-  r'\bdeck-test\b|\b(EN|FR|PLST|BLC|ppi|px|mm|p\.)\b|×\d',
+  r'\bdeck-test\b|\b(EN|FR|PLST|BLC|ppi|px|mm)\b|\bp\. ?\d+|\bCard \d+|×\d',
 );
 
 String _stripNeutral(String s) {

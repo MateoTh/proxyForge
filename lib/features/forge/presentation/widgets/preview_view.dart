@@ -1,3 +1,5 @@
+import '../../../../l10n/app_strings.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -5,7 +7,6 @@ import 'package:flutter/services.dart';
 
 import '../cubit/forge_state.dart';
 import '../forge_keys.dart';
-import '../formats.dart';
 import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
 import '../theme/forge_text.dart';
@@ -120,7 +121,7 @@ class _PreviewViewState extends State<PreviewView> {
                   Icon(ForgeIcons.fileText, size: 16, color: c.fg3),
                   Flexible(
                     child: Text(
-                      inputDisplayName(state.input),
+                      AppStrings.of(context).inputDisplayName(state.input),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: ForgeText.mono(ForgeSize.caption, color: c.fg1),
@@ -128,9 +129,9 @@ class _PreviewViewState extends State<PreviewView> {
                   ),
                   Expanded(
                     child: Text(
-                      '— ${parseDetail(summary.lineCount, summary.cardCount)}'
-                      '${tokenCountSuffix(preview.tokenCount)}'
-                      '${progress == null ? '' : ' · ${languageProgressLabel(progress.language, progress.done, progress.total)}'}',
+                      '— ${AppStrings.of(context).parseDetail(summary.lineCount, summary.cardCount)}'
+                      '${AppStrings.of(context).tokenCountSuffix(preview.tokenCount)}'
+                      '${progress == null ? '' : ' · ${AppStrings.of(context).languageProgressLabel(progress.language, progress.done, progress.total)}'}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: ForgeText.ui(ForgeSize.body, color: c.fg3),
@@ -139,14 +140,14 @@ class _PreviewViewState extends State<PreviewView> {
                   ?widget.printColors,
                   ForgeSecondaryButton.bar(
                     key: ForgeKeys.designsButton,
-                    label: designsLabel,
+                    label: AppStrings.of(context).designsLabel,
                     icon: ForgeIcons.images,
                     onPressed: widget.onDesigns,
                   ),
                   Padding(
                     padding: const EdgeInsets.only(left: 6),
                     child: Text(
-                      previewPreferredLanguage,
+                      AppStrings.of(context).previewPreferredLanguage,
                       style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
                     ),
                   ),
@@ -213,19 +214,19 @@ class _PreviewViewState extends State<PreviewView> {
                   ForgeSecondaryButton.screen(
                     key: ForgeKeys.copyDecklist,
                     label: _copied
-                        ? decklistCopiedLabel
-                        : copyDecklistShortLabel,
+                        ? AppStrings.of(context).decklistCopiedLabel
+                        : AppStrings.of(context).copyDecklistShortLabel,
                     icon: _copied ? ForgeIcons.check : ForgeIcons.copy,
                     onPressed: _copy,
                   ),
                 ForgeSecondaryButton.screen(
                   key: ForgeKeys.previewBack,
-                  label: 'Retour',
+                  label: AppStrings.of(context).previewBackLabel,
                   onPressed: widget.onBack,
                 ),
                 ForgePrimaryButton.screen(
                   key: ForgeKeys.forgeButton,
-                  label: 'Forger',
+                  label: AppStrings.of(context).forgeLabel,
                   icon: ForgeIcons.hammer,
                   onPressed: widget.onForge,
                 ),
@@ -300,7 +301,7 @@ class MissingDesignBar extends StatelessWidget {
           Icon(ForgeIcons.alert, size: 16, color: c.wa),
           Expanded(
             child: Text(
-              missingDesignBarText(name),
+              AppStrings.of(context).missingDesignBarText(name),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: ForgeText.ui(ForgeSize.body, color: c.fg1),
@@ -308,13 +309,13 @@ class MissingDesignBar extends StatelessWidget {
           ),
           ForgeSecondaryButton.flat(
             key: ForgeKeys.missingDesignImport,
-            label: missingDesignImportLabel,
+            label: AppStrings.of(context).missingDesignImportLabel,
             icon: ForgeIcons.upload,
             onPressed: onImport,
           ),
           ForgeSecondaryButton.flat(
             key: ForgeKeys.missingDesignKeep,
-            label: keepPrintingLabel(code),
+            label: AppStrings.of(context).keepPrintingLabel(code),
             onPressed: onKeep,
           ),
         ],

@@ -1,9 +1,9 @@
+import '../../../../l10n/app_strings.dart';
+
 import 'package:flutter/material.dart';
 
 import '../cubit/deck_transfer_state.dart';
-import '../deck_transfer_formats.dart';
 import '../forge_keys.dart';
-import '../formats.dart';
 import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
 import '../theme/forge_shadow.dart';
@@ -87,22 +87,22 @@ class ExportMenu extends StatelessWidget {
         _Entry(
           key: ForgeKeys.exportCopy,
           icon: ForgeIcons.copy,
-          title: exportCopyTitle,
-          hint: exportCopyHint,
+          title: AppStrings.of(context).exportCopyTitle,
+          hint: AppStrings.of(context).exportCopyHint,
           onPressed: onCopy,
         ),
         _Entry(
           key: ForgeKeys.exportText,
           icon: ForgeIcons.fileText,
-          title: exportTextTitle(isWeb: isWeb),
-          hint: exportTextHint,
+          title: AppStrings.of(context).exportTextTitle(isWeb: isWeb),
+          hint: AppStrings.of(context).exportTextHint,
           onPressed: actions.onSaveText,
         ),
         _Entry(
           key: ForgeKeys.exportZip,
           icon: ForgeIcons.pkg,
-          title: exportZipTitle(isWeb: isWeb),
-          hint: exportZipHint(actions.designs),
+          title: AppStrings.of(context).exportZipTitle(isWeb: isWeb),
+          hint: AppStrings.of(context).exportZipHint(actions.designs),
           onPressed: actions.onExportZip,
         ),
       ],
@@ -111,12 +111,12 @@ class ExportMenu extends StatelessWidget {
         final off = !enabled || running;
         final fg = off ? c.fg3 : (open ? c.bg : c.fg1);
         final label = running
-            ? exportRunningLabel
+            ? AppStrings.of(context).exportRunningLabel
             : copied
-            ? decklistCopiedLabel
-            : exportMenuLabel;
+            ? AppStrings.of(context).decklistCopiedLabel
+            : AppStrings.of(context).exportMenuLabel;
         return Tooltip(
-          message: exportMenuTooltip,
+          message: AppStrings.of(context).exportMenuTooltip,
           child: Material(
             color: off ? c.sf2 : (open ? c.fg1 : Colors.transparent),
             shape: off
@@ -288,7 +288,7 @@ class ExportDoneToast extends StatelessWidget {
               Icon(ForgeIcons.checkCircle, size: 16, color: c.bg),
               Flexible(
                 child: Text(
-                  exportDoneText(done, isWeb: isWeb),
+                  AppStrings.of(context).exportDoneText(done, isWeb: isWeb),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: style,
@@ -305,11 +305,14 @@ class ExportDoneToast extends StatelessWidget {
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                  child: Text(revealLabel(Theme.of(context).platform)),
+                  child: Text(
+                    AppStrings.of(context)
+                        .revealLabel(Theme.of(context).platform),
+                  ),
                 ),
               IconButton(
                 key: ForgeKeys.exportDismiss,
-                tooltip: 'Fermer',
+                tooltip: AppStrings.of(context).designsCloseLabel,
                 iconSize: 16,
                 color: c.bg,
                 icon: const Icon(ForgeIcons.x),
@@ -400,13 +403,13 @@ class ExportRefusedBar extends StatelessWidget {
   Widget build(BuildContext context) => _TransferBar(
     key: ForgeKeys.exportRefusedBar,
     ok: false,
-    text: exportRefusedText(names),
+    text: AppStrings.of(context).exportRefusedText(names),
     actions: [
       OutlinedButton(
         key: ForgeKeys.exportRemoveDesigns,
         onPressed: onRemove,
         style: _secondary(context),
-        child: Text(removeDesignsLabel(names.length)),
+        child: Text(AppStrings.of(context).removeDesignsLabel(names.length)),
       ),
     ],
   );
@@ -444,11 +447,11 @@ class ImportNoticeBar extends StatelessWidget {
               weight: FontWeight.w700,
             ).copyWith(decoration: TextDecoration.underline),
           ),
-          child: const Text(seeDesignsLabel),
+          child: Text(AppStrings.of(context).seeDesignsLabel),
         ),
         IconButton(
           key: ForgeKeys.importNoticeDismiss,
-          tooltip: 'Fermer',
+          tooltip: AppStrings.of(context).designsCloseLabel,
           iconSize: 16,
           color: c.fg3,
           icon: const Icon(ForgeIcons.x),

@@ -18,7 +18,6 @@ import '../widgets/card_tile.dart';
 import '../widgets/forge_buttons.dart';
 import 'web_app_bar.dart';
 import 'web_decklist_field.dart';
-import 'web_formats.dart';
 import 'web_mention.dart';
 import 'web_sheet.dart';
 import '../../domain/models/forge_settings.dart';
@@ -533,7 +532,7 @@ class _DecklistCardState extends State<_DecklistCard> {
         spacing: 8,
         children: [
           Text(
-            webDecklistTitle,
+            AppStrings.of(context).webDecklistTitle,
             style: ForgeText.ui(
               ForgeSize.body,
               color: c.fg1,
@@ -813,7 +812,7 @@ class _ImportReading extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        importReadingTitle(fileName),
+                        AppStrings.of(context).importReadingTitle(fileName),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: ForgeText.ui(
@@ -823,7 +822,7 @@ class _ImportReading extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        importReadingDetail,
+                        AppStrings.of(context).importReadingDetail,
                         style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
                       ),
                     ],
@@ -831,7 +830,7 @@ class _ImportReading extends StatelessWidget {
                 ),
                 WebLink(
                   key: ForgeKeys.importCancel,
-                  label: importCancelLabel,
+                  label: AppStrings.of(context).importCancelLabel,
                   onPressed: onCancel ?? () {},
                 ),
               ],
@@ -865,10 +864,10 @@ class _ImportError extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
-    final title = importErrorTitle(failed);
+    final title = AppStrings.of(context).importErrorTitle(failed);
     final message =
-        '${importErrorMessage(failed, isWeb: isWeb)} '
-        '$nothingChanged';
+        '${AppStrings.of(context).importErrorMessage(failed, isWeb: isWeb)} '
+        '${AppStrings.of(context).nothingChanged}';
     final body = ForgeText.ui(ForgeSize.body, color: c.fg1);
     return Container(
       key: ForgeKeys.importError,

@@ -1,3 +1,5 @@
+import '../../../../l10n/app_strings.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
@@ -42,7 +44,7 @@ class DesignsButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
     return Tooltip(
-      message: designsTitle,
+      message: AppStrings.of(context).designsTitle,
       decoration: BoxDecoration(
         color: c.tip,
         boxShadow: ForgeShadow.ofColors(ForgeColors.of(context)),
@@ -101,7 +103,7 @@ class NoticeBanner extends StatelessWidget {
           children: [
             Icon(ForgeIcons.alert, size: 16, color: c.wa),
             Text(
-              designNoticeLabel(notice),
+              AppStrings.of(context).designNoticeLabel(notice),
               style: ForgeText.ui(13, color: c.tipFg),
             ),
             IconButton(
@@ -345,7 +347,7 @@ class _CropDialogState extends State<CropDialog> {
                 children: [
                   Expanded(
                     child: Text(
-                      cropTitle,
+                      AppStrings.of(context).cropTitle,
                       style: ForgeText.ui(
                         ForgeSize.title,
                         color: c.fg1,
@@ -384,7 +386,9 @@ class _CropDialogState extends State<CropDialog> {
                           ForgeSegmented<bool>(
                             values: const [false, true],
                             selected: _back,
-                            label: (b) => b ? cropBackTab : cropFrontTab,
+                            label: (b) => b
+                                ? AppStrings.of(context).cropBackTab
+                                : AppStrings.of(context).cropFrontTab,
                             height: 28,
                             onChanged: (b) => setState(() => _back = b),
                           ),
@@ -418,7 +422,7 @@ class _CropDialogState extends State<CropDialog> {
                         spacing: 12,
                         children: [
                           Text(
-                            cropNameLabel,
+                            AppStrings.of(context).cropNameLabel,
                             style: ForgeText.ui(
                               ForgeSize.body,
                               color: c.fg1,
@@ -436,12 +440,13 @@ class _CropDialogState extends State<CropDialog> {
                                 isDense: true,
                                 errorText: _error == null
                                     ? null
-                                    : designNameErrorLabel(_error!),
+                                    : AppStrings.of(context)
+                                          .designNameErrorLabel(_error!),
                               ),
                             ),
                           ),
                           Text(
-                            cropFileLine(
+                            AppStrings.of(context).cropFileLine(
                               s.fileName,
                               s.frame.image.width,
                               s.frame.image.height,
@@ -463,7 +468,7 @@ class _CropDialogState extends State<CropDialog> {
                               children: [
                                 Expanded(
                                   child: Text(
-                                    cropZoomLabel,
+                                    AppStrings.of(context).cropZoomLabel,
                                     style: ForgeText.ui(
                                       ForgeSize.body,
                                       color: c.fg1,
@@ -487,7 +492,7 @@ class _CropDialogState extends State<CropDialog> {
                             ),
                           ],
                           Text(
-                            cropDragHint,
+                            AppStrings.of(context).cropDragHint,
                             style: ForgeText.ui(
                               ForgeSize.caption,
                               color: c.fg3,
@@ -525,7 +530,7 @@ class _CropDialogState extends State<CropDialog> {
                                 ),
                                 Expanded(
                                   child: Text(
-                                    cropStatus(
+                                    AppStrings.of(context).cropStatus(
                                       s.frame,
                                       upscale: widget.upscale,
                                       format: CardFormatScope.of(context),
@@ -559,12 +564,12 @@ class _CropDialogState extends State<CropDialog> {
                 children: [
                   ForgeSecondaryButton.screen(
                     key: ForgeKeys.cropCancel,
-                    label: cropCancelLabel,
+                    label: AppStrings.of(context).cropCancelLabel,
                     onPressed: widget.onCancel,
                   ),
                   ForgePrimaryButton.screen(
                     key: ForgeKeys.cropConfirm,
-                    label: cropConfirmLabel(s.applyTo),
+                    label: AppStrings.of(context).cropConfirmLabel(s.applyTo),
                     onPressed: _confirm,
                   ),
                 ],
@@ -684,18 +689,18 @@ class _BackPlaceholder extends StatelessWidget {
         children: [
           Icon(ForgeIcons.upload, size: 22, color: c.fg1),
           Text(
-            cropBackDrop(cardName),
+            AppStrings.of(context).cropBackDrop(cardName),
             textAlign: TextAlign.center,
             style: ForgeText.ui(13, color: c.fg1, weight: FontWeight.w700),
           ),
           ForgeSecondaryButton(
             key: ForgeKeys.cropBackPick,
-            label: cropPickFile,
+            label: AppStrings.of(context).cropPickFile,
             icon: ForgeIcons.folder,
             onPressed: onPick,
           ),
           Text(
-            cropBackNote(code),
+            AppStrings.of(context).cropBackNote(code),
             textAlign: TextAlign.center,
             style: ForgeText.ui(12, color: c.fg3),
           ),
@@ -787,7 +792,7 @@ class DesignsDialog extends StatelessWidget {
                   spacing: 10,
                   children: [
                     Text(
-                      designsTitle,
+                      AppStrings.of(context).designsTitle,
                       style: ForgeText.ui(
                         16,
                         color: c.fg1,
@@ -816,7 +821,7 @@ class DesignsDialog extends StatelessWidget {
                     children: [
                       Icon(ForgeIcons.images, size: 28, color: c.fg4),
                       Text(
-                        designsEmptyTitle,
+                        AppStrings.of(context).designsEmptyTitle,
                         style: ForgeText.ui(
                           14,
                           color: c.fg1,
@@ -824,7 +829,7 @@ class DesignsDialog extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        designsEmptyText,
+                        AppStrings.of(context).designsEmptyText,
                         textAlign: TextAlign.center,
                         style: ForgeText.ui(13, color: c.fg3),
                       ),
@@ -838,7 +843,7 @@ class DesignsDialog extends StatelessWidget {
                     padding: const EdgeInsets.fromLTRB(24, 16, 24, 20),
                     children: [
                       Text(
-                        designsCardsGroup,
+                        AppStrings.of(context).designsCardsGroup,
                         style: ForgeText.ui(
                           11,
                           color: c.fg4,
@@ -924,7 +929,7 @@ class _DesktopDesigns extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    designsTitle,
+                    AppStrings.of(context).designsTitle,
                     style: ForgeText.ui(
                       ForgeSize.title,
                       color: c.fg1,
@@ -934,7 +939,7 @@ class _DesktopDesigns extends StatelessWidget {
                 ),
                 _IconAction(
                   icon: ForgeIcons.x,
-                  tooltip: designsCloseLabel,
+                  tooltip: AppStrings.of(context).designsCloseLabel,
                   onPressed: () => Navigator.of(context).pop(),
                 ),
               ],
@@ -952,7 +957,7 @@ class _DesktopDesigns extends StatelessWidget {
                         children: [
                           Icon(ForgeIcons.images, size: 28, color: c.fg3),
                           Text(
-                            designsEmptyTitle,
+                            AppStrings.of(context).designsEmptyTitle,
                             style: ForgeText.ui(
                               ForgeSize.body,
                               color: c.fg1,
@@ -960,7 +965,7 @@ class _DesktopDesigns extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            designsEmptyText,
+                            AppStrings.of(context).designsEmptyText,
                             textAlign: TextAlign.center,
                             style: ForgeText.ui(ForgeSize.body, color: c.fg3),
                           ),
@@ -972,7 +977,7 @@ class _DesktopDesigns extends StatelessWidget {
                     padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
                     children: [
                       Text(
-                        designsCardsGroup,
+                        AppStrings.of(context).designsCardsGroup,
                         style: ForgeText.ui(
                           ForgeSize.body,
                           color: c.fg1,
@@ -999,13 +1004,13 @@ class _DesktopDesigns extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    designsFooterNote,
+                    AppStrings.of(context).designsFooterNote,
                     style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
                   ),
                 ),
                 ForgeSecondaryButton.screen(
                   key: ForgeKeys.designsClose,
-                  label: designsCloseLabel,
+                  label: AppStrings.of(context).designsCloseLabel,
                   onPressed: () => Navigator.of(context).pop(),
                 ),
               ],
@@ -1081,10 +1086,13 @@ class _DesignLine extends StatelessWidget {
             ),
           ),
           if (usage > 0)
-            ForgeChip(designUsageLabel(usage), tone: ForgeChipTone.inv)
+            ForgeChip(
+              AppStrings.of(context).designUsageLabel(usage),
+              tone: ForgeChipTone.inv,
+            )
           else
             Text(
-              designUsageLabel(0),
+              AppStrings.of(context).designUsageLabel(0),
               style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
             ),
           Row(
@@ -1093,19 +1101,19 @@ class _DesignLine extends StatelessWidget {
               _IconAction(
                 key: ForgeKeys.designRename(id),
                 icon: ForgeIcons.pencil,
-                tooltip: designRenameLabel,
+                tooltip: AppStrings.of(context).designRenameLabel,
                 onPressed: () => renameDesignDialog(context, cubit, design),
               ),
               _IconAction(
                 key: ForgeKeys.designReplace(id),
                 icon: ForgeIcons.upload,
-                tooltip: designReplaceLabel,
+                tooltip: AppStrings.of(context).designReplaceLabel,
                 onPressed: () => replaceDesignImage(context, cubit, design),
               ),
               _IconAction(
                 key: ForgeKeys.designDelete(id),
                 icon: ForgeIcons.trash,
-                tooltip: designDeleteLabel,
+                tooltip: AppStrings.of(context).designDeleteLabel,
                 onPressed: () =>
                     deleteDesignDialog(context, cubit, design, usage: usage),
               ),
@@ -1199,7 +1207,7 @@ class DesignRow extends StatelessWidget {
             ),
           ),
           Text(
-            designUsageLabel(usage),
+            AppStrings.of(context).designUsageLabel(usage),
             style: ForgeText.ui(12, color: usage > 0 ? c.fg1 : c.fg3),
           ),
           PopupMenuButton<String>(
@@ -1210,10 +1218,19 @@ class DesignRow extends StatelessWidget {
               'replace' => _replace(context, cubit),
               _ => _delete(context, cubit),
             },
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: 'rename', child: Text(designRenameLabel)),
-              PopupMenuItem(value: 'replace', child: Text(designReplaceLabel)),
-              PopupMenuItem(value: 'delete', child: Text(designDeleteLabel)),
+            itemBuilder: (_) => [
+              PopupMenuItem(
+                value: 'rename',
+                child: Text(AppStrings.of(context).designRenameLabel),
+              ),
+              PopupMenuItem(
+                value: 'replace',
+                child: Text(AppStrings.of(context).designReplaceLabel),
+              ),
+              PopupMenuItem(
+                value: 'delete',
+                child: Text(AppStrings.of(context).designDeleteLabel),
+              ),
             ],
           ),
         ],
@@ -1244,18 +1261,20 @@ Future<void> renameDesignDialog(
       DesignNameError? error;
       return StatefulBuilder(
         builder: (dialog, setState) => AlertDialog(
-          title: const Text(designRenameLabel),
+          title: Text(AppStrings.of(context).designRenameLabel),
           content: TextField(
             controller: controller,
             autofocus: true,
             decoration: InputDecoration(
-              errorText: error == null ? null : designNameErrorLabel(error!),
+              errorText: error == null
+                  ? null
+                  : AppStrings.of(context).designNameErrorLabel(error!),
             ),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialog).pop(),
-              child: const Text(cropCancelLabel),
+              child: Text(AppStrings.of(context).cropCancelLabel),
             ),
             FilledButton(
               onPressed: () async {
@@ -1267,7 +1286,7 @@ Future<void> renameDesignDialog(
                   setState(() => error = e);
                 }
               },
-              child: const Text(designRenameLabel),
+              child: Text(AppStrings.of(context).designRenameLabel),
             ),
           ],
         ),
@@ -1303,9 +1322,9 @@ Future<void> deleteDesignDialog(
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (dialog) => AlertDialog(
-      title: Text(deleteDesignTitle(design.name)),
+      title: Text(AppStrings.of(context).deleteDesignTitle(design.name)),
       content: Text(
-        deleteDesignBody(
+        AppStrings.of(context).deleteDesignBody(
           design,
           usage: usage,
           code: code,
@@ -1315,10 +1334,10 @@ Future<void> deleteDesignDialog(
       actions: [
         TextButton(
           onPressed: () => Navigator.of(dialog).pop(false),
-          child: const Text(cropCancelLabel),
+          child: Text(AppStrings.of(context).cropCancelLabel),
         ),
         ForgeDestructiveButton(
-          label: designDeleteLabel,
+          label: AppStrings.of(context).designDeleteLabel,
           onPressed: () => Navigator.of(dialog).pop(true),
         ),
       ],

@@ -1,10 +1,11 @@
+import '../../../../l10n/app_strings.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 
 import '../cubit/forge_state.dart';
 import '../forge_keys.dart';
-import '../formats.dart';
 import '../theme/forge_colors.dart';
 import '../theme/forge_motion.dart';
 import '../theme/forge_shadow.dart';
@@ -92,7 +93,7 @@ class _UndoBannerState extends State<UndoBanner>
         children: [
           Flexible(
             child: Text(
-              undoMessage(widget.undo),
+              AppStrings.of(context).undoMessage(widget.undo),
               overflow: TextOverflow.ellipsis,
               style: ForgeText.ui(13, color: c.tipFg),
             ),
@@ -107,7 +108,7 @@ class _UndoBannerState extends State<UndoBanner>
                 padding: const EdgeInsets.symmetric(horizontal: 10),
               ),
               child: Text(
-                seeLabel,
+                AppStrings.of(context).seeLabel,
                 style: ForgeText.ui(
                   13,
                   color: c.tipFg,
@@ -125,7 +126,7 @@ class _UndoBannerState extends State<UndoBanner>
               shape: const RoundedRectangleBorder(),
             ),
             child: Text(
-              undoLabel,
+              AppStrings.of(context).undoLabel,
               style: ForgeText.ui(13, color: c.tipFg, weight: FontWeight.w700),
             ),
           ),

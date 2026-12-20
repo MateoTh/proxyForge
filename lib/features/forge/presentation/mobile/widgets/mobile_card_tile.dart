@@ -1,9 +1,10 @@
+import '../../../../../l10n/app_strings.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../domain/models/card_language.dart';
 
 import '../../cubit/forge_state.dart';
-import '../../formats.dart';
 import '../../theme/forge_colors.dart';
 import '../../theme/forge_icons.dart';
 import '../../theme/forge_radius.dart';
@@ -127,7 +128,7 @@ class _MobileCardTileState extends State<MobileCardTile> {
                           padding: const EdgeInsets.symmetric(horizontal: 5),
                           color: c.paper,
                           child: Text(
-                            lowResMobileLabel,
+                            AppStrings.of(context).lowResMobileLabel,
                             style: ForgeText.mono(
                               ForgeSize.caption,
                               color: c.ink,
@@ -148,7 +149,8 @@ class _MobileCardTileState extends State<MobileCardTile> {
                               )
                             : Semantics(
                                 button: true,
-                                label: dfcFlipLabel(flipped: flipped),
+                                label: AppStrings.of(context)
+                                    .dfcFlipLabel(flipped: flipped),
                                 child: GestureDetector(
                                   key: MobileKeys.cardFlip(card.key),
                                   behavior: HitTestBehavior.opaque,

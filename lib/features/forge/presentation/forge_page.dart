@@ -22,7 +22,6 @@ import 'theme/forge_motion.dart';
 import 'widgets/design_dialogs.dart';
 import 'widgets/deck_conflict_dialog.dart';
 import 'widgets/export_menu.dart';
-import 'deck_transfer_formats.dart';
 import 'game_copy.dart';
 import '../domain/deck_archive/deck_archive.dart' show persoNames;
 import 'widgets/fallbacks_list.dart';
@@ -272,7 +271,7 @@ class _ForgePageState extends State<ForgePage> {
     final notice = state.importNotice;
     if (notice == null) return null;
     return ImportNoticeBar(
-      text: importNoticeText(
+      text: AppStrings.of(context).importNoticeText(
         notice,
         gameName: switch (notice.game) {
           final id? => gameCopy(id).name,
@@ -873,9 +872,12 @@ class _ForgePageState extends State<ForgePage> {
             spacing: 16,
             children: [
               for (final (text, mono) in [
-                (modifiedLabel(preview.modifiedCount), false),
-                (previewPrintColorsFooter, false),
-                (previewPrintColorsDetail(print), true),
+                (
+                  AppStrings.of(context).modifiedLabel(preview.modifiedCount),
+                  false,
+                ),
+                (AppStrings.of(context).previewPrintColorsFooter, false),
+                (AppStrings.of(context).previewPrintColorsDetail(print), true),
               ])
                 Flexible(
                   child: Text(
@@ -896,11 +898,15 @@ class _ForgePageState extends State<ForgePage> {
                   // FT-099 (M5) : « 2 cartes modifiées · 1 image manquante »
                   // sur desktop ; la barre au-dessus du pied dit le reste.
                   widget.isWeb
-                      ? modifiedLabel(preview.modifiedCount)
+                      ? AppStrings.of(context)
+                            .modifiedLabel(preview.modifiedCount)
                       : [
-                          modifiedLabel(preview.modifiedCount),
+                          AppStrings.of(context)
+                              .modifiedLabel(preview.modifiedCount),
                           if (preview.missingDesignCount > 0)
-                            missingDesignsCount(preview.missingDesignCount),
+                            AppStrings.of(
+                              context,
+                            ).missingDesignsCount(preview.missingDesignCount),
                         ].where((t) => t.isNotEmpty).join(' · '),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -914,7 +920,8 @@ class _ForgePageState extends State<ForgePage> {
               if (preview.fallbackCount > 0) ...[
                 Flexible(
                   child: Text(
-                    fallbacksLabel(preview.fallbackCount),
+                    AppStrings.of(context)
+                        .fallbacksLabel(preview.fallbackCount),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: ForgeText.ui(
@@ -927,7 +934,7 @@ class _ForgePageState extends State<ForgePage> {
                   key: ForgeKeys.fallbacksButton,
                   onPressed: cubit.showFallbacks,
                   child: Text(
-                    seeLabel,
+                    AppStrings.of(context).seeLabel,
                     style: ForgeText.ui(
                       13,
                       color: ForgeColors.of(context).fg1,
@@ -950,7 +957,7 @@ class _ForgePageState extends State<ForgePage> {
                       ),
                       Flexible(
                         child: Text(
-                          missingDesignsLabel(
+                          AppStrings.of(context).missingDesignsLabel(
                             preview.missingDesignCount,
                             code: preview.firstMissingDesign!.code,
                             copy: GameScope.copyOf(context),
@@ -986,7 +993,7 @@ class _ForgePageState extends State<ForgePage> {
           ? null
           : ForgeSwitch(
               key: ForgeKeys.previewPrintColors,
-              label: previewPrintColorsLabel,
+              label: AppStrings.of(context).previewPrintColorsLabel,
               value: preview.printColors,
               onChanged: (_) => cubit.togglePreviewPrintColors(),
             ),

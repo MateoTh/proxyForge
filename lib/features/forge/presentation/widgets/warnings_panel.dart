@@ -1,3 +1,5 @@
+import '../../../../l10n/app_strings.dart';
+
 import 'package:flutter/material.dart';
 
 import '../cubit/forge_state.dart';
@@ -55,7 +57,7 @@ class _WarningsPanelState extends State<WarningsPanel> {
                   children: [
                     _Chip(notFoundChip(card)),
                     Text(
-                      '${card.name} — carte ignorée',
+                      AppStrings.of(context).ignoredCardLabel(card.name),
                       style: ForgeText.ui(12.5, color: c.fg3),
                     ),
                   ],
@@ -65,20 +67,20 @@ class _WarningsPanelState extends State<WarningsPanel> {
         ),
       if (w.sheetFill case final fill?)
         _Section(
-          title: 'Dernière feuille incomplète',
+          title: AppStrings.of(context).sheetFillSectionTitle,
           gap: 4,
           child: Text(
-            sheetFillText(fill),
+            AppStrings.of(context).sheetFillText(fill),
             style: ForgeText.ui(13, color: c.fg3),
           ),
         ),
       if (w.upscaleSkipped case final reason?)
         _Section(
-          title: 'Upscale ignoré',
+          title: AppStrings.of(context).upscaleSkippedTitle,
           gap: 4,
           child: Text.rich(
             TextSpan(
-              text: upscaleSkippedLead(reason),
+              text: AppStrings.of(context).upscaleSkippedLead(reason),
               children: [
                 TextSpan(
                   text: '745×1040',
@@ -117,7 +119,7 @@ class _WarningsPanelState extends State<WarningsPanel> {
                 children: [
                   Icon(ForgeIcons.alert, size: 16, color: c.wa),
                   Text(
-                    'Avertissements',
+                    AppStrings.of(context).warningsLabel,
                     style: ForgeText.ui(
                       14,
                       color: c.fg1,

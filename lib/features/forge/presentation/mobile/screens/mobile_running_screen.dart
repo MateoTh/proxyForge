@@ -1,3 +1,5 @@
+import '../../../../../l10n/app_strings.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../cubit/forge_state.dart';
@@ -8,7 +10,6 @@ import '../../theme/forge_colors.dart';
 import '../../theme/forge_text.dart';
 import '../../widgets/card_tile.dart';
 import '../../widgets/running_view.dart';
-import '../mobile_formats.dart';
 import '../mobile_keys.dart';
 import '../widgets/mobile_buttons.dart';
 import '../widgets/mobile_footer.dart';
@@ -37,7 +38,7 @@ class MobileRunningScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
-    final counter = runCounter(state);
+    final counter = runCounter(state, strings: AppStrings.of(context));
     final steps = [
       for (final step in state.steps)
         if (step.step != ForgeStep.upscale) step,
@@ -48,7 +49,7 @@ class MobileRunningScreen extends StatelessWidget {
         MobileTopBar(
           onSettings: null,
           showSettings: false,
-          title: mobileDeckTitle(state.input),
+          title: AppStrings.of(context).mobileDeckTitle(state.input),
         ),
         // FT-128 (MA13) : le corps glisse, barre et pied restent.
         Expanded(
@@ -115,7 +116,11 @@ class MobileRunningScreen extends StatelessWidget {
                             RunStepRow(
                               step: step,
                               number: i + 1,
-                              detail: runStepDetail(step, state),
+                              detail: runStepDetail(
+                                step,
+                                state,
+                                strings: AppStrings.of(context),
+                              ),
                             ),
                         ],
                       ),
@@ -154,7 +159,7 @@ class MobileRunningScreen extends StatelessWidget {
                       },
                     ),
                   Text(
-                    mobileRunningHelp,
+                    AppStrings.of(context).mobileRunningHelp,
                     style: ForgeText.ui(
                       ForgeSize.caption,
                       color: c.fg3,
@@ -171,7 +176,7 @@ class MobileRunningScreen extends StatelessWidget {
             width: double.infinity,
             child: MobileSecondaryButton(
               key: MobileKeys.cancelButton,
-              label: cancelLabel,
+              label: AppStrings.of(context).cancelLabel,
               height: 48,
               onPressed: onCancel,
             ),

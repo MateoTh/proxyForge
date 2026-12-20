@@ -1,6 +1,7 @@
+import '../../../../../l10n/app_strings.dart';
+
 import 'package:flutter/material.dart';
 
-import '../../formats.dart';
 import '../../theme/forge_colors.dart';
 import '../../theme/forge_icons.dart';
 import '../../theme/forge_text.dart';
@@ -73,25 +74,25 @@ Future<ImportSource?> showImportSheet(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             MobileSheetHeader(
-              title: importDesignLabel,
+              title: AppStrings.of(context).importDesignLabel,
               onClose: () => Navigator.of(sheet).pop(),
             ),
             row(
               ForgeIcons.image,
-              importFromPhotos,
-              importPhotosHint,
+              AppStrings.of(context).importFromPhotos,
+              AppStrings.of(context).importPhotosHint,
               ImportSource.photos,
             ),
             row(
               ForgeIcons.folder,
-              importFilesLabel,
-              importFilesHint,
+              AppStrings.of(context).importFilesLabel,
+              AppStrings.of(context).importFilesHint,
               ImportSource.files,
             ),
             row(
               ForgeIcons.images,
-              designsTitle,
-              designsForCardLabel(designCount, cardName),
+              AppStrings.of(context).designsTitle,
+              AppStrings.of(context).designsForCardLabel(designCount, cardName),
               ImportSource.library,
             ),
             const SizedBox(height: 16),

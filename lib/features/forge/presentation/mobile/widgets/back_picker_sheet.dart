@@ -1,8 +1,9 @@
+import '../../../../../l10n/app_strings.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../domain/models/deck_entry.dart';
 import '../../cubit/forge_state.dart';
-import '../../formats.dart';
 import '../../theme/forge_colors.dart';
 import '../../theme/forge_icons.dart';
 import '../../theme/forge_shadow.dart';
@@ -67,7 +68,7 @@ class BackPickerSheet extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        backPickerTitle(name),
+                        AppStrings.of(context).backPickerTitle(name),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: ForgeText.ui(
@@ -100,7 +101,7 @@ class BackPickerSheet extends StatelessWidget {
                   children: [
                     _ChoiceRow(
                       key: MobileKeys.backSheetNone,
-                      title: noBackLabel,
+                      title: AppStrings.of(context).noBackLabel,
                       selected: current == null,
                       onTap: () => onSelect(null),
                     ),
@@ -111,7 +112,8 @@ class BackPickerSheet extends StatelessWidget {
                         code: choice.token.card.code,
                         note: choice.busyWith == null
                             ? null
-                            : busyWithLabel(choice.busyWith!),
+                            : AppStrings.of(context)
+                                  .busyWithLabel(choice.busyWith!),
                         selected: choice.selected,
                         onTap: () => onSelect(choice.token.key),
                       ),

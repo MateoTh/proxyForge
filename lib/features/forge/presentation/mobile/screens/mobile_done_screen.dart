@@ -1,3 +1,5 @@
+import '../../../../../l10n/app_strings.dart';
+
 import 'dart:async';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -5,7 +7,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../cubit/forge_state.dart';
-import '../../formats.dart';
 import '../../motion/phase_motion.dart';
 import '../../motion/done_motion.dart';
 import '../../theme/forge_colors.dart';
@@ -107,14 +108,15 @@ class _MobileDoneScreenState extends State<MobileDoneScreen> {
     final written = pdfs.any((pdf) => pdf.pageCount > 0);
     final sheetCount = pdfs.fold(0, (n, p) => n + p.sheets);
     final warnings = mobileWarnings(state.warnings);
-    final changed = changedArtworksLabel(state.changedArtworks);
+    final changed = AppStrings.of(context)
+        .changedArtworksLabel(state.changedArtworks);
     final share = web ? widget.onDownloadPdf : widget.onSharePdf;
     return Column(
       children: [
         MobileTopBar(
           onSettings: null,
           showSettings: false,
-          title: mobileDeckTitle(state.input),
+          title: AppStrings.of(context).mobileDeckTitle(state.input),
         ),
         // FT-128 (MA13) : le corps glisse, barre et pied restent.
         Expanded(
@@ -132,7 +134,7 @@ class _MobileDoneScreenState extends State<MobileDoneScreen> {
                         Icon(ForgeIcons.checkCircle, size: 16, color: c.ok),
                       ),
                       Text(
-                        doneStatusLabel,
+                        AppStrings.of(context).doneStatusLabel,
                         style: ForgeText.ui(
                           ForgeSize.body,
                           color: c.ok,
@@ -142,7 +144,7 @@ class _MobileDoneScreenState extends State<MobileDoneScreen> {
                     ],
                   ),
                   Text(
-                    sheetsLabel(sheetCount),
+                    AppStrings.of(context).sheetsLabel(sheetCount),
                     softWrap: false,
                     style: ForgeText.display(ForgeSize.screen, color: c.fg1),
                   ),
@@ -161,7 +163,7 @@ class _MobileDoneScreenState extends State<MobileDoneScreen> {
                           ),
                         ),
                         Text(
-                          doneFileDetail(
+                          AppStrings.of(context).doneFileDetail(
                             cards: pdf.plan?.cardCount ?? 0,
                             bytes: pdf.bytes,
                           ),
@@ -188,10 +190,11 @@ class _MobileDoneScreenState extends State<MobileDoneScreen> {
                                 key: ValueKey('done-sheet-$i'),
                                 index: i,
                                 sheet: sheet,
-                                caption: doneSheetCaption(
-                                  sheet.pageNumber,
-                                  sheet.kind,
-                                ),
+                                caption: AppStrings.of(context)
+                                    .doneSheetCaption(
+                                      sheet.pageNumber,
+                                      sheet.kind,
+                                    ),
                                 layout: state.settings.print.cutLayout,
                                 thumbnailImage: widget.thumbnailImage,
                                 shortSide: MobileDoneScreen.sheetShortSide,
@@ -218,7 +221,9 @@ class _MobileDoneScreenState extends State<MobileDoneScreen> {
                       ),
                       MobileSecondaryButton(
                         key: MobileKeys.copyDecklistButton,
-                        label: _copied ? decklistCopiedLabel : copyShortLabel,
+                        label: _copied
+                            ? AppStrings.of(context).decklistCopiedLabel
+                            : AppStrings.of(context).copyShortLabel,
                         icon: _copied ? ForgeIcons.check : ForgeIcons.copy,
                         onPressed: _copy,
                       ),
@@ -238,10 +243,10 @@ class _MobileDoneScreenState extends State<MobileDoneScreen> {
                 MobilePrimaryButton(
                   key: MobileKeys.sharePdfButton,
                   label: switch ((web, single)) {
-                    (true, true) => downloadPdfLabel,
-                    (true, false) => downloadPdfsLabel,
-                    (false, true) => sharePdfLabel,
-                    (false, false) => sharePdfsLabel,
+                    (true, true) => AppStrings.of(context).downloadPdfLabel,
+                    (true, false) => AppStrings.of(context).downloadPdfsLabel,
+                    (false, true) => AppStrings.of(context).sharePdfLabel,
+                    (false, false) => AppStrings.of(context).sharePdfsLabel,
                   },
                   icon: web
                       ? Icons.file_download_outlined
@@ -250,7 +255,7 @@ class _MobileDoneScreenState extends State<MobileDoneScreen> {
                 ),
                 MobileSecondaryButton(
                   key: MobileKeys.newDecklistButton,
-                  label: newDecklistLabel,
+                  label: AppStrings.of(context).newDecklistLabel,
                   height: 48,
                   onPressed: widget.onNewDecklist,
                 ),

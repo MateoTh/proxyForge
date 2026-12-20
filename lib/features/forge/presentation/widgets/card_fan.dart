@@ -1,10 +1,11 @@
+import '../../../../l10n/app_strings.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
 import '../cubit/forge_state.dart';
 import '../forge_keys.dart';
-import '../formats.dart';
 import '../motion/fading_art.dart';
 import '../motion/motion_value.dart';
 import '../theme/forge_colors.dart';
@@ -270,7 +271,7 @@ class _CardFanState extends State<CardFan> {
       );
       Widget body = Semantics(
         button: true,
-        label: '${w.name}, exemplaire ${index + 1}',
+        label: AppStrings.of(context).copyTileLabel(w.name, index),
         excludeSemantics: true,
         child: MouseRegion(
           cursor: w.onOpen == null
@@ -286,7 +287,8 @@ class _CardFanState extends State<CardFan> {
         body = DesignDropTarget(
           dropKey: ForgeKeys.copyDrop(w.groupId, index),
           onImage: (path) => onDrop(index, path),
-          overlay: (context) => TileDropOverlay(dropOnTileLabel(w.name)),
+          overlay: (context) =>
+              TileDropOverlay(AppStrings.of(context).dropOnTileLabel(w.name)),
           child: body,
         );
       }
@@ -412,15 +414,18 @@ class _CardFanState extends State<CardFan> {
                 // Maquette H3 : « Perso » après la légende ; FT-099 (M5) :
                 // une image manquante garde sa puce.
                 if (w.copies.any((c) => c.missingDesign != null))
-                  const Flexible(
+                  Flexible(
                     child: ForgeChip(
-                      missingDesignTitle,
+                      AppStrings.of(context).missingDesignTitle,
                       tone: ForgeChipTone.warn,
                       icon: ForgeIcons.alert,
                     ),
                   )
                 else if (w.copies.any((c) => c.design != null))
-                  const ForgeChip(persoLabel, tone: ForgeChipTone.inv),
+                  ForgeChip(
+                    AppStrings.of(context).persoLabel,
+                    tone: ForgeChipTone.inv,
+                  ),
                 if (w.modified)
                   ModifiedDot(key: ForgeKeys.copyModified(w.groupId)),
                 if (w.designCount > 0)

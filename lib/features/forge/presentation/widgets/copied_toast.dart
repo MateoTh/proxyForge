@@ -1,7 +1,8 @@
+import '../../../../l10n/app_strings.dart';
+
 import 'package:flutter/material.dart';
 
 import '../forge_keys.dart';
-import '../formats.dart';
 import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
 import '../theme/forge_shadow.dart';
@@ -29,7 +30,7 @@ class CopiedToast extends StatelessWidget {
         children: [
           Icon(ForgeIcons.check, size: 16, color: c.tipFg),
           Text(
-            decklistCopiedToast,
+            AppStrings.of(context).decklistCopiedToast,
             softWrap: false,
             style: ForgeText.ui(ForgeSize.body, color: c.tipFg),
           ),

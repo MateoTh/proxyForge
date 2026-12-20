@@ -1,6 +1,7 @@
+import '../../../../l10n/app_strings.dart';
+
 import 'package:flutter/material.dart';
 
-import '../formats.dart';
 import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
 
@@ -9,14 +10,12 @@ import '../theme/forge_icons.dart';
 /// survol à l'encre `fg1`, icône `bg` ; pressé : ombre interne, échelle 0,94.
 /// Sans infobulle ; hors de l'ordre de tabulation.
 class ZoomButton extends StatefulWidget {
-  const ZoomButton({
-    super.key,
-    required this.onPressed,
-    this.semanticLabel = zoomSemanticLabel,
-  });
+  const ZoomButton({super.key, required this.onPressed, this.semanticLabel});
 
   final VoidCallback onPressed;
-  final String semanticLabel;
+
+  /// `null` : « Agrandir », dans la langue affichée.
+  final String? semanticLabel;
 
   @override
   State<ZoomButton> createState() => _ZoomButtonState();
@@ -32,7 +31,7 @@ class _ZoomButtonState extends State<ZoomButton> {
     final active = _hover || _pressed;
     return Semantics(
       button: true,
-      label: widget.semanticLabel,
+      label: widget.semanticLabel ?? AppStrings.of(context).zoomSemanticLabel,
       excludeSemantics: true,
       child: MouseRegion(
         cursor: SystemMouseCursors.click,

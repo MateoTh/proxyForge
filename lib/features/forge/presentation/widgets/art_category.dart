@@ -1,3 +1,5 @@
+import '../../../../l10n/app_strings.dart';
+
 import 'dart:math' as math;
 
 import 'band_tile_size.dart';
@@ -92,7 +94,8 @@ class CategoryTitle extends StatelessWidget {
     if (toggle == null) return row;
     return Semantics(
       button: true,
-      label: categoryToggleLabel(title, collapsed: false),
+      label: AppStrings.of(context)
+          .categoryToggleLabel(title, collapsed: false),
       excludeSemantics: true,
       child: MouseRegion(
         cursor: SystemMouseCursors.click,
@@ -135,7 +138,7 @@ class CollapsedCategory extends StatelessWidget {
     final c = ForgeColors.of(context);
     return Semantics(
       button: true,
-      label: categoryToggleLabel(title, collapsed: true),
+      label: AppStrings.of(context).categoryToggleLabel(title, collapsed: true),
       excludeSemantics: true,
       child: MouseRegion(
         cursor: SystemMouseCursors.click,
@@ -216,7 +219,9 @@ class _CopyArtTileState extends State<CopyArtTile> {
     final c = ForgeColors.of(context);
     final g = widget.group;
     final primary = widget.variant?.primary;
-    final frame = primary == null ? null : frameLabel(primary);
+    final frame = primary == null
+        ? null
+        : AppStrings.of(context).frameLabel(primary);
     final url = g.thumbnailUrl;
     // FT-126 : une vignette de téléphone (64 de large) n'a pas la place du
     // cadre ; la langue et « Perso » restent.
@@ -224,7 +229,7 @@ class _CopyArtTileState extends State<CopyArtTile> {
     final chips = <Widget>[
       if (g.explicitLang case final lang?) ForgeChip(lang.tag),
       if (g.design != null)
-        const ForgeChip(persoLabel, tone: ForgeChipTone.inv)
+        ForgeChip(AppStrings.of(context).persoLabel, tone: ForgeChipTone.inv)
       else if (frame != null && roomy)
         ForgeChip(frame),
     ];
@@ -284,7 +289,8 @@ class _CopyArtTileState extends State<CopyArtTile> {
                               bottom: 3,
                               child: ZoomButton(
                                 onPressed: zoom,
-                                semanticLabel: zoomPrintingSemanticLabel,
+                                semanticLabel: AppStrings.of(context)
+                                    .zoomPrintingSemanticLabel,
                               ),
                             ),
                         ],
@@ -327,7 +333,7 @@ class _CopyArtTileState extends State<CopyArtTile> {
                   ),
                   color: c.fg1,
                   child: Text(
-                    zoomSelectedLabel,
+                    AppStrings.of(context).zoomSelectedLabel,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: ForgeText.ui(
@@ -376,7 +382,7 @@ class PrintingsUnavailable extends StatelessWidget {
           spacing: 8,
           children: [
             Text(
-              printingsUnavailableTitle,
+              AppStrings.of(context).printingsUnavailableTitle,
               style: ForgeText.ui(
                 ForgeSize.body,
                 color: c.fg1,
@@ -384,7 +390,7 @@ class PrintingsUnavailable extends StatelessWidget {
               ),
             ),
             Text(
-              printingsUnavailableBody,
+              AppStrings.of(context).printingsUnavailableBody,
               style: ForgeText.ui(ForgeSize.body, color: c.fg2),
             ),
             MouseRegion(
@@ -392,7 +398,7 @@ class PrintingsUnavailable extends StatelessWidget {
               child: GestureDetector(
                 onTap: onRetry,
                 child: Text(
-                  printingsRetry,
+                  AppStrings.of(context).printingsRetry,
                   style: ForgeText.ui(ForgeSize.body, color: c.fg1).copyWith(
                     decoration: TextDecoration.underline,
                     decorationColor: c.fg1,
