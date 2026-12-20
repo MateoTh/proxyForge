@@ -1,7 +1,7 @@
 ---
 id: FT-129
 title: "Langue d'affichage : l'anglais en plus du français, sur toutes les plateformes, en cinq lots"
-status: proposed
+status: approved
 priority: high
 assigned_to: "Matéo"
 assigned_agent: "claude"
@@ -12,15 +12,15 @@ updated: 2026-12-20
 started: 2026-12-20
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P3
 ---
 
 # FT-129 : Langue d'affichage (français et anglais)
 
-> **Spec proposée le 2026-12-20, à valider par Matéo** avant les tests
-> rouges. Elle reprend les huit arbitrages validés par Matéo le
-> 2026-12-20 (« Je valide tout ») et pose trois questions nouvelles
-> (Q1 à Q3, plus bas).
+> **Spec validée par Matéo le 2026-12-20** (« Je valide tout »), avec les
+> huit arbitrages A1 à A8 et les propositions des questions Q1 à Q3
+> (planches traduites, `meta description` du web en anglais, libellé
+> « Langue de l’app »).
 >
 > Branche `ft/langue-affichage` (worktree `../proxyforge-langue-affichage`,
 > depuis `main` d5085b1). Une spec pour cinq lots (L0 à L4), livrés l'un
@@ -74,6 +74,9 @@ réglage, qui ne change pas.
 | 2026-12-20 | **A5** Hors périmètre : noms de cartes, de jeux, de marques et de sources, licences, noms de fichiers, textes des sources d'images. Les phrases de crédit et de marque des jeux sont traduites. `// Jetons` reste écrit tel quel. |
 | 2026-12-20 | **A6** Débordements : chaque écran rendu en anglais à 360 et 390 de large, en 1280 × 720 et en web étroit ; test de mesure des cases à largeur fixe ; captures. |
 | 2026-12-20 | **A7** La mention « usage personnel, pas pour la revente » est traduite mot pour mot et signalée comme sujet ouvert. |
+| 2026-12-20 | **Q1** Les textes des planches couleur et de calibrage suivent la langue de l'app (L3). |
+| 2026-12-20 | **Q2** La `meta description` de `web/index.html` passe en anglais : « Printable proxies from a decklist — Magic, Pokémon, Lorcana, Yu-Gi-Oh!, Riftbound » (L1). |
+| 2026-12-20 | **Q3** Libellé « Langue de l’app » / « App language » partout ; groupe « Application » / « App » sur le téléphone. |
 | 2026-12-20 | **A8** Formats : virgule → point, Mo / Go / Ko → MB / GB / KB, plus d'espace insécable, « » → “ ”, pluriels anglais ; mm, A4 / A3 / Letter et papier par défaut A4 inchangés. |
 
 ### Correction de l'agent (2026-12-20)
@@ -85,7 +88,7 @@ couleur** et la **planche de calibrage** portent du texte français
 à 100 %, sans mise à l’échelle · … », « Gris (% d’encre) · CMJN purs ·
 RVB », « Vibrance +20 % »…). Voir Q1.
 
-## Questions pour Matéo (avant les tests)
+## Questions pour Matéo (tranchées le 2026-12-20 : propositions retenues)
 
 | # | Question | Proposition de l'agent |
 |---|----------|------------------------|
