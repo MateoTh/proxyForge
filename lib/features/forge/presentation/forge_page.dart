@@ -714,6 +714,7 @@ class _ForgePageState extends State<ForgePage> {
                                     onPaper: cubit.setPaper,
                                     onPreferredLanguage:
                                         cubit.setPreferredLanguage,
+                                    onDisplayLanguage: cubit.setDisplayLanguage,
                                     onBleed: cubit.setBleed,
                                     onDuplex: cubit.setDuplex,
                                     onCutMarks: cubit.setCutMarks,

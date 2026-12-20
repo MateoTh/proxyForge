@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../../domain/color_correction.dart';
 import '../../domain/models/card_language.dart';
 import '../../domain/models/deck_entry.dart';
+import '../../domain/models/display_language.dart';
 import '../../domain/models/print_settings.dart';
 import '../cubit/forge_state.dart';
 import 'widgets/mobile_import_sheet.dart' show ImportSource;
@@ -71,6 +72,11 @@ abstract final class MobileKeys {
   static const rowLanguage = Key('mobile.settings.language');
   static Key languageOption(CardLanguage l) =>
       Key('mobile.settings.language.${l.code}');
+
+  // FT-130 — langue de l'app
+  static const rowDisplayLanguage = Key('mobile.settings.displayLanguage');
+  static Key displayLanguageOption(DisplayLanguage l) =>
+      Key('mobile.settings.displayLanguage.${l.code}');
 
   // FT-080 — langue par carte
   static const sheetLanguage = Key('mobile.sheet.language');

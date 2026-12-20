@@ -16,6 +16,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:proxyforge/features/forge/domain/models/cache_stats.dart';
+import 'package:proxyforge/features/forge/domain/models/display_language.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
@@ -25,6 +26,8 @@ import 'package:proxyforge/features/forge/presentation/forge_page.dart';
 import 'package:proxyforge/features/forge/presentation/mobile/mobile_forge_page.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_theme.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/settings_panel.dart';
+import 'package:proxyforge/l10n/app_strings.dart';
+import 'package:proxyforge/l10n/app_strings_scope.dart';
 
 import '../../test/support/forge_fakes.dart';
 import '../../test/support/web_home_support.dart';
@@ -38,8 +41,11 @@ const _out = String.fromEnvironment(
   defaultValue: 'refs/langue-affichage/qa',
 );
 
-/// Le libellé de la ligne, s'il existe (prototype « après » seulement).
-const _rowLabel = 'Langue de l’app';
+/// `--dart-define=LANG=en` : captures en anglais (QA de L0).
+const _lang = String.fromEnvironment('LANG', defaultValue: 'fr');
+
+/// Le libellé de la ligne, s'il existe (prototype « après », puis L0).
+const _rowLabel = _lang == 'en' ? 'App language' : 'Langue de l’app';
 
 const _state = ForgeState(
   settings: ForgeSettings(
@@ -102,7 +108,15 @@ Future<_MockCubit> _mount(
       theme: forgeTheme(
         b,
       ).copyWith(platform: phone ? TargetPlatform.iOS : TargetPlatform.macOS),
-      builder: (context, child) => RepaintBoundary(key: _key, child: child),
+      builder: (context, child) => RepaintBoundary(
+        key: _key,
+        child: AppStringsScope(
+          strings: AppStrings.forLanguage(
+            DisplayLanguage.fromCode(_lang) ?? DisplayLanguage.fr,
+          ),
+          child: child!,
+        ),
+      ),
       home: BlocProvider<ForgeCubit>.value(
         value: cubit,
         child: phone

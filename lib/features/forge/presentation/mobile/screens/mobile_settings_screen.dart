@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../domain/color_correction.dart';
+import '../../../../../l10n/app_strings.dart';
 import '../../../domain/models/card_language.dart';
+import '../../../domain/models/display_language.dart';
 import '../../../domain/models/print_settings.dart';
 import '../../cubit/forge_state.dart';
 import '../../formats.dart';
@@ -39,10 +41,15 @@ class MobileSettingsScreen extends StatelessWidget {
     required this.onClearCache,
     required this.onCalibrate,
     this.onPreferredLanguage,
+    this.onDisplayLanguage,
   });
 
   /// FT-079 : « Langue des cartes » ; `null` (web étroit) : pas de ligne.
   final ValueChanged<CardLanguage>? onPreferredLanguage;
+
+  /// FT-130 : « Langue de l’app », groupe « Application » en dernier ;
+  /// `null` : pas de groupe.
+  final ValueChanged<DisplayLanguage>? onDisplayLanguage;
   final ForgeState state;
   final VoidCallback onBack;
   final ValueChanged<PaperSize> onPaper;
@@ -72,7 +79,7 @@ class MobileSettingsScreen extends StatelessWidget {
           showSettings: false,
           onBack: onBack,
           backKey: MobileKeys.settingsBack,
-          title: settingsTitle,
+          title: AppStrings.of(context).settingsTitle,
         ),
         Expanded(
           child: SingleChildScrollView(
@@ -83,6 +90,7 @@ class MobileSettingsScreen extends StatelessWidget {
                 ..._print(context),
                 ..._cards(context),
                 ..._files(context),
+                ..._app(context),
                 Padding(
                   padding: const EdgeInsets.only(top: 12),
                   child: Text(
@@ -342,6 +350,38 @@ class MobileSettingsScreen extends StatelessWidget {
         label: cacheRowLabel,
         value: cacheSizeValue(state.cache),
         onTap: () => _cacheSheet(context),
+      ),
+    ];
+  }
+
+  // --- Application (FT-130, AC-4) -------------------------------------------
+
+  /// Ligne et feuille comme « Langue des cartes » ; la valeur est la langue
+  /// affichée ; chaque langue se nomme dans sa langue.
+  List<Widget> _app(BuildContext context) {
+    final onLanguage = onDisplayLanguage;
+    if (onLanguage == null) return const [];
+    final strings = AppStrings.of(context);
+    return [
+      _Title(strings.appGroupTitle),
+      _Row(
+        key: MobileKeys.rowDisplayLanguage,
+        label: strings.appLanguageLabel,
+        value: strings.language.nativeName,
+        onTap: () => showMobileOptionSheet<DisplayLanguage>(
+          context,
+          title: strings.appLanguageLabel,
+          selected: strings.language,
+          options: [
+            for (final l in DisplayLanguage.values)
+              SheetOption(
+                l,
+                l.nativeName,
+                key: MobileKeys.displayLanguageOption(l),
+              ),
+          ],
+          onSelect: onLanguage,
+        ),
       ),
     ];
   }

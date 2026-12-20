@@ -12,11 +12,13 @@ import 'package:proxyforge/features/forge/presentation/forge_keys.dart';
 import 'package:proxyforge/features/forge/presentation/forge_page.dart';
 import 'package:proxyforge/features/forge/presentation/mobile/mobile_forge_page.dart';
 import 'package:proxyforge/features/forge/presentation/mobile/mobile_keys.dart';
+import 'package:proxyforge/features/forge/presentation/theme/forge_theme.dart';
 import 'package:proxyforge/l10n/app_strings.dart';
 import 'package:proxyforge/l10n/app_strings_scope.dart';
 
 import '../../../support/forge_fakes.dart';
 import '../../../support/images.dart';
+import '../../../support/web_home_support.dart';
 
 class _MockCubit extends MockCubit<ForgeState> implements ForgeCubit {}
 
@@ -43,6 +45,7 @@ Future<_MockCubit> _mount(
   when(() => cubit.loadRenderSample()).thenAnswer((_) async {});
   await tester.pumpWidget(
     MaterialApp(
+      theme: forgeTheme(Brightness.light),
       home: AppStringsScope(
         strings: AppStrings.forLanguage(language),
         child: BlocProvider<ForgeCubit>.value(
@@ -226,6 +229,10 @@ void main() {
   });
 
   group('FT-130 AC-14 the setting fits in English', () {
+    // Les vraies polices de l'app : la police d'essai par défaut dessine
+    // chaque lettre en carré et ferait déborder des textes qui tiennent.
+    setUpAll(loadBundledFonts);
+
     for (final size in const [Size(360, 780), Size(390, 844)]) {
       testWidgets('phone ${size.width.toInt()}: row and sheet, no overflow', (
         tester,

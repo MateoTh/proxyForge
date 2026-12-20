@@ -30,6 +30,13 @@ Future<ForgeCubit> _boot(
   return cubit;
 }
 
+/// L'état du cubit arrive par un flux (asynchrone) : une image pour le
+/// recevoir, une pour redessiner.
+Future<void> _frames(WidgetTester tester) async {
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 400));
+}
+
 String _shown(WidgetTester tester) =>
     AppStrings.of(tester.element(find.byType(ForgePage))).settingsTitle;
 
@@ -92,7 +99,7 @@ void main() {
     final cubit = await _boot(tester);
     cubit.pasteText('1 Sol Ring (C21) 263');
     cubit.openSettings();
-    await tester.pump();
+    await _frames(tester);
     await tester.tap(
       find.byKey(ForgeKeys.settingsTab(SettingsTab.installation)),
     );
@@ -100,7 +107,7 @@ void main() {
     expect(find.text('Réglages'), findsWidgets);
 
     await tester.tap(find.byKey(ForgeKeys.segment(DisplayLanguage.en)));
-    await tester.pump();
+    await _frames(tester);
 
     expect(cubit.state.settings.displayLanguage, DisplayLanguage.en);
     expect(cubit.state.settingsOpen, isTrue);
@@ -131,12 +138,12 @@ void main() {
     expect(langs.last, 'fr');
 
     cubit.setDisplayLanguage(DisplayLanguage.en);
-    await tester.pump();
+    await _frames(tester);
     expect(langs.last, 'en');
 
     final count = langs.length;
     cubit.pasteText('1 Sol Ring (C21) 263');
-    await tester.pump();
+    await _frames(tester);
     expect(langs.length, count, reason: 'written only when it changes');
   });
 }

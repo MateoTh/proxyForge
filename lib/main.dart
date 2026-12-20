@@ -8,6 +8,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'app/app.dart';
 import 'app/app_info.dart';
 import 'app/composition_root.dart';
+import 'app/document_language.dart';
 import 'app/licenses.dart';
 import 'app/mobile_composition_root.dart';
 import 'app/mobile_shell_page.dart';
@@ -40,6 +41,8 @@ Future<void> main() async {
       ProxyforgeApp(
         cubit: web.cubit,
         home: webHome(web.files, openUrl: browser.files.openUrl),
+        // FT-130 : `<html lang>` suit la langue affichée.
+        documentLanguage: writeDocumentLanguage,
       ),
     );
     return;

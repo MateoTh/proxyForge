@@ -148,7 +148,15 @@ void main() {
       final cubit = await _pump(tester, _state(settingsOpen: true));
       // FT-103 (MB12) : la ligne s'appelle « Langue des cartes ».
       expect(find.text('Langue des cartes'), findsOneWidget);
-      expect(find.text('Français'), findsOneWidget);
+      // FT-130 : « Langue de l’app » affiche aussi « Français » ; la valeur
+      // vérifiée ici est celle de la ligne des cartes.
+      expect(
+        find.descendant(
+          of: find.byKey(MobileKeys.rowLanguage),
+          matching: find.text('Français'),
+        ),
+        findsOneWidget,
+      );
       await tester.tap(find.byKey(MobileKeys.rowLanguage));
       await _settle(tester);
       expect(

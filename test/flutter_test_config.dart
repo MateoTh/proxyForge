@@ -11,7 +11,9 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   setUp(() {
     TestWidgetsFlutterBinding.ensureInitialized()
         .platformDispatcher
-        .localesTestValue = const [Locale('fr', 'FR')];
+        .localesTestValue = const [
+      Locale('fr', 'FR'),
+    ];
   });
   await testMain();
 }

@@ -14,6 +14,7 @@ import '../../domain/language_binding.dart';
 import '../../domain/ports/scan_source.dart';
 import '../../domain/print_languages.dart';
 import '../../domain/models/card_language.dart';
+import '../../domain/models/display_language.dart';
 import '../../domain/models/design.dart';
 import '../../domain/color_correction.dart';
 import '../../domain/game/deck_normalizer.dart';
@@ -3782,6 +3783,17 @@ class ForgeCubit extends Cubit<ForgeState> {
   };
 
   // --- Réglages -----------------------------------------------------------
+
+  /// Langue d'affichage choisie dans les Réglages (FT-130) : enregistrée
+  /// (EN-004) ; le reste de l'état ne bouge pas (I4).
+  void setDisplayLanguage(DisplayLanguage language) {
+    if (state.settings.displayLanguage == language) return;
+    emit(
+      state.copyWith(
+        settings: state.settings.copyWith(displayLanguage: language),
+      ),
+    );
+  }
 
   void openSettings() {
     if (state.phase == ForgePhase.running) return;

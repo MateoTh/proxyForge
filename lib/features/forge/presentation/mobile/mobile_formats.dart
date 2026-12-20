@@ -183,7 +183,6 @@ String ignoredCardLabel(String name) => '$name — carte ignorée';
 
 // --- Réglages (FT-047, maquette refs/mobile rangées 7 et 8) -----------------
 
-const String settingsTitle = 'Réglages';
 // FT-103 (MB12) : une seule liste en trois groupes, titres sans capitales.
 const String printGroupTitle = 'Impression';
 const String cardsGroupTitle = 'Cartes';

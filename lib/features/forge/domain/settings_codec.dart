@@ -1,6 +1,7 @@
 import 'color_correction.dart';
 import 'game/game_id.dart';
 import 'models/card_language.dart';
+import 'models/display_language.dart';
 import 'models/forge_settings.dart';
 import 'models/print_settings.dart';
 
@@ -21,6 +22,7 @@ abstract final class SettingsCodec {
     'preferredLanguage': s.preferredLanguage.code,
     'game': s.game.name,
     'gameIntroSeen': s.gameIntroSeen,
+    'displayLanguage': s.displayLanguage?.code,
     'print': {
       'paper': s.print.paper.name,
       'bleed': s.print.bleed.name,
@@ -82,6 +84,11 @@ abstract final class SettingsCodec {
       gameIntroSeen: json['gameIntroSeen'] is bool
           ? json['gameIntroSeen'] as bool
           : initial.gameIntroSeen,
+      // FT-130 : absent (réglages d'avant) → la valeur initiale ; inconnu →
+      // `null`, on suit le système.
+      displayLanguage: json.containsKey('displayLanguage')
+          ? DisplayLanguage.fromCode(json['displayLanguage'])
+          : initial.displayLanguage,
       print: PrintSettings(
         paper: pick(PaperSize.values, p['paper'], i.paper),
         bleed: pick(Bleed.values, p['bleed'], i.bleed),

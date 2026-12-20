@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../domain/models/card_language.dart';
+import '../../domain/models/display_language.dart';
 
 import '../../../../app/app_info.dart';
+import '../../../../l10n/app_strings.dart';
 import '../../domain/color_correction.dart';
 import '../../domain/models/forge_settings.dart';
 import '../../domain/models/print_settings.dart';
@@ -40,6 +42,7 @@ class SettingsPanel extends StatefulWidget {
     required this.onChooseOutputDir,
     required this.onPaper,
     this.onPreferredLanguage,
+    this.onDisplayLanguage,
     required this.onBleed,
     required this.onDuplex,
     required this.onCutMarks,
@@ -73,6 +76,10 @@ class SettingsPanel extends StatefulWidget {
 
   /// FT-079 : « Langue des cartes › Langue préférée ».
   final ValueChanged<CardLanguage>? onPreferredLanguage;
+
+  /// FT-130 : « Langue de l’app », en tête de l'onglet Installation (Ce
+  /// navigateur sur le web) ; `null` : pas de ligne.
+  final ValueChanged<DisplayLanguage>? onDisplayLanguage;
   final ValueChanged<Bleed> onBleed;
   final ValueChanged<Duplex> onDuplex;
   final ValueChanged<CutMarks> onCutMarks;
@@ -184,7 +191,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
       children: [
         Expanded(
           child: Text(
-            'Réglages',
+            AppStrings.of(context).settingsTitle,
             style: ForgeText.ui(
               ForgeSize.title,
               color: c.fg1,
@@ -492,12 +499,39 @@ class _SettingsPanelState extends State<SettingsPanel> {
     ];
   }
 
+  // --- Langue de l'app (FT-130, AC-3) ---------------------------------------
+
+  /// Ligne libellé + sélecteur, comme « Recto-verso » ; l'option cochée est
+  /// la langue affichée ; chaque langue se nomme dans sa langue.
+  Widget _languageRow(
+    BuildContext context,
+    ValueChanged<DisplayLanguage> onLanguage,
+  ) {
+    final strings = AppStrings.of(context);
+    return KeyedSubtree(
+      key: ForgeKeys.displayLanguageRow,
+      child: _Row(
+        strings.appLanguageLabel,
+        ForgeSegmented<DisplayLanguage>(
+          values: DisplayLanguage.values,
+          selected: strings.language,
+          label: (l) => l.nativeName,
+          onChanged: onLanguage,
+        ),
+      ),
+    );
+  }
+
   // --- Onglet Ce navigateur (FT-106, W7) -------------------------------------
 
   List<Widget> _browser(BuildContext context) {
     final c = ForgeColors.of(context);
     final cache = widget.state.cache;
     return [
+      if (widget.onDisplayLanguage case final onLanguage?) ...[
+        _languageRow(context, onLanguage),
+        _Divider(),
+      ],
       _Title(webImagesTitle),
       Row(
         spacing: 10,
@@ -566,6 +600,10 @@ class _SettingsPanelState extends State<SettingsPanel> {
     final engineReady = s.engine is EngineReady;
     final model = s.settings.model;
     return [
+      if (widget.onDisplayLanguage case final onLanguage?) ...[
+        _languageRow(context, onLanguage),
+        _Divider(),
+      ],
       _Title('Dossier de sortie'),
       Row(
         spacing: 10,
