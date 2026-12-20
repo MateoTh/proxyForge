@@ -12,7 +12,7 @@ updated: 2026-12-20
 started: 2026-12-20
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P3
+phase: P5
 ---
 
 # FT-130 : Langue d'affichage (français et anglais)
@@ -26,7 +26,8 @@ phase: P3
 > depuis `main` d5085b1). Une spec pour cinq lots (L0 à L4), livrés l'un
 > après l'autre : chaque lot a sa boucle tests rouges → code → QA →
 > captures. Rebase sur `main` avant la QA finale (l'icône cliquable,
-> `ft/icone-accueil`, n'est pas encore faite au départ). Pas de fusion dans
+> `ft/icone-accueil`, FT-129, est fusionnée dans `main` en 84a75ef ; branche
+> rebasée dessus après L0). Pas de fusion dans
 > `main`, pas de push, pas de tag, pas de mise en ligne sans le mot de
 > Matéo.
 
@@ -66,7 +67,7 @@ réglage, qui ne change pas.
 | 2026-12-14 | Langue par défaut : celle du navigateur ou du système, repli sur l'anglais. |
 | 2026-12-14 | Changement de langue dans les Réglages seulement. |
 | 2026-12-20 | Partir de `main` sans attendre l'icône cliquable ; rebaser avant la QA. |
-| 2026-12-20 | FT-128 close (rangée dans `specs/done` sur cette branche, 21b9c78). |
+| 2026-12-20 | FT-128 close. Rangée d'abord sur cette branche (21b9c78), puis par `ft/icone-accueil` (6b4ed6b), fusionnée dans `main` (84a75ef) : au rebase, le commit de cette branche est retiré (double emploi). |
 | 2026-12-20 | **A1** Mécanisme sans dépendance : une interface Dart, une version française, une version anglaise. Les textes de Flutter restent en anglais, comme aujourd'hui. |
 | 2026-12-20 | **A2** Réglage minimal avec les composants existants : desktop et web, une ligne « Langue de l’app » à sélecteur « Français \| English » en tête de l'onglet Installation (Ce navigateur sur le web) ; téléphone et web étroit, une ligne qui ouvre une feuille à deux choix. Pas de choix « Automatique ». Pas de maquette Claude Design : captures avant / après sous `refs/langue-affichage/maquette/`. |
 | 2026-12-20 | **A3** Lots dans l'ordre L0 socle, L1 accueil et textes des jeux, L2 flux, L3 Réglages et écrans secondaires, L4 erreurs et avertissements. Pas de mise en ligne avant L4. |
@@ -577,6 +578,9 @@ Les tests n'utilisent ni réseau ni disque réel (fakes de `test/support/`).
 | Date | Décision abandonnée | Nouvelle décision | Impacts resynchronisés |
 |------|---------------------|-------------------|------------------------|
 | 2026-12-20 | Numéro FT-129 (pris le même jour par l'icône cliquable, `ft/icone-accueil`, spec commitée à 15 h 41, avant celle-ci à 15 h 52) | **FT-130**, décision de Matéo (« Langue passe en FT-130 »), transmise par la session de l'icône à 16 h 02 ; les commits c6d4509, 774aaaa et e6f9d16 disent encore FT-129 | spec, tests, `tool/qa/ft130_*` renommés |
+| 2026-12-20 | `lib/l10n/display_language.dart` (Architecture cible) | L'enum `DisplayLanguage` et `resolveDisplayLanguage` vont dans le domaine (`domain/models/display_language.dart`) : `ForgeSettings` en dépend, et le domaine ne dépend pas de `lib/l10n`. La résolution prend des codes de langue (Dart pur) ; la racine lui passe `Locale.languageCode` | AC-1 |
+| 2026-12-20 | « `MaterialApp.locale` suit » (AC-5) | **Non posé** : sans `flutter_localizations` (A1), Material ne connaît que l'anglais ; une `locale` française ferait chercher des textes Material absents. La langue passe par `AppStringsScope` seule | AC-5 |
+| 2026-12-20 | Tests de longueur avec la police d'essai par défaut | Avec les **polices de l'app** (`loadBundledFonts`, comme les outils de captures et FT-091) : la police d'essai dessine chaque lettre en carré ; elle faisait déborder de 26 px, à 360 de large et en français sur `main`, la ligne « Enregistrer les PDF dans » qui tient avec la vraie police | AC-14 |
 | 2026-12-20 | « Le PDF ne contient pas de texte » (présentation d'A5) | Les planches couleur et de calibrage en ont : Q1 | A5, AC-11 |
 
 ## Registre des dettes
@@ -587,7 +591,44 @@ Les tests n'utilisent ni réseau ni disque réel (fakes de `test/support/`).
 
 ## Réalisation
 
-*(à remplir lot par lot)*
+### L0 — Socle (2026-12-20)
+
+- **Domaine** : `DisplayLanguage` (`fr`, `en`, code, nom dans sa langue),
+  `resolveDisplayLanguage` ; `ForgeSettings.displayLanguage` (`null` :
+  suivre le système), écrit et relu par `SettingsCodec` (absent → valeur
+  initiale ; inconnu ou mal formé → `null`) ; les deux stores passent par
+  le codec.
+- **Cubit** : `setDisplayLanguage` (rien si la langue ne change pas ; le
+  reste de l'état ne bouge pas).
+- **`lib/l10n/`** : `AppStrings` (interface abstraite), `AppStringsFr`,
+  `AppStringsEn`, `AppStringsScope` (InheritedWidget, notifie au
+  changement de langue). Textes de L0 : titre des Réglages, « Langue de
+  l’app » / « App language », « Application » / « App ».
+- **Racine** : `ProxyforgeApp` devient un `StatefulWidget` observateur
+  (`didChangeLocales`) ; langue affichée = choix, sinon système, sinon
+  anglais ; portée posée dans `MaterialApp.builder` ; sur le web,
+  `writeDocumentLanguage` écrit `<html lang>` (`dart:js_interop`, import
+  conditionnel, rien hors navigateur), seulement quand la langue change.
+- **Réglages** : desktop et web large, ligne en tête de l'onglet
+  (`ForgeKeys.displayLanguageRow`, segments `ForgeKeys.segment(langue)`) ;
+  téléphone et web étroit, groupe « Application » en dernier
+  (`MobileKeys.rowDisplayLanguage`, `MobileKeys.displayLanguageOption`).
+  La constante `settingsTitle` de `mobile_formats.dart` disparaît.
+- **Tests adaptés (AC-8)** : un seul,
+  `mobile/mobile_language_test.dart` (FT-079 AC-8) : il exigeait **un**
+  « Français » à l'écran ; la nouvelle ligne affiche aussi « Français ».
+  La recherche est restreinte à la ligne « Langue des cartes » : même
+  vérification, rien d'affaibli. Outillage : `test/flutter_test_config.dart`.
+- **Captures** : `refs/langue-affichage/qa/l0/fr/` et `…/en/` (12 chacune).
+  Les 12 captures françaises sont **identiques octet pour octet** aux
+  captures « après » de la maquette (`cmp`).
+- **Essai dans un navigateur** (build web de la branche, Chrome du
+  volet, langues `fr`, `fr-FR`) : `<html lang="fr">` au chargement ;
+  « English » dans Ce navigateur → titre « Settings », « App language »,
+  panneau resté ouvert, `lang="en"` ; après rechargement : toujours `en`.
+- **Vu au passage, hors chantier** : `dart format --set-exit-if-changed .`
+  reformate `tool/qa/ft128_l2_frames_test.dart` et
+  `tool/qa/ft128_l3_frames_test.dart`, déjà sur `main` (non touchés ici).
 
 ## Validation finale / preuves
 
@@ -597,11 +638,25 @@ Les tests n'utilisent ni réseau ni disque réel (fakes de `test/support/`).
 - [x] Design canonique figé : `refs/langue-affichage/maquette/`
 - [ ] QA exécutée, lot par lot
 
+### Preuves L0 (2026-12-20, branche rebasée sur `main` 84a75ef)
+
+```
+$ dart format .            → Formatted 721 files (0 changed)
+$ flutter analyze          → 214 issues found (infos de dépréciation seules ; 0 error, 0 warning)
+$ flutter test (L0 seuls)  → 00:02 +49: All tests passed!
+$ flutter test             → 01:15 +3040 -1 (AC-7 Kill de process_upscale_runner, instable, connu sur main)
+$ flutter build web --release → ✓ Built build/web
+$ flutter test tool/qa/ft130_reglage_langue_captures_test.dart --dart-define=LANG=fr|en → +8 ×2
+$ cmp maquette/apres/*.png qa/l0/fr/*.png → 12 identiques
+```
+
+Avant le rebase (HEAD 171cb2e) : suite +3003 −1 (même échec).
+
 ### Tableau des verdicts QA
 
 | Date | Lot | Verdict | Points bloquants | HEAD attesté |
 |------|-----|---------|------------------|--------------|
-| | | | | |
+| 2026-12-20 | L0 | **en attente de l'essai réel** : AC-1 à AC-8 verts pour le socle (49 tests FT-130) ; AC-14 vert pour le réglage ; AC-7 : 45 fichiers encore à traduire (L1 à L4) | essai réel de Matéo (macOS, web, iPhone) ; Windows non compilé avant un push autorisé | f6a52e5 |
 
 ## Hors scope
 
