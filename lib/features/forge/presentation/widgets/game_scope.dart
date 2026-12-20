@@ -1,3 +1,5 @@
+import '../../../../l10n/app_strings.dart';
+
 import 'package:flutter/widgets.dart';
 
 import '../../domain/game/game_id.dart';
@@ -60,7 +62,9 @@ class GameScope extends InheritedWidget {
   static GameId gameOf(BuildContext context) =>
       maybeOf(context)?.game ?? GameId.magic;
 
-  static GameCopy copyOf(BuildContext context) => gameCopy(gameOf(context));
+  /// FT-130 : les textes du jeu courant dans la langue affichée.
+  static GameCopy copyOf(BuildContext context) =>
+      gameCopyIn(gameOf(context), AppStrings.of(context).language);
 
   @override
   bool updateShouldNotify(GameScope old) =>

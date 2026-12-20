@@ -1,3 +1,4 @@
+import '../../../l10n/app_strings.dart';
 import '../domain/color_correction.dart';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -31,7 +32,6 @@ import 'widgets/preview_grid.dart';
 import 'widgets/preview_view.dart';
 import 'widgets/printings_panel.dart';
 import 'widgets/decklist_notice.dart';
-import 'web/web_formats.dart' show desktopStepsLineFor, webStepsLineFor;
 import 'widgets/settings_panel.dart';
 import 'widgets/token_section.dart';
 import 'widgets/card_tile.dart';
@@ -193,6 +193,7 @@ class _ForgePageState extends State<ForgePage> {
     if (widget.isWeb) return null;
     return desktopDecklistNotice(
       colors: ForgeColors.of(context),
+      strings: AppStrings.of(context),
       state: state,
       draft: decklistDraft(
         state.input.text ?? '',
@@ -415,10 +416,14 @@ class _ForgePageState extends State<ForgePage> {
                                                   ? null
                                                   : cubit.setScale,
                                               stepsLine: widget.isWeb
-                                                  ? webStepsLineFor(
+                                                  ? AppStrings.of(
+                                                      context,
+                                                    ).webStepsLineFor(
                                                       GameScope.copyOf(context),
                                                     )
-                                                  : desktopStepsLineFor(
+                                                  : AppStrings.of(
+                                                      context,
+                                                    ).desktopStepsLineFor(
                                                       GameScope.copyOf(context),
                                                     ),
                                               below: _homeBelow(

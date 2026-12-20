@@ -21,6 +21,8 @@ import '../domain/game/card_format.dart';
 import 'cubit/forge_state.dart';
 import 'game_copy.dart';
 import '../domain/game/deck_parser.dart';
+import '../../../l10n/fr/formats_fr.dart';
+export '../../../l10n/fr/formats_fr.dart';
 
 const String _nbsp = ' ';
 
@@ -214,12 +216,6 @@ String cutMarksLabel(CutMarks cutMarks) => switch (cutMarks) {
 const String cutMarksHelp = 'Recto : on découpe côté image.';
 
 const String cutLayoutRowLabel = 'Découpe';
-
-String cutLayoutLabel(CutLayout layout) => switch (layout) {
-  CutLayout.guillotine => 'Massicot',
-  CutLayout.press => 'Presse',
-  CutLayout.silhouette => 'Silhouette',
-};
 
 String cutLayoutTooltip(CutLayout layout) => switch (layout) {
   CutLayout.guillotine => 'Grille serrée. Pour couper au massicot.',
@@ -1074,10 +1070,6 @@ String zoomImageLabel(String source, String? size) =>
 
 // --- Repos desktop (FT-092) --------------------------------------------------
 
-/// Action de Repos qui ouvre l'Aperçu : la maquette nomme l'action, pas
-/// l'écran.
-const String changeArtworksLabel = 'Changer les artworks';
-
 /// Exemple du champ decklist vide, une entrée par ligne.
 const List<String> decklistHintLines = [
   '1 Kambal, Profiteering Mayor (OTJ) 211',
@@ -1086,11 +1078,6 @@ const List<String> decklistHintLines = [
   'Une carte par ligne : quantité, nom, (SET) et numéro.',
 ];
 
-/// Message « aucune carte reconnue » (X1) : début en gras, aide, exemple en
-/// mono, point final.
-const String noCardRecognizedLead = 'Aucune carte reconnue.';
-const String noCardRecognizedHelp =
-    ' Une carte par ligne : quantité, nom, (SET) et numéro — par exemple ';
 const String noCardRecognizedExample = '4 Lightning Bolt (2ED) 162';
 
 /// Ce que le champ decklist contient, lu à chaque saisie : cartes reconnues
@@ -1129,30 +1116,6 @@ DecklistDraft decklistDraft(
     hasText: true,
   );
 }
-
-/// « Ligne 20 non reconnue : » + le texte de la ligne ; à plusieurs,
-/// « 3 lignes non reconnues : » + leurs numéros (cinq au plus, puis « … »).
-({String lead, String detail})? unrecognizedNotice(
-  List<UnrecognizedLine> lines,
-) {
-  if (lines.isEmpty) return null;
-  if (lines.length == 1) {
-    return (
-      lead: 'Ligne ${lines.single.lineNumber} non reconnue :',
-      detail: lines.single.raw,
-    );
-  }
-  const shown = 5;
-  final numbers = lines.take(shown).map((l) => l.lineNumber).join(', ');
-  return (
-    lead: '${lines.length} lignes non reconnues :',
-    detail: lines.length > shown ? '$numbers…' : numbers,
-  );
-}
-
-/// Étiquette de la planche : « 23 cartes reconnues ».
-String recognizedCardsLabel(int count) =>
-    count > 1 ? '$count cartes reconnues' : '$count carte reconnue';
 
 /// Légende de la planche : « Massicot · A4 · 9 cartes 63 × 88 mm » ;
 /// [format] : celui du jeu (EN-006).
@@ -1260,6 +1223,3 @@ String zoomCodeLine({
 
 const String previewPreferredLanguage = 'Langue préférée';
 const String designsLabel = 'Mes designs';
-
-/// FT-092, FT-107 : libellé du segmenté d'échelle.
-const String scaleLabel = 'Échelle';

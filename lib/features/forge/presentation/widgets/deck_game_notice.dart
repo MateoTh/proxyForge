@@ -1,7 +1,8 @@
+import '../../../../l10n/app_strings.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../domain/game/deck_detection.dart';
-import '../game_copy.dart';
 import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
 import '../theme/forge_text.dart';
@@ -38,22 +39,25 @@ class DeckGameNotice extends StatelessWidget {
       DeckOfOtherGame(:final game) => (
         ForgeIcons.alert,
         c.wa,
-        wrongGameLine(scope.game, game),
+        AppStrings.of(context).wrongGameLine(scope.game, game),
         [
           ForgeSecondaryButton(
-            label: backToGameLabel(game),
+            label: AppStrings.of(context).backToGameLabel(game),
             onPressed: () => select(game),
           ),
-          WebLink(label: clearFieldLabel, onPressed: onClear),
+          WebLink(
+            label: AppStrings.of(context).clearFieldLabel,
+            onPressed: onClear,
+          ),
         ],
       ),
       DeckSuggestsGame(:final game) => (
         ForgeIcons.undo,
         c.fg2,
-        otherGameLine(game),
+        AppStrings.of(context).otherGameLine(game),
         [
           ForgeSecondaryButton(
-            label: switchToGameLabel(game),
+            label: AppStrings.of(context).switchToGameLabel(game),
             onPressed: () => select(game),
           ),
         ],

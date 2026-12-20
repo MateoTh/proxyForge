@@ -1,15 +1,13 @@
 import '../../domain/models/deck_entry.dart';
-import '../../domain/models/decklist_parse_result.dart';
 import '../../domain/models/print_settings.dart';
-import '../../domain/models/print_plan.dart';
-import '../../domain/print_planner.dart';
-import '../formats.dart' show cutLayoutLabel, formatBytes;
+import '../formats.dart' show formatBytes;
 import '../game_copy.dart';
 import '../showcase_card.dart';
-import '../../domain/game/card_format.dart';
 
 export '../game_presentation.dart' show showcaseFor;
 export '../showcase_card.dart';
+import '../../../../l10n/fr/web_formats_fr.dart';
+export '../../../../l10n/fr/web_formats_fr.dart';
 
 // FT-089, FT-105 : copie et fonctions pures des accueils web
 // (`refs/maquette/forge-7-web.dc.html`, W1 à W4 et W8).
@@ -17,50 +15,15 @@ export '../showcase_card.dart';
 // FT-114 : le titre de l'accueil est dans `game_copy.dart` (trois lignes,
 // le nom du jeu au milieu).
 const String webDecklistTitle = 'Decklist';
-const String webTryExampleShortLabel = 'Essayer un exemple';
-
-const List<String> _steps = [
-  '01',
-  'Collez votre decklist.',
-  '02',
-  'Choisissez les artworks.',
-  '03',
-  'Imprimez et découpez.',
-];
-
-/// FT-105 : la ligne d'étapes de l'accueil vide (W1) ; FT-114 : la source
-/// du jeu [copy].
-List<String> webStepsLineFor(GameCopy copy) => [
-  ..._steps,
-  'Gratuit, rien à installer, ${copy.onlySource}',
-];
-
-/// FT-107 : la ligne d'étapes de l'accueil desktop, qui s'installe ;
-/// FT-114 : la source du jeu [copy].
-List<String> desktopStepsLineFor(GameCopy copy) => [
-  ..._steps,
-  'Upscale ×2 à ×4 sur votre machine, ${copy.onlySource}',
-];
 
 /// Les lignes d'étapes de Magic.
 final List<String> webStepsLine = webStepsLineFor(GameCopy.magic);
 final List<String> desktopStepsLine = desktopStepsLineFor(GameCopy.magic);
-const String webHeroLine =
-    'Collez votre decklist, récupérez un PDF prêt à imprimer et à découper.';
-const String webDropLead = 'ou déposez un ';
 const String webDropExt = '.txt';
-const String webChooseFileLabel = 'Choisir un fichier…';
 
 /// Aide du champ en Magic ; FT-114 : `GameCopy.placeholder` du jeu courant.
 final String webDecklistPlaceholder = GameCopy.magic.placeholder;
 final String webDecklistPlaceholderMobile = GameCopy.magic.placeholderShort;
-const String webTryExampleLabel = 'Essayer avec un exemple';
-const String webExampleLoaded =
-    'Exemple chargé — remplacez-le par votre decklist quand vous voulez.';
-const String webExampleLoadedMobile =
-    'Exemple chargé — remplacez-le quand vous voulez.';
-const String webClearLabel = 'Effacer';
-const String webNoCardRecognized = 'Aucune carte reconnue';
 
 /// Mention légale de Magic ; FT-114 : `GameCopy.mention*` du jeu courant.
 final String webMentionLong = GameCopy.magic.mentionLong;
@@ -145,40 +108,6 @@ final List<WebShowcaseCard> pokemonShowcaseSheet = [
   _fire,
 ];
 
-String _plural(int n, String one, String many) => n == 1 ? one : many;
-
-/// FT-105 : slug de la planche, « Massicot · A4 portrait · 3 × 3 » (rangées
-/// × colonnes) ; une feuille coupée en deux : « 2 × (2 × 4) ».
-/// [format] (FT-118) : la carte du jeu.
-String webSheetSlug(
-  PrintSettings print, {
-  CardFormat format = CardFormat.magic,
-}) {
-  final g = PrintPlanner.grid(
-    print.paper,
-    print.bleed,
-    layout: print.cutLayout,
-    format: format,
-  );
-  final orientation = g.orientation == PageOrientation.portrait
-      ? 'portrait'
-      : 'paysage';
-  final grid = g.split == SheetSplit.none
-      ? '${g.rows} × ${g.columns}'
-      : '2 × (${g.blockRows} × ${g.blockColumns})';
-  return '${cutLayoutLabel(print.cutLayout)} · ${print.paper.label} '
-      '$orientation · $grid';
-}
-
-/// « 8 lignes, 25 cartes reconnues » ; « Aucune carte reconnue ».
-String webCountLine(DecklistParseResult result) {
-  final lines = result.entries.length;
-  if (lines == 0) return webNoCardRecognized;
-  final cards = result.entries.fold(0, (sum, e) => sum + e.qty);
-  return '$lines ${_plural(lines, 'ligne', 'lignes')}, '
-      '$cards ${_plural(cards, 'carte reconnue', 'cartes reconnues')}';
-}
-
 /// `https://api.scryfall.com/cards/<set>/<numéro>[/<lang>]?format=image&version=normal[&face=back]`.
 Uri webCardImageUrl(
   String set,
@@ -259,11 +188,3 @@ const String webOnWebNote =
 const String windowsDownloadUrl =
     'https://github.com/MateoTh/proxyForge/releases/latest/download/'
     'proxyforge-windows-setup.exe';
-
-/// FT-129 : libellé lu de la marque de la barre (lecteurs d'écran), seul
-/// texte de FT-129 ; aucune infobulle.
-const String homeButtonLabel = 'Revenir à l\'accueil';
-
-const String windowsDownloadLabel = 'Version Windows';
-const String windowsDownloadTooltip =
-    'Télécharger proxyforge pour Windows — upscale ×2 à ×4';

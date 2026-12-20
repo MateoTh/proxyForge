@@ -1,3 +1,6 @@
+import '../../../../l10n/en/game_texts_en.dart';
+import '../../../../l10n/fr/game_texts_fr.dart';
+import '../../domain/models/display_language.dart';
 import '../game_copy.dart';
 import '../game_presentation.dart';
 import '../showcase_card.dart';
@@ -16,10 +19,8 @@ const GameCopy riftboundCopy = GameCopy(
   name: 'Riftbound',
   source: 'Riot Games',
   exampleLines: '1 Volibear, Relentless Storm\n3 Vi, Destructive',
-  formatHelp:
-      'Une carte par ligne : quantité et nom. L’export « Text list » de '
-      'Piltover Archive se colle tel quel.',
-  formatHelpShort: 'Une carte par ligne.',
+  formatHelp: GameTextsFr.riftboundFormatHelp,
+  formatHelpShort: GameTextsFr.oneCardPerLine,
   lineExample: '3 Vi, Destructive',
   trademark: riftboundLegalNotice,
   // Extrait du deck Piltover Archive 7206c312-8b52-4b83-bb7d-b82c9466c432.
@@ -72,5 +73,11 @@ final List<WebShowcaseCard> riftboundShowcase = [
 
 final GamePresentation riftboundPresentation = GamePresentation(
   copy: riftboundCopy,
+  copyEn: riftboundCopy.translated(
+    language: DisplayLanguage.en,
+    formatHelp: GameTextsEn.riftboundFormatHelp,
+    formatHelpShort: GameTextsEn.oneCardPerLine,
+    trademark: riftboundLegalNotice,
+  ),
   showcase: riftboundShowcase,
 );

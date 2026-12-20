@@ -1,6 +1,7 @@
+import '../../../../../l10n/app_strings.dart';
+
 import 'package:flutter/material.dart';
 
-import '../../../../forge/presentation/mobile/mobile_formats.dart';
 import '../../../../forge/presentation/mobile/widgets/mobile_top_bar.dart';
 import '../../../../forge/presentation/theme/forge_colors.dart';
 import '../../../../forge/presentation/theme/forge_icons.dart';
@@ -41,15 +42,15 @@ class MobileWelcomeScreen extends StatelessWidget {
                 MobileHomeEntry(
                   key: TokenPrintKeys.deckEntry,
                   icon: ForgeIcons.fileText,
-                  title: deckFlowTitle,
-                  subtitle: deckFlowSubtitle,
+                  title: AppStrings.of(context).deckFlowTitle,
+                  subtitle: AppStrings.of(context).deckFlowSubtitle,
                   onTap: onDeck,
                 ),
                 MobileHomeEntry(
                   rowKey: TokenPrintKeys.tokensEntry,
                   icon: ForgeIcons.printer,
-                  title: tokensFlowTitle,
-                  subtitle: tokensFlowSubtitle,
+                  title: AppStrings.of(context).tokensFlowTitle,
+                  subtitle: AppStrings.of(context).tokensFlowSubtitle,
                   onTap: onTokens,
                   footer: _PrinterStatus(printer: printer),
                 ),
@@ -75,7 +76,7 @@ class _PrinterStatus extends StatelessWidget {
     final printer = this.printer;
     return Text(
       printer == null
-          ? noAssociatedPrinter
+          ? AppStrings.of(context).noAssociatedPrinter
           : '${printer.name} $lastUsedPrinterSuffix',
       key: TokenPrintKeys.printerStatus,
       maxLines: 1,

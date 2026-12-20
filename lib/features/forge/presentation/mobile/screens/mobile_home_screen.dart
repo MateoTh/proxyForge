@@ -1,20 +1,19 @@
+import '../../../../../l10n/app_strings.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../cubit/forge_state.dart';
-import '../../formats.dart';
 import '../../motion/phase_motion.dart';
 import '../../motion/home_motion.dart';
 import '../../theme/forge_colors.dart';
 import '../../theme/forge_icons.dart';
 import '../../theme/forge_text.dart';
-import '../mobile_formats.dart';
 import '../mobile_keys.dart';
 import '../widgets/mobile_buttons.dart';
 import '../widgets/mobile_error_card.dart';
 import '../widgets/mobile_top_bar.dart';
 import '../../web/web_decklist_field.dart';
-import '../../web/web_formats.dart';
 import '../../web/web_home_view.dart' show WebDecklistStatus, WebLink;
 import '../../web/web_mention.dart';
 import '../../web/web_sheet.dart';
@@ -141,7 +140,7 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
     final thumbs = widget.thumbnailImage ?? cardThumbnail;
     final unrecognized = web || failed
         ? null
-        : mobileUnrecognizedLabel(parsed.unrecognized);
+        : AppStrings.of(context).mobileUnrecognizedLabel(parsed.unrecognized);
 
     final card = Container(
       decoration: BoxDecoration(
@@ -165,7 +164,7 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
           else if (example)
             WebDecklistStatus(
               key: MobileKeys.webExampleStrip,
-              text: webExampleLoadedMobile,
+              text: AppStrings.of(context).webExampleLoadedMobile,
               ok: true,
               clearKey: MobileKeys.webClearExample,
               onClear: () => widget.onText(''),
@@ -173,7 +172,7 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
           else if (filled)
             WebDecklistStatus(
               key: MobileKeys.webCountLine,
-              text: webCountLine(parsed),
+              text: AppStrings.of(context).webCountLine(parsed),
               ok: recognized,
               counts: true,
               roll: roll,
@@ -191,21 +190,21 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
               children: [
                 WebLink(
                   key: MobileKeys.webChooseFile,
-                  label: webChooseFileLabel,
+                  label: AppStrings.of(context).webChooseFileLabel,
                   height: 44,
                   onPressed: widget.onPickFile,
                 ),
                 if (web)
                   WebLink(
                     key: MobileKeys.webTryExample,
-                    label: webTryExampleShortLabel,
+                    label: AppStrings.of(context).webTryExampleShortLabel,
                     height: 44,
                     onPressed: () => widget.onText(copy.exampleDecklist),
                   )
                 else
                   WebLink(
                     key: MobileKeys.pasteButton,
-                    label: pasteLabel,
+                    label: AppStrings.of(context).pasteLabel,
                     height: 44,
                     onPressed: _paste,
                   ),
@@ -222,7 +221,9 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
           onSettings: widget.onSettings,
           onBack: widget.onHome,
           // Sans Accueil (web, tests) : la barre marque (FT-070).
-          title: widget.onHome == null ? null : deckFlowTitle,
+          title: widget.onHome == null
+              ? null
+              : AppStrings.of(context).deckFlowTitle,
         ),
         Expanded(
           child: Stack(
@@ -256,7 +257,7 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
                           listWidth: 240,
                         ),
                         Text(
-                          webHeroLine,
+                          AppStrings.of(context).webHeroLine,
                           style: ForgeText.ui(ForgeSize.body, color: c.fg3),
                         ),
                         card,
@@ -315,7 +316,7 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
                           color: c.bg,
                           child: MobileSecondaryButton(
                             key: MobileKeys.previewCardsButton,
-                            label: changeArtworksLabel,
+                            label: AppStrings.of(context).changeArtworksLabel,
                             icon: ForgeIcons.image,
                             height: 48,
                             onPressed: canGo ? widget.onPreview : null,
@@ -325,7 +326,7 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
                           color: c.bg,
                           child: MobilePrimaryButton(
                             key: MobileKeys.forgeButton,
-                            label: forgeLabel,
+                            label: AppStrings.of(context).forgeLabel,
                             icon: ForgeIcons.hammer,
                             onPressed: canGo ? widget.onForge : null,
                           ),

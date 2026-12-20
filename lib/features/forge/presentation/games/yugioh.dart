@@ -1,5 +1,8 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 
+import '../../../../l10n/en/game_texts_en.dart';
+import '../../../../l10n/fr/game_texts_fr.dart';
+import '../../domain/models/display_language.dart';
 import '../game_copy.dart';
 import '../game_presentation.dart';
 import '../showcase_card.dart';
@@ -10,15 +13,7 @@ import '../showcase_card.dart';
 
 const String _exampleLines =
     '3 Ash Blossom & Joyous Spring\n1 Accesscode Talker';
-const String _formatHelp =
-    'Une carte par ligne : quantité et nom. Un fichier .ydk ou un lien '
-    'ydke:// se colle tel quel.';
-const String _formatHelpShort = 'Une carte par ligne, ou un .ydk.';
 const String _lineExample = '3 Ash Blossom & Joyous Spring';
-const String _trademark =
-    'Yu-Gi-Oh! est une marque de Konami Digital Entertainment et de '
-    'Shueisha ; © Studio Dice/SHUEISHA, TV TOKYO, KONAMI. proxyforge n\'y '
-    'est pas affilié.';
 
 // Extrait du deck « Ars Magna Elfnote » du YCS Santiago (deck 748906 de
 // YGOPRODeck), au format « Export to List ».
@@ -39,10 +34,10 @@ const GameCopy yugiohCopy = GameCopy(
   name: 'Yu-Gi-Oh!',
   source: 'YGOPRODeck',
   exampleLines: _exampleLines,
-  formatHelp: _formatHelp,
-  formatHelpShort: _formatHelpShort,
+  formatHelp: GameTextsFr.yugiohFormatHelp,
+  formatHelpShort: GameTextsFr.yugiohFormatHelpShort,
   lineExample: _lineExample,
-  trademark: _trademark,
+  trademark: GameTextsFr.yugiohTrademark,
   exampleDecklist: _exampleDecklist,
   dropExtension: '.ydk',
 );
@@ -52,10 +47,10 @@ const GameCopy yugiohWebCopy = GameCopy(
   name: 'Yu-Gi-Oh!',
   source: 'Yugipedia',
   exampleLines: _exampleLines,
-  formatHelp: _formatHelp,
-  formatHelpShort: _formatHelpShort,
+  formatHelp: GameTextsFr.yugiohFormatHelp,
+  formatHelpShort: GameTextsFr.yugiohFormatHelpShort,
   lineExample: _lineExample,
-  trademark: _trademark,
+  trademark: GameTextsFr.yugiohTrademark,
   exampleDecklist: _exampleDecklist,
   dropExtension: '.ydk',
 );
@@ -115,7 +110,23 @@ final List<WebShowcaseCard> yugiohWebShowcase = [
 /// Desktop et mobile : YGOPRODeck, lu dans le magasin. Web : Yugipedia
 /// (FT-127, qui remplace la planche vide de FT-118 AC-10).
 GamePresentation yugiohPresentationFor({required bool web}) => web
-    ? GamePresentation(copy: yugiohWebCopy, showcase: yugiohWebShowcase)
-    : GamePresentation(copy: yugiohCopy, showcase: yugiohShowcase);
+    ? GamePresentation(
+        copy: yugiohWebCopy,
+        copyEn: _english(yugiohWebCopy),
+        showcase: yugiohWebShowcase,
+      )
+    : GamePresentation(
+        copy: yugiohCopy,
+        copyEn: _english(yugiohCopy),
+        showcase: yugiohShowcase,
+      );
+
+/// FT-130 : les textes de Yu-Gi-Oh! en anglais.
+GameCopy _english(GameCopy fr) => fr.translated(
+  language: DisplayLanguage.en,
+  formatHelp: GameTextsEn.yugiohFormatHelp,
+  formatHelpShort: GameTextsEn.yugiohFormatHelpShort,
+  trademark: GameTextsEn.yugiohTrademark,
+);
 
 final GamePresentation yugiohPresentation = yugiohPresentationFor(web: kIsWeb);

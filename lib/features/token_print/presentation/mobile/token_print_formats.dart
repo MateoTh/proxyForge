@@ -1,12 +1,9 @@
+export '../../../../l10n/fr/token_print_formats_fr.dart';
+
 // Copy de l'impression thermique de jetons (maquette
 // refs/maquette/forge-6-mobile.dc.html, TH1 à TH5).
 
 // --- Accueil (FT-070, rangée 1) ---------------------------------------------
-
-const String tokensFlowTitle = 'Jetons thermiques';
-const String tokensFlowSubtitle = 'Mini imprimante Bluetooth';
-const String lastUsedPrinterSuffix = '· dernière utilisée';
-const String noAssociatedPrinter = 'Aucune imprimante associée';
 
 // --- Jetons thermiques (FT-071, rangées 2 à 5) ---------------------------------
 

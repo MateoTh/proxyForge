@@ -1,6 +1,7 @@
 import '../domain/deck_archive/deck_archive.dart';
 import 'cubit/deck_transfer_state.dart';
 import 'formats.dart';
+export '../../../l10n/fr/deck_transfer_formats_fr.dart';
 
 // FT-121 : copy du deck complet en ZIP (contrat UI de la spec, maquette
 // `refs/export-deck/maquette/`).
@@ -71,16 +72,6 @@ String removeDesignsLabel(int n) =>
 
 /// L'extension d'un deck complet, à la suite de « ou un deck ».
 const String deckDropExtension = '.zip';
-
-/// Fin de l'en-tête de la carte Decklist, après « ou déposez un ».
-String dropExtensions(String decklistExtension) =>
-    '$decklistExtension ou un deck .zip';
-
-const String dropHoverTitle = 'Déposez le fichier pour l’ouvrir';
-
-String dropHoverHint(String decklistExtension) =>
-    '$decklistExtension : une decklist · .zip : un deck complet, avec ses '
-    'designs perso';
 
 String importReadingTitle(String fileName) => 'Lecture de $fileName…';
 const String importReadingDetail = 'Vérification des images';

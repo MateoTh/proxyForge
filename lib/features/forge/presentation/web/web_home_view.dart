@@ -1,3 +1,5 @@
+import '../../../../l10n/app_strings.dart';
+
 import 'dart:typed_data';
 
 import 'package:desktop_drop/desktop_drop.dart';
@@ -8,7 +10,6 @@ import '../../domain/print_planner.dart';
 import '../deck_transfer_formats.dart';
 import '../cubit/forge_state.dart';
 import '../forge_keys.dart';
-import '../formats.dart' show changeArtworksLabel, scaleLabel;
 import '../motion/home_motion.dart';
 import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
@@ -153,7 +154,7 @@ class WebHomeView extends StatelessWidget {
                 const _Title(),
                 Builder(
                   builder: (context) => Text(
-                    webHeroLine,
+                    AppStrings.of(context).webHeroLine,
                     style: ForgeText.ui(
                       ForgeSize.title,
                       color: ForgeColors.of(context).fg3,
@@ -165,7 +166,7 @@ class WebHomeView extends StatelessWidget {
                   text: text,
                   filled: filled,
                   example: example,
-                  countLine: webCountLine(parsed),
+                  countLine: AppStrings.of(context).webCountLine(parsed),
                   roll: roll,
                   showStatus: showStatus,
                   recognized: recognized,
@@ -195,7 +196,9 @@ class WebHomeView extends StatelessWidget {
                 else if (!filled)
                   _StepsLine(
                     steps:
-                        stepsLine ?? webStepsLineFor(GameScope.copyOf(context)),
+                        stepsLine ??
+                        AppStrings.of(context)
+                            .webStepsLineFor(GameScope.copyOf(context)),
                   ),
               ],
             ),
@@ -412,7 +415,11 @@ class WebDecklistStatus extends StatelessWidget {
                 : Text(text, style: ForgeText.ui(ForgeSize.body, color: c.fg1)),
           ),
           if (clear != null)
-            WebLink(key: clearKey, label: webClearLabel, onPressed: clear),
+            WebLink(
+              key: clearKey,
+              label: AppStrings.of(context).webClearLabel,
+              onPressed: clear,
+            ),
         ],
       ),
     );
@@ -538,13 +545,13 @@ class _DecklistCardState extends State<_DecklistCard> {
               alignment: Alignment.centerRight,
               child: Text.rich(
                 TextSpan(
-                  text: webDropLead,
+                  text: AppStrings.of(context).webDropLead,
                   children: [
                     // EN-007 : l'extension du jeu (« .ydk »).
                     TextSpan(text: ext, style: mono),
                     // FT-121 : « ou un deck .zip ».
                     if (takesDecks) ...[
-                      const TextSpan(text: ' ou un deck '),
+                      TextSpan(text: AppStrings.of(context).deckDropJoiner),
                       TextSpan(text: deckDropExtension, style: mono),
                     ],
                   ],
@@ -557,7 +564,7 @@ class _DecklistCardState extends State<_DecklistCard> {
           ),
           WebLink(
             key: ForgeKeys.webChooseFile,
-            label: webChooseFileLabel,
+            label: AppStrings.of(context).webChooseFileLabel,
             icon: ForgeIcons.fileUp,
             onPressed: onPickFile,
           ),
@@ -584,7 +591,7 @@ class _DecklistCardState extends State<_DecklistCard> {
               spacing: 10,
               children: [
                 Text(
-                  scaleLabel,
+                  AppStrings.of(context).scaleLabel,
                   style: ForgeText.ui(ForgeSize.body, color: c.fg3),
                 ),
                 ScaleSegmented(
@@ -597,7 +604,7 @@ class _DecklistCardState extends State<_DecklistCard> {
           else
             ForgeSecondaryButton(
               key: ForgeKeys.webTryExample,
-              label: webTryExampleLabel,
+              label: AppStrings.of(context).webTryExampleLabel,
               icon: ForgeIcons.sparkles,
               horizontalPadding: 14,
               onPressed: () =>
@@ -610,14 +617,14 @@ class _DecklistCardState extends State<_DecklistCard> {
               if (showPreview)
                 ForgeSecondaryButton(
                   key: ForgeKeys.previewButton,
-                  label: changeArtworksLabel,
+                  label: AppStrings.of(context).changeArtworksLabel,
                   icon: ForgeIcons.image,
                   horizontalPadding: 14,
                   onPressed: onPreview,
                 ),
               ForgePrimaryButton.flat(
                 key: ForgeKeys.forgeButton,
-                label: 'Forger',
+                label: AppStrings.of(context).forgeLabel,
                 icon: ForgeIcons.hammer,
                 onPressed: onForge,
               ),
@@ -669,7 +676,7 @@ class _DecklistCardState extends State<_DecklistCard> {
               else if (example)
                 WebDecklistStatus(
                   key: ForgeKeys.webExampleStrip,
-                  text: webExampleLoaded,
+                  text: AppStrings.of(context).webExampleLoaded,
                   ok: true,
                   clearKey: ForgeKeys.webClearExample,
                   onClear: () => onText(''),
@@ -745,7 +752,7 @@ class _DropHover extends StatelessWidget {
             children: [
               Icon(ForgeIcons.upload, size: 24, color: c.fg1),
               Text(
-                dropHoverTitle,
+                AppStrings.of(context).dropHoverTitle,
                 style: ForgeText.ui(
                   ForgeSize.title,
                   color: c.fg1,
@@ -754,7 +761,7 @@ class _DropHover extends StatelessWidget {
               ),
               if (takesDecks)
                 Text(
-                  dropHoverHint(extension),
+                  AppStrings.of(context).dropHoverHint(extension),
                   textAlign: TextAlign.center,
                   style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
                 ),

@@ -1,5 +1,8 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 
+import '../../../../l10n/en/game_texts_en.dart';
+import '../../../../l10n/fr/game_texts_fr.dart';
+import '../../domain/models/display_language.dart';
 import '../game_copy.dart';
 import '../game_presentation.dart';
 import '../showcase_card.dart';
@@ -10,12 +13,6 @@ import '../showcase_card.dart';
 // charger. Jamais un hôte de l'autre plateforme.
 
 const String _exampleLines = '4 Elsa - Snow Queen\n4 Let It Go';
-const String _formatHelp =
-    'Une carte par ligne : quantité, nom et version. L’export de '
-    'dreamborn.ink se colle tel quel.';
-const String _trademark =
-    'Disney Lorcana est une marque de Disney, éditée par Ravensburger ; '
-    "proxyforge n'y est ni affilié ni approuvé.";
 
 /// Extrait du deck réel « Sonic Boom Infinity »
 /// (`dreamborn.ink/decks/41C8dslTkaqNHLEYAFM0`), 25 cartes.
@@ -34,10 +31,10 @@ const GameCopy _desktopCopy = GameCopy(
   source: 'LorcanaJSON',
   imageSource: 'Ravensburger',
   exampleLines: _exampleLines,
-  formatHelp: _formatHelp,
-  formatHelpShort: 'Une carte par ligne.',
+  formatHelp: GameTextsFr.lorcanaFormatHelp,
+  formatHelpShort: GameTextsFr.oneCardPerLine,
   lineExample: '4 Elsa - Snow Queen',
-  trademark: _trademark,
+  trademark: GameTextsFr.lorcanaTrademark,
   exampleDecklist: _exampleDecklist,
 );
 
@@ -45,15 +42,30 @@ const GameCopy _webCopy = GameCopy(
   name: 'Lorcana',
   source: 'dreamborn.ink',
   exampleLines: _exampleLines,
-  formatHelp: _formatHelp,
-  formatHelpShort: 'Une carte par ligne.',
+  formatHelp: GameTextsFr.lorcanaFormatHelp,
+  formatHelpShort: GameTextsFr.oneCardPerLine,
   lineExample: '4 Elsa - Snow Queen',
-  trademark: _trademark,
+  trademark: GameTextsFr.lorcanaTrademark,
   exampleDecklist: _exampleDecklist,
 );
 
-/// Les textes de Lorcana sur le web ([web]) ou sur desktop et mobile.
-GameCopy lorcanaCopyFor({required bool web}) => web ? _webCopy : _desktopCopy;
+/// Les textes de Lorcana sur le web ([web]) ou sur desktop et mobile ;
+/// FT-130 : dans la langue [language] (français par défaut).
+GameCopy lorcanaCopyFor({
+  required bool web,
+  DisplayLanguage language = DisplayLanguage.fr,
+}) {
+  final fr = web ? _webCopy : _desktopCopy;
+  return switch (language) {
+    DisplayLanguage.fr => fr,
+    DisplayLanguage.en => fr.translated(
+      language: language,
+      formatHelp: GameTextsEn.lorcanaFormatHelp,
+      formatHelpShort: GameTextsEn.oneCardPerLine,
+      trademark: GameTextsEn.lorcanaTrademark,
+    ),
+  };
+}
 
 final GameCopy lorcanaCopy = lorcanaCopyFor(web: kIsWeb);
 
@@ -126,5 +138,6 @@ final List<WebShowcaseCard> lorcanaShowcase = lorcanaShowcaseFor(web: kIsWeb);
 
 final GamePresentation lorcanaPresentation = GamePresentation(
   copy: lorcanaCopy,
+  copyEn: lorcanaCopyFor(web: kIsWeb, language: DisplayLanguage.en),
   showcase: lorcanaShowcase,
 );

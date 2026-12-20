@@ -1,3 +1,5 @@
+import '../../../../l10n/app_strings.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../domain/models/engine_status.dart';
@@ -13,6 +15,7 @@ import 'inline_notice.dart';
 /// carte reconnue » est sur la ligne d'état de la carte.
 Widget? desktopDecklistNotice({
   required ForgeColors colors,
+  required AppStrings strings,
   required ForgeState state,
   required DecklistDraft draft,
   required VoidCallback onContinueWithoutUpscale,
@@ -20,7 +23,7 @@ Widget? desktopDecklistNotice({
 }) {
   final c = colors;
   if (draft.noCardRecognized) return null;
-  final lines = unrecognizedNotice(draft.unrecognized);
+  final lines = strings.unrecognizedNotice(draft.unrecognized);
   if (lines != null) {
     return InlineNotice(
       key: ForgeKeys.decklistNotice,

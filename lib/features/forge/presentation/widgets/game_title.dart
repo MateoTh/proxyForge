@@ -1,3 +1,5 @@
+import '../../../../l10n/app_strings.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../domain/game/game_id.dart';
@@ -55,7 +57,7 @@ class GameTitle extends StatelessWidget {
         // Arrondi au pixel : 13 à 84, 7 à 44 ; les lignes restent nettes.
         spacing: (size * lineGap).roundToDouble(),
         children: [
-          Text(gameTitleLead, style: style),
+          Text(AppStrings.of(context).gameTitleLead, style: style),
           // Jamais de débordement : le nom long d'un jeu, dans une fenêtre
           // étroite, se réduit plutôt que de couper.
           FittedBox(
@@ -83,7 +85,10 @@ class GameTitle extends StatelessWidget {
               ],
             ),
           ),
-          Text(gameTitleAccent, style: style.copyWith(color: c.prt)),
+          Text(
+            AppStrings.of(context).gameTitleAccent,
+            style: style.copyWith(color: c.prt),
+          ),
         ],
       ),
     );
@@ -131,7 +136,7 @@ class _Picker extends StatelessWidget {
       builder: (context, controller, _) => Semantics(
         container: true,
         button: true,
-        label: gamePickerLabel(game),
+        label: AppStrings.of(context).gamePickerLabel(game),
         excludeSemantics: true,
         child: InkWell(
           key: GameTitle.pickerKey,
@@ -315,7 +320,7 @@ class _IntroBubble extends StatelessWidget {
               spacing: 6,
               children: [
                 Text(
-                  gameIntroTitle,
+                  AppStrings.of(context).gameIntroTitle,
                   style: ForgeText.ui(
                     ForgeSize.body,
                     color: c.bg,
@@ -323,7 +328,7 @@ class _IntroBubble extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  gameIntroBody,
+                  AppStrings.of(context).gameIntroBody,
                   style: ForgeText.ui(ForgeSize.body, color: c.bg),
                 ),
                 InkWell(
@@ -334,7 +339,7 @@ class _IntroBubble extends StatelessWidget {
                       alignment: Alignment.centerLeft,
                       widthFactor: 1,
                       child: Text(
-                        gameIntroDismiss,
+                        AppStrings.of(context).gameIntroDismiss,
                         style:
                             ForgeText.ui(
                               ForgeSize.body,

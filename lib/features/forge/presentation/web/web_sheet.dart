@@ -1,3 +1,5 @@
+import '../../../../l10n/app_strings.dart';
+
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -354,7 +356,7 @@ class _WebSheetState extends State<WebSheet> {
           children: [
             if (widget.slug)
               Text(
-                webSheetSlug(print, format: _format),
+                AppStrings.of(context).webSheetSlug(print, format: _format),
                 key: ForgeKeys.webSheetSlug,
                 softWrap: false,
                 style: ForgeText.mono(ForgeSize.caption, color: c.fg3),

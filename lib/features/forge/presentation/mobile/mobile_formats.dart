@@ -1,6 +1,5 @@
 import '../../domain/models/card_language.dart';
 import '../../domain/models/cache_stats.dart';
-import '../../domain/models/decklist_parse_result.dart';
 import '../../domain/models/pdf_document.dart';
 import '../../domain/models/forge_settings.dart';
 import '../../domain/models/print_plan.dart';
@@ -8,13 +7,13 @@ import '../../domain/models/print_settings.dart';
 import '../cubit/forge_state.dart';
 import '../formats.dart';
 import '../../domain/game/card_format.dart';
+import '../../../../l10n/fr/mobile_formats_fr.dart';
+export '../../../../l10n/fr/mobile_formats_fr.dart';
 
 // Copy et formats propres aux écrans mobiles (FT-044, maquette refs/mobile).
 // Tout ce qui est identique au desktop vient de `formats.dart`.
 
 const String decklistSectionLabel = 'DECKLIST';
-const String pasteLabel = 'Coller';
-const String forgeLabel = 'Forger';
 const String cancelLabel = 'Annuler';
 const String retryLabel = 'Réessayer';
 const String editDecklistLabel = 'Modifier la decklist';
@@ -25,14 +24,6 @@ const String rowBackLabel = 'Recto-verso';
 
 /// Bouton de la ligne decklist de Terminé.
 const String copyShortLabel = 'Copier';
-
-/// « Ligne 20 non reconnue », « 2 lignes non reconnues » ; `null` sans ligne.
-String? mobileUnrecognizedLabel(List<UnrecognizedLine> lines) =>
-    switch (lines.length) {
-      0 => null,
-      1 => 'Ligne ${lines.single.lineNumber} non reconnue',
-      final n => '$n lignes non reconnues',
-    };
 
 /// Titre de la barre d'En cours et de Terminé : le fichier sans extension,
 /// sinon « Proxies d'un deck ».
@@ -265,7 +256,3 @@ String cacheSummary(CacheStats? cache) {
 }
 
 // --- Accueil (FT-070, maquette refs/impression-thermique rangée 1) ----------
-
-/// Titre de l'entrée d'Accueil et de la barre du Repos ouvert depuis elle.
-const String deckFlowTitle = "Proxies d'un deck";
-const String deckFlowSubtitle = 'Decklist → PDF à imprimer';

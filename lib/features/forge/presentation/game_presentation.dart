@@ -1,4 +1,5 @@
 import '../domain/game/game_id.dart';
+import '../domain/models/display_language.dart';
 import 'game_copy.dart';
 import 'games/lorcana.dart';
 import 'games/magic.dart';
@@ -12,9 +13,23 @@ import 'showcase_card.dart';
 /// d'exemple. Un fichier par jeu sous `games/` ; la FT d'un jeu ne modifie
 /// que le sien. Les teintes sont dans `theme/game_accents.dart`.
 class GamePresentation {
-  const GamePresentation({required this.copy, required this.showcase});
+  const GamePresentation({
+    required this.copy,
+    required this.copyEn,
+    required this.showcase,
+  });
 
+  /// Les textes du jeu en français.
   final GameCopy copy;
+
+  /// FT-130 : les mêmes en anglais.
+  final GameCopy copyEn;
+
+  /// FT-130 : les textes dans la langue [language].
+  GameCopy copyFor(DisplayLanguage language) => switch (language) {
+    DisplayLanguage.fr => copy,
+    DisplayLanguage.en => copyEn,
+  };
 
   /// Cartes de la planche d'exemple de l'accueil ; vide : places neutres.
   final List<WebShowcaseCard> showcase;

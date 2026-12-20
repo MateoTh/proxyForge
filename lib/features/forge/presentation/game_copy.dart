@@ -1,36 +1,12 @@
+import '../../../l10n/app_strings.dart';
+import '../../../l10n/fr/game_texts_fr.dart';
 import '../domain/game/game_id.dart';
+import '../domain/models/display_language.dart';
 import 'game_presentation.dart';
+export '../../../l10n/fr/game_copy_fr.dart';
 
 // FT-114 : les textes qui changent avec le jeu (maquette
 // `refs/multi-jeux/maquette` § 6). Tout le reste est commun.
-
-/// Titre de l'accueil, première et dernière ligne ; le nom du jeu est entre
-/// les deux.
-const String gameTitleLead = 'Vos proxies';
-const String gameTitleAccent = 'prêts à imprimer.';
-
-/// AC-10 : la bulle du premier lancement (K14, K15).
-const String gameIntroTitle = 'Nouveau : Pokémon';
-const String gameIntroBody =
-    'proxyforge sait maintenant forger d’autres jeux. Changez de jeu ici, '
-    'quand vous voulez.';
-const String gameIntroDismiss = 'Compris';
-
-/// Libellé du sélecteur pour les lecteurs d'écran.
-String gamePickerLabel(GameId game) =>
-    'Jeu : ${gameCopy(game).name}. Changer de jeu';
-
-/// AC-7, K5 : la liste est d'un autre jeu.
-String wrongGameLine(GameId current, GameId other) =>
-    'Aucune carte reconnue en ${gameCopy(current).name} : ces lignes sont au '
-    'format ${gameCopy(other).name}.';
-String backToGameLabel(GameId game) => 'Revenir à ${gameCopy(game).name}';
-const String clearFieldLabel = 'Vider le champ';
-
-/// AC-7, K6 : un autre jeu lit mieux la liste.
-String otherGameLine(GameId game) =>
-    'Cette decklist est au format ${gameCopy(game).name}.';
-String switchToGameLabel(GameId game) => 'Passer à ${gameCopy(game).name}';
 
 class GameCopy {
   const GameCopy({
@@ -45,19 +21,49 @@ class GameCopy {
     this.imageSource,
     this.languageNote,
     this.dropExtension = '.txt',
+    this.language = DisplayLanguage.fr,
   });
+
+  /// FT-130 : les mêmes données dans une autre langue — seules les phrases
+  /// changent (aide du champ, mention de marque, note de langue) ; le nom
+  /// de la source aussi quand c'est un mot (« la source » de One Piece).
+  GameCopy translated({
+    required DisplayLanguage language,
+    required String formatHelp,
+    required String formatHelpShort,
+    required String trademark,
+    String? source,
+    String? languageNote,
+  }) => GameCopy(
+    name: name,
+    source: source ?? this.source,
+    exampleLines: exampleLines,
+    formatHelp: formatHelp,
+    formatHelpShort: formatHelpShort,
+    lineExample: lineExample,
+    trademark: trademark,
+    exampleDecklist: exampleDecklist,
+    imageSource: imageSource,
+    languageNote: languageNote ?? this.languageNote,
+    dropExtension: dropExtension,
+    language: language,
+  );
+
+  /// FT-130 : la langue de ces textes ; les phrases composées ([credit],
+  /// [mentionLong]…) viennent de `AppStrings` dans cette langue.
+  final DisplayLanguage language;
+
+  AppStrings get _strings => AppStrings.forLanguage(language);
 
   static const magic = GameCopy(
     name: 'Magic',
     source: 'Scryfall',
     exampleLines:
         '1 Kambal, Profiteering Mayor (OTJ) 211\n4 Lightning Bolt (2ED) 162',
-    formatHelp: 'Une carte par ligne : quantité, nom, (SET) et numéro.',
-    formatHelpShort: 'Une carte par ligne.',
+    formatHelp: GameTextsFr.magicFormatHelp,
+    formatHelpShort: GameTextsFr.oneCardPerLine,
     lineExample: '4 Lightning Bolt (2ED) 162',
-    trademark:
-        "Magic: The Gathering est une marque de Wizards of the Coast ; "
-        "proxyforge n'y est pas affilié.",
+    trademark: GameTextsFr.magicTrademark,
     exampleDecklist:
         '1 Kambal, Profiteering Mayor (OTJ) 211\n'
         '1 Swords to Plowshares (WHO) 212\n'
@@ -73,14 +79,10 @@ class GameCopy {
     name: 'Pokémon',
     source: 'TCGdex',
     exampleLines: '3 Charizard ex OBF 125\n4 Arven SVI 166',
-    formatHelp:
-        'Une carte par ligne : quantité, nom, extension, numéro. L’export de '
-        'Pokémon TCG Live se colle tel quel.',
-    formatHelpShort: 'Une carte par ligne.',
+    formatHelp: GameTextsFr.pokemonFormatHelp,
+    formatHelpShort: GameTextsFr.oneCardPerLine,
     lineExample: '3 Charizard ex OBF 125',
-    trademark:
-        'Pokémon est une marque de The Pokémon Company, Nintendo, Creatures '
-        "Inc. et GAME FREAK inc. ; proxyforge n'y est pas affilié.",
+    trademark: GameTextsFr.pokemonTrademark,
     // Maquette § 7 : un export de Pokémon TCG Live.
     exampleDecklist:
         'Pokémon: 5\n'
@@ -130,36 +132,34 @@ class GameCopy {
 
   /// « Images et données : Scryfall. » ou, à deux sources, « Données :
   /// LorcanaJSON. Images : Ravensburger. »
-  String get credit => imageSource == null
-      ? 'Images et données : $source.'
-      : 'Données : $source. Images : $imageSource.';
+  String get credit => _strings.gameCredit(this);
 
   /// Aide du champ Decklist.
   String get placeholder => '$exampleLines\n…\n$formatHelp';
   String get placeholderShort => '$exampleLines\n…\n$formatHelpShort';
 
   /// « … seul Scryfall est contacté. »
-  String get onlySource => imageSource == null
-      ? 'seul $source est contacté.'
-      : 'seuls $source et $imageSource sont contactés.';
+  String get onlySource => _strings.gameOnlySource(this);
 
-  String get mentionLong =>
-      'Proxies pour un usage personnel — jouer entre amis, tester un deck —, '
-      'pas pour la revente. $credit $trademark';
+  String get mentionLong => _strings.gameMentionLong(this);
 
-  String get mentionShort =>
-      'Usage personnel, pas de revente. $credit $trademark';
+  String get mentionShort => _strings.gameMentionShort(this);
 
   /// Étape 2 de la forge.
-  String get resolveStep => 'Résolution $source';
+  String get resolveStep => _strings.gameResolveStep(this);
 
   /// Retour depuis un design perso.
-  String get revertLabel => 'Revenir à $source';
+  String get revertLabel => _strings.gameRevertLabel(this);
 
   /// Section des cartes introuvables.
-  String get notFoundTitle => 'Introuvables sur $source';
-  String get notFoundTitleOne => 'Introuvable sur $source';
+  String get notFoundTitle => _strings.gameNotFoundTitle(this);
+  String get notFoundTitleOne => _strings.gameNotFoundTitleOne(this);
 }
 
-/// Les textes du jeu [game], lus au registre de présentation (EN-007).
+/// Les textes du jeu [game], lus au registre de présentation (EN-007), en
+/// français.
 GameCopy gameCopy(GameId game) => gamePresentation(game).copy;
+
+/// FT-130 : les textes du jeu [game] dans la langue [language].
+GameCopy gameCopyIn(GameId game, DisplayLanguage language) =>
+    gamePresentation(game).copyFor(language);
