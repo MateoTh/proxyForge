@@ -304,7 +304,7 @@ Feature: La marque de la barre
 - [x] `flutter test`
 - [x] Design canonique : inchangé (`refs/maquette/forge-7-web.dc.html`)
 - [x] QA exécutée
-- [ ] Essai réel de Matéo (macOS, web large ; Windows au prochain build)
+- [x] Essai réel de Matéo sur macOS (GO, 2026-12-20) ; web large essayé par l'agent seulement ; Windows au prochain build
 
 ### Preuves (2026-12-20, HEAD a40ea02)
 
@@ -335,6 +335,7 @@ flèche sur desktop ; le curseur main est posé explicitement (AC-1).
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
 | 2026-12-20 | **en attente de l'essai réel** : AC-1 à AC-10 verts en test, web large essayé dans le navigateur | essai de Matéo sur macOS et web large ; Windows au prochain build ; relecture du texte de la spec | a40ea02 |
+| 2026-12-20 | **GO de Matéo** (« GO, c'est bon ») après son essai de l'app macOS (build debug de 495cc77, moteur compris) | web large non essayé par Matéo (essayé par l'agent) ; Windows au prochain build | 495cc77 |
 
 ## Hors scope
 
