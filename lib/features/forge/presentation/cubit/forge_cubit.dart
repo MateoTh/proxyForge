@@ -1236,6 +1236,19 @@ class ForgeCubit extends Cubit<ForgeState> {
     );
   }
 
+  /// FT-129 : le logo de la barre — Réglages fermés, puis le geste de
+  /// l'écran : « Retour » en Aperçu, « Modifier la decklist » à Terminé.
+  /// Sans effet hors de [ForgeState.canGoHome].
+  void goHome() {
+    if (!state.canGoHome) return;
+    if (state.settingsOpen) emit(state.copyWith(settingsOpen: false));
+    if (state.phase == ForgePhase.preview) {
+      closePreview();
+    } else {
+      editDecklist();
+    }
+  }
+
   // --- Aperçu (FT-009) ----------------------------------------------------
 
   /// Parse et résout la decklist, puis affiche la grille. Le pipeline n'est
