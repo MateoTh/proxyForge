@@ -324,7 +324,7 @@ Variantes **exclues** : toute langue autre que `fr` et `en` ; un choix
 
 ### L2 — Flux
 
-- [ ] **AC-10** En cours, Terminé, Aperçu (grille, jetons, designs perso,
+- [x] **AC-10** En cours, Terminé, Aperçu (grille, jetons, designs perso,
       zoom), choix des arts (éventail, panneau des impressions, filtres,
       catégories), choix du dos, export et import du deck, sur desktop, web
       et téléphone : mêmes preuves qu'AC-9.
@@ -583,6 +583,8 @@ Les tests n'utilisent ni réseau ni disque réel (fakes de `test/support/`).
 | 2026-12-20 | Tests de longueur avec la police d'essai par défaut | Avec les **polices de l'app** (`loadBundledFonts`, comme les outils de captures et FT-091) : la police d'essai dessine chaque lettre en carré ; elle faisait déborder de 26 px, à 360 de large et en français sur `main`, la ligne « Enregistrer les PDF dans » qui tient avec la vraie police | AC-14 |
 | 2026-12-20 | « Le PDF ne contient pas de texte » (présentation d'A5) | Les planches couleur et de calibrage en ont : Q1 | A5, AC-11 |
 | 2026-12-20 | Comparer seulement les textes identiques en français et en anglais (tests d'écran) | Aussi : **aucun français dans le rendu anglais** (`showsFrench`) : une phrase à moitié traduite (« or drop a .txt ou un deck .zip ») diffère du français et passait | AC-9 à AC-12 |
+| 2026-12-20 | Détails d'étape d'En cours écrits en français par `ForgeCubit` (formats) | `ForgeCubit.strings` (français par défaut, les tests du cubit ne changent pas), posé par la racine de l'app à chaque changement de langue : le cubit écrit « 68 lines, 71 cards » en anglais | AC-10 |
+| 2026-12-20 | Le banc ne tenait pour neutres que des textes entiers (noms, lignes d'exemple) | Il retire aussi noms propres des scènes, codes (`CMM 641`), fichiers (`deck-test.pdf`), `p. 1` et chiffres : un texte sans lettre restante est neutre (« 2ED 162 », « 11 / 19 images » restent comparés s'il reste un mot) | AC-10 à AC-12 |
 
 ## Registre des dettes
 
@@ -680,6 +682,60 @@ Les tests n'utilisent ni réseau ni disque réel (fakes de `test/support/`).
   loaded — … », « Clear ») ; « Français » dans Ce navigateur → accueil en
   français aussitôt, `<html lang="fr">`.
 
+### L2 — Flux (2026-12-20)
+
+- **Migration** : 273 déclarations françaises du flux (formats,
+  `deck_transfer_formats`, `mobile_formats`, `web_formats`,
+  `token_print_formats`, avec leurs aides privées) **déplacées telles
+  quelles** sous `lib/l10n/fr/` ; lignes retirées = lignes ajoutées
+  (814). Interface `FlowStrings` (que `AppStrings` étend), mixin
+  `FlowStringsFr` qui délègue au français, mixins `FlowStringsEn` et
+  `DeckTransferStringsEn` écrits à la main. Les noms des langues des
+  cartes (`CardLanguage.label`, domaine) passent par
+  `cardLanguageLabel` : « English », « French »… en anglais.
+- **Écrans branchés** : En cours (desktop, web, téléphone), Terminé et
+  ses avertissements, Aperçu (grille, éventail, tuiles, bande des
+  impressions, filtres et catégories, sélecteur « Langue » et sa bulle,
+  langue de repli, jetons et « Au dos de », choix du dos), zoom, designs
+  perso (import, cadrage, renommage, suppression, Mes designs), bandeau
+  d'annulation, menu Exporter, lecture et refus d'un deck `.zip`,
+  dialogue de conflits, feuilles du téléphone.
+- **Cubit** : `ForgeCubit.strings` (voir le journal de pivot) ; preuve
+  dans le navigateur : « 8 lines, 25 cards », « 11 found »,
+  « 12 / 12 images » pendant une vraie forge.
+- **Termes hors glossaire proposés** (à relire sur les captures) :
+  « Show in Finder » (Révéler dans le Finder), « Copy 2 of 2 »
+  (Exemplaire 2 sur 2), « Apply to all 2 copies », « This copy » (Cet
+  exemplaire), « Full art » (Pleine illustration), « Inverted frame »
+  (Cadre inversé), « Custom » (puce Perso), « My designs » (Mes designs),
+  « Card preview » (Aperçu des cartes, téléphone), « tap a copy to
+  choose it », « EN only » (pas en FR), « Last sheet not full » (Dernière
+  feuille incomplète), « Edit the decklist », « Cancel the import »,
+  « Mine » / « The imported deck’s » (Le mien / Celui du deck importé),
+  « Export the deck (.zip) ». Dates du dialogue de conflits au format ISO
+  en anglais (« created 2026-12-09 »), comme A8 le prévoit pour les
+  nombres.
+- **Tests adaptés** : FT-095 AC-7 (`test/features/forge/zip_removed_test.dart`,
+  garde « aucun zip hors du deck en ZIP ») accepte
+  `lib/l10n/fr/deck_transfer_formats_fr.dart` et
+  `lib/l10n/en/deck_transfer_strings_en.dart` : ce sont les textes du
+  deck en ZIP déjà autorisés (FT-121), déplacés et traduits ; l'anglais du
+  deck en ZIP est rangé à part pour que le reste de l'anglais reste sous
+  la garde. Liste d'attente d'AC-7 : 38 → 28 fichiers.
+- **Hors L2, encore en français** (L3, L4) : Réglages, avertissements de
+  l'écran d'erreur, cartes d'erreur, impression thermique, mise à jour,
+  échantillon de rendu des Réglages (« désactivé », « indisponible »).
+- **Captures** : `refs/langue-affichage/qa/l2/fr/` et `…/en/` (30
+  chacune, dont 3 en sombre). Les 30 françaises sont **identiques octet
+  pour octet** à celles du même outil au commit des tests (6aac349, sans
+  le code de L2) ; les 17 de L1 (français et anglais) sont inchangées.
+- **Essai dans un navigateur** (build web release de la branche) :
+  « English » dans Ce navigateur, exemple chargé, Aperçu, panneau des
+  impressions de Sol Ring (« Copy », « 144 printings », « Selected »),
+  forge réelle (En cours puis Terminé « 4 sheets »), menu Exporter,
+  avertissements dépliés : tout en anglais, console sans erreur ;
+  « Français » → Terminé en français aussitôt (« 4 planches »).
+
 ## Validation finale / preuves
 
 - [ ] `dart format .`
@@ -718,12 +774,29 @@ Rouge d'abord : au commit des tests (1f38099), 54 textes identiques en
 français et en anglais sur les scènes de L1, Q2 et la liste d'attente
 d'AC-7 en échec.
 
+### Preuves L2 (2026-12-20)
+
+```
+$ dart format --set-exit-if-changed lib test tool/qa/ft130_l1_captures_test.dart tool/qa/ft130_l2_captures_test.dart → 705 files (0 changed)
+$ flutter analyze          → 219 issues found (infos seules ; 0 error, 0 warning ; aucune nouvelle par rapport à 6aac349)
+$ flutter test test/l10n   → +122 (81 scènes du flux, 29 de L1, détails d'étape du cubit)
+$ flutter test             → 02:00 +3151 -1 (AC-7 Kill de process_upscale_runner, instable, connu sur main)
+$ flutter build web --release → ✓ Built build/web
+$ flutter test tool/qa/ft130_l2_captures_test.dart --dart-define=LANG=fr|en → +30 ×2
+$ cmp (6aac349, LANG=fr) qa/l2/fr/*.png → 30 comparées, 0 différente
+$ cmp (HEAD, LANG=fr|en) qa/l1/*/*.png → 17 + 17 comparées, 0 différente
+```
+
+Rouge d'abord : au commit des tests (6aac349), les 81 scènes du flux en
+échec, 174 textes distincts identiques ou encore en français.
+
 ### Tableau des verdicts QA
 
 | Date | Lot | Verdict | Points bloquants | HEAD attesté |
 |------|-----|---------|------------------|--------------|
 | 2026-12-20 | L0 | **en attente de l'essai réel** : AC-1 à AC-8 verts pour le socle (49 tests FT-130) ; AC-14 vert pour le réglage ; AC-7 : 45 fichiers encore à traduire (L1 à L4) | essai réel de Matéo (macOS, web, iPhone) ; Windows non compilé avant un push autorisé | f6a52e5 |
 | 2026-12-20 | L1 | **en attente de l'essai réel** : AC-9 vert (29 scènes, six jeux), Q2 appliquée, AC-14 vert sur ces écrans ; AC-7 : 38 fichiers encore à traduire (L2 à L4) | relecture des termes proposés sur les captures ; essai réel de Matéo | 05c43ec |
+| 2026-12-20 | L2 | **en attente de l'essai réel** : AC-10 vert (81 scènes : desktop, web large, téléphone et web étroit à 390 et 360), détails d'étape du cubit dans la langue affichée, AC-14 vert sur ces écrans ; AC-7 : 28 fichiers encore à traduire (L3, L4) | relecture des termes proposés sur les captures ; essai réel de Matéo | 36929e7 |
 
 ## Hors scope
 
