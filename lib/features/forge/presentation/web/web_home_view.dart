@@ -213,16 +213,22 @@ class WebHomeView extends StatelessWidget {
                   child: Align(alignment: Alignment.centerLeft, child: left),
                 ),
               ),
+              // FT-130 : la hauteur du pied se mesure à la largeur de la
+              // colonne (marge droite = le reste de la page), sinon la mention
+              // est comptée sur une ligne de trop peu et sa fin coupée, sans
+              // défilement possible.
               SliverFillRemaining(
                 hasScrollBody: false,
-                child: Align(
-                  alignment: Alignment.bottomLeft,
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(o + padX, 24, o + padX, 18),
-                    child: SizedBox(
-                      width: column,
-                      child: const WebMention.long(key: ForgeKeys.webMention),
-                    ),
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    o + padX,
+                    24,
+                    width - (o + padX) - column,
+                    18,
+                  ),
+                  child: const Align(
+                    alignment: Alignment.bottomLeft,
+                    child: WebMention.long(key: ForgeKeys.webMention),
                   ),
                 ),
               ),

@@ -72,11 +72,12 @@ class AppStringsEn
       : 'only ${copy.source} and ${copy.imageSource} are contacted.';
   @override
   String gameMentionLong(GameCopy copy) =>
-      'Proxies for personal use — playing with friends, testing a deck —, '
-      'not for resale. ${copy.credit} ${copy.trademark}';
+      'Proxies for playing and testing a deck. They must not be sold as '
+      'genuine cards. ${copy.credit} ${copy.trademark}';
   @override
   String gameMentionShort(GameCopy copy) =>
-      'Personal use, no resale. ${copy.credit} ${copy.trademark}';
+      'Proxies, not to be sold as genuine cards. '
+      '${copy.credit} ${copy.trademark}';
   @override
   String gameResolveStep(GameCopy copy) => '${copy.source} lookup';
   @override

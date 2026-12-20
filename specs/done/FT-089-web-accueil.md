@@ -275,6 +275,8 @@ Courte, pour le téléphone :
 > Gathering est une marque de Wizards of the Coast ; proxyforge n'y est pas
 > affilié.
 
+*Remplacée le 2026-12-20 par FT-130 (voir le journal de pivot).*
+
 ### Accueil, ordinateur, decklist collée (A3)
 
 Une decklist est là dès que `state.hasDecklist` est vrai, qu'elle ait été
@@ -1367,6 +1369,7 @@ Notes pour P3 :
 | 2026-12-09 | P5 : test « Showcase images » attendait 10 URL distinctes | 9 : 8 cartes et le verso de Tolvada (erreur de compte du test et de la spec, corrigée) | AC-3 |
 | 2026-12-09 | P3 : `web_layout_test.dart` « Resizing swaps… » tel quel | Animations coupées (`accessibilityFeaturesTestValue`) avant ses `pumpAndSettle` : la vitrine de l'accueil web tourne en boucle. Ce qu'il vérifie ne change pas | AC-10 |
 | 2026-12-09 | Pas de planche pour un démarrage qui échoue | `#pf-boot` reste, la barre s'arrête, message « proxyforge n'a pas pu démarrer dans ce navigateur… » | AC-8 |
+| 2026-12-20 | Mention « Proxies pour un usage personnel — jouer entre amis, tester un deck —, pas pour la revente. » / « Usage personnel, pas de revente. » | Décision de Matéo, portée par FT-130 (`ft/langue-affichage`) : « Proxies pour jouer et tester un deck. Ils ne doivent pas être vendus comme des cartes authentiques. » / « Proxies, à ne pas vendre comme cartes authentiques. » ; crédits et marque inchangés | `lib/l10n/fr/game_copy_fr.dart`, `lib/l10n/app_strings_en.dart` ; `web_formats_test` adapté |
 
 ## Registre des dettes
 

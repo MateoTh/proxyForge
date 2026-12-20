@@ -75,6 +75,7 @@ réglage, qui ne change pas.
 | 2026-12-20 | **A5** Hors périmètre : noms de cartes, de jeux, de marques et de sources, licences, noms de fichiers, textes des sources d'images. Les phrases de crédit et de marque des jeux sont traduites. `// Jetons` reste écrit tel quel. |
 | 2026-12-20 | **A6** Débordements : chaque écran rendu en anglais à 360 et 390 de large, en 1280 × 720 et en web étroit ; test de mesure des cases à largeur fixe ; captures. |
 | 2026-12-20 | **A7** La mention « usage personnel, pas pour la revente » est traduite mot pour mot et signalée comme sujet ouvert. |
+| 2026-12-20 | **Mention** : nouvelle formulation dans les deux langues (« Proxies pour jouer et tester un deck. Ils ne doivent pas être vendus comme des cartes authentiques. » / courte « Proxies, à ne pas vendre comme cartes authentiques. ») ; remplace A7 ; crédits et marques inchangés. |
 | 2026-12-20 | **Q1** Les textes des planches couleur et de calibrage suivent la langue de l'app (L3). |
 | 2026-12-20 | **Q2** La `meta description` de `web/index.html` passe en anglais : « Printable proxies from a decklist — Magic, Pokémon, Lorcana, Yu-Gi-Oh!, Riftbound » (L1). |
 | 2026-12-20 | **Q3** Libellé « Langue de l’app » / « App language » partout ; groupe « Application » / « App » sur le téléphone. |
@@ -188,12 +189,13 @@ il apparaît, et relu par Matéo sur les captures.
 
 ### Mention de l'accueil (A7)
 
-| Français (inchangé) | Anglais (mot pour mot) |
-|---------------------|------------------------|
-| « Proxies pour un usage personnel — jouer entre amis, tester un deck —, pas pour la revente. » | « Proxies for personal use — playing with friends, testing a deck —, not for resale. » |
-| « Usage personnel, pas de revente. » | « Personal use, no resale. » |
+Nouvelle formulation, décision de Matéo du 2026-12-20 (voir le journal de
+pivot) ; crédits et marque inchangés à la suite.
 
-**Sujet ouvert de Matéo**, signalé : la formulation n'est pas reprise ici.
+| | Français | Anglais |
+|---|----------|---------|
+| Longue (ordinateur) | « Proxies pour jouer et tester un deck. Ils ne doivent pas être vendus comme des cartes authentiques. » | “Proxies for playing and testing a deck. They must not be sold as genuine cards.” |
+| Courte (téléphone) | « Proxies, à ne pas vendre comme cartes authentiques. » | “Proxies, not to be sold as genuine cards.” |
 
 ### Typographie et formats (A8)
 
@@ -585,6 +587,8 @@ Les tests n'utilisent ni réseau ni disque réel (fakes de `test/support/`).
 | 2026-12-20 | Comparer seulement les textes identiques en français et en anglais (tests d'écran) | Aussi : **aucun français dans le rendu anglais** (`showsFrench`) : une phrase à moitié traduite (« or drop a .txt ou un deck .zip ») diffère du français et passait | AC-9 à AC-12 |
 | 2026-12-20 | Détails d'étape d'En cours écrits en français par `ForgeCubit` (formats) | `ForgeCubit.strings` (français par défaut, les tests du cubit ne changent pas), posé par la racine de l'app à chaque changement de langue : le cubit écrit « 68 lines, 71 cards » en anglais | AC-10 |
 | 2026-12-20 | Le banc ne tenait pour neutres que des textes entiers (noms, lignes d'exemple) | Il retire aussi noms propres des scènes, codes (`CMM 641`), fichiers (`deck-test.pdf`), `p. 1` et chiffres : un texte sans lettre restante est neutre (« 2ED 162 », « 11 / 19 images » restent comparés s'il reste un mot) | AC-10 à AC-12 |
+| 2026-12-20 | Mention de l'accueil traduite mot pour mot, français inchangé (A7) | Nouvelle mention de Matéo en français et en anglais (« pas comme des cartes authentiques » au lieu de « pas pour la revente ») : seule exception voulue à « le français reste identique » ; pivot de FT-089 et FT-105 | A7, contrat « Mention de l'accueil », Hors scope ; `game_copy_fr.dart`, `app_strings_en.dart`, `web_mention.dart` (commentaire) ; tests `web_formats_test`, `lorcana_presentation_test`, nouveau `test/l10n/mention_test.dart` |
+| 2026-12-20 | FT-089 AC-2 « à 1280 × 800, le pied est visible » | La mention française fait trois lignes à 1280 × 800 et dépasse le pli ; elle n'y tenait déjà pas avant (boîte plafonnée par `SliverFillRemaining`, mesurée sur toute la largeur de la page : « affilié. » coupé, sans défilement possible). Décision de Matéo (« Corrige le défilement ») : le pied se mesure à la largeur de la colonne, la page défile jusqu'à la fin de la mention. Le test d'AC-2 garde la carte Decklist visible sans défiler, et un nouveau test vérifie qu'aucune ligne de la mention n'est coupée et qu'elle se lit entière en bas de page (1280 × 800, 1440 × 900) | `web_home_view.dart` ; `web_home_test.dart` |
 
 ## Registre des dettes
 
@@ -736,6 +740,27 @@ Les tests n'utilisent ni réseau ni disque réel (fakes de `test/support/`).
   avertissements dépliés : tout en anglais, console sans erreur ;
   « Français » → Terminé en français aussitôt (« 4 planches »).
 
+### Mention d'usage (2026-12-20, décision de Matéo)
+
+- Nouvelle mention, longue et courte, en français et en anglais (voir
+  « Mention de l'accueil » et le journal de pivot) ; crédits et marques
+  inchangés. Plus aucune copie de l'ancienne dans `lib` ni dans les tests
+  (restent les maquettes HTML et prompts de `refs/`, et la spec FT-121,
+  documents d'époque non modifiés).
+- Accueil web large : le pied se mesure à la largeur de la colonne ; à
+  1280 × 800 la mention française (trois lignes) se lit en entier en bas
+  de page (vérifié dans le navigateur, avant : « affilié. » coupé).
+- Tests adaptés : `web_formats_test` (mentions de Magic),
+  `lorcana_presentation_test` (mention courte de Lorcana), FT-089 AC-2
+  dans `web_home_test` (la mention n'est plus exigée sous le pli, test
+  ajouté pour la mention entière) ; nouveau `test/l10n/mention_test.dart`.
+- Captures : `refs/langue-affichage/qa/mention/fr|en/` (accueil web
+  1280 × 800, grand écran, web étroit 390 et 360) ; celles de L1 qui
+  montrent la mention sont refaites, celles de L2 inchangées.
+- Preuves : `dart format` 704 fichiers (0 changé), `flutter analyze`
+  0 error 0 warning, `flutter test` +3158 −1 (AC-7 Kill, instable connu),
+  build web OK.
+
 ## Validation finale / preuves
 
 - [ ] `dart format .`
@@ -809,8 +834,6 @@ Rouge d'abord : au commit des tests (6aac349), les 81 scènes du flux en
   decklist copiée.
 - Toute conversion en pouces ; un papier par défaut qui dépendrait de la
   langue.
-- La formulation de la mention « usage personnel » (sujet ouvert de
-  Matéo).
 - La mise en ligne (sur le mot de Matéo, après L4).
 
 ## Artefacts temporaires

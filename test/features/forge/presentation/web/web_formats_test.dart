@@ -124,14 +124,15 @@ void main() {
     test('Copy - Mentions and hero', () {
       expect(
         webMentionLong,
-        'Proxies pour un usage personnel — jouer entre amis, tester un '
-        'deck —, pas pour la revente. Images et données : Scryfall. '
+        'Proxies pour jouer et tester un deck. Ils ne doivent pas être '
+        'vendus comme des cartes authentiques. Images et données : Scryfall. '
         'Magic: The Gathering est une marque de Wizards of the Coast ; '
         "proxyforge n'y est pas affilié.",
       );
       expect(
         webMentionShort,
-        'Usage personnel, pas de revente. Images et données : Scryfall. '
+        'Proxies, à ne pas vendre comme cartes authentiques. '
+        'Images et données : Scryfall. '
         'Magic: The Gathering est une marque de Wizards of the Coast ; '
         "proxyforge n'y est pas affilié.",
       );

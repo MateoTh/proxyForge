@@ -50,12 +50,15 @@ String gameOnlySource(GameCopy copy) => copy.imageSource == null
     ? 'seul ${copy.source} est contacté.'
     : 'seuls ${copy.source} et ${copy.imageSource} sont contactés.';
 
+/// FT-130 (décision de Matéo du 2026-12-20) : la mention ne dit plus « pas
+/// pour la revente », mais « pas comme des cartes authentiques ».
 String gameMentionLong(GameCopy copy) =>
-    'Proxies pour un usage personnel — jouer entre amis, tester un deck —, '
-    'pas pour la revente. ${copy.credit} ${copy.trademark}';
+    'Proxies pour jouer et tester un deck. Ils ne doivent pas être vendus '
+    'comme des cartes authentiques. ${copy.credit} ${copy.trademark}';
 
 String gameMentionShort(GameCopy copy) =>
-    'Usage personnel, pas de revente. ${copy.credit} ${copy.trademark}';
+    'Proxies, à ne pas vendre comme cartes authentiques. '
+    '${copy.credit} ${copy.trademark}';
 
 /// Étape 2 de la forge.
 String gameResolveStep(GameCopy copy) => 'Résolution ${copy.source}';
