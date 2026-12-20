@@ -289,6 +289,7 @@ Feature: La marque de la barre
 | Date | Décision abandonnée | Nouvelle décision | Impacts |
 |------|---------------------|-------------------|---------|
 | 2026-12-20 | Brief : « logo introuvable sur desktop » | Il y est, par `WebAppBar` (FT-107) | Desktop dans le scope (D2) |
+| 2026-12-20 | FT-129 pris en parallèle par la spec langue d'affichage (`ft/langue-affichage`, c6d4509) | **Décision de Matéo** (« Langue passe en FT-130 ») : FT-129 reste à cette spec, la langue devient FT-130 ; décision transmise à la session du chantier langue | Rien à changer ici ; à la fusion, conflit sur `specs/done/FT-128-micro-animations.md` (rangée sur les deux branches) |
 
 ## Registre des dettes
 
