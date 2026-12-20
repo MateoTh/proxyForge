@@ -314,7 +314,7 @@ Variantes **exclues** : toute langue autre que `fr` et `en` ; un choix
 
 ### L1 — Accueil et textes des jeux
 
-- [ ] **AC-9** Accueil desktop, accueil web (large, étroit, grand
+- [x] **AC-9** Accueil desktop, accueil web (large, étroit, grand
       écran), accueil du téléphone, barre web, mention, sélecteur de jeu
       et bulle « Nouveau », ainsi que les textes `GameCopy` des six jeux
       (Magic, Pokémon, Lorcana, Yu-Gi-Oh!, Riftbound, One Piece) :
@@ -582,6 +582,7 @@ Les tests n'utilisent ni réseau ni disque réel (fakes de `test/support/`).
 | 2026-12-20 | « `MaterialApp.locale` suit » (AC-5) | **Non posé** : sans `flutter_localizations` (A1), Material ne connaît que l'anglais ; une `locale` française ferait chercher des textes Material absents. La langue passe par `AppStringsScope` seule | AC-5 |
 | 2026-12-20 | Tests de longueur avec la police d'essai par défaut | Avec les **polices de l'app** (`loadBundledFonts`, comme les outils de captures et FT-091) : la police d'essai dessine chaque lettre en carré ; elle faisait déborder de 26 px, à 360 de large et en français sur `main`, la ligne « Enregistrer les PDF dans » qui tient avec la vraie police | AC-14 |
 | 2026-12-20 | « Le PDF ne contient pas de texte » (présentation d'A5) | Les planches couleur et de calibrage en ont : Q1 | A5, AC-11 |
+| 2026-12-20 | Comparer seulement les textes identiques en français et en anglais (tests d'écran) | Aussi : **aucun français dans le rendu anglais** (`showsFrench`) : une phrase à moitié traduite (« or drop a .txt ou un deck .zip ») diffère du français et passait | AC-9 à AC-12 |
 
 ## Registre des dettes
 
@@ -630,6 +631,55 @@ Les tests n'utilisent ni réseau ni disque réel (fakes de `test/support/`).
   reformate `tool/qa/ft128_l2_frames_test.dart` et
   `tool/qa/ft128_l3_frames_test.dart`, déjà sur `main` (non touchés ici).
 
+### L1 — Accueil et textes des jeux (2026-12-20)
+
+- **Migration** : le français de l'accueil est **déplacé tel quel** sous
+  `lib/l10n/fr/` (`game_copy_fr`, `formats_fr`, `web_formats_fr`,
+  `mobile_formats_fr`, `token_print_formats_fr`,
+  `deck_transfer_formats_fr`, `game_texts_fr`) et ré-exporté depuis les
+  fichiers d'origine (les tests existants compilent sans changement) ;
+  comparaison ligne à ligne du retiré et du déplacé : identiques.
+  `AppStringsFr` délègue à ce code ; `AppStringsEn` traduit.
+- **Textes des jeux** : `GameCopy` porte une langue ; crédit, source
+  contactée, mention, étape de résolution, retour à la source et
+  introuvables viennent d'`AppStrings`. Chaque jeu a ses phrases
+  anglaises (`lib/l10n/en/game_texts_en.dart`) ; `GamePresentation.copyFor`
+  donne la langue voulue ; `GameScope.copyOf` suit la langue affichée.
+- **Écrans branchés** : accueil desktop et web (titre, accroche, carte
+  Decklist, dépôt `.zip`, exemple, ligne d'état, étapes, slug de la
+  planche, boutons), barre web (Version Windows, bulle d'aide, Réglages,
+  libellé de la marque), sélecteur de jeu et bulle « Nouveau », avis de
+  jeu, avis des lignes non reconnues, accueil et Repos du téléphone,
+  accueil Jetons (cartes d'entrée, imprimante).
+- **Q2** : `meta description` de `web/index.html` en anglais. Le
+  `description` de `web/manifest.json` (même phrase française) n'était
+  pas dans Q2 : inchangé, à trancher par Matéo.
+- **Termes hors glossaire proposés** (à relire sur les captures) :
+  « Deck proxies » (Proxies d'un deck), « Thermal tokens » (Jetons
+  thermiques), « Mini Bluetooth printer », « No paired printer » (Aucune
+  imprimante associée), « · last used », « Scryfall lookup » (Résolution
+  Scryfall), « Got it » (Compris), « Back to home » (Revenir à
+  l'accueil), « Windows version », « Clear the field » (Vider le champ),
+  « Try with an example » / « Try an example ».
+- **État intermédiaire connu (anglais seulement)** : les écrans de L2 à
+  L4 sont encore en français, mais les morceaux tirés des textes du jeu y
+  sont déjà en anglais (« Rien n'est envoyé ailleurs : only Scryfall is
+  contacted. » dans Ce navigateur, « Scryfall lookup » dans En cours). En
+  français, rien ne change. Pas de mise en ligne avant L4 (A3).
+- **Tests adaptés** : EN-005 AC-1 (`test/app/platform_files_test.dart`)
+  attend la description anglaise décidée en Q2 ; FT-130 AC-3
+  (`display_language_setting_test.dart`, test de L0) cherche « Settings »
+  dans le panneau, car la barre web le dit aussi depuis L1.
+- **Captures** : `refs/langue-affichage/qa/l1/fr/` et `…/en/` (17
+  chacune, dont 3 en sombre). Les 17 françaises sont **identiques octet
+  pour octet** à celles produites par le même outil au commit des tests
+  (1f38099, code de L0, sans le code de L1).
+- **Essai dans un navigateur** (build web release de la branche, langues
+  du navigateur `fr`, `fr-FR`, choix « English » gardé depuis L0) :
+  accueil en anglais, `description` anglaise, exemple chargé (« Example
+  loaded — … », « Clear ») ; « Français » dans Ce navigateur → accueil en
+  français aussitôt, `<html lang="fr">`.
+
 ## Validation finale / preuves
 
 - [ ] `dart format .`
@@ -652,11 +702,28 @@ $ cmp maquette/apres/*.png qa/l0/fr/*.png → 12 identiques
 
 Avant le rebase (HEAD 171cb2e) : suite +3003 −1 (même échec).
 
+### Preuves L1 (2026-12-20)
+
+```
+$ dart format --set-exit-if-changed lib test tool/qa/ft130_l1_captures_test.dart → 697 files (0 changed)
+$ flutter analyze          → 218 issues found (infos seules ; 0 error, 0 warning)
+$ flutter test test/l10n   → +37 (dont 29 scènes L1 rendues en français et en anglais)
+$ flutter test             → +3070 -1 (AC-7 Kill de process_upscale_runner, instable, connu sur main)
+$ flutter build web --release → ✓ Built build/web
+$ flutter test tool/qa/ft130_l1_captures_test.dart --dart-define=LANG=fr|en → +17 ×2
+$ cmp (1f38099, LANG=fr) qa/l1/fr/*.png → 17 comparées, 0 différente
+```
+
+Rouge d'abord : au commit des tests (1f38099), 54 textes identiques en
+français et en anglais sur les scènes de L1, Q2 et la liste d'attente
+d'AC-7 en échec.
+
 ### Tableau des verdicts QA
 
 | Date | Lot | Verdict | Points bloquants | HEAD attesté |
 |------|-----|---------|------------------|--------------|
 | 2026-12-20 | L0 | **en attente de l'essai réel** : AC-1 à AC-8 verts pour le socle (49 tests FT-130) ; AC-14 vert pour le réglage ; AC-7 : 45 fichiers encore à traduire (L1 à L4) | essai réel de Matéo (macOS, web, iPhone) ; Windows non compilé avant un push autorisé | f6a52e5 |
+| 2026-12-20 | L1 | **en attente de l'essai réel** : AC-9 vert (29 scènes, six jeux), Q2 appliquée, AC-14 vert sur ces écrans ; AC-7 : 38 fichiers encore à traduire (L2 à L4) | relecture des termes proposés sur les captures ; essai réel de Matéo | 05c43ec |
 
 ## Hors scope
 
