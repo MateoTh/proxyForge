@@ -1868,6 +1868,15 @@ class ForgeState extends Equatable {
       phase != ForgePhase.running &&
       (engine is EngineReady || settings.skipUpscale);
 
+  /// FT-129 : le logo de la barre ramène à l'accueil — en Aperçu (hors
+  /// grande carte et cadrage) et à Terminé ; jamais à l'accueil ni pendant
+  /// un run.
+  bool get canGoHome => switch (phase) {
+    ForgePhase.preview => preview?.zoom == null && preview?.crop == null,
+    ForgePhase.done => true,
+    ForgePhase.idle || ForgePhase.failed || ForgePhase.running => false,
+  };
+
   ForgeState copyWith({
     ForgePhase? phase,
     DecklistInput? input,

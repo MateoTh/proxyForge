@@ -259,6 +259,11 @@ const String webOnWebNote =
 const String windowsDownloadUrl =
     'https://github.com/MateoTh/proxyForge/releases/latest/download/'
     'proxyforge-windows-setup.exe';
+
+/// FT-129 : libellé lu de la marque de la barre (lecteurs d'écran), seul
+/// texte de FT-129 ; aucune infobulle.
+const String homeButtonLabel = 'Revenir à l\'accueil';
+
 const String windowsDownloadLabel = 'Version Windows';
 const String windowsDownloadTooltip =
     'Télécharger proxyforge pour Windows — upscale ×2 à ×4';

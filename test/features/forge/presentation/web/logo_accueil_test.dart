@@ -87,6 +87,13 @@ void main() {
     failure: const NoCardRecognized(lineCount: 1),
   );
 
+  /// Des pas de temps fixes : En cours et l'Aperçu ont des animations sans
+  /// fin (`pumpAndSettle` n'aboutirait pas).
+  Future<void> settle(WidgetTester tester) async {
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+  }
+
   Future<ForgeCubit> pump(
     WidgetTester tester, {
     required ForgeState Function(ForgeState) state,
@@ -119,7 +126,7 @@ void main() {
       ),
     );
     cubit.emit(state(cubit.state));
-    await tester.pumpAndSettle();
+    await settle(tester);
     return cubit;
   }
 
@@ -171,7 +178,10 @@ void main() {
         );
         expect(tester.getSize(home()).height, greaterThanOrEqualTo(44));
 
-        final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+        final mouse = await tester.createGesture(
+          kind: PointerDeviceKind.mouse,
+          pointer: 1,
+        );
         addTearDown(mouse.removePointer);
         await mouse.addPointer(location: Offset.zero);
         await mouse.moveTo(tester.getCenter(mark()));
@@ -191,7 +201,7 @@ void main() {
         Focus.of(tester.element(mark())).requestFocus();
         await tester.pump();
         await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-        await tester.pumpAndSettle();
+        await settle(tester);
         expect(cubit.state.phase, ForgePhase.idle);
       });
 
@@ -201,7 +211,7 @@ void main() {
         Focus.of(tester.element(mark())).requestFocus();
         await tester.pump();
         await tester.sendKeyEvent(LogicalKeyboardKey.space);
-        await tester.pumpAndSettle();
+        await settle(tester);
         expect(cubit.state.phase, ForgePhase.idle);
       });
 
@@ -226,7 +236,7 @@ void main() {
         final cubit = await pump(tester, state: preview, isWeb: isWeb);
 
         await tester.tap(home());
-        await tester.pumpAndSettle();
+        await settle(tester);
         expect(cubit.state.phase, ForgePhase.idle);
         expect(cubit.state.input.text, deck);
         expect(find.byType(WebHomeView), findsOneWidget);
@@ -239,7 +249,7 @@ void main() {
         final cubit = await pump(tester, state: done, isWeb: isWeb);
 
         await tester.tap(home());
-        await tester.pumpAndSettle();
+        await settle(tester);
         expect(cubit.state.phase, ForgePhase.idle);
         expect(cubit.state.input.text, deck);
         final field = find.descendant(
@@ -302,7 +312,7 @@ void main() {
         );
 
         await tester.tap(home());
-        await tester.pumpAndSettle();
+        await settle(tester);
         expect(cubit.state.settingsOpen, isFalse);
         expect(cubit.state.phase, ForgePhase.idle);
       });

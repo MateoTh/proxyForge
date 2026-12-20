@@ -284,6 +284,9 @@ abstract final class ForgeKeys {
   static const webAppBar = Key('forge.web.appBar');
   static const webSettings = Key('forge.web.settings');
 
+  /// FT-129 : la marque de la barre, bouton « Revenir à l'accueil ».
+  static const webHome = Key('forge.web.home');
+
   /// FT-110 : lien « Version Windows » de la barre web.
   static const webWindowsDownload = Key('forge.web.windowsDownload');
   static const webDropTarget = Key('forge.web.dropTarget');

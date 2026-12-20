@@ -98,6 +98,18 @@ class _ForgePageState extends State<ForgePage> {
     });
   }
 
+  /// FT-097 : le champ decklist reprend le focus à l'arrivée sur l'accueil.
+  void _focusDecklistNextFrame() => WidgetsBinding.instance
+      .addPostFrameCallback((_) => _decklistFocus.requestFocus());
+
+  /// FT-129 : le logo de la barre ; depuis Terminé, le focus va au champ
+  /// decklist, comme « Modifier la decklist ».
+  void _goHome(ForgeCubit cubit, ForgeState state) {
+    final fromDone = state.phase == ForgePhase.done;
+    cubit.goHome();
+    if (fromDone) _focusDecklistNextFrame();
+  }
+
   /// FT-089 : bloc des étapes de l'accueil web, cible de « Comment ça
   /// marche ».
   /// FT-089 : Réglages de la barre web, désactivés pendant un run et sous la
@@ -344,6 +356,13 @@ class _ForgePageState extends State<ForgePage> {
                           padLeft: _barPadLeft(context),
                           padRight: _barPadRight(context),
                           onSettings: _webSettings(state, cubit),
+                          // FT-129 : hors de l'accueil, la marque ramène à
+                          // l'accueil (désactivée en cours, grande carte,
+                          // cadrage).
+                          homeButton: !_webHome(state),
+                          onHome: state.canGoHome
+                              ? () => _goHome(cubit, state)
+                              : null,
                           onWindowsDownload: widget.isWeb
                               ? widget.onWindowsDownload
                               : null,
@@ -444,11 +463,7 @@ class _ForgePageState extends State<ForgePage> {
                                                     cubit.newDecklist,
                                                 onEditDecklist: () {
                                                   cubit.editDecklist();
-                                                  WidgetsBinding.instance
-                                                      .addPostFrameCallback(
-                                                        (_) => _decklistFocus
-                                                            .requestFocus(),
-                                                      );
+                                                  _focusDecklistNextFrame();
                                                 },
                                               ),
                                             ),
