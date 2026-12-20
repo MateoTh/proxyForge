@@ -126,7 +126,48 @@ bool languageNeutral(String s, {Set<String> also = const {}}) {
   if (!RegExp(r'\p{L}', unicode: true).hasMatch(s)) return true;
   if (_neutral.contains(s)) return true;
   // Lignes et blocs de decklist des exemples, noms de cartes des planches.
-  return s.split('\n').every((l) => _cards.contains(l.trim()));
+  if (s.split('\n').every((l) => _cards.contains(l.trim()))) return true;
+  // Une fois retirés noms propres, codes, fichiers et chiffres, il ne
+  // reste aucune lettre.
+  return !RegExp(r'\p{L}', unicode: true).hasMatch(_stripNeutral(s));
+}
+
+/// Noms propres des scènes (cartes, jetons, artistes, designs) et mots
+/// identiques dans les deux langues (glossaire : « upscale », « decklist »).
+const List<String> _names = [
+  "Nadier’s Nightblade",
+  "Nadier's Nightblade",
+  'Kambal, Profiteering Mayor',
+  'Lightning Bolt',
+  'Valki, God of Lies',
+  'Jeweled Lotus',
+  'Arcane Signet',
+  'Treasure',
+  'Soldier',
+  'Randy Vargas',
+  'Douglas Shuler',
+  'Bolt alter',
+  'Bolt foil-look',
+  'proxyforge',
+  'Upscale',
+  'Zoom',
+  'Decklist',
+  'images',
+  'Promo',
+  'Dismiss', // texte de Flutter lui-même (A1)
+];
+
+final RegExp _code = RegExp(
+  r'\b[A-Z0-9]{2,5}[ -][0-9]+[a-z]?\b|\b[a-z][\w-]*\.(pdf|txt|zip|png|ydk)\b|'
+  r'\bdeck-test\b|\b(EN|FR|PLST|BLC|ppi|px|mm|p\.)\b|×\d',
+);
+
+String _stripNeutral(String s) {
+  var t = s;
+  for (final n in _names) {
+    t = t.replaceAll(n, '');
+  }
+  return t.replaceAll(_code, '');
 }
 
 /// Lignes des decklists d'exemple et noms de cartes des planches d'exemple,
