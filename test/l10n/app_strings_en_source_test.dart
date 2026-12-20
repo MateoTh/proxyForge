@@ -8,11 +8,19 @@ import 'copy_scan.dart';
 /// (La complétude, elle, est vérifiée par le compilateur : `AppStringsEn`
 /// implémente l'interface abstraite `AppStrings`.)
 void main() {
-  test('FT-130 AC-6 app_strings_en.dart has no French text', () {
-    final source = File('lib/l10n/app_strings_en.dart').readAsStringSync();
-    final french = frenchLiterals(source)
-        .where((s) => !englishAllowed.any(s.contains))
-        .toList();
+  test('FT-130 AC-6 the English sources have no French text', () {
+    final sources = [
+      File('lib/l10n/app_strings_en.dart'),
+      ...Directory('lib/l10n/en').listSync().whereType<File>(),
+    ];
+    final french = {
+      for (final f in sources)
+        if (frenchLiterals(f.readAsStringSync())
+                .where((s) => !englishAllowed.any(s.contains))
+                .toList()
+            case final found when found.isNotEmpty)
+          f.path: found,
+    };
     expect(french, isEmpty);
   });
 

@@ -2,6 +2,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:proxyforge/features/forge/presentation/widgets/settings_panel.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:proxyforge/features/forge/domain/models/cache_stats.dart';
 import 'package:proxyforge/features/forge/domain/models/display_language.dart';
@@ -128,7 +129,15 @@ void main() {
         );
         await _openGeneralTab(tester);
 
-        expect(find.text('Settings'), findsOneWidget);
+        // Le titre du panneau ; sur le web, la barre dit aussi « Settings »
+        // depuis L1.
+        expect(
+          find.descendant(
+            of: find.byType(SettingsPanel),
+            matching: find.text('Settings'),
+          ),
+          findsOneWidget,
+        );
         expect(
           find.descendant(
             of: find.byKey(ForgeKeys.displayLanguageRow),

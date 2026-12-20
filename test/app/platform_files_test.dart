@@ -128,8 +128,10 @@ void main() {
         text,
         matches(
           RegExp(
-            r'<meta name="description"\s+content="Proxies Magic imprimables '
-            r'depuis une decklist">',
+            // FT-130 Q2 : en anglais (aperçu d'un lien collé, lu avant
+            // que l'app démarre).
+            r'<meta name="description"\s+content="Printable proxies from a '
+            r'decklist — Magic, Pokémon, Lorcana, Yu-Gi-Oh!, Riftbound">',
           ),
         ),
       );

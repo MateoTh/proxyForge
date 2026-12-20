@@ -35,6 +35,17 @@ final RegExp _frenchVocabulary = RegExp(
 /// Noms propres et noms de langue écrits dans leur langue : permis partout.
 const List<String> englishAllowed = ['Français', 'Pokémon', 'Mateo', 'Matéo'];
 
+/// [s] a l'air français (accent, « », mot-outil ou mot de l'interface).
+bool looksFrench(String s) =>
+    _accent.hasMatch(s) ||
+    _frenchWord.hasMatch(s) ||
+    _frenchVocabulary.hasMatch(s);
+
+/// [s] a l'air français une fois retirés les noms permis partout
+/// ([englishAllowed]) : pour un texte affiché, pas pour une source.
+bool showsFrench(String s) =>
+    looksFrench(englishAllowed.fold(s, (t, w) => t.replaceAll(w, '')));
+
 /// Les chaînes françaises de [source], dans l'ordre.
 List<String> frenchLiterals(String source) {
   final out = <String>[];
@@ -42,11 +53,7 @@ List<String> frenchLiterals(String source) {
     final code = _stripComment(line);
     for (final m in _literal.allMatches(code)) {
       final s = m.group(1) ?? m.group(2) ?? '';
-      if (_accent.hasMatch(s) ||
-          _frenchWord.hasMatch(s) ||
-          _frenchVocabulary.hasMatch(s)) {
-        out.add(s);
-      }
+      if (looksFrench(s)) out.add(s);
     }
   }
   return out;
