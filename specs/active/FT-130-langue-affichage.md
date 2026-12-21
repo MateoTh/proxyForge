@@ -1021,6 +1021,7 @@ sans erreur ; navigateur laissé en français, champ vidé.
 | 2026-12-21 | L3 | **en attente de l'essai réel** : AC-11 vert (119 scènes : Réglages desktop, web, téléphone et web étroit à 390 et 360 avec leurs feuilles, bandeau de mise à jour, impression thermique), planches couleur et de calibrage dans la langue de l'app (Q1), AC-14 vert sur ces écrans ; AC-7 : 23 fichiers encore à traduire (L4) | relecture des termes proposés sur les captures ; planche de proxies (« Verso », gabarit Silhouette) à trancher ; essai réel de Matéo | 2672758 |
 | 2026-12-21 | Pivot Q1 | **en attente de l'essai réel** : la planche de proxies suit la langue de l'app (« Back », « Silhouette template … · sheet n »), français inchangé ; suite verte hors AC-7 Kill, instable aussi sur main | essai réel de Matéo (un PDF de proxies en anglais) | ded6015 |
 | 2026-12-21 | L4 | **en attente de l'essai réel** : AC-12 vert (43 scènes : erreurs bloquantes, decklist illisible, avertissements de Terminé, moteur absent, desktop, web, téléphone et web étroit à 390 et 360), AC-7 vert (liste d'attente vide), AC-13 et AC-15 verts ; branche rebasée sur main 8ae1868 | relecture des termes proposés sur les captures ; essai réel de Matéo (macOS, web, iPhone) ; Windows après un push autorisé | e604c31 |
+| 2026-12-21 | Essai réel macOS | **macOS : bon d'après Matéo** (« ça parait bien ») : app release de la branche (9570f0d, moteur embarqué) lancée avec le système en anglais | essais web et iPhone (AC-18) ; Windows après un push autorisé ; relecture des termes | 9570f0d |
 
 ## Hors scope
 
