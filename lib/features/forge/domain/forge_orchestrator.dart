@@ -415,12 +415,13 @@ class _Run {
     Map<(CardKey, FaceSide), String> images,
   ) async {
     _emit(const PdfStarted());
-    final plan = PrintPlanner(format: game.format).plan(
-      entries: entries,
-      resolved: resolved,
-      images: images,
-      settings: request.settings.print,
-    );
+    final plan = PrintPlanner(format: game.format, texts: request.sheetTexts)
+        .plan(
+          entries: entries,
+          resolved: resolved,
+          images: images,
+          settings: request.settings.print,
+        );
     // FT-054 : un fichier par section du plan — le recto-verso et le recto
     // s'impriment en deux travaux, donc en deux fichiers.
     final documents = plan.documents;

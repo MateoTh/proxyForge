@@ -509,6 +509,7 @@ class ForgeCubit extends Cubit<ForgeState> {
       baseName: state.input.baseName,
       engine: state.engine,
       game: _game,
+      sheetTexts: strings.sheetTexts,
     );
     // FT-097 : la phrase « N artworks changés » de Terminé.
     final changed = state.preview?.modifiedCount ?? 0;
