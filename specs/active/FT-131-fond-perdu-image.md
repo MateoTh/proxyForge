@@ -12,7 +12,7 @@ updated: 2026-12-21
 started: 2026-12-21
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P6
 ---
 
 # FT-131 : Fond perdu — prolonger l'image de la carte
@@ -127,40 +127,40 @@ pas touchée ici.
 
 ## Critères d'acceptation
 
-- [ ] AC-1 : Miroir — `extendForBleed(pixels, b)` rend une image RGBA opaque
+- [x] AC-1 : Miroir — `extendForBleed(pixels, b)` rend une image RGBA opaque
   de (W + 2b) × (H + 2b). Son centre est l'image (coins remplis, AC-2) ; un
   pixel à d px hors d'un bord (1 ≤ d ≤ b) vaut le pixel à d − 1 px en dedans,
   par axe (les coins du fond perdu sont donc le reflet des deux axes) ;
   b = 0 rend la même taille.
-- [ ] AC-2 : Coins — tout pixel non opaque (alpha < 255) prend, en couleur
+- [x] AC-2 : Coins — tout pixel non opaque (alpha < 255) prend, en couleur
   pleine, la moyenne des pixels opaques de son quart, prise le long des deux
   bords juste après l'arrondi (de 7 % à 14 % de la largeur depuis le coin, sur
   1,2 % de profondeur). Aucun pixel transparent, aucun liseré mêlé ; les
   pixels opaques sont identiques à la source. Quart sans pixel opaque → noir.
-- [ ] AC-3 : PDF (`writePdfDocument`, desktop, mobile, web) — chaque image est
+- [x] AC-3 : PDF (`writePdfDocument`, desktop, mobile, web) — chaque image est
   posée sur la **tuile** ; plus aucun aplat (`rg … f`) sous les cartes ; une
   image PDF par triplet (fichier, fraction de fond perdu, correction) ; à 0 mm
   la tuile est la carte, comme aujourd'hui.
-- [ ] AC-4 : Échelle — `PrintSlot.bleed` = (fond perdu mm) / (largeur de la
+- [x] AC-4 : Échelle — `PrintSlot.bleed` = (fond perdu mm) / (largeur de la
   carte mm), tiré de la géométrie de l'emplacement ; l'aplatissement en déduit
   b = `round(largeur px × fraction)`.
-- [ ] AC-5 : Recto-verso — un emplacement `upsideDown` (FT-056) pose l'image
+- [x] AC-5 : Recto-verso — un emplacement `upsideDown` (FT-056) pose l'image
   prolongée tournée de 180° dans sa tuile (PDF et vignettes).
-- [ ] AC-6 : Correction de couleur (FT-060) appliquée à toute l'image
+- [x] AC-6 : Correction de couleur (FT-060) appliquée à toute l'image
   prolongée, fond perdu compris.
-- [ ] AC-7 : Périmètre — cartes des cinq jeux, faces arrière, dos (dont le dos
+- [x] AC-7 : Périmètre — cartes des cinq jeux, faces arrière, dos (dont le dos
   par défaut), jetons, designs personnalisés, planche couleur et calibrage
   passent par le même emplacement sans couleur ; les trois dispositions
   donnent la bonne fraction.
-- [ ] AC-8 : `BorderColor`, `ResolvedCard.borderColor` / `withBorderColor`,
+- [x] AC-8 : `BorderColor`, `ResolvedCard.borderColor` / `withBorderColor`,
   `RenderSample.borderColor`, `PrintSlot.bleedColor`, `EdgeColorSampler`,
   `ImageEdgeSampler`, `Game.edgeSampler`, `yugiohWebBorders` et
   `ScryfallCardMapper.borderColorOf` sont supprimés ; plus aucune lecture du
   bord des images au téléchargement. Le texte Scryfall `border_color` reste.
-- [ ] AC-9 : Temps — planche pleine mesurée avant / après, desktop (×2) et web
+- [x] AC-9 : Temps — planche pleine mesurée avant / après, desktop (×2) et web
   (build release dans Chrome) ; chiffres consignés ici ; hausse visée ≤ 25 %
   (au-delà : signalé à Matéo, pas bloquant sans son avis).
-- [ ] AC-10 : Aperçus — vignettes de pages mobile (`renderPageBytes`) et web
+- [x] AC-10 : Aperçus — vignettes de pages mobile (`renderPageBytes`) et web
   (`WebPageRenderer`), feuilles de l'écran Terminé (`done_view.dart`) : l'image
   prolongée couvre la tuile, plus de couleur de bordure.
 - [ ] AC-11 : Planche des huit cartes d'essai à 3 mm, avant (main) et après
@@ -378,17 +378,61 @@ mesure finale (AC-9) se fera sur le code livré, build release pour le web.
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
-- [ ] Design canonique figé ou `N/A`
-- [ ] QA exécutée
+- [x] `dart format .` — « Formatted 770 files (0 changed) »
+- [x] `flutter analyze` — 0 erreur, 0 avertissement ; 224 infos, autant que
+  sur `main` (d196367), toutes antérieures (`material.dart` déprécié, etc.)
+- [x] `flutter test` — « 02:47 +3369: All tests passed! » (2106521)
+- [x] Design canonique figé ou `N/A` — `N/A`
+- [ ] QA exécutée — preuves ci-dessous ; reste le GO visuel de Matéo (AC-11)
+
+### Mesures finales (AC-9, 2026-12-21)
+
+Planche pleine A4 à 3 mm, 8 cartes d'essai. Les lancements séparés étant
+bruités sur ce Mac (de 1 056 à 1 224 ms pour un même code), l'ancien
+aplatissement (main d196367, recopié dans le banc) et le nouveau tournent en
+alternance dans le même processus ; médiane de 5 passages.
+
+| Cible | Images | Avant (main) | Après (2106521) | Écart |
+|-------|--------|--------------|-----------------|-------|
+| Desktop, VM, un fil, 8 aplatissements | PNG ×2 (≈ 1 490 × 2 080) | 5 524 ms | 4 860 ms | −12 % |
+| Desktop, `NativePdfWriter` 4 en vol (lancements séparés) | PNG ×2 | 1 020 ms | 1 056 à 1 224 ms | +3,5 à +20 % (bruit) |
+| Web, JS `-O2` dans Chrome, même page, 8 aplatissements | PNG Scryfall (≈ 745 × 1 040) | 3 507 ms | 3 615 ms | +3,1 % |
+| Desktop, JPEG ×2, `NativePdfWriter` 4 en vol | JPEG ×2 | 47 ms | 1 205 à 2 794 ms | passage direct perdu |
+
+- PNG (cas courant : Scryfall, sorties d'upscale) : dans la cible (≤ 25 %).
+- **JPEG : hors cible, par construction** — un JPEG passait tel quel dans le
+  PDF ; il faut désormais le décoder pour y ajouter le fond perdu, puis le
+  réencoder (≈ 0,6 s par image ×2 sur un fil). Concerne les sources JPEG
+  sans upscale (Yu-Gi-Oh! YGOPRODeck, designs et dos en JPEG). À 0 mm, le
+  passage direct reste. Signalé à Matéo.
+- Le premier code livré était à +27 % desktop / +40 % web : l'encodeur JPEG
+  de `package:image` est 60 % plus lent sur 4 canaux ; corrigé (2106521)
+  en sortant du RVB.
+- Bancs : `tool/qa/ft131_fond_perdu_bench_test.dart` (desktop),
+  `tool/qa/ft131_web_bench.dart` (web) ; l'A/B a utilisé une copie de
+  l'ancien `flattenBytes`, hors dépôt.
+
+### Planche des huit cartes (AC-11)
+
+`refs/fond-perdu/pdf-avant-3mm.jpg` (PDF de main) et `pdf-apres-3mm.jpg`
+(PDF de la branche), rendus par Aperçu (`qlmanage`) à 300 dpi ; gros plans
+`pdf-*-jonction.jpg` et `pdf-*-haut.jpg`. Dans le fond perdu, aux coins des
+tuiles, le reflet du coin rempli dessine une petite étoile d'un ton proche :
+elle tombe dans la coupe.
+
+### Points relevés en QA
+
+- `process_upscale_runner_test.dart` « AC-7 - Kill » est instable : 1 succès
+  sur 5 sur `main`, 1 sur 3 sur la branche, vert dans la dernière suite
+  complète. Code non touché par FT-131 ; antérieur.
+- Écran Terminé (AC-10) : vérifié par test de widget (image prolongée sur la
+  tuile, plus de boîte colorée), pas dans l'app lancée.
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-12-21 | en attente | AC-11 : GO visuel de Matéo sur la planche ; JPEG hors cible de temps (à accepter ou non) | 2106521 |
 
 ## Hors scope
 
