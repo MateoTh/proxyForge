@@ -163,7 +163,7 @@ pas touchée ici.
 - [x] AC-10 : Aperçus — vignettes de pages mobile (`renderPageBytes`) et web
   (`WebPageRenderer`), feuilles de l'écran Terminé (`done_view.dart`) : l'image
   prolongée couvre la tuile, plus de couleur de bordure.
-- [ ] AC-11 : Planche des huit cartes d'essai à 3 mm, avant (main) et après
+- [x] AC-11 : Planche des huit cartes d'essai à 3 mm, avant (main) et après
   (cette branche, vrai code), montrée à Matéo ; GO visuel de sa part.
 
 ## Cible de convergence
@@ -383,7 +383,7 @@ mesure finale (AC-9) se fera sur le code livré, build release pour le web.
   sur `main` (d196367), toutes antérieures (`material.dart` déprécié, etc.)
 - [x] `flutter test` — « 02:47 +3369: All tests passed! » (2106521)
 - [x] Design canonique figé ou `N/A` — `N/A`
-- [ ] QA exécutée — preuves ci-dessous ; reste le GO visuel de Matéo (AC-11)
+- [x] QA exécutée — preuves ci-dessous ; GO de Matéo le 2026-12-21
 
 ### Mesures finales (AC-9, 2026-12-21)
 
@@ -433,6 +433,7 @@ elle tombe dans la coupe.
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
 | 2026-12-21 | en attente | AC-11 : GO visuel de Matéo sur la planche ; JPEG hors cible de temps (à accepter ou non) | 2106521 |
+| 2026-12-21 | **GO** | Aucun. Matéo : « la planche est super » (planche avant / après), puis « Oui, GO » après essai de l'app macOS release de la branche ; chiffres JPEG présentés avant le GO, sans objection | 9dc1b38 |
 
 ## Hors scope
 
