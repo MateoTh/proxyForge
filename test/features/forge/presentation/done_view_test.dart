@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:proxyforge/features/forge/domain/models/border_color.dart';
 import 'package:proxyforge/features/forge/domain/models/decklist_parse_result.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/pdf_document.dart';
@@ -18,6 +17,7 @@ import 'package:proxyforge/features/forge/presentation/forge_keys.dart';
 import 'package:proxyforge/features/forge/presentation/forge_page.dart';
 import 'package:proxyforge/features/forge/presentation/formats.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_theme.dart';
+import 'package:proxyforge/features/forge/presentation/widgets/bleed_image.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/done_view.dart';
 
 import '../../../support/forge_fakes.dart';
@@ -37,8 +37,8 @@ const _a4 = PrintSettings(paper: PaperSize.a4, bleed: Bleed.none);
 
 /// Un plan A4 de [cards] cartes sur des pages de 9, recto seul, ou recto
 /// puis verso par feuille ([duplex]).
-PrintPlan _plan(int cards, {bool duplex = false}) {
-  final grid = PrintPlanner.grid(_a4.paper, _a4.bleed);
+PrintPlan _plan(int cards, {bool duplex = false, Bleed bleed = Bleed.none}) {
+  final grid = PrintPlanner.grid(_a4.paper, bleed);
   final sheets = (cards / grid.perPage).ceil();
   PrintPage page(int sheet, PageSide side) => PrintPage(
     side: side,
@@ -56,7 +56,6 @@ PrintPlan _plan(int cards, {bool duplex = false}) {
               imagePath: i < cards
                   ? '/cache/${side == PageSide.back ? 'back' : i}.png'
                   : null,
-              bleedColor: BorderColor.black,
             );
           }(),
     ],
@@ -310,6 +309,42 @@ void main() {
       // FT-107 : barre de 64, marges du cadre web (16 / 20 / 28).
       expect(first.left, 20);
     });
+
+    testWidgets(
+      'FT-131 AC-10 - À 3 mm, l’image prolongée couvre toute la tuile',
+      (tester) async {
+        final plan = _plan(9, bleed: Bleed.mm3);
+        await _pump(
+          tester,
+          _t1.copyWith(
+            outcome: ForgeOutcome(pdfs: [_pdf('deck-test.pdf', plan)]),
+          ),
+        );
+
+        final slots = find.byKey(ForgeKeys.doneSlotImage);
+        expect(slots, findsNWidgets(9));
+        final sheet = tester.getRect(find.byKey(ForgeKeys.doneSheet(0)));
+        final k = sheet.width / plan.grid.pageWidth;
+        final tile = plan.grid.tile(0, 0);
+        final first = tester.getRect(slots.first);
+        expect(first.width, closeTo(tile.width * k, 1));
+        expect(first.height, closeTo(tile.height * k, 1));
+        expect(first.left - sheet.left, closeTo(tile.x * k, 1));
+        for (final image in tester.widgetList<Image>(slots)) {
+          final provider = image.image;
+          expect(provider, isA<BleedImage>());
+          expect((provider as BleedImage).bleed, closeTo(3 / 63, 1e-9));
+        }
+        // Plus de boîte à la couleur de bordure sous l'image.
+        expect(
+          find.descendant(
+            of: find.byKey(ForgeKeys.doneSheet(0)),
+            matching: find.byType(ColoredBox),
+          ),
+          findsNothing,
+        );
+      },
+    );
 
     testWidgets('AC-4 - Un clic sur une planche ouvre son PDF', (tester) async {
       final cubit = await _pump(
