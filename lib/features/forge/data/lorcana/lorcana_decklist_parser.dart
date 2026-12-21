@@ -1,5 +1,4 @@
-import 'dart:convert';
-
+import '../../domain/decklist_lines.dart';
 import '../../domain/decklist_parser.dart';
 import '../../domain/game/deck_parser.dart';
 import '../../domain/models/deck_entry.dart';
@@ -33,7 +32,7 @@ class LorcanaDecklistParser implements DeckParser {
   DecklistParseResult parse(String text) {
     final entries = <DeckEntry>[];
     final unrecognized = <UnrecognizedLine>[];
-    final lines = const LineSplitter().convert(text);
+    final lines = decklistLines(text);
     for (var i = 0; i < lines.length; i++) {
       final line = lines[i].trim();
       if (line.isEmpty || line.startsWith('#') || line.startsWith('//')) {

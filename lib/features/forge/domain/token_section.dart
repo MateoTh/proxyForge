@@ -1,4 +1,5 @@
 import 'decklist_export.dart';
+import 'decklist_lines.dart';
 import 'decklist_parser.dart';
 
 /// Une ligne de la section des jetons, au format de l'export (FT-019) :
@@ -13,13 +14,7 @@ String tokenLine(int qty, String name, String set, String number) =>
 /// conservé octet pour octet, fins de ligne comprises. `[]` laisse l'en-tête
 /// seul : section vide, donc aucun jeton (FT-021).
 String writeTokenSection(String text, List<String> lines) {
-  final rows = <(String, String)>[];
-  for (final m in RegExp(r'([^\r\n]*)(\r\n|\r|\n|$)').allMatches(text)) {
-    final line = m.group(1)!;
-    final ending = m.group(2)!;
-    if (line.isEmpty && ending.isEmpty) break;
-    rows.add((line, ending));
-  }
+  final rows = decklistRows(text);
   final eol = rows
       .map((r) => r.$2)
       .firstWhere((e) => e.isNotEmpty, orElse: () => '\n');
