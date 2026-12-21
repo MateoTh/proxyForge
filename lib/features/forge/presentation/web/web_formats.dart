@@ -1,5 +1,4 @@
 import '../../domain/models/deck_entry.dart';
-import '../formats.dart' show formatBytes;
 import '../game_copy.dart';
 import '../showcase_card.dart';
 
@@ -134,27 +133,7 @@ Uri? webEntryImageUrl(DeckEntry entry) {
 
 // FT-106 : forge, résultat et réglages web (W5 à W7).
 
-/// W7 : l'onglet Installation sur le web.
-const String webBrowserTabLabel = 'Ce navigateur';
-const String webImagesTitle = 'Images';
-const String webImagesKept = 'Gardées le temps de la visite';
-
-/// « 19 images · 14 Mo ».
-String webCacheLine(int images, int bytes) =>
-    '$images images · ${formatBytes(bytes)}';
-
-const String webSettingsKeptTitle = 'Réglages';
 final String webSettingsKept = webSettingsKeptFor(GameCopy.magic);
-
-/// FT-114 : [webSettingsKept] pour la source du jeu [copy].
-String webSettingsKeptFor(GameCopy copy) =>
-    'Vos réglages et vos designs perso sont gardés dans ce navigateur. Rien '
-    'n’est envoyé ailleurs : ${copy.onlySource}';
-const String webOnWebTitle = 'Sur le web';
-const String webOnWebNote =
-    'Pas d’upscale ni de dossier de sortie : les cartes sont imprimées en '
-    '745 × 1040 et le PDF se télécharge. L’upscale ×2 à ×4 se fait sur '
-    'proxyforge Desktop.';
 
 // --- FT-110 : lien de la version Windows ----------------------------------
 

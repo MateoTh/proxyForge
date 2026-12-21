@@ -20,7 +20,9 @@ void main() {
         final en = await renderTexts(tester, scene, DisplayLanguage.en);
         expect(tester.takeException(), isNull, reason: 'no overflow in en');
         final same = en.intersection(fr).where((s) => !languageNeutral(s));
-        final french = en.where((s) => !languageNeutral(s) && showsFrench(s));
+        final french = en.where(
+          (s) => !languageNeutral(s) && frenchLeft(s, showsFrench),
+        );
         if (const bool.fromEnvironment('DUMP')) {
           for (final t in {...same, ...french}) {
             // ignore: avoid_print

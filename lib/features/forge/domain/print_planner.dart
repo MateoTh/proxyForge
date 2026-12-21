@@ -7,7 +7,9 @@ import 'models/deck_entry.dart';
 import 'models/print_plan.dart';
 import 'models/print_settings.dart';
 import 'models/resolved_card.dart';
+import 'sheet_texts.dart';
 import 'silhouette_layout.dart';
+import '../../../l10n/fr/sheet_texts_fr.dart';
 
 /// Mise en page d'impression, pure (FT-010) : papier + fond perdu → grille
 /// centrée (orientation qui place le plus de cartes, portrait à égalité) ;
@@ -15,7 +17,10 @@ import 'silhouette_layout.dart';
 /// pages verso en miroir en recto-verso, traits de coupe dans les marges.
 /// Tout est en mm, origine en haut à gauche, y vers le bas.
 class PrintPlanner {
-  const PrintPlanner({this.format = CardFormat.magic});
+  const PrintPlanner({
+    this.format = CardFormat.magic,
+    this.texts = const SheetTextsFr(),
+  });
 
   /// Taille des cartes du jeu (EN-006) ; Magic : 63 × 88 mm.
   final CardFormat format;
@@ -23,8 +28,9 @@ class PrintPlanner {
   /// Marge minimale de chaque côté : ce qui ne tient pas réduit la grille.
   static const double minMargin = 4;
 
-  /// Libellé des pages verso.
-  static const String backLabel = 'Verso';
+  /// Textes imprimés (FT-130, Q1) : français par défaut, ou la langue de
+  /// l'app pour les planches couleur et de calibrage.
+  final SheetTexts texts;
 
   /// Nom du fichier de la planche de calibrage (FT-057), écrasé à chaque
   /// génération : c'est un consommable d'atelier.
@@ -342,7 +348,7 @@ class PrintPlanner {
       return PrintPlan(
         grid: g,
         pages: _colored(
-          silhouette ? _silhouette(g, pages, 'feuille') : pages,
+          silhouette ? _silhouette(g, pages, null) : pages,
           color,
         ),
         cardCount: copies.length,
@@ -351,10 +357,7 @@ class PrintPlanner {
     final (pages, duplexPageCount) = _duplex(g, copies, markings, settings);
     return PrintPlan(
       grid: g,
-      pages: _colored(
-        silhouette ? _silhouette(g, pages, 'feuille') : pages,
-        color,
-      ),
+      pages: _colored(silhouette ? _silhouette(g, pages, null) : pages, color),
       cardCount: copies.length,
       duplexPageCount: duplexPageCount,
     );
@@ -387,30 +390,24 @@ class PrintPlanner {
   /// FT-081 : chaque recto reçoit, par (demi-)feuille, les repères
   /// Silhouette et le nom du gabarit ; [what] suit le nom (`feuille <n>` sur
   /// un tirage, `calibrage` sur la planche). Les versos ne portent rien.
-  static List<PrintPage> _silhouette(
-    PageGrid g,
-    List<PrintPage> pages,
-    String what,
-  ) {
+  List<PrintPage> _silhouette(PageGrid g, List<PrintPage> pages, String? what) {
     var sheet = 0;
     return [
       for (final page in pages)
         if (page.side == PageSide.back)
           page
         else
-          _withSilhouette(
-            g,
-            page,
-            what == 'feuille' ? 'feuille ${++sheet}' : what,
-          ),
+          _withSilhouette(g, page, what ?? texts.silhouetteSheet(++sheet)),
     ];
   }
 
-  static PrintPage _withSilhouette(PageGrid g, PrintPage page, String what) {
+  PrintPage _withSilhouette(PageGrid g, PrintPage page, String what) {
     final split = g.split == SheetSplit.horizontal;
     final h = split ? g.pageHeight / 2 : g.pageHeight;
     final template = SilhouetteLayout.templateName(g.paper);
-    final halves = split ? [(0.0, ' haut'), (h, ' bas')] : [(0.0, '')];
+    final halves = split
+        ? [(0.0, texts.halfTop), (h, texts.halfBottom)]
+        : [(0.0, '')];
     return PrintPage(
       side: page.side,
       slots: page.slots,
@@ -421,7 +418,7 @@ class PrintPlanner {
       texts: [
         for (final (dy, suffix) in halves)
           _centered(
-            'Gabarit Silhouette $template · $what$suffix',
+            texts.silhouetteTemplate(template, what, suffix),
             g.pageWidth / 2,
             dy + h - 7,
           ),
@@ -490,11 +487,11 @@ class PrintPlanner {
     final h = paper.widthMm < paper.heightMm ? paper.heightMm : paper.widthMm;
     final custom = settings.colorPreset == ColorPreset.custom;
     final columns = <(String, ColorCorrection)>[
-      ('Neutre', ColorCorrection.neutral),
-      ('Lumineux', ColorPreset.bright.fixed!),
+      (this.texts.columnNeutral, ColorCorrection.neutral),
+      (this.texts.columnBright, ColorPreset.bright.fixed!),
       custom
-          ? ('Actuel', settings.colorCorrection)
-          : ('Vif', ColorPreset.vivid.fixed!),
+          ? (this.texts.columnCurrent, settings.colorCorrection)
+          : (this.texts.columnVivid, ColorPreset.vivid.fixed!),
     ];
     final n = columns.length;
     final m = rows.length;
@@ -509,7 +506,7 @@ class PrintPlanner {
         x: x0,
         y: y0 - 6,
         size: 9,
-        text: 'proxyforge — Planche couleur · $title',
+        text: this.texts.colorSheetHeader(title),
       ),
     ];
     for (var c = 0; c < n; c++) {
@@ -519,7 +516,7 @@ class PrintPlanner {
           x: x0 + c * (format.widthMm + _sheetGapX),
           y: y0 - 1.5,
           size: 8,
-          text: '$name  ${color.summary}',
+          text: this.texts.columnHeader(name, color),
         ),
       );
     }
@@ -531,7 +528,7 @@ class PrintPlanner {
           x: x0 - 1.5,
           y: y + format.heightMm / 2,
           size: 7,
-          text: row.label,
+          text: this.texts.rowLabel(row.label),
           anchorEnd: true,
         ),
       );
@@ -541,7 +538,7 @@ class PrintPlanner {
             x: x0 + 4,
             y: y + format.heightMm / 2,
             size: 8,
-            text: '${row.label} : upscale $reason',
+            text: this.texts.missingRow(row.label, reason),
           ),
         );
       }
@@ -579,10 +576,7 @@ class PrintPlanner {
         x: x0,
         y: y0 + blockH + 5,
         size: 7,
-        text:
-            '${paper.label} · imprimer à 100 %, sans mise à l’échelle · '
-            'upscale $model · plastifiez avant de comparer : la '
-            'plastification assombrit les tons moyens.',
+        text: this.texts.smallFooter(paper.label, model),
       ),
     );
     return PrintPlan(
@@ -627,17 +621,14 @@ class PrintPlanner {
   }
 
   /// `Sans upscale`, `×2`, `×2 · illustration 30 %` (FT-063)…
-  static String _upscaleName(ColorSheetRow row) => row.label == 'Sans'
-      ? 'Sans upscale'
+  String _upscaleName(ColorSheetRow row) => row.label == 'Sans'
+      ? texts.noUpscaleName
       : row.illustration < 100
-      ? '${row.label} · illustration ${row.illustration} %'
+      ? texts.illustrationName(row.label, row.illustration)
       : row.label;
 
   /// `Tons +15 · Vibrance +40 %`.
-  static String _values(ColorCorrection c) {
-    String signed(int v) => v == 0 ? '0' : '+$v';
-    return 'Tons ${signed(c.midtones)} · Vibrance ${signed(c.vibrance)} %';
-  }
+  String _values(ColorCorrection c) => texts.cardValues(c);
 
   /// Planche couleur des grands papiers (FT-066, A3 / Tabloid) : **une**
   /// page portrait, la carte d'exemple 16 fois en taille réelle, à l'upscale
@@ -663,8 +654,8 @@ class PrintPlanner {
     );
     final upscale = _upscaleName(best);
     final footerUpscale = best.imagePath == null || best.label == 'Sans'
-        ? 'sans upscale'
-        : 'upscale ${best.label} $model';
+        ? this.texts.footerNoUpscale
+        : this.texts.footerUpscale(best.label, model);
     final blockW = n * format.widthMm + (n - 1) * _sheetGapX;
     final blockH = m * format.heightMm + (m - 1) * _largeSheetGapY;
     // De la hauteur de l'en-tête (au-dessus de la grille) au pied (dessous).
@@ -675,14 +666,7 @@ class PrintPlanner {
     final gridBottom = y0 + blockH;
     final slots = <PrintSlot>[];
     final texts = <PageText>[
-      PageText(
-        x: x0,
-        y: y0 - 9,
-        size: 9,
-        text:
-            'proxyforge — Planche couleur · $title · lignes : tons moyens · '
-            'colonnes : vibrance',
-      ),
+      PageText(x: x0, y: y0 - 9, size: 9, text: this.texts.largeHeader(title)),
     ];
     for (var c = 0; c < n; c++) {
       texts.add(
@@ -690,7 +674,7 @@ class PrintPlanner {
           x: x0 + c * (format.widthMm + _sheetGapX),
           y: y0 - 2.5,
           size: 8,
-          text: 'Vibrance ${c == 0 ? '0' : '+${20 * c}'} %',
+          text: this.texts.vibranceColumn(20 * c),
         ),
       );
     }
@@ -730,23 +714,19 @@ class PrintPlanner {
       }
     }
     texts.add(
-      PageText(
-        x: x0,
-        y: gridBottom + 8,
-        size: 6,
-        text: 'Gris (% d’encre) · CMJN purs · RVB',
-      ),
+      PageText(x: x0, y: gridBottom + 8, size: 6, text: this.texts.stripTitle),
     );
+    final letters = this.texts.swatchLetters;
     final patches = <(String, SwatchSpace, List<double>)>[
       for (var i = 0; i <= 10; i++)
         ('${10 * i}', SwatchSpace.gray, [1 - i / 10]),
-      ('C', SwatchSpace.cmyk, [1, 0, 0, 0]),
-      ('M', SwatchSpace.cmyk, [0, 1, 0, 0]),
-      ('J', SwatchSpace.cmyk, [0, 0, 1, 0]),
-      ('N', SwatchSpace.cmyk, [0, 0, 0, 1]),
-      ('R', SwatchSpace.rgb, [1, 0, 0]),
-      ('V', SwatchSpace.rgb, [0, 1, 0]),
-      ('B', SwatchSpace.rgb, [0, 0, 1]),
+      (letters[0], SwatchSpace.cmyk, [1, 0, 0, 0]),
+      (letters[1], SwatchSpace.cmyk, [0, 1, 0, 0]),
+      (letters[2], SwatchSpace.cmyk, [0, 0, 1, 0]),
+      (letters[3], SwatchSpace.cmyk, [0, 0, 0, 1]),
+      (letters[4], SwatchSpace.rgb, [1, 0, 0]),
+      (letters[5], SwatchSpace.rgb, [0, 1, 0]),
+      (letters[6], SwatchSpace.rgb, [0, 0, 1]),
     ];
     final patchW =
         (blockW - (patches.length - 1) * _swatchGap) / patches.length;
@@ -770,10 +750,7 @@ class PrintPlanner {
         x: x0,
         y: gridBottom + below,
         size: 7,
-        text:
-            '${paper.label} · imprimer à 100 %, sans mise à l’échelle · '
-            '$footerUpscale · plastifiez avant de comparer : la plastification '
-            'assombrit les tons moyens.',
+        text: this.texts.largeFooter(paper.label, footerUpscale),
       ),
     );
     return PrintPlan(
@@ -846,9 +823,9 @@ class PrintPlanner {
             PageSide.back,
             slots,
             _Markings(outlines, CardMarks.none),
-            label: backLabel,
+            label: texts.backLabel,
           ),
-        ], 'calibrage'),
+        ], texts.silhouetteCalibration),
         cardCount: 0,
         duplexPageCount: 2,
       );
@@ -872,7 +849,7 @@ class PrintPlanner {
           PageSide.back,
           slots,
           const _Markings([], CardMarks.none, registration: true),
-          label: backLabel,
+          label: texts.backLabel,
         ),
       ],
       cardCount: 0,
@@ -997,7 +974,7 @@ class PrintPlanner {
       if (anyBack) {
         duplexPages
           ..add(_page(g, PageSide.front, fronts, markings))
-          ..add(_page(g, PageSide.back, backs, blank, label: backLabel));
+          ..add(_page(g, PageSide.back, backs, blank, label: texts.backLabel));
       } else {
         // Planche en simple face : le recto est l'unique face à découper.
         simplexPages.add(_page(g, PageSide.front, fronts, markings));

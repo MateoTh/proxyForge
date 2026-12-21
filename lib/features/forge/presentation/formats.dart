@@ -1,10 +1,8 @@
-import '../domain/color_correction.dart';
 import '../domain/models/forge_failure.dart';
 import '../domain/models/forge_settings.dart';
 import '../domain/models/print_plan.dart';
 import '../domain/models/print_settings.dart';
 import '../domain/print_planner.dart';
-import '../domain/silhouette_layout.dart';
 import '../domain/pipeline/forge_event.dart';
 import '../domain/decklist_parser.dart';
 import '../domain/models/decklist_parse_result.dart';
@@ -60,133 +58,21 @@ String settingsSummary(ForgeSettings settings) {
 
 // --- Moteur d'upscale embarqué (FT-031) --------------------------------------
 
-const String bundledEnginePath = 'Intégré à l’application';
-const String engineUnavailableLabel = 'Moteur d’upscale indisponible';
-const String continueWithoutUpscaleLabel = 'Continuer sans upscale';
-
-/// FT-107 (retour de Matéo) : « Ne pas upscaler » coché, dit sur l'accueil
-/// desktop.
-const String upscaleOffLabel = 'Upscale désactivé';
-const String reactivateUpscaleLabel = 'Réactiver';
-
-/// FT-043 : réglage persistant, indépendant du statut du moteur ci-dessus.
-const String skipUpscaleLabel = 'Ne pas upscaler';
 const String skipUpscaleHelp =
     'Les cartes sont utilisées telles quelles, sans passer par le moteur '
     'd’upscale.';
 
 // --- Sortie et impression (FT-012, maquette refs/impression) ----------------
 
-String bleedLabel(Bleed bleed) =>
-    bleed == Bleed.mm3 ? '3 mm' : '${bleed.mm.toInt()}';
-
-/// FT-100 : « Bord court » (maquette S1), le segmenté tient à 480.
-String duplexLabel(Duplex duplex) => switch (duplex) {
-  Duplex.off => 'Désactivé',
-  Duplex.longEdge => 'Bord long',
-  Duplex.shortEdge => 'Bord court',
-};
-
-/// Libellé complet du bord (FT-055), là où la largeur n'est pas contrainte :
-/// note du groupe Impression, rangée et feuille d'options du mobile.
-String duplexEdgeLabel(Duplex duplex) =>
-    duplex == Duplex.shortEdge ? 'Bord court' : 'Bord long';
-
-/// Libellés courts (la maquette FT-012 avait « Au verso · Deux faces ·
-/// Aucun » — pivot du 2026-09-09 ; FT-081 retire le verso et les deux).
-String cutMarksLabel(CutMarks cutMarks) => switch (cutMarks) {
-  CutMarks.front => 'Recto',
-  CutMarks.none => 'Aucun',
-};
-
 const String cutMarksHelp = 'Recto : on découpe côté image.';
-
-const String cutLayoutRowLabel = 'Découpe';
-
-String cutLayoutTooltip(CutLayout layout) => switch (layout) {
-  CutLayout.guillotine => 'Grille serrée. Pour couper au massicot.',
-  CutLayout.press =>
-    'Deux bandes de quatre, écartées. Trait à 1 cm pour aligner la presse.',
-  CutLayout.silhouette =>
-    'Repères Silhouette, 4 × 2 par A4 ou Letter. La machine découpe avec le '
-        'gabarit SCM.',
-};
-
-/// FT-081 : où trouver les gabarits de découpe (texte simple, l'app n'ouvre
-/// pas d'URL).
-const String silhouetteTemplatesNote =
-    'Gabarits : github.com/Alan-Cha/silhouette-card-maker, dossier '
-    'cutting_templates.';
-
-/// FT-081 : ce que la découpe Silhouette demande dans Silhouette Studio.
-String silhouetteNote(PaperSize paper) =>
-    'Silhouette : repères au recto, gabarit '
-    '${SilhouetteLayout.templateName(paper)} (Silhouette Card Maker), machine '
-    '« Cameo 5 » dans Studio.';
-
-/// FT-059 : forme des traits posés sur les cartes, dans les deux découpes.
-const String cardMarksRowLabel = 'Traits aux cartes';
-
-String cardMarksLabel(CardMarks marks) => switch (marks) {
-  CardMarks.none => 'Aucun',
-  CardMarks.straight => 'Droits',
-  CardMarks.rounded => 'Arrondis',
-};
 
 /// FT-054 : sans dos, les cartes à verso partent dans leur propre fichier.
 const String backImageHelp =
     'Aucune — les cartes à verso partent dans un second PDF, recto-verso.';
-const String backImageHelpNoDuplex =
-    'Sans recto-verso, aucun verso n’est imprimé.';
 
 // --- Réglages v2 (FT-032, maquette refs/reglages-v2) ------------------------
 
-String settingsTabLabel(SettingsTab tab) => switch (tab) {
-  SettingsTab.deck => 'Deck',
-  SettingsTab.render => 'Rendu',
-  SettingsTab.installation => 'Installation',
-};
-
 const String engineAutoLabel = 'Détecté automatiquement';
-
-/// FT-100 : titre du groupe Cache des Réglages desktop (maquette S5).
-const String cacheImagesTitle = 'Cache des images';
-const String noPathLabel = 'Aucun chemin';
-const String backNoneLabel = 'Aucune';
-const String backCustomLabel = 'Personnalisée';
-const String backCustomPickLabel = 'Personnalisée…';
-
-/// Phrase du recto-verso (FT-055), sans point final : l'axe **réellement**
-/// appliqué au papier courant, puisque « bord long » ne tombe pas sur le même
-/// côté en portrait et en paysage. Rend `null` sans recto-verso — chaque
-/// plateforme a sa propre phrase pour ce cas.
-///
-/// [format] (FT-118) : la carte du jeu ; l'orientation de la grille en
-/// dépend.
-String? duplexFlipPhrase(
-  PrintSettings print, {
-  CardFormat format = CardFormat.magic,
-}) {
-  final hinge = PrintPlanner.hinge(
-    PrintPlanner.grid(
-      print.paper,
-      print.bleed,
-      layout: print.cutLayout,
-      format: format,
-    ).orientation,
-    print.duplex,
-  );
-  if (hinge == null) return null;
-  final edge = duplexEdgeLabel(print.duplex);
-  return switch (hinge) {
-    FlipHinge.horizontal =>
-      '$edge : retournement par le haut (calendrier), versos en miroir '
-          'haut/bas',
-    FlipHinge.vertical =>
-      '$edge : retournement par le côté (livre), versos en miroir '
-          'gauche/droite',
-  };
-}
 
 /// Note unique du groupe Impression : recto-verso, puis traits de coupe
 /// (« Désactivé » seul quand il n'y a pas de recto-verso).
@@ -208,22 +94,6 @@ String printNote(PrintSettings print, {CardFormat format = CardFormat.magic}) {
   return '$duplexPart · $cutPart · $registrationMarksNote';
 }
 
-/// FT-100 : note du groupe Impression des Réglages desktop — seulement ce
-/// qui informe : le bord de retournement (FT-055) et, en Silhouette, ce que
-/// demande la machine (FT-081). `null` sans l'un ni l'autre.
-String? settingsPrintNote(
-  PrintSettings print, {
-  CardFormat format = CardFormat.magic,
-}) {
-  final flip = duplexFlipPhrase(print, format: format);
-  final silhouette = print.cutLayout == CutLayout.silhouette
-      ? silhouetteNote(print.paper)
-      : null;
-  if (flip == null) return silhouette;
-  if (silhouette != null) return '$flip · $silhouette';
-  return '$flip.';
-}
-
 /// Dernier segment d'un chemin, quel que soit le séparateur.
 String fileNameOf(String path) {
   final parts = path.split(RegExp(r'[\\/]')).where((s) => s.isNotEmpty);
@@ -234,85 +104,12 @@ String fileNameOf(String path) {
 
 const String registrationMarksNote = 'Repères d\u2019angle au recto.';
 
-const String calibrationButtonLabel = 'Planche de calibrage';
-
-const String calibrationHelp =
-    'Feuille d\u2019essai recto-verso, sans carte : à imprimer pour caler la '
-    'machine.';
-
-/// Légende sous le bouton, partagée desktop / mobile : ce qu'est la planche,
-/// puis ce qu'est devenue la dernière demandée.
-/// FT-100 : phrase à côté du bouton (maquette S1), remplacée par l'état de
-/// la planche (FT-057).
-const String calibrationInlineHelp =
-    'Vérifie l\u2019échelle à 100 % et l\u2019alignement recto-verso.';
-
-String calibrationInlineNote(CalibrationStatus? status) =>
-    status == null ? calibrationInlineHelp : calibrationNote(status);
-
-String calibrationNote(CalibrationStatus? status) => switch (status) {
-  null => calibrationHelp,
-  CalibrationRunning() => 'Écriture de la planche…',
-  CalibrationReady(:final path) => 'Planche écrite : ${fileNameOf(path)}',
-  CalibrationFailed(:final reason) => 'Planche impossible : $reason',
-};
-
 // --- Couleur d'impression (FT-060, maquette refs/rendu) ----------------------
 
 // --- Upscale de l'illustration (FT-063, maquette refs/rendu A2) -----------
 
-const String illustrationGroupTitle = 'Upscale de l\u2019illustration';
-const String illustrationMinLabel = 'Texte seul';
-const String illustrationMaxLabel = 'Toute la carte';
-const String illustrationNote =
-    'Le texte est toujours upscalé. En baissant ce réglage, '
-    'l\u2019illustration garde le grain de l\u2019image d\u2019origine.';
-const String illustrationOffNote = 'Upscale désactivé dans Installation.';
-
-/// `3 cartes en upscale complet`.
-String fullUpscaleCount(int n) =>
-    n == 1 ? '1 carte en upscale complet' : '$n cartes en upscale complet';
-
-const String colorGroupTitle = 'Couleur d\u2019impression';
-
-const String colorMidtonesLabel = 'Tons moyens';
-const String colorVibranceLabel = 'Vibrance';
-
 /// `+20` ; `0` à zéro.
 String signedValue(int value) => value == 0 ? '0' : '+$value';
-
-const String colorNeutralNote = 'Couleurs telles quelles.';
-const String colorActiveNote =
-    'Corrige les impressions sombres. N\u2019ajoutez pas de correction de '
-    'couleur dans le pilote de l\u2019imprimante : les deux '
-    's\u2019additionneraient.';
-
-String colorNote(ColorPreset preset) =>
-    preset == ColorPreset.neutral ? colorNeutralNote : colorActiveNote;
-
-const String renderBefore = 'Avant';
-const String renderAfter = 'Après';
-const String renderNoDeck = 'Chargez un deck pour voir l\u2019aperçu.';
-const String renderFailed =
-    'Aperçu indisponible : aucune carte du deck n\u2019a pu être chargée.';
-
-const String colorSheetButtonLabel = 'Planche couleur';
-const String colorSheetHelp =
-    'Imprimez, plastifiez, comparez, puis choisissez ci-dessus.';
-const String colorSheetNoDeck =
-    'Chargez un deck : la planche utilise sa première carte.';
-
-/// Légende sous le bouton Planche couleur : aide, ou suite du dernier appui
-/// (mêmes phrases que la planche de calibrage, FT-057).
-String colorSheetNote(ColorSheetStatus? status, {required bool hasDeck}) =>
-    switch (status) {
-      null => hasDeck ? colorSheetHelp : colorSheetNoDeck,
-      ColorSheetRunning(upscaling: true, :final scales) =>
-        'Upscale de la carte d\u2019exemple ($scales)…',
-      ColorSheetRunning() => 'Écriture de la planche…',
-      ColorSheetReady(:final path) => 'Planche écrite : ${fileNameOf(path)}',
-      ColorSheetFailed(:final reason) => 'Planche impossible : $reason',
-    };
 
 /// Note du groupe Dos de carte, par priorité : recto-verso désactivé, image personnalisée (aucune note), dos intégré, aucune.
 String? backNote({
@@ -324,26 +121,6 @@ String? backNote({
   if (custom) return null;
   if (preset != null) return 'Dos ${preset.label} sur tous les versos vides.';
   return backImageHelp;
-}
-
-/// FT-100 : ligne de grille des Réglages desktop (maquette S1), papier et
-/// orientation en tête : « A4 portrait · 3 × 3 → 9 cartes par feuille ».
-/// [format] (FT-118) : la carte du jeu.
-String gridSlug(PrintSettings print, {CardFormat format = CardFormat.magic}) {
-  final g = PrintPlanner.grid(
-    print.paper,
-    print.bleed,
-    layout: print.cutLayout,
-    format: format,
-  );
-  final orientation = g.orientation == PageOrientation.portrait
-      ? 'portrait'
-      : 'paysage';
-  final shape = g.split == SheetSplit.none
-      ? '${g.columns} × ${g.rows}'
-      : '2 × (${g.blockColumns} × ${g.blockRows})';
-  return '${print.paper.label} $orientation · $shape → ${g.perPage} cartes '
-      'par feuille';
 }
 
 /// « 6 × 3 → 18 cartes par feuille · paysage », toujours calculée.
@@ -488,8 +265,6 @@ const String importMobileHint = 'Photos ou fichiers';
 
 // --- Langue des cartes (FT-079, maquette refs/langue) ------------------------
 
-const String languageGroupTitle = 'Langue des cartes';
-
 /// La langue à afficher dans les Réglages : la préférée si le jeu courant la
 /// propose, sinon l'anglais. Le choix enregistré n'est pas touché, il vaut
 /// pour les autres jeux.
@@ -501,9 +276,6 @@ final String preferredLanguageNote =
     "S'applique aux cartes dont la langue n'est pas choisie dans l'Aperçu. "
     'Une impression absente dans cette langue reste en anglais. Les jetons '
     'restent en anglais : ${GameCopy.magic.source} ne les traduit pas.';
-const String preferredLanguageDefault = 'par défaut';
-const String mobileLanguageSheetNote =
-    "Les cartes déjà réglées à la main dans l'Aperçu ne changent pas.";
 const String tokensInEnglish = '· en anglais';
 
 // --- Langue par carte (FT-080, maquette refs/langue, approche 1) -----------

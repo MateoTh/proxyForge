@@ -1,9 +1,10 @@
+import '../../../../../l10n/app_strings.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../../forge/presentation/mobile/widgets/mobile_buttons.dart';
 import '../../../../forge/presentation/theme/forge_colors.dart';
 import '../../../../forge/presentation/theme/forge_text.dart';
-import '../token_print_formats.dart';
 import '../token_print_keys.dart';
 
 /// Message centré de la recherche (FT-071, maquette 3e / 3f) : pastille 56
@@ -58,7 +59,7 @@ class TokenSearchMessage extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 4),
                 child: MobileSecondaryButton(
                   key: TokenPrintKeys.searchRetry,
-                  label: retryLabel,
+                  label: AppStrings.of(context).retryLabel,
                   icon: Icons.refresh,
                   onPressed: retry,
                   height: 44,

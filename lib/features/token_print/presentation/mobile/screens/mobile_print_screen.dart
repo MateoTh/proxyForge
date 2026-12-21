@@ -1,3 +1,5 @@
+import '../../../../../l10n/app_strings.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../../forge/presentation/mobile/widgets/mobile_buttons.dart';
@@ -39,21 +41,22 @@ class MobilePrintScreen extends StatelessWidget {
     return Column(
       key: TokenPrintKeys.printScreen,
       children: [
-        const MobileTopBar(
+        MobileTopBar(
           onSettings: null,
           showSettings: false,
-          title: printTitle,
+          title: AppStrings.of(context).printTitle,
         ),
         ...switch (run.status) {
-          PrintRunStatus.running || PrintRunStatus.paused => _running(c),
-          PrintRunStatus.done => _done(c),
-          PrintRunStatus.failed => _failed(c),
+          PrintRunStatus.running ||
+          PrintRunStatus.paused => _running(context, c),
+          PrintRunStatus.done => _done(context, c),
+          PrintRunStatus.failed => _failed(context, c),
         },
       ],
     );
   }
 
-  List<Widget> _running(ForgeColors c) {
+  List<Widget> _running(BuildContext context, ForgeColors c) {
     final paused = run.status == PrintRunStatus.paused;
     final ticket = run.ticket;
     return [
@@ -83,7 +86,7 @@ class MobilePrintScreen extends StatelessWidget {
                         style: ForgeText.display(ForgeSize.hero, color: c.fg1),
                       ),
                       Text(
-                        printCounterUnit(run.total),
+                        AppStrings.of(context).printCounterUnit(run.total),
                         softWrap: false,
                         style: ForgeText.display(
                           ForgeSize.screen,
@@ -101,7 +104,9 @@ class MobilePrintScreen extends StatelessWidget {
                 color: paused ? c.fg4 : null,
               ),
               Text(
-                printCopyLabel(ticket.art.name, ticket.copy, ticket.copies),
+                AppStrings.of(
+                  context,
+                ).printCopyLabel(ticket.art.name, ticket.copy, ticket.copies),
                 style: ForgeText.ui(
                   ForgeSize.body,
                   color: c.fg1,
@@ -109,7 +114,7 @@ class MobilePrintScreen extends StatelessWidget {
                 ),
               ),
               Text(
-                keepAppOpenLabel,
+                AppStrings.of(context).keepAppOpenLabel,
                 style: ForgeText.ui(ForgeSize.body, color: c.fg3),
               ),
               if (paused)
@@ -129,7 +134,7 @@ class MobilePrintScreen extends StatelessWidget {
                       Icon(Icons.pause, size: 18, color: c.fg3),
                       Expanded(
                         child: Text(
-                          printPausedLabel,
+                          AppStrings.of(context).printPausedLabel,
                           style: ForgeText.ui(ForgeSize.body, color: c.fg3),
                         ),
                       ),
@@ -145,7 +150,7 @@ class MobilePrintScreen extends StatelessWidget {
           width: double.infinity,
           child: MobileSecondaryButton(
             key: TokenPrintKeys.printCancel,
-            label: cancelLabel,
+            label: AppStrings.of(context).cancelLabel,
             height: 48,
             onPressed: onCancel,
           ),
@@ -154,17 +159,20 @@ class MobilePrintScreen extends StatelessWidget {
     ];
   }
 
-  List<Widget> _done(ForgeColors c) => [
+  List<Widget> _done(BuildContext context, ForgeColors c) => [
     Expanded(
       child: _Outcome(
         color: c.ok,
         icon: Icons.check_circle_outline,
-        title: printedLabel(run.total),
+        title: AppStrings.of(context).printedLabel(run.total),
         body: Text.rich(
           TextSpan(
             style: ForgeText.ui(ForgeSize.body, color: c.fg3),
             children: [
-              TextSpan(text: printedDetailLabel(run.distinctTokens, run.total)),
+              TextSpan(
+                text: AppStrings.of(context)
+                    .printedDetailLabel(run.distinctTokens, run.total),
+              ),
               TextSpan(
                 text: run.printerName,
                 style: ForgeText.mono(ForgeSize.body, color: c.fg3),
@@ -175,27 +183,23 @@ class MobilePrintScreen extends StatelessWidget {
       ),
     ),
     _Actions(
-      primary: printAgainLabel,
+      primary: AppStrings.of(context).printAgainLabel,
       primaryKey: TokenPrintKeys.printAgain,
       onPrimary: onPrintAgain,
-      secondary: newSeriesLabel,
+      secondary: AppStrings.of(context).newSeriesLabel,
       secondaryKey: TokenPrintKeys.printNewSeries,
       onSecondary: onNewSeries,
     ),
   ];
 
-  List<Widget> _failed(ForgeColors c) {
+  List<Widget> _failed(BuildContext context, ForgeColors c) {
     final kind = switch (run.reason) {
       PrinterFailureReason.stalled => PrintFailureKind.stalled,
       PrinterFailureReason.connectFailed => PrintFailureKind.connect,
       _ => PrintFailureKind.lost,
     };
-    final (title, body) = printFailureCopy(
-      kind,
-      run.printerName,
-      run.current + 1,
-      run.total,
-    );
+    final (title, body) = AppStrings.of(context)
+        .printFailureCopy(kind, run.printerName, run.current + 1, run.total);
     return [
       Expanded(
         child: _Outcome(
@@ -208,10 +212,10 @@ class MobilePrintScreen extends StatelessWidget {
         ),
       ),
       _Actions(
-        primary: retryLabel,
+        primary: AppStrings.of(context).retryLabel,
         primaryKey: TokenPrintKeys.printRetry,
         onPrimary: onRetry,
-        secondary: backToSeriesLabel,
+        secondary: AppStrings.of(context).backToSeriesLabel,
         secondaryKey: TokenPrintKeys.printBack,
         onSecondary: onBack,
       ),

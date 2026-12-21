@@ -155,12 +155,35 @@ const List<String> _names = [
   'images',
   'Promo',
   'Dismiss', // texte de Flutter lui-même (A1)
+  // FT-130 L3 : jetons, imprimantes et appareils des scènes, modèle
+  // d'upscale, auteur, et mots identiques dans les deux langues.
+  'Food',
+  'Creature',
+  'GB03',
+  'MX06',
+  'Pixel Buds',
+  'realesrgan-x4plus',
+  'Thiebault Matéo',
+  'Silhouette',
+  'Proxy',
+  'Vibrance',
+  'Images',
+  'tickets',
+  'build',
+  'Scrim', // libellés de Flutter lui-même (A1)
+  'Dialog',
 ];
 
 final RegExp _code = RegExp(
   r'\b[A-Z0-9]{2,5}[ -][0-9]+[a-z]?\b|\b[a-z][\w-]*\.(pdf|txt|zip|png|ydk)\b|'
-  r'\bdeck-test\b|\b(EN|FR|PLST|BLC|ppi|px|mm)\b|\bp\. ?\d+|\bCard \d+|×\d',
+  r'\bdeck-test\b|\b(EN|FR|DE|ES|IT|PT|JA|KO|RU|ZHS|ZHT|PLST|BLC|ppi|px|mm|cm)\b|'
+  r'\bp\. ?\d+|\bCard \d+|×\d|~?/?[\w.-]+/[\w./-]*',
 );
+
+/// FT-130 L3 : du français reste-t-il une fois retirés noms propres, codes
+/// et noms de fichiers (exceptions d'AC-7) ?
+bool frenchLeft(String s, bool Function(String) showsFrench) =>
+    showsFrench(_stripNeutral(s));
 
 String _stripNeutral(String s) {
   var t = s;
@@ -198,6 +221,9 @@ const Set<String> _neutral = {
   'Scryfall',
   'TCGdex',
   'A4',
+  'A3',
+  'Letter',
+  'Tabloid',
   '×2',
   '×4',
   '.txt',

@@ -1,3 +1,5 @@
+import '../../../../../l10n/app_strings.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../../forge/presentation/mobile/widgets/mobile_import_sheet.dart'
@@ -11,7 +13,6 @@ import '../../../../forge/presentation/theme/forge_icons.dart';
 import '../../../../forge/presentation/theme/forge_text.dart';
 import '../../cubit/token_print_cubit.dart';
 import '../../cubit/token_print_state.dart';
-import '../token_print_formats.dart';
 import '../token_print_keys.dart';
 import 'ticket_paper.dart';
 
@@ -85,7 +86,7 @@ class TicketPreviewSheet extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    ticketPreviewNote,
+                    AppStrings.of(context).ticketPreviewNote,
                     textAlign: TextAlign.center,
                     style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
                   ),
@@ -94,7 +95,7 @@ class TicketPreviewSheet extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          quantityLabel,
+                          AppStrings.of(context).quantityLabel,
                           style: ForgeText.ui(
                             ForgeSize.body,
                             color: c.fg1,
@@ -116,12 +117,12 @@ class TicketPreviewSheet extends StatelessWidget {
                   ),
                   MobilePrimaryButton(
                     key: TokenPrintKeys.previewAdd,
-                    label: addToSeriesLabel,
+                    label: AppStrings.of(context).addToSeriesLabel,
                     onPressed: preview.ready ? onAdd : null,
                   ),
                   MobileSecondaryButton(
                     key: TokenPrintKeys.previewPrintNow,
-                    label: printNowLabel,
+                    label: AppStrings.of(context).printNowLabel,
                     icon: ForgeIcons.printer,
                     height: 48,
                     onPressed: preview.ready ? onPrintNow : null,
@@ -150,13 +151,13 @@ class _Failed extends StatelessWidget {
         spacing: 10,
         children: [
           Text(
-            artUnavailableLabel,
+            AppStrings.of(context).artUnavailableLabel,
             textAlign: TextAlign.center,
             style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
           ),
           MobileChipButton(
             key: TokenPrintKeys.previewRetry,
-            label: retryLabel,
+            label: AppStrings.of(context).retryLabel,
             icon: Icons.refresh,
             onPressed: onRetry,
           ),

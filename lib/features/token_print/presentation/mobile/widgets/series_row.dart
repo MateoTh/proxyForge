@@ -1,3 +1,5 @@
+import '../../../../../l10n/app_strings.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../../forge/presentation/mobile/widgets/mobile_token_row.dart'
@@ -7,7 +9,6 @@ import '../../../../forge/presentation/theme/forge_icons.dart';
 import '../../../../forge/presentation/theme/forge_text.dart';
 import '../../cubit/token_print_cubit.dart';
 import '../../cubit/token_print_state.dart';
-import '../token_print_formats.dart' show removeLabel;
 import '../token_print_keys.dart';
 import 'ticket_paper.dart';
 
@@ -49,7 +50,7 @@ class SeriesRow extends StatelessWidget {
               children: [
                 Icon(ForgeIcons.trash, size: 18, color: c.onError),
                 Text(
-                  removeLabel,
+                  AppStrings.of(context).removeLabel,
                   style: ForgeText.ui(
                     ForgeSize.caption,
                     color: c.onError,

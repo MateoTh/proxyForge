@@ -130,13 +130,14 @@ void main() {
         await _openGeneralTab(tester);
 
         // Le titre du panneau ; sur le web, la barre dit aussi « Settings »
-        // depuis L1.
+        // depuis L1, et l'onglet Ce navigateur a son bloc « Settings »
+        // (« Réglages » en français) depuis L3.
         expect(
           find.descendant(
             of: find.byType(SettingsPanel),
             matching: find.text('Settings'),
           ),
-          findsOneWidget,
+          web ? findsNWidgets(2) : findsOneWidget,
         );
         expect(
           find.descendant(

@@ -36,8 +36,8 @@ Widget? desktopDecklistNotice({
     return InlineNotice(
       key: ForgeKeys.upscaleOffNotice,
       color: c.wa,
-      lead: upscaleOffLabel,
-      action: reactivateUpscaleLabel,
+      lead: strings.upscaleOffLabel,
+      action: strings.reactivateUpscaleLabel,
       onAction: onReactivateUpscale,
     );
   }
@@ -45,8 +45,8 @@ Widget? desktopDecklistNotice({
     return InlineNotice(
       key: ForgeKeys.engineNotice,
       color: c.wa,
-      lead: engineUnavailableLabel,
-      action: continueWithoutUpscaleLabel,
+      lead: strings.engineUnavailableLabel,
+      action: strings.continueWithoutUpscaleLabel,
       onAction: onContinueWithoutUpscale,
     );
   }

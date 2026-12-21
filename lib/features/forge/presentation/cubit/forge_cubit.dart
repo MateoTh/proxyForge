@@ -671,13 +671,14 @@ class ForgeCubit extends Cubit<ForgeState> {
       emit(state.copyWith(colorSheet: const ColorSheetRunning()));
       await _pdfWriter.write(
         pdfPath: path,
-        plan: PrintPlanner(format: _game.format).colorSheetPlan(
-          state.settings.print,
-          rows: rows,
-          border: sample.borderColor,
-          title: sample.title,
-          model: state.settings.model ?? '—',
-        ),
+        plan: PrintPlanner(format: _game.format, texts: strings.sheetTexts)
+            .colorSheetPlan(
+              state.settings.print,
+              rows: rows,
+              border: sample.borderColor,
+              title: sample.title,
+              model: state.settings.model ?? '—',
+            ),
       );
     } on Object catch (e) {
       if (isClosed) return;
@@ -713,9 +714,9 @@ class ForgeCubit extends Cubit<ForgeState> {
     final engine = state.engine;
     final model = settings.model;
     final missing = settings.skipUpscale
-        ? 'désactivé'
+        ? strings.sheetTexts.upscaleDisabled
         : engine is! EngineReady || model == null
-        ? 'indisponible'
+        ? strings.sheetTexts.upscaleUnavailable
         : null;
     if (missing != null || engine is! EngineReady || model == null) {
       return [
@@ -741,7 +742,10 @@ class ForgeCubit extends Cubit<ForgeState> {
           scale: scale,
         )) {
           final path? => await _sheetBlend(sample, rawPath, path, label),
-          null => ColorSheetRow(label, missing: 'impossible'),
+          null => ColorSheetRow(
+            label,
+            missing: strings.sheetTexts.upscaleFailed,
+          ),
         },
     ];
   }
@@ -3826,8 +3830,10 @@ class ForgeCubit extends Cubit<ForgeState> {
     try {
       await _pdfWriter.write(
         pdfPath: path,
-        plan: PrintPlanner(format: _game.format)
-            .calibrationPlan(state.settings.print),
+        plan: PrintPlanner(
+          format: _game.format,
+          texts: strings.sheetTexts,
+        ).calibrationPlan(state.settings.print),
       );
     } on Exception catch (e) {
       if (isClosed) return;

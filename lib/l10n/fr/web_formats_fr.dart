@@ -7,6 +7,8 @@ import '../../features/forge/domain/models/print_settings.dart';
 import '../../features/forge/domain/print_planner.dart';
 import '../../features/forge/presentation/game_copy.dart';
 import 'formats_fr.dart';
+import '../../features/forge/presentation/formats.dart' show formatBytes;
+import '../../features/forge/presentation/web/web_formats.dart';
 
 const String webTryExampleShortLabel = 'Essayer un exemple';
 
@@ -121,3 +123,28 @@ String webPrintReminderTail(Duplex duplex) {
   return ', sans mise à l’échelle$edge. Premier tirage ? Imprimez d’abord '
       'la planche de calibrage (Réglages).';
 }
+
+/// W7 : l'onglet Installation sur le web.
+const String webBrowserTabLabel = 'Ce navigateur';
+
+const String webImagesTitle = 'Images';
+
+const String webImagesKept = 'Gardées le temps de la visite';
+
+/// « 19 images · 14 Mo ».
+String webCacheLine(int images, int bytes) =>
+    '$images images · ${formatBytes(bytes)}';
+
+const String webSettingsKeptTitle = 'Réglages';
+
+/// FT-114 : [webSettingsKept] pour la source du jeu [copy].
+String webSettingsKeptFor(GameCopy copy) =>
+    'Vos réglages et vos designs perso sont gardés dans ce navigateur. Rien '
+    'n’est envoyé ailleurs : ${copy.onlySource}';
+
+const String webOnWebTitle = 'Sur le web';
+
+const String webOnWebNote =
+    'Pas d’upscale ni de dossier de sortie : les cartes sont imprimées en '
+    '745 × 1040 et le PDF se télécharge. L’upscale ×2 à ×4 se fait sur '
+    'proxyforge Desktop.';

@@ -1,3 +1,5 @@
+import '../../../l10n/app_strings.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -73,16 +75,17 @@ class _Bar extends StatelessWidget {
               child: InlineNotice(
                 key: UpdateKeys.notice,
                 color: c.wa,
-                lead: updateAvailableLabel(version.toString()),
-                action: updateDownloadLabel,
+                lead: AppStrings.of(context)
+                    .updateAvailableLabel(version.toString()),
+                action: AppStrings.of(context).updateDownloadLabel,
                 onAction: cubit.download,
               ),
             ),
             Tooltip(
-              message: updateDismissLabel,
+              message: AppStrings.of(context).updateDismissLabel,
               child: Semantics(
                 button: true,
-                label: updateDismissLabel,
+                label: AppStrings.of(context).updateDismissLabel,
                 excludeSemantics: true,
                 child: MouseRegion(
                   cursor: SystemMouseCursors.click,

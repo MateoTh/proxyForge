@@ -1,3 +1,5 @@
+import '../../../../../l10n/app_strings.dart';
+
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -5,7 +7,6 @@ import 'package:flutter/material.dart';
 import '../../../../forge/presentation/theme/forge_colors.dart';
 import '../../../../forge/presentation/theme/forge_text.dart';
 import '../../../domain/ticket_series.dart';
-import '../token_print_formats.dart';
 import '../token_print_keys.dart';
 import '../widgets/ticket_paper.dart';
 import 'mobile_token_print_screen.dart' show PrintSeriesFooter;
@@ -62,7 +63,7 @@ class MobileStripScreen extends StatelessWidget {
                   spacing: 1,
                   children: [
                     Text(
-                      stripTitle,
+                      AppStrings.of(context).stripTitle,
                       style: ForgeText.ui(
                         17,
                         color: c.fg1,
@@ -71,7 +72,7 @@ class MobileStripScreen extends StatelessWidget {
                       ).copyWith(letterSpacing: -0.02 * 17),
                     ),
                     Text(
-                      stripSubtitleLabel(tickets),
+                      AppStrings.of(context).stripSubtitleLabel(tickets),
                       style: ForgeText.ui(12, color: c.fg3, height: 1.2),
                     ),
                   ],
@@ -87,7 +88,7 @@ class MobileStripScreen extends StatelessWidget {
               spacing: 12,
               children: [
                 Text(
-                  stripNote,
+                  AppStrings.of(context).stripNote,
                   textAlign: TextAlign.center,
                   style: ForgeText.ui(12.5, color: c.fg3),
                 ),

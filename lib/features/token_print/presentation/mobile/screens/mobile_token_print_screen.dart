@@ -1,3 +1,5 @@
+import '../../../../../l10n/app_strings.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../../forge/presentation/mobile/widgets/mobile_buttons.dart';
@@ -11,7 +13,6 @@ import '../../../../forge/presentation/widgets/card_tile.dart'
 import '../../../../forge/presentation/widgets/skeleton.dart';
 import '../../../domain/models/token_art.dart';
 import '../../cubit/token_print_state.dart';
-import '../token_print_formats.dart';
 import '../token_print_keys.dart';
 import '../widgets/printer_band.dart';
 import '../widgets/series_row.dart';
@@ -68,7 +69,7 @@ class MobileTokenPrintScreen extends StatelessWidget {
         MobileTopBar(
           onSettings: onSettings,
           onBack: onHome,
-          title: tokensFlowTitle,
+          title: AppStrings.of(context).tokensFlowTitle,
         ),
         // FT-071 : les résultats d'une recherche remplacent le bandeau.
         if (!state.isSearching)
@@ -101,15 +102,15 @@ class MobileTokenPrintScreen extends StatelessWidget {
       case TokenSearchStatus.failed:
         return TokenSearchMessage(
           icon: Icons.wifi_off,
-          title: scryfallDownTitle,
-          body: scryfallDownBody,
+          title: AppStrings.of(context).scryfallDownTitle,
+          body: AppStrings.of(context).scryfallDownBody,
           onRetry: onRetrySearch,
         );
       case TokenSearchStatus.done when state.results.isEmpty:
         return TokenSearchMessage(
           icon: Icons.search_off,
-          title: noTokenNamedLabel(state.query),
-          body: noTokenHelp,
+          title: AppStrings.of(context).noTokenNamedLabel(state.query),
+          body: AppStrings.of(context).noTokenHelp,
         );
       case TokenSearchStatus.loading:
         return ListView(
@@ -125,7 +126,7 @@ class MobileTokenPrintScreen extends StatelessWidget {
                     child: const CircularProgressIndicator(strokeWidth: 2),
                   ),
                   Text(
-                    searchLoadingLabel,
+                    AppStrings.of(context).searchLoadingLabel,
                     style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
                   ),
                 ],
@@ -146,7 +147,8 @@ class MobileTokenPrintScreen extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 2),
               child: Text(
-                illustrationCountLabel(state.results.length),
+                AppStrings.of(context)
+                    .illustrationCountLabel(state.results.length),
                 style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
               ),
             ),
@@ -217,7 +219,10 @@ class PrintSeriesFooter extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    tokens == null ? '' : seriesCountLabel(tokens!, tickets),
+                    tokens == null
+                        ? ''
+                        : AppStrings.of(context)
+                              .seriesCountLabel(tokens!, tickets),
                     key: TokenPrintKeys.seriesCount,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -229,7 +234,7 @@ class PrintSeriesFooter extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  paperEstimateLabel(tickets),
+                  AppStrings.of(context).paperEstimateLabel(tickets),
                   key: TokenPrintKeys.paperLine,
                   style: ForgeText.mono(ForgeSize.caption, color: c.fg3),
                 ),
@@ -242,7 +247,7 @@ class PrintSeriesFooter extends StatelessWidget {
                 Expanded(
                   child: MobileSecondaryButton(
                     key: TokenPrintKeys.stripButton,
-                    label: showStripLabel,
+                    label: AppStrings.of(context).showStripLabel,
                     height: 48,
                     onPressed: empty ? null : strip,
                   ),
@@ -250,7 +255,7 @@ class PrintSeriesFooter extends StatelessWidget {
               Expanded(
                 child: MobilePrimaryButton(
                   key: TokenPrintKeys.printSeries,
-                  label: printLabel,
+                  label: AppStrings.of(context).printLabel,
                   onPressed: empty ? null : onPrint,
                 ),
               ),
@@ -288,7 +293,7 @@ class _EmptySeries extends StatelessWidget {
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 240),
               child: Text(
-                emptySeriesLabel,
+                AppStrings.of(context).emptySeriesLabel,
                 textAlign: TextAlign.center,
                 style: ForgeText.ui(ForgeSize.body, color: c.fg3),
               ),

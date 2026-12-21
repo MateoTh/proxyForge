@@ -1,8 +1,9 @@
+import '../../../../../l10n/app_strings.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../../forge/presentation/theme/forge_colors.dart';
 import '../../../../forge/presentation/theme/forge_text.dart';
-import '../token_print_formats.dart';
 import '../token_print_keys.dart';
 
 /// Champ « Nom du jeton » (FT-104, TH1) : 44, filet `bd` (2 `fg1` avec le
@@ -80,7 +81,7 @@ class _TokenSearchFieldState extends State<TokenSearchField> {
               autocorrect: false,
               style: ForgeText.ui(ForgeSize.body, color: c.fg1),
               decoration: InputDecoration.collapsed(
-                hintText: tokenSearchHint,
+                hintText: AppStrings.of(context).tokenSearchHint,
                 hintStyle: ForgeText.ui(ForgeSize.body, color: c.fg3),
               ),
               onSubmitted: widget.onSubmit,

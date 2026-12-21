@@ -1,3 +1,5 @@
+import '../../../../../l10n/app_strings.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../../forge/presentation/theme/forge_colors.dart';
@@ -88,7 +90,7 @@ class TokenResultTile extends StatelessWidget {
                 ],
               ),
               Text(
-                gridTypeLine(art.typeLine),
+                AppStrings.of(context).gridTypeLine(art.typeLine),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: ForgeText.ui(12, color: c.fg3),

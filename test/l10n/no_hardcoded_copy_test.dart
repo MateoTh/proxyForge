@@ -33,17 +33,17 @@ const Set<String> pending = {
   'lib/features/forge/presentation/formats.dart',
   'lib/features/forge/presentation/mobile/mobile_formats.dart',
   'lib/features/forge/presentation/theme/forge_text.dart',
-  'lib/features/forge/presentation/web/web_formats.dart',
   'lib/features/forge/presentation/widgets/card_tile.dart',
   'lib/features/forge/presentation/widgets/error_card.dart',
   'lib/features/forge/presentation/widgets/local_file_image_web.dart',
-  'lib/features/forge/presentation/widgets/settings_panel.dart',
-  'lib/features/token_print/domain/ticket_text.dart',
-  'lib/features/token_print/presentation/mobile/token_print_formats.dart',
-  'lib/features/update/presentation/update_keys.dart',
 };
 
-const Map<String, String> exceptions = {};
+const Map<String, String> exceptions = {
+  // Table de translittération du ticket thermique (lettres accentuées →
+  // ASCII de la police de l'imprimante) : des caractères, pas du texte.
+  'lib/features/token_print/domain/ticket_text.dart':
+      'transliteration table of the thermal ticket',
+};
 
 List<File> _sources() =>
     Directory('lib')

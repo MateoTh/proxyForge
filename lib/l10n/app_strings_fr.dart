@@ -6,6 +6,8 @@ import '../features/forge/domain/models/print_settings.dart';
 import '../features/forge/presentation/game_copy.dart';
 import 'app_strings.dart';
 import 'fr/flow_strings_fr.dart';
+import 'fr/settings_strings_fr.dart';
+import 'fr/token_print_strings_fr.dart';
 import 'fr/deck_transfer_formats_fr.dart' as deck;
 import 'fr/formats_fr.dart' as fmt;
 import 'fr/game_copy_fr.dart' as game;
@@ -15,7 +17,9 @@ import 'fr/web_formats_fr.dart' as web;
 
 /// Le français de l'app, repris au caractère près (FT-130, I1) : chaque
 /// texte délègue au code français d'origine, déplacé tel quel sous `fr/`.
-class AppStringsFr with FlowStringsFr implements AppStrings {
+class AppStringsFr
+    with FlowStringsFr, SettingsStringsFr, TokenPrintStringsFr
+    implements AppStrings {
   const AppStringsFr();
 
   @override

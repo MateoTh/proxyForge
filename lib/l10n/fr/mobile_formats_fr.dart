@@ -5,6 +5,9 @@ import '../../features/forge/domain/models/card_language.dart';
 import '../../features/forge/domain/models/print_plan.dart';
 import '../../features/forge/presentation/cubit/forge_state.dart';
 import '../../features/forge/presentation/formats.dart';
+import '../../features/forge/domain/models/cache_stats.dart';
+import '../../features/forge/domain/models/print_settings.dart';
+import '../../features/forge/domain/game/card_format.dart';
 
 const String pasteLabel = 'Coller';
 
@@ -133,3 +136,70 @@ String ignoredCardLabel(String name) => '$name — carte ignorée';
 const String mobileTokenHintLead =
     'Les jetons restent en anglais. Ajoutez les vôtres dans la decklist sous '
     'une ligne ';
+
+const String printGroupTitle = 'Impression';
+
+const String cardsGroupTitle = 'Cartes';
+
+const String filesGroupTitle = 'Fichiers';
+
+const String paperRowLabel = 'Papier';
+
+const String bleedRowLabel = 'Fond perdu';
+
+const String duplexRowLabel = 'Recto-verso';
+
+const String cutMarksRowLabel = 'Traits de coupe';
+
+const String backRowTitle = 'Dos de carte';
+
+const String outputDirRowLabel = 'Enregistrer les PDF dans';
+
+/// FT-114 : le cache sert à tous les jeux.
+const String cacheRowLabel = 'Images des cartes';
+
+const String clearCacheLabel = 'Vider le cache';
+
+const String cacheUnknownLabel = 'Inconnu';
+
+const String mobileUpscaleLine =
+    'Upscale indisponible sur mobile : il reste réservé à proxyforge Desktop.';
+
+/// Valeur de la ligne Recto-verso (MB12) : « Non », « Bord long »,
+/// « Bord court ».
+String duplexValueLabel(Duplex duplex) =>
+    duplex == Duplex.off ? 'Non' : duplexEdgeLabel(duplex);
+
+/// Valeur de la ligne Dos de carte (MB12) : le modèle, « Personnalisée » ou
+/// « Aucune ».
+String backDesignValue(PrintSettings print) {
+  if (print.backPreset case final preset?) return preset.label;
+  return print.backImagePath != null ? backCustomLabel : backNoneLabel;
+}
+
+/// Valeur de la ligne Images Scryfall (MB12) : « 312 Mo ».
+String cacheSizeValue(CacheStats? cache) =>
+    cache == null ? cacheUnknownLabel : formatBytes(cache.bytes);
+
+/// « 3 mm », « 0 mm ».
+String bleedValueLabel(Bleed bleed) => '${bleed.mm.toInt()} mm';
+
+/// Note du groupe Impression : l'axe du miroir appliqué au papier courant
+/// (FT-055), ou l'absence de verso.
+String duplexNote(PrintSettings print, {CardFormat format = CardFormat.magic}) {
+  final phrase = duplexFlipPhrase(print, format: format);
+  return phrase == null ? backImageHelpNoDuplex : '$phrase.';
+}
+
+/// « 312 Mo · 412 images » ; « Inconnu » sans état.
+String cacheSummary(CacheStats? cache) {
+  if (cache == null) return cacheUnknownLabel;
+  final images = cache.imageCount == 1
+      ? '1 image'
+      : '${cache.imageCount} images';
+  return '${formatBytes(cache.bytes)} · $images';
+}
+
+const String cancelLabel = 'Annuler';
+
+const String retryLabel = 'Réessayer';
