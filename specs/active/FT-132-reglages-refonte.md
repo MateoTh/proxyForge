@@ -1,7 +1,7 @@
 ---
 id: FT-132
 title: "Refonte des Réglages : une liste de groupes puis le détail, et trois fonctions nouvelles (détail des traits aux cartes, cartes à deux côtés, disposition Perso)"
-status: draft
+status: approved
 priority: high
 assigned_to: "Matéo"
 assigned_agent: "claude"
@@ -12,25 +12,25 @@ updated: 2026-12-21
 started: 2026-12-21
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P1
+phase: P2
 ---
 
 # FT-132 : Refonte des Réglages
 
-> **Brouillon (P1) du 2026-12-21, à faire trancher par Matéo.** Les
-> décisions D1 à D5 ci-dessous sont figées ; les questions Q1 à Q8 attendent
-> sa réponse. Rien n'est testé ni codé avant la spec validée.
+> **Spec validée par Matéo le 2026-12-21** (« Je valide tout ») : les
+> recommandations des questions Q1 à Q8 sont retenues telles quelles (en gras
+> dans chaque question ci-dessous, qui reste comme trace des options).
 >
 > Branche `ft/reglages-refonte` (worktree `../proxyforge-reglages`, depuis
-> `main` d196367). Pas de fusion dans `main`, pas de push, pas de tag, pas de
-> mise en ligne sans le mot de Matéo.
+> `main` d196367). Cinq lots, R0 à R4, chacun avec sa boucle tests rouges →
+> code → QA → captures montrées à Matéo à côté de la maquette. **R3 et R4
+> attendent la fusion de FT-131 dans `main`** (Q5). Pas de fusion dans
+> `main`, pas de push, pas de tag, pas de mise en ligne sans le mot de
+> Matéo.
 >
-> **À signaler** : la spec de FT-130 (langue d'affichage) est fusionnée dans
-> `main` mais encore dans `specs/active/` (elle attend l'essai Windows et la
-> mise en ligne). FT-131 (fond perdu, branche `ft/fond-perdu`) a aussi sa
-> spec dans `specs/active/` de sa branche. Cette branche porte donc deux
-> specs actives (FT-130 et FT-132) : à Matéo de dire si FT-130 passe dans
-> `specs/done/` avant que celle-ci soit validée.
+> **Toujours ouvert** : la spec de FT-130 est fusionnée dans `main` mais
+> encore dans `specs/active/` ; cette branche porte donc deux specs actives
+> (FT-130 et FT-132). À Matéo de dire si FT-130 passe dans `specs/done/`.
 
 ## Contexte
 
@@ -79,9 +79,9 @@ longueur, épaisseur, couleur), **cartes à deux côtés** (imprimer l'avant,
 l'arrière ou les deux), **disposition « Perso »** (quatrième disposition de
 coupe, avec un lien vers un éditeur).
 
-## Questions pour Matéo
+## Questions pour Matéo — tranchées le 2026-12-21 (recommandations retenues)
 
-Chaque question a une recommandation (en gras). « L'app prime » : là où la
+Chaque question a une recommandation (en gras), **retenue par Matéo**. « L'app prime » : là où la
 maquette s'écarte de ce que fait l'app, on garde l'app (consigne du
 2026-12-21), sauf avis contraire de Matéo.
 
@@ -305,28 +305,91 @@ de son équivalent actuel (servir `refs/`, voir le README du dossier).
 
 ## Contrat UI / copy / responsive
 
-À compléter après les réponses (P2). Principes repris de la note :
+Mesures relevées dans la page de la maquette (cadre desktop 960 × 680,
+téléphone 390 × 844, web large 1280 × 800). Composants : ceux de l'app
+(`ForgeSegmented`, menus, `ForgeSlider`, boutons Forge, cases de dos,
+compteur − / + des jetons rendu partageable), aucun nouveau (E13 : le
+segment choisi garde sa coche).
 
-| Sujet | Règle |
-|-------|-------|
-| Grand écran (desktop, web ≥ 720 px) | Tiroir de 720 px à droite ; liste des groupes à gauche (232 px) ; ligne de 50 px, titre + résumé ; ligne courante inversée (encre sur papier) ; Impression affiché à l'ouverture |
-| Écran étroit (téléphone, web < 720 px) | Premier écran : Papier, Disposition (Q4), puis une ligne de 56 px par groupe avec chevron ; détail en second écran, retour dans la barre du haut ; libellé au-dessus du contrôle pleine largeur |
-| Bloc rattaché | Décalage de 5 px, filet vertical de 2 px, retrait de 14 px, légende Martian Mono 12 px : « Selon la disposition · <nom> », « Alignement du recto-verso », « Dos des cartes », « Personnalisé », « Détail des traits aux cartes » |
-| Réglage interdit par la disposition | Visible, grisé (opacité 0,45, inerte, comme aujourd'hui), la note dit pourquoi |
-| Composants | Aucun nouveau : `ForgeSegmented`, menu Papier, `ForgeSlider`, boutons Forge, tuiles de dos, compteur − / + des jetons (`_Stepper` de `token_section.dart`, rendu partageable), lignes de liste existantes |
-| Langues | Tout texte nouveau en français et en anglais (`AppStrings`), glossaire FT-130 |
+### Grand écran (desktop, web ≥ 720 px) — RB1 à RB7, RB11 à RB13, RB15, RB16
 
-### Ordre des groupes (proposition, selon Q4 à Q6)
+| Bloc | Mesures et règles |
+|------|-------------------|
+| Tiroir | 720 px de large, collé à droite, pleine hauteur, fond `sf`, filet gauche `bd`, ombre Forge ; voile `scrim` sur le reste (inchangé) |
+| En-tête | 56 px, « Réglages » `title` (20) gras `fg1`, marge gauche 24 ; croix 32 à droite ; filet bas `bd` |
+| Liste des groupes | 232 px à gauche, filet droit `bd`, défile seule |
+| Légende de famille | « Cette impression » / « Application », Martian Mono 12 `fg3`, 37 px de haut, marge gauche 20, texte en bas |
+| Ligne de groupe | 50 px + filet haut `bd` de 1 ; marges 20 / 16 ; titre 14 gras `fg1`, résumé 12 `fg3` dessous ; chevron 16 `fg3` à droite ; **ligne courante inversée** : fond `fg1`, texte `bg`, sans chevron ; survol `hl` |
+| Détail | Marges 18 / 24, défile seul ; titre du groupe `title` (20) gras `fg1`, puis 12 ; lignes espacées de 8 |
+| Ligne de réglage | 32 px : libellé 14 `fg3` à gauche, contrôle à droite (12 d'écart) |
+| Réglage à libellé dessus | « Disposition de coupe » : libellé 14 `fg3`, 6, segmenté pleine largeur à segments égaux |
+| Bloc rattaché | Marge gauche 5, filet gauche 2 `fg3`, retrait 14, marges 2 en haut et en bas, éléments espacés de 5 ; légende Martian Mono 12 `fg3` |
+| Note | 12 `fg3`, interligne 1,5 |
+| Grisé | Opacité 0,45, inerte (comme aujourd'hui) |
 
-| Famille | Groupe | Résumé de la ligne | Contenu, dans l'ordre |
-|---------|--------|--------------------|-----------------------|
-| Cette impression | Impression | `A4 · Massicot · 1 mm` | Papier ; Disposition de coupe (+ résumé de planche) ; bloc « Selon la disposition » : Fond perdu, Traits de coupe, Traits aux cartes, Détail (R3), note de la disposition |
-| | Recto-verso et dos | `Bord long · <dos>` | Recto-verso ; bloc « Alignement du recto-verso » (planche de calibrage, E4) ; bloc « Dos des cartes » ; Cartes à deux côtés (R4) |
-| | Cartes et illustration (Cartes sur web et téléphone, E5) | `Anglais · 100 %` (`Anglais` sur web et téléphone) | Langue des cartes ; Upscale de l'illustration (desktop) |
-| | Couleur | nom du préréglage | Préréglage ; bloc « Personnalisé » (desktop) ; paire Avant / Après (desktop) ; note du pilote ; planche couleur (E3) |
-| Application | Langue de l'app (E10) | nom de la langue | Langue de l'app |
-| | Fichiers et moteur (desktop) / Fichiers (téléphone, Q4) / Ce navigateur (web) | taille du cache | Dossier, moteur + case (E8), cache — ou contenu actuel de Ce navigateur |
-| | À propos | version de l'app | Contenu actuel (E12) |
+### Écran étroit (téléphone, web < 720 px) — RB8 à RB10, RB14
+
+| Bloc | Mesures et règles |
+|------|-------------------|
+| Barre du haut | Barre mobile existante (56) ; premier niveau : « ‹ Réglages » (retour vers l'écran d'avant) ; détail : « ‹ <groupe> » (retour au premier niveau) |
+| Premier niveau | Marges 16 ; « Papier » libellé 14 `fg3` puis menu pleine largeur ; « Disposition de coupe » libellé puis segmenté pleine largeur ; filet ; légendes de famille et lignes de groupe de **56 px** (titre 14 gras, résumé 12, chevron) |
+| Détail | Second écran, mêmes contenus que le grand écran ; **libellé au-dessus de son contrôle**, contrôle pleine largeur (segmentés à segments égaux) |
+| Cases de dos | Rangée qui défile à l'horizontale si elle dépasse |
+
+### Groupes, contenu et résumés
+
+| Famille | Groupe (fr / en) | Résumé de la ligne | Contenu du détail, dans l'ordre |
+|---------|------------------|--------------------|---------------------------------|
+| Cette impression | Impression / Print | `A4 · Massicot · 1 mm` (Silhouette : `A4 · Silhouette`, fond perdu fixe) | Papier (menu, libellé `A4 · 210 × 297 mm`, largeur 220 sur grand écran) ; Disposition de coupe (Massicot, Presse, Silhouette — « Perso » masquée, Q1) ; ligne de grille mono 12 `fg3` ; bloc « Selon la disposition · <nom> » : Fond perdu, Traits de coupe, Traits aux cartes, note « Les petits traits aux coins de chaque carte. », [R3 : ligne Détail], note de la disposition (phrase de l'app, `cutLayoutTooltip`), en Silhouette + note de grisé et gabarits |
+| | Recto-verso et dos / Double-sided and backs | `Bord long · Officiel` ; `Désactivé` sans recto-verso | Recto-verso (segmenté) et la note du retournement (`duplexNote`, déplacée ici) ; bloc « Alignement du recto-verso » : bouton Planche de calibrage et sa phrase (desktop, web, téléphone, E4, E7) ; bloc « Dos des cartes » : segmenté « Dos intégrés / Image choisie » puis les cases (Aucune, dos du jeu, Personnalisée…) et le nom du fichier choisi, grisé sans recto-verso avec sa note (E9) ; [R4 : Cartes à deux côtés et sa note] |
+| | Cartes et illustration / Cards and illustration (desktop) — Cartes / Cards (web, téléphone, E5) | `Anglais · 100 %` (desktop) ; `Anglais` (web, téléphone) | Langue des cartes (menu) et sa note (`mobileLanguageSheetNote`) ; desktop : Upscale de l’illustration (titre + %, curseur, « Texte seul » / « Toute la carte », notes existantes, grisé si l'upscale est coupé) |
+| | Couleur / Color | nom du préréglage | Préréglages (desktop : Neutre, Lumineux, Vif, Personnalisé ; téléphone : les trois premiers, E6) ; desktop, bloc « Personnalisé » : Tons moyens, Vibrance ; desktop : paire Avant / Après ; note (`colorNote`) ; desktop et web : Planche couleur et sa phrase (E3) |
+| Application | Langue de l’app / App language (E10) | nom de la langue, dans sa langue | Langue de l’app (segmenté Français / English) |
+| | Fichiers et moteur / Files and engine (desktop) — Fichiers / Files (téléphone, Q4) — Ce navigateur / This browser (web) | desktop et téléphone : `1,3 Go de cache` / `1.3 GB cache` ; web : `14 Mo d’images` / `14 MB of images` ; `—` si inconnu | Desktop : Dossier de sortie (champ + Modifier…), Moteur d’upscale (état, modèle, case « continuer sans upscale », E8), Cache des images (chemin, taille, Vider le cache). Téléphone : Dossier de sortie (valeur), Images des cartes (taille, Vider le cache). Web : Images, Réglages, Sur le web (contenu actuel) |
+| | À propos / About | version de l'app (`appVersion`) | Contenu actuel : nom, version et build, copyright, desktop : crédits et source du moteur ; bouton Licences (E12) |
+
+Ouverture : grand écran sur **Impression** ; écran étroit sur le premier
+niveau. Le groupe affiché n'est pas retenu d'une ouverture à l'autre.
+L'ouverture de **Couleur** charge la carte d'exemple de la paire (rôle de
+l'ancien onglet Rendu, `loadRenderSample`).
+
+Pied du premier niveau sur téléphone : la ligne « Upscale indisponible sur
+mobile… » reste (app).
+
+### Copy nouvelle (français / anglais)
+
+| Clé (proposée) | Français | Anglais |
+|----------------|----------|---------|
+| familyPrint | Cette impression | This print |
+| familyApp | Application | App |
+| cutLayoutRowLabel (changé) | Disposition de coupe | Cutting layout |
+| dependsOnLayout | Selon la disposition · Massicot | Depends on layout · Paper trimmer |
+| cardMarksNote | Les petits traits aux coins de chaque carte. | The small marks at each card’s corners. |
+| silhouetteGreyNote | Repères d’angle lus par la machine : fond perdu et traits sont désactivés. | Corner marks read by the machine: bleed and marks are turned off. |
+| duplexGroupTitle | Recto-verso et dos | Double-sided and backs |
+| duplexAlignLegend | Alignement du recto-verso | Double-sided alignment |
+| backRowTitle (changé) | Dos des cartes | Card backs |
+| backSourceLabel | Dos intégrés · Image choisie | Built-in backs · Chosen image |
+| cardsIllustrationTitle | Cartes et illustration | Cards and illustration |
+| colorGroupTitle (changé) | Couleur | Color |
+| customLegend | Personnalisé | Custom |
+| filesEngineTitle | Fichiers et moteur | Files and engine |
+| cacheSummary | 1,3 Go de cache | 1.3 GB cache |
+| webImagesSummary | 14 Mo d’images | 14 MB of images |
+| cardMarkDetailRow (R3) | Détail | Details |
+| cardMarkDetailLegend (R3) | Détail des traits aux cartes | Corner mark details |
+| cardMarkPlacement (R3) | Placement · Dehors, Dedans, Les deux | Position · Outside, Inside, Both |
+| cardMarkLength / Width (R3) | Longueur / Épaisseur | Length / Thickness |
+| cardMarkColor (R3) | Couleur · Noir, Gris, Blanc | Color · Black, Gray, White |
+| cardMarkSummary (R3) | Dehors · 2,5 mm · 0,1 mm · noir | Outside · 2.5 mm · 0.1 mm · black |
+| twoSidedRow (R4) | Cartes à deux côtés · Avant, Arrière, Les deux | Two-sided cards · Front, Back, Both |
+| twoSidedNote (R4) | Pour les cartes qui ont deux faces de jeu, comme Valki. Sans recto-verso, les deux faces sont imprimées côte à côte. | For cards with two playable faces, like Valki. Without double-sided printing, both faces are printed side by side. |
+
+Titres repris tels quels : « Impression », « Papier », « Fond perdu »,
+« Traits de coupe », « Traits aux cartes », « Recto-verso », « Langue des
+cartes », « Upscale de l’illustration », « Langue de l’app », « Dossier de
+sortie », « Moteur d’upscale », « Cache des images », « Ce navigateur »,
+« À propos » (E11 : vocabulaire « upscale » de l'app).
 
 ### Copy interdite
 
@@ -335,8 +398,11 @@ de son équivalent actuel (servir `refs/`, voir le README du dossier).
 | « Repères aux angles » | D3 : un seul réglage | « Traits aux cartes » + « Détail » |
 | « Forme des traits » | correction 4 de la maquette | « Traits aux cartes » |
 | « Langue » seul | FT-130 | « Langue de l’app » |
+| « Part d’agrandissement », « Moteur d’agrandissement » | E11 | « Upscale de l’illustration », « Moteur d’upscale » |
 | Traits de coupe « Verso » / « Recto et verso » | D4, FT-081 | Recto, Aucun |
-| Une date de calibrage inventée | E7 | phrase de l'état de la planche |
+| « Perso » dans la disposition | Q1 | (masquée) |
+| Une date de calibrage | E7 | phrase de l'état de la planche |
+| « Deck », « Rendu », « Installation » (onglets) | organisation B | les groupes ci-dessus |
 
 ## Invariants de cohérence
 
@@ -356,14 +422,14 @@ de son équivalent actuel (servir `refs/`, voir le README du dossier).
 |--------|--------------|--------|---------------------|---------------|
 | `CutLayout` | `guillotine`, `press` | — | Fond perdu, traits de coupe, traits aux cartes actifs | R1, R3 |
 | `CutLayout` | `silhouette` | — | Fond perdu, traits de coupe, traits aux cartes grisés et ignorés (E1) | R1 |
-| `CutLayout` | `custom` (« Perso ») | — | Selon Q1 ; recommandé : **pas créé** dans FT-132 | — |
+| `CutLayout` | `custom` (« Perso ») | — | **Pas créé** dans FT-132 (Q1) | — |
 | `CardMarks` | `none` | — | Détail grisé (RB16), aucun trait | R3 |
 | `CardMarks` | `straight` / `rounded` | — | Détail actif ; tracé selon placement, longueur, épaisseur, couleur | R3 |
 | `CardMarkPlacement` (nouveau) | `outside`, `inside`, `both` | défaut `outside` | Q2 | R0, R3 |
 | `CardMarkColor` (nouveau) | `black`, `gray`, `white` | défaut `black` | Q2 | R0, R3 |
-| `PrintSettings.cardMarkLengthMm` (nouveau) | 1 → 6, pas 0,5 | défaut 2,5 (1,5 relu pour « Arrondis », Q2.1) | borné et arrondi au pas | R0 |
-| `PrintSettings.cardMarkWidthMm` (nouveau) | 0,05 → 0,5, pas 0,05 | défaut 0,1 (Q2.2) | borné et arrondi au pas | R0 |
-| `TwoSidedPrint` (nouveau) | `front`, `back`, `both` | défaut `both` | Q3 | R0, R4 |
+| `PrintSettings.cardMarkLength` (nouveau, mm) | 1 → 6, pas 0,5 | défaut 2,5 (1,5 relu pour « Arrondis », Q2.1) | borné et arrondi au pas | R0 |
+| `PrintSettings.cardMarkWidth` (nouveau, mm) | 0,05 → 0,5, pas 0,05 | défaut 0,1 (Q2.2) | borné et arrondi au pas | R0 |
+| `TwoSidedPrint` (nouveau, champ `twoSided`) | `front`, `back`, `both` | défaut `both` | Q3 | R0, R4 |
 | `Duplex` | `off` / `longEdge` / `shortEdge` | — | croisé avec `TwoSidedPrint` (table Q3) | R4 |
 | Plateforme | desktop / web large / web étroit / téléphone | — | Groupes selon Q4 à Q6 | R1, R2 |
 
@@ -381,58 +447,87 @@ initiale (règle existante du codec).
 | Fichier FT-132 relu par une version d'avant | Clés nouvelles ignorées ; ce qui existait est relu tel quel |
 | Valeur inconnue (enum) | Défaut |
 
-## Critères d'acceptation (proposés, figés en P2)
+## Critères d'acceptation
 
 ### R0 — Modèle
 
-- [ ] AC-1 : `PrintSettings` porte placement, longueur, épaisseur et couleur
-  des traits aux cartes et le choix des cartes à deux côtés, avec les défauts
-  de Q2 et Q3.
-- [ ] AC-2 : le codec écrit et relit ces champs ; un fichier d'avant FT-132
-  est relu sans perte, avec les règles de la table Persistance.
+- [ ] AC-1 : `PrintSettings` porte `cardMarkPlacement` (`outside`, `inside`,
+  `both` ; défaut `outside`), `cardMarkLength` (1 → 6 mm, pas 0,5 ; défaut
+  2,5), `cardMarkWidth` (0,05 → 0,5 mm, pas 0,05 ; défaut 0,1),
+  `cardMarkColor` (`black`, `gray`, `white` ; défaut `black`) et `twoSided`
+  (`front`, `back`, `both` ; défaut `both`) ; les setters bornent et
+  arrondissent au pas.
+- [ ] AC-2 : le codec écrit ces cinq valeurs sous `print` et les relit à
+  l'identique ; version 1 inchangée.
+- [ ] AC-3 : un fichier d'avant FT-132 (sans `cardMarkLength`) est relu sans
+  perte : défauts pour les clés absentes ; `cardMarks` relu à `none` si
+  `cutMarks` vaut `none` (E2) ; longueur relue à 1,5 mm si `cardMarks` vaut
+  `rounded` (Q2.1), 2,5 sinon. Valeur inconnue → défaut ; nombre hors bornes
+  → borné et arrondi.
 
 ### R1 — Desktop et web large
 
-- [ ] AC-3 : les Réglages s'ouvrent en tiroir de 720 px, liste des groupes à
-  gauche, Impression affiché ; un clic sur une ligne affiche son groupe, la
-  ligne s'inverse (RB1, RB1c, RB11).
-- [ ] AC-4 : chaque groupe contient ses réglages dans l'ordre de la table
-  « Ordre des groupes » ; tous les réglages d'aujourd'hui y sont, aucun en
-  double hors Q4.
-- [ ] AC-5 : blocs rattachés et grisés selon la disposition (RB7, E1, E2).
-- [ ] AC-6 : web large : « Ce navigateur », pas d'upscale (RB11, RB15, E4, E5).
+- [ ] AC-4 : les Réglages s'ouvrent en tiroir de 720 px : en-tête, liste des
+  groupes (232 px) à gauche, détail d'**Impression** à droite ; cliquer une
+  ligne affiche son groupe et l'inverse dans la liste (RB1, RB1c, RB11).
+- [ ] AC-5 : chaque groupe a le contenu et l'ordre du contrat (table
+  « Groupes, contenu et résumés ») ; chaque réglage d'avant FT-132 y est, en
+  un seul endroit ; les onglets Deck, Rendu, Installation et Ce navigateur
+  n'existent plus.
+- [ ] AC-6 : en Silhouette, Fond perdu, Traits de coupe et Traits aux cartes
+  sont grisés et inertes, avec la note de grisé (RB7, E1) ; jusqu'à R3, Traits
+  aux cartes reste grisé quand les traits de coupe sont sur « Aucun »
+  (FT-059).
+- [ ] AC-7 : ouvrir **Couleur** charge la carte d'exemple (paire Avant /
+  Après) ; la paire, les curseurs du personnalisé et la planche couleur y
+  sont (RB4, E3).
+- [ ] AC-8 : web large : groupe « Cartes » sans upscale, « Ce navigateur »
+  à la place de « Fichiers et moteur », planche de calibrage dans
+  « Recto-verso et dos » (RB11, RB15, E4, E5).
+- [ ] AC-9 : le résumé de chaque ligne suit la valeur en direct (contrat).
 
 ### R2 — Téléphone et web étroit
 
-- [ ] AC-7 : premier niveau avec Papier et Disposition, puis les groupes
-  (RB8, RB10) ; une ligne ouvre le détail en second écran, retour en barre du
-  haut (RB9, RB14).
-- [ ] AC-8 : libellé au-dessus du contrôle, pleine largeur ; écrans dérivés
-  selon Q7.
+- [ ] AC-10 : premier niveau : Papier, Disposition de coupe, légendes de
+  famille, lignes de groupe de 56 px avec résumé et chevron, puis la ligne
+  « Upscale indisponible… » sur téléphone (RB8, RB10).
+- [ ] AC-11 : une ligne ouvre le détail en second écran titré du nom du
+  groupe ; le retour de la barre ramène au premier niveau ; au premier
+  niveau, il quitte les Réglages comme aujourd'hui (RB9, RB14).
+- [ ] AC-12 : dans le détail, libellé au-dessus du contrôle pleine largeur ;
+  téléphone : Couleur à trois préréglages (E6), « Fichiers » (dossier,
+  images des cartes, vider), « À propos » (version, licences) ; web étroit :
+  « Ce navigateur » ; Papier et Disposition aussi dans le détail Impression,
+  même valeur (Q4).
 
-### R3 — Détail des traits aux cartes
+### R3 — Détail des traits aux cartes (après la fusion de FT-131)
 
-- [ ] AC-9 : ligne « Détail » sous « Traits aux cartes », avec son résumé,
-  repliée à l'ouverture ; dépliée, elle montre Placement, Longueur,
-  Épaisseur, Couleur (RB2) ; grisée avec « Aucun » (RB16).
-- [ ] AC-10 : le PDF trace les traits aux cartes selon ces quatre valeurs,
-  droits et arrondis, sur les trois dispositions concernées ; aux défauts, le
-  tracé est celui d'aujourd'hui (Q2).
+- [ ] AC-13 : ligne « Détail » et son résumé sous « Traits aux cartes »,
+  repliée à chaque ouverture ; dépliée (bloc « Détail des traits aux
+  cartes »), elle montre Placement, Longueur, Épaisseur, Couleur (RB2) ;
+  grisée avec « Aucun » (RB16) et en Silhouette ; sur grand et petit écran.
+- [ ] AC-14 : le PDF trace les traits aux cartes (droits et arrondis) avec
+  ces quatre valeurs ; aux défauts, le tracé est celui d'avant FT-132, sauf
+  l'épaisseur (0,1 mm au lieu de 0,09 mm, Q2.2).
+- [ ] AC-15 : les traits aux cartes ne dépendent plus des traits de coupe
+  (E2) : grisés seulement en Silhouette, tracés même sans traits de coupe.
 
-### R4 — Cartes à deux côtés
+### R4 — Cartes à deux côtés (après la fusion de FT-131)
 
-- [ ] AC-11 : « Cartes à deux côtés » (Avant, Arrière, Les deux) en fin de
-  « Recto-verso et dos », avec sa note (RB5, RB14, RB15).
-- [ ] AC-12 : le plan des planches applique la table de Q3, avec et sans
-  recto-verso, sur le périmètre retenu.
+- [ ] AC-16 : « Cartes à deux côtés » (Avant, Arrière, Les deux) en fin de
+  « Recto-verso et dos », avec sa note, jamais grisé (RB5, RB14, RB15).
+- [ ] AC-17 : le plan des planches applique la table de Q3, avec et sans
+  recto-verso, aux cartes à deux faces de la source et aux designs perso à
+  verso ; les paires de jetons de `// Jetons` ne changent pas.
 
 ### Transverses
 
-- [ ] AC-13 : tout texte nouveau existe en français et en anglais ; les
-  tests de copy de FT-130 (`no_hardcoded_copy_test`, scènes) passent.
-- [ ] AC-14 : captures de chaque écran de l'app à côté de son écran de
-  maquette, desktop, téléphone et web, sombre et clair, montrées à Matéo à
-  chaque lot.
+- [ ] AC-18 : tout texte nouveau existe en français et en anglais
+  (`AppStrings`) ; les tests de copy de FT-130 passent.
+- [ ] AC-19 : à chaque lot, captures de l'app à côté de l'écran de maquette,
+  sombre et clair, desktop, téléphone et web, montrées à Matéo.
+- [ ] AC-20 : `flutter analyze` sans erreur ni avertissement ; suite verte
+  (hors échecs connus aussi rouges sur `main`).
 
 ## Cible de convergence
 
@@ -464,6 +559,8 @@ initiale (règle existante du codec).
 | R0 | domaine | `domain/models/print_settings.dart` | champs et enums nouveaux |
 | R0 | domaine | `domain/settings_codec.dart` | clés nouvelles, relecture |
 | R1 | présentation | `presentation/widgets/settings_panel.dart` | réécrit en liste + détail |
+| R1 | présentation | `presentation/widgets/settings_groups.dart` (nouveau) | groupes, résumés et contenus partagés grand écran / étroit |
+| R1 | présentation | `presentation/cubit/forge_state.dart` | `SettingsTab` supprimé |
 | R1 | présentation | `presentation/forge_page.dart` | largeur du tiroir |
 | R1, R2 | l10n | `lib/l10n/**` | copy nouvelle FR / EN |
 | R2 | présentation | `presentation/mobile/screens/mobile_settings_screen.dart` | premier niveau + détail |
@@ -484,21 +581,135 @@ initiale (règle existante du codec).
 
 ## Scénarios BDD de cadrage
 
-À écrire en P2, une fois Q1 à Q8 tranchées.
+### Couche domaine (R0)
+
+```gherkin
+Feature: Réglages d'impression FT-132
+
+  Scenario: AC-1 - Défauts des valeurs nouvelles
+    Given des réglages d'impression neufs
+    Then les traits aux cartes sont dehors, longs de 2,5 mm, épais de 0,1 mm, noirs
+    And les cartes à deux côtés valent « Les deux »
+
+  Scenario: AC-1 - Bornes et pas
+    When je règle la longueur à 7,3 mm puis à 0,2 mm puis à 3,2 mm
+    Then elle vaut 6, puis 1, puis 3 mm
+    When je règle l'épaisseur à 0,62 mm puis à 0,01 mm puis à 0,13 mm
+    Then elle vaut 0,5, puis 0,05, puis 0,15 mm
+
+  Scenario: AC-2 - Aller-retour du codec
+    Given des réglages avec placement « Les deux », 4 mm, 0,3 mm, gris, « Arrière »
+    When je les encode puis les décode
+    Then je retrouve exactement les mêmes réglages
+
+  Scenario: AC-3 - Fichier d'avant FT-132, traits de coupe sur « Aucun »
+    Given un fichier sans clé cardMarkLength, cutMarks « none », cardMarks « straight »
+    When je le décode
+    Then cardMarks vaut « none » et la longueur 2,5 mm
+
+  Scenario: AC-3 - Fichier d'avant FT-132, traits arrondis
+    Given un fichier sans clé cardMarkLength, cutMarks « front », cardMarks « rounded »
+    When je le décode
+    Then cardMarks vaut « rounded » et la longueur 1,5 mm
+
+  Scenario: AC-3 - Valeurs inconnues ou hors bornes
+    Given un fichier FT-132 avec placement « diagonal », longueur 40, épaisseur -1
+    When je le décode
+    Then placement vaut « outside », longueur 6 mm, épaisseur 0,05 mm
+```
+
+### Couche présentation (R1, R2)
+
+```gherkin
+Feature: Réglages en liste puis détail (grand écran)
+
+  Scenario: AC-4 - Ouverture sur Impression
+    Given les Réglages ouverts sur desktop
+    Then le tiroir fait 720 px, la liste 232 px
+    And la ligne « Impression » est inversée et le détail titré « Impression »
+
+  Scenario: AC-4 - Changer de groupe
+    When je clique « Recto-verso et dos »
+    Then le détail montre « Recto-verso », « Alignement du recto-verso », « Dos des cartes »
+    And la ligne « Recto-verso et dos » est inversée
+
+  Scenario: AC-5 - Plus d'onglets
+    Then aucun onglet « Deck », « Rendu » ni « Installation » n'est affiché
+
+  Scenario: AC-6 - Silhouette
+    Given la disposition Silhouette
+    Then Fond perdu, Traits de coupe et Traits aux cartes sont grisés et inertes
+    And la note « Repères d’angle lus par la machine… » est affichée
+
+  Scenario: AC-7 - Couleur charge la carte d'exemple
+    When je clique « Couleur »
+    Then la carte d'exemple est demandée une fois
+    And la paire Avant / Après et la planche couleur sont affichées
+
+  Scenario: AC-8 - Web large
+    Given les Réglages du web large
+    Then le groupe s'appelle « Cartes » et n'a pas d'upscale
+    And « Ce navigateur » remplace « Fichiers et moteur »
+    And la planche de calibrage est dans « Recto-verso et dos »
+
+  Scenario: AC-9 - Résumé en direct
+    When je choisis A3 dans le menu Papier
+    Then le résumé de la ligne Impression commence par « A3 »
+
+Feature: Réglages en liste puis détail (écran étroit)
+
+  Scenario: AC-10 - Premier niveau
+    Given les Réglages du téléphone
+    Then Papier et Disposition de coupe sont en tête, puis les deux familles de groupes
+
+  Scenario: AC-11 - Détail et retour
+    When je touche « Recto-verso et dos »
+    Then la barre affiche « Recto-verso et dos »
+    When je touche le retour
+    Then le premier niveau revient, et un second retour quitte les Réglages
+
+  Scenario: AC-12 - Téléphone
+    When j'ouvre « Couleur »
+    Then seuls Neutre, Lumineux et Vif sont proposés
+    When j'ouvre « À propos »
+    Then la version et le bouton Licences sont affichés
+```
+
+R3 et R4 : scénarios écrits au début de leur lot (après la fusion de
+FT-131), sur le modèle de la table de Q3 et des valeurs de Q2.
 
 ## Tests requis
 
-À écrire en P2.
+| Fichier lib impacté | Couche de test | Fichier de test | Cas minimum |
+|---------------------|----------------|-----------------|-------------|
+| `domain/models/print_settings.dart` | unitaire | `test/features/forge/domain/print_settings_ft132_test.dart` | AC-1 |
+| `domain/settings_codec.dart` | unitaire | `test/features/forge/domain/settings_codec_ft132_test.dart` | AC-2, AC-3 |
+| `presentation/widgets/settings_panel.dart`, `settings_groups.dart` | widget | `test/features/forge/presentation/settings_groups_test.dart` (nouveau) ; `settings_view_test.dart`, `forge_page_render_test.dart`, `forge_page_illustration_test.dart`, `display_language_setting_test.dart`, `web/web_forge_test.dart` adaptés | AC-4 à AC-9 |
+| `presentation/mobile/screens/mobile_settings_screen.dart` | widget | `test/features/forge/presentation/mobile/mobile_settings_test.dart` adapté | AC-10 à AC-12 |
+| `lib/l10n/**` | unitaire | `test/l10n/*` (scènes Réglages refaites) | AC-18 |
+| captures | outil hors suite | `tool/qa/ft132_reglages_captures_test.dart` | AC-19 |
 
 ## Matrice AC → BDD → unitaires → code → preuves
 
-À écrire en P2.
+| AC | Contrat UI | Scénarios BDD | Tests unitaires | Code | Preuves |
+|----|------------|---------------|-----------------|------|---------|
+| AC-1 | — | Défauts, bornes | `print_settings_ft132_test` | `print_settings.dart` | R0 |
+| AC-2, AC-3 | Persistance | Codec | `settings_codec_ft132_test` | `settings_codec.dart` | R0 |
+| AC-4 à AC-9 | Grand écran, groupes | Grand écran | `settings_groups_test` + adaptés | `settings_panel.dart`, `settings_groups.dart`, `forge_page.dart` | R1, captures |
+| AC-10 à AC-12 | Écran étroit | Écran étroit | `mobile_settings_test` | `mobile_settings_screen.dart`, `mobile_forge_page.dart` | R2, captures |
+| AC-13 à AC-15 | Détail | R3 | à écrire | planificateur, PDF, groupes | R3 |
+| AC-16, AC-17 | Recto-verso et dos | R4 | à écrire | planificateur, groupes | R4 |
+| AC-18 | Copy | — | `test/l10n` | `lib/l10n` | chaque lot |
+| AC-19 | toute la table | — | — | `tool/qa/ft132_*` | chaque lot |
+| AC-20 | — | — | suite | — | chaque lot |
 
 ## Journal de pivot
 
 | Date | Décision abandonnée | Nouvelle décision | Impacts resynchronisés |
 |------|---------------------|-------------------|------------------------|
-| 2026-12-21 | Traits aux cartes liés aux traits de coupe (FT-059) | Proposé : indépendants (E2), relecture qui garde le PDF | à confirmer |
+| 2026-12-21 | Traits aux cartes liés aux traits de coupe (FT-059) | Indépendants (E2, validé par Matéo) : relecture en R0 (`cutMarks` « Aucun » ⇒ `cardMarks` « Aucun »), levée du lien dans le plan et l'écran en R3 | AC-3, AC-6, AC-15 |
+| 2026-12-21 | Panneau desktop de 480 px à trois onglets (FT-100), web à onglet Ce navigateur (FT-106), téléphone en lignes et feuilles (FT-103) | Organisation B (liste puis détail), tiroir de 720 px, second écran sur étroit | AC-4 à AC-12 |
+| 2026-12-21 | Planche de calibrage du web dans Ce navigateur (FT-106) | Dans Recto-verso et dos comme sur desktop (E4) | AC-8 |
 
 ## Registre des dettes
 
