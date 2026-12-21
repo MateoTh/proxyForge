@@ -697,8 +697,8 @@ FT-131), sur le modèle de la table de Q3 et des valeurs de Q2.
 | AC-2, AC-3 | Persistance | Codec | `settings_codec_ft132_test` | `settings_codec.dart` | R0 |
 | AC-4 à AC-9 | Grand écran, groupes | Grand écran | `settings_groups_test` + adaptés | `settings_panel.dart`, `settings_groups.dart`, `forge_page.dart` | R1, captures |
 | AC-10 à AC-12 | Écran étroit | Écran étroit | `mobile_settings_test` | `mobile_settings_screen.dart`, `mobile_forge_page.dart` | R2, captures |
-| AC-13 à AC-15 | Détail | R3 | à écrire | planificateur, PDF, groupes | R3 |
-| AC-16, AC-17 | Recto-verso et dos | R4 | à écrire | planificateur, groupes | R4 |
+| AC-13 à AC-15 | Détail | R3 | `print_planner_ft132_test`, `pdf_card_marks_ft132_test`, `settings_card_marks_test` + adaptés | `print_plan.dart`, `print_planner.dart`, `pdf_document.dart`, `settings_groups.dart`, `forge_cubit.dart` | R3, captures |
+| AC-16, AC-17 | Recto-verso et dos | R4 | `print_planner_two_sided_test`, `settings_card_marks_test` | `print_planner.dart`, `settings_groups.dart`, `forge_cubit.dart` | R4, captures |
 | AC-18 | Copy | — | `test/l10n` | `lib/l10n` | chaque lot |
 | AC-19 | toute la table | — | — | `tool/qa/ft132_*` | chaque lot |
 | AC-20 | — | — | suite | — | chaque lot |
@@ -733,7 +733,7 @@ FT-131), sur le modèle de la table de Q3 et des valeurs de Q2.
 
 ## Réalisation
 
-### R0 — modèle et relecture (4e4b45e)
+### R0 — modèle et relecture (bcdd100)
 
 - `PrintSettings` : `cardMarkPlacement`, `cardMarkLength`, `cardMarkWidth`,
   `cardMarkColor`, `twoSided`, bornes et pas de Q2, arrondi au pas.
@@ -742,7 +742,7 @@ FT-131), sur le modèle de la table de Q3 et des valeurs de Q2.
   ⇒ `cardMarks` « Aucun » (E2), longueur 1,5 mm pour « Arrondis », sinon
   2,5 ; valeur absente, inconnue ou hors bornes ⇒ valeur initiale ou bornée.
 
-### R1 — grand écran (6ebe87c, captures f96d0aa)
+### R1 — grand écran (45e0976, captures 7490d81)
 
 - `widgets/settings_groups.dart` (nouveau) : groupes, titres et résumés par
   plateforme (`SettingsHost`), ligne de groupe, légende de famille, ligne de
@@ -760,7 +760,7 @@ FT-131), sur le modèle de la table de Q3 et des valeurs de Q2.
   illustration, langue, web, scènes l10n) ; formats de papier ajoutés aux
   noms neutres du contrôle de traduction.
 
-### R2 — téléphone et web étroit
+### R2 — téléphone et web étroit (59b7513, captures ac449b6)
 
 - `mobile/screens/mobile_settings_screen.dart` réécrit : premier niveau
   (Papier, Disposition, familles, lignes de 56, ligne d'upscale sur
@@ -769,6 +769,46 @@ FT-131), sur le modèle de la table de Q3 et des valeurs de Q2.
   au téléphone.
 - Les lignes et feuilles de FT-103 (`MobileKeys.row*`, options de feuille)
   ne sont plus montées ; leurs tests sont réécrits sur les groupes.
+
+Branche remise à jour sur `main` (FT-131, FT-133) avant R3 : rebase, outil
+de captures corrigé (couleur de bordure retirée par FT-131), d35f8db.
+
+### R3 — détail des traits aux cartes (0ce724a, captures 00fe732)
+
+- `CornerMarkStyle` (placement, épaisseur, couleur) porté par `PrintPage` ;
+  le planificateur trace les traits droits et les amorces des arrondis à
+  `cardMarkLength`, en Silhouette rien, sans lien avec les traits de coupe
+  (E2), planche de calibrage comprise.
+- `pdf_document.dart` : filet d'épaisseur w ; « Noir » liseré blanc,
+  « Blanc » liseré noir, de même épaisseur ; « Gris » 50 % sans liseré ;
+  « Dehors » filet contre le bord côté chute, « Dedans » le miroir,
+  « Les deux » centré, liseré des deux côtés. Arcs : mêmes règles sur le
+  rayon.
+- Écran : `CardMarkDetail` (ligne « Détail » repliée à chaque ouverture,
+  bloc rattaché déplié), `SettingsStepper` (cases de 30, valeur mono 12,
+  borne atteinte = signe atténué et inerte) ; grisé avec « Aucun » et en
+  Silhouette ; « Traits aux cartes » n'est plus grisé sans traits de coupe.
+- Cubit : `setCardMarkPlacement`, `setCardMarkLength`, `setCardMarkWidth`,
+  `setCardMarkColor` (bornes et pas du modèle).
+- Tests mis au contrat : épaisseur 0,1 mm (0,283 pt, liseré 0,567 pt),
+  empreinte du PDF neutre relevée à nouveau (même longueur), arrondis
+  enregistrés relus à 1,5 mm, traits gardés sans traits de coupe.
+
+### R4 — cartes à deux côtés (6ba7f12, captures 00fe732)
+
+- Planificateur : pour une carte à deux faces de la source ou un design
+  perso à verso (même branche), « Avant » / « Arrière » ne gardent que la
+  face choisie, traitée comme une carte à une face (dos choisi au verso,
+  planche simple face sans dos, un emplacement sans recto-verso) ; « Les
+  deux » inchangé ; les paires de `// Jetons` (FT-023) ne passent pas par
+  ce réglage. Le pipeline ne change pas (Q3.2), le compte de cartes reste
+  celui des exemplaires (Q3.3).
+- Écran : ligne « Cartes à deux côtés » et sa note après le bloc « Dos des
+  cartes », jamais grisée ; `setTwoSided`.
+
+Suite : +3457 verte ; `flutter analyze` sans erreur ni avertissement. Les
+cases des critères restent à cocher en QA, après le regard de Matéo sur les
+captures (AC-19).
 
 ## Hors scope
 
