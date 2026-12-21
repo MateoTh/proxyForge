@@ -34,7 +34,8 @@ Future<void> main() async {
             int quality = 92,
             ColorCorrection color = ColorCorrection.neutral,
           }) async {
-            await Future<void>.delayed(Duration.zero);
+            // Pas de retour à l'interface : la page peut être en arrière-plan, où
+            // Chrome ralentit les minuteries ; on mesure le calcul seul.
             return flattenBytes(
               files[path]!,
               bleed,

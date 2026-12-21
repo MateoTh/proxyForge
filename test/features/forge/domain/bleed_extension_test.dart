@@ -115,6 +115,23 @@ void main() {
       expect(at(out, 0, 0), (0, 0, 255, 255));
     });
 
+    test('Le liseré opaque assombri qui borde l’arrondi est rempli aussi', () {
+      // 1000 × 1400 : coin transparent de 20 px, bordé d'un liseré opaque
+      // sombre de 2 px (comme sur les PNG Scryfall), bord vert ensuite.
+      final src = image(1000, 1400, (x, y) {
+        if (x < 20 && y < 20) return (0, 0, 0, 0);
+        if (x < 22 && y < 22) return (40, 40, 40, 255);
+        return (0, 200, 0, 255);
+      });
+
+      final out = extendForBleed(src, 0);
+
+      expect(at(out, 21, 21), (0, 200, 0, 255));
+      expect(at(out, 20, 5), (0, 200, 0, 255));
+      // Hors des coins, rien n'est touché.
+      expect(at(out, 500, 700), (0, 200, 0, 255));
+    });
+
     test('Chaque quart a la couleur de ses propres bords', () {
       // Moitié haute bleue, moitié basse verte, quatre coins transparents.
       final src = image(100, 140, (x, y) {
@@ -140,6 +157,22 @@ void main() {
         expect(out.bytes.sublist(i, i + 4), [0, 0, 0, 255]);
       }
     });
+  });
+
+  test('AC-1 - En RGB, mêmes pixels sans canal alpha', () {
+    final src = image(4, 3, unique);
+
+    final rgba = extendForBleed(src, 2);
+    final rgb = extendForBleed(src, 2, rgb: true);
+
+    expect(rgb.channels, 3);
+    expect(rgb.bytes.length, 8 * 7 * 3);
+    for (var i = 0; i < 8 * 7; i++) {
+      expect(
+        rgb.bytes.sublist(i * 3, i * 3 + 3),
+        rgba.bytes.sublist(i * 4, i * 4 + 3),
+      );
+    }
   });
 
   test('AC-4 - Le fond perdu en pixels suit la largeur de l’image', () {

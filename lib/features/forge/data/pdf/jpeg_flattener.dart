@@ -72,13 +72,14 @@ FlatJpeg flattenBytes(
       decoded.height,
     ),
     bleedPixels(decoded.width, bleed),
+    rgb: true,
   );
-  color.applyRgb(extended.bytes, channels: 4);
+  color.applyRgb(extended.bytes);
   final out = img.Image.fromBytes(
     width: extended.width,
     height: extended.height,
     bytes: extended.bytes.buffer,
-    numChannels: 4,
+    numChannels: 3,
   );
   return FlatJpeg(
     Uint8List.fromList(img.encodeJpg(out, quality: quality)),

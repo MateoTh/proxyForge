@@ -1,13 +1,15 @@
 import 'dart:typed_data';
 
-/// Pixels RGBA 8 bits, rangée par rangée, sans marge.
+/// Pixels 8 bits, rangée par rangée, sans marge : RGBA ([channels] = 4) ou
+/// RGB ([channels] = 3, sortie de [extendForBleed] pour un encodeur JPEG).
 class RgbaPixels {
-  const RgbaPixels(this.bytes, this.width, this.height);
+  const RgbaPixels(this.bytes, this.width, this.height, {this.channels = 4});
 
-  /// `width × height × 4` octets : r, g, b, a.
+  /// `width × height × channels` octets : r, g, b (, a).
   final Uint8List bytes;
   final int width;
   final int height;
+  final int channels;
 }
 
 /// Fond perdu en pixels d'une image de [width] px de large, pour une part
@@ -20,19 +22,27 @@ int bleedPixels(int width, double fraction) => (width * fraction).round();
 ///   anticrénelé, sombre sur les PNG Scryfall) prend, en couleur pleine, la
 ///   moyenne des pixels opaques de son quart, prise le long des deux bords
 ///   juste après l'arrondi — de 7 % à 14 % de la largeur depuis le coin, sur
-///   1,2 % de profondeur. Quart sans pixel opaque : noir.
+///   1,2 % de profondeur. Quart sans pixel opaque : noir. Dans les quatre
+///   coins (carrés de 7 % de la largeur), les pixels opaques à moins de 0,3 %
+///   de la largeur d'un pixel non opaque la prennent aussi : sur les PNG
+///   Scryfall, ils sont encore assombris par l'arrondi.
 /// - AC-1 : le fond perdu est le reflet de la carte autour de chaque bord ;
 ///   un pixel à d px dehors vaut le pixel à d − 1 px dedans, sur chaque axe.
 ///
+/// [src] est en RGBA. La sortie est en RGBA, ou en RGB si [rgb] (un JPEG
+/// s'encode bien plus vite sans canal alpha).
+///
 /// Dart pur (FT-131) : partagé par le PDF, les vignettes et l'écran Terminé.
-RgbaPixels extendForBleed(RgbaPixels src, int bleed) {
+RgbaPixels extendForBleed(RgbaPixels src, int bleed, {bool rgb = false}) {
   final w = src.width;
   final h = src.height;
   final s = src.bytes;
   final corners = _cornerColors(src);
+  final fill = _fillMask(src);
   final outW = w + 2 * bleed;
   final outH = h + 2 * bleed;
-  final out = Uint8List(outW * outH * 4);
+  final step = rgb ? 3 : 4;
+  final out = Uint8List(outW * outH * step);
 
   int mirror(int v, int n) {
     if (v < 0) v = -v - 1;
@@ -54,7 +64,7 @@ RgbaPixels extendForBleed(RgbaPixels src, int bleed) {
     for (var x = 0; x < outW; x++) {
       final sx = xs[x];
       final i = row + sx * 4;
-      if (s[i + 3] == 255) {
+      if (fill[sy * w + sx] == 0) {
         out[o] = s[i];
         out[o + 1] = s[i + 1];
         out[o + 2] = s[i + 2];
@@ -64,11 +74,60 @@ RgbaPixels extendForBleed(RgbaPixels src, int bleed) {
         out[o + 1] = (c >> 8) & 0xFF;
         out[o + 2] = c & 0xFF;
       }
-      out[o + 3] = 255;
-      o += 4;
+      if (!rgb) out[o + 3] = 255;
+      o += step;
     }
   }
-  return RgbaPixels(out, outW, outH);
+  return RgbaPixels(out, outW, outH, channels: step);
+}
+
+/// 1 pour chaque pixel à remplir : non opaque, ou opaque près d'un pixel non
+/// opaque dans un coin (liseré de l'arrondi).
+Uint8List _fillMask(RgbaPixels src) {
+  final w = src.width;
+  final h = src.height;
+  final s = src.bytes;
+  final mask = Uint8List(w * h);
+  var any = false;
+  for (var p = 0, i = 3; p < mask.length; p++, i += 4) {
+    if (s[i] != 255) {
+      mask[p] = 1;
+      any = true;
+    }
+  }
+  if (!any) return mask;
+  final box = (w * 0.07).round().clamp(0, (w < h ? w : h) ~/ 2);
+  final d = (w * 0.003).round().clamp(1, 1 << 20);
+  for (final (x0, y0) in [
+    (0, 0),
+    (w - box, 0),
+    (0, h - box),
+    (w - box, h - box),
+  ]) {
+    // Dilatation séparable de [d] px, sur le carré du coin seulement.
+    final rows = Uint8List(box * box);
+    for (var y = 0; y < box; y++) {
+      for (var x = 0; x < box; x++) {
+        var hit = 0;
+        for (var k = -d; k <= d && hit == 0; k++) {
+          final xx = x0 + x + k;
+          if (xx >= 0 && xx < w) hit = mask[(y0 + y) * w + xx];
+        }
+        rows[y * box + x] = hit;
+      }
+    }
+    for (var y = 0; y < box; y++) {
+      for (var x = 0; x < box; x++) {
+        var hit = 0;
+        for (var k = -d; k <= d && hit == 0; k++) {
+          final yy = y + k;
+          if (yy >= 0 && yy < box) hit = rows[yy * box + x];
+        }
+        if (hit == 1) mask[(y0 + y) * w + x0 + x] = 1;
+      }
+    }
+  }
+  return mask;
 }
 
 /// Couleur `0xRRGGBB` de chaque quart : haut-gauche, haut-droit, bas-gauche,
