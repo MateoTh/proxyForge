@@ -1,9 +1,10 @@
+import '../../../../l10n/app_strings.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../domain/models/deck_entry.dart';
 import '../cubit/forge_state.dart';
 import '../forge_keys.dart';
-import '../formats.dart';
 import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
 import '../theme/forge_text.dart';
@@ -31,7 +32,7 @@ class FallbacksList extends StatelessWidget {
         spacing: 8,
         children: [
           Text(
-            fallbacksTitle,
+            AppStrings.of(context).fallbacksTitle,
             style: ForgeText.ui(14, color: c.fg1, weight: FontWeight.w700),
           ),
           for (final card in cards)
@@ -56,7 +57,7 @@ class FallbacksList extends StatelessWidget {
                     Expanded(
                       child: Text(
                         // FT-080 : « · MID 122 existe en français. »
-                        fallbackReasonWith(
+                        AppStrings.of(context).fallbackReasonWith(
                           preview.alternativeFor(card),
                           card.explicitLang ?? preview.preferredLanguage,
                         ),
@@ -69,7 +70,7 @@ class FallbacksList extends StatelessWidget {
               ),
             ),
           Text(
-            fallbacksHint(preview.preferredLanguage),
+            AppStrings.of(context).fallbacksHint(preview.preferredLanguage),
             style: ForgeText.ui(12, color: c.fg4),
           ),
         ],

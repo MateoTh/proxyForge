@@ -5,7 +5,8 @@ import '../theme/forge_icons.dart';
 import '../theme/forge_text.dart';
 import '../widgets/game_scope.dart';
 
-/// FT-089 : mention « usage personnel · Scryfall · Wizards ». FT-105 :
+/// FT-089 : mention d'usage · Scryfall · Wizards (FT-130 : « pas comme des
+/// cartes authentiques » au lieu de « pas pour la revente »). FT-105 :
 /// longue (ordinateur), le texte seul en `caption` `fg3` ; courte
 /// (téléphone), avec le bouclier.
 class WebMention extends StatelessWidget {

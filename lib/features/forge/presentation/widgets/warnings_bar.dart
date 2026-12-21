@@ -1,7 +1,8 @@
+import '../../../../l10n/app_strings.dart';
+
 import 'package:flutter/material.dart';
 
 import '../cubit/forge_state.dart';
-import '../formats.dart';
 import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
 import '../theme/forge_text.dart';
@@ -54,13 +55,13 @@ class _WarningsBarState extends State<WarningsBar> {
           children: [
             Icon(ForgeIcons.alert, size: 16, color: c.wa),
             Text(
-              'Avertissements',
+              AppStrings.of(context).warningsLabel,
               style: ForgeText.ui(13, color: c.fg1, weight: FontWeight.w700),
             ),
             Text('(${w.count})', style: ForgeText.mono(12, color: c.fg4)),
             Flexible(
               child: Text(
-                '— ${warningsSummary(unrecognized: w.unrecognized.length, notFound: w.notFound.length, freeSlots: w.sheetFill?.free ?? 0)}',
+                '— ${AppStrings.of(context).warningsSummary(unrecognized: w.unrecognized.length, notFound: w.notFound.length, freeSlots: w.sheetFill?.free ?? 0)}',
                 overflow: TextOverflow.ellipsis,
                 style: ForgeText.ui(13, color: c.fg3),
               ),

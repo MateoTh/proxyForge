@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -378,14 +379,38 @@ void main() {
     ) async {
       await pumpHome(tester);
       expect(insideViewport(tester, tester.getRect(decklistCard())), isTrue);
-      expect(
-        insideViewport(tester, rectOf(tester, ForgeKeys.webMention)),
-        isTrue,
-        reason: 'à 1280 × 800, le pied est visible',
-      );
 
       await pumpHome(tester, size: const Size(720, 800));
       expect(insideViewport(tester, tester.getRect(decklistCard())), isTrue);
+    });
+
+    // FT-130 (décision de Matéo du 2026-12-20) : la mention française ne
+    // tient plus sous le pli à 1280 × 800 (elle n'y tenait déjà pas en
+    // entier : sa boîte était plafonnée et « affilié. » coupé, sans
+    // défilement possible). La page défile jusqu'à la fin de la mention.
+    testWidgets('AC-2 - The whole mention is reachable by scrolling', (
+      tester,
+    ) async {
+      for (final size in const [Size(1280, 800), Size(1440, 900)]) {
+        await pumpHome(tester, size: size);
+        final text = find.descendant(
+          of: find.byKey(ForgeKeys.webMention),
+          matching: find.byType(RichText),
+        );
+        final paragraph = tester.renderObject<RenderParagraph>(text);
+        expect(
+          paragraph.size.height,
+          paragraph.getMaxIntrinsicHeight(paragraph.size.width),
+          reason: '$size : aucune ligne de la mention coupée',
+        );
+        await tester.drag(find.byType(CustomScrollView), const Offset(0, -400));
+        await tester.pump();
+        expect(
+          insideViewport(tester, rectOf(tester, ForgeKeys.webMention)),
+          isTrue,
+          reason: '$size : la mention entière se lit en bas de page',
+        );
+      }
     });
 
     testWidgets('AC-2 - The decklist card fits once filled', (tester) async {

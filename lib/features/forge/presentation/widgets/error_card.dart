@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../../l10n/app_strings.dart';
+
 import '../../domain/models/forge_failure.dart';
-import '../formats.dart';
 import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
 import '../theme/forge_text.dart';
@@ -44,11 +45,12 @@ class ErrorCard extends StatelessWidget {
             spacing: 4,
             children: [
               Text(
-                failureTitle(failure),
+                AppStrings.of(context).failureTitle(failure),
                 style: ForgeText.ui(14, color: c.fg1, weight: FontWeight.w700),
               ),
               Text(
-                failureBody(failure, copy: GameScope.copyOf(context)),
+                AppStrings.of(context)
+                    .failureBody(failure, copy: GameScope.copyOf(context)),
                 style: ForgeText.ui(13, color: c.fg3, height: 1.5),
               ),
             ],
@@ -62,12 +64,15 @@ class ErrorCard extends StatelessWidget {
       children: [
         if (failure.retryable)
           ForgePrimaryButton(
-            label: 'Réessayer',
+            label: AppStrings.of(context).retryLabel,
             height: 32,
             horizontalPadding: 14,
             onPressed: onRetry,
           ),
-        ForgeSecondaryButton(label: 'Modifier la decklist', onPressed: onEdit),
+        ForgeSecondaryButton(
+          label: AppStrings.of(context).doneEditDecklistLabel,
+          onPressed: onEdit,
+        ),
       ],
     );
     return Container(

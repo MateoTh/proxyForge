@@ -1,3 +1,5 @@
+import '../../../../l10n/app_strings.dart';
+
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -20,7 +22,6 @@ import 'copied_toast.dart';
 import 'export_menu.dart';
 import 'forge_buttons.dart';
 import 'sheet_view.dart';
-import '../web/web_formats.dart';
 import 'game_scope.dart';
 
 /// Une planche de Terminé : la page recto d'une feuille d'un des PDF.
@@ -147,7 +148,8 @@ class _DoneViewState extends State<DoneView> {
     final pdfs = outcome.pdfs;
     final sheetCount = pdfs.fold(0, (n, p) => n + p.sheets);
     final warnings = state.warnings;
-    final changed = changedArtworksLabel(state.changedArtworks);
+    final changed = AppStrings.of(context)
+        .changedArtworksLabel(state.changedArtworks);
 
     final web = widget.isWeb;
     // FT-107 : les marges du cadre web, sur desktop aussi.
@@ -176,7 +178,7 @@ class _DoneViewState extends State<DoneView> {
                       Icon(ForgeIcons.checkCircle, size: 16, color: c.ok),
                     ),
                     Text(
-                      doneStatusLabel,
+                      AppStrings.of(context).doneStatusLabel,
                       style: ForgeText.ui(
                         ForgeSize.body,
                         color: c.ok,
@@ -186,7 +188,7 @@ class _DoneViewState extends State<DoneView> {
                   ],
                 ),
                 Text(
-                  sheetsLabel(sheetCount),
+                  AppStrings.of(context).sheetsLabel(sheetCount),
                   softWrap: false,
                   style: ForgeText.display(ForgeSize.screen, color: c.fg1),
                 ),
@@ -206,7 +208,7 @@ class _DoneViewState extends State<DoneView> {
                         ),
                       ),
                       Text(
-                        doneFileDetail(
+                        AppStrings.of(context).doneFileDetail(
                           cards: pdf.plan?.cardCount ?? 0,
                           bytes: pdf.bytes,
                         ),
@@ -221,8 +223,9 @@ class _DoneViewState extends State<DoneView> {
               ForgePrimaryButton.screen(
                 key: ForgeKeys.revealAll,
                 label: web
-                    ? webDownloadPdfLabel(written)
-                    : revealLabel(Theme.of(context).platform),
+                    ? AppStrings.of(context).webDownloadPdfLabel(written)
+                    : AppStrings.of(context)
+                          .revealLabel(Theme.of(context).platform),
                 icon: web ? ForgeIcons.download : ForgeIcons.folder,
                 // Sans page, aucun fichier n'a été écrit.
                 onPressed: written > 0 ? widget.onReveal : null,
@@ -230,13 +233,13 @@ class _DoneViewState extends State<DoneView> {
               if (web)
                 ForgeSecondaryButton.screen(
                   key: ForgeKeys.webOpenInTab,
-                  label: webOpenInTabLabel,
+                  label: AppStrings.of(context).webOpenInTabLabel,
                   icon: ForgeIcons.openTab,
                   onPressed: written > 0 ? () => widget.onOpenPdfAt(0) : null,
                 ),
               ForgeSecondaryButton.screen(
                 key: ForgeKeys.newDecklist,
-                label: 'Nouvelle decklist',
+                label: AppStrings.of(context).newDecklistLabel,
                 onPressed: widget.onNewDecklist,
               ),
             ],
@@ -266,7 +269,9 @@ class _DoneViewState extends State<DoneView> {
               else
                 ForgeSecondaryButton.flat(
                   key: ForgeKeys.copyDecklist,
-                  label: _copied ? decklistCopiedLabel : copyDecklistShortLabel,
+                  label: _copied
+                      ? AppStrings.of(context).decklistCopiedLabel
+                      : AppStrings.of(context).copyDecklistShortLabel,
                   icon: _copied ? ForgeIcons.check : ForgeIcons.copy,
                   onPressed: _copy,
                 ),
@@ -295,7 +300,8 @@ class _DoneViewState extends State<DoneView> {
                       key: ValueKey('done-sheet-$i'),
                       index: i,
                       sheet: sheet,
-                      caption: doneSheetCaption(sheet.pageNumber, sheet.kind),
+                      caption: AppStrings.of(context)
+                          .doneSheetCaption(sheet.pageNumber, sheet.kind),
                       layout: state.settings.print.cutLayout,
                       thumbnailImage: widget.thumbnailImage,
                       onOpen: () => widget.onOpenPdfAt(sheet.pdfIndex),
@@ -438,16 +444,16 @@ class _PrintReminder extends StatelessWidget {
         TextSpan(
           style: ForgeText.ui(ForgeSize.body, color: c.fg1),
           children: [
-            const TextSpan(text: webPrintReminderLead),
+            TextSpan(text: AppStrings.of(context).webPrintReminderLead),
             TextSpan(
-              text: webPrintReminderStrong,
+              text: AppStrings.of(context).webPrintReminderStrong,
               style: ForgeText.ui(
                 ForgeSize.body,
                 color: c.fg1,
                 weight: FontWeight.w700,
               ),
             ),
-            TextSpan(text: webPrintReminderTail(duplex)),
+            TextSpan(text: AppStrings.of(context).webPrintReminderTail(duplex)),
           ],
         ),
       ),
@@ -603,7 +609,7 @@ class _WarningsBar extends StatelessWidget {
           children: [
             Icon(ForgeIcons.alert, size: 16, color: c.wa),
             Text(
-              'Avertissements',
+              AppStrings.of(context).warningsLabel,
               style: ForgeText.ui(
                 ForgeSize.body,
                 color: c.fg1,
@@ -616,7 +622,7 @@ class _WarningsBar extends StatelessWidget {
             ),
             Expanded(
               child: Text(
-                '— ${warningsSummary(unrecognized: w.unrecognized.length, notFound: w.notFound.length, freeSlots: w.sheetFill?.free ?? 0)}',
+                '— ${AppStrings.of(context).warningsSummary(unrecognized: w.unrecognized.length, notFound: w.notFound.length, freeSlots: w.sheetFill?.free ?? 0)}',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: ForgeText.ui(ForgeSize.body, color: c.fg3),
@@ -651,20 +657,23 @@ class _WarningsPanel extends StatelessWidget {
         _Row(
           title: 'Ligne non reconnue',
           middle: line.raw,
-          note: unrecognizedNote(line.lineNumber),
+          note: AppStrings.of(context).unrecognizedNote(line.lineNumber),
         ),
       for (final card in w.notFound)
         _Row(
           title: GameScope.copyOf(context).notFoundTitleOne,
           middle: notFoundLine(card),
-          note: notFoundNote,
+          note: AppStrings.of(context).notFoundNote,
         ),
       if (w.sheetFill case final fill?)
-        _Row(title: 'Dernière feuille incomplète', text: sheetFillText(fill)),
+        _Row(
+          title: AppStrings.of(context).sheetFillSectionTitle,
+          text: AppStrings.of(context).sheetFillText(fill),
+        ),
       if (w.upscaleSkipped case final reason?)
         _Row(
-          title: 'Upscale ignoré',
-          text: '${upscaleSkippedLead(reason)}745×1040.',
+          title: AppStrings.of(context).upscaleSkippedTitle,
+          text: '${AppStrings.of(context).upscaleSkippedLead(reason)}745×1040.',
         ),
     ];
     final line = BorderSide(color: c.bd);
@@ -694,7 +703,7 @@ class _WarningsPanel extends StatelessWidget {
             child: Align(
               alignment: Alignment.centerRight,
               child: ForgeSecondaryButton.flat(
-                label: doneEditDecklistLabel,
+                label: AppStrings.of(context).doneEditDecklistLabel,
                 onPressed: onEditDecklist,
               ),
             ),

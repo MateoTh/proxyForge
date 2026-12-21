@@ -1,3 +1,5 @@
+import '../../../../../l10n/app_strings.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../../forge/presentation/mobile/widgets/mobile_import_sheet.dart'
@@ -9,7 +11,6 @@ import '../../../../forge/presentation/theme/forge_icons.dart';
 import '../../../../forge/presentation/theme/forge_text.dart';
 import '../../../domain/ports/printer_link.dart';
 import '../../cubit/token_print_state.dart';
-import '../token_print_formats.dart';
 import '../token_print_keys.dart';
 
 /// Feuille « Imprimante » (FT-104, TH3) : cadre des feuilles mobiles, en-tête
@@ -55,7 +56,7 @@ class PrinterPickerSheet extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             MobileSheetHeader(
-              title: pickerTitle,
+              title: AppStrings.of(context).pickerTitle,
               onClose: onClose,
               closeKey: TokenPrintKeys.pickerClose,
             ),
@@ -71,7 +72,7 @@ class PrinterPickerSheet extends StatelessWidget {
                     ),
                     Flexible(
                       child: Text(
-                        scanningLabel,
+                        AppStrings.of(context).scanningLabel,
                         overflow: TextOverflow.ellipsis,
                         style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
                       ),
@@ -80,31 +81,32 @@ class PrinterPickerSheet extends StatelessWidget {
                 ),
               ),
             switch (picker.status) {
-              PickerStatus.bluetoothOff => const _Message(
+              PickerStatus.bluetoothOff => _Message(
                 icon: Icons.bluetooth_disabled,
-                title: bluetoothOffTitle,
-                body: bluetoothOffBody,
+                title: AppStrings.of(context).bluetoothOffTitle,
+                body: AppStrings.of(context).bluetoothOffBody,
               ),
               PickerStatus.denied => _Message(
                 icon: Icons.lock_outline,
-                title: bluetoothDeniedTitle,
-                body: bluetoothDeniedBody,
-                action: openSettingsLabel,
+                title: AppStrings.of(context).bluetoothDeniedTitle,
+                body: AppStrings.of(context).bluetoothDeniedBody,
+                action: AppStrings.of(context).openSettingsLabel,
                 onAction: onOpenSettings,
               ),
-              PickerStatus.unsupported => const _Message(
+              PickerStatus.unsupported => _Message(
                 icon: Icons.lock_outline,
-                title: bluetoothDeniedTitle,
-                body: bluetoothDeniedBody,
+                title: AppStrings.of(context).bluetoothDeniedTitle,
+                body: AppStrings.of(context).bluetoothDeniedBody,
               ),
               PickerStatus.notFound => _Message(
                 icon: Icons.print_disabled_outlined,
-                title: noPrinterFoundTitle,
-                body: noPrinterFoundBody,
-                action: relaunchLabel,
+                title: AppStrings.of(context).noPrinterFoundTitle,
+                body: AppStrings.of(context).noPrinterFoundBody,
+                action: AppStrings.of(context).relaunchLabel,
                 onAction: onRescan,
               ),
-              PickerStatus.scanning || PickerStatus.done => _devices(c),
+              PickerStatus.scanning ||
+              PickerStatus.done => _devices(context, c),
             },
           ],
         ),
@@ -112,7 +114,7 @@ class PrinterPickerSheet extends StatelessWidget {
     );
   }
 
-  Widget _devices(ForgeColors c) {
+  Widget _devices(BuildContext context, ForgeColors c) {
     final others = picker.others;
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
@@ -131,8 +133,8 @@ class PrinterPickerSheet extends StatelessWidget {
           if (others.isNotEmpty)
             _SheetRow(
               key: TokenPrintKeys.otherDevices,
-              title: otherDevicesLabel,
-              detail: nearbyDevicesLabel(others.length),
+              title: AppStrings.of(context).otherDevicesLabel,
+              detail: AppStrings.of(context).nearbyDevicesLabel(others.length),
               chevron: picker.othersOpen
                   ? Icons.expand_more
                   : ForgeIcons.chevRight,
@@ -169,10 +171,10 @@ class PrinterDeviceRow extends StatelessWidget {
     key: TokenPrintKeys.deviceRow(device.id),
     title: device.name,
     detail: !compatible
-        ? unsupportedModelLabel
+        ? AppStrings.of(context).unsupportedModelLabel
         : connected
-        ? connectedDeviceLabel
-        : compatibleLabel,
+        ? AppStrings.of(context).connectedDeviceLabel
+        : AppStrings.of(context).compatibleLabel,
     muted: !compatible,
     chevron: compatible ? ForgeIcons.chevRight : null,
     onTap: compatible ? onTap : null,

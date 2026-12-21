@@ -1,9 +1,10 @@
+import '../../../../../l10n/app_strings.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../../forge/presentation/theme/forge_colors.dart';
 import '../../../../forge/presentation/theme/forge_icons.dart';
 import '../../../../forge/presentation/theme/forge_text.dart';
-import '../token_print_formats.dart';
 import '../token_print_keys.dart';
 
 /// Bandeau imprimante (FT-104, TH1) : pleine largeur sous la barre, 52 de
@@ -54,7 +55,9 @@ class PrinterBand extends StatelessWidget {
                   ),
                 Expanded(
                   child: Text(
-                    name == null ? noPrinterLabel : connectedSuffix.trim(),
+                    name == null
+                        ? AppStrings.of(context).noPrinterLabel
+                        : AppStrings.of(context).connectedSuffix.trim(),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: ForgeText.ui(ForgeSize.body, color: c.fg3),
@@ -65,7 +68,9 @@ class PrinterBand extends StatelessWidget {
                   child: Center(
                     widthFactor: 1,
                     child: Text(
-                      name == null ? choosePrinterLabel : changePrinterLabel,
+                      name == null
+                          ? AppStrings.of(context).choosePrinterLabel
+                          : AppStrings.of(context).changePrinterLabel,
                       style: ForgeText.ui(ForgeSize.body, color: c.fg1)
                           .copyWith(
                             decoration: TextDecoration.underline,

@@ -1,8 +1,9 @@
+import '../../../../l10n/app_strings.dart';
+
 import 'package:flutter/material.dart';
 
 import '../cubit/forge_state.dart';
 import '../forge_keys.dart';
-import '../formats.dart';
 import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
 import '../theme/forge_radius.dart';
@@ -145,7 +146,7 @@ class _CardTileState extends State<CardTile> {
         tagKey: key,
         tag: CardLanguage.en.tag,
         warn: true,
-        tooltip: fallbackTooltip(
+        tooltip: AppStrings.of(context).fallbackTooltip(
           card.explicitLang ?? widget.preferredLanguage,
           card.code,
         ),
@@ -307,15 +308,18 @@ class _CardTileState extends State<CardTile> {
                 // FT-077 : un design remplace le code par « Perso · nom » ;
                 // FT-099 (M4, M5) : puces de la charte.
                 if (card.missingDesign != null)
-                  const Flexible(
+                  Flexible(
                     child: ForgeChip(
-                      missingDesignTitle,
+                      AppStrings.of(context).missingDesignTitle,
                       tone: ForgeChipTone.warn,
                       icon: ForgeIcons.alert,
                     ),
                   )
                 else if (card.design case final design?) ...[
-                  const ForgeChip(persoLabel, tone: ForgeChipTone.inv),
+                  ForgeChip(
+                    AppStrings.of(context).persoLabel,
+                    tone: ForgeChipTone.inv,
+                  ),
                   Flexible(
                     child: Text(
                       design.name,
@@ -356,13 +360,14 @@ class _CardTileState extends State<CardTile> {
       tile = DesignDropTarget(
         dropKey: ForgeKeys.cardDrop(card.key),
         onImage: onImage,
-        overlay: (context) => TileDropOverlay(dropOnTileLabel(card.name)),
+        overlay: (context) =>
+            TileDropOverlay(AppStrings.of(context).dropOnTileLabel(card.name)),
         child: tile,
       );
     }
     if (!clickable) {
       tile = Tooltip(
-        message: "Pas d'autres impressions connues",
+        message: AppStrings.of(context).noOtherPrintingsTooltip,
         decoration: BoxDecoration(
           color: c.tip,
           boxShadow: ForgeShadow.ofColors(ForgeColors.of(context)),
@@ -443,7 +448,7 @@ class FlipBadgeButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
     return Tooltip(
-      message: dfcFlipLabel(flipped: flipped),
+      message: AppStrings.of(context).dfcFlipLabel(flipped: flipped),
       decoration: BoxDecoration(color: c.tip),
       textStyle: ForgeText.ui(ForgeSize.caption, color: c.tipFg),
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
@@ -471,7 +476,7 @@ class _FrameBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
     return Tooltip(
-      message: unknownFrameTooltip,
+      message: AppStrings.of(context).unknownFrameTooltip,
       decoration: BoxDecoration(color: c.tip),
       textStyle: ForgeText.ui(ForgeSize.caption, color: c.tipFg),
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
@@ -515,7 +520,7 @@ class DesignCountBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
     return Tooltip(
-      message: designCountTooltip(count),
+      message: AppStrings.of(context).designCountTooltip(count),
       decoration: BoxDecoration(color: c.tip),
       textStyle: ForgeText.ui(ForgeSize.caption, color: c.tipFg),
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
@@ -652,7 +657,7 @@ class LowResBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
     return Tooltip(
-      message: lowResTooltip(language),
+      message: AppStrings.of(context).lowResTooltip(language),
       decoration: BoxDecoration(color: c.tip),
       textStyle: ForgeText.ui(ForgeSize.caption, color: c.tipFg),
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),

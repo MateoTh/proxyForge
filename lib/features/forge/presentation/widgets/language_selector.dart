@@ -1,9 +1,10 @@
+import '../../../../l10n/app_strings.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../domain/models/card_language.dart';
 import '../cubit/forge_state.dart';
 import '../forge_keys.dart';
-import '../formats.dart';
 import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
 import '../theme/forge_text.dart';
@@ -60,12 +61,12 @@ class LanguageSelector extends StatelessWidget {
     final only = preview.openOnlyEnglish;
     final lang = only ? CardLanguage.en : preview.openLanguage!;
     final suffix = only
-        ? onlyLanguageSuffix
+        ? AppStrings.of(context).onlyLanguageSuffix
         : preview.openLanguageChosen
         ? null
-        : preferredLanguageSuffix;
+        : AppStrings.of(context).preferredLanguageSuffix;
     final ui = ForgeText.ui(13, color: Colors.transparent);
-    return _text(context, languageSelectorLabel, ui) +
+    return _text(context, AppStrings.of(context).languageSelectorLabel, ui) +
         8 +
         22 + // bordure et marges du bouton
         _text(
@@ -76,7 +77,7 @@ class LanguageSelector extends StatelessWidget {
         6 +
         _text(
           context,
-          lang.label,
+          AppStrings.of(context).cardLanguageLabel(lang),
           ForgeText.ui(13, color: Colors.transparent, weight: FontWeight.w700),
         ) +
         (suffix == null ? 0 : 6 + _text(context, suffix, ui)) +
@@ -94,10 +95,10 @@ class LanguageSelector extends StatelessWidget {
     final only = preview.openOnlyEnglish;
     final lang = only ? CardLanguage.en : preview.openLanguage!;
     final suffix = only
-        ? onlyLanguageSuffix
+        ? AppStrings.of(context).onlyLanguageSuffix
         : preview.openLanguageChosen
         ? null
-        : preferredLanguageSuffix;
+        : AppStrings.of(context).preferredLanguageSuffix;
     final button = Container(
       height: 32,
       padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -112,7 +113,7 @@ class LanguageSelector extends StatelessWidget {
           Text(lang.tag, style: ForgeText.mono(12, color: c.fg2)),
           if (!compact) ...[
             Text(
-              lang.label,
+              AppStrings.of(context).cardLanguageLabel(lang),
               style: ForgeText.ui(13, color: c.fg1, weight: FontWeight.w700),
             ),
             if (suffix != null)
@@ -128,15 +129,17 @@ class LanguageSelector extends StatelessWidget {
       spacing: 8,
       children: [
         if (!compact)
-          Text(languageSelectorLabel, style: ForgeText.ui(13, color: c.fg3)),
+          Text(
+            AppStrings.of(context).languageSelectorLabel,
+            style: ForgeText.ui(13, color: c.fg3),
+          ),
         Opacity(
           opacity: only ? .5 : 1,
           child: PopupMenuButton<_Choice>(
             key: ForgeKeys.languageSelector,
             enabled: !only,
             tooltip: compact
-                ? '$languageSelectorLabel : ${lang.label}'
-                      '${suffix == null ? '' : ' $suffix'}'
+                ? AppStrings.of(context).languageSelectorTooltip(lang, suffix)
                 : '',
             position: PopupMenuPosition.under,
             constraints: const BoxConstraints(minWidth: 280, maxWidth: 340),
@@ -164,7 +167,10 @@ class LanguageSelector extends StatelessWidget {
       spacing: 3,
       children: [
         Icon(ForgeIcons.imageOff, size: 12, color: c.wa),
-        Text(lowResShort, style: ForgeText.ui(11, color: c.wa)),
+        Text(
+          AppStrings.of(context).lowResShort,
+          style: ForgeText.ui(11, color: c.wa),
+        ),
       ],
     );
     Widget check(bool on) => SizedBox(
@@ -182,7 +188,7 @@ class LanguageSelector extends StatelessWidget {
             Icon(ForgeIcons.undo, size: 14, color: c.fg3),
             Flexible(
               child: Text(
-                preferredLanguageLabel,
+                AppStrings.of(context).preferredLanguageLabel,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: ForgeText.ui(13, color: c.fg1),
@@ -190,7 +196,7 @@ class LanguageSelector extends StatelessWidget {
             ),
             Flexible(
               child: Text(
-                preferredLanguageHint(preferred),
+                AppStrings.of(context).preferredLanguageHint(preferred),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: ForgeText.ui(13, color: c.fg4),
@@ -207,7 +213,7 @@ class LanguageSelector extends StatelessWidget {
         enabled: false,
         height: 24,
         child: Text(
-          printLanguagesCaption(card.code),
+          AppStrings.of(context).printLanguagesCaption(card.code),
           style: ForgeText.ui(11, color: c.fg4, weight: FontWeight.w700),
         ),
       ),
@@ -221,14 +227,17 @@ class LanguageSelector extends StatelessWidget {
             children: [
               Flexible(
                 child: Text(
-                  languagesFailed,
+                  AppStrings.of(context).languagesFailed,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: ForgeText.ui(13, color: c.fg3),
                 ),
               ),
               Text('·', style: ForgeText.ui(13, color: c.fg4)),
-              Text(languagesRetryLabel, style: ForgeText.ui(13, color: c.fg1)),
+              Text(
+                AppStrings.of(context).languagesRetryLabel,
+                style: ForgeText.ui(13, color: c.fg1),
+              ),
             ],
           ),
         )
@@ -236,7 +245,10 @@ class LanguageSelector extends StatelessWidget {
         PopupMenuItem<_Choice>(
           enabled: false,
           height: 32,
-          child: Text(languagesLoading, style: ForgeText.ui(13, color: c.fg4)),
+          child: Text(
+            AppStrings.of(context).languagesLoading,
+            style: ForgeText.ui(13, color: c.fg4),
+          ),
         )
       else
         for (final l in langs)
@@ -256,7 +268,7 @@ class LanguageSelector extends StatelessWidget {
                 ),
                 Expanded(
                   child: Text(
-                    l.language.label,
+                    AppStrings.of(context).cardLanguageLabel(l.language),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: ForgeText.ui(13, color: c.fg1),

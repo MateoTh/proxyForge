@@ -1,3 +1,4 @@
+import '../../../../l10n/app_strings.dart';
 import 'band_tile_size.dart';
 
 import 'package:desktop_drop/desktop_drop.dart';
@@ -6,7 +7,6 @@ import 'package:flutter/material.dart';
 
 import '../../domain/models/deck_entry.dart' show CardKey;
 import '../../domain/models/design.dart';
-import '../formats.dart';
 import '../theme/forge_colors.dart';
 import '../motion/motion_value.dart';
 import '../motion/tile_hover.dart';
@@ -41,7 +41,7 @@ class PersoLabel extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
       decoration: BoxDecoration(color: c.sf2),
       child: Text(
-        persoLabel,
+        AppStrings.of(context).persoLabel,
         style: ForgeText.ui(11, color: c.fg1, weight: FontWeight.w700),
       ),
     );
@@ -54,15 +54,17 @@ class ImportDesignTile extends StatefulWidget {
   const ImportDesignTile({
     super.key,
     required this.onTap,
-    this.label = importDesignLabel,
-    this.hint = importDesignHint,
+    this.label,
+    this.hint,
     this.width = 136,
     this.height = 190,
   });
 
   final VoidCallback onTap;
-  final String label;
-  final String hint;
+
+  /// `null` : « Importer une image » / son aide, dans la langue affichée.
+  final String? label;
+  final String? hint;
   final double width;
   final double height;
 
@@ -103,7 +105,7 @@ class _ImportDesignTileState extends State<ImportDesignTile> {
                   child: Icon(ForgeIcons.upload, size: 16, color: c.fg1),
                 ),
                 Text(
-                  widget.label,
+                  widget.label ?? AppStrings.of(context).importDesignLabel,
                   textAlign: TextAlign.center,
                   style: ForgeText.ui(
                     13,
@@ -112,7 +114,7 @@ class _ImportDesignTileState extends State<ImportDesignTile> {
                   ),
                 ),
                 Text(
-                  widget.hint,
+                  widget.hint ?? AppStrings.of(context).importDesignHint,
                   textAlign: TextAlign.center,
                   style: ForgeText.ui(12, color: c.fg3),
                 ),
@@ -261,7 +263,7 @@ class _DesignTileState extends State<DesignTile> {
                             ),
                             decoration: BoxDecoration(color: c.fg1),
                             child: Text(
-                              'Sélectionnée',
+                              AppStrings.of(context).zoomSelectedLabel,
                               style: ForgeText.ui(
                                 11,
                                 color: c.bg,
@@ -318,7 +320,7 @@ class BandImportTile extends StatefulWidget {
     super.key,
     this.boxKey,
     required this.onTap,
-    this.hint = importDesignHint,
+    this.hint,
   });
 
   final Key? boxKey;
@@ -326,7 +328,8 @@ class BandImportTile extends StatefulWidget {
 
   /// Ligne sous le titre ; mobile (FT-102) : « Photos ou fichiers », sans
   /// glisser-déposer.
-  final String hint;
+  /// `null` : l'aide d'« Importer une image », dans la langue affichée.
+  final String? hint;
 
   @override
   State<BandImportTile> createState() => _BandImportTileState();
@@ -365,7 +368,7 @@ class _BandImportTileState extends State<BandImportTile> {
                       children: [
                         Icon(ForgeIcons.upload, size: 20, color: c.fg1),
                         Text(
-                          importDesignLabel,
+                          AppStrings.of(context).importDesignLabel,
                           textAlign: TextAlign.center,
                           style: ForgeText.ui(
                             ForgeSize.body,
@@ -383,7 +386,7 @@ class _BandImportTileState extends State<BandImportTile> {
           Padding(
             padding: const EdgeInsets.only(top: 2),
             child: Text(
-              widget.hint,
+              widget.hint ?? AppStrings.of(context).importDesignHint,
               style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
             ),
           ),
@@ -550,7 +553,7 @@ class _BandDesignTileState extends State<BandDesignTile> {
                     ),
                     color: c.fg1,
                     child: Text(
-                      zoomSelectedLabel,
+                      AppStrings.of(context).zoomSelectedLabel,
                       maxLines: 1,
                       style: ForgeText.ui(
                         ForgeSize.caption,
@@ -569,8 +572,11 @@ class _BandDesignTileState extends State<BandDesignTile> {
                 Row(
                   spacing: 4,
                   children: [
-                    const Flexible(
-                      child: ForgeChip(persoLabel, tone: ForgeChipTone.inv),
+                    Flexible(
+                      child: ForgeChip(
+                        AppStrings.of(context).persoLabel,
+                        tone: ForgeChipTone.inv,
+                      ),
                     ),
                     if (carried case final n?)
                       Flexible(child: ForgeChip('×$n')),

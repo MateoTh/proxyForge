@@ -1,9 +1,10 @@
+import '../../../../l10n/app_strings.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../domain/deck_archive/deck_import.dart';
 import '../../domain/design_library.dart';
 import '../cubit/deck_transfer_state.dart';
-import '../deck_transfer_formats.dart';
 import '../forge_keys.dart';
 import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
@@ -93,9 +94,11 @@ class _DeckConflictDialogState extends State<DeckConflictDialog> {
   });
 
   String? _errorText(String name, ResolutionError? error) => switch (error) {
-    ResolutionError.nameEmpty => conflictNameEmpty,
-    ResolutionError.nameTaken => conflictNameTaken(_names[name]!.text.trim()),
-    ResolutionError.nameBracket => conflictNameBracket,
+    ResolutionError.nameEmpty => AppStrings.of(context).conflictNameEmpty,
+    ResolutionError.nameTaken => AppStrings.of(
+      context,
+    ).conflictNameTaken(_names[name]!.text.trim()),
+    ResolutionError.nameBracket => AppStrings.of(context).conflictNameBracket,
     _ => null,
   };
 
@@ -104,10 +107,12 @@ class _DeckConflictDialogState extends State<DeckConflictDialog> {
     final c = ForgeColors.of(context);
     final errors = resolutionErrors(_plan, _resolutions, _library);
     final single = _items.length == 1;
-    final title = single ? conflictTitleOne : conflictTitleMany(_items.length);
+    final title = single
+        ? AppStrings.of(context).conflictTitleOne
+        : AppStrings.of(context).conflictTitleMany(_items.length);
     final text = single
-        ? conflictTextOne(_items.single.incoming.name)
-        : conflictTextMany;
+        ? AppStrings.of(context).conflictTextOne(_items.single.incoming.name)
+        : AppStrings.of(context).conflictTextMany;
     return Dialog(
       key: ForgeKeys.conflictDialog,
       backgroundColor: c.bg,
@@ -183,19 +188,22 @@ class _DeckConflictDialogState extends State<DeckConflictDialog> {
                 children: [
                   Expanded(
                     child: Text(
-                      single ? '' : conflictFooter(_items.length),
+                      single
+                          ? ''
+                          : AppStrings.of(context)
+                                .conflictFooter(_items.length),
                       style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
                     ),
                   ),
                   ForgeSecondaryButton(
                     key: ForgeKeys.conflictCancel,
-                    label: conflictCancel,
+                    label: AppStrings.of(context).conflictCancel,
                     height: 36,
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                   ForgePrimaryButton.flat(
                     key: ForgeKeys.conflictConfirm,
-                    label: conflictConfirm,
+                    label: AppStrings.of(context).conflictConfirm,
                     onPressed: errors.isEmpty
                         ? () => Navigator.of(context).pop(_resolutions)
                         : null,
@@ -225,14 +233,15 @@ class _DeckConflictDialogState extends State<DeckConflictDialog> {
         children: [
           Expanded(
             child: _Thumb(
-              label: conflictMine,
-              detail: conflictMineDetail(item.existing!.createdAt),
+              label: AppStrings.of(context).conflictMine,
+              detail: AppStrings.of(context)
+                  .conflictMineDetail(item.existing!.createdAt),
               image: widget.thumbnailImage(Uri.file(item.existing!.frontPath)),
             ),
           ),
           Expanded(
             child: _Thumb(
-              label: conflictTheirs,
+              label: AppStrings.of(context).conflictTheirs,
               detail: item.incoming.cardName,
               image: MemoryImage(item.incoming.front),
             ),
@@ -242,8 +251,8 @@ class _DeckConflictDialogState extends State<DeckConflictDialog> {
       _Choice(
         key: ForgeKeys.conflictChoice(name, ConflictChoice.rename.name),
         selected: choice == ConflictChoice.rename,
-        title: conflictRenameTitle,
-        hint: conflictRenameHint,
+        title: AppStrings.of(context).conflictRenameTitle,
+        hint: AppStrings.of(context).conflictRenameHint,
         onTap: () => choose(ConflictChoice.rename),
         below: choice != ConflictChoice.rename
             ? null
@@ -256,17 +265,18 @@ class _DeckConflictDialogState extends State<DeckConflictDialog> {
       _Choice(
         key: ForgeKeys.conflictChoice(name, ConflictChoice.replace.name),
         selected: choice == ConflictChoice.replace,
-        title: conflictReplaceTitle,
-        hint: conflictReplaceHint(name),
+        title: AppStrings.of(context).conflictReplaceTitle,
+        hint: AppStrings.of(context).conflictReplaceHint(name),
         onTap: () => choose(ConflictChoice.replace),
       ),
       _Choice(
         key: ForgeKeys.conflictChoice(name, ConflictChoice.keepMine.name),
         selected: choice == ConflictChoice.keepMine,
-        title: conflictKeepTitle,
+        title: AppStrings.of(context).conflictKeepTitle,
         hint: impossible
-            ? conflictKeepImpossible(item.existing!.cardName)
-            : conflictKeepHint,
+            ? AppStrings.of(context)
+                  .conflictKeepImpossible(item.existing!.cardName)
+            : AppStrings.of(context).conflictKeepHint,
         onTap: impossible ? null : () => choose(ConflictChoice.keepMine),
       ),
     ];
@@ -278,7 +288,7 @@ class _DeckConflictDialogState extends State<DeckConflictDialog> {
       spacing: 8,
       children: [
         Text(
-          conflictApplyAll,
+          AppStrings.of(context).conflictApplyAll,
           style: ForgeText.ui(
             ForgeSize.body,
             color: c.fg1,
@@ -286,10 +296,10 @@ class _DeckConflictDialogState extends State<DeckConflictDialog> {
           ),
         ),
         const Spacer(),
-        for (final (choice, label) in const [
-          (ConflictChoice.rename, conflictRenameShort),
-          (ConflictChoice.replace, conflictReplaceShort),
-          (ConflictChoice.keepMine, conflictKeepTitle),
+        for (final (choice, label) in [
+          (ConflictChoice.rename, AppStrings.of(context).conflictRenameShort),
+          (ConflictChoice.replace, AppStrings.of(context).conflictReplaceShort),
+          (ConflictChoice.keepMine, AppStrings.of(context).conflictKeepTitle),
         ])
           ForgeSecondaryButton(
             key: ForgeKeys.conflictApplyAll(choice.name),
@@ -458,7 +468,7 @@ class _NameField extends StatelessWidget {
             controller: controller,
             style: ForgeText.ui(ForgeSize.body, color: c.fg1),
             decoration: InputDecoration(
-              labelText: conflictNewNameLabel,
+              labelText: AppStrings.of(context).conflictNewNameLabel,
               errorText: error,
               isDense: true,
               border: const OutlineInputBorder(borderRadius: BorderRadius.zero),
@@ -466,7 +476,8 @@ class _NameField extends StatelessWidget {
           ),
           if (error == null)
             Text(
-              conflictRenameFollows(controller.text.trim()),
+              AppStrings.of(context)
+                  .conflictRenameFollows(controller.text.trim()),
               style: ForgeText.mono(ForgeSize.caption, color: c.fg3),
             ),
         ],
@@ -540,7 +551,8 @@ class _ConflictRow extends StatelessWidget {
                     ),
                     Text(
                       keepImpossible
-                          ? conflictKeepImpossible(item.existing!.cardName)
+                          ? AppStrings.of(context)
+                                .conflictKeepImpossible(item.existing!.cardName)
                           : item.incoming.cardName,
                       style: ForgeText.ui(
                         ForgeSize.caption,
@@ -556,7 +568,7 @@ class _ConflictRow extends StatelessWidget {
                   ButtonSegment(
                     value: ConflictChoice.rename,
                     label: Text(
-                      conflictRenameShort,
+                      AppStrings.of(context).conflictRenameShort,
                       key: ForgeKeys.conflictChoice(
                         design,
                         ConflictChoice.rename.name,
@@ -566,7 +578,7 @@ class _ConflictRow extends StatelessWidget {
                   ButtonSegment(
                     value: ConflictChoice.replace,
                     label: Text(
-                      conflictReplaceShort,
+                      AppStrings.of(context).conflictReplaceShort,
                       key: ForgeKeys.conflictChoice(
                         design,
                         ConflictChoice.replace.name,
@@ -577,7 +589,7 @@ class _ConflictRow extends StatelessWidget {
                     value: ConflictChoice.keepMine,
                     enabled: !keepImpossible,
                     label: Text(
-                      conflictKeepTitle,
+                      AppStrings.of(context).conflictKeepTitle,
                       key: ForgeKeys.conflictChoice(
                         design,
                         ConflictChoice.keepMine.name,

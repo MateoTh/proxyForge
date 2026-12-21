@@ -1,3 +1,6 @@
+import '../../../../l10n/en/game_texts_en.dart';
+import '../../../../l10n/fr/game_texts_fr.dart';
+import '../../domain/models/display_language.dart';
 import '../game_copy.dart';
 import '../game_presentation.dart';
 import '../showcase_card.dart';
@@ -8,12 +11,12 @@ import '../showcase_card.dart';
 
 const GameCopy onePieceCopy = GameCopy(
   name: 'One Piece',
-  source: 'la source',
+  source: GameTextsFr.onePieceSource,
   exampleLines: '',
-  formatHelp: 'Une carte par ligne.',
-  formatHelpShort: 'Une carte par ligne.',
+  formatHelp: GameTextsFr.oneCardPerLine,
+  formatHelpShort: GameTextsFr.oneCardPerLine,
   lineExample: '',
-  trademark: "One Piece Card Game est une marque de Bandai ; proxyforge n'y est pas affilié.",
+  trademark: GameTextsFr.onePieceTrademark,
   exampleDecklist: '',
 );
 
@@ -22,5 +25,12 @@ final List<WebShowcaseCard> onePieceShowcase = [];
 
 final GamePresentation onePiecePresentation = GamePresentation(
   copy: onePieceCopy,
+  copyEn: onePieceCopy.translated(
+    language: DisplayLanguage.en,
+    source: GameTextsEn.onePieceSource,
+    formatHelp: GameTextsEn.oneCardPerLine,
+    formatHelpShort: GameTextsEn.oneCardPerLine,
+    trademark: GameTextsEn.onePieceTrademark,
+  ),
   showcase: onePieceShowcase,
 );

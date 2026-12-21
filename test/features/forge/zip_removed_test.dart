@@ -102,6 +102,9 @@ void main() {
             '/presentation/deck_transfer_formats.dart',
             '/presentation/widgets/export_menu.dart',
             '/presentation/widgets/deck_conflict_dialog.dart',
+            // FT-130 : les mêmes textes, déplacés en français et traduits.
+            '/l10n/fr/deck_transfer_formats_fr.dart',
+            '/l10n/en/deck_transfer_strings_en.dart',
           ].any(f.endsWith);
     }
 

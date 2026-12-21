@@ -1,3 +1,5 @@
+import '../../../../l10n/app_strings.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../domain/models/deck_entry.dart';
@@ -60,7 +62,7 @@ class BackPickerPanel extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    backPickerTitle(card?.name ?? ''),
+                    AppStrings.of(context).backPickerTitle(card?.name ?? ''),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: ForgeText.ui(
@@ -145,7 +147,7 @@ class _NoneTile extends StatelessWidget {
                   height: 190,
                   child: Center(
                     child: Text(
-                      backPickerNoneLabel,
+                      AppStrings.of(context).backPickerNoneLabel,
                       style: ForgeText.ui(
                         ForgeSize.body,
                         color: c.fg1,
@@ -158,7 +160,7 @@ class _NoneTile extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(top: 2),
                 child: Text(
-                  backPickerNoneCaption,
+                  AppStrings.of(context).backPickerNoneCaption,
                   style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
                 ),
               ),
@@ -258,7 +260,7 @@ class _ChoiceTile extends StatelessWidget {
                   ),
                   color: c.fg1,
                   child: Text(
-                    zoomSelectedLabel,
+                    AppStrings.of(context).zoomSelectedLabel,
                     maxLines: 1,
                     style: ForgeText.ui(
                       ForgeSize.caption,
@@ -274,7 +276,7 @@ class _ChoiceTile extends StatelessWidget {
               ),
               if (choice.busyWith case final busy?)
                 Text(
-                  busyWithLabel(busy),
+                  AppStrings.of(context).busyWithLabel(busy),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: ForgeText.ui(ForgeSize.caption, color: c.fg3),

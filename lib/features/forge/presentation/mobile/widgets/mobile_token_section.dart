@@ -1,10 +1,11 @@
+import '../../../../../l10n/app_strings.dart';
+
 import 'package:flutter/widgets.dart';
 
 import '../../../domain/models/deck_entry.dart';
 import '../../../domain/models/related_part.dart';
 import '../../../domain/token_pairer.dart';
 import '../../cubit/forge_state.dart';
-import '../../formats.dart';
 import '../../theme/forge_colors.dart';
 import '../../theme/forge_text.dart';
 import '../../widgets/card_tile.dart' show ThumbnailImage;
@@ -71,7 +72,7 @@ class MobileTokenSection extends StatelessWidget {
               selected: preview.tokenDuplex
                   ? TokenMode.duplex
                   : TokenMode.single,
-              label: tokenModeLabel,
+              label: AppStrings.of(context).tokenModeLabel,
               keyFor: MobileKeys.tokenModeTab,
               onSelect: (m) => onMode(m == TokenMode.duplex),
             ),
@@ -86,9 +87,9 @@ class MobileTokenSection extends StatelessWidget {
               TextSpan(
                 style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
                 children: [
-                  const TextSpan(text: mobileTokenHintLead),
+                  TextSpan(text: AppStrings.of(context).mobileTokenHintLead),
                   TextSpan(
-                    text: tokenHintSection,
+                    text: AppStrings.of(context).tokenHintSection,
                     style: ForgeText.mono(ForgeSize.caption, color: c.fg3),
                   ),
                   const TextSpan(text: mobileTokenHintTail),
@@ -105,12 +106,12 @@ class MobileTokenSection extends StatelessWidget {
     final metaStyle = ForgeText.ui(ForgeSize.body, color: c.fg3);
     final anyEnabled = preview.tokens.any((t) => t.enabled);
     final meta = preview.tokenDuplex
-        ? tokenSectionMeta(
+        ? AppStrings.of(context).tokenSectionMeta(
             tokens: preview.tokenCount,
             pairs: preview.tokenPairCount,
             duplex: true,
           )
-        : tokenDetectedMeta(
+        : AppStrings.of(context).tokenDetectedMeta(
             preview.tokens.length,
             preview.tokens.where((t) => t.enabled).length,
           );
@@ -124,7 +125,7 @@ class MobileTokenSection extends StatelessWidget {
         spacing: 10,
         children: [
           Text(
-            tokenSectionTitle,
+            AppStrings.of(context).tokenSectionTitle,
             style: ForgeText.ui(
               ForgeSize.body,
               color: c.fg1,
@@ -139,7 +140,7 @@ class MobileTokenSection extends StatelessWidget {
                       SpinningLoader(size: 14, color: c.fg3),
                       Flexible(
                         child: Text(
-                          tokenDetecting,
+                          AppStrings.of(context).tokenDetecting,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: metaStyle,
@@ -164,7 +165,9 @@ class MobileTokenSection extends StatelessWidget {
                 child: Center(
                   widthFactor: 1,
                   child: Text(
-                    anyEnabled ? tokenUncheckAllLabel : tokenCheckAllLabel,
+                    anyEnabled
+                        ? AppStrings.of(context).tokenUncheckAllLabel
+                        : AppStrings.of(context).tokenCheckAllLabel,
                     style: ForgeText.ui(ForgeSize.body, color: c.fg1).copyWith(
                       decoration: TextDecoration.underline,
                       decorationColor: c.fg1,

@@ -47,7 +47,8 @@ void main() {
       expect(desktop.credit, 'Données : LorcanaJSON. Images : Ravensburger.');
       expect(
         desktop.mentionShort,
-        'Usage personnel, pas de revente. Données : LorcanaJSON. Images : '
+        'Proxies, à ne pas vendre comme cartes authentiques. Données : '
+        'LorcanaJSON. Images : '
         'Ravensburger. $trademark',
       );
       expect(desktop.resolveStep, 'Résolution LorcanaJSON');

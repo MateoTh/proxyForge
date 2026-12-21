@@ -14,6 +14,7 @@ import '../../domain/language_binding.dart';
 import '../../domain/ports/scan_source.dart';
 import '../../domain/print_languages.dart';
 import '../../domain/models/card_language.dart';
+import '../../domain/models/display_language.dart';
 import '../../domain/models/design.dart';
 import '../../domain/color_correction.dart';
 import '../../domain/game/deck_normalizer.dart';
@@ -59,6 +60,8 @@ import '../../domain/ports/sharer.dart';
 import '../../domain/ports/engine_locator.dart';
 import '../../domain/token_pairer.dart';
 import '../../domain/token_section.dart';
+import '../../../../l10n/app_strings.dart';
+import '../../../../l10n/app_strings_fr.dart';
 import '../formats.dart';
 import 'forge_state.dart';
 
@@ -69,6 +72,10 @@ const String _preferredModel = 'realesrgan-x4plus';
 /// Pilote l'écran unique. Délègue tout le travail aux ports ; ne contient
 /// aucune règle de pipeline — il **projette** les `ForgeEvent` en état UI.
 class ForgeCubit extends Cubit<ForgeState> {
+  /// FT-130 : textes des détails d'étape (« 19 lignes, 23 cartes »), dans
+  /// la langue affichée ; la racine de l'app la pose, français par défaut.
+  AppStrings strings = const AppStringsFr();
+
   ForgeCubit({
     required this._pipeline,
     required this._engineLocator,
@@ -502,6 +509,7 @@ class ForgeCubit extends Cubit<ForgeState> {
       baseName: state.input.baseName,
       engine: state.engine,
       game: _game,
+      sheetTexts: strings.sheetTexts,
     );
     // FT-097 : la phrase « N artworks changés » de Terminé.
     final changed = state.preview?.modifiedCount ?? 0;
@@ -664,13 +672,14 @@ class ForgeCubit extends Cubit<ForgeState> {
       emit(state.copyWith(colorSheet: const ColorSheetRunning()));
       await _pdfWriter.write(
         pdfPath: path,
-        plan: PrintPlanner(format: _game.format).colorSheetPlan(
-          state.settings.print,
-          rows: rows,
-          border: sample.borderColor,
-          title: sample.title,
-          model: state.settings.model ?? '—',
-        ),
+        plan: PrintPlanner(format: _game.format, texts: strings.sheetTexts)
+            .colorSheetPlan(
+              state.settings.print,
+              rows: rows,
+              border: sample.borderColor,
+              title: sample.title,
+              model: state.settings.model ?? '—',
+            ),
       );
     } on Object catch (e) {
       if (isClosed) return;
@@ -706,9 +715,9 @@ class ForgeCubit extends Cubit<ForgeState> {
     final engine = state.engine;
     final model = settings.model;
     final missing = settings.skipUpscale
-        ? 'désactivé'
+        ? strings.sheetTexts.upscaleDisabled
         : engine is! EngineReady || model == null
-        ? 'indisponible'
+        ? strings.sheetTexts.upscaleUnavailable
         : null;
     if (missing != null || engine is! EngineReady || model == null) {
       return [
@@ -734,7 +743,10 @@ class ForgeCubit extends Cubit<ForgeState> {
           scale: scale,
         )) {
           final path? => await _sheetBlend(sample, rawPath, path, label),
-          null => ColorSheetRow(label, missing: 'impossible'),
+          null => ColorSheetRow(
+            label,
+            missing: strings.sheetTexts.upscaleFailed,
+          ),
         },
     ];
   }
@@ -896,7 +908,7 @@ class ForgeCubit extends Cubit<ForgeState> {
             steps: _step(
               ForgeStep.parse,
               StepStatus.done,
-              detail: parseDetail(lineCount, cardCount),
+              detail: strings.parseDetail(lineCount, cardCount),
             ),
           ),
         );
@@ -910,7 +922,11 @@ class ForgeCubit extends Cubit<ForgeState> {
             steps: _step(
               ForgeStep.resolve,
               StepStatus.active,
-              detail: resolveDetail(uniqueCount, batchIndex, batchCount),
+              detail: strings.resolveDetail(
+                uniqueCount,
+                batchIndex,
+                batchCount,
+              ),
               fraction: batchIndex / batchCount,
             ),
             run: state.run.copyWith(fraction: batchIndex / batchCount),
@@ -948,7 +964,7 @@ class ForgeCubit extends Cubit<ForgeState> {
             steps: _step(
               ForgeStep.download,
               done >= total ? StepStatus.done : StepStatus.active,
-              detail: downloadDetail(done, total, cacheHits),
+              detail: strings.downloadDetail(done, total, cacheHits),
               fraction: total == 0 ? 1 : done / total,
             ),
             run: state.run.copyWith(
@@ -1048,13 +1064,13 @@ class ForgeCubit extends Cubit<ForgeState> {
                 ? _step(
                     ForgeStep.upscale,
                     StepStatus.done,
-                    detail: blendDetail(model, scale, percent),
+                    detail: strings.blendDetail(model, scale, percent),
                     fraction: 1,
                   )
                 : _step(
                     ForgeStep.upscale,
                     StepStatus.active,
-                    detail: blendDetail(
+                    detail: strings.blendDetail(
                       model,
                       scale,
                       percent,
@@ -1097,7 +1113,7 @@ class ForgeCubit extends Cubit<ForgeState> {
             steps: _step(
               ForgeStep.pdf,
               StepStatus.active,
-              detail: pdfDetail(done, total),
+              detail: strings.pdfDetail(done, total),
               fraction: total == 0 ? 1 : done / total,
             ),
           ),
@@ -1541,7 +1557,7 @@ class ForgeCubit extends Cubit<ForgeState> {
         preview: q.copyWith(
           undo: PreviewUndo(
             kind: PreviewUndoKind.languageApplied,
-            name: language.label,
+            name: strings.cardLanguageLabel(language),
             qty: q.cards.where((c) => c.lang == language).length,
             code: '',
             fallbacks: q.fallbackCount,
@@ -3783,6 +3799,17 @@ class ForgeCubit extends Cubit<ForgeState> {
 
   // --- Réglages -----------------------------------------------------------
 
+  /// Langue d'affichage choisie dans les Réglages (FT-130) : enregistrée
+  /// (EN-004) ; le reste de l'état ne bouge pas (I4).
+  void setDisplayLanguage(DisplayLanguage language) {
+    if (state.settings.displayLanguage == language) return;
+    emit(
+      state.copyWith(
+        settings: state.settings.copyWith(displayLanguage: language),
+      ),
+    );
+  }
+
   void openSettings() {
     if (state.phase == ForgePhase.running) return;
     emit(state.copyWith(settingsOpen: true));
@@ -3804,8 +3831,10 @@ class ForgeCubit extends Cubit<ForgeState> {
     try {
       await _pdfWriter.write(
         pdfPath: path,
-        plan: PrintPlanner(format: _game.format)
-            .calibrationPlan(state.settings.print),
+        plan: PrintPlanner(
+          format: _game.format,
+          texts: strings.sheetTexts,
+        ).calibrationPlan(state.settings.print),
       );
     } on Exception catch (e) {
       if (isClosed) return;

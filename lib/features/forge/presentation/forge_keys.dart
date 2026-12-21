@@ -203,6 +203,9 @@ abstract final class ForgeKeys {
   static Key languageOption(CardLanguage l) =>
       Key('forge.settings.language.${l.code}');
 
+  // FT-130 — langue de l'app
+  static const displayLanguageRow = Key('forge.settings.displayLanguage');
+
   // FT-080 — langue par carte
   static const languageSelector = Key('forge.printings.language');
   static const languageMenuPreferred = Key('forge.printings.language.pref');

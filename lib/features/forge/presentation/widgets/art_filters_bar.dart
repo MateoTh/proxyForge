@@ -1,3 +1,5 @@
+import '../../../../l10n/app_strings.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -102,11 +104,14 @@ class _ArtFiltersBarState extends State<ArtFiltersBar> {
     final f = widget.filters;
     final total = widget.total;
     final filtering = (total ?? 0) >= 2;
-    final artistLabel = filterArtistLabel(illustrator: widget.illustrator);
+    final artistLabel = AppStrings.of(context)
+        .filterArtistLabel(illustrator: widget.illustrator);
     final countText = total == null
         ? null
         : Text(
-            filterCount(widget.shown ?? total, total, filtered: !f.isEmpty),
+            AppStrings.of(
+              context,
+            ).filterCount(widget.shown ?? total, total, filtered: !f.isEmpty),
             key: ForgeKeys.filterCount,
             maxLines: 1,
             style: widget.compact
@@ -128,13 +133,15 @@ class _ArtFiltersBarState extends State<ArtFiltersBar> {
               portal: _portals[_List.set]!,
               buttonKey: ForgeKeys.filterSet,
               clearKey: ForgeKeys.filterSetClear,
-              label: filterSetLabel,
-              active: f.set == null ? null : filterSetActive(f.set!),
+              label: AppStrings.of(context).filterSetLabel,
+              active: f.set == null
+                  ? null
+                  : AppStrings.of(context).filterSetActive(f.set!),
               open: _open == _List.set,
               onToggle: () => _toggle(_List.set),
               onClose: _close,
               onClear: () => widget.onSet(null),
-              searchHint: filterSearchHint('extension'),
+              searchHint: AppStrings.of(context).filterSearchHint('extension'),
               options: [
                 for (final s in o.sets)
                   (value: s.code, label: filterSetOption(s.code, s.name)),
@@ -156,7 +163,7 @@ class _ArtFiltersBarState extends State<ArtFiltersBar> {
               onToggle: () => _toggle(_List.artist),
               onClose: _close,
               onClear: () => widget.onArtist(null),
-              searchHint: filterSearchHint(
+              searchHint: AppStrings.of(context).filterSearchHint(
                 widget.illustrator ? 'illustrateur' : 'artiste',
               ),
               options: [for (final a in o.artists) (value: a, label: a)],
@@ -169,7 +176,7 @@ class _ArtFiltersBarState extends State<ArtFiltersBar> {
           if (!f.isEmpty)
             _Link(
               key: ForgeKeys.filterClearAll,
-              label: filterClearAllLabel,
+              label: AppStrings.of(context).filterClearAllLabel,
               onTap: widget.onClear,
             ),
         ],
@@ -221,7 +228,7 @@ class _FullArtBox extends StatelessWidget {
     final ink = checked ? c.bg : c.fg1;
     return Semantics(
       checked: checked,
-      label: filterFullArtLabel,
+      label: AppStrings.of(context).filterFullArtLabel,
       excludeSemantics: true,
       child: MouseRegion(
         cursor: SystemMouseCursors.click,
@@ -250,7 +257,7 @@ class _FullArtBox extends StatelessWidget {
                       : null,
                 ),
                 Text(
-                  filterFullArtLabel,
+                  AppStrings.of(context).filterFullArtLabel,
                   style: ForgeText.ui(
                     ForgeSize.body,
                     color: ink,
@@ -389,7 +396,7 @@ class _FilterDropdownState extends State<_FilterDropdown> {
                   Semantics(
                     container: true,
                     button: true,
-                    label: filterClearLabel,
+                    label: AppStrings.of(context).filterClearLabel,
                     excludeSemantics: true,
                     child: MouseRegion(
                       cursor: SystemMouseCursors.click,
@@ -658,7 +665,7 @@ class FiltersEmpty extends StatelessWidget {
           spacing: 8,
           children: [
             Text(
-              filtersEmptyTitle,
+              AppStrings.of(context).filtersEmptyTitle,
               style: ForgeText.ui(
                 ForgeSize.body,
                 color: c.fg1,
@@ -666,14 +673,14 @@ class FiltersEmpty extends StatelessWidget {
               ),
             ),
             Text(
-              filtersEmptyBody(cardName, active),
+              AppStrings.of(context).filtersEmptyBody(cardName, active),
               style: ForgeText.ui(ForgeSize.body, color: c.fg2),
             ),
             Align(
               alignment: Alignment.centerLeft,
               child: ForgeSecondaryButton(
                 key: ForgeKeys.filtersEmptyClear,
-                label: filtersEmptyAction,
+                label: AppStrings.of(context).filtersEmptyAction,
                 onPressed: onClear,
               ),
             ),

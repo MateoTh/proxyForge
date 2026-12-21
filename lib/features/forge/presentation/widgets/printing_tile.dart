@@ -1,3 +1,4 @@
+import '../../../../l10n/app_strings.dart';
 import 'band_tile_size.dart';
 
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
@@ -91,7 +92,7 @@ class _PrintingTileState extends State<PrintingTile> {
     final lowRes = p.lang != 'en' && p.lowRes;
     final lang = widget.language;
     final inLang = widget.inLanguage;
-    final label = frameLabel(p);
+    final label = AppStrings.of(context).frameLabel(p);
     final onZoom = widget.onZoom;
     // FT-098 (A2, P1, L2) : rien sur l'image hors la loupe ; légende
     // code + année, artiste ou « Sélectionnée », puis les puces.
@@ -101,21 +102,20 @@ class _PrintingTileState extends State<PrintingTile> {
       // FT-080 : `FR` / « EN seulement ».
       if (lang != null && inLang != null)
         ForgeChip(
-          inLang ? lang.tag : notInLanguageChip,
+          inLang ? lang.tag : AppStrings.of(context).notInLanguageChip,
           key: ForgeKeys.printingLanguage(v.key),
         ),
       ?(label == null ? null : ForgeChip(label)),
       // FT-080 : image hors anglais en basse définition.
       if (lowRes)
         Tooltip(
-          message: lowResTooltip(
-            CardLanguage.fromCode(p.lang) ?? CardLanguage.en,
-          ),
+          message: AppStrings.of(context)
+              .lowResTooltip(CardLanguage.fromCode(p.lang) ?? CardLanguage.en),
           decoration: BoxDecoration(color: c.tip),
           textStyle: ForgeText.ui(ForgeSize.caption, color: c.tipFg),
           padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
           child: ForgeChip(
-            lowResChip,
+            AppStrings.of(context).lowResChip,
             key: ForgeKeys.printingLowRes(v.key),
             tone: ForgeChipTone.warn,
           ),
@@ -215,7 +215,8 @@ class _PrintingTileState extends State<PrintingTile> {
                                   child: ZoomButton(
                                     key: ForgeKeys.printingZoom(v.key),
                                     onPressed: onZoom,
-                                    semanticLabel: zoomPrintingSemanticLabel,
+                                    semanticLabel: AppStrings.of(context)
+                                        .zoomPrintingSemanticLabel,
                                   ),
                                 ),
                             ],
@@ -261,7 +262,7 @@ class _PrintingTileState extends State<PrintingTile> {
                     ),
                     color: c.fg1,
                     child: Text(
-                      zoomSelectedLabel,
+                      AppStrings.of(context).zoomSelectedLabel,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: ForgeText.ui(
@@ -323,7 +324,7 @@ class ApplyAllButton extends StatelessWidget {
     final c = ForgeColors.of(context);
     return Semantics(
       button: true,
-      label: applyAllSemantics,
+      label: AppStrings.of(context).applyAllSemantics,
       excludeSemantics: true,
       child: MouseRegion(
         cursor: SystemMouseCursors.click,

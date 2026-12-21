@@ -18,6 +18,7 @@ import 'package:proxyforge/features/forge/domain/models/upscale_job.dart';
 import 'package:proxyforge/features/forge/domain/models/engine_status.dart';
 import 'package:proxyforge/features/forge/domain/pipeline/forge_event.dart';
 import 'package:proxyforge/features/forge/domain/pipeline/forge_request.dart';
+import 'package:proxyforge/l10n/en/sheet_texts_en.dart';
 
 import '../../../support/forge_fakes.dart' show readyEngine;
 import '../../../support/orchestrator_fakes.dart';
@@ -1152,4 +1153,110 @@ void main() {
       expect(events.whereType<PdfCompleted>(), isEmpty);
     });
   });
+
+  group(
+    'FT-130 (pivot Q1) — la planche de proxies suit la langue de l\'app',
+    () {
+      // 1 DFC + 18 cartes simples : une planche recto-verso (« Verso » sur la
+      // page dos), en Silhouette pour la ligne de gabarit sur chaque recto.
+      const silhouette = ForgeSettings(
+        outputDir: '/out',
+        skipUpscale: true,
+        print: PrintSettings(cutLayout: CutLayout.silhouette),
+      );
+
+      Rig mixedRig() => Rig(
+        resolver: FakeResolver(
+          result: ResolveResult(
+            resolved: {bolt.key: bolt, delver.key: delver},
+            notFound: const [],
+          ),
+        ),
+      );
+
+      List<String> texts(Rig rig) => [
+        for (final (_, plan) in rig.pdf.written)
+          for (final page in plan.pages) ...[
+            ?page.label,
+            for (final t in page.texts) t.text,
+          ],
+      ];
+
+      ForgeRequest req() => request(
+        text: '1 Delver of Secrets (ISD) 51\n18 Lightning Bolt (2ED) 162',
+        settings: silhouette,
+      );
+
+      test('en français par défaut, inchangée', () async {
+        final rig = mixedRig();
+        await rig.run(req());
+        final all = texts(rig);
+        expect(all, contains('Verso'));
+        expect(
+          all.where((t) => t.startsWith('Gabarit Silhouette ')),
+          isNotEmpty,
+        );
+        expect(all.where((t) => t.contains(' · feuille 1')), isNotEmpty);
+      });
+
+      test('en anglais quand la demande porte les textes anglais', () async {
+        final rig = mixedRig();
+        final base = req();
+        await rig.run(
+          ForgeRequest(
+            text: base.text,
+            settings: base.settings,
+            baseName: base.baseName,
+            engine: base.engine,
+            sheetTexts: const SheetTextsEn(),
+          ),
+        );
+        final all = texts(rig);
+        // AC-15 : noms de fichiers inchangés en anglais.
+        expect(rig.pdf.written.map((w) => w.$1), [
+          '/out/deck-recto-verso.pdf',
+          '/out/deck-recto.pdf',
+        ]);
+        expect(all, contains('Back'));
+        expect(all, isNot(contains('Verso')));
+        expect(all.where((t) => t.startsWith('Gabarit')), isEmpty);
+        expect(
+          all.where(
+            (t) =>
+                t.startsWith('Silhouette template ') &&
+                t.contains(' · sheet 1'),
+          ),
+          isNotEmpty,
+        );
+      });
+
+      test(
+        'AC-15 : en anglais, le .decklist.txt garde « // Jetons »',
+        () async {
+          final rig = Rig(
+            resolver: FakeResolver(result: only(boltWithParts)),
+            tokenResolver: FakeTokenResolver(tokens: [treasure]),
+            upscaledExisting: {
+              '/work/upscaled/2ed-162.png',
+              '/work/upscaled/tafr-15.png',
+            },
+          );
+          final base = request();
+          await rig.run(
+            ForgeRequest(
+              text: base.text,
+              settings: base.settings,
+              baseName: base.baseName,
+              engine: base.engine,
+              sheetTexts: const SheetTextsEn(),
+            ),
+          );
+          expect(rig.text.writes.single, (
+            '/out/deck.decklist.txt',
+            '4 Lightning Bolt (2ED) 162\n\n// Jetons\n1 Treasure (TAFR) 15\n',
+          ));
+        },
+      );
+    },
+  );
 }

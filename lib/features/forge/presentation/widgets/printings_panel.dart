@@ -1,3 +1,6 @@
+import '../../../../l10n/app_strings_fr.dart';
+import '../../../../l10n/app_strings.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -11,7 +14,6 @@ import '../../domain/models/printing.dart';
 import '../../domain/printing_strip.dart';
 import '../cubit/forge_state.dart';
 import '../forge_keys.dart';
-import '../formats.dart';
 import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
 import '../theme/forge_text.dart';
@@ -102,7 +104,8 @@ class PrintingsPanel extends StatelessWidget {
   static double _copyNavWidth(BuildContext context, int index, int total) {
     final painter = TextPainter(
       text: TextSpan(
-        text: '$copyNavPrefix${index + 1}${copyNavSuffix(total)}',
+        text:
+            '${AppStrings.of(context).copyNavPrefix}${index + 1}${AppStrings.of(context).copyNavSuffix(total)}',
         style: ForgeText.ui(
           ForgeSize.body,
           color: ForgeColors.of(context).fg1,
@@ -182,7 +185,11 @@ class PrintingsPanel extends StatelessWidget {
 
   /// FT-080 / FT-098 (L2) : l'impression de la carte ouverte n'existe qu'en
   /// anglais sous une langue non anglaise.
-  static String? noteOf(PreviewState preview) {
+  /// [strings] : la langue de la note (la hauteur ne lit que sa présence).
+  static String? noteOf(
+    PreviewState preview, [
+    AppStrings strings = const AppStringsFr(),
+  ]) {
     final card = preview.openCard;
     final language = preview.openLanguage;
     if (card == null ||
@@ -193,7 +200,7 @@ class PrintingsPanel extends StatelessWidget {
         !preview.openOnlyEnglish) {
       return null;
     }
-    return fallbackPanelNote(card.code, language);
+    return strings.fallbackPanelNote(card.code, language);
   }
 
   /// Largeur gardée au nom avant de compacter le sélecteur « Langue ».
@@ -211,15 +218,15 @@ class PrintingsPanel extends StatelessWidget {
     final card = preview.openCard;
     final variants = preview.openVariants;
     final meta = switch (preview.printings) {
-      PrintingsLoad.loading => 'Chargement des impressions…',
+      PrintingsLoad.loading => AppStrings.of(context).printingsLoadingMeta,
       // FT-099 (M1) : « 2 designs · 4 impressions ».
-      PrintingsLoad.ready => designsPrintingsMeta(
+      PrintingsLoad.ready => AppStrings.of(context).designsPrintingsMeta(
         _designable ? preview.designsFor(card!.identity).length : 0,
         variants?.length ?? 0,
       ),
       PrintingsLoad.failed || PrintingsLoad.idle => '',
     };
-    final note = noteOf(preview);
+    final note = noteOf(preview, AppStrings.of(context));
     final screen = MediaQuery.sizeOf(context);
     final tileSize = compactFor(screen)
         ? BandTileSize.compact
@@ -365,7 +372,7 @@ class PrintingsPanel extends StatelessWidget {
                 if (_copyMode)
                   ForgeSecondaryButton(
                     key: ForgeKeys.applyAll,
-                    label: applyAllLabel(_copies),
+                    label: AppStrings.of(context).applyAllLabel(_copies),
                     onPressed: preview.allCopiesSame(card!.groupId)
                         ? null
                         : onApplyAll,
@@ -600,30 +607,34 @@ class PrintingsPanel extends StatelessWidget {
     // Cet exemplaire + Importer une image.
     final own = variantOf(card);
     add(
-      block(ForgeKeys.thisCopy, const CategoryTitle(title: categoryThisCopy), [
-        if (card.design case final d?)
-          BandDesignTile(
-            design: d,
-            thumbnailImage: thumbnailImage,
-            selected: true,
-            onTap: () {},
-          )
-        else
-          CopyArtTile(
-            group: card,
-            variant: own,
-            thumbnailImage: thumbnailImage,
-            selected: true,
-            onZoom: own == null || onZoomPrinting == null
-                ? null
-                : () => onZoomPrinting!(own.key),
-          ),
-        if (_designable)
-          BandImportTile(
-            boxKey: ForgeKeys.importDesign,
-            onTap: onImportDesign!,
-          ),
-      ]),
+      block(
+        ForgeKeys.thisCopy,
+        CategoryTitle(title: AppStrings.of(context).categoryThisCopy),
+        [
+          if (card.design case final d?)
+            BandDesignTile(
+              design: d,
+              thumbnailImage: thumbnailImage,
+              selected: true,
+              onTap: () {},
+            )
+          else
+            CopyArtTile(
+              group: card,
+              variant: own,
+              thumbnailImage: thumbnailImage,
+              selected: true,
+              onZoom: own == null || onZoomPrinting == null
+                  ? null
+                  : () => onZoomPrinting!(own.key),
+            ),
+          if (_designable)
+            BandImportTile(
+              boxKey: ForgeKeys.importDesign,
+              onTap: onImportDesign!,
+            ),
+        ],
+      ),
       folded: 0,
     );
 
@@ -636,11 +647,11 @@ class PrintingsPanel extends StatelessWidget {
       final count = '${designs.length}';
       addFold(
         cat,
-        categoryDesigns,
+        AppStrings.of(context).categoryDesigns,
         count,
         (fold) => block(
           ForgeKeys.category(cat),
-          title(cat, categoryDesigns, count),
+          title(cat, AppStrings.of(context).categoryDesigns, count),
           fold: fold,
           tilesKey: ForgeKeys.categoryTiles(cat),
           [
@@ -655,7 +666,7 @@ class PrintingsPanel extends StatelessWidget {
                     _copyMode &&
                         onApplyDesignToAll != null &&
                         !(allSame && card.design?.id == d.id)
-                    ? applyAllShort(copies)
+                    ? AppStrings.of(context).applyAllShort(copies)
                     : null,
                 onApplyAll: onApplyDesignToAll == null
                     ? null
@@ -673,11 +684,16 @@ class PrintingsPanel extends StatelessWidget {
       final count = '${applied.length}';
       addFold(
         cat,
-        categoryApplied,
+        AppStrings.of(context).categoryApplied,
         count,
         (fold) => block(
           ForgeKeys.category(cat),
-          title(cat, categoryApplied, count, note: categoryAppliedNote),
+          title(
+            cat,
+            AppStrings.of(context).categoryApplied,
+            count,
+            note: AppStrings.of(context).categoryAppliedNote,
+          ),
           fold: fold,
           tilesKey: ForgeKeys.categoryTiles(cat),
           [
@@ -688,7 +704,7 @@ class PrintingsPanel extends StatelessWidget {
                   group: g,
                   variant: variantOf(g),
                   thumbnailImage: thumbnailImage,
-                  note: copiesCount(a.qty),
+                  note: AppStrings.of(context).copiesCount(a.qty),
                   onTap: onApplyArt == null ? null : () => onApplyArt!(a.art),
                 ),
           ],
@@ -713,7 +729,7 @@ class PrintingsPanel extends StatelessWidget {
     final tileSize = BandTileSize.of(context);
     final note = ready || preview.printings == PrintingsLoad.failed
         ? null
-        : categoryLoading;
+        : AppStrings.of(context).categoryLoading;
     // FT-128 (MA3) : la liste (construite à la demande) tant que ses
     // vignettes se voient ; ensuite, sa ligne de titre seule se replie en
     // boîte, comme les autres catégories.
@@ -721,11 +737,16 @@ class PrintingsPanel extends StatelessWidget {
     if (!fold.showsList) {
       addFold(
         cat,
-        categoryPrintings,
+        AppStrings.of(context).categoryPrintings,
         count,
         (fold) => block(
           const ValueKey('printings-head'),
-          title(cat, categoryPrintings, count, note: note),
+          title(
+            cat,
+            AppStrings.of(context).categoryPrintings,
+            count,
+            note: note,
+          ),
           fold: fold,
           const [],
         ),
@@ -735,7 +756,13 @@ class PrintingsPanel extends StatelessWidget {
         slivers: slivers,
       );
     }
-    final head = title(cat, categoryPrintings, count, note: note, inList: true);
+    final head = title(
+      cat,
+      AppStrings.of(context).categoryPrintings,
+      count,
+      note: note,
+      inList: true,
+    );
     final language = preview.openLanguage;
     Widget tile(ArtworkVariant v) => PrintingTile(
       key: ValueKey('printing-${v.key.value}'),
@@ -754,7 +781,7 @@ class PrintingsPanel extends StatelessWidget {
           _copyMode &&
               onApplyVariantToAll != null &&
               !(allSame && v.key == card.variantKey)
-          ? applyAllShort(copies)
+          ? AppStrings.of(context).applyAllShort(copies)
           : null,
       onApplyAll: onApplyVariantToAll == null
           ? null
@@ -864,17 +891,22 @@ class _CopyNav extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       spacing: 2,
       children: [
-        arrow(ForgeKeys.copyPrev, ForgeIcons.chevLeft, copyPrevLabel, -1),
+        arrow(
+          ForgeKeys.copyPrev,
+          ForgeIcons.chevLeft,
+          AppStrings.of(context).copyPrevLabel,
+          -1,
+        ),
         Flexible(
           child: Text.rich(
             TextSpan(
-              text: copyNavPrefix,
+              text: AppStrings.of(context).copyNavPrefix,
               children: [
                 TextSpan(
                   text: '${index + 1}',
                   style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
-                TextSpan(text: copyNavSuffix(total)),
+                TextSpan(text: AppStrings.of(context).copyNavSuffix(total)),
               ],
             ),
             maxLines: 1,
@@ -882,7 +914,12 @@ class _CopyNav extends StatelessWidget {
             style: ForgeText.ui(ForgeSize.body, color: c.fg1),
           ),
         ),
-        arrow(ForgeKeys.copyNext, ForgeIcons.chevRight, copyNextLabel, 1),
+        arrow(
+          ForgeKeys.copyNext,
+          ForgeIcons.chevRight,
+          AppStrings.of(context).copyNextLabel,
+          1,
+        ),
       ],
     );
   }
@@ -910,7 +947,7 @@ class _PanelDropOverlay extends StatelessWidget {
         children: [
           Icon(ForgeIcons.upload, size: 22, color: c.fg1),
           Text(
-            dropOnPanelLabel(cardName),
+            AppStrings.of(context).dropOnPanelLabel(cardName),
             style: ForgeText.ui(
               ForgeSize.body,
               color: c.fg1,
@@ -918,7 +955,7 @@ class _PanelDropOverlay extends StatelessWidget {
             ),
           ),
           Text(
-            dropOnPanelHint,
+            AppStrings.of(context).dropOnPanelHint,
             style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
           ),
         ],

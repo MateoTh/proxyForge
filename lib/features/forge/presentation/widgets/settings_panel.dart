@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../domain/models/card_language.dart';
+import '../../domain/models/display_language.dart';
 
 import '../../../../app/app_info.dart';
+import '../../../../l10n/app_strings.dart';
 import '../../domain/color_correction.dart';
 import '../../domain/models/forge_settings.dart';
 import '../../domain/models/print_settings.dart';
@@ -22,7 +24,6 @@ import 'forge_checkbox.dart';
 import 'forge_segmented.dart';
 import 'forge_slider.dart';
 import 'skeleton.dart';
-import '../web/web_formats.dart';
 import 'game_scope.dart';
 import 'card_format_scope.dart';
 
@@ -40,6 +41,7 @@ class SettingsPanel extends StatefulWidget {
     required this.onChooseOutputDir,
     required this.onPaper,
     this.onPreferredLanguage,
+    this.onDisplayLanguage,
     required this.onBleed,
     required this.onDuplex,
     required this.onCutMarks,
@@ -73,6 +75,10 @@ class SettingsPanel extends StatefulWidget {
 
   /// FT-079 : « Langue des cartes › Langue préférée ».
   final ValueChanged<CardLanguage>? onPreferredLanguage;
+
+  /// FT-130 : « Langue de l’app », en tête de l'onglet Installation (Ce
+  /// navigateur sur le web) ; `null` : pas de ligne.
+  final ValueChanged<DisplayLanguage>? onDisplayLanguage;
   final ValueChanged<Bleed> onBleed;
   final ValueChanged<Duplex> onDuplex;
   final ValueChanged<CutMarks> onCutMarks;
@@ -134,8 +140,8 @@ class _SettingsPanelState extends State<SettingsPanel> {
               values: SettingsTab.values,
               selected: _tab,
               label: (t) => widget.isWeb && t == SettingsTab.installation
-                  ? webBrowserTabLabel
-                  : settingsTabLabel(t),
+                  ? AppStrings.of(context).webBrowserTabLabel
+                  : AppStrings.of(context).settingsTabLabel(t),
               expand: true,
               equal: true,
               // FT-060 : point sur Rendu dès qu'une valeur diffère du défaut
@@ -184,7 +190,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
       children: [
         Expanded(
           child: Text(
-            'Réglages',
+            AppStrings.of(context).settingsTitle,
             style: ForgeText.ui(
               ForgeSize.title,
               color: c.fg1,
@@ -217,32 +223,33 @@ class _SettingsPanelState extends State<SettingsPanel> {
     // FT-081 : en Silhouette, la machine découpe aux cotes SCM — fond perdu et
     // traits ne s'appliquent pas ; leurs valeurs restent pour les autres.
     final silhouette = print.cutLayout == CutLayout.silhouette;
-    final note = settingsPrintNote(print, format: CardFormatScope.of(context));
+    final note = AppStrings.of(context)
+        .settingsPrintNote(print, format: CardFormatScope.of(context));
     return [
-      _Title('Impression'),
+      _Title(AppStrings.of(context).printGroupTitle),
       // Décision de Matéo : le menu Papier reste, en tête du groupe.
       _Row(
-        'Papier',
+        AppStrings.of(context).paperRowLabel,
         _PaperMenu(selected: print.paper, onChanged: widget.onPaper),
       ),
       _Row(
-        cutLayoutRowLabel,
+        AppStrings.of(context).cutLayoutRowLabel,
         ForgeSegmented<CutLayout>(
           values: CutLayout.values,
           selected: print.cutLayout,
-          label: cutLayoutLabel,
-          tooltip: cutLayoutTooltip,
+          label: AppStrings.of(context).cutLayoutLabel,
+          tooltip: AppStrings.of(context).cutLayoutTooltip,
           onChanged: widget.onCutLayout,
         ),
       ),
       _greyed(
         silhouette,
         _Row(
-          'Fond perdu',
+          AppStrings.of(context).bleedRowLabel,
           ForgeSegmented<Bleed>(
             values: Bleed.values,
             selected: print.bleed,
-            label: bleedLabel,
+            label: AppStrings.of(context).bleedLabel,
             onChanged: widget.onBleed,
             horizontalPadding: 12,
           ),
@@ -252,7 +259,8 @@ class _SettingsPanelState extends State<SettingsPanel> {
       Transform.translate(
         offset: const Offset(0, -3),
         child: Text(
-          gridSlug(print, format: CardFormatScope.of(context)),
+          AppStrings.of(context)
+              .gridSlug(print, format: CardFormatScope.of(context)),
           textAlign: TextAlign.right,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
@@ -260,22 +268,22 @@ class _SettingsPanelState extends State<SettingsPanel> {
         ),
       ),
       _Row(
-        'Recto-verso',
+        AppStrings.of(context).duplexRowLabel,
         ForgeSegmented<Duplex>(
           values: Duplex.values,
           selected: print.duplex,
-          label: duplexLabel,
+          label: AppStrings.of(context).duplexLabel,
           onChanged: widget.onDuplex,
         ),
       ),
       _greyed(
         silhouette,
         _Row(
-          'Traits de coupe',
+          AppStrings.of(context).cutMarksRowLabel,
           ForgeSegmented<CutMarks>(
             values: CutMarks.values,
             selected: print.cutMarks,
-            label: cutMarksLabel,
+            label: AppStrings.of(context).cutMarksLabel,
             onChanged: widget.onCutMarks,
             horizontalPadding: 12,
           ),
@@ -285,17 +293,17 @@ class _SettingsPanelState extends State<SettingsPanel> {
       _greyed(
         silhouette || print.cutMarks == CutMarks.none,
         _Row(
-          cardMarksRowLabel,
+          AppStrings.of(context).cardMarksRowLabel,
           ForgeSegmented<CardMarks>(
             values: CardMarks.values,
             selected: print.cardMarks,
-            label: cardMarksLabel,
+            label: AppStrings.of(context).cardMarksLabel,
             onChanged: widget.onCardMarks,
           ),
         ),
       ),
       if (note != null) _Note(note),
-      if (silhouette) _Note(silhouetteTemplatesNote),
+      if (silhouette) _Note(AppStrings.of(context).silhouetteTemplatesNote),
       _Divider(),
       _greyed(
         duplexOff,
@@ -303,7 +311,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 10,
           children: [
-            _Title('Dos de carte'),
+            _Title(AppStrings.of(context).backRowTitle),
             _BackRow(
               print: print,
               thumbnailImage: widget.thumbnailImage ?? cardThumbnail,
@@ -341,7 +349,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
           children: [
             Expanded(
               child: Text(
-                languageGroupTitle,
+                AppStrings.of(context).languageGroupTitle,
                 overflow: TextOverflow.ellipsis,
                 style: ForgeText.ui(
                   ForgeSize.body,
@@ -366,10 +374,11 @@ class _SettingsPanelState extends State<SettingsPanel> {
   Widget _calibration() => _SheetRow(
     button: ForgeSecondaryButton.flat(
       key: ForgeKeys.calibrationButton,
-      label: calibrationButtonLabel,
+      label: AppStrings.of(context).calibrationButtonLabel,
       onPressed: widget.onCalibrate,
     ),
-    text: calibrationInlineNote(widget.state.calibration),
+    text: AppStrings.of(context)
+        .calibrationInlineNote(widget.state.calibration),
   );
 
   // --- Onglet Rendu (S3, S4) -------------------------------------------------
@@ -396,7 +405,10 @@ class _SettingsPanelState extends State<SettingsPanel> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 10,
             children: [
-              _TitleRow(illustrationGroupTitle, '$illustration %'),
+              _TitleRow(
+                AppStrings.of(context).illustrationGroupTitle,
+                AppStrings.of(context).percentText('$illustration'),
+              ),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 4,
@@ -412,20 +424,24 @@ class _SettingsPanelState extends State<SettingsPanel> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        illustrationMinLabel,
+                        AppStrings.of(context).illustrationMinLabel,
                         style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
                       ),
                       Text(
-                        illustrationMaxLabel,
+                        AppStrings.of(context).illustrationMaxLabel,
                         style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
                       ),
                     ],
                   ),
                 ],
               ),
-              _Note(upscaleOff ? illustrationOffNote : illustrationNote),
+              _Note(
+                upscaleOff
+                    ? AppStrings.of(context).illustrationOffNote
+                    : AppStrings.of(context).illustrationNote,
+              ),
               if (!upscaleOff && illustration < 100 && fullCount > 0)
-                _Note(fullUpscaleCount(fullCount)),
+                _Note(AppStrings.of(context).fullUpscaleCount(fullCount)),
             ],
           ),
         ),
@@ -433,21 +449,21 @@ class _SettingsPanelState extends State<SettingsPanel> {
       ],
       // FT-100 : le résumé reste affiché en Personnalisé (S4).
       _TitleRow(
-        colorGroupTitle,
-        print.colorCorrection.summary,
+        AppStrings.of(context).colorGroupTitle,
+        AppStrings.of(context).colorSummary(print.colorCorrection),
         valueColor: c.fg3,
       ),
       ForgeSegmented<ColorPreset>(
         values: ColorPreset.values,
         selected: preset,
-        label: colorPresetLabel,
+        label: AppStrings.of(context).colorPresetLabel,
         onChanged: widget.onColorPreset,
         // Le segment choisi garde sa largeur (coche + « Personnalisé »).
         expand: true,
       ),
       if (custom) ...[
         _SliderRow(
-          label: colorMidtonesLabel,
+          label: AppStrings.of(context).colorMidtonesLabel,
           display: signedValue(print.customMidtones),
           slider: ForgeSlider(
             key: ForgeKeys.colorMidtones,
@@ -458,8 +474,9 @@ class _SettingsPanelState extends State<SettingsPanel> {
           ),
         ),
         _SliderRow(
-          label: colorVibranceLabel,
-          display: '${signedValue(print.customVibrance)} %',
+          label: AppStrings.of(context).colorVibranceLabel,
+          display: AppStrings.of(context)
+              .percentText(signedValue(print.customVibrance)),
           slider: ForgeSlider(
             key: ForgeKeys.colorVibrance,
             value: print.customVibrance,
@@ -469,7 +486,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
           ),
         ),
       ] else
-        _Note(colorNote(preset)),
+        _Note(AppStrings.of(context).colorNote(preset)),
       // Décision de Matéo : la paire Avant / Après reste.
       Align(
         alignment: Alignment.centerLeft,
@@ -484,12 +501,36 @@ class _SettingsPanelState extends State<SettingsPanel> {
       _SheetRow(
         button: ForgeSecondaryButton.flat(
           key: ForgeKeys.colorSheetButton,
-          label: colorSheetButtonLabel,
+          label: AppStrings.of(context).colorSheetButtonLabel,
           onPressed: !hasDeck ? null : widget.onColorSheet,
         ),
-        text: colorSheetNote(s.colorSheet, hasDeck: hasDeck),
+        text: AppStrings.of(context)
+            .colorSheetNote(s.colorSheet, hasDeck: hasDeck),
       ),
     ];
+  }
+
+  // --- Langue de l'app (FT-130, AC-3) ---------------------------------------
+
+  /// Ligne libellé + sélecteur, comme « Recto-verso » ; l'option cochée est
+  /// la langue affichée ; chaque langue se nomme dans sa langue.
+  Widget _languageRow(
+    BuildContext context,
+    ValueChanged<DisplayLanguage> onLanguage,
+  ) {
+    final strings = AppStrings.of(context);
+    return KeyedSubtree(
+      key: ForgeKeys.displayLanguageRow,
+      child: _Row(
+        strings.appLanguageLabel,
+        ForgeSegmented<DisplayLanguage>(
+          values: DisplayLanguage.values,
+          selected: strings.language,
+          label: (l) => l.nativeName,
+          onChanged: onLanguage,
+        ),
+      ),
+    );
   }
 
   // --- Onglet Ce navigateur (FT-106, W7) -------------------------------------
@@ -498,7 +539,11 @@ class _SettingsPanelState extends State<SettingsPanel> {
     final c = ForgeColors.of(context);
     final cache = widget.state.cache;
     return [
-      _Title(webImagesTitle),
+      if (widget.onDisplayLanguage case final onLanguage?) ...[
+        _languageRow(context, onLanguage),
+        _Divider(),
+      ],
+      _Title(AppStrings.of(context).webImagesTitle),
       Row(
         spacing: 10,
         children: [
@@ -508,13 +553,14 @@ class _SettingsPanelState extends State<SettingsPanel> {
               spacing: 2,
               children: [
                 Text(
-                  webImagesKept,
+                  AppStrings.of(context).webImagesKept,
                   style: ForgeText.ui(ForgeSize.body, color: c.fg1),
                 ),
                 Text(
                   cache == null
                       ? '—'
-                      : webCacheLine(cache.imageCount, cache.bytes),
+                      : AppStrings.of(context)
+                            .webCacheLine(cache.imageCount, cache.bytes),
                   overflow: TextOverflow.ellipsis,
                   style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
                 ),
@@ -522,25 +568,28 @@ class _SettingsPanelState extends State<SettingsPanel> {
             ),
           ),
           ForgeSecondaryButton.flat(
-            label: 'Vider le cache',
+            label: AppStrings.of(context).clearCacheLabel,
             onPressed: widget.onClearCache,
           ),
         ],
       ),
       _Divider(),
-      _Title(webSettingsKeptTitle),
+      _Title(AppStrings.of(context).webSettingsKeptTitle),
       Text(
-        webSettingsKeptFor(GameScope.copyOf(context)),
+        AppStrings.of(context).webSettingsKeptFor(GameScope.copyOf(context)),
         style: ForgeText.ui(ForgeSize.body, color: c.fg3),
       ),
       _Divider(),
-      _Title(webOnWebTitle),
-      Text(webOnWebNote, style: ForgeText.ui(ForgeSize.body, color: c.fg3)),
+      _Title(AppStrings.of(context).webOnWebTitle),
+      Text(
+        AppStrings.of(context).webOnWebNote,
+        style: ForgeText.ui(ForgeSize.body, color: c.fg3),
+      ),
       _Divider(),
       _calibration(),
       _Divider(),
       // FT-036 : attributions légales et licences (règle 2).
-      _Title('À propos'),
+      _Title(AppStrings.of(context).aboutTitle),
       Text(
         '$appName $appVersion (build $appBuild)',
         style: ForgeText.mono(ForgeSize.caption, color: c.fg1),
@@ -549,7 +598,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
       Align(
         alignment: Alignment.centerLeft,
         child: ForgeSecondaryButton.flat(
-          label: 'Licences',
+          label: AppStrings.of(context).licensesLabel,
           onPressed: widget.onShowLicenses,
         ),
       ),
@@ -566,20 +615,24 @@ class _SettingsPanelState extends State<SettingsPanel> {
     final engineReady = s.engine is EngineReady;
     final model = s.settings.model;
     return [
-      _Title('Dossier de sortie'),
+      if (widget.onDisplayLanguage case final onLanguage?) ...[
+        _languageRow(context, onLanguage),
+        _Divider(),
+      ],
+      _Title(AppStrings.of(context).outputDirTitle),
       Row(
         spacing: 10,
         children: [
           Expanded(child: _Field(s.settings.outputDir)),
           ForgeSecondaryButton.flat(
-            label: 'Modifier…',
+            label: AppStrings.of(context).editPathLabel,
             icon: ForgeIcons.folder,
             onPressed: widget.onChooseOutputDir,
           ),
         ],
       ),
       _Divider(),
-      _Title('Moteur d’upscale'),
+      _Title(AppStrings.of(context).engineTitle),
       Row(
         spacing: 8,
         children: [
@@ -590,7 +643,9 @@ class _SettingsPanelState extends State<SettingsPanel> {
           ),
           Flexible(
             child: Text(
-              engineReady ? bundledEnginePath : engineUnavailableLabel,
+              engineReady
+                  ? AppStrings.of(context).bundledEnginePath
+                  : AppStrings.of(context).engineUnavailableLabel,
               overflow: TextOverflow.ellipsis,
               style: ForgeText.ui(
                 ForgeSize.body,
@@ -606,11 +661,11 @@ class _SettingsPanelState extends State<SettingsPanel> {
       SettingsCheckboxRow(
         key: ForgeKeys.settingsSkipUpscale,
         checked: s.settings.skipUpscale,
-        label: skipUpscaleLabel,
+        label: AppStrings.of(context).skipUpscaleLabel,
         onChanged: widget.onSkipUpscale,
       ),
       _Divider(),
-      _Title(cacheImagesTitle),
+      _Title(AppStrings.of(context).cacheImagesTitle),
       Row(
         spacing: 10,
         children: [
@@ -620,7 +675,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
               spacing: 2,
               children: [
                 Text(
-                  cache?.path ?? noPathLabel,
+                  cache?.path ?? AppStrings.of(context).noPathLabel,
                   overflow: TextOverflow.ellipsis,
                   style: ForgeText.mono(
                     ForgeSize.caption,
@@ -630,7 +685,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
                 Text(
                   cache == null
                       ? '—'
-                      : '${formatBytes(cache.bytes)} · ${cache.imageCount} images',
+                      : '${AppStrings.of(context).formatBytes(cache.bytes)} · ${cache.imageCount} images',
                   overflow: TextOverflow.ellipsis,
                   style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
                 ),
@@ -638,7 +693,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
             ),
           ),
           ForgeSecondaryButton.flat(
-            label: 'Vider le cache',
+            label: AppStrings.of(context).clearCacheLabel,
             onPressed: widget.onClearCache,
           ),
         ],
@@ -646,25 +701,22 @@ class _SettingsPanelState extends State<SettingsPanel> {
       _Divider(),
       // FT-036 : identité de l'app + attributions légales des composants
       // embarqués (AGPL upscayl-bin, BSD modèles) et accès aux licences.
-      _Title('À propos'),
+      _Title(AppStrings.of(context).aboutTitle),
       Text(
         '$appName $appVersion (build $appBuild)',
         style: ForgeText.mono(ForgeSize.caption, color: c.fg1),
       ),
       _Note(appCopyright),
-      _Note(
-        'Moteur d’upscale : upscayl-bin (AGPL-3.0) · '
-        'modèles Real-ESRGAN (BSD-3).',
-      ),
+      _Note(AppStrings.of(context).engineCreditLine),
       Text(
-        'Code source du moteur : $engineSourceUrl',
+        AppStrings.of(context).engineSourceLine(engineSourceUrl),
         overflow: TextOverflow.ellipsis,
         style: ForgeText.mono(ForgeSize.caption, color: c.fg3),
       ),
       Align(
         alignment: Alignment.centerLeft,
         child: ForgeSecondaryButton.flat(
-          label: 'Licences',
+          label: AppStrings.of(context).licensesLabel,
           onPressed: widget.onShowLicenses,
         ),
       ),
@@ -800,7 +852,7 @@ class _Field extends StatelessWidget {
         border: Border.all(color: c.bd),
       ),
       child: Text(
-        path ?? noPathLabel,
+        path ?? AppStrings.of(context).noPathLabel,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: ForgeText.mono(
@@ -865,23 +917,23 @@ class _RenderPair extends StatelessWidget {
       ),
     );
     return switch (sample) {
-      RenderSampleNone() => empty(renderNoDeck),
-      RenderSampleFailed() => empty(renderFailed),
+      RenderSampleNone() => empty(AppStrings.of(context).renderNoDeck),
+      RenderSampleFailed() => empty(AppStrings.of(context).renderFailed),
       RenderSampleLoading() => const SkeletonBox(
         width: width,
         height: _h + _labelH,
         radius: ForgeRadius.none,
       ),
       RenderSampleReady(:final sample) => switch (sample.thumbnailUrl) {
-        null => empty(renderFailed),
+        null => empty(AppStrings.of(context).renderFailed),
         final url => Row(
           spacing: _gap,
           children: [
-            _tile(context, _provider(url), renderBefore),
+            _tile(context, _provider(url), AppStrings.of(context).renderBefore),
             _tile(
               context,
               CorrectedImage(_provider(url), correction),
-              renderAfter,
+              AppStrings.of(context).renderAfter,
             ),
           ],
         ),
@@ -1048,7 +1100,7 @@ class _BackRow extends StatelessWidget {
       children: [
         _BackCell(
           key: ForgeKeys.backNone,
-          label: backNoneLabel,
+          label: AppStrings.of(context).backNoneLabel,
           selected: none,
           onTap: onNone,
           child: ColoredBox(
@@ -1063,7 +1115,7 @@ class _BackRow extends StatelessWidget {
           if (p.availableFor(GameScope.gameOf(context)))
             _BackCell(
               key: ForgeKeys.backPreset(p),
-              label: p.label,
+              label: AppStrings.of(context).backPresetLabel(p),
               selected: preset == p,
               onTap: () => onPreset(p),
               // FT-114 : « Officiel » montre le dos du jeu courant.
@@ -1076,7 +1128,7 @@ class _BackRow extends StatelessWidget {
         if (custom)
           _BackCell(
             key: ForgeKeys.backImageButton,
-            label: backCustomLabel,
+            label: AppStrings.of(context).backCustomLabel,
             selected: true,
             onTap: onCustom,
             child: Stack(
@@ -1101,7 +1153,7 @@ class _BackRow extends StatelessWidget {
         else
           _BackCell(
             key: ForgeKeys.backImageButton,
-            label: backCustomPickLabel,
+            label: AppStrings.of(context).backCustomPickLabel,
             selected: false,
             ring: false,
             onTap: onCustom,
@@ -1271,8 +1323,8 @@ class _LanguageMenu extends StatelessWidget {
                 Expanded(
                   child: Text(
                     l == CardLanguage.en
-                        ? '${l.label} · $preferredLanguageDefault'
-                        : l.label,
+                        ? '${AppStrings.of(context).cardLanguageLabel(l)} · ${AppStrings.of(context).preferredLanguageDefault}'
+                        : AppStrings.of(context).cardLanguageLabel(l),
                     style: ForgeText.ui(ForgeSize.body, color: c.fg1),
                   ),
                 ),
@@ -1298,7 +1350,9 @@ class _LanguageMenu extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                shownLanguage(GameScope.languagesOf(context), selected).label,
+                AppStrings.of(context).cardLanguageLabel(
+                  shownLanguage(GameScope.languagesOf(context), selected),
+                ),
                 overflow: TextOverflow.ellipsis,
                 style: ForgeText.ui(ForgeSize.body, color: c.fg1),
               ),

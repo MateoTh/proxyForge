@@ -1,3 +1,5 @@
+import '../../../../../l10n/app_strings.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -16,8 +18,6 @@ import '../../widgets/design_dialogs.dart' show DesignsDialog, NoticeBanner;
 import '../../widgets/preview_grid.dart' show PreviewGrid;
 import '../../widgets/skeleton.dart';
 import '../../widgets/undo_banner.dart';
-import '../../formats.dart' show designsTitle;
-import '../mobile_formats.dart';
 import '../mobile_keys.dart';
 import '../widgets/mobile_buttons.dart';
 import '../widgets/mobile_card_tile.dart';
@@ -78,7 +78,7 @@ class MobilePreviewScreen extends StatelessWidget {
         Column(
           children: [
             _Header(
-              subtitle: mobilePreviewSubtitle(
+              subtitle: AppStrings.of(context).mobilePreviewSubtitle(
                 unique,
                 preview.summary.cardCount,
                 language: preview.preferredLanguage,
@@ -98,7 +98,7 @@ class MobilePreviewScreen extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      mobilePreviewFooter(
+                      AppStrings.of(context).mobilePreviewFooter(
                         preview.modifiedCount,
                         fallbacks: preview.fallbackCount,
                       ),
@@ -107,7 +107,7 @@ class MobilePreviewScreen extends StatelessWidget {
                   ),
                   MobilePrimaryButton(
                     key: MobileKeys.previewForgeButton,
-                    label: forgeLabel,
+                    label: AppStrings.of(context).forgeLabel,
                     icon: ForgeIcons.hammer,
                     horizontalPadding: 22,
                     onPressed: state.canForge ? onForge : null,
@@ -467,7 +467,7 @@ class _Header extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  previewTitle,
+                  AppStrings.of(context).previewTitle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: ForgeText.ui(
@@ -494,7 +494,7 @@ class _Header extends StatelessWidget {
             dimension: 44,
             child: IconButton(
               key: MobileKeys.designsButton,
-              tooltip: designsTitle,
+              tooltip: AppStrings.of(context).designsTitle,
               onPressed: onDesigns,
               padding: EdgeInsets.zero,
               style: IconButton.styleFrom(

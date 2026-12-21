@@ -1,10 +1,11 @@
+import '../../../../../l10n/app_strings.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../../forge/presentation/theme/forge_colors.dart';
 import '../../../../forge/presentation/theme/forge_text.dart';
 import '../../../domain/models/thermal_settings.dart';
 import '../../../domain/models/token_print_prefs.dart';
-import '../token_print_formats.dart';
 import '../token_print_keys.dart';
 
 /// Réglages d'impression (FT-072, maquette rangée 8) : noirceur,
@@ -75,7 +76,7 @@ class MobilePrintSettingsScreen extends StatelessWidget {
                 ),
                 Expanded(
                   child: Text(
-                    printSettingsTitle,
+                    AppStrings.of(context).printSettingsTitle,
                     overflow: TextOverflow.ellipsis,
                     style: ForgeText.ui(
                       17,
@@ -92,7 +93,7 @@ class MobilePrintSettingsScreen extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
             children: [
-              section(densitySection, [
+              section(AppStrings.of(context).densitySection, [
                 Container(
                   height: 40,
                   clipBehavior: Clip.antiAlias,
@@ -116,13 +117,13 @@ class MobilePrintSettingsScreen extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 2),
                   child: Text(
-                    densityHelp,
+                    AppStrings.of(context).densityHelp,
                     style: ForgeText.ui(12.5, color: c.fg4, height: 1.5),
                   ),
                 ),
               ]),
               const SizedBox(height: 20),
-              section(associatedPrinterSection, [
+              section(AppStrings.of(context).associatedPrinterSection, [
                 Container(
                   clipBehavior: Clip.antiAlias,
                   decoration: group(),
@@ -143,13 +144,14 @@ class MobilePrintSettingsScreen extends StatelessWidget {
                                   Icon(Icons.bluetooth, size: 18, color: c.fg4),
                                   Expanded(
                                     child: Text(
-                                      noAssociatedPrinter,
+                                      AppStrings.of(context)
+                                          .noAssociatedPrinter,
                                       overflow: TextOverflow.ellipsis,
                                       style: ForgeText.ui(15, color: c.fg3),
                                     ),
                                   ),
                                   Text(
-                                    choosePrinterLabel,
+                                    AppStrings.of(context).choosePrinterLabel,
                                     style: ForgeText.ui(
                                       14,
                                       color: c.fg1,
@@ -198,7 +200,8 @@ class MobilePrintSettingsScreen extends StatelessWidget {
                                             ),
                                           ),
                                           Text(
-                                            lastUsedLabel,
+                                            AppStrings.of(context)
+                                                .lastUsedLabel,
                                             style: ForgeText.ui(
                                               12.5,
                                               color: c.fg3,
@@ -220,7 +223,8 @@ class MobilePrintSettingsScreen extends StatelessWidget {
                                             ),
                                           ),
                                           Text(
-                                            connectedLabel,
+                                            AppStrings.of(context)
+                                                .connectedLabel,
                                             style: ForgeText.ui(
                                               13,
                                               color: c.fg3,
@@ -246,7 +250,7 @@ class MobilePrintSettingsScreen extends StatelessWidget {
                                   child: Align(
                                     alignment: Alignment.centerLeft,
                                     child: Text(
-                                      forgetPrinterLabel,
+                                      AppStrings.of(context).forgetPrinterLabel,
                                       style: ForgeText.ui(15, color: c.er),
                                     ),
                                   ),
@@ -258,7 +262,7 @@ class MobilePrintSettingsScreen extends StatelessWidget {
                 ),
               ]),
               const SizedBox(height: 20),
-              section(paperSection, [
+              section(AppStrings.of(context).paperSection, [
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 16,
@@ -282,12 +286,16 @@ class MobilePrintSettingsScreen extends StatelessWidget {
                               height: 1.5,
                             ),
                             children: [
-                              const TextSpan(text: paperNoteBefore),
                               TextSpan(
-                                text: paperNoteSize,
+                                text: AppStrings.of(context).paperNoteBefore,
+                              ),
+                              TextSpan(
+                                text: AppStrings.of(context).paperNoteSize,
                                 style: ForgeText.mono(12.5, color: c.fg3),
                               ),
-                              const TextSpan(text: paperNoteAfter),
+                              TextSpan(
+                                text: AppStrings.of(context).paperNoteAfter,
+                              ),
                             ],
                           ),
                         ),
@@ -333,7 +341,7 @@ class _DensityOption extends StatelessWidget {
           children: [
             if (selected) Icon(Icons.check, size: 16, color: c.bg),
             Text(
-              densityLabel(index),
+              AppStrings.of(context).densityLabel(index),
               style: ForgeText.ui(
                 14,
                 color: selected ? c.bg : c.fg3,

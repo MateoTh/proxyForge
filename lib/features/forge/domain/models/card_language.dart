@@ -1,35 +1,30 @@
+import '../../../../l10n/fr/domain_labels_fr.dart';
+
 /// Langues d'impression Scryfall retenues (FT-079) : code (suffixe de
 /// decklist `[fr]`), nom (réglage), adjectif (« impression française »),
 /// tournure (« en français »).
 enum CardLanguage {
-  en('en', 'Anglais', 'anglaise', 'en anglais'),
-  fr('fr', 'Français', 'française', 'en français'),
-  de('de', 'Allemand', 'allemande', 'en allemand'),
-  it('it', 'Italien', 'italienne', 'en italien'),
-  es('es', 'Espagnol', 'espagnole', 'en espagnol'),
-  pt('pt', 'Portugais', 'portugaise', 'en portugais'),
-  ja('ja', 'Japonais', 'japonaise', 'en japonais'),
-  ko('ko', 'Coréen', 'coréenne', 'en coréen'),
-  ru('ru', 'Russe', 'russe', 'en russe'),
-  zhs(
-    'zhs',
-    'Chinois simplifié',
-    'en chinois simplifié',
-    'en chinois simplifié',
-  ),
-  zht(
-    'zht',
-    'Chinois traditionnel',
-    'en chinois traditionnel',
-    'en chinois traditionnel',
-  );
+  en('en'),
+  fr('fr'),
+  de('de'),
+  it('it'),
+  es('es'),
+  pt('pt'),
+  ja('ja'),
+  ko('ko'),
+  ru('ru'),
+  zhs('zhs'),
+  zht('zht');
 
-  const CardLanguage(this.code, this.label, this.adjective, this.inLabel);
+  const CardLanguage(this.code);
 
   final String code;
-  final String label;
-  final String adjective;
-  final String inLabel;
+
+  /// FT-130 L4 : le français vit dans `lib/l10n/fr/domain_labels_fr.dart` ;
+  /// les écrans passent par `AppStrings.cardLanguageLabel`.
+  String get label => cardLanguageFr(this).label;
+  String get adjective => cardLanguageFr(this).adjective;
+  String get inLabel => cardLanguageFr(this).inLabel;
 
   /// Code affiché (mono) : `FR`, `ZHS`.
   String get tag => code.toUpperCase();

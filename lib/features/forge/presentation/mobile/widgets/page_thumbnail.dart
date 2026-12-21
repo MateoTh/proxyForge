@@ -1,3 +1,5 @@
+import '../../../../../l10n/app_strings.dart';
+
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -8,7 +10,6 @@ import '../../theme/forge_colors.dart';
 import '../../theme/forge_radius.dart';
 import '../../theme/forge_text.dart';
 import '../../widgets/skeleton.dart';
-import '../mobile_formats.dart';
 import '../mobile_keys.dart';
 
 /// Vignette d'une page du plan (maquette Terminé) : feuille 104 × 147
@@ -97,7 +98,7 @@ class _PageThumbnailState extends State<PageThumbnail> {
                 ),
         ),
         Text(
-          pageLabel(widget.plan, widget.index),
+          AppStrings.of(context).pageLabel(widget.plan, widget.index),
           style: ForgeText.ui(11, color: c.fg4),
         ),
       ],

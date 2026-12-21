@@ -1,6 +1,7 @@
+import '../../../../l10n/app_strings.dart';
+
 import 'package:flutter/material.dart';
 
-import 'web_formats.dart';
 import '../forge_keys.dart';
 import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
@@ -63,31 +64,32 @@ class WebAppBar extends StatelessWidget {
   /// FT-129 : la marque en bouton — sans fond ni filet, aucun effet au
   /// survol (curseur main seul), le surlignage `hl` à 50 % des boutons de
   /// la barre au focus clavier seulement ; lue « Revenir à l'accueil ».
-  Widget _homeButton(ForgeColors c, Widget brand) => Semantics(
-    container: true,
-    button: true,
-    enabled: onHome != null,
-    label: homeButtonLabel,
-    child: InkWell(
-      key: ForgeKeys.webHome,
-      onTap: onHome,
-      canRequestFocus: onHome != null,
-      // Main au survol, explicitement : le curseur par défaut d'`InkWell`
-      // reste la flèche sur desktop.
-      mouseCursor: onHome != null
-          ? SystemMouseCursors.click
-          : SystemMouseCursors.basic,
-      overlayColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.focused)
-            ? c.hl.withValues(alpha: .5)
-            : Colors.transparent,
-      ),
-      child: SizedBox(
-        height: homeTarget,
-        child: ExcludeSemantics(child: brand),
-      ),
-    ),
-  );
+  Widget _homeButton(BuildContext context, ForgeColors c, Widget brand) =>
+      Semantics(
+        container: true,
+        button: true,
+        enabled: onHome != null,
+        label: AppStrings.of(context).homeButtonLabel,
+        child: InkWell(
+          key: ForgeKeys.webHome,
+          onTap: onHome,
+          canRequestFocus: onHome != null,
+          // Main au survol, explicitement : le curseur par défaut d'`InkWell`
+          // reste la flèche sur desktop.
+          mouseCursor: onHome != null
+              ? SystemMouseCursors.click
+              : SystemMouseCursors.basic,
+          overlayColor: WidgetStateProperty.resolveWith(
+            (s) => s.contains(WidgetState.focused)
+                ? c.hl.withValues(alpha: .5)
+                : Colors.transparent,
+          ),
+          child: SizedBox(
+            height: homeTarget,
+            child: ExcludeSemantics(child: brand),
+          ),
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -112,16 +114,16 @@ class WebAppBar extends StatelessWidget {
       padding: EdgeInsets.only(left: padLeft ?? padX, right: padRight ?? padX),
       child: Row(
         children: [
-          if (homeButton) _homeButton(c, brand) else brand,
+          if (homeButton) _homeButton(context, c, brand) else brand,
           const Spacer(),
           if (onWindowsDownload case final open?) ...[
             Tooltip(
-              message: windowsDownloadTooltip,
+              message: AppStrings.of(context).windowsDownloadTooltip,
               child: ColoredBox(
                 color: c.bg,
                 child: ForgeSecondaryButton.flat(
                   key: ForgeKeys.webWindowsDownload,
-                  label: windowsDownloadLabel,
+                  label: AppStrings.of(context).windowsDownloadLabel,
                   icon: ForgeIcons.download,
                   onPressed: open,
                 ),
@@ -133,7 +135,7 @@ class WebAppBar extends StatelessWidget {
             color: c.bg,
             child: ForgeSecondaryButton.flat(
               key: ForgeKeys.webSettings,
-              label: 'Réglages',
+              label: AppStrings.of(context).settingsTitle,
               icon: ForgeIcons.gear,
               onPressed: onSettings,
             ),

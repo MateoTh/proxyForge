@@ -3,6 +3,7 @@ import '../game/game_id.dart';
 import 'package:equatable/equatable.dart';
 
 import 'card_language.dart';
+import 'display_language.dart';
 import 'print_settings.dart';
 
 /// Facteur d'upscale. ×2 par défaut : les sources sont déjà à ~300 dpi, le
@@ -33,6 +34,7 @@ class ForgeSettings extends Equatable {
     this.preferredLanguage = CardLanguage.en,
     this.game = GameId.magic,
     this.gameIntroSeen = false,
+    this.displayLanguage,
   });
 
   /// Jeu choisi à l'accueil (FT-114), retenu d'un lancement à l'autre.
@@ -40,6 +42,10 @@ class ForgeSettings extends Equatable {
 
   /// La bulle « Nouveau : Pokémon » a été fermée (FT-114).
   final bool gameIntroSeen;
+
+  /// Langue d'affichage choisie dans les Réglages (FT-130) ; `null` : celle
+  /// du système ou du navigateur.
+  final DisplayLanguage? displayLanguage;
 
   /// Langue des cartes sans suffixe `[xx]` (FT-079).
   final CardLanguage preferredLanguage;
@@ -73,6 +79,7 @@ class ForgeSettings extends Equatable {
     CardLanguage? preferredLanguage,
     GameId? game,
     bool? gameIntroSeen,
+    DisplayLanguage? displayLanguage,
   }) {
     return ForgeSettings(
       outputDir: outputDir ?? this.outputDir,
@@ -84,6 +91,7 @@ class ForgeSettings extends Equatable {
       preferredLanguage: preferredLanguage ?? this.preferredLanguage,
       game: game ?? this.game,
       gameIntroSeen: gameIntroSeen ?? this.gameIntroSeen,
+      displayLanguage: displayLanguage ?? this.displayLanguage,
     );
   }
 
@@ -98,5 +106,6 @@ class ForgeSettings extends Equatable {
     preferredLanguage,
     game,
     gameIntroSeen,
+    displayLanguage,
   ];
 }
