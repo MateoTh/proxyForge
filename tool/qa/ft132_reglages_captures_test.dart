@@ -1,7 +1,8 @@
-// FT-132 : captures des Réglages grand écran (organisation B), à poser à côté
+// FT-132 : captures des Réglages (organisation B), à poser à côté
 // des écrans de la maquette refs/reglages-refonte (RB1 à RB16), sombre et
 // clair, rendues par le moteur Flutter avec les polices embarquées : desktop
-// en 960 × 680 comme la maquette, web large en 1280 × 800. Hors suite : lancé
+// en 960 × 680 comme la maquette, web large en 1280 × 800, téléphone et web
+// étroit en 390 × 844. Hors suite : lancé
 // à la main
 // (`flutter test tool/qa/ft132_reglages_captures_test.dart [--dart-define=OUT=…]`),
 // il écrit dans refs/reglages-refonte/apres/ (ou dans OUT).
@@ -28,6 +29,7 @@ import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
 import 'package:proxyforge/features/forge/presentation/forge_keys.dart';
 import 'package:proxyforge/features/forge/presentation/forge_page.dart';
+import 'package:proxyforge/features/forge/presentation/mobile/mobile_forge_page.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_theme.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/settings_groups.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/corrected_image.dart';
@@ -39,6 +41,7 @@ class _MockCubit extends MockCubit<ForgeState> implements ForgeCubit {}
 
 const _desktop = Size(960, 680);
 const _web = Size(1280, 800);
+const _phone = Size(390, 844);
 const _imgDir = 'refs/maquette/agrandir-img';
 const _out = String.fromEnvironment(
   'OUT',
@@ -186,6 +189,59 @@ void main() {
     ('rb15-web-recto-verso', _base, SettingsGroup.duplex, true),
     ('derive-web-navigateur', _base, SettingsGroup.files, true),
   ];
+  // R2 : téléphone et web étroit (390 × 844), premier niveau puis détail.
+  final narrow = <(String, ForgeState, SettingsGroup?, bool)>[
+    ('rb8-telephone-premier-niveau', _base, null, false),
+    ('rb9-telephone-impression', _base, SettingsGroup.print, false),
+    ('rb14-telephone-recto-verso', _base, SettingsGroup.duplex, false),
+    ('derive-telephone-silhouette', _silhouette, SettingsGroup.print, false),
+    ('derive-telephone-cartes', _base, SettingsGroup.cards, false),
+    ('derive-telephone-couleur', _base, SettingsGroup.color, false),
+    ('derive-telephone-langue', _base, SettingsGroup.language, false),
+    ('derive-telephone-fichiers', _base, SettingsGroup.files, false),
+    ('derive-telephone-a-propos', _base, SettingsGroup.about, false),
+    ('rb10-web-etroit-premier-niveau', _base, null, true),
+    ('derive-web-etroit-navigateur', _base, SettingsGroup.files, true),
+  ];
+  for (final b in Brightness.values) {
+    for (final (name, state, group, web) in narrow) {
+      testWidgets('$name ${b.name}', (tester) async {
+        tester.view.physicalSize = _phone * 2;
+        tester.view.devicePixelRatio = 2;
+        addTearDown(tester.view.reset);
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          (_) async => null,
+        );
+        final cubit = _MockCubit();
+        whenListen(
+          cubit,
+          const Stream<ForgeState>.empty(),
+          initialState: state,
+        );
+        await tester.pumpWidget(
+          MaterialApp(
+            debugShowCheckedModeBanner: false,
+            theme: forgeTheme(b).copyWith(platform: TargetPlatform.iOS),
+            builder: (context, child) =>
+                RepaintBoundary(key: _key, child: child),
+            home: BlocProvider<ForgeCubit>.value(
+              value: cubit,
+              child: MobileForgePage(thumbnailImage: _thumb, isWeb: web),
+            ),
+          ),
+        );
+        await tester.pump();
+        if (group != null) {
+          await tester.tap(find.byKey(ForgeKeys.settingsGroup(group)));
+          await tester.pump();
+        }
+        await _shoot(tester, '$name-${b.name}');
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
+
   for (final b in Brightness.values) {
     for (final (name, state, group, web) in cases) {
       testWidgets('$name ${b.name}', (tester) async {

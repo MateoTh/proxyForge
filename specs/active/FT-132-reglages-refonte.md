@@ -731,6 +731,45 @@ FT-131), sur le modèle de la table de Q3 et des valeurs de Q2.
 |------|---------|------------------|--------------|
 | | | | |
 
+## Réalisation
+
+### R0 — modèle et relecture (4e4b45e)
+
+- `PrintSettings` : `cardMarkPlacement`, `cardMarkLength`, `cardMarkWidth`,
+  `cardMarkColor`, `twoSided`, bornes et pas de Q2, arrondi au pas.
+- `SettingsCodec` (version 1 inchangée) : cinq clés nouvelles ; un fichier
+  sans `cardMarkLength` est un fichier d'avant FT-132 : `cutMarks` « Aucun »
+  ⇒ `cardMarks` « Aucun » (E2), longueur 1,5 mm pour « Arrondis », sinon
+  2,5 ; valeur absente, inconnue ou hors bornes ⇒ valeur initiale ou bornée.
+
+### R1 — grand écran (6ebe87c, captures f96d0aa)
+
+- `widgets/settings_groups.dart` (nouveau) : groupes, titres et résumés par
+  plateforme (`SettingsHost`), ligne de groupe, légende de famille, ligne de
+  réglage (grand écran / étroit), bloc rattaché, contenus des sept groupes,
+  partagés avec l'écran étroit.
+- `widgets/settings_panel.dart` réécrit : tiroir 720, liste 232, détail ;
+  ouverture sur Impression ; « Couleur » charge la carte d'exemple
+  (`onColorGroup`, ancien `onRenderTab`).
+- Retirés : `SettingsTab`, `settingsTabLabel`, `ForgeKeys.settingsTab`,
+  `settingsTabDot` (le résumé de ligne remplace la pastille d'onglet).
+- Copy : « Disposition de coupe », « Dos des cartes », « Couleur » ;
+  `illustrationOffNote` nomme « Fichiers et moteur » au lieu de l'onglet
+  Installation (copy interdite).
+- Tests adaptés à l'organisation B (settings_view, forge_page, rendu,
+  illustration, langue, web, scènes l10n) ; formats de papier ajoutés aux
+  noms neutres du contrôle de traduction.
+
+### R2 — téléphone et web étroit
+
+- `mobile/screens/mobile_settings_screen.dart` réécrit : premier niveau
+  (Papier, Disposition, familles, lignes de 56, ligne d'upscale sur
+  téléphone seulement), détail en second écran avec le contenu partagé
+  (`narrow`), retour en deux temps ; « À propos » et ses licences ajoutés
+  au téléphone.
+- Les lignes et feuilles de FT-103 (`MobileKeys.row*`, options de feuille)
+  ne sont plus montées ; leurs tests sont réécrits sur les groupes.
+
 ## Hors scope
 
 - L'éditeur de dispositions et tout ce qui touche « Perso » au-delà de Q1.
