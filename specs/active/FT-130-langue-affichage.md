@@ -95,7 +95,7 @@ RVB », « Vibrance +20 % »…). Voir Q1.
 | # | Question | Proposition de l'agent |
 |---|----------|------------------------|
 | Q1 | Les textes imprimés sur la planche couleur et la planche de calibrage suivent-ils la langue de l'app ? | **Oui** : ce sont des consignes que l'utilisateur lit pour imprimer. Fait en L3. **Pivot du 2026-12-21** (décision de Matéo, « Suivre la langue ») : la planche de proxies aussi (« Verso », ligne de gabarit Silhouette). |
-| Q2 | La balise `<meta name="description">` de `web/index.html` (aperçu d'un lien collé sur Discord) est en français et ne peut pas suivre la langue (elle est lue avant que l'app démarre). | **L'écrire en anglais** : « Printable proxies from a decklist — Magic, Pokémon, Lorcana, Yu-Gi-Oh!, Riftbound ». Le titre `proxyforge` ne change pas. Fait en L1. |
+| Q2 | La balise `<meta name="description">` de `web/index.html` (aperçu d'un lien collé sur Discord) est en français et ne peut pas suivre la langue (elle est lue avant que l'app démarre). | **L'écrire en anglais** : « Printable proxies from a decklist — Magic, Pokémon, Lorcana, Yu-Gi-Oh!, Riftbound ». Le titre `proxyforge` ne change pas. Fait en L1. Le 2026-12-21, sur décision de Matéo (« En anglais »), la `description` de `web/manifest.json` prend la même phrase. |
 | Q3 | Le libellé du réglage : « Langue de l’app » / « App language » partout (web compris), pour ne pas le confondre avec « Langue des cartes » ? | **Oui**, et le groupe du téléphone s'appelle « Application » / « App ». |
 
 ## Objectif
@@ -667,6 +667,8 @@ Les tests n'utilisent ni réseau ni disque réel (fakes de `test/support/`).
 - **Q2** : `meta description` de `web/index.html` en anglais. Le
   `description` de `web/manifest.json` (même phrase française) n'était
   pas dans Q2 : inchangé, à trancher par Matéo.
+  **Tranché le 2026-12-21** (« En anglais ») : même phrase que la balise
+  de la page (2da3fbb, 21976ea ; test `web_metadata_test`).
 - **Termes hors glossaire proposés** (à relire sur les captures) :
   « Deck proxies » (Proxies d'un deck), « Thermal tokens » (Jetons
   thermiques), « Mini Bluetooth printer », « No paired printer » (Aucune
