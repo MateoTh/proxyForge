@@ -1,7 +1,7 @@
 ---
 id: FT-134
 title: "Aperçu : changer le nombre d'exemplaires d'une carte, ou la retirer du deck, depuis le panneau du choix des arts (variante B)"
-status: draft
+status: approved
 priority: medium
 assigned_to: "Matéo"
 assigned_agent: "claude"
@@ -17,8 +17,10 @@ phase: P2
 
 # FT-134 : Exemplaires et retrait d'une carte dans le choix des arts
 
-> **Brouillon, en attente des réponses de Matéo** aux questions Q1 à Q8
-> (§ « À trancher »). Les recommandations y sont écrites ; rien n'est codé.
+> **Spec validée par Matéo le 2026-12-21** (« Je valide tout ») : les
+> recommandations de Q1 à Q8 et les écarts E1 à E6 sont retenus tels
+> qu'écrits ci-dessous. Q1 : la carte « Places libres » (deux nombres) reste
+> à part.
 >
 > Branche `ft/quantites-choix-des-arts`, worktree `../proxyforge-quantites`,
 > coupée de `main` 9e5a787 le 2026-12-21.
@@ -64,7 +66,7 @@ Dans le panneau d'une carte (desktop, web large) et dans sa feuille
    changement ; Forger, « Copier la decklist », l'export du deck en ZIP et
    le retour à la saisie partent de la decklist réécrite.
 
-## À trancher par Matéo
+## Arbitrages (Q1 à Q8, recommandations validées par Matéo le 2026-12-21)
 
 Suppositions de la maquette et points que le code fait apparaître. Chaque
 question porte une recommandation ; la spec est écrite avec elle.
@@ -315,7 +317,7 @@ remplissage garde « feuilles » et « places libres » (FT-017), non touché.
 « n cartes modifiées » dans l'Aperçu ; « Supprimer » (c'est « Retirer du
 deck ») ; aucun texte de QA1 à QA9 ni de QC1 (« Ajouter une carte »).
 
-## Écarts à la maquette (proposés)
+## Écarts à la maquette (validés par Matéo le 2026-12-21)
 
 | # | Maquette | App / spec | Pourquoi |
 |---|----------|------------|----------|
