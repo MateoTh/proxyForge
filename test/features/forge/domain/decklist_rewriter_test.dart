@@ -210,4 +210,58 @@ void main() {
       );
     });
   });
+
+  group('FT-133 AC-4 Unicode separators are kept as written', () {
+    test('Scenario: AC-4 - rewriteDecklist keeps U+2028 and U+2029', () {
+      // Given trois cartes séparées par U+2028 puis U+2029
+      const text =
+          '32 Mountain (DMU) 280\u20281 Giada, Font of Hope\u2029'
+          '1 Sol Ring';
+
+      // When je choisis l'impression SNC 15 de Giada
+      final out = rewriteDecklist(
+        text,
+        key: const CardKey('name-Giada, Font of Hope'),
+        set: 'snc',
+        number: '15',
+      );
+
+      // Then seule la ligne de Giada change, séparateurs à leur place
+      expect(
+        out,
+        '32 Mountain (DMU) 280\u20281 Giada, Font of Hope (SNC) 15\u2029'
+        '1 Sol Ring',
+      );
+    });
+
+    test('rewriteCardLines splits one line, separators byte for byte', () {
+      const text =
+          '1 Sol Ring (C21) 263\u202811 Plains (OTJ) 272\u2029'
+          '4 Lightning Bolt (2ED) 162\u2028';
+      expect(
+        rewriteCardLines(
+          text,
+          lineKeys: {const CardKey('otj-272')},
+          groups: const [
+            CardLine(qty: 5, set: 'otj', number: '272'),
+            CardLine(qty: 6, set: 'blb', number: '262'),
+          ],
+        ),
+        '1 Sol Ring (C21) 263\u20285 Plains (OTJ) 272\u2029'
+        '6 Plains (BLB) 262\u20294 Lightning Bolt (2ED) 162\u2028',
+      );
+    });
+
+    test('rewriteDesignName renames on both sides of a separator', () {
+      expect(
+        rewriteDesignName(
+          '1 Sol Ring [perso: Foil]\u20281 Island\u20291 Forest [perso: foil]',
+          from: 'foil',
+          to: 'Chrome',
+        ),
+        '1 Sol Ring [perso: Chrome]\u20281 Island\u2029'
+        '1 Forest [perso: Chrome]',
+      );
+    });
+  });
 }

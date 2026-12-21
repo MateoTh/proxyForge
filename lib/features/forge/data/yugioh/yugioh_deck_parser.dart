@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import '../../domain/decklist_lines.dart';
 import '../../domain/decklist_parser.dart';
 import '../../domain/file_name_slug.dart';
 import '../../domain/game/deck_normalizer.dart';
@@ -131,7 +132,7 @@ class YugiohDeckParser implements DeckParser, DeckNormalizer {
 
   @override
   String normalize(String text) {
-    final lines = const LineSplitter().convert(text);
+    final lines = decklistLines(text);
     final first = lines.indexWhere((l) => l.trim().isNotEmpty);
     if (first < 0) return text;
     if (lines[first].trim().toLowerCase().startsWith(ydkePrefix)) {
@@ -203,7 +204,7 @@ class YugiohDeckParser implements DeckParser, DeckNormalizer {
   DecklistParseResult parse(String text) {
     final entries = <DeckEntry>[];
     final unrecognized = <UnrecognizedLine>[];
-    final lines = const LineSplitter().convert(normalize(text));
+    final lines = decklistLines(normalize(text));
     for (var i = 0; i < lines.length; i++) {
       final line = lines[i].trim();
       if (_ignored(line)) continue;
@@ -300,7 +301,7 @@ class YugiohDeckParser implements DeckParser, DeckNormalizer {
   @override
   int signatureCount(String text) {
     var n = 0;
-    for (final raw in const LineSplitter().convert(text)) {
+    for (final raw in decklistLines(text)) {
       final line = raw.trim();
       if (line.toLowerCase().startsWith(ydkePrefix) ||
           _ydkHeader.hasMatch(line) ||

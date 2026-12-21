@@ -376,4 +376,49 @@ void main() {
       );
     });
   });
+
+  group('FT-133 Unicode line separators', () {
+    // AC-1 / AC-2 : U+2028 et U+2029 séparent deux cartes comme `\n`.
+    for (final (name, sep) in const [
+      ('U+2028', '\u2028'),
+      ('U+2029', '\u2029'),
+    ]) {
+      test('Scenario: AC-1 / AC-2 - $name separates two cards (Yu-Gi-Oh!)', () {
+        // Given une decklist dont les lignes sont séparées par le séparateur
+        final text = list;
+        final pasted = text.replaceAll(RegExp(r'\r\n|\r|\n'), sep);
+        expect(pasted, isNot(contains('\n')));
+        // When je la lis
+        final expected = parser.parse(text);
+        final parsed = parser.parse(pasted);
+        // Then je lis les mêmes cartes qu'avec un retour à la ligne
+        expect(expected.entries, isNotEmpty);
+        expect(parsed.entries, expected.entries);
+        // And aucune ligne n'est « non reconnue »
+        expect(parsed.unrecognized, isEmpty);
+      });
+    }
+
+    test('Scenario: AC-5 - A .ydk pasted with separators is still a .ydk', () {
+      for (final sep in const ['\u2028', '\u2029']) {
+        // Given un .ydk dont les lignes sont séparées par le séparateur
+        final pasted = ydk.replaceAll(RegExp(r'\r\n|\r|\n'), sep);
+        // Then Yu-Gi-Oh! compte autant de lignes signées
+        expect(parser.signatureCount(ydk), greaterThan(1));
+        expect(parser.signatureCount(pasted), parser.signatureCount(ydk));
+        // And la conversion et la lecture donnent le même deck
+        expect(parser.normalize(pasted), parser.normalize(ydk));
+        expect(parser.parse(pasted).entries, parser.parse(ydk).entries);
+        expect(parser.parse(pasted).unrecognized, isEmpty);
+      }
+    });
+
+    test('AC-5 - A ydke:// link followed by a separator is decoded', () {
+      final link = ydke.trim();
+      expect(
+        parser.normalize('$link\u20283 14558127'),
+        parser.normalize('$link\n3 14558127'),
+      );
+    });
+  });
 }

@@ -1,5 +1,4 @@
-import 'dart:convert';
-
+import 'decklist_lines.dart';
 import 'game/deck_parser.dart';
 import 'models/card_language.dart';
 import 'models/deck_entry.dart';
@@ -135,7 +134,7 @@ class DecklistParser implements DeckParser {
     var section = DeckSection.main;
     var hasTokenSection = false;
 
-    final lines = const LineSplitter().convert(text);
+    final lines = decklistLines(text);
     for (var i = 0; i < lines.length; i++) {
       final line = lines[i].trim();
       if (line.startsWith('//')) {

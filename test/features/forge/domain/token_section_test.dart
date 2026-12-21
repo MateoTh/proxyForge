@@ -70,4 +70,17 @@ void main() {
   test('AC-1 - tokenLine formats like the export', () {
     expect(tokenLine(2, 'Treasure', 'tafr', '15'), '2 Treasure (TAFR) 15');
   });
+
+  test('FT-133 AC-4 - U+2028 endings are seen and preserved', () {
+    expect(
+      writeTokenSection('1 Sol Ring (C21) 263\u2028', [treasure]),
+      '1 Sol Ring (C21) 263\u2028\u2028// Jetons\u2028$treasure\u2028',
+    );
+    expect(
+      writeTokenSection('1 Sol Ring\u2028// Jetons\u20281 Food\u2028', [
+        treasure,
+      ]),
+      '1 Sol Ring\u2028// Jetons\u2028$treasure\u2028',
+    );
+  });
 }

@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 
+import 'decklist_lines.dart';
 import 'decklist_parser.dart';
 import 'design_library.dart';
 import 'game/deck_parser.dart';
@@ -20,7 +21,7 @@ String rewriteDecklist(
 }) {
   final target = parser.printingSuffix(set, number);
   final out = StringBuffer();
-  for (final m in RegExp(r'([^\r\n]*)(\r\n|\r|\n|$)').allMatches(text)) {
+  for (final m in decklistLineWithEnding.allMatches(text)) {
     final line = m.group(1)!;
     final ending = m.group(2)!;
     if (line.isEmpty && ending.isEmpty) break;
@@ -122,7 +123,7 @@ String rewriteCardLines(
   final out = StringBuffer();
   var inTokens = false;
   var written = false;
-  final lines = RegExp(r'([^\r\n]*)(\r\n|\r|\n|$)').allMatches(text).toList();
+  final lines = decklistLineWithEnding.allMatches(text).toList();
   // Fin de ligne à insérer entre deux groupes quand le gabarit n'en a pas.
   final anyEnding = lines
       .map((m) => m.group(2)!)
@@ -180,7 +181,7 @@ String rewriteCardLines(
 String rewriteDesignName(String text, {required String from, String? to}) {
   final key = DesignLibrary.normalize(from);
   final out = StringBuffer();
-  for (final m in RegExp(r'([^\r\n]*)(\r\n|\r|\n|$)').allMatches(text)) {
+  for (final m in decklistLineWithEnding.allMatches(text)) {
     final line = m.group(1)!;
     final ending = m.group(2)!;
     if (line.isEmpty && ending.isEmpty) break;

@@ -369,4 +369,51 @@ void main() {
       );
     });
   });
+
+  group('FT-133 Unicode line separators', () {
+    // AC-1 / AC-2 : U+2028 et U+2029 séparent deux cartes comme `\n`.
+    for (final (name, sep) in const [
+      ('U+2028', '\u2028'),
+      ('U+2029', '\u2029'),
+    ]) {
+      test('Scenario: AC-1 / AC-2 - $name separates two cards (Magic)', () {
+        // Given une decklist dont les lignes sont séparées par le séparateur
+        final text =
+            '32 Mountain (DMU) 280\n1 Giada, Font of Hope\n\n// Jetons\n'
+            '2 Angel (TCMR) 1 // Clue (TNCC) 34\n'
+            '1 Spider (TFDC) 12 // Beast (TM3C) 15\n';
+        final pasted = text.replaceAll(RegExp(r'\r\n|\r|\n'), sep);
+        expect(pasted, isNot(contains('\n')));
+        // When je la lis
+        final expected = parser.parse(text);
+        final parsed = parser.parse(pasted);
+        // Then je lis les mêmes cartes qu'avec un retour à la ligne
+        expect(expected.entries, isNotEmpty);
+        expect(parsed.entries, expected.entries);
+        // And aucune ligne n'est « non reconnue »
+        expect(parsed.unrecognized, isEmpty);
+      });
+    }
+
+    test('Scenario: AC-3 - Line numbers count the separators', () {
+      final result = parser.parse('1 Sol Ring\u2028Sideboard\u20291 Island');
+
+      expect(result.entries.map((e) => e.name), ['Sol Ring', 'Island']);
+      expect(result.unrecognized, const [
+        UnrecognizedLine(lineNumber: 2, raw: 'Sideboard'),
+      ]);
+    });
+
+    test('AC-1 - The back of a token pair survives a separator', () {
+      final result = parser.parse(
+        '// Jetons\u20282 Angel (TCMR) 1 // Clue (TNCC) 34\u2029'
+        '1 Spider (TFDC) 12 // Beast (TM3C) 15',
+      );
+
+      expect(result.entries.map((e) => (e.qty, e.name, e.back?.name)), [
+        (2, 'Angel', 'Clue'),
+        (1, 'Spider', 'Beast'),
+      ]);
+    });
+  });
 }
