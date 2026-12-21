@@ -724,6 +724,12 @@ class _ForgePageState extends State<ForgePage> {
                                     onCutMarks: cubit.setCutMarks,
                                     onCutLayout: cubit.setCutLayout,
                                     onCardMarks: cubit.setCardMarks,
+                                    onCardMarkPlacement:
+                                        cubit.setCardMarkPlacement,
+                                    onCardMarkLength: cubit.setCardMarkLength,
+                                    onCardMarkWidth: cubit.setCardMarkWidth,
+                                    onCardMarkColor: cubit.setCardMarkColor,
+                                    onTwoSided: cubit.setTwoSided,
                                     onCalibrate: cubit.buildCalibrationSheet,
                                     onChooseBackImage: cubit.chooseBackImage,
                                     onChooseBackPreset: cubit.chooseBackPreset,

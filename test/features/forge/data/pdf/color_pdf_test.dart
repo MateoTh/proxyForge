@@ -24,8 +24,10 @@ import 'package:proxyforge/features/forge/domain/print_planner.dart';
 /// FT-131 : relevée à nouveau (7633 → 7183 octets) — plus d'aplat de fond
 /// perdu dans le contenu, les images (fond perdu compris) posées sur les
 /// tuiles. Le passage direct des JPEG ne vaut plus qu'à 0 mm.
+/// FT-132 : relevée à nouveau (même longueur) — traits aux cartes de 0,1 mm
+/// (0,283 pt, liseré 0,567 pt) au lieu de 0,25 pt (Q2.2, AC-14).
 const int referenceLength = 7183;
-const String referenceDigest = 'cd4381f55180f04f';
+const String referenceDigest = '8c38f5415b272f90';
 
 /// FNV-1a 64 bits : empreinte stable, sans dépendance.
 String fnv1a(Uint8List bytes) {

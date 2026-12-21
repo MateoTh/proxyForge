@@ -39,6 +39,11 @@ class MobileSettingsScreen extends StatefulWidget {
     this.onPreferredLanguage,
     this.onDisplayLanguage,
     this.onShowLicenses,
+    this.onCardMarkPlacement,
+    this.onCardMarkLength,
+    this.onCardMarkWidth,
+    this.onCardMarkColor,
+    this.onTwoSided,
     this.thumbnailImage,
     this.isWeb = false,
   });
@@ -73,6 +78,15 @@ class MobileSettingsScreen extends StatefulWidget {
   /// FT-132 : « À propos » et ses licences (E12).
   final VoidCallback? onShowLicenses;
 
+  /// FT-132 R3 : détail des traits aux cartes.
+  final ValueChanged<CardMarkPlacement>? onCardMarkPlacement;
+  final ValueChanged<double>? onCardMarkLength;
+  final ValueChanged<double>? onCardMarkWidth;
+  final ValueChanged<CardMarkColor>? onCardMarkColor;
+
+  /// FT-132 R4 : cartes à deux côtés.
+  final ValueChanged<TwoSidedPrint>? onTwoSided;
+
   /// Vignettes du dos perso ; `null` : réseau.
   final ThumbnailImage? thumbnailImage;
 
@@ -102,6 +116,11 @@ class _MobileSettingsScreenState extends State<MobileSettingsScreen> {
     onPreferredLanguage: widget.onPreferredLanguage,
     onDisplayLanguage: widget.onDisplayLanguage,
     onShowLicenses: widget.onShowLicenses,
+    onCardMarkPlacement: widget.onCardMarkPlacement,
+    onCardMarkLength: widget.onCardMarkLength,
+    onCardMarkWidth: widget.onCardMarkWidth,
+    onCardMarkColor: widget.onCardMarkColor,
+    onTwoSided: widget.onTwoSided,
   );
 
   @override

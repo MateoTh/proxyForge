@@ -153,4 +153,27 @@ abstract interface class SettingsStrings {
   String duplexSummary(PrintSettings print);
   String cacheGroupSummary(CacheStats? cache);
   String webImagesSummary(CacheStats? cache);
+
+  // --- FT-132 R3 : détail des traits aux cartes -------------------------------
+
+  String get cardMarkDetailRow;
+  String get cardMarkDetailLegend;
+  String get cardMarkPlacementRow;
+  String cardMarkPlacementLabel(CardMarkPlacement placement);
+  String get cardMarkLengthRow;
+  String get cardMarkWidthRow;
+  String get cardMarkColorRow;
+  String cardMarkColorLabel(CardMarkColor color);
+
+  /// Valeur d'un compteur : « 2,5 mm », « 0,05 mm ».
+  String mmValue(double mm);
+
+  /// Résumé de la ligne « Détail » : « Dehors · 2,5 mm · 0,1 mm · noir ».
+  String cardMarkSummary(PrintSettings print);
+
+  // --- FT-132 R4 : cartes à deux côtés ----------------------------------------
+
+  String get twoSidedRow;
+  String twoSidedLabel(TwoSidedPrint value);
+  String get twoSidedNote;
 }

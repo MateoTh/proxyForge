@@ -408,6 +408,62 @@ mixin SettingsStringsEn implements AppStrings {
   @override
   String webImagesSummary(CacheStats? cache) =>
       cache == null ? '—' : '${formatBytes(cache.bytes)} of images';
+
+  // --- FT-132 R3 ---------------------------------------------------------------
+  @override
+  String get cardMarkDetailRow => 'Details';
+  @override
+  String get cardMarkDetailLegend => 'Corner mark details';
+  @override
+  String get cardMarkPlacementRow => 'Position';
+  @override
+  String cardMarkPlacementLabel(CardMarkPlacement placement) =>
+      switch (placement) {
+        CardMarkPlacement.outside => 'Outside',
+        CardMarkPlacement.inside => 'Inside',
+        CardMarkPlacement.both => 'Both',
+      };
+  @override
+  String get cardMarkLengthRow => 'Length';
+  @override
+  String get cardMarkWidthRow => 'Thickness';
+  @override
+  String get cardMarkColorRow => 'Color';
+  @override
+  String cardMarkColorLabel(CardMarkColor color) => switch (color) {
+    CardMarkColor.black => 'Black',
+    CardMarkColor.gray => 'Gray',
+    CardMarkColor.white => 'White',
+  };
+  @override
+  String mmValue(double mm) => '${_decimalEn(mm)} mm';
+  @override
+  String cardMarkSummary(PrintSettings print) =>
+      '${cardMarkPlacementLabel(print.cardMarkPlacement)} · '
+      '${mmValue(print.cardMarkLength)} · ${mmValue(print.cardMarkWidth)} · '
+      '${cardMarkColorLabel(print.cardMarkColor).toLowerCase()}';
+
+  // --- FT-132 R4 ---------------------------------------------------------------
+  @override
+  String get twoSidedRow => 'Two-sided cards';
+  @override
+  String twoSidedLabel(TwoSidedPrint value) => switch (value) {
+    TwoSidedPrint.front => 'Front',
+    TwoSidedPrint.back => 'Back',
+    TwoSidedPrint.both => 'Both',
+  };
+  @override
+  String get twoSidedNote =>
+      'For cards with two playable faces, like Valki. Without double-sided '
+      'printing, both faces are printed side by side.';
+}
+
+/// “2.5”, “0.05”, “6”: at most two decimals, no trailing zero.
+String _decimalEn(double v) {
+  final s = v.toStringAsFixed(2);
+  return s.contains('.')
+      ? s.replaceFirst(RegExp(r'0+$'), '').replaceFirst(RegExp(r'\.$'), '')
+      : s;
 }
 
 /// “210”, “215.9”.

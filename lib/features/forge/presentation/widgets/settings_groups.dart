@@ -83,6 +83,11 @@ class SettingsActions {
     this.onIllustrationUpscale,
     this.onColorSheet,
     this.onShowLicenses,
+    this.onCardMarkPlacement,
+    this.onCardMarkLength,
+    this.onCardMarkWidth,
+    this.onCardMarkColor,
+    this.onTwoSided,
   });
 
   final ValueChanged<PaperSize> onPaper;
@@ -106,6 +111,15 @@ class SettingsActions {
   final ValueChanged<int>? onIllustrationUpscale;
   final VoidCallback? onColorSheet;
   final VoidCallback? onShowLicenses;
+
+  /// FT-132 R3 : détail des traits aux cartes ; `null` : pas de ligne.
+  final ValueChanged<CardMarkPlacement>? onCardMarkPlacement;
+  final ValueChanged<double>? onCardMarkLength;
+  final ValueChanged<double>? onCardMarkWidth;
+  final ValueChanged<CardMarkColor>? onCardMarkColor;
+
+  /// FT-132 R4 : cartes à deux côtés ; `null` : pas de ligne.
+  final ValueChanged<TwoSidedPrint>? onTwoSided;
 }
 
 /// Titre d'un groupe, selon la plateforme (E5, Q4, E10).
@@ -331,9 +345,9 @@ class SettingsGroupBody extends StatelessWidget {
     // FT-081, E1 : en Silhouette, la machine découpe aux cotes SCM — fond
     // perdu et traits ne s'appliquent pas ; leurs valeurs restent.
     final silhouette = print.cutLayout == CutLayout.silhouette;
-    // FT-059 : sans traits de coupe, plus de traits aux cartes (lien levé en
-    // R3, E2).
-    final noCardMarks = silhouette || print.cutMarks == CutMarks.none;
+    // FT-132 (E2) : les traits aux cartes ne dépendent plus des traits de
+    // coupe ; leur détail se grise avec « Aucun » (RB16) et en Silhouette.
+    final noCardMarks = silhouette || print.cardMarks == CardMarks.none;
     return [
       ...settingsPaperAndLayout(context, state, actions, narrow: narrow),
       Text(
@@ -374,7 +388,7 @@ class SettingsGroupBody extends StatelessWidget {
             ),
           ),
           _greyed(
-            noCardMarks,
+            silhouette,
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 5,
@@ -393,6 +407,11 @@ class SettingsGroupBody extends StatelessWidget {
               ],
             ),
           ),
+          if (_hasCardMarkDetail)
+            _greyed(
+              noCardMarks,
+              CardMarkDetail(print: print, actions: actions, narrow: narrow),
+            ),
           _Note(s.cutLayoutTooltip(print.cutLayout)),
           if (silhouette) ...[
             _Note(s.silhouetteGreyNote),
@@ -914,6 +933,243 @@ class SettingsGroupBody extends StatelessWidget {
   );
 
   Widget _greyed(bool grey, Widget child) => settingsGreyed(grey, child);
+
+  bool get _hasCardMarkDetail =>
+      actions.onCardMarkPlacement != null &&
+      actions.onCardMarkLength != null &&
+      actions.onCardMarkWidth != null &&
+      actions.onCardMarkColor != null;
+}
+
+/// Détail des traits aux cartes (FT-132 R3, maquette RB1, RB2, RB16) :
+/// replié, une ligne « Détail » et son résumé ; déplié, le bloc rattaché
+/// « Détail des traits aux cartes » (Placement, Longueur, Épaisseur,
+/// Couleur). Replié à chaque ouverture des Réglages (Q2.5) ; la légende du
+/// bloc le replie.
+class CardMarkDetail extends StatefulWidget {
+  const CardMarkDetail({
+    super.key,
+    required this.print,
+    required this.actions,
+    this.narrow = false,
+  });
+
+  final PrintSettings print;
+  final SettingsActions actions;
+  final bool narrow;
+
+  @override
+  State<CardMarkDetail> createState() => _CardMarkDetailState();
+}
+
+class _CardMarkDetailState extends State<CardMarkDetail> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
+    final c = ForgeColors.of(context);
+    final print = widget.print;
+    final actions = widget.actions;
+    final border = BoxDecoration(
+      border: Border(left: BorderSide(color: c.fg3, width: 2)),
+    );
+    if (!_open) {
+      return MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: GestureDetector(
+          key: ForgeKeys.cardMarkDetail,
+          behavior: HitTestBehavior.opaque,
+          onTap: () => setState(() => _open = true),
+          child: Container(
+            margin: const EdgeInsets.only(left: 5),
+            padding: const EdgeInsets.only(left: 14),
+            constraints: const BoxConstraints(minHeight: 40),
+            decoration: border,
+            child: Row(
+              spacing: 12,
+              children: [
+                Text(
+                  s.cardMarkDetailRow,
+                  style: ForgeText.ui(ForgeSize.body, color: c.fg3),
+                ),
+                Expanded(
+                  child: Text(
+                    s.cardMarkSummary(print),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.end,
+                    style: ForgeText.mono(ForgeSize.caption, color: c.fg1),
+                  ),
+                ),
+                Icon(ForgeIcons.chevRight, size: 16, color: c.fg3),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+    Widget line(String label, Widget control) =>
+        SettingsLine(label: label, control: control, narrow: widget.narrow);
+    Widget segmented<T>(
+      List<T> values,
+      T selected,
+      String Function(T) label,
+      ValueChanged<T> onChanged,
+    ) => ForgeSegmented<T>(
+      values: values,
+      selected: selected,
+      label: label,
+      onChanged: onChanged,
+      expand: widget.narrow,
+      equal: widget.narrow,
+    );
+    final length = print.cardMarkLength;
+    final width = print.cardMarkWidth;
+    const eps = 1e-9;
+    return Container(
+      margin: const EdgeInsets.only(left: 5),
+      padding: const EdgeInsets.fromLTRB(14, 2, 0, 2),
+      decoration: border,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 5,
+        children: [
+          GestureDetector(
+            key: ForgeKeys.cardMarkDetail,
+            behavior: HitTestBehavior.opaque,
+            onTap: () => setState(() => _open = false),
+            child: Text(
+              s.cardMarkDetailLegend,
+              style: ForgeText.mono(ForgeSize.caption, color: c.fg3),
+            ),
+          ),
+          line(
+            s.cardMarkPlacementRow,
+            segmented<CardMarkPlacement>(
+              CardMarkPlacement.values,
+              print.cardMarkPlacement,
+              s.cardMarkPlacementLabel,
+              actions.onCardMarkPlacement!,
+            ),
+          ),
+          line(
+            s.cardMarkLengthRow,
+            SettingsStepper(
+              value: s.mmValue(length),
+              minusKey: ForgeKeys.cardMarkLengthMinus,
+              plusKey: ForgeKeys.cardMarkLengthPlus,
+              onMinus: length > PrintSettings.cardMarkLengthMin + eps
+                  ? () => actions.onCardMarkLength!(
+                      PrintSettings.clampCardMarkLength(
+                        length - PrintSettings.cardMarkLengthStep,
+                      ),
+                    )
+                  : null,
+              onPlus: length < PrintSettings.cardMarkLengthMax - eps
+                  ? () => actions.onCardMarkLength!(
+                      PrintSettings.clampCardMarkLength(
+                        length + PrintSettings.cardMarkLengthStep,
+                      ),
+                    )
+                  : null,
+            ),
+          ),
+          line(
+            s.cardMarkWidthRow,
+            SettingsStepper(
+              value: s.mmValue(width),
+              minusKey: ForgeKeys.cardMarkWidthMinus,
+              plusKey: ForgeKeys.cardMarkWidthPlus,
+              onMinus: width > PrintSettings.cardMarkWidthMin + eps
+                  ? () => actions.onCardMarkWidth!(
+                      PrintSettings.clampCardMarkWidth(
+                        width - PrintSettings.cardMarkWidthStep,
+                      ),
+                    )
+                  : null,
+              onPlus: width < PrintSettings.cardMarkWidthMax - eps
+                  ? () => actions.onCardMarkWidth!(
+                      PrintSettings.clampCardMarkWidth(
+                        width + PrintSettings.cardMarkWidthStep,
+                      ),
+                    )
+                  : null,
+            ),
+          ),
+          line(
+            s.cardMarkColorRow,
+            segmented<CardMarkColor>(
+              CardMarkColor.values,
+              print.cardMarkColor,
+              s.cardMarkColorLabel,
+              actions.onCardMarkColor!,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Compteur − / + des Réglages (FT-132), au dessin du compteur des jetons :
+/// cases de 30 sous filet `bd`, valeur mono 12 au centre. Un geste `null`
+/// atténue son signe et le rend inerte (borne atteinte).
+class SettingsStepper extends StatelessWidget {
+  const SettingsStepper({
+    super.key,
+    required this.value,
+    required this.onMinus,
+    required this.onPlus,
+    this.minusKey,
+    this.plusKey,
+  });
+
+  final String value;
+  final VoidCallback? onMinus;
+  final VoidCallback? onPlus;
+  final Key? minusKey;
+  final Key? plusKey;
+
+  static const double cell = 30;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ForgeColors.of(context);
+    Widget button(Key? key, IconData icon, VoidCallback? onTap) => MouseRegion(
+      cursor: onTap == null ? MouseCursor.defer : SystemMouseCursors.click,
+      child: GestureDetector(
+        key: key,
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: SizedBox.square(
+          dimension: cell,
+          child: Icon(icon, size: 14, color: onTap == null ? c.fg3 : c.fg1),
+        ),
+      ),
+    );
+    final divider = Container(width: 1, height: cell, color: c.bd);
+    return Container(
+      height: cell + 2,
+      decoration: BoxDecoration(border: Border.all(color: c.bd)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          button(minusKey, ForgeIcons.minus, onMinus),
+          divider,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Text(
+              value,
+              style: ForgeText.mono(ForgeSize.caption, color: c.fg1),
+            ),
+          ),
+          divider,
+          button(plusKey, ForgeIcons.plus, onPlus),
+        ],
+      ),
+    );
+  }
 }
 
 /// Grisé = opacité 0,45 et inerte (maquette).

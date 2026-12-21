@@ -46,6 +46,11 @@ class SettingsPanel extends StatefulWidget {
     required this.onCustomVibrance,
     required this.onIllustrationUpscale,
     required this.onColorSheet,
+    this.onCardMarkPlacement,
+    this.onCardMarkLength,
+    this.onCardMarkWidth,
+    this.onCardMarkColor,
+    this.onTwoSided,
     this.thumbnailImage,
     this.isWeb = false,
   });
@@ -89,6 +94,15 @@ class SettingsPanel extends StatefulWidget {
   final ValueChanged<int> onIllustrationUpscale;
   final VoidCallback onColorSheet;
 
+  /// FT-132 R3 : détail des traits aux cartes.
+  final ValueChanged<CardMarkPlacement>? onCardMarkPlacement;
+  final ValueChanged<double>? onCardMarkLength;
+  final ValueChanged<double>? onCardMarkWidth;
+  final ValueChanged<CardMarkColor>? onCardMarkColor;
+
+  /// FT-132 R4 : cartes à deux côtés.
+  final ValueChanged<TwoSidedPrint>? onTwoSided;
+
   /// Vignettes Avant / Après et dos perso ; `null` : réseau.
   final ThumbnailImage? thumbnailImage;
 
@@ -127,6 +141,11 @@ class _SettingsPanelState extends State<SettingsPanel> {
     onIllustrationUpscale: widget.onIllustrationUpscale,
     onColorSheet: widget.onColorSheet,
     onShowLicenses: widget.onShowLicenses,
+    onCardMarkPlacement: widget.onCardMarkPlacement,
+    onCardMarkLength: widget.onCardMarkLength,
+    onCardMarkWidth: widget.onCardMarkWidth,
+    onCardMarkColor: widget.onCardMarkColor,
+    onTwoSided: widget.onTwoSided,
   );
 
   void _open(SettingsGroup group) {

@@ -334,11 +334,16 @@ class PrintPlanner {
     final silhouette = settings.cutLayout == CutLayout.silhouette;
     final marks = _frontMarks(g, settings);
     // FT-081 : en Silhouette, la machine découpe — ni traits aux cartes ni
-    // repères d'angle FT-057, qui brouilleraient le capteur.
-    final corners = silhouette || settings.cutMarks == CutMarks.none
-        ? CardMarks.none
-        : settings.cardMarks;
-    final markings = _Markings(marks, corners, registration: !silhouette);
+    // repères d'angle FT-057, qui brouilleraient le capteur. FT-132 (E2) : les
+    // traits aux cartes ne dépendent plus des traits de coupe.
+    final corners = silhouette ? CardMarks.none : settings.cardMarks;
+    final markings = _Markings(
+      marks,
+      corners,
+      registration: !silhouette,
+      length: settings.cardMarkLength,
+      style: CornerMarkStyle.of(settings),
+    );
     final color = settings.colorCorrection;
     if (settings.duplex == Duplex.off) {
       final pages = _simplex(g, copies, markings);
@@ -816,9 +821,6 @@ class PrintPlanner {
         duplexPageCount: 2,
       );
     }
-    final front = settings.cutMarks == CutMarks.none
-        ? CardMarks.none
-        : settings.cardMarks;
     // FT-081 : seule feuille à porter des traits au verso — les repères
     // d'angle, pour mesurer le décalage.
     return PrintPlan(
@@ -828,7 +830,13 @@ class PrintPlanner {
           g,
           PageSide.front,
           slots,
-          _Markings(_frontMarks(g, settings), front, registration: true),
+          _Markings(
+            _frontMarks(g, settings),
+            settings.cardMarks,
+            registration: true,
+            length: settings.cardMarkLength,
+            style: CornerMarkStyle.of(settings),
+          ),
         ),
         _page(
           g,
@@ -892,12 +900,17 @@ class PrintPlanner {
         : markings.marks,
     cornerMarks: switch (markings.corners) {
       CardMarks.none => const [],
-      CardMarks.straight => _cornerMarks(g, slots),
-      CardMarks.rounded => _roundedTails(slots, format.cornerRadiusMm),
+      CardMarks.straight => _cornerMarks(slots, markings.length),
+      CardMarks.rounded => _roundedTails(
+        slots,
+        format.cornerRadiusMm,
+        markings.length,
+      ),
     },
     cornerArcs: markings.corners == CardMarks.rounded
         ? _roundedArcs(slots, format.cornerRadiusMm)
         : const [],
+    cornerStyle: markings.style,
     label: label,
   );
 
@@ -1133,18 +1146,19 @@ class PrintPlanner {
     List<CutSegment> marks,
   ) => [...marks, ...registrationMarks(g).where((m) => !marks.contains(m))];
 
-  /// Longueur des traits de coin, sous le rayon des arrondisseurs d'angle
-  /// courants (3 mm) : l'utilisateur arrondit ses coins, le trait disparaît.
+  /// Longueur des traits de coin par défaut, sous le rayon des arrondisseurs
+  /// d'angle courants (3 mm) : l'utilisateur arrondit ses coins, le trait
+  /// disparaît. FT-132 : réglable de 1 à 6 mm (`cardMarkLength`).
   static const double cornerMarkLength = 2.5;
 
   /// Traits de coin (FT-013, pivot du 2026-09-09) : aux quatre coins de
   /// chaque carte, un trait horizontal et un vertical le long des bords,
-  /// longs de 2,5 mm. Indépendants du fond perdu ; deux cartes contiguës
+  /// longs de [length] (FT-132). Indépendants du fond perdu ; deux cartes contiguës
   /// (0 mm) partagent le trait de leur bord commun. Chacun porte la normale
   /// **extérieure** de son bord (FT-052) : le rendu s'en sert pour tracer le
   /// filet hors du format fini, là où la lame passe.
-  static List<CutSegment> _cornerMarks(PageGrid g, List<PrintSlot> slots) {
-    const l = cornerMarkLength;
+  static List<CutSegment> _cornerMarks(List<PrintSlot> slots, double length) {
+    final l = length;
     const up = PointMm(0, -1);
     const down = PointMm(0, 1);
     const left = PointMm(-1, 0);
@@ -1174,7 +1188,8 @@ class PrintPlanner {
   // mesuré sur un PNG Scryfall (31,5 px à 11,81 px/mm ≈ 2,67 mm).
 
   /// Amorces droites qui prolongent l'arc le long des deux bords (FT-059) :
-  /// elles montrent où l'arrondi commence.
+  /// elles montrent où l'arrondi commence. Longueur d'avant FT-132, relue
+  /// pour les réglages « Arrondis » déjà enregistrés (Q2.1).
   static const double roundedTailLength = 1.5;
 
   /// Sommet du rectangle de la carte au coin [corner].
@@ -1196,10 +1211,14 @@ class PrintPlanner {
   ];
 
   /// Amorces des traits arrondis (FT-059) : à chaque coin, un trait de
-  /// [roundedTailLength] le long de chaque bord, depuis le point où l'arc
+  /// [length] le long de chaque bord, depuis le point où l'arc
   /// rejoint le bord. Normale extérieure et dédoublonnage comme FT-013.
-  static List<CutSegment> _roundedTails(List<PrintSlot> slots, double radius) {
-    const t = roundedTailLength;
+  static List<CutSegment> _roundedTails(
+    List<PrintSlot> slots,
+    double radius,
+    double length,
+  ) {
+    final t = length;
     final marks = <CutSegment>[];
     for (final s in slots) {
       for (final corner in CardCorner.values) {
@@ -1286,9 +1305,19 @@ class ColorSheetRow {
 /// Ce qu'une page porte en plus de ses images : traits de marge, traits aux
 /// cartes, et repères d'angle FT-057 ([registration]).
 class _Markings {
-  const _Markings(this.marks, this.corners, {this.registration = false});
+  const _Markings(
+    this.marks,
+    this.corners, {
+    this.registration = false,
+    this.length = PrintPlanner.cornerMarkLength,
+    this.style = const CornerMarkStyle(),
+  });
 
   final List<CutSegment> marks;
   final CardMarks corners;
   final bool registration;
+
+  /// Longueur des traits droits ou des amorces des arrondis (FT-132).
+  final double length;
+  final CornerMarkStyle style;
 }

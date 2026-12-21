@@ -78,6 +78,14 @@ abstract final class ForgeKeys {
   static const settingsGroupList = Key('forge.settings.groupList');
   static const settingsDetailTitle = Key('forge.settings.detailTitle');
   static const clearCacheButton = Key('forge.settings.clearCache');
+
+  /// FT-132 R3 : ligne « Détail » des traits aux cartes (repliée) et
+  /// légende du bloc déplié ; compteurs − / + de longueur et d'épaisseur.
+  static const cardMarkDetail = Key('forge.settings.cardMarkDetail');
+  static const cardMarkLengthMinus = Key('forge.settings.cardMarkLength.minus');
+  static const cardMarkLengthPlus = Key('forge.settings.cardMarkLength.plus');
+  static const cardMarkWidthMinus = Key('forge.settings.cardMarkWidth.minus');
+  static const cardMarkWidthPlus = Key('forge.settings.cardMarkWidth.plus');
   static Key backPreset(Object preset) => Key('forge.back.$preset');
   static const backNone = Key('forge.back.none');
 

@@ -906,7 +906,9 @@ void main() {
     });
 
     testWidgets(
-      'FT-059 AC-5 - Traits aux cartes: Arrondis, greyed without cut marks',
+      // FT-132 (E2, AC-15) : les traits aux cartes restent actifs sans traits
+      // de coupe.
+      'FT-059 AC-5 / FT-132 AC-15 - Arrondis, active without cut marks',
       (tester) async {
         final h = ForgeHarness();
         final cubit = await openSettings(tester, h);
@@ -935,7 +937,7 @@ void main() {
         await tester.pump();
         await tester.tap(find.byKey(ForgeKeys.segment(CutMarks.none)));
         await tester.pump();
-        expect(greyed(), isTrue);
+        expect(greyed(), isFalse);
       },
     );
 
