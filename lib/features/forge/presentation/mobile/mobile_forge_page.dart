@@ -1,3 +1,5 @@
+import '../../../../app/app_info.dart';
+
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -51,13 +53,13 @@ class MobileForgePage extends StatelessWidget {
         return Scaffold(
           backgroundColor: c.bg,
           resizeToAvoidBottomInset: true,
-          body: SafeArea(bottom: false, child: _screen(state, cubit)),
+          body: SafeArea(bottom: false, child: _screen(context, state, cubit)),
         );
       },
     );
   }
 
-  Widget _screen(ForgeState state, ForgeCubit cubit) {
+  Widget _screen(BuildContext context, ForgeState state, ForgeCubit cubit) {
     // FT-047 : les Réglages sont une page plein écran qui remplace l'écran
     // de phase tant qu'ils sont ouverts (jamais pendant un run : le Cubit
     // refuse `openSettings` en `running`).
@@ -79,6 +81,15 @@ class MobileForgePage extends StatelessWidget {
         onClearBack: cubit.clearBackImage,
         onClearCache: cubit.clearCache,
         onCalibrate: cubit.buildCalibrationSheet,
+        // FT-132 : « À propos » et les licences, comme sur grand écran.
+        onShowLicenses: () => showLicensePage(
+          context: context,
+          applicationName: appName,
+          applicationVersion: '$appVersion (build $appBuild)',
+          applicationLegalese: appCopyright,
+        ),
+        thumbnailImage: thumbnailImage,
+        isWeb: isWeb,
       );
     }
     // FT-128 (MA13) : le corps de l'écran glisse d'une phase à l'autre ;

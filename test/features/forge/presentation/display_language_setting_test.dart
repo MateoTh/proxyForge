@@ -172,7 +172,9 @@ void main() {
   group('FT-130 AC-4 phone and narrow web', () {
     for (final web in [false, true]) {
       final where = web ? 'narrow web' : 'phone';
-      testWidgets('$where: last group « Application », sheet with two '
+      // FT-132 (R2) : groupe « Langue de l’app » sous « Application », en
+      // dernière famille ; son détail porte le segmenté des deux langues.
+      testWidgets('$where: « Application » family, detail with two '
           'choices', (tester) async {
         final cubit = await _mount(
           tester,
@@ -182,7 +184,7 @@ void main() {
         );
         await _scrollToBottom(tester);
 
-        final row = find.byKey(MobileKeys.rowDisplayLanguage);
+        final row = find.byKey(ForgeKeys.settingsGroup(SettingsGroup.language));
         expect(row, findsOneWidget);
         expect(find.text('Application'), findsOneWidget);
         expect(
@@ -193,27 +195,29 @@ void main() {
           find.descendant(of: row, matching: find.text('Français')),
           findsOneWidget,
         );
-        // Dernier groupe : sous « Fichiers ».
         expect(
           tester.getTopLeft(find.text('Application')).dy,
-          greaterThan(tester.getTopLeft(find.text('Fichiers')).dy),
+          greaterThan(
+            tester
+                .getTopLeft(
+                  find.byKey(ForgeKeys.settingsGroup(SettingsGroup.color)),
+                )
+                .dy,
+          ),
         );
 
         await tester.tap(row);
         await tester.pumpAndSettle();
-        final en = find.byKey(
-          MobileKeys.displayLanguageOption(DisplayLanguage.en),
-        );
+        final en = find.byKey(ForgeKeys.segment(DisplayLanguage.en));
         expect(en, findsOneWidget);
         expect(
-          find.byKey(MobileKeys.displayLanguageOption(DisplayLanguage.fr)),
+          find.byKey(ForgeKeys.segment(DisplayLanguage.fr)),
           findsOneWidget,
         );
 
         await tester.tap(en);
         await tester.pumpAndSettle();
         verify(() => cubit.setDisplayLanguage(DisplayLanguage.en)).called(1);
-        expect(en, findsNothing);
       });
 
       testWidgets('$where in English', (tester) async {
@@ -226,7 +230,7 @@ void main() {
         );
         expect(find.text('Settings'), findsOneWidget);
         await _scrollToBottom(tester);
-        final row = find.byKey(MobileKeys.rowDisplayLanguage);
+        final row = find.byKey(ForgeKeys.settingsGroup(SettingsGroup.language));
         expect(find.text('App'), findsOneWidget);
         expect(
           find.descendant(of: row, matching: find.text('App language')),
@@ -257,7 +261,9 @@ void main() {
           language: DisplayLanguage.en,
         );
         await _scrollToBottom(tester);
-        await tester.tap(find.byKey(MobileKeys.rowDisplayLanguage));
+        await tester.tap(
+          find.byKey(ForgeKeys.settingsGroup(SettingsGroup.language)),
+        );
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
       });

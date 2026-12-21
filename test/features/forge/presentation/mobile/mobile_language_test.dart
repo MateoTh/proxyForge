@@ -10,6 +10,8 @@ import 'package:proxyforge/features/forge/domain/models/engine_status.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
+import 'package:proxyforge/features/forge/presentation/widgets/settings_groups.dart';
+import 'package:proxyforge/features/forge/presentation/forge_keys.dart';
 import 'package:proxyforge/features/forge/presentation/mobile/mobile_forge_page.dart';
 import 'package:proxyforge/features/forge/presentation/mobile/mobile_keys.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_theme.dart';
@@ -142,31 +144,29 @@ void main() {
       expect(find.textContaining('· Français 34 / 83'), findsOneWidget);
     });
 
-    testWidgets('Settings: « Langue préférée » opens its sheet', (
+    // FT-132 (R2) : « Langue des cartes » est dans le groupe « Cartes ».
+    testWidgets('Settings: « Langue des cartes » in the Cartes group', (
       tester,
     ) async {
       final cubit = await _pump(tester, _state(settingsOpen: true));
-      // FT-103 (MB12) : la ligne s'appelle « Langue des cartes ».
-      expect(find.text('Langue des cartes'), findsOneWidget);
-      // FT-130 : « Langue de l’app » affiche aussi « Français » ; la valeur
-      // vérifiée ici est celle de la ligne des cartes.
+      final cards = find.byKey(ForgeKeys.settingsGroup(SettingsGroup.cards));
       expect(
-        find.descendant(
-          of: find.byKey(MobileKeys.rowLanguage),
-          matching: find.text('Français'),
-        ),
+        find.descendant(of: cards, matching: find.text('Français')),
         findsOneWidget,
       );
-      await tester.tap(find.byKey(MobileKeys.rowLanguage));
+      await tester.tap(cards);
       await _settle(tester);
+      expect(find.text('Langue des cartes'), findsOneWidget);
       expect(
         find.text(
           "Les cartes déjà réglées à la main dans l'Aperçu ne changent pas.",
         ),
         findsOneWidget,
       );
-      await tester.tap(find.byKey(MobileKeys.languageOption(CardLanguage.de)));
-      await _settle(tester);
+      await tester.tap(find.byKey(ForgeKeys.languageMenu));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(ForgeKeys.languageOption(CardLanguage.de)));
+      await tester.pumpAndSettle();
       verify(() => cubit.setPreferredLanguage(CardLanguage.de)).called(1);
     });
   });

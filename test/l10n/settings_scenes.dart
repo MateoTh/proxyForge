@@ -514,24 +514,27 @@ List<Scene> l3Scenes() => [
         phonePadding: name == 'phone',
         after: _bottom,
       ),
-      for (final (label, key) in [
-        ('paper', MobileKeys.rowPaper),
-        ('bleed', MobileKeys.rowBleed),
-        ('duplex', MobileKeys.rowDuplex),
-        ('cut layout', MobileKeys.rowCutLayout),
-        ('cut marks', MobileKeys.rowCutMarks),
-        ('card marks', MobileKeys.rowCardMarks),
-        ('back', MobileKeys.rowBack),
-        ('language', MobileKeys.rowLanguage),
-        ('color', MobileKeys.rowColor),
-      ])
+      // FT-132 (R2) : le détail de chaque groupe, en second écran.
+      for (final group in SettingsGroup.values)
         Scene(
-          '$name ${size.width.toInt()} settings sheet $label',
+          '$name ${size.width.toInt()} settings detail ${group.name}',
           size: size,
           state: settingsPhone,
           page: page,
           phonePadding: name == 'phone',
-          after: _row(key),
+          after: _row(ForgeKeys.settingsGroup(group)),
+        ),
+      for (final (label, state, group) in [
+        ('silhouette', settingsSilhouette, SettingsGroup.print),
+        ('custom back', settingsCustomBack, SettingsGroup.duplex),
+      ])
+        Scene(
+          '$name ${size.width.toInt()} settings detail $label',
+          size: size,
+          state: state,
+          page: page,
+          phonePadding: name == 'phone',
+          after: _row(ForgeKeys.settingsGroup(group)),
         ),
     ],
   // Jetons thermiques (téléphone).
