@@ -246,14 +246,13 @@ class PrintingsSheet extends StatelessWidget {
         builder: (context, constraints) => Row(
           spacing: 10,
           children: [
+            // Taille propre : l'espace restant va au lien (un Flexible le
+            // partagerait à parts égales et tronquerait « Retirer du deck »).
             if (constraints.maxWidth + 22 >= 380)
-              Flexible(
-                child: Text(
-                  s.copiesStepperLabel,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: ForgeText.ui(ForgeSize.body, color: c.fg2),
-                ),
+              Text(
+                s.copiesStepperLabel,
+                maxLines: 1,
+                style: ForgeText.ui(ForgeSize.body, color: c.fg3),
               ),
             CopiesStepper(
               key: MobileKeys.sheetCopiesStepper,

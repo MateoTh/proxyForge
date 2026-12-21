@@ -120,7 +120,7 @@ class CardCopiesControls extends StatelessWidget {
           Text(
             s.copiesStepperLabel,
             maxLines: 1,
-            style: ForgeText.ui(ForgeSize.body, color: c.fg2),
+            style: ForgeText.ui(ForgeSize.body, color: c.fg3),
           ),
         CopiesStepper(
           key: ForgeKeys.copiesStepper,

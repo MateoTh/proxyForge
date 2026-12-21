@@ -265,7 +265,7 @@ retirer aussi les jetons détectés dont tous les créateurs ont disparu
 | Élément | Contrat |
 |---------|---------|
 | Place | Ligne des filtres du panneau (FT-124), à droite, **après** le nombre d'impressions : filet vertical 1 × 20 `bd`, « Exemplaires », compteur, « Retirer du deck ». Espacement 8 (celui de la ligne). |
-| « Exemplaires » | Archivo 14/400, `fg2` (comme « 6 impressions »). |
+| « Exemplaires » | Archivo 14/400, `fg3` (gris A89F90 de la maquette ; `fg2` de l'app est aussi clair que `fg1`, voir le journal de pivot). |
 | Compteur | Celui des jetons (`_Stepper` de `token_section.dart`, sorti en widget partagé) : cadre 1 px `bd`, cases 22, icônes 12, valeur Martian Mono 12 `fg1`, zones de clic 28 × 36 (FT-029). « − » grisé (`fg3`, sans action) à un exemplaire. |
 | « Retirer du deck » | Lien souligné de l'app (style des liens « Tout retirer », « Tout cocher » : 14/700 `fg1`, soulignement décalé de 3), corbeille 16 (`ForgeIcons.trash`) devant, hauteur 28. Q3 : grisé si seule carte du deck. |
 | Carte ouverte en entier ou exemplaire | Même ligne dans les deux cas ; N = exemplaires de la carte (tous arts). |
@@ -288,8 +288,8 @@ retirer aussi les jetons détectés dont tous les créateurs ont disparu
 | Élément | Contrat |
 |---------|---------|
 | Place | Une ligne « Exemplaires » sous la rangée des exemplaires (« Exemplaire 2 / 4 … ») ; sans rangée (un exemplaire, QB7), juste sous l'en-tête. Avant la ligne des filtres. Marges 8 / 6 / 8 / 16, espacement 10. |
-| « Exemplaires » | 14/400 `fg2`, à gauche. |
-| Compteur | Celui des jetons mobiles (`MobileTokenRow`, compteur à `size`) en **40** (maquette ; l'app est en 36 pour les jetons, 44 au ticket) : cases 40, icônes 16, valeur mono. « − » grisé à un exemplaire. |
+| « Exemplaires » | 14/400 `fg3`, à gauche ; masqué sous 380 de large (360 × 640), pour laisser « Retirer du deck » entier. |
+| Compteur | Le compteur partagé `CopiesStepper` en mode tactile, cases de **40** (maquette ; les jetons mobiles restent en 36, le ticket en 44), valeur mono. « − » grisé à un exemplaire. |
 | « Retirer du deck » | Lien souligné 14/700 avec corbeille 16, **44** de haut, à droite. |
 | Après « + » (QB8) | Nouvel exemplaire ouvert : « Exemplaire 5 / 5 », rangée des exemplaires et « Appliquer aux 5 exemplaires » à jour. |
 | Après « Retirer du deck » (QB9) | La feuille se ferme, la carte quitte la grille, `UndoBanner` au-dessus du pied, 6 s. |
@@ -549,21 +549,55 @@ Fonctionnalité: Exemplaires et retrait d'une carte dans le choix des arts
 
 | AC | BDD | Tests | Code | Preuves |
 |----|-----|-------|------|---------|
-| AC-1 | domaine (5 scénarios) | rewriter | `decklist_rewriter.dart` | à venir |
-| AC-2, AC-3 | + / − | Cubit, desktop | `forge_cubit.dart`, panneau | à venir |
-| AC-4 | retirer, annuler | Cubit, desktop, mobile | Cubit, `undo_banner` | à venir |
-| AC-5 | pied | Cubit, desktop, mobile | Cubit, pied | à venir |
-| AC-6, AC-7 | QB1, jeton | desktop | `art_filters_bar`, `printings_panel` | captures |
-| AC-8 | téléphone | mobile | `printings_sheet` | captures |
-| AC-9 | — | Cubit (export, copie) | Cubit | à venir |
-| AC-10, AC-11 | — | rewriter, Cubit, widgets | — | à venir |
-| AC-12, AC-13 | — | captures | — | Matéo |
+| AC-1 | domaine (5 scénarios) | rewriter (17) | `decklist_rewriter.dart` | tests verts ; essai web : « 3 Counterspell », ligne de Lightning Bolt retirée |
+| AC-2, AC-3 | + / − | Cubit, desktop | `forge_cubit.dart`, panneau | tests verts ; essai web (Sol Ring 1 → 2 → 1) ; QB3 |
+| AC-4 | retirer, annuler | Cubit, desktop, mobile | Cubit, `undo_banner` | tests verts ; essai web (retrait puis « Annuler », panneau rouvert) ; QB5, QB9 |
+| AC-5 | pied | Cubit, desktop, mobile | Cubit, pied | tests verts ; essai web (7 → 8 cartes, 2 → 1 emplacement libre) |
+| AC-6, AC-7 | QB1, jeton | desktop | `art_filters_bar`, `printings_panel` | captures QB1, QB1c, QB2, 1280, 800 |
+| AC-8 | téléphone | mobile | `printings_sheet` | captures QB6, QB7, QB8, QB9 ; essai web étroit |
+| AC-9 | — | Cubit (export, copie) | Cubit | tests verts ; accueil : decklist réécrite au retour |
+| AC-10, AC-11 | — | rewriter, Cubit, widgets | — | tests verts (cinq jeux, anglais) |
+| AC-12 | — | captures | `tool/qa/ft134_quantites_captures_test.dart` | `refs/quantites-choix-des-arts/qa/index.html` |
+| AC-13 | — | — | — | essai réel de Matéo (macOS, web, simulateur iPhone) à faire |
+
+## Réalisation (P5, 8afe48b)
+
+- Domaine : `stepCardLine` et `removeCardLines` dans
+  `decklist_rewriter.dart`. Seul le nombre de tête change (une ligne sans
+  nombre en reçoit un) ; à 0 la ligne disparaît ; le retrait enlève toutes
+  les lignes de la carte hors `// Jetons` ; les fins de ligne d'origine
+  (LF, CRLF, U+2028, U+2029) sont gardées.
+- Cubit : `stepCardCopies(groupId, delta)` et `removeCard(groupId)`.
+  « + » ajoute l'art du dernier exemplaire et ouvre le nouveau ; « − »
+  retire le dernier (Q2). Le retrait garde l'état précédent pour
+  « Annuler » (`PreviewUndoKind.removed`) et écrit la section `// Jetons`
+  quand le deck a des jetons et n'en avait pas (Q8).
+  `PreviewState.fill` porte le plan réel (`PrintPlanner`), recalculé après
+  chaque changement ; `canRemoveCard` protège la seule carte du deck (Q3).
+- Desktop et web large : `CardCopiesControls` au bout de la ligne des
+  filtres (`ArtFiltersBar.trailing`), compteur des jetons sorti en
+  `CopiesStepper` partagé (`token_section.dart` l'utilise aussi). Seuils
+  de Q7 sur la largeur du panneau : « Exemplaires » à partir de 900,
+  corbeille seule sous 760.
+- Téléphone et web étroit : ligne « Exemplaires » de la feuille
+  (`printings_sheet.dart`), `CopiesStepper` tactile en 40, lien de 44,
+  filets `bd` (au-dessus seulement sous la rangée des exemplaires).
+- Pied et sous-titres : `previewFooterCount`,
+  `mobilePreviewSheetSubtitle`, `mobilePreviewFreeFooter` (FR et EN) ; les
+  anciens `modifiedLabel`, `mobilePreviewSubtitle` et
+  `mobilePreviewFooter` ne servent plus que tant que `fill` est vide
+  (avant le premier calcul).
 
 ## Journal de pivot
 
 | Date | Avant | Après | Effet |
 |------|-------|-------|-------|
-| — | | | |
+| 2026-12-21 | « Exemplaires » en `fg2` (contrat) | `fg3` | Dans l'app `fg2` vaut `fg1` (F3EEE4) ; le gris de la maquette (A89F90) est `fg3`. |
+| 2026-12-21 | Compteur mobile = `MobileTokenRow` | `CopiesStepper` tactile en 40 | Un seul compteur partagé pour desktop, téléphone et jetons. |
+| 2026-12-21 | Libellé mobile toujours affiché | Masqué sous 380 de large | À 360 × 640, « Retirer du deck » aurait été coupé. |
+| 2026-12-21 | Anciens tests : « 1 carte modifiée » au pied (FT-009 AC-2, FT-122 AC-8), aucun « Exemplaire » pour une carte seule (FT-122 AC-10) | Adaptés, commentés FT-134 | Q1 remplace la mention au pied ; « Exemplaires » est le libellé du compteur. |
+| 2026-12-21 | Filtres actifs et Échap (FT-124 AC-5, AC-6) à 1280 | 1600 de large, filtres amenés à l'écran avant le toucher | Avec la police des tests (une lettre = 14 px), la ligne pleine fait défiler les filtres. |
+| 2026-12-21 | Trois tests de la feuille FT-126 (AC-4, AC-8) en 390 × 844 | 390 × 960 | La ligne « Exemplaires » (61 de haut) pousse les catégories sous le bord. |
 
 ## Registre des dettes
 
@@ -573,13 +607,47 @@ Fonctionnalité: Exemplaires et retrait d'une carte dans le choix des arts
 
 ## Validation finale / preuves
 
-À venir (P6).
+P6 du 2026-12-21 :
+
+- `flutter analyze` : 0 error, 0 warning ; 229 infos contre 224 sur
+  `main` (9e5a787), les 5 de plus étant la dépréciation de
+  `package:flutter/material.dart` par le SDK dans les nouveaux fichiers
+  (même info que partout ailleurs).
+- `flutter test` : `+3445: All tests passed!` (après 8afe48b). Le test
+  « AC-7 Kill », instable sur `main`, est passé ce coup-ci. Les widgets
+  touchés ensuite (`fg3`, libellé mobile) repassés : `+217: All tests
+  passed!`.
+- Tests de la spec : domaine 17, Cubit 19, panneau desktop 11, téléphone 6.
+- Captures (AC-12) : `tool/qa/ft134_quantites_captures_test.dart`, 16
+  images dans `refs/quantites-choix-des-arts/qa/app/` ; écrans QB de la
+  maquette dans `qa/maquette/` (Chrome sans tête, cadre seul) ; page de
+  comparaison `qa/index.html` (maquette à gauche, app à droite, avec les
+  écarts expliqués).
+- Essai web (`flutter build web --release --no-web-resources-cdn`, servi
+  en local) avec Scryfall réel, decklist « 4 Lightning Bolt / 1 Sol Ring /
+  2 Counterspell » :
+  - pied « 7 cartes · 1 planche · 2 emplacements libres » ;
+  - « + » sur Sol Ring : éventail, « Exemplaire 2 sur 2 », « Appliquer aux
+    2 exemplaires », « 8 cartes · 1 planche · 1 emplacement libre » ;
+  - « Retirer du deck » : message « Sol Ring retirée du deck · Annuler »,
+    « 6 cartes · 1 planche · 3 emplacements libres » ; « Annuler » remet
+    les deux exemplaires et rouvre le panneau ; « − » revient à 1, « − »
+    grisé ;
+  - « + » sur Counterspell puis retrait de Lightning Bolt, « Retour » :
+    la decklist de l'accueil dit « 1 Sol Ring / 3 Counterspell » (2 lignes,
+    4 cartes) et son aperçu suit ;
+  - web étroit 390 × 844 : sous-titre « 4 cartes · 1 planche », pied
+    « 5 emplacements libres », feuille de Sol Ring comme QB7, puis « + »
+    comme QB8.
+- Pas essayé : app macOS, simulateur iPhone, Windows, les quatre autres
+  jeux avec leurs vraies sources (captures seulement), l'export ZIP en
+  vrai (couvert par le test du Cubit).
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Bloquants | Commit |
 |------|---------|-----------|--------|
-| — | | | |
+| 2026-12-21 | En attente de l'essai réel de Matéo (AC-13) | aucun | ce commit [QA] |
 
 ## Hors scope
 
