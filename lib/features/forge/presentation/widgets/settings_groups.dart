@@ -977,12 +977,16 @@ class CardMarkDetail extends StatefulWidget {
   final SettingsActions actions;
   final bool narrow;
 
+  /// Outil de captures de QA seulement (`tool/qa`, RB2, RB16) : le détail
+  /// s'ouvre déplié. Jamais modifié par l'app.
+  static bool debugStartOpen = false;
+
   @override
   State<CardMarkDetail> createState() => _CardMarkDetailState();
 }
 
 class _CardMarkDetailState extends State<CardMarkDetail> {
-  bool _open = false;
+  bool _open = CardMarkDetail.debugStartOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -1168,24 +1172,30 @@ class SettingsStepper extends StatelessWidget {
       ),
     );
     final divider = Container(width: 1, height: cell, color: c.bd);
-    return Container(
-      height: cell + 2,
-      decoration: BoxDecoration(border: Border.all(color: c.bd)),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          button(minusKey, ForgeIcons.minus, onMinus),
-          divider,
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Text(
-              value,
-              style: ForgeText.mono(ForgeSize.caption, color: c.fg1),
+    // Sous son libellé (étroit), la colonne étire ses enfants : le compteur
+    // garde sa largeur, calé à gauche.
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      widthFactor: 1,
+      child: Container(
+        height: cell + 2,
+        decoration: BoxDecoration(border: Border.all(color: c.bd)),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            button(minusKey, ForgeIcons.minus, onMinus),
+            divider,
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Text(
+                value,
+                style: ForgeText.mono(ForgeSize.caption, color: c.fg1),
+              ),
             ),
-          ),
-          divider,
-          button(plusKey, ForgeIcons.plus, onPlus),
-        ],
+            divider,
+            button(plusKey, ForgeIcons.plus, onPlus),
+          ],
+        ),
       ),
     );
   }

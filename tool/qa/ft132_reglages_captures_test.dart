@@ -127,6 +127,21 @@ final _noMarks = _state(
   ),
 );
 
+// RB2 : détail déplié, valeurs d'exemple de la maquette (5 mm, 0,25 mm).
+final _detail = _state(
+  (p) => p
+      .copyWith(
+        colorPreset: ColorPreset.custom,
+        customMidtones: 15,
+        customVibrance: 25,
+      )
+      .withCardMarkLength(5)
+      .withCardMarkWidth(0.25),
+);
+
+/// R3 : captures où la ligne « Détail » est dépliée.
+bool _unfold(String name) => name.contains('detail');
+
 final _bytes = <String, Uint8List>{};
 
 ImageProvider _thumb(Uri url) {
@@ -160,6 +175,14 @@ Future<void> _shoot(WidgetTester tester, String name) async {
   });
 }
 
+/// Déplie le détail des traits dès l'ouverture (même grisé, RB16), puis le
+/// fait défiler en vue.
+Future<void> _openDetail(WidgetTester tester) async {
+  await tester.pump(const Duration(milliseconds: 400));
+  await tester.ensureVisible(find.byKey(ForgeKeys.cardMarkWidthPlus));
+  await tester.pump();
+}
+
 void main() {
   setUpAll(() async {
     await loadBundledFonts();
@@ -182,6 +205,9 @@ void main() {
     ('rb12-cartes', _base, SettingsGroup.cards, false),
     ('rb13-langue', _base, SettingsGroup.language, false),
     ('rb16-traits-aucun', _noMarks, SettingsGroup.print, false),
+    ('rb2-detail-traits', _detail, SettingsGroup.print, false),
+    ('rb16-detail-traits-aucun', _noMarks, SettingsGroup.print, false),
+    ('derive-web-detail-traits', _detail, SettingsGroup.print, true),
     ('derive-a-propos', _base, SettingsGroup.about, false),
     ('rb11-web-impression', _base, SettingsGroup.print, true),
     ('rb15-web-recto-verso', _base, SettingsGroup.duplex, true),
@@ -192,6 +218,8 @@ void main() {
     ('rb8-telephone-premier-niveau', _base, null, false),
     ('rb9-telephone-impression', _base, SettingsGroup.print, false),
     ('rb14-telephone-recto-verso', _base, SettingsGroup.duplex, false),
+    ('derive-telephone-detail-traits', _detail, SettingsGroup.print, false),
+    ('derive-web-etroit-detail-traits', _detail, SettingsGroup.print, true),
     ('derive-telephone-silhouette', _silhouette, SettingsGroup.print, false),
     ('derive-telephone-cartes', _base, SettingsGroup.cards, false),
     ('derive-telephone-couleur', _base, SettingsGroup.color, false),
@@ -211,6 +239,8 @@ void main() {
           SystemChannels.platform,
           (_) async => null,
         );
+        CardMarkDetail.debugStartOpen = _unfold(name);
+        addTearDown(() => CardMarkDetail.debugStartOpen = false);
         final cubit = _MockCubit();
         whenListen(
           cubit,
@@ -234,6 +264,7 @@ void main() {
           await tester.tap(find.byKey(ForgeKeys.settingsGroup(group)));
           await tester.pump();
         }
+        if (_unfold(name)) await _openDetail(tester);
         await _shoot(tester, '$name-${b.name}');
         expect(tester.takeException(), isNull);
       });
@@ -250,6 +281,8 @@ void main() {
           SystemChannels.platform,
           (_) async => null,
         );
+        CardMarkDetail.debugStartOpen = _unfold(name);
+        addTearDown(() => CardMarkDetail.debugStartOpen = false);
         final cubit = _MockCubit();
         whenListen(
           cubit,
@@ -293,6 +326,7 @@ void main() {
           await tester.tap(find.byKey(ForgeKeys.settingsGroup(group)));
           await tester.pump();
         }
+        if (_unfold(name)) await _openDetail(tester);
         await _shoot(tester, '$name-${b.name}');
         expect(tester.takeException(), isNull);
       });
