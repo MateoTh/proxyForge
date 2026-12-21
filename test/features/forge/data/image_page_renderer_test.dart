@@ -3,15 +3,15 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:proxyforge/features/forge/data/image_page_renderer.dart';
-import 'package:proxyforge/features/forge/domain/models/border_color.dart';
 import 'package:proxyforge/features/forge/domain/models/print_plan.dart';
 import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/domain/ports/page_renderer.dart';
 import 'package:proxyforge/features/forge/domain/print_planner.dart';
 
-/// FT-046 AC-4 : rendu d'une page du plan en pixels — fond blanc, tuile de
-/// fond perdu à sa couleur, image de la carte dans `card`, emplacement vide
-/// non dessiné. Le cœur est pur : le lecteur de fichiers est injecté.
+/// FT-046 AC-4 : rendu d'une page du plan en pixels — fond blanc, image de
+/// la carte, emplacement vide non dessiné. FT-131 AC-10 : l'image est
+/// prolongée en miroir sur toute la tuile, plus de couleur de bordure. Le
+/// cœur est pur : le lecteur de fichiers est injecté.
 void main() {
   Uint8List redPng() {
     final im = img.Image(width: 10, height: 14);
@@ -32,7 +32,6 @@ void main() {
             tile: grid.tile(0, 0),
             card: grid.card(0, 0),
             imagePath: '/cache/red.png',
-            bleedColor: BorderColor.black,
           ),
           PrintSlot(
             column: 1,
@@ -40,7 +39,6 @@ void main() {
             tile: grid.tile(1, 0),
             card: grid.card(1, 0),
             imagePath: null,
-            bleedColor: BorderColor.black,
           ),
         ],
         cutMarks: const [],
@@ -72,12 +70,13 @@ void main() {
 
     // Marge de la feuille : blanc.
     expect(isWhite(at(1, 1)), isTrue);
-    // Gouttière de fond perdu de la première tuile : noir.
+    // FT-131 : gouttière de fond perdu et coin de la tuile = reflet de
+    // l'image (rouge), plus de couleur de bordure.
     final tile = grid.tile(0, 0);
     final gutter = at(tile.x + grid.bleed / 2, tile.y + tile.height / 2);
-    expect(gutter.r, 0);
-    expect(gutter.g, 0);
-    expect(gutter.b, 0);
+    expect((gutter.r, gutter.g, gutter.b), (255, 0, 0));
+    final corner = at(tile.x + 0.5, tile.y + 0.5);
+    expect((corner.r, corner.g, corner.b), (255, 0, 0));
     // Centre de la carte : rouge.
     final card = grid.card(0, 0);
     final centre = at(card.x + card.width / 2, card.y + card.height / 2);
@@ -119,7 +118,6 @@ void main() {
       tile: grid.tile(column, 0),
       card: grid.card(column, 0),
       imagePath: '/cache/corner.png',
-      bleedColor: BorderColor.black,
       upsideDown: upsideDown,
     );
     final turnedPlan = PrintPlan(
@@ -175,10 +173,18 @@ void main() {
       ),
       isTrue,
     );
-    // Le fond perdu ne tourne pas : la gouttière reste noire.
+    // FT-131 AC-5 : le fond perdu tourne avec l'image — la gouttière droite,
+    // en bas, prolonge le quart bleu arrivé en bas à droite ; la gouttière
+    // gauche, en haut, prolonge le rouge.
     final tile = grid.tile(1, 0);
-    final gutter = at(tile.x + grid.bleed / 2, tile.y + tile.height / 2);
-    expect((gutter.r, gutter.g, gutter.b), (0, 0, 0));
+    expect(
+      isBlue(at(tile.right - grid.bleed / 2, tile.bottom - tile.height / 8)),
+      isTrue,
+    );
+    expect(
+      isRed(at(tile.x + grid.bleed / 2, tile.y + tile.height / 8)),
+      isTrue,
+    );
   });
 
   test('AC-4 - a landscape grid renders a landscape thumbnail', () {

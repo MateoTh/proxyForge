@@ -5,7 +5,6 @@ import 'package:image/image.dart' as img;
 import 'package:proxyforge/features/forge/data/image_page_renderer.dart';
 import 'package:proxyforge/features/forge/data/web/virtual_files.dart';
 import 'package:proxyforge/features/forge/data/web/web_page_renderer.dart';
-import 'package:proxyforge/features/forge/domain/models/border_color.dart';
 import 'package:proxyforge/features/forge/domain/models/print_plan.dart';
 import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/domain/ports/page_renderer.dart';
@@ -15,8 +14,8 @@ import '../../../../support/web_fakes.dart';
 
 /// FT-086 AC-4 : vignettes des pages sur le web, dessinées avec `dart:ui`
 /// depuis les fichiers virtuels — même géométrie que `renderPageBytes`
-/// (fond blanc, tuile de fond perdu, carte, emplacement vide non dessiné,
-/// dos tête en bas).
+/// (fond blanc, carte, emplacement vide non dessiné, dos tête en bas).
+/// FT-131 AC-10 : l'image prolongée en miroir couvre la tuile.
 void main() {
   // Source : quart haut-gauche bleu, le reste rouge.
   Uint8List cornerPng() {
@@ -42,7 +41,6 @@ void main() {
         tile: grid.tile(column, 0),
         card: grid.card(column, 0),
         imagePath: path,
-        bleedColor: BorderColor.black,
         upsideDown: upsideDown,
       );
 
@@ -99,9 +97,14 @@ void main() {
       ('marge', 1, 1),
       for (final c in [0, 1, 2]) ...[
         (
-          'gouttière $c',
+          'gouttière gauche $c, haut',
           grid.tile(c, 0).x + grid.bleed / 2,
-          grid.tile(c, 0).y + grid.tile(c, 0).height / 2,
+          grid.tile(c, 0).y + grid.tile(c, 0).height / 4,
+        ),
+        (
+          'gouttière droite $c, bas',
+          grid.tile(c, 0).right - grid.bleed / 2,
+          grid.tile(c, 0).bottom - grid.tile(c, 0).height / 4,
         ),
         (
           'carte $c, haut-gauche',
@@ -126,6 +129,24 @@ void main() {
         reason: '$label : $got au lieu de $want',
       );
     }
+    // FT-131 : la gouttière gauche de la carte à l'endroit prolonge son
+    // quart bleu ; celle de droite, en bas, de la carte tête en bas aussi.
+    expect(
+      rgb(
+        ref,
+        grid.tile(0, 0).x + grid.bleed / 2,
+        grid.tile(0, 0).y + grid.tile(0, 0).height / 4,
+      ),
+      (0, 0, 255),
+    );
+    expect(
+      rgb(
+        ref,
+        grid.tile(1, 0).right - grid.bleed / 2,
+        grid.tile(1, 0).bottom - grid.tile(1, 0).height / 4,
+      ),
+      (0, 0, 255),
+    );
     // Garde-fou : la référence a bien du bleu en haut à gauche de la carte
     // à l'endroit, et en bas à droite de la carte tête en bas.
     expect(

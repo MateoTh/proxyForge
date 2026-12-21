@@ -4,7 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:proxyforge/features/forge/domain/color_correction.dart';
-import 'package:proxyforge/features/forge/domain/models/border_color.dart';
 import 'package:proxyforge/features/forge/domain/models/card_face.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
@@ -57,7 +56,6 @@ final _sample = RenderSample(
   code: 'OTJ 211',
   thumbnailUrl: Uri.parse('https://c/kambal.jpg'),
   front: CardFace(side: FaceSide.front, imageUrl: Uri.parse('https://c/k.png')),
-  borderColor: BorderColor.black,
 );
 
 Future<MockForgeCubit> _pump(WidgetTester tester, ForgeState state) async {

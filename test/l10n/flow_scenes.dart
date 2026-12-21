@@ -15,7 +15,6 @@ import 'package:proxyforge/features/forge/domain/deck_archive/deck_import.dart';
 import 'package:proxyforge/features/forge/domain/design_library.dart';
 import 'package:proxyforge/features/forge/domain/game/game_id.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
-import 'package:proxyforge/features/forge/domain/models/border_color.dart';
 import 'package:proxyforge/features/forge/domain/models/card_language.dart';
 import 'package:proxyforge/features/forge/domain/models/decklist_parse_result.dart';
 import 'package:proxyforge/features/forge/domain/models/design.dart';
@@ -134,7 +133,6 @@ PrintPlan _plan() {
                   imagePath: sheet * 9 + row * 3 + column < 22
                       ? '/cache/${sheet * 9 + row * 3 + column}.jpg'
                       : null,
-                  bleedColor: BorderColor.black,
                 ),
           ],
         ),

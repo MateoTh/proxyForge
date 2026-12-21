@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:proxyforge/features/forge/data/riftbound/riftbound_catalog.dart';
 import 'package:proxyforge/features/forge/data/riftbound/riftbound_decklist_parser.dart';
 import 'package:proxyforge/features/forge/data/riftbound/riftbound_source.dart';
-import 'package:proxyforge/features/forge/domain/models/border_color.dart';
 import 'package:proxyforge/features/forge/domain/models/card_language.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/printing.dart';
@@ -162,7 +161,6 @@ void main() {
         expect(card.details.releaseYear, 2025);
         expect(card.illustration, isNull);
         expect(card.parts, isEmpty);
-        expect(card.borderColor, BorderColor.black);
       },
     );
 

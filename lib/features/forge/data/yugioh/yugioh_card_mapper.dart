@@ -1,4 +1,3 @@
-import '../../domain/models/border_color.dart';
 import '../../domain/models/card_details.dart';
 import '../../domain/models/card_face.dart';
 import '../../domain/models/deck_entry.dart';
@@ -75,7 +74,6 @@ ResolvedCard yugiohResolvedCard(
   thumbnailUrl: artwork.thumbnail,
   set: artwork.set,
   number: artwork.passcode,
-  borderColor: BorderColor.slate,
   lowRes: _lowRes(artwork),
   details: _details(card),
 );

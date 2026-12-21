@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:proxyforge/features/forge/data/lorcana/lorcana_decklist_parser.dart';
 import 'package:proxyforge/features/forge/data/lorcana/lorcana_gateway.dart';
 import 'package:proxyforge/features/forge/data/lorcana/lorcana_source.dart';
-import 'package:proxyforge/features/forge/domain/models/border_color.dart';
 import 'package:proxyforge/features/forge/domain/models/card_language.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/printing.dart';
@@ -72,7 +71,6 @@ void main() {
         ),
       );
       expect(card.illustration, isNull);
-      expect(card.borderColor, BorderColor.black);
       expect(card.details.artist, 'Nicholas Kole');
       expect(card.details.setName, 'Fabled');
       expect(card.details.releaseYear, 2025);

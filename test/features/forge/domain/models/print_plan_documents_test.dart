@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:proxyforge/features/forge/domain/models/border_color.dart';
 import 'package:proxyforge/features/forge/domain/models/pdf_document.dart';
 import 'package:proxyforge/features/forge/domain/models/print_plan.dart';
 import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
@@ -7,30 +6,26 @@ import 'package:proxyforge/features/forge/domain/print_planner.dart';
 
 final grid = PrintPlanner.grid(PaperSize.a4, Bleed.mm1);
 
-PrintSlot slotAt(int index, String? path, BorderColor color) => PrintSlot(
+/// FT-131 : [bleed] faux → la tuile est la carte (part de fond perdu 0).
+PrintSlot slotAt(int index, String? path, {bool bleed = true}) => PrintSlot(
   column: index,
   row: 0,
-  tile: grid.tile(index, 0),
+  tile: bleed ? grid.tile(index, 0) : grid.card(index, 0),
   card: grid.card(index, 0),
   imagePath: path,
-  bleedColor: color,
 );
 
 /// Une page dont les emplacements portent [paths] (`null` = vide), tous en
-/// bordure noire sauf ceux listés dans [white].
+/// fond perdu de 1 mm sauf ceux listés dans [noBleed].
 PrintPage pageOf(
   PageSide side,
   List<String?> paths, {
-  Set<int> white = const {},
+  Set<int> noBleed = const {},
 }) => PrintPage(
   side: side,
   slots: [
     for (var i = 0; i < paths.length; i++)
-      slotAt(
-        i,
-        paths[i],
-        white.contains(i) ? BorderColor.white : BorderColor.black,
-      ),
+      slotAt(i, paths[i], bleed: !noBleed.contains(i)),
   ],
   cutMarks: const [],
 );
@@ -127,10 +122,12 @@ void main() {
     });
 
     test('AC-3 - uniqueImageCount compte les couples (image, fond perdu)', () {
+      // FT-131 : le fond perdu est une part de la carte, plus une couleur.
       final plan = planOf([
-        // `/a.png` deux fois en noir : une seule image ; en blanc : une autre.
+        // `/a.png` deux fois à 1 mm : une seule image ; sans fond perdu :
+        // une autre.
         pageOf(PageSide.front, ['/a.png', '/a.png', '/b.png', null]),
-        pageOf(PageSide.front, ['/a.png'], white: {0}),
+        pageOf(PageSide.front, ['/a.png'], noBleed: {0}),
       ], cardCount: 4);
 
       expect(plan.uniqueImageCount, 3);

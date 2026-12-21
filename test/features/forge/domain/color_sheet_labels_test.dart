@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:proxyforge/features/forge/domain/models/border_color.dart';
 import 'package:proxyforge/features/forge/domain/models/print_plan.dart';
 import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/domain/print_planner.dart';
@@ -9,7 +8,6 @@ void main() {
       const PrintPlanner().colorSheetPlan(
         PrintSettings(paper: paper),
         rows: rows,
-        border: BorderColor.black,
         title: 'Kambal, Profiteering Mayor · OTJ 211',
         model: 'realesrgan-x4plus',
       );

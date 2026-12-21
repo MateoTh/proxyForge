@@ -28,7 +28,6 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:proxyforge/features/forge/domain/models/border_color.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/print_plan.dart';
@@ -112,9 +111,8 @@ ForgeState _base(bool phone) => phone
         cache: sampleCache,
       );
 
-ForgeState _home(bool phone, String text) => _base(
-  phone,
-).copyWith(input: text.isEmpty ? const NoDecklist() : PastedDecklist(text));
+ForgeState _home(bool phone, String text) => _base(phone)
+    .copyWith(input: text.isEmpty ? const NoDecklist() : PastedDecklist(text));
 
 // --- En cours (MA5) --------------------------------------------------------
 
@@ -186,7 +184,6 @@ ForgeOutcome _outcome() {
                           imagePath: i < 22
                               ? '/cache/${_files[i % _files.length]}.jpg'
                               : null,
-                          bleedColor: BorderColor.black,
                         );
                       }(),
                 ],

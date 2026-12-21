@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:proxyforge/features/forge/domain/models/border_color.dart';
 import 'package:proxyforge/features/forge/domain/models/card_face.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/print_plan.dart';
@@ -7,21 +6,14 @@ import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/related_part.dart';
 import 'package:proxyforge/features/forge/domain/models/resolved_card.dart';
 import 'package:proxyforge/features/forge/domain/print_planner.dart';
-import 'package:proxyforge/features/forge/data/magic/scryfall_card_mapper.dart';
 
 CardFace face(FaceSide side) =>
     CardFace(side: side, imageUrl: Uri.parse('https://c/${side.name}.png'));
 
-ResolvedCard card(
-  String key,
-  String name, {
-  bool dfc = false,
-  BorderColor border = BorderColor.black,
-}) => ResolvedCard(
+ResolvedCard card(String key, String name, {bool dfc = false}) => ResolvedCard(
   key: CardKey(key),
   name: name,
   faces: [face(FaceSide.front), if (dfc) face(FaceSide.back)],
-  borderColor: border,
 );
 
 Map<(CardKey, FaceSide), String> images(Iterable<ResolvedCard> cards) => {
@@ -508,7 +500,6 @@ void main() {
           name: 'Soldier',
           faces: [face(FaceSide.front)],
           kind: CardKind.token,
-          borderColor: BorderColor.white,
         );
         final resolved = {
           bolt.key: bolt,
@@ -563,7 +554,6 @@ void main() {
           tile: upright.tile,
           card: upright.card,
           imagePath: upright.imagePath,
-          bleedColor: upright.bleedColor,
           upsideDown: true,
         );
         expect(turned, isNot(equals(upright)));
@@ -862,19 +852,9 @@ void main() {
     });
   });
 
-  group('Bleed colour', () {
-    test('AC-6 - Border colour comes from Scryfall, defaults to black', () {
-      expect(ScryfallCardMapper.borderColorOf('white'), BorderColor.white);
-      expect(ScryfallCardMapper.borderColorOf('black'), BorderColor.black);
-      expect(ScryfallCardMapper.borderColorOf('silver'), BorderColor.silver);
-      expect(ScryfallCardMapper.borderColorOf('gold'), BorderColor.gold);
-      expect(ScryfallCardMapper.borderColorOf('borderless'), BorderColor.black);
-      expect(ScryfallCardMapper.borderColorOf(null), BorderColor.black);
-      expect(BorderColor.white.rgb, 0xFFFFFF);
-    });
-
-    test('AC-6 - Slots carry their card colour, the default back is black', () {
-      final bolt = card('2ed-162', 'Bolt', border: BorderColor.white);
+  group('Bleed (FT-131 : the image is extended, no colour)', () {
+    test('AC-7 - Fronts, DFC backs and the default back share one bleed', () {
+      final bolt = card('2ed-162', 'Bolt');
       final dfc = card('dfc-1', 'Dfc', dfc: true);
       final resolved = {bolt.key: bolt, dfc.key: dfc};
 
@@ -886,16 +866,16 @@ void main() {
       );
 
       final front = plan.pages[0];
-      expect(slotAt(front, 0, 0).bleedColor, BorderColor.white);
-      expect(slotAt(front, 1, 0).bleedColor, BorderColor.black);
+      expect(slotAt(front, 0, 0).bleed, closeTo(1 / 63, 1e-9));
+      expect(slotAt(front, 1, 0).bleed, closeTo(1 / 63, 1e-9));
       // A3 paysage 6 × 3, bord long : la charnière est le bord haut/bas,
       // miroir en lignes (FT-055). La feuille entière est retournée, pas
       // chacune de ses deux moitiés (FT-016).
       final back = plan.pages[1];
       expect(slotAt(back, 0, 2).imagePath, '/b.png');
-      expect(slotAt(back, 0, 2).bleedColor, BorderColor.black);
+      expect(slotAt(back, 0, 2).bleed, closeTo(1 / 63, 1e-9));
       expect(slotAt(back, 1, 2).imagePath, '/c/dfc-1-back.png');
-      expect(slotAt(back, 1, 2).bleedColor, BorderColor.black);
+      expect(slotAt(back, 1, 2).bleed, closeTo(1 / 63, 1e-9));
     });
   });
 
@@ -1254,7 +1234,6 @@ void main() {
         name: 'Soldier',
         faces: [face(FaceSide.front)],
         kind: CardKind.token,
-        borderColor: BorderColor.white,
       );
       final resolved = {
         bolt.key: bolt,
@@ -1290,7 +1269,6 @@ void main() {
       ]);
       final mirrored = slotAt(back, 2, 0);
       expect(mirrored.imagePath, '/c/tmkc-3.png');
-      expect(mirrored.bleedColor, BorderColor.white);
       expect(slotAt(back, 1, 0).imagePath, isNull, reason: 'Bolt has no back');
     });
   });

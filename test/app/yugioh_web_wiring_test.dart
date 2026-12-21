@@ -38,7 +38,6 @@ void main() {
     expect(game.sourceHost, 'yugipedia.com');
     expect(game.cacheNamespace, 'yugipedia');
     expect(game.parser, const YugiohDeckParser(yugipedia: true));
-    expect(game.edgeSampler, isNotNull);
     expect(wiki.requests, isEmpty, reason: 'nothing is asked at start');
   });
 

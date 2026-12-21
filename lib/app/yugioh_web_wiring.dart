@@ -1,6 +1,5 @@
 import 'package:http/http.dart' as http;
 
-import '../features/forge/data/image_edge_sampler.dart';
 import '../features/forge/data/scryfall_throttle.dart';
 import '../features/forge/data/web/virtual_files.dart';
 import '../features/forge/data/yugioh/http_yugipedia_gateway.dart';
@@ -40,10 +39,6 @@ YugiohWebWiring wireYugiohWeb({
   return YugiohWebWiring(
     game: () => yugiohWebGame(
       gateway: HttpYugipediaGateway(client: client, throttle: throttle),
-      edges: ImageEdgeSampler(
-        read: (path) async => files.read(path),
-        palette: yugiohWebBorders,
-      ),
     ),
     images: images,
   );

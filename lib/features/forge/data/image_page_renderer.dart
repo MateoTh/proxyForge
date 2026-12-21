@@ -4,16 +4,17 @@ import 'dart:typed_data';
 
 import 'package:image/image.dart' as img;
 
+import '../domain/bleed_extension.dart';
 import '../domain/models/print_plan.dart';
 import '../domain/ports/page_renderer.dart';
 
 typedef ReadFile = Uint8List Function(String path);
 
 /// Vignettes des pages (FT-046) : composition d'une page du plan en pixels,
-/// même logique que `NativePdfWriter._content` — tuile de fond perdu à sa
-/// couleur, image de la carte redimensionnée dans `card` (tournée de 180° si
-/// l'emplacement est `upsideDown`, FT-056), emplacement vide non dessiné —,
-/// dans un isolate.
+/// même logique que le PDF (`writePdfDocument`) — image de la carte
+/// prolongée sur toute sa tuile (FT-131), tournée de 180° si l'emplacement
+/// est `upsideDown` (FT-056), emplacement vide non dessiné —, dans un
+/// isolate.
 class ImagePageRenderer implements PageRenderer {
   const ImagePageRenderer();
 
@@ -44,36 +45,20 @@ Uint8List renderPageBytes(
   img.fill(out, color: img.ColorRgb8(255, 255, 255));
 
   int px(double mm) => (mm * scale).round();
-  final decoded = <String, img.Image>{};
+  final extended = <(String, double), img.Image>{};
 
   for (final s in plan.pages[page].slots) {
     final path = s.imagePath;
     if (path == null) continue;
-    final rgb = s.bleedColor.rgb;
-    final color = img.ColorRgb8(
-      (rgb >> 16) & 0xFF,
-      (rgb >> 8) & 0xFF,
-      rgb & 0xFF,
-    );
-    if (g.bleed > 0) {
-      img.fillRect(
-        out,
-        x1: px(s.tile.x),
-        y1: px(s.tile.y),
-        x2: px(s.tile.right) - 1,
-        y2: px(s.tile.bottom) - 1,
-        color: color,
-      );
-    }
-    final x = px(s.card.x);
-    final y = px(s.card.y);
-    final w = px(s.card.right) - x;
-    final h = px(s.card.bottom) - y;
+    final x = px(s.tile.x);
+    final y = px(s.tile.y);
+    final w = px(s.tile.right) - x;
+    final h = px(s.tile.bottom) - y;
     if (w <= 0 || h <= 0) continue;
-    // Les coins arrondis transparents de Scryfall prennent la couleur de
-    // bordure, comme dans le PDF (`flattenBytes`).
-    img.fillRect(out, x1: x, y1: y, x2: x + w - 1, y2: y + h - 1, color: color);
-    final source = decoded.putIfAbsent(path, () => _decode(read(path)));
+    final source = extended.putIfAbsent((
+      path,
+      s.bleed,
+    ), () => _extend(read(path), s.bleed));
     final resized = img.copyResize(
       source,
       width: w,
@@ -87,8 +72,23 @@ Uint8List renderPageBytes(
   return Uint8List.fromList(img.encodePng(out));
 }
 
-img.Image _decode(Uint8List bytes) {
+/// Image décodée, prolongée de [bleed] × sa largeur (FT-131), opaque.
+img.Image _extend(Uint8List bytes, double bleed) {
   final image = img.decodeImage(bytes);
   if (image == null) throw const FormatException('image illisible');
-  return image.convert(format: img.Format.uint8, numChannels: 4);
+  final rgba = image.convert(format: img.Format.uint8, numChannels: 4);
+  final out = extendForBleed(
+    RgbaPixels(
+      rgba.getBytes(order: img.ChannelOrder.rgba),
+      rgba.width,
+      rgba.height,
+    ),
+    bleedPixels(rgba.width, bleed),
+  );
+  return img.Image.fromBytes(
+    width: out.width,
+    height: out.height,
+    bytes: out.bytes.buffer,
+    numChannels: 4,
+  );
 }

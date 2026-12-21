@@ -9,7 +9,6 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:image/image.dart' as img;
-import 'package:proxyforge/features/forge/data/image_edge_sampler.dart';
 import 'package:proxyforge/features/forge/data/pokemon/http_tcgdex_gateway.dart';
 import 'package:proxyforge/features/forge/data/pokemon/pokemon_decklist_parser.dart';
 import 'package:proxyforge/features/forge/data/pokemon/tcgdex_source.dart';
@@ -81,33 +80,8 @@ void main() {
       'Langues de OBF 125 : ${languages.map((p) => '${p.lang} ${p.printedName ?? p.name}').toList()}',
     );
 
-    final sampler = ImageEdgeSampler(
-      read: (url) async => (await client.get(Uri.parse(url))).bodyBytes,
-    );
-    for (final (label, url) in [
-      (
-        'OBF 125 (Écarlate et Violet)',
-        'https://assets.tcgdex.net/en/sv/sv03/125/high.png',
-      ),
-      (
-        'FLF 11 (XY, bordure rognée)',
-        'https://assets.tcgdex.net/en/xy/xy2/11/high.png',
-      ),
-      (
-        'GRI 167 (Soleil et Lune, bordure jaune)',
-        'https://assets.tcgdex.net/en/sm/sm2/167/high.png',
-      ),
-      (
-        'BS 4 (Set de base)',
-        'https://assets.tcgdex.net/en/base/base1/4/high.png',
-      ),
-      (
-        'PAL 278 (énergie, full art)',
-        'https://assets.tcgdex.net/en/sv/sv02/278/high.png',
-      ),
-    ]) {
-      log('Bordure $label : ${(await sampler.sample(url))?.name}');
-    }
+    // FT-131 : la couleur de bordure n'est plus lue (fond perdu = image
+    // prolongée).
 
     final bytes = (await client.get(
       Uri.parse('https://assets.tcgdex.net/en/sv/sv03/125/high.png'),

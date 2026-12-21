@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:proxyforge/features/forge/domain/models/border_color.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/print_plan.dart';
 import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
@@ -53,7 +52,6 @@ ForgeOutcome _outcome(int sheets) {
                   tile: grid.tile(column, row),
                   card: grid.card(column, row),
                   imagePath: '/cache/$s-$row-$column.png',
-                  bleedColor: BorderColor.black,
                 ),
           ],
         ),

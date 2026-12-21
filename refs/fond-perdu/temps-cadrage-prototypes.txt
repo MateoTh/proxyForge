@@ -1,0 +1,18 @@
+bascule — Dark Ritual (SLD) 2665 — borderless : miroir
+bascule — Arcane Signet (SLD) 820 — borderless : miroir
+bascule — Go for the Throat (SLZ) 42 — black : miroir
+bascule — Evolving Wilds (AFR) 353 — black : miroir
+bascule — Llanowar Elves (FDN) 439 — white : miroir
+bascule — Bloom Tender (ECL) 400 — white : miroir
+bascule — Bosom Buddy (UNH) 3 — silver : miroir
+bascule — Sol Ring (SUM) 274 — white (témoin) : miroir
+bascule — Lightning Bolt (M10) 146 — black : étirement
+PDF ×2, 4 en vol — avant : 1101 ms
+PDF ×2, 4 en vol — prototype mirror : 1248 ms
+PDF ×2, 4 en vol — prototype auto : 1252 ms
+PDF ×2, 1 en vol — avant : 3585 ms
+PDF ×2, 1 en vol — prototype mirror : 4097 ms
+PDF ×2, 1 en vol — prototype auto : 4077 ms
+PDF web (flutter test --platform chrome, dart2js de test, ordre de grandeur), images brutes Scryfall, 1 en vol — avant : 17630 ms
+PDF web — prototype mirror : 20238 ms
+PDF web — prototype auto : 19984 ms

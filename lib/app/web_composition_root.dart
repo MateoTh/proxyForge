@@ -12,7 +12,6 @@ import '../features/forge/data/lorcana/dreamborn_gateway.dart';
 import '../features/forge/data/lorcana/lorcana_game.dart';
 import '../features/forge/data/riftbound/riftbound_game.dart';
 import '../features/forge/data/riftbound/riftbound_images.dart';
-import '../features/forge/data/image_edge_sampler.dart';
 import 'yugioh_web_wiring.dart';
 import '../features/forge/domain/game/game_catalog.dart';
 import '../features/forge/domain/game/game_id.dart';
@@ -76,7 +75,6 @@ Future<WebRoot> buildWebForgeCubit({
     GameId.magic: () => magicGame(gateway: gateway),
     GameId.pokemon: () => pokemonGame(
       gateway: HttpTcgdexGateway(client: net, sendUserAgent: false),
-      edges: ImageEdgeSampler(read: (path) async => files.read(path)),
     ),
     // FT-116 : Lorcana sur dreamborn.ink, données et images (seule source
     // qu'un navigateur peut charger).
@@ -86,7 +84,6 @@ Future<WebRoot> buildWebForgeCubit({
     GameId.riftbound: () => riftboundGame(
       catalog: () => loadRiftboundCatalog(bundle ?? rootBundle),
       images: RiftboundImages.dotgg,
-      edges: ImageEdgeSampler(read: (path) async => files.read(path)),
     ),
     GameId.yugioh: yugioh.game,
   });

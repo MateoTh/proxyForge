@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:proxyforge/features/forge/data/magic/face_extractor.dart';
-import 'package:proxyforge/features/forge/domain/models/border_color.dart';
 import 'package:proxyforge/features/forge/domain/models/card_identifier.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/related_part.dart';
@@ -180,7 +179,6 @@ void main() {
       expect(card.identity, '3c549374-6c37-42e0-8d88-a8555d46732d');
       expect(card.thumbnailUrl, isNotNull);
       expect(card.faces, hasLength(1));
-      expect(card.borderColor, BorderColor.black);
       expect(card.parts, isEmpty);
     });
 

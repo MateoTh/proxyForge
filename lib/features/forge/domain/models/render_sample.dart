@@ -1,6 +1,5 @@
 import 'package:equatable/equatable.dart';
 
-import 'border_color.dart';
 import 'card_face.dart';
 import 'deck_entry.dart';
 import 'illustration_box.dart';
@@ -13,7 +12,6 @@ class RenderSample extends Equatable {
     required this.name,
     required this.code,
     required this.front,
-    required this.borderColor,
     this.thumbnailUrl,
     this.illustration,
   });
@@ -26,7 +24,6 @@ class RenderSample extends Equatable {
 
   /// Face avant imprimable (image Scryfall pleine définition).
   final CardFace front;
-  final BorderColor borderColor;
 
   /// Vignette Scryfall `normal`, pour l'écran.
   final Uri? thumbnailUrl;
@@ -43,7 +40,6 @@ class RenderSample extends Equatable {
     name,
     code,
     front,
-    borderColor,
     thumbnailUrl,
     illustration,
   ];

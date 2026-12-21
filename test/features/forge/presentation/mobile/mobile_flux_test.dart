@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:proxyforge/features/forge/domain/models/border_color.dart';
 import 'package:proxyforge/features/forge/domain/models/decklist_parse_result.dart';
 import 'package:proxyforge/features/forge/domain/models/engine_status.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
@@ -106,7 +105,6 @@ PrintPlan _plan(int sheets) {
                   tile: grid.tile(column, row),
                   card: grid.card(column, row),
                   imagePath: '/cache/x.jpg',
-                  bleedColor: BorderColor.black,
                 ),
           ],
         ),

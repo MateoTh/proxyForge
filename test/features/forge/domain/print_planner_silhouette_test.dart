@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:proxyforge/features/forge/domain/models/border_color.dart';
 import 'package:proxyforge/features/forge/domain/models/card_face.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/print_plan.dart';
@@ -18,7 +17,6 @@ ResolvedCard card(String key, String name, {bool dfc = false}) => ResolvedCard(
   key: CardKey(key),
   name: name,
   faces: [face(FaceSide.front), if (dfc) face(FaceSide.back)],
-  borderColor: BorderColor.black,
 );
 
 Map<(CardKey, FaceSide), String> images(Iterable<ResolvedCard> cards) => {

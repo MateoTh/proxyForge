@@ -3,7 +3,6 @@ import 'package:flutter/services.dart' show AssetBundle;
 import '../../domain/game/card_format.dart';
 import '../../domain/game/game.dart';
 import '../../domain/game/game_id.dart';
-import '../../domain/ports/edge_color_sampler.dart';
 import 'riftbound_catalog.dart';
 import 'riftbound_decklist_parser.dart';
 import 'riftbound_images.dart';
@@ -13,11 +12,10 @@ import 'riftbound_source.dart';
 /// catalogue embarqué pour les cartes et leurs impressions (aucun service de
 /// données), les images de [images] ; ni jetons, ni zone d'illustration
 /// (upscale de la carte entière), ni autre langue que l'anglais, ni dos
-/// « Officiel ». La couleur du fond perdu est lue sur l'image par [edges].
+/// « Officiel ».
 Game riftboundGame({
   required Future<RiftboundCatalog> Function() catalog,
   RiftboundImages images = RiftboundImages.riot,
-  EdgeColorSampler? edges,
 }) {
   final source = RiftboundSource(catalog: catalog, images: images);
   return Game(
@@ -29,7 +27,6 @@ Game riftboundGame({
     resolver: source,
     printings: source,
     cacheNamespace: 'riftbound',
-    edgeSampler: edges,
   );
 }
 

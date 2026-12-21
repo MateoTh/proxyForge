@@ -12,7 +12,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:proxyforge/features/forge/domain/color_correction.dart';
-import 'package:proxyforge/features/forge/domain/models/border_color.dart';
 import 'package:proxyforge/features/forge/domain/models/card_face.dart';
 import 'package:proxyforge/features/forge/domain/models/card_language.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
@@ -57,7 +56,6 @@ final _sample = RenderSample(
     side: FaceSide.front,
     imageUrl: Uri.parse('https://c/png/otj_211.png'),
   ),
-  borderColor: BorderColor.black,
 );
 
 const _settingsBase = ForgeState(

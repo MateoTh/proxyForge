@@ -46,11 +46,16 @@ class WebPdfWriter implements PdfWriter {
 
   Future<FlatJpeg> _flatten(
     String path,
-    int rgb, {
+    double bleed, {
     int quality = 92,
     ColorCorrection color = ColorCorrection.neutral,
   }) async {
     await Future<void>.delayed(Duration.zero);
-    return flattenBytes(files.read(path), rgb, quality: quality, color: color);
+    return flattenBytes(
+      files.read(path),
+      bleed,
+      quality: quality,
+      color: color,
+    );
   }
 }

@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:image/image.dart' as img;
-import 'package:proxyforge/features/forge/data/image_edge_sampler.dart';
 import 'package:proxyforge/features/forge/data/scryfall_image_downloader.dart';
 import 'package:proxyforge/features/forge/data/scryfall_throttle.dart';
 import 'package:proxyforge/features/forge/data/web/virtual_files.dart';
@@ -17,7 +16,6 @@ import 'package:proxyforge/features/forge/domain/decklist_export.dart';
 import 'package:proxyforge/features/forge/domain/decklist_rewriter.dart';
 import 'package:proxyforge/features/forge/domain/game/game.dart';
 import 'package:proxyforge/features/forge/domain/game/game_id.dart';
-import 'package:proxyforge/features/forge/domain/models/border_color.dart';
 import 'package:proxyforge/features/forge/domain/models/card_face.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/resolved_card.dart';
@@ -64,31 +62,6 @@ void main() {
       expect(game.tokens, isNull);
       expect(game.localizer, isNull);
     });
-
-    test(
-      'the bleed is read on the image: a vote between black and slate',
-      () async {
-        List<int> card(int r, int g, int b) => img.encodePng(
-          img.Image(width: 120, height: 168)..clear(img.ColorRgb8(r, g, b)),
-        );
-        final sampler = ImageEdgeSampler(
-          read: (path) async =>
-              path == '/dark.png' ? card(20, 24, 28) : card(96, 100, 126),
-          palette: yugiohWebBorders,
-        );
-        expect(yugiohWebBorders, const [BorderColor.black, BorderColor.slate]);
-        expect(await sampler.sample('/dark.png'), BorderColor.black);
-        expect(await sampler.sample('/render.png'), BorderColor.slate);
-        final web = yugiohWebGame(
-          gateway: HttpYugipediaGateway(
-            client: wiki.client,
-            throttle: throttle,
-          ),
-          edges: sampler,
-        );
-        expect(web.edgeSampler, same(sampler));
-      },
-    );
   });
 
   group('FT-118 AC-10 resolution', () {
@@ -120,7 +93,6 @@ void main() {
           image,
           reason: 'Yugipedia serves no thumbnail',
         );
-        expect(ash.borderColor, BorderColor.slate);
       },
     );
 

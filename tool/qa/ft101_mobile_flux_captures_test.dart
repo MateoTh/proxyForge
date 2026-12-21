@@ -14,7 +14,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:proxyforge/app/mobile_shell_page.dart';
-import 'package:proxyforge/features/forge/domain/models/border_color.dart';
 import 'package:proxyforge/features/forge/domain/models/decklist_parse_result.dart';
 import 'package:proxyforge/features/forge/domain/models/engine_status.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
@@ -143,7 +142,6 @@ PrintPlan _plan() {
                     imagePath: i < _files.length
                         ? '/cache/${_files[i]}.jpg'
                         : null,
-                    bleedColor: BorderColor.black,
                   );
                 }(),
           ],

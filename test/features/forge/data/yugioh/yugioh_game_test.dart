@@ -7,7 +7,6 @@ import 'package:proxyforge/features/forge/data/yugioh/yugioh_source.dart';
 import 'package:proxyforge/features/forge/domain/forge_orchestrator.dart';
 import 'package:proxyforge/features/forge/domain/game/card_format.dart';
 import 'package:proxyforge/features/forge/domain/game/game_id.dart';
-import 'package:proxyforge/features/forge/domain/models/border_color.dart';
 import 'package:proxyforge/features/forge/domain/models/card_language.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
 import 'package:proxyforge/features/forge/domain/pipeline/forge_event.dart';
@@ -47,22 +46,8 @@ void main() {
       expect(game.scans, isNull);
     });
 
-    test('the ygoprodeck cache namespace; no edge sampler', () {
+    test('the ygoprodeck cache namespace', () {
       expect(game.cacheNamespace, 'ygoprodeck');
-      expect(game.edgeSampler, isNull);
-    });
-
-    test('slate is the bleed colour, and Pokémon never votes for it', () {
-      expect(BorderColor.slate.rgb, 0x5C617C);
-      expect(BorderColor.nearest(0x5C617C), isNot(BorderColor.slate));
-      expect(BorderColor.cardBorders, isNot(contains(BorderColor.slate)));
-      expect(
-        BorderColor.nearest(
-          0x5C617C,
-          palette: const [BorderColor.black, BorderColor.slate],
-        ),
-        BorderColor.slate,
-      );
     });
   });
 
@@ -125,10 +110,11 @@ void main() {
       expect(done.tokenCount, 0);
     });
 
-    test('the bleed is the slate of the YGOPRODeck frame', () {
+    test('FT-131 : the bleed is a share of the 59 mm card', () {
       final slots = pdf.plan!.pages.expand((p) => p.slots);
-      expect(slots.every((s) => s.bleedColor == BorderColor.slate), isTrue);
-      expect(slots.first.bleedColor.rgb, 0x5C617C);
+      for (final s in slots) {
+        expect(s.bleed * 59, closeTo(s.card.x - s.tile.x, 1e-3));
+      }
     });
 
     test('cache keys carry the ygoprodeck namespace', () {
