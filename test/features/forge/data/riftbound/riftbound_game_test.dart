@@ -9,7 +9,6 @@ import 'package:proxyforge/features/forge/domain/forge_orchestrator.dart';
 import 'package:proxyforge/features/forge/domain/game/card_format.dart';
 import 'package:proxyforge/features/forge/domain/game/game_catalog.dart';
 import 'package:proxyforge/features/forge/domain/game/game_id.dart';
-import 'package:proxyforge/features/forge/domain/models/border_color.dart';
 import 'package:proxyforge/features/forge/domain/models/cached_image.dart';
 import 'package:proxyforge/features/forge/domain/models/card_face.dart';
 import 'package:proxyforge/features/forge/domain/models/card_language.dart';
@@ -18,7 +17,6 @@ import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/domain/pipeline/forge_event.dart';
 import 'package:proxyforge/features/forge/domain/pipeline/forge_request.dart';
-import 'package:proxyforge/features/forge/domain/ports/edge_color_sampler.dart';
 import 'package:proxyforge/features/forge/domain/ports/image_cache.dart';
 
 import '../../../../support/forge_fakes.dart' show readyEngine;
@@ -29,11 +27,7 @@ import '../../../../support/riftbound_fixtures.dart';
 /// bout en bout sur le catalogue de fixture et des images simulées.
 void main() {
   group('FT-119 AC-7 riftboundGame', () {
-    final sampler = _FakeSampler(BorderColor.black);
-    final game = riftboundGame(
-      catalog: loadFixtureRiftboundCatalog,
-      edges: sampler,
-    );
+    final game = riftboundGame(catalog: loadFixtureRiftboundCatalog);
 
     test('identity of the game and of its source', () {
       expect(game.id, GameId.riftbound);
@@ -66,10 +60,6 @@ void main() {
         game.cacheKey(const CardKey('ogn-300s')),
         const CardKey('riftbound_ogn-300s'),
       );
-    });
-
-    test('the bleed colour is read on the image', () {
-      expect(game.edgeSampler, same(sampler));
     });
 
     test('no « Officiel » back', () {
@@ -124,23 +114,18 @@ void main() {
   });
 
   group('FT-119 AC-10 the Volibear deck through the pipeline', () {
-    late _FakeSampler sampler;
     late _RecordingCache cache;
     late FakePdfWriter pdf;
     late FakeTextWriter text;
     late List<ForgeEvent> events;
 
     setUp(() async {
-      sampler = _FakeSampler(BorderColor.black);
       cache = _RecordingCache();
       pdf = FakePdfWriter();
       text = FakeTextWriter();
       events =
           await ForgeOrchestrator(
-                game: riftboundGame(
-                  catalog: loadFixtureRiftboundCatalog,
-                  edges: sampler,
-                ),
+                game: riftboundGame(catalog: loadFixtureRiftboundCatalog),
                 cache: cache,
                 workspaces: FakeWorkspaceFactory(FakeWorkspace()),
                 runner: FakeRunner(),
@@ -215,10 +200,6 @@ void main() {
       );
     });
 
-    test('the bleed colour comes from each downloaded image', () {
-      expect(sampler.paths, hasLength(21));
-    });
-
     test('the printed decklist is a Riftbound decklist', () {
       final printed = text.writes.single.$2;
       expect(printed, startsWith('1 Volibear, Relentless Storm OGN-249\n'));
@@ -241,19 +222,6 @@ class _DiskBundle extends CachingAssetBundle {
   Future<ByteData> load(String key) async {
     keys.add(key);
     return ByteData.sublistView(File(key).readAsBytesSync());
-  }
-}
-
-class _FakeSampler implements EdgeColorSampler {
-  _FakeSampler(this.color);
-
-  final BorderColor color;
-  final List<String> paths = [];
-
-  @override
-  Future<BorderColor?> sample(String path) async {
-    paths.add(path);
-    return color;
   }
 }
 

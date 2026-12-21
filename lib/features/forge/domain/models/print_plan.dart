@@ -1,7 +1,6 @@
 import 'package:equatable/equatable.dart';
 
 import '../color_correction.dart';
-import 'border_color.dart';
 import 'pdf_document.dart';
 import 'print_settings.dart';
 
@@ -186,8 +185,8 @@ class PageGrid extends Equatable {
 enum PageSide { front, back }
 
 /// Un emplacement : sa tuile (fond perdu compris), sa carte, l'image à y
-/// poser (`null` = vide : rien n'est dessiné), la couleur du fond perdu et le
-/// sens de l'image.
+/// poser (`null` = vide : rien n'est dessiné) et le sens de l'image. Le fond
+/// perdu prolonge l'image elle-même (FT-131), il n'a plus de couleur.
 class PrintSlot extends Equatable {
   const PrintSlot({
     required this.column,
@@ -195,7 +194,6 @@ class PrintSlot extends Equatable {
     required this.tile,
     required this.card,
     required this.imagePath,
-    required this.bleedColor,
     this.upsideDown = false,
     this.color = ColorCorrection.neutral,
   });
@@ -205,7 +203,15 @@ class PrintSlot extends Equatable {
   final RectMm tile;
   final RectMm card;
   final String? imagePath;
-  final BorderColor bleedColor;
+
+  /// Part de fond perdu (FT-131 AC-4) : fond perdu / largeur de la carte,
+  /// tirée de la géométrie (arrondie au 1/10 000 de mm pour que tous les
+  /// emplacements d'une grille partagent la même valeur). 0 sans fond perdu.
+  double get bleed {
+    if (card.width <= 0) return 0;
+    final mm = ((card.x - tile.x) * 10000).round() / 10000;
+    return mm <= 0 ? 0 : mm / card.width;
+  }
 
   /// Image tournée de 180° dans `card` (FT-056) : les dos d'une page verso
   /// quand la feuille se retourne par le haut (`FlipHinge.rotatesBacks`). La
@@ -221,7 +227,6 @@ class PrintSlot extends Equatable {
     tile: tile,
     card: card,
     imagePath: imagePath,
-    bleedColor: bleedColor,
     upsideDown: upsideDown,
     color: color,
   );
@@ -233,7 +238,6 @@ class PrintSlot extends Equatable {
     tile,
     card,
     imagePath,
-    bleedColor,
     upsideDown,
     color,
   ];
@@ -440,16 +444,17 @@ class PrintPlan extends Equatable {
     duplexPageCount: duplexPages,
   );
 
-  /// Nombre d'images distinctes à convertir : un triplet (fichier, couleur
-  /// de fond perdu, correction — FT-060) par objet image du PDF (FT-011).
+  /// Nombre d'images distinctes à convertir : un triplet (fichier, part de
+  /// fond perdu — FT-131, correction — FT-060) par objet image du PDF
+  /// (FT-011).
   /// Sert à annoncer une progression continue quand un run écrit deux
   /// fichiers.
   int get uniqueImageCount {
-    final keys = <(String, int, ColorCorrection)>{};
+    final keys = <(String, double, ColorCorrection)>{};
     for (final page in pages) {
       for (final slot in page.slots) {
         final path = slot.imagePath;
-        if (path != null) keys.add((path, slot.bleedColor.rgb, slot.color));
+        if (path != null) keys.add((path, slot.bleed, slot.color));
       }
     }
     return keys.length;

@@ -29,7 +29,6 @@ import '../features/forge/data/lorcana/lorcana_game.dart';
 import '../features/forge/data/lorcana/lorcana_index_store.dart';
 import '../features/forge/data/lorcana/lorcanajson_gateway.dart';
 import '../features/forge/data/riftbound/riftbound_game.dart';
-import '../features/forge/data/image_edge_sampler.dart';
 import 'yugioh_wiring.dart';
 import '../features/forge/domain/game/game_catalog.dart';
 import '../features/forge/domain/game/game_id.dart';
@@ -69,10 +68,8 @@ Future<ForgeCubit> buildForgeCubit() async {
       // FT-082 (POC) : images Gatherer pour toute impression hors anglais.
       scans: HttpGathererScans(client: client),
     ),
-    GameId.pokemon: () => pokemonGame(
-      gateway: HttpTcgdexGateway(client: client),
-      edges: ImageEdgeSampler(read: (path) => File(path).readAsBytes()),
-    ),
+    GameId.pokemon: () =>
+        pokemonGame(gateway: HttpTcgdexGateway(client: client)),
     // FT-116 : Lorcana sur LorcanaJSON (index gardé hors du cache d'images)
     // et les images de Ravensburger.
     GameId.lorcana: () => lorcanaGame(
@@ -84,10 +81,8 @@ Future<ForgeCubit> buildForgeCubit() async {
       ),
     ),
     // FT-119 : Riftbound, sur le catalogue embarqué ; images du CDN de Riot.
-    GameId.riftbound: () => riftboundGame(
-      catalog: () => loadRiftboundCatalog(rootBundle),
-      edges: ImageEdgeSampler(read: (path) => File(path).readAsBytes()),
-    ),
+    GameId.riftbound: () =>
+        riftboundGame(catalog: () => loadRiftboundCatalog(rootBundle)),
     // FT-118 : Yu-Gi-Oh! sur YGOPRODeck, images gardées dans son magasin.
     GameId.yugioh: yugioh.game,
   });

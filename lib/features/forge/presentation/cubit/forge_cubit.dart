@@ -629,7 +629,6 @@ class ForgeCubit extends Cubit<ForgeState> {
               ?card.number,
             ].join(' '),
             front: front,
-            borderColor: card.borderColor,
             thumbnailUrl: card.thumbnailUrl,
             illustration: card.illustration,
           ),
@@ -676,7 +675,6 @@ class ForgeCubit extends Cubit<ForgeState> {
             .colorSheetPlan(
               state.settings.print,
               rows: rows,
-              border: sample.borderColor,
               title: sample.title,
               model: state.settings.model ?? '—',
             ),

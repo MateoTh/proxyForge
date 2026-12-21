@@ -9,7 +9,7 @@ import 'pdf_file.dart';
 /// Cœur de l'écrivain PDF maison (FT-011), sans `dart:io` (EN-005 AC-4) :
 /// partagé par [NativePdfWriter] (fichier, isolates, 4 en vol) et
 /// `WebPdfWriter` (mémoire, fil principal, 1 en vol). Un objet image JPEG par
-/// couple (chemin, couleur de fond perdu, correction), traités par paquets de
+/// triplet (chemin, part de fond perdu, correction), traités par paquets de
 /// [concurrency] et numérotés dans l'ordre des clés : la sortie ne dépend pas
 /// de [concurrency]. Repère du plan en mm (origine haut-gauche) → points PDF
 /// (origine bas-gauche). Rend le nombre de pages.
@@ -63,8 +63,7 @@ class _PdfDocument {
       pageIds.add(pageId);
       final used = {
         for (final s in page.slots)
-          if (s.imagePath != null)
-            imageIds[(s.imagePath!, s.bleedColor.rgb, s.color)]!,
+          if (s.imagePath != null) imageIds[(s.imagePath!, s.bleed, s.color)]!,
       };
       final xobjects = [for (final id in used) '/Im$id $id 0 R'].join(' ');
       pdf.object(
@@ -93,8 +92,8 @@ class _PdfDocument {
     return pageIds.length;
   }
 
-  /// Convertit et écrit chaque image unique ; rend
-  /// `(chemin, rgb, correction) → objet`.
+  /// Convertit et écrit chaque image unique, fond perdu compris (FT-131) ;
+  /// rend `(chemin, part de fond perdu, correction) → objet`.
   Future<Map<_ImageKey, int>> _writeImages(
     PdfFile pdf,
     PrintPlan plan,
@@ -105,7 +104,7 @@ class _PdfDocument {
       for (final s in page.slots) {
         final path = s.imagePath;
         if (path == null) continue;
-        final key = (path, s.bleedColor.rgb, s.color);
+        final key = (path, s.bleed, s.color);
         if (!keys.contains(key)) keys.add(key);
       }
     }
@@ -114,8 +113,8 @@ class _PdfDocument {
     for (var i = 0; i < keys.length; i += concurrency) {
       final chunk = keys.sublist(i, (i + concurrency).clamp(0, keys.length));
       final flats = await Future.wait([
-        for (final (path, rgb, color) in chunk)
-          flatten(path, rgb, quality: quality, color: color),
+        for (final (path, bleed, color) in chunk)
+          flatten(path, bleed, quality: quality, color: color),
       ]);
       for (var j = 0; j < chunk.length; j++) {
         final flat = flats[j];
@@ -141,25 +140,17 @@ class _PdfDocument {
     for (final s in page.slots) {
       final path = s.imagePath;
       if (path == null) continue;
-      if (g.bleed > 0) {
-        // FT-060 : le fond perdu suit la correction de son image.
-        final rgb = s.color.applyRgbInt(s.bleedColor.rgb);
-        b
-          ..writeln(
-            '${_c((rgb >> 16) & 0xFF)} ${_c((rgb >> 8) & 0xFF)} '
-            '${_c(rgb & 0xFF)} rg',
-          )
-          ..writeln(_rect(s.tile, h))
-          ..writeln('f');
-      }
-      final id = ids[(path, s.bleedColor.rgb, s.color)]!;
-      final w = _n(s.card.width * _k);
-      final hgt = _n(s.card.height * _k);
+      // FT-131 : l'image aplatie porte son fond perdu (prolongement de la
+      // carte) ; elle couvre toute la tuile, sans aplat de couleur dessous.
+      final id = ids[(path, s.bleed, s.color)]!;
+      final t = s.tile;
+      final w = _n(t.width * _k);
+      final hgt = _n(t.height * _k);
       // FT-056 : un dos tête en bas est posé dans le même rectangle, ancré
       // au coin opposé avec des axes inversés (rotation de 180° dans sa case).
       final cm = s.upsideDown
-          ? '-$w 0 0 -$hgt ${_n(s.card.right * _k)} ${_n((h - s.card.y) * _k)} cm'
-          : '$w 0 0 $hgt ${_n(s.card.x * _k)} ${_n((h - s.card.bottom) * _k)} cm';
+          ? '-$w 0 0 -$hgt ${_n(t.right * _k)} ${_n((h - t.y) * _k)} cm'
+          : '$w 0 0 $hgt ${_n(t.x * _k)} ${_n((h - t.bottom) * _k)} cm';
       b
         ..writeln('q')
         ..writeln(cm)
@@ -326,8 +317,6 @@ class _PdfDocument {
 
   static String _n(double v) => v.toStringAsFixed(3);
 
-  static String _c(int channel) => (channel / 255).toStringAsFixed(3);
-
   static String _escape(String s) =>
       s.replaceAll(r'\', r'\\').replaceAll('(', r'\(').replaceAll(')', r'\)');
 
@@ -367,4 +356,4 @@ class _PdfDocument {
   }
 }
 
-typedef _ImageKey = (String, int, ColorCorrection);
+typedef _ImageKey = (String, double, ColorCorrection);

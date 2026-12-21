@@ -1,7 +1,6 @@
 import '../../../../l10n/app_strings.dart';
 
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -17,6 +16,7 @@ import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
 import '../theme/forge_shadow.dart';
 import '../theme/forge_text.dart';
+import 'bleed_image.dart';
 import 'card_tile.dart' show ThumbnailImage;
 import 'copied_toast.dart';
 import 'export_menu.dart';
@@ -536,27 +536,21 @@ class DoneSheet extends StatelessWidget {
                     if (slot.imagePath case final path?)
                       Positioned.fromRect(
                         rect: px(slot.tile),
-                        child: ColoredBox(
+                        // FT-131 : comme dans le PDF, l'image prolongée en
+                        // miroir couvre toute la tuile, fond perdu compris.
+                        child: Image(
                           key: ForgeKeys.doneSlotImage,
-                          // FT-091 (support physique) : le fond perdu est la
-                          // couleur de bordure imprimée dans le PDF.
-                          color: Color(0xFF000000 | slot.bleedColor.rgb),
-                          child: Padding(
-                            padding: EdgeInsets.all(
-                              math.max(0, (slot.card.x - slot.tile.x) * k),
+                          image: BleedImage(
+                            ResizeImage.resizeIfNeeded(
+                              (slot.card.width * k * dpr).ceil(),
+                              null,
+                              thumbnailImage(Uri.file(path)),
                             ),
-                            child: Image(
-                              image: ResizeImage.resizeIfNeeded(
-                                (slot.card.width * k * dpr).ceil(),
-                                null,
-                                thumbnailImage(Uri.file(path)),
-                              ),
-                              fit: BoxFit.cover,
-                              gaplessPlayback: true,
-                              errorBuilder: (_, _, _) =>
-                                  const SizedBox.expand(),
-                            ),
+                            bleed: slot.bleed,
                           ),
+                          fit: BoxFit.fill,
+                          gaplessPlayback: true,
+                          errorBuilder: (_, _, _) => const SizedBox.expand(),
                         ),
                       )
                     else

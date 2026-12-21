@@ -6,7 +6,6 @@ import 'package:proxyforge/features/forge/data/yugioh/yugioh_deck_parser.dart';
 import 'package:proxyforge/features/forge/data/yugioh/yugioh_gateway.dart';
 import 'package:proxyforge/features/forge/data/yugioh/yugioh_source.dart';
 import 'package:proxyforge/features/forge/domain/decklist_export.dart';
-import 'package:proxyforge/features/forge/domain/models/border_color.dart';
 import 'package:proxyforge/features/forge/domain/models/card_language.dart';
 import 'package:proxyforge/features/forge/domain/models/related_part.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
@@ -100,7 +99,6 @@ void main() {
       expect(ash.lang, 'en');
       expect(ash.lowRes, isFalse);
       expect(ash.illustration, isNull);
-      expect(ash.borderColor, BorderColor.slate);
       expect(ash.kind, CardKind.card);
       expect(ash.details.faceNames, ['Ash Blossom & Joyous Spring']);
     });

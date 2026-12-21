@@ -5,12 +5,10 @@ import 'package:proxyforge/features/forge/data/pokemon/tcgdex_source.dart';
 import 'package:proxyforge/features/forge/domain/forge_orchestrator.dart';
 import 'package:proxyforge/features/forge/domain/game/card_format.dart';
 import 'package:proxyforge/features/forge/domain/game/game_id.dart';
-import 'package:proxyforge/features/forge/domain/models/border_color.dart';
 import 'package:proxyforge/features/forge/domain/models/card_language.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
 import 'package:proxyforge/features/forge/domain/pipeline/forge_event.dart';
 import 'package:proxyforge/features/forge/domain/pipeline/forge_request.dart';
-import 'package:proxyforge/features/forge/domain/ports/edge_color_sampler.dart';
 
 import '../../../../support/forge_fakes.dart' show readyEngine;
 import '../../../../support/orchestrator_fakes.dart';
@@ -20,8 +18,7 @@ import '../../../../support/tcgdex_fixtures.dart';
 /// bout sur un TCGdex simulé.
 void main() {
   group('FT-112 AC-6 pokemonGame', () {
-    final sampler = _FakeSampler(BorderColor.yellow);
-    final game = pokemonGame(gateway: FixtureTcgdex(), edges: sampler);
+    final game = pokemonGame(gateway: FixtureTcgdex());
 
     test('identity of the game and of its source', () {
       expect(game.id, GameId.pokemon);
@@ -52,27 +49,21 @@ void main() {
       ]);
       expect(game.cacheNamespace, 'tcgdex');
     });
-
-    test('the bleed colour is read on the image', () {
-      expect(game.edgeSampler, same(sampler));
-    });
   });
 
   group('FT-112 AC-7 a Pokémon deck through the pipeline', () {
-    late _FakeSampler sampler;
     late FakePdfWriter pdf;
     late FakeUpscaleCache upscale;
     late FakeTextWriter text;
     late List<ForgeEvent> events;
 
     setUp(() async {
-      sampler = _FakeSampler(BorderColor.yellow);
       pdf = FakePdfWriter();
       upscale = FakeUpscaleCache();
       text = FakeTextWriter();
       events =
           await ForgeOrchestrator(
-                game: pokemonGame(gateway: FixtureTcgdex(), edges: sampler),
+                game: pokemonGame(gateway: FixtureTcgdex()),
                 cache: FakeCache(),
                 workspaces: FakeWorkspaceFactory(
                   FakeWorkspace(
@@ -119,10 +110,9 @@ void main() {
       expect(done.languageFallbacks.single.code, 'PAL 278');
     });
 
-    test('the bleed colour comes from each downloaded image', () {
-      expect(sampler.paths, hasLength(2));
+    test('FT-131 : the bleed extends the image, no colour is read', () {
       final slots = pdf.plan!.pages.expand((p) => p.slots);
-      expect(slots.every((s) => s.bleedColor == BorderColor.yellow), isTrue);
+      expect(slots.map((s) => s.bleed).toSet(), hasLength(1));
     });
 
     test('cache keys carry the tcgdex namespace', () {
@@ -137,17 +127,4 @@ void main() {
       );
     });
   });
-}
-
-class _FakeSampler implements EdgeColorSampler {
-  _FakeSampler(this.color);
-
-  final BorderColor color;
-  final List<String> paths = [];
-
-  @override
-  Future<BorderColor?> sample(String path) async {
-    paths.add(path);
-    return color;
-  }
 }

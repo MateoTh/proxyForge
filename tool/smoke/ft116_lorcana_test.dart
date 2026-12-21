@@ -12,7 +12,6 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:image/image.dart' as img;
-import 'package:proxyforge/features/forge/data/image_edge_sampler.dart';
 import 'package:proxyforge/features/forge/data/image_to_png.dart';
 import 'package:proxyforge/features/forge/data/lorcana/dreamborn_gateway.dart';
 import 'package:proxyforge/features/forge/data/lorcana/lorcana_decklist_parser.dart';
@@ -234,10 +233,6 @@ void main() {
         'Lieux : ${english.where((c) => c.location).length}',
       );
 
-      final sampler = ImageEdgeSampler(
-        read: (url) async =>
-            (await probe.get(Uri.parse(url), headers: headers)).bodyBytes,
-      );
       for (final (what, key) in [
         ('normale', '9-53'),
         ('enchantée', '1-207'),
@@ -254,13 +249,12 @@ void main() {
         final image = png == null
             ? null
             : img.decodePng(Uint8List.fromList(png));
-        final edge = await sampler.sample(card.imageUrl.toString());
         log(
           'Image $what $key (${card.fullName}) : HTTP ${response.statusCode}, '
           '${_format(raw)} ${(raw.length / 1024).round()} Ko en $download ms ; '
           '${image?.width} × ${image?.height} px ; PNG '
           '${png == null ? 'illisible' : '${(png.length / 1024).round()} Ko'} '
-          'en $convert ms ; bord : ${edge?.name}',
+          'en $convert ms',
         );
         if (response.statusCode != 200 || image == null) {
           failures.add('$label : image $key');

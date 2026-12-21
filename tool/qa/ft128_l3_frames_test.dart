@@ -125,9 +125,7 @@ final _images = <String, MemoryImage>{};
 
 /// Une seule image de repli, décodée d'avance : une carte sans fichier
 /// (exemple Pokémon de la planche) ne montre pas son nom une image durant.
-final _fallback = MemoryImage(
-  File('$_imgDir/2ed_162.jpg').readAsBytesSync(),
-);
+final _fallback = MemoryImage(File('$_imgDir/2ed_162.jpg').readAsBytesSync());
 
 ImageProvider _thumb(Uri url) {
   final name = url.pathSegments.last.replaceAll('-', '_');
@@ -158,10 +156,10 @@ ForgeState _base(bool phone, GameId game) => ForgeState(
 
 final _deck = GameCopy.pokemon.exampleDecklist;
 
-ForgeState _home(bool phone, GameId game, {bool deck = false}) =>
-    _base(phone, game).copyWith(
-      input: deck ? PastedDecklist(_deck) : const NoDecklist(),
-    );
+ForgeState _home(bool phone, GameId game, {bool deck = false}) => _base(
+  phone,
+  game,
+).copyWith(input: deck ? PastedDecklist(_deck) : const NoDecklist());
 
 PreviewCard _card(String set, String number, String name, {int qty = 1}) =>
     PreviewCard(
@@ -275,9 +273,7 @@ Future<void> _record(
   addTearDown(states.close);
   var current = _home(phone, GameId.magic);
   final cubit = _MockCubit((id) {
-    current = current.copyWith(
-      settings: current.settings.copyWith(game: id),
-    );
+    current = current.copyWith(settings: current.settings.copyWith(game: id));
     states.add(current);
   });
   whenListen(cubit, states.stream, initialState: current);

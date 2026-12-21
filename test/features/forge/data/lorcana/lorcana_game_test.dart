@@ -6,7 +6,6 @@ import 'package:proxyforge/features/forge/data/lorcana/lorcana_source.dart';
 import 'package:proxyforge/features/forge/domain/forge_orchestrator.dart';
 import 'package:proxyforge/features/forge/domain/game/card_format.dart';
 import 'package:proxyforge/features/forge/domain/game/game_id.dart';
-import 'package:proxyforge/features/forge/domain/models/border_color.dart';
 import 'package:proxyforge/features/forge/domain/models/cached_image.dart';
 import 'package:proxyforge/features/forge/domain/models/card_face.dart';
 import 'package:proxyforge/features/forge/domain/models/card_language.dart';
@@ -60,7 +59,6 @@ void main() {
       expect(game.tokens, isNull);
       expect(game.hasTokens, isFalse);
       expect(game.scans, isNull);
-      expect(game.edgeSampler, isNull);
     });
 
     test('en, fr, de, it; the lorcana cache namespace', () {
@@ -138,9 +136,9 @@ void main() {
         expect(done.languageFallbacks.single.code, 'P1 3');
       });
 
-      test('the bleed is black for every card, enchanted and Location too', () {
+      test('FT-131 : one bleed share for every card, Location too', () {
         final slots = pdf.plan!.pages.expand((p) => p.slots);
-        expect(slots.every((s) => s.bleedColor == BorderColor.black), isTrue);
+        expect(slots.map((s) => s.bleed).toSet(), hasLength(1));
       });
 
       test(

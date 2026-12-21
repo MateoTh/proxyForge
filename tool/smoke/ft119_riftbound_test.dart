@@ -13,7 +13,6 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:image/image.dart' as img;
-import 'package:proxyforge/features/forge/data/image_edge_sampler.dart';
 import 'package:proxyforge/features/forge/data/image_to_png.dart';
 import 'package:proxyforge/features/forge/data/riftbound/riftbound_catalog.dart';
 import 'package:proxyforge/features/forge/data/riftbound/riftbound_decklist_parser.dart';
@@ -153,17 +152,8 @@ void main() {
       '${printings.map((p) => '${p.set.toUpperCase()}-${p.number}').toList()}',
     );
 
-    final sampler = ImageEdgeSampler(
-      read: (url) async => (await client.get(Uri.parse(url))).bodyBytes,
-    );
-    for (final (label, set, number) in [
-      ('carte courante OGN-001', 'ogn', '001'),
-      ('champion OGN-036', 'ogn', '036'),
-      ('Battlefield OGN-284 (tourné)', 'ogn', '284'),
-    ]) {
-      final url = RiftboundImages.riot.print(catalog.byCode(set, number)!)!;
-      log('Bord $label : ${(await sampler.sample('$url'))?.name}');
-    }
+    // FT-131 : la couleur de bordure n'est plus lue (fond perdu = image
+    // prolongée).
 
     final common = downloaded['ogn-001'];
     if (common != null) {

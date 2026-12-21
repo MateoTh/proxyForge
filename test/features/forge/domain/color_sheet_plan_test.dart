@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:proxyforge/features/forge/domain/color_correction.dart';
-import 'package:proxyforge/features/forge/domain/models/border_color.dart';
 import 'package:proxyforge/features/forge/domain/models/card_face.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/print_plan.dart';
@@ -105,7 +104,6 @@ void main() {
         tile: RectMm(0, 0, 63, 88),
         card: RectMm(0, 0, 63, 88),
         imagePath: '/x.png',
-        bleedColor: BorderColor.black,
       );
       expect(slot.color, ColorCorrection.neutral);
     });
@@ -124,7 +122,6 @@ void main() {
     }) => const PrintPlanner().colorSheetPlan(
       settings,
       rows: sheetRows,
-      border: BorderColor.black,
       title: 'Kambal, Profiteering Mayor · OTJ 211',
       model: 'realesrgan-x4plus',
     );

@@ -7,7 +7,6 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:proxyforge/features/forge/data/pdf/native_pdf_writer.dart';
-import 'package:proxyforge/features/forge/domain/models/border_color.dart';
 import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/domain/print_planner.dart';
 import 'package:proxyforge/features/forge/domain/sheet_texts.dart';
@@ -35,7 +34,6 @@ void main() {
             ColorSheetRow('×2', imagePath: _image, illustration: 40),
             ColorSheetRow('×4', missing: texts.upscaleUnavailable),
           ],
-          border: BorderColor.black,
           title: 'Kambal, Profiteering Mayor (OTJ 211)',
           model: 'realesrgan-x4plus',
         ),

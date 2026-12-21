@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:proxyforge/features/forge/domain/color_correction.dart';
 import 'package:proxyforge/features/forge/domain/game/card_format.dart';
-import 'package:proxyforge/features/forge/domain/models/border_color.dart';
 import 'package:proxyforge/features/forge/domain/models/cached_image.dart';
 import 'package:proxyforge/features/forge/domain/models/card_face.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
@@ -39,7 +38,6 @@ Map<String, PrintPlan> _plans(PrintPlanner planner) => {
       ColorSheetRow('×2', imagePath: '/c/x2.png', illustration: 40),
       ColorSheetRow('×4', missing: 'x'),
     ],
-    border: BorderColor.black,
     title: 'Kambal (OTJ 211)',
     model: 'realesrgan-x4plus',
   ),
@@ -50,7 +48,6 @@ Map<String, PrintPlan> _plans(PrintPlanner planner) => {
       customMidtones: 15,
     ),
     rows: const [ColorSheetRow('Sans', imagePath: '/c/raw.png')],
-    border: BorderColor.black,
     title: 'Kambal (OTJ 211)',
     model: 'realesrgan-x4plus',
   ),
@@ -60,14 +57,12 @@ Map<String, PrintPlan> _plans(PrintPlanner planner) => {
       ColorSheetRow('Sans', imagePath: '/c/raw.png'),
       ColorSheetRow('×4', imagePath: '/c/x4.png'),
     ],
-    border: BorderColor.black,
     title: 'Kambal (OTJ 211)',
     model: 'realesrgan-x4plus',
   ),
   'colour sheet A3, no upscale': planner.colorSheetPlan(
     const PrintSettings(paper: PaperSize.a3),
     rows: const [ColorSheetRow('Sans', imagePath: '/c/raw.png')],
-    border: BorderColor.black,
     title: 'Kambal (OTJ 211)',
     model: 'realesrgan-x4plus',
   ),
@@ -94,7 +89,6 @@ final _resolvedKambal = ResolvedCard(
   ],
   set: 'otj',
   number: '211',
-  borderColor: BorderColor.black,
 );
 
 void main() {

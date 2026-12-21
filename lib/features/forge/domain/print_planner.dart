@@ -1,7 +1,6 @@
 import 'color_correction.dart';
 import 'deck_copies.dart';
 import 'game/card_format.dart';
-import 'models/border_color.dart';
 import 'models/card_face.dart';
 import 'models/deck_entry.dart';
 import 'models/print_plan.dart';
@@ -319,17 +318,15 @@ class PrintPlanner {
       if (front == null) continue;
       final card = resolved[spec.front]!;
       String? back;
-      var backColor = card.borderColor;
       if (spec.back case final backKey?) {
-        // FT-023 : un autre jeton au dos, avec sa propre couleur de bordure.
+        // FT-023 : un autre jeton au dos.
         back = images[(backKey, FaceSide.front)];
-        backColor = resolved[backKey]!.borderColor;
       } else if (card.faces.any((f) => f.side == FaceSide.back)) {
         back = images[(spec.front, FaceSide.back)];
       }
       final target = card.kind.isExtra ? extras : cards;
       for (var i = 0; i < spec.qty; i++) {
-        target.add(_Copy(front, back, card.borderColor, backColor));
+        target.add(_Copy(front, back));
       }
     }
     final copies = [...cards, ...extras];
@@ -467,7 +464,6 @@ class PrintPlanner {
   PrintPlan colorSheetPlan(
     PrintSettings settings, {
     required List<ColorSheetRow> rows,
-    required BorderColor border,
     required String title,
     required String model,
   }) {
@@ -475,13 +471,7 @@ class PrintPlanner {
     // FT-066 : les grands papiers (ceux qui se coupent en deux) portent la
     // grille tons × vibrance et la bande de contrôle.
     if (paper.half != null) {
-      return _largeColorSheet(
-        paper,
-        rows: rows,
-        border: border,
-        title: title,
-        model: model,
-      );
+      return _largeColorSheet(paper, rows: rows, title: title, model: model);
     }
     final w = paper.widthMm < paper.heightMm ? paper.widthMm : paper.heightMm;
     final h = paper.widthMm < paper.heightMm ? paper.heightMm : paper.widthMm;
@@ -556,7 +546,6 @@ class PrintPlanner {
             tile: rect,
             card: rect,
             imagePath: row.imagePath,
-            bleedColor: border,
             color: columns[c].$2,
           ),
         );
@@ -640,7 +629,6 @@ class PrintPlanner {
   PrintPlan _largeColorSheet(
     PaperSize paper, {
     required List<ColorSheetRow> rows,
-    required BorderColor border,
     required String title,
     required String model,
   }) {
@@ -704,7 +692,6 @@ class PrintPlanner {
             tile: rect,
             card: rect,
             imagePath: best.imagePath,
-            bleedColor: border,
             color: color,
           ),
         );
@@ -801,8 +788,7 @@ class PrintPlanner {
     );
     final slots = [
       for (var r = 0; r < g.rows; r++)
-        for (var c = 0; c < g.columns; c++)
-          _slot(g, c, r, const _Face(null, BorderColor.black)),
+        for (var c = 0; c < g.columns; c++) _slot(g, c, r, const _Face(null)),
     ];
     if (settings.cutLayout == CutLayout.silhouette) {
       // FT-081 : la machine découpe les cartes ; le contour imprimé de chaque
@@ -879,8 +865,8 @@ class PrintPlanner {
   List<PrintPage> _simplex(PageGrid g, List<_Copy> copies, _Markings markings) {
     final faces = <_Face>[
       for (final c in copies) ...[
-        _Face(c.front, c.color),
-        if (c.back != null) _Face(c.back!, c.backColor),
+        _Face(c.front),
+        if (c.back != null) _Face(c.back!),
       ],
     ];
     return [
@@ -956,11 +942,9 @@ class PrintPlanner {
         final c = i % g.columns;
         final r = i ~/ g.columns;
         final copy = chunk[i];
-        fronts.add(_slot(g, c, r, _Face(copy.front, copy.color)));
+        fronts.add(_slot(g, c, r, _Face(copy.front)));
         if (copy.back != null || defaultBack != null) anyBack = true;
-        final back = copy.back != null
-            ? _Face(copy.back!, copy.backColor)
-            : _Face(defaultBack, BorderColor.black);
+        final back = _Face(copy.back ?? defaultBack);
         backs.add(
           _slot(
             g,
@@ -995,7 +979,6 @@ class PrintPlanner {
     tile: g.tile(column, row),
     card: g.card(column, row),
     imagePath: face.path,
-    bleedColor: face.color,
     upsideDown: upsideDown,
   );
 
@@ -1269,22 +1252,16 @@ class PrintPlanner {
 }
 
 class _Copy {
-  const _Copy(this.front, this.back, this.color, this.backColor);
+  const _Copy(this.front, this.back);
 
   final String front;
   final String? back;
-  final BorderColor color;
-
-  /// Couleur du fond perdu du dos : celle du jeton de dos (FT-023), sinon
-  /// celle de la carte.
-  final BorderColor backColor;
 }
 
 class _Face {
-  const _Face(this.path, this.color);
+  const _Face(this.path);
 
   final String? path;
-  final BorderColor color;
 }
 
 /// Ligne de la planche couleur (FT-061) : son libellé (`Sans`, `×2`, `×4`),

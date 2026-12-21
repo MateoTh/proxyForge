@@ -7,7 +7,6 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:proxyforge/features/forge/data/pdf/native_pdf_writer.dart';
-import 'package:proxyforge/features/forge/domain/models/border_color.dart';
 import 'package:proxyforge/features/forge/domain/models/card_face.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
@@ -30,7 +29,6 @@ void main() {
       CardFace(side: FaceSide.front, imageUrl: Uri.parse('https://c/f.png')),
       CardFace(side: FaceSide.back, imageUrl: Uri.parse('https://c/b.png')),
     ],
-    borderColor: BorderColor.black,
   );
 
   for (final (lang, SheetTexts texts) in [

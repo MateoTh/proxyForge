@@ -366,6 +366,9 @@ mesure finale (AC-9) se fera sur le code livré, build release pour le web.
 | Date | Décision abandonnée | Nouvelle décision | Impacts resynchronisés |
 |------|---------------------|-------------------|------------------------|
 | 2026-12-21 | Fond perdu = aplat de la couleur de bordure (FT-010 AC-6, FT-112) | Fond perdu = prolongement de l'image (décision de Matéo) | FT-010, FT-011, FT-046, FT-081, FT-112 : comportement d'impression remplacé |
+| 2026-12-21 | Q5 : « le desktop n'a pas de vignettes de pages » | L'écran Terminé desktop / web large montre les feuilles avec la couleur de bordure : compris dans Q5 (même image prolongée) | AC-10, `done_view.dart`, `bleed_image.dart` |
+| 2026-12-21 (P5) | Tests de la couleur de bordure : `image_edge_sampler_test`, « bleed colour read on the image » (Pokémon, Riftbound, Yu-Gi-Oh! web), « Border colour is decoded » (résolveur, planificateur), assertions `borderColor` des sources | Supprimés avec le code (AC-8) ; remplacés, là où le test portait sur le plan, par la part de fond perdu commune à tous les emplacements | suite complète |
+| 2026-12-21 (P5) | Empreinte du PDF de référence FT-060 AC-4 (`color_pdf_test`, 7 633 octets) | Relevée à nouveau : les images portent leur fond perdu et le contenu n'a plus d'aplat (changement voulu, AC-3) | `color_pdf_test.dart` |
 
 ## Registre des dettes
 

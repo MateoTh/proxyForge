@@ -8,7 +8,6 @@ import 'package:path/path.dart' as p;
 import 'package:proxyforge/features/forge/data/pdf/jpeg_flattener.dart';
 import 'package:proxyforge/features/forge/data/pdf/native_pdf_writer.dart';
 import 'package:proxyforge/features/forge/domain/color_correction.dart';
-import 'package:proxyforge/features/forge/domain/models/border_color.dart';
 import 'package:proxyforge/features/forge/domain/models/card_face.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/print_plan.dart';
@@ -22,8 +21,11 @@ import 'package:proxyforge/features/forge/domain/print_planner.dart';
 /// pas : même octets, JPEG sources passés tels quels, fonds perdus intacts.
 /// FT-081 : relevée à nouveau (7929 → 7633 octets) — le verso ne porte plus
 /// les 8 repères d'angle FT-057 (8 traits de 37 octets), rien d'autre.
-const int referenceLength = 7633;
-const String referenceDigest = '7e72d5207e33cdf3';
+/// FT-131 : relevée à nouveau (7633 → 7183 octets) — plus d'aplat de fond
+/// perdu dans le contenu, les images (fond perdu compris) posées sur les
+/// tuiles. Le passage direct des JPEG ne vaut plus qu'à 0 mm.
+const int referenceLength = 7183;
+const String referenceDigest = 'cd4381f55180f04f';
 
 /// FNV-1a 64 bits : empreinte stable, sans dépendance.
 String fnv1a(Uint8List bytes) {
@@ -75,7 +77,10 @@ void main() {
 
   /// Plan de référence : une carte JPEG à bordure noire, une carte PNG alpha à
   /// bordure dorée, un jeton, un dos JPEG ; A4 1 mm, recto-verso bord long.
-  PrintPlan referencePlan({ColorPreset preset = ColorPreset.neutral}) {
+  PrintPlan referencePlan({
+    ColorPreset preset = ColorPreset.neutral,
+    Bleed bleed = Bleed.mm1,
+  }) {
     final kambal = ResolvedCard(
       key: const CardKey('otj-211'),
       name: 'Kambal',
@@ -85,7 +90,6 @@ void main() {
       key: const CardKey('c21-336'),
       name: 'Gold',
       faces: [face(FaceSide.front)],
-      borderColor: BorderColor.gold,
     );
     final token = ResolvedCard(
       key: const CardKey('totj-4'),
@@ -107,6 +111,7 @@ void main() {
       },
       settings: PrintSettings(
         paper: PaperSize.a4,
+        bleed: bleed,
         backImagePath: backJpg,
         colorPreset: preset,
       ),
@@ -122,9 +127,13 @@ void main() {
     expect(fnv1a(bytes), referenceDigest);
   });
 
-  test('AC-4 - Neutral embeds JPEG sources byte for byte', () async {
+  test('AC-4 - Neutral, no bleed: JPEG sources byte for byte', () async {
+    // FT-131 : sans fond perdu, un JPEG n'a rien à prolonger.
     final out = p.join(dir.path, 'ref.pdf');
-    await const NativePdfWriter().write(pdfPath: out, plan: referencePlan());
+    await const NativePdfWriter().write(
+      pdfPath: out,
+      plan: referencePlan(bleed: Bleed.none),
+    );
     final text = latin1.decode(File(out).readAsBytesSync());
 
     for (final source in [jpgFront, backJpg]) {
@@ -175,28 +184,33 @@ void main() {
     expectNear(images[3].getPixel(8, 8), (51, 51, 51));
   });
 
-  test('AC-3 - The bleed follows the correction', () async {
-    final out = p.join(dir.path, 'bright.pdf');
+  test('FT-131 AC-6 - The bleed is in the corrected image, no fill', () async {
+    final out = p.join(dir.path, 'vivid.pdf');
     await const NativePdfWriter().write(
       pdfPath: out,
-      plan: referencePlan(preset: ColorPreset.bright),
+      plan: referencePlan(preset: ColorPreset.vivid),
     );
-    final text = latin1.decode(File(out).readAsBytesSync());
-    // Or (212,175,55) en Lumineux → (224,184,53) (FT-062).
-    expect(text, contains('0.878 0.722 0.208 rg'));
-    expect(text, isNot(contains('0.831 0.686 0.216 rg')));
-    // Le noir reste noir.
-    expect(text, contains('0.000 0.000 0.000 rg'));
+    final bytes = File(out).readAsBytesSync();
+    // Plus aucun aplat de couleur sous les cartes.
+    expect(latin1.decode(bytes), isNot(contains(' rg\n')));
+    // Carte PNG (90,140,200), coin (0,0) transparent : il prend le bord
+    // voisin, corrigé comme le reste.
+    expectNear(embedded(bytes)[1].getPixel(0, 0), (89, 154, 231));
   });
 
-  test('AC-3 - A transparent PNG corner becomes the corrected bleed', () {
-    final png = img.encodePng(
-      img.Image(width: 4, height: 4, numChannels: 4)
-        ..clear(img.ColorRgba8(0, 0, 0, 0)),
-    );
+  test('AC-3 - A transparent PNG corner takes the corrected border', () {
+    // FT-131 : le coin prend la couleur du bord voisin (or), puis la
+    // correction s'applique comme au reste de l'image.
+    final im = img.Image(width: 100, height: 100, numChannels: 4)
+      ..clear(img.ColorRgba8(0xD4, 0xAF, 0x37, 255));
+    for (var y = 0; y < 4; y++) {
+      for (var x = 0; x < 4; x++) {
+        im.setPixelRgba(x, y, 0, 0, 0, 0);
+      }
+    }
     final flat = flattenBytes(
-      Uint8List.fromList(png),
-      BorderColor.gold.rgb,
+      Uint8List.fromList(img.encodePng(im)),
+      0,
       color: ColorPreset.bright.fixed!,
     );
     expectNear(img.decodeJpg(flat.bytes)!.getPixel(1, 1), (224, 184, 53));

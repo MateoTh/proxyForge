@@ -121,7 +121,8 @@ void main() {
     expect(count(text, '/DCTDecode'), 4);
     // 6 emplacements non vides : 3 recto + 3 verso.
     expect(count(text, RegExp(r' Do\b')), 6);
-    expect(count(text, RegExp(r' re\nf\b')), 6);
+    // FT-131 : plus de tuile colorée, l'image porte son fond perdu.
+    expect(count(text, RegExp(r' re\nf\b')), 0);
     expect(count(text, '(Verso) Tj'), 1);
     // Traits de coupe au recto seulement : A4 1 mm 3 × 3 → 12 + 12 segments
     // de marge (les 4 repères d'angle FT-057 en font partie), plus les traits
@@ -237,13 +238,14 @@ void main() {
     text = latin1.decode(File(out).readAsBytesSync());
     expect(count(text, upright), 3, reason: 'les trois rectos');
     expect(count(text, turned), 3, reason: 'les trois versos');
-    // Recto (0,0) : carte (8.5, 14.5)-(71.5, 102.5) mm, page haute de 297.
-    expect(text, contains('178.583 0 0 249.449 24.094 551.339 cm'));
-    // Verso (0,2) : carte (8.5, 194.5)-(71.5, 282.5) mm → origine PDF
-    // (24.094, 41.102) ; l'image est ancrée au coin opposé (x + w, y + h).
-    expect(text, contains('-178.583 0 0 -249.449 202.677 290.551 cm'));
-    // Tuiles de fond perdu et emplacements : inchangés.
-    expect(count(text, RegExp(r' re\nf\b')), 6);
+    // FT-131 : l'image (fond perdu compris) couvre la tuile.
+    // Recto (0,0) : tuile (7.5, 13.5)-(72.5, 103.5) mm, page haute de 297.
+    expect(text, contains('184.252 0 0 255.118 21.260 548.504 cm'));
+    // Verso (0,2) : tuile (7.5, 193.5)-(72.5, 283.5) mm ; l'image est ancrée
+    // au coin opposé (x + w, y + h).
+    expect(text, contains('-184.252 0 0 -255.118 205.512 293.386 cm'));
+    // Plus de tuile colorée ; emplacements inchangés.
+    expect(count(text, RegExp(r' re\nf\b')), 0);
     expect(count(text, RegExp(r' Do\b')), 6);
     expect(count(text, RegExp(r' l\nS\b')), 72);
   });
@@ -478,8 +480,8 @@ void main() {
       expect(text, contains('a4-standard-v5.studio3'));
       expect(
         count(text, RegExp(r' re\nf\b')),
-        6,
-        reason: '1 tuile + 5 repères',
+        5,
+        reason: '5 repères (FT-131 : plus de tuile colorée)',
       );
       expect(count(text, RegExp(r' l\nS\b')), 0, reason: 'aucun trait');
     });

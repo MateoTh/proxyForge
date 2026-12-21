@@ -1,7 +1,6 @@
 import 'package:equatable/equatable.dart';
 
 import '../pipeline/forge_event.dart';
-import 'border_color.dart';
 import 'card_details.dart';
 import 'card_face.dart';
 import 'deck_entry.dart';
@@ -19,7 +18,6 @@ class ResolvedCard extends Equatable {
     this.backThumbnailUrl,
     this.set,
     this.number,
-    this.borderColor = BorderColor.black,
     this.kind = CardKind.card,
     this.parts = const [],
     this.illustration,
@@ -47,10 +45,6 @@ class ResolvedCard extends Equatable {
   /// ne donnait qu'un nom).
   final String? set;
   final String? number;
-
-  /// Couleur de bordure Scryfall, couleur du fond perdu à l'impression
-  /// (FT-010). Absente → noir.
-  final BorderColor borderColor;
 
   /// Carte, jeton, emblème, donjon ou aide (FT-020).
   final CardKind kind;
@@ -101,32 +95,11 @@ class ResolvedCard extends Equatable {
     backThumbnailUrl: backThumbnailUrl,
     set: set,
     number: number,
-    borderColor: borderColor,
     kind: kind,
     parts: parts,
     illustration: illustration,
     lang: lang,
     printedName: printedName,
-    details: details,
-  );
-
-  /// La même carte, fond perdu [color] (FT-112 : couleur lue sur l'image).
-  ResolvedCard withBorderColor(BorderColor color) => ResolvedCard(
-    key: key,
-    name: name,
-    faces: faces,
-    identity: identity,
-    thumbnailUrl: thumbnailUrl,
-    backThumbnailUrl: backThumbnailUrl,
-    set: set,
-    number: number,
-    borderColor: color,
-    kind: kind,
-    parts: parts,
-    illustration: illustration,
-    lang: lang,
-    printedName: printedName,
-    lowRes: lowRes,
     details: details,
   );
 
@@ -140,7 +113,6 @@ class ResolvedCard extends Equatable {
     backThumbnailUrl,
     set,
     number,
-    borderColor,
     kind,
     parts,
     illustration,

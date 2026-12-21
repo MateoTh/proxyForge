@@ -142,7 +142,6 @@ ResolvedCard designCard(ResolvedCard card, Design design) {
     backThumbnailUrl: back != null ? Uri.file(back) : card.backThumbnailUrl,
     set: card.set,
     number: card.number,
-    borderColor: card.borderColor,
     kind: card.kind,
     parts: card.parts,
     details: card.details,
