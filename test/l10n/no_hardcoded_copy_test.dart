@@ -6,43 +6,57 @@ import 'copy_scan.dart';
 
 /// FT-130 AC-7 : aucun texte d'interface français hors de `lib/l10n/`.
 ///
-/// [pending] : fichiers encore à traduire. La liste se vide lot après lot
-/// (L1 à L4) ; un fichier traduit doit en sortir (le second test le
-/// rappelle). [exceptions] : fichiers dont le français n'est pas un texte
-/// d'interface (expressions régulières des analyseurs, tables de
-/// translittération, noms de fichiers, `// Jetons`, messages techniques
-/// jamais affichés), justifiés un par un ; vide jusqu'à L4.
-const Set<String> pending = {
-  'lib/features/forge/data/lorcana/dreamborn_gateway.dart',
-  'lib/features/forge/data/lorcana/lorcanajson_gateway.dart',
-  'lib/features/forge/data/magic/http_scryfall_gateway.dart',
-  'lib/features/forge/data/pdf/pdf_file.dart',
-  'lib/features/forge/data/pokemon/http_tcgdex_gateway.dart',
-  'lib/features/forge/data/pokemon/pokemon_decklist_parser.dart',
-  'lib/features/forge/data/process_upscale_runner.dart',
-  'lib/features/forge/data/unsupported_upscale.dart',
-  'lib/features/forge/data/web/browser_bindings_web.dart',
-  'lib/features/forge/data/web/web_page_renderer.dart',
-  'lib/features/forge/domain/deck_archive/deck_import.dart',
-  'lib/features/forge/domain/decklist_export.dart',
-  'lib/features/forge/domain/decklist_parser.dart',
-  'lib/features/forge/domain/models/card_language.dart',
-  'lib/features/forge/domain/models/print_settings.dart',
-  'lib/features/forge/domain/print_planner.dart',
-  'lib/features/forge/presentation/cubit/forge_cubit.dart',
-  'lib/features/forge/presentation/formats.dart',
-  'lib/features/forge/presentation/mobile/mobile_formats.dart',
-  'lib/features/forge/presentation/theme/forge_text.dart',
-  'lib/features/forge/presentation/widgets/card_tile.dart',
-  'lib/features/forge/presentation/widgets/error_card.dart',
-  'lib/features/forge/presentation/widgets/local_file_image_web.dart',
-};
+/// [pending] : fichiers encore à traduire. La liste s'est vidée lot après
+/// lot (L1 à L4) ; elle est vide depuis L4. [exceptions] : fichiers dont
+/// le français n'est pas un texte d'interface (expressions régulières des
+/// analyseurs, table de translittération, `// Jetons`), justifiés un par
+/// un. [technical] : textes exacts tolérés ailleurs (en-tête envoyé aux
+/// sources, nom de fichier, messages techniques jamais affichés) ; toute
+/// autre chaîne française de ces fichiers reste repérée.
+const Set<String> pending = {};
 
 const Map<String, String> exceptions = {
   // Table de translittération du ticket thermique (lettres accentuées →
   // ASCII de la police de l'imprimante) : des caractères, pas du texte.
   'lib/features/token_print/domain/ticket_text.dart':
       'transliteration table of the thermal ticket',
+  // Expressions régulières des analyseurs : les decklists françaises
+  // (« Jetons », « réserve », « Pokémon ») se lisent dans les deux langues.
+  'lib/features/forge/domain/decklist_parser.dart': 'decklist parser regexes',
+  'lib/features/forge/data/pokemon/pokemon_decklist_parser.dart':
+      'decklist parser regexes',
+  // AC-15 : la decklist copiée écrit toujours « // Jetons ».
+  'lib/features/forge/domain/decklist_export.dart':
+      'the // Jetons section header (AC-15)',
+};
+
+const Map<String, String> technical = {
+  // AC-15 : les requêtes aux sources sont les mêmes dans les deux langues.
+  'proxyforge/0.1 (usage perso, impression proxy)':
+      'User-Agent sent to Scryfall',
+  // Noms de fichiers (Hors scope).
+  'proxyforge-planche-couleur.pdf': 'file name',
+  // Détails d'un rejet de source : jamais affichés (la carte d'erreur dit
+  // « source injoignable »).
+  'réponse illisible': 'SourceRejected details, never shown',
+  // Raison d'un échec du moteur : jamais affichée (« Upscale ignoré »).
+  'chemin trop long pour Windows (> \$maxWindowsPath caractères) : ':
+      'UpscaleFailed message, never shown',
+  // Erreurs de programmation (StateError, UnsupportedError, ArgumentError,
+  // assert) : ne doivent jamais arriver.
+  'objet \$i réservé mais non écrit': 'StateError',
+  'L’upscale n’est pas disponible sur mobile.': 'UnsupportedError',
+  'L’upscale n’est pas disponible sur le web.': 'UnsupportedError',
+  r'IndexedDB annulée : ${tx.error}': 'StateError',
+  'vignette non encodée': 'StateError',
+  'Conflits non résolus': 'StateError',
+  r'Aucune carte ne tient sur ${paper.label}': 'ArgumentError',
+  'aucune decklist': 'StateError',
+  'ForgeText.ui : 400 ou 700 seulement (FT-091), pas \$weight': 'assert',
+  'fichier local sur le web : \$path': 'UnsupportedError',
+  // Raison d'un aperçu de rendu impossible : jamais affichée (l'onglet
+  // Rendu dit « renderFailed »).
+  'aucune carte': 'RenderSampleFailed reason, never shown',
 };
 
 List<File> _sources() =>
@@ -57,6 +71,7 @@ List<File> _sources() =>
 List<String> _french(File f) =>
     frenchLiterals(f.readAsStringSync())
         .where((s) => !englishAllowed.any(s.contains))
+        .where((s) => !technical.containsKey(s))
         .toList();
 
 void main() {
@@ -78,6 +93,17 @@ void main() {
         if (!File(path).existsSync() || _french(File(path)).isEmpty) path,
     ];
     expect(translated, isEmpty, reason: 'remove them from pending');
+  });
+
+  test('FT-130 AC-7 (L4) nothing left to translate', () {
+    expect(pending, isEmpty);
+  });
+
+  test('FT-130 AC-7 every tolerated text still exists', () {
+    final all = {
+      for (final f in _sources()) ...frenchLiterals(f.readAsStringSync()),
+    };
+    expect(technical.keys.where((t) => !all.contains(t)), isEmpty);
   });
 
   test('FT-130 AC-7 lib/l10n/ exists', () {

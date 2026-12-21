@@ -1212,6 +1212,11 @@ void main() {
           ),
         );
         final all = texts(rig);
+        // AC-15 : noms de fichiers inchangés en anglais.
+        expect(rig.pdf.written.map((w) => w.$1), [
+          '/out/deck-recto-verso.pdf',
+          '/out/deck-recto.pdf',
+        ]);
         expect(all, contains('Back'));
         expect(all, isNot(contains('Verso')));
         expect(all.where((t) => t.startsWith('Gabarit')), isEmpty);
@@ -1224,6 +1229,34 @@ void main() {
           isNotEmpty,
         );
       });
+
+      test(
+        'AC-15 : en anglais, le .decklist.txt garde « // Jetons »',
+        () async {
+          final rig = Rig(
+            resolver: FakeResolver(result: only(boltWithParts)),
+            tokenResolver: FakeTokenResolver(tokens: [treasure]),
+            upscaledExisting: {
+              '/work/upscaled/2ed-162.png',
+              '/work/upscaled/tafr-15.png',
+            },
+          );
+          final base = request();
+          await rig.run(
+            ForgeRequest(
+              text: base.text,
+              settings: base.settings,
+              baseName: base.baseName,
+              engine: base.engine,
+              sheetTexts: const SheetTextsEn(),
+            ),
+          );
+          expect(rig.text.writes.single, (
+            '/out/deck.decklist.txt',
+            '4 Lightning Bolt (2ED) 162\n\n// Jetons\n1 Treasure (TAFR) 15\n',
+          ));
+        },
+      );
     },
   );
 }
