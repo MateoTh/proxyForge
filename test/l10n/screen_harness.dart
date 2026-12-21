@@ -172,6 +172,12 @@ const List<String> _names = [
   'build',
   'Scrim', // libellés de Flutter lui-même (A1)
   'Dialog',
+  // FT-132 : formats de papier dans les libellés et résumés des Réglages
+  // (« A4 · 210 × 297 mm », « A4 · Silhouette »).
+  'A4',
+  'A3',
+  'Letter',
+  'Tabloid',
 ];
 
 final RegExp _code = RegExp(

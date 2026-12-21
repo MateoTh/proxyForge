@@ -122,8 +122,6 @@ mixin SettingsStringsFr implements SettingsStrings {
     CardFormat format = CardFormat.magic,
   }) => f0.settingsPrintNote(print, format: format);
   @override
-  String settingsTabLabel(SettingsTab tab) => f0.settingsTabLabel(tab);
-  @override
   String silhouetteNote(PaperSize paper) => f0.silhouetteNote(paper);
   @override
   String get silhouetteTemplatesNote => f0.silhouetteTemplatesNote;
@@ -225,4 +223,51 @@ mixin SettingsStringsFr implements SettingsStrings {
   String get updateDownloadLabel => f9.updateDownloadLabel;
   @override
   String get updateDismissLabel => f9.updateDismissLabel;
+
+  // --- FT-132 ---------------------------------------------------------------
+
+  @override
+  String get settingsFamilyPrint => 'Cette impression';
+  @override
+  String get duplexGroupTitle => 'Recto-verso et dos';
+  @override
+  String get cardsIllustrationTitle => 'Cartes et illustration';
+  @override
+  String get filesEngineTitle => 'Fichiers et moteur';
+  @override
+  String dependsOnLayout(String layout) => 'Selon la disposition · $layout';
+  @override
+  String get cardMarksNote => 'Les petits traits aux coins de chaque carte.';
+  @override
+  String get silhouetteGreyNote =>
+      'Repères d’angle lus par la machine : fond perdu et traits sont '
+      'désactivés.';
+  @override
+  String get duplexAlignLegend => 'Alignement du recto-verso';
+  @override
+  String backSourceLabel({required bool custom}) =>
+      custom ? 'Image choisie' : 'Dos intégrés';
+  @override
+  String paperLabel(PaperSize paper) =>
+      '${paper.label} · ${_mmFr(paper.widthMm)} × ${_mmFr(paper.heightMm)} mm';
+  @override
+  String printSummary(PrintSettings print, String layout) =>
+      print.cutLayout == CutLayout.silhouette
+      ? '${print.paper.label} · $layout'
+      : '${print.paper.label} · $layout · ${f1.bleedValueLabel(print.bleed)}';
+  @override
+  String duplexSummary(PrintSettings print) => print.duplex == Duplex.off
+      ? f0.duplexLabel(print.duplex)
+      : '${f0.duplexLabel(print.duplex)} · ${f1.backDesignValue(print)}';
+  @override
+  String cacheGroupSummary(CacheStats? cache) =>
+      cache == null ? '—' : '${f0.formatBytes(cache.bytes)} de cache';
+  @override
+  String webImagesSummary(CacheStats? cache) =>
+      cache == null ? '—' : '${f0.formatBytes(cache.bytes)} d’images';
 }
+
+/// « 210 », « 215,9 ».
+String _mmFr(double mm) => mm == mm.roundToDouble()
+    ? '${mm.toInt()}'
+    : mm.toStringAsFixed(1).replaceAll('.', ',');

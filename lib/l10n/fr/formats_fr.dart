@@ -828,7 +828,7 @@ String cutMarksLabel(CutMarks cutMarks) => switch (cutMarks) {
   CutMarks.none => 'Aucun',
 };
 
-const String cutLayoutRowLabel = 'Découpe';
+const String cutLayoutRowLabel = 'Disposition de coupe';
 
 String cutLayoutTooltip(CutLayout layout) => switch (layout) {
   CutLayout.guillotine => 'Grille serrée. Pour couper au massicot.',
@@ -862,12 +862,6 @@ String cardMarksLabel(CardMarks marks) => switch (marks) {
 
 const String backImageHelpNoDuplex =
     'Sans recto-verso, aucun verso n’est imprimé.';
-
-String settingsTabLabel(SettingsTab tab) => switch (tab) {
-  SettingsTab.deck => 'Deck',
-  SettingsTab.render => 'Rendu',
-  SettingsTab.installation => 'Installation',
-};
 
 /// FT-100 : titre du groupe Cache des Réglages desktop (maquette S5).
 const String cacheImagesTitle = 'Cache des images';
@@ -961,13 +955,14 @@ const String illustrationNote =
     'Le texte est toujours upscalé. En baissant ce réglage, '
     'l\u2019illustration garde le grain de l\u2019image d\u2019origine.';
 
-const String illustrationOffNote = 'Upscale désactivé dans Installation.';
+// FT-132 : le groupe « Fichiers et moteur » remplace l'onglet Installation.
+const String illustrationOffNote = 'Upscale désactivé dans Fichiers et moteur.';
 
 /// `3 cartes en upscale complet`.
 String fullUpscaleCount(int n) =>
     n == 1 ? '1 carte en upscale complet' : '$n cartes en upscale complet';
 
-const String colorGroupTitle = 'Couleur d\u2019impression';
+const String colorGroupTitle = 'Couleur';
 
 const String colorMidtonesLabel = 'Tons moyens';
 

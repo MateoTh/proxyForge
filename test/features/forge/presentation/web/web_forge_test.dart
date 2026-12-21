@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:proxyforge/features/forge/presentation/widgets/settings_groups.dart';
 import 'package:proxyforge/features/forge/domain/models/card_face.dart';
 import 'package:proxyforge/features/forge/domain/models/card_language.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
@@ -296,24 +297,30 @@ void main() {
   });
 
   group('FT-106 AC-3 — W7 Réglages « Ce navigateur »', () {
-    testWidgets('AC-3 - Tabs, Deck, Rendu and Ce navigateur', (tester) async {
+    // FT-132 : les groupes remplacent les onglets ; le calibrage passe dans
+    // « Recto-verso et dos », les licences dans « À propos » (E4, E12).
+    testWidgets('AC-3 - Groups: Cartes without upscale, Ce navigateur', (
+      tester,
+    ) async {
       final web = await pumpWeb(tester);
       web.cubit.openSettings();
       await tester.pump(Duration.zero);
 
       expect(
-        inKey(ForgeKeys.settingsTab(SettingsTab.installation), 'Ce navigateur'),
+        inKey(ForgeKeys.settingsGroup(SettingsGroup.files), 'Ce navigateur'),
         findsOneWidget,
       );
       expect(find.text('Installation'), findsNothing);
-      expect(find.byKey(ForgeKeys.calibrationButton), findsNothing);
+      expect(find.text('Fichiers et moteur'), findsNothing);
 
-      await tester.tap(find.byKey(ForgeKeys.settingsTab(SettingsTab.render)));
+      await tester.tap(
+        find.byKey(ForgeKeys.settingsGroup(SettingsGroup.cards)),
+      );
       await tester.pump(Duration.zero);
       expect(find.byKey(ForgeKeys.illustrationUpscale), findsNothing);
 
       await tester.tap(
-        find.byKey(ForgeKeys.settingsTab(SettingsTab.installation)),
+        find.byKey(ForgeKeys.settingsGroup(SettingsGroup.files)),
       );
       await tester.pump(Duration.zero);
       expect(find.text(webImagesTitle), findsOneWidget);
@@ -327,20 +334,30 @@ void main() {
       expect(find.text(webSettingsKept), findsOneWidget);
       expect(find.text(webOnWebTitle), findsOneWidget);
       expect(find.text(webOnWebNote), findsOneWidget);
-      expect(find.byKey(ForgeKeys.calibrationButton), findsOneWidget);
-      expect(find.text('Licences'), findsOneWidget);
+      expect(find.byKey(ForgeKeys.calibrationButton), findsNothing);
+      expect(find.text('Licences'), findsNothing);
       expect(find.text('Dossier de sortie'), findsNothing);
       expect(find.text('Moteur d’upscale'), findsNothing);
+
+      await tester.tap(
+        find.byKey(ForgeKeys.settingsGroup(SettingsGroup.duplex)),
+      );
+      await tester.pump(Duration.zero);
+      expect(find.byKey(ForgeKeys.calibrationButton), findsOneWidget);
+      await tester.tap(
+        find.byKey(ForgeKeys.settingsGroup(SettingsGroup.about)),
+      );
+      await tester.pump(Duration.zero);
+      expect(find.text('Licences'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('AC-3 - Desktop keeps « Installation »', (tester) async {
+    testWidgets('AC-3 - Desktop keeps « Fichiers et moteur »', (tester) async {
       final app = await pumpWeb(tester, isWeb: false);
       app.cubit.openSettings();
       await tester.pump(Duration.zero);
-      expect(find.text('Installation'), findsOneWidget);
+      expect(find.text('Fichiers et moteur'), findsOneWidget);
       expect(find.text(webBrowserTabLabel), findsNothing);
-      expect(find.byKey(ForgeKeys.calibrationButton), findsOneWidget);
     });
   });
 

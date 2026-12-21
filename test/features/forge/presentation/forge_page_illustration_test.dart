@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:proxyforge/features/forge/presentation/widgets/settings_groups.dart';
 import 'package:proxyforge/features/forge/domain/color_correction.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
@@ -58,7 +59,7 @@ Future<MockForgeCubit> _openRender(
   ForgeState state,
 ) async {
   final cubit = await _pump(tester, state.copyWith(settingsOpen: true));
-  await tester.tap(find.byKey(ForgeKeys.settingsTab(SettingsTab.render)));
+  await tester.tap(find.byKey(ForgeKeys.settingsGroup(SettingsGroup.cards)));
   await tester.pumpAndSettle();
   return cubit;
 }
@@ -103,8 +104,8 @@ ForgeState _preview({int percent = 100}) => _illu(
 void main() {
   setUpAll(() => registerFallbackValue(ColorPreset.neutral));
 
-  group('FT-063 AC-5 — Rendu tab, illustration upscale', () {
-    testWidgets('Default: 100 %, bounds, note, no dot, above Couleur', (
+  group('FT-063 AC-5 — Cartes et illustration (FT-132)', () {
+    testWidgets('Default: 100 %, bounds, note, below the card language', (
       tester,
     ) async {
       await _openRender(tester, _idle);
@@ -119,20 +120,20 @@ void main() {
         expect(find.text(copy), findsOneWidget, reason: copy);
       }
       expect(find.byKey(ForgeKeys.illustrationUpscale), findsOneWidget);
-      expect(find.byKey(ForgeKeys.settingsTabDot), findsNothing);
       expect(
-        tester.getTopLeft(find.text('Upscale de l’illustration')).dy <
-            tester.getTopLeft(find.text('Couleur d’impression')).dy,
+        tester.getTopLeft(find.byKey(ForgeKeys.languageMenu)).dy <
+            tester.getTopLeft(find.text('Upscale de l’illustration')).dy,
         isTrue,
       );
     });
 
-    testWidgets('30 %: value, dot, and the slider calls the Cubit', (
+    testWidgets('30 %: value in the row summary, the slider calls the Cubit', (
       tester,
     ) async {
       final cubit = await _openRender(tester, _illu(_idle, percent: 30));
       expect(find.text('30 %'), findsOneWidget);
-      expect(find.byKey(ForgeKeys.settingsTabDot), findsOneWidget);
+      // FT-132 : le résumé de la ligne remplace la pastille d'onglet.
+      expect(find.text('Anglais · 30 %'), findsOneWidget);
       final slider = tester.widget<Slider>(
         find.descendant(
           of: find.byKey(ForgeKeys.illustrationUpscale),
@@ -146,7 +147,10 @@ void main() {
 
     testWidgets('"Ne pas upscaler": greyed with its note', (tester) async {
       await _openRender(tester, _illu(_idle, percent: 30, skip: true));
-      expect(find.text('Upscale désactivé dans Installation.'), findsOneWidget);
+      expect(
+        find.text('Upscale désactivé dans Fichiers et moteur.'),
+        findsOneWidget,
+      );
       expect(
         find.ancestor(
           of: find.byKey(ForgeKeys.illustrationUpscale),
@@ -168,7 +172,9 @@ void main() {
     testWidgets('Below 100 %, unrecognised frames are counted', (tester) async {
       // Vignettes en chargement dans l'Aperçu : pas de pumpAndSettle.
       await _pump(tester, _preview(percent: 30).copyWith(settingsOpen: true));
-      await tester.tap(find.byKey(ForgeKeys.settingsTab(SettingsTab.render)));
+      await tester.tap(
+        find.byKey(ForgeKeys.settingsGroup(SettingsGroup.cards)),
+      );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.text('2 cartes en upscale complet'), findsOneWidget);
@@ -177,7 +183,9 @@ void main() {
     testWidgets('At 100 %, no count', (tester) async {
       // Vignettes en chargement dans l'Aperçu : pas de pumpAndSettle.
       await _pump(tester, _preview().copyWith(settingsOpen: true));
-      await tester.tap(find.byKey(ForgeKeys.settingsTab(SettingsTab.render)));
+      await tester.tap(
+        find.byKey(ForgeKeys.settingsGroup(SettingsGroup.cards)),
+      );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.textContaining('en upscale complet'), findsNothing);

@@ -2,6 +2,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:proxyforge/features/forge/presentation/widgets/settings_groups.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/settings_panel.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:proxyforge/features/forge/domain/models/cache_stats.dart';
@@ -67,7 +68,7 @@ Future<_MockCubit> _mount(
 }
 
 Future<void> _openGeneralTab(WidgetTester tester) async {
-  await tester.tap(find.byKey(ForgeKeys.settingsTab(SettingsTab.installation)));
+  await tester.tap(find.byKey(ForgeKeys.settingsGroup(SettingsGroup.language)));
   await tester.pump();
 }
 
@@ -105,12 +106,11 @@ void main() {
           find.descendant(of: row, matching: find.text('Langue de l’app')),
           findsOneWidget,
         );
-        expect(find.text('Français'), findsOneWidget);
+        // FT-132 : « Français » est aussi le résumé de la ligne du groupe.
+        expect(find.text('Français'), findsNWidgets(2));
         expect(find.text('English'), findsOneWidget);
-        expect(
-          tester.getTopLeft(row).dy,
-          lessThan(tester.getTopLeft(find.text(next)).dy),
-        );
+        // FT-132 : le groupe « Langue de l’app » ne porte que la ligne.
+        expect(find.text(next), findsNothing);
 
         await tester.tap(find.byKey(ForgeKeys.segment(DisplayLanguage.en)));
         await tester.pump();
@@ -137,7 +137,7 @@ void main() {
             of: find.byType(SettingsPanel),
             matching: find.text('Settings'),
           ),
-          web ? findsNWidgets(2) : findsOneWidget,
+          findsOneWidget,
         );
         expect(
           find.descendant(
@@ -146,9 +146,11 @@ void main() {
           ),
           findsOneWidget,
         );
-        // Les options gardent leur nom dans leur langue.
+        // Les options gardent leur nom dans leur langue ; « English » est
+        // aussi le résumé de la ligne du groupe, et sur le web celui de
+        // « Cartes » (langue des cartes, sans pourcentage d'upscale) (FT-132).
         expect(find.text('Français'), findsOneWidget);
-        expect(find.text('English'), findsOneWidget);
+        expect(find.text('English'), findsNWidgets(web ? 3 : 2));
 
         await tester.tap(find.byKey(ForgeKeys.segment(DisplayLanguage.fr)));
         await tester.pump();

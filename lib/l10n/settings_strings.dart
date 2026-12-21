@@ -62,7 +62,6 @@ abstract interface class SettingsStrings {
     PrintSettings print, {
     CardFormat format = CardFormat.magic,
   });
-  String settingsTabLabel(SettingsTab tab);
   String silhouetteNote(PaperSize paper);
   String get silhouetteTemplatesNote;
   String get skipUpscaleLabel;
@@ -127,4 +126,31 @@ abstract interface class SettingsStrings {
   String updateAvailableLabel(String version);
   String get updateDownloadLabel;
   String get updateDismissLabel;
+
+  // --- FT-132 : Réglages en liste puis détail ------------------------------
+
+  /// Légende de la famille « Cette impression » ; l'autre famille reprend
+  /// [appGroupTitle].
+  String get settingsFamilyPrint;
+  String get duplexGroupTitle;
+  String get cardsIllustrationTitle;
+  String get filesEngineTitle;
+
+  /// « Selon la disposition · Massicot ».
+  String dependsOnLayout(String layout);
+  String get cardMarksNote;
+  String get silhouetteGreyNote;
+  String get duplexAlignLegend;
+
+  /// Segmenté du dos : « Dos intégrés » ([custom] faux) / « Image choisie ».
+  String backSourceLabel({required bool custom});
+
+  /// Papier et format : « A4 · 210 × 297 mm ».
+  String paperLabel(PaperSize paper);
+
+  /// Résumés des lignes de groupe.
+  String printSummary(PrintSettings print, String layout);
+  String duplexSummary(PrintSettings print);
+  String cacheGroupSummary(CacheStats? cache);
+  String webImagesSummary(CacheStats? cache);
 }

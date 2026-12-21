@@ -729,7 +729,7 @@ class _ForgePageState extends State<ForgePage> {
                                     onChooseBackPreset: cubit.chooseBackPreset,
                                     onClearBackImage: cubit.clearBackImage,
                                     onSkipUpscale: cubit.setSkipUpscale,
-                                    onRenderTab: cubit.loadRenderSample,
+                                    onColorGroup: cubit.loadRenderSample,
                                     onColorPreset: cubit.setColorPreset,
                                     onCustomMidtones: cubit.setCustomMidtones,
                                     onCustomVibrance: cubit.setCustomVibrance,

@@ -14,6 +14,7 @@ import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
 import 'package:proxyforge/features/forge/presentation/forge_keys.dart';
 import 'package:proxyforge/features/forge/presentation/forge_page.dart';
+import 'package:proxyforge/features/forge/presentation/formats.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_theme.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/settings_groups.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/settings_panel.dart';
@@ -344,7 +345,11 @@ void main() {
       expect(_summary(tester, SettingsGroup.cards), 'Anglais · 100 %');
       expect(_summary(tester, SettingsGroup.color), 'Neutre');
       expect(_summary(tester, SettingsGroup.language), 'Français');
-      expect(_summary(tester, SettingsGroup.files), '1,3 Go de cache');
+      // Insécable entre le nombre et l'unité (A8).
+      expect(
+        _summary(tester, SettingsGroup.files),
+        '${formatBytes(sampleCache.bytes)} de cache',
+      );
     });
 
     testWidgets('AC-9 - Silhouette et recto seul', (tester) async {

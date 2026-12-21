@@ -21,6 +21,7 @@ import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
+import 'package:proxyforge/features/forge/presentation/widgets/settings_groups.dart';
 import 'package:proxyforge/features/forge/presentation/forge_keys.dart';
 import 'package:proxyforge/features/forge/presentation/forge_page.dart';
 import 'package:proxyforge/features/forge/presentation/mobile/mobile_forge_page.dart';
@@ -150,7 +151,7 @@ void main() {
       testWidgets('$name ${b.name}', (tester) async {
         await _mount(tester, b, phone: false, web: web);
         await tester.tap(
-          find.byKey(ForgeKeys.settingsTab(SettingsTab.installation)),
+          find.byKey(ForgeKeys.settingsGroup(SettingsGroup.language)),
         );
         await tester.pump();
         expect(find.byType(SettingsPanel), findsOneWidget);

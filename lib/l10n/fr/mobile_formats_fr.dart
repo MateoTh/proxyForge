@@ -153,7 +153,7 @@ const String duplexRowLabel = 'Recto-verso';
 
 const String cutMarksRowLabel = 'Traits de coupe';
 
-const String backRowTitle = 'Dos de carte';
+const String backRowTitle = 'Dos des cartes';
 
 const String outputDirRowLabel = 'Enregistrer les PDF dans';
 

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:proxyforge/features/forge/presentation/widgets/settings_groups.dart';
 import 'package:proxyforge/features/forge/presentation/web/web_app_bar.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
@@ -333,7 +334,7 @@ void main() {
       );
       // Réglages v2 (FT-032) : Upscayl est dans l'onglet Installation.
       await tester.tap(
-        find.byKey(ForgeKeys.settingsTab(SettingsTab.installation)),
+        find.byKey(ForgeKeys.settingsGroup(SettingsGroup.files)),
       );
       await tester.pump();
       expect(find.text('Intégré à l’application'), findsOneWidget);
@@ -350,12 +351,12 @@ void main() {
       await setWindow(tester);
       await _pumpState(tester, _idle.copyWith(settingsOpen: true));
       await tester.tap(
-        find.byKey(ForgeKeys.settingsTab(SettingsTab.installation)),
+        find.byKey(ForgeKeys.settingsGroup(SettingsGroup.about)),
       );
       await tester.pump();
 
-      // FT-100 : titres de groupe en casse normale.
-      expect(find.text('À propos'), findsOneWidget);
+      // FT-132 : la ligne de la liste et le titre du détail.
+      expect(find.text('À propos'), findsNWidgets(2));
       expect(find.textContaining(appVersion), findsWidgets);
       expect(find.text(appCopyright), findsOneWidget);
       // Attributions légales visibles.
@@ -610,6 +611,11 @@ void main() {
       await tester.pump();
       await tester.tap(find.byKey(ForgeKeys.webSettings));
       await tester.pumpAndSettle();
+      // FT-132 : la planche est dans « Recto-verso et dos ».
+      await tester.tap(
+        find.byKey(ForgeKeys.settingsGroup(SettingsGroup.duplex)),
+      );
+      await tester.pumpAndSettle();
 
       final button = find.byKey(ForgeKeys.calibrationButton);
       expect(button, findsOneWidget);
@@ -648,8 +654,9 @@ void main() {
     await tester.tap(find.byKey(ForgeKeys.webSettings));
     await tester.pumpAndSettle();
 
-    // Réglages v2 (FT-032, refs/reglages-v2) : panneau 480, onglet Deck.
-    expect(tester.getSize(find.byType(SettingsPanel)).width, 480);
+    // FT-132 : tiroir de 720, ouvert sur Impression.
+    expect(tester.getSize(find.byType(SettingsPanel)).width, 720);
+    expect(find.text('Impression'), findsNWidgets(2));
     // FT-107 : « Réglages » est aussi le bouton de la barre.
     expect(
       find.descendant(
@@ -659,13 +666,10 @@ void main() {
       findsOneWidget,
     );
     for (final copy in [
-      'Deck',
-      'Installation',
-      'Impression',
       'Papier',
-      'A3',
+      'A3 · 297 × 420 mm',
       'Fond perdu',
-      'Découpe',
+      'Disposition de coupe',
       'Massicot',
       'Presse',
       'Silhouette',
@@ -674,29 +678,16 @@ void main() {
       '2',
       '3 mm',
       'A3 paysage · 2 × (3 × 3) → 18 cartes par feuille',
-      'Recto-verso',
-      'Désactivé',
-      'Bord long',
-      'Bord court',
       'Traits de coupe',
       'Recto',
       'Traits aux cartes',
       'Droits',
       'Arrondis',
-      // FT-100 : seule la phrase du retournement reste.
-      'Bord long : retournement par le haut (calendrier), versos en miroir '
-          'haut/bas.',
-      'Planche de calibrage',
-      'Vérifie l’échelle à 100 % et l’alignement recto-verso.',
-      'Dos de carte',
-      'Aucune',
-      'Officiel',
-      'Classique uni',
-      'Proxy',
-      'Personnalisée…',
     ]) {
       expect(find.text(copy), findsOneWidget, reason: copy);
     }
+    expect(find.text('Recto-verso'), findsNothing);
+    expect(find.text('Dos des cartes'), findsNothing);
     // FT-095 : plus de segment de Sortie ; FT-081 : plus de traits au verso.
     expect(find.text('Les deux'), findsNothing);
     expect(find.text('Verso'), findsNothing);
@@ -713,9 +704,33 @@ void main() {
       expect(find.text(copy), findsNothing, reason: copy);
     }
 
-    await tester.tap(
-      find.byKey(ForgeKeys.settingsTab(SettingsTab.installation)),
-    );
+    // FT-132 : recto-verso, calibrage et dos dans leur groupe.
+    await tester.tap(find.byKey(ForgeKeys.settingsGroup(SettingsGroup.duplex)));
+    await tester.pumpAndSettle();
+    for (final copy in [
+      'Recto-verso',
+      'Désactivé',
+      'Bord long',
+      'Bord court',
+      // FT-100 : seule la phrase du retournement reste.
+      'Bord long : retournement par le haut (calendrier), versos en miroir '
+          'haut/bas.',
+      'Alignement du recto-verso',
+      'Planche de calibrage',
+      'Vérifie l’échelle à 100 % et l’alignement recto-verso.',
+      'Dos des cartes',
+      'Dos intégrés',
+      'Image choisie',
+      'Aucune',
+      'Officiel',
+      'Classique uni',
+      'Proxy',
+      'Personnalisée…',
+    ]) {
+      expect(find.text(copy), findsOneWidget, reason: copy);
+    }
+
+    await tester.tap(find.byKey(ForgeKeys.settingsGroup(SettingsGroup.files)));
     await tester.pumpAndSettle();
     for (final copy in [
       'Dossier de sortie',
@@ -782,7 +797,7 @@ void main() {
 
       await tester.tap(find.byKey(ForgeKeys.paperMenu));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('A4').last);
+      await tester.tap(find.text('A4 · 210 × 297 mm').last);
       await tester.pumpAndSettle();
       expect(cubit.state.settings.print.paper, PaperSize.a4);
       expect(
@@ -854,11 +869,11 @@ void main() {
         ]) {
           expect(greyed(tester, value), isTrue, reason: '$value');
         }
-        expect(greyed(tester, Duplex.longEdge), isFalse);
+        // FT-132 : le recto-verso a son groupe ; la note Silhouette seule.
+        expect(find.byKey(ForgeKeys.segment(Duplex.longEdge)), findsNothing);
         expect(
           find.text(
-            'Bord long : retournement par le côté (livre), versos en miroir '
-            'gauche/droite · Silhouette : repères au recto, gabarit '
+            'Silhouette : repères au recto, gabarit '
             'a4-standard-v5.studio3 (Silhouette Card Maker), machine '
             '« Cameo 5 » dans Studio.',
           ),
@@ -939,17 +954,20 @@ void main() {
         ),
         findsNothing,
       );
-      // FT-079 : « Langue des cartes » ouvre l'onglet Deck.
+      await tester.tap(
+        find.byKey(ForgeKeys.settingsGroup(SettingsGroup.duplex)),
+      );
+      await tester.pumpAndSettle();
       await tester.ensureVisible(find.byKey(ForgeKeys.segment(Duplex.off)));
       await tester.pump();
       await tester.tap(find.byKey(ForgeKeys.segment(Duplex.off)));
       await tester.pump();
 
       expect(cubit.state.settings.print.duplex, Duplex.off);
-      // FT-100 : la note du dos n'est plus affichée.
+      // FT-132 (E9) : le bloc des dos grisé, sa note dit pourquoi.
       expect(
         find.text('Sans recto-verso, aucun verso n’est imprimé.'),
-        findsNothing,
+        findsOneWidget,
       );
       expect(
         find.text(
@@ -957,7 +975,7 @@ void main() {
         ),
         findsNothing,
       );
-      expect(opacityOf(tester, 'Dos de carte'), 0.45);
+      expect(opacityOf(tester, 'Dos intégrés'), 0.45);
     });
 
     testWidgets(
@@ -967,6 +985,10 @@ void main() {
         when(() => h.pathPicker.pickImage())
             .thenAnswer((_) async => '/img/dos-magic.jpg');
         final cubit = await openSettings(tester, h);
+        await tester.tap(
+          find.byKey(ForgeKeys.settingsGroup(SettingsGroup.duplex)),
+        );
+        await tester.pumpAndSettle();
 
         await tester.ensureVisible(find.byKey(ForgeKeys.backImageButton));
         await tester.pumpAndSettle();
@@ -1000,6 +1022,10 @@ void main() {
     ) async {
       final h = ForgeHarness();
       final cubit = await openSettings(tester, h);
+      await tester.tap(
+        find.byKey(ForgeKeys.settingsGroup(SettingsGroup.duplex)),
+      );
+      await tester.pumpAndSettle();
 
       for (final p in BackPreset.values) {
         expect(find.byKey(ForgeKeys.backPreset(p)), findsOneWidget);
@@ -1045,7 +1071,7 @@ void main() {
         final h = ForgeHarness();
         final cubit = await openSettings(tester, h);
         await tester.tap(
-          find.byKey(ForgeKeys.settingsTab(SettingsTab.installation)),
+          find.byKey(ForgeKeys.settingsGroup(SettingsGroup.files)),
         );
         await tester.pumpAndSettle();
         expect(cubit.state.engine, readyEngine);
@@ -1068,7 +1094,7 @@ void main() {
         final h = ForgeHarness(engine: const EngineUnavailable());
         final cubit = await openSettings(tester, h);
         await tester.tap(
-          find.byKey(ForgeKeys.settingsTab(SettingsTab.installation)),
+          find.byKey(ForgeKeys.settingsGroup(SettingsGroup.files)),
         );
         await tester.pumpAndSettle();
 
@@ -2106,18 +2132,18 @@ void main() {
     ) async {
       await setWindow(tester);
       await _pumpState(tester, _idle.copyWith(settingsOpen: true));
-      // L'onglet Deck est bien affiché.
-      expect(find.text('Impression'), findsOneWidget);
+      // FT-132 : ouvert sur Impression (ligne et titre du détail).
+      expect(find.text('Impression'), findsNWidgets(2));
       for (final copy in forbidden) {
         expect(find.text(copy), findsNothing, reason: copy);
       }
       expect(find.textContaining('ZIP'), findsNothing);
 
       await tester.tap(
-        find.byKey(ForgeKeys.settingsTab(SettingsTab.installation)),
+        find.byKey(ForgeKeys.settingsGroup(SettingsGroup.about)),
       );
       await tester.pump();
-      expect(find.text('À propos'), findsOneWidget);
+      expect(find.text('À propos'), findsNWidgets(2));
       for (final copy in forbidden) {
         expect(find.text(copy), findsNothing, reason: copy);
       }
@@ -2156,8 +2182,8 @@ void main() {
       });
     }
 
-    for (final tab in SettingsTab.values) {
-      testWidgets('AC-10 - Réglages, onglet ${settingsTabLabel(tab)} : '
+    for (final group in SettingsGroup.values) {
+      testWidgets('AC-10 - Réglages, groupe ${group.name} : '
           'aucun débordement', (tester) async {
         await setWindow(tester);
         final h = ForgeHarness();
@@ -2167,7 +2193,7 @@ void main() {
         await tester.pump();
         await tester.tap(find.byKey(ForgeKeys.webSettings));
         await tester.pumpAndSettle();
-        await tester.tap(find.byKey(ForgeKeys.settingsTab(tab)));
+        await tester.tap(find.byKey(ForgeKeys.settingsGroup(group)));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
         await cubit.close();
