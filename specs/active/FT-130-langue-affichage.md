@@ -94,7 +94,7 @@ RVB », « Vibrance +20 % »…). Voir Q1.
 
 | # | Question | Proposition de l'agent |
 |---|----------|------------------------|
-| Q1 | Les textes imprimés sur la planche couleur et la planche de calibrage suivent-ils la langue de l'app ? | **Oui** : ce sont des consignes que l'utilisateur lit pour imprimer. Fait en L3 ; la planche de proxies reste sans texte. |
+| Q1 | Les textes imprimés sur la planche couleur et la planche de calibrage suivent-ils la langue de l'app ? | **Oui** : ce sont des consignes que l'utilisateur lit pour imprimer. Fait en L3. **Pivot du 2026-12-21** (décision de Matéo, « Suivre la langue ») : la planche de proxies aussi (« Verso », ligne de gabarit Silhouette). |
 | Q2 | La balise `<meta name="description">` de `web/index.html` (aperçu d'un lien collé sur Discord) est en français et ne peut pas suivre la langue (elle est lue avant que l'app démarre). | **L'écrire en anglais** : « Printable proxies from a decklist — Magic, Pokémon, Lorcana, Yu-Gi-Oh!, Riftbound ». Le titre `proxyforge` ne change pas. Fait en L1. |
 | Q3 | Le libellé du réglage : « Langue de l’app » / « App language » partout (web compris), pour ne pas le confondre avec « Langue des cartes » ? | **Oui**, et le groupe du téléphone s'appelle « Application » / « App ». |
 
@@ -592,6 +592,7 @@ Les tests n'utilisent ni réseau ni disque réel (fakes de `test/support/`).
 | 2026-12-21 | Libellés de `BackPreset` déplacés du domaine vers la présentation (Architecture cible) | Le domaine garde `BackPreset.label` (le test `print_settings_test` le lit, AC-8) comme source du français : `AppStringsFr.backPresetLabel` lui délègue, l'anglais est dans `SettingsStringsEn` ; aucun écran ne lit plus `label`. Le domaine reste dans la liste d'attente d'AC-7 jusqu'à L4 | AC-7, AC-11 |
 | 2026-12-21 | Avis de l'accueil desktop (upscale désactivé, moteur indisponible) en L4 | Traduit en L3 : visible derrière le panneau des Réglages | AC-11, AC-12 |
 | 2026-12-21 | Le banc cherche le français dans le texte entier | Il le cherche après avoir retiré noms propres et noms de fichiers (`frenchLeft`) : les fichiers sont des exceptions d'AC-7 (`proxyforge-planche-couleur.pdf`) | AC-11, AC-12 |
+| 2026-12-21 | Q1 : « la planche de proxies reste sans texte » ; puis, en L3, laissée en français en attendant | Décision de Matéo (« Suivre la langue ») : « Verso » / « Back » sous les pages verso et la ligne de gabarit Silhouette (« Silhouette template … · sheet 1 ») suivent la langue de l'app. `ForgeRequest.sheetTexts` (français par défaut, comme `PrintPlanner.texts`) : le cubit y met `strings.sheetTexts`, l'orchestrateur construit le plan avec. Les noms de fichiers (`deck-recto-verso.pdf`…) ne changent pas (exceptions d'AC-7) | Q1, AC-11 ; `forge_request.dart`, `forge_orchestrator.dart`, `forge_cubit.dart` ; tests `forge_orchestrator_test` (groupe FT-130), `sheet_texts_test` (groupe du cubit), outil `tool/qa/ft130_q1_proxies_test.dart` |
 
 ## Registre des dettes
 
@@ -834,6 +835,9 @@ Les tests n'utilisent ni réseau ni disque réel (fakes de `test/support/`).
   sur chaque recto. L3 traduit les planches couleur et de calibrage comme
   décidé ; la planche de proxies reste en français tant que tu n'as pas
   tranché.
+  **Tranché le 2026-12-21** (« Suivre la langue ») : la planche de proxies
+  suit la langue de l'app (voir le journal de pivot) ; PDF de relecture
+  `refs/langue-affichage/qa/l3/planches/planche-proxies-{fr,en}.pdf`.
 - **Hors L3, encore en français** (L4) : messages d'erreur
   (`failureTitle`, `failureBody`, cartes d'erreur, « Réessayer »,
   « Modifier la decklist »), erreurs des sources, notices de decklist,
@@ -926,6 +930,17 @@ sided », « Corner marks », « Card back », « Card language ») et Render
 its first card. ») ; retour à « Français » immédiat ; console sans
 erreur ; navigateur laissé en français.
 
+### Preuves du pivot Q1 — planche de proxies (2026-12-21)
+
+```
+$ flutter test (ed81f02, tests seuls) → forge_orchestrator_test et sheet_texts_test ne compilent pas (ForgeRequest.sheetTexts absent)
+$ flutter test test/features/forge/domain/forge_orchestrator_test.dart test/l10n/sheet_texts_test.dart → +60 (tout vert)
+$ dart format --set-exit-if-changed lib test tool/qa/ft130_q1_proxies_test.dart → 718 files (0 changed)
+$ flutter analyze → 223 issues found (infos seules, comme à 8c14a44 ; 0 error, 0 warning)
+$ flutter test → 01:12 +3301 -1 : seul échec AC-7 Kill (process_upscale_runner_test, délai de 30 s dépassé) ; fichiers jamais touchés par la branche, même échec sur main 8ae1868 (worktree temporaire, deux essais) : instable, hors FT-130
+$ flutter test tool/qa/ft130_q1_proxies_test.dart → planche-proxies-fr.pdf : « Gabarit Silhouette a4-standard-v5.studio3 · feuille 1 » / « Verso » ; planche-proxies-en.pdf : « Silhouette template a4-standard-v5.studio3 · sheet 1 » / « Back » (texte lu avec PDFKit)
+```
+
 ### Tableau des verdicts QA
 
 | Date | Lot | Verdict | Points bloquants | HEAD attesté |
@@ -934,6 +949,7 @@ erreur ; navigateur laissé en français.
 | 2026-12-20 | L1 | **en attente de l'essai réel** : AC-9 vert (29 scènes, six jeux), Q2 appliquée, AC-14 vert sur ces écrans ; AC-7 : 38 fichiers encore à traduire (L2 à L4) | relecture des termes proposés sur les captures ; essai réel de Matéo | 05c43ec |
 | 2026-12-20 | L2 | **en attente de l'essai réel** : AC-10 vert (81 scènes : desktop, web large, téléphone et web étroit à 390 et 360), détails d'étape du cubit dans la langue affichée, AC-14 vert sur ces écrans ; AC-7 : 28 fichiers encore à traduire (L3, L4) | relecture des termes proposés sur les captures ; essai réel de Matéo | 36929e7 |
 | 2026-12-21 | L3 | **en attente de l'essai réel** : AC-11 vert (119 scènes : Réglages desktop, web, téléphone et web étroit à 390 et 360 avec leurs feuilles, bandeau de mise à jour, impression thermique), planches couleur et de calibrage dans la langue de l'app (Q1), AC-14 vert sur ces écrans ; AC-7 : 23 fichiers encore à traduire (L4) | relecture des termes proposés sur les captures ; planche de proxies (« Verso », gabarit Silhouette) à trancher ; essai réel de Matéo | 2672758 |
+| 2026-12-21 | Pivot Q1 | **en attente de l'essai réel** : la planche de proxies suit la langue de l'app (« Back », « Silhouette template … · sheet n »), français inchangé ; suite verte hors AC-7 Kill, instable aussi sur main | essai réel de Matéo (un PDF de proxies en anglais) | ded6015 |
 
 ## Hors scope
 
