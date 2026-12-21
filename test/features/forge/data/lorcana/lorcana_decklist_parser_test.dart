@@ -263,4 +263,27 @@ void main() {
       expect(parser.parse(text).entries.single.key, const CardKey('9-53'));
     });
   });
+
+  group('FT-133 Unicode line separators', () {
+    // AC-1 / AC-2 : U+2028 et U+2029 séparent deux cartes comme `\n`.
+    for (final (name, sep) in const [
+      ('U+2028', '\u2028'),
+      ('U+2029', '\u2029'),
+    ]) {
+      test('Scenario: AC-1 / AC-2 - $name separates two cards (Lorcana)', () {
+        // Given une decklist dont les lignes sont séparées par le séparateur
+        final text = deck;
+        final pasted = text.replaceAll(RegExp(r'\r\n|\r|\n'), sep);
+        expect(pasted, isNot(contains('\n')));
+        // When je la lis
+        final expected = parser.parse(text);
+        final parsed = parser.parse(pasted);
+        // Then je lis les mêmes cartes qu'avec un retour à la ligne
+        expect(expected.entries, isNotEmpty);
+        expect(parsed.entries, expected.entries);
+        // And aucune ligne n'est « non reconnue »
+        expect(parsed.unrecognized, isEmpty);
+      });
+    }
+  });
 }
