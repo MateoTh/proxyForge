@@ -300,7 +300,7 @@ Variantes **exclues** : toute langue autre que `fr` et `en` ; un choix
       (accents, « », mots-outils français), hors une liste nommée (noms
       propres : « Pokémon », « Français »…). Preuve : compilation +
       `app_strings_en_source_test`.
-- [ ] **AC-7** Rien d'oublié : un test parcourt `lib/` et échoue sur toute
+- [x] **AC-7** Rien d'oublié : un test parcourt `lib/` et échoue sur toute
       chaîne d'interface française hors de `lib/l10n/`. Exceptions
       nommées et justifiées dans le test (expressions régulières des
       analyseurs de decklist, tables de translittération du ticket, noms
@@ -341,14 +341,14 @@ Variantes **exclues** : toute langue autre que `fr` et `en` ; un choix
 
 ### L4 — Erreurs et avertissements
 
-- [ ] **AC-12** Messages d'erreur (`failureTitle`, cartes introuvables,
+- [x] **AC-12** Messages d'erreur (`failureTitle`, cartes introuvables,
       erreurs de source), avertissements, notices de decklist, messages
       brefs (copié, annuler) : mêmes preuves qu'AC-9 ; `no_hardcoded_copy_test`
       sans fichier restant.
 
 ### Transverses
 
-- [ ] **AC-13** Formats : les fonctions de format (octets, mm, nombres,
+- [x] **AC-13** Formats : les fonctions de format (octets, mm, nombres,
       pluriels, typographie) donnent le tableau « Typographie et formats »
       dans les deux langues. Preuve : tests purs, cas par cas.
 - [ ] **AC-14** Longueurs : chaque écran des lots, rendu en anglais à
@@ -357,7 +357,7 @@ Variantes **exclues** : toute langue autre que `fr` et `en` ; un choix
       mesure, pour chaque texte placé dans une case à largeur fixe
       (boutons, sélecteurs, puces, onglets), que l'anglais tient dans la
       case. Preuve : tests collés, captures.
-- [ ] **AC-15** Hors périmètre tenu (A5, I5) : en anglais, la decklist
+- [x] **AC-15** Hors périmètre tenu (A5, I5) : en anglais, la decklist
       copiée écrit toujours `// Jetons`, les noms de fichiers et du ZIP sont
       inchangés, les noms de cartes et de jeux ne sont pas traduits, les
       requêtes aux sources sont les mêmes. Preuve : tests.
@@ -593,6 +593,9 @@ Les tests n'utilisent ni réseau ni disque réel (fakes de `test/support/`).
 | 2026-12-21 | Avis de l'accueil desktop (upscale désactivé, moteur indisponible) en L4 | Traduit en L3 : visible derrière le panneau des Réglages | AC-11, AC-12 |
 | 2026-12-21 | Le banc cherche le français dans le texte entier | Il le cherche après avoir retiré noms propres et noms de fichiers (`frenchLeft`) : les fichiers sont des exceptions d'AC-7 (`proxyforge-planche-couleur.pdf`) | AC-11, AC-12 |
 | 2026-12-21 | Q1 : « la planche de proxies reste sans texte » ; puis, en L3, laissée en français en attendant | Décision de Matéo (« Suivre la langue ») : « Verso » / « Back » sous les pages verso et la ligne de gabarit Silhouette (« Silhouette template … · sheet 1 ») suivent la langue de l'app. `ForgeRequest.sheetTexts` (français par défaut, comme `PrintPlanner.texts`) : le cubit y met `strings.sheetTexts`, l'orchestrateur construit le plan avec. Les noms de fichiers (`deck-recto-verso.pdf`…) ne changent pas (exceptions d'AC-7) | Q1, AC-11 ; `forge_request.dart`, `forge_orchestrator.dart`, `forge_cubit.dart` ; tests `forge_orchestrator_test` (groupe FT-130), `sheet_texts_test` (groupe du cubit), outil `tool/qa/ft130_q1_proxies_test.dart` |
+| 2026-12-21 | Libellés du domaine (`CardLanguage`, `BackPreset`) gardés tels quels dans le domaine jusqu'à L4 (pivot de L3) | Leur français va dans `lib/l10n/fr/domain_labels_fr.dart`, déplacé tel quel ; le domaine garde les getters `label`, `adjective`, `inLabel` qui y délèguent (ses tests les lisent, aucun n'est adapté), comme il délègue déjà à `SheetTextsFr` ; aucun écran ne les lit | AC-7, AC-8 ; `card_language.dart`, `print_settings.dart` |
+| 2026-12-21 | AC-7 : exceptions par fichier entier pour les messages techniques | Exceptions par fichier seulement pour ce qui est du français par nature (expressions régulières des analyseurs, table du ticket, `// Jetons`) ; ailleurs, **textes exacts tolérés** un par un (`technical` : en-tête envoyé à Scryfall, nom de la planche couleur, messages jamais affichés) ; un test vérifie que chacun existe encore. Toute nouvelle chaîne française de ces fichiers reste repérée | AC-7 ; `no_hardcoded_copy_test.dart` |
+| 2026-12-21 | Carte d'erreur : textes propres à L4 | « Réessayer » et « Modifier la decklist » reprennent `retryLabel` et `doneEditDecklistLabel` (« Retry », « Edit the decklist »), déjà traduits, même français | AC-12 |
 
 ## Registre des dettes
 
@@ -849,6 +852,51 @@ Les tests n'utilisent ni réseau ni disque réel (fakes de `test/support/`).
   le code de L3) ; celles de L1 (17) et de L2 (30) en français sont
   inchangées.
 
+### L4 — Erreurs et avertissements (2026-12-21)
+
+- **Erreurs bloquantes** : `failureTitle` et `failureBody` sur
+  `AppStrings` (français délégué à `formats_fr.dart`, déplacé tel quel) ;
+  cartes d'erreur desktop et mobile branchées dessus, avec `retryLabel` et
+  `doneEditDecklistLabel`. En anglais : « Can’t reach Scryfall »,
+  « No card recognized », « Couldn’t write the file » ; « api.scryfall.com
+  didn’t answer after 3 attempts (30 s timeout). Check your network
+  connection, then try again. » ; guillemets “1 Card name (SET) 123” ;
+  « The file … could not be written: … ».
+- **Avertissements de Terminé, avis de decklist illisible, moteur
+  absent** : déjà en anglais depuis L2 et L3 ; les scènes de L4 le
+  prouvent (desktop, web, téléphone et web étroit à 390 et 360).
+- **AC-7** : liste d'attente vide. Le français restant de `formats.dart`
+  et `mobile_formats.dart` (39 déclarations, plus lues par aucun écran)
+  passe tel quel dans `lib/l10n/fr` ; libellés du domaine dans
+  `domain_labels_fr.dart` (journal de pivot). Exceptions nommées : les
+  deux analyseurs de decklist, `// Jetons`, la table du ticket ; textes
+  exacts tolérés : l'en-tête `User-Agent` envoyé à Scryfall (AC-15), le
+  nom de la planche couleur, et treize messages techniques jamais
+  affichés (`StateError`, `UnsupportedError`, `ArgumentError`, `assert`,
+  détails d'un rejet de source, raison d'un échec du moteur, raison d'un
+  aperçu de rendu impossible).
+- **AC-13** : `formats_by_language_test` (octets, pourcentage, pluriel à
+  0, guillemets, deux-points) ; les formats étaient déjà conformes depuis
+  L2 et L3, le test en est la preuve.
+- **AC-15** : `out_of_scope_test` (« // Jetons », noms des planches et du
+  ZIP, noms de jeux et de sources, demande de forge identique hors textes
+  des planches) et, dans `forge_orchestrator_test`, noms des PDF du run et
+  « // Jetons » du `.decklist.txt` en anglais. Déjà tenu : aucun code
+  changé pour AC-15.
+- **Reste brut, à savoir** : une raison technique peut apparaître telle
+  quelle à la fin de « Couldn’t write the file » ou de « Planche
+  impossible : <raison> » (texte de l'exception, souvent du système, en
+  anglais) ; les messages techniques en français ne sont jamais censés
+  y arriver. `CardFormat.label` écrit une décimale avec une virgule ;
+  aucun jeu actuel n'a de dimension décimale (63 × 88, 59 × 86).
+- **Rebase** sur `main` 8ae1868 (FT-129 rangée dans `specs/done`) :
+  sans conflit ; `specs/active` ne contient plus que FT-130.
+- **Captures** : `refs/langue-affichage/qa/l4/fr/` et `…/en/` (22
+  chacune, dont 3 en sombre). Les 22 françaises sont **identiques octet
+  pour octet** à celles du commit des tests (41606e7 avant rebase) ;
+  celles de L1 (17), L2 (30) et L3 (30) refaites après le code de L4 :
+  inchangées.
+
 ## Validation finale / preuves
 
 - [ ] `dart format .`
@@ -941,6 +989,26 @@ $ flutter test → 01:12 +3301 -1 : seul échec AC-7 Kill (process_upscale_runne
 $ flutter test tool/qa/ft130_q1_proxies_test.dart → planche-proxies-fr.pdf : « Gabarit Silhouette a4-standard-v5.studio3 · feuille 1 » / « Verso » ; planche-proxies-en.pdf : « Silhouette template a4-standard-v5.studio3 · sheet 1 » / « Back » (texte lu avec PDFKit)
 ```
 
+### Preuves L4 (2026-12-21, branche rebasée sur `main` 8ae1868)
+
+```
+$ flutter test (41606e7, tests seuls) → screens_errors_test : les 26 scènes à carte d'erreur en échec (« Réessayer », « Modifier la decklist », « Scryfall injoignable », « Aucune carte reconnue », « Écriture impossible » et leurs textes restés en français) ; formats_by_language_test ne compile pas (failureTitle, failureBody absents d'AppStrings) ; no_hardcoded_copy_test : card_language, print_settings, formats, mobile_formats, error_card encore en français
+$ flutter test test/l10n   → +323 (tout vert ; dont 43 scènes de L4, AC-7 liste vide, AC-13, AC-15)
+$ dart format --set-exit-if-changed lib test tool/qa/ft130_*.dart → 729 files (0 changed)
+$ flutter analyze          → 224 issues found (infos seules : 220 dépréciations de material.dart, dont 1 de plus pour l'outil de captures L4, 4 prefer_initializing_formals déjà là ; 0 error, 0 warning)
+$ flutter test             → 01:28 +3359 -1 : seul échec AC-7 Kill (process_upscale_runner_test, délai de 30 s), en échec aussi sur main 8ae1868 ; relancé : même résultat
+$ flutter build web --release → ✓ Built build/web
+$ flutter test tool/qa/ft130_l4_captures_test.dart --dart-define=LANG=fr|en → +22 ×2
+$ cmp (41606e7, LANG=fr) qa/l4/fr/*.png → 22 comparées, 0 différente
+$ cmp (après le code de L4, LANG=fr) qa/l1/fr, qa/l2/fr, qa/l3/fr → 17 + 30 + 30 comparées, 0 différente
+```
+
+Essai dans un navigateur (build web release de la branche rebasée,
+1211 × 908) : Réglages, « English » dans This browser → accueil, barre et
+panneau en anglais ; une adresse Moxfield collée → « No card
+recognized » sous le champ ; retour à « Français » immédiat ; console
+sans erreur ; navigateur laissé en français, champ vidé.
+
 ### Tableau des verdicts QA
 
 | Date | Lot | Verdict | Points bloquants | HEAD attesté |
@@ -950,6 +1018,7 @@ $ flutter test tool/qa/ft130_q1_proxies_test.dart → planche-proxies-fr.pdf : �
 | 2026-12-20 | L2 | **en attente de l'essai réel** : AC-10 vert (81 scènes : desktop, web large, téléphone et web étroit à 390 et 360), détails d'étape du cubit dans la langue affichée, AC-14 vert sur ces écrans ; AC-7 : 28 fichiers encore à traduire (L3, L4) | relecture des termes proposés sur les captures ; essai réel de Matéo | 36929e7 |
 | 2026-12-21 | L3 | **en attente de l'essai réel** : AC-11 vert (119 scènes : Réglages desktop, web, téléphone et web étroit à 390 et 360 avec leurs feuilles, bandeau de mise à jour, impression thermique), planches couleur et de calibrage dans la langue de l'app (Q1), AC-14 vert sur ces écrans ; AC-7 : 23 fichiers encore à traduire (L4) | relecture des termes proposés sur les captures ; planche de proxies (« Verso », gabarit Silhouette) à trancher ; essai réel de Matéo | 2672758 |
 | 2026-12-21 | Pivot Q1 | **en attente de l'essai réel** : la planche de proxies suit la langue de l'app (« Back », « Silhouette template … · sheet n »), français inchangé ; suite verte hors AC-7 Kill, instable aussi sur main | essai réel de Matéo (un PDF de proxies en anglais) | ded6015 |
+| 2026-12-21 | L4 | **en attente de l'essai réel** : AC-12 vert (43 scènes : erreurs bloquantes, decklist illisible, avertissements de Terminé, moteur absent, desktop, web, téléphone et web étroit à 390 et 360), AC-7 vert (liste d'attente vide), AC-13 et AC-15 verts ; branche rebasée sur main 8ae1868 | relecture des termes proposés sur les captures ; essai réel de Matéo (macOS, web, iPhone) ; Windows après un push autorisé | e604c31 |
 
 ## Hors scope
 
