@@ -333,7 +333,7 @@ Variantes **exclues** : toute langue autre que `fr` et `en` ; un choix
 
 ### L3 — Réglages et écrans secondaires
 
-- [ ] **AC-11** Réglages (les trois onglets, le téléphone, le web),
+- [x] **AC-11** Réglages (les trois onglets, le téléphone, le web),
       dialogues, impression thermique des jetons (téléphone), bandeau de
       mise à jour (Windows), à propos ; textes des planches couleur et de
       calibrage si Q1 est acceptée : mêmes preuves qu'AC-9 (et test du
@@ -589,6 +589,9 @@ Les tests n'utilisent ni réseau ni disque réel (fakes de `test/support/`).
 | 2026-12-20 | Le banc ne tenait pour neutres que des textes entiers (noms, lignes d'exemple) | Il retire aussi noms propres des scènes, codes (`CMM 641`), fichiers (`deck-test.pdf`), `p. 1` et chiffres : un texte sans lettre restante est neutre (« 2ED 162 », « 11 / 19 images » restent comparés s'il reste un mot) | AC-10 à AC-12 |
 | 2026-12-20 | Mention de l'accueil traduite mot pour mot, français inchangé (A7) | Nouvelle mention de Matéo en français et en anglais (« pas comme des cartes authentiques » au lieu de « pas pour la revente ») : seule exception voulue à « le français reste identique » ; pivot de FT-089 et FT-105 | A7, contrat « Mention de l'accueil », Hors scope ; `game_copy_fr.dart`, `app_strings_en.dart`, `web_mention.dart` (commentaire) ; tests `web_formats_test`, `lorcana_presentation_test`, nouveau `test/l10n/mention_test.dart` |
 | 2026-12-20 | FT-089 AC-2 « à 1280 × 800, le pied est visible » | La mention française fait trois lignes à 1280 × 800 et dépasse le pli ; elle n'y tenait déjà pas avant (boîte plafonnée par `SliverFillRemaining`, mesurée sur toute la largeur de la page : « affilié. » coupé, sans défilement possible). Décision de Matéo (« Corrige le défilement ») : le pied se mesure à la largeur de la colonne, la page défile jusqu'à la fin de la mention. Le test d'AC-2 garde la carte Decklist visible sans défiler, et un nouveau test vérifie qu'aucune ligne de la mention n'est coupée et qu'elle se lit entière en bas de page (1280 × 800, 1440 × 900) | `web_home_view.dart` ; `web_home_test.dart` |
+| 2026-12-21 | Libellés de `BackPreset` déplacés du domaine vers la présentation (Architecture cible) | Le domaine garde `BackPreset.label` (le test `print_settings_test` le lit, AC-8) comme source du français : `AppStringsFr.backPresetLabel` lui délègue, l'anglais est dans `SettingsStringsEn` ; aucun écran ne lit plus `label`. Le domaine reste dans la liste d'attente d'AC-7 jusqu'à L4 | AC-7, AC-11 |
+| 2026-12-21 | Avis de l'accueil desktop (upscale désactivé, moteur indisponible) en L4 | Traduit en L3 : visible derrière le panneau des Réglages | AC-11, AC-12 |
+| 2026-12-21 | Le banc cherche le français dans le texte entier | Il le cherche après avoir retiré noms propres et noms de fichiers (`frenchLeft`) : les fichiers sont des exceptions d'AC-7 (`proxyforge-planche-couleur.pdf`) | AC-11, AC-12 |
 
 ## Registre des dettes
 
@@ -761,6 +764,87 @@ Les tests n'utilisent ni réseau ni disque réel (fakes de `test/support/`).
   0 error 0 warning, `flutter test` +3158 −1 (AC-7 Kill, instable connu),
   build web OK.
 
+### L3 — Réglages et écrans secondaires (2026-12-21)
+
+- **Migration** : 147 déclarations françaises (formats, `mobile_formats`,
+  `web_formats`, `token_print_formats`, avec leurs aides privées) et le
+  français du bandeau de mise à jour (`update_keys.dart`) **déplacés tels
+  quels** sous `lib/l10n/fr/`. Interfaces `SettingsStrings` et
+  `TokenPrintStrings` (qu'`AppStrings` étend), mixins français qui
+  délèguent au français déplacé, mixins anglais `SettingsStringsEn` et
+  `TokenPrintStringsEn` écrits à la main. Ajoutés à la main : titres et
+  libellés écrits en dur dans le panneau desktop (Impression, Papier, Fond
+  perdu, Recto-verso, Traits de coupe, Dos de carte, Vider le cache, À
+  propos, Licences, Dossier de sortie, Modifier…, Moteur d’upscale et ses
+  deux lignes de crédit), libellés des dos intégrés
+  (`backPresetLabel`), noms des langues des cartes du sélecteur
+  (`cardLanguageLabel`, déjà là depuis L2).
+- **Planches (Q1)** : `SheetTexts` (domaine, interface) que
+  `PrintPlanner` reçoit (`texts`, `SheetTextsFr` par défaut, donc tous les
+  tests du planificateur inchangés) ; `SheetTextsFr` reprend tel quel le
+  français du planificateur, `SheetTextsEn` l'anglais (« Color sheet »,
+  « print at 100%, no scaling », « Midtones », « Gray (% ink) · pure CMYK ·
+  RGB », pastilles C M Y K R G B, « Back », « Silhouette template … ·
+  calibration »). Le cubit passe `strings.sheetTexts` à la planche couleur
+  et à la planche de calibrage, et écrit dans la langue affichée la raison
+  d'une ligne absente (« turned off », « unavailable », « failed »).
+  PDF des deux planches dans les deux langues :
+  `refs/langue-affichage/qa/l3/planches/`.
+- **Écrans branchés** : Réglages desktop (Deck, Rendu, Installation : notes
+  de recto-verso et de Silhouette, planche de calibrage et ses états,
+  échantillon Avant / Après, upscale de l'illustration, couleur
+  d'impression, planche couleur et ses états, moteur, dossier, cache, à
+  propos), onglet Ce navigateur du web, Réglages du téléphone et du web
+  étroit avec leurs feuilles (papier, fond perdu, recto-verso, découpe,
+  traits, dos, langue des cartes, couleur), bandeau de mise à jour
+  (Windows), impression thermique (recherche et ses messages, série,
+  aperçu d'un ticket, choix de l'imprimante dans ses six états, impression
+  en cours, en pause, terminée et ses quatre échecs, bande, réglages
+  d'impression).
+- **Avancé de L4** : l'avis de l'accueil desktop sous la carte Decklist
+  (« Upscale désactivé » / « Réactiver », « Moteur d’upscale
+  indisponible » / « Continuer sans upscale ») : il est visible derrière le
+  panneau des Réglages dans les scènes de L3.
+- **Termes hors glossaire proposés** (à relire sur les captures) :
+  « Setup » (onglet Installation), « Render » (Rendu), « This browser »
+  (Ce navigateur), « Cutting » (Découpe), « Paper trimmer » / « Press »
+  (Massicot / Presse, depuis L1), « Straight » / « Rounded » (Droits /
+  Arrondis), « Print color » (Couleur d’impression), « Midtones » (Tons
+  moyens), « Official » / « Plain classic » (Officiel / Classique uni),
+  « Built into the app » (Intégré à l’application), « Turn back on »
+  (Réactiver), « Skip this version » (Ignorer cette version),
+  « Supported » (Compatible), « Medium » (Normal, noirceur), « DARKNESS »
+  (NOIRCEUR), « PAIRED PRINTER » (IMPRIMANTE ASSOCIÉE), « 2 artworks »
+  (2 illustrations), « Search again » (Relancer).
+- **Tests adaptés** : `test/features/forge/presentation/display_language_setting_test.dart`
+  (test FT-130 d'AC-3, écrit en L0) : sur le web, l'onglet Ce navigateur a
+  son bloc « Settings » (« Réglages » en français, deux fois aussi), le
+  test attend donc deux « Settings » sur le web et un sur le desktop.
+  Banc d'écran (`screen_harness.dart`) : noms neutres des scènes de L3
+  (jetons, imprimantes, modèle, auteur, codes de langue, papiers, chemins,
+  mots identiques dans les deux langues : « Silhouette », « Proxy »,
+  « Vibrance », « Images », « tickets ») et `frenchLeft`, qui cherche le
+  français après avoir retiré noms et fichiers (exceptions d'AC-7 :
+  « Sheet written: proxyforge-planche-couleur.pdf »). Liste d'attente
+  d'AC-7 : 28 → 23 fichiers ; la table de translittération du ticket
+  (`ticket_text.dart`) passe en exception nommée, comme AC-7 le prévoit.
+- **Point à trancher (Matéo)** : Q1 partait de « la planche de proxies n'a
+  pas de texte ». Elle en a deux : « Verso » sous la première colonne des
+  pages verso, et, en Silhouette, « Gabarit Silhouette a4-… · feuille 1 »
+  sur chaque recto. L3 traduit les planches couleur et de calibrage comme
+  décidé ; la planche de proxies reste en français tant que tu n'as pas
+  tranché.
+- **Hors L3, encore en français** (L4) : messages d'erreur
+  (`failureTitle`, `failureBody`, cartes d'erreur, « Réessayer »,
+  « Modifier la decklist »), erreurs des sources, notices de decklist,
+  avertissements de l'écran d'erreur, raison d'un échec de planche
+  (« Planche impossible : <raison> » affiche la raison brute).
+- **Captures** : `refs/langue-affichage/qa/l3/fr/` et `…/en/` (30
+  chacune, dont 3 en sombre). Les 30 françaises sont **identiques octet
+  pour octet** à celles du même outil au commit des tests (db9f929, sans
+  le code de L3) ; celles de L1 (17) et de L2 (30) en français sont
+  inchangées.
+
 ## Validation finale / preuves
 
 - [ ] `dart format .`
@@ -815,6 +899,33 @@ $ cmp (HEAD, LANG=fr|en) qa/l1/*/*.png → 17 + 17 comparées, 0 différente
 Rouge d'abord : au commit des tests (6aac349), les 81 scènes du flux en
 échec, 174 textes distincts identiques ou encore en français.
 
+### Preuves L3 (2026-12-21)
+
+```
+$ dart format --set-exit-if-changed lib test tool/qa/ft130_l1_captures_test.dart tool/qa/ft130_l2_captures_test.dart tool/qa/ft130_l3_captures_test.dart tool/qa/ft130_l3_planches_test.dart → 721 files (0 changed)
+$ flutter analyze          → 223 issues found (infos seules : 219 dépréciations de material.dart, 4 prefer_initializing_formals déjà là à be739cb ; 0 error, 0 warning)
+$ flutter test test/l10n   → +264 (119 scènes de L3, 81 de L2, 29 de L1, 20 tests des planches)
+$ flutter test             → 01:43 +3298 (tout vert ; AC-7 Kill, instable, est passé cette fois)
+$ flutter build web --release → ✓ Built build/web
+$ flutter test tool/qa/ft130_l3_captures_test.dart --dart-define=LANG=fr|en → +30 ×2
+$ cmp (db9f929, LANG=fr) qa/l3/fr/*.png → 30 comparées, 0 différente
+$ cmp (HEAD, LANG=fr) qa/l1/fr, qa/l2/fr → 17 + 30 comparées, 0 différente
+$ flutter test tool/qa/ft130_l3_planches_test.dart → 4 PDF (planche couleur A4, planche de calibrage A4 Silhouette, fr et en)
+```
+
+Rouge d'abord : au commit des tests (db9f929), les 119 scènes de L3 en
+échec sur du français restant en anglais, et le test des planches ne
+compilait pas (`SheetTextsFr`, `SheetTextsEn`, `PrintPlanner.texts`
+absents).
+
+Essai dans un navigateur (build web release de la branche, 1211 × 908) :
+Réglages ouverts, « English » dans This browser → panneau, barre et
+accueil en anglais aussitôt ; onglets Deck (« Paper trimmer », « Double-
+sided », « Corner marks », « Card back », « Card language ») et Render
+(« Print color », « Neutral », « 0 · 0% », « Load a deck: the sheet uses
+its first card. ») ; retour à « Français » immédiat ; console sans
+erreur ; navigateur laissé en français.
+
 ### Tableau des verdicts QA
 
 | Date | Lot | Verdict | Points bloquants | HEAD attesté |
@@ -822,6 +933,7 @@ Rouge d'abord : au commit des tests (6aac349), les 81 scènes du flux en
 | 2026-12-20 | L0 | **en attente de l'essai réel** : AC-1 à AC-8 verts pour le socle (49 tests FT-130) ; AC-14 vert pour le réglage ; AC-7 : 45 fichiers encore à traduire (L1 à L4) | essai réel de Matéo (macOS, web, iPhone) ; Windows non compilé avant un push autorisé | f6a52e5 |
 | 2026-12-20 | L1 | **en attente de l'essai réel** : AC-9 vert (29 scènes, six jeux), Q2 appliquée, AC-14 vert sur ces écrans ; AC-7 : 38 fichiers encore à traduire (L2 à L4) | relecture des termes proposés sur les captures ; essai réel de Matéo | 05c43ec |
 | 2026-12-20 | L2 | **en attente de l'essai réel** : AC-10 vert (81 scènes : desktop, web large, téléphone et web étroit à 390 et 360), détails d'étape du cubit dans la langue affichée, AC-14 vert sur ces écrans ; AC-7 : 28 fichiers encore à traduire (L3, L4) | relecture des termes proposés sur les captures ; essai réel de Matéo | 36929e7 |
+| 2026-12-21 | L3 | **en attente de l'essai réel** : AC-11 vert (119 scènes : Réglages desktop, web, téléphone et web étroit à 390 et 360 avec leurs feuilles, bandeau de mise à jour, impression thermique), planches couleur et de calibrage dans la langue de l'app (Q1), AC-14 vert sur ces écrans ; AC-7 : 23 fichiers encore à traduire (L4) | relecture des termes proposés sur les captures ; planche de proxies (« Verso », gabarit Silhouette) à trancher ; essai réel de Matéo | 2672758 |
 
 ## Hors scope
 
