@@ -12,7 +12,7 @@ updated: 2026-12-21
 started: 2026-12-21
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P6
 ---
 
 # FT-133 : Séparateurs de ligne Unicode dans la decklist
@@ -163,7 +163,34 @@ _(vide)_
 
 ## Validation finale / preuves
 
-_(à remplir en P6)_
+**En attente du GO de Matéo** (2026-12-21). Preuves collées :
+
+- `flutter analyze` : 0 erreur, 0 avertissement (224 infos, toutes
+  antérieures : dépréciations).
+- `flutter test` : **3391 verts, 1 rouge** — `process_upscale_runner_test.dart`
+  « AC-7 - Kill » (délai de 30 s dépassé). Test antérieur, déjà relevé
+  instable en QA de FT-131 ; il ne dépend d'aucun fichier touché ici
+  (`process_upscale_runner.dart` et son test sont identiques à `main`).
+  Relancé seul : rouge aussi sur cette machine ce jour.
+- Les 22 tests FT-133 étaient rouges avant le code (commit `[TEST]`), verts
+  après ; aucun test existant modifié (AC-6).
+- Banc `dart run tool/qa/ft133_separateurs.dart` sur des decklists réelles,
+  fins de ligne remplacées par U+2028 / U+2029 en alternance, même script
+  lancé sur `main` 46a86e3 puis sur la branche :
+
+| Decklist | Retours à la ligne | Séparateurs, avant (`main`) | Séparateurs, après |
+|----------|--------------------|-----------------------------|--------------------|
+| Magic `refs/proxyforge/deck-test.txt` | 83 lignes, 100 cartes | 0 carte, 1 ligne non reconnue | 83 lignes, 100 cartes |
+| Pokémon `limitless_32026.txt` | 29 lignes, 60 cartes | 0 carte | 29 lignes, 60 cartes |
+| Lorcana `dreamborn_sonic_boom.txt` | 21 lignes, 60 cartes | 0 carte, 1 non reconnue | 21 lignes, 60 cartes |
+| Yu-Gi-Oh! liste `ycs_santiago_748906.txt` | 41 lignes, 71 cartes | 0 carte, 1 non reconnue | 41 lignes, 71 cartes |
+| Yu-Gi-Oh! `.ydk` | 41 lignes, 71 cartes | 0 carte | 41 lignes, 71 cartes |
+| Riftbound `piltover_akali_sideboard.txt` | 33 lignes, 66 cartes | 0 carte, 1 non reconnue | 33 lignes, 66 cartes |
+
+- `refs/decklist-unicode/deck-test-separateurs.txt` : la decklist de test
+  Magic avec ces séparateurs, à coller dans l'app pour l'essai réel.
+- Non fait : essai dans l'app lancée (collage réel) ; non fusionné, non
+  poussé.
 
 ## Hors scope
 
