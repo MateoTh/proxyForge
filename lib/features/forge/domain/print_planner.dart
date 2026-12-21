@@ -314,15 +314,27 @@ class PrintPlanner {
     final cards = <_Copy>[];
     final extras = <_Copy>[];
     for (final spec in mergedCopies(entries, resolved)) {
-      final front = images[(spec.front, FaceSide.front)];
+      var front = images[(spec.front, FaceSide.front)];
       if (front == null) continue;
       final card = resolved[spec.front]!;
       String? back;
       if (spec.back case final backKey?) {
-        // FT-023 : un autre jeton au dos.
+        // FT-023 : un autre jeton au dos — deux jetons choisis, hors
+        // « Cartes à deux côtés » (FT-132, Q3.1).
         back = images[(backKey, FaceSide.front)];
       } else if (card.faces.any((f) => f.side == FaceSide.back)) {
-        back = images[(spec.front, FaceSide.back)];
+        // FT-132 (Q3) : carte à deux faces de jeu, de la source ou d'un
+        // design perso à verso. « Avant » / « Arrière » n'impriment que
+        // cette face, comme une carte à une face (dos choisi au verso).
+        final backFace = images[(spec.front, FaceSide.back)];
+        switch (settings.twoSided) {
+          case TwoSidedPrint.both:
+            back = backFace;
+          case TwoSidedPrint.front:
+            break;
+          case TwoSidedPrint.back:
+            front = backFace ?? front;
+        }
       }
       final target = card.kind.isExtra ? extras : cards;
       for (var i = 0; i < spec.qty; i++) {

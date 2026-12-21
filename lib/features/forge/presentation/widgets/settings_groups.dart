@@ -524,6 +524,25 @@ class SettingsGroupBody extends StatelessWidget {
           if (duplexOff) _Note(s.backImageHelpNoDuplex),
         ],
       ),
+      // FT-132 R4 (Q3) : jamais grisé, il vaut avec et sans recto-verso.
+      if (actions.onTwoSided case final onTwoSided?)
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 4,
+          children: [
+            _line(
+              context,
+              s.twoSidedRow,
+              _segmented<TwoSidedPrint>(
+                values: TwoSidedPrint.values,
+                selected: print.twoSided,
+                label: s.twoSidedLabel,
+                onChanged: onTwoSided,
+              ),
+            ),
+            _Note(s.twoSidedNote),
+          ],
+        ),
     ];
   }
 
