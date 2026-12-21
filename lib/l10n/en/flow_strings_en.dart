@@ -9,6 +9,7 @@ import '../../features/forge/domain/design_library.dart';
 import '../../features/forge/domain/game/card_format.dart';
 import '../../features/forge/domain/models/card_language.dart';
 import '../../features/forge/domain/models/design.dart';
+import '../../features/forge/domain/models/forge_failure.dart';
 import '../../features/forge/domain/models/forge_settings.dart';
 import '../../features/forge/domain/models/pdf_document.dart';
 import '../../features/forge/domain/models/print_plan.dart';
@@ -414,6 +415,30 @@ mixin FlowStringsEn implements FlowStrings {
   String get filtersEmptyTitle => 'No printing matches';
 
   /// A8: decimal point, KB/MB/GB, normal space.
+  @override
+  String failureTitle(ForgeFailure failure) => switch (failure) {
+    SourceUnreachable(:final source) => 'Can’t reach $source',
+    NoCardRecognized() => 'No card recognized',
+    OutputWriteFailed() => 'Couldn’t write the file',
+  };
+
+  @override
+  String failureBody(
+    ForgeFailure failure, {
+    GameCopy copy = GameCopy.magic,
+  }) => switch (failure) {
+    SourceUnreachable(:final host, :final attempts, :final timeoutSeconds) =>
+      '$host didn’t answer after $attempts attempts ($timeoutSeconds s '
+          'timeout). Check your network connection, then try again.',
+    NoCardRecognized(:final lineCount) =>
+      '${lineCount == 1 ? 'The only line read doesn’t' : 'None of the $lineCount lines read'} '
+          'match the expected format'
+          '${copy == GameCopy.magic ? ' “1 Card name (SET) 123”' : ', for example ${copy.lineExample}'}'
+          '. Nothing was sent to ${copy.source}.',
+    OutputWriteFailed(:final path, :final reason) =>
+      'The file $path could not be written: $reason.',
+  };
+
   @override
   String formatBytes(int bytes) {
     if (bytes < 1000000000) return '${(bytes / 1000000).round()} MB';

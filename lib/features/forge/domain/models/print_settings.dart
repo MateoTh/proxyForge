@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import '../color_correction.dart';
 import '../game/game_id.dart';
+import '../../../../l10n/fr/domain_labels_fr.dart';
 
 /// Papiers proposés (FT-010) ; dimensions **portrait** en mm. L'orientation
 /// est choisie par le planificateur, pas par l'utilisateur.
@@ -230,14 +231,17 @@ class PrintSettings extends Equatable {
 /// Pokémon est `assets/backs/pokemon.jpg` (745 × 1040, Bulbagarden
 /// Archives, coins remplis du bleu du cadre).
 enum BackPreset {
-  classic('Officiel', 'assets/backs/classic.jpg'),
-  classicPlain('Classique uni', 'assets/backs/classic-plain.jpg'),
-  proxy('Proxy', 'assets/backs/proxy.jpg');
+  classic('assets/backs/classic.jpg'),
+  classicPlain('assets/backs/classic-plain.jpg'),
+  proxy('assets/backs/proxy.jpg');
 
-  const BackPreset(this.label, this.assetPath);
+  const BackPreset(this.assetPath);
 
-  final String label;
   final String assetPath;
+
+  /// FT-130 L4 : le français vit dans `lib/l10n/fr/domain_labels_fr.dart` ;
+  /// les écrans passent par `AppStrings.backPresetLabel`.
+  String get label => backPresetLabelFr(this);
 
   /// Nom du fichier matérialisé dans le cache.
   String get fileName => assetPath.split('/').last;

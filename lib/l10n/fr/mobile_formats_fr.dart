@@ -7,6 +7,8 @@ import '../../features/forge/presentation/cubit/forge_state.dart';
 import '../../features/forge/presentation/formats.dart';
 import '../../features/forge/domain/models/cache_stats.dart';
 import '../../features/forge/domain/models/print_settings.dart';
+import '../../features/forge/domain/models/forge_settings.dart';
+import '../../features/forge/domain/models/pdf_document.dart';
 import '../../features/forge/domain/game/card_format.dart';
 
 const String pasteLabel = 'Coller';
@@ -203,3 +205,56 @@ String cacheSummary(CacheStats? cache) {
 const String cancelLabel = 'Annuler';
 
 const String retryLabel = 'Réessayer';
+
+const String decklistSectionLabel = 'DECKLIST';
+
+const String editDecklistLabel = 'Modifier la decklist';
+
+const String rowOutputLabel = 'Sortie';
+
+const String rowBackLabel = 'Recto-verso';
+
+/// « PDF · A4 ».
+String outputRowValue(ForgeSettings settings) =>
+    'PDF · ${settings.print.paper.label}';
+
+/// Ligne « Recto-verso » : désactivé, dos intégré, image personnalisée, rien.
+String backRowValue(PrintSettings print) {
+  if (print.duplex == Duplex.off) return 'Désactivé';
+  final preset = print.backPreset;
+  if (preset != null) return 'Dos ${preset.label}';
+  if (print.backImagePath != null) return 'Dos personnalisé';
+  return 'Sans image de dos';
+}
+
+const String previewSectionLabel = 'APERÇU';
+
+const String shareDecklistLabel = 'Partager la decklist';
+
+/// « 8 pages A4 recto-verso · 71 cartes · 24 Mo » ; recto-verso partiel :
+/// « p. 1–N » (FT-015) ; sans cartes connues : la partie est omise.
+String pdfSummary(PdfOutcome pdf, int? cardCount) {
+  final pages = pdf.pageCount == 1 ? '1 page' : '${pdf.pageCount} pages';
+  final duplex = pdf.duplexPages == 0
+      ? ''
+      : pdf.duplexPages == pdf.pageCount
+      ? ' recto-verso'
+      : ' recto-verso p. 1–${pdf.duplexPages}';
+  final cards = cardCount == null
+      ? ''
+      : ' · ${cardCount == 1 ? '1 carte' : '$cardCount cartes'}';
+  return '$pages ${pdf.paper}$duplex$cards · ${formatBytes(pdf.bytes)}';
+}
+
+/// En-tête de la section Aperçu (FT-054) : « APERÇU » tant qu'il n'y a qu'un
+/// fichier, sinon le nom de la section que la vignette illustre.
+String pdfSectionLabel(PdfDocumentKind kind) => switch (kind) {
+  PdfDocumentKind.single => previewSectionLabel,
+  PdfDocumentKind.duplex => 'RECTO-VERSO',
+  PdfDocumentKind.simplex => 'RECTO',
+};
+
+/// « 8 pages ».
+String pageCountLabel(int pages) => pages == 1 ? '1 page' : '$pages pages';
+
+const String visualizeCardsLabel = 'Visualiser les cartes';

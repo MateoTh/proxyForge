@@ -5,6 +5,7 @@ import '../features/forge/domain/design_library.dart';
 import '../features/forge/domain/game/card_format.dart';
 import '../features/forge/domain/models/card_language.dart';
 import '../features/forge/domain/models/design.dart';
+import '../features/forge/domain/models/forge_failure.dart';
 import '../features/forge/domain/models/forge_settings.dart';
 import '../features/forge/domain/models/pdf_document.dart';
 import '../features/forge/domain/models/print_plan.dart';
@@ -152,6 +153,10 @@ abstract interface class FlowStrings {
   String filtersEmptyBody(String name, int active);
   String get filtersEmptyTitle;
   String formatBytes(int bytes);
+
+  /// FT-130 L4 : titre et texte d'une erreur bloquante (carte d'erreur).
+  String failureTitle(ForgeFailure failure);
+  String failureBody(ForgeFailure failure, {GameCopy copy = GameCopy.magic});
   String? frameLabel(Printing p);
   String? frameLabelOf({
     required List<String> frameEffects,

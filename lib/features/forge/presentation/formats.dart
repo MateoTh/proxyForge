@@ -1,23 +1,14 @@
-import '../domain/models/forge_failure.dart';
 import '../domain/models/forge_settings.dart';
-import '../domain/models/print_plan.dart';
-import '../domain/models/print_settings.dart';
-import '../domain/print_planner.dart';
 import '../domain/pipeline/forge_event.dart';
 import '../domain/decklist_parser.dart';
 import '../domain/models/decklist_parse_result.dart';
 import '../domain/models/design.dart';
 import '../domain/models/card_language.dart';
 import '../domain/game/card_format.dart';
-import 'cubit/forge_state.dart';
 import 'game_copy.dart';
 import '../domain/game/deck_parser.dart';
 import '../../../l10n/fr/formats_fr.dart';
 export '../../../l10n/fr/formats_fr.dart';
-
-/// Copie de la decklist réécrite avec les impressions choisies à l'Aperçu
-/// (FT-049 sur mobile, FT-052 sur desktop) et sa confirmation.
-const String copyDecklistLabel = 'Copier la decklist actualisée';
 
 /// `(PMID) 122p`, ou le nom pour un identifiant par nom.
 String notFoundChip(NotFoundCard card) {
@@ -58,41 +49,9 @@ String settingsSummary(ForgeSettings settings) {
 
 // --- Moteur d'upscale embarqué (FT-031) --------------------------------------
 
-const String skipUpscaleHelp =
-    'Les cartes sont utilisées telles quelles, sans passer par le moteur '
-    'd’upscale.';
-
 // --- Sortie et impression (FT-012, maquette refs/impression) ----------------
 
-const String cutMarksHelp = 'Recto : on découpe côté image.';
-
-/// FT-054 : sans dos, les cartes à verso partent dans leur propre fichier.
-const String backImageHelp =
-    'Aucune — les cartes à verso partent dans un second PDF, recto-verso.';
-
 // --- Réglages v2 (FT-032, maquette refs/reglages-v2) ------------------------
-
-const String engineAutoLabel = 'Détecté automatiquement';
-
-/// Note unique du groupe Impression : recto-verso, puis traits de coupe
-/// (« Désactivé » seul quand il n'y a pas de recto-verso).
-String printNote(PrintSettings print, {CardFormat format = CardFormat.magic}) {
-  final duplexPart = duplexFlipPhrase(print, format: format);
-  final silhouette = print.cutLayout == CutLayout.silhouette
-      ? silhouetteNote(print.paper)
-      : null;
-  if (duplexPart == null) {
-    return silhouette ?? 'Désactivé : le verso occupe l’emplacement suivant.';
-  }
-  if (silhouette != null) return '$duplexPart · $silhouette';
-  final cutPart = switch (print.cutMarks) {
-    CutMarks.front => 'Recto : on découpe côté image.',
-    CutMarks.none => 'Aucun trait de coupe.',
-  };
-  // FT-057 : les quatre repères d'angle sortent du réglage ; FT-081 : au
-  // recto seulement (la planche de calibrage les porte des deux côtés).
-  return '$duplexPart · $cutPart · $registrationMarksNote';
-}
 
 /// Dernier segment d'un chemin, quel que soit le séparateur.
 String fileNameOf(String path) {
@@ -102,8 +61,6 @@ String fileNameOf(String path) {
 
 // --- Planche de calibrage (FT-057) ------------------------------------------
 
-const String registrationMarksNote = 'Repères d\u2019angle au recto.';
-
 // --- Couleur d'impression (FT-060, maquette refs/rendu) ----------------------
 
 // --- Upscale de l'illustration (FT-063, maquette refs/rendu A2) -----------
@@ -111,85 +68,9 @@ const String registrationMarksNote = 'Repères d\u2019angle au recto.';
 /// `+20` ; `0` à zéro.
 String signedValue(int value) => value == 0 ? '0' : '+$value';
 
-/// Note du groupe Dos de carte, par priorité : recto-verso désactivé, image personnalisée (aucune note), dos intégré, aucune.
-String? backNote({
-  required bool duplexOff,
-  required bool custom,
-  BackPreset? preset,
-}) {
-  if (duplexOff) return backImageHelpNoDuplex;
-  if (custom) return null;
-  if (preset != null) return 'Dos ${preset.label} sur tous les versos vides.';
-  return backImageHelp;
-}
-
-/// « 6 × 3 → 18 cartes par feuille · paysage », toujours calculée.
-/// [format] (FT-118) : la carte du jeu.
-String gridIndication(
-  PrintSettings print, {
-  CardFormat format = CardFormat.magic,
-}) {
-  final g = PrintPlanner.grid(
-    print.paper,
-    print.bleed,
-    layout: print.cutLayout,
-    format: format,
-  );
-  final orientation = g.orientation == PageOrientation.portrait
-      ? 'portrait'
-      : 'paysage';
-  // Feuille coupée en deux (FT-016) : « 2 × (3 × 3) ».
-  final shape = g.split == SheetSplit.none
-      ? '${g.columns} × ${g.rows}'
-      : '2 × (${g.blockColumns} × ${g.blockRows})';
-  return '$shape → ${g.perPage} cartes par feuille · $orientation';
-}
-
-/// « — 4 feuilles · A3 · recto-verso, 10 Mo » ; section partielle (FT-015) :
-/// « — 2 feuilles · A4 · recto-verso p. 1–2, 1 Mo » ; sans recto-verso :
-/// « — 1 feuille · A4, 1 Mo ».
-String pdfOutcomeDetail(PdfOutcome pdf) {
-  final n = pdf.sheets;
-  final sheets = n == 1 || n == 0 ? 'feuille' : 'feuilles';
-  final duplex = pdf.duplexPages == 0
-      ? ''
-      : pdf.duplexPages == pdf.pageCount
-      ? ' · recto-verso'
-      : ' · recto-verso p. 1–${pdf.duplexPages}';
-  return '— $n $sheets · ${pdf.paper}$duplex, ${formatBytes(pdf.bytes)}';
-}
-
-String failureTitle(ForgeFailure failure) => switch (failure) {
-  SourceUnreachable(:final source) => '$source injoignable',
-  NoCardRecognized() => 'Aucune carte reconnue',
-  OutputWriteFailed() => 'Écriture impossible',
-};
-
-String failureBody(
-  ForgeFailure failure, {
-  GameCopy copy = GameCopy.magic,
-}) => switch (failure) {
-  SourceUnreachable(:final host, :final attempts, :final timeoutSeconds) =>
-    '$host n’a pas répondu après $attempts tentatives '
-        '(délai $timeoutSeconds s). Vérifiez la connexion réseau, puis '
-        'relancez.',
-  NoCardRecognized(:final lineCount) =>
-    copy == GameCopy.magic
-        ? 'Aucune des $lineCount lignes lues ne correspond au format attendu '
-              '« 1 Nom de la carte (EXT) 123 ». Rien n’a été envoyé à '
-              '${copy.source}.'
-        : 'Aucune des $lineCount lignes lues ne correspond au format '
-              'attendu, par exemple ${copy.lineExample}. Rien n’a été '
-              'envoyé à ${copy.source}.',
-  OutputWriteFailed(:final path, :final reason) =>
-    'Le fichier $path n’a pas pu être écrit : $reason.',
-};
-
 // --- Aperçu (FT-009) --------------------------------------------------------
 
 // --- Section Jetons (FT-022, maquette refs/jetons) --------------------------
-
-const String backSelectedLabel = 'Sélectionné';
 
 /// `TAFR 15 · TMKC 3` ou `TAFR 15`.
 String tokenCodes(
@@ -202,8 +83,6 @@ String tokenCodes(
   if (backSet == null || backNumber == null) return front;
   return '$front · ${cardCode(backSet, backNumber)}';
 }
-
-String backPickerCount(int qty) => '× $qty ${qty == 1 ? 'carte' : 'cartes'}';
 
 // --- FT-099 : jetons et « Au dos de » desktop (maquette page 4) -------------
 
@@ -231,12 +110,6 @@ final String revertLabel = GameCopy.magic.revertLabel;
 String cropSubtitle(String fileName, int width, int height) =>
     '$fileName · $width × $height';
 
-const String cropCutLegend = 'Coupe — bord de la carte, 63 × 88 mm';
-
-/// FT-118 : la même légende, à la taille de la carte du jeu.
-String cropCutLegendOf(CardFormat format) =>
-    'Coupe — bord de la carte, ${format.label}';
-
 /// « 63:88 », « 59:86 » : le rapport de la carte du jeu.
 String cardRatioLabel(CardFormat format) {
   String mm(double v) => v == v.roundToDouble()
@@ -245,23 +118,14 @@ String cardRatioLabel(CardFormat format) {
   return '${mm(format.widthMm)}:${mm(format.heightMm)}';
 }
 
-const String cropSafeLegend = 'Marge de sécurité — gardez-y le texte';
-const String cropDesktopHint = 'Glisser pour déplacer · molette pour zoomer';
 const String cropFitLabel = 'Ajuster';
 const String cropForLabel = 'Pour';
-
-const String missingDesignHint = 'Déposez-la ici ou ouvrez la carte';
-
-const String designsDropLabel = 'Déposez des images ici';
 
 /// FT-099 : légende d'une ligne de Mes designs, `Lightning Bolt · 1200 × 900`.
 String designRowCaption(Design d) => '${d.cardName} · ${d.size}';
 
 /// Feuille d'import mobile.
 // FT-102 (MB10) : feuille « Importer une image » (titre `importDesignLabel`).
-
-const String importMobileLabel = 'Importer';
-const String importMobileHint = 'Photos ou fichiers';
 
 // --- Langue des cartes (FT-079, maquette refs/langue) ------------------------
 
@@ -272,16 +136,8 @@ CardLanguage shownLanguage(
   List<CardLanguage> offered,
   CardLanguage preferred,
 ) => offered.contains(preferred) ? preferred : CardLanguage.en;
-final String preferredLanguageNote =
-    "S'applique aux cartes dont la langue n'est pas choisie dans l'Aperçu. "
-    'Une impression absente dans cette langue reste en anglais. Les jetons '
-    'restent en anglais : ${GameCopy.magic.source} ne les traduit pas.';
-const String tokensInEnglish = '· en anglais';
 
 // --- Langue par carte (FT-080, maquette refs/langue, approche 1) -----------
-
-/// Repère de bande d'une impression absente dans la langue : « pas en FR ».
-String notInLanguage(CardLanguage language) => 'pas en ${language.tag}';
 
 // --- Voir une carte en grand (FT-084, maquette refs/agrandir, approche 2) ---
 
@@ -291,14 +147,6 @@ String zoomImageLabel(String source, String? size) =>
     size == null ? source : '$source · $size';
 
 // --- Repos desktop (FT-092) --------------------------------------------------
-
-/// Exemple du champ decklist vide, une entrée par ligne.
-const List<String> decklistHintLines = [
-  '1 Kambal, Profiteering Mayor (OTJ) 211',
-  '4 Lightning Bolt (2ED) 162',
-  '…',
-  'Une carte par ligne : quantité, nom, (SET) et numéro.',
-];
 
 const String noCardRecognizedExample = '4 Lightning Bolt (2ED) 162';
 
@@ -337,22 +185,6 @@ DecklistDraft decklistDraft(
     unrecognized: result.unrecognized,
     hasText: true,
   );
-}
-
-/// Légende de la planche : « Massicot · A4 · 9 cartes 63 × 88 mm » ;
-/// [format] : celui du jeu (EN-006).
-String sheetLegend(
-  PrintSettings print, {
-  CardFormat format = CardFormat.magic,
-}) {
-  final n = PrintPlanner.grid(
-    print.paper,
-    print.bleed,
-    layout: print.cutLayout,
-    format: format,
-  ).perPage;
-  return '${cutLayoutLabel(print.cutLayout)} · ${print.paper.label} · '
-      '$n ${n > 1 ? 'cartes' : 'carte'} ${format.label}';
 }
 
 // FT-098 : Aperçu desktop recomposé (maquette page 3).

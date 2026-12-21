@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../l10n/app_strings.dart';
+
 import '../../../domain/models/forge_failure.dart';
-import '../../formats.dart';
 import '../../theme/forge_colors.dart';
 import '../../theme/forge_icons.dart';
 import '../../theme/forge_text.dart';
-import '../mobile_formats.dart';
 import '../mobile_keys.dart';
 import 'mobile_buttons.dart';
 import '../../widgets/game_scope.dart';
@@ -53,7 +53,7 @@ class MobileErrorCard extends StatelessWidget {
                   spacing: 4,
                   children: [
                     Text(
-                      failureTitle(failure),
+                      AppStrings.of(context).failureTitle(failure),
                       style: ForgeText.ui(
                         15,
                         color: c.fg1,
@@ -61,7 +61,9 @@ class MobileErrorCard extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      failureBody(failure, copy: GameScope.copyOf(context)),
+                      AppStrings.of(
+                        context,
+                      ).failureBody(failure, copy: GameScope.copyOf(context)),
                       style: ForgeText.ui(13.5, color: c.fg3, height: 1.5),
                     ),
                   ],
@@ -76,7 +78,7 @@ class MobileErrorCard extends StatelessWidget {
                 Expanded(
                   child: MobilePrimaryButton(
                     key: MobileKeys.retryButton,
-                    label: retryLabel,
+                    label: AppStrings.of(context).retryLabel,
                     height: 44,
                     fontSize: 14,
                     onPressed: onRetry,
@@ -85,7 +87,7 @@ class MobileErrorCard extends StatelessWidget {
               Expanded(
                 child: MobileSecondaryButton(
                   key: MobileKeys.editButton,
-                  label: editDecklistLabel,
+                  label: AppStrings.of(context).doneEditDecklistLabel,
                   onPressed: onEdit,
                 ),
               ),

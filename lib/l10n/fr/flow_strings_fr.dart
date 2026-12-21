@@ -6,6 +6,7 @@ import '../../features/forge/domain/design_library.dart';
 import '../../features/forge/domain/game/card_format.dart';
 import '../../features/forge/domain/models/card_language.dart';
 import '../../features/forge/domain/models/design.dart';
+import '../../features/forge/domain/models/forge_failure.dart';
 import '../../features/forge/domain/models/forge_settings.dart';
 import '../../features/forge/domain/models/pdf_document.dart';
 import '../../features/forge/domain/models/print_plan.dart';
@@ -269,6 +270,11 @@ mixin FlowStringsFr implements FlowStrings {
   String get filtersEmptyTitle => f0.filtersEmptyTitle;
   @override
   String formatBytes(int bytes) => f0.formatBytes(bytes);
+  @override
+  String failureTitle(ForgeFailure failure) => f0.failureTitle(failure);
+  @override
+  String failureBody(ForgeFailure failure, {GameCopy copy = GameCopy.magic}) =>
+      f0.failureBody(failure, copy: copy);
   @override
   String? frameLabel(Printing p) => f0.frameLabel(p);
   @override
