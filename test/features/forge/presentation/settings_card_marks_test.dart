@@ -1,6 +1,6 @@
 // FT-132 R3 (AC-13, AC-15) : la ligne « Détail » des traits aux cartes et
 // son bloc (maquette refs/reglages-refonte RB1, RB2, RB16), grand et petit
-// écran.
+// écran. R4 (AC-16) : « Cartes à deux côtés » (RB5, RB14, RB15).
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -13,6 +13,7 @@ import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
 import 'package:proxyforge/features/forge/presentation/forge_keys.dart';
 import 'package:proxyforge/features/forge/presentation/forge_page.dart';
 import 'package:proxyforge/features/forge/presentation/mobile/mobile_forge_page.dart';
+import 'package:proxyforge/features/forge/presentation/mobile/mobile_keys.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_theme.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/settings_groups.dart';
 
@@ -89,6 +90,7 @@ void main() {
   setUpAll(() {
     registerFallbackValue(CardMarkPlacement.outside);
     registerFallbackValue(CardMarkColor.black);
+    registerFallbackValue(TwoSidedPrint.both);
   });
 
   group('FT-132 AC-13 — ligne Détail', () {
@@ -207,6 +209,76 @@ void main() {
       );
       await _tap(tester, ForgeKeys.cardMarkLengthPlus);
       verify(() => cubit.setCardMarkLength(3));
+    });
+  });
+
+  group('FT-132 AC-16 — Cartes à deux côtés', () {
+    Future<void> openDuplex(WidgetTester tester) async {
+      await tester.tap(
+        find.byKey(ForgeKeys.settingsGroup(SettingsGroup.duplex)),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    const note =
+        'Pour les cartes qui ont deux faces de jeu, comme Valki. Sans '
+        'recto-verso, les deux faces sont imprimées côte à côte.';
+
+    testWidgets('last line of Recto-verso et dos, with its note (RB5)', (
+      tester,
+    ) async {
+      final cubit = await _pump(tester, _idle);
+      await openDuplex(tester);
+      final both = find.byKey(ForgeKeys.segment(TwoSidedPrint.both));
+      await tester.ensureVisible(both);
+      await tester.pump();
+      expect(find.text('Cartes à deux côtés'), findsOneWidget);
+      for (final label in ['Avant', 'Arrière', 'Les deux']) {
+        expect(find.text(label), findsOneWidget, reason: label);
+      }
+      expect(find.text(note), findsOneWidget);
+      // Dernière ligne du groupe : sous le dos des cartes.
+      expect(
+        tester.getTopLeft(find.text('Cartes à deux côtés')).dy,
+        greaterThan(tester.getTopLeft(find.text('Dos des cartes')).dy),
+      );
+      await _tap(tester, ForgeKeys.segment(TwoSidedPrint.back));
+      verify(() => cubit.setTwoSided(TwoSidedPrint.back));
+    });
+
+    testWidgets('never greyed, duplex off included (Q3.4)', (tester) async {
+      await _pump(tester, _print((p) => p.copyWith(duplex: Duplex.off)));
+      await openDuplex(tester);
+      expect(
+        find.byKey(ForgeKeys.segment(TwoSidedPrint.front)),
+        findsOneWidget,
+      );
+      expect(
+        _ignored(tester, find.byKey(ForgeKeys.segment(TwoSidedPrint.front))),
+        isFalse,
+      );
+    });
+
+    testWidgets('phone: label above a full-width control (RB14)', (
+      tester,
+    ) async {
+      final cubit = await _pump(tester, _idle, phone: true);
+      await tester.tap(find.byKey(MobileKeys.settingsBack));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(ForgeKeys.settingsGroup(SettingsGroup.duplex)),
+      );
+      await tester.pumpAndSettle();
+      final front = find.byKey(ForgeKeys.segment(TwoSidedPrint.front));
+      await tester.ensureVisible(front);
+      await tester.pump();
+      expect(
+        tester.getTopLeft(find.text('Cartes à deux côtés')).dy,
+        lessThan(tester.getTopLeft(front).dy),
+      );
+      expect(find.text(note), findsOneWidget);
+      await _tap(tester, ForgeKeys.segment(TwoSidedPrint.front));
+      verify(() => cubit.setTwoSided(TwoSidedPrint.front));
     });
   });
 
