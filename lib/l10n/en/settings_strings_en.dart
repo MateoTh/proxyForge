@@ -354,6 +354,16 @@ mixin SettingsStringsEn implements AppStrings {
   @override
   String get continueWithoutUpscaleLabel => 'Continue without upscale';
 
+  // --- Pourcentages (A8) ---------------------------------------------------
+
+  @override
+  String percentText(String value) => '$value%';
+  @override
+  String colorSummary(ColorCorrection color) {
+    String signed(int v) => v == 0 ? '0' : '+$v';
+    return '${signed(color.midtones)} · ${signed(color.vibrance)}%';
+  }
+
   // --- Mise à jour (Windows) ------------------------------------------------
 
   @override

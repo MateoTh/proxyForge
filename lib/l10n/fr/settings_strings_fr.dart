@@ -215,6 +215,10 @@ mixin SettingsStringsFr implements SettingsStrings {
   @override
   String get continueWithoutUpscaleLabel => f0.continueWithoutUpscaleLabel;
   @override
+  String percentText(String value) => '$value %';
+  @override
+  String colorSummary(ColorCorrection color) => color.summary;
+  @override
   String updateAvailableLabel(String version) =>
       f9.updateAvailableLabel(version);
   @override

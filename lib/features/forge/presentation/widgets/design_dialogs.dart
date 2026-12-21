@@ -477,7 +477,9 @@ class _CropDialogState extends State<CropDialog> {
                                   ),
                                 ),
                                 Text(
-                                  '${(frame.zoom * 100).round()} %',
+                                  AppStrings.of(context).percentText(
+                                    '${(frame.zoom * 100).round()}',
+                                  ),
                                   style: ForgeText.mono(
                                     ForgeSize.caption,
                                     color: c.fg1,

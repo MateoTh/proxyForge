@@ -407,7 +407,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
             children: [
               _TitleRow(
                 AppStrings.of(context).illustrationGroupTitle,
-                '$illustration %',
+                AppStrings.of(context).percentText('$illustration'),
               ),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -450,7 +450,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
       // FT-100 : le résumé reste affiché en Personnalisé (S4).
       _TitleRow(
         AppStrings.of(context).colorGroupTitle,
-        print.colorCorrection.summary,
+        AppStrings.of(context).colorSummary(print.colorCorrection),
         valueColor: c.fg3,
       ),
       ForgeSegmented<ColorPreset>(
@@ -475,7 +475,8 @@ class _SettingsPanelState extends State<SettingsPanel> {
         ),
         _SliderRow(
           label: AppStrings.of(context).colorVibranceLabel,
-          display: '${signedValue(print.customVibrance)} %',
+          display: AppStrings.of(context)
+              .percentText(signedValue(print.customVibrance)),
           slider: ForgeSlider(
             key: ForgeKeys.colorVibrance,
             value: print.customVibrance,

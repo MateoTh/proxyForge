@@ -119,6 +119,10 @@ abstract interface class SettingsStrings {
   String get reactivateUpscaleLabel;
   String get continueWithoutUpscaleLabel;
 
+  /// Pourcentages affichés (A8 : `40 %` en français, `40%` en anglais).
+  String percentText(String value);
+  String colorSummary(ColorCorrection color);
+
   /// Bandeau de mise à jour (FT-115, Windows).
   String updateAvailableLabel(String version);
   String get updateDownloadLabel;
