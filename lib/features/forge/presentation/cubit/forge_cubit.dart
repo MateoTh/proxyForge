@@ -1851,6 +1851,149 @@ class ForgeCubit extends Cubit<ForgeState> {
     );
   }
 
+  /// FT-134 : compteur « Exemplaires » du panneau d'une carte. « + » ajoute
+  /// un exemplaire avec l'art du dernier, à sa suite, et l'ouvre (QB3) ;
+  /// « − » retire le dernier (Q2), jamais sous 1 (Q3). Seule la quantité de
+  /// la ligne de cet art change dans la decklist (Q4). Sans effet sur un
+  /// jeton (FT-125 a son compteur).
+  void stepCardCopies(String groupId, int delta) {
+    final p = state.preview;
+    if (p == null || delta == 0) return;
+    final groups = p.groupOf(groupId);
+    if (groups.isEmpty || groups.any((g) => _isToken(p, g.key))) return;
+    final step = delta.sign;
+    final total = p.copyTotal(groupId);
+    final next = total + step;
+    if (next < 1) return;
+    final slots = total >= 2
+        ? p.slotsOf(groupId)
+        : List.filled(total, CopyArt.of(groups.first));
+    final last = slots.last;
+    final owner = groups.firstWhere((g) => CopyArt.of(g) == last);
+    final updated = [
+      for (final g in groups)
+        if (g.key != owner.key)
+          g
+        else if (g.qty + step > 0)
+          g.withQty(g.qty + step),
+    ];
+    final nextSlots = step > 0
+        ? [...slots, last]
+        : slots.sublist(0, slots.length - 1);
+    var open = p.open;
+    var copy = p.openCopy;
+    if (open != null && groups.any((g) => g.key == open)) {
+      // L'exemplaire ajouté s'ouvre ; un exemplaire ouvert retiré laisse
+      // la place au nouveau dernier.
+      final index = step > 0
+          ? next - 1
+          : (p.openCopyRef?.index ?? 0).clamp(0, next - 1);
+      open = updated.firstWhere((g) => CopyArt.of(g) == nextSlots[index]).key;
+      copy = next >= 2 ? CopyRef(groupId, index) : null;
+    }
+    final text = stepCardLine(
+      state.input.text ?? '',
+      parser: _parser,
+      lineKeys: owner.lineKeys,
+      delta: step,
+    );
+    final placed = _placeCopies(
+      p,
+      groups.first,
+      updated,
+      open: open,
+      slots: nextSlots,
+    );
+    final first = p.cards.indexWhere((c) => c.groupId == groupId);
+    final rest = [
+      for (final c in p.cards)
+        if (c.groupId != groupId) c,
+    ];
+    emit(
+      state.copyWith(
+        input: _inputWithText(state.input, text),
+        preview: _withFill(
+          p.copyWith(
+            cards: [
+              ...rest.sublist(0, first),
+              ...placed.$1,
+              ...rest.sublist(first),
+            ],
+            open: open,
+            openCopy: copy,
+            copySlots: placed.$2,
+            summary: _summaryOf(text),
+            undo: null,
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// FT-134 : « Retirer du deck ». La carte quitte la grille et toutes ses
+  /// lignes la decklist ; le panneau se ferme ; « … retirée du deck ·
+  /// Annuler » rétablit le texte et l'Aperçu d'avant (Q5). Pas pour la
+  /// seule carte du deck (Q3). Les jetons ne changent pas (Q8) : pour que
+  /// Forger imprime ce qui est à l'écran, la section `// Jetons` s'écrit
+  /// comme après toute action sur eux (FT-021).
+  void removeCard(String groupId) {
+    final p = state.preview;
+    if (p == null || !p.canRemoveCard(groupId)) return;
+    final groups = p.groupOf(groupId);
+    final before = state.input.text ?? '';
+    var text = removeCardLines(
+      before,
+      parser: _parser,
+      lineKeys: {for (final g in groups) ...g.lineKeys},
+    );
+    if (p.tokens.isNotEmpty && !_parser.parse(text).hasTokenSection) {
+      text = writeTokenSection(text, [
+        for (final pairing in p.tokenPairings) _pairingLine(p, pairing),
+      ]);
+    }
+    final openHere = p.open != null && groups.any((g) => g.key == p.open);
+    final shown = groups.first;
+    emit(
+      state.copyWith(
+        input: _inputWithText(state.input, text),
+        preview: _withFill(
+          p.copyWith(
+            cards: [
+              for (final c in p.cards)
+                if (c.groupId != groupId) c,
+            ],
+            copySlots: {...p.copySlots}..remove(groupId),
+            flippedCopies: {
+              for (final r in p.flippedCopies)
+                if (r.groupId != groupId) r,
+            },
+            open: openHere ? null : p.open,
+            openCopy: openHere ? null : p.openCopy,
+            summary: _summaryOf(text),
+            undo: PreviewUndo(
+              kind: PreviewUndoKind.removed,
+              name: shown.name,
+              qty: p.copyTotal(groupId),
+              code: shown.code,
+              previousText: before,
+              previous: p.copyWith(undo: null),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// FT-134 : le résumé du haut (« 20 lignes, 22 cartes ») recalculé sur la
+  /// decklist réécrite, comme à l'ouverture de l'Aperçu.
+  RunSummary _summaryOf(String text) {
+    final parsed = _parser.parse(text);
+    return RunSummary(
+      lineCount: parsed.entries.length,
+      cardCount: parsed.entries.fold(0, (sum, e) => sum + e.qty),
+    );
+  }
+
   /// Case d'une tuile : coche ou décoche tous ses jetons.
   void toggleTile(TokenPairing pairing) {
     final p = state.preview;
@@ -1922,16 +2065,21 @@ class ForgeCubit extends Cubit<ForgeState> {
     };
   }
 
-  PreviewState _withFill(PreviewState p, [ForgeSettings? settings]) =>
-      p.copyWith(
-        warnings: p.warnings.copyWith(
-          sheetFill: _fillFromPreview(p, settings ?? state.settings),
-        ),
-      );
+  /// Conseil de remplissage (FT-017, seulement s'il reste des places) et
+  /// remplissage du pied (FT-134, 0 compris).
+  PreviewState _withFill(PreviewState p, [ForgeSettings? settings]) {
+    final fill = _fillFromPreview(p, settings ?? state.settings);
+    return p.copyWith(
+      fill: fill,
+      warnings: p.warnings.copyWith(
+        sheetFill: fill != null && fill.free > 0 ? fill : null,
+      ),
+    );
+  }
 
-  /// Conseil de remplissage (FT-017) : le plan d'impression des cartes et des
-  /// jetons cochés, avec des chemins d'image factices (seule la présence des
-  /// faces compte) ; `null` si la dernière feuille est pleine.
+  /// Remplissage (FT-017) : le plan d'impression des cartes et des jetons
+  /// cochés, avec des chemins d'image factices (seule la présence des faces
+  /// compte). FT-134 : rendu même quand la dernière feuille est pleine.
   SheetFill? _fillFromPreview(PreviewState p, ForgeSettings settings) {
     final entries = <DeckEntry>[];
     final resolved = <CardKey, ResolvedCard>{};
@@ -1991,7 +2139,7 @@ class ForgeCubit extends Cubit<ForgeState> {
           settings: settings.print,
         )
         .fill;
-    return fill.free > 0 ? fill : null;
+    return fill;
   }
 
   /// Une tuile par carte unique résolue, dans l'ordre de première apparition,

@@ -175,6 +175,102 @@ String rewriteCardLines(
   return out.toString();
 }
 
+/// Une ligne et sa fin, telles qu'écrites.
+typedef _Row = ({String line, String ending});
+
+/// Les lignes de [text] et, pour chacune, l'entrée qu'elle porte dans la
+/// section principale (`null` : en-tête, commentaire, ligne paire FT-023,
+/// section `// Jetons`, ou ligne non reconnue).
+List<(_Row, DeckEntry?)> _mainRows(String text, DeckParser parser) {
+  final rows = <(_Row, DeckEntry?)>[];
+  var inTokens = false;
+  for (final m in decklistLineWithEnding.allMatches(text)) {
+    final line = m.group(1)!;
+    final ending = m.group(2)!;
+    if (line.isEmpty && ending.isEmpty) break;
+    final trimmed = line.trim();
+    if (trimmed.startsWith('//')) {
+      inTokens = DecklistParser.tokenHeader.hasMatch(trimmed);
+    }
+    final entry = inTokens ? null : parser.parseLine(trimmed);
+    rows.add((
+      (line: line, ending: ending),
+      entry != null && entry.back == null ? entry : null,
+    ));
+  }
+  return rows;
+}
+
+/// Recolle [rows] ; une dernière ligne retirée ne laisse pas de fin de
+/// ligne orpheline (`A\nB` sans `B` donne `A`).
+String _join(List<_Row> rows, {required bool droppedLast}) {
+  final out = StringBuffer();
+  for (var i = 0; i < rows.length; i++) {
+    final r = rows[i];
+    out.write(r.line);
+    if (!(droppedLast && i == rows.length - 1)) out.write(r.ending);
+  }
+  return out.toString();
+}
+
+/// FT-134 : « + » / « − » d'une carte dans le panneau. La quantité de la
+/// **dernière** ligne de la section principale dont la clé est dans
+/// [lineKeys] change de [delta] ; seul le nombre change (`x`, nom,
+/// impression écrite ou non, suffixes, espaces et fin de ligne gardés) ; une
+/// ligne sans quantité (1) la reçoit ; à 0, la ligne disparaît. Les autres
+/// lignes, octet pour octet.
+String stepCardLine(
+  String text, {
+  required Set<CardKey> lineKeys,
+  required int delta,
+  DeckParser parser = const DecklistParser(),
+}) {
+  final rows = _mainRows(text, parser);
+  final index = rows.lastIndexWhere(
+    (r) => r.$2 != null && lineKeys.contains(r.$2!.key),
+  );
+  if (index < 0 || delta == 0) return text;
+  final ((:line, :ending), entry) = rows[index];
+  final next = entry!.qty + delta;
+  final kept = [for (final r in rows) r.$1];
+  if (next <= 0) {
+    kept.removeAt(index);
+    return _join(kept, droppedLast: index == rows.length - 1 && ending.isEmpty);
+  }
+  kept[index] = (
+    line: line.replaceFirstMapped(
+      // Sans quantité écrite (1 par défaut), elle est ajoutée.
+      RegExp(r'^(\s*)(\d+|(?=\S))'),
+      (q) => q[2]!.isEmpty ? '${q[1]}$next ' : '${q[1]}$next',
+    ),
+    ending: ending,
+  );
+  return _join(kept, droppedLast: false);
+}
+
+/// FT-134 : « Retirer du deck ». Toutes les lignes de la section principale
+/// dont la clé est dans [lineKeys] disparaissent ; lignes paires (FT-023),
+/// section `// Jetons` et autres lignes, octet pour octet.
+String removeCardLines(
+  String text, {
+  required Set<CardKey> lineKeys,
+  DeckParser parser = const DecklistParser(),
+}) {
+  final rows = _mainRows(text, parser);
+  bool ours((_Row, DeckEntry?) r) =>
+      r.$2 != null && lineKeys.contains(r.$2!.key);
+  if (!rows.any(ours)) return text;
+  final kept = [
+    for (final r in rows)
+      if (!ours(r)) r.$1,
+  ];
+  // La dernière ligne gardée perd sa fin si toutes celles qui la suivaient
+  // sont parties et que le texte ne finissait pas par une fin de ligne.
+  final lastKept = rows.lastIndexWhere((r) => !ours(r));
+  final droppedTail = lastKept < rows.length - 1 && rows.last.$1.ending.isEmpty;
+  return _join(kept, droppedLast: droppedTail);
+}
+
 /// Renomme le suffixe `[perso: from]` en `[perso: to]` sur toutes les lignes
 /// (FT-077) ; `to == null` le retire. Nom comparé sans casse ; le reste,
 /// octet pour octet.

@@ -28,7 +28,13 @@ class ArtFiltersBar extends StatefulWidget {
     required this.onArtist,
     required this.onClear,
     this.compact = false,
+    this.trailing,
   });
+
+  /// FT-134 : au bout de la ligne, après le nombre d'impressions (desktop
+  /// seulement) — « Exemplaires », compteur, « Retirer du deck » ; reçoit la
+  /// largeur de la ligne (fenêtre étroite, Q7).
+  final Widget Function(double rowWidth)? trailing;
 
   static const double height = 44;
 
@@ -197,18 +203,23 @@ class _ArtFiltersBarState extends State<ArtFiltersBar> {
         ),
       );
     }
+    final trailing = widget.trailing;
     return Container(
       key: ForgeKeys.filterBar,
       height: ArtFiltersBar.height,
       padding: const EdgeInsets.symmetric(horizontal: 28),
-      child: Row(
-        spacing: 8,
-        children: [
-          Icon(ForgeIcons.filter, size: 16, color: c.fg2),
-          // Une fenêtre étroite fait défiler les filtres, le nombre reste.
-          Expanded(child: chips),
-          ?countText,
-        ],
+      child: LayoutBuilder(
+        builder: (context, constraints) => Row(
+          spacing: 8,
+          children: [
+            Icon(ForgeIcons.filter, size: 16, color: c.fg2),
+            // Une fenêtre étroite fait défiler les filtres, le nombre reste.
+            Expanded(child: chips),
+            ?countText,
+            // La largeur de la ligne, marges comprises (celle du panneau).
+            if (trailing != null) trailing(constraints.maxWidth + 56),
+          ],
+        ),
       ),
     );
   }

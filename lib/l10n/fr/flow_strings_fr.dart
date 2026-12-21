@@ -537,6 +537,38 @@ mixin FlowStringsFr implements FlowStrings {
   String mobilePreviewFooter(int modified, {int fallbacks = 0}) =>
       f1.mobilePreviewFooter(modified, fallbacks: fallbacks);
   @override
+  String mobilePreviewSheetSubtitle(
+    SheetFill fill, {
+    CardLanguage language = CardLanguage.en,
+    LanguageProgress? progress,
+  }) => f1.mobilePreviewSheetSubtitle(
+    fill,
+    language: language,
+    progress: progress,
+  );
+  @override
+  String mobilePreviewFreeFooter(int free, {int fallbacks = 0}) =>
+      f1.mobilePreviewFreeFooter(free, fallbacks: fallbacks);
+  @override
+  String get copiesStepperLabel => f0.copiesStepperLabel;
+  @override
+  String copiesStepperSemantics(int count) => f0.copiesStepperSemantics(count);
+  @override
+  String get addCopyLabel => f0.addCopyLabel;
+  @override
+  String get removeCopyLabel => f0.removeCopyLabel;
+  @override
+  String get removeFromDeckLabel => f0.removeFromDeckLabel;
+  @override
+  String get removeFromDeckOnlyCard => f0.removeFromDeckOnlyCard;
+  @override
+  String sheetCountLabel(int cards, int sheets) =>
+      f0.sheetCountLabel(cards, sheets);
+  @override
+  String freeSlotsLabel(int free) => f0.freeSlotsLabel(free);
+  @override
+  String previewFooterCount(SheetFill fill) => f0.previewFooterCount(fill);
+  @override
   String mobilePreviewSubtitle(
     int unique,
     int total, {

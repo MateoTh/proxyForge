@@ -715,7 +715,53 @@ mixin FlowStringsEn implements FlowStrings {
     PreviewUndoKind.languageApplied => languageAppliedMessage(undo),
     PreviewUndoKind.appliedToAll =>
       '${undo.code} applied to all ${undo.qty} copies of ${undo.name}',
+    PreviewUndoKind.removed => '${undo.name} removed from the deck',
   };
+
+  // --- FT-134 : copies and removal in the panel ---------------------------
+
+  @override
+  String get copiesStepperLabel => 'Copies';
+  @override
+  String copiesStepperSemantics(int count) => 'Copies: $count';
+  @override
+  String get addCopyLabel => 'Add a copy';
+  @override
+  String get removeCopyLabel => 'Remove a copy';
+  @override
+  String get removeFromDeckLabel => 'Remove from deck';
+  @override
+  String get removeFromDeckOnlyCard => 'It’s the only card in the deck';
+  @override
+  String sheetCountLabel(int cards, int sheets) =>
+      '${_cards(cards)} · ${sheets == 1 ? '1 sheet' : '$sheets sheets'}';
+  @override
+  String freeSlotsLabel(int free) =>
+      free == 1 ? '1 free slot' : '$free free slots';
+  @override
+  String previewFooterCount(SheetFill fill) =>
+      '${sheetCountLabel(fill.cards, fill.sheets)} · ${freeSlotsLabel(fill.free)}';
+  @override
+  String mobilePreviewSheetSubtitle(
+    SheetFill fill, {
+    CardLanguage language = CardLanguage.en,
+    LanguageProgress? progress,
+  }) {
+    final lang = progress != null
+        ? ' · ${cardLanguageLabel(progress.language)} '
+              '${progress.done} / ${progress.total}'
+        : language == CardLanguage.en
+        ? ''
+        : ' · ${language.tag}';
+    return '${sheetCountLabel(fill.cards, fill.sheets)}$lang';
+  }
+
+  @override
+  String mobilePreviewFreeFooter(int free, {int fallbacks = 0}) {
+    final base = freeSlotsLabel(free);
+    return fallbacks == 0 ? base : '$base · ${fallbacksLabel(fallbacks)}';
+  }
+
   @override
   String get unknownFrameTooltip => 'Unrecognized frame: full upscale';
   @override

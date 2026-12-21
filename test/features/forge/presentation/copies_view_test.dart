@@ -203,7 +203,9 @@ void main() {
       expect(find.text('4 × BLB 262 · 3 × DSK 272 · 4 × OTJ 272'), findsOne);
       expect(find.byKey(ForgeKeys.copyModified('OP')), findsOneWidget);
       expect(find.byKey(ForgeKeys.copyTile('OP', 10)), findsOneWidget);
-      expect(find.text('1 carte modifiée'), findsOneWidget);
+      // FT-134 (Q1) : le pied dit le compte des planches, plus « 1 carte
+      // modifiée » ; le point « modifiée » reste.
+      expect(find.text('1 carte modifiée'), findsNothing);
     });
 
     testWidgets('The open copy is lifted 10 px; a tap opens a copy', (
@@ -424,8 +426,10 @@ void main() {
       tester,
     ) async {
       await _pump(tester, _state(_preview([_sol], open: _sol.key)));
+      // FT-134 : « Exemplaires » et son compteur sont dans la ligne des
+      // filtres ; pas de navigation « Exemplaire k sur N ».
       expect(
-        find.textContaining('Exemplaire', findRichText: true),
+        find.textContaining('Exemplaire ', findRichText: true),
         findsNothing,
       );
       expect(find.textContaining('Appliquer aux'), findsNothing);

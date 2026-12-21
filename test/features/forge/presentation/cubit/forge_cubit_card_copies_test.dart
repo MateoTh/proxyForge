@@ -6,6 +6,7 @@ import 'package:proxyforge/features/forge/domain/models/card_face.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/printing.dart';
+import 'package:proxyforge/features/forge/domain/models/related_part.dart';
 import 'package:proxyforge/features/forge/domain/models/resolved_card.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
@@ -176,7 +177,7 @@ void main() {
       build: () => h.build(),
       act: (c) async {
         final named = ResolvedCard(
-          key: const CardKey('name-sol-ring'),
+          key: const CardKey('name-Sol Ring'),
           name: 'Sol Ring',
           faces: [
             CardFace(
@@ -424,7 +425,71 @@ void main() {
       'E4 — Without duplex a two-sided card takes two slots',
       build: () => h.build(),
       act: (c) => opened(c, duplex: Duplex.off),
-      verify: (c) => expect(c.state.preview!.fill?.cards, 7),
+      verify: (c) {
+        final fill = c.state.preview!.fill!;
+        expect(fill.cards, 6, reason: 'des exemplaires, pas des faces');
+        expect(fill.free, fill.perSheet - 7, reason: 'Valki prend deux cases');
+      },
+    );
+  });
+
+  group('FT-134 Q8 — les jetons d’une carte retirée restent', () {
+    const treasurePart = RelatedPart(
+      id: 'p-treasure',
+      name: 'Treasure',
+      typeLine: 'Token Artifact — Treasure',
+      component: 'token',
+    );
+    final maker = ResolvedCard(
+      key: const CardKey('cmm-641'),
+      name: 'Nadier’s Nightblade',
+      faces: [
+        CardFace(side: FaceSide.front, imageUrl: Uri.parse('https://c/n.png')),
+      ],
+      identity: 'ON',
+      thumbnailUrl: Uri.parse('https://c/normal/n.jpg'),
+      parts: const [treasurePart],
+    );
+    final treasure = ResolvedCard(
+      key: const CardKey('tafr-15'),
+      name: 'Treasure',
+      faces: [
+        CardFace(side: FaceSide.front, imageUrl: Uri.parse('https://c/t.png')),
+      ],
+      identity: 'OT',
+      thumbnailUrl: Uri.parse('https://c/normal/t.jpg'),
+      set: 'tafr',
+      number: '15',
+      kind: CardKind.token,
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'Removing the creator keeps the token and writes the // Jetons section',
+      build: () => h.build(),
+      act: (c) async {
+        when(
+          () => h.tokens.resolve(
+            any(),
+            excludeIdentities: any(named: 'excludeIdentities'),
+          ),
+        ).thenAnswer((_) async => [treasure]);
+        await opened(
+          c,
+          text: '4 Lightning Bolt (2X2) 117\n1 Nadier’s Nightblade (CMM) 641',
+          resolved: {bolt.key: bolt, maker.key: maker},
+        );
+        await Future<void>.delayed(Duration.zero);
+        expect(c.state.preview!.tokens, isNotEmpty);
+        c.removeCard('ON');
+      },
+      verify: (c) {
+        final text = c.state.input.text!;
+        expect(text, startsWith('4 Lightning Bolt (2X2) 117\n'));
+        expect(text, isNot(contains('Nadier')));
+        expect(text, contains('// Jetons'));
+        expect(text, contains('Treasure (TAFR) 15'));
+        expect(c.state.preview!.tokens.map((t) => t.card.name), ['Treasure']);
+      },
     );
   });
 

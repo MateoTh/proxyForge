@@ -187,6 +187,14 @@ abstract final class ForgeKeys {
   static const filterArtistClear = Key('forge.filters.artist.clear');
   static const filterClearAll = Key('forge.filters.clearAll');
   static const filterCount = Key('forge.filters.count');
+
+  // FT-134 : « Exemplaires », compteur et « Retirer du deck » du panneau.
+  static const copiesDivider = Key('forge.copies.divider');
+  static const copiesStepper = Key('forge.copies.stepper');
+  static const copiesMinus = Key('forge.copies.minus');
+  static const copiesPlus = Key('forge.copies.plus');
+  static const removeFromDeck = Key('forge.copies.removeFromDeck');
+  static const previewFooterCount = Key('forge.preview.footerCount');
   static const filterList = Key('forge.filters.list');
   static const filterSearch = Key('forge.filters.search');
   static Key filterOption(String value) => Key('forge.filters.option.$value');

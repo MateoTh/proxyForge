@@ -11,9 +11,9 @@ import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 /// « Retirer du deck » retire les lignes d'une carte ; tout le reste octet
 /// pour octet (cinq jeux, séparateurs U+2028 / U+2029 compris).
 void main() {
-  const bolt = {CardKey('name-lightning-bolt')};
-  const bolt2ed = {CardKey('2ed-162')};
-  const boltSta = {CardKey('sta-42')};
+  final bolt = {const CardKey('name-Lightning Bolt')};
+  final bolt2ed = {const CardKey('2ed-162')};
+  final boltSta = {const CardKey('sta-42')};
 
   group('FT-134 AC-1 stepCardLine', () {
     test('Scenario: + change seulement la quantité de la ligne', () {

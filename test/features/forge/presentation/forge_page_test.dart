@@ -1258,7 +1258,8 @@ void main() {
         'ISD 51',
         'Kambal, Profiteering Mayor',
         'OTJ 211',
-        '1 carte modifiée',
+        // FT-134 (Q1) : « 1 carte modifiée » laisse la place au compte des
+        // planches (vérifié par card_copies_panel_test).
         'Retour',
         'Forger',
       ]) {

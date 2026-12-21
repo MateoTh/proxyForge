@@ -192,6 +192,43 @@ abstract interface class FlowStrings {
     GameCopy copy = GameCopy.magic,
   });
   String modifiedLabel(int count);
+
+  // --- FT-134 : exemplaires et retrait dans le panneau -------------------
+
+  /// « Exemplaires » devant le compteur du panneau et de la feuille.
+  String get copiesStepperLabel;
+
+  /// Lecteur d'écran du compteur : « Exemplaires : 4 ».
+  String copiesStepperSemantics(int count);
+
+  /// Lecteur d'écran du « + » et du « − ».
+  String get addCopyLabel;
+  String get removeCopyLabel;
+
+  /// « Retirer du deck », et son infobulle quand c'est la seule carte.
+  String get removeFromDeckLabel;
+  String get removeFromDeckOnlyCard;
+
+  /// « 22 cartes · 3 planches » (Q1).
+  String sheetCountLabel(int cards, int sheets);
+
+  /// « 5 emplacements libres », « 0 emplacement libre » (Q1).
+  String freeSlotsLabel(int free);
+
+  /// Pied desktop : « 22 cartes · 3 planches · 5 emplacements libres ».
+  String previewFooterCount(SheetFill fill);
+
+  /// Sous-titre de l'Aperçu sur téléphone : « 22 cartes · 3 planches »,
+  /// puis la langue (« · FR ») ou l'avancement de sa recherche (FT-079).
+  String mobilePreviewSheetSubtitle(
+    SheetFill fill, {
+    CardLanguage language = CardLanguage.en,
+    LanguageProgress? progress,
+  });
+
+  /// Pied de l'Aperçu sur téléphone : « 5 emplacements libres », puis les
+  /// cartes restées en anglais (FT-079).
+  String mobilePreviewFreeFooter(int free, {int fallbacks = 0});
   String get noBackLabel;
   String get notFoundNote;
   String get notInLanguageChip;
