@@ -260,11 +260,13 @@ void main() {
       );
     });
 
-    testWidgets('AC-6 - sans traits de coupe, traits aux cartes grisés', (
+    // R3 (AC-15, E2) : les traits aux cartes ne dépendent plus des traits de
+    // coupe ; le grisé de R1 est levé.
+    testWidgets('AC-6 / AC-15 - sans traits de coupe, rien n’est grisé', (
       tester,
     ) async {
       await _pump(tester, _print((p) => p.copyWith(cutMarks: CutMarks.none)));
-      expect(_greyed(tester, 'Traits aux cartes'), isTrue);
+      expect(_greyed(tester, 'Traits aux cartes'), isFalse);
       expect(_greyed(tester, 'Fond perdu'), isFalse);
       expect(_greyed(tester, 'Traits de coupe'), isFalse);
     });
