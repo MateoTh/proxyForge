@@ -7,7 +7,6 @@ import '../../features/forge/domain/models/print_settings.dart';
 import '../../features/forge/domain/print_planner.dart';
 import '../../features/forge/presentation/game_copy.dart';
 import 'formats_fr.dart';
-import '../../features/forge/presentation/formats.dart' show formatBytes;
 import '../../features/forge/presentation/web/web_formats.dart';
 
 const String webTryExampleShortLabel = 'Essayer un exemple';
