@@ -1,7 +1,7 @@
 ---
 id: FT-133
 title: "Decklist : les séparateurs Unicode U+2028 / U+2029 sont des fins de ligne"
-status: approved
+status: done
 priority: medium
 assigned_to: "Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-001 (lecture de la decklist), FT-005 / FT-022 (réécriture)"
 created: 2026-12-21
 updated: 2026-12-21
 started: 2026-12-21
-completed:
+completed: 2026-12-21
 sdd_pipeline: proxyforge-sdd
-phase: P6
+phase: P7
 ---
 
 # FT-133 : Séparateurs de ligne Unicode dans la decklist
@@ -163,7 +163,7 @@ _(vide)_
 
 ## Validation finale / preuves
 
-**En attente du GO de Matéo** (2026-12-21). Preuves collées :
+**GO de Matéo le 2026-12-21** (« GO, clore »), donné sur le banc avant / après ; l'essai du collage dans l'app lancée n'a pas été fait. Preuves collées :
 
 - `flutter analyze` : 0 erreur, 0 avertissement (224 infos, toutes
   antérieures : dépréciations).
