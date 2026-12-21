@@ -1,6 +1,8 @@
 // FT-132 R3 (AC-13, AC-15) : la ligne « Détail » des traits aux cartes et
 // son bloc (maquette refs/reglages-refonte RB1, RB2, RB16), grand et petit
 // écran. R4 (AC-16) : « Cartes à deux côtés » (RB5, RB14, RB15).
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -157,6 +159,57 @@ void main() {
       verify(() => cubit.setCardMarkWidth(0.05));
       await _tap(tester, ForgeKeys.cardMarkWidthPlus);
       verify(() => cubit.setCardMarkWidth(0.15));
+    });
+
+    testWidgets('folded again after another group or a reopening (Q2.5)', (
+      tester,
+    ) async {
+      final states = StreamController<ForgeState>();
+      addTearDown(states.close);
+      tester.view.physicalSize = const Size(960, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final cubit = _MockCubit();
+      whenListen(cubit, states.stream, initialState: _idle);
+      when(() => cubit.loadRenderSample()).thenAnswer((_) async {});
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: forgeTheme(Brightness.dark),
+          themeAnimationDuration: Duration.zero,
+          home: BlocProvider<ForgeCubit>.value(
+            value: cubit,
+            child: const ForgePage(thumbnailImage: fakeThumbnail, isWeb: false),
+          ),
+        ),
+      );
+      await tester.pump();
+      const legend = 'Détail des traits aux cartes';
+
+      await _tap(tester, ForgeKeys.cardMarkDetail);
+      expect(find.text(legend), findsOneWidget);
+      await tester.tap(
+        find.byKey(ForgeKeys.settingsGroup(SettingsGroup.duplex)),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(ForgeKeys.settingsGroup(SettingsGroup.print)),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(legend), findsNothing, reason: 'autre groupe');
+
+      await _tap(tester, ForgeKeys.cardMarkDetail);
+      expect(find.text(legend), findsOneWidget);
+      states.add(_idle.copyWith(settingsOpen: false));
+      await tester.pumpAndSettle();
+      states.add(_idle);
+      await tester.pumpAndSettle();
+      expect(find.byKey(ForgeKeys.cardMarkDetail), findsOneWidget);
+      expect(find.text(legend), findsNothing, reason: 'Réglages rouverts');
+
+      // La légende du bloc le replie.
+      await _tap(tester, ForgeKeys.cardMarkDetail);
+      await _tap(tester, ForgeKeys.cardMarkDetail);
+      expect(find.text(legend), findsNothing);
     });
 
     testWidgets('the steppers stop at their bounds', (tester) async {

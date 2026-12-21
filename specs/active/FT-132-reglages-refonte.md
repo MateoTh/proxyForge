@@ -12,7 +12,7 @@ updated: 2026-12-21
 started: 2026-12-21
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P6
 ---
 
 # FT-132 : Refonte des Réglages
@@ -451,15 +451,15 @@ initiale (règle existante du codec).
 
 ### R0 — Modèle
 
-- [ ] AC-1 : `PrintSettings` porte `cardMarkPlacement` (`outside`, `inside`,
+- [x] AC-1 : `PrintSettings` porte `cardMarkPlacement` (`outside`, `inside`,
   `both` ; défaut `outside`), `cardMarkLength` (1 → 6 mm, pas 0,5 ; défaut
   2,5), `cardMarkWidth` (0,05 → 0,5 mm, pas 0,05 ; défaut 0,1),
   `cardMarkColor` (`black`, `gray`, `white` ; défaut `black`) et `twoSided`
   (`front`, `back`, `both` ; défaut `both`) ; les setters bornent et
   arrondissent au pas.
-- [ ] AC-2 : le codec écrit ces cinq valeurs sous `print` et les relit à
+- [x] AC-2 : le codec écrit ces cinq valeurs sous `print` et les relit à
   l'identique ; version 1 inchangée.
-- [ ] AC-3 : un fichier d'avant FT-132 (sans `cardMarkLength`) est relu sans
+- [x] AC-3 : un fichier d'avant FT-132 (sans `cardMarkLength`) est relu sans
   perte : défauts pour les clés absentes ; `cardMarks` relu à `none` si
   `cutMarks` vaut `none` (E2) ; longueur relue à 1,5 mm si `cardMarks` vaut
   `rounded` (Q2.1), 2,5 sinon. Valeur inconnue → défaut ; nombre hors bornes
@@ -467,34 +467,34 @@ initiale (règle existante du codec).
 
 ### R1 — Desktop et web large
 
-- [ ] AC-4 : les Réglages s'ouvrent en tiroir de 720 px : en-tête, liste des
+- [x] AC-4 : les Réglages s'ouvrent en tiroir de 720 px : en-tête, liste des
   groupes (232 px) à gauche, détail d'**Impression** à droite ; cliquer une
   ligne affiche son groupe et l'inverse dans la liste (RB1, RB1c, RB11).
-- [ ] AC-5 : chaque groupe a le contenu et l'ordre du contrat (table
+- [x] AC-5 : chaque groupe a le contenu et l'ordre du contrat (table
   « Groupes, contenu et résumés ») ; chaque réglage d'avant FT-132 y est, en
   un seul endroit ; les onglets Deck, Rendu, Installation et Ce navigateur
   n'existent plus.
-- [ ] AC-6 : en Silhouette, Fond perdu, Traits de coupe et Traits aux cartes
+- [x] AC-6 : en Silhouette, Fond perdu, Traits de coupe et Traits aux cartes
   sont grisés et inertes, avec la note de grisé (RB7, E1) ; jusqu'à R3, Traits
   aux cartes reste grisé quand les traits de coupe sont sur « Aucun »
-  (FT-059).
-- [ ] AC-7 : ouvrir **Couleur** charge la carte d'exemple (paire Avant /
+  (FT-059). *Depuis R3, ce second point est remplacé par AC-15 (E2).*
+- [x] AC-7 : ouvrir **Couleur** charge la carte d'exemple (paire Avant /
   Après) ; la paire, les curseurs du personnalisé et la planche couleur y
   sont (RB4, E3).
-- [ ] AC-8 : web large : groupe « Cartes » sans upscale, « Ce navigateur »
+- [x] AC-8 : web large : groupe « Cartes » sans upscale, « Ce navigateur »
   à la place de « Fichiers et moteur », planche de calibrage dans
   « Recto-verso et dos » (RB11, RB15, E4, E5).
-- [ ] AC-9 : le résumé de chaque ligne suit la valeur en direct (contrat).
+- [x] AC-9 : le résumé de chaque ligne suit la valeur en direct (contrat).
 
 ### R2 — Téléphone et web étroit
 
-- [ ] AC-10 : premier niveau : Papier, Disposition de coupe, légendes de
+- [x] AC-10 : premier niveau : Papier, Disposition de coupe, légendes de
   famille, lignes de groupe de 56 px avec résumé et chevron, puis la ligne
   « Upscale indisponible… » sur téléphone (RB8, RB10).
-- [ ] AC-11 : une ligne ouvre le détail en second écran titré du nom du
+- [x] AC-11 : une ligne ouvre le détail en second écran titré du nom du
   groupe ; le retour de la barre ramène au premier niveau ; au premier
   niveau, il quitte les Réglages comme aujourd'hui (RB9, RB14).
-- [ ] AC-12 : dans le détail, libellé au-dessus du contrôle pleine largeur ;
+- [x] AC-12 : dans le détail, libellé au-dessus du contrôle pleine largeur ;
   téléphone : Couleur à trois préréglages (E6), « Fichiers » (dossier,
   images des cartes, vider), « À propos » (version, licences) ; web étroit :
   « Ce navigateur » ; Papier et Disposition aussi dans le détail Impression,
@@ -502,31 +502,31 @@ initiale (règle existante du codec).
 
 ### R3 — Détail des traits aux cartes (après la fusion de FT-131)
 
-- [ ] AC-13 : ligne « Détail » et son résumé sous « Traits aux cartes »,
+- [x] AC-13 : ligne « Détail » et son résumé sous « Traits aux cartes »,
   repliée à chaque ouverture ; dépliée (bloc « Détail des traits aux
   cartes »), elle montre Placement, Longueur, Épaisseur, Couleur (RB2) ;
   grisée avec « Aucun » (RB16) et en Silhouette ; sur grand et petit écran.
-- [ ] AC-14 : le PDF trace les traits aux cartes (droits et arrondis) avec
+- [x] AC-14 : le PDF trace les traits aux cartes (droits et arrondis) avec
   ces quatre valeurs ; aux défauts, le tracé est celui d'avant FT-132, sauf
   l'épaisseur (0,1 mm au lieu de 0,09 mm, Q2.2).
-- [ ] AC-15 : les traits aux cartes ne dépendent plus des traits de coupe
+- [x] AC-15 : les traits aux cartes ne dépendent plus des traits de coupe
   (E2) : grisés seulement en Silhouette, tracés même sans traits de coupe.
 
 ### R4 — Cartes à deux côtés (après la fusion de FT-131)
 
-- [ ] AC-16 : « Cartes à deux côtés » (Avant, Arrière, Les deux) en fin de
+- [x] AC-16 : « Cartes à deux côtés » (Avant, Arrière, Les deux) en fin de
   « Recto-verso et dos », avec sa note, jamais grisé (RB5, RB14, RB15).
-- [ ] AC-17 : le plan des planches applique la table de Q3, avec et sans
+- [x] AC-17 : le plan des planches applique la table de Q3, avec et sans
   recto-verso, aux cartes à deux faces de la source et aux designs perso à
   verso ; les paires de jetons de `// Jetons` ne changent pas.
 
 ### Transverses
 
-- [ ] AC-18 : tout texte nouveau existe en français et en anglais
+- [x] AC-18 : tout texte nouveau existe en français et en anglais
   (`AppStrings`) ; les tests de copy de FT-130 passent.
-- [ ] AC-19 : à chaque lot, captures de l'app à côté de l'écran de maquette,
+- [x] AC-19 : à chaque lot, captures de l'app à côté de l'écran de maquette,
   sombre et clair, desktop, téléphone et web, montrées à Matéo.
-- [ ] AC-20 : `flutter analyze` sans erreur ni avertissement ; suite verte
+- [x] AC-20 : `flutter analyze` sans erreur ni avertissement ; suite verte
   (hors échecs connus aussi rouges sur `main`).
 
 ## Cible de convergence
@@ -719,17 +719,57 @@ FT-131), sur le modèle de la table de Q3 et des valeurs de Q2.
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
-- [ ] Design canonique figé (`refs/reglages-refonte/`)
-- [ ] QA exécutée
+- [x] `dart format .` : `Formatted 783 files (0 changed)`.
+- [x] `flutter analyze` : 0 erreur, 0 avertissement ; `227 issues found`,
+  toutes des infos antérieures et hors FT-132 (223 `deprecated_member_use`
+  sur l'import de `material.dart`, 4 `prefer_initializing_formals` dans les
+  passerelles Lorcana).
+- [x] `flutter test` : `+3463 -1`. Le seul rouge, `process_upscale_runner_test
+  AC-7 - Kill` (délai de 30 s dépassé), est instable et sans lien : fichier
+  et code non touchés par FT-132 (`git diff main...HEAD` vide), et rouge
+  aussi sur `main` 9e5a787 dans un worktree propre (1 vert puis 2 rouges sur
+  trois lancements), déjà relevé en QA de FT-131 et FT-133.
+- [x] Design canonique figé (`refs/reglages-refonte/`) ; écrans comparés dans
+  `refs/reglages-refonte/apres/index.html` (46 images, sombre et clair,
+  desktop, téléphone, web large et étroit).
+- [x] QA exécutée (2026-12-21).
+
+### QA du 2026-12-21
+
+- **Regard de Matéo (AC-19)** : captures R1 à R4 à côté de la maquette,
+  réponse « Looks right, run QA ».
+- **Matrice** : les huit fichiers de test et les fichiers de production cités
+  existent ; un test par critère au moins.
+- **Preuves ajoutées en QA** : repli du détail après un autre groupe et après
+  réouverture des Réglages (AC-13) ; design perso à verso dans la table de Q3
+  (AC-17) ; scènes FR / EN du détail déplié, desktop, téléphone 390 et 360,
+  web étroit 390 et 360 (AC-18).
+- **Vrais PDF (AC-14, AC-15, AC-17)** : `tool/qa/ft132_pdf_traits_test.dart`
+  tire huit PDF par le planificateur et l'écrivain de l'app
+  (`refs/reglages-refonte/pdf/`), `tool/qa/ft132_pdf_traits.sh` les rend en
+  images (Quick Look). Vu au zoom : défaut, filet noir contre le bord côté
+  chute et liseré blanc au-delà (l'axe du fond perdu en miroir FT-131 marque
+  le bord) ; « Les deux » gris 0,3 mm centré sur le bord, sans liseré ;
+  « Dedans » blanc 0,5 mm sur la carte, liseré noir au-delà, 6 mm de long ;
+  arrondis : arc et amorces ; sans traits de coupe, plus de traits de marge
+  mais les traits aux cartes restent ; « Les deux » 3 emplacements, « Avant »
+  et « Arrière » 2, avec la face choisie.
+- **Relecture d'un vrai fichier (AC-2, AC-3)** :
+  `tool/qa/ft132_relecture_reglages_test.dart` sur le `settings.json` de
+  l'app installée de Matéo, écrit avant FT-132 (lecture seule, fichier non
+  modifié) : toutes les valeurs retrouvées (A3, 1 mm, bord long, Recto,
+  Silhouette, Droits, Éclatant, x2, illustration 60 %, français), clés
+  nouvelles aux défauts, réécrit puis relu à l'identique, version 1.
+- **Design-freeze** : aucun écran hors maquette ; dérivés listés en Q7 ;
+  écarts tranchés en Q6 (l'app prime).
+- **Non fait** : essai de l'app réelle par Matéo (macOS, téléphone, web) et
+  impression papier d'une planche.
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-12-21 | GO | Aucun (AC-7 Kill instable, rouge aussi sur `main`) | code ad24eb0, tests et outils de QA du commit `[QA]` qui suit |
 
 ## Réalisation
 

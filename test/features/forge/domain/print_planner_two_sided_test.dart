@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:proxyforge/features/forge/domain/design_binding.dart';
 import 'package:proxyforge/features/forge/domain/models/card_face.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
+import 'package:proxyforge/features/forge/domain/models/design.dart';
 import 'package:proxyforge/features/forge/domain/models/print_plan.dart';
 import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/related_part.dart';
@@ -76,6 +78,44 @@ void main() {
       final plan = run(a4Simplex.copyWith(twoSided: TwoSidedPrint.back));
       expect(paths(plan.pages.single), [dfcBack, single]);
     });
+  });
+
+  test('un design perso à verso suit la même table (Q3.1)', () {
+    final dfc = card('dfc-1', 'Dfc', dfc: true);
+    final perso = designCard(
+      dfc,
+      Design(
+        id: 'd1',
+        name: 'Mon design',
+        identity: 'dfc',
+        cardName: 'Dfc',
+        createdAt: DateTime(2026, 12, 21),
+        frontPath: '/designs/d1.png',
+        backPath: '/designs/d1-back.png',
+        size: const ImageSize(745, 1040),
+      ),
+    );
+    final resolved = {perso.key: perso};
+    final entries = [
+      DeckEntry(qty: 1, name: 'Dfc', setCode: 'perso', number: 'd1'),
+    ];
+    List<String?> run(TwoSidedPrint value) => paths(
+      planner
+          .plan(
+            entries: entries,
+            resolved: resolved,
+            images: images(resolved.values),
+            settings: a4Simplex.copyWith(twoSided: value),
+          )
+          .pages
+          .single,
+    );
+    expect(run(TwoSidedPrint.both), [
+      '/c/perso-d1.png',
+      '/c/perso-d1-back.png',
+    ]);
+    expect(run(TwoSidedPrint.front), ['/c/perso-d1.png']);
+    expect(run(TwoSidedPrint.back), ['/c/perso-d1-back.png']);
   });
 
   test('les paires de jetons de « // Jetons » ne changent pas (Q3.1)', () {

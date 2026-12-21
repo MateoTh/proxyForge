@@ -382,6 +382,16 @@ Future<void> Function(WidgetTester) _row(Key key) => (tester) async {
   await _settle(tester);
 };
 
+/// FT-132 R3 : déplie le détail des traits aux cartes et le fait voir.
+Future<void> _cardMarkDetail(WidgetTester tester) async {
+  await tester.ensureVisible(find.byKey(ForgeKeys.cardMarkDetail));
+  await tester.pump();
+  await tester.tap(find.byKey(ForgeKeys.cardMarkDetail));
+  await _settle(tester);
+  await tester.ensureVisible(find.byKey(ForgeKeys.cardMarkWidthPlus));
+  await _settle(tester);
+}
+
 Future<void> _bottom(WidgetTester tester) async {
   await tester.drag(find.byType(Scrollable).first, const Offset(0, -3000));
   await _settle(tester);
@@ -405,6 +415,13 @@ List<Scene> l3Scenes() => [
       state: state,
       page: _desktopPage,
     ),
+  Scene(
+    'desktop settings print card mark detail',
+    size: _desktop,
+    state: settingsGuillotine,
+    page: _desktopPage,
+    after: _cardMarkDetail,
+  ),
   for (final (name, state) in [
     ('long edge', settingsGuillotine),
     ('silhouette', settingsSilhouette),
@@ -523,6 +540,17 @@ List<Scene> l3Scenes() => [
           phonePadding: name == 'phone',
           after: _row(ForgeKeys.settingsGroup(group)),
         ),
+      Scene(
+        '$name ${size.width.toInt()} settings detail card mark detail',
+        size: size,
+        state: settingsPhone,
+        page: page,
+        phonePadding: name == 'phone',
+        after: (tester) async {
+          await _row(ForgeKeys.settingsGroup(SettingsGroup.print))(tester);
+          await _cardMarkDetail(tester);
+        },
+      ),
       for (final (label, state, group) in [
         ('silhouette', settingsSilhouette, SettingsGroup.print),
         ('custom back', settingsCustomBack, SettingsGroup.duplex),
