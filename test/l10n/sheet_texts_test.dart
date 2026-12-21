@@ -212,4 +212,22 @@ void main() {
       );
     }
   });
+
+  group('FT-130 (pivot Q1) — the cubit asks for the proxy sheet in the '
+      'language shown', () {
+    for (final (language, strings, texts) in [
+      ('French', const AppStringsFr(), const SheetTextsFr()),
+      ('English', const AppStringsEn(), const SheetTextsEn()),
+    ]) {
+      test(language, () async {
+        final h = ForgeHarness();
+        final cubit = h.build()..strings = strings;
+        addTearDown(cubit.close);
+        await cubit.start();
+        cubit.pasteText('1 Sol Ring (C21) 263');
+        await cubit.forge();
+        expect(h.pipeline.requests.single.sheetTexts, same(texts));
+      });
+    }
+  });
 }
