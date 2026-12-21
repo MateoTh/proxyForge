@@ -1024,6 +1024,7 @@ sans erreur ; navigateur laissé en français, champ vidé.
 | 2026-12-21 | Essai réel macOS | **macOS : bon d'après Matéo** (« ça parait bien ») : app release de la branche (9570f0d, moteur embarqué) lancée avec le système en anglais | essais web et iPhone (AC-18) ; Windows après un push autorisé ; relecture des termes | 9570f0d |
 | 2026-12-21 | Essai réel web | **web : bon d'après Matéo** (« ça parait bon ») : build web release de la branche servi en local, app passée en anglais | essai iPhone (AC-18) ; Windows après un push autorisé ; relecture des termes | 0c0ed77 |
 | 2026-12-21 | Essai réel iPhone | **iPhone (simulateur) : bon d'après Matéo** (« ça parait bon ») : build debug de la branche sur iPhone 17 Pro, passée en anglais dans les Réglages. AC-18 : macOS, web et iPhone faits ; reste Windows après un push autorisé | Windows (AC-18) ; relecture des termes ; fusion, push et mise en ligne sur le mot de Matéo | 4383d6c |
+| 2026-12-21 | Fusion | **Fusionné dans main** (8c23ef3, commit de fusion, sur le mot de Matéo « Fusionne dans main ») ; arbre identique à `ft/langue-affichage` 0eca085, preuves de QA valables telles quelles ; **non poussé** (main 31 commits devant origin/main) | Windows après un push autorisé ; push, tag et mise en ligne sur le mot de Matéo ; clôture (P7) sur sa décision | 8c23ef3 |
 
 ## Hors scope
 
