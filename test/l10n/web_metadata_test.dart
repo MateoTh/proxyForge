@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -13,6 +14,18 @@ void main() {
         '<meta name="description" content="Printable proxies from a '
         'decklist — Magic, Pokémon, Lorcana, Yu-Gi-Oh!, Riftbound">',
       ),
+    );
+  });
+
+  test('FT-130 the web app manifest description is in English, like the '
+      'page description', () {
+    final manifest = jsonDecode(
+      File('web/manifest.json').readAsStringSync(),
+    ) as Map<String, Object?>;
+    expect(
+      manifest['description'],
+      'Printable proxies from a decklist — Magic, Pokémon, Lorcana, '
+      'Yu-Gi-Oh!, Riftbound',
     );
   });
 }
