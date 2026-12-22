@@ -1214,6 +1214,42 @@ void main() {
       });
     });
 
+    // Seconde relecture de L3 : chaque art garde le dos qu'on lui a choisi.
+    for (final all in const [true, false]) {
+      test(
+        'Two tokens keep their backs (${all ? 'Aux N' : 'Appliquer'})',
+        () async {
+          when(() => h.printings.printings('OT', multilingual: false))
+              .thenAnswer(
+                (_) async => [
+                  printing('tafr', '15', 'Treasure'),
+                  printing('tznr', '9', 'Treasure'),
+                ],
+              );
+          final c = await opened(
+            text:
+                '1 Sol Ring (C21) 263\n\n// Jetons\n'
+                '1 Treasure (TAFR) 15 [mpc: tre1 Dom] // Soldier (TMKC) 3\n'
+                '1 Treasure (TAFR) 15 [mpc: tre2 Eve] // Soldier (TMKC) 3\n',
+          );
+          await c.openCopy('OT', 0);
+          if (all) {
+            c.applyVariantToAll(variant(c, 'tznr'));
+          } else {
+            c.selectVariant(variant(c, 'tznr'));
+            c.applyToAllCopies();
+          }
+          expect(
+            text(c),
+            endsWith(
+              '1 Treasure (TZNR) 9 [mpc: tre1 Dom] // Soldier (TMKC) 3\n'
+              '1 Treasure (TZNR) 9 [mpc: tre2 Eve] // Soldier (TMKC) 3\n',
+            ),
+          );
+        },
+      );
+    }
+
     test('A token left out no longer counts', () async {
       final c = await opened(
         text:
