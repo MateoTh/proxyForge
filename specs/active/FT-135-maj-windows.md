@@ -663,6 +663,20 @@ version de l'installeur change) : le parcours du bouton dans l'app
 interactive ordinaire, donc **SmartScreen non prouvé** (reste AC-12, sur
 un PC).
 
+## Fusion (2026-12-22)
+
+Sur le mot de Matéo (« Fusionne dans main »), sans attendre AC-12 :
+`main` (06a989a) intégrée d'abord dans `ft/maj-windows` (e698d6b, conflits
+des textes des Réglages réglés en gardant les deux ajouts ; analyse 0
+erreur, 0 avertissement ; suite 3653 verts), puis fusion dans `main`
+(70b5401, même arbre). **Non poussé.** Spec gardée dans `specs/active` :
+AC-12 (essai à la main sur un PC Windows : SmartScreen, parcours réel du
+bouton) reste à faire ; la clôture est une décision de Matéo.
+
+À savoir pour la mise en ligne : la première version qui contient FT-135
+s'installe encore à la main (bandeau FT-115 des versions ≤ 0.1.9) ; la
+première mise à jour en un clic sera celle d'après.
+
 ## Hors scope
 
 macOS (le `.dmg` n'a aucune recherche de mise à jour), web, mobile,
