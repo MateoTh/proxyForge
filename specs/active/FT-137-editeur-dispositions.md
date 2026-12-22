@@ -1,7 +1,7 @@
 ---
 id: FT-137
 title: "Éditeur de dispositions d'impression : dispositions perso (grille réglable, emplacements vides) et fichier de coupe .studio3"
-status: draft
+status: approved
 priority: high
 assigned_to: "Matéo"
 assigned_agent: "claude"
@@ -17,10 +17,10 @@ phase: P2
 
 # FT-137 : Éditeur de dispositions d'impression
 
-> **Brouillon (P2), en attente de Matéo.** Les huit décisions du 2026-12-22
-> sont figées (§ Décisions de Matéo). Les questions **Q1 à Q13** et les
-> **défauts D1 à D9** sont à trancher ou à contester avant le gel ; chaque
-> question porte une recommandation. Rien n'est codé.
+> **Spec figée le 2026-12-22, validée par Matéo** (« Je valide tout ») : les
+> recommandations (**R**, et l'option (a) là où il y en a deux) de **Q1 à
+> Q13**, les défauts **D1 à D9** et la copy hors maquette **H1 à H5** sont
+> retenus tels qu'écrits ci-dessous. Les huit décisions M1–M8 l'étaient déjà.
 >
 > **Une seule spec, découpée en lots** (Q1). Sur `main`, `specs/active/`
 > contient encore EN-008, FT-130, FT-131 et FT-132, que ce chantier ne
