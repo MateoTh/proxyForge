@@ -733,6 +733,7 @@ Lot L1 (2026-12-22). Tests rouges 7e5d027 (deux corrigés sans affaiblir,
 | 2026-12-22 | **L2 : en attente du GO de Matéo** (captures à côté des écrans ED, puis l'app en vrai sur macOS et web) | aucun côté code ; app pas lancée en vrai par l'agent ; L3 non commencé | cb37b1e |
 | 2026-12-22 | **L2 : GO de Matéo** (« GO, lance L3 », après l'essai de l'app macOS construite à 89039f7) | — | 89039f7 |
 | 2026-12-22 | **L3 : en attente de Matéo** (ouverture des trois fichiers dans Silhouette Studio, vue Conception et onglet Envoyer) | AC-27 non prouvée ; découpe réelle hors AC | 94b7d43 |
+| 2026-12-22 | **L3 : validé par Matéo** (« je valide », après la reconstruction de l'app macOS à 6f07d28) | aucune capture de Silhouette Studio transmise : AC-27 reste non cochée jusqu'aux captures (vue Conception, onglet Envoyer) ; découpe réelle hors AC | 6f07d28 |
 
 Preuves L3 (2026-12-22, HEAD 94b7d43) :
 
