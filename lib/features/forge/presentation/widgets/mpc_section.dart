@@ -60,7 +60,7 @@ const double _filtersHeight = 40;
 
 /// FT-138 : la section dépliée, en sliver de la bande — en-tête et filtres
 /// qui suivent le défilement, vignettes construites à la demande.
-class MpcSectionSliver extends StatelessWidget {
+class MpcSectionSliver extends StatefulWidget {
   const MpcSectionSliver({
     super.key,
     required this.preview,
@@ -80,6 +80,42 @@ class MpcSectionSliver extends StatelessWidget {
   /// « Aux 4 » ; `null` : un seul exemplaire.
   final String? applyAllLabel;
 
+  @override
+  State<MpcSectionSliver> createState() => _MpcSectionSliverState();
+}
+
+class _MpcSectionSliverState extends State<MpcSectionSliver> {
+  PreviewState get preview => widget.preview;
+  MpcActions get actions => widget.actions;
+  CategoryFold get fold => widget.fold;
+
+  @override
+  void initState() {
+    super.initState();
+    // Ouverte d'un clic (et non déjà ouverte) : après une longue liste
+    // d'impressions, elle s'ouvrirait hors de l'écran.
+    if (fold.moving && !fold.folded) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _reveal());
+    }
+  }
+
+  /// Le moins de défilement qui montre l'en-tête en entier.
+  void _reveal() {
+    if (!mounted) return;
+    final position = Scrollable.of(context).position;
+    final target = StickyHeaderSliver.revealOffset(
+      context,
+      from: position.pixels,
+    ).clamp(position.minScrollExtent, position.maxScrollExtent);
+    if (target == position.pixels) return;
+    if (ForgeMotion.reducedOf(context)) return position.jumpTo(target);
+    position.animateTo(
+      target,
+      duration: ForgeMotion.categoryWidth,
+      curve: ForgeMotion.curve,
+    );
+  }
+
   /// La face [side] de [card] porte-t-elle déjà [image] ?
   static bool _wears(PreviewCard card, FaceSide side, MpcImage image) =>
       (side == FaceSide.back ? card.mpcBack : card.mpc)?.id == image.id;
@@ -90,7 +126,7 @@ class MpcSectionSliver extends StatelessWidget {
     final header = MpcHeader(preview: preview, actions: actions, fold: fold);
     final top = categoryTitleHeight + (header.hasControls ? _filtersHeight : 0);
     return StickyHeaderSliver(
-      inset: inset,
+      inset: widget.inset,
       header: header,
       body: SliverOpacity(
         opacity: fold.tilesOpacity,
@@ -154,13 +190,13 @@ class MpcSectionSliver extends StatelessWidget {
               : MpcTile(
                   key: ForgeKeys.mpcTile(page[i].id),
                   image: page[i],
-                  thumbnailImage: thumbnailImage,
+                  thumbnailImage: widget.thumbnailImage,
                   selected: _wears(card, section.face, page[i]),
                   onTap: () => actions.onApply(page[i]),
                   applyAllLabel:
                       groups.every((g) => _wears(g, section.face, page[i]))
                       ? null
-                      : applyAllLabel,
+                      : widget.applyAllLabel,
                   onApplyAll: () => actions.onApplyAll(page[i]),
                   onRetry: () =>
                       actions.onRetryThumbnail(page[i].art.thumbnailUrl),
@@ -615,121 +651,140 @@ class _MpcTileState extends State<MpcTile> {
     final image = widget.image;
     final card = CardKey('mpc-${image.id}');
     final applyAll = widget.applyAllLabel;
-    return Tooltip(
-      message: image.name,
-      decoration: BoxDecoration(color: c.tip),
-      textStyle: ForgeText.ui(ForgeSize.caption, color: c.tipFg),
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-      child: MouseRegion(
-        cursor: _failed ? SystemMouseCursors.basic : SystemMouseCursors.click,
-        onEnter: (_) => setState(() => _hover = true),
-        onExit: (_) => setState(() => _hover = false),
-        child: Listener(
-          onPointerDown: (e) => _press(e, true),
-          onPointerUp: (e) => _press(e, false),
-          onPointerCancel: (e) => _press(e, false),
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: _failed ? null : widget.onTap,
-            child: SizedBox(
-              width: size.width,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 4,
-                children: [
-                  TileHover(
-                    hover: _hover && !_failed,
-                    pressed: _pressed && !_failed,
-                    radius: BorderRadius.circular(ForgeRadius.card),
-                    liftKey: ForgeKeys.tileLift(card),
-                    shadowKey: ForgeKeys.tileShadow(card),
-                    pressKey: ForgeKeys.tilePress(card),
-                    child: Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        if (widget.selected)
-                          Positioned(
-                            left: -4,
-                            top: -4,
-                            right: -4,
-                            bottom: -4,
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                border: Border.all(color: c.fg1, width: 2),
-                                borderRadius: BorderRadius.circular(
-                                  ForgeRadius.card,
-                                ),
+    return MouseRegion(
+      cursor: _failed ? SystemMouseCursors.basic : SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hover = true),
+      onExit: (_) => setState(() => _hover = false),
+      child: Listener(
+        onPointerDown: (e) => _press(e, true),
+        onPointerUp: (e) => _press(e, false),
+        onPointerCancel: (e) => _press(e, false),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: _failed ? null : widget.onTap,
+          child: SizedBox(
+            width: size.width,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 4,
+              children: [
+                TileHover(
+                  hover: _hover && !_failed,
+                  pressed: _pressed && !_failed,
+                  radius: BorderRadius.circular(ForgeRadius.card),
+                  liftKey: ForgeKeys.tileLift(card),
+                  shadowKey: ForgeKeys.tileShadow(card),
+                  pressKey: ForgeKeys.tilePress(card),
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      if (widget.selected)
+                        Positioned(
+                          left: -4,
+                          top: -4,
+                          right: -4,
+                          bottom: -4,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              border: Border.all(color: c.fg1, width: 2),
+                              borderRadius: BorderRadius.circular(
+                                ForgeRadius.card,
                               ),
                             ),
                           ),
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(ForgeRadius.card),
-                          child: SizedBox(
-                            width: size.width,
-                            height: size.height,
-                            child: Stack(
-                              fit: StackFit.expand,
-                              children: [
-                                ColoredBox(color: c.sf2),
-                                if (_failed)
-                                  _missing()
-                                else
-                                  Image(
-                                    key: ValueKey(_attempt),
-                                    image: _provider,
-                                    fit: BoxFit.cover,
-                                    frameBuilder:
-                                        (context, child, frame, wasSync) =>
-                                            frame == null && !wasSync
-                                            ? const SkeletonBox(
-                                                radius: ForgeRadius.none,
-                                              )
-                                            : child,
-                                    errorBuilder: _onError,
-                                  ),
-                                if (applyAll != null && _hover && !_failed)
-                                  Positioned(
-                                    left: 6,
-                                    bottom: 6,
-                                    child: FadeInOnMount(
-                                      duration: ForgeMotion.pick(
-                                        ForgeMotion.hover,
-                                        reduced: ForgeMotion.reducedOf(context),
-                                      ),
-                                      child: ApplyAllButton(
-                                        key: ForgeKeys.applyAllOn(card),
-                                        label: applyAll,
-                                        onPressed: widget.onApplyAll,
-                                      ),
+                        ),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(ForgeRadius.card),
+                        child: SizedBox(
+                          width: size.width,
+                          height: size.height,
+                          child: Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              ColoredBox(color: c.sf2),
+                              if (_failed)
+                                _missing()
+                              else
+                                Image(
+                                  key: ValueKey(_attempt),
+                                  image: _provider,
+                                  fit: BoxFit.cover,
+                                  frameBuilder:
+                                      (context, child, frame, wasSync) =>
+                                          frame == null && !wasSync
+                                          ? const SkeletonBox(
+                                              radius: ForgeRadius.none,
+                                            )
+                                          : child,
+                                  errorBuilder: _onError,
+                                ),
+                              if (applyAll != null && _hover && !_failed)
+                                Positioned(
+                                  left: 6,
+                                  bottom: 6,
+                                  child: FadeInOnMount(
+                                    duration: ForgeMotion.pick(
+                                      ForgeMotion.hover,
+                                      reduced: ForgeMotion.reducedOf(context),
+                                    ),
+                                    child: ApplyAllButton(
+                                      key: ForgeKeys.applyAllOn(card),
+                                      label: applyAll,
+                                      onPressed: widget.onApplyAll,
                                     ),
                                   ),
-                              ],
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                // Le nom libre, sous l'image : il ne couvre pas « Aux N ».
+                Tooltip(
+                  message: image.name,
+                  decoration: BoxDecoration(color: c.tip),
+                  textStyle: ForgeText.ui(ForgeSize.caption, color: c.tipFg),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 9,
+                    vertical: 5,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 4,
+                      children: [
+                        SizedBox(
+                          width: size.width,
+                          child: Text(
+                            image.creator,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: ForgeText.ui(
+                              ForgeSize.caption,
+                              color: c.fg1,
                             ),
+                          ),
+                        ),
+                        Text(
+                          strings.mpcDpi(image.dpi),
+                          maxLines: 1,
+                          style: ForgeText.mono(
+                            ForgeSize.caption,
+                            color: c.fg3,
                           ),
                         ),
                       ],
                     ),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.only(top: 2),
-                    child: Text(
-                      image.creator,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: ForgeText.ui(ForgeSize.caption, color: c.fg1),
-                    ),
-                  ),
-                  Text(
-                    strings.mpcDpi(image.dpi),
-                    maxLines: 1,
-                    style: ForgeText.mono(ForgeSize.caption, color: c.fg3),
-                  ),
-                  if (widget.selected)
-                    const SelectedLabel()
-                  else if (image.isCustomArt)
-                    ForgeChip(strings.mpcAlteredChip),
-                ],
-              ),
+                ),
+                if (widget.selected)
+                  const SelectedLabel()
+                else if (image.isCustomArt)
+                  ForgeChip(strings.mpcAlteredChip),
+              ],
             ),
           ),
         ),

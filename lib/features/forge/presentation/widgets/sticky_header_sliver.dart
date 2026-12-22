@@ -23,6 +23,20 @@ class StickyHeaderSliver
   final Widget body;
   final double inset;
 
+  /// Le défilement, au plus près de [from], qui montre l'en-tête de la
+  /// section de [context] en entier.
+  static double revealOffset(BuildContext context, {required double from}) {
+    final sliver = context.findRenderObject()! as _RenderStickyHeader;
+    final c = sliver.constraints;
+    final start = c.precedingScrollExtent - sliver._inset;
+    final end =
+        start +
+        sliver._header.size.width +
+        2 * sliver._inset -
+        c.viewportMainAxisExtent;
+    return from < end ? end : from;
+  }
+
   @override
   Iterable<_Slot> get slots => _Slot.values;
 

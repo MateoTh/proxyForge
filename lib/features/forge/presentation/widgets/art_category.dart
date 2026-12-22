@@ -199,13 +199,16 @@ class CollapsedCategory extends StatelessWidget {
                       children: [
                         RotatedBox(
                           quarterTurns: 3,
-                          child: Text(
-                            subtitle,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: ForgeText.ui(
-                              ForgeSize.caption,
-                              color: c.fg2,
+                          // Une petite fenêtre la réduit, sans la couper.
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              subtitle,
+                              maxLines: 1,
+                              style: ForgeText.ui(
+                                ForgeSize.caption,
+                                color: c.fg2,
+                              ),
                             ),
                           ),
                         ),
