@@ -60,7 +60,11 @@ void main() {
     throw StateError('$w');
   }
 
-  Future<void> type(WidgetTester tester, LayoutField field, String value) async {
+  Future<void> type(
+    WidgetTester tester,
+    LayoutField field,
+    String value,
+  ) async {
     await tester.enterText(find.byKey(LayoutKeys.field(field)), value);
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pump();
@@ -281,11 +285,21 @@ void main() {
     tester,
   ) async {
     await pump(tester, copy(CutLayout.guillotine));
-    await tapKey(tester, LayoutKeys.slot(1));
-    await tapKey(tester, LayoutKeys.cancel);
     await tapKey(tester, LayoutKeys.editorDuplicate);
     await tapKey(tester, LayoutKeys.editorDelete);
-    expect(events, ['close', 'duplicate', 'delete']);
+    expect(events, ['duplicate', 'delete']);
+    events.clear();
+    await tapKey(tester, LayoutKeys.slot(1));
+    await tapKey(tester, LayoutKeys.cancel);
+    expect(events, ['close']);
+    // Dupliquer avec des modifications : d'abord les abandonner (H3).
+    events.clear();
+    await tester.tap(find.byKey(LayoutKeys.editorDuplicate));
+    await tester.pumpAndSettle();
+    expect(find.text('Abandonner les modifications ?'), findsOneWidget);
+    await tester.tap(find.text('Abandonner'));
+    await tester.pumpAndSettle();
+    expect(events, ['duplicate']);
     expect(saved, isEmpty);
   });
 

@@ -12,6 +12,7 @@ import '../theme/forge_icons.dart';
 import '../theme/forge_shadow.dart';
 import '../theme/forge_text.dart';
 import 'card_tile.dart';
+import 'layouts/layout_list.dart';
 import 'settings_groups.dart';
 
 /// Tiroir Réglages du grand écran, desktop et web large (FT-132,
@@ -51,6 +52,8 @@ class SettingsPanel extends StatefulWidget {
     this.onCardMarkWidth,
     this.onCardMarkColor,
     this.onTwoSided,
+    this.onLayout,
+    this.layoutEdit,
     this.thumbnailImage,
     this.isWeb = false,
   });
@@ -103,6 +106,10 @@ class SettingsPanel extends StatefulWidget {
   /// FT-132 R4 : cartes à deux côtés.
   final ValueChanged<TwoSidedPrint>? onTwoSided;
 
+  /// FT-137 : choisir une perso, et les gestes d'édition de la liste.
+  final ValueChanged<String>? onLayout;
+  final LayoutEditActions? layoutEdit;
+
   /// Vignettes Avant / Après et dos perso ; `null` : réseau.
   final ThumbnailImage? thumbnailImage;
 
@@ -146,6 +153,8 @@ class _SettingsPanelState extends State<SettingsPanel> {
     onCardMarkWidth: widget.onCardMarkWidth,
     onCardMarkColor: widget.onCardMarkColor,
     onTwoSided: widget.onTwoSided,
+    onLayout: widget.onLayout,
+    layoutEdit: widget.layoutEdit,
   );
 
   void _open(SettingsGroup group) {

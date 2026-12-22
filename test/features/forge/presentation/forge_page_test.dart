@@ -34,6 +34,7 @@ import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
 import 'package:proxyforge/app/app_info.dart';
 import 'package:proxyforge/features/forge/presentation/formats.dart';
 import 'package:proxyforge/features/forge/presentation/forge_keys.dart';
+import 'package:proxyforge/features/forge/presentation/widgets/layouts/layout_keys.dart';
 import 'package:proxyforge/features/forge/presentation/forge_page.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_colors.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_theme.dart';
@@ -669,7 +670,8 @@ void main() {
       'Papier',
       'A3 · 297 × 420 mm',
       'Fond perdu',
-      'Disposition de coupe',
+      // FT-137 (Q10) : la liste « Disposition », un résumé par ligne.
+      'Disposition',
       'Massicot',
       'Presse',
       'Silhouette',
@@ -677,7 +679,7 @@ void main() {
       '1',
       '2',
       '3 mm',
-      'A3 paysage · 2 × (3 × 3) → 18 cartes par feuille',
+      'A3 paysage · 2 × (3 × 3) · 18 cartes',
       'Traits de coupe',
       'Recto',
       'Traits aux cartes',
@@ -773,6 +775,13 @@ void main() {
       return cubit;
     }
 
+    // FT-137 (Q10) : la ligne de grille est remplacée par le résumé de
+    // chaque ligne de la liste « Disposition ».
+    Finder summaryOf(CutLayout kind, String text) => find.descendant(
+      of: find.byKey(LayoutKeys.fixed(kind)),
+      matching: find.text(text),
+    );
+
     double opacityOf(WidgetTester tester, String text) => tester
         .widget<Opacity>(
           find
@@ -791,7 +800,10 @@ void main() {
       await tester.pump();
       expect(cubit.state.settings.print.bleed, Bleed.mm3);
       expect(
-        find.text('A3 portrait · 2 × (4 × 2) → 16 cartes par feuille'),
+        summaryOf(
+          CutLayout.guillotine,
+          'A3 portrait · 2 × (4 × 2) · 16 cartes',
+        ),
         findsOneWidget,
       );
 
@@ -801,7 +813,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(cubit.state.settings.print.paper, PaperSize.a4);
       expect(
-        find.text('A4 paysage · 4 × 2 → 8 cartes par feuille'),
+        summaryOf(CutLayout.guillotine, 'A4 paysage · 4 × 2 · 8 cartes'),
         findsOneWidget,
       );
     });
@@ -812,15 +824,16 @@ void main() {
       final h = ForgeHarness();
       final cubit = await openSettings(tester, h);
 
+      // FT-137 (Q10) : l'infobulle du segmenté reste en note du bloc.
       expect(
-        find.byTooltip('Grille serrée. Pour couper au massicot.'),
+        find.text('Grille serrée. Pour couper au massicot.'),
         findsOneWidget,
       );
-      await tester.tap(find.byKey(ForgeKeys.segment(CutLayout.press)));
+      await tester.tap(find.byKey(LayoutKeys.fixed(CutLayout.press)));
       await tester.pump();
       expect(cubit.state.settings.print.cutLayout, CutLayout.press);
       expect(
-        find.text('A3 portrait · 2 × (4 × 2) → 16 cartes par feuille'),
+        summaryOf(CutLayout.press, 'A3 portrait · 2 × (4 × 2) · 16 cartes'),
         findsOneWidget,
       );
     });
@@ -835,9 +848,13 @@ void main() {
           .any((e) => (e.widget as IgnorePointer).ignoring);
 
       Future<void> tapSegment(WidgetTester tester, Object value) async {
-        await tester.ensureVisible(find.byKey(ForgeKeys.segment(value)));
+        // FT-137 (Q10) : la disposition se choisit dans la liste.
+        final key = value is CutLayout
+            ? LayoutKeys.fixed(value)
+            : ForgeKeys.segment(value);
+        await tester.ensureVisible(find.byKey(key));
         await tester.pump();
-        await tester.tap(find.byKey(ForgeKeys.segment(value)));
+        await tester.tap(find.byKey(key));
         await tester.pump();
       }
 
@@ -847,19 +864,23 @@ void main() {
         final h = ForgeHarness();
         final cubit = await openSettings(tester, h);
 
+        expect(find.text(silhouetteTemplatesNote), findsNothing);
+        await tapSegment(tester, CutLayout.silhouette);
+        expect(cubit.state.settings.print.cutLayout, CutLayout.silhouette);
+        expect(cubit.state.settings.print.paper, PaperSize.a3);
+        // FT-137 (Q10) : l'infobulle du segmenté reste en note du bloc.
         expect(
-          find.byTooltip(
+          find.text(
             'Repères Silhouette, 4 × 2 par A4 ou Letter. La machine découpe '
             'avec le gabarit SCM.',
           ),
           findsOneWidget,
         );
-        expect(find.text(silhouetteTemplatesNote), findsNothing);
-        await tapSegment(tester, CutLayout.silhouette);
-        expect(cubit.state.settings.print.cutLayout, CutLayout.silhouette);
-        expect(cubit.state.settings.print.paper, PaperSize.a3);
         expect(
-          find.text('A3 portrait · 2 × (4 × 2) → 16 cartes par feuille'),
+          summaryOf(
+            CutLayout.silhouette,
+            'A3 portrait · 2 × (4 × 2) · 16 cartes',
+          ),
           findsOneWidget,
         );
         for (final value in <Object>[

@@ -23,9 +23,9 @@ void main() {
     id: 'l1',
     name: 'Massicot US',
   );
-  final print = const PrintSettings(
-    paper: PaperSize.a4,
-  ).saveLayout(coin).saveLayout(letter);
+  final print = const PrintSettings(paper: PaperSize.a4)
+      .saveLayout(coin)
+      .saveLayout(letter);
 
   late List<(LayoutSource, String)> created;
   late int cancelled;

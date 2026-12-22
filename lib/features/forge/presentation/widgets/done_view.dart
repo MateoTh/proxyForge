@@ -529,6 +529,7 @@ class DoneSheet extends StatelessWidget {
                         paper: c.paper,
                         ink: c.ink,
                         line: c.pln,
+                        emptyLabel: AppStrings.of(context).emptySlot,
                       ),
                     ),
                   ),

@@ -28,9 +28,9 @@ void main() {
     id: 'b2',
     name: 'Silhouette serrée',
   );
-  final a4 = const PrintSettings(
-    paper: PaperSize.a4,
-  ).saveLayout(coin).saveLayout(serree);
+  final a4 = const PrintSettings(paper: PaperSize.a4)
+      .saveLayout(coin)
+      .saveLayout(serree);
 
   final events = <String>[];
 
@@ -130,14 +130,16 @@ void main() {
     await pump(tester, a4.withLayout('a1'));
     final c = ForgeColors.dark;
     Color? fill(Key key) =>
-        (tester.widget<Container>(
-                  find
-                      .descendant(
-                        of: find.byKey(key),
-                        matching: find.byType(Container),
-                      )
-                      .first,
-                ).decoration
+        (tester
+                    .widget<Container>(
+                      find
+                          .descendant(
+                            of: find.byKey(key),
+                            matching: find.byType(Container),
+                          )
+                          .first,
+                    )
+                    .decoration
                 as BoxDecoration?)
             ?.color;
     expect(fill(LayoutKeys.custom('a1')), c.fg1);
@@ -170,10 +172,7 @@ void main() {
     await tester.pump();
     final dup = find.byKey(LayoutKeys.duplicate(CutLayout.press.name));
     expect(dup, findsOneWidget);
-    expect(
-      find.byKey(LayoutKeys.edit(CutLayout.press.name)),
-      findsNothing,
-    );
+    expect(find.byKey(LayoutKeys.edit(CutLayout.press.name)), findsNothing);
     expect(
       find.byWidgetPredicate(
         (w) => w is Tooltip && w.message == 'Dupliquer pour modifier',
@@ -207,9 +206,7 @@ void main() {
     final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
     await gesture.addPointer(location: Offset.zero);
     addTearDown(gesture.removePointer);
-    await gesture.moveTo(
-      tester.getCenter(find.byKey(LayoutKeys.custom('a1'))),
-    );
+    await gesture.moveTo(tester.getCenter(find.byKey(LayoutKeys.custom('a1'))));
     await tester.pump();
     expect(find.byKey(LayoutKeys.edit('a1')), findsNothing);
     expect(find.byKey(LayoutKeys.delete('a1')), findsNothing);
@@ -230,11 +227,7 @@ void main() {
     await pump(
       tester,
       const PrintSettings(paper: PaperSize.a4).saveLayout(wide),
-      format: const CardFormat(
-        widthMm: 70,
-        heightMm: 95,
-        cornerRadiusMm: 3,
-      ),
+      format: const CardFormat(widthMm: 70, heightMm: 95, cornerRadiusMm: 3),
     );
     expect(
       rowText(tester, LayoutKeys.custom('w')),

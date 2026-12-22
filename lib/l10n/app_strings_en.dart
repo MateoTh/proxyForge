@@ -11,6 +11,7 @@ import 'en/deck_transfer_strings_en.dart';
 import 'en/flow_strings_en.dart';
 import 'en/settings_strings_en.dart';
 import 'en/token_print_strings_en.dart';
+import 'en/layout_strings_en.dart';
 
 /// The app in English (FT-130). Glossary: specs/active/FT-130 § Glossaire.
 class AppStringsEn
@@ -18,7 +19,8 @@ class AppStringsEn
         FlowStringsEn,
         DeckTransferStringsEn,
         SettingsStringsEn,
-        TokenPrintStringsEn
+        TokenPrintStringsEn,
+        LayoutStringsEn
     implements AppStrings {
   const AppStringsEn();
 

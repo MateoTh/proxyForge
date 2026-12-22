@@ -8,6 +8,7 @@ import '../../domain/language_binding.dart';
 import '../../domain/models/card_details.dart';
 import '../../domain/models/card_face.dart';
 import '../../domain/models/card_language.dart';
+import '../../domain/models/custom_layout.dart';
 import '../../domain/models/design.dart';
 import '../../domain/models/pdf_document.dart';
 import '../../domain/models/print_plan.dart';
@@ -1802,6 +1803,18 @@ class CalibrationFailed extends CalibrationStatus {
   List<Object?> get props => [reason];
 }
 
+/// FT-137 (ED6c) : perso supprimée, gardée le temps du toast « Annuler »,
+/// avec sa place dans la liste.
+class LayoutUndo extends Equatable {
+  const LayoutUndo({required this.layout, required this.index});
+
+  final CustomLayout layout;
+  final int index;
+
+  @override
+  List<Object?> get props => [layout, index];
+}
+
 class ForgeState extends Equatable {
   const ForgeState({
     required this.settings,
@@ -1826,7 +1839,16 @@ class ForgeState extends Equatable {
     this.deckExport,
     this.deckTransfer = false,
     this.collapsed = const {},
+    this.layoutEditor,
+    this.layoutUndo,
   });
+
+  /// FT-137 : identifiant de la perso ouverte dans l'éditeur plein écran
+  /// (desktop, web large) ; `null` : éditeur fermé.
+  final String? layoutEditor;
+
+  /// FT-137 : perso supprimée, en attente du toast « Annuler ».
+  final LayoutUndo? layoutUndo;
 
   /// FT-123 : catégories repliées du panneau ; retenues jusqu'à la
   /// fermeture de l'app, jamais enregistrées.
@@ -1916,8 +1938,16 @@ class ForgeState extends Equatable {
     Object? importNotice = _unset,
     Object? deckExport = _unset,
     Set<ArtCategory>? collapsed,
+    Object? layoutEditor = _unset,
+    Object? layoutUndo = _unset,
   }) {
     return ForgeState(
+      layoutEditor: layoutEditor == _unset
+          ? this.layoutEditor
+          : layoutEditor as String?,
+      layoutUndo: layoutUndo == _unset
+          ? this.layoutUndo
+          : layoutUndo as LayoutUndo?,
       collapsed: collapsed ?? this.collapsed,
       deckImport: deckImport == _unset
           ? this.deckImport
@@ -1977,5 +2007,7 @@ class ForgeState extends Equatable {
     deckExport,
     deckTransfer,
     collapsed,
+    layoutEditor,
+    layoutUndo,
   ];
 }

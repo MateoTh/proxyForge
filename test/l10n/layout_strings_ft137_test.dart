@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:proxyforge/features/forge/domain/models/layout_check.dart';
+import 'package:proxyforge/features/forge/domain/models/print_plan.dart';
 import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/l10n/app_strings_en.dart';
 import 'package:proxyforge/l10n/app_strings_fr.dart';
@@ -137,7 +138,10 @@ void main() {
       '« Massicot sans le coin » est la disposition en cours. Après la '
       'suppression, l’impression revient à Massicot.',
     );
-    expect(fr.layoutDeleted('Silhouette serrée'), '« Silhouette serrée » supprimée');
+    expect(
+      fr.layoutDeleted('Silhouette serrée'),
+      '« Silhouette serrée » supprimée',
+    );
     expect(en.layoutDeleted('Tight'), '“Tight” deleted');
     expect(fr.discardTitle, 'Abandonner les modifications ?');
     expect(

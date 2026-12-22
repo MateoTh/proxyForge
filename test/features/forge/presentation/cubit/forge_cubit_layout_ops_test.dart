@@ -2,6 +2,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:proxyforge/features/forge/domain/models/custom_layout.dart';
 import 'package:proxyforge/features/forge/domain/models/layout_source.dart';
+import 'package:proxyforge/features/forge/domain/models/print_plan.dart';
 import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
@@ -31,9 +32,9 @@ void main() {
   );
 
   ForgeState seeded({String? active = 'a1', PaperSize paper = PaperSize.a4}) {
-    var print = PrintSettings(
-      paper: PaperSize.a4,
-    ).saveLayout(coin).saveLayout(serree);
+    var print = PrintSettings(paper: PaperSize.a4)
+        .saveLayout(coin)
+        .saveLayout(serree);
     if (active != null) print = print.withLayout(active);
     if (paper != PaperSize.a4) print = print.withPaper(paper);
     final s = h.build().state;
@@ -129,10 +130,7 @@ void main() {
       act: (c) => c
         ..duplicateLayout(const FixedLayoutSource(CutLayout.guillotine))
         ..duplicateLayout(const FixedLayoutSource(CutLayout.guillotine)),
-      verify: (c) => expect(
-        printOf(c).layouts.last.name,
-        'Massicot — copie 2',
-      ),
+      verify: (c) => expect(printOf(c).layouts.last.name, 'Massicot — copie 2'),
     );
 
     blocTest<ForgeCubit, ForgeState>(
@@ -246,7 +244,17 @@ void main() {
         expect(c.state.layoutUndo?.layout, serree);
         expect(c.state.layoutUndo?.index, 1);
         expect(printOf(c).layouts, [coin]);
-        c.dismissLayoutUndo();
+      },
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
+      'une autre : toast fermé sans « Annuler », la suppression reste',
+      build: () => h.build(),
+      seed: seeded,
+      act: (c) => c
+        ..deleteLayout('b2')
+        ..dismissLayoutUndo(),
+      verify: (c) {
         expect(c.state.layoutUndo, isNull);
         expect(printOf(c).layouts, [coin]);
       },

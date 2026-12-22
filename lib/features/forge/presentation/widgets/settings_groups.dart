@@ -24,6 +24,7 @@ import 'forge_checkbox.dart';
 import 'forge_segmented.dart';
 import 'forge_slider.dart';
 import 'game_scope.dart';
+import 'layouts/layout_list.dart';
 import 'skeleton.dart';
 
 /// FT-132 : les groupes des Réglages (organisation B, maquette
@@ -88,7 +89,16 @@ class SettingsActions {
     this.onCardMarkWidth,
     this.onCardMarkColor,
     this.onTwoSided,
+    this.onLayout,
+    this.layoutEdit,
   });
+
+  /// FT-137 : choisir une perso ; `null` : rien ne se choisit.
+  final ValueChanged<String>? onLayout;
+
+  /// FT-137 : créer, modifier, dupliquer, supprimer (desktop, web large) ;
+  /// `null` (téléphone, web étroit, M8) : la liste sert au choix seul.
+  final LayoutEditActions? layoutEdit;
 
   final ValueChanged<PaperSize> onPaper;
   final ValueChanged<Bleed> onBleed;
@@ -154,7 +164,7 @@ String settingsGroupSummary(
   final print = state.settings.print;
   switch (group) {
     case SettingsGroup.print:
-      return s.printSummary(print, s.cutLayoutLabel(print.cutLayout));
+      return s.printSummary(print, activeLayoutName(s, print));
     case SettingsGroup.duplex:
       return s.duplexSummary(print);
     case SettingsGroup.cards:
@@ -340,27 +350,25 @@ class SettingsGroupBody extends StatelessWidget {
 
   List<Widget> _print(BuildContext context) {
     final s = AppStrings.of(context);
-    final c = ForgeColors.of(context);
     final print = state.settings.print;
     // FT-081, E1 : en Silhouette, la machine découpe aux cotes SCM — fond
     // perdu et traits ne s'appliquent pas ; leurs valeurs restent.
     final silhouette = print.cutLayout == CutLayout.silhouette;
+    // FT-137 (Q2) : une copie de Silhouette garde le fond perdu de
+    // l'Impression sur son pourtour ; seuls les traits restent grisés.
+    final fixedSilhouette = silhouette && print.activeLayout == null;
     // FT-132 (E2) : les traits aux cartes ne dépendent plus des traits de
     // coupe ; leur détail se grise avec « Aucun » (RB16) et en Silhouette.
     final noCardMarks = silhouette || print.cardMarks == CardMarks.none;
     return [
       ...settingsPaperAndLayout(context, state, actions, narrow: narrow),
-      Text(
-        s.gridSlug(print, format: CardFormatScope.of(context)),
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-        style: ForgeText.mono(ForgeSize.caption, color: c.fg3),
-      ),
+      // FT-137 (Q10, E3) : la ligne de grille en mono est retirée, le
+      // résumé de chaque ligne la remplace.
       SettingsAttached(
-        legend: s.dependsOnLayout(s.cutLayoutLabel(print.cutLayout)),
+        legend: s.dependsOnLayout(activeLayoutName(s, print)),
         children: [
           _greyed(
-            silhouette,
+            fixedSilhouette,
             _line(
               context,
               s.bleedRowLabel,
@@ -413,7 +421,7 @@ class SettingsGroupBody extends StatelessWidget {
               CardMarkDetail(print: print, actions: actions, narrow: narrow),
             ),
           _Note(s.cutLayoutTooltip(print.cutLayout)),
-          if (silhouette) ...[
+          if (fixedSilhouette) ...[
             _Note(s.silhouetteGreyNote),
             _Note(s.silhouetteNote(print.paper)),
             _Note(s.silhouetteTemplatesNote),
@@ -1146,6 +1154,7 @@ class SettingsStepper extends StatelessWidget {
     required this.onPlus,
     this.minusKey,
     this.plusKey,
+    this.valueKey,
   });
 
   final String value;
@@ -1153,6 +1162,9 @@ class SettingsStepper extends StatelessWidget {
   final VoidCallback? onPlus;
   final Key? minusKey;
   final Key? plusKey;
+
+  /// FT-137 : clé de la valeur (colonnes, lignes de l'éditeur).
+  final Key? valueKey;
 
   static const double cell = 30;
 
@@ -1189,6 +1201,7 @@ class SettingsStepper extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 8),
               child: Text(
                 value,
+                key: valueKey,
                 style: ForgeText.mono(ForgeSize.caption, color: c.fg1),
               ),
             ),
@@ -1230,23 +1243,37 @@ List<Widget> settingsPaperAndLayout(
         width: narrow ? null : 220,
       ),
     ),
-    // Libellé au-dessus, segmenté pleine largeur à segments égaux, aussi sur
-    // grand écran (RB1). Q1 : « Perso » masquée.
+    // FT-137 (Q10) : la liste de choix d'ED1 remplace le segmenté de
+    // FT-132 ; libellé au-dessus, aussi sur grand écran.
     SettingsLine(
-      label: s.cutLayoutRowLabel,
+      label: s.layoutRowLabel,
       narrow: true,
-      control: ForgeSegmented<CutLayout>(
-        values: CutLayout.values,
-        selected: print.cutLayout,
-        label: s.cutLayoutLabel,
-        tooltip: s.cutLayoutTooltip,
-        onChanged: actions.onCutLayout,
-        expand: true,
-        equal: true,
+      control: LayoutList(
+        print: print,
+        format: CardFormatScope.of(context),
+        gameName: GameScope.copyOf(context).name,
+        rowHeight: actions.layoutEdit == null ? 48 : 40,
+        onFixed: actions.onCutLayout,
+        onCustom: actions.onLayout ?? (_) {},
+        edit: actions.layoutEdit,
       ),
     ),
+    // ED9 : sans édition, la note dit où créer une disposition.
+    if (actions.layoutEdit == null)
+      Text(
+        s.layoutMobileNote,
+        style: ForgeText.ui(
+          ForgeSize.caption,
+          color: ForgeColors.of(context).fg3,
+        ),
+      ),
   ];
 }
+
+/// FT-137 : nom de la disposition qui s'applique — la perso choisie, sinon
+/// la fixe.
+String activeLayoutName(AppStrings s, PrintSettings print) =>
+    print.activeLayout?.name ?? s.cutLayoutLabel(print.cutLayout);
 
 /// Ligne de réglage : grand écran, libellé 14 `fg3` à gauche et contrôle à
 /// droite (32 de haut) ; [narrow], libellé au-dessus et contrôle pleine

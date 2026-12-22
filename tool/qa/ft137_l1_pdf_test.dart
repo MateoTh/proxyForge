@@ -31,7 +31,11 @@ void main() {
       if (f.path.endsWith('.jpg')) f.path,
   ]..sort();
 
-  (List<DeckEntry>, Map<CardKey, ResolvedCard>, Map<(CardKey, FaceSide), String>)
+  (
+    List<DeckEntry>,
+    Map<CardKey, ResolvedCard>,
+    Map<(CardKey, FaceSide), String>,
+  )
   deck(int n) {
     final entries = <DeckEntry>[];
     final resolved = <CardKey, ResolvedCard>{};

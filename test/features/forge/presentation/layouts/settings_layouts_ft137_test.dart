@@ -51,9 +51,9 @@ void main() {
   );
 
   ForgeState state({String? active = 'a1'}) {
-    var print = const PrintSettings(
-      paper: PaperSize.a4,
-    ).saveLayout(coin).saveLayout(serree);
+    var print = const PrintSettings(paper: PaperSize.a4)
+        .saveLayout(coin)
+        .saveLayout(serree);
     if (active != null) print = print.withLayout(active);
     return ForgeState(
       settings: ForgeSettings(
@@ -123,9 +123,8 @@ void main() {
     await tester.tap(find.byKey(LayoutKeys.edit('a1')));
     verify(() => cubit.openLayoutEditor('a1')).called(1);
     await tester.tap(find.byKey(LayoutKeys.duplicate('a1')));
-    verify(
-      () => cubit.duplicateLayout(const CustomLayoutSource('a1')),
-    ).called(1);
+    verify(() => cubit.duplicateLayout(const CustomLayoutSource('a1')))
+        .called(1);
   });
 
   testWidgets('AC-13 : « Nouvelle disposition… » puis « Créer et modifier »', (
@@ -174,9 +173,7 @@ void main() {
     tester,
   ) async {
     final cubit = await pump(tester, state(active: null));
-    final gesture = await tester.createGesture(
-      kind: PointerDeviceKind.mouse,
-    );
+    final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
     await gesture.addPointer(location: Offset.zero);
     addTearDown(gesture.removePointer);
     await gesture.moveTo(tester.getCenter(find.byKey(LayoutKeys.custom('b2'))));
@@ -188,11 +185,12 @@ void main() {
 
     final toast = await pump(
       tester,
-      state(
-        active: null,
-      ).copyWith(layoutUndo: LayoutUndo(layout: serree, index: 1)),
+      state(active: null)
+          .copyWith(layoutUndo: LayoutUndo(layout: serree, index: 1)),
     );
     expect(find.text('« Silhouette serrée » supprimée'), findsOneWidget);
+    // Le toast monte en 200 ms (FT-128, MA8).
+    await tester.pump(const Duration(milliseconds: 400));
     await tester.tap(find.byKey(LayoutKeys.undoDelete));
     verify(toast.undoLayoutDelete).called(1);
   });

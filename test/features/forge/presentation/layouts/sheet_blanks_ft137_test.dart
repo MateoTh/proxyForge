@@ -17,9 +17,9 @@ void main() {
     id: 'a1',
     name: 'Massicot sans le coin',
   ).toggleBlank((2, 2));
-  final print = const PrintSettings(
-    paper: PaperSize.a4,
-  ).saveLayout(coin).withLayout('a1');
+  final print = const PrintSettings(paper: PaperSize.a4)
+      .saveLayout(coin)
+      .withLayout('a1');
   final grid = PrintPlanner.gridFor(print);
 
   test('SheetDrawing : 8 cellules, un vide n° 9 sur la carte (2, 2)', () {

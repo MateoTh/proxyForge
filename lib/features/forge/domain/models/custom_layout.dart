@@ -189,13 +189,19 @@ class CustomLayout extends Equatable {
 
   CustomLayout filled() => _copy(blanks: const {});
 
-  /// Même disposition sous un autre identifiant et un autre nom.
-  CustomLayout duplicate({required String id, required String name}) =>
-      _copy(id: id, name: name);
+  /// Même disposition sous un autre identifiant et un autre nom ; [paper]
+  /// la refait pour un autre papier (supposition 10 : dupliquer une perso
+  /// grisée la copie pour le papier en cours).
+  CustomLayout duplicate({
+    required String id,
+    required String name,
+    PaperSize? paper,
+  }) => _copy(id: id, name: name, paper: paper);
 
   CustomLayout _copy({
     String? id,
     String? name,
+    PaperSize? paper,
     PageOrientation? orientation,
     int? columns,
     int? rows,
@@ -218,7 +224,7 @@ class CustomLayout extends Equatable {
       id: id ?? this.id,
       name: name ?? this.name,
       kind: kind,
-      paper: paper,
+      paper: paper ?? this.paper,
       orientation: orientation ?? this.orientation,
       columns: c,
       rows: r,

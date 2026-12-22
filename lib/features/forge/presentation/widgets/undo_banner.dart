@@ -20,7 +20,8 @@ import '../theme/forge_text.dart';
 class UndoBanner extends StatefulWidget {
   const UndoBanner({
     super.key,
-    required this.undo,
+    this.undo,
+    this.message,
     required this.onUndo,
     required this.onDismiss,
     required this.undoKey,
@@ -33,7 +34,10 @@ class UndoBanner extends StatefulWidget {
   final VoidCallback? onSecondary;
   final Key? secondaryKey;
 
-  final PreviewUndo undo;
+  final PreviewUndo? undo;
+
+  /// FT-137 (ED6c) : message tout fait, à la place de celui de [undo].
+  final String? message;
   final VoidCallback onUndo;
   final VoidCallback onDismiss;
   final Key undoKey;
@@ -60,7 +64,7 @@ class _UndoBannerState extends State<UndoBanner>
   @override
   void didUpdateWidget(UndoBanner old) {
     super.didUpdateWidget(old);
-    if (old.undo != widget.undo) _arm();
+    if (old.undo != widget.undo || old.message != widget.message) _arm();
   }
 
   void _arm() {
@@ -93,7 +97,8 @@ class _UndoBannerState extends State<UndoBanner>
         children: [
           Flexible(
             child: Text(
-              AppStrings.of(context).undoMessage(widget.undo),
+              widget.message ??
+                  AppStrings.of(context).undoMessage(widget.undo!),
               overflow: TextOverflow.ellipsis,
               style: ForgeText.ui(13, color: c.tipFg),
             ),

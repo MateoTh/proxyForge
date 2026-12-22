@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import '../../../../l10n/app_strings.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../domain/models/print_plan.dart';
@@ -10,6 +12,7 @@ import '../forge_keys.dart';
 import '../theme/forge_colors.dart';
 import '../theme/forge_text.dart';
 import 'card_format_scope.dart';
+import 'layouts/layout_sheet.dart' show paintHatch;
 
 /// Barre CMJN de la planche (`refs/maquette`, page 1, F) : douze carrés.
 /// FT-091, liste B : des encres d'imprimeur, un support physique — les mêmes
@@ -70,6 +73,7 @@ class SheetDrawing {
     required this.targets,
     required this.registration,
     required this.cmyk,
+    this.blanks = const [],
   });
 
   /// Longueur d'un trait de coupe et distance à la grille.
@@ -90,8 +94,13 @@ class SheetDrawing {
   final double pageHeight;
   final int columns;
 
-  /// Tuiles (carte + fond perdu), rangée par rangée.
+  /// Tuiles (carte + fond perdu) des emplacements utilisables, rangée par
+  /// rangée.
   final List<RectMm> cells;
+
+  /// FT-137 (ED8) : emplacements laissés vides d'une perso — la carte et son
+  /// numéro (ordre de lecture) ; rien n'y est imprimé.
+  final List<({RectMm rect, int number})> blanks;
 
   /// Cadres en tirets : un par bloc de grille en Massicot.
   final List<RectMm> frames;
@@ -107,9 +116,12 @@ class SheetDrawing {
   RectMm cell(int column, int row) => cells[row * columns + column];
 
   factory SheetDrawing.of(PageGrid g, CutLayout layout) {
-    final cells = [
+    final cells = [for (final (c, r) in g.positions) g.tile(c, r)];
+    final blanks = [
       for (var r = 0; r < g.rows; r++)
-        for (var c = 0; c < g.columns; c++) g.tile(c, r),
+        for (var c = 0; c < g.columns; c++)
+          if (g.blanks.contains((c, r)))
+            (rect: g.card(c, r), number: r * g.columns + c + 1),
     ];
 
     // Blocs : la grille entière, ou ses deux demi-feuilles (FT-016).
@@ -222,6 +234,7 @@ class SheetDrawing {
       targets: targets,
       registration: registration,
       cmyk: _cmyk(g, cells),
+      blanks: blanks,
     );
   }
 
@@ -326,6 +339,7 @@ class SheetView extends StatelessWidget {
             paper: c.paper,
             ink: c.ink,
             line: c.pln,
+            emptyLabel: AppStrings.of(context).emptySlot,
           ),
         ),
         if (label != null)
@@ -346,17 +360,32 @@ class SheetView extends StatelessWidget {
   }
 }
 
+/// FT-137 (ED8) : les cartes d'une planche, dans l'ordre de lecture, les
+/// emplacements vides sautés.
+List<RectMm> sheetCardRects(PageGrid g) => [
+  for (final (c, r) in g.positions) g.card(c, r),
+];
+
 class SheetPainter extends CustomPainter {
   const SheetPainter({
     required this.drawing,
     required this.paper,
     required this.ink,
     required this.line,
+    this.emptyLabel = '',
   });
 
   final SheetDrawing drawing;
   final Color paper;
   final Color ink;
+
+  /// FT-137 (ED8) : mention d'un emplacement vide (« vide »).
+  final String emptyLabel;
+
+  /// Textes d'un emplacement vide : son numéro et la mention.
+  List<(String, String)> get blankTexts => [
+    for (final b in drawing.blanks) ('${b.number}', emptyLabel),
+  ];
 
   /// Liseré intérieur de la feuille.
   final Color line;
@@ -417,6 +446,13 @@ class SheetPainter extends CustomPainter {
     for (var i = 0; i < drawing.cmyk.length; i++) {
       canvas.drawRect(px(drawing.cmyk[i]), Paint()..color = sheetCmykColors[i]);
     }
+    // FT-137 (ED8) : l'emplacement vide, hachuré, son numéro et « vide ».
+    for (final b in drawing.blanks) {
+      final rect = px(b.rect);
+      _dashedRect(canvas, rect.deflate(2), dashes);
+      paintHatch(canvas, rect.deflate(3), ink.withValues(alpha: .18));
+      _label(canvas, rect, '${b.number}', emptyLabel);
+    }
 
     canvas.drawRect(
       (Offset.zero & size).deflate(.5),
@@ -426,6 +462,37 @@ class SheetPainter extends CustomPainter {
         ..strokeWidth = 1,
     );
     canvas.restore();
+  }
+
+  void _label(Canvas canvas, Rect rect, String number, String label) {
+    final painter = TextPainter(
+      text: TextSpan(
+        children: [
+          TextSpan(
+            text: '$number\n',
+            style: ForgeText.mono(
+              ForgeSize.caption,
+              color: ink.withValues(alpha: .6),
+            ),
+          ),
+          TextSpan(
+            text: label,
+            style: ForgeText.ui(
+              ForgeSize.caption,
+              color: ink,
+              weight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+      textAlign: TextAlign.center,
+      textDirection: TextDirection.ltr,
+    )..layout(maxWidth: rect.width);
+    painter.paint(
+      canvas,
+      rect.center - Offset(painter.width / 2, painter.height / 2),
+    );
+    painter.dispose();
   }
 
   /// Contour en tirets de 1 px (3 pleins, 3 vides), calé sur le pixel.
@@ -460,5 +527,6 @@ class SheetPainter extends CustomPainter {
       old.drawing != drawing ||
       old.paper != paper ||
       old.ink != ink ||
-      old.line != line;
+      old.line != line ||
+      old.emptyLabel != emptyLabel;
 }

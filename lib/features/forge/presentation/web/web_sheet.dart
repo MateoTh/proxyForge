@@ -305,21 +305,18 @@ class _WebSheetState extends State<WebSheet> {
       );
     }
 
+    // FT-137 (ED8) : les emplacements vides d'une perso sont sautés.
     final cells = <Widget>[];
-    var i = 0;
-    for (var row = 0; row < grid.rows; row++) {
-      for (var column = 0; column < grid.columns; column++) {
-        if (i >= _cells.length) break;
-        final r = grid.card(column, row);
-        cells.add(
-          cell(
-            i,
-            _cells[i],
-            Rect.fromLTWH(r.x * k, r.y * k, r.width * k, r.height * k),
-          ),
-        );
-        i++;
-      }
+    final rects = sheetCardRects(grid);
+    for (var i = 0; i < rects.length && i < _cells.length; i++) {
+      final r = rects[i];
+      cells.add(
+        cell(
+          i,
+          _cells[i],
+          Rect.fromLTWH(r.x * k, r.y * k, r.width * k, r.height * k),
+        ),
+      );
     }
 
     final sheet = SizedBox.fromSize(

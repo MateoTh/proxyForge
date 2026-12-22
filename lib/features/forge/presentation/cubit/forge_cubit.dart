@@ -14,6 +14,8 @@ import '../../domain/language_binding.dart';
 import '../../domain/ports/scan_source.dart';
 import '../../domain/print_languages.dart';
 import '../../domain/models/card_language.dart';
+import '../../domain/models/custom_layout.dart';
+import '../../domain/models/layout_source.dart';
 import '../../domain/models/display_language.dart';
 import '../../domain/models/design.dart';
 import '../../domain/color_correction.dart';
@@ -76,6 +78,7 @@ part 'parts/art_choice_ops.dart';
 part 'parts/zoom_ops.dart';
 part 'parts/design_ops.dart';
 part 'parts/deck_transfer_ops.dart';
+part 'parts/layout_ops.dart';
 
 /// Modèles retenus par défaut, dans l'ordre de préférence, s'ils sont
 /// Modèle retenu par défaut s'il est proposé par le moteur (FT-031).
@@ -372,7 +375,8 @@ class ForgeCubit extends _ForgeCubitBase
         _ArtChoiceOps,
         _ZoomOps,
         _DesignOps,
-        _DeckTransferOps {
+        _DeckTransferOps,
+        _LayoutOps {
   ForgeCubit({
     required super.pipeline,
     required super.engineLocator,

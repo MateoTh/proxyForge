@@ -37,6 +37,9 @@ const _listA = {
   // FT-128 (MA8, maquette refs/micro-animations) : le filet de décompte du
   // bandeau « Annuler » (`pr`).
   'lib/features/forge/presentation/widgets/undo_banner.dart',
+  // FT-137 (maquette refs/editeur-dispositions, ED7) : la zone de pose d'une
+  // copie de Silhouette, en pointillés orange (`pr`).
+  'lib/features/forge/presentation/widgets/layouts/layout_sheet.dart',
 };
 
 /// Liste B : couleurs littérales autorisées (supports physiques, voile noir
@@ -48,6 +51,9 @@ const _listB = {
   'lib/features/forge/presentation/widgets/zoom_button.dart',
   // FT-092 : la barre CMJN de la planche, des encres d'imprimeur.
   'lib/features/forge/presentation/widgets/sheet_view.dart',
+  // FT-137 (maquette refs/editeur-dispositions, ED3) : la feuille de
+  // l'éditeur, carte et fond perdu en tons de papier.
+  'lib/features/forge/presentation/widgets/layouts/layout_sheet.dart',
 };
 
 /// Liste C : `BoxShape.circle`, points d'état de 12 px ou moins.
