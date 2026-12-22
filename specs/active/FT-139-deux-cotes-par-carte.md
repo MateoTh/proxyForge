@@ -331,35 +331,35 @@ le nom des faces (« Valki », « Tibalt »).
 
 ## Critères d'acceptation
 
-- [ ] AC-1 : le suffixe est lu (français, anglais, accents et casse libres) et
+- [x] AC-1 : le suffixe est lu (français, anglais, accents et casse libres) et
   ignoré dans les cas de la table des variantes ; le nom, l'impression, la
   langue et le design de la ligne sont lus comme avant.
-- [ ] AC-2 : choisir une valeur réécrit le seul suffixe sur toutes les lignes
+- [x] AC-2 : choisir une valeur réécrit le seul suffixe sur toutes les lignes
   de la carte ; « Selon le réglage » le retire ; les autres lignes et les fins
   de ligne restent octet pour octet.
-- [ ] AC-3 : changer d'art, de langue, de design ou de nombre d'exemplaires
+- [x] AC-3 : changer d'art, de langue, de design ou de nombre d'exemplaires
   garde l'exception sur toutes les lignes ; « Retirer du deck » puis
   « Annuler » la rend.
-- [ ] AC-4 : le plan applique l'exception avant le réglage du deck, avec et
+- [x] AC-4 : le plan applique l'exception avant le réglage du deck, avec et
   sans recto-verso, avec et sans dos choisi ; sans exception, plan identique.
-- [ ] AC-5 : le pied et le conseil de remplissage suivent aussitôt (table de
+- [x] AC-5 : le pied et le conseil de remplissage suivent aussitôt (table de
   Q6).
-- [ ] AC-6 : la decklist écrite avec le PDF et le ZIP portent l'exception ;
+- [x] AC-6 : la decklist écrite avec le PDF et le ZIP portent l'exception ;
   un ZIP exporté puis importé la retrouve.
-- [ ] AC-7 : une face non imprimée n'est ni téléchargée ni agrandie (Q7).
-- [ ] AC-8 : menu du panneau : DC1, DC2, DC3, DC7 ; absent pour DC4 et un
+- [x] AC-7 : une face non imprimée n'est ni téléchargée ni agrandie (Q7).
+- [x] AC-8 : menu du panneau : DC1, DC2, DC3, DC7 ; absent pour DC4 et un
   jeton.
-- [ ] AC-9 : formes selon la largeur et le nombre de filtres (Q4) ; rien ne
+- [x] AC-9 : formes selon la largeur et le nombre de filtres (Q4) ; rien ne
   déborde à 1 280, 960, 880, 800 et 740 px, en français et en anglais.
-- [ ] AC-10 : repère de la tuile : DC5, DC6, DC8, éventail et tuile seule,
+- [x] AC-10 : repère de la tuile : DC5, DC6, DC8, éventail et tuile seule,
   clic pour retourner.
-- [ ] AC-11 : téléphone et web étroit : DC9, DC10, DC11, écran court.
-- [ ] AC-12 : textes en français et en anglais (AppStrings), noms
+- [x] AC-11 : téléphone et web étroit : DC9, DC10, DC11, écran court.
+- [x] AC-12 : textes en français et en anglais (AppStrings), noms
   accessibles compris.
-- [ ] AC-13 : captures à côté des écrans DC, aux quatre largeurs de DC14.
-- [ ] AC-14 : PDF d'un deck avec Valki en exception, avec et sans
+- [x] AC-13 : captures à côté des écrans DC, aux quatre largeurs de DC14.
+- [x] AC-14 : PDF d'un deck avec Valki en exception, avec et sans
   recto-verso, montré à Matéo.
-- [ ] AC-15 : `flutter analyze` sans erreur ni avertissement, suite verte.
+- [x] AC-15 : `flutter analyze` sans erreur ni avertissement, suite verte.
 
 ## Spécification technique
 
@@ -538,11 +538,16 @@ Fonctionnalité: Côtés à imprimer, carte par carte
 - [x] `flutter analyze` : 0 erreur, 0 avertissement
 - [x] `flutter test` : 3 994 verts, 0 rouge
 - [x] Design canonique figé (`refs/deux-cotes-par-carte/`)
-- [ ] QA exécutée
+- [x] QA exécutée ; verdict laissé à Matéo
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |---|---|---|---|
-| | | | |
+| 2026-12-22 | en attente du GO de Matéo | aucun rouge ; pas essayé dans l'app lancée (vraies images Scryfall, impression, Windows, téléphone) | b52ee31 |
+
+Preuves : `refs/deux-cotes-par-carte/qa/index.html` (maquette à gauche, app à
+droite, captures tirées des vrais widgets) ; `refs/deux-cotes-par-carte/pdf/`
+(six PDF de l'écrivain de l'app, résumés dans `planche-valki.png`). L'image de
+Delver of Secrets et les arrières sont d'autres cartes de la maquette.
 
 ## Hors scope
 
