@@ -382,6 +382,24 @@ void main() {
     );
   });
 
+  testWidgets('loupe — une image agrandie', (tester) async {
+    final base = _state(_ready(412), dressed: 1, copy: 3);
+    final preview = base.preview!;
+    await _desktop(
+      tester,
+      name: '1280x720-loupe-dark',
+      state: base.copyWith(
+        preview: preview.copyWith(
+          zoom: ZoomSession(
+            mode: ZoomMode.mpc,
+            card: preview.open!,
+            image: preview.zoomMpcImages[1].id,
+          ),
+        ),
+      ),
+    );
+  });
+
   testWidgets('mp6 — « Aux 4 » au survol', (tester) async {
     await _desktop(
       tester,

@@ -909,6 +909,7 @@ images synthétiques. Aucune image de la communauté n'est versionnée.
 | 2026-12-22 | L2, relecture indépendante du code : NEEDS_WORK | quatre, reproduits par des tests puis corrigés : écran en retard sur la decklist après deux choix rapides hors anglais ; `[fr]` perdu en posant ou en retirant un art MPC ; `[fr]` perdu sur une ligne `[perso]` ; débordement de 6 px sous un art MPC avec langue | 6129521 |
 | 2026-12-22 | L2 : GO. `flutter analyze` : 0 erreur, 0 avertissement ; `flutter test` : 4 049 tests verts, plus un test de jetons ajouté ensuite (son fichier relancé, vert) ; 26 captures comparées à MP1 à MP12, MP16, H3, H4. Aucun appel réel au serveur ; l'essai de Matéo reste à faire (AC-23) | aucun | cd86ff4 |
 | 2026-12-22 | L2, après le premier essai de Matéo : GO. Accueil et tri de départ corrigés ; `flutter analyze` : 0 erreur, 0 avertissement ; `flutter test` : 4 054 tests verts | aucun | c9612bf |
+| 2026-12-22 | L2, loupe des images MPC (AC-26) : GO. `flutter analyze` : 0 erreur, 0 avertissement ; `flutter test` : 4 065 tests verts ; captures relues | aucun | 2e26ff9 |
 
 ### Relevé à la QA de L2
 
