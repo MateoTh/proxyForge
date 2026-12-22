@@ -334,6 +334,9 @@ défilent, compte sur sa ligne, grille de trois vignettes.
 - Choisir un art MPC ne change ni la quantité, ni l'impression écrite, ni la
   langue écrite.
 - Un exemplaire porte une seule sorte d'art : impression, design perso ou MPC.
+- La planche de l'accueil montre l'art MPC de la ligne, comme il s'imprimera, là
+  où le jeu a le catalogue (essai de Matéo, 2026-12-22) ; en panne, le nom de la
+  carte, jamais un autre art.
 - Aucune panne de la section ne touche le reste du panneau.
 - Hors de Magic, sur le web et dans une version de store : aucune trace de la
   section, aucune requête.
@@ -899,6 +902,18 @@ images synthétiques. Aucune image de la communauté n'est versionnée.
   par la maquette) : la bande restait sinon au milieu de l'ancienne liste.
 - Choisir un autre recto garde le verso MPC déjà posé, même s'il vient du recto
   précédent (lettre de Q6) ; à revoir avec Matéo après son essai.
+
+### Essai de Matéo du 2026-12-22 (desktop)
+
+- L'accueil montrait l'impression au lieu de l'art MPC choisi : oubli de la spec,
+  corrigé (`web_sheet.dart`, `GameScope.mpc`, quatre tests).
+- Question sur l'ordre (« par popularité ? ») : non, celui des sources. Leur
+  serveur ne donne aucune mesure de popularité (champs relevés pendant l'essai et
+  code public) ; leur `priority` est une note technique, et l'ordre des sources
+  passe avant elle. Une version publique récente de Proxxied (fork
+  `alchemistake/open-source-proxies-at-home`) trie par nom, définition ou source,
+  et met en avant les créateurs favoris de l'utilisateur ; le site en ligne n'a
+  pas été vérifié. Ordre par défaut : inchangé, à trancher par Matéo.
 
 ## Hors scope
 
