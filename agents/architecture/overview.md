@@ -47,6 +47,8 @@ lib/
                          # + ForgeCubit (run, réglages, Aperçu) + theme (ForgeColors)
                          #   ForgeCubit : un mixin par domaine sous cubit/parts/
                          #   (EN-008) ; la couture entre blocs est dans _ForgeCubitBase
+                         #   ForgeState : un fichier par modèle sous cubit/state/,
+                         #   réexportés par forge_state.dart (EN-009)
                          # + mobile/ : pages iPhone / Android (maquette refs/maquette/, page 6),
                          #   même Cubit, même thème
     └── update/          # FT-115 : recherche de mise à jour (desktop Windows) —
@@ -416,6 +418,16 @@ polices servis par le site (`--no-web-resources-cdn`, aucune requête
 toutes les 24 h (timeout 10 s, échec silencieux), pour la recherche de
 mise à jour et rien d'autre. Ni macOS (sauf l'option d'essai
 `PROXYFORGE_FORCE_UPDATE_CHECK`), ni web, ni mobile.
+
+**Exception FT-135** (accordée par Matéo le 2026-12-22) : sur clic
+« Mettre à jour », la version **installée** sous Windows télécharge
+l'installeur de la version trouvée (`browser_download_url` de la Release,
+https sur `github.com`, puis l'hôte de fichiers où GitHub redirige), vérifie
+sa taille et son SHA-256 (champ `digest` de la même réponse
+`releases/latest`), le lance en silencieux (`/VERYSILENT … /RELAUNCH=1`) et
+se ferme ; l'installeur relance l'app. Fichiers dans `<support>/updates/`,
+état dans `update.json` (`pending`, `attempts`). La version `.zip` portable
+(sans `unins000.exe`) garde le lien de FT-115.
 
 ## Specs SoT
 

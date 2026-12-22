@@ -40,6 +40,10 @@ const _listA = {
   // FT-137 (maquette refs/editeur-dispositions, ED7) : la zone de pose d'une
   // copie de Silhouette, en pointillés orange (`pr`).
   'lib/features/forge/presentation/widgets/layouts/layout_sheet.dart',
+  // FT-135 (contrat UI, pas de maquette sur décision de Matéo) : la barre de
+  // téléchargement du bandeau de mise à jour (`pr`), comme celle de l'import
+  // d'un deck (FT-121).
+  'lib/features/update/presentation/update_banner.dart',
 };
 
 /// Liste B : couleurs littérales autorisées (supports physiques, voile noir

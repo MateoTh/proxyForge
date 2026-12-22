@@ -357,6 +357,37 @@ mixin SettingsStringsEn implements AppStrings {
   String get updateDownloadLabel => 'Download';
   @override
   String get updateDismissLabel => 'Skip this version';
+  @override
+  String get updateInstallLabel => 'Update';
+  @override
+  String updateDownloadingLabel(String version, String percent) =>
+      'Downloading proxyforge $version… $percent';
+  @override
+  String get updateCancelLabel => 'Cancel';
+  @override
+  String updateReadyLabel(String version) => 'proxyforge $version is ready';
+  @override
+  String get updateRestartLabel => 'Restart';
+  @override
+  String get updateBlockedByForgeLabel =>
+      'You can restart when the forge is done';
+  @override
+  String get updateBlockedByPreviewLabel =>
+      'Export or finish your deck to restart';
+  @override
+  String get updateFailedLabel => 'The update didn’t go through';
+  @override
+  String updateFailedAtLaunchLabel(String version) =>
+      'The update to $version didn’t go through';
+  @override
+  String get updateRetryLabel => 'Try again';
+  @override
+  String get updateManualLabel => 'Download the installer';
+  @override
+  String updateDoneLabel(String version) =>
+      'proxyforge is up to date ($version)';
+  @override
+  String get updateHideLabel => 'Hide';
 
   // --- FT-132 ---------------------------------------------------------------
 
