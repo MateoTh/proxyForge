@@ -242,9 +242,17 @@ ForgeState _sides(TwoSidedPrint? sides, {bool open = true}) => _preview(
   (p) => p.copyWith(
     cards: [
       for (final c in p.cards)
-        c.dfc ? c.withSides(sides).withQty(open ? 2 : 1) : c,
+        if (!c.dfc)
+          c
+        else if (sides == null)
+          c.withQty(open ? 2 : 1)
+        else ...[
+          // Q8 : un exemplaire en exception, l'autre au réglage.
+          c.withSides(sides).withQty(1),
+          if (open) c.withQty(1),
+        ],
     ],
-    open: open ? const CardKey('khm-114') : null,
+    open: open ? PreviewCard.keyFor(const CardKey('khm-114'), sides) : null,
     openCopy: open ? const CopyRef('O-khm114', 0) : null,
     printings: open ? PrintingsLoad.ready : PrintingsLoad.idle,
     catalogs: {'O-khm114': _nadier},
