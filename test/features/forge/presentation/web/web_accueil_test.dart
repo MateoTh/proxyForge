@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:proxyforge/features/forge/domain/game/game_id.dart';
 import 'package:proxyforge/features/forge/domain/models/resolved_card.dart';
+import 'package:proxyforge/features/forge/domain/mpc/mpc_art.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
@@ -16,6 +18,7 @@ import 'package:proxyforge/features/forge/presentation/theme/forge_text.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_theme.dart';
 import 'package:proxyforge/features/forge/presentation/web/web_formats.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/forge_buttons.dart';
+import 'package:proxyforge/features/forge/presentation/widgets/game_scope.dart';
 
 import '../../../../support/forge_fakes.dart';
 import '../../../../support/images.dart';
@@ -506,6 +509,91 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       verifyNever(
         () => h.resolver.resolve(any(), onProgress: any(named: 'onProgress')),
+      );
+    });
+  });
+
+  group('FT-138 — la planche montre l’art MPC de la ligne', () {
+    const line =
+        '1 Lightning Bolt (2ED) 162 [mpc: dom1 Dom]\n1 Sol Ring (C21) 263';
+    final dom = const MpcArt(id: 'dom1', creator: 'Dom').thumbnailUrl;
+
+    /// L'accueil lit le catalogue du jeu dans [GameScope].
+    Future<ThumbLog> pumpHome(
+      WidgetTester tester, {
+      required bool mpc,
+      bool phone = false,
+      String text = line,
+      ThumbLog? log,
+    }) async {
+      tester.view.physicalSize = phone
+          ? const Size(390, 844)
+          : const Size(1280, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final cubit = ForgeHarness().build();
+      addTearDown(cubit.close);
+      await cubit.start();
+      final thumbs = log ?? ThumbLog();
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: forgeTheme(Brightness.light),
+          home: GameScope(
+            game: GameId.magic,
+            games: const [GameId.magic],
+            onSelect: null,
+            mpc: mpc,
+            child: BlocProvider<ForgeCubit>.value(
+              value: cubit,
+              child: phone
+                  ? MobileForgePage(thumbnailImage: thumbs.call)
+                  : ForgePage(thumbnailImage: thumbs.call),
+            ),
+          ),
+        ),
+      );
+      cubit.pasteText(text);
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 150));
+      }
+      return thumbs;
+    }
+
+    for (final phone in [false, true]) {
+      testWidgets('Its thumbnail, not the printing (phone: $phone)', (
+        tester,
+      ) async {
+        final thumbs = await pumpHome(tester, mpc: true, phone: phone);
+        expect(thumbs.urls, contains(dom));
+        expect(thumbs.urls.where((u) => '$u'.contains('/2ed/162')), isEmpty);
+        expect(thumbs.urls.where((u) => '$u'.contains('/c21/263')), isNotEmpty);
+      });
+    }
+
+    testWidgets('Without a catalog (site, store): the printing', (
+      tester,
+    ) async {
+      final thumbs = await pumpHome(tester, mpc: false);
+      expect(thumbs.urls, isNot(contains(dom)));
+      expect(thumbs.urls.where((u) => '$u'.contains('/2ed/162')), isNotEmpty);
+    });
+
+    testWidgets('A thumbnail that fails leaves the name, no other art', (
+      tester,
+    ) async {
+      final thumbs = await pumpHome(
+        tester,
+        mpc: true,
+        text: '1 Lightning Bolt (2ED) 162 [mpc: dom1 Dom]',
+        log: ThumbLog(fail: true),
+      );
+      expect(thumbs.urls.where((u) => '$u'.contains('/2ed/162')), isEmpty);
+      expect(
+        find.descendant(
+          of: find.byKey(ForgeKeys.webSheetCell(0)),
+          matching: find.text('Lightning Bolt'),
+        ),
+        findsOneWidget,
       );
     });
   });
