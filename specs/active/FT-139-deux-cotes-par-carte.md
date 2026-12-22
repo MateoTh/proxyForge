@@ -12,7 +12,7 @@ updated: 2026-12-22
 started: 2026-12-22
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P3
+phase: P6
 ---
 
 # FT-139 : Cartes à deux côtés, carte par carte
@@ -365,32 +365,32 @@ le nom des faces (« Valki », « Tibalt »).
 - [x] AC-1 : le suffixe est lu (français, anglais, accents et casse libres) et
   ignoré dans les cas de la table des variantes ; le nom, l'impression, la
   langue et le design de la ligne sont lus comme avant.
-- [ ] AC-2 : choisir une valeur ne touche que l'exemplaire ouvert et sépare
+- [x] AC-2 : choisir une valeur ne touche que l'exemplaire ouvert et sépare
   sa ligne (Q8) ; « Selon le réglage » retire le suffixe et réunit les lignes
   égales ; les autres lignes et les fins de ligne restent octet pour octet.
-- [ ] AC-3 : changer d'art, de langue, de design ou de nombre d'exemplaires
+- [x] AC-3 : changer d'art, de langue, de design ou de nombre d'exemplaires
   garde les côtés de chaque exemplaire (Q8) ; « Retirer du deck » puis
   « Annuler » les rend.
-- [ ] AC-4 : le plan applique l'exception de chaque ligne avant le réglage du deck, avec et
+- [x] AC-4 : le plan applique l'exception de chaque ligne avant le réglage du deck, avec et
   sans recto-verso, avec et sans dos choisi ; sans exception, plan identique.
-- [ ] AC-5 : le pied et le conseil de remplissage suivent aussitôt (table de
+- [x] AC-5 : le pied et le conseil de remplissage suivent aussitôt (table de
   Q6).
-- [ ] AC-6 : la decklist écrite avec le PDF et le ZIP portent l'exception ;
+- [x] AC-6 : la decklist écrite avec le PDF et le ZIP portent l'exception ;
   un ZIP exporté puis importé la retrouve.
-- [ ] AC-7 : une face non imprimée n'est ni téléchargée ni agrandie (Q7).
+- [x] AC-7 : une face non imprimée n'est ni téléchargée ni agrandie (Q7).
 - [x] AC-8 : menu du panneau : DC1, DC2, DC3, DC7 ; absent pour DC4 et un
   jeton.
 - [x] AC-9 : formes selon la largeur et le nombre de filtres (Q4) ; rien ne
   déborde à 1 280, 960, 880, 800 et 740 px, en français et en anglais.
-- [ ] AC-10 : repère de la tuile : DC5, DC6, DC8, éventail et tuile seule,
+- [x] AC-10 : repère de la tuile : DC5, DC6, DC8, éventail et tuile seule,
   clic pour retourner.
-- [ ] AC-11 : téléphone et web étroit : DC9, DC10, DC11, écran court.
-- [ ] AC-12 : textes en français et en anglais (AppStrings), noms
+- [x] AC-11 : téléphone et web étroit : DC9, DC10, DC11, écran court.
+- [x] AC-12 : textes en français et en anglais (AppStrings), noms
   accessibles compris.
-- [ ] AC-13 : captures à côté des écrans DC, aux quatre largeurs de DC14.
-- [ ] AC-14 : PDF d'un deck avec Valki en exception, avec et sans
+- [x] AC-13 : captures à côté des écrans DC, aux quatre largeurs de DC14.
+- [x] AC-14 : PDF d'un deck avec Valki en exception, avec et sans
   recto-verso, montré à Matéo.
-- [ ] AC-15 : `flutter analyze` sans erreur ni avertissement, suite verte.
+- [x] AC-15 : `flutter analyze` sans erreur ni avertissement, suite verte.
 
 ## Spécification technique
 
@@ -566,6 +566,7 @@ Fonctionnalité: Côtés à imprimer, carte par carte
 |---|---|---|---|
 | 2026-12-22 | Q3.2 de FT-132 : les deux faces toujours téléchargées et agrandies | Q7 (a) : la face non imprimée n'est ni téléchargée ni agrandie, pour l'exception et pour le réglage du deck | `forge_orchestrator.dart`, `print_planner.dart` |
 | 2026-12-22 (retour d'essai) | Décision 2 et Q1.4 : l'exception vaut pour tous les exemplaires, la première ligne qui la porte décide | Q8 : elle vaut pour l'exemplaire ouvert, sur sa propre ligne de decklist | `deck_copies.dart`, `printed_sides.dart`, `decklist_rewriter.dart`, `copy_art.dart`, `preview_card.dart`, cubit, éventail, textes de portée |
+| 2026-12-22 (Q8) | La liste des cartes résolues à l'ouverture sert à reconstruire l'Aperçu | Une ligne écrite depuis est résolue de nouveau : sinon, changer la langue préférée ferait disparaître une carte séparée d'une ligne sans impression | `preview_ops.dart` |
 | 2026-12-22 (P5) | Seuils à trois filtres : 1 350 et 1 060 px (Q4) | 1 370 et 1 080 px, d'après la largeur mesurée dans l'app ; même règle | `card_sides_menu.dart`, tests d'AC-9 |
 
 ## Registre des dettes
@@ -578,13 +579,16 @@ Fonctionnalité: Côtés à imprimer, carte par carte
 
 - [x] `dart format` : fichiers du chantier sans changement
 - [x] `flutter analyze` : 0 erreur, 0 avertissement
-- [x] `flutter test` : 3 994 verts, 0 rouge
+- [x] `flutter test` : 4 008 tests ; passe complète à 4 006 verts et 2 rouges
+  (une scène de test qui ouvrait la carte par son ancienne clé), corrigés puis
+  `test/l10n` relancé en entier, vert
 - [x] Design canonique figé (`refs/deux-cotes-par-carte/`)
 - [x] QA exécutée ; verdict laissé à Matéo
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |---|---|---|---|
-| 2026-12-22 | en attente du GO de Matéo | aucun rouge ; pas essayé dans l'app lancée (vraies images Scryfall, impression, Windows, téléphone) | b52ee31 |
+| 2026-12-22 (Q8) | en attente du GO de Matéo | aucun rouge ; choix par exemplaire pas encore essayé par Matéo ; impression, Windows et téléphone non essayés | 0ae685e |
+| 2026-12-22 | retour de Matéo après essai : par exemplaire (Q8) | pas essayé dans l'app lancée (vraies images Scryfall, impression, Windows, téléphone) | b52ee31 |
 
 Preuves : `refs/deux-cotes-par-carte/qa/index.html` (maquette à gauche, app à
 droite, captures tirées des vrais widgets) ; `refs/deux-cotes-par-carte/pdf/`
