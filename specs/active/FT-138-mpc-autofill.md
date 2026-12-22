@@ -1,7 +1,7 @@
 ---
 id: FT-138
 title: "MPC Autofill : choisir pour une carte Magic un art du catalogue communautaire, à côté des impressions"
-status: proposed
+status: approved
 priority: high
 assigned_to: "Matéo"
 assigned_agent: "claude"
@@ -12,14 +12,14 @@ updated: 2026-12-22
 started: 2026-12-22
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P3
 ---
 
 # FT-138 : MPC Autofill dans le choix des arts
 
-> **Spec proposée, à valider par Matéo.** Les questions Q1 à Q12 portent
-> chacune une recommandation (**R**) ; la spec est écrite avec elle. Aucun test
-> ni code avant sa réponse.
+> **Spec validée par Matéo le 2026-12-22** (« Oui, toutes ») : les
+> recommandations (**R**) de Q1 à Q12 et la copy hors maquette H1 à H4 sont
+> retenues telles qu'écrites. Les alternatives citées ne sont pas retenues.
 >
 > Branche `ft/mpc-autofill`, worktree `../proxyforge-mpc-autofill`, coupée de
 > `main` 60960d9 le 2026-12-22. FT-138 est le premier numéro libre, vérifié sur
@@ -94,7 +94,7 @@ pleine définition. Il est petit, et tiré des premiers résultats seulement.
 | Fond perdu | images au rapport 0,735 et 0,733 (une carte : 0,716), ce qui correspond à 3,175 mm (1/8 de pouce) de chaque côté ; coupe vérifiée à l'œil sur les deux images : la carte retrouve son bord noir normal |
 | Coupe d'une image de 14 Mpx en Dart, sur ce Mac | lecture 0,7 à 0,8 s, coupe 0,2 à 0,3 s, puis JPEG qualité 95 : 0,6 à 0,9 s et 3,3 à 3,5 Mo ; ou PNG : 1,8 à 1,9 s et 11 à 13 Mo |
 
-## Questions à trancher par Matéo
+## Questions tranchées par Matéo (2026-12-22 : toutes les recommandations)
 
 ### Q1 — Panneau plus haut de 40 px, nom libre en infobulle
 
@@ -252,7 +252,7 @@ Riftbound en est déjà exclu (`PROXYFORGE_STORE`). **R** : même exclusion ici,
 qu'il n'y a pas d'accord des admins ni de licence sur les images. Une decklist qui
 porte un art MPC s'y comporte comme sur le site : impression Scryfall et copy H2.
 
-### Copy hors maquette, à valider
+### Copy hors maquette, validée
 
 | Code | Où | Français | Anglais |
 |---|---|---|---|
@@ -355,7 +355,8 @@ identifiant : deux clés peuvent partager un fichier.
 | Importer ou choisir un design perso | retire `[mpc]` et `[mpc-verso]` |
 | « Revenir à Scryfall » | proposé aussi pour un art MPC, même effet |
 | Changer la langue | la langue s'écrit, l'art MPC reste |
-| « + » et « − » | visent la ligne de **cet** art, pas la dernière de même impression |
+| « + » et « − » | visent la ligne de l'art du **dernier exemplaire** (règle de FT-134), pas la dernière ligne de même impression |
+| Choisir un verso MPC sur un design perso | retire `[perso]` ; le recto revient à l'impression |
 | « Annuler » | rétablit la ligne d'avant, suffixes compris |
 
 « + » et « − » se trompent aujourd'hui de ligne quand une carte est répartie entre
@@ -448,9 +449,11 @@ deuxième est annoncée comme pouvant disparaître : son 404 donne MP10.
   au plus) ; puis lit le détail par tranches de 1 000.
 - [ ] AC-3 : les images gardent l'ordre du catalogue ; définition minimale,
   créateur, « sans art modifié » et tri se combinent sans requête.
-- [ ] AC-9 : la retenue des deux tableaux est respectée : une requête à la fois,
-  une seconde après la réponse, User-Agent `proxyforge/<version>`, sources gardées, séance
-  mémorisée, arrêt définitif sur 403 et 429.
+- [ ] AC-9 : la retenue des deux tableaux est respectée. `mpcfill.com` : une
+  requête à la fois, une seconde après la réponse, User-Agent
+  `proxyforge/<version>`, sources gardées, séance mémorisée, plus rien après un
+  403 ou un 429. Google : quatre vignettes à la fois au plus, plus aucune après un
+  403 ou un 429, une image pleine à la fois.
 - [ ] AC-10 : `[mpc: …]` et `[mpc-verso: …]` se lisent, se réécrivent et
   s'exportent sans perdre le reste de la ligne (langue comprise, aussi dans la
   decklist imprimée), jetons et paires compris ; un identifiant invalide est ignoré.
@@ -461,7 +464,7 @@ deuxième est annoncée comme pouvant disparaître : son 404 donne MP10.
   réglé comme toute carte.
 - [ ] AC-13 : à la forge, une image à la fois ; un refus arrête la forge avec H1 ;
   relancer ne redemande pas les images reçues.
-- [ ] AC-14 : « Vider le cache » compte et retire images et sources.
+- [ ] AC-14 : « Vider le cache » compte et retire images, vignettes et sources.
 
 **Lot L2 — desktop**
 
@@ -481,8 +484,8 @@ deuxième est annoncée comme pouvant disparaître : son 404 donne MP10.
 - [ ] AC-18 : la vue grande carte d'un art MPC montre la vignette de 800 px coupée
   et nomme sa source.
 - [ ] AC-24 : le tableau des transitions est respecté, « Annuler » compris.
-- [ ] AC-25 : « + » et « − » changent la ligne de l'art ouvert, pour un art MPC
-  comme pour un design perso.
+- [ ] AC-25 : « + » et « − » changent la ligne de l'art du dernier exemplaire (FT-134),
+  pour un art MPC comme pour un design perso.
 - [ ] AC-19 : tous les textes existent en français et en anglais.
 
 **Lot L3 — téléphone, site, ZIP**
@@ -505,7 +508,7 @@ deuxième est annoncée comme pouvant disparaître : son 404 donne MP10.
 - `Game` reçoit un `MpcCatalog?`, `null` partout sauf pour Magic sur desktop et
   mobile, comme `scans` (Gatherer).
 - Un art MPC est, dans `PreviewCard` et `CopyArt`, un troisième cas à côté de
-  l'impression et du design perso ; clé `mpc-<identifiant>`.
+  l'impression et du design perso ; clé : voir « Identité et transitions ».
 - Cubit : un nouveau mixin `_MpcOps` dans `parts/mpc_ops.dart` (règle d'EN-008).
 - Une limite de quatre vignettes à la fois passe par `thumbnailHosts`, l'accroche
   de FT-118 pour les hôtes gardés.
@@ -602,6 +605,16 @@ Feature: Catalogue MPC Autofill
       | statut |
       | 403    |
       | 429    |
+
+  Scenario: AC-9 - Quatre vignettes à la fois
+    Given dix vignettes visibles
+    When elles se chargent
+    Then jamais plus de quatre demandes ne sont ouvertes
+
+  Scenario: AC-9 - Un refus arrête les vignettes
+    Given Google répond 429 à une vignette
+    When une autre vignette devient visible
+    Then aucune demande ne part
 
   Scenario: AC-9 - Une panne ne se relance pas seule
     Given le serveur répond 404 à la recherche
@@ -759,7 +772,8 @@ Feature: Section MPC Autofill
 
   Scenario: AC-25 - Ajouter un exemplaire vise le bon art
     Given "3 Lightning Bolt (2ED) 162" et une ligne "1 …" du même numéro avec un art MPC
-    When j'ajoute un exemplaire de l'impression 2ED 162
+    And le dernier exemplaire de l'éventail est celui de l'impression 2ED 162
+    When j'ajoute un exemplaire
     Then la première ligne passe à 4 et la seconde reste à 1
 
   Scenario: AC-18 - Vue grande carte
@@ -866,7 +880,8 @@ images synthétiques. Aucune image de la communauté n'est versionnée.
 
 | Date | Verdict | Suite |
 |------|---------|-------|
-| 2026-12-22 | REJECTED : 7 bloquants, 13 mineurs | tous repris dans ce fichier ; une seconde relecture suivra les réponses de Matéo, avant les tests |
+| 2026-12-22 | REJECTED : 7 bloquants, 13 mineurs | tous repris dans ce fichier |
+| 2026-12-22 | seconde relecture, après la validation de Matéo : REJECTED pour deux contradictions (clé, « + » / « − ») | corrigées, avec quatre mineurs ; pas de troisième relecture, sur l'avis du relecteur |
 
 ### Tableau des verdicts QA
 
