@@ -420,6 +420,45 @@ void main() {
     });
   });
 
+  group('AC-9 - Masquer', () {
+    test('échec de la session : plus de bandeau, rien de noté', () async {
+      downloader.failure = InstallerDownloadFailure.network;
+      final c = cubit(withInstaller());
+      await c.start();
+      await c.update();
+      final saved = store.saved.length;
+      c.acknowledge();
+      expect(c.state, const UpdateIdle());
+      expect(store.saved, hasLength(saved));
+      await c.close();
+    });
+
+    test('échec constaté au lancement : plus de bandeau, ni aux lancements '
+        'suivants', () async {
+      store.record = const UpdateRecord(
+        dismissed: '0.1.5',
+        pending: '0.1.9',
+        attempts: 2,
+      );
+      final c = cubit(withInstaller());
+      await c.start();
+      c.acknowledge();
+      await Future<void>.delayed(Duration.zero);
+      expect(c.state, const UpdateIdle());
+      expect(store.record, const UpdateRecord(dismissed: '0.1.5'));
+      await c.close();
+    });
+
+    test('« Masquer » ne s’applique ni à « disponible » ni au '
+        'téléchargement', () async {
+      final c = cubit(withInstaller());
+      await c.start();
+      c.acknowledge();
+      expect(c.state, const UpdateAvailable(v9, automatic: true));
+      await c.close();
+    });
+  });
+
   test('fermer le cubit pendant un téléchargement l’annule', () async {
     downloader.hold = true;
     final c = cubit(withInstaller());

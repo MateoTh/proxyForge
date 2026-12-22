@@ -39,6 +39,7 @@ import 'package:proxyforge/features/update/update_root.dart';
 
 import '../support/forge_fakes.dart';
 import '../support/images.dart';
+import 'flow_scenes.dart';
 import 'screen_harness.dart';
 
 class _MockTokens extends MockCubit<TokenPrintState>
@@ -164,13 +165,11 @@ const _home = ForgeState(
   cache: sampleCache,
 );
 
-Widget updatePage() {
+Widget updatePage([
+  UpdateState state = const UpdateAvailable(AppVersion(0, 2, 0)),
+]) {
   final update = _MockUpdate();
-  whenListen(
-    update,
-    const Stream<UpdateState>.empty(),
-    initialState: const UpdateAvailable(AppVersion(0, 2, 0)),
-  );
+  whenListen(update, const Stream<UpdateState>.empty(), initialState: state);
   when(update.start).thenAnswer((_) async {});
   return updateHome(
     child: const ForgePage(thumbnailImage: fakeThumbnail),
@@ -458,6 +457,35 @@ List<Scene> l3Scenes() => [
     state: _home,
     page: updatePage,
   ),
+  // FT-135 : états E1 à E6 du bandeau.
+  for (final (label, state, forge) in <(String, UpdateState, ForgeState)>[
+    (
+      'update',
+      const UpdateAvailable(AppVersion(0, 2, 0), automatic: true),
+      _home,
+    ),
+    ('downloading', const UpdateDownloading(AppVersion(0, 2, 0), 42), _home),
+    ('ready', const UpdateReady(AppVersion(0, 2, 0)), _home),
+    (
+      'ready during forge',
+      const UpdateReady(AppVersion(0, 2, 0)),
+      runningDownload,
+    ),
+    ('ready in preview', const UpdateReady(AppVersion(0, 2, 0)), previewGrid),
+    ('failed', const UpdateFailed(AppVersion(0, 2, 0)), _home),
+    (
+      'failed at launch',
+      const UpdateFailed(AppVersion(0, 2, 0), atLaunch: true),
+      _home,
+    ),
+    ('done', const UpdateDone(AppVersion(0, 2, 0)), _home),
+  ])
+    Scene(
+      'desktop update $label',
+      size: _desktop,
+      state: forge,
+      page: () => updatePage(state),
+    ),
   // Téléphone et web étroit : liste, bas de liste, feuilles.
   for (final size in _phones)
     for (final (name, page) in [
