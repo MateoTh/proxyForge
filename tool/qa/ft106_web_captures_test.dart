@@ -25,6 +25,7 @@ import 'package:proxyforge/features/forge/domain/pipeline/forge_event.dart';
 import 'package:proxyforge/features/forge/domain/print_planner.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
+import 'package:proxyforge/features/forge/presentation/widgets/settings_groups.dart';
 import 'package:proxyforge/features/forge/presentation/forge_keys.dart';
 import 'package:proxyforge/features/forge/presentation/forge_page.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_theme.dart';
@@ -235,12 +236,12 @@ void main() {
     Directory(_out).createSync(recursive: true);
   });
 
-  final cases = <(String, ForgeState, SettingsTab?)>[
+  final cases = <(String, ForgeState, SettingsGroup?)>[
     ('w5-en-cours', _w5, null),
     ('w6-termine', _w6, null),
-    ('w7-reglages-deck', _w7, SettingsTab.deck),
-    ('w7-reglages-rendu', _w7, SettingsTab.render),
-    ('w7-reglages-navigateur', _w7, SettingsTab.installation),
+    ('w7-reglages-deck', _w7, SettingsGroup.print),
+    ('w7-reglages-rendu', _w7, SettingsGroup.color),
+    ('w7-reglages-navigateur', _w7, SettingsGroup.files),
     ('apercu-web', _apercu, null),
   ];
   for (final b in Brightness.values) {
@@ -274,8 +275,8 @@ void main() {
           ),
         );
         await tester.pump();
-        if (tab != null && tab != SettingsTab.deck) {
-          await tester.tap(find.byKey(ForgeKeys.settingsTab(tab)));
+        if (tab != null && tab != SettingsGroup.print) {
+          await tester.tap(find.byKey(ForgeKeys.settingsGroup(tab)));
           await tester.pump();
         }
         await _shoot(tester, '$name-${b.name}');

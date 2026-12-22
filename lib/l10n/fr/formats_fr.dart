@@ -362,7 +362,35 @@ String undoMessage(PreviewUndo undo) => switch (undo.kind) {
   PreviewUndoKind.languageApplied => languageAppliedMessage(undo),
   PreviewUndoKind.appliedToAll =>
     '${undo.code} appliquée aux ${undo.qty} exemplaires de ${undo.name}',
+  PreviewUndoKind.removed => '${undo.name} retirée du deck',
 };
+
+// --- FT-134 : exemplaires et retrait dans le panneau ----------------------
+
+const String copiesStepperLabel = 'Exemplaires';
+
+String copiesStepperSemantics(int count) => 'Exemplaires : $count';
+
+const String addCopyLabel = 'Ajouter un exemplaire';
+
+const String removeCopyLabel = 'Retirer un exemplaire';
+
+const String removeFromDeckLabel = 'Retirer du deck';
+
+const String removeFromDeckOnlyCard = 'C’est la seule carte du deck';
+
+/// « 22 cartes · 3 planches » ; zéro et un au singulier.
+String sheetCountLabel(int cards, int sheets) =>
+    '${cards <= 1 ? '$cards carte' : '$cards cartes'} · '
+    '${sheets <= 1 ? '$sheets planche' : '$sheets planches'}';
+
+/// « 5 emplacements libres », « 0 emplacement libre ».
+String freeSlotsLabel(int free) =>
+    free <= 1 ? '$free emplacement libre' : '$free emplacements libres';
+
+/// « 22 cartes · 3 planches · 5 emplacements libres » (FT-134, Q1).
+String previewFooterCount(SheetFill fill) =>
+    '${sheetCountLabel(fill.cards, fill.sheets)} · ${freeSlotsLabel(fill.free)}';
 
 /// « 0 impression », « 1 impression », « 6 impressions » (zéro au singulier).
 String printingsMeta(int count) =>
@@ -828,7 +856,7 @@ String cutMarksLabel(CutMarks cutMarks) => switch (cutMarks) {
   CutMarks.none => 'Aucun',
 };
 
-const String cutLayoutRowLabel = 'Découpe';
+const String cutLayoutRowLabel = 'Disposition de coupe';
 
 String cutLayoutTooltip(CutLayout layout) => switch (layout) {
   CutLayout.guillotine => 'Grille serrée. Pour couper au massicot.',
@@ -862,12 +890,6 @@ String cardMarksLabel(CardMarks marks) => switch (marks) {
 
 const String backImageHelpNoDuplex =
     'Sans recto-verso, aucun verso n’est imprimé.';
-
-String settingsTabLabel(SettingsTab tab) => switch (tab) {
-  SettingsTab.deck => 'Deck',
-  SettingsTab.render => 'Rendu',
-  SettingsTab.installation => 'Installation',
-};
 
 /// FT-100 : titre du groupe Cache des Réglages desktop (maquette S5).
 const String cacheImagesTitle = 'Cache des images';
@@ -961,13 +983,14 @@ const String illustrationNote =
     'Le texte est toujours upscalé. En baissant ce réglage, '
     'l\u2019illustration garde le grain de l\u2019image d\u2019origine.';
 
-const String illustrationOffNote = 'Upscale désactivé dans Installation.';
+// FT-132 : le groupe « Fichiers et moteur » remplace l'onglet Installation.
+const String illustrationOffNote = 'Upscale désactivé dans Fichiers et moteur.';
 
 /// `3 cartes en upscale complet`.
 String fullUpscaleCount(int n) =>
     n == 1 ? '1 carte en upscale complet' : '$n cartes en upscale complet';
 
-const String colorGroupTitle = 'Couleur d\u2019impression';
+const String colorGroupTitle = 'Couleur';
 
 const String colorMidtonesLabel = 'Tons moyens';
 

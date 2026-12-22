@@ -73,7 +73,19 @@ abstract final class ForgeKeys {
   static Key openPdfAt(int index) => Key('forge.openPdf.$index');
 
   // FT-032 — Réglages v2
-  static Key settingsTab(Object tab) => segment(tab);
+  /// FT-132 : ligne d'un groupe dans la liste des Réglages.
+  static Key settingsGroup(Object group) => Key('forge.settings.group.$group');
+  static const settingsGroupList = Key('forge.settings.groupList');
+  static const settingsDetailTitle = Key('forge.settings.detailTitle');
+  static const clearCacheButton = Key('forge.settings.clearCache');
+
+  /// FT-132 R3 : ligne « Détail » des traits aux cartes (repliée) et
+  /// légende du bloc déplié ; compteurs − / + de longueur et d'épaisseur.
+  static const cardMarkDetail = Key('forge.settings.cardMarkDetail');
+  static const cardMarkLengthMinus = Key('forge.settings.cardMarkLength.minus');
+  static const cardMarkLengthPlus = Key('forge.settings.cardMarkLength.plus');
+  static const cardMarkWidthMinus = Key('forge.settings.cardMarkWidth.minus');
+  static const cardMarkWidthPlus = Key('forge.settings.cardMarkWidth.plus');
   static Key backPreset(Object preset) => Key('forge.back.$preset');
   static const backNone = Key('forge.back.none');
 
@@ -84,7 +96,6 @@ abstract final class ForgeKeys {
   static const calibrationButton = Key('forge.settings.calibration');
 
   // FT-060 — onglet Rendu, couleur d'impression
-  static const settingsTabDot = Key('forge.settings.tabDot');
   static const colorMidtones = Key('forge.color.midtones');
 
   /// FT-063 : curseur « Upscale de l'illustration ».
@@ -187,6 +198,14 @@ abstract final class ForgeKeys {
   static const filterArtistClear = Key('forge.filters.artist.clear');
   static const filterClearAll = Key('forge.filters.clearAll');
   static const filterCount = Key('forge.filters.count');
+
+  // FT-134 : « Exemplaires », compteur et « Retirer du deck » du panneau.
+  static const copiesDivider = Key('forge.copies.divider');
+  static const copiesStepper = Key('forge.copies.stepper');
+  static const copiesMinus = Key('forge.copies.minus');
+  static const copiesPlus = Key('forge.copies.plus');
+  static const removeFromDeck = Key('forge.copies.removeFromDeck');
+  static const previewFooterCount = Key('forge.preview.footerCount');
   static const filterList = Key('forge.filters.list');
   static const filterSearch = Key('forge.filters.search');
   static Key filterOption(String value) => Key('forge.filters.option.$value');

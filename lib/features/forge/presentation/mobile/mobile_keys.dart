@@ -1,10 +1,7 @@
 import 'package:flutter/widgets.dart';
 
-import '../../domain/color_correction.dart';
 import '../../domain/models/card_language.dart';
 import '../../domain/models/deck_entry.dart';
-import '../../domain/models/display_language.dart';
-import '../../domain/models/print_settings.dart';
 import '../cubit/forge_state.dart';
 import 'widgets/mobile_import_sheet.dart' show ImportSource;
 
@@ -45,6 +42,13 @@ abstract final class MobileKeys {
   // FT-126 — feuille du choix des arts, exemplaire par exemplaire
   static const sheetCopyLabel = Key('mobile.sheet.copyLabel');
   static const sheetCopies = Key('mobile.sheet.copies');
+
+  // FT-134 : la ligne « Exemplaires » de la feuille (QB6, QB7).
+  static const sheetCopiesStepperRow = Key('mobile.sheet.copiesStepperRow');
+  static const sheetCopiesStepper = Key('mobile.sheet.copiesStepper');
+  static const sheetCopiesMinus = Key('mobile.sheet.copiesMinus');
+  static const sheetCopiesPlus = Key('mobile.sheet.copiesPlus');
+  static const sheetRemoveFromDeck = Key('mobile.sheet.removeFromDeck');
   static Key sheetCopy(int index) => Key('mobile.sheet.copy.$index');
   static const sheetBody = Key('mobile.sheet.body');
   static const sheetThisCopy = Key('mobile.sheet.thisCopy');
@@ -69,14 +73,6 @@ abstract final class MobileKeys {
 
   // FT-079 — langue des cartes
   static Key cardLanguage(CardKey key) => Key('mobile.card.${key.value}.lang');
-  static const rowLanguage = Key('mobile.settings.language');
-  static Key languageOption(CardLanguage l) =>
-      Key('mobile.settings.language.${l.code}');
-
-  // FT-130 — langue de l'app
-  static const rowDisplayLanguage = Key('mobile.settings.displayLanguage');
-  static Key displayLanguageOption(DisplayLanguage l) =>
-      Key('mobile.settings.displayLanguage.${l.code}');
 
   // FT-080 — langue par carte
   static const sheetLanguage = Key('mobile.sheet.language');
@@ -108,43 +104,12 @@ abstract final class MobileKeys {
 
   static Key pageThumb(int index) => Key('mobile.done.page.$index');
 
-  // FT-047 — Réglages
+  // FT-047 — Réglages (FT-132 : les lignes et groupes ont les clés
+  // partagées de ForgeKeys).
   static const settingsBack = Key('mobile.settings.back');
-  static const rowPaper = Key('mobile.settings.paper');
-  static const rowBleed = Key('mobile.settings.bleed');
-  static const rowCutLayout = Key('mobile.settings.cutLayout');
-  static const rowCardMarks = Key('mobile.settings.cardMarks');
-  static const backTileNone = Key('mobile.settings.back.none');
-  static const backTileCustom = Key('mobile.settings.back.custom');
-  static const clearCacheButton = Key('mobile.settings.clearCache');
-
-  // FT-057 — planche de calibrage
-  static const calibrationButton = Key('mobile.settings.calibration');
-
-  static Key backTile(BackPreset preset) =>
-      Key('mobile.settings.back.${preset.name}');
-  static Key paperOption(PaperSize paper) =>
-      Key('mobile.settings.paper.${paper.name}');
-  static Key bleedOption(Bleed bleed) =>
-      Key('mobile.settings.bleed.${bleed.name}');
-  static Key cutLayoutOption(CutLayout layout) =>
-      Key('mobile.settings.cutLayout.${layout.name}');
 
   /// FT-064 : badge ⧉ d'une tuile de la grille, qui montre le verso.
   static Key cardFlip(CardKey key) => Key('mobile.card.${key.value}.flip');
-  static Key cardMarksOption(CardMarks marks) =>
-      Key('mobile.settings.cardMarks.${marks.name}');
-  // FT-103 (MB12) : lignes et options des Réglages.
-  static const rowDuplex = Key('mobile.settings.duplex');
-  static const rowCutMarks = Key('mobile.settings.cutMarks');
-  static const rowColor = Key('mobile.settings.color');
-  static const rowCache = Key('mobile.settings.cache');
-  static Key duplexOption(Duplex duplex) =>
-      Key('mobile.settings.duplex.${duplex.name}');
-  static Key cutMarksOption(CutMarks marks) =>
-      Key('mobile.settings.cutMarks.${marks.name}');
-  static Key colorOption(ColorPreset preset) =>
-      Key('mobile.settings.color.${preset.name}');
 
   // FT-103 (MB11) — section Jetons de l'Aperçu
   static const tokenSection = Key('mobile.tokens');

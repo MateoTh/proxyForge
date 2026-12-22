@@ -30,6 +30,7 @@ import 'language_selector.dart';
 import 'printing_tile.dart';
 import 'skeleton.dart';
 import 'game_scope.dart';
+import 'card_copies_controls.dart';
 
 /// Panneau ancré au-dessus du pied (h 316) : en-tête nom + méta + `x`, bande
 /// horizontale d'impressions, ou squelettes, ou « indisponibles ».
@@ -49,6 +50,8 @@ class PrintingsPanel extends StatelessWidget {
     this.onRetryLanguages,
     this.onZoomPrinting,
     this.onStepCopy,
+    this.onStepCardCopies,
+    this.onRemoveCard,
     this.onApplyAll,
     this.onApplyVariantToAll,
     this.collapsed = const {},
@@ -84,6 +87,11 @@ class PrintingsPanel extends StatelessWidget {
 
   /// FT-122 : « ‹ Exemplaire k sur N › » ; `null` : pas de navigation.
   final ValueChanged<int>? onStepCopy;
+
+  /// FT-134 : « + » / « − » du compteur « Exemplaires » et « Retirer du
+  /// deck » (carte seulement).
+  final void Function(String groupId, int delta)? onStepCardCopies;
+  final ValueChanged<String>? onRemoveCard;
 
   /// FT-122 : « Appliquer aux N exemplaires ».
   final VoidCallback? onApplyAll;
@@ -488,6 +496,24 @@ class PrintingsPanel extends StatelessWidget {
       onSet: onSetFilter ?? (_) {},
       onArtist: onArtistFilter ?? (_) {},
       onClear: onClearFilters ?? () {},
+      trailing: _copiesControls,
+    );
+  }
+
+  /// FT-134 (QB1 à QB4) : « Exemplaires », compteur et « Retirer du deck »
+  /// pour une carte ouverte ; rien pour un jeton (Q6).
+  Widget Function(double rowWidth)? get _copiesControls {
+    final card = preview.openCard;
+    final onStep = onStepCardCopies;
+    final onRemove = onRemoveCard;
+    if (card == null || onStep == null || onRemove == null) return null;
+    if (preview.tokenFor(card.key) != null) return null;
+    final groupId = card.groupId;
+    return (rowWidth) => CardCopiesControls(
+      qty: preview.copyTotal(groupId),
+      onStep: (delta) => onStep(groupId, delta),
+      onRemove: preview.canRemoveCard(groupId) ? () => onRemove(groupId) : null,
+      rowWidth: rowWidth,
     );
   }
 

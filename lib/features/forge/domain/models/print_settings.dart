@@ -96,6 +96,20 @@ enum CutMarks {
   bool get onFront => this == front;
 }
 
+/// Où le filet des traits aux cartes se pose par rapport au bord de la
+/// carte (FT-132) : dehors (FT-052, rien sur la carte), dedans (contre le
+/// bord, sur la carte) ou à cheval sur le bord.
+enum CardMarkPlacement { outside, inside, both }
+
+/// Couleur des traits aux cartes (FT-132). `black` : filet noir doublé d'un
+/// liseré blanc (rendu d'avant FT-132) ; `gray` : gris 50 %, sans liseré ;
+/// `white` : filet blanc doublé d'un liseré noir.
+enum CardMarkColor { black, gray, white }
+
+/// Ce qui s'imprime d'une carte à deux faces de jeu (FT-132) : l'avant,
+/// l'arrière ou les deux (comportement d'avant FT-132).
+enum TwoSidedPrint { front, back, both }
+
 const Object _unset = Object();
 
 /// Réglages d'impression (FT-010), portés par `ForgeSettings.print`.
@@ -115,7 +129,36 @@ class PrintSettings extends Equatable {
     this.colorPreset = ColorPreset.neutral,
     this.customMidtones = 0,
     this.customVibrance = 0,
+    this.cardMarkPlacement = CardMarkPlacement.outside,
+    this.cardMarkLength = 2.5,
+    this.cardMarkWidth = 0.1,
+    this.cardMarkColor = CardMarkColor.black,
+    this.twoSided = TwoSidedPrint.both,
   });
+
+  // FT-132 (Q2) : bornes et pas du détail des traits aux cartes, en mm.
+  static const double cardMarkLengthMin = 1;
+  static const double cardMarkLengthMax = 6;
+  static const double cardMarkLengthStep = 0.5;
+  static const double cardMarkWidthMin = 0.05;
+  static const double cardMarkWidthMax = 0.5;
+  static const double cardMarkWidthStep = 0.05;
+
+  /// Longueur [mm] bornée et arrondie au pas (FT-132).
+  static double clampCardMarkLength(double mm) =>
+      _snap(mm, cardMarkLengthMin, cardMarkLengthMax, cardMarkLengthStep);
+
+  /// Épaisseur [mm] bornée et arrondie au pas (FT-132).
+  static double clampCardMarkWidth(double mm) =>
+      _snap(mm, cardMarkWidthMin, cardMarkWidthMax, cardMarkWidthStep);
+
+  /// Arrondi au pas en nombre entier de pas, puis retour en décimal par
+  /// division (`3 × 0,05` donnerait 0,15000000000000002).
+  static double _snap(double v, double min, double max, double step) {
+    final steps = (v.clamp(min, max) / step).round();
+    final perUnit = (1 / step).round();
+    return steps / perUnit;
+  }
 
   final PaperSize paper;
   final Bleed bleed;
@@ -125,8 +168,8 @@ class PrintSettings extends Equatable {
   /// Massicot (défaut) ou Presse (FT-058).
   final CutLayout cutLayout;
 
-  /// Forme des traits aux cartes (FT-059) ; ignorée si `cutMarks` est
-  /// `none`.
+  /// Traits aux cartes (FT-059) ; ignorés par le plan si `cutMarks` est
+  /// `none` jusqu'à FT-132 R3 (indépendance, E2).
   final CardMarks cardMarks;
 
   /// Image posée au dos des cartes sans verso (recto-verso). `null` : vide.
@@ -144,6 +187,26 @@ class PrintSettings extends Equatable {
   /// Curseurs de `Personnalisé`, gardés quand on repasse par un préréglage.
   final int customMidtones;
   final int customVibrance;
+
+  /// Détail des traits aux cartes (FT-132), lu par le plan des planches.
+  final CardMarkPlacement cardMarkPlacement;
+
+  /// Droits : longueur du trait depuis le coin ; arrondis : longueur de
+  /// l'amorce qui prolonge l'arc. En mm.
+  final double cardMarkLength;
+
+  /// Épaisseur du filet, en mm (le liseré a la même).
+  final double cardMarkWidth;
+  final CardMarkColor cardMarkColor;
+
+  /// Cartes à deux faces de jeu (FT-132).
+  final TwoSidedPrint twoSided;
+
+  PrintSettings withCardMarkLength(double mm) =>
+      copyWith(cardMarkLength: clampCardMarkLength(mm));
+
+  PrintSettings withCardMarkWidth(double mm) =>
+      copyWith(cardMarkWidth: clampCardMarkWidth(mm));
 
   /// Correction appliquée à toutes les images du PDF.
   ColorCorrection get colorCorrection =>
@@ -188,6 +251,11 @@ class PrintSettings extends Equatable {
     ColorPreset? colorPreset,
     int? customMidtones,
     int? customVibrance,
+    CardMarkPlacement? cardMarkPlacement,
+    double? cardMarkLength,
+    double? cardMarkWidth,
+    CardMarkColor? cardMarkColor,
+    TwoSidedPrint? twoSided,
   }) {
     return PrintSettings(
       paper: paper ?? this.paper,
@@ -205,6 +273,11 @@ class PrintSettings extends Equatable {
       colorPreset: colorPreset ?? this.colorPreset,
       customMidtones: customMidtones ?? this.customMidtones,
       customVibrance: customVibrance ?? this.customVibrance,
+      cardMarkPlacement: cardMarkPlacement ?? this.cardMarkPlacement,
+      cardMarkLength: cardMarkLength ?? this.cardMarkLength,
+      cardMarkWidth: cardMarkWidth ?? this.cardMarkWidth,
+      cardMarkColor: cardMarkColor ?? this.cardMarkColor,
+      twoSided: twoSided ?? this.twoSided,
     );
   }
 
@@ -221,6 +294,11 @@ class PrintSettings extends Equatable {
     colorPreset,
     customMidtones,
     customVibrance,
+    cardMarkPlacement,
+    cardMarkLength,
+    cardMarkWidth,
+    cardMarkColor,
+    twoSided,
   ];
 }
 

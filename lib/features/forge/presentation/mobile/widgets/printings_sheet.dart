@@ -19,6 +19,8 @@ import '../../widgets/skeleton.dart';
 import '../../widgets/art_category.dart';
 import '../../widgets/art_filters_bar.dart';
 import '../../widgets/band_tile_size.dart';
+import '../../widgets/card_copies_controls.dart' show RemoveFromDeckLink;
+import '../../widgets/copies_stepper.dart';
 import '../../../domain/art_filters.dart';
 import '../../../domain/game/game_id.dart';
 import '../mobile_keys.dart';
@@ -43,6 +45,8 @@ class PrintingsSheet extends StatelessWidget {
     required this.onRetry,
     this.collapsed = const {},
     this.onOpenCopy,
+    this.onStepCardCopies,
+    this.onRemoveCard,
     this.onApplyAll,
     this.onApplyArt,
     this.onToggleCategory,
@@ -86,6 +90,11 @@ class PrintingsSheet extends StatelessWidget {
   /// FT-126 : catégories repliées (état partagé avec le desktop).
   final Set<ArtCategory> collapsed;
   final void Function(String groupId, int index)? onOpenCopy;
+
+  /// FT-134 : compteur « Exemplaires » et « Retirer du deck » (carte
+  /// seulement, QB6 à QB9).
+  final void Function(String groupId, int delta)? onStepCardCopies;
+  final ValueChanged<String>? onRemoveCard;
   final VoidCallback? onApplyAll;
   final ValueChanged<CopyArt>? onApplyArt;
   final ValueChanged<ArtCategory>? onToggleCategory;
@@ -137,6 +146,7 @@ class PrintingsSheet extends StatelessWidget {
                 onClose: onClose,
               ),
               if (card != null && copies > 1) _copiesRow(context, card),
+              if (card != null) ?_stepperRow(context, card),
               if (card?.identity != null) _filters(context),
               Expanded(
                 // FT-128 (MA4) : la bande glisse d'un exemplaire à l'autre.
@@ -202,6 +212,74 @@ class PrintingsSheet extends StatelessWidget {
               if (card != null && copies > 1) _applyBar(context, card),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  /// FT-134 (QB6, QB7) : « Exemplaires », le compteur de 40 et « Retirer du
+  /// deck » de 44, sous la rangée des exemplaires (sous l'en-tête à un
+  /// exemplaire) ; rien pour un jeton (Q6).
+  Widget? _stepperRow(BuildContext context, PreviewCard card) {
+    final onStep = onStepCardCopies;
+    final onRemove = onRemoveCard;
+    if (onStep == null || onRemove == null) return null;
+    if (preview.tokenFor(card.key) != null) return null;
+    final c = ForgeColors.of(context);
+    final s = AppStrings.of(context);
+    final groupId = card.groupId;
+    final qty = preview.copyTotal(groupId);
+    // Filet `bd` en dessous ; au-dessus aussi sous la rangée des
+    // exemplaires (QB6) — sous l'en-tête, le sien suffit (QB7).
+    return Container(
+      key: MobileKeys.sheetCopiesStepperRow,
+      decoration: BoxDecoration(
+        border: Border(
+          top: qty > 1 ? BorderSide(color: c.bd) : BorderSide.none,
+          bottom: BorderSide(color: c.bd),
+        ),
+      ),
+      padding: const EdgeInsets.fromLTRB(16, 8, 6, 8),
+      // Sous 380 de large (360 × 640), « Exemplaires » laisse sa place
+      // (le compteur garde son nom pour les lecteurs d'écran).
+      child: LayoutBuilder(
+        builder: (context, constraints) => Row(
+          spacing: 10,
+          children: [
+            // Taille propre : l'espace restant va au lien (un Flexible le
+            // partagerait à parts égales et tronquerait « Retirer du deck »).
+            if (constraints.maxWidth + 22 >= 380)
+              Text(
+                s.copiesStepperLabel,
+                maxLines: 1,
+                style: ForgeText.ui(ForgeSize.body, color: c.fg3),
+              ),
+            CopiesStepper(
+              key: MobileKeys.sheetCopiesStepper,
+              minusKey: MobileKeys.sheetCopiesMinus,
+              plusKey: MobileKeys.sheetCopiesPlus,
+              qty: qty,
+              onQty: (next) => onStep(groupId, next - qty),
+              touch: true,
+              touchSize: 40,
+              valuePadding: 12,
+              semanticsLabel: s.copiesStepperSemantics(qty),
+              minusLabel: s.removeCopyLabel,
+              plusLabel: s.addCopyLabel,
+            ),
+            Expanded(
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: RemoveFromDeckLink(
+                  key: MobileKeys.sheetRemoveFromDeck,
+                  height: 44,
+                  onTap: preview.canRemoveCard(groupId)
+                      ? () => onRemove(groupId)
+                      : null,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

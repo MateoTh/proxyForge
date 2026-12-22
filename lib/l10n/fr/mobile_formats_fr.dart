@@ -81,6 +81,28 @@ String mobilePreviewSubtitle(
   return '$cards · $copies$lang$jetons';
 }
 
+/// FT-134 (Q1) : « 22 cartes · 3 planches », puis la langue hors anglais
+/// (« · FR ») ou l'avancement de sa recherche (FT-079).
+String mobilePreviewSheetSubtitle(
+  SheetFill fill, {
+  CardLanguage language = CardLanguage.en,
+  LanguageProgress? progress,
+}) {
+  final lang = progress != null
+      ? ' · ${languageProgressLabel(progress.language, progress.done, progress.total)}'
+      : language == CardLanguage.en
+      ? ''
+      : ' · ${language.tag}';
+  return '${sheetCountLabel(fill.cards, fill.sheets)}$lang';
+}
+
+/// FT-134 (Q1) : « 5 emplacements libres », puis les cartes restées en
+/// anglais (FT-079).
+String mobilePreviewFreeFooter(int free, {int fallbacks = 0}) {
+  final base = freeSlotsLabel(free);
+  return fallbacks == 0 ? base : '$base · ${fallbacksLabel(fallbacks)}';
+}
+
 /// Aide du pied (MB5) : « 1 carte modifiée », sinon la phrase d'usage ;
 /// puis les cartes restées en anglais (FT-079).
 String mobilePreviewFooter(int modified, {int fallbacks = 0}) {
@@ -153,7 +175,7 @@ const String duplexRowLabel = 'Recto-verso';
 
 const String cutMarksRowLabel = 'Traits de coupe';
 
-const String backRowTitle = 'Dos de carte';
+const String backRowTitle = 'Dos des cartes';
 
 const String outputDirRowLabel = 'Enregistrer les PDF dans';
 

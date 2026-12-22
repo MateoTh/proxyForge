@@ -16,6 +16,7 @@ import 'package:proxyforge/features/forge/presentation/widgets/done_view.dart';
 import 'package:proxyforge/features/forge/domain/models/pdf_document.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
+import 'package:proxyforge/features/forge/presentation/widgets/settings_groups.dart';
 import 'package:proxyforge/features/forge/presentation/forge_keys.dart';
 import 'package:proxyforge/features/forge/presentation/forge_page.dart';
 import 'package:proxyforge/features/forge/presentation/formats.dart';
@@ -109,6 +110,11 @@ void main() {
       );
       await tester.pump();
       await tester.tap(find.byKey(ForgeKeys.webSettings));
+      await tester.pumpAndSettle();
+      // FT-132 : le dos est dans « Recto-verso et dos ».
+      await tester.tap(
+        find.byKey(ForgeKeys.settingsGroup(SettingsGroup.duplex)),
+      );
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.byKey(ForgeKeys.backImageButton));
       await tester.pumpAndSettle();

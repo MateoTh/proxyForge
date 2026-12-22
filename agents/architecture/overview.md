@@ -45,6 +45,10 @@ lib/
         │                #       (Process.start + kill), TempWorkspace (raw/, upscaled/)
         └── presentation/# ForgePage (Repos, En cours, Terminé, Erreur, Aperçu) + widgets
                          # + ForgeCubit (run, réglages, Aperçu) + theme (ForgeColors)
+                         #   ForgeCubit : un mixin par domaine sous cubit/parts/
+                         #   (EN-008) ; la couture entre blocs est dans _ForgeCubitBase
+                         #   ForgeState : un fichier par modèle sous cubit/state/,
+                         #   réexportés par forge_state.dart (EN-009)
                          # + mobile/ : pages iPhone / Android (maquette refs/maquette/, page 6),
                          #   même Cubit, même thème
     └── update/          # FT-115 : recherche de mise à jour (desktop Windows) —

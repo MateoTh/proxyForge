@@ -15,6 +15,7 @@ import 'package:proxyforge/features/forge/presentation/forge_page.dart';
 import 'package:proxyforge/features/forge/presentation/formats.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_text.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_theme.dart';
+import 'package:proxyforge/features/forge/presentation/widgets/settings_groups.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/settings_panel.dart';
 
 import '../../../support/forge_fakes.dart';
@@ -67,8 +68,9 @@ Future<_MockCubit> _pump(WidgetTester tester, ForgeState state) async {
   return cubit;
 }
 
-Future<void> _tab(WidgetTester tester, SettingsTab tab) async {
-  await tester.tap(find.byKey(ForgeKeys.settingsTab(tab)));
+/// FT-132 : les onglets laissent place aux groupes.
+Future<void> _group(WidgetTester tester, SettingsGroup group) async {
+  await tester.tap(find.byKey(ForgeKeys.settingsGroup(group)));
   await tester.pumpAndSettle();
 }
 
@@ -140,15 +142,21 @@ void main() {
     });
   });
 
-  group('FT-100 — Deck (S1, S2)', () {
-    testWidgets('AC-1 - en-tête title gras, titres de groupe en body gras', (
-      tester,
-    ) async {
+  // FT-132 : les mesures FT-100 du Deck, réparties dans les groupes
+  // Impression, Recto-verso et dos, Cartes et illustration.
+  group('FT-100 / FT-132 — Impression, Recto-verso, Cartes', () {
+    testWidgets('AC-1 - en-tête et titre du détail en title gras, lignes de '
+        'groupe en body gras', (tester) async {
       await _pump(tester, _idle);
       final header = _style(tester, 'Réglages');
       expect(header.fontSize, ForgeSize.title);
       expect(header.fontWeight, FontWeight.w700);
-      for (final title in ['Impression', 'Dos de carte']) {
+      final detail = tester
+          .widget<Text>(find.byKey(ForgeKeys.settingsDetailTitle))
+          .style!;
+      expect(detail.fontSize, ForgeSize.title);
+      expect(detail.fontWeight, FontWeight.w700);
+      for (final title in ['Impression', 'Recto-verso et dos']) {
         final s = _style(tester, title);
         expect(s.fontSize, ForgeSize.body, reason: title);
         expect(s.fontWeight, FontWeight.w700, reason: title);
@@ -162,15 +170,11 @@ void main() {
       await _pump(tester, state);
       final order = [
         'Papier',
-        'Découpe',
-        'Fond perdu',
+        'Disposition de coupe',
         gridSlug(state.settings.print),
-        'Recto-verso',
+        'Fond perdu',
         'Traits de coupe',
         'Traits aux cartes',
-        'Dos de carte',
-        'Langue des cartes',
-        'Planche de calibrage',
       ];
       for (var i = 1; i < order.length; i++) {
         expect(
@@ -179,8 +183,12 @@ void main() {
           reason: '${order[i - 1]} avant ${order[i]}',
         );
       }
-      expect(_inPanel(find.text('Bord court')), findsOneWidget);
+      // Recto-verso, dos, langue et calibrage ont leur groupe.
       for (final gone in [
+        'Bord court',
+        'Dos des cartes',
+        'Langue des cartes',
+        'Planche de calibrage',
         preferredLanguageLabel,
         preferredLanguageNote,
         'Désactivé : le verso occupe l’emplacement suivant.',
@@ -200,6 +208,7 @@ void main() {
     ) async {
       final state = _print((p) => p.copyWith(paper: PaperSize.a4));
       await _pump(tester, state);
+      await _group(tester, SettingsGroup.duplex);
       expect(
         _inPanel(find.text(settingsPrintNote(state.settings.print)!)),
         findsOneWidget,
@@ -226,13 +235,14 @@ void main() {
       ]) {
         expect(_greyed(tester, row), isTrue, reason: row);
       }
-      expect(_greyed(tester, 'Découpe'), isFalse);
+      expect(_greyed(tester, 'Disposition de coupe'), isFalse);
     });
 
     testWidgets('AC-4 - cases du dos : 72 de large, vignette 48 × 67', (
       tester,
     ) async {
       final cubit = await _pump(tester, _idle);
+      await _group(tester, SettingsGroup.duplex);
       final cell = find.byKey(ForgeKeys.backPreset(BackPreset.classic));
       expect(tester.getSize(cell).width, 72);
       expect(
@@ -252,8 +262,11 @@ void main() {
       tester,
     ) async {
       final cubit = await _pump(tester, _idle);
+      await _group(tester, SettingsGroup.cards);
+      // FT-132 : libellé de réglage, 14 `fg3` sans gras.
       final label = _style(tester, languageGroupTitle);
-      expect(label.fontWeight, FontWeight.w700);
+      expect(label.fontSize, ForgeSize.body);
+      expect(label.fontWeight, isNot(FontWeight.w700));
       final menu = find.byKey(ForgeKeys.languageMenu);
       expect(tester.getSize(menu), const Size(200, 32));
       expect(
@@ -272,6 +285,7 @@ void main() {
       tester,
     ) async {
       await _pump(tester, _idle);
+      await _group(tester, SettingsGroup.duplex);
       final button = find.byKey(ForgeKeys.calibrationButton);
       await tester.ensureVisible(button);
       expect(tester.getSize(button).height, 32);
@@ -290,6 +304,7 @@ void main() {
         tester,
         _idle.copyWith(calibration: const CalibrationRunning()),
       );
+      await _group(tester, SettingsGroup.duplex);
       expect(_inPanel(find.text('Écriture de la planche…')), findsOneWidget);
       expect(_inPanel(find.text(calibrationInlineHelp)), findsNothing);
     });
@@ -300,7 +315,7 @@ void main() {
       tester,
     ) async {
       await _pump(tester, _idle);
-      await _tab(tester, SettingsTab.render);
+      await _group(tester, SettingsGroup.cards);
       final title = _style(tester, illustrationGroupTitle);
       expect(title.fontSize, ForgeSize.body);
       expect(title.fontWeight, FontWeight.w700);
@@ -328,9 +343,11 @@ void main() {
         ),
       );
       final cubit = await _pump(tester, state);
-      await _tab(tester, SettingsTab.render);
-      expect(_inPanel(find.text('+15 · +25 %')), findsOneWidget);
-      expect(_inPanel(find.text(colorActiveNote)), findsNothing);
+      await _group(tester, SettingsGroup.color);
+      // FT-132 : le nom du préréglage résume la ligne du groupe (RB4).
+      expect(_inPanel(find.text('Personnalisé')), findsNWidgets(3));
+      // FT-132 (RB4) : la note du pilote suit la paire, aussi en Personnalisé.
+      expect(_inPanel(find.text(colorActiveNote)), findsOneWidget);
       final slider = find.byKey(ForgeKeys.colorMidtones);
       await tester.ensureVisible(slider);
       expect(tester.getSize(slider).height, 20);
@@ -353,7 +370,7 @@ void main() {
         tester,
         _idle.copyWith(input: const PastedDecklist('1 Sol Ring')),
       );
-      await _tab(tester, SettingsTab.render);
+      await _group(tester, SettingsGroup.color);
       final button = find.byKey(ForgeKeys.colorSheetButton);
       await tester.ensureVisible(button);
       expect(tester.getSize(button).height, 32);
@@ -371,11 +388,12 @@ void main() {
       tester,
     ) async {
       final cubit = await _pump(tester, _idle);
-      await _tab(tester, SettingsTab.installation);
+      await _group(tester, SettingsGroup.files);
       expect(_inPanel(find.text(bundledEnginePath)), findsOneWidget);
       expect(_inPanel(find.text('realesrgan-x4plus')), findsOneWidget);
       expect(_inPanel(find.text(cacheImagesTitle)), findsOneWidget);
-      expect(_inPanel(find.text('Licences')), findsOneWidget);
+      // FT-132 : les licences vont dans « À propos ».
+      expect(_inPanel(find.text('Licences')), findsNothing);
       expect(_inPanel(find.text(skipUpscaleLabel)), findsOneWidget);
       for (final gone in [engineAutoLabel, skipUpscaleHelp, 'CACHE']) {
         expect(_inPanel(find.text(gone)), findsNothing, reason: gone);
@@ -387,7 +405,7 @@ void main() {
 
     testWidgets('AC-8 - moteur indisponible', (tester) async {
       await _pump(tester, _idle.copyWith(engine: const EngineUnavailable()));
-      await _tab(tester, SettingsTab.installation);
+      await _group(tester, SettingsGroup.files);
       expect(_inPanel(find.text(engineUnavailableLabel)), findsOneWidget);
       expect(_inPanel(find.text('realesrgan-x4plus')), findsNothing);
     });

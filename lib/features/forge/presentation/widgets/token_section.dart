@@ -21,6 +21,7 @@ import 'preview_grid.dart';
 import 'skeleton.dart';
 import 'card_format_scope.dart';
 import 'card_fan.dart';
+import 'copies_stepper.dart';
 import '../../domain/copy_slots.dart';
 
 /// Section « Jetons » de l'Aperçu (FT-022, maquette `refs/jetons/`) : trait
@@ -934,6 +935,8 @@ class _Checkbox extends StatelessWidget {
 /// cases de 22 séparées d'un filet ; `−` grisé à 1 ; sans [onQty] (jeton
 /// décoché) : grisé, sans action. FT-029 : zones de clic de 28 × 36 aux deux
 /// bouts, invisibles, débordant de 7 au-dessus et au-dessous.
+/// Compteur d'une tuile ou d'un éventail de jetons : le compteur partagé
+/// (FT-134, `copies_stepper.dart`) avec les clés des jetons.
 class _Stepper extends StatelessWidget {
   const _Stepper({
     required this.tile,
@@ -942,8 +945,7 @@ class _Stepper extends StatelessWidget {
     this.touch = false,
   });
 
-  static const double hitHeight = 36;
-  static const double hitWidth = 28;
+  static const double hitHeight = CopiesStepper.hitHeight;
 
   final String tile;
   final int qty;
@@ -953,87 +955,14 @@ class _Stepper extends StatelessWidget {
   final bool touch;
 
   @override
-  Widget build(BuildContext context) {
-    final c = ForgeColors.of(context);
-    final canMinus = qty > 1 && onQty != null;
-    final canPlus = onQty != null;
-    final cell = touch ? hitHeight : 22.0;
-    Widget glyph(IconData icon, bool active) => SizedBox(
-      width: cell,
-      child: Icon(icon, size: touch ? 16 : 12, color: active ? c.fg1 : c.fg3),
-    );
-    Widget hit(Key key, bool active, VoidCallback onTap) => MouseRegion(
-      cursor: active ? SystemMouseCursors.click : MouseCursor.defer,
-      child: GestureDetector(
-        key: key,
-        behavior: HitTestBehavior.opaque,
-        onTap: active ? onTap : null,
-        child: SizedBox(width: touch ? cell : hitWidth, height: hitHeight),
-      ),
-    );
-    final divider = VerticalDivider(width: 1, thickness: 1, color: c.bd);
-    return SizedBox(
-      key: ForgeKeys.tokenStepper(tile),
-      height: hitHeight,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          Container(
-            height: cell,
-            decoration: BoxDecoration(border: Border.all(color: c.bd)),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                glyph(ForgeIcons.minus, canMinus),
-                divider,
-                ConstrainedBox(
-                  constraints: BoxConstraints(minWidth: cell),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 6),
-                    child: Center(
-                      widthFactor: 1,
-                      child: Text(
-                        '$qty',
-                        style: touch
-                            ? ForgeText.mono(
-                                ForgeSize.body,
-                                color: onQty == null ? c.fg3 : c.fg1,
-                              )
-                            : ForgeText.mono(
-                                ForgeSize.caption,
-                                color: onQty == null ? c.fg3 : c.fg1,
-                              ),
-                      ),
-                    ),
-                  ),
-                ),
-                divider,
-                glyph(ForgeIcons.plus, canPlus),
-              ],
-            ),
-          ),
-          Positioned(
-            left: 0,
-            top: 0,
-            child: hit(
-              ForgeKeys.tokenMinus(tile),
-              canMinus,
-              () => onQty!(qty - 1),
-            ),
-          ),
-          Positioned(
-            right: 0,
-            top: 0,
-            child: hit(
-              ForgeKeys.tokenPlus(tile),
-              canPlus,
-              () => onQty!(qty + 1),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => CopiesStepper(
+    key: ForgeKeys.tokenStepper(tile),
+    minusKey: ForgeKeys.tokenMinus(tile),
+    plusKey: ForgeKeys.tokenPlus(tile),
+    qty: qty,
+    onQty: onQty,
+    touch: touch,
+  );
 }
 
 /// Code d'un art dans la légende d'un éventail (FT-122) : le design, ou le

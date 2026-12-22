@@ -3,20 +3,27 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:proxyforge/features/forge/domain/color_correction.dart';
 import 'package:proxyforge/features/forge/domain/models/cache_stats.dart';
 import 'package:proxyforge/features/forge/domain/models/engine_status.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
+import 'package:proxyforge/features/forge/presentation/forge_keys.dart';
 import 'package:proxyforge/features/forge/presentation/formats.dart';
 import 'package:proxyforge/features/forge/presentation/mobile/mobile_forge_page.dart';
-import 'package:proxyforge/features/forge/presentation/mobile/mobile_formats.dart';
 import 'package:proxyforge/features/forge/presentation/mobile/mobile_keys.dart';
+import 'package:proxyforge/features/forge/presentation/mobile/widgets/mobile_top_bar.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_theme.dart';
+import 'package:proxyforge/features/forge/presentation/web/web_formats.dart';
+import 'package:proxyforge/features/forge/presentation/widgets/forge_segmented.dart';
+import 'package:proxyforge/features/forge/presentation/widgets/settings_groups.dart';
 
 import '../../../../support/images.dart';
 
+/// FT-132 R2 (AC-10 à AC-12) : Réglages du téléphone et du web étroit en
+/// liste puis détail (maquette refs/reglages-refonte RB8, RB9, RB10, RB14).
 class MockForgeCubit extends MockCubit<ForgeState> implements ForgeCubit {
   // FT-105, FT-107 : la planche de l'accueil demande ses premières
   // impressions ; le cubit simulé n'en trouve aucune.
@@ -48,53 +55,60 @@ const _open = ForgeState(
   input: PastedDecklist('1 Sol Ring (C21) 263'),
 );
 
-final _duplexOff = _open.copyWith(
-  settings: _settings.copyWith(
-    print: _settings.print.copyWith(duplex: Duplex.off),
-  ),
-);
+ForgeState _print(PrintSettings Function(PrintSettings) edit) =>
+    _open.copyWith(settings: _settings.copyWith(print: edit(_settings.print)));
 
-Widget _app(ForgeCubit cubit) => MaterialApp(
-  theme: forgeTheme(Brightness.light),
-  home: BlocProvider<ForgeCubit>.value(
-    value: cubit,
-    child: const MobileForgePage(thumbnailImage: fakeThumbnail),
-  ),
-);
-
-Future<MockForgeCubit> _pump(WidgetTester tester, ForgeState state) async {
-  tester.view.physicalSize = _phone;
+Future<MockForgeCubit> _pump(
+  WidgetTester tester,
+  ForgeState state, {
+  bool web = false,
+  Size size = _phone,
+}) async {
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final cubit = MockForgeCubit();
   whenListen(cubit, const Stream<ForgeState>.empty(), initialState: state);
-  await tester.pumpWidget(_app(cubit));
+  when(cubit.clearCache).thenAnswer((_) async {});
+  when(() => cubit.buildCalibrationSheet()).thenAnswer((_) async {});
+  when(() => cubit.chooseBackPreset(any())).thenAnswer((_) async {});
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: forgeTheme(Brightness.light),
+      home: BlocProvider<ForgeCubit>.value(
+        value: cubit,
+        child: MobileForgePage(thumbnailImage: fakeThumbnail, isWeb: web),
+      ),
+    ),
+  );
+  await _settle(tester);
   return cubit;
 }
 
 /// Les tuiles de dos portent un squelette animé en boucle tant que l'asset
 /// n'est pas décodé : `pumpAndSettle` ne rendrait jamais la main.
 Future<void> _settle(WidgetTester tester) async {
-  // Une frame pour monter la route / le widget, une autre pour finir ses
-  // animations (feuille modale : 250 ms).
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 400));
 }
 
-/// FT-103 : une ligne inerte est atténuée à 50 % (Opacity sous la ligne).
-double _opacityOf(WidgetTester tester, Key row) => tester
-    .widget<Opacity>(
-      find.descendant(of: find.byKey(row), matching: find.byType(Opacity)),
-    )
-    .opacity;
-
-/// FT-103 : le dos se choisit dans une feuille ouverte par sa ligne.
-Future<void> _openBackSheet(WidgetTester tester) async {
-  await tester.ensureVisible(find.byKey(MobileKeys.rowBack));
+Future<void> _openGroup(WidgetTester tester, SettingsGroup group) async {
+  final row = find.byKey(ForgeKeys.settingsGroup(group));
+  await tester.ensureVisible(row);
   await _settle(tester);
-  await tester.tap(find.byKey(MobileKeys.rowBack));
+  await tester.tap(row);
   await _settle(tester);
 }
+
+Finder _barTitle(String text) =>
+    find.descendant(of: find.byType(MobileTopBar), matching: find.text(text));
+
+double _top(WidgetTester tester, Finder f) => tester.getTopLeft(f.first).dy;
+
+bool _ignored(WidgetTester tester, Finder f) => find
+    .ancestor(of: f, matching: find.byType(IgnorePointer))
+    .evaluate()
+    .any((e) => (e.widget as IgnorePointer).ignoring);
 
 void main() {
   setUpAll(() {
@@ -104,321 +118,273 @@ void main() {
     registerFallbackValue(CutLayout.guillotine);
     registerFallbackValue(CardMarks.straight);
     registerFallbackValue(BackPreset.classic);
-  });
-  setUp(TestWidgetsFlutterBinding.ensureInitialized);
-
-  testWidgets('FT-060 AC-11 (FT-103) - One list, no tabs, no Rendu', (
-    tester,
-  ) async {
-    await _pump(tester, _open);
-    for (final gone in ['Deck', 'Installation', 'Rendu']) {
-      expect(find.text(gone), findsNothing, reason: gone);
-    }
+    registerFallbackValue(ColorPreset.neutral);
   });
 
-  group('FT-047 AC-1 (FT-103) — page', () {
-    testWidgets('AC-1 - Settings replace the phase screen, three groups', (
+  group('FT-132 AC-10 — premier niveau', () {
+    testWidgets('AC-10 - Papier, Disposition, then the two families', (
       tester,
     ) async {
       final cubit = await _pump(tester, _open);
 
-      expect(find.text('Réglages'), findsOneWidget);
-      expect(find.text('Impression'), findsOneWidget);
-      expect(find.text('Cartes'), findsOneWidget);
+      expect(_barTitle('Réglages'), findsOneWidget);
       expect(find.text('DECKLIST'), findsNothing);
       expect(find.byKey(MobileKeys.forgeButton), findsNothing);
-      await tester.ensureVisible(find.text('Fichiers'));
-      expect(find.text('Fichiers'), findsOneWidget);
+
+      final paper = find.byKey(ForgeKeys.paperMenu);
+      expect(
+        find.descendant(of: paper, matching: find.text('A4 · 210 × 297 mm')),
+        findsOneWidget,
+      );
+      // Libellé au-dessus, menu pleine largeur (marges 16).
+      expect(_top(tester, find.text('Papier')), lessThan(_top(tester, paper)));
+      expect(tester.getSize(paper).width, _phone.width - 32);
+      final layout = find.byKey(ForgeKeys.segment(CutLayout.guillotine));
+      expect(
+        _top(tester, find.text('Disposition de coupe')),
+        lessThan(_top(tester, layout)),
+      );
+      expect(find.text('Perso'), findsNothing);
+      expect(find.text('Fond perdu'), findsNothing);
+
+      final first = find.byKey(ForgeKeys.settingsGroup(SettingsGroup.print));
+      expect(_top(tester, layout), lessThan(_top(tester, first)));
+      expect(
+        _top(tester, find.text('Cette impression')),
+        lessThan(_top(tester, first)),
+      );
+      expect(tester.getSize(first).height, 57, reason: '56 + filet');
+
+      for (final (group, title, summary) in [
+        (SettingsGroup.print, 'Impression', 'A4 · Massicot · 1 mm'),
+        (SettingsGroup.duplex, 'Recto-verso et dos', 'Bord long · Officiel'),
+        (SettingsGroup.cards, 'Cartes', 'Anglais'),
+        (SettingsGroup.color, 'Couleur', 'Neutre'),
+        (SettingsGroup.language, 'Langue de l’app', 'Français'),
+        (SettingsGroup.files, 'Fichiers', formatBytes(1300000000)),
+        (SettingsGroup.about, 'À propos', null),
+      ]) {
+        final row = find.byKey(ForgeKeys.settingsGroup(group));
+        await tester.ensureVisible(row);
+        await _settle(tester);
+        expect(
+          find.descendant(of: row, matching: find.text(title)),
+          findsOneWidget,
+          reason: title,
+        );
+        if (summary != null) {
+          expect(
+            find.descendant(of: row, matching: find.textContaining(summary)),
+            findsOneWidget,
+            reason: summary,
+          );
+        }
+      }
+      expect(
+        _top(tester, find.text('Application')),
+        lessThan(
+          _top(
+            tester,
+            find.byKey(ForgeKeys.settingsGroup(SettingsGroup.language)),
+          ),
+        ),
+      );
+      // Pied du premier niveau sur téléphone (app).
+      expect(
+        find.textContaining('Upscale indisponible sur mobile'),
+        findsOneWidget,
+      );
+
+      // Disposition agit depuis le premier niveau.
+      final press = find.byKey(ForgeKeys.segment(CutLayout.press));
+      await tester.ensureVisible(press);
+      await _settle(tester);
+      await tester.tap(press);
+      verify(() => cubit.setCutLayout(CutLayout.press)).called(1);
+    });
+
+    testWidgets('AC-10 - Web narrow: « Ce navigateur », no upscale line', (
+      tester,
+    ) async {
+      await _pump(tester, _open, web: true, size: const Size(390, 844));
+      final files = find.byKey(ForgeKeys.settingsGroup(SettingsGroup.files));
+      await tester.ensureVisible(files);
+      await _settle(tester);
+      expect(
+        find.descendant(of: files, matching: find.text('Ce navigateur')),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('Upscale indisponible sur mobile'),
+        findsNothing,
+      );
+      await _openGroup(tester, SettingsGroup.files);
+      expect(_barTitle('Ce navigateur'), findsOneWidget);
+      expect(find.text(webImagesTitle), findsOneWidget);
+      expect(find.text('Vider le cache'), findsOneWidget);
+    });
+  });
+
+  group('FT-132 AC-11 — détail et retour', () {
+    testWidgets('AC-11 - A row opens its detail, back returns, back again '
+        'closes', (tester) async {
+      final cubit = await _pump(tester, _open);
+
+      await _openGroup(tester, SettingsGroup.duplex);
+      expect(_barTitle('Recto-verso et dos'), findsOneWidget);
+      expect(_barTitle('Réglages'), findsNothing);
+      expect(
+        find.byKey(ForgeKeys.settingsGroup(SettingsGroup.duplex)),
+        findsNothing,
+      );
+      expect(find.text('Alignement du recto-verso'), findsOneWidget);
+      expect(find.text('Dos intégrés'), findsOneWidget);
+
+      await tester.tap(find.byKey(MobileKeys.settingsBack));
+      await _settle(tester);
+      verifyNever(cubit.closeSettings);
+      expect(_barTitle('Réglages'), findsOneWidget);
+      expect(
+        find.byKey(ForgeKeys.settingsGroup(SettingsGroup.duplex)),
+        findsOneWidget,
+      );
 
       await tester.tap(find.byKey(MobileKeys.settingsBack));
       verify(cubit.closeSettings).called(1);
     });
   });
 
-  group('FT-047 AC-2 — Impression', () {
-    testWidgets('AC-2 - Paper and bleed open option sheets', (tester) async {
+  group('FT-132 AC-12 — détail sur écran étroit', () {
+    testWidgets('AC-12 - Impression: Papier and Disposition again, labels '
+        'above full-width controls', (tester) async {
       final cubit = await _pump(tester, _open);
+      await _openGroup(tester, SettingsGroup.print);
 
-      expect(find.text('Papier'), findsOneWidget);
-      expect(find.text('A4'), findsOneWidget);
-      expect(find.text('Fond perdu'), findsOneWidget);
-      expect(find.text('1 mm'), findsOneWidget);
-
-      await tester.tap(find.byKey(MobileKeys.rowPaper));
-      await _settle(tester);
+      expect(_barTitle('Impression'), findsOneWidget);
+      expect(find.byKey(ForgeKeys.paperMenu), findsOneWidget);
+      expect(find.text('Disposition de coupe'), findsOneWidget);
+      expect(find.text('Selon la disposition · Massicot'), findsOneWidget);
       expect(
-        find.byKey(MobileKeys.paperOption(PaperSize.letter)),
+        find.text('Les petits traits aux coins de chaque carte.'),
         findsOneWidget,
       );
-      await tester.tap(find.byKey(MobileKeys.paperOption(PaperSize.letter)));
-      await _settle(tester);
-      verify(() => cubit.setPaper(PaperSize.letter)).called(1);
-      expect(
-        find.byKey(MobileKeys.paperOption(PaperSize.letter)),
-        findsNothing,
-      );
 
-      await tester.tap(find.byKey(MobileKeys.rowBleed));
-      await _settle(tester);
-      await tester.tap(find.byKey(MobileKeys.bleedOption(Bleed.mm2)));
-      await _settle(tester);
-      verify(() => cubit.setBleed(Bleed.mm2)).called(1);
+      final bleed = find.byType(ForgeSegmented<Bleed>);
+      expect(
+        _top(tester, find.text('Fond perdu')),
+        lessThan(_top(tester, bleed)),
+      );
+      // Pleine largeur dans le bloc rattaché : 402 − 2 × 16 − (5 + 2 + 14).
+      expect(tester.getSize(bleed).width, closeTo(402 - 32 - 21, 1));
+
+      await tester.tap(find.byKey(ForgeKeys.segment(Bleed.mm3)));
+      verify(() => cubit.setBleed(Bleed.mm3)).called(1);
     });
 
-    testWidgets('FT-058 AC-6 - Découpe row opens a sheet and picks Presse', (
+    testWidgets('AC-12 - Silhouette greys fond perdu and traits', (
       tester,
     ) async {
-      final cubit = await _pump(tester, _open);
-
-      expect(find.text(cutLayoutRowLabel), findsOneWidget);
-      expect(find.text(cutLayoutLabel(CutLayout.guillotine)), findsOneWidget);
-      expect(find.text(cutLayoutTooltip(CutLayout.guillotine)), findsOneWidget);
-
-      await tester.tap(find.byKey(MobileKeys.rowCutLayout));
-      await _settle(tester);
-      expect(
-        find.byKey(MobileKeys.cutLayoutOption(CutLayout.press)),
-        findsOneWidget,
-      );
-      await tester.tap(find.byKey(MobileKeys.cutLayoutOption(CutLayout.press)));
-      await _settle(tester);
-      verify(() => cubit.setCutLayout(CutLayout.press)).called(1);
-    });
-
-    testWidgets('FT-081 AC-9 - Silhouette option, inert mark rows, notes', (
-      tester,
-    ) async {
-      final cubit = await _pump(tester, _open);
-      await tester.tap(find.byKey(MobileKeys.rowCutLayout));
-      await _settle(tester);
-      expect(
-        find.byKey(MobileKeys.cutLayoutOption(CutLayout.silhouette)),
-        findsOneWidget,
-      );
-      await tester.tap(
-        find.byKey(MobileKeys.cutLayoutOption(CutLayout.silhouette)),
-      );
-      await _settle(tester);
-      verify(() => cubit.setCutLayout(CutLayout.silhouette)).called(1);
-
-      final silhouette = await _pump(
-        tester,
-        _open.copyWith(
-          settings: _settings.copyWith(
-            print: _settings.print.copyWith(cutLayout: CutLayout.silhouette),
-          ),
-        ),
-      );
-      expect(find.text(cutLayoutLabel(CutLayout.silhouette)), findsOneWidget);
-      expect(find.text(cutLayoutTooltip(CutLayout.silhouette)), findsOneWidget);
-      expect(find.text(silhouetteTemplatesNote), findsOneWidget);
-      for (final row in [MobileKeys.rowBleed, MobileKeys.rowCardMarks]) {
-        expect(_opacityOf(tester, row), 0.5, reason: '$row');
-        await tester.tap(find.byKey(row), warnIfMissed: false);
-        await _settle(tester);
-      }
-      expect(find.byKey(MobileKeys.bleedOption(Bleed.mm2)), findsNothing);
-      verifyNever(() => silhouette.setBleed(any()));
-      verifyNever(() => silhouette.setCardMarks(any()));
-    });
-
-    testWidgets(
-      'FT-059 AC-5 - Traits aux cartes row opens a sheet and picks Arrondis',
-      (tester) async {
-        final cubit = await _pump(tester, _open);
-
-        expect(find.text(cardMarksRowLabel), findsOneWidget);
-        expect(find.text(cardMarksLabel(CardMarks.straight)), findsOneWidget);
-
-        await tester.tap(find.byKey(MobileKeys.rowCardMarks));
-        await _settle(tester);
-        for (final m in CardMarks.values) {
-          expect(find.byKey(MobileKeys.cardMarksOption(m)), findsOneWidget);
-        }
-        await tester.tap(
-          find.byKey(MobileKeys.cardMarksOption(CardMarks.rounded)),
-        );
-        await _settle(tester);
-        verify(() => cubit.setCardMarks(CardMarks.rounded)).called(1);
-      },
-    );
-
-    // FT-103 (MB12) : une ligne Recto-verso à trois choix remplace
-    // l'interrupteur et le sens de retournement (FT-055), voir
-    // `mobile_jetons_reglages_test.dart`.
-    testWidgets('AC-2 - The duplex row shows the edge and its note', (
-      tester,
-    ) async {
-      await _pump(tester, _open);
-      expect(
-        find.descendant(
-          of: find.byKey(MobileKeys.rowDuplex),
-          matching: find.text('Bord long'),
-        ),
-        findsOneWidget,
-      );
-      expect(find.text(duplexNote(_settings.print)), findsOneWidget);
-    });
-
-    testWidgets('AC-2 - Duplex off: « Non » and the no-back note', (
-      tester,
-    ) async {
-      await _pump(tester, _duplexOff);
-      expect(
-        find.descendant(
-          of: find.byKey(MobileKeys.rowDuplex),
-          matching: find.text('Non'),
-        ),
-        findsOneWidget,
-      );
-      expect(find.text(backImageHelpNoDuplex), findsOneWidget);
-    });
-  });
-
-  group('FT-047 AC-3 — Image du dos', () {
-    testWidgets('AC-3 - Five tiles, selection and actions', (tester) async {
-      final cubit = await _pump(tester, _open);
-      when(() => cubit.chooseBackPreset(any())).thenAnswer((_) async {});
-      when(cubit.chooseBackImage).thenAnswer((_) async {});
-      await _openBackSheet(tester);
-
-      for (final p in BackPreset.values) {
-        expect(
-          find.descendant(
-            of: find.byKey(MobileKeys.backTile(p)),
-            matching: find.text(p.label),
-          ),
-          findsOneWidget,
-        );
-      }
-      expect(find.text('Aucune'), findsOneWidget);
-      expect(find.text('Personnalisée'), findsOneWidget);
-      expect(
-        find.descendant(
-          of: find.byKey(MobileKeys.backTile(BackPreset.classic)),
-          matching: find.byIcon(Icons.check),
-        ),
-        findsOneWidget,
-      );
-
-      // Choisir ferme la feuille (FT-103) : on la rouvre à chaque fois.
-      await tester.tap(find.byKey(MobileKeys.backTile(BackPreset.proxy)));
-      await _settle(tester);
-      verify(() => cubit.chooseBackPreset(BackPreset.proxy)).called(1);
-      await _openBackSheet(tester);
-      await tester.tap(find.byKey(MobileKeys.backTileNone));
-      await _settle(tester);
-      verify(cubit.clearBackImage).called(1);
-      await _openBackSheet(tester);
-      // La tuile Personnalisée dépasse l'écran : on fait défiler la liste.
-      await tester.drag(
-        find.byKey(MobileKeys.backTile(BackPreset.proxy)),
-        const Offset(-250, 0),
-      );
-      await _settle(tester);
-      await tester.tap(find.byKey(MobileKeys.backTileCustom));
-      await _settle(tester);
-      verify(cubit.chooseBackImage).called(1);
-    });
-
-    testWidgets('AC-3 - Custom image selects the custom tile', (tester) async {
       await _pump(
         tester,
-        _open.copyWith(
-          settings: _settings.copyWith(
-            print: _settings.print.copyWith(
-              backPreset: null,
-              backImagePath: '/photos/mine.jpg',
-            ),
-          ),
-        ),
+        _print((p) => p.copyWith(cutLayout: CutLayout.silhouette)),
       );
-      expect(find.text('Personnalisée'), findsOneWidget);
-      await _openBackSheet(tester);
-
-      expect(
-        find.descendant(
-          of: find.byKey(MobileKeys.backTileCustom),
-          matching: find.byIcon(Icons.check),
-        ),
-        findsOneWidget,
-      );
+      await _openGroup(tester, SettingsGroup.print);
+      for (final value in <Object>[
+        Bleed.mm1,
+        CutMarks.front,
+        CardMarks.straight,
+      ]) {
+        expect(
+          _ignored(tester, find.byKey(ForgeKeys.segment(value))),
+          isTrue,
+          reason: '$value',
+        );
+      }
+      expect(find.text(silhouetteTemplatesNote), findsOneWidget);
     });
 
-    testWidgets('AC-3 - Duplex off makes the back row inert', (tester) async {
-      final cubit = await _pump(tester, _duplexOff);
-      await tester.ensureVisible(find.byKey(MobileKeys.rowBack));
-      await _settle(tester);
-      expect(_opacityOf(tester, MobileKeys.rowBack), 0.5);
-      await tester.tap(find.byKey(MobileKeys.rowBack), warnIfMissed: false);
-      await _settle(tester);
-      expect(find.byKey(MobileKeys.backTile(BackPreset.proxy)), findsNothing);
-      verifyNever(() => cubit.chooseBackPreset(any()));
-    });
-  });
-
-  group('FT-047 AC-4 — Installation', () {
-    testWidgets('FT-057 AC-7 - The print group offers the calibration sheet', (
+    testWidgets('AC-12 - Recto-verso et dos: calibration and back tiles', (
       tester,
     ) async {
       final cubit = await _pump(tester, _open);
-      when(() => cubit.buildCalibrationSheet()).thenAnswer((_) async {});
-      await _settle(tester);
+      await _openGroup(tester, SettingsGroup.duplex);
 
-      expect(find.text(calibrationButtonLabel), findsOneWidget);
-      expect(find.text(calibrationNote(null)), findsOneWidget);
-
-      final button = find.byKey(MobileKeys.calibrationButton);
-      await tester.ensureVisible(button);
+      final calibration = find.byKey(ForgeKeys.calibrationButton);
+      await tester.ensureVisible(calibration);
       await _settle(tester);
-      await tester.tap(button);
+      await tester.tap(calibration);
       await _settle(tester);
-
       verify(() => cubit.buildCalibrationSheet()).called(1);
+
+      final proxy = find.byKey(ForgeKeys.backPreset(BackPreset.proxy));
+      await tester.ensureVisible(proxy);
+      await _settle(tester);
+      await tester.tap(proxy);
+      verify(() => cubit.chooseBackPreset(BackPreset.proxy)).called(1);
     });
 
-    testWidgets('AC-4 - Files, cache and upscale', (tester) async {
-      final cubit = await _pump(tester, _open);
-      when(cubit.clearCache).thenAnswer((_) async {});
-      await tester.ensureVisible(find.byKey(MobileKeys.rowCache));
-      await _settle(tester);
+    testWidgets('AC-12 - Duplex off greys the backs, with its note', (
+      tester,
+    ) async {
+      await _pump(tester, _print((p) => p.copyWith(duplex: Duplex.off)));
+      await _openGroup(tester, SettingsGroup.duplex);
+      expect(find.text(backImageHelpNoDuplex), findsOneWidget);
+      expect(_ignored(tester, find.text('Dos intégrés')), isTrue);
+    });
 
+    testWidgets('AC-12 - Couleur: three presets only (E6)', (tester) async {
+      final cubit = await _pump(tester, _open);
+      await _openGroup(tester, SettingsGroup.color);
+      expect(_barTitle('Couleur'), findsOneWidget);
+      for (final p in [
+        ColorPreset.neutral,
+        ColorPreset.bright,
+        ColorPreset.vivid,
+      ]) {
+        expect(find.byKey(ForgeKeys.segment(p)), findsOneWidget);
+      }
+      expect(find.byKey(ForgeKeys.segment(ColorPreset.custom)), findsNothing);
+      expect(find.byKey(ForgeKeys.colorSheetButton), findsNothing);
+      await tester.tap(find.byKey(ForgeKeys.segment(ColorPreset.vivid)));
+      verify(() => cubit.setColorPreset(ColorPreset.vivid)).called(1);
+    });
+
+    testWidgets('AC-12 - Fichiers: folder, card images, clear', (tester) async {
+      final cubit = await _pump(tester, _open);
+      await _openGroup(tester, SettingsGroup.files);
+      expect(_barTitle('Fichiers'), findsOneWidget);
       expect(find.text('Enregistrer les PDF dans'), findsOneWidget);
       expect(find.text('Documents/proxyforge'), findsOneWidget);
-      // FT-114 : le cache sert à tous les jeux.
       expect(find.text('Images des cartes'), findsOneWidget);
-      expect(find.text(formatBytes(1300000000)), findsOneWidget);
-      expect(
-        find.textContaining('Upscale indisponible sur mobile'),
-        findsOneWidget,
-      );
-      expect(find.textContaining('via Upscayl'), findsNothing);
-
-      // FT-103 : le détail et « Vider le cache » sont dans une feuille.
-      await tester.tap(find.byKey(MobileKeys.rowCache));
-      await _settle(tester);
-      expect(
-        find.text('${formatBytes(1300000000)} · 412 images'),
-        findsOneWidget,
-      );
-      await tester.tap(find.byKey(MobileKeys.clearCacheButton));
-      await _settle(tester);
+      expect(find.text('Moteur d’upscale'), findsNothing);
+      await tester.tap(find.byKey(ForgeKeys.clearCacheButton));
       verify(cubit.clearCache).called(1);
+    });
+
+    testWidgets('AC-12 - À propos: version and Licences', (tester) async {
+      await _pump(tester, _open);
+      await _openGroup(tester, SettingsGroup.about);
+      expect(_barTitle('À propos'), findsOneWidget);
+      expect(find.textContaining('proxyforge'), findsWidgets);
+      final licences = find.text('Licences');
+      expect(licences, findsOneWidget);
+      await tester.tap(licences);
+      await tester.pumpAndSettle();
+      expect(find.byType(LicensePage), findsOneWidget);
     });
   });
 
-  group('FT-047 AC-5 — blocs retirés', () {
-    testWidgets('AC-5 - Removed blocks are absent', (tester) async {
-      await _pump(tester, _open);
-      for (final gone in [
-        'ZIP',
-        'Suffixe',
-        "Proposer l'impression à la fin",
-        'Proposer l’impression à la fin',
-        'Repères de coupe',
-      ]) {
-        expect(find.text(gone), findsNothing, reason: gone);
-      }
-    });
+  testWidgets('FT-047 AC-5 - Removed blocks are absent', (tester) async {
+    await _pump(tester, _open);
+    for (final gone in [
+      'ZIP',
+      'Suffixe',
+      'Deck',
+      'Installation',
+      'Rendu',
+      'Repères de coupe',
+    ]) {
+      expect(find.text(gone), findsNothing, reason: gone);
+    }
   });
 }

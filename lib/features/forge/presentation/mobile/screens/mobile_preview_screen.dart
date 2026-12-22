@@ -78,13 +78,23 @@ class MobilePreviewScreen extends StatelessWidget {
         Column(
           children: [
             _Header(
-              subtitle: AppStrings.of(context).mobilePreviewSubtitle(
-                unique,
-                preview.summary.cardCount,
-                language: preview.preferredLanguage,
-                progress: preview.languageProgress,
-                tokens: preview.tokens.where((t) => t.enabled).length,
-              ),
+              // FT-134 (Q1) : « 22 cartes · 3 planches » dès que le plan
+              // est calculé ; avant, le compte du chargement.
+              subtitle: switch (preview.fill) {
+                final fill? =>
+                  AppStrings.of(context).mobilePreviewSheetSubtitle(
+                    fill,
+                    language: preview.preferredLanguage,
+                    progress: preview.languageProgress,
+                  ),
+                null => AppStrings.of(context).mobilePreviewSubtitle(
+                  unique,
+                  preview.summary.cardCount,
+                  language: preview.preferredLanguage,
+                  progress: preview.languageProgress,
+                  tokens: preview.tokens.where((t) => t.enabled).length,
+                ),
+              },
               onBack: onBack,
               designCount: preview.designs.designs.length,
               onDesigns: () => DesignsDialog.showSheet(context, thumbnailImage),
@@ -98,10 +108,18 @@ class MobilePreviewScreen extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      AppStrings.of(context).mobilePreviewFooter(
-                        preview.modifiedCount,
-                        fallbacks: preview.fallbackCount,
-                      ),
+                      // FT-134 (Q1) : « 5 emplacements libres ».
+                      switch (preview.fill) {
+                        final fill? =>
+                          AppStrings.of(context).mobilePreviewFreeFooter(
+                            fill.free,
+                            fallbacks: preview.fallbackCount,
+                          ),
+                        null => AppStrings.of(context).mobilePreviewFooter(
+                          preview.modifiedCount,
+                          fallbacks: preview.fallbackCount,
+                        ),
+                      },
                       style: ForgeText.ui(ForgeSize.body, color: c.fg3),
                     ),
                   ),
@@ -165,6 +183,10 @@ class MobilePreviewScreen extends StatelessWidget {
                       // FT-126 : exemplaire par exemplaire, comme sur desktop.
                       collapsed: state.collapsed,
                       onOpenCopy: context.read<ForgeCubit>().openCopy,
+                      onStepCardCopies: context
+                          .read<ForgeCubit>()
+                          .stepCardCopies,
+                      onRemoveCard: context.read<ForgeCubit>().removeCard,
                       onApplyAll: context.read<ForgeCubit>().applyToAllCopies,
                       onApplyArt: context.read<ForgeCubit>().applyArtToCopy,
                       onToggleCategory: context

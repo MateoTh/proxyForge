@@ -84,6 +84,32 @@ class CornerArc extends Equatable {
   List<Object?> get props => [center, radius, corner];
 }
 
+/// Dessin des traits aux cartes (FT-132, Q2) : placement par rapport au bord
+/// fini, épaisseur du filet en mm (le liseré a la même), couleur. Les défauts
+/// redonnent le rendu d'avant FT-132 (filet noir hors de la carte, liseré
+/// blanc au-delà), à l'épaisseur près (0,1 mm au lieu de 0,25 pt).
+class CornerMarkStyle extends Equatable {
+  const CornerMarkStyle({
+    this.placement = CardMarkPlacement.outside,
+    this.widthMm = 0.1,
+    this.color = CardMarkColor.black,
+  });
+
+  CornerMarkStyle.of(PrintSettings settings)
+    : this(
+        placement: settings.cardMarkPlacement,
+        widthMm: settings.cardMarkWidth,
+        color: settings.cardMarkColor,
+      );
+
+  final CardMarkPlacement placement;
+  final double widthMm;
+  final CardMarkColor color;
+
+  @override
+  List<Object?> get props => [placement, widthMm, color];
+}
+
 enum PageOrientation { portrait, landscape }
 
 /// Feuille coupée en deux (FT-016) : `vertical` = moitiés côte à côte (trait
@@ -300,6 +326,7 @@ class PrintPage extends Equatable {
     required this.cutMarks,
     this.cornerMarks = const [],
     this.cornerArcs = const [],
+    this.cornerStyle = const CornerMarkStyle(),
     this.label,
     this.texts = const [],
     this.swatches = const [],
@@ -319,6 +346,9 @@ class PrintPage extends Equatable {
   /// Arcs des traits arrondis (FT-059) ; leurs amorces droites sont dans
   /// [cornerMarks].
   final List<CornerArc> cornerArcs;
+
+  /// Dessin de [cornerMarks] et [cornerArcs] (FT-132).
+  final CornerMarkStyle cornerStyle;
 
   /// « Verso » sur les pages de dos, `null` sinon.
   final String? label;
@@ -340,6 +370,7 @@ class PrintPage extends Equatable {
     cutMarks: cutMarks,
     cornerMarks: cornerMarks,
     cornerArcs: cornerArcs,
+    cornerStyle: cornerStyle,
     label: label,
     texts: texts,
     swatches: swatches,
@@ -353,6 +384,7 @@ class PrintPage extends Equatable {
     cutMarks,
     cornerMarks,
     cornerArcs,
+    cornerStyle,
     label,
     texts,
     swatches,

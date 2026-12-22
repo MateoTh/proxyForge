@@ -278,23 +278,35 @@ void main() {
     testWidgets('Active chips, count, clear one, clear all, checkbox', (
       tester,
     ) async {
+      // FT-134 : la ligne porte aussi « Exemplaires », le compteur et
+      // « Retirer du deck » ; avec la police des tests (une lettre = 14 px)
+      // les filtres actifs défileraient à 1280.
       final cubit = await _pump(
         tester,
         _plainsOpen(
           filters: const ArtFilters(set: 'dsk', artist: 'Dan Mumford'),
         ),
+        size: const Size(1600, 720),
       );
       expect(_inBar(find.text('Extension : DSK')), findsOneWidget);
       expect(_inBar(find.text('Dan Mumford')), findsOneWidget);
       expect(_inBar(find.text('1 impression sur 12')), findsOneWidget);
       expect(find.bySemanticsLabel('Retirer ce filtre'), findsNWidgets(2));
-      await tester.tap(find.byKey(ForgeKeys.filterSetClear));
+      // Les filtres défilent quand la ligne est pleine : chacun est amené à
+      // l'écran avant d'être touché.
+      Future<void> tap(Key key) async {
+        await tester.ensureVisible(find.byKey(key));
+        await tester.pump();
+        await tester.tap(find.byKey(key));
+      }
+
+      await tap(ForgeKeys.filterSetClear);
       verify(() => cubit.setSetFilter(null)).called(1);
-      await tester.tap(find.byKey(ForgeKeys.filterArtistClear));
+      await tap(ForgeKeys.filterArtistClear);
       verify(() => cubit.setArtistFilter(null)).called(1);
-      await tester.tap(find.byKey(ForgeKeys.filterClearAll));
+      await tap(ForgeKeys.filterClearAll);
       verify(cubit.clearFilters).called(1);
-      await tester.tap(find.byKey(ForgeKeys.filterFullArt));
+      await tap(ForgeKeys.filterFullArt);
       verify(() => cubit.setFullArtFilter(true)).called(1);
     });
   });
@@ -354,7 +366,12 @@ void main() {
     });
 
     testWidgets('Escape closes the list, not the panel', (tester) async {
-      final cubit = await _pump(tester, _plainsOpen());
+      // FT-134 : voir « Active chips » (police des tests).
+      final cubit = await _pump(
+        tester,
+        _plainsOpen(),
+        size: const Size(1600, 720),
+      );
       await tester.tap(find.byKey(ForgeKeys.filterArtist));
       await tester.pump();
       expect(find.byKey(ForgeKeys.filterList), findsOneWidget);

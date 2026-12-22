@@ -62,7 +62,6 @@ abstract interface class SettingsStrings {
     PrintSettings print, {
     CardFormat format = CardFormat.magic,
   });
-  String settingsTabLabel(SettingsTab tab);
   String silhouetteNote(PaperSize paper);
   String get silhouetteTemplatesNote;
   String get skipUpscaleLabel;
@@ -142,4 +141,53 @@ abstract interface class SettingsStrings {
   String get updateManualLabel;
   String updateDoneLabel(String version);
   String get updateHideLabel;
+  // --- FT-132 : Réglages en liste puis détail ------------------------------
+
+  /// Légende de la famille « Cette impression » ; l'autre famille reprend
+  /// [appGroupTitle].
+  String get settingsFamilyPrint;
+  String get duplexGroupTitle;
+  String get cardsIllustrationTitle;
+  String get filesEngineTitle;
+
+  /// « Selon la disposition · Massicot ».
+  String dependsOnLayout(String layout);
+  String get cardMarksNote;
+  String get silhouetteGreyNote;
+  String get duplexAlignLegend;
+
+  /// Segmenté du dos : « Dos intégrés » ([custom] faux) / « Image choisie ».
+  String backSourceLabel({required bool custom});
+
+  /// Papier et format : « A4 · 210 × 297 mm ».
+  String paperLabel(PaperSize paper);
+
+  /// Résumés des lignes de groupe.
+  String printSummary(PrintSettings print, String layout);
+  String duplexSummary(PrintSettings print);
+  String cacheGroupSummary(CacheStats? cache);
+  String webImagesSummary(CacheStats? cache);
+
+  // --- FT-132 R3 : détail des traits aux cartes -------------------------------
+
+  String get cardMarkDetailRow;
+  String get cardMarkDetailLegend;
+  String get cardMarkPlacementRow;
+  String cardMarkPlacementLabel(CardMarkPlacement placement);
+  String get cardMarkLengthRow;
+  String get cardMarkWidthRow;
+  String get cardMarkColorRow;
+  String cardMarkColorLabel(CardMarkColor color);
+
+  /// Valeur d'un compteur : « 2,5 mm », « 0,05 mm ».
+  String mmValue(double mm);
+
+  /// Résumé de la ligne « Détail » : « Dehors · 2,5 mm · 0,1 mm · noir ».
+  String cardMarkSummary(PrintSettings print);
+
+  // --- FT-132 R4 : cartes à deux côtés ----------------------------------------
+
+  String get twoSidedRow;
+  String twoSidedLabel(TwoSidedPrint value);
+  String get twoSidedNote;
 }
