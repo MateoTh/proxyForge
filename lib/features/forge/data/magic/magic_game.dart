@@ -14,7 +14,12 @@ import 'scryfall_token_resolver.dart';
 /// Magic (EN-006) : Scryfall pour les cartes, les impressions, les jetons et
 /// les langues, sur un même gateway (débit partagé) ; Gatherer pour les
 /// images hors anglais quand [scans] est fourni (FT-082 ; pas sur le web).
-Game magicGame({required HttpScryfallGateway gateway, ScanSource? scans}) {
+/// [mpc] : MPC Autofill (FT-138), sur desktop et mobile hors store.
+Game magicGame({
+  required HttpScryfallGateway gateway,
+  ScanSource? scans,
+  MpcSupport? mpc,
+}) {
   const faces = FaceExtractor();
   return Game(
     id: GameId.magic,
@@ -32,6 +37,7 @@ Game magicGame({required HttpScryfallGateway gateway, ScanSource? scans}) {
     // FT-079 : impressions localisées.
     localizer: LanguageLocalizer(gateway: gateway, faces: faces, scans: scans),
     scans: scans,
+    mpc: mpc,
     languages: CardLanguage.values,
   );
 }

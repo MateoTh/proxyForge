@@ -419,6 +419,7 @@ mixin FlowStringsEn implements FlowStrings {
   String failureTitle(ForgeFailure failure) => switch (failure) {
     SourceUnreachable(:final source) => 'Can’t reach $source',
     NoCardRecognized() => 'No card recognized',
+    MpcImageFailed() => 'MPC Autofill image not downloaded',
     OutputWriteFailed() => 'Couldn’t write the file',
   };
 
@@ -435,6 +436,9 @@ mixin FlowStringsEn implements FlowStrings {
           'match the expected format'
           '${copy == GameCopy.magic ? ' “1 Card name (SET) 123”' : ', for example ${copy.lineExample}'}'
           '. Nothing was sent to ${copy.source}.',
+    MpcImageFailed(:final card, :final creator) =>
+      'The image for $card ($creator) isn’t available right now. Images '
+          'already received are kept. Try again later or pick another art.',
     OutputWriteFailed(:final path, :final reason) =>
       'The file $path could not be written: $reason.',
   };

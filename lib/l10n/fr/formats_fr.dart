@@ -1144,6 +1144,7 @@ String pdfOutcomeDetail(PdfOutcome pdf) {
 String failureTitle(ForgeFailure failure) => switch (failure) {
   SourceUnreachable(:final source) => '$source injoignable',
   NoCardRecognized() => 'Aucune carte reconnue',
+  MpcImageFailed() => 'Image MPC Autofill non téléchargée',
   OutputWriteFailed() => 'Écriture impossible',
 };
 
@@ -1163,6 +1164,10 @@ String failureBody(
         : 'Aucune des $lineCount lignes lues ne correspond au format '
               'attendu, par exemple ${copy.lineExample}. Rien n’a été '
               'envoyé à ${copy.source}.',
+  MpcImageFailed(:final card, :final creator) =>
+    'L’image de $card ($creator) n’est pas disponible pour l’instant. Les '
+        'images déjà reçues sont gardées. Réessayez plus tard ou choisissez '
+        'un autre art.',
   OutputWriteFailed(:final path, :final reason) =>
     'Le fichier $path n’a pas pu être écrit : $reason.',
 };

@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../file_name_slug.dart';
+import '../mpc/mpc_art.dart';
 import 'card_language.dart';
 
 /// Clé d'unicité d'une carte : `<set>-<numéro>` ou `name-<slug>` en repli.
@@ -17,6 +18,12 @@ class CardKey extends Equatable {
   String toString() => value;
 }
 
+/// Clé d'une carte qui porte un art MPC (FT-138) : l'impression et sa langue
+/// ([base]), puis l'art de chaque face. Deux exemplaires au même recto et aux
+/// versos différents sont deux cartes.
+CardKey mpcKey(CardKey base, MpcArt? front, MpcArt? back) =>
+    CardKey('mpc~${base.value}~${front?.id ?? ''}~${back?.id ?? ''}');
+
 /// Section de la decklist où la ligne se trouve (FT-021) : le corps, ou la
 /// section `// Jetons`.
 enum DeckSection { main, tokens }
@@ -30,6 +37,8 @@ class CardRef extends Equatable {
     this.number,
     this.design,
     this.designId,
+    this.mpc,
+    this.mpcBound = false,
   });
 
   final String name;
@@ -42,9 +51,16 @@ class CardRef extends Equatable {
   /// Design de la bibliothèque lié au dos ; il change la [key].
   final String? designId;
 
+  /// Art MPC Autofill du dos (FT-138), tel qu'écrit.
+  final MpcArt? mpc;
+
+  /// L'art [mpc] est lié à ses images ; il change alors la [key].
+  final bool mpcBound;
+
   CardKey get key {
     final id = designId;
     if (id != null) return CardKey('perso-$id');
+    if (mpcBound) return mpcKey(printKey, mpc, null);
     return printKey;
   }
 
@@ -63,10 +79,29 @@ class CardRef extends Equatable {
     number: number,
     design: design,
     designId: id,
+    mpc: mpc,
+  );
+
+  /// Le dos lié aux images de son art [mpc].
+  CardRef withMpcBound() => CardRef(
+    name: name,
+    setCode: setCode,
+    number: number,
+    design: design,
+    mpc: mpc,
+    mpcBound: true,
   );
 
   @override
-  List<Object?> get props => [name, setCode, number, design, designId];
+  List<Object?> get props => [
+    name,
+    setCode,
+    number,
+    design,
+    designId,
+    mpc,
+    mpcBound,
+  ];
 }
 
 /// Une ligne de decklist reconnue.
@@ -82,6 +117,9 @@ class DeckEntry extends Equatable {
     this.designId,
     this.lang,
     this.resolvedLang,
+    this.mpc,
+    this.mpcBack,
+    this.mpcBound = false,
   });
 
   final int qty;
@@ -116,6 +154,14 @@ class DeckEntry extends Equatable {
   /// [key] (`<impression>~<code>`).
   final CardLanguage? resolvedLang;
 
+  /// Art MPC Autofill du recto et du verso (FT-138, `[mpc: …]` et
+  /// `[mpc-verso: …]`), tels qu'écrits.
+  final MpcArt? mpc;
+  final MpcArt? mpcBack;
+
+  /// Ces arts sont liés à leurs images ; ils changent alors la [key].
+  final bool mpcBound;
+
   CardKey? get backKey => back?.key;
 
   /// La ligne liée à son impression en [language].
@@ -130,6 +176,8 @@ class DeckEntry extends Equatable {
     designId: designId,
     lang: lang,
     resolvedLang: language,
+    mpc: mpc,
+    mpcBack: mpcBack,
   );
 
   /// La ligne liée au design [id].
@@ -144,7 +192,27 @@ class DeckEntry extends Equatable {
     designId: id,
     lang: lang,
     resolvedLang: resolvedLang,
+    mpc: mpc,
+    mpcBack: mpcBack,
   );
+
+  /// La ligne liée aux images de ses arts MPC ; [back] `null` : la carte n'a
+  /// pas de verso, ou garde le sien.
+  DeckEntry withMpcBound({required MpcArt? front, required MpcArt? back}) =>
+      DeckEntry(
+        qty: qty,
+        name: name,
+        setCode: setCode,
+        number: number,
+        section: section,
+        back: this.back,
+        design: design,
+        lang: lang,
+        resolvedLang: resolvedLang,
+        mpc: front,
+        mpcBack: back,
+        mpcBound: true,
+      );
 
   /// Le dos comme entrée à résoudre (même quantité, même section, son
   /// design FT-113).
@@ -159,6 +227,7 @@ class DeckEntry extends Equatable {
       section: section,
       design: b.design,
       designId: b.designId,
+      mpc: b.mpc,
     );
   }
 
@@ -174,16 +243,19 @@ class DeckEntry extends Equatable {
     designId: designId,
     lang: lang,
     resolvedLang: resolvedLang,
+    mpc: mpc,
+    mpcBack: mpcBack,
+    mpcBound: mpcBound,
   );
 
   CardKey get key {
     final id = designId;
     if (id != null) return CardKey('perso-$id');
     final l = resolvedLang;
-    if (l != null && l != CardLanguage.en) {
-      return CardKey('${printKey.value}~${l.code}');
-    }
-    return printKey;
+    final base = l != null && l != CardLanguage.en
+        ? CardKey('${printKey.value}~${l.code}')
+        : printKey;
+    return mpcBound ? mpcKey(base, mpc, mpcBack) : base;
   }
 
   /// L'impression de la ligne, quel que soit son design : la clé de
@@ -207,5 +279,8 @@ class DeckEntry extends Equatable {
     designId,
     lang,
     resolvedLang,
+    mpc,
+    mpcBack,
+    mpcBound,
   ];
 }

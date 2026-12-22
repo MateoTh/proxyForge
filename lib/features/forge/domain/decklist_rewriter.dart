@@ -6,6 +6,8 @@ import 'design_library.dart';
 import 'game/deck_parser.dart';
 import 'models/card_language.dart';
 import 'models/deck_entry.dart';
+import 'mpc/mpc_art.dart';
+import 'mpc/mpc_notation.dart';
 
 /// Remplace l'extension et le numéro de toutes les lignes désignant [key],
 /// sans toucher au reste : quantité, `x`, nom et espaces de bord tels
@@ -55,6 +57,7 @@ String _rewriteLine(
   DeckParser parser, {
   Object? design = _keepDesign,
   Object? lang = _keepDesign,
+  String? mpc,
 }) {
   final entry = parser.parseLine(line.trim());
   // Une ligne paire (FT-023) appartient à la section, réécrite entière.
@@ -80,6 +83,8 @@ String _rewriteLine(
     tags = tags.replaceAll(_designTagWithSpace, '');
     if (design is String) tags = '$tags${_designTag(design)}';
   }
+  // FT-138 : [mpc] remplace les suffixes MPC, en dernier ; `null` les garde.
+  if (mpc != null) tags = '${tags.replaceAll(mpcTagWithSpace, '')}$mpc';
   final head = parser.withoutPrinting(body);
   return '$head$target$tags$trailing';
 }
@@ -93,6 +98,8 @@ class CardLine extends Equatable {
     required this.number,
     this.design,
     this.lang,
+    this.mpc,
+    this.mpcBack,
   });
 
   final int qty;
@@ -104,8 +111,12 @@ class CardLine extends Equatable {
   /// suffixe (la ligne suit la langue préférée).
   final CardLanguage? lang;
 
+  /// Arts MPC du recto et du verso (FT-138) ; `null` : aucun suffixe.
+  final MpcArt? mpc;
+  final MpcArt? mpcBack;
+
   @override
-  List<Object?> get props => [qty, set, number, design, lang];
+  List<Object?> get props => [qty, set, number, design, lang, mpc, mpcBack];
 }
 
 /// Réécrit les lignes d'une carte (FT-065) : la première ligne de la section
@@ -158,6 +169,7 @@ String rewriteCardLines(
             parser,
             design: g.design,
             lang: g.lang,
+            mpc: mpcTags(g.mpc, g.mpcBack),
           ).replaceFirstMapped(
             // Sans quantité écrite (1 par défaut), elle est ajoutée.
             RegExp(r'^(\s*)(\d+|(?=\S))'),
@@ -213,22 +225,44 @@ String _join(List<_Row> rows, {required bool droppedLast}) {
   return out.toString();
 }
 
+/// L'art écrit sur une ligne, au-delà de l'impression (FT-138) : ce qui
+/// distingue deux lignes d'une même impression.
+class LineArt extends Equatable {
+  const LineArt({this.design, this.lang, this.mpc, this.mpcBack});
+
+  LineArt.of(DeckEntry e)
+    : this(design: e.design, lang: e.lang, mpc: e.mpc, mpcBack: e.mpcBack);
+
+  final String? design;
+  final CardLanguage? lang;
+  final MpcArt? mpc;
+  final MpcArt? mpcBack;
+
+  /// Le nom d'un design se compare sans casse (FT-077).
+  @override
+  List<Object?> get props => [design?.toLowerCase(), lang, mpc, mpcBack];
+}
+
 /// FT-134 : « + » / « − » d'une carte dans le panneau. La quantité de la
 /// **dernière** ligne de la section principale dont la clé est dans
 /// [lineKeys] change de [delta] ; seul le nombre change (`x`, nom,
 /// impression écrite ou non, suffixes, espaces et fin de ligne gardés) ; une
 /// ligne sans quantité (1) la reçoit ; à 0, la ligne disparaît. Les autres
-/// lignes, octet pour octet.
+/// lignes, octet pour octet. FT-138 : la ligne est la dernière qui porte
+/// [art] ; à défaut (`null`, ou une carte dont aucune ligne ne l'écrit), la
+/// dernière de la carte.
 String stepCardLine(
   String text, {
   required Set<CardKey> lineKeys,
   required int delta,
+  LineArt? art,
   DeckParser parser = const DecklistParser(),
 }) {
   final rows = _mainRows(text, parser);
-  final index = rows.lastIndexWhere(
-    (r) => r.$2 != null && lineKeys.contains(r.$2!.key),
-  );
+  bool ours((_Row, DeckEntry?) r) =>
+      r.$2 != null && lineKeys.contains(r.$2!.key);
+  var index = rows.lastIndexWhere((r) => ours(r) && LineArt.of(r.$2!) == art);
+  if (index < 0) index = rows.lastIndexWhere(ours);
   if (index < 0 || delta == 0) return text;
   final ((:line, :ending), entry) = rows[index];
   final next = entry!.qty + delta;
