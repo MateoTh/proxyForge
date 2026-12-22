@@ -300,6 +300,8 @@ class _CopyArtTileState extends State<CopyArtTile> {
     // FT-126 : une vignette de téléphone (64 de large) n'a pas la place du
     // cadre ; la langue et « Perso » restent.
     final roomy = BandTileSize.of(context).width >= 90;
+    // FT-138 : « MPC · Dom » y prend deux lignes, et dit déjà la source.
+    final mpcLines = g.hasMpc && !roomy ? 2 : 1;
     final chips = <Widget>[
       // FT-138 (Q7) : une carte tout en images MPC n'a pas de langue à dire.
       if (g.explicitLang case final lang? when !g.isFullyMpc)
@@ -385,7 +387,7 @@ class _CopyArtTileState extends State<CopyArtTile> {
                         g.design?.name ??
                             g.mpcLabel ??
                             cardCode(g.set, g.number),
-                        maxLines: 1,
+                        maxLines: mpcLines,
                         overflow: TextOverflow.ellipsis,
                         style: ForgeText.mono(ForgeSize.caption, color: c.fg1),
                       ),
@@ -412,11 +414,11 @@ class _CopyArtTileState extends State<CopyArtTile> {
                   overflow: TextOverflow.ellipsis,
                   style: ForgeText.ui(ForgeSize.caption, color: c.fg1),
                 ),
-              if (g.hasMpc || chips.isNotEmpty)
+              if (g.hasMpc && roomy || chips.isNotEmpty)
                 Row(
                   spacing: 4,
                   children: [
-                    if (g.hasMpc)
+                    if (g.hasMpc && roomy)
                       Flexible(
                         child: Text(
                           AppStrings.of(context).mpcTitle,
