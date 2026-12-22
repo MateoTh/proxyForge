@@ -1,18 +1,18 @@
 ---
 id: FT-134
 title: "Aperçu : changer le nombre d'exemplaires d'une carte, ou la retirer du deck, depuis le panneau du choix des arts (variante B)"
-status: approved
+status: done
 priority: medium
 assigned_to: "Matéo"
 assigned_agent: "claude"
 depends_on: [FT-122, FT-123, FT-124, FT-125, FT-126, FT-065, FT-121, FT-130, FT-133]
 evolves: "FT-122 / FT-126 (panneau et feuille d'une carte), FT-065 (message « Annuler »), FT-099 / FT-102 (pied de l'Aperçu)"
 created: 2026-12-21
-updated: 2026-12-21
+updated: 2026-12-22
 started: 2026-12-21
-completed:
+completed: 2026-12-22
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P7
 ---
 
 # FT-134 : Exemplaires et retrait d'une carte dans le choix des arts
@@ -388,7 +388,7 @@ impression déjà chargée).
       960 × 680 (QB1 sombre et clair, QB2 à QB5), 800 × 600 (Q7),
       téléphone 390 × 844 (QB6, QB7, QB9) et web étroit (QB8) ; Magic, et
       une capture par autre jeu (QB2).
-- [ ] AC-13 Essai réel par Matéo : macOS, web, téléphone (simulateur).
+- [x] AC-13 Essai réel par Matéo : macOS, web, téléphone (simulateur).
 
 ## Cible de convergence
 
@@ -558,7 +558,7 @@ Fonctionnalité: Exemplaires et retrait d'une carte dans le choix des arts
 | AC-9 | — | Cubit (export, copie) | Cubit | tests verts ; accueil : decklist réécrite au retour |
 | AC-10, AC-11 | — | rewriter, Cubit, widgets | — | tests verts (cinq jeux, anglais) |
 | AC-12 | — | captures | `tool/qa/ft134_quantites_captures_test.dart` | `refs/quantites-choix-des-arts/qa/index.html` |
-| AC-13 | — | — | — | essai réel de Matéo (macOS, web, simulateur iPhone) à faire |
+| AC-13 | — | — | — | essai réel de Matéo, GO le 2026-12-22 (« GO, clore ») après l'app macOS lancée depuis 0eeea8c ; plateformes essayées au-delà de macOS : inconnu |
 
 ## Réalisation (P5, 8afe48b)
 
@@ -647,7 +647,8 @@ P6 du 2026-12-21 :
 
 | Date | Verdict | Bloquants | Commit |
 |------|---------|-----------|--------|
-| 2026-12-21 | En attente de l'essai réel de Matéo (AC-13) | aucun | ce commit [QA] |
+| 2026-12-21 | En attente de l'essai réel de Matéo (AC-13) | aucun | 0eeea8c [QA] |
+| 2026-12-22 | **GO** — essai réel validé par Matéo (« GO, clore ») | aucun | 0eeea8c |
 
 ## Hors scope
 
