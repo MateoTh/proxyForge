@@ -1,7 +1,7 @@
 ---
 id: EN-008
 title: "Refonte de ForgeCubit — un fichier par domaine, même API, même état"
-status: in_progress
+status: done
 priority: medium
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -9,9 +9,9 @@ depends_on: []
 created: 2026-12-22
 updated: 2026-12-22
 started: 2026-12-22
-completed:
+completed: 2026-12-22
 sdd_pipeline: proxyforge-sdd
-phase: P6
+phase: P7
 ---
 
 # EN-008 : Refonte de ForgeCubit
@@ -143,6 +143,7 @@ sont couvertes que par `flutter analyze`.
 | Date | Verdict | Notes |
 |------|---------|-------|
 | 2026-12-22 | en attente | Analyse et tests verts ; pas d'essai de l'app lancée ; GO à donner par Matéo |
+| 2026-12-22 | **GO** | Matéo, après un parcours de l'app macOS release (construite sur 5e8851d, moteur embarqué) : « je valide ». Fusionné dans `main` et poussé (7fd1c09). Lots 2 et 3 lancés sur son accord, dans des specs à part |
 
 ## Hors scope
 
