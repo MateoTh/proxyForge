@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -225,7 +227,7 @@ void main() {
       expect(source, findsOneWidget);
       final resolution = find.byKey(ForgeKeys.mpcResolution);
       final count = find.text('40 images');
-      await _scrollTo(tester, count);
+      await _scrollTo(tester, resolution);
       expect(
         tester.getTopLeft(source).dy,
         lessThan(tester.getTopLeft(resolution).dy),
@@ -237,7 +239,7 @@ void main() {
       // Le tri est hors de l'écran tant que la ligne n'a pas défilé.
       final sort = find.byKey(ForgeKeys.mpcSort);
       expect(tester.getTopLeft(sort).dx, greaterThan(390));
-      await tester.drag(resolution, const Offset(-320, 0));
+      await tester.drag(resolution, const Offset(-900, 0));
       await tester.pump();
       expect(tester.getTopRight(sort).dx, lessThanOrEqualTo(390));
 
@@ -252,7 +254,10 @@ void main() {
       expect(tops[3].dy, greaterThan(tops[0].dy));
       expect(tops[3].dx, tops[0].dx);
       expect(tester.getSize(tile).width, closeTo(111.3, .5));
-      expect(tester.getTopRight(find.byKey(ForgeKeys.mpcTile('m2'))).dx, 374);
+      expect(
+        tester.getTopRight(find.byKey(ForgeKeys.mpcTile('m2'))).dx,
+        closeTo(374, .01),
+      );
 
       await tester.tap(tile);
       verify(() => cubit.applyMpc(any(that: isA<MpcImage>()))).called(1);
@@ -274,19 +279,31 @@ void main() {
       expect(asked, isEmpty);
     });
 
-    testWidgets('A list stays inside the screen', (tester) async {
-      final (cubit, _) = await _pump(tester, _state(_ready(_many(40))));
-      await _scrollTo(tester, find.text('40 images'));
-      await tester.tap(find.byKey(ForgeKeys.mpcCreator));
-      await tester.pump();
-      final list = tester.getRect(find.byKey(ForgeKeys.filterList));
-      expect(list.left, greaterThanOrEqualTo(0));
-      expect(list.right, lessThanOrEqualTo(390));
-      expect(list.bottom, lessThanOrEqualTo(844));
-      await tester.tap(find.byKey(ForgeKeys.filterOption('C0')));
-      verify(() => cubit.setMpcFilters(MpcFilters.none.withCreator('C0')))
-          .called(1);
-    });
+    for (final size in const [Size(390, 844), Size(360, 640), Size(320, 568)])
+      testWidgets(
+        'A list stays inside the screen, ${size.width.round()} wide',
+        (tester) async {
+          final (cubit, _) = await _pump(
+            tester,
+            _state(_ready(_many(40))),
+            size: size,
+          );
+          final creator = find.byKey(ForgeKeys.mpcCreator);
+          await _scrollTo(tester, creator);
+          await tester.tap(creator);
+          await tester.pump();
+          final list = tester.getRect(find.byKey(ForgeKeys.filterList));
+          expect(list.left, greaterThanOrEqualTo(0));
+          expect(list.right, lessThanOrEqualTo(size.width));
+          expect(list.top, greaterThanOrEqualTo(0));
+          expect(list.bottom, lessThanOrEqualTo(size.height));
+          // Assez haute pour s'en servir.
+          expect(list.height, greaterThan(150));
+          await tester.tap(find.byKey(ForgeKeys.filterOption('C0')));
+          verify(() => cubit.setMpcFilters(MpcFilters.none.withCreator('C0')))
+              .called(1);
+        },
+      );
 
     testWidgets('Two faces: Recto · Verso', (tester) async {
       final (cubit, _) = await _pump(
@@ -331,6 +348,42 @@ void main() {
         findsOneWidget,
       );
     });
+  });
+
+  testWidgets('Opened at the bottom of the sheet, it comes into view', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final cubit = _MockCubit();
+    final states = StreamController<ForgeState>();
+    addTearDown(states.close);
+    whenListen(cubit, states.stream, initialState: _state(const MpcSection()));
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: forgeTheme(Brightness.dark),
+        home: BlocProvider<ForgeCubit>.value(
+          value: cubit,
+          child: MobileForgePage(
+            thumbnailImage: ThumbLog().call,
+            isWeb: false,
+            onHome: () {},
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await _scrollTo(tester, _head);
+    states.add(_state(const MpcSection(open: true, load: MpcLoad.loading)));
+    // Le squelette bouge sans fin : pas de pumpAndSettle.
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    final body = tester.getRect(find.byKey(MobileKeys.sheetBody));
+    final searching = tester.getRect(find.text('Recherche dans le catalogue…'));
+    expect(searching.bottom, lessThanOrEqualTo(body.bottom));
+    expect(tester.getRect(_head).top, greaterThanOrEqualTo(body.top - 14));
   });
 
   group('MP2, MP8 à MP11, MP15 — les autres états', () {
