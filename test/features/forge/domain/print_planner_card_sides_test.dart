@@ -146,7 +146,7 @@ void main() {
     }
   });
 
-  test('FT-139 — two arts of a card: the first line decides', () {
+  test('FT-139 — each line for its own copies (Q8)', () {
     final p = plan(
       a4Simplex,
       null,
@@ -157,7 +157,12 @@ void main() {
       ],
       resolved: [_dfc('khm-114', 'OV'), _dfc('khm-286', 'OV')],
     );
-    expect(paths(p.pages.single), [_tibalt, _tibalt, '/c/khm-286-back.png']);
+    expect(paths(p.pages.single), [
+      _valki,
+      _tibalt,
+      '/c/khm-286-back.png',
+      _valki,
+    ]);
   });
 
   test('FT-139 — a two-sided token follows the setting', () {

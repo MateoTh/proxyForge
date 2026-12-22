@@ -12,7 +12,7 @@ updated: 2026-12-22
 started: 2026-12-22
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P6
+phase: P3
 ---
 
 # FT-139 : Cartes à deux côtés, carte par carte
@@ -59,14 +59,17 @@ Q7.
 ## Objectif
 
 Dans le panneau d'une carte à deux côtés, un menu « Côtés à imprimer » fait
-exception au réglage du deck pour tous ses exemplaires. La grille le montre,
+exception au réglage du deck pour l'exemplaire ouvert. La grille le montre,
 le PDF et les comptes le suivent, et le deck le garde, export compris.
 
 ## Décisions de Matéo (2026-12-22, ne pas rouvrir)
 
 1. Le choix se fait dans le panneau du choix des arts, pour une carte à deux
    côtés seulement.
-2. Il vaut pour tous les exemplaires de la carte.
+2. ~~Il vaut pour tous les exemplaires de la carte.~~ **Remplacée par Matéo
+   le 2026-12-22, après essai** : le choix vaut pour **l'exemplaire ouvert
+   seul**, et la decklist sépare sa ligne de celle des autres (voir Q8 et le
+   journal de pivot).
 3. Quatre valeurs : « Selon le réglage » (défaut), « Les deux », « Avant »,
    « Arrière ». Le réglage du deck reste la règle.
 4. Une carte qui fait exception porte un repère sur sa tuile : « Avant
@@ -91,11 +94,11 @@ Avec (a) :
 2. **Lecture** : casse, accents et espaces libres ; l'anglais est aussi lu
    (`[sides: front]`, `back`, `both`). Une valeur inconnue est gardée dans
    le texte, sans effet.
-3. **Retouche minimale** : choisir une valeur ne change que ce suffixe, sur
-   toutes les lignes de la carte. `(SET) numéro` n'est pas ajouté, les autres
-   lignes restent octet pour octet (règle de FT-134 Q4).
-4. **Lignes en désaccord** (texte écrit à la main) : la première ligne de la
-   carte qui porte un suffixe vaut pour tous les exemplaires.
+3. **Retouche minimale** : pour une carte à un exemplaire, seul ce suffixe
+   change ; `(SET) numéro` n'est pas ajouté. Pour plusieurs exemplaires, Q8.
+   Les autres lignes restent octet pour octet (règle de FT-134 Q4).
+4. **Chaque ligne vaut pour ses propres exemplaires** (texte écrit à la main
+   compris).
 5. **ZIP (FT-121)** : `decklist.txt` porte le suffixe, le format reste en
    version 1. Une version plus ancienne de l'app lit le ZIP et ignore le
    suffixe : la carte y suit le réglage de celui qui imprime.
@@ -163,8 +166,8 @@ manque 28 px. **R : à trois filtres, le mot « Exemplaires » cède aussi.**
 juste sous « Exemplaires », avant les filtres, dans la partie fixe de la
 feuille ; la portée dessous.
 
-- La portée dit « Vaut pour cette carte. » (DC9), et « Vaut pour les 2
-  exemplaires. » s'il y en a plusieurs (non dessiné, repris du desktop).
+- La portée dit « Vaut pour cette carte. » (DC9), et « Vaut pour cet
+  exemplaire. » s'il y en a plusieurs (Q8).
 - **Écran court** (moins de 700 px de haut, par exemple 360 × 640) : la
   partie fixe laisserait une centaine de pixels aux arts (estimation).
   **R : la ligne y passe en tête de la partie qui défile**, au-dessus de
@@ -211,6 +214,32 @@ quand le réglage du deck n'en imprime qu'une.
 Avec (a), si tu changes d'avis après un premier tirage, la face manquante est
 récupérée et agrandie au tirage suivant ; les autres restent en cache.
 
+### Q8 — Par exemplaire (retour de Matéo, 2026-12-22)
+
+> « quand je dis arrière seul à une carte avec plusieurs exemplaires, tous les
+> exemplaires passent en arrière seul, il ne devrait y en avoir qu'un et donc
+> modifier la decklist textuelle »
+
+Le choix suit donc la règle des arts par exemplaire (FT-065, FT-122) :
+
+| Geste | Effet |
+|---|---|
+| « Arrière » sur le 1ᵉʳ exemplaire de `2 Valki, God of Lies (KHM) 114` | `1 Valki, God of Lies (KHM) 114 [côtés: arrière]` puis `1 Valki, God of Lies (KHM) 114` |
+| Retour à « Selon le réglage » | une seule ligne, `2 Valki, God of Lies (KHM) 114` |
+| Changer l'art, la langue ou le design d'un exemplaire | il garde ses côtés |
+| « Aux N » sur une impression ou un design | l'art pour tous ; chacun garde ses côtés |
+| « Appliquer aux N exemplaires » | l'exemplaire ouvert pour tous, **côtés compris** |
+| « + » / « − » | l'exemplaire ajouté est comme le dernier ; le dernier part |
+
+Les lignes sont dans l'ordre des exemplaires. Une ligne écrite sans
+impression (`2 Valki, God of Lies`) la reçoit quand elle est séparée, comme
+pour un changement d'art. « Déjà appliqués » ne montre pas deux fois le même
+art pour des côtés différents.
+
+Choix de Claude, à confirmer par Matéo à l'essai : « Appliquer aux N
+exemplaires » emporte les côtés ; et le repère d'un éventail mélangé, décrit
+au contrat « Tuile ».
+
 ## Hiérarchie des sources
 
 1. Décisions de Matéo, puis ses réponses à Q1 à Q7.
@@ -255,7 +284,8 @@ validation de Q4 et Q5 tient lieu de référence.
 |---|---|
 | Repère | À la place du pictogramme seul, à 6 px du coin : 22 de haut, fond `paper`, pictogramme 13, mot 12/700 `ink`. |
 | Clic | Le repère retourne la carte comme le pictogramme (FT-064) ; retournée, ses couleurs s'inversent. |
-| Éventail | Le mot sur l'exemplaire du dessus ; les autres gardent le pictogramme. |
+| Éventail, tous pareils | Le mot sur l'exemplaire du dessus ; les autres gardent le pictogramme. |
+| Éventail mélangé (Q8) | Le mot sur chaque exemplaire qui fait exception, coupé par le suivant s'il le recouvre (dessin de la maquette, E2). La légende les compte : « KHM 114 · 1 arrière ». |
 | Même valeur que le réglage | Pas de repère ; l'exception reste enregistrée et le repère revient si le réglage change. Le menu, lui, montre la valeur choisie. |
 | Point « modifiée » | Une exception n'allume pas le point (DC5). |
 
@@ -275,8 +305,9 @@ validation de Q4 et Q5 tient lieu de référence.
 | Défaut, court | Réglage (les deux) · (avant) · (arrière) | Setting (both) · (front) · (back) |
 | Défaut, le plus court | Réglage | Setting |
 | Valeurs | Les deux · Avant · Arrière | Both · Front · Back |
-| Portée, desktop | pour cette carte · pour les {n} exemplaires | for this card · for all {n} copies |
-| Portée, téléphone | Vaut pour cette carte. · Vaut pour les {n} exemplaires. | Applies to this card. · Applies to all {n} copies. |
+| Portée, desktop | pour cette carte · pour cet exemplaire | for this card · for this copy |
+| Portée, téléphone | Vaut pour cette carte. · Vaut pour cet exemplaire. | Applies to this card. · Applies to this copy. |
+| Légende d'un éventail mélangé | {n} avant · {n} arrière · {n} deux côtés | {n} front · {n} back · {n} both sides |
 | Repère | Avant seul · Arrière seul · Deux côtés | Front only · Back only · Both sides |
 
 ### Copy interdite
@@ -296,10 +327,10 @@ le nom des faces (« Valki », « Tibalt »).
 
 ## Invariants
 
-- Tous les exemplaires d'une carte portent la même exception, quels que
-  soient leurs arts.
-- Changer d'art, de langue, de design ou de nombre d'exemplaires garde
-  l'exception ; « Retirer du deck » l'emporte, « Annuler » la rend.
+- Une exception ne vaut que pour les exemplaires de sa ligne ; le total de la
+  carte ne change jamais.
+- Changer d'art, de langue ou de design garde les côtés de l'exemplaire ;
+  « Retirer du deck » les emporte, « Annuler » les rend.
 - Le pied de l'Aperçu et le PDF viennent du même calcul.
 - Sans exception, le texte, le plan et le PDF sont ceux d'avant FT-139 (hors
   Q7).
@@ -334,32 +365,32 @@ le nom des faces (« Valki », « Tibalt »).
 - [x] AC-1 : le suffixe est lu (français, anglais, accents et casse libres) et
   ignoré dans les cas de la table des variantes ; le nom, l'impression, la
   langue et le design de la ligne sont lus comme avant.
-- [x] AC-2 : choisir une valeur réécrit le seul suffixe sur toutes les lignes
-  de la carte ; « Selon le réglage » le retire ; les autres lignes et les fins
-  de ligne restent octet pour octet.
-- [x] AC-3 : changer d'art, de langue, de design ou de nombre d'exemplaires
-  garde l'exception sur toutes les lignes ; « Retirer du deck » puis
-  « Annuler » la rend.
-- [x] AC-4 : le plan applique l'exception avant le réglage du deck, avec et
+- [ ] AC-2 : choisir une valeur ne touche que l'exemplaire ouvert et sépare
+  sa ligne (Q8) ; « Selon le réglage » retire le suffixe et réunit les lignes
+  égales ; les autres lignes et les fins de ligne restent octet pour octet.
+- [ ] AC-3 : changer d'art, de langue, de design ou de nombre d'exemplaires
+  garde les côtés de chaque exemplaire (Q8) ; « Retirer du deck » puis
+  « Annuler » les rend.
+- [ ] AC-4 : le plan applique l'exception de chaque ligne avant le réglage du deck, avec et
   sans recto-verso, avec et sans dos choisi ; sans exception, plan identique.
-- [x] AC-5 : le pied et le conseil de remplissage suivent aussitôt (table de
+- [ ] AC-5 : le pied et le conseil de remplissage suivent aussitôt (table de
   Q6).
-- [x] AC-6 : la decklist écrite avec le PDF et le ZIP portent l'exception ;
+- [ ] AC-6 : la decklist écrite avec le PDF et le ZIP portent l'exception ;
   un ZIP exporté puis importé la retrouve.
-- [x] AC-7 : une face non imprimée n'est ni téléchargée ni agrandie (Q7).
+- [ ] AC-7 : une face non imprimée n'est ni téléchargée ni agrandie (Q7).
 - [x] AC-8 : menu du panneau : DC1, DC2, DC3, DC7 ; absent pour DC4 et un
   jeton.
 - [x] AC-9 : formes selon la largeur et le nombre de filtres (Q4) ; rien ne
   déborde à 1 280, 960, 880, 800 et 740 px, en français et en anglais.
-- [x] AC-10 : repère de la tuile : DC5, DC6, DC8, éventail et tuile seule,
+- [ ] AC-10 : repère de la tuile : DC5, DC6, DC8, éventail et tuile seule,
   clic pour retourner.
-- [x] AC-11 : téléphone et web étroit : DC9, DC10, DC11, écran court.
-- [x] AC-12 : textes en français et en anglais (AppStrings), noms
+- [ ] AC-11 : téléphone et web étroit : DC9, DC10, DC11, écran court.
+- [ ] AC-12 : textes en français et en anglais (AppStrings), noms
   accessibles compris.
-- [x] AC-13 : captures à côté des écrans DC, aux quatre largeurs de DC14.
-- [x] AC-14 : PDF d'un deck avec Valki en exception, avec et sans
+- [ ] AC-13 : captures à côté des écrans DC, aux quatre largeurs de DC14.
+- [ ] AC-14 : PDF d'un deck avec Valki en exception, avec et sans
   recto-verso, montré à Matéo.
-- [x] AC-15 : `flutter analyze` sans erreur ni avertissement, suite verte.
+- [ ] AC-15 : `flutter analyze` sans erreur ni avertissement, suite verte.
 
 ## Spécification technique
 
@@ -367,11 +398,13 @@ le nom des faces (« Valki », « Tibalt »).
 
 - **Domaine** : `sides_notation.dart` (lecture et écriture du suffixe) ;
   `DeckEntry.sides` ; `CardLine.sides` et `rewriteCardSides` dans
-  `decklist_rewriter.dart` ; une fonction pure donne la valeur effective de
-  chaque carte (première ligne qui porte un suffixe, sinon le réglage), lue
-  par le planificateur, l'orchestrateur et l'export.
-- **Cubit** : `PreviewCard.sides`, `setCardSides(groupId, value)`, pied
-  recalculé.
+  `decklist_rewriter.dart` ; `CopySpec.sides` : `mergedCopies` sépare les
+  exemplaires d'une même impression selon leurs côtés, et le planificateur,
+  l'orchestrateur et l'export le lisent.
+- **Cubit** : les côtés font partie de l'identité d'un groupe
+  (`PreviewCard.key`, `khm-114#back`) et de l'art d'un exemplaire
+  (`CopyArt.sides`), comme la langue ; `setCardSides(groupId, value)` déplace
+  l'exemplaire ouvert, pied recalculé.
 - **Présentation** : un widget `card_sides_menu.dart` partagé par le panneau
   et la feuille ; `DfcBadge` et `FlipBadgeButton` reçoivent un mot
   facultatif.
@@ -446,10 +479,18 @@ Fonctionnalité: Côtés à imprimer, carte par carte
     Quand je choisis « Selon le réglage »
     Alors la ligne devient « 1 Valki, God of Lies (KHM) 114 [fr] »
 
-  Scénario: AC-3 - deux arts, une exception
-    Étant donné 2 Valki en « Avant »
+  Scénario: AC-2 - un seul exemplaire sur deux
+    Étant donné la ligne « 2 Valki, God of Lies (KHM) 114 »
+    Quand je choisis « Arrière » pour le premier exemplaire
+    Alors la decklist a « 1 Valki, God of Lies (KHM) 114 [côtés: arrière] »
+    Et « 1 Valki, God of Lies (KHM) 114 »
+    Et une seule Valki est imprimée par son arrière
+
+  Scénario: AC-3 - l'art change, les côtés restent
+    Étant donné 2 Valki dont la seconde en « Avant »
     Quand je change l'art du second exemplaire
-    Alors les deux lignes de Valki portent « [côtés: avant] »
+    Alors sa ligne porte la nouvelle impression et « [côtés: avant] »
+    Et l'autre ligne n'a pas de suffixe
 
   Scénario: AC-4 - exception « Avant », deck « Les deux », recto-verso
     Étant donné un dos de carte choisi
@@ -524,6 +565,7 @@ Fonctionnalité: Côtés à imprimer, carte par carte
 | Date | Décision abandonnée | Nouvelle décision | Impacts |
 |---|---|---|---|
 | 2026-12-22 | Q3.2 de FT-132 : les deux faces toujours téléchargées et agrandies | Q7 (a) : la face non imprimée n'est ni téléchargée ni agrandie, pour l'exception et pour le réglage du deck | `forge_orchestrator.dart`, `print_planner.dart` |
+| 2026-12-22 (retour d'essai) | Décision 2 et Q1.4 : l'exception vaut pour tous les exemplaires, la première ligne qui la porte décide | Q8 : elle vaut pour l'exemplaire ouvert, sur sa propre ligne de decklist | `deck_copies.dart`, `printed_sides.dart`, `decklist_rewriter.dart`, `copy_art.dart`, `preview_card.dart`, cubit, éventail, textes de portée |
 | 2026-12-22 (P5) | Seuils à trois filtres : 1 350 et 1 060 px (Q4) | 1 370 et 1 080 px, d'après la largeur mesurée dans l'app ; même règle | `card_sides_menu.dart`, tests d'AC-9 |
 
 ## Registre des dettes

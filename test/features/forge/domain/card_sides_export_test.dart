@@ -41,20 +41,26 @@ void main() {
     {for (final c in cards) c.key: c},
   );
 
-  test('the printed decklist: on every art of the card, read back', () {
+  test('the printed decklist: each line with its own sides, read back', () {
     final cards = [_card('khm-114', 'Valki'), _card('khm-286', 'Valki')];
     final out = export(
-      '1 Valki (KHM) 114\n1 Valki (KHM) 286 [côtés: arrière]\n',
+      '1 Valki (KHM) 114\n'
+      '1 Valki (KHM) 286 [côtés: arrière]\n'
+      '1 Valki (KHM) 114 [côtés: arrière]\n'
+      '1 Valki (KHM) 114\n',
       cards,
     );
     expect(
       out,
-      '1 Valki (KHM) 114 [côtés: arrière]\n1 Valki (KHM) 286 [côtés: arrière]\n',
+      '2 Valki (KHM) 114\n'
+      '1 Valki (KHM) 286 [côtés: arrière]\n'
+      '1 Valki (KHM) 114 [côtés: arrière]\n',
     );
-    expect(
-      parser.parse(out).entries.map((e) => e.sides),
-      everyElement(TwoSidedPrint.back),
-    );
+    expect(parser.parse(out).entries.map((e) => e.sides), [
+      null,
+      TwoSidedPrint.back,
+      TwoSidedPrint.back,
+    ]);
   });
 
   test('a one-sided card and a token carry nothing', () {

@@ -104,6 +104,20 @@ void main() {
     expect(r.pdf.images.toSet().single, contains('khm-114-back'));
   });
 
+  test('one copy of two (Q8): both faces fetched once, three images', () async {
+    final r = await _run(
+      '1 Valki, God of Lies (KHM) 114 [côtés: arrière]\n'
+      '1 Valki, God of Lies (KHM) 114\n',
+    );
+    expect(names(r.ws), ['khm-114.png', 'khm-114-back.png']);
+    expect(r.pdf.images, hasLength(3));
+    expect(
+      r.text,
+      '1 Valki, God of Lies (KHM) 114 [côtés: arrière]\n'
+      '1 Valki, God of Lies (KHM) 114\n',
+    );
+  });
+
   test('the setting of the deck too (Q7)', () async {
     final r = await _run(
       '1 Valki, God of Lies (KHM) 114 [côtés: les deux]\n'

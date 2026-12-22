@@ -31,6 +31,7 @@ ForgeState _state({
   TwoSidedPrint? sides,
   bool dfc = true,
   bool open = true,
+  int plain = 0,
 }) =>
     const ForgeState(
       settings: ForgeSettings(outputDir: '/out'),
@@ -42,21 +43,21 @@ ForgeState _state({
       preview: PreviewState(
         summary: const RunSummary(lineCount: 1, cardCount: 1),
         cards: [
-          PreviewCard(
-            key: _key,
-            originalKey: _key,
-            name: 'Valki, God of Lies',
-            set: 'khm',
-            number: '114',
-            qty: qty,
-            dfc: dfc,
-            sides: sides,
-            thumbnailUrl: Uri.parse('https://c/normal/khm-114.jpg'),
-            backThumbnailUrl: dfc
-                ? Uri.parse('https://c/normal/khm-114-b.jpg')
-                : null,
-            identity: 'OV',
-          ),
+          for (final (n, s) in [(qty, sides), if (plain > 0) (plain, null)])
+            PreviewCard(
+              key: _key,
+              originalKey: _key,
+              name: 'Valki, God of Lies',
+              set: 'khm',
+              number: '114',
+              qty: n,
+              dfc: dfc,
+              thumbnailUrl: Uri.parse('https://c/normal/khm-114.jpg'),
+              backThumbnailUrl: dfc
+                  ? Uri.parse('https://c/normal/khm-114-b.jpg')
+                  : null,
+              identity: 'OV',
+            ).withSides(s),
         ],
         open: open ? _key : null,
         openCopy: open && qty > 1 ? const CopyRef('OV', 0) : null,
@@ -131,7 +132,7 @@ void main() {
 
   testWidgets('DC10 — the menu opens on the four values', (tester) async {
     final cubit = await _pump(tester, _state(qty: 2));
-    expect(find.text('Vaut pour les 2 exemplaires.'), findsOneWidget);
+    expect(find.text('Vaut pour cet exemplaire.'), findsOneWidget);
     await tester.tap(menu);
     await _settle(tester);
     expect(tester.takeException(), isNull);
@@ -167,5 +168,17 @@ void main() {
     await _pump(tester, _state(open: false, qty: 2, sides: TwoSidedPrint.back));
     expect(find.text('Arrière seul'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Q8 — two copies side by side, one in exception', (tester) async {
+    await _pump(
+      tester,
+      _state(open: false, plain: 1, sides: TwoSidedPrint.back),
+    );
+    expect(tester.takeException(), isNull);
+    final word = tester.getRect(find.text('Arrière seul'));
+    final next = tester.getRect(find.byKey(ForgeKeys.copyTile('OV', 1)));
+    expect(word.right, lessThan(next.left));
+    expect(find.text('KHM 114 · 1 arrière'), findsOneWidget);
   });
 }

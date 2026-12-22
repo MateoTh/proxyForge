@@ -88,6 +88,7 @@ ForgeState _state({
   bool fullArt = false,
   bool dfc = true,
   bool token = false,
+  int plain = 0,
 }) {
   final valki = _card(
     'khm-114',
@@ -110,7 +111,12 @@ ForgeState _state({
     input: const FileDecklist(name: 'deck-test.txt', text: '…'),
     preview: PreviewState(
       summary: const RunSummary(lineCount: 2, cardCount: 2),
-      cards: [if (!token) valki, _card('isd-51', 'Delver of Secrets', 'OD')],
+      cards: [
+        if (!token) valki.withSides(sides),
+        // Q8 : les autres exemplaires, sur leur propre ligne.
+        if (plain > 0) valki.withSides(null).withQty(plain),
+        _card('isd-51', 'Delver of Secrets', 'OD'),
+      ],
       tokens: [
         if (token)
           PreviewToken(card: valki, kind: CardKind.token, enabled: true),
@@ -189,7 +195,7 @@ void main() {
       await _pump(tester, _state(qty: 2));
       expect(find.text('Côtés à imprimer'), findsOneWidget);
       expect(_in(_menu, 'Selon le réglage (les deux)'), findsOneWidget);
-      expect(find.text('pour les 2 exemplaires'), findsOneWidget);
+      expect(find.text('pour cet exemplaire'), findsOneWidget);
       expect(tester.getSize(_menu), const Size(236, 28));
       final count = tester.getRect(find.byKey(ForgeKeys.filterCount));
       final label = tester.getRect(find.text('Côtés à imprimer'));
@@ -358,7 +364,7 @@ void main() {
         find.bySemanticsLabel(
           RegExp(
             r'Côtés à imprimer.*Selon le réglage \(les deux\).*'
-            r'pour les 2 exemplaires',
+            r'pour cet exemplaire',
             dotAll: true,
           ),
         ),
@@ -438,6 +444,39 @@ void main() {
           tester.getRect(find.byKey(ForgeKeys.cardQty(_key))).left,
         ),
       );
+    });
+
+    testWidgets('Q8 — a mixed fan: the word on its copy, the legend counts', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        _state(open: false, plain: 2, sides: TwoSidedPrint.back),
+      );
+      expect(tester.takeException(), isNull);
+      final word = find.text('Arrière seul');
+      expect(word, findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(ForgeKeys.copyTile('OV', 0)),
+          matching: word,
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('KHM 114 · 1 arrière'), findsOneWidget);
+      expect(find.byType(ModifiedDot), findsNothing);
+      expect(
+        find.bySemanticsLabel(RegExp('exemplaire 1.*Arrière seul')),
+        findsOneWidget,
+      );
+      await _pump(
+        tester,
+        _state(open: false, plain: 1, sides: TwoSidedPrint.both),
+        language: DisplayLanguage.en,
+      );
+      // Même valeur que le réglage : ni mot ni compte.
+      expect(find.text('Both sides'), findsNothing);
+      expect(find.text('KHM 114'), findsOneWidget);
     });
   });
 }

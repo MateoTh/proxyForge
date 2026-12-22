@@ -4,8 +4,8 @@ import 'package:proxyforge/features/forge/domain/models/card_language.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 
-/// FT-139 AC-2 / AC-3 : le suffixe sur toutes les lignes de la carte, le
-/// reste octet pour octet.
+/// FT-139 AC-2 / AC-3 : le suffixe d'une carte à un exemplaire, et celui de
+/// chaque ligne d'une carte répartie ; le reste octet pour octet.
 void main() {
   final byName = {const CardKey('name-Valki, God of Lies')};
   final khm = {const CardKey('khm-114')};
@@ -86,50 +86,61 @@ void main() {
       );
     });
 
-    test('rewriteCardLines: taken from the second line of the card', () {
+    test('rewriteCardLines: a line without sides loses the tag', () {
       expect(
         rewriteCardLines(
-          '1 Valki, God of Lies (KHM) 114\n'
-          '1 Valki, God of Lies (KHM) 114 [côtés: arrière]\n',
+          '2 Valki, God of Lies (KHM) 114 [côtés: arrière]\n',
           lineKeys: khm,
           groups: const [
             CardLine(
-              qty: 2,
+              qty: 1,
               set: 'khm',
-              number: '286',
+              number: '114',
               sides: TwoSidedPrint.back,
             ),
+            CardLine(qty: 1, set: 'khm', number: '114'),
           ],
         ),
-        '2 Valki, God of Lies (KHM) 286 [côtés: arrière]\n',
+        '1 Valki, God of Lies (KHM) 114 [côtés: arrière]\n'
+        '1 Valki, God of Lies (KHM) 114\n',
       );
     });
 
-    test('rewriteCardLines: without a value, the tag as written', () {
+    test('rewriteCardLines: an unknown value stays, a one-sided card too', () {
+      const line = CardLine(qty: 1, set: 'cmm', number: '410');
       expect(
         rewriteCardLines(
           '1 Sol Ring (C21) 263 [côtés: haut]\n',
           lineKeys: {const CardKey('c21-263')},
-          groups: const [CardLine(qty: 1, set: 'cmm', number: '410')],
+          groups: const [line],
         ),
         '1 Sol Ring (CMM) 410 [côtés: haut]\n',
       );
+      expect(
+        rewriteCardLines(
+          '1 Sol Ring (C21) 263 [côtés: avant]\n',
+          lineKeys: {const CardKey('c21-263')},
+          groups: const [line],
+          keepSides: true,
+        ),
+        '1 Sol Ring (CMM) 410 [côtés: avant]\n',
+      );
     });
 
-    test('keepCardSides: only when the exception would be lost', () {
-      const lost = '1 Valki, God of Lies (KHM) 114\n';
+    test('stepCardLine: the last line that [where] accepts', () {
+      const text =
+          '1 Valki, God of Lies (KHM) 114 [côtés: avant]\n'
+          '1 Valki, God of Lies (KHM) 114\n';
       expect(
-        keepCardSides(lost, lineKeys: khm, sides: TwoSidedPrint.front),
-        '1 Valki, God of Lies (KHM) 114 [côtés: avant]\n',
+        stepCardLine(
+          text,
+          lineKeys: khm,
+          delta: 1,
+          where: (e) => e.sides == TwoSidedPrint.front,
+        ),
+        '2 Valki, God of Lies (KHM) 114 [côtés: avant]\n'
+        '1 Valki, God of Lies (KHM) 114\n',
       );
-      const kept =
-          '1 Valki, God of Lies (KHM) 114\n'
-          '1 Valki, God of Lies (KHM) 114 [côtés: avant]\n';
-      expect(
-        keepCardSides(kept, lineKeys: khm, sides: TwoSidedPrint.front),
-        kept,
-      );
-      expect(keepCardSides(lost, lineKeys: khm, sides: null), lost);
     });
   });
 }
