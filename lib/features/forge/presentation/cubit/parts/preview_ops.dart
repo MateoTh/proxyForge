@@ -108,7 +108,7 @@ mixin _PreviewOps on _ForgeCubitBase {
       cards: cards,
       originals: {
         for (final id in {for (final c in cards) c.groupId})
-          id: _composition(cards, id),
+          id: PreviewState.compositionOf(cards.where((c) => c.groupId == id)),
       },
       undo: null,
       tokens: section.tokens,
@@ -234,7 +234,18 @@ mixin _PreviewOps on _ForgeCubitBase {
     var result = _lastResolve;
     final before = _cardsBuild;
     try {
-      if (reresolve || result == null) {
+      // Une ligne écrite depuis (impression choisie, exemplaire à part) a une
+      // clé que la dernière résolution ne connaît pas.
+      final known = result?.resolved.keys.toSet() ?? const <CardKey>{};
+      final missing = {...?result?.notFound.map((n) => n.name)};
+      if (reresolve ||
+          result == null ||
+          parsed.entries.any(
+            (e) =>
+                e.back == null &&
+                !known.contains(e.key) &&
+                !missing.contains(e.name),
+          )) {
         result = await _cardResolver.resolve(parsed.entries);
         // Une construction partie pendant la résolution prime.
         if (before != _cardsBuild) return false;
@@ -256,7 +267,16 @@ mixin _PreviewOps on _ForgeCubitBase {
             if (c.groupId == was.groupId) c,
         ];
         open =
-            (group.where((c) => c.printKey == was.printKey).firstOrNull ??
+            (group
+                        .where(
+                          (c) =>
+                              c.printKey == was.printKey &&
+                              c.sides == was.sides,
+                        )
+                        .firstOrNull ??
+                    group
+                        .where((c) => c.printKey == was.printKey)
+                        .firstOrNull ??
                     group.firstOrNull)
                 ?.key;
       }
@@ -448,27 +468,27 @@ List<PreviewCard> _previewCards(
   Set<CardKey> fallen = const {},
   CardLanguage preferred = CardLanguage.en,
 }) {
-  // FT-139 : la première ligne qui la porte décide pour toute la carte.
-  final sides = sidesExceptions(entries, result.resolved);
-  final quantities = <CardKey, int>{};
-  final firstEntry = <CardKey, DeckEntry>{};
+  // FT-139 (Q8) : les mêmes côtés à imprimer, sinon un groupe à part.
+  final quantities = <(CardKey, TwoSidedPrint?), int>{};
+  final firstEntry = <(CardKey, TwoSidedPrint?), DeckEntry>{};
   for (final e in entries) {
-    quantities.update(e.key, (q) => q + e.qty, ifAbsent: () => e.qty);
-    firstEntry.putIfAbsent(e.key, () => e);
+    final line = (e.key, sidesOf(e, result.resolved[e.key]));
+    quantities.update(line, (q) => q + e.qty, ifAbsent: () => e.qty);
+    firstEntry.putIfAbsent(line, () => e);
   }
   return [
-    for (final MapEntry(key: decklistKey, value: qty) in quantities.entries)
-      if (result.resolved[decklistKey] case final card?)
+    for (final MapEntry(key: line, value: qty) in quantities.entries)
+      if (result.resolved[line.$1] case final card?)
         if (card.kind.isExtra == extras)
           _previewCard(
-            firstEntry[decklistKey]!,
+            firstEntry[line]!,
             card,
             qty,
-            print: result.resolved[firstEntry[decklistKey]!.printKey],
+            print: result.resolved[firstEntry[line]!.printKey],
             library: library,
             fallen: fallen,
             preferred: preferred,
-            sides: sides[decklistKey],
+            sides: line.$2,
           ),
   ];
 }
@@ -489,11 +509,6 @@ List<PreviewCard> _groupCards(List<PreviewCard> cards) {
   }
   return [for (final groups in byId.values) ...groups];
 }
-
-Map<CardKey, int> _composition(List<PreviewCard> cards, String id) => {
-  for (final c in cards)
-    if (c.groupId == id) c.key: c.qty,
-};
 
 PreviewCard _previewCard(
   DeckEntry entry,
@@ -523,7 +538,7 @@ PreviewCard _previewCard(
   if (entry.designId case final id?) {
     final design = library.byId(id)!;
     return PreviewCard(
-      key: entry.key,
+      key: PreviewCard.keyFor(entry.key, sides),
       decklistKey: printingKey,
       originalKey: entry.key,
       name: card.name,
@@ -555,7 +570,7 @@ PreviewCard _previewCard(
     );
   }
   return PreviewCard(
-    key: printingKey,
+    key: PreviewCard.keyFor(printingKey, sides),
     decklistKey: entry.printKey,
     originalKey: printingKey,
     name: card.name,

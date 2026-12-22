@@ -118,8 +118,8 @@ class DeckEntry extends Equatable {
   /// [key] (`<impression>~<code>`).
   final CardLanguage? resolvedLang;
 
-  /// Côtés à imprimer (`[côtés: avant]`, FT-139) ; `null` : la carte suit le
-  /// réglage du deck. Sans effet sur [key].
+  /// Côtés à imprimer (`[côtés: avant]`, FT-139) ; `null` : ses exemplaires
+  /// suivent le réglage du deck. Sans effet sur [key].
   final TwoSidedPrint? sides;
 
   CardKey? get backKey => back?.key;

@@ -71,7 +71,7 @@ class _MobileCardTileState extends State<MobileCardTile> {
   @override
   void didUpdateWidget(MobileCardTile old) {
     super.didUpdateWidget(old);
-    if (old.card.key != widget.card.key) _flipped = false;
+    if (old.card.artKey != widget.card.artKey) _flipped = false;
   }
 
   @override

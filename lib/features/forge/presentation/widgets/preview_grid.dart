@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'dart:math' as math;
 
+import '../../../../l10n/app_strings.dart';
 import '../../domain/copy_slots.dart';
 import '../../domain/models/deck_entry.dart';
 import '../../domain/models/print_settings.dart';
@@ -97,13 +98,36 @@ class PreviewGrid extends StatelessWidget {
   /// Légende d'un éventail (FT-122) : FT-125 (retour d'essai), le badge
   /// ×N dit le nombre — un seul art, son code seul (« OTJ 272 ») ;
   /// plusieurs, « 4 × BLB 262 · 3 × DSK 272 ».
-  static String legendOf(PreviewState preview, String groupId) {
-    final lines = CopySlots.lines(preview.slotsOf(groupId));
-    String code(CopyArt art) => _artCode(preview.groupForArt(groupId, art)!);
-    if (lines.length == 1) return code(lines.first.art);
-    return splitCodesLegend([
-      for (final l in lines) (qty: l.qty, code: code(l.art)),
+  ///
+  /// FT-139 (Q8) : un art une seule fois, quels que soient ses côtés ; si
+  /// seule une partie des exemplaires fait exception au réglage [twoSided],
+  /// la légende les compte (« KHM 114 · 1 arrière »).
+  static String legendOf(
+    PreviewState preview,
+    String groupId, {
+    TwoSidedPrint twoSided = TwoSidedPrint.both,
+    AppStrings? strings,
+  }) {
+    final slots = preview.slotsOf(groupId);
+    final lines = CopySlots.lines([for (final a in slots) a.withSides(null)]);
+    String code(CopyArt art) => _artCode(
+      preview.groupOf(groupId).firstWhere((g) => CopyArt.of(g).sameArt(art)),
+    );
+    final codes = lines.length == 1
+        ? code(lines.first.art)
+        : splitCodesLegend([
+            for (final l in lines) (qty: l.qty, code: code(l.art)),
+          ]);
+    final marks = CopySlots.lines([
+      for (final a in slots)
+        preview.groupForArt(groupId, a)!.exceptionTo(twoSided),
     ]);
+    if (strings == null || marks.length < 2) return codes;
+    return [
+      codes,
+      for (final m in marks)
+        if (m.art case final value?) strings.sidesCount(value, m.qty),
+    ].join(' · ');
   }
 
   @override
@@ -178,7 +202,12 @@ class PreviewGrid extends StatelessWidget {
                   }
                 }
               }
-              final legend = legendOf(preview, groupId);
+              final legend = legendOf(
+                preview,
+                groupId,
+                twoSided: twoSided,
+                strings: AppStrings.of(context),
+              );
               final ref = preview.openCopyRef;
               final undo = preview.undo;
               final flash =
@@ -223,7 +252,7 @@ class PreviewGrid extends StatelessWidget {
                         : () => zoom!.onZoom(copies.last.key),
                     revealLimit: revealLimit,
                     designCount: preview.designCount(copies.first),
-                    sidesMark: card.exceptionTo(twoSided),
+                    twoSided: twoSided,
                     onDropImage: onDropCopy == null || card.identity == null
                         ? null
                         : (i, path) => onDropCopy!(CopyRef(groupId, i), path),
@@ -236,7 +265,7 @@ class PreviewGrid extends StatelessWidget {
               span(item.length),
               item.length == 1
                   ? CardTile(
-                      key: ValueKey('tile-${card.key.value}'),
+                      key: ValueKey('tile-${card.artKey.value}'),
                       card: card,
                       thumbnailImage: thumbnailImage,
                       open: preview.open == card.key,

@@ -19,11 +19,12 @@ import 'package:proxyforge/features/forge/domain/printed_sides.dart';
 const _img = 'refs/maquette/agrandir-img';
 const _out = 'refs/deux-cotes-par-carte/pdf';
 
-/// Valki (deux exemplaires, exception [tag]), Delver of Secrets (deux
+/// Valki (deux exemplaires, le premier en exception [tag], Q8), Delver of Secrets (deux
 /// faces, suit le réglage) et Zulaport Cutthroat (une face). Les images
 /// d'arrière et de Delver sont d'autres cartes de la maquette.
 String _deck(String tag) =>
-    '2 Valki, God of Lies (KHM) 114$tag\n'
+    '1 Valki, God of Lies (KHM) 114$tag\n'
+    '1 Valki, God of Lies (KHM) 114\n'
     '1 Delver of Secrets (ISD) 51\n'
     '1 Zulaport Cutthroat (BFZ) 126\n';
 

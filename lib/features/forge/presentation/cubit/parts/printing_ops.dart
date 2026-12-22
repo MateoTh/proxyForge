@@ -288,7 +288,8 @@ mixin _PrintingOps on _ForgeCubitBase {
               g.design == null &&
               m.missingDesign == g.missingDesign &&
               m.printKey == g.printKey &&
-              m.explicitLang == g.explicitLang,
+              m.explicitLang == g.explicitLang &&
+              m.sides == g.sides,
         );
         if (i < 0) {
           merged.add(g);
@@ -311,7 +312,8 @@ mixin _PrintingOps on _ForgeCubitBase {
           (c) =>
               c.groupId == card.groupId &&
               c.printKey == card.printKey &&
-              c.explicitLang == language,
+              c.explicitLang == language &&
+              c.sides == card.sides,
         )
         .firstOrNull;
     if (reopened != null && reopened.key != q.open) {

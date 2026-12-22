@@ -578,7 +578,7 @@ mixin FlowStringsFr implements FlowStrings {
   String get sidesPerSettingShortest => 'Réglage';
   @override
   String sidesScope(int copies) =>
-      copies > 1 ? 'pour les $copies exemplaires' : 'pour cette carte';
+      copies > 1 ? 'pour cet exemplaire' : 'pour cette carte';
   @override
   String sidesScopeSentence(int copies) => 'Vaut ${sidesScope(copies)}.';
   @override
@@ -586,6 +586,12 @@ mixin FlowStringsFr implements FlowStrings {
       '$sidesToPrintLabel : '
       '${value == null ? sidesPerSetting(deck) : _sides(value)}, '
       '${sidesScope(copies)}';
+  @override
+  String sidesCount(TwoSidedPrint value, int count) => switch (value) {
+    TwoSidedPrint.front => '$count avant',
+    TwoSidedPrint.back => '$count arrière',
+    TwoSidedPrint.both => '$count deux côtés',
+  };
   @override
   String sidesMark(TwoSidedPrint value) => switch (value) {
     TwoSidedPrint.front => 'Avant seul',

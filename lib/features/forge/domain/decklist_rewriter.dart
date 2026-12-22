@@ -57,7 +57,7 @@ String _rewriteLine(
   DeckParser parser, {
   Object? design = _keepDesign,
   Object? lang = _keepDesign,
-  TwoSidedPrint? sides,
+  Object? sides = _keepDesign,
 }) {
   final entry = parser.parseLine(line.trim());
   // Une ligne paire (FT-023) appartient à la section, réécrite entière.
@@ -83,9 +83,13 @@ String _rewriteLine(
     tags = tags.replaceAll(_designTagWithSpace, '');
     if (design is String) tags = '$tags${_designTag(design)}';
   }
-  // FT-139 : l'exception de la carte, en dernier ; sans elle, le suffixe de
-  // la ligne reste tel qu'écrit.
-  if (sides != null) tags = '${withoutSidesTags(tags)}${sidesTag(sides)}';
+  // FT-139 : les côtés du groupe, en dernier ; sans exception, le suffixe du
+  // gabarit part (une valeur inconnue reste).
+  if (sides is TwoSidedPrint) {
+    tags = '${withoutSidesTags(tags)}${sidesTag(sides)}';
+  } else if (sides == null) {
+    tags = withoutSidesTags(tags, keepUnknown: true);
+  }
   final head = parser.withoutPrinting(body);
   return '$head$target$tags$trailing';
 }
@@ -111,8 +115,8 @@ class CardLine extends Equatable {
   /// suffixe (la ligne suit la langue préférée).
   final CardLanguage? lang;
 
-  /// Côtés à imprimer de la carte (FT-139) : `[côtés: avant]` écrit ; `null` :
-  /// le suffixe de la ligne gabarit est gardé tel quel.
+  /// Côtés à imprimer de ces exemplaires (FT-139) : `[côtés: avant]` écrit ;
+  /// `null` : pas de suffixe (ils suivent le réglage du deck).
   final TwoSidedPrint? sides;
 
   @override
@@ -124,11 +128,13 @@ class CardLine extends Equatable {
 /// ligne par groupe de [groups] (quantité et `(SET) numéro` remplacés ; `x`,
 /// nom, suffixes d'export, espaces et fin de ligne conservés) ; les autres
 /// lignes de la carte disparaissent. Lignes paires (FT-023), section
-/// `// Jetons` et autres lignes : octet pour octet.
+/// `// Jetons` et autres lignes : octet pour octet. [keepSides] : le suffixe
+/// `[côtés: …]` du gabarit reste tel qu'écrit (carte à une face, FT-139).
 String rewriteCardLines(
   String text, {
   required Set<CardKey> lineKeys,
   required List<CardLine> groups,
+  bool keepSides = false,
   DeckParser parser = const DecklistParser(),
 }) {
   final out = StringBuffer();
@@ -169,7 +175,7 @@ String rewriteCardLines(
             parser,
             design: g.design,
             lang: g.lang,
-            sides: g.sides,
+            sides: keepSides ? _keepDesign : g.sides,
           ).replaceFirstMapped(
             // Sans quantité écrite (1 par défaut), elle est ajoutée.
             RegExp(r'^(\s*)(\d+|(?=\S))'),
@@ -230,16 +236,21 @@ String _join(List<_Row> rows, {required bool droppedLast}) {
 /// [lineKeys] change de [delta] ; seul le nombre change (`x`, nom,
 /// impression écrite ou non, suffixes, espaces et fin de ligne gardés) ; une
 /// ligne sans quantité (1) la reçoit ; à 0, la ligne disparaît. Les autres
-/// lignes, octet pour octet.
+/// lignes, octet pour octet. [where] restreint les lignes (FT-139 : celles
+/// des mêmes côtés).
 String stepCardLine(
   String text, {
   required Set<CardKey> lineKeys,
   required int delta,
+  bool Function(DeckEntry entry)? where,
   DeckParser parser = const DecklistParser(),
 }) {
   final rows = _mainRows(text, parser);
   final index = rows.lastIndexWhere(
-    (r) => r.$2 != null && lineKeys.contains(r.$2!.key),
+    (r) =>
+        r.$2 != null &&
+        lineKeys.contains(r.$2!.key) &&
+        (where == null || where(r.$2!)),
   );
   if (index < 0 || delta == 0) return text;
   final ((:line, :ending), entry) = rows[index];
@@ -296,7 +307,7 @@ String withSidesTag(String line, TwoSidedPrint? sides) {
       '${sides == null ? '' : sidesTag(sides)}${line.substring(body.length)}';
 }
 
-/// FT-139 : « Côtés à imprimer ». Seul le suffixe `[côtés: …]` change, sur
+/// FT-139 : « Côtés à imprimer » d'une carte à un exemplaire. Seul le suffixe `[côtés: …]` change, sur
 /// toutes les lignes de la section principale dont la clé est dans
 /// [lineKeys] ; les autres lignes, octet pour octet.
 String rewriteCardSides(
@@ -310,31 +321,6 @@ String rewriteCardSides(
         ? (line: withSidesTag(row.line, sides), ending: row.ending)
         : row,
 ], droppedLast: false);
-
-/// FT-139 : [text] après une retouche des lignes de la carte. Si la ligne qui
-/// portait son exception [sides] est partie, elle est réécrite sur les
-/// autres ; sinon [text] est rendu tel quel.
-String keepCardSides(
-  String text, {
-  required Set<CardKey> lineKeys,
-  required TwoSidedPrint? sides,
-  DeckParser parser = const DecklistParser(),
-}) {
-  if (sides == null) return text;
-  final said = _mainRows(text, parser)
-      .map((r) => r.$2)
-      .where((e) => e != null && lineKeys.contains(e.key) && e.sides != null)
-      .firstOrNull
-      ?.sides;
-  return said == sides
-      ? text
-      : rewriteCardSides(
-          text,
-          lineKeys: lineKeys,
-          sides: sides,
-          parser: parser,
-        );
-}
 
 /// Renomme le suffixe `[perso: from]` en `[perso: to]` sur toutes les lignes
 /// (FT-077) ; `to == null` le retire. Nom comparé sans casse ; le reste,

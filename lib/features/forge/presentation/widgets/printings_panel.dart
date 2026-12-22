@@ -566,7 +566,7 @@ class PrintingsPanel extends StatelessWidget {
   ) {
     final card = preview.openCard!;
     final copies = _copies;
-    final allSame = preview.allCopiesSame(card.groupId);
+    final allSame = preview.allCopiesSameArt(card.groupId);
     ArtworkVariant? variantOf(PreviewCard g) => g.design != null
         ? null
         : variants?.where((v) => v.key == g.printKey).firstOrNull;

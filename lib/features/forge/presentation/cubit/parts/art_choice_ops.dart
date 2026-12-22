@@ -42,17 +42,13 @@ mixin _ArtChoiceOps on _ForgeCubitBase {
       open = updated.firstWhere((g) => CopyArt.of(g) == nextSlots[index]).key;
       copy = next >= 2 ? CopyRef(groupId, index) : null;
     }
-    // FT-139 : la ligne retirée pouvait être la seule à dire l'exception.
-    final text = keepCardSides(
-      stepCardLine(
-        state.input.text ?? '',
-        parser: _parser,
-        lineKeys: owner.lineKeys,
-        delta: step,
-      ),
+    final text = stepCardLine(
+      state.input.text ?? '',
       parser: _parser,
-      lineKeys: _cardLineKeys(groups),
-      sides: groups.first.sides,
+      lineKeys: owner.lineKeys,
+      delta: step,
+      // FT-139 : la ligne des mêmes côtés à imprimer.
+      where: owner.dfc ? (e) => e.sides == owner.sides : null,
     );
     final placed = _placeCopies(
       p,
@@ -87,33 +83,73 @@ mixin _ArtChoiceOps on _ForgeCubitBase {
     );
   }
 
-  /// FT-139 : « Côtés à imprimer » d'une carte à deux côtés, pour tous ses
-  /// exemplaires ; `null` (« Selon le réglage ») retire l'exception. Seul le
-  /// suffixe `[côtés: …]` de ses lignes change ; le pied suit. Pas pour un
-  /// jeton ni pour une carte à une face.
+  /// FT-139 (Q8) : « Côtés à imprimer » de l'exemplaire ouvert de [groupId]
+  /// (le premier à défaut), une carte à deux côtés ; `null` (« Selon le
+  /// réglage ») retire l'exception. Sa ligne se sépare de celles des autres
+  /// exemplaires, ou rejoint celle qui devient égale ; à un seul exemplaire,
+  /// seul le suffixe `[côtés: …]` change. Le pied suit. Pas pour un jeton ni
+  /// pour une carte à une face.
   void setCardSides(String groupId, TwoSidedPrint? sides) {
     final p = state.preview;
     if (p == null) return;
     final groups = p.groupOf(groupId);
     if (groups.isEmpty || groups.any((g) => _isToken(p, g.key))) return;
-    if (!groups.first.dfc || groups.first.sides == sides) return;
-    final text = rewriteCardSides(
-      state.input.text ?? '',
-      parser: _parser,
-      lineKeys: _cardLineKeys(groups),
-      sides: sides,
+    if (!groups.first.dfc) return;
+    final slots = p.slotsOf(groupId);
+    if (slots.isEmpty) {
+      final card = groups.first;
+      if (card.sides == sides) return;
+      final updated = card.withSides(sides);
+      final text = rewriteCardSides(
+        state.input.text ?? '',
+        parser: _parser,
+        lineKeys: _cardLineKeys(groups),
+        sides: sides,
+      );
+      emit(
+        state.copyWith(
+          input: _inputWithText(state.input, text),
+          preview: _withFill(
+            p.copyWith(
+              cards: [for (final c in p.cards) c.key == card.key ? updated : c],
+              open: p.open == card.key ? updated.key : p.open,
+              // La tuile garde la face qu'elle montre.
+              flipped: {
+                for (final k in p.flipped) k == card.key ? updated.key : k,
+              },
+              undo: null,
+            ),
+          ),
+        ),
+      );
+      return;
+    }
+    final ref = p.openCopyRef;
+    final index = ref?.groupId == groupId ? ref!.index : 0;
+    if (index >= slots.length || slots[index].sides == sides) return;
+    final card = p.groupForArt(groupId, slots[index])!;
+    final updated = card.withSides(sides);
+    final move = CardSplit.move(
+      [for (final g in groups) SplitGroup(g.key, g.qty)],
+      from: card.key,
+      to: updated.key,
+      count: 1,
+    );
+    _writeGroups(
+      p,
+      card,
+      [
+        for (final g in move.groups)
+          (groups.where((c) => c.key == g.key).firstOrNull ?? updated)
+              .onOwnLine(g.qty),
+      ],
+      open: ref?.groupId == groupId ? updated.key : p.open,
+      slots: CopySlots.assign(slots, index, CopyArt.of(updated)),
     );
     emit(
       state.copyWith(
-        input: _inputWithText(state.input, text),
         preview: _withFill(
-          p.copyWith(
-            cards: [
-              for (final c in p.cards)
-                c.groupId == groupId ? c.withSides(sides) : c,
-            ],
-            undo: null,
-          ),
+          state.preview!.copyWith(summary: _summaryOf(state.input.text ?? '')),
         ),
       ),
     );
@@ -122,6 +158,7 @@ mixin _ArtChoiceOps on _ForgeCubitBase {
   /// Clés des lignes de la carte de [groups] : celles de ses groupes, et
   /// celles que la résolution a reconnues comme elle (`1 Valki` portant un
   /// design perso, liée depuis à son impression).
+  @override
   Set<CardKey> _cardLineKeys(List<PreviewCard> groups) => {
     for (final g in groups) ...g.lineKeys,
     if (_lastResolve case final r?)
@@ -244,7 +281,7 @@ mixin _ArtChoiceOps on _ForgeCubitBase {
   void _selectVariant(ArtworkVariant variant) {
     final p = state.preview;
     final card = p?.openCard;
-    if (p == null || card == null || variant.key == card.key) return;
+    if (p == null || card == null) return;
     final updated = card.withPrinting(
       set: variant.set,
       number: variant.number,
@@ -254,6 +291,7 @@ mixin _ArtChoiceOps on _ForgeCubitBase {
       large: variant.primary.faces,
       details: variant.primary.details,
     );
+    if (updated.key == card.key) return;
     if (p.tokens.any((t) => t.key == card.key) && p.openCopyRef == null) {
       // Un jeton ouvert en entier (mobile) : la section est réécrite avec sa
       // nouvelle impression, les dos choisis suivent la nouvelle clé
@@ -294,7 +332,7 @@ mixin _ArtChoiceOps on _ForgeCubitBase {
     final move = CardSplit.move(
       [for (final g in groups) SplitGroup(g.key, g.qty)],
       from: card.key,
-      to: variant.key,
+      to: updated.key,
       count: n,
     );
     PreviewCard build(SplitGroup g) {
@@ -302,12 +340,12 @@ mixin _ArtChoiceOps on _ForgeCubitBase {
       return (existing ?? updated).onOwnLine(g.qty);
     }
 
-    final target = move.groups.firstWhere((g) => g.key == variant.key);
+    final target = move.groups.firstWhere((g) => g.key == updated.key);
     _writeGroups(
       p,
       card,
       [for (final g in move.groups) build(g)],
-      open: variant.key,
+      open: updated.key,
       // FT-122 : pas de message pour un exemplaire.
       undo: move.merged && p.openCopyRef == null
           ? PreviewUndo(
@@ -365,8 +403,8 @@ mixin _ArtChoiceOps on _ForgeCubitBase {
     await openCopy(ref.groupId, (ref.index + delta) % n);
   }
 
-  /// « Appliquer aux N exemplaires » : l'art de l'exemplaire ouvert pour
-  /// tous.
+  /// « Appliquer aux N exemplaires » : l'exemplaire ouvert pour tous, son art
+  /// et ses côtés à imprimer (FT-139, Q8).
   void applyToAllCopies() {
     final p = state.preview;
     final card = p?.openCard;
@@ -382,6 +420,7 @@ mixin _ArtChoiceOps on _ForgeCubitBase {
     final art = CopyArt(
       print: CardKey('${variant.set}-${variant.number}'),
       lang: card.explicitLang,
+      sides: card.sides,
     );
     final target =
         p.groupForArt(card.groupId, art) ??
@@ -399,6 +438,7 @@ mixin _ArtChoiceOps on _ForgeCubitBase {
       card,
       target,
       code: cardCode(variant.set, variant.number),
+      keepSides: true,
     )) {
       return;
     }
@@ -414,25 +454,33 @@ mixin _ArtChoiceOps on _ForgeCubitBase {
     }
   }
 
-  /// Tous les exemplaires de la carte de [card] sur l'art de [target] ;
-  /// faux si rien ne change.
+  /// Tous les exemplaires de la carte de [card] sur l'art de [target], avec
+  /// ses côtés à imprimer, ou chacun les siens ([keepSides], FT-139) ; faux
+  /// si rien ne change.
   bool _applyToAll(
     PreviewState p,
     PreviewCard card,
     PreviewCard target, {
     required String code,
+    bool keepSides = false,
   }) {
     final groupId = card.groupId;
     final slots = p.slotsOf(groupId);
     if (slots.length < 2) return false;
     final art = CopyArt.of(target);
-    if (slots.every((a) => a == art)) return false;
+    final next = [
+      for (final a in slots) keepSides ? art.withSides(a.sides) : art,
+    ];
+    if (listEquals(slots, next)) return false;
     _writeGroups(
       p,
       card,
-      [target.onOwnLine(slots.length)],
+      [
+        for (final l in CopySlots.lines(next))
+          target.withSides(l.art.sides).onOwnLine(l.qty),
+      ],
       open: target.key,
-      slots: CopySlots.assignAll(slots, art),
+      slots: next,
       undo: PreviewUndo(
         kind: PreviewUndoKind.appliedToAll,
         name: card.name,
@@ -480,11 +528,19 @@ mixin _ArtChoiceOps on _ForgeCubitBase {
     final p = state.preview;
     final card = p?.openCard;
     if (p == null || card == null || p.openCopyRef == null) return;
-    if (CopyArt.of(card) == art) return;
-    // Un art déjà porté : son groupe existe, un exemplaire le rejoint.
-    final target = p.groupForArt(card.groupId, art);
-    if (target == null) return;
+    // FT-139 : l'exemplaire garde ses côtés à imprimer.
+    final wanted = art.withSides(card.sides);
+    if (CopyArt.of(card) == wanted) return;
     final groups = p.groupOf(card.groupId);
+    // Un art déjà porté : un exemplaire rejoint son groupe, ou en fait un
+    // des mêmes côtés que lui.
+    final target =
+        p.groupForArt(card.groupId, wanted) ??
+        groups
+            .where((g) => CopyArt.of(g).sameArt(art))
+            .firstOrNull
+            ?.withSides(card.sides);
+    if (target == null) return;
     final move = CardSplit.move(
       [for (final g in groups) SplitGroup(g.key, g.qty)],
       from: card.key,
@@ -493,7 +549,9 @@ mixin _ArtChoiceOps on _ForgeCubitBase {
     );
     _writeGroups(p, card, [
       for (final g in move.groups)
-        groups.firstWhere((c) => c.key == g.key).onOwnLine(g.qty),
+        (groups.where((c) => c.key == g.key).firstOrNull ?? target).onOwnLine(
+          g.qty,
+        ),
     ], open: target.key);
     unawaited(_loadOpenLanguages());
   }
@@ -504,9 +562,12 @@ mixin _ArtChoiceOps on _ForgeCubitBase {
     final card = p?.openCard;
     if (p == null || card == null || p.openCopyRef == null) return;
     final target =
-        p.groupForArt(card.groupId, CopyArt(design: design.id)) ??
+        p.groupForArt(
+          card.groupId,
+          CopyArt(design: design.id, sides: card.sides),
+        ) ??
         card.withDesign(design);
-    _applyToAll(p, card, target, code: design.name);
+    _applyToAll(p, card, target, code: design.name, keepSides: true);
   }
 
   /// Retourne l'exemplaire [ref] sur son verso (ou son recto).

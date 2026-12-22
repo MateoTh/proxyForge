@@ -351,7 +351,12 @@ class MobilePreviewScreen extends StatelessWidget {
                       ref?.groupId == groupId
                   ? undo
                   : null;
-              final legend = PreviewGrid.legendOf(preview, groupId);
+              final legend = PreviewGrid.legendOf(
+                preview,
+                groupId,
+                twoSided: twoSided,
+                strings: AppStrings.of(context),
+              );
               for (var start = 0; start < n; start += per) {
                 final count = math.min(per, n - start);
                 final last = start + count == n;
@@ -384,7 +389,7 @@ class MobilePreviewScreen extends StatelessWidget {
                           : (i) => cubit.openCopy(groupId, i),
                       onFlip: (i) => cubit.toggleCopyFace(CopyRef(groupId, i)),
                       designCount: preview.designCount(copies.first),
-                      sidesMark: card.exceptionTo(twoSided),
+                      twoSided: twoSided,
                     ),
                   ),
                 ]);
@@ -393,7 +398,7 @@ class MobilePreviewScreen extends StatelessWidget {
             }
             single(
               MobileCardTile(
-                key: MobileKeys.cardTile(card.key),
+                key: MobileKeys.cardTile(card.artKey),
                 card: card,
                 thumbnailImage: thumbnailImage,
                 open: preview.open == card.key,

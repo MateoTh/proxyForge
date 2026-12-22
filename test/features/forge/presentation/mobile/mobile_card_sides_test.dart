@@ -57,7 +57,8 @@ ForgeState _state({
                   ? Uri.parse('https://c/normal/khm-114-b.jpg')
                   : null,
               identity: 'OV',
-            ).withSides(s),
+              sides: plain > 0 ? null : s,
+            ).withSides(plain > 0 ? s : sides),
         ],
         open: open ? _key : null,
         openCopy: open && qty > 1 ? const CopyRef('OV', 0) : null,

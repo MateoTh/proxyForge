@@ -219,13 +219,16 @@ abstract interface class FlowStrings {
   String sidesPerSettingShort(TwoSidedPrint deck);
   String get sidesPerSettingShortest;
 
-  /// « pour cette carte », « pour les 2 exemplaires » ; téléphone : « Vaut
-  /// pour cette carte. ».
+  /// « pour cette carte », « pour cet exemplaire » s'il y en a plusieurs ;
+  /// téléphone : « Vaut pour cette carte. ».
   String sidesScope(int copies);
   String sidesScopeSentence(int copies);
 
   /// Lecteur d'écran et infobulle du menu : libellé, valeur et portée.
   String sidesSemantics(TwoSidedPrint? value, TwoSidedPrint deck, int copies);
+
+  /// Légende d'un éventail mélangé : « 1 arrière ».
+  String sidesCount(TwoSidedPrint value, int count);
 
   /// Repère de la tuile : « Avant seul », « Arrière seul », « Deux côtés ».
   String sidesMark(TwoSidedPrint value);

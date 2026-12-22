@@ -1,7 +1,10 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:proxyforge/features/forge/domain/crop_frame.dart';
+import 'package:proxyforge/features/forge/domain/models/card_language.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
+import 'package:proxyforge/features/forge/domain/models/design.dart';
 import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/printing.dart';
 import 'package:proxyforge/features/forge/domain/models/resolved_card.dart';
@@ -296,6 +299,95 @@ void main() {
       c.state.input.text,
       '1 $valki [côtés: arrière]\n1 $valki\n$nadier',
     ),
+  );
+
+  final design = Design(
+    id: 'v1',
+    name: 'Alt',
+    identity: 'OV',
+    cardName: 'Valki, God of Lies',
+    createdAt: DateTime.utc(2026, 12),
+    frontPath: '/designs/v1-front.png',
+    size: const ImageSize(644, 900),
+  );
+
+  blocTest<ForgeCubit, ForgeState>(
+    'AC-3 - a design: the copy keeps its sides, deleted too',
+    setUp: () => h.designs.designs.add(design),
+    build: () => h.build(),
+    act: (c) async {
+      await opened(c);
+      await c.openCopy('OV', 0);
+      c.setCardSides('OV', TwoSidedPrint.front);
+      c.selectDesign(design);
+      expect(
+        c.state.input.text,
+        '1 $valki [perso: Alt] [côtés: avant]\n1 $valki\n$nadier',
+      );
+      expect(c.state.preview!.openCard!.sides, TwoSidedPrint.front);
+      c.applyDesignToAll(design);
+      expect(
+        c.state.input.text,
+        '1 $valki [perso: Alt] [côtés: avant]\n1 $valki [perso: Alt]\n$nadier',
+      );
+      await c.openCopy('OV', 0);
+      await c.deleteDesign(design);
+    },
+    verify: (c) {
+      expect(c.state.input.text, '1 $valki [côtés: avant]\n1 $valki\n$nadier');
+      expect(sides(c), [TwoSidedPrint.front, null]);
+      expect(c.state.preview!.openCard!.sides, TwoSidedPrint.front);
+    },
+  );
+
+  blocTest<ForgeCubit, ForgeState>(
+    'AC-3 - a name-only line carrying a design: split once',
+    setUp: () => h.designs.designs.add(design),
+    build: () => h.build(),
+    act: (c) async {
+      await opened(c, text: '2 Valki, God of Lies [perso: Alt]\n$nadier');
+      await c.openCopy('OV', 0);
+      c.setCardSides('OV', TwoSidedPrint.front);
+    },
+    verify: (c) => expect(
+      c.state.input.text,
+      '1 $valki [perso: Alt] [côtés: avant]\n1 $valki [perso: Alt]\n$nadier',
+    ),
+  );
+
+  blocTest<ForgeCubit, ForgeState>(
+    'AC-3 - the language of one copy, sides kept; rebuilt from the text',
+    build: () => h.build(),
+    act: (c) async {
+      await opened(c, text: '3 $valki\n$nadier');
+      await c.openCopy('OV', 0);
+      c.setCardSides('OV', TwoSidedPrint.front);
+      await c.setGroupLanguage(CardLanguage.fr);
+    },
+    verify: (c) {
+      expect(
+        c.state.input.text,
+        '1 $valki [fr] [côtés: avant]\n2 $valki\n$nadier',
+      );
+      expect(sides(c), [TwoSidedPrint.front, null]);
+      final open = c.state.preview!.openCard!;
+      expect(
+        (open.sides, open.explicitLang),
+        (TwoSidedPrint.front, CardLanguage.fr),
+      );
+    },
+  );
+
+  blocTest<ForgeCubit, ForgeState>(
+    'AC-2 - a split name-only line survives a change of preferred language',
+    build: () => h.build(),
+    act: (c) async {
+      await opened(c, text: '2 Valki, God of Lies\n$nadier');
+      await c.openCopy('OV', 0);
+      c.setCardSides('OV', TwoSidedPrint.back);
+      await c.setPreferredLanguage(CardLanguage.fr);
+    },
+    verify: (c) => expect(sides(c), [TwoSidedPrint.back, null]),
   );
 
   blocTest<ForgeCubit, ForgeState>(

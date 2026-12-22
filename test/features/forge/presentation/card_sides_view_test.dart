@@ -112,7 +112,7 @@ ForgeState _state({
     preview: PreviewState(
       summary: const RunSummary(lineCount: 2, cardCount: 2),
       cards: [
-        if (!token) valki.withSides(sides),
+        if (!token) plain > 0 ? valki.withSides(sides) : valki,
         // Q8 : les autres exemplaires, sur leur propre ligne.
         if (plain > 0) valki.withSides(null).withQty(plain),
         _card('isd-51', 'Delver of Secrets', 'OD'),

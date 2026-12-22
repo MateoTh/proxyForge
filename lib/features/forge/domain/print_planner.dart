@@ -10,7 +10,6 @@ import 'models/layout_check.dart';
 import 'models/print_plan.dart';
 import 'models/print_settings.dart';
 import 'models/resolved_card.dart';
-import 'printed_sides.dart';
 import 'sheet_texts.dart';
 import 'silhouette_layout.dart';
 import '../../../l10n/fr/sheet_texts_fr.dart';
@@ -451,7 +450,6 @@ class PrintPlanner {
     // jetons, emblèmes et donjons après les cartes (FT-021).
     final cards = <_Copy>[];
     final extras = <_Copy>[];
-    final exceptions = sidesExceptions(entries, resolved);
     for (final spec in mergedCopies(entries, resolved)) {
       var front = images[(spec.front, FaceSide.front)];
       final card = resolved[spec.front]!;
@@ -465,8 +463,8 @@ class PrintPlanner {
         // design perso à verso. « Avant » / « Arrière » n'impriment que
         // cette face, comme une carte à une face (dos choisi au verso).
         final backFace = images[(spec.front, FaceSide.back)];
-        // FT-139 : l'exception de la carte passe avant le réglage du deck.
-        switch (exceptions[spec.front] ?? settings.twoSided) {
+        // FT-139 : l'exception de la ligne passe avant le réglage du deck.
+        switch (spec.sides ?? settings.twoSided) {
           case TwoSidedPrint.both:
             back = backFace;
           case TwoSidedPrint.front:

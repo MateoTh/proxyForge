@@ -1,11 +1,9 @@
 import 'deck_copies.dart';
 import 'decklist_parser.dart';
 import 'game/deck_parser.dart';
-import 'models/card_face.dart';
 import 'models/card_language.dart';
 import 'models/deck_entry.dart';
 import 'models/resolved_card.dart';
-import 'printed_sides.dart';
 import 'sides_notation.dart';
 
 /// En-tête de la section des jetons, telle que le parser la reconnaît.
@@ -36,7 +34,6 @@ String printedDecklist(
         : card.name;
   }
 
-  final sides = sidesExceptions(entries, resolved);
   final cards = StringBuffer();
   final extras = StringBuffer();
   for (final spec in mergedCopies(entries, resolved)) {
@@ -58,11 +55,8 @@ String printedDecklist(
     if (entry.design case final design? when entry.designId != null) {
       buffer.write(' [perso: $design]');
     }
-    // FT-139 : l'exception d'une carte à deux côtés, sur chacun de ses arts.
-    if (sides[spec.front] case final value?
-        when card.faces.any((f) => f.side == FaceSide.back)) {
-      buffer.write(sidesTag(value));
-    }
+    // FT-139 : l'exception de ces exemplaires.
+    if (spec.sides case final value?) buffer.write(sidesTag(value));
     if (spec.back case final back?) {
       // FT-023 : le jeton au dos, même syntaxe que le parser.
       final ref = entries

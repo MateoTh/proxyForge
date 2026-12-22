@@ -147,23 +147,35 @@ PreviewState _preview({
   TwoSidedPrint? sides,
   CardKey? open,
   Map<String, List<Printing>>? catalogs,
+  bool last = false,
 }) {
+  // Q8 : un seul exemplaire de Valki fait exception, le premier ou le
+  // dernier ([last]).
+  List<PreviewCard> split(PreviewCard card) {
+    if (card.identity != 'O-valki' || sides == null) return [card];
+    final marked = card.withSides(sides).withQty(1);
+    if (card.qty == 1) return [marked];
+    final others = card.withQty(card.qty - 1);
+    return last ? [others, marked] : [marked, others];
+  }
+
   final cards = [
     for (final (name, set, number, qty, dfc, identity) in _deck)
-      PreviewCard(
-        key: CardKey('$set-$number'),
-        originalKey: CardKey('$set-$number'),
-        name: name,
-        set: set,
-        number: number,
-        qty: identity == 'O-valki' ? valki : qty,
-        dfc: dfc,
-        thumbnailUrl: Uri.parse('https://c/normal/${set}_$number.jpg'),
-        backThumbnailUrl: dfc
-            ? Uri.parse('https://c/normal/${set}_$number.jpg')
-            : null,
-        identity: identity,
-        sides: identity == 'O-valki' ? sides : null,
+      ...split(
+        PreviewCard(
+          key: CardKey('$set-$number'),
+          originalKey: CardKey('$set-$number'),
+          name: name,
+          set: set,
+          number: number,
+          qty: identity == 'O-valki' ? valki : qty,
+          dfc: dfc,
+          thumbnailUrl: Uri.parse('https://c/normal/${set}_$number.jpg'),
+          backThumbnailUrl: dfc
+              ? Uri.parse('https://c/normal/${set}_$number.jpg')
+              : null,
+          identity: identity,
+        ),
       ),
   ];
   final total = cards.fold(0, (n, c) => n + c.qty);
@@ -171,7 +183,7 @@ PreviewState _preview({
     summary: RunSummary(lineCount: cards.length + 2, cardCount: total),
     cards: cards,
     catalogs: catalogs ?? _catalogs,
-    open: open,
+    open: open == _valki ? PreviewCard.keyFor(_valki, sides) : open,
     openCopy: open == _valki && valki > 1 ? const CopyRef('O-valki', 0) : null,
     printings: open == null ? PrintingsLoad.idle : PrintingsLoad.ready,
     fill: SheetFill(
@@ -221,6 +233,10 @@ final _gridBoth = _state(
   deck: TwoSidedPrint.front,
 );
 final _gridFan = _state(_preview(valki: 3, sides: TwoSidedPrint.front));
+final _gridFanLast = _state(
+  _preview(valki: 3, sides: TwoSidedPrint.front, last: true),
+);
+final _phoneMixed = _state(_preview(valki: 2, sides: TwoSidedPrint.back));
 final _three = _state(_preview(valki: 2, open: _valki, catalogs: _crowded));
 final _two = _state(_preview(valki: 2, open: _valki, catalogs: _twoFilters));
 final _one = _state(_preview(open: _valki));
@@ -406,6 +422,7 @@ void main() {
     ('q4-trois-filtres-menu-dark', _three, _mid, true, Brightness.dark),
     ('eventail-avant-dark', _gridFan, _wide, false, Brightness.dark),
     ('eventail-avant-light', _gridFan, _wide, false, Brightness.light),
+    ('eventail-dernier-dark', _gridFanLast, _wide, false, Brightness.dark),
   ]) {
     final tag = '${size.width.toInt()}x${size.height.toInt()}';
     testWidgets('$tag $name', (tester) async {
@@ -452,6 +469,14 @@ void main() {
       'dc09-telephone-court',
       _default,
       Size(360, 640),
+      false,
+      false,
+      DisplayLanguage.fr,
+    ),
+    (
+      'telephone-deux-exemplaires',
+      _phoneMixed,
+      _phoneSize,
       false,
       false,
       DisplayLanguage.fr,

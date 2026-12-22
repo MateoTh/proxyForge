@@ -230,8 +230,16 @@ class PreviewState extends Equatable {
   int copyTotal(String groupId) =>
       groupOf(groupId).fold(0, (sum, g) => sum + g.qty);
 
-  /// Tous les exemplaires de [groupId] portent le même art.
+  /// Tous les exemplaires de [groupId] portent le même art et les mêmes
+  /// côtés à imprimer.
   bool allCopiesSame(String groupId) => copyArts(groupOf(groupId)).length <= 1;
+
+  /// Tous les exemplaires de [groupId] ont la même image, côtés à imprimer
+  /// (FT-139) mis à part.
+  bool allCopiesSameArt(String groupId) =>
+      {for (final g in groupOf(groupId)) CopyArt.of(g).withSides(null)}
+          .length <=
+      1;
 
   bool isCopyFlipped(CopyRef ref) => flippedCopies.contains(ref);
 
@@ -245,15 +253,44 @@ class PreviewState extends Equatable {
     final ref = openCopyRef;
     final card = openCard;
     if (ref == null || card == null) return const [];
-    return CopySlots.others(slotsOf(card.groupId), ref.index);
+    final slots = slotsOf(card.groupId);
+    if (ref.index >= slots.length) return const [];
+    // FT-139 : un art une seule fois, quels que soient ses côtés.
+    final out = <CopyCount<CopyArt>>[];
+    for (final line in CopySlots.lines(slots)) {
+      if (line.art.sameArt(slots[ref.index])) continue;
+      final i = out.indexWhere((o) => o.art.sameArt(line.art));
+      if (i < 0) {
+        out.add(line);
+      } else {
+        out[i] = CopyCount(out[i].art, out[i].qty + line.qty);
+      }
+    }
+    return out;
   }
 
   /// Tuiles agrandissables, dans l'ordre de la grille : une vignette et pas
   /// de design manquant (FT-084, ← →).
-  List<CardKey> get zoomStops => [
-    for (final c in cards)
-      if (c.thumbnailUrl != null && c.missingDesign == null) c.key,
-  ];
+  List<CardKey> get zoomStops {
+    final seen = <(String, CardKey)>{};
+    return [
+      for (final c in cards)
+        if (c.thumbnailUrl != null && c.missingDesign == null)
+          // FT-139 : deux groupes de la même image, un seul arrêt.
+          if (seen.add((c.groupId, c.artKey))) c.key,
+    ];
+  }
+
+  /// L'arrêt qui montre l'image du groupe [key] ; `null` : pas agrandissable.
+  CardKey? zoomStopFor(CardKey key) {
+    final card = cardFor(key);
+    if (card == null) return null;
+    for (final stop in zoomStops) {
+      final c = cardFor(stop)!;
+      if (c.groupId == card.groupId && c.artKey == card.artKey) return stop;
+    }
+    return null;
+  }
 
   /// Carte montrée par la vue en mode cartes, ou carte ouverte en mode
   /// impressions.
@@ -417,9 +454,21 @@ class PreviewState extends Equatable {
   static bool _sameComposition(
     Map<CardKey, int> original,
     List<PreviewCard> groups,
-  ) =>
-      original.length == groups.length &&
-      groups.every((g) => original[g.key] == g.qty);
+  ) {
+    // FT-139 : des côtés à part ne changent pas la carte (DC5).
+    final now = compositionOf(groups);
+    return original.length == now.length &&
+        now.entries.every((e) => original[e.key] == e.value);
+  }
+
+  /// `{art → qté}` des groupes [groups] d'une carte (FT-065).
+  static Map<CardKey, int> compositionOf(Iterable<PreviewCard> groups) {
+    final out = <CardKey, int>{};
+    for (final g in groups) {
+      out.update(g.artKey, (q) => q + g.qty, ifAbsent: () => g.qty);
+    }
+    return out;
+  }
 
   /// Exemplaires de jetons cochés.
   int get tokenCount =>
