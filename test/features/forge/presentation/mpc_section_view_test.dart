@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/material.dart';
@@ -122,12 +124,13 @@ Future<(_MockCubit, ThumbLog)> _pump(
   Size size = const Size(1600, 900),
   AppStrings? strings,
   ThumbLog? thumbs,
+  Stream<ForgeState> states = const Stream.empty(),
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final cubit = _MockCubit();
-  whenListen(cubit, const Stream<ForgeState>.empty(), initialState: state);
+  whenListen(cubit, states, initialState: state);
   when(cubit.toggleMpc).thenAnswer((_) async {});
   when(cubit.retryMpc).thenAnswer((_) async {});
   final log = thumbs ?? ThumbLog();
@@ -206,6 +209,28 @@ void main() {
         tester.getSize(find.byKey(ForgeKeys.printingsPanel)).height,
         PrintingsPanel.height + 40,
       );
+    });
+
+    testWidgets('Opened past the edge: the strip brings it into view', (
+      tester,
+    ) async {
+      final states = StreamController<ForgeState>();
+      addTearDown(states.close);
+      ForgeState at(MpcSection mpc) =>
+          _state(mpc).copyWith(collapsed: const {});
+      await _pump(
+        tester,
+        at(const MpcSection()),
+        size: const Size(1000, 900),
+        states: states.stream,
+      );
+      states.add(at(const MpcSection(open: true, load: MpcLoad.loading)));
+      for (var i = 0; i < 12; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      final mention = tester.getRect(find.textContaining(_source));
+      expect(mention.left, greaterThanOrEqualTo(28));
+      expect(mention.right, lessThanOrEqualTo(1000));
     });
 
     testWidgets('A low window gains the same 40 px', (tester) async {
@@ -441,6 +466,14 @@ void main() {
       await mouse.moveTo(tester.getCenter(tile));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
+      // L'infobulle ne couvre pas « Aux 4 » : elle est sous l'image.
+      expect(find.text('Lightning Bolt (Dom)'), findsNothing);
+      await mouse.moveTo(tester.getCenter(find.text('Dom')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('Lightning Bolt (Dom)'), findsOneWidget);
+      await mouse.moveTo(tester.getCenter(tile));
+      await tester.pump(const Duration(seconds: 1));
       await tester.tap(find.text('Aux 4'));
       verify(() => cubit.applyMpcToAll(_dom)).called(1);
       await mouse.removePointer();
