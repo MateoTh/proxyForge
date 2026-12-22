@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -119,6 +121,30 @@ class _FilterDropdownState extends State<FilterDropdown> {
   final _link = LayerLink();
   final _group = Object();
 
+  /// FT-138 : la liste reste dans l'écran. Trop à droite (téléphone), elle
+  /// recule ; sans place dessous, elle s'ouvre au-dessus si elle y tient
+  /// mieux ; plus haute que la place, elle rétrécit.
+  ({double dx, bool above, double maxHeight}) _place(BuildContext context) {
+    final box = this.context.findRenderObject()! as RenderBox;
+    final origin = box.localToGlobal(Offset.zero);
+    final screen = MediaQuery.sizeOf(context);
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    const margin = 8.0;
+    final below =
+        screen.height - keyboard - origin.dy - box.size.height - 4 - margin;
+    final above = origin.dy - 4 - margin;
+    final up =
+        below < FilterList.heightFor(widget.options.length) && above > below;
+    final maxLeft = screen.width - margin - FilterList.width;
+    return (
+      dx: origin.dx > maxLeft
+          ? math.max(maxLeft, margin) - origin.dx
+          : math.max(0, margin - origin.dx),
+      above: up,
+      maxHeight: math.max(0, up ? above : below),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
@@ -131,25 +157,37 @@ class _FilterDropdownState extends State<FilterDropdown> {
         link: _link,
         child: OverlayPortal(
           controller: widget.portal,
-          overlayChildBuilder: (context) => CompositedTransformFollower(
-            link: _link,
-            targetAnchor: Alignment.bottomLeft,
-            offset: const Offset(0, 4),
-            child: Align(
-              alignment: Alignment.topLeft,
-              child: TapRegion(
-                groupId: _group,
-                onTapOutside: (_) => widget.onClose(),
-                child: FilterList(
-                  hint: widget.searchHint,
-                  options: widget.options,
-                  selected: widget.selected,
-                  onPick: widget.onPick,
-                  onClose: widget.onClose,
+          overlayChildBuilder: (context) {
+            final place = _place(context);
+            final corner = place.above
+                ? Alignment.bottomLeft
+                : Alignment.topLeft;
+            return CompositedTransformFollower(
+              link: _link,
+              targetAnchor: place.above
+                  ? Alignment.topLeft
+                  : Alignment.bottomLeft,
+              followerAnchor: corner,
+              offset: Offset(place.dx, place.above ? -4 : 4),
+              child: Align(
+                alignment: corner,
+                child: TapRegion(
+                  groupId: _group,
+                  onTapOutside: (_) => widget.onClose(),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(maxHeight: place.maxHeight),
+                    child: FilterList(
+                      hint: widget.searchHint,
+                      options: widget.options,
+                      selected: widget.selected,
+                      onPick: widget.onPick,
+                      onClose: widget.onClose,
+                    ),
+                  ),
                 ),
               ),
-            ),
-          ),
+            );
+          },
           child: Container(
             height: 28,
             decoration: BoxDecoration(
@@ -229,6 +267,14 @@ class FilterList extends StatefulWidget {
   /// Au-delà, un champ de recherche.
   static const int searchThreshold = 10;
 
+  static const double width = 280;
+  static const double maxHeight = 250;
+
+  /// Hauteur de la liste de [count] valeurs : lignes de 30, marges, filets,
+  /// champ de recherche.
+  static double heightFor(int count) =>
+      math.min(maxHeight, count * 30 + 10 + (count > searchThreshold ? 36 : 0));
+
   const FilterList({
     super.key,
     required this.hint,
@@ -301,8 +347,8 @@ class _FilterListState extends State<FilterList> {
       child: DefaultTextEditingShortcuts(
         child: Container(
           key: ForgeKeys.filterList,
-          width: 280,
-          constraints: const BoxConstraints(maxHeight: 250),
+          width: FilterList.width,
+          constraints: const BoxConstraints(maxHeight: FilterList.maxHeight),
           decoration: BoxDecoration(
             color: c.sf,
             border: Border.all(color: c.fg1),

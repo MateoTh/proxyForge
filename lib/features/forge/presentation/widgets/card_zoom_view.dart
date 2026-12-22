@@ -806,7 +806,7 @@ class _BoxState extends State<_Box> {
             borderRadius: BorderRadius.circular(ForgeRadius.card),
             boxShadow: ForgeShadow.ofColors(ForgeColors.of(context)),
           ),
-          child: _CardImage(
+          child: ZoomImage(
             key: ForgeKeys.zoomImage,
             image: d.image?.imageUrl,
             thumbnail: d.thumbnail,
@@ -926,8 +926,8 @@ class _ArrowState extends State<_Arrow> {
 /// Carte 380 × 531, rayon `ForgeRadius.card` : l'image grande, ou en attendant la vignette
 /// agrandie floutée avec la pastille de chargement ; en cas d'échec, la
 /// vignette nette.
-class _CardImage extends StatefulWidget {
-  const _CardImage({
+class ZoomImage extends StatefulWidget {
+  const ZoomImage({
     super.key,
     required this.image,
     required this.thumbnail,
@@ -945,12 +945,12 @@ class _CardImage extends StatefulWidget {
   final void Function(Uri url, Size size) onDecoded;
 
   @override
-  State<_CardImage> createState() => _CardImageState();
+  State<ZoomImage> createState() => _ZoomImageState();
 }
 
 enum _Load { loading, loaded, failed }
 
-class _CardImageState extends State<_CardImage> {
+class _ZoomImageState extends State<ZoomImage> {
   ImageStream? _stream;
   ImageStreamListener? _listener;
   ImageInfo? _info;
@@ -963,7 +963,7 @@ class _CardImageState extends State<_CardImage> {
   }
 
   @override
-  void didUpdateWidget(_CardImage old) {
+  void didUpdateWidget(ZoomImage old) {
     super.didUpdateWidget(old);
     if (old.image != widget.image) _resolve();
   }

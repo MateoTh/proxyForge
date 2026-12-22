@@ -65,6 +65,10 @@ abstract final class MobileKeys {
   static Key sheetCategoryChevron(ArtCategory c) =>
       Key('mobile.sheet.cat.${c.name}.chevron');
   static const sheetGridFade = Key('mobile.sheet.grid.fade');
+  static const sheetMpcFade = Key('mobile.sheet.mpc.fade');
+
+  /// FT-138 : la vue agrandie d'une image MPC, plein écran.
+  static const mpcZoom = Key('mobile.mpc.zoom');
   static const sheetApplyAll = Key('mobile.sheet.applyAll');
 
   // FT-065 — répartition des exemplaires

@@ -60,6 +60,14 @@ class MpcActions {
   final bool Function() thumbnailsRefused;
 }
 
+/// La face [side] de [card] porte-t-elle déjà [image] ?
+bool wearsMpc(PreviewCard card, FaceSide side, MpcImage image) =>
+    (side == FaceSide.back ? card.mpcBack : card.mpc)?.id == image.id;
+
+/// La carte ouverte a deux faces à chercher : Recto · Verso.
+bool mpcTwoFaces(PreviewState preview) =>
+    (preview.openCard?.mpcNames.length ?? 0) > 1;
+
 /// Hauteur de la ligne de filtres et de l'écart avec les vignettes.
 const double _filtersHeight = 40;
 
@@ -140,10 +148,6 @@ class _MpcSectionSliverState extends State<MpcSectionSliver> {
     );
   }
 
-  /// La face [side] de [card] porte-t-elle déjà [image] ?
-  static bool _wears(PreviewCard card, FaceSide side, MpcImage image) =>
-      (side == FaceSide.back ? card.mpcBack : card.mpc)?.id == image.id;
-
   @override
   Widget build(BuildContext context) {
     final section = preview.mpc!;
@@ -162,10 +166,15 @@ class _MpcSectionSliverState extends State<MpcSectionSliver> {
                 height: BandTileSize.of(context).height,
               ),
           ]),
-          MpcLoad.failed || MpcLoad.refused => _box(top, [
-            _unavailable(context, refused: section.load == MpcLoad.refused),
-          ]),
-          MpcLoad.ready => _images(context, top),
+          _ => switch (MpcMessage.of(
+            context,
+            preview: preview,
+            actions: actions,
+            button: ForgeSecondaryButton.new,
+          )) {
+            final message? => _box(top, [message]),
+            null => _images(context, top),
+          },
         },
       ),
     );
@@ -175,33 +184,7 @@ class _MpcSectionSliverState extends State<MpcSectionSliver> {
     final strings = AppStrings.of(context);
     final section = preview.mpc!;
     final card = preview.openCard!;
-    final all = preview.mpcImages;
     final shown = preview.mpcShown;
-    if (all.isEmpty) {
-      return _box(top, [
-        _Message(
-          title: strings.mpcEmptyTitle,
-          // Deux faces : celle qui est montrée.
-          body: strings.mpcEmptyBody(
-            card.mpcNames.length > 1
-                ? card.mpcNames[section.face == FaceSide.back ? 1 : 0]
-                : card.name,
-          ),
-        ),
-      ]);
-    }
-    if (shown.isEmpty) {
-      return _box(top, [
-        _Message(
-          title: strings.mpcFilteredTitle,
-          body: strings.mpcFilteredBody(card.name),
-          action: ForgeSecondaryButton(
-            label: strings.mpcFilteredAction,
-            onPressed: () => actions.onFilters(section.filters.cleared),
-          ),
-        ),
-      ]);
-    }
     final page = shown.take(section.limit).toList();
     final more = shown.length > page.length;
     final groups = preview.groupOf(card.groupId);
@@ -212,7 +195,7 @@ class _MpcSectionSliverState extends State<MpcSectionSliver> {
         child: Padding(
           padding: EdgeInsets.only(left: i == 0 ? 0 : 14, top: top),
           child: i == page.length
-              ? _MoreTile(
+              ? MpcMoreTile(
                   count: strings.mpcMoreCount(page.length, shown.length),
                   onTap: actions.onMore,
                 )
@@ -220,10 +203,10 @@ class _MpcSectionSliverState extends State<MpcSectionSliver> {
                   key: ForgeKeys.mpcTile(page[i].id),
                   image: page[i],
                   thumbnailImage: widget.thumbnailImage,
-                  selected: _wears(card, section.face, page[i]),
+                  selected: wearsMpc(card, section.face, page[i]),
                   onTap: () => actions.onApply(page[i]),
                   applyAllLabel:
-                      groups.every((g) => _wears(g, section.face, page[i]))
+                      groups.every((g) => wearsMpc(g, section.face, page[i]))
                       ? null
                       : widget.applyAllLabel,
                   onApplyAll: () => actions.onApplyAll(page[i]),
@@ -234,23 +217,6 @@ class _MpcSectionSliverState extends State<MpcSectionSliver> {
                 ),
         ),
       ),
-    );
-  }
-
-  Widget _unavailable(BuildContext context, {required bool refused}) {
-    final strings = AppStrings.of(context);
-    return _Message(
-      warn: true,
-      title: strings.mpcUnavailableTitle,
-      body: refused ? strings.mpcRefusedBody : strings.mpcUnavailableBody,
-      action: refused
-          ? null
-          : ForgeSecondaryButton(
-              key: ForgeKeys.mpcRetry,
-              icon: ForgeIcons.refresh,
-              label: strings.mpcRetry,
-              onPressed: actions.onRetry,
-            ),
     );
   }
 
@@ -290,7 +256,7 @@ class MpcHeader extends StatelessWidget {
 
   MpcSection get _section => preview.mpc!;
 
-  bool get _twoFaces => (preview.openCard?.mpcNames.length ?? 0) > 1;
+  bool get _twoFaces => mpcTwoFaces(preview);
 
   bool get _loading =>
       _section.load == MpcLoad.idle || _section.load == MpcLoad.loading;
@@ -341,7 +307,7 @@ class MpcHeader extends StatelessWidget {
                         style: ForgeText.ui(ForgeSize.body, color: c.fg2),
                       ),
                     )
-                  : _MpcControls(
+                  : MpcControls(
                       section: _section,
                       images: preview.mpcImages,
                       shown: preview.mpcShown.length,
@@ -360,13 +326,15 @@ enum _Menu { resolution, creator, sort }
 
 /// Recto · Verso, définition minimale, créateur, « Sans art modifié », tri,
 /// « Tout retirer » et le compte.
-class _MpcControls extends StatefulWidget {
-  const _MpcControls({
+class MpcControls extends StatefulWidget {
+  const MpcControls({
+    super.key,
     required this.section,
     required this.images,
     required this.shown,
     required this.twoFaces,
     required this.actions,
+    this.showsCount = true,
   });
 
   final MpcSection section;
@@ -375,11 +343,14 @@ class _MpcControls extends StatefulWidget {
   final bool twoFaces;
   final MpcActions actions;
 
+  /// Au bout de la ligne ; sur téléphone, le compte a la sienne.
+  final bool showsCount;
+
   @override
-  State<_MpcControls> createState() => _MpcControlsState();
+  State<MpcControls> createState() => _MpcControlsState();
 }
 
-class _MpcControlsState extends State<_MpcControls> {
+class _MpcControlsState extends State<MpcControls> {
   _Menu? _open;
   final _portals = {
     for (final m in _Menu.values)
@@ -412,7 +383,7 @@ class _MpcControlsState extends State<_MpcControls> {
   }
 
   @override
-  void didUpdateWidget(_MpcControls old) {
+  void didUpdateWidget(MpcControls old) {
     super.didUpdateWidget(old);
     // Une autre carte ou l'autre face : la liste ouverte n'a plus lieu
     // d'être.
@@ -536,18 +507,19 @@ class _MpcControlsState extends State<_MpcControls> {
                   onTap: () => _set(f.cleared),
                 ),
               ),
-            Padding(
-              padding: const EdgeInsets.only(left: 8),
-              child: Text(
-                strings.mpcCount(
-                  widget.shown,
-                  images.length,
-                  filtered: f.isActive,
+            if (widget.showsCount)
+              Padding(
+                padding: const EdgeInsets.only(left: 8),
+                child: Text(
+                  strings.mpcCount(
+                    widget.shown,
+                    images.length,
+                    filtered: f.isActive,
+                  ),
+                  maxLines: 1,
+                  style: ForgeText.ui(ForgeSize.body, color: c.fg2),
                 ),
-                maxLines: 1,
-                style: ForgeText.ui(ForgeSize.body, color: c.fg2),
               ),
-            ),
           ],
         ],
       ),
@@ -575,14 +547,81 @@ class _Tip extends StatelessWidget {
   }
 }
 
+/// Un bouton du message : celui du desktop ou celui du téléphone.
+typedef MpcMessageButton = Widget Function({
+  Key? key,
+  IconData? icon,
+  required String label,
+  required VoidCallback onPressed,
+});
+
 /// Panne, refus, rien pour la carte, rien avec ces filtres.
-class _Message extends StatelessWidget {
-  const _Message({
+class MpcMessage extends StatelessWidget {
+  const MpcMessage({
+    super.key,
     required this.title,
     required this.body,
     this.action,
     this.warn = false,
   });
+
+  /// Ce que la section de [preview] a à dire ; `null` : elle a des images,
+  /// ou les cherche.
+  static MpcMessage? of(
+    BuildContext context, {
+    required PreviewState preview,
+    required MpcActions actions,
+    required MpcMessageButton button,
+  }) {
+    final strings = AppStrings.of(context);
+    final section = preview.mpc!;
+    final card = preview.openCard!;
+    switch (section.load) {
+      case MpcLoad.idle || MpcLoad.loading:
+        return null;
+      case MpcLoad.refused:
+        return MpcMessage(
+          warn: true,
+          title: strings.mpcUnavailableTitle,
+          body: strings.mpcRefusedBody,
+        );
+      case MpcLoad.failed:
+        return MpcMessage(
+          warn: true,
+          title: strings.mpcUnavailableTitle,
+          body: strings.mpcUnavailableBody,
+          action: button(
+            key: ForgeKeys.mpcRetry,
+            icon: ForgeIcons.refresh,
+            label: strings.mpcRetry,
+            onPressed: actions.onRetry,
+          ),
+        );
+      case MpcLoad.ready:
+        if (preview.mpcImages.isEmpty) {
+          return MpcMessage(
+            title: strings.mpcEmptyTitle,
+            // Deux faces : celle qui est montrée.
+            body: strings.mpcEmptyBody(
+              card.mpcNames.length > 1
+                  ? card.mpcNames[section.face == FaceSide.back ? 1 : 0]
+                  : card.name,
+            ),
+          );
+        }
+        if (preview.mpcShown.isEmpty) {
+          return MpcMessage(
+            title: strings.mpcFilteredTitle,
+            body: strings.mpcFilteredBody(card.name),
+            action: button(
+              label: strings.mpcFilteredAction,
+              onPressed: () => actions.onFilters(section.filters.cleared),
+            ),
+          );
+        }
+        return null;
+    }
+  }
 
   final String title;
   final String body;
@@ -640,12 +679,16 @@ class MpcTile extends StatefulWidget {
     required this.onRetry,
     required this.canRetry,
     this.applyAllLabel,
+    this.touch = false,
   });
 
   final MpcImage image;
   final ThumbnailImage thumbnailImage;
   final bool selected;
   final VoidCallback onTap;
+
+  /// Au doigt, rien ne se survole : la loupe est toujours là.
+  final bool touch;
 
   /// « Aux 4 » au survol ; `null` : rien.
   final String? applyAllLabel;
@@ -699,8 +742,10 @@ class _MpcTileState extends State<MpcTile> {
     return _missing();
   }
 
-  Widget _missing() =>
-      _MissingImage(onRetry: widget.canRetry() ? _retry : null);
+  Widget _missing() => _MissingImage(
+    onRetry: widget.canRetry() ? _retry : null,
+    touch: widget.touch,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -793,11 +838,12 @@ class _MpcTileState extends State<MpcTile> {
                                     ),
                                   ),
                                 ),
-                              if (_hover && !_failed)
+                              if ((_hover || widget.touch) && !_failed)
                                 Positioned(
-                                  right: 3,
-                                  bottom: 3,
+                                  right: widget.touch ? 0 : 3,
+                                  bottom: widget.touch ? 0 : 3,
                                   child: ZoomButton(
+                                    touch: widget.touch,
                                     key: ForgeKeys.mpcZoom(image.id),
                                     onPressed: widget.onZoom,
                                     semanticLabel: strings.mpcZoomSemanticLabel,
@@ -858,7 +904,9 @@ class _MpcTileState extends State<MpcTile> {
 
 /// « Image non téléchargée » et « Réessayer », à la place de l'image.
 class _MissingImage extends StatelessWidget {
-  const _MissingImage({required this.onRetry});
+  const _MissingImage({required this.onRetry, required this.touch});
+
+  final bool touch;
 
   /// `null` : Google refuse, rien à réessayer.
   final VoidCallback? onRetry;
@@ -887,28 +935,31 @@ class _MissingImage extends StatelessWidget {
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: retry,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    spacing: 4,
-                    children: [
-                      Icon(ForgeIcons.refresh, size: 12, color: c.fg1),
-                      Flexible(
-                        child: Text(
-                          strings.mpcRetry,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style:
-                              ForgeText.ui(
-                                ForgeSize.caption,
-                                color: c.fg1,
-                                weight: FontWeight.w700,
-                              ).copyWith(
-                                decoration: TextDecoration.underline,
-                                decorationColor: c.fg1,
-                              ),
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(vertical: touch ? 12 : 0),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: 4,
+                      children: [
+                        Icon(ForgeIcons.refresh, size: 12, color: c.fg1),
+                        Flexible(
+                          child: Text(
+                            strings.mpcRetry,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style:
+                                ForgeText.ui(
+                                  ForgeSize.caption,
+                                  color: c.fg1,
+                                  weight: FontWeight.w700,
+                                ).copyWith(
+                                  decoration: TextDecoration.underline,
+                                  decorationColor: c.fg1,
+                                ),
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -920,17 +971,17 @@ class _MissingImage extends StatelessWidget {
 }
 
 /// « + Afficher plus », en tirets, et « 30 sur 1 426 » dessous.
-class _MoreTile extends StatefulWidget {
-  const _MoreTile({required this.count, required this.onTap});
+class MpcMoreTile extends StatefulWidget {
+  const MpcMoreTile({super.key, required this.count, required this.onTap});
 
   final String count;
   final VoidCallback onTap;
 
   @override
-  State<_MoreTile> createState() => _MoreTileState();
+  State<MpcMoreTile> createState() => _MpcMoreTileState();
 }
 
-class _MoreTileState extends State<_MoreTile> {
+class _MpcMoreTileState extends State<MpcMoreTile> {
   bool _hover = false;
 
   @override
