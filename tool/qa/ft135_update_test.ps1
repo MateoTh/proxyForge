@@ -46,6 +46,12 @@ function Check([bool]$Condition, [string]$Ok, [string]$Ko) {
   if ($Condition) { Note $Ok } else { Fail $Ko }
 }
 
+# Toute exception du script devient une annotation lisible sans connexion.
+trap {
+  Fail "exception du script (ligne $($_.InvocationInfo.ScriptLineNumber)) : $($_.Exception.Message)"
+  exit 99
+}
+
 $Root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 Set-Location $Root
 
@@ -122,6 +128,7 @@ function Stop-App {
 }
 function Run-Setup([string]$Setup, [string[]]$Arguments, [int]$TimeoutSeconds = 300) {
   $p = Start-Process -FilePath $Setup -ArgumentList (Join-Args $Arguments) -PassThru
+  $null = $p.Handle   # sans lui, ExitCode peut rester vide (Start-Process -PassThru)
   if (-not $p.WaitForExit($TimeoutSeconds * 1000)) {
     Fail "$([IO.Path]::GetFileName($Setup)) toujours en cours après $TimeoutSeconds s"
     return -1
@@ -140,12 +147,12 @@ Check ($code -eq 0) 'installation 0.1.98 : code 0' "installation 0.1.98 : code $
 Check ((Installed-Version) -eq '0.1.98') 'version installée : 0.1.98' "version installée : $(Installed-Version)"
 Check (Test-Path (Join-Path $App 'unins000.exe')) 'unins000.exe à côté de proxyforge.exe (type « installée »)' 'unins000.exe absent du dossier du programme'
 Start-Sleep -Seconds 5
-Check ((App-Processes).Count -eq 0) 'installation silencieuse sans /RELAUNCH : app non lancée' 'installation silencieuse sans /RELAUNCH : l''app a été lancée'
+Check (@(App-Processes).Count -eq 0) 'installation silencieuse sans /RELAUNCH : app non lancée' 'installation silencieuse sans /RELAUNCH : l''app a été lancée'
 
 # --- 2. Premier lancement et témoins -----------------------------------------
 
 Start-Process -FilePath $Exe | Out-Null
-$first = Wait-App 30
+$first = @(Wait-App 30)
 Check ($first.Count -gt 0) 'app 0.1.98 lancée' 'app 0.1.98 : ne démarre pas'
 Start-Sleep -Seconds 10
 foreach ($dir in @($Support, $LocalData)) {
@@ -182,22 +189,23 @@ function Check-Witnesses([string]$Step) {
 
 $log2 = Join-Path $Logs 'install-0.1.99.log'
 $setup = Start-Process -FilePath $New -ArgumentList (Join-Args ($SilentArgs + "/LOG=$log2")) -PassThru
+$null = $setup.Handle
 $first | Stop-Process -Force -ErrorAction SilentlyContinue   # exit(0) de l'app
 if (-not $setup.WaitForExit(300000)) { Fail 'mise à jour : installeur toujours en cours après 300 s' }
 Check ($setup.ExitCode -eq 0) 'mise à jour (app fermée) : code 0' "mise à jour (app fermée) : code $($setup.ExitCode)`n$(Log-Tail $log2)"
 Check ((Installed-Version) -eq '0.1.99') 'mise à jour (app fermée) : 0.1.99 installée' "mise à jour (app fermée) : version $(Installed-Version)"
 Check (Test-Path -LiteralPath $log2) 'journal écrit dans un dossier avec espace' 'journal absent (argument /LOG avec espace ?)'
-$second = Wait-App 60 ($first | ForEach-Object Id)
+$second = @(Wait-App 60 ($first | ForEach-Object Id))
 Check ($second.Count -gt 0) 'mise à jour (app fermée) : app relancée par l''installeur' "mise à jour (app fermée) : app non relancée`n$(Log-Tail $log2)"
 Check-Witnesses 'mise à jour (app fermée)'
 
 # --- 4. Mise à jour avec l'app restée ouverte --------------------------------
 
-if ($second.Count -eq 0) { Start-Process -FilePath $Exe | Out-Null; $second = Wait-App 30 }
+if ($second.Count -eq 0) { Start-Process -FilePath $Exe | Out-Null; $second = @(Wait-App 30) }
 $log3 = Join-Path $Logs 'install-0.1.99-app-ouverte.log'
 $code = Run-Setup $New ($SilentArgs + "/LOG=$log3")
 Check ($code -eq 0) 'mise à jour (app ouverte) : code 0' "mise à jour (app ouverte) : code $code`n$(Log-Tail $log3)"
-$third = Wait-App 60 ($second | ForEach-Object Id)
+$third = @(Wait-App 60 ($second | ForEach-Object Id))
 Check ($third.Count -gt 0) 'mise à jour (app ouverte) : app fermée puis relancée' "mise à jour (app ouverte) : pas de nouvelle app`n$(Log-Tail $log3)"
 Check-Witnesses 'mise à jour (app ouverte)'
 
@@ -208,7 +216,7 @@ $log4 = Join-Path $Logs 'install-0.1.99-sans-relance.log'
 $code = Run-Setup $New @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CLOSEAPPLICATIONS', "/LOG=$log4")
 Check ($code -eq 0) 'silencieux sans /RELAUNCH : code 0' "silencieux sans /RELAUNCH : code $code"
 Start-Sleep -Seconds 10
-Check ((App-Processes).Count -eq 0) 'silencieux sans /RELAUNCH : app non relancée' 'silencieux sans /RELAUNCH : app relancée'
+Check (@(App-Processes).Count -eq 0) 'silencieux sans /RELAUNCH : app non relancée' 'silencieux sans /RELAUNCH : app relancée'
 
 Stop-App
 if ($script:Failed -eq 0) { Note 'FT-135 : toutes les vérifications sont passées' }
