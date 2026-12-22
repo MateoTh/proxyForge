@@ -1,26 +1,28 @@
 ---
 id: FT-135
 title: "Desktop Windows : mise à jour en un clic (l'app télécharge l'installeur, le vérifie, le lance en silencieux et redémarre)"
-status: draft
+status: approved
 priority: high
 assigned_to: "Matéo"
 assigned_agent: "claude"
 depends_on: [FT-083, FT-110, FT-115, FT-130]
 evolves: "FT-115 (bandeau de mise à jour : le lien « Télécharger » devient une mise à jour faite par l'app)"
 created: 2026-12-21
-updated: 2026-12-21
+updated: 2026-12-22
 started: 2026-12-21
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P1
+phase: P2
 ---
 
 # FT-135 — Desktop Windows : mise à jour en un clic
 
-> **Brouillon.** Huit questions attendent Matéo (§ Questions). Le contrat UI
-> attend une maquette Claude Design (Q1, prompt prêt dans
-> `refs/maj-windows/PROMPT-CLAUDE-DESIGN-maj-windows.md`). Aucun test,
-> aucun code tant que la spec n'est pas figée.
+> **Figée le 2026-12-22** sur la réponse de Matéo à Q1–Q7 (« Je valide
+> tout » : recommandations retenues). **Bloqué** jusqu'à la maquette : le
+> bandeau (AC-9) et le blocage de « Redémarrer » à l'écran (AC-6, partie
+> écran) — voir `refs/maj-windows/BLOCKED.md`. Le domaine, les données, le
+> cubit et l'installeur avancent (design-freeze les autorise). **Ouvert** :
+> Q8 (quel PC Windows pour l'essai réel).
 
 ## Contexte
 
@@ -79,10 +81,10 @@ le fichier, le lance en silencieux, se ferme, et l'installeur la relance.
 Écartés : bibliothèque de mise à jour (`auto_updater` / WinSparkle),
 Microsoft Store.
 
-## Questions pour Matéo
+## Questions pour Matéo — Q1 à Q7 tranchées le 2026-12-22
 
-Chaque question porte une recommandation. Rien n'est codé avant les
-réponses.
+Réponse de Matéo : « Je valide tout » — chaque recommandation ci-dessous est
+retenue. Q8 attend encore sa réponse.
 
 ### Q1 — Les états du bandeau (maquette)
 
@@ -144,6 +146,11 @@ proposé. **Recommandation** :
 | L'app ne se relance pas après une installation réussie | L'utilisateur la relance depuis le menu Démarrer ; elle voit la nouvelle version → E6, fichiers de mise à jour effacés |
 | Deux échecs de suite pour la même version | Plus de « Réessayer » pour cette version, seul le lien manuel (pas de boucle) |
 
+Précision (2026-12-22) : « deux échecs » compte les **installations**
+lancées pour une même version (`attempts` de `update.json`) et constatées
+ratées au lancement (E5). Un échec de téléchargement (E4) se réessaie
+toujours : il ne touche pas l'app installée.
+
 Un journal Inno Setup (`/LOG=…`) est écrit à côté du fichier téléchargé, dans
 le dossier de support de l'app, pour comprendre un échec ; il n'est jamais
 affiché, effacé après une mise à jour réussie.
@@ -167,7 +174,7 @@ Autres choix possibles :
   fermeture de la fenêtre (non fait aujourd'hui).
 
 Sous-question : dans l'Aperçu, bloquer (recommandé) ou permettre avec un
-avertissement « tes choix seront perdus » ?
+avertissement « tes choix seront perdus » ? → **bloquer** (retenu).
 
 ### Q5 — La version `.zip` portable
 
@@ -251,9 +258,8 @@ et SmartScreen restera une déduction.
 ### Hors questions : specs actives
 
 `specs/active/` de `main` contient encore FT-130 et FT-131 (fusionnées et
-poussées, non closes). FT-135 s'y ajoute : à accepter comme exception
-(précédent FT-115, décision 6) ou à régler en rangeant d'abord FT-130 et
-FT-131 sur décision de Matéo. Rien n'a été déplacé.
+poussées, non closes). FT-135 s'y ajoute (précédent FT-115, décision 6).
+Rien n'a été déplacé : leur rangement reste une décision de Matéo.
 
 ## Objectif
 
@@ -361,7 +367,10 @@ installation silencieuse faite par un administrateur. L'entrée
 `postinstall skipifsilent` actuelle reste pour l'assistant normal. Options
 tirées de la documentation d'Inno Setup, **non essayées**.
 
-## Critères d'acceptation (provisoires, figés après Q1–Q8)
+## Critères d'acceptation
+
+AC-9 et la partie écran d'AC-6 attendent la maquette ; AC-11 et AC-12
+attendent Q8.
 
 - [ ] AC-1 Source : la recherche renvoie la version, l'URL, la taille et le
       SHA-256 de `proxyforge-<v>-windows-setup.exe` ; sans fichier ou sans
@@ -398,27 +407,39 @@ tirées de la documentation d'Inno Setup, **non essayées**.
 lib/features/update/
 ├── domain/
 │   ├── app_version.dart                 # inchangé
-│   ├── release_info.dart                # version + installeur (url, taille, sha256)
-│   ├── install_kind.dart                # installée / portable
-│   ├── update_checker.dart              # renvoie ReleaseInfo
+│   ├── release_info.dart                # PublishedRelease, ReleaseAsset, InstallerAsset, ReleaseInfo
+│   ├── install_kind.dart                # installée / portable (unins000.exe)
+│   ├── installer_arguments.dart         # ligne de commande silencieuse
+│   ├── update_record.dart               # dismissed, pending, attempts
+│   ├── update_checker.dart              # renvoie ReleaseInfo (version + installeur vérifiable)
 │   └── ports/
-│       ├── release_source.dart          # Future<ReleaseInfo?> latest()
-│       ├── installer_downloader.dart    # Stream<progression> + fichier vérifié
+│       ├── release_source.dart          # Future<PublishedRelease?> latest()
+│       ├── update_store.dart            # remplace dismissed_version_store.dart
+│       ├── update_files.dart            # dossier updates/ : installeur, journal, ménage
+│       ├── installer_downloader.dart    # .part, progression, annulation, SHA-256
 │       ├── installer_launcher.dart      # démarre l'installeur détaché
 │       ├── app_exit.dart                # ferme l'app
-│       ├── dismissed_version_store.dart # étendu : pending, attempts
 │       └── url_opener.dart              # inchangé (lien manuel)
 ├── data/
-│   ├── github_release_source.dart       # lit assets[].digest / size / browser_download_url
-│   ├── http_installer_downloader.dart   # http.Client injecté, .part, SHA-256
-│   ├── process_installer_launcher.dart  # Process.start injecté
-│   └── …
+│   ├── github_release_source.dart       # + assets[].name / size / digest / browser_download_url
+│   ├── json_update_store.dart           # update.json étendu (remplace json_dismissed_version_store.dart)
+│   ├── dir_update_files.dart
+│   ├── http_installer_downloader.dart   # http.Client injecté, package:crypto
+│   ├── process_installer_launcher.dart  # Process.start injecté, mode détaché
+│   ├── process_app_exit.dart            # exit(0)
+│   └── process_url_opener.dart          # inchangé
 ├── presentation/
-│   ├── update_cubit.dart                # état E0–E6
-│   ├── update_state.dart
-│   └── update_banner.dart
-└── update_root.dart
+│   ├── update_state.dart                # UpdateIdle, Available, Downloading, Ready, Failed, Done
+│   ├── update_cubit.dart                # start, update, cancel, restart, dismiss, acknowledge, download
+│   ├── restart_block.dart               # ForgePhase → raison de blocage
+│   └── update_banner.dart               # en attendant la maquette : rendu FT-115 pour « disponible », rien d'autre
+└── update_root.dart                     # type d'installation + câblage
 ```
+
+Tant que la maquette manque, le bandeau garde son rendu et son action
+FT-115 (« Télécharger » ouvre le navigateur) : rien de visible ne change, et
+aucune installation ne peut partir (`update()` et `restart()` ne sont
+appelés par aucun écran).
 
 ## Précédents réutilisés
 
@@ -466,17 +487,27 @@ Feature: Mise à jour Windows en un clic
 
 ## Tests requis
 
-À détailler à la figeaison : `release_info` / `github_release_source_test`,
-`install_kind_test`, `http_installer_downloader_test` (client simulé,
-coupure, empreinte), `process_installer_launcher_test` (arguments exacts),
-`update_cubit_test` (`bloc_test`, E0–E6), `update_banner_test` (maquette),
-`update_platform_test` (inchangé).
+| Fichier lib impacté | Couche de test | Fichier de test | Cas minimum |
+|---------------------|----------------|-----------------|-------------|
+| `github_release_source.dart` | données | `data/github_release_source_test.dart` | AC-3 FT-115 gardés ; fichiers, taille, `digest` ; `digest` absent, autre algorithme, mal formé |
+| `release_info.dart`, `update_checker.dart` | domaine | `domain/update_checker_test.dart` | AC-1 FT-115 gardés ; installeur trouvé par son nom versionné ; sans fichier, sans empreinte, URL non https ou hors `github.com` → pas d'automatique |
+| `install_kind.dart` | domaine | `domain/install_kind_test.dart` | AC-2 |
+| `installer_arguments.dart` | domaine | `domain/installer_arguments_test.dart` | AC-5 arguments exacts |
+| `update_record.dart`, `json_update_store.dart` | données | `data/json_update_store_test.dart` | FT-115 gardés ; `pending`, `attempts` ; fichier FT-115 relu |
+| `dir_update_files.dart` | données | `data/dir_update_files_test.dart` | chemins, ménage |
+| `http_installer_downloader.dart` | données | `data/http_installer_downloader_test.dart` | AC-3, AC-4 |
+| `process_installer_launcher.dart` | données | `data/process_installer_launcher_test.dart` | AC-5 détaché, erreur remontée |
+| `update_cubit.dart`, `update_state.dart` | présentation | `presentation/update_cubit_test.dart` | FT-115 gardés ; AC-3 à AC-7 |
+| `restart_block.dart` | présentation | `presentation/restart_block_test.dart` | AC-6 (logique) |
+| `update_banner.dart` | présentation | `presentation/update_banner_test.dart` | FT-115 gardés ; autres états sans bandeau en attendant la maquette |
+| `proxyforge.iss` | installeur | `test/windows/installer_relaunch_test.dart` | AC-8 (texte) |
 
 ## Journal de pivot
 
 | Date | Décision abandonnée | Nouvelle décision | Impacts resynchronisés |
 |------|---------------------|-------------------|------------------------|
 | 2026-12-21 | FT-115 : « l'app ne télécharge et n'installe rien », « Mettre à jour » interdit | L'app télécharge, vérifie et lance l'installeur (décision de Matéo) | Copy, périmètre réseau, installeur |
+| 2026-12-22 | FT-115 : état du cubit = `AppVersion?` ; `DismissedVersionStore` | État scellé `UpdateState` ; `UpdateStore` (`update.json` étendu, même fichier) | Tests FT-115 réécrits sur le nouvel état, mêmes assertions |
 
 ## Registre des dettes
 
