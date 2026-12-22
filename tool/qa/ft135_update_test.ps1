@@ -33,9 +33,21 @@ Set-StrictMode -Version Latest
 $InCi = $env:GITHUB_ACTIONS -eq 'true'
 $script:Failed = 0
 
+# GitHub ne garde que 10 annotations « notice » par étape : les « ok » sont
+# regroupés dans un bilan final (une annotation par tranche de 15 lignes).
+$script:Passed = New-Object System.Collections.Generic.List[string]
 function Note([string]$Message) {
   Write-Host "ok : $Message"
-  if ($InCi) { Write-Host "::notice title=FT-135::$Message" }
+  $script:Passed.Add($Message)
+}
+function Write-Summary {
+  if (-not $InCi) { return }
+  $n = $script:Passed.Count
+  for ($i = 0; $i -lt $n; $i += 15) {
+    $chunk = $script:Passed.GetRange($i, [Math]::Min(15, $n - $i))
+    $text = "ok ($($i + 1)-$($i + $chunk.Count)/$n) : " + ($chunk -join ' | ')
+    Write-Host ('::notice title=FT-135 bilan::' + ($text -replace '%', '%25'))
+  }
 }
 function Fail([string]$Message) {
   [Console]::Error.WriteLine("ÉCHEC : $Message")
@@ -49,6 +61,7 @@ function Check([bool]$Condition, [string]$Ok, [string]$Ko) {
 # Toute exception du script devient une annotation lisible sans connexion.
 trap {
   Fail "exception du script (ligne $($_.InvocationInfo.ScriptLineNumber)) : $($_.Exception.Message)"
+  Write-Summary
   exit 99
 }
 
@@ -220,4 +233,5 @@ Check (@(App-Processes).Count -eq 0) 'silencieux sans /RELAUNCH : app non relanc
 
 Stop-App
 if ($script:Failed -eq 0) { Note 'FT-135 : toutes les vérifications sont passées' }
+Write-Summary
 exit $script:Failed
