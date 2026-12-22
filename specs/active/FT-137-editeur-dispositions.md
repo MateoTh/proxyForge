@@ -668,6 +668,9 @@ Feature: Liste et éditeur de dispositions
 |------|---------------------|-------------------|------------------------|
 | 2026-12-22 | FT-081 : « format `.studio3` fermé, proxyforge ne peut pas le générer » | Écriture à partir du gabarit SCM, prouvée à l'ouverture (coffre, essais 1 à 3) | L3 |
 | 2026-12-22 | FT-132 Q1 : « Perso » masquée, segmenté à trois choix | Liste de choix (Q10) | AC-12 |
+| 2026-12-22 | § Modèle : la liste des perso dans `ForgeSettings.layouts` | La liste vit dans `PrintSettings.layouts` (avec `layoutId`) : le plan, l'Aperçu et les résumés la lisent sans plomberie nouvelle. Fichier inchangé (Q8) : `layouts` à la racine de `settings.json`, `print.layoutId` | AC-7 |
+| 2026-12-22 | FT-081 : sous une planche Silhouette, « Gabarit Silhouette a4-standard-v5.studio3 · feuille n » | Pour une **perso** Silhouette, le gabarit SCM ne coupe plus les bonnes positions : le texte imprimé nomme sa disposition, « Fichier de coupe « <nom> » · feuille n » / « Cut file “<name>” · sheet n » (P1) ; fixes inchangées | AC-4 |
+| 2026-12-22 | Q2 : la copie de Presse en Letter « 29,9 mm » | La gouttière se calcule sans erreur d'arrondi binaire (29,9 et non 29,85) : arrondi au 0,05 inférieur avec une tolérance de 1e-6 | AC-1 |
 
 ## Registre des dettes
 
