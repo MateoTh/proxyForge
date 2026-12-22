@@ -96,7 +96,7 @@ class MpcImageStore implements MpcImages, CacheInspector {
   int _open = 0;
   SourceRejected? _refusal;
 
-  /// Google refuse les vignettes : « Réessayer » n'a plus de sens.
+  @override
   bool get thumbnailsRefused => _refusal != null;
 
   /// La vignette de [url], lue sur le disque ou demandée une fois. Un échec
@@ -106,7 +106,7 @@ class MpcImageStore implements MpcImages, CacheInspector {
         _loading.remove(url);
       });
 
-  /// « Réessayer » sous une vignette.
+  @override
   void retryThumbnail(Uri url) => _failed.remove(url);
 
   Future<Uint8List> _thumbnail(Uri url) async {

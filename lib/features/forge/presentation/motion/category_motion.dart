@@ -231,6 +231,7 @@ class CategoryFoldBox extends StatelessWidget {
     required this.fold,
     required this.open,
     required this.strip,
+    this.stripWidth = defaultStripWidth,
     this.stripFadeKey,
     this.chevronKey,
   });
@@ -241,8 +242,9 @@ class CategoryFoldBox extends StatelessWidget {
   final Key? stripFadeKey;
   final Key? chevronKey;
 
-  /// Largeur de la bande repliée.
-  static const double stripWidth = 36;
+  /// Largeur de la bande repliée ; FT-138 : 58 avec un sous-titre.
+  final double stripWidth;
+  static const double defaultStripWidth = 36;
 
   @override
   Widget build(BuildContext context) {

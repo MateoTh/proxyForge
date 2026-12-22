@@ -5,6 +5,7 @@ import '../../../domain/models/card_face.dart';
 import '../../../domain/models/card_language.dart';
 import '../../../domain/models/design.dart';
 import '../../../domain/models/deck_entry.dart';
+import '../../../domain/mpc/mpc_art.dart';
 import '../../../domain/ports/scan_source.dart';
 
 /// Chargement des impressions de la carte ouverte dans l'Aperçu.
@@ -31,6 +32,8 @@ class PreviewCard extends Equatable {
     this._lineKeys,
     this.design,
     this.missingDesign,
+    this.mpc,
+    this.mpcBack,
     Uri? printThumbnailUrl,
     Uri? printBackThumbnailUrl,
     this.lang = CardLanguage.en,
@@ -70,6 +73,36 @@ class PreviewCard extends Equatable {
   /// Nom d'un `[perso: <nom>]` sans image (FT-077) : la tuile le redemande.
   final String? missingDesign;
 
+  /// Arts MPC Autofill du recto et du verso (FT-138) ; `null` : la face vient
+  /// de l'impression. [key] les nomme ; [set] / [number] restent
+  /// l'impression de la ligne.
+  final MpcArt? mpc;
+  final MpcArt? mpcBack;
+
+  bool get hasMpc => mpc != null || mpcBack != null;
+
+  /// Aucune face ne vient de l'impression.
+  bool get isFullyMpc => mpc != null && (!dfc || mpcBack != null);
+
+  /// Légende d'un art MPC : « MPC · Dom », « MPC · Dom / Eve » si le verso
+  /// vient d'un autre créateur, « ISD 51 / MPC · Eve » pour le verso seul ;
+  /// `null` sans art MPC.
+  String? get mpcLabel {
+    String named(String creator) => creator.isEmpty ? 'MPC' : 'MPC · $creator';
+    final front = mpc?.creator;
+    final back = mpcBack?.creator;
+    if (front == null) return back == null ? null : '$code / ${named(back)}';
+    return back == null || back == front || back.isEmpty
+        ? named(front)
+        : '${named(front)} / $back';
+  }
+
+  /// Noms cherchés au catalogue (FT-138) : ceux des deux faces, une fois
+  /// chacun, ou celui de la carte.
+  List<String> get mpcNames => dfc && details.faceNames.length == 2
+      ? {...details.faceNames}.toList()
+      : [name];
+
   /// Vignettes Scryfall de l'impression, pour « Revenir à Scryfall ».
   final Uri? printThumbnailUrl;
   final Uri? printBackThumbnailUrl;
@@ -105,8 +138,9 @@ class PreviewCard extends Equatable {
   CardKey get printKey => CardKey('$set-$number');
 
   /// Clé comparée aux variantes de la bande (FT-080 AC-0) : l'impression,
-  /// toutes langues confondues ; un groupe sur un design n'en a aucune.
-  CardKey get variantKey => design == null ? printKey : key;
+  /// toutes langues confondues ; un groupe sur un design ou un art MPC n'en a
+  /// aucune.
+  CardKey get variantKey => design == null && !hasMpc ? printKey : key;
 
   /// Clés des lignes de decklist portées par ce groupe (FT-065) : plusieurs
   /// quand deux lignes désignent la même impression (`1 Plains` résolue et
@@ -140,6 +174,8 @@ class PreviewCard extends Equatable {
     lineKeys: _lineKeys,
     design: design,
     missingDesign: missingDesign,
+    mpc: mpc,
+    mpcBack: mpcBack,
     printThumbnailUrl: printThumbnailUrl,
     printBackThumbnailUrl: printBackThumbnailUrl,
     lang: lang,
@@ -149,12 +185,18 @@ class PreviewCard extends Equatable {
     large: scan == null || design != null
         ? large
         : [
-            CardFace(
-              side: FaceSide.front,
-              imageUrl: scan.front,
-              source: CardFace.gatherer,
-            ),
-            if (scan.back case final back?)
+            // FT-138 : une face MPC garde son image.
+            if (mpc != null)
+              ?largeOf(FaceSide.front)
+            else
+              CardFace(
+                side: FaceSide.front,
+                imageUrl: scan.front,
+                source: CardFace.gatherer,
+              ),
+            if (mpcBack != null)
+              ?largeOf(FaceSide.back)
+            else if (scan.back case final back?)
               CardFace(
                 side: FaceSide.back,
                 imageUrl: back,
@@ -181,6 +223,8 @@ class PreviewCard extends Equatable {
     lineKeys: _lineKeys,
     design: design,
     missingDesign: missingDesign,
+    mpc: mpc,
+    mpcBack: mpcBack,
     printThumbnailUrl: printThumbnailUrl,
     printBackThumbnailUrl: printBackThumbnailUrl,
     lang: lang,
@@ -211,6 +255,8 @@ class PreviewCard extends Equatable {
     lineKeys: _lineKeys,
     design: design,
     missingDesign: missingDesign,
+    mpc: mpc,
+    mpcBack: mpcBack,
     printThumbnailUrl: printThumbnailUrl,
     printBackThumbnailUrl: printBackThumbnailUrl,
     lang: lang,
@@ -229,7 +275,9 @@ class PreviewCard extends Equatable {
   /// « Garder CODE »).
   PreviewCard onOwnLine(int qty, {bool dropMissing = false}) => PreviewCard(
     key: key,
-    decklistKey: key == printKey || (design == null && lang == CardLanguage.en)
+    decklistKey:
+        key == printKey ||
+            (design == null && !hasMpc && lang == CardLanguage.en)
         ? key
         : printKey,
     originalKey: originalKey,
@@ -244,6 +292,8 @@ class PreviewCard extends Equatable {
     unknownFrame: unknownFrame,
     design: design,
     missingDesign: dropMissing ? null : missingDesign,
+    mpc: mpc,
+    mpcBack: mpcBack,
     printThumbnailUrl: printThumbnailUrl,
     printBackThumbnailUrl: printBackThumbnailUrl,
     lang: lang,
@@ -273,6 +323,8 @@ class PreviewCard extends Equatable {
     lineKeys: {...lineKeys, ...other.lineKeys},
     design: design,
     missingDesign: missingDesign ?? other.missingDesign,
+    mpc: mpc,
+    mpcBack: mpcBack,
     printThumbnailUrl: printThumbnailUrl,
     printBackThumbnailUrl: printBackThumbnailUrl,
     lang: lang,
@@ -328,6 +380,54 @@ class PreviewCard extends Equatable {
     printLarge: _printLarge,
     details: details,
   );
+
+  /// Le groupe habillé des arts MPC [front] et [back] (FT-138) : même
+  /// impression de ligne, même langue ; un design, trouvé ou non, s'efface.
+  PreviewCard withMpc({required MpcArt? front, required MpcArt? back}) {
+    CardFace face(FaceSide side, MpcArt art) =>
+        CardFace(side: side, imageUrl: art.largeUrl, source: CardFace.mpc);
+    return PreviewCard(
+      key: mpcKey(
+        lang == CardLanguage.en
+            ? printKey
+            : CardKey('${printKey.value}~${lang.code}'),
+        front,
+        back,
+      ),
+      decklistKey: printKey,
+      originalKey: originalKey,
+      name: name,
+      set: set,
+      number: number,
+      qty: qty,
+      dfc: dfc,
+      thumbnailUrl: front?.thumbnailUrl ?? printThumbnailUrl,
+      backThumbnailUrl: back?.thumbnailUrl ?? printBackThumbnailUrl,
+      identity: identity,
+      unknownFrame: unknownFrame && front == null,
+      mpc: front,
+      mpcBack: back,
+      printThumbnailUrl: printThumbnailUrl,
+      printBackThumbnailUrl: printBackThumbnailUrl,
+      lang: lang,
+      explicitLang: explicitLang,
+      fallback: fallback && !(front != null && (!dfc || back != null)),
+      lowRes: lowRes && front == null,
+      printedName: printedName,
+      large: [
+        if (front != null)
+          face(FaceSide.front, front)
+        else
+          ..._printLarge.where((f) => f.side == FaceSide.front),
+        if (back != null)
+          face(FaceSide.back, back)
+        else
+          ..._printLarge.where((f) => f.side == FaceSide.back),
+      ],
+      printLarge: _printLarge,
+      details: details,
+    );
+  }
 
   /// Le groupe rendu à l'impression Scryfall de sa ligne (FT-077).
   PreviewCard withoutDesign() => PreviewCard(
@@ -394,6 +494,8 @@ class PreviewCard extends Equatable {
     lineKeys,
     design,
     missingDesign,
+    mpc,
+    mpcBack,
     printThumbnailUrl,
     printBackThumbnailUrl,
     lang,

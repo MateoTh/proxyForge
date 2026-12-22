@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import '../../../domain/models/card_language.dart';
 import '../../../domain/models/deck_entry.dart';
+import '../../../domain/mpc/mpc_art.dart';
 import '../forge_state.dart';
 import 'preview_card.dart';
 
@@ -18,9 +19,17 @@ class CopyRef extends Equatable {
 }
 
 /// Art d'un exemplaire (FT-122) : la signature d'un groupe, stable quand
-/// l'Aperçu est reconstruit — impression et langue choisie, ou design.
+/// l'Aperçu est reconstruit — impression, langue choisie et arts MPC, ou
+/// design.
 class CopyArt extends Equatable {
-  const CopyArt({this.print, this.lang, this.design, this.missing});
+  const CopyArt({
+    this.print,
+    this.lang,
+    this.design,
+    this.missing,
+    this.mpc,
+    this.mpcBack,
+  });
 
   /// Impression `set-numéro` (sans langue) ; `null` pour un design.
   final CardKey? print;
@@ -34,17 +43,31 @@ class CopyArt extends Equatable {
   /// Nom d'un design manquant (`[perso: nom]` sans image).
   final String? missing;
 
+  /// Arts MPC Autofill du recto et du verso (FT-138).
+  final MpcArt? mpc;
+  final MpcArt? mpcBack;
+
   /// L'art du groupe [card].
   factory CopyArt.of(PreviewCard card) {
     if (card.design case final d?) return CopyArt(design: d.id);
     if (card.missingDesign case final name?) {
-      return CopyArt(print: card.printKey, missing: name);
+      return CopyArt(
+        print: card.printKey,
+        missing: name,
+        mpc: card.mpc,
+        mpcBack: card.mpcBack,
+      );
     }
-    return CopyArt(print: card.printKey, lang: card.explicitLang);
+    return CopyArt(
+      print: card.printKey,
+      lang: card.explicitLang,
+      mpc: card.mpc,
+      mpcBack: card.mpcBack,
+    );
   }
 
   /// Libellé de test et de débogage : `OTJ 272`, `OTJ 272 [fr]`,
-  /// `perso:<id>`, `manquant:<nom>`.
+  /// `OTJ 272 mpc:<id>`, `perso:<id>`, `manquant:<nom>`.
   String get label {
     if (design case final id?) return 'perso:$id';
     if (missing case final name?) return 'manquant:$name';
@@ -53,12 +76,18 @@ class CopyArt extends Equatable {
     final code = dash < 0
         ? value.toUpperCase()
         : '${value.substring(0, dash).toUpperCase()} ${value.substring(dash + 1)}';
-    return lang == null ? code : '$code [${lang!.code}]';
+    return [
+      code,
+      if (lang case final l?) '[${l.code}]',
+      if (mpc case final art?) 'mpc:${art.id}',
+      if (mpcBack case final art?) 'mpc-verso:${art.id}',
+    ].join(' ');
   }
 
   @override
-  List<Object?> get props => [print, lang, design, missing];
+  List<Object?> get props => [print, lang, design, missing, mpc, mpcBack];
 }
 
-/// Catégories repliables du panneau du bas (FT-123).
-enum ArtCategory { designs, applied, printings }
+/// Catégories repliables du panneau du bas (FT-123). [mpc] (FT-138) garde son
+/// propre repli, dans `MpcSection.open`.
+enum ArtCategory { designs, applied, printings, mpc }

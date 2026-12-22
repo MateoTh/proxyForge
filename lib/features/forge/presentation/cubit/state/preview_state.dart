@@ -4,11 +4,13 @@ import '../../../domain/art_filters.dart';
 import '../../../domain/copy_slots.dart';
 import '../../../domain/design_library.dart';
 import '../../../domain/language_binding.dart';
+import '../../../domain/models/card_face.dart';
 import '../../../domain/models/card_language.dart';
 import '../../../domain/models/design.dart';
 import '../../../domain/models/print_plan.dart';
 import '../../../domain/models/deck_entry.dart';
 import '../../../domain/models/printing.dart';
+import '../../../domain/mpc/mpc_image.dart';
 import '../../../domain/ports/scan_source.dart';
 import '../../../domain/print_languages.dart';
 import '../../../domain/printing_catalog.dart';
@@ -56,6 +58,7 @@ class PreviewState extends Equatable {
     this.flippedCopies = const {},
     this.filters = ArtFilters.none,
     this.fill,
+    this.mpc,
   });
 
   final RunSummary summary;
@@ -181,6 +184,23 @@ class PreviewState extends Equatable {
   /// (« 22 cartes · 3 planches · 5 emplacements libres »). `null` avant le
   /// premier calcul.
   final SheetFill? fill;
+
+  /// FT-138 : la section « MPC Autofill » de la carte ouverte ; `null` :
+  /// aucune carte ouverte, ou un jeu (ou une plateforme) sans ce catalogue.
+  final MpcSection? mpc;
+
+  /// Les images reçues pour la face montrée, dans l'ordre du catalogue.
+  List<MpcImage> get mpcImages => mpcImagesOf(mpc?.face ?? FaceSide.front);
+
+  List<MpcImage> mpcImagesOf(FaceSide face) {
+    final names = openCard?.mpcNames;
+    if (names == null) return const [];
+    final name = face == FaceSide.front ? names.first : names.last;
+    return mpc?.results[name] ?? const [];
+  }
+
+  /// Les mêmes, filtrées et triées.
+  List<MpcImage> get mpcShown => mpc?.filters.apply(mpcImages) ?? const [];
 
   /// FT-134 (Q3) : « Retirer du deck » est possible sauf pour la seule
   /// carte du deck (jetons non comptés) ; jamais pour un jeton.
@@ -566,6 +586,7 @@ class PreviewState extends Equatable {
     Set<CopyRef>? flippedCopies,
     ArtFilters? filters,
     Object? fill = _unset,
+    Object? mpc = _unset,
   }) {
     return PreviewState(
       summary: summary ?? this.summary,
@@ -610,6 +631,7 @@ class PreviewState extends Equatable {
       flippedCopies: flippedCopies ?? this.flippedCopies,
       filters: filters ?? this.filters,
       fill: fill == _unset ? this.fill : fill as SheetFill?,
+      mpc: identical(mpc, _unset) ? this.mpc : mpc as MpcSection?,
     );
   }
 
@@ -651,6 +673,7 @@ class PreviewState extends Equatable {
     flippedCopies,
     filters,
     fill,
+    mpc,
   ];
 }
 

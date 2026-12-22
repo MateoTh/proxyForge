@@ -283,6 +283,7 @@ class PreviewGrid extends StatelessWidget {
 /// choisie (FT-122).
 String _artCode(PreviewCard card) {
   if (card.design case final d?) return d.name;
+  if (card.mpcLabel case final label?) return label;
   final lang = card.explicitLang;
   return lang == null ? card.code : '${card.code} ${lang.tag}';
 }

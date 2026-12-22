@@ -398,13 +398,18 @@ mixin _DesignOps on _ForgeCubitBase {
     );
   }
 
-  /// « Revenir à Scryfall » : les exemplaires du compteur reprennent
-  /// l'impression de la ligne.
+  /// « Revenir à Scryfall » : les exemplaires du compteur, design ou art MPC,
+  /// reprennent l'impression de la ligne.
   void revertToScryfall() {
     final p = state.preview;
     final card = p?.openCard;
-    if (p == null || card == null || card.design == null) return;
-    final target = card.withoutDesign();
+    if (p == null || card == null) return;
+    if (card.design == null && !card.hasMpc) return;
+    final plain = card.withoutDesign();
+    // FT-138 : un art MPC retiré rejoint les exemplaires de son impression.
+    final target = card.hasMpc
+        ? p.groupForArt(card.groupId, CopyArt.of(plain)) ?? plain
+        : plain;
     if (_isToken(p, card.key) && p.openCopyRef == null) {
       return _replaceToken(p, card.key, target, count: p.applyTo);
     }
@@ -421,6 +426,14 @@ mixin _DesignOps on _ForgeCubitBase {
           g.qty,
         ),
     ], open: target.key);
+    // FT-138 : l'impression est relue dans sa langue.
+    final preferred = state.settings.preferredLanguage;
+    if (card.hasMpc &&
+        (card.explicitLang ?? preferred) != CardLanguage.en &&
+        !_isToken(p, card.key) &&
+        _languageLocalizer != null) {
+      unawaited(_rebuildCards(preferred: preferred, reresolve: true));
+    }
   }
 
   /// FT-099 « Garder CODE » : la ligne d'une image manquante perd son
@@ -624,6 +637,8 @@ mixin _DesignOps on _ForgeCubitBase {
             number: c.number,
             design: c.design?.name ?? c.missingDesign,
             lang: c.explicitLang,
+            mpc: c.mpc,
+            mpcBack: c.mpcBack,
           ),
       ],
     );

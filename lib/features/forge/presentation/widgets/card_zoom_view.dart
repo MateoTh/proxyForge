@@ -349,6 +349,7 @@ class _ZoomData {
     final t = _titles(d, face, hasBack, card.name, strings);
     final design = card.design;
     final image = card.largeOf(face);
+    final mpcFace = image?.source == CardFace.mpc;
     return _ZoomData(
       mode: ZoomMode.cards,
       card: card,
@@ -357,14 +358,17 @@ class _ZoomData {
       count: stops.length,
       title: t.title,
       otherFace: t.other,
-      code: card.code,
+      code: card.mpcLabel ?? card.code,
       year: d.releaseYear,
       language: card.lang,
-      frame: strings.frameLabelOf(
-        frameEffects: d.frameEffects,
-        borderColor: d.borderColor,
-        promo: d.promo,
-      ),
+      // FT-138 : ni cadre ni artiste, ce sont ceux de l'impression.
+      frame: mpcFace
+          ? null
+          : strings.frameLabelOf(
+              frameEffects: d.frameEffects,
+              borderColor: d.borderColor,
+              promo: d.promo,
+            ),
       hasBack: hasBack,
       image: image,
       thumbnail: face == FaceSide.back
@@ -373,14 +377,16 @@ class _ZoomData {
       printing: design != null
           ? strings.zoomPersoPrinting(design.name)
           : _printingValue(d, card.set),
-      artist: design != null ? null : d.artistOf(face),
+      artist: design != null || mpcFace ? null : d.artistOf(face),
       lowRes: card.lowRes && design == null && image?.source == null,
       current: true,
       canChange: card.identity != null,
       neighbours: [
         for (final i in [index - 1, index + 1])
           if (i >= 0 && i < stops.length)
-            if (p.cardFor(stops[i])?.largeOf(FaceSide.front) case final f?)
+            if (p.cardFor(stops[i])?.largeOf(FaceSide.front) case final f?
+                // FT-138 : chaque image MPC vient de Google, à la demande.
+                when f.source != CardFace.mpc)
               f.imageUrl,
       ],
     );
@@ -516,6 +522,9 @@ class _BoxState extends State<_Box> {
         d.face == FaceSide.front ? design.size.toString() : size(decoded),
       );
     }
+    if (image?.source == CardFace.mpc) {
+      return AppStrings.of(context).mpcZoomImage;
+    }
     return d.lowRes
         ? AppStrings.of(context).zoomLowRes
         : AppStrings.of(context).zoomHighRes;
@@ -564,6 +573,8 @@ class _BoxState extends State<_Box> {
               Text(
                 d.design
                     ? d.printing
+                    : d.card.hasMpc && !printings
+                    ? d.code
                     : zoomCodeLine(
                         code: d.code,
                         year: d.year,

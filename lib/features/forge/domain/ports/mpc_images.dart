@@ -10,4 +10,11 @@ abstract interface class MpcImages {
   /// La forge est annulée : le téléchargement en cours est coupé, ceux qui
   /// attendent sont abandonnés.
   void abort();
+
+  /// Google refuse les vignettes jusqu'au prochain lancement : « Réessayer »
+  /// n'a plus de sens.
+  bool get thumbnailsRefused;
+
+  /// « Réessayer » sous une vignette : son échec est oublié.
+  void retryThumbnail(Uri url);
 }

@@ -13,6 +13,7 @@ import '../../features/forge/domain/models/print_plan.dart';
 import '../../features/forge/domain/models/print_settings.dart';
 import '../../features/forge/domain/models/printing.dart';
 import '../../features/forge/domain/models/related_part.dart';
+import '../../features/forge/domain/mpc/mpc_filters.dart';
 import '../../features/forge/domain/pipeline/forge_event.dart';
 import '../../features/forge/presentation/cubit/forge_state.dart';
 import '../../features/forge/presentation/game_copy.dart';
@@ -268,6 +269,71 @@ mixin FlowStringsFr implements FlowStrings {
       f0.filtersEmptyBody(name, active);
   @override
   String get filtersEmptyTitle => f0.filtersEmptyTitle;
+
+  // FT-138 : section « MPC Autofill ».
+  @override
+  String get mpcTitle => f0.mpcTitle;
+  @override
+  String get mpcSubtitle => f0.mpcSubtitle;
+  @override
+  String get mpcSource => f0.mpcSource;
+  @override
+  String get mpcReminder => f0.mpcReminder;
+  @override
+  String get mpcSearching => f0.mpcSearching;
+  @override
+  String get mpcSearchingMeta => f0.mpcSearchingMeta;
+  @override
+  String get mpcResolutionLabel => f0.mpcResolutionLabel;
+  @override
+  String mpcResolutionActive(int dpi) => f0.mpcResolutionActive(dpi);
+  @override
+  String mpcResolutionOption(int dpi) => f0.mpcResolutionOption(dpi);
+  @override
+  String get mpcCreatorLabel => f0.mpcCreatorLabel;
+  @override
+  String get mpcCreatorSearch => f0.mpcCreatorSearch;
+  @override
+  String get mpcNoAlteredLabel => f0.mpcNoAlteredLabel;
+  @override
+  String get mpcAlteredChip => f0.mpcAlteredChip;
+  @override
+  String mpcSortLabel(MpcSort sort) => f0.mpcSortLabel(sort);
+  @override
+  String mpcSortOption(MpcSort sort) => f0.mpcSortOption(sort);
+  @override
+  String mpcNumber(int n) => f0.mpcNumber(n);
+  @override
+  String mpcCount(int shown, int total, {required bool filtered}) =>
+      f0.mpcCount(shown, total, filtered: filtered);
+  @override
+  String mpcDpi(int dpi) => f0.mpcDpi(dpi);
+  @override
+  String get mpcMoreLabel => f0.mpcMoreLabel;
+  @override
+  String mpcMoreCount(int shown, int total) => f0.mpcMoreCount(shown, total);
+  @override
+  String get mpcEmptyTitle => f0.mpcEmptyTitle;
+  @override
+  String mpcEmptyBody(String card) => f0.mpcEmptyBody(card);
+  @override
+  String get mpcFilteredTitle => f0.mpcFilteredTitle;
+  @override
+  String mpcFilteredBody(String card) => f0.mpcFilteredBody(card);
+  @override
+  String get mpcFilteredAction => f0.mpcFilteredAction;
+  @override
+  String get mpcUnavailableTitle => f0.mpcUnavailableTitle;
+  @override
+  String get mpcUnavailableBody => f0.mpcUnavailableBody;
+  @override
+  String get mpcRefusedBody => f0.mpcRefusedBody;
+  @override
+  String get mpcImageMissing => f0.mpcImageMissing;
+  @override
+  String get mpcRetry => f0.mpcRetry;
+  @override
+  String get mpcZoomImage => f0.mpcZoomImage;
   @override
   String formatBytes(int bytes) => f0.formatBytes(bytes);
   @override

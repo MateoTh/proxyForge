@@ -251,11 +251,15 @@ class DeckEntry extends Equatable {
   CardKey get key {
     final id = designId;
     if (id != null) return CardKey('perso-$id');
+    return mpcBound ? mpcKey(languageKey, mpc, mpcBack) : languageKey;
+  }
+
+  /// L'impression de la ligne dans sa langue liée, sans design ni art MPC.
+  CardKey get languageKey {
     final l = resolvedLang;
-    final base = l != null && l != CardLanguage.en
+    return l != null && l != CardLanguage.en
         ? CardKey('${printKey.value}~${l.code}')
         : printKey;
-    return mpcBound ? mpcKey(base, mpc, mpcBack) : base;
   }
 
   /// L'impression de la ligne, quel que soit son design : la clé de
