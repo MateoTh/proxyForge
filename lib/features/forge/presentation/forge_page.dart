@@ -559,6 +559,7 @@ class _ForgePageState extends State<ForgePage> {
                                                         cubit.retryLanguages,
                                                     onZoomPrinting:
                                                         cubit.openZoomPrinting,
+                                                    onZoomCard: cubit.openZoom,
                                                     onStepCopy: cubit.stepCopy,
                                                     onStepCardCopies:
                                                         cubit.stepCardCopies,
@@ -593,6 +594,7 @@ class _ForgePageState extends State<ForgePage> {
                                                       onApply: cubit.applyMpc,
                                                       onApplyAll:
                                                           cubit.applyMpcToAll,
+                                                      onZoom: cubit.openZoomMpc,
                                                       onRetryThumbnail: cubit
                                                           .retryMpcThumbnail,
                                                       thumbnailsRefused: () => cubit

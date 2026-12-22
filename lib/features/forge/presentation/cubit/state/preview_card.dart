@@ -89,13 +89,12 @@ class PreviewCard extends Equatable {
   /// vient d'un autre créateur, « ISD 51 / MPC · Eve » pour le verso seul ;
   /// `null` sans art MPC.
   String? get mpcLabel {
-    String named(String creator) => creator.isEmpty ? 'MPC' : 'MPC · $creator';
-    final front = mpc?.creator;
-    final back = mpcBack?.creator;
-    if (front == null) return back == null ? null : '$code / ${named(back)}';
-    return back == null || back == front || back.isEmpty
-        ? named(front)
-        : '${named(front)} / $back';
+    final front = mpc;
+    final back = mpcBack;
+    if (front == null) return back == null ? null : '$code / ${back.legend}';
+    return back == null || back.creator == front.creator || back.creator.isEmpty
+        ? front.legend
+        : '${front.legend} / ${back.creator}';
   }
 
   /// Noms cherchés au catalogue (FT-138) : ceux des deux faces, une fois

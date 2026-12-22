@@ -337,6 +337,22 @@ mixin FlowStringsFr implements FlowStrings {
   @override
   String get mpcZoomImage => f0.mpcZoomImage;
   @override
+  String get mpcZoomSemanticLabel => f0.mpcZoomSemanticLabel;
+  @override
+  String get mpcZoomPrevLabel => f0.mpcZoomPrevLabel;
+  @override
+  String get mpcZoomNextLabel => f0.mpcZoomNextLabel;
+  @override
+  String get mpcZoomUseLabel => f0.mpcZoomUseLabel;
+  @override
+  String get mpcZoomReturnLabel => f0.mpcZoomReturnLabel;
+  @override
+  String get mpcZoomStep => f0.mpcZoomStep;
+  @override
+  String mpcZoomCount(int i, int n) => f0.mpcZoomCount(i, n);
+  @override
+  String mpcZoomResolution(int dpi) => f0.mpcZoomResolution(dpi);
+  @override
   String formatBytes(int bytes) => f0.formatBytes(bytes);
   @override
   String failureTitle(ForgeFailure failure) => f0.failureTitle(failure);

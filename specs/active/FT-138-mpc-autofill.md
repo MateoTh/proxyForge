@@ -288,7 +288,7 @@ Maquette : `refs/mpc-autofill/proxyforge-mpc-autofill.html` ; captures dans
 | E3 | pied « 1 carte modifiée », pas de compteur | pied et compteur « Exemplaires » de FT-134 | la maquette précède FT-134 |
 | E4 | « Sans art modifié » toujours là | montré si un résultat est étiqueté | Q3 |
 | E5 | 412 images pour Lightning Bolt | le nombre réel (300 le 2026-12-22) | nombre fictif |
-| E6 | pas de loupe dessinée | pas de loupe sur les vignettes MPC ; un art appliqué s'agrandit depuis la grille, avec la vignette de 800 px | ne pas charger 12 Mo pour regarder |
+| E6 | pas de loupe dessinée | loupe au survol, comme sur les impressions, avec la vignette de 800 px | demande de Matéo après essai (2026-12-22) ; jamais les 12 Mo pour regarder |
 | E7 | MP12 : menu « Langue » sur un jeton | pas de menu | l'app ne donne pas de langue à un jeton |
 | E8 | rien pour le verso | sélecteur Recto · Verso sur les cartes à deux faces | Q6 |
 
@@ -299,6 +299,7 @@ Maquette : `refs/mpc-autofill/proxyforge-mpc-autofill.html` ; captures dans
 | Titre | MPC Autofill | MPC Autofill | après « Impressions » |
 | Repliée | arts de la communauté, haute définition | community art, high resolution | MP1, MP13 |
 | Source | Images de la communauté, via MPC Autofill | Community images, via MPC Autofill | visible dans tous les états ouverts |
+| Loupe | Agrandir — n'applique pas l'image · Utiliser cette image · Retour aux images · changer d'image · image 2 / 30 · Image : MPC Autofill · 800 dpi | Enlarge — doesn’t apply the image · Use this image · Back to images · change image · image 2 / 30 · Image: MPC Autofill · 800 dpi | AC-26 |
 | Rappel | Déjà en haute définition : ces images ne sont pas agrandies. | Already high resolution: these images aren't upscaled. | visible dans tous les états ouverts |
 | Recherche | Recherche dans le catalogue… | Searching the catalog… | MP2, squelettes |
 | Filtre définition | Définition minimale · Définition : 800 dpi et plus | Minimum resolution · Resolution: 800 dpi and up | valeurs 300, 600, 800, 1 200 |
@@ -488,6 +489,10 @@ deuxième est annoncée comme pouvant disparaître : son 404 donne MP10.
 - [x] AC-17 : MP12 — jetons, y compris au dos d'une paire.
 - [x] AC-18 : la vue grande carte d'un art MPC montre la vignette de 800 px coupée
   et nomme sa source.
+- [x] AC-26 : la loupe d'une vignette MPC l'agrandit sans l'appliquer (800 px,
+  créateur, définition, « Art modifié ») ; ← → suivent les vignettes déjà montrées,
+  une image demandée à la fois ; « Utiliser cette image » l'applique à
+  l'exemplaire ouvert ; la loupe de « Cet exemplaire » montre son image MPC.
 - [x] AC-24 : le tableau des transitions est respecté, « Annuler » compris.
 - [x] AC-25 : « + » et « − » changent la ligne de l'art du dernier exemplaire (FT-134),
   pour un art MPC comme pour un design perso.
@@ -786,6 +791,13 @@ Feature: Section MPC Autofill
     When je l'agrandis depuis la grille
     Then la vignette de 800 px coupée s'affiche et aucune image pleine n'est demandée
 
+  Scenario: AC-26 - Agrandir une image du catalogue
+    Given la section ouverte sur deux images
+    When j'agrandis la première puis passe à la suivante
+    Then la vignette de 800 px de chacune s'affiche à son tour et rien n'est appliqué
+    When je choisis « Utiliser cette image »
+    Then l'exemplaire ouvert la porte et la vue se ferme
+
   Scenario: AC-16 - Appliquer à un exemplaire, puis à tous
     Given quatre Lightning Bolt et l'exemplaire 2 ouvert
     When je choisis l'image de Dom
@@ -843,6 +855,7 @@ images synthétiques. Aucune image de la communauté n'est versionnée.
 | AC-12, AC-14 | — | AC-12, AC-14 | `mpc_crop_test`, `mpc_image_store_test` | coupe, magasin | L1 vert |
 | AC-4 à AC-8 | MP1 à MP5, MP8 à MP11, H3 | AC-4 à AC-8 | `mpc_section_view_test`, `forge_cubit_mpc_test` | `mpc_section.dart`, `mpc_ops.dart` | L2 vert, captures |
 | AC-15 à AC-18, AC-24, AC-25 | MP6, MP7, MP12, MP16 | AC-15 à AC-18, AC-24, AC-25 | `forge_cubit_mpc_test`, `mpc_section_view_test` | cubit, états, vue grande carte | L2 vert, captures |
+| AC-26 | essai de Matéo | AC-26 | `forge_cubit_mpc_test`, `mpc_section_view_test` | `zoom_ops`, `card_zoom_view`, `mpc_section` | L2 vert, captures |
 | AC-19 | contrat | — | `mpc_section_view_test` (anglais), gardes de `test/l10n/` | l10n | L2 vert |
 | AC-20 | MP13 à MP15 | AC-20 | `mpc_sheet_test` | feuille | |
 | AC-21, AC-22 | H2 | AC-21, AC-22 | `forge_cubit_mpc_test`, `deck_archive_codec_test` | avertissements, ZIP | |
@@ -920,6 +933,9 @@ images synthétiques. Aucune image de la communauté n'est versionnée.
   meilleure définition (décision de Matéo). Sur les réponses enregistrées, presque
   tout est à 1 200 dpi pour Sol Ring, Treasure ou Lightning Bolt : à égalité
   l'ordre du catalogue reste, donc un même créateur peut encore ouvrir la liste.
+- « On n'a pas l'option d'agrandir » : loupe ajoutée (AC-26, écart E6 levé). Au
+  passage, la loupe de « Cet exemplaire » ouvrait l'impression au lieu de l'art
+  MPC porté : corrigé. Sur téléphone : avec L3.
 
 ## Hors scope
 

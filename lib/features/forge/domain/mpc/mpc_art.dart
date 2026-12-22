@@ -27,6 +27,9 @@ class MpcArt extends Equatable {
   final String id;
   final String creator;
 
+  /// « MPC · Dom ».
+  String get legend => creator.isEmpty ? 'MPC' : 'MPC · $creator';
+
   /// L'image en pleine définition, demandée à la forge seulement.
   Uri get imageUrl => Uri.parse('https://$host/uc?id=$id&export=download');
 

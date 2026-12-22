@@ -202,6 +202,7 @@ abstract final class ForgeKeys {
   /// FT-138 : section « MPC Autofill » ; [mpcStrip] : la bande du panneau.
   static const mpcStrip = Key('forge.mpc.strip');
   static Key mpcTile(String id) => Key('forge.mpc.$id');
+  static Key mpcZoom(String id) => Key('forge.mpc.$id.zoom');
   static const mpcMore = Key('forge.mpc.more');
   static const mpcRetry = Key('forge.mpc.retry');
   static const mpcFace = Key('forge.mpc.face');

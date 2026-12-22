@@ -50,6 +50,7 @@ class PrintingsPanel extends StatelessWidget {
     this.onLanguage,
     this.onRetryLanguages,
     this.onZoomPrinting,
+    this.onZoomCard,
     this.onStepCopy,
     this.onStepCardCopies,
     this.onRemoveCard,
@@ -136,6 +137,10 @@ class PrintingsPanel extends StatelessWidget {
 
   /// FT-084 : loupe d'une impression (n'applique pas).
   final ValueChanged<CardKey>? onZoomPrinting;
+
+  /// FT-138 : loupe de « Cet exemplaire » quand il porte une image MPC, qui
+  /// n'est pas une impression.
+  final ValueChanged<CardKey>? onZoomCard;
 
   /// FT-080 : sélecteur « Langue » ; `null` (« Langue préférée ») retire le
   /// suffixe. `null` : pas de sélecteur.
@@ -679,9 +684,13 @@ class PrintingsPanel extends StatelessWidget {
               variant: own,
               thumbnailImage: thumbnailImage,
               selected: true,
-              onZoom: own == null || onZoomPrinting == null
-                  ? null
-                  : () => onZoomPrinting!(own.key),
+              onZoom: switch ((onZoomCard, onZoomPrinting)) {
+                (final zoom?, _) when card.hasMpc => () => zoom(card.key),
+                (_, final zoom?) when own != null && !card.hasMpc => () => zoom(
+                  own.key,
+                ),
+                _ => null,
+              },
             ),
           if (_designable)
             BandImportTile(

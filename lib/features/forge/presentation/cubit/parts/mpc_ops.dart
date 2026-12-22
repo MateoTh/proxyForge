@@ -94,6 +94,7 @@ mixin _MpcOps on _ForgeCubitBase {
   void retryMpcThumbnail(Uri url) => _game.mpc?.images.retryThumbnail(url);
 
   /// L'image [image], sur la face montrée, pour l'exemplaire ouvert.
+  @override
   void applyMpc(MpcImage image) {
     final p = state.preview;
     final card = p?.openCard;

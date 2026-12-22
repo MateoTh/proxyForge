@@ -503,6 +503,22 @@ mixin FlowStringsEn implements FlowStrings {
   String get mpcRetry => 'Try again';
   @override
   String get mpcZoomImage => 'Image: MPC Autofill';
+  @override
+  String get mpcZoomSemanticLabel => 'Enlarge — doesn’t apply the image';
+  @override
+  String get mpcZoomPrevLabel => 'Previous image';
+  @override
+  String get mpcZoomNextLabel => 'Next image';
+  @override
+  String get mpcZoomUseLabel => 'Use this image';
+  @override
+  String get mpcZoomReturnLabel => 'Back to images';
+  @override
+  String get mpcZoomStep => 'change image';
+  @override
+  String mpcZoomCount(int i, int n) => 'image $i / $n';
+  @override
+  String mpcZoomResolution(int dpi) => '$mpcZoomImage · ${mpcDpi(dpi)}';
 
   /// A8: decimal point, KB/MB/GB, normal space.
   @override

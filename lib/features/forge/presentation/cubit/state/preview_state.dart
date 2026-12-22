@@ -303,6 +303,17 @@ class PreviewState extends Equatable {
     return null;
   }
 
+  /// Arrêts de ← → en mode MPC (FT-138) : les vignettes déjà montrées.
+  List<MpcImage> get zoomMpcImages =>
+      mpcShown.take(mpc?.limit ?? 0).toList(growable: false);
+
+  /// Image montrée par la vue en mode MPC.
+  MpcImage? get zoomMpc {
+    final id = zoom?.image;
+    if (id == null) return null;
+    return zoomMpcImages.where((i) => i.id == id).firstOrNull;
+  }
+
   /// Tuiles retombées en anglais.
   int get fallbackCount => cards.where((c) => c.fallback).length;
 

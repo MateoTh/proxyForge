@@ -371,6 +371,7 @@ abstract class _ForgeCubitBase extends Cubit<ForgeState> {
   void selectGame(GameId id);
 
   void selectVariant(ArtworkVariant variant);
+  void applyMpc(MpcImage image);
 }
 
 /// FT-084 : la vue grande carte et les tuiles retournées ne survivent pas
@@ -388,6 +389,7 @@ ForgeState _withZoomKept(ForgeState state) {
     null => true,
     ZoomMode.cards => p.zoomStops.contains(z!.card),
     ZoomMode.printings => p.open == z!.card && p.zoomVariant != null,
+    ZoomMode.mpc => p.open == z!.card && p.zoomMpc != null,
   };
   if (keep && flipped.length == p.flipped.length) return state;
   return state.copyWith(

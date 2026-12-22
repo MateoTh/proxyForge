@@ -60,8 +60,8 @@ class CardZoomView extends StatelessWidget {
     final data = _ZoomData.of(preview, AppStrings.of(context));
     if (data == null) return const SizedBox.shrink();
     final c = ForgeColors.of(context);
-    final printings = data.mode == ZoomMode.printings;
-    final primary = printings
+    final words = _Words.of(data.mode, AppStrings.of(context));
+    final primary = data.picks
         ? (data.current ? null : onUse)
         : (data.canChange ? onChange : null);
     return CallbackShortcuts(
@@ -103,8 +103,7 @@ class CardZoomView extends StatelessWidget {
                           _Arrow(
                             key: ForgeKeys.zoomPrev,
                             icon: ForgeIcons.chevLeft,
-                            label: AppStrings.of(context)
-                                .zoomPrevLabel(printings: printings),
+                            label: words.previous,
                             onTap: data.index > 0 ? () => onStep(-1) : null,
                           ),
                           const SizedBox(width: gap),
@@ -120,8 +119,7 @@ class CardZoomView extends StatelessWidget {
                           _Arrow(
                             key: ForgeKeys.zoomNext,
                             icon: ForgeIcons.chevRight,
-                            label: AppStrings.of(context)
-                                .zoomNextLabel(printings: printings),
+                            label: words.next,
                             onTap: data.index < data.count - 1
                                 ? () => onStep(1)
                                 : null,
@@ -244,7 +242,48 @@ class _PrimaryAction extends Action<_PrimaryIntent> {
   }
 }
 
-/// Ce que montre la vue, en mode cartes ou impressions.
+/// Les mots de la vue, selon ce que ← → font défiler.
+typedef _ZoomWords = ({
+  String previous,
+  String next,
+  String Function(int i, int n) count,
+  String step,
+  String escape,
+
+  /// « Utiliser … » et « Retour aux … » ; `null` : rien à choisir.
+  ({String use, String back})? pick,
+});
+
+abstract final class _Words {
+  static _ZoomWords of(ZoomMode mode, AppStrings s) => switch (mode) {
+    ZoomMode.cards => (
+      previous: s.zoomPrevLabel(printings: false),
+      next: s.zoomNextLabel(printings: false),
+      count: s.zoomCardCount,
+      step: s.zoomStepCard,
+      escape: s.zoomEscapeCard,
+      pick: null,
+    ),
+    ZoomMode.printings => (
+      previous: s.zoomPrevLabel(printings: true),
+      next: s.zoomNextLabel(printings: true),
+      count: s.zoomPrintingCount,
+      step: s.zoomStepPrinting,
+      escape: s.zoomEscapePrinting,
+      pick: (use: s.zoomUseLabel, back: s.zoomReturnLabel),
+    ),
+    ZoomMode.mpc => (
+      previous: s.mpcZoomPrevLabel,
+      next: s.mpcZoomNextLabel,
+      count: s.mpcZoomCount,
+      step: s.mpcZoomStep,
+      escape: s.zoomEscapePrinting,
+      pick: (use: s.mpcZoomUseLabel, back: s.mpcZoomReturnLabel),
+    ),
+  };
+}
+
+/// Ce que montre la vue, en mode cartes, impressions ou MPC.
 class _ZoomData {
   const _ZoomData({
     required this.mode,
@@ -267,6 +306,7 @@ class _ZoomData {
     required this.current,
     required this.canChange,
     required this.neighbours,
+    this.dpi,
   });
 
   final ZoomMode mode;
@@ -289,12 +329,18 @@ class _ZoomData {
   final String? artist;
   final bool lowRes;
 
-  /// Mode impressions : l'impression montrée est la sélectionnée.
+  /// Mode impressions ou MPC : l'art montré est le sélectionné.
   final bool current;
   final bool canChange;
 
   /// Images grandes des voisines, préchargées.
   final List<Uri> neighbours;
+
+  /// Mode MPC : la définition de l'image, dite par le catalogue.
+  final int? dpi;
+
+  /// La vue sert à choisir un art de la carte ouverte.
+  bool get picks => mode != ZoomMode.cards;
 
   bool get design => card.design != null && mode == ZoomMode.cards;
 
@@ -305,6 +351,7 @@ class _ZoomData {
     return switch (z.mode) {
       ZoomMode.cards => _cards(p, z, card, strings),
       ZoomMode.printings => _printings(p, z, card, strings),
+      ZoomMode.mpc => _mpc(p, card, strings),
     };
   }
 
@@ -389,6 +436,46 @@ class _ZoomData {
                 when f.source != CardFace.mpc)
               f.imageUrl,
       ],
+    );
+  }
+
+  /// FT-138 : une image du catalogue, en vignette de 800 px. Ses voisines ne
+  /// sont pas préchargées : chacune vient de Google, à la demande.
+  static _ZoomData? _mpc(PreviewState p, PreviewCard card, AppStrings strings) {
+    final image = p.zoomMpc;
+    if (image == null) return null;
+    final stops = p.zoomMpcImages;
+    final face = p.mpc!.face;
+    final names = card.mpcNames;
+    final worn = face == FaceSide.back ? card.mpcBack : card.mpc;
+    return _ZoomData(
+      mode: ZoomMode.mpc,
+      card: card,
+      face: face,
+      index: stops.indexOf(image),
+      count: stops.length,
+      title: names.length > 1
+          ? names[face == FaceSide.back ? 1 : 0]
+          : card.name,
+      otherFace: null,
+      code: image.art.legend,
+      year: null,
+      language: card.lang,
+      frame: image.isCustomArt ? strings.mpcAlteredChip : null,
+      hasBack: false,
+      image: CardFace(
+        side: face,
+        imageUrl: image.art.largeUrl,
+        source: CardFace.mpc,
+      ),
+      thumbnail: image.art.thumbnailUrl,
+      printing: image.name,
+      artist: null,
+      lowRes: false,
+      current: worn?.id == image.id,
+      canChange: false,
+      neighbours: const [],
+      dpi: image.dpi,
     );
   }
 
@@ -523,7 +610,11 @@ class _BoxState extends State<_Box> {
       );
     }
     if (image?.source == CardFace.mpc) {
-      return AppStrings.of(context).mpcZoomImage;
+      final strings = AppStrings.of(context);
+      return switch (d.dpi) {
+        final dpi? => strings.mpcZoomResolution(dpi),
+        null => strings.mpcZoomImage,
+      };
     }
     return d.lowRes
         ? AppStrings.of(context).zoomLowRes
@@ -534,7 +625,7 @@ class _BoxState extends State<_Box> {
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
     final d = widget.data;
-    final printings = d.mode == ZoomMode.printings;
+    final words = _Words.of(d.mode, AppStrings.of(context));
     final hint = ForgeText.ui(ForgeSize.caption, color: c.fg3);
     final column = Container(
       key: ForgeKeys.zoomColumn,
@@ -573,7 +664,7 @@ class _BoxState extends State<_Box> {
               Text(
                 d.design
                     ? d.printing
-                    : d.card.hasMpc && !printings
+                    : d.mode == ZoomMode.mpc || (d.card.hasMpc && !d.picks)
                     ? d.code
                     : zoomCodeLine(
                         code: d.code,
@@ -630,7 +721,7 @@ class _BoxState extends State<_Box> {
               text: AppStrings.of(context).lowResTooltip(d.language),
               warn: true,
             )
-          else if (d.card.fallback && !printings)
+          else if (d.card.fallback && !d.picks)
             _Note(text: AppStrings.of(context).fallbackReason),
           Container(
             height: 1,
@@ -638,12 +729,10 @@ class _BoxState extends State<_Box> {
             color: c.bd,
           ),
           Text(
-            printings
-                ? AppStrings.of(context).zoomPrintingCount(d.index + 1, d.count)
-                : AppStrings.of(context).zoomCardCount(d.index + 1, d.count),
+            words.count(d.index + 1, d.count),
             style: ForgeText.mono(ForgeSize.caption, color: c.fg3),
           ),
-          if (printings) ...[
+          if (words.pick case final pick?) ...[
             if (d.current)
               Align(
                 alignment: Alignment.centerLeft,
@@ -666,12 +755,12 @@ class _BoxState extends State<_Box> {
             else
               ForgePrimaryButton.screen(
                 key: ForgeKeys.zoomUse,
-                label: AppStrings.of(context).zoomUseLabel,
+                label: pick.use,
                 onPressed: widget.onUse,
               ),
             ForgeSecondaryButton.screen(
               key: ForgeKeys.zoomReturn,
-              label: AppStrings.of(context).zoomReturnLabel,
+              label: pick.back,
               onPressed: widget.onClose,
             ),
           ] else if (d.canChange)
@@ -692,28 +781,14 @@ class _BoxState extends State<_Box> {
                   children: [
                     const KeyCap('←'),
                     const KeyCap('→'),
-                    Flexible(
-                      child: Text(
-                        printings
-                            ? AppStrings.of(context).zoomStepPrinting
-                            : AppStrings.of(context).zoomStepCard,
-                        style: hint,
-                      ),
-                    ),
+                    Flexible(child: Text(words.step, style: hint)),
                   ],
                 ),
                 Row(
                   spacing: 6,
                   children: [
                     KeyCap(AppStrings.of(context).zoomEscapeKey),
-                    Flexible(
-                      child: Text(
-                        printings
-                            ? AppStrings.of(context).zoomEscapePrinting
-                            : AppStrings.of(context).zoomEscapeCard,
-                        style: hint,
-                      ),
-                    ),
+                    Flexible(child: Text(words.escape, style: hint)),
                   ],
                 ),
               ],

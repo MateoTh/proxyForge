@@ -189,6 +189,14 @@ abstract interface class FlowStrings {
   String get mpcImageMissing;
   String get mpcRetry;
   String get mpcZoomImage;
+  String get mpcZoomSemanticLabel;
+  String get mpcZoomPrevLabel;
+  String get mpcZoomNextLabel;
+  String get mpcZoomUseLabel;
+  String get mpcZoomReturnLabel;
+  String get mpcZoomStep;
+  String mpcZoomCount(int i, int n);
+  String mpcZoomResolution(int dpi);
 
   String formatBytes(int bytes);
 

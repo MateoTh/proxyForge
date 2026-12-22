@@ -27,6 +27,7 @@ import 'forge_segmented.dart';
 import 'printing_tile.dart' show ApplyAllButton;
 import 'skeleton.dart';
 import 'sticky_header_sliver.dart';
+import 'zoom_button.dart';
 
 /// Les gestes de la section « MPC Autofill » (FT-138).
 class MpcActions {
@@ -38,6 +39,7 @@ class MpcActions {
     required this.onMore,
     required this.onApply,
     required this.onApplyAll,
+    required this.onZoom,
     required this.onRetryThumbnail,
     required this.thumbnailsRefused,
   });
@@ -49,6 +51,9 @@ class MpcActions {
   final VoidCallback onMore;
   final ValueChanged<MpcImage> onApply;
   final ValueChanged<MpcImage> onApplyAll;
+
+  /// La loupe : agrandit sans appliquer.
+  final ValueChanged<MpcImage> onZoom;
   final ValueChanged<Uri> onRetryThumbnail;
 
   /// Google refuse les vignettes : plus de « Réessayer ».
@@ -222,6 +227,7 @@ class _MpcSectionSliverState extends State<MpcSectionSliver> {
                       ? null
                       : widget.applyAllLabel,
                   onApplyAll: () => actions.onApplyAll(page[i]),
+                  onZoom: () => actions.onZoom(page[i]),
                   onRetry: () =>
                       actions.onRetryThumbnail(page[i].art.thumbnailUrl),
                   canRetry: () => !actions.thumbnailsRefused(),
@@ -630,6 +636,7 @@ class MpcTile extends StatefulWidget {
     required this.selected,
     required this.onTap,
     required this.onApplyAll,
+    required this.onZoom,
     required this.onRetry,
     required this.canRetry,
     this.applyAllLabel,
@@ -643,6 +650,7 @@ class MpcTile extends StatefulWidget {
   /// « Aux 4 » au survol ; `null` : rien.
   final String? applyAllLabel;
   final VoidCallback onApplyAll;
+  final VoidCallback onZoom;
   final VoidCallback onRetry;
   final bool Function() canRetry;
 
@@ -783,6 +791,16 @@ class _MpcTileState extends State<MpcTile> {
                                       label: applyAll,
                                       onPressed: widget.onApplyAll,
                                     ),
+                                  ),
+                                ),
+                              if (_hover && !_failed)
+                                Positioned(
+                                  right: 3,
+                                  bottom: 3,
+                                  child: ZoomButton(
+                                    key: ForgeKeys.mpcZoom(image.id),
+                                    onPressed: widget.onZoom,
+                                    semanticLabel: strings.mpcZoomSemanticLabel,
                                   ),
                                 ),
                             ],

@@ -869,6 +869,22 @@ const String mpcRetry = 'Réessayer';
 
 const String mpcZoomImage = 'Image : MPC Autofill';
 
+const String mpcZoomSemanticLabel = "Agrandir — n'applique pas l'image";
+
+const String mpcZoomPrevLabel = 'Image précédente';
+
+const String mpcZoomNextLabel = 'Image suivante';
+
+const String mpcZoomUseLabel = 'Utiliser cette image';
+
+const String mpcZoomReturnLabel = 'Retour aux images';
+
+const String mpcZoomStep = "changer d'image";
+
+String mpcZoomCount(int i, int n) => 'image $i / $n';
+
+String mpcZoomResolution(int dpi) => '$mpcZoomImage · ${mpcDpi(dpi)}';
+
 /// Puce d'une impression absente de la langue du groupe (L2).
 const String notInLanguageChip = 'EN seulement';
 
