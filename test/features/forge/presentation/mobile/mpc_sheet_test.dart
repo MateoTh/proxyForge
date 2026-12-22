@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -335,6 +336,21 @@ void main() {
         ),
         findsOneWidget,
       );
+      // Le créateur se lit en entier sous la vignette de 64.
+      for (final text in ['MPC · Dom', 'MPC Autofill']) {
+        expect(
+          tester
+              .renderObject<RenderParagraph>(
+                find.descendant(
+                  of: find.byKey(MobileKeys.sheetThisCopy),
+                  matching: find.text(text),
+                ),
+              )
+              .didExceedMaxLines,
+          isFalse,
+          reason: text,
+        );
+      }
       final revert = find.byKey(MobileKeys.revertToScryfall);
       expect(revert, findsOneWidget);
       await tester.tap(revert);
