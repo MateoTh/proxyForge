@@ -240,22 +240,38 @@ class _LayoutEditorState extends State<LayoutEditor> {
             ),
           ),
         ),
-        Flexible(
-          child: Text(
-            s.layoutCopyOf(s.cutLayoutLabel(_draft.kind)),
-            overflow: TextOverflow.ellipsis,
-            style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
+        // L'origine et le papier prennent la place libre ; ils ne se
+        // tronquent qu'au besoin.
+        Expanded(
+          child: Row(
+            spacing: 10,
+            children: [
+              Flexible(
+                child: Text(
+                  s.layoutCopyOf(s.cutLayoutLabel(_draft.kind)),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
+                ),
+              ),
+              Flexible(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
+                  color: c.sf2,
+                  child: Text(
+                    s.paperLabel(_draft.paper),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: ForgeText.mono(ForgeSize.caption, color: c.fg1),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-          color: c.sf2,
-          child: Text(
-            s.paperLabel(_draft.paper),
-            style: ForgeText.mono(ForgeSize.caption, color: c.fg1),
-          ),
-        ),
-        const Spacer(),
         _LinkButton(
           key: LayoutKeys.editorDuplicate,
           icon: ForgeIcons.copy,
@@ -323,7 +339,7 @@ class _LayoutEditorState extends State<LayoutEditor> {
         l.paper == PaperSize.a4 && widget.format == CardFormat.magic;
     final note = ForgeText.ui(ForgeSize.caption, color: c.fg3);
     Widget line(String label, Widget control) => ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 32),
+      constraints: const BoxConstraints(minHeight: 30),
       child: Row(
         spacing: 10,
         children: [
@@ -359,7 +375,7 @@ class _LayoutEditorState extends State<LayoutEditor> {
     ]..sort();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 6,
+      spacing: 4,
       children: [
         Text(
           s.cardsPerSheet(l.capacity),
@@ -391,7 +407,7 @@ class _LayoutEditorState extends State<LayoutEditor> {
           settingsGreyed(
             silhouette,
             SizedBox(
-              width: 176,
+              width: 200,
               child: ForgeSegmented<PageOrientation>(
                 values: PageOrientation.values,
                 selected: l.orientation,
@@ -487,7 +503,6 @@ class _LayoutEditorState extends State<LayoutEditor> {
           ],
         ),
         Text(s.keyboardNote, style: note),
-        const SizedBox(height: 4),
         line(
           s.emptySlotsLabel,
           blanks.isEmpty
@@ -694,7 +709,7 @@ class _MmFieldState extends State<MmField> {
           ),
           divider,
           SizedBox(
-            width: 74,
+            width: 62,
             child: TextField(
               key: LayoutKeys.field(widget.field),
               controller: _controller,
