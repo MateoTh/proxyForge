@@ -724,10 +724,21 @@ mixin _DesignOps on _ForgeCubitBase {
     final gone = before.difference(after);
     final created = after.difference(before);
     final keys = {for (final t in tokens) t.key};
-    CardKey? remap(CardKey? k) =>
-        k != null && gone.contains(k) && created.length == 1
-        ? created.single
-        : k;
+    // FT-138 : sans catalogue, « Aux N » crée un art par suffixe gardé ; le
+    // dos suit celui qui a le même. Sinon, le seul art créé.
+    ({MpcArt? front, MpcArt? back})? keptOf(CardKey k) =>
+        (own.where((t) => t.key == k).firstOrNull ?? p.tokenFor(k))
+            ?.card
+            .keptMpc;
+    CardKey? remap(CardKey? k) {
+      if (k == null || !gone.contains(k)) return k;
+      final same = created.where((n) => keptOf(n) == keptOf(k));
+      if (same.length == 1) return same.single;
+      if (created.length != 1) return k;
+      final claimed = gone.any((g) => keptOf(g) == keptOf(created.single));
+      return claimed ? k : created.single;
+    }
+
     final pins = <CardKey, CardKey?>{};
     for (final MapEntry(key: k, value: v) in p.tokenPins.entries) {
       final front = remap(k)!;
