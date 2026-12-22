@@ -213,10 +213,7 @@ final _qb5 = _state(
   ),
 );
 final _qb9 = _state(
-  _preview(
-    removed: {'O-bolt'},
-    undo: _removed('Lightning Bolt', 4, '2ED 162'),
-  ),
+  _preview(removed: {'O-bolt'}, undo: _removed('Lightning Bolt', 4, '2ED 162')),
 );
 
 final _bytes = <String, Uint8List>{};
