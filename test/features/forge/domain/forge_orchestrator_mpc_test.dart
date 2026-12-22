@@ -113,6 +113,32 @@ void main() {
     },
   );
 
+  test('AC-21: without support, the run counts the arts left out, and the '
+      'printed decklist keeps them on their own copies', () async {
+    final rig = _Rig(supported: false);
+    final events = await rig.run(
+      '1 Lightning Bolt (2ED) 162 [mpc: abc Dom]\n'
+      '3 Lightning Bolt (2ED) 162\n'
+      '1 Delver (ISD) 51 [mpc: abc Dom] [mpc-verso: def Eve]\n',
+    );
+    expect(events.whereType<ResolveCompleted>().single.mpcUnavailable, 2);
+    final written = rig.text.writes.single.$2;
+    expect(
+      written,
+      stringContainsInOrder([
+        '1 Lightning Bolt (2ED) 162 [mpc: abc Dom]\n',
+        '3 Lightning Bolt (2ED) 162\n',
+        '(ISD) 51 [mpc: abc Dom] [mpc-verso: def Eve]\n',
+      ]),
+    );
+  });
+
+  test('AC-21: with support, nothing is left out', () async {
+    final rig = _Rig();
+    final events = await rig.run('1 Lightning Bolt (2ED) 162 [mpc: abc Dom]\n');
+    expect(events.whereType<ResolveCompleted>().single.mpcUnavailable, 0);
+  });
+
   test('the Scryfall face of a half-MPC card keeps the cache of its '
       'printing', () async {
     final rig = _Rig();

@@ -17,6 +17,7 @@ import 'package:proxyforge/features/forge/domain/mpc/mpc_image.dart';
 import 'package:proxyforge/features/forge/domain/ports/mpc_catalog.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
+import 'package:proxyforge/features/forge/presentation/widgets/preview_grid.dart';
 
 import '../../../../support/forge_fakes.dart';
 import '../../../../support/mpc_fakes.dart';
@@ -945,6 +946,149 @@ void main() {
       await pumpEventQueue(times: 50);
       expect(text(c), '1 Lightning Bolt (2ED) 162 [mpc: dom1 Dom]\n');
       expect(preview(c).cards.single.mpcLabel, 'MPC · Dom');
+    });
+  });
+
+  /// Le site, une version de store : le jeu n'a pas de catalogue (AC-21).
+  group('AC-21 — sans catalogue', () {
+    const art = '[mpc: dom1 Dom]';
+    const mixed =
+        '1 Lightning Bolt (2ED) 162 $art\n'
+        '3 Lightning Bolt (2ED) 162\n'
+        '1 Sol Ring (C21) 263\n';
+
+    setUp(() => h.mpc = null);
+
+    test('The printing is shown, and the deck says so', () async {
+      final c = await opened(text: mixed);
+      final p = preview(c);
+      expect(p.mpc, isNull);
+      expect(
+        [for (final g in p.groupOf('OB')) (g.qty, g.code, g.mpcLabel)],
+        [(1, '2ED 162', null), (3, '2ED 162', null)],
+      );
+      expect(p.shownWarnings.mpcUnavailable, 1);
+      expect(p.shownWarnings.count, p.warnings.count + 1);
+      expect(PreviewGrid.legendOf(p, 'OB'), '2ED 162');
+      expect(p.allCopiesSame('OB'), isTrue);
+      expect(text(c), mixed);
+    });
+
+    test('One art on several lines and both faces count once each', () async {
+      final c = await opened(
+        text:
+            '2 Lightning Bolt (2ED) 162 $art\n'
+            '1 Lightning Bolt (M11) 149 $art\n'
+            '1 Delver of Secrets (ISD) 51 [mpc: a A] [mpc-verso: b B]\n'
+            '1 Sol Ring (C21) 263 [mpc: c C] [mpc-verso: d D]\n',
+      );
+      expect(preview(c).shownWarnings.mpcUnavailable, 4);
+    });
+
+    test('With a catalog, nothing to say', () async {
+      h.mpc = MpcSupport(catalog: catalog, images: images);
+      final c = await opened(text: mixed);
+      expect(preview(c).shownWarnings.mpcUnavailable, 0);
+    });
+
+    test('« + » and « − » keep the tag on its line', () async {
+      final c = await opened(text: mixed);
+      c.stepCardCopies('OB', 1);
+      expect(
+        text(c),
+        contains(
+          '1 Lightning Bolt (2ED) 162 $art\n4 Lightning Bolt (2ED) 162\n',
+        ),
+      );
+      for (var i = 0; i < 4; i++) {
+        c.stepCardCopies('OB', -1);
+      }
+      expect(text(c), startsWith('1 Lightning Bolt (2ED) 162 $art\n1 Sol'));
+      expect(preview(c).shownWarnings.mpcUnavailable, 1);
+    });
+
+    test('The printing of one copy changes that copy alone', () async {
+      final c = await opened(text: mixed);
+      await c.openCopy('OB', 3);
+      c.selectVariant(variant(c, 'm11'));
+      expect(
+        text(c),
+        startsWith(
+          '1 Lightning Bolt (2ED) 162 $art\n'
+          '2 Lightning Bolt (2ED) 162\n'
+          '1 Lightning Bolt (M11) 149\n',
+        ),
+      );
+      // La ligne qui porte l'art le garde aussi, sur sa nouvelle impression.
+      await c.openCopy('OB', 0);
+      c.selectVariant(variant(c, 'm11'));
+      expect(
+        text(c),
+        startsWith(
+          '1 Lightning Bolt (M11) 149 $art\n'
+          '2 Lightning Bolt (2ED) 162\n'
+          '1 Lightning Bolt (M11) 149\n',
+        ),
+      );
+      expect(preview(c).groupOf('OB'), hasLength(3));
+      // Revenu à l'impression d'origine : la decklist aussi.
+      c.selectVariant(variant(c, '2ed'));
+      expect(text(c), startsWith('1 Lightning Bolt (2ED) 162 $art\n'));
+    });
+
+    test('The language too, and the rest is read again the same', () async {
+      final c = await opened(text: mixed);
+      await c.openCopy('OB', 0);
+      await c.setGroupLanguage(CardLanguage.fr);
+      expect(
+        text(c),
+        startsWith(
+          '1 Lightning Bolt (2ED) 162 [fr] $art\n'
+          '3 Lightning Bolt (2ED) 162\n',
+        ),
+      );
+      final again = await opened(text: text(c));
+      expect([for (final g in preview(again).groupOf('OB')) g.qty], [1, 3]);
+    });
+
+    test('A design replaces it, as with a catalog', () async {
+      final c = await opened(text: mixed, library: [alter]);
+      await c.openCopy('OB', 0);
+      c.selectDesign(alter);
+      expect(
+        text(c),
+        startsWith('1 Lightning Bolt (2ED) 162 [perso: Bolt alter]\n3 '),
+      );
+      expect(preview(c).shownWarnings.mpcUnavailable, 0);
+    });
+
+    test('A token keeps its art when the section is written', () async {
+      final c = await opened(
+        text:
+            '1 Sol Ring (C21) 263\n\n// Jetons\n'
+            '2 Treasure (TAFR) 15 [mpc: tre1 Dom] // '
+            'Soldier (TMKC) 3 [mpc: sol1 Eve]\n',
+      );
+      expect(preview(c).shownWarnings.mpcUnavailable, 2);
+      expect(
+        [for (final t in preview(c).tokens) t.card.mpcLabel],
+        [null, null],
+      );
+      c.setTokenQty(preview(c).tokens.first.key, 3);
+      expect(
+        text(c),
+        contains(
+          '2 Treasure (TAFR) 15 [mpc: tre1 Dom] // '
+          'Soldier (TMKC) 3 [mpc: sol1 Eve]',
+        ),
+      );
+      expect(text(c), contains('1 Treasure (TAFR) 15 [mpc: tre1 Dom]\n'));
+    });
+
+    test('A card taken out no longer counts', () async {
+      final c = await opened(text: mixed);
+      c.removeCard('OB');
+      expect(preview(c).shownWarnings.mpcUnavailable, 0);
     });
   });
 }
