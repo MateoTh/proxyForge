@@ -19,6 +19,7 @@ import 'package:proxyforge/features/forge/presentation/theme/forge_theme.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/printings_panel.dart';
 import 'package:proxyforge/l10n/app_strings.dart';
 import 'package:proxyforge/l10n/app_strings_en.dart';
+import 'package:proxyforge/l10n/app_strings_scope.dart';
 
 import '../../../support/forge_fakes.dart';
 import '../../../support/mpc_fakes.dart';
@@ -222,7 +223,7 @@ void main() {
       await _pump(tester, _state(_ready([_dom, _lune])));
       expectMentions();
       expect(find.text('Dom'), findsOneWidget);
-      expect(find.text('1\u202f200 dpi'), findsOneWidget);
+      expect(find.text('1\u00a0200 dpi'), findsOneWidget);
       expect(find.text('Art modifié'), findsOneWidget);
       expect(find.text('2 images'), findsOneWidget);
       expect(find.byTooltip('Lightning Bolt (Dom)'), findsOneWidget);
@@ -279,7 +280,7 @@ void main() {
         tester,
         _state(_ready([_dom, _lune], filters: filters)),
       );
-      expect(find.text('Définition : 1\u202f200 dpi et plus'), findsOneWidget);
+      expect(find.text('Définition : 1\u00a0200 dpi et plus'), findsOneWidget);
       expect(find.text('Tri : définition'), findsOneWidget);
       expect(find.text('1 image sur 2'), findsOneWidget);
       await tester.tap(find.byKey(ForgeKeys.mpcCreatorClear));
@@ -304,7 +305,7 @@ void main() {
       final (cubit, log) = await _pump(tester, _state(_ready(many)));
       final asked = log.urls.where((u) => u.host == 'drive.google.com').toSet();
       expect(asked.length, lessThan(15), reason: 'visibles seulement');
-      expect(find.text('1\u202f426 images'), findsOneWidget);
+      expect(find.text('1\u00a0426 images'), findsOneWidget);
 
       await tester.dragUntilVisible(
         find.byKey(ForgeKeys.mpcMore),
@@ -312,7 +313,7 @@ void main() {
         const Offset(-600, 0),
       );
       await tester.pump();
-      expect(find.text('30 sur 1\u202f426'), findsOneWidget);
+      expect(find.text('30 sur 1\u00a0426'), findsOneWidget);
       // L'en-tête et les filtres suivent le défilement.
       final mention = tester.getRect(find.textContaining(_source));
       expect(mention.left, greaterThanOrEqualTo(28));

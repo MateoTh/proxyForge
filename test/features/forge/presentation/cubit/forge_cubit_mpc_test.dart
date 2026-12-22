@@ -6,7 +6,7 @@ import 'package:proxyforge/features/forge/domain/art_filters.dart';
 import 'package:proxyforge/features/forge/domain/game/game.dart';
 import 'package:proxyforge/features/forge/domain/models/card_details.dart';
 import 'package:proxyforge/features/forge/domain/models/card_face.dart';
-import 'package:proxyforge/features/forge/domain/models/card_kind.dart';
+import 'package:proxyforge/features/forge/domain/models/related_part.dart';
 import 'package:proxyforge/features/forge/domain/models/card_language.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/design.dart';

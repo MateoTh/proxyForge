@@ -303,7 +303,7 @@ Maquette : `refs/mpc-autofill/proxyforge-mpc-autofill.html` ; captures dans
 | Filtre créateur | Créateur | Creator | recherche « Rechercher un créateur » / “Search creators” |
 | Case | Sans art modifié | No altered art | Q3 |
 | Tri | Tri : catalogue · définition · créateur | Sort: catalog · resolution · creator | Q4 |
-| Compte | 412 images · 64 images sur 412 | 412 images · 64 of 412 images | espace fine insécable en français |
+| Compte | 412 images · 64 images sur 412 | 412 images · 64 of 412 images | espace insécable en français (la fine, U+202F, manque à Archivo : `forge_glyphs_test`) |
 | Vignette | créateur, puis « 1 200 dpi » | “1,200 dpi” | infobulle : nom libre |
 | Puce | Art modifié | Altered art | étiquette « Custom Art » |
 | Suite | Afficher plus · 30 sur 1 426 | Show more · 30 of 1,426 | tuile en pointillés |
