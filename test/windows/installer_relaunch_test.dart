@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:proxyforge/features/update/domain/installer_arguments.dart';
 
 /// FT-135 AC-8 : l'installeur relance l'app après une installation
 /// silencieuse demandée par l'app (`/RELAUNCH=1`) seulement ; l'assistant
@@ -51,5 +52,16 @@ void main() {
     expect(iss, contains('AppId={{0BDBFB4E-E9D5-4426-A61E-ED70F07FA8EC}'));
     expect(iss, contains('PrivilegesRequired=lowest'));
     expect(iss, contains('CloseApplications=yes'));
+  });
+
+  test('AC-11 - l’essai automatique lance l’installeur avec les arguments '
+      'de l’app', () {
+    final script = File('tool/qa/ft135_update_test.ps1').readAsStringSync();
+    final args = silentInstallArguments(logPath: 'x')..removeLast();
+    expect(
+      script,
+      contains("\$SilentArgs = @(${args.map((a) => "'$a'").join(', ')})"),
+    );
+    expect(script, contains('"/LOG=\$log2"'));
   });
 }
