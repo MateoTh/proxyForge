@@ -306,6 +306,31 @@ void main() {
         },
       );
 
+    testWidgets('The keyboard lifts the sheet: the list stays under the status '
+        'bar and above the keys', (tester) async {
+      await _pump(
+        tester,
+        _state(_ready(_many(40))),
+        size: const Size(375, 667),
+      );
+      tester.view.padding = const FakeViewPadding(top: 20);
+      addTearDown(tester.view.reset);
+      await tester.pump();
+      final creator = find.byKey(ForgeKeys.mpcCreator);
+      await _scrollTo(tester, creator);
+      await tester.tap(creator);
+      await tester.pump();
+      for (final keys in const [150.0, 300.0, 300.0]) {
+        tester.view.viewInsets = FakeViewPadding(bottom: keys);
+        await tester.pump();
+      }
+      await tester.pump();
+      final list = tester.getRect(find.byKey(ForgeKeys.filterList));
+      expect(list.top, greaterThanOrEqualTo(20));
+      expect(list.bottom, lessThanOrEqualTo(667 - 300));
+      expect(list.height, greaterThan(150));
+    });
+
     testWidgets('Two faces: Recto · Verso', (tester) async {
       final (cubit, _) = await _pump(
         tester,
