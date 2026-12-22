@@ -707,7 +707,7 @@ Lot L1 (2026-12-22). Tests rouges 7e5d027 (deux corrigés sans affaiblir,
 Preuves L1 (2026-12-22, HEAD fe83a45) :
 
 ```
-$ dart format .            → Formatted 811 files (0 changed après retour de tool/qa/ft134_… hors chantier)
+$ dart format .            → Formatted 811 files (1 changed) : tool/qa/ft134_quantites_captures_test.dart, hors chantier, remis tel quel
 $ flutter analyze          → 232 issues found : 0 error, 0 warning (infos déjà présentes sur main : deprecated_member_use, prefer_initializing_formals)
 $ flutter test             → 02:49 +3660: All tests passed!
 $ flutter test tool/qa/ft137_l1_pdf_test.dart → +6: All tests passed!
