@@ -15,6 +15,13 @@ const _bolt = MpcQuery(names: ['Lightning Bolt']);
 const _treasure = MpcQuery(names: ['Treasure'], token: true);
 const _delver = MpcQuery(names: ['Delver of Secrets', 'Insectile Aberration']);
 
+/// Attend le départ de la recherche (les sources passent par le disque).
+Future<void> searching(FakeMpcServer server) async {
+  while (!server.paths.contains('/2/editorSearch/')) {
+    await Future<void>.delayed(const Duration(milliseconds: 1));
+  }
+}
+
 http.Response _json(Object? body) =>
     http.Response.bytes(utf8.encode(jsonEncode(body)), 200);
 
@@ -291,7 +298,7 @@ void main() {
           c.search(_bolt),
           throwsA(isA<MpcSearchAbandoned>()),
         );
-        await pumpEventQueue();
+        await searching(server);
         expect(server.paths.last, '/2/editorSearch/');
         c.abandon();
         gate.complete();
@@ -317,7 +324,7 @@ void main() {
             : null;
         final c = catalog();
         final first = c.search(_bolt);
-        await pumpEventQueue();
+        await searching(server);
         c.abandon();
         final again = c.search(_bolt);
         gate.complete();

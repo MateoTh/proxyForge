@@ -213,7 +213,7 @@ void main() {
     const text =
         '3 Lightning Bolt (2ED) 162\n'
         '1 Lightning Bolt (2ED) 162 [mpc: abc_1-2 Dom]\n';
-    const keys = {CardKey('2ed-162')};
+    final keys = {const CardKey('2ed-162')};
 
     test('the printing', () {
       expect(

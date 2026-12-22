@@ -82,7 +82,11 @@ class _Rig {
 
   ForgeRequest request(String deck, {bool upscale = false}) => ForgeRequest(
     text: deck,
-    settings: ForgeSettings(outputDir: '/out', skipUpscale: !upscale),
+    settings: ForgeSettings(
+      outputDir: '/out',
+      skipUpscale: !upscale,
+      model: 'remacri-4x',
+    ),
     baseName: 'deck',
     engine: readyEngine,
   );
