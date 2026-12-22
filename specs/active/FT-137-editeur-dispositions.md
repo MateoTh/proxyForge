@@ -703,7 +703,7 @@ Lot L1 (2026-12-22). Tests rouges 7e5d027 (deux corrigés sans affaiblir,
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
 | 2026-12-22 | **L1 : en attente du GO de Matéo** (PDF de démo) | aucun côté code ; L2 et L3 non commencés | fe83a45 (code), suite collée ci-dessous |
-| 2026-12-22 | **L1 : GO de Matéo** (« GO, lance L2 », après les PDF de démo) ; texte P1 accepté avec | — | 7c5f637 |
+| 2026-12-22 | **L1 : GO de Matéo** (« GO, lance L2 », après les PDF de démo) ; le texte P1 n'a pas été commenté | — | 7c5f637 |
 
 Preuves L1 (2026-12-22, HEAD fe83a45) :
 
