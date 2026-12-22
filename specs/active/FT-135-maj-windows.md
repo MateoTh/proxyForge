@@ -12,7 +12,7 @@ updated: 2026-12-22
 started: 2026-12-21
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P5
 ---
 
 # FT-135 — Desktop Windows : mise à jour en un clic
@@ -372,27 +372,27 @@ tirées de la documentation d'Inno Setup, **non essayées**.
 AC-9 et la partie écran d'AC-6 attendent la maquette ; AC-11 et AC-12
 attendent Q8.
 
-- [ ] AC-1 Source : la recherche renvoie la version, l'URL, la taille et le
+- [x] AC-1 Source : la recherche renvoie la version, l'URL, la taille et le
       SHA-256 de `proxyforge-<v>-windows-setup.exe` ; sans fichier ou sans
       `digest` `sha256:` valable, pas de mise à jour automatique.
-- [ ] AC-2 Type d'installation : installée si `unins000.exe` est à côté de
+- [x] AC-2 Type d'installation : installée si `unins000.exe` est à côté de
       l'exe, portable sinon ; portable → bandeau FT-115 inchangé.
-- [ ] AC-3 Téléchargement : écrit en `.part`, SHA-256 et taille vérifiés,
+- [x] AC-3 Téléchargement : écrit en `.part`, SHA-256 et taille vérifiés,
       renommé seulement si justes ; progression émise ; annulable.
-- [ ] AC-4 Échecs du téléchargement (coupure, délai, statut, disque,
+- [x] AC-4 Échecs du téléchargement (coupure, délai, statut, disque,
       empreinte, taille) : fichier effacé, jamais lancé, E4, lien manuel.
-- [ ] AC-5 Lancement : installeur démarré détaché avec la ligne de commande
+- [x] AC-5 Lancement : installeur démarré détaché avec la ligne de commande
       ci-dessus, `pending` écrit avant ; l'app se ferme seulement si le
       démarrage a réussi, sinon E4.
 - [ ] AC-6 Moment (selon Q4) : rien ne redémarre sans clic ; « Redémarrer »
       indisponible pendant `running` (et `preview`).
-- [ ] AC-7 Lancement suivant : nouvelle version → E6 et ménage ; même
+- [x] AC-7 Lancement suivant : nouvelle version → E6 et ménage ; même
       version qu'avant → E5 ; deux échecs → lien manuel seul.
 - [ ] AC-8 Installeur : relance de l'app sur `/RELAUNCH=1` seulement ;
       assistant normal inchangé.
 - [ ] AC-9 Bandeau : états E0 à E6 conformes à la maquette, en français et
       en anglais, clair et sombre, 800 à 1280+.
-- [ ] AC-10 Plateformes : macOS, Linux, web, mobile inchangés.
+- [x] AC-10 Plateformes : macOS, Linux, web, mobile inchangés.
 - [ ] AC-11 Essai automatique sous Windows (Q8.1) : relance et données
       intactes, preuve du run.
 - [ ] AC-12 Essai réel sous Windows (Q8.2) : mise à jour 0.1.98 → 0.1.99
@@ -530,6 +530,31 @@ Feature: Mise à jour Windows en un clic
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
 | | | | |
+
+## Réalisation (2026-12-22, partie sans écran)
+
+- Domaine, données, cubit et installeur codés ; le bandeau garde son rendu
+  et son action FT-115 (seul « disponible » s'affiche) : rien de visible ne
+  change, aucune installation ne peut partir tant que la maquette n'est pas
+  codée.
+- Cochés : AC-1 à AC-5, AC-7, AC-10 (tests). AC-6 : logique seule
+  (`restart_block_test`), écran à venir. AC-8 : script de l'installeur
+  vérifié par lecture (`test/windows/installer_relaunch_test.dart`),
+  **jamais compilé ni exécuté** (Inno Setup absent du Mac) : preuve par
+  AC-11 / AC-12. AC-9 : maquette attendue. AC-11, AC-12 : Q8 ouverte.
+- Recherche réelle (2026-12-22, `dart run tool/qa/ft115_live_check.dart
+  0.1.7`) : Release `v0.1.9`, installeur retenu
+  `proxyforge-0.1.9-windows-setup.exe`, 57 161 143 octets, SHA-256
+  `8b2cc7fe…03144`, adresse `https://github.com/MateoTh/proxyForge/
+  releases/download/v0.1.9/…`. Le téléchargement réel n'a pas été fait.
+- Écarts au plan : `UpdateCubit.recheck()` public (appelé par la minuterie,
+  testé) ; un échec constaté au lancement ne propose « Réessayer » qu'une
+  fois la recherche revenue avec un installeur vérifiable (sinon lien
+  manuel seul) ; une version publiée depuis l'échec se réessaie même après
+  deux échecs de la précédente.
+- Preuves : `dart format` sans changement ; `flutter analyze` 0 erreur,
+  0 avertissement (225 infos, `main` en a davantage) ; `flutter test` 3501
+  verts, 0 rouge (« AC-7 Kill », instable, est passé cette fois).
 
 ## Hors scope
 

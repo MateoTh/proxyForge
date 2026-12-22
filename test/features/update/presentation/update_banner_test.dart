@@ -30,11 +30,6 @@ void main() {
     when(() => cubit.dismiss()).thenAnswer((_) async {});
   });
 
-  Future<void> pump(WidgetTester tester, AppVersion? version) => pumpState(
-    tester,
-    version == null ? const UpdateIdle() : UpdateAvailable(version),
-  );
-
   Future<void> pumpState(WidgetTester tester, UpdateState state) async {
     when(() => cubit.state).thenReturn(state);
     tester.view.physicalSize = const Size(1280, 800);
@@ -52,6 +47,11 @@ void main() {
       ),
     );
   }
+
+  Future<void> pump(WidgetTester tester, AppVersion? version) => pumpState(
+    tester,
+    version == null ? const UpdateIdle() : UpdateAvailable(version),
+  );
 
   testWidgets('AC-5 - bandeau affiché avec la version et Télécharger', (
     tester,

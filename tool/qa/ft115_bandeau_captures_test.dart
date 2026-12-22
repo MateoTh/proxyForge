@@ -22,6 +22,7 @@ import 'package:proxyforge/features/forge/presentation/forge_page.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_theme.dart';
 import 'package:proxyforge/features/update/domain/app_version.dart';
 import 'package:proxyforge/features/update/presentation/update_cubit.dart';
+import 'package:proxyforge/features/update/presentation/update_state.dart';
 import 'package:proxyforge/features/update/update_root.dart';
 
 import '../../test/support/forge_fakes.dart';
@@ -32,7 +33,7 @@ class _MockForge extends MockCubit<ForgeState> implements ForgeCubit {
   Future<Map<String, Uri>> firstPrintings(Set<String> names) async => const {};
 }
 
-class _MockUpdate extends MockCubit<AppVersion?> implements UpdateCubit {}
+class _MockUpdate extends MockCubit<UpdateState> implements UpdateCubit {}
 
 const _out = String.fromEnvironment(
   'OUT',
@@ -104,8 +105,8 @@ void main() {
         final update = _MockUpdate();
         whenListen(
           update,
-          const Stream<AppVersion?>.empty(),
-          initialState: const AppVersion(0, 1, 2),
+          const Stream<UpdateState>.empty(),
+          initialState: const UpdateAvailable(AppVersion(0, 1, 2)),
         );
         when(update.start).thenAnswer((_) async {});
         await tester.pumpWidget(

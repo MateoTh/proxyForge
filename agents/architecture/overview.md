@@ -415,6 +415,16 @@ toutes les 24 h (timeout 10 s, échec silencieux), pour la recherche de
 mise à jour et rien d'autre. Ni macOS (sauf l'option d'essai
 `PROXYFORGE_FORCE_UPDATE_CHECK`), ni web, ni mobile.
 
+**Exception FT-135** (accordée par Matéo le 2026-12-22) : sur clic
+« Mettre à jour », la version **installée** sous Windows télécharge
+l'installeur de la version trouvée (`browser_download_url` de la Release,
+https sur `github.com`, puis l'hôte de fichiers où GitHub redirige), vérifie
+sa taille et son SHA-256 (champ `digest` de la même réponse
+`releases/latest`), le lance en silencieux (`/VERYSILENT … /RELAUNCH=1`) et
+se ferme ; l'installeur relance l'app. Fichiers dans `<support>/updates/`,
+état dans `update.json` (`pending`, `attempts`). La version `.zip` portable
+(sans `unins000.exe`) garde le lien de FT-115.
+
 ## Specs SoT
 
 Les lignes ci-dessous citent la maquette de chaque chantier à sa date. Depuis

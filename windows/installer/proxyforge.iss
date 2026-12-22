@@ -60,3 +60,13 @@ Name: "{autodesktop}\proxyforge"; Filename: "{app}\proxyforge.exe"; Tasks: deskt
 
 [Run]
 Filename: "{app}\proxyforge.exe"; Description: "{cm:LaunchProgram,proxyforge}"; Flags: nowait postinstall skipifsilent
+; FT-135 : mise a jour lancee par l'app (/VERYSILENT ... /RELAUNCH=1) :
+; l'app s'est fermee, on la relance. Une installation silencieuse sans ce
+; parametre (deploiement) ne lance rien.
+Filename: "{app}\proxyforge.exe"; Flags: nowait; Check: ShouldRelaunch
+
+[Code]
+function ShouldRelaunch: Boolean;
+begin
+  Result := WizardSilent and (ExpandConstant('{param:RELAUNCH|0}') = '1');
+end;

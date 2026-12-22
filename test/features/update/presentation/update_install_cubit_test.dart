@@ -13,7 +13,6 @@ import '../../../support/update_fakes.dart';
 void main() {
   const url = 'https://example.test/setup.exe';
   const v9 = AppVersion(0, 1, 9);
-  const v8 = AppVersion(0, 1, 8);
 
   late FakeInstallerDownloader downloader;
   late FakeInstallerLauncher launcher;
@@ -118,6 +117,7 @@ void main() {
       }
       downloader.finish();
       await run;
+      await Future<void>.delayed(Duration.zero);
       expect(states, [
         const UpdateDownloading(v9, 0),
         const UpdateDownloading(v9, 42),
@@ -250,18 +250,15 @@ void main() {
         store.record,
         const UpdateRecord(dismissed: '0.1.5', pending: '0.1.9', attempts: 1),
       );
-      expect(launcher.launched, [
-        (
-          '/support/updates/proxyforge-0.1.9-windows-setup.exe',
-          [
-            '/VERYSILENT',
-            '/SUPPRESSMSGBOXES',
-            '/NORESTART',
-            '/CLOSEAPPLICATIONS',
-            '/RELAUNCH=1',
-            '/LOG=/support/updates/install-0.1.9.log',
-          ],
-        ),
+      final (exe, args) = launcher.launched.single;
+      expect(exe, '/support/updates/proxyforge-0.1.9-windows-setup.exe');
+      expect(args, [
+        '/VERYSILENT',
+        '/SUPPRESSMSGBOXES',
+        '/NORESTART',
+        '/CLOSEAPPLICATIONS',
+        '/RELAUNCH=1',
+        '/LOG=/support/updates/install-0.1.9.log',
       ]);
       expect(exit.exits, 1);
       await c.close();
