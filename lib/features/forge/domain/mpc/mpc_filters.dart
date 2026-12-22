@@ -7,7 +7,7 @@ enum MpcSort {
   /// L'ordre rendu par le catalogue : celui de ses sources.
   catalog,
 
-  /// La plus fine d'abord.
+  /// La plus fine d'abord : l'ordre de départ.
   resolution,
 
   /// Alphabétique.
@@ -21,7 +21,7 @@ class MpcFilters extends Equatable {
     this.minimumDpi,
     this.creator,
     this.withoutCustomArt = false,
-    this.sort = MpcSort.catalog,
+    this.sort = MpcSort.resolution,
   });
 
   static const MpcFilters none = MpcFilters();

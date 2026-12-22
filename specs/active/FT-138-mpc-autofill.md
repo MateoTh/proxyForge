@@ -129,6 +129,8 @@ L'ordre n'a rien d'une pertinence : c'est celui de la liste des sources.
 
 **R** : écrire « Tri : catalogue ». Les deux autres tris restent : « définition »
 (décroissante) et « créateur » (alphabétique) ; à égalité, l'ordre du catalogue.
+**Après l'essai (Matéo, 2026-12-22) : « définition » est le tri de départ**, au
+lieu de « catalogue », qui reste dans le menu.
 Alternative : alterner les créateurs dans les trente premières vignettes, pour
 montrer d'emblée des arts variés ; ce serait un ordre à nous.
 
@@ -282,7 +284,7 @@ Maquette : `refs/mpc-autofill/proxyforge-mpc-autofill.html` ; captures dans
 | Code | Maquette | App | Raison |
 |---|---|---|---|
 | E1 | vignettes 100 × 140, panneau 384 | 136 × 190 et 444 ; 100 × 140 et 394 sous 720 px de haut | décisions de FT-122 et FT-124 |
-| E2 | « Tri : pertinence » | « Tri : catalogue » | Q4 |
+| E2 | « Tri : pertinence » | « Tri : définition » au départ, « catalogue » dans le menu | Q4 |
 | E3 | pied « 1 carte modifiée », pas de compteur | pied et compteur « Exemplaires » de FT-134 | la maquette précède FT-134 |
 | E4 | « Sans art modifié » toujours là | montré si un résultat est étiqueté | Q3 |
 | E5 | 412 images pour Lightning Bolt | le nombre réel (300 le 2026-12-22) | nombre fictif |
@@ -302,7 +304,7 @@ Maquette : `refs/mpc-autofill/proxyforge-mpc-autofill.html` ; captures dans
 | Filtre définition | Définition minimale · Définition : 800 dpi et plus | Minimum resolution · Resolution: 800 dpi and up | valeurs 300, 600, 800, 1 200 |
 | Filtre créateur | Créateur | Creator | recherche « Rechercher un créateur » / “Search creators” |
 | Case | Sans art modifié | No altered art | Q3 |
-| Tri | Tri : catalogue · définition · créateur | Sort: catalog · resolution · creator | Q4 |
+| Tri | Tri : définition (au départ) · catalogue · créateur | Sort: resolution · catalog · creator | Q4 |
 | Compte | 412 images · 64 images sur 412 | 412 images · 64 of 412 images | espace insécable en français (la fine, U+202F, manque à Archivo : `forge_glyphs_test`) |
 | Vignette | créateur, puis « 1 200 dpi » | “1,200 dpi” | infobulle : nom libre |
 | Puce | Art modifié | Altered art | étiquette « Custom Art » |
@@ -450,7 +452,7 @@ deuxième est annoncée comme pouvant disparaître : son 404 donne MP10.
 - [x] AC-2 : une recherche envoie le ou les noms de la carte, le bon type, toutes
   les sources, le nom en minuscules et les bornes de l'essai (0 à 1 500 dpi, 30 Mo
   au plus) ; puis lit le détail par tranches de 1 000.
-- [x] AC-3 : les images gardent l'ordre du catalogue ; définition minimale,
+- [x] AC-3 : la meilleure définition d'abord, puis l'ordre du catalogue ; définition minimale,
   créateur, « sans art modifié » et tri se combinent sans requête.
 - [x] AC-9 : la retenue des deux tableaux est respectée. `mpcfill.com` : une
   requête à la fois, une seconde après la réponse, User-Agent
@@ -913,7 +915,10 @@ images synthétiques. Aucune image de la communauté n'est versionnée.
   passe avant elle. Une version publique récente de Proxxied (fork
   `alchemistake/open-source-proxies-at-home`) trie par nom, définition ou source,
   et met en avant les créateurs favoris de l'utilisateur ; le site en ligne n'a
-  pas été vérifié. Ordre par défaut : inchangé, à trancher par Matéo.
+  pas été vérifié. Ordre par défaut : la
+  meilleure définition (décision de Matéo). Sur les réponses enregistrées, presque
+  tout est à 1 200 dpi pour Sol Ring, Treasure ou Lightning Bolt : à égalité
+  l'ordre du catalogue reste, donc un même créateur peut encore ouvrir la liste.
 
 ## Hors scope
 
