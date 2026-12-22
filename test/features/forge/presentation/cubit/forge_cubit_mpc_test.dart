@@ -669,4 +669,199 @@ void main() {
       );
     });
   });
+
+  group('Relecture de L2 — l’écran suit la decklist', () {
+    /// La prochaine résolution attend [gate].
+    Completer<void> held() {
+      final gate = Completer<void>();
+      when(
+        () => h.resolver.resolve(any(), onProgress: any(named: 'onProgress')),
+      ).thenAnswer((_) async {
+        await gate.future;
+        return ResolveResult(
+          resolved: {
+            for (final x in [bolt, boltM11, sol]) x.key: x,
+          },
+          notFound: const [],
+        );
+      });
+      return gate;
+    }
+
+    Future<void> settle() => pumpEventQueue(times: 50);
+
+    Future<ForgeCubit> onFirst(
+      String line, {
+      List<Design> library = const [],
+    }) async {
+      final c = await opened(text: line, library: library);
+      await c.openFirstCopy(preview(c).cards.first.key);
+      await c.toggleMpc();
+      return c;
+    }
+
+    test('Reverted, then another image during the reading', () async {
+      final c = await onFirst(
+        '1 Lightning Bolt (2ED) 162 [fr] [mpc: dom1 Dom]\n',
+      );
+      final gate = held();
+      c
+        ..revertToScryfall()
+        ..applyMpc(lune);
+      gate.complete();
+      await settle();
+      expect(text(c), '1 Lightning Bolt (2ED) 162 [fr] [mpc: lune1 Lune]\n');
+      expect(preview(c).cards.single.mpcLabel, 'MPC · Lune');
+      expect(preview(c).openCard!.mpcLabel, 'MPC · Lune');
+    });
+
+    test('A design left for one image, then another', () async {
+      final c = await onFirst(
+        '1 Lightning Bolt (2ED) 162 [fr] [perso: Bolt alter]\n',
+        library: [alter],
+      );
+      final gate = held();
+      c
+        ..applyMpc(dom)
+        ..applyMpc(lune);
+      gate.complete();
+      await settle();
+      expect(text(c), '1 Lightning Bolt (2ED) 162 [fr] [mpc: lune1 Lune]\n');
+      expect(preview(c).cards.single.mpcLabel, 'MPC · Lune');
+    });
+
+    test('Another printing, then an image; and « + » meanwhile', () async {
+      final c = await onFirst('1 Lightning Bolt (2ED) 162\n');
+      await c.setPreferredLanguage(CardLanguage.fr);
+      final gate = held();
+      c
+        ..selectVariant(variant(c, 'm11'))
+        ..applyMpc(dom)
+        ..stepCardCopies('OB', 1);
+      gate.complete();
+      await settle();
+      expect(text(c), '2 Lightning Bolt (M11) 149 [mpc: dom1 Dom]\n');
+      expect(preview(c).cards.single.mpcLabel, 'MPC · Dom');
+      expect(preview(c).cards.single.qty, 2);
+    });
+  });
+
+  group('Relecture de L2 — la langue écrite reste', () {
+    Future<void> settle() => pumpEventQueue(times: 50);
+    const plain = '1 Lightning Bolt (2ED) 162\n';
+    const french = '1 Lightning Bolt (2ED) 162 [fr]\n';
+    const frenchDom = '1 Lightning Bolt (2ED) 162 [fr] [mpc: dom1 Dom]\n';
+
+    test('« Revenir à Scryfall » beside a plain copy', () async {
+      final c = await opened(text: '$plain$frenchDom');
+      await c.openCopy('OB', 1);
+      c.revertToScryfall();
+      expect(text(c), '$plain$french');
+      await settle();
+      expect(text(c), '$plain$french');
+    });
+
+    test('Its own printing beside a plain copy', () async {
+      final c = await opened(text: '$plain$frenchDom');
+      await c.openCopy('OB', 1);
+      c.selectVariant(variant(c, '2ed'));
+      expect(text(c), '$plain$french');
+      await settle();
+      expect(text(c), '$plain$french');
+    });
+
+    test('The art of a plain copy given to a French one', () async {
+      final c = await opened(
+        text:
+            '1 Lightning Bolt (2ED) 162 [mpc: dom1 Dom]\n'
+            '1 Lightning Bolt (M11) 149 [fr]\n',
+      );
+      // La même impression, pour que seule la langue les sépare.
+      await c.openCopy('OB', 1);
+      await c.toggleMpc();
+      c.applyMpc(dom);
+      c.selectVariant(variant(c, '2ed'));
+      c.applyMpc(dom);
+      expect(text(c), '1 Lightning Bolt (2ED) 162 [mpc: dom1 Dom]\n$frenchDom');
+      // La même image une seconde fois ne change rien.
+      final before = c.state;
+      c.applyMpc(dom);
+      expect(c.state, before);
+      expect(places(c, 'OB'), ['2ED 162 mpc:dom1', '2ED 162 [fr] mpc:dom1']);
+    });
+
+    test('« Aux N » keeps each copy’s language', () async {
+      final c = await opened(
+        text:
+            '1 Lightning Bolt (2ED) 162 [mpc: lune1 Lune]\n'
+            '1 Lightning Bolt (2ED) 162 [fr] [mpc: dom1 Dom]\n',
+      );
+      await c.openCopy('OB', 0);
+      await c.toggleMpc();
+      c.applyMpcToAll(dom);
+      expect(text(c), '1 Lightning Bolt (2ED) 162 [mpc: dom1 Dom]\n$frenchDom');
+      expect(places(c, 'OB'), ['2ED 162 mpc:dom1', '2ED 162 [fr] mpc:dom1']);
+    });
+
+    test('A design line keeps it, on both copies', () async {
+      final c = await opened(
+        text: '2 Lightning Bolt (2ED) 162 [fr] [perso: Bolt alter]\n',
+        library: [alter],
+      );
+      await c.openCopy('OB', 1);
+      await c.toggleMpc();
+      c.applyMpc(dom);
+      expect(
+        text(c),
+        '1 Lightning Bolt (2ED) 162 [fr] [perso: Bolt alter]\n$frenchDom',
+      );
+    });
+  });
+
+  group('Relecture de L2 — lignes écrites à la main', () {
+    test('« + » counts the art shown, not the one written', () async {
+      const design =
+          'Lightning Bolt (2ED) 162 [perso: Bolt alter] [mpc: lune1 Lune]';
+      final c = await opened(
+        text:
+            '1 Lightning Bolt (2ED) 162 [mpc: dom1 Dom]\n'
+            '1 $design\n'
+            '1 Lightning Bolt (2ED) 162 [mpc: dom1 Dom]\n',
+        library: [alter],
+      );
+      expect(places(c, 'OB').last, 'perso:a1');
+      c.stepCardCopies('OB', 1);
+      expect(places(c, 'OB').last, 'perso:a1');
+      expect(text(c), contains('2 $design'));
+    });
+
+    test('A back written on a one-sided card is not counted apart', () async {
+      final c = await opened(
+        text:
+            '1 Lightning Bolt (2ED) 162 [mpc: dom1 Dom]\n'
+            '1 Lightning Bolt (2ED) 162 [mpc-verso: lune1 Lune]\n'
+            '1 Lightning Bolt (2ED) 162 [mpc: dom1 Dom]\n',
+      );
+      final shown = places(c, 'OB').last;
+      c.stepCardCopies('OB', 1);
+      expect(places(c, 'OB').last, shown);
+      final reread = await opened(text: text(c));
+      expect(
+        places(reread, 'OB').where((l) => l == shown),
+        hasLength(places(c, 'OB').where((l) => l == shown).length),
+      );
+    });
+
+    test('A deleted design leaves the image of its line', () async {
+      final c = await opened(
+        text:
+            '1 Lightning Bolt (2ED) 162 [perso: Bolt alter] [mpc: dom1 Dom]\n',
+        library: [alter],
+      );
+      await c.deleteDesign(alter);
+      await pumpEventQueue(times: 50);
+      expect(text(c), '1 Lightning Bolt (2ED) 162 [mpc: dom1 Dom]\n');
+      expect(preview(c).cards.single.mpcLabel, 'MPC · Dom');
+    });
+  });
 }

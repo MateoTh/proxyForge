@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:proxyforge/features/forge/domain/models/card_details.dart';
 import 'package:proxyforge/features/forge/domain/models/card_face.dart';
+import 'package:proxyforge/features/forge/domain/models/card_language.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/printing.dart';
@@ -566,5 +567,186 @@ void main() {
     expect(find.text('Sort: catalog'), findsOneWidget);
     expect(find.text('1,200 dpi'), findsOneWidget);
     expect(find.text('2 images'), findsOneWidget);
+  });
+
+  group('Relecture de L2', () {
+    for (final size in const [Size(1600, 900), Size(1280, 680)]) {
+      testWidgets('A French MPC copy: no language chip, no overflow $size', (
+        tester,
+      ) async {
+        await loadBundledFonts();
+        final dressed = _card(qty: 1)
+            .withExplicitLang(CardLanguage.fr)
+            .withMpc(front: _dom.art, back: null);
+        await _pump(
+          tester,
+          _state(const MpcSection(), cards: [_card(qty: 3), dressed]),
+          size: size,
+        );
+        expect(tester.takeException(), isNull);
+        expect(
+          find.descendant(
+            of: find.byKey(ForgeKeys.thisCopy),
+            matching: find.text(CardLanguage.fr.tag),
+          ),
+          findsNothing,
+        );
+      });
+    }
+
+    testWidgets('Half a card in MPC keeps its language chip', (tester) async {
+      final half = _card(
+        qty: 1,
+        dfc: true,
+      ).withExplicitLang(CardLanguage.fr).withMpc(front: _dom.art, back: null);
+      await _pump(tester, _state(const MpcSection(), cards: [half]));
+      expect(tester.takeException(), isNull);
+      expect(
+        find.descendant(
+          of: find.byKey(ForgeKeys.thisCopy),
+          matching: find.text(CardLanguage.fr.tag),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('« Sans art modifié » says what it can tell', (tester) async {
+      await _pump(tester, _state(_ready([_dom, _lune])));
+      expect(
+        find.byTooltip(
+          'Écarte les images étiquetées « Custom Art ». Beaucoup d’images '
+          'n’ont pas d’étiquette.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('Nothing for the back: the back is named', (tester) async {
+      await _pump(
+        tester,
+        _state(
+          MpcSection(
+            open: true,
+            load: MpcLoad.ready,
+            face: FaceSide.back,
+            results: {
+              'Lightning Bolt': [_dom],
+              'Dos': const [],
+            },
+          ),
+          cards: [_card(dfc: true)],
+        ),
+      );
+      expect(
+        find.text('Le catalogue de la communauté n’a rien pour Dos.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('A new sort starts from its first image', (tester) async {
+      final states = StreamController<ForgeState>();
+      addTearDown(states.close);
+      final images = [
+        for (var i = 0; i < 30; i++)
+          mpcImage('i$i', creator: 'C$i', dpi: 300 + i),
+      ];
+      await _pump(
+        tester,
+        _state(_ready(images)),
+        size: const Size(1280, 720),
+        states: states.stream,
+      );
+      for (var i = 0; i < 12; i++) {
+        await tester.drag(
+          find.byKey(ForgeKeys.mpcStrip),
+          const Offset(-600, 0),
+        );
+        await tester.pump(const Duration(milliseconds: 300));
+      }
+      expect(find.byKey(ForgeKeys.mpcTile('i29')), findsOneWidget);
+      states.add(
+        _state(
+          _ready(images, filters: const MpcFilters(sort: MpcSort.resolution)),
+        ),
+      );
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      final best = tester.getRect(find.byKey(ForgeKeys.mpcTile('i29')));
+      expect(best.left, greaterThanOrEqualTo(0));
+      expect(best.right, lessThan(1280));
+      expectMentions();
+    });
+
+    testWidgets('A screen reader hears the source and the reminder', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await _pump(tester, _state(_ready([_dom])));
+      final node = tester.getSemantics(
+        find.byKey(ForgeKeys.categoryToggle(ArtCategory.mpc)),
+      );
+      expect('${node.label} ${node.value}', contains(_source));
+      expect('${node.label} ${node.value}', contains(_reminder));
+      handle.dispose();
+    });
+  });
+
+  group('AC-19 — the other states in English', () {
+    for (final (name, section, texts) in [
+      (
+        'empty',
+        _ready(const []),
+        [
+          'No image for this card',
+          'The community catalog has nothing for Lightning Bolt.',
+        ],
+      ),
+      (
+        'filtered',
+        _ready([_dom], filters: const MpcFilters(minimumDpi: 1400)),
+        ['No matching image', 'Clear filters'],
+      ),
+      (
+        'failed',
+        const MpcSection(open: true, load: MpcLoad.failed),
+        ['Catalog unavailable', 'Try again'],
+      ),
+      (
+        'refused',
+        const MpcSection(open: true, load: MpcLoad.refused),
+        ['Catalog unavailable'],
+      ),
+      (
+        'loading',
+        const MpcSection(open: true, load: MpcLoad.loading),
+        ['Searching the catalog…', 'searching…'],
+      ),
+      ('folded', const MpcSection(), ['community art, high resolution']),
+    ]) {
+      testWidgets(name, (tester) async {
+        await _pump(tester, _state(section), strings: const AppStringsEn());
+        for (final text in texts) {
+          expect(find.text(text), findsOneWidget, reason: text);
+        }
+      });
+    }
+
+    testWidgets('missing image, tooltip', (tester) async {
+      await _pump(
+        tester,
+        _state(_ready([_lune])),
+        strings: const AppStringsEn(),
+        thumbs: ThumbLog(fail: true),
+      );
+      await tester.pump();
+      expect(_inSection(find.text('Image not downloaded')), findsOneWidget);
+      expect(
+        find.byTooltip(
+          'Leaves out images tagged “Custom Art”. Many images have no tag.',
+        ),
+        findsOneWidget,
+      );
+    });
   });
 }
