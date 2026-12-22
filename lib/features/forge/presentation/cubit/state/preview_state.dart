@@ -246,6 +246,14 @@ class PreviewState extends Equatable {
     return null;
   }
 
+  /// Le premier groupe de [groupId] qui montre [art] ([CopyArt.shown]).
+  PreviewCard? groupShowing(String groupId, CopyArt art) {
+    for (final g in groupOf(groupId)) {
+      if (CopyArt.of(g).shown == art.shown) return g;
+    }
+    return null;
+  }
+
   /// Nombre d'exemplaires de la carte [groupId].
   int copyTotal(String groupId) =>
       groupOf(groupId).fold(0, (sum, g) => sum + g.qty);
@@ -266,7 +274,9 @@ class PreviewState extends Equatable {
     final ref = openCopyRef;
     final card = openCard;
     if (ref == null || card == null) return const [];
-    return CopySlots.others(slotsOf(card.groupId), ref.index);
+    return CopySlots.others([
+      for (final a in slotsOf(card.groupId)) a.shown,
+    ], ref.index);
   }
 
   /// Tuiles agrandissables, dans l'ordre de la grille : une vignette et pas
@@ -392,8 +402,13 @@ class PreviewState extends Equatable {
   /// (FT-138, H2) : comptés sur les cartes à l'écran, ils suivent le deck.
   ForgeWarnings get shownWarnings => warnings.copyWith(
     mpcUnavailable: {
-      for (final c in [...cards, for (final t in tokens) t.card])
-        if (c.keptMpc case (:final front, :final back)) ...{
+      for (final c in [
+        ...cards,
+        for (final t in tokens)
+          if (t.enabled) t.card,
+      ])
+        if (c.keptMpc case (:final front, :final back)
+            when c.design == null) ...{
           ?front?.id,
           ?back?.id,
         },

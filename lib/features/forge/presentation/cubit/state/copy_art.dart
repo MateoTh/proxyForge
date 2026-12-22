@@ -58,6 +58,17 @@ class CopyArt extends Equatable {
       ? this
       : CopyArt(print: print, lang: lang, design: design, missing: missing);
 
+  /// Le même art, sur un exemplaire qui garde [kept].
+  CopyArt withKept(({MpcArt? front, MpcArt? back})? kept) => CopyArt(
+    print: print,
+    lang: lang,
+    design: design,
+    missing: missing,
+    mpc: mpc,
+    mpcBack: mpcBack,
+    keptMpc: kept,
+  );
+
   /// L'art du groupe [card].
   factory CopyArt.of(PreviewCard card) {
     if (card.design case final d?) return CopyArt(design: d.id);

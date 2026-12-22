@@ -237,19 +237,6 @@ class MobilePreviewScreen extends StatelessWidget {
               onCancel: context.read<ForgeCubit>().cancelCrop,
             ),
           ),
-        // FT-138 : une image MPC en grand, par-dessus la feuille.
-        if (preview.zoom?.mode == ZoomMode.mpc)
-          if (preview.zoomMpc case final image?)
-            Positioned.fill(
-              child: MpcZoomScreen(
-                preview: preview,
-                image: image,
-                thumbnailImage: thumbnailImage,
-                onClose: context.read<ForgeCubit>().closeZoom,
-                onStep: context.read<ForgeCubit>().zoomStep,
-                onUse: context.read<ForgeCubit>().useZoomedPrinting,
-              ),
-            ),
         // FT-128 (MA8) : le bandeau monte et redescend.
         Positioned(
           left: 16,
@@ -270,6 +257,19 @@ class MobilePreviewScreen extends StatelessWidget {
             },
           ),
         ),
+        // FT-138 : une image MPC en grand, par-dessus tout.
+        if (preview.zoom?.mode == ZoomMode.mpc)
+          if (preview.zoomMpc case final image?)
+            Positioned.fill(
+              child: MpcZoomScreen(
+                preview: preview,
+                image: image,
+                thumbnailImage: thumbnailImage,
+                onClose: context.read<ForgeCubit>().closeZoom,
+                onStep: context.read<ForgeCubit>().zoomStep,
+                onUse: context.read<ForgeCubit>().useZoomedPrinting,
+              ),
+            ),
       ],
     );
   }

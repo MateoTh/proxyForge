@@ -117,32 +117,66 @@ class FilterDropdown extends StatefulWidget {
   State<FilterDropdown> createState() => _FilterDropdownState();
 }
 
-class _FilterDropdownState extends State<FilterDropdown> {
+class _FilterDropdownState extends State<FilterDropdown>
+    with WidgetsBindingObserver {
   final _link = LayerLink();
   final _group = Object();
 
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// Le clavier monte ou descend : la liste ouverte se replace.
+  @override
+  void didChangeMetrics() {
+    if (widget.open) setState(() {});
+  }
+
   /// FT-138 : la liste reste dans l'écran. Trop à droite (téléphone), elle
   /// recule ; sans place dessous, elle s'ouvre au-dessus si elle y tient
-  /// mieux ; plus haute que la place, elle rétrécit.
-  ({double dx, bool above, double maxHeight}) _place(BuildContext context) {
+  /// mieux ; plus haute que la place, elle rétrécit. Le clavier remonte la
+  /// feuille : bouton sorti par le haut, elle se cale sous la barre d'état.
+  ({Offset offset, bool above, double maxHeight}) _place(BuildContext context) {
     final box = this.context.findRenderObject()! as RenderBox;
     final origin = box.localToGlobal(Offset.zero);
     final screen = MediaQuery.sizeOf(context);
-    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
     const margin = 8.0;
-    final below =
-        screen.height - keyboard - origin.dy - box.size.height - 4 - margin;
-    final above = origin.dy - 4 - margin;
+    // Ceux de la fenêtre : un Scaffold retire les siens à son contenu.
+    final window = MediaQueryData.fromView(View.of(context));
+    final top = window.padding.top;
+    final bottom = screen.height - window.viewInsets.bottom - margin;
+    final under = origin.dy + box.size.height + 4;
+    final lift = math.max(0.0, top - under);
+    final below = bottom - under - lift;
+    final above = origin.dy - 4 - top;
     final up =
         below < FilterList.heightFor(widget.options.length) && above > below;
     final maxLeft = screen.width - margin - FilterList.width;
+    final dx = origin.dx > maxLeft
+        ? math.max(maxLeft, margin) - origin.dx
+        : math.max(0.0, margin - origin.dx);
     return (
-      dx: origin.dx > maxLeft
-          ? math.max(maxLeft, margin) - origin.dx
-          : math.max(0, margin - origin.dx),
+      offset: Offset(dx, up ? -4 : 4 + lift),
       above: up,
       maxHeight: math.max(0, up ? above : below),
     );
+  }
+
+  /// La place est lue avant la mise en page de l'image en cours : si le
+  /// bouton a bougé (clavier), une image de plus la corrige.
+  void _settle(BuildContext overlay, Object place) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !overlay.mounted || !widget.open) return;
+      if (_place(overlay) != place) setState(() {});
+    });
   }
 
   @override
@@ -159,6 +193,7 @@ class _FilterDropdownState extends State<FilterDropdown> {
           controller: widget.portal,
           overlayChildBuilder: (context) {
             final place = _place(context);
+            _settle(context, place);
             final corner = place.above
                 ? Alignment.bottomLeft
                 : Alignment.topLeft;
@@ -168,7 +203,7 @@ class _FilterDropdownState extends State<FilterDropdown> {
                   ? Alignment.topLeft
                   : Alignment.bottomLeft,
               followerAnchor: corner,
-              offset: Offset(place.dx, place.above ? -4 : 4),
+              offset: place.offset,
               child: Align(
                 alignment: corner,
                 child: TapRegion(

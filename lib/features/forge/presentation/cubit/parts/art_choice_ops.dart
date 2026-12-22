@@ -393,7 +393,8 @@ mixin _ArtChoiceOps on _ForgeCubitBase {
   }
 
   /// Tous les exemplaires de la carte de [card] sur l'art de [target] ;
-  /// faux si rien ne change.
+  /// faux si rien ne change. FT-138 : un art que le jeu n'a pas ici reste à
+  /// son exemplaire ; un design, lui, le remplace.
   bool _applyToAll(
     PreviewState p,
     PreviewCard card,
@@ -404,13 +405,26 @@ mixin _ArtChoiceOps on _ForgeCubitBase {
     final slots = p.slotsOf(groupId);
     if (slots.length < 2) return false;
     final art = CopyArt.of(target);
-    if (slots.every((a) => a == art)) return false;
+    final next = [
+      for (final a in slots)
+        target.design == null ? art.withKept(a.keptMpc) : art,
+    ];
+    if (listEquals(slots, next)) return false;
+    final groups = {
+      for (final line in CopySlots.lines(next))
+        line.art:
+            (p.groupForArt(groupId, line.art) ??
+                    (line.art == art
+                        ? target
+                        : target.withKept(line.art.keptMpc)))
+                .onOwnLine(line.qty),
+    };
     _writeGroups(
       p,
       card,
-      [target.onOwnLine(slots.length)],
-      open: target.key,
-      slots: CopySlots.assignAll(slots, art),
+      groups.values.toList(),
+      open: groups[next[p.openCopyRef!.index]]!.key,
+      slots: next,
       undo: PreviewUndo(
         kind: PreviewUndoKind.appliedToAll,
         name: card.name,
@@ -458,11 +472,20 @@ mixin _ArtChoiceOps on _ForgeCubitBase {
     final p = state.preview;
     final card = p?.openCard;
     if (p == null || card == null || p.openCopyRef == null) return;
-    if (CopyArt.of(card) == art) return;
+    // FT-138 : l'exemplaire prend ce qu'il voit, et garde son art à lui.
+    final own = art.design == null
+        ? art.withKept(CopyArt.of(card).keptMpc)
+        : art;
+    if (CopyArt.of(card) == own) return;
     // Un art déjà porté : son groupe existe, un exemplaire le rejoint.
-    final target = p.groupForArt(card.groupId, art);
-    if (target == null) return;
     final groups = p.groupOf(card.groupId);
+    final target =
+        p.groupForArt(card.groupId, own) ??
+        p
+            .groupShowing(card.groupId, art)
+            ?.withKept(own.keptMpc)
+            .apartFrom(groups);
+    if (target == null) return;
     final move = CardSplit.move(
       [for (final g in groups) SplitGroup(g.key, g.qty)],
       from: card.key,
@@ -471,7 +494,9 @@ mixin _ArtChoiceOps on _ForgeCubitBase {
     );
     _writeGroups(p, card, [
       for (final g in move.groups)
-        groups.firstWhere((c) => c.key == g.key).onOwnLine(g.qty),
+        (groups.where((c) => c.key == g.key).firstOrNull ?? target).onOwnLine(
+          g.qty,
+        ),
     ], open: target.key);
     unawaited(_loadOpenLanguages());
   }

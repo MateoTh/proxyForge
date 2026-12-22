@@ -762,7 +762,7 @@ class PrintingsPanel extends StatelessWidget {
           tilesKey: ForgeKeys.categoryTiles(cat),
           [
             for (final (i, a) in applied.indexed)
-              if (preview.groupForArt(card.groupId, a.art) case final g?)
+              if (preview.groupShowing(card.groupId, a.art) case final g?)
                 CopyArtTile(
                   key: ForgeKeys.appliedArt(i),
                   group: g,

@@ -49,105 +49,109 @@ class MpcZoomScreen extends StatelessWidget {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) onClose();
       },
-      child: Material(
-        key: MobileKeys.mpcZoom,
-        color: c.bg,
-        child: SafeArea(
-          minimum: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 12,
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 4,
-                children: [
-                  Text(
-                    mpcTwoFaces(preview)
-                        ? card.mpcNames[face == FaceSide.back ? 1 : 0]
-                        : card.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: ForgeText.ui(
-                      ForgeSize.title,
-                      color: c.fg1,
-                      weight: FontWeight.w700,
+      // L'Aperçu et la feuille, dessous, se taisent.
+      child: BlockSemantics(
+        child: Material(
+          key: MobileKeys.mpcZoom,
+          color: c.bg,
+          child: SafeArea(
+            minimum: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 12,
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 4,
+                  children: [
+                    Text(
+                      mpcTwoFaces(preview)
+                          ? card.mpcNames[face == FaceSide.back ? 1 : 0]
+                          : card.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: ForgeText.ui(
+                        ForgeSize.title,
+                        color: c.fg1,
+                        weight: FontWeight.w700,
+                      ),
                     ),
-                  ),
-                  Row(
-                    spacing: 8,
-                    children: [
-                      Flexible(
-                        child: Text(
-                          image.art.legend,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: ForgeText.mono(
-                            ForgeSize.caption,
-                            color: c.fg1,
+                    Row(
+                      spacing: 8,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            image.art.legend,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: ForgeText.mono(
+                              ForgeSize.caption,
+                              color: c.fg1,
+                            ),
                           ),
                         ),
-                      ),
-                      if (image.isCustomArt) ForgeChip(strings.mpcAlteredChip),
-                    ],
-                  ),
-                  Text(
-                    strings.mpcZoomResolution(image.dpi),
-                    style: ForgeText.ui(ForgeSize.body, color: c.fg3),
-                  ),
-                ],
-              ),
-              Expanded(
-                child: FittedBox(
-                  child: ZoomImage(
-                    key: ValueKey(image.id),
-                    image: image.art.largeUrl,
-                    thumbnail: image.art.thumbnailUrl,
-                    thumbnailImage: thumbnailImage,
-                    lowRes: null,
-                    onDecoded: (_, _) {},
-                  ),
+                        if (image.isCustomArt)
+                          ForgeChip(strings.mpcAlteredChip),
+                      ],
+                    ),
+                    Text(
+                      strings.mpcZoomResolution(image.dpi),
+                      style: ForgeText.ui(ForgeSize.body, color: c.fg3),
+                    ),
+                  ],
                 ),
-              ),
-              Row(
-                children: [
-                  _Step(
-                    key: ForgeKeys.zoomPrev,
-                    icon: ForgeIcons.chevLeft,
-                    label: strings.mpcZoomPrevLabel,
-                    onTap: index > 0 ? () => onStep(-1) : null,
-                  ),
-                  Expanded(
-                    child: Text(
-                      strings.mpcZoomCount(index + 1, stops.length),
-                      textAlign: TextAlign.center,
-                      style: ForgeText.ui(ForgeSize.body, color: c.fg2),
+                Expanded(
+                  child: FittedBox(
+                    child: ZoomImage(
+                      key: ValueKey(image.id),
+                      image: image.art.largeUrl,
+                      thumbnail: image.art.thumbnailUrl,
+                      thumbnailImage: thumbnailImage,
+                      lowRes: null,
+                      onDecoded: (_, _) {},
                     ),
                   ),
-                  _Step(
-                    key: ForgeKeys.zoomNext,
-                    icon: ForgeIcons.chevRight,
-                    label: strings.mpcZoomNextLabel,
-                    onTap: index < stops.length - 1 ? () => onStep(1) : null,
-                  ),
-                ],
-              ),
-              if (wearsMpc(card, face, image))
-                const SizedBox(
-                  height: 48,
-                  child: Center(child: SelectedLabel()),
-                )
-              else
-                MobilePrimaryButton(
-                  label: strings.mpcZoomUseLabel,
-                  onPressed: onUse,
                 ),
-              MobileSecondaryButton(
-                label: strings.mpcZoomReturnLabel,
-                height: 48,
-                onPressed: onClose,
-              ),
-            ],
+                Row(
+                  children: [
+                    _Step(
+                      key: ForgeKeys.zoomPrev,
+                      icon: ForgeIcons.chevLeft,
+                      label: strings.mpcZoomPrevLabel,
+                      onTap: index > 0 ? () => onStep(-1) : null,
+                    ),
+                    Expanded(
+                      child: Text(
+                        strings.mpcZoomCount(index + 1, stops.length),
+                        textAlign: TextAlign.center,
+                        style: ForgeText.ui(ForgeSize.body, color: c.fg2),
+                      ),
+                    ),
+                    _Step(
+                      key: ForgeKeys.zoomNext,
+                      icon: ForgeIcons.chevRight,
+                      label: strings.mpcZoomNextLabel,
+                      onTap: index < stops.length - 1 ? () => onStep(1) : null,
+                    ),
+                  ],
+                ),
+                if (wearsMpc(card, face, image))
+                  const SizedBox(
+                    height: 48,
+                    child: Center(child: SelectedLabel()),
+                  )
+                else
+                  MobilePrimaryButton(
+                    label: strings.mpcZoomUseLabel,
+                    onPressed: onUse,
+                  ),
+                MobileSecondaryButton(
+                  label: strings.mpcZoomReturnLabel,
+                  height: 48,
+                  onPressed: onClose,
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -174,6 +178,7 @@ class _Step extends StatelessWidget {
     return Semantics(
       button: true,
       enabled: onTap != null,
+      onTap: onTap,
       label: label,
       excludeSemantics: true,
       child: GestureDetector(

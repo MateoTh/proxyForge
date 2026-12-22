@@ -638,7 +638,7 @@ class PrintingsSheet extends StatelessWidget {
               runSpacing: 10,
               children: [
                 for (final (i, a) in applied.indexed)
-                  if (preview.groupForArt(card.groupId, a.art) case final g?)
+                  if (preview.groupShowing(card.groupId, a.art) case final g?)
                     CopyArtTile(
                       key: MobileKeys.sheetApplied(i),
                       group: g,

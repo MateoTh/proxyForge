@@ -38,7 +38,10 @@ class _ZoomButtonState extends State<ZoomButton> {
     final c = ForgeColors.of(context);
     final active = _hover || _pressed;
     return Semantics(
+      // Un nœud à part : la tuile autour a sa propre action.
+      container: true,
       button: true,
+      onTap: widget.onPressed,
       label: widget.semanticLabel ?? AppStrings.of(context).zoomSemanticLabel,
       excludeSemantics: true,
       child: MouseRegion(

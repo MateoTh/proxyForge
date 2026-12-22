@@ -81,9 +81,9 @@ class PreviewCard extends Equatable {
   final MpcArt? mpc;
   final MpcArt? mpcBack;
 
-  /// Arts écrits sur la ligne que le jeu n'a pas ici (FT-138 : site, version
-  /// de store). La carte montre et imprime son impression ; la decklist les
-  /// garde.
+  /// Arts écrits sur la ligne que rien ne montre (FT-138) : le jeu ne les a
+  /// pas ici (site, version de store), ou un design perso les couvre. La
+  /// decklist les garde.
   final ({MpcArt? front, MpcArt? back})? keptMpc;
 
   /// Les arts de la ligne, montrés ou non.
@@ -293,42 +293,68 @@ class PreviewCard extends Equatable {
     while (taken(free)) {
       free = CardKey('${free.value}$_apartMark');
     }
-    return free == key ? this : _withKey(free);
+    return free == key ? this : _withKey(free, keptMpc);
   }
 
   static const _apartMark = '~~';
   bool get _apart => key.value.endsWith(_apartMark);
 
-  PreviewCard _withKey(CardKey key) => PreviewCard(
-    key: key,
-    decklistKey: decklistKey,
-    originalKey: originalKey,
-    name: name,
-    set: set,
-    number: number,
-    qty: qty,
-    dfc: dfc,
-    thumbnailUrl: thumbnailUrl,
-    backThumbnailUrl: backThumbnailUrl,
-    identity: identity,
-    unknownFrame: unknownFrame,
-    lineKeys: _lineKeys,
-    design: design,
-    missingDesign: missingDesign,
-    mpc: mpc,
-    mpcBack: mpcBack,
-    keptMpc: keptMpc,
-    printThumbnailUrl: printThumbnailUrl,
-    printBackThumbnailUrl: printBackThumbnailUrl,
-    lang: lang,
-    explicitLang: explicitLang,
-    fallback: fallback,
-    lowRes: lowRes,
-    printedName: printedName,
-    large: large,
-    printLarge: _printLarge,
-    details: details,
-  );
+  /// FT-138 : la même image, sur un exemplaire qui garde [kept].
+  PreviewCard withKept(({MpcArt? front, MpcArt? back})? kept) {
+    if (kept == keptMpc) return this;
+    final base = lang == CardLanguage.en
+        ? printKey
+        : CardKey('${printKey.value}~${lang.code}');
+    return _withKey(switch (kept) {
+      (:final front, :final back) => mpcKey(base, front, back),
+      null => base,
+    }, kept);
+  }
+
+  /// FT-138 : le design parti, la ligne retrouve l'art qu'il couvrait,
+  /// montré là où le jeu a le catalogue ([showsMpc]).
+  PreviewCard uncovered({required bool showsMpc}) {
+    final kept = keptMpc;
+    final plain = withoutDesign();
+    final front = kept?.front;
+    final back = dfc ? kept?.back : null;
+    if (front == null && back == null) return plain;
+    return showsMpc
+        ? plain.withMpc(front: front, back: back)
+        : plain.withKept(kept);
+  }
+
+  PreviewCard _withKey(CardKey key, ({MpcArt? front, MpcArt? back})? keptMpc) =>
+      PreviewCard(
+        key: key,
+        decklistKey: decklistKey,
+        originalKey: originalKey,
+        name: name,
+        set: set,
+        number: number,
+        qty: qty,
+        dfc: dfc,
+        thumbnailUrl: thumbnailUrl,
+        backThumbnailUrl: backThumbnailUrl,
+        identity: identity,
+        unknownFrame: unknownFrame,
+        lineKeys: _lineKeys,
+        design: design,
+        missingDesign: missingDesign,
+        mpc: mpc,
+        mpcBack: mpcBack,
+        keptMpc: keptMpc,
+        printThumbnailUrl: printThumbnailUrl,
+        printBackThumbnailUrl: printBackThumbnailUrl,
+        lang: lang,
+        explicitLang: explicitLang,
+        fallback: fallback,
+        lowRes: lowRes,
+        printedName: printedName,
+        large: large,
+        printLarge: _printLarge,
+        details: details,
+      );
 
   /// Le même groupe sur sa propre ligne `qty Nom (SET) numéro` (FT-065) :
   /// après une réécriture par `rewriteCardLines`, la clé de ligne est
@@ -391,7 +417,7 @@ class PreviewCard extends Equatable {
     missingDesign: missingDesign ?? other.missingDesign,
     mpc: mpc,
     mpcBack: mpcBack,
-    keptMpc: keptMpc,
+    keptMpc: keptMpc ?? other.keptMpc,
     printThumbnailUrl: printThumbnailUrl,
     printBackThumbnailUrl: printBackThumbnailUrl,
     lang: lang,
@@ -422,6 +448,8 @@ class PreviewCard extends Equatable {
     },
     identity: identity,
     design: d,
+    // Renommé ou recadré, le même design couvre toujours l'art de sa ligne.
+    keptMpc: design?.id == d.id ? keptMpc : null,
     printThumbnailUrl: printThumbnailUrl,
     printBackThumbnailUrl: printBackThumbnailUrl,
     lang: lang,
@@ -524,8 +552,9 @@ class PreviewCard extends Equatable {
     CardDetails details = const CardDetails(),
   }) {
     final newKey = CardKey('$set-$number');
+    final kept = design == null ? keptMpc : null;
     return PreviewCard(
-      key: switch (keptMpc) {
+      key: switch (kept) {
         (:final front, :final back) => mpcKey(newKey, front, back),
         null => newKey,
       },
@@ -541,7 +570,7 @@ class PreviewCard extends Equatable {
       identity: identity,
       unknownFrame: unknownFrame ?? this.unknownFrame,
       missingDesign: missingDesign,
-      keptMpc: keptMpc,
+      keptMpc: kept,
       explicitLang: explicitLang,
       large: large,
       details: details,

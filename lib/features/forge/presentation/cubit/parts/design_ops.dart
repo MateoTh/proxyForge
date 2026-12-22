@@ -559,9 +559,10 @@ mixin _DesignOps on _ForgeCubitBase {
                   DesignLibrary.normalize(design.name),
         );
     final key = CardKey('perso-${design.id}');
+    final showsMpc = _game.mpc != null;
     final reverted = _groupCards([
       for (final c in q.cards)
-        c.design?.id == design.id ? c.withoutDesign() : c,
+        c.design?.id == design.id ? c.uncovered(showsMpc: showsMpc) : c,
     ]);
     // FT-113 : ses jetons reviennent à leur impression (fusionnés s'ils la
     // partagent avec un autre jeton).
@@ -569,11 +570,12 @@ mixin _DesignOps on _ForgeCubitBase {
         .where((t) => t.card.design?.id == design.id)
         .firstOrNull
         ?.card
-        .printKey;
+        .uncovered(showsMpc: showsMpc)
+        .key;
     final tokens = <CardKey, PreviewToken>{};
     for (final t in q.tokens) {
       final next = t.card.design?.id == design.id
-          ? t.copyWith(card: t.card.withoutDesign())
+          ? t.copyWith(card: t.card.uncovered(showsMpc: showsMpc))
           : t;
       tokens.update(
         next.key,

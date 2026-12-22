@@ -570,6 +570,9 @@ PreviewCard _previewCard(
       backThumbnailUrl: card.backThumbnailUrl,
       identity: card.identity,
       design: design,
+      keptMpc: entry.mpc == null && entry.mpcBack == null
+          ? null
+          : (front: entry.mpc, back: entry.mpcBack),
       printThumbnailUrl: print?.thumbnailUrl,
       printBackThumbnailUrl: print?.backThumbnailUrl,
       explicitLang: entry.lang,
