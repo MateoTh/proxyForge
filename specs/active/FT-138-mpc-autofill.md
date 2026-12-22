@@ -468,25 +468,25 @@ deuxième est annoncée comme pouvant disparaître : son 404 donne MP10.
 
 **Lot L2 — desktop**
 
-- [ ] AC-4 : MP1 à MP3 — section repliée à chaque ouverture, recherche à son
+- [x] AC-4 : MP1 à MP3 — section repliée à chaque ouverture, recherche à son
   ouverture seulement, source et rappel toujours visibles, + 40 px ouverte.
-- [ ] AC-5 : MP4 — filtres et tri de la section, indépendants de ceux des
+- [x] AC-5 : MP4 — filtres et tri de la section, indépendants de ceux des
   impressions ; menu « Créateur » de Q2.
-- [ ] AC-6 : MP5 — trente vignettes, « Afficher plus » en ajoute trente ; un
+- [x] AC-6 : MP5 — trente vignettes, « Afficher plus » en ajoute trente ; un
   changement de filtre ou de tri revient à trente.
-- [ ] AC-7 : MP8, MP9 — les deux vides.
-- [ ] AC-8 : MP10, MP11, H3 — panne, image en panne, refus ; le reste du panneau
+- [x] AC-7 : MP8, MP9 — les deux vides.
+- [x] AC-8 : MP10, MP11, H3 — panne, image en panne, refus ; le reste du panneau
   fonctionne.
-- [ ] AC-15 : cartes à deux faces selon Q6.
-- [ ] AC-16 : MP6, MP7, MP16 — appliquer à l'exemplaire, « Aux N », « Déjà
+- [x] AC-15 : cartes à deux faces selon Q6.
+- [x] AC-16 : MP6, MP7, MP16 — appliquer à l'exemplaire, « Aux N », « Déjà
   appliqués », annulation, légende « MPC · créateur ».
-- [ ] AC-17 : MP12 — jetons, y compris au dos d'une paire.
-- [ ] AC-18 : la vue grande carte d'un art MPC montre la vignette de 800 px coupée
+- [x] AC-17 : MP12 — jetons, y compris au dos d'une paire.
+- [x] AC-18 : la vue grande carte d'un art MPC montre la vignette de 800 px coupée
   et nomme sa source.
-- [ ] AC-24 : le tableau des transitions est respecté, « Annuler » compris.
-- [ ] AC-25 : « + » et « − » changent la ligne de l'art du dernier exemplaire (FT-134),
+- [x] AC-24 : le tableau des transitions est respecté, « Annuler » compris.
+- [x] AC-25 : « + » et « − » changent la ligne de l'art du dernier exemplaire (FT-134),
   pour un art MPC comme pour un design perso.
-- [ ] AC-19 : tous les textes existent en français et en anglais.
+- [x] AC-19 : tous les textes existent en français et en anglais.
 
 **Lot L3 — téléphone, site, ZIP**
 
@@ -836,11 +836,11 @@ images synthétiques. Aucune image de la communauté n'est versionnée.
 | AC-10 | — | AC-10 ×4 | `mpc_notation_test` | parseur, réécriture, export | L1 vert |
 | AC-11, AC-13 | H1 | AC-11, AC-13 | `forge_orchestrator_mpc_test` | orchestrateur | L1 vert |
 | AC-12, AC-14 | — | AC-12, AC-14 | `mpc_crop_test`, `mpc_image_store_test` | coupe, magasin | L1 vert |
-| AC-4 à AC-8 | MP1 à MP5, MP8 à MP11, H3 | AC-4 à AC-8 | `mpc_section_view_test`, `mpc_cubit_test` | section, `mpc_ops.dart` | |
-| AC-15 à AC-18, AC-24, AC-25 | MP6, MP7, MP12, MP16 | AC-15 à AC-18, AC-24, AC-25 | `mpc_cubit_test`, `mpc_section_view_test` | cubit, états, vue grande carte | |
-| AC-19 | contrat | — | gardes de `test/l10n/` | l10n | |
+| AC-4 à AC-8 | MP1 à MP5, MP8 à MP11, H3 | AC-4 à AC-8 | `mpc_section_view_test`, `forge_cubit_mpc_test` | `mpc_section.dart`, `mpc_ops.dart` | L2 vert, captures |
+| AC-15 à AC-18, AC-24, AC-25 | MP6, MP7, MP12, MP16 | AC-15 à AC-18, AC-24, AC-25 | `forge_cubit_mpc_test`, `mpc_section_view_test` | cubit, états, vue grande carte | L2 vert, captures |
+| AC-19 | contrat | — | `mpc_section_view_test` (anglais), gardes de `test/l10n/` | l10n | L2 vert |
 | AC-20 | MP13 à MP15 | AC-20 | `mpc_sheet_test` | feuille | |
-| AC-21, AC-22 | H2 | AC-21, AC-22 | `mpc_cubit_test`, `deck_archive_codec_test` | avertissements, ZIP | |
+| AC-21, AC-22 | H2 | AC-21, AC-22 | `forge_cubit_mpc_test`, `deck_archive_codec_test` | avertissements, ZIP | |
 | AC-23 | MP1 à MP16 | — | `tool/qa/ft138_captures_test.dart` | — | captures, essai de Matéo |
 
 ## Risques
@@ -888,6 +888,17 @@ images synthétiques. Aucune image de la communauté n'est versionnée.
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
 | 2026-12-22 | L1 : GO. `flutter analyze` : 0 erreur, 0 avertissement (250 infos, dont la dépréciation de `material.dart`) ; `flutter test` : 3 968 tests verts, dont 78 du lot. Aucun build, aucun appel réel au serveur | aucun | 0d79d0e |
+| 2026-12-22 | L2, relecture indépendante du code : NEEDS_WORK | quatre, reproduits par des tests puis corrigés : écran en retard sur la decklist après deux choix rapides hors anglais ; `[fr]` perdu en posant ou en retirant un art MPC ; `[fr]` perdu sur une ligne `[perso]` ; débordement de 6 px sous un art MPC avec langue | 6129521 |
+| 2026-12-22 | L2 : GO. `flutter analyze` : 0 erreur, 0 avertissement ; `flutter test` : 4 049 tests verts, plus un test de jetons ajouté ensuite (son fichier relancé, vert) ; 26 captures comparées à MP1 à MP12, MP16, H3, H4. Aucun appel réel au serveur ; l'essai de Matéo reste à faire (AC-23) | aucun | cd86ff4 |
+
+### Relevé à la QA de L2
+
+- Après un refus de Google, une vignette déjà en panne garde « Réessayer »
+  jusqu'au premier clic : le bouton disparaît alors, sans aucune requête.
+- Changer de filtre, de tri ou de face ramène au début de la section (non prévu
+  par la maquette) : la bande restait sinon au milieu de l'ancienne liste.
+- Choisir un autre recto garde le verso MPC déjà posé, même s'il vient du recto
+  précédent (lettre de Q6) ; à revoir avec Matéo après son essai.
 
 ## Hors scope
 
