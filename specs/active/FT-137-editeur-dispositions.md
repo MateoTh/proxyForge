@@ -734,6 +734,7 @@ Lot L1 (2026-12-22). Tests rouges 7e5d027 (deux corrigés sans affaiblir,
 | 2026-12-22 | **L2 : GO de Matéo** (« GO, lance L3 », après l'essai de l'app macOS construite à 89039f7) | — | 89039f7 |
 | 2026-12-22 | **L3 : en attente de Matéo** (ouverture des trois fichiers dans Silhouette Studio, vue Conception et onglet Envoyer) | AC-27 non prouvée ; découpe réelle hors AC | 94b7d43 |
 | 2026-12-22 | **L3 : validé par Matéo** (« je valide », après la reconstruction de l'app macOS à 6f07d28) | aucune capture de Silhouette Studio transmise : AC-27 reste non cochée jusqu'aux captures (vue Conception, onglet Envoyer) ; découpe réelle hors AC | 6f07d28 |
+| 2026-12-22 | **Fusionné dans main** (04cfd46) sur le mot de Matéo (« Oui, fusionne ») après remise à jour de la branche sur main (d50ef6f : FT-135, EN-009 ; suite 3 890 verts) ; non poussé, pas en ligne ; spec gardée dans `specs/active` (AC-27 sans captures, découpe réelle à faire) | AC-27 | 04cfd46 |
 
 Preuves L3 (2026-12-22, HEAD 94b7d43) :
 
