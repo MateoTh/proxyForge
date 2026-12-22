@@ -498,7 +498,7 @@ feuille de l'éditeur. Anglais = proposition de l'agent, à relire par Matéo.
   lignes de 48 px.
 - [x] **AC-21** Textes : tout en français et en anglais (`AppStrings`), sans
   débordement en anglais (supposition 17).
-- [ ] **AC-22** Captures de l'app à côté des écrans ED (même cadre), dans
+- [x] **AC-22** Captures de l'app à côté des écrans ED (même cadre), dans
   `refs/editeur-dispositions/captures-app/` ; GO de Matéo sur macOS et web.
 
 ### Lot L3 — export `.studio3`
@@ -685,7 +685,7 @@ Lot L1 (2026-12-22). Tests rouges 7e5d027 (deux corrigés sans affaiblir,
 | AC-19 | Planche (ED8) | — | `layouts/sheet_blanks_ft137_test.dart` | `sheet_view.dart`, `done_view.dart`, `web_sheet.dart` | vert + ED8 (sans images de cartes, voir E8) |
 | AC-20 | Téléphone (ED9) | Téléphone | `layout_list_test.dart`, `settings_layouts_ft137_test.dart` | `mobile_settings_screen.dart`, `mobile_forge_page.dart` | vert + ED9 |
 | AC-21 | Textes | — | `test/l10n/layout_strings_ft137_test.dart`, liste en anglais | `lib/l10n/layout_strings.dart`, `fr/`, `en/` | vert |
-| AC-22 | — | — | `tool/qa/ft137_l2_captures_test.dart` | — | `refs/editeur-dispositions/captures-app/` (sombre et clair) ; **GO de Matéo attendu** |
+| AC-22 | — | — | `tool/qa/ft137_l2_captures_test.dart` | — | `refs/editeur-dispositions/captures-app/` (sombre et clair) ; **GO de Matéo le 2026-12-22** (app macOS ; web non essayé) |
 
 ## Journal de pivot
 
@@ -722,6 +722,7 @@ Lot L1 (2026-12-22). Tests rouges 7e5d027 (deux corrigés sans affaiblir,
 | 2026-12-22 | **L1 : en attente du GO de Matéo** (PDF de démo) | aucun côté code ; L2 et L3 non commencés | fe83a45 (code), suite collée ci-dessous |
 | 2026-12-22 | **L1 : GO de Matéo** (« GO, lance L2 », après les PDF de démo) ; le texte P1 n'a pas été commenté | — | 7c5f637 |
 | 2026-12-22 | **L2 : en attente du GO de Matéo** (captures à côté des écrans ED, puis l'app en vrai sur macOS et web) | aucun côté code ; app pas lancée en vrai par l'agent ; L3 non commencé | cb37b1e |
+| 2026-12-22 | **L2 : GO de Matéo** (« GO, lance L3 », après l'essai de l'app macOS construite à 89039f7) | — | 89039f7 |
 
 Preuves L2 (2026-12-22, HEAD cb37b1e) :
 
