@@ -34,6 +34,7 @@ import 'package:proxyforge/features/token_print/presentation/cubit/token_print_s
 import 'package:proxyforge/features/token_print/presentation/mobile/token_print_page.dart';
 import 'package:proxyforge/features/update/domain/app_version.dart';
 import 'package:proxyforge/features/update/presentation/update_cubit.dart';
+import 'package:proxyforge/features/update/presentation/update_state.dart';
 import 'package:proxyforge/features/update/update_root.dart';
 
 import '../support/forge_fakes.dart';
@@ -43,7 +44,7 @@ import 'screen_harness.dart';
 class _MockTokens extends MockCubit<TokenPrintState>
     implements TokenPrintCubit {}
 
-class _MockUpdate extends MockCubit<AppVersion?> implements UpdateCubit {}
+class _MockUpdate extends MockCubit<UpdateState> implements UpdateCubit {}
 
 // --- Réglages ---------------------------------------------------------------
 
@@ -167,8 +168,8 @@ Widget updatePage() {
   final update = _MockUpdate();
   whenListen(
     update,
-    const Stream<AppVersion?>.empty(),
-    initialState: const AppVersion(0, 2, 0),
+    const Stream<UpdateState>.empty(),
+    initialState: const UpdateAvailable(AppVersion(0, 2, 0)),
   );
   when(update.start).thenAnswer((_) async {});
   return updateHome(

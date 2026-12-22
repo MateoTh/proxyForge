@@ -102,7 +102,7 @@ void main() {
           enabled: true,
           create: () => UpdateCubit(
             checker: UpdateChecker(source: source, currentVersion: '0.1.2'),
-            store: FakeDismissedVersionStore(),
+            store: FakeUpdateStore(),
             opener: FakeUrlOpener(),
             downloadUrl: updateDownloadUrl,
           ),
@@ -131,7 +131,7 @@ void main() {
               source: FakeReleaseSource(['v0.1.3']),
               currentVersion: '0.1.2',
             ),
-            store: FakeDismissedVersionStore(),
+            store: FakeUpdateStore(),
             opener: FakeUrlOpener(),
             downloadUrl: updateDownloadUrl,
           ),

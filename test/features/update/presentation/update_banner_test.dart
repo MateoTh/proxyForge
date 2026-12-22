@@ -13,9 +13,12 @@ import 'package:proxyforge/features/update/domain/app_version.dart';
 import 'package:proxyforge/features/update/presentation/update_banner.dart';
 import 'package:proxyforge/features/update/presentation/update_cubit.dart';
 import 'package:proxyforge/features/update/presentation/update_keys.dart';
+import 'package:proxyforge/features/update/presentation/update_state.dart';
 
 /// FT-115 AC-5, AC-6, AC-7 : bandeau au-dessus de la page.
-class _MockUpdateCubit extends MockCubit<AppVersion?> implements UpdateCubit {}
+/// FT-135 : en attendant la maquette, seul « disponible » fait le bandeau,
+/// au rendu FT-115.
+class _MockUpdateCubit extends MockCubit<UpdateState> implements UpdateCubit {}
 
 void main() {
   late _MockUpdateCubit cubit;
@@ -27,8 +30,13 @@ void main() {
     when(() => cubit.dismiss()).thenAnswer((_) async {});
   });
 
-  Future<void> pump(WidgetTester tester, AppVersion? version) async {
-    when(() => cubit.state).thenReturn(version);
+  Future<void> pump(WidgetTester tester, AppVersion? version) => pumpState(
+    tester,
+    version == null ? const UpdateIdle() : UpdateAvailable(version),
+  );
+
+  Future<void> pumpState(WidgetTester tester, UpdateState state) async {
+    when(() => cubit.state).thenReturn(state);
     tester.view.physicalSize = const Size(1280, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -121,7 +129,8 @@ void main() {
   });
 
   testWidgets('fenêtre étroite : rien ne déborde', (tester) async {
-    when(() => cubit.state).thenReturn(const AppVersion(10, 20, 30));
+    when(() => cubit.state)
+        .thenReturn(const UpdateAvailable(AppVersion(10, 20, 30)));
     tester.view.physicalSize = const Size(400, 600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -137,4 +146,33 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.byKey(UpdateKeys.dismiss), findsOneWidget);
   });
+
+  testWidgets('FT-135 - installée : même rendu FT-115 en attendant la '
+      'maquette', (tester) async {
+    await pumpState(
+      tester,
+      const UpdateAvailable(AppVersion(0, 1, 3), automatic: true),
+    );
+    expect(find.text('proxyforge 0.1.3 est disponible'), findsOneWidget);
+    await tester.tap(find.text('Télécharger'));
+    verify(() => cubit.download()).called(1);
+  });
+
+  for (final state in const <UpdateState>[
+    UpdateDownloading(AppVersion(0, 1, 3), 42),
+    UpdateReady(AppVersion(0, 1, 3)),
+    UpdateFailed(AppVersion(0, 1, 3)),
+    UpdateFailed(AppVersion(0, 1, 3), atLaunch: true),
+    UpdateDone(AppVersion(0, 1, 3)),
+  ]) {
+    testWidgets('FT-135 - $state : pas encore de bandeau (maquette '
+        'attendue)', (tester) async {
+      await pumpState(tester, state);
+      expect(find.byKey(UpdateKeys.banner), findsNothing);
+      expect(
+        tester.getRect(find.byKey(page)),
+        const Rect.fromLTWH(0, 0, 1280, 800),
+      );
+    });
+  }
 }
