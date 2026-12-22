@@ -42,6 +42,13 @@ abstract final class MobileKeys {
   // FT-126 — feuille du choix des arts, exemplaire par exemplaire
   static const sheetCopyLabel = Key('mobile.sheet.copyLabel');
   static const sheetCopies = Key('mobile.sheet.copies');
+
+  // FT-134 : la ligne « Exemplaires » de la feuille (QB6, QB7).
+  static const sheetCopiesStepperRow = Key('mobile.sheet.copiesStepperRow');
+  static const sheetCopiesStepper = Key('mobile.sheet.copiesStepper');
+  static const sheetCopiesMinus = Key('mobile.sheet.copiesMinus');
+  static const sheetCopiesPlus = Key('mobile.sheet.copiesPlus');
+  static const sheetRemoveFromDeck = Key('mobile.sheet.removeFromDeck');
   static Key sheetCopy(int index) => Key('mobile.sheet.copy.$index');
   static const sheetBody = Key('mobile.sheet.body');
   static const sheetThisCopy = Key('mobile.sheet.thisCopy');

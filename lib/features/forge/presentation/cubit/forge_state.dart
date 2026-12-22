@@ -1018,6 +1018,7 @@ class PreviewState extends Equatable {
     this.openCopy,
     this.flippedCopies = const {},
     this.filters = ArtFilters.none,
+    this.fill,
   });
 
   final RunSummary summary;
@@ -1137,6 +1138,19 @@ class PreviewState extends Equatable {
   /// FT-124 : filtres de « Impressions » ; gardés pour les exemplaires de la
   /// carte ouverte, remis à zéro pour une autre carte.
   final ArtFilters filters;
+
+  /// FT-134 : remplissage des planches selon le plan réel (FT-017), même
+  /// quand la dernière est pleine (`free == 0`) : le pied de l'Aperçu
+  /// (« 22 cartes · 3 planches · 5 emplacements libres »). `null` avant le
+  /// premier calcul.
+  final SheetFill? fill;
+
+  /// FT-134 (Q3) : « Retirer du deck » est possible sauf pour la seule
+  /// carte du deck (jetons non comptés) ; jamais pour un jeton.
+  bool canRemoveCard(String groupId) =>
+      groupOf(groupId).isNotEmpty &&
+      !groupOf(groupId).any((g) => tokenFor(g.key) != null) &&
+      cards.any((c) => c.groupId != groupId);
 
   /// FT-124 : les impressions affichées (filtrées) de la carte ouverte.
   List<ArtworkVariant>? get shownPrintings {
@@ -1514,6 +1528,7 @@ class PreviewState extends Equatable {
     Object? openCopy = _unset,
     Set<CopyRef>? flippedCopies,
     ArtFilters? filters,
+    Object? fill = _unset,
   }) {
     return PreviewState(
       summary: summary ?? this.summary,
@@ -1557,6 +1572,7 @@ class PreviewState extends Equatable {
           : openCopy as CopyRef?,
       flippedCopies: flippedCopies ?? this.flippedCopies,
       filters: filters ?? this.filters,
+      fill: fill == _unset ? this.fill : fill as SheetFill?,
     );
   }
 
@@ -1597,6 +1613,7 @@ class PreviewState extends Equatable {
     openCopy,
     flippedCopies,
     filters,
+    fill,
   ];
 }
 
@@ -1625,6 +1642,10 @@ enum PreviewUndoKind {
 
   /// FT-122 : « Appliquer aux N exemplaires » ou « Aux N ».
   appliedToAll,
+
+  /// FT-134 : « Retirer du deck » (« Nadier’s Nightblade retirée du
+  /// deck »).
+  removed,
 }
 
 /// Fusion ou regroupement annulable (FT-065) : de quoi écrire le message

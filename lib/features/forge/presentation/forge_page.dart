@@ -550,6 +550,10 @@ class _ForgePageState extends State<ForgePage> {
                                                     onZoomPrinting:
                                                         cubit.openZoomPrinting,
                                                     onStepCopy: cubit.stepCopy,
+                                                    onStepCardCopies:
+                                                        cubit.stepCardCopies,
+                                                    onRemoveCard:
+                                                        cubit.removeCard,
                                                     onApplyAll:
                                                         cubit.applyToAllCopies,
                                                     onApplyVariantToAll:
@@ -873,15 +877,18 @@ class _ForgePageState extends State<ForgePage> {
     final print = state.settings.print;
     final colorOn =
         print.colorPreset != ColorPreset.neutral && preview.printColors;
+    // FT-134 (Q1) : « 22 cartes · 3 planches · 5 emplacements libres » à la
+    // place de « n cartes modifiées ».
+    final fill = preview.fill;
+    final count = fill == null
+        ? ''
+        : AppStrings.of(context).previewFooterCount(fill);
     return colorOn
         ? Row(
             spacing: 16,
             children: [
               for (final (text, mono) in [
-                (
-                  AppStrings.of(context).modifiedLabel(preview.modifiedCount),
-                  false,
-                ),
+                (count, false),
                 (AppStrings.of(context).previewPrintColorsFooter, false),
                 (AppStrings.of(context).previewPrintColorsDetail(print), true),
               ])
@@ -901,14 +908,12 @@ class _ForgePageState extends State<ForgePage> {
             children: [
               Flexible(
                 child: Text(
-                  // FT-099 (M5) : « 2 cartes modifiées · 1 image manquante »
-                  // sur desktop ; la barre au-dessus du pied dit le reste.
+                  // FT-099 (M5) : le compte (FT-134), puis « 1 image
+                  // manquante » sur desktop ; la barre au-dessus dit le reste.
                   widget.isWeb
-                      ? AppStrings.of(context)
-                            .modifiedLabel(preview.modifiedCount)
+                      ? count
                       : [
-                          AppStrings.of(context)
-                              .modifiedLabel(preview.modifiedCount),
+                          count,
                           if (preview.missingDesignCount > 0)
                             AppStrings.of(
                               context,

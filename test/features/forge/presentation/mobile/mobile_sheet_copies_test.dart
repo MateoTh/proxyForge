@@ -201,7 +201,9 @@ void main() {
     testWidgets('Language, this copy + import, applied, printings in 3', (
       tester,
     ) async {
-      await _pump(tester, _state(_open()));
+      // FT-134 : la ligne « Exemplaires » (61) prend de la hauteur ; un
+      // écran plus haut garde la partie qui défile entière à l'écran.
+      await _pump(tester, _state(_open()), size: const Size(390, 960));
       final language = _inBody(find.byKey(MobileKeys.sheetLanguage));
       final thisCopy = _inBody(find.byKey(MobileKeys.sheetThisCopy));
       final import = _inBody(find.byKey(MobileKeys.importDesign));
@@ -231,9 +233,12 @@ void main() {
     });
 
     testWidgets('A collapsed category keeps only its title', (tester) async {
+      // FT-134 : la ligne « Exemplaires » (61) prend de la hauteur ; un
+      // écran plus haut garde la partie qui défile entière à l'écran.
       final cubit = await _pump(
         tester,
         _state(_open(), collapsed: {ArtCategory.printings}),
+        size: const Size(390, 960),
       );
       expect(
         find.byKey(MobileKeys.sheetCategory(ArtCategory.printings)),
@@ -348,7 +353,13 @@ void main() {
 
   group('FT-126 AC-8 — états', () {
     testWidgets('Loading, unavailable with retry, no result', (tester) async {
-      await _pump(tester, _state(_open(printings: PrintingsLoad.loading)));
+      // FT-134 : la ligne « Exemplaires » (61) prend de la hauteur ; un
+      // écran plus haut garde la partie qui défile entière à l'écran.
+      await _pump(
+        tester,
+        _state(_open(printings: PrintingsLoad.loading)),
+        size: const Size(390, 960),
+      );
       expect(_inBody(find.text(printingsLoadingMeta)), findsOneWidget);
 
       final cubit = await _pump(
