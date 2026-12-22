@@ -456,7 +456,7 @@ feuille de l'éditeur. Anglais = proposition de l'agent, à relire par Matéo.
   comptent les emplacements utilisables (Q6).
 - [x] **AC-10** Non-régression : plans des trois fixes identiques à ceux
   d'avant FT-137 (4 papiers × 4 fonds perdus × recto / recto-verso).
-- [ ] **AC-11** Démo L1 : un outil de QA (`tool/qa/ft137_…`) écrit les PDF de
+- [x] **AC-11** Démo L1 : un outil de QA (`tool/qa/ft137_…`) écrit les PDF de
   Q1 à partir d'un `settings.json` ; Matéo les regarde (GO du lot).
 
 ### Lot L2 — liste et éditeur
@@ -671,7 +671,7 @@ Lot L1 (2026-12-22). Tests rouges 7e5d027 (deux corrigés sans affaiblir,
 | AC-8 | — | Perso sous un autre papier | `print_planner_custom_test.dart` (AC-8), `forge_cubit_layouts_test.dart` | `print_settings.dart`, `settings_ops.dart` | vert |
 | AC-9 | — | — | `print_planner_custom_test.dart` (AC-9) | `PageGrid.perPage` | vert |
 | AC-10 | — | — | `print_planner_custom_test.dart` (AC-10, 48 cas) + suite existante inchangée | — | vert |
-| AC-11 | — | — | `tool/qa/ft137_l1_pdf_test.dart` (lit `tool/qa/ft137/settings.json`) | — | PDF dans `refs/editeur-dispositions/pdf/` (non versionnés), pages en JPEG à côté ; **GO de Matéo attendu** |
+| AC-11 | — | — | `tool/qa/ft137_l1_pdf_test.dart` (lit `tool/qa/ft137/settings.json`) | — | PDF dans `refs/editeur-dispositions/pdf/` (non versionnés), pages en JPEG à côté ; **GO de Matéo le 2026-12-22** |
 
 ## Journal de pivot
 
@@ -703,6 +703,7 @@ Lot L1 (2026-12-22). Tests rouges 7e5d027 (deux corrigés sans affaiblir,
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
 | 2026-12-22 | **L1 : en attente du GO de Matéo** (PDF de démo) | aucun côté code ; L2 et L3 non commencés | fe83a45 (code), suite collée ci-dessous |
+| 2026-12-22 | **L1 : GO de Matéo** (« GO, lance L2 », après les PDF de démo) ; texte P1 accepté avec | — | 7c5f637 |
 
 Preuves L1 (2026-12-22, HEAD fe83a45) :
 
