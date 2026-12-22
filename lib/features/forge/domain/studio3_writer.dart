@@ -131,18 +131,46 @@ class Studio3Writer {
       throw const Studio3FormatException('layer counter not found');
     }
     var serial = shapes.map((s) => s.serial).reduce(math.max);
+    // Chaque carte reprend la fiche libre la plus proche : les fiches gardées
+    // bougent peu et restent dans l'ordre du gabarit (essais 1 et 2) ; les
+    // cartes en trop prennent une copie de la fiche en haut à gauche, à la
+    // fin (essai 3).
+    final assigned = <int, RectMm>{};
+    final extra = <RectMm>[];
+    for (final card in cards) {
+      int? best;
+      var distance = double.infinity;
+      for (final (k, shape) in shapes.indexed) {
+        if (assigned.containsKey(k)) continue;
+        final d = (shape.left - card.x).abs() + (shape.top - card.y).abs();
+        if (d < distance) {
+          distance = d;
+          best = k;
+        }
+      }
+      if (best == null) {
+        extra.add(card);
+      } else {
+        assigned[best] = card;
+      }
+    }
     final body = BytesBuilder(copy: false);
-    for (final (i, card) in cards.indexed) {
-      final from = i < records.length ? i : model;
+    Uint8List moved(int from, RectMm card) {
       final record = Uint8List.fromList(
         s0.sublist(records[from], records[from] + _record),
       );
       final shape = shapes[from];
       _move(record, shape, card.x - shape.left, card.y - shape.top);
-      if (i >= records.length) {
-        serial += _serialStep;
-        _renew(record, shape, serial);
-      }
+      return record;
+    }
+
+    for (var k = 0; k < records.length; k++) {
+      if (assigned[k] case final card?) body.add(moved(k, card));
+    }
+    for (final card in extra) {
+      final record = moved(model, card);
+      serial += _serialStep;
+      _renew(record, shapes[model], serial);
       body.add(record);
     }
     final delta = (cards.length - records.length) * _record;

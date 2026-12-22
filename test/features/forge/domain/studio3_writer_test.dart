@@ -103,14 +103,19 @@ void main() {
       expect(f.section4Head, f.sectionSizes[5]);
     });
 
-    test('matrice et centre suivent le contour (comme les essais 1 et 3)', () {
-      // La forme n garde la fiche n du gabarit : sa matrice se déplace
-      // d'autant que son contour (les 8 fiches du gabarit ont la même).
-      final template = Studio3File.parse(_template).shapes;
-      for (final (i, s) in f.shapes.indexed) {
-        final t = template[i];
+    test('matrice et centre suivent le contour (comme les essais 1 et 3) ; '
+        'chaque carte reprend la fiche la plus proche', () {
+      // Les 8 fiches du gabarit ont la même matrice : une fiche gardée la
+      // déplace d'autant que son contour, ici de moins de 0,1 mm.
+      final template = {
+        for (final t in Studio3File.parse(_template).shapes) t.id: t,
+      };
+      for (final s in f.shapes) {
+        final t = template[s.id]!;
         expect(s.tx - t.tx, closeTo(s.left - t.left, 0.001));
         expect(s.ty - t.ty, closeTo(s.top - t.top, 0.001));
+        expect((s.left - t.left).abs(), lessThan(0.1));
+        expect((s.top - t.top).abs(), lessThan(0.1));
         expect(s.cx, closeTo((s.left + s.right) / 2, 0.01));
         expect(s.cy, closeTo((s.top + s.bottom) / 2, 0.01));
       }
