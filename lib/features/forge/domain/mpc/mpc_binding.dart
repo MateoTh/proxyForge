@@ -134,3 +134,22 @@ ResolvedCard mpcCard(
   lowRes: card.lowRes,
   details: card.details,
 );
+
+/// Les arts écrits par [entries] que rien n'affiche ni n'imprime là où le jeu
+/// n'a pas le catalogue (site, version de store) : chacun compte une fois. Un
+/// design perso trouvé, une carte introuvable et un verso MPC sur une carte
+/// sans verso n'en privent personne.
+Set<String> unavailableMpc(
+  Iterable<DeckEntry> entries,
+  Map<CardKey, ResolvedCard> resolved,
+) => {
+  for (final e in entries) ...{
+    if (e.designId == null)
+      if (resolved[e.key] case final card?) ...{
+        ?e.mpc?.id,
+        if (card.faces.any((f) => f.side == FaceSide.back)) ?e.mpcBack?.id,
+      },
+    if (e.back case final ref? when ref.designId == null)
+      if (resolved.containsKey(ref.key)) ?ref.mpc?.id,
+  },
+};

@@ -180,10 +180,17 @@ mixin _RunFlow on _ForgeCubitBase {
             run: state.run.copyWith(fraction: batchIndex / batchCount),
           ),
         );
-      case ResolveCompleted(:final notFound, :final found):
+      case ResolveCompleted(
+        :final notFound,
+        :final found,
+        :final mpcUnavailable,
+      ):
         emit(
           state.copyWith(
-            warnings: state.warnings.copyWith(notFound: notFound),
+            warnings: state.warnings.copyWith(
+              notFound: notFound,
+              mpcUnavailable: mpcUnavailable,
+            ),
             steps: _step(ForgeStep.resolve, StepStatus.done),
             run: state.run.copyWith(found: found, fraction: null),
           ),

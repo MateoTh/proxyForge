@@ -74,7 +74,7 @@ mixin _PreviewOps on _ForgeCubitBase {
       result,
       creators,
       library: library,
-      mpc: _game.mpc != null,
+      showsMpc: _game.mpc != null,
     );
     _lastResolve = result;
     final preferred = state.settings.preferredLanguage;
@@ -206,11 +206,12 @@ mixin _PreviewOps on _ForgeCubitBase {
     final designs = bindDesigns(bound, resolved, library);
     bound = designs.entries;
     resolved = designs.resolved;
+    // FT-138 : après la langue et les designs, comme à la forge. Sans
+    // catalogue, la ligne garde ses arts et montre son impression.
+    final mpc = bindMpc(bound, resolved);
+    bound = mpc.entries;
+    resolved = mpc.resolved;
     if (_game.mpc != null) {
-      // FT-138 : après la langue et les designs, comme à la forge.
-      final mpc = bindMpc(bound, resolved);
-      bound = mpc.entries;
-      resolved = mpc.resolved;
       fallbacks = visibleFallbacks(fallbacks, mpc, preferred: preferred);
     }
     final fallen = {for (final f in fallbacks) f.printKey};
@@ -222,6 +223,7 @@ mixin _PreviewOps on _ForgeCubitBase {
         library: library,
         fallen: fallen,
         preferred: preferred,
+        showsMpc: _game.mpc != null,
       ),
     );
     return (cards: _sharpCards(cards), fallbacks: fallbacks);
@@ -473,6 +475,7 @@ List<PreviewCard> _previewCards(
   DesignLibrary library = const DesignLibrary([]),
   Set<CardKey> fallen = const {},
   CardLanguage preferred = CardLanguage.en,
+  bool showsMpc = true,
 }) {
   final quantities = <CardKey, int>{};
   final firstEntry = <CardKey, DeckEntry>{};
@@ -496,6 +499,7 @@ List<PreviewCard> _previewCards(
             library: library,
             fallen: fallen,
             preferred: preferred,
+            showsMpc: showsMpc,
           ),
   ];
 }
@@ -522,6 +526,8 @@ Map<CardKey, int> _composition(List<PreviewCard> cards, String id) => {
     if (c.groupId == id) c.key: c.qty,
 };
 
+/// [showsMpc] faux : le jeu n'a pas le catalogue MPC (FT-138) ; une ligne qui
+/// en porte un art montre son impression, et le garde.
 PreviewCard _previewCard(
   DeckEntry entry,
   ResolvedCard card,
@@ -530,7 +536,10 @@ PreviewCard _previewCard(
   DesignLibrary library = const DesignLibrary([]),
   Set<CardKey> fallen = const {},
   CardLanguage preferred = CardLanguage.en,
+  bool showsMpc = true,
 }) {
+  final hidesMpc = entry.mpcBound && !showsMpc;
+  if (hidesMpc) card = print!;
   // FT-079 : langue imprimée, choisie, ou repli anglais.
   final lang = CardLanguage.fromCode(card.lang) ?? CardLanguage.en;
   final wanted = effectiveLanguage(entry, preferred);
@@ -581,9 +590,11 @@ PreviewCard _previewCard(
   }
   // FT-138 : une ligne liée à un art MPC est son propre groupe ; ses faces
   // restées à l'impression en gardent les images.
-  final mpc = entry.mpcBound ? entry.mpc : null;
-  final mpcBack = entry.mpcBound ? entry.mpcBack : null;
-  final key = entry.mpcBound ? mpcKey(printingKey, mpc, mpcBack) : printingKey;
+  final mpc = entry.mpcBound && showsMpc ? entry.mpc : null;
+  final mpcBack = entry.mpcBound && showsMpc ? entry.mpcBack : null;
+  final key = entry.mpcBound
+      ? mpcKey(printingKey, entry.mpc, entry.mpcBack)
+      : printingKey;
   return PreviewCard(
     key: key,
     decklistKey: entry.printKey,
@@ -600,6 +611,7 @@ PreviewCard _previewCard(
     missingDesign: entry.design,
     mpc: mpc,
     mpcBack: mpcBack,
+    keptMpc: hidesMpc ? (front: entry.mpc, back: entry.mpcBack) : null,
     printThumbnailUrl: entry.mpcBound ? print?.thumbnailUrl : null,
     printBackThumbnailUrl: entry.mpcBound ? print?.backThumbnailUrl : null,
     lang: lang,

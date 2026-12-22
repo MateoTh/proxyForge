@@ -35,6 +35,7 @@ class PreviewCard extends Equatable {
     this.missingDesign,
     this.mpc,
     this.mpcBack,
+    this.keptMpc,
     Uri? printThumbnailUrl,
     Uri? printBackThumbnailUrl,
     this.lang = CardLanguage.en,
@@ -79,6 +80,15 @@ class PreviewCard extends Equatable {
   /// l'impression de la ligne.
   final MpcArt? mpc;
   final MpcArt? mpcBack;
+
+  /// Arts écrits sur la ligne que le jeu n'a pas ici (FT-138 : site, version
+  /// de store). La carte montre et imprime son impression ; la decklist les
+  /// garde.
+  final ({MpcArt? front, MpcArt? back})? keptMpc;
+
+  /// Les arts de la ligne, montrés ou non.
+  MpcArt? get writtenMpc => mpc ?? keptMpc?.front;
+  MpcArt? get writtenMpcBack => mpcBack ?? keptMpc?.back;
 
   bool get hasMpc => mpc != null || mpcBack != null;
 
@@ -176,6 +186,7 @@ class PreviewCard extends Equatable {
     missingDesign: missingDesign,
     mpc: mpc,
     mpcBack: mpcBack,
+    keptMpc: keptMpc,
     printThumbnailUrl: printThumbnailUrl,
     printBackThumbnailUrl: printBackThumbnailUrl,
     lang: lang,
@@ -225,6 +236,7 @@ class PreviewCard extends Equatable {
     missingDesign: missingDesign,
     mpc: mpc,
     mpcBack: mpcBack,
+    keptMpc: keptMpc,
     printThumbnailUrl: printThumbnailUrl,
     printBackThumbnailUrl: printBackThumbnailUrl,
     lang: lang,
@@ -257,6 +269,7 @@ class PreviewCard extends Equatable {
     missingDesign: missingDesign,
     mpc: mpc,
     mpcBack: mpcBack,
+    keptMpc: keptMpc,
     printThumbnailUrl: printThumbnailUrl,
     printBackThumbnailUrl: printBackThumbnailUrl,
     lang: lang,
@@ -304,6 +317,7 @@ class PreviewCard extends Equatable {
     missingDesign: missingDesign,
     mpc: mpc,
     mpcBack: mpcBack,
+    keptMpc: keptMpc,
     printThumbnailUrl: printThumbnailUrl,
     printBackThumbnailUrl: printBackThumbnailUrl,
     lang: lang,
@@ -324,7 +338,11 @@ class PreviewCard extends Equatable {
     key: key,
     decklistKey:
         key == printKey ||
-            (design == null && !hasMpc && lang == CardLanguage.en && !_apart)
+            (design == null &&
+                !hasMpc &&
+                keptMpc == null &&
+                lang == CardLanguage.en &&
+                !_apart)
         ? key
         : printKey,
     originalKey: originalKey,
@@ -341,6 +359,7 @@ class PreviewCard extends Equatable {
     missingDesign: dropMissing ? null : missingDesign,
     mpc: mpc,
     mpcBack: mpcBack,
+    keptMpc: keptMpc,
     printThumbnailUrl: printThumbnailUrl,
     printBackThumbnailUrl: printBackThumbnailUrl,
     lang: lang,
@@ -372,6 +391,7 @@ class PreviewCard extends Equatable {
     missingDesign: missingDesign ?? other.missingDesign,
     mpc: mpc,
     mpcBack: mpcBack,
+    keptMpc: keptMpc,
     printThumbnailUrl: printThumbnailUrl,
     printBackThumbnailUrl: printBackThumbnailUrl,
     lang: lang,
@@ -505,7 +525,10 @@ class PreviewCard extends Equatable {
   }) {
     final newKey = CardKey('$set-$number');
     return PreviewCard(
-      key: newKey,
+      key: switch (keptMpc) {
+        (:final front, :final back) => mpcKey(newKey, front, back),
+        null => newKey,
+      },
       decklistKey: newKey,
       originalKey: originalKey,
       name: name,
@@ -518,6 +541,7 @@ class PreviewCard extends Equatable {
       identity: identity,
       unknownFrame: unknownFrame ?? this.unknownFrame,
       missingDesign: missingDesign,
+      keptMpc: keptMpc,
       explicitLang: explicitLang,
       large: large,
       details: details,
@@ -543,6 +567,7 @@ class PreviewCard extends Equatable {
     missingDesign,
     mpc,
     mpcBack,
+    keptMpc,
     printThumbnailUrl,
     printBackThumbnailUrl,
     lang,

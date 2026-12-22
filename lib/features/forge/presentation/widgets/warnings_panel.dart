@@ -65,6 +65,15 @@ class _WarningsPanelState extends State<WarningsPanel> {
             ],
           ),
         ),
+      if (w.mpcUnavailable > 0)
+        _Section(
+          title: AppStrings.of(context).mpcTitle,
+          gap: 4,
+          child: Text(
+            AppStrings.of(context).mpcUnavailableHere(w.mpcUnavailable),
+            style: ForgeText.ui(13, color: c.fg3),
+          ),
+        ),
       if (w.sheetFill case final fill?)
         _Section(
           title: AppStrings.of(context).sheetFillSectionTitle,

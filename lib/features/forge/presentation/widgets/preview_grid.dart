@@ -92,8 +92,13 @@ class PreviewGrid extends StatelessWidget {
   /// ×N dit le nombre — un seul art, son code seul (« OTJ 272 ») ;
   /// plusieurs, « 4 × BLB 262 · 3 × DSK 272 ».
   static String legendOf(PreviewState preview, String groupId) {
-    final lines = CopySlots.lines(preview.slotsOf(groupId));
-    String code(CopyArt art) => _artCode(preview.groupForArt(groupId, art)!);
+    // FT-138 : les exemplaires qui montrent la même image se comptent
+    // ensemble.
+    final slots = preview.slotsOf(groupId);
+    final lines = CopySlots.lines([for (final a in slots) a.shown]);
+    String code(CopyArt art) => _artCode(
+      preview.groupForArt(groupId, slots.firstWhere((a) => a.shown == art))!,
+    );
     if (lines.length == 1) return code(lines.first.art);
     return splitCodesLegend([
       for (final l in lines) (qty: l.qty, code: code(l.art)),

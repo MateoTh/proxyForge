@@ -331,6 +331,8 @@ mixin FlowStringsFr implements FlowStrings {
   @override
   String get mpcRefusedBody => f0.mpcRefusedBody;
   @override
+  String mpcUnavailableHere(int n) => f0.mpcUnavailableHere(n);
+  @override
   String get mpcImageMissing => f0.mpcImageMissing;
   @override
   String get mpcRetry => f0.mpcRetry;
@@ -539,10 +541,12 @@ mixin FlowStringsFr implements FlowStrings {
     required int unrecognized,
     required int notFound,
     int freeSlots = 0,
+    int mpcArts = 0,
   }) => f0.warningsSummary(
     unrecognized: unrecognized,
     notFound: notFound,
     freeSlots: freeSlots,
+    mpcArts: mpcArts,
   );
   @override
   String get webRevealLabel => f0.webRevealLabel;

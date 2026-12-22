@@ -498,6 +498,12 @@ mixin FlowStringsEn implements FlowStrings {
       'until you reopen it. Printings and your designs are still available; '
       'the card keeps its art.';
   @override
+  String mpcUnavailableHere(int n) => n == 1
+      ? "1 MPC Autofill art isn't available here: the card's printing is used "
+            'instead.'
+      : "$n MPC Autofill arts aren't available here: the card's printing is "
+            'used instead.';
+  @override
   String get mpcImageMissing => 'Image not downloaded';
   @override
   String get mpcRetry => 'Try again';
@@ -895,12 +901,15 @@ mixin FlowStringsEn implements FlowStrings {
     required int unrecognized,
     required int notFound,
     int freeSlots = 0,
+    int mpcArts = 0,
   }) {
     final parts = <String>[
       if (unrecognized == 1) '1 line not recognized',
       if (unrecognized > 1) '$unrecognized lines not recognized',
       if (notFound == 1) '1 card not found',
       if (notFound > 1) '$notFound cards not found',
+      if (mpcArts == 1) '1 MPC Autofill art unavailable',
+      if (mpcArts > 1) '$mpcArts MPC Autofill arts unavailable',
       if (freeSlots == 1) '1 free slot',
       if (freeSlots > 1) '$freeSlots free slots',
     ];

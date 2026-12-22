@@ -289,6 +289,7 @@ mixin _PrintingOps on _ForgeCubitBase {
               m.missingDesign == g.missingDesign &&
               m.mpc == g.mpc &&
               m.mpcBack == g.mpcBack &&
+              m.keptMpc == g.keptMpc &&
               m.printKey == g.printKey &&
               m.explicitLang == g.explicitLang,
         );
@@ -315,6 +316,7 @@ mixin _PrintingOps on _ForgeCubitBase {
               c.printKey == card.printKey &&
               c.mpc == card.mpc &&
               c.mpcBack == card.mpcBack &&
+              c.keptMpc == card.keptMpc &&
               c.explicitLang == language,
         )
         .firstOrNull;

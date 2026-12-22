@@ -547,7 +547,7 @@ mixin _DesignOps on _ForgeCubitBase {
     }
     if (isClosed || state.preview == null) return;
     final q = state.preview!;
-    // FT-138 : une ligne qui portait aussi une image MPC la montre à nouveau.
+    // FT-138 : une ligne qui portait aussi une image MPC la retrouve.
     final uncovers = _parser
         .parse(state.input.text ?? '')
         .entries
@@ -609,7 +609,7 @@ mixin _DesignOps on _ForgeCubitBase {
         ),
       ),
     );
-    if (uncovers && _game.mpc != null) {
+    if (uncovers) {
       unawaited(
         _rebuildCards(
           preferred: state.settings.preferredLanguage,
@@ -657,8 +657,8 @@ mixin _DesignOps on _ForgeCubitBase {
             number: c.number,
             design: c.design?.name ?? c.missingDesign,
             lang: c.explicitLang,
-            mpc: c.mpc,
-            mpcBack: c.mpcBack,
+            mpc: c.writtenMpc,
+            mpcBack: c.writtenMpcBack,
           ),
       ],
     );

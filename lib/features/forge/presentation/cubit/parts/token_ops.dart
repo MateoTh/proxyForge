@@ -234,7 +234,7 @@ _sectionTokens(
   ResolveResult result,
   Map<String, Set<CardKey>> creators, {
   DesignLibrary library = const DesignLibrary([]),
-  bool mpc = false,
+  bool showsMpc = false,
 }) {
   final tokens = <CardKey, PreviewToken>{};
   final pins = <CardKey, CardKey?>{};
@@ -254,12 +254,13 @@ _sectionTokens(
             print: card,
             library: library,
           )
-        : switch (mpc ? _mpcToken(entry, card) : null) {
+        : switch (_mpcToken(entry, card)) {
             (final entry, final dressed) => _previewCard(
               entry,
               dressed,
               entry.qty,
               print: card,
+              showsMpc: showsMpc,
             ),
             null => _previewCard(entry, card, entry.qty),
           };
@@ -333,7 +334,7 @@ String _pairingLine(PreviewState p, TokenPairing pairing) {
       final name? => ' [perso: $name]',
       null => '',
     };
-    return '$design${mpcTags(c.mpc, c.mpcBack)}';
+    return '$design${mpcTags(c.writtenMpc, c.writtenMpcBack)}';
   }
 
   final front = p.cardFor(pairing.front)!;

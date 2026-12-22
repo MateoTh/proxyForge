@@ -326,6 +326,9 @@ class _Run {
         missingDesigns: missingDesigns,
         languageFallbacks: languageFallbacks,
         found: resolved.length,
+        mpcUnavailable: game.mpc == null
+            ? unavailableMpc(entries, resolved).length
+            : 0,
       ),
     );
 
@@ -427,7 +430,14 @@ class _Run {
     List<DeckEntry> entries,
     Map<CardKey, ResolvedCard> resolved,
   ) async {
-    final text = printedDecklist(entries, resolved, parser: game.parser);
+    // FT-138 : sans catalogue, l'impression s'imprime mais la decklist garde
+    // ses arts MPC, chacun sur sa ligne.
+    final written = game.mpc == null ? bindMpc(entries, resolved) : null;
+    final text = printedDecklist(
+      written?.entries ?? entries,
+      written?.resolved ?? resolved,
+      parser: game.parser,
+    );
     if (text.isEmpty) return true;
     final path = _join(
       request.settings.outputDir,

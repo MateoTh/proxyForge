@@ -186,6 +186,7 @@ abstract interface class FlowStrings {
   String get mpcUnavailableTitle;
   String get mpcUnavailableBody;
   String get mpcRefusedBody;
+  String mpcUnavailableHere(int n);
   String get mpcImageMissing;
   String get mpcRetry;
   String get mpcZoomImage;
@@ -330,6 +331,7 @@ abstract interface class FlowStrings {
     required int unrecognized,
     required int notFound,
     int freeSlots = 0,
+    int mpcArts = 0,
   });
   String get webRevealLabel;
   String get zoomBackLabel;

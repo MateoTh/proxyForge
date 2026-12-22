@@ -251,7 +251,8 @@ class PreviewState extends Equatable {
       groupOf(groupId).fold(0, (sum, g) => sum + g.qty);
 
   /// Tous les exemplaires de [groupId] portent le même art.
-  bool allCopiesSame(String groupId) => copyArts(groupOf(groupId)).length <= 1;
+  bool allCopiesSame(String groupId) =>
+      {for (final g in groupOf(groupId)) CopyArt.of(g).shown}.length <= 1;
 
   bool isCopyFlipped(CopyRef ref) => flippedCopies.contains(ref);
 
@@ -386,6 +387,18 @@ class PreviewState extends Equatable {
   /// Nombre de l'indicateur de grille : 0 quand le groupe porte un design.
   int designCount(PreviewCard card) =>
       card.design == null ? designsFor(card.identity).length : 0;
+
+  /// Les avertissements de l'Aperçu, avec les arts MPC que le jeu n'a pas ici
+  /// (FT-138, H2) : comptés sur les cartes à l'écran, ils suivent le deck.
+  ForgeWarnings get shownWarnings => warnings.copyWith(
+    mpcUnavailable: {
+      for (final c in [...cards, for (final t in tokens) t.card])
+        if (c.keptMpc case (:final front, :final back)) ...{
+          ?front?.id,
+          ?back?.id,
+        },
+    }.length,
+  );
 
   /// Tuiles dont l'image perso manque (FT-113 : jetons compris).
   int get missingDesignCount => [

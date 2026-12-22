@@ -226,6 +226,7 @@ class ForgeWarnings extends Equatable {
     this.notFound = const [],
     this.upscaleSkipped,
     this.sheetFill,
+    this.mpcUnavailable = 0,
   });
 
   final List<UnrecognizedLine> unrecognized;
@@ -237,11 +238,16 @@ class ForgeWarnings extends Equatable {
   /// Dernière feuille incomplète (FT-017) ; `null` : pleine ou sans PDF.
   final SheetFill? sheetFill;
 
+  /// Arts MPC Autofill que le jeu n'a pas ici (FT-138, H2) ; un seul
+  /// avertissement les compte tous.
+  final int mpcUnavailable;
+
   int get count =>
       unrecognized.length +
       notFound.length +
       (upscaleSkipped != null ? 1 : 0) +
-      (sheetFill != null ? 1 : 0);
+      (sheetFill != null ? 1 : 0) +
+      (mpcUnavailable > 0 ? 1 : 0);
 
   bool get isEmpty => count == 0;
 
@@ -251,6 +257,7 @@ class ForgeWarnings extends Equatable {
     unrecognized: unrecognized,
     notFound: notFound,
     sheetFill: sheetFill,
+    mpcUnavailable: mpcUnavailable,
   );
 
   ForgeWarnings copyWith({
@@ -258,11 +265,13 @@ class ForgeWarnings extends Equatable {
     List<NotFoundCard>? notFound,
     UpscaleSkipReason? upscaleSkipped,
     Object? sheetFill = _unset,
+    int? mpcUnavailable,
   }) => ForgeWarnings(
     unrecognized: unrecognized ?? this.unrecognized,
     notFound: notFound ?? this.notFound,
     upscaleSkipped: upscaleSkipped ?? this.upscaleSkipped,
     sheetFill: sheetFill == _unset ? this.sheetFill : sheetFill as SheetFill?,
+    mpcUnavailable: mpcUnavailable ?? this.mpcUnavailable,
   );
 
   @override
@@ -271,5 +280,6 @@ class ForgeWarnings extends Equatable {
     notFound,
     upscaleSkipped,
     sheetFill,
+    mpcUnavailable,
   ];
 }

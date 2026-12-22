@@ -245,12 +245,15 @@ String warningsSummary({
   required int unrecognized,
   required int notFound,
   int freeSlots = 0,
+  int mpcArts = 0,
 }) {
   final parts = <String>[
     if (unrecognized == 1) '1 ligne non reconnue',
     if (unrecognized > 1) '$unrecognized lignes non reconnues',
     if (notFound == 1) '1 carte introuvable',
     if (notFound > 1) '$notFound cartes introuvables',
+    if (mpcArts == 1) '1 art MPC Autofill indisponible',
+    if (mpcArts > 1) '$mpcArts arts MPC Autofill indisponibles',
     if (freeSlots == 1) '1 place libre',
     if (freeSlots > 1) '$freeSlots places libres',
   ];
@@ -874,6 +877,13 @@ const String mpcZoomSemanticLabel = "Agrandir — n'applique pas l'image";
 const String mpcZoomPrevLabel = 'Image précédente';
 
 const String mpcZoomNextLabel = 'Image suivante';
+
+/// FT-138 (H2) : le site ou une version de store n'a pas le catalogue.
+String mpcUnavailableHere(int n) => n == 1
+    ? "1 art MPC Autofill n'est pas disponible ici : l'impression de la "
+          'carte est utilisée.'
+    : "$n arts MPC Autofill ne sont pas disponibles ici : l'impression de la "
+          'carte est utilisée.';
 
 const String mpcZoomUseLabel = 'Utiliser cette image';
 

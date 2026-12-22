@@ -69,6 +69,7 @@ class ResolveCompleted extends ForgeEvent {
     this.missingDesigns = const [],
     this.languageFallbacks = const [],
     this.found = 0,
+    this.mpcUnavailable = 0,
   });
 
   final List<NotFoundCard> notFound;
@@ -86,6 +87,10 @@ class ResolveCompleted extends ForgeEvent {
   /// decklist porte sa propre section `// Jetons`.
   final int tokenCount;
 
+  /// Arts MPC Autofill de la decklist que le jeu n'a pas ici (FT-138) : leur
+  /// impression est utilisée.
+  final int mpcUnavailable;
+
   @override
   List<Object?> get props => [
     notFound,
@@ -93,6 +98,7 @@ class ResolveCompleted extends ForgeEvent {
     missingDesigns,
     languageFallbacks,
     found,
+    mpcUnavailable,
   ];
 }
 

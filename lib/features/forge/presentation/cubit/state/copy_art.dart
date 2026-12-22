@@ -29,6 +29,7 @@ class CopyArt extends Equatable {
     this.missing,
     this.mpc,
     this.mpcBack,
+    this.keptMpc,
   });
 
   /// Impression `set-numéro` (sans langue) ; `null` pour un design.
@@ -47,6 +48,16 @@ class CopyArt extends Equatable {
   final MpcArt? mpc;
   final MpcArt? mpcBack;
 
+  /// Arts de la ligne que le jeu n'a pas ici ([PreviewCard.keptMpc]) : rien
+  /// ne les montre, mais l'exemplaire garde les siens.
+  final ({MpcArt? front, MpcArt? back})? keptMpc;
+
+  /// Ce que l'écran montre : deux exemplaires qui ne diffèrent que par un art
+  /// indisponible ont la même image.
+  CopyArt get shown => keptMpc == null
+      ? this
+      : CopyArt(print: print, lang: lang, design: design, missing: missing);
+
   /// L'art du groupe [card].
   factory CopyArt.of(PreviewCard card) {
     if (card.design case final d?) return CopyArt(design: d.id);
@@ -56,6 +67,7 @@ class CopyArt extends Equatable {
         missing: name,
         mpc: card.mpc,
         mpcBack: card.mpcBack,
+        keptMpc: card.keptMpc,
       );
     }
     return CopyArt(
@@ -63,6 +75,7 @@ class CopyArt extends Equatable {
       lang: card.explicitLang,
       mpc: card.mpc,
       mpcBack: card.mpcBack,
+      keptMpc: card.keptMpc,
     );
   }
 
@@ -85,7 +98,15 @@ class CopyArt extends Equatable {
   }
 
   @override
-  List<Object?> get props => [print, lang, design, missing, mpc, mpcBack];
+  List<Object?> get props => [
+    print,
+    lang,
+    design,
+    missing,
+    mpc,
+    mpcBack,
+    keptMpc,
+  ];
 }
 
 /// Catégories repliables du panneau du bas (FT-123). [mpc] (FT-138) garde son

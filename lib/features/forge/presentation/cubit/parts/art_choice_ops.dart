@@ -50,8 +50,8 @@ mixin _ArtChoiceOps on _ForgeCubitBase {
       art: LineArt(
         design: owner.design?.name ?? owner.missingDesign,
         lang: owner.explicitLang,
-        mpc: owner.mpc,
-        mpcBack: owner.mpcBack,
+        mpc: owner.writtenMpc,
+        mpcBack: owner.writtenMpcBack,
         ignoreMpc: owner.design != null,
         ignoreMpcBack: owner.design != null || !owner.dfc,
       ),
@@ -359,6 +359,7 @@ mixin _ArtChoiceOps on _ForgeCubitBase {
     final art = CopyArt(
       print: CardKey('${variant.set}-${variant.number}'),
       lang: card.explicitLang,
+      keptMpc: card.keptMpc,
     );
     final target =
         p.groupForArt(card.groupId, art) ??
