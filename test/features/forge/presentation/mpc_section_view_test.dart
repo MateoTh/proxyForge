@@ -570,11 +570,13 @@ void main() {
   });
 
   group('Relecture de L2', () {
+    // Les débordements n'ont de sens qu'avec les vraies polices.
+    setUpAll(loadBundledFonts);
+
     for (final size in const [Size(1600, 900), Size(1280, 680)]) {
       testWidgets('A French MPC copy: no language chip, no overflow $size', (
         tester,
       ) async {
-        await loadBundledFonts();
         final dressed = _card(qty: 1)
             .withExplicitLang(CardLanguage.fr)
             .withMpc(front: _dom.art, back: null);

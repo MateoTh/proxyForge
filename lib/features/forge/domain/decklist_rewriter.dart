@@ -228,7 +228,14 @@ String _join(List<_Row> rows, {required bool droppedLast}) {
 /// L'art écrit sur une ligne, au-delà de l'impression (FT-138) : ce qui
 /// distingue deux lignes d'une même impression.
 class LineArt extends Equatable {
-  const LineArt({this.design, this.lang, this.mpc, this.mpcBack});
+  const LineArt({
+    this.design,
+    this.lang,
+    this.mpc,
+    this.mpcBack,
+    this.ignoreMpc = false,
+    this.ignoreMpcBack = false,
+  });
 
   LineArt.of(DeckEntry e)
     : this(design: e.design, lang: e.lang, mpc: e.mpc, mpcBack: e.mpcBack);
@@ -237,6 +244,18 @@ class LineArt extends Equatable {
   final CardLanguage? lang;
   final MpcArt? mpc;
   final MpcArt? mpcBack;
+
+  /// L'image écrite ne compte pas : un design la couvre, ou la carte n'a pas
+  /// de verso.
+  final bool ignoreMpc;
+  final bool ignoreMpcBack;
+
+  /// La ligne [e] montre-t-elle cet art ?
+  bool shownBy(DeckEntry e) =>
+      design?.toLowerCase() == e.design?.toLowerCase() &&
+      lang == e.lang &&
+      (ignoreMpc || mpc == e.mpc) &&
+      (ignoreMpcBack || mpcBack == e.mpcBack);
 
   /// Le nom d'un design se compare sans casse (FT-077).
   @override
@@ -261,7 +280,9 @@ String stepCardLine(
   final rows = _mainRows(text, parser);
   bool ours((_Row, DeckEntry?) r) =>
       r.$2 != null && lineKeys.contains(r.$2!.key);
-  var index = rows.lastIndexWhere((r) => ours(r) && LineArt.of(r.$2!) == art);
+  var index = rows.lastIndexWhere(
+    (r) => ours(r) && art?.shownBy(r.$2!) == true,
+  );
   if (index < 0) index = rows.lastIndexWhere(ours);
   if (index < 0 || delta == 0) return text;
   final ((:line, :ending), entry) = rows[index];

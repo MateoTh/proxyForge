@@ -52,6 +52,8 @@ mixin _ArtChoiceOps on _ForgeCubitBase {
         lang: owner.explicitLang,
         mpc: owner.mpc,
         mpcBack: owner.mpcBack,
+        ignoreMpc: owner.design != null,
+        ignoreMpcBack: owner.design != null || !owner.dfc,
       ),
     );
     final placed = _placeCopies(
@@ -206,7 +208,7 @@ mixin _ArtChoiceOps on _ForgeCubitBase {
     final p = state.preview;
     final card = p?.openCard;
     if (p == null || card == null || variant.key == card.key) return;
-    final updated = card.withPrinting(
+    var updated = card.withPrinting(
       set: variant.set,
       number: variant.number,
       thumbnailUrl: variant.primary.thumbnailUrl,
@@ -253,11 +255,13 @@ mixin _ArtChoiceOps on _ForgeCubitBase {
       return;
     }
     // FT-138 : retirer un art MPC rejoint les exemplaires qui portent déjà
-    // cette impression dans la même langue.
-    final joined = card.hasMpc
-        ? p.groupForArt(card.groupId, CopyArt.of(updated))?.key
-        : null;
-    final to = joined ?? variant.key;
+    // cette impression dans la même langue, et eux seuls.
+    if (card.hasMpc) {
+      updated =
+          p.groupForArt(card.groupId, CopyArt.of(updated)) ??
+          updated.apartFrom(groups);
+    }
+    final to = updated.key;
     // FT-065 : n exemplaires partent vers l'impression visée.
     final move = CardSplit.move(
       [for (final g in groups) SplitGroup(g.key, g.qty)],

@@ -296,6 +296,8 @@ mixin FlowStringsFr implements FlowStrings {
   @override
   String get mpcNoAlteredLabel => f0.mpcNoAlteredLabel;
   @override
+  String get mpcNoAlteredTip => f0.mpcNoAlteredTip;
+  @override
   String get mpcAlteredChip => f0.mpcAlteredChip;
   @override
   String mpcSortLabel(MpcSort sort) => f0.mpcSortLabel(sort);

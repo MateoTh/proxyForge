@@ -227,6 +227,11 @@ mixin _PreviewOps on _ForgeCubitBase {
     return (cards: _sharpCards(cards), fallbacks: fallbacks);
   }
 
+  /// FT-138 : la decklist a changé pendant une reconstruction partie de
+  /// [text]. Son résultat montrerait un autre art que celui qui s'imprimera ;
+  /// elle repart de la decklist courante.
+  bool _movedOn(String text) => !isClosed && state.input.text != text;
+
   /// Reconstruit les cartes depuis la decklist courante (FT-079) : langue
   /// préférée changée, ou impression choisie pour un groupe non anglais. La
   /// carte ouverte reste ouverte (même carte, même impression si possible).
@@ -249,6 +254,12 @@ mixin _PreviewOps on _ForgeCubitBase {
         // Une construction partie pendant la résolution prime.
         if (before != _cardsBuild) return false;
         _lastResolve = result;
+        if (_movedOn(text)) {
+          return await _rebuildCards(
+            preferred: preferred,
+            reresolve: reresolve,
+          );
+        }
       }
       final built = await _buildCards(
         parsed.entries,
@@ -257,6 +268,9 @@ mixin _PreviewOps on _ForgeCubitBase {
         preferred: preferred,
       );
       if (built == null || isClosed || state.preview == null) return false;
+      if (_movedOn(text)) {
+        return await _rebuildCards(preferred: preferred, reresolve: reresolve);
+      }
       final q = state.preview!;
       final was = q.openCard;
       CardKey? open;

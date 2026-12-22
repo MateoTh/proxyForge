@@ -109,6 +109,7 @@ class CategoryTitle extends StatelessWidget {
       button: true,
       label: AppStrings.of(context)
           .categoryToggleLabel(title, collapsed: false),
+      value: note,
       excludeSemantics: true,
       child: MouseRegion(
         cursor: SystemMouseCursors.click,
@@ -300,7 +301,9 @@ class _CopyArtTileState extends State<CopyArtTile> {
     // cadre ; la langue et « Perso » restent.
     final roomy = BandTileSize.of(context).width >= 90;
     final chips = <Widget>[
-      if (g.explicitLang case final lang?) ForgeChip(lang.tag),
+      // FT-138 (Q7) : une carte tout en images MPC n'a pas de langue à dire.
+      if (g.explicitLang case final lang? when !g.isFullyMpc)
+        ForgeChip(lang.tag),
       if (g.design != null)
         ForgeChip(AppStrings.of(context).persoLabel, tone: ForgeChipTone.inv)
       else if (frame != null && roomy)
@@ -409,17 +412,21 @@ class _CopyArtTileState extends State<CopyArtTile> {
                   overflow: TextOverflow.ellipsis,
                   style: ForgeText.ui(ForgeSize.caption, color: c.fg1),
                 ),
-              if (g.hasMpc)
-                Text(
-                  AppStrings.of(context).mpcTitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
-                ),
-              if (chips.isNotEmpty)
+              if (g.hasMpc || chips.isNotEmpty)
                 Row(
                   spacing: 4,
-                  children: [for (final chip in chips) Flexible(child: chip)],
+                  children: [
+                    if (g.hasMpc)
+                      Flexible(
+                        child: Text(
+                          AppStrings.of(context).mpcTitle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
+                        ),
+                      ),
+                    for (final chip in chips) Flexible(child: chip),
+                  ],
                 ),
             ],
           ),

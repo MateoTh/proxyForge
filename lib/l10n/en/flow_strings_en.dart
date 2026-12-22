@@ -443,6 +443,9 @@ mixin FlowStringsEn implements FlowStrings {
   @override
   String get mpcNoAlteredLabel => 'No altered art';
   @override
+  String get mpcNoAlteredTip =>
+      'Leaves out images tagged “Custom Art”. Many images have no tag.';
+  @override
   String get mpcAlteredChip => 'Altered art';
   @override
   String mpcSortLabel(MpcSort sort) =>

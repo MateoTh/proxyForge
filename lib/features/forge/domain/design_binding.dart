@@ -90,6 +90,7 @@ DesignBinding bindDesigns(
           back: e.back,
           design: design.name,
           designId: design.id,
+          lang: e.lang,
         );
         cards.putIfAbsent(entry.key, () => designCard(card, design));
       }

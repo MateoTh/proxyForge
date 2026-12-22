@@ -808,6 +808,10 @@ const String mpcCreatorSearch = 'Rechercher un créateur';
 
 const String mpcNoAlteredLabel = 'Sans art modifié';
 
+const String mpcNoAlteredTip =
+    'Écarte les images étiquetées « Custom Art ». Beaucoup d’images n’ont pas '
+    'd’étiquette.';
+
 const String mpcAlteredChip = 'Art modifié';
 
 String mpcSortLabel(MpcSort sort) =>

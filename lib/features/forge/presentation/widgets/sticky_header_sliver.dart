@@ -23,6 +23,12 @@ class StickyHeaderSliver
   final Widget body;
   final double inset;
 
+  /// Le défilement qui pose le début de la section de [context] au bord.
+  static double startOffset(BuildContext context) {
+    final sliver = context.findRenderObject()! as _RenderStickyHeader;
+    return sliver.constraints.precedingScrollExtent - sliver._inset;
+  }
+
   /// Le défilement, au plus près de [from], qui montre l'en-tête de la
   /// section de [context] en entier.
   static double revealOffset(BuildContext context, {required double from}) {

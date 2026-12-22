@@ -167,6 +167,7 @@ abstract interface class FlowStrings {
   String get mpcCreatorLabel;
   String get mpcCreatorSearch;
   String get mpcNoAlteredLabel;
+  String get mpcNoAlteredTip;
   String get mpcAlteredChip;
   String mpcSortLabel(MpcSort sort);
   String mpcSortOption(MpcSort sort);

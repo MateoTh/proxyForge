@@ -7,6 +7,7 @@ import '../../../domain/models/design.dart';
 import '../../../domain/models/deck_entry.dart';
 import '../../../domain/mpc/mpc_art.dart';
 import '../../../domain/ports/scan_source.dart';
+import 'copy_art.dart';
 
 /// Chargement des impressions de la carte ouverte dans l'Aperçu.
 enum PrintingsLoad { idle, loading, ready, failed }
@@ -269,6 +270,53 @@ class PreviewCard extends Equatable {
     details: details,
   );
 
+  /// FT-138 : une clé libre à côté des [groups] de la carte. Deux arts qui ne
+  /// diffèrent que par la langue écrite partageraient la leur, et leurs lignes
+  /// se confondraient.
+  PreviewCard apartFrom(Iterable<PreviewCard> groups) {
+    final art = CopyArt.of(this);
+    bool taken(CardKey k) =>
+        groups.any((g) => g.key == k && CopyArt.of(g) != art);
+    var free = key;
+    while (taken(free)) {
+      free = CardKey('${free.value}$_apartMark');
+    }
+    return free == key ? this : _withKey(free);
+  }
+
+  static const _apartMark = '~~';
+  bool get _apart => key.value.endsWith(_apartMark);
+
+  PreviewCard _withKey(CardKey key) => PreviewCard(
+    key: key,
+    decklistKey: decklistKey,
+    originalKey: originalKey,
+    name: name,
+    set: set,
+    number: number,
+    qty: qty,
+    dfc: dfc,
+    thumbnailUrl: thumbnailUrl,
+    backThumbnailUrl: backThumbnailUrl,
+    identity: identity,
+    unknownFrame: unknownFrame,
+    lineKeys: _lineKeys,
+    design: design,
+    missingDesign: missingDesign,
+    mpc: mpc,
+    mpcBack: mpcBack,
+    printThumbnailUrl: printThumbnailUrl,
+    printBackThumbnailUrl: printBackThumbnailUrl,
+    lang: lang,
+    explicitLang: explicitLang,
+    fallback: fallback,
+    lowRes: lowRes,
+    printedName: printedName,
+    large: large,
+    printLarge: _printLarge,
+    details: details,
+  );
+
   /// Le même groupe sur sa propre ligne `qty Nom (SET) numéro` (FT-065) :
   /// après une réécriture par `rewriteCardLines`, la clé de ligne est
   /// l'impression. [dropMissing] : sans le design manquant (FT-099,
@@ -277,7 +325,7 @@ class PreviewCard extends Equatable {
     key: key,
     decklistKey:
         key == printKey ||
-            (design == null && !hasMpc && lang == CardLanguage.en)
+            (design == null && !hasMpc && lang == CardLanguage.en && !_apart)
         ? key
         : printKey,
     originalKey: originalKey,

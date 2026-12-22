@@ -99,6 +99,25 @@ class _MpcSectionSliverState extends State<MpcSectionSliver> {
     }
   }
 
+  @override
+  void didUpdateWidget(MpcSectionSliver old) {
+    super.didUpdateWidget(old);
+    final before = old.preview.mpc!;
+    final now = preview.mpc!;
+    if (before.filters != now.filters || before.face != now.face) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _rewind());
+    }
+  }
+
+  /// D'autres images, ou un autre ordre : on repart de la première.
+  void _rewind() {
+    if (!mounted) return;
+    final position = Scrollable.of(context).position;
+    final start = StickyHeaderSliver.startOffset(context)
+        .clamp(position.minScrollExtent, position.maxScrollExtent);
+    if (position.pixels > start) position.jumpTo(start);
+  }
+
   /// Le moins de défilement qui montre l'en-tête en entier.
   void _reveal() {
     if (!mounted) return;
@@ -157,7 +176,12 @@ class _MpcSectionSliverState extends State<MpcSectionSliver> {
       return _box(top, [
         _Message(
           title: strings.mpcEmptyTitle,
-          body: strings.mpcEmptyBody(card.name),
+          // Deux faces : celle qui est montrée.
+          body: strings.mpcEmptyBody(
+            card.mpcNames.length > 1
+                ? card.mpcNames[section.face == FaceSide.back ? 1 : 0]
+                : card.name,
+          ),
         ),
       ]);
     }
@@ -359,7 +383,11 @@ class _MpcControlsState extends State<_MpcControls> {
   void _toggle(_Menu menu) {
     final next = _open == menu ? null : menu;
     for (final MapEntry(:key, :value) in _portals.entries) {
-      key == next ? value.show() : value.hide();
+      if (key == next) {
+        value.show();
+      } else if (value.isShowing) {
+        value.hide();
+      }
     }
     setState(() => _open = next);
   }
@@ -367,7 +395,7 @@ class _MpcControlsState extends State<_MpcControls> {
   void _close() {
     if (_open == null) return;
     for (final p in _portals.values) {
-      p.hide();
+      if (p.isShowing) p.hide();
     }
     setState(() => _open = null);
   }
@@ -473,11 +501,14 @@ class _MpcControlsState extends State<_MpcControls> {
             // Une étiquette absente ne prouve rien : sans aucune étiquette,
             // la case ne dirait rien (Q3). Cochée, elle reste décochable.
             if (f.withoutCustomArt || images.any((i) => i.isCustomArt))
-              FilterCheckbox(
-                boxKey: ForgeKeys.mpcNoAltered,
-                label: strings.mpcNoAlteredLabel,
-                checked: f.withoutCustomArt,
-                onTap: () => _set(f.withCustomArtHidden(!f.withoutCustomArt)),
+              _Tip(
+                message: strings.mpcNoAlteredTip,
+                child: FilterCheckbox(
+                  boxKey: ForgeKeys.mpcNoAltered,
+                  label: strings.mpcNoAlteredLabel,
+                  checked: f.withoutCustomArt,
+                  onTap: () => _set(f.withCustomArtHidden(!f.withoutCustomArt)),
+                ),
               ),
             menu(
               _Menu.sort,
@@ -514,6 +545,26 @@ class _MpcControlsState extends State<_MpcControls> {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// L'infobulle de la section.
+class _Tip extends StatelessWidget {
+  const _Tip({required this.message, required this.child});
+
+  final String message;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ForgeColors.of(context);
+    return Tooltip(
+      message: message,
+      decoration: BoxDecoration(color: c.tip),
+      textStyle: ForgeText.ui(ForgeSize.caption, color: c.tipFg),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      child: child,
     );
   }
 }
@@ -742,14 +793,8 @@ class _MpcTileState extends State<MpcTile> {
                   ),
                 ),
                 // Le nom libre, sous l'image : il ne couvre pas « Aux N ».
-                Tooltip(
+                _Tip(
                   message: image.name,
-                  decoration: BoxDecoration(color: c.tip),
-                  textStyle: ForgeText.ui(ForgeSize.caption, color: c.tipFg),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 9,
-                    vertical: 5,
-                  ),
                   child: Padding(
                     padding: const EdgeInsets.only(top: 2),
                     child: Column(

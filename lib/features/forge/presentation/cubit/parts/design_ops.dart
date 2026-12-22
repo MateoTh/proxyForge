@@ -406,10 +406,11 @@ mixin _DesignOps on _ForgeCubitBase {
     if (p == null || card == null) return;
     if (card.design == null && !card.hasMpc) return;
     final plain = card.withoutDesign();
-    // FT-138 : un art MPC retiré rejoint les exemplaires de son impression.
-    final target = card.hasMpc
-        ? p.groupForArt(card.groupId, CopyArt.of(plain)) ?? plain
-        : plain;
+    // FT-138 : un art retiré rejoint les exemplaires de son impression dans
+    // la même langue, et eux seuls.
+    final target =
+        p.groupForArt(card.groupId, CopyArt.of(plain)) ??
+        plain.apartFrom(p.groupOf(card.groupId));
     if (_isToken(p, card.key) && p.openCopyRef == null) {
       return _replaceToken(p, card.key, target, count: p.applyTo);
     }
@@ -428,7 +429,7 @@ mixin _DesignOps on _ForgeCubitBase {
     ], open: target.key);
     // FT-138 : l'impression est relue dans sa langue.
     final preferred = state.settings.preferredLanguage;
-    if (card.hasMpc &&
+    if ((card.hasMpc || card.explicitLang != null) &&
         (card.explicitLang ?? preferred) != CardLanguage.en &&
         !_isToken(p, card.key) &&
         _languageLocalizer != null) {
@@ -546,6 +547,17 @@ mixin _DesignOps on _ForgeCubitBase {
     }
     if (isClosed || state.preview == null) return;
     final q = state.preview!;
+    // FT-138 : une ligne qui portait aussi une image MPC la montre à nouveau.
+    final uncovers = _parser
+        .parse(state.input.text ?? '')
+        .entries
+        .any(
+          (e) =>
+              (e.mpc != null || e.mpcBack != null) &&
+              e.design != null &&
+              DesignLibrary.normalize(e.design!) ==
+                  DesignLibrary.normalize(design.name),
+        );
     final key = CardKey('perso-${design.id}');
     final reverted = _groupCards([
       for (final c in q.cards)
@@ -597,6 +609,14 @@ mixin _DesignOps on _ForgeCubitBase {
         ),
       ),
     );
+    if (uncovers && _game.mpc != null) {
+      unawaited(
+        _rebuildCards(
+          preferred: state.settings.preferredLanguage,
+          reresolve: true,
+        ),
+      );
+    }
   }
 
   /// Remplace les groupes de la carte de [card] par [cards], à leur place

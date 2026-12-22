@@ -99,13 +99,15 @@ mixin _MpcOps on _ForgeCubitBase {
     final card = p?.openCard;
     if (p == null || card == null || p.mpc == null) return;
     final updated = _dressed(p, card, image);
-    if (updated.key == card.key) return;
+    if (CopyArt.of(updated) == CopyArt.of(card)) return;
     if (_isToken(p, card.key) && p.openCopyRef == null) {
       _replaceToken(p, card.key, updated, count: p.applyTo);
       return;
     }
-    final target = p.groupForArt(card.groupId, CopyArt.of(updated)) ?? updated;
     final groups = p.groupOf(card.groupId);
+    final target =
+        p.groupForArt(card.groupId, CopyArt.of(updated)) ??
+        updated.apartFrom(groups);
     final move = CardSplit.move(
       [for (final g in groups) SplitGroup(g.key, g.qty)],
       from: card.key,
@@ -131,18 +133,20 @@ mixin _MpcOps on _ForgeCubitBase {
     final slots = p.slotsOf(card.groupId);
     final groups = p.groupOf(card.groupId);
     final dressed = {for (final g in groups) g.key: _dressed(p, g, image)};
-    if (dressed.entries.every((e) => e.key == e.value.key)) return;
-    final merged = <CardKey, PreviewCard>{};
+    final arts = {
+      for (final g in groups) CopyArt.of(g): CopyArt.of(dressed[g.key]!),
+    };
+    if (arts.entries.every((e) => e.key == e.value)) return;
+    final merged = <CopyArt, PreviewCard>{};
     for (final g in groups) {
       final next = dressed[g.key]!;
-      final same = merged[next.key];
-      merged[next.key] = (same ?? next).onOwnLine((same?.qty ?? 0) + g.qty);
+      merged.update(
+        CopyArt.of(next),
+        (same) => same.onOwnLine(same.qty + g.qty),
+        ifAbsent: () => next.apartFrom(merged.values).onOwnLine(g.qty),
+      );
     }
-    final arts = {
-      for (final g in groups)
-        CopyArt.of(g): CopyArt.of(merged[dressed[g.key]!.key]!),
-    };
-    final open = merged[dressed[card.key]!.key]!;
+    final open = merged[arts[CopyArt.of(card)]]!;
     _writeGroups(
       p,
       card,
