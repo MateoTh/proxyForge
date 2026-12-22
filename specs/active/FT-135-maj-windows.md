@@ -18,11 +18,11 @@ phase: P5
 # FT-135 — Desktop Windows : mise à jour en un clic
 
 > **Figée le 2026-12-22** sur la réponse de Matéo à Q1–Q7 (« Je valide
-> tout » : recommandations retenues). **Bloqué** jusqu'à la maquette : le
-> bandeau (AC-9) et le blocage de « Redémarrer » à l'écran (AC-6, partie
-> écran) — voir `refs/maj-windows/BLOCKED.md`. Le domaine, les données, le
-> cubit et l'installeur avancent (design-freeze les autorise). **Ouvert** :
-> Q8 (quel PC Windows pour l'essai réel).
+> tout » : recommandations retenues). **Pas de maquette Claude Design**
+> (décision de Matéo du 2026-12-22, ci-dessous) : le contrat UI est une
+> interprétation du design system Forge, validée sur captures. **Q8** :
+> pas de PC Windows pour l'instant (Matéo, 2026-12-22) ; essai automatique
+> prêt, à lancer sur son mot (push).
 
 ## Contexte
 
@@ -287,26 +287,77 @@ l'ancienne version utilisable et propose le lien manuel.
 |------|--------|-----------|---------------|
 | 1 | Spec active | `specs/active/FT-135-maj-windows.md` | Source de vérité |
 | 2 | Demande produit | Décision de Matéo du 2026-12-21 (installeur silencieux) et réponses à Q1–Q8 | Intention |
-| 3 | UX | Maquette Claude Design à venir (`refs/maj-windows/`), charte `refs/maquette` | Après Q1 |
+| 3 | UX | Design system Forge (pas de maquette, décision du 2026-12-22), charte `refs/maquette` | Contrat UI ci-dessous |
 | 4 | Précédent | `specs/done/FT-115-recherche-maj.md` | Bandeau, source, version ignorée |
 
 ## Référence design canonique
 
-**Manquante** — attend la maquette de Q1. Tant qu'elle manque, aucun widget
-n'est modifié (design-freeze).
+**Pas de maquette** — décision de Matéo du 2026-12-22 : « oublie claude
+design, pour un simple bandeau, fais le seul, inspire toi du design system de
+l'app ». Même démarche que FT-115 (décision 2). Le prompt Claude Design et
+`BLOCKED.md` sont retirés de `refs/maj-windows/`. Références reprises :
 
-| Flux / écran | Breakpoint | Référence retenue | Usage autorisé |
-|--------------|------------|-------------------|----------------|
-| Bandeau, états E0 à E6 | 800 à 1280+ | À venir | — |
+| Élément | Référence | Usage |
+|---------|-----------|-------|
+| Bandeau | `UpdateBanner` (FT-115) : h 40, fond `sf`, filet bas `bd`, marges 24 (80 à gauche sous macOS), croix 32 × 32 | Tel quel pour tous les états |
+| Ligne de message | `InlineNotice` (FT-092, `refs/maquette` p. 2, R2 et X1) : icône 16, texte 14 `fg1`, « · » `fg3`, lien souligné, rétrécit au lieu de couper | E0, E1 tels quels ; même tracé, plusieurs liens et autre icône pour E2 à E6 |
+| Progression | Bandeau d'import d'un deck (FT-121, `web_home_view.dart`) : barre de 3 collée au bord bas, `pr` sur fond transparent | E2, avec la valeur |
+| Couleurs d'état | Charte Forge : `wa` à vérifier, `er` bloquant, `ok` réussi | Icônes |
+
+Validation : captures des états en français et en anglais, clair et sombre,
+1280 et 800 de large, dans `refs/maj-windows/qa/`, soumises à Matéo.
 
 ## Contrat UI / copy / responsive
 
-À écrire sur la maquette. Contraintes déjà connues : bandeau de FT-115
-(h 40, fond `sf`, filet `bd`, marges 24), au-dessus de la page, sans la
-recouvrir ; textes de Q7 ; clés `UpdateKeys.*` étendues ; aucune nouvelle
-couleur ni typo.
+Forme commune : celle de FT-115 (place, hauteur, fond, filet, marges, page
+dessous sans recouvrement, rien sans état à montrer). La ligne de message
+occupe la largeur moins la croix ; faute de place elle rétrécit (jamais de
+coupure). Sans croix, aucune place réservée à droite.
 
-### Copy interdite (proposée)
+| État | Icône 16 | Texte | Liens (soulignés, `fg1`) | Croix (info-bulle) |
+|------|----------|-------|---------------------------|--------------------|
+| E0 Disponible, portable ou sans installeur vérifiable | alerte `wa` | « proxyforge 0.1.9 est disponible » | « Télécharger » : ouvre le navigateur, le bandeau reste | « Ignorer cette version » |
+| E1 Disponible, installée | alerte `wa` | « proxyforge 0.1.9 est disponible » | « Mettre à jour » : lance le téléchargement | « Ignorer cette version » |
+| E2 Téléchargement | téléchargement `fg2` | « Téléchargement de proxyforge 0.1.9… 42 % » | « Annuler » | aucune |
+| E3 Prêt | coche cerclée `ok` | « proxyforge 0.1.9 est prêt » | « Redémarrer » | aucune |
+| E3 bloqué (forge en cours) | coche cerclée `ok` | « proxyforge 0.1.9 est prêt » | aucun : à la place, « Redémarrage possible à la fin de la forge » en `fg3`, non souligné | aucune |
+| E3 bloqué (Aperçu) | coche cerclée `ok` | idem | aucun : « Exporte ou termine ton deck pour redémarrer » en `fg3` | aucune |
+| E4 Échec | alerte `er` | « La mise à jour n'a pas abouti » | « Réessayer » (si possible) · « Télécharger l'installeur » | « Masquer » : disparaît pour la session |
+| E5 Échec constaté au lancement | alerte `er` | « La mise à jour vers 0.1.9 n'a pas abouti » | idem | « Masquer » : disparaît et n'est plus montré aux lancements suivants |
+| E6 À jour | coche cerclée `ok` | « proxyforge est à jour (0.1.9) » | aucun | « Masquer » |
+
+E2 : barre de progression de 3 collée au bord bas du bandeau, `pr` sur fond
+transparent, valeur = le pourcentage. Pourcentage écrit comme ailleurs
+(`percentText` : « 42 % », « 42% »).
+
+| Clé | Rôle |
+|-----|------|
+| `UpdateKeys.banner`, `notice`, `dismiss` | Bandeau, ligne (E0/E1 : `InlineNotice`), croix (tous états qui en ont une) |
+| `UpdateKeys.progress` | Barre de E2 |
+| `UpdateKeys.blocked` | Raison du blocage en E3 |
+
+### Copy
+
+| Clé | Français | Anglais |
+|-----|----------|---------|
+| Disponible | proxyforge {v} est disponible | proxyforge {v} is available |
+| Télécharger (E0) | Télécharger | Download |
+| Ignorer (croix E0/E1) | Ignorer cette version | Skip this version |
+| Mettre à jour (E1) | Mettre à jour | Update |
+| E2 | Téléchargement de proxyforge {v}… {p} | Downloading proxyforge {v}… {p} |
+| Annuler | Annuler | Cancel |
+| E3 | proxyforge {v} est prêt | proxyforge {v} is ready |
+| Redémarrer | Redémarrer | Restart |
+| Bloqué (forge) | Redémarrage possible à la fin de la forge | You can restart when the forge is done |
+| Bloqué (Aperçu) | Exporte ou termine ton deck pour redémarrer | Export or finish your deck to restart |
+| E4 | La mise à jour n'a pas abouti | The update didn't go through |
+| E5 | La mise à jour vers {v} n'a pas abouti | The update to {v} didn't go through |
+| Réessayer | Réessayer | Try again |
+| Lien manuel | Télécharger l'installeur | Download the installer |
+| E6 | proxyforge est à jour ({v}) | proxyforge is up to date ({v}) |
+| Masquer (croix E4–E6) | Masquer | Hide |
+
+### Copy interdite
 
 | Libellé à proscrire | Pourquoi | Libellé retenu |
 |---------------------|----------|----------------|
@@ -369,8 +420,7 @@ tirées de la documentation d'Inno Setup, **non essayées**.
 
 ## Critères d'acceptation
 
-AC-9 et la partie écran d'AC-6 attendent la maquette ; AC-11 et AC-12
-attendent Q8.
+AC-11 attend le mot de Matéo (push) ; AC-12 attend un PC Windows.
 
 - [x] AC-1 Source : la recherche renvoie la version, l'URL, la taille et le
       SHA-256 de `proxyforge-<v>-windows-setup.exe` ; sans fichier ou sans
@@ -390,8 +440,9 @@ attendent Q8.
       version qu'avant → E5 ; deux échecs → lien manuel seul.
 - [ ] AC-8 Installeur : relance de l'app sur `/RELAUNCH=1` seulement ;
       assistant normal inchangé.
-- [ ] AC-9 Bandeau : états E0 à E6 conformes à la maquette, en français et
-      en anglais, clair et sombre, 800 à 1280+.
+- [ ] AC-9 Bandeau : états E0 à E6 conformes au contrat UI, en français et
+      en anglais, clair et sombre, 800 à 1280+, validés par Matéo sur
+      captures ; « Masquer » sur E4 à E6.
 - [x] AC-10 Plateformes : macOS, Linux, web, mobile inchangés.
 - [ ] AC-11 Essai automatique sous Windows (Q8.1) : relance et données
       intactes, preuve du run.
@@ -507,6 +558,7 @@ Feature: Mise à jour Windows en un clic
 | Date | Décision abandonnée | Nouvelle décision | Impacts resynchronisés |
 |------|---------------------|-------------------|------------------------|
 | 2026-12-21 | FT-115 : « l'app ne télécharge et n'installe rien », « Mettre à jour » interdit | L'app télécharge, vérifie et lance l'installeur (décision de Matéo) | Copy, périmètre réseau, installeur |
+| 2026-12-22 | Maquette Claude Design (Q1) | Bandeau dessiné d'après le design system (décision de Matéo) | Référence design, contrat UI, `refs/maj-windows` |
 | 2026-12-22 | FT-115 : état du cubit = `AppVersion?` ; `DismissedVersionStore` | État scellé `UpdateState` ; `UpdateStore` (`update.json` étendu, même fichier) | Tests FT-115 réécrits sur le nouvel état, mêmes assertions |
 
 ## Registre des dettes
