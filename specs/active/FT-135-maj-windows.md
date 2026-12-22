@@ -444,7 +444,7 @@ AC-11 attend le mot de Matéo (push) ; AC-12 attend un PC Windows.
       en anglais, clair et sombre, 800 à 1280+, validés par Matéo sur
       captures ; « Masquer » sur E4 à E6.
 - [x] AC-10 Plateformes : macOS, Linux, web, mobile inchangés.
-- [ ] AC-11 Essai automatique sous Windows (Q8.1) : relance et données
+- [x] AC-11 Essai automatique sous Windows (Q8.1) : relance et données
       intactes, preuve du run.
 - [ ] AC-12 Essai réel sous Windows (Q8.2) : mise à jour 0.1.98 → 0.1.99
       par le bouton, relance, pas d'alerte SmartScreen, réglages, designs et
@@ -628,6 +628,40 @@ Feature: Mise à jour Windows en un clic
 - Preuves : format sans changement ; analyse 0 erreur, 0 avertissement ;
   suite : tout vert sauf « AC-7 Kill » (`process_upscale_runner_test`,
   instable, déjà relevé sur `main`).
+
+## Essai automatique sous Windows (AC-11, 2026-12-22)
+
+Branche poussée sur le mot de Matéo (« Pousse la branche »). Workflow
+« Windows update test », runner `windows-latest` :
+
+| Run | Commit | Issue |
+|-----|--------|-------|
+| 51029860034 | 6c27cf4 | Échec **du script** après l'installation de 0.1.98 (en mode strict, `.Count` sur une liste vide) ; installation silencieuse code 0, version 0.1.98, `unins000.exe` présent |
+| 51031690046 | f3c4e3c | Vert : aucune vérification en échec (détail masqué par la limite de 10 annotations de GitHub) |
+| 51033269779 | 99ad473 | Vert, **27 / 27** vérifications lues dans le bilan |
+
+Prouvé sur un vrai Windows :
+- installation silencieuse sans `/RELAUNCH` : l'app ne démarre pas ;
+  `unins000.exe` est à côté de l'exe (détection « installée ») ;
+- au premier lancement, l'app écrit `settings.json` dans
+  `%APPDATA%\dev.thiebaultmateo\proxyforge` ;
+- mise à jour 0.1.98 → 0.1.99 avec les arguments de l'app, app fermée
+  juste après le démarrage de l'installeur : code 0, 0.1.99 installée,
+  journal écrit dans un dossier dont le nom contient un espace, **app
+  relancée par l'installeur** ;
+- même mise à jour avec l'app laissée ouverte : l'installeur la ferme
+  puis la relance ;
+- après chaque mise à jour : `settings.json` identique, témoins de
+  `%APPDATA%` (racine et `designs\`) et de `%LOCALAPPDATA%` intacts, clé
+  `HKCU\Software\proxyforge` intacte ;
+- installation silencieuse sans `/RELAUNCH` sur une app installée : pas de
+  relance.
+
+Limites : les deux installeurs contiennent le même binaire (seule la
+version de l'installeur change) : le parcours du bouton dans l'app
+(téléchargement réel, `restart()`) n'est pas exercé ici ; pas de session
+interactive ordinaire, donc **SmartScreen non prouvé** (reste AC-12, sur
+un PC).
 
 ## Hors scope
 
