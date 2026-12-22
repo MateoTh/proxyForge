@@ -41,6 +41,8 @@ flutter:
   assets:
     - assets/backs/
     - assets/licenses/
+    # FT-137 : gabarit de coupe de Silhouette Card Maker (MIT).
+    - assets/silhouette/
     # FT-075 : noms de jetons français → anglais (tool/gen_token_names_fr.py).
     - assets/token_names_fr.json
     # FT-091 : licences des polices embarquées.

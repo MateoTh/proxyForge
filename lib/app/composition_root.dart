@@ -41,6 +41,7 @@ import '../features/forge/domain/bundled_engine.dart';
 import '../features/forge/domain/forge_orchestrator.dart';
 import '../features/forge/domain/models/host_os.dart';
 import '../features/forge/domain/engine_detector.dart';
+import '../features/forge/domain/studio3_writer.dart';
 import '../features/forge/presentation/cubit/forge_cubit.dart';
 import 'desktop_defaults.dart';
 
@@ -152,6 +153,9 @@ Future<ForgeCubit> buildForgeCubit() async {
     deckCodec: const IsolateDeckCodec(),
     deckSaver: const FilePickerDeckSaver(),
     appVersion: appVersion,
+    // FT-137 L3 : gabarit du fichier de coupe Silhouette (.studio3).
+    cutFileTemplate: () async =>
+        (await rootBundle.load(studio3TemplateAsset)).buffer.asUint8List(),
     backImageStore: AssetBackImageStore(
       directory: Directory(p.join(cacheRoot.path, 'backs')),
       bundle: rootBundle,

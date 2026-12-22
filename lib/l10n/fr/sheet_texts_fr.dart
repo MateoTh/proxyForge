@@ -13,6 +13,9 @@ class SheetTextsFr implements SheetTexts {
   String silhouetteTemplate(String template, String what, String half) =>
       'Gabarit Silhouette $template · $what$half';
   @override
+  String silhouetteCutFile(String name, String what, String half) =>
+      'Fichier de coupe « $name » · $what$half';
+  @override
   String silhouetteSheet(int number) => 'feuille $number';
   @override
   String get silhouetteCalibration => 'calibrage';

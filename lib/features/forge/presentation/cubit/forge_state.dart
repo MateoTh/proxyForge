@@ -10,6 +10,7 @@ import 'state/run_progress.dart';
 import 'state/copy_art.dart';
 import 'state/preview_state.dart';
 import 'state/render_status.dart';
+import 'state/layout_editor_state.dart';
 
 export 'deck_transfer_state.dart';
 export 'state/decklist_input.dart';
@@ -22,6 +23,7 @@ export 'state/zoom_session.dart';
 export 'state/preview_state.dart';
 export 'state/preview_undo.dart';
 export 'state/render_status.dart';
+export 'state/layout_editor_state.dart';
 
 enum ForgePhase { idle, running, done, failed, preview }
 
@@ -52,7 +54,20 @@ class ForgeState extends Equatable {
     this.deckExport,
     this.deckTransfer = false,
     this.collapsed = const {},
+    this.layoutEditor,
+    this.layoutUndo,
+    this.cutFileNotice,
   });
+
+  /// FT-137 L3 : toast après l'export du fichier de coupe ; `null` : aucun.
+  final CutFileNotice? cutFileNotice;
+
+  /// FT-137 : identifiant de la perso ouverte dans l'éditeur plein écran
+  /// (desktop, web large) ; `null` : éditeur fermé.
+  final String? layoutEditor;
+
+  /// FT-137 : perso supprimée, en attente du toast « Annuler ».
+  final LayoutUndo? layoutUndo;
 
   /// FT-123 : catégories repliées du panneau ; retenues jusqu'à la
   /// fermeture de l'app, jamais enregistrées.
@@ -142,8 +157,20 @@ class ForgeState extends Equatable {
     Object? importNotice = _unset,
     Object? deckExport = _unset,
     Set<ArtCategory>? collapsed,
+    Object? layoutEditor = _unset,
+    Object? layoutUndo = _unset,
+    Object? cutFileNotice = _unset,
   }) {
     return ForgeState(
+      cutFileNotice: cutFileNotice == _unset
+          ? this.cutFileNotice
+          : cutFileNotice as CutFileNotice?,
+      layoutEditor: layoutEditor == _unset
+          ? this.layoutEditor
+          : layoutEditor as String?,
+      layoutUndo: layoutUndo == _unset
+          ? this.layoutUndo
+          : layoutUndo as LayoutUndo?,
       collapsed: collapsed ?? this.collapsed,
       deckImport: deckImport == _unset
           ? this.deckImport
@@ -203,5 +230,8 @@ class ForgeState extends Equatable {
     deckExport,
     deckTransfer,
     collapsed,
+    layoutEditor,
+    layoutUndo,
+    cutFileNotice,
   ];
 }

@@ -42,8 +42,9 @@ mixin _SettingsOps on _ForgeCubitBase {
     );
   }
 
+  /// FT-137 (Q13) : une perso faite pour un autre papier est oubliée.
   void setPaper(PaperSize paper) =>
-      _setPrint(state.settings.print.copyWith(paper: paper));
+      _setPrint(state.settings.print.withPaper(paper));
 
   void setBleed(Bleed bleed) =>
       _setPrint(state.settings.print.copyWith(bleed: bleed));
@@ -54,8 +55,9 @@ mixin _SettingsOps on _ForgeCubitBase {
   void setCutMarks(CutMarks cutMarks) =>
       _setPrint(state.settings.print.copyWith(cutMarks: cutMarks));
 
+  /// FT-137 : choisir une fixe oublie la perso.
   void setCutLayout(CutLayout cutLayout) =>
-      _setPrint(state.settings.print.copyWith(cutLayout: cutLayout));
+      _setPrint(state.settings.print.withCutLayout(cutLayout));
 
   void setCardMarks(CardMarks cardMarks) =>
       _setPrint(state.settings.print.copyWith(cardMarks: cardMarks));

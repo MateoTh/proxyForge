@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'dart:async';
@@ -286,7 +287,12 @@ class ForgeHarness {
     deckCodec: const ArchiveDeckCodec(),
     deckSaver: deckSaver,
     appVersion: '0.1.5',
+    cutFileTemplate: cutFileTemplate,
   );
+
+  /// FT-137 L3 : le gabarit SCM embarqué, lu sur le disque.
+  Future<Uint8List> Function() cutFileTemplate = () async =>
+      File('assets/silhouette/a4-standard-v5.studio3').readAsBytesSync();
 }
 
 /// FT-121 : enregistrement simulé ; `/saved/<nom>` ou `null` si [cancel].

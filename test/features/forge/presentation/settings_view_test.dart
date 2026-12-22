@@ -170,8 +170,9 @@ void main() {
       await _pump(tester, state);
       final order = [
         'Papier',
-        'Disposition de coupe',
-        gridSlug(state.settings.print),
+        // FT-137 (Q10) : la liste « Disposition » remplace le segmenté et
+        // la ligne de grille.
+        'Disposition',
         'Fond perdu',
         'Traits de coupe',
         'Traits aux cartes',
@@ -235,7 +236,7 @@ void main() {
       ]) {
         expect(_greyed(tester, row), isTrue, reason: row);
       }
-      expect(_greyed(tester, 'Disposition de coupe'), isFalse);
+      expect(_greyed(tester, 'Disposition'), isFalse);
     });
 
     testWidgets('AC-4 - cases du dos : 72 de large, vignette 48 × 67', (

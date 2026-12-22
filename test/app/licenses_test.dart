@@ -13,12 +13,14 @@ void main() {
 
       final entries = await proxyforgeLicenses(load).toList();
 
-      // Une entrée par composant tiers embarqué (FT-091 : + 3 polices OFL).
-      expect(entries, hasLength(6));
+      // Une entrée par composant tiers embarqué (FT-091 : + 3 polices OFL ;
+      // FT-137 : + le gabarit de coupe de Silhouette Card Maker).
+      expect(entries, hasLength(7));
       final packages = entries.map((e) => e.packages.toList()).toList();
       expect(packages, [
         ['upscayl-bin (AGPL-3.0)'],
         ['Real-ESRGAN models (BSD-3-Clause)'],
+        ['Silhouette Card Maker (MIT)'],
         ['proxyforge'],
         ['Archivo (OFL-1.1)'],
         ['Martian Mono (OFL-1.1)'],
@@ -34,6 +36,7 @@ void main() {
       expect(requested, [
         'assets/licenses/upscayl-bin-AGPL-3.0.txt',
         'assets/licenses/Real-ESRGAN-models-BSD-3.txt',
+        'assets/licenses/silhouette-card-maker-MIT.txt',
         'assets/licenses/NOTICE.txt',
         'assets/fonts/OFL-Archivo.txt',
         'assets/fonts/OFL-MartianMono.txt',

@@ -138,6 +138,9 @@ class PageGrid extends Equatable {
     required this.blockRows,
     this.split = SheetSplit.none,
     this.rowGap = 0,
+    this.columnGap = 0,
+    this.blanks = const {},
+    this.custom = false,
   });
 
   final PaperSize paper;
@@ -160,12 +163,91 @@ class PageGrid extends Equatable {
   final int blockRows;
 
   /// Espace entre deux bandes (FT-058 Presse). 0 = tuiles jointives (Massicot).
+  /// Disposition perso (FT-137) : écart entre traits de coupe moins deux fonds
+  /// perdus, **négatif** quand le fond perdu est coupé au milieu de l'écart.
   final double rowGap;
 
-  int get perPage => columns * rows;
+  /// Espace entre deux tuiles d'une même ligne (FT-137), comme [rowGap] ; 0
+  /// pour les trois dispositions fixes.
+  final double columnGap;
+
+  /// Emplacements laissés vides d'une disposition perso (FT-137), en
+  /// (colonne, ligne) ; vide pour les fixes.
+  final Set<(int, int)> blanks;
+
+  /// Grille d'une disposition perso (FT-137) : traits de coupe et repères se
+  /// calculent sur les cartes réelles, fond perdu coupé, verso en miroir.
+  final bool custom;
+
+  /// Cartes par feuille (FT-137, Q6) : les emplacements vides ne comptent pas.
+  int get perPage => columns * rows - blanks.length;
+
+  /// Emplacements utilisables, dans l'ordre de lecture.
+  List<(int, int)> get positions => [
+    for (var r = 0; r < rows; r++)
+      for (var c = 0; c < columns; c++)
+        if (!blanks.contains((c, r))) (c, r),
+  ];
+
+  /// Découpe du fond perdu (FT-137, M4) : quand deux cartes sont plus
+  /// proches que deux fonds perdus, chacun s'arrête au milieu de l'écart ; le
+  /// pourtour reste entier. `null` : la tuile entière (toujours pour les
+  /// fixes).
+  RectMm? clip(int column, int row) {
+    if (!custom || (columnGap >= 0 && rowGap >= 0)) return null;
+    final t = tile(column, row);
+    final k = card(column, row);
+    var left = t.x;
+    var right = t.right;
+    var top = t.y;
+    var bottom = t.bottom;
+    if (columnGap < 0) {
+      if (column > 0) left = (card(column - 1, row).right + k.x) / 2;
+      if (column < columns - 1) right = (k.right + card(column + 1, row).x) / 2;
+    }
+    if (rowGap < 0) {
+      if (row > 0) top = (card(column, row - 1).bottom + k.y) / 2;
+      if (row < rows - 1) bottom = (k.bottom + card(column, row + 1).y) / 2;
+    }
+    return RectMm(left, top, right - left, bottom - top);
+  }
+
+  /// Grille de la page verso d'une disposition perso (FT-137, Q4) : le miroir
+  /// de la page recto autour de la charnière [flip] — décalage changé de
+  /// signe sur l'axe retourné, vides en miroir. Les fixes, centrées, sont
+  /// leur propre miroir.
+  PageGrid mirrored(FlipHinge flip) {
+    if (!custom) return this;
+    final columnsMirrored = flip.mirrorsColumns;
+    final width = columns * tileWidth + (columns - 1) * columnGap;
+    final height = rows * tileHeight + (rows - 1) * rowGap;
+    return PageGrid(
+      paper: paper,
+      orientation: orientation,
+      pageWidth: pageWidth,
+      pageHeight: pageHeight,
+      columns: columns,
+      rows: rows,
+      bleed: bleed,
+      tileWidth: tileWidth,
+      tileHeight: tileHeight,
+      originX: columnsMirrored ? pageWidth - originX - width : originX,
+      originY: columnsMirrored ? originY : pageHeight - originY - height,
+      blockColumns: blockColumns,
+      blockRows: blockRows,
+      split: split,
+      rowGap: rowGap,
+      columnGap: columnGap,
+      blanks: {
+        for (final (c, r) in blanks)
+          columnsMirrored ? (columns - 1 - c, r) : (c, rows - 1 - r),
+      },
+      custom: true,
+    );
+  }
 
   RectMm tile(int column, int row) {
-    var x = originX + column * tileWidth;
+    var x = originX + column * (tileWidth + columnGap);
     var y = originY + row * (tileHeight + rowGap);
     switch (split) {
       case SheetSplit.none:
@@ -205,6 +287,9 @@ class PageGrid extends Equatable {
     blockColumns,
     blockRows,
     rowGap,
+    columnGap,
+    blanks,
+    custom,
   ];
 }
 
@@ -222,6 +307,7 @@ class PrintSlot extends Equatable {
     required this.imagePath,
     this.upsideDown = false,
     this.color = ColorCorrection.neutral,
+    this.clip,
   });
 
   final int column;
@@ -247,6 +333,10 @@ class PrintSlot extends Equatable {
   /// Couleur d'impression de l'image et de son fond perdu (FT-060).
   final ColorCorrection color;
 
+  /// Découpe du fond perdu (FT-137, M4) : les rendus ne dessinent l'image
+  /// prolongée que dans ce rectangle ; `null` : toute la tuile.
+  final RectMm? clip;
+
   PrintSlot withColor(ColorCorrection color) => PrintSlot(
     column: column,
     row: row,
@@ -255,6 +345,7 @@ class PrintSlot extends Equatable {
     imagePath: imagePath,
     upsideDown: upsideDown,
     color: color,
+    clip: clip,
   );
 
   @override
@@ -266,6 +357,7 @@ class PrintSlot extends Equatable {
     imagePath,
     upsideDown,
     color,
+    clip,
   ];
 }
 

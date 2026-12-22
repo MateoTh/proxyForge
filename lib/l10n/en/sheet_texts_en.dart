@@ -15,6 +15,9 @@ class SheetTextsEn implements SheetTexts {
   String silhouetteTemplate(String template, String what, String half) =>
       'Silhouette template $template · $what$half';
   @override
+  String silhouetteCutFile(String name, String what, String half) =>
+      'Cut file “$name” · $what$half';
+  @override
   String silhouetteSheet(int number) => 'sheet $number';
   @override
   String get silhouetteCalibration => 'calibration';

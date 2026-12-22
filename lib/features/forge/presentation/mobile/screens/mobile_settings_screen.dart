@@ -44,6 +44,7 @@ class MobileSettingsScreen extends StatefulWidget {
     this.onCardMarkWidth,
     this.onCardMarkColor,
     this.onTwoSided,
+    this.onLayout,
     this.thumbnailImage,
     this.isWeb = false,
   });
@@ -87,6 +88,9 @@ class MobileSettingsScreen extends StatefulWidget {
   /// FT-132 R4 : cartes à deux côtés.
   final ValueChanged<TwoSidedPrint>? onTwoSided;
 
+  /// FT-137 (M8, ED9) : choisir une perso ; ni création ni modification.
+  final ValueChanged<String>? onLayout;
+
   /// Vignettes du dos perso ; `null` : réseau.
   final ThumbnailImage? thumbnailImage;
 
@@ -121,6 +125,7 @@ class _MobileSettingsScreenState extends State<MobileSettingsScreen> {
     onCardMarkWidth: widget.onCardMarkWidth,
     onCardMarkColor: widget.onCardMarkColor,
     onTwoSided: widget.onTwoSided,
+    onLayout: widget.onLayout,
   );
 
   @override

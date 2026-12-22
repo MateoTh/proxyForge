@@ -11,6 +11,7 @@ import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
 import 'package:proxyforge/features/forge/presentation/forge_keys.dart';
+import 'package:proxyforge/features/forge/presentation/widgets/layouts/layout_keys.dart';
 import 'package:proxyforge/features/forge/presentation/formats.dart';
 import 'package:proxyforge/features/forge/presentation/mobile/mobile_forge_page.dart';
 import 'package:proxyforge/features/forge/presentation/mobile/mobile_keys.dart';
@@ -139,9 +140,10 @@ void main() {
       // Libellé au-dessus, menu pleine largeur (marges 16).
       expect(_top(tester, find.text('Papier')), lessThan(_top(tester, paper)));
       expect(tester.getSize(paper).width, _phone.width - 32);
-      final layout = find.byKey(ForgeKeys.segment(CutLayout.guillotine));
+      // FT-137 (Q10, ED9) : la liste de choix remplace le segmenté.
+      final layout = find.byKey(LayoutKeys.fixed(CutLayout.guillotine));
       expect(
-        _top(tester, find.text('Disposition de coupe')),
+        _top(tester, find.text('Disposition')),
         lessThan(_top(tester, layout)),
       );
       expect(find.text('Perso'), findsNothing);
@@ -196,7 +198,7 @@ void main() {
       );
 
       // Disposition agit depuis le premier niveau.
-      final press = find.byKey(ForgeKeys.segment(CutLayout.press));
+      final press = find.byKey(LayoutKeys.fixed(CutLayout.press));
       await tester.ensureVisible(press);
       await _settle(tester);
       await tester.tap(press);
@@ -262,7 +264,7 @@ void main() {
 
       expect(_barTitle('Impression'), findsOneWidget);
       expect(find.byKey(ForgeKeys.paperMenu), findsOneWidget);
-      expect(find.text('Disposition de coupe'), findsOneWidget);
+      expect(find.text('Disposition'), findsOneWidget);
       expect(find.text('Selon la disposition · Massicot'), findsOneWidget);
       expect(
         find.text('Les petits traits aux coins de chaque carte.'),

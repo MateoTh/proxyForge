@@ -8,5 +8,12 @@ proxyforge embarque, comme composants séparés appelés en sous-processus :
 - Modèles Real-ESRGAN — licence BSD-3-Clause.
   LICENSE-Real-ESRGAN-models-BSD-3.txt
 
+proxyforge embarque aussi, comme donnée lue par l'app :
+
+- Gabarit de coupe a4-standard-v5.studio3 de Silhouette Card Maker
+  (https://github.com/Alan-Cha/silhouette-card-maker, commit 0da09b7),
+  licence MIT, Copyright (c) 2025, Alan Cha. Les fichiers de coupe exportés
+  en partent. Licence complète : silhouette-card-maker-MIT.txt
+
 proxyforge invoque upscayl-bin comme exécutable indépendant (agrégation) et
 reste sous sa propre licence.

@@ -12,6 +12,9 @@ abstract interface class SheetTexts {
   /// Repères Silhouette : nom du gabarit, puis la feuille ([what]) et la
   /// moitié haute ou basse ([half], vide sur une feuille entière).
   String silhouetteTemplate(String template, String what, String half);
+
+  /// FT-137 (P1) : planche d'une perso Silhouette, nommée par sa disposition.
+  String silhouetteCutFile(String name, String what, String half);
   String silhouetteSheet(int number);
   String get silhouetteCalibration;
   String get halfTop;

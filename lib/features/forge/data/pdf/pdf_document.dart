@@ -152,8 +152,15 @@ class _PdfDocument {
       final cm = s.upsideDown
           ? '-$w 0 0 -$hgt ${_n(t.right * _k)} ${_n((h - t.y) * _k)} cm'
           : '$w 0 0 $hgt ${_n(t.x * _k)} ${_n((h - t.bottom) * _k)} cm';
+      b.writeln('q');
+      // FT-137 (M4) : fond perdu coupé au milieu d'un écart trop petit.
+      if (s.clip case final c?) {
+        b.writeln(
+          '${_n(c.x * _k)} ${_n((h - c.bottom) * _k)} '
+          '${_n(c.width * _k)} ${_n(c.height * _k)} re W n',
+        );
+      }
       b
-        ..writeln('q')
         ..writeln(cm)
         ..writeln('/Im$id Do')
         ..writeln('Q');

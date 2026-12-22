@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import '../color_correction.dart';
 import '../game/game_id.dart';
+import 'custom_layout.dart';
 import '../../../../l10n/fr/domain_labels_fr.dart';
 
 /// Papiers proposés (FT-010) ; dimensions **portrait** en mm. L'orientation
@@ -134,6 +135,8 @@ class PrintSettings extends Equatable {
     this.cardMarkWidth = 0.1,
     this.cardMarkColor = CardMarkColor.black,
     this.twoSided = TwoSidedPrint.both,
+    this.layouts = const [],
+    this.layoutId,
   });
 
   // FT-132 (Q2) : bornes et pas du détail des traits aux cartes, en mm.
@@ -202,6 +205,79 @@ class PrintSettings extends Equatable {
   /// Cartes à deux faces de jeu (FT-132).
   final TwoSidedPrint twoSided;
 
+  /// Dispositions perso (FT-137), dans l'ordre de création.
+  final List<CustomLayout> layouts;
+
+  /// Perso choisie (FT-137) ; `null` : la fixe [cutLayout]. Quand elle est
+  /// posée, [cutLayout] porte son type (Q8) : une version plus ancienne qui
+  /// relit les réglages retombe sur cette fixe.
+  final String? layoutId;
+
+  /// La perso choisie, si elle existe et qu'elle est faite pour le papier
+  /// courant (M6, Q13) ; sinon la fixe [cutLayout] s'applique.
+  CustomLayout? get activeLayout {
+    final id = layoutId;
+    if (id == null) return null;
+    for (final l in layouts) {
+      if (l.id == id) return l.paper == paper ? l : null;
+    }
+    return null;
+  }
+
+  /// Q13 : changer de papier laisse une perso faite pour un autre papier ;
+  /// l'impression prend la fixe du même type, et revenir au papier d'origine
+  /// ne la re-sélectionne pas.
+  PrintSettings withPaper(PaperSize paper) {
+    final active = activeLayout;
+    if (active == null || active.paper == paper) {
+      return copyWith(paper: paper);
+    }
+    return copyWith(paper: paper, layoutId: null);
+  }
+
+  /// Choisir une disposition fixe oublie la perso.
+  PrintSettings withCutLayout(CutLayout layout) =>
+      copyWith(cutLayout: layout, layoutId: null);
+
+  /// Choisir une perso du papier courant ; sans effet sur une perso
+  /// introuvable ou faite pour un autre papier (grisée, M6).
+  PrintSettings withLayout(String id) {
+    for (final l in layouts) {
+      if (l.id == id && l.paper == paper) {
+        return copyWith(layoutId: id, cutLayout: l.kind);
+      }
+    }
+    return this;
+  }
+
+  /// Ajoute [layout], ou remplace la perso de même identifiant à sa place.
+  PrintSettings saveLayout(CustomLayout layout) {
+    final index = layouts.indexWhere((l) => l.id == layout.id);
+    final next = [...layouts];
+    if (index < 0) {
+      next.add(layout);
+    } else {
+      next[index] = layout;
+    }
+    final chosen = layoutId == layout.id;
+    return copyWith(layouts: next, cutLayout: chosen ? layout.kind : cutLayout);
+  }
+
+  /// Retire la perso [id] ; si c'était la disposition en cours, l'impression
+  /// revient à Massicot (ED6b).
+  PrintSettings removeLayout(String id) {
+    final next = [
+      for (final l in layouts)
+        if (l.id != id) l,
+    ];
+    if (layoutId != id) return copyWith(layouts: next);
+    return copyWith(
+      layouts: next,
+      layoutId: null,
+      cutLayout: CutLayout.guillotine,
+    );
+  }
+
   PrintSettings withCardMarkLength(double mm) =>
       copyWith(cardMarkLength: clampCardMarkLength(mm));
 
@@ -256,6 +332,8 @@ class PrintSettings extends Equatable {
     double? cardMarkWidth,
     CardMarkColor? cardMarkColor,
     TwoSidedPrint? twoSided,
+    List<CustomLayout>? layouts,
+    Object? layoutId = _unset,
   }) {
     return PrintSettings(
       paper: paper ?? this.paper,
@@ -278,6 +356,8 @@ class PrintSettings extends Equatable {
       cardMarkWidth: cardMarkWidth ?? this.cardMarkWidth,
       cardMarkColor: cardMarkColor ?? this.cardMarkColor,
       twoSided: twoSided ?? this.twoSided,
+      layouts: layouts ?? this.layouts,
+      layoutId: layoutId == _unset ? this.layoutId : layoutId as String?,
     );
   }
 
@@ -299,6 +379,8 @@ class PrintSettings extends Equatable {
     cardMarkWidth,
     cardMarkColor,
     twoSided,
+    layouts,
+    layoutId,
   ];
 }
 

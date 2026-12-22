@@ -241,10 +241,8 @@ class WebHomeView extends StatelessWidget {
           // comprise), jamais à moins de 80 du haut.
           final maxSheetHeight =
               pageHeight - WebAppBar.height - 2 * 28 - WebSheet.slugRoom;
-          final grid = PrintPlanner.grid(
-            print.paper,
-            print.bleed,
-            layout: print.cutLayout,
+          final grid = PrintPlanner.gridFor(
+            print,
             // FT-118 : la carte du jeu.
             format: CardFormatScope.of(context),
           );

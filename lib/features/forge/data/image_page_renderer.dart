@@ -67,7 +67,23 @@ Uint8List renderPageBytes(
     );
     // FT-056 : dos tête en bas dans sa case, comme dans le PDF.
     final placed = s.upsideDown ? img.copyRotate(resized, angle: 180) : resized;
-    img.compositeImage(out, placed, dstX: x, dstY: y);
+    final clip = s.clip;
+    if (clip == null) {
+      img.compositeImage(out, placed, dstX: x, dstY: y);
+      continue;
+    }
+    // FT-137 (M4) : seule la part de la tuile dans la découpe est posée.
+    final cx = px(clip.x).clamp(x, x + w).toInt();
+    final cy = px(clip.y).clamp(y, y + h).toInt();
+    final cw = px(clip.right).clamp(x, x + w).toInt() - cx;
+    final ch = px(clip.bottom).clamp(y, y + h).toInt() - cy;
+    if (cw <= 0 || ch <= 0) continue;
+    img.compositeImage(
+      out,
+      img.copyCrop(placed, x: cx - x, y: cy - y, width: cw, height: ch),
+      dstX: cx,
+      dstY: cy,
+    );
   }
   return Uint8List.fromList(img.encodePng(out));
 }

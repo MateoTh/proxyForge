@@ -44,6 +44,15 @@ import 'web/web_app_bar.dart';
 import 'web/web_strokes.dart';
 import 'web/web_home_view.dart';
 import 'widgets/game_scope.dart';
+import 'widgets/card_format_scope.dart';
+import 'widgets/layouts/cut_file_toast.dart';
+import 'widgets/layouts/layout_dialogs.dart';
+import 'widgets/layouts/layout_editor.dart';
+import 'widgets/layouts/layout_keys.dart';
+import 'widgets/layouts/layout_list.dart';
+import 'widgets/layouts/new_layout_dialog.dart';
+import '../domain/models/layout_source.dart';
+import '../domain/models/print_settings.dart';
 
 /// L'écran unique. Un formulaire, pas un assistant : le contenu dépend de
 /// `ForgeState.phase`, le panneau Réglages se superpose.
@@ -734,6 +743,8 @@ class _ForgePageState extends State<ForgePage> {
                                     onCardMarkWidth: cubit.setCardMarkWidth,
                                     onCardMarkColor: cubit.setCardMarkColor,
                                     onTwoSided: cubit.setTwoSided,
+                                    onLayout: cubit.selectLayout,
+                                    layoutEdit: _layoutEdit(context, cubit),
                                     onCalibrate: cubit.buildCalibrationSheet,
                                     onChooseBackImage: cubit.chooseBackImage,
                                     onChooseBackPreset: cubit.chooseBackPreset,
@@ -757,6 +768,48 @@ class _ForgePageState extends State<ForgePage> {
                                   ),
                                 ),
                               ],
+                              // FT-137 (ED3) : l'éditeur couvre l'écran sous
+                              // la barre.
+                              ?_layoutEditor(context, state, cubit),
+                              // FT-137 (ED6c) : « … supprimée · Annuler ».
+                              Positioned(
+                                left: 0,
+                                right: 0,
+                                bottom: 24,
+                                child: ToastPresence(
+                                  toast: switch (state.layoutUndo) {
+                                    final undo? => Center(
+                                      child: UndoBanner(
+                                        message: AppStrings.of(context)
+                                            .layoutDeleted(undo.layout.name),
+                                        undoKey: LayoutKeys.undoDelete,
+                                        onUndo: cubit.undoLayoutDelete,
+                                        onDismiss: cubit.dismissLayoutUndo,
+                                      ),
+                                    ),
+                                    null => null,
+                                  },
+                                ),
+                              ),
+                              // FT-137 L3 (H5) : après l'export du fichier
+                              // de coupe.
+                              Positioned(
+                                left: 0,
+                                right: 0,
+                                bottom: 96,
+                                child: ToastPresence(
+                                  toast: switch (state.cutFileNotice) {
+                                    final notice? => Center(
+                                      child: CutFileToast(
+                                        key: ValueKey(notice),
+                                        notice: notice,
+                                        onDismiss: cubit.dismissCutFileNotice,
+                                      ),
+                                    ),
+                                    null => null,
+                                  },
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -769,6 +822,66 @@ class _ForgePageState extends State<ForgePage> {
           ),
         );
       },
+    );
+  }
+
+  /// FT-137 : gestes d'édition de la liste des dispositions.
+  LayoutEditActions _layoutEdit(BuildContext context, ForgeCubit cubit) =>
+      LayoutEditActions(
+        onNew: () async {
+          final choice = await showNewLayoutDialog(
+            context,
+            print: cubit.state.settings.print,
+            format: CardFormatScope.of(context),
+          );
+          if (choice == null || !mounted) return;
+          cubit.createLayout(choice.$1, name: choice.$2);
+        },
+        onEdit: cubit.openLayoutEditor,
+        onDuplicate: cubit.duplicateLayout,
+        onDelete: (id) => _deleteLayout(context, cubit, id),
+      );
+
+  Future<void> _deleteLayout(
+    BuildContext context,
+    ForgeCubit cubit,
+    String id,
+  ) async {
+    if (!await confirmDeleteLayout(context, cubit.state.settings.print, id) ||
+        !mounted) {
+      return;
+    }
+    cubit.deleteLayout(id);
+  }
+
+  /// FT-137 (ED3) : l'éditeur de la perso ouverte, s'il y en a une.
+  Widget? _layoutEditor(
+    BuildContext context,
+    ForgeState state,
+    ForgeCubit cubit,
+  ) {
+    final id = state.layoutEditor;
+    if (id == null) return null;
+    final print = state.settings.print;
+    final layout = print.layouts.where((l) => l.id == id).firstOrNull;
+    if (layout == null) return null;
+    final s = AppStrings.of(context);
+    return Positioned.fill(
+      child: LayoutEditor(
+        layout: layout,
+        bleed: print.bleed,
+        format: CardFormatScope.of(context),
+        takenNames: {
+          for (final kind in CutLayout.values) s.cutLayoutLabel(kind),
+          for (final l in print.layouts)
+            if (l.id != id) l.name,
+        },
+        onSave: cubit.saveLayout,
+        onClose: cubit.closeLayoutEditor,
+        onDuplicate: () => cubit.duplicateLayout(CustomLayoutSource(id)),
+        onDelete: () => _deleteLayout(context, cubit, id),
+        onExportCutFile: () => cubit.exportCutFile(id),
+      ),
     );
   }
 
@@ -793,6 +906,8 @@ class _ForgePageState extends State<ForgePage> {
   }
 
   void _onEscape(ForgeCubit cubit, ForgeState state) {
+    // FT-137 : l'éditeur garde la main (son retour demande confirmation).
+    if (state.layoutEditor != null) return;
     if (state.preview?.zoom != null) {
       cubit.closeZoom();
     } else if (state.preview?.crop != null) {

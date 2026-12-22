@@ -152,8 +152,9 @@ void main() {
       await _pump(tester, _print((p) => p.copyWith(paper: PaperSize.a4)));
       final order = [
         'Papier',
-        'Disposition de coupe',
-        'A4 portrait · 3 × 3 → 9 cartes par feuille',
+        // FT-137 (Q10) : la liste remplace le segmenté et la ligne de grille.
+        'Disposition',
+        'A4 portrait · 3 × 3 · 9 cartes',
         'Selon la disposition · Massicot',
         'Fond perdu',
         'Traits de coupe',

@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import 'flow_strings.dart';
+import 'layout_strings.dart';
 import 'settings_strings.dart';
 import 'token_print_strings.dart';
 import '../features/forge/domain/game/card_format.dart';
@@ -20,7 +21,7 @@ import 'app_strings_scope.dart';
 /// absent d'une langue empêche la compilation (AC-6). Elle grandit lot
 /// après lot (L0 à L4).
 abstract interface class AppStrings
-    implements FlowStrings, SettingsStrings, TokenPrintStrings {
+    implements FlowStrings, SettingsStrings, TokenPrintStrings, LayoutStrings {
   /// La langue de ces textes.
   DisplayLanguage get language;
 

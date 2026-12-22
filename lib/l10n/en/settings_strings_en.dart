@@ -48,12 +48,7 @@ mixin SettingsStringsEn implements AppStrings {
     CardFormat format = CardFormat.magic,
   }) {
     final hinge = PrintPlanner.hinge(
-      PrintPlanner.grid(
-        print.paper,
-        print.bleed,
-        layout: print.cutLayout,
-        format: format,
-      ).orientation,
+      PrintPlanner.gridFor(print, format: format).orientation,
       print.duplex,
     );
     if (hinge == null) return null;
@@ -126,12 +121,7 @@ mixin SettingsStringsEn implements AppStrings {
 
   @override
   String gridSlug(PrintSettings print, {CardFormat format = CardFormat.magic}) {
-    final g = PrintPlanner.grid(
-      print.paper,
-      print.bleed,
-      layout: print.cutLayout,
-      format: format,
-    );
+    final g = PrintPlanner.gridFor(print, format: format);
     final orientation = g.orientation == PageOrientation.portrait
         ? 'portrait'
         : 'landscape';

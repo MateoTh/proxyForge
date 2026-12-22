@@ -1,8 +1,10 @@
 import 'color_correction.dart';
 import 'game/game_id.dart';
 import 'models/card_language.dart';
+import 'models/custom_layout.dart';
 import 'models/display_language.dart';
 import 'models/forge_settings.dart';
+import 'models/print_plan.dart';
 import 'models/print_settings.dart';
 
 /// JSON ↔ `ForgeSettings` (EN-004), pur. FT-132 : cinq clés nouvelles sous
@@ -42,8 +44,85 @@ abstract final class SettingsCodec {
       'cardMarkWidth': s.print.cardMarkWidth,
       'cardMarkColor': s.print.cardMarkColor.name,
       'twoSided': s.print.twoSided.name,
+      'layoutId': s.print.layoutId,
     },
+    // FT-137 (Q8) : les dispositions perso, à la racine.
+    'layouts': [for (final l in s.print.layouts) _encodeLayout(l)],
   };
+
+  static Map<String, Object?> _encodeLayout(CustomLayout l) => {
+    'id': l.id,
+    'name': l.name,
+    'kind': l.kind.name,
+    'paper': l.paper.name,
+    'orientation': l.orientation.name,
+    'columns': l.columns,
+    'rows': l.rows,
+    'gapX': l.gapX,
+    'gapY': l.gapY,
+    'offsetX': l.offsetX,
+    'offsetY': l.offsetY,
+    'blanks': [
+      for (final (c, r) in l.blanks) [c, r],
+    ],
+  };
+
+  /// FT-137 : une perso illisible (champ manquant ou d'un mauvais type) est
+  /// ignorée ; les valeurs sont bornées et arrondies comme à la saisie.
+  static CustomLayout? _decodeLayout(Object? json) {
+    if (json is! Map) return null;
+    final id = json['id'];
+    final name = json['name'];
+    final kind = CutLayout.values.asNameMap()[json['kind']];
+    final paper = PaperSize.values.asNameMap()[json['paper']];
+    final orientation = PageOrientation.values.asNameMap()[json['orientation']];
+    final columns = json['columns'];
+    final rows = json['rows'];
+    final gapX = json['gapX'];
+    final gapY = json['gapY'];
+    if (id is! String ||
+        id.isEmpty ||
+        name is! String ||
+        kind == null ||
+        paper == null ||
+        orientation == null ||
+        columns is! int ||
+        rows is! int ||
+        gapX is! num ||
+        gapY is! num) {
+      return null;
+    }
+    final offsetX = json['offsetX'];
+    final offsetY = json['offsetY'];
+    final blanks = <SlotPos>{};
+    if (json['blanks'] case final List<Object?> list) {
+      for (final b in list) {
+        if (b case [final int c, final int r]) blanks.add((c, r));
+      }
+    }
+    var layout = CustomLayout(
+      id: id,
+      name: name,
+      kind: kind,
+      paper: paper,
+      orientation: orientation,
+      columns: 1,
+      rows: 1,
+      gapX: 0,
+      gapY: 0,
+    );
+    layout = layout
+        .withColumns(columns)
+        .withRows(rows)
+        .withGapX(gapX.toDouble())
+        .withGapY(gapY.toDouble())
+        .withOffsetX(offsetX is num ? offsetX.toDouble() : 0)
+        .withOffsetY(offsetY is num ? offsetY.toDouble() : 0);
+    for (final pos in blanks) {
+      layout = layout.toggleBlank(pos);
+    }
+    return layout;
+  }
 
   /// `null` si [json] n'est pas un objet de la version connue.
   static ForgeSettings? decode(Object? json, {required ForgeSettings initial}) {
@@ -71,6 +150,22 @@ abstract final class SettingsCodec {
     // les amorces des arrondis mesuraient 1,5 mm : on relit de quoi garder
     // le même PDF.
     final legacy = !p.containsKey('cardMarkLength');
+    // FT-137 : dispositions perso ; la première d'un identifiant gagne.
+    final layouts = <CustomLayout>[];
+    if (json['layouts'] case final List<Object?> list) {
+      for (final item in list) {
+        final l = _decodeLayout(item);
+        if (l != null && !layouts.any((e) => e.id == l.id)) layouts.add(l);
+      }
+    }
+    final paper = pick(PaperSize.values, p['paper'], i.paper);
+    // Q13 : une perso choisie introuvable ou faite pour un autre papier est
+    // oubliée ; `cutLayout` garde son type.
+    final layoutId =
+        p['layoutId'] is String &&
+            layouts.any((l) => l.id == p['layoutId'] && l.paper == paper)
+        ? p['layoutId'] as String
+        : null;
     final cutMarks = pick(CutMarks.values, p['cutMarks'], i.cutMarks);
     var cardMarks = pick(CardMarks.values, p['cardMarks'], i.cardMarks);
     if (legacy && cutMarks == CutMarks.none) cardMarks = CardMarks.none;
@@ -114,7 +209,7 @@ abstract final class SettingsCodec {
           ? DisplayLanguage.fromCode(json['displayLanguage'])
           : initial.displayLanguage,
       print: PrintSettings(
-        paper: pick(PaperSize.values, p['paper'], i.paper),
+        paper: paper,
         bleed: pick(Bleed.values, p['bleed'], i.bleed),
         duplex: pick(Duplex.values, p['duplex'], i.duplex),
         cutMarks: cutMarks,
@@ -148,6 +243,8 @@ abstract final class SettingsCodec {
           i.cardMarkColor,
         ),
         twoSided: pick(TwoSidedPrint.values, p['twoSided'], i.twoSided),
+        layouts: layouts,
+        layoutId: layoutId,
       ),
     );
   }

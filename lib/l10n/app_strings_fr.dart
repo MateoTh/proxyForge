@@ -14,11 +14,12 @@ import 'fr/game_copy_fr.dart' as game;
 import 'fr/mobile_formats_fr.dart' as mobile;
 import 'fr/token_print_formats_fr.dart' as tokens;
 import 'fr/web_formats_fr.dart' as web;
+import 'fr/layout_strings_fr.dart';
 
 /// Le français de l'app, repris au caractère près (FT-130, I1) : chaque
 /// texte délègue au code français d'origine, déplacé tel quel sous `fr/`.
 class AppStringsFr
-    with FlowStringsFr, SettingsStringsFr, TokenPrintStringsFr
+    with FlowStringsFr, SettingsStringsFr, TokenPrintStringsFr, LayoutStringsFr
     implements AppStrings {
   const AppStringsFr();
 
