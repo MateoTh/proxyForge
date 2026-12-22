@@ -947,6 +947,65 @@ void main() {
       expect(text(c), '1 Lightning Bolt (2ED) 162 [mpc: dom1 Dom]\n');
       expect(preview(c).cards.single.mpcLabel, 'MPC · Dom');
     });
+
+    // Relecture de L3 : un design couvre l'art de sa ligne sans l'effacer.
+    for (final here in const [true, false]) {
+      final where = here ? 'with a catalog' : 'without a catalog';
+
+      test('Another copy moves: the covered art stays ($where)', () async {
+        if (!here) h.mpc = null;
+        const covered =
+            '1 Lightning Bolt (2ED) 162 [perso: Bolt alter] [mpc: dom1 Dom]\n';
+        final c = await opened(
+          text: '$covered${'1 Lightning Bolt (2ED) 162\n'}',
+          library: [alter],
+        );
+        await c.openCopy('OB', 1);
+        c.selectVariant(variant(c, 'm11'));
+        expect(text(c), '$covered${'1 Lightning Bolt (M11) 149\n'}');
+        expect(preview(c).shownWarnings.mpcUnavailable, 0);
+        await c.renameDesign(alter, 'Autre nom');
+        c.selectVariant(variant(c, '2ed'));
+        expect(text(c), contains('[perso: Autre nom] [mpc: dom1 Dom]'));
+      });
+
+      test('A token finds its art again, and keeps it ($where)', () async {
+        if (!here) h.mpc = null;
+        final gold = Design(
+          id: 'or',
+          name: 'Or',
+          identity: 'OT',
+          cardName: 'Treasure',
+          createdAt: DateTime.utc(2026, 11, 1),
+          frontPath: '/designs/or-front.png',
+          size: const ImageSize(644, 900),
+        );
+        final c = await opened(
+          text:
+              '1 Sol Ring (C21) 263\n\n// Jetons\n'
+              '2 Treasure (TAFR) 15 [perso: Or] [mpc: tre1 Dom]\n',
+          library: [gold],
+        );
+        await c.deleteDesign(gold);
+        await pumpEventQueue(times: 50);
+        final token = preview(c).tokens.single;
+        expect(token.card.mpcLabel, here ? 'MPC · Dom' : null);
+        expect(preview(c).shownWarnings.mpcUnavailable, here ? 0 : 1);
+        c.setTokenQty(token.key, 3);
+        expect(text(c), contains('3 Treasure (TAFR) 15 [mpc: tre1 Dom]\n'));
+      });
+    }
+
+    test('A printing chosen over the design takes both away', () async {
+      final c = await opened(
+        text:
+            '1 Lightning Bolt (2ED) 162 [perso: Bolt alter] [mpc: dom1 Dom]\n',
+        library: [alter],
+      );
+      await c.openCard(preview(c).cards.single.key);
+      c.selectVariant(variant(c, 'm11'));
+      expect(text(c), '1 Lightning Bolt (M11) 149\n');
+    });
   });
 
   /// Le site, une version de store : le jeu n'a pas de catalogue (AC-21).
@@ -1083,6 +1142,89 @@ void main() {
         ),
       );
       expect(text(c), contains('1 Treasure (TAFR) 15 [mpc: tre1 Dom]\n'));
+    });
+
+    // Relecture de L3 : chaque exemplaire garde le sien, sans le donner.
+    group('two arts on the same card', () {
+      const two =
+          '1 Lightning Bolt (2ED) 162 [mpc: aaa Dom]\n'
+          '1 Lightning Bolt (2ED) 162 [mpc: bbb Eve]\n'
+          '2 Lightning Bolt (2ED) 162\n1 Sol Ring (C21) 263\n';
+      const moved =
+          '1 Lightning Bolt (M11) 149 [mpc: aaa Dom]\n'
+          '1 Lightning Bolt (M11) 149 [mpc: bbb Eve]\n'
+          '2 Lightning Bolt (M11) 149\n1 Sol Ring (C21) 263\n';
+
+      for (final from in const [0, 1, 3]) {
+        test('« Aux N » from copy ${from + 1}', () async {
+          final c = await opened(text: two);
+          await c.openCopy('OB', from);
+          c.applyVariantToAll(variant(c, 'm11'));
+          expect(text(c), moved);
+          expect(preview(c).shownWarnings.mpcUnavailable, 2);
+          expect(preview(c).allCopiesSame('OB'), isTrue);
+          expect(preview(c).openCard!.code, 'M11 149');
+          expect(preview(c).openCopyRef!.index, from);
+          c.undoPreview();
+          expect(text(c), two);
+        });
+      }
+
+      test('« Appliquer aux N exemplaires »', () async {
+        final c = await opened(text: two);
+        await c.openCopy('OB', 3);
+        c.selectVariant(variant(c, 'm11'));
+        c.applyToAllCopies();
+        expect(text(c), moved);
+        // Rien de plus à appliquer.
+        final undo = preview(c).undo;
+        c.applyToAllCopies();
+        expect(preview(c).undo, undo);
+      });
+
+      test('« Déjà appliqués » lists what is seen', () async {
+        final c = await opened(text: two);
+        await c.openCopy('OB', 0);
+        expect(preview(c).appliedArts, isEmpty);
+        await c.openCopy('OB', 3);
+        c.selectVariant(variant(c, 'm11'));
+        final applied = preview(c).appliedArts.single;
+        expect(applied.qty, 3);
+        expect(preview(c).groupShowing('OB', applied.art), isNotNull);
+      });
+
+      test('« Déjà appliqués » gives the printing, not the art', () async {
+        final c = await opened(text: two);
+        await c.openCopy('OB', 3);
+        c.selectVariant(variant(c, 'm11'));
+        await c.openCopy('OB', 1);
+        c.applyArtToCopy(preview(c).appliedArts.single.art);
+        expect(
+          text(c),
+          '1 Lightning Bolt (2ED) 162 [mpc: aaa Dom]\n'
+          '1 Lightning Bolt (M11) 149 [mpc: bbb Eve]\n'
+          '1 Lightning Bolt (2ED) 162\n'
+          '1 Lightning Bolt (M11) 149\n1 Sol Ring (C21) 263\n',
+        );
+        expect(preview(c).openCard!.code, 'M11 149');
+        // Et le retour, depuis l'exemplaire sans art.
+        await c.openCopy('OB', 3);
+        c.applyArtToCopy(preview(c).appliedArts.single.art);
+        expect(text(c), contains('2 Lightning Bolt (2ED) 162\n'));
+      });
+    });
+
+    test('A token left out no longer counts', () async {
+      final c = await opened(
+        text:
+            '1 Sol Ring (C21) 263\n\n// Jetons\n'
+            '1 Treasure (TAFR) 15 [mpc: tre1 Dom]\n'
+            '1 Soldier (TMKC) 3\n',
+      );
+      expect(preview(c).shownWarnings.mpcUnavailable, 1);
+      c.toggleToken(preview(c).tokens.first.key);
+      expect(text(c), isNot(contains('tre1')));
+      expect(preview(c).shownWarnings.mpcUnavailable, 0);
     });
 
     test('A card taken out no longer counts', () async {

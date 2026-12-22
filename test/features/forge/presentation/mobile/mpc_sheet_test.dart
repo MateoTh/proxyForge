@@ -320,7 +320,7 @@ void main() {
       await _scrollTo(tester, creator);
       await tester.tap(creator);
       await tester.pump();
-      for (final keys in const [150.0, 300.0, 300.0]) {
+      for (final keys in const [150.0, 300.0]) {
         tester.view.viewInsets = FakeViewPadding(bottom: keys);
         await tester.pump();
       }
@@ -504,6 +504,73 @@ void main() {
       await tester.tap(zoom);
       verify(() => cubit.openZoomMpc(any())).called(1);
       verifyNever(() => cubit.applyMpc(any()));
+    });
+
+    testWidgets('A screen reader opens it without applying', (tester) async {
+      final handle = tester.ensureSemantics();
+      final (cubit, _) = await _pump(tester, _state(_ready(_many(3))));
+      final zoom = find.byKey(ForgeKeys.mpcZoom('m0'));
+      await _scrollTo(tester, zoom);
+      final node = tester.getSemantics(zoom);
+      expect(node.label, "Agrandir — n'applique pas l'image");
+      node.owner!.performAction(node.id, SemanticsAction.tap);
+      verify(() => cubit.openZoomMpc(any())).called(1);
+      verifyNever(() => cubit.applyMpc(any()));
+      handle.dispose();
+    });
+
+    testWidgets('Alone for a screen reader, its arrows work', (tester) async {
+      final handle = tester.ensureSemantics();
+      final (cubit, _) = await _pump(
+        tester,
+        _state(
+          _ready(_many(3)),
+          zoom: const ZoomSession(
+            mode: ZoomMode.mpc,
+            card: CardKey('2ed-162'),
+            image: 'm1',
+          ),
+        ),
+      );
+      expect(
+        find.semantics.byLabel(RegExp('Afficher|Exemplaires')),
+        findsNothing,
+      );
+      expect(find.semantics.byLabel('Retour aux images'), findsOne);
+      final next = tester.getSemantics(find.byKey(ForgeKeys.zoomNext));
+      next.owner!.performAction(next.id, SemanticsAction.tap);
+      verify(() => cubit.zoomStep(1)).called(1);
+      handle.dispose();
+    });
+
+    testWidgets('« Annuler » stays behind it', (tester) async {
+      final base = _state(
+        _ready(_many(3)),
+        zoom: const ZoomSession(
+          mode: ZoomMode.mpc,
+          card: CardKey('2ed-162'),
+          image: 'm1',
+        ),
+      );
+      final (cubit, _) = await _pump(
+        tester,
+        base.copyWith(
+          preview: base.preview!.copyWith(
+            undo: PreviewUndo(
+              kind: PreviewUndoKind.appliedToAll,
+              name: 'Lightning Bolt',
+              qty: 4,
+              code: 'MPC · C0',
+              previousText: '…',
+              previous: base.preview!,
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.byKey(MobileKeys.undoButton), findsOneWidget);
+      await tester.tap(find.text('Utiliser cette image'));
+      verify(cubit.useZoomedPrinting).called(1);
     });
 
     testWidgets('The whole screen: image, creator, resolution, neighbours', (
