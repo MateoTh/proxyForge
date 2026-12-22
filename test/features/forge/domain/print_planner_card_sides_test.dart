@@ -181,7 +181,7 @@ void main() {
         for (var i = 0; i < 15; i++) _entry('s-$i'),
       ],
       resolved: deck,
-    ).fill!;
+    ).fill;
     void check(
       PrintSettings s,
       TwoSidedPrint? v, {

@@ -108,6 +108,7 @@ LanguageBinding bindLanguages(
       designId: e.designId,
       lang: e.lang,
       resolvedLang: lang,
+      sides: e.sides,
     );
     out.add(bound);
     cards.putIfAbsent(bound.key, () => card);

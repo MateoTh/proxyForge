@@ -95,6 +95,12 @@ Future<_MockCubit> _pump(
   return cubit;
 }
 
+/// Durée fixe : une vignette en attente anime son squelette sans fin.
+Future<void> _settle(WidgetTester tester) async {
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 600));
+}
+
 void main() {
   setUpAll(loadBundledFonts);
 
@@ -127,10 +133,10 @@ void main() {
     final cubit = await _pump(tester, _state(qty: 2));
     expect(find.text('Vaut pour les 2 exemplaires.'), findsOneWidget);
     await tester.tap(menu);
-    await tester.pumpAndSettle();
+    await _settle(tester);
     expect(tester.takeException(), isNull);
     await tester.tap(find.byKey(ForgeKeys.sidesOption(TwoSidedPrint.back)));
-    await tester.pumpAndSettle();
+    await _settle(tester);
     verify(() => cubit.setCardSides('OV', TwoSidedPrint.back)).called(1);
   });
 

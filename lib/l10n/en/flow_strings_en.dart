@@ -733,6 +733,37 @@ mixin FlowStringsEn implements FlowStrings {
   @override
   String get removeFromDeckOnlyCard => 'It’s the only card in the deck';
   @override
+  String get sidesToPrintLabel => 'Sides to print';
+  static String _sides(TwoSidedPrint value) => switch (value) {
+    TwoSidedPrint.front => 'front',
+    TwoSidedPrint.back => 'back',
+    TwoSidedPrint.both => 'both',
+  };
+  @override
+  String sidesPerSetting(TwoSidedPrint deck) => 'Per setting (${_sides(deck)})';
+  @override
+  String sidesPerSettingShort(TwoSidedPrint deck) =>
+      'Setting (${_sides(deck)})';
+  @override
+  String get sidesPerSettingShortest => 'Setting';
+  @override
+  String sidesScope(int copies) =>
+      copies > 1 ? 'for all $copies copies' : 'for this card';
+  @override
+  String sidesScopeSentence(int copies) =>
+      copies > 1 ? 'Applies to all $copies copies.' : 'Applies to this card.';
+  @override
+  String sidesSemantics(TwoSidedPrint? value, TwoSidedPrint deck, int copies) =>
+      '$sidesToPrintLabel: '
+      '${value == null ? sidesPerSetting(deck) : _sides(value)}, '
+      '${sidesScope(copies)}';
+  @override
+  String sidesMark(TwoSidedPrint value) => switch (value) {
+    TwoSidedPrint.front => 'Front only',
+    TwoSidedPrint.back => 'Back only',
+    TwoSidedPrint.both => 'Both sides',
+  };
+  @override
   String sheetCountLabel(int cards, int sheets) =>
       '${_cards(cards)} · ${sheets == 1 ? '1 sheet' : '$sheets sheets'}';
   @override

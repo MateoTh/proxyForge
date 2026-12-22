@@ -173,6 +173,12 @@ final _menu = find.byKey(ForgeKeys.sidesMenu);
 Finder _in(Finder f, String text) =>
     find.descendant(of: f, matching: find.text(text));
 
+/// Durée fixe : une vignette en attente anime son squelette sans fin.
+Future<void> _settle(WidgetTester tester) async {
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 600));
+}
+
 void main() {
   setUpAll(loadBundledFonts);
 
@@ -202,7 +208,7 @@ void main() {
       final cubit = await _pump(tester, _state());
       expect(find.text('pour cette carte'), findsOneWidget);
       await tester.tap(_menu);
-      await tester.pumpAndSettle();
+      await _settle(tester);
       for (final v in [null, ...TwoSidedPrint.values]) {
         final row = find.byKey(ForgeKeys.sidesOption(v));
         expect(tester.getSize(row).height, 36);
@@ -216,7 +222,7 @@ void main() {
       expect(first.top, closeTo(field.bottom + 5, 0.5));
       expect(first.right, closeTo(field.right - 1, 0.5));
       await tester.tap(find.byKey(ForgeKeys.sidesOption(TwoSidedPrint.front)));
-      await tester.pumpAndSettle();
+      await _settle(tester);
       verify(() => cubit.setCardSides('OV', TwoSidedPrint.front)).called(1);
       expect(find.byKey(ForgeKeys.sidesOption(null)), findsNothing);
     });
@@ -225,16 +231,16 @@ void main() {
       final cubit = await _pump(tester, _state());
       final option = find.byKey(ForgeKeys.sidesOption(null));
       await tester.tap(_menu);
-      await tester.pumpAndSettle();
+      await _settle(tester);
       expect(option, findsOneWidget);
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-      await tester.pumpAndSettle();
+      await _settle(tester);
       expect(option, findsNothing);
       expect(find.byKey(ForgeKeys.printingsPanel), findsOneWidget);
       await tester.tap(_menu);
-      await tester.pumpAndSettle();
+      await _settle(tester);
       await tester.tapAt(const Offset(600, 760));
-      await tester.pumpAndSettle();
+      await _settle(tester);
       expect(option, findsNothing);
       verifyNever(() => cubit.setCardSides(any(), any()));
     });
@@ -249,10 +255,10 @@ void main() {
       final text = tester.widget<Text>(_in(_menu, 'Les deux'));
       expect(text.style!.fontWeight, FontWeight.w700);
       await tester.tap(_menu);
-      await tester.pumpAndSettle();
+      await _settle(tester);
       expect(find.text('Selon le réglage (avant)'), findsOneWidget);
       await tester.tap(find.byKey(ForgeKeys.sidesOption(null)));
-      await tester.pumpAndSettle();
+      await _settle(tester);
       verify(() => cubit.setCardSides('OV', null)).called(1);
     });
 
@@ -302,11 +308,14 @@ void main() {
     }
 
     for (final (width, text, copies, remove) in [
-      (1350.0, 'Selon le réglage (les deux)', true, true),
+      (1370.0, 'Selon le réglage (les deux)', true, true),
+      (1369.0, 'Réglage (les deux)', true, true),
       (1280.0, 'Réglage (les deux)', true, true),
-      (1060.0, 'Réglage (les deux)', true, true),
-      (1059.0, 'Réglage', true, true),
+      (1080.0, 'Réglage (les deux)', true, true),
+      (1079.0, 'Réglage', true, true),
+      (1000.0, 'Réglage', true, true),
       (960.0, 'Réglage', false, true),
+      (910.0, 'Réglage', false, true),
       (880.0, 'Réglage', false, false),
       (800.0, 'Réglage', false, false),
     ]) {
@@ -335,7 +344,7 @@ void main() {
     ) async {
       await _pump(tester, _state(fullArt: true), width: 960);
       await tester.tap(_menu);
-      await tester.pumpAndSettle();
+      await _settle(tester);
       expect(find.text('Selon le réglage (les deux)'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });

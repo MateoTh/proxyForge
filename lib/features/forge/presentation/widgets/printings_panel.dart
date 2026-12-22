@@ -10,6 +10,7 @@ import '../../domain/game/game_id.dart';
 import '../../domain/models/card_language.dart';
 import '../../domain/models/deck_entry.dart';
 import '../../domain/models/design.dart';
+import '../../domain/models/print_settings.dart';
 import '../../domain/models/printing.dart';
 import '../../domain/printing_strip.dart';
 import '../cubit/forge_state.dart';
@@ -31,6 +32,7 @@ import 'printing_tile.dart';
 import 'skeleton.dart';
 import 'game_scope.dart';
 import 'card_copies_controls.dart';
+import 'card_sides_menu.dart';
 
 /// Panneau ancré au-dessus du pied (h 316) : en-tête nom + méta + `x`, bande
 /// horizontale d'impressions, ou squelettes, ou « indisponibles ».
@@ -52,6 +54,8 @@ class PrintingsPanel extends StatelessWidget {
     this.onStepCopy,
     this.onStepCardCopies,
     this.onRemoveCard,
+    this.twoSided = TwoSidedPrint.both,
+    this.onCardSides,
     this.onApplyAll,
     this.onApplyVariantToAll,
     this.collapsed = const {},
@@ -92,6 +96,11 @@ class PrintingsPanel extends StatelessWidget {
   /// deck » (carte seulement).
   final void Function(String groupId, int delta)? onStepCardCopies;
   final ValueChanged<String>? onRemoveCard;
+
+  /// FT-139 : le réglage « Cartes à deux côtés » du deck, et le choix de la
+  /// carte ouverte (`null` : « Selon le réglage »).
+  final TwoSidedPrint twoSided;
+  final void Function(String groupId, TwoSidedPrint? sides)? onCardSides;
 
   /// FT-122 : « Appliquer aux N exemplaires ».
   final VoidCallback? onApplyAll;
@@ -484,10 +493,11 @@ class PrintingsPanel extends StatelessWidget {
   Widget _filtersBar(BuildContext context, List<ArtworkVariant>? variants) {
     final ready = preview.printings == PrintingsLoad.ready;
     final all = ready ? (variants ?? const <ArtworkVariant>[]) : null;
+    final options = all == null
+        ? const ArtFilterOptions()
+        : ArtFilterOptions.of(all);
     return ArtFiltersBar(
-      options: all == null
-          ? const ArtFilterOptions()
-          : ArtFilterOptions.of(all),
+      options: options,
       filters: preview.filters,
       shown: all == null ? null : preview.filters.apply(all).length,
       total: all?.length,
@@ -496,24 +506,56 @@ class PrintingsPanel extends StatelessWidget {
       onSet: onSetFilter ?? (_) {},
       onArtist: onArtistFilter ?? (_) {},
       onClear: onClearFilters ?? () {},
-      trailing: _copiesControls,
+      // FT-139 (Q4) : avec « Pleine illustration », la ligne a trois filtres.
+      trailing: _copiesControls(
+        crowded:
+            options.fullArt &&
+            options.sets.isNotEmpty &&
+            options.artists.isNotEmpty,
+      ),
     );
   }
 
   /// FT-134 (QB1 à QB4) : « Exemplaires », compteur et « Retirer du deck »
-  /// pour une carte ouverte ; rien pour un jeton (Q6).
-  Widget Function(double rowWidth)? get _copiesControls {
+  /// pour une carte ouverte ; rien pour un jeton (Q6). FT-139 (DC1) : avant
+  /// eux, « Côtés à imprimer » d'une carte à deux côtés.
+  Widget Function(double rowWidth)? _copiesControls({required bool crowded}) {
     final card = preview.openCard;
     final onStep = onStepCardCopies;
     final onRemove = onRemoveCard;
     if (card == null || onStep == null || onRemove == null) return null;
     if (preview.tokenFor(card.key) != null) return null;
     final groupId = card.groupId;
-    return (rowWidth) => CardCopiesControls(
-      qty: preview.copyTotal(groupId),
+    final qty = preview.copyTotal(groupId);
+    final onSides = onCardSides;
+    final sides = card.dfc && onSides != null;
+    final tight = sides && crowded;
+    Widget copies(double rowWidth) => CardCopiesControls(
+      qty: qty,
       onStep: (delta) => onStep(groupId, delta),
       onRemove: preview.canRemoveCard(groupId) ? () => onRemove(groupId) : null,
       rowWidth: rowWidth,
+      labelFrom: tight
+          ? CardSidesForm.crowdedLabelMinWidth
+          : CardCopiesControls.labelMinWidth,
+      linkFrom: tight
+          ? CardSidesForm.crowdedLinkMinWidth
+          : CardCopiesControls.linkMinWidth,
+    );
+    if (!sides) return copies;
+    return (rowWidth) => Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 8,
+      children: [
+        CardSidesControl(
+          value: card.sides,
+          deck: twoSided,
+          copies: qty,
+          form: CardSidesForm.of(rowWidth, crowded: crowded),
+          onChanged: (value) => onSides(groupId, value),
+        ),
+        copies(rowWidth),
+      ],
     );
   }
 

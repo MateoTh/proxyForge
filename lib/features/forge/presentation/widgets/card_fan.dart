@@ -4,6 +4,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../domain/models/print_settings.dart';
 import '../cubit/forge_state.dart';
 import '../forge_keys.dart';
 import '../motion/fading_art.dart';
@@ -49,7 +50,12 @@ class CardFan extends StatefulWidget {
     this.onDropImage,
     this.revealLimit,
     this.designCount = 0,
+    this.sidesMark,
   });
+
+  /// FT-139 : exception de la carte (« Avant seul »), écrite sur
+  /// l'exemplaire du dessus.
+  final TwoSidedPrint? sidesMark;
 
   /// FT-077 : designs de Mes designs proposés pour la carte (indicateur
   /// après la légende) ; 0 : pas d'indicateur.
@@ -239,24 +245,25 @@ class _CardFanState extends State<CardFan> {
                 ),
                 delay: _wave && !reduced ? _waveDelay(index) : Duration.zero,
               ),
-            if (card.dfc && backUrl == null)
-              const Positioned(top: 6, left: 6, child: DfcBadge()),
-            if (card.dfc && backUrl != null)
-              Positioned(
-                top: 0,
-                left: 0,
-                child: FlipBadgeButton(
-                  key: ForgeKeys.copyFlip(w.groupId, index),
-                  flipped: flipped,
-                  onTap: () => w.onFlip?.call(index),
-                ),
-              ),
-            if (i == last && w.badge)
-              Positioned(
-                top: 6,
-                right: 6,
-                child: QtyBadge(key: ForgeKeys.cardQty(card.key), qty: w.total),
-              ),
+            TileBadges(
+              leading: [
+                if (card.dfc && backUrl == null)
+                  Padding(
+                    padding: const EdgeInsets.all(6),
+                    child: DfcBadge(sides: i == last ? w.sidesMark : null),
+                  ),
+                if (card.dfc && backUrl != null)
+                  FlipBadgeButton(
+                    key: ForgeKeys.copyFlip(w.groupId, index),
+                    flipped: flipped,
+                    sides: i == last ? w.sidesMark : null,
+                    onTap: () => w.onFlip?.call(index),
+                  ),
+              ],
+              qty: i == last && w.badge
+                  ? QtyBadge(key: ForgeKeys.cardQty(card.key), qty: w.total)
+                  : null,
+            ),
             if (i == last && _hover && w.onZoom != null)
               Positioned(
                 right: 3,

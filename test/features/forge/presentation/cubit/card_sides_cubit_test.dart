@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
+import 'package:proxyforge/features/forge/domain/models/printing.dart';
 import 'package:proxyforge/features/forge/domain/models/resolved_card.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
@@ -37,7 +38,6 @@ void main() {
           final entries = i.positionalArguments.first as List<DeckEntry>;
           final byKey = {
             for (final x in [bolt, blade, _valki, _valkiAlt]) x.key: x,
-            const CardKey('name-valki-god-of-lies'): _valki,
           };
           return ResolveResult(
             resolved: {
@@ -183,14 +183,14 @@ void main() {
     build: () => h.build(),
     act: (c) async {
       await opened(c, duplex: Duplex.off);
-      expect(c.state.preview!.fill!.free, 4, reason: '2 × 2 + 1 slots');
+      expect(c.state.preview!.fill!.free, 13, reason: "A3 : 18 − (2 × 2 + 1)");
       c.setCardSides('OV', TwoSidedPrint.front);
-      expect(c.state.preview!.fill!.free, 6);
+      expect(c.state.preview!.fill!.free, 15);
       expect(c.state.preview!.fill!.cards, 3);
       c.setTwoSided(TwoSidedPrint.front);
       c.setCardSides('OV', TwoSidedPrint.both);
     },
-    verify: (c) => expect(c.state.preview!.fill!.free, 4),
+    verify: (c) => expect(c.state.preview!.fill!.free, 13),
   );
 
   blocTest<ForgeCubit, ForgeState>(

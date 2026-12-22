@@ -12,7 +12,7 @@ updated: 2026-12-22
 started: 2026-12-22
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P3
+phase: P6
 ---
 
 # FT-139 : Cartes à deux côtés, carte par carte
@@ -129,13 +129,14 @@ le code : c'est la carte qui décide. Dans les autres jeux, un suffixe
 
 ### Q4 — La ligne pleine, avec « Pleine illustration »
 
-Largeurs calculées avec les polices de l'app, en français, « 12
-impressions », aucun filtre actif :
+Largeurs mesurées dans l'app (P5 ; la spec validée portait des largeurs
+calculées, 1 336 et 1 056 px, trop justes de 28 et 18 px), en français,
+« 12 impressions », aucun filtre actif :
 
 | Ligne à trois filtres | Largeur demandée |
 |---|---|
-| Menu complet (libellé, 236 px, portée) | 1 336 px |
-| Menu court (pictogramme, « Réglage (les deux) », 196 px) | 1 056 px |
+| Menu complet (libellé, 236 px, portée) | 1 364 px |
+| Menu court (pictogramme, « Réglage (les deux) », 196 px) | 1 074 px |
 | Forme la plus courte (pictogramme et « Réglage ») | 988 px |
 | Forme la plus courte, sans le mot « Exemplaires » | 903 px |
 | Idem, « Retirer du deck » réduit à sa corbeille | 795 px |
@@ -145,9 +146,9 @@ manque 28 px. **R : à trois filtres, le mot « Exemplaires » cède aussi.**
 
 | Largeur | Un ou deux filtres (DC14) | Trois filtres |
 |---|---|---|
-| Menu complet | dès 1 200 px | dès 1 350 px |
-| Menu court | sous 1 200 px | de 1 060 à 1 349 px |
-| Forme la plus courte : « Réglage », « Les deux », « Avant », « Arrière » | jamais | sous 1 060 px |
+| Menu complet | dès 1 200 px | dès 1 370 px |
+| Menu court | sous 1 200 px | de 1 080 à 1 369 px |
+| Forme la plus courte : « Réglage », « Les deux », « Avant », « Arrière » | jamais | sous 1 080 px |
 | « Exemplaires » sans son mot | sous 900 px | sous 1 000 px |
 | « Retirer du deck » en corbeille seule | sous 760 px | sous 910 px |
 
@@ -523,6 +524,7 @@ Fonctionnalité: Côtés à imprimer, carte par carte
 | Date | Décision abandonnée | Nouvelle décision | Impacts |
 |---|---|---|---|
 | 2026-12-22 | Q3.2 de FT-132 : les deux faces toujours téléchargées et agrandies | Q7 (a) : la face non imprimée n'est ni téléchargée ni agrandie, pour l'exception et pour le réglage du deck | `forge_orchestrator.dart`, `print_planner.dart` |
+| 2026-12-22 (P5) | Seuils à trois filtres : 1 350 et 1 060 px (Q4) | 1 370 et 1 080 px, d'après la largeur mesurée dans l'app ; même règle | `card_sides_menu.dart`, tests d'AC-9 |
 
 ## Registre des dettes
 
@@ -532,10 +534,10 @@ Fonctionnalité: Côtés à imprimer, carte par carte
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
-- [ ] Design canonique figé
+- [x] `dart format` : fichiers du chantier sans changement
+- [x] `flutter analyze` : 0 erreur, 0 avertissement
+- [x] `flutter test` : 3 994 verts, 0 rouge
+- [x] Design canonique figé (`refs/deux-cotes-par-carte/`)
 - [ ] QA exécutée
 
 | Date | Verdict | Points bloquants | HEAD attesté |

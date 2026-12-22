@@ -237,6 +237,24 @@ final ForgeState previewPrintings = _preview(
   ),
 );
 
+/// FT-139 : le panneau de Valki (deux côtés), exception ou non au réglage.
+ForgeState _sides(TwoSidedPrint? sides, {bool open = true}) => _preview(
+  (p) => p.copyWith(
+    cards: [
+      for (final c in p.cards)
+        c.dfc ? c.withSides(sides).withQty(open ? 2 : 1) : c,
+    ],
+    open: open ? const CardKey('khm-114') : null,
+    openCopy: open ? const CopyRef('O-khm114', 0) : null,
+    printings: open ? PrintingsLoad.ready : PrintingsLoad.idle,
+    catalogs: {'O-khm114': _nadier},
+  ),
+);
+
+final ForgeState previewSides = _sides(null);
+final ForgeState previewSidesException = _sides(TwoSidedPrint.front);
+final ForgeState previewSidesGrid = _sides(TwoSidedPrint.back, open: false);
+
 final ForgeState previewZoomPrinting = _preview(
   (p) => p.copyWith(
     open: const CardKey('cmm-641'),
@@ -511,6 +529,14 @@ List<Scene> l2Scenes() => [
     Scene('$name done', size: size, state: done, page: page),
     Scene('$name preview', size: size, state: previewGrid, page: page),
     Scene('$name printings', size: size, state: previewPrintings, page: page),
+    Scene('$name sides', size: size, state: previewSides, page: page),
+    Scene(
+      '$name sides exception',
+      size: size,
+      state: previewSidesException,
+      page: page,
+    ),
+    Scene('$name sides grid', size: size, state: previewSidesGrid, page: page),
     Scene(
       '$name zoom printing',
       size: size,
@@ -630,6 +656,13 @@ List<Scene> l2Scenes() => [
         '$name printings ${size.width.toInt()}',
         size: size,
         state: previewPrintings,
+        page: page,
+        phonePadding: name == 'phone',
+      ),
+      Scene(
+        '$name sides ${size.width.toInt()}',
+        size: size,
+        state: previewSides,
         page: page,
         phonePadding: name == 'phone',
       ),

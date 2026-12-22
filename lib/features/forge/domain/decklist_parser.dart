@@ -3,6 +3,8 @@ import 'game/deck_parser.dart';
 import 'models/card_language.dart';
 import 'models/deck_entry.dart';
 import 'models/decklist_parse_result.dart';
+import 'models/print_settings.dart';
+import 'sides_notation.dart';
 
 /// Étape 1 du pipeline : texte de decklist → entrées typées + rejets.
 ///
@@ -71,6 +73,13 @@ class DecklistParser implements DeckParser {
     if (tags == null) return null;
     final codes = languageTag.allMatches(tags).toList();
     return codes.isEmpty ? null : CardLanguage.fromCode(codes.last.group(1));
+  }
+
+  /// Côtés à imprimer portés par les suffixes de [line] (FT-139 ; le dernier
+  /// gagne).
+  static TwoSidedPrint? sidesOf(String line) {
+    final tags = trailingTags.firstMatch(line)?.group(0);
+    return tags == null ? null : readSidesTags(tags);
   }
 
   /// La ligne sans ses suffixes d'export, `trim()`ée.
@@ -192,6 +201,8 @@ class DecklistParser implements DeckParser {
     // non (les jetons restent en anglais).
     final design = designOf(line);
     final lang = section == DeckSection.main ? languageOf(line) : null;
+    // FT-139 : pas pour les jetons ni les lignes paires.
+    final sides = section == DeckSection.main ? sidesOf(line) : null;
     line = stripTags(line);
     final pair = pairLine.firstMatch(line);
     if (pair != null) {
@@ -227,6 +238,7 @@ class DecklistParser implements DeckParser {
         section: section,
         design: design,
         lang: lang,
+        sides: sides,
       );
     }
 
@@ -243,6 +255,7 @@ class DecklistParser implements DeckParser {
         section: section,
         design: design,
         lang: lang,
+        sides: sides,
       );
     }
 

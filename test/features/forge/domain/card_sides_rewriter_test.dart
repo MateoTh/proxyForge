@@ -7,8 +7,8 @@ import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 /// FT-139 AC-2 / AC-3 : le suffixe sur toutes les lignes de la carte, le
 /// reste octet pour octet.
 void main() {
-  const byName = {CardKey('name-Valki, God of Lies')};
-  const khm = {CardKey('khm-114')};
+  final byName = {const CardKey('name-Valki, God of Lies')};
+  final khm = {const CardKey('khm-114')};
 
   group('FT-139 AC-2 rewriteCardSides', () {
     test('Scenario: choisir « Avant » ne change que le suffixe', () {
@@ -109,7 +109,7 @@ void main() {
       expect(
         rewriteCardLines(
           '1 Sol Ring (C21) 263 [côtés: haut]\n',
-          lineKeys: const {CardKey('c21-263')},
+          lineKeys: {const CardKey('c21-263')},
           groups: const [CardLine(qty: 1, set: 'cmm', number: '410')],
         ),
         '1 Sol Ring (CMM) 410 [côtés: haut]\n',

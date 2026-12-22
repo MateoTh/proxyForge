@@ -3,6 +3,7 @@ import '../../../../../l10n/app_strings.dart';
 import 'package:flutter/material.dart';
 
 import '../../../domain/models/card_language.dart';
+import '../../../domain/models/print_settings.dart';
 
 import '../../cubit/forge_state.dart';
 import '../../theme/forge_colors.dart';
@@ -10,7 +11,13 @@ import '../../theme/forge_icons.dart';
 import '../../theme/forge_radius.dart';
 import '../../theme/forge_text.dart';
 import '../../widgets/card_tile.dart'
-    show DfcBadge, LanguageTag, ModifiedDot, QtyBadge, ThumbnailImage;
+    show
+        DfcBadge,
+        LanguageTag,
+        ModifiedDot,
+        QtyBadge,
+        ThumbnailImage,
+        TileBadges;
 import '../../widgets/design_tiles.dart' show PersoLabel;
 import '../mobile_keys.dart';
 import '../../widgets/skeleton.dart';
@@ -29,7 +36,11 @@ class MobileCardTile extends StatefulWidget {
     this.onTap,
     this.grouped = false,
     this.designCount = 0,
+    this.sidesMark,
   });
+
+  /// FT-139 : exception de la carte au réglage du deck (« Avant seul »).
+  final TwoSidedPrint? sidesMark;
 
   /// FT-077 : designs proposés pour la carte (indicateur après le code).
   final int designCount;
@@ -109,12 +120,6 @@ class _MobileCardTileState extends State<MobileCardTile> {
                     // FT-049 AC-9 : plus de coche sur la tuile modifiée — le
                     // point sous l'image suffit ; la coche reste dans la
                     // feuille des impressions.
-                    if (card.qty > 1 || widget.grouped)
-                      Positioned(
-                        top: 6,
-                        right: 6,
-                        child: QtyBadge(qty: card.qty),
-                      ),
                     // FT-079 : basse définition dite en toutes lettres
                     // (pas d'upscale sur mobile).
                     if (card.lowRes && card.design == null)
@@ -138,31 +143,37 @@ class _MobileCardTileState extends State<MobileCardTile> {
                       ),
                     // FT-064 : haut-gauche libre depuis FT-049 ; cible de
                     // 38 × 38 depuis le coin, verso seulement s'il est connu.
-                    if (card.dfc)
-                      Positioned(
-                        top: 0,
-                        left: 0,
-                        child: backUrl == null
-                            ? const Padding(
-                                padding: EdgeInsets.all(8),
-                                child: DfcBadge(),
-                              )
-                            : Semantics(
-                                button: true,
-                                label: AppStrings.of(context)
-                                    .dfcFlipLabel(flipped: flipped),
-                                child: GestureDetector(
-                                  key: MobileKeys.cardFlip(card.key),
-                                  behavior: HitTestBehavior.opaque,
-                                  onTap: () =>
-                                      setState(() => _flipped = !_flipped),
-                                  child: Padding(
-                                    padding: const EdgeInsets.all(8),
-                                    child: DfcBadge(flipped: flipped),
-                                  ),
+                    // FT-139 : avec le mot d'une exception, ×N garde sa place.
+                    TileBadges(
+                      leading: [
+                        if (card.dfc && backUrl == null)
+                          Padding(
+                            padding: const EdgeInsets.all(8),
+                            child: DfcBadge(sides: widget.sidesMark),
+                          ),
+                        if (card.dfc && backUrl != null)
+                          Semantics(
+                            button: true,
+                            label: AppStrings.of(context)
+                                .dfcFlipLabel(flipped: flipped),
+                            child: GestureDetector(
+                              key: MobileKeys.cardFlip(card.key),
+                              behavior: HitTestBehavior.opaque,
+                              onTap: () => setState(() => _flipped = !_flipped),
+                              child: Padding(
+                                padding: const EdgeInsets.all(8),
+                                child: DfcBadge(
+                                  flipped: flipped,
+                                  sides: widget.sidesMark,
                                 ),
                               ),
-                      ),
+                            ),
+                          ),
+                      ],
+                      qty: card.qty > 1 || widget.grouped
+                          ? QtyBadge(qty: card.qty)
+                          : null,
+                    ),
                   ],
                 ),
               ),

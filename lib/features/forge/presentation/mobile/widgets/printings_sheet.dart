@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../../../domain/models/card_language.dart';
 import '../../../domain/models/design.dart';
+import '../../../domain/models/print_settings.dart';
 import '../../../domain/models/printing.dart';
 import '../../../domain/printing_strip.dart';
 import '../../cubit/forge_state.dart';
@@ -20,6 +21,7 @@ import '../../widgets/art_category.dart';
 import '../../widgets/art_filters_bar.dart';
 import '../../widgets/band_tile_size.dart';
 import '../../widgets/card_copies_controls.dart' show RemoveFromDeckLink;
+import '../../widgets/card_sides_menu.dart';
 import '../../widgets/copies_stepper.dart';
 import '../../../domain/art_filters.dart';
 import '../../../domain/game/game_id.dart';
@@ -47,6 +49,8 @@ class PrintingsSheet extends StatelessWidget {
     this.onOpenCopy,
     this.onStepCardCopies,
     this.onRemoveCard,
+    this.twoSided = TwoSidedPrint.both,
+    this.onCardSides,
     this.onApplyAll,
     this.onApplyArt,
     this.onToggleCategory,
@@ -95,6 +99,15 @@ class PrintingsSheet extends StatelessWidget {
   /// seulement, QB6 à QB9).
   final void Function(String groupId, int delta)? onStepCardCopies;
   final ValueChanged<String>? onRemoveCard;
+
+  /// FT-139 : le réglage « Cartes à deux côtés » du deck, et le choix de la
+  /// carte (DC9, DC10).
+  final TwoSidedPrint twoSided;
+  final void Function(String groupId, TwoSidedPrint? sides)? onCardSides;
+
+  /// Hauteur d'écran sous laquelle « Côtés à imprimer » défile avec les arts
+  /// (FT-139, Q5) : le haut fixe ne leur laisserait presque rien.
+  static const double shortScreen = 700;
   final VoidCallback? onApplyAll;
   final ValueChanged<CopyArt>? onApplyArt;
   final ValueChanged<ArtCategory>? onToggleCategory;
@@ -123,7 +136,9 @@ class PrintingsSheet extends StatelessWidget {
     final c = ForgeColors.of(context);
     final card = preview.openCard;
     final copies = _copies;
-    final height = MediaQuery.sizeOf(context).height - top;
+    final screen = MediaQuery.sizeOf(context).height;
+    final height = screen - top;
+    final short = screen < shortScreen;
     return Container(
       key: MobileKeys.sheet,
       height: height,
@@ -147,6 +162,7 @@ class PrintingsSheet extends StatelessWidget {
               ),
               if (card != null && copies > 1) _copiesRow(context, card),
               if (card != null) ?_stepperRow(context, card),
+              if (card != null && !short) ?_sidesRow(context, card),
               if (card?.identity != null) _filters(context),
               Expanded(
                 // FT-128 (MA4) : la bande glisse d'un exemplaire à l'autre.
@@ -162,6 +178,8 @@ class PrintingsSheet extends StatelessWidget {
                           padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                           sliver: SliverList.list(
                             children: [
+                              if (card != null && short)
+                                ?_sidesRow(context, card, padded: false),
                               if (card?.printedName case final printed?)
                                 Padding(
                                   padding: const EdgeInsets.only(bottom: 8),
@@ -281,6 +299,70 @@ class PrintingsSheet extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  /// FT-139 (DC9) : « Côtés à imprimer » d'une carte à deux côtés, sous la
+  /// ligne « Exemplaires » ; la portée dessous.
+  Widget? _sidesRow(
+    BuildContext context,
+    PreviewCard card, {
+    bool padded = true,
+  }) {
+    final onSides = onCardSides;
+    if (onSides == null || !card.dfc) return null;
+    if (preview.tokenFor(card.key) != null) return null;
+    final c = ForgeColors.of(context);
+    final s = AppStrings.of(context);
+    final groupId = card.groupId;
+    final qty = preview.copyTotal(groupId);
+    return Container(
+      key: MobileKeys.sheetSidesRow,
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: c.bd)),
+      ),
+      padding: EdgeInsets.symmetric(horizontal: padded ? 16 : 0, vertical: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 4,
+        children: [
+          Row(
+            spacing: 10,
+            children: [
+              ExcludeSemantics(
+                child: Text(
+                  s.sidesToPrintLabel,
+                  maxLines: 1,
+                  style: ForgeText.ui(ForgeSize.body, color: c.fg3),
+                ),
+              ),
+              Expanded(
+                // Champ étroit (360 de large) : la forme courte.
+                child: LayoutBuilder(
+                  builder: (context, constraints) => CardSidesMenu(
+                    key: MobileKeys.sheetSides,
+                    value: card.sides,
+                    deck: twoSided,
+                    copies: qty,
+                    height: 36,
+                    width: constraints.maxWidth,
+                    defaultLabel: constraints.maxWidth < 225
+                        ? s.sidesPerSettingShort(twoSided)
+                        : s.sidesPerSetting(twoSided),
+                    onChanged: (value) => onSides(groupId, value),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          ExcludeSemantics(
+            child: Text(
+              s.sidesScopeSentence(qty),
+              style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
+            ),
+          ),
+        ],
       ),
     );
   }

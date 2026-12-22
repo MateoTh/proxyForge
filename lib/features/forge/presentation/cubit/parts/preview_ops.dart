@@ -352,6 +352,7 @@ mixin _PreviewOps on _ForgeCubitBase {
       setCode: c.set.isEmpty ? null : c.set,
       number: c.number.isEmpty ? null : c.number,
       back: back,
+      sides: c.sides,
     );
     void register(PreviewCard c) {
       final key = entryOf(c, 1).key;
@@ -447,6 +448,8 @@ List<PreviewCard> _previewCards(
   Set<CardKey> fallen = const {},
   CardLanguage preferred = CardLanguage.en,
 }) {
+  // FT-139 : la première ligne qui la porte décide pour toute la carte.
+  final sides = sidesExceptions(entries, result.resolved);
   final quantities = <CardKey, int>{};
   final firstEntry = <CardKey, DeckEntry>{};
   for (final e in entries) {
@@ -465,6 +468,7 @@ List<PreviewCard> _previewCards(
             library: library,
             fallen: fallen,
             preferred: preferred,
+            sides: sides[decklistKey],
           ),
   ];
 }
@@ -499,6 +503,7 @@ PreviewCard _previewCard(
   DesignLibrary library = const DesignLibrary([]),
   Set<CardKey> fallen = const {},
   CardLanguage preferred = CardLanguage.en,
+  TwoSidedPrint? sides,
 }) {
   // FT-079 : langue imprimée, choisie, ou repli anglais.
   final lang = CardLanguage.fromCode(card.lang) ?? CardLanguage.en;
@@ -546,6 +551,7 @@ PreviewCard _previewCard(
       ],
       printLarge: print?.faces ?? const [],
       details: (print ?? card).details,
+      sides: sides,
     );
   }
   return PreviewCard(
@@ -569,5 +575,6 @@ PreviewCard _previewCard(
     printedName: card.printedName,
     large: card.faces,
     details: card.details,
+    sides: sides,
   );
 }

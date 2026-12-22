@@ -624,6 +624,7 @@ mixin _DesignOps on _ForgeCubitBase {
             number: c.number,
             design: c.design?.name ?? c.missingDesign,
             lang: c.explicitLang,
+            sides: c.sides,
           ),
       ],
     );

@@ -187,6 +187,8 @@ class MobilePreviewScreen extends StatelessWidget {
                           .read<ForgeCubit>()
                           .stepCardCopies,
                       onRemoveCard: context.read<ForgeCubit>().removeCard,
+                      twoSided: state.settings.print.twoSided,
+                      onCardSides: context.read<ForgeCubit>().setCardSides,
                       onApplyAll: context.read<ForgeCubit>().applyToAllCopies,
                       onApplyArt: context.read<ForgeCubit>().applyArtToCopy,
                       onToggleCategory: context
@@ -291,6 +293,7 @@ class MobilePreviewScreen extends StatelessWidget {
   }
 
   Widget _grid(PreviewState preview) {
+    final twoSided = state.settings.print.twoSided;
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth - 32;
@@ -381,6 +384,7 @@ class MobilePreviewScreen extends StatelessWidget {
                           : (i) => cubit.openCopy(groupId, i),
                       onFlip: (i) => cubit.toggleCopyFace(CopyRef(groupId, i)),
                       designCount: preview.designCount(copies.first),
+                      sidesMark: card.exceptionTo(twoSided),
                     ),
                   ),
                 ]);
@@ -394,6 +398,7 @@ class MobilePreviewScreen extends StatelessWidget {
                 thumbnailImage: thumbnailImage,
                 open: preview.open == card.key,
                 designCount: preview.designCount(card),
+                sidesMark: card.exceptionTo(twoSided),
                 onTap: card.identity == null ? null : () => onOpen(card.key),
               ),
             );

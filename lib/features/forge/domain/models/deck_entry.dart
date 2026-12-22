@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import '../file_name_slug.dart';
 import 'card_language.dart';
+import 'print_settings.dart';
 
 /// Clé d'unicité d'une carte : `<set>-<numéro>` ou `name-<slug>` en repli.
 /// Résolution, cache, upscale et mise en page raisonnent tous sur cette clé.
@@ -82,6 +83,7 @@ class DeckEntry extends Equatable {
     this.designId,
     this.lang,
     this.resolvedLang,
+    this.sides,
   });
 
   final int qty;
@@ -116,6 +118,10 @@ class DeckEntry extends Equatable {
   /// [key] (`<impression>~<code>`).
   final CardLanguage? resolvedLang;
 
+  /// Côtés à imprimer (`[côtés: avant]`, FT-139) ; `null` : la carte suit le
+  /// réglage du deck. Sans effet sur [key].
+  final TwoSidedPrint? sides;
+
   CardKey? get backKey => back?.key;
 
   /// La ligne liée à son impression en [language].
@@ -130,6 +136,7 @@ class DeckEntry extends Equatable {
     designId: designId,
     lang: lang,
     resolvedLang: language,
+    sides: sides,
   );
 
   /// La ligne liée au design [id].
@@ -144,6 +151,7 @@ class DeckEntry extends Equatable {
     designId: id,
     lang: lang,
     resolvedLang: resolvedLang,
+    sides: sides,
   );
 
   /// Le dos comme entrée à résoudre (même quantité, même section, son
@@ -174,6 +182,7 @@ class DeckEntry extends Equatable {
     designId: designId,
     lang: lang,
     resolvedLang: resolvedLang,
+    sides: sides,
   );
 
   CardKey get key {
@@ -207,5 +216,6 @@ class DeckEntry extends Equatable {
     designId,
     lang,
     resolvedLang,
+    sides,
   ];
 }

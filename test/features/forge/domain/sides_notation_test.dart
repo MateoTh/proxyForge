@@ -4,11 +4,11 @@ import 'package:proxyforge/features/forge/data/pokemon/pokemon_decklist_parser.d
 import 'package:proxyforge/features/forge/data/riftbound/riftbound_decklist_parser.dart';
 import 'package:proxyforge/features/forge/data/yugioh/yugioh_deck_parser.dart';
 import 'package:proxyforge/features/forge/domain/decklist_parser.dart';
+import 'package:proxyforge/features/forge/domain/decklist_rewriter.dart';
 import 'package:proxyforge/features/forge/domain/game/deck_parser.dart';
 import 'package:proxyforge/features/forge/domain/models/card_language.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
-import 'package:proxyforge/features/forge/domain/sides_notation.dart';
 
 /// FT-139 AC-1 : le suffixe `[côtés: …]` d'une ligne.
 void main() {

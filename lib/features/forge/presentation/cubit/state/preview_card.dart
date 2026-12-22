@@ -5,6 +5,7 @@ import '../../../domain/models/card_face.dart';
 import '../../../domain/models/card_language.dart';
 import '../../../domain/models/design.dart';
 import '../../../domain/models/deck_entry.dart';
+import '../../../domain/models/print_settings.dart';
 import '../../../domain/ports/scan_source.dart';
 
 /// Chargement des impressions de la carte ouverte dans l'Aperçu.
@@ -41,6 +42,7 @@ class PreviewCard extends Equatable {
     this.large = const [],
     List<CardFace>? printLarge,
     this.details = const CardDetails(),
+    this.sides,
   }) : decklistKey = decklistKey ?? key,
        printThumbnailUrl = printThumbnailUrl ?? thumbnailUrl,
        printBackThumbnailUrl = printBackThumbnailUrl ?? backThumbnailUrl,
@@ -92,6 +94,15 @@ class PreviewCard extends Equatable {
 
   /// Noms et artistes de face, édition, année, cadre (FT-084).
   final CardDetails details;
+
+  /// Côtés à imprimer choisis pour la carte (FT-139), les mêmes sur tous ses
+  /// groupes ; `null` : le réglage du deck.
+  final TwoSidedPrint? sides;
+
+  /// L'exception à montrer sur la tuile face au réglage [deck] : aucune pour
+  /// une carte à une face, ou si elle dit la même chose que le réglage.
+  TwoSidedPrint? exceptionTo(TwoSidedPrint deck) =>
+      dfc && sides != deck ? sides : null;
 
   /// Image grande de la face [side], `null` si elle n'est pas connue.
   CardFace? largeOf(FaceSide side) {
@@ -163,6 +174,7 @@ class PreviewCard extends Equatable {
           ],
     printLarge: _printLarge,
     details: details,
+    sides: sides,
   );
 
   PreviewCard withQty(int qty) => PreviewCard(
@@ -191,6 +203,7 @@ class PreviewCard extends Equatable {
     large: large,
     printLarge: _printLarge,
     details: details,
+    sides: sides,
   );
 
   /// Le même groupe, langue choisie à la main [chosen] (`null` : suit la
@@ -221,6 +234,37 @@ class PreviewCard extends Equatable {
     large: large,
     printLarge: _printLarge,
     details: details,
+    sides: sides,
+  );
+
+  /// Le même groupe, côtés à imprimer [value] (FT-139).
+  PreviewCard withSides(TwoSidedPrint? value) => PreviewCard(
+    key: key,
+    decklistKey: decklistKey,
+    originalKey: originalKey,
+    name: name,
+    set: set,
+    number: number,
+    qty: qty,
+    dfc: dfc,
+    thumbnailUrl: thumbnailUrl,
+    backThumbnailUrl: backThumbnailUrl,
+    identity: identity,
+    unknownFrame: unknownFrame,
+    lineKeys: _lineKeys,
+    design: design,
+    missingDesign: missingDesign,
+    printThumbnailUrl: printThumbnailUrl,
+    printBackThumbnailUrl: printBackThumbnailUrl,
+    lang: lang,
+    explicitLang: explicitLang,
+    fallback: fallback,
+    lowRes: lowRes,
+    printedName: printedName,
+    large: large,
+    printLarge: _printLarge,
+    details: details,
+    sides: value,
   );
 
   /// Le même groupe sur sa propre ligne `qty Nom (SET) numéro` (FT-065) :
@@ -254,6 +298,7 @@ class PreviewCard extends Equatable {
     large: large,
     printLarge: _printLarge,
     details: details,
+    sides: sides,
   );
 
   /// Deux lignes de la même impression : un seul groupe (FT-065).
@@ -283,6 +328,7 @@ class PreviewCard extends Equatable {
     large: large,
     printLarge: _printLarge,
     details: details,
+    sides: sides,
   );
 
   /// Le groupe habillé de [d] (FT-077) : clé `perso-<id>`, vignettes du
@@ -327,6 +373,7 @@ class PreviewCard extends Equatable {
     ],
     printLarge: _printLarge,
     details: details,
+    sides: sides,
   );
 
   /// Le groupe rendu à l'impression Scryfall de sa ligne (FT-077).
@@ -345,6 +392,7 @@ class PreviewCard extends Equatable {
     explicitLang: explicitLang,
     large: _printLarge,
     details: details,
+    sides: sides,
   );
 
   PreviewCard withPrinting({
@@ -374,6 +422,7 @@ class PreviewCard extends Equatable {
       explicitLang: explicitLang,
       large: large,
       details: details,
+      sides: sides,
     );
   }
 
@@ -404,5 +453,6 @@ class PreviewCard extends Equatable {
     large,
     _printLarge,
     details,
+    sides,
   ];
 }

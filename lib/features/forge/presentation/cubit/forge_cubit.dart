@@ -36,6 +36,7 @@ import '../../domain/models/print_plan.dart';
 import '../../domain/models/render_sample.dart';
 import '../../domain/output_path.dart';
 import '../../domain/print_planner.dart';
+import '../../domain/printed_sides.dart';
 import '../../domain/sample_upscaler.dart';
 import '../../domain/models/print_settings.dart';
 import '../../domain/models/printing.dart';

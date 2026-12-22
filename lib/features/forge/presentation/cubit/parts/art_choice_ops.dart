@@ -42,11 +42,17 @@ mixin _ArtChoiceOps on _ForgeCubitBase {
       open = updated.firstWhere((g) => CopyArt.of(g) == nextSlots[index]).key;
       copy = next >= 2 ? CopyRef(groupId, index) : null;
     }
-    final text = stepCardLine(
-      state.input.text ?? '',
+    // FT-139 : la ligne retirée pouvait être la seule à dire l'exception.
+    final text = keepCardSides(
+      stepCardLine(
+        state.input.text ?? '',
+        parser: _parser,
+        lineKeys: owner.lineKeys,
+        delta: step,
+      ),
       parser: _parser,
-      lineKeys: owner.lineKeys,
-      delta: step,
+      lineKeys: _cardLineKeys(groups),
+      sides: groups.first.sides,
     );
     final placed = _placeCopies(
       p,
@@ -80,6 +86,49 @@ mixin _ArtChoiceOps on _ForgeCubitBase {
       ),
     );
   }
+
+  /// FT-139 : « Côtés à imprimer » d'une carte à deux côtés, pour tous ses
+  /// exemplaires ; `null` (« Selon le réglage ») retire l'exception. Seul le
+  /// suffixe `[côtés: …]` de ses lignes change ; le pied suit. Pas pour un
+  /// jeton ni pour une carte à une face.
+  void setCardSides(String groupId, TwoSidedPrint? sides) {
+    final p = state.preview;
+    if (p == null) return;
+    final groups = p.groupOf(groupId);
+    if (groups.isEmpty || groups.any((g) => _isToken(p, g.key))) return;
+    if (!groups.first.dfc || groups.first.sides == sides) return;
+    final text = rewriteCardSides(
+      state.input.text ?? '',
+      parser: _parser,
+      lineKeys: _cardLineKeys(groups),
+      sides: sides,
+    );
+    emit(
+      state.copyWith(
+        input: _inputWithText(state.input, text),
+        preview: _withFill(
+          p.copyWith(
+            cards: [
+              for (final c in p.cards)
+                c.groupId == groupId ? c.withSides(sides) : c,
+            ],
+            undo: null,
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Clés des lignes de la carte de [groups] : celles de ses groupes, et
+  /// celles que la résolution a reconnues comme elle (`1 Valki` portant un
+  /// design perso, liée depuis à son impression).
+  Set<CardKey> _cardLineKeys(List<PreviewCard> groups) => {
+    for (final g in groups) ...g.lineKeys,
+    if (_lastResolve case final r?)
+      for (final MapEntry(:key, :value) in r.resolved.entries)
+        if (value.identity != null && value.identity == groups.first.identity)
+          key,
+  };
 
   /// FT-134 : « Retirer du deck ». La carte quitte la grille et toutes ses
   /// lignes la decklist ; le panneau se ferme ; « … retirée du deck ·

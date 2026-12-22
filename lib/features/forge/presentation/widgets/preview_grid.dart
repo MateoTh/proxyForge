@@ -4,6 +4,7 @@ import 'dart:math' as math;
 
 import '../../domain/copy_slots.dart';
 import '../../domain/models/deck_entry.dart';
+import '../../domain/models/print_settings.dart';
 import '../cubit/forge_state.dart';
 import '../formats.dart';
 import 'card_fan.dart';
@@ -29,7 +30,12 @@ class PreviewGrid extends StatelessWidget {
     this.onFlipCopy,
     this.onDropCopy,
     this.revealLimit,
+    this.twoSided = TwoSidedPrint.both,
   });
+
+  /// FT-139 : le réglage « Cartes à deux côtés » du deck ; une carte qui
+  /// dit autre chose porte son repère.
+  final TwoSidedPrint twoSided;
 
   /// FT-122 : ordonnée (globale) du haut du panneau ; l'éventail ouvert
   /// défile au-dessus.
@@ -217,6 +223,7 @@ class PreviewGrid extends StatelessWidget {
                         : () => zoom!.onZoom(copies.last.key),
                     revealLimit: revealLimit,
                     designCount: preview.designCount(copies.first),
+                    sidesMark: card.exceptionTo(twoSided),
                     onDropImage: onDropCopy == null || card.identity == null
                         ? null
                         : (i, path) => onDropCopy!(CopyRef(groupId, i), path),
@@ -235,6 +242,7 @@ class PreviewGrid extends StatelessWidget {
                       open: preview.open == card.key,
                       frameBadge: frameBadges && card.unknownFrame,
                       designCount: preview.designCount(card),
+                      sidesMark: card.exceptionTo(twoSided),
                       preferredLanguage: preview.preferredLanguage,
                       onDropImage: onDropImage == null || card.identity == null
                           ? null
