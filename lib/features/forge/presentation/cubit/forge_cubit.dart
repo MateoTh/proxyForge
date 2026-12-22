@@ -331,7 +331,6 @@ abstract class _ForgeCubitBase extends Cubit<ForgeState> {
   void selectGame(GameId id);
 
   void selectVariant(ArtworkVariant variant);
-  // SEAM
 }
 
 /// FT-084 : la vue grande carte et les tuiles retournées ne survivent pas

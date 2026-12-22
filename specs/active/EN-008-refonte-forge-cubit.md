@@ -28,7 +28,8 @@ entre branches et une lecture difficile.
 Contraintes relevées avant de choisir :
 
 - 13 fichiers de `lib/` et 125 fichiers de `test/` et `tool/` dépendent de
-  `ForgeCubit` ; deux tests le simulent par `implements ForgeCubit`.
+  `ForgeCubit` ; 70 d'entre eux le simulent par `implements ForgeCubit`
+  (39 sous `test/`, 31 sous `tool/qa/`).
 - D'autres agents travaillent en parallèle sur d'autres branches : aucune
   signature publique ni aucun état ne doit bouger.
 
@@ -68,8 +69,8 @@ Règles du découpage :
 - **Couture interne** : les 29 membres qu'un bloc appelle dans un autre sont
   déclarés abstraits dans `_ForgeCubitBase` ; le mixin de leur domaine les
   écrit (`@override`). Cette liste rend visibles les dépendances entre blocs.
-- Les champs propres à un bloc (`_etaStart`, `_reused`, `_cardsBuild`,
-  `_scanLoads`, `_importToken`) vivent dans son mixin.
+- Les champs propres à un bloc (`_etaStart`, `_etaBlend`, `_reused`,
+  `_cardsBuild`, `_scanLoads`, `_languageLoads`, `_importToken`) vivent dans son mixin.
 
 Écartés pour ce lot : des cubits séparés par domaine (touche les 13 fichiers
 d'interface et les 125 fichiers de test, à arbitrer) ; des `extension`
@@ -79,12 +80,16 @@ simulables dans les tests).
 ## Critères d'acceptation
 
 - [x] AC-1 : `forge_cubit.dart` ne contient plus que les dépendances, l'état
-  partagé, `emit` / `onChange` / `close`, la couture et la déclaration de
-  `ForgeCubit` (411 lignes) ; aucun fichier de `cubit/parts/` ne dépasse
+  partagé (dont le jeu courant : `game`, `games`, `parsers`, `_switchTo`),
+  `emit` / `onChange` / `close`, la couture et la déclaration de `ForgeCubit`
+  (410 lignes) ; aucun fichier de `cubit/parts/` ne dépasse
   800 lignes.
 - [x] AC-2 : l'API publique de `ForgeCubit` et `ForgeState` sont inchangés :
-  aucun fichier hors de `cubit/` n'est modifié, tests compris.
-- [x] AC-3 : `flutter test` entièrement vert sans toucher à un test.
+  sous `lib/`, seul `cubit/` est modifié. Hors `lib/`, la branche porte
+  aussi la doc d'architecture et le correctif du test `AC-7 - Kill`
+  (30a8634), sans lien avec la refonte.
+- [x] AC-3 : `flutter test` entièrement vert ; la refonte ne touche à aucun
+  test (le seul test modifié sur la branche est celui de 30a8634).
 - [x] AC-4 : `flutter analyze` ne remonte aucune alerte nouvelle.
 - [x] AC-5 : le code déplacé est identique (comparaison des jetons avant /
   après : seuls s'ajoutent la couture, les mixins et les `part`).
@@ -103,19 +108,26 @@ simulables dans les tests).
 | AC | Preuve | Commande / artefact |
 |----|--------|---------------------|
 | 1 | tailles | `wc -l lib/features/forge/presentation/cubit/forge_cubit.dart lib/features/forge/presentation/cubit/parts/*` |
-| 2 | diff limité à `cubit/` | `git diff --stat main -- lib test tool` |
+| 2 | sous `lib/`, diff limité à `cubit/` | `git diff --stat main -- lib` |
 | 3 | suite existante | `flutter test` |
 | 4 | analyseur | `flutter analyze` |
-| 5 | jetons avant / après | comparaison faite pendant P5 (script hors dépôt) |
+| 5 | jetons avant / après, puis membre par membre | deux comparaisons par scripts hors dépôt (P5, puis revue adversaire : 252 membres et 67 blocs de bibliothèque retrouvés une fois chacun) ; non rejouables depuis le dépôt |
 
 Pas de BDD rouge : chantier sans changement de comportement, la suite
-existante (3 517 tests) est la preuve. Pipeline allégé annoncé.
+existante (3 517 tests) est la preuve. Pipeline allégé annoncé ; le RUNBOOK
+le réserve aux niveaux 0/1 : à confirmer par Matéo pour ce chantier.
+
+`flutter test` n'exécute pas `tool/qa/` : ses 31 simulations du cubit ne
+sont couvertes que par `flutter analyze`.
 
 ## Journal de pivot
 
 | Date | Décision | Impacts |
 |------|----------|---------|
 | 2026-12-22 | Mixins en fichiers `part` plutôt que cubits séparés | API et tests intacts ; le découplage réel de l'état reste à faire (lots suivants) |
+| 2026-12-22 | Dette de processus : la spec a été écrite après l'exploration du découpage ; son commit `[SPEC]` (70f662e) porte déjà les AC cochés et les preuves | écart avec `spec-protocol.mdc` (spec figée avant le code), consigné ici |
+| 2026-12-22 | Quatrième spec dans `specs/active/` (FT-130, FT-131, FT-132 y sont encore sur `main`) | écart antérieur avec « une seule spec active », aggravé |
+| 2026-12-22 | Revue adversaire indépendante : aucun défaut de comportement ; spec corrigée (nombre de simulations, AC-2, AC-3, preuve d'AC-5), marqueur `// SEAM` retiré | ce commit |
 | 2026-12-22 | Paramètre `undo` retiré de deux déclarations de couture (`_replaceToken`, `_writeTokenGroups`) | aucun autre bloc ne le passe ; les implémentations le gardent |
 
 ## Validation finale
