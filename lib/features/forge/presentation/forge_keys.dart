@@ -73,7 +73,19 @@ abstract final class ForgeKeys {
   static Key openPdfAt(int index) => Key('forge.openPdf.$index');
 
   // FT-032 — Réglages v2
-  static Key settingsTab(Object tab) => segment(tab);
+  /// FT-132 : ligne d'un groupe dans la liste des Réglages.
+  static Key settingsGroup(Object group) => Key('forge.settings.group.$group');
+  static const settingsGroupList = Key('forge.settings.groupList');
+  static const settingsDetailTitle = Key('forge.settings.detailTitle');
+  static const clearCacheButton = Key('forge.settings.clearCache');
+
+  /// FT-132 R3 : ligne « Détail » des traits aux cartes (repliée) et
+  /// légende du bloc déplié ; compteurs − / + de longueur et d'épaisseur.
+  static const cardMarkDetail = Key('forge.settings.cardMarkDetail');
+  static const cardMarkLengthMinus = Key('forge.settings.cardMarkLength.minus');
+  static const cardMarkLengthPlus = Key('forge.settings.cardMarkLength.plus');
+  static const cardMarkWidthMinus = Key('forge.settings.cardMarkWidth.minus');
+  static const cardMarkWidthPlus = Key('forge.settings.cardMarkWidth.plus');
   static Key backPreset(Object preset) => Key('forge.back.$preset');
   static const backNone = Key('forge.back.none');
 
@@ -84,7 +96,6 @@ abstract final class ForgeKeys {
   static const calibrationButton = Key('forge.settings.calibration');
 
   // FT-060 — onglet Rendu, couleur d'impression
-  static const settingsTabDot = Key('forge.settings.tabDot');
   static const colorMidtones = Key('forge.color.midtones');
 
   /// FT-063 : curseur « Upscale de l'illustration ».

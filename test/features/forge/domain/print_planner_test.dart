@@ -996,8 +996,10 @@ void main() {
       );
     });
 
+    // FT-132 (E2) : les traits aux cartes ne suivent plus les traits de
+    // coupe ; jamais au verso (FT-081).
     test(
-      'AC-2 - Corner marks follow the cut-marks setting, never on the back',
+      'AC-2 - Corner marks are independent of cut marks, never on the back',
       () {
         final (entries, resolved) = deck(4);
         PrintPlan run(CutMarks cutMarks) => planner.plan(
@@ -1011,10 +1013,10 @@ void main() {
           32,
           0,
         ]);
-        expect(
-          run(CutMarks.none).pages.map((p) => p.cornerMarks),
-          everyElement(isEmpty),
-        );
+        expect(run(CutMarks.none).pages.map((p) => p.cornerMarks.length), [
+          32,
+          0,
+        ]);
       },
     );
   });
@@ -1143,7 +1145,12 @@ void main() {
 
       final none = run(CutMarks.none);
       expect(none.pages.map((p) => p.cutMarks.length), [8, 0, 8]);
-      expect(none.pages.map((p) => p.cornerMarks), everyElement(isEmpty));
+      // FT-132 (E2) : les traits aux cartes restent sans traits de coupe.
+      expect(none.pages.map((p) => p.cornerMarks.length), [
+        front.pages[0].cornerMarks.length,
+        0,
+        8,
+      ]);
     });
   });
 
@@ -1472,7 +1479,9 @@ void main() {
         settings: pressA4.copyWith(cutMarks: CutMarks.none),
       );
       expect(plan.pages.single.cutMarks, hasLength(8));
-      expect(plan.pages.single.cornerMarks, isEmpty);
+      // FT-132 (E2) : les traits aux cartes ne suivent plus les traits de
+      // coupe.
+      expect(plan.pages.single.cornerMarks, hasLength(8));
     });
 
     test('AC-3 - Calibration sheet follows the press grid', () {
@@ -1553,6 +1562,9 @@ void main() {
       duplex: Duplex.off,
       cutMarks: CutMarks.front,
       cardMarks: CardMarks.rounded,
+      // FT-132 (Q2.1) : amorces d'avant FT-132, relues ainsi pour un réglage
+      // « Arrondis » déjà enregistré ; le défaut est désormais 2,5 mm.
+      cardMarkLength: 1.5,
     );
 
     Matcher arc(double cx, double cy, CardCorner corner) => isA<CornerArc>()
@@ -1658,10 +1670,11 @@ void main() {
       expect(none.cornerArcs, isEmpty);
     });
 
-    test('AC-4 - CutMarks decides the faces, none wins', () {
+    // FT-132 (E2) : sans traits de coupe, les arrondis restent.
+    test('AC-4 - Independent of cut marks, front only', () {
       final none = run(a4Rounded.copyWith(cutMarks: CutMarks.none));
-      expect(none.pages.single.cornerArcs, isEmpty);
-      expect(none.pages.single.cornerMarks, isEmpty);
+      expect(none.pages.single.cornerArcs, hasLength(4));
+      expect(none.pages.single.cornerMarks, hasLength(8));
 
       final duplex = run(
         a4Rounded.copyWith(duplex: Duplex.longEdge, backImagePath: '/b.png'),

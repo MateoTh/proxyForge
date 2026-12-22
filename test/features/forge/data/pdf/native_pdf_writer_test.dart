@@ -130,8 +130,11 @@ void main() {
     // noir) → 24 + 48. FT-081 : le verso ne porte plus aucun trait.
     expect(count(text, RegExp(r' l\nS\b')), 72);
     expect(count(text, '\n1 G\n'), 1, reason: 'halo blanc, page recto');
-    expect(count(text, '\n0.500 w\n'), 1, reason: 'FT-052 : halo 0,5 pt');
-    expect(count(text, '\n0.250 w\n'), 2, reason: 'marges puis coins du recto');
+    // FT-132 : traits aux cartes de 0,1 mm (0,283 pt), liseré de même
+    // épaisseur au-delà (tracé à 0,567 pt) ; marges inchangées à 0,25 pt.
+    expect(count(text, '\n0.567 w\n'), 1, reason: 'liseré blanc des coins');
+    expect(count(text, '\n0.283 w\n'), 1, reason: 'filet noir des coins');
+    expect(count(text, '\n0.250 w\n'), 1, reason: 'traits de marge');
     final draws = RegExp(r' Do\n').allMatches(text).toList();
     expect(
       draws[2].start,
@@ -179,13 +182,13 @@ void main() {
       // La normale sort vers le haut : le y PDF augmente du décalage.
       expect(
         text,
-        contains('24.094 801.037 m\n31.181 801.037 l'),
-        reason: 'halo blanc décalé de 0,25 pt',
+        contains('24.094 801.071 m\n31.181 801.071 l'),
+        reason: 'liseré blanc décalé de 0,1 mm (FT-132)',
       );
       expect(
         text,
-        contains('24.094 800.912 m\n31.181 800.912 l'),
-        reason: 'cœur noir décalé de 0,125 pt',
+        contains('24.094 800.929 m\n31.181 800.929 l'),
+        reason: 'filet noir décalé de 0,05 mm (FT-132)',
       );
       expect(
         text,
@@ -195,12 +198,12 @@ void main() {
       // Bord gauche → la normale sort vers la gauche : le x PDF diminue.
       expect(
         text,
-        contains('23.844 800.787 m'),
+        contains('23.811 800.787 m'),
         reason: 'halo blanc du bord gauche',
       );
       expect(
         text,
-        contains('23.969 800.787 m'),
+        contains('23.953 800.787 m'),
         reason: 'cœur noir du bord gauche',
       );
       // Les traits de marge restent centrés sur le bord de carte (aucun décalage).
@@ -380,7 +383,8 @@ void main() {
       final cy = (grid.pageHeight - 17.2) * k;
       String f(double v) => v.toStringAsFixed(3);
       // Haut-gauche : de (cx − r, cy) vers (cx, cy + r) dans le repère PDF.
-      for (final off in [0.25, 0.125]) {
+      // FT-132 : liseré décalé de w, filet de w / 2 (w = 0,1 mm).
+      for (final off in [0.1 * k, 0.05 * k]) {
         final r = 2.7 * k + off;
         expect(text, contains('${f(cx - r)} ${f(cy)} m'), reason: 'off $off');
         expect(
@@ -392,8 +396,8 @@ void main() {
           reason: 'off $off',
         );
       }
-      final halo = text.indexOf('1 G\n0.500 w');
-      final core = text.indexOf('0 G\n0.250 w');
+      final halo = text.indexOf('1 G\n0.567 w');
+      final core = text.indexOf('0 G\n0.283 w');
       expect(halo, isNonNegative);
       expect(core, greaterThan(halo));
     },

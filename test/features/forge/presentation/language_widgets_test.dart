@@ -9,6 +9,7 @@ import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
+import 'package:proxyforge/features/forge/presentation/widgets/settings_groups.dart';
 import 'package:proxyforge/features/forge/presentation/forge_keys.dart';
 import 'package:proxyforge/features/forge/presentation/forge_page.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/settings_panel.dart';
@@ -236,9 +237,16 @@ void main() {
   });
 
   group('FT-079 AC-5 — réglage', () {
-    // FT-100 : une ligne « Langue des cartes » sous le dos (S1), sans note.
-    testWidgets('Deck tab carries « Langue des cartes »', (tester) async {
+    // FT-132 : la ligne « Langue des cartes » ouvre « Cartes et
+    // illustration » (RB12), suivie de la note des fiches.
+    testWidgets('Cartes et illustration carries « Langue des cartes »', (
+      tester,
+    ) async {
       final cubit = await _pump(tester, _state(settingsOpen: true));
+      await tester.tap(
+        find.byKey(ForgeKeys.settingsGroup(SettingsGroup.cards)),
+      );
+      await tester.pumpAndSettle();
       expect(
         find.descendant(
           of: find.byType(SettingsPanel),
@@ -253,7 +261,8 @@ void main() {
         ),
         findsNothing,
       );
-      expect(find.text('Français'), findsOneWidget);
+      // Le menu et le résumé de la ligne du groupe.
+      expect(find.text('Français'), findsNWidgets(2));
       expect(
         find.textContaining("S'applique aux cartes dont la langue"),
         findsNothing,

@@ -584,6 +584,27 @@ class ForgeCubit extends Cubit<ForgeState> {
   void setCardMarks(CardMarks cardMarks) =>
       _setPrint(state.settings.print.copyWith(cardMarks: cardMarks));
 
+  // --- Détail des traits aux cartes (FT-132, Q2) ----------------------------
+
+  void setCardMarkPlacement(CardMarkPlacement placement) =>
+      _setPrint(state.settings.print.copyWith(cardMarkPlacement: placement));
+
+  /// Bornée à 1–6 mm et arrondie au pas de 0,5.
+  void setCardMarkLength(double mm) =>
+      _setPrint(state.settings.print.withCardMarkLength(mm));
+
+  /// Bornée à 0,05–0,5 mm et arrondie au pas de 0,05.
+  void setCardMarkWidth(double mm) =>
+      _setPrint(state.settings.print.withCardMarkWidth(mm));
+
+  void setCardMarkColor(CardMarkColor color) =>
+      _setPrint(state.settings.print.copyWith(cardMarkColor: color));
+
+  // --- Cartes à deux côtés (FT-132, Q3) --------------------------------------
+
+  void setTwoSided(TwoSidedPrint value) =>
+      _setPrint(state.settings.print.copyWith(twoSided: value));
+
   // --- Couleur d'impression (FT-060) ---------------------------------------
 
   void setColorPreset(ColorPreset preset) =>

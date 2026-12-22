@@ -5,7 +5,9 @@ import 'models/display_language.dart';
 import 'models/forge_settings.dart';
 import 'models/print_settings.dart';
 
-/// JSON ↔ `ForgeSettings` (EN-004), pur. Les enums s'écrivent par leur nom ;
+/// JSON ↔ `ForgeSettings` (EN-004), pur. FT-132 : cinq clés nouvelles sous
+/// `print`, version inchangée ; relecture des fichiers d'avant (voir
+/// `decode`). Les enums s'écrivent par leur nom ;
 /// à la lecture, un champ absent ou inconnu reprend la valeur initiale, les
 /// nombres sont bornés comme par les setters. Les clés `output` et
 /// `backSuffix` des fichiers d'avant FT-095 sont ignorées.
@@ -35,6 +37,11 @@ abstract final class SettingsCodec {
       'colorPreset': s.print.colorPreset.name,
       'customMidtones': s.print.customMidtones,
       'customVibrance': s.print.customVibrance,
+      'cardMarkPlacement': s.print.cardMarkPlacement.name,
+      'cardMarkLength': s.print.cardMarkLength,
+      'cardMarkWidth': s.print.cardMarkWidth,
+      'cardMarkColor': s.print.cardMarkColor.name,
+      'twoSided': s.print.twoSided.name,
     },
   };
 
@@ -59,6 +66,23 @@ abstract final class SettingsCodec {
           ? p['customVibrance'] as int
           : i.customVibrance,
     );
+    // FT-132 : un fichier sans `cardMarkLength` date d'avant FT-132. Les
+    // traits aux cartes y étaient ignorés sans traits de coupe (FT-059) et
+    // les amorces des arrondis mesuraient 1,5 mm : on relit de quoi garder
+    // le même PDF.
+    final legacy = !p.containsKey('cardMarkLength');
+    final cutMarks = pick(CutMarks.values, p['cutMarks'], i.cutMarks);
+    var cardMarks = pick(CardMarks.values, p['cardMarks'], i.cardMarks);
+    if (legacy && cutMarks == CutMarks.none) cardMarks = CardMarks.none;
+    double mm(Object? v, double fallback, double Function(double) clamp) =>
+        v is num ? clamp(v.toDouble()) : fallback;
+    final length = legacy
+        ? (cardMarks == CardMarks.rounded ? 1.5 : i.cardMarkLength)
+        : mm(
+            p['cardMarkLength'],
+            i.cardMarkLength,
+            PrintSettings.clampCardMarkLength,
+          );
     return ForgeSettings(
       outputDir: str(json, 'outputDir', initial.outputDir),
       scale: pick(Scale.values, json['scale'], initial.scale),
@@ -93,9 +117,9 @@ abstract final class SettingsCodec {
         paper: pick(PaperSize.values, p['paper'], i.paper),
         bleed: pick(Bleed.values, p['bleed'], i.bleed),
         duplex: pick(Duplex.values, p['duplex'], i.duplex),
-        cutMarks: pick(CutMarks.values, p['cutMarks'], i.cutMarks),
+        cutMarks: cutMarks,
         cutLayout: pick(CutLayout.values, p['cutLayout'], i.cutLayout),
-        cardMarks: pick(CardMarks.values, p['cardMarks'], i.cardMarks),
+        cardMarks: cardMarks,
         backImagePath: p.containsKey('backImagePath')
             ? (p['backImagePath'] is String
                   ? p['backImagePath'] as String
@@ -107,6 +131,23 @@ abstract final class SettingsCodec {
         colorPreset: pick(ColorPreset.values, p['colorPreset'], i.colorPreset),
         customMidtones: color.midtones,
         customVibrance: color.vibrance,
+        cardMarkPlacement: pick(
+          CardMarkPlacement.values,
+          p['cardMarkPlacement'],
+          i.cardMarkPlacement,
+        ),
+        cardMarkLength: length,
+        cardMarkWidth: mm(
+          p['cardMarkWidth'],
+          i.cardMarkWidth,
+          PrintSettings.clampCardMarkWidth,
+        ),
+        cardMarkColor: pick(
+          CardMarkColor.values,
+          p['cardMarkColor'],
+          i.cardMarkColor,
+        ),
+        twoSided: pick(TwoSidedPrint.values, p['twoSided'], i.twoSided),
       ),
     );
   }

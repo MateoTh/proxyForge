@@ -11,6 +11,8 @@ import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
 import 'package:proxyforge/features/forge/domain/print_planner.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
+import 'package:proxyforge/features/forge/presentation/widgets/settings_groups.dart';
+import 'package:proxyforge/features/forge/presentation/forge_keys.dart';
 import 'package:proxyforge/features/forge/presentation/mobile/mobile_forge_page.dart';
 import 'package:proxyforge/features/forge/presentation/mobile/mobile_formats.dart';
 import 'package:proxyforge/features/forge/presentation/mobile/mobile_keys.dart';
@@ -196,17 +198,19 @@ void main() {
       input: const PastedDecklist('1 Sol Ring (C21) 263'),
     );
 
-    // FT-103 (MB12) : la ligne Recto-verso propose les trois choix ; le
-    // bord court du web (FT-087) se choisit dans la feuille.
+    // FT-132 (R2) : le recto-verso propose ses trois choix dans le groupe
+    // « Recto-verso et dos » ; le bord court du web (FT-087) y figure.
     for (final isWeb in [true, false]) {
-      testWidgets('AC-3 - The duplex sheet offers the short edge '
+      testWidgets('AC-3 - Recto-verso offers the short edge '
           '(isWeb: $isWeb)', (tester) async {
         final cubit = await pump(tester, duplexOff, isWeb: isWeb);
 
-        await tester.tap(find.byKey(MobileKeys.rowDuplex));
+        await tester.tap(
+          find.byKey(ForgeKeys.settingsGroup(SettingsGroup.duplex)),
+        );
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 400));
-        await tester.tap(find.byKey(MobileKeys.duplexOption(Duplex.shortEdge)));
+        await tester.tap(find.byKey(ForgeKeys.segment(Duplex.shortEdge)));
         await tester.pump();
 
         verify(() => cubit.setDuplex(Duplex.shortEdge)).called(1);

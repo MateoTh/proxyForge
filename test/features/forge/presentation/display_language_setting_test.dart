@@ -2,6 +2,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:proxyforge/features/forge/presentation/widgets/settings_groups.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/settings_panel.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:proxyforge/features/forge/domain/models/cache_stats.dart';
@@ -12,7 +13,6 @@ import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
 import 'package:proxyforge/features/forge/presentation/forge_keys.dart';
 import 'package:proxyforge/features/forge/presentation/forge_page.dart';
 import 'package:proxyforge/features/forge/presentation/mobile/mobile_forge_page.dart';
-import 'package:proxyforge/features/forge/presentation/mobile/mobile_keys.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_theme.dart';
 import 'package:proxyforge/l10n/app_strings.dart';
 import 'package:proxyforge/l10n/app_strings_scope.dart';
@@ -67,7 +67,7 @@ Future<_MockCubit> _mount(
 }
 
 Future<void> _openGeneralTab(WidgetTester tester) async {
-  await tester.tap(find.byKey(ForgeKeys.settingsTab(SettingsTab.installation)));
+  await tester.tap(find.byKey(ForgeKeys.settingsGroup(SettingsGroup.language)));
   await tester.pump();
 }
 
@@ -105,12 +105,11 @@ void main() {
           find.descendant(of: row, matching: find.text('Langue de l’app')),
           findsOneWidget,
         );
-        expect(find.text('Français'), findsOneWidget);
+        // FT-132 : « Français » est aussi le résumé de la ligne du groupe.
+        expect(find.text('Français'), findsNWidgets(2));
         expect(find.text('English'), findsOneWidget);
-        expect(
-          tester.getTopLeft(row).dy,
-          lessThan(tester.getTopLeft(find.text(next)).dy),
-        );
+        // FT-132 : le groupe « Langue de l’app » ne porte que la ligne.
+        expect(find.text(next), findsNothing);
 
         await tester.tap(find.byKey(ForgeKeys.segment(DisplayLanguage.en)));
         await tester.pump();
@@ -137,7 +136,7 @@ void main() {
             of: find.byType(SettingsPanel),
             matching: find.text('Settings'),
           ),
-          web ? findsNWidgets(2) : findsOneWidget,
+          findsOneWidget,
         );
         expect(
           find.descendant(
@@ -146,9 +145,11 @@ void main() {
           ),
           findsOneWidget,
         );
-        // Les options gardent leur nom dans leur langue.
+        // Les options gardent leur nom dans leur langue ; « English » est
+        // aussi le résumé de la ligne du groupe, et sur le web celui de
+        // « Cartes » (langue des cartes, sans pourcentage d'upscale) (FT-132).
         expect(find.text('Français'), findsOneWidget);
-        expect(find.text('English'), findsOneWidget);
+        expect(find.text('English'), findsNWidgets(web ? 3 : 2));
 
         await tester.tap(find.byKey(ForgeKeys.segment(DisplayLanguage.fr)));
         await tester.pump();
@@ -170,7 +171,9 @@ void main() {
   group('FT-130 AC-4 phone and narrow web', () {
     for (final web in [false, true]) {
       final where = web ? 'narrow web' : 'phone';
-      testWidgets('$where: last group « Application », sheet with two '
+      // FT-132 (R2) : groupe « Langue de l’app » sous « Application », en
+      // dernière famille ; son détail porte le segmenté des deux langues.
+      testWidgets('$where: « Application » family, detail with two '
           'choices', (tester) async {
         final cubit = await _mount(
           tester,
@@ -180,7 +183,7 @@ void main() {
         );
         await _scrollToBottom(tester);
 
-        final row = find.byKey(MobileKeys.rowDisplayLanguage);
+        final row = find.byKey(ForgeKeys.settingsGroup(SettingsGroup.language));
         expect(row, findsOneWidget);
         expect(find.text('Application'), findsOneWidget);
         expect(
@@ -191,27 +194,29 @@ void main() {
           find.descendant(of: row, matching: find.text('Français')),
           findsOneWidget,
         );
-        // Dernier groupe : sous « Fichiers ».
         expect(
           tester.getTopLeft(find.text('Application')).dy,
-          greaterThan(tester.getTopLeft(find.text('Fichiers')).dy),
+          greaterThan(
+            tester
+                .getTopLeft(
+                  find.byKey(ForgeKeys.settingsGroup(SettingsGroup.color)),
+                )
+                .dy,
+          ),
         );
 
         await tester.tap(row);
         await tester.pumpAndSettle();
-        final en = find.byKey(
-          MobileKeys.displayLanguageOption(DisplayLanguage.en),
-        );
+        final en = find.byKey(ForgeKeys.segment(DisplayLanguage.en));
         expect(en, findsOneWidget);
         expect(
-          find.byKey(MobileKeys.displayLanguageOption(DisplayLanguage.fr)),
+          find.byKey(ForgeKeys.segment(DisplayLanguage.fr)),
           findsOneWidget,
         );
 
         await tester.tap(en);
         await tester.pumpAndSettle();
         verify(() => cubit.setDisplayLanguage(DisplayLanguage.en)).called(1);
-        expect(en, findsNothing);
       });
 
       testWidgets('$where in English', (tester) async {
@@ -224,7 +229,7 @@ void main() {
         );
         expect(find.text('Settings'), findsOneWidget);
         await _scrollToBottom(tester);
-        final row = find.byKey(MobileKeys.rowDisplayLanguage);
+        final row = find.byKey(ForgeKeys.settingsGroup(SettingsGroup.language));
         expect(find.text('App'), findsOneWidget);
         expect(
           find.descendant(of: row, matching: find.text('App language')),
@@ -255,7 +260,9 @@ void main() {
           language: DisplayLanguage.en,
         );
         await _scrollToBottom(tester);
-        await tester.tap(find.byKey(MobileKeys.rowDisplayLanguage));
+        await tester.tap(
+          find.byKey(ForgeKeys.settingsGroup(SettingsGroup.language)),
+        );
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
       });

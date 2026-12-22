@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:proxyforge/features/forge/presentation/widgets/settings_groups.dart';
 import 'package:proxyforge/features/forge/domain/color_correction.dart';
 import 'package:proxyforge/features/forge/domain/models/card_face.dart';
 import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
@@ -84,7 +85,7 @@ Future<MockForgeCubit> _openRender(
   ForgeState state,
 ) async {
   final cubit = await _pump(tester, state.copyWith(settingsOpen: true));
-  await tester.tap(find.byKey(ForgeKeys.settingsTab(SettingsTab.render)));
+  await tester.tap(find.byKey(ForgeKeys.settingsGroup(SettingsGroup.color)));
   await tester.pumpAndSettle();
   return cubit;
 }
@@ -92,27 +93,32 @@ Future<MockForgeCubit> _openRender(
 void main() {
   setUpAll(() => registerFallbackValue(ColorPreset.neutral));
 
-  group('Réglages — onglet Rendu (FT-060 AC-6, AC-7)', () {
-    testWidgets('Three tabs in order, opening Rendu loads the sample', (
-      tester,
-    ) async {
+  group('Réglages — groupe Couleur (FT-060 AC-6, AC-7 ; FT-132)', () {
+    testWidgets('Couleur closes « Cette impression », opening it loads the '
+        'sample', (tester) async {
       final cubit = await _pump(tester, _idle.copyWith(settingsOpen: true));
-      final deck = tester.getTopLeft(find.text('Deck')).dx;
-      final render = tester.getTopLeft(find.text('Rendu')).dx;
-      final install = tester.getTopLeft(find.text('Installation')).dx;
-      expect(deck < render && render < install, isTrue);
+      final color = find.byKey(ForgeKeys.settingsGroup(SettingsGroup.color));
+      final cards = find.byKey(ForgeKeys.settingsGroup(SettingsGroup.cards));
+      final language = find.byKey(
+        ForgeKeys.settingsGroup(SettingsGroup.language),
+      );
+      expect(
+        tester.getTopLeft(cards).dy < tester.getTopLeft(color).dy &&
+            tester.getTopLeft(color).dy < tester.getTopLeft(language).dy,
+        isTrue,
+      );
+      verifyNever(() => cubit.loadRenderSample());
 
-      await tester.tap(find.byKey(ForgeKeys.settingsTab(SettingsTab.render)));
+      await tester.tap(color);
       await tester.pumpAndSettle();
       verify(() => cubit.loadRenderSample()).called(1);
     });
 
     testWidgets('Neutral defaults, no deck', (tester) async {
       await _openRender(tester, _idle);
+      // FT-132 : « Neutre » est aussi le résumé de la ligne du groupe.
+      expect(find.text('Neutre'), findsNWidgets(2));
       for (final copy in [
-        'Couleur d’impression',
-        '0 · 0 %',
-        'Neutre',
         'Lumineux',
         'Vif',
         'Personnalisé',
@@ -123,7 +129,6 @@ void main() {
       ]) {
         expect(find.text(copy), findsOneWidget, reason: copy);
       }
-      expect(find.byKey(ForgeKeys.settingsTabDot), findsNothing);
       expect(find.byKey(ForgeKeys.colorMidtones), findsNothing);
       final button = tester.widget<ButtonStyleButton>(
         find.ancestor(
@@ -134,14 +139,13 @@ void main() {
       expect(button.enabled, isFalse);
     });
 
-    testWidgets('A preset shows its values, the note and the tab dot', (
+    testWidgets('A preset shows the note and names itself in the row', (
       tester,
     ) async {
       final cubit = await _openRender(
         tester,
         _withColor(_idle, preset: ColorPreset.vivid),
       );
-      expect(find.text('+15 · +40 %'), findsOneWidget);
       expect(
         find.text(
           'Corrige les impressions sombres. N’ajoutez pas de correction de '
@@ -150,7 +154,14 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.byKey(ForgeKeys.settingsTabDot), findsOneWidget);
+      // FT-132 : le résumé de la ligne remplace la pastille d'onglet.
+      expect(
+        find.descendant(
+          of: find.byKey(ForgeKeys.settingsGroup(SettingsGroup.color)),
+          matching: find.text('Vif'),
+        ),
+        findsOneWidget,
+      );
 
       await tester.tap(find.text('Lumineux'));
       verify(() => cubit.setColorPreset(ColorPreset.bright)).called(1);
@@ -171,8 +182,6 @@ void main() {
       for (final copy in ['Tons moyens', '+20', 'Vibrance', '+15 %']) {
         expect(find.text(copy), findsOneWidget, reason: copy);
       }
-      // FT-100 : le résumé reste affiché en Personnalisé (S4).
-      expect(find.text('+20 · +15 %'), findsOneWidget);
       // FT-062 AC-3 : la vibrance va jusqu'à +80 %.
       final vibrance = tester.widget<Slider>(
         find.descendant(

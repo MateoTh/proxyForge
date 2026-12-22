@@ -122,8 +122,6 @@ mixin SettingsStringsFr implements SettingsStrings {
     CardFormat format = CardFormat.magic,
   }) => f0.settingsPrintNote(print, format: format);
   @override
-  String settingsTabLabel(SettingsTab tab) => f0.settingsTabLabel(tab);
-  @override
   String silhouetteNote(PaperSize paper) => f0.silhouetteNote(paper);
   @override
   String get silhouetteTemplatesNote => f0.silhouetteTemplatesNote;
@@ -225,4 +223,109 @@ mixin SettingsStringsFr implements SettingsStrings {
   String get updateDownloadLabel => f9.updateDownloadLabel;
   @override
   String get updateDismissLabel => f9.updateDismissLabel;
+
+  // --- FT-132 ---------------------------------------------------------------
+
+  @override
+  String get settingsFamilyPrint => 'Cette impression';
+  @override
+  String get duplexGroupTitle => 'Recto-verso et dos';
+  @override
+  String get cardsIllustrationTitle => 'Cartes et illustration';
+  @override
+  String get filesEngineTitle => 'Fichiers et moteur';
+  @override
+  String dependsOnLayout(String layout) => 'Selon la disposition · $layout';
+  @override
+  String get cardMarksNote => 'Les petits traits aux coins de chaque carte.';
+  @override
+  String get silhouetteGreyNote =>
+      'Repères d’angle lus par la machine : fond perdu et traits sont '
+      'désactivés.';
+  @override
+  String get duplexAlignLegend => 'Alignement du recto-verso';
+  @override
+  String backSourceLabel({required bool custom}) =>
+      custom ? 'Image choisie' : 'Dos intégrés';
+  @override
+  String paperLabel(PaperSize paper) =>
+      '${paper.label} · ${_mmFr(paper.widthMm)} × ${_mmFr(paper.heightMm)} mm';
+  @override
+  String printSummary(PrintSettings print, String layout) =>
+      print.cutLayout == CutLayout.silhouette
+      ? '${print.paper.label} · $layout'
+      : '${print.paper.label} · $layout · ${f1.bleedValueLabel(print.bleed)}';
+  @override
+  String duplexSummary(PrintSettings print) => print.duplex == Duplex.off
+      ? f0.duplexLabel(print.duplex)
+      : '${f0.duplexLabel(print.duplex)} · ${f1.backDesignValue(print)}';
+  @override
+  String cacheGroupSummary(CacheStats? cache) =>
+      cache == null ? '—' : '${f0.formatBytes(cache.bytes)} de cache';
+  @override
+  String webImagesSummary(CacheStats? cache) =>
+      cache == null ? '—' : '${f0.formatBytes(cache.bytes)} d’images';
+
+  // --- FT-132 R3 ---------------------------------------------------------------
+  @override
+  String get cardMarkDetailRow => 'Détail';
+  @override
+  String get cardMarkDetailLegend => 'Détail des traits aux cartes';
+  @override
+  String get cardMarkPlacementRow => 'Placement';
+  @override
+  String cardMarkPlacementLabel(CardMarkPlacement placement) =>
+      switch (placement) {
+        CardMarkPlacement.outside => 'Dehors',
+        CardMarkPlacement.inside => 'Dedans',
+        CardMarkPlacement.both => 'Les deux',
+      };
+  @override
+  String get cardMarkLengthRow => 'Longueur';
+  @override
+  String get cardMarkWidthRow => 'Épaisseur';
+  @override
+  String get cardMarkColorRow => 'Couleur';
+  @override
+  String cardMarkColorLabel(CardMarkColor color) => switch (color) {
+    CardMarkColor.black => 'Noir',
+    CardMarkColor.gray => 'Gris',
+    CardMarkColor.white => 'Blanc',
+  };
+  @override
+  String mmValue(double mm) => '${_decimalFr(mm)} mm';
+  @override
+  String cardMarkSummary(PrintSettings print) =>
+      '${cardMarkPlacementLabel(print.cardMarkPlacement)} · '
+      '${mmValue(print.cardMarkLength)} · ${mmValue(print.cardMarkWidth)} · '
+      '${cardMarkColorLabel(print.cardMarkColor).toLowerCase()}';
+
+  // --- FT-132 R4 ---------------------------------------------------------------
+  @override
+  String get twoSidedRow => 'Cartes à deux côtés';
+  @override
+  String twoSidedLabel(TwoSidedPrint value) => switch (value) {
+    TwoSidedPrint.front => 'Avant',
+    TwoSidedPrint.back => 'Arrière',
+    TwoSidedPrint.both => 'Les deux',
+  };
+  @override
+  String get twoSidedNote =>
+      'Pour les cartes qui ont deux faces de jeu, comme Valki. Sans '
+      'recto-verso, les deux faces sont imprimées côte à côte.';
 }
+
+/// « 2,5 », « 0,05 », « 6 » : deux décimales au plus, sans zéro final.
+String _decimalFr(double v) => _decimalEn(v).replaceAll('.', ',');
+
+String _decimalEn(double v) {
+  final s = v.toStringAsFixed(2);
+  return s.contains('.')
+      ? s.replaceFirst(RegExp(r'0+$'), '').replaceFirst(RegExp(r'\.$'), '')
+      : s;
+}
+
+/// « 210 », « 215,9 ».
+String _mmFr(double mm) => mm == mm.roundToDouble()
+    ? '${mm.toInt()}'
+    : mm.toStringAsFixed(1).replaceAll('.', ',');

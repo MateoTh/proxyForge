@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:proxyforge/features/forge/presentation/widgets/settings_groups.dart';
 import 'package:proxyforge/app/app.dart';
 import 'package:proxyforge/features/forge/domain/models/display_language.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
-import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
 import 'package:proxyforge/features/forge/presentation/forge_keys.dart';
 import 'package:proxyforge/features/forge/presentation/forge_page.dart';
 import 'package:proxyforge/l10n/app_strings.dart';
@@ -101,7 +101,7 @@ void main() {
     cubit.openSettings();
     await _frames(tester);
     await tester.tap(
-      find.byKey(ForgeKeys.settingsTab(SettingsTab.installation)),
+      find.byKey(ForgeKeys.settingsGroup(SettingsGroup.language)),
     );
     await tester.pump();
     expect(find.text('Réglages'), findsWidgets);
@@ -113,7 +113,13 @@ void main() {
     expect(cubit.state.settingsOpen, isTrue);
     expect(cubit.state.input.text, '1 Sol Ring (C21) 263');
     expect(find.byKey(ForgeKeys.displayLanguageRow), findsOneWidget);
-    expect(find.text('App language'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(ForgeKeys.displayLanguageRow),
+        matching: find.text('App language'),
+      ),
+      findsOneWidget,
+    );
     expect(_shown(tester), 'Settings');
 
     // Une route ouverte ensuite (dialogue) a aussi les textes anglais.

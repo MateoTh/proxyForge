@@ -91,7 +91,7 @@ mixin SettingsStringsEn implements AppStrings {
     CardMarks.rounded => 'Rounded',
   };
   @override
-  String get cutLayoutRowLabel => 'Cutting';
+  String get cutLayoutRowLabel => 'Cutting layout';
   @override
   String cutLayoutTooltip(CutLayout layout) => switch (layout) {
     CutLayout.guillotine => 'Tight grid. For a paper trimmer.',
@@ -164,7 +164,7 @@ mixin SettingsStringsEn implements AppStrings {
   // --- Dos de carte ---------------------------------------------------------
 
   @override
-  String get backRowTitle => 'Card back';
+  String get backRowTitle => 'Card backs';
   @override
   String get backCustomLabel => 'Custom';
   @override
@@ -201,12 +201,6 @@ mixin SettingsStringsEn implements AppStrings {
   // --- Rendu ----------------------------------------------------------------
 
   @override
-  String settingsTabLabel(SettingsTab tab) => switch (tab) {
-    SettingsTab.deck => 'Deck',
-    SettingsTab.render => 'Render',
-    SettingsTab.installation => 'Setup',
-  };
-  @override
   String get renderBefore => 'Before';
   @override
   String get renderAfter => 'After';
@@ -226,12 +220,12 @@ mixin SettingsStringsEn implements AppStrings {
       'Text is always upscaled. Lowering this setting keeps the grain of the '
       'original image in the illustration.';
   @override
-  String get illustrationOffNote => 'Upscale turned off in Setup.';
+  String get illustrationOffNote => 'Upscale turned off in Files and engine.';
   @override
   String fullUpscaleCount(int n) =>
       n == 1 ? '1 card fully upscaled' : '$n cards fully upscaled';
   @override
-  String get colorGroupTitle => 'Print color';
+  String get colorGroupTitle => 'Color';
   @override
   String get colorMidtonesLabel => 'Midtones';
   @override
@@ -373,4 +367,105 @@ mixin SettingsStringsEn implements AppStrings {
   String get updateDownloadLabel => 'Download';
   @override
   String get updateDismissLabel => 'Skip this version';
+
+  // --- FT-132 ---------------------------------------------------------------
+
+  @override
+  String get settingsFamilyPrint => 'This print';
+  @override
+  String get duplexGroupTitle => 'Double-sided and backs';
+  @override
+  String get cardsIllustrationTitle => 'Cards and illustration';
+  @override
+  String get filesEngineTitle => 'Files and engine';
+  @override
+  String dependsOnLayout(String layout) => 'Depends on layout · $layout';
+  @override
+  String get cardMarksNote => 'The small marks at each card’s corners.';
+  @override
+  String get silhouetteGreyNote =>
+      'Corner marks read by the machine: bleed and marks are turned off.';
+  @override
+  String get duplexAlignLegend => 'Double-sided alignment';
+  @override
+  String backSourceLabel({required bool custom}) =>
+      custom ? 'Chosen image' : 'Built-in backs';
+  @override
+  String paperLabel(PaperSize paper) =>
+      '${paper.label} · ${_mmEn(paper.widthMm)} × ${_mmEn(paper.heightMm)} mm';
+  @override
+  String printSummary(PrintSettings print, String layout) =>
+      print.cutLayout == CutLayout.silhouette
+      ? '${print.paper.label} · $layout'
+      : '${print.paper.label} · $layout · ${bleedValueLabel(print.bleed)}';
+  @override
+  String duplexSummary(PrintSettings print) => print.duplex == Duplex.off
+      ? duplexLabel(print.duplex)
+      : '${duplexLabel(print.duplex)} · ${backDesignValue(print)}';
+  @override
+  String cacheGroupSummary(CacheStats? cache) =>
+      cache == null ? '—' : '${formatBytes(cache.bytes)} cache';
+  @override
+  String webImagesSummary(CacheStats? cache) =>
+      cache == null ? '—' : '${formatBytes(cache.bytes)} of images';
+
+  // --- FT-132 R3 ---------------------------------------------------------------
+  @override
+  String get cardMarkDetailRow => 'Details';
+  @override
+  String get cardMarkDetailLegend => 'Corner mark details';
+  @override
+  String get cardMarkPlacementRow => 'Position';
+  @override
+  String cardMarkPlacementLabel(CardMarkPlacement placement) =>
+      switch (placement) {
+        CardMarkPlacement.outside => 'Outside',
+        CardMarkPlacement.inside => 'Inside',
+        CardMarkPlacement.both => 'Both',
+      };
+  @override
+  String get cardMarkLengthRow => 'Length';
+  @override
+  String get cardMarkWidthRow => 'Thickness';
+  @override
+  String get cardMarkColorRow => 'Color';
+  @override
+  String cardMarkColorLabel(CardMarkColor color) => switch (color) {
+    CardMarkColor.black => 'Black',
+    CardMarkColor.gray => 'Gray',
+    CardMarkColor.white => 'White',
+  };
+  @override
+  String mmValue(double mm) => '${_decimalEn(mm)} mm';
+  @override
+  String cardMarkSummary(PrintSettings print) =>
+      '${cardMarkPlacementLabel(print.cardMarkPlacement)} · '
+      '${mmValue(print.cardMarkLength)} · ${mmValue(print.cardMarkWidth)} · '
+      '${cardMarkColorLabel(print.cardMarkColor).toLowerCase()}';
+
+  // --- FT-132 R4 ---------------------------------------------------------------
+  @override
+  String get twoSidedRow => 'Two-sided cards';
+  @override
+  String twoSidedLabel(TwoSidedPrint value) => switch (value) {
+    TwoSidedPrint.front => 'Front',
+    TwoSidedPrint.back => 'Back',
+    TwoSidedPrint.both => 'Both',
+  };
+  @override
+  String get twoSidedNote =>
+      'For cards with two playable faces, like Valki. Without double-sided '
+      'printing, both faces are printed side by side.';
 }
+
+/// “2.5”, “0.05”, “6”: at most two decimals, no trailing zero.
+String _decimalEn(double v) {
+  final s = v.toStringAsFixed(2);
+  return s.contains('.')
+      ? s.replaceFirst(RegExp(r'0+$'), '').replaceFirst(RegExp(r'\.$'), '')
+      : s;
+}
+
+/// “210”, “215.9”.
+String _mmEn(double mm) =>
+    mm == mm.roundToDouble() ? '${mm.toInt()}' : mm.toStringAsFixed(1);

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import '../../domain/color_correction.dart';
 import '../../domain/models/print_plan.dart';
+import '../../domain/models/print_settings.dart';
 import '../../domain/ports/pdf_writer.dart';
 import 'jpeg_flattener.dart';
 import 'pdf_file.dart';
@@ -160,21 +161,32 @@ class _PdfDocument {
     if (page.cutMarks.isNotEmpty) {
       _stroke(b, page.cutMarks, h, gray: 0, width: 0.25);
     }
+    // FT-013 / FT-052 / FT-059 / FT-132 : traits aux cartes, droits puis arcs.
     if (page.cornerMarks.isNotEmpty) {
-      // FT-013 : halo blanc puis noir, lisibles sur un fond perdu noir.
-      // FT-052 : les deux bandes sont poussées **hors** du format fini, leur
-      // bord intérieur sur le bord de la carte. Il reste donc du blanc sur
-      // [0,25 ; 0,5] pt et du noir sur [0 ; 0,25] : un seul filet visible,
-      // le blanc sur une bordure sombre, le noir sur une bordure claire, et
-      // jamais d'encre sur la carte.
-      _stroke(b, page.cornerMarks, h, gray: 1, width: 0.5, offsetPt: 0.25);
-      _stroke(b, page.cornerMarks, h, gray: 0, width: 0.25, offsetPt: 0.125);
+      _cornerLayers(page.cornerStyle, (gray, width, offset) {
+        _stroke(
+          b,
+          page.cornerMarks,
+          h,
+          gray: gray,
+          width: width,
+          offsetPt: offset,
+        );
+      });
     }
     if (page.cornerArcs.isNotEmpty) {
-      // FT-059 : même halo et même décalage que les traits droits, pris sur
-      // le rayon — l'arc tombe juste hors du coin arrondi de la carte.
-      _arcs(b, page.cornerArcs, h, gray: 1, width: 0.5, offsetPt: 0.25);
-      _arcs(b, page.cornerArcs, h, gray: 0, width: 0.25, offsetPt: 0.125);
+      // FT-059 : même liseré et même décalage que les traits droits, pris
+      // sur le rayon — l'arc suit le coin arrondi de la carte.
+      _cornerLayers(page.cornerStyle, (gray, width, offset) {
+        _arcs(
+          b,
+          page.cornerArcs,
+          h,
+          gray: gray,
+          width: width,
+          offsetPt: offset,
+        );
+      });
     }
     final label = page.label;
     if (label != null) {
@@ -249,18 +261,44 @@ class _PdfDocument {
     return b.toString();
   }
 
+  /// Couches d'un trait aux cartes (FT-132, Q2), liseré d'abord puis filet,
+  /// chacune passée à [draw] (gris, épaisseur, décalage vers l'extérieur, en
+  /// points). Filet d'épaisseur w ; « Noir » : liseré blanc, « Blanc » :
+  /// liseré noir, de même épaisseur ; « Gris » : gris 50 % sans liseré.
+  /// « Dehors » (FT-052) : filet contre le bord fini, côté chute, liseré
+  /// au-delà — rien sur la carte ; « Dedans » : le miroir, sur la carte ;
+  /// « Les deux » : filet centré sur le bord, liseré des deux côtés.
+  static void _cornerLayers(
+    CornerMarkStyle style,
+    void Function(num gray, double width, double offsetPt) draw,
+  ) {
+    final w = style.widthMm * _k;
+    final side = switch (style.placement) {
+      CardMarkPlacement.outside => 1,
+      CardMarkPlacement.inside => -1,
+      CardMarkPlacement.both => 0,
+    };
+    final (num core, num? halo) = switch (style.color) {
+      CardMarkColor.black => (0, 1),
+      CardMarkColor.white => (1, 0),
+      CardMarkColor.gray => (0.5, null),
+    };
+    if (halo != null) draw(halo, side == 0 ? 3 * w : 2 * w, side * w);
+    draw(core, w, side * w / 2);
+  }
+
   /// [offsetPt] décale le tracé le long de `CutSegment.outward` (en points,
   /// donc indépendant du fond perdu) ; sans normale, le trait reste centré.
   void _stroke(
     StringBuffer b,
     List<CutSegment> segments,
     double h, {
-    required int gray,
+    required num gray,
     required double width,
     double offsetPt = 0,
   }) {
     b
-      ..writeln('$gray G')
+      ..writeln('${_gray(gray)} G')
       ..writeln('${_n(width)} w');
     for (final seg in segments) {
       final n = seg.outward;
@@ -285,13 +323,13 @@ class _PdfDocument {
     StringBuffer b,
     List<CornerArc> arcs,
     double h, {
-    required int gray,
+    required num gray,
     required double width,
     required double offsetPt,
   }) {
     const kappa = 0.5523;
     b
-      ..writeln('$gray G')
+      ..writeln('${_gray(gray)} G')
       ..writeln('${_n(width)} w');
     for (final a in arcs) {
       final r = a.radius * _k + offsetPt;
@@ -316,6 +354,9 @@ class _PdfDocument {
       '${_n(r.width * _k)} ${_n(r.height * _k)} re';
 
   static String _n(double v) => v.toStringAsFixed(3);
+
+  /// Niveau de gris : « 0 », « 1 » comme avant FT-132, « 0.5 » pour le gris.
+  static String _gray(num g) => g == g.roundToDouble() ? '${g.toInt()}' : '$g';
 
   static String _escape(String s) =>
       s.replaceAll(r'\', r'\\').replaceAll('(', r'\(').replaceAll(')', r'\)');

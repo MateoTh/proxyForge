@@ -4,6 +4,7 @@ import 'package:proxyforge/app/app.dart';
 import 'package:proxyforge/features/forge/domain/game/game_catalog.dart';
 import 'package:proxyforge/features/forge/domain/game/game_id.dart';
 import 'package:proxyforge/features/forge/domain/models/card_language.dart';
+import 'package:proxyforge/features/forge/presentation/widgets/settings_groups.dart';
 import 'package:proxyforge/features/forge/presentation/forge_keys.dart';
 import 'package:proxyforge/features/forge/presentation/formats.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/game_scope.dart';
@@ -69,6 +70,9 @@ void main() {
     expect(offered(), const [CardLanguage.en]);
 
     cubit.openSettings();
+    await tester.pumpAndSettle();
+    // FT-132 : la langue des cartes est dans « Cartes et illustration ».
+    await tester.tap(find.byKey(ForgeKeys.settingsGroup(SettingsGroup.cards)));
     await tester.pumpAndSettle();
     final menu = find.byKey(ForgeKeys.languageMenu);
     expect(

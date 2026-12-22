@@ -201,7 +201,7 @@ void main() {
     test('FT-058 AC-6 - gridIndication and hinge follow cutLayout', () {
       expect(cutLayoutLabel(CutLayout.guillotine), 'Massicot');
       expect(cutLayoutLabel(CutLayout.press), 'Presse');
-      expect(cutLayoutRowLabel, 'Découpe');
+      expect(cutLayoutRowLabel, 'Disposition de coupe');
       expect(
         cutLayoutTooltip(CutLayout.guillotine),
         // FT-059 : « traits aux cartes » n'est plus propre au Massicot.
@@ -489,8 +489,6 @@ void main() {
         backNote(duplexOff: false, custom: false),
         'Aucune — les cartes à verso partent dans un second PDF, recto-verso.',
       );
-      expect(settingsTabLabel(SettingsTab.deck), 'Deck');
-      expect(settingsTabLabel(SettingsTab.installation), 'Installation');
     });
   });
 

@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:proxyforge/features/forge/presentation/widgets/settings_groups.dart';
 import 'package:proxyforge/features/forge/domain/color_correction.dart';
 import 'package:proxyforge/features/forge/domain/models/card_face.dart';
 import 'package:proxyforge/features/forge/domain/models/card_language.dart';
@@ -23,7 +24,6 @@ import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
 import 'package:proxyforge/features/forge/presentation/forge_keys.dart';
 import 'package:proxyforge/features/forge/presentation/forge_page.dart';
 import 'package:proxyforge/features/forge/presentation/mobile/mobile_forge_page.dart';
-import 'package:proxyforge/features/forge/presentation/mobile/mobile_keys.dart';
 import 'package:proxyforge/features/token_print/domain/models/mono_bitmap.dart';
 import 'package:proxyforge/features/token_print/domain/models/print_event.dart';
 import 'package:proxyforge/features/token_print/domain/models/token_art.dart';
@@ -365,10 +365,12 @@ Future<void> _settle(WidgetTester tester) async {
   await tester.pump(const Duration(milliseconds: 600));
 }
 
-Future<void> Function(WidgetTester) _tab(SettingsTab tab) => (tester) async {
-  await tester.tap(find.byKey(ForgeKeys.settingsTab(tab)));
-  await _settle(tester);
-};
+/// FT-132 : ouvre un groupe du tiroir Réglages (grand écran).
+Future<void> Function(WidgetTester) _group(SettingsGroup group) =>
+    (tester) async {
+      await tester.tap(find.byKey(ForgeKeys.settingsGroup(group)));
+      await _settle(tester);
+    };
 
 Future<void> Function(WidgetTester) _row(Key key) => (tester) async {
   await tester.scrollUntilVisible(
@@ -379,6 +381,16 @@ Future<void> Function(WidgetTester) _row(Key key) => (tester) async {
   await tester.tap(find.byKey(key));
   await _settle(tester);
 };
+
+/// FT-132 R3 : déplie le détail des traits aux cartes et le fait voir.
+Future<void> _cardMarkDetail(WidgetTester tester) async {
+  await tester.ensureVisible(find.byKey(ForgeKeys.cardMarkDetail));
+  await tester.pump();
+  await tester.tap(find.byKey(ForgeKeys.cardMarkDetail));
+  await _settle(tester);
+  await tester.ensureVisible(find.byKey(ForgeKeys.cardMarkWidthPlus));
+  await _settle(tester);
+}
 
 Future<void> _bottom(WidgetTester tester) async {
   await tester.drag(find.byType(Scrollable).first, const Offset(0, -3000));
@@ -391,12 +403,11 @@ const _phones = [Size(390, 844), Size(360, 780)];
 
 /// Les scènes de L3.
 List<Scene> l3Scenes() => [
-  // Desktop : Impression (Deck), Rendu, Installation.
+  // Desktop (FT-132) : chaque groupe du tiroir.
   for (final (name, state) in [
     ('guillotine', settingsGuillotine),
     ('silhouette', settingsSilhouette),
     ('press', settingsPress),
-    ('custom back', settingsCustomBack),
   ])
     Scene(
       'desktop settings print $name',
@@ -404,52 +415,87 @@ List<Scene> l3Scenes() => [
       state: state,
       page: _desktopPage,
     ),
+  Scene(
+    'desktop settings print card mark detail',
+    size: _desktop,
+    state: settingsGuillotine,
+    page: _desktopPage,
+    after: _cardMarkDetail,
+  ),
+  for (final (name, state) in [
+    ('long edge', settingsGuillotine),
+    ('silhouette', settingsSilhouette),
+    ('custom back', settingsCustomBack),
+  ])
+    Scene(
+      'desktop settings duplex $name',
+      size: _desktop,
+      state: state,
+      page: _desktopPage,
+      after: _group(SettingsGroup.duplex),
+    ),
+  for (final (name, state) in [
+    ('ready', settingsRender),
+    ('upscale off', settingsRenderOff),
+  ])
+    Scene(
+      'desktop settings cards $name',
+      size: _desktop,
+      state: state,
+      page: _desktopPage,
+      after: _group(SettingsGroup.cards),
+    ),
   for (final (name, state) in [
     ('ready', settingsRender),
     ('custom', settingsRenderCustom),
-    ('upscale off', settingsRenderOff),
     ('sample failed', settingsRenderFailed),
     ('no deck', settingsNoDeck),
   ])
     Scene(
-      'desktop settings render $name',
+      'desktop settings color $name',
       size: _desktop,
       state: state,
       page: _desktopPage,
-      after: _tab(SettingsTab.render),
+      after: _group(SettingsGroup.color),
     ),
   for (final (name, state) in [
     ('ready', settingsGuillotine),
     ('no engine', settingsNoEngine),
   ])
     Scene(
-      'desktop settings installation $name',
+      'desktop settings files $name',
       size: _desktop,
       state: state,
       page: _desktopPage,
-      after: _tab(SettingsTab.installation),
+      after: _group(SettingsGroup.files),
     ),
-  // Web large : Impression, Rendu, Ce navigateur.
+  Scene(
+    'desktop settings about',
+    size: _desktop,
+    state: settingsGuillotine,
+    page: _desktopPage,
+    after: _group(SettingsGroup.about),
+  ),
+  // Web large : Impression, Recto-verso, Cartes, Couleur, Ce navigateur.
   Scene(
     'web settings print',
     size: _web,
     state: settingsGuillotine,
     page: _webPage,
   ),
-  Scene(
-    'web settings render',
-    size: _web,
-    state: settingsRender,
-    page: _webPage,
-    after: _tab(SettingsTab.render),
-  ),
-  Scene(
-    'web settings browser',
-    size: _web,
-    state: settingsGuillotine,
-    page: _webPage,
-    after: _tab(SettingsTab.installation),
-  ),
+  for (final (name, group) in [
+    ('duplex', SettingsGroup.duplex),
+    ('cards', SettingsGroup.cards),
+    ('color', SettingsGroup.color),
+    ('browser', SettingsGroup.files),
+  ])
+    Scene(
+      'web settings $name',
+      size: _web,
+      state: name == 'color' ? settingsRender : settingsGuillotine,
+      page: _webPage,
+      after: _group(group),
+    ),
   // Mise à jour (Windows).
   Scene(
     'desktop update banner',
@@ -484,24 +530,38 @@ List<Scene> l3Scenes() => [
         phonePadding: name == 'phone',
         after: _bottom,
       ),
-      for (final (label, key) in [
-        ('paper', MobileKeys.rowPaper),
-        ('bleed', MobileKeys.rowBleed),
-        ('duplex', MobileKeys.rowDuplex),
-        ('cut layout', MobileKeys.rowCutLayout),
-        ('cut marks', MobileKeys.rowCutMarks),
-        ('card marks', MobileKeys.rowCardMarks),
-        ('back', MobileKeys.rowBack),
-        ('language', MobileKeys.rowLanguage),
-        ('color', MobileKeys.rowColor),
-      ])
+      // FT-132 (R2) : le détail de chaque groupe, en second écran.
+      for (final group in SettingsGroup.values)
         Scene(
-          '$name ${size.width.toInt()} settings sheet $label',
+          '$name ${size.width.toInt()} settings detail ${group.name}',
           size: size,
           state: settingsPhone,
           page: page,
           phonePadding: name == 'phone',
-          after: _row(key),
+          after: _row(ForgeKeys.settingsGroup(group)),
+        ),
+      Scene(
+        '$name ${size.width.toInt()} settings detail card mark detail',
+        size: size,
+        state: settingsPhone,
+        page: page,
+        phonePadding: name == 'phone',
+        after: (tester) async {
+          await _row(ForgeKeys.settingsGroup(SettingsGroup.print))(tester);
+          await _cardMarkDetail(tester);
+        },
+      ),
+      for (final (label, state, group) in [
+        ('silhouette', settingsSilhouette, SettingsGroup.print),
+        ('custom back', settingsCustomBack, SettingsGroup.duplex),
+      ])
+        Scene(
+          '$name ${size.width.toInt()} settings detail $label',
+          size: size,
+          state: state,
+          page: page,
+          phonePadding: name == 'phone',
+          after: _row(ForgeKeys.settingsGroup(group)),
         ),
     ],
   // Jetons thermiques (téléphone).

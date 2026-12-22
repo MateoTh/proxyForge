@@ -1,4 +1,5 @@
 // FT-100 : captures du panneau Réglages desktop (S1 à S5), sombre et clair,
+// (FT-132 : les onglets sont devenus des groupes ; voir l'outil ft132),
 // rendues par le moteur Flutter avec les polices embarquées, en 960 × 680
 // comme la maquette. Hors suite : lancé à la main
 // (`flutter test tool/qa/ft100_reglages_captures_test.dart [--dart-define=OUT=…]`),
@@ -26,6 +27,7 @@ import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
 import 'package:proxyforge/features/forge/presentation/forge_keys.dart';
 import 'package:proxyforge/features/forge/presentation/forge_page.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_theme.dart';
+import 'package:proxyforge/features/forge/presentation/widgets/settings_groups.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/corrected_image.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/settings_panel.dart';
 
@@ -158,13 +160,13 @@ void main() {
 
   for (final b in Brightness.values) {
     for (final (name, state, tab) in [
-      ('s1-deck-massicot', _s1, SettingsTab.deck),
-      ('s1b-deck-bas', _s1, SettingsTab.deck),
-      ('s2-deck-silhouette-fr', _s2, SettingsTab.deck),
-      ('s2b-deck-silhouette-fr-bas', _s2, SettingsTab.deck),
-      ('s3-rendu', _s3, SettingsTab.render),
-      ('s4-rendu-perso', _s4, SettingsTab.render),
-      ('s5-installation', _s5, SettingsTab.installation),
+      ('s1-deck-massicot', _s1, SettingsGroup.print),
+      ('s1b-deck-bas', _s1, SettingsGroup.print),
+      ('s2-deck-silhouette-fr', _s2, SettingsGroup.print),
+      ('s2b-deck-silhouette-fr-bas', _s2, SettingsGroup.print),
+      ('s3-rendu', _s3, SettingsGroup.color),
+      ('s4-rendu-perso', _s4, SettingsGroup.color),
+      ('s5-installation', _s5, SettingsGroup.files),
     ]) {
       testWidgets('$name ${b.name}', (tester) async {
         tester.view.physicalSize = _size * 2;
@@ -179,7 +181,7 @@ void main() {
         when(() => cubit.loadRenderSample()).thenAnswer((_) async {});
         // La vignette « Après » se calcule hors de l'horloge factice : on la
         // met en cache avant de monter la page.
-        if (tab == SettingsTab.render) {
+        if (tab == SettingsGroup.color) {
           await tester.runAsync(() async {
             final done = Completer<void>();
             CorrectedImage(
@@ -209,8 +211,8 @@ void main() {
             ),
           ),
         );
-        if (tab != SettingsTab.deck) {
-          await tester.tap(find.byKey(ForgeKeys.settingsTab(tab)));
+        if (tab != SettingsGroup.print) {
+          await tester.tap(find.byKey(ForgeKeys.settingsGroup(tab)));
           await tester.pump();
         }
         if (name.contains('-bas')) {

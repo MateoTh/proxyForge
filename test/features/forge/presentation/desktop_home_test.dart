@@ -144,7 +144,8 @@ void main() {
       await tester.tap(find.byKey(ForgeKeys.webSettings));
       await tester.pump(Duration.zero);
       expect(app.cubit.state.settingsOpen, isTrue);
-      expect(find.text('Installation'), findsOneWidget);
+      // FT-132 : le tiroir des groupes, desktop (« Fichiers et moteur »).
+      expect(find.text('Fichiers et moteur'), findsOneWidget);
     });
 
     testWidgets('AC-1 - Windows: the web margin', (tester) async {
