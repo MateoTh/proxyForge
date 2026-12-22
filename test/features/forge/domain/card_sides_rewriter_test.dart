@@ -1,0 +1,135 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:proxyforge/features/forge/domain/decklist_rewriter.dart';
+import 'package:proxyforge/features/forge/domain/models/card_language.dart';
+import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
+import 'package:proxyforge/features/forge/domain/models/print_settings.dart';
+
+/// FT-139 AC-2 / AC-3 : le suffixe sur toutes les lignes de la carte, le
+/// reste octet pour octet.
+void main() {
+  const byName = {CardKey('name-Valki, God of Lies')};
+  const khm = {CardKey('khm-114')};
+
+  group('FT-139 AC-2 rewriteCardSides', () {
+    test('Scenario: choisir « Avant » ne change que le suffixe', () {
+      expect(
+        rewriteCardSides(
+          '1 Valki, God of Lies\r\n4 Lightning Bolt\r\n',
+          lineKeys: byName,
+          sides: TwoSidedPrint.front,
+        ),
+        '1 Valki, God of Lies [côtés: avant]\r\n4 Lightning Bolt\r\n',
+      );
+    });
+
+    test('Scenario: revenir au réglage', () {
+      expect(
+        rewriteCardSides(
+          '1 Valki, God of Lies (KHM) 114 [fr] [côtés: avant]',
+          lineKeys: khm,
+          sides: null,
+        ),
+        '1 Valki, God of Lies (KHM) 114 [fr]',
+      );
+    });
+
+    test('every line of the card, U+2028 kept', () {
+      expect(
+        rewriteCardSides(
+          '1 Valki, God of Lies\u20281 Sol Ring\u20282x Valki, God of Lies (KHM) 114 [fr]',
+          lineKeys: {...byName, ...khm},
+          sides: TwoSidedPrint.back,
+        ),
+        '1 Valki, God of Lies [côtés: arrière]\u20281 Sol Ring\u2028'
+        '2x Valki, God of Lies (KHM) 114 [fr] [côtés: arrière]',
+      );
+    });
+
+    test('tokens, pairs and comments are left alone', () {
+      const text =
+          '# Valki, God of Lies\n'
+          '1 Valki, God of Lies (KHM) 114 // Soldier (TMKC) 3\n'
+          '// Jetons\n'
+          '1 Valki, God of Lies (KHM) 114\n';
+      expect(
+        rewriteCardSides(text, lineKeys: khm, sides: TwoSidedPrint.front),
+        text,
+      );
+    });
+  });
+
+  group('FT-139 AC-3 — les autres retouches le gardent', () {
+    test('rewriteCardLines: on every line, after the other tags', () {
+      expect(
+        rewriteCardLines(
+          '2 Valki, God of Lies (KHM) 114 [côtés: avant]\n',
+          lineKeys: khm,
+          groups: const [
+            CardLine(
+              qty: 1,
+              set: 'khm',
+              number: '114',
+              sides: TwoSidedPrint.front,
+            ),
+            CardLine(
+              qty: 1,
+              set: 'khm',
+              number: '286',
+              lang: CardLanguage.fr,
+              design: 'Alt',
+              sides: TwoSidedPrint.front,
+            ),
+          ],
+        ),
+        '1 Valki, God of Lies (KHM) 114 [côtés: avant]\n'
+        '1 Valki, God of Lies (KHM) 286 [fr] [perso: Alt] [côtés: avant]\n',
+      );
+    });
+
+    test('rewriteCardLines: taken from the second line of the card', () {
+      expect(
+        rewriteCardLines(
+          '1 Valki, God of Lies (KHM) 114\n'
+          '1 Valki, God of Lies (KHM) 114 [côtés: arrière]\n',
+          lineKeys: khm,
+          groups: const [
+            CardLine(
+              qty: 2,
+              set: 'khm',
+              number: '286',
+              sides: TwoSidedPrint.back,
+            ),
+          ],
+        ),
+        '2 Valki, God of Lies (KHM) 286 [côtés: arrière]\n',
+      );
+    });
+
+    test('rewriteCardLines: without a value, the tag as written', () {
+      expect(
+        rewriteCardLines(
+          '1 Sol Ring (C21) 263 [côtés: haut]\n',
+          lineKeys: const {CardKey('c21-263')},
+          groups: const [CardLine(qty: 1, set: 'cmm', number: '410')],
+        ),
+        '1 Sol Ring (CMM) 410 [côtés: haut]\n',
+      );
+    });
+
+    test('keepCardSides: only when the exception would be lost', () {
+      const lost = '1 Valki, God of Lies (KHM) 114\n';
+      expect(
+        keepCardSides(lost, lineKeys: khm, sides: TwoSidedPrint.front),
+        '1 Valki, God of Lies (KHM) 114 [côtés: avant]\n',
+      );
+      const kept =
+          '1 Valki, God of Lies (KHM) 114\n'
+          '1 Valki, God of Lies (KHM) 114 [côtés: avant]\n';
+      expect(
+        keepCardSides(kept, lineKeys: khm, sides: TwoSidedPrint.front),
+        kept,
+      );
+      expect(keepCardSides(lost, lineKeys: khm, sides: null), lost);
+    });
+  });
+}

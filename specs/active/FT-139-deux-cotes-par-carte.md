@@ -1,7 +1,7 @@
 ---
 id: FT-139
 title: "Cartes à deux côtés, carte par carte : une exception au réglage du deck, choisie dans le panneau du choix des arts"
-status: draft
+status: in-progress
 priority: medium
 assigned_to: "Matéo"
 assigned_agent: "claude"
@@ -12,13 +12,13 @@ updated: 2026-12-22
 started: 2026-12-22
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P1
+phase: P3
 ---
 
 # FT-139 : Cartes à deux côtés, carte par carte
 
-> **Brouillon, en attente de Matéo.** Les questions **Q1 à Q7** ont chacune
-> une recommandation (**R**) ; la spec est écrite avec elles. Rien n'est codé.
+> **Spec figée le 2026-12-22.** Matéo a validé les sept recommandations
+> (« Je valide tout ») : partout ci-dessous, **R** est la décision retenue.
 >
 > Branche `ft/deux-cotes-par-carte`, worktree `../proxyforge-deux-cotes`,
 > depuis `main` 60960d9. Pas de fusion, de push, de tag ni de mise en ligne
@@ -74,7 +74,7 @@ le PDF et les comptes le suivent, et le deck le garde, export compris.
 5. Le choix est gardé avec le deck, export compris.
 6. Hors périmètre : jetons à deux côtés, un art différent par côté, Réglages.
 
-## Questions à Matéo
+## Questions à Matéo — toutes tranchées le 2026-12-22 (option R)
 
 ### Q1 — Où l'exception est enregistrée, export et import
 
@@ -522,7 +522,7 @@ Fonctionnalité: Côtés à imprimer, carte par carte
 
 | Date | Décision abandonnée | Nouvelle décision | Impacts |
 |---|---|---|---|
-| | | | |
+| 2026-12-22 | Q3.2 de FT-132 : les deux faces toujours téléchargées et agrandies | Q7 (a) : la face non imprimée n'est ni téléchargée ni agrandie, pour l'exception et pour le réglage du deck | `forge_orchestrator.dart`, `print_planner.dart` |
 
 ## Registre des dettes
 
