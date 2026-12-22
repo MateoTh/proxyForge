@@ -264,7 +264,7 @@ void main() {
         expect(section(c).limit, 30);
         c.showMoreMpc();
         expect(section(c).limit, 60);
-        c.setMpcFilters(const MpcFilters(sort: MpcSort.resolution));
+        c.setMpcFilters(const MpcFilters(sort: MpcSort.catalog));
         expect(section(c).limit, 30);
         expect(catalog.queries, hasLength(1));
       },

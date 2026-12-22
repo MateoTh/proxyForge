@@ -14,22 +14,30 @@ void main() {
   ];
   List<String> ids(MpcFilters f) => [for (final i in f.apply(images)) i.id];
 
-  test('without filters, the catalog order is kept', () {
-    expect(ids(MpcFilters.none), ['a', 'b', 'c', 'd', 'e']);
+  test('without filters, the finest first; the catalog order on demand', () {
+    // La plus fine d'abord (choix de Matéo après son essai).
+    expect(MpcFilters.none.sort, MpcSort.resolution);
+    expect(ids(const MpcFilters(sort: MpcSort.catalog)), [
+      'a',
+      'b',
+      'c',
+      'd',
+      'e',
+    ]);
     expect(MpcFilters.none.isActive, isFalse);
   });
 
   test('minimum resolution includes its value', () {
-    expect(ids(const MpcFilters(minimumDpi: 800)), ['b', 'c', 'd', 'e']);
+    expect(ids(const MpcFilters(minimumDpi: 800)), ['b', 'd', 'c', 'e']);
     expect(MpcFilters.dpiChoices, [300, 600, 800, 1200]);
   });
 
   test('creator', () {
-    expect(ids(const MpcFilters(creator: 'Nyx')), ['a', 'd']);
+    expect(ids(const MpcFilters(creator: 'Nyx')), ['d', 'a']);
   });
 
   test('no altered art drops only the images tagged Custom Art', () {
-    expect(ids(const MpcFilters(withoutCustomArt: true)), ['a', 'c', 'd', 'e']);
+    expect(ids(const MpcFilters(withoutCustomArt: true)), ['d', 'c', 'e', 'a']);
   });
 
   test('sorts keep the catalog order on ties', () {

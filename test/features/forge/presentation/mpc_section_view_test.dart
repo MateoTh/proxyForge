@@ -283,7 +283,7 @@ void main() {
       verify(
         () => cubit.setMpcFilters(const MpcFilters(withoutCustomArt: true)),
       ).called(1);
-      expect(find.text('Tri : catalogue'), findsOneWidget);
+      expect(find.text('Tri : définition'), findsOneWidget);
       await pick(ForgeKeys.mpcSort, 'creator');
       verify(() => cubit.setMpcFilters(const MpcFilters(sort: MpcSort.creator)))
           .called(1);
@@ -564,7 +564,7 @@ void main() {
     );
     expect(find.text('Minimum resolution'), findsOneWidget);
     expect(find.text('No altered art'), findsOneWidget);
-    expect(find.text('Sort: catalog'), findsOneWidget);
+    expect(find.text('Sort: resolution'), findsOneWidget);
     expect(find.text('1,200 dpi'), findsOneWidget);
     expect(find.text('2 images'), findsOneWidget);
   });
@@ -654,7 +654,9 @@ void main() {
       ];
       await _pump(
         tester,
-        _state(_ready(images)),
+        _state(
+          _ready(images, filters: const MpcFilters(sort: MpcSort.catalog)),
+        ),
         size: const Size(1280, 720),
         states: states.stream,
       );
