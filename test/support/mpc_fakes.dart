@@ -103,6 +103,13 @@ class FakeMpcImages implements MpcImages {
 
   @override
   void abort() => aborted++;
+
+  @override
+  bool thumbnailsRefused = false;
+  final List<Uri> retried = [];
+
+  @override
+  void retryThumbnail(Uri url) => retried.add(url);
 }
 
 MpcImage mpcImage(
