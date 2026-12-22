@@ -920,6 +920,9 @@ images synthétiques. Aucune image de la communauté n'est versionnée.
 | 2026-12-22 | L2 : GO. `flutter analyze` : 0 erreur, 0 avertissement ; `flutter test` : 4 049 tests verts, plus un test de jetons ajouté ensuite (son fichier relancé, vert) ; 26 captures comparées à MP1 à MP12, MP16, H3, H4. Aucun appel réel au serveur ; l'essai de Matéo reste à faire (AC-23) | aucun | cd86ff4 |
 | 2026-12-22 | L2, après le premier essai de Matéo : GO. Accueil et tri de départ corrigés ; `flutter analyze` : 0 erreur, 0 avertissement ; `flutter test` : 4 054 tests verts | aucun | c9612bf |
 | 2026-12-22 | L2, loupe des images MPC (AC-26) : GO. `flutter analyze` : 0 erreur, 0 avertissement ; `flutter test` : 4 065 tests verts ; captures relues | aucun | 2e26ff9 |
+| 2026-12-22 | L3, relecture indépendante du code : NEEDS_WORK | trois, reproduits par des tests puis corrigés : arts perdus ou recopiés sans catalogue par « Aux N », « Appliquer aux N » et « Déjà appliqués » ; liste d'un filtre hors de l'écran quand le clavier monte ; loupe qui applique l'image au lecteur d'écran. Quatre mineurs corrigés aussi | 1fda035 |
+| 2026-12-22 | L3, seconde relecture, sur les corrections : NEEDS_WORK | un, reproduit puis corrigé : dos choisi d'un jeton perdu par « Aux N » sans catalogue. Deux mineurs laissés (relevé ci-dessous). Pas de troisième relecture | 4d073eb |
+| 2026-12-22 | L3 : GO. `flutter analyze` : 0 erreur, 0 avertissement ; `flutter test` : 4 126 tests verts ; 74 captures, sombre et clair, celles du téléphone comparées à MP13 à MP15. Aucun appel réel au serveur ; l'essai de Matéo sur téléphone reste à faire (AC-23) | aucun | aa9df66 |
 
 ### Relevé à la QA de L2
 
@@ -929,6 +932,26 @@ images synthétiques. Aucune image de la communauté n'est versionnée.
   par la maquette) : la bande restait sinon au milieu de l'ancienne liste.
 - Choisir un autre recto garde le verso MPC déjà posé, même s'il vient du recto
   précédent (lettre de Q6) ; à revoir avec Matéo après son essai.
+
+### Relevé à la QA de L3
+
+- Sans catalogue (site, version de store), « Aux N », « Appliquer aux N » et
+  « Déjà appliqués » changent l'impression et laissent à chaque exemplaire l'art
+  écrit sur sa ligne : ces gestes ne voient que l'impression. Un design perso, lui,
+  remplace l'art, comme dans le tableau des transitions.
+- Un design perso couvre l'art MPC de sa ligne sans l'effacer : il reste écrit
+  quand un autre exemplaire change, et revient quand le design est supprimé,
+  jetons compris (défaut antérieur au lot).
+- La liste d'un filtre sortait par le haut quand le clavier montait sur un petit
+  téléphone. Vu d'abord au simulateur, avec « Artiste » ; corrigé pour les deux.
+- Au lecteur d'écran, la loupe et « Aux N » se confondaient avec leur vignette :
+  les activer appliquait l'image. Chacun a maintenant sa propre action, sur desktop
+  aussi.
+- Laissé tel quel : une ligne écrite à la main avec `[perso]` **et** `[mpc]`. Les
+  exemplaires d'un même design forment un seul groupe, qui n'a qu'un art couvert :
+  il passe aux exemplaires qui rejoignent le design, et le second de deux arts
+  différents se perd. L'app n'écrit jamais ces lignes.
+- Non mesuré : la mémoire pendant la forge sur un vrai téléphone.
 
 ### Essai de Matéo du 2026-12-22 (desktop)
 
