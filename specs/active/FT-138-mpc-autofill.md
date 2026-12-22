@@ -12,7 +12,7 @@ updated: 2026-12-22
 started: 2026-12-22
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P3
+phase: P5
 ---
 
 # FT-138 : MPC Autofill dans le choix des arts
@@ -442,29 +442,29 @@ deuxième est annoncée comme pouvant disparaître : son 404 donne MP10.
 
 **Lot L1 — sans écran**
 
-- [ ] AC-1 : le catalogue n'existe que pour Magic, sur desktop et mobile hors
+- [x] AC-1 : le catalogue n'existe que pour Magic, sur desktop et mobile hors
   store ; ailleurs aucune requête ne peut partir.
-- [ ] AC-2 : une recherche envoie le ou les noms de la carte, le bon type, toutes
+- [x] AC-2 : une recherche envoie le ou les noms de la carte, le bon type, toutes
   les sources, le nom en minuscules et les bornes de l'essai (0 à 1 500 dpi, 30 Mo
   au plus) ; puis lit le détail par tranches de 1 000.
-- [ ] AC-3 : les images gardent l'ordre du catalogue ; définition minimale,
+- [x] AC-3 : les images gardent l'ordre du catalogue ; définition minimale,
   créateur, « sans art modifié » et tri se combinent sans requête.
-- [ ] AC-9 : la retenue des deux tableaux est respectée. `mpcfill.com` : une
+- [x] AC-9 : la retenue des deux tableaux est respectée. `mpcfill.com` : une
   requête à la fois, une seconde après la réponse, User-Agent
   `proxyforge/<version>`, sources gardées, séance mémorisée, plus rien après un
   403 ou un 429. Google : quatre vignettes à la fois au plus, plus aucune après un
   403 ou un 429, une image pleine à la fois.
-- [ ] AC-10 : `[mpc: …]` et `[mpc-verso: …]` se lisent, se réécrivent et
+- [x] AC-10 : `[mpc: …]` et `[mpc-verso: …]` se lisent, se réécrivent et
   s'exportent sans perdre le reste de la ligne (langue comprise, aussi dans la
   decklist imprimée), jetons et paires compris ; un identifiant invalide est ignoré.
-- [ ] AC-11 : une image MPC ne passe ni par l'upscale ni par le mélange de
+- [x] AC-11 : une image MPC ne passe ni par l'upscale ni par le mélange de
   l'illustration, même mêlée à des cartes qui y passent ; la grille
   « En cours » garde chaque carte à sa place.
-- [ ] AC-12 : l'image est coupée selon la règle de Q5, puis reçoit le fond perdu
+- [x] AC-12 : l'image est coupée selon la règle de Q5, puis reçoit le fond perdu
   réglé comme toute carte.
-- [ ] AC-13 : à la forge, une image à la fois ; un refus arrête la forge avec H1 ;
+- [x] AC-13 : à la forge, une image à la fois ; un refus arrête la forge avec H1 ;
   relancer ne redemande pas les images reçues.
-- [ ] AC-14 : « Vider le cache » compte et retire images, vignettes et sources.
+- [x] AC-14 : « Vider le cache » compte et retire images, vignettes et sources.
 
 **Lot L2 — desktop**
 
@@ -830,12 +830,12 @@ images synthétiques. Aucune image de la communauté n'est versionnée.
 
 | AC | Contrat UI | Scénarios | Tests | Code | Preuves |
 |----|------------|-----------|-------|------|---------|
-| AC-1 | — | AC-1 | `mpc_wiring_test` | racines, `game.dart` | |
-| AC-2, AC-9 | — | AC-2 ×3, AC-9 ×4 | `http_mpc_catalog_test` | `http_mpc_catalog.dart` | |
-| AC-3 | — | AC-3 | `mpc_filters_test` | `mpc_filters.dart` | |
-| AC-10 | — | AC-10 ×4 | `mpc_notation_test` | parseur, réécriture, export | |
-| AC-11, AC-13 | H1 | AC-11, AC-13 | `forge_orchestrator_mpc_test` | orchestrateur | |
-| AC-12, AC-14 | — | AC-12, AC-14 | `mpc_crop_test`, `mpc_image_store_test` | coupe, magasin | |
+| AC-1 | — | AC-1 | `mpc_wiring_test` | racines, `game.dart` | L1 vert, 2026-12-22 |
+| AC-2, AC-9 | — | AC-2 ×3, AC-9 ×4 | `http_mpc_catalog_test` | `http_mpc_catalog.dart` | L1 vert |
+| AC-3 | — | AC-3 | `mpc_filters_test` | `mpc_filters.dart` | L1 vert |
+| AC-10 | — | AC-10 ×4 | `mpc_notation_test` | parseur, réécriture, export | L1 vert |
+| AC-11, AC-13 | H1 | AC-11, AC-13 | `forge_orchestrator_mpc_test` | orchestrateur | L1 vert |
+| AC-12, AC-14 | — | AC-12, AC-14 | `mpc_crop_test`, `mpc_image_store_test` | coupe, magasin | L1 vert |
 | AC-4 à AC-8 | MP1 à MP5, MP8 à MP11, H3 | AC-4 à AC-8 | `mpc_section_view_test`, `mpc_cubit_test` | section, `mpc_ops.dart` | |
 | AC-15 à AC-18, AC-24, AC-25 | MP6, MP7, MP12, MP16 | AC-15 à AC-18, AC-24, AC-25 | `mpc_cubit_test`, `mpc_section_view_test` | cubit, états, vue grande carte | |
 | AC-19 | contrat | — | gardes de `test/l10n/` | l10n | |
@@ -887,7 +887,7 @@ images synthétiques. Aucune image de la communauté n'est versionnée.
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-12-22 | L1 : GO. `flutter analyze` : 0 erreur, 0 avertissement (250 infos, dont la dépréciation de `material.dart`) ; `flutter test` : 3 968 tests verts, dont 78 du lot. Aucun build, aucun appel réel au serveur | aucun | 0d79d0e |
 
 ## Hors scope
 
