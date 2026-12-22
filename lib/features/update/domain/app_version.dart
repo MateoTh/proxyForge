@@ -30,6 +30,8 @@ class AppVersion extends Equatable implements Comparable<AppVersion> {
 
   bool operator >(AppVersion other) => compareTo(other) > 0;
 
+  bool operator <(AppVersion other) => compareTo(other) < 0;
+
   @override
   List<Object> get props => [major, minor, patch];
 

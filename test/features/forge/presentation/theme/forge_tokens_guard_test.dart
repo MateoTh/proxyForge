@@ -37,6 +37,10 @@ const _listA = {
   // FT-128 (MA8, maquette refs/micro-animations) : le filet de décompte du
   // bandeau « Annuler » (`pr`).
   'lib/features/forge/presentation/widgets/undo_banner.dart',
+  // FT-135 (contrat UI, pas de maquette sur décision de Matéo) : la barre de
+  // téléchargement du bandeau de mise à jour (`pr`), comme celle de l'import
+  // d'un deck (FT-121).
+  'lib/features/update/presentation/update_banner.dart',
 };
 
 /// Liste B : couleurs littérales autorisées (supports physiques, voile noir

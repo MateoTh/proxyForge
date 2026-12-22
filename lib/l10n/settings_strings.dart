@@ -127,6 +127,20 @@ abstract interface class SettingsStrings {
   String get updateDownloadLabel;
   String get updateDismissLabel;
 
+  /// Mise à jour en un clic (FT-135, Windows, version installée).
+  String get updateInstallLabel;
+  String updateDownloadingLabel(String version, String percent);
+  String get updateCancelLabel;
+  String updateReadyLabel(String version);
+  String get updateRestartLabel;
+  String get updateBlockedByForgeLabel;
+  String get updateBlockedByPreviewLabel;
+  String get updateFailedLabel;
+  String updateFailedAtLaunchLabel(String version);
+  String get updateRetryLabel;
+  String get updateManualLabel;
+  String updateDoneLabel(String version);
+  String get updateHideLabel;
   // --- FT-132 : Réglages en liste puis détail ------------------------------
 
   /// Légende de la famille « Cette impression » ; l'autre famille reprend
