@@ -329,6 +329,15 @@ void main() {
     ),
     ('ED7-silhouette', _state(layouts: _all, editor: 'serree'), null),
     ('ED7b-hors-reperes', _state(layouts: _all, editor: 'hors'), null),
+    // L3 (H5) : le toast après l'export du fichier de coupe.
+    (
+      'ED7c-toast-coupe',
+      _state(
+        layouts: _all,
+        editor: 'serree',
+      ).copyWith(cutFileNotice: CutFileNotice.saved),
+      (t) => t.pump(const Duration(milliseconds: 400)),
+    ),
     ('ED10-presse', _state(layouts: _all, editor: 'presse'), null),
     (
       'ED12-silhouette-letter',

@@ -503,18 +503,18 @@ feuille de l'éditeur. Anglais = proposition de l'agent, à relire par Matéo.
 
 ### Lot L3 — export `.studio3`
 
-- [ ] **AC-23** Écriture : depuis le gabarit SCM embarqué, un fichier avec une
+- [x] **AC-23** Écriture : depuis le gabarit SCM embarqué, un fichier avec une
   forme par emplacement utilisable, à son trait de coupe (sans le décalage
   si Q11 a), compteur et tailles des blocs à jour, coupe des sections 5 et 6
   réécrite ; relu par un lecteur Dart (portage de `p.py` / `g.py`, dans les
   tests) : formes, positions à 0,01 mm, somme des sections + 1 024 = taille.
-- [ ] **AC-24** Copie de Silhouette non modifiée : ses formes tombent aux
+- [x] **AC-24** Copie de Silhouette non modifiée : ses formes tombent aux
   positions du gabarit SCM à 0,1 mm près (sinon écart consigné et montré à
   Matéo avant de continuer).
-- [ ] **AC-25** Bouton d'ED7 : présent seulement pour une copie de Silhouette,
+- [x] **AC-25** Bouton d'ED7 : présent seulement pour une copie de Silhouette,
   A4, cartes de 63 × 88 ; grisé avec des modifications ou une erreur ;
   desktop « Enregistrer sous », web téléchargement ; H5.
-- [ ] **AC-26** Licence : licence MIT de SCM dans `assets/licenses/` et
+- [x] **AC-26** Licence : licence MIT de SCM dans `assets/licenses/` et
   `NOTICE.txt` (Q9).
 - [ ] **AC-27** Preuve humaine : Matéo ouvre dans Silhouette Studio trois
   fichiers écrits depuis des copies de Silhouette en A4 (intacte ; sans
@@ -685,6 +685,11 @@ Lot L1 (2026-12-22). Tests rouges 7e5d027 (deux corrigés sans affaiblir,
 | AC-19 | Planche (ED8) | — | `layouts/sheet_blanks_ft137_test.dart` | `sheet_view.dart`, `done_view.dart`, `web_sheet.dart` | vert + ED8 (sans images de cartes, voir E8) |
 | AC-20 | Téléphone (ED9) | Téléphone | `layout_list_test.dart`, `settings_layouts_ft137_test.dart` | `mobile_settings_screen.dart`, `mobile_forge_page.dart` | vert + ED9 |
 | AC-21 | Textes | — | `test/l10n/layout_strings_ft137_test.dart`, liste en anglais | `lib/l10n/layout_strings.dart`, `fr/`, `en/` | vert |
+| AC-23 | Fichier de coupe | — | `domain/studio3_writer_test.dart` (lecteur `test/support/studio3_reader.dart`) | `domain/studio3_writer.dart` | vert ; relu aussi par `p.py` et `g.py` du coffre |
+| AC-24 | — | — | `studio3_writer_test.dart` (AC-24) | `studio3_writer.dart` | vert : écart au gabarit 0,055 mm en x, 0,035 mm en y |
+| AC-25 | Pas d'export hors A4 | — | `layouts/cut_file_export_test.dart`, `cubit/forge_cubit_cut_file_test.dart` | `layout_editor.dart`, `cut_file_toast.dart`, `parts/layout_ops.dart`, `forge_page.dart`, racines de composition | vert + captures ED7, ED7c, ED12 |
+| AC-26 | — | — | `studio3_writer_test.dart` (licence), `test/app/licenses_test.dart` | `assets/licenses/silhouette-card-maker-MIT.txt`, `NOTICE.txt`, `lib/app/licenses.dart` | vert |
+| AC-27 | — | — | `tool/qa/ft137_l3_studio3_test.dart` | — | trois fichiers dans `refs/editeur-dispositions/studio3/` ; **ouverture dans Silhouette Studio par Matéo attendue** |
 | AC-22 | — | — | `tool/qa/ft137_l2_captures_test.dart` | — | `refs/editeur-dispositions/captures-app/` (sombre et clair) ; **GO de Matéo le 2026-12-22** (app macOS ; web non essayé) |
 
 ## Journal de pivot
@@ -698,6 +703,9 @@ Lot L1 (2026-12-22). Tests rouges 7e5d027 (deux corrigés sans affaiblir,
 | 2026-12-22 | Maquette muette sur la suite de « Créer et modifier » | La perso créée (ou dupliquée) est enregistrée, **choisie** pour l'impression et ouverte dans l'éditeur | AC-13, AC-17 |
 | 2026-12-22 | Maquette muette sur « Annuler » de l'éditeur | « Annuler » abandonne les modifications et ferme l'éditeur sans confirmation ; « Enregistrer » laisse l'éditeur ouvert (ED7 : « Enregistrée ») ; « Dupliquer » avec des modifications demande d'abord de les abandonner (H3) | AC-14, AC-17 |
 | 2026-12-22 | FT-132 : contrôles grisés en Silhouette (fond perdu, traits) | Copie de Silhouette : le fond perdu reste actif (pourtour, Q2) ; traits toujours grisés ; notes du gabarit SCM réservées à la fixe | AC-12 |
+| 2026-12-22 | Q9 : le gabarit « au commit `0da09b7` » | Le fichier de `~/Downloads/a4-standard-v5.studio3` (87 956 octets) ne correspond à aucune version du dépôt SCM (réenregistré par Silhouette Studio) : non utilisé. Embarqué : le fichier du dépôt, récupéré sur GitHub, blob `e68c355` (76 192 octets), identique au commit `0da09b7` et à `main` | AC-26 |
+| 2026-12-22 | Maquette muette sur l'ordre des fiches | Chaque carte reprend la fiche du gabarit la plus proche (déplacement de moins de 0,1 mm pour une copie intacte), fiches gardées dans l'ordre du gabarit, cartes en trop copiées en fin de bloc ; la coupe GPGL suit l'ordre de lecture | AC-23 |
+| 2026-12-22 | M7 « cartes de 63 × 88 mm » codé `format == Magic` en L2 | Comparaison par la taille : Pokémon, Lorcana et One Piece (63 × 88, autre arrondi) ont aussi le bouton ; la forme coupée reste celle du gabarit (coins de 3 mm) | AC-25 |
 | 2026-12-22 | Q2 : la copie de Presse en Letter « 29,9 mm » | La gouttière se calcule sans erreur d'arrondi binaire (29,9 et non 29,85) : arrondi au 0,05 inférieur avec une tolérance de 1e-6 | AC-1 |
 
 ## Registre des dettes
@@ -705,6 +713,7 @@ Lot L1 (2026-12-22). Tests rouges 7e5d027 (deux corrigés sans affaiblir,
 | Dette | Preuve de substitution | Plan de retour | Levée le |
 |-------|------------------------|----------------|----------|
 | Découpe réelle d'un `.studio3` écrit | ouverture et onglet Envoyer (Matéo) | découpe par Matéo, machine branchée | |
+| Aperçu du fichier (section 2, PNG 512 × 512) resté celui du gabarit : 8 formes | aucune (vignette du navigateur de fichiers de Silhouette Studio) | à voir avec Matéo si la vignette gêne | |
 | Transfert des perso vers le téléphone | — | carte « À trier » (Q8 a) | |
 
 ## Validation finale / preuves
@@ -723,6 +732,19 @@ Lot L1 (2026-12-22). Tests rouges 7e5d027 (deux corrigés sans affaiblir,
 | 2026-12-22 | **L1 : GO de Matéo** (« GO, lance L2 », après les PDF de démo) ; le texte P1 n'a pas été commenté | — | 7c5f637 |
 | 2026-12-22 | **L2 : en attente du GO de Matéo** (captures à côté des écrans ED, puis l'app en vrai sur macOS et web) | aucun côté code ; app pas lancée en vrai par l'agent ; L3 non commencé | cb37b1e |
 | 2026-12-22 | **L2 : GO de Matéo** (« GO, lance L3 », après l'essai de l'app macOS construite à 89039f7) | — | 89039f7 |
+| 2026-12-22 | **L3 : en attente de Matéo** (ouverture des trois fichiers dans Silhouette Studio, vue Conception et onglet Envoyer) | AC-27 non prouvée ; découpe réelle hors AC | 94b7d43 |
+
+Preuves L3 (2026-12-22, HEAD 94b7d43) :
+
+```
+$ flutter analyze          → 0 error, 0 warning
+$ flutter test             → +3754: All tests passed!
+$ flutter test tool/qa/ft137_l3_studio3_test.dart
+1-copie-intacte : 8 cartes, 76148 octets ; première 20.625 × 16.375 mm
+2-sans-bas-droite : 7 cartes, 74111 octets ; première 20.625 × 16.375 mm
+3-ecarts-3mm : 8 cartes, 76148 octets ; première 18.000 × 15.500 mm
+$ python3 -I p.py / g.py (outils du coffre) → formes 63 × 88 aux mêmes cotes, matrices à moins de 0,1 mm de celles du gabarit (copie intacte), coupe : 64 BZ et 32 E (8 cartes), 56 et 28 (7 cartes), aucun octet hors ASCII
+```
 
 Preuves L2 (2026-12-22, HEAD cb37b1e) :
 
