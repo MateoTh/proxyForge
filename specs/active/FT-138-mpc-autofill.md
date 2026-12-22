@@ -291,6 +291,8 @@ Maquette : `refs/mpc-autofill/proxyforge-mpc-autofill.html` ; captures dans
 | E6 | pas de loupe dessinée | loupe au survol, comme sur les impressions, avec la vignette de 800 px | demande de Matéo après essai (2026-12-22) ; jamais les 12 Mo pour regarder |
 | E7 | MP12 : menu « Langue » sur un jeton | pas de menu | l'app ne donne pas de langue à un jeton |
 | E8 | rien pour le verso | sélecteur Recto · Verso sur les cartes à deux faces | Q6 |
+| E9 | MP14, MP15 : la feuille monte en haut de l'écran | la feuille garde sa hauteur ; la section défile jusqu'à être visible | hauteur fixe de FT-126 ; les règles écrites de la maquette n'en parlent pas |
+| E10 | pas de loupe sur téléphone | loupe toujours visible (zone de 44), vue plein écran : ← →, « Utiliser cette image », « Retour aux images » | même demande que E6 ; rien ne se survole au doigt |
 
 ## Contrat UI / copy / responsive
 
@@ -316,6 +318,12 @@ Maquette : `refs/mpc-autofill/proxyforge-mpc-autofill.html` ; captures dans
 | Vide filtré | Aucune image ne correspond — Aucune image de {carte} ne réunit ces filtres. — Retirer les filtres | No matching image — No image of {card} matches these filters. — Clear filters | |
 | Panne | Catalogue indisponible — MPC Autofill ne répond pas pour l'instant. Les impressions et vos designs restent disponibles ; la carte garde son art. — Réessayer | Catalog unavailable — MPC Autofill isn't responding right now. Printings and your designs are still available; the card keeps its art. — Try again | MP10, MP15 |
 | Image en panne | Image non téléchargée — Réessayer | Image not downloaded — Try again | non cliquable tant qu'elle manque |
+
+H2 au singulier : « 1 art MPC Autofill n'est pas disponible ici : l'impression de
+la carte est utilisée. » / “1 MPC Autofill art isn't available here: the card's
+printing is used instead.” Titre du bloc : « MPC Autofill ». Résumé de la barre :
+« 3 arts MPC Autofill indisponibles » / “3 MPC Autofill arts unavailable”. Le
+téléphone n'a pas d'avertissements dans son Aperçu : H2 y paraît sur « Terminé ».
 
 Téléphone (MP13 à MP15) : source et rappel au-dessus des filtres, filtres qui
 défilent, compte sur sa ligne, grille de trois vignettes.
@@ -500,10 +508,10 @@ deuxième est annoncée comme pouvant disparaître : son 404 donne MP10.
 
 **Lot L3 — téléphone, site, ZIP**
 
-- [ ] AC-20 : MP13 à MP15 sur la feuille du téléphone.
-- [ ] AC-21 : le site lit le suffixe, imprime l'impression, affiche H2 et garde le
+- [x] AC-20 : MP13 à MP15 sur la feuille du téléphone.
+- [x] AC-21 : le site lit le suffixe, imprime l'impression, affiche H2 et garde le
   suffixe à l'export.
-- [ ] AC-22 : un deck avec arts MPC s'exporte et se réimporte en ZIP à
+- [x] AC-22 : un deck avec arts MPC s'exporte et se réimporte en ZIP à
   l'identique, sans image MPC jointe.
 - [ ] AC-23 : captures de l'app à côté de MP1 à MP16, sombre et clair ; essai réel
   de Matéo sur un petit deck.
@@ -857,8 +865,8 @@ images synthétiques. Aucune image de la communauté n'est versionnée.
 | AC-15 à AC-18, AC-24, AC-25 | MP6, MP7, MP12, MP16 | AC-15 à AC-18, AC-24, AC-25 | `forge_cubit_mpc_test`, `mpc_section_view_test` | cubit, états, vue grande carte | L2 vert, captures |
 | AC-26 | essai de Matéo | AC-26 | `forge_cubit_mpc_test`, `mpc_section_view_test` | `zoom_ops`, `card_zoom_view`, `mpc_section` | L2 vert, captures |
 | AC-19 | contrat | — | `mpc_section_view_test` (anglais), gardes de `test/l10n/` | l10n | L2 vert |
-| AC-20 | MP13 à MP15 | AC-20 | `mpc_sheet_test` | feuille | |
-| AC-21, AC-22 | H2 | AC-21, AC-22 | `forge_cubit_mpc_test`, `deck_archive_codec_test` | avertissements, ZIP | |
+| AC-20 | MP13 à MP15 | AC-20 | `mpc_sheet_test` | `mpc_sheet_section.dart`, `mpc_zoom_screen.dart`, `printings_sheet.dart` | L3 vert, captures |
+| AC-21, AC-22 | H2 | AC-21, AC-22 | `forge_cubit_mpc_test`, `forge_orchestrator_mpc_test`, `mpc_warning_view_test`, `done_view_test`, `deck_archive_roundtrip_test` | `PreviewCard.keptMpc`, `unavailableMpc`, avertissements ; ZIP sans changement | L3 vert, captures |
 | AC-23 | MP1 à MP16 | — | `tool/qa/ft138_captures_test.dart` | — | captures, essai de Matéo |
 
 ## Risques
@@ -866,8 +874,10 @@ images synthétiques. Aucune image de la communauté n'est versionnée.
 - **Accord non demandé** : les admins peuvent refuser. La section se retire en ne
   branchant plus le catalogue ; les decks gardent leur impression.
 - **Route provisoire** : si `/2/editorSearch/` disparaît, la section affiche MP10.
-- **Mémoire sur téléphone** : lire et couper une image de 14 Mpx n'y a pas été
-  mesuré ; à faire en L3, avant l'essai de Matéo.
+- **Mémoire sur téléphone** : lire et couper une image synthétique de 14 Mpx
+  (PNG de 13 Mo) demande environ 300 Mo au pic et 3 s, une image à la fois
+  (`tool/qa/ft138_memory.dart`, Dart compilé, sur le Mac de Matéo le 2026-12-22).
+  Pas mesuré sur un téléphone : à regarder pendant l'essai.
 - **Quotas de Google non mesurés** : un deck entier n'a pas été essayé, et ne le
   sera pas par l'agent.
 - **Droits** : les images restent à leurs auteurs. Le site du projet dit ne pas

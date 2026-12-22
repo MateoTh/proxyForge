@@ -1,5 +1,5 @@
 // FT-138 : la section MPC Autofill du choix des arts (maquette
-// refs/mpc-autofill, écrans MP1 à MP12 et MP16), desktop.
+// refs/mpc-autofill, écrans MP1 à MP16), desktop et téléphone, sombre et clair.
 // Les images « de la communauté » sont celles de la maquette `agrandir` :
 // la capture vérifie le thème et la mise en page, sans aucune requête.
 // Hors suite : lancé à la main
@@ -28,8 +28,11 @@ import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_state.dart';
 import 'package:proxyforge/features/forge/presentation/forge_keys.dart';
 import 'package:proxyforge/features/forge/presentation/forge_page.dart';
+import 'package:proxyforge/features/forge/presentation/mobile/mobile_forge_page.dart';
+import 'package:proxyforge/features/forge/presentation/mobile/mobile_keys.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_theme.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/game_scope.dart';
+import 'package:proxyforge/features/forge/presentation/widgets/warnings_bar.dart';
 
 import '../../test/support/forge_fakes.dart';
 import '../../test/support/web_home_support.dart';
@@ -37,6 +40,9 @@ import '../../test/support/web_home_support.dart';
 class _MockCubit extends MockCubit<ForgeState> implements ForgeCubit {
   @override
   Future<Map<String, Uri>> firstPrintings(Set<String> names) async => const {};
+
+  @override
+  Future<void> toggleMpc() async {}
 
   @override
   bool get mpcThumbnailsRefused => false;
@@ -245,7 +251,11 @@ typedef ThumbnailBuilder = ImageProvider Function(Uri url);
 
 final _key = GlobalKey();
 
-Future<void> _shoot(WidgetTester tester, String name) async {
+Future<void> _shoot(
+  WidgetTester tester,
+  String name, {
+  double pixelRatio = 1,
+}) async {
   for (var i = 0; i < 4; i++) {
     await tester.runAsync(() async {
       for (final e in find.byType(Image).evaluate()) {
@@ -258,7 +268,7 @@ Future<void> _shoot(WidgetTester tester, String name) async {
   await tester.runAsync(() async {
     final boundary =
         _key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-    final image = await boundary.toImage();
+    final image = await boundary.toImage(pixelRatio: pixelRatio);
     final png = await image.toByteData(format: ui.ImageByteFormat.png);
     File('$_out/$name.png').writeAsBytesSync(png!.buffer.asUint8List());
   });
@@ -307,6 +317,86 @@ Future<void> _desktop(
   await _shoot(tester, name);
   expect(tester.takeException(), isNull);
   await tester.pump(const Duration(seconds: 7));
+}
+
+Finder _tile(String id) => find.byKey(ForgeKeys.mpcTile(id));
+
+/// La même carte là où le jeu n'a pas le catalogue : son impression, et
+/// l'art gardé sur la ligne.
+PreviewCard _kept(PreviewCard c) {
+  final plain = _card(_deck[2]);
+  return PreviewCard(
+    key: c.key,
+    decklistKey: plain.key,
+    originalKey: plain.originalKey,
+    name: plain.name,
+    set: plain.set,
+    number: plain.number,
+    qty: c.qty,
+    dfc: false,
+    thumbnailUrl: plain.thumbnailUrl,
+    identity: plain.identity,
+    keptMpc: (front: c.mpc, back: c.mpcBack),
+  );
+}
+
+Future<void> _phone(
+  WidgetTester tester, {
+  required String name,
+  required ForgeState state,
+  Brightness brightness = Brightness.dark,
+  Size size = const Size(390, 844),
+  String? failing,
+  Finder? scrollTo,
+  Future<void> Function()? before,
+}) async {
+  tester.view.physicalSize = size * 2;
+  tester.view.devicePixelRatio = 2;
+  tester.view.padding = const FakeViewPadding(top: 94, bottom: 68);
+  tester.view.viewPadding = const FakeViewPadding(top: 94, bottom: 68);
+  addTearDown(tester.view.reset);
+  final cubit = _MockCubit();
+  whenListen(cubit, const Stream<ForgeState>.empty(), initialState: state);
+  await tester.pumpWidget(
+    MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: forgeTheme(brightness).copyWith(platform: TargetPlatform.iOS),
+      builder: (context, child) => GameScope(
+        game: GameId.magic,
+        games: const [GameId.magic],
+        onSelect: (_) {},
+        child: RepaintBoundary(key: _key, child: child),
+      ),
+      home: BlocProvider<ForgeCubit>.value(
+        value: cubit,
+        child: MobileForgePage(
+          thumbnailImage: _thumb(failing: failing),
+          isWeb: false,
+          onHome: () {},
+        ),
+      ),
+    ),
+  );
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 600));
+  if (scrollTo != null) {
+    await tester.scrollUntilVisible(
+      scrollTo,
+      120,
+      scrollable: find
+          .descendant(
+            of: find.byKey(MobileKeys.sheetBody),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.pump();
+  }
+  await before?.call();
+  await _shoot(tester, name, pixelRatio: 1.5);
+  expect(tester.takeException(), isNull);
+  await tester.pump(const Duration(seconds: 7));
+  await tester.pumpWidget(const SizedBox.shrink());
 }
 
 void main() {
@@ -358,9 +448,142 @@ void main() {
   };
   for (final MapEntry(key: name, value: state) in screens.entries) {
     testWidgets('1280x720 $name', (tester) async {
-      await _desktop(tester, name: '1280x720-$name-dark', state: state);
+      for (final b in Brightness.values) {
+        await _desktop(
+          tester,
+          name: '1280x720-$name-${b.name}',
+          state: state,
+          brightness: b,
+        );
+        await tester.pumpWidget(const SizedBox.shrink());
+      }
     });
   }
+
+  // Le téléphone : la section est sous les impressions, repliées comme sur
+  // la maquette.
+  final head = find.byKey(MobileKeys.sheetCategory(ArtCategory.mpc));
+  final phone = <String, (ForgeState, Finder?)>{
+    'mp13-repliee': (_state(const MpcSection()), null),
+    'mp14-resultats': (_state(_ready(412)), head),
+    'mp14-grille': (_state(_ready(412), dressed: 1), _tile('m4')),
+    'mp14-choisi': (_state(_ready(412), dressed: 1, copy: 3), null),
+    'mp14-afficher-plus': (_state(_ready(1426)), find.byKey(ForgeKeys.mpcMore)),
+    'mp14-deux-faces': (
+      _state(_ready(96, card: 'Valki, God of Lies'), open: 'O-valki'),
+      head,
+    ),
+    'mp14-jeton': (_token(), head),
+    'mp15-recherche': (
+      _state(const MpcSection(open: true, load: MpcLoad.loading)),
+      head,
+    ),
+    'mp15-panne': (
+      _state(const MpcSection(open: true, load: MpcLoad.failed)),
+      find.byKey(ForgeKeys.mpcRetry),
+    ),
+    'mp15-refus': (
+      _state(const MpcSection(open: true, load: MpcLoad.refused)),
+      head,
+    ),
+    'mp15-vide': (
+      _state(_ready(0, card: 'Kambal, Profiteering Mayor'), open: 'O-kambal'),
+      head,
+    ),
+    'mp15-vide-filtre': (screens['mp9-vide-filtre']!, head),
+  };
+  for (final MapEntry(key: name, value: (state, to)) in phone.entries) {
+    testWidgets('390x844 $name', (tester) async {
+      for (final b in Brightness.values) {
+        await _phone(
+          tester,
+          name: '390x844-$name-${b.name}',
+          state: state,
+          brightness: b,
+          scrollTo: to,
+        );
+      }
+    });
+  }
+
+  testWidgets('390x844 loupe, menu, image en panne', (tester) async {
+    final base = _state(_ready(412), dressed: 1, copy: 3);
+    final zoomed = base.copyWith(
+      preview: base.preview!.copyWith(
+        zoom: ZoomSession(
+          mode: ZoomMode.mpc,
+          card: base.preview!.open!,
+          image: base.preview!.zoomMpcImages[1].id,
+        ),
+      ),
+    );
+    for (final b in Brightness.values) {
+      await _phone(
+        tester,
+        name: '390x844-loupe-${b.name}',
+        state: zoomed,
+        brightness: b,
+      );
+    }
+    await _phone(
+      tester,
+      name: '360x640-loupe-dark',
+      state: zoomed,
+      size: const Size(360, 640),
+    );
+    await _phone(
+      tester,
+      name: '390x844-menu-createur-dark',
+      state: _state(_ready(412)),
+      scrollTo: find.byKey(ForgeKeys.mpcCreator),
+      before: () async {
+        await tester.tap(find.byKey(ForgeKeys.mpcCreator));
+        await tester.pump();
+      },
+    );
+    await _phone(
+      tester,
+      name: '390x844-image-en-panne-dark',
+      state: _state(_ready(412)),
+      failing: 'm2',
+      scrollTo: _tile('m2'),
+    );
+    for (final n in ['mp14-resultats', 'mp15-panne']) {
+      await _phone(
+        tester,
+        name: '360x640-$n-dark',
+        state: phone[n]!.$1,
+        scrollTo: phone[n]!.$2,
+        size: const Size(360, 640),
+      );
+    }
+  });
+
+  // H2 : le site et la version de store.
+  testWidgets('1280x720 h2 — arts indisponibles', (tester) async {
+    final base = _state(null, dressed: 3);
+    final preview = base.preview!;
+    final here = base.copyWith(
+      preview: preview.copyWith(
+        open: null,
+        openCopy: null,
+        cards: [for (final c in preview.cards) c.hasMpc ? _kept(c) : c],
+      ),
+    );
+    for (final b in Brightness.values) {
+      await _desktop(
+        tester,
+        name: '1280x720-h2-indisponible-${b.name}',
+        state: here,
+        brightness: b,
+        before: () async {
+          await tester.tap(find.byType(WarningsBar));
+          await tester.pump();
+        },
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+    }
+  });
 
   testWidgets('mp5 — Afficher plus', (tester) async {
     await _desktop(
