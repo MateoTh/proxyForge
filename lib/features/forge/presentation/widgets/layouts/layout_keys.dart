@@ -35,6 +35,10 @@ abstract final class LayoutKeys {
   static const problem = ValueKey('layouts.editor.problem');
   static const status = ValueKey('layouts.editor.status');
   static const save = ValueKey('layouts.editor.save');
+
+  /// FT-137 L3 : export du fichier de coupe (ED7) et son toast (H5).
+  static const exportCutFile = ValueKey('layouts.editor.exportCutFile');
+  static const cutFileToast = ValueKey('layouts.cutFileToast');
   static const cancel = ValueKey('layouts.editor.cancel');
   static const recentre = ValueKey('layouts.editor.recentre');
   static const fillAll = ValueKey('layouts.editor.fillAll');

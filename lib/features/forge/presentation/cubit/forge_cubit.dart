@@ -16,6 +16,7 @@ import '../../domain/print_languages.dart';
 import '../../domain/models/card_language.dart';
 import '../../domain/models/custom_layout.dart';
 import '../../domain/models/layout_source.dart';
+import '../../domain/studio3_writer.dart';
 import '../../domain/models/display_language.dart';
 import '../../domain/models/design.dart';
 import '../../domain/color_correction.dart';
@@ -109,6 +110,7 @@ abstract class _ForgeCubitBase extends Cubit<ForgeState> {
     this._deckCodec,
     this._deckSaver,
     this._appVersion = '',
+    this._cutFileTemplate,
   }) : super(
          ForgeState(
            settings: initialSettings,
@@ -129,6 +131,10 @@ abstract class _ForgeCubitBase extends Cubit<ForgeState> {
 
   /// FT-121 : version de l'app écrite dans le manifeste.
   final String _appVersion;
+
+  /// FT-137 L3 : lit le gabarit `.studio3` embarqué ; `null` : pas d'export
+  /// du fichier de coupe (téléphone, anciens tests).
+  final Future<Uint8List> Function()? _cutFileTemplate;
 
   /// Horloge du temps restant (FT-109), injectable pour les tests.
   final DateTime Function() _now;
@@ -399,6 +405,7 @@ class ForgeCubit extends _ForgeCubitBase
     super.deckCodec,
     super.deckSaver,
     super.appVersion,
+    super.cutFileTemplate,
   });
 }
 

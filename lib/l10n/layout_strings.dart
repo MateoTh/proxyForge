@@ -153,5 +153,10 @@ abstract interface class LayoutStrings {
   String get silhouetteMarksLegend;
   String get silhouetteMarksNote;
   String get cutFileOnlyA4;
+
+  /// FT-137 L3 (ED7, H5) : export du fichier de coupe.
+  String get exportCutFile;
+  String get cutFileSaved;
+  String get cutFileFailed;
   String get calibrationOffsetNote;
 }

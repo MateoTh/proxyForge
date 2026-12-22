@@ -201,6 +201,12 @@ mixin LayoutStringsEn implements LayoutStrings {
   @override
   String get cutFileOnlyA4 => 'Cut file: A4 only, for 63 × 88 mm cards.';
   @override
+  String get exportCutFile => 'Export the cut file (.studio3)';
+  @override
+  String get cutFileSaved => 'Cut file saved';
+  @override
+  String get cutFileFailed => 'The cut file could not be written.';
+  @override
   String get calibrationOffsetNote =>
       'Printed sheet only: the cut file keeps the grid centred.';
 }

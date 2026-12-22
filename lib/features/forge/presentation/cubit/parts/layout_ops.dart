@@ -113,4 +113,43 @@ mixin _LayoutOps on _ForgeCubitBase {
       if (!taken.contains(id)) return id;
     }
   }
+
+  /// FT-137 L3 : « Exporter le fichier de coupe (.studio3) » d'une copie de
+  /// Silhouette en A4 (M7), enregistré (desktop) ou téléchargé (web) par le
+  /// port de l'export du deck ; fenêtre annulée : rien. Toast H5.
+  Future<void> exportCutFile(String id) async {
+    final load = _cutFileTemplate;
+    final saver = _deckSaver;
+    final layout = state.settings.print.layouts
+        .where((l) => l.id == id)
+        .firstOrNull;
+    final format = _game.format;
+    if (load == null ||
+        saver == null ||
+        layout == null ||
+        !exportsCutFile(layout, format: format)) {
+      return;
+    }
+    try {
+      final bytes = Studio3Writer().write(
+        await load(),
+        cutFileCards(layout, format: format),
+      );
+      final path = await saver.save(
+        name: cutFileName(layout),
+        bytes: bytes,
+        mimeType: studio3MimeType,
+      );
+      if (isClosed || path == null) return;
+      emit(state.copyWith(cutFileNotice: CutFileNotice.saved));
+    } on Object {
+      if (!isClosed) emit(state.copyWith(cutFileNotice: CutFileNotice.failed));
+    }
+  }
+
+  void dismissCutFileNotice() {
+    if (state.cutFileNotice != null) {
+      emit(state.copyWith(cutFileNotice: null));
+    }
+  }
 }

@@ -206,6 +206,12 @@ mixin LayoutStringsFr implements LayoutStrings {
   String get cutFileOnlyA4 =>
       'Fichier de coupe : seulement en A4, pour des cartes de 63 × 88 mm.';
   @override
+  String get exportCutFile => 'Exporter le fichier de coupe (.studio3)';
+  @override
+  String get cutFileSaved => 'Fichier de coupe enregistré';
+  @override
+  String get cutFileFailed => 'Le fichier de coupe n’a pas pu être écrit.';
+  @override
   String get calibrationOffsetNote =>
       'Sur la feuille imprimée seulement : le fichier de coupe garde la '
       'grille centrée.';

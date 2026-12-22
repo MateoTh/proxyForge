@@ -5,7 +5,8 @@ typedef AssetLoader = Future<String> Function(String assetPath);
 
 /// Licences des composants tiers **embarqués** dans le bundle (FT-036) :
 /// upscayl-bin (AGPL-3.0), modèles Real-ESRGAN (BSD-3), le NOTICE proxyforge
-/// et les polices OFL (FT-091).
+/// les polices OFL (FT-091) et le gabarit de coupe de Silhouette Card Maker
+/// (MIT, FT-137).
 /// Enregistrées dans `LicenseRegistry` pour apparaître dans `showLicensePage`,
 /// aux côtés des licences des paquets Flutter/Dart (déjà agrégées par Flutter).
 ///
@@ -17,6 +18,10 @@ Stream<LicenseEntry> proxyforgeLicenses(AssetLoader load) async* {
   yield LicenseEntryWithLineBreaks([
     'Real-ESRGAN models (BSD-3-Clause)',
   ], await load('assets/licenses/Real-ESRGAN-models-BSD-3.txt'));
+  // FT-137 : gabarit de coupe de Silhouette Card Maker.
+  yield LicenseEntryWithLineBreaks([
+    'Silhouette Card Maker (MIT)',
+  ], await load('assets/licenses/silhouette-card-maker-MIT.txt'));
   yield LicenseEntryWithLineBreaks([
     'proxyforge',
   ], await load('assets/licenses/NOTICE.txt'));

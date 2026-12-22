@@ -1815,6 +1815,9 @@ class LayoutUndo extends Equatable {
   List<Object?> get props => [layout, index];
 }
 
+/// FT-137 L3 (H5) : suite de « Exporter le fichier de coupe (.studio3) ».
+enum CutFileNotice { saved, failed }
+
 class ForgeState extends Equatable {
   const ForgeState({
     required this.settings,
@@ -1841,7 +1844,11 @@ class ForgeState extends Equatable {
     this.collapsed = const {},
     this.layoutEditor,
     this.layoutUndo,
+    this.cutFileNotice,
   });
+
+  /// FT-137 L3 : toast après l'export du fichier de coupe ; `null` : aucun.
+  final CutFileNotice? cutFileNotice;
 
   /// FT-137 : identifiant de la perso ouverte dans l'éditeur plein écran
   /// (desktop, web large) ; `null` : éditeur fermé.
@@ -1940,8 +1947,12 @@ class ForgeState extends Equatable {
     Set<ArtCategory>? collapsed,
     Object? layoutEditor = _unset,
     Object? layoutUndo = _unset,
+    Object? cutFileNotice = _unset,
   }) {
     return ForgeState(
+      cutFileNotice: cutFileNotice == _unset
+          ? this.cutFileNotice
+          : cutFileNotice as CutFileNotice?,
       layoutEditor: layoutEditor == _unset
           ? this.layoutEditor
           : layoutEditor as String?,
@@ -2009,5 +2020,6 @@ class ForgeState extends Equatable {
     collapsed,
     layoutEditor,
     layoutUndo,
+    cutFileNotice,
   ];
 }

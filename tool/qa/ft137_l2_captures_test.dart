@@ -85,9 +85,7 @@ final _quatre = _copie
     .duplicate(id: 'quatre', name: 'Quatre colonnes')
     .withColumns(4)
     .withRows(3);
-final _decale = _copie
-    .duplicate(id: 'decale', name: 'Décalée')
-    .withOffsetX(4);
+final _decale = _copie.duplicate(id: 'decale', name: 'Décalée').withOffsetX(4);
 final _presse = CustomLayout.copyOf(
   CutLayout.press,
   paper: PaperSize.a4,
@@ -238,18 +236,18 @@ PrintPlan _plan22() {
         CardFace(side: FaceSide.front, imageUrl: Uri.parse('https://c/f.png')),
       ],
     );
-    images[(key, FaceSide.front)] = File(
-      pictures[i % pictures.length],
-    ).absolute.path;
+    images[(key, FaceSide.front)] = File(pictures[i % pictures.length])
+        .absolute
+        .path;
     entries.add(DeckEntry(qty: 1, name: 'C$i', setCode: 'c', number: '$i'));
   }
   return const PrintPlanner().plan(
     entries: entries,
     resolved: resolved,
     images: images,
-    settings: const PrintSettings(
-      paper: PaperSize.a4,
-    ).saveLayout(_coin).withLayout('coin'),
+    settings: const PrintSettings(paper: PaperSize.a4)
+        .saveLayout(_coin)
+        .withLayout('coin'),
   );
 }
 
@@ -397,8 +395,7 @@ void main() {
         MaterialApp(
           debugShowCheckedModeBanner: false,
           theme: forgeTheme(b),
-          builder: (context, child) =>
-              RepaintBoundary(key: _key, child: child),
+          builder: (context, child) => RepaintBoundary(key: _key, child: child),
           home: Builder(
             builder: (context) => Scaffold(
               backgroundColor: ForgeColors.of(context).bg,

@@ -9,6 +9,7 @@ import '../../../domain/models/layout_check.dart';
 import '../../../domain/models/print_plan.dart';
 import '../../../domain/models/print_settings.dart';
 import '../../../domain/print_planner.dart';
+import '../../../domain/studio3_writer.dart';
 import '../../theme/forge_colors.dart';
 import '../../theme/forge_icons.dart';
 import '../../theme/forge_text.dart';
@@ -32,7 +33,12 @@ class LayoutEditor extends StatefulWidget {
     required this.onDuplicate,
     required this.onDelete,
     this.format = CardFormat.magic,
+    this.onExportCutFile,
   });
+
+  /// FT-137 L3 : « Exporter le fichier de coupe (.studio3) » de la perso
+  /// enregistrée ; `null` : pas de bouton.
+  final VoidCallback? onExportCutFile;
 
   /// La perso enregistrée.
   final CustomLayout layout;
@@ -185,6 +191,14 @@ class _LayoutEditorState extends State<LayoutEditor> {
                     style: ForgeText.ui(ForgeSize.body, color: c.fg3),
                   ),
                 ),
+                if (widget.onExportCutFile case final export?
+                    when exportsCutFile(_draft, format: widget.format))
+                  ForgeSecondaryButton(
+                    key: LayoutKeys.exportCutFile,
+                    icon: ForgeIcons.download,
+                    label: s.exportCutFile,
+                    onPressed: _dirty || check.isError ? null : export,
+                  ),
                 ForgeSecondaryButton(
                   key: LayoutKeys.cancel,
                   label: s.layoutCancel,
@@ -335,8 +349,7 @@ class _LayoutEditorState extends State<LayoutEditor> {
   Widget _column(AppStrings s, ForgeColors c, LayoutCheck check) {
     final l = _draft;
     final silhouette = l.kind == CutLayout.silhouette;
-    final exportable =
-        l.paper == PaperSize.a4 && widget.format == CardFormat.magic;
+    final exportable = exportsCutFile(l, format: widget.format);
     final note = ForgeText.ui(ForgeSize.caption, color: c.fg3);
     Widget line(String label, Widget control) => ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 30),

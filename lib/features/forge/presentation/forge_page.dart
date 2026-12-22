@@ -45,6 +45,7 @@ import 'web/web_strokes.dart';
 import 'web/web_home_view.dart';
 import 'widgets/game_scope.dart';
 import 'widgets/card_format_scope.dart';
+import 'widgets/layouts/cut_file_toast.dart';
 import 'widgets/layouts/layout_dialogs.dart';
 import 'widgets/layouts/layout_editor.dart';
 import 'widgets/layouts/layout_keys.dart';
@@ -790,6 +791,25 @@ class _ForgePageState extends State<ForgePage> {
                                   },
                                 ),
                               ),
+                              // FT-137 L3 (H5) : après l'export du fichier
+                              // de coupe.
+                              Positioned(
+                                left: 0,
+                                right: 0,
+                                bottom: 96,
+                                child: ToastPresence(
+                                  toast: switch (state.cutFileNotice) {
+                                    final notice? => Center(
+                                      child: CutFileToast(
+                                        key: ValueKey(notice),
+                                        notice: notice,
+                                        onDismiss: cubit.dismissCutFileNotice,
+                                      ),
+                                    ),
+                                    null => null,
+                                  },
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -860,6 +880,7 @@ class _ForgePageState extends State<ForgePage> {
         onClose: cubit.closeLayoutEditor,
         onDuplicate: () => cubit.duplicateLayout(CustomLayoutSource(id)),
         onDelete: () => _deleteLayout(context, cubit, id),
+        onExportCutFile: () => cubit.exportCutFile(id),
       ),
     );
   }
