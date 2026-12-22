@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "outputDir": "/tmp/proxyforge",
+  "print": {
+    "paper": "a4",
+    "bleed": "mm1",
+    "duplex": "off",
+    "cutMarks": "front",
+    "cutLayout": "guillotine",
+    "cardMarks": "straight",
+    "colorPreset": "neutral",
+    "customMidtones": 0,
+    "customVibrance": 0,
+    "cardMarkPlacement": "outside",
+    "cardMarkLength": 2.5,
+    "cardMarkWidth": 0.1,
+    "cardMarkColor": "black",
+    "twoSided": "both",
+    "layoutId": "sans-le-coin"
+  },
+  "layouts": [
+    {
+      "id": "sans-le-coin", "name": "Massicot sans le coin", "kind": "guillotine",
+      "paper": "a4", "orientation": "portrait", "columns": 3, "rows": 3,
+      "gapX": 2, "gapY": 2, "offsetX": 0, "offsetY": 0, "blanks": [[2, 2]]
+    },
+    {
+      "id": "presse", "name": "Presse — copie", "kind": "press",
+      "paper": "a4", "orientation": "landscape", "columns": 4, "rows": 2,
+      "gapX": 2, "gapY": 24, "offsetX": 0, "offsetY": 0, "blanks": []
+    },
+    {
+      "id": "silhouette-calee", "name": "Silhouette serrée", "kind": "silhouette",
+      "paper": "a4", "orientation": "landscape", "columns": 4, "rows": 2,
+      "gapX": 1.25, "gapY": 1.25, "offsetX": -0.05, "offsetY": 0.15, "blanks": []
+    },
+    {
+      "id": "silhouette-a3", "name": "Silhouette — copie A3", "kind": "silhouette",
+      "paper": "a3", "orientation": "portrait", "columns": 4, "rows": 4,
+      "gapX": 1.25, "gapY": 1.25, "offsetX": 0, "offsetY": 0, "blanks": []
+    },
+    {
+      "id": "recto-verso", "name": "Décalée, coin du haut vide", "kind": "guillotine",
+      "paper": "a4", "orientation": "portrait", "columns": 3, "rows": 3,
+      "gapX": 2, "gapY": 2, "offsetX": 4, "offsetY": 0, "blanks": [[2, 0]]
+    },
+    {
+      "id": "serree", "name": "Écarts de 0,5 mm", "kind": "guillotine",
+      "paper": "a4", "orientation": "portrait", "columns": 3, "rows": 3,
+      "gapX": 0.5, "gapY": 0.5, "offsetX": 0, "offsetY": 0, "blanks": []
+    }
+  ]
+}

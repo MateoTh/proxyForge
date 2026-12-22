@@ -99,3 +99,6 @@ third_party/engine/
 **/ios/ServiceDefinitions.json
 **/ios/Runner/GeneratedPluginRegistrant.*
 *.iml
+
+# FT-137 : PDF de démo tirés par tool/qa/ft137_l1_pdf_test.dart (lourds, régénérables)
+refs/editeur-dispositions/pdf/*.pdf

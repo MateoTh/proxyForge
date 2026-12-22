@@ -12,7 +12,7 @@ updated: 2026-12-22
 started: 2026-12-22
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P6
 ---
 
 # FT-137 : Éditeur de dispositions d'impression
@@ -423,38 +423,38 @@ feuille de l'éditeur. Anglais = proposition de l'agent, à relire par Matéo.
 
 ### Lot L1 — modèle, calcul, enregistrement (sans écran)
 
-- [ ] **AC-1** Copie d'une fixe : pour Massicot, Presse et Silhouette, sur A4,
+- [x] **AC-1** Copie d'une fixe : pour Massicot, Presse et Silhouette, sur A4,
   A3, Letter et Tabloid, avec 0, 1, 2 et 3 mm de fond perdu, la copie a les
   valeurs de Q2 / Q3 ; sur A4 et Letter, ses traits de coupe sont ceux de la
   fixe à 0,05 mm près.
-- [ ] **AC-2** Géométrie : grilles d'ED3 (195 × 270), ED3b (132 × 274), ED7
+- [x] **AC-2** Géométrie : grilles d'ED3 (195 × 270), ED3b (132 × 274), ED7
   (257,75 × 179,25), copie de Presse A4 (260 × 202) ; fond perdu entier au
   pourtour ; coupé au milieu d'un écart de 1,25 mm (0,625 mm de chaque côté) ;
   écart nul = cartes bord à bord.
-- [ ] **AC-3** Contrôles : dépassement de la feuille (ED5 : 25 mm à gauche,
+- [x] **AC-3** Contrôles : dépassement de la feuille (ED5 : 25 mm à gauche,
   25 mm à droite) = erreur ; de la zone imprimable (ED5b : 1,5 mm à droite,
   avec la zone de Q12) = avertissement ; de la zone des repères (ED7b : 2 mm à
   gauche, 2 mm à droite ; D5) = erreur ; arrondis D2 ; bornes D1.
-- [ ] **AC-4** Plan : « Massicot sans le coin » (vide en (2, 2)) met 8 cartes
+- [x] **AC-4** Plan : « Massicot sans le coin » (vide en (2, 2)) met 8 cartes
   par planche, l'emplacement 9 reste vide (ni image ni traits aux cartes) ;
   22 cartes = 3 planches (8, 8, 6) ; traits de coupe selon le type (Q5) ;
   copie de Silhouette avec repères de la feuille et sans amorces ; planche de
   calibrage (D6).
-- [ ] **AC-5** Recto-verso : sur les deux charnières, le verso est le miroir
+- [x] **AC-5** Recto-verso : sur les deux charnières, le verso est le miroir
   du recto, décalage et vides compris (Q4) ; un dos tombe derrière son recto.
-- [ ] **AC-6** Rendu : le fond perdu coupé ne déborde pas sur la carte voisine
+- [x] **AC-6** Rendu : le fond perdu coupé ne déborde pas sur la carte voisine
   dans le PDF, le rendu image desktop et le rendu web ; sans découpe, mêmes
   octets qu'avant FT-137 pour les fixes.
-- [ ] **AC-7** Enregistrement : aller-retour `encode` / `decode` d'une liste
+- [x] **AC-7** Enregistrement : aller-retour `encode` / `decode` d'une liste
   de perso et de `layoutId` ; un `settings.json` d'avant FT-137 donne les
   mêmes réglages et aucune perso ; une perso illisible est ignorée ;
   `print.cutLayout` porte le type de la perso choisie (Q8).
-- [ ] **AC-8** Résolution : perso choisie sous un autre papier ou introuvable
+- [x] **AC-8** Résolution : perso choisie sous un autre papier ou introuvable
   → fixe du même type (Q13) ; en Yu-Gi-Oh!, la perso garde ses écarts et se
   recentre (Q7).
-- [ ] **AC-9** Capacité : `perPage`, `SheetFill.free` et les places libres
+- [x] **AC-9** Capacité : `perPage`, `SheetFill.free` et les places libres
   comptent les emplacements utilisables (Q6).
-- [ ] **AC-10** Non-régression : plans des trois fixes identiques à ceux
+- [x] **AC-10** Non-régression : plans des trois fixes identiques à ceux
   d'avant FT-137 (4 papiers × 4 fonds perdus × recto / recto-verso).
 - [ ] **AC-11** Démo L1 : un outil de QA (`tool/qa/ft137_…`) écrit les PDF de
   Q1 à partir d'un `settings.json` ; Matéo les regarde (GO du lot).
@@ -656,11 +656,22 @@ Feature: Liste et éditeur de dispositions
 
 ## Matrice AC → BDD → unitaires → code → preuves
 
-À remplir en P3–P6.
+Lot L1 (2026-12-22). Tests rouges 7e5d027 (deux corrigés sans affaiblir,
+6436dea), code fe83a45.
 
 | AC | Contrat UI | Scénarios BDD | Tests unitaires | Code | Preuves |
 |----|------------|---------------|-----------------|------|---------|
-| | | | | | |
+| AC-1 | — | Copie de Presse en A4 | `custom_layout_test.dart` (copies Q2/Q3 ; traits de coupe = fixe, 3 types × A4/Letter × 4 fonds perdus) | `custom_layout.dart` (`copyOf`) | vert |
+| AC-2 | — | Fond perdu coupé | `print_planner_custom_test.dart` (AC-2) | `print_planner.dart` (`customGrid`), `print_plan.dart` (`clip`) | vert |
+| AC-3 | — | Grille hors feuille | idem (AC-3) ; `custom_layout_test.dart` (saisie, bornes) | `PrintPlanner.check`, `layout_check.dart` | vert |
+| AC-4 | — | Imprimante qui bave | idem (AC-4) ; `sheet_texts_ft137_test.dart` (P1) | plan, `_customCutMarks`, `_customPressGuides`, `_silhouette`, `calibrationPlan` | vert + PDF 1 à 4, 6 |
+| AC-5 | — | Verso en miroir | idem (AC-5) | `PageGrid.mirrored`, `_duplex` | vert + PDF 5 |
+| AC-6 | — | — | `pdf_clip_ft137_test.dart`, `image_page_renderer_ft137_test.dart`, `web_page_renderer_ft137_test.dart` | `pdf_document.dart`, `image_page_renderer.dart`, `web_page_renderer.dart` | vert + PDF 6 |
+| AC-7 | — | Réglages d'avant | `settings_codec_ft137_test.dart` | `settings_codec.dart` | vert |
+| AC-8 | — | Perso sous un autre papier | `print_planner_custom_test.dart` (AC-8), `forge_cubit_layouts_test.dart` | `print_settings.dart`, `settings_ops.dart` | vert |
+| AC-9 | — | — | `print_planner_custom_test.dart` (AC-9) | `PageGrid.perPage` | vert |
+| AC-10 | — | — | `print_planner_custom_test.dart` (AC-10, 48 cas) + suite existante inchangée | — | vert |
+| AC-11 | — | — | `tool/qa/ft137_l1_pdf_test.dart` (lit `tool/qa/ft137/settings.json`) | — | PDF dans `refs/editeur-dispositions/pdf/` (non versionnés), pages en JPEG à côté ; **GO de Matéo attendu** |
 
 ## Journal de pivot
 
@@ -691,7 +702,21 @@ Feature: Liste et éditeur de dispositions
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-12-22 | **L1 : en attente du GO de Matéo** (PDF de démo) | aucun côté code ; L2 et L3 non commencés | fe83a45 (code), suite collée ci-dessous |
+
+Preuves L1 (2026-12-22, HEAD fe83a45) :
+
+```
+$ dart format .            → Formatted 811 files (0 changed après retour de tool/qa/ft134_… hors chantier)
+$ flutter analyze          → 232 issues found : 0 error, 0 warning (infos déjà présentes sur main : deprecated_member_use, prefer_initializing_formals)
+$ flutter test             → 02:49 +3660: All tests passed!
+$ flutter test tool/qa/ft137_l1_pdf_test.dart → +6: All tests passed!
+```
+
+Pages relues par l'agent : « sans le coin » (8 cartes, emplacement 9 vide,
+traits de marge), verso du recto-verso décalé (grille à gauche, vide en haut
+à gauche, miroir juste), copie de Silhouette calée (repères, texte P1),
+écarts de 0,5 mm avec 2 mm de fond perdu (fond perdu arrêté au milieu).
 
 ## Hors scope
 
