@@ -237,6 +237,68 @@ void main() {
     });
   });
 
+  group('AC-26 — loupe', () {
+    Future<ForgeCubit> searched() async {
+      final c = await opened();
+      await c.openCopy('OB', 1);
+      await c.toggleMpc();
+      return c;
+    }
+
+    test('Looking applies nothing and asks the catalog nothing', () async {
+      final c = await searched();
+      final before = text(c);
+      c.openZoomMpc(dom);
+      expect(preview(c).zoom!.mode, ZoomMode.mpc);
+      expect(preview(c).zoomMpc, dom);
+      expect(text(c), before);
+      expect(preview(c).openCard!.mpc, isNull);
+      expect(catalog.queries, hasLength(1));
+      c.closeZoom();
+      expect(preview(c).zoom, isNull);
+      expect(preview(c).open, isNotNull);
+    });
+
+    test('← → follow the shown images, without looping', () async {
+      final c = await searched();
+      c.openZoomMpc(dom);
+      c.zoomStep(-1);
+      expect(preview(c).zoomMpc, dom);
+      c.zoomStep(1);
+      expect(preview(c).zoomMpc, lune);
+      c.zoomStep(1);
+      expect(preview(c).zoomMpc, lune);
+    });
+
+    test('← → stop at the thumbnails already shown', () async {
+      catalog.results = {
+        'Lightning Bolt': [for (var i = 0; i < 40; i++) mpcImage('i$i')],
+      };
+      final c = await searched();
+      expect(preview(c).zoomMpcImages, hasLength(30));
+      c.openZoomMpc(preview(c).zoomMpcImages.last);
+      final last = preview(c).zoomMpc;
+      c.zoomStep(1);
+      expect(preview(c).zoomMpc, last);
+    });
+
+    test('An image that is not shown does not open', () async {
+      final c = await searched();
+      c.setMpcFilters(const MpcFilters(creator: 'Lune'));
+      c.openZoomMpc(dom);
+      expect(preview(c).zoom, isNull);
+    });
+
+    test('« Utiliser cette image » closes and applies to the copy', () async {
+      final c = await searched();
+      c.openZoomMpc(lune);
+      c.useZoomedPrinting();
+      expect(preview(c).zoom, isNull);
+      expect(preview(c).openCard!.mpc, lune.art);
+      expect(text(c), contains('[mpc: lune1 Lune]'));
+    });
+  });
+
   group('AC-5 / AC-6 — filtres et suite', () {
     test('The two sets of filters ignore each other', () async {
       final c = await opened();

@@ -20,6 +20,7 @@ import 'package:proxyforge/features/forge/presentation/forge_keys.dart';
 import 'package:proxyforge/features/forge/presentation/forge_page.dart';
 import 'package:proxyforge/features/forge/presentation/theme/forge_theme.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/printings_panel.dart';
+import 'package:proxyforge/features/forge/presentation/widgets/zoom_button.dart';
 import 'package:proxyforge/l10n/app_strings.dart';
 import 'package:proxyforge/l10n/app_strings_en.dart';
 import 'package:proxyforge/l10n/app_strings_scope.dart';
@@ -169,6 +170,7 @@ void main() {
     registerFallbackValue(MpcFilters.none);
     registerFallbackValue(FaceSide.front);
     registerFallbackValue(Uri());
+    registerFallbackValue(const CardKey('x'));
   });
 
   void expectMentions() {
@@ -521,6 +523,137 @@ void main() {
         find.descendant(of: selector, matching: find.text('Verso')),
       );
       verify(() => cubit.setMpcFace(FaceSide.back)).called(1);
+    });
+  });
+
+  group('AC-26 — loupe', () {
+    Future<TestGesture> hover(WidgetTester tester, Finder target) async {
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: Offset.zero);
+      addTearDown(mouse.removePointer);
+      await mouse.moveTo(tester.getCenter(target));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      return mouse;
+    }
+
+    ForgeState zoomed(List<MpcImage> images, MpcImage image) {
+      final base = _state(_ready(images));
+      return base.copyWith(
+        preview: base.preview!.copyWith(
+          zoom: ZoomSession(
+            mode: ZoomMode.mpc,
+            card: base.preview!.open!,
+            image: image.id,
+          ),
+        ),
+      );
+    }
+
+    testWidgets('On hover, next to « Aux 4 »; it does not apply', (
+      tester,
+    ) async {
+      final (cubit, _) = await _pump(tester, _state(_ready([_dom, _lune])));
+      expect(find.byKey(ForgeKeys.mpcZoom('dom1')), findsNothing);
+      await hover(tester, find.byKey(ForgeKeys.mpcTile('dom1')));
+      expect(find.text('Aux 4'), findsOneWidget);
+      await tester.tap(find.byKey(ForgeKeys.mpcZoom('dom1')));
+      verify(() => cubit.openZoomMpc(_dom)).called(1);
+      verifyNever(() => cubit.applyMpc(any()));
+    });
+
+    testWidgets('A missing image has nothing to enlarge', (tester) async {
+      await _pump(tester, _state(_ready([_dom])), thumbs: ThumbLog(fail: true));
+      await tester.pump();
+      await hover(tester, find.byKey(ForgeKeys.mpcTile('dom1')));
+      expect(find.byKey(ForgeKeys.mpcZoom('dom1')), findsNothing);
+    });
+
+    testWidgets('The view: creator, resolution, 800 px, one at a time', (
+      tester,
+    ) async {
+      final (cubit, log) = await _pump(tester, zoomed([_dom, _lune], _lune));
+      final column = find.byKey(ForgeKeys.zoomColumn);
+      for (final text in [
+        'Lightning Bolt',
+        'MPC · Lune',
+        'Art modifié',
+        'Image : MPC Autofill · 800 dpi',
+        'image 2 / 2',
+        "changer d'image",
+      ]) {
+        expect(
+          find.descendant(of: column, matching: find.text(text)),
+          findsOneWidget,
+          reason: text,
+        );
+      }
+      expect(log.urls, contains(_lune.art.largeUrl));
+      expect(log.urls, isNot(contains(_lune.art.imageUrl)));
+      // La voisine n'est pas demandée d'avance.
+      expect(log.urls, isNot(contains(_dom.art.largeUrl)));
+      expect(find.text('Retour aux images'), findsOneWidget);
+      await tester.tap(find.text('Utiliser cette image'));
+      verify(cubit.useZoomedPrinting).called(1);
+    });
+
+    testWidgets('The image already worn: « Sélectionnée »', (tester) async {
+      final dressed = _card(qty: 1).withMpc(front: _dom.art, back: null);
+      final base = _state(_ready([_dom, _lune]), cards: [dressed]);
+      await _pump(
+        tester,
+        base.copyWith(
+          preview: base.preview!.copyWith(
+            zoom: ZoomSession(
+              mode: ZoomMode.mpc,
+              card: dressed.key,
+              image: 'dom1',
+            ),
+          ),
+        ),
+      );
+      expect(find.byKey(ForgeKeys.zoomUse), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byKey(ForgeKeys.zoomColumn),
+          matching: find.text('Sélectionnée'),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('« Cet exemplaire » enlarges its MPC image, not the printing', (
+      tester,
+    ) async {
+      final dressed = _card(qty: 1).withMpc(front: _dom.art, back: null);
+      final (cubit, _) = await _pump(
+        tester,
+        _state(const MpcSection(), cards: [_card(qty: 3), dressed]),
+      );
+      final own = find.byKey(ForgeKeys.thisCopy);
+      await hover(
+        tester,
+        find.descendant(of: own, matching: find.text('MPC · Dom')),
+      );
+      await tester.tap(
+        find.descendant(of: own, matching: find.byType(ZoomButton)),
+      );
+      verify(() => cubit.openZoom(dressed.key)).called(1);
+      verifyNever(() => cubit.openZoomPrinting(any()));
+    });
+
+    testWidgets('In English', (tester) async {
+      final base = zoomed([_dom, _lune], _dom);
+      await _pump(tester, base, strings: const AppStringsEn());
+      for (final text in [
+        'Image: MPC Autofill · 1,200 dpi',
+        'image 1 / 2',
+        'Use this image',
+        'Back to images',
+        'change image',
+      ]) {
+        expect(find.text(text), findsOneWidget, reason: text);
+      }
     });
   });
 
