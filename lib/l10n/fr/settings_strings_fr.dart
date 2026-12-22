@@ -225,4 +225,32 @@ mixin SettingsStringsFr implements SettingsStrings {
   String get updateDownloadLabel => f9.updateDownloadLabel;
   @override
   String get updateDismissLabel => f9.updateDismissLabel;
+  @override
+  String get updateInstallLabel => f9.updateInstallLabel;
+  @override
+  String updateDownloadingLabel(String version, String percent) =>
+      f9.updateDownloadingLabel(version, percent);
+  @override
+  String get updateCancelLabel => f9.updateCancelLabel;
+  @override
+  String updateReadyLabel(String version) => f9.updateReadyLabel(version);
+  @override
+  String get updateRestartLabel => f9.updateRestartLabel;
+  @override
+  String get updateBlockedByForgeLabel => f9.updateBlockedByForgeLabel;
+  @override
+  String get updateBlockedByPreviewLabel => f9.updateBlockedByPreviewLabel;
+  @override
+  String get updateFailedLabel => f9.updateFailedLabel;
+  @override
+  String updateFailedAtLaunchLabel(String version) =>
+      f9.updateFailedAtLaunchLabel(version);
+  @override
+  String get updateRetryLabel => f9.updateRetryLabel;
+  @override
+  String get updateManualLabel => f9.updateManualLabel;
+  @override
+  String updateDoneLabel(String version) => f9.updateDoneLabel(version);
+  @override
+  String get updateHideLabel => f9.updateHideLabel;
 }

@@ -434,7 +434,7 @@ AC-11 attend le mot de Matéo (push) ; AC-12 attend un PC Windows.
 - [x] AC-5 Lancement : installeur démarré détaché avec la ligne de commande
       ci-dessus, `pending` écrit avant ; l'app se ferme seulement si le
       démarrage a réussi, sinon E4.
-- [ ] AC-6 Moment (selon Q4) : rien ne redémarre sans clic ; « Redémarrer »
+- [x] AC-6 Moment (selon Q4) : rien ne redémarre sans clic ; « Redémarrer »
       indisponible pendant `running` (et `preview`).
 - [x] AC-7 Lancement suivant : nouvelle version → E6 et ménage ; même
       version qu'avant → E5 ; deux échecs → lien manuel seul.
@@ -558,6 +558,7 @@ Feature: Mise à jour Windows en un clic
 | Date | Décision abandonnée | Nouvelle décision | Impacts resynchronisés |
 |------|---------------------|-------------------|------------------------|
 | 2026-12-21 | FT-115 : « l'app ne télécharge et n'installe rien », « Mettre à jour » interdit | L'app télécharge, vérifie et lance l'installeur (décision de Matéo) | Copy, périmètre réseau, installeur |
+| 2026-12-22 | FT-091 liste A (orange réservé) sans le bandeau de mise à jour | `update_banner.dart` ajouté à la liste A pour la barre de E2 en `pr` (précédents FT-121, FT-128) | `forge_tokens_guard_test` |
 | 2026-12-22 | Maquette Claude Design (Q1) | Bandeau dessiné d'après le design system (décision de Matéo) | Référence design, contrat UI, `refs/maj-windows` |
 | 2026-12-22 | FT-115 : état du cubit = `AppVersion?` ; `DismissedVersionStore` | État scellé `UpdateState` ; `UpdateStore` (`update.json` étendu, même fichier) | Tests FT-115 réécrits sur le nouvel état, mêmes assertions |
 
@@ -607,6 +608,26 @@ Feature: Mise à jour Windows en un clic
 - Preuves : `dart format` sans changement ; `flutter analyze` 0 erreur,
   0 avertissement (225 infos, `main` en a davantage) ; `flutter test` 3501
   verts, 0 rouge (« AC-7 Kill », instable, est passé cette fois).
+
+## Réalisation (2026-12-22, bandeau)
+
+- États E0 à E6 codés selon le contrat UI (`update_banner.dart` : ligne au
+  tracé d'`InlineNotice`, croix « Ignorer cette version » ou « Masquer »,
+  barre de 3 en `pr` au bord bas pendant le téléchargement, raison du
+  blocage en `fg3` selon la phase de la forge) ; « Masquer » dans le cubit
+  (échec constaté au lancement : la mise à jour en cours est oubliée).
+- Défaut vu sur la première série de captures (ligne collée en haut du
+  bandeau), corrigé et couvert par un test (ligne centrée, à 24 du bord).
+- Captures : `refs/maj-windows/qa/` (48 PNG + `index.html`) : dix états, FR
+  et EN, clair et sombre, 1280 × 720, plus 800 × 600 pour les textes longs ;
+  outil `tool/qa/ft135_bandeau_captures_test.dart`. **Validation de Matéo
+  attendue** (AC-9).
+- AC-6 coché (logique et écran). AC-9 en attente de la validation.
+- Essai automatique (AC-11) prêt : `.github/workflows/windows-update-test.yml`
+  et `tool/qa/ft135_update_test.ps1`, jamais exécutés (push à autoriser).
+- Preuves : format sans changement ; analyse 0 erreur, 0 avertissement ;
+  suite : tout vert sauf « AC-7 Kill » (`process_upscale_runner_test`,
+  instable, déjà relevé sur `main`).
 
 ## Hors scope
 

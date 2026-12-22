@@ -206,12 +206,27 @@ class UpdateCubit extends Cubit<UpdateState> {
     tools.exit.exit();
   }
 
-  /// Ferme « à jour » (E6) ; une version encore plus récente est proposée.
-  void acknowledge() {
-    if (state is! UpdateDone) return;
-    emit(const UpdateIdle());
-    final release = _release;
-    if (release != null) _offer(release);
+  /// « Masquer » (E4 à E6). « À jour » : une version encore plus récente
+  /// est proposée. Échec constaté au lancement : la mise à jour en cours est
+  /// oubliée, le bandeau ne revient plus aux lancements suivants. Échec de
+  /// la session : disparaît pour la session.
+  Future<void> acknowledge() async {
+    switch (state) {
+      case UpdateDone():
+        emit(const UpdateIdle());
+        final release = _release;
+        if (release != null) _offer(release);
+      case UpdateFailed(atLaunch: true):
+        emit(const UpdateIdle());
+        await _save(_record.withoutPending());
+      case UpdateFailed():
+        emit(const UpdateIdle());
+      case UpdateIdle() ||
+          UpdateAvailable() ||
+          UpdateDownloading() ||
+          UpdateReady():
+        break;
+    }
   }
 
   /// Lien manuel : ouvre l'installeur dans le navigateur (FT-115).

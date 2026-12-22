@@ -9,4 +9,8 @@ abstract final class UpdateKeys {
   static const banner = Key('update.banner');
   static const notice = Key('update.notice');
   static const dismiss = Key('update.dismiss');
+
+  /// FT-135 : barre de progression (E2), raison du blocage (E3).
+  static const progress = Key('update.progress');
+  static const blocked = Key('update.blocked');
 }

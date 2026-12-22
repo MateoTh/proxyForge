@@ -179,6 +179,10 @@ void main() {
       tester.getRect(find.byKey(UpdateKeys.banner)),
       const Rect.fromLTWH(0, 0, 1280, 40),
     );
+    // Ligne de 20 centrée dans les 39 au-dessus du filet, à 24 du bord.
+    final line = tester.getRect(find.byKey(UpdateKeys.notice));
+    expect(line.left, 24);
+    expect(line.center.dy, closeTo(19.5, 0.01));
     expect(
       tester.getRect(find.byKey(page)),
       const Rect.fromLTWH(0, 40, 1280, 760),
