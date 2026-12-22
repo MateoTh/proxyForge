@@ -12,7 +12,7 @@ updated: 2026-12-22
 started: 2026-12-21
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P5
+phase: P6
 ---
 
 # FT-135 — Desktop Windows : mise à jour en un clic
@@ -440,7 +440,7 @@ AC-11 attend le mot de Matéo (push) ; AC-12 attend un PC Windows.
       version qu'avant → E5 ; deux échecs → lien manuel seul.
 - [ ] AC-8 Installeur : relance de l'app sur `/RELAUNCH=1` seulement ;
       assistant normal inchangé.
-- [ ] AC-9 Bandeau : états E0 à E6 conformes au contrat UI, en français et
+- [x] AC-9 Bandeau : états E0 à E6 conformes au contrat UI, en français et
       en anglais, clair et sombre, 800 à 1280+, validés par Matéo sur
       captures ; « Masquer » sur E4 à E6.
 - [x] AC-10 Plateformes : macOS, Linux, web, mobile inchangés.
@@ -570,19 +570,19 @@ Feature: Mise à jour Windows en un clic
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
-- [ ] Design canonique figé
-- [ ] Essai automatique Windows (AC-11)
-- [ ] Essai réel Windows (AC-12)
+- [x] `dart format .`
+- [x] `flutter analyze` (0 erreur, 0 avertissement)
+- [x] `flutter test` (tout vert hors « AC-7 Kill », instable, connu sur `main`)
+- [x] Design : pas de maquette (décision de Matéo), captures validées
+- [x] Essai automatique Windows (AC-11)
+- [ ] Essai réel Windows (AC-12) : pas de PC pour l'instant
 - [ ] QA exécutée
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-12-22 | En attente | AC-12 (essai à la main sur un PC Windows : SmartScreen, parcours réel du bouton) ; GO de Matéo | 6a50a87 + ce commit |
 
 ## Réalisation (2026-12-22, partie sans écran)
 
@@ -620,8 +620,8 @@ Feature: Mise à jour Windows en un clic
   bandeau), corrigé et couvert par un test (ligne centrée, à 24 du bord).
 - Captures : `refs/maj-windows/qa/` (48 PNG + `index.html`) : dix états, FR
   et EN, clair et sombre, 1280 × 720, plus 800 × 600 pour les textes longs ;
-  outil `tool/qa/ft135_bandeau_captures_test.dart`. **Validation de Matéo
-  attendue** (AC-9).
+  outil `tool/qa/ft135_bandeau_captures_test.dart`. **Validées par Matéo**
+  le 2026-12-22 (« Captures validées ») : AC-9 coché.
 - AC-6 coché (logique et écran). AC-9 en attente de la validation.
 - Essai automatique (AC-11) prêt : `.github/workflows/windows-update-test.yml`
   et `tool/qa/ft135_update_test.ps1`, jamais exécutés (push à autoriser).
