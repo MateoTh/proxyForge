@@ -143,7 +143,8 @@ List<MpcImage> _images(int n) => [
 
 MpcSection _ready(
   int n, {
-  MpcFilters filters = MpcFilters.none,
+  // L'ordre de la maquette ; celui de l'app au départ a sa capture.
+  MpcFilters filters = const MpcFilters(sort: MpcSort.catalog),
   String card = 'Lightning Bolt',
 }) => MpcSection(
   open: true,
@@ -332,6 +333,7 @@ void main() {
       const MpcSection(open: true, load: MpcLoad.loading),
     ),
     'mp3-resultats': _state(_ready(412)),
+    'mp3-tri-de-depart': _state(_ready(412, filters: MpcFilters.none)),
     'mp4-filtres': _state(_ready(412, filters: filtered)),
     'mp6-choisi': _state(_ready(412), dressed: 1, copy: 3),
     'mp7-deja-applique': _state(_ready(412), dressed: 1),
