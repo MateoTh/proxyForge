@@ -1,7 +1,7 @@
 ---
 id: EN-010
 title: "Cubits séparés — sortir de ForgeCubit ce dont l'état est indépendant"
-status: backlog
+status: cancelled
 priority: low
 assigned_to: "Thiebault Matéo"
 assigned_agent: "claude"
@@ -9,12 +9,12 @@ depends_on: [EN-008, EN-009]
 created: 2026-12-22
 updated: 2026-12-22
 started:
-completed:
+completed: 2026-12-22
 sdd_pipeline: proxyforge-sdd
 phase: P1
 ---
 
-# EN-010 : Cubits séparés (brouillon, à arbitrer par Matéo)
+# EN-010 : Cubits séparés (non retenu — variante C, décision de Matéo)
 
 ## Contexte
 
@@ -77,6 +77,7 @@ si l'onglet Rendu grossit encore ; elle est alors prête à être reprise ici.
 
 | Date | Décision | Impacts |
 |------|----------|---------|
+| 2026-12-22 | **Variante C retenue par Matéo** (« On s'arrête là ») : aucun cubit séparé, la refonte s'arrête à EN-008 et EN-009 | spec rangée dans `specs/done` sans code ; la variante A reste décrite ici si l'onglet Rendu grossit |
 | 2026-12-22 | Deck en ZIP écarté du lot (trop couplé à l'accueil et à l'Aperçu) | contredit l'annonce initiale de trois candidats |
 
 ## Validation finale
