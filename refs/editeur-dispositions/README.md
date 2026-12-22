@@ -15,6 +15,8 @@ l'app (voir la spec, § Écarts avec la maquette), **la spec prime**.
 | `proxyforge-editeur-dispositions.html` | règles et écrans ED1 à ED12 |
 | `proxyforge-editeur-dispositions.md` | note d'interface (principe, fond perdu, saisie, écrans, 17 suppositions) |
 | `captures/` | une capture PNG par écran (×2), tirée de la page HTML par Chrome sans tête (cadre de l'écran seul, titre compris), pour la comparaison avec l'app |
+| `captures-app/` | lot L2 : les mêmes écrans rendus par l'app (`tool/qa/ft137_l2_captures_test.dart`), sombre et clair, desktop 960 × 680, web large 1280 × 800 (ED3w), téléphone 390 × 844 (ED9) ; ED8 est la planche de Terminé, tirée sans les images des cartes |
+| `pdf/` | lot L1 : pages des six PDF de démo en JPEG (les PDF, lourds, sont ignorés par git) |
 
 | Code | Écran |
 |------|-------|

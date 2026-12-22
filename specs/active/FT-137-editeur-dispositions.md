@@ -352,6 +352,9 @@ feuille de l'éditeur. Anglais = proposition de l'agent, à relire par Matéo.
 | E3 | — | Ligne de grille mono retirée sous la liste | Q10 |
 | E4 | Exemples : version « 1.8.0 », noms, « Grande planche pour A3 » | Valeurs de l'app | Supposition 16 |
 | E5 | Pas de note sous le décalage | H1 sur une copie de Silhouette | Q11 |
+| E6 | Éditeur sous la barre de titre de l'OS seule (ED3) | Éditeur sous la barre de l'app (logo, Réglages) | FT-107 : sur desktop la barre de l'app tient lieu de barre de titre (pastilles macOS) ; agent, L2 |
+| E7 | Note du téléphone en bas de l'écran (ED9) | Note juste sous la liste, au premier niveau comme dans le détail Impression | La liste et sa note forment un bloc commun aux deux niveaux ; agent, L2 |
+| E8 | Planche d'Aperçu (ED8) | La planche de Terminé (desktop, téléphone) et la planche de l'accueil web ; l'app n'a pas de planche dans l'Aperçu | Il n'existe pas de planche remplie dans l'Aperçu ; agent, L2 |
 
 ## Invariants de cohérence
 
@@ -461,39 +464,39 @@ feuille de l'éditeur. Anglais = proposition de l'agent, à relire par Matéo.
 
 ### Lot L2 — liste et éditeur
 
-- [ ] **AC-12** Liste (ED1, ED1b, ED11, ED6d) : ordre, résumés, ligne choisie
+- [x] **AC-12** Liste (ED1, ED1b, ED11, ED6d) : ordre, résumés, ligne choisie
   inversée, « Mes dispositions », grisées « pour A4 » sous un autre papier
   (Dupliquer seul), actions sur la ligne choisie ou survolée, « Dupliquer pour
   modifier » sur une fixe ; le segmenté de FT-132 et la ligne de grille ont
   disparu (Q10) ; bloc « Selon la disposition · <nom> » (Q5) ; résumé de la
   ligne Impression (« A4 · <nom> · 1 mm »).
-- [ ] **AC-13** Création (ED2) : nom prérempli et sélectionné (D4), menu
+- [x] **AC-13** Création (ED2) : nom prérempli et sélectionné (D4), menu
   d'origine, puce du papier et sa note, « Créer et modifier » ouvre l'éditeur
   sur la copie, « Annuler » ne crée rien.
-- [ ] **AC-14** Éditeur (ED3, ED3b, ED3w, ED10) : barre, feuille à l'échelle
+- [x] **AC-14** Éditeur (ED3, ED3b, ED3w, ED10) : barre, feuille à l'échelle
   (zone imprimable en pointillés, traits de coupe, fond perdu plus clair,
   numéros), légende, compte, réglages, saisie au clavier et pas-à-pas (M5,
   D2), « + » / « − » des décalages, « Recentrer » quand un décalage n'est pas
   nul, pied d'état ; rien n'est enregistré avant « Enregistrer » ; retour
   (D7).
-- [ ] **AC-15** Emplacements vides (ED4) : clic = vide hachuré « vide » avec
+- [x] **AC-15** Emplacements vides (ED4) : clic = vide hachuré « vide » avec
   son numéro, second clic = rempli ; « 1 vide : n° 9 », « Tout remplir » ;
   compte 9 → 8.
-- [ ] **AC-16** Dépassements (ED5, ED5b, ED7b) : textes, cartes fautives et
+- [x] **AC-16** Dépassements (ED5, ED5b, ED7b) : textes, cartes fautives et
   compte en rouge, Enregistrer désactivé sur erreur et pied « Corrigez le
   dépassement pour enregistrer. » ; avertissement sans blocage.
-- [ ] **AC-17** Renommer, dupliquer, supprimer (ED6, ED6b, ED6c) : nom dans
+- [x] **AC-17** Renommer, dupliquer, supprimer (ED6, ED6b, ED6c) : nom dans
   l'éditeur (D4, H2) ; supprimer la perso en cours = dialogue puis Massicot ;
   une autre = toast avec « Annuler » qui la remet.
-- [ ] **AC-18** Copie de Silhouette (ED7, ED12) : repères fixes dessinés, zone
+- [x] **AC-18** Copie de Silhouette (ED7, ED12) : repères fixes dessinés, zone
   de pose en pointillés orange, orientation grisée, bloc « Repères
   Silhouette », phrase d'ED12 hors A4 ou hors 63 × 88, note H1 (Q11 a).
-- [ ] **AC-19** Planche de l'Aperçu (ED8) : emplacement vide hachuré « vide »
+- [x] **AC-19** Planche de l'Aperçu (ED8) : emplacement vide hachuré « vide »
   sur desktop, web et téléphone ; rien d'autre ne change sur la planche.
-- [ ] **AC-20** Téléphone et web étroit (ED9) : liste des fixes et des perso
+- [x] **AC-20** Téléphone et web étroit (ED9) : liste des fixes et des perso
   sans actions ni « Nouvelle disposition… », grisée « pour A3 », note ;
   lignes de 48 px.
-- [ ] **AC-21** Textes : tout en français et en anglais (`AppStrings`), sans
+- [x] **AC-21** Textes : tout en français et en anglais (`AppStrings`), sans
   débordement en anglais (supposition 17).
 - [ ] **AC-22** Captures de l'app à côté des écrans ED (même cadre), dans
   `refs/editeur-dispositions/captures-app/` ; GO de Matéo sur macOS et web.
@@ -672,6 +675,17 @@ Lot L1 (2026-12-22). Tests rouges 7e5d027 (deux corrigés sans affaiblir,
 | AC-9 | — | — | `print_planner_custom_test.dart` (AC-9) | `PageGrid.perPage` | vert |
 | AC-10 | — | — | `print_planner_custom_test.dart` (AC-10, 48 cas) + suite existante inchangée | — | vert |
 | AC-11 | — | — | `tool/qa/ft137_l1_pdf_test.dart` (lit `tool/qa/ft137/settings.json`) | — | PDF dans `refs/editeur-dispositions/pdf/` (non versionnés), pages en JPEG à côté ; **GO de Matéo le 2026-12-22** |
+| AC-12 | Liste (ED1) | Perso grisée sous un autre papier | `layouts/layout_list_test.dart`, `layouts/settings_layouts_ft137_test.dart` ; anciens tests du segmenté adaptés (`settings_view_test`, `settings_groups_test`, `forge_page_test`, `mobile_settings_test`) | `widgets/layouts/layout_list.dart`, `settings_groups.dart` | vert + ED1, ED1b, ED6d, ED11 |
+| AC-13 | Création (ED2) | — | `layouts/new_layout_dialog_test.dart`, `cubit/forge_cubit_layout_ops_test.dart` | `new_layout_dialog.dart`, `parts/layout_ops.dart` | vert + ED2 |
+| AC-14 | Éditeur (ED3) | — | `layouts/layout_editor_test.dart`, `layouts/settings_layouts_ft137_test.dart` | `layout_editor.dart`, `layout_sheet.dart`, `forge_page.dart` | vert + ED3, ED3b, ED3w, ED10 |
+| AC-15 | Éditeur, feuille | Laisser un emplacement vide | `layout_editor_test.dart` (ED4) | `layout_sheet.dart` | vert + ED4 |
+| AC-16 | Dépassements | Enregistrer bloqué par une erreur | `layout_editor_test.dart` (ED5, ED5b, ED7b) | `layout_editor.dart` | vert + ED5, ED5b, ED7b |
+| AC-17 | Supprimer | — | `forge_cubit_layout_ops_test.dart`, `settings_layouts_ft137_test.dart`, `layout_editor_test.dart` (D4, H2) | `layout_ops.dart`, `layout_dialogs.dart`, `undo_banner.dart` | vert + ED6, ED6b, ED6c |
+| AC-18 | Silhouette | Pas d'export hors A4 (phrase) | `layout_editor_test.dart` (ED7, ED12) | `layout_editor.dart`, `layout_sheet.dart` | vert + ED7, ED12 |
+| AC-19 | Planche (ED8) | — | `layouts/sheet_blanks_ft137_test.dart` | `sheet_view.dart`, `done_view.dart`, `web_sheet.dart` | vert + ED8 (sans images de cartes, voir E8) |
+| AC-20 | Téléphone (ED9) | Téléphone | `layout_list_test.dart`, `settings_layouts_ft137_test.dart` | `mobile_settings_screen.dart`, `mobile_forge_page.dart` | vert + ED9 |
+| AC-21 | Textes | — | `test/l10n/layout_strings_ft137_test.dart`, liste en anglais | `lib/l10n/layout_strings.dart`, `fr/`, `en/` | vert |
+| AC-22 | — | — | `tool/qa/ft137_l2_captures_test.dart` | — | `refs/editeur-dispositions/captures-app/` (sombre et clair) ; **GO de Matéo attendu** |
 
 ## Journal de pivot
 
@@ -681,6 +695,9 @@ Lot L1 (2026-12-22). Tests rouges 7e5d027 (deux corrigés sans affaiblir,
 | 2026-12-22 | FT-132 Q1 : « Perso » masquée, segmenté à trois choix | Liste de choix (Q10) | AC-12 |
 | 2026-12-22 | § Modèle : la liste des perso dans `ForgeSettings.layouts` | La liste vit dans `PrintSettings.layouts` (avec `layoutId`) : le plan, l'Aperçu et les résumés la lisent sans plomberie nouvelle. Fichier inchangé (Q8) : `layouts` à la racine de `settings.json`, `print.layoutId` | AC-7 |
 | 2026-12-22 | FT-081 : sous une planche Silhouette, « Gabarit Silhouette a4-standard-v5.studio3 · feuille n » | Pour une **perso** Silhouette, le gabarit SCM ne coupe plus les bonnes positions : le texte imprimé nomme sa disposition, « Fichier de coupe « <nom> » · feuille n » / « Cut file “<name>” · sheet n » (P1) ; fixes inchangées | AC-4 |
+| 2026-12-22 | Maquette muette sur la suite de « Créer et modifier » | La perso créée (ou dupliquée) est enregistrée, **choisie** pour l'impression et ouverte dans l'éditeur | AC-13, AC-17 |
+| 2026-12-22 | Maquette muette sur « Annuler » de l'éditeur | « Annuler » abandonne les modifications et ferme l'éditeur sans confirmation ; « Enregistrer » laisse l'éditeur ouvert (ED7 : « Enregistrée ») ; « Dupliquer » avec des modifications demande d'abord de les abandonner (H3) | AC-14, AC-17 |
+| 2026-12-22 | FT-132 : contrôles grisés en Silhouette (fond perdu, traits) | Copie de Silhouette : le fond perdu reste actif (pourtour, Q2) ; traits toujours grisés ; notes du gabarit SCM réservées à la fixe | AC-12 |
 | 2026-12-22 | Q2 : la copie de Presse en Letter « 29,9 mm » | La gouttière se calcule sans erreur d'arrondi binaire (29,9 et non 29,85) : arrondi au 0,05 inférieur avec une tolérance de 1e-6 | AC-1 |
 
 ## Registre des dettes
@@ -704,6 +721,17 @@ Lot L1 (2026-12-22). Tests rouges 7e5d027 (deux corrigés sans affaiblir,
 |------|---------|------------------|--------------|
 | 2026-12-22 | **L1 : en attente du GO de Matéo** (PDF de démo) | aucun côté code ; L2 et L3 non commencés | fe83a45 (code), suite collée ci-dessous |
 | 2026-12-22 | **L1 : GO de Matéo** (« GO, lance L2 », après les PDF de démo) ; le texte P1 n'a pas été commenté | — | 7c5f637 |
+| 2026-12-22 | **L2 : en attente du GO de Matéo** (captures à côté des écrans ED, puis l'app en vrai sur macOS et web) | aucun côté code ; app pas lancée en vrai par l'agent ; L3 non commencé | cb37b1e |
+
+Preuves L2 (2026-12-22, HEAD cb37b1e) :
+
+```
+$ flutter analyze          → 0 error, 0 warning (infos déjà présentes sur main)
+$ flutter test             → +3717: All tests passed!
+$ flutter test tool/qa/ft137_l2_captures_test.dart → 40 captures (20 écrans × sombre et clair) dans refs/editeur-dispositions/captures-app/
+```
+
+Captures relues par l'agent face aux écrans ED : ED1b, ED2, ED4, ED5, ED6c, ED7, ED8, ED9. Corrigé après relecture (cb37b1e) : segmenté Orientation tronqué, libellé « Écart entre les colonnes » coupé, barre de l'éditeur qui débordait en Letter.
 
 Preuves L1 (2026-12-22, HEAD fe83a45) :
 
