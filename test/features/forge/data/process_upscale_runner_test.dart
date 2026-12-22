@@ -153,7 +153,9 @@ void main() {
   });
 
   test('AC-7 - Kill', () async {
-    final bin = script('sleep.sh', 'sleep 30');
+    // `exec` : le processus tué est `sleep` lui-même. Sans lui, le shell
+    // meurt mais son enfant garde stderr ouvert jusqu'au bout des 30 s.
+    final bin = script('sleep.sh', 'exec sleep 30');
 
     final process = await const ProcessUpscaleRunner(os: HostOs.macos)
         .start(job(bin));
