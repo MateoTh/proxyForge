@@ -247,15 +247,27 @@ void main() {
     });
 
     test('pas de trait aux cartes sur l\'emplacement vide', () {
+      final full = run(
+        withLayout(copyOf(CutLayout.guillotine, name: 'Massicot')),
+        9,
+      ).pages.first.cornerMarks;
       final plan = run(withLayout(sansCoin), 9);
+      final marks = plan.pages.first.cornerMarks;
+      // Écart de 2 mm : aucun trait partagé, huit par carte.
+      expect(full, hasLength(9 * 8));
+      expect(marks, hasLength(8 * 8));
       final blank = plan.grid.card(2, 2);
-      bool near(PointMm p) =>
-          p.x >= blank.x - 3 &&
-          p.x <= blank.right + 3 &&
-          p.y >= blank.y - 3 &&
-          p.y <= blank.bottom + 3;
-      for (final m in plan.pages.first.cornerMarks) {
-        expect(near(m.from) && near(m.to), isFalse);
+      final corners = [
+        PointMm(blank.x, blank.y),
+        PointMm(blank.right, blank.y),
+        PointMm(blank.x, blank.bottom),
+        PointMm(blank.right, blank.bottom),
+      ];
+      bool at(PointMm p) => corners.any(
+        (c) => (c.x - p.x).abs() < 1e-9 && (c.y - p.y).abs() < 1e-9,
+      );
+      for (final m in marks) {
+        expect(at(m.from) || at(m.to), isFalse);
       }
     });
 

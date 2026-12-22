@@ -44,14 +44,14 @@ void main() {
     tester,
   ) async {
     final files = await VirtualFiles.open(MemoryBlobs());
-    await files.write('/red.png', png(255, 0, 0));
-    await files.write('/blue.png', png(0, 0, 255));
+    await files.write('/cache/red.png', png(255, 0, 0));
+    await files.write('/cache/blue.png', png(0, 0, 255));
     final plan = PrintPlan(
       grid: grid,
       pages: [
         PrintPage(
           side: PageSide.front,
-          slots: [slot(0, '/red.png'), slot(1, '/blue.png')],
+          slots: [slot(0, '/cache/red.png'), slot(1, '/cache/blue.png')],
           cutMarks: const [],
         ),
       ],
