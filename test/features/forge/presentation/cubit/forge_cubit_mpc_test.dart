@@ -544,6 +544,27 @@ void main() {
       again.setTokenQty(preview(again).tokens.first.key, 3);
       expect(text(again), contains('[mpc: tre1 Dom]'));
     });
+
+    test('Copy by copy, then all, then undo (desktop)', () async {
+      final c = await opened(text: tokens);
+      final before = text(c);
+      await c.openFirstCopy(const CardKey('tafr-15'));
+      expect(preview(c).openCopyRef, isNotNull);
+      await c.toggleMpc();
+      final image = preview(c).mpcImages.single;
+      c.applyMpc(image);
+      expect(places(c, 'OT'), ['TAFR 15 mpc:tre1', 'TAFR 15']);
+      final one = text(c);
+      c.applyMpcToAll(image);
+      expect(places(c, 'OT'), ['TAFR 15 mpc:tre1', 'TAFR 15 mpc:tre1']);
+      expect(places(c, 'OSO'), ['TMKC 3', 'TMKC 3']);
+      c.undoPreview();
+      expect(text(c), one);
+      c.revertToScryfall();
+      expect(places(c, 'OT'), ['TAFR 15', 'TAFR 15']);
+      expect(preview(c).tokens, hasLength(2));
+      expect(before, contains('Treasure (TAFR) 15 // Soldier (TMKC) 3'));
+    });
   });
 
   group('AC-24 — transitions', () {

@@ -21,6 +21,7 @@ import 'package:proxyforge/features/forge/domain/models/deck_entry.dart';
 import 'package:proxyforge/features/forge/domain/models/forge_settings.dart';
 import 'package:proxyforge/features/forge/domain/models/print_plan.dart';
 import 'package:proxyforge/features/forge/domain/models/printing.dart';
+import 'package:proxyforge/features/forge/domain/models/related_part.dart';
 import 'package:proxyforge/features/forge/domain/mpc/mpc_filters.dart';
 import 'package:proxyforge/features/forge/domain/mpc/mpc_image.dart';
 import 'package:proxyforge/features/forge/presentation/cubit/forge_cubit.dart';
@@ -150,6 +151,24 @@ MpcSection _ready(
   results: {card: _images(n)},
   filters: filters,
 );
+
+/// MP12 : un jeton ouvert, deux exemplaires, le second en image MPC.
+ForgeState _token() {
+  const treasure = ('Treasure', 'otj', '195', 2, false, 'O-treasure');
+  final plain = _card(treasure, qty: 1);
+  final dressed = plain.withMpc(front: _images(1).single.art, back: null);
+  final base = _state(_ready(204, card: 'Treasure'));
+  return base.copyWith(
+    preview: base.preview!.copyWith(
+      tokens: [
+        for (final c in [plain, dressed])
+          PreviewToken(card: c, kind: CardKind.token, enabled: true),
+      ],
+      open: dressed.key,
+      openCopy: const CopyRef('O-treasure', 1),
+    ),
+  );
+}
 
 /// [dressed] : exemplaires de Lightning Bolt au premier art MPC.
 ForgeState _state(
@@ -332,6 +351,7 @@ void main() {
       _ready(96, card: 'Valki, God of Lies'),
       open: 'O-valki',
     ),
+    'mp12-jeton': _token(),
     'mp16-aux-n': _state(_ready(412), dressed: 4),
   };
   for (final MapEntry(key: name, value: state) in screens.entries) {
