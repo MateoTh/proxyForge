@@ -914,12 +914,7 @@ String? duplexFlipPhrase(
   CardFormat format = CardFormat.magic,
 }) {
   final hinge = PrintPlanner.hinge(
-    PrintPlanner.grid(
-      print.paper,
-      print.bleed,
-      layout: print.cutLayout,
-      format: format,
-    ).orientation,
+    PrintPlanner.gridFor(print, format: format).orientation,
     print.duplex,
   );
   if (hinge == null) return null;
@@ -1039,12 +1034,7 @@ String colorSheetNote(ColorSheetStatus? status, {required bool hasDeck}) =>
 /// orientation en tête : « A4 portrait · 3 × 3 → 9 cartes par feuille ».
 /// [format] (FT-118) : la carte du jeu.
 String gridSlug(PrintSettings print, {CardFormat format = CardFormat.magic}) {
-  final g = PrintPlanner.grid(
-    print.paper,
-    print.bleed,
-    layout: print.cutLayout,
-    format: format,
-  );
+  final g = PrintPlanner.gridFor(print, format: format);
   final orientation = g.orientation == PageOrientation.portrait
       ? 'portrait'
       : 'paysage';
@@ -1126,12 +1116,7 @@ String gridIndication(
   PrintSettings print, {
   CardFormat format = CardFormat.magic,
 }) {
-  final g = PrintPlanner.grid(
-    print.paper,
-    print.bleed,
-    layout: print.cutLayout,
-    format: format,
-  );
+  final g = PrintPlanner.gridFor(print, format: format);
   final orientation = g.orientation == PageOrientation.portrait
       ? 'portrait'
       : 'paysage';
@@ -1228,12 +1213,7 @@ String sheetLegend(
   PrintSettings print, {
   CardFormat format = CardFormat.magic,
 }) {
-  final n = PrintPlanner.grid(
-    print.paper,
-    print.bleed,
-    layout: print.cutLayout,
-    format: format,
-  ).perPage;
+  final n = PrintPlanner.gridFor(print, format: format).perPage;
   return '${cutLayoutLabel(print.cutLayout)} · ${print.paper.label} · '
       '$n ${n > 1 ? 'cartes' : 'carte'} ${format.label}';
 }

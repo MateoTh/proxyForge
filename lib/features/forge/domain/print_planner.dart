@@ -1,8 +1,12 @@
+import 'dart:math' as math;
+
 import 'color_correction.dart';
 import 'deck_copies.dart';
 import 'game/card_format.dart';
 import 'models/card_face.dart';
+import 'models/custom_layout.dart';
 import 'models/deck_entry.dart';
+import 'models/layout_check.dart';
 import 'models/print_plan.dart';
 import 'models/print_settings.dart';
 import 'models/resolved_card.dart';
@@ -26,6 +30,10 @@ class PrintPlanner {
 
   /// Marge minimale de chaque côté : ce qui ne tient pas réduit la grille.
   static const double minMargin = 4;
+
+  /// Zone imprimable d'une disposition perso (FT-137, Q12) : la marge de
+  /// l'app, pour qu'aucune copie d'une fixe n'avertisse.
+  static const double printableMargin = minMargin;
 
   /// Textes imprimés (FT-130, Q1) : français par défaut, ou la langue de
   /// l'app pour les planches couleur et de calibrage.
@@ -296,18 +304,147 @@ class PrintPlanner {
     );
   }
 
+  /// Grille d'une disposition perso (FT-137) : une seule grille sur la
+  /// feuille entière (Q3), centrée sur ses traits de coupe puis décalée ;
+  /// [withOffset] à `false` donne la grille centrée (fichier de coupe d'une
+  /// copie de Silhouette, Q11).
+  static PageGrid customGrid(
+    CustomLayout layout,
+    Bleed bleed, {
+    CardFormat format = CardFormat.magic,
+    bool withOffset = true,
+  }) {
+    final b = bleed.mm;
+    final w = format.widthMm;
+    final h = format.heightMm;
+    final (pageWidth, pageHeight) = layout.pageSize;
+    final cutWidth = layout.columns * w + (layout.columns - 1) * layout.gapX;
+    final cutHeight = layout.rows * h + (layout.rows - 1) * layout.gapY;
+    final x0 = (pageWidth - cutWidth) / 2 + (withOffset ? layout.offsetX : 0);
+    final y0 = (pageHeight - cutHeight) / 2 + (withOffset ? layout.offsetY : 0);
+    return PageGrid(
+      paper: layout.paper,
+      orientation: layout.orientation,
+      pageWidth: pageWidth,
+      pageHeight: pageHeight,
+      columns: layout.columns,
+      rows: layout.rows,
+      bleed: b,
+      tileWidth: w + 2 * b,
+      tileHeight: h + 2 * b,
+      originX: x0 - b,
+      originY: y0 - b,
+      blockColumns: layout.columns,
+      blockRows: layout.rows,
+      columnGap: layout.gapX - 2 * b,
+      rowGap: layout.gapY - 2 * b,
+      blanks: layout.blanks,
+      custom: true,
+    );
+  }
+
+  /// Grille des réglages : la perso choisie (FT-137), sinon la fixe.
+  static PageGrid gridFor(
+    PrintSettings print, {
+    CardFormat format = CardFormat.magic,
+  }) {
+    final layout = print.activeLayout;
+    if (layout != null) {
+      return customGrid(layout, print.bleed, format: format);
+    }
+    return grid(
+      print.paper,
+      print.bleed,
+      layout: print.cutLayout,
+      format: format,
+    );
+  }
+
+  /// Contrôles d'une perso (FT-137 AC-3), fond perdu compris : la feuille et,
+  /// pour une copie de Silhouette, la zone des repères (10 mm des bords, puis
+  /// les cinq repères, D5) sont des erreurs ; la zone imprimable (Q12), un
+  /// avertissement.
+  static LayoutCheck check(
+    CustomLayout layout,
+    Bleed bleed, {
+    CardFormat format = CardFormat.magic,
+  }) {
+    final b = bleed.mm;
+    final g = customGrid(layout, bleed, format: format);
+    final width =
+        layout.columns * format.widthMm +
+        (layout.columns - 1) * layout.gapX +
+        2 * b;
+    final height =
+        layout.rows * format.heightMm + (layout.rows - 1) * layout.gapY + 2 * b;
+    final left = g.originX;
+    final top = g.originY;
+    final right = left + width;
+    final bottom = top + height;
+    Overflow inside(double margin) => Overflow(
+      left: _ceilStep(margin - left),
+      top: _ceilStep(margin - top),
+      right: _ceilStep(right - (g.pageWidth - margin)),
+      bottom: _ceilStep(bottom - (g.pageHeight - margin)),
+    );
+    var marks = const Overflow();
+    if (layout.kind == CutLayout.silhouette) {
+      marks = inside(SilhouetteLayout.inset);
+      if (!marks.any) {
+        // D5 : dans la zone, mais pas sur les repères. Chaque repère touché
+        // compte sur le côté le plus court à dégager.
+        var l = 0.0, t = 0.0, r = 0.0, bo = 0.0;
+        for (final m in SilhouetteLayout.registrationFills(
+          layout.paper,
+          width: g.pageWidth,
+          height: g.pageHeight,
+        )) {
+          final dx = math.min(right - m.x, m.right - left);
+          final dy = math.min(bottom - m.y, m.bottom - top);
+          if (dx <= _epsilon || dy <= _epsilon) continue;
+          final cx = m.x + m.width / 2;
+          final cy = m.y + m.height / 2;
+          if (dx <= dy) {
+            if (cx < (left + right) / 2) {
+              l = math.max(l, m.right - left);
+            } else {
+              r = math.max(r, right - m.x);
+            }
+          } else if (cy < (top + bottom) / 2) {
+            t = math.max(t, m.bottom - top);
+          } else {
+            bo = math.max(bo, bottom - m.y);
+          }
+        }
+        marks = Overflow(
+          left: _ceilStep(l),
+          top: _ceilStep(t),
+          right: _ceilStep(r),
+          bottom: _ceilStep(bo),
+        );
+      }
+    }
+    return LayoutCheck(
+      gridWidth: width,
+      gridHeight: height,
+      sheet: inside(0),
+      printable: inside(printableMargin),
+      marks: marks,
+    );
+  }
+
+  /// Dépassement arrondi au 0,05 mm supérieur ; 0 sans dépassement.
+  static double _ceilStep(double mm) =>
+      mm <= _epsilon ? 0 : ((mm - _epsilon) * 20).ceil() / 20;
+
   PrintPlan plan({
     required List<DeckEntry> entries,
     required Map<CardKey, ResolvedCard> resolved,
     required Map<(CardKey, FaceSide), String> images,
     required PrintSettings settings,
   }) {
-    final g = grid(
-      settings.paper,
-      settings.bleed,
-      layout: settings.cutLayout,
-      format: format,
-    );
+    final g = gridFor(settings, format: format);
+    final custom = settings.activeLayout?.name;
 
     // Exemplaires physiques, dans l'ordre de la decklist (FT-006) ; les
     // jetons, emblèmes et donjons après les cartes (FT-021).
@@ -362,7 +499,7 @@ class PrintPlanner {
       return PrintPlan(
         grid: g,
         pages: _colored(
-          silhouette ? _silhouette(g, pages, null) : pages,
+          silhouette ? _silhouette(g, pages, null, custom: custom) : pages,
           color,
         ),
         cardCount: copies.length,
@@ -371,7 +508,10 @@ class PrintPlanner {
     final (pages, duplexPageCount) = _duplex(g, copies, markings, settings);
     return PrintPlan(
       grid: g,
-      pages: _colored(silhouette ? _silhouette(g, pages, null) : pages, color),
+      pages: _colored(
+        silhouette ? _silhouette(g, pages, null, custom: custom) : pages,
+        color,
+      ),
       cardCount: copies.length,
       duplexPageCount: duplexPageCount,
     );
@@ -384,9 +524,55 @@ class PrintPlanner {
       switch (settings.cutLayout) {
         CutLayout.silhouette => _silhouetteTicks(g),
         _ when settings.cutMarks == CutMarks.none => const [],
-        CutLayout.press => _pressCutMarks(g),
-        CutLayout.guillotine => _cutMarks(g),
+        CutLayout.press => g.custom ? _customPressGuides(g) : _pressCutMarks(g),
+        CutLayout.guillotine => g.custom ? _customCutMarks(g) : _cutMarks(g),
       };
+
+  /// Massicot perso (FT-137, Q5) : un trait de marge par trait de coupe, du
+  /// bord de la feuille aux cartes extrêmes (et non plus symétriques).
+  static List<CutSegment> _customCutMarks(PageGrid g) {
+    final xs = <double>[];
+    for (var c = 0; c < g.columns; c++) {
+      _addUnique(xs, g.card(c, 0).x);
+      _addUnique(xs, g.card(c, 0).right);
+    }
+    final ys = <double>[];
+    for (var r = 0; r < g.rows; r++) {
+      _addUnique(ys, g.card(0, r).y);
+      _addUnique(ys, g.card(0, r).bottom);
+    }
+    final top = g.card(0, 0).y;
+    final bottom = g.card(0, g.rows - 1).bottom;
+    final left = g.card(0, 0).x;
+    final right = g.card(g.columns - 1, 0).right;
+    return [
+      for (final x in xs) ...[
+        CutSegment(PointMm(x, 0), PointMm(x, top)),
+        CutSegment(PointMm(x, bottom), PointMm(x, g.pageHeight)),
+      ],
+      for (final y in ys) ...[
+        CutSegment(PointMm(0, y), PointMm(left, y)),
+        CutSegment(PointMm(right, y), PointMm(g.pageWidth, y)),
+      ],
+    ];
+  }
+
+  /// Presse perso (FT-137, Q5) : dans chaque gouttière d'au moins deux fois
+  /// [pressGuideMm] entre deux lignes, les deux guides pleine largeur à
+  /// [pressGuideMm] des cartes ; rien dans une gouttière plus étroite.
+  static List<CutSegment> _customPressGuides(PageGrid g) {
+    final ys = <double>[];
+    for (var r = 0; r < g.rows - 1; r++) {
+      final above = g.card(0, r).bottom;
+      final below = g.card(0, r + 1).y;
+      if (below - above < 2 * pressGuideMm - _epsilon) continue;
+      _addUnique(ys, above + pressGuideMm);
+      _addUnique(ys, below - pressGuideMm);
+    }
+    return [
+      for (final y in ys) CutSegment(PointMm(0, y), PointMm(g.pageWidth, y)),
+    ];
+  }
 
   /// FT-081 : sur une feuille coupée en deux, deux amorces de 5 mm sur la
   /// ligne de coupe, aux bords — un trait plein resterait au bord de l'A4 si
@@ -404,21 +590,43 @@ class PrintPlanner {
   /// FT-081 : chaque recto reçoit, par (demi-)feuille, les repères
   /// Silhouette et le nom du gabarit ; [what] suit le nom (`feuille <n>` sur
   /// un tirage, `calibrage` sur la planche). Les versos ne portent rien.
-  List<PrintPage> _silhouette(PageGrid g, List<PrintPage> pages, String? what) {
+  ///
+  /// FT-137 (P1) : une perso [custom] nomme sa disposition, dont le fichier
+  /// de coupe s'exporte, au lieu du gabarit SCM qui ne coupe plus ses
+  /// positions.
+  List<PrintPage> _silhouette(
+    PageGrid g,
+    List<PrintPage> pages,
+    String? what, {
+    String? custom,
+  }) {
     var sheet = 0;
     return [
       for (final page in pages)
         if (page.side == PageSide.back)
           page
         else
-          _withSilhouette(g, page, what ?? texts.silhouetteSheet(++sheet)),
+          _withSilhouette(
+            g,
+            page,
+            what ?? texts.silhouetteSheet(++sheet),
+            custom,
+          ),
     ];
   }
 
-  PrintPage _withSilhouette(PageGrid g, PrintPage page, String what) {
+  PrintPage _withSilhouette(
+    PageGrid g,
+    PrintPage page,
+    String what,
+    String? custom,
+  ) {
     final split = g.split == SheetSplit.horizontal;
     final h = split ? g.pageHeight / 2 : g.pageHeight;
     final template = SilhouetteLayout.templateName(g.paper);
+    String label(String suffix) => custom == null
+        ? texts.silhouetteTemplate(template, what, suffix)
+        : texts.silhouetteCutFile(custom, what, suffix);
     final halves = split
         ? [(0.0, texts.halfTop), (h, texts.halfBottom)]
         : [(0.0, '')];
@@ -431,11 +639,7 @@ class PrintPlanner {
       label: page.label,
       texts: [
         for (final (dy, suffix) in halves)
-          _centered(
-            texts.silhouetteTemplate(template, what, suffix),
-            g.pageWidth / 2,
-            dy + h - 7,
-          ),
+          _centered(label(suffix), g.pageWidth / 2, dy + h - 7),
       ],
       swatches: page.swatches,
       registrationFills: [
@@ -797,15 +1001,10 @@ class PrintPlanner {
   /// (FT-011) et les vignettes (FT-046) ne dessinent alors ni image ni fond
   /// perdu.
   PrintPlan calibrationPlan(PrintSettings settings) {
-    final g = grid(
-      settings.paper,
-      settings.bleed,
-      layout: settings.cutLayout,
-      format: format,
-    );
+    final g = gridFor(settings, format: format);
+    // FT-137 (D6) : les emplacements vides d'une perso restent vides.
     final slots = [
-      for (var r = 0; r < g.rows; r++)
-        for (var c = 0; c < g.columns; c++) _slot(g, c, r, const _Face(null)),
+      for (final (c, r) in g.positions) _slot(g, c, r, const _Face(null)),
     ];
     if (settings.cutLayout == CutLayout.silhouette) {
       // FT-081 : la machine découpe les cartes ; le contour imprimé de chaque
@@ -814,21 +1013,26 @@ class PrintPlanner {
       final outlines = _outlines(slots);
       return PrintPlan(
         grid: g,
-        pages: _silhouette(g, [
-          _page(
-            g,
-            PageSide.front,
-            slots,
-            _Markings([...outlines, ..._silhouetteTicks(g)], CardMarks.none),
-          ),
-          _page(
-            g,
-            PageSide.back,
-            slots,
-            _Markings(outlines, CardMarks.none),
-            label: texts.backLabel,
-          ),
-        ], texts.silhouetteCalibration),
+        pages: _silhouette(
+          g,
+          [
+            _page(
+              g,
+              PageSide.front,
+              slots,
+              _Markings([...outlines, ..._silhouetteTicks(g)], CardMarks.none),
+            ),
+            _page(
+              g,
+              PageSide.back,
+              slots,
+              _Markings(outlines, CardMarks.none),
+              label: texts.backLabel,
+            ),
+          ],
+          texts.silhouetteCalibration,
+          custom: settings.activeLayout?.name,
+        ),
         cardCount: 0,
         duplexPageCount: 2,
       );
@@ -889,11 +1093,13 @@ class PrintPlanner {
         if (c.back != null) _Face(c.back!),
       ],
     ];
+    // FT-137 : la i-ème face va dans le i-ème emplacement utilisable.
+    final positions = g.positions;
     return [
       for (final chunk in _chunks(faces, g.perPage))
         _page(g, PageSide.front, [
           for (var i = 0; i < chunk.length; i++)
-            _slot(g, i % g.columns, i ~/ g.columns, chunk[i]),
+            _slot(g, positions[i].$1, positions[i].$2, chunk[i]),
         ], markings),
     ];
   }
@@ -957,6 +1163,10 @@ class PrintPlanner {
           ];
     // FT-081 : jamais de trait au verso d'une feuille de cartes.
     const blank = _Markings([], CardMarks.none);
+    // FT-137 (Q4) : la page verso d'une perso est le miroir de son recto,
+    // décalage compris ; une fixe est son propre miroir.
+    final backGrid = flip == null ? g : g.mirrored(flip);
+    final positions = g.positions;
     final duplexPages = <PrintPage>[];
     final simplexPages = <PrintPage>[];
     for (final chunk in _chunks(ordered, g.perPage)) {
@@ -964,15 +1174,14 @@ class PrintPlanner {
       final backs = <PrintSlot>[];
       var anyBack = false;
       for (var i = 0; i < chunk.length; i++) {
-        final c = i % g.columns;
-        final r = i ~/ g.columns;
+        final (c, r) = positions[i];
         final copy = chunk[i];
         fronts.add(_slot(g, c, r, _Face(copy.front)));
         if (copy.back != null || defaultBack != null) anyBack = true;
         final back = _Face(copy.back ?? defaultBack);
         backs.add(
           _slot(
-            g,
+            backGrid,
             mirrorColumns ? g.columns - 1 - c : c,
             mirrorColumns ? r : g.rows - 1 - r,
             back,
@@ -1005,6 +1214,7 @@ class PrintPlanner {
     card: g.card(column, row),
     imagePath: face.path,
     upsideDown: upsideDown,
+    clip: g.clip(column, row),
   );
 
   /// Traits aux bords de carte, du bord du bloc vers le bord de page ;

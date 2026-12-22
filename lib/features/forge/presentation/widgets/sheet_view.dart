@@ -304,10 +304,8 @@ class SheetView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
-    final grid = PrintPlanner.grid(
-      print.paper,
-      print.bleed,
-      layout: print.cutLayout,
+    final grid = PrintPlanner.gridFor(
+      print,
       // FT-118 : la carte du jeu.
       format: CardFormatScope.of(context),
     );

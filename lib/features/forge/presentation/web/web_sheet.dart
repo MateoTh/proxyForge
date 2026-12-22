@@ -102,12 +102,8 @@ class _WebSheetState extends State<WebSheet> {
   /// FT-118 : la carte du jeu ; Magic tant que la portée n'est pas lue.
   CardFormat _format = CardFormat.magic;
 
-  int get _perPage => PrintPlanner.grid(
-    widget.print.paper,
-    widget.print.bleed,
-    layout: widget.print.cutLayout,
-    format: _format,
-  ).perPage;
+  int get _perPage =>
+      PrintPlanner.gridFor(widget.print, format: _format).perPage;
 
   @override
   void didChangeDependencies() {
@@ -259,12 +255,7 @@ class _WebSheetState extends State<WebSheet> {
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
     final print = widget.print;
-    final grid = PrintPlanner.grid(
-      print.paper,
-      print.bleed,
-      layout: print.cutLayout,
-      format: _format,
-    );
+    final grid = PrintPlanner.gridFor(print, format: _format);
     // FT-111 : sans plafond d'échelle, la feuille remplit sa place.
     final k = math.min(
       widget.maxWidth / grid.pageWidth,

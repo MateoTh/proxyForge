@@ -158,12 +158,7 @@ class AppStringsEn
     PrintSettings print, {
     CardFormat format = CardFormat.magic,
   }) {
-    final g = PrintPlanner.grid(
-      print.paper,
-      print.bleed,
-      layout: print.cutLayout,
-      format: format,
-    );
+    final g = PrintPlanner.gridFor(print, format: format);
     final orientation = g.orientation == PageOrientation.portrait
         ? 'portrait'
         : 'landscape';

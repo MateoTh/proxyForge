@@ -67,6 +67,19 @@ class WebPageRenderer implements PageRenderer {
           image.height.toDouble(),
         );
         final paint = ui.Paint()..filterQuality = ui.FilterQuality.medium;
+        // FT-137 (M4) : fond perdu coupé au milieu d'un écart trop petit.
+        final clip = s.clip;
+        canvas.save();
+        if (clip != null) {
+          canvas.clipRect(
+            ui.Rect.fromLTRB(
+              px(clip.x).toDouble(),
+              px(clip.y).toDouble(),
+              px(clip.right).toDouble(),
+              px(clip.bottom).toDouble(),
+            ),
+          );
+        }
         if (s.upsideDown) {
           canvas
             ..save()
@@ -82,6 +95,7 @@ class WebPageRenderer implements PageRenderer {
         } else {
           canvas.drawImageRect(image, src, dst, paint);
         }
+        canvas.restore();
       }
       picture = recorder.endRecording();
       final out = await picture.toImage(widthPx, heightPx);
