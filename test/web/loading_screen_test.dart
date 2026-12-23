@@ -15,7 +15,8 @@ void main() {
 
   group('FT-089 AC-8 — index.html', () {
     test('AC-8 - index.html carries the loading screen', () {
-      expect(html, contains('<html lang="fr">'));
+      // FT-130 : anglais par défaut, français si le navigateur le demande.
+      expect(html, contains('<html lang="en">'));
       expect(html, contains('id="pf-boot"'));
       expect(html, contains('role="status"'));
       expect(html, contains('aria-live="polite"'));
@@ -24,14 +25,40 @@ void main() {
       expect(
         html,
         contains(
-          "Préparation de l'atelier… La première visite prend quelques "
-          'secondes.',
+          '<p class="pf-msg">Setting up the workshop… The first visit takes '
+          'a few seconds.</p>',
         ),
       );
       expect(html, contains('class="pf-bar"'));
       expect(html, contains('prefers-color-scheme:dark'));
       expect(html, contains('prefers-reduced-motion'));
       expect(html, contains('1.4s'));
+    });
+
+    // FT-130 : même règle que `resolveDisplayLanguage`, avant que Flutter
+    // démarre : la première langue connue du navigateur, sinon l'anglais.
+    test('FT-130 - The loading screen follows the browser language', () {
+      final body = html.substring(html.indexOf('<body>'));
+      final script = RegExp(
+        r'<script>(.*?)</script>',
+        dotAll: true,
+      ).firstMatch(body);
+      expect(script, isNotNull);
+      final js = script!.group(1)!;
+      expect(js, contains('navigator.languages'));
+      expect(js, contains("documentElement.lang = 'fr'"));
+      expect(
+        js,
+        contains(
+          "Préparation de l'atelier… La première visite prend quelques "
+          'secondes.',
+        ),
+      );
+      // Avant le chargement de Flutter : pas de texte qui change à l'écran.
+      expect(
+        body.indexOf('<script>'),
+        lessThan(body.indexOf('flutter_bootstrap.js" async')),
+      );
     });
 
     // FT-091 AC-7 : identité Forge sur l'écran de chargement.
@@ -171,6 +198,15 @@ void main() {
           contains(
             "proxyforge n'a pas pu démarrer dans ce navigateur. Rechargez la "
             'page, ou essayez un navigateur à jour.',
+          ),
+        );
+        // FT-130 : l'échec se dit dans la langue de la page.
+        expect(js, contains("document.documentElement.lang === 'fr'"));
+        expect(
+          js,
+          contains(
+            'proxyforge couldn’t start in this browser. Reload the page, or '
+            'try an up-to-date browser.',
           ),
         );
         expect(js, contains('.catch('));
