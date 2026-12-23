@@ -1,7 +1,7 @@
 ---
 id: FT-138
 title: "MPC Autofill : choisir pour une carte Magic un art du catalogue communautaire, à côté des impressions"
-status: approved
+status: done
 priority: high
 assigned_to: "Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-123 / FT-124 (catégories et filtres du panneau), FT-126 (feuille d
 created: 2026-12-22
 updated: 2026-12-23
 started: 2026-12-22
-completed:
+completed: 2026-12-23
 sdd_pipeline: proxyforge-sdd
-phase: P5
+phase: P7
 ---
 
 # FT-138 : MPC Autofill dans le choix des arts
@@ -892,7 +892,7 @@ images synthétiques. Aucune image de la communauté n'est versionnée.
 
 | Dette | Preuve de substitution | Plan de retour | Levée le |
 |-------|------------------------|----------------|----------|
-| | | | |
+| Mémoire pendant une forge sur un vrai téléphone, non mesurée | essai concluant de Matéo au simulateur (2026-12-23) | la mesurer sur un téléphone, avec plusieurs arts MPC | |
 
 ## Validation finale / preuves
 
@@ -922,6 +922,9 @@ images synthétiques. Aucune image de la communauté n'est versionnée.
 | 2026-12-22 | L3, seconde relecture, sur les corrections : NEEDS_WORK | un, reproduit puis corrigé : dos choisi d'un jeton perdu par « Aux N » sans catalogue. Deux mineurs laissés (relevé ci-dessous). Pas de troisième relecture | 4d073eb |
 | 2026-12-22 | L3 : GO. `flutter analyze` : 0 erreur, 0 avertissement ; `flutter test` : 4 126 tests verts ; 74 captures, sombre et clair, celles du téléphone comparées à MP13 à MP15. Aucun appel réel au serveur ; l'essai de Matéo sur téléphone reste à faire (AC-23) | aucun | aa9df66 |
 | 2026-12-23 | **Fusionné dans main** (a06e418) sur le mot de Matéo (« Fusionne en local »), après son essai concluant sur téléphone (simulateur) ; `flutter analyze` : 0 erreur, 0 avertissement ; suite sur `main` : 4 126 verts ; non poussé, pas en ligne ; spec gardée dans `specs/active` (Q6 et mémoire sur un vrai téléphone en suspens, clôture à Matéo) | aucun | a06e418 |
+
+**Clos le 2026-12-23** sur la décision de Matéo (« clôture la spec FT-138 »), la
+mesure de mémoire restant en dette ci-dessus. Pas en ligne à cette date.
 
 ### Relevé à la QA de L2
 
