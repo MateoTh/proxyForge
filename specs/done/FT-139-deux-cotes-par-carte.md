@@ -1,18 +1,18 @@
 ---
 id: FT-139
 title: "Cartes à deux côtés, carte par carte : une exception au réglage du deck, choisie dans le panneau du choix des arts"
-status: in-progress
+status: done
 priority: medium
 assigned_to: "Matéo"
 assigned_agent: "claude"
 depends_on: [FT-064, FT-077, FT-121, FT-122, FT-124, FT-126, FT-132, FT-134]
 evolves: "FT-132 R4 (réglage « Cartes à deux côtés » du deck), FT-134 (ligne « Exemplaires » du panneau)"
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-23
 started: 2026-12-22
-completed:
+completed: 2026-12-23
 sdd_pipeline: proxyforge-sdd
-phase: P6
+phase: P7
 ---
 
 # FT-139 : Cartes à deux côtés, carte par carte
@@ -566,6 +566,7 @@ Fonctionnalité: Côtés à imprimer, carte par carte
 |---|---|---|---|
 | 2026-12-22 | Q3.2 de FT-132 : les deux faces toujours téléchargées et agrandies | Q7 (a) : la face non imprimée n'est ni téléchargée ni agrandie, pour l'exception et pour le réglage du deck | `forge_orchestrator.dart`, `print_planner.dart` |
 | 2026-12-22 (retour d'essai) | Décision 2 et Q1.4 : l'exception vaut pour tous les exemplaires, la première ligne qui la porte décide | Q8 : elle vaut pour l'exemplaire ouvert, sur sa propre ligne de decklist | `deck_copies.dart`, `printed_sides.dart`, `decklist_rewriter.dart`, `copy_art.dart`, `preview_card.dart`, cubit, éventail, textes de portée |
+| 2026-12-23 | FT-139 avant FT-138 | FT-138 fusionnée la première : la clé d'un groupe réunit impression, langue, art MPC et côtés. « Aux N » d'une image MPC laisse à chaque exemplaire ses côtés ; revenir à une impression retire l'art, pas les côtés | `preview_card.dart`, `copy_art.dart`, `art_choice_ops.dart`, `decklist_rewriter.dart`, `card_sides_mpc_test.dart` |
 | 2026-12-22 (Q8) | La liste des cartes résolues à l'ouverture sert à reconstruire l'Aperçu | Une ligne écrite depuis est résolue de nouveau : sinon, changer la langue préférée ferait disparaître une carte séparée d'une ligne sans impression | `preview_ops.dart` |
 | 2026-12-22 (P5) | Seuils à trois filtres : 1 350 et 1 060 px (Q4) | 1 370 et 1 080 px, d'après la largeur mesurée dans l'app ; même règle | `card_sides_menu.dart`, tests d'AC-9 |
 
@@ -583,10 +584,12 @@ Fonctionnalité: Côtés à imprimer, carte par carte
   (une scène de test qui ouvrait la carte par son ancienne clé), corrigés puis
   `test/l10n` relancé en entier, vert
 - [x] Design canonique figé (`refs/deux-cotes-par-carte/`)
-- [x] QA exécutée ; verdict laissé à Matéo
+- [x] Après reprise de `main` (FT-138) : 4 258 tests verts, 0 rouge ; captures inchangées
+- [x] QA exécutée ; GO de Matéo
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |---|---|---|---|
+| 2026-12-23 | **GO** — essai réel de Matéo dans l'app macOS (deux Valki, une sur « Avant » ; PDF A3 recto-verso vérifié), « GO et fusionne » | aucun ; reprise de FT-138 faite après cet essai, vérifiée par les tests et des captures ; impression papier, Windows et téléphone réel non essayés | 8f39f46 |
 | 2026-12-22 (Q8) | en attente du GO de Matéo | aucun rouge ; choix par exemplaire pas encore essayé par Matéo ; impression, Windows et téléphone non essayés | 0ae685e |
 | 2026-12-22 | retour de Matéo après essai : par exemplaire (Q8) | pas essayé dans l'app lancée (vraies images Scryfall, impression, Windows, téléphone) | b52ee31 |
 
@@ -603,4 +606,4 @@ Delver of Secrets et les arrières sont d'autres cartes de la maquette.
 
 ## Artefacts temporaires
 
-- `refs/deux-cotes-par-carte/qa/` et `pdf/` : preuves, à trier en P7.
+- `refs/deux-cotes-par-carte/qa/` et `pdf/` : preuves, gardées (citées plus haut).
