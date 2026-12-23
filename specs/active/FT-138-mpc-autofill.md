@@ -8,7 +8,7 @@ assigned_agent: "claude"
 depends_on: [FT-018, FT-077, FT-084, FT-113, FT-121, FT-122, FT-123, FT-124, FT-125, FT-126, FT-130, FT-131, FT-134]
 evolves: "FT-123 / FT-124 (catégories et filtres du panneau), FT-126 (feuille du téléphone), FT-018 (étape d'upscale)"
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-23
 started: 2026-12-22
 completed:
 sdd_pipeline: proxyforge-sdd
@@ -513,7 +513,7 @@ deuxième est annoncée comme pouvant disparaître : son 404 donne MP10.
   suffixe à l'export.
 - [x] AC-22 : un deck avec arts MPC s'exporte et se réimporte en ZIP à
   l'identique, sans image MPC jointe.
-- [ ] AC-23 : captures de l'app à côté de MP1 à MP16, sombre et clair ; essai réel
+- [x] AC-23 : captures de l'app à côté de MP1 à MP16, sombre et clair ; essai réel
   de Matéo sur un petit deck.
 
 ## Cible de convergence
@@ -898,11 +898,11 @@ images synthétiques. Aucune image de la communauté n'est versionnée.
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
+- [x] `dart format` sur `lib`, `test` et `tool`
+- [x] `flutter analyze`
+- [x] `flutter test`
 - [x] Design canonique figé
-- [ ] QA exécutée
+- [x] QA exécutée
 
 ### Relecture de la spec (P2)
 
@@ -970,6 +970,13 @@ images synthétiques. Aucune image de la communauté n'est versionnée.
 - « On n'a pas l'option d'agrandir » : loupe ajoutée (AC-26, écart E6 levé). Au
   passage, la loupe de « Cet exemplaire » ouvrait l'impression au lieu de l'art
   MPC porté : corrigé. Sur téléphone : avec L3.
+
+### Essai de Matéo du 2026-12-23 (téléphone)
+
+- « Essai concluant », sur la réponse à l'essai proposé au simulateur (iPhone 17
+  Pro, petit deck). Aucun retour à corriger.
+- Restent à dire par Matéo : le verso MPC qui reste quand le recto change (Q6), et
+  la fusion. La mémoire sur un vrai téléphone n'est pas mesurée.
 
 ## Hors scope
 
