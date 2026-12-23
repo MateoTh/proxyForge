@@ -923,6 +923,7 @@ images synthétiques. Aucune image de la communauté n'est versionnée.
 | 2026-12-22 | L3, relecture indépendante du code : NEEDS_WORK | trois, reproduits par des tests puis corrigés : arts perdus ou recopiés sans catalogue par « Aux N », « Appliquer aux N » et « Déjà appliqués » ; liste d'un filtre hors de l'écran quand le clavier monte ; loupe qui applique l'image au lecteur d'écran. Quatre mineurs corrigés aussi | 1fda035 |
 | 2026-12-22 | L3, seconde relecture, sur les corrections : NEEDS_WORK | un, reproduit puis corrigé : dos choisi d'un jeton perdu par « Aux N » sans catalogue. Deux mineurs laissés (relevé ci-dessous). Pas de troisième relecture | 4d073eb |
 | 2026-12-22 | L3 : GO. `flutter analyze` : 0 erreur, 0 avertissement ; `flutter test` : 4 126 tests verts ; 74 captures, sombre et clair, celles du téléphone comparées à MP13 à MP15. Aucun appel réel au serveur ; l'essai de Matéo sur téléphone reste à faire (AC-23) | aucun | aa9df66 |
+| 2026-12-23 | **Fusionné dans main** (a06e418) sur le mot de Matéo (« Fusionne en local »), après son essai concluant sur téléphone (simulateur) ; `flutter analyze` : 0 erreur, 0 avertissement ; suite sur `main` : 4 126 verts ; non poussé, pas en ligne ; spec gardée dans `specs/active` (Q6 et mémoire sur un vrai téléphone en suspens, clôture à Matéo) | aucun | a06e418 |
 
 ### Relevé à la QA de L2
 
