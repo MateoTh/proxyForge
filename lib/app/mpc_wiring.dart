@@ -10,7 +10,6 @@ import '../features/forge/domain/mpc/mpc_art.dart';
 import '../features/forge/domain/ports/cache_inspector.dart';
 import '../features/forge/presentation/widgets/card_tile.dart'
     show thumbnailHosts;
-import 'app_info.dart';
 import 'kept_thumbnail.dart';
 
 /// Ce que les racines desktop et mobile montent pour MPC Autofill (FT-138).
@@ -38,16 +37,8 @@ MpcWiring? wireMpc({
 }) {
   if (storeBuild) return null;
   final directory = Directory(p.join(cacheRoot, 'mpc'));
-  final catalog = HttpMpcCatalog(
-    client: client,
-    directory: directory,
-    userAgent: mpcUserAgent,
-  );
-  final store = MpcImageStore(
-    directory: directory,
-    client: client,
-    userAgent: mpcUserAgent,
-  );
+  final catalog = HttpMpcCatalog(client: client, directory: directory);
+  final store = MpcImageStore(directory: directory, client: client);
   thumbnailHosts[MpcArt.host] = keptThumbnail(store.thumbnail);
   return MpcWiring(
     support: MpcSupport(catalog: catalog, images: store),
@@ -55,8 +46,3 @@ MpcWiring? wireMpc({
     inspectors: [catalog, store],
   );
 }
-
-/// L'app et sa version, sans nom ni adresse de personne. Version encore
-/// inconnue : le nom seul.
-String mpcUserAgent() =>
-    RegExp(r'^\d').hasMatch(appVersion) ? '$appName/$appVersion' : appName;

@@ -64,7 +64,6 @@ void main() {
             open--;
           }
         }),
-        userAgent: () => 'proxyforge/0.1.9',
         clock: ticker.clock,
         delay: ticker.delay,
       );
@@ -100,6 +99,21 @@ void main() {
       expect(requests, hasLength(1));
     },
   );
+
+  test('AC-9: neither an image nor a thumbnail names the app', () async {
+    final headers = <Map<String, String>>[];
+    final s = store((r) async {
+      headers.add(r.headers);
+      return http.Response.bytes(_withBleed, 200);
+    });
+    await s.fetch(_a);
+    await s.thumbnail(_a.thumbnailUrl);
+    expect(headers, hasLength(2));
+    for (final h in headers) {
+      expect(h.containsKey('User-Agent'), isFalse);
+      expect(h.toString().toLowerCase(), isNot(contains('proxyf')));
+    }
+  });
 
   test('AC-9: full images go one by one, a second after each', () async {
     final s = store();
@@ -138,7 +152,6 @@ void main() {
     final s = MpcImageStore(
       directory: Directory(p.join(dir.path, 'mpc')),
       client: _AbortableClient(log),
-      userAgent: () => 'proxyforge/0.1.9',
       clock: ticker.clock,
       delay: ticker.delay,
     );

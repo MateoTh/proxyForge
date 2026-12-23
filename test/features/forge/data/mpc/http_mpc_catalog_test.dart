@@ -41,7 +41,6 @@ void main() {
   HttpMpcCatalog catalog() => HttpMpcCatalog(
     client: server.client,
     directory: Directory(p.join(dir.path, 'mpc')),
-    userAgent: () => 'proxyforge/0.1.9',
     clock: ticker.clock,
     delay: ticker.delay,
   );
@@ -193,10 +192,12 @@ void main() {
   });
 
   group('AC-9: restraint', () {
-    test('the User-Agent names the app, and nobody', () async {
+    test('no request names the app', () async {
       await catalog().search(_bolt);
+      expect(server.requests, hasLength(3));
       for (final r in server.requests) {
-        expect(r.headers['User-Agent'], 'proxyforge/0.1.9');
+        expect(r.headers.containsKey('User-Agent'), isFalse);
+        expect(r.headers.toString().toLowerCase(), isNot(contains('proxyf')));
       }
     });
 

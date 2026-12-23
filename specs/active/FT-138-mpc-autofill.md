@@ -462,8 +462,8 @@ deuxième est annoncée comme pouvant disparaître : son 404 donne MP10.
 - [x] AC-3 : la meilleure définition d'abord, puis l'ordre du catalogue ; définition minimale,
   créateur, « sans art modifié » et tri se combinent sans requête.
 - [x] AC-9 : la retenue des deux tableaux est respectée. `mpcfill.com` : une
-  requête à la fois, une seconde après la réponse, User-Agent
-  `proxyforge/<version>`, sources gardées, séance mémorisée, plus rien après un
+  requête à la fois, une seconde après la réponse, aucun en-tête au nom de
+  l'app, sources gardées, séance mémorisée, plus rien après un
   403 ou un 429. Google : quatre vignettes à la fois au plus, plus aucune après un
   403 ou un 429, une image pleine à la fois.
 - [x] AC-10 : `[mpc: …]` et `[mpc-verso: …]` se lisent, se réécrivent et
@@ -886,7 +886,7 @@ images synthétiques. Aucune image de la communauté n'est versionnée.
 
 | Date | Décision abandonnée | Nouvelle décision | Impacts resynchronisés |
 |------|---------------------|-------------------|------------------------|
-| | | | |
+| 2026-12-23 | User-Agent `proxyforge/<version>` sur les demandes à `mpcfill.com` et à Google | aucun User-Agent propre à l'app, celui de Dart part par défaut (demande de Matéo) ; le reste de la retenue ne change pas | AC-9, `http_mpc_catalog.dart`, `mpc_image_store.dart`, `mpc_wiring.dart` et leurs tests |
 
 ## Registre des dettes
 
@@ -930,7 +930,8 @@ images synthétiques. Aucune image de la communauté n'est versionnée.
 - Changer de filtre, de tri ou de face ramène au début de la section (non prévu
   par la maquette) : la bande restait sinon au milieu de l'ancienne liste.
 - Choisir un autre recto garde le verso MPC déjà posé, même s'il vient du recto
-  précédent (lettre de Q6) ; à revoir avec Matéo après son essai.
+  précédent (lettre de Q6). Confirmé par Matéo le 2026-12-23 : « Le laisser en
+  place ».
 
 ### Relevé à la QA de L3
 
@@ -974,8 +975,8 @@ images synthétiques. Aucune image de la communauté n'est versionnée.
 
 - « Essai concluant », sur la réponse à l'essai proposé au simulateur (iPhone 17
   Pro, petit deck). Aucun retour à corriger.
-- Restent à dire par Matéo : le verso MPC qui reste quand le recto change (Q6), et
-  la fusion. La mémoire sur un vrai téléphone n'est pas mesurée.
+- Le verso MPC qui reste quand le recto change (Q6) : gardé tel quel, tranché par
+  Matéo le 2026-12-23. La mémoire sur un vrai téléphone n'est pas mesurée.
 
 ## Hors scope
 

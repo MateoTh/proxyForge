@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/testing.dart';
-import 'package:proxyforge/app/app_info.dart';
 import 'package:proxyforge/app/mpc_wiring.dart';
 import 'package:proxyforge/features/forge/data/magic/http_scryfall_gateway.dart';
 import 'package:proxyforge/features/forge/data/magic/magic_game.dart';
@@ -65,14 +64,5 @@ void main() {
       contains('storeBuild: proxyforgeStoreBuild'),
     );
     expect(source('web_composition_root'), isNot(contains('mpc')));
-  });
-
-  test('AC-9: the User-Agent is the app and its version', () {
-    final before = appVersion;
-    addTearDown(() => appVersion = before);
-    appVersion = '0.1.9';
-    expect(mpcUserAgent(), 'proxyforge/0.1.9');
-    appVersion = '—';
-    expect(mpcUserAgent(), 'proxyforge');
   });
 }

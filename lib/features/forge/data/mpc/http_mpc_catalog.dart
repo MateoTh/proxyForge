@@ -27,7 +27,6 @@ class HttpMpcCatalog implements MpcCatalog, CacheInspector {
   HttpMpcCatalog({
     required this.client,
     required this.directory,
-    required this.userAgent,
     this.clock = DateTime.now,
     Delay delay = realDelay,
   }) : _lane = SerialLane(gap: gap, clock: clock, delay: delay);
@@ -47,7 +46,6 @@ class HttpMpcCatalog implements MpcCatalog, CacheInspector {
 
   /// Où garder la liste des sources.
   final Directory directory;
-  final String Function() userAgent;
   final Clock clock;
   final SerialLane _lane;
 
@@ -195,7 +193,6 @@ class HttpMpcCatalog implements MpcCatalog, CacheInspector {
       try {
         final url = Uri.https(host, path);
         final headers = {
-          'User-Agent': userAgent(),
           'Accept': 'application/json',
           if (body != null) 'Content-Type': 'application/json',
         };

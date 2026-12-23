@@ -31,7 +31,6 @@ class MpcImageStore implements MpcImages, CacheInspector {
   MpcImageStore({
     required this.directory,
     required this.client,
-    required this.userAgent,
     Clock clock = DateTime.now,
     Delay delay = realDelay,
   }) : _lane = SerialLane(gap: gap, clock: clock, delay: delay);
@@ -48,7 +47,6 @@ class MpcImageStore implements MpcImages, CacheInspector {
 
   final Directory directory;
   final http.Client client;
-  final String Function() userAgent;
   final SerialLane _lane;
 
   // --- Images pleines -----------------------------------------------------
@@ -173,7 +171,7 @@ class MpcImageStore implements MpcImages, CacheInspector {
       'GET',
       url,
       abortTrigger: abort.future,
-    )..headers.addAll({'User-Agent': userAgent(), 'Accept': 'image/*'});
+    )..headers['Accept'] = 'image/*';
     final int status;
     final Uint8List bytes;
     try {
