@@ -43,7 +43,7 @@ class AppStringsEn
   String _name(GameId game) => gameCopy(game).name;
 
   @override
-  String get gameTitleLead => 'Your proxies';
+  String get gameTitleLead => 'Proxies for';
   @override
   String get gameTitleAccent => 'ready to print.';
   @override
