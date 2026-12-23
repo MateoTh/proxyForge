@@ -29,9 +29,8 @@ class MpcWiring {
   final List<CacheInspector> inspectors;
 }
 
-/// `null` dans une build destinée à un store ([storeBuild]) : ni accord des
-/// admins de MPC Autofill, ni licence sur les images (Q12). Le site n'appelle
-/// jamais cette fonction.
+/// `null` dans une build destinée à un store ([storeBuild]) : pas de
+/// licence sur les images (Q12). Le site n'appelle jamais cette fonction.
 MpcWiring? wireMpc({
   required http.Client client,
   required String cacheRoot,

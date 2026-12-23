@@ -15,7 +15,7 @@ import 'serial_lane.dart';
 
 /// Le catalogue de `mpcfill.com` (FT-138), par ses routes `/2/`.
 ///
-/// Le serveur est celui d'un bénévole, hébergé chez lui :
+/// Le serveur est communautaire, il est sollicité avec retenue :
 ///
 /// - une requête à la fois, une seconde au moins après chaque réponse ;
 /// - une recherche puis un détail par tranche de 1 000 images ; la carte

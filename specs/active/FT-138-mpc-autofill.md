@@ -36,16 +36,14 @@ imprimer, déposées par la communauté sur Google Drive : haute définition,
 souvent des arts alternatifs. Matéo veut en choisir une pour un exemplaire,
 comme il choisit une impression Scryfall.
 
-Le serveur est celui d'un bénévole, hébergé chez lui. Aucune condition d'usage
-n'est publiée pour les applications tierces, et l'accord des admins n'est pas
-encore demandé : Matéo connaît le risque et a décidé de construire d'abord.
+Aucune condition d'usage n'est publiée pour les applications tierces.
 Leur code est sous GPL-3.0 : rien n'en est recopié.
 
 Pas d'écart avec `proxyforge.py` : le script ne connaît que Scryfall.
 
 ## Décisions de Matéo (2026-12-22, à ne pas rouvrir)
 
-1. La fonction se construit maintenant ; la demande d'accord part après.
+1. La fonction se construit maintenant.
 2. Une section « MPC Autofill » dans le panneau, après « Impressions », repliée
    par défaut, qui ne cherche qu'à son ouverture.
 3. Ses filtres propres : définition minimale, créateur, « sans art modifié », tri.
@@ -251,7 +249,7 @@ l'utilisateur, et il n'envoie qu'une demande.
 ### Q12 — Une version pour l'App Store ou Google Play
 
 Riftbound en est déjà exclu (`PROXYFORGE_STORE`). **R** : même exclusion ici, tant
-qu'il n'y a pas d'accord des admins ni de licence sur les images. Une decklist qui
+qu'il n'y a pas de licence sur les images. Une decklist qui
 porte un art MPC s'y comporte comme sur le site : impression Scryfall et copy H2.
 
 ### Copy hors maquette, validée
@@ -871,7 +869,7 @@ images synthétiques. Aucune image de la communauté n'est versionnée.
 
 ## Risques
 
-- **Accord non demandé** : les admins peuvent refuser. La section se retire en ne
+- **Accès au catalogue non garanti** : la section se retire en ne
   branchant plus le catalogue ; les decks gardent leur impression.
 - **Route provisoire** : si `/2/editorSearch/` disparaît, la section affiche MP10.
 - **Mémoire sur téléphone** : lire et couper une image synthétique de 14 Mpx
@@ -985,7 +983,6 @@ images synthétiques. Aucune image de la communauté n'est versionnée.
 - Le vrai fond perdu des images (Q5, alternative).
 - Une recherche pour tout le deck, ou un choix automatique des arts.
 - La recherche par extension et numéro (route `/3/` absente du serveur public).
-- Le message aux admins : rédigé et envoyé par Matéo.
 
 ## Artefacts temporaires
 

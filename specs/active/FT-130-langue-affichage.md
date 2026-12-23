@@ -33,7 +33,7 @@ phase: P5
 
 ## Contexte
 
-Matéo veut présenter le site sur un Discord anglophone (demande du
+Matéo veut présenter le site à un public anglophone (demande du
 2026-12-14). L'app n'existe qu'en français : les textes sont écrits en dur
 dans le code. Constat sur `main` d5085b1 (2026-12-20) :
 

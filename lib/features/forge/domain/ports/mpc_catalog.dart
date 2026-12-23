@@ -34,7 +34,7 @@ class MpcSearchAbandoned implements Exception {
 }
 
 /// Port : le catalogue communautaire MPC Autofill (FT-138). Le serveur est
-/// celui d'un bénévole : une recherche part d'un geste de l'utilisateur, et
+/// communautaire : une recherche part d'un geste de l'utilisateur, et
 /// jamais deux fois pour la même carte dans la séance.
 abstract interface class MpcCatalog {
   /// Les images de chaque nom de [query], dans l'ordre du catalogue ; liste
