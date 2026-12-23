@@ -12,7 +12,7 @@ import '../../widgets/game_scope.dart';
 
 /// « Avertissements (n) » replié (maquette Terminé, ligne 48) ; au toucher,
 /// les sections se déplient dans la même carte : lignes non reconnues,
-/// introuvables, dernière feuille incomplète. L'upscale ignoré n'y est pas
+/// introuvables, arts MPC indisponibles ici, dernière feuille incomplète. L'upscale ignoré n'y est pas
 /// (`mobileWarnings`).
 class MobileWarningsCard extends StatefulWidget {
   const MobileWarningsCard({super.key, required this.warnings});
@@ -123,6 +123,15 @@ class _MobileWarningsCardState extends State<MobileWarningsCard> {
                               ],
                             ),
                         ],
+                      ),
+                    ),
+                  if (w.mpcUnavailable > 0)
+                    _Section(
+                      title: AppStrings.of(context).mpcTitle,
+                      child: Text(
+                        AppStrings.of(context)
+                            .mpcUnavailableHere(w.mpcUnavailable),
+                        style: ForgeText.ui(13, color: c.fg3, height: 1.5),
                       ),
                     ),
                   if (w.sheetFill case final fill?)

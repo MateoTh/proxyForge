@@ -26,6 +26,7 @@ import 'band_tile_size.dart';
 import 'design_tiles.dart';
 import 'forge_buttons.dart';
 import 'horizontal_strip.dart';
+import 'mpc_section.dart';
 import 'language_selector.dart';
 import 'printing_tile.dart';
 import 'skeleton.dart';
@@ -49,6 +50,7 @@ class PrintingsPanel extends StatelessWidget {
     this.onLanguage,
     this.onRetryLanguages,
     this.onZoomPrinting,
+    this.onZoomCard,
     this.onStepCopy,
     this.onStepCardCopies,
     this.onRemoveCard,
@@ -62,7 +64,11 @@ class PrintingsPanel extends StatelessWidget {
     this.onSetFilter,
     this.onArtistFilter,
     this.onClearFilters,
+    this.mpc,
   });
+
+  /// FT-138 : gestes de la section « MPC Autofill ».
+  final MpcActions? mpc;
 
   /// FT-124 : filtres de « Impressions » ; `null` : pas de ligne.
   final ValueChanged<bool>? onFullArtFilter;
@@ -132,6 +138,10 @@ class PrintingsPanel extends StatelessWidget {
   /// FT-084 : loupe d'une impression (n'applique pas).
   final ValueChanged<CardKey>? onZoomPrinting;
 
+  /// FT-138 : loupe de « Cet exemplaire » quand il porte une image MPC, qui
+  /// n'est pas une impression.
+  final ValueChanged<CardKey>? onZoomCard;
+
   /// FT-080 : sélecteur « Langue » ; `null` (« Langue préférée ») retire le
   /// suffixe. `null` : pas de sélecteur.
   final ValueChanged<CardLanguage?>? onLanguage;
@@ -170,6 +180,9 @@ class PrintingsPanel extends StatelessWidget {
   static const double compactHeight = 354;
   static const double noteHeight = 42;
 
+  /// FT-138 : la ligne de filtres de la section MPC Autofill dépliée.
+  static const double mpcHeight = 40;
+
   /// FT-123 : la bande en catégories, 4 sous l'en-tête (maquette B).
   static const EdgeInsets _categoriesPadding = EdgeInsets.fromLTRB(
     28,
@@ -188,7 +201,9 @@ class PrintingsPanel extends StatelessWidget {
   static double heightOf(PreviewState preview, Size screen) {
     // FT-125 : un jeton comme une carte.
     final base = compactFor(screen) ? compactHeight : height;
-    return base + (noteOf(preview) == null ? 0 : noteHeight);
+    return base +
+        (noteOf(preview) == null ? 0 : noteHeight) +
+        ((preview.mpc?.open ?? false) ? mpcHeight : 0);
   }
 
   /// FT-080 / FT-098 (L2) : l'impression de la carte ouverte n'existe qu'en
@@ -202,6 +217,7 @@ class PrintingsPanel extends StatelessWidget {
     final language = preview.openLanguage;
     if (card == null ||
         card.design != null ||
+        card.isFullyMpc ||
         language == null ||
         language == CardLanguage.en ||
         preview.printings != PrintingsLoad.ready ||
@@ -359,7 +375,8 @@ class PrintingsPanel extends StatelessWidget {
                     },
                   ),
                 ),
-                if (card?.design != null && onRevert != null)
+                if ((card?.design != null || (card?.hasMpc ?? false)) &&
+                    onRevert != null)
                   Row(
                     spacing: 8,
                     children: [
@@ -390,6 +407,7 @@ class PrintingsPanel extends StatelessWidget {
                 // pas dans l'en-tête d'un exemplaire. FT-124 : une fois les
                 // impressions chargées, le nombre est dans la ligne de filtres.
                 if (card?.design == null &&
+                    !(card?.hasMpc ?? false) &&
                     !_copyMode &&
                     !(_categoryMode &&
                         preview.printings == PrintingsLoad.ready))
@@ -470,7 +488,11 @@ class PrintingsPanel extends StatelessWidget {
   Widget _body(BuildContext context, List<ArtworkVariant>? variants) =>
       _categoryMode
       ? CategoryFolds(
-          collapsed: collapsed,
+          collapsed: {
+            ...collapsed,
+            // FT-138 : son repli ne se retient pas d'une carte à l'autre.
+            if (!(preview.mpc?.open ?? false)) ArtCategory.mpc,
+          },
           builder: (context, fold) => _categories(context, variants, fold),
         )
       : const SizedBox.shrink();
@@ -525,7 +547,7 @@ class PrintingsPanel extends StatelessWidget {
     final card = preview.openCard!;
     final copies = _copies;
     final allSame = preview.allCopiesSame(card.groupId);
-    ArtworkVariant? variantOf(PreviewCard g) => g.design != null
+    ArtworkVariant? variantOf(PreviewCard g) => g.design != null || g.hasMpc
         ? null
         : variants?.where((v) => v.key == g.printKey).firstOrNull;
     final slivers = <Widget>[];
@@ -598,15 +620,23 @@ class PrintingsPanel extends StatelessWidget {
       );
     }
 
-    Widget collapsedStrip(ArtCategory cat, String text, String count) =>
-        CollapsedCategory(
-          key: ForgeKeys.category(cat),
-          title: text,
-          count: count,
-          toggleKey: ForgeKeys.categoryToggle(cat),
-          onToggle: () => onToggleCategory!(cat),
-          showChevron: !foldOf(cat).moving,
-        );
+    void toggle(ArtCategory cat) =>
+        cat == ArtCategory.mpc ? mpc!.onToggle() : onToggleCategory!(cat);
+
+    Widget collapsedStrip(
+      ArtCategory cat,
+      String text,
+      String count,
+      String? subtitle,
+    ) => CollapsedCategory(
+      key: ForgeKeys.category(cat),
+      title: text,
+      subtitle: subtitle,
+      count: count,
+      toggleKey: ForgeKeys.categoryToggle(cat),
+      onToggle: () => toggle(cat),
+      showChevron: !foldOf(cat).moving,
+    );
 
     /// Une catégorie repliable posée en boîte : dépliée, repliée, ou entre
     /// les deux (FT-128, MA3).
@@ -614,8 +644,9 @@ class PrintingsPanel extends StatelessWidget {
       ArtCategory cat,
       String text,
       String count,
-      Widget Function(CategoryFold fold) open,
-    ) {
+      Widget Function(CategoryFold fold) open, {
+      String? subtitle,
+    }) {
       final fold = foldOf(cat);
       add(
         CategoryFoldBox(
@@ -624,7 +655,10 @@ class PrintingsPanel extends StatelessWidget {
           stripFadeKey: ForgeKeys.categoryStrip(cat),
           chevronKey: ForgeKeys.categoryChevron(cat),
           open: () => open(fold),
-          strip: () => collapsedStrip(cat, text, count),
+          stripWidth: subtitle == null
+              ? CollapsedCategory.width
+              : CollapsedCategory.wideWidth,
+          strip: () => collapsedStrip(cat, text, count, subtitle),
         ),
         folded: fold.size,
       );
@@ -650,9 +684,13 @@ class PrintingsPanel extends StatelessWidget {
               variant: own,
               thumbnailImage: thumbnailImage,
               selected: true,
-              onZoom: own == null || onZoomPrinting == null
-                  ? null
-                  : () => onZoomPrinting!(own.key),
+              onZoom: switch ((onZoomCard, onZoomPrinting)) {
+                (final zoom?, _) when card.hasMpc => () => zoom(card.key),
+                (_, final zoom?) when own != null && !card.hasMpc => () => zoom(
+                  own.key,
+                ),
+                _ => null,
+              },
             ),
           if (_designable)
             BandImportTile(
@@ -724,7 +762,7 @@ class PrintingsPanel extends StatelessWidget {
           tilesKey: ForgeKeys.categoryTiles(cat),
           [
             for (final (i, a) in applied.indexed)
-              if (preview.groupForArt(card.groupId, a.art) case final g?)
+              if (preview.groupShowing(card.groupId, a.art) case final g?)
                 CopyArtTile(
                   key: ForgeKeys.appliedArt(i),
                   group: g,
@@ -738,15 +776,55 @@ class PrintingsPanel extends StatelessWidget {
       );
     }
 
+    /// FT-138 : la bande, « MPC Autofill » en dernier ; absente sans
+    /// catalogue (autre jeu, web, version de store).
+    Widget strip() {
+      final actions = mpc;
+      if (preview.mpc != null && actions != null) {
+        final fold = foldOf(ArtCategory.mpc);
+        final strings = AppStrings.of(context);
+        if (fold.showsList) {
+          slivers
+            ..add(const SliverToBoxAdapter(child: SizedBox(width: 16)))
+            ..add(
+              MpcSectionSliver(
+                key: ForgeKeys.category(ArtCategory.mpc),
+                preview: preview,
+                thumbnailImage: thumbnailImage,
+                actions: actions,
+                fold: fold,
+                inset: _categoriesPadding.left,
+                applyAllLabel: _copyMode ? strings.applyAllShort(copies) : null,
+              ),
+            );
+        } else {
+          addFold(
+            ArtCategory.mpc,
+            strings.mpcTitle,
+            '',
+            subtitle: strings.mpcSubtitle,
+            (fold) => MpcHeader(
+              preview: preview,
+              actions: actions,
+              fold: fold,
+              inBox: true,
+            ),
+          );
+        }
+      }
+      return HorizontalStrip.slivers(
+        key: ForgeKeys.mpcStrip,
+        padding: _categoriesPadding,
+        slivers: slivers,
+      );
+    }
+
     // Impressions (FT-124 : filtrées ; absente si le catalogue est vide).
     const cat = ArtCategory.printings;
     final ready = preview.printings == PrintingsLoad.ready;
     final filters = preview.filters;
     if (ready && (variants ?? const []).isEmpty && filters.isEmpty) {
-      return HorizontalStrip.slivers(
-        padding: _categoriesPadding,
-        slivers: slivers,
-      );
+      return strip();
     }
     final all = ready
         ? filters.apply(variants ?? const <ArtworkVariant>[])
@@ -777,10 +855,7 @@ class PrintingsPanel extends StatelessWidget {
           const [],
         ),
       );
-      return HorizontalStrip.slivers(
-        padding: _categoriesPadding,
-        slivers: slivers,
-      );
+      return strip();
     }
     final head = title(
       cat,
@@ -872,10 +947,8 @@ class PrintingsPanel extends StatelessWidget {
         ],
       ),
     );
-    return HorizontalStrip.slivers(
-      padding: _categoriesPadding,
-      slivers: slivers,
-    );
+    lastFolded = 0;
+    return strip();
   }
 }
 

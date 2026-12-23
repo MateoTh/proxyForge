@@ -2,6 +2,8 @@ import '../models/card_language.dart';
 import '../models/deck_entry.dart';
 import '../ports/card_localizer.dart';
 import '../ports/card_resolver.dart';
+import '../ports/mpc_catalog.dart';
+import '../ports/mpc_images.dart';
 import '../ports/printings_gateway.dart';
 import '../ports/scan_source.dart';
 import '../ports/token_resolver.dart';
@@ -17,6 +19,15 @@ class TokenSupport {
 
   final TokenDetector detector;
   final TokenResolver resolver;
+}
+
+/// Le catalogue communautaire MPC Autofill (FT-138) : chercher un art, et
+/// l'imprimer.
+class MpcSupport {
+  const MpcSupport({required this.catalog, required this.images});
+
+  final MpcCatalog catalog;
+  final MpcImages images;
 }
 
 /// Un jeu de cartes (EN-006) : tout ce que le pipeline, l'Aperçu et la
@@ -40,6 +51,7 @@ class Game {
     this.tokens,
     this.localizer,
     this.scans,
+    this.mpc,
     this.languages = const [CardLanguage.en],
     this.cacheNamespace,
   });
@@ -68,6 +80,10 @@ class Game {
   /// Images d'une autre source que la principale (FT-082, Gatherer pour
   /// Magic) ; `null` : aucune.
   final ScanSource? scans;
+
+  /// Les arts de MPC Autofill (FT-138, Magic sur desktop et mobile) ;
+  /// `null` : pas de section, et les suffixes `[mpc: …]` sont ignorés.
+  final MpcSupport? mpc;
 
   /// Langues proposées ; l'anglais seul sans localisateur.
   final List<CardLanguage> languages;

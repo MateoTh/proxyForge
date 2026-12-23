@@ -26,6 +26,7 @@ Game testGame({
   PrintingsGateway? printings,
   CardLocalizer? localizer,
   ScanSource? scans,
+  MpcSupport? mpc,
   TokenDetector detector = const TokenDetector(),
 }) => Game(
   id: GameId.magic,
@@ -43,6 +44,7 @@ Game testGame({
   // Comme Magic : les images Gatherer du localisateur servent aussi à
   // l'Aperçu.
   scans: scans ?? (localizer is LanguageLocalizer ? localizer.scans : null),
+  mpc: mpc,
   languages: CardLanguage.values,
 );
 

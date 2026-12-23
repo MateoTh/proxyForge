@@ -35,7 +35,10 @@ import '../widgets/card_format_scope.dart';
 /// - une ligne sans extension, ou dont l'extension ne donne pas d'image,
 ///   prend la première impression de la carte, comme l'Aperçu
 ///   ([firstPrintings], un appel par lot de noms nouveaux) ; en attendant, la
-///   place porte le nom de la carte.
+///   place porte le nom de la carte ;
+/// - FT-138 : une ligne `[mpc: …]` montre son image, celle qui s'imprimera,
+///   là où le jeu a le catalogue. Le magasin de vignettes en tient le rythme ;
+///   en panne, la place garde le nom, jamais un autre art.
 class WebSheet extends StatefulWidget {
   const WebSheet({
     super.key,
@@ -85,6 +88,7 @@ class _WebSheetState extends State<WebSheet> {
   GameId? _game;
   DeckParser _parser = const DecklistParser();
   String _example = webExampleDecklist;
+  bool _mpc = false;
 
   late String _shown = widget.text;
   List<DeckEntry> _entries = const [];
@@ -113,9 +117,12 @@ class _WebSheetState extends State<WebSheet> {
     final format = CardFormatScope.of(context);
     final resized = format != _format;
     _format = format;
+    final mpc = scope?.mpc ?? false;
+    final changed = mpc != _mpc;
+    _mpc = mpc;
     if (game == _game) {
       // FT-118 : même jeu, autre carte : la planche se recompte.
-      if (resized) _apply();
+      if (resized || changed) _apply();
       return;
     }
     _game = game;
@@ -193,6 +200,10 @@ class _WebSheetState extends State<WebSheet> {
   ].take(_perPage).toList();
 
   _Cell _cellFor(DeckEntry e) {
+    // Un design sur la même ligne prime sur l'image MPC.
+    if (e.mpc case final art? when _mpc && e.design == null) {
+      return (name: e.name, image: art.thumbnailUrl, paced: false);
+    }
     // Les URL par extension et numéro sont celles de Scryfall (Magic) ;
     // ailleurs, la première impression du nom.
     final url = _game == GameId.magic ? webEntryImageUrl(e) : null;

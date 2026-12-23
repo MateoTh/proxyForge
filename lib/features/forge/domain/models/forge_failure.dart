@@ -48,6 +48,22 @@ class NoCardRecognized extends ForgeFailure {
   List<Object?> get props => [lineCount];
 }
 
+/// L'image d'un art MPC Autofill n'est pas venue de Google (FT-138) : refus,
+/// quota, fichier disparu ou panne. Les images déjà reçues sont gardées.
+class MpcImageFailed extends ForgeFailure {
+  const MpcImageFailed({required this.card, required this.creator});
+
+  /// Nom de la face concernée.
+  final String card;
+  final String creator;
+
+  @override
+  bool get retryable => true;
+
+  @override
+  List<Object?> get props => [card, creator];
+}
+
 /// Un fichier de sortie n'a pas pu être écrit (disque plein, dossier verrouillé…).
 class OutputWriteFailed extends ForgeFailure {
   const OutputWriteFailed({required this.path, required this.reason});

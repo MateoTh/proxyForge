@@ -15,6 +15,8 @@ import 'models/resolved_card.dart';
 import 'models/source_error.dart';
 import 'models/upscale_job.dart';
 import 'models/engine_status.dart';
+import 'mpc/mpc_art.dart';
+import 'mpc/mpc_binding.dart';
 import 'pipeline/forge_event.dart';
 import 'pipeline/forge_request.dart';
 import 'ports/design_store.dart';
@@ -102,6 +104,10 @@ class _Run {
       game.cacheKey(_cacheKeys[(key, side)] ?? key);
   Workspace? _workspace;
 
+  /// FT-138 : les faces MPC et leur art ; jamais agrandies.
+  Map<(CardKey, FaceSide), MpcArt> _mpc = const {};
+  bool _fetchingMpc = false;
+
   Stream<ForgeEvent> get stream => _controller.stream;
 
   void _emit(ForgeEvent e) {
@@ -110,6 +116,7 @@ class _Run {
 
   Future<void> _cancel() async {
     _cancelled = true;
+    if (_fetchingMpc) game.mpc?.images.abort();
     await _process?.kill();
   }
 
@@ -283,6 +290,28 @@ class _Run {
       missingDesigns = binding.missing;
       rebound = true;
     }
+    // FT-138 : les lignes `[mpc: …]`, après la langue et Mes designs.
+    var bases = const <CardKey, CardKey>{};
+    if (game.mpc != null &&
+        entries.any(
+          (e) => e.mpc != null || e.mpcBack != null || e.back?.mpc != null,
+        )) {
+      final binding = bindMpc(entries, resolved);
+      entries
+        ..clear()
+        ..addAll(binding.entries);
+      resolved
+        ..clear()
+        ..addAll(binding.resolved);
+      _mpc = binding.arts;
+      bases = binding.bases;
+      languageFallbacks = visibleFallbacks(
+        languageFallbacks,
+        binding,
+        preferred: preferred,
+      );
+      rebound = true;
+    }
     // Une impression que plus aucune ligne ne vise n'est pas téléchargée.
     if (rebound) {
       final used = {
@@ -297,6 +326,9 @@ class _Run {
         missingDesigns: missingDesigns,
         languageFallbacks: languageFallbacks,
         found: resolved.length,
+        mpcUnavailable: game.mpc == null
+            ? unavailableMpc(entries, resolved).length
+            : 0,
       ),
     );
 
@@ -334,19 +366,40 @@ class _Run {
         );
         continue;
       }
+      final art = _mpc[(key, face.side)];
+      // FT-138 : la face restée chez Scryfall d'une carte MPC garde les
+      // caches de son impression.
+      final base = bases[key] ?? key;
       final source = face.source;
-      if (source != null) {
-        _cacheKeys[(key, face.side)] = CardKey('${key.value}@$source');
+      if (source != null || base != key) {
+        _cacheKeys[(key, face.side)] = source == null
+            ? base
+            : CardKey('${base.value}@$source');
       }
       final String path;
       try {
-        final image = await o.cache.fetch(_cacheKey(key, face.side), face);
+        _fetchingMpc = art != null;
+        final image = art != null
+            ? await game.mpc!.images.fetch(art)
+            : await o.cache.fetch(_cacheKey(key, face.side), face);
         if (image.fromCache) hits++;
         path = image.path;
         raw[(key, face.side)] = path;
       } on SourceError catch (e) {
-        _emit(Failed(failure: _mapError(e)));
+        final card = resolved[key]!;
+        _emit(
+          Failed(
+            failure: art == null
+                ? _mapError(e)
+                : MpcImageFailed(
+                    card: card.details.titleOf(face.side, fallback: card.name),
+                    creator: art.creator,
+                  ),
+          ),
+        );
         return;
+      } finally {
+        _fetchingMpc = false;
       }
       if (_cancelled) return;
       done++;
@@ -377,7 +430,14 @@ class _Run {
     List<DeckEntry> entries,
     Map<CardKey, ResolvedCard> resolved,
   ) async {
-    final text = printedDecklist(entries, resolved, parser: game.parser);
+    // FT-138 : sans catalogue, l'impression s'imprime mais la decklist garde
+    // ses arts MPC, chacun sur sa ligne.
+    final written = game.mpc == null ? bindMpc(entries, resolved) : null;
+    final text = printedDecklist(
+      written?.entries ?? entries,
+      written?.resolved ?? resolved,
+      parser: game.parser,
+    );
     if (text.isEmpty) return true;
     final path = _join(
       request.settings.outputDir,
@@ -496,7 +556,12 @@ class _Run {
       _emit(UpscaleSkipped(reason: reason));
       return raw;
     }
-    if (raw.isEmpty) {
+    // FT-138 : une image MPC est déjà en haute définition.
+    final kept = {
+      for (final MapEntry(key: face, value: path) in raw.entries)
+        if (_mpc.containsKey(face)) face: path,
+    };
+    if (kept.length == raw.length) {
       // Rien à traiter : trivialement terminé, sans lancer le binaire.
       _emit(const UpscaleCompleted());
       return raw;
@@ -505,6 +570,7 @@ class _Run {
     final cached = <(CardKey, FaceSide), String>{};
     final missing = <(CardKey, FaceSide), String>{};
     for (final MapEntry(key: (key, side), value: path) in raw.entries) {
+      if (kept.containsKey((key, side))) continue;
       final hit = await o.upscaleCache.lookup(
         _cacheKey(key, side),
         side,
@@ -521,7 +587,9 @@ class _Run {
     }
     // FT-096 : l'index d'une image est son rang de téléchargement.
     final order = raw.keys.toList();
-    final ready = {for (final face in cached.keys) order.indexOf(face)};
+    final ready = {
+      for (final face in cached.keys.followedBy(kept.keys)) order.indexOf(face),
+    };
     _emit(
       UpscaleStarted(
         model: model,
@@ -532,7 +600,7 @@ class _Run {
     );
     if (missing.isEmpty) {
       _emit(const UpscaleCompleted());
-      return cached;
+      return {...kept, ...cached};
     }
 
     final ws = _workspace = await o.workspaces.create();
@@ -620,7 +688,7 @@ class _Run {
       if (_cancelled) return null;
     }
     _emit(const UpscaleCompleted());
-    return {...cached, ...upscaled};
+    return {...kept, ...cached, ...upscaled};
   }
 
   /// FT-063 : sous 100 %, l'illustration de chaque face au cadre reconnu

@@ -19,6 +19,7 @@ export 'state/preview_card.dart';
 export 'state/crop_session.dart';
 export 'state/preview_token.dart';
 export 'state/copy_art.dart';
+export 'state/mpc_section.dart';
 export 'state/zoom_session.dart';
 export 'state/preview_state.dart';
 export 'state/preview_undo.dart';

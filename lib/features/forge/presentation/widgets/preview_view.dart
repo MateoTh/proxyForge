@@ -169,8 +169,8 @@ class _PreviewViewState extends State<PreviewView> {
               ),
               Expanded(child: widget.body),
               // FT-028 : la place de la barre est réservée.
-              if (!preview.warnings.isEmpty)
-                WarningsBar(warnings: preview.warnings)
+              if (!preview.shownWarnings.isEmpty)
+                WarningsBar(warnings: preview.shownWarnings)
               else
                 const SizedBox(height: WarningsBar.collapsedHeight),
               ?widget.missingBar,

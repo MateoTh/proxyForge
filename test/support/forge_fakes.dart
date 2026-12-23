@@ -247,6 +247,9 @@ class ForgeHarness {
 
   /// [sharer] : `null` par défaut (desktop) ; passer `h.sharer` pour le
   /// câblage mobile (EN-001).
+  /// FT-138 : MPC Autofill, absent par défaut ; à poser avant [build].
+  MpcSupport? mpc;
+
   /// Magic sur les doublures du harnais.
   late final Game magic = testGame(
     resolver: resolver,
@@ -257,6 +260,7 @@ class ForgeHarness {
       faces: const FaceExtractor(),
       scans: scans,
     ),
+    mpc: mpc,
   );
 
   /// FT-114 : [games] — le catalogue du sélecteur ; `null` : Magic seul.

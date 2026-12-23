@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:archive/archive.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:path/path.dart' as p;
@@ -203,5 +204,37 @@ void main() {
     final result = await applyDeckImport(plan, const {}, library, web);
     expect(result.reused, 3);
     expect(await web.load(), library.designs);
+  });
+
+  /// FT-138 AC-22 : l'art MPC voyage dans la decklist, jamais en image.
+  test('FT-138 AC-22 - MPC arts travel in the decklist alone', () async {
+    const decklist =
+        '1 Sol Ring (C17) 223 [perso: Sol Ring doré]\n'
+        '3 Lightning Bolt (2ED) 162 [fr] '
+        '[mpc: 1_2fndpXTmICPjtddZOwsP80uls9CQ87D MrTeferi]\n'
+        '1 Lightning Bolt (2ED) 162\n'
+        '1 Delver of Secrets (ISD) 51 [mpc: abc Dom] [mpc-verso: def Eve]\n'
+        '\n// Jetons\n'
+        '2 Soldier (TMOM) 2 [mpc: ghi Dom] // Zombie (TMOM) 5\n';
+    final web = await clientStore(GameId.magic);
+    final deck = await collectDeckArchive(
+      decklist: decklist,
+      game: GameId.magic,
+      library: DesignLibrary(await web.load()),
+      store: web,
+    );
+    final zip = encodeDeckArchive(deck);
+    final files = [for (final f in ZipDecoder().decodeBytes(zip)) f.name];
+    expect(files.where((f) => f.endsWith('.png')), hasLength(1));
+    expect(files.join(' '), isNot(contains('mpc')));
+
+    final read = decodeDeckArchive(zip, games: games);
+    expect(read.designs, hasLength(1));
+    final desktop = FileDesignStore(Directory(p.join(root.path, 'mpc')));
+    final library = DesignLibrary(await desktop.load());
+    final plan = await planDeckImport(read, library, desktop);
+    final result = await applyDeckImport(plan, const {}, library, desktop);
+    expect(result.decklist, decklist);
+    expect((await desktop.load()).single.name, 'Sol Ring doré');
   });
 }

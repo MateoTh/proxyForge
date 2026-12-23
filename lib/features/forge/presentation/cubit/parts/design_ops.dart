@@ -398,13 +398,19 @@ mixin _DesignOps on _ForgeCubitBase {
     );
   }
 
-  /// « Revenir à Scryfall » : les exemplaires du compteur reprennent
-  /// l'impression de la ligne.
+  /// « Revenir à Scryfall » : les exemplaires du compteur, design ou art MPC,
+  /// reprennent l'impression de la ligne.
   void revertToScryfall() {
     final p = state.preview;
     final card = p?.openCard;
-    if (p == null || card == null || card.design == null) return;
-    final target = card.withoutDesign();
+    if (p == null || card == null) return;
+    if (card.design == null && !card.hasMpc) return;
+    final plain = card.withoutDesign();
+    // FT-138 : un art retiré rejoint les exemplaires de son impression dans
+    // la même langue, et eux seuls.
+    final target =
+        p.groupForArt(card.groupId, CopyArt.of(plain)) ??
+        plain.apartFrom(p.groupOf(card.groupId));
     if (_isToken(p, card.key) && p.openCopyRef == null) {
       return _replaceToken(p, card.key, target, count: p.applyTo);
     }
@@ -421,6 +427,14 @@ mixin _DesignOps on _ForgeCubitBase {
           g.qty,
         ),
     ], open: target.key);
+    // FT-138 : l'impression est relue dans sa langue.
+    final preferred = state.settings.preferredLanguage;
+    if ((card.hasMpc || card.explicitLang != null) &&
+        (card.explicitLang ?? preferred) != CardLanguage.en &&
+        !_isToken(p, card.key) &&
+        _languageLocalizer != null) {
+      unawaited(_rebuildCards(preferred: preferred, reresolve: true));
+    }
   }
 
   /// FT-099 « Garder CODE » : la ligne d'une image manquante perd son
@@ -533,10 +547,22 @@ mixin _DesignOps on _ForgeCubitBase {
     }
     if (isClosed || state.preview == null) return;
     final q = state.preview!;
+    // FT-138 : une ligne qui portait aussi une image MPC la retrouve.
+    final uncovers = _parser
+        .parse(state.input.text ?? '')
+        .entries
+        .any(
+          (e) =>
+              (e.mpc != null || e.mpcBack != null) &&
+              e.design != null &&
+              DesignLibrary.normalize(e.design!) ==
+                  DesignLibrary.normalize(design.name),
+        );
     final key = CardKey('perso-${design.id}');
+    final showsMpc = _game.mpc != null;
     final reverted = _groupCards([
       for (final c in q.cards)
-        c.design?.id == design.id ? c.withoutDesign() : c,
+        c.design?.id == design.id ? c.uncovered(showsMpc: showsMpc) : c,
     ]);
     // FT-113 : ses jetons reviennent à leur impression (fusionnés s'ils la
     // partagent avec un autre jeton).
@@ -544,11 +570,12 @@ mixin _DesignOps on _ForgeCubitBase {
         .where((t) => t.card.design?.id == design.id)
         .firstOrNull
         ?.card
-        .printKey;
+        .uncovered(showsMpc: showsMpc)
+        .key;
     final tokens = <CardKey, PreviewToken>{};
     for (final t in q.tokens) {
       final next = t.card.design?.id == design.id
-          ? t.copyWith(card: t.card.withoutDesign())
+          ? t.copyWith(card: t.card.uncovered(showsMpc: showsMpc))
           : t;
       tokens.update(
         next.key,
@@ -584,6 +611,14 @@ mixin _DesignOps on _ForgeCubitBase {
         ),
       ),
     );
+    if (uncovers) {
+      unawaited(
+        _rebuildCards(
+          preferred: state.settings.preferredLanguage,
+          reresolve: true,
+        ),
+      );
+    }
   }
 
   /// Remplace les groupes de la carte de [card] par [cards], à leur place
@@ -624,6 +659,8 @@ mixin _DesignOps on _ForgeCubitBase {
             number: c.number,
             design: c.design?.name ?? c.missingDesign,
             lang: c.explicitLang,
+            mpc: c.writtenMpc,
+            mpcBack: c.writtenMpcBack,
           ),
       ],
     );
@@ -687,10 +724,21 @@ mixin _DesignOps on _ForgeCubitBase {
     final gone = before.difference(after);
     final created = after.difference(before);
     final keys = {for (final t in tokens) t.key};
-    CardKey? remap(CardKey? k) =>
-        k != null && gone.contains(k) && created.length == 1
-        ? created.single
-        : k;
+    // FT-138 : sans catalogue, « Aux N » crée un art par suffixe gardé ; le
+    // dos suit celui qui a le même. Sinon, le seul art créé.
+    ({MpcArt? front, MpcArt? back})? keptOf(CardKey k) =>
+        (own.where((t) => t.key == k).firstOrNull ?? p.tokenFor(k))
+            ?.card
+            .keptMpc;
+    CardKey? remap(CardKey? k) {
+      if (k == null || !gone.contains(k)) return k;
+      final same = created.where((n) => keptOf(n) == keptOf(k));
+      if (same.length == 1) return same.single;
+      if (created.length != 1) return k;
+      final claimed = gone.any((g) => keptOf(g) == keptOf(created.single));
+      return claimed ? k : created.single;
+    }
+
     final pins = <CardKey, CardKey?>{};
     for (final MapEntry(key: k, value: v) in p.tokenPins.entries) {
       final front = remap(k)!;

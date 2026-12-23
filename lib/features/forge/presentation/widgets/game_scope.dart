@@ -21,6 +21,7 @@ class GameScope extends InheritedWidget {
     this.parser = const DecklistParser(),
     this.parsers = const {},
     this.languages = CardLanguage.values,
+    this.mpc = false,
     this.showIntro = false,
     this.onDismissIntro,
     required super.child,
@@ -52,6 +53,13 @@ class GameScope extends InheritedWidget {
   static DeckParser parserOf(BuildContext context) =>
       maybeOf(context)?.parser ?? const DecklistParser();
 
+  /// FT-138 : le jeu a le catalogue MPC Autofill ici. Sinon (site, store,
+  /// autres jeux) les suffixes `[mpc: …]` sont ignorés, à l'accueil comme à la
+  /// forge.
+  final bool mpc;
+
+  static bool mpcOf(BuildContext context) => maybeOf(context)?.mpc ?? false;
+
   final GameId game;
   final List<GameId> games;
   final ValueChanged<GameId>? onSelect;
@@ -69,6 +77,7 @@ class GameScope extends InheritedWidget {
   @override
   bool updateShouldNotify(GameScope old) =>
       game != old.game ||
+      mpc != old.mpc ||
       games.length != old.games.length ||
       languages.length != old.languages.length ||
       showIntro != old.showIntro;

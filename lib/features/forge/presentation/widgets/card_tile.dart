@@ -139,7 +139,7 @@ class _CardTileState extends State<CardTile> {
   /// retombée en anglais ; `EN` neutre si l'anglais est choisi à la main
   /// sous une autre préférence ; rien sinon.
   Widget? _languageMarker(PreviewCard card) {
-    if (card.design != null) return null;
+    if (card.design != null || card.isFullyMpc) return null;
     final key = ForgeKeys.cardLanguage(card.key);
     if (card.fallback) {
       return LanguageTag(
@@ -331,7 +331,7 @@ class _CardTileState extends State<CardTile> {
                 ] else
                   Flexible(
                     child: Text(
-                      card.code,
+                      card.mpcLabel ?? card.code,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: ForgeText.mono(ForgeSize.caption, color: c.fg3),

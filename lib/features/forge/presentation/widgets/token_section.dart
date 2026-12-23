@@ -550,10 +550,10 @@ class _TokenTileState extends State<TokenTile> {
     // sans replier la paire.
     final faces = [w.front, ?w.back];
     final dressed = faces.any(
-      (f) => f.design != null || f.missingDesign != null,
+      (f) => f.design != null || f.missingDesign != null || f.hasMpc,
     );
     Widget faceLine(PreviewCard f) => Text(
-      f.design?.name ?? cardCode(f.set, f.number),
+      f.design?.name ?? f.mpcLabel ?? cardCode(f.set, f.number),
       maxLines: 1,
       softWrap: false,
       overflow: TextOverflow.ellipsis,
@@ -967,7 +967,8 @@ class _Stepper extends StatelessWidget {
 
 /// Code d'un art dans la légende d'un éventail (FT-122) : le design, ou le
 /// code de l'impression.
-String _artCode(PreviewCard card) => card.design?.name ?? card.code;
+String _artCode(PreviewCard card) =>
+    card.design?.name ?? card.mpcLabel ?? card.code;
 
 /// FT-125 : l'éventail d'un jeton en simple face (maquette H6), avec une
 /// case et un compteur pour tous ses exemplaires ; FT-126 : [touch] pour le

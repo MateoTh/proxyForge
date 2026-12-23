@@ -408,6 +408,7 @@ void main() {
             ),
           ],
           upscaleSkipped: UpscaleSkipReason.failed,
+          mpcUnavailable: 2,
         ),
       );
       await _pump(tester, full);
@@ -422,6 +423,10 @@ void main() {
         'Slaughter Specialist (PMID) 122p',
         'absente du PDF',
         'Upscale ignoré',
+        // FT-138 AC-21.
+        'MPC Autofill',
+        "2 arts MPC Autofill ne sont pas disponibles ici : l'impression de "
+            'la carte est utilisée.',
         'Modifier la decklist',
       ]) {
         expect(find.text(text), findsOneWidget, reason: text);

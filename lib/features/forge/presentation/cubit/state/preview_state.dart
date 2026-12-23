@@ -4,11 +4,13 @@ import '../../../domain/art_filters.dart';
 import '../../../domain/copy_slots.dart';
 import '../../../domain/design_library.dart';
 import '../../../domain/language_binding.dart';
+import '../../../domain/models/card_face.dart';
 import '../../../domain/models/card_language.dart';
 import '../../../domain/models/design.dart';
 import '../../../domain/models/print_plan.dart';
 import '../../../domain/models/deck_entry.dart';
 import '../../../domain/models/printing.dart';
+import '../../../domain/mpc/mpc_image.dart';
 import '../../../domain/ports/scan_source.dart';
 import '../../../domain/print_languages.dart';
 import '../../../domain/printing_catalog.dart';
@@ -56,6 +58,7 @@ class PreviewState extends Equatable {
     this.flippedCopies = const {},
     this.filters = ArtFilters.none,
     this.fill,
+    this.mpc,
   });
 
   final RunSummary summary;
@@ -182,6 +185,23 @@ class PreviewState extends Equatable {
   /// premier calcul.
   final SheetFill? fill;
 
+  /// FT-138 : la section « MPC Autofill » de la carte ouverte ; `null` :
+  /// aucune carte ouverte, ou un jeu (ou une plateforme) sans ce catalogue.
+  final MpcSection? mpc;
+
+  /// Les images reçues pour la face montrée, dans l'ordre du catalogue.
+  List<MpcImage> get mpcImages => mpcImagesOf(mpc?.face ?? FaceSide.front);
+
+  List<MpcImage> mpcImagesOf(FaceSide face) {
+    final names = openCard?.mpcNames;
+    if (names == null) return const [];
+    final name = face == FaceSide.front ? names.first : names.last;
+    return mpc?.results[name] ?? const [];
+  }
+
+  /// Les mêmes, filtrées et triées.
+  List<MpcImage> get mpcShown => mpc?.filters.apply(mpcImages) ?? const [];
+
   /// FT-134 (Q3) : « Retirer du deck » est possible sauf pour la seule
   /// carte du deck (jetons non comptés) ; jamais pour un jeton.
   bool canRemoveCard(String groupId) =>
@@ -226,12 +246,21 @@ class PreviewState extends Equatable {
     return null;
   }
 
+  /// Le premier groupe de [groupId] qui montre [art] ([CopyArt.shown]).
+  PreviewCard? groupShowing(String groupId, CopyArt art) {
+    for (final g in groupOf(groupId)) {
+      if (CopyArt.of(g).shown == art.shown) return g;
+    }
+    return null;
+  }
+
   /// Nombre d'exemplaires de la carte [groupId].
   int copyTotal(String groupId) =>
       groupOf(groupId).fold(0, (sum, g) => sum + g.qty);
 
   /// Tous les exemplaires de [groupId] portent le même art.
-  bool allCopiesSame(String groupId) => copyArts(groupOf(groupId)).length <= 1;
+  bool allCopiesSame(String groupId) =>
+      {for (final g in groupOf(groupId)) CopyArt.of(g).shown}.length <= 1;
 
   bool isCopyFlipped(CopyRef ref) => flippedCopies.contains(ref);
 
@@ -245,7 +274,9 @@ class PreviewState extends Equatable {
     final ref = openCopyRef;
     final card = openCard;
     if (ref == null || card == null) return const [];
-    return CopySlots.others(slotsOf(card.groupId), ref.index);
+    return CopySlots.others([
+      for (final a in slotsOf(card.groupId)) a.shown,
+    ], ref.index);
   }
 
   /// Tuiles agrandissables, dans l'ordre de la grille : une vignette et pas
@@ -281,6 +312,17 @@ class PreviewState extends Equatable {
       if (v.key == key) return v;
     }
     return null;
+  }
+
+  /// Arrêts de ← → en mode MPC (FT-138) : les vignettes déjà montrées.
+  List<MpcImage> get zoomMpcImages =>
+      mpcShown.take(mpc?.limit ?? 0).toList(growable: false);
+
+  /// Image montrée par la vue en mode MPC.
+  MpcImage? get zoomMpc {
+    final id = zoom?.image;
+    if (id == null) return null;
+    return zoomMpcImages.where((i) => i.id == id).firstOrNull;
   }
 
   /// Tuiles retombées en anglais.
@@ -355,6 +397,23 @@ class PreviewState extends Equatable {
   /// Nombre de l'indicateur de grille : 0 quand le groupe porte un design.
   int designCount(PreviewCard card) =>
       card.design == null ? designsFor(card.identity).length : 0;
+
+  /// Les avertissements de l'Aperçu, avec les arts MPC que le jeu n'a pas ici
+  /// (FT-138, H2) : comptés sur les cartes à l'écran, ils suivent le deck.
+  ForgeWarnings get shownWarnings => warnings.copyWith(
+    mpcUnavailable: {
+      for (final c in [
+        ...cards,
+        for (final t in tokens)
+          if (t.enabled) t.card,
+      ])
+        if (c.keptMpc case (:final front, :final back)
+            when c.design == null) ...{
+          ?front?.id,
+          ?back?.id,
+        },
+    }.length,
+  );
 
   /// Tuiles dont l'image perso manque (FT-113 : jetons compris).
   int get missingDesignCount => [
@@ -566,6 +625,7 @@ class PreviewState extends Equatable {
     Set<CopyRef>? flippedCopies,
     ArtFilters? filters,
     Object? fill = _unset,
+    Object? mpc = _unset,
   }) {
     return PreviewState(
       summary: summary ?? this.summary,
@@ -610,6 +670,7 @@ class PreviewState extends Equatable {
       flippedCopies: flippedCopies ?? this.flippedCopies,
       filters: filters ?? this.filters,
       fill: fill == _unset ? this.fill : fill as SheetFill?,
+      mpc: identical(mpc, _unset) ? this.mpc : mpc as MpcSection?,
     );
   }
 
@@ -651,6 +712,7 @@ class PreviewState extends Equatable {
     flippedCopies,
     filters,
     fill,
+    mpc,
   ];
 }
 

@@ -4,6 +4,7 @@ import 'game/deck_parser.dart';
 import 'models/card_language.dart';
 import 'models/deck_entry.dart';
 import 'models/resolved_card.dart';
+import 'mpc/mpc_notation.dart';
 
 /// En-tête de la section des jetons, telle que le parser la reconnaît.
 const String tokenSectionHeader = '// Jetons';
@@ -49,11 +50,15 @@ String printedDecklist(
       buffer.write(' [${printed.code}]');
     } else if (entry.lang == CardLanguage.en && !card.kind.isExtra) {
       buffer.write(' [en]');
+    } else if (entry.mpcBound && entry.lang != null) {
+      // FT-138 : l'art MPC cache la langue écrite, il ne l'efface pas.
+      buffer.write(' [${entry.lang!.code}]');
     }
     // FT-077 : le design de la ligne, pour réimporter le même deck.
     if (entry.design case final design? when entry.designId != null) {
       buffer.write(' [perso: $design]');
     }
+    if (entry.mpcBound) buffer.write(mpcTags(entry.mpc, entry.mpcBack));
     if (spec.back case final back?) {
       // FT-023 : le jeton au dos, même syntaxe que le parser.
       final ref = entries
@@ -66,6 +71,7 @@ String printedDecklist(
       if (ref.design case final design? when ref.designId != null) {
         buffer.write(' [perso: $design]');
       }
+      if (ref.mpcBound) buffer.write(mpcTags(ref.mpc, null));
     }
     buffer.write('\n');
   }

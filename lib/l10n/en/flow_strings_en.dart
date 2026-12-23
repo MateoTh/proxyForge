@@ -16,6 +16,7 @@ import '../../features/forge/domain/models/print_plan.dart';
 import '../../features/forge/domain/models/print_settings.dart';
 import '../../features/forge/domain/models/printing.dart';
 import '../../features/forge/domain/models/related_part.dart';
+import '../../features/forge/domain/mpc/mpc_filters.dart';
 import '../../features/forge/domain/pipeline/forge_event.dart';
 import '../../features/forge/presentation/cubit/forge_state.dart';
 import '../../features/forge/presentation/game_copy.dart';
@@ -414,11 +415,123 @@ mixin FlowStringsEn implements FlowStrings {
   @override
   String get filtersEmptyTitle => 'No printing matches';
 
+  // --- MPC Autofill (FT-138) ----------------------------------------------
+
+  @override
+  String get mpcTitle => 'MPC Autofill';
+  @override
+  String get mpcSubtitle => 'community art, high resolution';
+  @override
+  String get mpcSource => 'Community images, via MPC Autofill';
+  @override
+  String get mpcReminder =>
+      'Already high resolution: these images aren’t upscaled.';
+  @override
+  String get mpcSearching => 'Searching the catalog…';
+  @override
+  String get mpcSearchingMeta => 'searching…';
+  @override
+  String get mpcResolutionLabel => 'Minimum resolution';
+  @override
+  String mpcResolutionActive(int dpi) => 'Resolution: ${mpcDpi(dpi)} and up';
+  @override
+  String mpcResolutionOption(int dpi) => '${mpcDpi(dpi)} and up';
+  @override
+  String get mpcCreatorLabel => 'Creator';
+  @override
+  String get mpcCreatorSearch => 'Search creators';
+  @override
+  String get mpcNoAlteredLabel => 'No altered art';
+  @override
+  String get mpcNoAlteredTip =>
+      'Leaves out images tagged “Custom Art”. Many images have no tag.';
+  @override
+  String get mpcAlteredChip => 'Altered art';
+  @override
+  String mpcSortLabel(MpcSort sort) =>
+      'Sort: ${mpcSortOption(sort).toLowerCase()}';
+  @override
+  String mpcSortOption(MpcSort sort) => switch (sort) {
+    MpcSort.catalog => 'Catalog',
+    MpcSort.resolution => 'Resolution',
+    MpcSort.creator => 'Creator',
+  };
+  @override
+  String mpcNumber(int n) =>
+      '$n'.replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+$)'), (m) => '${m[1]},');
+  @override
+  String mpcCount(int shown, int total, {required bool filtered}) {
+    final images = total == 1 ? 'image' : 'images';
+    return filtered
+        ? '${mpcNumber(shown)} of ${mpcNumber(total)} $images'
+        : '${mpcNumber(total)} $images';
+  }
+
+  @override
+  String mpcDpi(int dpi) => '${mpcNumber(dpi)} dpi';
+  @override
+  String get mpcMoreLabel => 'Show more';
+  @override
+  String mpcMoreCount(int shown, int total) =>
+      '${mpcNumber(shown)} of ${mpcNumber(total)}';
+  @override
+  String get mpcEmptyTitle => 'No image for this card';
+  @override
+  String mpcEmptyBody(String card) =>
+      'The community catalog has nothing for $card.';
+  @override
+  String get mpcFilteredTitle => 'No matching image';
+  @override
+  String mpcFilteredBody(String card) =>
+      'No image of $card matches these filters.';
+  @override
+  String get mpcFilteredAction => 'Clear filters';
+  @override
+  String get mpcUnavailableTitle => 'Catalog unavailable';
+  @override
+  String get mpcUnavailableBody =>
+      'MPC Autofill isn’t responding right now. Printings and your designs '
+      'are still available; the card keeps its art.';
+  @override
+  String get mpcRefusedBody =>
+      'MPC Autofill is refusing requests for now. The app won’t send any more '
+      'until you reopen it. Printings and your designs are still available; '
+      'the card keeps its art.';
+  @override
+  String mpcUnavailableHere(int n) => n == 1
+      ? "1 MPC Autofill art isn't available here: the card's printing is used "
+            'instead.'
+      : "$n MPC Autofill arts aren't available here: the card's printing is "
+            'used instead.';
+  @override
+  String get mpcImageMissing => 'Image not downloaded';
+  @override
+  String get mpcRetry => 'Try again';
+  @override
+  String get mpcZoomImage => 'Image: MPC Autofill';
+  @override
+  String get mpcZoomSemanticLabel => 'Enlarge — doesn’t apply the image';
+  @override
+  String get mpcZoomPrevLabel => 'Previous image';
+  @override
+  String get mpcZoomNextLabel => 'Next image';
+  @override
+  String get mpcZoomUseLabel => 'Use this image';
+  @override
+  String get mpcZoomReturnLabel => 'Back to images';
+  @override
+  String get mpcZoomStep => 'change image';
+  @override
+  String mpcZoomCount(int i, int n) => 'image $i / $n';
+  @override
+  String mpcZoomResolution(int dpi) => '$mpcZoomImage · ${mpcDpi(dpi)}';
+
   /// A8: decimal point, KB/MB/GB, normal space.
   @override
   String failureTitle(ForgeFailure failure) => switch (failure) {
     SourceUnreachable(:final source) => 'Can’t reach $source',
     NoCardRecognized() => 'No card recognized',
+    MpcImageFailed() => 'MPC Autofill image not downloaded',
     OutputWriteFailed() => 'Couldn’t write the file',
   };
 
@@ -435,6 +548,9 @@ mixin FlowStringsEn implements FlowStrings {
           'match the expected format'
           '${copy == GameCopy.magic ? ' “1 Card name (SET) 123”' : ', for example ${copy.lineExample}'}'
           '. Nothing was sent to ${copy.source}.',
+    MpcImageFailed(:final card, :final creator) =>
+      'The image for $card ($creator) isn’t available right now. Images '
+          'already received are kept. Try again later or pick another art.',
     OutputWriteFailed(:final path, :final reason) =>
       'The file $path could not be written: $reason.',
   };
@@ -785,12 +901,15 @@ mixin FlowStringsEn implements FlowStrings {
     required int unrecognized,
     required int notFound,
     int freeSlots = 0,
+    int mpcArts = 0,
   }) {
     final parts = <String>[
       if (unrecognized == 1) '1 line not recognized',
       if (unrecognized > 1) '$unrecognized lines not recognized',
       if (notFound == 1) '1 card not found',
       if (notFound > 1) '$notFound cards not found',
+      if (mpcArts == 1) '1 MPC Autofill art unavailable',
+      if (mpcArts > 1) '$mpcArts MPC Autofill arts unavailable',
       if (freeSlots == 1) '1 free slot',
       if (freeSlots > 1) '$freeSlots free slots',
     ];

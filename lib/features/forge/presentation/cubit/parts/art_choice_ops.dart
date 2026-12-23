@@ -47,6 +47,14 @@ mixin _ArtChoiceOps on _ForgeCubitBase {
       parser: _parser,
       lineKeys: owner.lineKeys,
       delta: step,
+      art: LineArt(
+        design: owner.design?.name ?? owner.missingDesign,
+        lang: owner.explicitLang,
+        mpc: owner.writtenMpc,
+        mpcBack: owner.writtenMpcBack,
+        ignoreMpc: owner.design != null,
+        ignoreMpcBack: owner.design != null || !owner.dfc,
+      ),
     );
     final placed = _placeCopies(
       p,
@@ -170,7 +178,11 @@ mixin _ArtChoiceOps on _ForgeCubitBase {
   void selectVariant(ArtworkVariant variant) {
     final card = state.preview?.openCard;
     // FT-080 AC-0 : sa propre impression (toutes langues) ne change rien.
-    if (card != null && card.design == null && variant.key == card.printKey) {
+    // FT-138 : sauf si la carte porte un art MPC, que ce choix retire.
+    if (card != null &&
+        card.design == null &&
+        !card.hasMpc &&
+        variant.key == card.printKey) {
       return;
     }
     _selectVariant(variant);
@@ -196,7 +208,7 @@ mixin _ArtChoiceOps on _ForgeCubitBase {
     final p = state.preview;
     final card = p?.openCard;
     if (p == null || card == null || variant.key == card.key) return;
-    final updated = card.withPrinting(
+    var updated = card.withPrinting(
       set: variant.set,
       number: variant.number,
       thumbnailUrl: variant.primary.thumbnailUrl,
@@ -220,6 +232,7 @@ mixin _ArtChoiceOps on _ForgeCubitBase {
         n == card.qty &&
         card.lineKeys.length == 1 &&
         card.design == null &&
+        !card.hasMpc &&
         card.lang == CardLanguage.en) {
       // Le geste FT-009 : toutes les lignes de la carte changent d'impression.
       final text = rewriteDecklist(
@@ -241,11 +254,19 @@ mixin _ArtChoiceOps on _ForgeCubitBase {
       );
       return;
     }
+    // FT-138 : retirer un art MPC rejoint les exemplaires qui portent déjà
+    // cette impression dans la même langue, et eux seuls.
+    if (card.hasMpc) {
+      updated =
+          p.groupForArt(card.groupId, CopyArt.of(updated)) ??
+          updated.apartFrom(groups);
+    }
+    final to = updated.key;
     // FT-065 : n exemplaires partent vers l'impression visée.
     final move = CardSplit.move(
       [for (final g in groups) SplitGroup(g.key, g.qty)],
       from: card.key,
-      to: variant.key,
+      to: to,
       count: n,
     );
     PreviewCard build(SplitGroup g) {
@@ -253,12 +274,12 @@ mixin _ArtChoiceOps on _ForgeCubitBase {
       return (existing ?? updated).onOwnLine(g.qty);
     }
 
-    final target = move.groups.firstWhere((g) => g.key == variant.key);
+    final target = move.groups.firstWhere((g) => g.key == to);
     _writeGroups(
       p,
       card,
       [for (final g in move.groups) build(g)],
-      open: variant.key,
+      open: to,
       // FT-122 : pas de message pour un exemplaire.
       undo: move.merged && p.openCopyRef == null
           ? PreviewUndo(
@@ -322,7 +343,12 @@ mixin _ArtChoiceOps on _ForgeCubitBase {
     final p = state.preview;
     final card = p?.openCard;
     if (p == null || card == null || p.openCopyRef == null) return;
-    _applyToAll(p, card, card, code: card.design?.name ?? card.code);
+    _applyToAll(
+      p,
+      card,
+      card,
+      code: card.design?.name ?? card.mpcLabel ?? card.code,
+    );
   }
 
   /// « Aux N » : [variant] pour tous les exemplaires de la carte ouverte.
@@ -333,6 +359,7 @@ mixin _ArtChoiceOps on _ForgeCubitBase {
     final art = CopyArt(
       print: CardKey('${variant.set}-${variant.number}'),
       lang: card.explicitLang,
+      keptMpc: card.keptMpc,
     );
     final target =
         p.groupForArt(card.groupId, art) ??
@@ -366,7 +393,8 @@ mixin _ArtChoiceOps on _ForgeCubitBase {
   }
 
   /// Tous les exemplaires de la carte de [card] sur l'art de [target] ;
-  /// faux si rien ne change.
+  /// faux si rien ne change. FT-138 : un art que le jeu n'a pas ici reste à
+  /// son exemplaire ; un design, lui, le remplace.
   bool _applyToAll(
     PreviewState p,
     PreviewCard card,
@@ -377,13 +405,26 @@ mixin _ArtChoiceOps on _ForgeCubitBase {
     final slots = p.slotsOf(groupId);
     if (slots.length < 2) return false;
     final art = CopyArt.of(target);
-    if (slots.every((a) => a == art)) return false;
+    final next = [
+      for (final a in slots)
+        target.design == null ? art.withKept(a.keptMpc) : art,
+    ];
+    if (listEquals(slots, next)) return false;
+    final groups = {
+      for (final line in CopySlots.lines(next))
+        line.art:
+            (p.groupForArt(groupId, line.art) ??
+                    (line.art == art
+                        ? target
+                        : target.withKept(line.art.keptMpc)))
+                .onOwnLine(line.qty),
+    };
     _writeGroups(
       p,
       card,
-      [target.onOwnLine(slots.length)],
-      open: target.key,
-      slots: CopySlots.assignAll(slots, art),
+      groups.values.toList(),
+      open: groups[next[p.openCopyRef!.index]]!.key,
+      slots: next,
       undo: PreviewUndo(
         kind: PreviewUndoKind.appliedToAll,
         name: card.name,
@@ -431,11 +472,20 @@ mixin _ArtChoiceOps on _ForgeCubitBase {
     final p = state.preview;
     final card = p?.openCard;
     if (p == null || card == null || p.openCopyRef == null) return;
-    if (CopyArt.of(card) == art) return;
+    // FT-138 : l'exemplaire prend ce qu'il voit, et garde son art à lui.
+    final own = art.design == null
+        ? art.withKept(CopyArt.of(card).keptMpc)
+        : art;
+    if (CopyArt.of(card) == own) return;
     // Un art déjà porté : son groupe existe, un exemplaire le rejoint.
-    final target = p.groupForArt(card.groupId, art);
-    if (target == null) return;
     final groups = p.groupOf(card.groupId);
+    final target =
+        p.groupForArt(card.groupId, own) ??
+        p
+            .groupShowing(card.groupId, art)
+            ?.withKept(own.keptMpc)
+            .apartFrom(groups);
+    if (target == null) return;
     final move = CardSplit.move(
       [for (final g in groups) SplitGroup(g.key, g.qty)],
       from: card.key,
@@ -444,7 +494,9 @@ mixin _ArtChoiceOps on _ForgeCubitBase {
     );
     _writeGroups(p, card, [
       for (final g in move.groups)
-        groups.firstWhere((c) => c.key == g.key).onOwnLine(g.qty),
+        (groups.where((c) => c.key == g.key).firstOrNull ?? target).onOwnLine(
+          g.qty,
+        ),
     ], open: target.key);
     unawaited(_loadOpenLanguages());
   }
@@ -495,6 +547,10 @@ mixin _ArtChoiceOps on _ForgeCubitBase {
           designs: p.designs,
           undo: null,
           zoom: null,
+          // FT-138 : une recherche finie entre-temps n'est pas oubliée.
+          mpc: undo.previous.openCard?.groupId == p.openCard?.groupId
+              ? p.mpc
+              : null,
         ),
       ),
     );

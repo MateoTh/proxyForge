@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../domain/art_filters.dart';
@@ -54,7 +55,13 @@ import '../../domain/ports/cache_inspector.dart';
 import '../../domain/ports/card_resolver.dart';
 import '../../domain/ports/file_revealer.dart';
 import '../../domain/ports/forge_pipeline.dart';
+import '../../domain/mpc/mpc_art.dart';
+import '../../domain/mpc/mpc_binding.dart';
+import '../../domain/mpc/mpc_filters.dart';
+import '../../domain/mpc/mpc_image.dart';
+import '../../domain/mpc/mpc_notation.dart';
 import '../../domain/ports/illustration_blender.dart';
+import '../../domain/ports/mpc_catalog.dart';
 import '../../domain/ports/image_cache.dart';
 import '../../domain/ports/pdf_writer.dart';
 import '../../domain/ports/pickers.dart';
@@ -76,6 +83,7 @@ part 'parts/preview_ops.dart';
 part 'parts/token_ops.dart';
 part 'parts/printing_ops.dart';
 part 'parts/art_choice_ops.dart';
+part 'parts/mpc_ops.dart';
 part 'parts/zoom_ops.dart';
 part 'parts/design_ops.dart';
 part 'parts/deck_transfer_ops.dart';
@@ -241,7 +249,31 @@ abstract class _ForgeCubitBase extends Cubit<ForgeState> {
       _sampleInput = null;
       state = state.copyWith(renderSample: const RenderSampleNone());
     }
-    super.emit(_withZoomKept(state));
+    super.emit(_withZoomKept(_withMpcSection(state)));
+  }
+
+  /// FT-138 : la section MPC Autofill suit la carte ouverte — repliée pour
+  /// une autre carte, gardée d'un exemplaire à l'autre, absente panneau
+  /// fermé. Une recherche dont la carte n'est plus ouverte est abandonnée.
+  ForgeState _withMpcSection(ForgeState next) {
+    final before = state.preview;
+    final p = next.preview;
+    final was = before?.mpc;
+    final card = p?.openCard;
+    final MpcSection? section;
+    if (_game.mpc == null || card == null) {
+      section = null;
+    } else if (before?.openCard?.groupId == card.groupId) {
+      section = p!.mpc ?? const MpcSection();
+    } else {
+      section = const MpcSection();
+    }
+    if (was?.load == MpcLoad.loading &&
+        (section == null || section == const MpcSection())) {
+      _game.mpc?.catalog.abandon();
+    }
+    if (p == null || p.mpc == section) return next;
+    return next.copyWith(preview: p.copyWith(mpc: section));
   }
 
   @override
@@ -340,6 +372,7 @@ abstract class _ForgeCubitBase extends Cubit<ForgeState> {
   void selectGame(GameId id);
 
   void selectVariant(ArtworkVariant variant);
+  void applyMpc(MpcImage image);
 }
 
 /// FT-084 : la vue grande carte et les tuiles retournées ne survivent pas
@@ -357,6 +390,7 @@ ForgeState _withZoomKept(ForgeState state) {
     null => true,
     ZoomMode.cards => p.zoomStops.contains(z!.card),
     ZoomMode.printings => p.open == z!.card && p.zoomVariant != null,
+    ZoomMode.mpc => p.open == z!.card && p.zoomMpc != null,
   };
   if (keep && flipped.length == p.flipped.length) return state;
   return state.copyWith(
@@ -379,6 +413,7 @@ class ForgeCubit extends _ForgeCubitBase
         _TokenOps,
         _PrintingOps,
         _ArtChoiceOps,
+        _MpcOps,
         _ZoomOps,
         _DesignOps,
         _DeckTransferOps,

@@ -26,6 +26,8 @@ import '../widgets/mobile_footer.dart';
 import '../widgets/mobile_design_sheets.dart';
 import '../widgets/mobile_token_section.dart';
 import '../widgets/printings_sheet.dart';
+import '../widgets/mpc_zoom_screen.dart';
+import '../../widgets/mpc_section.dart' show MpcActions;
 import '../../motion/phase_motion.dart';
 import '../../motion/panel_presence.dart';
 import '../../motion/toast_presence.dart';
@@ -207,6 +209,7 @@ class MobilePreviewScreen extends StatelessWidget {
                       onRetryLanguages: context
                           .read<ForgeCubit>()
                           .retryLanguages,
+                      mpc: _mpcActions(context.read<ForgeCubit>()),
                     ),
             ),
           ),
@@ -254,6 +257,19 @@ class MobilePreviewScreen extends StatelessWidget {
             },
           ),
         ),
+        // FT-138 : une image MPC en grand, par-dessus tout.
+        if (preview.zoom?.mode == ZoomMode.mpc)
+          if (preview.zoomMpc case final image?)
+            Positioned.fill(
+              child: MpcZoomScreen(
+                preview: preview,
+                image: image,
+                thumbnailImage: thumbnailImage,
+                onClose: context.read<ForgeCubit>().closeZoom,
+                onStep: context.read<ForgeCubit>().zoomStep,
+                onUse: context.read<ForgeCubit>().useZoomedPrinting,
+              ),
+            ),
       ],
     );
   }
@@ -267,6 +283,19 @@ class MobilePreviewScreen extends StatelessWidget {
     final copies = preview.copyTotal(card.groupId);
     return (copies > 1 ? PrintingsSheet.applyBarHeight : 0) + 12;
   }
+
+  static MpcActions _mpcActions(ForgeCubit cubit) => MpcActions(
+    onToggle: cubit.toggleMpc,
+    onRetry: cubit.retryMpc,
+    onFace: cubit.setMpcFace,
+    onFilters: cubit.setMpcFilters,
+    onMore: cubit.showMoreMpc,
+    onApply: cubit.applyMpc,
+    onApplyAll: cubit.applyMpcToAll,
+    onZoom: cubit.openZoomMpc,
+    onRetryThumbnail: cubit.retryMpcThumbnail,
+    thumbnailsRefused: () => cubit.mpcThumbnailsRefused,
+  );
 
   /// Feuille « Importer » : Photothèque, fichier, ou Mes designs.
   Future<void> _import(BuildContext context, PreviewState preview) async {

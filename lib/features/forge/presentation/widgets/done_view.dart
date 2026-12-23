@@ -617,7 +617,7 @@ class _WarningsBar extends StatelessWidget {
             ),
             Expanded(
               child: Text(
-                '— ${AppStrings.of(context).warningsSummary(unrecognized: w.unrecognized.length, notFound: w.notFound.length, freeSlots: w.sheetFill?.free ?? 0)}',
+                '— ${AppStrings.of(context).warningsSummary(unrecognized: w.unrecognized.length, notFound: w.notFound.length, freeSlots: w.sheetFill?.free ?? 0, mpcArts: w.mpcUnavailable)}',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: ForgeText.ui(ForgeSize.body, color: c.fg3),
@@ -659,6 +659,11 @@ class _WarningsPanel extends StatelessWidget {
           title: GameScope.copyOf(context).notFoundTitleOne,
           middle: notFoundLine(card),
           note: AppStrings.of(context).notFoundNote,
+        ),
+      if (w.mpcUnavailable > 0)
+        _Row(
+          title: AppStrings.of(context).mpcTitle,
+          text: AppStrings.of(context).mpcUnavailableHere(w.mpcUnavailable),
         ),
       if (w.sheetFill case final fill?)
         _Row(
