@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
   <!--
     If you are serving your web app in a path other than the root, change the
@@ -56,9 +56,22 @@
   <div id="pf-boot" role="status" aria-live="polite">
     <svg viewBox="0 0 64 64" width="56" height="56" aria-hidden="true"><rect x="4" y="4" width="16" height="16" class="pf-c"/><rect x="24" y="4" width="16" height="16" class="pf-c"/><rect x="44" y="4" width="16" height="16" class="pf-c"/><rect x="4" y="24" width="16" height="16" class="pf-c"/><rect x="24" y="24" width="16" height="16" class="pf-ac"/><rect x="44" y="24" width="16" height="16" class="pf-c"/><rect x="4" y="44" width="16" height="16" class="pf-c"/><rect x="24" y="44" width="16" height="16" class="pf-c"/><rect x="44" y="44" width="16" height="16" class="pf-c"/></svg>
     <p class="pf-name">proxyforge</p>
-    <p class="pf-msg">Préparation de l'atelier… La première visite prend quelques secondes.</p>
+    <p class="pf-msg">Setting up the workshop… The first visit takes a few seconds.</p>
     <div class="pf-bar"><span></span></div>
   </div>
+  <!-- FT-130 : en français si c'est la première langue du navigateur que
+       l'app connaît (même règle que resolveDisplayLanguage). -->
+  <script>
+    (function () {
+      var known = (navigator.languages || [navigator.language || ''])
+        .map(function (l) { return l.toLowerCase().split('-')[0]; })
+        .find(function (l) { return l === 'fr' || l === 'en'; });
+      if (known !== 'fr') return;
+      document.documentElement.lang = 'fr';
+      document.querySelector('#pf-boot .pf-msg').textContent =
+        "Préparation de l'atelier… La première visite prend quelques secondes.";
+    })();
+  </script>
   <style>
     body{margin:0;background:#e9e3d8;color:#14110d;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
     #pf-boot{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:0 24px;box-sizing:border-box}

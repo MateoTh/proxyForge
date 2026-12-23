@@ -29,7 +29,9 @@
       boot.classList.add('pf-failed');
       var msg = boot.querySelector('.pf-msg');
       if (msg) {
-        msg.textContent = "proxyforge n'a pas pu démarrer dans ce navigateur. Rechargez la page, ou essayez un navigateur à jour.";
+        msg.textContent = document.documentElement.lang === 'fr'
+          ? "proxyforge n'a pas pu démarrer dans ce navigateur. Rechargez la page, ou essayez un navigateur à jour."
+          : 'proxyforge couldn’t start in this browser. Reload the page, or try an up-to-date browser.';
       }
     }
     console.error(error);
