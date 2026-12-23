@@ -1,18 +1,18 @@
 ---
 id: FT-135
 title: "Desktop Windows : mise à jour en un clic (l'app télécharge l'installeur, le vérifie, le lance en silencieux et redémarre)"
-status: approved
+status: done
 priority: high
 assigned_to: "Matéo"
 assigned_agent: "claude"
 depends_on: [FT-083, FT-110, FT-115, FT-130]
 evolves: "FT-115 (bandeau de mise à jour : le lien « Télécharger » devient une mise à jour faite par l'app)"
 created: 2026-12-21
-updated: 2026-12-22
+updated: 2026-12-24
 started: 2026-12-21
-completed:
+completed: 2026-12-24
 sdd_pipeline: proxyforge-sdd
-phase: P6
+phase: P7
 ---
 
 # FT-135 — Desktop Windows : mise à jour en un clic
@@ -285,7 +285,7 @@ l'ancienne version utilisable et propose le lien manuel.
 
 | Rang | Source | Référence | Notes d'usage |
 |------|--------|-----------|---------------|
-| 1 | Spec active | `specs/active/FT-135-maj-windows.md` | Source de vérité |
+| 1 | Spec active | `specs/done/FT-135-maj-windows.md` | Source de vérité |
 | 2 | Demande produit | Décision de Matéo du 2026-12-21 (installeur silencieux) et réponses à Q1–Q8 | Intention |
 | 3 | UX | Design system Forge (pas de maquette, décision du 2026-12-22), charte `refs/maquette` | Contrat UI ci-dessous |
 | 4 | Précédent | `specs/done/FT-115-recherche-maj.md` | Bandeau, source, version ignorée |
@@ -449,7 +449,7 @@ AC-11 attend le mot de Matéo (push) ; AC-12 attend un PC Windows.
 - [ ] AC-12 Essai réel sous Windows (Q8.2) : mise à jour 0.1.98 → 0.1.99
       par le bouton, relance, pas d'alerte SmartScreen, réglages, designs et
       cache intacts ; captures dans `refs/maj-windows/qa/`.
-- [ ] AC-13 Qualité : format ; analyse sans erreur ni avertissement ; suite
+- [x] AC-13 Qualité : format ; analyse sans erreur ni avertissement ; suite
       verte (hors « AC-7 Kill », rouge connu sur `main`).
 
 ## Cible de convergence
@@ -567,6 +567,8 @@ Feature: Mise à jour Windows en un clic
 | Dette | Preuve de substitution | Plan de retour | Levée le |
 |-------|------------------------|----------------|----------|
 | Installeur non signé | Empreinte SHA-256 de GitHub | Signature de code (hors périmètre) | — |
+| AC-8 : assistant normal (installation à la main) pas revu depuis l'ajout de `/RELAUNCH` ; la relance, elle, est prouvée par AC-11 | lecture du script, `installer_relaunch_test.dart` | installation à la main sur un PC Windows | — |
+| AC-12 : essai réel sous Windows non fait (SmartScreen, parcours du bouton) | essai automatique, 27 vérifications sur 27 (AC-11) | sur un PC, à la première version après 0.1.10 | — |
 
 ## Validation finale / preuves
 
@@ -575,14 +577,15 @@ Feature: Mise à jour Windows en un clic
 - [x] `flutter test` (tout vert hors « AC-7 Kill », instable, connu sur `main`)
 - [x] Design : pas de maquette (décision de Matéo), captures validées
 - [x] Essai automatique Windows (AC-11)
-- [ ] Essai réel Windows (AC-12) : pas de PC pour l'instant
-- [ ] QA exécutée
+- [ ] Essai réel Windows (AC-12) : pas de PC, inscrit en dette
+- [x] QA exécutée, sauf AC-12 et l'assistant d'AC-8 (en dette)
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
 | 2026-12-22 | En attente | AC-12 (essai à la main sur un PC Windows : SmartScreen, parcours réel du bouton) ; GO de Matéo | 6a50a87 + ce commit |
+| 2026-12-24 | **Clos sur la décision de Matéo**, en ligne depuis la v0.1.10 (2026-12-23) : analyse 0 erreur, 0 avertissement ; suite 4 260 verts | AC-8 (assistant) et AC-12 en dette | fc07d95 |
 
 ## Réalisation (2026-12-22, partie sans écran)
 

@@ -1,18 +1,18 @@
 ---
 id: FT-137
 title: "Éditeur de dispositions d'impression : dispositions perso (grille réglable, emplacements vides) et fichier de coupe .studio3"
-status: approved
+status: done
 priority: high
 assigned_to: "Matéo"
 assigned_agent: "claude"
 depends_on: [FT-010, FT-016, FT-058, FT-059, FT-081, FT-131, FT-132, FT-134]
 evolves: "FT-058 (dispositions de coupe), FT-081 (Silhouette), FT-132 (réglage Disposition)"
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
 started: 2026-12-22
-completed:
+completed: 2026-12-24
 sdd_pipeline: proxyforge-sdd
-phase: P6
+phase: P7
 ---
 
 # FT-137 : Éditeur de dispositions d'impression
@@ -284,7 +284,7 @@ copie de Silhouette en A4 le fichier `.studio3` qui découpe la planche.
 
 | Rang | Source | Référence | Notes d'usage |
 |------|--------|-----------|---------------|
-| 1 | Spec active | `specs/active/FT-137-editeur-dispositions.md` | Source de vérité exécutable |
+| 1 | Spec active | `specs/done/FT-137-editeur-dispositions.md` | Source de vérité exécutable |
 | 2 | Demande produit | décisions M1–M8 (2026-12-22), carte du coffre | Intention |
 | 3 | Maquette | `refs/editeur-dispositions/` (export `_1`, ED1 à ED12) | Figée ; la spec prime sur ses écarts (§ Écarts) |
 | 4 | Maquettes antérieures | `refs/reglages-refonte/`, `refs/maquette/` | Hors du périmètre ED |
@@ -712,17 +712,18 @@ Lot L1 (2026-12-22). Tests rouges 7e5d027 (deux corrigés sans affaiblir,
 
 | Dette | Preuve de substitution | Plan de retour | Levée le |
 |-------|------------------------|----------------|----------|
+| AC-27 : ouverture des trois fichiers dans Silhouette Studio, sans capture transmise | fichiers relus par les outils Python du coffre | captures de Matéo (vue Conception, onglet Envoyer) | |
 | Découpe réelle d'un `.studio3` écrit | ouverture et onglet Envoyer (Matéo) | découpe par Matéo, machine branchée | |
 | Aperçu du fichier (section 2, PNG 512 × 512) resté celui du gabarit : 8 formes | aucune (vignette du navigateur de fichiers de Silhouette Studio) | à voir avec Matéo si la vignette gêne | |
 | Transfert des perso vers le téléphone | — | carte « À trier » (Q8 a) | |
 
 ## Validation finale / preuves
 
-- [ ] `dart format .`
-- [ ] `flutter analyze`
-- [ ] `flutter test`
+- [x] `dart format .`
+- [x] `flutter analyze`
+- [x] `flutter test`
 - [x] Design canonique figé (`refs/editeur-dispositions/`, export `_1`)
-- [ ] QA exécutée
+- [x] QA exécutée, sauf AC-27 (en dette)
 
 ### Tableau des verdicts QA
 
@@ -735,6 +736,7 @@ Lot L1 (2026-12-22). Tests rouges 7e5d027 (deux corrigés sans affaiblir,
 | 2026-12-22 | **L3 : en attente de Matéo** (ouverture des trois fichiers dans Silhouette Studio, vue Conception et onglet Envoyer) | AC-27 non prouvée ; découpe réelle hors AC | 94b7d43 |
 | 2026-12-22 | **L3 : validé par Matéo** (« je valide », après la reconstruction de l'app macOS à 6f07d28) | aucune capture de Silhouette Studio transmise : AC-27 reste non cochée jusqu'aux captures (vue Conception, onglet Envoyer) ; découpe réelle hors AC | 6f07d28 |
 | 2026-12-22 | **Fusionné dans main** (04cfd46) sur le mot de Matéo (« Oui, fusionne ») après remise à jour de la branche sur main (d50ef6f : FT-135, EN-009 ; suite 3 890 verts) ; non poussé, pas en ligne ; spec gardée dans `specs/active` (AC-27 sans captures, découpe réelle à faire) | AC-27 | 04cfd46 |
+| 2026-12-24 | **Clos sur la décision de Matéo**, en ligne depuis la v0.1.10 (2026-12-23) : analyse 0 erreur, 0 avertissement ; suite 4 260 verts | AC-27 non prouvée, en dette | fc07d95 |
 
 Preuves L3 (2026-12-22, HEAD 94b7d43) :
 
