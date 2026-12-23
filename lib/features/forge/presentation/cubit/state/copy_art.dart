@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import '../../../domain/models/card_language.dart';
 import '../../../domain/models/deck_entry.dart';
+import '../../../domain/models/print_settings.dart';
 import '../../../domain/mpc/mpc_art.dart';
 import '../forge_state.dart';
 import 'preview_card.dart';
@@ -20,7 +21,7 @@ class CopyRef extends Equatable {
 
 /// Art d'un exemplaire (FT-122) : la signature d'un groupe, stable quand
 /// l'Aperçu est reconstruit — impression, langue choisie et arts MPC, ou
-/// design.
+/// design, et côtés à imprimer (FT-139).
 class CopyArt extends Equatable {
   const CopyArt({
     this.print,
@@ -30,6 +31,7 @@ class CopyArt extends Equatable {
     this.mpc,
     this.mpcBack,
     this.keptMpc,
+    this.sides,
   });
 
   /// Impression `set-numéro` (sans langue) ; `null` pour un design.
@@ -52,11 +54,15 @@ class CopyArt extends Equatable {
   /// ne les montre, mais l'exemplaire garde les siens.
   final ({MpcArt? front, MpcArt? back})? keptMpc;
 
-  /// Ce que l'écran montre : deux exemplaires qui ne diffèrent que par un art
-  /// indisponible ont la même image.
-  CopyArt get shown => keptMpc == null
-      ? this
-      : CopyArt(print: print, lang: lang, design: design, missing: missing);
+  /// Côtés à imprimer de l'exemplaire (FT-139) ; `null` : le réglage.
+  final TwoSidedPrint? sides;
+
+  /// L'image seule, celle que l'écran montre : sans l'art indisponible que
+  /// l'exemplaire garde (FT-138), ni ses côtés à imprimer (FT-139).
+  CopyArt get image => withKept(null).withSides(null);
+
+  /// Même image que [other].
+  bool sameImage(CopyArt other) => image == other.image;
 
   /// Le même art, sur un exemplaire qui garde [kept].
   CopyArt withKept(({MpcArt? front, MpcArt? back})? kept) => CopyArt(
@@ -67,11 +73,25 @@ class CopyArt extends Equatable {
     mpc: mpc,
     mpcBack: mpcBack,
     keptMpc: kept,
+    sides: sides,
+  );
+
+  /// Le même art, côtés [value].
+  CopyArt withSides(TwoSidedPrint? value) => CopyArt(
+    print: print,
+    lang: lang,
+    design: design,
+    missing: missing,
+    mpc: mpc,
+    mpcBack: mpcBack,
+    keptMpc: keptMpc,
+    sides: value,
   );
 
   /// L'art du groupe [card].
   factory CopyArt.of(PreviewCard card) {
-    if (card.design case final d?) return CopyArt(design: d.id);
+    final sides = card.sides;
+    if (card.design case final d?) return CopyArt(design: d.id, sides: sides);
     if (card.missingDesign case final name?) {
       return CopyArt(
         print: card.printKey,
@@ -79,6 +99,7 @@ class CopyArt extends Equatable {
         mpc: card.mpc,
         mpcBack: card.mpcBack,
         keptMpc: card.keptMpc,
+        sides: sides,
       );
     }
     return CopyArt(
@@ -87,12 +108,16 @@ class CopyArt extends Equatable {
       mpc: card.mpc,
       mpcBack: card.mpcBack,
       keptMpc: card.keptMpc,
+      sides: sides,
     );
   }
 
   /// Libellé de test et de débogage : `OTJ 272`, `OTJ 272 [fr]`,
-  /// `OTJ 272 mpc:<id>`, `perso:<id>`, `manquant:<nom>`.
-  String get label {
+  /// `OTJ 272 mpc:<id>`, `perso:<id>`, `manquant:<nom>`, suivi de `#back`
+  /// avec des côtés choisis.
+  String get label => sides == null ? _label : '$_label#${sides!.name}';
+
+  String get _label {
     if (design case final id?) return 'perso:$id';
     if (missing case final name?) return 'manquant:$name';
     final value = print?.value ?? '';
@@ -117,6 +142,7 @@ class CopyArt extends Equatable {
     mpc,
     mpcBack,
     keptMpc,
+    sides,
   ];
 }
 

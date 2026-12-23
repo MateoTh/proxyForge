@@ -565,6 +565,12 @@ class _ForgePageState extends State<ForgePage> {
                                                         cubit.stepCardCopies,
                                                     onRemoveCard:
                                                         cubit.removeCard,
+                                                    twoSided: state
+                                                        .settings
+                                                        .print
+                                                        .twoSided,
+                                                    onCardSides:
+                                                        cubit.setCardSides,
                                                     onApplyAll:
                                                         cubit.applyToAllCopies,
                                                     onApplyVariantToAll:
@@ -955,6 +961,7 @@ class _ForgePageState extends State<ForgePage> {
             onOpen: cubit.openCard,
             embedded: true,
             frameBadges: state.settings.illustrationUpscale < 100,
+            twoSided: state.settings.print.twoSided,
             onDropImage: cubit.dropDesignOn,
             zoom: _tileHooks(cubit, preview),
             onOpenCopy: cubit.openCopy,

@@ -88,6 +88,8 @@ class CardCopiesControls extends StatelessWidget {
     required this.onStep,
     required this.onRemove,
     required this.rowWidth,
+    this.labelFrom = labelMinWidth,
+    this.linkFrom = linkMinWidth,
   });
 
   static const double labelMinWidth = 900;
@@ -101,6 +103,11 @@ class CardCopiesControls extends StatelessWidget {
 
   /// Largeur de la ligne des filtres.
   final double rowWidth;
+
+  /// Largeurs à partir desquelles « Exemplaires » et « Retirer du deck »
+  /// s'écrivent (FT-139 : plus tôt cédées quand la ligne est chargée).
+  final double labelFrom;
+  final double linkFrom;
 
   @override
   Widget build(BuildContext context) {
@@ -116,7 +123,7 @@ class CardCopiesControls extends StatelessWidget {
           height: 20,
           color: c.bd,
         ),
-        if (rowWidth >= labelMinWidth)
+        if (rowWidth >= labelFrom)
           Text(
             s.copiesStepperLabel,
             maxLines: 1,
@@ -135,7 +142,7 @@ class CardCopiesControls extends StatelessWidget {
         RemoveFromDeckLink(
           key: ForgeKeys.removeFromDeck,
           onTap: onRemove,
-          iconOnly: rowWidth < linkMinWidth,
+          iconOnly: rowWidth < linkFrom,
         ),
       ],
     );

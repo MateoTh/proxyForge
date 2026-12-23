@@ -48,6 +48,8 @@ abstract final class MobileKeys {
   static const sheetCopiesStepper = Key('mobile.sheet.copiesStepper');
   static const sheetCopiesMinus = Key('mobile.sheet.copiesMinus');
   static const sheetCopiesPlus = Key('mobile.sheet.copiesPlus');
+  static const sheetSidesRow = Key('mobile.sheet.sidesRow');
+  static const sheetSides = Key('mobile.sheet.sides');
   static const sheetRemoveFromDeck = Key('mobile.sheet.removeFromDeck');
   static Key sheetCopy(int index) => Key('mobile.sheet.copy.$index');
   static const sheetBody = Key('mobile.sheet.body');

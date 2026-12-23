@@ -650,6 +650,43 @@ mixin FlowStringsFr implements FlowStrings {
   @override
   String get removeFromDeckOnlyCard => f0.removeFromDeckOnlyCard;
   @override
+  String get sidesToPrintLabel => 'Côtés à imprimer';
+  static String _sides(TwoSidedPrint value) => switch (value) {
+    TwoSidedPrint.front => 'avant',
+    TwoSidedPrint.back => 'arrière',
+    TwoSidedPrint.both => 'les deux',
+  };
+  @override
+  String sidesPerSetting(TwoSidedPrint deck) =>
+      'Selon le réglage (${_sides(deck)})';
+  @override
+  String sidesPerSettingShort(TwoSidedPrint deck) =>
+      'Réglage (${_sides(deck)})';
+  @override
+  String get sidesPerSettingShortest => 'Réglage';
+  @override
+  String sidesScope(int copies) =>
+      copies > 1 ? 'pour cet exemplaire' : 'pour cette carte';
+  @override
+  String sidesScopeSentence(int copies) => 'Vaut ${sidesScope(copies)}.';
+  @override
+  String sidesSemantics(TwoSidedPrint? value, TwoSidedPrint deck, int copies) =>
+      '$sidesToPrintLabel : '
+      '${value == null ? sidesPerSetting(deck) : _sides(value)}, '
+      '${sidesScope(copies)}';
+  @override
+  String sidesCount(TwoSidedPrint value, int count) => switch (value) {
+    TwoSidedPrint.front => '$count avant',
+    TwoSidedPrint.back => '$count arrière',
+    TwoSidedPrint.both => '$count deux côtés',
+  };
+  @override
+  String sidesMark(TwoSidedPrint value) => switch (value) {
+    TwoSidedPrint.front => 'Avant seul',
+    TwoSidedPrint.back => 'Arrière seul',
+    TwoSidedPrint.both => 'Deux côtés',
+  };
+  @override
   String sheetCountLabel(int cards, int sheets) =>
       f0.sheetCountLabel(cards, sheets);
   @override

@@ -4,6 +4,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../domain/models/print_settings.dart';
 import '../cubit/forge_state.dart';
 import '../forge_keys.dart';
 import '../motion/fading_art.dart';
@@ -49,7 +50,12 @@ class CardFan extends StatefulWidget {
     this.onDropImage,
     this.revealLimit,
     this.designCount = 0,
+    this.twoSided = TwoSidedPrint.both,
   });
+
+  /// FT-139 : réglage du deck ; un exemplaire qui y fait exception porte son
+  /// repère (« Avant seul »).
+  final TwoSidedPrint twoSided;
 
   /// FT-077 : designs de Mes designs proposés pour la carte (indicateur
   /// après la légende) ; 0 : pas d'indicateur.
@@ -216,8 +222,14 @@ class _CardFanState extends State<CardFan> {
     final last = n - 1;
     final reduced = ForgeMotion.reducedOf(context);
 
+    // FT-139 : tous pareils, le mot n'est que sur l'exemplaire du dessus ;
+    // mélangés (Q8), sur chacun de ceux qui font exception.
+    final marks = [for (final card in w.copies) card.exceptionTo(w.twoSided)];
+    final mixed = marks.toSet().length > 1;
+
     Widget tile(int i) {
       final card = w.copies[i];
+      final mark = mixed || i == last ? marks[i] : null;
       final index = w.start + i;
       final open = w.openIndex == index;
       final backUrl = card.backThumbnailUrl;
@@ -242,24 +254,25 @@ class _CardFanState extends State<CardFan> {
                 ),
                 delay: _wave && !reduced ? _waveDelay(index) : Duration.zero,
               ),
-            if (card.dfc && backUrl == null)
-              const Positioned(top: 6, left: 6, child: DfcBadge()),
-            if (card.dfc && backUrl != null)
-              Positioned(
-                top: 0,
-                left: 0,
-                child: FlipBadgeButton(
-                  key: ForgeKeys.copyFlip(w.groupId, index),
-                  flipped: flipped,
-                  onTap: () => w.onFlip?.call(index),
-                ),
-              ),
-            if (i == last && w.badge)
-              Positioned(
-                top: 6,
-                right: 6,
-                child: QtyBadge(key: ForgeKeys.cardQty(card.key), qty: w.total),
-              ),
+            TileBadges(
+              leading: [
+                if (card.dfc && backUrl == null)
+                  Padding(
+                    padding: const EdgeInsets.all(6),
+                    child: DfcBadge(sides: mark),
+                  ),
+                if (card.dfc && backUrl != null)
+                  FlipBadgeButton(
+                    key: ForgeKeys.copyFlip(w.groupId, index),
+                    flipped: flipped,
+                    sides: mark,
+                    onTap: () => w.onFlip?.call(index),
+                  ),
+              ],
+              qty: i == last && w.badge
+                  ? QtyBadge(key: ForgeKeys.cardQty(card.key), qty: w.total)
+                  : null,
+            ),
             if (i == last && _hover && w.onZoom != null)
               Positioned(
                 right: 3,
@@ -274,7 +287,11 @@ class _CardFanState extends State<CardFan> {
       );
       Widget body = Semantics(
         button: true,
-        label: AppStrings.of(context).copyTileLabel(w.name, index),
+        label: [
+          AppStrings.of(context).copyTileLabel(w.name, index),
+          if (marks[i] case final value?)
+            AppStrings.of(context).sidesMark(value),
+        ].join(', '),
         excludeSemantics: true,
         child: MouseRegion(
           cursor: w.onOpen == null

@@ -8,6 +8,8 @@ import 'models/card_language.dart';
 import 'models/deck_entry.dart';
 import 'mpc/mpc_art.dart';
 import 'mpc/mpc_notation.dart';
+import 'models/print_settings.dart';
+import 'sides_notation.dart';
 
 /// Remplace l'extension et le numéro de toutes les lignes désignant [key],
 /// sans toucher au reste : quantité, `x`, nom et espaces de bord tels
@@ -57,6 +59,7 @@ String _rewriteLine(
   DeckParser parser, {
   Object? design = _keepDesign,
   Object? lang = _keepDesign,
+  Object? sides = _keepDesign,
   String? mpc,
 }) {
   final entry = parser.parseLine(line.trim());
@@ -83,6 +86,13 @@ String _rewriteLine(
     tags = tags.replaceAll(_designTagWithSpace, '');
     if (design is String) tags = '$tags${_designTag(design)}';
   }
+  // FT-139 : les côtés du groupe, en dernier ; sans exception, le suffixe du
+  // gabarit part (une valeur inconnue reste).
+  if (sides is TwoSidedPrint) {
+    tags = '${withoutSidesTags(tags)}${sidesTag(sides)}';
+  } else if (sides == null) {
+    tags = withoutSidesTags(tags, keepUnknown: true);
+  }
   // FT-138 : [mpc] remplace les suffixes MPC, en dernier ; `null` les garde.
   if (mpc != null) tags = '${tags.replaceAll(mpcTagWithSpace, '')}$mpc';
   final head = parser.withoutPrinting(body);
@@ -98,6 +108,7 @@ class CardLine extends Equatable {
     required this.number,
     this.design,
     this.lang,
+    this.sides,
     this.mpc,
     this.mpcBack,
   });
@@ -111,12 +122,25 @@ class CardLine extends Equatable {
   /// suffixe (la ligne suit la langue préférée).
   final CardLanguage? lang;
 
+  /// Côtés à imprimer de ces exemplaires (FT-139) : `[côtés: avant]` écrit ;
+  /// `null` : pas de suffixe (ils suivent le réglage du deck).
+  final TwoSidedPrint? sides;
+
   /// Arts MPC du recto et du verso (FT-138) ; `null` : aucun suffixe.
   final MpcArt? mpc;
   final MpcArt? mpcBack;
 
   @override
-  List<Object?> get props => [qty, set, number, design, lang, mpc, mpcBack];
+  List<Object?> get props => [
+    qty,
+    set,
+    number,
+    design,
+    lang,
+    sides,
+    mpc,
+    mpcBack,
+  ];
 }
 
 /// Réécrit les lignes d'une carte (FT-065) : la première ligne de la section
@@ -124,11 +148,13 @@ class CardLine extends Equatable {
 /// ligne par groupe de [groups] (quantité et `(SET) numéro` remplacés ; `x`,
 /// nom, suffixes d'export, espaces et fin de ligne conservés) ; les autres
 /// lignes de la carte disparaissent. Lignes paires (FT-023), section
-/// `// Jetons` et autres lignes : octet pour octet.
+/// `// Jetons` et autres lignes : octet pour octet. [keepSides] : le suffixe
+/// `[côtés: …]` du gabarit reste tel qu'écrit (carte à une face, FT-139).
 String rewriteCardLines(
   String text, {
   required Set<CardKey> lineKeys,
   required List<CardLine> groups,
+  bool keepSides = false,
   DeckParser parser = const DecklistParser(),
 }) {
   final out = StringBuffer();
@@ -169,6 +195,7 @@ String rewriteCardLines(
             parser,
             design: g.design,
             lang: g.lang,
+            sides: keepSides ? _keepDesign : g.sides,
             mpc: mpcTags(g.mpc, g.mpcBack),
           ).replaceFirstMapped(
             // Sans quantité écrite (1 par défaut), elle est ajoutée.
@@ -269,17 +296,21 @@ class LineArt extends Equatable {
 /// ligne sans quantité (1) la reçoit ; à 0, la ligne disparaît. Les autres
 /// lignes, octet pour octet. FT-138 : la ligne est la dernière qui porte
 /// [art] ; à défaut (`null`, ou une carte dont aucune ligne ne l'écrit), la
-/// dernière de la carte.
+/// dernière de la carte. [where] restreint les lignes dans les deux cas
+/// (FT-139 : celles des mêmes côtés à imprimer).
 String stepCardLine(
   String text, {
   required Set<CardKey> lineKeys,
   required int delta,
   LineArt? art,
+  bool Function(DeckEntry entry)? where,
   DeckParser parser = const DecklistParser(),
 }) {
   final rows = _mainRows(text, parser);
   bool ours((_Row, DeckEntry?) r) =>
-      r.$2 != null && lineKeys.contains(r.$2!.key);
+      r.$2 != null &&
+      lineKeys.contains(r.$2!.key) &&
+      (where == null || where(r.$2!));
   var index = rows.lastIndexWhere(
     (r) => ours(r) && art?.shownBy(r.$2!) == true,
   );
@@ -325,6 +356,34 @@ String removeCardLines(
   final droppedTail = lastKept < rows.length - 1 && rows.last.$1.ending.isEmpty;
   return _join(kept, droppedLast: droppedTail);
 }
+
+/// La ligne [line] avec le suffixe de [sides] pour seul `[côtés: …]`
+/// (FT-139) ; `null` le retire. Une ligne qui dit déjà [sides] reste telle
+/// qu'écrite ; espaces de fin gardés.
+String withSidesTag(String line, TwoSidedPrint? sides) {
+  final body = line.trimRight();
+  final tags = DecklistParser.trailingTags.firstMatch(body)?.group(0) ?? '';
+  if (sides != null && readSidesTags(tags) == sides) return line;
+  final kept = withoutSidesTags(tags);
+  if (sides == null && kept == tags) return line;
+  return '${body.substring(0, body.length - tags.length)}$kept'
+      '${sides == null ? '' : sidesTag(sides)}${line.substring(body.length)}';
+}
+
+/// FT-139 : « Côtés à imprimer » d'une carte à un exemplaire. Seul le suffixe `[côtés: …]` change, sur
+/// toutes les lignes de la section principale dont la clé est dans
+/// [lineKeys] ; les autres lignes, octet pour octet.
+String rewriteCardSides(
+  String text, {
+  required Set<CardKey> lineKeys,
+  required TwoSidedPrint? sides,
+  DeckParser parser = const DecklistParser(),
+}) => _join([
+  for (final (row, entry) in _mainRows(text, parser))
+    entry != null && lineKeys.contains(entry.key)
+        ? (line: withSidesTag(row.line, sides), ending: row.ending)
+        : row,
+], droppedLast: false);
 
 /// Renomme le suffixe `[perso: from]` en `[perso: to]` sur toutes les lignes
 /// (FT-077) ; `to == null` le retire. Nom comparé sans casse ; le reste,

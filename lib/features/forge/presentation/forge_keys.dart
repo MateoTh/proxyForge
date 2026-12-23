@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../domain/models/card_language.dart';
 import '../domain/models/deck_entry.dart';
+import '../domain/models/print_settings.dart' show TwoSidedPrint;
 import 'cubit/forge_state.dart' show ArtCategory;
 
 /// Clés stables pour les tests widget.
@@ -220,6 +221,12 @@ abstract final class ForgeKeys {
   static const copiesMinus = Key('forge.copies.minus');
   static const copiesPlus = Key('forge.copies.plus');
   static const removeFromDeck = Key('forge.copies.removeFromDeck');
+
+  // FT-139 : « Côtés à imprimer » (`null` : « Selon le réglage »).
+  static const sidesDivider = Key('forge.sides.divider');
+  static const sidesMenu = Key('forge.sides.menu');
+  static Key sidesOption(TwoSidedPrint? value) =>
+      Key('forge.sides.option.${value?.name ?? 'setting'}');
   static const previewFooterCount = Key('forge.preview.footerCount');
   static const filterList = Key('forge.filters.list');
   static const filterSearch = Key('forge.filters.search');

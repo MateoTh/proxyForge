@@ -30,6 +30,7 @@ import 'ports/upscale_runner.dart';
 import 'ports/workspace.dart';
 import 'image_cache_naming.dart';
 import 'print_planner.dart';
+import 'printed_sides.dart';
 import 'token_pairer.dart';
 
 /// Le pipeline, pur, sur ports : parse → résout → télécharge → upscale (un
@@ -333,17 +334,21 @@ class _Run {
     );
 
     // 3. Téléchargement (cache d'abord).
+    // FT-139 (Q7) : seulement les faces que le PDF imprime.
+    final printed = printedFaces(
+      entries,
+      resolved,
+      request.settings.print.twoSided,
+    );
     final faces = [
       for (final card in resolved.values)
-        for (final face in card.faces) (card.key, face),
+        for (final face in card.faces)
+          if (printed.contains((card.key, face.side))) (card.key, face),
     ];
     // FT-096 : la grille de l'écran En cours, une image par face.
     _emit(
       DownloadStarted(
-        names: [
-          for (final card in resolved.values)
-            for (final _ in card.faces) card.name,
-        ],
+        names: [for (final (key, _) in faces) resolved[key]!.name],
       ),
     );
     final raw = <(CardKey, FaceSide), String>{};

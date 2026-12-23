@@ -452,7 +452,6 @@ class PrintPlanner {
     final extras = <_Copy>[];
     for (final spec in mergedCopies(entries, resolved)) {
       var front = images[(spec.front, FaceSide.front)];
-      if (front == null) continue;
       final card = resolved[spec.front]!;
       String? back;
       if (spec.back case final backKey?) {
@@ -464,7 +463,8 @@ class PrintPlanner {
         // design perso à verso. « Avant » / « Arrière » n'impriment que
         // cette face, comme une carte à une face (dos choisi au verso).
         final backFace = images[(spec.front, FaceSide.back)];
-        switch (settings.twoSided) {
+        // FT-139 : l'exception de la ligne passe avant le réglage du deck.
+        switch (spec.sides ?? settings.twoSided) {
           case TwoSidedPrint.both:
             back = backFace;
           case TwoSidedPrint.front:
@@ -473,6 +473,8 @@ class PrintPlanner {
             front = backFace ?? front;
         }
       }
+      // FT-139 (Q7) : seule la face imprimée est téléchargée.
+      if (front == null) continue;
       final target = card.kind.isExtra ? extras : cards;
       for (var i = 0; i < spec.qty; i++) {
         target.add(_Copy(front, back));

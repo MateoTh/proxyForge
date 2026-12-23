@@ -1,0 +1,45 @@
+<!DOCTYPE html><html lang="fr"><meta charset="utf-8"><title>FT-139 — maquette et app</title>
+<style>body{font:14px system-ui;background:#1a1916;color:#eee;margin:24px}h1{font-size:20px}h2{margin:32px 0 6px;font-size:16px}p{color:#aaa;margin:0 0 8px;max-width:1100px}.r{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}img{max-width:100%;border:1px solid #444}.l{font:12px monospace;color:#999;margin-bottom:4px}.ph img{max-width:400px}</style>
+<h1>FT-139 · Côtés à imprimer, carte par carte : maquette à gauche, app à droite</h1>
+<p>App : <code>tool/qa/ft139_deux_cotes_captures_test.dart</code>, avec le deck et les images de la maquette. Maquette : cadres DC tirés de la page HTML par Chrome sans tête.</p>
+
+<h2>DC1 · Le menu à sa valeur par défaut (sombre)</h2><p>Valki, deux exemplaires, une seule impression : l’app ne montre alors aucun filtre (règle FT-124).</p><div class="r "><div><div class="l">maquette DC1</div><img src="maquette/DC1.png"></div><div><div class="l">app 1280x720</div><img src="app/dc01-defaut-dark-1280x720.png"></div></div>
+
+<h2>DC1c · Le même en clair</h2><div class="r "><div><div class="l">maquette DC1c</div><img src="maquette/DC1c.png"></div><div><div class="l">app 1280x720</div><img src="app/dc01c-defaut-light-1280x720.png"></div></div>
+
+<h2>DC2 · Le menu ouvert</h2><p>Quatre valeurs, celle du moment cochée.</p><div class="r "><div><div class="l">maquette DC2</div><img src="maquette/DC2.png"></div><div><div class="l">app 1280x720</div><img src="app/dc02-menu-ouvert-dark-1280x720.png"></div></div>
+
+<h2>DC3 · Exception « Avant »</h2><p>Champ en gras, filet marqué ; repère sur la tuile. Depuis le retour de Matéo (Q8), le choix vaut pour l’exemplaire ouvert seul : « pour cet exemplaire », là où la maquette dit « pour les 2 exemplaires ».</p><div class="r "><div><div class="l">maquette DC3</div><img src="maquette/DC3.png"></div><div><div class="l">app 1280x720</div><img src="app/dc03-avant-dark-1280x720.png"></div></div>
+
+<h2>DC4 · Carte à un seul côté</h2><p>Pas de menu.</p><div class="r "><div><div class="l">maquette DC4</div><img src="maquette/DC4.png"></div><div><div class="l">app 1280x720</div><img src="app/dc04-un-cote-dark-1280x720.png"></div></div>
+
+<h2>DC5 · Grille, « Avant seul »</h2><p>Delver suit le réglage : pictogramme seul. Son image, absente de la maquette importée, est remplacée par une autre carte.</p><div class="r "><div><div class="l">maquette DC5</div><img src="maquette/DC5.png"></div><div><div class="l">app 1280x720</div><img src="app/dc05-grille-avant-dark-1280x720.png"></div></div>
+
+<h2>DC6 · Grille, « Arrière seul »</h2><div class="r "><div><div class="l">maquette DC6</div><img src="maquette/DC6.png"></div><div><div class="l">app 1280x720</div><img src="app/dc06-grille-arriere-dark-1280x720.png"></div></div>
+
+<h2>DC7 · Réglage du deck « Avant », exception « Les deux »</h2><div class="r "><div><div class="l">maquette DC7</div><img src="maquette/DC7.png"></div><div><div class="l">app 1280x720</div><img src="app/dc07-reglage-avant-dark-1280x720.png"></div></div>
+
+<h2>DC8 · Le même cas, la grille</h2><div class="r "><div><div class="l">maquette DC8</div><img src="maquette/DC8.png"></div><div><div class="l">app 1280x720</div><img src="app/dc08-grille-deux-cotes-dark-1280x720.png"></div></div>
+
+<h2>DC12 · 960 px, le menu seul</h2><div class="r "><div><div class="l">maquette DC12</div><img src="maquette/DC12.png"></div><div><div class="l">app 960x680</div><img src="app/dc12-defaut-dark-960x680.png"></div></div>
+
+<h2>DC13 · 960 px, le menu ouvert</h2><div class="r "><div><div class="l">maquette DC13</div><img src="maquette/DC13.png"></div><div><div class="l">app 960x680</div><img src="app/dc13-menu-ouvert-dark-960x680.png"></div></div>
+
+<h2>DC9 · Téléphone, la feuille</h2><div class="r ph"><div><div class="l">maquette DC9</div><img src="maquette/DC9.png"></div><div><div class="l">app 390x844</div><img src="app/dc09-telephone-390x844.png"></div></div>
+
+<h2>DC10 · Téléphone, le menu ouvert</h2><div class="r ph"><div><div class="l">maquette DC10</div><img src="maquette/DC10.png"></div><div><div class="l">app 390x844</div><img src="app/dc10-telephone-menu-390x844.png"></div></div>
+
+<h2>DC11 · Téléphone, la grille</h2><div class="r ph"><div><div class="l">maquette DC11</div><img src="maquette/DC11.png"></div><div><div class="l">app 390x844</div><img src="app/dc11-telephone-grille-390x844.png"></div></div>
+
+<h2>DC14 · La ligne des filtres aux quatre largeurs (maquette)</h2><div class="r"><div><div class="l">maquette DC14</div><img src="maquette/DC14.png"></div></div>
+
+<h2>DC14 · App, les quatre largeurs</h2><div class="r"><div><div class="l">app 1280</div><img src="app/dc14-1280-dark-1280x720.png"></div><div><div class="l">app 960</div><img src="app/dc14-960-dark-960x680.png"></div><div><div class="l">app 880</div><img src="app/dc14-880-dark-880x680.png"></div><div><div class="l">app 740 (le compteur reste, écart E1)</div><img src="app/dc14-740-dark-740x680.png"></div></div>
+
+<h2>Q4 · Trois filtres à 960 px (pas d’écran dans la maquette)</h2><div class="r"><div><div class="l">app</div><img src="app/q4-trois-filtres-dark-960x680.png"></div><div><div class="l">app, menu ouvert</div><img src="app/q4-trois-filtres-menu-dark-960x680.png"></div></div>
+
+<h2>Q8 · Un exemplaire sur trois fait exception</h2><div class="r"><div><div class="l">app sombre, le premier : son mot est recouvert, la légende le compte</div><img src="app/eventail-avant-dark-1280x720.png"></div><div><div class="l">app sombre, le dernier</div><img src="app/eventail-dernier-dark-1280x720.png"></div><div><div class="l">app clair, le premier</div><img src="app/eventail-avant-light-1280x720.png"></div><div><div class="l">téléphone, un sur deux</div><img src="app/telephone-deux-exemplaires-390x844.png"></div></div>
+
+<h2>Anglais</h2><div class="r"><div><div class="l">app</div><img src="app/en-dc02-menu-ouvert-1280x720.png"></div><div><div class="l">app</div><img src="app/en-dc05-grille-avant-1280x720.png"></div><div><div class="l">app 960</div><img src="app/en-dc12-defaut-960x680.png"></div><div><div class="l">téléphone</div><img src="app/en-dc09-telephone-390x844.png"></div></div>
+
+<h2>Petit téléphone et web étroit</h2><div class="r"><div><div class="l">téléphone 360 × 640 : la ligne défile (Q5)</div><img src="app/dc09-telephone-court-360x640.png"></div><div><div class="l">web étroit</div><img src="app/dc09-web-etroit-390x844.png"></div></div>
+</html>

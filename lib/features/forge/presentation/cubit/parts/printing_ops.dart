@@ -291,7 +291,8 @@ mixin _PrintingOps on _ForgeCubitBase {
               m.mpcBack == g.mpcBack &&
               m.keptMpc == g.keptMpc &&
               m.printKey == g.printKey &&
-              m.explicitLang == g.explicitLang,
+              m.explicitLang == g.explicitLang &&
+              m.sides == g.sides,
         );
         if (i < 0) {
           merged.add(g);
@@ -317,7 +318,8 @@ mixin _PrintingOps on _ForgeCubitBase {
               c.mpc == card.mpc &&
               c.mpcBack == card.mpcBack &&
               c.keptMpc == card.keptMpc &&
-              c.explicitLang == language,
+              c.explicitLang == language &&
+              c.sides == card.sides,
         )
         .firstOrNull;
     if (reopened != null && reopened.key != q.open) {

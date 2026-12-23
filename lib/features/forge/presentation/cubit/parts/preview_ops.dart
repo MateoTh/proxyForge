@@ -109,7 +109,7 @@ mixin _PreviewOps on _ForgeCubitBase {
       cards: cards,
       originals: {
         for (final id in {for (final c in cards) c.groupId})
-          id: _composition(cards, id),
+          id: PreviewState.compositionOf(cards.where((c) => c.groupId == id)),
       },
       undo: null,
       tokens: section.tokens,
@@ -251,7 +251,18 @@ mixin _PreviewOps on _ForgeCubitBase {
     var result = _lastResolve;
     final before = _cardsBuild;
     try {
-      if (reresolve || result == null) {
+      // Une ligne écrite depuis (impression choisie, exemplaire à part) a une
+      // clé que la dernière résolution ne connaît pas.
+      final known = result?.resolved.keys.toSet() ?? const <CardKey>{};
+      final missing = {...?result?.notFound.map((n) => n.name)};
+      if (reresolve ||
+          result == null ||
+          parsed.entries.any(
+            (e) =>
+                e.back == null &&
+                !known.contains(e.key) &&
+                !missing.contains(e.name),
+          )) {
         result = await _cardResolver.resolve(parsed.entries);
         // Une construction partie pendant la résolution prime.
         if (before != _cardsBuild) return false;
@@ -283,6 +294,13 @@ mixin _PreviewOps on _ForgeCubitBase {
         ];
         open =
             (group.where((c) => CopyArt.of(c) == CopyArt.of(was)).firstOrNull ??
+                    group
+                        .where(
+                          (c) =>
+                              c.printKey == was.printKey &&
+                              c.sides == was.sides,
+                        )
+                        .firstOrNull ??
                     group
                         .where((c) => c.printKey == was.printKey)
                         .firstOrNull ??
@@ -381,6 +399,7 @@ mixin _PreviewOps on _ForgeCubitBase {
       setCode: c.set.isEmpty ? null : c.set,
       number: c.number.isEmpty ? null : c.number,
       back: back,
+      sides: c.sides,
     );
     void register(PreviewCard c) {
       final key = entryOf(c, 1).key;
@@ -477,28 +496,31 @@ List<PreviewCard> _previewCards(
   CardLanguage preferred = CardLanguage.en,
   bool showsMpc = true,
 }) {
-  final quantities = <CardKey, int>{};
-  final firstEntry = <CardKey, DeckEntry>{};
+  // FT-139 (Q8) : les mêmes côtés à imprimer, sinon un groupe à part.
+  final quantities = <(CardKey, TwoSidedPrint?), int>{};
+  final firstEntry = <(CardKey, TwoSidedPrint?), DeckEntry>{};
   for (final e in entries) {
-    quantities.update(e.key, (q) => q + e.qty, ifAbsent: () => e.qty);
-    firstEntry.putIfAbsent(e.key, () => e);
+    final line = (e.key, sidesOf(e, result.resolved[e.key]));
+    quantities.update(line, (q) => q + e.qty, ifAbsent: () => e.qty);
+    firstEntry.putIfAbsent(line, () => e);
   }
   return [
-    for (final MapEntry(key: decklistKey, value: qty) in quantities.entries)
-      if (result.resolved[decklistKey] case final card?)
+    for (final MapEntry(key: line, value: qty) in quantities.entries)
+      if (result.resolved[line.$1] case final card?)
         if (card.kind.isExtra == extras)
           _previewCard(
-            firstEntry[decklistKey]!,
+            firstEntry[line]!,
             card,
             qty,
             print:
-                result.resolved[switch (firstEntry[decklistKey]!) {
+                result.resolved[switch (firstEntry[line]!) {
                   final e when e.mpcBound => e.languageKey,
                   final e => e.printKey,
                 }],
             library: library,
             fallen: fallen,
             preferred: preferred,
+            sides: line.$2,
             showsMpc: showsMpc,
           ),
   ];
@@ -521,11 +543,6 @@ List<PreviewCard> _groupCards(List<PreviewCard> cards) {
   return [for (final groups in byId.values) ...groups];
 }
 
-Map<CardKey, int> _composition(List<PreviewCard> cards, String id) => {
-  for (final c in cards)
-    if (c.groupId == id) c.key: c.qty,
-};
-
 /// [showsMpc] faux : le jeu n'a pas le catalogue MPC (FT-138) ; une ligne qui
 /// en porte un art montre son impression, et le garde.
 PreviewCard _previewCard(
@@ -536,6 +553,7 @@ PreviewCard _previewCard(
   DesignLibrary library = const DesignLibrary([]),
   Set<CardKey> fallen = const {},
   CardLanguage preferred = CardLanguage.en,
+  TwoSidedPrint? sides,
   bool showsMpc = true,
 }) {
   final hidesMpc = entry.mpcBound && !showsMpc;
@@ -558,7 +576,7 @@ PreviewCard _previewCard(
   if (entry.designId case final id?) {
     final design = library.byId(id)!;
     return PreviewCard(
-      key: entry.key,
+      key: PreviewCard.keyFor(entry.key, sides),
       decklistKey: printingKey,
       originalKey: entry.key,
       name: card.name,
@@ -589,6 +607,7 @@ PreviewCard _previewCard(
       ],
       printLarge: print?.faces ?? const [],
       details: (print ?? card).details,
+      sides: sides,
     );
   }
   // FT-138 : une ligne liée à un art MPC est son propre groupe ; ses faces
@@ -599,7 +618,7 @@ PreviewCard _previewCard(
       ? mpcKey(printingKey, entry.mpc, entry.mpcBack)
       : printingKey;
   return PreviewCard(
-    key: key,
+    key: PreviewCard.keyFor(key, sides),
     decklistKey: entry.printKey,
     originalKey: key,
     name: card.name,
@@ -636,5 +655,6 @@ PreviewCard _previewCard(
     ],
     printLarge: entry.mpcBound ? print?.faces : null,
     details: card.details,
+    sides: sides,
   );
 }

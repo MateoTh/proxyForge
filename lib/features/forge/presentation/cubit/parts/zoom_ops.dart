@@ -8,13 +8,14 @@ mixin _ZoomOps on _ForgeCubitBase {
   /// la tuile n'est pas agrandissable.
   void openZoom(CardKey key) {
     final p = state.preview;
-    if (p == null || !p.zoomStops.contains(key)) return;
+    final stop = p?.zoomStopFor(key);
+    if (p == null || stop == null) return;
     _emitPreview(
       p.copyWith(
         zoom: ZoomSession(
           mode: ZoomMode.cards,
-          card: key,
-          face: p.flipped.contains(key) ? FaceSide.back : FaceSide.front,
+          card: stop,
+          face: p.flipped.contains(stop) ? FaceSide.back : FaceSide.front,
         ),
       ),
     );

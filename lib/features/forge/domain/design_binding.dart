@@ -90,6 +90,7 @@ DesignBinding bindDesigns(
           back: e.back,
           design: design.name,
           designId: design.id,
+          sides: e.sides,
           lang: e.lang,
           // FT-138 : couverts par le design, mais toujours écrits.
           mpc: e.mpc,

@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 
 import 'dart:math' as math;
 
+import '../../../../l10n/app_strings.dart';
 import '../../domain/copy_slots.dart';
 import '../../domain/models/deck_entry.dart';
+import '../../domain/models/print_settings.dart';
 import '../cubit/forge_state.dart';
 import '../formats.dart';
 import 'card_fan.dart';
@@ -29,7 +31,12 @@ class PreviewGrid extends StatelessWidget {
     this.onFlipCopy,
     this.onDropCopy,
     this.revealLimit,
+    this.twoSided = TwoSidedPrint.both,
   });
+
+  /// FT-139 : le réglage « Cartes à deux côtés » du deck ; une carte qui
+  /// dit autre chose porte son repère.
+  final TwoSidedPrint twoSided;
 
   /// FT-122 : ordonnée (globale) du haut du panneau ; l'éventail ouvert
   /// défile au-dessus.
@@ -91,18 +98,35 @@ class PreviewGrid extends StatelessWidget {
   /// Légende d'un éventail (FT-122) : FT-125 (retour d'essai), le badge
   /// ×N dit le nombre — un seul art, son code seul (« OTJ 272 ») ;
   /// plusieurs, « 4 × BLB 262 · 3 × DSK 272 ».
-  static String legendOf(PreviewState preview, String groupId) {
-    // FT-138 : les exemplaires qui montrent la même image se comptent
-    // ensemble.
+  ///
+  /// Une image une seule fois, quels que soient l'art indisponible gardé
+  /// (FT-138) et les côtés à imprimer (FT-139, Q8) ; si seule une partie des
+  /// exemplaires fait exception au réglage [twoSided], la légende les compte
+  /// (« KHM 114 · 1 arrière »).
+  static String legendOf(
+    PreviewState preview,
+    String groupId, {
+    TwoSidedPrint twoSided = TwoSidedPrint.both,
+    AppStrings? strings,
+  }) {
     final slots = preview.slotsOf(groupId);
-    final lines = CopySlots.lines([for (final a in slots) a.shown]);
-    String code(CopyArt art) => _artCode(
-      preview.groupForArt(groupId, slots.firstWhere((a) => a.shown == art))!,
-    );
-    if (lines.length == 1) return code(lines.first.art);
-    return splitCodesLegend([
-      for (final l in lines) (qty: l.qty, code: code(l.art)),
+    final lines = CopySlots.lines([for (final a in slots) a.image]);
+    String code(CopyArt art) => _artCode(preview.groupShowing(groupId, art)!);
+    final codes = lines.length == 1
+        ? code(lines.first.art)
+        : splitCodesLegend([
+            for (final l in lines) (qty: l.qty, code: code(l.art)),
+          ]);
+    final marks = CopySlots.lines([
+      for (final a in slots)
+        preview.groupForArt(groupId, a)!.exceptionTo(twoSided),
     ]);
+    if (strings == null || marks.length < 2) return codes;
+    return [
+      codes,
+      for (final m in marks)
+        if (m.art case final value?) strings.sidesCount(value, m.qty),
+    ].join(' · ');
   }
 
   @override
@@ -177,7 +201,12 @@ class PreviewGrid extends StatelessWidget {
                   }
                 }
               }
-              final legend = legendOf(preview, groupId);
+              final legend = legendOf(
+                preview,
+                groupId,
+                twoSided: twoSided,
+                strings: AppStrings.of(context),
+              );
               final ref = preview.openCopyRef;
               final undo = preview.undo;
               final flash =
@@ -222,6 +251,7 @@ class PreviewGrid extends StatelessWidget {
                         : () => zoom!.onZoom(copies.last.key),
                     revealLimit: revealLimit,
                     designCount: preview.designCount(copies.first),
+                    twoSided: twoSided,
                     onDropImage: onDropCopy == null || card.identity == null
                         ? null
                         : (i, path) => onDropCopy!(CopyRef(groupId, i), path),
@@ -234,12 +264,13 @@ class PreviewGrid extends StatelessWidget {
               span(item.length),
               item.length == 1
                   ? CardTile(
-                      key: ValueKey('tile-${card.key.value}'),
+                      key: ValueKey('tile-${card.artKey.value}'),
                       card: card,
                       thumbnailImage: thumbnailImage,
                       open: preview.open == card.key,
                       frameBadge: frameBadges && card.unknownFrame,
                       designCount: preview.designCount(card),
+                      sidesMark: card.exceptionTo(twoSided),
                       preferredLanguage: preview.preferredLanguage,
                       onDropImage: onDropImage == null || card.identity == null
                           ? null

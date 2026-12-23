@@ -5,6 +5,7 @@ import '../../../domain/models/card_face.dart';
 import '../../../domain/models/card_language.dart';
 import '../../../domain/models/design.dart';
 import '../../../domain/models/deck_entry.dart';
+import '../../../domain/models/print_settings.dart';
 import '../../../domain/mpc/mpc_art.dart';
 import '../../../domain/ports/scan_source.dart';
 import 'copy_art.dart';
@@ -46,6 +47,7 @@ class PreviewCard extends Equatable {
     this.large = const [],
     List<CardFace>? printLarge,
     this.details = const CardDetails(),
+    this.sides,
   }) : decklistKey = decklistKey ?? key,
        printThumbnailUrl = printThumbnailUrl ?? thumbnailUrl,
        printBackThumbnailUrl = printBackThumbnailUrl ?? backThumbnailUrl,
@@ -136,6 +138,29 @@ class PreviewCard extends Equatable {
   /// Noms et artistes de face, édition, année, cadre (FT-084).
   final CardDetails details;
 
+  /// Côtés à imprimer choisis pour ces exemplaires (FT-139) ; `null` : le
+  /// réglage du deck. Ils font partie de [key], comme la langue : deux lignes
+  /// du même art et de côtés différents sont deux groupes.
+  final TwoSidedPrint? sides;
+
+  /// La clé du groupe d'art [art] et de côtés [sides] (`khm-114#back`).
+  static CardKey keyFor(CardKey art, TwoSidedPrint? sides) =>
+      sides == null ? art : CardKey('${art.value}#${sides.name}');
+
+  /// [key] sans les côtés à imprimer : l'art seul.
+  CardKey get artKey {
+    final suffix = sides == null ? '' : '#${sides!.name}';
+    final value = key.value;
+    return suffix.isNotEmpty && value.endsWith(suffix)
+        ? CardKey(value.substring(0, value.length - suffix.length))
+        : key;
+  }
+
+  /// L'exception à montrer sur la tuile face au réglage [deck] : aucune pour
+  /// une carte à une face, ou si elle dit la même chose que le réglage.
+  TwoSidedPrint? exceptionTo(TwoSidedPrint deck) =>
+      dfc && sides != deck ? sides : null;
+
   /// Image grande de la face [side], `null` si elle n'est pas connue.
   CardFace? largeOf(FaceSide side) {
     for (final f in large) {
@@ -162,7 +187,7 @@ class PreviewCard extends Equatable {
   /// sans lui, la ligne est sa propre carte.
   String get groupId => identity ?? decklistKey.value;
 
-  bool get modified => key != originalKey;
+  bool get modified => artKey != originalKey;
 
   String get code => '${set.toUpperCase()} $number';
 
@@ -216,6 +241,7 @@ class PreviewCard extends Equatable {
           ],
     printLarge: _printLarge,
     details: details,
+    sides: sides,
   );
 
   PreviewCard withQty(int qty) => PreviewCard(
@@ -247,6 +273,7 @@ class PreviewCard extends Equatable {
     large: large,
     printLarge: _printLarge,
     details: details,
+    sides: sides,
   );
 
   /// Le même groupe, langue choisie à la main [chosen] (`null` : suit la
@@ -280,6 +307,40 @@ class PreviewCard extends Equatable {
     large: large,
     printLarge: _printLarge,
     details: details,
+    sides: sides,
+  );
+
+  /// Le même groupe, côtés à imprimer [value] (FT-139).
+  PreviewCard withSides(TwoSidedPrint? value) => PreviewCard(
+    key: keyFor(artKey, value),
+    decklistKey: decklistKey,
+    originalKey: originalKey,
+    name: name,
+    set: set,
+    number: number,
+    qty: qty,
+    dfc: dfc,
+    thumbnailUrl: thumbnailUrl,
+    backThumbnailUrl: backThumbnailUrl,
+    identity: identity,
+    unknownFrame: unknownFrame,
+    lineKeys: _lineKeys,
+    design: design,
+    missingDesign: missingDesign,
+    mpc: mpc,
+    mpcBack: mpcBack,
+    keptMpc: keptMpc,
+    printThumbnailUrl: printThumbnailUrl,
+    printBackThumbnailUrl: printBackThumbnailUrl,
+    lang: lang,
+    explicitLang: explicitLang,
+    fallback: fallback,
+    lowRes: lowRes,
+    printedName: printedName,
+    large: large,
+    printLarge: _printLarge,
+    details: details,
+    sides: value,
   );
 
   /// FT-138 : une clé libre à côté des [groups] de la carte. Deux arts qui ne
@@ -289,15 +350,16 @@ class PreviewCard extends Equatable {
     final art = CopyArt.of(this);
     bool taken(CardKey k) =>
         groups.any((g) => g.key == k && CopyArt.of(g) != art);
-    var free = key;
-    while (taken(free)) {
+    // La marque va à l'art : les côtés (FT-139) restent en fin de clé.
+    var free = artKey;
+    while (taken(keyFor(free, sides))) {
       free = CardKey('${free.value}$_apartMark');
     }
-    return free == key ? this : _withKey(free, keptMpc);
+    return free == artKey ? this : _withKey(keyFor(free, sides), keptMpc);
   }
 
   static const _apartMark = '~~';
-  bool get _apart => key.value.endsWith(_apartMark);
+  bool get _apart => artKey.value.endsWith(_apartMark);
 
   /// FT-138 : la même image, sur un exemplaire qui garde [kept].
   PreviewCard withKept(({MpcArt? front, MpcArt? back})? kept) {
@@ -305,10 +367,11 @@ class PreviewCard extends Equatable {
     final base = lang == CardLanguage.en
         ? printKey
         : CardKey('${printKey.value}~${lang.code}');
-    return _withKey(switch (kept) {
+    final art = switch (kept) {
       (:final front, :final back) => mpcKey(base, front, back),
       null => base,
-    }, kept);
+    };
+    return _withKey(keyFor(art, sides), kept);
   }
 
   /// FT-138 : le design parti, la ligne retrouve l'art qu'il couvrait,
@@ -354,6 +417,7 @@ class PreviewCard extends Equatable {
         large: large,
         printLarge: _printLarge,
         details: details,
+        sides: sides,
       );
 
   /// Le même groupe sur sa propre ligne `qty Nom (SET) numéro` (FT-065) :
@@ -363,13 +427,13 @@ class PreviewCard extends Equatable {
   PreviewCard onOwnLine(int qty, {bool dropMissing = false}) => PreviewCard(
     key: key,
     decklistKey:
-        key == printKey ||
+        artKey == printKey ||
             (design == null &&
                 !hasMpc &&
                 keptMpc == null &&
                 lang == CardLanguage.en &&
                 !_apart)
-        ? key
+        ? artKey
         : printKey,
     originalKey: originalKey,
     name: name,
@@ -396,6 +460,7 @@ class PreviewCard extends Equatable {
     large: large,
     printLarge: _printLarge,
     details: details,
+    sides: sides,
   );
 
   /// Deux lignes de la même impression : un seul groupe (FT-065).
@@ -428,12 +493,13 @@ class PreviewCard extends Equatable {
     large: large,
     printLarge: _printLarge,
     details: details,
+    sides: sides,
   );
 
   /// Le groupe habillé de [d] (FT-077) : clé `perso-<id>`, vignettes du
   /// design, même impression de ligne.
   PreviewCard withDesign(Design d) => PreviewCard(
-    key: CardKey('perso-${d.id}'),
+    key: keyFor(CardKey('perso-${d.id}'), sides),
     decklistKey: printKey,
     originalKey: originalKey,
     name: name,
@@ -474,6 +540,7 @@ class PreviewCard extends Equatable {
     ],
     printLarge: _printLarge,
     details: details,
+    sides: sides,
   );
 
   /// Le groupe habillé des arts MPC [front] et [back] (FT-138) : même
@@ -482,12 +549,15 @@ class PreviewCard extends Equatable {
     CardFace face(FaceSide side, MpcArt art) =>
         CardFace(side: side, imageUrl: art.largeUrl, source: CardFace.mpc);
     return PreviewCard(
-      key: mpcKey(
-        lang == CardLanguage.en
-            ? printKey
-            : CardKey('${printKey.value}~${lang.code}'),
-        front,
-        back,
+      key: keyFor(
+        mpcKey(
+          lang == CardLanguage.en
+              ? printKey
+              : CardKey('${printKey.value}~${lang.code}'),
+          front,
+          back,
+        ),
+        sides,
       ),
       decklistKey: printKey,
       originalKey: originalKey,
@@ -521,12 +591,13 @@ class PreviewCard extends Equatable {
       ],
       printLarge: _printLarge,
       details: details,
+      sides: sides,
     );
   }
 
   /// Le groupe rendu à l'impression Scryfall de sa ligne (FT-077).
   PreviewCard withoutDesign() => PreviewCard(
-    key: printKey,
+    key: keyFor(printKey, sides),
     decklistKey: printKey,
     originalKey: originalKey,
     name: name,
@@ -540,6 +611,7 @@ class PreviewCard extends Equatable {
     explicitLang: explicitLang,
     large: _printLarge,
     details: details,
+    sides: sides,
   );
 
   PreviewCard withPrinting({
@@ -554,10 +626,10 @@ class PreviewCard extends Equatable {
     final newKey = CardKey('$set-$number');
     final kept = design == null ? keptMpc : null;
     return PreviewCard(
-      key: switch (kept) {
+      key: keyFor(switch (kept) {
         (:final front, :final back) => mpcKey(newKey, front, back),
         null => newKey,
-      },
+      }, sides),
       decklistKey: newKey,
       originalKey: originalKey,
       name: name,
@@ -574,6 +646,7 @@ class PreviewCard extends Equatable {
       explicitLang: explicitLang,
       large: large,
       details: details,
+      sides: sides,
     );
   }
 
@@ -607,5 +680,6 @@ class PreviewCard extends Equatable {
     large,
     _printLarge,
     details,
+    sides,
   ];
 }

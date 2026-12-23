@@ -5,6 +5,7 @@ import 'models/card_language.dart';
 import 'models/deck_entry.dart';
 import 'models/resolved_card.dart';
 import 'mpc/mpc_notation.dart';
+import 'sides_notation.dart';
 
 /// En-tête de la section des jetons, telle que le parser la reconnaît.
 const String tokenSectionHeader = '// Jetons';
@@ -58,6 +59,8 @@ String printedDecklist(
     if (entry.design case final design? when entry.designId != null) {
       buffer.write(' [perso: $design]');
     }
+    // FT-139 : l'exception de ces exemplaires.
+    if (spec.sides case final value?) buffer.write(sidesTag(value));
     if (entry.mpcBound) buffer.write(mpcTags(entry.mpc, entry.mpcBack));
     if (spec.back case final back?) {
       // FT-023 : le jeton au dos, même syntaxe que le parser.

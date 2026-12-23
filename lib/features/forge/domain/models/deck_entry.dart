@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 import '../file_name_slug.dart';
 import '../mpc/mpc_art.dart';
 import 'card_language.dart';
+import 'print_settings.dart';
 
 /// Clé d'unicité d'une carte : `<set>-<numéro>` ou `name-<slug>` en repli.
 /// Résolution, cache, upscale et mise en page raisonnent tous sur cette clé.
@@ -117,6 +118,7 @@ class DeckEntry extends Equatable {
     this.designId,
     this.lang,
     this.resolvedLang,
+    this.sides,
     this.mpc,
     this.mpcBack,
     this.mpcBound = false,
@@ -154,6 +156,10 @@ class DeckEntry extends Equatable {
   /// [key] (`<impression>~<code>`).
   final CardLanguage? resolvedLang;
 
+  /// Côtés à imprimer (`[côtés: avant]`, FT-139) ; `null` : ses exemplaires
+  /// suivent le réglage du deck. Sans effet sur [key].
+  final TwoSidedPrint? sides;
+
   /// Art MPC Autofill du recto et du verso (FT-138, `[mpc: …]` et
   /// `[mpc-verso: …]`), tels qu'écrits.
   final MpcArt? mpc;
@@ -176,6 +182,7 @@ class DeckEntry extends Equatable {
     designId: designId,
     lang: lang,
     resolvedLang: language,
+    sides: sides,
     mpc: mpc,
     mpcBack: mpcBack,
   );
@@ -192,6 +199,7 @@ class DeckEntry extends Equatable {
     designId: id,
     lang: lang,
     resolvedLang: resolvedLang,
+    sides: sides,
     mpc: mpc,
     mpcBack: mpcBack,
   );
@@ -209,6 +217,7 @@ class DeckEntry extends Equatable {
         design: design,
         lang: lang,
         resolvedLang: resolvedLang,
+        sides: sides,
         mpc: front,
         mpcBack: back,
         mpcBound: true,
@@ -243,6 +252,7 @@ class DeckEntry extends Equatable {
     designId: designId,
     lang: lang,
     resolvedLang: resolvedLang,
+    sides: sides,
     mpc: mpc,
     mpcBack: mpcBack,
     mpcBound: mpcBound,
@@ -283,6 +293,7 @@ class DeckEntry extends Equatable {
     designId,
     lang,
     resolvedLang,
+    sides,
     mpc,
     mpcBack,
     mpcBound,

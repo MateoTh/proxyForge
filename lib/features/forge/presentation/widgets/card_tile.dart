@@ -11,6 +11,7 @@ import '../theme/forge_shadow.dart';
 import '../theme/forge_text.dart';
 import '../../domain/models/card_language.dart';
 import '../../domain/models/deck_entry.dart';
+import '../../domain/models/print_settings.dart';
 import 'design_tiles.dart';
 import 'forge_chip.dart';
 import 'local_file_image.dart';
@@ -90,7 +91,11 @@ class CardTile extends StatefulWidget {
     this.flipped = false,
     this.onFlip,
     this.onZoom,
+    this.sidesMark,
   });
+
+  /// FT-139 : exception de la carte au réglage du deck (« Avant seul »).
+  final TwoSidedPrint? sidesMark;
 
   /// Verso affiché (FT-064, état partagé avec la vue grande carte depuis
   /// FT-084) ; [onFlip] : clic sur le badge ⧉.
@@ -242,36 +247,36 @@ class _CardTileState extends State<CardTile> {
                             language: card.lang,
                           ),
                         ),
-                      if (card.qty > 1 || widget.grouped)
-                        Positioned(
-                          top: 6,
-                          right: 6,
-                          child: QtyBadge(
-                            key: ForgeKeys.cardQty(card.key),
-                            qty: card.qty,
-                          ),
-                        ),
-                      if (card.dfc && backUrl == null)
-                        const Positioned(top: 6, left: 6, child: DfcBadge()),
-                      if (widget.frameBadge)
-                        Positioned(
-                          top: 6,
-                          left: card.dfc ? 34 : 6,
-                          child: _FrameBadge(
-                            key: ForgeKeys.cardFrameBadge(card.key),
-                          ),
-                        ),
-                      if (card.dfc && backUrl != null)
-                        // FT-029 : cible élargie jusqu'au coin de la tuile.
-                        Positioned(
-                          top: 0,
-                          left: 0,
-                          child: FlipBadgeButton(
-                            key: ForgeKeys.cardFlip(card.key),
-                            flipped: flipped,
-                            onTap: widget.onFlip ?? () {},
-                          ),
-                        ),
+                      // FT-139 : le repère d'une exception pousse ⓘ vers la
+                      // droite et cède devant ×N.
+                      TileBadges(
+                        leading: [
+                          if (card.dfc && backUrl == null)
+                            Padding(
+                              padding: const EdgeInsets.all(6),
+                              child: DfcBadge(sides: widget.sidesMark),
+                            ),
+                          if (card.dfc && backUrl != null)
+                            // FT-029 : cible élargie jusqu'au coin de la tuile.
+                            FlipBadgeButton(
+                              key: ForgeKeys.cardFlip(card.key),
+                              flipped: flipped,
+                              sides: widget.sidesMark,
+                              onTap: widget.onFlip ?? () {},
+                            ),
+                        ],
+                        frame: widget.frameBadge
+                            ? _FrameBadge(
+                                key: ForgeKeys.cardFrameBadge(card.key),
+                              )
+                            : null,
+                        qty: card.qty > 1 || widget.grouped
+                            ? QtyBadge(
+                                key: ForgeKeys.cardQty(card.key),
+                                qty: card.qty,
+                              )
+                            : null,
+                      ),
                       // FT-084 : loupe au survol, à gauche du badge basse déf.
                       // s'il est là.
                       if (onZoom != null && _hover)
@@ -412,20 +417,52 @@ class QtyBadge extends StatelessWidget {
 
 /// Badge double face, 22×22, haut-gauche, papier (FT-098). [flipped]
 /// (FT-064) : le verso est affiché — fond `ink`, icône `paper`.
+/// [sides] (FT-139) : la carte fait exception, le mot suit le pictogramme
+/// (« Avant seul »).
 class DfcBadge extends StatelessWidget {
-  const DfcBadge({super.key, this.flipped = false});
+  const DfcBadge({super.key, this.flipped = false, this.sides});
 
   final bool flipped;
+  final TwoSidedPrint? sides;
 
   @override
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
+    final ink = flipped ? c.paper : c.ink;
+    final icon = Icon(ForgeIcons.dfc, size: 13, color: ink);
+    final mark = sides;
+    if (mark == null) {
+      return Container(
+        width: 22,
+        height: 22,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(color: flipped ? c.ink : c.paper),
+        child: icon,
+      );
+    }
     return Container(
-      width: 22,
       height: 22,
-      alignment: Alignment.center,
+      padding: const EdgeInsets.only(left: 4, right: 7),
       decoration: BoxDecoration(color: flipped ? c.ink : c.paper),
-      child: Icon(ForgeIcons.dfc, size: 13, color: flipped ? c.paper : c.ink),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 4,
+        children: [
+          icon,
+          Flexible(
+            child: Text(
+              AppStrings.of(context).sidesMark(mark),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: ForgeText.ui(
+                ForgeSize.caption,
+                color: ink,
+                weight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -439,10 +476,18 @@ class FlipBadgeButton extends StatelessWidget {
     super.key,
     required this.flipped,
     required this.onTap,
+    this.sides,
+    this.margin = 6,
   });
 
   final bool flipped;
   final VoidCallback onTap;
+
+  /// FT-139 : exception de la carte, écrite après le pictogramme.
+  final TwoSidedPrint? sides;
+
+  /// Marge cliquable (8 au téléphone).
+  final double margin;
 
   @override
   Widget build(BuildContext context) {
@@ -458,8 +503,14 @@ class FlipBadgeButton extends StatelessWidget {
           behavior: HitTestBehavior.opaque,
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.all(6),
-            child: DfcBadge(flipped: flipped),
+            // Avec le mot, la marge de droite laisse la place à ×N.
+            padding: EdgeInsets.fromLTRB(
+              margin,
+              margin,
+              sides == null ? margin : 2,
+              margin,
+            ),
+            child: DfcBadge(flipped: flipped, sides: sides),
           ),
         ),
       ),
@@ -492,6 +543,46 @@ class _FrameBadge extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Le haut d'une tuile : pictogramme ou repère à gauche, ⓘ à sa suite, ×N à
+/// droite (FT-139). Le mot du repère cède le premier (« … »).
+class TileBadges extends StatelessWidget {
+  const TileBadges({super.key, required this.leading, this.frame, this.qty});
+
+  final List<Widget> leading;
+  final Widget? frame;
+  final Widget? qty;
+
+  @override
+  Widget build(BuildContext context) => Positioned(
+    top: 0,
+    left: 0,
+    right: 0,
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final w in leading) Flexible(child: w),
+              if (frame case final w?)
+                Padding(
+                  padding: EdgeInsets.only(
+                    top: 6,
+                    left: leading.isEmpty ? 6 : 0,
+                  ),
+                  child: w,
+                ),
+            ],
+          ),
+        ),
+        if (qty case final w?)
+          Padding(padding: const EdgeInsets.only(top: 6, right: 6), child: w),
+      ],
+    ),
+  );
 }
 
 /// Carré `fg1` 6 px (FT-098) : une autre impression a été choisie.

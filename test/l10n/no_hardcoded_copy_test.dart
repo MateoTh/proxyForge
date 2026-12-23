@@ -25,6 +25,10 @@ const Map<String, String> exceptions = {
   'lib/features/forge/domain/decklist_parser.dart': 'decklist parser regexes',
   'lib/features/forge/data/pokemon/pokemon_decklist_parser.dart':
       'decklist parser regexes',
+  // FT-139 (Q1) : le suffixe `[côtés: …]` d'une ligne s'écrit toujours en
+  // français, comme `[perso: …]` ; il se lit dans les deux langues.
+  'lib/features/forge/domain/sides_notation.dart':
+      'the [côtés: …] decklist suffix (FT-139)',
   // AC-15 : la decklist copiée écrit toujours « // Jetons ».
   'lib/features/forge/domain/decklist_export.dart':
       'the // Jetons section header (AC-15)',

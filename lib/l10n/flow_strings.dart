@@ -256,6 +256,30 @@ abstract interface class FlowStrings {
   String get removeFromDeckLabel;
   String get removeFromDeckOnlyCard;
 
+  // --- FT-139 : côtés à imprimer, carte par carte ------------------------
+
+  /// « Côtés à imprimer » (les valeurs : `twoSidedLabel`).
+  String get sidesToPrintLabel;
+
+  /// « Selon le réglage (les deux) », « Réglage (les deux) », « Réglage ».
+  String sidesPerSetting(TwoSidedPrint deck);
+  String sidesPerSettingShort(TwoSidedPrint deck);
+  String get sidesPerSettingShortest;
+
+  /// « pour cette carte », « pour cet exemplaire » s'il y en a plusieurs ;
+  /// téléphone : « Vaut pour cette carte. ».
+  String sidesScope(int copies);
+  String sidesScopeSentence(int copies);
+
+  /// Lecteur d'écran et infobulle du menu : libellé, valeur et portée.
+  String sidesSemantics(TwoSidedPrint? value, TwoSidedPrint deck, int copies);
+
+  /// Légende d'un éventail mélangé : « 1 arrière ».
+  String sidesCount(TwoSidedPrint value, int count);
+
+  /// Repère de la tuile : « Avant seul », « Arrière seul », « Deux côtés ».
+  String sidesMark(TwoSidedPrint value);
+
   /// « 22 cartes · 3 planches » (Q1).
   String sheetCountLabel(int cards, int sheets);
 

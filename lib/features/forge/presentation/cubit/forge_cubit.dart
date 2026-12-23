@@ -37,6 +37,7 @@ import '../../domain/models/print_plan.dart';
 import '../../domain/models/render_sample.dart';
 import '../../domain/output_path.dart';
 import '../../domain/print_planner.dart';
+import '../../domain/deck_copies.dart';
 import '../../domain/sample_upscaler.dart';
 import '../../domain/models/print_settings.dart';
 import '../../domain/models/printing.dart';
@@ -320,6 +321,8 @@ abstract class _ForgeCubitBase extends Cubit<ForgeState> {
     required CardLanguage preferred,
     bool reresolve = false,
   });
+
+  Set<CardKey> _cardLineKeys(List<PreviewCard> groups);
 
   Future<void> _refreshCache();
 

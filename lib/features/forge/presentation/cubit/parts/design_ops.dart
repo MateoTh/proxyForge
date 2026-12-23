@@ -270,8 +270,8 @@ mixin _DesignOps on _ForgeCubitBase {
               CardKey('perso-${old.id}'),
               CardKey('perso-${replaced.id}'),
             ),
-            open: q.open == CardKey('perso-${old.id}')
-                ? CardKey('perso-${replaced.id}')
+            open: q.openCard?.design?.id == old.id
+                ? q.openCard!.withDesign(replaced).key
                 : q.open,
             crop: null,
           ),
@@ -599,11 +599,15 @@ mixin _DesignOps on _ForgeCubitBase {
           tokenPins: tokenKey == null
               ? q.tokenPins
               : _remapPins(q.tokenPins, key, tokenKey),
-          open: q.open == key
+          open: q.openCard?.design?.id == design.id
               ? (tokenKey != null && _isToken(q, key)
                     ? tokenKey
                     : reverted
-                          .where((c) => c.groupId == q.openCard?.groupId)
+                          .where(
+                            (c) =>
+                                c.groupId == q.openCard?.groupId &&
+                                c.sides == q.openCard?.sides,
+                          )
                           .firstOrNull
                           ?.key)
               : q.open,
@@ -650,7 +654,9 @@ mixin _DesignOps on _ForgeCubitBase {
     final text = rewriteCardLines(
       state.input.text ?? '',
       parser: _parser,
-      lineKeys: {for (final g in old) ...g.lineKeys},
+      lineKeys: _cardLineKeys(old),
+      // FT-139 : sur une carte à une face, le suffixe est ignoré et gardé.
+      keepSides: !card.dfc,
       groups: [
         for (final c in cards)
           CardLine(
@@ -659,6 +665,7 @@ mixin _DesignOps on _ForgeCubitBase {
             number: c.number,
             design: c.design?.name ?? c.missingDesign,
             lang: c.explicitLang,
+            sides: c.sides,
             mpc: c.writtenMpc,
             mpcBack: c.writtenMpcBack,
           ),
