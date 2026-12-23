@@ -2,6 +2,8 @@
 #
 # Deux déclenchements :
 # - manuel (Actions → « Web (GitHub Pages) » → Run workflow), depuis main ;
+#   le champ « Commit à publier » permet d'en publier un autre que le dernier
+#   (vide : le dernier commit de main) ;
 # - automatique après une version : quand « Windows release » réussit sur un
 #   tag v<version>, le site est reconstruit depuis le commit du tag. Un
 #   workflow_run tourne toujours sur la branche par défaut, seule acceptée
@@ -16,6 +18,11 @@ name: Web (GitHub Pages)
 
 on:
   workflow_dispatch:
+    inputs:
+      commit:
+        description: 'Commit à publier (SHA complet ; vide : le dernier de main)'
+        required: false
+        default: ''
   workflow_run:
     workflows: ['Windows release']
     types: [completed]
@@ -40,8 +47,9 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          # Après une version : le commit du tag ; à la main : main.
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          # Après une version : le commit du tag ; à la main : le commit
+          # demandé, sinon main.
+          ref: ${{ github.event.workflow_run.head_sha || inputs.commit || github.sha }}
 
       - uses: subosito/flutter-action@v2
         with:
