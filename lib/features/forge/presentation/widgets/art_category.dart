@@ -31,6 +31,7 @@ class CategoryTitle extends StatelessWidget {
     required this.title,
     this.count,
     this.note,
+    this.busy,
     this.onToggle,
     this.toggleKey,
     this.showChevron = true,
@@ -41,6 +42,9 @@ class CategoryTitle extends StatelessWidget {
   final String title;
   final String? count;
   final String? note;
+
+  /// FT-138 : « recherche… » derrière un arc qui tourne.
+  final String? busy;
   final VoidCallback? onToggle;
   final Key? toggleKey;
 
@@ -81,11 +85,20 @@ class CategoryTitle extends StatelessWidget {
           ),
           if (count case final n?)
             Text(n, style: ForgeText.mono(ForgeSize.caption, color: c.fg2)),
+          if (busy case final b?) ...[
+            SpinningLoader(size: 12, color: c.fg2),
+            Text(b, style: ForgeText.ui(ForgeSize.caption, color: c.fg2)),
+          ],
           if (note case final n?)
-            Text(
-              n,
-              maxLines: 1,
-              style: ForgeText.ui(ForgeSize.caption, color: c.fg2),
+            // La mention de la source, longue, s'ellipse dans une fenêtre
+            // très étroite.
+            Flexible(
+              child: Text(
+                n,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: ForgeText.ui(ForgeSize.caption, color: c.fg2),
+              ),
             ),
         ],
       ),
@@ -96,6 +109,7 @@ class CategoryTitle extends StatelessWidget {
       button: true,
       label: AppStrings.of(context)
           .categoryToggleLabel(title, collapsed: false),
+      value: note,
       excludeSemantics: true,
       child: MouseRegion(
         cursor: SystemMouseCursors.click,
@@ -119,19 +133,39 @@ class CollapsedCategory extends StatelessWidget {
     required this.title,
     required this.count,
     required this.onToggle,
+    this.subtitle,
     this.toggleKey,
     this.showChevron = true,
   });
 
   static const double width = 36;
 
+  /// FT-138 : largeur avec un [subtitle] à côté du titre.
+  static const double wideWidth = 58;
+
   final String title;
+
+  /// FT-138 : précision en gris, à gauche du titre.
+  final String? subtitle;
   final String count;
   final VoidCallback onToggle;
   final Key? toggleKey;
 
   /// FT-128 (MA3) : pendant le repli, le chevron est dessiné par-dessus.
   final bool showChevron;
+
+  Widget _verticalTitle(ForgeColors c) => RotatedBox(
+    quarterTurns: 3,
+    child: Text(
+      title,
+      maxLines: 1,
+      style: ForgeText.ui(
+        ForgeSize.body,
+        color: c.fg1,
+        weight: FontWeight.w700,
+      ),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -147,7 +181,7 @@ class CollapsedCategory extends StatelessWidget {
           behavior: HitTestBehavior.opaque,
           onTap: onToggle,
           child: Container(
-            width: width,
+            width: subtitle == null ? width : wideWidth,
             margin: const EdgeInsets.only(bottom: 12),
             padding: const EdgeInsets.symmetric(vertical: 8),
             color: c.sf2,
@@ -158,25 +192,65 @@ class CollapsedCategory extends StatelessWidget {
                   opacity: showChevron ? 1 : 0,
                   child: Icon(ForgeIcons.chevRight, size: 16, color: c.fg1),
                 ),
-                RotatedBox(
-                  quarterTurns: 3,
-                  child: Text(
-                    title,
-                    maxLines: 1,
-                    style: ForgeText.ui(
-                      ForgeSize.body,
-                      color: c.fg1,
-                      weight: FontWeight.w700,
+                if (subtitle case final subtitle?)
+                  Expanded(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      spacing: 6,
+                      children: [
+                        RotatedBox(
+                          quarterTurns: 3,
+                          // Une petite fenêtre la réduit, sans la couper.
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              subtitle,
+                              maxLines: 1,
+                              style: ForgeText.ui(
+                                ForgeSize.caption,
+                                color: c.fg2,
+                              ),
+                            ),
+                          ),
+                        ),
+                        _verticalTitle(c),
+                      ],
                     ),
+                  )
+                else
+                  _verticalTitle(c),
+                if (count.isNotEmpty)
+                  Text(
+                    count,
+                    style: ForgeText.mono(ForgeSize.caption, color: c.fg2),
                   ),
-                ),
-                Text(
-                  count,
-                  style: ForgeText.mono(ForgeSize.caption, color: c.fg2),
-                ),
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// « Sélectionnée », en inverse, sous une vignette.
+class SelectedLabel extends StatelessWidget {
+  const SelectedLabel({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ForgeColors.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
+      color: c.fg1,
+      child: Text(
+        AppStrings.of(context).zoomSelectedLabel,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: ForgeText.ui(
+          ForgeSize.caption,
+          color: c.bg,
+          weight: FontWeight.w700,
         ),
       ),
     );
@@ -226,8 +300,12 @@ class _CopyArtTileState extends State<CopyArtTile> {
     // FT-126 : une vignette de téléphone (64 de large) n'a pas la place du
     // cadre ; la langue et « Perso » restent.
     final roomy = BandTileSize.of(context).width >= 90;
+    // FT-138 : « MPC · Dom » y prend deux lignes, et dit déjà la source.
+    final mpcLines = g.hasMpc && !roomy ? 2 : 1;
     final chips = <Widget>[
-      if (g.explicitLang case final lang?) ForgeChip(lang.tag),
+      // FT-138 (Q7) : une carte tout en images MPC n'a pas de langue à dire.
+      if (g.explicitLang case final lang? when !g.isFullyMpc)
+        ForgeChip(lang.tag),
       if (g.design != null)
         ForgeChip(AppStrings.of(context).persoLabel, tone: ForgeChipTone.inv)
       else if (frame != null && roomy)
@@ -306,8 +384,10 @@ class _CopyArtTileState extends State<CopyArtTile> {
                   children: [
                     Expanded(
                       child: Text(
-                        g.design?.name ?? cardCode(g.set, g.number),
-                        maxLines: 1,
+                        g.design?.name ??
+                            g.mpcLabel ??
+                            cardCode(g.set, g.number),
+                        maxLines: mpcLines,
                         overflow: TextOverflow.ellipsis,
                         style: ForgeText.mono(ForgeSize.caption, color: c.fg1),
                       ),
@@ -326,23 +406,7 @@ class _CopyArtTileState extends State<CopyArtTile> {
                 ),
               ),
               if (widget.selected)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 7,
-                    vertical: 1,
-                  ),
-                  color: c.fg1,
-                  child: Text(
-                    AppStrings.of(context).zoomSelectedLabel,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: ForgeText.ui(
-                      ForgeSize.caption,
-                      color: c.bg,
-                      weight: FontWeight.w700,
-                    ),
-                  ),
-                )
+                const SelectedLabel()
               else if (widget.note case final note?)
                 Text(
                   note,
@@ -350,10 +414,21 @@ class _CopyArtTileState extends State<CopyArtTile> {
                   overflow: TextOverflow.ellipsis,
                   style: ForgeText.ui(ForgeSize.caption, color: c.fg1),
                 ),
-              if (chips.isNotEmpty)
+              if (g.hasMpc && roomy || chips.isNotEmpty)
                 Row(
                   spacing: 4,
-                  children: [for (final chip in chips) Flexible(child: chip)],
+                  children: [
+                    if (g.hasMpc && roomy)
+                      Flexible(
+                        child: Text(
+                          AppStrings.of(context).mpcTitle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
+                        ),
+                      ),
+                    for (final chip in chips) Flexible(child: chip),
+                  ],
                 ),
             ],
           ),

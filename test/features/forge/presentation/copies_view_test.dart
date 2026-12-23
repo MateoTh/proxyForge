@@ -2,6 +2,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -461,9 +462,11 @@ void main() {
         find.bySemanticsLabel('Appliquer à tous les exemplaires'),
         findsOneWidget,
       );
-      await tester.tap(
-        find.byKey(ForgeKeys.applyAllOn(const CardKey('dsk-277'))),
-      );
+      final aux = find.byKey(ForgeKeys.applyAllOn(const CardKey('dsk-277')));
+      final node = tester.getSemantics(aux);
+      node.owner!.performAction(node.id, SemanticsAction.tap);
+      verify(() => cubit.applyVariantToAll(any())).called(1);
+      await tester.tap(aux);
       verify(() => cubit.applyVariantToAll(any())).called(1);
     });
   });

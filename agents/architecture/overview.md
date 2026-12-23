@@ -97,6 +97,13 @@ Gardes (`test/architecture/pipeline_imports_test.dart`) :
 Un jeu factice au format 59 × 86 traverse tout le pipeline en test.
 `token_print` reste Magic.
 
+Magic a en plus un catalogue d'arts de la communauté, `Game.mpc` (FT-138, MPC
+Autofill) : `HttpMpcCatalog` cherche, `MpcImageStore` garde les images coupées,
+`bindMpc` lie les lignes `[mpc: …]` après la langue et les designs. Il est nul
+sur le site, dans la version de store et pour les autres jeux : la section
+n'existe pas, la carte montre et imprime son impression, la ligne garde ses arts
+(`PreviewCard.keptMpc`) et un avertissement les compte.
+
 Pokémon (FT-112) est construit par `pokemonGame()`
 (`data/pokemon/pokemon_game.dart`) :
 - `PokemonDecklistParser` lit l'export Pokémon TCG Live ;

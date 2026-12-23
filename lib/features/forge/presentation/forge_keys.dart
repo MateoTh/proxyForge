@@ -200,6 +200,21 @@ abstract final class ForgeKeys {
   static const filterClearAll = Key('forge.filters.clearAll');
   static const filterCount = Key('forge.filters.count');
 
+  /// FT-138 : section « MPC Autofill » ; [mpcStrip] : la bande du panneau.
+  static const mpcStrip = Key('forge.mpc.strip');
+  static Key mpcTile(String id) => Key('forge.mpc.$id');
+  static Key mpcZoom(String id) => Key('forge.mpc.$id.zoom');
+  static const mpcMore = Key('forge.mpc.more');
+  static const mpcRetry = Key('forge.mpc.retry');
+  static const mpcFace = Key('forge.mpc.face');
+  static const mpcResolution = Key('forge.mpc.resolution');
+  static const mpcResolutionClear = Key('forge.mpc.resolution.clear');
+  static const mpcCreator = Key('forge.mpc.creator');
+  static const mpcCreatorClear = Key('forge.mpc.creator.clear');
+  static const mpcNoAltered = Key('forge.mpc.noAltered');
+  static const mpcSort = Key('forge.mpc.sort');
+  static const mpcClearAll = Key('forge.mpc.clearAll');
+
   // FT-134 : « Exemplaires », compteur et « Retirer du deck » du panneau.
   static const copiesDivider = Key('forge.copies.divider');
   static const copiesStepper = Key('forge.copies.stepper');

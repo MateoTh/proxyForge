@@ -234,6 +234,7 @@ _sectionTokens(
   ResolveResult result,
   Map<String, Set<CardKey>> creators, {
   DesignLibrary library = const DesignLibrary([]),
+  bool showsMpc = false,
 }) {
   final tokens = <CardKey, PreviewToken>{};
   final pins = <CardKey, CardKey?>{};
@@ -253,7 +254,16 @@ _sectionTokens(
             print: card,
             library: library,
           )
-        : _previewCard(entry, card, entry.qty);
+        : switch (_mpcToken(entry, card)) {
+            (final entry, final dressed) => _previewCard(
+              entry,
+              dressed,
+              entry.qty,
+              print: card,
+              showsMpc: showsMpc,
+            ),
+            null => _previewCard(entry, card, entry.qty),
+          };
     final existing = tokens[c.key];
     tokens[c.key] = existing == null
         ? PreviewToken(
@@ -283,6 +293,15 @@ _sectionTokens(
   return (tokens: tokens.values.toList(), pins: pins, anyPair: anyPair);
 }
 
+/// FT-138 : le jeton de [entry] habillé de ses arts MPC ; `null` s'il n'en
+/// porte pas. Un verso sur un jeton sans verso est ignoré.
+(DeckEntry, ResolvedCard)? _mpcToken(DeckEntry entry, ResolvedCard card) {
+  final back = card.faces.length > 1 ? entry.mpcBack : null;
+  if (entry.mpc == null && back == null) return null;
+  final bound = entry.withMpcBound(front: entry.mpc, back: back);
+  return (bound, mpcCard(card, bound.key, front: entry.mpc, back: back));
+}
+
 PreviewCard? _tokenCard(ResolvedCard t) {
   final set = t.set;
   final number = t.number;
@@ -308,12 +327,16 @@ PreviewCard? _tokenCard(ResolvedCard t) {
 
 /// `2 Treasure (TAFR) 15 // Soldier (TMKC) 3` ou `1 Treasure (TAFR) 15` ;
 /// FT-113 : `[perso: <nom>]` après le jeton qui porte un design (ou dont
-/// l'image manque).
+/// l'image manque) ; FT-138 : puis ses arts MPC.
 String _pairingLine(PreviewState p, TokenPairing pairing) {
-  String suffix(PreviewCard c) => switch (c.design?.name ?? c.missingDesign) {
-    final name? => ' [perso: $name]',
-    null => '',
-  };
+  String suffix(PreviewCard c) {
+    final design = switch (c.design?.name ?? c.missingDesign) {
+      final name? => ' [perso: $name]',
+      null => '',
+    };
+    return '$design${mpcTags(c.writtenMpc, c.writtenMpcBack)}';
+  }
+
   final front = p.cardFor(pairing.front)!;
   final line =
       tokenLine(pairing.qty, front.name, front.set, front.number) +

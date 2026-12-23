@@ -28,6 +28,8 @@ import '../../../domain/game/game_id.dart';
 import '../mobile_keys.dart';
 import 'mobile_buttons.dart';
 import 'mobile_import_sheet.dart' show MobileSheetHeader;
+import 'mpc_sheet_section.dart';
+import '../../widgets/mpc_section.dart' show MpcActions;
 import '../../widgets/game_scope.dart';
 import '../../motion/category_motion.dart';
 import '../../motion/copy_shift.dart';
@@ -63,7 +65,11 @@ class PrintingsSheet extends StatelessWidget {
     this.onRevert,
     this.onLanguage,
     this.onRetryLanguages,
+    this.mpc,
   });
+
+  /// FT-138 : la section « MPC Autofill », après les impressions.
+  final MpcActions? mpc;
 
   /// FT-080 : ligne « Langue », liste des langues, « Imprimer en anglais » ;
   /// `null` (« Langue préférée ») retire le suffixe.
@@ -170,7 +176,12 @@ class PrintingsSheet extends StatelessWidget {
                   copy: preview.openCopyRef,
                   // FT-128 (MA3) : le repli des catégories, image par image.
                   child: CategoryFolds(
-                    collapsed: collapsed,
+                    // La section MPC n'a pas de repli gardé : elle se
+                    // referme avec la carte.
+                    collapsed: {
+                      ...collapsed,
+                      if (!(preview.mpc?.open ?? false)) ArtCategory.mpc,
+                    },
                     builder: (context, foldOf) => CustomScrollView(
                       key: MobileKeys.sheetBody,
                       slivers: [
@@ -199,7 +210,9 @@ class PrintingsSheet extends StatelessWidget {
                                   card!.lang != CardLanguage.en &&
                                   card.lowRes)
                                 _lowResInset(context, card, padded: false),
-                              if (card?.design != null && onRevert != null)
+                              if (card != null &&
+                                  (card.design != null || card.hasMpc) &&
+                                  onRevert != null)
                                 Padding(
                                   padding: const EdgeInsets.only(top: 12),
                                   child: Align(
@@ -208,7 +221,7 @@ class PrintingsSheet extends StatelessWidget {
                                       key: MobileKeys.revertToScryfall,
                                       label:
                                           '${GameScope.copyOf(context).revertLabel} · '
-                                          '${card!.code}',
+                                          '${card.code}',
                                       icon: ForgeIcons.undo,
                                       onPressed: onRevert,
                                     ),
@@ -221,6 +234,9 @@ class PrintingsSheet extends StatelessWidget {
                         ),
                         if (card != null)
                           ?_printingsGrid(context, card, foldOf),
+                        if (card != null && preview.mpc != null)
+                          if (mpc case final actions?)
+                            ..._mpcSection(context, actions, foldOf),
                         const SliverToBoxAdapter(child: SizedBox(height: 16)),
                       ],
                     ),
@@ -495,16 +511,18 @@ class PrintingsSheet extends StatelessWidget {
     String count,
     CategoryFold fold, {
     String? note,
+    VoidCallback? onTap,
   }) {
     final c = ForgeColors.of(context);
-    final folded = collapsed.contains(cat);
+    final folded = fold.folded;
+    final toggle = onToggleCategory;
     return Semantics(
       button: true,
       expanded: !folded,
       child: GestureDetector(
         key: MobileKeys.sheetCategory(cat),
         behavior: HitTestBehavior.opaque,
-        onTap: onToggleCategory == null ? null : () => onToggleCategory!(cat),
+        onTap: onTap ?? (toggle == null ? null : () => toggle(cat)),
         child: SizedBox(
           height: 36,
           child: Row(
@@ -530,7 +548,11 @@ class PrintingsSheet extends StatelessWidget {
                   weight: FontWeight.w700,
                 ),
               ),
-              Text(count, style: ForgeText.ui(ForgeSize.caption, color: c.fg3)),
+              if (count.isNotEmpty)
+                Text(
+                  count,
+                  style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
+                ),
               if (note != null)
                 Flexible(
                   child: Text(
@@ -698,7 +720,7 @@ class PrintingsSheet extends StatelessWidget {
               runSpacing: 10,
               children: [
                 for (final (i, a) in applied.indexed)
-                  if (preview.groupForArt(card.groupId, a.art) case final g?)
+                  if (preview.groupShowing(card.groupId, a.art) case final g?)
                     CopyArtTile(
                       key: MobileKeys.sheetApplied(i),
                       group: g,
@@ -883,6 +905,49 @@ class PrintingsSheet extends StatelessWidget {
       opacity: fold.tilesOpacity,
       sliver: grid,
     );
+  }
+
+  /// FT-138 (MP13 à MP15) : « MPC Autofill », sous les impressions, même
+  /// quand la carte n'en a pas.
+  List<Widget> _mpcSection(
+    BuildContext context,
+    MpcActions actions,
+    CategoryFold Function(ArtCategory cat) foldOf,
+  ) {
+    const cat = ArtCategory.mpc;
+    final fold = foldOf(cat);
+    final strings = AppStrings.of(context);
+    final ready = preview.mpc!.load == MpcLoad.ready;
+    return [
+      SliverPadding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+        sliver: SliverToBoxAdapter(
+          child: MpcSheetBody(
+            preview: preview,
+            actions: actions,
+            fold: fold,
+            head: _categoryHead(
+              context,
+              cat,
+              strings.mpcTitle,
+              ready && !fold.folded
+                  ? strings.mpcNumber(preview.mpcShown.length)
+                  : '',
+              fold,
+              note: fold.folded ? strings.mpcSubtitle : null,
+              onTap: actions.onToggle,
+            ),
+          ),
+        ),
+      ),
+      ?mpcSheetGrid(
+        preview: preview,
+        actions: actions,
+        thumbnailImage: thumbnailImage,
+        fold: fold,
+        gap: _gridGap,
+      ),
+    ];
   }
 
   /// « Appliquer aux N exemplaires », fixe en bas (maquette JB) ; désactivé

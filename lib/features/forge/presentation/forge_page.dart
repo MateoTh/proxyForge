@@ -29,6 +29,7 @@ import 'widgets/error_card.dart';
 import 'widgets/back_picker_panel.dart';
 import 'widgets/preview_grid.dart';
 import 'widgets/preview_view.dart';
+import 'widgets/mpc_section.dart';
 import 'widgets/printings_panel.dart';
 import 'widgets/decklist_notice.dart';
 import 'widgets/settings_panel.dart';
@@ -558,6 +559,7 @@ class _ForgePageState extends State<ForgePage> {
                                                         cubit.retryLanguages,
                                                     onZoomPrinting:
                                                         cubit.openZoomPrinting,
+                                                    onZoomCard: cubit.openZoom,
                                                     onStepCopy: cubit.stepCopy,
                                                     onStepCardCopies:
                                                         cubit.stepCardCopies,
@@ -588,6 +590,22 @@ class _ForgePageState extends State<ForgePage> {
                                                         cubit.setArtistFilter,
                                                     onClearFilters:
                                                         cubit.clearFilters,
+                                                    mpc: MpcActions(
+                                                      onToggle: cubit.toggleMpc,
+                                                      onRetry: cubit.retryMpc,
+                                                      onFace: cubit.setMpcFace,
+                                                      onFilters:
+                                                          cubit.setMpcFilters,
+                                                      onMore: cubit.showMoreMpc,
+                                                      onApply: cubit.applyMpc,
+                                                      onApplyAll:
+                                                          cubit.applyMpcToAll,
+                                                      onZoom: cubit.openZoomMpc,
+                                                      onRetryThumbnail: cubit
+                                                          .retryMpcThumbnail,
+                                                      thumbnailsRefused: () => cubit
+                                                          .mpcThumbnailsRefused,
+                                                    ),
                                                   ),
                                           ),
                                         ),

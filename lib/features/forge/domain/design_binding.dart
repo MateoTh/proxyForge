@@ -91,6 +91,10 @@ DesignBinding bindDesigns(
           design: design.name,
           designId: design.id,
           sides: e.sides,
+          lang: e.lang,
+          // FT-138 : couverts par le design, mais toujours écrits.
+          mpc: e.mpc,
+          mpcBack: e.mpcBack,
         );
         cards.putIfAbsent(entry.key, () => designCard(card, design));
       }

@@ -189,6 +189,19 @@ void main() {
     );
 
     blocTest<ForgeCubit, ForgeState>(
+      'FT-138 AC-21 - MPC arts left out of the run are a warning',
+      build: () => h.build(),
+      act: (c) async {
+        await forgeWith(c);
+        h.pipeline.emitAll(const [
+          ParseCompleted(lineCount: 1, cardCount: 1, unrecognized: []),
+          ResolveCompleted(notFound: [], mpcUnavailable: 2),
+        ]);
+      },
+      verify: (c) => expect(c.state.warnings.mpcUnavailable, 2),
+    );
+
+    blocTest<ForgeCubit, ForgeState>(
       'AC-3 - Upscale step is indeterminate',
       build: () => h.build(),
       act: (c) async {

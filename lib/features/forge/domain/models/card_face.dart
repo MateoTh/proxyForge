@@ -15,6 +15,10 @@ class CardFace extends Equatable {
   /// sert pas au pipeline, qui imprime le design par son propre chemin.
   static const String design = 'design';
 
+  /// [source] d'une image du catalogue MPC Autofill (FT-138) : jamais
+  /// agrandie, lue dans son propre magasin.
+  static const String mpc = 'mpc';
+
   final FaceSide side;
   final Uri imageUrl;
 

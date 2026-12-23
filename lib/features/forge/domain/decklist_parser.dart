@@ -5,6 +5,7 @@ import 'models/deck_entry.dart';
 import 'models/decklist_parse_result.dart';
 import 'models/print_settings.dart';
 import 'sides_notation.dart';
+import 'mpc/mpc_notation.dart';
 
 /// Étape 1 du pipeline : texte de decklist → entrées typées + rejets.
 ///
@@ -203,6 +204,10 @@ class DecklistParser implements DeckParser {
     final lang = section == DeckSection.main ? languageOf(line) : null;
     // FT-139 : pas pour les jetons ni les lignes paires.
     final sides = section == DeckSection.main ? sidesOf(line) : null;
+    // FT-138 : l'art MPC de la ligne ; sur une paire, celui du dos.
+    final tags = trailingTags.firstMatch(line)?.group(0) ?? '';
+    final mpc = mpcFrontOf(tags);
+    final mpcBack = mpcBackOf(tags);
     line = stripTags(line);
     final pair = pairLine.firstMatch(line);
     if (pair != null) {
@@ -217,11 +222,14 @@ class DecklistParser implements DeckParser {
         number: pair.group(4)!,
         section: section,
         design: designOf(pair.group(5)!),
+        mpc: mpcFrontOf(pair.group(5)!),
+        mpcBack: mpcBackOf(pair.group(5)!),
         back: CardRef(
           name: pair.group(6)!.trim(),
           setCode: pair.group(7)!.toLowerCase(),
           number: pair.group(8)!,
           design: design,
+          mpc: mpc,
         ),
       );
     }
@@ -239,6 +247,8 @@ class DecklistParser implements DeckParser {
         design: design,
         lang: lang,
         sides: sides,
+        mpc: mpc,
+        mpcBack: mpcBack,
       );
     }
 
@@ -256,6 +266,8 @@ class DecklistParser implements DeckParser {
         design: design,
         lang: lang,
         sides: sides,
+        mpc: mpc,
+        mpcBack: mpcBack,
       );
     }
 

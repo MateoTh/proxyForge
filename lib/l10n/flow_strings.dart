@@ -12,6 +12,7 @@ import '../features/forge/domain/models/print_plan.dart';
 import '../features/forge/domain/models/print_settings.dart';
 import '../features/forge/domain/models/printing.dart';
 import '../features/forge/domain/models/related_part.dart';
+import '../features/forge/domain/mpc/mpc_filters.dart';
 import '../features/forge/domain/pipeline/forge_event.dart';
 import '../features/forge/presentation/cubit/forge_state.dart';
 import '../features/forge/presentation/game_copy.dart';
@@ -152,6 +153,52 @@ abstract interface class FlowStrings {
   String get filtersEmptyAction;
   String filtersEmptyBody(String name, int active);
   String get filtersEmptyTitle;
+
+  // FT-138 : section « MPC Autofill ».
+  String get mpcTitle;
+  String get mpcSubtitle;
+  String get mpcSource;
+  String get mpcReminder;
+  String get mpcSearching;
+  String get mpcSearchingMeta;
+  String get mpcResolutionLabel;
+  String mpcResolutionActive(int dpi);
+  String mpcResolutionOption(int dpi);
+  String get mpcCreatorLabel;
+  String get mpcCreatorSearch;
+  String get mpcNoAlteredLabel;
+  String get mpcNoAlteredTip;
+  String get mpcAlteredChip;
+  String mpcSortLabel(MpcSort sort);
+  String mpcSortOption(MpcSort sort);
+
+  /// Un nombre, milliers séparés.
+  String mpcNumber(int n);
+  String mpcCount(int shown, int total, {required bool filtered});
+  String mpcDpi(int dpi);
+  String get mpcMoreLabel;
+  String mpcMoreCount(int shown, int total);
+  String get mpcEmptyTitle;
+  String mpcEmptyBody(String card);
+  String get mpcFilteredTitle;
+  String mpcFilteredBody(String card);
+  String get mpcFilteredAction;
+  String get mpcUnavailableTitle;
+  String get mpcUnavailableBody;
+  String get mpcRefusedBody;
+  String mpcUnavailableHere(int n);
+  String get mpcImageMissing;
+  String get mpcRetry;
+  String get mpcZoomImage;
+  String get mpcZoomSemanticLabel;
+  String get mpcZoomPrevLabel;
+  String get mpcZoomNextLabel;
+  String get mpcZoomUseLabel;
+  String get mpcZoomReturnLabel;
+  String get mpcZoomStep;
+  String mpcZoomCount(int i, int n);
+  String mpcZoomResolution(int dpi);
+
   String formatBytes(int bytes);
 
   /// FT-130 L4 : titre et texte d'une erreur bloquante (carte d'erreur).
@@ -308,6 +355,7 @@ abstract interface class FlowStrings {
     required int unrecognized,
     required int notFound,
     int freeSlots = 0,
+    int mpcArts = 0,
   });
   String get webRevealLabel;
   String get zoomBackLabel;

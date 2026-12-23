@@ -323,7 +323,10 @@ class ApplyAllButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = ForgeColors.of(context);
     return Semantics(
+      // Comme la loupe : un nœud à part de sa tuile, avec sa propre action.
+      container: true,
       button: true,
+      onTap: onPressed,
       label: AppStrings.of(context).applyAllSemantics,
       excludeSemantics: true,
       child: MouseRegion(

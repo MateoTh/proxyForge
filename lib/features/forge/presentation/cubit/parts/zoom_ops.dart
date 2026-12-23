@@ -39,7 +39,20 @@ mixin _ZoomOps on _ForgeCubitBase {
     );
   }
 
-  /// Carte (ou impression) voisine, sans boucle.
+  /// Ouvre la vue sur [image], l'une des vignettes MPC montrées, sans
+  /// l'appliquer (FT-138).
+  void openZoomMpc(MpcImage image) {
+    final p = state.preview;
+    final open = p?.open;
+    if (p == null || open == null || !p.zoomMpcImages.contains(image)) return;
+    _emitPreview(
+      p.copyWith(
+        zoom: ZoomSession(mode: ZoomMode.mpc, card: open, image: image.id),
+      ),
+    );
+  }
+
+  /// Carte (impression, image) voisine, sans boucle.
   void zoomStep(int delta) {
     final p = state.preview;
     final z = p?.zoom;
@@ -67,6 +80,11 @@ mixin _ZoomOps on _ForgeCubitBase {
             zoom: z.copyWith(variant: stops[i].key, face: FaceSide.front),
           ),
         );
+      case ZoomMode.mpc:
+        final stops = p.zoomMpcImages;
+        final i = stops.indexWhere((s) => s.id == z.image) + delta;
+        if (i < 0 || i >= stops.length) return;
+        _emitPreview(p.copyWith(zoom: z.copyWith(image: stops[i].id)));
     }
   }
 
@@ -112,9 +130,16 @@ mixin _ZoomOps on _ForgeCubitBase {
     );
   }
 
-  /// « Utiliser cette impression » : ferme la vue, puis comme un clic sur
-  /// la vignette (« Appliquer à n sur N » compris).
+  /// « Utiliser cette impression » ou « Utiliser cette image » : ferme la
+  /// vue, puis comme un clic sur la vignette (« Appliquer à n sur N »
+  /// compris).
   void useZoomedPrinting() {
+    final image = state.preview?.zoomMpc;
+    if (image != null) {
+      closeZoom();
+      applyMpc(image);
+      return;
+    }
     final variant = state.preview?.zoomVariant;
     if (variant == null) return;
     closeZoom();

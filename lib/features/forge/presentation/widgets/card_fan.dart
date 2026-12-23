@@ -126,6 +126,9 @@ class _CardFanState extends State<CardFan> {
   /// langue et la face montrée n'en font pas partie (R5).
   static Object _artOf(PreviewCard card) => switch (card.design) {
     final d? => 'perso-${d.id}',
+    // FT-138 : l'art MPC, recto et verso.
+    null when card.hasMpc =>
+      'mpc-${card.mpc?.id}-${card.mpcBack?.id}-${card.set}-${card.number}',
     null => '${card.set}-${card.number}',
   };
 

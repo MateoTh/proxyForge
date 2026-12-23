@@ -122,4 +122,10 @@ Demander avant :
   `images.ygoprodeck.com` sur desktop et mobile (chaque image demandée une
   seule fois, règle de YGOPRODeck) ; `yugipedia.com` et `img.yugipedia.com`
   sur le web
+  — MPC Autofill (FT-138, accordé par Matéo le 2026-12-22, Magic seul, desktop
+  et téléphone, jamais le web) : `mpcfill.com` pour le catalogue ;
+  `drive.google.com`, `drive.usercontent.google.com` et
+  `lh3.googleusercontent.com` pour ses images. Une recherche par ouverture de
+  section, une requête à la fois, arrêt au premier refus ; les tests ne les
+  appellent jamais
 - pousser vers un remote

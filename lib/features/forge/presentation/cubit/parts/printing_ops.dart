@@ -287,6 +287,9 @@ mixin _PrintingOps on _ForgeCubitBase {
               m.design == null &&
               g.design == null &&
               m.missingDesign == g.missingDesign &&
+              m.mpc == g.mpc &&
+              m.mpcBack == g.mpcBack &&
+              m.keptMpc == g.keptMpc &&
               m.printKey == g.printKey &&
               m.explicitLang == g.explicitLang &&
               m.sides == g.sides,
@@ -306,12 +309,15 @@ mixin _PrintingOps on _ForgeCubitBase {
     );
     final q = state.preview;
     if (!ok || isClosed || q == null) return;
-    // Le groupe rouvert : même impression, langue choisie.
+    // Le groupe rouvert : même impression, même art MPC, langue choisie.
     final reopened = q.cards
         .where(
           (c) =>
               c.groupId == card.groupId &&
               c.printKey == card.printKey &&
+              c.mpc == card.mpc &&
+              c.mpcBack == card.mpcBack &&
+              c.keptMpc == card.keptMpc &&
               c.explicitLang == language &&
               c.sides == card.sides,
         )

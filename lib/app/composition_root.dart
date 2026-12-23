@@ -29,6 +29,7 @@ import '../features/forge/data/lorcana/lorcana_game.dart';
 import '../features/forge/data/lorcana/lorcana_index_store.dart';
 import '../features/forge/data/lorcana/lorcanajson_gateway.dart';
 import '../features/forge/data/riftbound/riftbound_game.dart';
+import 'mpc_wiring.dart';
 import 'yugioh_wiring.dart';
 import '../features/forge/domain/game/game_catalog.dart';
 import '../features/forge/domain/game/game_id.dart';
@@ -60,6 +61,12 @@ Future<ForgeCubit> buildForgeCubit() async {
   // FT-118 : une image de YGOPRODeck n'est téléchargée qu'une fois ; forge,
   // vignettes et vue grande carte lisent ce magasin.
   final yugioh = wireYugioh(client: client, cacheRoot: cacheRoot.path);
+  // FT-138 : arts de MPC Autofill, pour Magic.
+  final mpc = wireMpc(
+    client: client,
+    cacheRoot: cacheRoot.path,
+    storeBuild: false,
+  );
   final gateway = HttpScryfallGateway(client: client);
   // EN-006 : le jeu forgé. FT-112 : Pokémon est inscrit, l'accueil reste
   // sur Magic jusqu'au sélecteur (FT-114).
@@ -68,6 +75,7 @@ Future<ForgeCubit> buildForgeCubit() async {
       gateway: gateway,
       // FT-082 (POC) : images Gatherer pour toute impression hors anglais.
       scans: HttpGathererScans(client: client),
+      mpc: mpc?.support,
     ),
     GameId.pokemon: () =>
         pokemonGame(gateway: HttpTcgdexGateway(client: client)),
@@ -139,7 +147,7 @@ Future<ForgeCubit> buildForgeCubit() async {
     ),
     cacheInspector: CompositeCacheInspector(
       path: cacheRoot.path,
-      inspectors: [imageCache, upscaleCache, yugioh.store],
+      inspectors: [imageCache, upscaleCache, yugioh.store, ...?mpc?.inspectors],
     ),
     fileRevealer: ProcessFileRevealer(platform: defaultTargetPlatform),
     decklistPicker: const FilePickerDecklistPicker(),

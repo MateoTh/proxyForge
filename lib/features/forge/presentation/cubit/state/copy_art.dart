@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 import '../../../domain/models/card_language.dart';
 import '../../../domain/models/deck_entry.dart';
 import '../../../domain/models/print_settings.dart';
+import '../../../domain/mpc/mpc_art.dart';
 import '../forge_state.dart';
 import 'preview_card.dart';
 
@@ -19,10 +20,19 @@ class CopyRef extends Equatable {
 }
 
 /// Art d'un exemplaire (FT-122) : la signature d'un groupe, stable quand
-/// l'Aperçu est reconstruit — impression et langue choisie, ou design, et
-/// côtés à imprimer (FT-139).
+/// l'Aperçu est reconstruit — impression, langue choisie et arts MPC, ou
+/// design, et côtés à imprimer (FT-139).
 class CopyArt extends Equatable {
-  const CopyArt({this.print, this.lang, this.design, this.missing, this.sides});
+  const CopyArt({
+    this.print,
+    this.lang,
+    this.design,
+    this.missing,
+    this.mpc,
+    this.mpcBack,
+    this.keptMpc,
+    this.sides,
+  });
 
   /// Impression `set-numéro` (sans langue) ; `null` pour un design.
   final CardKey? print;
@@ -36,8 +46,35 @@ class CopyArt extends Equatable {
   /// Nom d'un design manquant (`[perso: nom]` sans image).
   final String? missing;
 
+  /// Arts MPC Autofill du recto et du verso (FT-138).
+  final MpcArt? mpc;
+  final MpcArt? mpcBack;
+
+  /// Arts de la ligne que le jeu n'a pas ici ([PreviewCard.keptMpc]) : rien
+  /// ne les montre, mais l'exemplaire garde les siens.
+  final ({MpcArt? front, MpcArt? back})? keptMpc;
+
   /// Côtés à imprimer de l'exemplaire (FT-139) ; `null` : le réglage.
   final TwoSidedPrint? sides;
+
+  /// L'image seule, celle que l'écran montre : sans l'art indisponible que
+  /// l'exemplaire garde (FT-138), ni ses côtés à imprimer (FT-139).
+  CopyArt get image => withKept(null).withSides(null);
+
+  /// Même image que [other].
+  bool sameImage(CopyArt other) => image == other.image;
+
+  /// Le même art, sur un exemplaire qui garde [kept].
+  CopyArt withKept(({MpcArt? front, MpcArt? back})? kept) => CopyArt(
+    print: print,
+    lang: lang,
+    design: design,
+    missing: missing,
+    mpc: mpc,
+    mpcBack: mpcBack,
+    keptMpc: kept,
+    sides: sides,
+  );
 
   /// Le même art, côtés [value].
   CopyArt withSides(TwoSidedPrint? value) => CopyArt(
@@ -45,24 +82,39 @@ class CopyArt extends Equatable {
     lang: lang,
     design: design,
     missing: missing,
+    mpc: mpc,
+    mpcBack: mpcBack,
+    keptMpc: keptMpc,
     sides: value,
   );
-
-  /// Même image que [other], quels que soient leurs côtés à imprimer.
-  bool sameArt(CopyArt other) => withSides(null) == other.withSides(null);
 
   /// L'art du groupe [card].
   factory CopyArt.of(PreviewCard card) {
     final sides = card.sides;
     if (card.design case final d?) return CopyArt(design: d.id, sides: sides);
     if (card.missingDesign case final name?) {
-      return CopyArt(print: card.printKey, missing: name, sides: sides);
+      return CopyArt(
+        print: card.printKey,
+        missing: name,
+        mpc: card.mpc,
+        mpcBack: card.mpcBack,
+        keptMpc: card.keptMpc,
+        sides: sides,
+      );
     }
-    return CopyArt(print: card.printKey, lang: card.explicitLang, sides: sides);
+    return CopyArt(
+      print: card.printKey,
+      lang: card.explicitLang,
+      mpc: card.mpc,
+      mpcBack: card.mpcBack,
+      keptMpc: card.keptMpc,
+      sides: sides,
+    );
   }
 
   /// Libellé de test et de débogage : `OTJ 272`, `OTJ 272 [fr]`,
-  /// `perso:<id>`, `manquant:<nom>`, suivi de `#back` avec une exception.
+  /// `OTJ 272 mpc:<id>`, `perso:<id>`, `manquant:<nom>`, suivi de `#back`
+  /// avec des côtés choisis.
   String get label => sides == null ? _label : '$_label#${sides!.name}';
 
   String get _label {
@@ -73,12 +125,27 @@ class CopyArt extends Equatable {
     final code = dash < 0
         ? value.toUpperCase()
         : '${value.substring(0, dash).toUpperCase()} ${value.substring(dash + 1)}';
-    return lang == null ? code : '$code [${lang!.code}]';
+    return [
+      code,
+      if (lang case final l?) '[${l.code}]',
+      if (mpc case final art?) 'mpc:${art.id}',
+      if (mpcBack case final art?) 'mpc-verso:${art.id}',
+    ].join(' ');
   }
 
   @override
-  List<Object?> get props => [print, lang, design, missing, sides];
+  List<Object?> get props => [
+    print,
+    lang,
+    design,
+    missing,
+    mpc,
+    mpcBack,
+    keptMpc,
+    sides,
+  ];
 }
 
-/// Catégories repliables du panneau du bas (FT-123).
-enum ArtCategory { designs, applied, printings }
+/// Catégories repliables du panneau du bas (FT-123). [mpc] (FT-138) garde son
+/// propre repli, dans `MpcSection.open`.
+enum ArtCategory { designs, applied, printings, mpc }

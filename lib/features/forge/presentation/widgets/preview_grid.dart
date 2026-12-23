@@ -99,9 +99,10 @@ class PreviewGrid extends StatelessWidget {
   /// ×N dit le nombre — un seul art, son code seul (« OTJ 272 ») ;
   /// plusieurs, « 4 × BLB 262 · 3 × DSK 272 ».
   ///
-  /// FT-139 (Q8) : un art une seule fois, quels que soient ses côtés ; si
-  /// seule une partie des exemplaires fait exception au réglage [twoSided],
-  /// la légende les compte (« KHM 114 · 1 arrière »).
+  /// Une image une seule fois, quels que soient l'art indisponible gardé
+  /// (FT-138) et les côtés à imprimer (FT-139, Q8) ; si seule une partie des
+  /// exemplaires fait exception au réglage [twoSided], la légende les compte
+  /// (« KHM 114 · 1 arrière »).
   static String legendOf(
     PreviewState preview,
     String groupId, {
@@ -109,10 +110,8 @@ class PreviewGrid extends StatelessWidget {
     AppStrings? strings,
   }) {
     final slots = preview.slotsOf(groupId);
-    final lines = CopySlots.lines([for (final a in slots) a.withSides(null)]);
-    String code(CopyArt art) => _artCode(
-      preview.groupOf(groupId).firstWhere((g) => CopyArt.of(g).sameArt(art)),
-    );
+    final lines = CopySlots.lines([for (final a in slots) a.image]);
+    String code(CopyArt art) => _artCode(preview.groupShowing(groupId, art)!);
     final codes = lines.length == 1
         ? code(lines.first.art)
         : splitCodesLegend([
@@ -320,6 +319,7 @@ class PreviewGrid extends StatelessWidget {
 /// choisie (FT-122).
 String _artCode(PreviewCard card) {
   if (card.design case final d?) return d.name;
+  if (card.mpcLabel case final label?) return label;
   final lang = card.explicitLang;
   return lang == null ? card.code : '${card.code} ${lang.tag}';
 }

@@ -12,6 +12,7 @@ import '../../features/forge/domain/models/forge_settings.dart';
 import '../../features/forge/domain/models/pdf_document.dart';
 import '../../features/forge/domain/models/print_plan.dart';
 import '../../features/forge/domain/models/printing.dart';
+import '../../features/forge/domain/mpc/mpc_filters.dart';
 import '../../features/forge/domain/pipeline/forge_event.dart';
 import '../../features/forge/domain/crop_frame.dart';
 import '../../features/forge/domain/design_library.dart';
@@ -244,12 +245,15 @@ String warningsSummary({
   required int unrecognized,
   required int notFound,
   int freeSlots = 0,
+  int mpcArts = 0,
 }) {
   final parts = <String>[
     if (unrecognized == 1) '1 ligne non reconnue',
     if (unrecognized > 1) '$unrecognized lignes non reconnues',
     if (notFound == 1) '1 carte introuvable',
     if (notFound > 1) '$notFound cartes introuvables',
+    if (mpcArts == 1) '1 art MPC Autofill indisponible',
+    if (mpcArts > 1) '$mpcArts arts MPC Autofill indisponibles',
     if (freeSlots == 1) '1 place libre',
     if (freeSlots > 1) '$freeSlots places libres',
   ];
@@ -781,6 +785,116 @@ String filtersEmptyBody(String name, int active) => active > 1
 
 const String filtersEmptyAction = 'Retirer les filtres';
 
+/// FT-138 : section « MPC Autofill ».
+const String mpcTitle = 'MPC Autofill';
+
+const String mpcSubtitle = 'arts de la communauté, haute définition';
+
+const String mpcSource = 'Images de la communauté, via MPC Autofill';
+
+const String mpcReminder =
+    'Déjà en haute définition : ces images ne sont pas agrandies.';
+
+const String mpcSearching = 'Recherche dans le catalogue…';
+
+const String mpcSearchingMeta = 'recherche…';
+
+const String mpcResolutionLabel = 'Définition minimale';
+
+String mpcResolutionActive(int dpi) => 'Définition : ${mpcDpi(dpi)} et plus';
+
+String mpcResolutionOption(int dpi) => '${mpcDpi(dpi)} et plus';
+
+const String mpcCreatorLabel = 'Créateur';
+
+const String mpcCreatorSearch = 'Rechercher un créateur';
+
+const String mpcNoAlteredLabel = 'Sans art modifié';
+
+const String mpcNoAlteredTip =
+    'Écarte les images étiquetées « Custom Art ». Beaucoup d’images n’ont pas '
+    'd’étiquette.';
+
+const String mpcAlteredChip = 'Art modifié';
+
+String mpcSortLabel(MpcSort sort) =>
+    'Tri : ${mpcSortOption(sort).toLowerCase()}';
+
+String mpcSortOption(MpcSort sort) => switch (sort) {
+  MpcSort.catalog => 'Catalogue',
+  MpcSort.resolution => 'Définition',
+  MpcSort.creator => 'Créateur',
+};
+
+/// Milliers séparés par une espace insécable (Archivo n’a pas la fine) :
+/// « 1 426 ».
+String mpcNumber(int n) =>
+    '$n'.replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+$)'), (m) => '${m[1]}\u00a0');
+
+String mpcCount(int shown, int total, {required bool filtered}) {
+  String n(int x) => '${mpcNumber(x)} ${x > 1 ? 'images' : 'image'}';
+  return filtered ? '${n(shown)} sur ${mpcNumber(total)}' : n(total);
+}
+
+String mpcDpi(int dpi) => '${mpcNumber(dpi)} dpi';
+
+const String mpcMoreLabel = 'Afficher plus';
+
+String mpcMoreCount(int shown, int total) =>
+    '${mpcNumber(shown)} sur ${mpcNumber(total)}';
+
+const String mpcEmptyTitle = 'Aucune image pour cette carte';
+
+String mpcEmptyBody(String card) =>
+    'Le catalogue de la communauté n’a rien pour $card.';
+
+const String mpcFilteredTitle = 'Aucune image ne correspond';
+
+String mpcFilteredBody(String card) =>
+    'Aucune image de $card ne réunit ces filtres.';
+
+const String mpcFilteredAction = 'Retirer les filtres';
+
+const String mpcUnavailableTitle = 'Catalogue indisponible';
+
+const String mpcUnavailableBody =
+    'MPC Autofill ne répond pas pour l’instant. Les impressions et vos '
+    'designs restent disponibles ; la carte garde son art.';
+
+const String mpcRefusedBody =
+    'MPC Autofill refuse les demandes pour l’instant. L’app n’en enverra plus '
+    'avant sa prochaine ouverture. Les impressions et vos designs restent '
+    'disponibles ; la carte garde son art.';
+
+const String mpcImageMissing = 'Image non téléchargée';
+
+const String mpcRetry = 'Réessayer';
+
+const String mpcZoomImage = 'Image : MPC Autofill';
+
+const String mpcZoomSemanticLabel = "Agrandir — n'applique pas l'image";
+
+const String mpcZoomPrevLabel = 'Image précédente';
+
+const String mpcZoomNextLabel = 'Image suivante';
+
+/// FT-138 (H2) : le site ou une version de store n'a pas le catalogue.
+String mpcUnavailableHere(int n) => n == 1
+    ? "1 art MPC Autofill n'est pas disponible ici : l'impression de la "
+          'carte est utilisée.'
+    : "$n arts MPC Autofill ne sont pas disponibles ici : l'impression de la "
+          'carte est utilisée.';
+
+const String mpcZoomUseLabel = 'Utiliser cette image';
+
+const String mpcZoomReturnLabel = 'Retour aux images';
+
+const String mpcZoomStep = "changer d'image";
+
+String mpcZoomCount(int i, int n) => 'image $i / $n';
+
+String mpcZoomResolution(int dpi) => '$mpcZoomImage · ${mpcDpi(dpi)}';
+
 /// Puce d'une impression absente de la langue du groupe (L2).
 const String notInLanguageChip = 'EN seulement';
 
@@ -1144,6 +1258,7 @@ String pdfOutcomeDetail(PdfOutcome pdf) {
 String failureTitle(ForgeFailure failure) => switch (failure) {
   SourceUnreachable(:final source) => '$source injoignable',
   NoCardRecognized() => 'Aucune carte reconnue',
+  MpcImageFailed() => 'Image MPC Autofill non téléchargée',
   OutputWriteFailed() => 'Écriture impossible',
 };
 
@@ -1163,6 +1278,10 @@ String failureBody(
         : 'Aucune des $lineCount lignes lues ne correspond au format '
               'attendu, par exemple ${copy.lineExample}. Rien n’a été '
               'envoyé à ${copy.source}.',
+  MpcImageFailed(:final card, :final creator) =>
+    'L’image de $card ($creator) n’est pas disponible pour l’instant. Les '
+        'images déjà reçues sont gardées. Réessayez plus tard ou choisissez '
+        'un autre art.',
   OutputWriteFailed(:final path, :final reason) =>
     'Le fichier $path n’a pas pu être écrit : $reason.',
 };
