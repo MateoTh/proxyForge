@@ -119,14 +119,17 @@ class _CardSearchPreviewState extends State<CardSearchPreview> {
     if (card.thumbnailUrl == null && (image == null || _failed)) {
       return const SizedBox.shrink();
     }
+    final c = ForgeColors.of(context);
     return IgnorePointer(
       child: ExcludeSemantics(
         child: FittedBox(
           key: ForgeKeys.cardSearchPreview,
           child: DecoratedBox(
             decoration: BoxDecoration(
+              // Avant la vignette, la planche ne se voit pas à travers.
+              color: c.sf2,
               borderRadius: BorderRadius.circular(ForgeRadius.card),
-              boxShadow: ForgeShadow.ofColors(ForgeColors.of(context)),
+              boxShadow: ForgeShadow.ofColors(c),
             ),
             child: ZoomImage(
               image: image,

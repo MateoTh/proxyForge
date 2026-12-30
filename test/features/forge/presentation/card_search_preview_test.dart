@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:proxyforge/features/forge/presentation/forge_keys.dart';
+import 'package:proxyforge/features/forge/presentation/theme/forge_colors.dart';
 import 'package:proxyforge/features/forge/presentation/widgets/card_zoom_view.dart';
 
 import '../../../support/card_search_fakes.dart';
@@ -117,6 +118,24 @@ void main() {
       expect(preview, findsNothing);
       await typeSearch(tester, 'zzqx');
       expect(preview, findsNothing);
+    });
+
+    testWidgets('the sheet does not show through before the thumbnail', (
+      tester,
+    ) async {
+      await pumpCardSearch(
+        tester,
+        search: FakeCardSearch(picturedCards),
+        thumbnails: ThumbLog(pending: true).call,
+      );
+      await typeSearch(tester, 'light');
+      final box = tester.widget<DecoratedBox>(
+        find.descendant(of: preview, matching: find.byType(DecoratedBox)).first,
+      );
+      expect(
+        (box.decoration as BoxDecoration).color,
+        ForgeColors.of(tester.element(preview)).sf2,
+      );
     });
 
     testWidgets('no image, no large card', (tester) async {
