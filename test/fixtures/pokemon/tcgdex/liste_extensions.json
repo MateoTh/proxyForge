@@ -1,0 +1,862 @@
+{
+ "data": {
+  "sets": [
+   {
+    "id": "2016xy",
+    "name": "McDonald's Collection 2016",
+    "releaseDate": "2016-08-20",
+    "serie": {
+     "id": "mc"
+    }
+   },
+   {
+    "id": "2018sm",
+    "name": "McDonald's Collection 2018",
+    "releaseDate": "2018-10-19",
+    "serie": {
+     "id": "mc"
+    }
+   },
+   {
+    "id": "2019sm",
+    "name": "McDonald's Collection 2019",
+    "releaseDate": "2019-10-15",
+    "serie": {
+     "id": "mc"
+    }
+   },
+   {
+    "id": "2024sv",
+    "name": "McDonald's Collection 2024",
+    "releaseDate": "2024-12-04",
+    "serie": {
+     "id": "mc"
+    }
+   },
+   {
+    "id": "30th",
+    "name": "30th Celebration",
+    "releaseDate": "2026-09-16",
+    "serie": {
+     "id": "me"
+    }
+   },
+   {
+    "id": "30th-c",
+    "name": "30th Classic Collection",
+    "releaseDate": "2026-09-16",
+    "serie": {
+     "id": "me"
+    }
+   },
+   {
+    "id": "A1",
+    "name": "Genetic Apex",
+    "releaseDate": "2024-10-30",
+    "serie": {
+     "id": "tcgp"
+    }
+   },
+   {
+    "id": "A1a",
+    "name": "Mythical Island",
+    "releaseDate": "2024-12-17",
+    "serie": {
+     "id": "tcgp"
+    }
+   },
+   {
+    "id": "A2",
+    "name": "Space-Time Smackdown",
+    "releaseDate": "2025-01-30",
+    "serie": {
+     "id": "tcgp"
+    }
+   },
+   {
+    "id": "A2a",
+    "name": "Triumphant Light",
+    "releaseDate": "2025-02-28",
+    "serie": {
+     "id": "tcgp"
+    }
+   },
+   {
+    "id": "A2b",
+    "name": "Shining Revelry",
+    "releaseDate": "2025-03-27",
+    "serie": {
+     "id": "tcgp"
+    }
+   },
+   {
+    "id": "A3b",
+    "name": "Eevee Grove",
+    "releaseDate": "2025-06-26",
+    "serie": {
+     "id": "tcgp"
+    }
+   },
+   {
+    "id": "A4",
+    "name": "Wisdom of Sea and Sky",
+    "releaseDate": "2025-07-30",
+    "serie": {
+     "id": "tcgp"
+    }
+   },
+   {
+    "id": "B1",
+    "name": "Mega Rising",
+    "releaseDate": "2025-10-30",
+    "serie": {
+     "id": "tcgp"
+    }
+   },
+   {
+    "id": "B1a",
+    "name": "Crimson Blaze",
+    "releaseDate": "2025-12-17",
+    "serie": {
+     "id": "tcgp"
+    }
+   },
+   {
+    "id": "P-A",
+    "name": "Promos-A",
+    "releaseDate": "2024-10-30",
+    "serie": {
+     "id": "tcgp"
+    }
+   },
+   {
+    "id": "base1",
+    "name": "Base Set",
+    "releaseDate": "1999-01-09",
+    "serie": {
+     "id": "base"
+    }
+   },
+   {
+    "id": "base2",
+    "name": "Jungle",
+    "releaseDate": "1999-06-16",
+    "serie": {
+     "id": "base"
+    }
+   },
+   {
+    "id": "base4",
+    "name": "Base Set 2",
+    "releaseDate": "2000-02-24",
+    "serie": {
+     "id": "base"
+    }
+   },
+   {
+    "id": "base5",
+    "name": "Team Rocket",
+    "releaseDate": "2000-04-24",
+    "serie": {
+     "id": "base"
+    }
+   },
+   {
+    "id": "basep",
+    "name": "Wizards Black Star Promos",
+    "releaseDate": "1999-07-01",
+    "serie": {
+     "id": "base"
+    }
+   },
+   {
+    "id": "bw1",
+    "name": "Black & White",
+    "releaseDate": "2011-04-25",
+    "serie": {
+     "id": "bw"
+    }
+   },
+   {
+    "id": "bw11",
+    "name": "Legendary Treasures",
+    "releaseDate": "2013-11-06",
+    "serie": {
+     "id": "bw"
+    }
+   },
+   {
+    "id": "bw5",
+    "name": "Dark Explorers",
+    "releaseDate": "2012-05-09",
+    "serie": {
+     "id": "bw"
+    }
+   },
+   {
+    "id": "bw7",
+    "name": "Boundaries Crossed",
+    "releaseDate": "2012-11-07",
+    "serie": {
+     "id": "bw"
+    }
+   },
+   {
+    "id": "bw8",
+    "name": "Plasma Storm",
+    "releaseDate": "2013-02-06",
+    "serie": {
+     "id": "bw"
+    }
+   },
+   {
+    "id": "bw9",
+    "name": "Plasma Freeze",
+    "releaseDate": "2013-05-08",
+    "serie": {
+     "id": "bw"
+    }
+   },
+   {
+    "id": "bwp",
+    "name": "BW Black Star Promos",
+    "releaseDate": "2011-04-26",
+    "serie": {
+     "id": "bw"
+    }
+   },
+   {
+    "id": "cel25cc",
+    "name": "Celebrations Classic Collection",
+    "releaseDate": "2021-10-08",
+    "serie": {
+     "id": "swsh"
+    }
+   },
+   {
+    "id": "col1",
+    "name": "Call of Legends",
+    "releaseDate": "2011-02-09",
+    "serie": {
+     "id": "col"
+    }
+   },
+   {
+    "id": "det1",
+    "name": "Detective Pikachu",
+    "releaseDate": "2019-03-29",
+    "serie": {
+     "id": "sm"
+    }
+   },
+   {
+    "id": "dp1",
+    "name": "Diamond & Pearl",
+    "releaseDate": "2007-05-01",
+    "serie": {
+     "id": "dp"
+    }
+   },
+   {
+    "id": "dp3",
+    "name": "Secret Wonders",
+    "releaseDate": "2007-11-01",
+    "serie": {
+     "id": "dp"
+    }
+   },
+   {
+    "id": "dp5",
+    "name": "Majestic Dawn",
+    "releaseDate": "2008-05-01",
+    "serie": {
+     "id": "dp"
+    }
+   },
+   {
+    "id": "dp7",
+    "name": "Stormfront",
+    "releaseDate": "2008-11-01",
+    "serie": {
+     "id": "dp"
+    }
+   },
+   {
+    "id": "ecard1",
+    "name": "Expedition Base Set",
+    "releaseDate": "2002-09-15",
+    "serie": {
+     "id": "ecard"
+    }
+   },
+   {
+    "id": "ecard2",
+    "name": "Aquapolis",
+    "releaseDate": "2003-01-15",
+    "serie": {
+     "id": "ecard"
+    }
+   },
+   {
+    "id": "ecard3",
+    "name": "Skyridge",
+    "releaseDate": "2003-05-12",
+    "serie": {
+     "id": "ecard"
+    }
+   },
+   {
+    "id": "ex1",
+    "name": "Ruby & Sapphire",
+    "releaseDate": "2003-07-01",
+    "serie": {
+     "id": "ex"
+    }
+   },
+   {
+    "id": "ex10",
+    "name": "Unseen Forces",
+    "releaseDate": "2005-08-22",
+    "serie": {
+     "id": "ex"
+    }
+   },
+   {
+    "id": "ex11",
+    "name": "Delta Species",
+    "releaseDate": "2005-10-31",
+    "serie": {
+     "id": "ex"
+    }
+   },
+   {
+    "id": "ex13",
+    "name": "Holon Phantoms",
+    "releaseDate": "2006-05-03",
+    "serie": {
+     "id": "ex"
+    }
+   },
+   {
+    "id": "ex16",
+    "name": "Power Keepers",
+    "releaseDate": "2007-02-17",
+    "serie": {
+     "id": "ex"
+    }
+   },
+   {
+    "id": "ex2",
+    "name": "Sandstorm",
+    "releaseDate": "2003-09-18",
+    "serie": {
+     "id": "ex"
+    }
+   },
+   {
+    "id": "ex3",
+    "name": "Dragon",
+    "releaseDate": "2003-11-24",
+    "serie": {
+     "id": "ex"
+    }
+   },
+   {
+    "id": "ex6",
+    "name": "FireRed & LeafGreen",
+    "releaseDate": "2004-09-01",
+    "serie": {
+     "id": "ex"
+    }
+   },
+   {
+    "id": "ex9",
+    "name": "Emerald",
+    "releaseDate": "2005-05-09",
+    "serie": {
+     "id": "ex"
+    }
+   },
+   {
+    "id": "g1",
+    "name": "Generations",
+    "releaseDate": "2016-02-22",
+    "serie": {
+     "id": "xy"
+    }
+   },
+   {
+    "id": "gym1",
+    "name": "Gym Heroes",
+    "releaseDate": "2000-08-14",
+    "serie": {
+     "id": "gym"
+    }
+   },
+   {
+    "id": "gym2",
+    "name": "Gym Challenge",
+    "releaseDate": "2000-10-16",
+    "serie": {
+     "id": "gym"
+    }
+   },
+   {
+    "id": "hgss1",
+    "name": "HeartGold SoulSilver",
+    "releaseDate": "2010-02-10",
+    "serie": {
+     "id": "hgss"
+    }
+   },
+   {
+    "id": "hgss3",
+    "name": "Undaunted",
+    "releaseDate": "2010-08-18",
+    "serie": {
+     "id": "hgss"
+    }
+   },
+   {
+    "id": "lc",
+    "name": "Legendary Collection",
+    "releaseDate": "2002-05-24",
+    "serie": {
+     "id": "lc"
+    }
+   },
+   {
+    "id": "me02.5",
+    "name": "Ascended Heroes",
+    "releaseDate": "2026-01-30",
+    "serie": {
+     "id": "me"
+    }
+   },
+   {
+    "id": "me06",
+    "name": "Delta Reign",
+    "releaseDate": "2026-11-06",
+    "serie": {
+     "id": "me"
+    }
+   },
+   {
+    "id": "mee",
+    "name": "Mega Evolution Energy",
+    "releaseDate": "2025-09-25",
+    "serie": {
+     "id": "me"
+    }
+   },
+   {
+    "id": "mep",
+    "name": "MEP Black Star Promos",
+    "releaseDate": "2025-09-26",
+    "serie": {
+     "id": "me"
+    }
+   },
+   {
+    "id": "mfb",
+    "name": "My First Battle",
+    "releaseDate": "2023-09-29",
+    "serie": {
+     "id": "sv"
+    }
+   },
+   {
+    "id": "miscp",
+    "name": "Miscellaneous Promos",
+    "releaseDate": "1996-01-01",
+    "serie": {
+     "id": "misc"
+    }
+   },
+   {
+    "id": "neo1",
+    "name": "Neo Genesis",
+    "releaseDate": "2000-12-16",
+    "serie": {
+     "id": "neo"
+    }
+   },
+   {
+    "id": "neo2",
+    "name": "Neo Discovery",
+    "releaseDate": "2001-06-01",
+    "serie": {
+     "id": "neo"
+    }
+   },
+   {
+    "id": "neo3",
+    "name": "Neo Revelation",
+    "releaseDate": "2001-09-21",
+    "serie": {
+     "id": "neo"
+    }
+   },
+   {
+    "id": "pl2",
+    "name": "Rising Rivals",
+    "releaseDate": "2009-05-16",
+    "serie": {
+     "id": "pl"
+    }
+   },
+   {
+    "id": "pl4",
+    "name": "Arceus",
+    "releaseDate": "2009-11-04",
+    "serie": {
+     "id": "pl"
+    }
+   },
+   {
+    "id": "pop3",
+    "name": "POP Series 3",
+    "releaseDate": "2006-04-01",
+    "serie": {
+     "id": "pop"
+    }
+   },
+   {
+    "id": "sm1",
+    "name": "Sun & Moon",
+    "releaseDate": "2017-02-03",
+    "serie": {
+     "id": "sm"
+    }
+   },
+   {
+    "id": "sm115",
+    "name": "Hidden Fates",
+    "releaseDate": "2019-08-23",
+    "serie": {
+     "id": "sm"
+    }
+   },
+   {
+    "id": "sm12",
+    "name": "Cosmic Eclipse",
+    "releaseDate": "2019-11-01",
+    "serie": {
+     "id": "sm"
+    }
+   },
+   {
+    "id": "sm2",
+    "name": "Guardians Rising",
+    "releaseDate": "2017-05-05",
+    "serie": {
+     "id": "sm"
+    }
+   },
+   {
+    "id": "sm5",
+    "name": "Ultra Prism",
+    "releaseDate": "2018-02-02",
+    "serie": {
+     "id": "sm"
+    }
+   },
+   {
+    "id": "sm6",
+    "name": "Forbidden Light",
+    "releaseDate": "2018-05-04",
+    "serie": {
+     "id": "sm"
+    }
+   },
+   {
+    "id": "sm7.5",
+    "name": "Dragon Majesty",
+    "releaseDate": "2018-09-07",
+    "serie": {
+     "id": "sm"
+    }
+   },
+   {
+    "id": "sm8",
+    "name": "Lost Thunder",
+    "releaseDate": "2018-11-02",
+    "serie": {
+     "id": "sm"
+    }
+   },
+   {
+    "id": "sm9",
+    "name": "Team Up",
+    "releaseDate": "2019-01-31",
+    "serie": {
+     "id": "sm"
+    }
+   },
+   {
+    "id": "sma",
+    "name": "Hidden Fates Shiny Vault",
+    "releaseDate": "2019-08-23",
+    "serie": {
+     "id": "sm"
+    }
+   },
+   {
+    "id": "smp",
+    "name": "SM Black Star Promos",
+    "releaseDate": "2017-02-03",
+    "serie": {
+     "id": "sm"
+    }
+   },
+   {
+    "id": "sv01",
+    "name": "Scarlet & Violet",
+    "releaseDate": "2023-03-31",
+    "serie": {
+     "id": "sv"
+    }
+   },
+   {
+    "id": "sv02",
+    "name": "Paldea Evolved",
+    "releaseDate": "2023-06-09",
+    "serie": {
+     "id": "sv"
+    }
+   },
+   {
+    "id": "sv03",
+    "name": "Obsidian Flames",
+    "releaseDate": "2023-08-11",
+    "serie": {
+     "id": "sv"
+    }
+   },
+   {
+    "id": "sv03.5",
+    "name": "151",
+    "releaseDate": "2023-09-22",
+    "serie": {
+     "id": "sv"
+    }
+   },
+   {
+    "id": "sv04.5",
+    "name": "Paldean Fates",
+    "releaseDate": "2024-01-26",
+    "serie": {
+     "id": "sv"
+    }
+   },
+   {
+    "id": "sv06",
+    "name": "Twilight Masquerade",
+    "releaseDate": "2024-05-24",
+    "serie": {
+     "id": "sv"
+    }
+   },
+   {
+    "id": "sv06.5",
+    "name": "Shrouded Fable",
+    "releaseDate": "2024-08-02",
+    "serie": {
+     "id": "sv"
+    }
+   },
+   {
+    "id": "sv07",
+    "name": "Stellar Crown",
+    "releaseDate": "2024-09-13",
+    "serie": {
+     "id": "sv"
+    }
+   },
+   {
+    "id": "sv08",
+    "name": "Surging Sparks",
+    "releaseDate": "2024-11-08",
+    "serie": {
+     "id": "sv"
+    }
+   },
+   {
+    "id": "sv08.5",
+    "name": "Prismatic Evolutions",
+    "releaseDate": "2025-01-17",
+    "serie": {
+     "id": "sv"
+    }
+   },
+   {
+    "id": "sve",
+    "name": "Scarlet & Violet Energy",
+    "releaseDate": "2023-03-31",
+    "serie": {
+     "id": "sv"
+    }
+   },
+   {
+    "id": "svp",
+    "name": "SVP Black Star Promos",
+    "releaseDate": "2023-03-31",
+    "serie": {
+     "id": "sv"
+    }
+   },
+   {
+    "id": "swsh10",
+    "name": "Astral Radiance",
+    "releaseDate": "2022-05-27",
+    "serie": {
+     "id": "swsh"
+    }
+   },
+   {
+    "id": "swsh10.5",
+    "name": "Pokémon GO",
+    "releaseDate": "2022-07-01",
+    "serie": {
+     "id": "swsh"
+    }
+   },
+   {
+    "id": "swsh11tg",
+    "name": "Lost Origin Trainer Gallery",
+    "releaseDate": "2022-09-09",
+    "serie": {
+     "id": "swsh"
+    }
+   },
+   {
+    "id": "swsh12.5",
+    "name": "Crown Zenith",
+    "releaseDate": "2023-01-20",
+    "serie": {
+     "id": "swsh"
+    }
+   },
+   {
+    "id": "swsh4",
+    "name": "Vivid Voltage",
+    "releaseDate": "2020-11-13",
+    "serie": {
+     "id": "swsh"
+    }
+   },
+   {
+    "id": "swsh4.5",
+    "name": "Shining Fates",
+    "releaseDate": "2021-02-19",
+    "serie": {
+     "id": "swsh"
+    }
+   },
+   {
+    "id": "swsh7",
+    "name": "Evolving Skies",
+    "releaseDate": "2021-08-27",
+    "serie": {
+     "id": "swsh"
+    }
+   },
+   {
+    "id": "swsh8",
+    "name": "Fusion Strike",
+    "releaseDate": "2021-11-12",
+    "serie": {
+     "id": "swsh"
+    }
+   },
+   {
+    "id": "swsh9tg",
+    "name": "Brilliant Stars Trainer Gallery",
+    "releaseDate": "2022-02-25",
+    "serie": {
+     "id": "swsh"
+    }
+   },
+   {
+    "id": "swshp",
+    "name": "SWSH Black Star Promos",
+    "releaseDate": "2019-11-15",
+    "serie": {
+     "id": "swsh"
+    }
+   },
+   {
+    "id": "tk-xy-latia",
+    "name": "XY trainer Kit (Latias)",
+    "releaseDate": "2015-04-29",
+    "serie": {
+     "id": "tk"
+    }
+   },
+   {
+    "id": "tk-xy-su",
+    "name": "XY trainer Kit (Suicune)",
+    "releaseDate": "2016-04-27",
+    "serie": {
+     "id": "tk"
+    }
+   },
+   {
+    "id": "tk-xy-sy",
+    "name": "XY trainer Kit (Sylveon)",
+    "releaseDate": "2014-03-12",
+    "serie": {
+     "id": "tk"
+    }
+   },
+   {
+    "id": "xy1",
+    "name": "XY",
+    "releaseDate": "2014-02-05",
+    "serie": {
+     "id": "xy"
+    }
+   },
+   {
+    "id": "xy12",
+    "name": "Evolutions",
+    "releaseDate": "2016-11-02",
+    "serie": {
+     "id": "xy"
+    }
+   },
+   {
+    "id": "xy2",
+    "name": "Flashfire",
+    "releaseDate": "2014-05-07",
+    "serie": {
+     "id": "xy"
+    }
+   },
+   {
+    "id": "xy3",
+    "name": "Furious Fists",
+    "releaseDate": "2014-08-13",
+    "serie": {
+     "id": "xy"
+    }
+   },
+   {
+    "id": "xy7",
+    "name": "Ancient Origins",
+    "releaseDate": "2015-08-12",
+    "serie": {
+     "id": "xy"
+    }
+   },
+   {
+    "id": "xy8",
+    "name": "BREAKthrough",
+    "releaseDate": "2015-11-04",
+    "serie": {
+     "id": "xy"
+    }
+   }
+  ]
+ }
+}

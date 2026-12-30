@@ -1,0 +1,91 @@
+{
+ "object": "list",
+ "total_cards": 7,
+ "has_more": false,
+ "data": [
+  {
+   "name": "Lightning Bolt",
+   "printed_name": "Foudre",
+   "lang": "fr",
+   "set": "msc",
+   "collector_number": "806",
+   "layout": "normal",
+   "image_uris": {
+    "small": "https://cards.scryfall.io/small/front/1/f/1f93e813-516d-43c6-a2f3-4196c18620a5.jpg?1785282934",
+    "normal": "https://cards.scryfall.io/normal/front/1/f/1f93e813-516d-43c6-a2f3-4196c18620a5.jpg?1785282934"
+   }
+  },
+  {
+   "name": "Storm King's Thunder",
+   "printed_name": "Foudre du Roi des tempêtes",
+   "lang": "fr",
+   "set": "clb",
+   "collector_number": "196",
+   "layout": "normal",
+   "image_uris": {
+    "small": "https://cards.scryfall.io/small/front/2/f/2fa79b4a-15cd-42b2-8dbf-376591256c81.jpg?1782852439",
+    "normal": "https://cards.scryfall.io/normal/front/2/f/2fa79b4a-15cd-42b2-8dbf-376591256c81.jpg?1782852439"
+   }
+  },
+  {
+   "name": "Spell Queller",
+   "printed_name": "Foudroyeur de sorts",
+   "lang": "fr",
+   "set": "emn",
+   "collector_number": "189",
+   "layout": "normal",
+   "image_uris": {
+    "small": "https://cards.scryfall.io/small/front/e/a/ea247a74-b0e9-4ace-98f2-b563467ab60c.jpg?1782949972",
+    "normal": "https://cards.scryfall.io/normal/front/e/a/ea247a74-b0e9-4ace-98f2-b563467ab60c.jpg?1782949972"
+   }
+  },
+  {
+   "name": "Judgment Bolt",
+   "printed_name": "Foudre du jugement",
+   "lang": "fr",
+   "set": "fin",
+   "collector_number": "559",
+   "layout": "normal",
+   "image_uris": {
+    "small": "https://cards.scryfall.io/small/front/0/6/0656b1b5-3232-4a5c-8240-0edfc64a9796.jpg?1782770458",
+    "normal": "https://cards.scryfall.io/normal/front/0/6/0656b1b5-3232-4a5c-8240-0edfc64a9796.jpg?1782770458"
+   }
+  },
+  {
+   "name": "Radiating Lightning",
+   "printed_name": "Foudre irradiante",
+   "lang": "fr",
+   "set": "m19",
+   "collector_number": "313",
+   "layout": "normal",
+   "image_uris": {
+    "small": "https://cards.scryfall.io/small/front/e/3/e3fbf605-9a11-41cc-999b-d5eb70675adc.jpg?1782929249",
+    "normal": "https://cards.scryfall.io/normal/front/e/3/e3fbf605-9a11-41cc-999b-d5eb70675adc.jpg?1782929249"
+   }
+  },
+  {
+   "name": "Mindsparker",
+   "printed_name": "Foudroyeur cérébral",
+   "lang": "fr",
+   "set": "m14",
+   "collector_number": "146",
+   "layout": "normal",
+   "image_uris": {
+    "small": "https://cards.scryfall.io/small/front/d/e/de9d3233-727c-4dbf-8677-3769a929c1f9.jpg?1782976397",
+    "normal": "https://cards.scryfall.io/normal/front/d/e/de9d3233-727c-4dbf-8677-3769a929c1f9.jpg?1782976397"
+   }
+  },
+  {
+   "name": "World Queller",
+   "printed_name": "Foudroyeur de Monde",
+   "lang": "fr",
+   "set": "zen",
+   "collector_number": "39",
+   "layout": "normal",
+   "image_uris": {
+    "small": "https://cards.scryfall.io/small/front/e/5/e5b0f57e-c825-4555-9443-47aa6cef7e98.jpg?1783000260",
+    "normal": "https://cards.scryfall.io/normal/front/e/5/e5b0f57e-c825-4555-9443-47aa6cef7e98.jpg?1783000260"
+   }
+  }
+ ]
+}

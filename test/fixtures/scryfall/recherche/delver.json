@@ -1,0 +1,30 @@
+{
+ "object": "list",
+ "total_cards": 1,
+ "has_more": false,
+ "data": [
+  {
+   "name": "Delver of Secrets // Insectile Aberration",
+   "lang": "en",
+   "set": "inr",
+   "collector_number": "60",
+   "layout": "transform",
+   "card_faces": [
+    {
+     "name": "Delver of Secrets",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/6/9/6904ea20-e504-47da-95a0-08739fdde260.jpg?1783908173",
+      "normal": "https://cards.scryfall.io/normal/front/6/9/6904ea20-e504-47da-95a0-08739fdde260.jpg?1783908173"
+     }
+    },
+    {
+     "name": "Insectile Aberration",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/back/6/9/6904ea20-e504-47da-95a0-08739fdde260.jpg?1783908173",
+      "normal": "https://cards.scryfall.io/normal/back/6/9/6904ea20-e504-47da-95a0-08739fdde260.jpg?1783908173"
+     }
+    }
+   ]
+  }
+ ]
+}

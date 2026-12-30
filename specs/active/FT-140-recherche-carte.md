@@ -12,7 +12,7 @@ updated: 2026-12-30
 started: 2026-12-30
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P2
+phase: P3
 ---
 
 # FT-140 : Ajouter une carte par une recherche
@@ -575,7 +575,25 @@ Aucun test n'appelle le réseau : réponses enregistrées sous `test/fixtures/`.
 
 ## Matrice AC → BDD → tests → code → preuves
 
-À remplir en P3.
+Chemins sous `test/features/forge/` et `lib/features/forge/`. Preuves : à remplir en P5.
+
+| AC | Scénarios | Tests | Code | Preuve |
+|---|---|---|---|---|
+| AC-1 | début du nom ; accents | `data/magic/scryfall_card_search_test.dart`, `domain/name_prefix_test.dart` | `data/magic/scryfall_card_search.dart`, `domain/name_prefix.dart` | |
+| AC-2 | une ligne par nom ; noms écartés | `data/pokemon/tcgdex_card_search_test.dart` | `data/pokemon/tcgdex_card_search.dart` | |
+| AC-3 | YGOPRODeck ; Yugipedia | `data/yugioh/yugioh_card_search_test.dart` | `data/yugioh/ygoprodeck_card_search.dart`, `yugipedia_card_search.dart` | |
+| AC-4 | premier usage de Lorcana | `data/lorcana/lorcana_card_search_test.dart`, `presentation/cubit/card_search_test.dart` | `data/lorcana/lorcana_card_search.dart` | |
+| AC-5 | Riftbound hors connexion | `data/riftbound/riftbound_card_search_test.dart` | `data/riftbound/riftbound_card_search.dart` | |
+| AC-6 | nom français, ligne anglaise | les cinq tests de sources, `presentation/cubit/card_search_test.dart`, `presentation/card_search_view_test.dart` | sources, `cubit/parts/search_ops.dart` | |
+| AC-7 | clavier ; Échap | `presentation/card_search_view_test.dart` | `widgets/card_search_field.dart`, `widgets/card_search_list.dart` | |
+| AC-8 | avant les jetons ; decklist vide | `domain/deck_addition_test.dart`, `presentation/cubit/card_search_test.dart` | `domain/deck_addition.dart` | |
+| AC-9 | carte déjà présente ; sans quantité, double face | `domain/deck_addition_test.dart` | `domain/deck_addition.dart` | |
+| AC-10 | annuler ; frappe pendant le message | `presentation/cubit/card_search_test.dart`, `presentation/card_search_view_test.dart` | `cubit/parts/search_ops.dart`, `web/web_decklist_field.dart` | |
+| AC-11 | panne puis reprise | `presentation/cubit/card_search_test.dart`, `presentation/card_search_view_test.dart` | idem | |
+| AC-12 | jeu sans recherche | `presentation/card_search_view_test.dart`, `presentation/mobile/mobile_card_search_test.dart` | `domain/game/game.dart`, `widgets/game_scope.dart` | |
+| AC-13 | frappe rapide ; réponse en retard ; trop de demandes | `data/magic/scryfall_card_search_test.dart`, `presentation/cubit/card_search_test.dart` | `data/card_search_http.dart`, `cubit/parts/search_ops.dart` | |
+| AC-14 | petit téléphone, clavier ouvert | `presentation/mobile/mobile_card_search_test.dart` | `mobile/screens/mobile_home_screen.dart` | |
+| AC-15 | — | essai de Matéo | — | |
 
 ## Journal de pivot
 

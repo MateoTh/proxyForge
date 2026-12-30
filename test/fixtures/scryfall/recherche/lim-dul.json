@@ -1,0 +1,73 @@
+{
+ "object": "list",
+ "total_cards": 6,
+ "has_more": false,
+ "data": [
+  {
+   "name": "Lim-Dûl's Vault",
+   "lang": "en",
+   "set": "c13",
+   "collector_number": "197",
+   "layout": "normal",
+   "image_uris": {
+    "small": "https://cards.scryfall.io/small/front/c/e/cec89c38-0b72-44b0-ac6c-7eb9503e1256.jpg?1783939648",
+    "normal": "https://cards.scryfall.io/normal/front/c/e/cec89c38-0b72-44b0-ac6c-7eb9503e1256.jpg?1783939648"
+   }
+  },
+  {
+   "name": "Lim-Dûl's Hex",
+   "lang": "en",
+   "set": "ice",
+   "collector_number": "146",
+   "layout": "normal",
+   "image_uris": {
+    "small": "https://cards.scryfall.io/small/front/a/f/af976f42-3d56-4e32-8294-970a276a4bf3.jpg?1783947498",
+    "normal": "https://cards.scryfall.io/normal/front/a/f/af976f42-3d56-4e32-8294-970a276a4bf3.jpg?1783947498"
+   }
+  },
+  {
+   "name": "Lim-Dûl the Necromancer",
+   "lang": "en",
+   "set": "tsp",
+   "collector_number": "114",
+   "layout": "normal",
+   "image_uris": {
+    "small": "https://cards.scryfall.io/small/front/b/8/b8a3cdfe-0289-474b-b9c4-07e8c6588ec5.jpg?1783943231",
+    "normal": "https://cards.scryfall.io/normal/front/b/8/b8a3cdfe-0289-474b-b9c4-07e8c6588ec5.jpg?1783943231"
+   }
+  },
+  {
+   "name": "Lim-Dûl's High Guard",
+   "lang": "en",
+   "set": "all",
+   "collector_number": "55a",
+   "layout": "normal",
+   "image_uris": {
+    "small": "https://cards.scryfall.io/small/front/b/5/b5afe9b5-3be8-472a-95c3-2c34231bc042.jpg?1783947186",
+    "normal": "https://cards.scryfall.io/normal/front/b/5/b5afe9b5-3be8-472a-95c3-2c34231bc042.jpg?1783947186"
+   }
+  },
+  {
+   "name": "Lim-Dûl's Paladin",
+   "lang": "en",
+   "set": "all",
+   "collector_number": "108",
+   "layout": "normal",
+   "image_uris": {
+    "small": "https://cards.scryfall.io/small/front/4/4/44be2d66-359e-4cc1-9670-119cb9c7d5f5.jpg?1783947165",
+    "normal": "https://cards.scryfall.io/normal/front/4/4/44be2d66-359e-4cc1-9670-119cb9c7d5f5.jpg?1783947165"
+   }
+  },
+  {
+   "name": "Lim-Dûl's Cohort",
+   "lang": "en",
+   "set": "ice",
+   "collector_number": "145",
+   "layout": "normal",
+   "image_uris": {
+    "small": "https://cards.scryfall.io/small/front/3/d/3d0006f6-2f96-453d-9145-eaefa588efbc.jpg?1783947498",
+    "normal": "https://cards.scryfall.io/normal/front/3/d/3d0006f6-2f96-453d-9145-eaefa588efbc.jpg?1783947498"
+   }
+  }
+ ]
+}

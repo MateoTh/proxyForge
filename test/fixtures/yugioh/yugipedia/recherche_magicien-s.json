@@ -1,0 +1,29 @@
+{
+ "batchcomplete": true,
+ "query": {
+  "redirects": [
+   {
+    "index": 1,
+    "from": "Magicien Sombre",
+    "to": "Dark Magician"
+   }
+  ],
+  "pages": [
+   {
+    "pageid": 1132,
+    "ns": 0,
+    "title": "Dark Magician",
+    "index": 1,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   }
+  ]
+ },
+ "limits": {
+  "categories": 500
+ }
+}
