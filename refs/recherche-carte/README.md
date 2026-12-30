@@ -19,7 +19,7 @@ spec, § « Écarts à la maquette ».
 | RC9 | Jeu sans recherche (règle gardée, aucun cas réel) |
 | RC10 | Web, fenêtre large |
 | RC11, RC12, RC13 | Téléphone : résultats, après l'ajout, au repos |
-| RC14, RC14b | **Proposé, à valider** : la carte en cours en grand, à 1 280 et 960 (`apercu/`, posée sur les captures réelles ; pas de l'export Claude Design) |
+| RC14, RC14b | Validé par Matéo le 2026-12-30 : la carte en cours en grand, à 1 280 et 960 (`apercu/`, posée sur les captures réelles ; pas de l'export Claude Design) |
 
 `qa/avant/` : les accueils réels avant ce chantier, écrits par
 `flutter test tool/qa/ft140_accueils_reels_captures_test.dart`.

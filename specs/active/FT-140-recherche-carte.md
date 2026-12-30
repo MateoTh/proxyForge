@@ -364,20 +364,20 @@ dans la liste.
 | Vignettes Yu-Gi-Oh! (desktop, téléphone) | `KeptImageStore` existant | Règle « une seule fois » gardée |
 | Texte cherché | Jamais enregistré | — |
 
-## Ajout proposé après l'essai de Matéo (2026-12-30) — à valider
+## Aperçu de la carte en cours (RC14) — figé le 2026-12-30
 
 Matéo, à l'essai sur macOS : la recherche fonctionne ; il voudrait voir la
 carte en grand, texte lisible, au survol ou quand les flèches la choisissent,
-pour être sûr de la bonne carte avant de valider. **Rien n'est codé tant que
-RC14 n'est pas validé.**
+pour être sûr de la bonne carte avant de valider. **Matéo a validé RC14 et ce
+contrat** (« Oui, code-le » : desktop et web large, cinq jeux).
 
 Référence : `refs/recherche-carte/apercu/` (RC14 à 1 280, RC14b à 960).
 
-| Élément | Contrat proposé (R) |
+| Élément | Contrat |
 |---|---|
 | Quand | La carte de la ligne en cours, souris ou flèches. La première ligne l'est dès l'arrivée des résultats : c'est elle qu'Entrée ajoute. |
-| Place | À droite de la liste, à 12, bas aligné sur elle, par-dessus la planche. Rien ne se déplace. |
-| Taille | 400 × 559, celle de la vue grande carte (A3). Réduite à la place libre : environ 292 × 408 à 960. |
+| Place | À droite de la liste, à 12, bas aligné sur celui d'une liste de cinq cartes (elle ne bouge donc pas quand la liste raccourcit), à 8 au moins des bords, par-dessus la planche. Rien ne se déplace. |
+| Taille | 400 × 559, celle de la vue grande carte (A3). Réduite à la place libre : 292 × 408 à 960. Sous 200 de large (web entre 720 et 868), pas d'aperçu. |
 | Aspect | `ZoomImage` tel quel (vignette floutée en attendant, vignette nette en cas d'échec), ombre Forge. Aucun texte ajouté. |
 | Souris | L'aperçu ne prend aucun clic et n'a pas de bouton. |
 | Fermeture | Avec la liste : ajout, Échap, clic dehors, champ vidé. |
@@ -394,8 +394,7 @@ Référence : `refs/recherche-carte/apercu/` (RC14 à 1 280, RC14b à 960).
 | Yu-Gi-Oh! (web) | Yugipedia, 560 Ko : une demande pour l'adresse puis l'image, à une par seconde. Après 600 ms sur la même carte ; compter 2 à 3 s. |
 | Lorcana, Riftbound | L'image déjà connue de l'app |
 
-À ajouter une fois validé : AC-16 (aperçu à la souris et aux flèches),
-AC-17 (place et taille à 1 280 et 960), AC-18 (image grande de chaque jeu).
+Une image grande qui échoue sans vignette (Yu-Gi-Oh! web) ferme l'aperçu.
 
 ## Critères d'acceptation
 
@@ -423,6 +422,11 @@ AC-17 (place et taille à 1 280 et 960), AC-18 (image grande de chaque jeu).
       arrêt de 30 s après un 429.
 - [x] AC-14 : téléphone : le bloc monte sous la barre, la liste reste
       au-dessus du clavier, à 375 × 844 et 360 × 640.
+- [ ] AC-16 : la carte de la ligne en cours s'affiche en grand, à la souris et
+      aux flèches ; parcourir vite ne télécharge pas les cartes sautées.
+- [ ] AC-17 : place et taille de RC14 et RC14b ; ni clic pris, ni rien au
+      téléphone et sur le web étroit.
+- [ ] AC-18 : chaque jeu donne son image grande, Yugipedia compris.
 - [ ] AC-15 : essai réel des cinq jeux par Matéo, sur desktop, web et
       téléphone.
 
@@ -594,6 +598,24 @@ Feature: Champ et liste de l'accueil
     Then la liste finit au-dessus du clavier et défile
 ```
 
+```gherkin
+Scénario: la carte en cours se lit en grand (AC-16)
+  Étant donné « light » tapé et ses résultats affichés
+  Alors la première carte est montrée à côté de la liste
+  Quand la flèche du bas ou la souris choisit une autre ligne
+  Alors l'aperçu montre cette carte, vignette floutée puis image nette
+  Et les cartes passées en moins de 150 ms ne sont pas téléchargées
+
+Scénario: l'aperçu n'est qu'une image (AC-17)
+  Quand on clique dessus
+  Alors la liste et l'aperçu se ferment, et aucune carte n'est ajoutée
+
+Scénario: Yu-Gi-Oh! sur le web (AC-18)
+  Étant donné une carte sans vignette choisie depuis 600 ms
+  Alors son image est demandée une seule fois, puis montrée
+  Et rien ne s'affiche si elle échoue
+```
+
 ## Tests requis
 
 | Zone | Fichier de test | Cas minimum |
@@ -626,6 +648,9 @@ Chemins sous `test/features/forge/` et `lib/features/forge/`. Preuves : à rempl
 | AC-12 | jeu sans recherche | `presentation/card_search_view_test.dart`, `presentation/mobile/mobile_card_search_test.dart` | `domain/game/game.dart`, `widgets/game_scope.dart` | tests verts |
 | AC-13 | frappe rapide ; réponse en retard ; trop de demandes | `data/magic/scryfall_card_search_test.dart`, `presentation/cubit/card_search_test.dart` | `data/card_search_http.dart`, `cubit/parts/search_ops.dart` | tests verts |
 | AC-14 | petit téléphone, clavier ouvert | `presentation/mobile/mobile_card_search_test.dart` | `mobile/screens/mobile_home_screen.dart` | tests verts ; `qa/apres/telephone-*-liste.png` ; iPhone 17 Pro simulé, clavier ouvert |
+| AC-16 | carte en cours en grand | `presentation/card_search_preview_test.dart` | `widgets/card_search_preview.dart`, `widgets/card_search_field.dart` | PREUVE16 |
+| AC-17 | aperçu sans clic | `presentation/card_search_preview_test.dart`, `presentation/mobile/mobile_card_search_test.dart` | `widgets/card_search_preview.dart` | PREUVE17 |
+| AC-18 | image demandée à part | les cinq tests de sources, `presentation/cubit/card_search_test.dart` | sources, `domain/ports/card_search.dart` (`LateCardImages`) | PREUVE18 |
 | AC-15 | — | essai de Matéo | — | **à faire par Matéo** |
 
 ## Journal de pivot
@@ -637,6 +662,7 @@ Chemins sous `test/features/forge/` et `lib/features/forge/`. Preuves : à rempl
 | 2026-12-30 | Le texte tapé part tel quel vers YGOPRODeck et Yugipedia | On envoie le début sans le `'s` final, le tri se fait dans l'app | « harpies » trouve « Harpie's » |
 | 2026-12-30 | Yugipedia : 50 résultats par demande | 500 (25 Ko, 0,7 s mesurés) | Sinon « dark mag » perd des cartes |
 | 2026-12-30 | Vignette de rayon 2 (maquette) | `ForgeRadius.card` (4) | Règle des trois rayons (FT-091) |
+| 2026-12-30 | La liste seule (RC3) | La carte en cours en grand à côté (RC14), demandée par Matéo à l'essai | AC-16 à AC-18 ; `ZoomImage` gagne l'attente et l'échec |
 | 2026-12-30 | — | Au téléphone, « Terminé » sans carte à ajouter ferme le clavier | Vu à l'essai sur iPhone simulé |
 
 ## Registre des dettes
