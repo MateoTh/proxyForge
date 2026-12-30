@@ -391,7 +391,7 @@ Référence : `refs/recherche-carte/apercu/` (RC14 à 1 280, RC14b à 960).
 | Magic | Scryfall `large`, 174 Ko à l'essai |
 | Pokémon | TCGdex `high.webp`, 81 Ko à l'essai |
 | Yu-Gi-Oh! | YGOPRODeck, 153 Ko à l'essai, gardée par `KeptImageStore` |
-| Yu-Gi-Oh! (web) | Yugipedia, 560 Ko : une demande pour l'adresse puis l'image, à une par seconde. Après 600 ms sur la même carte ; compter 2 à 3 s. |
+| Yu-Gi-Oh! (web) | Yugipedia, 560 Ko : une demande pour l'adresse puis l'image, à une par seconde. Après 600 ms sur la même carte ; moins de 3 s à l'essai, plus long (5 à 9 s) juste après l'ouverture du jeu : la planche charge ses images au même débit. |
 | Lorcana, Riftbound | L'image déjà connue de l'app |
 
 Une image grande qui échoue sans vignette (Yu-Gi-Oh! web) ferme l'aperçu.
@@ -422,11 +422,11 @@ Une image grande qui échoue sans vignette (Yu-Gi-Oh! web) ferme l'aperçu.
       arrêt de 30 s après un 429.
 - [x] AC-14 : téléphone : le bloc monte sous la barre, la liste reste
       au-dessus du clavier, à 375 × 844 et 360 × 640.
-- [ ] AC-16 : la carte de la ligne en cours s'affiche en grand, à la souris et
+- [x] AC-16 : la carte de la ligne en cours s'affiche en grand, à la souris et
       aux flèches ; parcourir vite ne télécharge pas les cartes sautées.
-- [ ] AC-17 : place et taille de RC14 et RC14b ; ni clic pris, ni rien au
+- [x] AC-17 : place et taille de RC14 et RC14b ; ni clic pris, ni rien au
       téléphone et sur le web étroit.
-- [ ] AC-18 : chaque jeu donne son image grande, Yugipedia compris.
+- [x] AC-18 : chaque jeu donne son image grande, Yugipedia compris.
 - [ ] AC-15 : essai réel des cinq jeux par Matéo, sur desktop, web et
       téléphone.
 
@@ -648,9 +648,9 @@ Chemins sous `test/features/forge/` et `lib/features/forge/`. Preuves : à rempl
 | AC-12 | jeu sans recherche | `presentation/card_search_view_test.dart`, `presentation/mobile/mobile_card_search_test.dart` | `domain/game/game.dart`, `widgets/game_scope.dart` | tests verts |
 | AC-13 | frappe rapide ; réponse en retard ; trop de demandes | `data/magic/scryfall_card_search_test.dart`, `presentation/cubit/card_search_test.dart` | `data/card_search_http.dart`, `cubit/parts/search_ops.dart` | tests verts |
 | AC-14 | petit téléphone, clavier ouvert | `presentation/mobile/mobile_card_search_test.dart` | `mobile/screens/mobile_home_screen.dart` | tests verts ; `qa/apres/telephone-*-liste.png` ; iPhone 17 Pro simulé, clavier ouvert |
-| AC-16 | carte en cours en grand | `presentation/card_search_preview_test.dart` | `widgets/card_search_preview.dart`, `widgets/card_search_field.dart` | PREUVE16 |
-| AC-17 | aperçu sans clic | `presentation/card_search_preview_test.dart`, `presentation/mobile/mobile_card_search_test.dart` | `widgets/card_search_preview.dart` | PREUVE17 |
-| AC-18 | image demandée à part | les cinq tests de sources, `presentation/cubit/card_search_test.dart` | sources, `domain/ports/card_search.dart` (`LateCardImages`) | PREUVE18 |
+| AC-16 | carte en cours en grand | `presentation/card_search_preview_test.dart` | `widgets/card_search_preview.dart`, `widgets/card_search_field.dart` | tests verts ; web réel (30/12) : « light », ↓↓ → Light Up the Stage, souris → Lightning Bolt, texte lisible |
+| AC-17 | aperçu sans clic | `presentation/card_search_preview_test.dart`, `presentation/mobile/mobile_card_search_test.dart` | `widgets/card_search_preview.dart` | tests verts ; `qa/apres/desktop-*-liste.png`, `web-1280x800-liste.png` ; web réel : un clic sur la carte ferme la liste ; captures du téléphone et du web étroit inchangées |
+| AC-18 | image demandée à part | les cinq tests de sources, `presentation/cubit/card_search_test.dart` | sources, `domain/ports/card_search.dart` (`LateCardImages`) | tests verts ; web réel, les cinq jeux : Lightning Bolt, Charizard, Elsa, Dark Magician, Jinx. YGOPRODeck (desktop) : tests seuls |
 | AC-15 | — | essai de Matéo | — | **à faire par Matéo** |
 
 ## Journal de pivot
@@ -662,6 +662,7 @@ Chemins sous `test/features/forge/` et `lib/features/forge/`. Preuves : à rempl
 | 2026-12-30 | Le texte tapé part tel quel vers YGOPRODeck et Yugipedia | On envoie le début sans le `'s` final, le tri se fait dans l'app | « harpies » trouve « Harpie's » |
 | 2026-12-30 | Yugipedia : 50 résultats par demande | 500 (25 Ko, 0,7 s mesurés) | Sinon « dark mag » perd des cartes |
 | 2026-12-30 | Vignette de rayon 2 (maquette) | `ForgeRadius.card` (4) | Règle des trois rayons (FT-091) |
+| 2026-12-30 | Aperçu sans fond avant la vignette | Fond `sf2` | Vu au web réel (Pokémon) : la planche se voyait à travers |
 | 2026-12-30 | La liste seule (RC3) | La carte en cours en grand à côté (RC14), demandée par Matéo à l'essai | AC-16 à AC-18 ; `ZoomImage` gagne l'attente et l'échec |
 | 2026-12-30 | — | Au téléphone, « Terminé » sans carte à ajouter ferme le clavier | Vu à l'essai sur iPhone simulé |
 
@@ -670,12 +671,13 @@ Chemins sous `test/features/forge/` et `lib/features/forge/`. Preuves : à rempl
 | Dette | Preuve de substitution | Plan de retour | Levée le |
 |---|---|---|---|
 | Essai sous Windows et sur un vrai téléphone | tests, captures, simulateur | Matéo | |
-| App macOS compilée mais pas lancée (la version installée était ouverte, mêmes réglages) | tests, captures desktop, web réel | Matéo | |
+| App macOS compilée mais pas lancée (la version installée était ouverte, mêmes réglages) | tests, captures desktop, web réel | Matéo | 2026-12-30, essai de Matéo |
 
 ## Validation finale / preuves
 
 - [x] Q1 à Q8 tranchées, spec figée
 - [x] À 95c6e929 : `dart format` 952 fichiers, 0 changé ; `flutter analyze` 0 erreur, 0 avertissement, 275 infos (dépréciations de `material.dart` surtout) ; `flutter test` `+4365: All tests passed!`
+- [x] À 212958ab (aperçu, RC14) : `dart format` 954 fichiers, 0 changé ; `flutter analyze` 0 erreur, 0 avertissement, 277 infos ; `flutter test` `+4388: All tests passed!`
 - [x] Captures dans `refs/recherche-carte/qa/apres/` (`tool/qa/ft140_recherche_captures_test.dart`), comparées à la maquette
 - [ ] QA exécutée
 
@@ -684,6 +686,7 @@ Chemins sous `test/features/forge/` et `lib/features/forge/`. Preuves : à rempl
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
 | 2026-12-30 | En attente | AC-1 à AC-14 OK ; AC-15, essai de Matéo | 95c6e929 |
+| 2026-12-30 | En attente | Matéo, sur macOS : la recherche fonctionne ; aperçu RC14 demandé. AC-16 à AC-18 OK ; AC-15 : aperçu, Windows, web et vrai téléphone à essayer par Matéo | 212958ab |
 
 ## Hors scope
 
