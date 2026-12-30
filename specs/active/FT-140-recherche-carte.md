@@ -364,6 +364,39 @@ dans la liste.
 | Vignettes Yu-Gi-Oh! (desktop, téléphone) | `KeptImageStore` existant | Règle « une seule fois » gardée |
 | Texte cherché | Jamais enregistré | — |
 
+## Ajout proposé après l'essai de Matéo (2026-12-30) — à valider
+
+Matéo, à l'essai sur macOS : la recherche fonctionne ; il voudrait voir la
+carte en grand, texte lisible, au survol ou quand les flèches la choisissent,
+pour être sûr de la bonne carte avant de valider. **Rien n'est codé tant que
+RC14 n'est pas validé.**
+
+Référence : `refs/recherche-carte/apercu/` (RC14 à 1 280, RC14b à 960).
+
+| Élément | Contrat proposé (R) |
+|---|---|
+| Quand | La carte de la ligne en cours, souris ou flèches. La première ligne l'est dès l'arrivée des résultats : c'est elle qu'Entrée ajoute. |
+| Place | À droite de la liste, à 12, bas aligné sur elle, par-dessus la planche. Rien ne se déplace. |
+| Taille | 400 × 559, celle de la vue grande carte (A3). Réduite à la place libre : environ 292 × 408 à 960. |
+| Aspect | `ZoomImage` tel quel (vignette floutée en attendant, vignette nette en cas d'échec), ombre Forge. Aucun texte ajouté. |
+| Souris | L'aperçu ne prend aucun clic et n'a pas de bouton. |
+| Fermeture | Avec la liste : ajout, Échap, clic dehors, champ vidé. |
+| Chargement | L'image grande est demandée après 150 ms sur la même carte : parcourir vite ne télécharge pas tout. |
+| Carte à deux faces | Le recto. |
+| Sans image | Pas d'aperçu. |
+| Téléphone, web étroit | Pas d'aperçu : ni survol ni flèches, et la liste occupe déjà l'écran. |
+
+| Jeu | Image grande |
+|---|---|
+| Magic | Scryfall `large`, 174 Ko à l'essai |
+| Pokémon | TCGdex `high.webp`, 81 Ko à l'essai |
+| Yu-Gi-Oh! | YGOPRODeck, 153 Ko à l'essai, gardée par `KeptImageStore` |
+| Yu-Gi-Oh! (web) | Yugipedia, 560 Ko : une demande pour l'adresse puis l'image, à une par seconde. Après 600 ms sur la même carte ; compter 2 à 3 s. |
+| Lorcana, Riftbound | L'image déjà connue de l'app |
+
+À ajouter une fois validé : AC-16 (aperçu à la souris et aux flèches),
+AC-17 (place et taille à 1 280 et 960), AC-18 (image grande de chaque jeu).
+
 ## Critères d'acceptation
 
 - [x] AC-1 : **Magic** : « light » rend des cartes papier dont le nom commence

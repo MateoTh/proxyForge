@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><title>RC14 — aperçu de la carte en cours</title>
+<!-- FT-140, RC14 : posée sur la capture réelle de l'app (qa/apres). ?w=1280 ou 960 -->
+<style>
+body{margin:0;background:#0f0e0c;overflow:hidden}
+#s{position:relative;height:720px}
+#s>img.fond{position:absolute;left:0;top:0}
+.c{position:absolute;box-shadow:0 12px 40px rgba(0,0,0,.6);box-sizing:border-box}
+.c img{display:block;width:100%;height:100%;border-radius:4px}
+</style><div id="s"></div>
+<script>
+const q=new URLSearchParams(location.search),W=+(q.get('w')||1280);
+// À droite de la liste (648), 12 d'écart, 8 du bord ; bas aligné sur la liste (712).
+const x=660,free=W-8-x;
+const w=Math.min(400,free),h=w*559/400;
+const s=document.getElementById('s');s.style.width=W+'px';
+s.innerHTML=`<img class="fond" src="../qa/apres/desktop-${W}x720-liste.png">
+<div class="c" style="left:${x}px;top:${712-h}px;width:${w}px;height:${h}px"><img src="../agrandir-img/2ed_162.jpg"></div>`;
+</script>
