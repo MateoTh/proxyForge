@@ -12,7 +12,7 @@ updated: 2026-12-30
 started: 2026-12-30
 completed:
 sdd_pipeline: proxyforge-sdd
-phase: P3
+phase: QA
 ---
 
 # FT-140 : Ajouter une carte par une recherche
@@ -366,29 +366,29 @@ dans la liste.
 
 ## Critères d'acceptation
 
-- [ ] AC-1 : **Magic** : « light » rend des cartes papier dont le nom commence
+- [x] AC-1 : **Magic** : « light » rend des cartes papier dont le nom commence
       ainsi, accents et casse ignorés, sans jeton.
-- [ ] AC-2 : **Pokémon** : une ligne par nom, vignette de l'impression que
+- [x] AC-2 : **Pokémon** : une ligne par nom, vignette de l'impression que
       l'app imprimerait, ni Pocket ni nom sans image.
-- [ ] AC-3 : **Yu-Gi-Oh!** : débuts seulement, par YGOPRODeck (desktop,
+- [x] AC-3 : **Yu-Gi-Oh!** : débuts seulement, par YGOPRODeck (desktop,
       téléphone) et Yugipedia (web, sans vignette).
-- [ ] AC-4 : **Lorcana** : l'index se charge au premier usage du champ, puis
+- [x] AC-4 : **Lorcana** : l'index se charge au premier usage du champ, puis
       sert hors connexion.
-- [ ] AC-5 : **Riftbound** : sur place, sans aucun appel.
-- [ ] AC-6 : la langue préférée et l'anglais sont cherchés ; la ligne est en
+- [x] AC-5 : **Riftbound** : sur place, sans aucun appel.
+- [x] AC-6 : la langue préférée et l'anglais sont cherchés ; la ligne est en
       anglais.
-- [ ] AC-7 : le champ, la liste, le clavier et la souris suivent RC1 à RC3,
+- [x] AC-7 : le champ, la liste, le clavier et la souris suivent RC1 à RC3,
       en français et en anglais, sombre et clair.
-- [ ] AC-8 : l'ajout écrit `1 Nom` à la fin des cartes, avant `// Jetons`.
-- [ ] AC-9 : une carte présente gagne un exemplaire, les autres lignes ne
+- [x] AC-8 : l'ajout écrit `1 Nom` à la fin des cartes, avant `// Jetons`.
+- [x] AC-9 : une carte présente gagne un exemplaire, les autres lignes ne
       bougent pas.
-- [ ] AC-10 : la ligne est mise en évidence et « Annuler » rend le texte
+- [x] AC-10 : la ligne est mise en évidence et « Annuler » rend le texte
       d'avant ; une frappe retire les deux.
-- [ ] AC-11 : rien, panne et « Réessayer » suivent RC6 et RC7.
-- [ ] AC-12 : un jeu sans recherche garde l'en-tête d'aujourd'hui.
-- [ ] AC-13 : 250 ms, deux caractères, une demande en vol, les écarts de Q7,
+- [x] AC-11 : rien, panne et « Réessayer » suivent RC6 et RC7.
+- [x] AC-12 : un jeu sans recherche garde l'en-tête d'aujourd'hui.
+- [x] AC-13 : 250 ms, deux caractères, une demande en vol, les écarts de Q7,
       arrêt de 30 s après un 429.
-- [ ] AC-14 : téléphone : le bloc monte sous la barre, la liste reste
+- [x] AC-14 : téléphone : le bloc monte sous la barre, la liste reste
       au-dessus du clavier, à 375 × 844 et 360 × 640.
 - [ ] AC-15 : essai réel des cinq jeux par Matéo, sur desktop, web et
       téléphone.
@@ -579,46 +579,52 @@ Chemins sous `test/features/forge/` et `lib/features/forge/`. Preuves : à rempl
 
 | AC | Scénarios | Tests | Code | Preuve |
 |---|---|---|---|---|
-| AC-1 | début du nom ; accents | `data/magic/scryfall_card_search_test.dart`, `domain/name_prefix_test.dart` | `data/magic/scryfall_card_search.dart`, `domain/name_prefix.dart` | |
-| AC-2 | une ligne par nom ; noms écartés | `data/pokemon/tcgdex_card_search_test.dart` | `data/pokemon/tcgdex_card_search.dart` | |
-| AC-3 | YGOPRODeck ; Yugipedia | `data/yugioh/yugioh_card_search_test.dart` | `data/yugioh/ygoprodeck_card_search.dart`, `yugipedia_card_search.dart` | |
-| AC-4 | premier usage de Lorcana | `data/lorcana/lorcana_card_search_test.dart`, `presentation/cubit/card_search_test.dart` | `data/lorcana/lorcana_card_search.dart` | |
-| AC-5 | Riftbound hors connexion | `data/riftbound/riftbound_card_search_test.dart` | `data/riftbound/riftbound_card_search.dart` | |
-| AC-6 | nom français, ligne anglaise | les cinq tests de sources, `presentation/cubit/card_search_test.dart`, `presentation/card_search_view_test.dart` | sources, `cubit/parts/search_ops.dart` | |
-| AC-7 | clavier ; Échap | `presentation/card_search_view_test.dart` | `widgets/card_search_field.dart`, `widgets/card_search_list.dart` | |
-| AC-8 | avant les jetons ; decklist vide | `domain/deck_addition_test.dart`, `presentation/cubit/card_search_test.dart` | `domain/deck_addition.dart` | |
-| AC-9 | carte déjà présente ; sans quantité, double face | `domain/deck_addition_test.dart` | `domain/deck_addition.dart` | |
-| AC-10 | annuler ; frappe pendant le message | `presentation/cubit/card_search_test.dart`, `presentation/card_search_view_test.dart` | `cubit/parts/search_ops.dart`, `web/web_decklist_field.dart` | |
-| AC-11 | panne puis reprise | `presentation/cubit/card_search_test.dart`, `presentation/card_search_view_test.dart` | idem | |
-| AC-12 | jeu sans recherche | `presentation/card_search_view_test.dart`, `presentation/mobile/mobile_card_search_test.dart` | `domain/game/game.dart`, `widgets/game_scope.dart` | |
-| AC-13 | frappe rapide ; réponse en retard ; trop de demandes | `data/magic/scryfall_card_search_test.dart`, `presentation/cubit/card_search_test.dart` | `data/card_search_http.dart`, `cubit/parts/search_ops.dart` | |
-| AC-14 | petit téléphone, clavier ouvert | `presentation/mobile/mobile_card_search_test.dart` | `mobile/screens/mobile_home_screen.dart` | |
-| AC-15 | — | essai de Matéo | — | |
+| AC-1 | début du nom ; accents | `data/magic/scryfall_card_search_test.dart`, `domain/name_prefix_test.dart` | `data/magic/scryfall_card_search.dart`, `domain/name_prefix.dart` | tests verts ; web réel (30/12) : « light » → 5 cartes, une seule demande gardée pour la suite |
+| AC-2 | une ligne par nom ; noms écartés | `data/pokemon/tcgdex_card_search_test.dart` | `data/pokemon/tcgdex_card_search.dart` | tests verts ; web réel : « pika » → Pikachu en tête, `1 Pikachu` relue et illustrée |
+| AC-3 | YGOPRODeck ; Yugipedia | `data/yugioh/yugioh_card_search_test.dart` | `data/yugioh/ygoprodeck_card_search.dart`, `yugipedia_card_search.dart` | tests verts ; web réel : « dark mag » → 5 cartes par Yugipedia, sans vignette. YGOPRODeck : tests seuls |
+| AC-4 | premier usage de Lorcana | `data/lorcana/lorcana_card_search_test.dart`, `presentation/cubit/card_search_test.dart` | `data/lorcana/lorcana_card_search.dart` | tests verts ; web réel : « elsa » → 5 cartes |
+| AC-5 | Riftbound hors connexion | `data/riftbound/riftbound_card_search_test.dart` | `data/riftbound/riftbound_card_search.dart` | tests verts ; web réel : « jinx » → 3 cartes |
+| AC-6 | nom français, ligne anglaise | les cinq tests de sources, `presentation/cubit/card_search_test.dart`, `presentation/card_search_view_test.dart` | sources, `cubit/parts/search_ops.dart` | tests verts ; iPhone simulé, cartes en français : « contre » → « Contresort  Counterspell », ligne `1 Counterspell` |
+| AC-7 | clavier ; Échap | `presentation/card_search_view_test.dart` | `widgets/card_search_field.dart`, `widgets/card_search_list.dart` | tests verts ; `qa/apres/*-liste.png`, `*-recherche.png` ; web réel : ↓, Entrée, Échap, clic |
+| AC-8 | avant les jetons ; decklist vide | `domain/deck_addition_test.dart`, `presentation/cubit/card_search_test.dart` | `domain/deck_addition.dart` | tests verts ; web réel et iPhone simulé |
+| AC-9 | carte déjà présente ; sans quantité, double face | `domain/deck_addition_test.dart` | `domain/deck_addition.dart` | tests verts ; web réel : `2 Lightning Bolt` |
+| AC-10 | annuler ; frappe pendant le message | `presentation/cubit/card_search_test.dart`, `presentation/card_search_view_test.dart` | `cubit/parts/search_ops.dart`, `web/web_decklist_field.dart` | tests verts ; `qa/apres/*-ajoutee.png`, `*-exemplaires.png` ; web réel : « Annuler » |
+| AC-11 | panne puis reprise | `presentation/cubit/card_search_test.dart`, `presentation/card_search_view_test.dart` | idem | tests verts ; `qa/apres/*-rien.png`, `*-panne.png` ; « rien » vu en réel, panne en test seulement |
+| AC-12 | jeu sans recherche | `presentation/card_search_view_test.dart`, `presentation/mobile/mobile_card_search_test.dart` | `domain/game/game.dart`, `widgets/game_scope.dart` | tests verts |
+| AC-13 | frappe rapide ; réponse en retard ; trop de demandes | `data/magic/scryfall_card_search_test.dart`, `presentation/cubit/card_search_test.dart` | `data/card_search_http.dart`, `cubit/parts/search_ops.dart` | tests verts |
+| AC-14 | petit téléphone, clavier ouvert | `presentation/mobile/mobile_card_search_test.dart` | `mobile/screens/mobile_home_screen.dart` | tests verts ; `qa/apres/telephone-*-liste.png` ; iPhone 17 Pro simulé, clavier ouvert |
+| AC-15 | — | essai de Matéo | — | **à faire par Matéo** |
 
 ## Journal de pivot
 
 | Date | Décision abandonnée | Nouvelle décision | Impacts |
 |---|---|---|---|
-| | | | |
+| 2026-12-30 | Panne après 8 s en tout | Panne après 8 s **sans rien recevoir** | Une liste de 2 Mo sur une connexion lente aboutit |
+| 2026-12-30 | Lorcana : même délai que les autres pour l'index | La recherche se dit indisponible après 8 s, le téléchargement continue | « Réessayer » le trouve déjà là |
+| 2026-12-30 | Le texte tapé part tel quel vers YGOPRODeck et Yugipedia | On envoie le début sans le `'s` final, le tri se fait dans l'app | « harpies » trouve « Harpie's » |
+| 2026-12-30 | Yugipedia : 50 résultats par demande | 500 (25 Ko, 0,7 s mesurés) | Sinon « dark mag » perd des cartes |
+| 2026-12-30 | Vignette de rayon 2 (maquette) | `ForgeRadius.card` (4) | Règle des trois rayons (FT-091) |
+| 2026-12-30 | — | Au téléphone, « Terminé » sans carte à ajouter ferme le clavier | Vu à l'essai sur iPhone simulé |
 
 ## Registre des dettes
 
 | Dette | Preuve de substitution | Plan de retour | Levée le |
 |---|---|---|---|
 | Essai sous Windows et sur un vrai téléphone | tests, captures, simulateur | Matéo | |
+| App macOS compilée mais pas lancée (la version installée était ouverte, mêmes réglages) | tests, captures desktop, web réel | Matéo | |
 
 ## Validation finale / preuves
 
 - [x] Q1 à Q8 tranchées, spec figée
-- [ ] `dart format .`, `flutter analyze`, `flutter test`
-- [ ] Captures RC1 à RC13 à côté de la maquette
+- [x] À 95c6e929 : `dart format` 952 fichiers, 0 changé ; `flutter analyze` 0 erreur, 0 avertissement, 275 infos (dépréciations de `material.dart` surtout) ; `flutter test` `+4365: All tests passed!`
+- [x] Captures dans `refs/recherche-carte/qa/apres/` (`tool/qa/ft140_recherche_captures_test.dart`), comparées à la maquette
 - [ ] QA exécutée
 
 ### Tableau des verdicts QA
 
 | Date | Verdict | Points bloquants | HEAD attesté |
 |------|---------|------------------|--------------|
-| | | | |
+| 2026-12-30 | En attente | AC-1 à AC-14 OK ; AC-15, essai de Matéo | 95c6e929 |
 
 ## Hors scope
 
