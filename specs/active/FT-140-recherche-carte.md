@@ -1,7 +1,7 @@
 ---
 id: FT-140
 title: "Ajouter une carte au deck par une recherche, depuis l'accueil"
-status: draft
+status: approved
 priority: medium
 assigned_to: "Matéo"
 assigned_agent: "claude"
@@ -17,10 +17,9 @@ phase: P2
 
 # FT-140 : Ajouter une carte par une recherche
 
-> **Brouillon : la spec n'est pas figée.** Elle attend les réponses de Matéo
-> aux questions Q1 à Q8. **R** marque la recommandation ; les critères et les
-> scénarios plus bas sont écrits avec R et seront repris si une réponse
-> diffère. Aucun test ni code avant.
+> **Spec figée le 2026-12-30.** Matéo a validé les huit recommandations
+> (« je valide toutes tes questions ») : partout ci-dessous, **R** est la
+> décision retenue.
 >
 > Branche `ft/recherche-carte`, worktree `../proxyforge-recherche-carte`,
 > depuis `main` 663272d. Pas de fusion, de push, de tag ni de mise en ligne
@@ -82,7 +81,7 @@ Quatre pièges trouvés :
 4. **46 noms Pokémon sur 4 550 n'ont aucune image** : l'app ne sait pas les
    imprimer, ils finiraient en « introuvable ».
 
-## Questions à Matéo
+## Questions à Matéo — toutes tranchées le 2026-12-30 (option R)
 
 ### Q1 — Début du nom, ou partout dans le nom
 
@@ -135,7 +134,8 @@ s'écrit toujours en anglais.**
   en gris. La ligne écrite est `1 Lightning Bolt`. Elle s'imprime en français,
   puisque la langue préférée l'est.
 - Aucun `[fr]` n'est ajouté : la ligne suit les Réglages.
-- Le nom gris n'est pas dessiné dans la maquette. Ta réponse vaut validation.
+- Le nom gris n'est pas dessiné dans la maquette ; la validation de Q3 tient
+  lieu de référence.
 
 | Jeu | Langues cherchées |
 |---|---|
@@ -575,7 +575,7 @@ Aucun test n'appelle le réseau : réponses enregistrées sous `test/fixtures/`.
 
 ## Matrice AC → BDD → tests → code → preuves
 
-À remplir en P3, une fois Q1 à Q8 tranchées.
+À remplir en P3.
 
 ## Journal de pivot
 
@@ -591,7 +591,7 @@ Aucun test n'appelle le réseau : réponses enregistrées sous `test/fixtures/`.
 
 ## Validation finale / preuves
 
-- [ ] Q1 à Q8 tranchées, spec figée
+- [x] Q1 à Q8 tranchées, spec figée
 - [ ] `dart format .`, `flutter analyze`, `flutter test`
 - [ ] Captures RC1 à RC13 à côté de la maquette
 - [ ] QA exécutée
