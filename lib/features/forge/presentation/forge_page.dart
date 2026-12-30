@@ -34,6 +34,7 @@ import 'widgets/printings_panel.dart';
 import 'widgets/decklist_notice.dart';
 import 'widgets/settings_panel.dart';
 import 'widgets/token_section.dart';
+import 'widgets/card_search_field.dart';
 import 'widgets/card_tile.dart';
 import 'widgets/card_zoom_view.dart';
 import 'widgets/corrected_image.dart';
@@ -417,6 +418,12 @@ class _ForgePageState extends State<ForgePage> {
                                               onCancelImport:
                                                   cubit.cancelImport,
                                               isWeb: widget.isWeb,
+                                              search:
+                                                  GameScope.cardSearchOf(
+                                                    context,
+                                                  )
+                                                  ? CardSearchActions.of(cubit)
+                                                  : null,
                                               onPreview: cubit.openPreview,
                                               onForge: cubit.forge,
                                               firstPrintings:

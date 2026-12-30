@@ -1,0 +1,422 @@
+{
+ "data": [
+  {
+   "id": 22923081,
+   "name": "Breaker the Dark Magical Warrior",
+   "type": "Effect Monster",
+   "card_images": [
+    {
+     "id": 22923081,
+     "image_url": "https://images.ygoprodeck.com/images/cards/22923081.jpg",
+     "image_url_small": "https://images.ygoprodeck.com/images/cards_small/22923081.jpg"
+    }
+   ]
+  },
+  {
+   "id": 2314238,
+   "name": "Dark Magic Attack",
+   "type": "Spell Card",
+   "card_images": [
+    {
+     "id": 2314238,
+     "image_url": "https://images.ygoprodeck.com/images/cards/2314238.jpg",
+     "image_url_small": "https://images.ygoprodeck.com/images/cards_small/2314238.jpg"
+    }
+   ]
+  },
+  {
+   "id": 99789342,
+   "name": "Dark Magic Curtain",
+   "type": "Spell Card",
+   "card_images": [
+    {
+     "id": 99789342,
+     "image_url": "https://images.ygoprodeck.com/images/cards/99789342.jpg",
+     "image_url_small": "https://images.ygoprodeck.com/images/cards_small/99789342.jpg"
+    }
+   ]
+  },
+  {
+   "id": 111280,
+   "name": "Dark Magic Expanded",
+   "type": "Spell Card",
+   "card_images": [
+    {
+     "id": 111280,
+     "image_url": "https://images.ygoprodeck.com/images/cards/111280.jpg",
+     "image_url_small": "https://images.ygoprodeck.com/images/cards_small/111280.jpg"
+    }
+   ]
+  },
+  {
+   "id": 41735184,
+   "name": "Dark Magic Inheritance",
+   "type": "Spell Card",
+   "card_images": [
+    {
+     "id": 41735184,
+     "image_url": "https://images.ygoprodeck.com/images/cards/41735184.jpg",
+     "image_url_small": "https://images.ygoprodeck.com/images/cards_small/41735184.jpg"
+    }
+   ]
+  },
+  {
+   "id": 59016454,
+   "name": "Dark Magic Mirror Force",
+   "type": "Trap Card",
+   "card_images": [
+    {
+     "id": 59016454,
+     "image_url": "https://images.ygoprodeck.com/images/cards/59016454.jpg",
+     "image_url_small": "https://images.ygoprodeck.com/images/cards_small/59016454.jpg"
+    }
+   ]
+  },
+  {
+   "id": 71440209,
+   "name": "Dark Magic Talisman",
+   "type": "Trap Card",
+   "card_images": [
+    {
+     "id": 71440209,
+     "image_url": "https://images.ygoprodeck.com/images/cards/71440209.jpg",
+     "image_url_small": "https://images.ygoprodeck.com/images/cards_small/71440209.jpg"
+    }
+   ]
+  },
+  {
+   "id": 70168345,
+   "name": "Dark Magic Twin Burst",
+   "type": "Spell Card",
+   "card_images": [
+    {
+     "id": 70168345,
+     "image_url": "https://images.ygoprodeck.com/images/cards/70168345.jpg",
+     "image_url_small": "https://images.ygoprodeck.com/images/cards_small/70168345.jpg"
+    }
+   ]
+  },
+  {
+   "id": 82404868,
+   "name": "Dark Magic Veil",
+   "type": "Spell Card",
+   "card_images": [
+    {
+     "id": 82404868,
+     "image_url": "https://images.ygoprodeck.com/images/cards/82404868.jpg",
+     "image_url_small": "https://images.ygoprodeck.com/images/cards_small/82404868.jpg"
+    }
+   ]
+  },
+  {
+   "id": 47222536,
+   "name": "Dark Magical Circle",
+   "type": "Spell Card",
+   "card_images": [
+    {
+     "id": 47222536,
+     "image_url": "https://images.ygoprodeck.com/images/cards/47222536.jpg",
+     "image_url_small": "https://images.ygoprodeck.com/images/cards_small/47222536.jpg"
+    }
+   ]
+  },
+  {
+   "id": 41350417,
+   "name": "Dark Magical Curtain",
+   "type": "Spell Card",
+   "card_images": [
+    {
+     "id": 41350417,
+     "image_url": "https://images.ygoprodeck.com/images/cards/41350417.jpg",
+     "image_url_small": "https://images.ygoprodeck.com/images/cards_small/41350417.jpg"
+    }
+   ]
+  },
+  {
+   "id": 46986414,
+   "name": "Dark Magician",
+   "type": "Normal Monster",
+   "card_images": [
+    {
+     "id": 46986414,
+     "image_url": "https://images.ygoprodeck.com/images/cards/46986414.jpg",
+     "image_url_small": "https://images.ygoprodeck.com/images/cards_small/46986414.jpg"
+    },
+    {
+     "id": 46986415,
+     "image_url": "https://images.ygoprodeck.com/images/cards/46986415.jpg",
+     "image_url_small": "https://images.ygoprodeck.com/images/cards_small/46986415.jpg"
+    },
+    {
+     "id": 46986416,
+     "image_url": "https://images.ygoprodeck.com/images/cards/46986416.jpg",
+     "image_url_small": "https://images.ygoprodeck.com/images/cards_small/46986416.jpg"
+    },
+    {
+     "id": 46986417,
+     "image_url": "https://images.ygoprodeck.com/images/cards/46986417.jpg",
+     "image_url_small": "https://images.ygoprodeck.com/images/cards_small/46986417.jpg"
+    },
+    {
+     "id": 46986418,
+     "image_url": "https://images.ygoprodeck.com/images/cards/46986418.jpg",
+     "image_url_small": "https://images.ygoprodeck.com/images/cards_small/46986418.jpg"
+    },
+    {
+     "id": 46986419,
+     "image_url": "https://images.ygoprodeck.com/images/cards/46986419.jpg",
+     "image_url_small": "https://images.ygoprodeck.com/images/cards_small/46986419.jpg"
+    },
+    {
+     "id": 36996508,
+     "image_url": "https://images.ygoprodeck.com/images/cards/36996508.jpg",
+     "image_url_small": "https://images.ygoprodeck.com/images/cards_small/36996508.jpg"
+    },
+    {
+     "id": 46986420,
+     "image_url": "https://images.ygoprodeck.com/images/cards/46986420.jpg",
+     "image_url_small": "https://images.ygoprodeck.com/images/cards_small/46986420.jpg"
+    },
+    {
+     "id": 46986421,
+     "image_url": "https://images.ygoprodeck.com/images/cards/46986421.jpg",
+     "image_url_small": "https://images.ygoprodeck.com/images/cards_small/46986421.jpg"
+    }
+   ]
+  },
+  {
+   "id": 38033121,
+   "name": "Dark Magician Girl",
+   "type": "Effect Monster",
+   "card_images": [
+    {
+     "id": 38033121,
+     "image_url": "https://images.ygoprodeck.com/images/cards/38033121.jpg",
+     "image_url_small": "https://images.ygoprodeck.com/images/cards_small/38033121.jpg"
+    },
+    {
+     "id": 38033122,
+     "image_url": "https://images.ygoprodeck.com/images/cards/38033122.jpg",
+     "image_url_small": "https://images.ygoprodeck.com/images/cards_small/38033122.jpg"
+    },
+    {
+     "id": 38033123,
+     "image_url": "https://images.ygoprodeck.com/images/cards/38033123.jpg",
+     "image_url_small": "https://images.ygoprodeck.com/images/cards_small/38033123.jpg"
+    },
+    {
+     "id": 38033124,
+     "image_url": "https://images.ygoprodeck.com/images/cards/38033124.jpg",
+     "image_url_small": "https://images.ygoprodeck.com/images/cards_small/38033124.jpg"
+    },
+    {
+     "id": 38033125,
+     "image_url": "https://images.ygoprodeck.com/images/cards/38033125.jpg",
+     "image_url_small": "https://images.ygoprodeck.com/images/cards_small/38033125.jpg"
+    },
+    {
+     "id": 38033126,
+     "image_url": "https://images.ygoprodeck.com/images/cards/38033126.jpg",
+     "image_url_small": "https://images.ygoprodeck.com/images/cards_small/38033126.jpg"
+    }
+   ]
+  },
+  {
+   "id": 43892408,
+   "name": "Dark Magician Girl the Dragon Knight",
+   "type": "Fusion Monster",
+   "card_images": [
+    {
+     "id": 43892408,
+     "image_url": "https://images.ygoprodeck.com/images/cards/43892408.jpg",
+     "image_url_small": "https://images.ygoprodeck.com/images/cards_small/43892408.jpg"
+    },
+    {
+     "id": 43892409,
+     "image_url": "https://images.ygoprodeck.com/images/cards/43892409.jpg",
+     "image_url_small": "https://images.ygoprodeck.com/images/cards_small/43892409.jpg"
+    }
+   ]
+  },
+  {
+   "id": 2501624,
+   "name": "Dark Magician Girl the Magician's Apprentice",
+   "type": "Effect Monster",
+   "card_images": [
+    {
+     "id": 2501624,
+     "image_url": "https://images.ygoprodeck.com/images/cards/2501624.jpg",
+     "image_url_small": "https://images.ygoprodeck.com/images/cards_small/2501624.jpg"
+    }
+   ]
+  },
+  {
+   "id": 50725996,
+   "name": "Dark Magician Knight",
+   "type": "Effect Monster",
+   "card_images": [
+    {
+     "id": 50725996,
+     "image_url": "https://images.ygoprodeck.com/images/cards/50725996.jpg",
+     "image_url_small": "https://images.ygoprodeck.com/images/cards_small/50725996.jpg"
+    }
+   ]
+  },
+  {
+   "id": 40737112,
+   "name": "Dark Magician of Chaos",
+   "type": "Effect Monster",
+   "card_images": [
+    {
+     "id": 40737112,
+     "image_url": "https://images.ygoprodeck.com/images/cards/40737112.jpg",
+     "image_url_small": "https://images.ygoprodeck.com/images/cards_small/40737112.jpg"
+    }
+   ]
+  },
+  {
+   "id": 59400890,
+   "name": "Dark Magician of Destruction",
+   "type": "Fusion Monster",
+   "card_images": [
+    {
+     "id": 59400890,
+     "image_url": "https://images.ygoprodeck.com/images/cards/59400890.jpg",
+     "image_url_small": "https://images.ygoprodeck.com/images/cards_small/59400890.jpg"
+    }
+   ]
+  },
+  {
+   "id": 41721210,
+   "name": "Dark Magician the Dragon Knight",
+   "type": "Fusion Monster",
+   "card_images": [
+    {
+     "id": 41721210,
+     "image_url": "https://images.ygoprodeck.com/images/cards/41721210.jpg",
+     "image_url_small": "https://images.ygoprodeck.com/images/cards_small/41721210.jpg"
+    }
+   ]
+  },
+  {
+   "id": 5829717,
+   "name": "Dark Magician the Knight of Dragon Magic",
+   "type": "Fusion Monster",
+   "card_images": [
+    {
+     "id": 5829717,
+     "image_url": "https://images.ygoprodeck.com/images/cards/5829717.jpg",
+     "image_url_small": "https://images.ygoprodeck.com/images/cards_small/5829717.jpg"
+    }
+   ]
+  },
+  {
+   "id": 342673,
+   "name": "Dark Magician the Magician of Black Magic",
+   "type": "Effect Monster",
+   "card_images": [
+    {
+     "id": 342673,
+     "image_url": "https://images.ygoprodeck.com/images/cards/342673.jpg",
+     "image_url_small": "https://images.ygoprodeck.com/images/cards_small/342673.jpg"
+    }
+   ]
+  },
+  {
+   "id": 88570003,
+   "name": "Dark Magician, the Pharaoh's Servant",
+   "type": "Effect Monster",
+   "card_images": [
+    {
+     "id": 88570003,
+     "image_url": "https://images.ygoprodeck.com/images/cards/88570003.jpg",
+     "image_url_small": "https://images.ygoprodeck.com/images/cards_small/88570003.jpg"
+    }
+   ]
+  },
+  {
+   "id": 55423549,
+   "name": "Leo Wizard the Dark Fiend",
+   "type": "Effect Monster",
+   "card_images": [
+    {
+     "id": 55423549,
+     "image_url": "https://images.ygoprodeck.com/images/cards/55423549.jpg",
+     "image_url_small": "https://images.ygoprodeck.com/images/cards_small/55423549.jpg"
+    }
+   ]
+  },
+  {
+   "id": 59514116,
+   "name": "Secrets of Dark Magic",
+   "type": "Spell Card",
+   "card_images": [
+    {
+     "id": 59514116,
+     "image_url": "https://images.ygoprodeck.com/images/cards/59514116.jpg",
+     "image_url_small": "https://images.ygoprodeck.com/images/cards_small/59514116.jpg"
+    }
+   ]
+  },
+  {
+   "id": 73752131,
+   "name": "Skilled Dark Magician",
+   "type": "Effect Monster",
+   "card_images": [
+    {
+     "id": 73752131,
+     "image_url": "https://images.ygoprodeck.com/images/cards/73752131.jpg",
+     "image_url_small": "https://images.ygoprodeck.com/images/cards_small/73752131.jpg"
+    }
+   ]
+  },
+  {
+   "id": 88619463,
+   "name": "Sorcerer of Dark Magic",
+   "type": "Effect Monster",
+   "card_images": [
+    {
+     "id": 88619463,
+     "image_url": "https://images.ygoprodeck.com/images/cards/88619463.jpg",
+     "image_url_small": "https://images.ygoprodeck.com/images/cards_small/88619463.jpg"
+    }
+   ]
+  },
+  {
+   "id": 50237654,
+   "name": "The Dark Magicians",
+   "type": "Fusion Monster",
+   "card_images": [
+    {
+     "id": 50237654,
+     "image_url": "https://images.ygoprodeck.com/images/cards/50237654.jpg",
+     "image_url_small": "https://images.ygoprodeck.com/images/cards_small/50237654.jpg"
+    }
+   ]
+  },
+  {
+   "id": 21296502,
+   "name": "Toon Dark Magician",
+   "type": "Toon Monster",
+   "card_images": [
+    {
+     "id": 21296502,
+     "image_url": "https://images.ygoprodeck.com/images/cards/21296502.jpg",
+     "image_url_small": "https://images.ygoprodeck.com/images/cards_small/21296502.jpg"
+    }
+   ]
+  },
+  {
+   "id": 90960358,
+   "name": "Toon Dark Magician Girl",
+   "type": "Toon Monster",
+   "card_images": [
+    {
+     "id": 90960358,
+     "image_url": "https://images.ygoprodeck.com/images/cards/90960358.jpg",
+     "image_url_small": "https://images.ygoprodeck.com/images/cards_small/90960358.jpg"
+    }
+   ]
+  }
+ ]
+}

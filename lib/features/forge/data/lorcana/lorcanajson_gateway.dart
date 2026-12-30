@@ -7,6 +7,7 @@ import '../../domain/models/card_language.dart';
 import '../../domain/models/source_error.dart';
 import '../magic/http_scryfall_gateway.dart' show HttpScryfallGateway;
 import '../scryfall_throttle.dart';
+import '../session_memo.dart';
 import 'lorcana_gateway.dart';
 import 'lorcana_http.dart';
 import 'lorcana_index_store.dart';
@@ -60,7 +61,7 @@ class LorcanaJsonGateway implements LorcanaGateway {
 
   @override
   Future<List<LorcanaCard>> cards(CardLanguage lang) =>
-      lorcanaMemo(_session, lang, () => _load(lang));
+      sessionMemo(_session, lang, () => _load(lang));
 
   Future<List<LorcanaCard>> _load(CardLanguage lang) async {
     final today = _clock();

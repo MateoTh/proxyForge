@@ -10,6 +10,7 @@ import 'package:proxyforge/features/forge/domain/models/decklist_parse_result.da
 import 'package:proxyforge/features/forge/domain/models/printing.dart';
 import 'package:proxyforge/features/forge/domain/ports/card_localizer.dart';
 import 'package:proxyforge/features/forge/domain/ports/card_resolver.dart';
+import 'package:proxyforge/features/forge/domain/ports/card_search.dart';
 import 'package:proxyforge/features/forge/domain/ports/printings_gateway.dart';
 import 'package:proxyforge/features/forge/domain/ports/scan_source.dart';
 import 'package:proxyforge/features/forge/domain/ports/token_resolver.dart';
@@ -27,6 +28,7 @@ Game testGame({
   CardLocalizer? localizer,
   ScanSource? scans,
   MpcSupport? mpc,
+  CardSearch? search,
   TokenDetector detector = const TokenDetector(),
 }) => Game(
   id: GameId.magic,
@@ -45,6 +47,7 @@ Game testGame({
   // l'Aperçu.
   scans: scans ?? (localizer is LanguageLocalizer ? localizer.scans : null),
   mpc: mpc,
+  search: search,
   languages: CardLanguage.values,
 );
 

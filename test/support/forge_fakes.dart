@@ -19,6 +19,7 @@ import 'package:proxyforge/features/forge/domain/pipeline/forge_event.dart';
 import 'package:proxyforge/features/forge/domain/pipeline/forge_request.dart';
 import 'package:proxyforge/features/forge/domain/ports/cache_inspector.dart';
 import 'package:proxyforge/features/forge/domain/ports/card_resolver.dart';
+import 'package:proxyforge/features/forge/domain/ports/card_search.dart';
 import 'package:proxyforge/features/forge/domain/ports/file_revealer.dart';
 import 'package:proxyforge/features/forge/domain/ports/forge_pipeline.dart';
 import 'package:proxyforge/features/forge/domain/models/pdf_result.dart';
@@ -250,6 +251,10 @@ class ForgeHarness {
   /// FT-138 : MPC Autofill, absent par défaut ; à poser avant [build].
   MpcSupport? mpc;
 
+  /// FT-140 : recherche de cartes, absente par défaut ; à poser avant
+  /// [build].
+  CardSearch? search;
+
   /// Magic sur les doublures du harnais.
   late final Game magic = testGame(
     resolver: resolver,
@@ -261,6 +266,7 @@ class ForgeHarness {
       scans: scans,
     ),
     mpc: mpc,
+    search: search,
   );
 
   /// FT-114 : [games] — le catalogue du sélecteur ; `null` : Magic seul.

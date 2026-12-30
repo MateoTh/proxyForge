@@ -350,6 +350,20 @@ abstract final class ForgeKeys {
   static Key webSheetCell(int i) => Key('forge.web.sheetCell.$i');
   static const webDecklistHeader = Key('forge.web.decklistHeader');
 
+  // FT-140 : recherche d'une carte à l'accueil.
+  static const cardSearchBox = Key('forge.cardSearch.box');
+  static const cardSearchField = Key('forge.cardSearch.field');
+  static const cardSearchClear = Key('forge.cardSearch.clear');
+  static const cardSearchList = Key('forge.cardSearch.list');
+  static const cardSearchPreview = Key('forge.cardSearch.preview');
+  static Key cardSearchRow(int i) => Key('forge.cardSearch.row.$i');
+  static const cardSearchSkeleton = Key('forge.cardSearch.skeleton');
+  static const cardSearchRetry = Key('forge.cardSearch.retry');
+  static const cardSearchUndo = Key('forge.cardSearch.undo');
+
+  /// La ligne de la carte ajoutée, dans la decklist.
+  static const decklistHighlight = Key('forge.decklistHighlight');
+
   // FT-106 : forge, résultat et réglages web.
   static const webRunNote = Key('forge.web.runNote');
   static const webOpenInTab = Key('forge.web.openInTab');

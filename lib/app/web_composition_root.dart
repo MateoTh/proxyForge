@@ -6,8 +6,10 @@ import '../features/forge/data/json_settings_store.dart';
 import '../features/forge/data/web/browser_deck_saver.dart';
 import '../features/forge/data/magic/http_scryfall_gateway.dart';
 import '../features/forge/data/magic/magic_game.dart';
+import '../features/forge/data/magic/scryfall_card_search.dart';
 import '../features/forge/data/pokemon/http_tcgdex_gateway.dart';
 import '../features/forge/data/pokemon/pokemon_game.dart';
+import '../features/forge/data/pokemon/tcgdex_card_search.dart';
 import '../features/forge/data/lorcana/dreamborn_gateway.dart';
 import '../features/forge/data/lorcana/lorcana_game.dart';
 import '../features/forge/data/riftbound/riftbound_game.dart';
@@ -73,10 +75,17 @@ Future<WebRoot> buildWebForgeCubit({
   // Pokémon est inscrit, l'accueil reste sur Magic jusqu'au sélecteur
   // (FT-114).
   final catalog = GameCatalog({
-    GameId.magic: () => magicGame(gateway: gateway),
-    GameId.pokemon: () => pokemonGame(
-      gateway: HttpTcgdexGateway(client: net, sendUserAgent: false),
+    GameId.magic: () => magicGame(
+      gateway: gateway,
+      search: ScryfallCardSearch(client: net, sendUserAgent: false),
     ),
+    GameId.pokemon: () {
+      final tcgdex = HttpTcgdexGateway(client: net, sendUserAgent: false);
+      return pokemonGame(
+        gateway: tcgdex,
+        search: TcgdexCardSearch(gateway: tcgdex),
+      );
+    },
     // FT-116 : Lorcana sur dreamborn.ink, données et images (seule source
     // qu'un navigateur peut charger).
     GameId.lorcana: () => lorcanaGame(gateway: DreambornGateway(client: net)),

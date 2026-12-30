@@ -17,8 +17,10 @@ import '../features/forge/data/file_picker_pickers.dart';
 import '../features/forge/data/magic/http_gatherer_scans.dart';
 import '../features/forge/data/magic/http_scryfall_gateway.dart';
 import '../features/forge/data/magic/magic_game.dart';
+import '../features/forge/data/magic/scryfall_card_search.dart';
 import '../features/forge/data/pokemon/http_tcgdex_gateway.dart';
 import '../features/forge/data/pokemon/pokemon_game.dart';
+import '../features/forge/data/pokemon/tcgdex_card_search.dart';
 import '../features/forge/data/lorcana/lorcana_game.dart';
 import '../features/forge/data/lorcana/lorcana_index_store.dart';
 import '../features/forge/data/lorcana/lorcanajson_gateway.dart';
@@ -83,9 +85,15 @@ Future<ForgeCubit> buildMobileForgeCubit() async {
       // FT-082 (POC) : images Gatherer pour toute impression hors anglais.
       scans: HttpGathererScans(client: client),
       mpc: mpc?.support,
+      search: ScryfallCardSearch(client: client),
     ),
-    GameId.pokemon: () =>
-        pokemonGame(gateway: HttpTcgdexGateway(client: client)),
+    GameId.pokemon: () {
+      final tcgdex = HttpTcgdexGateway(client: client);
+      return pokemonGame(
+        gateway: tcgdex,
+        search: TcgdexCardSearch(gateway: tcgdex),
+      );
+    },
     // FT-116 : Lorcana sur LorcanaJSON (index gardé hors du cache d'images)
     // et les images de Ravensburger.
     GameId.lorcana: () => lorcanaGame(

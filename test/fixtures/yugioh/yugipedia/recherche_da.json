@@ -1,0 +1,860 @@
+{
+ "batchcomplete": true,
+ "continue": {
+  "gpsoffset": 50,
+  "continue": "gpsoffset||"
+ },
+ "query": {
+  "redirects": [
+   {
+    "index": 1,
+    "from": "Da'at Metatron, the True Dracomechsoldier",
+    "to": "Metaltron XII, the True Dracombatant"
+   },
+   {
+    "index": 3,
+    "from": "DA01-AE001",
+    "to": "Dark Magician, the Pharaoh's Servant"
+   },
+   {
+    "index": 4,
+    "from": "DA01-AE002",
+    "to": "Kuriboh - Multiply!"
+   },
+   {
+    "index": 5,
+    "from": "DA01-AE003",
+    "to": "Dark Magical Curtain"
+   },
+   {
+    "index": 9,
+    "from": "DA01-AE007",
+    "to": "Stardust Dragon - Victim Sanctuary"
+   },
+   {
+    "index": 6,
+    "from": "DA01-AE004",
+    "to": "Favorite HERO Shining Flare Wingman"
+   },
+   {
+    "index": 7,
+    "from": "DA01-AE005",
+    "to": "Favorite HERO Flame Wingman"
+   },
+   {
+    "index": 8,
+    "from": "DA01-AE006",
+    "to": "Winged Kuriboh Sabatiel LV10"
+   },
+   {
+    "index": 10,
+    "from": "DA01-AE008",
+    "to": "Starjunk Synchron"
+   },
+   {
+    "index": 11,
+    "from": "DA01-AE009",
+    "to": "Synchro Emergency"
+   },
+   {
+    "index": 12,
+    "from": "DA01-AE010",
+    "to": "Number 39: Utopia, Emissary of Light"
+   },
+   {
+    "index": 13,
+    "from": "DA01-AE011",
+    "to": "Gagaga Magician - Gagaga Magic"
+   },
+   {
+    "index": 14,
+    "from": "DA01-AE012",
+    "to": "Gagaga Girl - Cell Phone Subtraction"
+   },
+   {
+    "index": 15,
+    "from": "DA01-AE013",
+    "to": "Odd-Eyes Pendulum Dragon, Four Heavenly Dragons"
+   },
+   {
+    "index": 16,
+    "from": "DA01-AE014",
+    "to": "Horoscope Sorcerer, the Stargazer Magician"
+   },
+   {
+    "index": 17,
+    "from": "DA01-AE015",
+    "to": "Astrograph Sorcerer, the Starfrost Magician"
+   },
+   {
+    "index": 18,
+    "from": "DA01-AE016",
+    "to": "Decode Talker Integration"
+   },
+   {
+    "index": 19,
+    "from": "DA01-AE017",
+    "to": "Cyberse Code Magician"
+   },
+   {
+    "index": 20,
+    "from": "DA01-AE018",
+    "to": "Cyberse Contract Witch"
+   },
+   {
+    "index": 21,
+    "from": "DA01-AE019",
+    "to": "Underworld Circle"
+   },
+   {
+    "index": 22,
+    "from": "DA01-AE020",
+    "to": "Orichalcos Sword of Sealing"
+   },
+   {
+    "index": 23,
+    "from": "DA01-AE021",
+    "to": "Rainbow Bridge Bifrost"
+   },
+   {
+    "index": 24,
+    "from": "DA01-AE022",
+    "to": "Malefic Force"
+   },
+   {
+    "index": 25,
+    "from": "DA01-AE023",
+    "to": "Malefic Paradigm Shift"
+   },
+   {
+    "index": 26,
+    "from": "DA01-AE024",
+    "to": "Assault Blackwing - Kusanagi the Gathering Storm"
+   },
+   {
+    "index": 27,
+    "from": "DA01-AE025",
+    "to": "Master Spirit Tech Force - Pendulum Ruler"
+   },
+   {
+    "index": 28,
+    "from": "DA01-AE026",
+    "to": "W:P Fancy Ball"
+   },
+   {
+    "index": 38,
+    "from": "DA01-AE036",
+    "to": "Malefic Paradox Dragon"
+   },
+   {
+    "index": 32,
+    "from": "DA01-AE030",
+    "to": "Malefic Cyber End Dragon"
+   },
+   {
+    "index": 29,
+    "from": "DA01-AE027",
+    "to": "Malefic Blue-Eyes White Dragon"
+   },
+   {
+    "index": 36,
+    "from": "DA01-AE034",
+    "to": "Malefic Paradox Gear"
+   },
+   {
+    "index": 30,
+    "from": "DA01-AE028",
+    "to": "Malefic Stardust Dragon"
+   },
+   {
+    "index": 35,
+    "from": "DA01-AE033",
+    "to": "Malefic Rainbow Dragon"
+   },
+   {
+    "index": 33,
+    "from": "DA01-AE031",
+    "to": "Malefic Truth Dragon"
+   },
+   {
+    "index": 31,
+    "from": "DA01-AE029",
+    "to": "Malefic Red-Eyes Black Dragon"
+   },
+   {
+    "index": 34,
+    "from": "DA01-AE032",
+    "to": "Malefic Parallel Gear"
+   },
+   {
+    "index": 37,
+    "from": "DA01-AE035",
+    "to": "Malefic Paradigm Dragon"
+   },
+   {
+    "index": 2,
+    "from": "DA01",
+    "to": "Duel Arrival Box -Heroes Edition-"
+   },
+   {
+    "index": 42,
+    "from": "DA01-AE040",
+    "to": "Malefic Territory"
+   },
+   {
+    "index": 39,
+    "from": "DA01-AE037",
+    "to": "Malefic World"
+   },
+   {
+    "index": 43,
+    "from": "DA01-AE041",
+    "to": "Malefic Claw Stream"
+   },
+   {
+    "index": 44,
+    "from": "DA01-AE042",
+    "to": "Malefic Tune"
+   },
+   {
+    "index": 41,
+    "from": "DA01-AE039",
+    "to": "Malefic Selector"
+   },
+   {
+    "index": 40,
+    "from": "DA01-AE038",
+    "to": "Malefic Divide"
+   },
+   {
+    "index": 46,
+    "from": "DA01-AE044",
+    "to": "Dark Eradicator Warlock"
+   },
+   {
+    "index": 48,
+    "from": "DA01-AE046",
+    "to": "Apprentice Illusion Magician"
+   },
+   {
+    "index": 47,
+    "from": "DA01-AE045",
+    "to": "Palladium Oracle Mahad"
+   },
+   {
+    "index": 49,
+    "from": "DA01-AE047",
+    "to": "Magician's Rod"
+   },
+   {
+    "index": 45,
+    "from": "DA01-AE043",
+    "to": "Dark Magician Girl"
+   },
+   {
+    "index": 50,
+    "from": "DA01-AE048",
+    "to": "Magicians' Souls"
+   }
+  ],
+  "pages": [
+   {
+    "pageid": 533,
+    "ns": 0,
+    "title": "Dark Eradicator Warlock",
+    "index": 46,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 1523,
+    "ns": 0,
+    "title": "Dark Magician Girl",
+    "index": 45,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 126377,
+    "ns": 0,
+    "title": "Malefic Claw Stream",
+    "index": 43,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 129154,
+    "ns": 0,
+    "title": "Malefic Rainbow Dragon",
+    "index": 35,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 129248,
+    "ns": 0,
+    "title": "Malefic Truth Dragon",
+    "index": 33,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 129366,
+    "ns": 0,
+    "title": "Malefic Cyber End Dragon",
+    "index": 32,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 129521,
+    "ns": 0,
+    "title": "Malefic Paradox Dragon",
+    "index": 38,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 129602,
+    "ns": 0,
+    "title": "Malefic World",
+    "index": 39,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 129631,
+    "ns": 0,
+    "title": "Malefic Parallel Gear",
+    "index": 34,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 360262,
+    "ns": 0,
+    "title": "Magician's Rod",
+    "index": 49,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 405345,
+    "ns": 0,
+    "title": "Metaltron XII, the True Dracombatant",
+    "index": 1,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 405833,
+    "ns": 0,
+    "title": "Apprentice Illusion Magician",
+    "index": 48,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 440444,
+    "ns": 0,
+    "title": "Palladium Oracle Mahad",
+    "index": 47,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 513506,
+    "ns": 0,
+    "title": "Malefic Blue-Eyes White Dragon",
+    "index": 29,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 514016,
+    "ns": 0,
+    "title": "Malefic Red-Eyes Black Dragon",
+    "index": 31,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 514574,
+    "ns": 0,
+    "title": "Malefic Stardust Dragon",
+    "index": 30,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 589149,
+    "ns": 0,
+    "title": "Malefic Divide",
+    "index": 40,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 589691,
+    "ns": 0,
+    "title": "Malefic Selector",
+    "index": 41,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 590042,
+    "ns": 0,
+    "title": "Malefic Territory",
+    "index": 42,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 590304,
+    "ns": 0,
+    "title": "Malefic Paradox Gear",
+    "index": 36,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 591613,
+    "ns": 0,
+    "title": "Malefic Tune",
+    "index": 44,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 664548,
+    "ns": 0,
+    "title": "Magicians' Souls",
+    "index": 50,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 715771,
+    "ns": 0,
+    "title": "Malefic Paradigm Dragon",
+    "index": 37,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 1164573,
+    "ns": 0,
+    "title": "Dark Magician, the Pharaoh's Servant",
+    "index": 3,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 1164623,
+    "ns": 0,
+    "title": "Stardust Dragon - Victim Sanctuary",
+    "index": 9,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 1164626,
+    "ns": 0,
+    "title": "Favorite HERO Shining Flare Wingman",
+    "index": 6,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 1164629,
+    "ns": 0,
+    "title": "Number 39: Utopia, Emissary of Light",
+    "index": 12,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 1164636,
+    "ns": 0,
+    "title": "Decode Talker Integration",
+    "index": 18,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 1164647,
+    "ns": 0,
+    "title": "Odd-Eyes Pendulum Dragon, Four Heavenly Dragons",
+    "index": 15,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 1164659,
+    "ns": 0,
+    "title": "Underworld Circle",
+    "index": 21,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 1164660,
+    "ns": 0,
+    "title": "Master Spirit Tech Force - Pendulum Ruler",
+    "index": 27,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 1169139,
+    "ns": 0,
+    "title": "Kuriboh - Multiply!",
+    "index": 4,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 1169141,
+    "ns": 0,
+    "title": "Winged Kuriboh Sabatiel LV10",
+    "index": 8,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 1169144,
+    "ns": 0,
+    "title": "Starjunk Synchron",
+    "index": 10,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 1169146,
+    "ns": 0,
+    "title": "Gagaga Magician - Gagaga Magic",
+    "index": 13,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 1169148,
+    "ns": 0,
+    "title": "Cyberse Code Magician",
+    "index": 19,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 1169149,
+    "ns": 0,
+    "title": "Horoscope Sorcerer, the Stargazer Magician",
+    "index": 16,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 1173757,
+    "ns": 0,
+    "title": "W:P Fancy Ball",
+    "index": 28,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 1174659,
+    "ns": 0,
+    "title": "Orichalcos Sword of Sealing",
+    "index": 22,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 1174663,
+    "ns": 0,
+    "title": "Rainbow Bridge Bifrost",
+    "index": 23,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 1174667,
+    "ns": 0,
+    "title": "Malefic Force",
+    "index": 24,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 1174671,
+    "ns": 0,
+    "title": "Malefic Paradigm Shift",
+    "index": 25,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 1174674,
+    "ns": 0,
+    "title": "Assault Blackwing - Kusanagi the Gathering Storm",
+    "index": 26,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 1176895,
+    "ns": 0,
+    "title": "Cyberse Contract Witch",
+    "index": 20,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 1176930,
+    "ns": 0,
+    "title": "Astrograph Sorcerer, the Starfrost Magician",
+    "index": 17,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 1177011,
+    "ns": 0,
+    "title": "Gagaga Girl - Cell Phone Subtraction",
+    "index": 14,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 1177061,
+    "ns": 0,
+    "title": "Synchro Emergency",
+    "index": 11,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 1177144,
+    "ns": 0,
+    "title": "Favorite HERO Flame Wingman",
+    "index": 7,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 1177227,
+    "ns": 0,
+    "title": "Dark Magical Curtain",
+    "index": 5,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 1229842,
+    "ns": 0,
+    "title": "Duel Arrival Box -Heroes Edition-",
+    "index": 2
+   }
+  ]
+ },
+ "limits": {
+  "categories": 500
+ }
+}

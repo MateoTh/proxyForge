@@ -22,6 +22,7 @@ class GameScope extends InheritedWidget {
     this.parsers = const {},
     this.languages = CardLanguage.values,
     this.mpc = false,
+    this.cardSearch = false,
     this.showIntro = false,
     this.onDismissIntro,
     required super.child,
@@ -60,6 +61,13 @@ class GameScope extends InheritedWidget {
 
   static bool mpcOf(BuildContext context) => maybeOf(context)?.mpc ?? false;
 
+  /// FT-140 : le jeu sait chercher une carte ; sinon, pas de champ à
+  /// l'accueil.
+  final bool cardSearch;
+
+  static bool cardSearchOf(BuildContext context) =>
+      maybeOf(context)?.cardSearch ?? false;
+
   final GameId game;
   final List<GameId> games;
   final ValueChanged<GameId>? onSelect;
@@ -78,6 +86,7 @@ class GameScope extends InheritedWidget {
   bool updateShouldNotify(GameScope old) =>
       game != old.game ||
       mpc != old.mpc ||
+      cardSearch != old.cardSearch ||
       games.length != old.games.length ||
       languages.length != old.languages.length ||
       showIntro != old.showIntro;

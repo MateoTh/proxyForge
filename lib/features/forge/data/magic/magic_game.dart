@@ -2,6 +2,7 @@ import '../../domain/decklist_parser.dart';
 import '../../domain/game/card_format.dart';
 import '../../domain/game/game.dart';
 import '../../domain/game/game_id.dart';
+import '../../domain/ports/card_search.dart';
 import '../../domain/models/card_language.dart';
 import '../../domain/ports/scan_source.dart';
 import '../../domain/token_detector.dart';
@@ -19,6 +20,7 @@ Game magicGame({
   required HttpScryfallGateway gateway,
   ScanSource? scans,
   MpcSupport? mpc,
+  CardSearch? search,
 }) {
   const faces = FaceExtractor();
   return Game(
@@ -38,6 +40,7 @@ Game magicGame({
     localizer: LanguageLocalizer(gateway: gateway, faces: faces, scans: scans),
     scans: scans,
     mpc: mpc,
+    search: search,
     languages: CardLanguage.values,
   );
 }

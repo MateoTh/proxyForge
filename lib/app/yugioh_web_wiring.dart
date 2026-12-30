@@ -4,6 +4,7 @@ import '../features/forge/data/scryfall_throttle.dart';
 import '../features/forge/data/web/virtual_files.dart';
 import '../features/forge/data/yugioh/http_yugipedia_gateway.dart';
 import '../features/forge/data/yugioh/yugioh_game.dart';
+import '../features/forge/data/yugioh/yugipedia_card_search.dart';
 import '../features/forge/data/yugioh/yugipedia_images.dart';
 import '../features/forge/domain/game/game.dart';
 import '../features/forge/presentation/widgets/card_tile.dart'
@@ -39,6 +40,7 @@ YugiohWebWiring wireYugiohWeb({
   return YugiohWebWiring(
     game: () => yugiohWebGame(
       gateway: HttpYugipediaGateway(client: client, throttle: throttle),
+      search: YugipediaCardSearch(client: client, throttle: throttle),
     ),
     images: images,
   );

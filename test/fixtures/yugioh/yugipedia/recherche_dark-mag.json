@@ -1,0 +1,1910 @@
+{
+ "batchcomplete": true,
+ "query": {
+  "redirects": [
+   {
+    "index": 271,
+    "from": "Dark Magician's Tome of Black Magic",
+    "to": "Magic Formula"
+   },
+   {
+    "index": 167,
+    "from": "Dark Magician Girl (Character)",
+    "to": "Dark Magician Girl (character)"
+   },
+   {
+    "index": 279,
+    "from": "Dark Magicians",
+    "to": "Dark Magician (archetype)"
+   },
+   {
+    "index": 101,
+    "from": "Dark Magician (Character)",
+    "to": "Dark Magician (character)"
+   },
+   {
+    "index": 219,
+    "from": "Dark Magician Girl's (character) Decks",
+    "to": "Dark Magician Girl (character)",
+    "tofragment": "Deck"
+   },
+   {
+    "index": 220,
+    "from": "Dark Magician Girl's Decks",
+    "to": "Dark Magician Girl (character)",
+    "tofragment": "Deck"
+   },
+   {
+    "index": 253,
+    "from": "Dark Magician of Illusions",
+    "to": "Ebon Illusion Magician"
+   },
+   {
+    "index": 94,
+    "from": "Dark Magician (Arkana) (anime)",
+    "to": "Dark Magician (anime)"
+   },
+   {
+    "index": 127,
+    "from": "Dark Magician (manga character)",
+    "to": "Mahado (manga)"
+   },
+   {
+    "index": 64,
+    "from": "Dark Magic Succession",
+    "to": "Dark Magic Inheritance"
+   },
+   {
+    "index": 172,
+    "from": "Dark Magician Girl (DDM video game)",
+    "to": "D. Magician Girl (DDM)"
+   },
+   {
+    "index": 91,
+    "from": "Dark Magician (Arkana Version)",
+    "to": "Dark Magician (Arkana)"
+   },
+   {
+    "index": 90,
+    "from": "Dark Magician (Arkana DDM)",
+    "to": "Dark Magician (Arkana Version) (DDM)"
+   },
+   {
+    "index": 111,
+    "from": "Dark Magician (DM2)",
+    "to": "D.Magician (DM2)"
+   },
+   {
+    "index": 16,
+    "from": "Dark Magic Circle",
+    "to": "Dark Magical Circle"
+   },
+   {
+    "index": 43,
+    "from": "Dark Magic Ritual",
+    "to": "Black Magic Ritual"
+   },
+   {
+    "index": 137,
+    "from": "Dark Magician (series)",
+    "to": "Dark Magician (archetype)"
+   },
+   {
+    "index": 99,
+    "from": "Dark Magician (Capsule Monsters)",
+    "to": "Magician of Black Chaos (Capsule Monsters)"
+   },
+   {
+    "index": 108,
+    "from": "Dark Magician (DDS)",
+    "to": "D.Magician"
+   },
+   {
+    "index": 174,
+    "from": "Dark Magician Girl (DDS)",
+    "to": "D. Magician Girl (DDS)"
+   },
+   {
+    "index": 112,
+    "from": "Dark Magician (DM4)",
+    "to": "D.Magician (DM4)"
+   },
+   {
+    "index": 176,
+    "from": "Dark Magician Girl (DM4)",
+    "to": "D. Magician Girl (DM4)"
+   },
+   {
+    "index": 122,
+    "from": "Dark Magician (EDS-BP)",
+    "to": "Dark Magician pack (EDS)"
+   },
+   {
+    "index": 145,
+    "from": "Dark Magician (TSC alternate artwork)",
+    "to": "Dark Magician (TSC alternate password)"
+   },
+   {
+    "index": 136,
+    "from": "Dark Magician (SDD-BP)",
+    "to": "Dark Magician pack (SDD)"
+   },
+   {
+    "index": 192,
+    "from": "Dark Magician Girl (SDD-BP)",
+    "to": "Dark Magician Girl pack"
+   },
+   {
+    "index": 211,
+    "from": "Dark Magician Girl pack (SDD)",
+    "to": "Dark Magician Girl pack"
+   },
+   {
+    "index": 281,
+    "from": "Dark Magicians the Ultimate Wizards",
+    "to": "The Dark Magicians"
+   },
+   {
+    "index": 280,
+    "from": "Dark Magicians - The Ultimate Wizards",
+    "to": "The Dark Magicians"
+   },
+   {
+    "index": 109,
+    "from": "Dark Magician (DM)",
+    "to": "Dark Magician (collector's card)"
+   },
+   {
+    "index": 63,
+    "from": "Dark Magic Secrets",
+    "to": "Secrets of Dark Magic"
+   },
+   {
+    "index": 73,
+    "from": "Dark Magic Twin Burst (Tag Force)",
+    "to": "Dark Magic Twin Burst (Tag Force Special)"
+   },
+   {
+    "index": 255,
+    "from": "Dark Magician pack (disambiguation)",
+    "to": "Dark Magician pack"
+   },
+   {
+    "index": 208,
+    "from": "Dark Magician Girl Figure",
+    "to": "Duel Monsters figures"
+   },
+   {
+    "index": 263,
+    "from": "Dark Magician the Ebon Sorcerer",
+    "to": "Dark Magician the Magician of Black Magic"
+   },
+   {
+    "index": 1,
+    "from": "Dark Magic Amulet",
+    "to": "Dark Magic Talisman"
+   }
+  ],
+  "pages": [
+   {
+    "pageid": 313,
+    "ns": 0,
+    "title": "Dark Magician of Chaos",
+    "index": 231,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 574,
+    "ns": 0,
+    "title": "Dark Magic Attack",
+    "index": 2,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 1132,
+    "ns": 0,
+    "title": "Dark Magician",
+    "index": 85,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 1523,
+    "ns": 0,
+    "title": "Dark Magician Girl",
+    "index": 161,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 4687,
+    "ns": 0,
+    "title": "Black Magic Ritual",
+    "index": 43,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 4743,
+    "ns": 0,
+    "title": "Dark Magician (Arkana)",
+    "index": 91,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 4892,
+    "ns": 0,
+    "title": "Dark Magic Curtain",
+    "index": 17,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 8447,
+    "ns": 0,
+    "title": "Magic Formula",
+    "index": 271,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 12319,
+    "ns": 0,
+    "title": "Dark Magician Girl the Dragon Knight",
+    "index": 212,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 13988,
+    "ns": 0,
+    "title": "Dark Magic Retribution",
+    "index": 42
+   },
+   {
+    "pageid": 39424,
+    "ns": 0,
+    "title": "Dark Magician pack (SDD)",
+    "index": 136
+   },
+   {
+    "pageid": 57413,
+    "ns": 0,
+    "title": "Dark Magician (archetype)",
+    "index": 89
+   },
+   {
+    "pageid": 75317,
+    "ns": 0,
+    "title": "Dark Magician (collector's card)",
+    "index": 102
+   },
+   {
+    "pageid": 76487,
+    "ns": 0,
+    "title": "Dark Magician (Arkana Version) (DDM)",
+    "index": 90
+   },
+   {
+    "pageid": 106388,
+    "ns": 0,
+    "title": "Dark Magician (Labyrinth)",
+    "index": 126
+   },
+   {
+    "pageid": 121882,
+    "ns": 0,
+    "title": "Dark Magician pack (EDS)",
+    "index": 122
+   },
+   {
+    "pageid": 124706,
+    "ns": 0,
+    "title": "Dark Magician Girl pack",
+    "index": 192
+   },
+   {
+    "pageid": 126514,
+    "ns": 0,
+    "title": "Dark Magic Twin Burst (Tag Force Special)",
+    "index": 72
+   },
+   {
+    "pageid": 155858,
+    "ns": 0,
+    "title": "Dark Magician Girl (costume)",
+    "index": 169
+   },
+   {
+    "pageid": 156185,
+    "ns": 0,
+    "title": "Dark Magician (costume)",
+    "index": 103
+   },
+   {
+    "pageid": 188071,
+    "ns": 0,
+    "title": "Dark Magician (character)",
+    "index": 100
+   },
+   {
+    "pageid": 191264,
+    "ns": 0,
+    "title": "Dark Magician of Chaos (character)",
+    "index": 234
+   },
+   {
+    "pageid": 283100,
+    "ns": 0,
+    "title": "Ebon Illusion Magician",
+    "index": 253,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 295272,
+    "ns": 0,
+    "title": "Dark Magician (FMR)",
+    "index": 123
+   },
+   {
+    "pageid": 295938,
+    "ns": 0,
+    "title": "Dark Magician (Bandai Sealdass)",
+    "index": 96
+   },
+   {
+    "pageid": 296981,
+    "ns": 0,
+    "title": "Dark Magician (DOR)",
+    "index": 116
+   },
+   {
+    "pageid": 297654,
+    "ns": 0,
+    "title": "Dark Magician Girl (DOR)",
+    "index": 179
+   },
+   {
+    "pageid": 298011,
+    "ns": 0,
+    "title": "Dark Magic Ritual (FMR)",
+    "index": 51
+   },
+   {
+    "pageid": 300498,
+    "ns": 0,
+    "title": "Dark Magic Ritual (DOR)",
+    "index": 49
+   },
+   {
+    "pageid": 301790,
+    "ns": 0,
+    "title": "Dark Magician (Toei)",
+    "index": 144
+   },
+   {
+    "pageid": 301987,
+    "ns": 0,
+    "title": "Dark Magic Ritual (manga)",
+    "index": 53
+   },
+   {
+    "pageid": 302072,
+    "ns": 0,
+    "title": "Dark Magician (anime DDM)",
+    "index": 86
+   },
+   {
+    "pageid": 304829,
+    "ns": 0,
+    "title": "Dark Magician (manga)",
+    "index": 128
+   },
+   {
+    "pageid": 311293,
+    "ns": 0,
+    "title": "Dark Magician (Duel Arena)",
+    "index": 117
+   },
+   {
+    "pageid": 315448,
+    "ns": 0,
+    "title": "Dark Magician Girl (Duel Arena)",
+    "index": 180
+   },
+   {
+    "pageid": 319390,
+    "ns": 0,
+    "title": "Dark Magic Curtain (manga)",
+    "index": 23
+   },
+   {
+    "pageid": 319392,
+    "ns": 0,
+    "title": "Dark Magician Girl (manga)",
+    "index": 186
+   },
+   {
+    "pageid": 321884,
+    "ns": 0,
+    "title": "Dark Magician (BAM)",
+    "index": 95
+   },
+   {
+    "pageid": 321984,
+    "ns": 0,
+    "title": "Dark Magician of Chaos (BAM)",
+    "index": 233
+   },
+   {
+    "pageid": 323703,
+    "ns": 0,
+    "title": "Dark Magician Girl (BAM)",
+    "index": 165
+   },
+   {
+    "pageid": 325229,
+    "ns": 0,
+    "title": "Mahado (manga)",
+    "index": 127
+   },
+   {
+    "pageid": 325508,
+    "ns": 0,
+    "title": "Dark Magician Girl (manga character)",
+    "index": 185
+   },
+   {
+    "pageid": 325511,
+    "ns": 0,
+    "title": "Dark Magician Girl (Tag Force)",
+    "index": 200
+   },
+   {
+    "pageid": 325515,
+    "ns": 0,
+    "title": "Dark Magician Girl (World Championship character)",
+    "index": 207
+   },
+   {
+    "pageid": 325517,
+    "ns": 0,
+    "title": "Dark Magician Girl (Destiny Board Traveler)",
+    "index": 175
+   },
+   {
+    "pageid": 337617,
+    "ns": 0,
+    "title": "Dark Magic Ritual (anime)",
+    "index": 44
+   },
+   {
+    "pageid": 345842,
+    "ns": 0,
+    "title": "Dark Magician Girl (anime)",
+    "index": 163
+   },
+   {
+    "pageid": 349566,
+    "ns": 0,
+    "title": "Dark Magician of Chaos (anime)",
+    "index": 232
+   },
+   {
+    "pageid": 353706,
+    "ns": 0,
+    "title": "Dark Magician Girl the Dragon Knight (anime)",
+    "index": 213
+   },
+   {
+    "pageid": 356408,
+    "ns": 0,
+    "title": "Dark Magic Twin Burst (anime)",
+    "index": 68
+   },
+   {
+    "pageid": 360875,
+    "ns": 0,
+    "title": "Dark Magical Circle",
+    "index": 16,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 363217,
+    "ns": 0,
+    "title": "Dark Magician (anime)",
+    "index": 88
+   },
+   {
+    "pageid": 371835,
+    "ns": 0,
+    "title": "Dark Magician (World Championship character)",
+    "index": 158
+   },
+   {
+    "pageid": 377529,
+    "ns": 0,
+    "title": "Dark Magician Girl (archetype)",
+    "index": 164
+   },
+   {
+    "pageid": 384345,
+    "ns": 0,
+    "title": "Dark Magic Expanded",
+    "index": 32,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 394534,
+    "ns": 0,
+    "title": "Dark Magician (DBT)",
+    "index": 105
+   },
+   {
+    "pageid": 402717,
+    "ns": 0,
+    "title": "Dark Magician Knight (DBT)",
+    "index": 223
+   },
+   {
+    "pageid": 406290,
+    "ns": 0,
+    "title": "Dark Magician Girl (DBT)",
+    "index": 171
+   },
+   {
+    "pageid": 415649,
+    "ns": 0,
+    "title": "Dark Magician (DDM video game)",
+    "index": 106
+   },
+   {
+    "pageid": 423989,
+    "ns": 0,
+    "title": "Dark Magician Knight (anime)",
+    "index": 222
+   },
+   {
+    "pageid": 424105,
+    "ns": 0,
+    "title": "D. Magician Girl (DDM)",
+    "index": 172
+   },
+   {
+    "pageid": 426188,
+    "ns": 0,
+    "title": "Dark Magic Curtain (anime)",
+    "index": 18
+   },
+   {
+    "pageid": 445767,
+    "ns": 0,
+    "title": "Dark Magician (DM1)",
+    "index": 110
+   },
+   {
+    "pageid": 445976,
+    "ns": 0,
+    "title": "Dark Magic Veil",
+    "index": 74,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 452641,
+    "ns": 0,
+    "title": "D.Magician (DM2)",
+    "index": 111
+   },
+   {
+    "pageid": 469491,
+    "ns": 0,
+    "title": "Dark Magic Veil (anime)",
+    "index": 75
+   },
+   {
+    "pageid": 472450,
+    "ns": 0,
+    "title": "Dark Magic Inheritance",
+    "index": 35,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 505652,
+    "ns": 0,
+    "title": "Dark Magician Girl (DDM)",
+    "index": 173
+   },
+   {
+    "pageid": 509421,
+    "ns": 0,
+    "title": "Dark Magician of Chaos OTK",
+    "index": 249
+   },
+   {
+    "pageid": 510493,
+    "ns": 0,
+    "title": "Dark Magician Knight",
+    "index": 221,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 511216,
+    "ns": 0,
+    "title": "Dark Magician (DDM)",
+    "index": 107
+   },
+   {
+    "pageid": 513362,
+    "ns": 0,
+    "title": "Dark Magician (Bandai)",
+    "index": 97
+   },
+   {
+    "pageid": 526437,
+    "ns": 0,
+    "title": "Dark Magician the Dragon Knight",
+    "index": 258,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 536931,
+    "ns": 0,
+    "title": "Dark Magician Girl (character)",
+    "index": 167
+   },
+   {
+    "pageid": 567705,
+    "ns": 0,
+    "title": "Magician of Black Chaos (Capsule Monsters)",
+    "index": 99
+   },
+   {
+    "pageid": 586736,
+    "ns": 0,
+    "title": "D.Magician",
+    "index": 108
+   },
+   {
+    "pageid": 587937,
+    "ns": 0,
+    "title": "Dark Magic Ritual (DDS)",
+    "index": 45
+   },
+   {
+    "pageid": 588058,
+    "ns": 0,
+    "title": "D. Magician Girl (DDS)",
+    "index": 174
+   },
+   {
+    "pageid": 591884,
+    "ns": 0,
+    "title": "Dark Magic Twin Burst",
+    "index": 67,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 597972,
+    "ns": 0,
+    "title": "Dark Magic Inheritance (Duel Links)",
+    "index": 36
+   },
+   {
+    "pageid": 598014,
+    "ns": 0,
+    "title": "Dark Magic Curtain (Duel Links)",
+    "index": 20
+   },
+   {
+    "pageid": 602563,
+    "ns": 0,
+    "title": "D.Magician (DM4)",
+    "index": 112
+   },
+   {
+    "pageid": 602826,
+    "ns": 0,
+    "title": "Dark Magician (TSC)",
+    "index": 147
+   },
+   {
+    "pageid": 603985,
+    "ns": 0,
+    "title": "Dark Magic Ritual (TSC)",
+    "index": 58
+   },
+   {
+    "pageid": 604022,
+    "ns": 0,
+    "title": "Dark Magician Girl (TSC)",
+    "index": 201
+   },
+   {
+    "pageid": 604212,
+    "ns": 0,
+    "title": "Dark Magician (TSC alternate password)",
+    "index": 145
+   },
+   {
+    "pageid": 604810,
+    "ns": 0,
+    "title": "Dark Magic Expanded (Duel Links)",
+    "index": 33
+   },
+   {
+    "pageid": 605757,
+    "ns": 0,
+    "title": "Dark Magic Ritual (DM4)",
+    "index": 46
+   },
+   {
+    "pageid": 605814,
+    "ns": 0,
+    "title": "D. Magician Girl (DM4)",
+    "index": 176
+   },
+   {
+    "pageid": 610892,
+    "ns": 0,
+    "title": "Dark Magic Ritual (DM5)",
+    "index": 47
+   },
+   {
+    "pageid": 611447,
+    "ns": 0,
+    "title": "Dark Magician (DM5)",
+    "index": 113
+   },
+   {
+    "pageid": 611448,
+    "ns": 0,
+    "title": "Dark Magician Girl (DM5)",
+    "index": 177
+   },
+   {
+    "pageid": 622267,
+    "ns": 0,
+    "title": "Dark Magic Ritual (EDS)",
+    "index": 50
+   },
+   {
+    "pageid": 622268,
+    "ns": 0,
+    "title": "Dark Magician (EDS)",
+    "index": 121
+   },
+   {
+    "pageid": 622269,
+    "ns": 0,
+    "title": "Dark Magician Girl (EDS)",
+    "index": 183
+   },
+   {
+    "pageid": 629798,
+    "ns": 0,
+    "title": "Dark Magician pack",
+    "index": 254
+   },
+   {
+    "pageid": 630658,
+    "ns": 0,
+    "title": "Dark Magician of Chaos (Duel Links)",
+    "index": 235
+   },
+   {
+    "pageid": 647068,
+    "ns": 0,
+    "title": "Dark Magician (ROD)",
+    "index": 131
+   },
+   {
+    "pageid": 647619,
+    "ns": 0,
+    "title": "Dark Magician Knight (ROD)",
+    "index": 227
+   },
+   {
+    "pageid": 647769,
+    "ns": 0,
+    "title": "Dark Magic Ritual (ROD)",
+    "index": 55
+   },
+   {
+    "pageid": 647811,
+    "ns": 0,
+    "title": "Dark Magician Girl (ROD)",
+    "index": 189
+   },
+   {
+    "pageid": 651041,
+    "ns": 0,
+    "title": "Dark Magic Ritual (DM6)",
+    "index": 48
+   },
+   {
+    "pageid": 651165,
+    "ns": 0,
+    "title": "Dark Magic Curtain (DM6)",
+    "index": 19
+   },
+   {
+    "pageid": 651704,
+    "ns": 0,
+    "title": "Dark Magician (DM6)",
+    "index": 115
+   },
+   {
+    "pageid": 651705,
+    "ns": 0,
+    "title": "Dark Magician (DM6 alternate password)",
+    "index": 114
+   },
+   {
+    "pageid": 651706,
+    "ns": 0,
+    "title": "Dark Magician Girl (DM6)",
+    "index": 178
+   },
+   {
+    "pageid": 657001,
+    "ns": 0,
+    "title": "Dark Magic Ritual (SDD)",
+    "index": 56
+   },
+   {
+    "pageid": 657121,
+    "ns": 0,
+    "title": "Dark Magic Curtain (SDD)",
+    "index": 26
+   },
+   {
+    "pageid": 657645,
+    "ns": 0,
+    "title": "Dark Magician (SDD)",
+    "index": 135
+   },
+   {
+    "pageid": 657646,
+    "ns": 0,
+    "title": "Dark Magician (SDD alternate password)",
+    "index": 134
+   },
+   {
+    "pageid": 657647,
+    "ns": 0,
+    "title": "Dark Magician Girl (SDD)",
+    "index": 191
+   },
+   {
+    "pageid": 662789,
+    "ns": 0,
+    "title": "Dark Magician (Duel Links alternate password)",
+    "index": 118
+   },
+   {
+    "pageid": 662843,
+    "ns": 0,
+    "title": "Dark Magic Attack (Duel Links)",
+    "index": 5
+   },
+   {
+    "pageid": 664546,
+    "ns": 0,
+    "title": "The Dark Magicians",
+    "index": 280,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 666869,
+    "ns": 0,
+    "title": "Secrets of Dark Magic",
+    "index": 63,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 667281,
+    "ns": 0,
+    "title": "Dark Magician (World Championship 2004)",
+    "index": 149
+   },
+   {
+    "pageid": 667933,
+    "ns": 0,
+    "title": "Dark Magic Ritual (World Championship 2004)",
+    "index": 59
+   },
+   {
+    "pageid": 667958,
+    "ns": 0,
+    "title": "Dark Magician Girl (World Championship 2004)",
+    "index": 202
+   },
+   {
+    "pageid": 668227,
+    "ns": 0,
+    "title": "Dark Magician (World Championship 2004 alternate artwork)",
+    "index": 148
+   },
+   {
+    "pageid": 678487,
+    "ns": 0,
+    "title": "Dark Magician (World Championship 2005)",
+    "index": 151
+   },
+   {
+    "pageid": 678934,
+    "ns": 0,
+    "title": "Dark Magic Ritual (World Championship 2005)",
+    "index": 60
+   },
+   {
+    "pageid": 678971,
+    "ns": 0,
+    "title": "Dark Magician Girl (World Championship 2005)",
+    "index": 203
+   },
+   {
+    "pageid": 679196,
+    "ns": 0,
+    "title": "Dark Magician (World Championship 2005 alternate password)",
+    "index": 150
+   },
+   {
+    "pageid": 679466,
+    "ns": 0,
+    "title": "Dark Magician of Chaos (World Championship 2005)",
+    "index": 246
+   },
+   {
+    "pageid": 696176,
+    "ns": 0,
+    "title": "Dark Magician (Tag Force 1)",
+    "index": 138
+   },
+   {
+    "pageid": 698276,
+    "ns": 0,
+    "title": "Dark Magical Circle (Duel Links)",
+    "index": 80
+   },
+   {
+    "pageid": 698517,
+    "ns": 0,
+    "title": "Dark Magician (World Championship 2006)",
+    "index": 153
+   },
+   {
+    "pageid": 699041,
+    "ns": 0,
+    "title": "Dark Magic Ritual (World Championship 2006)",
+    "index": 61
+   },
+   {
+    "pageid": 699074,
+    "ns": 0,
+    "title": "Dark Magician Girl (World Championship 2006)",
+    "index": 204
+   },
+   {
+    "pageid": 699115,
+    "ns": 0,
+    "title": "Dark Magic Curtain (World Championship 2006)",
+    "index": 29
+   },
+   {
+    "pageid": 699361,
+    "ns": 0,
+    "title": "Dark Magician (World Championship 2006 alternate password)",
+    "index": 152
+   },
+   {
+    "pageid": 699388,
+    "ns": 0,
+    "title": "Dark Magician's Tome of Black Magic (World Championship 2006)",
+    "index": 275
+   },
+   {
+    "pageid": 699799,
+    "ns": 0,
+    "title": "Dark Magician Knight (World Championship 2006)",
+    "index": 230
+   },
+   {
+    "pageid": 699903,
+    "ns": 0,
+    "title": "Dark Magician of Chaos (World Championship 2006)",
+    "index": 247
+   },
+   {
+    "pageid": 700044,
+    "ns": 0,
+    "title": "Dark Magic Attack (World Championship 2006)",
+    "index": 13
+   },
+   {
+    "pageid": 709858,
+    "ns": 0,
+    "title": "Dark Magician Girl the Dragon Knight (Duel Links)",
+    "index": 214
+   },
+   {
+    "pageid": 710651,
+    "ns": 0,
+    "title": "Dark Magician (World Championship 2008 alternate password)",
+    "index": 156
+   },
+   {
+    "pageid": 714465,
+    "ns": 0,
+    "title": "Dark Magic Attack (Rush Duel)",
+    "index": 9
+   },
+   {
+    "pageid": 714466,
+    "ns": 0,
+    "title": "Dark Magic of Chaos",
+    "index": 41
+   },
+   {
+    "pageid": 714467,
+    "ns": 0,
+    "title": "Dark Magician (Rush Duel)",
+    "index": 133
+   },
+   {
+    "pageid": 714468,
+    "ns": 0,
+    "title": "Dark Magician Girl (Rush Duel)",
+    "index": 190
+   },
+   {
+    "pageid": 714469,
+    "ns": 0,
+    "title": "Dark Magician the Dragon Knight Advent",
+    "index": 262
+   },
+   {
+    "pageid": 714470,
+    "ns": 0,
+    "title": "Dark Magician the Knight of Dragon Magic",
+    "index": 264,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 715713,
+    "ns": 0,
+    "title": "Dark Magician's Curtain",
+    "index": 269
+   },
+   {
+    "pageid": 717913,
+    "ns": 0,
+    "title": "Dark Magic Twin Burst (Duel Links)",
+    "index": 69
+   },
+   {
+    "pageid": 717914,
+    "ns": 0,
+    "title": "Dark Magic Veil (Duel Links)",
+    "index": 76
+   },
+   {
+    "pageid": 717916,
+    "ns": 0,
+    "title": "Dark Magician (Duel Links)",
+    "index": 120
+   },
+   {
+    "pageid": 717917,
+    "ns": 0,
+    "title": "Dark Magician Girl (Duel Links)",
+    "index": 182
+   },
+   {
+    "pageid": 717918,
+    "ns": 0,
+    "title": "Dark Magician Knight (Duel Links)",
+    "index": 224
+   },
+   {
+    "pageid": 717919,
+    "ns": 0,
+    "title": "Dark Magician the Dragon Knight (Duel Links)",
+    "index": 259
+   },
+   {
+    "pageid": 807303,
+    "ns": 0,
+    "title": "Dark Magic Attack (Master Duel)",
+    "index": 7
+   },
+   {
+    "pageid": 807304,
+    "ns": 0,
+    "title": "Dark Magic Curtain (Master Duel)",
+    "index": 24
+   },
+   {
+    "pageid": 807305,
+    "ns": 0,
+    "title": "Dark Magic Expanded (Master Duel)",
+    "index": 34
+   },
+   {
+    "pageid": 807306,
+    "ns": 0,
+    "title": "Dark Magic Inheritance (Master Duel)",
+    "index": 37
+   },
+   {
+    "pageid": 807307,
+    "ns": 0,
+    "title": "Dark Magic Twin Burst (Master Duel)",
+    "index": 70
+   },
+   {
+    "pageid": 807308,
+    "ns": 0,
+    "title": "Dark Magic Veil (Master Duel)",
+    "index": 77
+   },
+   {
+    "pageid": 807309,
+    "ns": 0,
+    "title": "Dark Magical Circle (Master Duel)",
+    "index": 81
+   },
+   {
+    "pageid": 807310,
+    "ns": 0,
+    "title": "Dark Magician (Master Duel)",
+    "index": 129
+   },
+   {
+    "pageid": 807311,
+    "ns": 0,
+    "title": "Dark Magician Girl (Master Duel)",
+    "index": 187
+   },
+   {
+    "pageid": 807312,
+    "ns": 0,
+    "title": "Dark Magician Girl the Dragon Knight (Master Duel)",
+    "index": 215
+   },
+   {
+    "pageid": 807313,
+    "ns": 0,
+    "title": "Dark Magician Knight (Master Duel)",
+    "index": 226
+   },
+   {
+    "pageid": 807314,
+    "ns": 0,
+    "title": "Dark Magician of Chaos (Master Duel)",
+    "index": 237
+   },
+   {
+    "pageid": 807315,
+    "ns": 0,
+    "title": "Dark Magician the Dragon Knight (Master Duel)",
+    "index": 260
+   },
+   {
+    "pageid": 903481,
+    "ns": 0,
+    "title": "Dark Magician Girl (Cross Duel)",
+    "index": 170
+   },
+   {
+    "pageid": 932715,
+    "ns": 0,
+    "title": "Dark Magician (gum)",
+    "index": 124
+   },
+   {
+    "pageid": 968870,
+    "ns": 0,
+    "title": "Dark Magician (GX1)",
+    "index": 125
+   },
+   {
+    "pageid": 969326,
+    "ns": 0,
+    "title": "Dark Magic Ritual (GX1)",
+    "index": 52
+   },
+   {
+    "pageid": 969365,
+    "ns": 0,
+    "title": "Dark Magician Girl (GX1)",
+    "index": 184
+   },
+   {
+    "pageid": 969405,
+    "ns": 0,
+    "title": "Dark Magic Curtain (GX1)",
+    "index": 21
+   },
+   {
+    "pageid": 969743,
+    "ns": 0,
+    "title": "Dark Magician's Tome of Black Magic (GX1)",
+    "index": 272
+   },
+   {
+    "pageid": 970097,
+    "ns": 0,
+    "title": "Dark Magician Knight (GX1)",
+    "index": 225
+   },
+   {
+    "pageid": 970200,
+    "ns": 0,
+    "title": "Dark Magician of Chaos (GX1)",
+    "index": 236
+   },
+   {
+    "pageid": 977158,
+    "ns": 0,
+    "title": "Dark Magician (anime Rush Duel)",
+    "index": 87
+   },
+   {
+    "pageid": 980905,
+    "ns": 0,
+    "title": "Dark Magician Girl (anime Rush Duel)",
+    "index": 162
+   },
+   {
+    "pageid": 986239,
+    "ns": 0,
+    "title": "Dark Magic Attack (anime Rush Duel)",
+    "index": 3
+   },
+   {
+    "pageid": 1001849,
+    "ns": 0,
+    "title": "Dark Magician (Cross Duel)",
+    "index": 104
+   },
+   {
+    "pageid": 1005131,
+    "ns": 0,
+    "title": "Dark Magician (Capsule Monster Coliseum)",
+    "index": 98
+   },
+   {
+    "pageid": 1006354,
+    "ns": 0,
+    "title": "Dark Magic Curtain (later anime)",
+    "index": 22
+   },
+   {
+    "pageid": 1006674,
+    "ns": 0,
+    "title": "Dark Magician the Knight of Dragon Magic (Master Duel)",
+    "index": 266
+   },
+   {
+    "pageid": 1023729,
+    "ns": 0,
+    "title": "Dark Magician (Rush Duel series)",
+    "index": 132
+   },
+   {
+    "pageid": 1030946,
+    "ns": 0,
+    "title": "Dark Magician Girl (Spirit Caller character)",
+    "index": 193
+   },
+   {
+    "pageid": 1041786,
+    "ns": 0,
+    "title": "Dark Magician Girl (Duel Links Rush Duel)",
+    "index": 181
+   },
+   {
+    "pageid": 1042409,
+    "ns": 0,
+    "title": "Dark Magician the Magician of Black Magic",
+    "index": 263,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 1042410,
+    "ns": 0,
+    "title": "Dark Magic Mirror Force",
+    "index": 38,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 1054890,
+    "ns": 0,
+    "title": "Dark Magician Girl Figure (Tag Force)",
+    "index": 209
+   },
+   {
+    "pageid": 1055010,
+    "ns": 0,
+    "title": "Dark Magician Figure",
+    "index": 160
+   },
+   {
+    "pageid": 1055244,
+    "ns": 0,
+    "title": "Duel Monsters figures",
+    "index": 208
+   },
+   {
+    "pageid": 1077765,
+    "ns": 0,
+    "title": "Dark Magician Girl (Capsule Monster Coliseum)",
+    "index": 166
+   },
+   {
+    "pageid": 1093963,
+    "ns": 0,
+    "title": "Dark Magician the Magician of Black Magic (Master Duel)",
+    "index": 268
+   },
+   {
+    "pageid": 1093968,
+    "ns": 0,
+    "title": "Dark Magic Mirror Force (Master Duel)",
+    "index": 40
+   },
+   {
+    "pageid": 1094014,
+    "ns": 0,
+    "title": "Dark Magic Twin Burst (Tag Force 6)",
+    "index": 71
+   },
+   {
+    "pageid": 1107978,
+    "ns": 0,
+    "title": "Dark Magician Girl the Magician's Apprentice",
+    "index": 217,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 1115244,
+    "ns": 0,
+    "title": "Dark Magic Attack (Duel Links Rush Duel)",
+    "index": 4
+   },
+   {
+    "pageid": 1115715,
+    "ns": 0,
+    "title": "Dark Magician (Duel Links Rush Duel)",
+    "index": 119
+   },
+   {
+    "pageid": 1117430,
+    "ns": 0,
+    "title": "Dark Magician of Destruction",
+    "index": 250,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 1119332,
+    "ns": 0,
+    "title": "Dark Magician's Curtain (Duel Links)",
+    "index": 270
+   },
+   {
+    "pageid": 1123453,
+    "ns": 0,
+    "title": "Dark Magic Attack (GX1)",
+    "index": 6
+   },
+   {
+    "pageid": 1124589,
+    "ns": 0,
+    "title": "Dark Magician the Dragon Knight (Rush Duel)",
+    "index": 261
+   },
+   {
+    "pageid": 1127742,
+    "ns": 0,
+    "title": "Dark Magic Talisman",
+    "index": 1,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 1152032,
+    "ns": 0,
+    "title": "Dark Magician Girl the Magician's Apprentice (Master Duel)",
+    "index": 218
+   },
+   {
+    "pageid": 1163146,
+    "ns": 0,
+    "title": "Dark Magic Curtain (Tag Force 1)",
+    "index": 27
+   },
+   {
+    "pageid": 1163148,
+    "ns": 0,
+    "title": "Dark Magician Girl (Tag Force 1)",
+    "index": 194
+   },
+   {
+    "pageid": 1163150,
+    "ns": 0,
+    "title": "Dark Magic Ritual (Tag Force 1)",
+    "index": 57
+   },
+   {
+    "pageid": 1163293,
+    "ns": 0,
+    "title": "Dark Magician (World Championship 2007 alternate password)",
+    "index": 154
+   },
+   {
+    "pageid": 1163301,
+    "ns": 0,
+    "title": "Dark Magician (World Championship 2007)",
+    "index": 155
+   },
+   {
+    "pageid": 1164573,
+    "ns": 0,
+    "title": "Dark Magician, the Pharaoh's Servant",
+    "index": 277,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 1166970,
+    "ns": 0,
+    "title": "Dark Magic Ritual (World Championship 2007)",
+    "index": 62
+   },
+   {
+    "pageid": 1169389,
+    "ns": 0,
+    "title": "Dark Magic Curtain (World Championship 2007)",
+    "index": 30
+   },
+   {
+    "pageid": 1169660,
+    "ns": 0,
+    "title": "Dark Magic Attack (World Championship 2007)",
+    "index": 14
+   },
+   {
+    "pageid": 1173579,
+    "ns": 0,
+    "title": "Dark Magical Blast",
+    "index": 78
+   },
+   {
+    "pageid": 1173621,
+    "ns": 0,
+    "title": "Dark Magician of Destruction (Master Duel)",
+    "index": 252
+   },
+   {
+    "pageid": 1173625,
+    "ns": 0,
+    "title": "Dark Magic Talisman (Master Duel)",
+    "index": 66
+   },
+   {
+    "pageid": 1174218,
+    "ns": 0,
+    "title": "Dark Magician of Chaos (World Championship 2007)",
+    "index": 248
+   },
+   {
+    "pageid": 1174220,
+    "ns": 0,
+    "title": "Dark Magician Girl (World Championship 2007)",
+    "index": 205
+   },
+   {
+    "pageid": 1174239,
+    "ns": 0,
+    "title": "Dark Magician's Tome of Black Magic (World Championship 2007)",
+    "index": 276
+   },
+   {
+    "pageid": 1177227,
+    "ns": 0,
+    "title": "Dark Magical Curtain",
+    "index": 82,
+    "categories": [
+     {
+      "ns": 14,
+      "title": "Category:TCG cards"
+     }
+    ]
+   },
+   {
+    "pageid": 1178111,
+    "ns": 0,
+    "title": "Dark Magician (World Championship 2008)",
+    "index": 157
+   },
+   {
+    "pageid": 1179760,
+    "ns": 0,
+    "title": "Dark Magician (Yu-Gi-Oh! Collection)",
+    "index": 159
+   },
+   {
+    "pageid": 1189723,
+    "ns": 0,
+    "title": "Dark Magic Attack (World Championship 2008)",
+    "index": 15
+   },
+   {
+    "pageid": 1189759,
+    "ns": 0,
+    "title": "Dark Magician Girl (World Championship 2008)",
+    "index": 206
+   },
+   {
+    "pageid": 1193176,
+    "ns": 0,
+    "title": "Dark Magic Curtain (World Championship 2008)",
+    "index": 31
+   },
+   {
+    "pageid": 1203700,
+    "ns": 0,
+    "title": "Dark Magician of Chaos (Rush Duel)",
+    "index": 239
+   },
+   {
+    "pageid": 1205009,
+    "ns": 0,
+    "title": "Dark Magician the Knight of Dragon Magic (Duel Links)",
+    "index": 265
+   },
+   {
+    "pageid": 1206978,
+    "ns": 0,
+    "title": "Dark Magician Girl the Dragon Knight (Rush Duel)",
+    "index": 216
+   },
+   {
+    "pageid": 1211317,
+    "ns": 0,
+    "title": "Dark Magician Knight (Tag Force 1)",
+    "index": 229
+   },
+   {
+    "pageid": 1211376,
+    "ns": 0,
+    "title": "Dark Magician's Tome of Black Magic (Tag Force 1)",
+    "index": 274
+   },
+   {
+    "pageid": 1211437,
+    "ns": 0,
+    "title": "Dark Magician (Tag Force 2)",
+    "index": 139
+   },
+   {
+    "pageid": 1211438,
+    "ns": 0,
+    "title": "Dark Magician Girl (Tag Force 2)",
+    "index": 195
+   },
+   {
+    "pageid": 1211464,
+    "ns": 0,
+    "title": "Dark Magician (Tag Force 3)",
+    "index": 140
+   },
+   {
+    "pageid": 1211465,
+    "ns": 0,
+    "title": "Dark Magician Girl (Tag Force 3)",
+    "index": 196
+   },
+   {
+    "pageid": 1211734,
+    "ns": 0,
+    "title": "Dark Magician of Chaos (Tag Force 2)",
+    "index": 241
+   },
+   {
+    "pageid": 1212174,
+    "ns": 0,
+    "title": "Dark Magic Attack (Tag Force 2)",
+    "index": 10
+   },
+   {
+    "pageid": 1212677,
+    "ns": 0,
+    "title": "Dark Magician of Chaos (Tag Force 3)",
+    "index": 242
+   },
+   {
+    "pageid": 1212895,
+    "ns": 0,
+    "title": "Dark Magic Attack (Tag Force 3)",
+    "index": 11
+   },
+   {
+    "pageid": 1213306,
+    "ns": 0,
+    "title": "Dark Magician Girl (Tag Force 4)",
+    "index": 197
+   },
+   {
+    "pageid": 1213307,
+    "ns": 0,
+    "title": "Dark Magician (Tag Force 4)",
+    "index": 141
+   },
+   {
+    "pageid": 1213573,
+    "ns": 0,
+    "title": "Dark Magician Girl (Tag Force 5)",
+    "index": 198
+   },
+   {
+    "pageid": 1213574,
+    "ns": 0,
+    "title": "Dark Magician (Tag Force 5)",
+    "index": 142
+   },
+   {
+    "pageid": 1213577,
+    "ns": 0,
+    "title": "Dark Magician (Tag Force 6)",
+    "index": 143
+   },
+   {
+    "pageid": 1213578,
+    "ns": 0,
+    "title": "Dark Magician Girl (Tag Force 6)",
+    "index": 199
+   },
+   {
+    "pageid": 1213864,
+    "ns": 0,
+    "title": "Dark Magician of Chaos (Tag Force 4)",
+    "index": 243
+   },
+   {
+    "pageid": 1216204,
+    "ns": 0,
+    "title": "Dark Magician of Chaos (Tag Force 5)",
+    "index": 244
+   },
+   {
+    "pageid": 1216433,
+    "ns": 0,
+    "title": "Dark Magician Knight (Rush Duel)",
+    "index": 228
+   },
+   {
+    "pageid": 1217486,
+    "ns": 0,
+    "title": "Dark Magician of Chaos (Tag Force 1)",
+    "index": 240
+   },
+   {
+    "pageid": 1226587,
+    "ns": 0,
+    "title": "Dark Magician of Chaos (Tag Force 6)",
+    "index": 245
+   },
+   {
+    "pageid": 1227621,
+    "ns": 0,
+    "title": "Dark Magic Curtain (Tag Force 6)",
+    "index": 28
+   },
+   {
+    "pageid": 1227623,
+    "ns": 0,
+    "title": "Dark Magic Attack (Tag Force 6)",
+    "index": 12
+   },
+   {
+    "pageid": 1230727,
+    "ns": 0,
+    "title": "Dark Magician (Nightmare Troubadour)",
+    "index": 130
+   },
+   {
+    "pageid": 1235086,
+    "ns": 0,
+    "title": "Dark Magic Ritual (Nightmare Troubadour)",
+    "index": 54
+   },
+   {
+    "pageid": 1235107,
+    "ns": 0,
+    "title": "Dark Magician Girl (Nightmare Troubadour)",
+    "index": 188
+   },
+   {
+    "pageid": 1235128,
+    "ns": 0,
+    "title": "Dark Magic Curtain (Nightmare Troubadour)",
+    "index": 25
+   },
+   {
+    "pageid": 1235297,
+    "ns": 0,
+    "title": "Dark Magician's Tome of Black Magic (Nightmare Troubadour)",
+    "index": 273
+   },
+   {
+    "pageid": 1235669,
+    "ns": 0,
+    "title": "Dark Magician of Chaos (Nightmare Troubadour)",
+    "index": 238
+   },
+   {
+    "pageid": 1235722,
+    "ns": 0,
+    "title": "Dark Magic Attack (Nightmare Troubadour)",
+    "index": 8
+   },
+   {
+    "pageid": 1239018,
+    "ns": 0,
+    "title": "Dark Magician, the Pharaoh's Servant (Master Duel)",
+    "index": 278
+   },
+   {
+    "pageid": 1239023,
+    "ns": 0,
+    "title": "Dark Magical Curtain (Master Duel)",
+    "index": 84
+   },
+   {
+    "pageid": 1242182,
+    "ns": 0,
+    "title": "Dark Magical Curtain (Duel Links)",
+    "index": 83
+   },
+   {
+    "pageid": 1242187,
+    "ns": 0,
+    "title": "Dark Magician of Destruction (Duel Links)",
+    "index": 251
+   },
+   {
+    "pageid": 1242222,
+    "ns": 0,
+    "title": "Dark Magic Mirror Force (Duel Links)",
+    "index": 39
+   }
+  ]
+ },
+ "limits": {
+  "categories": 500
+ }
+}

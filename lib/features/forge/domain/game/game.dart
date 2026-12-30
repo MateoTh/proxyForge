@@ -2,6 +2,7 @@ import '../models/card_language.dart';
 import '../models/deck_entry.dart';
 import '../ports/card_localizer.dart';
 import '../ports/card_resolver.dart';
+import '../ports/card_search.dart';
 import '../ports/mpc_catalog.dart';
 import '../ports/mpc_images.dart';
 import '../ports/printings_gateway.dart';
@@ -52,6 +53,7 @@ class Game {
     this.localizer,
     this.scans,
     this.mpc,
+    this.search,
     this.languages = const [CardLanguage.en],
     this.cacheNamespace,
   });
@@ -84,6 +86,10 @@ class Game {
   /// Les arts de MPC Autofill (FT-138, Magic sur desktop et mobile) ;
   /// `null` : pas de section, et les suffixes `[mpc: …]` sont ignorés.
   final MpcSupport? mpc;
+
+  /// Chercher une carte par le début de son nom (FT-140) ; `null` : pas de
+  /// champ à l'accueil.
+  final CardSearch? search;
 
   /// Langues proposées ; l'anglais seul sans localisateur.
   final List<CardLanguage> languages;

@@ -1,0 +1,109 @@
+{
+ "data": [
+  {
+   "id": 46986414,
+   "name": "Magicien Sombre",
+   "name_en": "Dark Magician",
+   "type": "Normal Monster",
+   "card_images": [
+    {
+     "id": 46986414,
+     "image_url": "https://images.ygoprodeck.com/images/cards/46986414.jpg",
+     "image_url_small": "https://images.ygoprodeck.com/images/cards_small/46986414.jpg"
+    },
+    {
+     "id": 46986415,
+     "image_url": "https://images.ygoprodeck.com/images/cards/46986415.jpg",
+     "image_url_small": "https://images.ygoprodeck.com/images/cards_small/46986415.jpg"
+    },
+    {
+     "id": 46986416,
+     "image_url": "https://images.ygoprodeck.com/images/cards/46986416.jpg",
+     "image_url_small": "https://images.ygoprodeck.com/images/cards_small/46986416.jpg"
+    },
+    {
+     "id": 46986417,
+     "image_url": "https://images.ygoprodeck.com/images/cards/46986417.jpg",
+     "image_url_small": "https://images.ygoprodeck.com/images/cards_small/46986417.jpg"
+    },
+    {
+     "id": 46986418,
+     "image_url": "https://images.ygoprodeck.com/images/cards/46986418.jpg",
+     "image_url_small": "https://images.ygoprodeck.com/images/cards_small/46986418.jpg"
+    },
+    {
+     "id": 46986419,
+     "image_url": "https://images.ygoprodeck.com/images/cards/46986419.jpg",
+     "image_url_small": "https://images.ygoprodeck.com/images/cards_small/46986419.jpg"
+    },
+    {
+     "id": 36996508,
+     "image_url": "https://images.ygoprodeck.com/images/cards/36996508.jpg",
+     "image_url_small": "https://images.ygoprodeck.com/images/cards_small/36996508.jpg"
+    },
+    {
+     "id": 46986420,
+     "image_url": "https://images.ygoprodeck.com/images/cards/46986420.jpg",
+     "image_url_small": "https://images.ygoprodeck.com/images/cards_small/46986420.jpg"
+    },
+    {
+     "id": 46986421,
+     "image_url": "https://images.ygoprodeck.com/images/cards/46986421.jpg",
+     "image_url_small": "https://images.ygoprodeck.com/images/cards_small/46986421.jpg"
+    }
+   ]
+  },
+  {
+   "id": 40737112,
+   "name": "Magicien Sombre du Chaos",
+   "name_en": "Dark Magician of Chaos",
+   "type": "Effect Monster",
+   "card_images": [
+    {
+     "id": 40737112,
+     "image_url": "https://images.ygoprodeck.com/images/cards/40737112.jpg",
+     "image_url_small": "https://images.ygoprodeck.com/images/cards_small/40737112.jpg"
+    }
+   ]
+  },
+  {
+   "id": 73752131,
+   "name": "Magicien Sombre Expérimenté",
+   "name_en": "Skilled Dark Magician",
+   "type": "Effect Monster",
+   "card_images": [
+    {
+     "id": 73752131,
+     "image_url": "https://images.ygoprodeck.com/images/cards/73752131.jpg",
+     "image_url_small": "https://images.ygoprodeck.com/images/cards_small/73752131.jpg"
+    }
+   ]
+  },
+  {
+   "id": 41721210,
+   "name": "Magicien Sombre le Dragon Chevalier",
+   "name_en": "Dark Magician the Dragon Knight",
+   "type": "Fusion Monster",
+   "card_images": [
+    {
+     "id": 41721210,
+     "image_url": "https://images.ygoprodeck.com/images/cards/41721210.jpg",
+     "image_url_small": "https://images.ygoprodeck.com/images/cards_small/41721210.jpg"
+    }
+   ]
+  },
+  {
+   "id": 21296502,
+   "name": "Magicien Sombre Toon",
+   "name_en": "Toon Dark Magician",
+   "type": "Toon Monster",
+   "card_images": [
+    {
+     "id": 21296502,
+     "image_url": "https://images.ygoprodeck.com/images/cards/21296502.jpg",
+     "image_url_small": "https://images.ygoprodeck.com/images/cards_small/21296502.jpg"
+    }
+   ]
+  }
+ ]
+}

@@ -1,6 +1,7 @@
 import '../../domain/game/card_format.dart';
 import '../../domain/game/game.dart';
 import '../../domain/game/game_id.dart';
+import '../../domain/ports/card_search.dart';
 import 'http_ygoprodeck_gateway.dart';
 import 'http_yugipedia_gateway.dart';
 import 'yugioh_deck_parser.dart';
@@ -19,6 +20,7 @@ Game yugiohGame({
   String sourceHost = HttpYgoprodeckGateway.host,
   String cacheNamespace = 'ygoprodeck',
   YugiohDeckParser parser = const YugiohDeckParser(),
+  CardSearch? search,
 }) {
   final source = YugiohSource(gateway: gateway);
   return Game(
@@ -29,6 +31,7 @@ Game yugiohGame({
     parser: parser,
     resolver: source,
     printings: source,
+    search: search,
     cacheNamespace: cacheNamespace,
   );
 }
@@ -36,10 +39,12 @@ Game yugiohGame({
 /// Yu-Gi-Oh! sur le web (FT-118 AC-10) : Yugipedia, la seule source dont le
 /// navigateur peut lire les images. Un passcode y désigne la carte et
 /// `art:<page>.<n>` son artwork.
-Game yugiohWebGame({required YugiohGateway gateway}) => yugiohGame(
-  gateway: gateway,
-  sourceName: 'Yugipedia',
-  sourceHost: HttpYugipediaGateway.host,
-  cacheNamespace: 'yugipedia',
-  parser: const YugiohDeckParser(yugipedia: true),
-);
+Game yugiohWebGame({required YugiohGateway gateway, CardSearch? search}) =>
+    yugiohGame(
+      gateway: gateway,
+      search: search,
+      sourceName: 'Yugipedia',
+      sourceHost: HttpYugipediaGateway.host,
+      cacheNamespace: 'yugipedia',
+      parser: const YugiohDeckParser(yugipedia: true),
+    );

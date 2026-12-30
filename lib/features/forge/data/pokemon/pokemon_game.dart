@@ -1,6 +1,7 @@
 import '../../domain/game/card_format.dart';
 import '../../domain/game/game.dart';
 import '../../domain/game/game_id.dart';
+import '../../domain/ports/card_search.dart';
 import 'pokemon_decklist_parser.dart';
 import 'tcgdex_gateway.dart';
 import 'tcgdex_source.dart';
@@ -9,7 +10,7 @@ import 'tcgdex_source.dart';
 /// impressions et les langues (une même source, un même débit) ; ni jetons,
 /// ni zone d'illustration (upscale de la carte entière), ni autre source
 /// d'images.
-Game pokemonGame({required TcgdexGateway gateway}) {
+Game pokemonGame({required TcgdexGateway gateway, CardSearch? search}) {
   final source = TcgdexSource(gateway: gateway);
   return Game(
     id: GameId.pokemon,
@@ -21,6 +22,7 @@ Game pokemonGame({required TcgdexGateway gateway}) {
     printings: source,
     localizer: source,
     languages: TcgdexSource.languages,
+    search: search,
     cacheNamespace: 'tcgdex',
   );
 }

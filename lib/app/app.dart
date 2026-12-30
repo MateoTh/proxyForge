@@ -142,6 +142,7 @@ class _ProxyforgeAppState extends State<ProxyforgeApp>
                   parsers: cubit.parsers,
                   languages: cubit.game.languages,
                   mpc: cubit.game.mpc != null,
+                  cardSearch: cubit.game.search != null,
                   showIntro: !state.settings.gameIntroSeen,
                   onDismissIntro: cubit.dismissGameIntro,
                   // FT-130 : les textes de la langue affichée, pour toutes les

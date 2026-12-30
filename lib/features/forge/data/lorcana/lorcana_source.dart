@@ -9,8 +9,8 @@ import '../../domain/pipeline/forge_event.dart';
 import '../../domain/ports/card_localizer.dart';
 import '../../domain/ports/card_resolver.dart';
 import '../../domain/ports/printings_gateway.dart';
+import '../session_memo.dart';
 import 'lorcana_gateway.dart';
-import 'lorcana_http.dart';
 
 /// Lorcana (FT-116) : résolution, autres artworks et langues, sur un même
 /// [gateway]. Aucune requête par carte : la passerelle rend toutes les
@@ -35,11 +35,27 @@ class LorcanaSource implements CardResolver, PrintingsGateway, CardLocalizer {
   final Set<CardLanguage> _loaded = {};
 
   Future<_Index> _index(CardLanguage lang) =>
-      lorcanaMemo(_indexes, lang, () async {
+      sessionMemo(_indexes, lang, () async {
         final index = _Index(await gateway.cards(lang));
         _loaded.add(lang);
         return index;
       });
+
+  /// FT-140 : une carte par nom anglais, à l'impression retenue pour une
+  /// ligne sans numéro, et la même en [language] (`null` si elle n'y est
+  /// pas).
+  Future<List<(LorcanaCard, LorcanaCard?)>> defaults(
+    CardLanguage language,
+  ) async {
+    final english = await _index(CardLanguage.en);
+    return [
+      for (final card in english.defaults)
+        (
+          card,
+          language == CardLanguage.en ? null : await _localized(card, language),
+        ),
+    ];
+  }
 
   // --- Résolution (AC-3) ----------------------------------------------------
 
@@ -294,6 +310,9 @@ class _Index {
   /// est celle qu'on retient par défaut.
   List<LorcanaCard> printings(String identity) =>
       _byIdentity[identity] ?? const [];
+
+  /// La première impression de chaque identité.
+  Iterable<LorcanaCard> get defaults => _byIdentity.values.map((l) => l.first);
 
   static final RegExp _digits = RegExp(r'^\d+');
 
