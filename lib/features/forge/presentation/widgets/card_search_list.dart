@@ -263,8 +263,10 @@ class _CardRow extends StatelessWidget {
                           children: [
                             TextSpan(
                               text: label.substring(0, bold),
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w700,
+                              style: ForgeText.ui(
+                                ForgeSize.body,
+                                color: fg,
+                                weight: FontWeight.w700,
                               ),
                             ),
                             TextSpan(text: label.substring(bold)),

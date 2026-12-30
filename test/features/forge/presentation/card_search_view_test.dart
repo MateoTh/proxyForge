@@ -128,7 +128,12 @@ void main() {
       );
       final bold = <String>[];
       name.text.visitChildren((s) {
-        if (s is TextSpan && s.style?.fontWeight == FontWeight.w700) {
+        if (s is TextSpan &&
+            s.style?.fontWeight == FontWeight.w700 &&
+            // L'axe variable : sans lui, le gras ne se voit pas dans l'app.
+            s.style!.fontVariations!.contains(
+              const FontVariation('wght', 700),
+            )) {
           bold.add(s.text ?? '');
         }
         return true;
