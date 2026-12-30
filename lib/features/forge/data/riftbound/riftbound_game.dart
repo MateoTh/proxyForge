@@ -3,6 +3,7 @@ import 'package:flutter/services.dart' show AssetBundle;
 import '../../domain/game/card_format.dart';
 import '../../domain/game/game.dart';
 import '../../domain/game/game_id.dart';
+import 'riftbound_card_search.dart';
 import 'riftbound_catalog.dart';
 import 'riftbound_decklist_parser.dart';
 import 'riftbound_images.dart';
@@ -26,6 +27,7 @@ Game riftboundGame({
     parser: const RiftboundDecklistParser(),
     resolver: source,
     printings: source,
+    search: RiftboundCardSearch(source: source),
     cacheNamespace: 'riftbound',
   );
 }

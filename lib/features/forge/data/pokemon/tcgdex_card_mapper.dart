@@ -83,6 +83,23 @@ String? tcgdexNumber(Map<String, Object?> card) {
   return id is String ? PokemonDecklistParser.normalizeNumber(id) : null;
 }
 
+/// L'impression [a] passe-t-elle avant [b] pour une carte écrite sans
+/// extension ? La plus récente ; à date égale, le plus petit numéro (la carte
+/// normale avant les raretés secrètes).
+bool tcgdexNewer(
+  (Map<String, Object?>, TcgdexSet) a,
+  (Map<String, Object?>, TcgdexSet) b,
+) {
+  final da = a.$2.releaseDate ?? DateTime(1996);
+  final db = b.$2.releaseDate ?? DateTime(1996);
+  if (da != db) return da.isAfter(db);
+  return tcgdexNumberOrder(a.$1) < tcgdexNumberOrder(b.$1);
+}
+
+/// Le numéro d'une carte pour un tri ; un numéro à lettres passe en dernier.
+int tcgdexNumberOrder(Map<String, Object?> card) =>
+    int.tryParse(tcgdexNumber(card) ?? '') ?? 1 << 30;
+
 /// Base des images d'une carte, `null` si TCGdex n'en a pas.
 String? tcgdexImage(Map<String, Object?> card) {
   final image = card['image'];

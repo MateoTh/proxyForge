@@ -28,8 +28,11 @@ import '../../domain/game/game_catalog.dart';
 import '../../domain/game/game_id.dart';
 import '../../domain/ports/card_localizer.dart';
 import '../../domain/models/related_part.dart';
+import '../../domain/deck_addition.dart';
 import '../../domain/decklist_rewriter.dart';
+import '../../domain/models/card_suggestion.dart';
 import '../../domain/models/deck_entry.dart';
+import '../../domain/name_prefix.dart';
 import '../../domain/models/forge_failure.dart';
 import '../../domain/models/forge_settings.dart';
 import '../../domain/models/card_face.dart';
@@ -77,6 +80,7 @@ import '../formats.dart';
 import 'forge_state.dart';
 
 part 'parts/home_flow.dart';
+part 'parts/search_ops.dart';
 part 'parts/run_flow.dart';
 part 'parts/settings_ops.dart';
 part 'parts/render_ops.dart';
@@ -250,7 +254,27 @@ abstract class _ForgeCubitBase extends Cubit<ForgeState> {
       _sampleInput = null;
       state = state.copyWith(renderSample: const RenderSampleNone());
     }
-    super.emit(_withZoomKept(_withMpcSection(state)));
+    super.emit(_withZoomKept(_withMpcSection(_withSearchKept(state))));
+  }
+
+  /// FT-140 : la recherche ne survit ni au changement de jeu ni au départ de
+  /// l'accueil ; la carte ajoutée, à aucune autre modification de la
+  /// decklist : « Annuler » n'efface jamais ce qui vient d'être tapé.
+  ForgeState _withSearchKept(ForgeState next) {
+    final before = state;
+    final away =
+        next.settings.game != before.settings.game ||
+        (next.phase != ForgePhase.idle && next.phase != ForgePhase.failed);
+    if (away && next.cardSearch != const CardSearchState()) {
+      next = next.copyWith(cardSearch: const CardSearchState());
+    }
+    if (away) _forgetSearch();
+    final stale =
+        next.input != before.input &&
+        identical(next.cardAdded, before.cardAdded);
+    return next.cardAdded != null && (away || stale)
+        ? next.copyWith(cardAdded: null)
+        : next;
   }
 
   /// FT-138 : la section MPC Autofill suit la carte ouverte — repliée pour
@@ -279,6 +303,7 @@ abstract class _ForgeCubitBase extends Cubit<ForgeState> {
 
   @override
   Future<void> close() async {
+    _forgetSearch();
     await _run?.cancel();
     return super.close();
   }
@@ -286,6 +311,8 @@ abstract class _ForgeCubitBase extends Cubit<ForgeState> {
   // Couture interne : ce qu'un bloc appelle dans un autre. Chaque membre
   // est écrit par le mixin de son domaine.
   Future<void> _checkCardScans();
+
+  void _forgetSearch();
 
   void _emitPreview(PreviewState p);
 
@@ -409,6 +436,7 @@ ForgeState _withZoomKept(ForgeState state) {
 class ForgeCubit extends _ForgeCubitBase
     with
         _HomeFlow,
+        _SearchOps,
         _RunFlow,
         _SettingsOps,
         _RenderOps,

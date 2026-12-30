@@ -44,6 +44,9 @@ const _listA = {
   // téléchargement du bandeau de mise à jour (`pr`), comme celle de l'import
   // d'un deck (FT-121).
   'lib/features/update/presentation/update_banner.dart',
+  // FT-140 (maquette refs/recherche-carte, RC4) : le filet de la ligne de la
+  // carte ajoutée (`pr`).
+  'lib/features/forge/presentation/web/web_decklist_field.dart',
 };
 
 /// Liste B : couleurs littérales autorisées (supports physiques, voile noir
@@ -58,6 +61,9 @@ const _listB = {
   // FT-137 (maquette refs/editeur-dispositions, ED3) : la feuille de
   // l'éditeur, carte et fond perdu en tons de papier.
   'lib/features/forge/presentation/widgets/layouts/layout_sheet.dart',
+  // FT-140 (maquette refs/recherche-carte) : la carte neutre des résultats,
+  // en tons de carte imprimée.
+  'lib/features/forge/presentation/widgets/card_search_list.dart',
 };
 
 /// Liste C : `BoxShape.circle`, points d'état de 12 px ou moins.

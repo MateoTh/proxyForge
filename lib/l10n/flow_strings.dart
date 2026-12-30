@@ -346,6 +346,27 @@ abstract interface class FlowStrings {
   String get tokenSectionTitle;
   String get tokenUncheckAllLabel;
   String get undoLabel;
+
+  // FT-140 : recherche d'une carte à l'accueil.
+  String get cardSearchHint;
+  String get cardSearchLabel;
+  String get cardSearchLoading;
+  String cardInDeckLabel(int copies);
+  String get cardSearchBrowse;
+  String get cardSearchAdd;
+  String get cardSearchClose;
+  String get enterKeyLabel;
+  String get escapeKeyLabel;
+  String get cardSearchEmptyTitle;
+  String cardSearchEmptyDetail(String game, String query);
+  String get cardSearchFailedTitle;
+  String get cardSearchFailedDetail;
+  String cardSearchAnnouncement(int cards, String current);
+  String cardAddedMessage(
+    String card, {
+    required bool added,
+    required int copies,
+  });
   String undoMessage(PreviewUndo undo);
   String get unknownFrameTooltip;
   String unrecognizedNote(int line);

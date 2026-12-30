@@ -14,6 +14,8 @@ import '../motion/home_motion.dart';
 import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
 import '../theme/forge_text.dart';
+import '../motion/toast_presence.dart';
+import '../widgets/card_search_field.dart';
 import '../widgets/card_tile.dart';
 import '../widgets/forge_buttons.dart';
 import 'web_app_bar.dart';
@@ -56,7 +58,11 @@ class WebHomeView extends StatelessWidget {
     this.onArchive,
     this.onCancelImport,
     this.isWeb = true,
+    this.search,
   });
+
+  /// FT-140 : la recherche d'une carte ; `null` : le jeu n'en a pas.
+  final CardSearchActions? search;
 
   /// FT-121 : un deck `.zip` déposé ; `null` : la carte n'en prend pas.
   final void Function(String name, Uint8List bytes)? onArchive;
@@ -181,6 +187,10 @@ class WebHomeView extends StatelessWidget {
                   onArchive: onArchive,
                   onCancelImport: onCancelImport,
                   deckImport: state.deckImport,
+                  search: search,
+                  searchState: state.cardSearch,
+                  cardAdded: state.cardAdded,
+                  thumbnailImage: thumbnailImage,
                   isWeb: isWeb,
                 ),
                 if (below case final below?)
@@ -235,7 +245,24 @@ class WebHomeView extends StatelessWidget {
             ],
           );
 
-          if (sheetWidth < minSheetWidth) return scroll;
+          // FT-140 : le message de la carte ajoutée, centré sur la carte
+          // decklist, à 72 du bas.
+          final toast = Positioned(
+            left: o + padX,
+            width: column,
+            bottom: 72,
+            child: ToastPresence(
+              toast: search?.banner(context, state.cardAdded),
+            ),
+          );
+          if (sheetWidth < minSheetWidth) {
+            return Stack(
+              children: [
+                Positioned.fill(child: scroll),
+                toast,
+              ],
+            );
+          }
 
           // La colonne de la planche est centrée dans la page (barre
           // comprise), jamais à moins de 80 du haut.
@@ -269,6 +296,7 @@ class WebHomeView extends StatelessWidget {
                   maxHeight: maxSheetHeight,
                 ),
               ),
+              toast,
             ],
           );
         },
@@ -451,7 +479,16 @@ class _DecklistCard extends StatefulWidget {
     this.deckImport,
     this.isWeb = true,
     this.roll,
+    this.search,
+    required this.searchState,
+    required this.cardAdded,
+    required this.thumbnailImage,
   });
+
+  final CardSearchActions? search;
+  final CardSearchState searchState;
+  final CardAdded? cardAdded;
+  final ThumbnailImage thumbnailImage;
 
   /// FT-128 MA7 : roulement des chiffres du compte.
   final MotionCue? roll;
@@ -504,8 +541,26 @@ class _DecklistCardState extends State<_DecklistCard> {
     if (mounted) setState(() => _dropped = MotionCue());
   }
 
+  static const double _headerHeight = 42;
+
   @override
   Widget build(BuildContext context) {
+    final search = widget.search;
+    if (search == null) return _build(context, null);
+    return CardSearchBlock(
+      search: widget.searchState,
+      actions: search,
+      deck: widget.text,
+      thumbnailImage: widget.thumbnailImage,
+      // Sous l'en-tête et son filet du haut.
+      listTop: _headerHeight + 1,
+      builder: _build,
+    );
+  }
+
+  /// [field] : le champ de recherche, dans l'en-tête (FT-140) ; `null` :
+  /// l'en-tête sans recherche, mention de dépôt comprise.
+  Widget _build(BuildContext context, Widget? field) {
     final c = ForgeColors.of(context);
     final widget = this.widget;
     final text = widget.text;
@@ -525,15 +580,27 @@ class _DecklistCardState extends State<_DecklistCard> {
     final takesDecks = widget.onArchive != null;
     final ext = GameScope.copyOf(context).dropExtension;
     final mono = ForgeText.mono(ForgeSize.caption, color: c.fg3);
+    final strings = AppStrings.of(context);
+    final dropMention = [
+      strings.webDropLead,
+      ext,
+      if (takesDecks) ...[strings.deckDropJoiner, deckDropExtension],
+    ].join();
+    final chooseFile = WebLink(
+      key: ForgeKeys.webChooseFile,
+      label: AppStrings.of(context).webChooseFileLabel,
+      icon: ForgeIcons.fileUp,
+      onPressed: onPickFile,
+    );
     final header = Container(
       key: ForgeKeys.webDecklistHeader,
-      height: 42,
+      height: _headerHeight,
       padding: const EdgeInsets.fromLTRB(14, 0, 6, 0),
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: c.bd)),
       ),
       child: Row(
-        spacing: 8,
+        spacing: field == null ? 8 : 10,
         children: [
           Text(
             AppStrings.of(context).webDecklistTitle,
@@ -543,34 +610,35 @@ class _DecklistCardState extends State<_DecklistCard> {
               weight: FontWeight.w700,
             ),
           ),
-          Expanded(
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: Text.rich(
-                TextSpan(
-                  text: AppStrings.of(context).webDropLead,
-                  children: [
-                    // EN-007 : l'extension du jeu (« .ydk »).
-                    TextSpan(text: ext, style: mono),
-                    // FT-121 : « ou un deck .zip ».
-                    if (takesDecks) ...[
-                      TextSpan(text: AppStrings.of(context).deckDropJoiner),
-                      TextSpan(text: deckDropExtension, style: mono),
+          if (field == null) ...[
+            Expanded(
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: Text.rich(
+                  TextSpan(
+                    text: AppStrings.of(context).webDropLead,
+                    children: [
+                      // EN-007 : l'extension du jeu (« .ydk »).
+                      TextSpan(text: ext, style: mono),
+                      // FT-121 : « ou un deck .zip ».
+                      if (takesDecks) ...[
+                        TextSpan(text: AppStrings.of(context).deckDropJoiner),
+                        TextSpan(text: deckDropExtension, style: mono),
+                      ],
                     ],
-                  ],
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
                 ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: ForgeText.ui(ForgeSize.caption, color: c.fg3),
               ),
             ),
-          ),
-          WebLink(
-            key: ForgeKeys.webChooseFile,
-            label: AppStrings.of(context).webChooseFileLabel,
-            icon: ForgeIcons.fileUp,
-            onPressed: onPickFile,
-          ),
+            chooseFile,
+          ] else ...[
+            Expanded(child: field),
+            // FT-140 (Q8) : la mention de dépôt ne tient plus à côté.
+            Tooltip(message: dropMention, child: chooseFile),
+          ],
         ],
       ),
     );
@@ -662,6 +730,7 @@ class _DecklistCardState extends State<_DecklistCard> {
                   height: 132,
                   focusNode: focusNode,
                   onChanged: onText,
+                  highlight: widget.cardAdded?.line,
                 ),
               ),
               if (deckImport case DeckImportReading(:final fileName))

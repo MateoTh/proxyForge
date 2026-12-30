@@ -821,6 +821,46 @@ mixin FlowStringsEn implements FlowStrings {
 
   @override
   String get undoLabel => 'Undo';
+
+  // FT-140 : recherche d'une carte à l'accueil.
+  @override
+  String get cardSearchHint => 'Search a card';
+  @override
+  String get cardSearchLabel => 'Search a card to add';
+  @override
+  String get cardSearchLoading => 'Searching…';
+  @override
+  String cardInDeckLabel(int copies) => 'in deck · $copies';
+  @override
+  String get cardSearchBrowse => 'browse';
+  @override
+  String get cardSearchAdd => 'add';
+  @override
+  String get cardSearchClose => 'close';
+  @override
+  String get enterKeyLabel => 'Enter';
+  @override
+  String get escapeKeyLabel => 'Esc';
+  @override
+  String get cardSearchEmptyTitle => 'No card matches';
+  @override
+  String cardSearchEmptyDetail(String game, String query) =>
+      'No $game card starts with “$query”. Check the spelling.';
+  @override
+  String get cardSearchFailedTitle => 'Search unavailable';
+  @override
+  String get cardSearchFailedDetail =>
+      'Check your connection. You can still type or paste the card in the '
+      'list.';
+  @override
+  String cardSearchAnnouncement(int cards, String current) =>
+      '$cards ${cards > 1 ? 'cards' : 'card'}. $current';
+  @override
+  String cardAddedMessage(
+    String card, {
+    required bool added,
+    required int copies,
+  }) => added ? '$card added' : '$card: $copies copies';
   @override
   String undoMessage(PreviewUndo undo) => switch (undo.kind) {
     PreviewUndoKind.merged => 'Groups merged: ${undo.qty} × ${undo.code}',

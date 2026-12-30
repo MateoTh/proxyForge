@@ -1,6 +1,7 @@
 import '../../domain/game/card_format.dart';
 import '../../domain/game/game.dart';
 import '../../domain/game/game_id.dart';
+import 'lorcana_card_search.dart';
 import 'lorcana_decklist_parser.dart';
 import 'lorcana_gateway.dart';
 import 'lorcana_source.dart';
@@ -21,6 +22,7 @@ Game lorcanaGame({required LorcanaGateway gateway}) {
     printings: source,
     localizer: source,
     languages: gateway.languages,
+    search: LorcanaCardSearch(source: source),
     cacheNamespace: 'lorcana',
   );
 }

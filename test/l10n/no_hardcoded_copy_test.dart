@@ -29,6 +29,8 @@ const Map<String, String> exceptions = {
   // français, comme `[perso: …]` ; il se lit dans les deux langues.
   'lib/features/forge/domain/sides_notation.dart':
       'the [côtés: …] decklist suffix (FT-139)',
+  'lib/features/forge/domain/name_prefix.dart':
+      'accented letters folded to compare card names (FT-140)',
   // AC-15 : la decklist copiée écrit toujours « // Jetons ».
   'lib/features/forge/domain/decklist_export.dart':
       'the // Jetons section header (AC-15)',

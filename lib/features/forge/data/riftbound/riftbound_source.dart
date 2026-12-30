@@ -1,6 +1,7 @@
 import '../../domain/models/card_details.dart';
 import '../../domain/models/card_face.dart';
 import '../../domain/models/card_language.dart';
+import '../../domain/models/card_suggestion.dart';
 import '../../domain/models/deck_entry.dart';
 import '../../domain/models/printing.dart';
 import '../../domain/models/resolved_card.dart';
@@ -117,6 +118,21 @@ class RiftboundSource implements CardResolver, PrintingsGateway {
     number: card.number,
     details: _details(catalog, card),
   );
+
+  /// FT-140 : une carte par nom écrit, à l'impression retenue pour ce nom ;
+  /// ni jeton, ni carte sans image.
+  Future<List<CardSuggestion>> names() async {
+    final catalog = await _open();
+    final names = {
+      for (final card in catalog.cards)
+        if (!card.isToken) catalog.displayName(card),
+    };
+    return [
+      for (final name in names)
+        if (_printed(catalog, catalog.named(name).firstOrNull) case final card?)
+          CardSuggestion(name: name, thumbnailUrl: images.thumbnail(card)),
+    ];
+  }
 
   // --- Autres impressions (AC-5) --------------------------------------------
 

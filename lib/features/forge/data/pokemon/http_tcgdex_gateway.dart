@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../../domain/models/source_error.dart';
+import '../card_search_http.dart';
 import '../magic/http_scryfall_gateway.dart' show HttpScryfallGateway;
 import '../scryfall_throttle.dart';
 import 'tcgdex_gateway.dart';
@@ -12,7 +13,7 @@ import 'tcgdex_gateway.dart';
 /// toutes les 120 ms, délai 30 s, 3 tentatives sur réseau / 5xx / délai,
 /// aucune sur 4xx ; 404 → `null` ou `[]`. Pas de clé. Sur le web, pas
 /// d'en-tête User-Agent (EN-005).
-class HttpTcgdexGateway implements TcgdexGateway {
+class HttpTcgdexGateway implements TcgdexGateway, TcgdexListGateway {
   HttpTcgdexGateway({
     required this.client,
     Clock clock = DateTime.now,
@@ -93,6 +94,36 @@ class HttpTcgdexGateway implements TcgdexGateway {
           if (c is Map) c.cast<String, Object?>(),
     ];
   }
+
+  @override
+  Future<List<Map<String, Object?>>> cardList(String lang) async =>
+      _maps(await _once(http.Request('GET', _uri([lang, 'cards']))));
+
+  @override
+  Future<List<Map<String, Object?>>> setList() async {
+    final json = await _once(
+      http.Request('POST', graphqlEndpoint)
+        ..headers['Content-Type'] = 'application/json'
+        ..body = jsonEncode({'query': '{sets{id name releaseDate serie{id}}}'}),
+    );
+    return switch (json) {
+      {'data': {'sets': final Object sets}} => _maps(sets),
+      _ => const [],
+    };
+  }
+
+  Future<Object?> _once(http.Request request) async {
+    await _throttle.wait();
+    final response = await sendOnce(client, request..headers.addAll(_headers));
+    if (response.statusCode >= 400) throw _rejected(response);
+    return searchJson(response);
+  }
+
+  static List<Map<String, Object?>> _maps(Object? list) => [
+    if (list is List)
+      for (final m in list)
+        if (m is Map) m.cast<String, Object?>(),
+  ];
 
   static Map<String, Object?>? _map(Object? json) =>
       json is Map ? json.cast<String, Object?>() : null;

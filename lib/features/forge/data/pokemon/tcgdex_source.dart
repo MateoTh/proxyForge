@@ -162,23 +162,10 @@ class TcgdexSource implements CardResolver, PrintingsGateway, CardLocalizer {
       if (tcgdexImage(c) == null) continue;
       final set = await _setOf(c);
       if (set == null || set.pocket) continue;
-      if (best == null || _newer((c, set), best)) best = (c, set);
+      if (best == null || tcgdexNewer((c, set), best)) best = (c, set);
     }
     return best;
   }
-
-  static bool _newer(
-    (Map<String, Object?>, TcgdexSet) a,
-    (Map<String, Object?>, TcgdexSet) b,
-  ) {
-    final da = a.$2.releaseDate ?? DateTime(1996);
-    final db = b.$2.releaseDate ?? DateTime(1996);
-    if (da != db) return da.isAfter(db);
-    return _numberOrder(a.$1) < _numberOrder(b.$1);
-  }
-
-  static int _numberOrder(Map<String, Object?> card) =>
-      int.tryParse(tcgdexNumber(card) ?? '') ?? 1 << 30;
 
   Future<TcgdexSet?> _setOf(Map<String, Object?> card) async {
     final set = card['set'];
@@ -204,7 +191,7 @@ class TcgdexSource implements CardResolver, PrintingsGateway, CardLocalizer {
       final set = await _setOf(c);
       if (set == null || set.pocket) continue;
       final p = toPrinting(c, set);
-      if (p != null) found.add((p, _numberOrder(c)));
+      if (p != null) found.add((p, tcgdexNumberOrder(c)));
     }
     found.sort((a, b) {
       final byDate = a.$1.releasedAt.compareTo(b.$1.releasedAt);

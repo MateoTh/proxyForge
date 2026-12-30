@@ -187,23 +187,18 @@ String rewriteCardLines(
     for (var i = 0; i < groups.length; i++) {
       final g = groups[i];
       final target = parser.printingSuffix(g.set, g.number);
-      final rewritten =
-          _rewriteLine(
-            line,
-            entry.key,
-            target,
-            parser,
-            design: g.design,
-            lang: g.lang,
-            sides: keepSides ? _keepDesign : g.sides,
-            mpc: mpcTags(g.mpc, g.mpcBack),
-          ).replaceFirstMapped(
-            // Sans quantité écrite (1 par défaut), elle est ajoutée.
-            RegExp(r'^(\s*)(\d+|(?=\S))'),
-            (q) => q[2]!.isEmpty ? '${q[1]}${g.qty} ' : '${q[1]}${g.qty}',
-          );
+      final rewritten = _rewriteLine(
+        line,
+        entry.key,
+        target,
+        parser,
+        design: g.design,
+        lang: g.lang,
+        sides: keepSides ? _keepDesign : g.sides,
+        mpc: mpcTags(g.mpc, g.mpcBack),
+      );
       out
-        ..write(rewritten)
+        ..write(withQuantity(rewritten, g.qty))
         ..write(
           i < groups.length - 1
               ? (ending.isEmpty ? anyEnding : ending)
@@ -214,14 +209,23 @@ String rewriteCardLines(
   return out.toString();
 }
 
+final RegExp _writtenQuantity = RegExp(r'^(\s*)(\d+|(?=\S))');
+
+/// [line] avec la quantité [qty] ; sans quantité écrite (1 par défaut), elle
+/// est ajoutée. `x`, nom, suffixes et espaces restent.
+String withQuantity(String line, int qty) => line.replaceFirstMapped(
+  _writtenQuantity,
+  (q) => q[2]!.isEmpty ? '${q[1]}$qty ' : '${q[1]}$qty',
+);
+
 /// Une ligne et sa fin, telles qu'écrites.
-typedef _Row = ({String line, String ending});
+typedef DeckRow = ({String line, String ending});
 
 /// Les lignes de [text] et, pour chacune, l'entrée qu'elle porte dans la
 /// section principale (`null` : en-tête, commentaire, ligne paire FT-023,
 /// section `// Jetons`, ou ligne non reconnue).
-List<(_Row, DeckEntry?)> _mainRows(String text, DeckParser parser) {
-  final rows = <(_Row, DeckEntry?)>[];
+List<(DeckRow, DeckEntry?)> mainDeckRows(String text, DeckParser parser) {
+  final rows = <(DeckRow, DeckEntry?)>[];
   var inTokens = false;
   for (final m in decklistLineWithEnding.allMatches(text)) {
     final line = m.group(1)!;
@@ -242,7 +246,7 @@ List<(_Row, DeckEntry?)> _mainRows(String text, DeckParser parser) {
 
 /// Recolle [rows] ; une dernière ligne retirée ne laisse pas de fin de
 /// ligne orpheline (`A\nB` sans `B` donne `A`).
-String _join(List<_Row> rows, {required bool droppedLast}) {
+String _join(List<DeckRow> rows, {required bool droppedLast}) {
   final out = StringBuffer();
   for (var i = 0; i < rows.length; i++) {
     final r = rows[i];
@@ -306,8 +310,8 @@ String stepCardLine(
   bool Function(DeckEntry entry)? where,
   DeckParser parser = const DecklistParser(),
 }) {
-  final rows = _mainRows(text, parser);
-  bool ours((_Row, DeckEntry?) r) =>
+  final rows = mainDeckRows(text, parser);
+  bool ours((DeckRow, DeckEntry?) r) =>
       r.$2 != null &&
       lineKeys.contains(r.$2!.key) &&
       (where == null || where(r.$2!));
@@ -323,14 +327,7 @@ String stepCardLine(
     kept.removeAt(index);
     return _join(kept, droppedLast: index == rows.length - 1 && ending.isEmpty);
   }
-  kept[index] = (
-    line: line.replaceFirstMapped(
-      // Sans quantité écrite (1 par défaut), elle est ajoutée.
-      RegExp(r'^(\s*)(\d+|(?=\S))'),
-      (q) => q[2]!.isEmpty ? '${q[1]}$next ' : '${q[1]}$next',
-    ),
-    ending: ending,
-  );
+  kept[index] = (line: withQuantity(line, next), ending: ending);
   return _join(kept, droppedLast: false);
 }
 
@@ -342,8 +339,8 @@ String removeCardLines(
   required Set<CardKey> lineKeys,
   DeckParser parser = const DecklistParser(),
 }) {
-  final rows = _mainRows(text, parser);
-  bool ours((_Row, DeckEntry?) r) =>
+  final rows = mainDeckRows(text, parser);
+  bool ours((DeckRow, DeckEntry?) r) =>
       r.$2 != null && lineKeys.contains(r.$2!.key);
   if (!rows.any(ours)) return text;
   final kept = [
@@ -379,7 +376,7 @@ String rewriteCardSides(
   required TwoSidedPrint? sides,
   DeckParser parser = const DecklistParser(),
 }) => _join([
-  for (final (row, entry) in _mainRows(text, parser))
+  for (final (row, entry) in mainDeckRows(text, parser))
     entry != null && lineKeys.contains(entry.key)
         ? (line: withSidesTag(row.line, sides), ending: row.ending)
         : row,

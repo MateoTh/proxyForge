@@ -6,6 +6,7 @@ import '../../domain/models/card_language.dart';
 import '../../domain/models/source_error.dart';
 import '../scryfall_throttle.dart';
 import 'dreamborn_card_mapper.dart';
+import '../session_memo.dart';
 import 'lorcana_gateway.dart';
 import 'lorcana_http.dart';
 
@@ -47,7 +48,7 @@ class DreambornGateway implements LorcanaGateway {
 
   @override
   Future<List<LorcanaCard>> cards(CardLanguage lang) =>
-      lorcanaMemo(_session, lang, () => _load(lang));
+      sessionMemo(_session, lang, () => _load(lang));
 
   Future<List<LorcanaCard>> _load(CardLanguage lang) async {
     final json = await _json(cardsUri(lang));

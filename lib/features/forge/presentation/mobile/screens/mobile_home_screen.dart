@@ -1,6 +1,7 @@
 import '../../../../../l10n/app_strings.dart';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 
 import '../../cubit/forge_state.dart';
@@ -18,6 +19,8 @@ import '../../web/web_home_view.dart' show WebDecklistStatus, WebLink;
 import '../../web/web_mention.dart';
 import '../../web/web_sheet.dart';
 import '../../web/web_strokes.dart';
+import '../../motion/toast_presence.dart';
+import '../../widgets/card_search_field.dart';
 import '../../widgets/card_tile.dart';
 import '../../widgets/game_scope.dart';
 import '../../widgets/game_title.dart';
@@ -41,7 +44,11 @@ class MobileHomeScreen extends StatefulWidget {
     this.thumbnailImage,
     this.onPickFile,
     this.firstPrintings,
+    this.search,
   }) : assert(!isWeb || thumbnailImage != null);
+
+  /// FT-140 : la recherche d'une carte ; `null` : le jeu n'en a pas.
+  final CardSearchActions? search;
 
   /// FT-105 : « Choisir un fichier… » (web).
   final VoidCallback? onPickFile;
@@ -81,11 +88,45 @@ class MobileHomeScreen extends StatefulWidget {
   State<MobileHomeScreen> createState() => _MobileHomeScreenState();
 }
 
-class _MobileHomeScreenState extends State<MobileHomeScreen> {
+class _MobileHomeScreenState extends State<MobileHomeScreen>
+    with WidgetsBindingObserver {
   final _focus = FocusNode();
+
+  // FT-140 : le bloc monte sous la barre quand on cherche.
+  final _searchFocus = FocusNode();
+  final _scroll = ScrollController();
+  final _block = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _searchFocus.addListener(_raiseBlock);
+  }
+
+  /// Le clavier monte : la page se raccourcit, le bloc reste en haut.
+  @override
+  void didChangeMetrics() => _raiseBlock();
+
+  /// Le bloc à 8 sous la barre (T7), pour laisser à la liste la place
+  /// au-dessus du clavier.
+  void _raiseBlock() {
+    if (!_searchFocus.hasFocus) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final block = _block.currentContext?.findRenderObject();
+      if (!mounted || block == null || !_scroll.hasClients) return;
+      final top = RenderAbstractViewport.of(block).getOffsetToReveal(block, 0);
+      _scroll.jumpTo(
+        (top.offset - 8).clamp(0.0, _scroll.position.maxScrollExtent),
+      );
+    });
+  }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _searchFocus.dispose();
+    _scroll.dispose();
     _focus.dispose();
     super.dispose();
   }
@@ -142,7 +183,8 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
         ? null
         : AppStrings.of(context).mobileUnrecognizedLabel(parsed.unrecognized);
 
-    final card = Container(
+    Widget cardWith(Widget? field) => Container(
+      key: _block,
       decoration: BoxDecoration(
         color: c.sf,
         border: Border.all(color: c.fg1),
@@ -150,6 +192,14 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (field != null)
+            Container(
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                border: Border(bottom: BorderSide(color: c.bd)),
+              ),
+              child: field,
+            ),
           WebDecklistField(
             key: MobileKeys.decklistField,
             text: text,
@@ -158,6 +208,7 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
             compact: true,
             focusNode: _focus,
             onChanged: widget.onText,
+            highlight: state.cardAdded?.line,
           ),
           if (filled && GameScope.maybeOf(context)?.detect(text) is! DeckFits?)
             DeckGameNotice(text: text, onClear: () => widget.onText(''))
@@ -215,6 +266,21 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
       ),
     );
 
+    final search = widget.search;
+    final card = search == null
+        ? cardWith(null)
+        : CardSearchBlock(
+            search: state.cardSearch,
+            actions: search,
+            deck: text,
+            thumbnailImage: thumbs,
+            // Le filet du bloc, la ligne du champ (6 + 40 + 6) et son filet.
+            listTop: 54,
+            phone: true,
+            focusNode: _searchFocus,
+            builder: (context, field) => cardWith(field),
+          );
+
     return Column(
       children: [
         MobileTopBar(
@@ -244,6 +310,7 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
               Positioned.fill(
                 child: PhaseSlide(
                   child: SingleChildScrollView(
+                    controller: _scroll,
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -347,6 +414,15 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
                       ],
                     ),
                   ),
+                ),
+              ),
+              // FT-140 : au-dessus du clavier, la page l'a déjà retiré.
+              Positioned(
+                left: 16,
+                right: 16,
+                bottom: 16 + MediaQuery.paddingOf(context).bottom,
+                child: ToastPresence(
+                  toast: search?.banner(context, state.cardAdded),
                 ),
               ),
             ],

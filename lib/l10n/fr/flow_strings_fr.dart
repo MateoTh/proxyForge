@@ -524,6 +524,47 @@ mixin FlowStringsFr implements FlowStrings {
   String get tokenUncheckAllLabel => f0.tokenUncheckAllLabel;
   @override
   String get undoLabel => f0.undoLabel;
+
+  // FT-140 : recherche d'une carte à l'accueil.
+  @override
+  String get cardSearchHint => 'Chercher une carte';
+  @override
+  String get cardSearchLabel => 'Chercher une carte à ajouter';
+  @override
+  String get cardSearchLoading => 'Recherche…';
+  @override
+  String cardInDeckLabel(int copies) => 'dans le deck · $copies';
+  @override
+  String get cardSearchBrowse => 'parcourir';
+  @override
+  String get cardSearchAdd => 'ajouter';
+  @override
+  String get cardSearchClose => 'fermer';
+  @override
+  String get enterKeyLabel => 'Entrée';
+  @override
+  String get escapeKeyLabel => 'Échap';
+  @override
+  String get cardSearchEmptyTitle => 'Aucune carte ne correspond';
+  @override
+  String cardSearchEmptyDetail(String game, String query) =>
+      'Aucune carte $game ne commence par « $query ». Vérifiez '
+      "l'orthographe ; le nom peut être en anglais.";
+  @override
+  String get cardSearchFailedTitle => 'Recherche indisponible';
+  @override
+  String get cardSearchFailedDetail =>
+      'Vérifiez la connexion. Vous pouvez toujours taper ou coller la carte '
+      'dans la liste.';
+  @override
+  String cardSearchAnnouncement(int cards, String current) =>
+      '$cards ${cards > 1 ? 'cartes' : 'carte'}. $current';
+  @override
+  String cardAddedMessage(
+    String card, {
+    required bool added,
+    required int copies,
+  }) => added ? '$card ajoutée' : '$card : $copies exemplaires';
   @override
   String undoMessage(PreviewUndo undo) => f0.undoMessage(undo);
   @override

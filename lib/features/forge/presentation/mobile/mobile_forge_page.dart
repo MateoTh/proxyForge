@@ -9,6 +9,8 @@ import '../cubit/forge_cubit.dart';
 import '../cubit/forge_state.dart';
 import '../motion/phase_motion.dart';
 import '../theme/forge_colors.dart';
+import '../widgets/card_search_field.dart';
+import '../widgets/game_scope.dart';
 import '../widgets/card_tile.dart' show ThumbnailImage, cardThumbnail;
 import 'screens/mobile_done_screen.dart';
 import 'screens/mobile_home_screen.dart';
@@ -100,10 +102,17 @@ class MobileForgePage extends StatelessWidget {
     }
     // FT-128 (MA13) : le corps de l'écran glisse d'une phase à l'autre ;
     // barre et pied de chaque écran restent en place (P15).
-    return PhaseMotion(phase: state.phase, child: _phaseScreen(state, cubit));
+    return PhaseMotion(
+      phase: state.phase,
+      child: _phaseScreen(context, state, cubit),
+    );
   }
 
-  Widget _phaseScreen(ForgeState state, ForgeCubit cubit) {
+  Widget _phaseScreen(
+    BuildContext context,
+    ForgeState state,
+    ForgeCubit cubit,
+  ) {
     switch (state.phase) {
       case ForgePhase.idle:
       case ForgePhase.failed:
@@ -120,6 +129,9 @@ class MobileForgePage extends StatelessWidget {
           thumbnailImage: thumbnailImage,
           onPickFile: cubit.pickFile,
           firstPrintings: cubit.firstPrintings,
+          search: GameScope.cardSearchOf(context)
+              ? CardSearchActions.of(cubit)
+              : null,
         );
       case ForgePhase.running:
         return MobileRunningScreen(

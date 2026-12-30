@@ -5,6 +5,7 @@ import 'package:path/path.dart' as p;
 
 import '../features/forge/data/yugioh/http_ygoprodeck_gateway.dart';
 import '../features/forge/data/yugioh/kept_image_store.dart';
+import '../features/forge/data/yugioh/ygoprodeck_card_search.dart';
 import '../features/forge/data/yugioh/yugioh_game.dart';
 import '../features/forge/domain/game/game.dart';
 import '../features/forge/presentation/widgets/card_tile.dart'
@@ -37,7 +38,10 @@ YugiohWiring wireYugioh({
   );
   thumbnailHosts[KeptImageStore.host] = keptThumbnail(store.bytes);
   return YugiohWiring(
-    game: () => yugiohGame(gateway: HttpYgoprodeckGateway(client: client)),
+    game: () => yugiohGame(
+      gateway: HttpYgoprodeckGateway(client: client),
+      search: YgoprodeckCardSearch(client: client),
+    ),
     store: store,
   );
 }

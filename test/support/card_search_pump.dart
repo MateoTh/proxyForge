@@ -90,3 +90,13 @@ Future<void> typeSearch(WidgetTester tester, String text) async {
   await tester.pump();
   await tester.pump();
 }
+
+/// L'état du Cubit arrive, la ligne ajoutée se mesure à l'image d'après,
+/// puis le défilement et le message finissent leur mouvement.
+Future<void> settle(WidgetTester tester) async {
+  await tester.pump();
+  await tester.pump();
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 300));
+  await tester.pump();
+}

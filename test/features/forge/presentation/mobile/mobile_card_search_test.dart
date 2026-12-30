@@ -100,8 +100,7 @@ void main() {
       text: '1 Sol Ring',
     );
     cubit.addCard(lightCards[1]);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
+    await settle(tester);
     expect(find.byKey(ForgeKeys.decklistHighlight), findsOneWidget);
     await tester.tap(find.text('Annuler'));
     await tester.pump();

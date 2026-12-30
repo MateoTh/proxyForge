@@ -7,6 +7,7 @@ import '../../domain/models/engine_status.dart';
 import 'deck_transfer_state.dart';
 import 'state/decklist_input.dart';
 import 'state/run_progress.dart';
+import 'state/card_search_state.dart';
 import 'state/copy_art.dart';
 import 'state/preview_state.dart';
 import 'state/render_status.dart';
@@ -18,6 +19,7 @@ export 'state/run_progress.dart';
 export 'state/preview_card.dart';
 export 'state/crop_session.dart';
 export 'state/preview_token.dart';
+export 'state/card_search_state.dart';
 export 'state/copy_art.dart';
 export 'state/mpc_section.dart';
 export 'state/zoom_session.dart';
@@ -58,7 +60,16 @@ class ForgeState extends Equatable {
     this.layoutEditor,
     this.layoutUndo,
     this.cutFileNotice,
+    this.cardSearch = const CardSearchState(),
+    this.cardAdded,
   });
+
+  /// FT-140 : le champ de recherche de l'accueil et sa liste.
+  final CardSearchState cardSearch;
+
+  /// FT-140 : la carte ajoutée à l'instant ; `null` : ni mise en évidence ni
+  /// message.
+  final CardAdded? cardAdded;
 
   /// FT-137 L3 : toast après l'export du fichier de coupe ; `null` : aucun.
   final CutFileNotice? cutFileNotice;
@@ -161,8 +172,12 @@ class ForgeState extends Equatable {
     Object? layoutEditor = _unset,
     Object? layoutUndo = _unset,
     Object? cutFileNotice = _unset,
+    CardSearchState? cardSearch,
+    Object? cardAdded = _unset,
   }) {
     return ForgeState(
+      cardSearch: cardSearch ?? this.cardSearch,
+      cardAdded: cardAdded == _unset ? this.cardAdded : cardAdded as CardAdded?,
       cutFileNotice: cutFileNotice == _unset
           ? this.cutFileNotice
           : cutFileNotice as CutFileNotice?,
@@ -234,5 +249,7 @@ class ForgeState extends Equatable {
     layoutEditor,
     layoutUndo,
     cutFileNotice,
+    cardSearch,
+    cardAdded,
   ];
 }

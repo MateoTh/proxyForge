@@ -17,3 +17,14 @@ abstract interface class TcgdexGateway {
   /// extension ; `[]` si aucune.
   Future<List<Map<String, Object?>>> cardsNamed(String name);
 }
+
+/// Port de données : les listes complètes de TCGdex (FT-140), pour chercher
+/// une carte par le début de son nom. Une seule tentative : la recherche
+/// propose « Réessayer ».
+abstract interface class TcgdexListGateway {
+  /// Toutes les cartes de [lang] (`id`, `localId`, `name`, `image`).
+  Future<List<Map<String, Object?>>> cardList(String lang);
+
+  /// Toutes les extensions, avec leur date de sortie et leur série.
+  Future<List<Map<String, Object?>>> setList();
+}

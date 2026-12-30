@@ -247,8 +247,7 @@ void main() {
         text: long,
       );
       cubit.addCard(lightCards[1]);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
+      await settle(tester);
       final box = tester.getRect(find.byKey(ForgeKeys.decklistField));
       final lit = tester.getRect(find.byKey(ForgeKeys.decklistHighlight));
       expect(lit.top, greaterThanOrEqualTo(box.top));
@@ -280,10 +279,10 @@ void main() {
     testWidgets('both leave after six seconds', (tester) async {
       final cubit = await pumpCardSearch(tester, search: FakeCardSearch());
       cubit.addCard(lightCards[0]);
-      await tester.pump();
+      await settle(tester);
+      expect(find.byType(UndoBanner), findsOneWidget);
       await tester.pump(const Duration(seconds: 6));
-      await tester.pump(const Duration(milliseconds: 300));
-      await tester.pump();
+      await settle(tester);
       expect(find.byType(UndoBanner), findsNothing);
       expect(find.byKey(ForgeKeys.decklistHighlight), findsNothing);
       expect(cubit.state.input.text, '1 Lightning Bolt');
@@ -292,13 +291,13 @@ void main() {
     testWidgets('typing in the decklist removes both', (tester) async {
       final cubit = await pumpCardSearch(tester, search: FakeCardSearch());
       cubit.addCard(lightCards[0]);
-      await tester.pump(const Duration(milliseconds: 300));
+      await settle(tester);
+      expect(find.byKey(ForgeKeys.decklistHighlight), findsOneWidget);
       await tester.enterText(
         find.byKey(ForgeKeys.decklistField),
         '1 Lightning Bolt\n1 Opt',
       );
-      await tester.pump(const Duration(milliseconds: 300));
-      await tester.pump();
+      await settle(tester);
       expect(find.byKey(ForgeKeys.decklistHighlight), findsNothing);
       expect(find.byType(UndoBanner), findsNothing);
       expect(cubit.state.input.text, '1 Lightning Bolt\n1 Opt');
