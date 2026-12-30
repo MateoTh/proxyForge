@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:proxyforge/features/forge/presentation/forge_keys.dart';
 import 'package:proxyforge/features/forge/presentation/mobile/mobile_keys.dart';
@@ -105,5 +106,25 @@ void main() {
     await tester.tap(find.text('Annuler'));
     await tester.pump();
     expect(cubit.state.input.text, '1 Sol Ring');
+  });
+
+  testWidgets('AC-14 « done » closes the keyboard when nothing can be added', (
+    tester,
+  ) async {
+    final cubit = await pumpCardSearch(
+      tester,
+      search: FakeCardSearch(),
+      size: const Size(375, 844),
+      phone: true,
+    );
+    await typeSearch(tester, 'light');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await settle(tester);
+    expect(cubit.state.input.text, '1 Lightning Bolt');
+    expect(tester.testTextInput.isVisible, isTrue);
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await settle(tester);
+    expect(cubit.state.input.text, '1 Lightning Bolt');
+    expect(tester.testTextInput.isVisible, isFalse);
   });
 }

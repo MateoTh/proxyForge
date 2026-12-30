@@ -161,7 +161,12 @@ class _CardSearchBlockState extends State<CardSearchBlock>
 
   void _submit() {
     final cards = widget.search.cards;
-    if (widget.search.open && _current < cards.length) _add(cards[_current]);
+    if (widget.search.open && _current < cards.length) {
+      _add(cards[_current]);
+    } else if (widget.phone) {
+      // Rien à ajouter : la touche « Terminé » ferme le clavier.
+      _focus.unfocus();
+    }
   }
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
