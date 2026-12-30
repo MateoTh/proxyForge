@@ -934,6 +934,8 @@ class ZoomImage extends StatefulWidget {
     required this.thumbnailImage,
     required this.lowRes,
     required this.onDecoded,
+    this.pending = false,
+    this.onFailed,
   });
 
   final Uri? image;
@@ -943,6 +945,12 @@ class ZoomImage extends StatefulWidget {
   /// Langue de l'image basse définition, sinon `null`.
   final CardLanguage? lowRes;
   final void Function(Uri url, Size size) onDecoded;
+
+  /// Sans [image] : elle va venir, la vignette reste floutée (FT-140).
+  final bool pending;
+
+  /// L'image grande n'est pas venue.
+  final VoidCallback? onFailed;
 
   @override
   State<ZoomImage> createState() => _ZoomImageState();
@@ -965,14 +973,16 @@ class _ZoomImageState extends State<ZoomImage> {
   @override
   void didUpdateWidget(ZoomImage old) {
     super.didUpdateWidget(old);
-    if (old.image != widget.image) _resolve();
+    if (old.image != widget.image || old.pending != widget.pending) {
+      _resolve();
+    }
   }
 
   void _resolve() {
     final url = widget.image;
     _stop();
     if (url == null) {
-      _load = _Load.failed;
+      _load = widget.pending ? _Load.loading : _Load.failed;
       return;
     }
     _load = _Load.loading;
@@ -1011,6 +1021,9 @@ class _ZoomImageState extends State<ZoomImage> {
       onError: (_, _) {
         if (!mounted) return;
         setState(() => _load = _Load.failed);
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && widget.image == url) widget.onFailed?.call();
+        });
       },
     );
     // Abonnement synchrone : une image ou une erreur déjà connue arrive

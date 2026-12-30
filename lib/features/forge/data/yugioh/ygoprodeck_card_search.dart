@@ -99,5 +99,6 @@ class YgoprodeckCardSearch implements CardSearch {
     printedName: card.localName,
     aliases: {card.passcode, for (final a in card.artworks) a.passcode},
     thumbnailUrl: card.artworks.first.thumbnail,
+    imageUrl: card.artworks.first.image,
   );
 }

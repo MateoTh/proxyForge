@@ -42,6 +42,7 @@ class LorcanaCardSearch implements CardSearch {
           name: card.fullName,
           printedName: local?.fullName,
           thumbnailUrl: (local ?? card).thumbnailUrl,
+          imageUrl: (local ?? card).imageUrl,
         ),
     ],
   );

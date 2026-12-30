@@ -95,6 +95,7 @@ void main() {
     )).single;
     expect((song.name, song.printedName), ('Let It Go', 'Libérée, délivrée'));
     expect(song.thumbnailUrl, Uri.parse('https://l/fr/4-t.jpg'));
+    expect(song.imageUrl, Uri.parse('https://l/fr/4.jpg'), reason: 'AC-18');
     expect(
       (await search.search('let', language: CardLanguage.fr)).single.name,
       'Let It Go',

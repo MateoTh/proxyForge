@@ -21,6 +21,20 @@ void main() {
   Finder row(int i) => find.byKey(ForgeKeys.cardSearchRow(i));
 
   for (final web in const [false, true]) {
+    testWidgets('AC-17 web=$web: no large card', (tester) async {
+      await pumpCardSearch(
+        tester,
+        search: FakeCardSearch(picturedCards),
+        size: const Size(375, 844),
+        phone: true,
+        isWeb: web,
+      );
+      await typeSearch(tester, 'light');
+      await tester.pump(const Duration(seconds: 1));
+      expect(row(0), findsOneWidget);
+      expect(find.byKey(ForgeKeys.cardSearchPreview), findsNothing);
+    });
+
     testWidgets('RC13 web=$web: first line of the block, 40 high', (
       tester,
     ) async {

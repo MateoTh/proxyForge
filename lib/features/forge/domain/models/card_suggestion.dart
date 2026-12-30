@@ -9,6 +9,7 @@ class CardSuggestion extends Equatable {
     this.printedName,
     this.aliases = const {},
     this.thumbnailUrl,
+    this.imageUrl,
   });
 
   /// Le nom écrit dans la decklist : l'anglais, celui que l'app sait lire.
@@ -24,6 +25,10 @@ class CardSuggestion extends Equatable {
   /// `null` : la carte neutre.
   final Uri? thumbnailUrl;
 
+  /// L'image à lire en grand (RC14) ; `null` : la source n'en donne pas
+  /// l'adresse avec la réponse.
+  final Uri? imageUrl;
+
   /// Le nom à montrer pour [query] : celui de la langue cherchée s'il
   /// commence ainsi, sinon le nom écrit.
   String labelFor(String query) {
@@ -34,5 +39,11 @@ class CardSuggestion extends Equatable {
   }
 
   @override
-  List<Object?> get props => [name, printedName, aliases, thumbnailUrl];
+  List<Object?> get props => [
+    name,
+    printedName,
+    aliases,
+    thumbnailUrl,
+    imageUrl,
+  ];
 }

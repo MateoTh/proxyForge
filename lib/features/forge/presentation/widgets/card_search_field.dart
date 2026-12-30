@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -10,6 +12,7 @@ import '../theme/forge_colors.dart';
 import '../theme/forge_icons.dart';
 import '../theme/forge_text.dart';
 import 'card_search_list.dart';
+import 'card_search_preview.dart';
 import 'card_tile.dart' show ThumbnailImage;
 import 'undo_banner.dart';
 
@@ -21,6 +24,7 @@ class CardSearchActions {
     required this.onQuery,
     required this.onRetry,
     required this.onAdd,
+    required this.onImage,
     required this.onUndo,
     required this.onDismiss,
   });
@@ -32,6 +36,7 @@ class CardSearchActions {
         onQuery: cubit.searchCards,
         onRetry: cubit.retryCardSearch,
         onAdd: cubit.addCard,
+        onImage: cubit.cardSearchImage,
         onUndo: cubit.undoCardAdded,
         onDismiss: cubit.dismissCardAdded,
       );
@@ -41,6 +46,9 @@ class CardSearchActions {
   final ValueChanged<String> onQuery;
   final VoidCallback onRetry;
   final ValueChanged<CardSuggestion> onAdd;
+
+  /// L'image grande d'une carte qui n'en porte pas l'adresse.
+  final Future<Uri?> Function(CardSuggestion card) onImage;
   final VoidCallback onUndo;
   final VoidCallback onDismiss;
 
@@ -292,7 +300,10 @@ class _CardSearchBlockState extends State<CardSearchBlock>
     final view = View.of(context);
     final keyboard = view.viewInsets.bottom / view.devicePixelRatio;
     final room = info.overlaySize.height - keyboard - top - 8;
-    return Positioned(
+    final maxHeight = room < CardSearchList.minHeight
+        ? CardSearchList.minHeight
+        : room;
+    final list = Positioned(
       left: origin.dx,
       top: top,
       width: info.childSize.width,
@@ -303,9 +314,7 @@ class _CardSearchBlockState extends State<CardSearchBlock>
             search: widget.search,
             deck: widget.deck,
             thumbnailImage: widget.thumbnailImage,
-            maxHeight: room < CardSearchList.minHeight
-                ? CardSearchList.minHeight
-                : room,
+            maxHeight: maxHeight,
             current: _current,
             onCurrent: (i) => setState(() => _current = i),
             onAdd: _add,
@@ -313,6 +322,29 @@ class _CardSearchBlockState extends State<CardSearchBlock>
             phone: widget.phone,
           ),
         ),
+      ),
+    );
+    final cards = widget.search.cards;
+    if (widget.phone || _current >= cards.length) return list;
+    final place = CardSearchPreview.placeBeside(
+      left: origin.dx + info.childSize.width,
+      bottom: top + math.min(maxHeight, CardSearchList.fullHeight),
+      page: info.overlaySize,
+    );
+    if (place == null) return list;
+    return Positioned.fill(
+      child: Stack(
+        children: [
+          list,
+          Positioned.fromRect(
+            rect: place,
+            child: CardSearchPreview(
+              card: cards[_current],
+              thumbnailImage: widget.thumbnailImage,
+              imageOf: widget.actions.onImage,
+            ),
+          ),
+        ],
       ),
     );
   }

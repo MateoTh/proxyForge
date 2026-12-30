@@ -101,6 +101,7 @@ class TcgdexCardSearch implements CardSearch {
       },
       aliases: group.aliases,
       thumbnailUrl: Uri.parse('$image/low.png'),
+      imageUrl: Uri.parse('$image/high.webp'),
     );
   }
 

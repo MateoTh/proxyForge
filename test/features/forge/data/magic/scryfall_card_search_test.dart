@@ -73,6 +73,8 @@ void main() {
     expect(delver.name, 'Delver of Secrets // Insectile Aberration');
     expect(delver.thumbnailUrl!.host, 'cards.scryfall.io');
     expect(delver.thumbnailUrl!.path, contains('/small/front/'));
+    // AC-18 : l'image à lire en grand.
+    expect(delver.imageUrl!.path, contains('/large/front/'));
   });
 
   test('AC-6 a French name gives the English card', () async {

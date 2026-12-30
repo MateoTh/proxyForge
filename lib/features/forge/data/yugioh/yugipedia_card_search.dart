@@ -8,15 +8,16 @@ import '../../domain/ports/card_search.dart';
 import '../card_search_http.dart';
 import '../scryfall_throttle.dart';
 import 'http_yugipedia_gateway.dart';
+import 'yugipedia_wikitext.dart';
 
 /// La recherche Yu-Gi-Oh! sur le web (FT-140 AC-3) : les pages de Yugipedia
 /// dont le titre commence ainsi, cartes du TCG seulement. Les redirections
 /// du wiki donnent les noms français et les anciens noms. Sans vignette :
-/// leurs images pèsent 560 Ko (Q6).
+/// leurs images pèsent 560 Ko (Q6) ; [imageOf] demande celle d'une carte.
 ///
 /// [throttle] est celui de la passerelle et des images : une requête par
 /// seconde en tout.
-class YugipediaCardSearch implements CardSearch {
+class YugipediaCardSearch implements CardSearch, LateCardImages {
   YugipediaCardSearch({
     required http.Client client,
     required ScryfallThrottle throttle,
@@ -36,6 +37,9 @@ class YugipediaCardSearch implements CardSearch {
   final CardSearchHttp _http;
   final SearchMemory _memory = SearchMemory();
 
+  /// Les images déjà demandées, par nom ; un échec n'est pas gardé.
+  final Map<String, Uri?> _images = {};
+
   @override
   Future<void> prepare({required CardLanguage language}) async {}
 
@@ -49,12 +53,36 @@ class YugipediaCardSearch implements CardSearch {
     alphabetical: true,
   );
 
+  @override
+  Future<Uri?> imageOf(CardSuggestion card) async {
+    if (_images.containsKey(card.name)) return _images[card.name];
+    final Map<Object?, Object?> result;
+    try {
+      result = (await _query({
+        'redirects': '1',
+        'prop': 'pageimages',
+        'piprop': 'original|name',
+        'titles': card.name,
+      })).result;
+    } on SourceError {
+      return null;
+    }
+    return _images[card.name] = switch (result['pages']) {
+      [
+        {
+          'pageimage': final String file,
+          'original': {'source': final String source},
+        },
+        ...,
+      ]
+          when isYugipediaScan(file) =>
+        Uri.parse(source),
+      _ => null,
+    };
+  }
+
   Future<SearchAnswer> _ask(String query) async {
-    final parameters = {
-      'action': 'query',
-      'format': 'json',
-      'formatversion': '2',
-      'origin': '*',
+    final (:result, :complete) = await _query({
       'generator': 'prefixsearch',
       'gpssearch': apostropheFreeStem(query),
       // Le maximum : les pages d'anime et de jeux vidéo comptent aussi, et
@@ -64,21 +92,9 @@ class YugipediaCardSearch implements CardSearch {
       'prop': 'categories',
       'clcategories': _tcgCards,
       'cllimit': 'max',
-    };
-    final response = await _http.get(
-      Uri.https(
-        HttpYugipediaGateway.host,
-        HttpYugipediaGateway.path,
-        parameters,
-      ),
-    );
-    final json = searchJson(response);
-    if (response.statusCode >= 400 || json is! Map || json['error'] != null) {
-      throw SourceRejected(status: response.statusCode, details: null);
-    }
-    final result = json['query'];
-    final pages = result is Map ? result['pages'] : null;
-    final redirects = result is Map ? result['redirects'] : null;
+    });
+    final pages = result['pages'];
+    final redirects = result['redirects'];
     final otherNames = <String, List<String>>{};
     for (final r in redirects is List ? redirects : const <Object?>[]) {
       if (r case {'from': final String from, 'to': final String to}
@@ -99,6 +115,30 @@ class YugipediaCardSearch implements CardSearch {
               CardSuggestion(name: title, printedName: other),
           ],
       ],
+      complete: complete,
+    );
+  }
+
+  /// `action=query`, une seule tentative ; [complete] : rien de plus à lire.
+  Future<({Map<Object?, Object?> result, bool complete})> _query(
+    Map<String, String> parameters,
+  ) async {
+    final response = await _http.get(
+      Uri.https(HttpYugipediaGateway.host, HttpYugipediaGateway.path, {
+        'action': 'query',
+        'format': 'json',
+        'formatversion': '2',
+        'origin': '*',
+        ...parameters,
+      }),
+    );
+    final json = searchJson(response);
+    if (response.statusCode >= 400 || json is! Map || json['error'] != null) {
+      throw SourceRejected(status: response.statusCode, details: null);
+    }
+    final result = json['query'];
+    return (
+      result: result is Map ? result : const <Object?, Object?>{},
       complete: json['continue'] == null,
     );
   }

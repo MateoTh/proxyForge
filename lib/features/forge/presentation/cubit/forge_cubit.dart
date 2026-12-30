@@ -12,6 +12,7 @@ import '../../domain/crop_frame.dart';
 import '../../domain/design_binding.dart';
 import '../../domain/design_library.dart';
 import '../../domain/language_binding.dart';
+import '../../domain/ports/card_search.dart';
 import '../../domain/ports/scan_source.dart';
 import '../../domain/print_languages.dart';
 import '../../domain/models/card_language.dart';

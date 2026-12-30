@@ -3,6 +3,7 @@ import 'package:proxyforge/features/forge/data/scryfall_throttle.dart';
 import 'package:proxyforge/features/forge/data/yugioh/ygoprodeck_card_search.dart';
 import 'package:proxyforge/features/forge/data/yugioh/yugipedia_card_search.dart';
 import 'package:proxyforge/features/forge/domain/models/card_language.dart';
+import 'package:proxyforge/features/forge/domain/models/card_suggestion.dart';
 import 'package:proxyforge/features/forge/domain/ports/card_search.dart';
 
 import '../../../../support/search_http.dart';
@@ -63,6 +64,8 @@ void main() {
       )).first;
       expect(card.aliases, containsAll(['46986414', '46986415']));
       expect(card.thumbnailUrl!.host, 'images.ygoprodeck.com');
+      // AC-18.
+      expect(card.imageUrl!.path, startsWith('/images/cards/'));
     });
 
     test('AC-6 French only when nothing matches in English', () async {
@@ -89,7 +92,9 @@ void main() {
 
     setUp(() {
       http = SearchHttpFake(
-        (r) => switch (r.url.queryParameters['gpssearch']) {
+        (r) => switch (r.url.queryParameters['titles'] ??
+            r.url.queryParameters['gpssearch']) {
+          'Ash Blossom & Joyous Spring' => 'yugioh/yugipedia/pages_ash.json',
           'dark mag' => 'yugioh/yugipedia/recherche_dark-mag.json',
           'magicien s' => 'yugioh/yugipedia/recherche_magicien-s.json',
           'da' => 'yugioh/yugipedia/recherche_da.json',
@@ -114,6 +119,36 @@ void main() {
       expect(found, isNot(contains('Dark Magic Retribution')));
       expect(found.where((n) => n.contains('(anime)')), isEmpty);
       expect(cards.every((c) => c.thumbnailUrl == null), isTrue);
+    });
+
+    group('AC-18 the large image, asked for one card', () {
+      const ash = CardSuggestion(name: 'Ash Blossom & Joyous Spring');
+
+      test('one request, once per card', () async {
+        for (var i = 0; i < 2; i++) {
+          expect(
+            '${await search.imageOf(ash)}',
+            'https://img.yugipedia.com/6/66/'
+                'AshBlossomJoyousSpring-LAVD-EN-C-1E.png',
+          );
+        }
+        expect(http.requests, hasLength(1));
+        expect(http.queries.single['prop'], 'pageimages');
+      });
+
+      test('none for a page without a scan', () async {
+        expect(
+          await search.imageOf(const CardSuggestion(name: 'zzqx')),
+          isNull,
+        );
+      });
+
+      test('a failure is none, and is asked again', () async {
+        http.down = true;
+        expect(await search.imageOf(ash), isNull);
+        http.down = false;
+        expect(await search.imageOf(ash), isNotNull);
+      });
     });
 
     test('AC-6 a French redirect gives the English page', () async {

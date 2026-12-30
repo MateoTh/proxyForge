@@ -15,3 +15,10 @@ abstract interface class CardSearch {
     required CardLanguage language,
   });
 }
+
+/// Une recherche qui ne connaît l'image grande d'une carte qu'en la
+/// demandant à part (FT-140 AC-18).
+abstract interface class LateCardImages {
+  /// L'image de [card] ; `null` : aucune, ou la source ne répond pas.
+  Future<Uri?> imageOf(CardSuggestion card);
+}

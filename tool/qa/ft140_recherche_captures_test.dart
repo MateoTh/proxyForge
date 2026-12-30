@@ -92,6 +92,7 @@ void main() {
               thumbnailUrl: c == lightCards[2]
                   ? null
                   : Uri.parse('https://c/${c.name.length}.jpg'),
+              imageUrl: Uri.parse('https://c/${c.name.length}-l.jpg'),
             ),
         ]);
         final cubit = await pumpCardSearch(
@@ -125,6 +126,7 @@ void main() {
             }
             await typeSearch(tester, state == 'rien' ? 'lihgtn' : 'light');
             await tester.pump(const Duration(milliseconds: 300));
+            await tester.pump();
         }
         await _shot(tester, '$tag-$state');
       });

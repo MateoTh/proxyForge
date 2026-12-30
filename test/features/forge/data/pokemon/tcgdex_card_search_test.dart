@@ -49,6 +49,11 @@ void main() {
       '${eevee.thumbnailUrl}',
       'https://assets.tcgdex.net/en/me/me06/078/low.png',
     );
+    // AC-18.
+    expect(
+      '${eevee.imageUrl}',
+      'https://assets.tcgdex.net/en/me/me06/078/high.webp',
+    );
   });
 
   test('AC-2 the thumbnail is the printing the app would print', () async {

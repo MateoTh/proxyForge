@@ -130,7 +130,12 @@ class RiftboundSource implements CardResolver, PrintingsGateway {
     return [
       for (final name in names)
         if (_printed(catalog, catalog.named(name).firstOrNull) case final card?)
-          CardSuggestion(name: name, thumbnailUrl: images.thumbnail(card)),
+          CardSuggestion(
+            name: name,
+            thumbnailUrl: images.thumbnail(card),
+            // La vignette est l'image entière, en WebP.
+            imageUrl: images.thumbnail(card),
+          ),
     ];
   }
 

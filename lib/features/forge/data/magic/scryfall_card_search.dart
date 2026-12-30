@@ -94,7 +94,8 @@ class ScryfallCardSearch implements CardSearch {
     return CardSuggestion(
       name: name,
       printedName: _printedName(card, faces),
-      thumbnailUrl: _image(card) ?? (faces.isEmpty ? null : _image(faces[0])),
+      thumbnailUrl: _image(card, faces, 'small'),
+      imageUrl: _image(card, faces, 'large'),
     );
   }
 
@@ -108,11 +109,19 @@ class ScryfallCardSearch implements CardSearch {
     return printed.isEmpty ? null : printed.join(' // ');
   }
 
-  static Uri? _image(Map<Object?, Object?> card) =>
-      switch (card['image_uris']) {
-        {'small': final String small} => Uri.parse(small),
-        _ => null,
-      };
+  /// L'image de la carte, sinon celle de son recto.
+  static Uri? _image(
+    Map<Object?, Object?> card,
+    List<Map<Object?, Object?>> faces,
+    String size,
+  ) {
+    for (final side in [card, ...faces.take(1)]) {
+      final images = side['image_uris'];
+      if (images is! Map) continue;
+      if (images[size] case final String url) return Uri.parse(url);
+    }
+    return null;
+  }
 }
 
 final RegExp _notWord = RegExp(r'[^\p{L}\p{N}\s-]', unicode: true);

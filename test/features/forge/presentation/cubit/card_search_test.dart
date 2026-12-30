@@ -39,6 +39,24 @@ void main() {
     for (final s in c.state.cardSearch.cards) s.name,
   ];
 
+  group('AC-18 the large image', () {
+    test('asked to a source that gives it apart', () async {
+      final late = FakeLateCardSearch();
+      final c = (h..search = late).build();
+      addTearDown(c.close);
+      await c.start();
+      expect(await c.cardSearchImage(lightCards[1]), late.image);
+      expect(late.imagesAsked, ['Lightning Helix']);
+    });
+
+    test('none from the other sources', () async {
+      final c = h.build();
+      addTearDown(c.close);
+      await c.start();
+      expect(await c.cardSearchImage(lightCards[1]), isNull);
+    });
+  });
+
   group('AC-13 pace', () {
     test('fast typing sends one question, for the last text', () {
       run((c, async) {

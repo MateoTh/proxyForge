@@ -52,6 +52,8 @@ void main() {
       };
       for (final c in found) {
         expect(c.thumbnailUrl, byName[c.name], reason: c.name);
+        // AC-18 : la vignette est déjà l'image entière.
+        expect(c.imageUrl, c.thumbnailUrl, reason: c.name);
       }
     }
   });

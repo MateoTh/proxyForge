@@ -47,6 +47,9 @@ class CardSearchList extends StatefulWidget {
   /// Une ligne et le pied restent toujours visibles.
   static const double minHeight = 96;
 
+  /// Cinq lignes de 44, le pied et le filet.
+  static const double fullHeight = 5 * 44 + 32 + 2;
+
   @override
   State<CardSearchList> createState() => _CardSearchListState();
 }

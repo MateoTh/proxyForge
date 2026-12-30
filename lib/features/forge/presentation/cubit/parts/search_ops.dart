@@ -112,6 +112,14 @@ mixin _SearchOps on _ForgeCubitBase {
     );
   }
 
+  /// L'image grande d'une carte dont la réponse ne la donne pas (AC-18) ;
+  /// `null` : aucune.
+  Future<Uri?> cardSearchImage(CardSuggestion card) async =>
+      switch (_game.search) {
+        final LateCardImages source => source.imageOf(card),
+        _ => null,
+      };
+
   /// Une autre source, ou l'accueil quitté : plus rien en attente.
   @override
   void _forgetSearch() {

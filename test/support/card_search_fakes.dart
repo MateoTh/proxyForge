@@ -43,6 +43,31 @@ class FakeCardSearch implements CardSearch {
   }
 }
 
+/// Une source qui demande l'image grande à part (AC-18).
+class FakeLateCardSearch extends FakeCardSearch implements LateCardImages {
+  FakeLateCardSearch([super.cards]);
+
+  final List<String> imagesAsked = [];
+  Uri? image = Uri.parse('https://c/late.jpg');
+
+  @override
+  Future<Uri?> imageOf(CardSuggestion card) async {
+    imagesAsked.add(card.name);
+    return image;
+  }
+}
+
+/// [lightCards] avec leurs images : `<n>-s.jpg` et `<n>-l.jpg`.
+final List<CardSuggestion> picturedCards = [
+  for (final (i, c) in lightCards.indexed)
+    CardSuggestion(
+      name: c.name,
+      printedName: c.printedName,
+      thumbnailUrl: Uri.parse('https://c/$i-s.jpg'),
+      imageUrl: Uri.parse('https://c/$i-l.jpg'),
+    ),
+];
+
 CardSuggestion suggestion(String name, {String? printed}) => CardSuggestion(
   name: name,
   printedName: printed,

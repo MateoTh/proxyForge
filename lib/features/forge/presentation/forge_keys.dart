@@ -355,6 +355,7 @@ abstract final class ForgeKeys {
   static const cardSearchField = Key('forge.cardSearch.field');
   static const cardSearchClear = Key('forge.cardSearch.clear');
   static const cardSearchList = Key('forge.cardSearch.list');
+  static const cardSearchPreview = Key('forge.cardSearch.preview');
   static Key cardSearchRow(int i) => Key('forge.cardSearch.row.$i');
   static const cardSearchSkeleton = Key('forge.cardSearch.skeleton');
   static const cardSearchRetry = Key('forge.cardSearch.retry');
