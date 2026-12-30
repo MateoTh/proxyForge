@@ -1,7 +1,7 @@
 ---
 id: FT-140
 title: "Ajouter une carte au deck par une recherche, depuis l'accueil"
-status: approved
+status: done
 priority: medium
 assigned_to: "Matéo"
 assigned_agent: "claude"
@@ -10,9 +10,9 @@ evolves: "FT-105 / FT-107 (bloc Decklist de l'accueil), FT-108 (accueil du tél�
 created: 2026-12-30
 updated: 2026-12-30
 started: 2026-12-30
-completed:
+completed: 2026-12-30
 sdd_pipeline: proxyforge-sdd
-phase: QA
+phase: P7
 ---
 
 # FT-140 : Ajouter une carte par une recherche
@@ -670,7 +670,8 @@ Chemins sous `test/features/forge/` et `lib/features/forge/`. Preuves : à rempl
 
 | Dette | Preuve de substitution | Plan de retour | Levée le |
 |---|---|---|---|
-| Essai sous Windows et sur un vrai téléphone | tests, captures, simulateur | Matéo | |
+| Essai sous Windows et sur un vrai téléphone | tests, captures, simulateur | Matéo, sur la version en ligne | |
+| Yu-Gi-Oh! sur desktop (YGOPRODeck, images comprises) jamais noté comme essayé | tests | Matéo, sur la version en ligne | |
 | App macOS compilée mais pas lancée (la version installée était ouverte, mêmes réglages) | tests, captures desktop, web réel | Matéo | 2026-12-30, essai de Matéo |
 
 ## Validation finale / preuves
@@ -687,6 +688,10 @@ Chemins sous `test/features/forge/` et `lib/features/forge/`. Preuves : à rempl
 |------|---------|------------------|--------------|
 | 2026-12-30 | En attente | AC-1 à AC-14 OK ; AC-15, essai de Matéo | 95c6e929 |
 | 2026-12-30 | En attente | Matéo, sur macOS : la recherche fonctionne ; aperçu RC14 demandé. AC-16 à AC-18 OK ; AC-15 : aperçu, Windows, web et vrai téléphone à essayer par Matéo | 212958ab |
+
+**Clos le 2026-12-30** sur la décision de Matéo (« fusionne puis mets en
+ligne »), après ses essais sur macOS. AC-15 reste en dette pour Windows, le
+web et un vrai téléphone.
 
 ## Hors scope
 
